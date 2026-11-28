@@ -68,6 +68,29 @@ test('a recompiled port read by its own file is not listed a second time by the 
   );
 });
 
+test('an RPCS3 portable install counts the trophy sets under its own dev_hdd0', async () => {
+  const root = path.join(makeTempDir('aw-preview-rpcs3-'), 'rpcs3-v0.0.37-18022-9c93ec0b_win64_msvc');
+  write(path.join(root, 'rpcs3.exe'), 'MZ');
+  write(path.join(root, 'dev_hdd0', 'home', '00000001', 'trophy', 'NPWR00135_00', 'TROPCONF.SFM'), '<trophyconf/>');
+  write(path.join(root, 'dev_hdd0', 'home', '00000001', 'trophy', 'NPWR00987_00', 'TROPCONF.SFM'), '<trophyconf/>');
+
+  const games = await achievements.previewWatchedFolder(root, EVERY_SOURCE);
+  assert.deepEqual(games.map((g) => [g.appid, g.source]).sort(), [
+    ['NPWR00135_00', 'RPCS3 Emulator'],
+    ['NPWR00987_00', 'RPCS3 Emulator'],
+  ]);
+});
+
+// Settings > Folders said "does not look like a supported achievement folder" under an RPCS3 install
+// it had just accepted: its count read Steam emulator saves only, so every other reader answered 0.
+test('Settings counts a folder just added with the library readers and the sources switched on', () => {
+  const { rendererSource } = require('../helpers/rendererSource');
+  const body = rendererSource().match(/async function reportFolderScan\(dir\) \{[\s\S]*?\n {4}\}/);
+  assert.ok(body, 'Settings reports what a folder just added holds');
+  assert.match(body[0], /achievements\.previewWatchedFolder\(dir, [^)]*achievement_source/);
+  assert.doesNotMatch(body[0], /userDir\.scan\(/);
+});
+
 test('a folder with nothing to read holds nothing, and a source switched off reads nothing', async () => {
   const empty = makeTempDir('aw-preview-empty-');
   write(path.join(empty, 'readme.txt'), 'hello');

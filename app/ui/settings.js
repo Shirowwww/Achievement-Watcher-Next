@@ -4034,13 +4034,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       clearSettingsSearch();
     }
 
-    // Tell the user what a freshly added save/config folder actually contains: run the real scan on
-    // it and report the game count, so "added but nothing shows up" stops being a mystery.
+    // Tell the user what a freshly added save/config folder actually contains: run the library's own
+    // readers on it (consoles and ports too) and report the game count.
     async function reportFolderScan(dir) {
       const result = $('#folder-action-result');
       result.text(result.attr('data-running') || t('scanning', 'Scanning…', 'Analyse…'));
       try {
-        const found = await userDir.scan(dir);
+        const found = await achievements.previewWatchedFolder(dir, app.config.achievement_source || {});
         const count = Array.isArray(found) ? found.length : 0;
         result.text(
           count > 0

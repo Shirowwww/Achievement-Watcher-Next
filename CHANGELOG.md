@@ -39,6 +39,10 @@ renamed in 3.9.0 and the history is kept under one file.
   (dev_hdd0\home\00000001) and its trophy folder now all find the games; before, only the emulator's
   own folder or dev_hdd0 did, and the others were accepted with nothing in them. Smart Find also
   looks in folders named RPCS3, shadPS4 or Xenia.
+- **Settings > Folders counts a console or port folder right after it is added.** An RPCS3, Xenia or
+  shadPS4 folder, an Xbox 360 profile or a recompiled port was called "not a supported achievement
+  folder" there, even though the next scan found its games: that count only read Steam emulator
+  saves. It now asks the same readers as the library.
 - **Achievement screenshots are taken again on PCs where Windows refuses screen duplication.** On some
   laptops with two graphics chips, Windows refused the method AW Next uses for screenshots when it ran
   on the chip that does not drive the screen, so every souvenir failed and game folders stayed empty.
