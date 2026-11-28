@@ -32,9 +32,14 @@ const REMEDY_PROGRESS_MAXIMUMS = {
   87: 37,   // Floor by Floor (Read all 37 FBC Files and Documents)
 };
 
+// Remedy's Alan Wake 2 folder on every host; each account keeps achievements\data.chunk below it.
+function remedyRoots() {
+  return hostPaths('LOCALAPPDATA', 'Remedy', 'AlanWake2');
+}
+
 function remedyAchievementFiles() {
   const files = [];
-  for (const base of hostPaths('LOCALAPPDATA', 'Remedy', 'AlanWake2')) {
+  for (const base of remedyRoots()) {
     let accounts;
     try {
       accounts = fs.readdirSync(base, { withFileTypes: true });
@@ -105,6 +110,7 @@ module.exports = {
   REMEDY_ALAN_WAKE_2_APP_ID,
   REMEDY_PROGRESS_MAXIMUMS,
   readRemedyAlanWake2Unlocks,
+  remedyRoots,
   remedyAchievementFiles,
   isAlanWake2,
 };

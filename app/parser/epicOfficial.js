@@ -730,16 +730,14 @@ module.exports.unlocksForSchema = async (appid, schemaList, lang, { forceRecheck
   const data = appid?.data || {};
   const remedyEarned = data.runeEpic && remedyAchievements.isAlanWake2(data) ? remedyAchievements.readRemedyAlanWake2Unlocks() : {};
   const unlocks = await module.exports.getAchievements(appid, { forceRecheck, lang });
-  const earned = {};
-  const schema = await resolveSchema(appid?.data?.namespace, lang);
-  for (const [name, value] of Object.entries(remedyEarned)) {
-    earned[name] = value;
-  }
+  const earned = { ...remedyEarned };
   for (const [name, value] of Object.entries(unlocks || {})) {
     if (!value?.earned) continue;
     earned[name] = { Achieved: true, UnlockTime: Number(value.earned_time) || 0 };
   }
+  // A game with nothing earned never needs Epic's list.
   if (Object.keys(earned).length === 0) return {};
+  const schema = await resolveSchema(appid?.data?.namespace, lang);
   return require('../util/crossSchemaUnlocks.js').remapUnlocksOntoSchema(earned, schema?.list || [], schemaList);
 };
 
