@@ -43,6 +43,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A RetroAchievements unlock you reset on the site is relocked in AW Next too.** Importing the
+  library kept every unlock it had ever seen, so an achievement relocked on retroachievements.org
+  stayed unlocked here, even after reconnecting. The next import now follows the account, and a game
+  already stuck that way is fetched again.
+
 - **RPCS3 trophies are found from the folders people actually add.** The folder holding a portable
   RPCS3 (such as C:\RPCS3 with the versioned rpcs3 folder inside), a profile folder
   (dev_hdd0\home\00000001) and its trophy folder now all find the games; before, only the emulator's

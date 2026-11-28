@@ -387,7 +387,20 @@ function readSchema(gameId) {
   return schema && schema.achievement && Array.isArray(schema.achievement.list) ? schema : null;
 }
 
-function writeGame(gameId, payload, meta = {}) {
+// The unlocks written since `before` was read: what the Watchdog recorded while a fetch was out.
+function unlocksSince(current, before) {
+  const added = {};
+  for (const [id, entry] of Object.entries(current)) {
+    if (entry && entry.earned === true && !(before[id] && before[id].earned === true)) added[id] = entry;
+  }
+  return added;
+}
+
+/*
+  `supersedes` is the state read before the fetch went out: the account's answer replaces it, so an
+  unlock reset on the site leaves the library too. Without it the answer only adds unlocks.
+*/
+function writeGame(gameId, payload, meta = {}, { supersedes } = {}) {
   const { schema, state } = buildGameRecord(payload, gameId);
   if (schema.achievement.list.length === 0) return null;
   const previous = readSchema(gameId);
@@ -395,8 +408,14 @@ function writeGame(gameId, payload, meta = {}) {
   for (const key of Object.keys(schema.img)) if (!schema.img[key] && previous && previous.img) schema.img[key] = artUrl(previous.img[key]);
   schema.meta = { ...meta, fetchedAt: Date.now() };
   writeJson(schemaFile(gameId), schema);
-  writeJson(stateFile(gameId), mergeState(readState(gameId), state, schema.achievement.list));
+  const current = readState(gameId);
+  const kept = supersedes ? unlocksSince(current, supersedes) : current;
+  writeJson(stateFile(gameId), mergeState(kept, state, schema.achievement.list));
   return { schema, created: !previous };
+}
+
+function earnedCount(state) {
+  return Object.values(state).filter((entry) => entry && entry.earned === true).length;
 }
 
 async function fetchGameProgress(auth, gameId, options = {}) {
@@ -462,13 +481,20 @@ async function importLibrary(options = {}) {
     seen.add(gameId);
     const fingerprint = completionFingerprint(row);
     const cached = readSchema(gameId);
-    const fresh = cached && cached.meta && cached.meta.fingerprint === fingerprint && Date.now() - Number(cached.meta.fetchedAt || 0) < SCHEMA_MAX_AGE_MS;
+    const before = readState(gameId);
+    // More unlocks cached than the account has: a reset an older import failed to drop.
+    const fresh =
+      cached &&
+      cached.meta &&
+      cached.meta.fingerprint === fingerprint &&
+      Date.now() - Number(cached.meta.fetchedAt || 0) < SCHEMA_MAX_AGE_MS &&
+      earnedCount(before) <= (Number(row.NumAwarded) || 0);
     if (fresh && !options.force) {
       result.unchanged += 1;
       continue;
     }
     try {
-      const written = writeGame(gameId, await fetchGameProgress(auth, gameId, requestOptions), { fingerprint });
+      const written = writeGame(gameId, await fetchGameProgress(auth, gameId, requestOptions), { fingerprint }, { supersedes: before });
       if (!written) result.skipped += 1;
       else if (written.created) result.created += 1;
       else result.updated += 1;

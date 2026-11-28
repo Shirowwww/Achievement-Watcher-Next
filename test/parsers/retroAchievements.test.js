@@ -158,6 +158,52 @@ test('import writes every played game, then skips the ones whose completion row 
   assert.equal(third.updated, 1, 'a game with new unlocks is fetched again');
 });
 
+// The achievement 10 of SONIC relocked on the site: its unlock is gone from the account's answer.
+const SONIC_RESET = { ...SONIC, Achievements: { ...SONIC.Achievements, 10: { ...SONIC.Achievements[10], DateEarned: null } } };
+const sonicRow = (numAwarded) => ({ GameID: 1, Title: 'Sonic the Hedgehog', ConsoleName: 'Mega Drive', MaxPossible: 3, NumAwarded: numAwarded, NumAwardedHardcore: 1, MostRecentAwardedDate: '2017-01-01T00:00:00+00:00' });
+
+test('an import drops an unlock the account reset on the site', async () => {
+  tempUserData();
+  const auth = { username: 'MaxMilyin', apiKey: KEY };
+  ra.writeGame('1', SONIC);
+  const routes = { 'API_GetUserCompletionProgress.php': { Total: 1, Results: [sonicRow(1)] }, 'API_GetGameInfoAndUserProgress.php': SONIC_RESET };
+
+  await ra.importLibrary({ auth, fetch: fakeFetch(routes), delayMs: 0 });
+
+  assert.deepEqual(Object.keys(ra.getAchievements('ra-1')), ['9']);
+});
+
+test('an import keeps a live unlock the Watchdog recorded while the game was being fetched', async () => {
+  tempUserData();
+  const auth = { username: 'MaxMilyin', apiKey: KEY };
+  ra.writeGame('1', SONIC_RESET);
+  const routes = {
+    'API_GetUserCompletionProgress.php': { Total: 1, Results: [sonicRow(2)] },
+    'API_GetGameInfoAndUserProgress.php': () => {
+      ra.recordUnlocks('1', [{ achievementId: '11', time: 1700000000, hardcore: false }]);
+      return SONIC_RESET;
+    },
+  };
+
+  await ra.importLibrary({ auth, fetch: fakeFetch(routes), delayMs: 0 });
+
+  assert.deepEqual(Object.keys(ra.getAchievements('ra-1')).sort(), ['11', '9']);
+});
+
+test('a cached game with more unlocks than the account has is fetched again, even when its row did not move', async () => {
+  tempUserData();
+  const auth = { username: 'MaxMilyin', apiKey: KEY };
+  const row = sonicRow(1);
+  // What an older import left: the row of after the reset, beside the unlock it failed to drop.
+  ra.writeGame('1', SONIC, { fingerprint: ra.completionFingerprint(row) });
+  const fetch = fakeFetch({ 'API_GetUserCompletionProgress.php': { Total: 1, Results: [row] }, 'API_GetGameInfoAndUserProgress.php': SONIC_RESET });
+
+  const result = await ra.importLibrary({ auth, fetch, delayMs: 0 });
+
+  assert.equal(result.updated, 1);
+  assert.deepEqual(Object.keys(ra.getAchievements('ra-1')), ['9']);
+});
+
 test('a refused key stops the import instead of failing every game one by one', async () => {
   tempUserData();
   const fetch = fakeFetch({ 'API_GetUserCompletionProgress.php': { status: 401, body: {} } });
@@ -237,7 +283,7 @@ test('an import stopped by the rate limit resumes, most recently played first', 
     Total: 2,
     Results: [
       { GameID: 1, MaxPossible: 3, NumAwarded: 2, MostRecentAwardedDate: '2020-01-01' },
-      { GameID: 2, MaxPossible: 3, NumAwarded: 1, MostRecentAwardedDate: '2024-06-01' },
+      { GameID: 2, MaxPossible: 3, NumAwarded: 2, MostRecentAwardedDate: '2024-06-01' },
     ],
   };
   let blocked = false;
