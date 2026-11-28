@@ -34,6 +34,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Alan Wake 2 unlocks are announced as you play.** On a RUNE copy of the Epic release, AW Next now
+  watches Remedy's own achievement save, so a new unlock pops right away instead of at the next scan.
 - **Consoles & ports has its own page in Settings (#226).** The console emulators, the PC ports of
   console games and the community game fixes left Sources for a page next to Steam / GBE Fork and
   Ubisoft. Each switch that is on says how many games it found in your library, or, when it found
@@ -91,6 +93,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **A nightly installed by hand is no longer swapped back for the stable release.** With Update channel
   still on Stable, automatic updates reinstalled the older stable version a few seconds after a nightly
   was installed. Going back from a nightly is now offered, never done on its own.
+- **Alan Wake 2 shows the right achievements, and counts its collectibles to the end.** Remedy's
+  save was read by the wrong number, so unlocks landed on other achievements, and an achievement that
+  counts items (the 43 Cult Stashes, the 14 Charms) showed as earned once the first one was found.
 - **The overlay shortcut works with keys of any keyboard layout.** A shortcut on a key that a US
   keyboard does not have, such as º on a Spanish keyboard or ù on a French one, was never registered,
   so the overlay did not open. On Windows it now uses the key that types that character.
