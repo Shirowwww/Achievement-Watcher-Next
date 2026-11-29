@@ -33,6 +33,12 @@ module.exports.setUserDataPath = (p) => {
 const EPIC_GRAPHQL_URL = 'https://launcher.store.epicgames.com/graphql';
 const EPIC_PUBLIC_ACHIEVEMENTS_BASE = 'https://api.epicgames.dev/epic/achievements/v1/public/achievements';
 const SCHEMA_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/*
+  Epic splits a game's achievements into a base set and DLC sets, and its platinum needs the base set
+  only (Alan Wake 2: 66 of 88). It names no set, so the label is generic; `dlc` lets the Steam
+  release's own set names replace it (borrowSteamCategories in achievements.js).
+*/
+const EPIC_DLC_MARK = Object.freeze({ category: 'DLC', dlc: true });
 
 // steam-api language names → Epic locale codes (Epic serves "fr", "en", "pt-BR" …)
 const EPIC_LOCALE_MAP = {
@@ -193,6 +199,7 @@ async function fetchEpicAchievementSchemaBySandbox(sandboxId, locale = 'en') {
               unlockedIconLink
               lockedIconLink
               hidden
+              isBase
               rarity { percent }
             }
           }
@@ -463,6 +470,7 @@ async function resolveSchemaUncached(sandboxId, locale) {
       */
       icongray: firstNonEmpty(a.unlockedIconLink, a.lockedIconLink),
       rarity: a.rarity && Number.isFinite(Number(a.rarity.percent)) ? Number(a.rarity.percent) : null,
+      ...(a.isBase === false ? EPIC_DLC_MARK : {}),
     };
   });
 
@@ -824,6 +832,7 @@ module.exports.getGameData = async (appid, lang) => {
         hidden: a.hidden,
         icon: a.icon,
         icongray: a.icongray,
+        ...(a.dlc ? EPIC_DLC_MARK : {}),
       })),
     },
   };

@@ -103,4 +103,24 @@ test('no Steam release, or a Steam failure, leaves the game as it was', async (t
   assert.equal(game.achievement.list[3].category, undefined);
 });
 
+test("Epic's generic DLC label gives way to the Steam release's set names", async (t) => {
+  stubSteam(t);
+  const game = storeGame();
+  // Epic marks the last two as DLC; Steam names the set of the fourth and calls the third base game.
+  game.achievement.list[2] = { ...game.achievement.list[2], category: 'DLC', dlc: true };
+  game.achievement.list[3] = { ...game.achievement.list[3], category: 'DLC', dlc: true };
+  await borrowSteamCategories(game, { appid: 'x', data: { type: 'epicOfficial' } }, option);
+  assert.equal(game.achievement.list[3].category, 'The DLC');
+  assert.equal(game.achievement.list[2].category, 'DLC', "an achievement Steam does not label keeps Epic's");
+  assert.equal(game.achievement.list[0].category, undefined);
+});
+
+test("with no Steam release, Epic's own DLC label stays", async (t) => {
+  stubSteam(t, { byName: null });
+  const game = storeGame();
+  game.achievement.list[3] = { ...game.achievement.list[3], category: 'DLC', dlc: true };
+  await borrowSteamCategories(game, { appid: 'x', data: { type: 'epicOfficial' } }, option);
+  assert.equal(game.achievement.list[3].category, 'DLC');
+});
+
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

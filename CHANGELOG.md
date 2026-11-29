@@ -42,6 +42,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **An Epic game's platinum no longer waits for its DLC achievements.** Epic keeps a game's DLC
+  achievements in sets of their own and gives its platinum for the base game, but AW Next counted
+  them all: Alan Wake 2 asked for 88 where Epic asks for 66. Those achievements are now labelled DLC
+  (or with the Steam release's own set names when there is one).
 - **An EA app or Xbox PC game no longer disappears into an Xbox 360 game of the same name.** An
   Xbox 360 game id that happens to be all digits was taken for a Steam one, so the EA app's Dead
   Space remake joined the Xbox 360 Dead Space tile instead of getting its own.

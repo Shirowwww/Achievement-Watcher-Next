@@ -3524,10 +3524,14 @@ function borrowSteamHeader(game, sid) {
 // Stores that publish no DLC grouping of their own: their labels come from the same game on Steam.
 const CATEGORY_BORROWERS = new Set(['gogOfficial', 'gogUniverseLan', 'ubisoftOfficial', 'uplay', 'lumaplay', 'runeUplay', 'epicOfficial', 'ea']);
 
+// A store that only says "DLC" without naming the set (Epic) takes the Steam release's set names.
+const genericDlcLabel = (entry) => Boolean(entry && entry.dlc === true && entry.category);
+
 async function borrowSteamCategories(game, appid, option) {
   const list = game.achievement && game.achievement.list;
   const borrows = CATEGORY_BORROWERS.has(appid.data && appid.data.type) || appid.source === 'epic';
-  if (!borrows || !Array.isArray(list) || list.length === 0 || list.some((entry) => entry && entry.category)) return;
+  const ownLabel = (entry) => entry && entry.category && !genericDlcLabel(entry);
+  if (!borrows || !Array.isArray(list) || list.length === 0 || list.some(ownLabel)) return;
   try {
     const sid = /^\d+$/.test(String(game.steamappid || '')) ? String(game.steamappid) : await steam.findAppidByName(game.name);
     if (!sid) return;
@@ -3537,9 +3541,11 @@ async function borrowSteamCategories(game, appid, option) {
       fastStart: option.fastStart === true,
       disableAutoRefresh: option.achievement.disableAutoRefresh === true,
     });
-    const borrowed = steamCategoryBorrow.borrowCategories(list, steamGame && steamGame.achievement && steamGame.achievement.list);
+    const bare = list.map((entry) => (genericDlcLabel(entry) ? { ...entry, category: undefined } : entry));
+    const borrowed = steamCategoryBorrow.borrowCategories(bare, steamGame && steamGame.achievement && steamGame.achievement.list);
     if (!borrowed) return;
-    game.achievement.list = borrowed;
+    // An achievement Steam leaves unlabelled keeps the store's own "DLC".
+    game.achievement.list = borrowed.map((entry, index) => (entry && !entry.category && genericDlcLabel(list[index]) ? list[index] : entry));
     debug.log(`[${appid.appid}] DLC labels borrowed from Steam ${sid} (${borrowed.filter((entry) => entry && entry.category).length} achievement(s))`);
   } catch (err) {
     debug.log(`[${appid.appid}] no DLC labels from Steam: ${err.message || err}`);
