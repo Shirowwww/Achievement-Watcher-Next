@@ -16,9 +16,9 @@ const gameIconStore = require('./gameIconStore.js');
   did not cost a re-download, it removed the games from the grid until the user signed in to Xbox and
   ran the import again by hand. Same reason as the imported dll above: nothing here can fetch it back.
   steam_cache/retroachievements and steam_cache/psn are the RetroAchievements and PlayStation
-  libraries in the same way.
+  libraries in the same way, and steam_cache/ea keeps the EA games the EA app's log has rotated out.
 */
-const PRESERVED_CACHE_CHILDREN = { [TOOL_CACHE_DIRS.gbeFork]: ['custom'], steam_cache: ['xbox', 'retroachievements', 'psn'] };
+const PRESERVED_CACHE_CHILDREN = { [TOOL_CACHE_DIRS.gbeFork]: ['custom'], steam_cache: ['xbox', 'retroachievements', 'psn', 'ea'] };
 
 const SAFE_CACHE_DIRS = [
   'steam_cache', // Steam/GOG/Epic/SteamDB/SteamGridDB schema, icon, cover and rarity cache

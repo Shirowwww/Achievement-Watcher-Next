@@ -38,6 +38,7 @@ const RULES = [
   { path: 'steam_cache/xbox', include: true, mode: 'replace', why: 'imported Xbox library, no public source to refetch it' },
   { path: 'steam_cache/retroachievements', include: true, mode: 'replace', why: 'imported RetroAchievements library' },
   { path: 'steam_cache/psn', include: true, mode: 'replace', why: 'imported PlayStation Network library' },
+  { path: 'steam_cache/ea', include: true, mode: 'replace', why: 'EA app games its log has rotated out' },
   { path: TOOL_CACHE_DIRS.uplayR2, include: true, mode: 'replace', why: 'user-seeded Uplay R2 loader, no download source' },
   { path: `${TOOL_CACHE_DIRS.gbeFork}/custom`, include: true, mode: 'replace', why: 'user-imported emulator dll, no download source' },
 

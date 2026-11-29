@@ -47,6 +47,10 @@ renamed in 3.9.0 and the history is kept under one file.
   counted them all: Alan Wake 2 asked for 88 where Epic asks for 66. Those achievements are now
   labelled DLC (or with the Steam release's own set names when there is one), and an Xbox PC game
   takes its DLC labels from its Steam release too, as Indiana Jones and the Great Circle does.
+- **Clear caches and profile backups keep your EA app games.** AW Next remembers an EA game after
+  the EA app trims it from its log, but Clear caches deleted that memory and a profile backup left it
+  out, so those games vanished. Both now treat it like the Xbox, PlayStation and RetroAchievements
+  libraries.
 - **An EA app or Xbox PC game no longer disappears into an Xbox 360 game of the same name.** An
   Xbox 360 game id that happens to be all digits was taken for a Steam one, so the EA app's Dead
   Space remake joined the Xbox 360 Dead Space tile instead of getting its own.

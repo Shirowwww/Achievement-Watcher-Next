@@ -207,6 +207,22 @@ test('the folder the Xbox library is read from is the one that is preserved', ()
   assert.ok(PRESERVED_CACHE_CHILDREN.steam_cache.includes('xbox'));
 });
 
+test('clearing caches keeps the EA games the EA app has dropped from its log', async () => {
+  // The EA app's log rotates; steam_cache/ea is the only copy of a game no longer in it.
+  const root = makeUserDataDir();
+  try {
+    seedFile(root, path.join('steam_cache', 'ea', '196485', 'schema.json'));
+    seedFile(root, path.join('steam_cache', 'ea', '196485', 'state.json'));
+    await clearSafeCaches(root);
+    assert.equal(fs.existsSync(path.join(root, 'steam_cache', 'ea', '196485', 'schema.json')), true, 'the EA game must survive');
+    assert.equal(fs.existsSync(path.join(root, 'steam_cache', 'ea', '196485', 'state.json')), true, 'and its unlock state with it');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  const ea = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'ea.js'), 'utf8');
+  assert.match(ea, /path\.join\(base, 'steam_cache', 'ea'\)/, 'the EA cache is the folder that is preserved');
+});
+
 test('clearing caches keeps the imported RetroAchievements library, read from the folder it is kept in', async () => {
   const ra = require('../../app/parser/retroAchievements.js');
   const root = makeUserDataDir();

@@ -112,6 +112,14 @@ test('the inventory never includes a secret, a cache or an unlisted path', () =>
   }
 });
 
+test('every library folder that clearing caches keeps is also saved in a profile backup', () => {
+  // Both lists exist for the same reason: nothing can fetch those folders back.
+  const { PRESERVED_CACHE_CHILDREN } = require('../../app/util/clearableCaches.js');
+  for (const child of PRESERVED_CACHE_CHILDREN.steam_cache) {
+    assert.equal(inventory.classify(`steam_cache/${child}/1/schema.json`).include, true, child);
+  }
+});
+
 test('unsafe relative paths are refused', () => {
   for (const rel of ['../x', 'cfg/../x', '/cfg/a.json', 'C:/x', 'cfg\\a.json', 'cfg/a.json:stream', 'cfg//a.json', 'cfg/CON', 'cfg/a.json ', 'cfg/./a.json', '']) {
     assert.equal(inventory.isSafeRelativePath(rel), false, JSON.stringify(rel));
