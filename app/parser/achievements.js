@@ -3522,7 +3522,7 @@ function borrowSteamHeader(game, sid) {
 }
 
 // Stores that publish no DLC grouping of their own: their labels come from the same game on Steam.
-const CATEGORY_BORROWERS = new Set(['gogOfficial', 'gogUniverseLan', 'ubisoftOfficial', 'uplay', 'lumaplay', 'runeUplay', 'epicOfficial', 'ea']);
+const CATEGORY_BORROWERS = new Set(['gogOfficial', 'gogUniverseLan', 'ubisoftOfficial', 'uplay', 'lumaplay', 'runeUplay', 'epicOfficial', 'ea', 'xboxPc']);
 
 // A store that only says "DLC" without naming the set (Epic) takes the Steam release's set names.
 const genericDlcLabel = (entry) => Boolean(entry && entry.dlc === true && entry.category);

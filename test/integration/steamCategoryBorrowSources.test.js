@@ -103,6 +103,15 @@ test('no Steam release, or a Steam failure, leaves the game as it was', async (t
   assert.equal(game.achievement.list[3].category, undefined);
 });
 
+test('an Xbox PC game takes the DLC labels of its Steam release, so its platinum skips them too', async (t) => {
+  const calls = stubSteam(t);
+  const game = storeGame();
+  await borrowSteamCategories(game, { appid: '1792227428', data: { type: 'xboxPc' } }, option);
+  assert.deepEqual(calls.names, ['The Game']);
+  assert.equal(game.achievement.list[3].category, 'The DLC');
+  assert.equal(game.achievement.list[0].category, undefined);
+});
+
 test("Epic's generic DLC label gives way to the Steam release's set names", async (t) => {
   stubSteam(t);
   const game = storeGame();
