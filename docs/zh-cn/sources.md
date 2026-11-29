@@ -53,8 +53,9 @@ Steam 账号卡片下的 **Steam 库** 列出这台电脑上的每个 Steam 库�
 > [通知](notifications.md#games-steam-runs)）。
 
 > [!NOTE]
-> **EA Desktop** 有所不同：它读取 EA Desktop 的本地成就日志，用于 EA 托管文件夹之外的游戏，
-> 并且不会导入你常规的 EA 游戏库。
+> **EA Desktop** 有所不同：它读取 EA Desktop 的本地成就日志，涵盖 EA 应用启动过的每个游戏，无论安装在哪里，
+> 并且在日志滚动之后仍会保留该游戏。游戏在首次通过 EA 应用启动后才会出现，因此不会整体导入你的 EA 游戏库；
+> 你在 Steam 上也拥有的游戏只显示一次，显示在它的 Steam 磁贴上。
 
 > [!NOTE]
 > **Rockstar Games Launcher** 的游戏在你连接 Rockstar Games 账号之前，会把所有成就显示为未解锁。Social Club 把你已解锁的成就保存在用账号密钥加密的文件中，所以 AW Next 改为向 Rockstar 查询。

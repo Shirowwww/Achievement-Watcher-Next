@@ -8,15 +8,22 @@ const fs = require('fs');
 const path = require('path');
 const { hostPaths, firstExisting } = require('../util/winHosts.js');
 const { decodeXmlEntities } = require('../util/xmlText.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
 let debug = { log() {}, warn() {}, error() {} };
+let cacheUserDataPath = null;
 
 module.exports.initDebug = ({ isDev, userDataPath }) => {
   debug = new (require('../util/logger'))({
     console: isDev || false,
     file: path.join(userDataPath, 'logs/parser.log'),
   });
+  if (userDataPath) cacheUserDataPath = userDataPath;
 };
+
+function setUserDataPath(value) {
+  cacheUserDataPath = value ? String(value) : null;
+}
 
 // EA Desktop is installed once, in whichever host holds it (a Wine prefix on Linux).
 function defaultEaLogsRoot() {
@@ -47,20 +54,6 @@ function parseGrantDateMs(value) {
   if (!raw || /^0{4}-0{2}-0{2}t0{2}:0{2}:0{2}$/i.test(raw)) return 0;
   const timestamp = Date.parse(raw);
   return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : 0;
-}
-
-// A game launched through EA Desktop from its default managed install location is a legitimately
-// owned EA title; only games installed elsewhere (a custom/cracked drop) are of interest to this
-// source. Returns true for the standard EA / Origin install roots.
-function isLikelyOfficialEaInstall(installPath) {
-  const p = String(installPath || '').toLowerCase().replace(/\\/g, '/');
-  if (!p) return false; // unknown location - keep it (assume non-standard)
-  return (
-    p.includes('/ea games/') ||
-    p.includes('/origin games/') ||
-    p.includes('/programdata/electronic arts/') ||
-    /\/program files( \(x86\))?\/(electronic arts|ea games|ea|origin)\//.test(p)
-  );
 }
 
 function unescapeLoggedPath(value) {
@@ -398,38 +391,129 @@ function buildEaOfficialSnapshot(entry, parsedLog) {
   return snapshot;
 }
 
-function listEaOfficialAchievementSets(rootPath) {
-  const roots = Array.isArray(rootPath) ? rootPath : resolveEaOfficialLogsRoots(rootPath || '');
+/*
+  The verbose log rotates (only .log and .bak are kept), so a game not launched lately drops out of
+  it. Each game seen in it is kept under steam_cache/ea/<masterTitleId>/ as schema.json and
+  state.json, and the library is built from the log and that cache together.
+*/
+const CACHED_ID = /^\d{1,12}$/;
+const ENTRY_FIELDS = ['achievementSet', 'gameName', 'offerId', 'installPath', 'exePath', 'cwd', 'processName'];
+
+function cacheRoot() {
+  const base = cacheUserDataPath || require('../util/userDataPath.js').knownUserDataDir();
+  return base ? path.join(base, 'steam_cache', 'ea') : '';
+}
+
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function writeJsonIfChanged(file, value) {
+  const contents = JSON.stringify(value, null, 2);
+  try {
+    if (fs.readFileSync(file, 'utf8') === contents) return;
+  } catch {
+    /* not written yet */
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  writeFileAtomicSync(file, contents);
+}
+
+function cachedAppids() {
+  const root = cacheRoot();
+  if (!root) return [];
+  try {
+    return fs.readdirSync(root).filter((name) => CACHED_ID.test(name));
+  } catch {
+    return [];
+  }
+}
+
+// A cached game reads as a logged set older than every line of the current log: its kept unlocks,
+// plus any unlock the log shows live for its set.
+function readCachedEntry(appid) {
+  const root = cacheRoot();
+  if (!root || !CACHED_ID.test(String(appid))) return null;
+  const schema = readJson(path.join(root, String(appid), 'schema.json'));
+  if (!schema || !schema.achievementSet || !Array.isArray(schema.achievements)) return null;
+  const state = readJson(path.join(root, String(appid), 'state.json')) || {};
+  const entry = { appid: String(appid), order: -1, cached: true };
+  for (const field of ENTRY_FIELDS) entry[field] = String(schema[field] || '');
+  entry.achievements = schema.achievements
+    .filter((a) => a && a.id)
+    .map((a) => {
+      const saved = state[a.id];
+      return { ...a, id: String(a.id), earned: !!saved, earned_time: Number(saved && saved.earned_time) || 0 };
+    });
+  return entry;
+}
+
+function writeCachedGame(entry, snapshot) {
+  const root = cacheRoot();
+  if (!root || !CACHED_ID.test(String(entry.appid)) || entry.achievements.length === 0) return;
+  const schema = {};
+  for (const field of ENTRY_FIELDS) schema[field] = entry[field] || '';
+  schema.achievements = entry.achievements.map(({ id, name, description, howTo, imageId, achievementSet, total }) => ({ id, name, description, howTo, imageId, achievementSet, total }));
+  const state = {};
+  for (const [id, value] of Object.entries(snapshot)) if (value && value.earned) state[id] = { earned_time: value.earned_time || 0 };
+  try {
+    writeJsonIfChanged(path.join(root, String(entry.appid), 'schema.json'), schema);
+    writeJsonIfChanged(path.join(root, String(entry.appid), 'state.json'), state);
+  } catch (err) {
+    debug.warn(`[ea] could not keep ${entry.gameName || entry.appid} in the cache: ${err}`);
+  }
+}
+
+// The newest set the log holds for each game. A set the server sent empty says nothing.
+function latestLoggedSets(parsed) {
+  const byAppid = new Map();
+  for (const entry of parsed.achievementSets.values()) {
+    if (!entry || !entry.appid) continue;
+    const previous = byAppid.get(entry.appid);
+    const filled = entry.achievements.length > 0;
+    const previousFilled = !!previous && previous.achievements.length > 0;
+    if (!previous || filled > previousFilled || (filled === previousFilled && Number(entry.order || 0) > Number(previous.order || 0))) byAppid.set(entry.appid, entry);
+  }
+  return byAppid;
+}
+
+/*
+  One game's state from the log and the cache. A logged set is EA's server state at that moment, so
+  it replaces what was kept (an unlock it no longer lists goes away), and the unlocks the log shows
+  after it are added. Fields the log lost to rotation (the install folder) come from the cache.
+*/
+function resolveGameState(appid, parsed, logged) {
+  const cached = readCachedEntry(appid);
+  let entry = logged && logged.achievements.length > 0 ? logged : cached || logged;
+  if (!entry) return null;
+  if (cached && entry !== cached) {
+    entry = { ...entry };
+    for (const field of ENTRY_FIELDS) if (!entry[field]) entry[field] = cached[field];
+  }
+  return { entry, snapshot: buildEaOfficialSnapshot(entry, parsed) };
+}
+
+function gameStates(parsed, { persist = false } = {}) {
+  const logged = latestLoggedSets(parsed);
+  const appids = [...new Set([...logged.keys(), ...cachedAppids()])];
   const out = [];
-  const seen = new Set();
-  for (const logsRoot of roots) {
-    const logFilePath = resolveEaOfficialVerboseLogPath(logsRoot);
-    if (!logFilePath) continue;
-    const parsed = readEaDesktopVerboseLog(logFilePath);
-    for (const entry of parsed.achievementSets.values()) {
-      if (!entry?.appid || !entry?.achievementSet) continue;
-      const key = `${entry.appid}:${entry.achievementSet}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ ...entry, logsRoot, logFilePath });
-    }
+  for (const appid of appids) {
+    const state = resolveGameState(appid, parsed, logged.get(appid));
+    if (!state) continue;
+    if (persist) writeCachedGame(state.entry, state.snapshot);
+    out.push(state);
   }
   return out;
 }
 
-// Every logged set that names a game and has achievements, with its unlock state (ms) as of the end
-// of the log. Reads the .bak too, so it also works when only the rotated file is left.
-// The live watcher keeps the sets the library scan keeps (official installs skipped), so a toast
-// never names a game the library hides.
+// Every game with achievements, logged or kept, with its unlock state (ms). Reads the .bak too, and
+// feeds the cache, so the live watcher keeps a game the log has rotated out.
 function readEaAchievementStates(logsRoot) {
-  const parsed = readEaDesktopVerboseLog(logsRoot);
-  const out = [];
-  for (const entry of parsed.achievementSets.values()) {
-    if (!entry.appid || entry.achievements.length === 0) continue;
-    if (isLikelyOfficialEaInstall(entry.installPath)) continue;
-    out.push({ entry, snapshot: buildEaOfficialSnapshot(entry, parsed) });
-  }
-  return out;
+  return gameStates(readEaDesktopVerboseLog(logsRoot), { persist: true }).filter(({ entry }) => entry.achievements.length > 0);
 }
 
 function resolveSetForAppid(appid, data = {}) {
@@ -437,63 +521,55 @@ function resolveSetForAppid(appid, data = {}) {
   if (!/^\d+$/.test(target)) return null;
   const logFilePath = String(data.logFilePath || '').trim() || resolveEaOfficialVerboseLogPath(data.logsRoot || '');
   const parsed = readEaDesktopVerboseLog(logFilePath);
-  if (!(parsed?.achievementSets instanceof Map)) return null;
-  const wantedSet = String(data.achievementSet || '').trim();
-  let best = null;
-  for (const entry of parsed.achievementSets.values()) {
-    if (!entry || String(entry.appid || '').trim() !== target) continue;
-    if (wantedSet && entry.achievementSet !== wantedSet) continue;
-    if (!best || Number(entry.order || 0) > Number(best.order || 0)) best = entry;
-  }
-  if (!best) return null;
-  return { entry: best, snapshot: buildEaOfficialSnapshot(best, parsed) };
+  return resolveGameState(target, parsed, latestLoggedSets(parsed).get(target));
 }
 
-// Scan EA Desktop's known logs root and return one entry per owned game (contentId) that has an
-// achievement set logged. EA Desktop logs to a fixed location, so (like ShadPS4) we auto-discover it
-// rather than relying on a watched folder.
-module.exports.scan = async () => {
+function existingExe(entry) {
+  if (!entry.exePath) return null;
+  if (fs.existsSync(entry.exePath)) return entry.exePath;
+  const inside = entry.installPath ? path.join(entry.installPath, entry.exePath) : '';
+  return inside && fs.existsSync(inside) ? inside : null;
+}
+
+// Local lookups only: the appmanifest owning the install folder. The title lookup waits for the
+// schema, which may go online.
+function steamAppidLookup(scanLocalInstalls) {
+  if (typeof scanLocalInstalls !== 'function') return async () => '';
+  let installs = null;
+  const once = () => (installs = installs || Promise.resolve(scanLocalInstalls()));
+  return (gameDir) => resolveSteamAppid({ gameDir }, { scanLocalInstalls: once });
+}
+
+/*
+  One entry per EA game with an achievement set, logged or kept, wherever it is installed: the EA
+  app's own folders included. EA Desktop logs to a fixed place, so it is found rather than watched.
+*/
+module.exports.scan = async ({ logsRoot = defaultEaLogsRoot(), scanLocalInstalls } = {}) => {
   const data = [];
   try {
-    const logsRoot = defaultEaLogsRoot();
     if (!logsRoot) return data;
-    const sets = listEaOfficialAchievementSets(logsRoot);
-    const seen = new Set();
-    for (const entry of sets) {
-      if (!entry.appid || seen.has(entry.appid)) continue;
-      // Cracked-only: a game launched from its default EA/Origin managed location is legitimately
-      // owned - skip it. Keep games installed in custom/non-standard locations.
-      if (isLikelyOfficialEaInstall(entry.installPath)) {
-        debug.log(`[ea] skipping official EA install: ${entry.gameName || entry.appid} (${entry.installPath})`);
-        continue;
-      }
-      seen.add(entry.appid);
-      data.push({
+    const logFilePath = resolveEaOfficialVerboseLogPath(logsRoot);
+    const steamAppidFor = steamAppidLookup(scanLocalInstalls);
+    for (const { entry } of gameStates(readEaDesktopVerboseLog(logsRoot), { persist: true })) {
+      const exe = existingExe(entry);
+      const record = {
         appid: entry.appid,
         name: entry.gameName || '',
         source: 'ea',
         data: {
           type: 'ea',
           achievementSet: entry.achievementSet,
-          logsRoot: entry.logsRoot,
-          logFilePath: entry.logFilePath,
+          logsRoot,
+          logFilePath,
           binary: entry.processName || null,
           gameDir: entry.installPath && fs.existsSync(entry.installPath) ? entry.installPath : null,
-          exe:
-            entry.exePath &&
-            (fs.existsSync(entry.exePath) ||
-              (entry.installPath && fs.existsSync(path.join(entry.installPath, entry.exePath))))
-              ? fs.existsSync(entry.exePath)
-                ? entry.exePath
-                : path.join(entry.installPath, entry.exePath)
-              : null,
-          exeAuthoritative: !!(
-            entry.exePath &&
-            (fs.existsSync(entry.exePath) ||
-              (entry.installPath && fs.existsSync(path.join(entry.installPath, entry.exePath))))
-          ),
+          exe,
+          exeAuthoritative: !!exe,
         },
-      });
+      };
+      const steamappid = entry.installPath ? await steamAppidFor(entry.installPath) : '';
+      if (steamappid) record.steamappid = steamappid;
+      data.push(record);
     }
   } catch (err) {
     debug.error(`[ea] scan failed: ${err}`);
@@ -565,23 +641,35 @@ async function resolveSteamAppid({ gameDir, name } = {}, { scanLocalInstalls, fi
 
 // Return the unlock state keyed by achievement id, shaped for the achievements.js merge
 // (it reads `.earned` / `.earned_time`). earned_time is converted from ms to seconds (AW convention).
-module.exports.getAchievements = async (info) => {
-  const appid = String(info?.appid || '');
-  const resolved = resolveSetForAppid(appid, info?.data || {});
-  if (!resolved) return {};
+function unlocksOf(snapshot) {
   const out = {};
-  for (const [achId, state] of Object.entries(resolved.snapshot)) {
+  for (const [achId, state] of Object.entries(snapshot)) {
     if (!state || !state.earned) continue;
     out[achId] = { id: achId, earned: true, earned_time: state.earned_time ? Math.floor(state.earned_time / 1000) : 0 };
   }
   return out;
+}
+
+module.exports.getAchievements = async (info) => {
+  const resolved = resolveSetForAppid(String(info?.appid || ''), info?.data || {});
+  return resolved ? unlocksOf(resolved.snapshot) : {};
+};
+
+// The unlocks keyed by another source's api-names (a Steam tile this EA game is merged into): EA
+// numbers its achievements, so they are matched by title.
+module.exports.unlocksForSchema = async (info, schemaList) => {
+  const resolved = resolveSetForAppid(String(info?.appid || ''), info?.data || {});
+  if (!resolved) return {};
+  const unlocks = unlocksOf(resolved.snapshot);
+  const ownList = resolved.entry.achievements.map((a) => ({ name: String(a.id), displayName: a.name }));
+  return require('../util/crossSchemaUnlocks.js').remapUnlocksOntoSchema(unlocks, ownList, schemaList);
 };
 
 module.exports.resolveSteamAppid = resolveSteamAppid;
+module.exports.setUserDataPath = setUserDataPath;
 
 // Exposed for the watchdog live watcher (and tests).
 module.exports.readEaDesktopVerboseLog = readEaDesktopVerboseLog;
-module.exports.listEaOfficialAchievementSets = listEaOfficialAchievementSets;
 module.exports.resolveEaOfficialLogsRoots = resolveEaOfficialLogsRoots;
 module.exports.resolveEaOfficialVerboseLogPath = resolveEaOfficialVerboseLogPath;
 module.exports.buildEaOfficialSnapshot = buildEaOfficialSnapshot;

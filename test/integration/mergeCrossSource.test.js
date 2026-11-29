@@ -485,3 +485,69 @@ test('a bracketed year tells a remake from its original, and two equal candidate
   ];
   assert.equal(achievements._internal.mergeCrossSourceDuplicates(twins).length, 3, 'two equal candidates are ambiguous');
 });
+
+/*
+  An EA game bought on Steam and launched through the EA app is found twice: by Steam under its appid
+  and by the EA source under EA's own masterTitleId. One tile, Steam's, in either discovery order.
+*/
+const steamCopyOfEaGame = () => ({
+  appid: '1237950',
+  name: 'STAR WARS Battlefront II',
+  source: 'Steam',
+  data: { type: 'steamAPI', gameDir: 'D:\\SteamLibrary\\steamapps\\common\\STAR WARS Battlefront II' },
+});
+const eaRecord = (extra = {}) => ({
+  appid: '193864',
+  name: 'STAR WARS Battlefront II',
+  source: 'ea',
+  ...extra,
+  data: { type: 'ea', achievementSet: '1_193864_1', gameDir: 'D:\\SteamLibrary\\steamapps\\common\\STAR WARS Battlefront II' },
+});
+
+for (const order of ['EA first', 'Steam first']) {
+  test(`an EA game owned on Steam folds into the Steam tile by its install folder (${order})`, () => {
+    const records = [eaRecord({ steamappid: '1237950' }), steamCopyOfEaGame()];
+    const merged = achievements._internal.mergeCrossSourceDuplicates(order === 'EA first' ? records : records.toReversed());
+
+    assert.equal(merged.length, 1);
+    assert.equal(merged[0].appid, '1237950');
+    assert.equal(merged[0].data.type, 'steamAPI');
+    assert.ok(merged[0]._sources.some((s) => s.data.type === 'ea' && s.appid === '193864'));
+  });
+
+  test(`an EA game folds into a Steam record of the same title (${order})`, () => {
+    const steamSave = { appid: '1237950', name: 'STAR WARS Battlefront II', source: 'Goldberg', data: { type: 'file', path: 'C:\\saves\\1237950' } };
+    const records = [eaRecord(), steamSave];
+    const merged = achievements._internal.mergeCrossSourceDuplicates(order === 'EA first' ? records : records.toReversed());
+
+    assert.equal(merged.length, 1);
+    assert.equal(merged[0].appid, '1237950');
+  });
+}
+
+test('an EA masterTitleId is never taken for a Steam appid by another source', () => {
+  const xbox = { appid: '9999', source: 'Xbox', data: { type: 'xboxPc', title: 'STAR WARS Battlefront II' } };
+  const merged = achievements._internal.mergeCrossSourceDuplicates([eaRecord(), xbox]);
+
+  assert.equal(merged.length, 2);
+});
+
+test('an EA record read for a Steam tile has its unlocks moved onto the Steam schema', async () => {
+  const ea = require('../../app/parser/ea.js');
+  const original = ea.unlocksForSchema;
+  let asked = null;
+  ea.unlocksForSchema = async (record, list) => {
+    asked = { record, list };
+    return { ACH_FIRST: { earned: true, earned_time: 1, name: 'ACH_FIRST' } };
+  };
+  try {
+    const game = { appid: '1237950', achievement: { list: [{ name: 'ACH_FIRST', displayName: 'First' }] } };
+    const option = { achievement: { lang: 'english' } };
+    const unlocks = await achievements._internal.readRecordUnlocks('steamAPI', eaRecord(), game, option, {});
+
+    assert.deepEqual(Object.keys(unlocks), ['ACH_FIRST']);
+    assert.equal(asked.list, game.achievement.list);
+  } finally {
+    ea.unlocksForSchema = original;
+  }
+});

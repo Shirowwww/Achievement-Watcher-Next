@@ -49,8 +49,10 @@ storage. They come back when you switch it on again.
 > [Notifications](notifications.md#games-steam-runs)).
 
 > [!NOTE]
-> **EA Desktop** is different: it reads EA Desktop's local achievement log for games outside EA's
-> managed folders, and does not import your regular EA library.
+> **EA Desktop** is different: it reads EA Desktop's local achievement log for every game the EA app
+> launches, wherever it is installed, and keeps each game once that log has moved on. A game appears
+> after its first launch from the EA app, so your EA library is not imported as a whole, and a game
+> also owned on Steam shows once, on its Steam tile.
 
 > [!NOTE]
 > **Rockstar Games Launcher** games show every achievement locked until you connect your Rockstar

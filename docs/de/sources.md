@@ -52,8 +52,10 @@ Speicher angeschlossen lässt. Sie kommen zurück, wenn du ihn wieder einschalte
 > [Benachrichtigungen](notifications.md#games-steam-runs)).
 
 > [!NOTE]
-> **EA Desktop** ist anders: Es liest das lokale Erfolgsprotokoll von EA Desktop für Spiele außerhalb der von EA
-> verwalteten Ordner und importiert nicht deine reguläre EA-Bibliothek.
+> **EA Desktop** ist anders: Es liest das lokale Erfolgsprotokoll von EA Desktop für jedes Spiel, das die EA-App
+> startet, egal wo es installiert ist, und behält jedes Spiel, auch wenn das Protokoll weitergelaufen ist. Ein Spiel
+> erscheint nach seinem ersten Start über die EA-App, deine EA-Bibliothek wird also nicht als Ganzes importiert, und
+> ein Spiel, das du auch auf Steam besitzt, erscheint nur einmal, auf seiner Steam-Kachel.
 
 > [!NOTE]
 > Bei Spielen aus dem **Rockstar Games Launcher** sind alle Erfolge gesperrt, bis du dein Rockstar Games-Konto verbindest. Social Club speichert, welche du freigeschaltet hast, in einer mit dem Schlüssel deines Kontos verschlüsselten Datei, daher fragt AW Next stattdessen Rockstar.

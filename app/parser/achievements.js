@@ -486,6 +486,9 @@ function consolidateDiscoveryList(list) {
 */
 const ACCOUNT_LIBRARY_TYPES = new Set(['xboxPc', 'epicOfficial']);
 
+// Listed under a numeric id of their own that is not a Steam appid (EA's masterTitleId).
+const NATIVE_NUMERIC_TYPES = new Set(['ea']);
+
 // A store account's own listing: what it says you own, under an id only that store uses.
 const OFFICIAL_RECORD_TYPES = new Set(['steamAPI', 'gogOfficial', 'ubisoftOfficial', 'epicOfficial', 'xboxPc', 'rockstarOfficial']);
 
@@ -563,7 +566,7 @@ function mergeCrossSourceDuplicates(input) {
   // library's own ids are numeric too (an Xbox titleId is all digits), and an entry that matched
   // itself by name would make the merge below depend on the order the list arrived in.
   const namedTargets = appidList
-    .filter((g) => /^\d+$/.test(String(g.appid)) && !(g.data && ACCOUNT_LIBRARY_TYPES.has(g.data.type)))
+    .filter((g) => /^\d+$/.test(String(g.appid)) && !(g.data && (ACCOUNT_LIBRARY_TYPES.has(g.data.type) || NATIVE_NUMERIC_TYPES.has(g.data.type))))
     .map((g) => ({
       appid: g.appid,
       name: g.name || cachedSteamName(String(g.appid)) || gameNameCache.lookupSteamDbName(String(g.appid)) || '',
@@ -618,6 +621,25 @@ function mergeCrossSourceDuplicates(input) {
           mergeDiscoveryRecord(g, target);
           drop.add(String(target.appid));
           if (debug) debug.log(`[merge] ${target.appid} merged into ${g.appid} (${g.source}, ${g.data.title})`);
+        }
+      } catch {
+        /* no confident match - keep both entries */
+      }
+    }
+    /*
+      An EA app game is listed under EA's own id. When it is also a Steam game (bought there, or a
+      save of the Steam release), it joins that tile: by the appmanifest owning its folder, else by
+      the exact title. Always EA into Steam, so the result does not depend on the order.
+    */
+    if (g && g.data && g.data.type === 'ea') {
+      try {
+        const owned = g.steamappid && byAppid.get(String(g.steamappid));
+        const hit = owned ? null : g.name && sameGameTarget(String(g.name), steamTargets);
+        const target = owned || (hit && byAppid.get(String(hit)));
+        if (target && target !== g) {
+          mergeDiscoveryRecord(target, g);
+          if (debug) debug.log(`[merge] ${g.appid} (${g.source}) merged into Steam ${target.appid} (${g.name})`);
+          continue;
         }
       } catch {
         /* no confident match - keep both entries */
@@ -3022,7 +3044,7 @@ async function discoverInScope(source, steamAccFilter, scope) {
 
   if (!scope && source.ea) {
     try {
-      data = data.concat(await ea.scan());
+      data = data.concat(await ea.scan({ scanLocalInstalls: steam.scanLocalInstalls }));
     } catch (err) {
       debug.error(err);
     }
@@ -3427,6 +3449,8 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   // The Steam account's record and a save folder under the same appid each need their own reader:
   // read the Steam one as a folder and its unlocks vanished behind an empty OnlineFix folder.
   const ownType = appid.data && appid.data.type;
+  // EA numbers its achievements: on another source's tile its unlocks are matched by title.
+  if (ownType === 'ea' && dataType !== 'ea') return await ea.unlocksForSchema(appid, (game && game.achievement && game.achievement.list) || []);
   if (ownType && ownType !== dataType && (ownType === 'steamAPI' || dataType === 'steamAPI' || ownType === 'runeUplay' || dataType === 'runeUplay')) {
     return readRecordUnlocks(ownType, appid, game, option, helpers);
   }
@@ -3606,10 +3630,12 @@ async function readUplaySchema(appid, { lang }) {
 async function readEaSchema(appid, { lang }) {
   const game = await ea.getGameData(appid, lang);
   if (game && game.img && !game.img.header) {
-    const sid = await ea.resolveSteamAppid(
-      { gameDir: appid.data.gameDir, name: game.name },
-      { scanLocalInstalls: steam.scanLocalInstalls, findAppidByName: steam.findAppidByName }
-    );
+    const sid =
+      appid.steamappid ||
+      (await ea.resolveSteamAppid(
+        { gameDir: appid.data.gameDir, name: game.name },
+        { scanLocalInstalls: steam.scanLocalInstalls, findAppidByName: steam.findAppidByName }
+      ));
     if (sid) {
       game.steamappid = sid;
       borrowSteamHeader(game, sid);

@@ -1,7 +1,7 @@
 'use strict';
 
-// The library leaves out an EA game run from EA's own install folders (it is owned, and EA Desktop
-// shows its unlocks); the live watcher must leave it out too, or a toast names a hidden game.
+// The library lists an EA game run from EA's own install folders like any other, so the live
+// watcher announces its unlocks too, wherever the game is installed.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -26,8 +26,11 @@ function logWith(t, installPath) {
   return logs;
 }
 
-test('a game installed in an EA managed folder is not watched', (t) => {
-  assert.deepEqual(readStates(logWith(t, 'C:/Program Files/EA Games/Synthetic Game/')), []);
+test('a game installed in an EA managed folder is watched', (t) => {
+  const states = readStates(logWith(t, 'C:/Program Files/EA Games/Synthetic Game/'));
+  assert.equal(states.length, 1);
+  assert.equal(states[0].entry.name, 'Synthetic Game');
+  assert.deepEqual([...states[0].unlocked.keys()], ['1']);
 });
 
 test('the same game installed elsewhere is watched', (t) => {

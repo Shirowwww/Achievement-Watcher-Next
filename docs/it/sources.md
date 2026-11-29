@@ -54,8 +54,10 @@ collegata come archivio. Tornano quando la riattivi.
 > [Notifiche](notifications.md#games-steam-runs)).
 
 > [!NOTE]
-> **EA Desktop** è diverso: legge il registro locale degli obiettivi di EA Desktop per i giochi fuori dalle cartelle
-> gestite da EA, e non importa la tua normale libreria EA.
+> **EA Desktop** è diverso: legge il registro locale degli obiettivi di EA Desktop per ogni gioco avviato
+> dall'app EA, ovunque sia installato, e conserva ogni gioco anche quando il registro è andato avanti. Un gioco
+> compare dopo il primo avvio dall'app EA, quindi la tua libreria EA non viene importata per intero, e un gioco
+> che possiedi anche su Steam compare una sola volta, nella sua scheda Steam.
 
 > [!NOTE]
 > I giochi del **Rockstar Games Launcher** mostrano tutti gli obiettivi bloccati finché non colleghi il tuo account Rockstar Games. Social Club salva quelli che hai sbloccato in un file cifrato con la chiave del tuo account, quindi AW Next lo chiede a Rockstar.

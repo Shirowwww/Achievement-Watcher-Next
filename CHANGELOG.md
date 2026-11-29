@@ -27,6 +27,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Games installed through the EA app show their achievements.** AW Next used to skip every EA game
+  sitting in the EA app's own install folders, so a game bought and installed there showed nothing.
+  Every game the EA app launches is listed now, wherever it is installed, and its unlocks are
+  announced as you play. AW Next keeps what it read, so a game you have not launched in a while no
+  longer drops out of the library when EA Desktop trims its log. An EA game you own on Steam shows
+  once, on its Steam tile, with the unlocks from both.
 - **Alan Wake 2 unlocks are announced as you play.** On a RUNE copy of the Epic release, AW Next now
   watches Remedy's own achievement save, so a new unlock pops right away instead of at the next scan.
 - **Consoles & ports has its own page in Settings (#226).** The console emulators, the PC ports of

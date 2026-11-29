@@ -52,8 +52,10 @@ almacenamiento. Vuelven cuando la activas de nuevo.
 > [Notificaciones](notifications.md#games-steam-runs)).
 
 > [!NOTE]
-> **EA Desktop** es distinto: lee el registro local de logros de EA Desktop de los juegos que están fuera de las carpetas
-> gestionadas por EA, y no importa tu biblioteca habitual de EA.
+> **EA Desktop** es distinto: lee el registro local de logros de EA Desktop de cada juego que abre la app de EA,
+> esté donde esté instalado, y conserva cada juego aunque el registro haya avanzado. Un juego aparece tras su
+> primer inicio desde la app de EA, así que tu biblioteca de EA no se importa entera, y un juego que también
+> tienes en Steam aparece una sola vez, en su ficha de Steam.
 
 > [!NOTE]
 > Los juegos del **Rockstar Games Launcher** muestran todos los logros bloqueados hasta que conectes tu cuenta de Rockstar Games. Social Club guarda cuáles has desbloqueado en un archivo cifrado con la clave de tu cuenta, así que AW Next se lo pregunta a Rockstar.

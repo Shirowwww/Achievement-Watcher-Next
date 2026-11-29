@@ -53,8 +53,10 @@ magazyn. Wracają po ponownym włączeniu.
 > [Powiadomienia](notifications.md#games-steam-runs)).
 
 > [!NOTE]
-> **EA Desktop** jest inne: czyta lokalny dziennik osiągnięć EA Desktop dla gier spoza folderów
-> zarządzanych przez EA i nie importuje twojej zwykłej biblioteki EA.
+> **EA Desktop** jest inne: czyta lokalny dziennik osiągnięć EA Desktop dla każdej gry uruchomionej przez
+> aplikację EA, gdziekolwiek jest zainstalowana, i zachowuje każdą grę także wtedy, gdy dziennik poszedł dalej. Gra
+> pojawia się po pierwszym uruchomieniu z aplikacji EA, więc twoja biblioteka EA nie jest importowana w całości, a
+> gra, którą masz też na Steam, pojawia się tylko raz, na swoim kafelku Steam.
 
 > [!NOTE]
 > Gry z **Rockstar Games Launcher** pokazują wszystkie osiągnięcia jako zablokowane, dopóki nie połączysz konta Rockstar Games. Social Club zapisuje dane o odblokowanych osiągnięciach w pliku zaszyfrowanym kluczem twojego konta, więc AW Next pyta o nie Rockstara.

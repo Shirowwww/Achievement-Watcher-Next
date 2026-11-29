@@ -52,8 +52,10 @@ stockage. Ils reviennent quand vous le réactivez.
 > [Notifications](notifications.md#games-steam-runs)).
 
 > [!NOTE]
-> **EA Desktop** est un cas à part : il lit le journal local des succès d'EA Desktop pour les jeux situés hors des dossiers
-> gérés par EA, et n'importe pas votre bibliothèque EA habituelle.
+> **EA Desktop** est un cas à part : il lit le journal local des succès d'EA Desktop pour chaque jeu lancé par
+> l'application EA, où qu'il soit installé, et garde chaque jeu même une fois sorti de ce journal. Un jeu apparaît
+> après son premier lancement depuis l'application EA, votre bibliothèque EA n'est donc pas importée en entier, et
+> un jeu que vous possédez aussi sur Steam n'apparaît qu'une fois, sur sa tuile Steam.
 
 > [!NOTE]
 > Les jeux du **Rockstar Games Launcher** affichent tous leurs succès verrouillés tant que vous ne connectez pas votre compte Rockstar Games. Social Club garde ceux que vous avez débloqués dans un fichier chiffré avec la clé de votre compte, donc AW Next interroge Rockstar à la place.
