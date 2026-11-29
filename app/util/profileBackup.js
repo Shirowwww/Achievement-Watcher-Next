@@ -20,6 +20,8 @@ const SIGN_IN_FILES = [
   ['steam', 'steam_session.enc'],
   ['xbox', 'cfg/xbox-auth.json'],
   ['retroachievements', 'cfg/retroachievements-auth.json'],
+  ['psn', 'cfg/psn-auth.json'],
+  ['rockstar', 'cfg/rockstar-auth.json'],
   ['ea', 'cfg/ea-auth.json'],
 ];
 

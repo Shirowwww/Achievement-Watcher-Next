@@ -49,6 +49,9 @@ function fakeProfile(root, { home }) {
   put(root, 'cfg/secret.key', SECRET_TEXT);
   put(root, 'cfg/xbox-auth.json', SECRET_TEXT);
   put(root, 'cfg/retroachievements-auth.json', SECRET_TEXT);
+  put(root, 'cfg/psn-auth.json', SECRET_TEXT);
+  put(root, 'cfg/rockstar-auth.json', SECRET_TEXT);
+  put(root, 'cfg/ea-auth.json', SECRET_TEXT);
   put(root, 'cfg/mainWindowState.json', '{"x":1}');
   put(root, 'epic_tokens.enc', SECRET_TEXT);
   put(root, 'steam_session.enc', SECRET_TEXT);
@@ -145,8 +148,10 @@ test('round trip restores the saved profile, keeps secrets out and merges cfg', 
     const summary = await exportTo(old, file, { home: oldHome, registry, onProgress: (p) => progress.push(p.percent) });
 
     assert.equal(progress.at(-1), 100);
-    assert.deepEqual(summary.signedOut.sort(), ['emulator', 'epic', 'retroachievements', 'steam', 'xbox']);
+    assert.deepEqual(summary.signedOut.sort(), ['ea', 'emulator', 'epic', 'psn', 'retroachievements', 'rockstar', 'steam', 'xbox']);
     const { manifest } = await archive.readManifest(file);
+    // Read back, the backup still names every account to sign in to again.
+    assert.deepEqual([...manifest.signedOut].sort(), summary.signedOut);
     const paths = manifest.files.map((f) => f.path);
     assert.ok(paths.includes('cfg/options.ini') && paths.includes('covers/10.png') && paths.includes('covers/empty.bin'));
     for (const p of paths) assert.equal(inventory.classify(p).include, true, p);

@@ -23,7 +23,7 @@
     busy: 'profile-backup-error-busy',
     'destination-inside-profile': 'profile-backup-error-inside',
   };
-  const ACCOUNT_NAMES = { epic: 'Epic Games', steam: 'Steam', xbox: 'Xbox', retroachievements: 'RetroAchievements', ea: 'EA' };
+  const ACCOUNT_NAMES = { epic: 'Epic Games', steam: 'Steam', xbox: 'Xbox', retroachievements: 'RetroAchievements', psn: 'PlayStation', rockstar: 'Rockstar Games', ea: 'EA' };
 
   function describeError(res) {
     const key = ERROR_KEYS[res && res.error];

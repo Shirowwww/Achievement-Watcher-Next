@@ -58,6 +58,8 @@ renamed in 3.9.0 and the history is kept under one file.
   counted them all: Alan Wake 2 asked for 88 where Epic asks for 66. Those achievements are now
   labelled DLC (or with the Steam release's own set names when there is one), and an Xbox PC game
   takes its DLC labels from its Steam release too, as Indiana Jones and the Great Circle does.
+- **A restored profile backup names every account to sign in to again.** PlayStation and Rockstar
+  Games were left out of that reminder.
 - **Clear caches and profile backups keep your EA app games.** AW Next remembers an EA game after
   the EA app trims it from its log, but Clear caches deleted that memory and a profile backup left it
   out, so those games vanished. Both now treat it like the Xbox, PlayStation and RetroAchievements
