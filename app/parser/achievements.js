@@ -3045,6 +3045,9 @@ async function discoverInScope(source, steamAccFilter, scope) {
 
   if (!scope && source.ea) {
     try {
+      // Read through the memo so a game the EA account import adds moves the scan fingerprint.
+      const eaCache = ea.cacheRoot();
+      if (eaCache && fs.existsSync(eaCache)) dirCache.readdir(eaCache);
       data = data.concat(await ea.scan({ scanLocalInstalls: steam.scanLocalInstalls }));
     } catch (err) {
       debug.error(err);

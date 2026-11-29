@@ -24,6 +24,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Sort a game under another name (#56).** Game settings > Sort as…, in a game's right-click menu,
   files "The Witcher 3" under W, or keeps a series together, without changing the name it shows.
   Leave the field empty to sort it by its name again.
+- **EA account sign-in.** Settings > Sources > EA account imports the achievements of the EA games on
+  your account, with their unlock dates, including the ones the EA app never records on this PC,
+  such as Dead Space (2023). A game the EA app also shows keeps a single tile. The library follows
+  the account on its own twice a day, and Import library fetches it at once.
 
 ### Improved
 

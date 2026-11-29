@@ -1993,6 +1993,142 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       refresh();
     })();
 
+    // EA account card: the sign-in window, the encrypted session and the import live in the main
+    // process (electron/eaAccount.js); the imported games join the EA app's in the library.
+    (function wireEaConnect() {
+      const T = () => ({
+        notConnected: t('xbox-not-connected', 'Not connected', 'Non connecté'),
+        connecting: t('ea-connecting', 'Opening the EA sign-in window…', 'Ouverture de la fenêtre de connexion EA…'),
+        connected: t('ea-connected', 'EA account connected.', 'Compte EA connecté.'),
+        cancelled: t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'),
+        failed: t('ea-failed', 'EA sign-in failed', 'Échec de la connexion EA'),
+        needsReconnect: t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.'),
+        disconnected: t('ea-disconnected', 'EA account disconnected.', 'Compte EA déconnecté.'),
+        importing: t('ea-importing', 'Importing the EA library…', 'Importation de la bibliothèque EA…'),
+        unreachable: t('ea-unreachable', 'EA could not be reached. Try again later.', 'Impossible de joindre EA. Réessaie plus tard.'),
+      });
+      const status = $('#ea-connect-status');
+      const badge = $('#ea-connect-badge');
+      const connectBtn = $('#ea-connect-btn');
+      const importBtn = $('#ea-import-btn');
+      const disconnectBtn = $('#ea-disconnect-btn');
+      const setStatus = (text, cls = '') => status.removeClass('success error running').addClass(cls).text(text || '');
+      let lastStatus = null;
+
+      registerLocaleRefresh(function applyEaLabels() {
+        $('#ea-connect-title').text(t('ea-title', 'EA account', 'Compte EA'));
+        $('#ea-connect-desc').text(
+          t(
+            'ea-desc',
+            'Optional. Imports the achievements of the EA games on your account, the ones the EA app does not record on this PC included, such as Dead Space (2023). Your session is stored encrypted on this PC.',
+            'Optionnel. Importe les succès des jeux EA de ton compte, y compris ceux que l’application EA n’enregistre pas sur ce PC, comme Dead Space (2023). Ta session est stockée chiffrée sur ce PC.'
+          )
+        );
+        $('#ea-connect-btn-hint').text(t('ea-btn-hint', 'opens the EA sign-in window', 'ouvre la fenêtre de connexion EA'));
+        $('#ea-import-btn-label').text(t('retroachievements-import-btn-label', 'Import library', 'Importer la bibliothèque'));
+        $('#ea-import-btn-hint').text(t('ea-import-btn-hint', 'fetch your games and achievements from EA', 'récupère tes jeux et succès depuis EA'));
+        $('#ea-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
+        $('#ea-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
+        if (lastStatus) repaintAccountState(status, () => paintStatus(lastStatus));
+      });
+
+      async function refresh() {
+        let s = {};
+        try {
+          s = (await ipcRenderer.invoke('ea:status')) || {};
+        } catch {}
+        lastStatus = s;
+        paintStatus(s);
+        status.data('stateText', status.text());
+      }
+
+      function paintStatus(s) {
+        badge.toggle(!!s.connected && !s.needsReconnect);
+        importBtn.toggle(!!s.connected && !s.needsReconnect);
+        disconnectBtn.toggle(!!s.connected);
+        $('#ea-connect-btn-label').text(s.connected ? t('xbox-reconnect', 'Reconnect', 'Reconnecter') : t('ea-connect', 'Connect EA account', 'Connecter le compte EA'));
+        if (s.connected && s.needsReconnect) setStatus(T().needsReconnect, 'error');
+        else if (s.connected) setStatus(accountConnectedAs(s.displayName), 'success');
+        else if (!status.hasClass('error')) setStatus(T().notConnected);
+      }
+
+      function importErrorText(code) {
+        if (code === 'ea-reconnect') return T().needsReconnect;
+        if (code === 'ea-unreachable') return T().unreachable;
+        return t('ea-import-failed', 'The EA import failed: {error}', 'L’import EA a échoué : {error}', { error: code || '?' });
+      }
+
+      async function runImport() {
+        importBtn.addClass('disabled').css('pointer-events', 'none');
+        setStatus(T().importing, 'running');
+        try {
+          const res = (await ipcRenderer.invoke('ea:import')) || {};
+          if (!res.ok) {
+            setStatus(importErrorText(res.error), 'error');
+            return;
+          }
+          const r = res.result || {};
+          setStatus(
+            t('ea-import-done', 'EA library imported: {games} games with achievements, {created} new, {updated} updated.', 'Bibliothèque EA importée : {games} jeux avec succès, {created} nouveaux, {updated} mis à jour.', {
+              games: r.games || 0,
+              created: r.created || 0,
+              updated: r.updated || 0,
+            }),
+            'success'
+          );
+          if ((r.created || 0) + (r.updated || 0) > 0) app.onStart(); // show the new and updated games
+        } catch (err) {
+          setStatus(importErrorText(err.message || String(err)), 'error');
+        } finally {
+          importBtn.removeClass('disabled').css('pointer-events', '');
+          refresh();
+        }
+      }
+
+      connectBtn.off('click').on('click', async function () {
+        if (connectBtn.hasClass('disabled')) return;
+        connectBtn.addClass('disabled').css('pointer-events', 'none');
+        setStatus(T().connecting, 'running');
+        try {
+          const res = (await ipcRenderer.invoke('ea:login')) || {};
+          if (res.ok) {
+            setStatus(T().connected, 'success');
+            await refresh();
+            runImport();
+          } else if (res.error === 'window-closed') setStatus(T().cancelled, 'error');
+          else setStatus(`${T().failed}${res.error ? ': ' + res.error : ''}`, 'error');
+        } catch (err) {
+          setStatus(`${T().failed}: ${err.message || err}`, 'error');
+        } finally {
+          connectBtn.removeClass('disabled').css('pointer-events', '');
+          refresh();
+        }
+      });
+
+      importBtn.off('click').on('click', function () {
+        if (!importBtn.hasClass('disabled')) runImport();
+      });
+
+      disconnectBtn.off('click').on('click', async function () {
+        try {
+          await ipcRenderer.invoke('ea:logout');
+          setStatus(T().disconnected);
+        } catch (err) {
+          setStatus(`${err.message || err}`, 'error');
+        }
+        refresh();
+      });
+
+      // The background check found new or changed games.
+      ipcRenderer.on('ea:library-changed', () => app.onStart());
+      ipcRenderer.on('ea:import-progress', (_event, p) => {
+        if (p && p.step === 'achievements' && p.total) setStatus(`${T().importing} ${p.current}/${p.total}`, 'running');
+      });
+
+      window.addEventListener('aw-accounts-changed', refresh);
+      refresh();
+    })();
+
     // Gives AW the real owned/Family library that the ghost-game filter reads. The Valve sign-in
     // window and encrypted session live in the main process (init.js steam:* IPC); no password here.
     (function wireSteamConnect() {

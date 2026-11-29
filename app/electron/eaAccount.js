@@ -1,0 +1,279 @@
+'use strict';
+
+/*
+  The EA account, connected from Settings. EA's sign-in runs in a session kept in memory only; the
+  ea.com cookies it leaves are saved encrypted (util/eaAuth.js) and put back into that session when
+  a token is needed again. The token never leaves this process: the renderer asks for an import
+  and gets counts back, and the games land in the EA cache that parser/ea.js reads.
+*/
+
+const { app, ipcMain, BrowserWindow, session } = require('electron');
+const path = require('path');
+
+const PARTITION = 'ea-login';
+const POLL_MS = 2000;
+// Renewed this long before it runs out, so a request never leaves with a token about to expire.
+const EXPIRY_MARGIN_MS = 60 * 1000;
+// The library follows the account on its own: first a while after launch, then twice a day at most.
+const FIRST_CHECK_MS = 4 * 60 * 1000;
+const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+const IMPORT_EVERY_MS = 12 * 60 * 60 * 1000;
+
+let userData = '';
+let debug = null;
+let t = null;
+let getConfig = () => null;
+let getMainWindow = () => null;
+
+const eaAuth = () => require(path.join(app.getAppPath(), 'util/eaAuth.js'));
+const authOptions = () => ({ userDataDir: userData });
+const UA_PLATFORM = { win32: 'Windows NT 10.0; Win64; x64', darwin: 'Macintosh; Intel Mac OS X 10_15_7' };
+
+/*
+  ea.com's edge refuses Electron's own user agent outright (ERR_HTTP2_PROTOCOL_ERROR on the sign-in
+  page), so this session presents itself as the Chrome it is built on.
+*/
+let agentSet = false;
+function loginSession() {
+  const ses = session.fromPartition(PARTITION);
+  if (!agentSet) {
+    agentSet = true;
+    ses.setUserAgent(`Mozilla/5.0 (${UA_PLATFORM[process.platform] || 'X11; Linux x86_64'}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`);
+  }
+  return ses;
+}
+const sessionFetch = (url, init) => loginSession().fetch(url, init);
+const webPreferences = () => ({ nodeIntegration: false, contextIsolation: true, sandbox: true, partition: PARTITION });
+const errorCode = (err) => String((err && (err.code || err.message)) || err);
+
+function register(context) {
+  ({ userData, debug, t, getMainWindow } = context);
+  if (typeof context.getConfig === 'function') getConfig = context.getConfig;
+  scheduleRefresh();
+}
+
+function parentWindow() {
+  const win = getMainWindow();
+  return win && !win.isDestroyed() ? win : undefined;
+}
+
+// The saved cookies back into the in-memory session, once per run.
+let seeded = false;
+async function seedSession(state) {
+  if (seeded) return;
+  seeded = true;
+  const jar = loginSession().cookies;
+  for (const cookie of state.cookies) {
+    const host = cookie.domain.replace(/^\./, '');
+    // A cookie Chromium refuses (expired, malformed) is simply not there: the renewal says if it mattered.
+    await jar
+      .set({ url: `https://${host}${cookie.path || '/'}`, ...cookie, domain: cookie.domain.startsWith('.') ? cookie.domain : undefined })
+      .catch(() => {});
+  }
+}
+
+// EA rotates its session cookie on nearly every token: the jar as it is now is what gets saved.
+async function saveSession(state, extra = {}) {
+  const cookies = eaAuth().keepCookies(await loginSession().cookies.get({}).catch(() => []));
+  if (cookies.length) eaAuth().writeState(authOptions(), { ...state, ...extra, cookies, needsReconnect: false });
+}
+
+let live = null; // { token, expiresAt }, in this process only
+let renewing = null;
+
+async function renewToken(state) {
+  await seedSession(state);
+  const minted = await eaAuth().mintToken(sessionFetch);
+  if (minted.token) {
+    live = minted;
+    await saveSession(state);
+    return minted.token;
+  }
+  if (minted.error === 'ea-reconnect') {
+    eaAuth().writeState(authOptions(), { ...state, needsReconnect: true });
+    debug.log('[ea-account] the saved sign-in no longer gives a token: reconnect needed');
+  } else debug.log(`[ea-account] no token: ${minted.error}`);
+  return '';
+}
+
+// One renewal at a time: an import asks for several things at once.
+function ensureToken(state, { force = false } = {}) {
+  if (!force && live && live.expiresAt - EXPIRY_MARGIN_MS > Date.now()) return Promise.resolve(live.token);
+  live = null;
+  if (!renewing) renewing = renewToken(state).finally(() => (renewing = null));
+  return renewing;
+}
+
+// The authenticated GraphQL request the import runs on. A refused token is minted again once.
+function accountQuery(state) {
+  return async (query, variables) => {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const token = await ensureToken(state, { force: attempt > 0 });
+      if (!token) return { ok: false, error: eaAuth().readState(authOptions())?.needsReconnect ? 'ea-reconnect' : 'ea-unreachable' };
+      const res = await eaAuth().graphql(fetch, token, query, variables);
+      if (res.ok || res.error !== 'ea-reconnect') return res;
+    }
+    eaAuth().writeState(authOptions(), { ...state, needsReconnect: true });
+    return { ok: false, error: 'ea-reconnect' };
+  };
+}
+
+let importing = null;
+// A second click, or the background check, while an import runs joins it rather than doubling every request.
+function runImport(sender) {
+  if (importing) return importing;
+  const state = eaAuth().readState(authOptions());
+  if (!state) return Promise.reject(Object.assign(new Error('ea-not-connected'), { code: 'ea-not-connected' }));
+  if (state.needsReconnect) return Promise.reject(Object.assign(new Error('ea-reconnect'), { code: 'ea-reconnect' }));
+  const ea = require(path.join(__dirname, '../parser/ea.js'));
+  ea.setUserDataPath(userData);
+  importing = require(path.join(__dirname, '../parser/eaAccount.js'))
+    .importLibrary({
+      gql: accountQuery(state),
+      playerPsd: state.psd,
+      lang: getConfig()?.achievement?.lang || 'english',
+      onProgress: (p) => {
+        if (sender && !sender.isDestroyed()) sender.send('ea:import-progress', p);
+      },
+    })
+    .then((result) => {
+      eaAuth().writeState(authOptions(), { ...eaAuth().readState(authOptions()), importedAt: Date.now() });
+      debug.log(`[ea-account] import: ${result.games} game(s), ${result.created} new, ${result.updated} changed`);
+      return result;
+    })
+    .finally(() => {
+      importing = null;
+    });
+  return importing;
+}
+
+async function refreshInBackground() {
+  if (getConfig()?.achievement_source?.ea === false) return;
+  const state = eaAuth().readState(authOptions());
+  if (!state || state.needsReconnect || Date.now() - Number(state.importedAt || 0) < IMPORT_EVERY_MS) return;
+  const result = await runImport(null);
+  const win = getMainWindow();
+  if (result.created + result.updated > 0 && win && !win.isDestroyed()) win.webContents.send('ea:library-changed');
+}
+
+function scheduleRefresh() {
+  const tick = () => refreshInBackground().catch((err) => debug.log(`[ea-account] background refresh failed: ${errorCode(err)}`));
+  setTimeout(() => {
+    tick();
+    setInterval(tick, CHECK_EVERY_MS).unref();
+  }, FIRST_CHECK_MS).unref();
+}
+
+ipcMain.handle('ea:status', () => {
+  try {
+    return eaAuth().status(authOptions());
+  } catch (err) {
+    return { connected: false, error: errorCode(err) };
+  }
+});
+
+ipcMain.handle('ea:logout', async () => {
+  try {
+    eaAuth().clear(authOptions());
+    live = null;
+    seeded = false;
+    await loginSession().clearStorageData();
+    debug.log('[ea-account] account disconnected');
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: errorCode(err) };
+  }
+});
+
+ipcMain.handle('ea:import', async (event) => {
+  try {
+    return { ok: true, result: await runImport(event.sender) };
+  } catch (err) {
+    debug.log(`[ea-account] import stopped: ${errorCode(err)}`);
+    return { ok: false, error: errorCode(err) };
+  }
+});
+
+let loginWindow = null;
+// Set before the first await: two clicks can ask at once.
+let loginOpening = false;
+ipcMain.handle('ea:login', async () => {
+  if (loginOpening || (loginWindow && !loginWindow.isDestroyed())) {
+    if (loginWindow && !loginWindow.isDestroyed()) loginWindow.focus();
+    return { ok: false, error: 'login-already-open' };
+  }
+  loginOpening = true;
+  // A reconnect starts from a clean session, so an old sign-in is not taken for the new one.
+  await loginSession().clearStorageData().catch(() => {});
+  live = null;
+  seeded = true;
+  return new Promise((resolve) => {
+    let settled = false;
+    let capturing = false;
+    let pollTimer = null;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      loginOpening = false;
+      clearInterval(pollTimer);
+      if (loginWindow && !loginWindow.isDestroyed()) loginWindow.destroy();
+      loginWindow = null;
+      // A cancelled reconnect emptied the session: the saved one goes back in at the next need.
+      if (!result.ok) seeded = false;
+      resolve(result);
+    };
+    // Signed in once EA mints a token from the window's cookies and names the player behind it.
+    // EA is only asked again once its cookies changed, not on every tick while the user types.
+    let lastJar = '';
+    const tryCapture = async () => {
+      if (settled || capturing) return;
+      capturing = true;
+      try {
+        const jar = JSON.stringify(eaAuth().keepCookies(await loginSession().cookies.get({}).catch(() => [])).map((c) => [c.name, c.value]));
+        if (jar === lastJar || jar === '[]') return;
+        lastJar = jar;
+        const minted = await eaAuth().mintToken(sessionFetch);
+        if (!minted.token) return;
+        const res = await eaAuth().graphql(fetch, minted.token, 'query { me { player { psd displayName } } }');
+        const identity = res.ok ? eaAuth().identityFromAnswer({ data: res.data }) : null;
+        if (!identity) return;
+        live = minted;
+        await saveSession({}, identity);
+        debug.log('[ea-account] account connected');
+        finish({ ok: true, displayName: identity.displayName });
+      } catch (err) {
+        debug.log(`[ea-account] sign-in not complete yet: ${errorCode(err)}`);
+      } finally {
+        capturing = false;
+      }
+    };
+
+    loginWindow = new BrowserWindow({
+      width: 560,
+      height: 780,
+      title: t('ea-connect', 'Connect EA account', 'Connecter le compte EA'),
+      parent: parentWindow(),
+      autoHideMenuBar: true,
+      show: false,
+      webPreferences: webPreferences(),
+    });
+    loginWindow.once('ready-to-show', () => {
+      if (loginWindow && !loginWindow.isDestroyed()) {
+        loginWindow.show();
+        loginWindow.focus();
+      }
+    });
+    // A popup EA opens (social sign-in) stays in the same session.
+    loginWindow.webContents.setWindowOpenHandler(() => ({
+      action: 'allow',
+      overrideBrowserWindowOptions: { parent: loginWindow, autoHideMenuBar: true, webPreferences: webPreferences() },
+    }));
+    loginWindow.webContents.on('did-navigate', tryCapture);
+    loginWindow.webContents.on('did-navigate-in-page', tryCapture);
+    pollTimer = setInterval(tryCapture, POLL_MS);
+    loginWindow.on('closed', () => finish({ ok: false, error: 'window-closed' }));
+    loginWindow.loadURL(eaAuth().SIGN_IN_URL).catch((err) => finish({ ok: false, error: errorCode(err) }));
+  });
+});
+
+module.exports = { register };

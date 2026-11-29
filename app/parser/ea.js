@@ -497,14 +497,74 @@ function resolveGameState(appid, parsed, logged) {
   return { entry, snapshot: buildEaOfficialSnapshot(entry, parsed) };
 }
 
-function gameStates(parsed, { persist = false } = {}) {
+/*
+  What the EA account said about a game (parser/eaAccount.js), beside the log's cache as
+  account.json. It is laid over the log's state, never written into it: the log alone stays what the
+  live watcher compares against, so an import never reads as fresh unlocks.
+*/
+const ACCOUNT_FILE = 'account.json';
+const SET_ID = /^\d{1,12}_\d{1,12}_\d{1,12}$/;
+const ACHIEVEMENT_ID = /^[\w.-]{1,64}$/;
+
+function readAccountGame(appid) {
+  const root = cacheRoot();
+  if (!root || !CACHED_ID.test(String(appid))) return null;
+  const record = readJson(path.join(root, String(appid), ACCOUNT_FILE));
+  if (!record || !SET_ID.test(String(record.achievementSet || '')) || !Array.isArray(record.achievements)) return null;
+  record.achievements = record.achievements.filter((a) => a && ACHIEVEMENT_ID.test(String(a.id)));
+  record.unlocked = record.unlocked && typeof record.unlocked === 'object' ? record.unlocked : {};
+  return record;
+}
+
+// 'created', 'updated' or 'unchanged': the time of the request alone is no change.
+function writeAccountGame(appid, record) {
+  const root = cacheRoot();
+  if (!root || !CACHED_ID.test(String(appid)) || !SET_ID.test(String(record.achievementSet || ''))) return 'unchanged';
+  const previous = readAccountGame(appid);
+  const sameAs = (a, b) => JSON.stringify({ ...a, fetchedAt: 0 }) === JSON.stringify({ ...b, fetchedAt: 0 });
+  if (previous && sameAs(previous, record)) return 'unchanged';
+  writeJsonIfChanged(path.join(root, String(appid), ACCOUNT_FILE), record);
+  return previous ? 'updated' : 'created';
+}
+
+function accountEntry(appid, account) {
+  const entry = { appid: String(appid), order: -1, account: true };
+  for (const field of ENTRY_FIELDS) entry[field] = String(account[field] || '');
+  entry.achievements = account.achievements.map((a) => ({ ...a, id: String(a.id), earned: !!account.unlocked[a.id], earned_time: Number(account.unlocked[a.id]) || 0 }));
+  return entry;
+}
+
+// The log's state with the account's unlocks added (earliest time wins), or the account's alone.
+function withAccount(state, appid) {
+  const account = readAccountGame(appid);
+  if (!account) return state;
+  const own = accountEntry(appid, account);
+  if (!state) return { entry: own, snapshot: buildEaOfficialSnapshot(own) };
+  const entry = { ...state.entry };
+  for (const field of ['gameName', 'offerId']) if (!entry[field]) entry[field] = own[field];
+  if (!entry.achievements.length) entry.achievements = own.achievements;
+  const fromAccount = new Map(own.achievements.map((a) => [a.id, a]));
+  entry.achievements = entry.achievements.map((a) => (a.hidden === undefined && fromAccount.has(String(a.id)) ? { ...a, hidden: fromAccount.get(String(a.id)).hidden } : a));
+  const ids = new Set(entry.achievements.map((a) => String(a.id)));
+  const snapshot = { ...state.snapshot };
+  for (const [id, value] of Object.entries(account.unlocked)) {
+    const time = Number(value) || 0;
+    if (!ids.has(id)) continue;
+    const previous = snapshot[id];
+    if (!previous || !previous.earned || (time && (!previous.earned_time || time < previous.earned_time))) snapshot[id] = { earned: true, earned_time: time };
+  }
+  return { entry, snapshot };
+}
+
+function gameStates(parsed, { persist = false, account = false } = {}) {
   const logged = latestLoggedSets(parsed);
   const appids = [...new Set([...logged.keys(), ...cachedAppids()])];
   const out = [];
   for (const appid of appids) {
-    const state = resolveGameState(appid, parsed, logged.get(appid));
+    let state = resolveGameState(appid, parsed, logged.get(appid));
+    if (state && persist) writeCachedGame(state.entry, state.snapshot);
+    if (account) state = withAccount(state, appid);
     if (!state) continue;
-    if (persist) writeCachedGame(state.entry, state.snapshot);
     out.push(state);
   }
   return out;
@@ -521,7 +581,7 @@ function resolveSetForAppid(appid, data = {}) {
   if (!/^\d+$/.test(target)) return null;
   const logFilePath = String(data.logFilePath || '').trim() || resolveEaOfficialVerboseLogPath(data.logsRoot || '');
   const parsed = readEaDesktopVerboseLog(logFilePath);
-  return resolveGameState(target, parsed, latestLoggedSets(parsed).get(target));
+  return withAccount(resolveGameState(target, parsed, latestLoggedSets(parsed).get(target)), target);
 }
 
 function existingExe(entry) {
@@ -542,15 +602,16 @@ function steamAppidLookup(scanLocalInstalls) {
 
 /*
   One entry per EA game with an achievement set, logged or kept, wherever it is installed: the EA
-  app's own folders included. EA Desktop logs to a fixed place, so it is found rather than watched.
+  app's own folders included, and the games of a connected EA account. EA Desktop logs to a fixed
+  place, so it is found rather than watched.
 */
 module.exports.scan = async ({ logsRoot = defaultEaLogsRoot(), scanLocalInstalls } = {}) => {
   const data = [];
   try {
-    if (!logsRoot) return data;
-    const logFilePath = resolveEaOfficialVerboseLogPath(logsRoot);
+    const logFilePath = logsRoot ? resolveEaOfficialVerboseLogPath(logsRoot) : '';
     const steamAppidFor = steamAppidLookup(scanLocalInstalls);
-    for (const { entry } of gameStates(readEaDesktopVerboseLog(logsRoot), { persist: true })) {
+    const parsed = logsRoot ? readEaDesktopVerboseLog(logsRoot) : { achievementSets: new Map(), completionEventsBySet: new Map() };
+    for (const { entry } of gameStates(parsed, { persist: !!logsRoot, account: true })) {
       const exe = existingExe(entry);
       const record = {
         appid: entry.appid,
@@ -590,7 +651,7 @@ module.exports.getGameData = async (info) => {
       name: a.id,
       default_value: 0,
       displayName: a.name || a.id,
-      hidden: 0,
+      hidden: a.hidden ? 1 : 0,
       description: a.description || a.howTo || '',
       icon: iconUrl,
       icongray: iconUrl,
@@ -667,6 +728,10 @@ module.exports.unlocksForSchema = async (info, schemaList) => {
 
 module.exports.resolveSteamAppid = resolveSteamAppid;
 module.exports.setUserDataPath = setUserDataPath;
+module.exports.cacheRoot = cacheRoot;
+module.exports.readAccountGame = readAccountGame;
+module.exports.writeAccountGame = writeAccountGame;
+module.exports.parseEaContentIdFromAchievementSet = parseEaContentIdFromAchievementSet;
 
 // Exposed for the watchdog live watcher (and tests).
 module.exports.readEaDesktopVerboseLog = readEaDesktopVerboseLog;

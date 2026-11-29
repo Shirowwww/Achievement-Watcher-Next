@@ -20,6 +20,7 @@ const SIGN_IN_FILES = [
   ['steam', 'steam_session.enc'],
   ['xbox', 'cfg/xbox-auth.json'],
   ['retroachievements', 'cfg/retroachievements-auth.json'],
+  ['ea', 'cfg/ea-auth.json'],
 ];
 
 // Playtime counters behind an object so tests never touch the real hive. Without a registry (Linux)

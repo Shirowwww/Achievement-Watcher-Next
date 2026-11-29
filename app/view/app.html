@@ -1719,6 +1719,40 @@
                 </div>
               </div>
 
+              <!-- EA account: the achievements of the account's EA games, logged by the EA app or not. -->
+              <div id="ea-connect" class="settings-card">
+                <div class="emulator-login-heading">
+                  <div class="title"><i class="brand-icon brand-ea" aria-hidden="true"></i> <span id="ea-connect-title">EA account</span></div>
+                  <span class="emulator-warning is-success" id="ea-connect-badge" style="display:none"><i class="fas fa-check-circle"></i> <span id="ea-connect-badge-label">Connected</span></span>
+                </div>
+                <p id="ea-connect-desc">
+                  Optional. Imports the achievements of the EA games on your account, the ones the EA app does not record on this PC
+                  included, such as Dead Space (2023). Your session is stored encrypted on this PC.
+                </p>
+                <div class="emulator-login-actions">
+                  <button type="button" id="ea-connect-btn" class="btn">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-in-alt"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="ea-connect-btn-label">Connect EA account</strong>
+                      <small id="ea-connect-btn-hint">opens the EA sign-in window</small>
+                    </span>
+                    <i class="fas fa-chevron-right emulator-test-arrow"></i>
+                  </button>
+                  <button type="button" id="ea-import-btn" class="btn" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-download"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="ea-import-btn-label">Import library</strong>
+                      <small id="ea-import-btn-hint">fetch your games and achievements from EA</small>
+                    </span>
+                  </button>
+                  <button type="button" id="ea-disconnect-btn" class="btn secondary is-disconnect" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="emulator-test-copy"><strong id="ea-disconnect-btn-label">Disconnect</strong></span>
+                  </button>
+                  <span id="ea-connect-status" aria-live="polite"></span>
+                </div>
+              </div>
+
               <!-- PlayStation console over FTP: a jailbroken PS3 or PS4 on the home network, no PSN sign-in. -->
               <div id="psn-ftp" class="settings-card">
                 <div class="emulator-login-heading">
