@@ -49,6 +49,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **An EA app or Xbox PC game no longer disappears into an Xbox 360 game of the same name.** An
+  Xbox 360 game id that happens to be all digits was taken for a Steam one, so the EA app's Dead
+  Space remake joined the Xbox 360 Dead Space tile instead of getting its own.
 - **A RetroAchievements unlock you reset on the site is relocked in AW Next too.** Importing the
   library kept every unlock it had ever seen, so an achievement relocked on retroachievements.org
   stayed unlocked here, even after reconnecting. The next import now follows the account, and a game

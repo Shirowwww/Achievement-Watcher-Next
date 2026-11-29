@@ -532,6 +532,34 @@ test('an EA masterTitleId is never taken for a Steam appid by another source', (
   assert.equal(merged.length, 2);
 });
 
+/*
+  An Xbox 360 titleId is hex, and EA's are often digits only (45410869): read as a Steam appid it
+  pulled the EA app's Dead Space remake into the Xbox 360 Dead Space tile.
+*/
+const x360Records = [
+  { appid: '45410869', name: 'Dead Space', source: 'Xenia Emulator', data: { type: 'xenia', path: 'C:\\xenia\\45410869.gpd' } },
+  { appid: '45410869', name: 'Dead Space', source: 'Xbox 360', data: { type: 'x360profile', path: 'C:\\x360\\45410869.gpd', titleId: '45410869' } },
+];
+for (const x360 of x360Records) {
+  for (const order of ['EA first', 'Xbox 360 first']) {
+    test(`an EA game never folds into an Xbox 360 game whose titleId is all digits (${x360.data.type}, ${order})`, () => {
+      const ea = { appid: '196716', name: 'Dead Space', source: 'ea', data: { type: 'ea', achievementSet: '1_196716_1' } };
+      const records = order === 'EA first' ? [ea, x360] : [x360, ea];
+      const merged = achievements._internal.mergeCrossSourceDuplicates(records);
+
+      assert.equal(merged.length, 2);
+      assert.deepEqual(merged.map((g) => g.data.type).sort(), ['ea', x360.data.type].sort());
+    });
+  }
+
+  test(`an Xbox PC account entry never folds into an Xbox 360 game of the same name (${x360.data.type})`, () => {
+    const xbox = { appid: '1820063577', source: 'Xbox', data: { type: 'xboxPc', title: 'Dead Space' } };
+    const merged = achievements._internal.mergeCrossSourceDuplicates([xbox, x360]);
+
+    assert.equal(merged.length, 2);
+  });
+}
+
 test('an EA record read for a Steam tile has its unlocks moved onto the Steam schema', async () => {
   const ea = require('../../app/parser/ea.js');
   const original = ea.unlocksForSchema;

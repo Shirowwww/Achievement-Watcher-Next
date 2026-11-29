@@ -486,8 +486,9 @@ function consolidateDiscoveryList(list) {
 */
 const ACCOUNT_LIBRARY_TYPES = new Set(['xboxPc', 'epicOfficial']);
 
-// Listed under a numeric id of their own that is not a Steam appid (EA's masterTitleId).
-const NATIVE_NUMERIC_TYPES = new Set(['ea']);
+// Listed under a numeric id of their own that is not a Steam appid: EA's masterTitleId, and an
+// Xbox 360 titleId, hex that is often digits only (EA's own 4541xxxx), so never a Steam target.
+const NATIVE_NUMERIC_TYPES = new Set(['ea', 'xenia', 'x360profile', 'x360recomp']);
 
 // A store account's own listing: what it says you own, under an id only that store uses.
 const OFFICIAL_RECORD_TYPES = new Set(['steamAPI', 'gogOfficial', 'ubisoftOfficial', 'epicOfficial', 'xboxPc', 'rockstarOfficial']);
