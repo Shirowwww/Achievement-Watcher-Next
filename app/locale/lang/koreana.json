@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "앞으로의 업데이트를 자동으로 설치",
     "update-auto-installed-title": "AW Next 업데이트됨",
     "update-auto-installed-body": "{version} 버전이 자동으로 설치되었습니다. 클릭하여 새로운 내용을 확인하세요.",
+    "update-auto-failed-title": "업데이트가 설치되지 않음",
+    "update-auto-failed-body": "{version} 버전을 설치하지 못해 AW Next가 이전 상태로 다시 열렸습니다. 자동으로 설치되는 대신 안내로 제공됩니다. 클릭하여 릴리스 페이지를 여세요.",
     "diagnosis-emulator": "에뮬레이터: {emulator}",
     "diagnosis-emulator-none": "감지되지 않음",
     "diagnosis-steam-settings": "steam_settings: {path}",

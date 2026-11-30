@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "自動安裝日後的更新",
     "update-auto-installed-title": "AW Next 已更新",
     "update-auto-installed-body": "{version} 版本已自動安裝。點擊以查看更新內容。",
+    "update-auto-failed-title": "更新未安裝",
+    "update-auto-failed-body": "{version} 版本無法安裝，因此 AW Next 已照原樣重新開啟。該版本將改為提供給您，而不會自動安裝。點擊以開啟版本頁面。",
     "diagnosis-emulator": "模擬器：{emulator}",
     "diagnosis-emulator-none": "未偵測到",
     "diagnosis-steam-settings": "steam_settings：{path}",

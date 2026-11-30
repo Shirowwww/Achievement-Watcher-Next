@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "Αυτόματη εγκατάσταση των επόμενων ενημερώσεων",
     "update-auto-installed-title": "Το AW Next ενημερώθηκε",
     "update-auto-installed-body": "Η έκδοση {version} εγκαταστάθηκε αυτόματα. Κάντε κλικ για να δείτε τι νέο υπάρχει.",
+    "update-auto-failed-title": "Η ενημέρωση δεν εγκαταστάθηκε",
+    "update-auto-failed-body": "Η έκδοση {version} δεν μπόρεσε να εγκατασταθεί, οπότε το AW Next άνοιξε ξανά όπως ήταν. Θα σας προταθεί αντί να εγκατασταθεί μόνη της. Κάντε κλικ για τη σελίδα της έκδοσης.",
     "diagnosis-emulator": "Εξομοιωτής: {emulator}",
     "diagnosis-emulator-none": "δεν εντοπίστηκε κανένας",
     "diagnosis-steam-settings": "steam_settings: {path}",

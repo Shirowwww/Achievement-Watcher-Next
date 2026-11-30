@@ -122,6 +122,10 @@ function normalize(parsed) {
   if (typeof options.general.autoUpdate !== 'boolean') {
     options.general.autoUpdate = false;
   }
+  // The version whose automatic install failed: it is offered instead (util/updateGate.js).
+  if (typeof options.general.autoUpdateFailed !== 'string') {
+    options.general.autoUpdateFailed = '';
+  }
   // '' until chosen: the copy then follows the channel it was built for (util/updateChannel.js).
   if (options.general.updateChannel !== 'stable' && options.general.updateChannel !== 'nightly') {
     options.general.updateChannel = '';
@@ -940,7 +944,7 @@ module.exports.load = () => {
   it had loaded and silently undid "skip this version". The main process passes
   { keepMainOwnedKeys: false } when it is the one changing them.
 */
-const MAIN_OWNED_GENERAL_KEYS = ['skippedVersion', 'updatePostponedVersion', 'updatePostponedUntil', 'nightlyOfferedAt', 'autoUpdateInstalled', 'autoUpdateHidden'];
+const MAIN_OWNED_GENERAL_KEYS = ['skippedVersion', 'updatePostponedVersion', 'updatePostponedUntil', 'nightlyOfferedAt', 'autoUpdateInstalled', 'autoUpdateHidden', 'autoUpdateFailed'];
 
 function carryMainOwnedKeys(options) {
   let onDisk;

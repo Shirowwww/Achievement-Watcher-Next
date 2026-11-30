@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "今後のアップデートを自動的にインストールする",
     "update-auto-installed-title": "AW Next をアップデートしました",
     "update-auto-installed-body": "バージョン {version} を自動的にインストールしました。クリックして新機能を確認してください。",
+    "update-auto-failed-title": "アップデートをインストールできませんでした",
+    "update-auto-failed-body": "バージョン {version} をインストールできなかったため、AW Next は元の状態で再起動しました。自動でインストールする代わりに、このバージョンを案内します。クリックしてリリースページを開いてください。",
     "diagnosis-emulator": "エミュレーター: {emulator}",
     "diagnosis-emulator-none": "検出されませんでした",
     "diagnosis-steam-settings": "steam_settings: {path}",

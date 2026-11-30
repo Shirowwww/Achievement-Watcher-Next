@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "Tự động cài đặt các bản cập nhật sau",
     "update-auto-installed-title": "AW Next đã được cập nhật",
     "update-auto-installed-body": "Phiên bản {version} đã được cài đặt tự động. Nhấp để xem điểm mới.",
+    "update-auto-failed-title": "Chưa cài đặt được bản cập nhật",
+    "update-auto-failed-body": "Không thể cài đặt phiên bản {version}, nên AW Next đã mở lại như cũ. Phiên bản này sẽ được đề xuất thay vì tự cài đặt. Nhấp để mở trang phiên bản.",
     "diagnosis-emulator": "Trình giả lập: {emulator}",
     "diagnosis-emulator-none": "không phát hiện được",
     "diagnosis-steam-settings": "steam_settings: {path}",

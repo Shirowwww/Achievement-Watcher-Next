@@ -63,6 +63,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **An automatic update that fails no longer leaves AW Next closed (#240).** When the installer
+  could not replace a file it gave up silently, and AW Next stayed closed until someone noticed.
+  AW Next now reopens itself as it was, says the update did not install, and offers that version
+  instead of trying it again in the background, so the installer can show what is blocking it.
 - **TENOKE releases without a tenoke.ini show their unlocks (#239).** Some TENOKE releases keep
   their unlocks in the game's `SteamData\user_stats.ini` with no tenoke.ini beside it, so AW Next
   listed them as a RUNE or Goldberg game with nothing unlocked. That folder is now read whatever the

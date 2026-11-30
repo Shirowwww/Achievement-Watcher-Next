@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "Pasang pembaruan berikutnya secara otomatis",
     "update-auto-installed-title": "AW Next telah diperbarui",
     "update-auto-installed-body": "Versi {version} telah dipasang secara otomatis. Klik untuk melihat yang baru.",
+    "update-auto-failed-title": "Pembaruan tidak terpasang",
+    "update-auto-failed-body": "Versi {version} tidak dapat dipasang, jadi AW Next dibuka kembali seperti semula. Versi ini akan ditawarkan kepada Anda, bukan dipasang sendiri. Klik untuk membuka halaman rilis.",
     "diagnosis-emulator": "Emulator: {emulator}",
     "diagnosis-emulator-none": "tidak terdeteksi",
     "diagnosis-steam-settings": "steam_settings: {path}",

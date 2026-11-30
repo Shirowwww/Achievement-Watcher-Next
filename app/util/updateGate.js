@@ -153,7 +153,15 @@ function autoInstallEnabled(general, { portable = false, offered = '', currentVe
   if (portable || !general || general.autoUpdate !== true) return false;
   // Going back from a nightly to an older stable is a downgrade: it is offered, never installed unasked.
   const channel = normalizeChannel(general.updateChannel, currentVersion);
-  return !(isReturnToStable(offered, currentVersion, channel) && isNotAnUpgrade(offered, currentVersion));
+  if (isReturnToStable(offered, currentVersion, channel) && isNotAnUpgrade(offered, currentVersion)) return false;
+  // A version whose silent install already failed is offered instead, where the installer shows why.
+  const failed = coerce(general.autoUpdateFailed);
+  return !(failed && failed === coerce(offered));
+}
+
+// Written when a start finds that the automatic install of `version` did not happen.
+function failedInstallPatch(version) {
+  return { autoUpdateInstalled: '', autoUpdateHidden: false, autoUpdateFailed: String(version) };
 }
 
 // Written just before an automatic install, so the next start can say it happened and stay in the
@@ -166,11 +174,18 @@ function clearAutoInstallPatch() {
   return { autoUpdateInstalled: '', autoUpdateHidden: false };
 }
 
-// A note naming another version means the install never completed: it is cleared without a word.
+/*
+  A note naming the running version: the install happened. A note naming a newer one: the installer
+  gave up and the old version is still here (it was restarted by util/installRelaunchGuard.js), which
+  the user must hear about. Anything else is stale and cleared without a word.
+*/
 function autoInstallOutcome(general, currentVersion) {
   const noted = general && typeof general.autoUpdateInstalled === 'string' ? general.autoUpdateInstalled : '';
-  const installed = Boolean(noted) && Boolean(coerce(noted)) && coerce(noted) === coerce(currentVersion) ? noted : '';
-  return { installed, startHidden: Boolean(installed) && general.autoUpdateHidden === true };
+  const wanted = coerce(noted);
+  const running = coerce(currentVersion);
+  const installed = Boolean(wanted) && wanted === running ? noted : '';
+  const failed = Boolean(wanted) && Boolean(running) && semver.gt(wanted, running) ? noted : '';
+  return { installed, failed, startHidden: Boolean(installed) && general.autoUpdateHidden === true };
 }
 
 module.exports = {
@@ -190,6 +205,7 @@ module.exports = {
   clearPostponePatch,
   autoInstallEnabled,
   autoInstallPatch,
+  failedInstallPatch,
   clearAutoInstallPatch,
   autoInstallOutcome,
 };

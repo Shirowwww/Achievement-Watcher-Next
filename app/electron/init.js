@@ -181,6 +181,7 @@ const dataLayout = require(path.join(__dirname, '../util/dataLayout.js'));
 const { isChecksumMismatchError, isMissingLinuxFeed, silencedOfflineFailure, summarizeUpdaterError } = require(path.join(__dirname, '../util/updateChecksum.js'));
 const { verifyPendingInstaller } = require(path.join(__dirname, '../util/pendingInstallerGuard.js'));
 const { launchAfterExit } = require(path.join(__dirname, '../util/appImageRelaunch.js'));
+const { startInstallRelaunchGuard } = require(path.join(__dirname, '../util/installRelaunchGuard.js'));
 const { clearUpdaterCacheDir: clearCacheDirForHelper } = require(path.join(__dirname, '../util/updateCacheClear.js'));
 const { pruneInstalledPendingUpdate } = require(path.join(__dirname, '../util/updateCacheHousekeeping.js'));
 const { releaseNoteBlocks } = require(path.join(__dirname, '../util/releaseNotes.js'));
@@ -227,9 +228,10 @@ async function enableAutoInstall() {
 async function takeAutoInstallNote() {
   const general = (configJS && configJS.general) || {};
   const outcome = updateGate.autoInstallOutcome(general, app.getVersion());
+  if (outcome.failed) debug.log(`[updater] the automatic install of ${outcome.failed} did not complete: ${app.getVersion()} is still installed`);
   if (general.autoUpdateInstalled) {
     try {
-      await applyGeneralPatch(updateGate.clearAutoInstallPatch());
+      await applyGeneralPatch(outcome.failed ? updateGate.failedInstallPatch(outcome.failed) : updateGate.clearAutoInstallPatch());
     } catch (err) {
       debug.log(`[updater] could not clear the automatic install note: ${err.message || err}`);
     }
@@ -237,20 +239,34 @@ async function takeAutoInstallNote() {
   return outcome;
 }
 
-function announceAutoInstall(version) {
-  const notice = {
-    title: t('update-auto-installed-title', 'AW Next updated', 'AW Next mis à jour'),
-    body: t(
-      'update-auto-installed-body',
-      "Version {version} was installed automatically. Click to see what's new.",
-      'La version {version} a été installée automatiquement. Clique pour voir les nouveautés.',
-      { version }
-    ),
-    icon: path.join(__dirname, '../resources/icon', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
-  };
+// A desktop notification about an automatic install; a click opens that version's release page.
+function announceInstall(version, { title, body }, what) {
+  const icon = path.join(__dirname, '../resources/icon', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
   desktopNotifier()
-    .notify(notice, () => openReleasePage(version))
-    .catch((err) => debug.log(`[updater] could not announce the automatic install: ${err.message || err}`));
+    .notify({ title, body, icon }, () => openReleasePage(version))
+    .catch((err) => debug.log(`[updater] could not announce ${what}: ${err.message || err}`));
+}
+
+function announceFailedAutoInstall(version) {
+  const title = t('update-auto-failed-title', 'Update not installed', 'Mise à jour non installée');
+  const body = t(
+    'update-auto-failed-body',
+    'Version {version} could not be installed, so AW Next reopened as it was. It will be offered to you instead of installing on its own. Click for the release page.',
+    "La version {version} n'a pas pu être installée, AW Next s'est donc rouvert tel quel. Elle te sera proposée au lieu de s'installer toute seule. Clique pour la page de la version.",
+    { version }
+  );
+  announceInstall(version, { title, body }, 'the failed install');
+}
+
+function announceAutoInstall(version) {
+  const title = t('update-auto-installed-title', 'AW Next updated', 'AW Next mis à jour');
+  const body = t(
+    'update-auto-installed-body',
+    "Version {version} was installed automatically. Click to see what's new.",
+    'La version {version} a été installée automatiquement. Clique pour voir les nouveautés.',
+    { version }
+  );
+  announceInstall(version, { title, body }, 'the automatic install');
 }
 
 // A user who asks for a check has just overruled their own "later".
@@ -8165,7 +8181,13 @@ try {
     }
     try {
       if (process.platform === 'linux') installAppImageUpdate();
-      else getUpdater().quitAndInstall(silent, true);
+      else {
+        // The installer reopens AW when it succeeds; when it gives up, this guard does.
+        const hidden = !(MainWin && !MainWin.isDestroyed() && MainWin.isVisible());
+        const guarded = startInstallRelaunchGuard({ installer: getUpdater().installerPath, args: hidden ? ['--hidden'] : [] });
+        if (!guarded) debug.log('[updater] the relaunch guard could not start; the installer alone reopens AW');
+        getUpdater().quitAndInstall(silent, true);
+      }
     } catch (err) {
       // The installer could not be started at all: say so rather than sitting on "installing".
       notifyUpdateError(`could not start the installer: ${err.message || err}`);
@@ -8221,6 +8243,7 @@ try {
       }
       createTray();
       if (autoInstalled.installed) announceAutoInstall(autoInstalled.installed);
+      if (autoInstalled.failed) announceFailedAutoInstall(autoInstalled.failed);
       if (process.platform === 'linux' && !manifest.config.debug) installLinuxDesktopEntry();
       if (process.platform === 'linux') settleLinuxKeyring();
       // electron-updater reads resources/app-update.yml generated by electron-builder. Checking a

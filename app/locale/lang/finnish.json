@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "Asenna tulevat päivitykset automaattisesti",
     "update-auto-installed-title": "AW Next päivitetty",
     "update-auto-installed-body": "Versio {version} asennettiin automaattisesti. Napsauta nähdäksesi uutuudet.",
+    "update-auto-failed-title": "Päivitystä ei asennettu",
+    "update-auto-failed-body": "Versiota {version} ei voitu asentaa, joten AW Next avautui uudelleen entisellään. Se tarjotaan sinulle sen sijaan, että se asentuisi itsestään. Napsauta avataksesi version sivun.",
     "diagnosis-emulator": "Emulaattori: {emulator}",
     "diagnosis-emulator-none": "ei havaittu",
     "diagnosis-steam-settings": "steam_settings: {path}",

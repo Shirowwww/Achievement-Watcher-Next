@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "Installer fremtidige oppdateringer automatisk",
     "update-auto-installed-title": "AW Next er oppdatert",
     "update-auto-installed-body": "Versjon {version} ble installert automatisk. Klikk for å se hva som er nytt.",
+    "update-auto-failed-title": "Oppdateringen ble ikke installert",
+    "update-auto-failed-body": "Versjon {version} kunne ikke installeres, så AW Next åpnet igjen som før. Den tilbys deg i stedet for å installere seg selv. Klikk for å åpne siden for versjonen.",
     "diagnosis-emulator": "Emulator: {emulator}",
     "diagnosis-emulator-none": "ingen funnet",
     "diagnosis-steam-settings": "steam_settings: {path}",

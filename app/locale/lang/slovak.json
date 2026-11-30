@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "Inštalovať budúce aktualizácie automaticky",
     "update-auto-installed-title": "AW Next bol aktualizovaný",
     "update-auto-installed-body": "Verzia {version} bola nainštalovaná automaticky. Kliknutím zobrazíte novinky.",
+    "update-auto-failed-title": "Aktualizácia nebola nainštalovaná",
+    "update-auto-failed-body": "Verziu {version} sa nepodarilo nainštalovať, preto sa AW Next znova otvoril v pôvodnom stave. Bude vám ponúknutá namiesto automatickej inštalácie. Kliknutím otvoríte stránku verzie.",
     "diagnosis-emulator": "Emulátor: {emulator}",
     "diagnosis-emulator-none": "žiaden nezistený",
     "diagnosis-steam-settings": "steam_settings: {path}",

@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "Sonraki güncellemeleri otomatik olarak yükle",
     "update-auto-installed-title": "AW Next güncellendi",
     "update-auto-installed-body": "{version} sürümü otomatik olarak yüklendi. Nelerin yeni olduğunu görmek için tıklayın.",
+    "update-auto-failed-title": "Güncelleme yüklenmedi",
+    "update-auto-failed-body": "{version} sürümü yüklenemedi, bu yüzden AW Next eskisi gibi yeniden açıldı. Kendiliğinden yüklenmek yerine size önerilecek. Sürüm sayfası için tıklayın.",
     "diagnosis-emulator": "Öykünücü: {emulator}",
     "diagnosis-emulator-none": "hiçbiri algılanmadı",
     "diagnosis-steam-settings": "steam_settings: {path}",

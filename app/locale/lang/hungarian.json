@@ -2809,6 +2809,8 @@
     "update-auto-install-option": "A jövőbeli frissítések automatikus telepítése",
     "update-auto-installed-title": "Az AW Next frissült",
     "update-auto-installed-body": "A(z) {version} verzió automatikusan telepítve lett. Kattints az újdonságok megtekintéséhez.",
+    "update-auto-failed-title": "A frissítés nem lett telepítve",
+    "update-auto-failed-body": "A(z) {version} verziót nem sikerült telepíteni, ezért az AW Next a korábbi állapotában nyílt meg újra. Felajánljuk neked, ahelyett hogy magától települne. Kattints a verzió oldalának megnyitásához.",
     "diagnosis-emulator": "Emulátor: {emulator}",
     "diagnosis-emulator-none": "nincs észlelve",
     "diagnosis-steam-settings": "steam_settings: {path}",
