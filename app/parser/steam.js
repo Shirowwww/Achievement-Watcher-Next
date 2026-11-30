@@ -83,7 +83,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
 */
 function goldbergSaveWeight(dir) {
   const file = path.join(String(dir || ''), 'achievements.json');
-  if (!fs.existsSync(file)) return -1;
+  if (!fs.existsSync(file)) return tenokeSaveWeight(dir);
   try {
     // The readers accept a BOM, so the weight must too, or a real save scores like an empty one.
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
@@ -98,6 +98,19 @@ function goldbergSaveWeight(dir) {
   }
 }
 module.exports.goldbergSaveWeight = goldbergSaveWeight;
+
+// TENOKE's SteamData/user_stats.ini, weighed the same way: without it, a TENOKE folder found at the
+// install never won over an empty %APPDATA% save folder seen first (issue #239).
+function tenokeSaveWeight(dir) {
+  const file = path.join(String(dir || ''), 'user_stats.ini');
+  if (!fs.existsSync(file)) return -1;
+  try {
+    const entries = emuSave.decodeSaveEntries(emuSave.parseSaveFile(file, fs.readFileSync(file)));
+    return Object.values(entries).filter((entry) => entry && entry.Achieved === '1').length;
+  } catch {
+    return 0;
+  }
+}
 
 /*
   Whether `candidate` should replace the save folder a game is read from. Only a folder proving more

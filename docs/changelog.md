@@ -62,6 +62,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **TENOKE releases without a tenoke.ini show their unlocks (#239).** Some TENOKE releases keep
+  their unlocks in the game's `SteamData\user_stats.ini` with no tenoke.ini beside it, so AW Next
+  listed them as a RUNE or Goldberg game with nothing unlocked. That folder is now read whatever the
+  release's config file, and it wins over an empty save folder found elsewhere.
 - **An Epic or Xbox PC game's platinum no longer waits for its DLC achievements.** Epic keeps a
   game's DLC achievements in sets of their own and gives its platinum for the base game, but AW Next
   counted them all: Alan Wake 2 asked for 88 where Epic asks for 66. Those achievements are now

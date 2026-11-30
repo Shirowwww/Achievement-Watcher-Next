@@ -53,10 +53,19 @@ const PORTABLE_SCENE_SAVE_DIRS = [
   path.join('Documents', 'Steam', 'CODEX'),
   'RUNE',
   'CODEX',
+  // TENOKE's own folder: some of its releases ship no tenoke.ini to key it on (issue #239).
+  'SteamData',
   'SteamEmu',
   'Saves',
   'Save',
 ];
+
+// The source a save folder is listed under, from the folder's own name.
+function sceneSourceOfPath(relative) {
+  if (/rune/i.test(relative)) return 'Rune';
+  if (/codex/i.test(relative)) return 'Codex';
+  return /^steamdata$/i.test(path.basename(relative)) ? 'TENOKE' : 'Steam-emulator';
+}
 
 // The unlock-state files steam.getAchievementsFromFile() knows how to read. Used to tell a real save
 // folder from a folder that merely happens to be named right.
@@ -89,7 +98,7 @@ function findSceneSaveDir(dir, appid) {
     candidates.push({ path: base, source });
   };
   for (const relative of PORTABLE_SCENE_SAVE_DIRS) {
-    push(path.join(dir, relative), /rune/i.test(relative) ? 'Rune' : /codex/i.test(relative) ? 'Codex' : 'Steam-emulator');
+    push(path.join(dir, relative), sceneSourceOfPath(relative));
   }
   push(dir, 'Steam-emulator');
   for (const root of saveRoots.defaultSteamEmuSaveRoots({ existingOnly: true })) {
