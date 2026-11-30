@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { changedPlugins, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes } = require('../../tools/nightly.js');
+const { changedPlugins, pluginsSince, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes } = require('../../tools/nightly.js');
 
 const STABLES = ['v3.12.5', 'v3.12.6', 'v3.12.7'];
 
@@ -74,6 +74,40 @@ test('a plugin ships with the nightly only when its own files changed', () => {
   assert.deepEqual(changedPlugins(['playnite/Tests/BridgeTests.cs']), [], 'a test-only change ships nothing');
   assert.deepEqual(changedPlugins(['playnite/BridgeClient.cs']), ['playnite']);
   assert.deepEqual(changedPlugins([]), []);
+});
+
+// A throwaway repository: base, then a Playnite change tagged as a nightly, then that commit amended.
+function amendedNightlyRepo() {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { execFileSync } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-nightly-'));
+  const run = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' });
+  const write = (rel, text) => {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+    run('add', rel);
+  };
+  run('init', '-q');
+  write('app/app.js', 'base');
+  run('commit', '-q', '-m', 'base');
+  write('playnite/AwNextPlugin.cs', 'feature');
+  run('commit', '-q', '-m', 'feat');
+  run('tag', 'v3.12.9-nightly.36');
+  write('playnite/Tests/Fixtures/LICENSE', 'x');
+  run('commit', '-q', '--amend', '--no-edit');
+  return { dir, run, sha: run('rev-parse', 'HEAD').trim() };
+}
+
+test('a plugin changed in an amended, force-pushed commit still ships with the next nightly', () => {
+  const { dir, run, sha } = amendedNightlyRepo();
+  try {
+    assert.deepEqual(pluginsSince('v3.12.9-nightly.36', sha, run), ['playnite']);
+    assert.deepEqual(pluginsSince(sha, sha, run), [], 'nothing new since a nightly of this very commit');
+  } finally {
+    require('node:fs').rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a rebuild without new commits still says what it is', () => {

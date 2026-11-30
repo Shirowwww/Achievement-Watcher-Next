@@ -106,6 +106,18 @@ function changedPlugins(files) {
     files.some((file) => file.startsWith(`${plugin}/`) && !file.startsWith('playnite/Tests/')));
 }
 
+/*
+  Compared from the last commit both nightlies share: when the previous nightly's commit was amended
+  and force-pushed, it is no ancestor of this one, and a plain tree diff only saw what the amend
+  changed, so a plugin changed in that commit shipped with neither (3.12.9-nightly.37).
+*/
+/** @param {string | null} since @param {string} sha @returns {string[]} the plugins to ship */
+function pluginsSince(since, sha, run = git) {
+  const base = since ? run('merge-base', since, sha).trim() : null;
+  const files = run('diff', '--name-only', base ? `${base}..${sha}` : sha, '--', ...PLUGINS).split('\n').filter(Boolean);
+  return changedPlugins(files);
+}
+
 /** @param {string | null} since @param {string} sha @returns {string[]} the git log arguments */
 function logArgs(since, sha) {
   return ['log', '--no-merges', '--format=%s%x1f%b%x1e', since ? `${since}..${sha}` : sha, '--', ...SHIPPED_PATHS];
@@ -136,9 +148,7 @@ function main([command, arg]) {
   }
   if (command === 'plugins') {
     if (!arg) throw new Error('usage: nightly.js plugins <sha>');
-    const since = previousTag(tags);
-    const files = git('diff', '--name-only', since ? `${since}..${arg}` : arg, '--', ...PLUGINS).split('\n').filter(Boolean);
-    return changedPlugins(files).join(' ');
+    return pluginsSince(previousTag(tags), arg).join(' ');
   }
   if (command === 'prune') {
     const keep = Number(arg);
@@ -157,4 +167,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { changedPlugins, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes, nightlyVersions, latestStable };
+module.exports = { changedPlugins, pluginsSince, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes, nightlyVersions, latestStable };
