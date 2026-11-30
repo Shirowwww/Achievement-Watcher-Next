@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "La bibliothèque est rescannée maintenant.",
     "reset-ach-menu": "Réinitialiser les succès…",
     "reset-many-menu": "Réinitialiser les succès de {count} jeux…",
+    "remove-many-menu": "Retirer {count} jeux d’AW Next",
     "selection-clear": "Effacer la sélection",
     "reset-many-confirm-title": "Réinitialiser les succès de ces jeux ?",
     "reset-many-confirm-message": "Tous les succès de {count} jeu(x) repassent en verrouillé, pour qu’ils puissent être débloqués à nouveau.",

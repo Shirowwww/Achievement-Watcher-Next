@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "A könyvtár újraolvasása most elindul.",
     "reset-ach-menu": "Teljesítmények visszaállítása…",
     "reset-many-menu": "{count} játék teljesítményeinek visszaállítása…",
+    "remove-many-menu": "{count} játék eltávolítása az AW Nextből",
     "selection-clear": "Kijelölés törlése",
     "reset-many-confirm-title": "Visszaállítod ezeknek a játékoknak a teljesítményeit?",
     "reset-many-confirm-message": "{count} játék összes teljesítménye újra zárolt lesz, hogy ismét feloldhatók legyenek.",

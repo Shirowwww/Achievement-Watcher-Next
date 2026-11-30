@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Thư viện đang được quét lại.",
     "reset-ach-menu": "Đặt lại thành tựu…",
     "reset-many-menu": "Đặt lại thành tựu của {count} trò chơi…",
+    "remove-many-menu": "Gỡ {count} trò chơi khỏi AW Next",
     "selection-clear": "Bỏ chọn",
     "reset-many-confirm-title": "Đặt lại thành tựu của các trò chơi này?",
     "reset-many-confirm-message": "Mọi thành tựu của {count} trò chơi sẽ trở về trạng thái chưa mở khóa, để có thể mở khóa lại.",

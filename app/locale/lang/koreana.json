@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "지금 라이브러리를 다시 스캔합니다.",
     "reset-ach-menu": "도전 과제 초기화…",
     "reset-many-menu": "{count}개 게임의 도전 과제 초기화…",
+    "remove-many-menu": "{count}개 게임을 AW Next에서 제거",
     "selection-clear": "선택 해제",
     "reset-many-confirm-title": "이 게임들의 도전 과제를 초기화할까요?",
     "reset-many-confirm-message": "{count}개 게임의 모든 도전 과제가 미달성 상태로 돌아가므로 다시 달성할 수 있습니다.",

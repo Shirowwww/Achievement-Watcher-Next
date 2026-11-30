@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Knižnica sa teraz znova prehľadáva.",
     "reset-ach-menu": "Resetovať úspechy…",
     "reset-many-menu": "Resetovať úspechy {count} hier…",
+    "remove-many-menu": "Odstrániť {count} hier z AW Next",
     "selection-clear": "Zrušiť výber",
     "reset-many-confirm-title": "Resetovať úspechy týchto hier?",
     "reset-many-confirm-message": "Všetky úspechy {count} hier sa vrátia na zamknuté, aby ich bolo možné znova odomknúť.",

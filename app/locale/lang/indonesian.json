@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Perpustakaan sedang dipindai ulang.",
     "reset-ach-menu": "Atur ulang pencapaian…",
     "reset-many-menu": "Atur ulang pencapaian {count} game…",
+    "remove-many-menu": "Hapus {count} game dari AW Next",
     "selection-clear": "Hapus pilihan",
     "reset-many-confirm-title": "Atur ulang pencapaian game-game ini?",
     "reset-many-confirm-message": "Semua pencapaian dari {count} game kembali terkunci, sehingga dapat dibuka lagi.",

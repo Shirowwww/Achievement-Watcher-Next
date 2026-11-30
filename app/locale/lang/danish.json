@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Biblioteket scannes igen nu.",
     "reset-ach-menu": "Nulstil præstationer…",
     "reset-many-menu": "Nulstil præstationer for {count} spil…",
+    "remove-many-menu": "Fjern {count} spil fra AW Next",
     "selection-clear": "Ryd markering",
     "reset-many-confirm-title": "Vil du nulstille præstationerne i disse spil?",
     "reset-many-confirm-message": "Alle præstationer i {count} spil bliver låst igen, så de kan låses op på ny.",

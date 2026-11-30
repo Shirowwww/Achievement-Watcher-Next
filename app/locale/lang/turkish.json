@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Kütüphane şimdi yeniden taranıyor.",
     "reset-ach-menu": "Başarımları sıfırla…",
     "reset-many-menu": "{count} oyunun başarımlarını sıfırla…",
+    "remove-many-menu": "{count} oyunu AW Next’ten kaldır",
     "selection-clear": "Seçimi temizle",
     "reset-many-confirm-title": "Bu oyunların başarımları sıfırlansın mı?",
     "reset-many-confirm-message": "{count} oyunun tüm başarımları yeniden kilitli hale gelir, böylece tekrar açılabilirler.",

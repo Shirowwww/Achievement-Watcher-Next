@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Biblioteka jest teraz ponownie skanowana.",
     "reset-ach-menu": "Zresetuj osiągnięcia…",
     "reset-many-menu": "Zresetuj osiągnięcia {count} gier…",
+    "remove-many-menu": "Usuń {count} gier z AW Next",
     "selection-clear": "Wyczyść zaznaczenie",
     "reset-many-confirm-title": "Zresetować osiągnięcia tych gier?",
     "reset-many-confirm-message": "Wszystkie osiągnięcia {count} gier wracają do stanu zablokowanego, aby można było odblokować je ponownie.",

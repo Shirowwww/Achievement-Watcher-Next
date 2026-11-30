@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Kirjasto tarkistetaan nyt uudelleen.",
     "reset-ach-menu": "Nollaa saavutukset…",
     "reset-many-menu": "Nollaa {count} pelin saavutukset…",
+    "remove-many-menu": "Poista {count} peliä AW Nextistä",
     "selection-clear": "Tyhjennä valinta",
     "reset-many-confirm-title": "Nollataanko näiden pelien saavutukset?",
     "reset-many-confirm-message": "Kaikki {count} pelin saavutukset palautuvat lukituiksi, jotta ne voi avata uudelleen.",

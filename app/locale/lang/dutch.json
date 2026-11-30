@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "De bibliotheek wordt nu opnieuw gescand.",
     "reset-ach-menu": "Prestaties resetten…",
     "reset-many-menu": "Prestaties van {count} games resetten…",
+    "remove-many-menu": "{count} games verwijderen uit AW Next",
     "selection-clear": "Selectie wissen",
     "reset-many-confirm-title": "De prestaties van deze games resetten?",
     "reset-many-confirm-message": "Elke prestatie van {count} game(s) gaat terug naar vergrendeld, zodat ze opnieuw ontgrendeld kunnen worden.",

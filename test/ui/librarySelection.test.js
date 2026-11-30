@@ -58,3 +58,22 @@ test('the play and tools buttons of a tile step aside for a selection click', ()
     assert.ok(body.indexOf('isSelectionClick') < body.indexOf('stopPropagation'), `${control} checks before stopping the click`);
   }
 });
+
+/*
+  Reported 2026-11-30: removing games one by one meant a full library reload after each, then
+  finding the next game again. A selection removes them all, and the library reloads once.
+*/
+test('a selection of games is removed from AW Next with a single library reload', () => {
+  const fs = require('node:fs');
+  const app = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
+  const menuAt = app.indexOf('function popupSelectionMenu(');
+  const menu = app.slice(menuAt, app.indexOf('\n}\n', menuAt));
+  assert.match(menu, /'remove-many-menu'[\s\S]*removeGamesFromLibrary\(appids\)/, 'the selection menu offers the removal');
+
+  const removeAt = app.indexOf('async function removeGamesFromLibrary(');
+  const remove = app.slice(removeAt, app.indexOf('\n}\n', removeAt));
+  const loopEnd = remove.indexOf('} catch');
+  assert.equal((remove.match(/app\.onStart\(\)/g) || []).length, 1, 'one reload in the whole function');
+  assert.ok(remove.indexOf('app.onStart()') > loopEnd, 'the reload comes after every game is removed');
+  assert.match(app, /data-contextMenu0'\),\s*click: \(\) => removeGamesFromLibrary\(\[appid\]\)/, 'the single-game item shares the same path');
+});

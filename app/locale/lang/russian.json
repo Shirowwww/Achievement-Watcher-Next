@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Библиотека сейчас сканируется заново.",
     "reset-ach-menu": "Сбросить достижения…",
     "reset-many-menu": "Сбросить достижения для игр: {count}…",
+    "remove-many-menu": "Удалить из AW Next игры: {count}",
     "selection-clear": "Снять выделение",
     "reset-many-confirm-title": "Сбросить достижения этих игр?",
     "reset-many-confirm-message": "Все достижения игр ({count}) снова станут закрытыми, чтобы их можно было открыть заново.",

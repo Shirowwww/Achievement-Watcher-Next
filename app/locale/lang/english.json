@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "The library is scanned again now.",
     "reset-ach-menu": "Reset achievements…",
     "reset-many-menu": "Reset achievements of {count} games…",
+    "remove-many-menu": "Remove {count} games from AW Next",
     "selection-clear": "Clear selection",
     "reset-many-confirm-title": "Reset the achievements of these games?",
     "reset-many-confirm-message": "Every achievement of {count} game(s) goes back to locked, so they can be unlocked again.",

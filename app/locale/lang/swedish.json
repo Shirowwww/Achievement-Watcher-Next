@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Biblioteket genomsöks igen nu.",
     "reset-ach-menu": "Nollställ prestationer…",
     "reset-many-menu": "Nollställ prestationer för {count} spel…",
+    "remove-many-menu": "Ta bort {count} spel från AW Next",
     "selection-clear": "Rensa markeringen",
     "reset-many-confirm-title": "Vill du nollställa prestationerna i de här spelen?",
     "reset-many-confirm-message": "Alla prestationer i {count} spel blir låsta igen, så att de kan låsas upp på nytt.",

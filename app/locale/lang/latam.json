@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "La biblioteca se está escaneando de nuevo.",
     "reset-ach-menu": "Restablecer los logros…",
     "reset-many-menu": "Restablecer los logros de {count} juegos…",
+    "remove-many-menu": "Quitar {count} juegos de AW Next",
     "selection-clear": "Borrar la selección",
     "reset-many-confirm-title": "¿Restablecer los logros de estos juegos?",
     "reset-many-confirm-message": "Todos los logros de {count} juego(s) vuelven a estar bloqueados, para que puedan desbloquearse otra vez.",

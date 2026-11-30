@@ -2552,18 +2552,68 @@ function onSelectionClick(box, e) {
   paintLibrarySelection();
 }
 
+function libraryTileName(appid) {
+  return $('#game-list .game-box')
+    .filter((_, el) => String(el.getAttribute('data-appid')) === String(appid))
+    .find('.info .title span')
+    .first()
+    .text();
+}
+
+// "Remove from AW Next" for one game or a whole selection: a hand-added game is forgotten, any
+// other one is blacklisted (Settings > General brings it back). One reload for the batch, since
+// each reload redraws the library and used to send the user back to pick the next game.
+async function removeGamesFromLibrary(appids) {
+  let removed = 0;
+  try {
+    for (const appid of appids.map(String)) {
+      const game = gameList.find((g) => g && String(g.appid) === appid);
+      if (game?.manual || game?.source === 'Manual') {
+        manualGames.remove(appid);
+        await exeList.remove(appid);
+        gameIndex.remove(appid);
+      } else {
+        // The name goes with the id so the Settings blacklist manager can show which game it is.
+        await blacklist.add(game ? game.appid : appid, game?.name || libraryTileName(appid) || '');
+      }
+      removed++;
+    }
+  } catch (err) {
+    remote.dialog.showMessageBoxSync({
+      type: 'error',
+      title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
+      message: t('blacklist-add-failed', 'Could not remove this game', 'Impossible de retirer ce jeu'),
+      detail: `${err}`,
+    });
+  }
+  if (removed > 0) {
+    clearLibrarySelection();
+    app.onStart();
+  }
+}
+
 // The right-click menu of a selection of several tiles: the bulk actions only.
 function popupSelectionMenu(appids) {
   const { Menu, MenuItem, nativeImage } = remote;
-  const icon = nativeImage.createFromPath(path.join(appPath, 'resources/img', 'cross.png'));
+  const menuIcon = (name) => {
+    const img = nativeImage.createFromPath(path.join(appPath, 'resources/img', name));
+    return img.isEmpty() ? img : img.resize({ width: 16, height: 16, quality: 'best' });
+  };
   const menu = new Menu();
   menu.append(
     new MenuItem({
-      icon: icon.isEmpty() ? icon : icon.resize({ width: 16, height: 16, quality: 'best' }),
+      icon: menuIcon('cross.png'),
       label: t('reset-many-menu', 'Reset achievements of {count} games…', 'Réinitialiser les succès de {count} jeux…', { count: appids.length }),
       async click() {
         if (await app.resetAchievementsManyAction(appids)) clearLibrarySelection();
       },
+    })
+  );
+  menu.append(
+    new MenuItem({
+      icon: menuIcon('cross.png'),
+      label: t('remove-many-menu', 'Remove {count} games from AW Next', 'Retirer {count} jeux d’AW Next', { count: appids.length }),
+      click: () => removeGamesFromLibrary(appids),
     })
   );
   menu.append(new MenuItem({ type: 'separator' }));
@@ -6387,28 +6437,7 @@ var app = {
             new MenuItem({
               icon: menuIcon('cross.png'),
               label: $('#game-list').attr('data-contextMenu0'),
-              async click() {
-                try {
-                  if (isManualGame) {
-                    manualGames.remove(String(appid));
-                    await exeList.remove(String(appid));
-                    gameIndex.remove(String(appid));
-                    app.onStart();
-                    return;
-                  }
-                  // Store the display name alongside the id so the Settings blacklist manager can
-                  // show which game each entry is.
-                  blacklist.add(appid, list.find((g) => g.appid == appid)?.name || self.find('.info .title span').text() || '');
-                  app.onStart();
-                } catch (err) {
-                  remote.dialog.showMessageBoxSync({
-                    type: 'error',
-                    title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
-                    message: t('blacklist-add-failed', 'Could not remove this game', 'Impossible de retirer ce jeu'),
-                    detail: `${err}`,
-                  });
-                }
-              },
+              click: () => removeGamesFromLibrary([appid]),
             })
           );
 

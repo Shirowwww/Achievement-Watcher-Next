@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "La libreria viene ora scansionata di nuovo.",
     "reset-ach-menu": "Reimposta i successi…",
     "reset-many-menu": "Reimposta i successi di {count} giochi…",
+    "remove-many-menu": "Rimuovi {count} giochi da AW Next",
     "selection-clear": "Cancella la selezione",
     "reset-many-confirm-title": "Reimpostare i successi di questi giochi?",
     "reset-many-confirm-message": "Tutti i successi di {count} gioco/giochi tornano bloccati, così possono essere sbloccati di nuovo.",

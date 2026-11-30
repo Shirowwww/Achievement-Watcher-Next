@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Бібліотека зараз сканується заново.",
     "reset-ach-menu": "Скинути здобутки…",
     "reset-many-menu": "Скинути здобутки для ігор: {count}…",
+    "remove-many-menu": "Видалити з AW Next ігри: {count}",
     "selection-clear": "Зняти виділення",
     "reset-many-confirm-title": "Скинути здобутки цих ігор?",
     "reset-many-confirm-message": "Усі здобутки ігор ({count}) знову стануть заблокованими, щоб їх можна було відкрити наново.",

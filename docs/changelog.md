@@ -35,6 +35,9 @@ renamed in 3.9.0 and the history is kept under one file.
   your account, with their unlock dates, including the ones the EA app never records on this PC,
   such as Dead Space (2023). A game the EA app also shows keeps a single tile. The library follows
   the account on its own twice a day, and Import library fetches it at once.
+- **Remove several games at once.** Select them in the library with Ctrl+click or Shift+click, then
+  right-click one and pick Remove from AW Next: the library reloads once for the whole selection
+  instead of after every game. Settings > General still brings any of them back.
 
 ### Improved
 

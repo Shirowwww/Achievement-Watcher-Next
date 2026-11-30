@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "Die Bibliothek wird jetzt neu gescannt.",
     "reset-ach-menu": "Erfolge zurücksetzen…",
     "reset-many-menu": "Erfolge von {count} Spielen zurücksetzen…",
+    "remove-many-menu": "{count} Spiele aus AW Next entfernen",
     "selection-clear": "Auswahl aufheben",
     "reset-many-confirm-title": "Erfolge dieser Spiele zurücksetzen?",
     "reset-many-confirm-message": "Alle Erfolge von {count} Spiel(en) werden wieder gesperrt, damit sie erneut freigeschaltet werden können.",

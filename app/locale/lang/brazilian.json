@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "A biblioteca está sendo verificada novamente.",
     "reset-ach-menu": "Redefinir as conquistas…",
     "reset-many-menu": "Redefinir as conquistas de {count} jogos…",
+    "remove-many-menu": "Remover {count} jogos do AW Next",
     "selection-clear": "Limpar seleção",
     "reset-many-confirm-title": "Redefinir as conquistas destes jogos?",
     "reset-many-confirm-message": "Todas as conquistas de {count} jogo(s) voltam a ficar bloqueadas, para que possam ser desbloqueadas de novo.",

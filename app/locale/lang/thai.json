@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "กำลังสแกนคลังใหม่",
     "reset-ach-menu": "รีเซ็ตความสำเร็จ…",
     "reset-many-menu": "รีเซ็ตความสำเร็จของ {count} เกม…",
+    "remove-many-menu": "นำ {count} เกมออกจาก AW Next",
     "selection-clear": "ล้างการเลือก",
     "reset-many-confirm-title": "รีเซ็ตความสำเร็จของเกมเหล่านี้หรือไม่?",
     "reset-many-confirm-message": "ความสำเร็จทั้งหมดของ {count} เกมจะกลับไปเป็นล็อก เพื่อให้ปลดล็อกได้อีกครั้ง",

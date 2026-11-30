@@ -2983,6 +2983,7 @@
     "forget-game-done-message": "正在重新掃描收藏庫。",
     "reset-ach-menu": "重設成就…",
     "reset-many-menu": "重設 {count} 款遊戲的成就…",
+    "remove-many-menu": "從 AW Next 中移除 {count} 款遊戲",
     "selection-clear": "清除選取",
     "reset-many-confirm-title": "要重設這些遊戲的成就嗎？",
     "reset-many-confirm-message": "{count} 款遊戲的每個成就都會回到未解鎖狀態，讓它們可以再解鎖一次。",
