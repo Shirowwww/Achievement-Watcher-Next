@@ -36,7 +36,7 @@ the emulator saves somewhere else (`local_save_path`), AW Next follows it.
 Right-click a game, then **Emulator & tools**.
 
 <div align="center">
-<picture><source srcset="assets/shot/emulator-tools-800.webp 800w, assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/emulator-tools.png" width="560" height="336" alt="Emulator & tools context menu" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/emulator-tools-800.webp 800w, assets/shot/emulator-tools.webp 1049w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/emulator-tools.png" width="560" height="336" alt="Emulator & tools context menu"></picture><br>
 <sub>Right-click a game → Emulator &amp; tools</sub>
 </div>
 
@@ -62,7 +62,7 @@ repaired the same way.
 **Settings → Steam / GBE Fork** (Advanced mode) holds the options. All are off by default.
 
 <div align="center">
-<picture><source srcset="assets/shot/steam-gbe-panel-800.webp 800w, assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/steam-gbe-panel.png" width="720" height="529" alt="Settings - Steam / GBE Fork"></picture><br>
+<picture><source srcset="assets/shot/steam-gbe-panel-800.webp 800w, assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/steam-gbe-panel.png" width="720" height="529" alt="Settings - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>Automatic repair, the DLC and identity switches, and the SteamStub unpacker</sub>
 </div>
 
