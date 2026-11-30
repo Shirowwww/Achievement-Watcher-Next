@@ -1,0 +1,435 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                    mc:Ignorable="d">
+
+    <Style x:Key="GridViewItemTemplate" TargetType="{x:Type GameListItem}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GameListItem}">
+                    <Border BorderThickness="{Settings GridItemMargin}" BorderBrush="{DynamicResource GridItemBackgroundBrush}">
+                        <Grid Name="PART_PanelHost"
+                              d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameIntance}">
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="auto" />
+                                <RowDefinition Height="auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Name="PART_ImageContener" 
+                                  Width="{Settings GridItemWidth}" Height="{Settings GridItemHeight}">
+
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{PluginSettings Plugin=BackgroundChanger, Path=HasDataCover, FallbackValue=False}" Value="True" />
+                                                        <Condition Binding="{PluginSettings Plugin=BackgroundChanger, Path=EnableCoverImage, FallbackValue=False}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+
+                                    <Image Name="PART_ImageCover" 
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="Fant" StretchDirection="Both"
+                                           Stretch="{Settings CoverArtStretch}" />
+                                </Grid>                   
+
+                                <!-- BackgroundChanger plugin cover -->
+                                <ContentControl x:Name="BackgroundChanger_PluginCoverImage"
+                                                Width="{Binding ElementName=PART_ImageContener, Path=ActualWidth}"
+                                                Height="{Binding ElementName=PART_ImageContener, Path=ActualHeight}"
+                                                Visibility="{PluginStatus Plugin=playnite-backgroundchanger-plugin, Status=Installed}"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                <TextBlock FontFamily="{StaticResource FontIcoFont}" Text="" 
+                                           Tag="{Binding Favorite}" FontSize="24"
+                                           Foreground="{DynamicResource GlyphBrush}" 
+                                           Visibility="{Binding RelativeSource={RelativeSource Self}, Path=Tag, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                           VerticalAlignment="Top" HorizontalAlignment="Right">
+                                    <TextBlock.Effect>
+                                        <DropShadowEffect Color="Black" Opacity="1" BlurRadius="5" ShadowDepth="0" />
+                                    </TextBlock.Effect>
+                                </TextBlock>
+
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ElementName=BackgroundChanger_PluginCoverImage, Path=Visibility}" Value="Visible">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+
+                                    <Border Background="#99000000" x:Name="TextGameName" Visibility="Collapsed">
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   TextWrapping="Wrap" Margin="5"
+                                                   Style="{StaticResource BaseTextBlockStyle}"
+                                                   TextTrimming="CharacterEllipsis" TextAlignment="Center"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+
+                                <Border Background="#AA000000" x:Name="BorderMouseOver" Visibility="Collapsed" />
+                                <Viewbox VerticalAlignment="Center" HorizontalAlignment="Center"
+                                         Name="GameControls"  Visibility="Collapsed">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Name="PART_ButtonPlay" Style="{StaticResource SimpleButton}"
+                                                Margin="20,0,2,0" VerticalAlignment="Center"
+                                                Content="&#xec74;" FontFamily="{StaticResource FontIcoFont}" />
+                                        <Button Name="PART_ButtonInfo" Style="{StaticResource SimpleButton}"
+                                                Margin="2,0,20,0" VerticalAlignment="Center"
+                                                Content="&#xef4f;" FontFamily="{StaticResource FontIcoFont}" />
+                                    </StackPanel>
+                                </Viewbox>
+                            </Grid>
+
+                            <!-- Age Ratings -->
+                            <ItemsControl ItemsSource="{Binding Game.AgeRatings}"
+                                          Visibility="{DynamicResource DE_ShowAgeRating}"
+                                          Grid.Row="0" 
+                                          VerticalAlignment="Top" HorizontalAlignment="Left"
+                                          IsTabStop="False" IsEnabled="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Height="Auto"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border x:Name="RatingIcon" Background="White" CornerRadius="5"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    Height="24" BorderThickness="2"
+                                                    Width="Auto"
+                                                    Margin="1" Visibility="Visible">
+                                                <Image Grid.Column="0" x:Name="RatingIconImage"
+                                                       RenderOptions.BitmapScalingMode="Fant"
+                                                       SnapsToDevicePixels="True"
+                                                       Margin="3"
+                                                       Source="{ThemeFileBinding Name, PathFormat='Images/AgeRatings/{0}.png'}" />
+                                            </Border>
+                                        </Grid>
+
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=RatingIconImage, Path=Source}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- LibraryManagement plugin features list -->
+                            <ContentControl x:Name="LibraryManagement_PluginAgeRating" Height="24"
+                                          Grid.Row="0" Margin="5"
+                                          VerticalAlignment="Top" HorizontalAlignment="Left" />
+
+                            <TextBlock Grid.Row="1" Text="{Binding DisplayName}"
+                                       Style="{DynamicResource BaseTextBlockStyle}"                                                                   
+                                       TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"
+                                       Padding="2,5,2,5"
+                                       Width="{Settings GridItemWidth}" 
+                                       Visibility="{Settings ShowNamesUnderCovers}" />
+
+                            <!-- COMPLETION STATUS -->
+                            <Grid Visibility="{DynamicResource DE_ShowCompletationStatus}"
+                                  HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                  Margin="0,-2.5,10,0">
+                                <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource FontIcoFont}" 
+                                           Foreground="{DynamicResource GlyphBrush}" FontSize="24">
+                                    <TextBlock.Effect>
+                                        <DropShadowEffect Color="Black" Opacity="1" BlurRadius="5" ShadowDepth="0" />
+                                    </TextBlock.Effect>
+
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{DynamicResource CustomStatusIcon}" />
+                                            <Setter Property="ToolTip" Value="{Binding CompletionStatus.Name}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="">
+                                                    <Setter Property="Text" Value="{DynamicResource NoneStatusIcon}" />
+                                                    <Setter Property="ToolTip" Value="{DynamicResource LOCNone}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_NotPlayedStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource NotPlayedStatusIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_PlayingStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource PlayingStatusIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_PlayedStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource PlayedStatusIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_CompletedStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource CompletedStatusIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_BeatenStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource BeatenStatusIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_AbandonedStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource AbandonedStatusIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_OnHoldStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource OnHoldStatusIcon}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding CompletionStatus.Name}" Value="{StaticResource DE_PlanToPlayStatus}">
+                                                    <Setter Property="Text" Value="{DynamicResource PlanToPlayStatusIcon}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            
+                            <ContentControl x:Name="DuplicateHider_SourceSelector" MaxHeight="24"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom"
+                                            VerticalContentAlignment="Center"   
+                                            Opacity="0.75" Margin="0,0,0,0"  
+                                            DockPanel.Dock="Right"
+                                            RenderOptions.BitmapScalingMode="Fant" />
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" Width="{Settings GridItemWidth}">
+                                <!-- CheckLocalizations view item -->
+                                <StackPanel VerticalAlignment="Center"
+                                            Visibility="{PluginSettings Plugin=CheckLocalizations, Path=EnableIntegrationViewItem, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                    <ContentControl x:Name="CheckLocalizations_PluginViewItem"
+                                                    Foreground="{DynamicResource GlyphBrush}" FontSize="12" 
+                                                    VerticalAlignment="Center" Margin="2,5,2,5" />
+                                </StackPanel>
+
+                                <!-- ScreenshotsVisualizer view item -->
+                                <StackPanel VerticalAlignment="Center"
+                                            Visibility="{PluginSettings Plugin=ScreenshotsVisualizer, Path=EnableIntegrationViewItem, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                    <ContentControl x:Name="ScreenshotsVisualizer_PluginViewItem"
+                                                    Foreground="{DynamicResource GlyphBrush}" FontSize="12" 
+                                                    VerticalAlignment="Center" Margin="8,0,0,0" />
+                                </StackPanel>
+
+                                <!-- SuccessStory view item -->
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                            Visibility="{PluginSettings Plugin=SuccessStory, Path=EnableIntegrationViewItem, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                    <TextBlock Text="&#xe820;" FontFamily="{DynamicResource FontIcoFont}"
+                                               Foreground="{DynamicResource GlyphBrush}" FontSize="12" 
+                                               Visibility="{Binding ElementName=SuccessStory_PluginViewItem, Path=Content.Visibility}"
+                                               VerticalAlignment="Center" Margin="8,0,0,0" />
+
+                                    <ContentControl x:Name="SuccessStory_PluginViewItem" Width="60"
+                                                    Foreground="{DynamicResource TextBrush}" FontSize="11" 
+                                                    VerticalAlignment="Center" Margin="8,0,0,0" />
+                                </StackPanel>
+
+                                <!-- HowLongToBeat view item -->
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                            Visibility="{PluginSettings Plugin=HowLongToBeat, Path=EnableIntegrationViewItem, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                    <TextBlock Text="&#xea4b;" FontFamily="{DynamicResource CommonFont}"
+                                               Foreground="{DynamicResource GlyphBrush}" FontSize="12" 
+                                               Visibility="{Binding ElementName=HowLongToBeat_PluginViewItem, Path=Content.Visibility}"
+                                               VerticalAlignment="Center" Margin="8,0,0,0" />
+
+                                    <ContentControl x:Name="HowLongToBeat_PluginViewItem"
+                                                    Foreground="{DynamicResource TextBrush}" FontSize="11" 
+                                                    VerticalAlignment="Center" Margin="8,0,0,0" />
+                                </StackPanel>
+
+                                <!-- SystemChecker view item -->
+                                <StackPanel VerticalAlignment="Center"
+                                            Visibility="{PluginSettings Plugin=SystemChecker, Path=EnableIntegrationViewItem, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                    <ContentControl x:Name="SystemChecker_PluginViewItem" Foreground="{DynamicResource GlyphBrush}" 
+                                                    VerticalAlignment="Center" FontSize="12" Margin="8,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsInstalled}" Value="False">
+                            <Setter Property="Content" Value="&#xef08;" TargetName="PART_ButtonPlay" />
+                        </DataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsInstalled}" Value="False" />
+                                <Condition Binding="{Settings DarkenUninstalledGamesGrid}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="BorderMouseOver" />
+                        </MultiDataTrigger>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding CoverImage}" Value="{x:Null}" />
+                                <Condition Binding="{Settings ShowNameEmptyCover}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible" TargetName="TextGameName"/>
+                        </MultiDataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Visibility" Value="Visible" TargetName="BorderMouseOver"/>
+                            <Setter Property="Visibility" Value="Visible" TargetName="GameControls"/>
+                        </Trigger>
+
+                        <!--Fade in effect when mouse enters ListItem.-->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation 
+                                            Storyboard.TargetName="DuplicateHider_SourceSelector" 
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <!--Fade out effect when mouse leaves ListItem.-->
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation 
+                                            Storyboard.TargetName="DuplicateHider_SourceSelector" 
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0.75" Duration="0:0:0.10" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DuplicateHider_IconContentControlStyle" BasedOn="{StaticResource {x:Type ContentControl}}" TargetType="ContentControl">
+        <Style.Resources>
+            <DropShadowEffect x:Key="glowEffect" BlurRadius="8" Opacity="1" RenderingBias="Quality" ShadowDepth="0" Color="{DynamicResource GlyphColor}" />
+        </Style.Resources>
+        <Setter Property="BorderBrush" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{x:Null}" />
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="Padding" Value="0,0,0,0" />
+        <Setter Property="Margin" Value="0,0,0,0" />
+        <Setter Property="BorderThickness" Value="0,0,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Grid>
+                        <Border x:Name="IconBackground" CornerRadius="8" Background="{DynamicResource GlyphBrush}" Opacity="1" Visibility="Hidden" />
+                        <StackPanel Orientation="Horizontal" Opacity="{Binding Game.IsInstalled, Converter={StaticResource OpacityBoolConverter}}">
+                            <Image RenderOptions.BitmapScalingMode="Fant" Margin="1.5">
+                                <Image.Style>
+                                    <Style TargetType="{x:Type Image}">
+                                        <Setter Property="Source" Value="{Binding Icon}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Value="Indiegala" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_Indiegala_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="Legacy Games" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_LegacyGames_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="Riot" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_Riot_Icon}"/>
+                                            </DataTrigger>
+											<DataTrigger Value="Riot Games" Binding="{Binding SourceName}">
+												<Setter Property="Source" Value="{StaticResource DuplicateHider_Riot_Icon}"/>
+											</DataTrigger>
+                                            <DataTrigger Value="Switch" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_Switch_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="EA app" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_EAapp_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="Hacked" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_Devil_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="Android" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_Android_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="Oculus" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_Oculus_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="Microsoft Store" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_MicrosoftStore_Icon}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Value="JAST USA" Binding="{Binding SourceName}">
+                                                <Setter Property="Source" Value="{StaticResource DuplicateHider_JastUSA_Icon}"/>
+                                            </DataTrigger>
+											<DataTrigger Value="Amazon Luna" Binding="{Binding SourceName}">
+												<Setter Property="Source" Value="{StaticResource DuplicateHider_AmazonLuna_Icon}"/>
+											</DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                                <Image.Effect>
+                                    <DropShadowEffect Color="Black" Opacity="0.75" BlurRadius="5" ShadowDepth="0" />
+                                </Image.Effect>
+                            </Image>
+                            <TextBlock x:Name="SourceText" Text="{Binding SourceName}" Style="{DynamicResource BaseTextBlockStyle}" VerticalAlignment="Center"
+                                       TextAlignment="Center" Width="70" 
+                                       TextTrimming="CharacterEllipsis">
+                                <TextBlock.LayoutTransform>
+                                    <ScaleTransform x:Name="SourceNameScale" ScaleX="0"/>
+                                </TextBlock.LayoutTransform>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Border.Visibility" Value="Visible" TargetName="IconBackground"/>
+                            <Setter Property="Border.Background" Value="{DynamicResource HighlightGlyphBrush}" TargetName="IconBackground"/>
+                            <Setter Property="Border.Opacity" Value="1" TargetName="IconBackground"/>
+                            <Setter Property="Effect" Value="{StaticResource glowEffect}" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SourceNameScale" Storyboard.TargetProperty="(ScaleTransform.ScaleX)" Duration="0:0:0.15" To="1">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseOut"/>
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="SourceNameScale" Storyboard.TargetProperty="(ScaleTransform.ScaleX)" Duration="0:0:0.15" To="0">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseIn"/>
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                            <Setter Property="Border.Visibility" Value="Visible" TargetName="IconBackground"/>
+                            <Setter Property="Border.Background" Value="{DynamicResource GlyphBrush}" TargetName="IconBackground"/>
+                            <Setter Property="Border.Opacity" Value="1" TargetName="IconBackground"/>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

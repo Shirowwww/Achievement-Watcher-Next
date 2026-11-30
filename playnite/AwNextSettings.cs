@@ -38,9 +38,17 @@ namespace AwNext.Playnite
         {
             this.plugin = plugin;
             Settings = plugin.LoadPluginSettings<AwNextSettings>() ?? new AwNextSettings();
+            Themes = new ThemesViewModel(() => plugin.DesktopThemesFolder);
         }
 
-        public void BeginEdit() => editingClone = Serialization.GetClone(Settings);
+        /// <summary>Theme conversion acts at once, outside Save and Cancel: it writes theme files, not settings.</summary>
+        public ThemesViewModel Themes { get; }
+
+        public void BeginEdit()
+        {
+            editingClone = Serialization.GetClone(Settings);
+            _ = Themes.LoadAsync();
+        }
 
         public void CancelEdit() => Settings = editingClone;
 

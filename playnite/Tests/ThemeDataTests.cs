@@ -75,6 +75,16 @@ namespace AwNext.Playnite.Tests
         }
 
         [Fact]
+        public void ViewItemSwitch_ThatSuccessStoryThemesRead_IsAlwaysOn()
+        {
+            var data = new ThemeData();
+
+            data.Show(null);
+
+            Assert.True(data.EnableIntegrationViewItem);
+        }
+
+        [Fact]
         public void LateAnswer_ForAGameNoLongerSelected_IsDropped()
         {
             var data = new ThemeData();

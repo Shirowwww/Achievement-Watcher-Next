@@ -39,6 +39,9 @@ namespace AwNext.Playnite
         internal string IndexFile => Path.Combine(userData, "cfg", "gameIndex.json");
         internal string ExeListFile => Path.Combine(userData, "cfg", "exeList.db");
 
+        /// <summary>Whether AW Next ever saved its library here (a scan has run since it was installed).</summary>
+        public bool HasSavedLibrary => File.Exists(LibraryFile);
+
         /// <summary>The game's achievements as of AW Next's last scan, or null when there is no saved library.</summary>
         public BridgeReply Ask(BridgeQuestion question)
         {

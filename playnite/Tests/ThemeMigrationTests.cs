@@ -1,0 +1,322 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using AwNext.Playnite;
+using Xunit;
+
+namespace AwNext.Playnite.Tests
+{
+    /// <summary>
+    /// The theme migration on real theme files (Tests/Fixtures/Themes): Mythic and DefaultExtend made
+    /// for SuccessStory, a Mythic moved to Playnite Achievements the way its migration does, and Aniki
+    /// ReMake built on Playnite Achievements' own data.
+    /// </summary>
+    public class ThemeMigrationTests : IDisposable
+    {
+        private const string Id = "AwNextAchievements_4ae86d6e-6590-497f-adf9-0d373068627d";
+        private readonly string desktop = Path.Combine(Path.GetTempPath(), "aw-themes-" + Guid.NewGuid().ToString("N"));
+        private readonly ThemeMigration migration = new ThemeMigration(Id);
+
+        public ThemeMigrationTests()
+        {
+            Directory.CreateDirectory(desktop);
+        }
+
+        public void Dispose()
+        {
+            foreach (var file in Directory.GetFiles(desktop, "*", SearchOption.AllDirectories))
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+            }
+
+            Directory.Delete(desktop, true);
+        }
+
+        internal static string Fixtures()
+        {
+            for (var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                var candidate = Path.Combine(dir.FullName, "Fixtures", "Themes");
+                if (Directory.Exists(candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            throw new DirectoryNotFoundException("Tests/Fixtures/Themes");
+        }
+
+        private string Install(string fixture, string folder = null)
+        {
+            var source = Path.Combine(Fixtures(), fixture);
+            var target = Path.Combine(desktop, folder ?? fixture);
+            foreach (var file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+            {
+                var copy = Path.Combine(target, file.Substring(source.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(copy));
+                File.Copy(file, copy);
+            }
+
+            return target;
+        }
+
+        private static Dictionary<string, byte[]> Snapshot(string theme) =>
+            Directory.GetFiles(theme, "*", SearchOption.AllDirectories).ToDictionary(f => f.Substring(theme.Length), File.ReadAllBytes);
+
+        private static string Text(string theme, string relative) => File.ReadAllText(Path.Combine(theme, relative));
+
+        [Fact]
+        public void MythicForSuccessStory_ReadsAwNextInEverySlotAndBinding()
+        {
+            var theme = Install("Mythic");
+
+            Assert.Equal(ThemeState.Convertible, migration.Inspect(theme).State);
+            Assert.Equal(2, migration.Convert(theme));
+
+            var details = Text(theme, @"Views\DetailsViewGameOverview.xaml");
+            Assert.Contains("x:Name=\"AwNext_PluginButton\"", details);
+            Assert.Contains("x:Name=\"AwNext_PluginList\"", details);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=HasData", details);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=Unlocked", details);
+            Assert.Contains("{DynamicResource LOCAwNextAchievements}", details);
+            Assert.DoesNotContain("SuccessStory_Plugin", details);
+            Assert.DoesNotContain("Plugin=SuccessStory", details);
+            Assert.Contains("GridViewSectionOrderSuccessStory", Text(theme, @"Views\GridViewGameOverview.xaml"));
+        }
+
+        [Fact]
+        public void DefaultExtend_RenamesTheViewItemAndItsElementBindings_ButNotTheThemesOwnStrings()
+        {
+            var theme = Install("DefaultExtend");
+            var strings = File.ReadAllBytes(Path.Combine(theme, @"PluginLocalizations\SuccessStory.xaml"));
+
+            migration.Convert(theme);
+
+            var item = Text(theme, @"DerivedStyles\GridViewItemTemplate.xaml");
+            Assert.Contains("x:Name=\"AwNext_PluginViewItem\"", item);
+            Assert.Contains("ElementName=AwNext_PluginViewItem", item);
+            Assert.Contains("Plugin=AwNext, Path=EnableIntegrationViewItem", item);
+            var details = Text(theme, @"Views\DetailsViewGameOverview.xaml");
+            Assert.Contains("x:Name=\"AwNext_PluginCompactList\"", details);
+            Assert.Contains("Plugin=AwNext, Path=Percent", details);
+            Assert.Equal(strings, File.ReadAllBytes(Path.Combine(theme, @"PluginLocalizations\SuccessStory.xaml")));
+        }
+
+        [Fact]
+        public void ThemeMovedToPlayniteAchievements_IsConvertedFromItsLegacyAndModernNames()
+        {
+            var theme = Install("Mythic");
+            MigrateLikePlayniteAchievements(Path.Combine(theme, @"Views\DetailsViewGameOverview.xaml"));
+            MigrateLikePlayniteAchievements(Path.Combine(theme, @"Views\GridViewGameOverview.xaml"));
+
+            Assert.Equal(ThemeState.Convertible, migration.Inspect(theme).State);
+            migration.Convert(theme);
+
+            var details = Text(theme, @"Views\DetailsViewGameOverview.xaml");
+            Assert.Contains("x:Name=\"AwNext_PluginButton\"", details);
+            Assert.Contains("x:Name=\"AwNext_PluginChart\"", details);
+            Assert.Contains("Plugin=AwNext, Path=HasData", details);
+            Assert.Contains("{PluginStatus Plugin=" + Id + ", Status=Installed}", details);
+            Assert.Contains("{DynamicResource LOCAwNextAchievements}", details);
+            Assert.DoesNotContain("PlayniteAchievements_", details);
+            Assert.DoesNotContain("Plugin=PlayniteAchievements", details);
+        }
+
+        // Playnite Achievements' documented Full migration: every "SuccessStory" renamed, then its modern control names.
+        private static void MigrateLikePlayniteAchievements(string file)
+        {
+            var modern = new Dictionary<string, string>
+            {
+                ["PluginButton"] = "AchievementButton", ["PluginChart"] = "AchievementBarChart", ["PluginCompactList"] = "AchievementCompactList",
+                ["PluginCompactLocked"] = "AchievementCompactLockedList", ["PluginCompactUnlocked"] = "AchievementCompactUnlockedList",
+                ["PluginList"] = "AchievementDataGrid", ["PluginProgressBar"] = "AchievementProgressBar", ["PluginUserStats"] = "AchievementStats",
+                ["PluginViewItem"] = "AchievementViewItem",
+            };
+            var text = File.ReadAllText(file).Replace("SuccessStory", "PlayniteAchievements");
+            text = modern.Aggregate(text, (t, pair) => t.Replace("PlayniteAchievements_" + pair.Key + "\"", "PlayniteAchievements_" + pair.Value + "\""));
+            text = text.Replace("Path=HasData, FallbackValue=False}", "Path=ModernTheme.HasAchievements, FallbackValue=False}");
+            text = text.Replace("<TabItem ", "<TabItem Tag=\"{PluginStatus Plugin=PlayniteAchievements, Status=Installed}\" ");
+            File.WriteAllText(file, text, new UTF8Encoding(true));
+        }
+
+        [Fact]
+        public void AnikiReMake_UsesPlayniteAchievementsOnlyData_AndIsLeftUntouched()
+        {
+            var theme = Install("Aniki");
+            var before = Snapshot(theme);
+
+            var info = migration.Inspect(theme);
+
+            Assert.Equal(ThemeState.NotConvertible, info.State);
+            Assert.Contains("Path=", info.Reason);
+            Assert.Throws<ThemeMigrationException>(() => migration.Convert(theme));
+            Assert.Equal(before, Snapshot(theme));
+            Assert.False(Directory.Exists(Path.Combine(theme, ThemeMigration.BackupFolderName)));
+        }
+
+        [Fact]
+        public void Revert_RestoresEveryFileByteForByte_AndRemovesTheBackup()
+        {
+            var mythic = Install("Mythic");
+            var extend = Install("DefaultExtend");
+            var before = new[] { Snapshot(mythic), Snapshot(extend) };
+            migration.Convert(mythic);
+            migration.Convert(extend);
+
+            migration.Revert(mythic);
+            migration.Revert(extend);
+
+            Assert.Equal(before[0], Snapshot(mythic));
+            Assert.Equal(before[1], Snapshot(extend));
+            Assert.False(Directory.Exists(Path.Combine(mythic, ThemeMigration.BackupFolderName)));
+        }
+
+        [Fact]
+        public void Conversion_KeepsTheBomAndCrlf_AndChangesOnlyTheRenamedText()
+        {
+            var theme = Install("Mythic");
+            var file = Path.Combine(theme, @"Views\DetailsViewGameOverview.xaml");
+            var original = File.ReadAllBytes(file);
+            var expected = migration.Rewrite(new UTF8Encoding(false).GetString(original, 3, original.Length - 3), out _);
+
+            migration.Convert(theme);
+
+            var converted = File.ReadAllBytes(file);
+            Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, converted.Take(3));
+            Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes(expected)), converted);
+            Assert.Equal(CountCrlf(original), CountCrlf(converted));
+        }
+
+        private static int CountCrlf(byte[] bytes) => Enumerable.Range(1, bytes.Length - 1).Count(i => bytes[i] == '\n' && bytes[i - 1] == '\r');
+
+        [Theory]
+        [InlineData("utf8")]
+        [InlineData("utf16")]
+        public void FilesWithoutBomOrInUtf16_AreWrittenBackInTheirOwnEncoding(string kind)
+        {
+            var theme = Path.Combine(desktop, "Small");
+            Directory.CreateDirectory(theme);
+            var file = Path.Combine(theme, "View.xaml");
+            var encoding = kind == "utf8" ? (Encoding)new UTF8Encoding(false) : new UnicodeEncoding(false, true);
+            var text = "<ContentControl x:Name=\"SuccessStory_PluginButton\" />\n<TextBlock Text=\"été\" />\n";
+            File.WriteAllBytes(file, encoding.GetPreamble().Concat(encoding.GetBytes(text)).ToArray());
+
+            migration.Convert(theme);
+
+            var expected = text.Replace("SuccessStory_PluginButton", "AwNext_PluginButton");
+            Assert.Equal(encoding.GetPreamble().Concat(encoding.GetBytes(expected)), File.ReadAllBytes(file));
+        }
+
+        [Fact]
+        public void TextInsideAUrl_IsNotRewritten()
+        {
+            var text = "<!-- https://github.com/x/SuccessStory_PluginButton?Plugin=SuccessStory -->\r\n<ContentControl x:Name=\"SuccessStory_PluginButton\" />";
+
+            var result = migration.Rewrite(text, out var unsupported);
+
+            Assert.Equal("<!-- https://github.com/x/SuccessStory_PluginButton?Plugin=SuccessStory -->\r\n<ContentControl x:Name=\"AwNext_PluginButton\" />", result);
+            Assert.Empty(unsupported);
+        }
+
+        [Fact]
+        public void PathWritenBeforeThePlugin_IsRenamedToo()
+        {
+            var result = migration.Rewrite("{PluginSettings Path=LegacyData.Is100Percent, Plugin=PlayniteAchievements}", out var unsupported);
+
+            Assert.Equal("{PluginSettings Path=Is100Percent, Plugin=AwNext}", result);
+            Assert.Empty(unsupported);
+        }
+
+        [Fact]
+        public void SuccessStoryDataAwNextDoesNotHave_MakesTheThemeNotConvertible()
+        {
+            migration.Rewrite("{PluginSettings Plugin=SuccessStory, Path=ListAchievements}", out var unsupported);
+
+            Assert.Equal(new[] { "Path=ListAchievements" }, unsupported);
+        }
+
+        [Fact]
+        public void ConvertedTheme_IsOfferedForUndo_NotForConversionAgain()
+        {
+            var theme = Install("Mythic");
+            migration.Convert(theme);
+
+            Assert.Equal(ThemeState.Converted, migration.Inspect(theme).State);
+            Assert.Throws<ThemeMigrationException>(() => migration.Convert(theme));
+        }
+
+        [Fact]
+        public void UpdateReplacingOneFileOfTwo_KeepsTheOtherFilesOriginalForUndo()
+        {
+            var theme = Install("Mythic");
+            var untouched = Path.Combine(theme, "Views", "GridViewGameOverview.xaml");
+            var original = File.ReadAllBytes(untouched);
+            migration.Convert(theme);
+            var updatedFile = Path.Combine(theme, "Views", "DetailsViewGameOverview.xaml");
+            var update = File.ReadAllBytes(Path.Combine(Fixtures(), "Mythic", "Views", "DetailsViewGameOverview.xaml"))
+                .Concat(Encoding.UTF8.GetBytes("<!-- 1.64 -->")).ToArray();
+            File.WriteAllBytes(updatedFile, update);
+
+            migration.Convert(theme);
+            migration.Revert(theme);
+
+            Assert.Equal(update, File.ReadAllBytes(updatedFile));
+            Assert.Equal(original, File.ReadAllBytes(untouched));
+        }
+
+        [Fact]
+        public void ThemeUpdatedAfterConversion_IsOfferedAgain_AndItsUpdateIsWhatUndoRestores()
+        {
+            var theme = Install("Mythic");
+            migration.Convert(theme);
+            var updatedFile = Path.Combine(theme, "Views", "DetailsViewGameOverview.xaml");
+            var update = File.ReadAllBytes(Path.Combine(Fixtures(), "Mythic", "Views", "DetailsViewGameOverview.xaml"))
+                .Concat(Encoding.UTF8.GetBytes("<!-- 1.64 -->")).ToArray();
+            File.WriteAllBytes(updatedFile, update);
+
+            Assert.Equal(ThemeState.Convertible, migration.Inspect(theme).State);
+            migration.Convert(theme);
+            migration.Revert(theme);
+
+            Assert.Equal(update, File.ReadAllBytes(updatedFile));
+        }
+
+        [Fact]
+        public void FailedWrite_PutsBackWhatWasAlreadyWritten_AndLeavesNoBackup()
+        {
+            var theme = Install("Mythic");
+            var before = Snapshot(theme);
+            File.SetAttributes(Path.Combine(theme, @"Views\GridViewGameOverview.xaml"), FileAttributes.ReadOnly);
+
+            Assert.Throws<ThemeMigrationException>(() => migration.Convert(theme));
+
+            Assert.Equal(before, Snapshot(theme));
+            Assert.False(Directory.Exists(Path.Combine(theme, ThemeMigration.BackupFolderName)));
+        }
+
+        [Fact]
+        public void Discover_ListsOnlyThemesThatUseSuccessStoryOrPlayniteAchievements_ByName()
+        {
+            Install("Mythic", "Mythic_e231");
+            Install("Aniki", "Aniki_bb87");
+            var plain = Path.Combine(desktop, "Plain");
+            Directory.CreateDirectory(plain);
+            File.WriteAllText(Path.Combine(plain, "View.xaml"), "<Grid />");
+
+            var themes = migration.Discover(desktop);
+
+            Assert.Equal(new[] { "Aniki ReMake", "Mythic" }, themes.Select(t => t.Name));
+            Assert.Empty(migration.Discover(Path.Combine(desktop, "missing")));
+        }
+
+        [Fact]
+        public void ManifestId_IsReadFromTheExtensionsYaml()
+        {
+            var yaml = Path.Combine(Directory.GetParent(Fixtures()).Parent.Parent.FullName, "extension.yaml");
+
+            Assert.Equal(Id, ThemeMigration.ReadManifestId(yaml));
+        }
+    }
+}

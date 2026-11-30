@@ -50,11 +50,70 @@ A theme that draws its own achievements block can bind the selected game's count
 <ProgressBar Value="{PluginSettings Plugin=AwNext, Path=Percent, FallbackValue=0}" Maximum="100" />
 ```
 
-`HasData` (the game has achievements in AW Next), `Unlocked`, `Locked`, `Total`, `Percent` (0 to 100,
-rounded) and `IsCompleted` (also `Is100Percent`) follow the selection and the unlocks. They are named
-like those of SuccessStory and of Playnite Achievements, so a block written for either works with
+`HasData` (the game has achievements in AW Next), `Unlocked`, `Locked`, `Total`, `Percent` (a whole
+number from 0 to 100, as in SuccessStory) and `IsCompleted` (also `Is100Percent`) follow the selection
+and the unlocks; `EnableIntegrationViewItem` is always true. They are named like those of
+SuccessStory and of Playnite Achievements, so a block written for either works with
 `Plugin=AwNext`. Without this extension the bindings fall back to their `FallbackValue`, so the
 block can stay in the theme.
+
+### The SuccessStory slots
+
+The extension also fills the nine slots SuccessStory themes place, under AW Next's name
+(`<ContentControl x:Name="AwNext_PluginButton" />` and so on). Each one follows the selected game,
+takes the theme's colours and font sizes, and collapses when AW Next has no achievements for the
+game, so a theme that hides its section on that keeps doing it.
+
+| Element | What it shows |
+|---|---|
+| `AwNext_PluginButton` | a button with a trophy and "12 / 50", opening the achievements window |
+| `AwNext_PluginViewItem` | a small trophy and the percentage, for game lists |
+| `AwNext_PluginProgressBar` | a bar with "12 / 50 (24%)" |
+| `AwNext_PluginCompactList` | one row of achievement icons, "+N" for those that do not fit |
+| `AwNext_PluginCompactUnlocked` | the same row, unlocked ones only |
+| `AwNext_PluginCompactLocked` | the same row, locked ones only |
+| `AwNext_PluginChart` | unlocks per day, over the game's unlock span (at least a week, at most its last 30 days) |
+| `AwNext_PluginUserStats` | unlocked, locked, the rarest unlocked with its share of players, the last unlocked and when |
+| `AwNext_PluginList` | the whole list, scrolling inside the height the theme gives it |
+
+A click on a row of icons opens the achievements window, and each icon's tooltip gives the name,
+description and unlock date. AW Next has no per-game Steam statistics, so `PluginUserStats` shows
+what AW Next knows instead of SuccessStory's figures.
+
+### Converting a SuccessStory theme
+
+**Add-ons > Extension settings > AW Next achievements > Themes** lists the desktop themes installed
+in Playnite (`Themes\Desktop` in Playnite's data folder, or in its own folder for a portable copy)
+that were made for SuccessStory, or moved to Playnite Achievements by its own migration. **Use AW
+Next** rewrites the theme so its slots and bindings read AW Next:
+
+- the nine slot names (`SuccessStory_PluginButton`, `PlayniteAchievements_PluginButton` or
+  `PlayniteAchievements_AchievementButton`...) become `AwNext_Plugin...`, references to them too;
+- `{PluginSettings Plugin=SuccessStory, Path=...}` and `Plugin=PlayniteAchievements` (with
+  `ModernTheme.` and `LegacyData.` paths and their names, `HasAchievements`, `UnlockedCount`...)
+  become `Plugin=AwNext` with the names listed above;
+- `{DynamicResource LOCSuccessStoryAchievements}` (or Playnite Achievements' key) becomes
+  `LOCAwNextAchievements`, and `PluginStatus` checks for either add-on check for this extension.
+
+Only those exact names change: the theme's own names, comments and text inside a web address stay as
+they are. Every file it changes is first copied to `AwNext_backup` inside the theme's folder, with
+its encoding and line endings kept byte for byte. **Undo** puts those files back and deletes the
+folder. A theme that reads anything AW Next cannot provide (Playnite Achievements' collector rank,
+rarity counts, friends...) is listed with what it reads and is never converted halfway. Restart
+Playnite for a change to show. Fullscreen themes are not handled.
+
+A theme updated after its conversion comes back without AW Next and is offered for conversion
+again; converting it replaces the old backup, so Undo then brings back the updated files.
+
+## The sidebar
+
+The AW Next entry in Playnite's sidebar lists the games of the Playnite library (hidden ones left
+out) that AW Next has achievements for, with their icon, progress, count and last unlock date. It
+works with any theme, Playnite's default one included. A search box filters by name, and the list
+sorts by recent unlock, progress or name; a click on a game opens its achievements. The list comes
+from the library AW Next saved at its last scan, then, when AW Next is running, from AW Next itself,
+a few games at a time; an unlock updates its row. It says so when AW Next is not installed or has
+not saved its library yet.
 
 ## When a game shows nothing
 

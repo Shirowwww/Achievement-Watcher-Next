@@ -54,6 +54,9 @@ namespace AwNext.Playnite
         public double ProgressValue { get; set; }
         public bool HasProgress { get; set; }
 
+        /// <summary>Share of players who have it, when AW Next knows.</summary>
+        public double? Rarity { get; set; }
+
         /// <summary>Filled once the picture arrives (see IconLoader), so a slow icon never holds the list.</summary>
         public object Icon { get => icon; set => SetValue(ref icon, value); }
     }
@@ -63,9 +66,14 @@ namespace AwNext.Playnite
     {
         private const int IconsAtOnce = 6;
 
+        /// <summary>An IconLimit for a panel that draws no achievement picture.</summary>
+        public const int NoIcons = -1;
+
         private PanelState state = PanelState.Loading;
         private string summary = string.Empty;
         private double percent;
+        private int unlockedCount;
+        private int totalCount;
         private List<AchievementItem> items = new List<AchievementItem>();
         private string lastScanNote = string.Empty;
         private int question;
@@ -74,12 +82,17 @@ namespace AwNext.Playnite
         public string Summary { get => summary; set => SetValue(ref summary, value); }
         public double Percent { get => percent; set => SetValue(ref percent, value); }
         public List<AchievementItem> Items { get => items; set => SetValue(ref items, value); }
+        public int UnlockedCount { get => unlockedCount; set => SetValue(ref unlockedCount, value); }
+        public int TotalCount { get => totalCount; set => SetValue(ref totalCount, value); }
 
         /// <summary>Empty while AW Next answers; otherwise says the list is from its last scan, and when.</summary>
         public string LastScanNote { get => lastScanNote; set => SetValue(ref lastScanNote, value); }
 
-        /// <summary>A panel that shows the first few only fetches their pictures; 0 fetches every one.</summary>
+        /// <summary>A panel that shows the first few only fetches their pictures; 0 fetches every one, NoIcons none.</summary>
         public int IconLimit { get; set; }
+
+        /// <summary>Which achievements a panel draws (only the locked ones...); null for all of them.</summary>
+        public Func<AchievementItem, bool> IconFilter { get; set; }
 
         /// <summary>
         /// Unlocked first, the most recent on top, then the locked ones in AW Next's order, the way
@@ -109,6 +122,8 @@ namespace AwNext.Playnite
         {
             Summary = string.Empty;
             Percent = 0;
+            UnlockedCount = 0;
+            TotalCount = 0;
             Items = new List<AchievementItem>();
             LastScanNote = string.Empty;
             State = next;
@@ -131,6 +146,8 @@ namespace AwNext.Playnite
             var total = reply.Game.Total;
             var unlocked = reply.Game.Unlocked;
             Percent = total > 0 ? Math.Round(100.0 * unlocked / total) : 0;
+            UnlockedCount = unlocked;
+            TotalCount = total;
             Summary = string.Format(culture, ResourceProvider.GetString("LOCAwNextSummary"), unlocked, total, Percent);
             Items = Order(reply.Game.Achievements, culture);
             LastScanNote = fromDisk ? ScanNote(reply.LastScan.Value, culture) : string.Empty;
@@ -150,7 +167,13 @@ namespace AwNext.Playnite
         public async Task LoadIconsAsync(string login, Func<string, string, Task<object>> load)
         {
             var list = Items;
-            var wanted = (IconLimit > 0 ? list.Take(IconLimit) : list).ToList();
+            if (IconLimit == NoIcons)
+            {
+                return;
+            }
+
+            var drawn = IconFilter == null ? list : list.Where(IconFilter);
+            var wanted = (IconLimit > 0 ? drawn.Take(IconLimit) : drawn).ToList();
             using (var gate = new SemaphoreSlim(IconsAtOnce))
             {
                 await Task.WhenAll(wanted.Select(async item =>
@@ -211,6 +234,7 @@ namespace AwNext.Playnite
                 IconUrl = a.Unlocked ? a.Icon : (string.IsNullOrEmpty(a.IconLocked) ? a.Icon : a.IconLocked),
                 Detail = string.Join("  ·  ", parts),
                 HasProgress = progress != null,
+                Rarity = a.Rarity,
                 ProgressValue = progress != null ? Math.Max(0, Math.Min(100, 100.0 * progress.Current / progress.Max)) : 0,
             };
         }

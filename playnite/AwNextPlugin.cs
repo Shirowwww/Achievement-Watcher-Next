@@ -16,8 +16,9 @@ namespace AwNext.Playnite
 {
     /// <summary>
     /// AW Next's achievements in Playnite. AW Next finds the game and its achievements; this only
-    /// asks for them on AW Next's local feed and draws them: in a window from the game's menu, and in
-    /// the panels a theme can place (AwNext_Achievements, AwNext_Progress).
+    /// asks for them on AW Next's local feed and draws them: in a window from the game's menu, in the
+    /// panels a theme can place (AwNext_Achievements, AwNext_Progress, the SuccessStory-shaped
+    /// AwNext_Plugin* ones) and in a sidebar view of the whole library.
     /// </summary>
     public class AwNextPlugin : GenericPlugin
     {
@@ -28,6 +29,7 @@ namespace AwNext.Playnite
 
         private readonly AwNextSettingsViewModel settings;
         private readonly ConcurrentDictionary<Guid, string> awIds = new ConcurrentDictionary<Guid, string>();
+        private readonly Dictionary<Guid, Task<Answer>> inFlight = new Dictionary<Guid, Task<Answer>>();
         private Window openWindow;
         private BridgeClient client;
         private readonly OfflineLibrary offline = new OfflineLibrary(OfflineLibrary.DefaultFolder());
@@ -47,8 +49,8 @@ namespace AwNext.Playnite
             Properties = new GenericPluginProperties { HasSettings = true };
             AddCustomElementSupport(new AddCustomElementSupportArgs
             {
-                SourceName = "AwNext",
-                ElementList = new List<string> { "Achievements", "Progress" },
+                SourceName = ThemeMigration.OurSource,
+                ElementList = new List<string> { "Achievements", "Progress" }.Concat(SuccessStoryElements.Keys).ToList(),
             });
             AddSettingsSupport(new AddSettingsSupportArgs { SourceName = "AwNext", SettingsRoot = nameof(ThemeData) });
             GameUpdated += game =>
@@ -74,6 +76,20 @@ namespace AwNext.Playnite
 
         public override UserControl GetSettingsView(bool firstRunSettings) => new AwNextSettingsView();
 
+        // The slots SuccessStory themes place, under the same names: AwNext_PluginButton...
+        private static readonly Dictionary<string, Func<AwNextPlugin, Control>> SuccessStoryElements = new Dictionary<string, Func<AwNextPlugin, Control>>
+        {
+            ["PluginButton"] = p => new ButtonElement(p),
+            ["PluginViewItem"] = p => new ViewItemElement(p),
+            ["PluginProgressBar"] = p => new ProgressBarElement(p),
+            ["PluginCompactList"] = p => new CompactElement(p, null),
+            ["PluginCompactUnlocked"] = p => new CompactElement(p, item => item.Unlocked),
+            ["PluginCompactLocked"] = p => new CompactElement(p, item => !item.Unlocked),
+            ["PluginChart"] = p => new ChartElement(p),
+            ["PluginUserStats"] = p => new UserStatsElement(p),
+            ["PluginList"] = p => new ListElement(p),
+        };
+
         public override Control GetGameViewControl(GetGameViewControlArgs args)
         {
             switch (args.Name)
@@ -83,9 +99,33 @@ namespace AwNext.Playnite
                 case "Progress":
                     return new ProgressElement(this);
                 default:
-                    return null;
+                    return SuccessStoryElements.TryGetValue(args.Name ?? string.Empty, out var make) ? make(this) : null;
             }
         }
+
+        public override IEnumerable<SidebarItem> GetSidebarItems()
+        {
+            LibraryView view = null;
+            yield return new SidebarItem
+            {
+                Title = ResourceProvider.GetString("LOCAwNextMenu"),
+                Icon = IconFile,
+                Type = SiderbarItemType.View,
+                Opened = () => view = new LibraryView(this),
+                Closed = () => view?.Close(),
+            };
+        }
+
+        internal static string IconFile => System.IO.Path.Combine(ExtensionFolder, "icon.png");
+
+        internal static string ExtensionFolder => System.IO.Path.GetDirectoryName(typeof(AwNextPlugin).Assembly.Location);
+
+        /// <summary>Where Playnite keeps desktop themes; a portable copy keeps them in its own folder, as ConfigurationPath says.</summary>
+        internal string DesktopThemesFolder => System.IO.Path.Combine(PlayniteApi.Paths.ConfigurationPath, "Themes", "Desktop");
+
+        internal bool IsLive => client != null && client.IsOpen;
+
+        internal OfflineLibrary Offline => offline;
 
         public override IEnumerable<GameMenuItem> GetGameMenuItems(GetGameMenuItemsArgs args)
         {
@@ -98,7 +138,7 @@ namespace AwNext.Playnite
             yield return new GameMenuItem
             {
                 Description = ResourceProvider.GetString("LOCAwNextMenu"),
-                Icon = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(AwNextPlugin).Assembly.Location), "icon.png"),
+                Icon = IconFile,
                 Action = a => OpenWindow(game),
             };
         }
@@ -121,16 +161,54 @@ namespace AwNext.Playnite
         public async Task FillAsync(AchievementsViewModel model, Game game)
         {
             var asked = model.NextQuestion();
-            var current = client;
-            var online = current != null && current.IsOpen;
-            var reply = online ? await AskAsync(current, game).ConfigureAwait(true) : await AskOfflineAsync(game).ConfigureAwait(true);
+            var answer = await AskSharedAsync(game).ConfigureAwait(true);
             if (!model.IsCurrent(asked))
             {
                 return;
             }
 
-            model.Show(reply, online && current.IsOpen, CultureInfo.CurrentCulture);
+            model.Show(answer.Reply, answer.Online, CultureInfo.CurrentCulture);
             _ = model.LoadIconsAsync(settings.Settings.Login);
+        }
+
+        private sealed class Answer
+        {
+            public BridgeReply Reply;
+            public bool Online;
+        }
+
+        // A game page holds up to a dozen panels: those asking at once share one question.
+        private Task<Answer> AskSharedAsync(Game game)
+        {
+            Task<Answer> pending;
+            lock (inFlight)
+            {
+                if (inFlight.TryGetValue(game.Id, out pending))
+                {
+                    return pending;
+                }
+
+                pending = AskNowAsync(game);
+                inFlight[game.Id] = pending;
+            }
+
+            pending.ContinueWith(done => { lock (inFlight) { inFlight.Remove(game.Id); } }, TaskScheduler.Default);
+            return pending;
+        }
+
+        private async Task<Answer> AskNowAsync(Game game)
+        {
+            var current = client;
+            var online = current != null && current.IsOpen;
+            var reply = online ? await AskAsync(current, game).ConfigureAwait(false) : await AskOfflineAsync(game).ConfigureAwait(false);
+            return new Answer { Reply = reply, Online = online && current.IsOpen };
+        }
+
+        /// <summary>The live answer for the sidebar, or null when AW Next is not connected.</summary>
+        internal async Task<BridgeReply> AskLiveAsync(Game game)
+        {
+            var answer = await AskSharedAsync(game).ConfigureAwait(false);
+            return answer.Online ? answer.Reply : null;
         }
 
         /// <summary>Same question for the theme counts; cleared first so the last game's numbers never linger.</summary>
@@ -138,16 +216,15 @@ namespace AwNext.Playnite
         {
             var asked = ThemeData.NextQuestion();
             ThemeData.Show(null);
-            var current = client;
             if (game == null)
             {
                 return;
             }
 
-            var reply = current != null && current.IsOpen ? await AskAsync(current, game).ConfigureAwait(true) : await AskOfflineAsync(game).ConfigureAwait(true);
+            var answer = await AskSharedAsync(game).ConfigureAwait(true);
             if (ThemeData.IsCurrent(asked))
             {
-                ThemeData.Show(reply);
+                ThemeData.Show(answer.Reply);
             }
         }
 

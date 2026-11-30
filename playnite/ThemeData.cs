@@ -29,6 +29,9 @@ namespace AwNext.Playnite
         /// <summary>SuccessStory's name for IsCompleted.</summary>
         public bool Is100Percent { get => is100Percent; private set => SetValue(ref is100Percent, value); }
 
+        /// <summary>SuccessStory's switch for the PluginViewItem slot of game lists; AW Next always fills it.</summary>
+        public bool EnableIntegrationViewItem => true;
+
         // Same guard as the panels: an answer for a game the user already left is dropped.
         internal int NextQuestion() => ++question;
 

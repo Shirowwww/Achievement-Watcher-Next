@@ -1,0 +1,1336 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    mc:Ignorable="d">
+
+    <Style TargetType="{x:Type DetailsViewGameOverview}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DetailsViewGameOverview}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Style="{DynamicResource DetailsScrollViewer}"
+                                  d:DesignWidth="1280"
+                                  d:DesignHeight="1550"
+                                  d:DataContext="{x:Static DesignMainViewModel.DesignSelectedGameDetailsIntance}"
+                                  x:Name="PART_ScrollViewHost">
+                        <Grid Margin="0,0,0,20">
+                            
+                            <!-- Background Image -->
+                            <Grid VerticalAlignment="Top">
+                                <Grid.Style>
+                                    <Style TargetType="{x:Type Grid}">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{PluginSettings Plugin=BackgroundChanger, Path=HasDataBackground, FallbackValue=False}" Value="True" />
+                                                    <Condition Binding="{PluginSettings Plugin=BackgroundChanger, Path=EnableBackgroundImage, FallbackValue=False}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </MultiDataTrigger>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding ElementName=PART_ImageBackground, Path=Visibility}" Value="Collapsed" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <FadeImage x:Name="PART_ImageBackground" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top" />
+                                <Border Background="{StaticResource DarkNoiseBrush}" IsHitTestVisible="False"
+                                        Height="{Binding ElementName=PART_ImageBackground, Path=Height}"
+                                        Opacity="{DynamicResource DetailsBackgroundDarkenLayerOpacityValue}" />
+                                <Grid.OpacityMask>
+                                    <RadialGradientBrush GradientOrigin="0.5,0" Center="0.5,0" RadiusX="2" RadiusY="0.9">
+                                        <RadialGradientBrush.GradientStops>
+                                            <GradientStop Color="Black" Offset="0.3" />
+                                            <GradientStop Color="Transparent" Offset="0.85" />
+                                        </RadialGradientBrush.GradientStops>
+                                    </RadialGradientBrush>
+                                </Grid.OpacityMask>
+                            </Grid>
+
+                            <!-- BackgroundChanger plugin background -->
+                            <Grid VerticalAlignment="Top">
+                                <ContentControl x:Name="BackgroundChanger_PluginBackgroundImage"
+                                                HorizontalAlignment="Center" VerticalAlignment="Top" />
+                                <Border Background="{StaticResource DarkNoiseBrush}" IsHitTestVisible="False"
+                                        Opacity="{DynamicResource DetailsBackgroundDarkenLayerOpacityValue}" />
+                                <Grid.OpacityMask>
+                                    <RadialGradientBrush GradientOrigin="0.5,0" Center="0.5,0" RadiusX="2" RadiusY="0.9">
+                                        <RadialGradientBrush.GradientStops>
+                                            <GradientStop Color="Black" Offset="0.3" />
+                                            <GradientStop Color="Transparent" Offset="0.85" />
+                                        </RadialGradientBrush.GradientStops>
+                                    </RadialGradientBrush>
+                                </Grid.OpacityMask>
+                            </Grid>
+
+                            <Grid HorizontalAlignment="Stretch" Margin="40,0,40,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="{Settings CalculatedGameDetailsIndentation}" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <DockPanel Margin="0,20,0,0" MaxWidth="{DynamicResource DetailsViewDetailsMaxWidth}" Grid.Row="1">
+                                    <!--GridConverterGridPanelCloseButton-->
+                                    <WrapPanel DockPanel.Dock="Left">
+                                        <Image Name="PART_ImageIcon" MaxHeight="32" MaxWidth="32" DockPanel.Dock="Left" 
+                                                   Margin="0,0,10,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="Fant">
+                                            <Image.Effect>
+                                                <DropShadowEffect BlurRadius="15" ShadowDepth="0" Color="#0d0d0d" Opacity="0.20"/>
+                                            </Image.Effect>
+                                            <Image.Clip>
+                                                <RectangleGeometry RadiusX="6" RadiusY="6" Rect="0,0,32,32" />
+                                            </Image.Clip>
+                                        </Image>
+
+                                        <Border DockPanel.Dock="Left"
+                                                Tag="{DynamicResource DetailsViewDisplayGameNameIfLogoVisible}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}, FallbackValue=False}" Value="False" />
+                                                                <Condition Binding="{Binding ElementName=ExtraMetadataLoader_LogoLoaderControl, Path=Visibility, FallbackValue=Collapsed}" Value="Visible" />
+                                                                <Condition Binding="{PluginSettings Plugin=ExtraMetadataLoader, Path=IsLogoAvailable, FallbackValue=False}" Value="True" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock FontFamily="{DynamicResource FontFamily}" Name="PART_TextDisplayName"
+                                                       FontSize="35" Margin="0,0,20,0" 
+                                                       FontWeight="Bold"
+                                                       TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}" />
+                                        </Border>
+
+                                        <DockPanel Margin="0,0,0,0">
+
+                                            <ContentControl x:Name="DuplicateHider_SourceSelector"
+                                                            DockPanel.Dock="Left" VerticalAlignment="Center"
+                                                            VerticalContentAlignment="Center"   
+                                                            Margin="0,0,10,0"  
+                                                            Height="24"
+                                                            RenderOptions.BitmapScalingMode="Fant" />
+
+                                            <ContentControl x:Name="NewsViewer_PlayersInGameViewerControl"
+                                                            DockPanel.Dock="Left" VerticalAlignment="Center">
+                                                <ContentControl.Resources>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PlayersCountButtonStyle}" />
+                                                </ContentControl.Resources>
+                                            </ContentControl>
+
+                                            <ContentControl x:Name="GogSecondClassWatcher_SecondClassWatcherControl"
+                                                            DockPanel.Dock="Left" HorizontalAlignment="Left"
+                                                            VerticalAlignment="Center"
+                                                            Visibility="{PluginSettings Plugin=GogSecondClassWatcher, Path=IsControlVisible, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                            Margin="10,0,0,0"/>
+                                        </DockPanel>
+                                    </WrapPanel>
+                                </DockPanel>
+
+                                <DockPanel Grid.Row="2" MaxWidth="{DynamicResource DetailsViewDetailsMaxWidth}"
+                                           Margin="0,0,0,0">
+                                    <DockPanel.Style>
+                                        <Style TargetType="DockPanel">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ElementName=TopCommunityScorePanel, Path=Visibility}" Value="Visible">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ElementName=LibraryManagement_PluginFeaturesIconList, Path=Visibility}" Value="Visible">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DockPanel.Style>
+                                    <StackPanel x:Name="TopCommunityScorePanel" Orientation="Horizontal"
+                                                DockPanel.Dock="Left"
+                                                Margin="0,0,10,0" ToolTip="{DynamicResource LOCCommunityScore}"
+                                                Visibility="{Binding ElementName=PART_TextCommunityScore, Path=Visibility}">
+                                        <ContentControl Content="{Binding Game.CommunityScore}"
+                                                        Padding="0,0,6,0"
+                                                        HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center"
+                                                        Background="Transparent"
+                                                        Foreground="{DynamicResource TextBrush}"
+                                                        Height="18"
+                                                        ContentTemplate="{StaticResource FiveStarScoreTemplate}"/>
+
+                                        <TextBlock Text="{Binding Game.CommunityScore}"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextBrush}" />
+                                    </StackPanel>
+
+                                    <ContentControl x:Name="LibraryManagement_PluginFeaturesIconList" Height="32" Margin="0,0,0,0"
+                                                    Visibility="{PluginSettings Plugin=LibraryManagement, Path=EnableIntegrationFeatures, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                    DockPanel.Dock="Left"
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Left" 
+                                                    Opacity="0.85" />
+                                </DockPanel>
+
+                                <DockPanel Grid.Row="3" MaxWidth="{DynamicResource DetailsViewDetailsMaxWidth}"
+                                           Visibility="{PluginSettings Plugin=CheckLocalizations, Path=EnableIntegrationFlags, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <ContentControl x:Name="CheckLocalizations_PluginFlags" Height="20" Margin="0,8,0,0"
+                                                    HorizontalAlignment="Left" 
+                                                    Opacity="0.85" />
+                                </DockPanel>
+                                
+                                <DockPanel MaxWidth="{DynamicResource DetailsViewDetailsMaxWidth}" Grid.Row="4" >
+                                    <StackPanel DockPanel.Dock="Right" Width="{DynamicResource DetailsViewDetailsColumnWidth}" Margin="2,30,0,0">
+
+                                        <!--#region Logo & Cover Image-->
+                                        <Grid Margin="0,0,0,20"
+                                              Tag="{DynamicResource DetailsViewAllowUseOfLogos}" >
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{PluginSettings Plugin=ExtraMetadataLoader, Path=EnableLogos, FallbackValue=False}" Value="false">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}, FallbackValue=true}" Value="false" >
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Border Padding="0" Height="{PluginSettings Plugin=ExtraMetadataLoader, Path=LogoMaxHeight, FallbackValue=0}" MaxWidth="{PluginSettings Plugin=ExtraMetadataLoader, Path=LogoMaxWidth, FallbackValue=0}" />
+                                            <ContentControl x:Name="ExtraMetadataLoader_LogoLoaderControl" />
+                                        </Grid>
+
+                                        <Grid HorizontalAlignment="Center" VerticalAlignment="Bottom">
+                                            <Border Grid.Row="1" Background="Transparent"
+                                                        Visibility="{Binding ElementName=CoverGridContainer, Path=Visibility}"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                                        Width="{Binding ElementName=CoverGridContainer, Path=ActualWidth}"
+                                                        Height="{Binding ElementName=CoverGridContainer, Path=ActualHeight}"
+                                                        Padding="0.5">
+                                                <Border Background="Transparent"
+                                                        CornerRadius="{DynamicResource DetailsViewCoverCornerRadius}"
+                                                        BorderThickness="8" BorderBrush="#0d0d0d">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect BlurRadius="15" RenderingBias="Performance"
+                                                                          ShadowDepth="0" Color="#0d0d0d" Opacity="0.3" />
+                                                    </Border.Effect>
+                                                </Border>
+                                            </Border>
+                                            <Grid HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                                  Name="CoverGridContainer">
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ElementName=PART_ImageCover, Path=Visibility}" Value="Visible">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding ElementName=BackgroundChanger_PluginCoverImage, Path=Visibility}" Value="Visible">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Border Name="Mask" Background="White" CornerRadius="{DynamicResource DetailsViewCoverCornerRadius}" />
+                                                <Border>
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ElementName=BackgroundChanger_PluginCoverImage, Path=Visibility}" Value="Visible">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Image Name="PART_ImageCover" MaxHeight="{Settings GameDetailsCoverHeight}"
+                                                       MaxWidth="{DynamicResource DetailsViewDetailsColumnWidth}"
+                                                       StretchDirection="Both" Stretch="Uniform"
+                                                       RenderOptions.BitmapScalingMode="Fant"/>
+                                                </Border>
+
+                                                <ContentControl x:Name="BackgroundChanger_PluginCoverImage"
+                                                            MaxHeight="{Settings GameDetailsCoverHeight}">
+                                                    <ContentControl.Style>
+                                                        <Style TargetType="ContentControl">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{PluginSettings Plugin=BackgroundChanger, Path=HasDataCover, FallbackValue=False}" Value="True" />
+                                                                        <Condition Binding="{PluginSettings Plugin=BackgroundChanger, Path=EnableCoverImage, FallbackValue=False}" Value="True" />
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </MultiDataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ContentControl.Style>
+                                                </ContentControl>
+                                                
+                                                <Grid.OpacityMask>
+                                                    <VisualBrush Visual="{Binding ElementName=Mask}" />
+                                                </Grid.OpacityMask>
+                                            </Grid>
+                                        </Grid>
+
+                                        <!--#regionend-->
+
+                                        <Button Grid.Column="0" HorizontalAlignment="Stretch"
+                                                Margin="0,20,0,0"
+                                                VerticalAlignment="Stretch" Name="PART_ButtonPlayAction"
+                                                Height="48" Style="{DynamicResource PlayButtonViews}" />
+                                        <Button HorizontalAlignment="Stretch"
+                                                Margin="0,20,0,0"
+                                                Height="48" VerticalAlignment="Stretch"
+                                                Name="PART_ButtonContextAction" Style="{DynamicResource ContextButtonViews}" />
+                                        <Grid HorizontalAlignment="Left" VerticalAlignment="Top" Width="{DynamicResource DetailsViewDetailsColumnWidth}" Margin="0,10,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0" Name="PART_ButtonMoreActions" Height="40" Content="{DynamicResource LOCMoreAction}" FontFamily="{DynamicResource FontIcoFont}" Margin="0,0,5,0" Style="{DynamicResource MoreActionButtonViews}" Padding="0" />
+                                            <Button Grid.Column="1" x:Name="PART_ButtonEditGame" Content="{DynamicResource LOCEditGame}" Margin="5,0,0,0" Height="40" Focusable="False" FontFamily="{DynamicResource FontIcoFont}" Style="{DynamicResource MoreActionButtonViews}" />
+                                        </Grid>
+
+
+                                        <WrapPanel>
+                                            <ToggleButton Name="GameFavoriteToggleButton" Margin="0,10,10,0" Focusable="False"
+                                                              Style="{DynamicResource PanelFavoriteToggleButton}"
+                                                              Height="40"
+                                                              Visibility="{PluginStatus Plugin=felixkmh_Extras_Plugin}"
+                                                              IsChecked="{PluginSettings Plugin=ThemeExtras, Path=Game.Favorite, Mode=TwoWay, FallbackValue={StaticResource False}}"/>
+                                            <ContentControl x:Name="PlayState_GameStateSwitchControl" Height="40" Margin="0,10,10,0"
+                                                            Visibility="{PluginSettings Plugin=PlayState, Path=IsControlVisible, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ContentControl x:Name="ScreenshotsVisualizer_PluginButton" Margin="0,10,10,0"
+                                                            Height="40" MaxWidth="150" DockPanel.Dock="Left"
+                                                            Visibility="{PluginSettings Plugin=ScreenshotsVisualizer, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ContentControl x:Name="HowLongToBeat_PluginButton" Height="40" VerticalAlignment="Center" Margin="0,10,10,0" DockPanel.Dock="Left"
+                                                            Visibility="{PluginSettings Plugin=HowLongToBeat, Path=EnableIntegrationButton, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ContentControl x:Name="CheckDlc_PluginButton" Height="40" VerticalAlignment="Center" Margin="0,10,10,0" DockPanel.Dock="Left"
+                                                            Visibility="{PluginSettings Plugin=CheckDlc, Path=EnableIntegrationButton, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ContentControl x:Name="SuccessStory_PluginButton" Height="40" VerticalAlignment="Center" Margin="0,10,10,0" DockPanel.Dock="Left"
+                                                            Visibility="{PluginSettings Plugin=SuccessStory, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ContentControl x:Name="GameActivity_PluginButton" Height="40" VerticalAlignment="Center" Margin="0,10,10,0" DockPanel.Dock="Left"
+                                                            Visibility="{PluginSettings Plugin=GameActivity, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ContentControl x:Name="SystemChecker_PluginButton" Height="40" VerticalAlignment="Center" Margin="0,10,10,0" DockPanel.Dock="Left"
+                                                            Visibility="{PluginSettings Plugin=SystemChecker, Path=EnableIntegrationButton, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ContentControl x:Name="CheckLocalizations_PluginButton" Height="40" VerticalAlignment="Center" Margin="0,10,10,0" DockPanel.Dock="Left"
+                                                            Visibility="{PluginSettings Plugin=CheckLocalizations, Path=EnableIntegrationButton, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        </WrapPanel>
+                                        
+                                        <!--#region Game Details-->
+                                        <!--<TextBlock Text="{DynamicResource LOCGameDetails}" Margin="0,15,0,5" FontWeight="Bold" Foreground="{DynamicResource DetailsViewDetailsLabelForegroundBrush}" />
+                                        <Separator Background="{DynamicResource DetailsViewSeparatorBrush}" />-->
+                                        <StackPanel Margin="0,20,0,10" Grid.IsSharedSizeScope="True">
+                                            <StackPanel.Resources>
+                                                <Style x:Key="Icon" TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+                                                    <Setter Property="Width" Value="24"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource GlyphBrush}"/>
+                                                </Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource DetailsDarkForegroundBrush}" />
+                                                    <Setter Property="HorizontalAlignment" Value="Left" />
+                                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                                    <Setter Property="Margin" Value="0,0,0,0" />
+                                                </Style>
+                                                <Style TargetType="Label">
+                                                    <Setter Property="FontWeight" Value="Normal" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource DetailsDarkForegroundBrush}" />
+                                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                                    <Setter Property="Margin" Value="0,0,0,0" />
+                                                </Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Padding" Value="0,5,0,5" />
+                                                    <Setter Property="BorderBrush" Value="#1affffff" />
+                                                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                                </Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource PropertyItemButton}">
+                                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                                    <Setter Property="HorizontalContentAlignment" Value="Right" />
+                                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                                </Style>
+
+                                            </StackPanel.Resources>
+
+                                            <Border Name="PART_ElemRecentActivity">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0" >
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEC45;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCRecentActivityLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <TextBlock Grid.Column="1" Name="PART_TextRecentActivity" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemInstallDirectory">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0" >
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEC5B;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCGameInstallDirTitle}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <Button Grid.Column="1" Name="PART_ButtonInstallDirectory" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemInstallSize">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xef43;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCInstallSizeLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <TextBlock Grid.Column="1" Name="PART_TextInstallSize" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemAdded">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEC45;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCDateAddedLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <TextBlock Grid.Column="1" Name="PART_TextAdded" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+                                            
+                                            <Border Name="PART_ElemLibrary">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEF65;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCGameProviderTitle}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <Button Grid.Column="1" Name="PART_ButtonLibrary" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemSource">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEF65;" Style="{StaticResource Icon}"
+                                                                       FontFamily="{StaticResource FontIcoFont}" 
+                                                                       Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCSourceLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <Button Grid.Column="1" Name="PART_ButtonSource" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemPlatform">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEEEE;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCGamePlatformTitle}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsPlatforms" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemCategories">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEF74;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCGameCategoriesTitle}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsCategories" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemReleaseDate">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEC45;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCGameReleaseDateTitle}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <Button Grid.Column="1" Name="PART_ButtonReleaseDate" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemDevelopers">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEEF3;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCDeveloperLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsDevelopers" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemPublishers">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEEF3;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCPublisherLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsPublishers" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemAgeRating">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCAgeRatingLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsAgeRatings" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemSeries">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEEEF;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}"
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCSeriesLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsSeries" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemRegion">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xF02C;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCRegionLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsRegions" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemVersion">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEFD1;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCVersionLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <Button Grid.Column="1" Name="PART_ButtonVersion" HorizontalAlignment="Right" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemCommunityScore">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xF000;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCCommunityScore}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right"
+                                                                Visibility="{Binding ElementName=PART_TextCommunityScore, Path=Visibility}">
+                                                        <TextBlock Name="PART_TextCommunityScore" VerticalAlignment="Center"
+                                                                   Style="{DynamicResource TextBlockGameScore}" />
+                                                        <ContentControl Content="{Binding Game.CommunityScore}"
+                                                                        Padding="6,0,0,4"
+                                                                        HorizontalAlignment="Left"
+                                                                        VerticalAlignment="Center"
+                                                                        Background="Transparent"
+                                                                        Foreground="{Binding ElementName=PART_TextCommunityScore, Path=Foreground}"
+                                                                        Height="{Binding ElementName=PART_TextCommunityScore, Path=ActualHeight}"
+                                                                        ContentTemplate="{StaticResource FiveStarScoreTemplate}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemCriticScore">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xF000;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCCriticScore}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right"
+                                                                Visibility="{Binding ElementName=PART_TextCriticScore, Path=Visibility}">
+                                                        <TextBlock Name="PART_TextCriticScore" VerticalAlignment="Center"
+                                                                   Style="{DynamicResource TextBlockGameScore}" />
+                                                        <ContentControl Content="{Binding Game.CriticScore}"
+                                                                        Padding="6,0,0,4"
+                                                                        HorizontalAlignment="Left"
+                                                                        VerticalAlignment="Center"
+                                                                        Background="Transparent"
+                                                                        Foreground="{Binding ElementName=PART_TextCriticScore, Path=Foreground}"
+                                                                        Height="{Binding ElementName=PART_TextCriticScore, Path=ActualHeight}"
+                                                                        ContentTemplate="{StaticResource FiveStarScoreTemplate}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemUserScore">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xF000;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCUserScore}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <StackPanel Orientation="Horizontal" Grid.Column="1"
+                                                                HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                                Visibility="{Binding ElementName=PART_TextUserScore, Path=Visibility}">
+                                                        <TextBlock Name="PART_TextUserScore" VerticalAlignment="Center"
+                                                                   Style="{DynamicResource TextBlockGameScore}" />
+                                                        <ContentControl Content="{Binding Game.UserScore}"
+                                                                        Padding="6,0,0,4"
+                                                                        HorizontalAlignment="Left"
+                                                                        VerticalAlignment="Center"
+                                                                        Background="Transparent"
+                                                                        Foreground="{Binding ElementName=PART_TextUserScore, Path=Foreground}"
+                                                                        Height="{Binding ElementName=PART_TextUserScore, Path=ActualHeight}"
+                                                                        ContentTemplate="{StaticResource FiveStarScoreTemplate}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemTags">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0" VerticalAlignment="Top">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEC85;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCTagsLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" Name="PART_ItemsTags" />
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Name="PART_ElemLinks" BorderThickness="0">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Left"/>
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Label Grid.Column="0" VerticalAlignment="Top">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xEF71;" Style="{StaticResource Icon}"
+                                                               FontFamily="{StaticResource FontIcoFont}" 
+                                                               Visibility="{DynamicResource DetailsViewDetailsIconsVisibility}" />
+                                                            <TextBlock Text="{DynamicResource LOCLinksLabel}" />
+                                                        </StackPanel>
+                                                    </Label>
+                                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Game.Links}"
+                                                                  Visibility="{Binding ElementName=PART_ElemLinks, Path=Visibility}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate DataType="{x:Type Link}">
+                                                                <Button Content="{Binding Name}" HorizontalAlignment="Right"
+                                                                        Style="{StaticResource PropertyItemLinkButton}"
+                                                                        ToolTip="{Binding Url}"
+                                                                        Command="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl}, Path=DataContext.OpenLinkCommand}"
+                                                                        CommandParameter="{Binding}"/>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </Grid>
+                                            </Border>
+
+                                        </StackPanel>
+                                        <!--#regionend-->
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,60,0">
+                                        <TabControl x:Name="TabControl" Margin="0,25,0,0" Style="{StaticResource TabControlDetailsView}"
+                                                    Focusable="False">
+                                            <TabItem x:Name="TabVideo">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOCExtra_Metadata_Loader_VideoLabel}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <TabItem.Style>
+                                                    <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                                                        <Setter Property="Control.Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=ExtraMetadataLoader, Path=IsAnyVideoAvailable, FallbackValue=False}" Value="True">
+                                                                <Setter Property="Control.Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=ExtraMetadataLoader, Path=EnableVideoPlayer, FallbackValue=False}" Value="False">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=ExtraMetadataLoader, Path=EnableAlternativeDetailsVideoPlayer, FallbackValue=False}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TabItem.Style>
+                                                <Grid Margin="0,16,0,0">
+                                                    <Viewbox Stretch="Uniform" Visibility="{Binding ElementName=TabVideo, Path=Visibility}">
+                                                        <Rectangle Width="16" Height="9" Fill="Transparent" IsHitTestVisible="False" />
+                                                    </Viewbox>
+                                                    <ContentControl x:Name="ExtraMetadataLoader_VideoLoaderControl" VerticalAlignment="Top">
+                                                        <ContentControl.OpacityMask>
+                                                            <VisualBrush>
+                                                                <VisualBrush.Visual>
+                                                                    <Border Background="Black" CornerRadius="6"
+                                                                            Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentControl}}"
+                                                                            Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=ContentControl}}" />
+                                                                </VisualBrush.Visual>
+                                                            </VisualBrush>
+                                                        </ContentControl.OpacityMask>
+                                                    </ContentControl>
+                                                </Grid>
+                                            </TabItem>
+
+                                            <TabItem Visibility="{PluginSettings Plugin=SteamScreenshots, Path=IsControlVisible, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOC_SteamScreenshots_SteamScreenshotsLabel}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel Orientation="Vertical" Background="{TemplateBinding Background}" Margin="0,15,0,0">
+                                                    <ContentControl x:Name="SteamScreenshots_SteamScreenshotsViewControl" />
+                                                </StackPanel>
+                                            </TabItem>
+                                            
+                                            <TabItem Visibility="{Binding ElementName=GameRelationsVisibilityProxy, Path=Tag}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOCGameRelations_RelatedGamesLabel}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel>
+                                                    <TextBlock x:Name="GameRelationsVisibilityProxy" Visibility="Collapsed">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Tag" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ElementName=Panel_GameRelations_SimilarGamesControl, Path=Visibility}" Value="Visible">
+                                                                        <Setter Property="Tag" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ElementName=Panel_GameRelations_SameSeriesControl, Path=Visibility}" Value="Visible">
+                                                                        <Setter Property="Tag" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ElementName=Panel_GameRelations_SameDeveloperControl, Path=Visibility}" Value="Visible">
+                                                                        <Setter Property="Tag" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ElementName=Panel_GameRelations_SamePublisherControl, Path=Visibility}" Value="Visible">
+                                                                        <Setter Property="Tag" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <Expander x:Name="Panel_GameRelations_SimilarGamesControl"
+                                                              Header="{DynamicResource LOCGameRelations_SimilarGamesLabel}"
+                                                              IsExpanded="True"
+                                                              Margin="0,10,0,0"
+                                                              Visibility="{PluginSettings Plugin=GameRelations, Path=SimilarGamesControlSettings.IsVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                                        <ContentControl x:Name="GameRelations_SimilarGamesControl" Margin="0,10,0,0" />
+                                                    </Expander>
+
+                                                    <Expander x:Name="Panel_GameRelations_SameSeriesControl"
+                                                              Header="{DynamicResource LOCGameRelations_SameSeriesLabel}"
+                                                              IsExpanded="True"
+                                                              Margin="0,10,0,0"
+                                                              Visibility="{PluginSettings Plugin=GameRelations, Path=SameSeriesControlSettings.IsVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                                        <ContentControl x:Name="GameRelations_SameSeriesControl" Margin="0,10,0,0" />
+                                                    </Expander>
+
+                                                    <Expander x:Name="Panel_GameRelations_SameDeveloperControl"
+                                                              Header="{DynamicResource LOCGameRelations_SameDeveloperLabel}"
+                                                              IsExpanded="True"
+                                                              Margin="0,10,0,0"
+                                                              Visibility="{PluginSettings Plugin=GameRelations, Path=SameDeveloperControlSettings.IsVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                                        <ContentControl x:Name="GameRelations_SameDeveloperControl" Margin="0,10,0,0" />
+                                                    </Expander>
+
+                                                    <Expander x:Name="Panel_GameRelations_SamePublisherControl"
+                                                              Header="{DynamicResource LOCGameRelations_SamePublisherLabel}"
+                                                              IsExpanded="True"
+                                                              Margin="0,10,0,0"
+                                                              Visibility="{PluginSettings Plugin=GameRelations, Path=SamePublisherControlSettings.IsVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                                                        <ContentControl x:Name="GameRelations_SamePublisherControl" Margin="0,10,0,0" />
+                                                    </Expander>
+                                                    
+                                                </StackPanel>
+                                            </TabItem>
+
+                                            <TabItem Visibility="{PluginSettings Plugin=VNDBNexus, Path=IsControlVisible, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="VNDB"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel Orientation="Vertical" Background="{TemplateBinding Background}" Margin="0,15,0,0">
+                                                    <ContentControl x:Name="VNDBNexus_VndbVisualNovelViewControl" />
+                                                </StackPanel>
+                                            </TabItem>
+                                            
+                                            <!--region SuccessStory-->
+                                            <TabItem Visibility="{PluginSettings Plugin=SuccessStory, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOCSuccessStoryAchievements}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel Orientation="Vertical" Background="{TemplateBinding Background}" Margin="0,15,0,0">
+                                                    <ContentControl x:Name="SuccessStory_PluginProgressBar" />
+                                                    <ContentControl x:Name="SuccessStory_PluginCompactUnlocked" Margin="0,10,0,0" />
+                                                    <ContentControl x:Name="SuccessStory_PluginCompactLocked" Margin="0,10,0,0" />
+                                                    <ContentControl x:Name="SuccessStory_PluginUserStats" Margin="0,10,0,0" />
+                                                    <ContentControl x:Name="SuccessStory_PluginList" Margin="0,10,0,0" MinHeight="550" />
+                                                    <ContentControl x:Name="SuccessStory_PluginChart" Margin="0,10,0,0" />
+                                                </StackPanel>
+                                            </TabItem>
+                                            <!--endregion-->
+
+                                            <!--region ScreenshotsVisualizer-->
+                                            <TabItem Visibility="{PluginSettings Plugin=ScreenshotsVisualizer, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOCSsvTitle}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel Orientation="Vertical" Background="{TemplateBinding Background}" Margin="0,15,0,0">
+                                                    <ContentControl x:Name="ScreenshotsVisualizer_PluginListScreenshotsVertical" Margin="0,10,0,0" Height="550"/>
+                                                </StackPanel>
+                                            </TabItem>
+                                            <!--endregion-->
+
+                                            <!--region GameActivity-->
+                                            <TabItem Visibility="{PluginSettings Plugin=GameActivity, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOCGameActivityTitle}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel Orientation="Vertical" Background="{TemplateBinding Background}" Margin="0,15,0,0">
+                                                    <ContentControl x:Name="GameActivity_PluginChartTime" Margin="0,10,0,0" />
+                                                </StackPanel>
+                                            </TabItem>
+                                            <!--endregion-->
+                                            <!--region ReviewViewer-->
+                                            <TabItem Visibility="{PluginSettings Plugin=ReviewViewer, Path=IsControlVisible, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOCReview_Viewer_ReviewsLabel}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel Orientation="Vertical" Margin="0,15,0,0">
+                                                    <ContentControl x:Name="ReviewViewer_ReviewsControl" Margin="0,5,0,5" FontWeight="Normal"/>
+                                                </StackPanel>
+                                            </TabItem>
+                                            <!--endregion-->
+
+                                            <!--region CheckDlc-->
+                                            <TabItem Visibility="{PluginSettings Plugin=CheckDlc, Path=HasData, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="DLC"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <StackPanel Orientation="Vertical" Background="{TemplateBinding Background}" Margin="0,15,0,0">
+                                                    <StackPanel.Resources>
+                                                        <Style TargetType="ListBox">
+                                                            <Setter Property="Background" Value="Transparent" />
+                                                            <Setter Property="BorderThickness" Value="0" />
+                                                        </Style>
+                                                    </StackPanel.Resources>
+                                                    <ContentControl x:Name="CheckDlc_PluginListDlcAll" Height="700" Margin="0,0,0,10"/>
+                                                    <ContentControl x:Name="CheckDlc_PluginListDlcOwned" Height="700" Margin="0,0,0,10"/>
+                                                    <ContentControl x:Name="CheckDlc_PluginListDlcNotOwned" Height="700" Margin="0,0,0,10"/>
+                                                </StackPanel>
+                                            </TabItem>
+                                            <!--endregion-->
+
+                                            <!--#region WebExplorer-->
+                                            <TabItem SnapsToDevicePixels="True" UseLayoutRounding="True"
+                                                     Visibility="{Binding ElementName=WebExplorer_BrowserHostViewControl, Path=Content.IsControlVisible, Converter={StaticResource BooleanToVisibilityConverter}, TargetNullValue=Collapsed, FallbackValue=Collapsed}">
+                                                <TabItem.Header>
+                                                    <TextBlock Text="{DynamicResource LOCWebExplorer_WebLabel}"
+                                                               FontSize="{DynamicResource FontSizeLarger}" />
+                                                </TabItem.Header>
+                                                <Border Background="{DynamicResource ControlBackgroundBrush}" Margin="0,15,0,0"
+                                                            SnapsToDevicePixels="True" UseLayoutRounding="True">
+                                                    <ContentControl x:Name="WebExplorer_BrowserHostViewControl"
+                                                                    Height="800"
+                                                                    Margin="0,5,0,5" />
+                                                </Border>
+                                            </TabItem>
+                                            <!--#endregion-->
+                                        </TabControl>
+
+                                        <StackPanel Margin="0,0,0,0">
+
+                                            <Grid Margin="0,40,0,0">
+                                                <Border Background="{DynamicResource DetailsPanelFillBackgroundBrush}" CornerRadius="6" />
+                                                <WrapPanel Margin="10">
+                                                    <WrapPanel.Resources>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" />
+                                                        <Style TargetType="Label">
+                                                            <Setter Property="FontWeight" Value="Bold" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                            <Setter Property="Margin" Value="-5,0,0,0" />
+                                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                                        </Style>
+                                                    </WrapPanel.Resources>
+                                                    <DockPanel Visibility="{Binding Visibility, ElementName=PART_ElemLastPlayed, Mode=OneWay}" Margin="0,5,12,5">
+                                                        <Viewbox Stretch="Uniform" Height="28">
+                                                            <Canvas Width="896" Height="896">
+                                                                <Path Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}"
+                                                                          Data="M772 64C797 64.0001 820.917 69.0834 843.75 79.25C866.583 89.4167 886.583 103.083 903.75 120.25C920.917 137.417 934.583 157.417 944.75 180.25C954.917 203.083 960 227 960 252L960 772C960 797 954.917 820.917 944.75 843.75C934.583 866.583 920.917 886.583 903.75 903.75C886.583 920.917 866.583 934.583 843.75 944.75C820.917 954.917 797 960 772 960L252 960C227 960 203.083 954.917 180.25 944.75C157.417 934.583 137.417 920.917 120.25 903.75C103.083 886.583 89.4167 866.583 79.25 843.75C69.0833 820.917 64 797 64 772L64 252C64 227 69.0833 203.083 79.25 180.25C89.4167 157.417 103.083 137.417 120.25 120.25C137.417 103.083 157.417 89.4167 180.25 79.25C203.083 69.0834 227 64.0001 252 64ZM253.5 128C236.5 128 220.333 131.5 205 138.5C189.667 145.5 176.333 154.833 165 166.5C153.667 178.167 144.667 191.75 138 207.25C131.333 222.75 128 239 128 256L896 256L896 253.5C896 236.833 892.583 220.917 885.75 205.75C878.917 190.583 869.75 177.25 858.25 165.75C846.75 154.25 833.417 145.083 818.25 138.25C803.083 131.417 787.167 128 770.5 128ZM770.5 896C787.167 896 803.083 892.583 818.25 885.75C833.417 878.917 846.75 869.75 858.25 858.25C869.75 846.75 878.917 833.417 885.75 818.25C892.583 803.083 896 787.167 896 770.5L896 320L128 320L128 770.5C128 787.167 131.417 803.083 138.25 818.25C145.083 833.417 154.25 846.75 165.75 858.25C177.25 869.75 190.583 878.917 205.75 885.75C220.917 892.583 236.833 896 253.5 896ZM256 512C256 503 257.667 494.667 261 487C264.333 479.333 268.917 472.583 274.75 466.75C280.583 460.917 287.417 456.333 295.25 453C303.083 449.667 311.5 448 320.5 448C329.5 448 337.833 449.667 345.5 453C353.167 456.333 359.833 460.833 365.5 466.5C371.167 472.167 375.667 478.833 379 486.5C382.333 494.167 384 502.5 384 511.5C384 520.5 382.333 528.917 379 536.75C375.667 544.583 371.083 551.417 365.25 557.25C359.417 563.083 352.667 567.667 345 571C337.333 574.333 329 576 320 576C311 576 302.583 574.333 294.75 571C286.917 567.667 280.167 563.167 274.5 557.5C268.833 551.833 264.333 545.083 261 537.25C257.667 529.417 256 521 256 512ZM448 512C448 503 449.667 494.667 453 487C456.333 479.333 460.917 472.583 466.75 466.75C472.583 460.917 479.417 456.333 487.25 453C495.083 449.667 503.5 448 512.5 448C521.5 448 529.833 449.667 537.5 453C545.167 456.333 551.833 460.833 557.5 466.5C563.167 472.167 567.667 478.833 571 486.5C574.333 494.167 576 502.5 576 511.5C576 520.5 574.333 528.917 571 536.75C567.667 544.583 563.083 551.417 557.25 557.25C551.417 563.083 544.667 567.667 537 571C529.333 574.333 521 576 512 576C503 576 494.583 574.333 486.75 571C478.917 567.667 472.167 563.167 466.5 557.5C460.833 551.833 456.333 545.083 453 537.25C449.667 529.417 448 521 448 512ZM768 511.5C768 520.5 766.333 528.917 763 536.75C759.667 544.583 755.083 551.417 749.25 557.25C743.417 563.083 736.667 567.667 729 571C721.333 574.333 713 576 704 576C695 576 686.583 574.333 678.75 571C670.917 567.667 664.167 563.167 658.5 557.5C652.833 551.833 648.333 545.083 645 537.25C641.667 529.417 640 521 640 512C640 503 641.667 494.667 645 487C648.333 479.333 652.917 472.583 658.75 466.75C664.583 460.917 671.417 456.333 679.25 453C687.083 449.667 695.5 448 704.5 448C713.5 448 721.833 449.667 729.5 453C737.167 456.333 743.833 460.833 749.5 466.5C755.167 472.167 759.667 478.833 763 486.5C766.333 494.167 768 502.5 768 511.5ZM384 704C384 713 382.333 721.333 379 729C375.667 736.667 371.083 743.417 365.25 749.25C359.417 755.083 352.583 759.667 344.75 763C336.917 766.333 328.5 768 319.5 768C310.5 768 302.167 766.333 294.5 763C286.833 759.667 280.167 755.167 274.5 749.5C268.833 743.833 264.333 737.167 261 729.5C257.667 721.833 256 713.5 256 704.5C256 695.5 257.667 687.083 261 679.25C264.333 671.417 268.917 664.583 274.75 658.75C280.583 652.917 287.333 648.333 295 645C302.667 641.667 311 640 320 640C329 640 337.417 641.667 345.25 645C353.083 648.333 359.833 652.833 365.5 658.5C371.167 664.167 375.667 670.917 379 678.75C382.333 686.583 384 695 384 704ZM576 704C576 713 574.333 721.333 571 729C567.667 736.667 563.083 743.417 557.25 749.25C551.417 755.083 544.583 759.667 536.75 763C528.917 766.333 520.5 768 511.5 768C502.5 768 494.167 766.333 486.5 763C478.833 759.667 472.167 755.167 466.5 749.5C460.833 743.833 456.333 737.167 453 729.5C449.667 721.833 448 713.5 448 704.5C448 695.5 449.667 687.083 453 679.25C456.333 671.417 460.917 664.583 466.75 658.75C472.583 652.917 479.333 648.333 487 645C494.667 641.667 503 640 512 640C521 640 529.417 641.667 537.25 645C545.083 648.333 551.833 652.833 557.5 658.5C563.167 664.167 567.667 670.917 571 678.75C574.333 686.583 576 695 576 704Z"/>
+                                                            </Canvas>
+                                                        </Viewbox>
+                                                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                            <Label Name="PART_ElemLastPlayed" Content="{DynamicResource LOCLastPlayed}" Foreground="{DynamicResource DetailsViewDetailsLabelForegroundBrush}"/>
+                                                            <TextBlock Name="PART_TextLastActivity" MinWidth="85"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <DockPanel Visibility="{Binding Visibility, ElementName=PART_ElemPlayTime, Mode=OneWay}" Margin="0,5,12,5">
+                                                        <Viewbox Stretch="Uniform" Height="28">
+                                                            <Canvas Width="24" Height="24">
+                                                                <Path xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Name="path2" Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}"
+                                                                      Data="M12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2ZM16.2 16.2L11 13V7H12.5V12.2L17 14.9L16.2 16.2Z"/>
+                                                            </Canvas>
+                                                        </Viewbox>
+                                                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                            <Label Name="PART_ElemPlayTime" Content="{DynamicResource LOCTimePlayed}" Foreground="{DynamicResource DetailsViewDetailsLabelForegroundBrush}" />
+                                                            <TextBlock Name="PART_TextPlayTime"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+
+                                                    <DockPanel Margin="0,5,12,5">
+                                                        <DockPanel.Style>
+                                                            <Style TargetType="DockPanel">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ElementName=PART_ButtonCompletionStatus, Path=Visibility}" Value="Visible">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ElementName=ThemeExtras_SettableCompletionStatus, Path=Visibility}" Value="Visible">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Settings DetailsVisibility.CompletionStatus}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </DockPanel.Style>
+                                                        <Viewbox Stretch="Uniform" Height="33">
+                                                            <Canvas Width="24" Height="24">
+                                                                <Path Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}"
+                                                                      Data="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22ZM12.3827 5.07523C12.2512 4.71987 11.7486 4.71987 11.6171 5.07523L10.6969 7.562C10.1595 9.01439 9.01439 10.1595 7.562 10.6969L5.07523 11.6171C4.71987 11.7486 4.71987 12.2512 5.07523 12.3827L7.562 13.3029C9.01439 13.8403 10.1595 14.9855 10.6969 16.4378L11.6171 18.9246C11.7486 19.28 12.2512 19.28 12.3827 18.9246L13.3029 16.4378C13.8403 14.9855 14.9855 13.8403 16.4378 13.3029L18.9246 12.3827C19.28 12.2512 19.28 11.7486 18.9246 11.6171L16.4378 10.6969C14.9855 10.1595 13.8403 9.01439 13.3029 7.562L12.3827 5.07523Z"/>
+                                                            </Canvas>
+                                                        </Viewbox>
+
+                                                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                            <Label Name="PART_ElemCompletionStatus" Content="{DynamicResource LOCCompletionStatus}" Foreground="{DynamicResource DetailsViewDetailsLabelForegroundBrush}" />
+
+                                                            <Border Tag="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}"
+                                                                    Visibility="{Binding RelativeSource={RelativeSource Self}, Path=Tag, Converter={StaticResource InvertedBooleanToVisibilityConverter}}">
+                                                                <Button Name="PART_ButtonCompletionStatus" Style="{StaticResource PropertyItemButton}" Margin="0" />
+                                                            </Border>
+
+                                                            <ContentControl Visibility="{PluginStatus Plugin=felixkmh_Extras_Plugin, Status=Installed}"
+                                                                    x:Name="ThemeExtras_SettableCompletionStatus">
+                                                                <ContentControl.Resources>
+                                                                    <Style TargetType="UserControl" BasedOn="{StaticResource ThemeExtrasUserControlCompStatusStyle}" />
+                                                                </ContentControl.Resources>
+                                                            </ContentControl>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    
+                                                    <DockPanel Margin="0,5,12,5">
+                                                        <DockPanel.Style>
+                                                            <Style TargetType="{x:Type DockPanel}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{PluginSettings Plugin=SuccessStory, Path=HasData, FallbackValue=False}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </DockPanel.Style>
+                                                        <Viewbox Stretch="Uniform" Height="24">
+                                                            <Canvas Width="15" Height="14">
+                                                                <Path Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}" Data="M1.78952 1.03177H3.21722C3.21547 1.05694 3.21455 1.08267 3.21455 1.10896L3.21455 2.21484H1.92245V3.65386C1.92245 4.29719 2.17572 4.91418 2.62655 5.36908C2.8022 5.54633 3.00223 5.69331 3.21869 5.8067C3.23933 6.28339 3.33644 6.74005 3.49797 7.16449C2.85933 7.01104 2.26929 6.68172 1.7975 6.20565C1.1268 5.52887 0.75 4.61096 0.75 3.65386V2.0807C0.75 1.50139 1.21541 1.03177 1.78952 1.03177Z"/>
+                                                                <Path Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}" Data="M4.57719 7.26263C4.37731 6.90243 4.24094 6.50149 4.18336 6.07526L4.17941 6.04498C4.16166 5.90411 4.15251 5.76052 4.15251 5.61478L4.15251 1.10896C4.15251 1.02488 4.24618 0.944783 4.41557 0.871928C4.92375 0.653363 6.11342 0.5 7.49999 0.5C9.34874 0.5 10.8475 0.772637 10.8475 1.10895V5.61478C10.8475 5.77097 10.837 5.9247 10.8166 6.07526C10.7459 6.59904 10.5561 7.0846 10.2758 7.50333C9.6742 8.40183 8.65546 8.99257 7.49999 8.99257L7.47834 8.9925C6.23167 8.98454 5.14668 8.28891 4.57719 7.26263Z"/>
+                                                                <Path Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}" Data="M11.502 7.1645C11.6635 6.74006 11.7606 6.2834 11.7813 5.80672C11.9978 5.69332 12.1978 5.54634 12.3735 5.36908C12.8243 4.91418 13.0775 4.29719 13.0775 3.65386V2.21484H11.8227V1.03177H13.2105C13.7846 1.03177 14.25 1.50139 14.25 2.0807V3.65386C14.25 4.61096 13.8732 5.52887 13.2025 6.20565C12.83 6.58157 12.3836 6.866 11.898 7.04457C11.7686 7.09215 11.6364 7.13221 11.502 7.1645Z"/>
+                                                                <Path Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}" Data="M10.3826 12.1379C10.3826 12.7521 9.09198 13.25 7.49998 13.25C5.90798 13.25 4.6174 12.7521 4.6174 12.1379C4.6174 11.9371 4.75526 11.7488 4.99644 11.5862L4.99892 11.5845L5.54498 11.2735C6.0756 10.9712 6.51643 10.5312 6.82173 9.99911C6.90651 9.85135 7.12539 9.74247 7.49998 9.74247C7.87457 9.74247 8.09345 9.85135 8.17823 9.99911C8.48353 10.5312 8.92435 10.9712 9.45498 11.2735L10.001 11.5845L10.008 11.5893C10.2464 11.7511 10.3826 11.9384 10.3826 12.1379Z"/>
+                                                            </Canvas>
+                                                        </Viewbox>
+
+                                                        <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+                                                            <Label Content="{DynamicResource LOCSuccessStoryAchievements}" Foreground="{DynamicResource DetailsViewDetailsLabelForegroundBrush}" />
+                                                            <DockPanel>
+                                                                <DockPanel MinWidth="40">
+                                                                    <TextBlock Text="{PluginSettings Plugin=SuccessStory, Path=Unlocked, FallbackValue='-'}"/>
+                                                                    <TextBlock Text="/"/>
+                                                                    <TextBlock Text="{PluginSettings Plugin=SuccessStory, Path=Total, FallbackValue='-'}"/>
+                                                                </DockPanel>
+                                                                <ProgressBar x:Name="progressBar" FontSize="10" Margin="5,0,0,0"
+                                                                    Maximum="{PluginSettings Plugin=SuccessStory, Path=Total, FallbackValue=0}" Value="{PluginSettings Plugin=SuccessStory, Path=Unlocked, FallbackValue=0}" HorizontalAlignment="Left"
+                                                                    Background="{DynamicResource DetailsPanelFillIconBackgroundBrush}" Foreground="{DynamicResource GlyphBrush}" Width="60" Height="10" Style="{DynamicResource RoundedProgressBar}">
+                                                                    <ProgressBar.Resources>
+                                                                        <Style x:Key="RoundedProgressBar" TargetType="ProgressBar">
+                                                                            <Setter Property="Background" Value="{DynamicResource DetailsPanelFillIconBackgroundBrush}"/>
+                                                                            <Setter Property="BorderThickness" Value="{DynamicResource ControlBorderThickness}"/>
+                                                                            <Setter Property="Template">
+                                                                                <Setter.Value>
+                                                                                    <ControlTemplate TargetType="{x:Type ProgressBar}">
+                                                                                        <Border BorderThickness="{TemplateBinding BorderThickness}"
+								                                                CornerRadius="{DynamicResource ControlCornerRadius}">
+                                                                                            <Grid SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                                                                                <Rectangle Fill="{TemplateBinding Background}" RadiusY="4" RadiusX="4"/>
+                                                                                                <Rectangle x:Name="PART_Track" Margin="0" RadiusY="4" RadiusX="4"/>
+                                                                                                <Decorator x:Name="PART_Indicator" HorizontalAlignment="Left" VerticalAlignment="Stretch">
+                                                                                                    <Grid>
+                                                                                                        <Rectangle Fill="{TemplateBinding Foreground}" RadiusY="4" RadiusX="4"/>
+                                                                                                    </Grid>
+                                                                                                </Decorator>
+                                                                                            </Grid>
+                                                                                        </Border>
+                                                                                    </ControlTemplate>
+                                                                                </Setter.Value>
+                                                                            </Setter>
+                                                                        </Style>
+                                                                    </ProgressBar.Resources>
+                                                                </ProgressBar>
+                                                            </DockPanel>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    
+                                                    <DockPanel Margin="5,5,0,5">
+                                                        <DockPanel.Style>
+                                                            <Style TargetType="{x:Type DockPanel}">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{PluginSettings Plugin=HowLongToBeat, Path=HasData, FallbackValue=False}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </DockPanel.Style>
+                                                        <Viewbox Stretch="Uniform" Height="24">
+                                                            <Path Stretch="Fill" Fill="{DynamicResource DetailsPanelFillIconBackgroundBrush}" Data="m 157.80154 541.46802 v -400 h 97.14286 97.14286 
+                                                                v 238.57143 238.57143 h 40 40 V 380.03945 141.46802 h 97.14285 97.14286 v 400 400 
+                                                                h -97.14286 -97.14285 v -81.42857 -81.42857 h -40 -40 v 81.42857 81.42857 H 254.9444 157.80154 Z"/>
+                                                        </Viewbox>
+                                                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                            <Label Content="HowLongToBeat" Foreground="{DynamicResource DetailsViewDetailsLabelForegroundBrush}" />
+                                                            <ContentControl x:Name="HowLongToBeat_PluginProgressBar" Margin="0,0,0,0" VerticalAlignment="Center" Width="214" HorizontalAlignment="Left"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+
+
+
+
+                                                </WrapPanel>
+                                            </Grid>
+
+                                            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="0,40,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <DockPanel Grid.Column="0">
+                                                    <Border Width="1" BorderThickness="0" Margin="0,0,15,0"
+                                                            Background="{DynamicResource PanelSeparatorBrush}" />
+                                                    <StackPanel Name="PART_ElemGenres">
+                                                        <StackPanel.Style>
+                                                            <Style TargetType="StackPanel">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Settings DetailsVisibility.Genres}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Game.Genres}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </StackPanel.Style>
+
+                                                        <Label Content="{DynamicResource LOCGenresLabel}"
+                                                               Foreground="{DynamicResource DetailsDarkForegroundBrush}" />
+                                                        <Grid Margin="0,10,0,10">
+                                                            <ItemsControl ItemsSource="{Binding Game.Genres}" Margin="0,3,0,3">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center"/>
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Button Content="{Binding Name}" Style="{StaticResource PropertyItemFeedPanelButton}"
+                                                                        Command="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=DataContext.SetGenreFilterCommand}"
+                                                                        CommandParameter="{Binding}"/>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </DockPanel>
+
+                                                <DockPanel Grid.Column="1">
+                                                    <Border Width="1" BorderThickness="0" Margin="0,0,15,0"
+                                                            Background="{DynamicResource PanelSeparatorBrush}" />
+                                                    <StackPanel Name="PART_ElemFeatures">
+                                                        <StackPanel.Style>
+                                                            <Style TargetType="StackPanel">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Settings DetailsVisibility.Features}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Game.Genres}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </StackPanel.Style>
+
+                                                        <Label Content="{DynamicResource LOCFeaturesLabel}"
+                                                               Foreground="{DynamicResource DetailsDarkForegroundBrush}" />
+                                                        <Grid Margin="0,10,0,10">
+                                                            <ItemsControl ItemsSource="{Binding Game.Features}" Margin="0,3,0,3">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center"/>
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Button Content="{Binding Name}" Style="{StaticResource PropertyItemFeedPanelButton}"
+                                                                        Command="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=DataContext.SetFeatureFilterCommand}"
+                                                                        CommandParameter="{Binding}"/>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Grid>
+
+                                            <!--region NewsViewer-->
+                                            <StackPanel Margin="0,40,0,0"
+                                                        Visibility="{PluginSettings Plugin=NewsViewer, Path=ReviewsAvailable, FallbackValue=Collapsed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <TextBlock Text="{DynamicResource LOC_NewsViewer_NewsViewerControl_NewsLabel}"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       FontWeight="Bold" Style="{DynamicResource BaseTextBlockStyle}"
+                                                           FontSize="{DynamicResource FontSizeLarger}"/>
+                                                <ContentControl x:Name="NewsViewer_NewsViewerControl" Margin="0,10,0,0" FontWeight="Normal"/>
+                                            </StackPanel>
+                                            <!--#endregion-->
+                                        
+                                            <StackPanel Margin="0,40,0,0">
+                                                <StackPanel.Style>
+                                                    <Style TargetType="StackPanel">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ElementName=PART_TextNotes, Path=Visibility}" Value="Visible">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{PluginSettings Plugin=PlayNotes, Path=IsControlVisible, FallbackValue=False}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </StackPanel.Style>
+                                                <TextBlock Text="{DynamicResource LOCNotesLabel}"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       FontWeight="Bold" Style="{DynamicResource BaseTextBlockStyle}"
+                                                           FontSize="{DynamicResource FontSizeLarger}"/>
+                                                <TextBox Name="PART_TextNotes" IsReadOnly="True"
+                                                     BorderThickness="0" Foreground="{DynamicResource DetailsDarkForegroundBrush}"
+                                                     AcceptsReturn="True" TextWrapping="Wrap"
+                                                         VerticalScrollBarVisibility="Auto" MaxHeight="300"
+                                                     Margin="0,15,0,5" Padding="0" Background="Transparent"/>
+
+                                                <ContentControl x:Name="PlayNotes_NotesViewerControl"
+                                                                    Visibility="{PluginSettings Plugin=PlayNotes, Path=IsControlVisible, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"
+                                                                    Margin="0,10,0,0" />
+
+                                            </StackPanel>
+                                            
+                                            <StackPanel Name="PART_ElemDescription" Margin="0,40,0,0">
+                                                <TextBlock Text="{DynamicResource LOCGameDescriptionTitle}" 
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       FontWeight="Bold" Style="{DynamicResource BaseTextBlockStyle}" 
+                                                       FontSize="{DynamicResource FontSizeLarger}"/>
+                                                <HtmlTextView Name="PART_HtmlDescription"
+                                                        Margin="0,15,0,5"
+                                                        HtmlFontSize="{DynamicResource FontSize}"
+                                                        HtmlFontFamily="{DynamicResource FontFamily}"
+                                                        HtmlForeground="{DynamicResource DetailsDarkForegroundColor}"
+                                                        LinkForeground="{DynamicResource GlyphColor}"                                      
+                                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                        ScrollViewer.VerticalScrollBarVisibility="Disabled"/>
+                                            </StackPanel>
+
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                </DockPanel>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
