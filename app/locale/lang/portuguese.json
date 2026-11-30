@@ -1803,6 +1803,29 @@
         "Definições > Avançado > Cópia de segurança do perfil: Exportar perfil… guarda as suas definições, predefinições, temas, capas e tempo de jogo num ficheiro .awbackup, para uma reinstalação ou um PC novo. As sessões iniciadas não são guardadas."
       ]
     },
+    "whatsNew": {
+      "nav": "Novidades",
+      "title": "Novidades",
+      "intro": "As notas de cada versão e o que as compilações nightly trazem até agora. Escolha uma versão ou fique a par de tudo o que saiu desde a sua última visita.",
+      "search": "Pesquisar nas notas",
+      "channel": "Versões a mostrar",
+      "stable": "Estável",
+      "withNightlies": "Com nightlies",
+      "versions": "Versões",
+      "since": "Desde a sua última visita",
+      "nextVersion": "Próxima versão",
+      "nightlyChip": "nightly",
+      "newChip": "nova",
+      "installedChip": "instalada",
+      "nightlyMeta": "Nas compilações nightly, ainda não numa versão estável.",
+      "olderVersions": "Versões anteriores no GitHub",
+      "afterUpdate": "Mostrar esta página após uma atualização",
+      "fullChangelog": "Registo de alterações completo no GitHub",
+      "loading": "A carregar as notas…",
+      "failed": "Não foi possível carregar as notas. Também estão no GitHub.",
+      "retry": "Tentar novamente",
+      "noMatch": "Nenhuma nota corresponde à pesquisa."
+    },
     "advanced": {
       "maintenanceTitle": "Configuração e manutenção",
       "fixAll": {

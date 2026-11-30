@@ -1803,6 +1803,29 @@
         "Cài đặt > Nâng cao > Sao lưu hồ sơ: Xuất hồ sơ… lưu cài đặt, mẫu, chủ đề, ảnh bìa và thời gian chơi của bạn vào một tệp .awbackup để cài lại hoặc dùng máy mới. Thông tin đăng nhập không được lưu."
       ]
     },
+    "whatsNew": {
+      "nav": "Có gì mới",
+      "title": "Có gì mới",
+      "intro": "Ghi chú của mọi phiên bản và những gì các bản nightly có cho đến nay. Chọn một phiên bản hoặc xem lại mọi thứ kể từ lần ghé thăm gần nhất của bạn.",
+      "search": "Tìm trong ghi chú",
+      "channel": "Các phiên bản hiển thị",
+      "stable": "Ổn định",
+      "withNightlies": "Kèm bản nightly",
+      "versions": "Phiên bản",
+      "since": "Kể từ lần ghé thăm gần nhất",
+      "nextVersion": "Phiên bản tiếp theo",
+      "nightlyChip": "nightly",
+      "newChip": "mới",
+      "installedChip": "đã cài",
+      "nightlyMeta": "Có trong các bản nightly, chưa có trong bản ổn định.",
+      "olderVersions": "Các phiên bản cũ hơn trên GitHub",
+      "afterUpdate": "Hiện trang này sau khi cập nhật",
+      "fullChangelog": "Nhật ký thay đổi đầy đủ trên GitHub",
+      "loading": "Đang tải ghi chú…",
+      "failed": "Không thể tải ghi chú. Ghi chú cũng có trên GitHub.",
+      "retry": "Thử lại",
+      "noMatch": "Không có ghi chú nào khớp với tìm kiếm của bạn."
+    },
     "advanced": {
       "maintenanceTitle": "Thiết lập và bảo trì",
       "fixAll": {

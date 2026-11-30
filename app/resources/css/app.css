@@ -579,6 +579,7 @@ p {
     #settings #retroachievements-connect input,
     .aw-prompt-input,
     #settings .help-search input,
+    #settings .whats-new-search input,
     #settings .pd-file input[type='text'],
     #settings .pd-file select,
     #settings .pd-search input
@@ -611,6 +612,7 @@ p {
     #settings #retroachievements-connect input,
     .aw-prompt-input,
     #settings .help-search input,
+    #settings .whats-new-search input,
     #settings .pd-file input[type='text'],
     #settings .pd-file select,
     #settings .pd-search input
@@ -632,6 +634,7 @@ p {
     #settings #retroachievements-connect input,
     .aw-prompt-input,
     #settings .help-search input,
+    #settings .whats-new-search input,
     #settings .pd-file input[type='text'],
     #settings .pd-file select,
     #settings .pd-search input
@@ -4383,6 +4386,7 @@ body.is-resizing #game-list {
 
 #settings .box .content::-webkit-scrollbar,
 #settings .psn-add-results::-webkit-scrollbar,
+#settings .whats-new-notes::-webkit-scrollbar,
 #settings .pd-cv-layers::-webkit-scrollbar,
 #settings .pd-cv-props::-webkit-scrollbar,
 #settings .pd-tl-rows::-webkit-scrollbar,
@@ -4395,6 +4399,7 @@ body.is-resizing #game-list {
 }
 #settings .box .content::-webkit-scrollbar-track,
 #settings .psn-add-results::-webkit-scrollbar-track,
+#settings .whats-new-notes::-webkit-scrollbar-track,
 #settings .pd-cv-layers::-webkit-scrollbar-track,
 #settings .pd-cv-props::-webkit-scrollbar-track,
 #settings .pd-tl-rows::-webkit-scrollbar-track,
@@ -4408,6 +4413,7 @@ body.is-resizing #game-list {
 }
 #settings .box .content::-webkit-scrollbar-thumb,
 #settings .psn-add-results::-webkit-scrollbar-thumb,
+#settings .whats-new-notes::-webkit-scrollbar-thumb,
 #settings .pd-cv-layers::-webkit-scrollbar-thumb,
 #settings .pd-cv-props::-webkit-scrollbar-thumb,
 #settings .pd-tl-rows::-webkit-scrollbar-thumb,
@@ -4423,6 +4429,7 @@ body.is-resizing #game-list {
 }
 #settings .box .content::-webkit-scrollbar-thumb:hover,
 #settings .psn-add-results::-webkit-scrollbar-thumb:hover,
+#settings .whats-new-notes::-webkit-scrollbar-thumb:hover,
 #settings .pd-cv-layers::-webkit-scrollbar-thumb:hover,
 #settings .pd-cv-props::-webkit-scrollbar-thumb:hover,
 #settings .pd-tl-rows::-webkit-scrollbar-thumb:hover,
@@ -4436,6 +4443,7 @@ body.is-resizing #game-list {
 }
 #settings .box .content::-webkit-scrollbar-corner,
 #settings .psn-add-results::-webkit-scrollbar-corner,
+#settings .whats-new-notes::-webkit-scrollbar-corner,
 .onboarding-step::-webkit-scrollbar-corner,
 .gh-technical-dump::-webkit-scrollbar-corner,
 #game-config .box .container::-webkit-scrollbar-corner,
@@ -19436,6 +19444,291 @@ html:not([data-platform='linux']) [data-linux-only] {
   }
   .game-overview-hero-art,
   .game-overview-hero-video {
+    transition: none;
+  }
+}
+
+/* Settings > What's new (app/ui/whatsNew.js): versions on the left, their notes on the right. */
+#settings .content[data-view='whatsnew'] {
+  overflow-y: auto;
+}
+
+#settings .whats-new {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+#settings .whats-new-intro {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+#settings .whats-new-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+#settings .whats-new-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  min-width: 0;
+}
+
+#settings .whats-new-search > i {
+  position: absolute;
+  left: 12px;
+  z-index: 1;
+  color: var(--set-icon);
+  pointer-events: none;
+}
+
+#settings .whats-new-search input {
+  width: 100%;
+  padding-left: 35px;
+}
+
+#settings .whats-new-search input::placeholder {
+  color: var(--text-muted);
+}
+
+#settings .whats-new-channel {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--set-hairline-soft);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--set-surface-sunken) 60%, transparent);
+}
+
+#settings .whats-new-channel button {
+  min-height: calc(var(--control-h) - 8px);
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 var(--fs-xs) var(--font-body);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+#settings .whats-new-channel button:hover {
+  color: var(--text);
+}
+
+#settings .whats-new-channel button[aria-pressed='true'] {
+  background: var(--set-panel);
+  color: var(--text);
+}
+
+#settings .whats-new-channel button:focus-visible,
+#settings .whats-new-pick:focus-visible,
+#settings .whats-new-retry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#settings .whats-new-body {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  min-height: 320px;
+  border: 1px solid var(--set-hairline-soft);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+#settings .whats-new-versions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-right: 1px solid var(--set-hairline-soft);
+  background: color-mix(in srgb, var(--set-surface-sunken) 42%, transparent);
+}
+
+#settings .whats-new-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: var(--fs-sm) var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#settings .whats-new-pick:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+#settings .whats-new-pick[aria-current='true'] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+#settings .whats-new-pick-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#settings .whats-new-older {
+  margin-top: auto;
+  padding: 8px 9px 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#settings .whats-new-older:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+#settings .whats-new-chip {
+  flex: none;
+  padding: 0 7px;
+  border: 1px solid var(--set-hairline-soft);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font: 600 var(--fs-xs) var(--font-body);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+#settings .whats-new-chip.is-new {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
+
+#settings .whats-new-notes {
+  max-height: 460px;
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+}
+
+#settings .whats-new-version + .whats-new-version {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--set-hairline-soft);
+}
+
+#settings .whats-new-version-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--set-title);
+  font: var(--fs-lg) var(--font-strong);
+}
+
+#settings .whats-new-meta {
+  margin: -4px 0 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+#settings .whats-new-heading {
+  margin: 14px 0 6px;
+  color: var(--text-muted);
+  font: var(--fs-sm) var(--font-strong);
+}
+
+#settings .whats-new-text {
+  margin: 0 0 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+#settings .whats-new-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+/* Settings rows style every #settings li; a note is a plain list item at the text's size. */
+#settings .whats-new-list li {
+  display: list-item;
+  list-style: disc outside;
+  font-size: inherit;
+}
+
+#settings .whats-new-list li + li {
+  margin-top: 5px;
+}
+
+#settings .whats-new-list li::marker {
+  color: var(--accent);
+}
+
+#settings .whats-new-notes mark {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: inherit;
+}
+
+#settings .whats-new-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+#settings .whats-new-retry {
+  margin-top: 10px;
+}
+
+#settings .whats-new-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+#settings .whats-new-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+#settings .whats-new-changelog {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#settings .whats-new-changelog:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #settings .whats-new-channel button,
+  #settings .whats-new-pick {
     transition: none;
   }
 }

@@ -1803,6 +1803,29 @@
         "Innstillinger > Avansert > Profilsikkerhetskopi: Eksporter profil… lagrer innstillingene, presets, temaer, omslag og spilletid i én .awbackup-fil for en ominstallering eller en ny PC. Innlogginger lagres ikke."
       ]
     },
+    "whatsNew": {
+      "nav": "Nyheter",
+      "title": "Nyheter",
+      "intro": "Notatene for hver versjon og hva nightly-buildene inneholder så langt. Velg en versjon, eller se alt siden ditt siste besøk.",
+      "search": "Søk i notatene",
+      "channel": "Versjoner som vises",
+      "stable": "Stabil",
+      "withNightlies": "Med nightlies",
+      "versions": "Versjoner",
+      "since": "Siden ditt siste besøk",
+      "nextVersion": "Neste versjon",
+      "nightlyChip": "nightly",
+      "newChip": "ny",
+      "installedChip": "installert",
+      "nightlyMeta": "I nightly-buildene, ikke i en stabil utgivelse ennå.",
+      "olderVersions": "Eldre versjoner på GitHub",
+      "afterUpdate": "Vis denne siden etter en oppdatering",
+      "fullChangelog": "Full endringslogg på GitHub",
+      "loading": "Laster inn notatene…",
+      "failed": "Notatene kunne ikke lastes inn. De finnes også på GitHub.",
+      "retry": "Prøv igjen",
+      "noMatch": "Ingenting i notatene samsvarer med søket ditt."
+    },
     "advanced": {
       "maintenanceTitle": "Oppsett og vedlikehold",
       "fixAll": {

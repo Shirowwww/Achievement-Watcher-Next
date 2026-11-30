@@ -1803,6 +1803,29 @@
         "设置 > 高级 > 配置文件备份：“导出配置文件…”会把你的设置、预设、主题、封面和游戏时长保存到一个 .awbackup 文件中，用于重新安装或更换新电脑。登录信息不会被保存。"
       ]
     },
+    "whatsNew": {
+      "nav": "新功能",
+      "title": "新功能",
+      "intro": "每个版本的说明，以及 Nightly 构建目前包含的内容。选择一个版本，或一次看完自上次访问以来的所有更新。",
+      "search": "搜索说明",
+      "channel": "要显示的版本",
+      "stable": "稳定版",
+      "withNightlies": "包含 Nightly",
+      "versions": "版本",
+      "since": "自上次访问以来",
+      "nextVersion": "下一个版本",
+      "nightlyChip": "nightly",
+      "newChip": "新",
+      "installedChip": "已安装",
+      "nightlyMeta": "在 Nightly 构建中，尚未进入稳定版发行。",
+      "olderVersions": "GitHub 上的旧版本",
+      "afterUpdate": "更新后显示此页面",
+      "fullChangelog": "GitHub 上的完整更新日志",
+      "loading": "正在加载说明…",
+      "failed": "无法加载说明。GitHub 上也有。",
+      "retry": "重试",
+      "noMatch": "说明中没有与搜索匹配的内容。"
+    },
     "advanced": {
       "maintenanceTitle": "设置与维护",
       "fixAll": {

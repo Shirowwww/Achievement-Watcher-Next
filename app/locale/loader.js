@@ -531,6 +531,7 @@ function translateUI(lang, locale, template) {
       items.forEach((item) => $('<li>').text(item ? String(item) : '').appendTo(list));
     };
     bindHelpText('help-nav-label', help.nav);
+    if (template.settings.whatsNew) bindHelpText('whats-new-nav-label', template.settings.whatsNew.nav);
     bindHelpText('help-title', help.title);
     bindHelpText('help-intro', help.intro);
     bindHelpText('help-setup-title', help.setupTitle);

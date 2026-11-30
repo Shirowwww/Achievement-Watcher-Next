@@ -1803,6 +1803,29 @@
         "설정 > 고급 > 프로필 백업: 프로필 내보내기…는 설정, 프리셋, 테마, 커버, 플레이 시간을 .awbackup 파일 하나에 저장해 재설치나 새 PC에 옮길 수 있게 합니다. 로그인 정보는 저장되지 않습니다."
       ]
     },
+    "whatsNew": {
+      "nav": "새로운 기능",
+      "title": "새로운 기능",
+      "intro": "각 버전의 노트와 Nightly 빌드에 지금까지 담긴 내용입니다. 버전을 고르거나 마지막 방문 이후의 모든 내용을 한 번에 확인하세요.",
+      "search": "노트 검색",
+      "channel": "표시할 버전",
+      "stable": "안정",
+      "withNightlies": "Nightly 포함",
+      "versions": "버전",
+      "since": "마지막 방문 이후",
+      "nextVersion": "다음 버전",
+      "nightlyChip": "nightly",
+      "newChip": "신규",
+      "installedChip": "설치됨",
+      "nightlyMeta": "Nightly 빌드에는 있지만 아직 안정 릴리스에는 없습니다.",
+      "olderVersions": "GitHub의 이전 버전",
+      "afterUpdate": "업데이트 후 이 페이지 표시",
+      "fullChangelog": "GitHub의 전체 변경 내역",
+      "loading": "노트를 불러오는 중…",
+      "failed": "노트를 불러오지 못했습니다. GitHub에서도 볼 수 있습니다.",
+      "retry": "다시 시도",
+      "noMatch": "검색과 일치하는 노트가 없습니다."
+    },
     "advanced": {
       "maintenanceTitle": "설치 및 유지 관리",
       "fixAll": {

@@ -1803,6 +1803,29 @@
         "設定 > 進階 > 設定檔備份：「匯出設定檔…」會把你的設定、預設集、佈景主題、封面和遊玩時數儲存到一個 .awbackup 檔案中，用於重新安裝或更換新電腦。登入資訊不會被儲存。"
       ]
     },
+    "whatsNew": {
+      "nav": "新功能",
+      "title": "新功能",
+      "intro": "每個版本的說明，以及 Nightly 建置目前包含的內容。選擇一個版本，或一次看完自上次造訪以來的所有更新。",
+      "search": "搜尋說明",
+      "channel": "要顯示的版本",
+      "stable": "穩定版",
+      "withNightlies": "包含 Nightly",
+      "versions": "版本",
+      "since": "自上次造訪以來",
+      "nextVersion": "下一個版本",
+      "nightlyChip": "nightly",
+      "newChip": "新",
+      "installedChip": "已安裝",
+      "nightlyMeta": "在 Nightly 建置中，尚未進入穩定版發行。",
+      "olderVersions": "GitHub 上的舊版本",
+      "afterUpdate": "更新後顯示此頁面",
+      "fullChangelog": "GitHub 上的完整更新日誌",
+      "loading": "正在載入說明…",
+      "failed": "無法載入說明。GitHub 上也有。",
+      "retry": "重試",
+      "noMatch": "說明中沒有符合搜尋的內容。"
+    },
     "advanced": {
       "maintenanceTitle": "設定與維護",
       "fixAll": {

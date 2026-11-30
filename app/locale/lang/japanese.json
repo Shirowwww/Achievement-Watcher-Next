@@ -1803,6 +1803,29 @@
         "［設定］>［詳細］>［プロファイルのバックアップ］：［プロファイルをエクスポート…］で、設定、プリセット、テーマ、カバー、プレイ時間を 1 つの .awbackup ファイルに保存し、再インストールや新しい PC に引き継げます。サインイン情報は保存されません。"
       ]
     },
+    "whatsNew": {
+      "nav": "新機能",
+      "title": "新機能",
+      "intro": "各バージョンのノートと、Nightly ビルドがこれまでに含む内容です。バージョンを選ぶか、前回の訪問以降のすべてをまとめて確認できます。",
+      "search": "ノートを検索",
+      "channel": "表示するバージョン",
+      "stable": "安定版",
+      "withNightlies": "Nightly を含む",
+      "versions": "バージョン",
+      "since": "前回の訪問以降",
+      "nextVersion": "次のバージョン",
+      "nightlyChip": "nightly",
+      "newChip": "新規",
+      "installedChip": "インストール済み",
+      "nightlyMeta": "Nightly ビルドに含まれ、安定版リリースにはまだありません。",
+      "olderVersions": "GitHub の過去のバージョン",
+      "afterUpdate": "アップデート後にこのページを表示する",
+      "fullChangelog": "GitHub で変更履歴の全文を見る",
+      "loading": "ノートを読み込み中…",
+      "failed": "ノートを読み込めませんでした。GitHub でも読めます。",
+      "retry": "再試行",
+      "noMatch": "検索に一致するノートはありません。"
+    },
     "advanced": {
       "maintenanceTitle": "セットアップとメンテナンス",
       "fixAll": {

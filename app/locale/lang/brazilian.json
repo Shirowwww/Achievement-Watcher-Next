@@ -1803,6 +1803,29 @@
         "Configurações > Avançado > Backup do perfil: Exportar perfil… salva suas configurações, predefinições, temas, capas e tempo de jogo em um arquivo .awbackup para uma reinstalação ou um PC novo. Os logins não são salvos."
       ]
     },
+    "whatsNew": {
+      "nav": "Novidades",
+      "title": "Novidades",
+      "intro": "As notas de cada versão e o que as compilações nightly trazem até agora. Escolha uma versão ou veja tudo o que saiu desde a sua última visita.",
+      "search": "Pesquisar nas notas",
+      "channel": "Versões para exibir",
+      "stable": "Estável",
+      "withNightlies": "Com nightlies",
+      "versions": "Versões",
+      "since": "Desde a sua última visita",
+      "nextVersion": "Próxima versão",
+      "nightlyChip": "nightly",
+      "newChip": "nova",
+      "installedChip": "instalada",
+      "nightlyMeta": "Nas compilações nightly, ainda não em uma versão estável.",
+      "olderVersions": "Versões anteriores no GitHub",
+      "afterUpdate": "Mostrar esta página após uma atualização",
+      "fullChangelog": "Changelog completo no GitHub",
+      "loading": "Carregando as notas…",
+      "failed": "Não foi possível carregar as notas. Elas também estão no GitHub.",
+      "retry": "Tentar novamente",
+      "noMatch": "Nenhuma nota corresponde à sua pesquisa."
+    },
     "advanced": {
       "maintenanceTitle": "Configuração e manutenção",
       "fixAll": {

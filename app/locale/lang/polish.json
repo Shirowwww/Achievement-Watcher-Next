@@ -1803,6 +1803,29 @@
         "Ustawienia > Zaawansowane > Kopia zapasowa profilu: Eksportuj profil… zapisuje ustawienia, presety, motywy, okładki i czas gry w jednym pliku .awbackup, na potrzeby reinstalacji lub nowego komputera. Logowania nie są zapisywane."
       ]
     },
+    "whatsNew": {
+      "nav": "Co nowego",
+      "title": "Co nowego",
+      "intro": "Notatki do każdej wersji i to, co dotąd zawierają kompilacje nightly. Wybierz wersję albo nadrób wszystko od ostatniej wizyty.",
+      "search": "Szukaj w notatkach",
+      "channel": "Wersje do pokazania",
+      "stable": "Stabilny",
+      "withNightlies": "Z nightly",
+      "versions": "Wersje",
+      "since": "Od Twojej ostatniej wizyty",
+      "nextVersion": "Następna wersja",
+      "nightlyChip": "nightly",
+      "newChip": "nowa",
+      "installedChip": "zainstalowana",
+      "nightlyMeta": "W kompilacjach nightly, jeszcze nie w wersji stabilnej.",
+      "olderVersions": "Starsze wersje na GitHubie",
+      "afterUpdate": "Pokazuj tę stronę po aktualizacji",
+      "fullChangelog": "Pełny dziennik zmian na GitHubie",
+      "loading": "Wczytywanie notatek…",
+      "failed": "Nie udało się wczytać notatek. Są też na GitHubie.",
+      "retry": "Spróbuj ponownie",
+      "noMatch": "Żadna notatka nie pasuje do wyszukiwania."
+    },
     "advanced": {
       "maintenanceTitle": "Konfiguracja i konserwacja",
       "fixAll": {

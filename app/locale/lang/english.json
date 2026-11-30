@@ -1803,6 +1803,29 @@
         "Settings > Advanced > Profile backup: Export profile… saves your settings, presets, themes, covers and playtime in one .awbackup file for a reinstall or a new PC. Sign-ins are not saved."
       ]
     },
+    "whatsNew": {
+      "nav": "What's new",
+      "title": "What's new",
+      "intro": "The notes of every version, and what the nightly builds carry so far. Pick a version, or catch up on everything since your last visit.",
+      "search": "Search the notes",
+      "channel": "Versions to show",
+      "stable": "Stable",
+      "withNightlies": "With nightlies",
+      "versions": "Versions",
+      "since": "Since your last visit",
+      "nextVersion": "Next version",
+      "nightlyChip": "nightly",
+      "newChip": "new",
+      "installedChip": "installed",
+      "nightlyMeta": "In the nightly builds, not in a stable release yet.",
+      "olderVersions": "Older versions on GitHub",
+      "afterUpdate": "Show this page after an update",
+      "fullChangelog": "Full changelog on GitHub",
+      "loading": "Loading the notes…",
+      "failed": "The notes could not be loaded. They are also on GitHub.",
+      "retry": "Try again",
+      "noMatch": "Nothing in the notes matches your search."
+    },
     "advanced": {
       "maintenanceTitle": "Setup & maintenance",
       "fixAll": {

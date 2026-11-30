@@ -1803,6 +1803,29 @@
         "Nastavenia > Pokročilé > Záloha profilu: Exportovať profil… uloží vaše nastavenia, predvoľby, motívy, obaly a čas hrania do jedného súboru .awbackup pre preinštalovanie alebo nový PC. Prihlásenia sa neukladajú."
       ]
     },
+    "whatsNew": {
+      "nav": "Novinky",
+      "title": "Novinky",
+      "intro": "Poznámky ku každej verzii a to, čo zatiaľ obsahujú nightly zostavenia. Vyberte verziu alebo si prejdite všetko od svojej poslednej návštevy.",
+      "search": "Hľadať v poznámkach",
+      "channel": "Zobrazené verzie",
+      "stable": "Stabilný",
+      "withNightlies": "S nightly",
+      "versions": "Verzie",
+      "since": "Od vašej poslednej návštevy",
+      "nextVersion": "Nasledujúca verzia",
+      "nightlyChip": "nightly",
+      "newChip": "nová",
+      "installedChip": "nainštalovaná",
+      "nightlyMeta": "V nightly zostaveniach, zatiaľ nie v stabilnom vydaní.",
+      "olderVersions": "Staršie verzie na GitHube",
+      "afterUpdate": "Zobraziť túto stránku po aktualizácii",
+      "fullChangelog": "Úplný zoznam zmien na GitHube",
+      "loading": "Načítavajú sa poznámky…",
+      "failed": "Poznámky sa nepodarilo načítať. Nájdete ich aj na GitHube.",
+      "retry": "Skúsiť znova",
+      "noMatch": "V poznámkach nič nezodpovedá vášmu hľadaniu."
+    },
     "advanced": {
       "maintenanceTitle": "Nastavenie a údržba",
       "fixAll": {

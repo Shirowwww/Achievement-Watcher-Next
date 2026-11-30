@@ -1803,6 +1803,29 @@
         "Indstillinger > Avanceret > Profilsikkerhedskopi: Eksportér profil… gemmer dine indstillinger, presets, temaer, covers og spilletid i én .awbackup-fil til en nyinstallation eller en ny pc. Logins bliver ikke gemt."
       ]
     },
+    "whatsNew": {
+      "nav": "Nyheder",
+      "title": "Nyheder",
+      "intro": "Noterne for hver version og det, nightly-udgaverne indeholder indtil videre. Vælg en version, eller se alt siden dit sidste besøg.",
+      "search": "Søg i noterne",
+      "channel": "Versioner der vises",
+      "stable": "Stabil",
+      "withNightlies": "Med nightlies",
+      "versions": "Versioner",
+      "since": "Siden dit sidste besøg",
+      "nextVersion": "Næste version",
+      "nightlyChip": "nightly",
+      "newChip": "ny",
+      "installedChip": "installeret",
+      "nightlyMeta": "I nightly-udgaverne, endnu ikke i en stabil udgivelse.",
+      "olderVersions": "Ældre versioner på GitHub",
+      "afterUpdate": "Vis denne side efter en opdatering",
+      "fullChangelog": "Fuld ændringslog på GitHub",
+      "loading": "Indlæser noterne…",
+      "failed": "Noterne kunne ikke indlæses. De findes også på GitHub.",
+      "retry": "Prøv igen",
+      "noMatch": "Intet i noterne matcher din søgning."
+    },
     "advanced": {
       "maintenanceTitle": "Opsætning og vedligeholdelse",
       "fixAll": {

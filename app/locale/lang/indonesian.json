@@ -1803,6 +1803,29 @@
         "Pengaturan > Lanjutan > Cadangan profil: Ekspor profil… menyimpan pengaturan, preset, tema, sampul, dan waktu bermain Anda dalam satu file .awbackup untuk instal ulang atau PC baru. Data masuk akun tidak disimpan."
       ]
     },
+    "whatsNew": {
+      "nav": "Yang baru",
+      "title": "Yang baru",
+      "intro": "Catatan setiap versi dan apa yang sejauh ini ada di build nightly. Pilih satu versi atau lihat semua yang terlewat sejak kunjungan terakhir Anda.",
+      "search": "Cari di catatan",
+      "channel": "Versi yang ditampilkan",
+      "stable": "Stabil",
+      "withNightlies": "Dengan nightly",
+      "versions": "Versi",
+      "since": "Sejak kunjungan terakhir Anda",
+      "nextVersion": "Versi berikutnya",
+      "nightlyChip": "nightly",
+      "newChip": "baru",
+      "installedChip": "terpasang",
+      "nightlyMeta": "Ada di build nightly, belum di rilis stabil.",
+      "olderVersions": "Versi lama di GitHub",
+      "afterUpdate": "Tampilkan halaman ini setelah pembaruan",
+      "fullChangelog": "Changelog lengkap di GitHub",
+      "loading": "Memuat catatan…",
+      "failed": "Catatan tidak dapat dimuat. Catatan juga ada di GitHub.",
+      "retry": "Coba lagi",
+      "noMatch": "Tidak ada catatan yang cocok dengan pencarian Anda."
+    },
     "advanced": {
       "maintenanceTitle": "Penyiapan & pemeliharaan",
       "fixAll": {

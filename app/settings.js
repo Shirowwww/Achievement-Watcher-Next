@@ -126,6 +126,14 @@ function normalize(parsed) {
   if (typeof options.general.autoUpdateFailed !== 'string') {
     options.general.autoUpdateFailed = '';
   }
+  // Settings > What's new: the last stable version it was shown for ('' until the first start that
+  // records one, util/whatsNew.js), and whether a newer one opens it on its own.
+  if (typeof options.general.whatsNewSeen !== 'string') {
+    options.general.whatsNewSeen = '';
+  }
+  if (typeof options.general.whatsNewAfterUpdate !== 'boolean') {
+    options.general.whatsNewAfterUpdate = true;
+  }
   // '' until chosen: the copy then follows the channel it was built for (util/updateChannel.js).
   if (options.general.updateChannel !== 'stable' && options.general.updateChannel !== 'nightly') {
     options.general.updateChannel = '';
@@ -714,6 +722,8 @@ function defaults() {
       updatePostponedUntil: 0,
       nightlyOfferedAt: 0,
       autoUpdate: false,
+      whatsNewSeen: '',
+      whatsNewAfterUpdate: true,
       updateChannel: '',
       onboardingCompleted: false,
       interfaceMode: '', // '' until onboarding asks; 'simple' | 'advanced' afterwards

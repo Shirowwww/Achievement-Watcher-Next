@@ -1803,6 +1803,29 @@
         "Impostazioni > Avanzate > Backup del profilo: Esporta profilo… salva impostazioni, preimpostazioni, temi, copertine e tempo di gioco in un solo file .awbackup per una reinstallazione o un nuovo PC. Gli accessi non vengono salvati."
       ]
     },
+    "whatsNew": {
+      "nav": "Novità",
+      "title": "Novità",
+      "intro": "Le note di ogni versione e ciò che includono finora le build nightly. Scegli una versione o recupera tutto ciò che è uscito dalla tua ultima visita.",
+      "search": "Cerca nelle note",
+      "channel": "Versioni da mostrare",
+      "stable": "Stabile",
+      "withNightlies": "Con le nightly",
+      "versions": "Versioni",
+      "since": "Dalla tua ultima visita",
+      "nextVersion": "Prossima versione",
+      "nightlyChip": "nightly",
+      "newChip": "nuova",
+      "installedChip": "installata",
+      "nightlyMeta": "Nelle build nightly, non ancora in una versione stabile.",
+      "olderVersions": "Versioni precedenti su GitHub",
+      "afterUpdate": "Mostra questa pagina dopo un aggiornamento",
+      "fullChangelog": "Changelog completo su GitHub",
+      "loading": "Caricamento delle note…",
+      "failed": "Impossibile caricare le note. Si trovano anche su GitHub.",
+      "retry": "Riprova",
+      "noMatch": "Nessuna nota corrisponde alla tua ricerca."
+    },
     "advanced": {
       "maintenanceTitle": "Configurazione e manutenzione",
       "fixAll": {

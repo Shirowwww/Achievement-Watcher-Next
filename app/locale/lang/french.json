@@ -1803,6 +1803,29 @@
         "Paramètres > Avancé > Sauvegarde du profil : Exporter le profil… enregistre tes réglages, presets, thèmes, jaquettes et temps de jeu dans un fichier .awbackup, pour une réinstallation ou un nouveau PC. Les connexions ne sont pas sauvegardées."
       ]
     },
+    "whatsNew": {
+      "nav": "Nouveautés",
+      "title": "Nouveautés",
+      "intro": "Les notes de chaque version, et ce que contiennent pour l'instant les builds nightly. Choisis une version ou rattrape tout ce qui est sorti depuis ta dernière visite.",
+      "search": "Rechercher dans les notes",
+      "channel": "Versions à afficher",
+      "stable": "Stable",
+      "withNightlies": "Avec les nightlies",
+      "versions": "Versions",
+      "since": "Depuis ta dernière visite",
+      "nextVersion": "Prochaine version",
+      "nightlyChip": "nightly",
+      "newChip": "nouvelle",
+      "installedChip": "installée",
+      "nightlyMeta": "Dans les builds nightly, pas encore dans une version stable.",
+      "olderVersions": "Anciennes versions sur GitHub",
+      "afterUpdate": "Afficher cette page après une mise à jour",
+      "fullChangelog": "Journal des modifications complet sur GitHub",
+      "loading": "Chargement des notes…",
+      "failed": "Impossible de charger les notes. Elles sont aussi sur GitHub.",
+      "retry": "Réessayer",
+      "noMatch": "Aucune note ne correspond à ta recherche."
+    },
     "advanced": {
       "maintenanceTitle": "Configuration et maintenance",
       "fixAll": {

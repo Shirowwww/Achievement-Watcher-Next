@@ -1803,6 +1803,29 @@
         "Instellingen > Geavanceerd > Profielback-up: Profiel exporteren… bewaart je instellingen, presets, thema's, covers en speeltijd in één .awbackup-bestand voor een herinstallatie of een nieuwe pc. Aanmeldingen worden niet bewaard."
       ]
     },
+    "whatsNew": {
+      "nav": "Wat is nieuw",
+      "title": "Wat is nieuw",
+      "intro": "De notities van elke versie en wat de nightly-builds tot nu toe bevatten. Kies een versie of bekijk alles wat sinds je laatste bezoek is verschenen.",
+      "search": "Notities doorzoeken",
+      "channel": "Weer te geven versies",
+      "stable": "Stabiel",
+      "withNightlies": "Met nightlies",
+      "versions": "Versies",
+      "since": "Sinds je laatste bezoek",
+      "nextVersion": "Volgende versie",
+      "nightlyChip": "nightly",
+      "newChip": "nieuw",
+      "installedChip": "geïnstalleerd",
+      "nightlyMeta": "In de nightly-builds, nog niet in een stabiele versie.",
+      "olderVersions": "Oudere versies op GitHub",
+      "afterUpdate": "Deze pagina tonen na een update",
+      "fullChangelog": "Volledige changelog op GitHub",
+      "loading": "Notities laden…",
+      "failed": "De notities konden niet worden geladen. Ze staan ook op GitHub.",
+      "retry": "Opnieuw proberen",
+      "noMatch": "Niets in de notities komt overeen met je zoekopdracht."
+    },
     "advanced": {
       "maintenanceTitle": "Installatie en onderhoud",
       "fixAll": {

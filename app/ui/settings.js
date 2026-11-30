@@ -575,9 +575,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       button, outside the autosaved and read-only tabs), so a doubt keeps the safe label.
     */
     const AUTOSAVE_VIEWS = ['notification'];
-    const UNTRACKED_VIEWS = [...AUTOSAVE_VIEWS, 'help', 'presets'];
+    const UNTRACKED_VIEWS = [...AUTOSAVE_VIEWS, 'help', 'whatsnew', 'presets'];
     // Tabs whose own changes never wait for the footer Save (presets have their own button).
-    const SAVE_BUTTON_HIDDEN_VIEWS = [...AUTOSAVE_VIEWS, 'presets'];
+    const SAVE_BUTTON_HIDDEN_VIEWS = [...AUTOSAVE_VIEWS, 'whatsnew', 'presets'];
     let settingsDirty = false;
     let savedFlashTimer = null;
 

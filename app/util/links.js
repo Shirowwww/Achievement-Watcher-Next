@@ -126,6 +126,8 @@ const links = {
   newIssue: `${REPO}/issues/new/choose`,
   discussions: `${REPO}/discussions`,
   changelog: `${REPO}/blob/main/CHANGELOG.md`,
+  // The changelog as dev has it, plain text: its Unreleased section is what the nightlies carry.
+  devChangelogRaw: `${REPO}/raw/dev/CHANGELOG.md`,
   security: `${REPO}/blob/main/SECURITY.md`,
   contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
   license: `${REPO}/blob/main/LICENSE`,

@@ -1803,6 +1803,29 @@
         "Asetukset > Lisäasetukset > Profiilin varmuuskopio: Vie profiili… tallentaa asetuksesi, esiasetuksesi, teemasi, kansikuvasi ja peliaikasi yhteen .awbackup-tiedostoon uudelleenasennusta tai uutta konetta varten. Kirjautumisia ei tallenneta."
       ]
     },
+    "whatsNew": {
+      "nav": "Uutta",
+      "title": "Uutta",
+      "intro": "Jokaisen version muistiinpanot ja se, mitä nightly-versiot sisältävät toistaiseksi. Valitse versio tai käy läpi kaikki edellisen käyntisi jälkeen julkaistu.",
+      "search": "Hae muistiinpanoista",
+      "channel": "Näytettävät versiot",
+      "stable": "Vakaa",
+      "withNightlies": "Nightlyjen kanssa",
+      "versions": "Versiot",
+      "since": "Edellisen käyntisi jälkeen",
+      "nextVersion": "Seuraava versio",
+      "nightlyChip": "nightly",
+      "newChip": "uusi",
+      "installedChip": "asennettu",
+      "nightlyMeta": "Nightly-versioissa, ei vielä vakaassa julkaisussa.",
+      "olderVersions": "Vanhemmat versiot GitHubissa",
+      "afterUpdate": "Näytä tämä sivu päivityksen jälkeen",
+      "fullChangelog": "Täydellinen muutosloki GitHubissa",
+      "loading": "Ladataan muistiinpanoja…",
+      "failed": "Muistiinpanojen lataus epäonnistui. Ne löytyvät myös GitHubista.",
+      "retry": "Yritä uudelleen",
+      "noMatch": "Mikään muistiinpano ei vastaa hakuasi."
+    },
     "advanced": {
       "maintenanceTitle": "Asennus ja ylläpito",
       "fixAll": {

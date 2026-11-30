@@ -1803,6 +1803,29 @@
         "Einstellungen > Erweitert > Profilsicherung: Profil exportieren… speichert deine Einstellungen, Vorlagen, Designs, Cover und Spielzeit in einer .awbackup-Datei für eine Neuinstallation oder einen neuen PC. Anmeldungen werden nicht gespeichert."
       ]
     },
+    "whatsNew": {
+      "nav": "Neuigkeiten",
+      "title": "Neuigkeiten",
+      "intro": "Die Notizen jeder Version und was die Nightly-Builds bisher enthalten. Wähle eine Version oder hol alles nach, was seit deinem letzten Besuch erschienen ist.",
+      "search": "In den Notizen suchen",
+      "channel": "Anzuzeigende Versionen",
+      "stable": "Stabil",
+      "withNightlies": "Mit Nightlies",
+      "versions": "Versionen",
+      "since": "Seit deinem letzten Besuch",
+      "nextVersion": "Nächste Version",
+      "nightlyChip": "nightly",
+      "newChip": "neu",
+      "installedChip": "installiert",
+      "nightlyMeta": "In den Nightly-Builds, noch nicht in einer stabilen Version.",
+      "olderVersions": "Ältere Versionen auf GitHub",
+      "afterUpdate": "Diese Seite nach einem Update anzeigen",
+      "fullChangelog": "Vollständiges Änderungsprotokoll auf GitHub",
+      "loading": "Notizen werden geladen…",
+      "failed": "Die Notizen konnten nicht geladen werden. Sie stehen auch auf GitHub.",
+      "retry": "Erneut versuchen",
+      "noMatch": "Nichts in den Notizen passt zu deiner Suche."
+    },
     "advanced": {
       "maintenanceTitle": "Einrichtung & Wartung",
       "fixAll": {

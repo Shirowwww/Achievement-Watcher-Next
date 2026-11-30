@@ -2739,6 +2739,15 @@ ipcMain.handle('open-update-window', () => {
   return Boolean(updateWindow && updateWindow.isOpen());
 });
 
+// Settings > What's new: the notes come from the site (and dev's changelog for nightlies), fetched
+// here rather than by the page so the window never talks to the network itself.
+ipcMain.handle('whats-new:load', (_event, request = {}) =>
+  require(path.join(__dirname, '../util/whatsNew.js')).load({
+    locale: typeof request.locale === 'string' ? request.locale : 'english',
+    nightly: request.nightly === true,
+  }),
+);
+
 // Stop a download in flight. Answers whether there was one, so the UI can drop a Cancel button that
 // raced the download finishing instead of leaving it there doing nothing.
 ipcMain.handle('cancel-update-download', () => ({ ok: cancelUpdateDownload() }));

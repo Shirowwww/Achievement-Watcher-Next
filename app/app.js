@@ -10520,6 +10520,8 @@ var app = {
       if (app.config.general?.onboardingCompleted === true) {
         app.onStart();
       }
+      // After an update to a newer stable version, Settings > What's new opens once on its notes.
+      if (window.AchievementWhatsNew) window.AchievementWhatsNew.afterStart(app);
 
       // Empty-state call to action: jump straight to Settings → Folders so a first-time user with no
       // detected games knows where to point the app. Bound once (static element, survives onStart re-runs).

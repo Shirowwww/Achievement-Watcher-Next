@@ -1803,6 +1803,29 @@
         "Configuración > Avanzado > Copia de seguridad del perfil: Exportar perfil… guarda tus ajustes, preajustes, temas, portadas y tiempo de juego en un solo archivo .awbackup para una reinstalación o una PC nueva. Los inicios de sesión no se guardan."
       ]
     },
+    "whatsNew": {
+      "nav": "Novedades",
+      "title": "Novedades",
+      "intro": "Las notas de cada versión y lo que incluyen hasta ahora las compilaciones nightly. Elige una versión o ponte al día con todo lo publicado desde tu última visita.",
+      "search": "Buscar en las notas",
+      "channel": "Versiones para mostrar",
+      "stable": "Estable",
+      "withNightlies": "Con nightlies",
+      "versions": "Versiones",
+      "since": "Desde tu última visita",
+      "nextVersion": "Próxima versión",
+      "nightlyChip": "nightly",
+      "newChip": "nueva",
+      "installedChip": "instalada",
+      "nightlyMeta": "En las compilaciones nightly, todavía no en una versión estable.",
+      "olderVersions": "Versiones anteriores en GitHub",
+      "afterUpdate": "Mostrar esta página tras una actualización",
+      "fullChangelog": "Registro de cambios completo en GitHub",
+      "loading": "Cargando las notas…",
+      "failed": "No se pudieron cargar las notas. También están en GitHub.",
+      "retry": "Volver a intentar",
+      "noMatch": "Ninguna nota coincide con tu búsqueda."
+    },
     "advanced": {
       "maintenanceTitle": "Configuración y mantenimiento",
       "fixAll": {

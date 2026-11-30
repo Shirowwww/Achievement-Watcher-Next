@@ -1803,6 +1803,29 @@
         "Inställningar > Avancerat > Profilbackup: Exportera profil… sparar dina inställningar, förinställningar, teman, omslag och speltid i en .awbackup-fil för en ominstallation eller en ny dator. Inloggningar sparas inte."
       ]
     },
+    "whatsNew": {
+      "nav": "Nyheter",
+      "title": "Nyheter",
+      "intro": "Anteckningarna för varje version och vad nightly-byggena innehåller hittills. Välj en version eller ta igen allt som kommit sedan ditt senaste besök.",
+      "search": "Sök i anteckningarna",
+      "channel": "Versioner att visa",
+      "stable": "Stabil",
+      "withNightlies": "Med nightlies",
+      "versions": "Versioner",
+      "since": "Sedan ditt senaste besök",
+      "nextVersion": "Nästa version",
+      "nightlyChip": "nightly",
+      "newChip": "ny",
+      "installedChip": "installerad",
+      "nightlyMeta": "I nightly-byggena, inte i en stabil version än.",
+      "olderVersions": "Äldre versioner på GitHub",
+      "afterUpdate": "Visa den här sidan efter en uppdatering",
+      "fullChangelog": "Fullständig ändringslogg på GitHub",
+      "loading": "Läser in anteckningarna…",
+      "failed": "Anteckningarna kunde inte läsas in. De finns också på GitHub.",
+      "retry": "Försök igen",
+      "noMatch": "Inget i anteckningarna matchar din sökning."
+    },
     "advanced": {
       "maintenanceTitle": "Uppsättning och underhåll",
       "fixAll": {

@@ -28,6 +28,11 @@ renamed in 3.9.0 and the history is kept under one file.
   your account, with their unlock dates, including the ones the EA app never records on this PC,
   such as Dead Space (2023). A game the EA app also shows keeps a single tile. The library follows
   the account on its own twice a day, and Import library fetches it at once.
+- **What's new, in Settings (#240).** Every stable version's notes, in your language, next to Help:
+  pick a version, search them, or catch up on everything since your last visit, and With nightlies
+  adds what the nightly builds carry so far. After an update to a new stable version the page opens
+  once on its own, so notes are not missed when updates install by themselves; a checkbox turns that
+  off.
 - **Remove several games at once.** Select them in the library with Ctrl+click or Shift+click, then
   right-click one and pick Remove from AW Next: the library reloads once for the whole selection
   instead of after every game. Settings > General still brings any of them back.

@@ -1803,6 +1803,29 @@
         "Ayarlar > Gelişmiş > Profil yedeği: Profili dışa aktar… ayarlarınızı, ön ayarlarınızı, temalarınızı, kapaklarınızı ve oynama sürenizi yeniden kurulum veya yeni bir bilgisayar için tek bir .awbackup dosyasında saklar. Oturum açma bilgileri kaydedilmez."
       ]
     },
+    "whatsNew": {
+      "nav": "Yenilikler",
+      "title": "Yenilikler",
+      "intro": "Her sürümün notları ve nightly derlemelerinin şimdiye kadar içerdikleri. Bir sürüm seçin veya son ziyaretten bu yana çıkan her şeye göz atın.",
+      "search": "Notlarda ara",
+      "channel": "Gösterilecek sürümler",
+      "stable": "Kararlı",
+      "withNightlies": "Nightly ile",
+      "versions": "Sürümler",
+      "since": "Son ziyaretten bu yana",
+      "nextVersion": "Sonraki sürüm",
+      "nightlyChip": "nightly",
+      "newChip": "yeni",
+      "installedChip": "yüklü",
+      "nightlyMeta": "Nightly derlemelerinde var, henüz kararlı bir sürümde yok.",
+      "olderVersions": "Eski sürümler GitHub’da",
+      "afterUpdate": "Güncellemeden sonra bu sayfayı göster",
+      "fullChangelog": "Tam değişiklik günlüğü GitHub’da",
+      "loading": "Notlar yükleniyor…",
+      "failed": "Notlar yüklenemedi. GitHub’da da var.",
+      "retry": "Tekrar dene",
+      "noMatch": "Notlarda aramayla eşleşen bir şey yok."
+    },
     "advanced": {
       "maintenanceTitle": "Kurulum ve bakım",
       "fixAll": {

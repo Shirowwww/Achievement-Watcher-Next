@@ -1803,6 +1803,29 @@
         "Beállítások > Speciális > Profilmentés: a „Profil exportálása…” a beállításait, előbeállításait, témáit, borítóit és játékidejét egyetlen .awbackup fájlba menti újratelepítéshez vagy új számítógéphez. A bejelentkezések nem kerülnek mentésre."
       ]
     },
+    "whatsNew": {
+      "nav": "Újdonságok",
+      "title": "Újdonságok",
+      "intro": "Minden verzió jegyzetei és az, amit a nightly buildek eddig tartalmaznak. Válassz egy verziót, vagy nézd át az utolsó látogatásod óta történteket.",
+      "search": "Keresés a jegyzetekben",
+      "channel": "Megjelenítendő verziók",
+      "stable": "Stabil",
+      "withNightlies": "Nightly buildekkel",
+      "versions": "Verziók",
+      "since": "Az utolsó látogatásod óta",
+      "nextVersion": "Következő verzió",
+      "nightlyChip": "nightly",
+      "newChip": "új",
+      "installedChip": "telepítve",
+      "nightlyMeta": "A nightly buildekben van, stabil kiadásban még nincs.",
+      "olderVersions": "Régebbi verziók a GitHubon",
+      "afterUpdate": "Az oldal megjelenítése frissítés után",
+      "fullChangelog": "Teljes változásnapló a GitHubon",
+      "loading": "Jegyzetek betöltése…",
+      "failed": "A jegyzeteket nem sikerült betölteni. A GitHubon is megtalálhatók.",
+      "retry": "Próbáld újra",
+      "noMatch": "Egyetlen jegyzet sem felel meg a keresésnek."
+    },
     "advanced": {
       "maintenanceTitle": "Beállítás és karbantartás",
       "fixAll": {
