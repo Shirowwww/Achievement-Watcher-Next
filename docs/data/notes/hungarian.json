@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Az Xbox 360 profilok, az Xbox konzoljátékai és az EA-fiókok behozzák a teljesítményeiket, a PS5- és PS3-portok megjelennek a listában, minden fióknak saját oldala van a Beállításokban, egy új Újdonságok oldal őrzi a jegyzeteket, a crackről a támogatott emulátorra váltás, az overlay és a képernyőképek pedig több gépen és játékban működnek."
+      "text": "Minden fiókod egy oldalon van, és maguktól frissen tartják a könyvtárad, az EA-játékok felkerülnek a listára, az Xbox konzoljátékaid is jöhetnek, egy új Újdonságok oldal pedig minden verzió jegyzeteit a saját nyelveden őrzi."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Xbox 360 profilok közvetlenül a konzolról (#205). A Beállítások > Konzolok és portok > Importálás Xbox 360-ról FTP-n keresztül átmásol egy profilt egy Aurorát futtató, módosított Xbox 360-ról, és minden teljesítményt tartalmazó játék megjelenik a feloldási dátumokkal, gamerscore-ral és képekkel."
-    },
-    {
-      "kind": "item",
-      "text": "Konzolon játszott Xbox-játékok. Állítsd az Xbox PC-t Birtokolt + konzolok értékre a Beállítások > Forrás alatt, és az Xbox-fiókod azokat a játékokat is behozza, amelyekkel Xbox 360-on, One-on vagy Series-en játszottál."
-    },
-    {
-      "kind": "item",
-      "text": "AnyPS5-tel készült PS5-portok, például az Astro's Playroom és az Astro Bot: a trófeáik a dátumaikkal együtt megjelennek, és játék közben értesítést kapsz róluk."
-    },
-    {
-      "kind": "item",
-      "text": "Minden fiók egy helyen: Beállítások > Fiókok. Steam, Epic, Xbox, PlayStation, EA, Rockstar és RetroAchievements, és minden könyvtár néhány óránként magától követi a fiókját. A PlayStation-munkamenet mostantól napok helyett hetekig tart."
+      "text": "Minden fiók egy helyen: Beállítások > Fiókok. A Steam, Epic, Xbox, PlayStation, EA, Rockstar és RetroAchievements egyetlen oldalról jelentkezik be, és minden könyvtár néhány óránként magától követi a fiókját. A PlayStation-munkamenet mostantól napok helyett hetekig tart."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "A frissítések már nem hagyják zárva az AW Nextet (#240). Egy sikertelen automatikus frissítés úgy nyitja újra az AW Nextet, ahogy volt, és szól erről. A kézzel telepített nightly többé nem cserélődik vissza a stabil kiadásra."
+    },
+    {
+      "kind": "item",
+      "text": "Konzolon játszott Xbox-játékok. Állítsd az Xbox PC-t Birtokolt + konzolok értékre a Beállítások > Forrás alatt, és az Xbox-fiókod azokat a játékokat is behozza, amelyekkel Xbox 360-on, One-on vagy Series-en játszottál."
+    },
+    {
+      "kind": "item",
+      "text": "AnyPS5-tel készült PS5-portok, például az Astro's Playroom és az Astro Bot: a trófeáik a dátumaikkal együtt megjelennek, és játék közben értesítést kapsz róluk."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360 profilok közvetlenül a konzolról (#205). A Beállítások > Konzolok és portok > Importálás Xbox 360-ról FTP-n keresztül átmásol egy profilt egy Aurorát futtató, módosított Xbox 360-ról, és minden teljesítményt tartalmazó játék megjelenik a feloldási dátumokkal, gamerscore-ral és képekkel."
     },
     {
       "kind": "item",

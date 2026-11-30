@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Xbox 360 -profiilit, Xbox-konsolipelit ja EA-tilit tuovat saavutuksensa mukaan, PS5- ja PS3-portit näkyvät listassa, jokaisella tilillä on oma sivunsa Asetuksissa, uusi Uutta-sivu pitää julkaisutiedot, ja vaihto crackista tuettuun emulaattoriin, peittokuva ja kuvakaappaukset toimivat useammilla koneilla ja peleillä."
+      "text": "Kaikki tilisi ovat nyt yhdellä sivulla ja pitävät kirjastosi ajan tasalla itse, EA-pelit tulevat listaan, myös Xbox-konsolipelisi voivat tulla mukaan, ja uusi Uutta-sivu pitää jokaisen version julkaisutiedot omalla kielelläsi."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Xbox 360 -profiilit suoraan konsolilta (#205). Asetukset > Konsolit ja portit > Tuo Xbox 360:lta kopioi profiilin modatulta Xbox 360:lta, jossa on Aurora, FTP:n kautta, ja jokainen saavutuksia sisältävä peli näkyy avauspäivineen, gamerscoreineen ja kuvineen."
-    },
-    {
-      "kind": "item",
-      "text": "Konsolilla pelatut Xbox-pelit. Aseta Xbox PC -asetukseksi Omistetut + konsolit kohdassa Asetukset > Lähteet, niin Xbox-tilisi tuo myös pelit, joita olet pelannut Xbox 360:llä, One:lla tai Series-konsolilla."
-    },
-    {
-      "kind": "item",
-      "text": "AnyPS5:llä tehdyt PS5-portit, kuten Astro's Playroom ja Astro Bot: niiden pokaalit näkyvät päivämäärineen ja ilmoitetaan pelatessasi."
-    },
-    {
-      "kind": "item",
-      "text": "Kaikki tilit yhdessä paikassa: Asetukset > Tilit. Steam, Epic, Xbox, PlayStation, EA, Rockstar ja RetroAchievements, ja jokainen kirjasto seuraa tiliään itse muutaman tunnin välein. PlayStation-istunto kestää nyt viikkoja päivien sijaan."
+      "text": "Kaikki tilit yhdessä paikassa: Asetukset > Tilit. Steam, Epic, Xbox, PlayStation, EA, Rockstar ja RetroAchievements kirjataan sisään yhdeltä sivulta, ja jokainen kirjasto seuraa tiliään itse muutaman tunnin välein. PlayStation-istunto kestää nyt viikkoja päivien sijaan."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Päivitykset eivät enää jätä AW Nextiä suljetuksi (#240). Epäonnistunut automaattinen päivitys avaa AW Nextin uudelleen entisellään ja kertoo siitä. Käsin asennettua nightlya ei enää vaihdeta takaisin vakaaseen julkaisuun."
+    },
+    {
+      "kind": "item",
+      "text": "Konsolilla pelatut Xbox-pelit. Aseta Xbox PC -asetukseksi Omistetut + konsolit kohdassa Asetukset > Lähteet, niin Xbox-tilisi tuo myös pelit, joita olet pelannut Xbox 360:llä, One:lla tai Series-konsolilla."
+    },
+    {
+      "kind": "item",
+      "text": "AnyPS5:llä tehdyt PS5-portit, kuten Astro's Playroom ja Astro Bot: niiden pokaalit näkyvät päivämäärineen ja ilmoitetaan pelatessasi."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360 -profiilit suoraan konsolilta (#205). Asetukset > Konsolit ja portit > Tuo Xbox 360:lta kopioi profiilin modatulta Xbox 360:lta, jossa on Aurora, FTP:n kautta, ja jokainen saavutuksia sisältävä peli näkyy avauspäivineen, gamerscoreineen ja kuvineen."
     },
     {
       "kind": "item",

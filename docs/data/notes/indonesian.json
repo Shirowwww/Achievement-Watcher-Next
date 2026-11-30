@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Profil Xbox 360, game konsol Xbox, dan akun EA membawa pencapaian mereka, port PS5 dan PS3 kini terdaftar, setiap akun punya halaman sendiri di Pengaturan, halaman baru Yang baru menyimpan catatan, dan peralihan dari crack ke emulator yang didukung, overlay, serta tangkapan layar berfungsi di lebih banyak PC dan game."
+      "text": "Semua akun Anda kini ada di satu halaman dan menjaga pustaka Anda tetap mutakhir dengan sendirinya, game EA masuk ke daftar, game konsol Xbox Anda bisa ikut juga, dan halaman baru Yang baru menyimpan catatan setiap versi dalam bahasa Anda."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Profil Xbox 360 langsung dari konsol (#205). Pengaturan > Konsol dan port > Impor dari Xbox 360 menyalin profil dari Xbox 360 yang dimodifikasi dengan Aurora, lewat FTP, dan setiap game dengan pencapaian akan tampil, lengkap dengan tanggal pembukaan, gamerscore, dan gambar."
-    },
-    {
-      "kind": "item",
-      "text": "Game Xbox yang dimainkan di konsol. Setel Xbox PC ke Dimiliki + konsol di Pengaturan > Sumber dan akun Xbox Anda juga membawa game yang pernah Anda mainkan di Xbox 360, One, atau Series."
-    },
-    {
-      "kind": "item",
-      "text": "Port PS5 yang dibuat dengan AnyPS5, seperti Astro's Playroom dan Astro Bot: trofi mereka terdaftar lengkap dengan tanggalnya dan diumumkan saat Anda bermain."
-    },
-    {
-      "kind": "item",
-      "text": "Semua akun di satu tempat: Pengaturan > Akun. Steam, Epic, Xbox, PlayStation, EA, Rockstar, dan RetroAchievements, dengan setiap pustaka mengikuti akunnya sendiri setiap beberapa jam. Sesi PlayStation kini bertahan berminggu-minggu, bukan berhari-hari."
+      "text": "Semua akun di satu tempat: Pengaturan > Akun. Steam, Epic, Xbox, PlayStation, EA, Rockstar, dan RetroAchievements masuk dari satu halaman, dengan setiap pustaka mengikuti akunnya sendiri setiap beberapa jam. Sesi PlayStation kini bertahan berminggu-minggu, bukan berhari-hari."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Pembaruan tidak lagi membiarkan AW Next tertutup (#240). Pembaruan otomatis yang gagal membuka kembali AW Next seperti semula dan memberi tahu Anda. Nightly yang dipasang manual tidak lagi diganti kembali dengan rilis stabil."
+    },
+    {
+      "kind": "item",
+      "text": "Game Xbox yang dimainkan di konsol. Setel Xbox PC ke Dimiliki + konsol di Pengaturan > Sumber dan akun Xbox Anda juga membawa game yang pernah Anda mainkan di Xbox 360, One, atau Series."
+    },
+    {
+      "kind": "item",
+      "text": "Port PS5 yang dibuat dengan AnyPS5, seperti Astro's Playroom dan Astro Bot: trofi mereka terdaftar lengkap dengan tanggalnya dan diumumkan saat Anda bermain."
+    },
+    {
+      "kind": "item",
+      "text": "Profil Xbox 360 langsung dari konsol (#205). Pengaturan > Konsol dan port > Impor dari Xbox 360 menyalin profil dari Xbox 360 yang dimodifikasi dengan Aurora, lewat FTP, dan setiap game dengan pencapaian akan tampil, lengkap dengan tanggal pembukaan, gamerscore, dan gambar."
     },
     {
       "kind": "item",

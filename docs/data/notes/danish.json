@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Xbox 360-profiler, Xbox-konsolspil og EA-konti henter deres præstationer ind, PS5- og PS3-ports vises på listen, hver konto har sin egen side i Indstillinger, en ny side Nyheder gemmer noterne, og skiftet fra en crack til den understøttede emulator, overlayet og skærmbillederne virker på flere pc'er og spil."
+      "text": "Alle dine konti bor nu på én side og holder dit bibliotek opdateret af sig selv, EA-spil kommer med på listen, dine Xbox-konsolspil kan komme med, og en ny side Nyheder gemmer noterne for hver version på dit sprog."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Xbox 360-profiler direkte fra konsollen (#205). Indstillinger > Konsoller og ports > Importér fra en Xbox 360 kopierer en profil fra en modificeret Xbox 360 med Aurora via FTP, og alle spil med præstationer vises, med oplåsningsdatoer, gamerscore og billeder."
-    },
-    {
-      "kind": "item",
-      "text": "Xbox-spil spillet på en konsol. Sæt Xbox PC til Ejede + konsoller under Indstillinger > Kilder, så henter din Xbox-konto også de spil, du har spillet på en Xbox 360, One eller Series."
-    },
-    {
-      "kind": "item",
-      "text": "PS5-ports lavet med AnyPS5, som Astro's Playroom og Astro Bot: deres trofæer vises med datoer og meldes, mens du spiller."
-    },
-    {
-      "kind": "item",
-      "text": "Alle konti ét sted: Indstillinger > Konti. Steam, Epic, Xbox, PlayStation, EA, Rockstar og RetroAchievements, og hvert bibliotek følger selv sin konto med nogle timers mellemrum. PlayStation-sessionen holder nu i uger i stedet for dage."
+      "text": "Alle konti ét sted: Indstillinger > Konti. Steam, Epic, Xbox, PlayStation, EA, Rockstar og RetroAchievements logger ind fra én side, og hvert bibliotek følger selv sin konto med nogle timers mellemrum. PlayStation-sessionen holder nu i uger i stedet for dage."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Opdateringer efterlader ikke længere AW Next lukket (#240). En mislykket automatisk opdatering genåbner AW Next, som det var, og siger det. En nightly installeret i hånden bliver ikke længere byttet tilbage til den stabile udgave."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-spil spillet på en konsol. Sæt Xbox PC til Ejede + konsoller under Indstillinger > Kilder, så henter din Xbox-konto også de spil, du har spillet på en Xbox 360, One eller Series."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-ports lavet med AnyPS5, som Astro's Playroom og Astro Bot: deres trofæer vises med datoer og meldes, mens du spiller."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360-profiler direkte fra konsollen (#205). Indstillinger > Konsoller og ports > Importér fra en Xbox 360 kopierer en profil fra en modificeret Xbox 360 med Aurora via FTP, og alle spil med præstationer vises, med oplåsningsdatoer, gamerscore og billeder."
     },
     {
       "kind": "item",

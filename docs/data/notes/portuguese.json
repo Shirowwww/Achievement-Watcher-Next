@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Os perfis do Xbox 360, os jogos de Xbox de consola e as contas EA trazem as suas proezas, os ports de PS5 e PS3 entram na lista, cada conta tem a sua própria página em Definições, uma nova página Novidades guarda as notas, e a troca de um crack pelo emulador suportado, o overlay e as capturas de ecrã funcionam em mais PCs e jogos."
+      "text": "Todas as tuas contas vivem agora numa só página e mantêm a biblioteca atualizada sozinhas, os jogos da EA entram na lista, os teus jogos de Xbox de consola também podem vir, e uma nova página Novidades guarda as notas de todas as versões no teu idioma."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Perfis do Xbox 360 diretamente da consola (#205). Definições > Consolas e ports > Importar de uma Xbox 360 copia um perfil de uma Xbox 360 modificada com Aurora, por FTP, e todo o jogo com proezas aparece, com datas de desbloqueio, gamerscore e imagens."
-    },
-    {
-      "kind": "item",
-      "text": "Jogos de Xbox jogados numa consola. Define Xbox PC como Na biblioteca + consolas em Definições > Fonte e a tua conta Xbox traz também os jogos que jogaste numa Xbox 360, One ou Series."
-    },
-    {
-      "kind": "item",
-      "text": "Ports de PS5 feitos com o AnyPS5, como Astro's Playroom e Astro Bot: os seus troféus são listados com as datas e anunciados enquanto jogas."
-    },
-    {
-      "kind": "item",
-      "text": "Todas as contas num só sítio: Definições > Contas. Steam, Epic, Xbox, PlayStation, EA, Rockstar e RetroAchievements, e cada biblioteca acompanha sozinha a sua conta de poucas em poucas horas. A sessão da PlayStation passa a durar semanas em vez de dias."
+      "text": "Todas as contas num só sítio: Definições > Contas. Steam, Epic, Xbox, PlayStation, EA, Rockstar e RetroAchievements iniciam sessão a partir de uma única página, e cada biblioteca acompanha sozinha a sua conta de poucas em poucas horas. A sessão da PlayStation passa a durar semanas em vez de dias."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "As atualizações já não deixam o AW Next fechado (#240). Uma atualização automática que falha reabre o AW Next como estava e avisa. Uma nightly instalada à mão já não é trocada de volta pela versão estável."
+    },
+    {
+      "kind": "item",
+      "text": "Jogos de Xbox jogados numa consola. Define Xbox PC como Na biblioteca + consolas em Definições > Fonte e a tua conta Xbox traz também os jogos que jogaste numa Xbox 360, One ou Series."
+    },
+    {
+      "kind": "item",
+      "text": "Ports de PS5 feitos com o AnyPS5, como Astro's Playroom e Astro Bot: os seus troféus são listados com as datas e anunciados enquanto jogas."
+    },
+    {
+      "kind": "item",
+      "text": "Perfis do Xbox 360 diretamente da consola (#205). Definições > Consolas e ports > Importar de uma Xbox 360 copia um perfil de uma Xbox 360 modificada com Aurora, por FTP, e todo o jogo com proezas aparece, com datas de desbloqueio, gamerscore e imagens."
     },
     {
       "kind": "item",

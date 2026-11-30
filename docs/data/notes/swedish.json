@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Xbox 360-profiler, Xbox-konsolspel och EA-konton tar med sina prestationer, PS5- och PS3-portar listas, varje konto har en egen sida i Inställningar, en ny sida Nyheter håller anteckningarna, och bytet från en crack till den stödda emulatorn, overlayen och skärmbilderna fungerar på fler datorer och spel."
+      "text": "Alla dina konton finns nu på en enda sida och håller ditt bibliotek uppdaterat av sig själva, EA-spel kommer med i listan, dina Xbox-konsolspel kan följa med, och en ny sida Nyheter håller anteckningarna för varje version på ditt språk."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Xbox 360-profiler direkt från konsolen (#205). Inställningar > Konsoller och portar > Importera från en Xbox 360 kopierar en profil från en modifierad Xbox 360 med Aurora via FTP, och varje spel med prestationer visas, med upplåsningsdatum, gamerscore och bilder."
-    },
-    {
-      "kind": "item",
-      "text": "Xbox-spel som spelats på konsol. Ställ in Xbox PC på Ägda + konsoler under Inställningar > Källor, så tar ditt Xbox-konto också med spelen du har spelat på en Xbox 360, One eller Series."
-    },
-    {
-      "kind": "item",
-      "text": "PS5-portar gjorda med AnyPS5, som Astro's Playroom och Astro Bot: deras troféer listas med datum och aviseras medan du spelar."
-    },
-    {
-      "kind": "item",
-      "text": "Alla konton på ett ställe: Inställningar > Konton. Steam, Epic, Xbox, PlayStation, EA, Rockstar och RetroAchievements, och varje bibliotek följer själv sitt konto med några timmars mellanrum. PlayStation-sessionen håller nu i veckor i stället för dagar."
+      "text": "Alla konton på ett ställe: Inställningar > Konton. Steam, Epic, Xbox, PlayStation, EA, Rockstar och RetroAchievements loggar in från en enda sida, och varje bibliotek följer själv sitt konto med några timmars mellanrum. PlayStation-sessionen håller nu i veckor i stället för dagar."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Uppdateringar lämnar inte längre AW Next stängt (#240). En misslyckad automatisk uppdatering öppnar AW Next igen som det var och säger till. En nightly som installerats för hand byts inte längre tillbaka mot den stabila utgåvan."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-spel som spelats på konsol. Ställ in Xbox PC på Ägda + konsoler under Inställningar > Källor, så tar ditt Xbox-konto också med spelen du har spelat på en Xbox 360, One eller Series."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-portar gjorda med AnyPS5, som Astro's Playroom och Astro Bot: deras troféer listas med datum och aviseras medan du spelar."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360-profiler direkt från konsolen (#205). Inställningar > Konsoller och portar > Importera från en Xbox 360 kopierar en profil från en modifierad Xbox 360 med Aurora via FTP, och varje spel med prestationer visas, med upplåsningsdatum, gamerscore och bilder."
     },
     {
       "kind": "item",

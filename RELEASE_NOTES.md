@@ -1,16 +1,16 @@
 # Achievement Watcher Next 3.12.9
 
-Xbox 360 profiles, Xbox console games and EA accounts bring their achievements in, PS5 and PS3 ports are listed, every account has its own page in Settings, a new What's new page keeps the notes, and the switch from a crack to the supported emulator, the overlay and the screenshots work on more PCs and games.
+All your accounts now live on one page and keep your library up to date on their own, EA games join the list, your Xbox console games can come along too, and a new What's new page keeps every version's notes in your language.
 
 ## Highlights
 
-- **Xbox 360 profiles straight off the console (#205).** **Settings > Consoles & ports > Import from an Xbox 360** copies a profile off a modded Xbox 360 running Aurora, over FTP, and every game with achievements shows, with unlock dates, gamerscore and pictures.
-- **Xbox games played on a console.** Set Xbox PC to **Owned + consoles** in Settings > Sources and your Xbox account also brings the games you played on an Xbox 360, One or Series.
-- **PS5 ports made with AnyPS5**, such as Astro's Playroom and Astro Bot: their trophies are listed with their dates and announced as you play.
-- **Every account in one place: Settings > Accounts.** Steam, Epic, Xbox, PlayStation, EA, Rockstar and RetroAchievements, each library following its account on its own every few hours. The PlayStation session now lasts weeks instead of days.
+- **Every account in one place: Settings > Accounts.** Steam, Epic, Xbox, PlayStation, EA, Rockstar and RetroAchievements sign in from one page, and each library follows its account on its own every few hours. The PlayStation session now lasts weeks instead of days.
 - **EA account sign-in.** Imports the achievements of your EA games, and every game installed through the EA app is listed and announced as you play.
 - **What's new, in Settings (#240).** Every stable version's notes in your language, searchable, and a catch-up since your last visit.
 - **Updates no longer leave AW Next closed (#240).** A failed automatic update reopens AW Next as it was and says so. A nightly installed by hand is no longer swapped back for the stable release.
+- **Xbox games played on a console.** Set Xbox PC to **Owned + consoles** in Settings > Sources and your Xbox account also brings the games you played on an Xbox 360, One or Series.
+- **PS5 ports made with AnyPS5**, such as Astro's Playroom and Astro Bot: their trophies are listed with their dates and announced as you play.
+- **Xbox 360 profiles straight off the console (#205).** **Settings > Consoles & ports > Import from an Xbox 360** copies a profile off a modded Xbox 360 running Aurora, over FTP, and every game with achievements shows, with unlock dates, gamerscore and pictures.
 - **Switching a crack to the supported emulator works on more games**, such as D4: Dark Dreams Don't Die, and Undo puts the folder back as it was.
 - **Game Health reads a game's setup correctly**, and achievement unlocks kept on your Xbox account or in OnlineFix's stats arrive on their own (#231).
 - **The in-game overlay opens where you can see it**, at every zoom, over borderless games, with any keyboard layout.

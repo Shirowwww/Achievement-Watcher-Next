@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Xbox 360 profilleri, Xbox konsol oyunları ve EA hesapları başarımlarını getiriyor, PS5 ve PS3 portları listeleniyor, her hesabın Ayarlar içinde kendi sayfası var, yeni bir Yenilikler sayfası notları tutuyor ve bir crack'ten desteklenen emülatöre geçiş, yer paylaşımı ve ekran görüntüleri daha fazla bilgisayarda ve oyunda çalışıyor."
+      "text": "Tüm hesaplarınız artık tek bir sayfada ve kitaplığınızı kendi kendine güncel tutuyor, EA oyunları listeye katılıyor, Xbox konsol oyunlarınız da gelebiliyor ve yeni bir Yenilikler sayfası her sürümün notlarını kendi dilinizde tutuyor."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Doğrudan konsoldan Xbox 360 profilleri (#205). Ayarlar > Konsollar ve portlar > Xbox 360’tan içe aktar, Aurora çalıştıran modlu bir Xbox 360'tan profili FTP üzerinden kopyalar; başarımı olan her oyun kilit açma tarihleri, gamerscore ve resimlerle birlikte görünür."
-    },
-    {
-      "kind": "item",
-      "text": "Konsolda oynanan Xbox oyunları. Ayarlar > Kaynak içinde Xbox PC'yi Sahip olunan + konsollar olarak ayarlayın; Xbox hesabınız Xbox 360, One veya Series'te oynadığınız oyunları da getirir."
-    },
-    {
-      "kind": "item",
-      "text": "AnyPS5 ile yapılan PS5 portları, örneğin Astro's Playroom ve Astro Bot: kupaları tarihleriyle listelenir ve siz oynarken duyurulur."
-    },
-    {
-      "kind": "item",
-      "text": "Tüm hesaplar tek yerde: Ayarlar > Hesaplar. Steam, Epic, Xbox, PlayStation, EA, Rockstar ve RetroAchievements; her kitaplık hesabını birkaç saatte bir kendi başına izler. PlayStation oturumu artık günler yerine haftalar sürüyor."
+      "text": "Tüm hesaplar tek yerde: Ayarlar > Hesaplar. Steam, Epic, Xbox, PlayStation, EA, Rockstar ve RetroAchievements tek bir sayfadan oturum açar; her kitaplık hesabını birkaç saatte bir kendi başına izler. PlayStation oturumu artık günler yerine haftalar sürüyor."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Güncellemeler artık AW Next'i kapalı bırakmıyor (#240). Başarısız bir otomatik güncelleme AW Next'i eskisi gibi yeniden açar ve bunu söyler. Elle kurulan bir nightly artık kararlı sürümle değiştirilmiyor."
+    },
+    {
+      "kind": "item",
+      "text": "Konsolda oynanan Xbox oyunları. Ayarlar > Kaynak içinde Xbox PC'yi Sahip olunan + konsollar olarak ayarlayın; Xbox hesabınız Xbox 360, One veya Series'te oynadığınız oyunları da getirir."
+    },
+    {
+      "kind": "item",
+      "text": "AnyPS5 ile yapılan PS5 portları, örneğin Astro's Playroom ve Astro Bot: kupaları tarihleriyle listelenir ve siz oynarken duyurulur."
+    },
+    {
+      "kind": "item",
+      "text": "Doğrudan konsoldan Xbox 360 profilleri (#205). Ayarlar > Konsollar ve portlar > Xbox 360’tan içe aktar, Aurora çalıştıran modlu bir Xbox 360'tan profili FTP üzerinden kopyalar; başarımı olan her oyun kilit açma tarihleri, gamerscore ve resimlerle birlikte görünür."
     },
     {
       "kind": "item",

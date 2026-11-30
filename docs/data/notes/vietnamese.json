@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Hồ sơ Xbox 360, game console Xbox và tài khoản EA mang thành tựu của chúng vào, các bản port PS5 và PS3 được liệt kê, mỗi tài khoản có trang riêng trong Cài đặt, trang mới Có gì mới giữ các ghi chú, và việc chuyển từ crack sang trình giả lập được hỗ trợ, lớp phủ cùng ảnh chụp màn hình hoạt động trên nhiều PC và game hơn."
+      "text": "Mọi tài khoản của bạn giờ nằm trên một trang và tự giữ thư viện luôn cập nhật, game EA có mặt trong danh sách, game Xbox chơi trên console của bạn cũng có thể mang theo, và trang mới Có gì mới giữ ghi chú của mọi phiên bản bằng ngôn ngữ của bạn."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Hồ sơ Xbox 360 lấy thẳng từ máy console (#205). Cài đặt > Console và bản port > Nhập từ Xbox 360 sao chép hồ sơ từ một Xbox 360 đã mod chạy Aurora, qua FTP, và mọi game có thành tựu đều hiện ra, kèm ngày mở khóa, gamerscore và hình ảnh."
-    },
-    {
-      "kind": "item",
-      "text": "Game Xbox đã chơi trên máy console. Đặt Xbox PC thành Đang sở hữu + máy console trong Cài đặt > Nguồn và tài khoản Xbox của bạn cũng mang về các game bạn đã chơi trên Xbox 360, One hoặc Series."
-    },
-    {
-      "kind": "item",
-      "text": "Các bản port PS5 làm bằng AnyPS5, như Astro's Playroom và Astro Bot: cúp của chúng được liệt kê cùng ngày tháng và thông báo khi bạn chơi."
-    },
-    {
-      "kind": "item",
-      "text": "Mọi tài khoản ở một nơi: Cài đặt > Tài khoản. Steam, Epic, Xbox, PlayStation, EA, Rockstar và RetroAchievements, mỗi thư viện tự theo dõi tài khoản của nó vài giờ một lần. Phiên PlayStation giờ kéo dài hàng tuần thay vì vài ngày."
+      "text": "Mọi tài khoản ở một nơi: Cài đặt > Tài khoản. Steam, Epic, Xbox, PlayStation, EA, Rockstar và RetroAchievements đăng nhập từ một trang, mỗi thư viện tự theo dõi tài khoản của nó vài giờ một lần. Phiên PlayStation giờ kéo dài hàng tuần thay vì vài ngày."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Cập nhật không còn để AW Next đóng nữa (#240). Một bản cập nhật tự động thất bại sẽ mở lại AW Next như cũ và báo cho bạn biết. Bản nightly cài thủ công không còn bị đổi ngược về bản ổn định."
+    },
+    {
+      "kind": "item",
+      "text": "Game Xbox đã chơi trên máy console. Đặt Xbox PC thành Đang sở hữu + máy console trong Cài đặt > Nguồn và tài khoản Xbox của bạn cũng mang về các game bạn đã chơi trên Xbox 360, One hoặc Series."
+    },
+    {
+      "kind": "item",
+      "text": "Các bản port PS5 làm bằng AnyPS5, như Astro's Playroom và Astro Bot: cúp của chúng được liệt kê cùng ngày tháng và thông báo khi bạn chơi."
+    },
+    {
+      "kind": "item",
+      "text": "Hồ sơ Xbox 360 lấy thẳng từ máy console (#205). Cài đặt > Console và bản port > Nhập từ Xbox 360 sao chép hồ sơ từ một Xbox 360 đã mod chạy Aurora, qua FTP, và mọi game có thành tựu đều hiện ra, kèm ngày mở khóa, gamerscore và hình ảnh."
     },
     {
       "kind": "item",

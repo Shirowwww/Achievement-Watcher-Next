@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Xbox 360-profielen, Xbox-consolegames en EA-accounts brengen hun prestaties binnen, PS5- en PS3-ports staan in de lijst, elk account heeft een eigen pagina in Instellingen, een nieuwe pagina Wat is nieuw bewaart de notities, en de overstap van een crack naar de ondersteunde emulator, de overlay en de screenshots werken op meer pc's en games."
+      "text": "Al je accounts staan nu op één pagina en houden je bibliotheek zelf bij, EA-games komen in de lijst, je Xbox-consolegames kunnen ook mee, en een nieuwe pagina Wat is nieuw bewaart de notities van elke versie in je eigen taal."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Xbox 360-profielen rechtstreeks van de console (#205). Instellingen > Consoles en ports > Importeren vanaf een Xbox 360 kopieert een profiel van een gemodde Xbox 360 met Aurora via FTP, en elke game met prestaties verschijnt, met ontgrendeldatums, gamerscore en afbeeldingen."
-    },
-    {
-      "kind": "item",
-      "text": "Xbox-games die je op een console hebt gespeeld. Zet Xbox PC op In bezit + consoles onder Instellingen > Bronnen en je Xbox-account brengt ook de games mee die je op een Xbox 360, One of Series hebt gespeeld."
-    },
-    {
-      "kind": "item",
-      "text": "PS5-ports gemaakt met AnyPS5, zoals Astro's Playroom en Astro Bot: hun trofeeën staan in de lijst met hun datums en worden aangekondigd terwijl je speelt."
-    },
-    {
-      "kind": "item",
-      "text": "Alle accounts op één plek: Instellingen > Accounts. Steam, Epic, Xbox, PlayStation, EA, Rockstar en RetroAchievements, waarbij elke bibliotheek zijn account om de paar uur zelf volgt. De PlayStation-sessie duurt nu weken in plaats van dagen."
+      "text": "Alle accounts op één plek: Instellingen > Accounts. Steam, Epic, Xbox, PlayStation, EA, Rockstar en RetroAchievements log je in vanaf één pagina, en elke bibliotheek volgt zijn account om de paar uur zelf. De PlayStation-sessie duurt nu weken in plaats van dagen."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Updates laten AW Next niet meer gesloten achter (#240). Een mislukte automatische update opent AW Next weer zoals het was en meldt dat. Een met de hand geïnstalleerde nightly wordt niet meer teruggezet naar de stabiele release."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-games die je op een console hebt gespeeld. Zet Xbox PC op In bezit + consoles onder Instellingen > Bronnen en je Xbox-account brengt ook de games mee die je op een Xbox 360, One of Series hebt gespeeld."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-ports gemaakt met AnyPS5, zoals Astro's Playroom en Astro Bot: hun trofeeën staan in de lijst met hun datums en worden aangekondigd terwijl je speelt."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360-profielen rechtstreeks van de console (#205). Instellingen > Consoles en ports > Importeren vanaf een Xbox 360 kopieert een profiel van een gemodde Xbox 360 met Aurora via FTP, en elke game met prestaties verschijnt, met ontgrendeldatums, gamerscore en afbeeldingen."
     },
     {
       "kind": "item",

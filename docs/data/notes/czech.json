@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Profily Xbox 360, hry z konzolí Xbox a účty EA přinášejí své úspěchy, porty PS5 a PS3 se zobrazují v seznamu, každý účet má v Nastavení vlastní stránku, nová stránka Novinky uchovává poznámky a přechod z cracku na podporovaný emulátor, overlay i snímky obrazovky fungují na více počítačích a hrách."
+      "text": "Všechny vaše účty nyní žijí na jedné stránce a udržují knihovnu aktuální samy, hry z EA přibývají v seznamu, k nim mohou přibýt i vaše hry z konzolí Xbox a nová stránka Novinky uchovává poznámky ke všem verzím ve vašem jazyce."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Profily Xbox 360 přímo z konzole (#205). Nastavení > Konzole a porty > Import z Xboxu 360 zkopíruje profil z modifikované konzole Xbox 360 se systémem Aurora přes FTP a zobrazí se každá hra s úspěchy, s daty odemčení, gamerscore a obrázky."
-    },
-    {
-      "kind": "item",
-      "text": "Hry Xbox hrané na konzoli. Nastavte Xbox PC na Vlastněné + konzole v Nastavení > Zdroj a váš účet Xbox přinese také hry, které jste hráli na Xboxu 360, One nebo Series."
-    },
-    {
-      "kind": "item",
-      "text": "Porty PS5 vytvořené pomocí AnyPS5, například Astro's Playroom a Astro Bot: jejich trofeje se zobrazují s daty a oznamují se při hraní."
-    },
-    {
-      "kind": "item",
-      "text": "Všechny účty na jednom místě: Nastavení > Účty. Steam, Epic, Xbox, PlayStation, EA, Rockstar a RetroAchievements, přičemž každá knihovna sleduje svůj účet sama každých pár hodin. Relace PlayStation nyní vydrží týdny místo dnů."
+      "text": "Všechny účty na jednom místě: Nastavení > Účty. Steam, Epic, Xbox, PlayStation, EA, Rockstar a RetroAchievements se přihlašují z jedné stránky a každá knihovna sleduje svůj účet sama každých pár hodin. Relace PlayStation nyní vydrží týdny místo dnů."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Aktualizace už nenechávají AW Next zavřený (#240). Neúspěšná automatická aktualizace znovu otevře AW Next tak, jak byl, a řekne to. Nightly nainstalovaná ručně se už nevrací zpět na stabilní vydání."
+    },
+    {
+      "kind": "item",
+      "text": "Hry Xbox hrané na konzoli. Nastavte Xbox PC na Vlastněné + konzole v Nastavení > Zdroj a váš účet Xbox přinese také hry, které jste hráli na Xboxu 360, One nebo Series."
+    },
+    {
+      "kind": "item",
+      "text": "Porty PS5 vytvořené pomocí AnyPS5, například Astro's Playroom a Astro Bot: jejich trofeje se zobrazují s daty a oznamují se při hraní."
+    },
+    {
+      "kind": "item",
+      "text": "Profily Xbox 360 přímo z konzole (#205). Nastavení > Konzole a porty > Import z Xboxu 360 zkopíruje profil z modifikované konzole Xbox 360 se systémem Aurora přes FTP a zobrazí se každá hra s úspěchy, s daty odemčení, gamerscore a obrázky."
     },
     {
       "kind": "item",

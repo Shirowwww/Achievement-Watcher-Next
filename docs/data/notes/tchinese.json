@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Xbox 360 設定檔、Xbox 主機遊戲和 EA 帳戶會帶來各自的成就，PS5 和 PS3 移植版會出現在清單中，每個帳號在設定裡都有獨立頁面，全新的「新功能」頁面保存說明，而從破解版切換到受支援的模擬器、內嵌介面和螢幕截圖也能在更多電腦和遊戲上正常運作。"
+      "text": "你的所有帳號現在都集中在一個頁面，並會自行保持遊戲庫為最新，EA 遊戲加入清單，你的 Xbox 主機遊戲也能一併帶來，全新的「新功能」頁面則用你的語言保存每個版本的說明。"
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "直接取自主機的 Xbox 360 設定檔（#205）。設定 > 主機與移植版 > 從 Xbox 360 匯入 會透過 FTP 從執行 Aurora 的改裝 Xbox 360 複製設定檔，每個有成就的遊戲都會顯示，並附帶解鎖日期、遊戲得分和圖片。"
-    },
-    {
-      "kind": "item",
-      "text": "在主機上玩過的 Xbox 遊戲。在 設定 > 來源 中把 Xbox PC 設為 已擁有 + 主機，你的 Xbox 帳戶還會帶來你在 Xbox 360、One 或 Series 上玩過的遊戲。"
-    },
-    {
-      "kind": "item",
-      "text": "用 AnyPS5 製作的 PS5 移植版，例如 Astro's Playroom 和 Astro Bot：它們的獎盃會連同日期一起列出，並在你遊玩時發出通知。"
-    },
-    {
-      "kind": "item",
-      "text": "所有帳號集中在一處：設定 > 帳號。Steam、Epic、Xbox、PlayStation、EA、Rockstar 和 RetroAchievements，每個遊戲庫每隔幾小時會自行跟隨其帳號。PlayStation 工作階段現在可持續數週，而不是幾天。"
+      "text": "所有帳號集中在一處：設定 > 帳號。Steam、Epic、Xbox、PlayStation、EA、Rockstar 和 RetroAchievements 在同一個頁面登入，每個遊戲庫每隔幾小時會自行跟隨其帳號。PlayStation 工作階段現在可持續數週，而不是幾天。"
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "更新不再讓 AW Next 維持關閉狀態（#240）。自動更新失敗後，AW Next 會照原樣重新開啟並告知你。手動安裝的 nightly 版本也不再被換回穩定版。"
+    },
+    {
+      "kind": "item",
+      "text": "在主機上玩過的 Xbox 遊戲。在 設定 > 來源 中把 Xbox PC 設為 已擁有 + 主機，你的 Xbox 帳戶還會帶來你在 Xbox 360、One 或 Series 上玩過的遊戲。"
+    },
+    {
+      "kind": "item",
+      "text": "用 AnyPS5 製作的 PS5 移植版，例如 Astro's Playroom 和 Astro Bot：它們的獎盃會連同日期一起列出，並在你遊玩時發出通知。"
+    },
+    {
+      "kind": "item",
+      "text": "直接取自主機的 Xbox 360 設定檔（#205）。設定 > 主機與移植版 > 從 Xbox 360 匯入 會透過 FTP 從執行 Aurora 的改裝 Xbox 360 複製設定檔，每個有成就的遊戲都會顯示，並附帶解鎖日期、遊戲得分和圖片。"
     },
     {
       "kind": "item",

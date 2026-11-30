@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "Xbox-360-Profile, Xbox-Konsolenspiele und EA-Konten bringen ihre Erfolge mit, PS5- und PS3-Portierungen werden aufgelistet, jedes Konto hat in den Einstellungen eine eigene Seite, eine neue Seite Neuigkeiten hält die Hinweise bereit, und der Wechsel von einem Crack zum unterstützten Emulator, das Overlay und die Screenshots funktionieren auf mehr PCs und Spielen."
+      "text": "Alle deine Konten leben jetzt auf einer Seite und halten deine Bibliothek von selbst aktuell, EA-Spiele kommen in die Liste, deine Xbox-Konsolenspiele können mitkommen, und eine neue Seite Neuigkeiten hält die Hinweise jeder Version in deiner Sprache bereit."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Xbox-360-Profile direkt von der Konsole (#205). Einstellungen > Konsolen und Ports > Von einer Xbox 360 importieren kopiert ein Profil von einer modifizierten Xbox 360 mit Aurora per FTP, und jedes Spiel mit Erfolgen erscheint, mit Freischaltdaten, Gamerscore und Bildern."
-    },
-    {
-      "kind": "item",
-      "text": "Xbox-Spiele, die auf einer Konsole gespielt wurden. Stelle Xbox PC in Einstellungen > Quelle auf Im Besitz + Konsolen, und dein Xbox-Konto bringt auch die Spiele mit, die du auf einer Xbox 360, One oder Series gespielt hast."
-    },
-    {
-      "kind": "item",
-      "text": "PS5-Portierungen, die mit AnyPS5 gemacht wurden, etwa Astro's Playroom und Astro Bot: Ihre Trophäen werden mit Datum aufgelistet und beim Spielen gemeldet."
-    },
-    {
-      "kind": "item",
-      "text": "Alle Konten an einem Ort: Einstellungen > Konten. Steam, Epic, Xbox, PlayStation, EA, Rockstar und RetroAchievements, wobei jede Bibliothek ihrem Konto alle paar Stunden von selbst folgt. Die PlayStation-Sitzung hält jetzt Wochen statt Tage."
+      "text": "Alle Konten an einem Ort: Einstellungen > Konten. Steam, Epic, Xbox, PlayStation, EA, Rockstar und RetroAchievements melden sich von einer Seite aus an, und jede Bibliothek folgt ihrem Konto alle paar Stunden von selbst. Die PlayStation-Sitzung hält jetzt Wochen statt Tage."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Updates lassen AW Next nicht mehr geschlossen zurück (#240). Ein fehlgeschlagenes automatisches Update öffnet AW Next wie zuvor wieder und sagt Bescheid. Ein von Hand installiertes Nightly wird nicht mehr gegen die stabile Version getauscht."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-Spiele, die auf einer Konsole gespielt wurden. Stelle Xbox PC in Einstellungen > Quelle auf Im Besitz + Konsolen, und dein Xbox-Konto bringt auch die Spiele mit, die du auf einer Xbox 360, One oder Series gespielt hast."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-Portierungen, die mit AnyPS5 gemacht wurden, etwa Astro's Playroom und Astro Bot: Ihre Trophäen werden mit Datum aufgelistet und beim Spielen gemeldet."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-360-Profile direkt von der Konsole (#205). Einstellungen > Konsolen und Ports > Von einer Xbox 360 importieren kopiert ein Profil von einer modifizierten Xbox 360 mit Aurora per FTP, und jedes Spiel mit Erfolgen erscheint, mit Freischaltdaten, Gamerscore und Bildern."
     },
     {
       "kind": "item",

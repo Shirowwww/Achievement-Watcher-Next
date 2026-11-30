@@ -2,7 +2,7 @@
   "3.12.9": [
     {
       "kind": "text",
-      "text": "I profili Xbox 360, i giochi Xbox da console e gli account EA portano i loro successi, i port PS5 e PS3 vengono elencati, ogni account ha la sua pagina nelle Impostazioni, una nuova pagina Novità conserva le note, e il passaggio da un crack all'emulatore supportato, l'overlay e gli screenshot funzionano su più PC e giochi."
+      "text": "Tutti i tuoi account ora stanno in una sola pagina e tengono aggiornata la libreria da soli, i giochi EA entrano nell'elenco, anche i tuoi giochi Xbox da console possono unirsi, e una nuova pagina Novità conserva le note di ogni versione nella tua lingua."
     },
     {
       "kind": "heading",
@@ -10,19 +10,7 @@
     },
     {
       "kind": "item",
-      "text": "Profili Xbox 360 direttamente dalla console (#205). Impostazioni > Console e porting > Importa da una Xbox 360 copia un profilo da una Xbox 360 modificata con Aurora, via FTP, e ogni gioco con successi compare, con date di sblocco, gamerscore e immagini."
-    },
-    {
-      "kind": "item",
-      "text": "Giochi Xbox giocati su console. Imposta Xbox PC su Posseduti + console in Impostazioni > Sorgente e il tuo account Xbox porta anche i giochi che hai giocato su una Xbox 360, One o Series."
-    },
-    {
-      "kind": "item",
-      "text": "Port PS5 realizzati con AnyPS5, come Astro's Playroom e Astro Bot: i loro trofei vengono elencati con le date e annunciati mentre giochi."
-    },
-    {
-      "kind": "item",
-      "text": "Tutti gli account in un posto solo: Impostazioni > Account. Steam, Epic, Xbox, PlayStation, EA, Rockstar e RetroAchievements, con ogni libreria che segue da sola il proprio account ogni poche ore. La sessione PlayStation ora dura settimane invece di giorni."
+      "text": "Tutti gli account in un posto solo: Impostazioni > Account. Steam, Epic, Xbox, PlayStation, EA, Rockstar e RetroAchievements accedono da un'unica pagina, e ogni libreria segue da sola il proprio account ogni poche ore. La sessione PlayStation ora dura settimane invece di giorni."
     },
     {
       "kind": "item",
@@ -35,6 +23,18 @@
     {
       "kind": "item",
       "text": "Gli aggiornamenti non lasciano più AW Next chiuso (#240). Un aggiornamento automatico fallito riapre AW Next com'era e lo segnala. Una nightly installata a mano non viene più sostituita dalla versione stabile."
+    },
+    {
+      "kind": "item",
+      "text": "Giochi Xbox giocati su console. Imposta Xbox PC su Posseduti + console in Impostazioni > Sorgente e il tuo account Xbox porta anche i giochi che hai giocato su una Xbox 360, One o Series."
+    },
+    {
+      "kind": "item",
+      "text": "Port PS5 realizzati con AnyPS5, come Astro's Playroom e Astro Bot: i loro trofei vengono elencati con le date e annunciati mentre giochi."
+    },
+    {
+      "kind": "item",
+      "text": "Profili Xbox 360 direttamente dalla console (#205). Impostazioni > Console e porting > Importa da una Xbox 360 copia un profilo da una Xbox 360 modificata con Aurora, via FTP, e ogni gioco con successi compare, con date di sblocco, gamerscore e immagini."
     },
     {
       "kind": "item",
