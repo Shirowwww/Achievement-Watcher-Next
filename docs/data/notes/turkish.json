@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360 profilleri, Xbox konsol oyunları ve EA hesapları başarımlarını getiriyor, PS5 ve PS3 portları listeleniyor, her hesabın Ayarlar içinde kendi sayfası var, yeni bir Yenilikler sayfası notları tutuyor ve bir crack'ten desteklenen emülatöre geçiş, yer paylaşımı ve ekran görüntüleri daha fazla bilgisayarda ve oyunda çalışıyor."
+    },
+    {
+      "kind": "heading",
+      "text": "Öne çıkanlar"
+    },
+    {
+      "kind": "item",
+      "text": "Doğrudan konsoldan Xbox 360 profilleri (#205). Ayarlar > Konsollar ve portlar > Xbox 360’tan içe aktar, Aurora çalıştıran modlu bir Xbox 360'tan profili FTP üzerinden kopyalar; başarımı olan her oyun kilit açma tarihleri, gamerscore ve resimlerle birlikte görünür."
+    },
+    {
+      "kind": "item",
+      "text": "Konsolda oynanan Xbox oyunları. Ayarlar > Kaynak içinde Xbox PC'yi Sahip olunan + konsollar olarak ayarlayın; Xbox hesabınız Xbox 360, One veya Series'te oynadığınız oyunları da getirir."
+    },
+    {
+      "kind": "item",
+      "text": "AnyPS5 ile yapılan PS5 portları, örneğin Astro's Playroom ve Astro Bot: kupaları tarihleriyle listelenir ve siz oynarken duyurulur."
+    },
+    {
+      "kind": "item",
+      "text": "Tüm hesaplar tek yerde: Ayarlar > Hesaplar. Steam, Epic, Xbox, PlayStation, EA, Rockstar ve RetroAchievements; her kitaplık hesabını birkaç saatte bir kendi başına izler. PlayStation oturumu artık günler yerine haftalar sürüyor."
+    },
+    {
+      "kind": "item",
+      "text": "EA hesabıyla oturum açma. EA oyunlarınızın başarımlarını içe aktarır ve EA uygulamasıyla kurulan her oyun listelenir ve siz oynarken duyurulur."
+    },
+    {
+      "kind": "item",
+      "text": "Ayarlar içinde Yenilikler (#240). Her kararlı sürümün notları kendi dilinizde, aranabilir ve son ziyaretinizden bu yana olanların özetiyle."
+    },
+    {
+      "kind": "item",
+      "text": "Güncellemeler artık AW Next'i kapalı bırakmıyor (#240). Başarısız bir otomatik güncelleme AW Next'i eskisi gibi yeniden açar ve bunu söyler. Elle kurulan bir nightly artık kararlı sürümle değiştirilmiyor."
+    },
+    {
+      "kind": "item",
+      "text": "Bir crack'ten desteklenen emülatöre geçiş, D4: Dark Dreams Don't Die gibi daha fazla oyunda çalışıyor ve Geri al klasörü eski haline getiriyor."
+    },
+    {
+      "kind": "item",
+      "text": "Oyun durumu bir oyunun kurulumunu doğru okuyor; Xbox hesabınızda ya da OnlineFix'in istatistiklerinde tutulan başarım kilit açmaları kendiliğinden geliyor (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Oyun içi yer paylaşımı, her yakınlaştırmada, kenarlıksız oyunların üzerinde ve her klavye düzeniyle görebileceğiniz yerde açılıyor."
+    },
+    {
+      "kind": "heading",
+      "text": "Ayrıca yeni"
+    },
+    {
+      "kind": "item",
+      "text": "RecompLauncher ile kurulan PS3 portları, Vajra (Asura's Wrath) ile başlayarak, ve Xenia, RPCS3 ve shadPS4'te çalıştırılan oyunlar için oynama süresi."
+    },
+    {
+      "kind": "item",
+      "text": "SuccessStory için hazırlanan Playnite temaları AW Next'i gösteriyor (eklenti 1.3.1) ve Playnite'ın kenar çubuğu her oyunu ilerlemesiyle birlikte listeliyor."
+    },
+    {
+      "kind": "item",
+      "text": "Bir oyunu başka bir ad altında sıralayın (#56) ve Ctrl+tıklama veya Shift+tıklama ile birden çok oyunu aynı anda kaldırın."
+    },
+    {
+      "kind": "item",
+      "text": "Konsollar ve portlar Ayarlar içinde kendi sayfasına kavuştu (#226), Akıllı Bul İndirilenler klasörüne de bakıyor ve ilerlemesini gösteriyor ve nightly test edenler güncelleme penceresini günde en fazla bir kez görüyor."
+    },
+    {
+      "kind": "item",
+      "text": "Düzeltmeler: tenoke.ini olmayan TENOKE sürümleri kilit açmalarını gösteriyor (#239), GBE Fork altındaki sayaçlı başarımlar açılıyor (#232), Alan Wake 2 doğru başarımları gösteriyor, bir Epic veya Xbox PC oyununun platini artık DLC'sini beklemiyor, iki grafik yongalı dizüstülerde ekran görüntüleri yeniden alınıyor, denetleyici ile gezinme kapalıyken denetleyiciniz rahat bırakılıyor (#217) ve platform filtresi Steam'i bir kez listeliyor (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Tam liste için tam değişiklik günlüğüne bakın."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

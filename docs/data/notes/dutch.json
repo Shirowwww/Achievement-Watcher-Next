@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360-profielen, Xbox-consolegames en EA-accounts brengen hun prestaties binnen, PS5- en PS3-ports staan in de lijst, elk account heeft een eigen pagina in Instellingen, een nieuwe pagina Wat is nieuw bewaart de notities, en de overstap van een crack naar de ondersteunde emulator, de overlay en de screenshots werken op meer pc's en games."
+    },
+    {
+      "kind": "heading",
+      "text": "Hoogtepunten"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360-profielen rechtstreeks van de console (#205). Instellingen > Consoles en ports > Importeren vanaf een Xbox 360 kopieert een profiel van een gemodde Xbox 360 met Aurora via FTP, en elke game met prestaties verschijnt, met ontgrendeldatums, gamerscore en afbeeldingen."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-games die je op een console hebt gespeeld. Zet Xbox PC op In bezit + consoles onder Instellingen > Bronnen en je Xbox-account brengt ook de games mee die je op een Xbox 360, One of Series hebt gespeeld."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-ports gemaakt met AnyPS5, zoals Astro's Playroom en Astro Bot: hun trofeeën staan in de lijst met hun datums en worden aangekondigd terwijl je speelt."
+    },
+    {
+      "kind": "item",
+      "text": "Alle accounts op één plek: Instellingen > Accounts. Steam, Epic, Xbox, PlayStation, EA, Rockstar en RetroAchievements, waarbij elke bibliotheek zijn account om de paar uur zelf volgt. De PlayStation-sessie duurt nu weken in plaats van dagen."
+    },
+    {
+      "kind": "item",
+      "text": "Inloggen met een EA-account. Importeert de prestaties van je EA-games, en elke game die via de EA-app is geïnstalleerd, staat in de lijst en wordt aangekondigd terwijl je speelt."
+    },
+    {
+      "kind": "item",
+      "text": "Wat is nieuw, in Instellingen (#240). De notities van elke stabiele versie in jouw taal, doorzoekbaar, met een overzicht sinds je laatste bezoek."
+    },
+    {
+      "kind": "item",
+      "text": "Updates laten AW Next niet meer gesloten achter (#240). Een mislukte automatische update opent AW Next weer zoals het was en meldt dat. Een met de hand geïnstalleerde nightly wordt niet meer teruggezet naar de stabiele release."
+    },
+    {
+      "kind": "item",
+      "text": "Een crack vervangen door de ondersteunde emulator werkt bij meer games, zoals D4: Dark Dreams Don't Die, en Ongedaan maken zet de map terug zoals die was."
+    },
+    {
+      "kind": "item",
+      "text": "Gamestatus leest de setup van een game correct, en prestaties die op je Xbox-account of in de statistieken van OnlineFix staan, komen vanzelf binnen (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "De in-game overlay opent waar je hem kunt zien, bij elke zoom, boven games in randloos venster en bij elke toetsenbordindeling."
+    },
+    {
+      "kind": "heading",
+      "text": "Ook nieuw"
+    },
+    {
+      "kind": "item",
+      "text": "PS3-ports geïnstalleerd door RecompLauncher, te beginnen met Vajra (Asura's Wrath), en speeltijd voor games die in Xenia, RPCS3 en shadPS4 draaien."
+    },
+    {
+      "kind": "item",
+      "text": "Playnite-thema's gemaakt voor SuccessStory tonen AW Next (extensie 1.3.1), en de zijbalk van Playnite toont elke game met zijn voortgang."
+    },
+    {
+      "kind": "item",
+      "text": "Sorteer een game onder een andere naam (#56) en verwijder meerdere games tegelijk met Ctrl+klik of Shift+klik."
+    },
+    {
+      "kind": "item",
+      "text": "Consoles en ports heeft een eigen pagina in Instellingen (#226), Slim zoeken kijkt ook in Downloads en toont zijn voortgang, en nightly-testers zien het updatevenster hooguit één keer per dag."
+    },
+    {
+      "kind": "item",
+      "text": "Reparaties: TENOKE-releases zonder tenoke.ini tonen hun ontgrendelingen (#239), tellerprestaties onder GBE Fork worden ontgrendeld (#232), Alan Wake 2 toont de juiste prestaties, de platina van een Epic- of Xbox PC-game wacht niet meer op zijn DLC, screenshots worden weer gemaakt op laptops met twee grafische chips, je controller blijft met rust als navigatie met de controller uit staat (#217) en het platformfilter toont Steam één keer (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Zie de volledige changelog voor de volledige lijst."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

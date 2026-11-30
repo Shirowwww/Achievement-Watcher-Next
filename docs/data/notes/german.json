@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox-360-Profile, Xbox-Konsolenspiele und EA-Konten bringen ihre Erfolge mit, PS5- und PS3-Portierungen werden aufgelistet, jedes Konto hat in den Einstellungen eine eigene Seite, eine neue Seite Neuigkeiten hält die Hinweise bereit, und der Wechsel von einem Crack zum unterstützten Emulator, das Overlay und die Screenshots funktionieren auf mehr PCs und Spielen."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-360-Profile direkt von der Konsole (#205). Einstellungen > Konsolen und Ports > Von einer Xbox 360 importieren kopiert ein Profil von einer modifizierten Xbox 360 mit Aurora per FTP, und jedes Spiel mit Erfolgen erscheint, mit Freischaltdaten, Gamerscore und Bildern."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-Spiele, die auf einer Konsole gespielt wurden. Stelle Xbox PC in Einstellungen > Quelle auf Im Besitz + Konsolen, und dein Xbox-Konto bringt auch die Spiele mit, die du auf einer Xbox 360, One oder Series gespielt hast."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-Portierungen, die mit AnyPS5 gemacht wurden, etwa Astro's Playroom und Astro Bot: Ihre Trophäen werden mit Datum aufgelistet und beim Spielen gemeldet."
+    },
+    {
+      "kind": "item",
+      "text": "Alle Konten an einem Ort: Einstellungen > Konten. Steam, Epic, Xbox, PlayStation, EA, Rockstar und RetroAchievements, wobei jede Bibliothek ihrem Konto alle paar Stunden von selbst folgt. Die PlayStation-Sitzung hält jetzt Wochen statt Tage."
+    },
+    {
+      "kind": "item",
+      "text": "Anmeldung mit dem EA-Konto. Importiert die Erfolge deiner EA-Spiele, und jedes über die EA-App installierte Spiel wird aufgelistet und beim Spielen gemeldet."
+    },
+    {
+      "kind": "item",
+      "text": "Neuigkeiten, in den Einstellungen (#240). Die Hinweise jeder stabilen Version in deiner Sprache, durchsuchbar, mit einer Übersicht seit deinem letzten Besuch."
+    },
+    {
+      "kind": "item",
+      "text": "Updates lassen AW Next nicht mehr geschlossen zurück (#240). Ein fehlgeschlagenes automatisches Update öffnet AW Next wie zuvor wieder und sagt Bescheid. Ein von Hand installiertes Nightly wird nicht mehr gegen die stabile Version getauscht."
+    },
+    {
+      "kind": "item",
+      "text": "Der Wechsel von einem Crack zum unterstützten Emulator klappt bei mehr Spielen, etwa D4: Dark Dreams Don't Die, und Rückgängig stellt den Ordner so wieder her, wie er war."
+    },
+    {
+      "kind": "item",
+      "text": "Spielzustand liest die Einrichtung eines Spiels korrekt, und Freischaltungen, die in deinem Xbox-Konto oder in den Statistiken von OnlineFix liegen, kommen von selbst an (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Das Overlay im Spiel öffnet sich dort, wo du es sehen kannst, bei jedem Zoom, über randlosen Fenstern und mit jedem Tastaturlayout."
+    },
+    {
+      "kind": "heading",
+      "text": "Außerdem neu"
+    },
+    {
+      "kind": "item",
+      "text": "PS3-Portierungen, die RecompLauncher installiert hat, beginnend mit Vajra (Asura's Wrath), und Spielzeit für Spiele, die in Xenia, RPCS3 und shadPS4 laufen."
+    },
+    {
+      "kind": "item",
+      "text": "Playnite-Themes für SuccessStory zeigen AW Next (Erweiterung 1.3.1), und die Seitenleiste von Playnite listet jedes Spiel mit seinem Fortschritt."
+    },
+    {
+      "kind": "item",
+      "text": "Sortiere ein Spiel unter einem anderen Namen ein (#56) und entferne mehrere Spiele auf einmal mit Strg+Klick oder Umschalt+Klick."
+    },
+    {
+      "kind": "item",
+      "text": "Konsolen und Ports hat eine eigene Seite in den Einstellungen (#226), die Intelligente Suche schaut auch in Downloads und zeigt ihren Fortschritt, und Nightly-Tester sehen das Update-Fenster höchstens einmal am Tag."
+    },
+    {
+      "kind": "item",
+      "text": "Fehlerbehebungen: TENOKE-Releases ohne tenoke.ini zeigen ihre Freischaltungen (#239), Zähler-Erfolge unter GBE Fork werden freigeschaltet (#232), Alan Wake 2 zeigt die richtigen Erfolge, die Platin eines Epic- oder Xbox-PC-Spiels wartet nicht mehr auf den DLC, Screenshots werden auf Laptops mit zwei Grafikchips wieder aufgenommen, dein Controller bleibt bei ausgeschalteter Steuerung per Controller unangetastet (#217), und der Plattformfilter führt Steam nur einmal auf (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Die vollständige Liste findest du im vollständigen Changelog."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

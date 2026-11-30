@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Los perfiles de Xbox 360, los juegos de Xbox de consola y las cuentas de EA traen sus logros, los ports de PS5 y PS3 aparecen en la lista, cada cuenta tiene su propia página en Ajustes, una nueva página Novedades guarda las notas, y el cambio de un crack al emulador compatible, el overlay y las capturas de pantalla funcionan en más PC y juegos."
+    },
+    {
+      "kind": "heading",
+      "text": "Lo más destacado"
+    },
+    {
+      "kind": "item",
+      "text": "Perfiles de Xbox 360 directo de la consola (#205). Ajustes > Consolas y ports > Importar desde una Xbox 360 copia un perfil de una Xbox 360 modificada con Aurora, por FTP, y aparece cada juego con logros, con fechas de desbloqueo, gamerscore e imágenes."
+    },
+    {
+      "kind": "item",
+      "text": "Juegos de Xbox jugados en una consola. Pon Xbox PC en En propiedad + consolas en Ajustes > Fuente y tu cuenta de Xbox también trae los juegos que jugaste en una Xbox 360, One o Series."
+    },
+    {
+      "kind": "item",
+      "text": "Ports de PS5 hechos con AnyPS5, como Astro's Playroom y Astro Bot: sus trofeos se listan con sus fechas y se anuncian mientras juegas."
+    },
+    {
+      "kind": "item",
+      "text": "Todas las cuentas en un solo lugar: Ajustes > Cuentas. Steam, Epic, Xbox, PlayStation, EA, Rockstar y RetroAchievements, y cada biblioteca sigue sola a su cuenta cada pocas horas. La sesión de PlayStation ahora dura semanas en lugar de días."
+    },
+    {
+      "kind": "item",
+      "text": "Inicio de sesión con la cuenta de EA. Importa los logros de tus juegos de EA, y cada juego instalado con la app de EA se lista y se anuncia mientras juegas."
+    },
+    {
+      "kind": "item",
+      "text": "Novedades, en Ajustes (#240). Las notas de cada versión estable en tu idioma, con búsqueda y un resumen desde tu última visita."
+    },
+    {
+      "kind": "item",
+      "text": "Las actualizaciones ya no dejan AW Next cerrado (#240). Una actualización automática que falla vuelve a abrir AW Next como estaba y lo avisa. Una nightly instalada a mano ya no se cambia de nuevo por la versión estable."
+    },
+    {
+      "kind": "item",
+      "text": "Cambiar un crack por el emulador compatible funciona en más juegos, como D4: Dark Dreams Don't Die, y Deshacer deja la carpeta como estaba."
+    },
+    {
+      "kind": "item",
+      "text": "Estado del juego lee bien la configuración de un juego, y los desbloqueos de logros guardados en tu cuenta de Xbox o en las estadísticas de OnlineFix llegan solos (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "El overlay en el juego se abre donde puedes verlo, con cualquier zoom, sobre juegos en ventana sin bordes y con cualquier distribución de teclado."
+    },
+    {
+      "kind": "heading",
+      "text": "También nuevo"
+    },
+    {
+      "kind": "item",
+      "text": "Ports de PS3 instalados por RecompLauncher, empezando por Vajra (Asura's Wrath), y tiempo de juego para los juegos que corren en Xenia, RPCS3 y shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Los temas de Playnite hechos para SuccessStory muestran AW Next (extensión 1.3.1), y la barra lateral de Playnite lista cada juego con su progreso."
+    },
+    {
+      "kind": "item",
+      "text": "Ordena un juego bajo otro nombre (#56) y quita varios juegos a la vez con Ctrl+clic o Mayús+clic."
+    },
+    {
+      "kind": "item",
+      "text": "Consolas y ports tiene su propia página en Ajustes (#226), la Búsqueda inteligente también mira en Descargas y muestra su progreso, y los probadores de la nightly ven la ventana de actualización como máximo una vez al día."
+    },
+    {
+      "kind": "item",
+      "text": "Correcciones: los lanzamientos de TENOKE sin tenoke.ini muestran sus desbloqueos (#239), los logros de contador con GBE Fork se desbloquean (#232), Alan Wake 2 muestra los logros correctos, el platino de un juego de Epic o Xbox PC ya no espera a su DLC, las capturas de pantalla se vuelven a tomar en laptops con dos chips gráficos, tu control se deja en paz cuando la navegación con control está desactivada (#217), y el filtro de plataforma lista Steam una sola vez (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta el registro de cambios completo para ver la lista completa."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360 配置文件、Xbox 主机游戏和 EA 账户会带来各自的成就，PS5 和 PS3 移植版会出现在列表中，每个账号在设置里都有独立页面，全新的“新功能”页面保存说明，而从破解版切换到受支持的模拟器、叠加层和屏幕截图也能在更多电脑和游戏上正常工作。"
+    },
+    {
+      "kind": "heading",
+      "text": "主要亮点"
+    },
+    {
+      "kind": "item",
+      "text": "直接取自主机的 Xbox 360 配置文件（#205）。设置 > 主机与移植版 > 从 Xbox 360 导入 会通过 FTP 从运行 Aurora 的改装 Xbox 360 复制配置文件，每个带成就的游戏都会显示，并附带解锁日期、游戏得分和图片。"
+    },
+    {
+      "kind": "item",
+      "text": "在主机上玩过的 Xbox 游戏。在 设置 > 来源 中把 Xbox PC 设为 拥有 + 主机，你的 Xbox 账户还会带来你在 Xbox 360、One 或 Series 上玩过的游戏。"
+    },
+    {
+      "kind": "item",
+      "text": "用 AnyPS5 制作的 PS5 移植版，例如 Astro's Playroom 和 Astro Bot：它们的奖杯会连同日期一起列出，并在你游玩时发出通知。"
+    },
+    {
+      "kind": "item",
+      "text": "所有账号集中在一处：设置 > 账号。Steam、Epic、Xbox、PlayStation、EA、Rockstar 和 RetroAchievements，每个游戏库每隔几小时会自行跟随其账号。PlayStation 会话现在可持续数周，而不是几天。"
+    },
+    {
+      "kind": "item",
+      "text": "EA 账户登录。会导入你的 EA 游戏成就，所有通过 EA 应用安装的游戏都会列出，并在你游玩时发出通知。"
+    },
+    {
+      "kind": "item",
+      "text": "设置中的“新功能”（#240）。每个稳定版本的说明都以你的语言呈现，可搜索，还能一次补看自你上次访问以来的内容。"
+    },
+    {
+      "kind": "item",
+      "text": "更新不再让 AW Next 保持关闭状态（#240）。自动更新失败后，AW Next 会按原样重新打开并告知你。手动安装的 nightly 版本也不再被换回稳定版。"
+    },
+    {
+      "kind": "item",
+      "text": "从破解版切换到受支持的模拟器，现在能在更多游戏上使用，例如 D4: Dark Dreams Don't Die，撤销会把文件夹恢复原状。"
+    },
+    {
+      "kind": "item",
+      "text": "游戏状态能正确读取游戏的设置，保存在你的 Xbox 账户或 OnlineFix 统计数据中的成就解锁会自动到达（#231）。"
+    },
+    {
+      "kind": "item",
+      "text": "游戏内叠加层会在你看得到的位置打开，无论缩放比例如何，无论是在无边框窗口的游戏上，还是使用任何键盘布局。"
+    },
+    {
+      "kind": "heading",
+      "text": "其他新功能"
+    },
+    {
+      "kind": "item",
+      "text": "由 RecompLauncher 安装的 PS3 移植版，首先是 Vajra (Asura's Wrath)，以及在 Xenia、RPCS3 和 shadPS4 中运行的游戏的游玩时长。"
+    },
+    {
+      "kind": "item",
+      "text": "为 SuccessStory 制作的 Playnite 主题会显示 AW Next（扩展 1.3.1），Playnite 的侧边栏会列出每个游戏及其进度。"
+    },
+    {
+      "kind": "item",
+      "text": "可以用另一个名称为游戏排序（#56），也可以按住 Ctrl 点击或 Shift 点击一次移除多个游戏。"
+    },
+    {
+      "kind": "item",
+      "text": "主机与移植版在设置中有了独立页面（#226），智能查找也会查看“下载”文件夹并显示进度，nightly 测试者每天最多只会看到一次更新窗口。"
+    },
+    {
+      "kind": "item",
+      "text": "修复：没有 tenoke.ini 的 TENOKE 版本会显示其解锁（#239），GBE Fork 下的计数型成就可以解锁（#232），Alan Wake 2 显示正确的成就，Epic 或 Xbox PC 游戏的白金不再等待其 DLC，装有两块显卡芯片的笔记本再次可以截图，关闭手柄导航时不再干扰你的手柄（#217），平台筛选器只列出一次 Steam（#228）。"
+    },
+    {
+      "kind": "text",
+      "text": "完整列表请查看完整更新日志。"
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

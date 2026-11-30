@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360-profiler, Xbox-konsolspil og EA-konti henter deres præstationer ind, PS5- og PS3-ports vises på listen, hver konto har sin egen side i Indstillinger, en ny side Nyheder gemmer noterne, og skiftet fra en crack til den understøttede emulator, overlayet og skærmbillederne virker på flere pc'er og spil."
+    },
+    {
+      "kind": "heading",
+      "text": "Højdepunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360-profiler direkte fra konsollen (#205). Indstillinger > Konsoller og ports > Importér fra en Xbox 360 kopierer en profil fra en modificeret Xbox 360 med Aurora via FTP, og alle spil med præstationer vises, med oplåsningsdatoer, gamerscore og billeder."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-spil spillet på en konsol. Sæt Xbox PC til Ejede + konsoller under Indstillinger > Kilder, så henter din Xbox-konto også de spil, du har spillet på en Xbox 360, One eller Series."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-ports lavet med AnyPS5, som Astro's Playroom og Astro Bot: deres trofæer vises med datoer og meldes, mens du spiller."
+    },
+    {
+      "kind": "item",
+      "text": "Alle konti ét sted: Indstillinger > Konti. Steam, Epic, Xbox, PlayStation, EA, Rockstar og RetroAchievements, og hvert bibliotek følger selv sin konto med nogle timers mellemrum. PlayStation-sessionen holder nu i uger i stedet for dage."
+    },
+    {
+      "kind": "item",
+      "text": "Login med EA-konto. Importerer præstationerne fra dine EA-spil, og alle spil installeret via EA-appen vises på listen og meldes, mens du spiller."
+    },
+    {
+      "kind": "item",
+      "text": "Nyheder, i Indstillinger (#240). Noterne til hver stabil version på dit sprog, med søgning og en oversigt siden dit sidste besøg."
+    },
+    {
+      "kind": "item",
+      "text": "Opdateringer efterlader ikke længere AW Next lukket (#240). En mislykket automatisk opdatering genåbner AW Next, som det var, og siger det. En nightly installeret i hånden bliver ikke længere byttet tilbage til den stabile udgave."
+    },
+    {
+      "kind": "item",
+      "text": "Skift fra en crack til den understøttede emulator virker i flere spil, for eksempel D4: Dark Dreams Don't Die, og Fortryd sætter mappen tilbage, som den var."
+    },
+    {
+      "kind": "item",
+      "text": "Spillets tilstand læser et spils opsætning korrekt, og præstationer, der ligger på din Xbox-konto eller i OnlineFix' statistik, dukker op af sig selv (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Overlayet i spillet åbner, hvor du kan se det, ved alle zoomniveauer, over spil i vindue uden ramme og med alle tastaturlayouts."
+    },
+    {
+      "kind": "heading",
+      "text": "Også nyt"
+    },
+    {
+      "kind": "item",
+      "text": "PS3-ports installeret af RecompLauncher, begyndende med Vajra (Asura's Wrath), og spilletid for spil, der kører i Xenia, RPCS3 og shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Playnite-temaer lavet til SuccessStory viser AW Next (udvidelse 1.3.1), og Playnites sidepanel viser hvert spil med dets fremskridt."
+    },
+    {
+      "kind": "item",
+      "text": "Sortér et spil under et andet navn (#56), og fjern flere spil på én gang med Ctrl+klik eller Shift+klik."
+    },
+    {
+      "kind": "item",
+      "text": "Konsoller og ports har sin egen side i Indstillinger (#226), Find automatisk søger også i Downloads og viser sin fremgang, og nightly-testere ser opdateringsvinduet højst én gang om dagen."
+    },
+    {
+      "kind": "item",
+      "text": "Rettelser: TENOKE-udgivelser uden tenoke.ini viser deres oplåsninger (#239), tællerpræstationer under GBE Fork låses op (#232), Alan Wake 2 viser de rigtige præstationer, platinen i et Epic- eller Xbox PC-spil venter ikke længere på sin DLC, skærmbilleder tages igen på bærbare med to grafikchips, controlleren lades i fred med navigation med controller slået fra (#217), og platformsfilteret viser Steam én gang (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Se den fulde changelog for den komplette liste."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

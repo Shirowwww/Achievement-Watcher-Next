@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Profile Xbox 360, gry z konsol Xbox i konta EA przynoszą swoje osiągnięcia, porty PS5 i PS3 pojawiają się na liście, każde konto ma własną stronę w Ustawieniach, nowa strona Co nowego trzyma notatki, a przejście z cracka na obsługiwany emulator, nakładka i zrzuty ekranu działają na większej liczbie komputerów i gier."
+    },
+    {
+      "kind": "heading",
+      "text": "Najważniejsze"
+    },
+    {
+      "kind": "item",
+      "text": "Profile Xbox 360 prosto z konsoli (#205). Ustawienia > Konsole i porty > Import z Xboxa 360 kopiuje profil z modyfikowanego Xboksa 360 z systemem Aurora przez FTP, a pojawi się każda gra z osiągnięciami, z datami odblokowania, gamerscore i obrazkami."
+    },
+    {
+      "kind": "item",
+      "text": "Gry Xbox, w które grano na konsoli. Ustaw Xbox PC na Posiadane + konsole w Ustawienia > Źródło, a twoje konto Xbox przyniesie też gry ogrywane na Xboksie 360, One lub Series."
+    },
+    {
+      "kind": "item",
+      "text": "Porty PS5 zrobione za pomocą AnyPS5, takie jak Astro's Playroom i Astro Bot: ich trofea są na liście z datami i ogłaszane podczas gry."
+    },
+    {
+      "kind": "item",
+      "text": "Wszystkie konta w jednym miejscu: Ustawienia > Konta. Steam, Epic, Xbox, PlayStation, EA, Rockstar i RetroAchievements, a każda biblioteka sama śledzi swoje konto co kilka godzin. Sesja PlayStation trwa teraz tygodnie zamiast dni."
+    },
+    {
+      "kind": "item",
+      "text": "Logowanie na konto EA. Importuje osiągnięcia z twoich gier EA, a każda gra zainstalowana przez aplikację EA jest na liście i ogłaszana podczas gry."
+    },
+    {
+      "kind": "item",
+      "text": "Co nowego, w Ustawieniach (#240). Notatki każdej stabilnej wersji w twoim języku, z wyszukiwarką i podsumowaniem od ostatniej wizyty."
+    },
+    {
+      "kind": "item",
+      "text": "Aktualizacje nie zostawiają już zamkniętego AW Next (#240). Nieudana automatyczna aktualizacja ponownie otwiera AW Next w dawnym stanie i o tym informuje. Nightly zainstalowany ręcznie nie jest już podmieniany na wydanie stabilne."
+    },
+    {
+      "kind": "item",
+      "text": "Przejście z cracka na obsługiwany emulator działa w większej liczbie gier, takich jak D4: Dark Dreams Don't Die, a Cofnij przywraca folder do dawnego stanu."
+    },
+    {
+      "kind": "item",
+      "text": "Stan gry poprawnie odczytuje konfigurację gry, a odblokowania osiągnięć przechowywane na twoim koncie Xbox lub w statystykach OnlineFix pojawiają się same (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Nakładka w grze otwiera się tam, gdzie ją widać, przy każdym powiększeniu, nad grami w oknie bez ramki i przy każdym układzie klawiatury."
+    },
+    {
+      "kind": "heading",
+      "text": "Także nowe"
+    },
+    {
+      "kind": "item",
+      "text": "Porty PS3 zainstalowane przez RecompLauncher, zaczynając od Vajra (Asura's Wrath), oraz czas gry dla gier uruchamianych w Xenia, RPCS3 i shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Motywy Playnite stworzone dla SuccessStory pokazują AW Next (rozszerzenie 1.3.1), a panel boczny Playnite wyświetla każdą grę wraz z postępem."
+    },
+    {
+      "kind": "item",
+      "text": "Posortuj grę pod inną nazwą (#56) i usuń kilka gier naraz za pomocą Ctrl+kliknięcia lub Shift+kliknięcia."
+    },
+    {
+      "kind": "item",
+      "text": "Konsole i porty mają własną stronę w Ustawieniach (#226), Inteligentne wyszukiwanie zagląda też do folderu Pobrane i pokazuje postęp, a testerzy nightly widzą okno aktualizacji najwyżej raz dziennie."
+    },
+    {
+      "kind": "item",
+      "text": "Poprawki: wydania TENOKE bez tenoke.ini pokazują swoje odblokowania (#239), osiągnięcia z licznikiem w GBE Fork się odblokowują (#232), Alan Wake 2 pokazuje właściwe osiągnięcia, platyna gry z Epic lub Xbox PC nie czeka już na DLC, zrzuty ekranu znów powstają na laptopach z dwoma układami graficznymi, twój kontroler zostaje w spokoju, gdy nawigacja kontrolerem jest wyłączona (#217), a filtr platform wyświetla Steam raz (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Pełną listę znajdziesz w pełnym dzienniku zmian."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

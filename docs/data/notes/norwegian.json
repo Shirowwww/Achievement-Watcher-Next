@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360-profiler, Xbox-konsollspill og EA-kontoer henter inn prestasjonene sine, PS5- og PS3-porter vises i listen, hver konto har sin egen side i Innstillinger, en ny side Nyheter holder notatene, og byttet fra en crack til den støttede emulatoren, overlayet og skjermbildene fungerer på flere PC-er og spill."
+    },
+    {
+      "kind": "heading",
+      "text": "Høydepunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360-profiler rett fra konsollen (#205). Innstillinger > Konsoller og porter > Importer fra en Xbox 360 kopierer en profil fra en modifisert Xbox 360 med Aurora via FTP, og hvert spill med prestasjoner vises, med opplåsingsdatoer, gamerscore og bilder."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-spill spilt på en konsoll. Sett Xbox PC til Eide + konsoller under Innstillinger > Kilder, så henter Xbox-kontoen din også spillene du har spilt på en Xbox 360, One eller Series."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-porter laget med AnyPS5, som Astro's Playroom og Astro Bot: trofeene deres vises med datoer og varsles mens du spiller."
+    },
+    {
+      "kind": "item",
+      "text": "Alle kontoer på ett sted: Innstillinger > Kontoer. Steam, Epic, Xbox, PlayStation, EA, Rockstar og RetroAchievements, og hvert bibliotek følger kontoen sin av seg selv med noen timers mellomrom. PlayStation-økten varer nå i uker i stedet for dager."
+    },
+    {
+      "kind": "item",
+      "text": "Innlogging med EA-konto. Importerer prestasjonene fra EA-spillene dine, og hvert spill som er installert via EA-appen vises i listen og varsles mens du spiller."
+    },
+    {
+      "kind": "item",
+      "text": "Nyheter, i Innstillinger (#240). Notatene for hver stabile versjon på ditt språk, med søk og en oppsummering siden forrige besøk."
+    },
+    {
+      "kind": "item",
+      "text": "Oppdateringer lar ikke lenger AW Next stå lukket (#240). En mislykket automatisk oppdatering åpner AW Next igjen som det var, og sier fra. En nightly installert for hånd byttes ikke lenger tilbake til den stabile utgaven."
+    },
+    {
+      "kind": "item",
+      "text": "Bytte fra en crack til den støttede emulatoren fungerer i flere spill, for eksempel D4: Dark Dreams Don't Die, og Angre setter mappen tilbake som den var."
+    },
+    {
+      "kind": "item",
+      "text": "Spilltilstand leser oppsettet til et spill riktig, og opplåsinger av prestasjoner som ligger på Xbox-kontoen din eller i OnlineFix' statistikk, kommer av seg selv (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Overlayet i spillet åpnes der du kan se det, ved alle zoomnivåer, over spill i vindu uten ramme og med alle tastaturoppsett."
+    },
+    {
+      "kind": "heading",
+      "text": "Også nytt"
+    },
+    {
+      "kind": "item",
+      "text": "PS3-porter installert av RecompLauncher, med Vajra (Asura's Wrath) først, og spilletid for spill som kjører i Xenia, RPCS3 og shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Playnite-temaer laget for SuccessStory viser AW Next (utvidelse 1.3.1), og sidepanelet i Playnite viser hvert spill med fremgangen sin."
+    },
+    {
+      "kind": "item",
+      "text": "Sorter et spill under et annet navn (#56), og fjern flere spill på én gang med Ctrl+klikk eller Shift+klikk."
+    },
+    {
+      "kind": "item",
+      "text": "Konsoller og porter har sin egen side i Innstillinger (#226), Smart søk ser også i Nedlastinger og viser fremdriften sin, og nightly-testere ser oppdateringsvinduet høyst én gang om dagen."
+    },
+    {
+      "kind": "item",
+      "text": "Rettinger: TENOKE-utgivelser uten tenoke.ini viser opplåsingene sine (#239), tellerprestasjoner under GBE Fork låses opp (#232), Alan Wake 2 viser de riktige prestasjonene, platinaen i et Epic- eller Xbox PC-spill venter ikke lenger på DLC-en, skjermbilder tas igjen på bærbare med to grafikkbrikker, kontrolleren din blir latt i fred når navigasjon med kontroller er av (#217), og plattformfilteret viser Steam én gang (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Se hele changeloggen for den fullstendige listen."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

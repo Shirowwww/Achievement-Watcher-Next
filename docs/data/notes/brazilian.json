@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Perfis do Xbox 360, jogos de Xbox de console e contas EA trazem suas conquistas, os ports de PS5 e PS3 entram na lista, cada conta tem sua própria página em Configurações, uma nova página Novidades guarda as notas, e a troca de um crack pelo emulador compatível, o overlay e as capturas de tela funcionam em mais PCs e jogos."
+    },
+    {
+      "kind": "heading",
+      "text": "Destaques"
+    },
+    {
+      "kind": "item",
+      "text": "Perfis do Xbox 360 direto do console (#205). Configurações > Consoles e ports > Importar de um Xbox 360 copia um perfil de um Xbox 360 desbloqueado que roda o Aurora, por FTP, e todo jogo com conquistas aparece, com datas de desbloqueio, gamerscore e imagens."
+    },
+    {
+      "kind": "item",
+      "text": "Jogos de Xbox jogados em console. Defina Xbox PC como Na biblioteca + consoles em Configurações > Fonte e sua conta Xbox também traz os jogos que você jogou em um Xbox 360, One ou Series."
+    },
+    {
+      "kind": "item",
+      "text": "Ports de PS5 feitos com o AnyPS5, como Astro's Playroom e Astro Bot: seus troféus são listados com as datas e anunciados enquanto você joga."
+    },
+    {
+      "kind": "item",
+      "text": "Todas as contas em um só lugar: Configurações > Contas. Steam, Epic, Xbox, PlayStation, EA, Rockstar e RetroAchievements, e cada biblioteca acompanha sua conta sozinha a cada poucas horas. A sessão da PlayStation agora dura semanas em vez de dias."
+    },
+    {
+      "kind": "item",
+      "text": "Login na conta EA. Importa as conquistas dos seus jogos da EA, e todo jogo instalado pelo app da EA é listado e anunciado enquanto você joga."
+    },
+    {
+      "kind": "item",
+      "text": "Novidades, em Configurações (#240). As notas de cada versão estável no seu idioma, com busca e um resumo do que mudou desde a sua última visita."
+    },
+    {
+      "kind": "item",
+      "text": "As atualizações não deixam mais o AW Next fechado (#240). Uma atualização automática que falha reabre o AW Next como estava e avisa. Uma nightly instalada à mão não é mais trocada de volta pela versão estável."
+    },
+    {
+      "kind": "item",
+      "text": "Trocar um crack pelo emulador compatível funciona em mais jogos, como D4: Dark Dreams Don't Die, e Desfazer devolve a pasta como estava."
+    },
+    {
+      "kind": "item",
+      "text": "O Estado do jogo lê corretamente a configuração de um jogo, e as conquistas guardadas na sua conta Xbox ou nas estatísticas do OnlineFix chegam sozinhas (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "O overlay no jogo abre onde você consegue vê-lo, em qualquer zoom, sobre jogos em tela cheia sem bordas, com qualquer layout de teclado."
+    },
+    {
+      "kind": "heading",
+      "text": "Também novo"
+    },
+    {
+      "kind": "item",
+      "text": "Ports de PS3 instalados pelo RecompLauncher, começando por Vajra (Asura's Wrath), e tempo de jogo para jogos executados no Xenia, RPCS3 e shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Temas do Playnite feitos para o SuccessStory mostram o AW Next (extensão 1.3.1), e a barra lateral do Playnite lista cada jogo com o seu progresso."
+    },
+    {
+      "kind": "item",
+      "text": "Ordene um jogo sob outro nome (#56) e remova vários jogos de uma vez com Ctrl+clique ou Shift+clique."
+    },
+    {
+      "kind": "item",
+      "text": "Consoles e ports tem sua própria página em Configurações (#226), a Busca inteligente também procura em Downloads e mostra seu progresso, e os testadores da nightly veem a janela de atualização no máximo uma vez por dia."
+    },
+    {
+      "kind": "item",
+      "text": "Correções: lançamentos do TENOKE sem tenoke.ini mostram seus desbloqueios (#239), conquistas de contador no GBE Fork são desbloqueadas (#232), Alan Wake 2 mostra as conquistas certas, a platina de um jogo da Epic ou do Xbox PC não espera mais pela DLC, as capturas de tela voltam a ser feitas em notebooks com duas placas de vídeo, o controle é deixado em paz com a navegação por controle desativada (#217) e o filtro de plataforma lista a Steam uma só vez (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Veja o changelog completo para a lista completa."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

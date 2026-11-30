@@ -7,277 +7,173 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
-## Unreleased
+## 3.12.9 - 2026-11-30
 
 ### Added
 
 - **Xbox 360 profiles copied off a console (#205).** A profile taken from a modded Xbox 360 (RGH or
-  JTAG) with Aurora's FTP, or copied to a USB stick and pulled out with Horizon, is read once its
-  folder is added under Settings > Folders: every game on it
-  with achievements, with unlock dates, gamerscore and pictures. Copy the profile over again after
-  playing and its new unlocks are announced. AW Next only reads the profile and never writes to it.
-  Games from Xenia and from a console profile also show the game's own tile as their icon.
+  JTAG) with Aurora's FTP, or pulled off a USB stick with Horizon, is read once its folder is added
+  under Settings > Folders: every game with achievements, with unlock dates, gamerscore and pictures.
+  Copy the profile again after playing and new unlocks are announced. AW Next never writes to it.
+- **Import from an Xbox 360.** Settings > Consoles & ports now copies the profile straight off a
+  modded Xbox 360 running Aurora, over FTP on your home network, the way the PS3 and PS4 import
+  works. Enter the console's IP address, pick the profile and import: no folder to add by hand.
+- **EA account sign-in, and every game of the EA app.** Settings > Sources > EA account imports the
+  achievements of the EA games on your account with their unlock dates, even those the EA app never
+  records on this PC, such as Dead Space (2023). Games installed through the EA app now show their
+  achievements wherever they sit, stay in the library after the EA app trims its log, and survive
+  Clear caches and profile backups. A game also owned on Steam keeps a single tile, and the Dead Space
+  remake no longer disappears into the Xbox 360 game of the same name.
 - **PS3 ports installed by RecompLauncher, starting with Vajra (Asura's Wrath).** Add the port's
-  folder under Settings > Folders, or let Smart find spot it from its `recomplauncher.json`. The
-  trophy list comes from the copy of the game you gave the port, a `PS3_GAME` folder or a decrypted
-  `.iso` read where it is, and the trophies it unlocks are announced as you play, with their dates.
-- **Sort a game under another name (#56).** Game settings > Sort as…, in a game's right-click menu,
-  files "The Witcher 3" under W, or keeps a series together, without changing the name it shows.
-  Leave the field empty to sort it by its name again.
-- **EA account sign-in.** Settings > Sources > EA account imports the achievements of the EA games on
-  your account, with their unlock dates, including the ones the EA app never records on this PC,
-  such as Dead Space (2023). A game the EA app also shows keeps a single tile. The library follows
-  the account on its own twice a day, and Import library fetches it at once.
+  folder under Settings > Folders, or let Smart find spot it. Its trophies are read from the copy of
+  the game you gave the port and announced as you play, with their dates.
+- **PS5 ports made with AnyPS5, such as Astro's Playroom and Astro Bot.** Their trophies are listed
+  with their dates and announced as you play. Smart find spots the port, or add its folder under
+  Settings > Folders; ports installed by RecompLauncher are found too.
+- **Xbox games played on a console.** Set Xbox PC to Owned + consoles in Settings > Sources and the
+  Xbox account also brings the games you played on an Xbox 360, One or Series, with their unlocks.
 - **What's new, in Settings (#240).** Every stable version's notes, in your language, next to Help:
-  pick a version, search them, or catch up on everything since your last visit, and With nightlies
-  adds what the nightly builds carry so far. After an update to a new stable version the page opens
-  once on its own, so notes are not missed when updates install by themselves; a checkbox turns that
-  off.
-- **Remove several games at once.** Select them in the library with Ctrl+click or Shift+click, then
-  right-click one and pick Remove from AW Next: the library reloads once for the whole selection
-  instead of after every game. Settings > General still brings any of them back.
+  pick a version, search them, or catch up on everything since your last visit. After an update to a
+  new stable version the page opens once on its own; a checkbox turns that off.
 - **Playnite themes made for SuccessStory show AW Next (extension 1.3.1).** In the extension's
-  settings, Themes lists the installed desktop and fullscreen themes built for SuccessStory or
-  Playnite Achievements, such as Mythic, Harmony, Helium, Vapour, DefaultExtend or the fullscreen
-  Handheld Hero: one click makes the theme
-  show AW Next's achievements in the same places, and Undo puts the theme back as it was. A new AW
-  Next entry in Playnite's sidebar lists every game AW Next has achievements for, with its progress
-  and last unlock, and works with any theme, Playnite's default one included.
+  settings, Themes lists the installed themes built for SuccessStory or Playnite Achievements, such
+  as Mythic, Harmony, Helium, Vapour, DefaultExtend or Handheld Hero: one click makes a theme show AW
+  Next's achievements, and Undo puts it back. A new AW Next entry in Playnite's sidebar lists every
+  game with its progress and last unlock, with any theme.
+- **Sort a game under another name (#56).** Game settings > Sort as..., in a game's right-click
+  menu, files "The Witcher 3" under W, or keeps a series together, without changing the name it
+  shows. Leave the field empty to sort it by its name again.
+- **Remove several games at once.** Select them in the library with Ctrl+click or Shift+click, then
+  right-click one and pick Remove from AW Next. Settings > General still brings any of them back.
 
 ### Improved
 
-- **Games installed through the EA app show their achievements.** AW Next used to skip every EA game
-  sitting in the EA app's own install folders, so a game bought and installed there showed nothing.
-  Every game the EA app launches is listed now, wherever it is installed, and its unlocks are
-  announced as you play. AW Next keeps what it read, so a game you have not launched in a while no
-  longer drops out of the library when EA Desktop trims its log. An EA game you own on Steam shows
-  once, on its Steam tile, with the unlocks from both.
-- **Alan Wake 2 unlocks are announced as you play.** On a RUNE copy of the Epic release, AW Next now
-  watches Remedy's own achievement save, so a new unlock pops right away instead of at the next scan.
+- **Every account in one place: Settings > Accounts.** Steam, Epic Games, Xbox PC, PlayStation, EA,
+  Rockstar Games and RetroAchievements sign-ins left Sources, which now says next to each official
+  platform whether its account is connected. Each library follows its account on its own, after
+  each start and every 6 hours, fetching only the games that moved; the Import buttons became
+  Refresh now. The Main Steam account now sits in the Steam account card, and EA offers None,
+  Installed or Owned like Steam and Epic.
+- **The PlayStation session lasts weeks instead of days.** Sony ends a session after about a week;
+  AW Next now renews it on its own for as long as the sign-in allows, so PlayStation no longer
+  shows disconnected. Sign in once more after updating for it to take effect.
+- **Games in Downloads are found too.** Smart Find now looks in the Downloads folder, wherever
+  Windows keeps it, and only folders that really hold a game count: installers, archives and other
+  downloads are left alone. Smart Find itself is about a third faster, Find all shows which of its
+  three steps it is on, and the folders it finds are kept even if you leave Settings before it ends.
+- **The official GBE Fork build stays current.** With Check for GBE Fork updates on, a newer
+  release is fetched in the background, once a day at most, so the next fix uses it.
+- **Settings tidied up.** Consoles & ports splits the emulators from the recompiled ports and
+  holds the PS3/PS4 import, Library memory sits open above Official platforms, Removed games closes
+  the General tab, the per-console notification presets name their recompiled ports and show in
+  Simple mode too, What's new no longer folds, and pinned card headers get their light blur back.
 - **Consoles & ports has its own page in Settings (#226).** The console emulators, the PC ports of
-  console games and the community game fixes left Sources for a page next to Steam / GBE Fork and
-  Ubisoft. Each switch that is on says how many games it found in your library, or, when it found
-  none, to run Smart Find or add the game's folder.
+  console games and the community game fixes moved out of Sources. Each switch that is on says how
+  many games it found, or to run Smart Find or add the game's folder when it found none.
+- **Games played in Xenia, RPCS3 and shadPS4 get their play time.** AW Next reads which game the
+  emulator boots from its log and shows the play time popup like for a PC game. Xenia and console
+  profile games also show the game's own tile as their icon.
+- **RPCS3 trophies are found from the folders people actually add.** A portable RPCS3 folder, a
+  profile folder (dev_hdd0\home\00000001) or its trophy folder now all find the games, and Settings >
+  Folders counts an RPCS3, Xenia or shadPS4 folder, an Xbox 360 profile or a recompiled port right
+  after you add it instead of calling it "not a supported achievement folder".
+- **PS4, PS3 and PS5 games get a real cover on their tile.** It comes from SteamGridDB when there is
+  one, instead of a studio logo on black, as Driveclub's was.
+- **Quieter updates.** Nightly testers see the update window once a day at most, and Check for
+  updates in Settings still finds a nightly at once. An automatic check with no network, for example
+  right after the PC wakes up, no longer shows an "Update check failed" balloon.
 
 ### Fixed
 
-- **An automatic update that fails no longer leaves AW Next closed (#240).** When the installer
-  could not replace a file it gave up silently, and AW Next stayed closed until someone noticed.
-  AW Next now reopens itself as it was, says the update did not install, and offers that version
-  instead of trying it again in the background, so the installer can show what is blocking it.
-- **TENOKE releases without a tenoke.ini show their unlocks (#239).** Some TENOKE releases keep
-  their unlocks in the game's `SteamData\user_stats.ini` with no tenoke.ini beside it, so AW Next
-  listed them as a RUNE or Goldberg game with nothing unlocked. That folder is now read whatever the
-  release's config file, and it wins over an empty save folder found elsewhere.
-- **An Epic or Xbox PC game's platinum no longer waits for its DLC achievements.** Epic keeps a
-  game's DLC achievements in sets of their own and gives its platinum for the base game, but AW Next
-  counted them all: Alan Wake 2 asked for 88 where Epic asks for 66. Those achievements are now
-  labelled DLC (or with the Steam release's own set names when there is one), and an Xbox PC game
-  takes its DLC labels from its Steam release too, as Indiana Jones and the Great Circle does.
+- **Updates no longer leave AW Next closed or swap versions (#240).** When the installer could not
+  replace a file, AW Next stayed closed; it now reopens as it was, says the update did not install
+  and offers it again from the window. A nightly installed by hand is no longer replaced by the older
+  stable release, and AW Next restarts on its own after updating in Steam's Game Mode.
+- **Switching a crack to the supported emulator works on more games, and Undo restores the folder.**
+  AW Next now finds the right Steam interface list for games such as D4: Dark Dreams Don't Die (SDK
+  1.32 to 1.36, Valve's dll gone) and refuses the switch with an explanation when none fits. It
+  touches only the crack's own Steam file, puts a Unity game's emulator in `<Game>_Data\Plugins`, and
+  leaves the engine alone when an Unreal game runs the emulator beside its exe (Phantom Blade Zero).
+  Recent games are no longer refused.
+- **Game Health reads a game's setup correctly.** A crack kept a few folders down or built into the
+  Steam file, such as RELOADED on D4: Dark Dreams Don't Die, is recognised instead of flagged as a
+  broken emulator. After a switch it no longer names RUNE or CODEX (#219), and it says when the game
+  is not loading the new file. It stops offering the switch after a short session when the crack
+  already keeps a readable save, and a button now writes a game's missing DLC access.
+- **Counter achievements unlock and notify under GBE Fork (#232).** AW Next reads the stat files GBE
+  writes as a counter moves, fills in stat links a release lacks, and no longer declares a stat of
+  unknown type as an integer. Game Health flags a stat with the wrong type and can fetch a GBE save's
+  progress counters.
+- **Unlocks kept on your Xbox account or in OnlineFix's stats arrive on their own (#231).** With your
+  Xbox account linked, a running game is checked every 30 seconds and once more after it closes, so
+  Forza Horizon 6 with online-fix needs no manual fetch. OnlineFix games that count in `Stats\Stats.ini`
+  are watched too, and their unlocks pop instantly, offline, once Game Health has fetched the counters.
+- **TENOKE releases without a tenoke.ini show their unlocks (#239).** Their `SteamData\user_stats.ini`
+  is now read whatever the release's config file, and it wins over an empty save folder found elsewhere.
+- **An achievement the popup announced no longer stays locked in the library (#225).** A game that
+  saves its counter a little past the goal (80.43 of 80 for RUNE's Death Stranding 2) got its popup
+  while the library waited for the exact value; both now read a save the same way.
+- **Achievements added by an update or a DLC show up once you earn one.** When a save holds an
+  achievement AW Next does not know, the Steam list is checked again, at most once a day, and the
+  popup now appears instead of being skipped. Applying the emulator fix or repairing its files gets
+  the latest list first.
+- **Alan Wake 2 shows the right achievements.** Unlocks are announced as you play on a RUNE copy of
+  the Epic release, they land on the right achievement, and one that counts items (the 43 Cult
+  Stashes, the 14 Charms) is earned only when all are found.
+- **An Epic or Xbox PC game's platinum no longer waits for its DLC achievements.** Epic gives its
+  platinum for the base game, but AW Next counted them all: Alan Wake 2 asked for 88 where Epic asks
+  for 66. DLC achievements are now labelled, and an Xbox PC game takes its DLC labels from its Steam
+  release too, as Indiana Jones and the Great Circle does.
+- **The GOG achievement fix (UniverseLAN) reads more games and keeps them recording.** It reads
+  games whose folder also holds a DLC's GOG file, such as Cyberpunk 2077 with Phantom Liberty, and
+  enables the DLC installed with the game. When UniverseLAN has no build for the game's Galaxy
+  version, it says which is missing and leaves the game untouched. AW Next now also keeps UniverseLAN's
+  server running while a game has the fix, so nothing needs starting by hand.
+- **Achievement screenshots are taken again on laptops with two graphics chips.** Windows refused
+  the capture when AW Next ran on the chip that does not drive the screen, so game folders stayed
+  empty. Screenshots and the clip recorder now move to the screen's chip, in more cases, which also
+  removes the yellow frame, and Windows 10 laptops no longer get no screenshot at all.
+- **The in-game overlay opens where you can see it, over the game.** It fits its window at every
+  zoom (110% and 125% cut its right edge), comes back onto a screen when its saved place is gone,
+  rises above borderless always-on-top games each time, and no longer takes the keyboard from the
+  game. Its shortcut works on keys that a US keyboard lacks, such as º on a Spanish one or ù on a
+  French one.
+- **Imported SAN themes look as in SAN.** Their glow is a soft halo instead of a hard rectangle, the
+  text keeps SAN's size at other scales, and a test popup or an emulator unlock with no known rate
+  no longer prints 100G on the Xbox 360 and GFWL cards.
+- **EA games cracked by anadius show the right unlock time, and notify again (#229).** The time was
+  read as local time while anadius writes UTC, so east of UTC unlocks looked hours old and were
+  skipped. Times already recorded correct themselves.
+- **Xenia achievements notify on every profile.** With two profiles only the first was watched; every
+  one is now, and the library shows the profile played last.
+- **Driveclub played with DCport shows its trophies (#226).** AW Next now reads the game folder in
+  `dcport-launcher.json`, uses the game's own trophy list when an add-on holds a second one, and
+  treats an older DCport folder beside the new one as the same game.
+- **A RetroAchievements unlock you reset on the site is relocked in AW Next too.** The next import
+  follows the account, and a game already stuck that way is fetched again.
+- **The platform filter lists Steam once, and tools are no longer games (#228).** Games with no
+  achievements now sit under their own platform, and unknown folders under PC. yuzu and Ryujinx
+  builds, Python, QtWebEngine's helper, RTPatch and a Blake3 hasher are no longer listed as games.
+- **Opening the window no longer wakes the controller with pad navigation off (#217).** Settings and
+  Help still read the pads to name buttons, so an Xbox controller could drop. Every part of the
+  window now asks the same switch.
+- **A game's ID is read and written cleanly.** RELOADED's `0000358090` on D4: Dark Dreams Don't Die
+  no longer adds a second game beside 358090, and a game added by hand no longer gets AW Next's own
+  `manual-...` id written into `steam_appid.txt`.
 - **A restored profile backup names every account to sign in to again.** PlayStation and Rockstar
   Games were left out of that reminder.
-- **Clear caches and profile backups keep your EA app games.** AW Next remembers an EA game after
-  the EA app trims it from its log, but Clear caches deleted that memory and a profile backup left it
-  out, so those games vanished. Both now treat it like the Xbox, PlayStation and RetroAchievements
-  libraries.
-- **An EA app or Xbox PC game no longer disappears into an Xbox 360 game of the same name.** An
-  Xbox 360 game id that happens to be all digits was taken for a Steam one, so the EA app's Dead
-  Space remake joined the Xbox 360 Dead Space tile instead of getting its own.
-- **A RetroAchievements unlock you reset on the site is relocked in AW Next too.** Importing the
-  library kept every unlock it had ever seen, so an achievement relocked on retroachievements.org
-  stayed unlocked here, even after reconnecting. The next import now follows the account, and a game
-  already stuck that way is fetched again.
-
-- **RPCS3 trophies are found from the folders people actually add.** The folder holding a portable
-  RPCS3 (such as C:\RPCS3 with the versioned rpcs3 folder inside), a profile folder
-  (dev_hdd0\home\00000001) and its trophy folder now all find the games; before, only the emulator's
-  own folder or dev_hdd0 did, and the others were accepted with nothing in them. Smart Find also
-  looks in folders named RPCS3, shadPS4 or Xenia.
-- **Settings > Folders counts a console or port folder right after it is added.** An RPCS3, Xenia or
-  shadPS4 folder, an Xbox 360 profile or a recompiled port was called "not a supported achievement
-  folder" there, even though the next scan found its games: that count only read Steam emulator
-  saves. It now asks the same readers as the library.
-- **Achievement screenshots are taken again on PCs where Windows refuses screen duplication.** On some
-  laptops with two graphics chips, Windows refused the method AW Next uses for screenshots when it ran
-  on the chip that does not drive the screen, so every souvenir failed and game folders stayed empty.
-  The screenshot now asks Windows for the screen's chip, as clip recording already did, and falls back
-  to the other Windows capture only when that is not possible.
-- **Counter achievements under GBE Fork unlock and notify when the emulator never does (#232).** AW Next
-  now reads the stat files GBE writes as a counter moves, takes the stat links a release's
-  achievements.json lacks from its own tables, and no longer declares a stat of unknown type as an
-  integer, which made GBE refuse it. Game Health flags a stat declared with the wrong type, notes the
-  achievements AW Next counts from a stat already at its goal, and now offers to fetch the progress
-  counters of a GBE save too, for a release that ships no stat links.
-- **Unlocks kept on your Xbox account, or in OnlineFix's stats, arrive on their own (#231).** With your
-  Xbox account linked, a game it holds is checked every 30 seconds while it runs, and once more after
-  it closes, whatever source runs it, so Forza Horizon 6 with online-fix no longer needs a manual
-  fetch. AW Next slows down when Xbox is busy or asks it to wait. OnlineFix games that track
-  achievements as counters in `Stats\Stats.ini` are watched too, and Game Health offers to fetch their
-  progress counters; once fetched, those unlocks pop instantly, offline. An unlock seen both ways is
-  announced once.
-- **Game Health says when a switch to GBE did not take.** If the crack it replaced keeps writing its
-  saves afterwards, the game is not loading the new file, and the report names the crack and its
-  folder instead of saying nothing was recorded yet.
 - **Games added to Steam through LuaTools or SteamTools no longer count as installed once Steam has
   uninstalled them,** so "Show installed only" hides them again.
-- **The GOG achievement fix (UniverseLAN) reads more games, and says when it cannot apply.** It reads
-  the save of games whose folder also holds a DLC's GOG file, such as Cyberpunk 2077 with Phantom
-  Liberty, and every unlock UniverseLAN writes; an install fixed with an earlier version is read
-  without applying the fix again. When UniverseLAN has no build for the game's Galaxy version, the fix
-  now says which version is missing and leaves the game untouched, instead of saying it was applied.
-  A Galaxy file whose version carries GOG's build number, as in Cyberpunk 2077's GOG copy, now finds
-  its UniverseLAN build. The fix also switches on the DLC installed with the game, which UniverseLAN
-  reported as not owned: Cyberpunk 2077 called every Phantom Liberty save damaged. Applying it again
-  to a game already fixed works too, even while UniverseLAN's server is still running.
-- **Imported SAN themes glow and size their text as in SAN.** The glow of a theme imported from Steam
-  Achievement Notifier was cut off at the edge of the notification, leaving a hard rectangle with
-  filled corners instead of a soft halo. At a size other than 100%, its text was also drawn slightly
-  larger than in SAN. Both now match SAN.
-- **The in-game overlay fits its window at every zoom.** At 110% or 125% it grew wider than its window,
-  so its right edge and settings were cut off; at 80% or 90% it left an empty strip.
-- **A nightly installed by hand is no longer swapped back for the stable release.** With Update channel
-  still on Stable, automatic updates reinstalled the older stable version a few seconds after a nightly
-  was installed. Going back from a nightly is now offered, never done on its own.
-- **Alan Wake 2 shows the right achievements, and counts its collectibles to the end.** Remedy's
-  save was read by the wrong number, so unlocks landed on other achievements, and an achievement that
-  counts items (the 43 Cult Stashes, the 14 Charms) showed as earned once the first one was found.
-- **The overlay shortcut works with keys of any keyboard layout.** A shortcut on a key that a US
-  keyboard does not have, such as º on a Spanish keyboard or ù on a French one, was never registered,
-  so the overlay did not open. On Windows it now uses the key that types that character.
-- **The overlay opens over the game again.** A borderless game that puts itself always on top could
-  keep the overlay behind it from the second open on, so it only showed up as a separate window. It is
-  now raised above the game each time it opens. When it had not been used for a few minutes it was
-  rebuilt in a way that briefly took the keyboard from the game; it now opens like a reused overlay,
-  and the logs say which window sits above it.
-- **The overlay no longer opens off the screen.** It comes back where it was last moved, and a place
-  saved on another monitor or at another display scale could lie beyond every screen, so it opened
-  where nobody could see it. A saved place that no longer fits a screen is now brought back onto it.
-- **EA games cracked by anadius show the right unlock time, and notify again (#229).** anadius writes
-  the time in UTC and AW Next read it as local time, so east of UTC unlocks looked hours old and were
-  skipped as too old to announce. Times already recorded correct themselves.
-- **Xenia achievements notify on every profile.** With two Xenia profiles, only the first one found
-  was watched, so unlocks on the other never showed a popup, and the library could show the wrong
-  profile. Every profile is watched now, and the library shows the profile played last.
-- **Driveclub played with DCport now shows its trophies (#226).** DCport keeps the game folder in
-  `dcport-launcher.json`, which PS4 Recomp did not read, so the port was listed as an unknown game
-  instead. A launcher's settings named after it are now read too. A Driveclub copy whose game files
-  also hold a second trophy list, for an add-on, was still left out: the game's own list is used now.
-  An older DCport folder kept beside the new one, or one that names the game in game_dir.txt, is the
-  same game, read from the copy played last.
-- **AW Next comes back on its own after updating itself in Steam's Game Mode.** On a Steam Deck or
-  another SteamOS device, the automatic update closed AW and systemd stopped the new version along
-  with the old one, so AW stayed off until it was opened by hand. systemd now restarts it on the new
-  version.
-- **PS4, PS3 and PS5 games get a real cover on their tile.** The tile used the picture in the game's
-  own files, which can be a studio logo on black, as Driveclub's was. It now takes the game's cover
-  from SteamGridDB when there is one and keeps that picture as the page background.
-- **The platform filter lists Steam once (#228).** Games with no achievements, such as unknown
-  folders or a Ubisoft game with none found, were each listed under another "Steam". They now sit
-  under their own platform, and unknown folders under PC.
-- **Emulator builds and tools are no longer listed as games (#228).** A yuzu or Ryujinx build kept
-  in a folder named after it, or a folder whose first program is yuzu-cmd.exe, gave one tile per
-  build; Python, QtWebEngine's helper, RTPatch and a Blake3 hasher gave theirs. They are left out,
-  and Unreal's startup program no longer names a game "BootstrapPackagedGame".
-- **Nightly testers see the update window once a day at most.** Every push publishes a nightly,
-  sometimes three a day, and each one opened the window. A newer nightly now waits for the next
-  day's offer; Check for updates in Settings still finds it at once, and stable releases are not
-  affected.
-- **No more "Update check failed" balloon when the PC has no network.** An automatic check made
-  with no connection, for example right after the PC wakes up, now waits quietly for the next one.
-  A check started from Settings still says why it failed.
-- **Games played in Xenia, RPCS3 and shadPS4 get their play time.** Every game runs inside the
-  same emulator, so AW Next never saw one start. It now reads the game the emulator boots from its
-  log, counts the time until the emulator closes or another game boots, and shows the play time
-  popup like for a PC game. Game Health's launch detection row names the log it follows.
-- **An imported SAN theme no longer scores an unlock with no known rate as the rarest.** The Xbox
-  360 and GFWL cards printed 100G for a test popup or an emulator unlock; they now print what SAN's
-  own test shows, and no made-up rate appears in the text.
-- **Opening the window no longer wakes the controller with pad navigation off (#217).** 3.12.8
-  stopped the window's own navigation from listening for pads, but Settings and Help still read
-  them to name buttons, so an Xbox controller could still drop when the window opened. Every part
-  of the window now asks the same switch, and none of them touches the pad while navigation by pad
-  is off.
-- **Switching a Unity game to the supported emulator now replaces the file the game loads.** A Unity
-  game loads its Steam file from `<Game>_Data\Plugins`, but the switch put the emulator beside the
-  exe, so RUNE kept running there and Game Health kept naming it. The emulator and its settings now
-  go into Plugins, where RUNE's files are set aside, even after an earlier switch went to the wrong
-  folder.
-- **An achievement the popup announced no longer stays locked in the library.** A game that saves
-  its counter a little past the goal (80.43 of 80 for RUNE's Death Stranding 2) got its popup, while
-  the library waited for the exact value. The library and the popups now read a save with the same
-  code, so they can no longer disagree about what it holds (#225).
-- **Games fixed with UniverseLAN record their achievements without a manual step.** The game only
-  signs in to a running UniverseLAN server, which the fix copied but never started, so nothing was
-  recorded until it was started by hand. AW Next now keeps it running while a game has the fix.
-- **An Unreal game whose release runs the emulator beside the game's exe keeps it.** Game Health
-  aimed at the engine's own Steam dll instead, said the emulator files were in the wrong place, and
-  the fix stopped with "path is outside the game folder" (Voices' Phantom Blade Zero). It now leaves
-  the engine alone whenever the exe loads the emulator beside it, in any layout, and a restore point
-  can also hold a file of the engine above a game's folder.
-- **Razor1911's GTA IV no longer shows twice once switched to the emulator.** The release's own
-  entry stayed next to the emulator's, because the emulator's save was read later in the scan.
-- **A game added by hand no longer gets a bogus ID in its emulator file.** Repairing or installing
-  the emulator could write AW Next's own `manual-...` id into `steam_appid.txt`, so the game
-  announced the wrong ID, and its placeholder save landed in a `GSE Saves\manual-...` folder; only
-  a real Steam appid is used now.
-- **A Ubisoft game added by hand with LumaPlay now gets the Ubisoft achievement fix.** Its folder
-  was ignored, so Game Health offered the Steam emulator, which such a game never reports to.
-- **Switching a recent game from its crack to the supported emulator is no longer refused.** Game
-  Health asked every game for the interface list only games from before 2016 need, and called them
-  "older games" when the crack had replaced the file it is read from.
-- **Game Health no longer says a game is served by RUNE or CODEX after switching it.** An old save
-  folder of the crack outranked the emulator now in the game folder until it was deleted (#219).
-- **Game Health now offers to write a game's missing DLC access.** The note had no button unless
-  Settings let AW Next manage DLC; Complete the emulator settings now covers it, after asking.
-- **Bully's achievements show their icons again.** Once AW Next had written the emulator's
-  achievement file from the Achievements mod's list, it read that file instead of the mod and
-  showed question marks: the mod's icons were never copied next to it. The mod's list is read
-  first now, and a repair copies its icons.
-- **The clip recorder moves to the screen's graphics card in more cases.** A laptop where Windows
-  is set to "Let Windows decide" for the recorder, or where Windows 11 keeps other settings for it,
-  still got the yellow frame. The log now also says why the recorder stays on its card.
-- **A game whose crack writes its appid with zeros in front is listed once.** RELOADED's
-  steam_api.ini on D4: Dark Dreams Don't Die says `0000358090`, and AW Next showed a second game
-  under that id beside the real 358090, with an empty Goldberg save, and tracked play time under it.
-  Every place that reads an appid from a game's files now reads the plain number, and the
-  steam_appid.txt AW Next writes holds that number too.
-- **Switching a crack to the supported emulator no longer breaks games that need their interface
-  list.** The list was read from the crack's own steam_api dll when it carried no Goldberg mark,
-  and D4 then closed three seconds after launch. AW Next now reads it from the dll Valve signed, or
-  from an unsigned one only when it shows no trace of a crack, checks that the result holds real
-  interface versions, and refuses the switch with an explanation when nothing fits. Game Health also stops
-  offering the switch after a short session when the crack already keeps a save AW Next reads; an
-  hour with nothing recorded still brings it back.
-- **Games built with the Steamworks SDK 1.32 to 1.36 can switch from their crack to the supported
-  emulator even when Valve's dll is gone.** A crack has to offer the same calls as the dll it
-  replaced, so AW Next recognises the SDK from them and writes that SDK's interface list. D4: Dark
-  Dreams Don't Die, whose RELOADED crack records no achievement, is one of them (SDK 1.33). A crack
-  whose calls match no single SDK is still refused.
-- **A switch to the supported emulator touches only the crack's own Steam file, and its Undo puts
-  the folder back as it was.** The switch used to add emulator files in folders the release never had
-  them in, of the launcher's type rather than the game's, and Undo left those files behind with the
-  interface list the switch had made. An interface list that names no version, left by an earlier
-  failed try, no longer passes for a good one, so the right list is made again (or the switch is
-  refused). D4: Dark Dreams Don't Die kept crashing for these reasons. Undo also clears what earlier
-  switches left there.
-- **A crack a few folders down, or built into the Steam file itself, is recognised.** D4: Dark
-  Dreams Don't Die keeps RELOADED in Binaries\Win64, with no settings file beside it, and Game Health
-  took the folder for a broken emulator setup: a red X, and an offer to install the emulator that
-  stopped the game from starting. It now reads as served by RELOADED. Installing the emulator file
-  and Apply emulator fix in the right-click menu now replace only the Steam files the game ships, as
-  the switch does, and the menu refuses with an explanation when the game could not start afterwards.
-- **Windows 10 laptops get their achievement screenshots, and lose the yellow frame.** When Windows
-  refused the frame-free capture, the backup capture asked Windows 10 to hide its frame, which it
-  cannot do, and no screenshot was taken at all; it now keeps the brief frame instead. A laptop whose
-  list of graphics chips left out the integrated one, which drives the screen, never had the
-  screenshot or the clip recorder moved onto it: AW Next now does, which takes the frame away.
-- **Achievements added by an update or a DLC show up once you earn one.** AW Next checks a game's
-  Steam list for new achievements every three days, and never on the first scan after it starts, so
-  an unlock from a new DLC could stay out of sight until then. When a save holds an achievement the
-  list does not know, the next refresh checks the list again, at most once a day. The in-game
-  notification does the same, so that unlock now pops up instead of being skipped for good, and
-  applying the emulator fix or repairing its files gets the latest list from Steam first, so the
-  emulator knows about the new achievements too.
+- **Bully's achievements show their icons again.** The mod's list is read first and a repair copies
+  its icons, instead of showing question marks.
+- **A Ubisoft game added by hand with LumaPlay gets the Ubisoft achievement fix,** instead of an
+  offer of the Steam emulator, which such a game never reports to.
+- **Razor1911's GTA IV no longer shows twice once switched to the emulator.**
+- **A graphics mod's config tool is no longer taken for a game.** DLSSTweaksConfig.exe, left in the
+  folder of an uninstalled Assassin's Creed Mirage, was listed as a game and its play time counted
+  for Mirage; such tools are now skipped and the wrong link is cleared.
+- **Account sign-in windows keep their own title.** EA's sign-in page renamed the window
+  "CONNEXION"; every sign-in window now names the account it connects.
 
 ## 3.12.8 - 2026-11-22
 

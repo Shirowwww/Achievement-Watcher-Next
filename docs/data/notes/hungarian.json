@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Az Xbox 360 profilok, az Xbox konzoljátékai és az EA-fiókok behozzák a teljesítményeiket, a PS5- és PS3-portok megjelennek a listában, minden fióknak saját oldala van a Beállításokban, egy új Újdonságok oldal őrzi a jegyzeteket, a crackről a támogatott emulátorra váltás, az overlay és a képernyőképek pedig több gépen és játékban működnek."
+    },
+    {
+      "kind": "heading",
+      "text": "Fő újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360 profilok közvetlenül a konzolról (#205). A Beállítások > Konzolok és portok > Importálás Xbox 360-ról FTP-n keresztül átmásol egy profilt egy Aurorát futtató, módosított Xbox 360-ról, és minden teljesítményt tartalmazó játék megjelenik a feloldási dátumokkal, gamerscore-ral és képekkel."
+    },
+    {
+      "kind": "item",
+      "text": "Konzolon játszott Xbox-játékok. Állítsd az Xbox PC-t Birtokolt + konzolok értékre a Beállítások > Forrás alatt, és az Xbox-fiókod azokat a játékokat is behozza, amelyekkel Xbox 360-on, One-on vagy Series-en játszottál."
+    },
+    {
+      "kind": "item",
+      "text": "AnyPS5-tel készült PS5-portok, például az Astro's Playroom és az Astro Bot: a trófeáik a dátumaikkal együtt megjelennek, és játék közben értesítést kapsz róluk."
+    },
+    {
+      "kind": "item",
+      "text": "Minden fiók egy helyen: Beállítások > Fiókok. Steam, Epic, Xbox, PlayStation, EA, Rockstar és RetroAchievements, és minden könyvtár néhány óránként magától követi a fiókját. A PlayStation-munkamenet mostantól napok helyett hetekig tart."
+    },
+    {
+      "kind": "item",
+      "text": "Bejelentkezés EA-fiókkal. Behozza az EA-játékaid teljesítményeit, és minden, az EA alkalmazással telepített játék megjelenik a listában, és játék közben értesítést kapsz róla."
+    },
+    {
+      "kind": "item",
+      "text": "Újdonságok, a Beállításokban (#240). Minden stabil verzió jegyzetei a te nyelveden, kereshetően, és összefoglaló az utolsó látogatásod óta történtekről."
+    },
+    {
+      "kind": "item",
+      "text": "A frissítések már nem hagyják zárva az AW Nextet (#240). Egy sikertelen automatikus frissítés úgy nyitja újra az AW Nextet, ahogy volt, és szól erről. A kézzel telepített nightly többé nem cserélődik vissza a stabil kiadásra."
+    },
+    {
+      "kind": "item",
+      "text": "A crackről a támogatott emulátorra váltás több játéknál működik, például a D4: Dark Dreams Don't Die esetében, a Visszavonás pedig úgy állítja vissza a mappát, ahogy volt."
+    },
+    {
+      "kind": "item",
+      "text": "A Játék állapota helyesen olvassa ki a játék beállítását, és az Xbox-fiókodban vagy az OnlineFix statisztikáiban tárolt teljesítmény-feloldások maguktól megérkeznek (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "A játékon belüli overlay ott nyílik meg, ahol látod, bármilyen nagyításnál, keret nélküli játékok fölött és bármilyen billentyűzetkiosztással."
+    },
+    {
+      "kind": "heading",
+      "text": "További újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "A RecompLauncher által telepített PS3-portok, a Vajrával (Asura's Wrath) kezdve, és játékidő a Xeniában, RPCS3-ban és shadPS4-ben futtatott játékokhoz."
+    },
+    {
+      "kind": "item",
+      "text": "A SuccessStoryhoz készült Playnite-témák mutatják az AW Nextet (1.3.1-es bővítmény), a Playnite oldalsávja pedig minden játékot a haladásával együtt listáz."
+    },
+    {
+      "kind": "item",
+      "text": "Rendezz egy játékot más név alatt (#56), és távolíts el több játékot egyszerre Ctrl+kattintással vagy Shift+kattintással."
+    },
+    {
+      "kind": "item",
+      "text": "A Konzolok és portok saját oldalt kapott a Beállításokban (#226), az Okos keresés a Letöltések mappában is keres, és mutatja az előrehaladását, a nightly tesztelők pedig legfeljebb naponta egyszer látják a frissítési ablakot."
+    },
+    {
+      "kind": "item",
+      "text": "Javítások: a tenoke.ini nélküli TENOKE-kiadások megmutatják a feloldásaikat (#239), a számlálós teljesítmények feloldódnak a GBE Forkban (#232), az Alan Wake 2 a megfelelő teljesítményeket mutatja, egy Epic- vagy Xbox PC-játék platinája már nem vár a DLC-jére, a képernyőképek újra készülnek a két grafikus chipes laptopokon, a kontrollered békén marad, ha a kontrolleres navigáció ki van kapcsolva (#217), és a platformszűrő egyszer listázza a Steamet (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "A teljes listát a teljes változásnaplóban találod."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

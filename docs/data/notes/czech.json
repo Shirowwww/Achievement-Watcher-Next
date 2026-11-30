@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Profily Xbox 360, hry z konzolí Xbox a účty EA přinášejí své úspěchy, porty PS5 a PS3 se zobrazují v seznamu, každý účet má v Nastavení vlastní stránku, nová stránka Novinky uchovává poznámky a přechod z cracku na podporovaný emulátor, overlay i snímky obrazovky fungují na více počítačích a hrách."
+    },
+    {
+      "kind": "heading",
+      "text": "Hlavní novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Profily Xbox 360 přímo z konzole (#205). Nastavení > Konzole a porty > Import z Xboxu 360 zkopíruje profil z modifikované konzole Xbox 360 se systémem Aurora přes FTP a zobrazí se každá hra s úspěchy, s daty odemčení, gamerscore a obrázky."
+    },
+    {
+      "kind": "item",
+      "text": "Hry Xbox hrané na konzoli. Nastavte Xbox PC na Vlastněné + konzole v Nastavení > Zdroj a váš účet Xbox přinese také hry, které jste hráli na Xboxu 360, One nebo Series."
+    },
+    {
+      "kind": "item",
+      "text": "Porty PS5 vytvořené pomocí AnyPS5, například Astro's Playroom a Astro Bot: jejich trofeje se zobrazují s daty a oznamují se při hraní."
+    },
+    {
+      "kind": "item",
+      "text": "Všechny účty na jednom místě: Nastavení > Účty. Steam, Epic, Xbox, PlayStation, EA, Rockstar a RetroAchievements, přičemž každá knihovna sleduje svůj účet sama každých pár hodin. Relace PlayStation nyní vydrží týdny místo dnů."
+    },
+    {
+      "kind": "item",
+      "text": "Přihlášení k účtu EA. Importuje úspěchy vašich her od EA a každá hra nainstalovaná přes aplikaci EA je uvedena v seznamu a oznamována při hraní."
+    },
+    {
+      "kind": "item",
+      "text": "Novinky v Nastavení (#240). Poznámky ke každé stabilní verzi ve vašem jazyce, s vyhledáváním a přehledem změn od vaší poslední návštěvy."
+    },
+    {
+      "kind": "item",
+      "text": "Aktualizace už nenechávají AW Next zavřený (#240). Neúspěšná automatická aktualizace znovu otevře AW Next tak, jak byl, a řekne to. Nightly nainstalovaná ručně se už nevrací zpět na stabilní vydání."
+    },
+    {
+      "kind": "item",
+      "text": "Přechod z cracku na podporovaný emulátor funguje u více her, například D4: Dark Dreams Don't Die, a Zpět vrátí složku do původního stavu."
+    },
+    {
+      "kind": "item",
+      "text": "Stav hry správně čte nastavení hry a odemčení úspěchů uložená na vašem účtu Xbox nebo ve statistikách OnlineFix se objeví sama (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Overlay ve hře se otevře tam, kde ho vidíte, při jakémkoli přiblížení, nad hrami v okně bez rámečku a s libovolným rozložením klávesnice."
+    },
+    {
+      "kind": "heading",
+      "text": "Další novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Porty PS3 nainstalované přes RecompLauncher, počínaje Vajra (Asura's Wrath), a doba hraní u her spuštěných v Xenia, RPCS3 a shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Motivy Playnite vytvořené pro SuccessStory zobrazují AW Next (rozšíření 1.3.1) a boční panel Playnite uvádí každou hru s jejím postupem."
+    },
+    {
+      "kind": "item",
+      "text": "Hru lze řadit pod jiným názvem (#56) a více her odebrat najednou pomocí Ctrl+kliknutí nebo Shift+kliknutí."
+    },
+    {
+      "kind": "item",
+      "text": "Konzole a porty mají v Nastavení vlastní stránku (#226), Chytré hledání prohledává také Stažené soubory a ukazuje svůj postup a testeři nightly vidí okno aktualizace nejvýše jednou denně."
+    },
+    {
+      "kind": "item",
+      "text": "Opravy: vydání TENOKE bez tenoke.ini ukazují svá odemčení (#239), úspěchy s počítadlem v GBE Fork se odemykají (#232), Alan Wake 2 ukazuje správné úspěchy, platina hry z Epic nebo Xbox PC už nečeká na DLC, snímky obrazovky se opět pořizují na noteboocích se dvěma grafickými čipy, ovladač zůstane na pokoji při vypnuté navigaci ovladačem (#217) a filtr platforem uvádí Steam jen jednou (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Úplný seznam najdete v úplném seznamu změn."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

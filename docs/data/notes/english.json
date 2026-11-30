@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360 profiles, Xbox console games and EA accounts bring their achievements in, PS5 and PS3 ports are listed, every account has its own page in Settings, a new What's new page keeps the notes, and the switch from a crack to the supported emulator, the overlay and the screenshots work on more PCs and games."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360 profiles straight off the console (#205). Settings > Consoles & ports > Import from an Xbox 360 copies a profile off a modded Xbox 360 running Aurora, over FTP, and every game with achievements shows, with unlock dates, gamerscore and pictures."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox games played on a console. Set Xbox PC to Owned + consoles in Settings > Sources and your Xbox account also brings the games you played on an Xbox 360, One or Series."
+    },
+    {
+      "kind": "item",
+      "text": "PS5 ports made with AnyPS5, such as Astro's Playroom and Astro Bot: their trophies are listed with their dates and announced as you play."
+    },
+    {
+      "kind": "item",
+      "text": "Every account in one place: Settings > Accounts. Steam, Epic, Xbox, PlayStation, EA, Rockstar and RetroAchievements, each library following its account on its own every few hours. The PlayStation session now lasts weeks instead of days."
+    },
+    {
+      "kind": "item",
+      "text": "EA account sign-in. Imports the achievements of your EA games, and every game installed through the EA app is listed and announced as you play."
+    },
+    {
+      "kind": "item",
+      "text": "What's new, in Settings (#240). Every stable version's notes in your language, searchable, and a catch-up since your last visit."
+    },
+    {
+      "kind": "item",
+      "text": "Updates no longer leave AW Next closed (#240). A failed automatic update reopens AW Next as it was and says so. A nightly installed by hand is no longer swapped back for the stable release."
+    },
+    {
+      "kind": "item",
+      "text": "Switching a crack to the supported emulator works on more games, such as D4: Dark Dreams Don't Die, and Undo puts the folder back as it was."
+    },
+    {
+      "kind": "item",
+      "text": "Game Health reads a game's setup correctly, and achievement unlocks kept on your Xbox account or in OnlineFix's stats arrive on their own (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "The in-game overlay opens where you can see it, at every zoom, over borderless games, with any keyboard layout."
+    },
+    {
+      "kind": "heading",
+      "text": "Also new"
+    },
+    {
+      "kind": "item",
+      "text": "PS3 ports installed by RecompLauncher, starting with Vajra (Asura's Wrath), and play time for games run in Xenia, RPCS3 and shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Playnite themes made for SuccessStory show AW Next (extension 1.3.1), and Playnite's sidebar lists every game with its progress."
+    },
+    {
+      "kind": "item",
+      "text": "Sort a game under another name (#56), and remove several games at once with Ctrl+click or Shift+click."
+    },
+    {
+      "kind": "item",
+      "text": "Consoles & ports has its own page in Settings (#226), Smart find also looks in Downloads and shows its progress, and nightly testers see the update window once a day at most."
+    },
+    {
+      "kind": "item",
+      "text": "Fixes: TENOKE releases without a tenoke.ini show their unlocks (#239), counter achievements under GBE Fork unlock (#232), Alan Wake 2 shows the right achievements, an Epic or Xbox PC game's platinum no longer waits for its DLC, screenshots are taken again on laptops with two graphics chips, the controller is left alone with pad navigation off (#217), and the platform filter lists Steam once (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "See the full changelog for the complete list."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

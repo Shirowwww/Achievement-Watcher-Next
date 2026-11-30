@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360-profiler, Xbox-konsolspel och EA-konton tar med sina prestationer, PS5- och PS3-portar listas, varje konto har en egen sida i Inställningar, en ny sida Nyheter håller anteckningarna, och bytet från en crack till den stödda emulatorn, overlayen och skärmbilderna fungerar på fler datorer och spel."
+    },
+    {
+      "kind": "heading",
+      "text": "Höjdpunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360-profiler direkt från konsolen (#205). Inställningar > Konsoller och portar > Importera från en Xbox 360 kopierar en profil från en modifierad Xbox 360 med Aurora via FTP, och varje spel med prestationer visas, med upplåsningsdatum, gamerscore och bilder."
+    },
+    {
+      "kind": "item",
+      "text": "Xbox-spel som spelats på konsol. Ställ in Xbox PC på Ägda + konsoler under Inställningar > Källor, så tar ditt Xbox-konto också med spelen du har spelat på en Xbox 360, One eller Series."
+    },
+    {
+      "kind": "item",
+      "text": "PS5-portar gjorda med AnyPS5, som Astro's Playroom och Astro Bot: deras troféer listas med datum och aviseras medan du spelar."
+    },
+    {
+      "kind": "item",
+      "text": "Alla konton på ett ställe: Inställningar > Konton. Steam, Epic, Xbox, PlayStation, EA, Rockstar och RetroAchievements, och varje bibliotek följer själv sitt konto med några timmars mellanrum. PlayStation-sessionen håller nu i veckor i stället för dagar."
+    },
+    {
+      "kind": "item",
+      "text": "Inloggning med EA-konto. Importerar prestationerna från dina EA-spel, och varje spel som installerats via EA-appen listas och aviseras medan du spelar."
+    },
+    {
+      "kind": "item",
+      "text": "Nyheter, i Inställningar (#240). Anteckningarna för varje stabil version på ditt språk, sökbara, med en sammanfattning sedan ditt senaste besök."
+    },
+    {
+      "kind": "item",
+      "text": "Uppdateringar lämnar inte längre AW Next stängt (#240). En misslyckad automatisk uppdatering öppnar AW Next igen som det var och säger till. En nightly som installerats för hand byts inte längre tillbaka mot den stabila utgåvan."
+    },
+    {
+      "kind": "item",
+      "text": "Att byta från en crack till den stödda emulatorn fungerar i fler spel, till exempel D4: Dark Dreams Don't Die, och Ångra sätter tillbaka mappen som den var."
+    },
+    {
+      "kind": "item",
+      "text": "Spelets hälsa läser ett spels uppsättning rätt, och upplåsta prestationer som ligger på ditt Xbox-konto eller i OnlineFix statistik kommer av sig själva (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Overlayen i spelet öppnas där du kan se den, vid alla zoomnivåer, över spel i kantlöst fönster och med alla tangentbordslayouter."
+    },
+    {
+      "kind": "heading",
+      "text": "Även nytt"
+    },
+    {
+      "kind": "item",
+      "text": "PS3-portar installerade av RecompLauncher, med början i Vajra (Asura's Wrath), och speltid för spel som körs i Xenia, RPCS3 och shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Playnite-teman gjorda för SuccessStory visar AW Next (tillägg 1.3.1), och Playnites sidofält listar varje spel med dess framsteg."
+    },
+    {
+      "kind": "item",
+      "text": "Sortera ett spel under ett annat namn (#56), och ta bort flera spel på en gång med Ctrl+klick eller Skift+klick."
+    },
+    {
+      "kind": "item",
+      "text": "Konsoller och portar har en egen sida i Inställningar (#226), Smart sökning tittar också i Hämtade filer och visar sina framsteg, och nightly-testare ser uppdateringsfönstret högst en gång om dagen."
+    },
+    {
+      "kind": "item",
+      "text": "Rättningar: TENOKE-utgåvor utan tenoke.ini visar sina upplåsningar (#239), räknarprestationer under GBE Fork låses upp (#232), Alan Wake 2 visar rätt prestationer, platinan i ett Epic- eller Xbox PC-spel väntar inte längre på sitt DLC, skärmbilder tas igen på bärbara datorer med två grafikchip, din handkontroll lämnas ifred när navigering med handkontroll är av (#217), och plattformsfiltret listar Steam en gång (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Se hela ändringsloggen för den fullständiga listan."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

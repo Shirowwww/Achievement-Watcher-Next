@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Xbox 360 -profiilit, Xbox-konsolipelit ja EA-tilit tuovat saavutuksensa mukaan, PS5- ja PS3-portit näkyvät listassa, jokaisella tilillä on oma sivunsa Asetuksissa, uusi Uutta-sivu pitää julkaisutiedot, ja vaihto crackista tuettuun emulaattoriin, peittokuva ja kuvakaappaukset toimivat useammilla koneilla ja peleillä."
+    },
+    {
+      "kind": "heading",
+      "text": "Kohokohdat"
+    },
+    {
+      "kind": "item",
+      "text": "Xbox 360 -profiilit suoraan konsolilta (#205). Asetukset > Konsolit ja portit > Tuo Xbox 360:lta kopioi profiilin modatulta Xbox 360:lta, jossa on Aurora, FTP:n kautta, ja jokainen saavutuksia sisältävä peli näkyy avauspäivineen, gamerscoreineen ja kuvineen."
+    },
+    {
+      "kind": "item",
+      "text": "Konsolilla pelatut Xbox-pelit. Aseta Xbox PC -asetukseksi Omistetut + konsolit kohdassa Asetukset > Lähteet, niin Xbox-tilisi tuo myös pelit, joita olet pelannut Xbox 360:llä, One:lla tai Series-konsolilla."
+    },
+    {
+      "kind": "item",
+      "text": "AnyPS5:llä tehdyt PS5-portit, kuten Astro's Playroom ja Astro Bot: niiden pokaalit näkyvät päivämäärineen ja ilmoitetaan pelatessasi."
+    },
+    {
+      "kind": "item",
+      "text": "Kaikki tilit yhdessä paikassa: Asetukset > Tilit. Steam, Epic, Xbox, PlayStation, EA, Rockstar ja RetroAchievements, ja jokainen kirjasto seuraa tiliään itse muutaman tunnin välein. PlayStation-istunto kestää nyt viikkoja päivien sijaan."
+    },
+    {
+      "kind": "item",
+      "text": "EA-tilille kirjautuminen. Tuo EA-pelisi saavutukset, ja jokainen EA-sovelluksella asennettu peli näkyy listassa ja ilmoitetaan pelatessasi."
+    },
+    {
+      "kind": "item",
+      "text": "Uutta, Asetuksissa (#240). Jokaisen vakaan version julkaisutiedot omalla kielelläsi, haettavina, sekä yhteenveto edellisen käyntisi jälkeen."
+    },
+    {
+      "kind": "item",
+      "text": "Päivitykset eivät enää jätä AW Nextiä suljetuksi (#240). Epäonnistunut automaattinen päivitys avaa AW Nextin uudelleen entisellään ja kertoo siitä. Käsin asennettua nightlya ei enää vaihdeta takaisin vakaaseen julkaisuun."
+    },
+    {
+      "kind": "item",
+      "text": "Crackin vaihtaminen tuettuun emulaattoriin toimii useammissa peleissä, kuten D4: Dark Dreams Don't Die, ja Kumoa palauttaa kansion ennalleen."
+    },
+    {
+      "kind": "item",
+      "text": "Pelin kunto lukee pelin asetukset oikein, ja Xbox-tilillä tai OnlineFixin tilastoissa säilytetyt saavutusten avaukset saapuvat itsestään (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "Pelinsisäinen peittokuva aukeaa siihen, mihin näet sen, millä tahansa zoomauksella, reunattomien pelien päällä ja millä tahansa näppäinasettelulla."
+    },
+    {
+      "kind": "heading",
+      "text": "Myös uutta"
+    },
+    {
+      "kind": "item",
+      "text": "RecompLauncherin asentamat PS3-portit, aloittaen Vajrasta (Asura's Wrath), sekä peliaika Xeniassa, RPCS3:ssa ja shadPS4:ssä ajetuille peleille."
+    },
+    {
+      "kind": "item",
+      "text": "SuccessStorylle tehdyt Playnite-teemat näyttävät AW Nextin (laajennus 1.3.1), ja Playniten sivupalkki listaa jokaisen pelin edistymisineen."
+    },
+    {
+      "kind": "item",
+      "text": "Lajittele peli toisen nimen alle (#56) ja poista useita pelejä kerralla Ctrl+napsautuksella tai Shift+napsautuksella."
+    },
+    {
+      "kind": "item",
+      "text": "Konsolit ja portit saivat oman sivunsa Asetuksiin (#226), Älykäs haku katsoo myös Lataukset-kansiosta ja näyttää edistymisensä, ja nightly-testaajat näkevät päivitysikkunan korkeintaan kerran päivässä."
+    },
+    {
+      "kind": "item",
+      "text": "Korjauksia: TENOKE-julkaisut ilman tenoke.ini-tiedostoa näyttävät avauksensa (#239), laskurisaavutukset avautuvat GBE Forkissa (#232), Alan Wake 2 näyttää oikeat saavutukset, Epic- tai Xbox PC -pelin platina ei enää odota DLC:tä, kuvakaappauksia otetaan taas kannettavilla, joissa on kaksi grafiikkapiiriä, ohjaintasi ei kosketa, kun ohjaimella navigointi on pois päältä (#217), ja alustasuodatin listaa Steamin kerran (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Koko muutosloki sisältää täydellisen luettelon."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",

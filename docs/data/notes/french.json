@@ -1,4 +1,82 @@
 {
+  "3.12.9": [
+    {
+      "kind": "text",
+      "text": "Les profils Xbox 360, les jeux Xbox de console et les comptes EA apportent leurs succès, les portages PS5 et PS3 sont listés, chaque compte a sa propre page dans Paramètres, une nouvelle page Nouveautés garde les notes, et le passage d'un crack à l'émulateur pris en charge, l'overlay et les captures d'écran fonctionnent sur plus de PC et de jeux."
+    },
+    {
+      "kind": "heading",
+      "text": "Points forts"
+    },
+    {
+      "kind": "item",
+      "text": "Profils Xbox 360 directement depuis la console (#205). Paramètres > Consoles et portages > Importer depuis une Xbox 360 copie un profil depuis une Xbox 360 modifiée sous Aurora, par FTP, et chaque jeu avec des succès s'affiche, avec les dates de déblocage, le gamerscore et les images."
+    },
+    {
+      "kind": "item",
+      "text": "Jeux Xbox joués sur console. Passe Xbox PC sur Possédé(s) + consoles dans Paramètres > Sources et ton compte Xbox apporte aussi les jeux auxquels tu as joué sur Xbox 360, One ou Series."
+    },
+    {
+      "kind": "item",
+      "text": "Portages PS5 faits avec AnyPS5, comme Astro's Playroom et Astro Bot : leurs trophées sont listés avec leurs dates et annoncés pendant que tu joues."
+    },
+    {
+      "kind": "item",
+      "text": "Tous les comptes au même endroit : Paramètres > Comptes. Steam, Epic, Xbox, PlayStation, EA, Rockstar et RetroAchievements, chaque bibliothèque suivant son compte toute seule toutes les quelques heures. La session PlayStation dure maintenant des semaines au lieu de quelques jours."
+    },
+    {
+      "kind": "item",
+      "text": "Connexion au compte EA. Importe les succès de tes jeux EA, et chaque jeu installé par l'application EA est listé et annoncé pendant que tu joues."
+    },
+    {
+      "kind": "item",
+      "text": "Nouveautés, dans Paramètres (#240). Les notes de chaque version stable dans ta langue, avec recherche et un résumé depuis ta dernière visite."
+    },
+    {
+      "kind": "item",
+      "text": "Les mises à jour ne laissent plus AW Next fermé (#240). Une mise à jour automatique qui échoue rouvre AW Next tel qu'il était et le dit. Une nightly installée à la main n'est plus remplacée par la version stable."
+    },
+    {
+      "kind": "item",
+      "text": "Passer d'un crack à l'émulateur pris en charge fonctionne sur plus de jeux, comme D4: Dark Dreams Don't Die, et Annuler remet le dossier tel qu'il était."
+    },
+    {
+      "kind": "item",
+      "text": "État du jeu lit correctement la configuration d'un jeu, et les déblocages gardés sur ton compte Xbox ou dans les statistiques d'OnlineFix arrivent tout seuls (#231)."
+    },
+    {
+      "kind": "item",
+      "text": "L'overlay en jeu s'ouvre là où tu peux le voir, à tous les niveaux de zoom, par-dessus les jeux en fenêtré sans bordure, avec n'importe quelle disposition de clavier."
+    },
+    {
+      "kind": "heading",
+      "text": "Autres nouveautés"
+    },
+    {
+      "kind": "item",
+      "text": "Portages PS3 installés par RecompLauncher, à commencer par Vajra (Asura's Wrath), et temps de jeu pour les jeux lancés dans Xenia, RPCS3 et shadPS4."
+    },
+    {
+      "kind": "item",
+      "text": "Les thèmes Playnite faits pour SuccessStory affichent AW Next (extension 1.3.1), et la barre latérale de Playnite liste chaque jeu avec sa progression."
+    },
+    {
+      "kind": "item",
+      "text": "Classe un jeu sous un autre nom (#56) et retire plusieurs jeux d'un coup avec Ctrl+clic ou Maj+clic."
+    },
+    {
+      "kind": "item",
+      "text": "Consoles et portages a sa propre page dans Paramètres (#226), la Recherche auto regarde aussi dans Téléchargements et affiche sa progression, et les testeurs nightly voient la fenêtre de mise à jour une fois par jour au plus."
+    },
+    {
+      "kind": "item",
+      "text": "Correctifs : les versions TENOKE sans tenoke.ini montrent leurs déblocages (#239), les succès à compteur sous GBE Fork se débloquent (#232), Alan Wake 2 affiche les bons succès, le platine d'un jeu Epic ou Xbox PC n'attend plus son DLC, les captures d'écran sont de nouveau prises sur les portables à deux puces graphiques, ta manette est laissée tranquille quand la navigation à la manette est désactivée (#217), et le filtre de plateforme liste Steam une seule fois (#228)."
+    },
+    {
+      "kind": "text",
+      "text": "Consulte le journal des modifications complet pour la liste complète."
+    }
+  ],
   "3.12.8": [
     {
       "kind": "text",
