@@ -20,6 +20,7 @@ const SITEMAP = path.join(DOCS, 'sitemap.xml');
 const FEED = path.join(DOCS, 'releases.xml');
 const PAGE_DATES = path.join(DOCS, '_data', 'pagedates.json');
 const site = require('./languages.js');
+const yaml = require(path.join(root, 'app', 'node_modules', 'js-yaml'));
 
 function xml(value) {
   return String(value)
@@ -30,10 +31,21 @@ function xml(value) {
     .replace(/'/g, '&apos;');
 }
 
+// Guides that _config.yml marks `robots: noindex`: a sitemap listing them would contradict the tag.
+function noindexGuides() {
+  const config = yaml.load(fs.readFileSync(path.join(DOCS, '_config.yml'), 'utf8'));
+  return new Set(
+    (config.defaults || [])
+      .filter((entry) => entry.scope && entry.values && /noindex/.test(String(entry.values.robots || '')))
+      .map((entry) => entry.scope.path),
+  );
+}
+
 function publicPages() {
+  const hidden = noindexGuides();
   const guides = fs
     .readdirSync(DOCS, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !hidden.has(entry.name))
     .map((entry) => `${entry.name.slice(0, -3)}.html`)
     .sort((left, right) => left.localeCompare(right));
 

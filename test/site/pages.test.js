@@ -374,6 +374,14 @@ test('robots and the sitemap expose every public page', () => {
   assert.ok(!urls.some((url) => url.endsWith('preset-gallery.html') || url.endsWith('theme-gallery.html')));
 });
 
+test('the sitemap leaves out the contributor pages marked noindex', () => {
+  const pages = discovery.publicPages();
+  for (const page of ['architecture.html', 'RELEASE_WORKFLOW.html', 'INSTALLER_AND_UPDATES.html']) {
+    assert.ok(!pages.includes(page), `${page} is noindex, so listing it in the sitemap contradicts it`);
+  }
+  assert.ok(pages.includes('getting-started.html'));
+});
+
 test('the IndexNow key file proves the key and the submission covers every public page', () => {
   const indexnow = require(path.join(root, 'tools', 'site', 'indexnow.js'));
   const body = indexnow.payload();
