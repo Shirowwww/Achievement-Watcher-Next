@@ -284,9 +284,17 @@ async function driveRoots() {
   }
 }
 
-async function discoverLibraryRoots() {
+/*
+  The system drive needs no drive query (a PowerShell start on Windows, up to two seconds), so Smart
+  Find probes it while that query runs. Only a head start: the full list still decides what counts.
+*/
+function systemDriveRoots() {
+  return process.platform === 'win32' ? [`${(process.env.SystemDrive || 'C:').toUpperCase()}\\`] : [];
+}
+
+async function discoverLibraryRoots({ drives = null } = {}) {
   const candidates = [];
-  for (const drive of await driveRoots()) {
+  for (const drive of drives || (await driveRoots())) {
     for (const name of GAME_LIBRARY_FOLDER_NAMES) candidates.push(path.join(drive, name));
   }
   for (const root of profileLibraryRoots()) candidates.push(root);
@@ -376,4 +384,5 @@ module.exports = {
   GAME_LIBRARY_FOLDER_NAMES,
   isLibraryLikeFolderName,
   profileLibraryRoots,
+  systemDriveRoots,
 };

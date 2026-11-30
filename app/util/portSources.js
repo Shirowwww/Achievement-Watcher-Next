@@ -13,6 +13,7 @@ const PORT_SOURCES = Object.freeze({
   kytyps5: ['kytyps5 emulator'],
   ps4recomp: ['ps4 recomp'],
   ps3recomp: ['ps3 recomp'],
+  ps5recomp: ['ps5 recomp'],
   x360recomp: ['xbox 360 recomp'],
   // A profile copied off a console follows the Xenia switch.
   xenia: ['xenia emulator', 'xbox 360 profile'],

@@ -167,4 +167,21 @@ function openPackage(buf) {
   return { files };
 }
 
-module.exports = { openPackage };
+// The first of the header's per-locale display names; on a profile package it is the gamertag.
+const DISPLAY_NAME_AT = 0x411;
+const DISPLAY_NAME_BYTES = 0x80;
+
+/**
+ * The display name stored in an STFS header, '' when the buffer is not a package.
+ * @param {Buffer} buf the package, or at least its first 0x491 bytes
+ * @returns {string}
+ */
+function readDisplayName(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < DISPLAY_NAME_AT + DISPLAY_NAME_BYTES) return '';
+  if (!MAGICS.has(buf.toString('latin1', 0, 4))) return '';
+  const text = Buffer.from(buf.subarray(DISPLAY_NAME_AT, DISPLAY_NAME_AT + DISPLAY_NAME_BYTES)).swap16().toString('utf16le');
+  const end = text.indexOf('\0');
+  return end < 0 ? text : text.slice(0, end);
+}
+
+module.exports = { openPackage, readDisplayName };

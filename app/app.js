@@ -3921,6 +3921,12 @@ function ownershipBadgeFor(game) {
         "PlayStation 3 game recompiled to run natively on PC. Its trophies are read from the original game and the port's own save.",
         "Jeu PlayStation 3 recompilé pour tourner nativement sur PC. Ses trophées sont lus depuis le jeu d'origine et la sauvegarde du portage."
       ),
+    'PS5 Recomp': () =>
+      t(
+        'ps5-recomp-badge',
+        "PlayStation 5 game converted to run natively on PC. Its trophies are read from the original game and the port's own save.",
+        "Jeu PlayStation 5 converti pour tourner nativement sur PC. Ses trophées sont lus depuis le jeu d'origine et la sauvegarde du portage."
+      ),
   };
   const platform = purchasedPlatformFor(game);
   const label = platform && purchased[platform] ? purchased[platform]() : '';
@@ -5066,18 +5072,20 @@ function autodetectGameExe(game, taken) {
   games with no folder are looked for across the drives by the exe names Steam declares, names
   only. Answers { found, missing, truncated } over the games that had no working exe.
 */
-async function findAllGameExecutables() {
+async function findAllGameExecutables(onStep = () => {}) {
   const hasWorkingExe = (entries, game) => {
     const entry = entries.find((e) => String(e.appid) === String(game.appid));
     return !!(entry && entry.exe && fs.existsSync(entry.exe));
   };
   const before = await exeList.list();
   const pending = gameList.filter((game) => game && !hasWorkingExe(before, game));
+  onStep(2);
   await scanHost.reconcileExeList(gameList);
   const afterReconcile = await exeList.list();
   const taken = new Set(afterReconcile.filter((e) => e.exe).map((e) => e.exe));
   const folderless = pending.filter((game) => !hasWorkingExe(afterReconcile, game) && !(game.gameDir && fs.existsSync(game.gameDir)));
   const blockedRoots = [...((await libraryDirs.get()) || []), ...((await userDir.get()) || []).map((entry) => entry && entry.path)];
+  onStep(3);
   const { assigned, truncated } = await exeDiskSearch.findForFolderlessGames(folderless, {
     hintsFor: (game) => exeHints.exeHintsFor(game).hints,
     isGeneric: exeDetect.isGenericExeName,
@@ -10209,7 +10217,7 @@ var app = {
       // (util/manualGameDetect.js), so the dialog says whether its achievements will follow.
       const manualGameDetect = require(path.join(appPath, 'util/manualGameDetect.js'));
       const manualSteam = require(path.join(appPath, 'parser/steam.js'));
-      const MANUAL_DETECT_SOURCES = { steamEmu: true, rpcs3: true, shadps4: true, kytyps5: true, xenia: true, xlln: true, markerpatch: true, madnesspatch: true, pcports: true, socialClub: true, ps4recomp: true, ps3recomp: true };
+      const MANUAL_DETECT_SOURCES = { steamEmu: true, rpcs3: true, shadps4: true, kytyps5: true, xenia: true, xlln: true, markerpatch: true, madnesspatch: true, pcports: true, socialClub: true, ps4recomp: true, ps3recomp: true, ps5recomp: true };
       const manualDialog = $('#manual-game');
       const manualPicker = $('#manual-game-pick-exe');
       let manualExe = '';
@@ -10717,7 +10725,7 @@ var app = {
         }
       };
       $("#settingNav li[data-view='ports']").on('click', refreshPortStatus);
-      $('#options-source-consoles select, #options-source-ports select').on('change', refreshPortStatus);
+      $('#options-source-consoles select, #options-source-recomp select, #options-source-ports select').on('change', refreshPortStatus);
       refreshGbeDllStatus();
 
       $('#import-gbe-dll').on('click', async function () {

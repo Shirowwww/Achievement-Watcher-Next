@@ -168,3 +168,124 @@ test('the NPSSO is read from the sign-in session cookies, nothing else', () => {
   assert.equal(psnAuth.npssoFromCookies([{ name: 'npsso', value: 'short' }]), '');
   assert.equal(psnAuth.npssoFromCookies(null), '');
 });
+
+const DAY = 24 * 3600 * 1000;
+
+async function signedIn(name) {
+  const options = profile(name);
+  options.fetchImpl = async (url) => (String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.S' }) : response(200, tokenBody('OLD-ACCESS', 'OLD-REFRESH')));
+  await psnAuth.signIn(NPSSO, options);
+  return options;
+}
+
+const at = (options, offsetMs) => ({ ...options, now: () => NOW + offsetMs });
+const stored = (options) => JSON.parse(cipher.decrypt(fs.readFileSync(psnAuth.authFile(options.userDataDir), 'utf8')));
+
+test('the NPSSO is kept with the tokens, encrypted, never readable on disk', async () => {
+  const options = await signedIn('npsso-kept');
+  assert.ok(!fs.readFileSync(psnAuth.authFile(options.userDataDir), 'utf8').includes(NPSSO));
+  assert.equal(stored(options).npsso, NPSSO);
+});
+
+test('an expired refresh token is replaced silently from the stored NPSSO', async () => {
+  const options = at(await signedIn('npsso-renews'), 61 * DAY);
+  const calls = [];
+  options.fetchImpl = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    if (String(url).includes('/authorize?')) return response(302, null, { location: 'x://redirect/?code=v3.NEW' });
+    return response(200, tokenBody('FRESH-ACCESS', 'FRESH-REFRESH'));
+  };
+
+  assert.deepEqual(await psnAuth.status(options), { connected: true });
+  assert.equal(calls[0].init.headers.Cookie, `npsso=${NPSSO}`);
+  assert.equal(new URLSearchParams(calls[1].init.body).get('grant_type'), 'authorization_code');
+  options.fetchImpl = async () => assert.fail('the renewed session needs no further request');
+  assert.equal(await psnAuth.accessToken(options), 'FRESH-ACCESS');
+  assert.equal(stored(options).npsso, NPSSO, 'the NPSSO stays for the next time');
+});
+
+test('a refresh token refused by Sony falls back to the NPSSO', async () => {
+  const options = at(await signedIn('refresh-refused'), 2 * DAY);
+  options.fetchImpl = async (url, init = {}) => {
+    if (String(url).includes('/authorize?')) return response(302, null, { location: 'x://redirect/?code=v3.NEW' });
+    if (new URLSearchParams(init.body).get('grant_type') === 'refresh_token') return response(400, { error: 'invalid_grant' });
+    return response(200, tokenBody('FALLBACK-ACCESS', 'FALLBACK-REFRESH'));
+  };
+  assert.equal(await psnAuth.accessToken(options), 'FALLBACK-ACCESS');
+});
+
+test('a refresh token about to expire is renewed ahead of time, with the access token still valid', async () => {
+  const options = profile('proactive');
+  options.fetchImpl = async (url) =>
+    String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.S' }) : response(200, { ...tokenBody('SHORT-ACCESS', 'SHORT-REFRESH'), refresh_token_expires_in: 12 * 3600 });
+  await psnAuth.signIn(NPSSO, options);
+  options.now = () => NOW + 10 * 60 * 1000;
+  const grants = [];
+  options.fetchImpl = async (url, init = {}) => {
+    if (!init.body) return response(404, null); // the account-name lookup, not a token request
+    grants.push(new URLSearchParams(init.body).get('grant_type'));
+    return response(200, tokenBody('AHEAD-ACCESS', 'AHEAD-REFRESH'));
+  };
+  assert.deepEqual(await psnAuth.status(options), { connected: true });
+  assert.deepEqual(grants, ['refresh_token']);
+  assert.equal(await psnAuth.accessToken(options), 'AHEAD-ACCESS');
+});
+
+test('a dead NPSSO near the end of the refresh token is dropped, so Sony is not asked on every call', async () => {
+  const options = profile('npsso-dead-early');
+  options.fetchImpl = async (url) =>
+    String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.S' }) : response(200, { ...tokenBody('A', 'R'), refresh_token_expires_in: 12 * 3600 });
+  await psnAuth.signIn(NPSSO, options);
+  options.now = () => NOW + 10 * 60 * 1000;
+  let asked = 0;
+  options.fetchImpl = async (url, init = {}) => {
+    asked += 1;
+    if (String(url).includes('/authorize?')) return response(302, null, { location: 'x://redirect/?error=login_required' });
+    if (!init.body) return response(404, null);
+    // The refresh grant works but does not lengthen the refresh token's life.
+    return response(200, { ...tokenBody('B', 'R2'), refresh_token_expires_in: 12 * 3600 - 600 });
+  };
+  assert.equal(await psnAuth.accessToken(options), 'B');
+  const afterFirst = asked;
+  assert.equal(await psnAuth.accessToken(options), 'B');
+  assert.equal(asked, afterFirst, 'no request once the dead NPSSO is known');
+  assert.equal(stored(options).npsso, undefined);
+});
+
+test('a refused NPSSO ends the session, and nothing is asked again afterwards', async () => {
+  const options = at(await signedIn('npsso-refused'), 61 * DAY);
+  let asked = 0;
+  options.fetchImpl = async () => {
+    asked += 1;
+    return response(302, null, { location: 'com.scee.psxandroid.scecompcall://redirect/?error=login_required' });
+  };
+  assert.deepEqual(await psnAuth.status(options), { connected: false });
+  assert.equal(await psnAuth.accessToken(options), '');
+  assert.equal(asked, 1);
+  assert.deepEqual(await psnAuth.status(options), { connected: false });
+  assert.equal(asked, 1);
+  assert.equal(stored(options).npsso, undefined, 'a dead NPSSO is not kept');
+});
+
+test('without a network the stored session is kept as it is, and renewed once the network is back', async () => {
+  const options = at(await signedIn('offline'), 61 * DAY);
+  const file = psnAuth.authFile(options.userDataDir);
+  const before = fs.readFileSync(file, 'utf8');
+  options.fetchImpl = async () => {
+    throw new TypeError('fetch failed');
+  };
+  assert.deepEqual(await psnAuth.status(options), { connected: true });
+  await assert.rejects(() => psnAuth.accessToken(options));
+  assert.equal(fs.readFileSync(file, 'utf8'), before, 'the file is untouched');
+
+  const later = { ...options, now: () => NOW + 61 * DAY + 10 * 60 * 1000 };
+  later.fetchImpl = async (url) => (String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.BACK' }) : response(200, tokenBody('BACK-ACCESS', 'BACK-REFRESH')));
+  assert.equal(await psnAuth.accessToken(later), 'BACK-ACCESS');
+});
+
+test('a Sony server error is not mistaken for a refusal', async () => {
+  const options = at(await signedIn('server-error'), 61 * DAY);
+  options.fetchImpl = async () => response(503, null);
+  assert.deepEqual(await psnAuth.status(options), { connected: true });
+  assert.equal(stored(options).npsso, NPSSO);
+});

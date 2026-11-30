@@ -19,6 +19,7 @@ test('the overlay and the library read a recompiled console game rarity the same
     ['PS3 Recomp', 'ps3recomp-NPWR12345_00'],
     ['Xbox 360 Recomp', '4D5307E6'],
     ['PS4 Recomp', 'ps4recomp-CUSA00001'],
+    ['PS5 Recomp', 'ps5recomp-PPSA01325'],
   ]) {
     assert.deepEqual(rarity.resolveGameRarityContext(game({ appid, source })), { kind: 'emulator', source }, source);
   }
@@ -110,7 +111,7 @@ test('each record type is read through one entry of the dispatch map', () => {
     if (reader.schema) assert.equal(typeof reader.schema, 'function', `${type} schema`);
   }
   const fullArt = Object.keys(SOURCE_READERS).filter((type) => SOURCE_READERS[type].fullArtFallback);
-  assert.deepEqual(fullArt.sort(), ['kytyps5', 'manual', 'ps3recomp', 'ps4recomp', 'psnLibrary', 'rpcs3', 'shadps4', 'x360profile', 'x360recomp', 'xenia', 'xlln']);
+  assert.deepEqual(fullArt.sort(), ['kytyps5', 'manual', 'ps3recomp', 'ps4recomp', 'ps5recomp', 'psnLibrary', 'rpcs3', 'shadps4', 'x360profile', 'x360recomp', 'xenia', 'xlln']);
 });
 
 test('the Xbox console logo goes to the Xbox emulators, not to the Xbox PC library', () => {

@@ -82,6 +82,40 @@ test('a folder whose check fails is refused with the reason, and the others are 
   ]);
 });
 
+test('a save folder is checked as soon as the search names it, before the search ends, and once', async () => {
+  const early = { path: '/saves/early' };
+  const late = { path: '/saves/late' };
+  const checked = [];
+  let searchDone = false;
+
+  const result = await discoverSmartFolders({
+    userDir: {
+      findEntries: async ({ onFound } = {}) => {
+        onFound(early);
+        await delay(20);
+        onFound(late);
+        searchDone = true;
+        return [early, late];
+      },
+      check: async (dir) => {
+        checked.push({ dir, searchDone });
+        return true;
+      },
+    },
+    libraryDirs: { findEntries: async () => [] },
+  });
+
+  assert.deepEqual(
+    checked.map((c) => c.dir),
+    ['/saves/early', '/saves/late']
+  );
+  assert.equal(checked[0].searchDone, false);
+  assert.deepEqual(result.saveEntries, [
+    { entry: early, accepted: true },
+    { entry: late, accepted: true },
+  ]);
+});
+
 test('a search that fails fails Smart Find: a partial list would read as nothing else to find', async () => {
   await assert.rejects(
     discoverSmartFolders({

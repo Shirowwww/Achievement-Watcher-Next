@@ -41,6 +41,11 @@ const EXE_EXCLUDE = [
   /decompressor/i,
   /injector/i, // overlay and dll injectors (EA's overlayinjector.exe, GreenLuma's DLLInjector.exe)
   /\bcli\b/i, // command-line tools (wabbajack-cli, lootcli, …)
+  // Settings and graphics-mod tools left in a game folder (DLSSTweaksConfig.exe outlived an
+  // uninstalled AC Mirage and was listed, then timed, as the game).
+  /config(?:tool|urator|uration)?\.exe$/i,
+  /dlsstweaks/i,
+  /^reshade/i,
 ];
 
 // Well-known NON-game executables. A library root is supposed to hold games, but users sometimes

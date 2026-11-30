@@ -25,6 +25,8 @@ const FILES = [
   ['**/ps3recomp.toml', /(^|\/)ps3recomp\.toml$/i, 0],
   ['**/RaCACiT Launcher.exe', /(^|\/)RaCACiT Launcher\.exe$/i, 0], // RACiT, its sets in data/dev_hdd0
   ['**/recomplauncher.json', /(^|\/)recomplauncher\.json$/i, 0], // a RecompLauncher port; its reader checks the console
+  ['**/app0/eboot.bin', /(^|\/)app0\/eboot\.bin$/i, 1], // an AnyPS5 port runs beside its game's app0
+  ['**/_trophy/*_*.txt', /(^|\/)_trophy\/\d+_\d+\.txt$/i, 1], // and saves its unlocks in _trophy
 ];
 // Programs: Windows, AppImage and bare Linux binaries, kept only when a port table names them.
 const PROGRAM_GLOBS = ['**/*.{exe,appimage,x86_64,arm64}', '**/!(*.*)'];
@@ -55,7 +57,7 @@ function portFolders(root, relatives) {
 }
 
 // Folders inside a port that point at it from one level down: out/boot-linked.bin, tools/probe_*.py...
-const PORT_SUBFOLDERS = new Set(['out', 'tools', 'launcher', 'installer']);
+const PORT_SUBFOLDERS = new Set(['out', 'tools', 'launcher', 'installer', 'app0', '_trophy']);
 
 // Whether one listing of a folder's top looks like a port's, for its reader to confirm.
 function looksLikePort(entries) {

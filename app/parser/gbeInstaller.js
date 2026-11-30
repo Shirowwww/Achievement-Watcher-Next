@@ -1011,6 +1011,24 @@ async function ensureReleaseDlls({ cacheDir, force = false, log = noopLog } = {}
   return downloadAndCache(cacheDir, tag, asset.browser_download_url, log, linuxUrl);
 }
 
+// Background update of the official build: only when one is already cached, no imported dll is in
+// use and the user left the check on. Goes through ensureReleaseDlls, so the 24 h gate, the timeout,
+// the download and its checks are the fix-time ones; offline or any failure leaves the cache as it is.
+async function refreshOfficialBuild({ cacheDir, enabled = true, log = noopLog } = {}) {
+  const idle = { checked: false, updated: false };
+  if (!cacheDir || !enabled || customDlls(cacheDir).names.length > 0) return idle;
+  const before = readText(path.join(cacheDir, 'latest.txt'));
+  if (!cachedDlls(cacheDir, before)) return idle;
+  try {
+    const release = await ensureReleaseDlls({ cacheDir, force: false, log });
+    const tag = (release && release.tag) || before;
+    return { checked: true, updated: tag !== before, tag };
+  } catch (e) {
+    log.log(`[gbe] background update check skipped (${e.message || e})`);
+    return idle;
+  }
+}
+
 /*
   The native library a dir needs, if any: the one already there is replaced by the build of its own
   architecture, and `seedArch` puts one into a dir that has no Steam API runtime at all.
@@ -1140,6 +1158,7 @@ function installDlls({ dllDirs, dlls, writeIfMissing = null, ensureArch = null, 
 
 module.exports = {
   ensureEmulatorDlls,
+  refreshOfficialBuild,
   installDlls,
   generateInterfaces,
   tryGenerateInterfaces,

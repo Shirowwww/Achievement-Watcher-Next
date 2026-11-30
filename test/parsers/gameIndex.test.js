@@ -120,6 +120,21 @@ test('reconcile clears the losing duplicate binary but keeps its identity row', 
   assert.equal(gameIndex.reconcile([]), 0, 'a second pass has nothing left to clear');
 });
 
+test('reconcile clears a binary the detector now refuses, keeping the game row', () => {
+  // AC Mirage was timed on DLSSTweaksConfig.exe, left in its folder after an uninstall.
+  gameIndex.upsert({ appid: 'uplay-6100', name: "Assassin's Creed Mirage", binary: 'DLSSTweaksConfig.exe' });
+  assert.ok(gameIndex.reconcile([{ appid: 'uplay-6100', name: "Assassin's Creed Mirage" }]) >= 1);
+  const row = readRows().find((g) => g.appid === 'uplay-6100');
+  assert.equal(row.binary, '');
+  assert.equal(gameIndex.getName('uplay-6100'), "Assassin's Creed Mirage");
+});
+
+test('reconcile keeps a binary the user picked even when the detector would refuse its name', () => {
+  gameIndex.upsert({ appid: 'manual-crash', name: 'Crash Bandicoot N. Sane Trilogy', binary: 'CrashBandicootNSaneTrilogy.exe', source: 'Manual' });
+  gameIndex.reconcile([{ appid: 'manual-crash', name: 'Crash Bandicoot N. Sane Trilogy' }]);
+  assert.equal(readRows().find((g) => g.appid === 'manual-crash').binary, 'CrashBandicootNSaneTrilogy.exe');
+});
+
 test('a losing binary claim is refused at seed time instead of churning through reconcile', () => {
   assert.equal(gameIndex.binaryClaimedByBetterMatch('1551360', 'Forza Horizon 5', 'forzahorizon6.exe'), true);
   assert.equal(gameIndex.binaryClaimedByBetterMatch('2440510', 'Forza Horizon 6', 'forzahorizon6.exe'), false, 'the current claimant keeps its own binary');

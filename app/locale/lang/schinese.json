@@ -615,7 +615,7 @@
         "overlayDisplay": "显示",
         "overlayProgress": "进度",
         "overlaySounds": "音效",
-        "overlayEmulators": "模拟器",
+        "overlayEmulators": "模拟器与 recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "读取 EA Desktop 的本地成就日志（适用于 EA 管理文件夹之外的游戏）。"
+        "description": "来自 EA 应用的游戏。“已安装”列出此 PC 上的游戏；“拥有”会加入你 EA 账号中的所有游戏。"
       },
       "rockstarOfficial": {
-        "description": "显示通过 Rockstar Games Launcher 安装的游戏及其成就列表。请在下方的 Rockstar Games 账户 卡片中连接你的账户，即可查看你已解锁的成就。"
+        "description": "显示通过 Rockstar Games Launcher 安装的游戏及其成就列表。请在 设置 > 账号 中连接你的 Rockstar Games 账号，即可查看你已解锁的成就。"
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC 游戏（Game Pass / Microsoft Store）。请在下方的 Xbox PC 账户 卡片中连接你的账户，然后导入，即可查看解锁状态和稀有度。",
+        "description": "Xbox PC 游戏（Game Pass / Microsoft Store）。请在 设置 > 账号 中连接你的账号，即可查看解锁状态和稀有度；游戏库会自动跟随账号。“拥有 + 主机”还会加入你在 Xbox 360、One 或 Series 上玩过的游戏。",
       "value": {
         "none": "无",
         "installed": "已安装",
-        "owned": "拥有"
+        "owned": "拥有",
+        "consoles": "拥有 + 主机"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4 模拟器"
       },
       "kytyps5": {
-        "description": "PlayStation 5 模拟器"
+        "description": "PlayStation 5 模拟器（ASTRO's PLAYROOM 及其他 PS5 游戏）"
       },
       "ps4recomp": {
         "description": "PlayStation 4 游戏的 PC 移植版（Bloodborne、Uncharted、God of War III、MediEvil）：请在“文件夹”中添加移植版所在的文件夹"
       },
       "ps3recomp": {
         "description": "使用 PS3Recomp 构建的 PlayStation 3 游戏 PC 移植版：请在“文件夹”中添加移植版所在的文件夹"
+      },
+      "ps5recomp": {
+        "description": "使用 AnyPS5 构建的 PlayStation 5 游戏 PC 移植版，例如 Astro's Playroom 或 Astro Bot。“智能查找”可以发现它们，也可以在“文件夹”中添加移植版所在的文件夹。"
       },
       "x360recomp": {
         "description": "Xbox 360 游戏的 PC 重编译版（ReXGlue 移植版）：可在“文档”中找到，或在“文件夹”中添加移植版所在的文件夹"
@@ -1605,14 +1609,14 @@
         "description": "通过 XLiveLessNess 运行的 Games for Windows LIVE"
       },
       "retroAchievements": {
-        "description": "来自你的 RetroAchievements 账号的模拟器游戏。请在下方的账号卡片中连接；模拟器运行期间会通知新的解锁。"
+        "description": "来自你的 RetroAchievements 账号的模拟器游戏。请在 设置 > 账号 中连接；模拟器运行期间会通知新的解锁。"
       },
       "psnLibrary": {
-        "description": "从你的 PlayStation 账号导入的游戏和奖杯。请在下方的账号卡片中连接，然后导入游戏库。"
+        "description": "来自你的 PlayStation 账号的游戏和奖杯。请在 设置 > 账号 中连接；游戏库会自动跟随账号。"
       },
       "markerpatch": {
         "name": "游戏修复与移植",
-        "description": "由社区打补丁或移植到 PC 的游戏，带有自己的成就：Dead Space 2 (MarkerPatch)、Alice: Madness Returns (MadnessPatch)、Link's Awakening DX HD (LADXHD Updated)，以及 Dusklight、Ghostship、DKR-R、Super Mario Bros. Remastered 和 SMS Launcher 等重新编译的移植版，可单独找到，也可通过 Quiver Launcher 找到。"
+        "description": "拥有自己成就的社区补丁和 PC 移植版，例如 Dead Space 2 (MarkerPatch)、Alice: Madness Returns (MadnessPatch) 或 Link's Awakening DX HD。会自动发现。"
       },
       "pcports": {
         "description": "带有自有成就的 PC 移植版：Link's Awakening DX HD (LADXHD Updated)、Dusklight、Ghostship、DKR-R、Super Mario Bros. Remastered 和 SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "官方平台",
       "groupMemory": "游戏库记忆",
-      "groupConsoles": "主机与复古",
+      "groupConsoles": "模拟器",
+      "groupRecomp": "重新编译的移植版（recomp）",
       "groupPorts": "PC 移植版与游戏修复"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam、Epic Games 和 Xbox PC 在 设置 > 来源 中各有“无”、“已安装”或“拥有”三个选项。“拥有”会列出已连接账号的整个游戏库，无论是否已安装。",
         "GOG Galaxy、Epic、Ubisoft Connect、Xbox PC 和 EA Desktop 在 设置 > 来源 中各有自己的开关。EA Desktop 只涵盖 EA 托管文件夹之外的游戏。",
         "只有 Steam 的注册表确认后，已拥有的 Steam 游戏才会被视为已安装。",
-        "Steam 的解锁记录是从 Steam 保存在这台电脑上的统计数据中读取的，因此私密个人资料也可用。连接账号是可选的：它会加入在另一台电脑上玩过的游戏和 Steam Family 游戏。",
+        "Steam 的解锁记录是从 Steam 保存在这台电脑上的统计数据中读取的，因此私密个人资料也可用。在 设置 > 账号 中连接账号是可选的：它会加入在另一台电脑上玩过的游戏和 Steam Family 游戏。",
+        "设置 > 账号 汇集了所有登录：Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games 和 RetroAchievements。每个游戏库会自动跟随其账号，每 6 小时以及每次启动后更新；“立即刷新”会马上获取。",
         "游戏存放在不常见的位置：在 设置 > 文件夹 中添加它的文件夹。请选择直接包含存档、AppID 文件夹或模拟器配置的文件夹，或包含许多游戏的游戏库文件夹。",
-        "RetroAchievements：打开该来源，输入你的用户名和 Web API 密钥，然后按“导入游戏库”。解锁记录来自你的账号，所以请在模拟器中保持 RetroAchievements 开启。",
+        "RetroAchievements：打开该来源，然后在 设置 > 账号 中输入你的用户名和 Web API 密钥。你的游戏会自动导入。解锁记录来自你的账号，所以请在模拟器中保持 RetroAchievements 开启。",
         "在“简易”模式下，一些很少使用的来源行在未被使用时会保持隐藏。一旦需要它们就会重新出现，而“高级”模式始终列出全部。",
-        "PlayStation 奖杯会显示其等级以及拥有该奖杯的玩家比例。获得率来自 Exophase；在 设置 > 来源 中连接 PlayStation 账号，即可获得该账号上游戏的 Sony 官方数据。",
-        "连接 PlayStation 账号后，“导入游戏库”会导入你的 PlayStation 游戏和奖杯，每三天刷新一次，其下的输入框可添加你未拥有的游戏。其他商店中同样登陆 PlayStation 的游戏会显示其真实的白金，在奖杯模式下还会显示其真实的等级和 DLC 分组。",
+        "PlayStation 奖杯会显示其等级以及拥有该奖杯的玩家比例。获得率来自 Exophase；在 设置 > 账号 中连接 PlayStation 账号，即可获得该账号上游戏的 Sony 官方数据。",
+        "连接 PlayStation 账号后，你的 PlayStation 游戏和奖杯会自动导入，账号下方的输入框可添加你未拥有的游戏。其他商店中同样登陆 PlayStation 的游戏会显示其真实的白金，在奖杯模式下还会显示其真实的等级和 DLC 分组。",
         "通过 LuaTools 或 SteamTools 添加到 Steam 的游戏，会根据 Steam 自己的统计数据显示成就，与上面的 Steam 设置无关。"
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "打开游戏的工具按钮（磁贴右上角），进入它的通知设置，即可为这一款游戏单独设置预设、位置、声音或大小。",
         "“解锁时截图”会把那一刻的画面保存到 图片\\Achievement Watcher Next。",
         "“稀有成就声音”、“100%完成声音”和“进度声音”（高级模式）可为这些弹窗设置专属声音。“随机音效”每次选择不同的声音，你也可以导入自己的文件。",
-        "金、银、铜用于标记稀有解锁。设置 > 常规 > 稀有度显示 可切换到“奖杯模式”，它会为每个成就评级，并在已完成的游戏上显示白金。",
+        "金、银、铜用于标记稀有解锁。将 设置 > 常规 > 稀有度徽章 设为“全部，PlayStation 风格”，会为每个成就评级，并在已完成的游戏上显示白金。",
         "对于计数型成就，“进度里程碑”只在 10%、25% 或 50% 的节点显示弹窗。右键点击游戏 > 静音进度通知 可让某一款游戏静音，而不影响它的解锁。",
         "设置 > 通知 中还有两个开关：“高优先级通知”让解锁通知穿过“请勿打扰”（Windows 11），“Steam 客户端游戏”则为 Steam 自己运行的游戏加上 AW Next 的弹窗。",
         "获得基础游戏的全部成就（不含 DLC）后即可获得白金，与 PlayStation 相同。设置 > 通知 > 白金要求 可以让它等待整个列表。对于带 DLC 的游戏，其页面上的“仅白金”会隐藏白金不需要的成就。"
@@ -1727,8 +1733,8 @@
         "shadPS4 奖杯从它的 game_data 文件夹（TROP XML 文件）读取。你可以添加模拟器、它的用户文件夹或 game_data 本身。",
         "Xenia 的进度从 Xbox 个人资料文件 (.gpd) 读取，并跟随其配置中设置的存储文件夹。",
         "KytyPS5 奖杯从它的 _Trophies 文件夹读取，对应启动器运行游戏时使用的用户。",
-        "为 PC 重新编译的 Xbox 360 游戏和 PS4 移植版（Bloodborne、Uncharted、God of War III Remastered、MediEvil 等）在 设置 > 来源 中各自是独立的来源。如果某个没有出现，请在 设置 > 文件夹 中添加它的文件夹。",
-        "每个主机都可以在 设置 > 通知 > 模拟器（高级模式）中拥有自己的弹窗预设和声音。重新编译的 Xbox 360 游戏跟随 Xenia 的选择，PS4 移植版跟随 shadPS4 的选择，“与主预设相同”则保留主设置。",
+        "为 PC 重新编译的 Xbox 360 游戏和 PS4 移植版（Bloodborne、Uncharted、God of War III Remastered、MediEvil 等）在 设置 > 主机与移植版 中各自是独立的来源。如果某个没有出现，请在 设置 > 文件夹 中添加它的文件夹。",
+        "每个主机都可以在 设置 > 通知 > 模拟器与 recomp 中拥有自己的弹窗预设和声音。重新编译的游戏跟随各自的主机：Xbox 360 移植版和从主机复制的配置文件跟随 Xenia 的选择，PS3 移植版跟随 RPCS3 的选择，PS4 移植版跟随 shadPS4 的选择，“与主预设相同”则保留主设置。",
         "RPCS3 运行期间，游戏内叠加层快捷键会打开它正在运行的游戏，游戏信息读取自 RPCS3 的日志。"
       ],
       "controllerTitle": "控制器（手柄）",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "截图与视频剪辑",
       "souvenirs": [
         "设置 > 通知 > 解锁时截图 会在弹窗出现片刻之后保存一张图片（包含通知），每个游戏一个子文件夹。“打开文件夹”可以直接带你过去。",
-        "“HDR 截图”（自动）会在 Windows HDR 开启时校正颜色。纪念截图拍摄的是主显示器，所以请在主显示器上玩。",
+        "“HDR 截图”（自动）会在 Windows HDR 开启时校正颜色。纪念截图拍摄的是游戏所在的显示器。",
         "“解锁时录制视频剪辑”（在你开启之前一直关闭，位于 设置 > 通知 的下方）会在内存中保留最后几秒的游戏画面，并在每次解锁前后保存一个 MP4。在成就解锁之前不会写入任何内容。",
         "“剪辑时长”（10 到 30 秒）、“格式”（H.264、HEVC 或 AV1）、“分辨率”、“帧率”、“画质”和“声音”（仅游戏或整台 PC）都可以更改。H.264 在任何地方都能播放。",
         "由显卡自带的编码器完成工作，占用的处理器远低于 1%。没有硬件 H.264 编码器时，会由 Windows 的软件编码器接手，最高为 1080p 和 30 FPS。很老的游戏在独占全屏下可能会录到黑帧。"
@@ -1802,6 +1808,10 @@
         "“游戏设置 > 成就语言”可以让某一款游戏的成就和通知使用与其余游戏不同的语言。",
         "设置 > 高级 > 配置文件备份：“导出配置文件…”会把你的设置、预设、主题、封面和游戏时长保存到一个 .awbackup 文件中，用于重新安装或更换新电脑。登录信息不会被保存。"
       ]
+    },
+    "accounts": {
+      "nav": "账号",
+      "intro": "用来补充此 PC 自身无法看到的内容的账号"
     },
     "whatsNew": {
       "nav": "新功能",
@@ -2075,6 +2085,13 @@
     "controllerMove": "移动/滚动"
   },
   "dialogs": {
+    "find-step-folders": "正在查找游戏文件夹",
+    "find-step-exes": "正在检查每个游戏的可执行文件",
+    "find-step-drives": "正在驱动器中搜索其余部分",
+    "account-refresh-now": "立即刷新",
+    "account-refresh-hint": "也会每 6 小时自动更新",
+    "account-linked": "账号已连接",
+    "account-connect-link": "连接账号",
     "collections": "收藏集",
     "collection-all": "所有游戏",
     "collection-hidden": "已隐藏",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "该 Xbox 360 游戏已重新编译，可在 PC 上原生运行。其成就直接从游戏本体读取。",
     "ps4-recomp-badge": "该 PlayStation 4 游戏已移植，可在 PC 上原生运行。其奖杯从原版游戏和移植版自身的日志中读取。",
     "ps3-recomp-badge": "为在 PC 上原生运行而重新编译的 PlayStation 3 游戏。其奖杯从原版游戏和移植版自身的存档中读取。",
+    "ps5-recomp-badge": "为在 PC 上原生运行而转换的 PlayStation 5 游戏。其奖杯从原版游戏和移植版自身的存档中读取。",
     "epic-games-achievements": "Epic Games 成就",
     "gog-achievements": "GOG 成就",
     "social-club-achievements": "Social Club 成就",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation 账号",
     "psn-desc": "可选。导入你的 PlayStation 游戏和奖杯，并为你 PSN 账号中的游戏显示 PlayStation 官方的奖杯获得率。其他商店中同样登陆 PlayStation 的游戏会显示其真实的白金，在奖杯模式下还会显示其真实的奖杯。你的会话令牌在此电脑上加密保存。",
     "psn-btn-hint": "打开 Sony 登录窗口",
-    "psn-import-btn-hint": "从 PSN 获取你的游戏和奖杯",
     "psn-connect": "连接 PlayStation 账号",
     "psn-connecting": "正在打开 Sony 登录窗口…",
     "psn-connected": "PlayStation 账号已连接。",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "已连接：找到 {count} 个账号。",
     "psn-ftp-update-menu": "从主机更新",
     "psn-ftp-update-missing": "该列表已不在主机账号上。",
+    "x360-ftp-title": "从 Xbox 360 导入",
+    "x360-ftp-desc": "适用于家庭网络中运行 Aurora 的改装主机（RGH 或 JTAG）。通过 FTP 复制个人资料，绝不会向主机写入任何内容。请打开 Aurora 的 FTP 服务器；除非你改过，端口为 21。",
+    "x360-ftp-profile-label": "个人资料",
+    "x360-ftp-profile-none": "请先查找个人资料",
+    "x360-ftp-find-label": "查找个人资料",
+    "x360-ftp-btn-label": "导入成就",
+    "x360-ftp-btn-hint": "通过 FTP 复制个人资料",
+    "x360-ftp-error-login": "主机拒绝了 FTP 登录。Aurora 的默认值是 xboxftp / xboxftp。",
+    "x360-ftp-error-nothing": "在主机的硬盘上未找到个人资料。",
+    "x360-ftp-error-profile": "这台主机有多个个人资料：请选择要导入的个人资料。",
+    "x360-ftp-error-profile-gone": "该个人资料已不在主机上。请重新查找个人资料。",
+    "x360-ftp-error-file": "从主机复制的文件不是 AW Next 可以读取的个人资料。",
+    "x360-ftp-finding": "正在查找主机的个人资料…",
+    "x360-ftp-found": "已连接：找到 {count} 个个人资料。",
+    "x360-ftp-running": "正在从主机复制个人资料…",
+    "x360-ftp-source-off": "已复制个人资料。来源中的 Xenia 已关闭：请打开它以查看这些游戏。",
+    "x360-ftp-imported": "已复制个人资料：{count} 个带成就的游戏。",
     "connect-playstation-account": "连接 PlayStation 账号",
     "manual-source": "手动",
     "no-config-eligible-games": "未找到尚无现有修复的未配置 Steam 游戏。",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Rockstar 登录失败",
     "rockstar-disconnected": "Rockstar Games 账户已断开。",
     "ea-title": "EA 账户",
-    "ea-desc": "可选。导入你账户中 EA 游戏的成就，包括 EA 应用未在本机记录的成就，例如 Dead Space (2023)。会话以加密形式保存在本机。",
+    "ea-desc": "可选。导入你账户中 EA 游戏的成就，包括 EA 应用未在本机记录的成就。会话以加密形式保存在本机。",
     "ea-btn-hint": "打开 EA 登录窗口",
     "ea-connect": "连接 EA 账户",
     "ea-connecting": "正在打开 EA 登录窗口…",
     "ea-connected": "EA 账户已连接。",
     "ea-failed": "EA 登录失败",
     "ea-disconnected": "EA 账户已断开。",
-    "ea-import-btn-hint": "从 EA 获取你的游戏和成就",
     "ea-importing": "正在导入 EA 游戏库…",
     "ea-import-done": "EA 游戏库已导入：{games} 款有成就的游戏，新增 {created} 款，更新 {updated} 款。",
     "ea-import-failed": "EA 导入失败：{error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC 账户",
     "xbox-desc": "可选。导入你的 Xbox PC 库（Game Pass 与 Microsoft Store）：成就、解锁状态和稀有度来自 Xbox Network 并缓存在本地。会话令牌以加密形式保存在本机。",
     "xbox-btn-hint": "打开 Microsoft 登录窗口",
-    "xbox-import-btn-label": "导入 Xbox PC 库",
-    "xbox-import-btn-hint": "从 Xbox Network 获取成就",
     "xbox-reconnect": "重新连接",
     "xbox-connect": "连接 Xbox 账户",
     "theme-layer-bg": "窗口背景",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "禁用某个库后，它的游戏将不再出现在任何收藏集中，例如你一直连着当作存储盘的硬盘。重新启用后游戏会回来。",
     "steam-import-owned": "添加你拥有的游戏",
     "steam-import-owned-help": "列出你完整的 Steam 库，包括从未安装在这台电脑上的游戏。库越大，首次扫描耗时越长。从未在这台电脑上玩过的游戏，其进度从你的 Steam 个人资料读取，因此游戏详情必须设为公开。",
-    "steam-import-needs-owned": "当上方的 Steam 来源列出你拥有的游戏时可用。",
+    "steam-import-needs-owned": "当 设置 > 来源 中的 Steam 来源列出你拥有的游戏时可用。",
     "steam-import-family": "添加通过 Steam 家庭与你共享的游戏",
     "steam-import-family-help": "Steam 家庭中其他成员拥有并与你共享的游戏，带有 Steam 家庭徽章。",
     "profile-stats-title": "库统计",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "用户名",
     "retroachievements-apikey": "Web API 密钥",
     "retroachievements-connect": "连接账户",
-    "retroachievements-import-btn-label": "导入游戏库",
-    "retroachievements-import-btn-hint": "从 RetroAchievements 获取你的游戏",
     "retroachievements-connecting": "正在检查账户…",
     "retroachievements-importing": "正在导入 RetroAchievements 游戏库…",
     "retroachievements-imported": "导入完成：新增 {created} 个，更新 {updated} 个，未变 {unchanged} 个，失败 {failed} 个。",

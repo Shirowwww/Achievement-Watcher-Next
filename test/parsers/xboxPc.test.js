@@ -68,6 +68,30 @@ test('isWindowsPcTitle only keeps PC titles (plus known installed ids)', () => {
   assert.equal(xboxPc.isWindowsPcTitle({ titleId: '123', devices: ['Win32'] }, new Set(['123'])), true);
 });
 
+test('a console title counts only when it was played on an Xbox and has achievements', () => {
+  const played = { titleId: '7', devices: ['XboxOne', 'XboxSeries'], achievement: { currentAchievements: 3, totalAchievements: 40 } };
+  assert.equal(xboxPc.isXboxConsoleTitle(played), true);
+  assert.equal(xboxPc.isXboxConsoleTitle({ ...played, devices: ['Xbox360'] }), true);
+  assert.equal(xboxPc.isXboxConsoleTitle({ ...played, devices: ['PC'] }), false);
+  assert.equal(xboxPc.isXboxConsoleTitle({ ...played, achievement: { currentAchievements: 0, totalAchievements: 0 } }), false);
+});
+
+test('a cached console title is told apart from a PC one', () => {
+  const dir = makeTempDir('aw-xbox-console-');
+  try {
+    xboxPc.setUserDataPath(dir);
+    for (const [titleId, meta] of [['11', { console: true }], ['12', {}]]) {
+      fs.mkdirSync(path.join(dir, 'steam_cache', 'xbox', titleId), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'steam_cache', 'xbox', titleId, 'schema.json'), JSON.stringify({ name: titleId, meta }));
+    }
+    assert.equal(xboxPc.cachedTitleIsConsole('11'), true);
+    assert.equal(xboxPc.cachedTitleIsConsole('12'), false);
+    assert.equal(xboxPc.cachedTitleIsConsole('missing'), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a Win32 title is kept when the history credits it with achievements', () => {
   // The Xbox app records every PC game it sees running as Win32, almost none of which carry Xbox
   // achievements; the few that do used to be dropped with the rest of the device class.

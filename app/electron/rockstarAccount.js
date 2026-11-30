@@ -245,6 +245,8 @@ ipcMain.handle('rockstar:login', async () => {
       show: false,
       webPreferences: webPreferences(),
     });
+    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
+    loginWindow.on('page-title-updated', (event) => event.preventDefault());
     loginWindow.once('ready-to-show', () => {
       if (loginWindow && !loginWindow.isDestroyed()) {
         loginWindow.show();

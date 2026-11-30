@@ -2333,4 +2333,6 @@ module.exports = {
   readLocalSchema,
   findGameExe,
   inferredStatLinks,
+  APPID_CONFIG_FILES,
+  EMU_DLL_NAMES,
 };

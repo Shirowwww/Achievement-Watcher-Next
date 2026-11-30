@@ -615,7 +615,7 @@
         "overlayDisplay": "Weergave",
         "overlayProgress": "Voortgang",
         "overlaySounds": "Geluiden",
-        "overlayEmulators": "Emulators",
+        "overlayEmulators": "Emulators en recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Lees het lokale prestatielogboek van EA Desktop (voor games buiten de beheerde mappen van EA)."
+        "description": "Games uit de EA-app. Geïnstalleerd toont de games op deze PC; In bezit voegt alle games van je EA-account toe."
       },
       "rockstarOfficial": {
-        "description": "Games die met de Rockstar Games Launcher zijn geïnstalleerd, met hun lijst met prestaties. Verbind je account in de kaart Rockstar Games-account verderop om te zien welke je hebt ontgrendeld."
+        "description": "Games die met de Rockstar Games Launcher zijn geïnstalleerd, met hun lijst met prestaties. Verbind je Rockstar Games-account bij Instellingen > Accounts om te zien welke je hebt ontgrendeld."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox-games op de pc (Game Pass / Microsoft Store). Verbind je account in de kaart Xbox PC-account verderop en importeer daarna om ontgrendelingen en zeldzaamheid te zien.",
+        "description": "Xbox-games op de pc (Game Pass / Microsoft Store). Verbind je account bij Instellingen > Accounts om ontgrendelingen en zeldzaamheid te zien; de bibliotheek volgt het vanzelf. In bezit + consoles voegt ook de games toe die je op een Xbox 360, One of Series hebt gespeeld.",
       "value": {
         "none": "Geen",
         "installed": "Geïnstalleerd",
-        "owned": "In bezit"
+        "owned": "In bezit",
+        "consoles": "In bezit + consoles"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4-emulator"
       },
       "kytyps5": {
-        "description": "PlayStation 5-emulator"
+        "description": "PlayStation 5-emulator (ASTRO's PLAYROOM en andere PS5-games)"
       },
       "ps4recomp": {
         "description": "Pc-ports van PlayStation 4-games (Bloodborne, Uncharted, God of War III, MediEvil): voeg de map van de port toe bij Mappen"
       },
       "ps3recomp": {
         "description": "Pc-ports van PlayStation 3-games gebouwd met PS3Recomp: voeg de map van de port toe bij Mappen"
+      },
+      "ps5recomp": {
+        "description": "PC-ports van PlayStation 5-games, gemaakt met AnyPS5, zoals Astro's Playroom of Astro Bot. Slim zoeken vindt ze, of voeg de map van de port toe bij Mappen."
       },
       "x360recomp": {
         "description": "Pc-hercompilaties van Xbox 360-games (ReXGlue-ports): te vinden in Documenten, of voeg de map van de port toe bij Mappen"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE via XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Emulatorgames van je RetroAchievements-account. Verbind het in de accountkaart verderop; nieuwe ontgrendelingen worden gemeld zolang een emulator draait."
+        "description": "Emulatorgames van je RetroAchievements-account. Verbind het bij Instellingen > Accounts; nieuwe ontgrendelingen worden gemeld zolang een emulator draait."
       },
       "psnLibrary": {
-        "description": "Games en trofeeën die zijn geïmporteerd van je PlayStation-account. Koppel het in de accountkaart hieronder en importeer daarna de bibliotheek."
+        "description": "Games en trofeeën van je PlayStation-account. Koppel het bij Instellingen > Accounts; de bibliotheek volgt het vanzelf."
       },
       "markerpatch": {
         "name": "Gamefixes en ports",
-        "description": "Games die door de community zijn gepatcht of naar pc zijn geporteerd, met eigen prestaties: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), en opnieuw gecompileerde ports zoals Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered en SMS Launcher, los te vinden of via Quiver Launcher."
+        "description": "Community-patches en PC-ports met eigen prestaties, zoals Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) of Link's Awakening DX HD. Worden vanzelf gevonden."
       },
       "pcports": {
         "description": "Pc-ports met eigen prestaties: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered en SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Officiële platformen",
       "groupMemory": "Bibliotheekgeheugen",
-      "groupConsoles": "Consoles en retro",
+      "groupConsoles": "Emulators",
+      "groupRecomp": "Hercompileerde ports (recomp)",
       "groupPorts": "Pc-ports en game-fixes"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games en Xbox PC bieden elk Geen, Geïnstalleerd of In bezit bij Instellingen > Bronnen. In bezit toont de hele bibliotheek van een gekoppeld account, geïnstalleerd of niet.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC en EA Desktop hebben elk een eigen schakelaar bij Instellingen > Bronnen. EA Desktop dekt alleen games buiten de door EA beheerde mappen.",
         "Steam-games die je bezit tellen alleen als geïnstalleerd als het Steam-register dat bevestigt.",
-        "Steam-ontgrendelingen worden gelezen uit de statistieken die Steam op deze pc bewaart, dus een privéprofiel werkt. Een account koppelen is optioneel: het voegt games toe die op een andere pc zijn gespeeld en Steam Family-games.",
+        "Steam-ontgrendelingen worden gelezen uit de statistieken die Steam op deze pc bewaart, dus een privéprofiel werkt. Een account koppelen bij Instellingen > Accounts is optioneel: het voegt games toe die op een andere pc zijn gespeeld en Steam Family-games.",
+        "Instellingen > Accounts bundelt alle aanmeldingen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games en RetroAchievements. Elke bibliotheek volgt zijn account vanzelf, elke 6 uur en na elke start; Nu vernieuwen haalt hem meteen op.",
         "Een game die op een ongewone plek staat: voeg de map toe bij Instellingen > Mappen. Kies de map die rechtstreeks de saves, de AppID-mappen of de emulatorconfiguratie bevat, of een bibliotheekmap met veel games.",
-        "RetroAchievements: schakel de bron in, vul je gebruikersnaam en Web API-sleutel in en druk op Bibliotheek importeren. Ontgrendelingen komen van je account, dus laat RetroAchievements in de emulator aan staan.",
+        "RetroAchievements: schakel de bron in, vul daarna je gebruikersnaam en Web API-sleutel in bij Instellingen > Accounts. Je games komen vanzelf binnen. Ontgrendelingen komen van je account, dus laat RetroAchievements in de emulator aan staan.",
         "In de modus Eenvoudig blijven een paar zelden gebruikte bronrijen verborgen zolang ze ongebruikt zijn. Ze komen terug zodra ze ertoe doen, en Geavanceerd toont ze altijd allemaal.",
-        "PlayStation-trofeeën tonen hun graad en het aandeel spelers dat ze heeft. De percentages komen van Exophase; koppel een PlayStation-account bij Instellingen > Bronnen om de eigen cijfers van Sony te krijgen voor de games op dat account.",
-        "Met een gekoppeld PlayStation-account haalt Bibliotheek importeren je PlayStation-games en -trofeeën binnen, elke drie dagen vernieuwd, en het veld eronder voegt een game toe die je niet bezit. Een game uit een andere winkel die ook voor PlayStation is uitgekomen, toont zijn echte platina en in de trofeeënmodus zijn echte graden en DLC-groepen.",
+        "PlayStation-trofeeën tonen hun graad en het aandeel spelers dat ze heeft. De percentages komen van Exophase; koppel een PlayStation-account bij Instellingen > Accounts om de eigen cijfers van Sony te krijgen voor de games op dat account.",
+        "Met een gekoppeld PlayStation-account komen je PlayStation-games en -trofeeën vanzelf binnen, en het veld onder het account voegt een game toe die je niet bezit. Een game uit een andere winkel die ook voor PlayStation is uitgekomen, toont zijn echte platina en in de trofeeënmodus zijn echte graden en DLC-groepen.",
         "Games die met LuaTools of SteamTools aan Steam zijn toegevoegd, tonen hun prestaties uit de eigen statistieken van Steam, welke Steam-instelling hierboven ook staat."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Open de gereedschapsknop van een game (rechtsboven op de tegel) en ga naar de meldingsinstellingen ervan om alleen die game een eigen preset, positie, geluid of schaal te geven.",
         "Screenshot bij ontgrendeling bewaart een beeld van het moment in Afbeeldingen\\Achievement Watcher Next.",
         "Geluid voor zeldzame prestatie, Geluid voor 100% voltooiing en Geluid voor voortgang (modus Geavanceerd) geven die pop-ups een eigen geluid. Willekeurig kiest telkens een ander geluid, en je kunt je eigen bestanden importeren.",
-        "Goud, zilver en brons markeren zeldzame ontgrendelingen. Instellingen > Algemeen > Zeldzaamheidsweergave schakelt over op Trofeeënmodus, die elke prestatie een klasse geeft en platina toont bij voltooide games.",
+        "Goud, zilver en brons markeren zeldzame ontgrendelingen. Instellingen > Algemeen > Zeldzaamheidsbadges op Alle, PlayStation-stijl geeft elke prestatie een klasse en toont platina bij voltooide games.",
         "Bij tellers toont Voortgangsmijlpalen een pop-up alleen bij stappen van 10, 25 of 50%. Klik met de rechtermuisknop op een game > Voortgangsmeldingen dempen om één game stil te maken zonder zijn ontgrendelingen aan te raken.",
         "Nog twee schakelaars bij Instellingen > Meldingen: Meldingen met prioriteit laat ontgrendelingen door Niet storen heen komen (Windows 11), en Games van de Steam-client voegt de pop-up van AW Next toe voor games die Steam zelf start.",
         "Platina komt zodra elke prestatie van het basisspel is behaald, DLC niet meegerekend, zoals op PlayStation. Instellingen > Meldingen > Platina vereist kan het op de hele lijst laten wachten. Bij een game met DLC verbergt Alleen platina op de pagina ervan de prestaties die het platina niet nodig heeft."
@@ -1727,8 +1733,8 @@
         "shadPS4-trofeeën worden gelezen uit de map game_data (de TROP-XML-bestanden). Je kunt de emulator, de gebruikersmap of game_data zelf toevoegen.",
         "Xenia-voortgang wordt gelezen uit de Xbox-profielbestanden (.gpd) en volgt de opslagmappen die in de configuratie staan.",
         "KytyPS5-trofeeën worden gelezen uit de map _Trophies, voor de gebruiker als wie de launcher de game start.",
-        "Voor pc hercompileerde Xbox 360-games en PS4-ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil en andere) zijn eigen bronnen bij Instellingen > Bronnen. Verschijnt er een niet, voeg dan de map toe bij Instellingen > Mappen.",
-        "Elke console kan een eigen pop-uppreset en geluid hebben bij Instellingen > Meldingen > Emulators (modus Geavanceerd). Hercompileerde Xbox 360-games volgen de keuze van Xenia, PS4-ports die van shadPS4, en Zelfde als hoofdpreset behoudt de hoofdinstellingen.",
+        "Voor pc hercompileerde Xbox 360-games en PS4-ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil en andere) zijn eigen bronnen bij Instellingen > Consoles en ports. Verschijnt er een niet, voeg dan de map toe bij Instellingen > Mappen.",
+        "Elke console kan een eigen pop-uppreset en geluid hebben bij Instellingen > Meldingen > Emulators en recomp. Hercompileerde games volgen hun console: Xbox 360-ports en van een console gekopieerde profielen volgen de keuze van Xenia, PS3-ports die van RPCS3, PS4-ports die van shadPS4, en Zelfde als hoofdpreset behoudt de hoofdinstellingen.",
         "Zolang RPCS3 draait, opent de sneltoets voor de in-game overlay de game die RPCS3 uitvoert, gelezen uit het logbestand van RPCS3."
       ],
       "controllerTitle": "Controller en gamepad",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Screenshots en videoclips",
       "souvenirs": [
         "Instellingen > Meldingen > Screenshot bij ontgrendeling bewaart kort na de pop-up een beeld, melding inbegrepen, in een submap per game. Map openen brengt je er direct heen.",
-        "HDR-screenshots (Automatisch) corrigeert de kleuren als Windows HDR aan staat. De opnamen leggen de primaire monitor vast, dus speel erop.",
+        "HDR-screenshots (Automatisch) corrigeert de kleuren als Windows HDR aan staat. De opnamen leggen de monitor vast waarop de game draait.",
         "Videoclip bij ontgrendelen (uit totdat je het inschakelt, verderop bij Instellingen > Meldingen) houdt de laatste seconden van het spel in het geheugen en bewaart rond elke ontgrendeling een MP4. Er wordt niets geschreven totdat een prestatie wordt ontgrendeld.",
         "Cliplengte (10 tot 30 seconden), Formaat (H.264, HEVC of AV1), Resolutie, Framerate, Kwaliteit en Geluid (Alleen game of Hele pc) kun je allemaal wijzigen. H.264 speelt overal af.",
         "De encoder van de videokaart zelf doet het werk, met ruim onder 1% van de processor. Zonder hardware-H.264-encoder neemt de software-encoder van Windows het over, met hooguit 1080p en 30 FPS. Een zeer oude game in exclusief volledig scherm kan zwarte beelden opnemen."
@@ -1802,6 +1808,10 @@
         "Game-instellingen > Taal van prestaties toont de prestaties en meldingen van één game in een andere taal dan de rest.",
         "Instellingen > Geavanceerd > Profielback-up: Profiel exporteren… bewaart je instellingen, presets, thema's, covers en speeltijd in één .awbackup-bestand voor een herinstallatie of een nieuwe pc. Aanmeldingen worden niet bewaard."
       ]
+    },
+    "accounts": {
+      "nav": "Accounts",
+      "intro": "Accounts die toevoegen wat deze PC zelf niet kan zien"
     },
     "whatsNew": {
       "nav": "Wat is nieuw",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Verplaatsen/scrollen"
   },
   "dialogs": {
+    "find-step-folders": "Spelmappen zoeken",
+    "find-step-exes": "Het uitvoerbare bestand van elk spel controleren",
+    "find-step-drives": "De schijven doorzoeken naar de rest",
+    "account-refresh-now": "Nu vernieuwen",
+    "account-refresh-hint": "wordt ook zelf elke 6 uur bijgewerkt",
+    "account-linked": "Account gekoppeld",
+    "account-connect-link": "Account koppelen",
     "collections": "Collecties",
     "collection-all": "Alle games",
     "collection-hidden": "Verborgen",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Xbox 360-spel dat opnieuw is gecompileerd om native op PC te draaien. De prestaties worden rechtstreeks uit het spel zelf uitgelezen.",
     "ps4-recomp-badge": "PlayStation 4-spel dat is geport om native op PC te draaien. De trofeeën worden uitgelezen uit het oorspronkelijke spel en de eigen logbestanden van de port.",
     "ps3-recomp-badge": "PlayStation 3-spel dat is gerecompileerd om native op PC te draaien. De trofeeën worden uitgelezen uit het oorspronkelijke spel en de eigen save van de port.",
+    "ps5-recomp-badge": "PlayStation 5-spel dat is omgezet om native op PC te draaien. De trofeeën worden uitgelezen uit het oorspronkelijke spel en de eigen save van de port.",
     "epic-games-achievements": "Epic Games-prestaties",
     "gog-achievements": "GOG-prestaties",
     "social-club-achievements": "Social Club-prestaties",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation-account",
     "psn-desc": "Optioneel. Importeert je PlayStation-games en -trofeeën en toont de eigen trofeepercentages van PlayStation voor de games op je PSN-account. Een game uit een andere winkel die ook voor PlayStation is uitgekomen, toont zijn echte platina en in de trofeeënmodus zijn echte trofeeën. Je sessietoken wordt versleuteld op deze pc opgeslagen.",
     "psn-btn-hint": "opent het inlogvenster van Sony",
-    "psn-import-btn-hint": "haalt je games en trofeeën op van PSN",
     "psn-connect": "PlayStation-account koppelen",
     "psn-connecting": "Het inlogvenster van Sony wordt geopend…",
     "psn-connected": "PlayStation-account gekoppeld.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Verbonden: {count} account gevonden.",
     "psn-ftp-update-menu": "Bijwerken vanaf de console",
     "psn-ftp-update-missing": "Deze lijst staat niet meer op het account van de console.",
+    "x360-ftp-title": "Importeren vanaf een Xbox 360",
+    "x360-ftp-desc": "Voor een gemodde console (RGH of JTAG) met Aurora op je thuisnetwerk. Kopieert het profiel via FTP en schrijft nooit iets naar de console. Zet de FTP-server van Aurora aan; de poort is 21, tenzij je die hebt gewijzigd.",
+    "x360-ftp-profile-label": "Profiel",
+    "x360-ftp-profile-none": "Zoek eerst de profielen",
+    "x360-ftp-find-label": "Profielen zoeken",
+    "x360-ftp-btn-label": "Prestaties importeren",
+    "x360-ftp-btn-hint": "kopieert het profiel via FTP",
+    "x360-ftp-error-login": "De console weigerde de FTP-login. De standaardlogin van Aurora is xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Er is geen profiel gevonden op de harde schijf van de console.",
+    "x360-ftp-error-profile": "Deze console heeft meerdere profielen: kies het profiel dat je wilt importeren.",
+    "x360-ftp-error-profile-gone": "Dit profiel staat niet meer op de console. Zoek de profielen opnieuw.",
+    "x360-ftp-error-file": "Het bestand dat van de console is gekopieerd, is geen profiel dat AW Next kan lezen.",
+    "x360-ftp-finding": "Profielen van de console zoeken…",
+    "x360-ftp-found": "Verbonden: {count} profiel gevonden.",
+    "x360-ftp-running": "Profiel van de console kopiëren…",
+    "x360-ftp-source-off": "Profiel gekopieerd. Xenia staat uit bij Bronnen: zet het aan om deze games te zien.",
+    "x360-ftp-imported": "Profiel gekopieerd: {count} games met prestaties.",
     "connect-playstation-account": "PlayStation-account koppelen",
     "manual-source": "Handmatig",
     "no-config-eligible-games": "Er is geen niet-geconfigureerde Steam-game zonder bestaande fix gevonden.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Aanmelden bij Rockstar mislukt",
     "rockstar-disconnected": "Rockstar Games-account losgekoppeld.",
     "ea-title": "EA-account",
-    "ea-desc": "Optioneel. Importeert de prestaties van de EA-games op je account, ook die welke de EA-app niet op deze pc registreert, zoals Dead Space (2023). Je sessie wordt versleuteld op deze pc bewaard.",
+    "ea-desc": "Optioneel. Importeert de prestaties van de EA-games op je account, ook die welke de EA-app niet op deze pc registreert. Je sessie wordt versleuteld op deze pc bewaard.",
     "ea-btn-hint": "opent het aanmeldvenster van EA",
     "ea-connect": "EA-account verbinden",
     "ea-connecting": "Het aanmeldvenster van EA openen…",
     "ea-connected": "EA-account verbonden.",
     "ea-failed": "Aanmelden bij EA mislukt",
     "ea-disconnected": "EA-account losgekoppeld.",
-    "ea-import-btn-hint": "haalt je games en prestaties op van EA",
     "ea-importing": "EA-bibliotheek wordt geïmporteerd…",
     "ea-import-done": "EA-bibliotheek geïmporteerd: {games} games met prestaties, {created} nieuw, {updated} bijgewerkt.",
     "ea-import-failed": "De EA-import is mislukt: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC-account",
     "xbox-desc": "Optioneel. Importeert je Xbox PC-bibliotheek (Game Pass en Microsoft Store): prestaties, ontgrendelstatus en zeldzaamheid komen van Xbox Network en worden lokaal in de cache bewaard. Je sessietoken wordt versleuteld op deze pc bewaard.",
     "xbox-btn-hint": "opent het aanmeldvenster van Microsoft",
-    "xbox-import-btn-label": "Xbox PC-bibliotheek importeren",
-    "xbox-import-btn-hint": "prestaties ophalen van Xbox Network",
     "xbox-reconnect": "Opnieuw verbinden",
     "xbox-connect": "Xbox-account verbinden",
     "theme-layer-bg": "Achtergrond van het venster",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Schakel een bibliotheek uit om de games ervan uit alle collecties te houden, bijvoorbeeld een schijf die je als opslag aangesloten laat. Ze komen terug zodra je de bibliotheek weer inschakelt.",
     "steam-import-owned": "Voeg de games toe die je bezit",
     "steam-import-owned-help": "Toont je hele Steam-bibliotheek, inclusief games die nooit op deze pc geïnstalleerd zijn geweest. Een grote bibliotheek maakt de eerste scan veel langer. De voortgang van games die nooit op deze pc zijn gespeeld, wordt uit je Steam-profiel gelezen, dus de gamegegevens daarvan moeten openbaar zijn.",
-    "steam-import-needs-owned": "Beschikbaar wanneer de Steam-bron hierboven de games toont die je bezit.",
+    "steam-import-needs-owned": "Beschikbaar wanneer de Steam-bron bij Instellingen > Bronnen de games toont die je bezit.",
     "steam-import-family": "Voeg de games toe die met je gedeeld zijn via Steam Family",
     "steam-import-family-help": "Games die een ander lid van je Steam Family bezit en met je deelt. Ze hebben de Steam Family-badge.",
     "profile-stats-title": "Bibliotheekstatistieken",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Gebruikersnaam",
     "retroachievements-apikey": "Web API-sleutel",
     "retroachievements-connect": "Account koppelen",
-    "retroachievements-import-btn-label": "Bibliotheek importeren",
-    "retroachievements-import-btn-hint": "haalt je games op van RetroAchievements",
     "retroachievements-connecting": "Account controleren…",
     "retroachievements-importing": "De RetroAchievements-bibliotheek importeren…",
     "retroachievements-imported": "Import voltooid: {created} toegevoegd, {updated} bijgewerkt, {unchanged} ongewijzigd, {failed} mislukt.",

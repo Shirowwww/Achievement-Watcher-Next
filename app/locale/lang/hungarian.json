@@ -615,7 +615,7 @@
         "overlayDisplay": "Megjelenítés",
         "overlayProgress": "Folyamat",
         "overlaySounds": "Hangok",
-        "overlayEmulators": "Emulátorok",
+        "overlayEmulators": "Emulátorok és recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Beolvassa az EA Desktop helyi teljesítménynaplóját (az EA által kezelt mappákon kívüli játékokhoz)."
+        "description": "Az EA alkalmazás játékai. A Telepített az ezen a PC-n lévőket listázza; a Birtokolt hozzáadja az EA-fiókod összes játékát."
       },
       "rockstarOfficial": {
-        "description": "A Rockstar Games Launcherrel telepített játékok a teljesítménylistájukkal. Csatlakoztasd a fiókodat lejjebb a Rockstar Games-fiók kártyán, hogy lásd, melyeket oldottad fel."
+        "description": "A Rockstar Games Launcherrel telepített játékok a teljesítménylistájukkal. Csatlakoztasd a Rockstar Games-fiókodat a Beállítások > Fiókok alatt, hogy lásd, melyeket oldottad fel."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC játékok (Game Pass / Microsoft Store). Csatlakoztasd a fiókodat lejjebb az Xbox PC-fiók kártyán, majd importálj, hogy lásd a feloldásokat és a ritkaságot.",
+        "description": "Xbox PC játékok (Game Pass / Microsoft Store). Csatlakoztasd a fiókodat a Beállítások > Fiókok alatt, hogy lásd a feloldásokat és a ritkaságot; a könyvtár magától követi. A Birtokolt + konzolok azokat a játékokat is hozzáadja, amelyekkel Xbox 360-on, One-on vagy Series-en játszottál.",
       "value": {
         "none": "Nincs",
         "installed": "Telepített",
-        "owned": "Birtokolt"
+        "owned": "Birtokolt",
+        "consoles": "Birtokolt + konzolok"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4 emulátor"
       },
       "kytyps5": {
-        "description": "PlayStation 5 emulátor"
+        "description": "PlayStation 5 emulátor (ASTRO's PLAYROOM és más PS5-játékok)"
       },
       "ps4recomp": {
         "description": "PlayStation 4-es játékok PC-s portjai (Bloodborne, Uncharted, God of War III, MediEvil): add hozzá a port mappáját a Mappák részben"
       },
       "ps3recomp": {
         "description": "PlayStation 3-as játékok PC-s portjai, amelyeket a PS3Recomp segítségével építettek: add hozzá a port mappáját a Mappák részben"
+      },
+      "ps5recomp": {
+        "description": "PlayStation 5-játékok PC-s portjai, amelyeket az AnyPS5-tel készítettek, például Astro's Playroom vagy Astro Bot. Az Okos keresés megtalálja őket, vagy add hozzá a port mappáját a Mappák részben."
       },
       "x360recomp": {
         "description": "Xbox 360-as játékok PC-s újrafordításai (ReXGlue-portok): a Dokumentumok mappában találhatók, vagy add hozzá a port mappáját a Mappák részben"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE az XLiveLessNess segítségével"
       },
       "retroAchievements": {
-        "description": "Emulátoros játékok a RetroAchievements-fiókodból. Csatlakoztasd lejjebb a fiókkártyán; az új feloldásokat bejelenti, amíg fut egy emulátor."
+        "description": "Emulátoros játékok a RetroAchievements-fiókodból. Csatlakoztasd a Beállítások > Fiókok alatt; az új feloldásokat bejelenti, amíg fut egy emulátor."
       },
       "psnLibrary": {
-        "description": "A PlayStation-fiókból importált játékok és trófeák. Csatlakoztassa az alábbi fiókkártyán, majd importálja a könyvtárat."
+        "description": "A PlayStation-fiókodból származó játékok és trófeák. Csatlakoztasd a Beállítások > Fiókok alatt; a könyvtár magától követi."
       },
       "markerpatch": {
         "name": "Játékjavítások és portok",
-        "description": "A közösség által javított vagy PC-re portolt játékok saját teljesítményekkel: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), valamint újrafordított portok, például Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered és SMS Launcher, amelyek önállóan vagy a Quiver Launcher segítségével találhatók meg."
+        "description": "Közösségi javítások és PC-s portok saját teljesítményekkel, például Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) vagy Link's Awakening DX HD. Maguktól megtalálhatók."
       },
       "pcports": {
         "description": "Saját teljesítményekkel rendelkező PC-s portok: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered és SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Hivatalos platformok",
       "groupMemory": "Könyvtármemória",
-      "groupConsoles": "Konzolok és retro",
+      "groupConsoles": "Emulátorok",
+      "groupRecomp": "Újrafordított portok (recomp)",
       "groupPorts": "PC-s portok és játékjavítások"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "A Steam, az Epic Games és az Xbox PC mind a „Nincs”, „Telepített” vagy „Birtokolt” lehetőséget kínálja a Beállítások > Forrás alatt. A „Birtokolt” felsorolja egy csatlakoztatott fiók teljes könyvtárát, telepítve vagy sem.",
         "A GOG Galaxynek, az Epicnek, az Ubisoft Connectnek, az Xbox PC-nek és az EA Desktopnak saját kapcsolója van a Beállítások > Forrás alatt. Az EA Desktop csak az EA által kezelt mappákon kívüli játékokat fedi le.",
         "A birtokolt Steam-játékok csak akkor számítanak telepítettnek, ha a Steam rendszerleíró adatbázisa megerősíti.",
-        "A Steam-feloldásokat a Steam által ezen a számítógépen tárolt statisztikákból olvassa be, így privát profil esetén is működik. A fiók csatlakoztatása opcionális: hozzáadja a másik számítógépen játszott és a Steam Family játékokat.",
+        "A Steam-feloldásokat a Steam által ezen a számítógépen tárolt statisztikákból olvassa be, így privát profil esetén is működik. A fiók csatlakoztatása a Beállítások > Fiókok alatt opcionális: hozzáadja a másik számítógépen játszott és a Steam Family játékokat.",
+        "A Beállítások > Fiókok egy helyre gyűjti az összes bejelentkezést: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games és RetroAchievements. Minden könyvtár magától követi a fiókját, 6 óránként és minden indítás után; a Frissítés most azonnal letölti.",
         "Szokatlan helyen mentett játék: adja hozzá a mappáját a Beállítások > Mappák alatt. Válassza azt a mappát, amely közvetlenül tartalmazza a mentéseket, az AppID-mappákat vagy az emulátor konfigurációját, vagy egy sok játékot tartalmazó könyvtármappát.",
-        "RetroAchievements: kapcsolja be a forrást, adja meg a felhasználónevét és a Web API-kulcsát, majd nyomja meg a „Könyvtár importálása” gombot. A feloldások a fiókjából jönnek, ezért hagyja bekapcsolva a RetroAchievementst az emulátorban.",
+        "RetroAchievements: kapcsolja be a forrást, majd adja meg a felhasználónevét és a Web API-kulcsát a Beállítások > Fiókok alatt. A játékai maguktól megjelennek. A feloldások a fiókjából jönnek, ezért hagyja bekapcsolva a RetroAchievementst az emulátorban.",
         "Egyszerű módban néhány ritkán használt forrássor rejtve marad, amíg nem használja őket. Amint számítanak, visszatérnek, a Speciális mód pedig mindig mindet megmutatja.",
-        "A PlayStation-trófeák megmutatják a fokozatukat és a birtokló játékosok arányát. Az arányok az Exophase-ből származnak; csatlakoztasson PlayStation-fiókot a Beállítások > Forrás alatt, hogy a fiók játékaihoz a Sony saját adatait kapja.",
-        "Csatlakoztatott PlayStation-fiók esetén a „Könyvtár importálása” gomb behozza a PlayStation-játékokat és -trófeákat, háromnaponta frissítve, az alatta lévő mező pedig hozzáad egy játékot, amely nincs meg Önnek. A más áruházból származó, PlayStationön is megjelent játék a valódi platináját, trófea módban pedig a valódi fokozatait és DLC-csoportjait mutatja.",
+        "A PlayStation-trófeák megmutatják a fokozatukat és a birtokló játékosok arányát. Az arányok az Exophase-ből származnak; csatlakoztasson PlayStation-fiókot a Beállítások > Fiókok alatt, hogy a fiók játékaihoz a Sony saját adatait kapja.",
+        "Csatlakoztatott PlayStation-fiók esetén a PlayStation-játékai és -trófeái maguktól megjelennek, a fiók alatti mező pedig hozzáad egy játékot, amely nincs meg Önnek. A más áruházból származó, PlayStationön is megjelent játék a valódi platináját, trófea módban pedig a valódi fokozatait és DLC-csoportjait mutatja.",
         "A LuaTools vagy SteamTools segítségével a Steamhez adott játékok a Steam saját statisztikáiból mutatják a teljesítményeiket, bármi legyen a fenti Steam-beállítás."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Nyissa meg egy játék eszközök gombját (a csempe jobb felső sarkában), és lépjen a játék értesítési beállításaihoz, hogy csak annak a játéknak adjon saját előbeállítást, pozíciót, hangot vagy méretezést.",
         "A „Képernyőkép feloldáskor” a pillanatról készült képet a Képek\\Achievement Watcher Next mappában tartja meg.",
         "A „Ritka teljesítmény hangja”, a „100%-os teljesítés hangja” és a „Haladás hangja” (Speciális mód) saját hangot ad ezeknek a felugró ablakoknak. A „Véletlen hang” minden alkalommal másikat választ, és saját fájlokat is importálhat.",
-        "Az arany, az ezüst és a bronz a ritka feloldásokat jelöli. A Beállítások > Általános > Ritkaság megjelenítése átvált a „Trófea mód”-ra, amely minden teljesítményt osztályoz, és platinát mutat a befejezett játékoknál.",
+        "Az arany, az ezüst és a bronz a ritka feloldásokat jelöli. A Beállítások > Általános > Ritkasági jelvények Mind, PlayStation-stílusban értékre állítva minden teljesítményt osztályoz, és platinát mutat a befejezett játékoknál.",
         "Számlálóknál a „Haladási mérföldkövek” csak 10, 25 vagy 50%-os lépéseknél mutat felugró ablakot. Jobb gombbal kattintva egy játékra > Folyamatértesítések némítása egy játékot elnémít anélkül, hogy a feloldásait érintené.",
         "Még két kapcsoló a Beállítások > Értesítés alatt: a „Kiemelt értesítések” átengedi a feloldásokat a Ne zavarjanak módon (Windows 11), az „A Steam kliens játékai” pedig hozzáadja az AW Next felugró ablakát azokhoz a játékokhoz, amelyeket maga a Steam indít.",
         "A platina akkor jön, amikor az alapjáték összes teljesítménye megvan, a DLC-ket nem számítva, mint PlayStationön. A Beállítások > Értesítés > „A platina feltétele” azt is megteheti, hogy a teljes listára vár. DLC-s játéknál a „Csak platina” az oldalán elrejti azokat a teljesítményeket, amelyekre a platinához nincs szükség."
@@ -1727,8 +1733,8 @@
         "A shadPS4 trófeáit a game_data mappájából olvassa be (a TROP XML-fájlok). Hozzáadhatja az emulátort, a felhasználói mappáját vagy magát a game_data mappát.",
         "A Xenia haladását az Xbox-profilfájlokból (.gpd) olvassa be, és követi a konfigurációjában megadott tárolási mappákat.",
         "A KytyPS5 trófeáit a _Trophies mappájából olvassa be, arra a felhasználóra, akiként az indító a játékot futtatja.",
-        "A PC-re újrafordított Xbox 360-játékok és a PS4-portok (Bloodborne, Uncharted, God of War III Remastered, MediEvil és mások) saját forrásként szerepelnek a Beállítások > Forrás alatt. Ha valamelyik nem jelenik meg, adja hozzá a mappáját a Beállítások > Mappák alatt.",
-        "Minden konzolnak lehet saját felugróablak-előbeállítása és hangja a Beállítások > Értesítés > Emulátorok alatt (Speciális mód). Az újrafordított Xbox 360-játékok a Xenia választását követik, a PS4-portok a shadPS4-ét, az „Ugyanaz, mint a fő” pedig megtartja a fő beállításokat.",
+        "A PC-re újrafordított Xbox 360-játékok és a PS4-portok (Bloodborne, Uncharted, God of War III Remastered, MediEvil és mások) saját forrásként szerepelnek a Beállítások > Konzolok és portok alatt. Ha valamelyik nem jelenik meg, adja hozzá a mappáját a Beállítások > Mappák alatt.",
+        "Minden konzolnak lehet saját felugróablak-előbeállítása és hangja a Beállítások > Értesítés > Emulátorok és recomp alatt. Az újrafordított játékok a konzoljukat követik: az Xbox 360-portok és a konzolról másolt profilok a Xenia választását, a PS3-portok az RPCS3-ét, a PS4-portok a shadPS4-ét, az „Ugyanaz, mint a fő” pedig megtartja a fő beállításokat.",
         "Amíg az RPCS3 fut, a játékon belüli overlay gyorsbillentyű azt a játékot nyitja meg, amelyet az RPCS3 éppen futtat, az RPCS3 naplójából kiolvasva."
       ],
       "controllerTitle": "Kontroller (gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Képernyőképek és videóklipek",
       "souvenirs": [
         "A Beállítások > Értesítés > Képernyőkép feloldáskor a felugró ablak után egy pillanattal elment egy képet, az értesítéssel együtt, játékonként egy almappába. A „Mappa megnyitása” odavisz.",
-        "A „HDR-képernyőképek” (Automatikus) kijavítja a színeket, ha a Windows HDR be van kapcsolva. Az emlékek az elsődleges monitort rögzítik, ezért azon játsszon.",
+        "A „HDR-képernyőképek” (Automatikus) kijavítja a színeket, ha a Windows HDR be van kapcsolva. Az emlékek azt a monitort rögzítik, amelyen a játék fut.",
         "A „Videóklip feloldáskor” (ki van kapcsolva, amíg be nem kapcsolja, lejjebb a Beállítások > Értesítés alatt) a memóriában tartja a játék utolsó másodperceit, és minden feloldás körül elment egy MP4-et. Semmi sem íródik ki, amíg egy teljesítmény fel nem oldódik.",
         "A „Klip hossza” (10-30 másodperc), a „Formátum” (H.264, HEVC vagy AV1), a „Felbontás”, a „Képkockasebesség”, a „Minőség” és a „Hang” (Csak a játék vagy Az egész PC) mind módosítható. A H.264 mindenhol lejátszható.",
         "A munkát a videokártya saját kódolója végzi, a processzor jóval 1%-a alatti terhelésével. Hardveres H.264-kódoló nélkül a Windows szoftveres kódolója veszi át, legfeljebb 1080p és 30 FPS mellett. Egy nagyon régi játék kizárólagos teljes képernyőn fekete képkockákat rögzíthet."
@@ -1802,6 +1808,10 @@
         "A „Játék beállításai > Teljesítmények nyelve” egy játék teljesítményeit és értesítéseit a többitől eltérő nyelven mutatja.",
         "Beállítások > Speciális > Profilmentés: a „Profil exportálása…” a beállításait, előbeállításait, témáit, borítóit és játékidejét egyetlen .awbackup fájlba menti újratelepítéshez vagy új számítógéphez. A bejelentkezések nem kerülnek mentésre."
       ]
+    },
+    "accounts": {
+      "nav": "Fiókok",
+      "intro": "Fiókok, amelyek azt adják hozzá, amit ez a PC magától nem lát"
     },
     "whatsNew": {
       "nav": "Újdonságok",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Mozgatás/görgetés"
   },
   "dialogs": {
+    "find-step-folders": "Játékmappák keresése",
+    "find-step-exes": "Minden játék végrehajtható fájljának ellenőrzése",
+    "find-step-drives": "A meghajtók átkutatása a többiért",
+    "account-refresh-now": "Frissítés most",
+    "account-refresh-hint": "6 óránként magától is frissül",
+    "account-linked": "Fiók csatlakoztatva",
+    "account-connect-link": "Fiók csatlakoztatása",
     "collections": "Gyűjtemények",
     "collection-all": "Minden játék",
     "collection-hidden": "Rejtett",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Xbox 360-as játék, amelyet natív PC-s futtatásra fordítottak újra. A teljesítményei közvetlenül magából a játékból olvashatók.",
     "ps4-recomp-badge": "PlayStation 4-es játék, amelyet natív PC-s futtatásra portoltak. A trófeái az eredeti játékból és a port saját naplóiból olvashatók.",
     "ps3-recomp-badge": "PlayStation 3-as játék, amelyet natív PC-s futtatásra újrafordítottak. A trófeái az eredeti játékból és a port saját mentéséből olvashatók.",
+    "ps5-recomp-badge": "Natív PC-s futtatásra átalakított PlayStation 5-ös játék. A trófeái az eredeti játékból és a port saját mentéséből olvashatók.",
     "epic-games-achievements": "Epic Games teljesítmények",
     "gog-achievements": "GOG teljesítmények",
     "social-club-achievements": "Social Club teljesítmények",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation-fiók",
     "psn-desc": "Opcionális. Importálja a PlayStation-játékokat és -trófeákat, és megjeleníti a PlayStation saját trófeaarányait a PSN-fiókjában lévő játékokhoz. A más áruházból származó, PlayStationön is megjelent játék a valódi platináját, trófea módban pedig a valódi trófeáit mutatja. A munkamenet-tokent titkosítva tároljuk ezen a számítógépen.",
     "psn-btn-hint": "megnyitja a Sony bejelentkezési ablakát",
-    "psn-import-btn-hint": "lekéri a játékokat és a trófeákat a PSN-ről",
     "psn-connect": "PlayStation-fiók csatlakoztatása",
     "psn-connecting": "A Sony bejelentkezési ablakának megnyitása…",
     "psn-connected": "A PlayStation-fiók csatlakoztatva.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Csatlakozva: {count} fiók található.",
     "psn-ftp-update-menu": "Frissítés a konzolról",
     "psn-ftp-update-missing": "Ez a lista már nincs a konzol fiókján.",
+    "x360-ftp-title": "Importálás Xbox 360-ról",
+    "x360-ftp-desc": "Módosított konzolhoz (RGH vagy JTAG), amelyen Aurora fut az otthoni hálózaton. A profilt FTP-n keresztül másolja, és soha nem ír semmit a konzolra. Kapcsold be az Aurora FTP-kiszolgálóját; a portja 21, hacsak nem változtattad meg.",
+    "x360-ftp-profile-label": "Profil",
+    "x360-ftp-profile-none": "Először keresd meg a profilokat",
+    "x360-ftp-find-label": "Profilok keresése",
+    "x360-ftp-btn-label": "Teljesítmények importálása",
+    "x360-ftp-btn-hint": "a profilt FTP-n keresztül másolja",
+    "x360-ftp-error-login": "A konzol elutasította az FTP-bejelentkezést. Az Aurora alapértelmezése: xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "A konzol merevlemezén nem található profil.",
+    "x360-ftp-error-profile": "Ezen a konzolon több profil van: válaszd ki az importálandót.",
+    "x360-ftp-error-profile-gone": "Ez a profil már nincs a konzolon. Keresd meg újra a profilokat.",
+    "x360-ftp-error-file": "A konzolról másolt fájl nem olyan profil, amelyet az AW Next el tud olvasni.",
+    "x360-ftp-finding": "A konzol profiljainak keresése…",
+    "x360-ftp-found": "Csatlakozva: {count} profil található.",
+    "x360-ftp-running": "A profil másolása a konzolról…",
+    "x360-ftp-source-off": "A profil átmásolva. A Xenia ki van kapcsolva a Források között: kapcsold be, hogy lásd ezeket a játékokat.",
+    "x360-ftp-imported": "A profil átmásolva: {count} játék teljesítményekkel.",
     "connect-playstation-account": "PlayStation-fiók csatlakoztatása",
     "manual-source": "Kézi",
     "no-config-eligible-games": "Nem található olyan konfigurálatlan Steam-játék, amelyhez még nincs javítás.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "A Rockstar-bejelentkezés nem sikerült",
     "rockstar-disconnected": "Rockstar Games-fiók lecsatlakoztatva.",
     "ea-title": "EA-fiók",
-    "ea-desc": "Opcionális. Importálja a fiókodhoz tartozó EA-játékok teljesítményeit, azokat is, amelyeket az EA alkalmazás nem rögzít ezen a gépen, például a Dead Space (2023) esetében. A munkameneted titkosítva tárolja ez a gép.",
+    "ea-desc": "Opcionális. Importálja a fiókodhoz tartozó EA-játékok teljesítményeit, azokat is, amelyeket az EA alkalmazás nem rögzít ezen a gépen. A munkameneted titkosítva tárolja ez a gép.",
     "ea-btn-hint": "megnyitja az EA bejelentkezési ablakot",
     "ea-connect": "EA-fiók csatlakoztatása",
     "ea-connecting": "EA bejelentkezési ablak megnyitása…",
     "ea-connected": "EA-fiók csatlakoztatva.",
     "ea-failed": "Az EA-bejelentkezés nem sikerült",
     "ea-disconnected": "EA-fiók lecsatlakoztatva.",
-    "ea-import-btn-hint": "lekéri a játékokat és a teljesítményeket az EA-tól",
     "ea-importing": "Az EA-könyvtár importálása…",
     "ea-import-done": "EA-könyvtár importálva: {games} játék teljesítményekkel, {created} új, {updated} frissítve.",
     "ea-import-failed": "Az EA-import nem sikerült: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC-fiók",
     "xbox-desc": "Opcionális. Importálja az Xbox PC-könyvtáradat (Game Pass és Microsoft Store): a teljesítmények, a feloldási állapot és a ritkaság az Xbox Networkről érkezik, és helyben tárolódik. A munkamenet-tokent titkosítva tárolja ez a gép.",
     "xbox-btn-hint": "megnyitja a Microsoft bejelentkezési ablakát",
-    "xbox-import-btn-label": "Xbox PC-könyvtár importálása",
-    "xbox-import-btn-hint": "teljesítmények lekérése az Xbox Networkről",
     "xbox-reconnect": "Újracsatlakozás",
     "xbox-connect": "Xbox-fiók csatlakoztatása",
     "theme-layer-bg": "Ablakháttér",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Kapcsolj ki egy könyvtárat, hogy a játékai ne szerepeljenek egyetlen gyűjteményben sem, például egy tárhelyként csatlakoztatva tartott meghajtót. Visszatérnek, amint újra bekapcsolod.",
     "steam-import-owned": "A birtokolt játékok hozzáadása",
     "steam-import-owned-help": "Megjeleníti a teljes Steam könyvtáradat, beleértve azokat a játékokat is, amelyeket sosem telepítettél erre a gépre. Egy nagy könyvtár jelentősen meghosszabbítja az első vizsgálatot. Az ezen a gépen soha nem játszott játékok előrehaladását a Steam-profilodból olvassuk ki, ezért a játékrészleteknek nyilvánosnak kell lenniük.",
-    "steam-import-needs-owned": "Akkor érhető el, ha a fenti Steam-forrás felsorolja a birtokolt játékokat.",
+    "steam-import-needs-owned": "Akkor érhető el, ha a Beállítások > Forrás alatti Steam-forrás felsorolja a birtokolt játékokat.",
     "steam-import-family": "A Steam Family révén veled megosztott játékok hozzáadása",
     "steam-import-family-help": "Olyan játékok, amelyeket a Steam Familyd egy másik tagja birtokol, és megoszt veled. Ezeken rajta van a Steam Family jelvény.",
     "profile-stats-title": "Könyvtár statisztikái",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Felhasználónév",
     "retroachievements-apikey": "Web API-kulcs",
     "retroachievements-connect": "Fiók csatlakoztatása",
-    "retroachievements-import-btn-label": "Könyvtár importálása",
-    "retroachievements-import-btn-hint": "lekéri a játékaidat a RetroAchievements-ből",
     "retroachievements-connecting": "Fiók ellenőrzése…",
     "retroachievements-importing": "A RetroAchievements könyvtár importálása…",
     "retroachievements-imported": "Az importálás kész: {created} hozzáadva, {updated} frissítve, {unchanged} változatlan, {failed} sikertelen.",

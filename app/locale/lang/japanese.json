@@ -615,7 +615,7 @@
         "overlayDisplay": "表示",
         "overlayProgress": "進捗",
         "overlaySounds": "サウンド",
-        "overlayEmulators": "エミュレーター",
+        "overlayEmulators": "エミュレーターと recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "EA Desktop のローカル実績ログを読み取ります（EA 管理フォルダー外のゲーム向け）。"
+        "description": "EA アプリのゲームです。「インストール済み」はこの PC にあるゲームを、「所有」は EA アカウントのすべてのゲームを追加します。"
       },
       "rockstarOfficial": {
-        "description": "Rockstar Games Launcher でインストールしたゲームを、実績リストとともに表示します。下のRockstar Games アカウントカードでアカウントを接続すると、解除済みの実績を確認できます。"
+        "description": "Rockstar Games Launcher でインストールしたゲームを、実績リストとともに表示します。［設定］>［アカウント］で Rockstar Games アカウントを接続すると、解除済みの実績を確認できます。"
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC ゲーム（Game Pass / Microsoft Store）。下のXbox PC アカウントカードでアカウントを接続し、インポートすると解除状況とレア度が表示されます。",
+        "description": "Xbox PC ゲーム（Game Pass / Microsoft Store）。［設定］>［アカウント］でアカウントを接続すると解除状況とレア度が表示され、ライブラリはアカウントに自動で追従します。［所有 + コンソール］では、Xbox 360、One、Series で遊んだゲームも追加されます。",
       "value": {
         "none": "なし",
         "installed": "インストール済み",
-        "owned": "所有"
+        "owned": "所有",
+        "consoles": "所有 + コンソール"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4 エミュレーター"
       },
       "kytyps5": {
-        "description": "PlayStation 5 エミュレーター"
+        "description": "PlayStation 5 エミュレーター（ASTRO's PLAYROOM などの PS5 ゲーム）"
       },
       "ps4recomp": {
         "description": "PlayStation 4 ゲームの PC 移植版 (Bloodborne、Uncharted、God of War III、MediEvil)：移植版のフォルダーを「フォルダー」で追加します"
       },
       "ps3recomp": {
         "description": "PS3Recomp で作られた PlayStation 3 ゲームの PC 移植版：移植版のフォルダーを「フォルダー」で追加します"
+      },
+      "ps5recomp": {
+        "description": "AnyPS5 で作られた PlayStation 5 ゲームの PC 移植版です（Astro's Playroom、Astro Bot など）。「スマート検索」で見つかります。見つからない場合は、移植版のフォルダーを「フォルダー」で追加してください。"
       },
       "x360recomp": {
         "description": "Xbox 360 ゲームの PC 再コンパイル版 (ReXGlue 移植版)：「ドキュメント」で検出されます。または移植版のフォルダーを「フォルダー」で追加します"
@@ -1605,14 +1609,14 @@
         "description": "XLiveLessNess 経由の Games for Windows LIVE"
       },
       "retroAchievements": {
-        "description": "RetroAchievements アカウントのエミュレーターゲームです。下のアカウントカードで接続してください。エミュレーターの実行中は、新しい解除が通知されます。"
+        "description": "RetroAchievements アカウントのエミュレーターゲームです。［設定］>［アカウント］で接続してください。エミュレーターの実行中は、新しい解除が通知されます。"
       },
       "psnLibrary": {
-        "description": "PlayStation アカウントからインポートしたゲームとトロフィーです。下のアカウントカードで接続し、ライブラリをインポートしてください。"
+        "description": "PlayStation アカウントのゲームとトロフィーです。［設定］>［アカウント］で接続してください。ライブラリはアカウントに自動で追従します。"
       },
       "markerpatch": {
         "name": "ゲーム修正と移植",
-        "description": "コミュニティがパッチ適用または PC 移植したゲームで、独自の実績があります：Dead Space 2 (MarkerPatch)、Alice: Madness Returns (MadnessPatch)、Link's Awakening DX HD (LADXHD Updated)、さらに Dusklight、Ghostship、DKR-R、Super Mario Bros. Remastered、SMS Launcher などの再コンパイル版移植作品があり、単独でも Quiver Launcher 経由でも見つかります。"
+        "description": "独自の実績を持つコミュニティパッチや PC 移植版です。例: Dead Space 2 (MarkerPatch)、Alice: Madness Returns (MadnessPatch)、Link's Awakening DX HD。自動的に検出されます。"
       },
       "pcports": {
         "description": "独自の実績を持つ PC 移植版：Link's Awakening DX HD (LADXHD Updated)、Dusklight、Ghostship、DKR-R、Super Mario Bros. Remastered、SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "公式プラットフォーム",
       "groupMemory": "ライブラリの記憶",
-      "groupConsoles": "コンソールとレトロ",
+      "groupConsoles": "エミュレーター",
+      "groupRecomp": "再コンパイル移植版（recomp）",
       "groupPorts": "PC移植版とゲーム修正"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam、Epic Games、Xbox PC はそれぞれ、［設定］>［ソース］で［なし］、［インストール済み］、［所有］から選べます。［所有］は、接続したアカウントのライブラリ全体を、インストールの有無にかかわらず一覧にします。",
         "GOG Galaxy、Epic、Ubisoft Connect、Xbox PC、EA Desktop には、それぞれ［設定］>［ソース］に専用のスイッチがあります。EA Desktop は、EA が管理するフォルダー以外のゲームだけが対象です。",
         "所有している Steam ゲームは、Steam のレジストリで確認できた場合にのみインストール済みとして扱われます。",
-        "Steam の解除状況は、この PC に Steam が保存している統計から読み取るため、非公開プロフィールでも動作します。アカウントの接続は任意で、ほかの PC でプレイしたゲームや Steam ファミリーのゲームが追加されます。",
+        "Steam の解除状況は、この PC に Steam が保存している統計から読み取るため、非公開プロフィールでも動作します。［設定］>［アカウント］でのアカウントの接続は任意で、ほかの PC でプレイしたゲームや Steam ファミリーのゲームが追加されます。",
+        "［設定］>［アカウント］には、Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games、RetroAchievements のサインインがすべてまとまっています。各ライブラリはアカウントに自動で追従し、6 時間ごと、そして起動のたびに更新されます。［今すぐ更新］を押すとすぐに取得します。",
         "特殊な場所に保存されているゲームは、［設定］>［フォルダー］でそのフォルダーを追加します。セーブデータ、AppID フォルダー、エミュレーター設定を直接含むフォルダー、または多数のゲームを含むライブラリフォルダーを選んでください。",
-        "RetroAchievements：ソースを有効にし、ユーザー名と Web API キーを入力して［ライブラリをインポート］を押します。解除状況はアカウントから取得されるので、エミュレーターでは RetroAchievements をオンにしておいてください。",
+        "RetroAchievements：ソースを有効にし、［設定］>［アカウント］でユーザー名と Web API キーを入力します。ゲームは自動で取り込まれます。解除状況はアカウントから取得されるので、エミュレーターでは RetroAchievements をオンにしておいてください。",
         "［シンプル］モードでは、ほとんど使われないソースの行は、使われていない間は非表示のままです。必要になるとすぐ表示され、［詳細］では常にすべて表示されます。",
-        "PlayStation のトロフィーには、グレードと、所持しているプレイヤーの割合が表示されます。獲得率は Exophase から取得します。［設定］>［ソース］で PlayStation アカウントを接続すると、そのアカウントのゲームについて Sony 公式の数値が得られます。",
-        "PlayStation アカウントを接続すると、［ライブラリをインポート］で PlayStation のゲームとトロフィーが取り込まれ、3 日ごとに更新されます。その下の欄では、所有していないゲームを追加できます。PlayStation でも発売されている他ストアのゲームには、実際のプラチナが表示され、トロフィーモードでは実際のグレードと DLC グループも表示されます。",
+        "PlayStation のトロフィーには、グレードと、所持しているプレイヤーの割合が表示されます。獲得率は Exophase から取得します。［設定］>［アカウント］で PlayStation アカウントを接続すると、そのアカウントのゲームについて Sony 公式の数値が得られます。",
+        "PlayStation アカウントを接続すると、PlayStation のゲームとトロフィーが自動で取り込まれます。アカウントの下の欄では、所有していないゲームを追加できます。PlayStation でも発売されている他ストアのゲームには、実際のプラチナが表示され、トロフィーモードでは実際のグレードと DLC グループも表示されます。",
         "LuaTools または SteamTools で Steam に追加したゲームは、上の Steam 設定にかかわらず、Steam 自身の統計から実績を表示します。"
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "ゲームのツールボタン（タイルの右上）を開いて通知設定に進むと、そのゲームだけに専用のプリセット、位置、サウンド、スケールを設定できます。",
         "［解除時にスクリーンショット］は、その瞬間の画像を ピクチャ\\Achievement Watcher Next に保存します。",
         "［レアな実績のサウンド］、［100%達成のサウンド］、［進捗のサウンド］（［詳細］モード）で、それぞれのポップアップに専用のサウンドを設定できます。［ランダム］は毎回違うサウンドを選び、自分のファイルもインポートできます。",
-        "ゴールド、シルバー、ブロンズは、レアな解除を示します。［設定］>［一般］>［レア度の表示］で［トロフィーモード］に切り替えると、すべての実績が格付けされ、完了したゲームにはプラチナが表示されます。",
+        "ゴールド、シルバー、ブロンズは、レアな解除を示します。［設定］>［一般］>［レア度バッジ］を［すべて (PlayStation 風)］にすると、すべての実績が格付けされ、完了したゲームにはプラチナが表示されます。",
         "カウンター型の実績では、［進捗のマイルストーン］で 10%、25%、50% ごとにだけポップアップを表示できます。ゲームを右クリック > ［進捗通知をミュート］で、解除通知には影響せずに 1 つのゲームだけを静かにできます。",
         "［設定］>［通知］にはスイッチがあと 2 つあります。［優先度の高い通知］は、おやすみモード（Windows 11）の中でも解除を通知し、［Steam クライアントのゲーム］は、Steam 自身が起動するゲームにも AW Next のポップアップを追加します。",
         "プラチナは、DLCを除くベースゲームの実績をすべて獲得した時点で付与されます。PlayStation と同じ考え方です。［設定］>［通知］>［プラチナの条件］で、リスト全体を待つように変更できます。DLC のあるゲームでは、そのページの［プラチナのみ］で、プラチナに不要な実績を非表示にできます。"
@@ -1727,8 +1733,8 @@
         "shadPS4 のトロフィーは、game_data フォルダー（TROP の XML ファイル）から読み取られます。エミュレーター本体、そのユーザーフォルダー、game_data のいずれを追加しても構いません。",
         "Xenia の進捗は、Xbox プロファイルファイル（.gpd）から読み取られ、その設定で指定されたストレージフォルダーに追従します。",
         "KytyPS5 のトロフィーは、ランチャーがゲームを実行するユーザーの _Trophies フォルダーから読み取られます。",
-        "PC 向けに再コンパイルされた Xbox 360 ゲームと PS4 移植版（Bloodborne、Uncharted、God of War III Remastered、MediEvil など）は、［設定］>［ソース］にそれぞれ独立したソースがあります。表示されない場合は、［設定］>［フォルダー］でそのフォルダーを追加します。",
-        "［設定］>［通知］>［エミュレーター］（［詳細］モード）で、コンソールごとに専用のポップアップのプリセットとサウンドを設定できます。再コンパイルされた Xbox 360 ゲームは Xenia の設定に、PS4 移植版は shadPS4 の設定に従い、［メインと同じ］ではメインの設定を使います。",
+        "PC 向けに再コンパイルされた Xbox 360 ゲームと PS4 移植版（Bloodborne、Uncharted、God of War III Remastered、MediEvil など）は、［設定］>［コンソールとポート］にそれぞれ独立したソースがあります。表示されない場合は、［設定］>［フォルダー］でそのフォルダーを追加します。",
+        "［設定］>［通知］>［エミュレーターと recomp］で、コンソールごとに専用のポップアップのプリセットとサウンドを設定できます。再コンパイルされたゲームはそれぞれのコンソールに従います。Xbox 360 移植版とコンソールからコピーしたプロファイルは Xenia の設定に、PS3 移植版は RPCS3 の設定に、PS4 移植版は shadPS4 の設定に従い、［メインと同じ］ではメインの設定を使います。",
         "RPCS3 の実行中は、ゲーム内オーバーレイのホットキーで、RPCS3 が実行しているゲームが開きます。ゲームは RPCS3 のログから読み取ります。"
       ],
       "controllerTitle": "コントローラー（ゲームパッド）",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "スクリーンショットとビデオクリップ",
       "souvenirs": [
         "［設定］>［通知］>［解除時にスクリーンショット］は、ポップアップの少し後に、通知も含めた画像をゲームごとのサブフォルダーに保存します。［フォルダーを開く］でそこへ移動できます。",
-        "［HDR スクリーンショット］（［自動］）は、Windows の HDR がオンのときに色を補正します。記念キャプチャはプライマリモニターを対象にするので、そのモニターでプレイしてください。",
+        "［HDR スクリーンショット］（［自動］）は、Windows の HDR がオンのときに色を補正します。記念キャプチャは、ゲームが動作しているモニターを対象にします。",
         "［解除時のビデオクリップ］（オンにするまではオフで、［設定］>［通知］のさらに下にあります）は、直前のプレイ数秒をメモリに保持し、解除の前後を MP4 として保存します。実績が解除されるまで、何も書き込まれません。",
         "［クリップの長さ］（10〜30 秒）、［形式］（H.264、HEVC、AV1）、［解像度］、［フレームレート］、［画質］、［サウンド］（［ゲームのみ］または［PC 全体］）はすべて変更できます。H.264 はどこでも再生できます。",
         "処理はグラフィックスカード自身のエンコーダーが行い、プロセッサーの使用率は 1% を大きく下回ります。ハードウェアの H.264 エンコーダーがない場合は、Windows のソフトウェアエンコーダーが代わりに処理し、最大で 1080p・30 FPS になります。排他フルスクリーンの非常に古いゲームでは、黒いフレームが記録されることがあります。"
@@ -1802,6 +1808,10 @@
         "［ゲーム設定］>［実績の言語］で、1 つのゲームの実績と通知を、ほかとは別の言語で表示できます。",
         "［設定］>［詳細］>［プロファイルのバックアップ］：［プロファイルをエクスポート…］で、設定、プリセット、テーマ、カバー、プレイ時間を 1 つの .awbackup ファイルに保存し、再インストールや新しい PC に引き継げます。サインイン情報は保存されません。"
       ]
+    },
+    "accounts": {
+      "nav": "アカウント",
+      "intro": "この PC だけでは見えないものを補うアカウント"
     },
     "whatsNew": {
       "nav": "新機能",
@@ -2075,6 +2085,13 @@
     "controllerMove": "移動/スクロール"
   },
   "dialogs": {
+    "find-step-folders": "ゲームのフォルダーを探しています",
+    "find-step-exes": "各ゲームの実行ファイルを確認しています",
+    "find-step-drives": "残りをドライブから検索しています",
+    "account-refresh-now": "今すぐ更新",
+    "account-refresh-hint": "6 時間ごとに自動でも更新されます",
+    "account-linked": "アカウント接続済み",
+    "account-connect-link": "アカウントを接続",
     "collections": "コレクション",
     "collection-all": "すべてのゲーム",
     "collection-hidden": "非表示",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Xbox 360 のゲームを、PC上でネイティブに動作するよう再コンパイルしたものです。実績はゲーム本体から直接読み取られます。",
     "ps4-recomp-badge": "PlayStation 4 のゲームを、PC上でネイティブに動作するよう移植したものです。トロフィーは元のゲームと、移植版独自のログから読み取られます。",
     "ps3-recomp-badge": "PlayStation 3 のゲームを、PC上でネイティブに動作するよう再コンパイルしたものです。トロフィーは元のゲームと、移植版独自のセーブから読み取られます。",
+    "ps5-recomp-badge": "PlayStation 5 のゲームを、PC上でネイティブに動作するよう変換したものです。トロフィーは元のゲームと、移植版独自のセーブから読み取られます。",
     "epic-games-achievements": "Epic Games の実績",
     "gog-achievements": "GOG の実績",
     "social-club-achievements": "Social Club の実績",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation アカウント",
     "psn-desc": "任意です。PlayStation のゲームとトロフィーをインポートし、PSN アカウントのゲームについて PlayStation 公式のトロフィー獲得率を表示します。PlayStation でも発売されている他ストアのゲームには、実際のプラチナが表示され、トロフィーモードでは実際のトロフィーも表示されます。セッショントークンは暗号化してこの PC に保存されます。",
     "psn-btn-hint": "Sony のサインインウィンドウを開きます",
-    "psn-import-btn-hint": "PSN からゲームとトロフィーを取得します",
     "psn-connect": "PlayStation アカウントを接続",
     "psn-connecting": "Sony のサインインウィンドウを開いています…",
     "psn-connected": "PlayStation アカウントを接続しました。",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "接続しました: {count} 件のアカウントが見つかりました。",
     "psn-ftp-update-menu": "コンソールから更新",
     "psn-ftp-update-missing": "このリストはコンソールのアカウントにありません。",
+    "x360-ftp-title": "Xbox 360 からインポート",
+    "x360-ftp-desc": "ホームネットワーク上で Aurora を動かしている改造済みコンソール（RGH または JTAG）用です。プロフィールを FTP でコピーし、コンソールには何も書き込みません。Aurora の FTP サーバーをオンにしてください。ポートは、変更していない場合 21 です。",
+    "x360-ftp-profile-label": "プロフィール",
+    "x360-ftp-profile-none": "先にプロフィールを検索してください",
+    "x360-ftp-find-label": "プロフィールを検索",
+    "x360-ftp-btn-label": "実績をインポート",
+    "x360-ftp-btn-hint": "プロフィールを FTP でコピーします",
+    "x360-ftp-error-login": "コンソールが FTP ログインを拒否しました。Aurora の初期値は xboxftp / xboxftp です。",
+    "x360-ftp-error-nothing": "コンソールのハードドライブにプロフィールが見つかりませんでした。",
+    "x360-ftp-error-profile": "このコンソールには複数のプロフィールがあります。インポートするプロフィールを選んでください。",
+    "x360-ftp-error-profile-gone": "このプロフィールはコンソールにありません。プロフィールをもう一度検索してください。",
+    "x360-ftp-error-file": "コンソールからコピーしたファイルは、AW Next が読み取れるプロフィールではありません。",
+    "x360-ftp-finding": "コンソールのプロフィールを検索しています…",
+    "x360-ftp-found": "接続しました: {count} 件のプロフィールが見つかりました。",
+    "x360-ftp-running": "コンソールからプロフィールをコピーしています…",
+    "x360-ftp-source-off": "プロフィールをコピーしました。［ソース］で Xenia がオフになっています。これらのゲームを表示するにはオンにしてください。",
+    "x360-ftp-imported": "プロフィールをコピーしました: 実績のあるゲーム {count} 件。",
     "connect-playstation-account": "PlayStation アカウントを接続",
     "manual-source": "手動",
     "no-config-eligible-games": "既存の修正がない未設定の Steam ゲームは見つかりませんでした。",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Rockstar へのサインインに失敗しました",
     "rockstar-disconnected": "Rockstar Games アカウントを切断しました。",
     "ea-title": "EA アカウント",
-    "ea-desc": "任意です。アカウントにある EA ゲームの実績をインポートします。Dead Space (2023) など、EA app がこの PC に記録しないものも含まれます。セッションは暗号化してこの PC に保存されます。",
+    "ea-desc": "任意です。アカウントにある EA ゲームの実績をインポートします。EA app がこの PC に記録しないものも含まれます。セッションは暗号化してこの PC に保存されます。",
     "ea-btn-hint": "EA のサインインウィンドウを開きます",
     "ea-connect": "EA アカウントを接続",
     "ea-connecting": "EA のサインインウィンドウを開いています…",
     "ea-connected": "EA アカウントを接続しました。",
     "ea-failed": "EA へのサインインに失敗しました",
     "ea-disconnected": "EA アカウントを切断しました。",
-    "ea-import-btn-hint": "EA からゲームと実績を取得します",
     "ea-importing": "EA ライブラリをインポートしています…",
     "ea-import-done": "EA ライブラリをインポートしました: 実績のあるゲーム {games} 件、新規 {created} 件、更新 {updated} 件。",
     "ea-import-failed": "EA のインポートに失敗しました: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC アカウント",
     "xbox-desc": "任意です。Xbox PC ライブラリ（Game Pass と Microsoft Store）をインポートします。実績・解除状況・レアリティは Xbox Network から取得し、ローカルにキャッシュされます。セッショントークンはこの PC に暗号化して保存されます。",
     "xbox-btn-hint": "Microsoft のサインインウィンドウを開きます",
-    "xbox-import-btn-label": "Xbox PC ライブラリをインポート",
-    "xbox-import-btn-hint": "Xbox Network から実績を取得",
     "xbox-reconnect": "再接続",
     "xbox-connect": "Xbox アカウントを接続",
     "theme-layer-bg": "ウィンドウ背景",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "ライブラリを無効にすると、そのゲームはすべてのコレクションから除外されます。たとえば、ストレージとして接続したままにしているドライブなどです。再び有効にすると元に戻ります。",
     "steam-import-owned": "所有しているゲームを追加",
     "steam-import-owned-help": "この PC に一度もインストールされていないゲームを含め、Steam ライブラリ全体を表示します。ライブラリが大きいと初回スキャンが大幅に長くなります。この PC でプレイしたことのないゲームの進行状況は Steam プロフィールから読み取るため、ゲームの詳細を公開にする必要があります。",
-    "steam-import-needs-owned": "上のSteamソースが所有しているゲームを一覧表示しているときに利用できます。",
+    "steam-import-needs-owned": "［設定］>［ソース］の Steam ソースが所有しているゲームを一覧表示しているときに利用できます。",
     "steam-import-family": "Steam ファミリーで共有されているゲームを追加",
     "steam-import-family-help": "Steam ファミリーの他のメンバーが所有し、あなたと共有しているゲームです。Steam ファミリーのバッジが付きます。",
     "profile-stats-title": "ライブラリの統計",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "ユーザー名",
     "retroachievements-apikey": "Web API キー",
     "retroachievements-connect": "アカウントを接続",
-    "retroachievements-import-btn-label": "ライブラリをインポート",
-    "retroachievements-import-btn-hint": "RetroAchievements からゲームを取得します",
     "retroachievements-connecting": "アカウントを確認しています…",
     "retroachievements-importing": "RetroAchievements ライブラリをインポートしています…",
     "retroachievements-imported": "インポートが完了しました: {created} 件追加、{updated} 件更新、{unchanged} 件変更なし、{failed} 件失敗。",

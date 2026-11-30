@@ -268,20 +268,29 @@ module.exports.reconcile = (games) => {
   try {
     const exeDetect = require(path.join(__dirname, 'exeDetect.js'));
     let list = loadList();
-    if (list.length < 2) return 0;
+    // One row is enough for a refused binary; duplicate groups below skip themselves under two.
+    if (list.length === 0) return 0;
     const library = Array.isArray(games) ? games : [];
     const nameByAppid = new Map(library.map((g) => [String(g.appid), g.name]));
     const exeByAppid = configuredExePaths();
     for (const g of library) if (g && g.exe && g.exeConfident && !exeByAppid.has(String(g.appid))) exeByAppid.set(String(g.appid), String(g.exe));
 
+    const losers = new Set();
+    // A binary the detector now refuses (a tool seeded before the rule existed) never times a game.
+    // The rules are for guesses: a binary the user picked (Crash Bandicoot's exe) stays.
+    const picked = (e) => e.source === 'Manual' || exeByAppid.has(String(e.appid));
+    const refused = (binary) => exeDetect.EXE_EXCLUDE.some((rule) => rule.test(binary)) || exeDetect.isKnownNonGameExe(binary);
     const groups = new Map();
     for (const e of list) {
       const key = String(e.binary || '').toLowerCase();
       if (!key) continue;
+      if (!picked(e) && refused(path.basename(String(e.binary)))) {
+        losers.add(e);
+        continue;
+      }
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(e);
     }
-    const losers = new Set();
     const nameOf = (e) => nameByAppid.get(String(e.appid)) || e.name || '';
     for (const [, entries] of groups) {
       if (entries.length < 2) continue;

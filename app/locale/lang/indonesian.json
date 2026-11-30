@@ -615,7 +615,7 @@
         "overlayDisplay": "Tampilan",
         "overlayProgress": "Progres",
         "overlaySounds": "Suara",
-        "overlayEmulators": "Emulator",
+        "overlayEmulators": "Emulator dan recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Baca log pencapaian lokal milik EA Desktop (untuk game di luar folder yang dikelola EA)."
+        "description": "Game dari aplikasi EA. Terpasang menampilkan game di PC ini; Dimiliki menambahkan semua game di akun EA."
       },
       "rockstarOfficial": {
-        "description": "Game yang dipasang dengan Rockstar Games Launcher, beserta daftar pencapaiannya. Hubungkan akun Anda di kartu Akun Rockstar Games lebih bawah untuk melihat mana yang sudah Anda buka."
+        "description": "Game yang dipasang dengan Rockstar Games Launcher, beserta daftar pencapaiannya. Hubungkan akun Rockstar Games Anda di Pengaturan > Akun untuk melihat mana yang sudah Anda buka."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Game Xbox PC (Game Pass / Microsoft Store). Hubungkan akun Anda di kartu Akun Xbox PC lebih bawah, lalu impor untuk melihat pembukaan dan kelangkaan.",
+        "description": "Game Xbox PC (Game Pass / Microsoft Store). Hubungkan akun Anda di Pengaturan > Akun untuk melihat pembukaan dan kelangkaan; pustaka mengikutinya dengan sendirinya. Dimiliki + konsol juga menambahkan game yang pernah Anda mainkan di Xbox 360, One, atau Series.",
       "value": {
         "none": "Tidak ada",
         "installed": "Terpasang",
-        "owned": "Dimiliki"
+        "owned": "Dimiliki",
+        "consoles": "Dimiliki + konsol"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "Emulator PlayStation 4"
       },
       "kytyps5": {
-        "description": "Emulator PlayStation 5"
+        "description": "Emulator PlayStation 5 (ASTRO's PLAYROOM dan game PS5 lainnya)"
       },
       "ps4recomp": {
         "description": "Port PC dari game PlayStation 4 (Bloodborne, Uncharted, God of War III, MediEvil): tambahkan folder port di Folder"
       },
       "ps3recomp": {
         "description": "Port PC dari game PlayStation 3 yang dibuat dengan PS3Recomp: tambahkan folder port di Folder"
+      },
+      "ps5recomp": {
+        "description": "Port PC dari game PlayStation 5 yang dibuat dengan AnyPS5, seperti Astro's Playroom atau Astro Bot. Pencarian Cerdas menemukannya, atau tambahkan folder port di Folder."
       },
       "x360recomp": {
         "description": "Rekompilasi PC dari game Xbox 360 (port ReXGlue): ditemukan di Dokumen, atau tambahkan folder port di Folder"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE melalui XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Game emulator dari akun RetroAchievements Anda. Hubungkan di kartu akun lebih bawah; pembukaan baru diumumkan selama emulator berjalan."
+        "description": "Game emulator dari akun RetroAchievements Anda. Hubungkan di Pengaturan > Akun; pembukaan baru diumumkan selama emulator berjalan."
       },
       "psnLibrary": {
-        "description": "Game dan piala yang diimpor dari akun PlayStation Anda. Hubungkan di kartu akun di bawah, lalu impor pustaka."
+        "description": "Game dan piala dari akun PlayStation Anda. Hubungkan di Pengaturan > Akun; pustaka mengikutinya dengan sendirinya."
       },
       "markerpatch": {
         "name": "Perbaikan dan port game",
-        "description": "Game yang ditambal atau di-port ke PC oleh komunitas, dengan pencapaian sendiri: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), serta port yang dikompilasi ulang seperti Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered, dan SMS Launcher, yang ditemukan sendiri atau lewat Quiver Launcher."
+        "description": "Patch komunitas dan port PC yang punya pencapaian sendiri, seperti Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) atau Link's Awakening DX HD. Ditemukan otomatis."
       },
       "pcports": {
         "description": "Port PC dengan pencapaian sendiri: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered, dan SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Platform resmi",
       "groupMemory": "Memori pustaka",
-      "groupConsoles": "Konsol dan retro",
+      "groupConsoles": "Emulator",
+      "groupRecomp": "Port yang dikompilasi ulang (recomp)",
       "groupPorts": "Port PC dan perbaikan gim"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games, dan Xbox PC masing-masing menawarkan Tidak ada, Terpasang, atau Dimiliki di Pengaturan > Sumber. Dimiliki mencantumkan seluruh pustaka akun yang terhubung, terpasang atau tidak.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC, dan EA Desktop masing-masing punya sakelar sendiri di Pengaturan > Sumber. EA Desktop hanya mencakup game di luar folder yang dikelola EA.",
         "Game Steam yang dimiliki dianggap terpasang hanya jika registri Steam memastikannya.",
-        "Pencapaian Steam dibaca dari statistik yang disimpan Steam di PC ini, sehingga profil privat tetap berfungsi. Menghubungkan akun bersifat opsional: ia menambahkan game yang dimainkan di PC lain dan game Steam Family.",
+        "Pencapaian Steam dibaca dari statistik yang disimpan Steam di PC ini, sehingga profil privat tetap berfungsi. Menghubungkan akun di Pengaturan > Akun bersifat opsional: ia menambahkan game yang dimainkan di PC lain dan game Steam Family.",
+        "Pengaturan > Akun mengumpulkan semua login: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, dan RetroAchievements. Setiap pustaka mengikuti akunnya sendiri, setiap 6 jam dan setelah setiap peluncuran; Segarkan sekarang mengambilnya seketika.",
         "Game yang disimpan di lokasi tidak biasa: tambahkan foldernya di Pengaturan > Folder. Pilih folder yang langsung berisi save, folder AppID, atau konfigurasi emulator, atau folder pustaka yang berisi banyak game.",
-        "RetroAchievements: aktifkan sumbernya, masukkan nama pengguna dan kunci Web API Anda, lalu tekan Impor pustaka. Pencapaian berasal dari akun Anda, jadi biarkan RetroAchievements tetap aktif di emulator.",
+        "RetroAchievements: aktifkan sumbernya, lalu masukkan nama pengguna dan kunci Web API Anda di Pengaturan > Akun. Game Anda masuk dengan sendirinya. Pencapaian berasal dari akun Anda, jadi biarkan RetroAchievements tetap aktif di emulator.",
         "Dalam mode Sederhana, beberapa baris sumber yang jarang dipakai tetap tersembunyi selama tidak digunakan. Baris itu muncul kembali begitu diperlukan, dan Lanjutan selalu menampilkan semuanya.",
-        "Piala PlayStation menampilkan tingkatnya dan persentase pemain yang memilikinya. Persentase berasal dari Exophase; hubungkan akun PlayStation di Pengaturan > Sumber untuk mendapatkan angka resmi dari Sony untuk game di akun tersebut.",
-        "Dengan akun PlayStation terhubung, Impor pustaka membawa game dan piala PlayStation Anda, diperbarui setiap tiga hari, dan kolom di bawahnya menambahkan game yang tidak Anda miliki. Game dari toko lain yang juga rilis di PlayStation menampilkan platinum aslinya, dan dalam mode piala menampilkan tingkat serta grup DLC aslinya.",
+        "Piala PlayStation menampilkan tingkatnya dan persentase pemain yang memilikinya. Persentase berasal dari Exophase; hubungkan akun PlayStation di Pengaturan > Akun untuk mendapatkan angka resmi dari Sony untuk game di akun tersebut.",
+        "Dengan akun PlayStation terhubung, game dan piala PlayStation Anda masuk dengan sendirinya, dan kolom di bawah akun menambahkan game yang tidak Anda miliki. Game dari toko lain yang juga rilis di PlayStation menampilkan platinum aslinya, dan dalam mode piala menampilkan tingkat serta grup DLC aslinya.",
         "Game yang ditambahkan ke Steam dengan LuaTools atau SteamTools menampilkan pencapaiannya dari statistik Steam sendiri, apa pun pengaturan Steam di atas."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Buka tombol alat sebuah game (kanan atas kartunya) dan masuk ke pengaturan notifikasinya untuk memberi game itu preset, posisi, suara, atau skala tersendiri.",
         "Tangkapan layar saat terbuka menyimpan gambar momen tersebut di Gambar\\Achievement Watcher Next.",
         "Suara pencapaian langka, Suara penyelesaian 100%, dan Suara progres (mode Lanjutan) memberi popup tersebut suara tersendiri. Suara acak memilih suara berbeda setiap kali, dan Anda bisa mengimpor file sendiri.",
-        "Emas, perak, dan perunggu menandai pencapaian langka. Pengaturan > Umum > Tampilan kelangkaan beralih ke Mode piala, yang menilai setiap pencapaian dan menampilkan platinum pada game yang selesai.",
+        "Emas, perak, dan perunggu menandai pencapaian langka. Pengaturan > Umum > Lencana kelangkaan yang diatur ke Semua, gaya PlayStation menilai setiap pencapaian dan menampilkan platinum pada game yang selesai.",
         "Untuk penghitung, Tonggak progres menampilkan popup hanya pada kelipatan 10, 25, atau 50%. Klik kanan sebuah game > Bisukan notifikasi progres membisukan satu game tanpa menyentuh pencapaiannya.",
         "Dua sakelar lagi di Pengaturan > Notifikasi: Notifikasi prioritas membiarkan pencapaian lolos dari Jangan Ganggu (Windows 11), dan Game klien Steam menambahkan popup AW Next untuk game yang dijalankan Steam sendiri.",
         "Platinum datang setelah semua pencapaian game dasar diraih, tanpa DLC, seperti di PlayStation. Pengaturan > Notifikasi > Platinum memerlukan bisa membuatnya menunggu seluruh daftar. Pada game dengan DLC, Hanya platinum di halamannya menyembunyikan pencapaian yang tidak dibutuhkan platinum."
@@ -1727,8 +1733,8 @@
         "Piala shadPS4 dibaca dari folder game_data-nya (file XML TROP). Anda bisa menambahkan emulator, folder penggunanya, atau game_data itu sendiri.",
         "Progres Xenia dibaca dari file profil Xbox (.gpd) dan mengikuti folder penyimpanan yang diatur di konfigurasinya.",
         "Piala KytyPS5 dibaca dari folder _Trophies-nya, untuk pengguna yang menjalankan game lewat launcher.",
-        "Game Xbox 360 yang dikompilasi ulang untuk PC dan port PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil, dan lainnya) adalah sumber tersendiri di Pengaturan > Sumber. Jika ada yang tidak muncul, tambahkan foldernya di Pengaturan > Folder.",
-        "Setiap konsol bisa punya preset popup dan suara sendiri di Pengaturan > Notifikasi > Emulator (mode Lanjutan). Game Xbox 360 yang dikompilasi ulang mengikuti pilihan Xenia, port PS4 mengikuti shadPS4, dan Sama seperti utama mempertahankan pengaturan utama.",
+        "Game Xbox 360 yang dikompilasi ulang untuk PC dan port PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil, dan lainnya) adalah sumber tersendiri di Pengaturan > Konsol dan port. Jika ada yang tidak muncul, tambahkan foldernya di Pengaturan > Folder.",
+        "Setiap konsol bisa punya preset popup dan suara sendiri di Pengaturan > Notifikasi > Emulator dan recomp. Game yang dikompilasi ulang mengikuti konsolnya: port Xbox 360 dan profil yang disalin dari konsol mengikuti pilihan Xenia, port PS3 mengikuti RPCS3, port PS4 mengikuti shadPS4, dan Sama seperti utama mempertahankan pengaturan utama.",
         "Selama RPCS3 berjalan, pintasan overlay dalam game membuka game yang sedang dijalankannya, dibaca dari log RPCS3."
       ],
       "controllerTitle": "Kontroler (gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Tangkapan layar dan klip video",
       "souvenirs": [
         "Pengaturan > Notifikasi > Tangkapan layar saat terbuka menyimpan gambar sesaat setelah popup, termasuk notifikasinya, dalam satu subfolder per game. Buka folder membawa Anda ke sana.",
-        "Tangkapan layar HDR (Otomatis) mengoreksi warna saat HDR Windows aktif. Tangkapan ini merekam monitor utama, jadi bermainlah di sana.",
+        "Tangkapan layar HDR (Otomatis) mengoreksi warna saat HDR Windows aktif. Tangkapan ini merekam monitor tempat game berjalan.",
         "Klip video saat membuka (nonaktif sampai Anda mengaktifkannya, lebih bawah di Pengaturan > Notifikasi) menyimpan beberapa detik terakhir permainan di memori dan menyimpan MP4 di sekitar setiap pencapaian. Tidak ada yang ditulis sampai sebuah pencapaian terbuka.",
         "Panjang klip (10 sampai 30 detik), Format (H.264, HEVC, atau AV1), Resolusi, Kecepatan bingkai, Kualitas, dan Suara (Hanya game atau Seluruh PC) semuanya bisa diubah. H.264 bisa diputar di mana saja.",
         "Encoder bawaan kartu grafis yang mengerjakannya, dengan jauh di bawah 1% prosesor. Tanpa encoder H.264 perangkat keras, encoder perangkat lunak Windows mengambil alih pada 1080p dan 30 FPS paling tinggi. Game yang sangat lama dalam layar penuh eksklusif bisa merekam bingkai hitam."
@@ -1802,6 +1808,10 @@
         "Pengaturan game > Bahasa pencapaian menampilkan pencapaian dan notifikasi satu game dalam bahasa yang berbeda dari yang lain.",
         "Pengaturan > Lanjutan > Cadangan profil: Ekspor profil… menyimpan pengaturan, preset, tema, sampul, dan waktu bermain Anda dalam satu file .awbackup untuk instal ulang atau PC baru. Data masuk akun tidak disimpan."
       ]
+    },
+    "accounts": {
+      "nav": "Akun",
+      "intro": "Akun yang menambahkan apa yang tidak bisa dilihat PC ini sendiri"
     },
     "whatsNew": {
       "nav": "Yang baru",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Pindah/gulir"
   },
   "dialogs": {
+    "find-step-folders": "Mencari folder game",
+    "find-step-exes": "Memeriksa file eksekusi setiap game",
+    "find-step-drives": "Menelusuri drive untuk sisanya",
+    "account-refresh-now": "Segarkan sekarang",
+    "account-refresh-hint": "juga diperbarui sendiri setiap 6 jam",
+    "account-linked": "Akun terhubung",
+    "account-connect-link": "Hubungkan akun",
     "collections": "Koleksi",
     "collection-all": "Semua game",
     "collection-hidden": "Tersembunyi",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Game Xbox 360 yang dikompilasi ulang agar berjalan secara native di PC. Pencapaiannya dibaca langsung dari game itu sendiri.",
     "ps4-recomp-badge": "Game PlayStation 4 yang di-port agar berjalan secara native di PC. Trofinya dibaca dari game aslinya dan log milik port itu sendiri.",
     "ps3-recomp-badge": "Game PlayStation 3 yang dikompilasi ulang agar berjalan secara native di PC. Trofinya dibaca dari game aslinya dan save milik port itu sendiri.",
+    "ps5-recomp-badge": "Game PlayStation 5 yang dikonversi agar berjalan secara native di PC. Trofinya dibaca dari game aslinya dan save milik port itu sendiri.",
     "epic-games-achievements": "Pencapaian Epic Games",
     "gog-achievements": "Pencapaian GOG",
     "social-club-achievements": "Pencapaian Social Club",
@@ -2219,7 +2237,6 @@
     "psn-title": "Akun PlayStation",
     "psn-desc": "Opsional. Mengimpor game dan piala PlayStation Anda, dan menampilkan persentase piala resmi dari PlayStation untuk game di akun PSN Anda. Game dari toko lain yang juga rilis di PlayStation menampilkan platinum aslinya, dan dalam mode piala menampilkan piala aslinya. Token sesi Anda disimpan dalam bentuk terenkripsi di PC ini.",
     "psn-btn-hint": "membuka jendela masuk Sony",
-    "psn-import-btn-hint": "mengambil game dan piala Anda dari PSN",
     "psn-connect": "Hubungkan akun PlayStation",
     "psn-connecting": "Membuka jendela masuk Sony…",
     "psn-connected": "Akun PlayStation terhubung.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Terhubung: {count} akun ditemukan.",
     "psn-ftp-update-menu": "Perbarui dari konsol",
     "psn-ftp-update-missing": "Daftar ini sudah tidak ada di akun konsol.",
+    "x360-ftp-title": "Impor dari Xbox 360",
+    "x360-ftp-desc": "Untuk konsol yang sudah dimodifikasi (RGH atau JTAG) dengan Aurora di jaringan rumah Anda. Menyalin profil lewat FTP dan tidak pernah menulis apa pun ke konsol. Aktifkan server FTP Aurora; portnya 21 kecuali Anda mengubahnya.",
+    "x360-ftp-profile-label": "Profil",
+    "x360-ftp-profile-none": "Cari profil terlebih dahulu",
+    "x360-ftp-find-label": "Cari profil",
+    "x360-ftp-btn-label": "Impor pencapaian",
+    "x360-ftp-btn-hint": "menyalin profil lewat FTP",
+    "x360-ftp-error-login": "Konsol menolak login FTP. Bawaan Aurora adalah xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Tidak ada profil yang ditemukan di hard drive konsol.",
+    "x360-ftp-error-profile": "Konsol ini memiliki beberapa profil: pilih profil yang akan diimpor.",
+    "x360-ftp-error-profile-gone": "Profil ini sudah tidak ada di konsol. Cari profil lagi.",
+    "x360-ftp-error-file": "File yang disalin dari konsol bukan profil yang dapat dibaca AW Next.",
+    "x360-ftp-finding": "Mencari profil di konsol…",
+    "x360-ftp-found": "Terhubung: {count} profil ditemukan.",
+    "x360-ftp-running": "Menyalin profil dari konsol…",
+    "x360-ftp-source-off": "Profil disalin. Xenia nonaktif di Sumber: aktifkan agar game ini terlihat.",
+    "x360-ftp-imported": "Profil disalin: {count} game dengan pencapaian.",
     "connect-playstation-account": "Hubungkan akun PlayStation",
     "manual-source": "Manual",
     "no-config-eligible-games": "Tidak ditemukan game Steam tanpa konfigurasi yang belum memiliki perbaikan.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Masuk ke Rockstar gagal",
     "rockstar-disconnected": "Akun Rockstar Games diputus.",
     "ea-title": "Akun EA",
-    "ea-desc": "Opsional. Mengimpor pencapaian game EA di akun Anda, termasuk yang tidak dicatat aplikasi EA di PC ini, seperti Dead Space (2023). Sesi Anda disimpan terenkripsi di PC ini.",
+    "ea-desc": "Opsional. Mengimpor pencapaian game EA di akun Anda, termasuk yang tidak dicatat aplikasi EA di PC ini. Sesi Anda disimpan terenkripsi di PC ini.",
     "ea-btn-hint": "membuka jendela masuk EA",
     "ea-connect": "Hubungkan akun EA",
     "ea-connecting": "Membuka jendela masuk EA…",
     "ea-connected": "Akun EA terhubung.",
     "ea-failed": "Masuk ke EA gagal",
     "ea-disconnected": "Akun EA diputus.",
-    "ea-import-btn-hint": "mengambil game dan pencapaian Anda dari EA",
     "ea-importing": "Mengimpor pustaka EA…",
     "ea-import-done": "Pustaka EA diimpor: {games} game dengan pencapaian, {created} baru, {updated} diperbarui.",
     "ea-import-failed": "Impor EA gagal: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Akun Xbox PC",
     "xbox-desc": "Opsional. Mengimpor perpustakaan Xbox PC Anda (Game Pass dan Microsoft Store): pencapaian, status terbuka, dan kelangkaan diambil dari Xbox Network lalu disimpan di cache lokal. Token sesi Anda disimpan terenkripsi di PC ini.",
     "xbox-btn-hint": "membuka jendela masuk Microsoft",
-    "xbox-import-btn-label": "Impor perpustakaan Xbox PC",
-    "xbox-import-btn-hint": "ambil pencapaian dari Xbox Network",
     "xbox-reconnect": "Hubungkan ulang",
     "xbox-connect": "Hubungkan akun Xbox",
     "theme-layer-bg": "Latar jendela",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Nonaktifkan pustaka agar gimnya tidak muncul di koleksi mana pun, misalnya drive yang kamu biarkan terhubung sebagai penyimpanan. Gim itu kembali saat pustaka diaktifkan lagi.",
     "steam-import-owned": "Tambahkan gim yang Anda miliki",
     "steam-import-owned-help": "Menampilkan seluruh pustaka Steam Anda, termasuk gim yang tidak pernah terpasang di PC ini. Pustaka yang besar membuat pemindaian pertama jauh lebih lama. Progres gim yang belum pernah dimainkan di PC ini dibaca dari profil Steam Anda, jadi detail gim harus disetel publik.",
-    "steam-import-needs-owned": "Tersedia saat sumber Steam di atas menampilkan gim yang Anda miliki.",
+    "steam-import-needs-owned": "Tersedia saat sumber Steam di Pengaturan > Sumber menampilkan gim yang Anda miliki.",
     "steam-import-family": "Tambahkan gim yang dibagikan dengan Anda lewat Steam Family",
     "steam-import-family-help": "Gim yang dimiliki dan dibagikan dengan Anda oleh anggota Steam Family Anda yang lain. Gim ini memiliki lencana Steam Family.",
     "profile-stats-title": "Statistik perpustakaan",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Nama pengguna",
     "retroachievements-apikey": "Kunci Web API",
     "retroachievements-connect": "Hubungkan akun",
-    "retroachievements-import-btn-label": "Impor pustaka",
-    "retroachievements-import-btn-hint": "mengambil game Anda dari RetroAchievements",
     "retroachievements-connecting": "Memeriksa akun…",
     "retroachievements-importing": "Mengimpor pustaka RetroAchievements…",
     "retroachievements-imported": "Impor selesai: {created} ditambahkan, {updated} diperbarui, {unchanged} tidak berubah, {failed} gagal.",

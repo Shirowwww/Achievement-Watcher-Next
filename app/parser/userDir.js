@@ -394,13 +394,16 @@ async function walkLibrary(root) {
   return walk;
 }
 
-module.exports.findEntries = async () => {
+// `onFound(entry)` hears of each folder as soon as it is found, so Smart Find can check it meanwhile.
+module.exports.findEntries = async ({ onFound = null } = {}) => {
   const result = [];
   const addDetected = (dir, detector) => {
     if (!dir) return;
     const key = pathKey(dir);
     if (result.some((item) => pathKey(item.path) === key)) return;
-    result.push({ path: dir, notify: true, origin: 'auto', enabled: true, detector });
+    const entry = { path: dir, notify: true, origin: 'auto', enabled: true, detector };
+    result.push(entry);
+    if (onFound) onFound(entry);
   };
   for (const dir of saveRoots.defaultSteamEmuSaveRoots({ existingOnly: true, expandProgramDataSteam: true })) {
     addDetected(dir, 'Known achievement-data location');
@@ -430,15 +433,36 @@ module.exports.findEntries = async () => {
     if (isDirectory(dir)) addDetected(dir, 'Installed emulator (registry)');
   }
 
-  const libraryRoots = await saveRoots.discoverLibraryRoots();
-  for (const root of await saveRoots.discoverEmulatorRoots()) {
-    const found = await glob(EMULATOR_BINARIES.map((name) => `**/${name}`), { cwd: root, deep: 3, onlyFiles: true, absolute: true, suppressErrors: true });
+  // Each library is walked once, starting as soon as it is known: the system drive's while the drive
+  // query still runs. The walks are read in the order of the full list, so nothing found moves.
+  const walkOf = new Map();
+  const walkOnce = (root) => {
+    const key = pathKey(root);
+    if (!walkOf.has(key)) {
+      const walking = walkLibrary(root);
+      walking.catch(() => {}); // a head start nobody reads must not surface as an unhandled rejection
+      walkOf.set(key, walking);
+    }
+    return walkOf.get(key);
+  };
+  const headStart = saveRoots
+    .discoverLibraryRoots({ drives: saveRoots.systemDriveRoots() })
+    .then((roots) => roots.forEach(walkOnce))
+    .catch(() => {});
+  const [libraryRoots, emulatorRoots] = await Promise.all([saveRoots.discoverLibraryRoots(), saveRoots.discoverEmulatorRoots()]);
+  await headStart;
+  const emulatorFinds = await Promise.all(
+    emulatorRoots.map((root) => glob(EMULATOR_BINARIES.map((name) => `**/${name}`), { cwd: root, deep: 3, onlyFiles: true, absolute: true, suppressErrors: true }))
+  );
+  for (const found of emulatorFinds) {
     // fast-glob returns posix separators even on Windows; resolve so this matches the native-path
     // folders already claimed elsewhere (gameDir, linked exes) instead of shadowing them.
     for (const filepath of found) addDetected(path.resolve(path.parse(filepath).dir), 'Supported emulator in detected folder');
   }
-  const walks = [];
-  for (const root of libraryRoots) walks.push(await walkLibrary(root));
+  // The games in Downloads, never the folder itself: installers and tools sit there too.
+  const downloadsGames = require('./downloadsGames.js');
+  const downloadsGameDirs = downloadsGames.downloadsFolders().flatMap((dir) => downloadsGames.gameFoldersIn(dir));
+  const walks = await Promise.all([...libraryRoots, ...downloadsGameDirs].map(walkOnce));
   for (const walk of walks) {
     for (const filepath of walk.emulator) addDetected(path.resolve(path.parse(filepath).dir), 'Supported emulator in detected library');
   }
@@ -538,6 +562,9 @@ function ownLayoutGames(dir) {
     for (const target of targets) games.push({ code: 'recompilation', gameRoot: target.installRoot, dataPath: target.trophiesDir });
     // Like a PS4 port, a port whose trophy list cannot be read yet is still its folder.
     if (targets.length === 0 && ps3Recomp.isPortFolder(dir)) games.push({ code: 'recompilation', gameRoot: dir, dataPath: dir });
+  });
+  ask(() => {
+    for (const target of require('./ps5Recomp.js').discover(dir)) games.push({ code: 'recompilation', gameRoot: target.installRoot, dataPath: target.stores[0].dir });
   });
   return games;
 }

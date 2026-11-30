@@ -16,7 +16,6 @@ const {
   XBOX_PC_OAUTH_SCOPE,
   XBOX_ACHIEVEMENTS_URL,
   setUserDataPath,
-  getUserDataPath,
   firstNonEmpty,
   normalizeTitleId,
   normalizeXuid,
@@ -338,6 +337,19 @@ function isWindowsPcTitle(title, installedTitleIds = new Set()) {
   return devices.some((device) => /(?:^|[^a-z])(pc|windows|windowsonecore)(?:$|[^a-z])/.test(device));
 }
 
+// A game played on an Xbox console (360, One, Series) that the account earned or can earn on.
+function isXboxConsoleTitle(title) {
+  const devices = normalizeDeviceNames(title);
+  if (!devices.some((device) => /^(?:xbox360|xboxone|xboxseries|durango|scarlett)$/.test(device))) return false;
+  return xboxTitleAchievementCount(title) > 0;
+}
+
+// Saved by an import with consoles included; listed only while the setting still asks for them.
+function cachedTitleIsConsole(appid) {
+  const titleId = normalizeTitleId(appid);
+  return Boolean(titleId && readJson(schemaCacheFile(titleId))?.meta?.console);
+}
+
 function xboxLocaleForLang(lang) {
   return XBOX_SCHEMA_LANGUAGE_LOCALES[String(lang || '').toLowerCase()] || 'en-US';
 }
@@ -429,10 +441,14 @@ async function importLibrary(options = {}) {
   const installedTitleIds = new Set(installedByTitleId.keys());
   const history = await fetchXboxTitleHistory({ ...options, auth });
   const pcTitles = new Map();
+  const consoleOnly = new Set();
   for (const title of history) {
-    if (!isWindowsPcTitle(title, installedTitleIds)) continue;
+    const onPc = isWindowsPcTitle(title, installedTitleIds);
+    if (!onPc && !(options.includeConsoles && isXboxConsoleTitle(title))) continue;
     const titleId = normalizeTitleId(title?.titleId ?? title?.id);
-    if (titleId) pcTitles.set(titleId, title);
+    if (!titleId) continue;
+    pcTitles.set(titleId, title);
+    if (!onPc) consoleOnly.add(titleId);
   }
   for (const installation of installations) {
     if (!installation.titleId || pcTitles.has(installation.titleId)) continue;
@@ -490,7 +506,7 @@ async function importLibrary(options = {}) {
         titleId,
         name: titleName,
         source: XBOX_PC_SOURCE,
-        meta: { marker, fetchedAt: Date.now() },
+        meta: { marker, fetchedAt: Date.now(), ...(consoleOnly.has(titleId) ? { console: true } : {}) },
         img: {
           header: artwork.headerUrl || '',
           portrait: artwork.coverUrl || '',
@@ -613,6 +629,8 @@ module.exports = {
   mergeXboxStateSnapshots,
   mergeXboxArtwork,
   isWindowsPcTitle,
+  isXboxConsoleTitle,
+  cachedTitleIsConsole,
   resolveXboxTitleArtwork,
   importLibrary,
   getGameData,

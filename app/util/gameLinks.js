@@ -14,7 +14,7 @@ const SEARCHES = [
   { test: (source) => source.startsWith('gog'), label: 'GOG', url: (q) => `https://www.gog.com/games?search=${q}` },
   { test: (source) => source === 'ea', label: 'EA', url: (q) => `https://www.ea.com/search?q=${q}` },
   { test: (source) => source.includes('rpcs3'), label: 'RPCS3 Wiki', url: (q) => `https://wiki.rpcs3.net/index.php?search=${q}` },
-  { test: (source) => ['shadps4', 'kytyps5', 'xenia'].some((name) => source.includes(name)) || source === 'ps4 recomp' || source === 'ps3 recomp', label: '' },
+  { test: (source) => ['shadps4', 'kytyps5', 'xenia'].some((name) => source.includes(name)) || source === 'ps4 recomp' || source === 'ps3 recomp' || source === 'ps5 recomp', label: '' },
   { test: (source) => source.includes('uplay') || source === 'lumaplay' || source.includes('ubisoft'), label: 'Ubisoft Store', url: (q) => `https://store.ubi.com/us/search?q=${q}` },
 ];
 

@@ -1,9 +1,10 @@
 'use strict';
 
 /*
-  PSN sign-in for the official trophy rates. Only the access and refresh tokens are kept, encrypted
-  under the installation key (util/aes.js); the NPSSO cookie is traded once and never written. Sony
-  rates only lists on the signed-in account: any other game keeps the Exophase figure.
+  PSN sign-in for the official trophy rates. The tokens and the NPSSO cookie are kept together,
+  encrypted under the installation key (util/aes.js), and never logged. The refresh token lasts days,
+  the NPSSO about 60: when the first runs out, new tokens are minted from the second. Sony rates only
+  lists on the signed-in account: any other game keeps the Exophase figure.
 */
 
 const fs = require('fs');
@@ -30,6 +31,10 @@ const TIMEOUT_MS = 15000;
 const NAME_TIMEOUT_MS = 4000;
 // Renewed this long before it runs out, so a request never leaves with a token about to expire.
 const EXPIRY_MARGIN_MS = 60 * 1000;
+// A refresh token this close to its end is renewed while it still works.
+const REFRESH_DUE_MS = 24 * 60 * 60 * 1000;
+// After a network failure the session is left alone for a while instead of retried on every call.
+const OFFLINE_RETRY_MS = 5 * 60 * 1000;
 
 const authFile = (userDataDir) => path.join(userDataDir, 'cfg', 'psn-auth.json');
 
@@ -72,7 +77,7 @@ async function requestTokens(config, fields) {
     body: new URLSearchParams({ ...fields, token_format: 'jwt' }).toString(),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error('psn-token-refused');
+  if (!res.ok) throw new Error([400, 401, 403].includes(res.status) ? 'psn-token-refused' : 'psn-unreachable');
   return withLifetimes(await res.json(), config.now());
 }
 
@@ -84,6 +89,7 @@ async function codeFromNpsso(config, npsso) {
     redirect: 'manual',
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (res.status >= 500 || res.status === 429) throw new Error('psn-unreachable');
   const location = String((res.headers && res.headers.get('location')) || '');
   const at = location.indexOf('?');
   return at >= 0 ? new URLSearchParams(location.slice(at + 1)).get('code') || '' : '';
@@ -103,24 +109,91 @@ async function signIn(npsso, options = {}) {
     if (!code) return { ok: false, error: 'psn-code-refused' };
     const tokens = await requestTokens(config, { code, redirect_uri: REDIRECT_URI, grant_type: 'authorization_code' });
     const onlineId = await fetchOnlineId(config, tokens.access_token);
-    writeTokens(config, onlineId ? { ...tokens, online_id: onlineId } : tokens);
+    writeTokens(config, { ...tokens, npsso, ...(onlineId ? { online_id: onlineId } : {}) });
+    retryAfter.delete(config.file);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err && String(err.message).startsWith('psn-') ? err.message : 'psn-unreachable' };
   }
 }
 
-// A usable access token, renewed first when it has run out; '' once the account must sign in again.
+// Only a session holding its NPSSO can get a refresh token with a new lifetime; without one, an
+// early renewal would ask Sony again on every call for the token's last day.
+const refreshDue = (tokens, now) => !!tokens.npsso && tokens.refresh_expires_at - REFRESH_DUE_MS <= now;
+const canRenew = (tokens, now) => tokens.refresh_expires_at > now || !!tokens.npsso;
+const isRefusal = (err) => !!err && err.message === 'psn-token-refused';
+
+const inFlight = new Map();
+const retryAfter = new Map();
+
+// New tokens from the refresh token, else from the stored NPSSO; null once Sony refuses both (the
+// session is then marked ended on disk). A network failure throws and leaves the file untouched.
+async function renew(config, tokens) {
+  const fromRefresh = async () => {
+    if (tokens.refresh_expires_at <= config.now()) return null;
+    try {
+      return await requestTokens(config, { refresh_token: tokens.refresh_token, grant_type: 'refresh_token', scope: SCOPE });
+    } catch (err) {
+      if (!isRefusal(err)) throw err;
+      return null;
+    }
+  };
+  // A refused NPSSO is dropped, else a refresh token near its end would ask Sony again on every call.
+  let npsso = tokens.npsso;
+  const fromNpsso = async () => {
+    if (!npsso) return null;
+    try {
+      const code = await codeFromNpsso(config, npsso);
+      if (!code) npsso = undefined;
+      return code ? await requestTokens(config, { code, redirect_uri: REDIRECT_URI, grant_type: 'authorization_code' }) : null;
+    } catch (err) {
+      if (!isRefusal(err)) throw err;
+      npsso = undefined;
+      return null;
+    }
+  };
+  // Near its end the refresh token is replaced through the NPSSO, which starts a new lifetime.
+  const fresh = refreshDue(tokens, config.now()) ? (await fromNpsso()) || (await fromRefresh()) : (await fromRefresh()) || (await fromNpsso());
+  if (!fresh) {
+    writeTokens(config, { ...tokens, npsso: undefined, refresh_expires_at: 0 });
+    return null;
+  }
+  const renewed = { ...fresh, npsso, online_id: tokens.online_id };
+  writeTokens(config, renewed);
+  return renewed;
+}
+
+// One renewal at a time per account file, and none during the pause that follows a network failure.
+function renewShared(config, tokens) {
+  if ((retryAfter.get(config.file) || 0) > config.now()) return Promise.reject(new Error('psn-unreachable'));
+  if (inFlight.has(config.file)) return inFlight.get(config.file);
+  const job = renew(config, tokens)
+    .catch((err) => {
+      retryAfter.set(config.file, config.now() + OFFLINE_RETRY_MS);
+      throw err;
+    })
+    .finally(() => inFlight.delete(config.file));
+  inFlight.set(config.file, job);
+  return job;
+}
+
+// A usable access token, renewed first when it has run out or the refresh token is about to; ''
+// once the account must sign in again. A due renewal that fails offline keeps a still-valid token.
 async function accessToken(options = {}) {
   const config = settings(options);
   const tokens = readTokens(config);
   if (!tokens) return '';
   const now = config.now();
-  if (tokens.expires_at - EXPIRY_MARGIN_MS > now) return tokens.access_token;
-  if (tokens.refresh_expires_at <= now) return '';
-  const renewed = await requestTokens(config, { refresh_token: tokens.refresh_token, grant_type: 'refresh_token', scope: SCOPE });
-  writeTokens(config, { ...renewed, online_id: tokens.online_id });
-  return renewed.access_token;
+  const accessValid = tokens.expires_at - EXPIRY_MARGIN_MS > now;
+  if (accessValid && !refreshDue(tokens, now)) return tokens.access_token;
+  if (!canRenew(tokens, now)) return accessValid ? tokens.access_token : '';
+  try {
+    const renewed = await renewShared(config, tokens);
+    return renewed ? renewed.access_token : '';
+  } catch (err) {
+    if (accessValid) return tokens.access_token;
+    throw err;
+  }
 }
 
 // The account's online id, for the "Connected: <name>" line: two requests, so it is kept with the tokens.
@@ -146,8 +219,16 @@ const onlineIdLookedUp = new Set();
 
 async function status(options = {}) {
   const config = settings(options);
-  const tokens = readTokens(config);
-  const connected = !!tokens && tokens.refresh_expires_at > config.now();
+  let tokens = readTokens(config);
+  let offline = false;
+  if (tokens && refreshDue(tokens, config.now()) && canRenew(tokens, config.now())) {
+    try {
+      tokens = (await renewShared(config, tokens)) || { ...tokens, refresh_expires_at: 0 };
+    } catch {
+      offline = true; // unreachable: the account stays connected while it still can be renewed
+    }
+  }
+  const connected = !!tokens && (tokens.refresh_expires_at > config.now() || (offline && !!tokens.npsso));
   if (!connected) return { connected };
   let onlineId = tokens.online_id || '';
   if (!onlineId && !onlineIdLookedUp.has(config.file)) {
@@ -160,7 +241,9 @@ async function status(options = {}) {
 }
 
 async function clear(options = {}) {
-  fs.rmSync(settings(options).file, { force: true });
+  const { file } = settings(options);
+  retryAfter.delete(file);
+  fs.rmSync(file, { force: true });
 }
 
 // [{ name, percent }] keyed by trophy id, for one trophy list of the signed-in account.

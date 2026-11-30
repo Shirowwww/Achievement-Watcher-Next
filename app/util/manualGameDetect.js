@@ -46,6 +46,7 @@ const FOLDER_TYPES = {
   x360recomp: { kind: 'recomp', name: 'Xbox 360 Recomp', platform: 'PC' },
   ps4recomp: { kind: 'recomp', name: 'PS4 Recomp', platform: 'PC' },
   ps3recomp: { kind: 'recomp', name: 'PS3 Recomp', platform: 'PC' },
+  ps5recomp: { kind: 'recomp', name: 'PS5 Recomp', platform: 'PC' },
   pcports: { kind: 'recomp', name: 'PC Port', platform: 'PC' },
   xlln: { kind: 'patch', name: 'XLiveLessNess', platform: 'PC' },
   markerpatch: { kind: 'patch', name: 'MarkerPatch', platform: 'PC' },

@@ -26,8 +26,8 @@ const appSource = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
 const achievements = fs.readFileSync(path.join(appDir, 'parser', 'achievements.js'), 'utf8');
 
 test('the ghost-game switch lives inside the Steam account card, on by default', () => {
-  const source = document.querySelector('section[data-view="source"]');
-  assert.ok(source, 'the Sources section is gone');
+  const source = document.querySelector('section[data-view="accounts"]');
+  assert.ok(source, 'the Accounts section is gone');
 
   const connect = source.querySelector('#steam-connect');
   assert.ok(connect, 'the Steam account card is gone');

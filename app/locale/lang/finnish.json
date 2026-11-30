@@ -615,7 +615,7 @@
         "overlayDisplay": "Näyttö",
         "overlayProgress": "Edistyminen",
         "overlaySounds": "Äänet",
-        "overlayEmulators": "Emulaattorit",
+        "overlayEmulators": "Emulaattorit ja recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Lue EA Desktopin paikallinen saavutusloki (EA:n hallinnoimien kansioiden ulkopuolisille peleille)."
+        "description": "EA-sovelluksen pelit. Asennetut luettelee tämän PC:n pelit; Omistetut lisää kaikki EA-tilisi pelit."
       },
       "rockstarOfficial": {
-        "description": "Rockstar Games Launcherilla asennetut pelit ja niiden saavutuslistat. Yhdistä tilisi alempana olevassa kortissa Rockstar Games -tili nähdäksesi, mitkä olet avannut."
+        "description": "Rockstar Games Launcherilla asennetut pelit ja niiden saavutuslistat. Yhdistä Rockstar Games -tilisi kohdassa Asetukset > Tilit nähdäksesi, mitkä olet avannut."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC -pelit (Game Pass ja Microsoft Store). Yhdistä tilisi alempana olevassa kortissa Xbox PC -tili ja tuo sitten kirjasto nähdäksesi avaukset ja harvinaisuuden.",
+        "description": "Xbox PC -pelit (Game Pass ja Microsoft Store). Yhdistä tilisi kohdassa Asetukset > Tilit nähdäksesi avaukset ja harvinaisuuden; kirjasto seuraa tiliä itsestään. Omistetut + konsolit lisää myös pelit, joita olet pelannut Xbox 360:llä, Onella tai Seriesillä.",
       "value": {
         "none": "Ei mitään",
         "installed": "Asennetut",
-        "owned": "Omistetut"
+        "owned": "Omistetut",
+        "consoles": "Omistetut + konsolit"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4 -emulaattori"
       },
       "kytyps5": {
-        "description": "PlayStation 5 -emulaattori"
+        "description": "PlayStation 5 -emulaattori (ASTRO's PLAYROOM ja muut PS5-pelit)"
       },
       "ps4recomp": {
         "description": "PlayStation 4 -pelien PC-portit (Bloodborne, Uncharted, God of War III, MediEvil): lisää portin kansio kohdassa Kansiot"
       },
       "ps3recomp": {
         "description": "PlayStation 3 -pelien PC-portit, jotka on tehty PS3Recompilla: lisää portin kansio kohdassa Kansiot"
+      },
+      "ps5recomp": {
+        "description": "AnyPS5:llä tehdyt PlayStation 5 -pelien PC-portit, kuten Astro's Playroom tai Astro Bot. Älykäs haku löytää ne, tai lisää portin kansio kohdassa Kansiot."
       },
       "x360recomp": {
         "description": "Xbox 360 -pelien PC-uudelleenkäännökset (ReXGlue-portit): löytyvät kohdasta Asiakirjat, tai lisää portin kansio kohdassa Kansiot"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE XLiveLessNessin kautta"
       },
       "retroAchievements": {
-        "description": "RetroAchievements-tilisi emulaattoripelit. Yhdistä tili alempana olevalla tilikortilla; uudet avaukset ilmoitetaan, kun emulaattori on käynnissä."
+        "description": "RetroAchievements-tilisi emulaattoripelit. Yhdistä tili kohdassa Asetukset > Tilit; uudet avaukset ilmoitetaan, kun emulaattori on käynnissä."
       },
       "psnLibrary": {
-        "description": "PlayStation-tililtäsi tuodut pelit ja pokaalit. Yhdistä tili alla olevalla tilikortilla ja tuo sitten kirjasto."
+        "description": "PlayStation-tilisi pelit ja pokaalit. Yhdistä tili kohdassa Asetukset > Tilit; kirjasto seuraa tiliä itsestään."
       },
       "markerpatch": {
         "name": "Pelikorjaukset ja portit",
-        "description": "Yhteisön korjaamat tai PC:lle portatut pelit, joilla on omat saavutuksensa: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), sekä uudelleenkäännetyt portit, kuten Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered ja SMS Launcher, jotka löytyvät sellaisenaan tai Quiver Launcherin kautta."
+        "description": "Yhteisön korjaukset ja PC-portit, joilla on omat saavutuksensa, kuten Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) tai Link's Awakening DX HD. Löytyvät itsestään."
       },
       "pcports": {
         "description": "PC-portit, joilla on omat saavutukset: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered ja SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Viralliset alustat",
       "groupMemory": "Kirjaston muisti",
-      "groupConsoles": "Konsolit ja retro",
+      "groupConsoles": "Emulaattorit",
+      "groupRecomp": "Uudelleenkäännetyt portit (recomp)",
       "groupPorts": "PC-portit ja pelikorjaukset"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games ja Xbox PC tarjoavat kukin vaihtoehdot Ei mitään, Asennetut tai Omistetut kohdassa Asetukset > Lähteet. Omistetut listaa yhdistetyn tilin koko kirjaston, asennettu tai ei.",
         "GOG Galaxylla, Epicillä, Ubisoft Connectilla, Xbox PC:llä ja EA Desktopilla on kullakin oma kytkimensä kohdassa Asetukset > Lähteet. EA Desktop kattaa vain pelit EA:n hallinnoimien kansioiden ulkopuolelta.",
         "Omistetut Steam-pelit lasketaan asennetuiksi vain, kun Steamin rekisteri vahvistaa sen.",
-        "Steam-avaukset luetaan tilastoista, joita Steam säilyttää tällä koneella, joten yksityinen profiili toimii. Tilin yhdistäminen on valinnaista: se lisää toisella koneella pelatut pelit ja Steam Family -pelit.",
+        "Steam-avaukset luetaan tilastoista, joita Steam säilyttää tällä koneella, joten yksityinen profiili toimii. Tilin yhdistäminen kohdassa Asetukset > Tilit on valinnaista: se lisää toisella koneella pelatut pelit ja Steam Family -pelit.",
+        "Asetukset > Tilit kokoaa kaikki kirjautumiset: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games ja RetroAchievements. Jokainen kirjasto seuraa tiliään itsestään 6 tunnin välein ja jokaisen käynnistyksen jälkeen; Päivitä nyt hakee sen heti.",
         "Epätavalliseen paikkaan tallennettu peli: lisää sen kansio kohdassa Asetukset > Kansiot. Valitse kansio, jossa ovat suoraan tallennukset, AppID-kansiot tai emulaattorin asetukset, tai kirjastokansio, jossa on monta peliä.",
-        "RetroAchievements: ota lähde käyttöön, anna käyttäjänimesi ja Web API -avaimesi ja paina sitten Tuo kirjasto. Avaukset tulevat tililtäsi, joten pidä RetroAchievements päällä emulaattorissa.",
+        "RetroAchievements: ota lähde käyttöön, anna sitten käyttäjänimesi ja Web API -avaimesi kohdassa Asetukset > Tilit. Pelisi tulevat mukaan itsestään. Avaukset tulevat tililtäsi, joten pidä RetroAchievements päällä emulaattorissa.",
         "Yksinkertaisessa tilassa muutama harvoin käytetty lähderivi pysyy piilossa, kun niitä ei käytetä. Ne palaavat heti, kun niillä on merkitystä, ja Laaja näyttää aina kaikki.",
-        "PlayStation-pokaalit näyttävät luokkansa ja niitä omistavien pelaajien osuuden. Osuudet tulevat Exophasesta; yhdistä PlayStation-tili kohdassa Asetukset > Lähteet, niin saat Sonyn omat luvut kyseisen tilin peleille.",
-        "Kun PlayStation-tili on yhdistetty, Tuo kirjasto tuo PlayStation-pelisi ja -pokaalisi ja päivittää ne kolmen päivän välein, ja sen alla oleva kenttä lisää pelin, jota et omista. Toisesta kaupasta peräisin oleva peli, joka on julkaistu myös PlayStationille, näyttää oikean platinansa ja pokaalitilassa oikeat luokkansa ja DLC-ryhmänsä.",
+        "PlayStation-pokaalit näyttävät luokkansa ja niitä omistavien pelaajien osuuden. Osuudet tulevat Exophasesta; yhdistä PlayStation-tili kohdassa Asetukset > Tilit, niin saat Sonyn omat luvut kyseisen tilin peleille.",
+        "Kun PlayStation-tili on yhdistetty, PlayStation-pelisi ja -pokaalisi tulevat mukaan itsestään, ja tilin alla oleva kenttä lisää pelin, jota et omista. Toisesta kaupasta peräisin oleva peli, joka on julkaistu myös PlayStationille, näyttää oikean platinansa ja pokaalitilassa oikeat luokkansa ja DLC-ryhmänsä.",
         "LuaToolsilla tai SteamToolsilla Steamiin lisätyt pelit näyttävät saavutuksensa Steamin omista tilastoista, riippumatta yllä olevasta Steam-asetuksesta."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Avaa pelin työkalupainike (ruudun oikea yläkulma) ja siirry sen ilmoitusasetuksiin antaaksesi juuri sille pelille oman esiasetuksen, sijainnin, äänen tai koon.",
         "Kuvakaappaus avattaessa tallentaa kuvan hetkestä kansioon Kuvat\\Achievement Watcher Next.",
         "Harvinaisen saavutuksen ääni, 100 % suorituksen ääni ja Edistymisen ääni (Laaja tila) antavat näille ponnahdusikkunoille oman äänen. Satunnainen valitsee joka kerta eri äänen, ja voit tuoda omia tiedostoja.",
-        "Kulta, hopea ja pronssi merkitsevät harvinaisia avauksia. Asetukset > Yleiset > Harvinaisuuden näyttö vaihtaa Pokaalitilaan, joka arvioi jokaisen saavutuksen ja näyttää platinan valmiille peleille.",
+        "Kulta, hopea ja pronssi merkitsevät harvinaisia avauksia. Asetukset > Yleiset > Harvinaisuusmerkit-asetus Kaikki, PlayStation-tyyli arvioi jokaisen saavutuksen ja näyttää platinan valmiille peleille.",
         "Laskureille Edistymisen virstanpylväät näyttää ponnahdusikkunan vain 10, 25 tai 50 % välein. Napsauta peliä hiiren kakkospainikkeella > Mykistä edistymisilmoitukset hiljentääksesi yhden pelin koskematta sen avauksiin.",
         "Kaksi muuta kytkintä kohdassa Asetukset > Ilmoitukset: Ensisijaiset ilmoitukset päästää avaukset läpi Älä häiritse -tilasta (Windows 11), ja Steam-asiakkaan pelit lisää AW Nextin ponnahdusikkunan peleille, joita Steam itse käynnistää.",
         "Platina tulee, kun kaikki peruspelin saavutukset on ansaittu, DLC:itä lukuun ottamatta, kuten PlayStationilla. Asetukset > Ilmoitukset > Platina vaatii voi saada sen odottamaan koko listaa. DLC:llä varustetussa pelissä Vain platina pelin sivulla piilottaa saavutukset, joita platina ei tarvitse."
@@ -1727,8 +1733,8 @@
         "shadPS4-pokaalit luetaan sen game_data-kansiosta (TROP XML -tiedostot). Voit lisätä emulaattorin, sen käyttäjäkansion tai game_datan itse.",
         "Xenian edistyminen luetaan Xbox-profiilitiedostoista (.gpd), ja se seuraa sen asetuksissa määritettyjä tallennuskansioita.",
         "KytyPS5-pokaalit luetaan sen _Trophies-kansiosta sille käyttäjälle, jona käynnistin ajaa pelin.",
-        "PC:lle uudelleenkäännetyt Xbox 360 -pelit ja PS4-portit (Bloodborne, Uncharted, God of War III Remastered, MediEvil ja muut) ovat omia lähteitään kohdassa Asetukset > Lähteet. Jos jokin ei näy, lisää sen kansio kohdassa Asetukset > Kansiot.",
-        "Jokaisella konsolilla voi olla oma ponnahdusikkunan esiasetus ja ääni kohdassa Asetukset > Ilmoitukset > Emulaattorit (Laaja tila). Uudelleenkäännetyt Xbox 360 -pelit seuraavat Xenian valintaa, PS4-portit shadPS4:n valintaa, ja Sama kuin päävalinta säilyttää pääasetukset.",
+        "PC:lle uudelleenkäännetyt Xbox 360 -pelit ja PS4-portit (Bloodborne, Uncharted, God of War III Remastered, MediEvil ja muut) ovat omia lähteitään kohdassa Asetukset > Konsolit ja portit. Jos jokin ei näy, lisää sen kansio kohdassa Asetukset > Kansiot.",
+        "Jokaisella konsolilla voi olla oma ponnahdusikkunan esiasetus ja ääni kohdassa Asetukset > Ilmoitukset > Emulaattorit ja recomp. Uudelleenkäännetyt pelit seuraavat konsoliaan: Xbox 360 -portit ja konsolista kopioidut profiilit seuraavat Xenian valintaa, PS3-portit RPCS3:n valintaa, PS4-portit shadPS4:n valintaa, ja Sama kuin päävalinta säilyttää pääasetukset.",
         "Kun RPCS3 on käynnissä, pelinsisäisen peittokuvan pikanäppäin avaa pelin, jota se suorittaa, RPCS3:n lokista luettuna."
       ],
       "controllerTitle": "Ohjain (peliohjain)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Kuvakaappaukset ja videoklipit",
       "souvenirs": [
         "Asetukset > Ilmoitukset > Kuvakaappaus avattaessa tallentaa kuvan hetken ponnahdusikkunan jälkeen, ilmoitus mukana, yhteen alikansioon pelikohtaisesti. Avaa kansio vie sinut sinne.",
-        "HDR-kuvakaappaukset (Automaattinen) korjaa värit, kun Windowsin HDR on päällä. Muistot kaappaavat ensisijaisen näytön, joten pelaa sillä.",
+        "HDR-kuvakaappaukset (Automaattinen) korjaa värit, kun Windowsin HDR on päällä. Muistot kaappaavat näytön, jolla peli on.",
         "Videoklippi avattaessa (pois, kunnes otat sen käyttöön, alempana kohdassa Asetukset > Ilmoitukset) pitää pelin viimeiset sekunnit muistissa ja tallentaa MP4:n jokaisen avauksen ympäriltä. Mitään ei kirjoiteta, ennen kuin saavutus avataan.",
         "Klipin pituus (10-30 sekuntia), Muoto (H.264, HEVC tai AV1), Tarkkuus, Kuvataajuus, Laatu ja Ääni (Vain peli tai Koko tietokone) ovat kaikki muutettavissa. H.264 toistuu kaikkialla.",
         "Näytönohjaimen oma enkooderi tekee työn, ja prosessorista kuluu selvästi alle 1 %. Ilman laitteisto-H.264-enkooderia Windowsin ohjelmistoenkooderi ottaa vastuun enintään 1080p-tarkkuudella ja 30 FPS:llä. Hyvin vanha peli yksinomaisessa koko näytön tilassa voi tallentaa mustia kuvia."
@@ -1802,6 +1808,10 @@
         "Pelin asetukset > Saavutusten kieli näyttää yhden pelin saavutukset ja ilmoitukset eri kielellä kuin muut.",
         "Asetukset > Lisäasetukset > Profiilin varmuuskopio: Vie profiili… tallentaa asetuksesi, esiasetuksesi, teemasi, kansikuvasi ja peliaikasi yhteen .awbackup-tiedostoon uudelleenasennusta tai uutta konetta varten. Kirjautumisia ei tallenneta."
       ]
+    },
+    "accounts": {
+      "nav": "Tilit",
+      "intro": "Tilit, jotka lisäävät sen, mitä tämä PC ei näe itse"
     },
     "whatsNew": {
       "nav": "Uutta",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Siirrä tai vieritä"
   },
   "dialogs": {
+    "find-step-folders": "Etsitään pelikansioita",
+    "find-step-exes": "Tarkistetaan jokaisen pelin suoritettava tiedosto",
+    "find-step-drives": "Etsitään loput asemilta",
+    "account-refresh-now": "Päivitä nyt",
+    "account-refresh-hint": "päivittyy myös itsestään 6 tunnin välein",
+    "account-linked": "Tili yhdistetty",
+    "account-connect-link": "Yhdistä tili",
     "collections": "Kokoelmat",
     "collection-all": "Kaikki pelit",
     "collection-hidden": "Piilotetut",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Xbox 360 -peli, joka on käännetty uudelleen toimimaan natiivisti PC:llä. Sen saavutukset luetaan suoraan itse pelistä.",
     "ps4-recomp-badge": "PlayStation 4 -peli, joka on portattu toimimaan natiivisti PC:llä. Sen pokaalit luetaan alkuperäisestä pelistä ja portin omista lokeista.",
     "ps3-recomp-badge": "PlayStation 3 -peli, joka on käännetty uudelleen toimimaan natiivisti PC:llä. Sen pokaalit luetaan alkuperäisestä pelistä ja portin omasta tallennuksesta.",
+    "ps5-recomp-badge": "PlayStation 5 -peli, joka on muunnettu toimimaan natiivisti PC:llä. Sen pokaalit luetaan alkuperäisestä pelistä ja portin omasta tallennuksesta.",
     "epic-games-achievements": "Epic Games -saavutukset",
     "gog-achievements": "GOG-saavutukset",
     "social-club-achievements": "Social Club -saavutukset",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation-tili",
     "psn-desc": "Valinnainen. Tuo PlayStation-pelisi ja -pokaalisi sekä näyttää PlayStationin omat pokaaliosuudet PSN-tilisi peleille. Toisesta kaupasta peräisin oleva peli, joka on julkaistu myös PlayStationille, näyttää oikean platinansa ja pokaalitilassa oikeat pokaalinsa. Istuntotunnuksesi tallennetaan salattuna tälle koneelle.",
     "psn-btn-hint": "avaa Sonyn kirjautumisikkunan",
-    "psn-import-btn-hint": "hakee pelisi ja pokaalisi PSN:stä",
     "psn-connect": "Yhdistä PlayStation-tili",
     "psn-connecting": "Avataan Sonyn kirjautumisikkunaa…",
     "psn-connected": "PlayStation-tili yhdistetty.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Yhdistetty: {count} tili löytyi.",
     "psn-ftp-update-menu": "Päivitä konsolilta",
     "psn-ftp-update-missing": "Tätä listaa ei ole enää konsolin tilillä.",
+    "x360-ftp-title": "Tuo Xbox 360:lta",
+    "x360-ftp-desc": "Muokatulle konsolille (RGH tai JTAG), jossa on Aurora kotiverkossasi. Kopioi profiilin FTP:llä eikä kirjoita konsolille mitään. Ota Auroran FTP-palvelin käyttöön; sen portti on 21, ellet ole muuttanut sitä.",
+    "x360-ftp-profile-label": "Profiili",
+    "x360-ftp-profile-none": "Hae ensin profiilit",
+    "x360-ftp-find-label": "Hae profiilit",
+    "x360-ftp-btn-label": "Tuo saavutukset",
+    "x360-ftp-btn-hint": "kopioi profiilin FTP:llä",
+    "x360-ftp-error-login": "Konsoli hylkäsi FTP-kirjautumisen. Auroran oletus on xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Konsolin kiintolevyltä ei löytynyt profiilia.",
+    "x360-ftp-error-profile": "Tällä konsolilla on useita profiileja: valitse tuotava profiili.",
+    "x360-ftp-error-profile-gone": "Tämä profiili ei ole enää konsolilla. Hae profiilit uudelleen.",
+    "x360-ftp-error-file": "Konsolilta kopioitu tiedosto ei ole profiili, jonka AW Next osaa lukea.",
+    "x360-ftp-finding": "Haetaan konsolin profiileja…",
+    "x360-ftp-found": "Yhdistetty: {count} profiili löytyi.",
+    "x360-ftp-running": "Kopioidaan profiilia konsolilta…",
+    "x360-ftp-source-off": "Profiili kopioitu. Xenia on pois päältä kohdassa Lähteet: ota se käyttöön nähdäksesi nämä pelit.",
+    "x360-ftp-imported": "Profiili kopioitu: {count} peliä, joissa on saavutuksia.",
     "connect-playstation-account": "Yhdistä PlayStation-tili",
     "manual-source": "Käsin lisätty",
     "no-config-eligible-games": "Yhtään määrittämätöntä Steam-peliä ilman valmista korjausta ei löytynyt.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Rockstar-kirjautuminen epäonnistui",
     "rockstar-disconnected": "Rockstar Games -tilin yhteys katkaistu.",
     "ea-title": "EA-tili",
-    "ea-desc": "Valinnainen. Tuo tilisi EA-pelien saavutukset, myös ne, joita EA-sovellus ei tallenna tälle tietokoneelle, kuten Dead Space (2023). Istuntosi tallennetaan salattuna tälle tietokoneelle.",
+    "ea-desc": "Valinnainen. Tuo tilisi EA-pelien saavutukset, myös ne, joita EA-sovellus ei tallenna tälle tietokoneelle. Istuntosi tallennetaan salattuna tälle tietokoneelle.",
     "ea-btn-hint": "avaa EA:n kirjautumisikkunan",
     "ea-connect": "Yhdistä EA-tili",
     "ea-connecting": "Avataan EA:n kirjautumisikkunaa…",
     "ea-connected": "EA-tili yhdistetty.",
     "ea-failed": "EA-kirjautuminen epäonnistui",
     "ea-disconnected": "EA-tilin yhteys katkaistu.",
-    "ea-import-btn-hint": "hakee pelisi ja saavutuksesi EA:lta",
     "ea-importing": "Tuodaan EA-kirjastoa…",
     "ea-import-done": "EA-kirjasto tuotu: {games} peliä saavutuksilla, {created} uutta, {updated} päivitetty.",
     "ea-import-failed": "EA-tuonti epäonnistui: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC -tili",
     "xbox-desc": "Valinnainen. Tuo Xbox PC -kirjastosi (Game Pass ja Microsoft Store): saavutukset, avaustila ja harvinaisuus tulevat Xbox Networkista ja tallennetaan paikalliseen välimuistiin. Istuntotunnuksesi tallennetaan salattuna tälle tietokoneelle.",
     "xbox-btn-hint": "avaa Microsoftin kirjautumisikkunan",
-    "xbox-import-btn-label": "Tuo Xbox PC -kirjasto",
-    "xbox-import-btn-hint": "hae saavutukset Xbox Networkista",
     "xbox-reconnect": "Yhdistä uudelleen",
     "xbox-connect": "Yhdistä Xbox-tili",
     "theme-layer-bg": "Ikkunan tausta",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Poista kirjasto käytöstä, niin sen pelit jäävät pois kaikista kokoelmista, esimerkiksi tallennustilaksi kytkettynä pitämäsi levy. Ne palaavat, kun otat kirjaston uudelleen käyttöön.",
     "steam-import-owned": "Lisää pelit, jotka omistat",
     "steam-import-owned-help": "Näyttää koko Steam-kirjastosi, myös pelit, joita ei ole koskaan asennettu tälle tietokoneelle. Suuri kirjasto pidentää ensimmäistä hakua huomattavasti. Tällä tietokoneella koskaan pelaamattomien pelien edistyminen luetaan Steam-profiilistasi, joten sen pelitietojen on oltava julkisia.",
-    "steam-import-needs-owned": "Käytettävissä, kun yllä oleva Steam-lähde listaa omistamasi pelit.",
+    "steam-import-needs-owned": "Käytettävissä, kun Steam-lähde kohdassa Asetukset > Lähteet listaa omistamasi pelit.",
     "steam-import-family": "Lisää pelit, jotka on jaettu kanssasi Steam Familyn kautta",
     "steam-import-family-help": "Pelit, joita toinen Steam Familysi jäsen omistaa ja jakaa kanssasi. Niissä on Steam Family -merkki.",
     "profile-stats-title": "Kirjaston tilastot",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Käyttäjätunnus",
     "retroachievements-apikey": "Web API -avain",
     "retroachievements-connect": "Yhdistä tili",
-    "retroachievements-import-btn-label": "Tuo kirjasto",
-    "retroachievements-import-btn-hint": "hakee pelisi RetroAchievementsista",
     "retroachievements-connecting": "Tarkistetaan tiliä…",
     "retroachievements-importing": "Tuodaan RetroAchievements-kirjastoa…",
     "retroachievements-imported": "Tuonti valmis: {created} lisätty, {updated} päivitetty, {unchanged} ennallaan, {failed} epäonnistui.",

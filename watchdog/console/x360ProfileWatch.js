@@ -12,6 +12,7 @@ const debug = require('../util/log.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
+const { userDataDir } = require('../util/userData.js');
 const kit = require('./watcherKit.js');
 const xeniaWatch = require('./xeniaWatch.js');
 
@@ -27,9 +28,10 @@ const baselineKey = (file, titleId) => `profile_${titleId}_${crypto.createHash('
 // Profiles read whole at least once: until then a title has no baseline worth comparing with.
 const readable = new Set();
 
-function discover(configFile = kit.userDirFile()) {
+// The Folders list, then the profiles the app imported over FTP (x360Profile.importedRoot).
+function discover(configFile = kit.userDirFile(), importedRoot = x360Profile.importedRoot(userDataDir())) {
   const seen = new Map();
-  for (const dir of kit.watchedFolders(configFile)) {
+  for (const dir of [...kit.watchedFolders(configFile), importedRoot]) {
     for (const file of x360Profile.findProfiles(dir)) seen.set(file.toLowerCase(), file);
   }
   return [...seen.values()];

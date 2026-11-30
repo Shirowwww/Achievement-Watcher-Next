@@ -615,7 +615,7 @@
         "overlayDisplay": "Hiển thị",
         "overlayProgress": "Tiến độ",
         "overlaySounds": "Âm thanh",
-        "overlayEmulators": "Trình giả lập",
+        "overlayEmulators": "Trình giả lập và recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Đọc nhật ký thành tựu cục bộ của EA Desktop (cho các trò chơi nằm ngoài thư mục do EA quản lý)."
+        "description": "Trò chơi từ ứng dụng EA. Đã cài đặt liệt kê các trò chơi trên PC này; Đang sở hữu thêm mọi trò chơi của tài khoản EA."
       },
       "rockstarOfficial": {
-        "description": "Các game cài bằng Rockstar Games Launcher, kèm danh sách thành tựu. Kết nối tài khoản của bạn ở thẻ Tài khoản Rockstar Games bên dưới để xem những thành tựu bạn đã mở khóa."
+        "description": "Các game cài bằng Rockstar Games Launcher, kèm danh sách thành tựu. Kết nối tài khoản Rockstar Games của bạn trong Cài đặt > Tài khoản để xem những thành tựu bạn đã mở khóa."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Game Xbox PC (Game Pass / Microsoft Store). Kết nối tài khoản của bạn ở thẻ Tài khoản Xbox PC bên dưới, rồi nhập để xem trạng thái mở khóa và độ hiếm.",
+        "description": "Game Xbox PC (Game Pass / Microsoft Store). Kết nối tài khoản của bạn trong Cài đặt > Tài khoản để xem trạng thái mở khóa và độ hiếm; thư viện tự theo tài khoản. Đang sở hữu + máy console còn thêm các trò chơi bạn đã chơi trên Xbox 360, One hoặc Series.",
       "value": {
         "none": "Không",
         "installed": "Đã cài đặt",
-        "owned": "Đang sở hữu"
+        "owned": "Đang sở hữu",
+        "consoles": "Đang sở hữu + máy console"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "Trình giả lập PlayStation 4"
       },
       "kytyps5": {
-        "description": "Trình giả lập PlayStation 5"
+        "description": "Trình giả lập PlayStation 5 (ASTRO's PLAYROOM và các game PS5 khác)"
       },
       "ps4recomp": {
         "description": "Bản port PC của các game PlayStation 4 (Bloodborne, Uncharted, God of War III, MediEvil): thêm thư mục của bản port trong Thư mục"
       },
       "ps3recomp": {
         "description": "Bản port PC của các game PlayStation 3 được tạo bằng PS3Recomp: thêm thư mục của bản port trong Thư mục"
+      },
+      "ps5recomp": {
+        "description": "Bản port PC của các trò chơi PlayStation 5 được tạo bằng AnyPS5, như Astro's Playroom hoặc Astro Bot. Tìm thông minh sẽ phát hiện chúng, hoặc thêm thư mục của bản port trong Thư mục."
       },
       "x360recomp": {
         "description": "Bản biên dịch lại PC của các game Xbox 360 (bản port ReXGlue): tìm thấy trong Tài liệu, hoặc thêm thư mục của bản port trong Thư mục"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE thông qua XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Game giả lập từ tài khoản RetroAchievements của bạn. Kết nối ở thẻ tài khoản bên dưới; thành tựu mới được thông báo khi trình giả lập đang chạy."
+        "description": "Game giả lập từ tài khoản RetroAchievements của bạn. Kết nối trong Cài đặt > Tài khoản; thành tựu mới được thông báo khi trình giả lập đang chạy."
       },
       "psnLibrary": {
-        "description": "Các trò chơi và cúp được nhập từ tài khoản PlayStation của bạn. Kết nối ở thẻ tài khoản bên dưới, rồi nhập thư viện."
+        "description": "Các trò chơi và cúp từ tài khoản PlayStation của bạn. Kết nối trong Cài đặt > Tài khoản; thư viện tự theo tài khoản."
       },
       "markerpatch": {
         "name": "Bản sửa lỗi và bản port game",
-        "description": "Game được cộng đồng vá hoặc port sang PC, có thành tựu riêng: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), và các bản port biên dịch lại như Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered và SMS Launcher, tìm thấy riêng lẻ hoặc qua Quiver Launcher."
+        "description": "Bản vá cộng đồng và bản port PC có thành tựu riêng, như Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) hoặc Link's Awakening DX HD. Tự động được phát hiện."
       },
       "pcports": {
         "description": "Bản port PC có thành tựu riêng: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered và SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Nền tảng chính thức",
       "groupMemory": "Bộ nhớ thư viện",
-      "groupConsoles": "Máy console và retro",
+      "groupConsoles": "Trình giả lập",
+      "groupRecomp": "Bản port biên dịch lại (recomp)",
       "groupPorts": "Bản port PC và bản sửa lỗi game"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games và Xbox PC đều có các lựa chọn Không, Đã cài đặt hoặc Đang sở hữu trong Cài đặt > Nguồn. Đang sở hữu liệt kê toàn bộ thư viện của tài khoản đã kết nối, dù đã cài hay chưa.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC và EA Desktop đều có công tắc riêng trong Cài đặt > Nguồn. EA Desktop chỉ bao gồm các trò chơi nằm ngoài thư mục do EA quản lý.",
         "Trò chơi Steam đang sở hữu chỉ được tính là đã cài đặt khi sổ đăng ký của Steam xác nhận điều đó.",
-        "Lượt mở khóa Steam được đọc từ số liệu thống kê mà Steam giữ trên máy tính này, nên hồ sơ riêng tư vẫn dùng được. Kết nối tài khoản là tùy chọn: nó thêm các trò chơi đã chơi trên máy tính khác và các trò chơi Steam Family.",
+        "Lượt mở khóa Steam được đọc từ số liệu thống kê mà Steam giữ trên máy tính này, nên hồ sơ riêng tư vẫn dùng được. Kết nối tài khoản trong Cài đặt > Tài khoản là tùy chọn: nó thêm các trò chơi đã chơi trên máy tính khác và các trò chơi Steam Family.",
+        "Cài đặt > Tài khoản tập hợp mọi lần đăng nhập: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games và RetroAchievements. Mỗi thư viện tự theo tài khoản của nó, mỗi 6 giờ và sau mỗi lần khởi động; Làm mới ngay sẽ lấy về tức thì.",
         "Một trò chơi lưu ở nơi bất thường: hãy thêm thư mục của nó trong Cài đặt > Thư mục. Chọn thư mục chứa trực tiếp các bản lưu, các thư mục AppID hoặc cấu hình trình giả lập, hoặc một thư mục thư viện chứa nhiều trò chơi.",
-        "RetroAchievements: bật nguồn, nhập tên người dùng và khóa Web API, rồi bấm Nhập thư viện. Lượt mở khóa đến từ tài khoản của bạn, nên hãy để RetroAchievements luôn bật trong trình giả lập.",
+        "RetroAchievements: bật nguồn, rồi nhập tên người dùng và khóa Web API trong Cài đặt > Tài khoản. Các trò chơi của bạn tự được đưa vào. Lượt mở khóa đến từ tài khoản của bạn, nên hãy để RetroAchievements luôn bật trong trình giả lập.",
         "Ở chế độ Đơn giản, một vài dòng nguồn hiếm khi dùng sẽ được ẩn khi chưa được dùng. Chúng trở lại ngay khi cần, và Nâng cao luôn liệt kê tất cả.",
-        "Cúp PlayStation hiển thị hạng của chúng và tỷ lệ người chơi đã có. Tỷ lệ lấy từ Exophase; hãy kết nối tài khoản PlayStation trong Cài đặt > Nguồn để có số liệu riêng của Sony cho các trò chơi trong tài khoản đó.",
-        "Khi đã kết nối tài khoản PlayStation, Nhập thư viện sẽ đưa vào các trò chơi và cúp PlayStation của bạn, làm mới ba ngày một lần, còn ô bên dưới thêm một trò chơi bạn không sở hữu. Trò chơi từ cửa hàng khác cũng phát hành trên PlayStation sẽ hiển thị bạch kim thật, và ở chế độ cúp là hạng và nhóm DLC thật.",
+        "Cúp PlayStation hiển thị hạng của chúng và tỷ lệ người chơi đã có. Tỷ lệ lấy từ Exophase; hãy kết nối tài khoản PlayStation trong Cài đặt > Tài khoản để có số liệu riêng của Sony cho các trò chơi trong tài khoản đó.",
+        "Khi đã kết nối tài khoản PlayStation, các trò chơi và cúp PlayStation của bạn tự được đưa vào, còn ô bên dưới tài khoản thêm một trò chơi bạn không sở hữu. Trò chơi từ cửa hàng khác cũng phát hành trên PlayStation sẽ hiển thị bạch kim thật, và ở chế độ cúp là hạng và nhóm DLC thật.",
         "Các trò chơi được thêm vào Steam bằng LuaTools hoặc SteamTools hiển thị thành tựu từ số liệu thống kê của chính Steam, bất kể cài đặt Steam ở trên."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Mở nút công cụ của một trò chơi (góc trên bên phải của thẻ) và vào cài đặt thông báo của nó để cho riêng trò chơi đó mẫu, vị trí, âm thanh hoặc cỡ riêng.",
         "Chụp màn hình khi mở khóa lưu lại hình ảnh khoảnh khắc đó trong Hình ảnh\\Achievement Watcher Next.",
         "Âm thanh thành tích hiếm, Âm thanh hoàn thành 100% và Âm thanh tiến độ (chế độ Nâng cao) cho các cửa sổ bật lên đó âm thanh riêng. Âm thanh ngẫu nhiên chọn một âm thanh khác mỗi lần, và bạn có thể nhập tệp của riêng mình.",
-        "Vàng, bạc và đồng đánh dấu các lượt mở khóa hiếm. Cài đặt > Chung > Hiển thị độ hiếm chuyển sang Chế độ cúp, chế độ này xếp hạng từng thành tựu và hiển thị bạch kim trên các trò chơi đã hoàn thành.",
+        "Vàng, bạc và đồng đánh dấu các lượt mở khóa hiếm. Khi Cài đặt > Chung > Huy hiệu độ hiếm đặt là Tất cả, kiểu PlayStation, mỗi thành tựu được xếp hạng và bạch kim hiển thị trên các trò chơi đã hoàn thành.",
         "Với các bộ đếm, Mốc tiến độ chỉ hiện cửa sổ bật lên ở các bước 10, 25 hoặc 50%. Nhấp chuột phải vào một trò chơi > Tắt thông báo tiến độ để tắt tiếng một trò chơi mà không đụng đến các lượt mở khóa của nó.",
         "Còn hai công tắc nữa trong Cài đặt > Thông báo: Thông báo ưu tiên cho phép lượt mở khóa vượt qua chế độ Không làm phiền (Windows 11), và Trò chơi của ứng dụng Steam thêm cửa sổ bật lên của AW Next cho các trò chơi do chính Steam chạy.",
         "Bạch kim đến khi mọi thành tựu của trò chơi gốc đã đạt, không tính DLC, giống như trên PlayStation. Cài đặt > Thông báo > Bạch kim yêu cầu có thể bắt nó chờ cả danh sách. Với trò chơi có DLC, Chỉ bạch kim trên trang của nó ẩn những thành tựu mà bạch kim không cần."
@@ -1727,8 +1733,8 @@
         "Cúp của shadPS4 được đọc từ thư mục game_data của nó (các tệp TROP XML). Bạn có thể thêm trình giả lập, thư mục người dùng của nó hoặc chính game_data.",
         "Tiến độ của Xenia được đọc từ các tệp hồ sơ Xbox (.gpd) và theo các thư mục lưu trữ đặt trong cấu hình của nó.",
         "Cúp của KytyPS5 được đọc từ thư mục _Trophies của nó, cho người dùng mà trình khởi chạy dùng để chạy trò chơi.",
-        "Các trò chơi Xbox 360 được biên dịch lại cho PC và các bản port PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil và nhiều trò khác) là các nguồn riêng trong Cài đặt > Nguồn. Nếu có trò không hiện ra, hãy thêm thư mục của nó trong Cài đặt > Thư mục.",
-        "Mỗi máy console có thể có mẫu cửa sổ bật lên và âm thanh riêng trong Cài đặt > Thông báo > Trình giả lập (chế độ Nâng cao). Các trò chơi Xbox 360 biên dịch lại theo lựa chọn của Xenia, bản port PS4 theo của shadPS4, và Giống mẫu chính giữ nguyên cài đặt chính.",
+        "Các trò chơi Xbox 360 được biên dịch lại cho PC và các bản port PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil và nhiều trò khác) là các nguồn riêng trong Cài đặt > Console và bản port. Nếu có trò không hiện ra, hãy thêm thư mục của nó trong Cài đặt > Thư mục.",
+        "Mỗi máy console có thể có mẫu cửa sổ bật lên và âm thanh riêng trong Cài đặt > Thông báo > Trình giả lập và recomp. Các trò chơi biên dịch lại theo console của chúng: bản port Xbox 360 và hồ sơ sao chép từ console theo lựa chọn của Xenia, bản port PS3 theo của RPCS3, bản port PS4 theo của shadPS4, và Giống mẫu chính giữ nguyên cài đặt chính.",
         "Khi RPCS3 đang chạy, phím tắt lớp phủ trong trò chơi sẽ mở trò chơi mà nó đang chạy, đọc từ nhật ký của RPCS3."
       ],
       "controllerTitle": "Tay cầm (gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Ảnh chụp màn hình và đoạn video",
       "souvenirs": [
         "Cài đặt > Thông báo > Chụp màn hình khi mở khóa lưu một ảnh ngay sau cửa sổ bật lên, có cả thông báo, vào một thư mục con cho mỗi trò chơi. Mở thư mục đưa bạn đến đó.",
-        "Ảnh chụp HDR (Tự động) chỉnh màu khi HDR của Windows đang bật. Ảnh kỷ niệm chụp màn hình chính, nên hãy chơi trên đó.",
+        "Ảnh chụp HDR (Tự động) chỉnh màu khi HDR của Windows đang bật. Ảnh kỷ niệm chụp màn hình mà trò chơi đang chạy.",
         "Đoạn video khi mở khóa (tắt cho đến khi bạn bật, nằm phía dưới trong Cài đặt > Thông báo) giữ vài giây cuối của lúc chơi trong bộ nhớ và lưu một tệp MP4 quanh mỗi lượt mở khóa. Không có gì được ghi cho đến khi một thành tựu được mở khóa.",
         "Độ dài đoạn video (10 đến 30 giây), Định dạng (H.264, HEVC hoặc AV1), Độ phân giải, Tốc độ khung hình, Chất lượng và Âm thanh (Chỉ trò chơi hoặc Cả PC) đều có thể thay đổi. H.264 phát được ở mọi nơi.",
         "Bộ mã hóa của chính card đồ họa làm việc này, dùng ít hơn nhiều so với 1% bộ xử lý. Nếu không có bộ mã hóa H.264 phần cứng, bộ mã hóa phần mềm của Windows sẽ đảm nhận, tối đa 1080p và 30 FPS. Một trò chơi rất cũ ở chế độ toàn màn hình độc quyền có thể ghi ra khung hình đen."
@@ -1802,6 +1808,10 @@
         "Cài đặt trò chơi > Ngôn ngữ thành tựu hiển thị thành tựu và thông báo của một trò chơi bằng ngôn ngữ khác với phần còn lại.",
         "Cài đặt > Nâng cao > Sao lưu hồ sơ: Xuất hồ sơ… lưu cài đặt, mẫu, chủ đề, ảnh bìa và thời gian chơi của bạn vào một tệp .awbackup để cài lại hoặc dùng máy mới. Thông tin đăng nhập không được lưu."
       ]
+    },
+    "accounts": {
+      "nav": "Tài khoản",
+      "intro": "Các tài khoản bổ sung những gì PC này không tự thấy được"
     },
     "whatsNew": {
       "nav": "Có gì mới",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Di chuyển/cuộn"
   },
   "dialogs": {
+    "find-step-folders": "Đang tìm thư mục trò chơi",
+    "find-step-exes": "Đang kiểm tra tệp thực thi của từng trò chơi",
+    "find-step-drives": "Đang tìm phần còn lại trong các ổ đĩa",
+    "account-refresh-now": "Làm mới ngay",
+    "account-refresh-hint": "cũng tự cập nhật mỗi 6 giờ",
+    "account-linked": "Đã kết nối tài khoản",
+    "account-connect-link": "Kết nối tài khoản",
     "collections": "Bộ sưu tập",
     "collection-all": "Tất cả trò chơi",
     "collection-hidden": "Đã ẩn",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Trò chơi Xbox 360 được biên dịch lại để chạy gốc trên PC. Thành tựu của trò chơi được đọc trực tiếp từ chính trò chơi.",
     "ps4-recomp-badge": "Trò chơi PlayStation 4 được port để chạy gốc trên PC. Cúp của trò chơi được đọc từ trò chơi gốc và nhật ký riêng của bản port.",
     "ps3-recomp-badge": "Trò chơi PlayStation 3 được biên dịch lại để chạy gốc trên PC. Cúp của trò chơi được đọc từ trò chơi gốc và bản lưu riêng của bản port.",
+    "ps5-recomp-badge": "Trò chơi PlayStation 5 được chuyển đổi để chạy gốc trên PC. Cúp của trò chơi được đọc từ trò chơi gốc và bản lưu riêng của bản port.",
     "epic-games-achievements": "Thành tựu Epic Games",
     "gog-achievements": "Thành tựu GOG",
     "social-club-achievements": "Thành tựu Social Club",
@@ -2219,7 +2237,6 @@
     "psn-title": "Tài khoản PlayStation",
     "psn-desc": "Tùy chọn. Nhập các trò chơi và cúp PlayStation của bạn, đồng thời hiển thị tỷ lệ cúp của chính PlayStation cho các trò chơi trong tài khoản PSN của bạn. Trò chơi từ cửa hàng khác cũng phát hành trên PlayStation sẽ hiển thị bạch kim thật, và ở chế độ cúp là các cúp thật. Mã phiên của bạn được lưu mã hóa trên máy tính này.",
     "psn-btn-hint": "mở cửa sổ đăng nhập của Sony",
-    "psn-import-btn-hint": "lấy trò chơi và cúp của bạn từ PSN",
     "psn-connect": "Kết nối tài khoản PlayStation",
     "psn-connecting": "Đang mở cửa sổ đăng nhập của Sony…",
     "psn-connected": "Đã kết nối tài khoản PlayStation.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Đã kết nối: tìm thấy {count} tài khoản.",
     "psn-ftp-update-menu": "Cập nhật từ máy console",
     "psn-ftp-update-missing": "Danh sách này không còn trên tài khoản của máy console.",
+    "x360-ftp-title": "Nhập từ Xbox 360",
+    "x360-ftp-desc": "Dành cho máy console đã mod (RGH hoặc JTAG) chạy Aurora trong mạng gia đình của bạn. Sao chép hồ sơ qua FTP và không bao giờ ghi gì vào máy. Hãy bật máy chủ FTP của Aurora; cổng của nó là 21 trừ khi bạn đã đổi.",
+    "x360-ftp-profile-label": "Hồ sơ",
+    "x360-ftp-profile-none": "Hãy tìm các hồ sơ trước",
+    "x360-ftp-find-label": "Tìm hồ sơ",
+    "x360-ftp-btn-label": "Nhập thành tựu",
+    "x360-ftp-btn-hint": "sao chép hồ sơ qua FTP",
+    "x360-ftp-error-login": "Máy console đã từ chối đăng nhập FTP. Mặc định của Aurora là xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Không tìm thấy hồ sơ nào trên ổ cứng của máy console.",
+    "x360-ftp-error-profile": "Máy console này có nhiều hồ sơ: hãy chọn hồ sơ cần nhập.",
+    "x360-ftp-error-profile-gone": "Hồ sơ này không còn trên máy console. Hãy tìm lại các hồ sơ.",
+    "x360-ftp-error-file": "Tệp được sao chép từ máy console không phải là hồ sơ mà AW Next đọc được.",
+    "x360-ftp-finding": "Đang tìm các hồ sơ của máy console…",
+    "x360-ftp-found": "Đã kết nối: tìm thấy {count} hồ sơ.",
+    "x360-ftp-running": "Đang sao chép hồ sơ từ máy console…",
+    "x360-ftp-source-off": "Đã sao chép hồ sơ. Xenia đang tắt trong Nguồn: hãy bật để xem các trò chơi này.",
+    "x360-ftp-imported": "Đã sao chép hồ sơ: {count} trò chơi có thành tựu.",
     "connect-playstation-account": "Kết nối tài khoản PlayStation",
     "manual-source": "Thủ công",
     "no-config-eligible-games": "Không tìm thấy trò chơi Steam nào chưa được cấu hình mà cũng chưa có bản sửa.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Đăng nhập Rockstar thất bại",
     "rockstar-disconnected": "Đã ngắt kết nối tài khoản Rockstar Games.",
     "ea-title": "Tài khoản EA",
-    "ea-desc": "Không bắt buộc. Nhập các thành tựu của game EA trong tài khoản của bạn, kể cả những thành tựu mà ứng dụng EA không ghi lại trên PC này, như Dead Space (2023). Phiên của bạn được lưu mã hóa trên PC này.",
+    "ea-desc": "Không bắt buộc. Nhập các thành tựu của game EA trong tài khoản của bạn, kể cả những thành tựu mà ứng dụng EA không ghi lại trên PC này. Phiên của bạn được lưu mã hóa trên PC này.",
     "ea-btn-hint": "mở cửa sổ đăng nhập EA",
     "ea-connect": "Kết nối tài khoản EA",
     "ea-connecting": "Đang mở cửa sổ đăng nhập EA…",
     "ea-connected": "Đã kết nối tài khoản EA.",
     "ea-failed": "Đăng nhập EA thất bại",
     "ea-disconnected": "Đã ngắt kết nối tài khoản EA.",
-    "ea-import-btn-hint": "lấy trò chơi và thành tựu của bạn từ EA",
     "ea-importing": "Đang nhập thư viện EA…",
     "ea-import-done": "Đã nhập thư viện EA: {games} trò chơi có thành tựu, {created} mới, {updated} đã cập nhật.",
     "ea-import-failed": "Nhập từ EA thất bại: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Tài khoản Xbox PC",
     "xbox-desc": "Không bắt buộc. Nhập thư viện Xbox PC của bạn (Game Pass và Microsoft Store): thành tựu, trạng thái mở khóa và độ hiếm được lấy từ Xbox Network rồi lưu đệm trên máy. Mã phiên của bạn được mã hóa và lưu trên máy này.",
     "xbox-btn-hint": "mở cửa sổ đăng nhập Microsoft",
-    "xbox-import-btn-label": "Nhập thư viện Xbox PC",
-    "xbox-import-btn-hint": "lấy thành tựu từ Xbox Network",
     "xbox-reconnect": "Kết nối lại",
     "xbox-connect": "Kết nối tài khoản Xbox",
     "theme-layer-bg": "Nền cửa sổ",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Tắt một thư viện để loại các trò chơi của nó khỏi mọi bộ sưu tập, ví dụ một ổ đĩa bạn để cắm sẵn làm nơi lưu trữ. Chúng sẽ trở lại khi bạn bật lại thư viện.",
     "steam-import-owned": "Thêm những trò chơi bạn sở hữu",
     "steam-import-owned-help": "Liệt kê toàn bộ thư viện Steam của bạn, kể cả những trò chơi chưa từng được cài trên PC này. Thư viện lớn sẽ khiến lần quét đầu tiên lâu hơn nhiều. Tiến độ của các trò chơi chưa từng chơi trên máy này được đọc từ hồ sơ Steam của bạn, vì vậy chi tiết trò chơi phải để công khai.",
-    "steam-import-needs-owned": "Có sẵn khi nguồn Steam ở trên liệt kê các trò chơi bạn sở hữu.",
+    "steam-import-needs-owned": "Có sẵn khi nguồn Steam trong Cài đặt > Nguồn liệt kê các trò chơi bạn sở hữu.",
     "steam-import-family": "Thêm những trò chơi được chia sẻ với bạn qua Steam Family",
     "steam-import-family-help": "Những trò chơi mà thành viên khác trong Steam Family của bạn sở hữu và chia sẻ với bạn. Chúng có huy hiệu Steam Family.",
     "profile-stats-title": "Thống kê thư viện",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Tên người dùng",
     "retroachievements-apikey": "Khóa Web API",
     "retroachievements-connect": "Kết nối tài khoản",
-    "retroachievements-import-btn-label": "Nhập thư viện",
-    "retroachievements-import-btn-hint": "lấy các game của bạn từ RetroAchievements",
     "retroachievements-connecting": "Đang kiểm tra tài khoản…",
     "retroachievements-importing": "Đang nhập thư viện RetroAchievements…",
     "retroachievements-imported": "Nhập xong: {created} đã thêm, {updated} đã cập nhật, {unchanged} không đổi, {failed} thất bại.",

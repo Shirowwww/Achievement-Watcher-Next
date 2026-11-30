@@ -615,7 +615,7 @@
         "overlayDisplay": "표시",
         "overlayProgress": "진행도",
         "overlaySounds": "소리",
-        "overlayEmulators": "에뮬레이터",
+        "overlayEmulators": "에뮬레이터 및 recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "EA Desktop의 로컬 도전 과제 기록을 읽습니다(EA 관리 폴더 밖에 있는 게임용)."
+        "description": "EA 앱의 게임입니다. 설치됨은 이 PC에 있는 게임을, 보유 중은 EA 계정의 모든 게임을 추가합니다."
       },
       "rockstarOfficial": {
-        "description": "Rockstar Games Launcher로 설치한 게임을 도전 과제 목록과 함께 표시합니다. 아래의 Rockstar Games 계정 카드에서 계정을 연결하면 해제한 항목을 볼 수 있습니다."
+        "description": "Rockstar Games Launcher로 설치한 게임을 도전 과제 목록과 함께 표시합니다. 설정 > 계정에서 Rockstar Games 계정을 연결하면 해제한 항목을 볼 수 있습니다."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC 게임(Game Pass / Microsoft Store)입니다. 아래의 Xbox PC 계정 카드에서 계정을 연결한 다음 가져오면 달성 상태와 희귀도를 볼 수 있습니다.",
+        "description": "Xbox PC 게임(Game Pass / Microsoft Store)입니다. 설정 > 계정에서 계정을 연결하면 달성 상태와 희귀도를 볼 수 있으며, 라이브러리는 계정을 저절로 따라갑니다. 보유 중 + 콘솔은 Xbox 360, One, Series에서 플레이한 게임도 추가합니다.",
       "value": {
         "none": "없음",
         "installed": "설치됨",
-        "owned": "보유 중"
+        "owned": "보유 중",
+        "consoles": "보유 중 + 콘솔"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4 에뮬레이터"
       },
       "kytyps5": {
-        "description": "PlayStation 5 에뮬레이터"
+        "description": "PlayStation 5 에뮬레이터 (ASTRO's PLAYROOM 등 PS5 게임)"
       },
       "ps4recomp": {
         "description": "PlayStation 4 게임의 PC 포트 (Bloodborne, Uncharted, God of War III, MediEvil): 포트 폴더를 폴더 탭에서 추가하세요"
       },
       "ps3recomp": {
         "description": "PS3Recomp로 만든 PlayStation 3 게임의 PC 포트: 포트 폴더를 폴더 탭에서 추가하세요"
+      },
+      "ps5recomp": {
+        "description": "AnyPS5로 만든 PlayStation 5 게임의 PC 포트입니다(Astro's Playroom, Astro Bot 등). 스마트 찾기로 찾을 수 있으며, 포트 폴더를 폴더 탭에서 직접 추가해도 됩니다."
       },
       "x360recomp": {
         "description": "Xbox 360 게임의 PC 재컴파일 버전 (ReXGlue 포트): 문서 폴더에서 찾을 수 있으며, 포트 폴더를 폴더 탭에서 추가하세요"
@@ -1605,14 +1609,14 @@
         "description": "XLiveLessNess를 통한 Games for Windows LIVE"
       },
       "retroAchievements": {
-        "description": "RetroAchievements 계정의 에뮬레이터 게임입니다. 아래 계정 카드에서 연결하세요. 에뮬레이터가 실행되는 동안 새로 달성한 항목이 알림으로 표시됩니다."
+        "description": "RetroAchievements 계정의 에뮬레이터 게임입니다. 설정 > 계정에서 연결하세요. 에뮬레이터가 실행되는 동안 새로 달성한 항목이 알림으로 표시됩니다."
       },
       "psnLibrary": {
-        "description": "PlayStation 계정에서 가져온 게임과 트로피입니다. 아래 계정 카드에서 연결한 다음 라이브러리를 가져오세요."
+        "description": "PlayStation 계정의 게임과 트로피입니다. 설정 > 계정에서 연결하세요. 라이브러리는 계정을 저절로 따라갑니다."
       },
       "markerpatch": {
         "name": "게임 수정 및 이식",
-        "description": "커뮤니티가 패치하거나 PC로 이식한 게임으로, 자체 도전 과제가 있습니다: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), 그리고 Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered, SMS Launcher 같은 재컴파일 포트가 있으며, 단독으로 또는 Quiver Launcher를 통해 찾을 수 있습니다."
+        "description": "자체 도전 과제를 유지하는 커뮤니티 패치와 PC 포트입니다. 예: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD. 자동으로 찾습니다."
       },
       "pcports": {
         "description": "자체 도전 과제를 가진 PC 포트: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered, SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "공식 플랫폼",
       "groupMemory": "라이브러리 기억",
-      "groupConsoles": "콘솔 및 레트로",
+      "groupConsoles": "에뮬레이터",
+      "groupRecomp": "다시 컴파일된 이식작(recomp)",
       "groupPorts": "PC 포트 및 게임 수정"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games, Xbox PC는 각각 설정 > 소스에서 없음, 설치됨, 보유 중 중 하나를 고를 수 있습니다. 보유 중은 연결된 계정의 전체 라이브러리를 설치 여부와 관계없이 보여 줍니다.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC, EA Desktop은 각각 설정 > 소스에 전용 스위치가 있습니다. EA Desktop은 EA가 관리하는 폴더 밖의 게임만 대상으로 합니다.",
         "보유한 Steam 게임은 Steam 레지스트리가 확인해 줄 때만 설치된 것으로 간주합니다.",
-        "Steam 달성 내역은 이 PC에 Steam이 보관한 통계에서 읽으므로 비공개 프로필에서도 동작합니다. 계정 연결은 선택 사항이며, 다른 PC에서 플레이한 게임과 Steam 패밀리 게임이 추가됩니다.",
+        "Steam 달성 내역은 이 PC에 Steam이 보관한 통계에서 읽으므로 비공개 프로필에서도 동작합니다. 설정 > 계정에서의 계정 연결은 선택 사항이며, 다른 PC에서 플레이한 게임과 Steam 패밀리 게임이 추가됩니다.",
+        "설정 > 계정에 모든 로그인이 모여 있습니다: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, RetroAchievements. 각 라이브러리는 계정을 따라 6시간마다, 그리고 시작할 때마다 저절로 갱신되며, 지금 새로 고침을 누르면 바로 가져옵니다.",
         "특이한 위치에 저장된 게임은 설정 > 폴더에서 해당 폴더를 추가하세요. 저장 파일, AppID 폴더, 에뮬레이터 설정이 바로 들어 있는 폴더나 게임이 많은 라이브러리 폴더를 고르면 됩니다.",
-        "RetroAchievements: 소스를 켜고 사용자 이름과 Web API 키를 입력한 뒤 라이브러리 가져오기를 누르세요. 달성 내역은 계정에서 가져오므로 에뮬레이터에서 RetroAchievements를 켜 두세요.",
+        "RetroAchievements: 소스를 켜고 설정 > 계정에서 사용자 이름과 Web API 키를 입력하세요. 게임은 저절로 들어옵니다. 달성 내역은 계정에서 가져오므로 에뮬레이터에서 RetroAchievements를 켜 두세요.",
         "간단 모드에서는 거의 쓰지 않는 소스 몇 줄이 사용하지 않는 동안 숨겨집니다. 필요해지면 바로 다시 나타나며, 고급에서는 항상 모두 보입니다.",
-        "PlayStation 트로피에는 등급과 보유한 플레이어의 비율이 표시됩니다. 달성률은 Exophase에서 가져오며, 설정 > 소스에서 PlayStation 계정을 연결하면 해당 계정의 게임에 대해 Sony 공식 수치를 받을 수 있습니다.",
-        "PlayStation 계정을 연결하면 라이브러리 가져오기가 PlayStation 게임과 트로피를 3일마다 갱신하며 가져오고, 아래 입력란에서는 보유하지 않은 게임을 추가할 수 있습니다. PlayStation으로도 출시된 다른 스토어의 게임은 실제 플래티넘을 표시하고, 트로피 모드에서는 실제 등급과 DLC 그룹도 표시합니다.",
+        "PlayStation 트로피에는 등급과 보유한 플레이어의 비율이 표시됩니다. 달성률은 Exophase에서 가져오며, 설정 > 계정에서 PlayStation 계정을 연결하면 해당 계정의 게임에 대해 Sony 공식 수치를 받을 수 있습니다.",
+        "PlayStation 계정을 연결하면 PlayStation 게임과 트로피가 저절로 들어오고, 계정 아래 입력란에서는 보유하지 않은 게임을 추가할 수 있습니다. PlayStation으로도 출시된 다른 스토어의 게임은 실제 플래티넘을 표시하고, 트로피 모드에서는 실제 등급과 DLC 그룹도 표시합니다.",
         "LuaTools나 SteamTools로 Steam에 추가한 게임은 위의 Steam 설정과 관계없이 Steam 자체 통계에서 도전 과제를 보여 줍니다."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "게임의 도구 버튼(타일 오른쪽 위)을 열고 알림 설정으로 가면 그 게임만의 프리셋, 위치, 소리, 크기를 정할 수 있습니다.",
         "달성할 때 스크린샷은 그 순간의 사진을 사진\\Achievement Watcher Next 폴더에 보관합니다.",
         "희귀 도전 과제 소리, 100% 달성 소리, 진행도 소리(고급 모드)로 각 팝업에 전용 소리를 줄 수 있습니다. 무작위는 매번 다른 소리를 고르며, 내 파일도 가져올 수 있습니다.",
-        "골드, 실버, 브론즈는 희귀한 달성을 표시합니다. 설정 > 일반 > 희귀도 표시에서 트로피 모드로 바꾸면 모든 도전 과제에 등급이 매겨지고 완료한 게임에는 플래티넘이 표시됩니다.",
+        "골드, 실버, 브론즈는 희귀한 달성을 표시합니다. 설정 > 일반 > 희귀도 배지를 전체, PlayStation 방식으로 설정하면 모든 도전 과제에 등급이 매겨지고 완료한 게임에는 플래티넘이 표시됩니다.",
         "카운터형 도전 과제에서는 진행도 단계 알림이 10%, 25%, 50% 단위로만 팝업을 띄웁니다. 게임을 마우스 오른쪽 버튼으로 클릭 > 진행도 알림 음소거를 고르면 달성 알림은 그대로 두고 한 게임만 조용히 할 수 있습니다.",
         "설정 > 알림에는 스위치가 두 개 더 있습니다. 우선 알림은 방해 금지 모드(Windows 11)에서도 달성 알림이 나오게 하고, Steam 클라이언트 게임은 Steam이 직접 실행하는 게임에도 AW Next 팝업을 추가합니다.",
         "플래티넘은 DLC를 제외한 기본 게임의 도전 과제를 모두 달성하면 주어집니다. PlayStation과 같은 방식입니다. 설정 > 알림 > 플래티넘 조건에서 전체 목록을 기다리게 바꿀 수 있습니다. DLC가 있는 게임에서는 해당 페이지의 플래티넘만이 플래티넘에 필요 없는 도전 과제를 숨깁니다."
@@ -1727,8 +1733,8 @@
         "shadPS4 트로피는 game_data 폴더(TROP XML 파일)에서 읽습니다. 에뮬레이터 폴더, 사용자 폴더, game_data 자체 중 무엇을 추가해도 됩니다.",
         "Xenia 진행 상황은 Xbox 프로필 파일(.gpd)에서 읽으며, 설정에 지정된 저장 폴더를 따라갑니다.",
         "KytyPS5 트로피는 런처가 게임을 실행하는 사용자의 _Trophies 폴더에서 읽습니다.",
-        "PC용으로 다시 컴파일된 Xbox 360 게임과 PS4 이식작(Bloodborne, Uncharted, God of War III Remastered, MediEvil 등)은 설정 > 소스에 각각 별도의 소스가 있습니다. 나타나지 않으면 설정 > 폴더에서 해당 폴더를 추가하세요.",
-        "설정 > 알림 > 에뮬레이터(고급 모드)에서 콘솔마다 전용 팝업 프리셋과 소리를 정할 수 있습니다. 다시 컴파일된 Xbox 360 게임은 Xenia의 선택을, PS4 이식작은 shadPS4의 선택을 따르며, 기본과 동일은 기본 설정을 그대로 씁니다.",
+        "PC용으로 다시 컴파일된 Xbox 360 게임과 PS4 이식작(Bloodborne, Uncharted, God of War III Remastered, MediEvil 등)은 설정 > 콘솔 및 포트에 각각 별도의 소스가 있습니다. 나타나지 않으면 설정 > 폴더에서 해당 폴더를 추가하세요.",
+        "설정 > 알림 > 에뮬레이터 및 recomp에서 콘솔마다 전용 팝업 프리셋과 소리를 정할 수 있습니다. 다시 컴파일된 게임은 해당 콘솔을 따릅니다. Xbox 360 이식작과 콘솔에서 복사한 프로필은 Xenia의 선택을, PS3 이식작은 RPCS3의 선택을, PS4 이식작은 shadPS4의 선택을 따르며, 기본과 동일은 기본 설정을 그대로 씁니다.",
         "RPCS3가 실행되는 동안 게임 내 오버레이 단축키는 RPCS3가 실행 중인 게임을 엽니다. 게임은 RPCS3의 로그에서 읽습니다."
       ],
       "controllerTitle": "컨트롤러(게임패드)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "스크린샷과 비디오 클립",
       "souvenirs": [
         "설정 > 알림 > 달성할 때 스크린샷은 팝업이 뜬 직후 알림이 포함된 사진을 게임별 하위 폴더에 저장합니다. 폴더 열기를 누르면 그곳으로 이동합니다.",
-        "HDR 스크린샷(자동)은 Windows HDR이 켜져 있을 때 색을 보정합니다. 기념 캡처는 주 모니터를 대상으로 하므로 그 모니터에서 플레이하세요.",
+        "HDR 스크린샷(자동)은 Windows HDR이 켜져 있을 때 색을 보정합니다. 기념 캡처는 게임이 실행 중인 모니터를 대상으로 합니다.",
         "잠금 해제 시 비디오 클립(켜기 전까지는 꺼져 있으며, 설정 > 알림의 더 아래쪽에 있습니다)은 플레이의 마지막 몇 초를 메모리에 보관하고 달성 전후를 MP4로 저장합니다. 도전 과제가 달성되기 전에는 아무것도 기록되지 않습니다.",
         "클립 길이(10~30초), 형식(H.264, HEVC, AV1), 해상도, 프레임 속도, 품질, 소리(게임만 또는 PC 전체)는 모두 바꿀 수 있습니다. H.264는 어디서나 재생됩니다.",
         "그래픽 카드 자체의 인코더가 작업을 처리하므로 프로세서 사용량은 1%를 훨씬 밑돕니다. 하드웨어 H.264 인코더가 없으면 Windows 소프트웨어 인코더가 대신하며 최대 1080p, 30 FPS입니다. 전용 전체 화면의 아주 오래된 게임은 검은 화면이 녹화될 수 있습니다."
@@ -1802,6 +1808,10 @@
         "게임 설정 > 도전 과제 언어에서 한 게임의 도전 과제와 알림을 나머지와 다른 언어로 표시할 수 있습니다.",
         "설정 > 고급 > 프로필 백업: 프로필 내보내기…는 설정, 프리셋, 테마, 커버, 플레이 시간을 .awbackup 파일 하나에 저장해 재설치나 새 PC에 옮길 수 있게 합니다. 로그인 정보는 저장되지 않습니다."
       ]
+    },
+    "accounts": {
+      "nav": "계정",
+      "intro": "이 PC가 스스로 볼 수 없는 것을 추가해 주는 계정"
     },
     "whatsNew": {
       "nav": "새로운 기능",
@@ -2075,6 +2085,13 @@
     "controllerMove": "이동/스크롤"
   },
   "dialogs": {
+    "find-step-folders": "게임 폴더를 찾는 중",
+    "find-step-exes": "각 게임의 실행 파일을 확인하는 중",
+    "find-step-drives": "나머지를 찾으려고 드라이브를 검색하는 중",
+    "account-refresh-now": "지금 새로 고침",
+    "account-refresh-hint": "6시간마다 저절로도 업데이트됩니다",
+    "account-linked": "계정 연결됨",
+    "account-connect-link": "계정 연결",
     "collections": "컬렉션",
     "collection-all": "모든 게임",
     "collection-hidden": "숨김",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "PC에서 네이티브로 실행되도록 재컴파일된 Xbox 360 게임입니다. 도전 과제는 게임 자체에서 직접 읽어옵니다.",
     "ps4-recomp-badge": "PC에서 네이티브로 실행되도록 포팅된 PlayStation 4 게임입니다. 트로피는 원본 게임과 포트 자체의 로그에서 읽어옵니다.",
     "ps3-recomp-badge": "PC에서 네이티브로 실행되도록 재컴파일된 PlayStation 3 게임입니다. 트로피는 원본 게임과 포트 자체의 저장 데이터에서 읽어옵니다.",
+    "ps5-recomp-badge": "PC에서 네이티브로 실행되도록 변환된 PlayStation 5 게임입니다. 트로피는 원본 게임과 포트 자체의 저장 데이터에서 읽어옵니다.",
     "epic-games-achievements": "Epic Games 도전 과제",
     "gog-achievements": "GOG 도전 과제",
     "social-club-achievements": "Social Club 도전 과제",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation 계정",
     "psn-desc": "선택 사항입니다. PlayStation 게임과 트로피를 가져오고, PSN 계정의 게임에 대해 PlayStation 공식 트로피 달성률을 표시합니다. PlayStation으로도 출시된 다른 스토어의 게임은 실제 플래티넘을 표시하고, 트로피 모드에서는 실제 트로피도 표시합니다. 세션 토큰은 암호화되어 이 PC에 저장됩니다.",
     "psn-btn-hint": "Sony 로그인 창을 엽니다",
-    "psn-import-btn-hint": "PSN에서 게임과 트로피를 가져옵니다",
     "psn-connect": "PlayStation 계정 연결",
     "psn-connecting": "Sony 로그인 창을 여는 중…",
     "psn-connected": "PlayStation 계정이 연결되었습니다.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "연결됨: 계정 {count}개를 찾았습니다.",
     "psn-ftp-update-menu": "콘솔에서 업데이트",
     "psn-ftp-update-missing": "이 목록은 더 이상 콘솔 계정에 없습니다.",
+    "x360-ftp-title": "Xbox 360에서 가져오기",
+    "x360-ftp-desc": "집 네트워크에서 Aurora를 실행하는 개조한 콘솔(RGH 또는 JTAG)용입니다. FTP로 프로필을 복사하며 콘솔에는 아무것도 쓰지 않습니다. Aurora의 FTP 서버를 켜세요. 포트는 변경하지 않았다면 21입니다.",
+    "x360-ftp-profile-label": "프로필",
+    "x360-ftp-profile-none": "먼저 프로필을 찾으세요",
+    "x360-ftp-find-label": "프로필 찾기",
+    "x360-ftp-btn-label": "도전 과제 가져오기",
+    "x360-ftp-btn-hint": "FTP로 프로필을 복사합니다",
+    "x360-ftp-error-login": "콘솔이 FTP 로그인을 거부했습니다. Aurora의 기본값은 xboxftp / xboxftp입니다.",
+    "x360-ftp-error-nothing": "콘솔의 하드 드라이브에서 프로필을 찾지 못했습니다.",
+    "x360-ftp-error-profile": "이 콘솔에는 프로필이 여러 개 있습니다. 가져올 프로필을 선택하세요.",
+    "x360-ftp-error-profile-gone": "이 프로필은 더 이상 콘솔에 없습니다. 프로필을 다시 찾아보세요.",
+    "x360-ftp-error-file": "콘솔에서 복사한 파일은 AW Next가 읽을 수 있는 프로필이 아닙니다.",
+    "x360-ftp-finding": "콘솔의 프로필을 찾는 중…",
+    "x360-ftp-found": "연결됨: 프로필 {count}개를 찾았습니다.",
+    "x360-ftp-running": "콘솔에서 프로필을 복사하는 중…",
+    "x360-ftp-source-off": "프로필을 복사했습니다. 소스에서 Xenia가 꺼져 있습니다. 이 게임을 보려면 켜세요.",
+    "x360-ftp-imported": "프로필을 복사했습니다: 도전 과제가 있는 게임 {count}개.",
     "connect-playstation-account": "PlayStation 계정 연결",
     "manual-source": "직접 추가",
     "no-config-eligible-games": "기존 수정이 없는 미설정 Steam 게임을 찾지 못했습니다.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Rockstar 로그인 실패",
     "rockstar-disconnected": "Rockstar Games 계정 연결을 해제했습니다.",
     "ea-title": "EA 계정",
-    "ea-desc": "선택 사항입니다. 계정에 있는 EA 게임의 도전 과제를 가져옵니다. Dead Space (2023)처럼 EA 앱이 이 PC에 기록하지 않는 항목도 포함됩니다. 세션은 암호화되어 이 PC에 저장됩니다.",
+    "ea-desc": "선택 사항입니다. 계정에 있는 EA 게임의 도전 과제를 가져옵니다. EA 앱이 이 PC에 기록하지 않는 항목도 포함됩니다. 세션은 암호화되어 이 PC에 저장됩니다.",
     "ea-btn-hint": "EA 로그인 창을 엽니다",
     "ea-connect": "EA 계정 연결",
     "ea-connecting": "EA 로그인 창을 여는 중…",
     "ea-connected": "EA 계정을 연결했습니다.",
     "ea-failed": "EA 로그인 실패",
     "ea-disconnected": "EA 계정 연결을 해제했습니다.",
-    "ea-import-btn-hint": "EA에서 게임과 도전 과제를 가져옵니다",
     "ea-importing": "EA 라이브러리를 가져오는 중…",
     "ea-import-done": "EA 라이브러리를 가져왔습니다: 도전 과제가 있는 게임 {games}개, 신규 {created}개, 업데이트 {updated}개.",
     "ea-import-failed": "EA 가져오기에 실패했습니다: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC 계정",
     "xbox-desc": "선택 사항입니다. Xbox PC 라이브러리(Game Pass와 Microsoft Store)를 가져옵니다. 도전 과제와 달성 상태, 희귀도는 Xbox Network에서 받아 이 PC에 캐시됩니다. 세션 토큰은 이 PC에 암호화되어 저장됩니다.",
     "xbox-btn-hint": "Microsoft 로그인 창을 엽니다",
-    "xbox-import-btn-label": "Xbox PC 라이브러리 가져오기",
-    "xbox-import-btn-hint": "Xbox Network에서 도전 과제를 가져옵니다",
     "xbox-reconnect": "다시 연결",
     "xbox-connect": "Xbox 계정 연결",
     "theme-layer-bg": "창 배경",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "라이브러리를 사용 안 함으로 바꾸면 그 라이브러리의 게임이 모든 컬렉션에서 빠집니다. 예를 들어 저장소로 계속 연결해 두는 드라이브가 그렇습니다. 다시 사용함으로 바꾸면 돌아옵니다.",
     "steam-import-owned": "소유한 게임 추가",
     "steam-import-owned-help": "이 PC에 설치된 적이 없는 게임을 포함해 전체 Steam 라이브러리를 표시합니다. 라이브러리가 크면 첫 검사가 훨씬 오래 걸립니다. 이 PC에서 플레이한 적 없는 게임의 진행 상황은 Steam 프로필에서 읽어 오므로 게임 세부 정보가 공개로 설정되어 있어야 합니다.",
-    "steam-import-needs-owned": "위의 Steam 소스가 소유한 게임을 나열할 때 사용할 수 있습니다.",
+    "steam-import-needs-owned": "설정 > 소스의 Steam 소스가 소유한 게임을 나열할 때 사용할 수 있습니다.",
     "steam-import-family": "Steam 가족을 통해 공유된 게임 추가",
     "steam-import-family-help": "Steam 가족의 다른 구성원이 소유하고 공유한 게임입니다. Steam 가족 배지가 붙습니다.",
     "profile-stats-title": "라이브러리 통계",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "사용자 이름",
     "retroachievements-apikey": "Web API 키",
     "retroachievements-connect": "계정 연결",
-    "retroachievements-import-btn-label": "라이브러리 가져오기",
-    "retroachievements-import-btn-hint": "RetroAchievements에서 게임을 가져옵니다",
     "retroachievements-connecting": "계정을 확인하는 중…",
     "retroachievements-importing": "RetroAchievements 라이브러리를 가져오는 중…",
     "retroachievements-imported": "가져오기 완료: {created}개 추가, {updated}개 업데이트, {unchanged}개 변경 없음, {failed}개 실패.",

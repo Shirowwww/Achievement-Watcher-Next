@@ -615,7 +615,7 @@
         "overlayDisplay": "Görünüm",
         "overlayProgress": "İlerleme",
         "overlaySounds": "Sesler",
-        "overlayEmulators": "Emülatörler",
+        "overlayEmulators": "Emülatörler ve recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "EA Desktop’un yerel başarım günlüğünü okur (EA’nın yönettiği klasörlerin dışındaki oyunlar için)."
+        "description": "EA uygulamasındaki oyunlar. Yüklü bu PC'dekileri listeler; Sahip olunan EA hesabındaki tüm oyunları ekler."
       },
       "rockstarOfficial": {
-        "description": "Rockstar Games Launcher ile kurulan oyunlar ve başarım listeleri. Hangilerini açtığını görmek için hesabınızı aşağıdaki Rockstar Games hesabı kartından bağlayın."
+        "description": "Rockstar Games Launcher ile kurulan oyunlar ve başarım listeleri. Hangilerini açtığınızı görmek için Rockstar Games hesabınızı Ayarlar > Hesaplar içinde bağlayın."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC oyunları (Game Pass / Microsoft Store). Hesabınızı aşağıdaki Xbox PC hesabı kartından bağlayın, ardından kilit açmaları ve nadirliği görmek için içe aktarın.",
+        "description": "Xbox PC oyunları (Game Pass / Microsoft Store). Kilit açmaları ve nadirliği görmek için hesabınızı Ayarlar > Hesaplar içinde bağlayın; kütüphane hesabı kendiliğinden izler. Sahip olunan + konsollar, Xbox 360, One veya Series’te oynadığınız oyunları da ekler.",
       "value": {
         "none": "Hiçbiri",
         "installed": "Yüklü",
-        "owned": "Sahip olunan"
+        "owned": "Sahip olunan",
+        "consoles": "Sahip olunan + konsollar"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4 öykünücüsü"
       },
       "kytyps5": {
-        "description": "PlayStation 5 öykünücüsü"
+        "description": "PlayStation 5 öykünücüsü (ASTRO's PLAYROOM ve diğer PS5 oyunları)"
       },
       "ps4recomp": {
         "description": "PlayStation 4 oyunlarının PC portları (Bloodborne, Uncharted, God of War III, MediEvil): portun klasörünü Klasörler bölümünden ekle"
       },
       "ps3recomp": {
         "description": "PS3Recomp ile yapılmış PlayStation 3 oyunlarının PC portları: portun klasörünü Klasörler bölümünden ekle"
+      },
+      "ps5recomp": {
+        "description": "AnyPS5 ile yapılmış PlayStation 5 oyunlarının PC portları, örneğin Astro's Playroom veya Astro Bot. Akıllı Bul bunları bulur, ya da portun klasörünü Klasörler bölümünden ekle."
       },
       "x360recomp": {
         "description": "Xbox 360 oyunlarının PC yeniden derlemeleri (ReXGlue portları): Belgeler içinde bulunur, ya da portun klasörünü Klasörler bölümünden ekle"
@@ -1605,14 +1609,14 @@
         "description": "XLiveLessNess üzerinden Games for Windows LIVE"
       },
       "retroAchievements": {
-        "description": "RetroAchievements hesabınızdaki emülatör oyunları. Hesabı aşağıdaki hesap kartından bağlayın; yeni kilit açmalar bir emülatör çalışırken duyurulur."
+        "description": "RetroAchievements hesabınızdaki emülatör oyunları. Hesabı Ayarlar > Hesaplar içinde bağlayın; yeni kilit açmalar bir emülatör çalışırken duyurulur."
       },
       "psnLibrary": {
-        "description": "PlayStation hesabınızdan içe aktarılan oyunlar ve kupalar. Hesabı aşağıdaki hesap kartından bağlayın, ardından kitaplığı içe aktarın."
+        "description": "PlayStation hesabınızdaki oyunlar ve kupalar. Hesabı Ayarlar > Hesaplar içinde bağlayın; kütüphane hesabı kendiliğinden izler."
       },
       "markerpatch": {
         "name": "Oyun düzeltmeleri ve portlar",
-        "description": "Topluluk tarafından yamalanan veya PC’ye taşınan, kendi başarımları olan oyunlar: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), ve Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered ve SMS Launcher gibi yeniden derlenmiş portlar; bunlar tek başlarına veya Quiver Launcher üzerinden bulunur."
+        "description": "Kendi başarımlarını tutan topluluk yamaları ve PC portları, örneğin Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) veya Link's Awakening DX HD. Kendiliğinden bulunur."
       },
       "pcports": {
         "description": "Kendi başarımlarına sahip PC portları: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered ve SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Resmî platformlar",
       "groupMemory": "Kitaplık belleği",
-      "groupConsoles": "Konsollar ve retro",
+      "groupConsoles": "Emülatörler",
+      "groupRecomp": "Yeniden derlenmiş portlar (recomp)",
       "groupPorts": "PC portları ve oyun düzeltmeleri"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games ve Xbox PC’nin her biri Ayarlar > Kaynak içinde Yok, Yüklü veya Sahip olunan seçeneklerini sunar. Sahip olunan, bağlı bir hesabın tüm kütüphanesini yüklü olsun olmasın listeler.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC ve EA Desktop’ın her birinin Ayarlar > Kaynak içinde kendi anahtarı vardır. EA Desktop yalnızca EA’nın yönettiği klasörlerin dışındaki oyunları kapsar.",
         "Sahip olunan Steam oyunları yalnızca Steam’in kayıt defteri doğruladığında yüklü sayılır.",
-        "Steam kilit açmaları, Steam’in bu bilgisayarda tuttuğu istatistiklerden okunur, bu yüzden gizli bir profil de çalışır. Hesap bağlamak isteğe bağlıdır: başka bir bilgisayarda oynanan oyunları ve Steam Family oyunlarını ekler.",
+        "Steam kilit açmaları, Steam’in bu bilgisayarda tuttuğu istatistiklerden okunur, bu yüzden gizli bir profil de çalışır. Ayarlar > Hesaplar içinde hesap bağlamak isteğe bağlıdır: başka bir bilgisayarda oynanan oyunları ve Steam Family oyunlarını ekler.",
+        "Ayarlar > Hesaplar tüm oturum açmaları bir araya getirir: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games ve RetroAchievements. Her kütüphane hesabını kendiliğinden, 6 saatte bir ve her açılıştan sonra izler; Şimdi yenile onu hemen getirir.",
         "Alışılmadık bir yere kaydedilen oyun: klasörünü Ayarlar > Klasörler içine ekleyin. Kayıtları, AppID klasörlerini veya emülatör yapılandırmasını doğrudan içeren klasörü ya da çok sayıda oyun içeren bir kütüphane klasörünü seçin.",
-        "RetroAchievements: kaynağı açın, kullanıcı adınızı ve Web API anahtarınızı girin, sonra Kitaplığı içe aktar’a basın. Kilit açmalar hesabınızdan gelir, bu yüzden emülatörde RetroAchievements’ı açık tutun.",
+        "RetroAchievements: kaynağı açın, sonra Ayarlar > Hesaplar içinde kullanıcı adınızı ve Web API anahtarınızı girin. Oyunlarınız kendiliğinden gelir. Kilit açmalar hesabınızdan gelir, bu yüzden emülatörde RetroAchievements’ı açık tutun.",
         "Basit modda, nadiren kullanılan bazı kaynak satırları kullanılmadıkları sürece gizli kalır. Önem kazandıkları anda geri gelirler ve Gelişmiş hepsini her zaman listeler.",
-        "PlayStation kupaları derecesini ve onlara sahip oyuncuların oranını gösterir. Oranlar Exophase’ten gelir; o hesaptaki oyunlar için Sony’nin kendi rakamlarını almak üzere Ayarlar > Kaynak içinde bir PlayStation hesabı bağlayın.",
-        "Bir PlayStation hesabı bağlıyken Kitaplığı içe aktar, PlayStation oyunlarınızı ve kupalarınızı getirir ve üç günde bir yeniler; altındaki alan ise sahip olmadığınız bir oyunu ekler. PlayStation’da da çıkmış başka bir mağazadaki oyun gerçek platinini, kupa modunda ise gerçek derecelerini ve DLC gruplarını gösterir.",
+        "PlayStation kupaları derecesini ve onlara sahip oyuncuların oranını gösterir. Oranlar Exophase’ten gelir; o hesaptaki oyunlar için Sony’nin kendi rakamlarını almak üzere Ayarlar > Hesaplar içinde bir PlayStation hesabı bağlayın.",
+        "Bir PlayStation hesabı bağlıyken PlayStation oyunlarınız ve kupalarınız kendiliğinden gelir; hesabın altındaki alan ise sahip olmadığınız bir oyunu ekler. PlayStation’da da çıkmış başka bir mağazadaki oyun gerçek platinini, kupa modunda ise gerçek derecelerini ve DLC gruplarını gösterir.",
         "LuaTools veya SteamTools ile Steam’e eklenen oyunlar, yukarıdaki Steam ayarı ne olursa olsun başarımlarını Steam’in kendi istatistiklerinden gösterir."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Bir oyunun araçlar düğmesini (kutucuğun sağ üstü) açın ve o tek oyuna kendi ön ayarını, konumunu, sesini veya boyutunu vermek için bildirim ayarlarına gidin.",
         "Açılışta ekran görüntüsü o anın resmini Resimler\\Achievement Watcher Next içinde saklar.",
         "Nadir başarım sesi, %100 tamamlama sesi ve İlerleme sesi (Gelişmiş modu) bu açılır pencerelere kendi seslerini verir. Rastgele ses her seferinde farklı bir ses seçer, kendi dosyalarınızı da içe aktarabilirsiniz.",
-        "Altın, gümüş ve bronz nadir kilit açmaları işaretler. Ayarlar > Genel > Nadirlik gösterimi, her başarımı derecelendiren ve bitmiş oyunlarda platini gösteren Kupa modu’na geçer.",
+        "Altın, gümüş ve bronz nadir kilit açmaları işaretler. Ayarlar > Genel > Nadirlik rozetleri, Hepsi, PlayStation tarzı olarak ayarlandığında her başarımı derecelendirir ve bitmiş oyunlarda platini gösterir.",
         "Sayaçlar için İlerleme kilometre taşları yalnızca %10, %25 veya %50 adımlarında bir açılır pencere gösterir. Bir oyuna sağ tıklayın > İlerleme bildirimlerini sustur ile bir oyunu, kilit açmalarına dokunmadan susturun.",
         "Ayarlar > Bildirim içinde iki anahtar daha var: Öncelikli bildirimler kilit açmaların Rahatsız Etmeyin’i (Windows 11) aşmasını sağlar, Steam istemcisi oyunları ise Steam’in kendi çalıştırdığı oyunlar için AW Next’in açılır penceresini ekler.",
         "Platin, temel oyunun tüm başarımları kazanıldığında gelir; DLC hariç, tıpkı PlayStation’daki gibi. Ayarlar > Bildirim > Platin için gereken, bunun tüm listeyi beklemesini sağlayabilir. DLC’li bir oyunda sayfasındaki Yalnızca platin, platinin gerektirmediği başarımları gizler."
@@ -1727,8 +1733,8 @@
         "shadPS4 kupaları game_data klasöründen (TROP XML dosyaları) okunur. Emülatörü, kullanıcı klasörünü veya game_data’nın kendisini ekleyebilirsiniz.",
         "Xenia ilerlemesi Xbox profil dosyalarından (.gpd) okunur ve yapılandırmasında ayarlanan depolama klasörlerini izler.",
         "KytyPS5 kupaları _Trophies klasöründen, başlatıcının oyunu çalıştırdığı kullanıcı için okunur.",
-        "PC için yeniden derlenmiş Xbox 360 oyunları ve PS4 portları (Bloodborne, Uncharted, God of War III Remastered, MediEvil ve diğerleri) Ayarlar > Kaynak içinde ayrı kaynaklardır. Biri görünmüyorsa klasörünü Ayarlar > Klasörler içine ekleyin.",
-        "Her konsolun Ayarlar > Bildirim > Emülatörler (Gelişmiş modu) içinde kendi açılır pencere ön ayarı ve sesi olabilir. Yeniden derlenmiş Xbox 360 oyunları Xenia’nın seçimini, PS4 portları shadPS4’ün seçimini izler ve Ana ayarla aynı ana ayarları korur.",
+        "PC için yeniden derlenmiş Xbox 360 oyunları ve PS4 portları (Bloodborne, Uncharted, God of War III Remastered, MediEvil ve diğerleri) Ayarlar > Konsollar ve portlar içinde ayrı kaynaklardır. Biri görünmüyorsa klasörünü Ayarlar > Klasörler içine ekleyin.",
+        "Her konsolun Ayarlar > Bildirim > Emülatörler ve recomp içinde kendi açılır pencere ön ayarı ve sesi olabilir. Yeniden derlenmiş oyunlar konsollarını izler: Xbox 360 portları ve bir konsoldan kopyalanan profiller Xenia’nın seçimini, PS3 portları RPCS3’ün seçimini, PS4 portları shadPS4’ün seçimini izler ve Ana ayarla aynı ana ayarları korur.",
         "RPCS3 çalışırken oyun içi yer paylaşımı kısayolu, RPCS3’ün çalıştırdığı oyunu açar; oyun RPCS3’ün günlüğünden okunur."
       ],
       "controllerTitle": "Kumanda (gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Ekran görüntüleri ve video klipler",
       "souvenirs": [
         "Ayarlar > Bildirim > Açılışta ekran görüntüsü, açılır pencereden hemen sonra bildirim dahil bir resmi oyun başına bir alt klasöre kaydeder. Klasörü aç sizi oraya götürür.",
-        "HDR ekran görüntüleri (Otomatik), Windows HDR açıkken renkleri düzeltir. Hatıralar ana monitörü yakalar, bu yüzden onda oynayın.",
+        "HDR ekran görüntüleri (Otomatik), Windows HDR açıkken renkleri düzeltir. Hatıralar, oyunun çalıştığı monitörü yakalar.",
         "Kilit açılınca video klip (siz açana kadar kapalı, Ayarlar > Bildirim içinde daha aşağıda) oyunun son saniyelerini bellekte tutar ve her kilit açmanın çevresinde bir MP4 kaydeder. Bir başarım açılana kadar hiçbir şey yazılmaz.",
         "Klip uzunluğu (10 ila 30 saniye), Biçim (H.264, HEVC veya AV1), Çözünürlük, Kare hızı, Kalite ve Ses (Yalnızca oyun veya Tüm bilgisayar) değiştirilebilir. H.264 her yerde oynar.",
         "İşi ekran kartının kendi kodlayıcısı yapar, işlemcinin %1’inin çok altında bir kullanımla. Donanım H.264 kodlayıcısı yoksa en çok 1080p ve 30 FPS ile Windows’un yazılım kodlayıcısı devralır. Özel tam ekrandaki çok eski bir oyun siyah kareler kaydedebilir."
@@ -1802,6 +1808,10 @@
         "Oyun ayarları > Başarım dili bir oyunun başarımlarını ve bildirimlerini diğerlerinden farklı bir dilde gösterir.",
         "Ayarlar > Gelişmiş > Profil yedeği: Profili dışa aktar… ayarlarınızı, ön ayarlarınızı, temalarınızı, kapaklarınızı ve oynama sürenizi yeniden kurulum veya yeni bir bilgisayar için tek bir .awbackup dosyasında saklar. Oturum açma bilgileri kaydedilmez."
       ]
+    },
+    "accounts": {
+      "nav": "Hesaplar",
+      "intro": "Bu PC'nin kendi başına göremediğini ekleyen hesaplar"
     },
     "whatsNew": {
       "nav": "Yenilikler",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Taşı/kaydır"
   },
   "dialogs": {
+    "find-step-folders": "Oyun klasörleri aranıyor",
+    "find-step-exes": "Her oyunun çalıştırılabilir dosyası denetleniyor",
+    "find-step-drives": "Geri kalanı için sürücüler taranıyor",
+    "account-refresh-now": "Şimdi yenile",
+    "account-refresh-hint": "ayrıca 6 saatte bir kendiliğinden güncellenir",
+    "account-linked": "Hesap bağlı",
+    "account-connect-link": "Hesabı bağla",
     "collections": "Koleksiyonlar",
     "collection-all": "Tüm oyunlar",
     "collection-hidden": "Gizli",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "PC üzerinde yerel olarak çalışacak şekilde yeniden derlenmiş Xbox 360 oyunu. Başarımları doğrudan oyunun kendisinden okunur.",
     "ps4-recomp-badge": "PC üzerinde yerel olarak çalışacak şekilde taşınmış PlayStation 4 oyunu. Kupaları orijinal oyundan ve portun kendi günlüklerinden okunur.",
     "ps3-recomp-badge": "PC üzerinde yerel olarak çalışacak şekilde yeniden derlenmiş PlayStation 3 oyunu. Kupaları orijinal oyundan ve portun kendi kaydından okunur.",
+    "ps5-recomp-badge": "PC üzerinde yerel olarak çalışacak şekilde dönüştürülmüş PlayStation 5 oyunu. Kupaları orijinal oyundan ve portun kendi kaydından okunur.",
     "epic-games-achievements": "Epic Games başarımları",
     "gog-achievements": "GOG başarımları",
     "social-club-achievements": "Social Club başarımları",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation hesabı",
     "psn-desc": "İsteğe bağlı. PlayStation oyunlarınızı ve kupalarınızı içe aktarır, PSN hesabınızdaki oyunlar için PlayStation’ın kendi kupa oranlarını gösterir. PlayStation’da da çıkmış başka bir mağazadaki oyun gerçek platinini, kupa modunda ise gerçek kupalarını gösterir. Oturum belirteciniz bu bilgisayarda şifrelenmiş olarak saklanır.",
     "psn-btn-hint": "Sony oturum açma penceresini açar",
-    "psn-import-btn-hint": "oyunlarınızı ve kupalarınızı PSN’den getirir",
     "psn-connect": "PlayStation hesabını bağla",
     "psn-connecting": "Sony oturum açma penceresi açılıyor…",
     "psn-connected": "PlayStation hesabı bağlandı.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Bağlandı: {count} hesap bulundu.",
     "psn-ftp-update-menu": "Konsoldan güncelle",
     "psn-ftp-update-missing": "Bu liste artık konsol hesabında yok.",
+    "x360-ftp-title": "Xbox 360’tan içe aktar",
+    "x360-ftp-desc": "Yerel ağında Aurora çalıştıran modlu bir konsol (RGH veya JTAG) için. Profili FTP ile kopyalar ve konsola hiçbir şey yazmaz. Aurora’nın FTP sunucusunu aç; bağlantı noktası, değiştirmediysen 21’dir.",
+    "x360-ftp-profile-label": "Profil",
+    "x360-ftp-profile-none": "Önce profilleri bul",
+    "x360-ftp-find-label": "Profilleri bul",
+    "x360-ftp-btn-label": "Başarımları içe aktar",
+    "x360-ftp-btn-hint": "profili FTP ile kopyalar",
+    "x360-ftp-error-login": "Konsol FTP girişini reddetti. Aurora’nın varsayılanı xboxftp / xboxftp’dir.",
+    "x360-ftp-error-nothing": "Konsolun sabit diskinde profil bulunamadı.",
+    "x360-ftp-error-profile": "Bu konsolda birden fazla profil var: içe aktarılacak olanı seç.",
+    "x360-ftp-error-profile-gone": "Bu profil artık konsolda değil. Profilleri yeniden bul.",
+    "x360-ftp-error-file": "Konsoldan kopyalanan dosya, AW Next’in okuyabildiği bir profil değil.",
+    "x360-ftp-finding": "Konsolun profilleri aranıyor…",
+    "x360-ftp-found": "Bağlandı: {count} profil bulundu.",
+    "x360-ftp-running": "Profil konsoldan kopyalanıyor…",
+    "x360-ftp-source-off": "Profil kopyalandı. Xenia, Kaynaklar içinde kapalı: bu oyunları görmek için aç.",
+    "x360-ftp-imported": "Profil kopyalandı: başarımlı {count} oyun.",
     "connect-playstation-account": "PlayStation hesabını bağla",
     "manual-source": "Elle",
     "no-config-eligible-games": "Mevcut bir düzeltmesi olmayan yapılandırılmamış Steam oyunu bulunamadı.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Rockstar girişi başarısız",
     "rockstar-disconnected": "Rockstar Games hesabının bağlantısı kesildi.",
     "ea-title": "EA hesabı",
-    "ea-desc": "İsteğe bağlı. Hesabınızdaki EA oyunlarının başarımlarını içe aktarır; EA uygulamasının bu bilgisayarda kaydetmedikleri de dahildir, örneğin Dead Space (2023). Oturumunuz bu bilgisayarda şifreli saklanır.",
+    "ea-desc": "İsteğe bağlı. Hesabınızdaki EA oyunlarının başarımlarını içe aktarır; EA uygulamasının bu bilgisayarda kaydetmedikleri de dahildir. Oturumunuz bu bilgisayarda şifreli saklanır.",
     "ea-btn-hint": "EA giriş penceresini açar",
     "ea-connect": "EA hesabını bağla",
     "ea-connecting": "EA giriş penceresi açılıyor…",
     "ea-connected": "EA hesabı bağlandı.",
     "ea-failed": "EA girişi başarısız",
     "ea-disconnected": "EA hesabının bağlantısı kesildi.",
-    "ea-import-btn-hint": "oyunlarınızı ve başarımlarınızı EA’dan getirir",
     "ea-importing": "EA kitaplığı içe aktarılıyor…",
     "ea-import-done": "EA kitaplığı içe aktarıldı: başarımlı {games} oyun, {created} yeni, {updated} güncellendi.",
     "ea-import-failed": "EA içe aktarması başarısız oldu: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC hesabı",
     "xbox-desc": "İsteğe bağlı. Xbox PC kitaplığınızı içe aktarır (Game Pass ve Microsoft Store): başarımlar, açılma durumu ve nadirlik Xbox Network’ten gelir ve yerel olarak önbelleğe alınır. Oturum belirteciniz bu bilgisayarda şifreli saklanır.",
     "xbox-btn-hint": "Microsoft giriş penceresini açar",
-    "xbox-import-btn-label": "Xbox PC kitaplığını içe aktar",
-    "xbox-import-btn-hint": "başarımları Xbox Network’ten al",
     "xbox-reconnect": "Yeniden bağlan",
     "xbox-connect": "Xbox hesabını bağla",
     "theme-layer-bg": "Pencere arka planı",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Bir kütüphaneyi devre dışı bırak, oyunları hiçbir koleksiyonda görünmesin; örneğin depolama olarak bağlı tuttuğun bir sürücü. Tekrar etkinleştirdiğinde oyunlar geri gelir.",
     "steam-import-owned": "Sahip olduğun oyunları ekle",
     "steam-import-owned-help": "Bu bilgisayara hiç yüklenmemiş oyunlar da dahil olmak üzere tüm Steam kütüphaneni listeler. Büyük bir kütüphane ilk taramayı çok daha uzun sürdürür. Bu bilgisayarda hiç oynanmamış oyunların ilerlemesi Steam profilinden okunur, bu yüzden profilin oyun ayrıntıları herkese açık olmalıdır.",
-    "steam-import-needs-owned": "Yukarıdaki Steam kaynağı sahip olduğun oyunları listelediğinde kullanılabilir.",
+    "steam-import-needs-owned": "Ayarlar > Kaynak içindeki Steam kaynağı sahip olduğunuz oyunları listelediğinde kullanılabilir.",
     "steam-import-family": "Steam Ailesi üzerinden seninle paylaşılan oyunları ekle",
     "steam-import-family-help": "Steam Ailendeki başka bir üyenin sahip olduğu ve seninle paylaştığı oyunlar. Bunlarda Steam Ailesi rozeti bulunur.",
     "profile-stats-title": "Kütüphane istatistikleri",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Kullanıcı adı",
     "retroachievements-apikey": "Web API anahtarı",
     "retroachievements-connect": "Hesabı bağla",
-    "retroachievements-import-btn-label": "Kitaplığı içe aktar",
-    "retroachievements-import-btn-hint": "oyunlarınızı RetroAchievements'tan getirir",
     "retroachievements-connecting": "Hesap denetleniyor…",
     "retroachievements-importing": "RetroAchievements kitaplığı içe aktarılıyor…",
     "retroachievements-imported": "İçe aktarma tamamlandı: {created} eklendi, {updated} güncellendi, {unchanged} değişmedi, {failed} başarısız.",

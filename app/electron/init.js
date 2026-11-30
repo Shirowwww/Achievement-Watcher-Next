@@ -2141,6 +2141,18 @@ async function getCachedData(info) {
   }
 }
 
+/*
+  Chromium refreshes :hover only on the next real mouse move, so after a wheel scroll the row that
+  slid under a still pointer stayed unlit and the old one kept its hover. The page reports where the
+  pointer rests once scrolling stops, and a real move to that same spot settles the hover.
+*/
+ipcMain.on('refresh-hover', (event, point) => {
+  const x = Math.round(Number(point && point.x));
+  const y = Math.round(Number(point && point.y));
+  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || event.sender.isDestroyed()) return;
+  event.sender.sendInputEvent({ type: 'mouseMove', x, y });
+});
+
 ipcMain.on('close-puppeteer', async (event) => {
   await closePuppeteer();
   event.returnValue = true;
@@ -3410,6 +3422,27 @@ function scheduleBackgroundAutoFix() {
   // periodic poll on the same cadence the renderer uses.
   setTimeout(() => runBackgroundAutoFix('startup'), 90 * 1000);
   bgAutoFixTimer = setInterval(() => runBackgroundAutoFix('interval'), BG_AUTOFIX_INTERVAL_MS);
+}
+
+// The official GBE Fork build is kept current in the background, not only at fix time; the 24 h
+// gate and the "no imported dll, checkUpdates on" conditions live in gbeInstaller.refreshOfficialBuild.
+const GBE_UPDATE_DELAY_MS = 4 * 60 * 1000;
+const GBE_UPDATE_POLL_MS = 6 * 60 * 60 * 1000;
+function scheduleGbeOfficialUpdate() {
+  const check = async () => {
+    try {
+      const emulator = (configJS && configJS.emulator) || {};
+      await require(path.join(__dirname, '../parser/gbeInstaller.js')).refreshOfficialBuild({
+        cacheDir: require(path.join(__dirname, '../util/toolCaches.js')).toolCacheDir(userData, 'gbeFork'),
+        enabled: emulator.checkUpdates !== false,
+        log: debug,
+      });
+    } catch (err) {
+      debug.log(`[gbe] background update check failed: ${err.message || err}`);
+    }
+  };
+  setTimeout(check, GBE_UPDATE_DELAY_MS);
+  setInterval(check, GBE_UPDATE_POLL_MS).unref();
 }
 
 // Millennium plugin and Playnite extension, when the user installed them: brought to the latest
@@ -8272,6 +8305,7 @@ try {
         launchWatchdog();
         scheduleBackgroundAutoFix(); // headless emulator auto-fix while the window stays closed
         scheduleExtensionUpdate();
+        scheduleGbeOfficialUpdate();
       }
       bootMark('monitor');
       debug.log(`[perf][boot] ${bootTimeline()}`);

@@ -427,6 +427,10 @@ function normalize(parsed) {
     options.achievement_source.ps3recomp = true;
   }
 
+  if (typeof options.achievement_source.ps5recomp !== 'boolean') {
+    options.achievement_source.ps5recomp = true;
+  }
+
   if (typeof options.achievement_source.xenia !== 'boolean') {
     options.achievement_source.xenia = true;
   }
@@ -508,8 +512,13 @@ function normalize(parsed) {
     options.achievement_source.epicOfficial = 2;
   }
 
-  if (typeof options.achievement_source.ea !== 'boolean') {
-    options.achievement_source.ea = true;
+  // EA was an on/off switch before it could tell an installed game from one the account owns; on
+  // listed every game the account and the EA app know, which is what "owned" is now.
+  if (typeof options.achievement_source.ea === 'boolean') {
+    options.achievement_source.ea = options.achievement_source.ea ? 2 : 0;
+  }
+  if (options.achievement_source.ea != 0 && options.achievement_source.ea != 1 && options.achievement_source.ea != 2) {
+    options.achievement_source.ea = 2;
   }
 
   if (typeof options.achievement_source.rockstarOfficial !== 'boolean') {
@@ -521,7 +530,7 @@ function normalize(parsed) {
   if (typeof options.achievement_source.xboxPc === 'boolean') {
     options.achievement_source.xboxPc = options.achievement_source.xboxPc ? 2 : 0;
   }
-  if (options.achievement_source.xboxPc != 0 && options.achievement_source.xboxPc != 1 && options.achievement_source.xboxPc != 2) {
+  if (options.achievement_source.xboxPc != 0 && options.achievement_source.xboxPc != 1 && options.achievement_source.xboxPc != 2 && options.achievement_source.xboxPc != 3) {
     options.achievement_source.xboxPc = 2;
   }
 
@@ -805,6 +814,7 @@ function defaults() {
       kytyps5: true,
       ps4recomp: true,
       ps3recomp: true,
+      ps5recomp: true,
       x360recomp: true,
       xenia: true,
       xlln: true,
@@ -820,7 +830,7 @@ function defaults() {
       ubisoftOfficial: true,
       epic: true,
       epicOfficial: 2,
-      ea: true,
+      ea: 2,
       rockstarOfficial: true,
       xboxPc: 2,
       importCache: true,

@@ -6,10 +6,11 @@ const net = require('node:net');
   A tiny in-process FTP server for the console import tests. Passive mode only: PASV announces
   `pasvIp` (never reachable) so a client that trusts the announced address fails. `dirs` maps a
   directory to its names, `files` maps a path to a Buffer, or to HANG to open the transfer and go quiet.
+  `accounts` (user to password), when given, refuses any other login with 530.
 */
 const HANG = Symbol('hang');
 
-function startFakeFtp({ files = {}, dirs = {}, nlst = true, pasvIp = '10.255.255.1', epsvOnly = false } = {}) {
+function startFakeFtp({ files = {}, dirs = {}, nlst = true, pasvIp = '10.255.255.1', epsvOnly = false, accounts = null } = {}) {
   const log = [];
   const sockets = new Set();
   const dataServers = new Set();
@@ -43,6 +44,7 @@ function startFakeFtp({ files = {}, dirs = {}, nlst = true, pasvIp = '10.255.255
     }
 
     let buffered = '';
+    let user = '';
     say('220 fake ftp ready');
     control.on('data', (chunk) => {
       buffered += chunk.toString('latin1');
@@ -55,10 +57,12 @@ function startFakeFtp({ files = {}, dirs = {}, nlst = true, pasvIp = '10.255.255
         const arg = rest.join(' ');
         switch (command.toUpperCase()) {
           case 'USER':
+            user = arg;
             say('331 Password please');
             break;
           case 'PASS':
-            say('230 Logged in');
+            if (accounts && accounts[user] !== arg) say('530 Login incorrect');
+            else say('230 Logged in');
             break;
           case 'TYPE':
             say('200 Type set');

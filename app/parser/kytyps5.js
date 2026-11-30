@@ -396,6 +396,7 @@ const OTHER_SOURCE_FINDERS = [
   ['x360Recomp.js', (source, dir) => source.discover(dir).map((target) => target.gameDir)],
   ['ps4Recomp.js', (source, dir) => source.findInstallations(dir).map((install) => install.root)],
   ['ps3Recomp.js', (source, dir) => source.discover(dir).map((target) => target.installRoot)],
+  ['ps5Recomp.js', (source, dir) => source.discover(dir).flatMap((target) => target.stores.map((store) => store.root))],
   ['pcports.js', (source, dir) => [(source.discover(dir) || {}).root]],
 ];
 
@@ -862,4 +863,6 @@ module.exports.getGameData = getGameData;
 module.exports.getAchievements = getAchievements;
 module.exports.iconDirFor = iconDirFor;
 module.exports.activeUserId = activeUserId;
+module.exports.trophyKey = trophyKey;
+module.exports.tickToUnixSeconds = tickToUnixSeconds;
 module.exports._internal = { parseSettingsList, gameDirsFromSettings, settingsValues, userSettingsFromText, readUcp, readPackage, tickToUnixSeconds, parseUnlocks, findGames, trophyKey, gameArt };

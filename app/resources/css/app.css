@@ -11209,9 +11209,11 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
      header. Compositing it over the modal surface first gives the header a colour of its own
      instead of one borrowed from whatever is passing behind it. */
   background: color-mix(in srgb, var(--set-panel) 100%, var(--set-modal-top));
-  /* Nearly opaque, with no backdrop blur (it was re-sampled on every scrolled frame): the row passing
-     under barely shows, and the heading stays the only legible text on the line. */
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--set-surface) 60%, var(--set-modal-top)) 97%, transparent);
+  /* A light frosted pin: a small blur radius over a header-sized strip
+     costs little per scrolled frame, and the tint stays dense enough that the heading reads first. */
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--set-surface) 60%, var(--set-modal-top)) 84%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   /* The header has to end somewhere: a short downward shade under the existing hairline is what makes
      the pinned header read as floating over the list rather than clipped out of it. */
   box-shadow: 0 10px 14px -12px rgba(0, 0, 0, 0.55);
@@ -11431,6 +11433,37 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   font-size: var(--fs-sm);
 }
 
+/* The account state of an official platform: a quiet link to the Accounts tab. */
+#settings .source-list .source-account-link {
+  grid-row: 3;
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-xs, 0.75rem);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#settings .source-list .source-account-link.is-connected {
+  color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+#settings .source-list .source-account-link:hover,
+#settings .source-list .source-account-link:focus-visible {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 /* The list inside a section is no longer its own card - the section is. `.emulator-list` also
    carries `.arrow-list`, so its padding must be cleared or its rows double-indent. */
 #settings .arrow-list > ul,
@@ -11517,11 +11550,11 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   overflow-x: hidden;
 }
 
-/* "Your folders" grows with every folder added: about six rows show, the rest scroll inside. */
+/* "Your folders" grows with every folder added: about six rows show, the rest scroll inside. At
+   either end the wheel goes on to the page: holding it here made Settings feel stuck. */
 #settings #dirlist {
   max-height: 232px;
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 /* Section rows bleed to the card edges (negative margin cancels the card padding) so the
@@ -19730,5 +19763,47 @@ html:not([data-platform='linux']) [data-linux-only] {
   #settings .whats-new-channel button,
   #settings .whats-new-pick {
     transition: none;
+  }
+}
+
+/* Find all: a three-step bar under the folder buttons. Only the fill's scale moves, on the compositor. */
+#settings .folder-progress {
+  height: 4px;
+  margin: 10px 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 22%, transparent);
+  overflow: hidden;
+}
+
+#settings .folder-progress[hidden] {
+  display: none;
+}
+
+#settings .folder-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(calc(var(--step, 0) / 3));
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #settings .folder-progress > span {
+    transition: none;
+  }
+}
+
+/* Without transparency effects the pinned settings headers go back to a solid tint, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  #settings .box .content .arrow-list > .title,
+  #settings .box .content .settings-card > .title,
+  #settings .box .content .settings-card > .emulator-login-heading,
+  #settings .box .content .emulator-login > .emulator-login-heading,
+  #settings .box .content .emulator-group > .emulator-group-title {
+    background-color: color-mix(in srgb, var(--set-surface) 60%, var(--set-modal-top));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

@@ -42,14 +42,98 @@ function register(context) {
 */
 const PSN_FIRST_CHECK_MS = 3 * 60 * 1000;
 const PSN_CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
-const PSN_LIBRARY_EVERY_MS = 3 * 24 * 60 * 60 * 1000;
+// Every import is incremental (a game is fetched again only when the account says it moved), so the
+// library can follow the account every few hours for a handful of requests.
+const PSN_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
+const ACCOUNT_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
 
 function schedulePsnRefresh() {
-  const tick = () => refreshPsnInBackground().catch((err) => debug.log(`[psn] background refresh failed: ${errorCode(err)}`));
+  const tick = () => {
+    refreshPsnInBackground().catch((err) => debug.log(`[psn] background refresh failed: ${errorCode(err)}`));
+    refreshXboxInBackground().catch((err) => debug.log(`[xbox-pc] background refresh failed: ${errorCode(err)}`));
+    refreshRetroAchievementsInBackground().catch((err) => debug.log(`[retroachievements] background refresh failed: ${errorCode(err)}`));
+  };
   setTimeout(() => {
     tick();
     setInterval(tick, PSN_CHECK_EVERY_MS).unref();
   }, PSN_FIRST_CHECK_MS).unref();
+}
+
+// When each account's library was last followed, kept on disk so a restart does not import again.
+const accountStampFile = () => path.join(userData, 'cache', 'account-refresh.json');
+
+function readAccountStamps() {
+  try {
+    return JSON.parse(require('fs').readFileSync(accountStampFile(), 'utf8')) || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAccountStamp(name) {
+  try {
+    const fs = require('fs');
+    fs.mkdirSync(path.dirname(accountStampFile()), { recursive: true });
+    fs.writeFileSync(accountStampFile(), JSON.stringify({ ...readAccountStamps(), [name]: Date.now() }));
+  } catch (err) {
+    debug.log(`[accounts] could not record the ${name} refresh: ${errorCode(err)}`);
+  }
+}
+
+const accountRefreshDue = (name) => Date.now() - Number(readAccountStamps()[name] || 0) > ACCOUNT_LIBRARY_EVERY_MS;
+
+function announceLibraryChange(channel, result) {
+  const win = getMainWindow();
+  const moved = Number(result?.created || 0) + Number(result?.updated || 0) + Number(result?.removed || 0);
+  if (moved > 0 && win && !win.isDestroyed()) win.webContents.send(channel);
+}
+
+// Xbox PC set to "Owned + consoles". The stamp has its own name then, so switching to it imports at once.
+const xboxConsolesWanted = () => Number(getConfig()?.achievement_source?.xboxPc) === 3;
+const xboxStampName = () => (xboxConsolesWanted() ? 'xbox-consoles' : 'xbox');
+
+let xboxImport = null;
+function importXboxLibrary(onProgress) {
+  // A click while the background import runs joins it rather than doubling every request.
+  if (!xboxImport) {
+    const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
+    xboxPc.setUserDataPath(userData);
+    const lang = getConfig()?.achievement?.lang || 'english';
+    const includeConsoles = xboxConsolesWanted();
+    xboxImport = xboxPc.importLibrary({ lang, onProgress, includeConsoles }).finally(() => {
+      xboxImport = null;
+    });
+  }
+  return xboxImport;
+}
+
+async function refreshXboxInBackground() {
+  if (process.platform !== 'win32' || Number(getConfig()?.achievement_source?.xboxPc) === 0) return;
+  const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
+  xboxPc.setUserDataPath(userData);
+  const stamp = xboxStampName();
+  if (!(await xboxPc.status())?.connected || !accountRefreshDue(stamp)) return;
+  const result = await importXboxLibrary();
+  writeAccountStamp(stamp);
+  announceLibraryChange('xbox-pc:library-changed', result);
+}
+
+// Switching Xbox PC to "Owned + consoles" imports the console games now, not at the next 6-hour tick.
+// The wait lets the main process re-read options.ini first.
+const CONFIG_SETTLE_MS = 2000;
+ipcMain.on('config-saved', () => {
+  setTimeout(() => {
+    if (!xboxConsolesWanted()) return;
+    refreshXboxInBackground().catch((err) => debug.log(`[xbox-pc] console import failed: ${errorCode(err)}`));
+  }, CONFIG_SETTLE_MS).unref();
+});
+
+async function refreshRetroAchievementsInBackground() {
+  if (getConfig()?.achievement_source?.retroAchievements === false) return;
+  if (!retroAchievementsModule().status().connected || !accountRefreshDue('retroachievements')) return;
+  const result = await importRetroAchievementsLibrary();
+  writeAccountStamp('retroachievements');
+  announceLibraryChange('retroachievements:library-changed', result);
 }
 
 async function refreshPsnInBackground() {
@@ -299,6 +383,8 @@ ipcMain.handle('epic:login', async () => {
       show: false, // shown on ready-to-show so it never flashes an empty frame or opens behind
       webPreferences: { nodeIntegration: false, contextIsolation: true, partition: 'persist:epic-login' },
     });
+    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
+    epicLoginWindow.on('page-title-updated', (event) => event.preventDefault());
     epicLoginWindow.once('ready-to-show', () => {
       if (epicLoginWindow && !epicLoginWindow.isDestroyed()) {
         epicLoginWindow.show();
@@ -479,6 +565,8 @@ ipcMain.handle('steam:login', async () => {
         contextIsolation: true,
       },
     });
+    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
+    steamLoginWindow.on('page-title-updated', (event) => event.preventDefault());
     steamLoginWindow.on('closed', () => {
       steamLoginWindow = null;
       finish({ ok: false, error: 'login-cancelled' });
@@ -607,6 +695,8 @@ ipcMain.handle('xbox-pc:login', async () => {
       show: false,
       webPreferences: { nodeIntegration: false, contextIsolation: true },
     });
+    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
+    xboxLoginWindow.on('page-title-updated', (event) => event.preventDefault());
     xboxLoginWindow.once('ready-to-show', () => {
       if (xboxLoginWindow && !xboxLoginWindow.isDestroyed()) {
         xboxLoginWindow.show();
@@ -685,22 +775,28 @@ ipcMain.handle('retroachievements:disconnect', async () => {
 });
 
 let retroAchievementsImport = null;
-ipcMain.handle('retroachievements:import', async (event, opts = {}) => {
-  // A second click while an import runs joins it rather than doubling every request.
+function importRetroAchievementsLibrary({ force = false, onProgress } = {}) {
+  // A second click, or the background refresh, joins an import already running.
   if (!retroAchievementsImport) {
     retroAchievementsImport = retroAchievementsModule()
-      .importLibrary({
-        force: opts.force === true,
-        onProgress: (p) => {
-          if (!event.sender.isDestroyed()) event.sender.send('retroachievements:import-progress', p);
-        },
-      })
+      .importLibrary({ force, onProgress })
       .finally(() => {
         retroAchievementsImport = null;
       });
   }
+  return retroAchievementsImport;
+}
+
+ipcMain.handle('retroachievements:import', async (event, opts = {}) => {
   try {
-    return { ok: true, result: await retroAchievementsImport };
+    const result = await importRetroAchievementsLibrary({
+      force: opts.force === true,
+      onProgress: (p) => {
+        if (!event.sender.isDestroyed()) event.sender.send('retroachievements:import-progress', p);
+      },
+    });
+    writeAccountStamp('retroachievements');
+    return { ok: true, result };
   } catch (err) {
     return { ok: false, error: errorCode(err) };
   }
@@ -916,6 +1012,72 @@ ipcMain.handle('psn:console-update', async (_event, appid) => {
   }
 });
 
+/*
+  An Xbox 360 profile copied off a modded console over Aurora's FTP, home-network addresses only.
+  The copy lands in x360Profile.importedRoot, which the library and the Watchdog read on their own.
+*/
+let x360Import = null;
+const x360Ftp = () => require(path.join(__dirname, '../parser/x360ConsoleFtp.js'));
+const x360Root = () => require(path.join(__dirname, '../parser/x360Profile.js')).importedRoot(userData);
+const x360ConsoleFile = () => path.join(userData, 'cfg', 'x360Console.json');
+let x360Found = { host: '', profiles: [] };
+
+function savedX360Console() {
+  try {
+    const saved = JSON.parse(require('fs').readFileSync(x360ConsoleFile(), 'utf8'));
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+// The profile was imported: an address that cannot be saved only costs some typing next time.
+function saveX360Console(entry) {
+  try {
+    require(path.join(__dirname, '../util/replaceFile.js')).writeFileAtomicSync(x360ConsoleFile(), JSON.stringify(entry, null, 2));
+  } catch (err) {
+    debug.log(`[x360-ftp] console address not saved: ${errorCode(err)}`);
+  }
+}
+
+const x360Request = (request = {}) => ({
+  host: String(request.host || '').slice(0, 300),
+  port: String(request.port ?? '').slice(0, 10),
+  profile: String(request.profile || '').slice(0, 16),
+});
+
+ipcMain.handle('x360:console-profiles', async (_event, request = {}) => {
+  try {
+    const { profile: _ignored, ...asked } = x360Request(request);
+    const result = await x360Ftp().listConsoleProfiles({ ...asked, root: x360Root() });
+    x360Found = { host: asked.host, profiles: result.profiles };
+    return { ok: true, result };
+  } catch (err) {
+    debug.log(`[x360-ftp] profile lookup failed: ${errorCode(err)}`);
+    return { ok: false, error: errorCode(err) };
+  }
+});
+
+ipcMain.handle('x360:console-import', async (_event, request = {}) => {
+  if (x360Import) return { ok: false, error: 'ftp-busy' };
+  const asked = x360Request(request);
+  try {
+    x360Import = x360Ftp().importFromConsole({ ...asked, root: x360Root() });
+    const result = await x360Import;
+    const profiles = x360Found.host === asked.host ? x360Found.profiles : [];
+    saveX360Console({ host: asked.host, port: String(result.port), profile: result.profile, profiles, savedAt: Date.now() });
+    return { ok: true, result };
+  } catch (err) {
+    debug.log(`[x360-ftp] import failed: ${errorCode(err)}`);
+    return { ok: false, error: errorCode(err) };
+  } finally {
+    x360Import = null;
+  }
+});
+
+// The console last imported from, for the Settings card to fill its fields with.
+ipcMain.handle('x360:console-saved', () => savedX360Console());
+
 let psnLoginWindow = null;
 ipcMain.handle('psn:login', async () => {
   if (psnLoginWindow && !psnLoginWindow.isDestroyed()) {
@@ -958,6 +1120,8 @@ ipcMain.handle('psn:login', async () => {
       show: false,
       webPreferences: psnWebPreferences(),
     });
+    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
+    psnLoginWindow.on('page-title-updated', (event) => event.preventDefault());
     psnLoginWindow.once('ready-to-show', () => {
       if (psnLoginWindow && !psnLoginWindow.isDestroyed()) {
         psnLoginWindow.show();
@@ -982,17 +1146,12 @@ ipcMain.handle('psn:login', async () => {
   });
 });
 
-ipcMain.handle('xbox-pc:import', async (event, opts = {}) => {
+ipcMain.handle('xbox-pc:import', async (event) => {
   try {
-    const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
-    xboxPc.setUserDataPath(userData);
-    const lang = String(opts.lang || '').trim() || (getConfig()?.achievement?.lang) || 'english';
-    const result = await xboxPc.importLibrary({
-      lang,
-      onProgress: (p) => {
-        if (!event.sender.isDestroyed()) event.sender.send('xbox-pc:import-progress', p);
-      },
+    const result = await importXboxLibrary((p) => {
+      if (!event.sender.isDestroyed()) event.sender.send('xbox-pc:import-progress', p);
     });
+    writeAccountStamp(xboxStampName());
     return { ok: true, result };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };

@@ -39,8 +39,10 @@ const recompPorts = require(path.join(appPath, 'recompPorts.js'));
 const x360Recomp = require(path.join(appPath, 'x360Recomp.js'));
 const ps4Recomp = require(path.join(appPath, 'ps4Recomp.js'));
 const ps3Recomp = require(path.join(appPath, 'ps3Recomp.js'));
+const ps5Recomp = require(path.join(appPath, 'ps5Recomp.js'));
 const libraryDirs = require(path.join(appPath, 'libraryDirs.js'));
 const saveRoots = require(path.join(appPath, 'saveRoots.js'));
+const downloadsGames = require(path.join(appPath, 'downloadsGames.js'));
 const launcherDetect = require(path.join(appPath, 'launcherDetect.js'));
 const blacklist = require(path.join(appPath, 'blacklist.js'));
 const watchdog = require(path.join(appPath, 'watchdog.js'));
@@ -158,6 +160,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   x360Recomp.initDebug({ isDev, userDataPath });
   ps4Recomp.initDebug({ isDev, userDataPath, listDirectory });
   ps3Recomp.initDebug({ isDev, userDataPath, listDirectory });
+  ps5Recomp.initDebug({ isDev, userDataPath, listDirectory });
   blacklist.initDebug({ isDev, userDataPath });
   debug = new (require('../util/logger'))({
     console: isDev || false,
@@ -831,6 +834,29 @@ async function goldbergScanRoots(scope = _activeScanScope) {
     debug.log(`[goldberg-scan] could not read user folders: ${err}`);
   }
   return roots;
+}
+
+/*
+  A Downloads folder Smart Find added is never read as a library: installers, archives and tools sit
+  there too. Only the game folders it holds are scanned (downloadsGames.js); one the user added by
+  hand stays a library like any other. Returns the libraries to walk and those game folders.
+*/
+async function splitDownloadsRoots(roots) {
+  let guarded = [];
+  try {
+    const auto = (await libraryDirs.getEntries()).filter((entry) => entry.enabled && entry.origin === 'auto');
+    const folders = auto.length > 0 ? downloadsGames.downloadsFolders() : [];
+    guarded = auto.filter((entry) => downloadsGames.isDownloadsFolder(entry.path, folders)).map((entry) => pathKey(entry.path));
+  } catch (err) {
+    debug.log(`[goldberg-scan] could not tell the Downloads folder apart: ${err}`);
+  }
+  const libraries = [];
+  const gameDirs = [];
+  for (const root of roots) {
+    if (guarded.includes(pathKey(root))) gameDirs.push(...downloadsGames.gameFoldersIn(root));
+    else libraries.push(root);
+  }
+  return { libraries, gameDirs };
 }
 
 // Index direct child folders so name-only installs can resolve their game directory.
@@ -1767,7 +1793,9 @@ async function getFolderIndex() {
         seen.add(key);
         index.push({ dir, name: path.basename(dir) });
       };
-      for (const root of await goldbergScanRoots()) {
+      const { libraries, gameDirs } = await splitDownloadsRoots(await goldbergScanRoots());
+      for (const dir of gameDirs) addDir(dir);
+      for (const root of libraries) {
         const entries = dirCache.readdir(root);
         if (!entries) continue;
         for (const e of entries) {
@@ -2082,7 +2110,9 @@ function foldShortcutSaves(found, data) {
 async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
   const additions = [];
   try {
-    const roots = await goldbergScanRoots(scope);
+    const { libraries, gameDirs } = await splitDownloadsRoots(await goldbergScanRoots(scope));
+    // A Downloads game folder is walked as a root of its own: the walk reads a root's own markers first.
+    const roots = [...libraries, ...gameDirs];
     if (roots.length === 0) return additions;
     debug.log(`[goldberg-scan] scanning ${roots.length} root(s): ${roots.join(', ')}`);
 
@@ -2352,7 +2382,8 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
   const readEntries = (dir) => dirCache.readdir(dir);
   const desktopSet = new Set(desktopRoots().map((p) => p.toLowerCase()));
   const roots = [];
-  for (const dir of await goldbergScanRoots(scope)) {
+  const { libraries, gameDirs: downloadsGameDirs } = await splitDownloadsRoots(await goldbergScanRoots(scope));
+  for (const dir of libraries) {
     if (desktopSet.has(dir.toLowerCase())) {
       // The Desktop itself is never scanned for unconfigured installs (too many shortcuts/random
       // folders), but a library-like subfolder (Desktop\Jeux, Desktop\Games, …) is a legitimate
@@ -2378,7 +2409,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     if (isKnownNonGameToolInstall(dir)) return;
     if (launcherDetect.isOfficialLauncherInstall(dir)) return; // legit launcher game - never "Unconfigured"
     // A PS4 port with trophies is listed by its own source; one without its game yet is not a game.
-    if (ps4Recomp.isPortFolder(dir) || ps3Recomp.isPortFolder(dir)) return;
+    if (ps4Recomp.isPortFolder(dir) || ps3Recomp.isPortFolder(dir) || ps5Recomp.isPortFolder(dir)) return;
     if (isLinkedSubtree(dir)) return; // this folder already hosts a real-appid game (avoid duplicate)
     // A launcher above an install the appid scan already found (MW4's cod.exe over its GBE sp26
     // folder) is that same game, not a second one to name-match.
@@ -2476,6 +2507,9 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
         }
       }
     }
+  }
+  for (const dir of downloadsGameDirs) {
+    if (!isKnownNonGameToolInstall(dir)) walk(dir, 1);
   }
   return out;
 }
@@ -2633,6 +2667,13 @@ function recompGamesIn(dir, source, listed = []) {
       debug.log(`[userdir] ${dir} could not be scanned for PS3 ports: ${scanError(err)}`);
     }
   }
+  if (source.ps5recomp !== false) {
+    try {
+      games.push(...ps5Recomp.scan(dir).filter(unclaimed));
+    } catch (err) {
+      debug.log(`[userdir] ${dir} could not be scanned for PS5 ports: ${scanError(err)}`);
+    }
+  }
   return games;
 }
 
@@ -2717,7 +2758,7 @@ async function discoverInScope(source, steamAccFilter, scope) {
     for (const [index, dir] of userDirs.entries()) {
       const { games, appidRoot } = scannedFolders[index];
       if (appidRoot) additionalSearch.push(dir.path);
-      data = data.concat(games.filter((g) => !['ps4recomp', 'ps3recomp'].includes(g.data?.type) || !data.some((known) => known.appid === g.appid)));
+      data = data.concat(games.filter((g) => !['ps4recomp', 'ps3recomp', 'ps5recomp'].includes(g.data?.type) || !data.some((known) => known.appid === g.appid)));
     }
     const libraryPorts = entriesNotIn(data, await libraryPortGames(source, configuredDirs.map((dir) => dir.path), scope));
     if (libraryPorts.length > 0) debug.log(`-> recompiled ports in game libraries added (${libraryPorts.length})`);
@@ -2824,6 +2865,9 @@ async function discoverInScope(source, steamAccFilter, scope) {
     }
     if (g.data && g.data.type === 'ps3recomp') {
       for (const dir of [g.data.installRoot, g.data.gameRoot]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
+    }
+    if (g.data && g.data.type === 'ps5recomp') {
+      for (const dir of [g.data.installRoot, ...(g.data.stores || []).map((store) => store.root)]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
     }
   }
 
@@ -3043,12 +3087,14 @@ async function discoverInScope(source, steamAccFilter, scope) {
 
   mark('epic');
 
-  if (!scope && source.ea) {
+  if (!scope && source.ea && String(source.ea) !== '0') {
     try {
       // Read through the memo so a game the EA account import adds moves the scan fingerprint.
       const eaCache = ea.cacheRoot();
       if (eaCache && fs.existsSync(eaCache)) dirCache.readdir(eaCache);
-      data = data.concat(await ea.scan({ scanLocalInstalls: steam.scanLocalInstalls }));
+      const eaGames = await ea.scan({ scanLocalInstalls: steam.scanLocalInstalls });
+      // "Installed" keeps the games whose folder is on this PC; "owned" adds the account's others.
+      data = data.concat(String(source.ea) === '1' ? eaGames.filter((g) => g.data && g.data.gameDir) : eaGames);
     } catch (err) {
       debug.error(err);
     }
@@ -3069,7 +3115,9 @@ async function discoverInScope(source, steamAccFilter, scope) {
     try {
       const xboxPc = require(path.join(appPath, 'xboxPc.js'));
       xboxPc.setUserDataPath(_userDataPath || userDataDir());
+      // 3 also lists the games played on an Xbox console.
       for (const titleId of source.xboxPc > 1 ? xboxPc.listCachedTitles() : []) {
+        if (Number(source.xboxPc) !== 3 && xboxPc.cachedTitleIsConsole(titleId)) continue;
         // The name carries the record, so the dedupe below can tell that this is the same game
         // another source already found: a titleId lines up with no appid anywhere.
         const title = xboxPc.cachedTitleName(titleId);
@@ -3158,6 +3206,26 @@ async function discoverInScope(source, steamAccFilter, scope) {
   }
 
   mark('psnLibrary');
+
+  // Xbox 360 profiles imported over FTP (x360ConsoleFtp.js) sit under userData, outside the Folders
+  // list; a copy also listed there is kept once. Follows the Xenia switch, like a copied profile.
+  if (!scope && source.xenia) {
+    try {
+      const root = x360Profile.importedRoot(_userDataPath || userDataDir());
+      // Read through the memo so an import moves the scan fingerprint, as for RetroAchievements.
+      fs.mkdirSync(root, { recursive: true });
+      for (const entry of dirCache.readdir(root) || []) if (entry.isDirectory()) dirCache.readdir(path.join(root, entry.name));
+      const extra = entriesNotIn(data, x360Profile.scan(root));
+      if (extra.length > 0) {
+        data = data.concat(extra);
+        debug.log(`-> Xbox 360 console profile data added (${extra.length})`);
+      }
+    } catch (err) {
+      debug.log(err);
+    }
+  }
+
+  mark('x360Console');
 
   if (!scope && source.importCache) {
     try {
@@ -3790,6 +3858,7 @@ const SOURCE_READERS = {
   x360recomp: { ...sameModule(x360Recomp), fullArtFallback: true },
   ps4recomp: { ...sameModule(ps4Recomp), fullArtFallback: true },
   ps3recomp: { ...sameModule(ps3Recomp), fullArtFallback: true },
+  ps5recomp: { ...sameModule(ps5Recomp), fullArtFallback: true },
   socialclub: {
     schema: (appid, { lang, option }) => socialclub.getGameData(appid, lang, option),
     unlocks: (appid) => socialclub.getAchievements(appid),

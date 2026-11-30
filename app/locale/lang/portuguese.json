@@ -615,7 +615,7 @@
         "overlayDisplay": "Apresentação",
         "overlayProgress": "Progresso",
         "overlaySounds": "Sons",
-        "overlayEmulators": "Emuladores",
+        "overlayEmulators": "Emuladores e recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Lê o registo local de proezas do EA Desktop (para jogos fora das pastas geridas pela EA)."
+        "description": "Jogos da app da EA. Instalados lista os que estão neste PC; Na biblioteca acrescenta todos os jogos da tua conta EA."
       },
       "rockstarOfficial": {
-        "description": "Jogos instalados com o Rockstar Games Launcher, com a respetiva lista de proezas. Ligue a sua conta no cartão Conta Rockstar Games mais abaixo para ver quais desbloqueou."
+        "description": "Jogos instalados com o Rockstar Games Launcher, com a respetiva lista de proezas. Ligue a sua conta Rockstar Games em Definições > Contas para ver quais desbloqueou."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Jogos Xbox PC (Game Pass / Microsoft Store). Ligue a sua conta no cartão Conta Xbox PC mais abaixo e depois importe para ver os desbloqueios e a raridade.",
+        "description": "Jogos Xbox PC (Game Pass / Microsoft Store). Ligue a sua conta em Definições > Contas para ver os desbloqueios e a raridade; a biblioteca acompanha-a sozinha. Na biblioteca + consolas também acrescenta os jogos que jogou numa Xbox 360, One ou Series.",
       "value": {
         "none": "Nenhum",
         "installed": "Instalados",
-        "owned": "Na biblioteca"
+        "owned": "Na biblioteca",
+        "consoles": "Na biblioteca + consolas"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "Emulador de PlayStation 4"
       },
       "kytyps5": {
-        "description": "Emulador de PlayStation 5"
+        "description": "Emulador de PlayStation 5 (ASTRO's PLAYROOM e outros jogos de PS5)"
       },
       "ps4recomp": {
         "description": "Ports para PC de jogos de PlayStation 4 (Bloodborne, Uncharted, God of War III, MediEvil): adiciona a pasta do port em Pastas"
       },
       "ps3recomp": {
         "description": "Ports para PC de jogos de PlayStation 3 criados com PS3Recomp: adiciona a pasta do port em Pastas"
+      },
+      "ps5recomp": {
+        "description": "Ports para PC de jogos de PlayStation 5 criados com AnyPS5, como Astro's Playroom ou Astro Bot. A Pesquisa inteligente encontra-os, ou adiciona a pasta do port em Pastas."
       },
       "x360recomp": {
         "description": "Recompilações para PC de jogos de Xbox 360 (ports ReXGlue): encontradas em Documentos, ou adiciona a pasta do port em Pastas"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE através do XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Jogos de emuladores da sua conta RetroAchievements. Ligue-a no cartão da conta mais abaixo; os novos desbloqueios são anunciados enquanto um emulador estiver em execução."
+        "description": "Jogos de emuladores da sua conta RetroAchievements. Ligue-a em Definições > Contas; os novos desbloqueios são anunciados enquanto um emulador estiver em execução."
       },
       "psnLibrary": {
-        "description": "Jogos e troféus importados da sua conta PlayStation. Ligue-a no cartão da conta abaixo e depois importe a biblioteca."
+        "description": "Jogos e troféus da sua conta PlayStation. Ligue-a em Definições > Contas; a biblioteca acompanha-a sozinha."
       },
       "markerpatch": {
         "name": "Correções e ports de jogos",
-        "description": "Jogos corrigidos ou portados para PC pela comunidade, com proezas próprias: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), e ports recompilados como Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered e SMS Launcher, encontrados isoladamente ou através do Quiver Launcher."
+        "description": "Patches da comunidade e ports para PC que mantêm as suas próprias proezas, como Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) ou Link's Awakening DX HD. Encontrados automaticamente."
       },
       "pcports": {
         "description": "Ports para PC com conquistas próprias: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered e SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Plataformas oficiais",
       "groupMemory": "Memória da biblioteca",
-      "groupConsoles": "Consolas e retro",
+      "groupConsoles": "Emuladores",
+      "groupRecomp": "Versões recompiladas (recomp)",
       "groupPorts": "Ports para PC e correções de jogos"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games e Xbox PC oferecem cada um Nenhum, Instalados ou Na biblioteca em Definições > Fonte. Na biblioteca lista toda a biblioteca de uma conta ligada, instalada ou não.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC e EA Desktop têm cada um o seu interruptor em Definições > Fonte. O EA Desktop só abrange jogos fora das pastas geridas pela EA.",
         "Os jogos Steam adquiridos só contam como instalados quando o registo do Steam o confirma.",
-        "Os desbloqueios do Steam são lidos das estatísticas que o Steam guarda neste PC, por isso um perfil privado funciona. Ligar uma conta é opcional: acrescenta jogos jogados noutro PC e jogos do Steam Family.",
+        "Os desbloqueios do Steam são lidos das estatísticas que o Steam guarda neste PC, por isso um perfil privado funciona. Ligar uma conta em Definições > Contas é opcional: acrescenta jogos jogados noutro PC e jogos do Steam Family.",
+        "Definições > Contas reúne todas as sessões iniciadas: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games e RetroAchievements. Cada biblioteca acompanha a sua conta sozinha, de 6 em 6 horas e após cada arranque; Atualizar agora vai buscá-la de imediato.",
         "Um jogo guardado num sítio invulgar: adicione a pasta dele em Definições > Pastas. Escolha a pasta que contém diretamente as gravações, as pastas AppID ou a configuração do emulador, ou uma pasta de biblioteca com muitos jogos.",
-        "RetroAchievements: ative a fonte, introduza o nome de utilizador e a chave Web API e prima Importar biblioteca. Os desbloqueios vêm da sua conta, por isso mantenha o RetroAchievements ativo no emulador.",
+        "RetroAchievements: ative a fonte, depois introduza o nome de utilizador e a chave Web API em Definições > Contas. Os seus jogos entram sozinhos. Os desbloqueios vêm da sua conta, por isso mantenha o RetroAchievements ativo no emulador.",
         "No modo Simples, algumas linhas de fontes raramente usadas ficam escondidas enquanto não são usadas. Voltam assim que passam a contar, e o modo Avançado lista-as sempre todas.",
-        "Os troféus PlayStation mostram o seu grau e a percentagem de jogadores que os têm. As taxas vêm do Exophase; ligue uma conta PlayStation em Definições > Fonte para obter os valores da Sony para os jogos dessa conta.",
-        "Com uma conta PlayStation ligada, Importar biblioteca traz os seus jogos e troféus da PlayStation, atualizados de três em três dias, e o campo por baixo adiciona um jogo que não possui. Um jogo de outra loja que também saiu na PlayStation mostra a sua platina real e, no modo troféus, os seus graus reais e grupos de DLC.",
+        "Os troféus PlayStation mostram o seu grau e a percentagem de jogadores que os têm. As taxas vêm do Exophase; ligue uma conta PlayStation em Definições > Contas para obter os valores da Sony para os jogos dessa conta.",
+        "Com uma conta PlayStation ligada, os seus jogos e troféus da PlayStation entram sozinhos, e o campo por baixo da conta adiciona um jogo que não possui. Um jogo de outra loja que também saiu na PlayStation mostra a sua platina real e, no modo troféus, os seus graus reais e grupos de DLC.",
         "Os jogos adicionados ao Steam com LuaTools ou SteamTools mostram as proezas a partir das estatísticas do próprio Steam, qualquer que seja a definição do Steam acima."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Abra o botão de ferramentas de um jogo (canto superior direito do cartão) e vá às respetivas definições de notificação para dar a esse jogo a sua própria predefinição, posição, som ou tamanho.",
         "A captura ao desbloquear guarda uma imagem do momento em Imagens\\Achievement Watcher Next.",
         "Som de conquista rara, Som de conclusão a 100% e Som do progresso (modo Avançado) dão a esses avisos um som próprio. Som aleatório escolhe um som diferente de cada vez, e pode importar os seus próprios ficheiros.",
-        "Ouro, prata e bronze assinalam desbloqueios raros. Definições > Geral > Apresentação da raridade passa para o Modo troféus, que classifica todas as proezas e mostra a platina nos jogos concluídos.",
+        "Ouro, prata e bronze assinalam desbloqueios raros. Definições > Geral > Distintivos de raridade em Todas, estilo PlayStation classifica todas as proezas e mostra a platina nos jogos concluídos.",
         "Nos contadores, os Marcos de progresso mostram um aviso só em passos de 10, 25 ou 50%. Clique com o botão direito num jogo > Silenciar notificações de progresso para silenciar um jogo sem mexer nos desbloqueios.",
         "Mais dois interruptores em Definições > Notificação: as Notificações prioritárias deixam passar os desbloqueios no modo Não incomodar (Windows 11), e os Jogos do cliente Steam acrescentam o aviso do AW Next para jogos que o próprio Steam executa.",
         "A platina surge quando todas as proezas do jogo base são obtidas, sem contar as DLC, como na PlayStation. Definições > Notificação > A platina exige pode fazê-la esperar pela lista completa. Num jogo com DLC, Só platina na respetiva página oculta as proezas de que a platina não precisa."
@@ -1727,8 +1733,8 @@
         "Os troféus do shadPS4 são lidos na pasta game_data (os ficheiros TROP XML). Pode adicionar o emulador, a pasta de utilizador dele ou a própria game_data.",
         "O progresso do Xenia é lido dos ficheiros de perfil Xbox (.gpd) e segue as pastas de armazenamento definidas na configuração dele.",
         "Os troféus do KytyPS5 são lidos na pasta _Trophies, para o utilizador com que o lançador executa o jogo.",
-        "Os jogos Xbox 360 recompilados para PC e as versões PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil e outros) são fontes próprias em Definições > Fonte. Se algum não aparecer, adicione a pasta dele em Definições > Pastas.",
-        "Cada consola pode ter a sua própria predefinição de pop-up e som em Definições > Notificação > Emuladores (modo Avançado). Os jogos Xbox 360 recompilados seguem a escolha do Xenia, as versões PS4 seguem a do shadPS4, e Igual à principal mantém as definições principais.",
+        "Os jogos Xbox 360 recompilados para PC e as versões PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil e outros) são fontes próprias em Definições > Consolas e ports. Se algum não aparecer, adicione a pasta dele em Definições > Pastas.",
+        "Cada consola pode ter a sua própria predefinição de pop-up e som em Definições > Notificação > Emuladores e recomp. Os jogos recompilados seguem a sua consola: as versões Xbox 360 e os perfis copiados de uma consola seguem a escolha do Xenia, as versões PS3 a do RPCS3, as versões PS4 a do shadPS4, e Igual à principal mantém as definições principais.",
         "Enquanto o RPCS3 está a correr, o atalho do overlay no jogo abre o jogo que ele está a executar, lido do registo do RPCS3."
       ],
       "controllerTitle": "Comando (gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Capturas de ecrã e videoclipes",
       "souvenirs": [
         "Definições > Notificação > Captura ao desbloquear guarda uma imagem um instante depois do pop-up, com a notificação incluída, numa subpasta por jogo. Abrir pasta leva-o até lá.",
-        "Capturas HDR (Automático) corrige as cores quando o HDR do Windows está ligado. As recordações capturam o monitor principal, por isso jogue nele.",
+        "Capturas HDR (Automático) corrige as cores quando o HDR do Windows está ligado. As recordações capturam o monitor em que o jogo está a correr.",
         "Videoclipe ao desbloquear (desligado até o ativar, mais abaixo em Definições > Notificação) guarda em memória os últimos segundos de jogo e grava um MP4 em torno de cada desbloqueio. Nada é escrito até uma proeza ser desbloqueada.",
         "Duração do clipe (10 a 30 segundos), Formato (H.264, HEVC ou AV1), Resolução, Taxa de fotogramas, Qualidade e Som (Só o jogo ou Todo o PC) podem ser alterados. O H.264 reproduz-se em todo o lado.",
         "O codificador da própria placa gráfica faz o trabalho, com bastante menos de 1% do processador. Sem um codificador H.264 por hardware, o codificador por software do Windows assume, com 1080p e 30 FPS no máximo. Um jogo muito antigo em ecrã inteiro exclusivo pode gravar fotogramas pretos."
@@ -1802,6 +1808,10 @@
         "Definições do jogo > Idioma das proezas mostra as proezas e as notificações de um jogo noutro idioma que não o do resto.",
         "Definições > Avançado > Cópia de segurança do perfil: Exportar perfil… guarda as suas definições, predefinições, temas, capas e tempo de jogo num ficheiro .awbackup, para uma reinstalação ou um PC novo. As sessões iniciadas não são guardadas."
       ]
+    },
+    "accounts": {
+      "nav": "Contas",
+      "intro": "Contas que acrescentam o que este PC não consegue ver por si só"
     },
     "whatsNew": {
       "nav": "Novidades",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Mover/deslocar"
   },
   "dialogs": {
+    "find-step-folders": "A procurar pastas de jogos",
+    "find-step-exes": "A verificar o executável de cada jogo",
+    "find-step-drives": "A pesquisar nas unidades o resto",
+    "account-refresh-now": "Atualizar agora",
+    "account-refresh-hint": "também se atualiza sozinha de 6 em 6 horas",
+    "account-linked": "Conta ligada",
+    "account-connect-link": "Ligar a conta",
     "collections": "Coleções",
     "collection-all": "Todos os jogos",
     "collection-hidden": "Ocultos",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Jogo Xbox 360 recompilado para correr nativamente em PC. As suas proezas são lidas diretamente a partir do próprio jogo.",
     "ps4-recomp-badge": "Jogo de PlayStation 4 portado para correr nativamente em PC. Os seus troféus são lidos a partir do jogo original e dos registos do próprio port.",
     "ps3-recomp-badge": "Jogo de PlayStation 3 recompilado para correr nativamente em PC. Os seus troféus são lidos a partir do jogo original e do jogo guardado do próprio port.",
+    "ps5-recomp-badge": "Jogo de PlayStation 5 convertido para correr nativamente em PC. Os seus troféus são lidos a partir do jogo original e do jogo guardado do próprio port.",
     "epic-games-achievements": "Proezas da Epic Games",
     "gog-achievements": "Proezas GOG",
     "social-club-achievements": "Proezas do Social Club",
@@ -2219,7 +2237,6 @@
     "psn-title": "Conta PlayStation",
     "psn-desc": "Opcional. Importa os seus jogos e troféus da PlayStation e mostra as taxas oficiais de troféus da PlayStation para os jogos da sua conta PSN. Um jogo de outra loja que também saiu na PlayStation mostra a sua platina real e, no modo troféus, os seus troféus reais. O token de sessão é guardado encriptado neste PC.",
     "psn-btn-hint": "abre a janela de início de sessão da Sony",
-    "psn-import-btn-hint": "obtém os seus jogos e troféus da PSN",
     "psn-connect": "Ligar conta PlayStation",
     "psn-connecting": "A abrir a janela de início de sessão da Sony…",
     "psn-connected": "Conta PlayStation ligada.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Ligado: {count} conta encontrada.",
     "psn-ftp-update-menu": "Atualizar a partir da consola",
     "psn-ftp-update-missing": "Esta lista já não está na conta da consola.",
+    "x360-ftp-title": "Importar de uma Xbox 360",
+    "x360-ftp-desc": "Para uma consola modificada (RGH ou JTAG) com o Aurora na tua rede doméstica. Copia o perfil por FTP e nunca escreve nada na consola. Ativa o servidor FTP do Aurora; a porta dele é 21, a menos que a tenhas alterado.",
+    "x360-ftp-profile-label": "Perfil",
+    "x360-ftp-profile-none": "Procura primeiro os perfis",
+    "x360-ftp-find-label": "Procurar perfis",
+    "x360-ftp-btn-label": "Importar proezas",
+    "x360-ftp-btn-hint": "copia o perfil por FTP",
+    "x360-ftp-error-login": "A consola recusou o início de sessão FTP. O predefinido do Aurora é xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Não foi encontrado nenhum perfil no disco rígido da consola.",
+    "x360-ftp-error-profile": "Esta consola tem vários perfis: escolhe o que queres importar.",
+    "x360-ftp-error-profile-gone": "Este perfil já não está na consola. Procura os perfis de novo.",
+    "x360-ftp-error-file": "O ficheiro copiado da consola não é um perfil que o AW Next consiga ler.",
+    "x360-ftp-finding": "A procurar os perfis da consola…",
+    "x360-ftp-found": "Ligado: {count} perfil encontrado.",
+    "x360-ftp-running": "A copiar o perfil da consola…",
+    "x360-ftp-source-off": "Perfil copiado. O Xenia está desativado em Fonte: ativa-o para ver estes jogos.",
+    "x360-ftp-imported": "Perfil copiado: {count} jogos com proezas.",
     "connect-playstation-account": "Ligar conta PlayStation",
     "manual-source": "Manual",
     "no-config-eligible-games": "Não foi encontrado nenhum jogo Steam por configurar sem uma correção existente.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Falha no início de sessão da Rockstar",
     "rockstar-disconnected": "Conta Rockstar Games desligada.",
     "ea-title": "Conta EA",
-    "ea-desc": "Opcional. Importa as proezas dos jogos EA da sua conta, incluindo as que a aplicação da EA não regista neste PC, como Dead Space (2023). A sua sessão é guardada cifrada neste PC.",
+    "ea-desc": "Opcional. Importa as proezas dos jogos EA da sua conta, incluindo as que a aplicação da EA não regista neste PC. A sua sessão é guardada cifrada neste PC.",
     "ea-btn-hint": "abre a janela de início de sessão da EA",
     "ea-connect": "Ligar conta EA",
     "ea-connecting": "A abrir a janela de início de sessão da EA…",
     "ea-connected": "Conta EA ligada.",
     "ea-failed": "Falha no início de sessão da EA",
     "ea-disconnected": "Conta EA desligada.",
-    "ea-import-btn-hint": "obtém os seus jogos e proezas da EA",
     "ea-importing": "A importar a biblioteca da EA…",
     "ea-import-done": "Biblioteca da EA importada: {games} jogos com proezas, {created} novos, {updated} atualizados.",
     "ea-import-failed": "A importação da EA falhou: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Conta Xbox PC",
     "xbox-desc": "Opcional. Importa a sua biblioteca Xbox PC (Game Pass e Microsoft Store): proezas, estado de desbloqueio e raridade vêm da Xbox Network e ficam em cache local. O seu token de sessão é guardado cifrado neste PC.",
     "xbox-btn-hint": "abre a janela de início de sessão da Microsoft",
-    "xbox-import-btn-label": "Importar a biblioteca Xbox PC",
-    "xbox-import-btn-hint": "obter proezas da Xbox Network",
     "xbox-reconnect": "Voltar a ligar",
     "xbox-connect": "Ligar conta Xbox",
     "theme-layer-bg": "Fundo da janela",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Desative uma biblioteca para deixar os respetivos jogos fora de todas as coleções, por exemplo um disco que mantém ligado como armazenamento. Voltam quando a ativar novamente.",
     "steam-import-owned": "Adicionar os jogos que possui",
     "steam-import-owned-help": "Apresenta toda a sua biblioteca Steam, incluindo jogos que nunca foram instalados neste PC. Uma biblioteca grande torna a primeira análise muito mais demorada. O progresso dos jogos nunca jogados neste PC é lido a partir do seu perfil Steam, pelo que os detalhes de jogos têm de ser públicos.",
-    "steam-import-needs-owned": "Disponível quando a origem Steam acima lista os jogos que possui.",
+    "steam-import-needs-owned": "Disponível quando a origem Steam em Definições > Fonte lista os jogos que possui.",
     "steam-import-family": "Adicionar os jogos partilhados consigo através da Família Steam",
     "steam-import-family-help": "Jogos que outro membro da sua Família Steam possui e partilha consigo. Têm o emblema da Família Steam.",
     "profile-stats-title": "Estatísticas da biblioteca",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Nome de utilizador",
     "retroachievements-apikey": "Chave Web API",
     "retroachievements-connect": "Ligar conta",
-    "retroachievements-import-btn-label": "Importar biblioteca",
-    "retroachievements-import-btn-hint": "obtém os teus jogos do RetroAchievements",
     "retroachievements-connecting": "A verificar a conta…",
     "retroachievements-importing": "A importar a biblioteca do RetroAchievements…",
     "retroachievements-imported": "Importação concluída: {created} adicionados, {updated} atualizados, {unchanged} inalterados, {failed} com falha.",

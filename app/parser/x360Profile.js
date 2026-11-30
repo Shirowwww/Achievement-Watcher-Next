@@ -2,8 +2,8 @@
 
 /*
   Achievements of a real Xbox 360 profile, copied off a modded console (RGH/JTAG, Aurora's FTP).
-  The profile is one STFS file named after its id, in Content\0000000000000000\<id>\FFFE07D1\00010000\
-  on the console; it holds one GPD per title played, the same XDBF files Xenia keeps loose, so each
+  The profile is one STFS file named after its id, in Hdd1:\Content\<id>\FFFE07D1\00010000\ on the
+  console; it holds one GPD per title played, the same XDBF files Xenia keeps loose, so each
   is read by xenia.js. The file is only ever read: nothing writes back to a console profile.
 */
 
@@ -33,6 +33,7 @@ const LAYOUTS = [
   ['FFFE07D1', '00010000', 'ID'],
   ['ID', 'FFFE07D1', '00010000', 'ID'],
   ['0000000000000000', 'ID', 'FFFE07D1', '00010000', 'ID'],
+  ['Content', 'ID', 'FFFE07D1', '00010000', 'ID'],
   ['Content', '0000000000000000', 'ID', 'FFFE07D1', '00010000', 'ID'],
 ];
 
@@ -165,4 +166,10 @@ async function getAchievements(data) {
   return xenia.unlocksOf(xenia.readGpd(gpdOf(data), `${data.titleId}.gpd`).list);
 }
 
-module.exports = { TYPE, SOURCE, scan, findProfiles, readProfile, getGameData, getAchievements };
+/*
+  Where x360ConsoleFtp.js keeps the profiles it imports, as <root>/<id>/<id>. The library and the
+  Watchdog read it beside the Folders list, so an import needs no folder added by hand.
+*/
+const importedRoot = (userDataPath) => path.join(userDataPath, 'consoles', 'x360');
+
+module.exports = { TYPE, SOURCE, MAX_PROFILE_BYTES, scan, findProfiles, readProfile, importedRoot, getGameData, getAchievements };

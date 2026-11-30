@@ -615,7 +615,7 @@
         "overlayDisplay": "Display",
         "overlayProgress": "Progress",
         "overlaySounds": "Sounds",
-        "overlayEmulators": "Emulators",
+        "overlayEmulators": "Emulators and recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Read EA Desktop’s local achievement log (for games outside EA’s managed folders)."
+        "description": "Games from the EA app. Installed lists the ones on this PC; Owned adds every game of your EA account."
       },
       "rockstarOfficial": {
-        "description": "Games installed with the Rockstar Games Launcher, with their achievement list. Connect your Rockstar Games account in the Rockstar Games account card further down to see which ones you unlocked."
+        "description": "Games installed with the Rockstar Games Launcher, with their achievement list. Connect your Rockstar Games account in Settings > Accounts to see which ones you unlocked."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC games (Game Pass / Microsoft Store). Connect your account in the Xbox PC account card further down, then import to see unlocks and rarity.",
+        "description": "Xbox PC games (Game Pass / Microsoft Store). Connect your account in Settings > Accounts to see unlocks and rarity; the library follows it on its own. Owned + consoles also adds the games you played on an Xbox 360, One or Series.",
         "value": {
           "none": "None",
           "installed": "Installed",
-          "owned": "Owned"
+          "owned": "Owned",
+          "consoles": "Owned + consoles"
         }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4 emulator"
       },
       "kytyps5": {
-        "description": "PlayStation 5 emulator"
+        "description": "PlayStation 5 emulator (ASTRO's PLAYROOM and other PS5 games)"
       },
       "ps4recomp": {
         "description": "PC ports of PlayStation 4 games (Bloodborne, Uncharted, God of War III, MediEvil): add the port's folder in Folders"
       },
       "ps3recomp": {
         "description": "PC ports of PlayStation 3 games built with PS3Recomp: add the port's folder in Folders"
+      },
+      "ps5recomp": {
+        "description": "PC ports of PlayStation 5 games built with AnyPS5, such as Astro's Playroom or Astro Bot. Smart find spots them, or add the port's folder in Folders."
       },
       "x360recomp": {
         "description": "PC recompilations of Xbox 360 games (ReXGlue ports): found in Documents, or add the port's folder in Folders"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE, through XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Emulator games from your RetroAchievements account. Connect it in the account card further down; new unlocks are announced while an emulator is running."
+        "description": "Emulator games from your RetroAchievements account. Connect it in Settings > Accounts; new unlocks are announced while an emulator is running."
       },
       "psnLibrary": {
-        "description": "Games and trophies imported from your PlayStation account. Connect it in the account card below, then import the library."
+        "description": "Games and trophies from your PlayStation account. Connect it in Settings > Accounts; the library follows it on its own."
       },
       "markerpatch": {
         "name": "Game fixes and ports",
-        "description": "Games patched or ported to PC by the community, with achievements of their own: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), and recompiled ports such as Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered and SMS Launcher, found on their own or through Quiver Launcher."
+        "description": "Community patches and PC ports that keep their own achievements, such as Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) or Link's Awakening DX HD. Found on their own."
       },
       "pcports": {
         "description": "PC ports with their own achievements: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered and SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Official platforms",
       "groupMemory": "Library memory",
-      "groupConsoles": "Consoles and retro",
+      "groupConsoles": "Emulators",
+      "groupRecomp": "Recompiled ports (recomp)",
       "groupPorts": "PC ports and game fixes"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games and Xbox PC each offer None, Installed or Owned in Settings > Sources. Owned lists the whole library of a connected account, installed or not.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC and EA Desktop each have their own switch in Settings > Sources. EA Desktop only covers games outside EA’s managed folders.",
         "Owned Steam games count as installed only when Steam’s registry confirms it.",
-        "Steam unlocks are read from the stats Steam keeps on this PC, so a private profile works. Connecting an account is optional: it adds games played on another PC and Steam Family games.",
+        "Steam unlocks are read from the stats Steam keeps on this PC, so a private profile works. Connecting an account in Settings > Accounts is optional: it adds games played on another PC and Steam Family games.",
+        "Settings > Accounts gathers every sign-in: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games and RetroAchievements. Each library follows its account on its own, every 6 hours and after each start; Refresh now fetches it at once.",
         "A game saved somewhere unusual: add its folder in Settings > Folders. Choose the folder that directly holds the saves, the AppID folders or the emulator configuration, or a library folder that holds many games.",
-        "RetroAchievements: switch the source on, enter your username and Web API key, then press Import library. Unlocks come from your account, so keep RetroAchievements on in the emulator.",
+        "RetroAchievements: switch the source on, then enter your username and Web API key in Settings > Accounts. Your games come in on their own. Unlocks come from your account, so keep RetroAchievements on in the emulator.",
         "In Simple mode a few rarely used source rows stay hidden while they are unused. They come back as soon as they matter, and Advanced always lists them all.",
-        "PlayStation trophies show their grade and the share of players who have them. The rates come from Exophase; connect a PlayStation account in Settings > Sources to get Sony's own figures for the games on that account.",
-        "With a PlayStation account connected, Import library brings your PlayStation games and trophies, refreshed every three days, and the field under it adds a game you do not own. A game from another store that also came out on PlayStation shows its real platinum, and in trophy mode its real grades and DLC groups.",
+        "PlayStation trophies show their grade and the share of players who have them. The rates come from Exophase; connect a PlayStation account in Settings > Accounts to get Sony's own figures for the games on that account.",
+        "With a PlayStation account connected, your PlayStation games and trophies come in on their own, and the field under the account adds a game you do not own. A game from another store that also came out on PlayStation shows its real platinum, and in trophy mode its real grades and DLC groups.",
         "Games added to Steam with LuaTools or SteamTools show their achievements from Steam’s own stats, whatever the Steam setting above."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Open a game’s tools button (top right of its tile) and go to its notification settings to give that one game its own preset, position, sound or scale.",
         "Screenshot on unlock keeps a picture of the moment in Pictures\\Achievement Watcher Next.",
         "Rare achievement sound, 100% completion sound and Progress sound (Advanced mode) give those popups a sound of their own. Random picks a different sound each time, and you can import your own files.",
-        "Gold, silver and bronze mark rare unlocks. Settings > General > Rarity display switches to Trophy mode, which grades every achievement and shows platinum on finished games.",
+        "Gold, silver and bronze mark rare unlocks. Settings > General > Rarity badges set to All, PlayStation style grades every achievement and shows platinum on finished games.",
         "For counters, Progress milestones shows a popup only at 10, 25 or 50% steps. Right-click a game > Mute progress notifications silences one game without touching its unlocks.",
         "Two more switches in Settings > Notification: Priority notifications lets unlocks through Do Not Disturb (Windows 11), and Steam client games adds AW Next’s popup for games Steam itself runs.",
         "The platinum comes once every base-game achievement is earned, DLC aside, as on PlayStation. Settings > Notification > Platinum requires can make it wait for the whole list. In a game with DLC, Platinum only on its page hides the achievements the platinum does not need."
@@ -1727,8 +1733,8 @@
         "shadPS4 trophies are read from its game_data folder (the TROP XML files). You can add the emulator, its user folder or game_data itself.",
         "Xenia progress is read from the Xbox profile files (.gpd) and follows the storage folders set in its config.",
         "KytyPS5 trophies are read from its _Trophies folder, for the user the launcher runs the game as.",
-        "Xbox 360 games recompiled for PC and PS4 ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil and others) are their own sources in Settings > Sources. If one does not show up, add its folder in Settings > Folders.",
-        "Each console can have its own popup preset and sound in Settings > Notification > Emulators (Advanced mode). Recompiled Xbox 360 games follow Xenia’s choice, PS4 ports follow shadPS4’s, and Same as main keeps the main settings.",
+        "Xbox 360 games recompiled for PC and PS4 ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil and others) are their own sources in Settings > Consoles & ports. If one does not show up, add its folder in Settings > Folders.",
+        "Each console can have its own popup preset and sound in Settings > Notification > Emulators and recomp. Recompiled games follow their console: Xbox 360 ports and profiles copied off a console follow Xenia’s choice, PS3 ports RPCS3’s and PS4 ports shadPS4’s, and Same as main keeps the main settings.",
         "While RPCS3 runs, the overlay shortcut opens the game it is running, read from RPCS3’s log."
       ],
       "controllerTitle": "Controller (gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Screenshots & video clips",
       "souvenirs": [
         "Settings > Notification > Screenshot on unlock saves a picture a moment after the popup, notification included, in one subfolder per game. Open folder takes you there.",
-        "HDR screenshots (Automatic) corrects the colours when Windows HDR is on. Souvenirs capture the primary monitor, so play on it.",
+        "HDR screenshots (Automatic) corrects the colours when Windows HDR is on. Souvenirs capture the monitor the game is on.",
         "Video clip on unlock (off until you turn it on, further down Settings > Notification) keeps the last seconds of play in memory and saves an MP4 around each unlock. Nothing is written until an achievement unlocks.",
         "Clip length (10 to 30 seconds), Format (H.264, HEVC or AV1), Resolution, Frame rate, Quality and Sound (Game only or Whole PC) can all be changed. H.264 plays everywhere.",
         "The graphics card’s own encoder does the work, with well under 1% of the processor. Without a hardware H.264 encoder, Windows’ software encoder takes over at 1080p and 30 FPS at most. A very old game in exclusive fullscreen may record black frames."
@@ -1802,6 +1808,10 @@
         "Game settings > Achievement language shows one game’s achievements and notifications in another language than the rest.",
         "Settings > Advanced > Profile backup: Export profile… saves your settings, presets, themes, covers and playtime in one .awbackup file for a reinstall or a new PC. Sign-ins are not saved."
       ]
+    },
+    "accounts": {
+      "nav": "Accounts",
+      "intro": "Accounts that add what this PC cannot see on its own"
     },
     "whatsNew": {
       "nav": "What's new",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Move/scroll"
   },
   "dialogs": {
+    "find-step-folders": "Looking for game folders",
+    "find-step-exes": "Checking each game’s executable",
+    "find-step-drives": "Searching the drives for the rest",
+    "account-refresh-now": "Refresh now",
+    "account-refresh-hint": "also updates on its own every 6 hours",
+    "account-linked": "Account connected",
+    "account-connect-link": "Connect the account",
     "collections": "Collections",
     "collection-all": "All games",
     "collection-hidden": "Hidden",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Xbox 360 game recompiled to run natively on PC. Its achievements are read from the game itself.",
     "ps4-recomp-badge": "PlayStation 4 game ported to run natively on PC. Its trophies are read from the original game and the port's own logs.",
     "ps3-recomp-badge": "PlayStation 3 game recompiled to run natively on PC. Its trophies are read from the original game and the port's own save.",
+    "ps5-recomp-badge": "PlayStation 5 game converted to run natively on PC. Its trophies are read from the original game and the port's own save.",
     "epic-games-achievements": "Epic Games achievements",
     "gog-achievements": "GOG achievements",
     "social-club-achievements": "Social Club achievements",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation account",
     "psn-desc": "Optional. Imports your PlayStation games and trophies, and shows PlayStation's own trophy rates for the games on your PSN account. A game from another store that also came out on PlayStation shows its real platinum, and in trophy mode its real trophies. Your session token is stored encrypted on this PC.",
     "psn-btn-hint": "opens the Sony sign-in window",
-    "psn-import-btn-hint": "fetch your games and trophies from PSN",
     "psn-connect": "Connect PlayStation account",
     "psn-connecting": "Opening the Sony sign-in window…",
     "psn-connected": "PlayStation account connected.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Connected: {count} account found.",
     "psn-ftp-update-menu": "Update from the console",
     "psn-ftp-update-missing": "This list is no longer on the console account.",
+    "x360-ftp-title": "Import from an Xbox 360",
+    "x360-ftp-desc": "For a modded console (RGH or JTAG) running Aurora on your home network. Copies the profile over FTP and never writes anything to the console. Turn on Aurora's FTP server; its port is 21 unless you changed it.",
+    "x360-ftp-profile-label": "Profile",
+    "x360-ftp-profile-none": "Find the profiles first",
+    "x360-ftp-find-label": "Find profiles",
+    "x360-ftp-btn-label": "Import achievements",
+    "x360-ftp-btn-hint": "copies the profile over FTP",
+    "x360-ftp-error-login": "The console refused the FTP login. Aurora’s default is xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "No profile was found on the console’s hard drive.",
+    "x360-ftp-error-profile": "This console has several profiles: choose the one to import.",
+    "x360-ftp-error-profile-gone": "This profile is no longer on the console. Find the profiles again.",
+    "x360-ftp-error-file": "The file copied from the console is not a profile AW Next can read.",
+    "x360-ftp-finding": "Looking for the profiles of the console…",
+    "x360-ftp-found": "Connected: {count} profile found.",
+    "x360-ftp-running": "Copying the profile from the console…",
+    "x360-ftp-source-off": "Profile copied. Xenia is off in Sources: turn it on to see these games.",
+    "x360-ftp-imported": "Profile copied: {count} games with achievements.",
     "connect-playstation-account": "Connect PlayStation account",
     "manual-source": "Manual",
     "no-config-eligible-games": "No unconfigured Steam game without an existing fix was found.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Rockstar sign-in failed",
     "rockstar-disconnected": "Rockstar Games account disconnected.",
     "ea-title": "EA account",
-    "ea-desc": "Optional. Imports the achievements of the EA games on your account, the ones the EA app does not record on this PC included, such as Dead Space (2023). Your session is stored encrypted on this PC.",
+    "ea-desc": "Optional. Imports the achievements of the EA games on your account, the ones the EA app does not record on this PC included. Your session is stored encrypted on this PC.",
     "ea-btn-hint": "opens the EA sign-in window",
     "ea-connect": "Connect EA account",
     "ea-connecting": "Opening the EA sign-in window…",
     "ea-connected": "EA account connected.",
     "ea-failed": "EA sign-in failed",
     "ea-disconnected": "EA account disconnected.",
-    "ea-import-btn-hint": "fetch your games and achievements from EA",
     "ea-importing": "Importing the EA library…",
     "ea-import-done": "EA library imported: {games} games with achievements, {created} new, {updated} updated.",
     "ea-import-failed": "The EA import failed: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC account",
     "xbox-desc": "Optional. Imports your Xbox PC library (Game Pass and Microsoft Store): achievements, unlock state and rarity come from Xbox Network and are cached locally. Your session token is stored encrypted on this PC.",
     "xbox-btn-hint": "opens the Microsoft sign-in window",
-    "xbox-import-btn-label": "Import Xbox PC library",
-    "xbox-import-btn-hint": "fetch achievements from Xbox Network",
     "xbox-reconnect": "Reconnect",
     "xbox-connect": "Connect Xbox account",
     "theme-layer-bg": "Window background",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Switch a library off to leave its games out of every collection, for example a drive you keep connected as storage. They come back when you switch it on again.",
     "steam-import-owned": "Add the games you own",
     "steam-import-owned-help": "Lists your whole Steam library, including games that were never installed on this PC. A large library makes the first scan much longer. Progress of games never played on this PC is read from your Steam profile, so its game details must be public.",
-    "steam-import-needs-owned": "Available when the Steam source above lists the games you own.",
+    "steam-import-needs-owned": "Available when the Steam source in Settings > Sources lists the games you own.",
     "steam-import-family": "Add the games shared with you through Steam Family",
     "steam-import-family-help": "Games another member of your Steam Family owns and shares with you. They carry the Steam Family badge.",
     "profile-stats-title": "Library stats",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Username",
     "retroachievements-apikey": "Web API key",
     "retroachievements-connect": "Connect account",
-    "retroachievements-import-btn-label": "Import library",
-    "retroachievements-import-btn-hint": "fetch your games from RetroAchievements",
     "retroachievements-connecting": "Checking the account…",
     "retroachievements-importing": "Importing the RetroAchievements library…",
     "retroachievements-imported": "Import complete: {created} added, {updated} updated, {unchanged} unchanged, {failed} failed.",

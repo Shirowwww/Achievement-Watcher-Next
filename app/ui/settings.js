@@ -1470,9 +1470,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             })
             .catch((err) => debug.log(`custom theme restore failed: ${err}`));
         }
-        // Games were un-blacklisted while Settings was open: refresh the library once, now.
-        if (window.__awBlacklistDirty) {
+        // Games were un-blacklisted, or Smart Find kept new folders, while Settings was open: refresh once, now.
+        if (window.__awBlacklistDirty || window.__awFoldersFound) {
           window.__awBlacklistDirty = false;
+          window.__awFoldersFound = false;
           app.onStart();
         }
       });
@@ -1687,8 +1688,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             paying that for a theme colour is what made every OK feel like a reload.
           */
           const after = libraryRefresh.signature({ config: app.config, userDirs: userDirList, libraryDirs: libraryDirList });
-          const rescan = libraryRefresh.needsRescan(librarySnapshotOnOpen, after) || window.__awBlacklistDirty === true;
+          const rescan = libraryRefresh.needsRescan(librarySnapshotOnOpen, after) || window.__awBlacklistDirty === true || window.__awFoldersFound === true;
           window.__awBlacklistDirty = false;
+          window.__awFoldersFound = false;
           animateSettingsClose(() => {
             self.css('pointer-events', 'initial');
             if (rescan) resetUI();
@@ -2020,13 +2022,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         $('#ea-connect-desc').text(
           t(
             'ea-desc',
-            'Optional. Imports the achievements of the EA games on your account, the ones the EA app does not record on this PC included, such as Dead Space (2023). Your session is stored encrypted on this PC.',
-            'Optionnel. Importe les succès des jeux EA de ton compte, y compris ceux que l’application EA n’enregistre pas sur ce PC, comme Dead Space (2023). Ta session est stockée chiffrée sur ce PC.'
+            'Optional. Imports the achievements of the EA games on your account, the ones the EA app does not record on this PC included. Your session is stored encrypted on this PC.',
+            'Optionnel. Importe les succès des jeux EA de ton compte, y compris ceux que l’application EA n’enregistre pas sur ce PC. Ta session est stockée chiffrée sur ce PC.'
           )
         );
         $('#ea-connect-btn-hint').text(t('ea-btn-hint', 'opens the EA sign-in window', 'ouvre la fenêtre de connexion EA'));
-        $('#ea-import-btn-label').text(t('retroachievements-import-btn-label', 'Import library', 'Importer la bibliothèque'));
-        $('#ea-import-btn-hint').text(t('ea-import-btn-hint', 'fetch your games and achievements from EA', 'récupère tes jeux et succès depuis EA'));
+        $('#ea-import-btn-label').text(t('account-refresh-now', 'Refresh now', 'Actualiser maintenant'));
+        $('#ea-import-btn-hint').text(t('account-refresh-hint', 'also updates on its own every 6 hours', 'se met aussi à jour seul toutes les 6 h'));
         $('#ea-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
         $('#ea-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
         if (lastStatus) repaintAccountState(status, () => paintStatus(lastStatus));
@@ -2360,8 +2362,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           )
         );
         $('#xbox-connect-btn-hint').text(t('xbox-btn-hint', 'opens the Microsoft sign-in window', 'ouvre la fenêtre de connexion Microsoft'));
-        $('#xbox-import-btn-label').text(t('xbox-import-btn-label', 'Import Xbox PC library', 'Importer la bibliothèque Xbox PC'));
-        $('#xbox-import-btn-hint').text(t('xbox-import-btn-hint', 'fetch achievements from Xbox Network', 'récupère les succès depuis Xbox Network'));
+        $('#xbox-import-btn-label').text(t('account-refresh-now', 'Refresh now', 'Actualiser maintenant'));
+        $('#xbox-import-btn-hint').text(t('account-refresh-hint', 'also updates on its own every 6 hours', 'se met aussi à jour seul toutes les 6 h'));
         $('#xbox-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
         $('#xbox-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
         // Same as the Epic card: the state-dependent labels follow a language change too.
@@ -2400,8 +2402,12 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         setStatus(T().connecting, 'running');
         try {
           const res = (await ipcRenderer.invoke('xbox-pc:login')) || {};
-          if (res.ok) setStatus(T().connected, 'success');
-          else if (res.error === 'window-closed') setStatus(T().cancelled, 'error');
+          if (res.ok) {
+            setStatus(T().connected, 'success');
+            // The library follows the account from now on; the first import starts at once.
+            await refresh();
+            importBtn.trigger('click');
+          } else if (res.error === 'window-closed') setStatus(T().cancelled, 'error');
           else setStatus(`${T().failed}${res.error ? ': ' + res.error : ''}`, 'error');
         } catch (err) {
           setStatus(`${T().failed}: ${err.message || err}`, 'error');
@@ -2430,6 +2436,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         }
       });
 
+      // The background refresh found new or changed games.
+      ipcRenderer.on('xbox-pc:library-changed', () => app.onStart());
       ipcRenderer.on('xbox-pc:import-progress', (_event, p) => {
         if (p && p.detail) setStatus(`${T().importing} ${p.current}/${p.total} - ${p.detail}`, 'running');
       });
@@ -2475,10 +2483,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         $('#retroachievements-username-label').text(t('retroachievements-username', 'Username', 'Nom d’utilisateur'));
         $('#retroachievements-apikey-label').text(t('retroachievements-apikey', 'Web API key', 'Clé Web API'));
         $('#retroachievements-connect-btn-label').text(t('retroachievements-connect', 'Connect account', 'Connecter le compte'));
-        $('#retroachievements-import-btn-label').text(t('retroachievements-import-btn-label', 'Import library', 'Importer la bibliothèque'));
-        $('#retroachievements-import-btn-hint').text(
-          t('retroachievements-import-btn-hint', 'fetch your games from RetroAchievements', 'récupère tes jeux depuis RetroAchievements')
-        );
+        $('#retroachievements-import-btn-label').text(t('account-refresh-now', 'Refresh now', 'Actualiser maintenant'));
+        $('#retroachievements-import-btn-hint').text(t('account-refresh-hint', 'also updates on its own every 6 hours', 'se met aussi à jour seul toutes les 6 h'));
         $('#retroachievements-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
         $('#retroachievements-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
         // Same as the Epic card: the "Connected as" line follows a language change too.
@@ -2567,6 +2573,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         if (!importBtn.hasClass('disabled')) runImport();
       });
 
+      ipcRenderer.on('retroachievements:library-changed', () => app.onStart());
       ipcRenderer.on('retroachievements:import-progress', (_event, p) => {
         if (p && p.rateLimitedMs) {
           setStatus(
@@ -2622,8 +2629,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           )
         );
         $('#psn-connect-btn-hint').text(t('psn-btn-hint', 'opens the Sony sign-in window', 'ouvre la fenêtre de connexion Sony'));
-        $('#psn-import-btn-label').text(t('retroachievements-import-btn-label', 'Import library', 'Importer la bibliothèque'));
-        $('#psn-import-btn-hint').text(t('psn-import-btn-hint', 'fetch your games and trophies from PSN', 'récupère tes jeux et trophées depuis le PSN'));
+        $('#psn-import-btn-label').text(t('account-refresh-now', 'Refresh now', 'Actualiser maintenant'));
+        $('#psn-import-btn-hint').text(t('account-refresh-hint', 'also updates on its own every 6 hours', 'se met aussi à jour seul toutes les 6 h'));
         $('#psn-add-label').text(t('psn-add-label', 'Add a PlayStation game you do not own', 'Ajouter un jeu PlayStation que tu n’as pas'));
         $('#psn-add-search').attr('placeholder', t('manual-game-name', 'Game name', 'Nom du jeu'));
         $('#psn-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
@@ -2927,6 +2934,137 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
       button.off('click').on('click', function () {
         if (!button.hasClass('disabled')) withButtons(runConsoleImport);
+      });
+      findButton.off('click').on('click', function () {
+        if (!findButton.hasClass('disabled')) withButtons(findProfiles);
+      });
+    })();
+
+    // Xbox 360 console card (Consoles & ports): a profile copied off a modded console over Aurora's FTP.
+    (function () {
+      const status = $('#x360-ftp-status');
+      const button = $('#x360-ftp-btn');
+      const findButton = $('#x360-ftp-find-btn');
+      const buttons = button.add(findButton);
+      const profileSelect = $('#x360-ftp-profile');
+      const setStatus = (text, cls = '') => status.removeClass('success error running').addClass(cls).text(text || '');
+      const { psnConsoleErrorText } = require(path.join(appPath, 'util/psnMessages.js'));
+
+      registerLocaleRefresh(function applyX360ConsoleLabels() {
+        $('#x360-ftp-title').text(t('x360-ftp-title', 'Import from an Xbox 360', 'Importer depuis une Xbox 360'));
+        $('#x360-ftp-desc').text(
+          t(
+            'x360-ftp-desc',
+            "For a modded console (RGH or JTAG) running Aurora on your home network. Copies the profile over FTP and never writes anything to the console. Turn on Aurora's FTP server; its port is 21 unless you changed it.",
+            'Pour une console modifiée (RGH ou JTAG) avec Aurora sur ton réseau local. Copie le profil en FTP et n’écrit rien sur la console. Active le serveur FTP d’Aurora ; son port est 21, sauf si tu l’as changé.'
+          )
+        );
+        $('#x360-ftp-host-label').text(t('psn-ftp-host-label', 'Console IP address', 'Adresse IP de la console'));
+        $('#x360-ftp-port-label').text(t('psn-ftp-port-label', 'FTP port', 'Port FTP'));
+        $('#x360-ftp-profile-label').text(t('x360-ftp-profile-label', 'Profile', 'Profil'));
+        $('#x360-ftp-profile-none').text(t('x360-ftp-profile-none', 'Find the profiles first', 'Recherche d’abord les profils'));
+        $('#x360-ftp-find-label').text(t('x360-ftp-find-label', 'Find profiles', 'Trouver les profils'));
+        $('#x360-ftp-find-hint').text(t('psn-ftp-find-hint', 'tests the connection', 'teste la connexion'));
+        $('#x360-ftp-btn-label').text(t('x360-ftp-btn-label', 'Import achievements', 'Importer les succès'));
+        $('#x360-ftp-btn-hint').text(t('x360-ftp-btn-hint', 'copies the profile over FTP', 'copie le profil en FTP'));
+      });
+
+      // Codes of parser/x360ConsoleFtp.js; the connection ones read the same as for a PlayStation.
+      function errorText(code) {
+        switch (code) {
+          case 'ftp-login-refused':
+            return t('x360-ftp-error-login', 'The console refused the FTP login. Aurora’s default is xboxftp / xboxftp.', 'La console a refusé la connexion FTP. Par défaut, Aurora utilise xboxftp / xboxftp.');
+          case 'ftp-nothing-found':
+            return t('x360-ftp-error-nothing', 'No profile was found on the console’s hard drive.', 'Aucun profil trouvé sur le disque dur de la console.');
+          case 'ftp-profile-needed':
+            return t('x360-ftp-error-profile', 'This console has several profiles: choose the one to import.', 'Cette console a plusieurs profils : choisis celui à importer.');
+          case 'ftp-profile-missing':
+            return t('x360-ftp-error-profile-gone', 'This profile is no longer on the console. Find the profiles again.', 'Ce profil n’est plus sur la console. Recherche à nouveau les profils.');
+          case 'ftp-not-a-profile':
+          case 'ftp-too-large':
+            return t('x360-ftp-error-file', 'The file copied from the console is not a profile AW Next can read.', 'Le fichier copié depuis la console n’est pas un profil lisible par AW Next.');
+          default:
+            return psnConsoleErrorText(code);
+        }
+      }
+
+      const connection = () => ({
+        host: String($('#x360-ftp-host').val() || '').trim(),
+        port: String($('#x360-ftp-port').val() || '').trim(),
+      });
+
+      // The names come from profile files: set as text, never as markup.
+      function showProfiles(profiles, chosen = '') {
+        profileSelect.find('option:not(#x360-ftp-profile-none)').remove();
+        for (const profile of profiles) profileSelect.append($('<option>').val(profile.id).text(profile.name ? `${profile.name} (${profile.id})` : profile.id));
+        $('#x360-ftp-profile-none').prop('hidden', profiles.length > 0);
+        profileSelect.prop('disabled', profiles.length === 0).val(profiles.length ? chosen || profiles[0].id : '');
+      }
+
+      async function withButtons(work) {
+        buttons.addClass('disabled').css('pointer-events', 'none');
+        try {
+          await work();
+        } catch (err) {
+          setStatus(errorText(err.message || String(err)), 'error');
+        } finally {
+          buttons.removeClass('disabled').css('pointer-events', '');
+        }
+      }
+
+      // Fills the profile list; true when there is exactly one profile.
+      async function findProfiles() {
+        setStatus(t('x360-ftp-finding', 'Looking for the profiles of the console…', 'Recherche des profils de la console…'), 'running');
+        const res = (await ipcRenderer.invoke('x360:console-profiles', connection())) || {};
+        if (!res.ok) {
+          setStatus(errorText(res.error), 'error');
+          return false;
+        }
+        const { profiles, port } = res.result;
+        showProfiles(profiles);
+        if (!$('#x360-ftp-port').val()) $('#x360-ftp-port').val(String(port));
+        if (profiles.length > 1) {
+          setStatus(errorText('ftp-profile-needed'), 'success');
+          return false;
+        }
+        setStatus(t('x360-ftp-found', 'Connected: {count} profile found.', 'Connecté : {count} profil trouvé.', { count: profiles.length }), 'success');
+        return true;
+      }
+
+      async function runImport() {
+        if (!profileSelect.val() && !(await findProfiles())) return;
+        setStatus(t('x360-ftp-running', 'Copying the profile from the console…', 'Copie du profil depuis la console…'), 'running');
+        const res = (await ipcRenderer.invoke('x360:console-import', { ...connection(), profile: String(profileSelect.val() || '') })) || {};
+        if (!res.ok) {
+          setStatus(errorText(res.error), 'error');
+          return;
+        }
+        const { titles, unchanged } = res.result;
+        if ($('#option_xenia').val() === 'false') {
+          setStatus(t('x360-ftp-source-off', 'Profile copied. Xenia is off in Sources: turn it on to see these games.', 'Profil copié. Xenia est désactivé dans les sources : active-le pour voir ces jeux.'), 'success');
+        } else {
+          setStatus(t('x360-ftp-imported', 'Profile copied: {count} games with achievements.', 'Profil copié : {count} jeux avec des succès.', { count: titles }), 'success');
+        }
+        if (!unchanged) app.onStart();
+      }
+
+      // Another console or address: the profiles found are not its own.
+      $('#x360-ftp-host, #x360-ftp-port').on('change', () => showProfiles([]));
+
+      // The last console imported from fills the card, so an update needs no typing.
+      ipcRenderer
+        .invoke('x360:console-saved')
+        .then((last) => {
+          if (!last || !last.host || $('#x360-ftp-host').val()) return;
+          $('#x360-ftp-host').val(last.host);
+          $('#x360-ftp-port').val(last.port || '');
+          const known = Array.isArray(last.profiles) ? last.profiles.filter((p) => p && typeof p.id === 'string') : [];
+          if (last.profile) showProfiles(known.some((p) => p.id === last.profile) ? known : [{ id: last.profile, name: '' }], last.profile);
+        })
+        .catch((err) => debug.log(`[x360-ftp] saved console not read: ${err.message || err}`));
+
+      button.off('click').on('click', function () {
+        if (!button.hasClass('disabled')) withButtons(runImport);
       });
       findButton.off('click').on('click', function () {
         if (!findButton.hasClass('disabled')) withButtons(findProfiles);
@@ -4036,6 +4174,66 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       }
     }
 
+    /*
+      Each official platform in Sources says whether its account is connected, with a way to the
+      Accounts tab. It reads the Connected badge of the account card, so the cards stay the one
+      place that asks the main process.
+    */
+    const SOURCE_ACCOUNTS = { legitSteam: 'steam', epicOfficial: 'epic', ea: 'ea', rockstarOfficial: 'rockstar', xboxPc: 'xbox', psnLibrary: 'psn' };
+
+    function paintSourceAccountLink(option, account) {
+      const row = $(`#option_${option}`).closest('li');
+      if (!row.length) return;
+      let link = row.find('.source-account-link');
+      if (!link.length) {
+        link = $('<button type="button" class="source-account-link"><i aria-hidden="true"></i><span></span></button>');
+        link.on('click', (event) => {
+          event.stopPropagation();
+          $('#settingNav li[data-view="accounts"]').trigger('click');
+          document.getElementById(`${account}-connect`)?.scrollIntoView({ block: 'start' });
+        });
+        // Its own line under the description, so the name and its shield never wrap around it.
+        row.append(link);
+      }
+      const connected = $(`#${account}-connect-badge`).css('display') !== 'none';
+      link.toggleClass('is-connected', connected);
+      link.find('i').attr('class', connected ? 'fas fa-user-check' : 'fas fa-user-plus');
+      link.find('span').text(connected ? t('account-linked', 'Account connected', 'Compte connecté') : t('account-connect-link', 'Connect the account', 'Connecter le compte'));
+    }
+
+    // Once a wheel scroll in Settings stops under a still pointer, ask for a real move to the same spot
+    // so the row now under it lights up (see refresh-hover in init.js).
+    const HOVER_SETTLE_MS = 90;
+    function initHoverAfterScroll() {
+      let pointer = null;
+      let timer = null;
+      const settings = document.getElementById('settings');
+      if (!settings || settings.dataset.hoverAfterScroll) return;
+      settings.dataset.hoverAfterScroll = '1';
+      settings.addEventListener('mousemove', (event) => (pointer = { x: event.clientX, y: event.clientY }), { passive: true });
+      settings.addEventListener('mouseleave', () => (pointer = null), { passive: true });
+      settings.addEventListener(
+        'scroll',
+        () => {
+          if (!pointer) return;
+          clearTimeout(timer);
+          timer = setTimeout(() => pointer && ipcRenderer.send('refresh-hover', pointer), HOVER_SETTLE_MS);
+        },
+        { capture: true, passive: true }
+      );
+    }
+
+    function initSourceAccountLinks() {
+      const paintAll = () => Object.entries(SOURCE_ACCOUNTS).forEach(([option, account]) => paintSourceAccountLink(option, account));
+      const observer = new MutationObserver(paintAll);
+      for (const account of new Set(Object.values(SOURCE_ACCOUNTS))) {
+        const badge = document.getElementById(`${account}-connect-badge`);
+        if (badge) observer.observe(badge, { attributes: true, attributeFilter: ['style'] });
+      }
+      registerLocaleRefresh(paintAll);
+      paintAll();
+    }
+
     function initCollapsibleSections() {
       const collapsed = readCollapsedSections();
       $('#settings .box section.content[data-view]').each(function () {
@@ -4068,6 +4266,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     }
 
     initCollapsibleSections();
+    initSourceAccountLinks();
+    initHoverAfterScroll();
 
     $('#settings').on('click', '.settings-section-header', function () {
       toggleSection($(this).closest('.settings-section'));
@@ -4402,7 +4602,31 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           populateLibraryDirList({ ...entry, dir, origin: 'auto' });
         }
       }
-      return Math.max(0, $('#settings #dirlist > li').length + $('#settings #libdirlist > li').length - before);
+      const added = Math.max(0, $('#settings #dirlist > li').length + $('#settings #libdirlist > li').length - before);
+      // Kept at once, so a search left running while the user moves on or closes Settings is not lost.
+      if (added > 0) {
+        const found = foldersFromDom();
+        await Promise.all([userDir.save(found.userDirs), libraryDirs.save(found.libraryDirs)]);
+        if ($('#settings').is(':visible')) window.__awFoldersFound = true;
+        else app.onStart();
+      }
+      return added;
+    }
+
+    // Find all runs in three steps; the bar says which one, since the drive search gives no count.
+    function showFolderStep(step) {
+      const bar = $('#folder-action-progress');
+      if (!step) {
+        bar.prop('hidden', true);
+        return;
+      }
+      const labels = [
+        t('find-step-folders', 'Looking for game folders', 'Recherche des dossiers de jeux'),
+        t('find-step-exes', 'Checking each game’s executable', 'Vérification de l’exécutable de chaque jeu'),
+        t('find-step-drives', 'Searching the drives for the rest', 'Recherche du reste sur les disques'),
+      ];
+      bar.prop('hidden', false).attr('aria-valuenow', step).css('--step', step);
+      showFolderResult(`${labels[step - 1]} (${step}/3)…`);
     }
 
     // The result line eases in on each new message (--dur-base, --ease-out); reduced motion keeps the fade alone.
@@ -4424,8 +4648,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#wrap-dirlist .loading-overlay').show();
       showFolderResult($('#folder-action-result').attr('data-running') || '');
       try {
-        showFolderResult(await work());
+        const message = await work();
+        showFolderStep(0);
+        showFolderResult(message);
       } catch (err) {
+        showFolderStep(0);
         showFolderResult('');
         remote.dialog.showMessageBoxSync({
           type: 'error',
@@ -4446,8 +4673,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // Find all: the folders Smart Find detects, then the executable of every game that has none.
     $('#findAllExe').click(function () {
       return runFolderAction(async () => {
+        showFolderStep(1);
         const folders = await smartFindFolders();
-        const exes = await findAllGameExecutables();
+        const exes = await findAllGameExecutables(showFolderStep);
         const summary = t(
           'find-all-exe-result',
           'New folders: {folders}. Executables found: {found}. Still to choose: {missing}.',

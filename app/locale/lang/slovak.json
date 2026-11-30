@@ -615,7 +615,7 @@
         "overlayDisplay": "Zobrazenie",
         "overlayProgress": "Postup",
         "overlaySounds": "Zvuky",
-        "overlayEmulators": "Emulátory",
+        "overlayEmulators": "Emulátory a recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Číta lokálny záznam úspechov EA Desktop (pre hry mimo priečinkov spravovaných EA)."
+        "description": "Hry z aplikácie EA. Nainštalované zobrazí tie na tomto počítači; Vlastnené pridá všetky hry tvojho účtu EA."
       },
       "rockstarOfficial": {
-        "description": "Hry nainštalované cez Rockstar Games Launcher so zoznamom úspechov. Pripojte svoj účet v karte Účet Rockstar Games nižšie, aby ste videli, ktoré ste odomkli."
+        "description": "Hry nainštalované cez Rockstar Games Launcher so zoznamom úspechov. Pripojte svoj účet Rockstar Games v Nastavenia > Účty, aby ste videli, ktoré ste odomkli."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Hry Xbox PC (Game Pass / Microsoft Store). Pripojte svoj účet v karte Účet Xbox PC nižšie a potom importujte, aby ste videli odomknutia a vzácnosť.",
+        "description": "Hry Xbox PC (Game Pass / Microsoft Store). Pripojte svoj účet v Nastavenia > Účty, aby ste videli odomknutia a vzácnosť; knižnica ho sleduje sama. Vlastnené + konzoly pridá aj hry, ktoré ste hrali na Xboxe 360, One alebo Series.",
       "value": {
         "none": "Žiadne",
         "installed": "Nainštalované",
-        "owned": "Vlastnené"
+        "owned": "Vlastnené",
+        "consoles": "Vlastnené + konzoly"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "Emulátor PlayStation 4"
       },
       "kytyps5": {
-        "description": "Emulátor PlayStation 5"
+        "description": "Emulátor PlayStation 5 (ASTRO's PLAYROOM a ďalšie hry pre PS5)"
       },
       "ps4recomp": {
         "description": "PC porty hier pre PlayStation 4 (Bloodborne, Uncharted, God of War III, MediEvil): pridaj priečinok portu v sekcii Priečinky"
       },
       "ps3recomp": {
         "description": "PC porty hier pre PlayStation 3 vytvorené pomocou PS3Recomp: pridaj priečinok portu v sekcii Priečinky"
+      },
+      "ps5recomp": {
+        "description": "PC porty hier pre PlayStation 5 vytvorené pomocou AnyPS5, napríklad Astro's Playroom alebo Astro Bot. Inteligentné hľadanie ich nájde, alebo pridaj priečinok portu v sekcii Priečinky."
       },
       "x360recomp": {
         "description": "PC rekompilácie hier pre Xbox 360 (porty ReXGlue): nachádzajú sa v Dokumentoch, alebo pridaj priečinok portu v sekcii Priečinky"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE cez XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Hry z emulátorov z vášho účtu RetroAchievements. Pripojte ho v karte účtu nižšie; nové odomknutia sa oznamujú, kým beží emulátor."
+        "description": "Hry z emulátorov z vášho účtu RetroAchievements. Pripojte ho v Nastavenia > Účty; nové odomknutia sa oznamujú, kým beží emulátor."
       },
       "psnLibrary": {
-        "description": "Hry a trofeje importované z vášho účtu PlayStation. Pripojte ho v karte účtu nižšie a potom importujte knižnicu."
+        "description": "Hry a trofeje z vášho účtu PlayStation. Pripojte ho v Nastavenia > Účty; knižnica ho sleduje sama."
       },
       "markerpatch": {
         "name": "Opravy a porty hier",
-        "description": "Hry opravené alebo portované na PC komunitou, s vlastnými úspechmi: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), a rekompilované porty, napríklad Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered a SMS Launcher, ktoré nájdete samostatne alebo cez Quiver Launcher."
+        "description": "Komunitné záplaty a PC porty s vlastnými úspechmi, napríklad Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) alebo Link's Awakening DX HD. Nájdu sa samy."
       },
       "pcports": {
         "description": "PC porty s vlastnými úspechmi: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered a SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Oficiálne platformy",
       "groupMemory": "Pamäť knižnice",
-      "groupConsoles": "Konzoly a retro",
+      "groupConsoles": "Emulátory",
+      "groupRecomp": "Prekompilované porty (recomp)",
       "groupPorts": "PC porty a opravy hier"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games a Xbox PC majú v Nastavenia > Zdroj možnosti Žiadny, Nainštalované alebo Vlastnené. Vlastnené uvádza celú knižnicu pripojeného účtu, nainštalovanú aj nenainštalovanú.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC a EA Desktop majú v Nastavenia > Zdroj každý vlastný prepínač. EA Desktop pokrýva iba hry mimo priečinkov spravovaných EA.",
         "Vlastnené hry na Steame sa považujú za nainštalované len vtedy, keď to potvrdí register Steamu.",
-        "Odomknutia zo Steamu sa čítajú zo štatistík, ktoré Steam uchováva na tomto PC, takže funguje aj súkromný profil. Pripojenie účtu je voliteľné: pridáva hry hrané na inom PC a hry zo Steam Family.",
+        "Odomknutia zo Steamu sa čítajú zo štatistík, ktoré Steam uchováva na tomto PC, takže funguje aj súkromný profil. Pripojenie účtu v Nastavenia > Účty je voliteľné: pridáva hry hrané na inom PC a hry zo Steam Family.",
+        "Nastavenia > Účty zhromažďuje všetky prihlásenia: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games a RetroAchievements. Každá knižnica sleduje svoj účet sama, každých 6 hodín a po každom spustení; Obnoviť hneď ju načíta okamžite.",
         "Hra uložená na neobvyklom mieste: pridajte jej priečinok v Nastavenia > Priečinky. Vyberte priečinok, ktorý priamo obsahuje uložené pozície, priečinky AppID alebo konfiguráciu emulátora, alebo priečinok knižnice s mnohými hrami.",
-        "RetroAchievements: zapnite zdroj, zadajte používateľské meno a kľúč Web API a potom stlačte Importovať knižnicu. Odomknutia pochádzajú z vášho účtu, preto nechajte RetroAchievements v emulátore zapnuté.",
+        "RetroAchievements: zapnite zdroj, potom zadajte používateľské meno a kľúč Web API v Nastavenia > Účty. Vaše hry sa objavia samy. Odomknutia pochádzajú z vášho účtu, preto nechajte RetroAchievements v emulátore zapnuté.",
         "V režime Jednoduché sú niektoré zriedka používané riadky zdrojov skryté, kým sa nepoužívajú. Vrátia sa hneď, ako sú dôležité, a Pokročilé ich vždy zobrazuje všetky.",
-        "Trofeje PlayStation zobrazujú svoj stupeň a podiel hráčov, ktorí ich majú. Miery pochádzajú z Exophase; pripojte účet PlayStation v Nastavenia > Zdroj a získate vlastné čísla Sony pre hry na tomto účte.",
-        "S pripojeným účtom PlayStation Importovať knižnicu prinesie vaše hry a trofeje PlayStation, obnovované každé tri dni, a pole pod ním pridá hru, ktorú nevlastníte. Hra z iného obchodu, ktorá vyšla aj na PlayStatione, zobrazuje svoju skutočnú platinu a v režime trofejí svoje skutočné stupne a skupiny DLC.",
+        "Trofeje PlayStation zobrazujú svoj stupeň a podiel hráčov, ktorí ich majú. Miery pochádzajú z Exophase; pripojte účet PlayStation v Nastavenia > Účty a získate vlastné čísla Sony pre hry na tomto účte.",
+        "S pripojeným účtom PlayStation sa vaše hry a trofeje PlayStation objavia samy a pole pod účtom pridá hru, ktorú nevlastníte. Hra z iného obchodu, ktorá vyšla aj na PlayStatione, zobrazuje svoju skutočnú platinu a v režime trofejí svoje skutočné stupne a skupiny DLC.",
         "Hry pridané do Steamu cez LuaTools alebo SteamTools zobrazujú úspechy zo štatistík samotného Steamu, nech je nastavenie Steamu vyššie akékoľvek."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Otvorte tlačidlo nástrojov hry (vpravo hore na dlaždici) a prejdite do jej nastavení upozornení, aby ste tejto jednej hre dali vlastnú predvoľbu, pozíciu, zvuk alebo veľkosť.",
         "Snímok pri odomknutí uloží obrázok okamihu do Obrázky\\Achievement Watcher Next.",
         "Zvuk vzácneho úspechu, Zvuk 100 % dokončenia a Zvuk postupu (režim Pokročilé) dávajú týmto oknám vlastný zvuk. Náhodný zvuk vyberie zakaždým iný a môžete importovať vlastné súbory.",
-        "Zlato, striebro a bronz označujú vzácne odomknutia. Nastavenia > Všeobecné > Zobrazenie vzácnosti prepne na Režim trofejí, ktorý hodnotí každý úspech a pri dokončených hrách zobrazuje platinu.",
+        "Zlato, striebro a bronz označujú vzácne odomknutia. Nastavenia > Všeobecné > Odznaky vzácnosti nastavené na Všetky, štýl PlayStation ohodnotia každý úspech a pri dokončených hrách zobrazia platinu.",
         "Pri počítadlách Míľniky postupu zobrazia okno len pri krokoch 10, 25 alebo 50 %. Kliknite na hru pravým tlačidlom > Stlmiť upozornenia na postup a stlmíte jednu hru bez zásahu do jej odomknutí.",
         "V Nastavenia > Upozornenia sú ešte dva prepínače: Prioritné oznámenia prepustia odomknutia cez režim Nerušiť (Windows 11) a Hry klienta Steam pridajú okno AW Next pre hry, ktoré spúšťa samotný Steam.",
         "Platina príde, hneď ako získate všetky úspechy základnej hry, DLC bokom, rovnako ako na PlayStatione. Nastavenia > Upozornenia > Platina vyžaduje ju môže nechať čakať na celý zoznam. Pri hre s DLC skryje Iba platina na jej stránke úspechy, ktoré platina nepotrebuje."
@@ -1727,8 +1733,8 @@
         "Trofeje shadPS4 sa čítajú z jeho priečinka game_data (súbory TROP XML). Môžete pridať emulátor, jeho používateľský priečinok alebo samotný game_data.",
         "Postup Xenie sa číta zo súborov profilu Xbox (.gpd) a sleduje ukladacie priečinky nastavené v jej konfigurácii.",
         "Trofeje KytyPS5 sa čítajú z jeho priečinka _Trophies pre používateľa, pod ktorým spúšťač hru spúšťa.",
-        "Hry Xbox 360 prekompilované pre PC a porty PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil a ďalšie) sú samostatné zdroje v Nastavenia > Zdroj. Ak sa niektorá nezobrazí, pridajte jej priečinok v Nastavenia > Priečinky.",
-        "Každá konzola môže mať vlastnú predvoľbu okna a zvuk v Nastavenia > Upozornenia > Emulátory (režim Pokročilé). Prekompilované hry Xbox 360 nasledujú voľbu Xenie, porty PS4 voľbu shadPS4 a Rovnaké ako hlavné ponecháva hlavné nastavenia.",
+        "Hry Xbox 360 prekompilované pre PC a porty PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil a ďalšie) sú samostatné zdroje v Nastavenia > Konzoly a porty. Ak sa niektorá nezobrazí, pridajte jej priečinok v Nastavenia > Priečinky.",
+        "Každá konzola môže mať vlastnú predvoľbu okna a zvuk v Nastavenia > Upozornenia > Emulátory a recomp. Prekompilované hry sledujú svoju konzolu: porty Xbox 360 a profily skopírované z konzoly voľbu Xenie, porty PS3 voľbu RPCS3, porty PS4 voľbu shadPS4 a Rovnaké ako hlavné ponecháva hlavné nastavenia.",
         "Kým beží RPCS3, otvorí klávesová skratka overlayu v hre hru, ktorú RPCS3 spúšťa, zistenú z jeho logu."
       ],
       "controllerTitle": "Ovládač (gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Snímky obrazovky a videoklipy",
       "souvenirs": [
         "Nastavenia > Upozornenia > Snímok pri odomknutí uloží obrázok chvíľu po okne, vrátane oznámenia, do jedného podpriečinka na hru. Otvoriť priečinok vás tam zavedie.",
-        "Snímky HDR (Automaticky) opravujú farby, keď je zapnuté HDR vo Windows. Spomienky zachytávajú hlavný monitor, takže hrajte na ňom.",
+        "Snímky HDR (Automaticky) opravujú farby, keď je zapnuté HDR vo Windows. Spomienky zachytávajú monitor, na ktorom hra beží.",
         "Videoklip pri odomknutí (vypnuté, kým ho nezapnete, nižšie v Nastavenia > Upozornenia) drží posledné sekundy hrania v pamäti a uloží MP4 okolo každého odomknutia. Nič sa nezapíše, kým sa úspech neodomkne.",
         "Dĺžka klipu (10 až 30 sekúnd), Formát (H.264, HEVC alebo AV1), Rozlíšenie, Snímková frekvencia, Kvalita a Zvuk (Iba hra alebo Celý PC) sa dajú zmeniť. H.264 sa prehrá všade.",
         "Prácu robí vlastný enkodér grafickej karty s výrazne menej ako 1 % procesora. Bez hardvérového enkodéra H.264 prevezme prácu softvérový enkodér Windows, najviac pri 1080p a 30 FPS. Veľmi stará hra v exkluzívnom režime celej obrazovky môže nahrávať čierne snímky."
@@ -1802,6 +1808,10 @@
         "Nastavenia hry > Jazyk úspechov zobrazí úspechy a upozornenia jednej hry v inom jazyku ako ostatné.",
         "Nastavenia > Pokročilé > Záloha profilu: Exportovať profil… uloží vaše nastavenia, predvoľby, motívy, obaly a čas hrania do jedného súboru .awbackup pre preinštalovanie alebo nový PC. Prihlásenia sa neukladajú."
       ]
+    },
+    "accounts": {
+      "nav": "Účty",
+      "intro": "Účty, ktoré dopĺňajú to, čo tento počítač sám nevidí"
     },
     "whatsNew": {
       "nav": "Novinky",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Pohyb/rolovanie"
   },
   "dialogs": {
+    "find-step-folders": "Hľadanie priečinkov hier",
+    "find-step-exes": "Kontrola spustiteľného súboru každej hry",
+    "find-step-drives": "Prehľadávanie diskov kvôli zvyšku",
+    "account-refresh-now": "Obnoviť hneď",
+    "account-refresh-hint": "aktualizuje sa aj sama každých 6 hodín",
+    "account-linked": "Účet pripojený",
+    "account-connect-link": "Pripojiť účet",
     "collections": "Kolekcie",
     "collection-all": "Všetky hry",
     "collection-hidden": "Skryté",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Hra Xbox 360 rekompilovaná na natívny beh na PC. Jej úspechy sa načítavajú priamo z hry.",
     "ps4-recomp-badge": "Hra PlayStation 4 portovaná na natívny beh na PC. Jej trofeje sa načítavajú z pôvodnej hry a z vlastných logov portu.",
     "ps3-recomp-badge": "Hra PlayStation 3 prekompilovaná na natívny beh na PC. Jej trofeje sa načítavajú z pôvodnej hry a z vlastného uloženia portu.",
+    "ps5-recomp-badge": "Hra PlayStation 5 prevedená na natívny beh na PC. Jej trofeje sa načítavajú z pôvodnej hry a z vlastného uloženia portu.",
     "epic-games-achievements": "Úspechy Epic Games",
     "gog-achievements": "Úspechy GOG",
     "social-club-achievements": "Úspechy Social Club",
@@ -2219,7 +2237,6 @@
     "psn-title": "Účet PlayStation",
     "psn-desc": "Voliteľné. Importuje vaše hry a trofeje PlayStation a zobrazuje vlastné miery trofejí PlayStation pre hry na vašom účte PSN. Hra z iného obchodu, ktorá vyšla aj na PlayStatione, zobrazuje svoju skutočnú platinu a v režime trofejí svoje skutočné trofeje. Váš token relácie sa na tomto PC ukladá zašifrovaný.",
     "psn-btn-hint": "otvorí prihlasovacie okno Sony",
-    "psn-import-btn-hint": "načíta vaše hry a trofeje z PSN",
     "psn-connect": "Pripojiť účet PlayStation",
     "psn-connecting": "Otvára sa prihlasovacie okno Sony…",
     "psn-connected": "Účet PlayStation je pripojený.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Pripojené: počet nájdených účtov: {count}.",
     "psn-ftp-update-menu": "Aktualizovať z konzoly",
     "psn-ftp-update-missing": "Tento zoznam už na účte konzoly nie je.",
+    "x360-ftp-title": "Import z Xboxu 360",
+    "x360-ftp-desc": "Pre upravenú konzolu (RGH alebo JTAG) s Aurorou vo vašej domácej sieti. Profil kopíruje cez FTP a do konzoly nikdy nič nezapisuje. Zapnite FTP server Aurory; jeho port je 21, ak ste ho nezmenili.",
+    "x360-ftp-profile-label": "Profil",
+    "x360-ftp-profile-none": "Najprv vyhľadajte profily",
+    "x360-ftp-find-label": "Nájsť profily",
+    "x360-ftp-btn-label": "Importovať úspechy",
+    "x360-ftp-btn-hint": "kopíruje profil cez FTP",
+    "x360-ftp-error-login": "Konzola odmietla prihlásenie cez FTP. Predvolené údaje Aurory sú xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Na pevnom disku konzoly sa nenašiel žiadny profil.",
+    "x360-ftp-error-profile": "Táto konzola má niekoľko profilov: vyberte ten, ktorý sa má importovať.",
+    "x360-ftp-error-profile-gone": "Tento profil už na konzole nie je. Vyhľadajte profily znova.",
+    "x360-ftp-error-file": "Súbor skopírovaný z konzoly nie je profil, ktorý AW Next dokáže prečítať.",
+    "x360-ftp-finding": "Hľadanie profilov konzoly…",
+    "x360-ftp-found": "Pripojené: počet nájdených profilov: {count}.",
+    "x360-ftp-running": "Kopírovanie profilu z konzoly…",
+    "x360-ftp-source-off": "Profil bol skopírovaný. Xenia je v časti Zdroj vypnutá: zapnite ju, aby ste tieto hry videli.",
+    "x360-ftp-imported": "Profil bol skopírovaný: hier s úspechmi: {count}.",
     "connect-playstation-account": "Pripojiť účet PlayStation",
     "manual-source": "Ručne",
     "no-config-eligible-games": "Nenašla sa žiadna nenakonfigurovaná hra Steam bez existujúcej opravy.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Prihlásenie do Rockstar sa nepodarilo",
     "rockstar-disconnected": "Účet Rockstar Games odpojený.",
     "ea-title": "Účet EA",
-    "ea-desc": "Voliteľné. Importuje úspechy hier EA z vášho účtu, vrátane tých, ktoré aplikácia EA na tomto PC nezaznamenáva, napríklad Dead Space (2023). Vaša relácia je na tomto PC uložená šifrovane.",
+    "ea-desc": "Voliteľné. Importuje úspechy hier EA z vášho účtu, vrátane tých, ktoré aplikácia EA na tomto PC nezaznamenáva. Vaša relácia je na tomto PC uložená šifrovane.",
     "ea-btn-hint": "otvorí okno prihlásenia EA",
     "ea-connect": "Pripojiť účet EA",
     "ea-connecting": "Otváranie okna prihlásenia EA…",
     "ea-connected": "Účet EA pripojený.",
     "ea-failed": "Prihlásenie do EA sa nepodarilo",
     "ea-disconnected": "Účet EA odpojený.",
-    "ea-import-btn-hint": "načíta vaše hry a úspechy z EA",
     "ea-importing": "Importuje sa knižnica EA…",
     "ea-import-done": "Knižnica EA importovaná: {games} hier s úspechmi, {created} nových, {updated} aktualizovaných.",
     "ea-import-failed": "Import z EA zlyhal: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Účet Xbox PC",
     "xbox-desc": "Voliteľné. Naimportuje vašu knižnicu Xbox PC (Game Pass a Microsoft Store): úspechy, stav odomknutia a vzácnosť pochádzajú z Xbox Network a ukladajú sa lokálne. Token relácie je na tomto PC uložený šifrovane.",
     "xbox-btn-hint": "otvorí okno prihlásenia Microsoft",
-    "xbox-import-btn-label": "Importovať knižnicu Xbox PC",
-    "xbox-import-btn-hint": "získať úspechy z Xbox Network",
     "xbox-reconnect": "Znova pripojiť",
     "xbox-connect": "Pripojiť účet Xbox",
     "theme-layer-bg": "Pozadie okna",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Zakážte knižnicu, aby hry z nej neboli v žiadnej kolekcii, napríklad disk, ktorý máte pripojený ako úložisko. Po opätovnom povolení sa vrátia.",
     "steam-import-owned": "Pridať hry, ktoré vlastníte",
     "steam-import-owned-help": "Zobrazí celú vašu knižnicu Steam vrátane hier, ktoré nikdy neboli nainštalované v tomto počítači. Veľká knižnica výrazne predľži prvý sken. Postup v hrách, ktoré sa na tomto PC nikdy nehrali, sa číta z vášho profilu Steam, takže podrobnosti o hrách v ňom musia byť verejné.",
-    "steam-import-needs-owned": "Dostupné, keď zdroj Steam vyššie uvádza hry, ktoré vlastníte.",
+    "steam-import-needs-owned": "Dostupné, keď zdroj Steam v Nastavenia > Zdroj uvádza hry, ktoré vlastníte.",
     "steam-import-family": "Pridať hry zdieľané s vami cez Steam Family",
     "steam-import-family-help": "Hry, ktoré vlastní iný člen vašej Steam Family a zdieľa ich s vami. Majú odznak Steam Family.",
     "profile-stats-title": "Štatistiky knižnice",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Používateľské meno",
     "retroachievements-apikey": "Kľúč Web API",
     "retroachievements-connect": "Pripojiť účet",
-    "retroachievements-import-btn-label": "Importovať knižnicu",
-    "retroachievements-import-btn-hint": "načíta tvoje hry z RetroAchievements",
     "retroachievements-connecting": "Overujem účet…",
     "retroachievements-importing": "Importujem knižnicu RetroAchievements…",
     "retroachievements-imported": "Import dokončený: {created} pridaných, {updated} aktualizovaných, {unchanged} bez zmeny, {failed} zlyhalo.",

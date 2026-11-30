@@ -615,7 +615,7 @@
         "overlayDisplay": "Visning",
         "overlayProgress": "Fremskridt",
         "overlaySounds": "Lyde",
-        "overlayEmulators": "Emulatorer",
+        "overlayEmulators": "Emulatorer og recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Læs EA Desktops lokale præstationslog (til spil uden for EA's styrede mapper)."
+        "description": "Spil fra EA-appen. Installerede viser dem på denne PC; Ejede tilføjer alle spil på din EA-konto."
       },
       "rockstarOfficial": {
-        "description": "Spil installeret med Rockstar Games Launcher, med deres liste over præstationer. Tilslut din konto i kortet Rockstar Games-konto længere nede for at se, hvilke du har låst op."
+        "description": "Spil installeret med Rockstar Games Launcher, med deres liste over præstationer. Tilslut din Rockstar Games-konto under Indstillinger > Konti for at se, hvilke du har låst op."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC-spil (Game Pass / Microsoft Store). Tilslut din konto i kortet Xbox PC-konto længere nede, og importér derefter for at se oplåsninger og sjældenhed.",
+        "description": "Xbox PC-spil (Game Pass / Microsoft Store). Tilslut din konto under Indstillinger > Konti for at se oplåsninger og sjældenhed; biblioteket følger den af sig selv. Ejede + konsoller tilføjer også de spil, du har spillet på en Xbox 360, One eller Series.",
       "value": {
         "none": "Ingen",
         "installed": "Installerede",
-        "owned": "Ejede"
+        "owned": "Ejede",
+        "consoles": "Ejede + konsoller"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation 4-emulator"
       },
       "kytyps5": {
-        "description": "PlayStation 5-emulator"
+        "description": "PlayStation 5-emulator (ASTRO's PLAYROOM og andre PS5-spil)"
       },
       "ps4recomp": {
         "description": "Pc-porte af PlayStation 4-spil (Bloodborne, Uncharted, God of War III, MediEvil): tilføj portens mappe under Mapper"
       },
       "ps3recomp": {
         "description": "Pc-porte af PlayStation 3-spil bygget med PS3Recomp: tilføj portens mappe under Mapper"
+      },
+      "ps5recomp": {
+        "description": "PC-ports af PlayStation 5-spil lavet med AnyPS5, for eksempel Astro's Playroom eller Astro Bot. Find automatisk finder dem, eller tilføj portens mappe under Mapper."
       },
       "x360recomp": {
         "description": "Pc-rekompileringer af Xbox 360-spil (ReXGlue-porte): findes i Dokumenter, eller tilføj portens mappe under Mapper"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE via XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Emulatorspil fra din RetroAchievements-konto. Tilslut den i kontokortet længere nede; nye oplåsninger meldes, mens en emulator kører."
+        "description": "Emulatorspil fra din RetroAchievements-konto. Tilslut den under Indstillinger > Konti; nye oplåsninger meldes, mens en emulator kører."
       },
       "psnLibrary": {
-        "description": "Spil og trofæer importeret fra din PlayStation-konto. Tilslut den i kontokortet nedenfor, og importér derefter biblioteket."
+        "description": "Spil og trofæer fra din PlayStation-konto. Tilslut den under Indstillinger > Konti; biblioteket følger den af sig selv."
       },
       "markerpatch": {
         "name": "Spilrettelser og porteringer",
-        "description": "Spil rettet eller porteret til pc af fællesskabet, med deres egne præstationer: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), og omkompilerede porte som Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered og SMS Launcher, som kan findes alene eller via Quiver Launcher."
+        "description": "Fællesskabets patches og PC-ports med egne præstationer, for eksempel Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) eller Link's Awakening DX HD. Findes automatisk."
       },
       "pcports": {
         "description": "Pc-porte med egne præstationer: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered og SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Officielle platforme",
       "groupMemory": "Bibliotekets hukommelse",
-      "groupConsoles": "Konsoller og retro",
+      "groupConsoles": "Emulatorer",
+      "groupRecomp": "Genkompilerede ports (recomp)",
       "groupPorts": "Pc-ports og spilrettelser"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games og Xbox PC tilbyder hver Ingen, Installerede eller Ejede under Indstillinger > Kilder. Ejede viser hele biblioteket på en forbundet konto, installeret eller ej.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC og EA Desktop har hver deres egen kontakt under Indstillinger > Kilder. EA Desktop dækker kun spil uden for EA's styrede mapper.",
         "Ejede Steam-spil tæller kun som installerede, når Steams registreringsdatabase bekræfter det.",
-        "Steam-oplåsninger læses fra de statistikker, Steam gemmer på denne pc, så en privat profil virker. At forbinde en konto er valgfrit: Det tilføjer spil, der er spillet på en anden pc, og Steam Family-spil.",
+        "Steam-oplåsninger læses fra de statistikker, Steam gemmer på denne pc, så en privat profil virker. At forbinde en konto under Indstillinger > Konti er valgfrit: Det tilføjer spil, der er spillet på en anden pc, og Steam Family-spil.",
+        "Indstillinger > Konti samler alle logins: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games og RetroAchievements. Hvert bibliotek følger sin konto af sig selv, hver 6. time og efter hver start; Opdatér nu henter det med det samme.",
         "Et spil gemt et usædvanligt sted: tilføj dets mappe under Indstillinger > Mapper. Vælg den mappe, der direkte indeholder gemte spil, AppID-mapperne eller emulatorkonfigurationen, eller en biblioteksmappe med mange spil.",
-        "RetroAchievements: slå kilden til, indtast dit brugernavn og din Web API-nøgle, og tryk så på Importér bibliotek. Oplåsningerne kommer fra din konto, så lad RetroAchievements være slået til i emulatoren.",
+        "RetroAchievements: slå kilden til, og indtast så dit brugernavn og din Web API-nøgle under Indstillinger > Konti. Dine spil kommer ind af sig selv. Oplåsningerne kommer fra din konto, så lad RetroAchievements være slået til i emulatoren.",
         "I Enkel tilstand forbliver nogle sjældent brugte kilderækker skjult, mens de er ubrugte. De kommer tilbage, så snart de får betydning, og Avanceret viser altid alle.",
-        "PlayStation-trofæer viser deres grad og andelen af spillere, der har dem. Andelene kommer fra Exophase; forbind en PlayStation-konto under Indstillinger > Kilder for at få Sonys egne tal for spillene på den konto.",
-        "Med en forbundet PlayStation-konto henter Importér bibliotek dine PlayStation-spil og -trofæer, opdateret hver tredje dag, og feltet under tilføjer et spil, du ikke ejer. Et spil fra en anden butik, som også er udkommet til PlayStation, viser sin rigtige platin og i trofætilstand sine rigtige grader og DLC-grupper.",
+        "PlayStation-trofæer viser deres grad og andelen af spillere, der har dem. Andelene kommer fra Exophase; forbind en PlayStation-konto under Indstillinger > Konti for at få Sonys egne tal for spillene på den konto.",
+        "Med en forbundet PlayStation-konto kommer dine PlayStation-spil og -trofæer ind af sig selv, og feltet under kontoen tilføjer et spil, du ikke ejer. Et spil fra en anden butik, som også er udkommet til PlayStation, viser sin rigtige platin og i trofætilstand sine rigtige grader og DLC-grupper.",
         "Spil, der er føjet til Steam med LuaTools eller SteamTools, viser deres præstationer fra Steams egen statistik, uanset Steam-indstillingen ovenfor."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Åbn et spils værktøjsknap (øverst til højre på dets felt) og gå til dets notifikationsindstillinger for at give netop det spil sit eget preset, sin egen position, lyd eller skala.",
         "Skærmbillede ved oplåsning gemmer et billede af øjeblikket i Billeder\\Achievement Watcher Next.",
         "Lyd for sjælden præstation, Lyd for 100 % gennemførelse og Lyd for fremskridt (Avanceret tilstand) giver de pop-ups en lyd for sig. Tilfældig vælger en ny lyd hver gang, og du kan importere dine egne filer.",
-        "Guld, sølv og bronze markerer sjældne oplåsninger. Indstillinger > Generelt > Visning af sjældenhed skifter til Trofætilstand, som giver hver præstation en klasse og viser platin på gennemførte spil.",
+        "Guld, sølv og bronze markerer sjældne oplåsninger. Indstillinger > Generelt > Sjældenhedsmærker sat til Alle, PlayStation-stil giver hver præstation en klasse og viser platin på gennemførte spil.",
         "Ved tællere viser Fremskridtsmilepæle kun en pop-up i trin på 10, 25 eller 50 %. Højreklik på et spil > Slå fremskridtsnotifikationer fra gør ét spil stille uden at røre dets oplåsninger.",
         "To kontakter mere under Indstillinger > Notifikation: Prioriterede notifikationer lader oplåsninger slippe igennem Forstyr ikke (Windows 11), og Spil i Steam-klienten tilføjer AW Nexts pop-up for spil, som Steam selv starter.",
         "Platin kommer, når alle basisspillets præstationer er optjent, DLC undtaget, som på PlayStation. Indstillinger > Notifikation > Platin kræver kan få det til at vente på hele listen. I et spil med DLC skjuler Kun platin på spillets side de præstationer, platin ikke behøver."
@@ -1727,8 +1733,8 @@
         "shadPS4-trofæer læses fra dens game_data-mappe (TROP XML-filerne). Du kan tilføje emulatoren, dens brugermappe eller game_data selv.",
         "Xenia-fremskridt læses fra Xbox-profilfilerne (.gpd) og følger de lagermapper, der er sat i dens konfiguration.",
         "KytyPS5-trofæer læses fra dens _Trophies-mappe for den bruger, som launcheren kører spillet som.",
-        "Xbox 360-spil genkompileret til pc og PS4-ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil og andre) er egne kilder under Indstillinger > Kilder. Hvis et ikke dukker op, så tilføj dets mappe under Indstillinger > Mapper.",
-        "Hver konsol kan have sit eget pop-up-preset og sin egen lyd under Indstillinger > Notifikation > Emulatorer (Avanceret tilstand). Genkompilerede Xbox 360-spil følger Xenias valg, PS4-ports følger shadPS4's, og Samme som hoved beholder hovedindstillingerne.",
+        "Xbox 360-spil genkompileret til pc og PS4-ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil og andre) er egne kilder under Indstillinger > Konsoller og ports. Hvis et ikke dukker op, så tilføj dets mappe under Indstillinger > Mapper.",
+        "Hver konsol kan have sit eget pop-up-preset og sin egen lyd under Indstillinger > Notifikation > Emulatorer og recomp. Genkompilerede spil følger deres konsol: Xbox 360-ports og profiler kopieret fra en konsol følger Xenias valg, PS3-ports RPCS3's og PS4-ports shadPS4's, og Samme som hoved beholder hovedindstillingerne.",
         "Mens RPCS3 kører, åbner genvejstasten til overlay i spillet det spil, som RPCS3 kører, læst fra RPCS3s log."
       ],
       "controllerTitle": "Controller (håndkontrol)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Skærmbilleder og videoklip",
       "souvenirs": [
         "Indstillinger > Notifikation > Skærmbillede ved oplåsning gemmer et billede et øjeblik efter pop-up'en, notifikationen med, i en undermappe pr. spil. Åbn mappen fører dig derhen.",
-        "HDR-skærmbilleder (Automatisk) retter farverne, når Windows HDR er slået til. Mindeoptagelserne fanger den primære skærm, så spil på den.",
+        "HDR-skærmbilleder (Automatisk) retter farverne, når Windows HDR er slået til. Mindeoptagelserne fanger den skærm, spillet kører på.",
         "Videoklip ved oplåsning (slået fra, indtil du slår det til, længere nede under Indstillinger > Notifikation) beholder de sidste sekunder af spillet i hukommelsen og gemmer en MP4 omkring hver oplåsning. Der skrives ikke noget, før en præstation låses op.",
         "Klippets længde (10 til 30 sekunder), Format (H.264, HEVC eller AV1), Opløsning, Billedhastighed, Kvalitet og Lyd (Kun spillet eller Hele pc'en) kan alle ændres. H.264 afspilles overalt.",
         "Grafikkortets egen encoder klarer arbejdet med langt under 1 % af processoren. Uden en hardware-H.264-encoder overtager Windows' softwareencoder ved højst 1080p og 30 FPS. Et meget gammelt spil i eksklusiv fuldskærm kan optage sorte billeder."
@@ -1802,6 +1808,10 @@
         "Spillets indstillinger > Sprog for præstationer viser ét spils præstationer og notifikationer på et andet sprog end resten.",
         "Indstillinger > Avanceret > Profilsikkerhedskopi: Eksportér profil… gemmer dine indstillinger, presets, temaer, covers og spilletid i én .awbackup-fil til en nyinstallation eller en ny pc. Logins bliver ikke gemt."
       ]
+    },
+    "accounts": {
+      "nav": "Konti",
+      "intro": "Konti, der tilføjer det, denne PC ikke selv kan se"
     },
     "whatsNew": {
       "nav": "Nyheder",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Flyt/rul"
   },
   "dialogs": {
+    "find-step-folders": "Leder efter spilmapper",
+    "find-step-exes": "Tjekker hvert spils programfil",
+    "find-step-drives": "Søger i drevene efter resten",
+    "account-refresh-now": "Opdatér nu",
+    "account-refresh-hint": "opdateres også af sig selv hver 6. time",
+    "account-linked": "Konto forbundet",
+    "account-connect-link": "Forbind kontoen",
     "collections": "Samlinger",
     "collection-all": "Alle spil",
     "collection-hidden": "Skjulte",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Xbox 360-spil omkompileret til at køre nativt på PC. Dets præstationer læses direkte fra selve spillet.",
     "ps4-recomp-badge": "PlayStation 4-spil porteret til at køre nativt på PC. Dets trofæer læses fra det oprindelige spil og portens egne logfiler.",
     "ps3-recomp-badge": "PlayStation 3-spil rekompileret til at køre nativt på PC. Dets trofæer læses fra det oprindelige spil og portens egen gemte fil.",
+    "ps5-recomp-badge": "PlayStation 5-spil konverteret til at køre nativt på PC. Dets trofæer læses fra det oprindelige spil og portens egen gemte fil.",
     "epic-games-achievements": "Epic Games-præstationer",
     "gog-achievements": "GOG-præstationer",
     "social-club-achievements": "Social Club-præstationer",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation-konto",
     "psn-desc": "Valgfrit. Importerer dine PlayStation-spil og -trofæer og viser PlayStations egne trofæandele for spillene på din PSN-konto. Et spil fra en anden butik, som også er udkommet til PlayStation, viser sin rigtige platin og i trofætilstand sine rigtige trofæer. Dit sessionstoken gemmes krypteret på denne pc.",
     "psn-btn-hint": "åbner Sonys loginvindue",
-    "psn-import-btn-hint": "henter dine spil og trofæer fra PSN",
     "psn-connect": "Forbind PlayStation-konto",
     "psn-connecting": "Åbner Sonys loginvindue…",
     "psn-connected": "PlayStation-konto forbundet.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Forbundet: {count} konto fundet.",
     "psn-ftp-update-menu": "Opdatér fra konsollen",
     "psn-ftp-update-missing": "Denne liste findes ikke længere på konsollens konto.",
+    "x360-ftp-title": "Importér fra en Xbox 360",
+    "x360-ftp-desc": "Til en modificeret konsol (RGH eller JTAG) med Aurora på dit hjemmenetværk. Kopierer profilen via FTP og skriver aldrig noget til konsollen. Slå Auroras FTP-server til; dens port er 21, medmindre du har ændret den.",
+    "x360-ftp-profile-label": "Profil",
+    "x360-ftp-profile-none": "Find først profilerne",
+    "x360-ftp-find-label": "Find profiler",
+    "x360-ftp-btn-label": "Importér præstationer",
+    "x360-ftp-btn-hint": "kopierer profilen via FTP",
+    "x360-ftp-error-login": "Konsollen afviste FTP-login. Auroras standard er xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Der blev ikke fundet nogen profil på konsollens harddisk.",
+    "x360-ftp-error-profile": "Denne konsol har flere profiler: vælg den, der skal importeres.",
+    "x360-ftp-error-profile-gone": "Denne profil er der ikke længere på konsollen. Find profilerne igen.",
+    "x360-ftp-error-file": "Filen, der blev kopieret fra konsollen, er ikke en profil, som AW Next kan læse.",
+    "x360-ftp-finding": "Leder efter konsollens profiler…",
+    "x360-ftp-found": "Forbundet: {count} profil fundet.",
+    "x360-ftp-running": "Kopierer profilen fra konsollen…",
+    "x360-ftp-source-off": "Profilen er kopieret. Xenia er slået fra under Kilder: slå den til for at se disse spil.",
+    "x360-ftp-imported": "Profilen er kopieret: {count} spil med præstationer.",
     "connect-playstation-account": "Forbind PlayStation-konto",
     "manual-source": "Manuel",
     "no-config-eligible-games": "Der blev ikke fundet noget ukonfigureret Steam-spil uden en eksisterende reparation.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Login til Rockstar mislykkedes",
     "rockstar-disconnected": "Forbindelsen til Rockstar Games-kontoen er afbrudt.",
     "ea-title": "EA-konto",
-    "ea-desc": "Valgfrit. Importerer præstationerne fra EA-spillene på din konto, også dem, som EA-appen ikke registrerer på denne pc, f.eks. Dead Space (2023). Din session gemmes krypteret på denne pc.",
+    "ea-desc": "Valgfrit. Importerer præstationerne fra EA-spillene på din konto, også dem, som EA-appen ikke registrerer på denne pc. Din session gemmes krypteret på denne pc.",
     "ea-btn-hint": "åbner EA's loginvindue",
     "ea-connect": "Forbind EA-konto",
     "ea-connecting": "Åbner EA's loginvindue…",
     "ea-connected": "EA-kontoen er forbundet.",
     "ea-failed": "Login til EA mislykkedes",
     "ea-disconnected": "Forbindelsen til EA-kontoen er afbrudt.",
-    "ea-import-btn-hint": "henter dine spil og præstationer fra EA",
     "ea-importing": "Importerer EA-biblioteket…",
     "ea-import-done": "EA-biblioteket er importeret: {games} spil med præstationer, {created} nye, {updated} opdateret.",
     "ea-import-failed": "EA-importen mislykkedes: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox PC-konto",
     "xbox-desc": "Valgfrit. Importerer dit Xbox PC-bibliotek (Game Pass og Microsoft Store): præstationer, oplåsninger og sjældenhed kommer fra Xbox Network og gemmes lokalt i cachen. Dit sessionstoken gemmes krypteret på denne pc.",
     "xbox-btn-hint": "åbner Microsofts loginvindue",
-    "xbox-import-btn-label": "Importér Xbox PC-bibliotek",
-    "xbox-import-btn-hint": "hent præstationer fra Xbox Network",
     "xbox-reconnect": "Forbind igen",
     "xbox-connect": "Forbind Xbox-konto",
     "theme-layer-bg": "Vinduets baggrund",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Deaktiver et bibliotek for at holde dets spil ude af alle samlinger, for eksempel et drev, du har tilsluttet som lager. De kommer tilbage, når du aktiverer det igen.",
     "steam-import-owned": "Tilføj de spil, du ejer",
     "steam-import-owned-help": "Viser hele dit Steam-bibliotek, inklusive spil, der aldrig har været installeret på denne pc. Et stort bibliotek gør den første scanning meget længere. Fremskridt i spil, der aldrig er spillet på denne pc, læses fra din Steam-profil, så dens spildetaljer skal være offentlige.",
-    "steam-import-needs-owned": "Tilgængelig, når Steam-kilden ovenfor viser de spil, du ejer.",
+    "steam-import-needs-owned": "Tilgængelig, når Steam-kilden under Indstillinger > Kilder viser de spil, du ejer.",
     "steam-import-family": "Tilføj de spil, der deles med dig via Steam Family",
     "steam-import-family-help": "Spil som et andet medlem af din Steam Family ejer og deler med dig. De har Steam Family-mærkatet.",
     "profile-stats-title": "Biblioteksstatistik",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Brugernavn",
     "retroachievements-apikey": "Web API-nøgle",
     "retroachievements-connect": "Tilslut konto",
-    "retroachievements-import-btn-label": "Importér bibliotek",
-    "retroachievements-import-btn-hint": "henter dine spil fra RetroAchievements",
     "retroachievements-connecting": "Kontrollerer kontoen…",
     "retroachievements-importing": "Importerer RetroAchievements-biblioteket…",
     "retroachievements-imported": "Import gennemført: {created} tilføjet, {updated} opdateret, {unchanged} uændret, {failed} mislykket.",

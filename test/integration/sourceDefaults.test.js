@@ -60,6 +60,7 @@ test('every live watcher honours its own source toggle', async () => {
     xllnWatch: 'xlln',
     x360RecompWatch: 'x360recomp',
     ps3RecompWatch: 'ps3recomp',
+    ps5RecompWatch: 'ps5recomp',
     ps4RecompWatch: 'ps4recomp',
     markerpatchWatch: 'markerpatch',
     madnesspatchWatch: 'madnesspatch',

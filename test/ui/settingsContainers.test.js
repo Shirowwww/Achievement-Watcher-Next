@@ -82,7 +82,9 @@ const MOVED_SOURCE = {
   // The game fixes and ports moved with the consoles to the Consoles & ports page (#226).
   'options-source-ports': ['option_markerpatch', 'option_madnesspatch', 'option_pcports'],
   'options-source-stores': ['option_legitSteam', 'option_ubisoftOfficial', 'option_gogOfficial', 'option_epicOfficial', 'option_ea', 'option_rockstarOfficial', 'option_xboxPc', 'option_psnLibrary'],
-  'options-source-consoles': ['option_rpcs3', 'option_shadps4', 'option_kytyps5', 'option_ps4recomp', 'option_ps3recomp', 'option_x360recomp', 'option_xenia', 'option_retroAchievements'],
+  'options-source-consoles': ['option_rpcs3', 'option_shadps4', 'option_kytyps5', 'option_xenia', 'option_retroAchievements'],
+  // Recompiled ports have a card of their own, apart from the emulators.
+  'options-source-recomp': ['option_ps5recomp', 'option_ps4recomp', 'option_ps3recomp', 'option_x360recomp'],
   // Not a game source, so it left the emulator card for one of its own.
   'options-source-memory': ['option_importCache'],
 };

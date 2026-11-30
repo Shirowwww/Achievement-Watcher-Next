@@ -124,11 +124,12 @@ test('window chrome: the title bar reaches the window edges and pinned headers a
     assert.ok(header.rowMoved > 40, 'the rows really scrolled');
     assert.ok(header.titleMoved <= 2, `the pinned header must stay put while they do (moved ${header.titleMoved}px)`);
     assert.ok(header.rowIsUnderTitle, 'the scrolled row ends up behind the heading');
-    // No backdrop blur (it re-sampled the panel on every scrolled frame): the fill alone must hide
-    // the rows that pass behind it.
-    assert.match(header.backdropFilter || 'none', /^none$/, 'the pinned header carries no backdrop blur');
+    // A light blur only: it is re-sampled on every scrolled frame, so a small radius over a nearly
+    // opaque fill keeps that cheap and the heading readable.
+    const blur = /blur\(([\d.]+)px\)/.exec(header.backdropFilter || '');
+    assert.ok(!blur || Number(blur[1]) <= 8, `the pinned header's blur stays light, got ${header.backdropFilter}`);
     const alpha = Number(header.alpha);
-    assert.ok(alpha >= 0.9, `pinned header must be nearly opaque to read over the rows, got ${alpha}`);
+    assert.ok(alpha >= 0.8, `pinned header must be nearly opaque to read over the rows, got ${alpha}`);
 
     // The band above the pinned header. Its box is a pseudo-element, so its geometry is measured
     // through a probe element copying the same computed rules onto the same place in the flow.

@@ -615,7 +615,7 @@
         "overlayDisplay": "Anzeige",
         "overlayProgress": "Fortschritt",
         "overlaySounds": "Töne",
-        "overlayEmulators": "Emulatoren",
+        "overlayEmulators": "Emulatoren und Recomp",
         "overlayObs": "OBS"
       },
       "info": {
@@ -1536,18 +1536,19 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Liest das lokale Erfolgsprotokoll von EA Desktop (für Spiele außerhalb der von EA verwalteten Ordner)."
+        "description": "Spiele aus der EA-App. Installiert listet die Spiele auf diesem PC auf; Im Besitz fügt alle Spiele deines EA-Kontos hinzu."
       },
       "rockstarOfficial": {
-        "description": "Mit dem Rockstar Games Launcher installierte Spiele samt Erfolgsliste. Verbinde dein Konto weiter unten in der Karte Rockstar-Games-Konto, um zu sehen, welche du freigeschaltet hast."
+        "description": "Mit dem Rockstar Games Launcher installierte Spiele samt Erfolgsliste. Verbinde dein Rockstar-Games-Konto unter Einstellungen > Konten, um zu sehen, welche du freigeschaltet hast."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox-PC-Spiele (Game Pass / Microsoft Store). Verbinde dein Konto weiter unten in der Karte Xbox-PC-Konto und importiere dann, um Freischaltungen und Seltenheit zu sehen.",
+        "description": "Xbox-PC-Spiele (Game Pass / Microsoft Store). Verbinde dein Konto unter Einstellungen > Konten, um Freischaltungen und Seltenheit zu sehen; die Bibliothek folgt ihm von selbst. Im Besitz + Konsolen nimmt auch die Spiele auf, die du auf einer Xbox 360, One oder Series gespielt hast.",
       "value": {
         "none": "Keine",
         "installed": "Installiert",
-        "owned": "Im Besitz"
+        "owned": "Im Besitz",
+        "consoles": "Im Besitz + Konsolen"
       }
       },
       "importCache": {
@@ -1587,13 +1588,16 @@
         "description": "PlayStation-4-Emulator"
       },
       "kytyps5": {
-        "description": "PlayStation-5-Emulator"
+        "description": "PlayStation-5-Emulator (ASTRO's PLAYROOM und andere PS5-Spiele)"
       },
       "ps4recomp": {
         "description": "PC-Portierungen von PlayStation-4-Spielen (Bloodborne, Uncharted, God of War III, MediEvil): Füge den Ordner der Portierung unter Ordner hinzu"
       },
       "ps3recomp": {
         "description": "PC-Portierungen von PlayStation-3-Spielen, die mit PS3Recomp erstellt wurden: Füge den Ordner der Portierung unter Ordner hinzu"
+      },
+      "ps5recomp": {
+        "description": "PC-Portierungen von PlayStation-5-Spielen, die mit AnyPS5 erstellt wurden, etwa Astro's Playroom oder Astro Bot. Die Intelligente Suche findet sie, oder füge den Ordner der Portierung unter Ordner hinzu."
       },
       "x360recomp": {
         "description": "PC-Rekompilierungen von Xbox-360-Spielen (ReXGlue-Portierungen): zu finden unter Dokumente, oder füge den Ordner der Portierung unter Ordner hinzu"
@@ -1605,14 +1609,14 @@
         "description": "Games for Windows LIVE über XLiveLessNess"
       },
       "retroAchievements": {
-        "description": "Emulator-Spiele aus deinem RetroAchievements-Konto. Verbinde es weiter unten in der Kontokarte; neue Freischaltungen werden gemeldet, solange ein Emulator läuft."
+        "description": "Emulator-Spiele aus deinem RetroAchievements-Konto. Verbinde es unter Einstellungen > Konten; neue Freischaltungen werden gemeldet, solange ein Emulator läuft."
       },
       "psnLibrary": {
-        "description": "Spiele und Trophäen, die aus deinem PlayStation-Konto importiert wurden. Verbinde es unten in der Kontokarte und importiere dann die Bibliothek."
+        "description": "Spiele und Trophäen aus deinem PlayStation-Konto. Verbinde es unter Einstellungen > Konten; die Bibliothek folgt ihm von selbst."
       },
       "markerpatch": {
         "name": "Spiel-Fixes und Ports",
-        "description": "Von der Community gepatchte oder auf den PC portierte Spiele mit eigenen Erfolgen: Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch), Link's Awakening DX HD (LADXHD Updated), sowie neu kompilierte Portierungen wie Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered und SMS Launcher, die einzeln oder über den Quiver Launcher zu finden sind."
+        "description": "Community-Patches und PC-Portierungen mit eigenen Erfolgen, etwa Dead Space 2 (MarkerPatch), Alice: Madness Returns (MadnessPatch) oder Link's Awakening DX HD. Werden von selbst gefunden."
       },
       "pcports": {
         "description": "PC-Portierungen mit eigenen Erfolgen: Link's Awakening DX HD (LADXHD Updated), Dusklight, Ghostship, DKR-R, Super Mario Bros. Remastered und SMS Launcher"
@@ -1622,7 +1626,8 @@
       },
       "groupStores": "Offizielle Plattformen",
       "groupMemory": "Bibliotheksgedächtnis",
-      "groupConsoles": "Konsolen und Retro",
+      "groupConsoles": "Emulatoren",
+      "groupRecomp": "Neu kompilierte Ports (Recomp)",
       "groupPorts": "PC-Ports und Spiele-Fixes"
     },
     "help": {
@@ -1671,12 +1676,13 @@
         "Steam, Epic Games und Xbox PC bieten unter Einstellungen > Quelle jeweils Keine, Installiert oder Im Besitz. Im Besitz listet die gesamte Bibliothek eines verbundenen Kontos auf, installiert oder nicht.",
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC und EA Desktop haben unter Einstellungen > Quelle jeweils einen eigenen Schalter. EA Desktop deckt nur Spiele außerhalb der von EA verwalteten Ordner ab.",
         "Eigene Steam-Spiele gelten nur dann als installiert, wenn die Steam-Registrierung dies bestätigt.",
-        "Steam-Freischaltungen werden aus den Statistiken gelesen, die Steam auf diesem PC speichert, daher funktioniert auch ein privates Profil. Ein Konto zu verbinden ist optional: Es ergänzt auf einem anderen PC gespielte Spiele und Steam-Family-Spiele.",
+        "Steam-Freischaltungen werden aus den Statistiken gelesen, die Steam auf diesem PC speichert, daher funktioniert auch ein privates Profil. Ein Konto unter Einstellungen > Konten zu verbinden ist optional: Es ergänzt auf einem anderen PC gespielte Spiele und Steam-Family-Spiele.",
+        "Einstellungen > Konten bündelt alle Anmeldungen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games und RetroAchievements. Jede Bibliothek folgt ihrem Konto von selbst, alle 6 Stunden und nach jedem Start; Jetzt aktualisieren holt sie sofort.",
         "Ein Spiel liegt an einem ungewöhnlichen Ort? Füge seinen Ordner unter Einstellungen > Ordner hinzu. Wähle den Ordner, der direkt die Spielstände, die AppID-Ordner oder die Emulator-Konfiguration enthält, oder einen Bibliotheksordner mit vielen Spielen.",
-        "RetroAchievements: Schalte die Quelle ein, gib deinen Benutzernamen und Web-API-Schlüssel ein und drücke dann Bibliothek importieren. Die Freischaltungen kommen von deinem Konto, lass also RetroAchievements im Emulator eingeschaltet.",
+        "RetroAchievements: Schalte die Quelle ein, gib dann unter Einstellungen > Konten deinen Benutzernamen und Web-API-Schlüssel ein. Deine Spiele kommen von selbst. Die Freischaltungen kommen von deinem Konto, lass also RetroAchievements im Emulator eingeschaltet.",
         "Im Modus Einfach bleiben einige selten genutzte Quellenzeilen ausgeblendet, solange sie ungenutzt sind. Sie kehren zurück, sobald sie relevant werden, und Erweitert zeigt immer alle.",
-        "PlayStation-Trophäen zeigen ihren Grad und den Anteil der Spieler, die sie haben. Die Quoten stammen von Exophase; verbinde unter Einstellungen > Quelle ein PlayStation-Konto, um Sonys eigene Zahlen für die Spiele dieses Kontos zu erhalten.",
-        "Mit verbundenem PlayStation-Konto holt Bibliothek importieren deine PlayStation-Spiele und -Trophäen, alle drei Tage aktualisiert, und das Feld darunter fügt ein Spiel hinzu, das du nicht besitzt. Ein Spiel aus einem anderen Shop, das auch für PlayStation erschienen ist, zeigt sein echtes Platin und im Trophäenmodus seine echten Grade und DLC-Gruppen.",
+        "PlayStation-Trophäen zeigen ihren Grad und den Anteil der Spieler, die sie haben. Die Quoten stammen von Exophase; verbinde unter Einstellungen > Konten ein PlayStation-Konto, um Sonys eigene Zahlen für die Spiele dieses Kontos zu erhalten.",
+        "Mit verbundenem PlayStation-Konto kommen deine PlayStation-Spiele und -Trophäen von selbst, und das Feld unter dem Konto fügt ein Spiel hinzu, das du nicht besitzt. Ein Spiel aus einem anderen Shop, das auch für PlayStation erschienen ist, zeigt sein echtes Platin und im Trophäenmodus seine echten Grade und DLC-Gruppen.",
         "Spiele, die mit LuaTools oder SteamTools zu Steam hinzugefügt wurden, zeigen ihre Erfolge aus den eigenen Statistiken von Steam, unabhängig von der Steam-Einstellung oben."
       ],
       "notifications": [
@@ -1685,7 +1691,7 @@
         "Öffne die Werkzeug-Schaltfläche eines Spiels (oben rechts auf seiner Kachel) und gehe zu dessen Benachrichtigungseinstellungen, um genau diesem Spiel eine eigene Vorlage, Position, einen eigenen Ton oder eine eigene Skalierung zu geben.",
         "Screenshot beim Freischalten legt ein Bild des Moments in Bilder\\Achievement Watcher Next ab.",
         "Ton für seltene Erfolge, Ton für 100 % Abschluss und Ton für Fortschritt (Modus Erweitert) geben diesen Pop-ups einen eigenen Ton. Zufällig wählt jedes Mal einen anderen Ton, und du kannst eigene Dateien importieren.",
-        "Gold, Silber und Bronze markieren seltene Freischaltungen. Einstellungen > Allgemein > Seltenheitsanzeige wechselt in den Trophäenmodus, der jeden Erfolg einstuft und bei abgeschlossenen Spielen Platin zeigt.",
+        "Gold, Silber und Bronze markieren seltene Freischaltungen. Einstellungen > Allgemein > Seltenheitsabzeichen auf Alle, im PlayStation-Stil stuft jeden Erfolg ein und zeigt bei abgeschlossenen Spielen Platin.",
         "Bei Zählern zeigt Fortschrittsetappen ein Pop-up nur in 10-, 25- oder 50-%-Schritten. Rechtsklick auf ein Spiel > Fortschrittsbenachrichtigungen stummschalten macht ein Spiel still, ohne seine Freischaltungen anzutasten.",
         "Zwei weitere Schalter unter Einstellungen > Benachrichtigung: Prioritätsbenachrichtigungen lässt Freischaltungen durch „Nicht stören“ (Windows 11), und Spiele des Steam-Clients ergänzt das Pop-up von AW Next für Spiele, die Steam selbst startet.",
         "Das Platin gibt es, sobald alle Erfolge des Basisspiels erreicht sind, DLC ausgenommen, wie auf PlayStation. Mit Einstellungen > Benachrichtigung > Platin verlangt kann es auf die ganze Liste warten. Bei einem Spiel mit DLC blendet Nur Platin auf seiner Seite die Erfolge aus, die das Platin nicht braucht."
@@ -1727,8 +1733,8 @@
         "shadPS4-Trophäen werden aus seinem Ordner game_data gelesen (die TROP-XML-Dateien). Du kannst den Emulator, seinen Benutzerordner oder game_data selbst hinzufügen.",
         "Der Xenia-Fortschritt wird aus den Xbox-Profildateien (.gpd) gelesen und folgt den in seiner Konfiguration festgelegten Speicherordnern.",
         "KytyPS5-Trophäen werden aus seinem Ordner _Trophies gelesen, für den Benutzer, unter dem der Launcher das Spiel startet.",
-        "Für PC neu kompilierte Xbox-360-Spiele und PS4-Ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil und andere) sind eigene Quellen unter Einstellungen > Quelle. Taucht eines nicht auf, füge seinen Ordner unter Einstellungen > Ordner hinzu.",
-        "Jede Konsole kann unter Einstellungen > Benachrichtigung > Emulatoren (Modus Erweitert) eine eigene Pop-up-Vorlage und einen eigenen Ton haben. Neu kompilierte Xbox-360-Spiele folgen der Wahl von Xenia, PS4-Ports der von shadPS4, und Wie Haupt-Preset behält die Haupteinstellungen.",
+        "Für PC neu kompilierte Xbox-360-Spiele und PS4-Ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil und andere) sind eigene Quellen unter Einstellungen > Konsolen und Ports. Taucht eines nicht auf, füge seinen Ordner unter Einstellungen > Ordner hinzu.",
+        "Jede Konsole kann unter Einstellungen > Benachrichtigung > Emulatoren und Recomp eine eigene Pop-up-Vorlage und einen eigenen Ton haben. Neu kompilierte Spiele folgen ihrer Konsole: Xbox-360-Ports und von einer Konsole kopierte Profile folgen der Wahl von Xenia, PS3-Ports der von RPCS3, PS4-Ports der von shadPS4, und Wie Haupt-Preset behält die Haupteinstellungen.",
         "Solange RPCS3 läuft, öffnet das In-Game-Overlay-Tastenkürzel das Spiel, das gerade ausgeführt wird, gelesen aus dem Protokoll von RPCS3."
       ],
       "controllerTitle": "Controller (Gamepad)",
@@ -1764,7 +1770,7 @@
       "souvenirsTitle": "Screenshots und Videoclips",
       "souvenirs": [
         "Einstellungen > Benachrichtigung > Screenshot beim Freischalten speichert einen Moment nach dem Pop-up ein Bild, Benachrichtigung inklusive, in einem Unterordner pro Spiel. Ordner öffnen führt dich dorthin.",
-        "HDR-Screenshots (Automatisch) korrigiert die Farben, wenn Windows HDR an ist. Die Aufnahmen erfassen den Hauptmonitor, spiele also auf diesem.",
+        "HDR-Screenshots (Automatisch) korrigiert die Farben, wenn Windows HDR an ist. Die Aufnahmen erfassen den Monitor, auf dem das Spiel läuft.",
         "Videoclip beim Freischalten (aus, bis du es einschaltest, weiter unten unter Einstellungen > Benachrichtigung) hält die letzten Spielsekunden im Speicher und speichert um jede Freischaltung herum ein MP4. Geschrieben wird erst, wenn ein Erfolg freigeschaltet wird.",
         "Clip-Länge (10 bis 30 Sekunden), Format (H.264, HEVC oder AV1), Auflösung, Bildrate, Qualität und Ton (Nur Spiel oder Ganzer PC) lassen sich alle ändern. H.264 läuft überall.",
         "Die Arbeit erledigt der Encoder der Grafikkarte, mit deutlich unter 1 % des Prozessors. Ohne Hardware-H.264-Encoder übernimmt der Software-Encoder von Windows, höchstens mit 1080p und 30 FPS. Ein sehr altes Spiel im exklusiven Vollbild kann schwarze Bilder aufnehmen."
@@ -1802,6 +1808,10 @@
         "Spieleinstellungen > Sprache der Erfolge zeigt die Erfolge und Benachrichtigungen eines Spiels in einer anderen Sprache als der Rest.",
         "Einstellungen > Erweitert > Profilsicherung: Profil exportieren… speichert deine Einstellungen, Vorlagen, Designs, Cover und Spielzeit in einer .awbackup-Datei für eine Neuinstallation oder einen neuen PC. Anmeldungen werden nicht gespeichert."
       ]
+    },
+    "accounts": {
+      "nav": "Konten",
+      "intro": "Konten, die ergänzen, was dieser PC von sich aus nicht sehen kann"
     },
     "whatsNew": {
       "nav": "Neuigkeiten",
@@ -2075,6 +2085,13 @@
     "controllerMove": "Bewegen/scrollen"
   },
   "dialogs": {
+    "find-step-folders": "Spielordner werden gesucht",
+    "find-step-exes": "Die Programmdatei jedes Spiels wird geprüft",
+    "find-step-drives": "Die Laufwerke werden nach dem Rest durchsucht",
+    "account-refresh-now": "Jetzt aktualisieren",
+    "account-refresh-hint": "aktualisiert sich auch von selbst alle 6 Stunden",
+    "account-linked": "Konto verbunden",
+    "account-connect-link": "Konto verbinden",
     "collections": "Sammlungen",
     "collection-all": "Alle Spiele",
     "collection-hidden": "Ausgeblendet",
@@ -2166,6 +2183,7 @@
     "xbox360-recomp-badge": "Xbox 360-Spiel, das für die native Ausführung auf dem PC rekompiliert wurde. Seine Erfolge werden direkt aus dem Spiel selbst ausgelesen.",
     "ps4-recomp-badge": "PlayStation-4-Spiel, das für die native Ausführung auf dem PC portiert wurde. Seine Trophäen werden aus dem Originalspiel und den eigenen Logs der Portierung ausgelesen.",
     "ps3-recomp-badge": "PlayStation-3-Spiel, das für die native Ausführung auf dem PC rekompiliert wurde. Seine Trophäen werden aus dem Originalspiel und dem eigenen Spielstand der Portierung ausgelesen.",
+    "ps5-recomp-badge": "PlayStation-5-Spiel, das für die native Ausführung auf dem PC umgewandelt wurde. Seine Trophäen werden aus dem Originalspiel und dem eigenen Spielstand der Portierung ausgelesen.",
     "epic-games-achievements": "Epic-Games-Erfolge",
     "gog-achievements": "GOG-Erfolge",
     "social-club-achievements": "Social-Club-Erfolge",
@@ -2219,7 +2237,6 @@
     "psn-title": "PlayStation-Konto",
     "psn-desc": "Optional. Importiert deine PlayStation-Spiele und -Trophäen und zeigt die eigenen Trophäenquoten von PlayStation für die Spiele deines PSN-Kontos. Ein Spiel aus einem anderen Shop, das auch für PlayStation erschienen ist, zeigt sein echtes Platin und im Trophäenmodus seine echten Trophäen. Dein Sitzungstoken wird verschlüsselt auf diesem PC gespeichert.",
     "psn-btn-hint": "öffnet das Anmeldefenster von Sony",
-    "psn-import-btn-hint": "holt deine Spiele und Trophäen von PSN",
     "psn-connect": "PlayStation-Konto verbinden",
     "psn-connecting": "Das Anmeldefenster von Sony wird geöffnet…",
     "psn-connected": "PlayStation-Konto verbunden.",
@@ -2272,6 +2289,23 @@
     "psn-ftp-found": "Verbunden: {count} Konto gefunden.",
     "psn-ftp-update-menu": "Von der Konsole aktualisieren",
     "psn-ftp-update-missing": "Diese Liste ist nicht mehr auf dem Konto der Konsole.",
+    "x360-ftp-title": "Von einer Xbox 360 importieren",
+    "x360-ftp-desc": "Für eine modifizierte Konsole (RGH oder JTAG) mit Aurora in deinem Heimnetzwerk. Kopiert das Profil per FTP und schreibt nie etwas auf die Konsole. Schalte den FTP-Server von Aurora ein; sein Port ist 21, sofern du ihn nicht geändert hast.",
+    "x360-ftp-profile-label": "Profil",
+    "x360-ftp-profile-none": "Suche zuerst die Profile",
+    "x360-ftp-find-label": "Profile suchen",
+    "x360-ftp-btn-label": "Erfolge importieren",
+    "x360-ftp-btn-hint": "kopiert das Profil per FTP",
+    "x360-ftp-error-login": "Die Konsole hat die FTP-Anmeldung abgelehnt. Aurora verwendet standardmäßig xboxftp / xboxftp.",
+    "x360-ftp-error-nothing": "Auf der Festplatte der Konsole wurde kein Profil gefunden.",
+    "x360-ftp-error-profile": "Diese Konsole hat mehrere Profile: Wähle das aus, das importiert werden soll.",
+    "x360-ftp-error-profile-gone": "Dieses Profil ist nicht mehr auf der Konsole. Suche die Profile erneut.",
+    "x360-ftp-error-file": "Die von der Konsole kopierte Datei ist kein Profil, das AW Next lesen kann.",
+    "x360-ftp-finding": "Profile der Konsole werden gesucht…",
+    "x360-ftp-found": "Verbunden: {count} Profil gefunden.",
+    "x360-ftp-running": "Profil wird von der Konsole kopiert…",
+    "x360-ftp-source-off": "Profil kopiert. Xenia ist unter Quelle ausgeschaltet: Schalte es ein, um diese Spiele zu sehen.",
+    "x360-ftp-imported": "Profil kopiert: {count} Spiele mit Erfolgen.",
     "connect-playstation-account": "PlayStation-Konto verbinden",
     "manual-source": "Manuell",
     "no-config-eligible-games": "Kein unkonfiguriertes Steam-Spiel ohne vorhandenen Fix gefunden.",
@@ -2695,14 +2729,13 @@
     "rockstar-failed": "Rockstar-Anmeldung fehlgeschlagen",
     "rockstar-disconnected": "Rockstar-Games-Konto getrennt.",
     "ea-title": "EA-Konto",
-    "ea-desc": "Optional. Importiert die Erfolge der EA-Spiele deines Kontos, auch die, die die EA-App auf diesem PC nicht aufzeichnet, etwa Dead Space (2023). Deine Sitzung wird auf diesem PC verschlüsselt gespeichert.",
+    "ea-desc": "Optional. Importiert die Erfolge der EA-Spiele deines Kontos, auch die, die die EA-App auf diesem PC nicht aufzeichnet. Deine Sitzung wird auf diesem PC verschlüsselt gespeichert.",
     "ea-btn-hint": "öffnet das EA-Anmeldefenster",
     "ea-connect": "EA-Konto verbinden",
     "ea-connecting": "Das EA-Anmeldefenster wird geöffnet…",
     "ea-connected": "EA-Konto verbunden.",
     "ea-failed": "EA-Anmeldung fehlgeschlagen",
     "ea-disconnected": "EA-Konto getrennt.",
-    "ea-import-btn-hint": "holt deine Spiele und Erfolge von EA",
     "ea-importing": "EA-Bibliothek wird importiert…",
     "ea-import-done": "EA-Bibliothek importiert: {games} Spiele mit Erfolgen, {created} neu, {updated} aktualisiert.",
     "ea-import-failed": "Der EA-Import ist fehlgeschlagen: {error}",
@@ -2725,8 +2758,6 @@
     "xbox-title": "Xbox-PC-Konto",
     "xbox-desc": "Optional. Importiert deine Xbox-PC-Bibliothek (Game Pass und Microsoft Store): Erfolge, Freischaltstatus und Seltenheit kommen aus dem Xbox Network und werden lokal zwischengespeichert. Dein Sitzungstoken wird auf diesem PC verschlüsselt gespeichert.",
     "xbox-btn-hint": "öffnet das Microsoft-Anmeldefenster",
-    "xbox-import-btn-label": "Xbox-PC-Bibliothek importieren",
-    "xbox-import-btn-hint": "Erfolge von Xbox Network abrufen",
     "xbox-reconnect": "Erneut verbinden",
     "xbox-connect": "Xbox-Konto verbinden",
     "theme-layer-bg": "Fensterhintergrund",
@@ -3385,7 +3416,7 @@
     "steam-libraries-help": "Deaktiviere eine Bibliothek, damit ihre Spiele in keiner Sammlung erscheinen, zum Beispiel ein Laufwerk, das du als Speicher angeschlossen lässt. Sie kommen zurück, sobald du die Bibliothek wieder aktivierst.",
     "steam-import-owned": "Die Spiele hinzufügen, die dir gehören",
     "steam-import-owned-help": "Zeigt deine gesamte Steam-Bibliothek, einschließlich Spiele, die nie auf diesem PC installiert waren. Eine große Bibliothek macht den ersten Scan deutlich länger. Der Fortschritt von Spielen, die nie auf diesem PC gespielt wurden, wird aus deinem Steam-Profil gelesen, daher müssen dessen Spieldetails öffentlich sein.",
-    "steam-import-needs-owned": "Verfügbar, wenn die Steam-Quelle oben die Spiele auflistet, die dir gehören.",
+    "steam-import-needs-owned": "Verfügbar, wenn die Steam-Quelle unter Einstellungen > Quelle die Spiele auflistet, die dir gehören.",
     "steam-import-family": "Die Spiele hinzufügen, die über Steam Family mit dir geteilt werden",
     "steam-import-family-help": "Spiele, die ein anderes Mitglied deiner Steam Family besitzt und mit dir teilt. Sie tragen das Steam-Family-Badge.",
     "profile-stats-title": "Bibliotheksstatistik",
@@ -3432,8 +3463,6 @@
     "retroachievements-username": "Benutzername",
     "retroachievements-apikey": "Web-API-Schlüssel",
     "retroachievements-connect": "Konto verbinden",
-    "retroachievements-import-btn-label": "Bibliothek importieren",
-    "retroachievements-import-btn-hint": "holt deine Spiele von RetroAchievements",
     "retroachievements-connecting": "Konto wird geprüft…",
     "retroachievements-importing": "RetroAchievements-Bibliothek wird importiert…",
     "retroachievements-imported": "Import abgeschlossen: {created} hinzugefügt, {updated} aktualisiert, {unchanged} unverändert, {failed} fehlgeschlagen.",

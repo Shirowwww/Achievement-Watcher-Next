@@ -116,7 +116,7 @@ test('OK rebuilds the library only on a real change, and Cancel keeps its own ru
 
   // Cancel already only rebuilt on an un-blacklist, and still must.
   const cancel = source.slice(source.indexOf("$('#btn-settings-cancel"), source.indexOf("$('#btn-settings-save').click"));
-  assert.match(cancel, /if \(window\.__awBlacklistDirty\) \{[\s\S]*?app\.onStart\(\);/);
+  assert.match(cancel, /if \(window\.__awBlacklistDirty(?: \|\| window\.__awFoldersFound)?\) \{[\s\S]*?app\.onStart\(\);/);
   assert.equal((cancel.match(/resetUI\(\)/g) || []).length, 0, 'Cancel must never rebuild the library on its own');
 });
 

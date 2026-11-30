@@ -25,6 +25,8 @@ const HEADER_SELECTOR = '.title, .emulator-group-title, .emulator-login-heading'
 */
 // Keys added after version 2, so a profile stored at 2 gains only these and keeps every section it reopened.
 const ADDED_IN = { 3: ['options-notify-progress', 'options-notify-emulators', 'options-notify-obs'] };
+// Keys opened once by a version: the account cards got a tab of their own, where folding them hides the tab's point.
+const OPENED_IN = { 4: ['steam-connect', 'epic-connect', 'xbox-connect', 'retroachievements-connect', 'options-source-memory'] };
 
 const DEFAULT_COLLAPSED = [
   'options-ui-app',
@@ -42,10 +44,6 @@ const DEFAULT_COLLAPSED = [
   'gbe-dll-settings',
   // Version 2: the long tabs open on their main block only. The consoles card left Sources for
   // Consoles & ports (#226), where it is the main block, so it is no longer folded.
-  'steam-connect',
-  'epic-connect',
-  'xbox-connect',
-  'retroachievements-connect',
   'blacklist-card',
   'emulator-identity',
   'options-emulator2',
@@ -54,12 +52,17 @@ const DEFAULT_COLLAPSED = [
   // Version 3: the popup settings split into cards; the rarer ones start folded.
   ...ADDED_IN[3],
 ];
-const DEFAULTS_VERSION = 3;
+const DEFAULTS_VERSION = 4;
+
+const sinceVersion = (table, seen) =>
+  Object.entries(table)
+    .filter(([version]) => Number(version) > seen)
+    .flatMap(([, list]) => list);
 
 /*
   The collapsed keys to apply, given what was stored. A profile with no stored state gets the
-  defaults; one stored before DEFAULTS_VERSION keeps its choices and gains the new defaults once.
-  `changed` tells the caller to write the result back.
+  defaults; one stored before DEFAULTS_VERSION keeps its choices, gains the new defaults once and
+  has the sections a later version opened opened once. `changed` tells the caller to write it back.
 */
 function resolveCollapsed(stored, seenVersion) {
   const keys = new Set(Array.isArray(stored) ? stored : DEFAULT_COLLAPSED);
@@ -67,13 +70,9 @@ function resolveCollapsed(stored, seenVersion) {
   if (!Array.isArray(stored) || seen >= DEFAULTS_VERSION) {
     return { keys, version: DEFAULTS_VERSION, changed: false };
   }
-  const added =
-    seen >= 2
-      ? Object.entries(ADDED_IN)
-          .filter(([version]) => Number(version) > seen)
-          .flatMap(([, list]) => list)
-      : DEFAULT_COLLAPSED;
+  const added = seen >= 2 ? sinceVersion(ADDED_IN, seen) : DEFAULT_COLLAPSED;
   added.forEach((key) => keys.add(key));
+  sinceVersion(OPENED_IN, seen).forEach((key) => keys.delete(key));
   return { keys, version: DEFAULTS_VERSION, changed: true };
 }
 
@@ -91,7 +90,8 @@ function headerFor($, section) {
 function sectionsIn($, scope) {
   const root = $(scope);
   return root.find(SECTION_SELECTOR).filter(function () {
-    if (!headerFor($, this)) return false;
+    // A card that is the whole tab (What's new) has nothing to fold away from.
+    if ($(this).hasClass('no-collapse') || !headerFor($, this)) return false;
     return $(this).parentsUntil(root).filter(SECTION_SELECTOR).length === 0;
   });
 }

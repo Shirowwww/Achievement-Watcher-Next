@@ -64,17 +64,21 @@ function windowsHost({ env, documents, registry }) {
   };
 }
 
-// `XDG_DOCUMENTS_DIR="$HOME/Documents"` from user-dirs.dirs, the file xdg-user-dirs maintains.
-function xdgDocuments({ env, home }) {
+// `XDG_<NAME>_DIR="$HOME/<folder>"` from user-dirs.dirs, the file xdg-user-dirs maintains.
+function xdgUserDir({ env, home }, name, fallback) {
   const config = env.XDG_CONFIG_HOME || path.join(home, '.config');
   try {
     const text = fs.readFileSync(path.join(config, 'user-dirs.dirs'), 'utf8');
-    const match = /^XDG_DOCUMENTS_DIR="(.*)"$/m.exec(text);
+    const match = new RegExp(`^XDG_${name}_DIR="(.*)"$`, 'm').exec(text);
     if (match) return match[1].replace(/^\$HOME/, home);
   } catch {
     /* no user-dirs file: fall back to the conventional folder */
   }
-  return path.join(home, 'Documents');
+  return path.join(home, fallback);
+}
+
+function xdgDocuments({ env, home }) {
+  return xdgUserDir({ env, home }, 'DOCUMENTS', 'Documents');
 }
 
 function linuxHost({ env, home }) {
@@ -323,4 +327,4 @@ function allowedFromConfig(candidate, origin) {
   return !host || host === networkHostOf(origin);
 }
 
-module.exports = { listHosts, pathKey, hostPath, hostPaths, hostsFor, hostFor, firstExisting, winToUnix, allowedFromConfig, expandKnownVariables, SHELL_FOLDERS_KEY };
+module.exports = { listHosts, pathKey, hostPath, hostPaths, hostsFor, hostFor, firstExisting, winToUnix, allowedFromConfig, expandKnownVariables, xdgUserDir, SHELL_FOLDERS_KEY };

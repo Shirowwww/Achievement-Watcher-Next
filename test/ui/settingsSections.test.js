@@ -37,7 +37,7 @@ function headerOf(el) {
 // The outermost section cards of one tab - the same set sectionsIn() computes in the renderer.
 function sectionsOf(section) {
   return section.querySelectorAll(sectionRules.SECTION_SELECTOR).filter((card) => {
-    if (!headerOf(card)) return false;
+    if (card.classList.contains('no-collapse') || !headerOf(card)) return false;
     for (let parent = card.parentNode; parent && parent !== section; parent = parent.parentNode) {
       if (isSection(parent)) return false;
     }
@@ -70,6 +70,11 @@ test('every settings tab exposes at least one collapsible section', () => {
   assert.ok(views.length >= 7, `expected the full tab set, saw ${views.join(', ')}`);
   for (const view of views) {
     const section = settings.querySelector(`.container > section.content[data-view="${view}"]`);
+    // What's new is one card that is the whole tab: folding it would leave an empty page.
+    if (view === 'whatsnew') {
+      assert.equal(sectionsOf(section).length, 0, "What's new must not fold");
+      continue;
+    }
     assert.ok(sectionsOf(section).length > 0, `tab "${view}" has no collapsible section`);
   }
 });
@@ -151,6 +156,16 @@ test('a profile stored at version 2 gains only the popup cards, not the sections
   const result = sectionRules.resolveCollapsed(['help-quick-list'], 2);
   assert.deepEqual([...result.keys].sort(), ['help-quick-list', 'options-notify-emulators', 'options-notify-obs', 'options-notify-progress']);
   assert.equal(result.changed, true);
+});
+
+test('a profile from before the Accounts tab gets its account cards and library memory opened once', () => {
+  const stored = ['steam-connect', 'xbox-connect', 'options-source-memory', 'help-quick-list'];
+  const result = sectionRules.resolveCollapsed(stored, 3);
+  for (const key of ['steam-connect', 'xbox-connect', 'options-source-memory']) assert.equal(result.keys.has(key), false, `${key} opens`);
+  assert.ok(result.keys.has('help-quick-list'), 'the other choices survive');
+  assert.equal(result.changed, true);
+  // Folded again afterwards, it stays folded.
+  assert.equal(sectionRules.resolveCollapsed(['steam-connect'], result.version).keys.has('steam-connect'), true);
 });
 
 test('sections other screens jump to are never folded by default', () => {

@@ -254,3 +254,13 @@ test('gameDirForExe refuses the roots the user configured themselves', () => {
   assert.strictEqual(exeDetect.gameDirForExe(exe, { blockedRoots: [root.toUpperCase()] }), '', 'and drive-letter casing must not defeat it');
   assert.strictEqual(exeDetect.gameDirForExe(exe, { blockedRoots: [path.join(volume('E'), 'Elsewhere'), null, ''] }), root);
 });
+
+test('a folder left with only a graphics-mod config tool holds no game executable', () => {
+  // AC Mirage uninstalled, DLSSTweaks left behind: the tool was listed and timed as the game.
+  const gameDir = tmpGame('exe-leftover-tool');
+  writeBytes(path.join(gameDir, 'DLSSTweaksConfig.exe'), 300);
+  fs.writeFileSync(path.join(gameDir, 'dlsstweaks.ini'), '');
+  assert.strictEqual(exeDetect.detect(gameDir, ''), null);
+  writeBytes(path.join(gameDir, 'ACMirage.exe'), 100);
+  assert.strictEqual(exeDetect.detect(gameDir, '').full, path.join(gameDir, 'ACMirage.exe'), 'the game still wins once it is back');
+});

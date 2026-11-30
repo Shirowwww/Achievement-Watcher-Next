@@ -230,6 +230,7 @@
                 <li data-view="presets" role="button" tabindex="0"><i class="fas fa-toolbox"></i> <span id="presets-nav-label">Presets</span><b class="nav-count"></b></li>
                 <li class="nav-group" id="nav-group-library" data-nav-group="library"></li>
                 <li data-view="source" role="button" tabindex="0"><i class="fas fa-file-import"></i> <span></span><b class="nav-count"></b></li>
+                <li data-view="accounts" role="button" tabindex="0"><i class="fas fa-user-circle"></i> <span id="accounts-nav-label">Accounts</span><b class="nav-count"></b></li>
                 <li data-view="folder" role="button" tabindex="0"><i class="far fa-folder"></i> <span></span><b class="nav-count"></b></li>
                 <li class="nav-group" id="nav-group-emulator" data-nav-group="emulator"></li>
                 <li data-view="emulator" role="button" tabindex="0"><i class="fab fa-steam"></i> <span id="emulator-nav-label">Steam / GBE Fork</span><b class="nav-count"></b></li>
@@ -711,6 +712,65 @@
                   </li>
 
                   <li class="hasHelper">
+                    <div class="left"><i class="fab fa-xbox"></i> <span>Xenia</span></div>
+                    <div class="right">
+                      <div class="previous">
+                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                      </div>
+                      <select autocomplete="off" id="option_xenia">
+                        <option value="true" selected></option>
+                        <option value="false"></option>
+                      </select>
+                      <div class="next">
+                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                      </div>
+                    </div>
+                    <div class="help" id="source-help-xenia"></div>
+                    <div class="port-status" id="port-status-xenia" role="status" hidden></div>
+                  </li>
+
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-gamepad"></i> <span>RetroAchievements</span></div>
+                    <div class="right">
+                      <div class="previous">
+                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                      </div>
+                      <select autocomplete="off" id="option_retroAchievements">
+                        <option value="true" selected></option>
+                        <option value="false"></option>
+                      </select>
+                      <div class="next">
+                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                      </div>
+                    </div>
+                    <div class="help" id="source-help-retroAchievements"></div>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- PC ports recompiled from console games: their own card, apart from the emulators. -->
+              <div class="arrow-list" id="ports-recomp">
+                <div class="title"><span id="source-recomp-title"></span></div>
+                <ul id="options-source-recomp" class="source-list">
+                  <li class="hasHelper">
+                    <div class="left"><i class="fab fa-playstation"></i> <span>PS5 Recomp</span></div>
+                    <div class="right">
+                      <div class="previous">
+                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                      </div>
+                      <select autocomplete="off" id="option_ps5recomp">
+                        <option value="true" selected></option>
+                        <option value="false"></option>
+                      </select>
+                      <div class="next">
+                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                      </div>
+                    </div>
+                    <div class="help" id="source-help-ps5recomp"></div>
+                    <div class="port-status" id="port-status-ps5recomp" role="status" hidden></div>
+                  </li>
+
+                  <li class="hasHelper">
                     <div class="left"><i class="fab fa-playstation"></i> <span>PS4 Recomp</span></div>
                     <div class="right">
                       <div class="previous">
@@ -762,41 +822,6 @@
                     </div>
                     <div class="help" id="source-help-x360recomp"></div>
                     <div class="port-status" id="port-status-x360recomp" role="status" hidden></div>
-                  </li>
-
-                  <li class="hasHelper">
-                    <div class="left"><i class="fab fa-xbox"></i> <span>Xenia</span></div>
-                    <div class="right">
-                      <div class="previous">
-                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
-                      </div>
-                      <select autocomplete="off" id="option_xenia">
-                        <option value="true" selected></option>
-                        <option value="false"></option>
-                      </select>
-                      <div class="next">
-                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
-                      </div>
-                    </div>
-                    <div class="help" id="source-help-xenia"></div>
-                    <div class="port-status" id="port-status-xenia" role="status" hidden></div>
-                  </li>
-
-                  <li class="hasHelper">
-                    <div class="left"><i class="fas fa-gamepad"></i> <span>RetroAchievements</span></div>
-                    <div class="right">
-                      <div class="previous">
-                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
-                      </div>
-                      <select autocomplete="off" id="option_retroAchievements">
-                        <option value="true" selected></option>
-                        <option value="false"></option>
-                      </select>
-                      <div class="next">
-                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
-                      </div>
-                    </div>
-                    <div class="help" id="source-help-retroAchievements"></div>
                   </li>
                 </ul>
               </div>
@@ -857,6 +882,96 @@
                     <div class="help" id="source-help-pcports"></div>
                   </li>
                 </ul>
+              </div>
+
+              <!-- PlayStation console over FTP: a jailbroken PS3 or PS4 on the home network, no PSN sign-in. -->
+              <div id="psn-ftp" class="settings-card">
+                <div class="emulator-login-heading">
+                  <div class="title"><i class="fas fa-network-wired"></i> <span id="psn-ftp-title">Import from a PS3 or PS4</span></div>
+                </div>
+                <p id="psn-ftp-desc">
+                  For a jailbroken console on your home network, when you cannot sign in to PSN. Reads the trophy files over FTP and
+                  never writes anything to the console. The FTP port is 21 on a PS3 and 2121 on a PS4 unless you changed it.
+                </p>
+                <div class="psn-ftp-fields">
+                  <label for="psn-ftp-host"><span id="psn-ftp-host-label">Console IP address</span></label>
+                  <div class="psn-add-field">
+                    <input id="psn-ftp-host" type="text" maxlength="253" autocomplete="off" spellcheck="false" placeholder="192.168.1.50" />
+                  </div>
+                  <label for="psn-ftp-console"><span id="psn-ftp-console-label">Console</span></label>
+                  <select id="psn-ftp-console" autocomplete="off">
+                    <option value="auto" id="psn-ftp-console-auto">Detect automatically</option>
+                    <option value="ps3">PS3</option>
+                    <option value="ps4">PS4</option>
+                  </select>
+                  <label for="psn-ftp-port"><span id="psn-ftp-port-label">FTP port</span></label>
+                  <div class="psn-add-field">
+                    <input id="psn-ftp-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="21 / 2121" />
+                  </div>
+                  <label for="psn-ftp-profile"><span id="psn-ftp-profile-label">Account</span></label>
+                  <select id="psn-ftp-profile" autocomplete="off" disabled>
+                    <option value="" id="psn-ftp-profile-none">Find the accounts first</option>
+                  </select>
+                </div>
+                <div class="emulator-login-actions">
+                  <button type="button" id="psn-ftp-find-btn" class="btn secondary">
+                    <span class="emulator-test-icon"><i class="fas fa-users"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="psn-ftp-find-label">Find accounts</strong>
+                      <small id="psn-ftp-find-hint">tests the connection</small>
+                    </span>
+                  </button>
+                  <button type="button" id="psn-ftp-btn" class="btn">
+                    <span class="emulator-test-icon"><i class="fas fa-download"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="psn-ftp-btn-label">Import trophies</strong>
+                      <small id="psn-ftp-btn-hint">reads the trophy files over FTP</small>
+                    </span>
+                  </button>
+                  <span id="psn-ftp-status" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <!-- Xbox 360 console over FTP: a modded console (RGH/JTAG) running Aurora on the home network. -->
+              <div id="x360-ftp" class="settings-card">
+                <div class="emulator-login-heading">
+                  <div class="title"><i class="fas fa-network-wired"></i> <span id="x360-ftp-title">Import from an Xbox 360</span></div>
+                </div>
+                <p id="x360-ftp-desc">
+                  For a modded console (RGH or JTAG) running Aurora on your home network. Copies the profile over FTP and never writes
+                  anything to the console. Turn on Aurora's FTP server; its port is 21 unless you changed it.
+                </p>
+                <div class="psn-ftp-fields">
+                  <label for="x360-ftp-host"><span id="x360-ftp-host-label">Console IP address</span></label>
+                  <div class="psn-add-field">
+                    <input id="x360-ftp-host" type="text" maxlength="253" autocomplete="off" spellcheck="false" placeholder="192.168.1.60" />
+                  </div>
+                  <label for="x360-ftp-port"><span id="x360-ftp-port-label">FTP port</span></label>
+                  <div class="psn-add-field">
+                    <input id="x360-ftp-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="21" />
+                  </div>
+                  <label for="x360-ftp-profile"><span id="x360-ftp-profile-label">Profile</span></label>
+                  <select id="x360-ftp-profile" autocomplete="off" disabled>
+                    <option value="" id="x360-ftp-profile-none">Find the profiles first</option>
+                  </select>
+                </div>
+                <div class="emulator-login-actions">
+                  <button type="button" id="x360-ftp-find-btn" class="btn secondary">
+                    <span class="emulator-test-icon"><i class="fas fa-users"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="x360-ftp-find-label">Find profiles</strong>
+                      <small id="x360-ftp-find-hint">tests the connection</small>
+                    </span>
+                  </button>
+                  <button type="button" id="x360-ftp-btn" class="btn">
+                    <span class="emulator-test-icon"><i class="fas fa-download"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="x360-ftp-btn-label">Import achievements</strong>
+                      <small id="x360-ftp-btn-hint">copies the profile over FTP</small>
+                    </span>
+                  </button>
+                  <span id="x360-ftp-status" aria-live="polite"></span>
+                </div>
               </div>
             </section>
 
@@ -999,7 +1114,7 @@
             <!-- Filled by app/ui/whatsNew.js from the notes the main process fetches; every text is set
                  with textContent. -->
             <section class="content" data-view="whatsnew">
-              <div class="whats-new settings-card">
+              <div class="whats-new settings-card no-collapse">
                 <div class="title"><i class="fas fa-gift"></i> <span id="whats-new-title">What's new</span></div>
                 <p class="whats-new-intro" id="whats-new-intro"></p>
                 <div class="whats-new-tools">
@@ -1071,27 +1186,6 @@
                       <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
                     </div>
                     <div class="help" id="disable-auto-refresh-help">Disable this if you maintain steam_cache yourself: it stops the periodic self-repair that fills in blank descriptions and picks up achievements a game update added. "Recheck achievement lists" above still works as a manual, one-off check.</div>
-                  </li>
-                </ul>
-              </div>
-
-              <div class="arrow-list">
-                <div class="title" id="adv-mainsteam-title"><i class="fas fa-user-shield"></i> <span></span></div>
-                <ul id="options-mainSteam">
-                  <li class="hasHelper">
-                    <div class="left"><i class="fas fa-users"></i> <span></span></div>
-                    <div class="right">
-                      <div class="previous">
-                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
-                      </div>
-                      <select autocomplete="off" class="dropdown" id="option_mainSteam">
-                        <option value="0" selected></option>
-                      </select>
-                      <div class="next">
-                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
-                      </div>
-                    </div>
-                    <div class="help"></div>
                   </li>
                 </ul>
               </div>
@@ -1299,6 +1393,29 @@
                 </ul>
               </div>
 
+              <!-- Not a game source: it keeps games whose save vanished, so it gets a card of its own. -->
+              <div class="arrow-list">
+                <div class="title"><span id="source-memory-title"></span></div>
+                <ul id="options-source-memory" class="source-list">
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-database"></i> <span id="source-name-importCache"></span></div>
+                    <div class="right">
+                      <div class="previous">
+                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                      </div>
+                      <select autocomplete="off" id="option_importCache">
+                        <option value="true" selected></option>
+                        <option value="false"></option>
+                      </select>
+                      <div class="next">
+                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                      </div>
+                    </div>
+                    <div class="help" id="source-help-importCache"></div>
+                  </li>
+                </ul>
+              </div>
+
               <div class="arrow-list">
                 <div class="title"><span id="source-stores-title"></span></div>
                 <div class="source-official-summary">
@@ -1386,9 +1503,10 @@
                       <div class="previous">
                         <span class="arrow"><i class="fas fa-chevron-left"></i></span>
                       </div>
-                      <select autocomplete="off" id="option_ea">
-                        <option value="true" selected></option>
-                        <option value="false"></option>
+                      <select autocomplete="off" class="dropdown" id="option_ea">
+                        <option value="0"></option>
+                        <option value="1"></option>
+                        <option value="2" selected></option>
                       </select>
                       <div class="next">
                         <span class="arrow"><i class="fas fa-chevron-right"></i></span>
@@ -1424,6 +1542,7 @@
                         <option value="0"></option>
                         <option value="1"></option>
                         <option value="2" selected></option>
+                        <option value="3"></option>
                       </select>
                       <div class="next">
                         <span class="arrow"><i class="fas fa-chevron-right"></i></span>
@@ -1451,53 +1570,12 @@
                 </ul>
               </div>
 
-              <!-- Not a game source: it keeps games whose save vanished, so it gets a card of its own. -->
-              <div class="arrow-list">
-                <div class="title"><span id="source-memory-title"></span></div>
-                <ul id="options-source-memory" class="source-list">
-                  <li class="hasHelper">
-                    <div class="left"><i class="fas fa-database"></i> <span id="source-name-importCache"></span></div>
-                    <div class="right">
-                      <div class="previous">
-                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
-                      </div>
-                      <select autocomplete="off" id="option_importCache">
-                        <option value="true" selected></option>
-                        <option value="false"></option>
-                      </select>
-                      <div class="next">
-                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
-                      </div>
-                    </div>
-                    <div class="help" id="source-help-importCache"></div>
-                  </li>
-                </ul>
-              </div>
+            </section>
 
-              <!-- Standalone card, not an arrow-list li, so it never disturbs the nth-child i18n
-                   bindings above. -->
-              <div id="epic-connect" class="settings-card">
-                <div class="emulator-login-heading">
-                  <div class="title"><i class="fas fa-fw fa-gamepad"></i> <span id="epic-connect-title">Epic Games account</span></div>
-                  <span class="emulator-warning is-success" id="epic-connect-badge" style="display:none"><i class="fas fa-check-circle"></i> <span id="epic-connect-badge-label">Connected</span></span>
-                </div>
-                <p id="epic-connect-desc">Optional. Connect your Epic account to show which achievements you have unlocked in installed Epic games. Achievement names, descriptions and rarity already work without connecting. Your Epic token is stored encrypted on this PC.</p>
-                <div class="emulator-login-actions">
-                  <button type="button" id="epic-connect-btn" class="btn">
-                    <span class="emulator-test-icon"><i class="fas fa-sign-in-alt"></i></span>
-                    <span class="emulator-test-copy">
-                      <strong id="epic-connect-btn-label">Connect Epic account</strong>
-                      <small id="epic-connect-btn-hint">opens the Epic sign-in window</small>
-                    </span>
-                    <i class="fas fa-chevron-right emulator-test-arrow"></i>
-                  </button>
-                  <button type="button" id="epic-disconnect-btn" class="btn secondary is-disconnect" style="display:none">
-                    <span class="emulator-test-icon"><i class="fas fa-sign-out-alt"></i></span>
-                    <span class="emulator-test-copy"><strong id="epic-disconnect-btn-label">Disconnect</strong></span>
-                  </button>
-                  <span id="epic-connect-status" aria-live="polite"></span>
-                </div>
-              </div>
+            <!-- Every sign-in in one place: Sources keeps the switches, this view keeps the accounts
+                 they read. Cards are bound by id, so their order here is free. -->
+            <section class="content" data-view="accounts">
+              <div class="disclaimer"><i class="fas fa-info-circle"></i> <span id="accounts-intro">Accounts that add what this PC cannot see on its own</span></div>
 
               <!-- Standalone card, same shape as the Epic one, so it never disturbs the nth-child
                    i18n bindings above. Connecting also feeds the ghost-game filter below. -->
@@ -1521,6 +1599,27 @@
                     <span class="emulator-test-copy"><strong id="steam-disconnect-btn-label">Disconnect</strong></span>
                   </button>
                   <span id="steam-connect-status" aria-live="polite"></span>
+                </div>
+
+                <!-- Which Steam user the library shows, beside the account it belongs with. -->
+                <div class="arrow-list" id="steam-main-card">
+                  <ul id="options-mainSteam">
+                    <li class="hasHelper">
+                      <div class="left"><i class="fas fa-users"></i> <span></span></div>
+                      <div class="right">
+                        <div class="previous">
+                          <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                        </div>
+                        <select autocomplete="off" class="dropdown" id="option_mainSteam">
+                          <option value="0" selected></option>
+                        </select>
+                        <div class="next">
+                          <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                        </div>
+                      </div>
+                      <div class="help"></div>
+                    </li>
+                  </ul>
                 </div>
 
                 <!-- Ghost-game filter, folded into the Steam account card so it shares its heading
@@ -1595,6 +1694,31 @@
                   <ul>
                     <li class="actions-row"><div id="steam-libraries-help" class="help"></div></li>
                   </ul>
+                </div>
+              </div>
+
+              <!-- Standalone card, not an arrow-list li, so it never disturbs the nth-child i18n
+                   bindings above. -->
+              <div id="epic-connect" class="settings-card">
+                <div class="emulator-login-heading">
+                  <div class="title"><i class="fas fa-fw fa-gamepad"></i> <span id="epic-connect-title">Epic Games account</span></div>
+                  <span class="emulator-warning is-success" id="epic-connect-badge" style="display:none"><i class="fas fa-check-circle"></i> <span id="epic-connect-badge-label">Connected</span></span>
+                </div>
+                <p id="epic-connect-desc">Optional. Connect your Epic account to show which achievements you have unlocked in installed Epic games. Achievement names, descriptions and rarity already work without connecting. Your Epic token is stored encrypted on this PC.</p>
+                <div class="emulator-login-actions">
+                  <button type="button" id="epic-connect-btn" class="btn">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-in-alt"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="epic-connect-btn-label">Connect Epic account</strong>
+                      <small id="epic-connect-btn-hint">opens the Epic sign-in window</small>
+                    </span>
+                    <i class="fas fa-chevron-right emulator-test-arrow"></i>
+                  </button>
+                  <button type="button" id="epic-disconnect-btn" class="btn secondary is-disconnect" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="emulator-test-copy"><strong id="epic-disconnect-btn-label">Disconnect</strong></span>
+                  </button>
+                  <span id="epic-connect-status" aria-live="polite"></span>
                 </div>
               </div>
 
@@ -1755,7 +1879,7 @@
                 </div>
                 <p id="ea-connect-desc">
                   Optional. Imports the achievements of the EA games on your account, the ones the EA app does not record on this PC
-                  included, such as Dead Space (2023). Your session is stored encrypted on this PC.
+                  included. Your session is stored encrypted on this PC.
                 </p>
                 <div class="emulator-login-actions">
                   <button type="button" id="ea-connect-btn" class="btn">
@@ -1781,53 +1905,6 @@
                 </div>
               </div>
 
-              <!-- PlayStation console over FTP: a jailbroken PS3 or PS4 on the home network, no PSN sign-in. -->
-              <div id="psn-ftp" class="settings-card">
-                <div class="emulator-login-heading">
-                  <div class="title"><i class="fas fa-network-wired"></i> <span id="psn-ftp-title">Import from a PS3 or PS4</span></div>
-                </div>
-                <p id="psn-ftp-desc">
-                  For a jailbroken console on your home network, when you cannot sign in to PSN. Reads the trophy files over FTP and
-                  never writes anything to the console. The FTP port is 21 on a PS3 and 2121 on a PS4 unless you changed it.
-                </p>
-                <div class="psn-ftp-fields">
-                  <label for="psn-ftp-host"><span id="psn-ftp-host-label">Console IP address</span></label>
-                  <div class="psn-add-field">
-                    <input id="psn-ftp-host" type="text" maxlength="253" autocomplete="off" spellcheck="false" placeholder="192.168.1.50" />
-                  </div>
-                  <label for="psn-ftp-console"><span id="psn-ftp-console-label">Console</span></label>
-                  <select id="psn-ftp-console" autocomplete="off">
-                    <option value="auto" id="psn-ftp-console-auto">Detect automatically</option>
-                    <option value="ps3">PS3</option>
-                    <option value="ps4">PS4</option>
-                  </select>
-                  <label for="psn-ftp-port"><span id="psn-ftp-port-label">FTP port</span></label>
-                  <div class="psn-add-field">
-                    <input id="psn-ftp-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="21 / 2121" />
-                  </div>
-                  <label for="psn-ftp-profile"><span id="psn-ftp-profile-label">Account</span></label>
-                  <select id="psn-ftp-profile" autocomplete="off" disabled>
-                    <option value="" id="psn-ftp-profile-none">Find the accounts first</option>
-                  </select>
-                </div>
-                <div class="emulator-login-actions">
-                  <button type="button" id="psn-ftp-find-btn" class="btn secondary">
-                    <span class="emulator-test-icon"><i class="fas fa-users"></i></span>
-                    <span class="emulator-test-copy">
-                      <strong id="psn-ftp-find-label">Find accounts</strong>
-                      <small id="psn-ftp-find-hint">tests the connection</small>
-                    </span>
-                  </button>
-                  <button type="button" id="psn-ftp-btn" class="btn">
-                    <span class="emulator-test-icon"><i class="fas fa-download"></i></span>
-                    <span class="emulator-test-copy">
-                      <strong id="psn-ftp-btn-label">Import trophies</strong>
-                      <small id="psn-ftp-btn-hint">reads the trophy files over FTP</small>
-                    </span>
-                  </button>
-                  <span id="psn-ftp-status" aria-live="polite"></span>
-                </div>
-              </div>
             </section>
 
             <section class="content" data-view="folder">
@@ -1853,6 +1930,7 @@
                   </ul>
                 </div>
 
+                <div id="folder-action-progress" class="folder-progress" role="progressbar" aria-valuemin="0" aria-valuemax="3" hidden><span></span></div>
                 <div id="folder-action-result" class="diag-line"></div>
 
                 <div id="wrap-dirlist">
@@ -2488,7 +2566,7 @@
                 </div>
 
                 <!-- One line per emulator: its own preset and its own sound, '' = same as the main one. -->
-                <div class="arrow-list notify-card" data-advanced="1">
+                <div class="arrow-list notify-card">
                   <div class="title"><span id="overlay-emulators-title"></span></div>
                   <ul id="options-notify-emulators">
                     <li class="emu-notify-head">
@@ -2500,7 +2578,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fas fa-microchip"></i> <span id="lbl-overlayPresetXenia">Xenia (Xbox 360)</span></div>
+                      <div class="left"><i class="fas fa-microchip"></i> <span id="lbl-overlayPresetXenia">Xbox 360: Xenia, recomp, profiles</span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -2520,7 +2598,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetRpcs3">RPCS3 (PlayStation 3)</span></div>
+                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetRpcs3">PlayStation 3: RPCS3, recomp</span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -2540,7 +2618,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetShadps4">shadPS4 (PlayStation 4)</span></div>
+                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetShadps4">PlayStation 4: shadPS4, recomp</span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -2560,7 +2638,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetKytyps5">Kyty (PlayStation 5)</span></div>
+                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetKytyps5">PlayStation 5: Kyty, recomp</span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -4089,28 +4167,6 @@
                 </ul>
               </div>
 
-              <!-- Removed games, next to "Hide games at 0 %". In General rather than Advanced: "Remove from AW Next"
-                   is on every game's menu in both modes, so the only way to undo it cannot sit behind a mode
-                   Simple never shows. -->
-              <div class="arrow-list" id="blacklist-card">
-                <div class="title"><i class="fas fa-ban"></i> <span id="advanced-blacklist-title"></span></div>
-                <ul>
-                  <li class="blacklist-manager-row">
-                    <ul id="blacklist-manager"></ul>
-                    <div id="blacklist-empty" class="diag-line"></div>
-                  </li>
-                  <li class="blacklist-add-row">
-                    <input type="text" id="blacklist-add-input" inputmode="numeric" placeholder="Steam App ID" autocomplete="off" spellcheck="false" />
-                    <button type="button" id="blacklist-add-btn" class="inline-action-btn"><i class="fas fa-plus"></i> <span>Add</span></button>
-                    <p id="blacklist-add-help" class="settings-card-hint"></p>
-                  </li>
-                  <li class="actions-row">
-                    <div id="blacklist_reset" class="btn" role="button" tabindex="0"><i class="fas fa-file-medical-alt"></i> <span></span></div>
-                    <div id="blacklist-info" class="help"></div>
-                  </li>
-                </ul>
-              </div>
-
               <!-- #options-ui keeps the seven rows the loader binds by nth-child, then rows bound by id;
                    these two sections are bound by id. The save handler reads all three containers. -->
               <div id="options-ui-app" class="arrow-list">
@@ -4350,6 +4406,28 @@
                       <span class="volume-value" data-rarity-value="trophySilverBelow">50%</span>
                     </div>
                     <div class="help" id="trophy-silver-settings-help">In trophy mode, achievements below this rate earn silver; the rest, or those with no known rate, earn bronze.</div>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Removed games, last in General: rarely needed, so it closes the tab. In General rather than Advanced: "Remove from AW Next"
+                   is on every game's menu in both modes, so the only way to undo it cannot sit behind a mode
+                   Simple never shows. -->
+              <div class="arrow-list" id="blacklist-card">
+                <div class="title"><i class="fas fa-ban"></i> <span id="advanced-blacklist-title"></span></div>
+                <ul>
+                  <li class="blacklist-manager-row">
+                    <ul id="blacklist-manager"></ul>
+                    <div id="blacklist-empty" class="diag-line"></div>
+                  </li>
+                  <li class="blacklist-add-row">
+                    <input type="text" id="blacklist-add-input" inputmode="numeric" placeholder="Steam App ID" autocomplete="off" spellcheck="false" />
+                    <button type="button" id="blacklist-add-btn" class="inline-action-btn"><i class="fas fa-plus"></i> <span>Add</span></button>
+                    <p id="blacklist-add-help" class="settings-card-hint"></p>
+                  </li>
+                  <li class="actions-row">
+                    <div id="blacklist_reset" class="btn" role="button" tabindex="0"><i class="fas fa-file-medical-alt"></i> <span></span></div>
+                    <div id="blacklist-info" class="help"></div>
                   </li>
                 </ul>
               </div>
@@ -5473,6 +5551,14 @@
                         <option value="false"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-kytyps5-hint"></small>
+                    </label>
+                    <label class="onboarding-source-row">
+                      <span class="onboarding-source-name"><i class="fab fa-playstation" aria-hidden="true"></i> PS5 Recomp</span>
+                      <select id="onboard-src-ps5recomp">
+                        <option value="true"></option>
+                        <option value="false"></option>
+                      </select>
+                      <small class="onboard-field-hint" id="onboard-src-ps5recomp-hint"></small>
                     </label>
                     <label class="onboarding-source-row">
                       <span class="onboarding-source-name"><i class="fab fa-playstation" aria-hidden="true"></i> PS4 Recomp</span>

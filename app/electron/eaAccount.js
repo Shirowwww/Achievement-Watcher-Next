@@ -14,10 +14,11 @@ const PARTITION = 'ea-login';
 const POLL_MS = 2000;
 // Renewed this long before it runs out, so a request never leaves with a token about to expire.
 const EXPIRY_MARGIN_MS = 60 * 1000;
-// The library follows the account on its own: first a while after launch, then twice a day at most.
+// The library follows the account on its own: first a while after launch, then every six hours at
+// most. The import only fetches the games whose achievements moved, so a quiet account costs little.
 const FIRST_CHECK_MS = 4 * 60 * 1000;
-const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
-const IMPORT_EVERY_MS = 12 * 60 * 60 * 1000;
+const CHECK_EVERY_MS = 2 * 60 * 60 * 1000;
+const IMPORT_EVERY_MS = 6 * 60 * 60 * 1000;
 
 let userData = '';
 let debug = null;
@@ -148,7 +149,8 @@ function runImport(sender) {
 }
 
 async function refreshInBackground() {
-  if (getConfig()?.achievement_source?.ea === false) return;
+  const eaSource = getConfig()?.achievement_source?.ea;
+  if (eaSource === false || String(eaSource) === '0') return;
   const state = eaAuth().readState(authOptions());
   if (!state || state.needsReconnect || Date.now() - Number(state.importedAt || 0) < IMPORT_EVERY_MS) return;
   const result = await runImport(null);
@@ -257,6 +259,8 @@ ipcMain.handle('ea:login', async () => {
       show: false,
       webPreferences: webPreferences(),
     });
+    // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
+    loginWindow.on('page-title-updated', (event) => event.preventDefault());
     loginWindow.once('ready-to-show', () => {
       if (loginWindow && !loginWindow.isDestroyed()) {
         loginWindow.show();

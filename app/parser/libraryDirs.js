@@ -5,12 +5,14 @@ const fs = require('fs');
 const saveRoots = require(path.join(__dirname, 'saveRoots.js'));
 const launcherLibraries = require(path.join(__dirname, 'launcherLibraries.js'));
 const listDrive = require(path.join(__dirname, '..', 'util', 'listDrive.js'));
+const downloadsGames = require(path.join(__dirname, 'downloadsGames.js'));
 // Same key the scan scope uses, so a trailing separator or drive-letter case never splits one folder into two entries.
 const { directoryKey } = require(path.join(__dirname, 'scanScope.js'));
 
 // Library roots (e.g. C:\Jeux, D:\Games): folders holding many game installs, used by achievements.js
 // as scan roots. Unlike userDir.js, no marker file validates them - any folder full of subfolders qualifies.
 let file;
+const DOWNLOADS_DETECTOR = 'Downloads folder';
 
 function normalizeEntries(data, fallbackOrigin = 'manual') {
   const out = [];
@@ -88,6 +90,10 @@ module.exports.findEntries = async () => {
   };
 
   for (const dir of await saveRoots.discoverLibraryRoots()) add(dir, 'Known games folder');
+  // Offered only when it holds a game, and then scanned for its games alone (downloadsGames.js).
+  for (const dir of downloadsGames.downloadsFolders()) {
+    if (downloadsGames.gameFoldersIn(dir).length > 0) add(dir, DOWNLOADS_DETECTOR);
+  }
 
   let drives = [];
   try {

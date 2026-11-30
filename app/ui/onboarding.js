@@ -734,6 +734,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     { key: 'rpcs3', fallback: true },
     { key: 'shadps4', fallback: true },
     { key: 'kytyps5', fallback: true },
+    { key: 'ps5recomp', fallback: true },
     { key: 'ps4recomp', fallback: true },
     { key: 'ps3recomp', fallback: true },
     { key: 'x360recomp', fallback: true },

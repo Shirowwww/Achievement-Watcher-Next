@@ -12,6 +12,7 @@
 const SOURCE_LABEL = Object.freeze({
   PS3_RECOMP: 'ps3 recomp',
   PS4_RECOMP: 'ps4 recomp',
+  PS5_RECOMP: 'ps5 recomp',
   X360_RECOMP: 'xbox 360 recomp',
   PC_PORT: 'pc port',
   // Exact case: the Xbox PC code compares it as written, the table below lowercases it.
@@ -40,6 +41,7 @@ const SOURCE_ROWS = {
   // PC ports of PS4 games are the PS4 titles Exophase lists, under the PS4 emulator's platform.
   [SOURCE_LABEL.PS4_RECOMP]: { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true },
   'kytyps5 emulator': { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true },
+  [SOURCE_LABEL.PS5_RECOMP]: { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true },
   'playstation network': { ...PLAYSTATION, rarity: 'cache-only', launchable: false },
   'xenia emulator': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true },
   [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true },

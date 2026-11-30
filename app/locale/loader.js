@@ -532,6 +532,10 @@ function translateUI(lang, locale, template) {
     };
     bindHelpText('help-nav-label', help.nav);
     if (template.settings.whatsNew) bindHelpText('whats-new-nav-label', template.settings.whatsNew.nav);
+    if (template.settings.accounts) {
+      bindHelpText('accounts-nav-label', template.settings.accounts.nav);
+      bindHelpText('accounts-intro', template.settings.accounts.intro);
+    }
     bindHelpText('help-title', help.title);
     bindHelpText('help-intro', help.intro);
     bindHelpText('help-setup-title', help.setupTitle);
@@ -950,6 +954,7 @@ function translateUI(lang, locale, template) {
   $('#source-stores-title').text(clear(template.settings.source.groupStores));
   $('#source-memory-title').text(clear(template.settings.source.groupMemory));
   $('#source-consoles-title').text(clear(template.settings.source.groupConsoles));
+  $('#source-recomp-title').text(clear(template.settings.source.groupRecomp));
   $('#source-ports-title').text(clear(template.settings.source.groupPorts));
   // The Consoles & ports page holds the consoles card and the game fixes; its status lines are app.js's.
   const ports = template.settings.emulator.ports;
@@ -958,7 +963,7 @@ function translateUI(lang, locale, template) {
   $('#ports-options-intro').text(clear(ports.intro));
   // Every on/off Sources row is bound by id: rows move between the cards, so a position means
   // nothing here. A row whose name is a brand keeps it in app.html and has no `name` key.
-  for (const key of ['steamEmu', 'greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'xlln', 'socialClub', 'markerpatch', 'madnesspatch', 'pcports', 'importCache', 'ubisoftOfficial', 'ea', 'rockstarOfficial', 'psnLibrary', 'rpcs3', 'shadps4', 'kytyps5', 'ps4recomp', 'ps3recomp', 'x360recomp', 'xenia', 'retroAchievements']) {
+  for (const key of ['steamEmu', 'greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'xlln', 'socialClub', 'markerpatch', 'madnesspatch', 'pcports', 'importCache', 'ubisoftOfficial', 'rockstarOfficial', 'psnLibrary', 'rpcs3', 'shadps4', 'kytyps5', 'ps5recomp', 'ps4recomp', 'ps3recomp', 'x360recomp', 'xenia', 'retroAchievements']) {
     const source = template.settings.source[key];
     if (source && source.name) $(`#source-name-${key}`).text(clear(source.name));
     if (source && source.description) $(`#source-help-${key}`).text(clear(source.description));
@@ -974,6 +979,13 @@ function translateUI(lang, locale, template) {
     $("#option_epicOfficial option[value='0']").text(clear(template.settings.source.epicOfficial.value.none));
     $("#option_epicOfficial option[value='1']").text(clear(template.settings.source.epicOfficial.value.installed));
     $("#option_epicOfficial option[value='2']").text(clear(template.settings.source.epicOfficial.value.owned));
+    // EA takes the same three states: off, the games on this PC, every game of the account.
+    const ea = template.settings.source.ea;
+    if (ea && ea.name) $('#source-name-ea').text(clear(ea.name));
+    if (ea && ea.description) $('#source-help-ea').text(clear(ea.description));
+    $("#option_ea option[value='0']").text(clear(template.settings.source.epicOfficial.value.none));
+    $("#option_ea option[value='1']").text(clear(template.settings.source.epicOfficial.value.installed));
+    $("#option_ea option[value='2']").text(clear(template.settings.source.epicOfficial.value.owned));
   }
   // GOG Galaxy has three states too, but its widest one is the games Galaxy has play data for rather
   // than everything the account owns, so it keeps words of its own.
@@ -995,6 +1007,7 @@ function translateUI(lang, locale, template) {
     $(`#option_${key} option[value='0']`).text(clear(source.value.none));
     $(`#option_${key} option[value='1']`).text(clear(source.value.installed));
     $(`#option_${key} option[value='2']`).text(clear(source.value.owned));
+    if (source.value.consoles) $(`#option_${key} option[value='3']`).text(clear(source.value.consoles));
   }
   $('#advanced-blacklist-title').text(clear(template.settings.advanced.blacklistTitle));
   $('#blacklist_reset span').text(clear(template.settings.advanced.blacklistButton));
@@ -1056,7 +1069,6 @@ function translateUI(lang, locale, template) {
     $('#scan-gbe span').text(clear(d.scanFolder));
   }
   selector = $('#options-mainSteam');
-  $('#adv-mainsteam-title span').text(clear(template.settings.advanced.mainSteam.title));
   selector.find('li:nth-child(1) .left span').text(clear(template.settings.advanced.mainSteam.name));
   // "0" filters nothing: every account's achievements show, so "None" read as the opposite.
   selector.find('li:nth-child(1) .right select option[value="0"]').text(clear(template.settings.advanced.mainSteam.all));
