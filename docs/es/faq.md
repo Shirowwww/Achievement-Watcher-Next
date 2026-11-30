@@ -3,239 +3,139 @@ title: "FAQ del rastreador de logros"
 description: "Respuestas breves sobre cuentas, fuentes, notificaciones, seguridad, copias de seguridad y plataformas compatibles de Achievement Watcher Next."
 ---
 
-# FAQ del rastreador de logros
+# Preguntas frecuentes sobre el seguimiento de logros
 
-Respuestas breves a las preguntas habituales. Cada una enlaza con la guía que la trata.
+Respuestas cortas a las preguntas habituales, cada una con un enlace a la guía que trata el tema.
 
-## Primeros ajustes {#getting-set-up}
+## Para empezar {#getting-set-up}
 
-### ¿Necesito una clave de la API web de Steam o iniciar sesión en Steam? {#do-i-need-a-steam-web-api-key-or-to-sign-in-to-steam}
-No. Las listas de logros salen de una cadena de puntos de acceso públicos que no necesita clave, y nada exige una
-cuenta. Tus propios desbloqueos de Steam se leen de las estadísticas que Steam guarda en este PC, así que un perfil privado
-funciona con todos los juegos jugados aquí. Conectar Steam es opcional: añade los juegos jugados solo en tus
-otros PC y Steam Family. Consulta [Cuentas conectadas](sources.md#connected-accounts).
+### ¿Necesito una clave de Steam Web API o una cuenta? {#do-i-need-a-steam-web-api-key-or-an-account}
+No. Las listas de logros salen de fuentes públicas sin clave. Tus logros de Steam se leen de los archivos de Steam en este PC, así que un perfil privado funciona con todos los juegos jugados aquí. Las cuentas son opcionales: **Ajustes → Cuentas** conecta Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games o RetroAchievements para añadir lo que este PC no ve, como los juegos jugados en otro sitio. Las sesiones se guardan cifradas en este PC. Consulta [Cuentas conectadas](sources.md#connected-accounts).
 
-### ¿En qué plataformas funciona? {#which-platforms-does-it-run-on}
-Windows 10 y 11, y Linux (x64). Las versiones incluyen su propio entorno de ejecución. Node.js solo hace falta para
-compilar desde el código fuente.
+### ¿En qué sistemas funciona? {#which-platforms-does-it-run-on}
+Windows 10 y 11, y Linux (x64). No hace falta instalar nada más.
 
-### ¿Funciona en Linux o en la Steam Deck? {#does-it-run-on-linux-or-the-steam-deck}
-En Linux, sí, como beta: un AppImage nativo (nunca ejecutado con Wine) para GNOME y KDE Plasma, con
-Wayland o X11. Encuentra los juegos ejecutados con Steam y Proton, Wine, Lutris, Heroic o Bottles, y se actualiza
-solo desde las mismas versiones que la aplicación de Windows. En la Steam Deck la compatibilidad es nueva y no se ha
-comprobado en una Deck real. Consulta [Linux y Steam Deck](linux.md).
+### ¿Funciona en Linux o en Steam Deck? {#does-it-run-on-linux-or-the-steam-deck}
+En Linux, sí, como beta: un AppImage nativo para GNOME y KDE Plasma, con Wayland o X11. Encuentra los juegos que se ejecutan con Steam y Proton, Wine, Lutris, Heroic o Bottles, y se actualiza solo. En Steam Deck la compatibilidad es reciente y no se ha comprobado en un Deck real. Consulta [Linux y Steam Deck](linux.md).
 
 ### ¿Es compatible con RetroAchievements? {#does-it-support-retroachievements}
-Sí. Activa la fuente **RetroAchievements**, conecta tu cuenta con su nombre de usuario y su clave Web
-API, e **Importar biblioteca** trae todos los juegos que has jugado. Los nuevos desbloqueos se anuncian mientras se ejecuta cualquier
-emulador compatible con RetroAchievements. Consulta [RetroAchievements](sources.md#retroachievements).
+Sí. Activa **RetroAchievements** en **Ajustes → Consolas y ports** y luego escribe tu nombre de usuario y tu clave Web API en **Ajustes → Cuentas**. Tus juegos llegan solos, y los logros nuevos se anuncian mientras el emulador está abierto. Consulta [RetroAchievements](sources.md#retroachievements).
 
 ### ¿Muestra los trofeos de PlayStation? {#does-it-show-playstation-trophies}
-Sí. Conecta tu cuenta de PlayStation en **Ajustes → Fuentes** (inicias sesión en la página de Sony) y tus
-juegos y trofeos se importan, con la tasa de Sony para cada trofeo. Un juego de otra fuente que
-también salió en PlayStation muestra el platino real de su lista. Consulta
-[Cuentas conectadas](sources.md#connected-accounts).
-
-### ¿Tengo que conectar una cuenta? {#do-i-have-to-connect-an-account}
-No. Steam, Epic, Xbox PC y PlayStation se pueden conectar para leer lo que los archivos locales no contienen,
-y RetroAchievements pide tu nombre de usuario y tu clave Web API. Cada token y cada clave se cifra antes de
-guardarse en este PC. Todo lo demás funciona sin cuenta.
+Sí. Conecta tu cuenta de PlayStation en **Ajustes → Cuentas** (inicias sesión en la página de Sony) y llegan tus juegos y trofeos, con el porcentaje de Sony para cada trofeo. La sesión dura semanas y se renueva sola. Una PS3 o PS4 con jailbreak también se puede leer por FTP desde la misma pestaña. Consulta [Cuentas conectadas](sources.md#connected-accounts).
 
 ### ¿Funciona sin conexión? {#does-it-work-offline}
-Sí, con las fuentes locales y todo lo que ya está en caché. Los nombres, descripciones y arte de los logros se
-obtienen una vez y después se reutilizan desde `%APPDATA%\Achievement Watcher Next\steam_cache`
-(`~/.config/Achievement Watcher Next/steam_cache` en Linux).
+Sí, para los juegos locales y todo lo que ya se vio. Los nombres, descripciones e imágenes se descargan una vez y se guardan en `%APPDATA%\Achievement Watcher Next\steam_cache` (`~/.config/Achievement Watcher Next/steam_cache` en Linux).
 
-### ¿Pierdo algo si elijo el modo Simple? {#do-i-lose-anything-by-choosing-simple-mode}
-No. Simple oculta controles y nunca desactiva una función. Nada de lo que escanea, vigila o se guarda
-cambia, y al volver se restablece cada control con su valor. Consulta
-[Primeros pasos](getting-started.md#simple-and-advanced).
+### ¿Pierdo algo con el modo Simple? {#do-i-lose-anything-by-choosing-simple-mode}
+No. Simple oculta controles y no desactiva nada. Al volver a Avanzado reaparece cada control con su valor. Consulta [Primeros pasos](getting-started.md#simple-and-advanced).
 
-### ¿Puede mostrar juegos que poseo pero nunca instalé, o desbloqueos de otro PC? {#can-it-show-games-i-own-but-never-installed-or-unlocks-from-another-pc}
-Sí. Con la fuente de Steam en **En propiedad**, dos interruptores de la tarjeta de la cuenta de Steam, **Añadir los juegos que
-posees** y **Añadir los juegos compartidos contigo a través de Familia de Steam**, listan toda tu biblioteca. Ambos
-están desactivados por defecto porque una biblioteca grande alarga mucho el primer escaneo. Con una cuenta de Steam
-conectada, un juego sin nada que leer en local se lee desde tu perfil de Steam (sus detalles del juego
-deben ser públicos) y la respuesta se guarda en caché seis horas. Consulta
-[Cuentas conectadas](sources.md#connected-accounts).
+### ¿Puede mostrar juegos que tengo pero nunca instalé, o logros de otro PC? {#can-it-show-games-i-own-but-never-installed-or-unlocks-from-another-pc}
+Sí. Pon la fuente Steam en **En propiedad** y conecta tu cuenta de Steam; después activa **Añadir los juegos que posees** o **Añadir los juegos compartidos contigo a través de Familia de Steam** en **Ajustes → Cuentas**. Los dos vienen desactivados porque una biblioteca grande alarga mucho el primer análisis. Un juego sin nada en este PC se lee entonces desde tu perfil de Steam, cuyos detalles de juego deben ser públicos. Consulta [Cuentas conectadas](sources.md#connected-accounts).
 
 ## La biblioteca {#the-library}
 
 ### Falta un juego {#a-game-is-missing}
-Comprueba que su fuente está activada en **Ajustes → Fuentes**, ejecuta **Búsqueda inteligente** en **Ajustes →
-Carpetas** y desactiva **Mostrar solo los juegos instalados** para ver si el juego es conocido pero ya no está
-instalado. La lista de comprobación completa está en [Solución de problemas](troubleshooting.md#a-game-is-missing).
+Comprueba que su fuente está activada en **Ajustes → Fuente** (o **Consolas y ports**), ejecuta la **Búsqueda inteligente** en **Ajustes → Carpetas** y desactiva **Mostrar solo los juegos instalados**. La lista completa está en [Solución de problemas](troubleshooting.md#a-game-is-missing).
 
 ### Un juego muestra «Sin logros» {#a-game-shows-no-achievements}
-Ese juego no tiene conjunto de logros. Sigue siendo lanzable y conserva el seguimiento del tiempo de juego, y se deja fuera
-de las estadísticas de completado en lugar de contar como 0 %. Su recuadro muestra arte donde estaría la barra de progreso.
-**Ajustes → Apariencia → Recuadros de la biblioteca → Barra de juegos sin logros** devuelve la
-barra.
+El juego no tiene logros. Se queda en la biblioteca, se cuenta su tiempo de juego y no entra en las estadísticas de compleción. El ajuste **Etiqueta «Sin logros»** en **Ajustes → Apariencia → Recuadros de la biblioteca** escribe esas palabras en su recuadro o lo deja vacío.
 
 ### Un juego muestra 0 % aunque he desbloqueado logros {#a-game-shows-0-although-i-have-unlocked-achievements}
-El juego tiene un esquema pero ningún archivo de desbloqueos en tiempo de ejecución. Abre su panel [Game Health](game-health.md): 
-nombra la pieza que falta y ofrece solo las reparaciones que se aplican.
+AW Next encuentra la lista de logros pero ningún archivo de desbloqueos. Abre el panel [Game Health](game-health.md) del juego: nombra la pieza que falta y ofrece las reparaciones que sirven.
 
-### Un juego que añadí a mano dice «Solo tiempo de juego» {#a-game-i-added-by-hand-says-playtime-only}
-AW Next cuenta su tiempo de juego, pero nada en este PC registra todavía sus logros: no se ha encontrado ningún emulador, partida guardada ni cuenta de tienda para él. Aplica un arreglo de emulador o añade la carpeta donde el juego guarda sus desbloqueos, y el estado cambia. Consulta [Game Health](game-health.md#the-states).
+### Un juego añadido a mano dice «Solo tiempo de juego» {#a-game-i-added-by-hand-says-playtime-only}
+AW Next cuenta su tiempo de juego, pero nada en este PC registra todavía sus logros. Aplica un arreglo de emulador o añade la carpeta donde el juego guarda sus logros. Consulta [Game Health](game-health.md#the-states).
 
-### Una carpeta de repack o «QuickSFV» aparece como un juego {#a-repack-folder-or-quicksfv-shows-up-as-a-game}
-Las descargas de repacks (FitGirl, DODI, ElAmigos) incluyen una herramienta de sumas de verificación y instaladores que las versiones antiguas tomaban por un juego. AW Next ahora los omite y sigue encontrando un juego instalado junto a ellos. Lo mismo vale para los inyectores de overlay, las carpetas de herramientas cuyo nombre empieza por `__` y un emulador que trae un port (Cemu en una carpeta de Bayonetta 2): el port se lista con el nombre de su carpeta. Oculta o quita las entradas antiguas una vez; no vuelven.
+### Una carpeta de repack o «QuickSFV» aparece como juego {#a-repack-folder-or-quicksfv-shows-up-as-a-game}
+Las versiones antiguas tomaban por juegos los instaladores y herramientas de los repacks. AW Next ahora los omite. Oculta o quita una vez las entradas antiguas; no vuelven.
 
-### Un juego que añadí a Steam con LuaTools o SteamTools no muestra logros {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Steam mismo registra los desbloqueos de un juego así en sus propios archivos de estadísticas, y AW Next los lee sea cual sea el ajuste de Steam en **Ajustes → Fuentes**, tanto si la herramienta guarda un script por juego como si los guarda todos en `steamtools.lua`. Inicia el juego a través de Steam y desbloquea algo. Los juegos de GreenLuma solo se leen con los juegos de Steam activados en Fuentes.
+### Un juego añadido a Steam con LuaTools o SteamTools no muestra logros {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
+Ábrelo desde Steam y desbloquea algo: Steam registra el logro y AW Next lo lee sea cual sea el ajuste de Steam en **Ajustes → Fuente**. Los juegos de GreenLuma solo se leen con los juegos de Steam activados.
 
 ### ¿Por qué aparece el mismo juego dos veces? {#why-does-the-same-game-appear-twice}
-Se encontró por dos fuentes. **Combinar duplicados** en Ajustes → General las une. Si una
-entrada es una carpeta de partidas obsoleta de un juego que ahora posees en otro sitio, ponla en la lista negra.
+Lo encontraron dos fuentes. **Combinar duplicados** en **Ajustes → General** los junta. Si una entrada es una carpeta de partidas antigua, quítala (los juegos quitados aparecen al final de **Ajustes → General**).
 
-### Una actualización del juego añadió logros y no los veo {#a-game-update-added-achievements-and-i-do-not-see-them}
-Una lista en caché se vuelve a comprobar sola cada 3 días. Para recoger los nuevos ahora, usa **Ajustes → Avanzado →
-Revisar de nuevo las listas de logros**, que funciona incluso con **Actualizaciones automáticas de los datos de logros** desactivado. Ninguna
-de las dos comprobaciones elimina nada que ya esté en caché.
+### Una actualización del juego añadió logros que no veo {#a-game-update-added-achievements-and-i-do-not-see-them}
+Una lista se vuelve a comprobar cada 3 días. Para comprobarla ahora, usa **Ajustes → Avanzado → Revisar de nuevo las listas de logros**.
 
-### Un juego se emparejó con la versión equivocada de Steam {#a-game-was-matched-to-the-wrong-steam-release}
-Haz clic derecho en él y elige **Definir el AppID manualmente...**. El AppID se escribe en `steam_appid.txt` y
-se recuerda para esa carpeta de instalación. Consulta [Fijar a mano el AppID de un juego](advanced.md#set-a-games-appid-by-hand).
+### Un juego se asoció a la versión de Steam equivocada {#a-game-was-matched-to-the-wrong-steam-release}
+Haz clic derecho en él y elige **Definir el AppID manualmente…**. Consulta [Fijar a mano el AppID de un juego](advanced.md#set-a-games-appid-by-hand).
 
 ## Notificaciones {#notifications}
 
-### No aparece nada cuando desbloqueo algo {#nothing-appears-when-i-unlock-something}
-Empieza por la fila Notificaciones del panel [Game Health](game-health.md) de ese juego, que nombra el
-canal que entregó por última vez y por qué. Sigue después
-[Si una prueba o un desbloqueo no aparece](notifications.md#if-a-test-or-unlock-does-not-appear).
+### No aparece nada al desbloquear algo {#nothing-appears-when-i-unlock-something}
+Empieza por la fila Notificaciones del panel [Game Health](game-health.md) del juego y luego sigue [Si una prueba o un logro no aparece](notifications.md#if-a-test-or-unlock-does-not-appear).
 
-### El popup del overlay no se muestra en un juego concreto {#the-overlay-popup-does-not-show-in-one-particular-game}
-Probablemente ese juego está en pantalla completa exclusiva, donde no se puede dibujar un popup siempre visible. En
-**Automático**, AW Next envía ese desbloqueo como una notificación de Windows mostrada sobre el juego. Un juego en
-modo exclusivo heredado no deja pasar nada: cámbialo a sin bordes. Consulta
-[cómo decide Automático](notifications.md#how-automatic-decides).
+### La ventana del overlay no aparece en un juego concreto {#the-overlay-popup-does-not-show-in-one-particular-game}
+Probablemente el juego está en pantalla completa exclusiva, donde no se puede dibujar la ventana. En **Automático**, AW Next muestra en su lugar una notificación de Windows. Si no pasa nada, pon el juego en ventana sin bordes. Consulta [cómo decide Automático](notifications.md#how-automatic-decides).
 
 ### Las notificaciones se ocultan mientras juego {#notifications-are-hidden-while-i-play}
-Eso es No molestar de Windows. Activa **Notificaciones prioritarias** y aprueba la solicitud única de Windows.
-Consulta [Notificaciones prioritarias de Windows](notifications.md#priority-windows-notifications).
+Es el modo No molestar de Windows. Activa **Notificaciones prioritarias** y acepta la petición de Windows. Consulta [Notificaciones prioritarias de Windows](notifications.md#priority-windows-notifications).
 
-### ¿Puedo cambiar el aspecto del popup o compartir un diseño? {#can-i-change-how-the-popup-looks-or-share-a-design}
-Sí. Diez presets vienen con la aplicación, el **Diseñador de presets** construye los tuyos con controles normales
-y cualquier preset se exporta a un archivo `.awpreset`. Consulta [Presets y el Diseñador de presets](presets.md).
+### ¿Puedo cambiar el aspecto de la ventana o compartir un diseño? {#can-i-change-how-the-popup-looks-or-share-a-design}
+Sí. Vienen diez presets, el **Diseñador de presets** crea los tuyos y cualquier preset se exporta a un único archivo `.awpreset`. Consulta [Presets y el Diseñador de presets](presets.md).
 
-### ¿Puedo poner los desbloqueos en mi stream? {#can-i-put-unlocks-on-my-stream}
-Sí, con una fuente de Navegador en OBS. Capturar el popup como ventana no puede funcionar, ya que existe solo para
-un desbloqueo y desaparece antes de que OBS lo liste, así que AW Next sirve el mismo popup como página. La dirección está
-en Ajustes → Notificación → **Fuente de navegador de OBS**. Consulta
-[Mostrar los desbloqueos en el stream (OBS)](notifications.md#show-unlocks-on-stream-obs).
+### ¿Puedo mostrar mis logros en directo? {#can-i-put-unlocks-on-my-stream}
+Sí, con una fuente de navegador en OBS. La dirección está en **Ajustes → Notificación → Fuente de navegador de OBS**. Consulta [Mostrar los logros en directo (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
-### ¿Es el overlay lo mismo que el popup? {#is-the-overlay-the-same-thing-as-the-popup}
-No. El popup es una notificación puntual con el estilo de un preset. El **overlay** es la lista completa de logros
-que abres con `Ctrl+Mayús+K` mientras se ejecuta un juego. Consulta la [guía del overlay](overlay.md).
+### ¿El overlay es lo mismo que la ventana emergente? {#is-the-overlay-the-same-thing-as-the-popup}
+No. La ventana anuncia un logro. El **overlay** es la lista completa de logros que abres con `Ctrl+Shift+K` mientras un juego está abierto. Consulta la [guía del overlay](overlay.md).
 
-### En Linux, Ctrl+Mayús+K no hace nada en mi juego {#on-linux-ctrlshiftk-does-nothing-in-my-game}
-En Wayland, AW Next no puede ver las teclas pulsadas mientras una ventana nativa de Wayland tiene el foco, como un
-juego de Linux en modo Wayland o Proton con su controlador de Wayland. Asigna una tecla en los ajustes de teclado de tu escritorio
-a `/home/you/.local/bin/achievement-watcher --toggle-overlay`, sustituyendo `you` por tu nombre
-de usuario. AW Next mantiene ese comando apuntando al AppImage actual, así que el atajo sobrevive a las
-actualizaciones. Consulta [Atajo del overlay](linux.md#overlay-shortcut).
+### En Linux, Ctrl+Shift+K no hace nada en mi juego {#on-linux-ctrlshiftk-does-nothing-in-my-game}
+En Wayland, AW Next no ve las teclas pulsadas en un juego nativo de Wayland. Asigna una tecla, en los ajustes de teclado de tu escritorio, a `/home/you/.local/bin/achievement-watcher --toggle-overlay`, con tu nombre de usuario en lugar de `you`. Consulta [Atajo del overlay](linux.md#overlay-shortcut).
 
 ## Seguridad y datos {#safety-and-data}
 
-### ¿Modifica AW Next mis juegos o envía algo fuera de mi PC? {#does-aw-next-modify-my-games-or-send-anything-off-my-pc}
-Solo cuando lo pides. Leer logros es de solo lectura. Las herramientas de reparación de emuladores (el submenú
-**Emulador y herramientas** del clic derecho de un juego y **Ajustes → Emuladores**) escriben en la carpeta de un juego, siempre
-tras una confirmación y con una copia de seguridad. Úsalas solo con juegos que poseas. Más allá de las consultas de solo lectura
-y de lo que devuelve una cuenta conectada, nada sale de este PC. Consulta
-[Qué sale de este PC](README.md#what-leaves-this-pc).
+### ¿AW Next modifica mis juegos o envía algo fuera de mi PC? {#does-aw-next-modify-my-games-or-send-anything-off-my-pc}
+Leer logros no cambia nada. Las herramientas de reparación (el menú de clic derecho **Emulador y herramientas** de un juego y las pestañas de emuladores de Ajustes) escriben en la carpeta de un juego, siempre tras tu confirmación y con copia de seguridad; la reparación automática viene desactivada. Úsalas solo con juegos que poseas. Aparte de las consultas y las cuentas que conectas, nada sale de este PC. Consulta [Lo que sale de este PC](README.md#what-leaves-this-pc).
 
-### Mi antivirus marcó o eliminó un archivo {#my-antivirus-flagged-or-removed-a-file}
-Casi con seguridad es el emulador de Steam o un cargador de Ubisoft, y un falso positivo: esos archivos sustituyen
-a la biblioteca de Steam o de Ubisoft de un juego, que es el comportamiento que buscan los motores de detección. No se escribe
-nada salvo que hayas ejecutado una reparación, abierto **Ajustes → Emuladores** o activado la reparación automática. Permite
-el archivo que nombró tu antivirus, o excluye `%APPDATA%\Achievement Watcher Next\cache`. No desactives nunca
-la protección. Consulta [Solución de problemas → Antivirus](troubleshooting.md#antivirus-or-smartscreen-warning).
+### Mi antivirus marcó o borró un archivo {#my-antivirus-flagged-or-removed-a-file}
+Casi seguro es el emulador de Steam o un cargador de Ubisoft, y un falso positivo: estos archivos sustituyen a Steam o a Ubisoft Connect, justo lo que vigilan los antivirus. Solo se escriben si ejecutas una reparación, abres la pestaña de Ubisoft o activas la reparación automática. Permite el archivo o excluye `%APPDATA%\Achievement Watcher Next\cache`. No apagues nunca tu protección. Consulta [Solución de problemas → Antivirus](troubleshooting.md#antivirus-or-smartscreen-warning).
 
 ### Windows SmartScreen avisa sobre el instalador {#windows-smartscreen-warns-about-the-installer}
-Las versiones se firman con el certificado propio del proyecto, fijado por su huella, en lugar de uno comercial,
-así que SmartScreen puede pedir confirmación. Nunca necesitas instalar ese certificado: el actualizador de la aplicación
-comprueba el firmante, la huella fijada y que el archivo no se modificó tras la firma
-antes de instalar nada. Descarga solo desde la
-[página oficial de versiones](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). Para comprobar un
-instalador por ti mismo, ejecuta `Get-FileHash <installer> -Algorithm SHA256` y abre
-`https://www.virustotal.com/gui/file/<hash>`. La versión actual es la
+Las versiones se firman con el certificado propio del proyecto en lugar de uno comercial, así que SmartScreen puede pedirte confirmación. Nunca necesitas instalar ese certificado, y la actualización integrada solo instala archivos firmados con él. Descarga solo desde la [página oficial de versiones](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). Para comprobar tú un instalador, ejecuta `Get-FileHash <installer> -Algorithm SHA256` y abre `https://www.virustotal.com/gui/file/<hash>`. La versión actual es
 [3.12.8](https://www.virustotal.com/gui/file/8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d).
-Consulta [Solución de problemas → Comprobar una versión por ti mismo](troubleshooting.md#checking-a-release-yourself).
+Consulta [Solución de problemas → Comprobar una versión por tu cuenta](troubleshooting.md#checking-a-release-yourself).
 
-### En Linux, ¿por qué aparece un aviso del llavero? {#on-linux-why-does-a-keyring-prompt-appear}
-AW Next cifra sus tokens de inicio de sesión con una clave que guarda el llavero de tu escritorio (GNOME Keyring o KDE
-Wallet). Con el inicio de sesión automático el llavero permanece bloqueado, así que el escritorio te pide desbloquearlo o crear
-uno cuando arranca AW Next. Cancelar no tiene riesgo: la aplicación sigue funcionando y el aviso vuelve en el siguiente inicio.
-Consulta [Aviso del llavero](linux.md#keyring-prompt).
+### En Linux, ¿por qué aparece una solicitud del depósito de claves? {#on-linux-why-does-a-keyring-prompt-appear}
+AW Next cifra tus inicios de sesión con el depósito de claves de tu escritorio. Con el inicio de sesión automático, el depósito sigue bloqueado, así que el escritorio te pide desbloquearlo. Cancelar no es un problema: la aplicación sigue funcionando y vuelve a preguntar en el siguiente inicio. Consulta [Solución del depósito de claves](linux.md#keyring-prompt).
 
-### ¿Dónde están mis datos, los pierdo al actualizar y qué tamaño tienen las actualizaciones? {#where-is-my-data-does-updating-lose-it-and-how-big-are-updates}
-Todo está en `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Watcher Next` en Linux),
-e instalar una compilación más reciente lo conserva. El primer inicio tras actualizar importa una carpeta anterior de Achievement
-Watcher sin modificarla ni borrarla. Las actualizaciones descargan solo lo que cambió desde tu versión
-instalada y recurren por sí solas a una descarga completa si eso falla. Consulta
-[Actualizaciones y datos existentes](getting-started.md#updates-and-existing-data).
+### ¿Dónde están mis datos y se pierden al actualizar? {#where-is-my-data-and-does-updating-lose-it}
+Todo está en `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Watcher Next` en Linux), y actualizar lo conserva. El primer inicio importa además una carpeta antigua de Achievement Watcher sin modificarla. Las actualizaciones solo descargan lo que cambió. Consulta [Actualizaciones y datos existentes](getting-started.md#updates-and-existing-data).
 
-### ¿Puedo obtener una corrección antes de la próxima versión? {#can-i-get-a-fix-before-the-next-release}
-Sí, con una compilación nightly: cada cambio se publica como `X.Y.Z-nightly.N` en la página de versiones de GitHub
-y en el canal #nightly de Discord. Son más nuevas, pero menos probadas. Instala una, o elige
-**Ajustes → General → Canal de actualizaciones → Nightly**, y la aplicación seguirá las nightly; puedes volver a
-**Estable** cuando quieras. Consulta [Compilaciones nightly](getting-started.md#nightly-builds).
+### ¿Puedo tener una corrección antes de la próxima versión? {#can-i-get-a-fix-before-the-next-release}
+Sí, con una versión nightly, publicada en la página de versiones de GitHub y en el canal #nightly de Discord. Las nightlies son más recientes pero están menos probadas. Elige **Ajustes → General → Canal de actualizaciones → Nightly** y vuelve a **Estable** cuando quieras. Consulta [Versiones nightly](getting-started.md#nightly-builds).
 
-### ¿Cómo me paso a un PC nuevo o hago una copia de mi configuración? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
-**Ajustes → Avanzado → Copia de seguridad del perfil → Exportar perfil…** escribe tus ajustes, elecciones de biblioteca,
-presets, temas, portadas y tiempo de juego en un único archivo `.awbackup`. Instala AW Next en el PC nuevo, elige
-**Restaurar perfil…** y se aplica en el siguiente inicio; los archivos que reemplaza se conservan. Los inicios de sesión
-nunca se guardan, así que vuelve a conectar Steam, Epic, Xbox, PlayStation y RetroAchievements. Consulta
-[Copia de seguridad del perfil](advanced.md#profile-backup).
+### ¿Cómo paso a un PC nuevo o hago copia de mi configuración? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
+**Ajustes → Avanzado → Copia de seguridad del perfil → Exportar perfil…** guarda tus ajustes, elecciones de biblioteca, presets, temas, portadas y tiempo de juego en un único archivo `.awbackup`. En el PC nuevo, elige **Restaurar perfil…**; se aplica en el siguiente inicio. Los inicios de sesión no se guardan, así que vuelve a conectar tus cuentas. Consulta [Copia de seguridad del perfil](advanced.md#profile-backup).
 
 ### ¿Hay una versión portable? {#is-there-a-portable-version}
-Sí. El ZIP portable guarda la aplicación y sus datos en una carpeta y consulta el mismo canal de versiones que la
-aplicación instalada. Nunca descarga ni ejecuta el instalador: ofrece la página de la versión cuando hay una más
-nueva, y extraer el archivo nuevo sobre la carpeta antigua conserva tus datos.
+Sí. El ZIP portable guarda la aplicación y sus datos en una sola carpeta. Cuando sale una versión nueva, abre la página de la versión en lugar de instalarla; extrae el archivo nuevo sobre la carpeta antigua y tus datos se quedan.
 
-### ¿Cómo salgo por completo? {#how-do-i-quit-completely}
-Al cerrar la ventana, AW Next se queda en la bandeja del sistema para que el seguimiento continúe. Usa el menú de la bandeja para salir.
+### ¿Cómo salgo del todo? {#how-do-i-quit-completely}
+Al cerrar la ventana, AW Next se queda en la bandeja del sistema para seguir con el seguimiento. Sal desde el menú del icono.
 
 ## El proyecto {#the-project}
 
 ### ¿Funciona con juegos de Goldberg, GBE Fork y CODEX? {#does-it-work-with-goldberg-gbe-fork-and-codex-games}
-Sí. AW Next lee los archivos de logros que escriben Goldberg, GBE Fork, CODEX, RUNE y CPY, y puede
-instalar y reparar el entorno de GBE Fork de un juego. Consulta [Fuentes compatibles](sources.md) y
-[Configuración de Goldberg y GBE Fork](emulator-setup.md).
+Sí. AW Next lee los archivos que escriben Goldberg, GBE Fork, CODEX, RUNE y CPY, y sabe instalar y reparar GBE Fork para un juego. Consulta [Fuentes compatibles](sources.md) y [Configuración de Goldberg y GBE Fork](emulator-setup.md).
 
 ### ¿Es la misma aplicación que el Achievement Watcher de Xan105? {#is-this-the-same-app-as-xan105s-achievement-watcher}
-No, es una continuación. AW Next continúa el Achievement Watcher de Xan105 y la rama 2.x de darktakayanagi,
-sobre un entorno Electron actual, con compatibilidad con Linux, más fuentes y un informe de estado por juego
-con reparaciones guiadas. Consulta la [Comparación](comparison.md).
-
-### ¿Es seguro usarlo con juegos crackeados? {#is-it-safe-to-use-with-cracked-games}
-Leer logros es de solo lectura. Las herramientas de reparación escriben en la carpeta de un juego solo tras una confirmación y
-con una copia de seguridad, y la reparación automática está desactivada por defecto. Úsalas solo con juegos que poseas. Un antivirus
-puede marcar un archivo de emulador como falso positivo. Consulta
-[Solución de problemas → Antivirus](troubleshooting.md#antivirus-or-smartscreen-warning).
-
-### ¿En qué se diferencia de Achievement Watcher 2.x? {#how-does-this-differ-from-achievement-watcher-2x}
-AW Next lo continúa con un entorno de ejecución moderno y un gran repaso de compatibilidad, fiabilidad y
-funciones. Consulta la [Comparación](comparison.md).
+Es su continuación, después de la rama 2.x de darktakayanagi, con un entorno actual, soporte para Linux, más fuentes y un informe de salud por juego con reparaciones guiadas. Consulta la [Comparación](comparison.md).
 
 ### ¿Puede conseguirme juegos, claves o cuentas? {#can-it-get-me-games-keys-or-accounts}
-No, y el gestor de incidencias tampoco puede ayudar con eso. AW Next no contiene archivos de juegos y no esquiva
-las comprobaciones de propiedad en línea.
+No, y el sistema de incidencias tampoco puede ayudar con eso. AW Next no contiene archivos de juegos ni se salta las comprobaciones de propiedad en línea.
 
-### He encontrado un error o tengo una idea {#i-found-a-bug-or-have-an-idea}
-[Abre una incidencia](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) con la versión de la aplicación,
-tu versión de Windows (o distribución de Linux y escritorio), la fuente implicada y los registros relevantes.
-Informa de una sospecha de vulnerabilidad en privado mediante la
-[política de seguridad](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md). Para una
-pregunta, o ayuda antes de saber si es un error, pregunta en el [servidor de Discord](https://discord.gg/DjTMrDsXTh).
+### Encontré un error o tengo una idea {#i-found-a-bug-or-have-an-idea}
+[Abre una incidencia](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) con la versión de la aplicación, tu versión de Windows (o tu distribución Linux y escritorio), la fuente afectada y los registros. Informa en privado de un problema de seguridad a través de la [política de seguridad](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md). Para preguntas, pregunta en el [servidor de Discord](https://discord.gg/DjTMrDsXTh).
 
 ---
 
-**¿Sigues atascado?** [Solución de problemas](troubleshooting.md) repasa cada síntoma por orden.
+**¿Sigues atascado?** [Solución de problemas](troubleshooting.md) repasa cada problema en orden.
 
 <div align="center">
 
-[← Documentación](README.md) · [Página del proyecto](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Documentación](README.md) · [Inicio del proyecto](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

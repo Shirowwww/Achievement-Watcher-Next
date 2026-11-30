@@ -78,7 +78,7 @@ defaults:
       path: presets.md
     values:
       title: Presets and the Preset Designer
-      description: The look of the unlock popup - the nine bundled presets, the Preset Designer, and sharing your own .awpreset file.
+      description: The look of the unlock popup - the ten bundled presets, the Preset Designer, and sharing your own .awpreset file.
   - scope:
       path: overlay.md
     values:

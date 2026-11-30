@@ -5,182 +5,130 @@ description: "Weź preset powiadomień lub motyw stworzony przez kogoś innego a
 
 # Galerie społeczności
 
-Dwie galerie, jedna usługa, jeden zestaw reguł.
+Dwie galerie, te same zasady.
 
 | | | |
 |---|---|---|
 | [Galeria presetów](../gallery/) | `.awpreset` | Okno powiadomienia: układ, krój pisma, kolory, ruch i dźwięk |
 | [Galeria motywów](../gallery/themes/) | `.awtheme` | Reszta aplikacji: okno, pasek tytułu, biblioteka, listy osiągnięć, ustawienia i nakładka |
 
-Aby pobrać z którejkolwiek, weź plik, a potem użyj **Ustawienia → Presety powiadomień → Importuj** albo
-**Ustawienia → Wygląd → Importuj**. Ta strona opisuje drugą stronę: jak dodać własny, co jest sprawdzane
-i co może mówić karta.
+Aby z jakiegoś skorzystać, pobierz plik i użyj **Ustawienia → Presety powiadomień → Importuj** albo
+**Ustawienia → Wygląd → Importuj**. Ta strona wyjaśnia, jak wysłać własny.
 
 ## Wysyłanie {#sending-one}
 
-Przebieg jest taki sam dla obu i nic nie opuszcza twojej przeglądarki, dopóki nie naciśniesz **Opublikuj**.
+Nic nie opuszcza przeglądarki, dopóki nie naciśniesz **Opublikuj**.
 
-1. **Wyeksportuj go.** Użyj Ustawienia → Presety powiadomień → Eksportuj dla presetu albo Ustawienia → Wygląd →
-   Eksportuj dla motywu. Plik niesie już nazwę, opis, wersję, tagi i wersję AW Next,
-   której potrzebuje.
-2. **Wybierz plik** w panelu *Wyślij własny* na stronie galerii albo upuść go na panel. Wybranie
-   niczego nie wysyła: plik czeka, gdy uzupełniasz resztę, a panel podaje, co zawiera.
-3. **Sprawdź, co ma mówić karta.** Cztery pola są wypełniane z pakietu, gdy tylko go wybierzesz:
-   **nazwa**, jednowierszowy **opis**, **tagi** i **autorstwo**. Autorstwo to autor, którego
-   aplikacja zapisała podczas eksportu, więc jest to nazwa, pod którą występujesz, i jest puste tylko wtedy, gdy wybrano brak
-   wskazania autora. Wpisz tag i naciśnij Enter, aby zrobić z niego znacznik; kliknij znacznik, aby go usunąć.
+1. **Wyeksportuj go**: **Ustawienia → Presety powiadomień → Eksportuj** dla presetu, **Ustawienia →
+   Wygląd → Eksportuj** dla motywu. Plik ma już nazwę, opis, wersję i etykiety.
+2. **Wybierz plik** w panelu wysyłania na stronie galerii albo upuść go tam.
+3. **Sprawdź, co powie karta**: **nazwę**, jednowierszowy **opis**, **etykiety** i **autorstwo**,
+   uzupełnione z pliku. Wymagana jest tylko nazwa. Wpisz etykietę i naciśnij Enter, aby ją dodać;
+   kliknij ją, aby usunąć.
+4. **Naciśnij Opublikuj.** Trwa to kilka sekund, bo powstaje obraz. Nic nie pojawia się w galerii,
+   zanim nie zatwierdzi tego opiekun.
 
-   **Nazwa to jedyne pole, które trzeba wypełnić.** Nagłówkuje kartę i daje adres, pod którym
-   plik jest publikowany, a nazwa wybrana przez kogoś innego to to, co moderator kończy przepisując.
-   Opublikuj pozostaje nieaktywne, dopóki jej nie ma. Pozostałe trzy mogą zostać puste, a karta wtedy nie niesie
-   w tych miejscach niczego.
-4. **Naciśnij Opublikuj.** Trwa to kilka sekund, ponieważ obraz jest renderowany, a nie zgadywany. Potem
-   czeka: nic nie pojawia się w galerii, zanim opiekun tego nie zatwierdzi.
-
-Wszystko w tych polach to **sugestia**. Nadpisuje pakiet tylko tam, gdzie jest wypełnione,
-jest czyszczone dokładnie tak jak manifest, a opiekun widzi wszystkie cztery obok wyrenderowanego obrazu, zanim
-cokolwiek zostanie opublikowane. Nic z tego nie decyduje o nazwie pliku ani adresie: usługa buduje adres z
-nazwy, zachowuje małe litery, cyfry i myślniki, a wszystko inne odrzuca.
-
-Twoja przeglądarka odczytuje pola z pakietu (jego `manifest.json` i nic więcej). Sam plik
-opuszcza komputer dopiero po naciśnięciu Opublikuj.
+Opiekun widzi twoje cztery pola obok obrazu, zanim cokolwiek zostanie opublikowane.
 
 | | Preset | Motyw |
 |---|---|---|
-| Pakiet | Najwyżej 4 MB | Najwyżej 8 MB |
-| Limit | Pięć zgłoszeń na godzinę z jednego adresu, presety i motywy razem | |
+| Plik | najwyżej 4 MB | najwyżej 8 MB |
+| Tempo | Pięć zgłoszeń na godzinę, presety i motywy łącznie | |
 
 ## Obrazu nie wysyłasz ty {#the-picture-is-not-yours-to-send}
 
-Do żadnej z galerii nie można dołączyć zrzutu ekranu. Usługa renderuje obraz z twojego pakietu.
+Nie możesz dołączyć zrzutu ekranu. Galeria tworzy obraz z twojego pliku.
 
-W przypadku **presetu** rysuje okno z pakietu, w tym samym dokumencie w piaskownicy, którego używa aplikacja,
-raz w przeglądarce bez sieci i bez własnych skryptów, w rozmiarze, w jakim aplikacja je pokazuje. Rysuje je
-w każdym stanie, który preset musi obsłużyć: zwykłe odblokowanie, brązowe, srebrne i złote rzadkie,
-okno 100% i krok postępu. Karta pokazuje jedno naraz, z przyciskiem strzałki po każdej stronie, aby
-je przeglądać, a powiększony obraz to ten, który jest widoczny. Sprawdź wszystkie sześć podczas projektowania: preset,
-który dobrze wygląda tylko w jednym z nich, ujawni to tutaj.
+Dla **presetu** rysuje okienko w każdym stanie: zwykłe odblokowanie, brąz, srebro i złoto, 100% oraz
+krok postępu. Karta pokazuje jeden naraz, ze strzałkami do przełączania, więc sprawdź wszystkie sześć
+podczas projektowania.
 
-**Motyw** to kolory i liczby, więc serwer rysuje stały przykład interfejsu AW Next z
-twoim motywem (pasek tytułu, wiersz profilu, biblioteka, lista ostatnio odblokowanych, powierzchnia ustawień) i
-go fotografuje. To ten sam przykład, który Ustawienia pokazują przed importem, w tym samym rozmiarze. Leży on za każdym razem na tych samych czterech
-gradientach tła, więc przezroczysty motyw nie renderuje się jako wyblakły projekt, a dwa
-renderowania jednego pliku są zgodne.
+Dla **motywu** rysuje ten sam wycinek okna AW Next, który Ustawienia pokazują przed importem. Wycinek
+używa zmyślonego tekstu, więc karta nigdy nie pokaże twojej biblioteki, konta ani plików.
 
-Tekst przykładu to stała w kodzie źródłowym aplikacji, więc karta nie może zawierać twojej biblioteki, konta, ścieżki ani
-gry, ani pokazywać wersji zgłoszenia, której nie wysłałeś.
+## Co zawiera plik {#what-travels-in-a-file}
 
-## Co podróżuje w pliku {#what-travels-in-a-file}
+**`.awpreset`** zawiera sam preset, jego obrazy, czcionki i dźwięk oraz ustawienia edytora.
+**`.awtheme`** zawiera kolory, gradienty, ustawienia efektów i wybrany obraz tła, nic więcej. Żaden z
+nich nie mówi nic o twoim PC. Pełny format motywu opisuje [format `.awtheme`](../awtheme-format.md).
 
-**`.awpreset`** zawiera dokument i arkusz stylów presetu, jego obrazy, czcionki i dźwięk
-oraz ustawienia designera, które za nim stoją. Nic o twoim komputerze.
-
-**`.awtheme`** zawiera kolory, gradienty, dopasowania, ustawienia efektów i każdy wybrany przez ciebie obraz tła
-i nic więcej: żadnego arkusza stylów, znaczników ani skryptu. Obraz podróżuje jako bajty pod nazwą zbudowaną z
-jego warstwy, nigdy jako ścieżka z twojego folderu obrazów. Pełna lista jest w
-[formacie `.awtheme`](../awtheme-format.md).
-
-**Motywu w postaci arkusza stylów użytkownika nie można wyeksportować.** Plik `.css` wrzucony do
-`%APPDATA%\Achievement Watcher Next\themes` nie jest plikiem `.awtheme`, a Eksportuj go odrzuca. Udostępnij sam
-plik `.css`.
+**Motywu w arkuszu stylów nie da się wyeksportować.** Plik `.css` umieszczony w
+`%APPDATA%\Achievement Watcher Next\themes` nie jest `.awtheme`; udostępnij sam plik `.css`.
 
 ## Tła i inne zasoby {#backgrounds-and-other-assets}
 
-Wszystko wewnątrz pakietu jest redystrybuowane każdemu, kto go pobierze, więc musi być twoje do
-redystrybucji:
+Wszystko w pliku trafia do każdego, kto go pobierze, więc musisz mieć prawo to udostępnić:
 
-- Własna grafika albo coś na licencji, która na to pozwala. Znaleziona tapeta zwykle nie jest
-  ani jednym, ani drugim, podobnie jak kupiona czcionka.
-- Nic z logo, znakiem wodnym ani wypalonym tekstem. Motyw to wygląd, a nie rozmieszczenie.
-- Nic, co nie przeszłoby jako tło pulpitu w pracy.
+- Własna grafika albo coś, na co pozwala licencja. Znaleziona tapeta lub kupiona czcionka zwykle nie.
+- Żadnych logo, znaków wodnych ani tekstu wtopionego w obraz.
+- Nic, co źle wyglądałoby jako tapeta w pracy.
 
-Motyw złożony wyłącznie z kolorów jest mile widziany i najłatwiejszy do przyjęcia.
+Motyw złożony tylko z kolorów najłatwiej przyjąć.
 
 ## Autorstwo i licencja {#credit-and-licence}
 
-Nazwa na karcie to to, co w końcu powie pole **Autorstwo**. Zaczyna od autora, którego aplikacja
-zapisała podczas eksportu, więc zwykle jest poprawna. Zmień ją, jeśli występujesz pod inną nazwą, albo ją opróżnij,
-a karta nie poda żadnej nazwy. Opiekun może dodać odnośnik do twojego profilu podczas zatwierdzania.
+Nazwa na karcie to treść pola **Autorstwo**. Na początku jest tam autor zapisany w pliku; zmień go
+albo wyczyść pole, aby nie było nazwy. Opiekun może dodać link do twojego profilu.
 
-**Wszystko wymienione w którejkolwiek galerii jest publikowane na licencji
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).** Wysyłając, zgadzasz się na to, potwierdzasz,
-że to twoja własna praca i że wszystko w niej jest twoje do przekazania.
+**Wszystko w galeriach jest publikowane na licencji
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).** Wysyłając plik, zgadzasz się na to i
+potwierdzasz, że to twoja praca.
 
 ## Co jest sprawdzane {#what-is-checked}
 
-Zgłoszenie musi przejść dwie warstwy.
-
-**Własny czytnik aplikacji.** `app/util/presetPackage.js` i `app/util/themePackage.js`, moduły, które
-działają przy Imporcie, walidują pakiet: manifest, wersję formatu, minimalną wersję aplikacji, każdą
-ścieżkę w nim, typy plików, rozmiary i punkt wejścia. Usługa galerii używa tych plików
-dosłownie, więc reguła dodana tam obowiązuje tutaj od następnej kompilacji i nic nie może zostać wystawione, czego aplikacja
-by nie odrzuciła.
-
-**Własne limity galerii**, których prywatny import nie potrzebuje:
+Każdy plik przechodzi te same kontrole co import w aplikacji (format, wersja, ścieżki, typy i rozmiary
+plików), więc nie da się opublikować niczego, co aplikacja by odrzuciła. Galeria wymaga ponadto:
 
 | | |
 |---|---|
-| Nazwa pliku | Małe litery, cyfry i myślniki, od 2 do 48 znaków, budowana przez usługę z nazwy |
-| Pakiet | 4 MB dla presetu, 8 MB dla motywu |
-| Obraz | Renderowany przez usługę, raz na stan, i odrzucany, jeśli któryś wyjdzie poza rozmiar obsługiwany przez wpis (najwyżej 500 KB każdy) |
-| Nazwa | Unikalna w swojej galerii, ponieważ dwa wpisy o tej samej nazwie kolidują przy imporcie |
+| Nazwa pliku | Tworzona z podanej nazwy: małe litery, cyfry i myślniki, od 2 do 48 znaków |
+| Plik | 4 MB dla presetu, 8 MB dla motywu |
+| Obraz | Tworzony przez galerię, najwyżej 500 KB na stan |
+| Nazwa | Niepowtarzalna w swojej galerii |
 
-Nic w pakiecie nie jest wykonywane podczas sprawdzania, a strona internetowa nigdy go nie renderuje: karta pokazuje
-obraz wytworzony przez usługę. Preset działa tylko w aplikacji, w tym samym okienku powiadomień w piaskownicy,
-którego używa wbudowany preset, a motyw nie może niczego uruchomić nigdzie.
+Nic z pliku nie jest uruchamiane podczas sprawdzania, a strona zawsze pokazuje tylko obraz.
 
 ## Co jest odrzucane {#what-gets-refused}
 
-- Cudza praca, chyba że ta osoba się zgodziła, a ty podajesz jej autorstwo.
-- Zasoby, których nie możesz redystrybuować.
-- Okno udające coś innego: okno dialogowe systemu, reklamę, adres do odwiedzenia.
-- Reklama, logo lub wezwanie do działania wypalone w obrazie tła.
-- Paleta, która sprawia, że tekst jest nieczytelny.
-- Prawie duplikat czegoś już wystawionego.
+- Cudza praca, chyba że autor się zgodził i go podajesz.
+- Obrazy lub czcionki, których nie wolno ci udostępniać.
+- Okienko udające coś innego: okno systemowe, reklamę, adres do odwiedzenia.
+- Reklama, logo lub wezwanie do działania w obrazie tła.
+- Kolory, przy których tekst jest nieczytelny.
+- Prawie kopia czegoś, co już jest w galerii.
 
-Odrzucenie zachowuje sumę kontrolną i usuwa bajty, więc ponowne wysłanie tego samego pliku jest rozpoznawane
-zamiast trafiać do kolejki dwa razy.
+Odrzucony plik wysłany ponownie zostaje rozpoznany i nie trafia do kolejki drugi raz.
 
-## Aktualizacja lub usunięcie własnego {#updating-or-removing-yours}
+## Aktualizacja lub usunięcie twojego {#updating-or-removing-yours}
 
-Wyślij nowszy plik w ten sam sposób, z podwyższoną wersją wewnątrz pakietu, i napisz w
-opisie, że zastępuje wcześniejszą kartę, aby opiekun mógł ją zdjąć. Aby usunąć
-wpis, [otwórz zgłoszenie](https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose) i
-napisz, której karty dotyczy.
+Wyślij nowszy plik w ten sam sposób, z wyższą wersją, i napisz w opisie, że zastępuje wcześniejszą
+kartę. Aby usunąć wpis,
+[otwórz zgłoszenie](https://github.com/Shirowwww/Achievement-Watcher-Next/issues/new/choose) i napisz,
+o którą kartę chodzi.
 
-## Gdy nie ma panelu {#when-the-panel-is-not-there}
+## Gdy panelu nie ma {#when-the-panel-is-not-there}
 
-Żaden serwer galerii nie odpowiada, a strona wyświetla kopię opublikowaną obok niej. Wszystko, co już jest w
-galerii, nadal można pobrać. Tylko wysłanie czegoś nowego musi poczekać, więc spróbuj ponownie później.
+Serwer galerii nie odpowiada. Wszystko, co jest w galerii, nadal można pobrać; tylko wysyłanie musi
+poczekać, spróbuj później. Nie trzeba niczego instalować.
 
-Projekt prowadzi usługę, która sprawia, że panel się pojawia, i nie jest ona częścią tego repozytorium, więc
-nie ma nic do zainstalowania.
+## Motywy ze Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
 
-## Motywy z Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
+Motywy SAN nie są tu publikowane. Ludzie przekazują sobie pliki `.san` bezpośrednio, SAN nie ma listy,
+do której można by linkować, a motywy należą do tych, którzy je zrobili.
 
-Nie są tu wystawiane i nie będą.
-
-Motywy SAN to pliki `.san`, które ludzie przekazują sobie bezpośrednio. Repozytorium SAN nie ma folderu z motywami, listy
-na wiki ani kanału, więc kompilacja nie ma na co wskazać. Pliki należą do osób, które je stworzyły,
-i nie są licencjonowane do redystrybucji, a repozytorium SAN nie ma żadnej licencji. Skopiowanie
-któregokolwiek z nich tutaj oznaczałoby ponowne opublikowanie cudzej pracy bez pozwolenia.
-
-AW Next czyta za to twoje. **Ustawienia → Presety powiadomień → Importuj motyw SAN** czyta plik `.san`
-albo `usertheme.json` już rozpakowanego motywu, a **Importuj z SAN na tym PC** czyta
-własne ustawienia SAN. Tak czy inaczej motyw staje się presetem AW Next, rysowanym silnikiem SAN
-w rozmiarze SAN, i eksportuje się jako `.awpreset` jak każdy inny. To, co przechodzi, opisano w
-[Presety](presets.md#import-a-theme-from-steam-achievement-notifier).
-
-Jeśli zaimportowałeś własny, wyeksportuj go i wyślij ten. Wtedy to twój preset, z autorstwem na twoje nazwisko.
+AW Next potrafi czytać twoje: **Ustawienia → Presety powiadomień → Importuj motyw SAN** czyta plik
+`.san`, a **Importuj z SAN na tym PC** czyta motywy zapisane w SAN. Motyw staje się presetem AW Next;
+zobacz [Presety](presets.md#import-a-theme-from-steam-achievement-notifier). Jeśli to twoja praca,
+wyeksportuj ten preset i wyślij go jak każdy inny.
 
 - [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
 
 ---
 
-**Dalej:** [Presety i Preset Designer](presets.md): czym jest preset i jak go zrobić.
+**Dalej:** [Presety i edytor presetów](presets.md): czym jest preset i jak go zrobić.
 
 <div align="center">
 
-[← Dokumentacja](README.md) · [Galeria presetów](../gallery/) · [Galeria motywów](../gallery/themes/) · [Strona główna projektu](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Dokumentacja](README.md) · [Galeria presetów](../gallery/) · [Galeria motywów](../gallery/themes/) · [Strona projektu](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

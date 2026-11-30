@@ -4,15 +4,11 @@ description: "Przewodniki po instalacji, konfiguracji i naprawie Achievement Wat
 permalink: /pl/README.html
 ---
 
-<!--
-  jekyll-readme-index still drops a file literally named README.md, even with readme_index.enabled: false
-  in _config.yml. Explicit front matter with a permalink makes Jekyll publish it at README.html.
--->
 <div align="center">
 
 # Dokumentacja AW Next
 
-Przewodniki po konfiguracji, codziennym użytkowaniu i konserwacji.
+Przewodniki o konfiguracji, codziennym używaniu i konserwacji.
 
 [Strona główna](../index.html) · [Pobierz](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest) · [Galeria presetów](../gallery/) · [Galeria motywów](../gallery/themes/) · [Lista zmian](../changelog.md) · [Bezpieczeństwo](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md) · [Zgłoś problem](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) · [Discord](https://discord.gg/DjTMrDsXTh)
 
@@ -22,108 +18,88 @@ Przewodniki po konfiguracji, codziennym użytkowaniu i konserwacji.
 
 ## Zacznij tutaj {#start-here}
 
-Czytaj po kolei albo przejdź od razu do tego, czego potrzebujesz. Każda strona kończy się odnośnikiem do następnej.
+Czytaj po kolei albo przejdź do tego, czego potrzebujesz. Każda strona kończy się odnośnikiem do następnej.
 
-| # | Przewodnik | Czego dotyczy |
+| # | Przewodnik | Co obejmuje |
 |---|---|---|
-| 1 | [Pierwsze kroki](getting-started.md) | Instalacja, pierwsze uruchomienie, tryby Prosty i Zaawansowany, wyszukiwanie gier, aktualizacje |
-| 2 | [Zgodne źródła](sources.md) | Każde źródło, które czyta AW Next, i czego wymaga |
-| 3 | [Powiadomienia](notifications.md) | Tryby dostarczania, Automatycznie, dźwięki, położenie, zrzuty ekranu |
-| 4 | [Presety i Preset Designer](presets.md) | Wygląd wyskakującego okna, projektowanie własnego, udostępnianie plików `.awpreset` |
+| 1 | [Pierwsze kroki](getting-started.md) | Instalacja, pierwsze uruchomienie, Prosty i Zaawansowany, znajdowanie gier, aktualizacje |
+| 2 | [Zgodne źródła](sources.md) | Każde źródło, które czyta AW Next, konta i czego potrzebuje każde z nich |
+| 3 | [Powiadomienia](notifications.md) | Jak pojawiają się osiągnięcia, dźwięki, pozycja, zrzuty ekranu |
+| 4 | [Presety i Projektant presetów](presets.md) | Wygląd okienka, tworzenie własnego, udostępnianie plików `.awpreset` |
 | 5 | [Nakładka](overlay.md) | Lista osiągnięć w grze: wyszukiwanie, filtry, rzadkość |
-| 6 | [Kontroler](controller.md) | Sterowanie aplikacją i nakładką za pomocą gamepada |
-| 7 | [Stan gry](game-health.md) | Raport dla każdej gry i jego kierowane naprawy |
-| 8 | [Rozwiązywanie problemów](troubleshooting.md) | Problemy z wykrywaniem, postępem, powiadomieniami i czasem gry |
+| 6 | [Kontroler](controller.md) | Obsługa aplikacji i nakładki gamepadem |
+| 7 | [Game Health](game-health.md) | Raport każdej gry i prowadzone naprawy |
+| 8 | [Rozwiązywanie problemów](troubleshooting.md) | Brakujące gry, postęp, powiadomienia i czas gry |
 
 ## Gdy będzie potrzebne {#when-you-need-it}
 
-| Przewodnik | Czego dotyczy |
+| Przewodnik | Co obejmuje |
 |---|---|
-| [FAQ](faq.md) | Krótkie odpowiedzi na najczęstsze pytania |
-| [Linux i Steam Deck](linux.md) | AppImage i jego aktualizacje, środowiska graficzne, skrót nakładki, Steam, Proton i launchery |
-| [Narzędzia zaawansowane](advanced.md) | Konserwacja, czyszczenie pamięci podręcznych, resetowanie, gry dodawane ręcznie, diagnostyka |
-| [Konfiguracja Goldberg / GBE](emulator-setup.md) | Diagnozowanie lub naprawa emulowanej gry Steam |
-| [Konfiguracja Uplay, R1 i R2](uplay-r2.md) | Odpowiednik dla Ubisoftu |
+| [FAQ](faq.md) | Krótkie odpowiedzi na typowe pytania |
+| [Linux i Steam Deck](linux.md) | AppImage, środowiska, skrót nakładki, Steam, Proton i launchery |
+| [Narzędzia zaawansowane](advanced.md) | Konserwacja, czyszczenie pamięci podręcznych, resety, gry ręczne, diagnostyka |
+| [Konfiguracja Goldberg / GBE](emulator-setup.md) | Sprawdzanie lub naprawa emulowanej gry Steam |
+| [Konfiguracja Uplay, R1 i R2](uplay-r2.md) | To samo dla gier Ubisoft |
 | [Porównanie](comparison.md) | Czym AW Next różni się od Achievement Watcher 2.x i Achievements |
-| [Galerie społeczności](community-galleries.md) | Presety i motywy innych osób oraz wysyłanie własnych |
+| [Galerie społeczności](community-galleries.md) | Presety i motywy innych osób oraz udostępnianie własnych |
 
-**Ustawienia → Pomoc** to najszybsze źródło informacji, gdy aplikacja jest otwarta. Dopasowuje się do twojej
-konfiguracji (skrót nakładki, przypisania kontrolera, tryb powiadomień, motyw, włączone źródła) i filtruje
-tematy w trakcie pisania.
+Gdy aplikacja jest otwarta, **Ustawienia → Pomoc** jest najszybszym źródłem wiedzy: używa twojego skrótu, kontrolera i ustawień powiadomień. **Ustawienia → Co nowego** pokazuje zmiany każdej wersji.
 
-## Dokumentacja dla programistów {#developer-reference}
+## Dla programistów {#developer-reference}
 
-Dla osób współtworzących projekt i każdego, kto buduje AW Next ze źródeł.
+Dla osób współtworzących i budujących AW Next ze źródeł.
 
-| Temat | Dokumentacja |
+| Temat | Opis |
 |---|---|
 | Współtworzenie, gałęzie, testy, styl commitów | [CONTRIBUTING.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CONTRIBUTING.md) |
 | Środowisko programistyczne, uruchamianie, pakowanie | [BUILD.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/BUILD.md) |
-| Granice między aplikacją, rendererem i Watchdogiem; kontrakt parsera | [Architektura](../architecture.md) |
-| Formaty plików Goldberg / GBE, wykrywanie, niezmienniki naprawy | [Opis techniczny Goldberg / GBE](../goldberg-gbe.md) |
-| Jak gry Uplay R1/R2 są rozpoznawane, naprawiane i odczytywane | [Opis techniczny Uplay R1/R2](../uplay-reference.md) |
-| Wersjonowanie, publikowanie, CI, sprawdzanie automatycznej aktualizacji | [Proces wydań](../RELEASE_WORKFLOW.md) |
-| Instalator, dezinstalator i aktualizator | [Instalator, dezinstalator i aktualizacje](../INSTALLER_AND_UPDATES.md) |
+| Granice między aplikacją, rendererem i Watchdogiem; kontrakt parserów | [Architektura](../architecture.md) |
+| Formaty plików Goldberg / GBE, wykrywanie, zasady naprawy | [Opis Goldberg / GBE](../goldberg-gbe.md) |
+| Jak gry Uplay R1/R2 są rozpoznawane, naprawiane i odczytywane | [Opis Uplay R1/R2](../uplay-reference.md) |
+| Wersjonowanie, publikacja, CI, sprawdzanie aktualizacji | [Proces wydań](../RELEASE_WORKFLOW.md) |
+| Instalator, deinstalator i aktualizator | [Instalator, deinstalator i aktualizacje](../INSTALLER_AND_UPDATES.md) |
 | Tłumaczenie, formatowanie Intl, kierowanie odnośników, linter języków | [Lokalizacja](../localization.md) |
-| Pliki języków i zgodność kluczy | [app/locale/README.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/app/locale/README.md) |
+| Pliki językowe i zgodność kluczy | [app/locale/README.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/app/locale/README.md) |
 | Przenośny plik motywu i jego wersje | [Format .awtheme](../awtheme-format.md) |
 
 ## Gdzie są twoje dane {#where-your-data-lives}
 
-Wszystko, co zapisuje AW Next, znajduje się w **`%APPDATA%\Achievement Watcher Next`** (`~/.config/Achievement
-Watcher Next` w systemie Linux, o takim samym układzie). Poniższe ścieżki są względne wobec tego folderu.
-Aktualizacja zachowuje wszystko, a przy pierwszym uruchomieniu importowany jest starszy folder Achievement
-Watcher, bez jego modyfikowania.
+Wszystko, co zapisuje AW Next, jest w **`%APPDATA%\Achievement Watcher Next`** (`~/.config/Achievement Watcher Next` w Linuksie, ten sam układ). Ścieżki poniżej są względne wobec tego folderu. Aktualizacja zachowuje wszystko.
 
 | Co | Gdzie |
 |---|---|
 | Ustawienia, indeksy i bazy danych | `cfg\` (`options.ini` to plik ustawień) |
-| Logi | `logs\` |
-| Presety, które utworzyłeś lub zaimportowałeś | `presets\Users Presets\` |
-| Obrazy używane przez preset jako tło | `presets\images\` |
-| Dźwięki, które dodałeś | `sounds\` |
-| Motywy, które zapisałeś lub zaimportowałeś | `theme-packs\` |
-| Obrazy używane przez motyw Niestandardowy | `theme-images\` |
-| Motyw w postaci arkusza stylów, który tu wrzuciłeś | `themes\` |
-| Kopie zapasowe osiągnięć oraz te zrobione przed naprawą GBE | `backups\achievements\`, `backups\gbe\` |
+| Dzienniki | `logs\` |
+| Utworzone lub zaimportowane presety i ich obrazy | `presets\Users Presets\`, `presets\images\` |
+| Dodane dźwięki | `sounds\` |
+| Zapisane lub zaimportowane motywy i ich obrazy | `theme-packs\`, `theme-images\` |
+| Motyw w postaci arkusza stylów dodany ręcznie | `themes\` |
+| Kopie zapasowe osiągnięć, także te sprzed naprawy GBE | `backups\achievements\`, `backups\gbe\` |
 | Okładki i ikony gier | `covers\`, `gameIcons\` |
-| Zrzuty ekranu | `Pictures\Achievement Watcher Next` (lub wybrany przez ciebie folder) |
-| Zalogowane konta | `steam_session.enc`, `epic_tokens.enc`, `cfg\xbox-auth.json`, `cfg\psn-auth.json` |
-| **Do ponownego pobrania:** schematy, ikony i rzadkość z platformy | `steam_cache\`, `uplay_cache\` |
-| **Do ponownego pobrania:** pobrane narzędzia i wyniki skanowania folderów | `cache\` (oprócz `cache\uplayR2`, który zawiera dostarczoną przez ciebie bibliotekę DLL) |
-| Zapisy GBE Fork (tworzone przez emulator) | `%APPDATA%\GSE Saves` |
+| Zrzuty ekranu | `Pictures\Achievement Watcher Next` (lub wybrany folder) |
+| Połączone konta, zaszyfrowane | `steam_session.enc`, `epic_tokens.enc` i pliki `*-auth.json` w `cfg\` |
+| **Do ponownego pobrania:** listy osiągnięć, ikony i rzadkość | `steam_cache\`, `uplay_cache\` |
+| **Do ponownego pobrania:** narzędzia i wyniki skanowania folderów | `cache\` (oprócz `cache\uplayR2`, gdzie jest dostarczona przez ciebie biblioteka DLL) |
+| Zapisy GBE Fork (zapisywane przez emulator) | `%APPDATA%\GSE Saves` |
 | Zapisy klasycznego Goldberga (tak samo) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**Ustawienia → Zaawansowane → Wyczyść pamięci podręczne** opróżnia dwa wiersze, które można pobrać ponownie,
-i nic więcej. Nic z `cfg\`, `presets\`, `theme-packs\`, `theme-images\`, `themes\`, `sounds\`, `covers\`,
-`gameIcons\` ani `backups\` nie jest odtwarzane, więc skopiuj te foldery przed ponowną instalacją.
-
-Zanim zgłosisz problem, uruchom **Ustawienia → Zaawansowane → Diagnostyka**, odtwórz problem jeden raz, a potem
-usuń dane prywatne z logów, które dołączysz.
+**Ustawienia → Zaawansowane → Wyczyść pamięci podręczne** opróżnia dwa wiersze „do ponownego pobrania” i nic więcej. Pozostałe foldery skopiuj przed ponowną instalacją.
 
 ### Co opuszcza ten komputer {#what-leaves-this-pc}
 
-AW Next nie ma analityki, telemetrii ani własnego konta. Wysyła tylko potrzebne zapytania i zapamiętuje
-każdą odpowiedź w pamięci podręcznej, dzięki czemu biblioteka działa także offline.
+AW Next nie ma statystyk użycia, telemetrii ani własnego konta. Wysyła tylko potrzebne zapytania i zapisuje każdą odpowiedź, aby biblioteka działała offline.
 
-| Prosi o | Od | Przesyłając |
+| Prosi o | Do | Wysyłając |
 |---|---|---|
-| Listy osiągnięć, ikony, globalną rzadkość | Publiczne punkty końcowe Steam, stronę SteamCommunity, SteamHunters, Exophase | AppID gry i język interfejsu |
-| Okładki i logo | CDN Steam, SteamDB, SteamGridDB | AppID lub tytuł gry |
-| Sprawdzanie i pobieranie aktualizacji | Kanał wydań GitHub | Tylko samo żądanie |
-| Narzędzia naprawcze, gdy uruchamiasz naprawę | Projekty GBE Fork, Steamless, API-bypass i CrakFiles | Tylko samo żądanie |
-| Twoją bibliotekę i odblokowania, **tylko jeśli połączysz konto** | Steam, Epic, Xbox Network lub PlayStation Network | Token sesji konta; w przypadku odblokowań Steam publiczny Steam ID |
-| Twoją bibliotekę RetroAchievements i odblokowania, **tylko jeśli wypełnisz kartę konta** | retroachievements.org | Twoją nazwę użytkownika i klucz Web API, przechowywane na tym komputerze w postaci zaszyfrowanej |
-| Presety i motywy społeczności, **tylko jeśli otworzysz galerię lub coś w niej opublikujesz** | Usługa galerii, `aw-gallery.shirow.dedyn.io` | Żądanie listy; plik tylko po naciśnięciu Opublikuj |
+| Listy osiągnięć, ikony, globalną rzadkość | Publiczne punkty końcowe Steam, strona Steam Community, SteamHunters, Exophase | AppID gry i język interfejsu |
+| Okładki i loga | CDN Steam, SteamDB, SteamGridDB | AppID lub tytuł gry |
+| Sprawdzanie i pobieranie aktualizacji | Kanał wydań GitHub | Tylko samo zapytanie |
+| Narzędzia naprawy, gdy uruchamiasz naprawę | Projekty GBE Fork, Steamless, API-bypass i CrakFiles | Tylko samo zapytanie |
+| Twoją bibliotekę i osiągnięcia, **tylko gdy połączysz konto** | Steam, Epic, Xbox Network, PlayStation Network, EA lub Rockstar Games | Sesję konta; przy osiągnięciach Steam publiczny Steam ID |
+| Twoją bibliotekę i osiągnięcia z RetroAchievements, **tylko gdy je połączysz** | retroachievements.org | Nazwę użytkownika i klucz Web API, zapisane w zaszyfrowanej postaci na tym komputerze |
+| Trofea z twojej własnej PS3 lub PS4, **tylko gdy je zaimportujesz** | Konsola, przez FTP w twojej sieci domowej | Nic nie opuszcza twojej sieci |
+| Presety i motywy społeczności, **tylko gdy otworzysz galerię lub w niej publikujesz** | Usługa galerii, `aw-gallery.shirow.dedyn.io` | Zapytanie o listę; plik tylko po kliknięciu Opublikuj |
 
-Gdy plik wykonywalny gry zawiera prawdziwą ikonę 256 px, AW Next odczytuje ją z pliku i używa jako
-logo bez odpytywania sieci.
+Nic innego nie jest wysyłane: ani biblioteka, ani czas gry, foldery czy zrzuty ekranu. Opcjonalna lokalna transmisja na porcie 8082 nasłuchuje tylko na `127.0.0.1`, więc mogą ją odczytać tylko programy na tym komputerze.
 
-Ta strona nie ustawia plików cookie, nie korzysta z analityki i ładuje czcionki oraz skrypty z własnego hosta.
-Strony galerii pobierają swoją listę z usługi galerii podanej powyżej, a gdy jest nieosiągalna, korzystają
-z kopii zapisanej obok nich.
-
-Nic więcej nie jest wysyłane: ani biblioteka, ani czas gry, ani foldery, ani zrzuty ekranu.
-Opcjonalna transmisja `Websocket @localhost:8082` nasłuchuje wyłącznie na `127.0.0.1`, więc mogą ją czytać tylko
-programy działające na tym komputerze. Jedyna rzecz, którą wysyłasz świadomie, to preset lub motyw publikowany w galerii
-(zobacz [Galerie społeczności](community-galleries.md)).
+Ta strona nie używa plików cookie. Liczy wyświetlenia stron przez Cloudflare Web Analytics, które też nie używa plików cookie, a wszystko inne ładuje z własnego serwera. Strony galerii pobierają listę z usługi galerii wymienionej wyżej, a gdy nie odpowiada, używają zapisanej kopii.

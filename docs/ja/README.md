@@ -7,7 +7,7 @@ description: "Achievement Watcher Next のインストール、設定、トラ�
 
 # AW Next ドキュメント
 
-セットアップ、日常の使い方、メンテナンスのガイドです。
+設定、日々の使い方、メンテナンスのガイド。
 
 [ホーム](../index.html) · [ダウンロード](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest) · [プリセットギャラリー](../gallery/) · [テーマギャラリー](../gallery/themes/) · [変更履歴](../changelog.md) · [セキュリティ](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/SECURITY.md) · [問題を報告](https://github.com/Shirowwww/Achievement-Watcher-Next/issues) · [Discord](https://discord.gg/DjTMrDsXTh)
 
@@ -15,107 +15,90 @@ description: "Achievement Watcher Next のインストール、設定、トラ�
 
 </div>
 
-## はじめに {#start-here}
+## まずはここから {#start-here}
 
-順番に読んでも、必要なところから読んでもかまいません。各ページの最後に次のページへのリンクがあります。
+順番に読むか、必要なところへ進んでください。各ページの最後に次のページへのリンクがあります。
 
 | # | ガイド | 内容 |
 |---|---|---|
-| 1 | [はじめに](getting-started.md) | インストール、初回起動、シンプルと詳細、ゲームの検索、アップデート |
-| 2 | [対応ソース](sources.md) | AW Next が読み取るすべてのソースと、それぞれに必要なもの |
-| 3 | [通知](notifications.md) | 配信モード、自動、サウンド、位置、スクリーンショット |
+| 1 | [はじめに](getting-started.md) | インストール、初回起動、シンプルと詳細、ゲームを探す、アップデート |
+| 2 | [対応ソース](sources.md) | AW Next が読むすべてのソース、アカウント、それぞれに必要なもの |
+| 3 | [通知](notifications.md) | 実績の表示方法、サウンド、位置、スクリーンショット |
 | 4 | [プリセットとプリセットデザイナー](presets.md) | ポップアップの見た目、自作、`.awpreset` ファイルの共有 |
-| 5 | [オーバーレイ](overlay.md) | ゲーム内の実績リスト：検索、フィルター、レア度 |
-| 6 | [コントローラー](controller.md) | ゲームパッドでアプリとオーバーレイを操作する |
-| 7 | [ゲームの状態](game-health.md) | ゲームごとのレポートとガイド付き修復 |
-| 8 | [トラブルシューティング](troubleshooting.md) | 検出、進捗、通知、プレイ時間の問題 |
+| 5 | [オーバーレイ](overlay.md) | ゲーム内の実績一覧: 検索、フィルター、レア度 |
+| 6 | [コントローラー](controller.md) | ゲームパッドでアプリとオーバーレイを操作 |
+| 7 | [Game Health](game-health.md) | ゲームごとのレポートとガイド付き修復 |
+| 8 | [トラブルシューティング](troubleshooting.md) | 見つからないゲーム、進捗、通知、プレイ時間 |
 
 ## 必要なときに {#when-you-need-it}
 
 | ガイド | 内容 |
 |---|---|
-| [FAQ](faq.md) | よくある質問への短い答え |
-| [Linux と Steam Deck](linux.md) | AppImage とそのアップデート、デスクトップ、オーバーレイのショートカット、Steam、Proton、ランチャー |
-| [詳細ツール](advanced.md) | メンテナンス、キャッシュの消去、リセット、手動のゲーム、診断 |
-| [Goldberg / GBE のセットアップ](emulator-setup.md) | エミュレートされた Steam ゲームの診断と修復 |
-| [Uplay のセットアップ、R1 と R2](uplay-r2.md) | Ubisoft 向けの同様の手順 |
-| [比較](comparison.md) | AW Next と Achievement Watcher 2.x、Achievements との違い |
-| [コミュニティギャラリー](community-galleries.md) | ほかの人が作ったプリセットとテーマ、自作の投稿 |
+| [よくある質問](faq.md) | よくある質問への短い答え |
+| [Linux と Steam Deck](linux.md) | AppImage、デスクトップ、オーバーレイのショートカット、Steam、Proton、ランチャー |
+| [詳細ツール](advanced.md) | メンテナンス、キャッシュの消去、リセット、手動ゲーム、診断 |
+| [Goldberg / GBE の設定](emulator-setup.md) | エミュレートした Steam ゲームの確認と修復 |
+| [Uplay の設定、R1 と R2](uplay-r2.md) | Ubisoft ゲーム向けの同じ仕組み |
+| [比較](comparison.md) | AW Next と Achievement Watcher 2.x や Achievements との違い |
+| [コミュニティギャラリー](community-galleries.md) | ほかの人のプリセットとテーマ、自分のものの共有 |
 
-**設定 → ヘルプ** は、アプリを開いている間にいちばん手早く調べられるリファレンスです。環境
-(オーバーレイのホットキー、コントローラーの割り当て、通知モード、テーマ、有効なソース)に合わせて内容が変わり、
-入力に応じてトピックを絞り込みます。
+アプリを開いているときは **設定 → ヘルプ** がいちばん手早い参考になります。あなたのショートカット、コントローラー、通知設定に合わせて表示されます。**設定 → 新機能** は各バージョンの変更点を表示します。
 
 ## 開発者向けリファレンス {#developer-reference}
 
-コントリビューターと、AW Next をソースからビルドする方のための資料です。
+貢献する人と、ソースから AW Next をビルドする人のために。
 
 | トピック | リファレンス |
 |---|---|
-| コントリビュート、ブランチ、テスト、コミットのスタイル | [CONTRIBUTING.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CONTRIBUTING.md) |
-| 開発環境のセットアップ、実行、パッケージ化 | [BUILD.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/BUILD.md) |
-| アプリ、レンダラー、Watchdog の境界、パーサーの規約 | [アーキテクチャ](../architecture.md) |
-| Goldberg / GBE のファイル形式、検出、修復の不変条件 | [Goldberg / GBE リファレンス](../goldberg-gbe.md) |
-| Uplay R1/R2 のゲームの識別、修復、読み取りの方法 | [Uplay R1/R2 リファレンス](../uplay-reference.md) |
-| バージョン管理、公開、CI、自動アップデートの検証 | [リリースワークフロー](../RELEASE_WORKFLOW.md) |
+| 貢献、ブランチ、テスト、コミットの書き方 | [CONTRIBUTING.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CONTRIBUTING.md) |
+| 開発環境、実行、パッケージ化 | [BUILD.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/BUILD.md) |
+| アプリ、レンダラー、Watchdog の境界とパーサーの約束 | [アーキテクチャ](../architecture.md) |
+| Goldberg / GBE のファイル形式、検出、修復ルール | [Goldberg / GBE リファレンス](../goldberg-gbe.md) |
+| Uplay R1/R2 ゲームの識別、修復、読み取り | [Uplay R1/R2 リファレンス](../uplay-reference.md) |
+| バージョン管理、公開、CI、アップデートの検証 | [リリース手順](../RELEASE_WORKFLOW.md) |
 | インストーラー、アンインストーラー、アップデーター | [インストーラー、アンインストーラー、アップデート](../INSTALLER_AND_UPDATES.md) |
-| 翻訳、Intl による書式、リンクのルーティング、ロケールリンター | [ローカライズ](../localization.md) |
-| ロケールファイルとキーの一致 | [app/locale/README.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/app/locale/README.md) |
-| 持ち運べるテーマファイルとそのバージョン管理 | [.awtheme 形式](../awtheme-format.md) |
+| 翻訳、Intl の書式、リンクの振り分け、言語リンター | [ローカライズ](../localization.md) |
+| 言語ファイルとキーの一致 | [app/locale/README.md](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/app/locale/README.md) |
+| 持ち運べるテーマファイルとそのバージョン | [.awtheme 形式](../awtheme-format.md) |
 
 ## データの保存場所 {#where-your-data-lives}
 
-AW Next が書き込むものはすべて **`%APPDATA%\Achievement Watcher Next`** の下にあります(Linux では
-`~/.config/Achievement Watcher Next`、構成は同じです)。以下のパスはこのフォルダーからの相対パスです。アップデートしてもすべて保持され、
-初回起動時には古い Achievement Watcher のフォルダーが、変更されないまま読み込まれます。
+AW Next が書き込むものはすべて **`%APPDATA%\Achievement Watcher Next`** (Linux では `~/.config/Achievement Watcher Next`、同じ構成) にあります。下のパスはこのフォルダーからの相対パスです。アップデートしてもすべて残ります。
 
 | 内容 | 場所 |
 |---|---|
 | 設定、インデックス、データベース | `cfg\` (`options.ini` が設定ファイル) |
 | ログ | `logs\` |
-| 作成またはインポートしたプリセット | `presets\Users Presets\` |
-| プリセットが背景に使う画像 | `presets\images\` |
+| 作成またはインポートしたプリセットとその画像 | `presets\Users Presets\`、`presets\images\` |
 | 追加したサウンド | `sounds\` |
-| 保存またはインポートしたテーマ | `theme-packs\` |
-| カスタムテーマで使う画像 | `theme-images\` |
-| 置いたスタイルシートのテーマ | `themes\` |
-| 実績のバックアップと、GBE の修復前に取ったバックアップ | `backups\achievements\`, `backups\gbe\` |
-| カバー画像とゲームのアイコン | `covers\`, `gameIcons\` |
+| 保存またはインポートしたテーマとその画像 | `theme-packs\`、`theme-images\` |
+| 自分で置いたスタイルシートのテーマ | `themes\` |
+| 実績のバックアップと、GBE 修復前のバックアップ | `backups\achievements\`、`backups\gbe\` |
+| カバーアートとゲームのアイコン | `covers\`、`gameIcons\` |
 | スクリーンショット | `Pictures\Achievement Watcher Next` (または選んだフォルダー) |
-| サインインしたアカウント | `steam_session.enc`, `epic_tokens.enc`, `cfg\xbox-auth.json`, `cfg\psn-auth.json` |
-| **再取得できる:** プラットフォームのスキーマ、アイコン、レア度 | `steam_cache\`, `uplay_cache\` |
-| **再取得できる:** ダウンロードしたツールとフォルダースキャンの結果 | `cache\` (ユーザーが用意した DLL を置く `cache\uplayR2` を除く) |
-| GBE Fork のセーブ(エミュレーターが書き込む) | `%APPDATA%\GSE Saves` |
-| 従来の Goldberg のセーブ(同上) | `%APPDATA%\Goldberg SteamEmu Saves` |
+| 接続済みアカウント (暗号化) | `steam_session.enc`、`epic_tokens.enc`、`cfg\` の `*-auth.json` ファイル |
+| **再ダウンロード可能:** 実績リスト、アイコン、レア度 | `steam_cache\`、`uplay_cache\` |
+| **再ダウンロード可能:** ツールとフォルダースキャンの結果 | `cache\` (自分で用意した DLL を入れる `cache\uplayR2` を除く) |
+| GBE Fork のセーブ (エミュレーターが書き込み) | `%APPDATA%\GSE Saves` |
+| 従来の Goldberg のセーブ (同上) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**設定 → 詳細 → キャッシュを消去** は、再取得できる 2 行だけを空にし、ほかには何も触れません。
-`cfg\`、`presets\`、`theme-packs\`、`theme-images\`、`themes\`、`sounds\`、`covers\`、
-`gameIcons\`、`backups\` の中身は再生成されないので、再インストールの前にコピーしておいてください。
+**設定 → 詳細 → キャッシュを消去** は「再ダウンロード可能」の 2 行だけを空にし、ほかには触れません。再インストールの前にはほかのフォルダーをコピーしてください。
 
-問題を報告する前に **設定 → 詳細 → 診断** を実行し、問題を一度再現してから、添付するログの個人情報を取り除いてください。
+### この PC から出ていくもの {#what-leaves-this-pc}
 
-### このPCから外に出るもの {#what-leaves-this-pc}
+AW Next には利用統計、テレメトリ、独自のアカウントはありません。必要な照会だけを送り、ライブラリがオフラインで動くよう、すべての答えを保存します。
 
-AW Next には、アナリティクスもテレメトリーも専用アカウントもありません。必要な問い合わせだけを送り、
-すべての応答をキャッシュするので、オフラインでもライブラリが使えます。
-
-| 問い合わせる内容 | 問い合わせ先 | 送る情報 |
+| 照会するもの | 照会先 | 送る内容 |
 |---|---|---|
-| 実績リスト、アイコン、全体のレア度 | Steam の公開エンドポイント、SteamCommunity のページ、SteamHunters、Exophase | ゲームの AppID とインターフェース言語 |
-| カバー画像とロゴ | Steam CDN、SteamDB、SteamGridDB | ゲームの AppID またはタイトル |
+| 実績リスト、アイコン、全体のレア度 | Steam の公開エンドポイント、Steam コミュニティのページ、SteamHunters、Exophase | ゲームの AppID とインターフェースの言語 |
+| カバーアートとロゴ | Steam の CDN、SteamDB、SteamGridDB | ゲームの AppID またはタイトル |
 | アップデートの確認とダウンロード | GitHub のリリースフィード | リクエストのみ |
-| 修復ツール(修復を実行したとき) | GBE Fork、Steamless、API-bypass、CrakFiles の各プロジェクト | リクエストのみ |
-| ライブラリと解除、**アカウントを接続した場合のみ** | Steam、Epic、Xbox Network、PlayStation Network | アカウントのセッショントークン。Steam の解除では公開 Steam ID |
-| RetroAchievements のライブラリと解除、**アカウントのカードに入力した場合のみ** | retroachievements.org | ユーザー名と Web API キー(このPCに暗号化して保存) |
-| コミュニティのプリセットとテーマ、**ギャラリーを開くか公開した場合のみ** | ギャラリーサービス `aw-gallery.shirow.dedyn.io` | 一覧のリクエスト。ファイルは「公開」を押したときだけ |
+| 修復ツール (修復を実行したとき) | GBE Fork、Steamless、API-bypass、CrakFiles の各プロジェクト | リクエストのみ |
+| ライブラリと実績 (**アカウントを接続した場合のみ**) | Steam、Epic、Xbox Network、PlayStation Network、EA、Rockstar Games | アカウントのセッション。Steam の実績では公開 Steam ID |
+| RetroAchievements のライブラリと実績 (**接続した場合のみ**) | retroachievements.org | ユーザー名と Web API キー (この PC に暗号化して保存) |
+| 自分の PS3 や PS4 のトロフィー (**インポートした場合のみ**) | 本体 (自宅ネットワーク内の FTP) | 自宅ネットワークの外には何も出ません |
+| コミュニティのプリセットとテーマ (**ギャラリーを開くか公開した場合のみ**) | ギャラリーサービス `aw-gallery.shirow.dedyn.io` | 一覧のリクエスト。ファイルは公開ボタンを押したときだけ |
 
-ゲームの実行ファイルに本物の 256px アイコンがある場合、AW Next はファイルからそれを読み取ってロゴとして使い、
-ネットワークには問い合わせません。
+それ以外は何もアップロードしません: ライブラリ、プレイ時間、フォルダー、スクリーンショットも送りません。任意のローカル配信 (ポート 8082) は `127.0.0.1` だけで待ち受けるため、この PC のプログラムしか読めません。
 
-このウェブサイトは Cookie を設定せず、アナリティクスも使わず、フォントとスクリプトも自分のホストから読み込みます。
-ギャラリーのページは上記のギャラリーサービスから一覧を取得し、接続できないときは隣にコミットされたコピーに切り替えます。
-
-それ以外は何もアップロードされません。ライブラリ、プレイ時間、フォルダー、スクリーンショットも同様です。任意の
-`Websocket @localhost:8082` ブロードキャストは `127.0.0.1` だけで待ち受けるため、読めるのはこのPC上のプログラムだけです。
-自分の意思で送るのは、ギャラリーに公開するプリセットまたはテーマだけです
-([コミュニティギャラリー](community-galleries.md)を参照)。
+このサイトは Cookie を使いません。ページの閲覧数は Cookie を使わない Cloudflare Web Analytics で数え、それ以外はすべて自前のサーバーから読み込みます。ギャラリーのページは上のギャラリーサービスから一覧を取得し、応答がないときは保存されたコピーを使います。

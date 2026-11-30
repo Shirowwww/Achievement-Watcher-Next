@@ -5,7 +5,7 @@ description: "Use um controle Xbox, PlayStation ou Switch para operar o Achievem
 
 # Guia do controle (gamepad)
 
-Um gamepad pode operar dois lugares distintos: a janela principal e o overlay dentro do jogo. Os dois são configurados em
+Um controle pode operar a janela principal e o overlay dentro do jogo. Os dois são configurados em
 **Configurações → Controle**.
 
 <div align="center">
@@ -13,19 +13,16 @@ Um gamepad pode operar dois lugares distintos: a janela principal e o overlay de
 <sub>Navegação do overlay e do app, layout e atribuições de botões por atalho</sub>
 </div>
 
-## Os dois interruptores {#the-two-switches}
+## As duas chaves {#the-two-switches}
 
 | Configuração | Padrão | O que cobre |
 |---|---|---|
-| **Controlar o app com o controle** | Ativado | A janela principal do AW Next: biblioteca, detalhes dos jogos, configurações e buscas. |
-| **Controlar o overlay no jogo com um controle** | Desativado | O overlay dentro do jogo, operado pelo rastreador em segundo plano enquanto você joga. |
+| **Controlar o app com o controle** | Ligado | A janela principal: biblioteca, páginas dos jogos, configurações e busca. |
+| **Controlar o overlay no jogo com um controle** | Desligado | O overlay, enquanto você joga. |
 
-A navegação do app é uma entrada comum da janela e não custa nada, então vem ativada por padrão. O controle do overlay carrega
-a pilha nativa do controle no rastreador em segundo plano, então é opcional.
+## Os atalhos de relance {#shortcuts-at-a-glance}
 
-## Atalhos num relance {#shortcuts-at-a-glance}
-
-Os nomes dos botões usam o vocabulário do Xbox; o app os mostra no layout que você selecionar.
+Aqui os botões têm o nome do Xbox; o app mostra no layout que você escolher.
 
 <div align="center">
 <img src="../assets/img/controller-map.svg" width="700" height="422" alt="Um gamepad com os atalhos padrão: LT abre o Estado do jogo, RT inicia o jogo, LB e RB trocam a aba das configurações, o direcional move o foco, A confirma, B cancela, X pesquisa, Y e Start abrem as Configurações, mais as três combinações do overlay" loading="lazy">
@@ -46,88 +43,66 @@ Os nomes dos botões usam o vocabulário do Xbox; o app os mostra no layout que 
 | Aba anterior / seguinte das configurações | **LB** / **RB** | App, Configurações abertas |
 | Rolar a página | **LB** / **RB** | App, Configurações fechadas |
 
-A alternância do overlay usa três botões para não disparar por acidente no meio do jogo. Todo atalho do overlay
-é configurável e aceita de um a três botões.
-
-Na biblioteca, o analógico se move entre os cartões e **A** abre o jogo, como um clique. Os dois
-controles desenhados num cartão ficam nos gatilhos: **RT** inicia o jogo selecionado e **LT** abre
-o painel Estado do jogo dele. Os dois não fazem nada a menos que um cartão da biblioteca esteja selecionado.
+O atalho do overlay usa três botões para não disparar sem querer no jogo. Todo atalho do overlay pode
+ser mudado e aceita de um a três botões.
 
 ## Opções {#options}
 
-- **Layout do controle**: o vocabulário das dicas e dos nomes dos botões. **Automático** segue o controle conectado
-  quando ele pode ser identificado; os demais são **Xbox**, **PlayStation** e **Switch**.
-- **Backend do controle**: **Automático** escolhe o melhor backend de entrada disponível, **XInput** é o mais
-  compatível e **GameInput** serve às versões mais novas do Windows.
-- **Atribuições**: de um a três botões por atalho. Os atalhos podem compartilhar um botão (os padrões compartilham:
-  **LB + X** e **LB + RB** usam LB), e a camada de entrada garante que segurar uma combinação não
-  dispare a outra. Um botão repetido dentro de uma mesma atribuição conta uma vez. A alternância do overlay também aceita
-  o botão **Guide**; os dois modos do overlay não, porque a API de gamepad do navegador que os lê
-  não o informa de forma confiável.
-- **Focar o overlay ao abrir**: dá ao overlay o foco do teclado, o que pausa muitos jogos que
-  perdem o foco. Desativado por padrão.
-- **Enviar Esc para o jogo ao abrir com o controle**: envia um pressionamento da tecla Esc ao jogo em
-  foco logo antes de o overlay abrir, de modo que muitos jogos pausem ou abram o menu. Só vale para aberturas
-  disparadas pelo controle enquanto um jogo está em execução, nunca para o atalho de teclado. Desativado por padrão.
+- **Layout do controle**: os nomes de botões exibidos. **Auto** segue o controle conectado; os outros
+  são **Xbox**, **PlayStation** e **Switch**.
+- **Backend do controle**: **Auto** escolhe sozinho, **XInput** funciona com mais controles,
+  **GameInput** combina com versões recentes do Windows.
+- **Atribuições**: de um a três botões por atalho. Dois atalhos podem dividir um botão. O atalho que
+  abre o overlay também aceita o botão **Guide**; os outros dois atalhos do overlay não.
+- **Focar o overlay ao abrir**: muitos jogos pausam quando o overlay recebe o foco. Desligado por
+  padrão.
+- **Enviar Esc para o jogo ao abrir com o controle**: aperta Esc no jogo logo antes de o overlay
+  abrir, para que muitos jogos pausem ou abram o menu. Desligado por padrão.
 
 ## Janela do app {#app-window}
 
-Com a navegação do app ativada, pressionar qualquer botão do gamepad na janela principal exibe um anel de foco. O
-direcional ou o analógico esquerdo move entre os controles, e os atalhos acima valem. Dois detalhes:
-
-- **B** primeiro sai de um campo de texto em foco, depois volta ou cancela, de modo que você sai da caixa
-  de busca sem o mouse.
-- **LB** / **RB** trocam as abas das configurações enquanto as Configurações estão abertas e rolam a página quando estão fechadas.
-
-Mover o mouse ou pressionar uma tecla do teclado devolve o controle ao mouse e ao teclado.
+Aperte qualquer botão na janela principal e aparece um contorno de foco. O direcional ou o analógico
+esquerdo o movem, e os atalhos acima valem. Na biblioteca, **A** abre o jogo selecionado. **B**
+primeiro sai de um campo de texto, depois volta. Mexer o mouse ou apertar uma tecla devolve o
+controle ao mouse e ao teclado.
 
 ## Overlay dentro do jogo {#in-game-overlay}
 
-**Back + Start + LB** abre ou fecha o overlay sobre o jogo em execução. **LB + X** então alterna o
-modo de navegação: o direcional ou o analógico esquerdo move o anel de foco, **A** confirma, **B** cancela, **X**
-leva o foco à busca e **Y** abre o painel de opções. Segurar **LB + RB** move o overlay com o
-analógico esquerdo e rola a lista com o analógico direito.
-
-Um pequeno selo **UI** aparece no cabeçalho enquanto a navegação está ativa, e a barra de dicas mostra as suas
-atribuições e o seu layout. O restante do overlay está no [guia do overlay](overlay.md).
+**LB + X** liga a navegação no overlay aberto: um pequeno selo **UI** aparece no cabeçalho, o
+direcional ou o analógico esquerdo movem o foco, **X** vai para a busca e **Y** abre as opções. O
+resto está no [guia do overlay](overlay.md).
 
 > [!IMPORTANT]
-> O Windows não permite que um app de terceiros capture um controle com exclusividade, então o jogo pode continuar
-> recebendo a entrada dos botões enquanto o overlay está aberto. Para pausar o jogo, ative **Focar o overlay
-> ao abrir** (a maioria dos jogos pausa ao perder o foco) ou **Enviar Esc para o jogo ao abrir
-> com o controle**.
+> O Windows não deixa outro app ficar com o controle só para si, então o jogo ainda pode reagir aos
+> botões enquanto o overlay está aberto. Para pausar o jogo, ligue **Focar o overlay ao abrir** ou
+> **Enviar Esc para o jogo ao abrir com o controle**.
 
 ## Controles compatíveis {#supported-pads}
 
-Controles Xbox, PlayStation DualShock 4 / DualSense e Switch Pro são compatíveis. Os controles Xbox
-passam pelo XInput; os da PlayStation e do Switch são lidos por HID bruto, então não precisam de nenhum
-driver do fabricante.
+Controles Xbox, PlayStation DualShock 4 e DualSense, e controles Switch Pro. Os de PlayStation e
+Switch não precisam de driver extra.
 
 ## Quando um controle não é detectado {#when-a-controller-is-not-detected}
 
-1. Confirme que o interruptor certo está ativado: a navegação do app e o controle do overlay são separados.
-2. Experimente o backend **XInput** explicitamente; o **Automático** pode escolher o GameInput numa build em que um dado controle
-   não é enumerado.
-3. Verifique o controle no painel de controladores de jogo do Windows (`joy.cpl`). Se o Windows não o vê, o AW Next
-   também não pode vê-lo.
-4. Para um relato de bug, adicione `debugLogging = true` à seção `[controller]` de
-   `%APPDATA%\Achievement Watcher Next\cfg\options.ini` e reinicie. O rastreador em segundo plano então registra
-   diagnósticos no nível dos botões. Não há interruptor na interface porque a saída é extensa; desative-o
-   depois.
-
----
-
-**Próximo:** [Estado do jogo](game-health.md) - o painel de cada jogo que diz por que um jogo está ou não sendo
-rastreado.
-
-<div align="center">
-
-[← Documentação](README.md) · [Guia do overlay](overlay.md) · [Página inicial do projeto](https://github.com/Shirowwww/Achievement-Watcher-Next)
-
-</div>
+1. Confira se a chave certa está ligada: o app e o overlay têm uma cada.
+2. Escolha o backend **XInput**.
+3. Confira o controle no painel de controladores de jogo do Windows (`joy.cpl`). Se o Windows não o
+   vê, o AW Next também não.
+4. Para um relato de bug, adicione `debugLogging = true` em `[controller]` no arquivo
+   `%APPDATA%\Achievement Watcher Next\cfg\options.ini`, reinicie e depois retire: o log cresce rápido.
 
 ## No Linux {#on-linux}
 
-No Linux, o AW Next lê os gamepads dos dispositivos de entrada do kernel, e os atalhos acima funcionam da mesma
-forma. Enquanto o Steam Input está em execução, ele lê apenas os controles virtuais da Steam, para que um pressionamento não seja contado duas vezes. O
-Steam Deck e o plugin Decky são tratados em [Linux e Steam Deck](linux.md#steam-deck).
+Os atalhos funcionam do mesmo jeito. Enquanto o Steam Input roda, o AW Next lê só os controles
+virtuais do Steam, para não contar um toque duas vezes. O Steam Deck é tratado em
+[Linux e o Steam Deck](linux.md#steam-deck).
+
+---
+
+**Próximo:** [Estado do jogo](game-health.md) - o painel de cada jogo que diz por que ele é acompanhado ou não.
+
+<div align="center">
+
+[← Documentação](README.md) · [Guia do overlay](overlay.md) · [Página do projeto](https://github.com/Shirowwww/Achievement-Watcher-Next)
+
+</div>

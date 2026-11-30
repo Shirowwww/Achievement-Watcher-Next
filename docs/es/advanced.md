@@ -5,43 +5,40 @@ description: "Las herramientas de mantenimiento de Ajustes, Avanzado: vaciado de
 
 # Herramientas avanzadas
 
-Estas herramientas están en **Ajustes → Avanzado** o en el menú de clic derecho de un juego. La pestaña Avanzado
-existe solo mientras la interfaz está en modo **Avanzado**: cambia el control **Interfaz** de la parte superior
-de los Ajustes si no la ves. No se pierde nada al volver.
+Estas herramientas están en **Ajustes → Avanzado** o en el menú del clic derecho de un juego. La
+pestaña Avanzado solo aparece en modo **Avanzado**: cambia el control **Interfaz** arriba de los
+Ajustes si no la ves. Volver atrás no hace perder nada.
 
 <div align="center">
 <picture><source srcset="../assets/shot/advanced-panel-800.webp 800w, ../assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/advanced-panel.png" width="720" height="529" alt="Ajustes - Avanzado, configuración y mantenimiento"></picture><br>
-<sub>Configuración &amp; mantenimiento; las demás secciones se pliegan debajo</sub>
+<sub>Configuración y mantenimiento; las demás secciones se pliegan debajo</sub>
 </div>
 
 ## Configuración y mantenimiento {#setup-and-maintenance}
 
 | Herramienta | Qué hace |
 |---|---|
-| **Arreglar todos los juegos detectados** | Ejecuta la reparación correspondiente (Steam/GBE Fork o Ubisoft/Uplay R2) en cada juego compatible detectado con carpeta de instalación conocida. Reconstruye los juegos que ya tienen una configuración. |
-| **Desactivar la aceleración por hardware** | Apaga la aceleración por GPU cuando la ventana o el overlay se comportan mal. Necesita reiniciar. |
-| **Vaciar cachés** | Borra solo las cachés que se pueden volver a descargar: archivos de actualización, la caché de esquemas e iconos de Steam/Ubisoft y las herramientas de corrección de emuladores descargadas. Los ajustes, las partidas guardadas, las copias de seguridad y los archivos colocados a mano nunca se tocan. |
-| **Revisar de nuevo las listas de logros** | Consulta a Steam los logros añadidos por una actualización de un juego. Se ejecuta cada 3 días; el botón lo fuerza ahora. |
-| **Actualizaciones automáticas de los datos de logros** | Activado por defecto. Desactivado detiene esa nueva comprobación y la reparación de descripciones en blanco, para quien mantiene `steam_cache` a mano. **Revisar de nuevo las listas de logros** sigue funcionando mientras está desactivado. |
+| **Arreglar todos los juegos detectados** | Aplica la reparación que corresponda (Steam/GBE Fork o Ubisoft/Uplay R2) a cada juego compatible cuya carpeta se conoce, incluidos los ya configurados. |
+| **Vaciar cachés** | Borra solo archivos que se pueden volver a descargar: actualizaciones, listas de logros, iconos y herramientas de emulador. Tus ajustes, partidas y copias de seguridad nunca se tocan. Pruébalo primero cuando una actualización falla una y otra vez. |
+| **Revisar de nuevo las listas de logros** | Busca logros añadidos por una actualización de un juego. Se hace solo cada 3 días; el botón lo hace ya. |
+| **Actualizaciones automáticas de los datos de logros** | Activado por defecto. Desactívalo solo si mantienes tú mismo los archivos `steam_cache`. |
 
-Los ajustes de reparación propios de cada fuente están en **Ajustes → Emuladores**. **Ubisoft / Uplay R2** contiene el
-estado del paquete, los controles de importación y restauración de DLL y la reparación por lotes dirigida; los detalles del cargador y del INI siguen siendo
-automáticos.
-
-**Vaciar cachés** es lo primero que hay que probar cuando una actualización falla una y otra vez con el mismo archivo descargado.
+Otros ajustes salieron de esta pestaña: **Desactivar la aceleración por hardware** y **Juegos
+quitados** están en **Ajustes → General**, y **Cuenta principal de Steam** está en **Ajustes →
+Cuentas**. Las reparaciones de emuladores tienen sus propias pestañas, **Steam / GBE Fork** y
+**Ubisoft / Uplay R1/R2** (modo Avanzado).
 
 ## Diagnóstico {#diagnostics}
 
 <div align="center">
 <picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Ajustes - Avanzado, diagnóstico" loading="lazy" decoding="async"></picture><br>
-<sub>Versiones y un clic para llegar a las carpetas de registros y de datos</sub>
+<sub>Las versiones y un clic hasta las carpetas de registros y de datos</sub>
 </div>
 
-La tarjeta Diagnóstico muestra las versiones de la aplicación, Electron, Node y Chrome, y abre la carpeta de registros,
-la carpeta de datos o una comprobación de actualización. **Exportar registros (.zip)** agrupa todos los archivos de registro en un archivo
-mientras la aplicación se ejecuta; copiarlos a mano no es fiable porque los procesos que los escriben nunca se detienen.
-Tu nombre de usuario y cualquier clave, token o contraseña se enmascaran en el archivo, no en los registros del disco. Consulta
-[Solución de problemas](troubleshooting.md#open-logs-and-local-data) para saber qué necesita un informe de error.
+La tarjeta Diagnóstico muestra las versiones de la app y abre la carpeta de registros o la de datos.
+**Exportar registros (.zip)** reúne todos los registros en un archivo, con tu nombre de usuario y
+cualquier clave, token o contraseña ocultos. Adjúntalo a un informe de error; consulta
+[Solución de problemas](troubleshooting.md#open-logs-and-local-data).
 
 ## Copia de seguridad del perfil {#profile-backup}
 
@@ -50,186 +47,132 @@ Tu nombre de usuario y cualquier clave, token o contraseña se enmascaran en el 
 <sub>Exportar perfil y Restaurar perfil, en Ajustes → Avanzado</sub>
 </div>
 
-**Exportar perfil…** guarda tus ajustes, elecciones de biblioteca, presets, temas, portadas, fondos personalizados,
-puntos de restauración de GBE y tiempo de juego en un único archivo `.awbackup`, para una reinstalación o un PC nuevo. Los inicios de sesión,
-las cachés y los registros nunca se guardan, así que después vuelves a iniciar sesión en Epic, Steam, Xbox, PlayStation y
-RetroAchievements. **Restaurar perfil…** comprueba primero el archivo entero y lo aplica en el
-siguiente inicio. Los archivos que reemplaza se conservan, y una restauración fallida lo devuelve todo a su sitio.
-
-## Juegos quitados {#removed-games}
-
-Un juego retirado con **Quitar de AW Next** aparece en **Ajustes → General → Juegos quitados**
-y se puede recuperar uno a uno o todos a la vez. Úsalo para una carpeta suelta que el escaneo sigue
-encontrando pero que no es un juego; para mantener fuera de la vista un juego de verdad, **Ocultar de la vista** es más ligero
-(consulta [Ocultar, quitar o borrar un juego](#hide-remove-or-clear-a-game)).
+**Exportar perfil…** guarda tus ajustes, elecciones de biblioteca, presets, temas, portadas, fondos,
+puntos de restauración de GBE y tiempo de juego en un archivo `.awbackup`, para una reinstalación o un
+PC nuevo. Las sesiones nunca se guardan: vuelve a iniciar sesión en **Ajustes → Cuentas** después.
+**Restaurar perfil…** comprueba todo el archivo y lo aplica en el siguiente inicio. Si la restauración
+falla, todo vuelve a como estaba.
 
 ## Restablecer los logros de un juego {#reset-a-games-achievements}
 
-**Restablecer los logros**, en la página del juego junto al tiempo de juego o en su menú de clic derecho, devuelve
-cada logro al estado bloqueado para que puedas volver a jugar el juego entero. AW Next los anuncia como
-nuevos cuando se desbloquean.
+**Restablecer los logros…**, en la página del juego o en su menú del clic derecho, vuelve a bloquear
+todos los logros para que puedas jugarlo otra vez. Se anuncian como nuevos cuando los consigues.
 
 <div align="center">
 <picture><source srcset="../assets/shot/achievements-800.webp 800w, ../assets/shot/achievements.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/achievements.png" width="800" height="492" alt="Una página de juego con Restablecer los logros" loading="lazy" decoding="async"></picture><br>
-<sub>Restablecer está junto al recuento de completado en la propia página del juego</sub>
+<sub>Restablecer está junto al contador de progreso en la página del propio juego</sub>
 </div>
 
-Antes se hace copia de seguridad de cada archivo implicado en
-`%APPDATA%\Achievement Watcher Next\backups\achievements\<appid>\<date>\`, y la confirmación lista
-los archivos exactos antes de tocar nada. Un archivo cuya copia de seguridad falla se omite, no se vacía.
+La confirmación lista primero los archivos, y cada uno se copia en
+`%APPDATA%\Achievement Watcher Next\backups\achievements\<appid>\<date>\`. Un archivo que no se puede
+copiar se deja como está. Los contadores de progreso (`stats.ini`, `stats.bin` y similares) también
+se ponen a cero.
 
-| Fuente | Qué hace un restablecimiento |
+| Fuente | Restablecer |
 |---|---|
-| Emuladores de Steam (Goldberg / GBE y estructuras compatibles, incluidos Goldberg SocialClub y Uplay R2) | Elimina la partida de logros. El emulador escribe una nueva en el siguiente desbloqueo. |
-| RPCS3 | Elimina `TROPUSR.DAT`. La lista de trofeos (`TROPCONF.SFM`) se deja intacta. |
-| ShadPS4 | Vuelve a bloquear los trofeos dentro de `TROP*.XML`, que también contiene la lista de trofeos, así que el archivo se edita, no se elimina. |
-| KytyPS5 | Elimina los archivos de desbloqueo `trophies_*.json` del juego. La lista de trofeos permanece en el paquete del propio juego. |
-| Xenia | Borra el indicador de conseguido dentro del `.gpd`, que también contiene la lista de logros, así que el archivo se edita. |
-| Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **No es posible.** Estas guardan los desbloqueos en tu cuenta y los vuelven a sincronizar; solo la cuenta puede borrarlos. AW Next lo dice. |
+| Emuladores de Steam (Goldberg / GBE y similares, Goldberg SocialClub, Uplay R2) | Sí |
+| RPCS3, ShadPS4, KytyPS5, Xenia | Sí; la lista de trofeos o logros se conserva |
+| Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **No.** Tu cuenta guarda esos desbloqueos; solo la cuenta puede borrarlos. |
 
-Los contadores de progreso guardados junto a los logros (`stats.ini`, `stats.bin`, …) también se restablecen y
-se les hace copia de seguridad: en un logro de «recorrer 1000 km» el contador es el progreso, y dejarlo lleno haría
-que el logro se dispare de inmediato o nunca más.
-
-**Restaurar una copia de seguridad de logros**, en el mismo menú de clic derecho, devuelve todo un restablecimiento. Actualiza la
-biblioteca después para leer los desbloqueos restaurados.
-
-> [!NOTE]
-> Un restablecimiento también borra el registro propio de AW Next de lo que ya estaba desbloqueado, incluso en el
-> rastreador en segundo plano en ejecución. De lo contrario, un logro conseguido de nuevo no se volvería a anunciar nunca.
+**Restaurar una copia de seguridad de logros**, en el mismo menú, deshace un restablecimiento.
+Actualiza la biblioteca después.
 
 ## Volver a bloquear un solo logro {#re-lock-a-single-achievement}
 
-Haz clic derecho en un logro desbloqueado en la página del juego y elige **Volver a bloquear este logro** para
-jugar de nuevo ese. Solo ese logro vuelve a estar bloqueado: su indicador, su hora de desbloqueo y su
-progreso en la partida del emulador, su contador cuando la partida enlaza uno con él, y el
-registro propio de AW Next, de modo que se anuncia como nuevo cuando lo consigues. La confirmación lista los archivos y de cada archivo
-se hace antes copia de seguridad, como en un restablecimiento; **Restaurar una copia de seguridad de logros** lo devuelve.
+Haz clic derecho en un logro desbloqueado y elige **Volver a bloquear este logro** para conseguirlo de
+nuevo. Los archivos se copian antes, como en un restablecimiento. Cierra el juego primero: un
+emulador vuelve a escribir sus desbloqueos al cerrarse el juego, lo que desharía el cambio, así que
+AW Next se niega mientras el juego está abierto.
 
-Cierra primero el juego. Un emulador guarda sus desbloqueos en memoria y los vuelve a escribir cuando el juego
-termina, lo que desharía el cambio, así que AW Next lo rechaza mientras hay un juego en ejecución.
-
-Funciona con las partidas de texto de los emuladores de Steam (Goldberg y GSE, CODEX, RUNE, OnlineFix, RLD!,
-3DM, ALI213, TENOKE, Hoodlum, RAZOR1911, CreamAPI), UniverseLAN, Nemirtingas, Uplay R1 y R2,
-GreenLuma y LumaPlay en Windows, y las partidas de consola de RPCS3, ShadPS4, Xenia, KytyPS5, las adaptaciones de Xbox
-360 y XLLN. Las partidas de SmartSteamEmu (`stats.bin`) y de SKIDROW (`achieve.dat`) no se editan logro
-a logro, ya que su estructura no está documentada; usa **Restablecer los logros** para esas.
+Funciona con las partidas de texto de los emuladores de Steam (Goldberg y GSE, CODEX, RUNE, OnlineFix,
+RLD!, 3DM, ALI213, TENOKE, Hoodlum, RAZOR1911, CreamAPI), UniverseLAN, Nemirtingas, Uplay R1 y R2,
+GreenLuma y LumaPlay, y con RPCS3, ShadPS4, Xenia, KytyPS5, los ports de Xbox 360 y XLLN. Para las
+partidas de SmartSteamEmu y SKIDROW, usa **Restablecer los logros…**.
 
 ## Ocultar, quitar o borrar un juego {#hide-remove-or-clear-a-game}
 
-El menú de clic derecho de un juego tiene tres maneras de hacerlo desaparecer, de la más ligera a la más fuerte:
-
-| Entrada | Qué ocurre | Cómo deshacerlo |
+| Entrada | Qué pasa | Cómo deshacerlo |
 |---|---|---|
-| **Ocultar de la vista** | El juego sale de Todos los juegos, de todas las colecciones y de las estadísticas, pero se sigue rastreando y sigue notificando. | El menú Colecciones muestra una vista **Ocultos** mientras haya un juego oculto; haz clic derecho en él allí y elige **Mostrar de nuevo**. |
-| **Quitar de AW Next** | El escaneo omite el juego: sale de la biblioteca. Pensado para herramientas y otras cosas que no son juegos. | **Ajustes → General → Juegos quitados**. |
-| **Borrar los datos de este juego...** | Se borra todo lo que AW Next guarda sobre el juego: sus partidas de logros (con copia de seguridad previa, como en un restablecimiento), el tiempo de juego, la lista de logros y los iconos en caché, los ajustes por juego y la configuración de emulador que AW Next escribió en su carpeta. La confirmación lista antes cada parte. | Nada que deshacer: el siguiente escaneo vuelve a encontrar el juego como uno nuevo. |
+| **Ocultar de la vista** | El juego sale de las vistas de la biblioteca y de las estadísticas, pero se sigue siguiendo y sigue notificando. | En el menú Colecciones, abre **Ocultos**, haz clic derecho en el juego y elige **Volver a mostrar**. |
+| **Quitar de AW Next** | El escaneo lo ignora. Pensado para herramientas y carpetas que no son juegos. | **Ajustes → General → Juegos quitados**, al final. |
+| **Borrar los datos de este juego…** | Borra todo lo que AW Next guarda del juego: partidas de logros (copiadas antes), tiempo de juego, caché, ajustes del juego y los ajustes de emulador que escribió AW Next. | Nada que deshacer: el siguiente escaneo lo encuentra como un juego nuevo. |
 
 ## Renombrar un juego {#renaming-a-game}
 
-**Ajustes del juego → Renombrar…**, en el menú de clic derecho, fija el nombre con el que se muestra un juego: en su
-recuadro y su pantalla, en la búsqueda y la ordenación, en las notificaciones y en las carpetas donde se guardan las capturas de pantalla
-y los clips. La búsqueda sigue encontrando el juego por su nombre original. Deja el campo vacío o elige
-**Restaurar el nombre original** para volver atrás. El nombre se guarda por juego en `cfg/gameTitles.json`, así que
-sobrevive a los reescaneos y forma parte de una copia de seguridad del perfil. Las búsquedas de portadas y el emparejamiento de juegos usan el nombre
-original.
+**Ajustes del juego → Renombrar…** en el menú del clic derecho cambia el nombre con el que aparece un
+juego, también en las notificaciones y en las carpetas de capturas y clips. La búsqueda sigue
+encontrando el nombre original. **Restaurar el nombre original** lo deshace. **Ajustes del juego →
+Ordenar como…** cambia solo dónde se ordena, por ejemplo «The Witcher 3» en la W.
 
-**Ajustes del juego → Ordenar como…** fija el nombre con el que la biblioteca ordena un juego, sin cambiar el nombre
-que muestra: «The Witcher 3» en la W, o una saga que se mantiene junta. Deja el campo vacío para volver a ordenarlo
-por su nombre. Se guarda en `cfg/sortTitles.json`.
-
-**Ajustes → General → Títulos de juegos en mi idioma**, activado por defecto, muestra los juegos de Steam con el
-título que Steam les da en el idioma de tus logros (el idioma propio del juego cuando lo tiene).
-Las portadas siguen el mismo idioma. El catálogo local de Steam responde por los juegos que tu cliente de Steam conoce;
-los demás se consultan una vez, por lotes, y se vuelven a comprobar al cabo de un mes. Un nombre que pongas tú mismo siempre
-tiene prioridad.
+**Ajustes → General → Títulos de juegos en mi idioma**, activado por defecto, muestra los juegos de
+Steam con su título en tu idioma de logros. Un nombre que pongas tú siempre manda.
 
 ## Editar el tiempo de juego de un juego {#editing-a-games-playtime}
 
-**Logros y tiempo de juego → Editar tiempo de juego…**, en el menú de clic derecho, reemplaza el tiempo de juego
-total de un juego, por ejemplo uno traído de otro rastreador o uno al que le faltaron sesiones. Escribe horas
-(`12.5`) u horas y minutos (`12h30` o `12:30`). Se conserva la fecha de la última sesión, y AW Next
-suma las sesiones posteriores al nuevo total. Un juego que posees en Steam nunca baja del tiempo de juego que Steam
-indica: el siguiente escaneo sube un total más bajo hasta el de Steam.
+**Logros y tiempo de juego → Editar tiempo de juego…** en el menú del clic derecho sustituye el tiempo
+total de un juego. Escribe horas (`12.5`) u horas y minutos (`12h30` o `12:30`). Las sesiones
+siguientes se suman. Un juego que tienes en Steam nunca baja del tiempo que indica Steam.
 
-## Un idioma de logros distinto para un solo juego {#a-different-achievement-language-for-one-game}
+## Otro idioma de logros para un juego {#a-different-achievement-language-for-one-game}
 
-**Ajustes del juego → Idioma de los logros**, en el menú de clic derecho, muestra los logros y las notificaciones de un juego
-en un idioma distinto del resto de la biblioteca. **Igual que la app** vuelve a la
-elección global.
+**Ajustes del juego → Idioma de los logros** en el menú del clic derecho muestra los logros y
+notificaciones de un juego en otro idioma. **El mismo que la aplicación** vuelve a la elección
+general.
 
-## Añadir un juego manualmente {#add-a-game-manually}
+## Añadir un juego a mano {#add-a-game-manually}
 
-El `+` junto a la búsqueda de la biblioteca añade un juego a partir de un título y un ejecutable, con una plataforma
-y un AppID de Steam opcionales. Úsalo para un juego que ninguna fuente detecta: una compilación independiente, una instalación
-portable o un emulador que inicias tú mismo.
+El `+` junto a la búsqueda de la biblioteca añade un juego a partir de su título y su ejecutable, con
+plataforma y AppID de Steam opcionales. Úsalo para un juego que nada detecta. Se puede lanzar y cuenta
+el tiempo de juego; sin logros muestra **Sin logros** y queda fuera de las estadísticas de progreso.
+Añadir el AppID más tarde trae sus logros.
 
-Un juego añadido manualmente:
+## Definir a mano el AppID de un juego {#set-a-games-appid-by-hand}
 
-- es lanzable y registra el tiempo de juego como cualquier otra entrada;
-- muestra **Sin logros** si no los tiene, y se deja fuera de las estadísticas de completado en lugar de
-  contar como 0 %;
-- puede adoptar más adelante un esquema de logros de Steam añadiendo el AppID, sin tener que recrearlo;
-- conserva diagnósticos protegidos por juego, mientras las acciones destructivas permanecen ocultas.
-
-Las carpetas añadidas manualmente llevan un icono compacto en la lista de Carpetas, para distinguirlas de las ubicaciones que la
-Búsqueda inteligente descubrió.
-
-## Fijar a mano el AppID de un juego {#set-a-games-appid-by-hand}
-
-Haz clic derecho en un juego cuyo nombre de carpeta coincide con varias versiones de Steam, de modo que el emparejamiento automático eligió
-la equivocada, y elige **Definir el AppID manualmente...**. La elección se recuerda por carpeta de instalación y se
-escribe en `steam_appid.txt`; **Borrar el AppID manual** la deshace. La reparación **Corregir
-el archivo de identificación del juego** de Game Health también pide el AppID, partiendo de la propia sugerencia de AW Next.
+Cuando un nombre de carpeta encaja con varios juegos de Steam y se eligió el equivocado, haz clic
+derecho en el juego y elige **Definir el AppID manualmente…**. La elección se guarda para esa carpeta
+y se escribe en `steam_appid.txt`; **Borrar el AppID manual** la deshace. **Corregir el archivo de
+identificación del juego** en Game Health hace lo mismo desde el panel.
 
 ## Marcar un logro como desbloqueado {#mark-an-achievement-as-unlocked}
 
-Un logro que una fuente no puede ver (conseguido antes de configurar el seguimiento, o nunca registrado por un
-emulador) se puede marcar desde su menú de clic derecho con **Marcar como desbloqueado manualmente**. **Anular desbloqueo
-manual** lo deshace. Los desbloqueos manuales persisten entre escaneos y se borran con un restablecimiento.
+Un logro que ninguna fuente ve (conseguido antes de instalar AW Next, o que un emulador nunca guardó)
+se puede marcar con **Marcar como desbloqueado manualmente** en su menú del clic derecho. **Anular
+desbloqueo manual** lo deshace. Un restablecimiento también lo borra.
 
-## Pasos bajo un logro {#steps-under-an-achievement}
+## Pasos dentro de un logro {#steps-under-an-achievement}
 
-Un logro largo se puede dividir en pasos que tú escribes y marcas. Pasa el ratón por encima en la página del juego
-y abre **Pasos**, o haz clic derecho en él y elige **Añadir pasos**, escribe después un paso y pulsa Intro.
-Haz clic en una casilla para marcar un paso, doble clic en su texto para renombrarlo y usa la cruz para quitarlo.
-El juego nunca informa de pasos, así que solo rellenan la barra del logro: el desbloqueo sigue viniendo del
-juego, y cuando ocurre todos los pasos aparecen como hechos. El overlay en el juego muestra los mismos pasos y
-los marca con el ratón o con un mando.
-
-**Pasos** en la cabecera del juego exporta la lista a un archivo para compartir, o importa una. Un archivo lleva
-los textos, no las marcas, y sus logros se emparejan por id y después por nombre; los pasos que ya existen
-conservan sus marcas. Los pasos están en `cfg/achievement-steps.json` y van a la copia de seguridad del perfil.
+Un logro largo se puede dividir en pasos que escribes y marcas tú. Pasa el ratón por encima y abre
+**Pasos**, o haz clic derecho y elige **Añadir pasos**, luego escribe un paso y pulsa Intro. Los pasos
+solo llenan la barra del logro; el desbloqueo sigue viniendo del juego. El overlay también los
+muestra. **Pasos** en la cabecera del juego exporta la lista para compartirla, o importa una.
 
 ## Herramientas de emulador y reparación {#emulator-and-repair-tools}
 
-El diagnóstico y la reparación de configuraciones de Goldberg / GBE Fork, el instalador del entorno de GBE, Steamless y la
-omisión opcional de la comprobación de API están en **Ajustes → Emuladores** y en el submenú **Emulador y herramientas**
-de cada juego. Sus guías:
+Las reparaciones de emulador están en las pestañas **Steam / GBE Fork** y **Ubisoft / Uplay R1/R2** y
+en el menú **Emulador y herramientas** de cada juego. Con **Buscar actualizaciones de GBE Fork**
+activado, la versión de GBE Fork que descargó AW Next se mantiene al día en segundo plano, comprobada
+como mucho una vez al día. Las guías:
 
 - [Configuración de Goldberg / GBE](emulator-setup.md) - diagnosticar y reparar un juego de Steam emulado
-- [Configuración de Uplay, R1 y R2](uplay-r2.md) - el equivalente de Ubisoft
+- [Configuración de Uplay, R1 y R2](uplay-r2.md) - el equivalente para Ubisoft
 - [Referencia de Goldberg / GBE](../goldberg-gbe.md) - formatos de archivo y reglas de detección
 
-**Quitar la configuración de emulador de AW Next**, en el mismo menú, deshace solo la sección de DLC, los interruptores
-y las claves de identidad que AW Next escribió en el `configs.user.ini` de un juego, nunca un valor que fijaste tú o el repack,
-y borra el archivo solo cuando no queda nada más dentro. Muestra primero exactamente lo que va a quitar,
-que es la única forma de recuperarlo si nunca hiciste copia de seguridad de ese archivo.
+**Quitar la configuración de emulador de AW Next** deshace solo lo que AW Next escribió en el
+`configs.user.ini` de un juego, nunca tus propios valores, y muestra antes lo que va a quitar.
 
-**Aplicar la corrección de logros de GOG (UniverseLAN)...** aparece en un juego de GOG que incluye una dll de Galaxy. Instala
-la compilación de UniverseLAN que coincide con el SDK de Galaxy de ese juego, conserva la dll original como copia de seguridad y
-nunca sobrescribe las partidas de UniverseLAN existentes. Los desbloqueos que escribe en `%LOCALAPPDATA%\UniverseLAN`
-se leen y se notifican como cualquier otro.
+**Aplicar la corrección de logros de GOG (UniverseLAN)…** aparece en un juego de GOG que trae una dll
+de Galaxy. Instala la versión de UniverseLAN que corresponde y guarda la dll original como copia.
 
-Si una reparación puso el emulador compatible, **Deshacer el cambio de emulador** en
-[Game Health](game-health.md#the-repairs) devuelve los archivos propios del crack.
+**Deshacer el cambio de emulador** en [Game Health](game-health.md#the-repairs) devuelve los archivos
+originales del juego después de una reparación que los sustituyó.
 
 > [!WARNING]
-> Las reparaciones crean copias de seguridad, pero aun así modifican archivos del juego. Úsalas solo con juegos que poseas.
+> Las reparaciones hacen copias de seguridad, pero aun así cambian archivos del juego. Úsalas solo
+> con juegos que tengas.
 
 ---
 
-**Siguiente:** [FAQ](faq.md) - respuestas breves a las preguntas que más surgen.
+**Siguiente:** [Preguntas frecuentes](faq.md) - respuestas cortas a las preguntas más habituales.
 
 <div align="center">
 

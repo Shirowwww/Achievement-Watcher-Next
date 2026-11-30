@@ -33,19 +33,18 @@ local saves and console emulators, shows them in one library, and pops up each u
 <td width="50%" valign="top">
 
 **📚 One library**<br>
-Every source in one list, with rarity, progress achievements, covers and your own collections, and
-games you would rather not see hidden without losing their tracking. Trophy
-mode grades each achievement gold, silver or bronze, and a game that also came out on PlayStation
-takes its real trophies and platinum. A long achievement can be split into steps you tick off, and
-a Millennium plugin and a Playnite extension show the list inside Steam and Playnite. Each game
-opens on its own page: trailer, store text in your language, ratings, guides and your captures.
+Every source in one list, with rarity, covers and your own collections. Trophy mode grades each
+achievement gold, silver or bronze, and a game that also came out on PlayStation takes its real
+trophies and platinum. Each game has its own page: trailer, store text in your language, ratings,
+guides and your captures. A Millennium plugin and a Playnite extension show the list inside Steam and
+Playnite.
 
 </td>
 <td width="50%" valign="top">
 
 **🔔 Unlock popups**<br>
-In Automatic mode, an unlock shows in game when it can be seen there and as a desktop notification
-otherwise. OBS can draw the same popup on your stream.
+In Automatic mode, an unlock shows in the game when it can and as a desktop notification otherwise.
+OBS can show the same popup on your stream.
 
 </td>
 </tr>
@@ -53,16 +52,15 @@ otherwise. OBS can draw the same popup on your stream.
 <td valign="top">
 
 **🎨 Presets and themes**<br>
-Ten popup presets and a full-screen editor to design your own, with layers, GIFs, a look per tier
-and a timeline for the entrances. Thirteen interface themes. Both share as one file, and Steam
-Achievement Notifier `.san` themes convert and can be edited.
+Ten popup presets and an editor to design your own. Thirteen interface themes. Both share as one
+file, and Steam Achievement Notifier `.san` themes can be converted.
 
 </td>
 <td valign="top">
 
 **🎮 In-game overlay**<br>
-`Ctrl+Shift+K` opens the running game's achievement list, with search, filters and the achievements
-you pinned on top. A gamepad works too.
+`Ctrl+Shift+K` opens the running game's achievement list, with search, filters and your pinned
+achievements on top. A gamepad works too.
 
 </td>
 </tr>
@@ -70,8 +68,7 @@ you pinned on top. A gamepad works too.
 <td valign="top">
 
 **📸 Screenshots and clips**<br>
-A screenshot of each unlock (HDR works) and, if you want, a short MP4 recorded by the graphics card
-around it. Both open from their achievement, in the app or the overlay.
+A screenshot of each unlock (HDR works) and, if you want, a short video clip around it.
 
 </td>
 <td valign="top">
@@ -93,8 +90,8 @@ Bottles, and runs on the Steam Deck.
 <td valign="top">
 
 **🔒 Local first**<br>
-No account to create and no Steam Web API key. The library works offline, and the sign-in tokens it
-keeps are encrypted by Windows or your desktop keyring.
+No account to create and no Steam Web API key. The library works offline, and any sign-in is stored
+encrypted on your PC.
 
 </td>
 </tr>
@@ -124,15 +121,13 @@ keeps are encrypted by Windows or your desktop keyring.
 | **Data** | `%APPDATA%\Achievement Watcher Next` | `~/.config/Achievement Watcher Next` |
 | **Guide** | [Getting started](https://shirowwww.github.io/Achievement-Watcher-Next/getting-started.html) | [Linux and Steam Deck](https://shirowwww.github.io/Achievement-Watcher-Next/linux.html) |
 
-Follow the first-run guide, run **Settings → Folders → Smart Find**, and leave AW Next in the tray.
-Updates are built in, download only what changed, and can install themselves once no game is
-running. Upgrading keeps your data, and an older
-Achievement Watcher folder is imported without being modified.
+Follow the first-run guide and leave AW Next in the tray. Updates are built in and keep your data, and
+an older Achievement Watcher folder is imported without being changed.
 
 ## Supported sources
 
-Steam, Steam-compatible saves, GOG Galaxy, Epic Games, Ubisoft Connect, EA Desktop, Xbox PC,
-PlayStation, console emulators, RetroAchievements and a few more.
+Steam, Steam-compatible saves, GOG Galaxy, Epic Games, Ubisoft Connect, EA, Xbox PC, PlayStation,
+Rockstar Games, console emulators, PC ports of console games and RetroAchievements.
 
 <details>
 <summary><b>What is read from each source</b></summary>
@@ -142,25 +137,27 @@ PlayStation, console emulators, RetroAchievements and a few more.
 |---|---|
 | **Steam** | Local state (private profiles too), achievement sets and DLC tags; optionally your other PCs and Steam Family games |
 | **Steam-compatible saves** | Goldberg, GBE Fork, GreenLuma, LumaPlay, SmartSteamEmu, CreamAPI, Nemirtingas and similar |
-| **GOG Galaxy** | Galaxy databases, legacy saves and UniverseLAN, with a one-click fix |
+| **GOG Galaxy** | Galaxy databases, legacy saves and UniverseLAN |
 | **Epic Games** | Local installs, and owned games with their official state after an optional sign-in |
 | **Ubisoft Connect** | Native data, legacy Uplay formats, Uplay R1 and R2 |
-| **EA Desktop** | Achievement events from the local EA Desktop log |
+| **EA Desktop** | Achievement events from the local EA Desktop log, and owned games with their unlock dates after an optional sign-in |
 | **Xbox PC** | Game Pass and Store installs, plus owned games and their Xbox Network state |
-| **PlayStation** | Your games and trophies after an optional sign-in, with Sony's own rate on each trophy |
-| **Console emulators** | RPCS3, ShadPS4, KytyPS5, Xenia, plus PS4 and Xbox 360 games ported to PC (ReXGlue and similar) |
+| **PlayStation** | Your games and trophies after an optional sign-in, with Sony's own rate on each trophy, or a jailbroken PS3 or PS4 over FTP |
+| **Rockstar Games** | Games from the Rockstar Games Launcher, with their unlocks after an optional sign-in |
+| **Console emulators** | RPCS3, ShadPS4, KytyPS5, Xenia, Xbox 360 profiles copied off a console, plus PS3, PS4, PS5 and Xbox 360 games ported to PC (RecompLauncher, AnyPS5, ReXGlue and similar) |
 | **RetroAchievements** | Your emulator games, unlocks and rarity, announced live whatever the emulator |
-| **More** | Games for Windows LIVE (XLiveLessNess), Dead Space 2 MarkerPatch, Alice: Madness Returns MadnessPatch |
+| **More** | Games for Windows LIVE (XLiveLessNess), Dead Space 2 MarkerPatch, Alice: Madness Returns MadnessPatch and recompiled PC ports |
 
 </details>
 
-Each source has its own switch. More in [Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html) ·
+Each source has its own switch, and every sign-in is in **Settings → Accounts**. More in
+[Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html) ·
 [Goldberg / GBE setup](https://shirowwww.github.io/Achievement-Watcher-Next/emulator-setup.html) ·
 [Uplay R2 setup](https://shirowwww.github.io/Achievement-Watcher-Next/uplay-r2.html)
 
 > [!WARNING]
-> Reading achievements never changes anything. The emulator repair tools do modify game files, always
-> after a confirmation and with a backup. Use them only with games you own.
+> Reading achievements never changes anything. The emulator repair tools do change game files, always
+> after you confirm and with a backup. Use them only with games you own.
 
 ## Documentation
 
@@ -195,14 +192,13 @@ project contains no game files and does not bypass online ownership checks.
 <summary><b>My antivirus flags the emulator files</b></summary>
 <br>
 
-It is a false positive. The Steam emulator (GBE Fork) and the Ubisoft loaders stand in for a game's
-Steam or Ubisoft library, which is the behaviour detection engines look for. Both are third-party and
-open source, and the bundled ones are checked against known SHA-256 digests before any repair may use
-them. SmartScreen may also warn, because the self-signed certificate is not issued by a public
-authority; you do not need to install or trust it.
+It is a false positive. The Steam emulator (GBE Fork) and the Ubisoft loaders stand in for Steam or
+Ubisoft Connect, which is what antivirus programs watch for. Both are open source, and AW Next checks
+the bundled ones against known fingerprints before using them. SmartScreen may also warn, because the
+project's certificate is not issued by a public authority; you do not need to install it.
 
-Nothing is written unless you ask: a repair you run, the Emulators tab, or automatic repair, which is
-off by default and warns you first. Allow the file your antivirus named, or exclude
+These files are written only when you run a repair, open the Ubisoft tab, or turn on automatic repair
+(off by default). Allow the file your antivirus named, or exclude
 `%APPDATA%\Achievement Watcher Next\cache`; never switch protection off. Details in
 [Troubleshooting](https://shirowwww.github.io/Achievement-Watcher-Next/troubleshooting.html#antivirus-or-smartscreen-warning)
 
@@ -213,9 +209,8 @@ off by default and warns you first. Allow the file your antivirus named, or excl
 <br>
 
 The app version, your Windows version (or Linux distribution and desktop), the affected source, and
-the relevant files from `%APPDATA%\Achievement Watcher Next\logs` (`~/.config/Achievement Watcher Next/logs`
-on Linux). **Settings → Advanced → Diagnostics → Export logs (.zip)** masks your user name and keys.
-The issue tracker cannot provide games, credentials or piracy support.
+the logs: **Settings → Advanced → Diagnostics → Export logs (.zip)** collects them and hides your
+user name and keys. The issue tracker cannot provide games, accounts or piracy support.
 
 </details>
 

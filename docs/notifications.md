@@ -1,10 +1,10 @@
 # Achievement notifications and popups
 
-AW Next announces an unlock with a native Windows notification (toast), an in-game overlay popup, or
-both. Choose how under **Settings → Notification**.
+AW Next announces an unlock with a Windows notification (toast), a popup over the game (the
+overlay), or both. Everything below is in **Settings → Notification**.
 
 On Linux the notification is the desktop's own (GNOME or KDE) and the overlay works the same way.
-Do Not Disturb and the Priority notifications switch are covered in [Supported desktops](linux.md#supported-desktops).
+Do Not Disturb and priority notifications there are covered in [Supported desktops](linux.md#supported-desktops).
 
 <div align="center">
 <picture><source srcset="assets/shot/notifications-panel-800.webp 800w, assets/shot/notifications-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notifications-panel.png" width="720" height="529" alt="Settings - Notification"></picture><br>
@@ -13,189 +13,132 @@ Do Not Disturb and the Priority notifications switch are covered in [Supported d
 
 ## Choose a delivery mode
 
-| Mode | Behavior |
+| Mode | What you get |
 |---|---|
-| **Automatic** (default) | The in-game overlay when it can be shown, a Windows notification when it cannot. |
-| **In-game overlay** | Always the styled popup above the running game, even in exclusive fullscreen, where it may not be visible. If the overlay cannot display at all, that notification arrives as a Windows notification. |
-| **Windows notification** | Always the Windows system notification. Achievement and progress notifications use the achievement icon; playtime notifications can include game artwork and a progress bar. |
-| **Both** | The same event on both transports. |
+| **Automatic** (default) | The popup over the game when it can be shown, a Windows notification when it cannot. |
+| **In-game overlay** | Always the popup, even in exclusive fullscreen, where it may stay invisible. If it cannot display at all, a Windows notification is sent instead. |
+| **Windows notification** | Always the Windows notification. |
+| **Both** | Both at once. |
 
-AW Next posts Windows notifications itself and starts no other program, PowerShell included, so they
-appear at once. A custom app id set in `options.ini` (`[notification_advanced] appID`) still goes
-through the former PowerShell route.
-
-The library window can stay closed in every mode: the background tracker handles delivery.
+The library window can stay closed: the background tracker sends the notifications.
 
 <div align="center">
 <picture><source srcset="assets/shot/notification-popup.webp 594w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/notification-popup.png" width="440" height="126" alt="An unlock popup" loading="lazy" decoding="async"></picture><br>
 <sub>The overlay popup, drawn by the selected preset with the game's own artwork</sub>
 </div>
 
-Whatever the mode, **Websocket @localhost:8082** broadcasts every notification event as JSON on a
-local websocket, for stream overlays and other tools. It is on by default, listens on `127.0.0.1`
-only and shows nothing itself. Turn it off if you do not use it. The same address serves a ready-made
-stream overlay: see [Show unlocks on stream (OBS)](#show-unlocks-on-stream-obs).
+**Websocket @localhost:8082** (Advanced mode) sends every notification to other programs on this PC,
+such as stream overlays. It is on by default, only reachable from this PC, and shows nothing itself.
+Turn it off if you do not use it. The same address serves the
+[OBS browser source](#show-unlocks-on-stream-obs).
 
 > [!TIP]
-> Use the test buttons after changing the mode. A successful test confirms the display path; a real
-> unlock still depends on the game source being watched correctly.
+> Use the test buttons after changing the mode. A test that works proves the display; a real unlock
+> also needs the game to be tracked correctly.
 
 ### How Automatic decides
 
-Each notification is routed once, from what AW Next can observe at that moment:
-
 | Situation | What happens |
 |---|---|
-| Nothing covering the screen | In-game overlay. |
-| The game is in **fullscreen** (Direct3D with Windows' fullscreen optimizations, which most games get) | Windows notification, shown over the game without taking its focus: a priority notification when those are on, otherwise a reminder that AW Next closes after the usual notification time. Borderless and windowed games keep the overlay. |
-| The game holds the screen in **legacy exclusive mode** (older games, many OpenGL games, or fullscreen optimizations off) | Nothing from another app is drawn on that screen. The notification goes to Notification Center; its sound and the controller rumble still play. Borderless mode in the game brings it back on screen. |
-| The app cannot display the popup (no usable preset, renderer unavailable) | A Windows notification. |
-| The overlay fails to display | Windows notifications for ten minutes, then the overlay is tried again. |
-| The overlay was asked but never reported back | No second notification, to avoid a duplicate. The next unlock uses a Windows notification. |
+| Nothing covers the screen, or the game is borderless or windowed | The popup over the game. |
+| The game is in ordinary **fullscreen** (most games) | A Windows notification, shown over the game without taking its focus. |
+| The game uses **exclusive fullscreen** (older games, many OpenGL games) | Windows draws nothing over it. The notification waits in Notification Center; its sound and the controller rumble still play. Switch the game to borderless to see it. |
+| The popup cannot be drawn, or failed | A Windows notification. After a failure, Windows notifications are used for ten minutes before the popup is tried again. |
 
-AW Next remembers which transport last delivered for each game and uses it only as a tie-breaker when
-Windows cannot say whether a game is in exclusive fullscreen. A fallback happens only after a definite
-failure, so the same unlock is never announced twice. AW Next does not inject into games or force
-display-mode changes.
+The same unlock is never announced twice. AW Next does not inject anything into games.
 
-### Where the current state is shown
-
-A game's **Game Health** panel has a Notifications row naming the transport that delivered the last
-notification and why, for example *Working - Windows fallback active* (Simple mode). With no
-notification yet it shows the configured mode. If Windows kept a notification in Notification Center
-because the game was full screen or Do Not Disturb was on, the row says so. See
-[Game Health](game-health.md).
+A game's [Game Health](game-health.md) panel has a Notifications row that says how its last
+notification was delivered and why, for example *Working - Windows fallback active*, and whether
+Windows held it back.
 
 ## Priority Windows notifications
 
-Full-screen games and other automatic Windows rules can turn on **Do Not Disturb**, which sends
-ordinary toasts to Notification Center without showing them. **Settings → Notification → Priority
-notifications** marks achievement unlocks as important. Windows asks once whether AW Next may send
-them; change the answer in Windows notification settings.
+Full-screen games and Windows' automatic rules can turn on **Do Not Disturb**, which hides ordinary
+notifications. **Priority notifications** lets achievement unlocks through. Windows asks once whether
+AW Next may send them; you can change the answer in Windows' notification settings.
 
-It is off by default and covers achievement and completion unlocks only, never progress or playtime.
-The toast uses the `urgent` scenario, which needs Windows 11 (build 22546) or later; on Windows 10
-the setting does nothing. See [Microsoft's app-notification documentation](https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-content).
+It is off by default, covers unlocks and completions only (not progress or playtime), and needs
+Windows 11. On Windows 10 it does nothing. See
+[Microsoft's app-notification documentation](https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-content).
 
 ## Games Steam runs
 
-Steam shows its own pop-up for the games it runs, so AW Next stays quiet for them by default. Enable
-**Settings → Notification → Steam client games** to get AW Next's notification too, with its sound,
-overlay, rarity and screenshot souvenir. It covers owned games and games added through SteamTools,
-LuaTools or GreenLuma: AW Next follows the stats file Steam rewrites in `appcache\stats`. To keep
-only AW Next's notification, turn off **Steam → Settings → Notifications → I unlock an achievement**.
+Steam shows its own popup for the games it runs, so AW Next stays quiet for them by default. Turn on
+**Steam client games** to get AW Next's notification too, with its sound, rarity and screenshot. It
+also covers games added through SteamTools, LuaTools or GreenLuma. To keep only AW Next's, turn off
+**Steam → Settings → Notifications → I unlock an achievement**.
 
-## How the popup looks
+## Look and sound
 
-The look of the in-game popup is a **preset**: ten ship with the app, you can design your own, and a
-preset can be shared as one `.awpreset` file. See [Presets and the Preset Designer](presets.md).
-**Opacity** (30% to 100%) in the same settings sets how see-through the popup is.
+The look of the popup is a **preset**: ten come with the app, and you can make and share your own.
+See [Presets and the Preset Designer](presets.md). **Opacity** (30% to 100%) sets how see-through the
+popup is.
 
-## Sounds, volume and duration
+- **Sound** takes `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` or `.aac` files. **Random** plays a
+  different one of yours each time.
+- **Rare achievement sound**, **100% completion sound** and **Progress sound** (Advanced mode) give
+  those popups their own sound, or **None** for silence. A sound chosen for one game in its own panel
+  still wins, except that a game set to silent stays silent.
+- **Emulators and recomp** gives each console its own preset and sound: **Xbox 360: Xenia, recomp,
+  profiles**, **PlayStation 3: RPCS3, recomp**, **PlayStation 4: shadPS4, recomp** and
+  **PlayStation 5: Kyty**. Recompiled PC ports follow their console's choice. **Same as main** keeps
+  the main settings.
+- Volume goes from 0% to 200% for the popup. Windows notifications play at the system volume.
+- Duration follows the preset or a fixed time you set. Playtime notifications are silent.
 
-- Import `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` or `.aac` files from the Notification settings.
-- **Random** in the sound list plays a different file from yours for every notification, and for
-  every preview or test.
-- **Rare achievement sound** and **100% completion sound** (Advanced mode) give those popups their own
-  sound, for the overlay and Windows notifications. Both start on "Same as unlocks"; "None" makes
-  that kind of popup silent. A sound chosen for one game in its own panel still wins.
-- **Progress sound** (Advanced mode) does the same for progress popups. It wins over a game's own
-  sound, except for a game set to no sound. To silence one game's progress popups, right-click it and
-  mute its progress.
-- **Emulators** (Advanced mode) gives each console its own preset and sound: Xenia, RPCS3, shadPS4 and
-  Kyty are listed. Recompiled Xbox 360 games follow Xenia's choice, PS4 ports follow shadPS4's, and
-  **Same as main** keeps the main settings.
-- Overlay volume goes from 0% to 200%; above 100% the overlay boosts the sound. Windows notification
-  playback is limited by the system audio path.
-- Duration follows the preset or uses a fixed cap.
-- Playtime notifications are silent.
-
-A shared preset can carry its own sound, which replaces the one selected here. See
+A shared preset can carry its own sound, which replaces the one chosen here. See
 [Share a preset](presets.md#share-a-preset).
 
 ## Position and scale
 
-Choose a corner, edge or centered position in the Notification settings. Positions are measured
-against the whole screen, so a bottom anchor sits on the bottom edge, not above the taskbar, and the
-card touches the chosen edges whatever room for shadow or glow its preset leaves around it. AW
-measures each preset once per position, in the background after its first popup, so that first popup
-shows at the old place. A preset whose card follows the length of its text (PS5 Steam, Slim)
-is measured with each popup, which holds it back about half a second.
+Pick a corner, an edge or the centre. The position is measured against the whole screen, so a popup
+at the bottom sits on the screen's edge, not above the taskbar. **Reposition** lets you drag the
+popup anywhere; that custom spot is kept as you left it, and is brought back into view if its monitor
+is gone. **Scale** resizes the whole popup.
 
-**Reposition** moves the custom position, used exactly as you left it; one saved on a monitor that is
-gone is brought back into view. With several screens, the popup appears on the screen of the game
-you are playing, not the one under the mouse, and a custom position keeps its place relative to that
-screen. Windows notifications always show on the main screen.
+With several screens, the popup shows on the screen of the game you are playing. Windows
+notifications always show on the main screen.
 
-The scale setting resizes the whole popup without changing its layout, and **Reposition** previews
-it at that scale.
-
-### Progress popups
-
-Counter achievements (kill 50 enemies, travel 100 km) can raise a progress popup at every step. In
-Advanced mode, **Progress position** and **Progress scale** give those popups their own place and
-size. **Same as unlocks**, the default, follows a game's own position when it has one; any other
-choice applies to the progress popups of every game. The crosshair beside **Progress position** places
-a custom anchor for progress only. These settings move only the in-game popup.
-
-**Progress milestones**, in the common notification settings, shows a progress notification only when
-a counter crosses another 10, 25 or 50% of its goal. It applies to the popup and the Windows
-notification. The unlock itself is always shown.
+In Advanced mode, **Progress position** and **Progress scale** give progress popups (kill 50 enemies,
+travel 100 km) their own place and size. **Progress milestones** (Advanced mode) shows a progress
+notification only each time a counter passes another 10, 25 or 50% of its goal. The unlock itself is
+always shown.
 
 The overlay list has its own keyboard shortcuts (see the
-[Overlay guide](overlay.md#keyboard-shortcuts-overlay-open)) and optional gamepad control (see the
+[Overlay guide](overlay.md#keyboard-shortcuts-overlay-open)) and can be driven with a gamepad (see the
 [Controller guide](controller.md)).
 
 ## Per-game behavior
 
-Open a game's tools panel and choose **Notification** to give that game its own popup preset,
-position, sound or scale. Every field inherits the global setting, and only the values you change are
-stored; sound also offers silence and random. The crosshair beside Position drags a preview to where
-that game's popup should appear. The five test buttons preview that game and its artwork without
-changing achievement progress. A removed preset or sound falls back to the global value, and renaming
-a user preset keeps its game assignments.
+Open a game's tools panel and choose **Notification** to give that game its own preset, position,
+sound or scale. Anything you leave alone follows the global setting. The test buttons there preview
+that game with its artwork without touching your progress. Right-click a game and choose **Mute
+progress notifications** to silence its progress popups while keeping its unlocks.
 
-Right-click a game to mute its progress notifications while keeping unlocks and completion
-notifications.
-
-An achievement with a global unlock rate at or below the rare limit prints its percentage and gets
-the preset's rare styling: **gold** at 5% or less, **silver** up to 10%, **bronze** up to 15%. Move
-these limits with **Settings → General → Rarity thresholds** set to Custom (Advanced mode).
+A rare achievement shows its unlock rate and the preset's rare style: **gold** at 5% or less,
+**silver** up to 10%, **bronze** up to 15%. Change these limits with **Settings → General → Rarity
+thresholds** set to Custom (Advanced mode).
 
 ### Trophy mode
 
-**Settings → General → Rarity display** switches to **Trophy mode**: every achievement is graded by
-its global unlock rate (gold under 20%, silver under 50%, bronze otherwise or when the rate is
-unknown) in the game window, the overlay, the profile trophies and the notification. **Rarity
-thresholds** moves the bounds. All three grades use the preset's rare styling (`state-rare` plus
-`tier-gold`, `tier-silver` or `tier-bronze`); platinum stays the separate completion state. The app
-gives a preset its tier in `rarityTier` (with `rarityMode` and the localized `rarityGrade`); a preset
-without the field falls back to the percentage.
+Set **Settings → General → Rarity badges** to **All, PlayStation style** to grade every achievement
+by its unlock rate, as PlayStation trophies are: gold under 20%, silver under 50%, bronze otherwise
+or when the rate is unknown. **Rarity thresholds** moves those limits. The grades show in the game
+page, the overlay, the profile and the notifications.
 
-With a PlayStation account connected (**Settings → Sources**), a game that also came out on
-PlayStation uses its real trophy list, wherever its achievements come from: each achievement takes the
-grade and DLC group of the trophy with the same name or description. The real platinum shows in every
-rarity mode (game page, stats, 100% popup) with its name, description and icon, and counts once that
-trophy is earned, even with DLC trophies left. PlayStation emulators keep their own trophies. AW
-finds the list by the game's original name, so renaming a game changes nothing.
+Every source can show the platinum popup when a game is finished. A game's own "earn every
+achievement" achievement counts as its platinum. With a PlayStation account connected in
+**Settings → Accounts**, a game that also came out on PlayStation uses its real trophy list: each
+achievement takes the grade of the matching trophy, and the real platinum shows with its name and
+icon. PlayStation emulators keep their own trophies.
 
-Every source pops the platinum popup, the live ones included (Xenia, recompiled ports, GOG Galaxy,
-Ubisoft Connect, Xbox PC). When the game has a platinum, the achievement tied to it pops as the
-platinum. A game's own "earn every achievement" achievement counts as its platinum too, in the
-notification and in its list, with or without a PlayStation account.
+By default the platinum comes once the base game is done, as on PlayStation, without the DLC. In a
+game with DLC, **Platinum only** on the game page hides what the platinum does not need.
+**Settings → Notification → Platinum requires** switches between **Base game** and **DLC included**.
 
-By default the platinum comes once the base game is done, as on PlayStation: DLC achievements and
-extra trophy groups are left aside. In a game with DLC, each achievement the platinum needs wears a
-small platinum mark, and **Platinum only** on the game page hides the rest. **Settings → Notifications
-→ Platinum requires** switches between **Base game** and **DLC included**, which waits for the whole
-list. A game without DLC is unchanged. The live sources above follow the same rule when they give AW
-Next the list, with a single popup: the game's own platinum achievement pops as the platinum instead
-of a normal unlock and a 100% popup.
-
-Achievements Steam has removed from a game no longer count: they stay greyed at the bottom of its
-list, marked *No longer on Steam*, and the game can reach 100% without them. The cached list notices
-the removal at its next 3-day check, or right away with **Settings → Advanced → Recheck achievement
-lists**.
+Achievements Steam removed from a game no longer count: they stay greyed at the bottom of its list,
+marked *No longer on Steam*. AW Next notices within 3 days, or right away with **Settings → Advanced
+→ Recheck achievement lists**.
 
 <div align="center">
 <picture><source srcset="assets/shot/trophy-profile.webp 640w" sizes="(max-width: 700px) 100vw, 440px"><img src="screenshot/trophy-profile.png" width="440" height="148" alt="The profile header with platinum, gold, silver, bronze and common trophy counts" loading="lazy" decoding="async"></picture><br>
@@ -214,83 +157,60 @@ lists**.
 
 ## Show unlocks on stream (OBS)
 
-Capturing the popup as a window does not work: the popup window lives a few seconds, so OBS never
-catches it. Use a **Browser** source, which OBS keeps loaded for the whole stream.
+Capturing the popup as a window does not work, because it only lives a few seconds. Use a
+**Browser** source instead.
 
-1. **Settings -> Notification -> OBS browser source.** **Preview** opens the page in your browser
-   with a sample unlock every ten seconds, the quickest check that the chain works. **Copy link**
-   copies the address.
-2. In OBS: **+ -> Browser**, paste the address into **URL**.
-3. Set any **Width** and **Height**. The card scales to fill the box.
+1. In **Settings → Notification → OBS browser source** (Advanced mode), **Preview** opens the page in
+   your browser with a sample unlock every ten seconds, and **Copy link** copies its address.
+2. In OBS: **+ → Browser**, and paste the address into **URL**.
+3. Set any **Width** and **Height**. The card fills the box.
 
-The source shows the same preset, artwork and rarity styling as the in-game popup and follows the
-preset you pick in Settings. The test buttons under **Settings -> Notification** fire into it too,
+The source shows the same preset, artwork and rarity as the popup, and the test buttons fire into it
 whatever the delivery mode.
 
 > [!TIP]
-> **A bigger source is a sharper card.** The card is laid out at the source's size, not stretched.
-> Give the source roughly twice the preset's own box and place it at half size in your scene:
-> `http://127.0.0.1:8082/obs/_config` reports both numbers. Only the achievement icon stays soft,
-> since Steam publishes it at 64x64.
+> **A bigger source gives a sharper card.** Make the source about twice the preset's size and scale
+> it down by half in your scene. `http://127.0.0.1:8082/obs/_config` gives both sizes.
 
 ### Options
 
-Append them to the address, `?first=x&then=y`:
+Add them to the address, `?first=x&then=y`:
 
 | Option | Effect |
 |---|---|
-| `?test=1` | Repeats a sample unlock every ten seconds, for positioning the source. Remove it afterwards. |
-| `?scale=2` | Pins the card at that zoom instead of fitting it to the source. `?scale=app` follows the scale set in Settings. |
-| `?duration=8000` | Holds each card for that many milliseconds instead of the configured duration. |
-| `?sound=1` | Plays the notification sound through the browser source, so it reaches the stream without capturing desktop audio. Off by default, since the app already plays it on your speakers. Tick **Control audio via OBS** on the source to put it in the mix. |
-| `/obs/preset/Xbox/` | Uses one named preset for the stream, whatever the desktop is set to. Any installed preset name works, including your own. |
+| `?test=1` | A sample unlock every ten seconds, to place the source. Remove it afterwards. |
+| `?scale=2` | A fixed zoom instead of filling the source. `?scale=app` uses the scale set in Settings. |
+| `?duration=8000` | Keeps each card on screen for that many milliseconds. |
+| `?sound=1` | Plays the notification sound in the source, so it reaches the stream without capturing desktop audio. Tick **Control audio via OBS** on the source. |
+| `/obs/preset/Xbox/` | Uses that preset for the stream, whatever the desktop uses. Your own presets work too. |
 
 ### Notes
 
-- The page is blank between unlocks by design: nothing is drawn, so it costs no CPU until an
-  achievement pops.
-- It is local only. The page and the feed listen on `127.0.0.1`, so nothing else on your network can
-  reach them.
-- Achievement icons are served from this machine for sources that keep their artwork locally
-  (Goldberg, emulators, your own library art), and only for pictures a notification announced.
-- One copy of AW Next serves the address: the one that started first. A second instance, or anything
-  else on port 8082, leaves the source with nothing to connect to. Close the extra copy and the source
-  reconnects within a few seconds.
+- The page stays blank between unlocks and costs nothing until one pops.
+- Only this PC can reach it.
+- Only the first copy of AW Next serves the address. If a second copy, or another program, holds
+  port 8082, the source stays empty: close the extra one and it reconnects within seconds.
 - If the source stays blank on a real unlock, check that the test buttons work, then that the
   **Websocket** row is on.
 
 ## Achievements on Steam's library pages
 
-Steam shows no achievements on a non-Steam shortcut's page. A Steam plugin (Millennium on the
-desktop, Decky in Game Mode) can ask AW Next for that shortcut's achievements on the same local feed,
-`ws://127.0.0.1:8082`, and draw them itself. AW Next answers for one game at a time: the plugin has to
-name it, and the answer carries no folder, account or source name.
+Steam shows no achievements for a non-Steam shortcut. AW Next's Millennium plugin (in the
+repository's `millennium/` folder) adds them to the shortcut's page: Steam's own Achievements section,
+the counter, the full list and the Big Picture "Your stuff" tab. A shortcut is matched best when it
+starts the same exe as the game's **Executable** in AW Next. The Playnite extension in `playnite/` does
+the same for a Playnite library, and also works while AW Next is closed, from the list of its last
+scan. Each one's README covers the install. On Windows, AW Next keeps both up to date once installed.
 
-AW Next's own Millennium plugin, in the repository's `millennium/` folder, does this for every
-shortcut AW Next recognises: the game's page then shows Steam's own Achievements section, the play
-bar counter, the full list and the Big Picture "Your stuff" tab. A shortcut is matched best when it
-starts the same exe as the game's **Executable** in AW Next. Its README covers the install, what to
-check when a page stays empty, and how it sits next to Steam Cartridges, NativeGameLink and Game
-Data Linker. The Playnite extension in `playnite/` asks the same way, for any game in a Playnite
-library, and its README covers the install and the panels a theme can place. Since its version 1.2.0
-it also works while AW Next is closed: it reads the list AW Next saved at its last scan, says so with
-that scan's date, and goes back to live data once AW Next runs (unlocks made meanwhile show once AW
-Next has read the saves). On Windows AW Next
-brings both up to the latest release's version on its own, once you have installed them. The request
-below is for anyone writing another plugin.
-
-The plugin sends:
+To write another plugin, connect to `ws://127.0.0.1:8082` and ask for one game:
 
 ```json
 { "cmd": "bridge-game", "id": "r1", "exe": "D:\\Games\\Pinyon Shift\\pinyon_shift.exe", "launchOptions": "", "steamAppId": 0, "name": "Forza Horizon" }
 ```
 
-Every field but `cmd` is optional, and each one it adds helps. AW Next tries them in this order: the
-exe the library found for a game, a game folder or ROM named in the launch options (an emulator
-shortcut), a Steam AppID, a launcher in the game folder, the exe's file name, then the exact title.
-When a step fits more than one game, AW Next answers "not found".
-
-The reply:
+Every field but `cmd` is optional. AW Next tries the exe, a game folder or ROM in the launch
+options, the Steam AppID, a launcher in the game folder, the exe name, then the exact title, and
+answers "not found" when a step fits several games. The reply:
 
 ```json
 { "cmd": "bridge-game", "id": "r1", "bridge": 1, "found": true,
@@ -299,54 +219,40 @@ The reply:
       "hidden": false, "rarity": 12.5, "unlocked": true, "unlockedAt": 1790000000 }] } }
 ```
 
-- `unlockedAt` is in Unix seconds. `rarity`, and `progress` (`{ "current": 6, "max": 50 }` on a
-  locked achievement partly done), are there only when AW Next knows them.
-- An icon stored on this PC comes as an `http://127.0.0.1:8082/bridge/icon/...` address.
-- The list is the library as the last scan saw it, plus the unlocks announced since. Unlocks still
-  arrive on the feed: when one carries the game's `id` in `appID`, ask again to refresh the page.
-- The plugin connects from Steam's own pages (`https://steamloopback.host`) or from a native process;
-  websites are refused. With a websocket password set, it needs the same password.
-- It should not connect as `?client=decky`: that name tells AW Next that Steam shows its
-  notifications, and AW Next then keeps its own popup off.
+- `unlockedAt` is in Unix seconds. `rarity` and `progress` (`{ "current": 6, "max": 50 }`) appear only
+  when known. An icon stored on this PC comes as an `http://127.0.0.1:8082/bridge/icon/...` address.
+- When an unlock on the feed carries the game's `id` in `appID`, ask again to refresh.
+- Only Steam's own pages (`https://steamloopback.host`) and native programs may connect; websites are
+  refused. A websocket password, when set, is required.
+- Do not connect as `?client=decky`: that tells AW Next that Steam shows the notifications, and AW
+  Next then keeps its own popup off.
 
 ## Screenshot souvenirs
 
-**Screenshot on unlock** saves a picture of the screen a moment after an achievement pops, once the
-popup has finished appearing, so the notification is in the shot. Files land in
-`<folder>\<game>\<achievement> - <date>.png`, the date in the PC's local time. **Open folder** in the same row opens it, creating it
-first if needed. The folder defaults to `Pictures\Achievement Watcher Next` and can be changed.
+**Screenshot on unlock** saves a picture of the screen just after an achievement pops, popup
+included, as `<folder>\<game>\<achievement> - <date>.png`. The folder is
+`Pictures\Achievement Watcher Next` unless you pick another; **Open folder** opens it. With several
+monitors, it captures the one the game is on.
 
-Achievements unlocking in the same second each keep their own file, and a game whose title Windows
-refuses as a folder name still gets its screenshots. On multi-monitor setups the souvenir captures
-the monitor the game is on, like the video clips; with no visible game window, it takes the monitor
-of the window in front, then the primary one.
-
-### Playing with Windows HDR on
-
-**HDR screenshots** defaults to **Automatic**. At capture time, AW Next checks whether HDR is active
-on the display showing the game. If so, a one-shot helper captures an FP16 frame through Windows
-Graphics Capture and tone-maps its highlights into an SDR/sRGB PNG, then exits. With HDR off,
-**Automatic** and **Off** use the standard capture. Any helper failure (missing Windows support, a
-blocked capture, a timeout) also falls back to the standard screenshot, so the souvenir and the
-notification are not lost.
+**HDR screenshots** (Advanced mode, Windows) is set to **Automatic**: when Windows HDR is on for the
+game's screen, the colours are converted so the picture does not look washed out. If that fails, a
+normal screenshot is taken, so nothing is lost.
 
 ## Video clips
 
-**Video clip on unlock** works like a console's trophy video. While a game AW Next tracks is running,
-the last seconds of play are kept in memory, already compressed by the graphics card's video encoder.
-When an achievement pops, the stretch around it is saved as an MP4 in
-`<folder>\<game>\<achievement> - <date>.mp4`, with the unlock in the middle of it unless you move it. The folder is
-`Videos\Achievement Watcher Next` unless you pick another. Achievements unlocking close together
-share one clip, unless **Unlocks close together** is set to **One per achievement**: each then gets
-its own clip, named after it. With gpu-screen-recorder on Linux, those are copies of the same clip.
+**Video clip on unlock**, off until you turn it on, works like a console's trophy video. While a
+tracked game runs, the last seconds of play are kept in memory. When an achievement pops, the stretch
+around it is saved as `<folder>\<game>\<achievement> - <date>.mp4`, in `Videos\Achievement Watcher
+Next` unless you pick another folder. Achievements unlocking close together share one clip, unless
+**Unlocks close together** is set to **One per achievement**.
 
 | Setting | Choices | Default |
 |---|---|---|
 | Clip length | 10 to 60 seconds | 20 s |
-| Before the unlock | From 0 seconds to the whole clip. Raise it when notifications show up late in heavy games | Half the clip |
+| Before the unlock | From 0 seconds to the whole clip. Raise it if notifications come late in heavy games | Half the clip |
 | Format | H.264, HEVC or AV1, saved as MP4 | H.264 |
 | Resolution | Screen, 2160p, 1440p, 1080p or 720p, never above the screen | 1080p |
-| Frame rate | 30 FPS, 60 FPS or Unlocked, which follows your screen (120, 144, 240 Hz) | 30 FPS |
+| Frame rate | 30 FPS, 60 FPS or Unlocked (your screen's rate) | 30 FPS |
 | Quality | Low, Medium or High | Medium |
 | Sound | Game only, or the whole PC | Game only |
 | Recorded area | The game's window, or the whole screen | Game window |
@@ -357,60 +263,42 @@ its own clip, named after it. With gpu-screen-recorder on Linux, those are copie
 <sub>The Video clip section sits at the bottom of the Notification tab and is off until you turn it on</sub>
 </div>
 
-The row under the table estimates the size of one clip for your screen. It is a ceiling: the encoder
-runs at a constant bitrate and a quiet scene comes out smaller.
+Most rows show in Advanced mode only. The size shown under them is the most one clip can take.
 
-- **Cost.** Nothing runs while no game does. Capture, scaling and encoding stay on the GPU, on an
-  encoder block separate from the one rendering the game. The recorder uses well under 1 % of the CPU
-  and about 70 to 110 MB of memory plus one clip. Nothing is written to disk until an achievement
-  unlocks.
-- **Format.** H.264 plays everywhere, Discord and phones included. HEVC and AV1 make smaller files.
-  AV1 needs a GeForce RTX 40, Radeon RX 7000, Intel Arc or newer; without the chosen format the clip
-  is recorded in H.264. A card with no hardware H.264 encoder uses Windows' software encoder, on the
-  processor, at 1080p and 30 FPS at most.
-- **Frame rate.** **Unlocked** records at the refresh rate of the monitor showing the game and
-  follows it when it changes. If the encoder refuses a rate, the recorder steps down to 60, then 30
-  FPS, and logs it. The size estimate assumes twice the 30 FPS bitrate for Unlocked.
-- **If the recorder stops answering.** AW Next restarts it after a wait that doubles each time, and
-  gives up on a game after five failed restarts. A clip whose writing fails halfway is kept if what
-  was written plays, otherwise removed. A clip left half written by a PC that went down is cleaned up
-  the next time a game is recorded.
-- **HDR.** With Windows HDR on, clips are tone-mapped like HDR screenshots; **HDR screenshots** set to
-  **Off** applies to clips too.
-- **Sound.** **Game only** leaves out voice chat and music. If the game's sound cannot be recorded
-  alone, the whole PC is recorded.
-- **What is captured.** **Game window** films the game alone, without the desktop, other windows or
-  AW Next's popups. On Windows 10, which can only film one window with a yellow frame around it, the
+- **Cost.** Nothing runs while no game does. Recording uses the graphics card's video encoder, well
+  under 1% of the processor and about 70 to 110 MB of memory. Nothing is written until an unlock.
+- **Format.** H.264 plays everywhere, Discord and phones included. HEVC and AV1 make smaller files;
+  AV1 needs a GeForce RTX 40, Radeon RX 7000, Intel Arc or newer. Without the chosen format, the clip
+  is recorded in H.264. A card with no H.264 encoder records on the processor, at 1080p and 30 FPS at
+  most.
+- **Game window** films the game alone, without other windows or AW Next's popups. On Windows 10 the
   screen is cropped to the game's window instead, so a window over the game still shows. **Whole
-  screen** films the monitor showing the game, popups included. A very old game in exclusive
-  fullscreen may record black frames.
-- **Busy graphics card.** The recorder asks Windows for a higher graphics priority, as OBS does, so a
-  game near 100 % GPU makes the clip stutter much less.
+  screen** films the game's monitor, popups included. A very old game in exclusive fullscreen may
+  record black frames.
+- **Game only** leaves out voice chat and music. When that is not possible, the whole PC is recorded.
+- With Windows HDR on, clips get the same colour correction as screenshots.
+- If the recorder stops answering, AW Next restarts it, and gives up on that game after five tries.
 
 ## Seeing a souvenir again
 
-Right-click an unlocked achievement in the app and pick **Show screenshot** or **Show clip** to open
-it in a viewer, with the other files of the same achievement a click away and **Show in folder** to
-find the file. In the in-game overlay, the small buttons under **Unlocked** open the same viewer; with
-a controller, left and right browse, A plays a clip and B closes it.
-
-AW Next notes which file belongs to which achievement when it takes it, so renaming the game or
-changing the app's language does not lose the link. Screenshots and clips taken before this version
-are found by their file name, in the folders set above.
+Right-click an unlocked achievement and pick **Show screenshot** or **Show clip** to open it in a
+viewer, with **Show in folder** to find the file. In the in-game overlay, the small buttons under
+**Unlocked** open the same viewer; on a controller, left and right browse, A plays a clip and B
+closes. Renaming the game or changing the app's language does not lose the link.
 
 ## If a test or unlock does not appear
 
-1. Confirm notifications are enabled, and read the Notifications row of the game's
+1. Check that notifications are on, and read the Notifications row of the game's
    **[Game Health](game-health.md)** panel.
 2. Check that the background tracker is running.
-3. For overlays, select a valid preset and test again outside an exclusive fullscreen game.
-   **Automatic** already handles both cases.
-4. If a full-screen game or Do Not Disturb hides Windows notifications, enable **Priority
-   notifications** and approve Windows' one-time request.
-5. Check Windows notification settings for AW Next.
-6. Open **Settings → Advanced → Diagnostics** and inspect the logs.
+3. For the popup, pick a valid preset and test again outside an exclusive fullscreen game, or use
+   **Automatic**.
+4. If a full-screen game or Do Not Disturb hides Windows notifications, turn on **Priority
+   notifications** and accept Windows' request.
+5. Check AW Next in Windows' notification settings.
+6. Open **Settings → Advanced → Diagnostics** and look at the logs.
 
-If the problem remains, continue with [Troubleshooting](troubleshooting.md#notifications-do-not-appear).
+If that does not help, see [Troubleshooting](troubleshooting.md#notifications-do-not-appear).
 
 ---
 

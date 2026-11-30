@@ -5,143 +5,80 @@ description: "Wie sich Achievement Watcher Next von Achievement Watcher 2.x und 
 
 # So schneidet AW Next im Vergleich ab
 
-Achievement Watcher Next ist eine Alternative zu und der Nachfolger von Xan105s Achievement Watcher. Es
-läuft unter Windows und Linux, liest Spielstände von Steam, GOG, Epic, Ubisoft, Xbox PC und Steam-Emulatoren, repariert eine
-Goldberg- oder GBE-Fork-Einrichtung aus der App heraus und wählt seinen Benachrichtigungsweg selbst. Achievements von
-PSerban93 ist der andere aktiv entwickelte Windows-Tracker, und Sentinel gibt es nur für Linux.
+Achievement Watcher Next führt [Achievement Watcher](https://github.com/xan105/Achievement-Watcher)
+von Xan105 fort, das nicht mehr gepflegt wird. Diese Seite stellt es neben die anderen Werkzeuge, die
+Erfolge der Spiele auf Ihrem PC anzeigen, emulierte eingeschlossen. Jedes Projekt wurde am 30. November
+2026 auf seiner eigenen Seite geprüft.
 
-AW Next führt [Xan105s ursprünglichen Achievement Watcher](https://github.com/xan105/Achievement-Watcher)
-und [darktakayanagis 2.x-Zweig](https://github.com/darktakayanagi/Achievement-Watcher) fort. Diese Seite stellt es
-neben diese Linie, neben [Achievements](https://github.com/PSerban93/Achievements), den anderen
-aktiv entwickelten Windows-Tracker, und neben [Sentinel](https://github.com/RemakeCode/sentinel), einen
-reinen Linux-Beobachter für emulierte Steam-Spielstände.
+| | **AW Next** | [Achievements](https://github.com/PSerban93/Achievements) | [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier) | [Sentinel](https://github.com/RemakeCode/sentinel) | [Achievement Watcher](https://github.com/darktakayanagi/Achievement-Watcher) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Läuft unter | Windows, Linux | Windows | Windows, Linux | Linux | Windows |
+| Stand | Aktiv (3.12.9) | Aktiv (1.3.3) | Aktiv (1.9.48) | Aktiv (2.2.0) | Archiviert (zuletzt 2.0.32, Januar 2026) |
+| Preis, Lizenz | Kostenlos, LGPL-3.0 | Kostenlos, MIT | Kostenlos, keine Lizenz veröffentlicht | Kostenlos, MIT | Kostenlos, LGPL-3.0 |
+| Steam | ✅ | ✅ | ✅ | ❌ | ✅ |
+| GOG, Epic, Ubisoft, EA, Xbox PC | ✅ dazu Rockstar | ✅ | ❌ | ❌ | ⚠️ Ältere Versionen einiger |
+| Spielstände von Steam-Emulatoren (Goldberg, GBE, CODEX, RUNE...) | ✅ | ✅ | ❌ | ⚠️ Goldberg/GSE, CODEX, RUNE, Uplay R2 | ✅ |
+| Konsolenemulatoren (RPCS3, ShadPS4, KytyPS5, Xenia) | ✅ | ✅ | ❌ | ❌ | ⚠️ RPCS3 |
+| Neu kompilierte Konsolen-Ports | ✅ | ✅ | ❌ | ❌ | ❌ |
+| RetroAchievements | ✅ | ✅ | ✅ | ❌ | ❌ |
+| Repariert eine defekte Emulator-Einrichtung | ✅ Game Health | ⚠️ Startet die Achievement-Enabler-Skripte | ❌ | ⚠️ Einrichtung nach bestem Bemühen | ❌ |
+| Popup über dem Spiel | ✅ Wählt selbst zwischen Popup und Windows-Benachrichtigung | ✅ | ✅ Nicht im exklusiven Vollbild | ✅ | ✅ |
+| Popups gestalten und teilen | ✅ Designer und Galerie | ✅ Designs und Presets | ✅ Teilbare Designs | ❌ | ❌ |
+| Screenshot beim Freischalten | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Videoclip beim Freischalten | ✅ 10 bis 60 s | ✅ 10 bis 30 s | ❌ | ❌ | ❌ |
+| Erfolgsliste über dem Spiel | ✅ | ✅ | ⚠️ Ein Fenster für Streaming-Software | ⚠️ Im Spielmodus von Steam | ❌ |
+| Controller | ✅ | ✅ | ❌ | ⚠️ Im Spielmodus von Steam | ❌ |
+| Stream-Overlay (OBS) | ✅ Browserquelle | ❌ | ✅ Stream-Fenster | ❌ | ⚠️ Websocket |
+| Steam Deck | ⚠️ Decky-Plugin, noch nicht auf einem echten Deck ausprobiert | ❌ | ❌ | ✅ Decky-Plugin | ❌ |
 
-Alle vier lesen Erfolge gut, die nützliche Frage ist also, welche Extras zu deiner Spielweise passen. Die Tabellen
-zeigen, was jedes Projekt kann und was nicht.
+<sub>✅ unterstützt und dokumentiert · ⚠️ teilweise oder auf andere Weise · ❌ nicht vorhanden oder vom
+Projekt nicht dokumentiert. Versionen und Funktionen stammen aus README und GitHub-Releases jedes
+Projekts am 30. November 2026; diese Projekte ändern sich schnell, ein ❌ kann also veraltet sein.</sub>
 
-Teile von AW Next sind aus Achievements unter dessen MIT-Lizenz abgeleitet, wo eine Zeile also beide
-Projekte markiert, begann die Umsetzung teils bei JokerVerse. Siehe
-[NOTICE](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/NOTICE).
+## Anmerkungen zu jedem {#notes-on-each}
 
-| | **AW Next** | [Achievements](https://github.com/PSerban93/Achievements) | [AW 2.x](https://github.com/darktakayanagi/Achievement-Watcher) | [Sentinel](https://github.com/RemakeCode/sentinel) |
-|---|:---:|:---:|:---:|:---:|
-| Plattform | Windows und Linux | Nur Windows | Nur Windows | Nur Linux |
-| Lizenz | LGPL-3.0 | MIT | LGPL-3.0 | MIT |
-| Desktop-Laufzeit | Electron 44 | Electron 44 | Electron 12 | Go mit GTK 4 und WebKitGTK 6 |
-| Entwicklung | Aktiv | Aktiv (letzter Push am 22. Oktober 2026) | Archiviert am 13. Oktober 2026, schreibgeschützt | Aktiv (v2.1.1, 11. Oktober 2026) |
+**Achievements** von PSerban93 liest unter Windows fast dieselben Quellen wie AW Next, nimmt Clips auf
+und hat eigenes Overlay, eigene Designs und Sicherungen. Teile von AW Next stammen daraus, unter
+seiner MIT-Lizenz (siehe [NOTICE](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/NOTICE)).
 
-## Woher die Erfolge kommen {#where-the-achievements-come-from}
+**Steam Achievement Notifier** (SAN) zeigt anpassbare Popups für Steam-Spiele und RetroAchievements,
+unter Windows und Linux. Spielstände von Emulatoren liest es nicht. AW Next kann SAN-Designs
+importieren: siehe [Presets](presets.md#import-a-theme-from-steam-achievement-notifier).
 
-| Quelle | **AW Next** | Achievements | AW 2.x | Sentinel |
-|---|:---:|:---:|:---:|:---:|
-| Offizielle lokale Bibliotheken | ✅ Steam · GOG · Ubisoft · Epic · EA · Xbox PC · unter Linux: Steam, Heroic, Lutris und Bottles | ✅ Steam · GOG · Ubisoft · Epic · EA · Xbox PC | ⚠️ Steam · GOG · Epic · Uplay (älter) | ❌ |
-| Optionale Kontoverbindung | ✅ Steam (Spiele im Besitz, per Familie geteilte Spiele, Freischaltungen von deinen anderen PCs) · Epic · Xbox (Windows) · PlayStation · RetroAchievements | ✅ Epic · GOG · Xbox · RetroAchievements | ❌ | ❌ |
-| Spielstände von Steam-Emulatoren | ✅ Goldberg · GBE · GreenLuma · CreamAPI · SSE · Nemirtingas · Aufbauten von CODEX/RUNE/EMPRESS/Online-Fix/Tenoke, auch unter Linux (Wine-Präfixe, und nativ für Goldberg und GBE) | ✅ Vergleichbare Abdeckung | ✅ Steam-Emulatoren | ⚠️ Goldberg/GSE · CODEX · RUNE, in Wine/Proton-Präfixen |
-| Portable Releases ohne Konfiguration | ✅ Spielstandstruktur wird selbst gelesen | ⚠️ Manuelle Eingabe | ❌ | ⚠️ Von Hand hinzugefügte Präfixe |
-| Goldberg Uplay R2 (Ubisoft) | ✅ Loader-Versions-bewusst | ❌ | ❌ | ✅ |
-| Goldberg SocialClub (Rockstar / GTA) | ✅ | ❌ | ❌ | ❌ |
-| Konsolen-Emulatoren | ✅ RPCS3 · ShadPS4 · KytyPS5 · Xenia | ✅ RPCS3 · ShadPS4 · KytyPS5 · Xenia | ⚠️ Nur RPCS3 | ❌ |
-| Für PC rekompilierte Xbox-360-Spiele (ReXGlue und ähnliche) | ✅ Liste, Symbole, DLC und Live-Freischaltungen, mehr als 60 bekannte Portierungen, Linux-Builds | ✅ | ❌ | ❌ |
-| Für PC portierte PS4-Spiele | ✅ run.py, native und Einzel-Exe-Portierungen, PROTOTYPE, PORTHEON (UFC) | ✅ | ❌ | ❌ |
-| Games for Windows LIVE | ✅ XLiveLessNess, Schema, DLC und Symbole werden aus dem Spiel gelesen | ✅ XLiveLessNess | ❌ | ❌ |
-| RetroAchievements | ✅ Gespielte Spiele importiert, Spiele auf dem Datenträger über RetroArch-Verlauf oder Playlists gefunden, Live-Freischaltungen mit jedem Emulator | ✅ | ❌ | ❌ |
-| Nischen-Patches | ✅ MarkerPatch · MadnessPatch · FINAL FANTASY VII (2013) | ✅ MarkerPatch · MadnessPatch · FINAL FANTASY VII (2013) | ❌ | ❌ |
-| Ordnererkennung | ✅ Auto-Konfiguration und Intelligente Suche | ✅ Auto-Konfiguration | ✅ Intelligente Suche | ⚠️ Scannt die hinzugefügten Präfixe erneut |
-| Eigene Ordner und manuelle Spiele | ✅ Pro Spiel oder ganze Bibliothek | ✅ Pro Spiel | ⚠️ Manuelle Konfiguration | ⚠️ Präfix- und Emulatorpfade |
+**Sentinel** ist eine schlanke Linux-App für emulierte Steam-Spiele, mit Paketen für die großen
+Distributionen und einem Decky-Plugin für das Steam Deck.
 
-AW Next und Achievements lesen jetzt ziemlich dieselben Quellen. AW Next reicht weiter in emulierte PC-
-Aufbauten und ist der einzige der vier, der Uplay-R2- und SocialClub-Spielstände reparieren kann.
+**Achievement Watcher** ist der Ursprung von AW Next. Das Original von Xan105 endete 2022 mit 1.6.8,
+die 2.x-Fortsetzung von darktakayanagi wurde im Oktober 2026 archiviert.
 
-## Wenn ein Spiel nichts meldet {#when-a-game-does-not-report}
+## Andere Werkzeuge {#other-tools}
 
-Jeder Tracker kann dir sagen, dass ein Spiel bei 0 % hängt. AW Next versucht es auch zu reparieren.
+Sie tauchen bei denselben Suchen auf, erledigen aber etwas anderes.
 
-| | **AW Next** | Achievements | AW 2.x | Sentinel |
-|---|:---:|:---:|:---:|:---:|
-| Zustandsbericht pro Spiel mit geführten Reparaturen | ✅ | ❌ | ❌ | ❌ |
-| Emulator-Laufzeit installieren und reparieren | ✅ Goldberg / GBE, Schemata inklusive | ⚠️ Schema-Erzeugung | ❌ Manuell | ⚠️ Einrichtung nach bestem Bemühen mit dem Goldberg-Fork |
-| Sicherung und Wiederherstellung vor jeder Änderung | ✅ Dazu Steamless und optionale Umgehung der API-Prüfung | ❌ | ❌ | ❌ |
-| Erfolge eines Spiels zurücksetzen oder wiederherstellen | ✅ | ❌ | ❌ | ❌ |
-| Manuelle Freischaltung | ✅ | ❌ | ❌ | ❌ |
-| Die AppID eines Spiels von Hand festlegen | ✅ | ❌ | ❌ | ❌ |
-| Quellenüberschreibung pro Spiel | ✅ Auto / Steam / Ubisoft | ❌ | ❌ | ⚠️ Eine Datenquelle für die ganze Bibliothek |
-| Schwarze Liste und Offline-Nachtragen von Namen | ✅ | ⚠️ Schwarze Liste | ❌ | ❌ |
-
-## Benachrichtigungen {#notifications}
-
-| | **AW Next** | Achievements | AW 2.x | Sentinel |
-|---|:---:|:---:|:---:|:---:|
-| Wege | ✅ Nativer Toast + Overlay im Spiel + OBS-Browserquelle + Steam-Toast im Spielmodus (Decky-Plugin) | ✅ Nativer Toast + animiertes Overlay | ⚠️ Toast · Chromium · WebSocket · GNTP | ⚠️ Desktop-Benachrichtigung + Decky-Plugin im Spielmodus |
-| Wählt seinen Weg selbst | ✅ Modus Automatisch, je nach Zustand des Spiels | ❌ Feste Wahl | ❌ Feste Wahl | ❌ |
-| Preset-Designer, ohne Code | ✅ 14 Startvorlagen, Live-Vorschau, 10 mitgelieferte Presets einschließlich Steam Original | ⚠️ Eingebaute Presets und Designs, eigene als HTML/CSS geschrieben | ❌ | ❌ |
-| Teilbare Presets | ✅ `.awpreset` + Community-Galerie | ❌ | ❌ | ❌ |
-| Gestaltung für Seltenheit, Platin und Abschluss | ✅ Seltenheit in 3 Stufen, Abschlussbalken | ✅ Seltenheit | ❌ | ❌ |
-| Presets pro Emulator | ✅ Xenia · RPCS3 · ShadPS4 | ✅ | ❌ | ❌ |
-| Töne | ✅ Zufallsauswahl, FLAC/M4A/AAC | ✅ | ⚠️ Eigene Datei | ✅ Eigene Töne |
-| Screenshots | ✅ HDR-fähige Aufnahme unter Windows (BT.2408 per Tone-Mapping), auch unter Linux mit X11 und Wayland | ✅ HDR-Aufnahme | ✅ | ❌ |
-| Videoclips einer Freischaltung | ✅ 10-60 s, 30/60 FPS, H.264 · HEVC · AV1, HDR per Tone-Mapping; unter Linux gpu-screen-recorder oder der eingebaute WebM-Recorder | ✅ 10-30 s, 30/60 FPS | ⚠️ Über OBS | ❌ |
-| Spielzeit- und Fortschrittsbenachrichtigungen | ✅ Fortschritt pro Spiel stummschalten | ✅ Fortschritt pro Spiel stummschalten | ✅ Spielzeit | ✅ Fortschritt, mehrstufig |
-| Eigenes Benachrichtigungsaussehen pro Spiel | ✅ Jedes Spiel kann Preset, Position, Ton und Größe überschreiben | ❌ | ❌ | ❌ |
-
-## Die App selbst {#the-app-itself}
-
-| | **AW Next** | Achievements | AW 2.x | Sentinel |
-|---|:---:|:---:|:---:|:---:|
-| Suche in Bibliothek, Spielen und Erfolgen | ✅ | ✅ | ✅ | ⚠️ Sortierung der Bibliothek |
-| Filter für installierte Spiele und Spielaktionen | ✅ Filter · deinstallieren · wiederherstellen | ⚠️ Plattformfilter | ❌ | ❌ |
-| Vollständige Controller-Navigation | ✅ App + Overlay, unter Windows und Linux | ✅ App + Overlay | ❌ Geplant | ⚠️ Über das Decky-Plugin |
-| Steam Deck | ⚠️ Decky-Plugin, noch nicht auf einem echten Deck bestätigt | ❌ | ❌ | ✅ Decky-Plugin in Gamescope |
-| Designs | ✅ Eingebaute + Editor Benutzerdefiniert + teilbare `.awtheme` + Galerie | ✅ Eingebaute + Design-Dateien von Benutzern | ❌ | ❌ |
-| Oberflächensprachen | ✅ 28 mitgeliefert | ✅ Etwa 30 mitgeliefert | ✅ 18 | ❌ |
-| Hintergrundprozess | ✅ Ein Dienst im Infobereich | ✅ App im Infobereich | ⚠️ Separater Watchdog | ✅ App im Infobereich |
-| Zusätzliche Laufzeit-Downloads | ✅ Keine Browser-Laufzeit; der GBE-Fork wird nur geholt, wenn du ihn installierst oder reparierst | ⚠️ Playwright-Chromium | ✅ Keine | ⚠️ GTK 4 und WebKitGTK 6 aus dem System |
-| Zugang per Tastatur und Screenreader | ✅ Einstellungen, Dialoge und Overlay per Tab erreichbar, Fokus kehrt beim Schließen eines Dialogs zurück | ⚠️ Tastenkürzel und Controller-Belegung | ❌ | ❌ |
-| Installer, Deinstaller und Update-Fenster | ✅ Eigener Installer und Deinstaller, Update-Fenster mit Versionshinweisen und Fortschritt | ❌ | ❌ | ⚠️ Distributionspakete und Flatpak |
-| Dokumentation | ✅ Anleitungen, Formatspezifikationen und Galerien | ⚠️ README | ⚠️ README | ⚠️ README und eine Goldberg-Anleitung |
-
-## Linux und das Steam Deck {#linux-and-the-steam-deck}
-
-AW Next gibt es auch als native Linux-App (x64-AppImage, nie über Wine). Es verfolgt Spiele, die
-über Steam und Proton, Wine, Lutris, Heroic und Bottles laufen, und native Linux-Spiele, mit denselben
-Popups, demselben Overlay und derselben Spielzeit wie unter Windows. Die Unterstützung für das Steam Deck ist neu: Benachrichtigungen im Spielmodus laufen
-über das Decky-Plugin im Repository, und weder das Plugin noch das Popup im Spielmodus wurden
-auf einem echten Deck bestätigt.
-
-<sub>✅ = unterstützt und dokumentiert · ⚠️ = teilweise, manuell oder ein anderer Arbeitsablauf · ❌ = nicht verfügbar oder
-im aktuellen öffentlichen Zweig nicht dokumentiert. Die Spalten der Mitbewerber wurden am 22. Oktober 2026 mit ihren öffentlichen
-READMEs, GitHub-Metadaten und Paketmanifesten verglichen. Die Spalte AW Next spiegelt Version
-3.12.2 und die unveröffentlichten Änderungen vom Oktober 2026. Ein ❌ in einer anderen Spalte bedeutet meist undokumentiert
-statt unmöglich, und alle diese Projekte entwickeln sich schnell.</sub>
-
-## Hydra und Steam Achievement Manager {#hydra-and-steam-achievement-manager}
-
-Zwei weitere Werkzeuge tauchen in denselben Suchen auf, und sie erledigen eine andere Aufgabe.
-
-- [Hydra](https://hydralauncher.gg/) beschreibt sich als Spiele-Launcher, mit dem man Spiele herunterladen
-  und Erfolge verfolgen kann. AW Next lädt keine Spiele herunter.
-- [Steam Achievement Manager](https://github.com/gibbed/SteamAchievementManager) beschreibt sich als
-  schlanke, portable Anwendung zur Verwaltung von Erfolgen und Statistiken auf Steam. Sie braucht den
-  Steam-Client, ein Steam-Konto und Netzwerkzugriff. AW Next zeigt und verfolgt Erfolge und braucht kein
-  Steam-Konto.
-
-Keines von beiden steht in den Tabellen oben, die die Tracker vergleichen, die lokale und Emulator-Spielstände lesen.
+- [Playnite Achievements](https://github.com/justin-delano/PlayniteAchievements) und
+  [SuccessStory](https://github.com/Lacro59/playnite-successstory-plugin) sind Erweiterungen für den
+  Launcher Playnite. Sie zeigen in Playnite die Erfolge Ihrer Konten (Steam, GOG, Epic, Xbox und
+  weitere), RetroAchievements und einige Konsolenemulatoren, aber keine Spielstände von
+  Steam-Emulatoren. AW Next hat eine eigene Playnite-Erweiterung, die dort die Daten von AW Next zeigt.
+- [Hydra](https://github.com/hydralauncher/hydra) ist ein Launcher, der Spiele herunterlädt und
+  Erfolge und Spielzeit für das verfolgt, was Sie darüber starten. AW Next lädt keine Spiele herunter.
+- [Steam Achievement Manager](https://github.com/gibbed/SteamAchievementManager) schaltet Erfolge
+  Ihres Steam-Kontos frei oder setzt sie zurück. Steam muss laufen und angemeldet sein. AW Next zeigt
+  und meldet Erfolge nur.
+- [Exophase](https://www.exophase.com/) und [TrueAchievements](https://www.trueachievements.com/) sind
+  Websites, die die Erfolge Ihrer Online-Konten verfolgen (Steam, Xbox, PlayStation und weitere) und
+  Sie mit anderen Spielern vergleichen. Sie sind kostenlos mit einem bezahlten Angebot und sehen keine
+  Freischaltungen, die nie bei einem Konto ankommen.
+- [Lymalink](https://github.com/Morsomus/Lymalink) ist ein neues Werkzeug für Windows und Linux, das
+  Spielstände von Steam- und GOG-Emulatoren liest. Es ist noch in der Beta (0.11.0).
 
 ## Kurz gesagt {#in-short}
 
-**AW Next** passt zu einer Bibliothek, die unter Windows und Linux weiterfunktionieren muss: offizielle Launcher und
-emulierte Spielstände nebeneinander, ein Zustandsbericht, der eine Goldberg- oder GBE-Einrichtung repariert, statt sie nur
-zu melden, Benachrichtigungen, die ihren Weg selbst wählen, und Presets und Designs, die du gestalten und
-teilen kannst.
-
-**Achievements** hat unter Windows eine breite Quellenliste, darunter RetroAchievements, rekompilierte Portierungen und
-Nischen-Patches, mit starker Auto-Konfiguration, einem animierten Overlay und Videoclips einer Freischaltung.
-
-**Achievement Watcher 2.x** ist die historische Basis, mit breiter Emulator-Kompatibilität und älteren
-Benachrichtigungswegen auf Electron 12. Sein Repository wurde am 13. Oktober 2026 archiviert und wird nicht
-mehr gepflegt.
-
-**Sentinel** ist eine schlanke Linux-Option für Goldberg-, CODEX- und RUNE-Spielstände, mit einem gut integrierten
-Steam-Deck-Plugin.
+Nehmen Sie **AW Next** für eine Bibliothek aus Stores, emulierten Spielen und Konsolenemulatoren,
+unter Windows oder Linux, mit Reparaturen für eine Einrichtung, die nichts aufzeichnet.
+**Achievements** ist die nächste Alternative unter Windows. **Steam Achievement Notifier** passt zu
+allen, die gestaltete Popups nur für Steam-Spiele wollen. **Sentinel** passt zu einem Linux-PC oder
+Steam Deck mit emulierten Steam-Spielen.
 
 ---
 

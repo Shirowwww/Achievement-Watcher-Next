@@ -1,97 +1,66 @@
 # Goldberg Uplay setup (R1 and R2)
 
-AW Next has a separate repair for Ubisoft games running through the Goldberg Uplay emulator. It never
-touches official Ubisoft Connect installs: a game is selected only once AW Next has proven the exact
-loader and generation it uses.
+Some Ubisoft games run through the Goldberg Uplay loader instead of Ubisoft Connect. AW Next can set
+up that loader so their achievements are recorded. It never touches games installed with the official
+Ubisoft Connect.
 
-A Ubisoft game loads only the loader generation its executable was linked against: roughly 2019
-onward is **R2**, everything before is **R1**. AW Next detects and repairs whichever applies, since
-the wrong generation would drop a DLL the game never opens. A Ubisoft game with two product ids (a
-base game and its Complete Edition) works either way: a save under either id is read, and a bare
-objective id inside it is matched against the Steam achievement list.
+There are two kinds of loader: **R2** for games from about 2019 onward, **R1** for older ones. AW Next
+works out which one a game uses and repairs that one.
 
 > [!WARNING]
 > The repair changes game files. Use it only with games you own.
 
 ## Repair a game
 
-From **Game Health**:
+1. Add the game's library under **Settings → Folders** and let it scan.
+2. Open the game's **Game Health** panel and read **Diagnose Uplay R1/R2 setup**.
+3. Run **Apply the Ubisoft achievement fix**, then launch the game once.
 
-1. Add the game's library under **Settings → Folders** and scan it.
-2. Open the game's **Game Health** panel and review **Diagnose Uplay R1/R2 setup**.
-3. Run **Apply the Ubisoft achievement fix** and launch the game once.
+Every file the repair changes is backed up first under `<game>\.aw-backups\`, and put back if the
+repair fails.
 
-From **Settings → Emulators → Ubisoft / Uplay R1/R2**:
+**Settings → Ubisoft / Uplay R1/R2** (Advanced mode) has the same tools for many games at once:
 
 <div align="center">
 <picture><source srcset="assets/shot/uplay-r2-panel-800.webp 800w, assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/uplay-r2-panel.png" width="720" height="536" alt="Settings - Ubisoft / Uplay R2"></picture><br>
-<sub>The integrated repair package is verified before any game is touched</sub>
+<sub>The loader files are checked before any game is touched</sub>
 </div>
 
-- **Automatically fix newly detected games**: the switch also shown under Steam / GBE Fork, applied
-  to Ubisoft games too. Off by default.
-- **Repair detected Uplay R1/R2 games**: repairs every detected installation in one confirmed batch.
-- **Import or replace DLLs** / **Restore integrated DLLs**: use your own loader build, or go back to
-  the one AW Next ships. A manually selected DLL needs no known SHA-256 fingerprint, but it must be a
-  valid achievement-capable Uplay loader with a coherent name and architecture.
-
-The integrated DLLs are in `app/resources/uplayR2/` (R2) and `app/resources/uplayR1/` (R1). AW Next
-checks their hashes, PE architecture and achievement capability before a repair may use them, and
-keeps a recovery archive beside them.
-
-The same repair transaction runs from the context menu, Game Health, automatic repair, Fix All and the
-batch button. It snapshots every changed DLL, schema and INI under `<game>\.aw-backups\<timestamp>\`
-and restores them automatically if validation fails afterward. Repeating an identical repair is a
-no-op.
+- **Automatically fix newly detected games**: the same switch as in Steam / GBE Fork. Off by default.
+- **Repair detected Uplay R1/R2 games**: repairs every detected game in one go, after you confirm.
+- **Import or replace DLLs** / **Restore integrated DLLs**: use your own loader, or go back to the
+  one AW Next ships. Your own file must be a working Uplay loader of the right type.
 
 ## Linking an unmapped game to its Steam release
 
-AW Next matches most Ubisoft games to their Steam release on its own, to convert Steam achievement
-names into the Ubisoft objective IDs the loader expects. When it cannot, choose the release yourself
-with **Identify the game (Steam AppID)** in the game's right-click menu. A pairing that cannot be
-confirmed is refused, because a wrong one would write another game's achievement list into this
-game's folder.
-
-Opening the game's achievements page in Ubisoft Connect once can help AW Next recognize a title that
-needs it, such as Brawlhalla or The Crew 2. The choice you confirm is remembered for that exact
-install folder. The automatic matching (the built-in map, the live Ubisoft catalogue and the
-title-matching rule) is described in the [Uplay R1/R2 reference](uplay-reference.md).
+AW Next uses the Steam release of a Ubisoft game to name its achievements, and finds it on its own
+for most games. When it cannot, right-click the game and choose **Identify the game (Steam AppID)**.
+A pairing it cannot confirm is refused, since a wrong one would give the game another game's list.
+Opening the game's achievements page in Ubisoft Connect once can help for some titles, such as
+Brawlhalla or The Crew 2.
 
 ## A game that never asks for an achievement
 
-Some Ubisoft titles ask the loader for the Ubisoft session first, and the loader answers from an
-empty key. Those games read the empty key as signed out and never call the achievement API. The setup
-looks correct and nothing is recorded. Avatar: Frontiers of Pandora behaves this way.
+Some games (Avatar: Frontiers of Pandora, for example) think they are signed out and never ask for
+achievements, so nothing is recorded even though the setup looks right. When Game Health sees this,
+it offers **Enable achievements offline**. This adds a placeholder key beside the game: no account is
+involved and nothing is sent anywhere. It is never added on its own, because it can break some games.
 
-When Game Health's diagnostic log proves that, it offers **Enable achievements offline** on the
-Emulator setup check. It adds one placeholder session key beside the game: not a real Ubisoft
-session, no account involved, nothing sent anywhere, just enough to pass that one check. It is never
-added automatically, because a token that is not legitimate can break some games.
-
-**Launch the game once after switching it on.** Until then the row reads *Offline achievements on,
-launch the game once*. The button beside it then reads **Turn offline achievements off**, which takes
-the key back out.
-
-This applies to R2 loaders only; R1's INI carries an unrelated key. The [Goldberg / GBE guide](emulator-setup.md)
-covers the Steam equivalent of this repair.
+**Launch the game once after turning it on.** **Turn offline achievements off** removes the key.
+This applies to R2 loaders only.
 
 ## Achievements remain at 0%
 
-- Run **Diagnose Uplay R1/R2 setup** again after a game update, since updates often remove the schema
-  or reset the unlock count.
-- Read `upc_r2.log` (or `upc_r1.log`) beside the loader DLL: it records every objective number the
-  game asks for. Keep **Diagnostic logging** on, in **Settings → Emulators → Ubisoft / Uplay R1/R2**.
-  Game Health needs it to tell a game that never asked from one asking for an objective the schema
-  does not carry. It is on by default, and AW Next trims the log once it passes 25 MB.
+- Run **Diagnose Uplay R1/R2 setup** again after a game update, since updates often undo the repair.
+- Keep **Diagnostic logging** on (the default) in **Settings → Ubisoft / Uplay R1/R2**. The loader
+  then writes `upc_r2.log` (or `upc_r1.log`) beside its DLL, which Game Health reads to tell what the
+  game asked for.
 - Check `%APPDATA%\Achievement Watcher Next\logs\parser.log`.
 
-## Antivirus note
+If your antivirus removes a loader file, Game Health reports it and offers to allow the folder and put
+the files back. See [the emulator files are flagged](troubleshooting.md#the-emulator-files-are-flagged).
 
-If antivirus software removes a loose loader DLL, or quarantines the recovery archive mid-way, Game
-Health reports an antivirus problem and offers to allow the folder and put the files back. You do not
-need to find a replacement yourself.
-
-Identity, objective IDs and the loader log are covered in the [Uplay R1/R2 reference](uplay-reference.md).
+The technical details are in the [Uplay R1/R2 reference](uplay-reference.md).
 
 <div align="center">
 
