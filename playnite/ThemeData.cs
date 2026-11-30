@@ -18,6 +18,11 @@ namespace AwNext.Playnite
         private bool isCompleted;
         private bool is100Percent;
         private int question;
+        private RarityCount common = RarityCount.None;
+        private RarityCount uncommon = RarityCount.None;
+        private RarityCount rare = RarityCount.None;
+        private RarityCount ultraRare = RarityCount.None;
+        private LibraryScore library = LibraryScore.Empty;
 
         public bool HasData { get => hasData; private set => SetValue(ref hasData, value); }
         public int Unlocked { get => unlocked; private set => SetValue(ref unlocked, value); }
@@ -28,6 +33,17 @@ namespace AwNext.Playnite
 
         /// <summary>SuccessStory's name for IsCompleted.</summary>
         public bool Is100Percent { get => is100Percent; private set => SetValue(ref is100Percent, value); }
+
+        /// <summary>The selected game's achievements by rarity tier: Path=Rare.Unlocked, Path=Common.Total...</summary>
+        public RarityCount Common { get => common; private set => SetValue(ref common, value); }
+        public RarityCount Uncommon { get => uncommon; private set => SetValue(ref uncommon, value); }
+        public RarityCount Rare { get => rare; private set => SetValue(ref rare, value); }
+        public RarityCount UltraRare { get => ultraRare; private set => SetValue(ref ultraRare, value); }
+
+        /// <summary>The whole library's figures (Path=Library.CollectorRank...); a game selection never changes them.</summary>
+        public LibraryScore Library { get => library; private set => SetValue(ref library, value); }
+
+        public void ShowLibrary(LibraryScore score) => Library = score ?? LibraryScore.Empty;
 
         /// <summary>SuccessStory's switch for the PluginViewItem slot of game lists; AW Next always fills it.</summary>
         public bool EnableIntegrationViewItem => true;
@@ -50,6 +66,11 @@ namespace AwNext.Playnite
             Percent = all > 0 ? (int)Math.Round(100.0 * got / all) : 0;
             IsCompleted = all > 0 && got == all;
             Is100Percent = IsCompleted;
+            var tally = all > 0 ? GameTally.From(game) : null;
+            Common = tally?.Of(RarityTier.Common) ?? RarityCount.None;
+            Uncommon = tally?.Of(RarityTier.Uncommon) ?? RarityCount.None;
+            Rare = tally?.Of(RarityTier.Rare) ?? RarityCount.None;
+            UltraRare = tally?.Of(RarityTier.UltraRare) ?? RarityCount.None;
             HasData = all > 0;
         }
     }

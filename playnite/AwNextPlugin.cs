@@ -34,6 +34,8 @@ namespace AwNext.Playnite
         private BridgeClient client;
         private readonly OfflineLibrary offline = new OfflineLibrary(OfflineLibrary.DefaultFolder());
         private Game themeGame;
+        private readonly LibraryTally library = new LibraryTally();
+        private readonly object publishGate = new object();
 
         public override Guid Id { get; } = Guid.Parse("4ae86d6e-6590-497f-adf9-0d373068627d");
 
@@ -59,6 +61,11 @@ namespace AwNext.Playnite
                 {
                     _ = FillThemeAsync(themeGame);
                 }
+                else if (game != null)
+                {
+                    // An unlock in another game still moves the library figures.
+                    _ = AskSharedAsync(game);
+                }
             };
         }
 
@@ -68,7 +75,11 @@ namespace AwNext.Playnite
             _ = FillThemeAsync(themeGame);
         }
 
-        public override void OnApplicationStarted(OnApplicationStartedEventArgs args) => Connect();
+        public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
+        {
+            Connect();
+            _ = GatherLibraryAsync();
+        }
 
         public override void OnApplicationStopped(OnApplicationStoppedEventArgs args) => client?.Dispose();
 
@@ -203,7 +214,45 @@ namespace AwNext.Playnite
             var current = client;
             var online = current != null && current.IsOpen;
             var reply = online ? await AskAsync(current, game).ConfigureAwait(false) : await AskOfflineAsync(game).ConfigureAwait(false);
+            if (library.Record(game.Id, game.Hidden, reply))
+            {
+                PublishLibrary();
+            }
+
             return new Answer { Reply = reply, Online = online && current.IsOpen };
+        }
+
+        // One pass over AW Next's saved library at start, off the UI thread; live answers asked
+        // later for any reason replace a game's entry, so the figures follow unlocks without a rescan.
+        private async Task GatherLibraryAsync()
+        {
+            if (!offline.HasSavedLibrary)
+            {
+                return;
+            }
+
+            var games = PlayniteApi.Database.Games.Where(g => !g.Hidden).ToList();
+            try
+            {
+                await Task.Run(() => games.ForEach(g => library.Record(g.Id, false, offline.Ask(GameQuestion.For(FactsOf(g))), onlyIfNew: true))).ConfigureAwait(false);
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "AW Next's saved library could not be read for the library figures");
+                return;
+            }
+
+            PublishLibrary();
+        }
+
+        // Summed under a lock so two updates reach the UI thread in the order they were summed.
+        private void PublishLibrary()
+        {
+            lock (publishGate)
+            {
+                var score = library.Score();
+                Application.Current?.Dispatcher.BeginInvoke(new Action(() => ThemeData.ShowLibrary(score)));
+            }
         }
 
         /// <summary>The live answer for the sidebar, or null when AW Next is not connected.</summary>

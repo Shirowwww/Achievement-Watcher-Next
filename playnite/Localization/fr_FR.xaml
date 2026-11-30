@@ -42,6 +42,7 @@
     <sys:String x:Key="LOCAwNextThemeRevert">Annuler</sys:String>
     <sys:String x:Key="LOCAwNextThemeUsesAwNext">(utilise AW Next)</sys:String>
     <sys:String x:Key="LOCAwNextThemeNotConvertible">Ne peut pas utiliser AW Next, il lit :</sys:String>
+    <sys:String x:Key="LOCAwNextThemePartial">En partie : quelques vues continuent de lire l'autre extension, par exemple</sys:String>
     <sys:String x:Key="LOCAwNextThemeConvertDone">{0} utilise maintenant AW Next.</sys:String>
     <sys:String x:Key="LOCAwNextThemeRevertDone">{0} est revenu à son état d'origine.</sys:String>
     <sys:String x:Key="LOCAwNextThemeFailed">Le thème n'a pas pu être modifié : {0}</sys:String>

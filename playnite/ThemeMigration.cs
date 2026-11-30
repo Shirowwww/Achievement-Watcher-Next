@@ -27,8 +27,11 @@ namespace AwNext.Playnite
 
         public ThemeState State { get; set; }
 
-        /// <summary>Why a theme cannot be converted; empty otherwise.</summary>
+        /// <summary>Why a theme cannot be converted, or what a partial conversion leaves out; empty otherwise.</summary>
         public string Reason { get; set; } = string.Empty;
+
+        /// <summary>Convertible, but some views read what only Playnite Achievements or SuccessStory provide; those stay as they are.</summary>
+        public bool Partial { get; set; }
     }
 
     public sealed class ThemeMigrationException : Exception
@@ -84,7 +87,32 @@ namespace AwNext.Playnite
             ["Is100Percent"] = "Is100Percent",
             ["IsCompleted"] = "IsCompleted",
             ["EnableIntegrationViewItem"] = "EnableIntegrationViewItem",
-        };
+        }.Concat(RarityPaths()).Concat(LibraryPaths()).ToDictionary(p => p.Key, p => p.Value);
+
+        // Playnite Achievements' library-wide names, modern (ModernTheme) then legacy (LegacyData).
+        // Local, not a static field: Paths is built first, before a later field would be set.
+        private static IEnumerable<KeyValuePair<string, string>> LibraryPaths()
+        {
+            var names = new[]
+            {
+                "CollectorScore", "CollectorLevel", "CollectorLevelProgress", "CollectorRank", "CollectorMastery",
+                "PrestigeScore", "PrestigeLevel", "PrestigeLevelProgress", "PrestigeRank", "PrestigeMastery",
+                "TotalTrophies", "PlatinumTrophies", "GoldTrophies", "SilverTrophies", "BronzeTrophies", "Level", "LevelProgress", "Rank",
+                "GSTotal", "GSPlat", "GS90", "GS30", "GS15", "GSScore", "GSLevel", "GSLevelProgress", "GSRank",
+            };
+            var counts = new[] { "TotalCommon", "TotalUncommon", "TotalRare", "TotalUltraRare", "TotalRareAndUltraRare", "TotalOverall" }
+                .SelectMany(bucket => new[] { "Unlocked", "Total", "Locked" }.Select(field => bucket + "." + field));
+            return names.Concat(counts).Select(name => new KeyValuePair<string, string>(name, "Library." + name));
+        }
+
+        // A game's counts by rarity: Playnite Achievements' four tiers, and SuccessStory's spelling
+        // (UnLocked, NoCommon for uncommon), both counted with Playnite Achievements' thresholds.
+        private static IEnumerable<KeyValuePair<string, string>> RarityPaths()
+        {
+            var tiers = new Dictionary<string, string> { ["Common"] = "Common", ["Uncommon"] = "Uncommon", ["NoCommon"] = "Uncommon", ["Rare"] = "Rare", ["UltraRare"] = "UltraRare" };
+            var fields = new Dictionary<string, string> { ["Unlocked"] = "Unlocked", ["UnLocked"] = "Unlocked", ["Total"] = "Total", ["Locked"] = "Locked" };
+            return tiers.SelectMany(tier => fields.Select(field => new KeyValuePair<string, string>(tier.Key + "." + field.Key, tier.Value + "." + field.Value)));
+        }
 
         private const string Owners = "SuccessStory|PlayniteAchievements";
         private static readonly Regex ControlName = new Regex(@"(?<![A-Za-z0-9_])(?:" + Owners + @")_([A-Za-z0-9_]+)(?![A-Za-z0-9_])");
@@ -153,12 +181,18 @@ namespace AwNext.Playnite
 
                 if (plan.Unsupported.Count > 0)
                 {
-                    theme.State = ThemeState.NotConvertible;
                     theme.Reason = string.Join(", ", plan.Unsupported.Take(3));
-                    return theme;
+                    if (plan.Changes.Count == 0)
+                    {
+                        theme.State = ThemeState.NotConvertible;
+                        return theme;
+                    }
                 }
 
+                // A theme with views of its own for the other plugin (Solaris' achievement windows)
+                // still converts the rest; what AW Next cannot fill keeps reading the other plugin.
                 theme.State = ThemeState.Convertible;
+                theme.Partial = plan.Unsupported.Count > 0;
                 return plan.Changes.Count > 0 ? theme : null;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
@@ -179,14 +213,11 @@ namespace AwNext.Playnite
                 throw new ThemeMigrationException("This theme already uses AW Next.");
             }
 
-            if (plan.Unsupported.Count > 0)
-            {
-                throw new ThemeMigrationException("This theme uses what AW Next cannot provide: " + string.Join(", ", plan.Unsupported.Take(5)));
-            }
-
             if (plan.Changes.Count == 0)
             {
-                throw new ThemeMigrationException("This theme has nothing to convert.");
+                throw new ThemeMigrationException(plan.Unsupported.Count > 0
+                    ? "This theme uses only what AW Next cannot provide: " + string.Join(", ", plan.Unsupported.Take(5))
+                    : "This theme has nothing to convert.");
             }
 
             // After a theme update, the files it replaced get a fresh backup entry; the others keep

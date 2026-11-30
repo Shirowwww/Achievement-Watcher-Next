@@ -14,6 +14,14 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
+## Unreleased
+
+### Improved
+
+- **More Playnite themes show AW Next (extension 1.3.2).** Themes such as Solaris now get your
+  collector level, rank, platinum count and the rarity of your unlocks from AW Next. A theme with
+  windows of its own for Playnite Achievements converts everything else and says which views stay.
+
 ## 3.12.9 - 2026-11-30
 
 ### Added

@@ -43,7 +43,13 @@
                         <Button DockPanel.Dock="Right" Content="{DynamicResource LOCAwNextThemeConvert}" Margin="10,0,0,0"
                                 Command="{Binding DataContext.Themes.ConvertCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}" />
-                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Style="{StaticResource Hint}" Visibility="{Binding Partial, Converter={StaticResource Visible}}">
+                                <Run Text="{DynamicResource LOCAwNextThemePartial}" />
+                                <Run Text="{Binding Reason, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
                     </DockPanel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

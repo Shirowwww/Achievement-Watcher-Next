@@ -42,6 +42,7 @@
     <sys:String x:Key="LOCAwNextThemeRevert">Undo</sys:String>
     <sys:String x:Key="LOCAwNextThemeUsesAwNext">(uses AW Next)</sys:String>
     <sys:String x:Key="LOCAwNextThemeNotConvertible">Cannot use AW Next, it reads:</sys:String>
+    <sys:String x:Key="LOCAwNextThemePartial">Partly: a few views keep reading the other plugin, such as</sys:String>
     <sys:String x:Key="LOCAwNextThemeConvertDone">{0} now uses AW Next.</sys:String>
     <sys:String x:Key="LOCAwNextThemeRevertDone">{0} is back as it was.</sys:String>
     <sys:String x:Key="LOCAwNextThemeFailed">The theme could not be changed: {0}</sys:String>

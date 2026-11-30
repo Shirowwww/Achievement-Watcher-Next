@@ -148,18 +148,41 @@ namespace AwNext.Playnite.Tests
         }
 
         [Fact]
-        public void AnikiReMake_UsesPlayniteAchievementsOnlyData_AndIsLeftUntouched()
+        public void AnikiReMake_ConvertsPartly_KeepingWhatOnlyPlayniteAchievementsProvides()
         {
             var theme = Install("Aniki");
             var before = Snapshot(theme);
 
             var info = migration.Inspect(theme);
+            Assert.Equal(ThemeState.Convertible, info.State);
+            Assert.True(info.Partial);
+            Assert.Contains("Path=", info.Reason);
+
+            migration.Convert(theme);
+            var converted = string.Concat(Directory.GetFiles(theme, "*.xaml", SearchOption.AllDirectories)
+                .Where(f => !f.Contains(ThemeMigration.BackupFolderName)).Select(File.ReadAllText));
+            Assert.Contains("Plugin=PlayniteAchievements", converted);
+            Assert.Equal(ThemeState.Converted, migration.Inspect(theme).State);
+
+            migration.Revert(theme);
+            Assert.Equal(before, Snapshot(theme));
+        }
+
+        [Fact]
+        public void ThemeWithOnlyUnsupportedData_StaysNotConvertible_AndIsLeftUntouched()
+        {
+            var theme = Path.Combine(desktop, "OnlyLists");
+            Directory.CreateDirectory(theme);
+            File.WriteAllText(Path.Combine(theme, "theme.yaml"), "Name: OnlyLists\n");
+            File.WriteAllText(Path.Combine(theme, "Main.xaml"), "<Grid Tag=\"{PluginSettings Plugin=SuccessStory, Path=ListAchievements}\" />");
+            var before = Snapshot(theme);
+
+            var info = migration.Inspect(theme);
 
             Assert.Equal(ThemeState.NotConvertible, info.State);
-            Assert.Contains("Path=", info.Reason);
+            Assert.False(info.Partial);
             Assert.Throws<ThemeMigrationException>(() => migration.Convert(theme));
             Assert.Equal(before, Snapshot(theme));
-            Assert.False(Directory.Exists(Path.Combine(theme, ThemeMigration.BackupFolderName)));
         }
 
         [Fact]
@@ -234,6 +257,62 @@ namespace AwNext.Playnite.Tests
             Assert.Equal("{PluginSettings Path=Is100Percent, Plugin=AwNext}", result);
             Assert.Empty(unsupported);
         }
+
+        // Lines from Solaris 1.3.10 (Button.xaml, StatisticsView.xaml, Main.xaml, SuccessStory.xaml).
+        private const string SolarisStats =
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=CollectorLevel}\" />\n" +
+            "<Condition Binding=\"{PluginSettings Plugin=PlayniteAchievements, Path=CollectorRank}\" Value=\"Bronze5\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=CollectorScore, StringFormat='{}{0:N0}'}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=PrestigeLevelProgress, StringFormat='{}{0}%'}\" />\n" +
+            "<Condition Binding=\"{PluginSettings Plugin=PlayniteAchievements, Path=PrestigeRank}\" Value=\"Master1\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=GSPlat}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=TotalUltraRare.Unlocked}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=TotalOverall.Total, StringFormat='/{0}'}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=UltraRare.Unlocked, StringFormat='{}{0}/', FallbackValue='-/'}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=SuccessStory,Path=Rare.UnLocked, FallbackValue='-'}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=SuccessStory, Path=NoCommon.Total, FallbackValue='-'}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Path=LegacyData.GSRank, Plugin=PlayniteAchievements}\" />\n";
+
+        [Fact]
+        public void SolarisLibraryStatsAndRarityCounts_ConvertWithNothingUnsupported()
+        {
+            var result = migration.Rewrite(SolarisStats, out var unsupported);
+
+            Assert.Empty(unsupported);
+            Assert.DoesNotContain("PlayniteAchievements", result);
+            Assert.DoesNotContain("SuccessStory", result);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=Library.CollectorRank}", result);
+            Assert.Contains("Path=Library.CollectorScore, StringFormat='{}{0:N0}'", result);
+            Assert.Contains("Path=Library.GSPlat}", result);
+            Assert.Contains("Path=Library.TotalUltraRare.Unlocked}", result);
+            Assert.Contains("Path=UltraRare.Unlocked, StringFormat", result);
+            Assert.Contains("Plugin=AwNext,Path=Rare.Unlocked,", result);
+            Assert.Contains("Path=Uncommon.Total,", result);
+            Assert.Contains("{PluginSettings Path=Library.GSRank, Plugin=AwNext}", result);
+        }
+
+        [Fact]
+        public void EveryMappedPath_ExistsOnThemeData_SoNoConvertedBindingIsDead()
+        {
+            var text = string.Join("\n", MappedPaths().Select(p => "{PluginSettings Plugin=PlayniteAchievements, Path=" + p + "}"));
+            var result = migration.Rewrite(text, out var unsupported);
+            Assert.Empty(unsupported);
+
+            var targets = System.Text.RegularExpressions.Regex.Matches(result, @"Path=([A-Za-z0-9_.]+)").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value);
+            foreach (var target in targets)
+            {
+                var type = typeof(ThemeData);
+                foreach (var part in target.Split('.'))
+                {
+                    var property = type.GetProperty(part);
+                    Assert.True(property != null, target + " is not on ThemeData");
+                    type = property.PropertyType;
+                }
+            }
+        }
+
+        private static IEnumerable<string> MappedPaths() =>
+            ((Dictionary<string, string>)typeof(ThemeMigration).GetField("Paths", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null)).Keys;
 
         [Fact]
         public void SuccessStoryDataAwNextDoesNotHave_MakesTheThemeNotConvertible()
