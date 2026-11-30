@@ -35,8 +35,9 @@
     <sys:String x:Key="LOCAwNextLibraryNoSave">AW Next n'a pas encore enregistré sa bibliothèque. Ouvre AW Next une fois et laisse son analyse se terminer.</sys:String>
     <sys:String x:Key="LOCAwNextLibraryEmpty">AW Next n'a de succès pour aucun des jeux de cette bibliothèque Playnite.</sys:String>
     <sys:String x:Key="LOCAwNextThemesTitle">Thèmes</sys:String>
-    <sys:String x:Key="LOCAwNextThemesIntro">Un thème de bureau prévu pour SuccessStory ou Playnite Achievements peut afficher les succès d'AW Next aux mêmes endroits. Les fichiers modifiés sont d'abord copiés, et Annuler les remet en place.</sys:String>
-    <sys:String x:Key="LOCAwNextThemesNone">Aucun thème de bureau installé n'utilise SuccessStory ou Playnite Achievements.</sys:String>
+    <sys:String x:Key="LOCAwNextThemesIntro">Un thème de bureau ou plein écran prévu pour SuccessStory ou Playnite Achievements peut afficher les succès d'AW Next aux mêmes endroits. Les fichiers modifiés sont d'abord copiés, et Annuler les remet en place.</sys:String>
+    <sys:String x:Key="LOCAwNextThemesNone">Aucun thème de bureau ou plein écran installé n'utilise SuccessStory ou Playnite Achievements.</sys:String>
+    <sys:String x:Key="LOCAwNextThemeFullscreen">{0} (plein écran)</sys:String>
     <sys:String x:Key="LOCAwNextThemeConvert">Utiliser AW Next</sys:String>
     <sys:String x:Key="LOCAwNextThemeRevert">Annuler</sys:String>
     <sys:String x:Key="LOCAwNextThemeUsesAwNext">(utilise AW Next)</sys:String>

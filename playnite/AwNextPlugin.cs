@@ -120,8 +120,10 @@ namespace AwNext.Playnite
 
         internal static string ExtensionFolder => System.IO.Path.GetDirectoryName(typeof(AwNextPlugin).Assembly.Location);
 
-        /// <summary>Where Playnite keeps desktop themes; a portable copy keeps them in its own folder, as ConfigurationPath says.</summary>
-        internal string DesktopThemesFolder => System.IO.Path.Combine(PlayniteApi.Paths.ConfigurationPath, "Themes", "Desktop");
+        /// <summary>Where Playnite keeps desktop and fullscreen themes; a portable copy keeps them in its own folder, as ConfigurationPath says.</summary>
+        internal string[] ThemesFolders => new[] { "Desktop", "Fullscreen" }
+            .Select(mode => System.IO.Path.Combine(PlayniteApi.Paths.ConfigurationPath, "Themes", mode))
+            .ToArray();
 
         internal bool IsLive => client != null && client.IsOpen;
 

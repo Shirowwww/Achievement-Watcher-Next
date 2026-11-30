@@ -12,7 +12,7 @@ namespace AwNext.Playnite
     {
         private static readonly ILogger logger = LogManager.GetLogger();
 
-        private readonly Func<string> desktopThemes;
+        private readonly Func<string[]> themeRoots;
         private List<ThemeInfo> convertible = new List<ThemeInfo>();
         private List<ThemeInfo> notConvertible = new List<ThemeInfo>();
         private List<ThemeInfo> converted = new List<ThemeInfo>();
@@ -20,9 +20,9 @@ namespace AwNext.Playnite
         private bool busy;
         private bool noneFound;
 
-        public ThemesViewModel(Func<string> desktopThemes)
+        public ThemesViewModel(Func<string[]> themeRoots)
         {
-            this.desktopThemes = desktopThemes;
+            this.themeRoots = themeRoots;
             ConvertCommand = new RelayCommand<ThemeInfo>(theme => _ = RunAsync(theme, m => m.Convert(theme.Folder), "LOCAwNextThemeConvertDone"), theme => theme != null && !Busy);
             RevertCommand = new RelayCommand<ThemeInfo>(theme => _ = RunAsync(theme, m => m.Revert(theme.Folder), "LOCAwNextThemeRevertDone"), theme => theme != null && !Busy);
         }
@@ -36,7 +36,7 @@ namespace AwNext.Playnite
 
         public bool Busy { get => busy; private set => SetValue(ref busy, value); }
 
-        /// <summary>No installed desktop theme uses SuccessStory or Playnite Achievements.</summary>
+        /// <summary>No installed desktop or fullscreen theme uses SuccessStory or Playnite Achievements.</summary>
         public bool NoneFound { get => noneFound; private set => SetValue(ref noneFound, value); }
 
         public RelayCommand<ThemeInfo> ConvertCommand { get; }
@@ -46,7 +46,9 @@ namespace AwNext.Playnite
         {
             try
             {
-                var themes = await Task.Run(() => Migration().Discover(desktopThemes())).ConfigureAwait(true);
+                var themes = await Task.Run(() => Migration().Discover(themeRoots())).ConfigureAwait(true);
+                var fullscreenLabel = ResourceProvider.GetString("LOCAwNextThemeFullscreen");
+                themes.ForEach(t => t.Label = t.Fullscreen ? string.Format(fullscreenLabel, t.Name) : t.Name);
                 Convertible = themes.Where(t => t.State == ThemeState.Convertible).ToList();
                 NotConvertible = themes.Where(t => t.State == ThemeState.NotConvertible).ToList();
                 Converted = themes.Where(t => t.State == ThemeState.Converted).ToList();

@@ -82,9 +82,9 @@ what AW Next knows instead of SuccessStory's figures.
 
 ### Converting a SuccessStory theme
 
-**Add-ons > Extension settings > AW Next achievements > Themes** lists the desktop themes installed
-in Playnite (`Themes\Desktop` in Playnite's data folder, or in its own folder for a portable copy)
-that were made for SuccessStory, or moved to Playnite Achievements by its own migration. **Use AW
+**Add-ons > Extension settings > AW Next achievements > Themes** lists the desktop and fullscreen
+themes installed in Playnite (`Themes\Desktop` and `Themes\Fullscreen` in Playnite's data folder,
+or in its own folder for a portable copy) that were made for SuccessStory, or moved to Playnite Achievements by its own migration. **Use AW
 Next** rewrites the theme so its slots and bindings read AW Next:
 
 - the nine slot names (`SuccessStory_PluginButton`, `PlayniteAchievements_PluginButton` or

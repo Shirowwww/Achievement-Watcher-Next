@@ -31,9 +31,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Remove several games at once.** Select them in the library with Ctrl+click or Shift+click, then
   right-click one and pick Remove from AW Next: the library reloads once for the whole selection
   instead of after every game. Settings > General still brings any of them back.
-- **Playnite themes made for SuccessStory show AW Next (extension 1.3.0).** In the extension's
-  settings, Themes lists the installed desktop themes built for SuccessStory or Playnite
-  Achievements, such as Mythic, Harmony, Helium, Vapour or DefaultExtend: one click makes the theme
+- **Playnite themes made for SuccessStory show AW Next (extension 1.3.1).** In the extension's
+  settings, Themes lists the installed desktop and fullscreen themes built for SuccessStory or
+  Playnite Achievements, such as Mythic, Harmony, Helium, Vapour, DefaultExtend or the fullscreen
+  Handheld Hero: one click makes the theme
   show AW Next's achievements in the same places, and Undo puts the theme back as it was. A new AW
   Next entry in Playnite's sidebar lists every game AW Next has achievements for, with its progress
   and last unlock, and works with any theme, Playnite's default one included.

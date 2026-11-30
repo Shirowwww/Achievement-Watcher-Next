@@ -18,6 +18,13 @@ namespace AwNext.Playnite
     {
         public string Folder { get; set; }
         public string Name { get; set; }
+
+        /// <summary>A theme for Playnite's fullscreen mode, from the Mode line of its theme.yaml.</summary>
+        public bool Fullscreen { get; set; }
+
+        /// <summary>The name shown in the settings, set by the view model with its localized suffix.</summary>
+        public string Label { get; set; }
+
         public ThemeState State { get; set; }
 
         /// <summary>Why a theme cannot be converted; empty otherwise.</summary>
@@ -113,15 +120,12 @@ namespace AwNext.Playnite
             return id;
         }
 
-        /// <summary>The themes under one Themes\Desktop folder that use SuccessStory or Playnite Achievements.</summary>
-        public List<ThemeInfo> Discover(string desktopThemes)
+        /// <summary>The themes under Themes\Desktop and Themes\Fullscreen that use SuccessStory or Playnite Achievements.</summary>
+        public List<ThemeInfo> Discover(params string[] themeRoots)
         {
-            if (!Directory.Exists(desktopThemes))
-            {
-                return new List<ThemeInfo>();
-            }
-
-            return Directory.GetDirectories(desktopThemes)
+            return themeRoots
+                .Where(Directory.Exists)
+                .SelectMany(Directory.GetDirectories)
                 .Select(Inspect)
                 .Where(theme => theme != null)
                 .OrderBy(theme => theme.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -131,7 +135,13 @@ namespace AwNext.Playnite
         /// <summary>What can be done with one theme, or null when it has nothing for us.</summary>
         public ThemeInfo Inspect(string themeFolder)
         {
-            var theme = new ThemeInfo { Folder = themeFolder, Name = ThemeName(themeFolder) };
+            var name = ManifestValue(themeFolder, "Name");
+            var theme = new ThemeInfo
+            {
+                Folder = themeFolder,
+                Name = name.Length > 0 ? name : Path.GetFileName(themeFolder),
+                Fullscreen = string.Equals(ManifestValue(themeFolder, "Mode"), "Fullscreen", StringComparison.OrdinalIgnoreCase),
+            };
             try
             {
                 var plan = PlanFor(themeFolder);
@@ -367,18 +377,19 @@ namespace AwNext.Playnite
             return original;
         }
 
-        private static string ThemeName(string themeFolder)
+        /// <summary>One top-level value of the theme's theme.yaml, or empty when it cannot be read.</summary>
+        private static string ManifestValue(string themeFolder, string key)
         {
             var yaml = Path.Combine(themeFolder, "theme.yaml");
             try
             {
-                var line = File.Exists(yaml) ? File.ReadAllLines(yaml).FirstOrDefault(l => l.StartsWith("Name:", StringComparison.Ordinal)) : null;
-                var name = line?.Substring(5).Trim().Trim('"', '\'') ?? string.Empty;
-                return name.Length > 0 ? name : Path.GetFileName(themeFolder);
+                var prefix = key + ":";
+                var line = File.Exists(yaml) ? File.ReadAllLines(yaml).FirstOrDefault(l => l.StartsWith(prefix, StringComparison.Ordinal)) : null;
+                return line?.Substring(prefix.Length).Trim().Trim('"', '\'') ?? string.Empty;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                return Path.GetFileName(themeFolder);
+                return string.Empty;
             }
         }
 

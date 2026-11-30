@@ -5,10 +5,12 @@
         <BooleanToVisibilityConverter x:Key="Visible" />
         <Style x:Key="Heading" TargetType="TextBlock">
             <Setter Property="FontSize" Value="{DynamicResource FontSizeLarge}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             <Setter Property="Margin" Value="0,25,0,10" />
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock">
             <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             <Setter Property="Opacity" Value="0.7" />
         </Style>
         <Style x:Key="ThemeList" TargetType="ItemsControl">
@@ -41,7 +43,7 @@
                         <Button DockPanel.Dock="Right" Content="{DynamicResource LOCAwNextThemeConvert}" Margin="10,0,0,0"
                                 Command="{Binding DataContext.Themes.ConvertCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}" />
-                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
                     </DockPanel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -54,8 +56,8 @@
                         <Button DockPanel.Dock="Right" Content="{DynamicResource LOCAwNextThemeRevert}" Margin="10,0,0,0"
                                 Command="{Binding DataContext.Themes.RevertCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}" />
-                        <TextBlock VerticalAlignment="Center">
-                            <Run Text="{Binding Name, Mode=OneWay}" />
+                        <TextBlock Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center">
+                            <Run Text="{Binding Label, Mode=OneWay}" />
                             <Run Text="{DynamicResource LOCAwNextThemeUsesAwNext}" />
                         </TextBlock>
                     </DockPanel>
@@ -67,7 +69,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Margin="0,0,0,6">
-                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextBrush}" />
                         <TextBlock Style="{StaticResource Hint}">
                             <Run Text="{DynamicResource LOCAwNextThemeNotConvertible}" />
                             <Run Text="{Binding Reason, Mode=OneWay}" />

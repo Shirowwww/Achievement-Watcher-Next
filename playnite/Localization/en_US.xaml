@@ -35,8 +35,9 @@
     <sys:String x:Key="LOCAwNextLibraryNoSave">AW Next has not saved its library yet. Open AW Next once and let it finish its scan.</sys:String>
     <sys:String x:Key="LOCAwNextLibraryEmpty">AW Next has achievements for none of the games in this Playnite library.</sys:String>
     <sys:String x:Key="LOCAwNextThemesTitle">Themes</sys:String>
-    <sys:String x:Key="LOCAwNextThemesIntro">A desktop theme made for SuccessStory or Playnite Achievements can show AW Next's achievements in the same places. The files it changes are copied first, and Undo puts them back.</sys:String>
-    <sys:String x:Key="LOCAwNextThemesNone">No installed desktop theme uses SuccessStory or Playnite Achievements.</sys:String>
+    <sys:String x:Key="LOCAwNextThemesIntro">A desktop or fullscreen theme made for SuccessStory or Playnite Achievements can show AW Next's achievements in the same places. The files it changes are copied first, and Undo puts them back.</sys:String>
+    <sys:String x:Key="LOCAwNextThemesNone">No installed desktop or fullscreen theme uses SuccessStory or Playnite Achievements.</sys:String>
+    <sys:String x:Key="LOCAwNextThemeFullscreen">{0} (fullscreen)</sys:String>
     <sys:String x:Key="LOCAwNextThemeConvert">Use AW Next</sys:String>
     <sys:String x:Key="LOCAwNextThemeRevert">Undo</sys:String>
     <sys:String x:Key="LOCAwNextThemeUsesAwNext">(uses AW Next)</sys:String>

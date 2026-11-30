@@ -17,21 +17,27 @@ namespace AwNext.Playnite.Tests
     {
         private const string Id = "AwNextAchievements_4ae86d6e-6590-497f-adf9-0d373068627d";
         private readonly string desktop = Path.Combine(Path.GetTempPath(), "aw-themes-" + Guid.NewGuid().ToString("N"));
+        private readonly string fullscreen;
         private readonly ThemeMigration migration = new ThemeMigration(Id);
 
         public ThemeMigrationTests()
         {
+            fullscreen = desktop + "-fullscreen";
             Directory.CreateDirectory(desktop);
+            Directory.CreateDirectory(fullscreen);
         }
 
         public void Dispose()
         {
-            foreach (var file in Directory.GetFiles(desktop, "*", SearchOption.AllDirectories))
+            foreach (var root in new[] { desktop, fullscreen })
             {
-                File.SetAttributes(file, FileAttributes.Normal);
-            }
+                foreach (var file in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+                {
+                    File.SetAttributes(file, FileAttributes.Normal);
+                }
 
-            Directory.Delete(desktop, true);
+                Directory.Delete(root, true);
+            }
         }
 
         internal static string Fixtures()
@@ -48,10 +54,10 @@ namespace AwNext.Playnite.Tests
             throw new DirectoryNotFoundException("Tests/Fixtures/Themes");
         }
 
-        private string Install(string fixture, string folder = null)
+        private string Install(string fixture, string folder = null, string root = null)
         {
             var source = Path.Combine(Fixtures(), fixture);
-            var target = Path.Combine(desktop, folder ?? fixture);
+            var target = Path.Combine(root ?? desktop, folder ?? fixture);
             foreach (var file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
             {
                 var copy = Path.Combine(target, file.Substring(source.Length + 1));
@@ -309,6 +315,37 @@ namespace AwNext.Playnite.Tests
 
             Assert.Equal(new[] { "Aniki ReMake", "Mythic" }, themes.Select(t => t.Name));
             Assert.Empty(migration.Discover(Path.Combine(desktop, "missing")));
+        }
+
+        [Fact]
+        public void Discover_AlsoListsFullscreenThemes_MarkedAsFullscreen()
+        {
+            Install("Mythic");
+            Install("HandheldHero", root: fullscreen);
+
+            var themes = migration.Discover(desktop, fullscreen);
+
+            Assert.Equal(new[] { "Handheld Hero", "Mythic" }, themes.Select(t => t.Name));
+            Assert.Equal(new[] { true, false }, themes.Select(t => t.Fullscreen));
+            Assert.All(themes, t => Assert.Equal(ThemeState.Convertible, t.State));
+        }
+
+        [Fact]
+        public void FullscreenTheme_ConvertsItsSlotsAndTheBindingThatHidesThem_AndUndoes()
+        {
+            var theme = Install("HandheldHero", root: fullscreen);
+            var before = Snapshot(theme);
+
+            migration.Convert(theme);
+            var view = Text(theme, Path.Combine("Views", "GameDetails.xaml"));
+
+            Assert.DoesNotContain("SuccessStory_", view);
+            Assert.Contains("x:Name=\"AwNext_PluginProgressBar\"", view);
+            Assert.Contains("x:Name=\"AwNext_PluginCompactUnlocked\"", view);
+            Assert.Contains("ElementName=AwNext_PluginProgressBar", view);
+
+            migration.Revert(theme);
+            Assert.Equal(before, Snapshot(theme));
         }
 
         [Fact]
