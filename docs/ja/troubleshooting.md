@@ -129,12 +129,12 @@ AW Next はゲームの実行ファイルを追跡します。ランチャーや
 公開されたインストーラーはすべて、SHA-256 で VirusTotal を検索できます。
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.12.8.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.12.9.exe" -Algorithm SHA256
 ```
 
 `https://www.virustotal.com/gui/file/<the hash it prints>` を開きます。現在のリリースでは
-[3.12.8 のインストーラー](https://www.virustotal.com/gui/file/8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d)
-(`8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d`) です。
+[3.12.9 のインストーラー](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f)
+(`a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f`) です。
 
 エミュレーターのファイルを含むビルドでのいくつかの検出は、下で説明する誤検出です。大切なのは、ハッシュが公開されたファイルと一致することです。
 

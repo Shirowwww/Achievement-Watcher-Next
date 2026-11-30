@@ -129,12 +129,12 @@ Releases sind mit dem eigenen Zertifikat des Projekts (`CN=Shirow`) signiert, ni
 Jeder veröffentlichte Installer lässt sich auf VirusTotal über seinen SHA-256 nachschlagen:
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.12.8.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.12.9.exe" -Algorithm SHA256
 ```
 
 Öffne `https://www.virustotal.com/gui/file/<the hash it prints>`. Für das aktuelle Release ist das
-[der Installer 3.12.8](https://www.virustotal.com/gui/file/8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d)
-(`8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d`).
+[der Installer 3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f)
+(`a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f`).
 
 Ein paar Erkennungen bei einem Build mit Emulator-Dateien sind der unten beschriebene Fehlalarm. Wichtig ist, dass der Hash zur veröffentlichten Datei passt.
 

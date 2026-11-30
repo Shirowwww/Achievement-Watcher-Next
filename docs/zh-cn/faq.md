@@ -95,7 +95,7 @@ AW Next 会记录它的游戏时长，但这台电脑上还没有任何东西记
 
 ### Windows SmartScreen 对安装程序发出警告 {#windows-smartscreen-warns-about-the-installer}
 发布版本使用项目自己的证书签名，而不是商业证书，因此 SmartScreen 可能会要求确认。你永远不需要安装这个证书，内置更新也只会安装用它签名的文件。请只从[官方发布页面](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)下载。要自己检查安装程序，请运行 `Get-FileHash <installer> -Algorithm SHA256` 并打开 `https://www.virustotal.com/gui/file/<hash>`。当前版本是
-[3.12.8](https://www.virustotal.com/gui/file/8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d)。
+[3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f)。
 参阅[故障排除 → 自己检查发布版本](troubleshooting.md#checking-a-release-yourself)。
 
 ### 在 Linux 上，为什么会出现密钥环提示？ {#on-linux-why-does-a-keyring-prompt-appear}

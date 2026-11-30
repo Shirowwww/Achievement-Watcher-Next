@@ -140,7 +140,7 @@ files signed with it. Download only from the
 [official releases page](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). To check an
 installer yourself, run `Get-FileHash <installer> -Algorithm SHA256` and open
 `https://www.virustotal.com/gui/file/<hash>`. The current release is
-[3.12.8](https://www.virustotal.com/gui/file/8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d).
+[3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f).
 See [Troubleshooting → Checking a release yourself](troubleshooting.md#checking-a-release-yourself).
 
 ### On Linux, why does a keyring prompt appear?

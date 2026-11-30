@@ -95,7 +95,7 @@ AW Next считает время игры, но на этом ПК пока н�
 
 ### Windows SmartScreen предупреждает об установщике {#windows-smartscreen-warns-about-the-installer}
 Выпуски подписаны собственным сертификатом проекта, а не коммерческим, поэтому SmartScreen может попросить подтверждения. Устанавливать этот сертификат никогда не нужно, а встроенное обновление ставит только файлы, подписанные им. Скачивайте только со [страницы официальных выпусков](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). Чтобы проверить установщик самостоятельно, выполните `Get-FileHash <installer> -Algorithm SHA256` и откройте `https://www.virustotal.com/gui/file/<hash>`. Текущий выпуск:
-[3.12.8](https://www.virustotal.com/gui/file/8194dde2c1465291e3c101d5dfe4b837c8ea29a9cf3aeaaf2daaf86dbc6f276d).
+[3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f).
 См. [Устранение неполадок → Как проверить выпуск самому](troubleshooting.md#checking-a-release-yourself).
 
 ### Почему в Linux появляется запрос связки ключей? {#on-linux-why-does-a-keyring-prompt-appear}
