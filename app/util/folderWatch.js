@@ -17,6 +17,16 @@ const MAX_SINGLE_WATCHES = 4000;
 
 const recursiveWatchPlatform = (platform) => platform === 'win32' || platform === 'darwin';
 
+// libuv on Windows compares each event's long path with the watched folder's spelling and aborts
+// the whole process when they differ (an 8.3 short name, a junction): watch the canonical one.
+function canonicalDir(dir) {
+  try {
+    return fs.realpathSync.native(dir);
+  } catch {
+    return dir;
+  }
+}
+
 /*
   Which folders to open, and how. Where watches are recursive, a walked tree is watched once from
   its topmost folder; a drive root or a folder with nothing walked below it only for its own names,
@@ -104,7 +114,7 @@ function createFolderWatch({
     // likely cause is the inotify limit) would only log the same failure for each.
     if (!trusted) break;
     try {
-      const watcher = watch(dir, { recursive, persistent: false }, onEvent);
+      const watcher = watch(canonicalDir(dir), { recursive, persistent: false }, onEvent);
       watcher.on('error', (err) => {
         trusted = false;
         log(`[folder-watch] stopped watching ${dir}: ${err.message || err}`);

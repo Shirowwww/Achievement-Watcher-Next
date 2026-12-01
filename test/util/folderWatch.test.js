@@ -98,6 +98,23 @@ test('a folder that cannot be watched, or a watch that fails, never reads as qui
   folders.close();
 });
 
+// libuv compares each event's long path with the watched folder's spelling and aborts the process
+// when they differ (seen on CI, where the temp folder is C:\Users\RUNNER~1).
+test('a folder is watched under its own canonical spelling', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-folder-watch-'));
+  const link = `${root}-link`;
+  try {
+    fs.symlinkSync(root, link, 'junction');
+    const { watch, opened } = fakeWatch();
+    const folders = createFolderWatch({ dirs: [link], watch, onChange: () => {} });
+    assert.equal(opened[0].dir, fs.realpathSync.native(root));
+    folders.close();
+  } finally {
+    fs.rmSync(link, { force: true });
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('no folder to watch is never quiet either', () => {
   const folders = createFolderWatch({ dirs: [], platform: 'win32', watch: fakeWatch().watch, onChange: () => {} });
   assert.equal(folders.isQuiet(), false);
