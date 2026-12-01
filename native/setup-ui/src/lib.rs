@@ -13,6 +13,7 @@
 //!   AwSetupUi::Hide / Close
 //!   AwSetupUi::AppRunning <dir> / CloseApp <dir>   processes started from the installation
 //!                                  folder (no window needed, so silent runs use them too)
+//!   AwSetupUi::FreeFolder <dir>    ends the command shells still working inside that folder
 //!   AwSetupUi::RemoveTree <dir> atomic|best       the uninstaller's fast, measured deletion
 //!   AwSetupUi::Compress <dir>      Windows' own compression on the installed files; pushes the
 //!                                  kilobytes they then take on disk
@@ -263,6 +264,12 @@ fn close_app(call: &Call, _extra: *mut ExtraParameters) {
     call.push(&system::close_app(&dir).to_string());
 }
 
+/// Ends the command shells still working inside the given folder and pushes how many it ended.
+fn free_folder(call: &Call, _extra: *mut ExtraParameters) {
+    let dir = call.pop();
+    call.push(&system::free_folder(&dir).to_string());
+}
+
 nsis_export!(Set, set);
 nsis_export!(Init, init);
 nsis_export!(Show, show);
@@ -273,5 +280,6 @@ nsis_export!(Hide, hide);
 nsis_export!(Close, close);
 nsis_export!(AppRunning, app_running);
 nsis_export!(CloseApp, close_app);
+nsis_export!(FreeFolder, free_folder);
 nsis_export!(RemoveTree, remove_tree);
 nsis_export!(Compress, compress);

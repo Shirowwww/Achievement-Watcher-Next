@@ -1,5 +1,6 @@
 'use strict';
 
+const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 
@@ -61,7 +62,9 @@ function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [
     const child = spawnFn(
       'cmd.exe',
       ['/d', '/c', 'start', '""', '/min', 'powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded],
-      { stdio: 'ignore', windowsHide: true }
+      // Started from a shortcut, AW works in its install folder; a guard left there would make the
+      // old uninstaller's rename of that folder fail, and with it every update.
+      { stdio: 'ignore', windowsHide: true, cwd: os.tmpdir() }
     );
     child.unref();
     return true;

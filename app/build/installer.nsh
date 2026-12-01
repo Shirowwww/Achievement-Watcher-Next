@@ -630,6 +630,15 @@ Var unDeleteAppData   ; uninstaller: also delete the user data
       Quit
     ${endIf}
   ${endIf}
+  ; A shell left working in the folder (3.12.9's relaunch guard is one) would make the previous
+  ; version's uninstaller fail to rename it, and the update give up.
+  ${if} ${isUpdated}
+    AwSetupUi::FreeFolder "$INSTDIR"
+    Pop $0
+    ${if} $0 != "0"
+      DetailPrint "Closed $0 shell(s) working in $INSTDIR"
+    ${endIf}
+  ${endIf}
   Pop $0
   !ifndef BUILD_UNINSTALLER
     !insertmacro customProgressPhase "removing"

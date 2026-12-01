@@ -118,10 +118,19 @@ pub fn close_app(dir: &str) -> usize {
 }
 
 fn processes_in(dir: &str) -> Vec<u32> {
-    if dir.is_empty() {
-        return Vec::new();
-    }
-    let prefix = format!("{}\\", dir.trim_end_matches('\\').to_lowercase());
+    let Some(prefix) = folder_prefix(dir) else { return Vec::new() };
+    all_processes()
+        .into_iter()
+        .filter(|&id| process_path(id).is_some_and(|path| path.to_lowercase().starts_with(&prefix)))
+        .collect()
+}
+
+fn folder_prefix(dir: &str) -> Option<String> {
+    (!dir.is_empty()).then(|| format!("{}\\", dir.trim_end_matches('\\').to_lowercase()))
+}
+
+/// Every process but this one.
+fn all_processes() -> Vec<u32> {
     let own = std::process::id();
     let mut ids = vec![0u32; 4096];
     let mut used = 0u32;
@@ -130,9 +139,156 @@ fn processes_in(dir: &str) -> Vec<u32> {
         return Vec::new();
     }
     ids.truncate(used as usize / 4);
-    ids.into_iter()
-        .filter(|&id| id != own && process_path(id).is_some_and(|path| path.to_lowercase().starts_with(&prefix)))
+    ids.retain(|&id| id != own);
+    ids
+}
+
+/// Shells that can be left working inside the installation folder after the app has gone.
+const SHELLS: [&str; 3] = ["cmd.exe", "powershell.exe", "pwsh.exe"];
+const FREE_ROUNDS: u32 = 3;
+
+/// Ends the command shells whose working folder lies inside `dir` and returns how many it ended.
+/// A process working in a folder keeps that folder open, so the previous version's uninstaller
+/// cannot rename it and the update gives up: 3.12.9's relaunch guard ran from the folder AW was
+/// started in, which a shortcut or the updater makes the installation folder.
+pub fn free_folder(dir: &str) -> usize {
+    let Some(prefix) = folder_prefix(dir) else { return 0 };
+    let mut ended = 0;
+    for _ in 0..FREE_ROUNDS {
+        let sitting = shells_working_in(&prefix);
+        if sitting.is_empty() {
+            break;
+        }
+        for id in sitting {
+            unsafe {
+                if let Ok(handle) = OpenProcess(PROCESS_TERMINATE, false, id) {
+                    if TerminateProcess(handle, 1).is_ok() {
+                        ended += 1;
+                    }
+                    let _ = CloseHandle(handle);
+                }
+            }
+        }
+        std::thread::sleep(CLOSE_WAIT);
+    }
+    ended
+}
+
+fn shells_working_in(prefix: &str) -> Vec<u32> {
+    all_processes()
+        .into_iter()
+        .filter(|&id| {
+            process_path(id).is_some_and(|path| {
+                let name = Path::new(&path).file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+                SHELLS.contains(&name.as_str())
+            })
+        })
+        .filter(|&id| current_dir(id).is_some_and(|cwd| format!("{}\\", cwd.trim_end_matches('\\').to_lowercase()).starts_with(prefix)))
         .collect()
+}
+
+type QueryInformation64 = unsafe extern "system" fn(HANDLE, u32, *mut c_void, u32, *mut u32) -> i32;
+type ReadMemory64 = unsafe extern "system" fn(HANDLE, u64, *mut c_void, u64, *mut u64) -> i32;
+
+/// The working folder of a process, read from its 64-bit process parameters. This plug-in is
+/// 32-bit, so it goes through WOW64's 64-bit entry points; None where they do not exist.
+fn current_dir(id: u32) -> Option<String> {
+    use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+    use windows::Win32::System::Threading::{PROCESS_QUERY_INFORMATION, PROCESS_VM_READ};
+    use windows::core::s;
+    unsafe {
+        let ntdll = GetModuleHandleW(w!("ntdll.dll")).ok()?;
+        let query: QueryInformation64 = std::mem::transmute(GetProcAddress(ntdll, s!("NtWow64QueryInformationProcess64"))?);
+        let read: ReadMemory64 = std::mem::transmute(GetProcAddress(ntdll, s!("NtWow64ReadVirtualMemory64"))?);
+        let handle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, false, id).ok()?;
+        let result = (|| {
+            let read_at = |address: u64, buffer: &mut [u8]| {
+                let mut done = 0u64;
+                read(handle, address, buffer.as_mut_ptr().cast(), buffer.len() as u64, &mut done) == 0 && done == buffer.len() as u64
+            };
+            // PROCESS_BASIC_INFORMATION64: the PEB address follows the exit status and its padding.
+            let mut basic = [0u8; 48];
+            if query(handle, 0, basic.as_mut_ptr().cast(), basic.len() as u32, std::ptr::null_mut()) != 0 {
+                return None;
+            }
+            let peb = u64::from_le_bytes(basic[8..16].try_into().ok()?);
+            let mut pointer = [0u8; 8];
+            read_at(peb + 0x20, &mut pointer).then_some(())?;
+            let parameters = u64::from_le_bytes(pointer);
+            // RTL_USER_PROCESS_PARAMETERS64.CurrentDirectory.DosPath, a UNICODE_STRING64.
+            let mut text = [0u8; 16];
+            read_at(parameters + 0x38, &mut text).then_some(())?;
+            let length = u16::from_le_bytes([text[0], text[1]]) as usize;
+            let buffer = u64::from_le_bytes(text[8..16].try_into().ok()?);
+            if length == 0 || length > 0x8000 {
+                return None;
+            }
+            let mut raw = vec![0u8; length];
+            read_at(buffer, &mut raw).then_some(())?;
+            let units: Vec<u16> = raw.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect();
+            Some(String::from_utf16_lossy(&units))
+        })();
+        let _ = CloseHandle(handle);
+        result
+    }
+}
+
+#[cfg(test)]
+mod free_folder_tests {
+    use super::*;
+    use std::process::{Command, Stdio};
+
+    // A 64-bit shell, like the guard AW starts: this test runs 32-bit, where System32 is redirected.
+    const SHELL64: &str = r"C:\Windows\Sysnative\WindowsPowerShell\v1.0\powershell.exe";
+
+    #[test]
+    fn a_shell_working_in_the_folder_is_found_and_ended_so_the_folder_can_move() {
+        let folder = std::env::temp_dir().join(format!("aw-free-folder-{}", std::process::id()));
+        let inner = folder.join("watchdog");
+        fs::create_dir_all(&inner).unwrap();
+        let mut shell = Command::new(SHELL64)
+            .args(["-NoProfile", "-NonInteractive", "-Command", "Start-Sleep -Seconds 30"])
+            .current_dir(&inner)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        let dir = folder.to_string_lossy().to_string();
+
+        let found = shells_working_in(&folder_prefix(&dir).unwrap());
+        let ended = free_folder(&dir);
+        let _ = shell.wait();
+        let moved = folder.with_extension("moved");
+        let renamed = fs::rename(&folder, &moved).is_ok();
+        let _ = fs::remove_dir_all(if renamed { &moved } else { &folder });
+
+        assert!(found.contains(&shell.id()), "the shell sitting in a subfolder is found");
+        assert!(ended >= 1);
+        assert!(renamed, "once it is gone the folder can be renamed");
+    }
+
+    #[test]
+    fn a_shell_working_elsewhere_is_left_alone() {
+        let folder = std::env::temp_dir().join(format!("aw-free-folder-other-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let mut shell = Command::new(SHELL64)
+            .args(["-NoProfile", "-NonInteractive", "-Command", "Start-Sleep -Seconds 4"])
+            .current_dir(std::env::temp_dir())
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+
+        let ended = free_folder(&folder.to_string_lossy());
+        let still_running = shell.try_wait().unwrap().is_none();
+        let _ = shell.kill();
+        let _ = fs::remove_dir_all(&folder);
+
+        assert_eq!(ended, 0);
+        assert!(still_running);
+    }
 }
 
 fn process_path(id: u32) -> Option<String> {

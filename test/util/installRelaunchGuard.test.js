@@ -44,6 +44,17 @@ test('the guard gets a process of its own through start, hidden, and only on Win
   assert.equal(calls.length, 1);
 });
 
+test('the guard never sits in the install folder the old uninstaller must rename', () => {
+  const calls = [];
+  const spawnFn = (file, args, options) => {
+    calls.push(options);
+    return { unref() {} };
+  };
+  startInstallRelaunchGuard({ installer: INSTALLER, exe: EXE, spawnFn, platform: 'win32' });
+  assert.ok(calls[0].cwd, 'a working directory of its own, not the one AW inherited from its shortcut');
+  assert.ok(!calls[0].cwd.toLowerCase().startsWith(path.win32.dirname(EXE).toLowerCase()));
+});
+
 test('a guard that cannot start never stops the install', () => {
   const spawnFn = () => {
     throw new Error('ENOENT');

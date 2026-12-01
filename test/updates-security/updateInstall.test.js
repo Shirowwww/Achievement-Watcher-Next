@@ -252,6 +252,8 @@ test('the installer finds and closes a running app without starting PowerShell',
   const body = macroBody('customCheckAppRunning');
   assert.match(body, /AwSetupUi::AppRunning "\$INSTDIR"/);
   assert.match(body, /AwSetupUi::CloseApp "\$INSTDIR"/);
+  // On an update, a shell left working in the folder goes too: the old uninstaller renames it.
+  assert.match(body, /\$\{if\} \$\{isUpdated\}\s+AwSetupUi::FreeFolder "\$INSTDIR"/);
   // Scoped to the install folder like the template's CIM query: the Watchdog and native helpers
   // go with the app, a portable copy elsewhere and another account's install do not.
   const system = fs.readFileSync(path.join(appRoot, '..', 'native', 'setup-ui', 'src', 'system.rs'), 'utf8');
@@ -365,7 +367,7 @@ test('the setup window plug-in ships as the 32-bit DLL NSIS loads', () => {
   const header = dll.readUInt32LE(0x3c);
   assert.equal(dll.toString('latin1', header, header + 4), 'PE\0\0');
   assert.equal(dll.readUInt16LE(header + 4), 0x14c, 'electron-builder bundles 32-bit NSIS');
-  for (const name of ['Init', 'Set', 'Show', 'Get', 'Phase', 'Progress', 'AppRunning', 'CloseApp', 'RemoveTree', 'Compress']) {
+  for (const name of ['Init', 'Set', 'Show', 'Get', 'Phase', 'Progress', 'AppRunning', 'CloseApp', 'FreeFolder', 'RemoveTree', 'Compress']) {
     assert.ok(dll.includes(Buffer.from(`${name}\0`, 'latin1')), `AwSetupUi.dll must export ${name}`);
   }
 });
