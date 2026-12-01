@@ -291,6 +291,63 @@ namespace AwNext.Playnite.Tests
             Assert.Contains("{PluginSettings Path=Library.GSRank, Plugin=AwNext}", result);
         }
 
+        // Lines from Solaris 1.3.10, Views/Addons/PlayniteAchievementsGame.xaml and PlayniteAchievementsMain.xaml.
+        private const string SolarisLists =
+            "<ComboBoxEx ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicAchievementsFilterOptions}\"\n" +
+            "    SelectedValue=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicAchievementsFilterKey, Mode=TwoWay}\" />\n" +
+            "<ComboBoxEx ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicCategorySummariesSortDirectionOptions}\"\n" +
+            "    SelectedValue=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicCategorySummariesSortDirectionKey, Mode=TwoWay}\" Visibility=\"Collapsed\" />\n" +
+            "<ComboBoxEx ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicAchievementCategoryLabelFilterOptions}\"\n" +
+            "    SelectedValue=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicAchievementsCategoryLabelFilterKey, Mode=OneWayToSource}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicAchievementsCategoryLabelFilterLabel}\" />\n" +
+            "<ProgressBar Value=\"{PluginSettings Plugin=PlayniteAchievements, Path=ProgressPercentage}\" />\n" +
+            "<CheckBoxEx Command=\"{PluginSettings Plugin=PlayniteAchievements, Path=OpenManageAchievementsWindow}\" />\n" +
+            "<CheckBoxEx Command=\"{PluginSettings Plugin=PlayniteAchievements, Path=SingleGameRefreshCommand}\" />\n" +
+            "<ListView ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicAchievements}\" />\n" +
+            "<ListView ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicCategorySummaries}\" />\n" +
+            "<DataTrigger Binding=\"{PluginSettings Plugin=PlayniteAchievements, Path=IsCompleted}\" Value=\"True\">\n" +
+            "<ComboBoxEx ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicGameSummariesProviderOptions}\"\n" +
+            "    SelectedValue=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicGameSummariesProviderKey, Mode=TwoWay}\" SelectedValuePath=\"Key\" />\n" +
+            "<ComboBoxEx SelectedValue=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicGameSummariesSortDirectionKey, Mode=TwoWay}\" />\n" +
+            "<Button Command=\"{PluginSettings Plugin=PlayniteAchievements, Path=FavoritesRefreshCommand}\" />\n" +
+            "<Button Command=\"{PluginSettings Plugin=PlayniteAchievements, Path=FullRefreshCommand}\" />\n" +
+            "<ListView ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicGameSummaries}\" />\n" +
+            "<ListView ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=CompletedGamesAsc}\" />\n" +
+            "<ListView ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=GameSummariesDesc}\" />\n" +
+            "<ListView x:Name=\"SteamGames\" ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=SteamGames}\" />\n" +
+            "<ListView x:Name=\"FFXIVGames\" ItemsSource=\"{PluginSettings Plugin=PlayniteAchievements, Path=FFXIVGames}\" />\n" +
+            "<TextBlock Text=\"{PluginSettings Plugin=PlayniteAchievements, Path=DynamicGameSummariesProviderLabel}\" />\n";
+
+        [Fact]
+        public void SolarisAchievementWindows_ConvertWithNothingUnsupported()
+        {
+            var result = migration.Rewrite(SolarisLists, out var unsupported);
+
+            Assert.Empty(unsupported);
+            Assert.DoesNotContain("PlayniteAchievements", result);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=DynamicAchievementsFilterKey, Mode=TwoWay}", result);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=DynamicAchievementsCategoryLabelFilterKey, Mode=OneWayToSource}", result);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=Percent}", result);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=SteamGames}", result);
+            Assert.Contains("{PluginSettings Plugin=AwNext, Path=FullRefreshCommand}", result);
+        }
+
+        [Fact]
+        public void SolarisTwoWayKeys_HaveSetters_ForTheThemeToWrite()
+        {
+            var keys = new[]
+            {
+                "DynamicAchievementsFilterKey", "DynamicAchievementsSortKey", "DynamicAchievementsSortDirectionKey", "DynamicAchievementsCategoryLabelFilterKey",
+                "DynamicCategorySummariesFilterKey", "DynamicCategorySummariesSortKey", "DynamicCategorySummariesSortDirectionKey",
+                "DynamicGameSummariesFilterKey", "DynamicGameSummariesSortKey", "DynamicGameSummariesSortDirectionKey", "DynamicGameSummariesProviderKey",
+            };
+
+            foreach (var key in keys)
+            {
+                Assert.True(typeof(ThemeData).GetProperty(key)?.SetMethod?.IsPublic == true, key + " cannot be written by a theme");
+            }
+        }
+
         [Fact]
         public void EveryMappedPath_ExistsOnThemeData_SoNoConvertedBindingIsDead()
         {

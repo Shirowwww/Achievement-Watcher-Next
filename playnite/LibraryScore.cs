@@ -35,6 +35,12 @@ namespace AwNext.Playnite
         /// <summary>Every achievement unlocked: the game's platinum trophy.</summary>
         public bool Completed { get; private set; }
 
+        public int UnlockedCount { get; private set; }
+        public int AchievementCount { get; private set; }
+
+        /// <summary>The newest unlock, in Unix seconds; 0 when no unlock carries a date.</summary>
+        public long LastUnlock { get; private set; }
+
         public RarityCount Of(RarityTier tier) => new RarityCount(unlocked[(int)tier], total[(int)tier]);
 
         /// <summary>Null for a game with no achievement.</summary>
@@ -46,7 +52,13 @@ namespace AwNext.Playnite
                 return null;
             }
 
-            var tally = new GameTally { Completed = list.All(a => a.Unlocked) };
+            var tally = new GameTally
+            {
+                Completed = list.All(a => a.Unlocked),
+                UnlockedCount = list.Count(a => a.Unlocked),
+                AchievementCount = list.Count,
+                LastUnlock = list.Where(a => a.Unlocked).Select(a => a.UnlockedAt).DefaultIfEmpty(0).Max(),
+            };
             foreach (var achievement in list)
             {
                 var tier = Rarity.TierOf(achievement.Rarity);
@@ -63,7 +75,7 @@ namespace AwNext.Playnite
         }
 
         public bool SameAs(GameTally other) =>
-            other != null && Completed == other.Completed && CollectorScore == other.CollectorScore && PrestigeScore == other.PrestigeScore
+            other != null && Completed == other.Completed && LastUnlock == other.LastUnlock && CollectorScore == other.CollectorScore && PrestigeScore == other.PrestigeScore
             && unlocked.SequenceEqual(other.unlocked) && total.SequenceEqual(other.total);
 
         internal static int AddClamped(int a, int b) => (int)Math.Min(int.MaxValue, (long)a + Math.Max(0, b));
@@ -204,5 +216,8 @@ namespace AwNext.Playnite
         }
 
         public LibraryScore Score() => LibraryScore.From(games.Values);
+
+        /// <summary>Every game kept, for the library lists themes draw.</summary>
+        public List<KeyValuePair<Guid, GameTally>> Games() => games.ToList();
     }
 }

@@ -87,7 +87,26 @@ namespace AwNext.Playnite
             ["Is100Percent"] = "Is100Percent",
             ["IsCompleted"] = "IsCompleted",
             ["EnableIntegrationViewItem"] = "EnableIntegrationViewItem",
-        }.Concat(RarityPaths()).Concat(LibraryPaths()).ToDictionary(p => p.Key, p => p.Value);
+        }.Concat(RarityPaths()).Concat(LibraryPaths()).Concat(ListPaths()).ToDictionary(p => p.Key, p => p.Value);
+
+        // Playnite Achievements' lists and their keys, under the same names on ThemeData (ThemeDataLists.cs).
+        private static IEnumerable<KeyValuePair<string, string>> ListPaths()
+        {
+            var keyed = new[] { "DynamicAchievements", "DynamicCategorySummaries", "DynamicGameSummaries" }
+                .SelectMany(list => new[] { "Filter", "Sort", "SortDirection" }
+                    .SelectMany(part => new[] { "Key", "Label", "Options" }.Select(field => list + part + field)))
+                .Concat(new[] { "Key", "Label", "Options" }.Select(field => "DynamicGameSummariesProvider" + field));
+            var names = new[]
+            {
+                "DynamicAchievements", "DynamicAchievementCategoryLabelFilterOptions", "DynamicAchievementsCategoryLabelFilterKey",
+                "DynamicAchievementsCategoryLabelFilterLabel", "DynamicCategorySummaries", "HasCategorySummaries", "DynamicGameSummaries",
+                "GameSummariesDesc", "GameSummariesAsc", "CompletedGamesDesc", "CompletedGamesAsc", "AllGamesWithAchievements",
+                "OpenManageAchievementsWindow", "SingleGameRefreshCommand",
+                "FullRefreshCommand", "InstalledRefreshCommand", "RecentRefreshCommand", "FavoritesRefreshCommand",
+            };
+            var providers = ThemeKeys.Providers.Select(key => key + "Games");
+            return keyed.Concat(names).Concat(providers).Select(name => new KeyValuePair<string, string>(name, name));
+        }
 
         // Playnite Achievements' library-wide names, modern (ModernTheme) then legacy (LegacyData).
         // Local, not a static field: Paths is built first, before a later field would be set.

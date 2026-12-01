@@ -8,7 +8,7 @@ namespace AwNext.Playnite
     /// {PluginSettings Plugin=AwNext, Path=HasData}. The names match those of SuccessStory and of
     /// Playnite Achievements, so a theme that reads either can read AW Next with the plugin name changed.
     /// </summary>
-    public class ThemeData : ObservableObject
+    public partial class ThemeData : ObservableObject
     {
         private bool hasData;
         private int unlocked;
@@ -71,6 +71,7 @@ namespace AwNext.Playnite
             Uncommon = tally?.Of(RarityTier.Uncommon) ?? RarityCount.None;
             Rare = tally?.Of(RarityTier.Rare) ?? RarityCount.None;
             UltraRare = tally?.Of(RarityTier.UltraRare) ?? RarityCount.None;
+            ShowAchievements(all > 0 ? ThemeAchievement.From(game.Achievements) : new List<ThemeAchievement>());
             HasData = all > 0;
         }
     }

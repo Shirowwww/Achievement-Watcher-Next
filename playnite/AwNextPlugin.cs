@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -55,6 +56,7 @@ namespace AwNext.Playnite
                 ElementList = new List<string> { "Achievements", "Progress" }.Concat(SuccessStoryElements.Keys).ToList(),
             });
             AddSettingsSupport(new AddSettingsSupportArgs { SourceName = "AwNext", SettingsRoot = nameof(ThemeData) });
+            WireThemeCommands();
             GameUpdated += game =>
             {
                 if (themeGame != null && game != null && game.Id == themeGame.Id)
@@ -214,7 +216,7 @@ namespace AwNext.Playnite
             var current = client;
             var online = current != null && current.IsOpen;
             var reply = online ? await AskAsync(current, game).ConfigureAwait(false) : await AskOfflineAsync(game).ConfigureAwait(false);
-            if (library.Record(game.Id, game.Hidden, reply))
+            if (library.Record(game.Id, game.Hidden, reply) && Volatile.Read(ref bulkRefreshes) == 0)
             {
                 PublishLibrary();
             }
@@ -251,7 +253,77 @@ namespace AwNext.Playnite
             lock (publishGate)
             {
                 var score = library.Score();
-                Application.Current?.Dispatcher.BeginInvoke(new Action(() => ThemeData.ShowLibrary(score)));
+                var games = library.Games().Select(pair => SummaryOf(pair.Key, pair.Value)).Where(summary => summary != null).ToList();
+                Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    ThemeData.ShowLibrary(score);
+                    ThemeData.ShowLibraryGames(games);
+                }));
+            }
+        }
+
+        // A game removed from Playnite since its answer was kept has no card.
+        private ThemeGameSummary SummaryOf(Guid id, GameTally tally)
+        {
+            var game = PlayniteApi.Database.Games.Get(id);
+            if (game == null)
+            {
+                return null;
+            }
+
+            var facts = new LibraryGame
+            {
+                Id = id,
+                Name = game.Name,
+                SortingName = game.SortingName,
+                Platform = game.Source?.Name,
+                ProviderKey = ThemeKeys.ProviderOf(game.PluginId),
+                CoverImagePath = PictureOf(game.CoverImage) ?? PictureOf(game.Icon),
+                LastPlayed = game.LastActivity,
+                Tally = tally,
+            };
+            return new ThemeGameSummary(facts, new RelayCommand(() => OpenWindow(PlayniteApi.Database.Games.Get(id))));
+        }
+
+        private string PictureOf(string databasePath) =>
+            string.IsNullOrWhiteSpace(databasePath) ? null : PlayniteApi.Database.GetFullFilePath(databasePath);
+
+        private const int RecentGames = 10;
+        private int bulkRefreshes;
+
+        // The commands of the theme views; with no game selected the game ones do nothing.
+        private void WireThemeCommands()
+        {
+            ThemeData.OpenManageAchievementsWindow = new RelayCommand(() => OpenWindow(themeGame));
+            ThemeData.SingleGameRefreshCommand = new RelayCommand(() => _ = themeGame == null ? Task.CompletedTask : FillThemeAsync(themeGame));
+            ThemeData.FullRefreshCommand = new RelayCommand(() => _ = RefreshLibraryAsync(games => games));
+            ThemeData.InstalledRefreshCommand = new RelayCommand(() => _ = RefreshLibraryAsync(games => games.Where(g => g.IsInstalled)));
+            ThemeData.FavoritesRefreshCommand = new RelayCommand(() => _ = RefreshLibraryAsync(games => games.Where(g => g.Favorite)));
+            ThemeData.RecentRefreshCommand = new RelayCommand(() => _ = RefreshLibraryAsync(games =>
+                games.Where(g => g.LastActivity.HasValue).OrderByDescending(g => g.LastActivity).Take(RecentGames)));
+        }
+
+        // One game at a time so a full refresh never floods AW Next's feed, and the library is
+        // published once at the end rather than rebuilt after every game.
+        private async Task RefreshLibraryAsync(Func<IEnumerable<Game>, IEnumerable<Game>> pick)
+        {
+            var games = pick(PlayniteApi.Database.Games.Where(g => !g.Hidden)).ToList();
+            Interlocked.Increment(ref bulkRefreshes);
+            try
+            {
+                foreach (var game in games)
+                {
+                    await AskSharedAsync(game).ConfigureAwait(false);
+                }
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "AW Next could not be asked again about the library");
+            }
+            finally
+            {
+                Interlocked.Decrement(ref bulkRefreshes);
+                PublishLibrary();
             }
         }
 
@@ -276,6 +348,9 @@ namespace AwNext.Playnite
             if (ThemeData.IsCurrent(asked))
             {
                 ThemeData.Show(answer.Reply);
+                var shown = ThemeData.GameAchievements;
+                var login = settings.Settings.Login;
+                _ = ThemeAchievement.LoadIconsAsync(shown, () => ReferenceEquals(shown, ThemeData.GameAchievements), async url => await IconLoader.LoadAsync(url, login).ConfigureAwait(false));
             }
         }
 
