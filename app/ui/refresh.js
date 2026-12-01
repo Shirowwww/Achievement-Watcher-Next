@@ -16,7 +16,13 @@
 })(window.jQuery, window, document);
 
 function resetUI() {
-  if ($('#achievement').is(':visible')) $('#btn-previous').trigger('click');
+  // The game page stays up through the scan and is painted again from the new data at its end;
+  // without a game on it (already leaving), it is closed as before.
+  if ($('#achievement').is(':visible')) {
+    const open = $('#achievement .wrapper > .header').attr('data-appid');
+    if (open && window.keepGamePageOpen) window.keepGamePageOpen(open);
+    else $('#btn-previous').trigger('click');
+  }
   $('#settings').hide();
   $('#game-config').hide();
   $('#game-list ul').empty();

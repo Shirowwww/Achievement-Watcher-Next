@@ -183,12 +183,40 @@ function achievementStorageKey(root, part) {
   return 'sortAch_' + root.attr('id') + '_' + part;
 }
 
-// The sections folded this session, by game, list and group: "<appid>|<list id>|<group index>".
-const foldedGroups = new Set();
+// The folded sections stay in localStorage (util/foldState.js), so they are still folded after a restart.
+// Without require (the sort test page has none) the folds last the session only.
+const foldState = (() => {
+  try {
+    return require('../util/foldState.js');
+  } catch {
+    return { STORAGE_KEY: '', parse: () => new Set(), serialize: () => '[]', groupKey: (...parts) => parts.join('|') };
+  }
+})();
+const foldedGroups = (() => {
+  try {
+    return foldState.parse(localStorage.getItem(foldState.STORAGE_KEY));
+  } catch {
+    return new Set();
+  }
+})();
 const UNFOLD_MS = 240;
 
+function setFolded(key, folded) {
+  if (folded) foldedGroups.add(key);
+  else foldedGroups.delete(key);
+  try {
+    localStorage.setItem(foldState.STORAGE_KEY, foldState.serialize(foldedGroups));
+  } catch {
+    /* a locked profile: the fold then lasts this session only */
+  }
+}
+window.awFoldState = { has: (key) => foldedGroups.has(key), set: setFolded, listKey: (id) => (foldState.listKey ? foldState.listKey(id) : `list|${id}`) };
+
+// A group is named by its DLC name, not its position, so a list that reorders keeps its folds.
 function foldKey(root, at) {
-  return `${$('#achievement .wrapper > .header').attr('data-appid')}|${root.attr('id')}|${at}`;
+  const head = (window.achievementGroupHeads || [])[Number(at)];
+  const group = head && typeof head.key === 'string' ? head.key : at;
+  return foldState.groupKey($('#achievement .wrapper > .header').attr('data-appid'), root.attr('id'), group);
 }
 
 // The rows a section holds; pinned rows sit above every section and never fold.
@@ -212,8 +240,7 @@ function toggleAchievementGroup(head) {
   const root = head.closest('.achievement-list');
   const key = foldKey(root, head.attr('data-group'));
   const folded = !foldedGroups.has(key);
-  if (folded) foldedGroups.add(key);
-  else foldedGroups.delete(key);
+  setFolded(key, folded);
   paintFold(root, head, folded);
   if (folded) return;
   const rows = groupRows(root, head.attr('data-group')).addClass('is-unfolding');

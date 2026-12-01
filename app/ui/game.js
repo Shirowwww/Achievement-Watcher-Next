@@ -248,9 +248,11 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
 
     // Filter the unlocked/locked achievement rows by title or (visible) description. Hidden-masked
     // descriptions are matched on their displayed label only, so spoilers don't leak through search.
-    $('#achievement-search-input').on('input', function () {
+    // The rows are rebuilt whenever the page repaints (a manual unlock, a refresh), so app.js calls
+    // this again after each build and the typed text keeps filtering.
+    const applyAchievementSearch = () => {
       const { stripTags } = require('../util/stripTags.js');
-      const filter = stripTags(String($(this).val() || ''))
+      const filter = stripTags(String($('#achievement-search-input').val() || ''))
         .trim()
         .toUpperCase();
       $('#achievement .achievement-list ul > li').each(function () {
@@ -260,7 +262,9 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
         elem.toggleClass('search-hidden', filter !== '' && !title.includes(filter) && !desc.includes(filter));
       });
       scheduleRareGlowRefresh();
-    });
+    };
+    window.applyAchievementSearch = applyAchievementSearch;
+    $('#achievement-search-input').on('input', applyAchievementSearch);
 
     // Mouse side-button navigation (app-wide): Back (4) closes Settings first - it overlays
     // everything - then the game detail view; Forward (5) reopens the game closed with Back.
@@ -589,6 +593,15 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       });
     });
 
+    // The unlocked and locked lists remember being folded across restarts, like the DLC sections.
+    const listFoldKey = (list) => window.awFoldState.listKey(list.attr('id'));
+    $('#achievement .achievement-list').each(function () {
+      const list = $(this);
+      if (!window.awFoldState?.has(listFoldKey(list))) return;
+      list.removeClass('active').children('ul').hide();
+      list.find('.header .toggle').attr('aria-expanded', 'false');
+    });
+
     $('#achievement .achievement-list .header .toggle').click(function () {
       let self = $(this);
       self.css('pointer-events', 'none');
@@ -605,6 +618,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
         elem.addClass('active');
       }
       self.attr('aria-expanded', String(elem.hasClass('active')));
+      window.awFoldState?.set(window.awFoldState.listKey(elem.attr('id')), !elem.hasClass('active'));
       setTimeout(() => {
         self.css('pointer-events', 'initial');
         // Folding a section moves everything below it, so re-pick the halos once it has settled.

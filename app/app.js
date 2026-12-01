@@ -4805,6 +4805,29 @@ function takeAchievementFocus(appid) {
   return focus && focus.appid === String(appid) ? focus.name : '';
 }
 
+// The game whose page a library refresh must leave open (ui/refresh.js asks, the scan's end answers).
+let gamePageToKeep = null;
+
+function keepGamePageOpen(appid) {
+  gamePageToKeep = appid ? String(appid) : null;
+}
+window.keepGamePageOpen = keepGamePageOpen;
+
+// The scan rebuilt every tile, so the page is painted again from the new data, in place: the
+// scroll position, the sort and the search text stay. A game the scan no longer finds closes the page.
+function reopenKeptGamePage() {
+  const appid = gamePageToKeep;
+  gamePageToKeep = null;
+  if (appid === null) return;
+  const box = $('#game-list .game-box')
+    .filter(function () {
+      return String(this.dataset.appid) === appid;
+    })
+    .first();
+  if (box.length) app.onGameBoxClick(box, gameList);
+  else $('#btn-previous').trigger('click');
+}
+
 // A tile's trophy button opens its game on the achievements list rather than the overview (#183).
 // Consumed by the next game page render, like the focus above.
 let pendingListOpen = null;
@@ -8632,6 +8655,7 @@ var app = {
         $('#sort-box').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
         $('#search-bar').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
         $('title-bar')[0].inSettings = false;
+        reopenKeptGamePage();
       });
     self.listLoadPromise = listLoadPromise;
     return listLoadPromise;
@@ -8815,7 +8839,7 @@ var app = {
       const groups = achievementGroups.achievementGroups(game.achievement.list, categoryOf);
       const groupIndex = achievementGroups.hasDlc(groups) ? new Map(groups.map((group, index) => [group.key, index])) : null;
       window.achievementGroupHeads = groupIndex
-        ? groups.map((group) => ({ label: group.key || t('ach-group-base', 'Base game', 'Jeu de base'), unlocked: group.unlocked, total: group.total }))
+        ? groups.map((group) => ({ key: group.key, label: group.key || t('ach-group-base', 'Base game', 'Jeu de base'), unlocked: group.unlocked, total: group.total }))
         : [];
       // What Steam no longer lists (parser/achievements.js keeps it apart): greyed below the others.
       const removedList = Array.isArray(game.achievement.removed) ? game.achievement.removed : [];
@@ -9005,6 +9029,7 @@ var app = {
       });
 
       restoreAchievementSorts();
+      window.applyAchievementSearch?.();
 
       let count_unlocked = game.achievement.list.filter(
         (elem) => elem.Achieved
