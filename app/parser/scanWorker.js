@@ -93,6 +93,7 @@ const methods = {
     return { ...found, diagnostics: { durationMs: Date.now() - started, heapUsedMiB: mib(heapUsed), rssMiB: mib(rss) } };
   },
   detectInstalledAppids: (id, option) => parser().detectInstalledAppids(option),
+  detectRegistryAppids: (id, option) => parser().detectRegistryAppids(option),
   discoveryInputsUnchanged: () => parser().discoveryInputsUnchanged(),
   scanInputsUnchanged: (id, fingerprint) => parser().scanInputsUnchanged(fingerprint),
   restoreScanFingerprint: (id, fingerprint) => parser().restoreScanFingerprint(fingerprint),

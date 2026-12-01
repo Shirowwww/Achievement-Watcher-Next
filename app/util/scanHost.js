@@ -310,6 +310,8 @@ function createScanHost({
       if (Array.isArray(dirs) && dirs.length > 0) discoverDirs = dirs;
       return ids;
     },
+    // Walks no folder and leaves the folder baseline above alone (achievements.detectRegistryAppids).
+    detectRegistryAppids: (option) => withFallback('detectRegistryAppids', [option], (parser) => parser.detectRegistryAppids(option)),
     discoveryInputsUnchanged: () => {
       // The folders a new host would be handed, in the order it would take them.
       if (checkFoldersWithoutHost && !child) return dirFingerprint.matchesAsync(discoverDirs || (fingerprint && fingerprint.dirs));

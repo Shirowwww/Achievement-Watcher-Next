@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseIni, readIniSectionValues } = require(path.join(__dirname, '..', 'util', 'emuIni.js'));
 const pe = require(path.join(__dirname, '..', 'util', 'pe.js'));
+const dirCache = require(path.join(__dirname, '..', 'util', 'dirCache.js'));
 
 // Every repair() keeps its backups here; the loader search never descends into them.
 const BACKUP_DIR_NAME = '.aw-backups';
@@ -87,14 +88,12 @@ function detectEmulator(gameDir) {
   const result = { type: 'none', dll: [] };
   if (!gameDir || !fs.existsSync(gameDir)) return result;
 
+  // Through the scan's listing memo: discovery asks this of every install right after the Goldberg
+  // walk listed the same tree, which on hard drives was a second walk of each game (#244).
   const findDll = (dir, depth) => {
     if (depth > 4) return;
-    let entries;
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      return;
-    }
+    const entries = dirCache.readdir(dir, { track: false });
+    if (!entries) return;
     for (const e of entries) {
       const lower = e.name.toLowerCase();
       if (e.isDirectory()) {

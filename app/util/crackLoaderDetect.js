@@ -10,6 +10,7 @@ const unrealLayout = require('./unrealLayout.js');
 const unityLayout = require('./unityLayout.js');
 const pe = require('./pe.js');
 const dirCache = require('./dirCache.js');
+const { pathKey } = require('./winHosts.js');
 const { canonicalSteamAppid } = require('./steamAppid.js');
 
 /*
@@ -447,8 +448,44 @@ function coldClientSubfolder(gameDir, dirents, engineDirs) {
   return null;
 }
 
+/*
+  One scan asks the same folder for its crack loader up to four times (discovery, the game's load,
+  its emulator check), and a folder with none costs a walk of up to 400 subfolders each time: tens
+  of thousands of reads per scan on a library of hard drives (#244). While a scan holds this memo,
+  its own asks (`scanMemo: true`) search each folder once. Every other ask reads the disk, memo or
+  not: a repair checking the folder it just wrote, or a window sharing the process with the scan.
+*/
+let scanMemoDepth = 0;
+let scanMemo = null;
+
+function withScanMemo(fn) {
+  if (scanMemoDepth === 0) scanMemo = new Map();
+  scanMemoDepth += 1;
+  const release = () => {
+    scanMemoDepth -= 1;
+    if (scanMemoDepth === 0) scanMemo = null;
+  };
+  let result;
+  try {
+    result = fn();
+  } catch (err) {
+    release();
+    throw err;
+  }
+  if (result && typeof result.then === 'function') return Promise.resolve(result).finally(release);
+  release();
+  return result;
+}
+
 // `subfolders: false` for a caller that walks the tree itself and visits each subfolder anyway.
-function detectWorkingCrackLoader(gameDir, { subfolders = true } = {}) {
+function detectWorkingCrackLoader(gameDir, options = {}) {
+  if (!scanMemo || !gameDir || options.scanMemo !== true) return searchWorkingCrackLoader(gameDir, options);
+  const key = `${options.subfolders === false ? 'root' : 'tree'}|${pathKey(path.resolve(gameDir))}`;
+  if (!scanMemo.has(key)) scanMemo.set(key, searchWorkingCrackLoader(gameDir, options));
+  return scanMemo.get(key);
+}
+
+function searchWorkingCrackLoader(gameDir, { subfolders = true } = {}) {
   if (!gameDir) return null;
   let dirents;
   try {
@@ -545,4 +582,4 @@ function runsAsSpacewar(dirs) {
   return false;
 }
 
-module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, detectWorkingCrackLoader, hasWorkingCrackLoader, servesOnlinePlay, disableLoaderMarkers, replaceableCrackFiles, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };
+module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, detectWorkingCrackLoader, withScanMemo, hasWorkingCrackLoader, servesOnlinePlay, disableLoaderMarkers, replaceableCrackFiles, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };

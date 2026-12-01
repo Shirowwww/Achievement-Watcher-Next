@@ -59,6 +59,17 @@ renamed in 3.9.0 and the history is kept under one file.
   saves in a folder of its own, `%LOCALAPPDATA%\ForzaReImagined` unless you picked another, and AW
   Next only looked in Documents. It now finds that folder on its own, wherever you moved it.
 
+### Performance
+
+- **Hard drives stay quiet between scans (#244).** Every 15 minutes with the window open, and every
+  hour from the tray, AW Next walked through every game folder again to spot new installs, even
+  when nothing on disk had changed. Once it has checked that no folder moved, it now only reads
+  the launchers' own records (Steam, GOG, Ubisoft, Epic, EA, Xbox) for a new game: 75 folder reads
+  instead of 4,232 on a test library.
+- **Full scans read each game folder less often.** A scan asked the same game folder several times
+  whether a crack loader was in it, each time walking up to 400 of its subfolders, and searched for
+  the Ubisoft loader through folders it had just listed. It now asks once per scan.
+
 ## 3.12.9 - 2026-11-30
 
 ### Added

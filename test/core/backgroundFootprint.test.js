@@ -84,6 +84,26 @@ test('the background new-game poll checks the cheap fingerprint before walking f
   assert.match(scan, /newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0/, 'a full pass still runs periodically');
 });
 
+test('with no folder moved, the periodic pass reads only the launcher databases and compares with its own last pass', () => {
+  // The walk of every game folder every 15 minutes was what a library on hard drives heard (#244).
+  const scan = appJs.slice(appJs.indexOf('async function runNewGameScan'), appJs.indexOf('function forgetScanCaches'));
+  assert.match(scan, /if \(await scanHost\.discoveryInputsUnchanged\(\)\) \{\s*if \(newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0\)[\s\S]*?return;\s*\}\s*await checkLauncherDatabases\(\);\s*return;/);
+  const check = appJs.slice(appJs.indexOf('async function checkLauncherDatabases'), appJs.indexOf('async function runNewGameScan'));
+  assert.match(check, /scanHost\.detectRegistryAppids\(app\.config\)/);
+  assert.match(check, /if \(previous === null\) return;/, 'its first pass is a baseline');
+  assert.match(check, /!previous\.has\(id\) && !\(knownDiscoveredAppids && knownDiscoveredAppids\.has\(id\)\)/, 'compared with its own pass and the known games');
+  // Taken with every other baseline, so a launcher install right after a scan is not missed.
+  assert.match(appJs, /function seedNewGameScanBaseline\(renderedList\) \{[\s\S]*?seedLauncherDatabaseBaseline\(\)/);
+  assert.match(appJs, /knownDiscoveredAppids = new Set\(knownEntry\.discoveredAppids\);\s*seedLauncherDatabaseBaseline\(\);/);
+
+  assert.match(initJs, /getScanHost\(\)\.detectRegistryAppids\(configJS\)/);
+  assert.match(initJs, /bgKnownRegistryAppids/);
+  const worker = fs.readFileSync(path.join(__dirname, '../../app/parser/scanWorker.js'), 'utf8');
+  assert.match(worker, /detectRegistryAppids: \(id, option\) => parser\(\)\.detectRegistryAppids\(option\)/);
+  const host = fs.readFileSync(path.join(__dirname, '../../app/util/scanHost.js'), 'utf8');
+  assert.match(host, /withFallback\('detectRegistryAppids'/);
+});
+
 test('the main-process background scan applies the same suppression', () => {
   // Releasing the window hands polling back to this fallback for most of a session, so the loop
   // would simply move here otherwise.

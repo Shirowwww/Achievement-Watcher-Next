@@ -2225,7 +2225,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
 
       // A steam_settings folder a repack left beside OnlineFix made this a GBE game reading an empty
       // GSE folder, while the Friend's Pass sends every unlock and counter to the Steam client.
-      if (g.gameDir && crackLoaderDetect.leavesStatsToSteam(crackLoaderDetect.detectWorkingCrackLoader(g.gameDir))) {
+      if (g.gameDir && crackLoaderDetect.leavesStatsToSteam(crackLoaderDetect.detectWorkingCrackLoader(g.gameDir, { scanMemo: true }))) {
         const steamRecord = await steam.steamStatsRecord(appid);
         if (steamRecord) {
           const existing = byAppid.get(appid);
@@ -2270,7 +2270,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
             // Not launched yet, so there is no save to name the group from. It is still not a GBE
             // install, and labelling it one is what every later diagnosis keys off. A scene loader
             // also names the folder it will write to.
-            const loader = crackLoaderDetect.detectWorkingCrackLoader(g.gameDir);
+            const loader = crackLoaderDetect.detectWorkingCrackLoader(g.gameDir, { scanMemo: true });
             const pending = loader && userDir.sceneSaveFallback(loader.dir, appid);
             if (pending) savePath = pending.path;
             if (loader) saveSource = pending ? pending.source : 'Steam-emulator';
@@ -2738,7 +2738,8 @@ async function discover(source, steamAccFilter, scope = null) {
   });
 }
 
-async function discoverInScope(source, steamAccFilter, scope) {
+// walkFolders false: the registry pass of detectRegistryAppids, which lists no game folder.
+async function discoverInScope(source, steamAccFilter, scope, { walkFolders = true } = {}) {
   let data = [];
   // Dev timings: each mark closes the phase above it (see util/perfTrace.js).
   let phaseStart = Date.now();
@@ -2753,7 +2754,9 @@ async function discoverInScope(source, steamAccFilter, scope) {
   const runeUplayFolders = [];
   try {
     const configuredDirs = await userDir.get();
-    const userDirs = scope ? scanScope.filterSelectedDirectories(configuredDirs, scope.userDirs, (dir) => dir.path) : configuredDirs;
+    let userDirs = configuredDirs;
+    if (!walkFolders) userDirs = [];
+    else if (scope) userDirs = scanScope.filterSelectedDirectories(configuredDirs, scope.userDirs, (dir) => dir.path);
     // No PS5 game lives inside a recompiled or ported game's install, wherever it is watched from.
     const kytyOptions = kytyps5.excludingOtherSources(() => configuredDirs.map((dir) => dir.path));
     for (let dir of userDirs) {
@@ -2775,7 +2778,7 @@ async function discoverInScope(source, steamAccFilter, scope) {
       if (appidRoot) additionalSearch.push(dir.path);
       data = data.concat(games.filter((g) => !['ps4recomp', 'ps3recomp', 'ps5recomp'].includes(g.data?.type) || !data.some((known) => known.appid === g.appid)));
     }
-    const libraryPorts = entriesNotIn(data, await libraryPortGames(source, configuredDirs.map((dir) => dir.path), scope));
+    const libraryPorts = walkFolders ? entriesNotIn(data, await libraryPortGames(source, configuredDirs.map((dir) => dir.path), scope)) : [];
     if (libraryPorts.length > 0) debug.log(`-> recompiled ports in game libraries added (${libraryPorts.length})`);
     data = data.concat(libraryPorts);
   } catch (err) {
@@ -3254,7 +3257,7 @@ async function discoverInScope(source, steamAccFilter, scope) {
 
   //Installed Goldberg/GBE games never launched yet (no %APPDATA% save folder). Runs last so it can
   //dedupe against every other source by appid.
-  if (source.steamEmu) {
+  if (source.steamEmu && walkFolders) {
     try {
       data = data.concat(await scanInstalledGoldbergGames(data, scope));
     } catch (err) {
@@ -4219,7 +4222,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     // own Steam emulation and never reads a Goldberg steam_settings folder; writing GSE configs
     // beside it produced inert files Game Health then reported as a missing achievement list (seen
     // on ZOMBI, whose achievements come from ALI213 entirely).
-    const foreignCrackLoader = resolvedGameDir ? crackLoaderDetect.detectWorkingCrackLoader(resolvedGameDir) : null;
+    const foreignCrackLoader = resolvedGameDir ? crackLoaderDetect.detectWorkingCrackLoader(resolvedGameDir, { scanMemo: true }) : null;
     if (foreignCrackLoader && appid.data && appid.data.steamSettings && option.emulator && option.emulator.autoApplyNewGames !== false) {
       removeInertGoldbergSettings(appid.data.steamSettings, appid.appid, foreignCrackLoader.name);
     }
@@ -5189,10 +5192,27 @@ module.exports.forgetInstallScanCache = () => {
 // decide whether a full refresh (which re-seeds the watchdog gameIndex) is worth running.
 module.exports.detectInstalledAppids = async (option) => {
   try {
-    const list = await discoverWithCache(option, option.steam.main);
+    const list = await crackLoaderDetect.withScanMemo(() => discoverWithCache(option, option.steam.main));
     return list.map((g) => String(g.appid));
   } catch (err) {
     debug.error(`detectInstalledAppids failed => ${err}`);
+    return [];
+  }
+};
+
+/*
+  The periodic pass of the background poll once the folders the last full discovery read are proven
+  unchanged: only the launcher databases, the registry and the account libraries can still hold a
+  new game, so no game folder is walked (on hard drives that walk was heard every 15 minutes, #244)
+  and the full pass's caches and baseline stay as they were. Its appids are only comparable with an
+  earlier pass of its own: without the folder sources some games group under other ids.
+*/
+module.exports.detectRegistryAppids = async (option) => {
+  try {
+    const list = await dirCache.withScope(() => discoverInScope(option.achievement_source, option.steam.main, null, { walkFolders: false }));
+    return list.map((g) => String(g.appid));
+  } catch (err) {
+    debug.error(`detectRegistryAppids failed => ${err}`);
     return [];
   }
 };
@@ -5383,7 +5403,10 @@ module.exports.reloadGames = async (option, records, onGame = () => {}) => {
   return games;
 };
 
-module.exports.makeList = async (option, callbackProgress, onGame = () => {}) => {
+// A whole scan shares one crack-loader answer per folder (crackLoaderDetect.withScanMemo, #244).
+module.exports.makeList = (option, callbackProgress, onGame) => crackLoaderDetect.withScanMemo(() => makeListInScan(option, callbackProgress, onGame));
+
+const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
   try {
     debug.log('Scanning for games ...');
     _emuCache = new Map();

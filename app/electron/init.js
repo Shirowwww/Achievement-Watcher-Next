@@ -3339,6 +3339,8 @@ ipcMain.handle('watchdog-reload-playtime-index', () => {
 let bgAutoFixTimer = null;
 let bgAutoFixInFlight = false;
 let bgKnownAppids = null; // baseline of discovered appids; null until the first full pass seeds it
+// The same for the launcher-database pass, which only compares with itself (detectRegistryAppids).
+let bgKnownRegistryAppids = null;
 // Mirror of the renderer's unrenderable-appid memory (see seedNewGameScanBaseline in app.js): an
 // appid discovery keeps finding but makeList never returns must not re-trigger a scan every poll.
 const BG_UNRENDERABLE_MISS_LIMIT = 2;
@@ -3377,6 +3379,29 @@ function notifyEmulatorFixed(game) {
   }
 }
 
+/*
+  The installs this tick finds that no earlier pass knew. Stats the folders the last scan read first;
+  with none moved, a full tick reads only the launcher databases and the registry, never the game
+  folders, which a library on hard drives used to hear every hour (#244).
+*/
+async function backgroundNewInstalls() {
+  const host = getScanHost();
+  const isNew = (id, known) => !known.has(id) && (bgUnrenderableAppids.get(id) || 0) < BG_UNRENDERABLE_MISS_LIMIT;
+  bgAutoFixTicks += 1;
+  if (await host.discoveryInputsUnchanged()) {
+    if (bgAutoFixTicks % BG_AUTOFIX_FULL_EVERY_TICKS !== 0) return [];
+    const found = (await host.detectRegistryAppids(configJS)).map(String);
+    const previous = bgKnownRegistryAppids;
+    bgKnownRegistryAppids = new Set(found);
+    if (previous === null) return [];
+    return found.filter((id) => !previous.has(id) && isNew(id, bgKnownAppids));
+  }
+  const discovered = (await host.detectInstalledAppids(configJS)).map(String);
+  const fresh = discovered.filter((id) => isNew(id, bgKnownAppids));
+  bgKnownAppids = new Set(discovered);
+  return fresh;
+}
+
 async function runBackgroundAutoFix(reason) {
   if (MainWin) return; // window open → the renderer's own new-game scan handles fixes
   // Not while playing: this is the heaviest background task (achievement engine + every fourth tick
@@ -3403,15 +3428,8 @@ async function runBackgroundAutoFix(reason) {
     // Once a baseline exists, do a cheap discovery-only poll first and run the heavier full scan only
     // when a genuinely new install appears (mirrors the renderer's runNewGameScan).
     if (bgKnownAppids !== null) {
-      // Same cheap pre-check as the renderer's poll: stat the folders the last scan read instead of
-      // walking them again. A full pass still runs every few hours for the database/registry sources.
-      bgAutoFixTicks += 1;
-      if (bgAutoFixTicks % BG_AUTOFIX_FULL_EVERY_TICKS !== 0 && (await getScanHost().discoveryInputsUnchanged())) return;
-      const discovered = await getScanHost().detectInstalledAppids(configJS);
-      const fresh = discovered.filter(
-        (id) => !bgKnownAppids.has(String(id)) && (bgUnrenderableAppids.get(String(id)) || 0) < BG_UNRENDERABLE_MISS_LIMIT
-      );
-      bgKnownAppids = new Set(discovered.map(String));
+      // Same cheap pre-check as the renderer's poll (backgroundNewInstalls).
+      const fresh = await backgroundNewInstalls();
       if (fresh.length === 0) return;
       debug.log(`[bg-autofix] ${fresh.length} new install(s) detected: ${fresh.join(', ')}`);
     }
@@ -3425,6 +3443,11 @@ async function runBackgroundAutoFix(reason) {
       bgKnownAppids = new Set(all.map(String));
       recordBackgroundScanMisses(all, scanned);
     } catch {}
+    try {
+      bgKnownRegistryAppids = new Set((await getScanHost().detectRegistryAppids(configJS)).map(String));
+    } catch (err) {
+      debug.log(`[bg-autofix] launcher database baseline failed: ${err.message || err}`);
+    }
     debug.log(`[bg-autofix] done - background emulator setup (if any) will toast on completion`);
   } catch (err) {
     debug.log(`[bg-autofix] failed: ${err.message || err}`);

@@ -1485,7 +1485,36 @@ function seedNewGameScanBaseline(renderedList) {
         else unrenderableAppids.set(id, (unrenderableAppids.get(id) || 0) + 1);
       }
     })
+    .then(() => seedLauncherDatabaseBaseline())
     .catch((err) => debug.log(`[new-game-scan] baseline failed: ${err}`));
+}
+
+/*
+  Every few ticks with no folder moved: a game installed by Steam, GOG, Ubisoft, EA, Epic or Xbox
+  shows only in their databases or the registry, so those alone are read again, never the game
+  folders (#244). Compared with the last such pass, not with a full discovery, which groups some
+  games under other ids; its baseline is taken whenever the full one is.
+*/
+let knownRegistryAppids = null;
+
+function seedLauncherDatabaseBaseline() {
+  return scanHost
+    .detectRegistryAppids(app.config)
+    .then((ids) => {
+      knownRegistryAppids = new Set(ids.map(String));
+    })
+    .catch((err) => debug.log(`[new-game-scan] launcher database baseline failed: ${err}`));
+}
+
+async function checkLauncherDatabases() {
+  const found = (await scanHost.detectRegistryAppids(app.config)).map(String);
+  const previous = knownRegistryAppids;
+  knownRegistryAppids = new Set(found);
+  if (previous === null) return;
+  const fresh = found.filter((id) => !previous.has(id) && !(knownDiscoveredAppids && knownDiscoveredAppids.has(id)) && !isPersistentlyUnrenderable(id));
+  if (fresh.length === 0) return;
+  debug.log(`[new-game-scan] ${fresh.length} new game(s) in a launcher database (${fresh.join(', ')}) - refreshing library`);
+  app.onStart();
 }
 
 // One detection tick: cheap discover, diff against the last discovery, full refresh only on a new one.
@@ -1496,15 +1525,17 @@ async function runNewGameScan() {
   scanInFlight = true;
   try {
     newGameScanTicks += 1;
-    if (newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0) {
-      const checkStartedAt = performance.now();
-      if (await scanHost.discoveryInputsUnchanged()) {
+    const checkStartedAt = performance.now();
+    if (await scanHost.discoveryInputsUnchanged()) {
+      if (newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0) {
         if (isDev)
           debug.log(
             `[new-game-scan] nothing changed in the folders the last scan read (${(performance.now() - checkStartedAt).toFixed(0)}ms) - skipping this tick`
           );
         return;
       }
+      await checkLauncherDatabases();
+      return;
     }
     const discovered = (await scanHost.detectInstalledAppids(app.config)).map(String);
     const previous = knownDiscoveredAppids;
@@ -5839,6 +5870,7 @@ var app = {
         if (reuseLibrary && Array.isArray(knownEntry.discoveredAppids) && knownEntry.discoveredAppids.length > 0) {
           // No discovery ran this time, so take the baseline the scan that built this library left.
           knownDiscoveredAppids = new Set(knownEntry.discoveredAppids);
+          seedLauncherDatabaseBaseline();
         } else {
           seedNewGameScanBaseline(list);
         }

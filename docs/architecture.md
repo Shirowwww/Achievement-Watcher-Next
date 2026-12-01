@@ -138,8 +138,11 @@ path to the first frame. Four rules bound its cost:
   passes keeps a background process mistaken for a game from suspending it silently.
 - **Prove the disk is unchanged before walking it again.** The new-install poll compares the
   timestamps of the folders the last discovery read (`app/util/dirFingerprint.js`) and skips the pass
-  when none moved. Database and registry sources are invisible to it, so a full pass still runs on a
-  slower cadence.
+  when none moved. Database and registry sources are invisible to it, so on a slower cadence a pass
+  reads those sources alone (`detectRegistryAppids`), walks no game folder, and compares with its
+  own previous pass. The full walk only runs once a folder moved.
+- **Ask each folder once per scan.** A scan asks the same game folder for its crack loader several
+  times; `crackLoaderDetect.withScanMemo` answers each folder once for the length of a scan.
 - **Retry one game, not the library.** A game whose description never arrived is stored with the
   discovery record it was found from. When the stored library is reused, only those games load
   again, in the scan host (`reloadGames`), instead of a full scan on every opening.
