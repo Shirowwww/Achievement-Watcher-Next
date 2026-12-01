@@ -30,3 +30,9 @@ test('a library refresh keeps the open game page and paints it again when the sc
   assert.match(refresh, /window\.keepGamePageOpen\(open\)/);
   assert.match(renderer, /reopenKeptGamePage\(\);\s*\}\);\s*self\.listLoadPromise/);
 });
+
+test('a library refresh keeps the typed library search and filters the new tiles by it', () => {
+  const renderer = read('app.js');
+  assert.doesNotMatch(renderer, /\$\('#search-bar input\[type=search\]'\)\.val\(''\)/, 'a load no longer empties the search');
+  assert.match(renderer, /\$\('#search-bar input\[type=search\]'\)\.trigger\('keyup'\);\s*reopenKeptGamePage\(\);/);
+});

@@ -5474,8 +5474,6 @@ var app = {
 
     renderProfileStats(calculateLibraryStats([]));
 
-    $('#search-bar input[type=search]').val('').change().blur();
-
     // Keep the profile summary in sync with the streamed list and active installed-only filter.
     sortOptions(); // reflect persisted sort state on the sort-box during load (real sort runs once at the end)
     $('#user-info').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
@@ -8753,6 +8751,8 @@ var app = {
         $('#sort-box').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
         $('#search-bar').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
         $('title-bar')[0].inSettings = false;
+        // The typed library search outlives the refresh: the rebuilt tiles are filtered by it again.
+        $('#search-bar input[type=search]').trigger('keyup');
         reopenKeptGamePage();
       });
     self.listLoadPromise = listLoadPromise;

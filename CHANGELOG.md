@@ -16,8 +16,9 @@ renamed in 3.9.0 and the history is kept under one file.
   condition, Missable), the last one also while it is still locked so you can see it before missing
   it. The game's header adds the points earned out of the total and, once reached, Mastered,
   Completed or Beaten.
-- **The achievement search stays when you mark one as unlocked or locked.** The text you typed keeps
-  filtering the list after the page repaints, instead of the whole list coming back under it.
+- **Searches stay put.** The achievement search keeps filtering when you mark one as unlocked or
+  locked, and the library search keeps its text and its filter through a refresh, instead of the
+  whole list coming back under it.
 - **A library refresh leaves you on the game's page.** F5, the refresh button and the rescans that
   follow a setting no longer send you back to the library: the page stays open at the same spot and
   fills in again once the scan ends.
