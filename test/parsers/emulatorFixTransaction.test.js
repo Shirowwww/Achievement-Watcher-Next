@@ -27,7 +27,7 @@ const gbeInstaller = require(path.join(appDir, 'parser', 'gbeInstaller.js'));
 const steamless = require(path.join(appDir, 'parser', 'steamless.js'));
 const goldberg = require(path.join(appDir, 'parser', 'goldberg.js'));
 
-// A PE32+ whose section table names `.bind`: what pe.detectSteamStub reads as SteamStub.
+// A PE32+ that starts in its `.bind` section: what pe.detectSteamStub reads as an active SteamStub.
 function steamStubExe() {
   const buf = Buffer.alloc(0x400, 0);
   const peOff = 0x80;
@@ -38,9 +38,14 @@ function steamStubExe() {
   buf.writeUInt16LE(0x8664, peOff + 4);
   buf.writeUInt16LE(2, peOff + 6);
   buf.writeUInt16LE(sizeOpt, peOff + 20);
+  buf.writeUInt32LE(0x2000, peOff + 24 + 16); // AddressOfEntryPoint, inside .bind
   const table = peOff + 24 + sizeOpt;
   buf.write('.text', table, 8, 'latin1');
+  buf.writeUInt32LE(0x1000, table + 8);
+  buf.writeUInt32LE(0x1000, table + 12);
   buf.write('.bind', table + 40, 8, 'latin1');
+  buf.writeUInt32LE(0x1000, table + 40 + 8);
+  buf.writeUInt32LE(0x2000, table + 40 + 12);
   return buf;
 }
 

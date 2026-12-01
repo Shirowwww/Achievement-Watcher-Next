@@ -68,11 +68,102 @@ function isExecutableImage(exePath) {
   }
 }
 
-// Detect Valve's SteamStub DRM by scanning the PE section table for a ".bind" section (SteamStub's
-// tell). Read-only, offline. When present, a plain steam_api DLL swap usually fails because the stub
-// runs first - so the caller strips it with Steamless before replacing the DLL. Returns true/false.
+/*
+  SteamStub runs first because the entry point, or in some variants a TLS callback, points into its
+  ".bind" section. An exe unpacked with that section kept (Steamless' "keep bind section", some scene
+  releases) starts in its own code again, and calling it protected asked about a DRM that never runs.
+*/
 function detectSteamStub(exePath) {
-  return readSectionNames(exePath).includes('.bind');
+  let fd;
+  try {
+    fd = fs.openSync(exePath, 'r');
+    const image = readImageLayout(fd);
+    const bind = image && image.sections.find((section) => section.name === '.bind');
+    if (!bind) return false;
+    const inBind = (rva) => rva >= bind.virtualAddress && rva < bind.virtualAddress + bind.span;
+    return inBind(image.entryPoint) || tlsCallbackRvas(fd, image).some(inBind);
+  } catch {
+    return false;
+  } finally {
+    if (fd !== undefined) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+}
+
+const MAX_TLS_CALLBACKS = 16;
+
+// The section table and the header fields the stub check needs; null when the file is not a PE.
+// A field the optional header is too short to hold reads as 0.
+function readImageLayout(fd) {
+  const head = Buffer.alloc(64);
+  fs.readSync(fd, head, 0, 64, 0);
+  if (head.readUInt16LE(0) !== 0x5a4d) return null; // 'MZ'
+  const peOff = head.readUInt32LE(0x3c);
+  const coff = Buffer.alloc(24);
+  fs.readSync(fd, coff, 0, 24, peOff);
+  if (coff.readUInt32LE(0) !== 0x00004550) return null; // 'PE\0\0'
+  const numSections = coff.readUInt16LE(6);
+  const sizeOptHdr = coff.readUInt16LE(20);
+  if (numSections <= 0 || numSections > 96) return null;
+  const opt = Buffer.alloc(Math.max(sizeOptHdr, 32));
+  fs.readSync(fd, opt, 0, sizeOptHdr, peOff + 24);
+  const is64 = opt.readUInt16LE(0) === 0x20b;
+  const dirsAt = is64 ? 112 : 96;
+  const tlsAt = dirsAt + 9 * 8; // IMAGE_DIRECTORY_ENTRY_TLS
+  const table = Buffer.alloc(numSections * 40);
+  fs.readSync(fd, table, 0, table.length, peOff + 24 + sizeOptHdr);
+  const sections = [];
+  for (let i = 0; i < numSections; i++) {
+    const at = i * 40;
+    const virtualSize = table.readUInt32LE(at + 8);
+    const rawSize = table.readUInt32LE(at + 16);
+    sections.push({
+      name: table.toString('latin1', at, at + 8).replace(/\0+$/, ''),
+      virtualAddress: table.readUInt32LE(at + 12),
+      span: Math.max(virtualSize, rawSize),
+      rawPointer: table.readUInt32LE(at + 20),
+    });
+  }
+  return {
+    is64,
+    entryPoint: opt.readUInt32LE(16),
+    imageBase: is64 ? opt.readBigUInt64LE(24) : BigInt(opt.readUInt32LE(28)),
+    tlsRva: sizeOptHdr >= tlsAt + 8 ? opt.readUInt32LE(tlsAt) : 0,
+    sections,
+  };
+}
+
+function fileOffsetOfRva(image, rva) {
+  const section = image.sections.find((s) => rva >= s.virtualAddress && rva < s.virtualAddress + s.span);
+  return section ? section.rawPointer + (rva - section.virtualAddress) : -1;
+}
+
+// The RVAs of the image's TLS callbacks, read from its TLS directory; [] when it has none.
+function tlsCallbackRvas(fd, image) {
+  if (!image.tlsRva) return [];
+  const dirOffset = fileOffsetOfRva(image, image.tlsRva);
+  if (dirOffset < 0) return [];
+  const width = image.is64 ? 8 : 4;
+  const dir = Buffer.alloc(4 * width);
+  fs.readSync(fd, dir, 0, dir.length, dirOffset);
+  const arrayVa = image.is64 ? dir.readBigUInt64LE(3 * width) : BigInt(dir.readUInt32LE(3 * width));
+  if (arrayVa <= image.imageBase) return [];
+  const arrayOffset = fileOffsetOfRva(image, Number(arrayVa - image.imageBase));
+  if (arrayOffset < 0) return [];
+  const slots = Buffer.alloc(MAX_TLS_CALLBACKS * width);
+  fs.readSync(fd, slots, 0, slots.length, arrayOffset);
+  const rvas = [];
+  for (let i = 0; i < MAX_TLS_CALLBACKS; i++) {
+    const va = image.is64 ? slots.readBigUInt64LE(i * width) : BigInt(slots.readUInt32LE(i * width));
+    if (va === 0n) break;
+    if (va > image.imageBase) rvas.push(Number(va - image.imageBase));
+  }
+  return rvas;
 }
 
 // The section names of a PE image, in table order; [] when the file is not one or cannot be read.
@@ -80,22 +171,8 @@ function readSectionNames(file) {
   let fd;
   try {
     fd = fs.openSync(file, 'r');
-    const head = Buffer.alloc(64);
-    fs.readSync(fd, head, 0, 64, 0);
-    if (head.readUInt16LE(0) !== 0x5a4d) return []; // 'MZ'
-    const peOff = head.readUInt32LE(0x3c);
-    const coff = Buffer.alloc(24);
-    fs.readSync(fd, coff, 0, 24, peOff);
-    if (coff.readUInt32LE(0) !== 0x00004550) return []; // 'PE\0\0'
-    const numSections = coff.readUInt16LE(6);
-    const sizeOptHdr = coff.readUInt16LE(20);
-    if (numSections <= 0 || numSections > 96) return [];
-    const tableOff = peOff + 24 + sizeOptHdr;
-    const table = Buffer.alloc(numSections * 40);
-    fs.readSync(fd, table, 0, table.length, tableOff);
-    const names = [];
-    for (let i = 0; i < numSections; i++) names.push(table.toString('latin1', i * 40, i * 40 + 8).replace(/\0+$/, ''));
-    return names;
+    const image = readImageLayout(fd);
+    return image ? image.sections.map((section) => section.name) : [];
   } catch {
     return [];
   } finally {

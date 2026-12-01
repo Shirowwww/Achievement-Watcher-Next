@@ -39,6 +39,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **No copy protection question for a game that no longer has it.** Some releases ship an exe with
+  Steam's copy protection already switched off but its section still inside. AW Next took it for a
+  protected exe: the emulator fix asked whether to remove a protection that no longer runs, and the
+  automatic fix skipped the game. Only an exe that still starts through that protection counts now,
+  and the question says in plain words what it is and when to leave it.
 - **Update available opens the update again (#244).** On the nightly channel, or while a game was
   running, the title-bar button, the tray icon and its menu line named the new version but did
   nothing when clicked. They now open it, and the tray's line is no longer greyed out.

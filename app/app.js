@@ -4255,22 +4255,22 @@ async function chooseManualSteamless({ gameDir, game, emuCfg }) {
   if (!hasSteamStub) return { run: false, hasSteamStub, exePath };
   const answer = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
     type: 'question',
-    title: t('steamless-off-title', 'Remove the SteamStub DRM?', 'Retirer le DRM SteamStub ?'),
+    title: t('steamless-off-title', "Remove Steam's copy protection?", 'Retirer la protection de Steam ?'),
     message: t(
       'steamless-off-message',
-      '{exe} is protected by SteamStub DRM, and Steamless is turned off in Settings.',
-      '{exe} est protégé par le DRM SteamStub, et Steamless est désactivé dans les paramètres.',
+      "{exe} still has Steam's copy protection (SteamStub).",
+      '{exe} a encore la protection de Steam (SteamStub).',
       { exe: path.basename(exePath) }
     ),
     detail: t(
       'steamless-off-detail',
-      'With the DRM in place, the emulator file alone usually cannot start the game. Removing it downloads Steamless and rewrites the executable; the original is kept as .steamstub.bak, and everything is put back if the fix fails.',
-      'Avec ce DRM, le fichier d’émulateur seul ne peut en général pas lancer le jeu. Le retirer télécharge Steamless et réécrit l’exécutable ; l’original est conservé en .steamstub.bak, et tout est remis en place si le fix échoue.'
+      "Most games protected this way only start through Steam, so the emulator alone can't launch them. AW Next can remove it with Steamless and keep the original exe as .steamstub.bak. If the game already starts fine, leave it as it is.",
+      'La plupart des jeux protégés ainsi ne démarrent que par Steam, donc l’émulateur seul ne peut pas les lancer. AW Next peut la retirer avec Steamless et garder l’exe d’origine en .steamstub.bak. Si le jeu démarre déjà bien, laisse-le tel quel.'
     ),
     buttons: [
       t('cancel', 'Cancel', 'Annuler'),
-      t('steamless-off-keep', 'Continue without removing it', 'Continuer sans le retirer'),
-      t('steamless-off-run', 'Remove the DRM this time', 'Retirer le DRM cette fois'),
+      t('steamless-off-keep', 'Continue without removing it', 'Continuer sans la retirer'),
+      t('steamless-off-run', 'Remove it', 'La retirer'),
     ],
     defaultId: 2,
     cancelId: 0,

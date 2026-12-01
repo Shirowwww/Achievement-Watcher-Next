@@ -17,7 +17,8 @@ function fakePE(machine) {
 }
 
 // PE with a section table (to exercise SteamStub's ".bind" detection).
-function fakePEWithSections(sections) {
+// Sections laid out at RVA 0x1000, 0x2000, ...; `entry` names the one the entry point starts in.
+function fakePEWithSections(sections, { entry = sections[0] } = {}) {
   const buf = Buffer.alloc(0x400, 0);
   const peOff = 0x80;
   buf.write('MZ', 0, 'ascii');
@@ -27,8 +28,13 @@ function fakePEWithSections(sections) {
   buf.writeUInt16LE(sections.length, peOff + 6); // NumberOfSections
   const sizeOpt = 0xe0;
   buf.writeUInt16LE(sizeOpt, peOff + 20); // SizeOfOptionalHeader
+  buf.writeUInt32LE(0x1000 * (sections.indexOf(entry) + 1), peOff + 24 + 16); // AddressOfEntryPoint
   const tableOff = peOff + 24 + sizeOpt;
-  sections.forEach((name, i) => buf.write(name, tableOff + i * 40, 8, 'latin1'));
+  sections.forEach((name, i) => {
+    buf.write(name, tableOff + i * 40, 8, 'latin1');
+    buf.writeUInt32LE(0x1000, tableOff + i * 40 + 8);
+    buf.writeUInt32LE(0x1000 * (i + 1), tableOff + i * 40 + 12);
+  });
   return buf;
 }
 
@@ -105,10 +111,10 @@ try {
   assert.strictEqual(pe.exeArch(path.join(temp, 'notpe.txt')), null, 'non-PE → null');
   assert.strictEqual(pe.exeArch(path.join(temp, 'does-not-exist.exe')), null, 'missing file → null');
 
-  // SteamStub DRM detection via the ".bind" section.
+  // SteamStub DRM detection: an entry point in the ".bind" section (steamStubActive.test.js has the rest).
   const stubExe = path.join(temp, 'stub.exe');
   const cleanExe = path.join(temp, 'clean.exe');
-  fs.writeFileSync(stubExe, fakePEWithSections(['.text', '.rdata', '.bind']));
+  fs.writeFileSync(stubExe, fakePEWithSections(['.text', '.rdata', '.bind'], { entry: '.bind' }));
   fs.writeFileSync(cleanExe, fakePEWithSections(['.text', '.rdata', '.data']));
   assert.strictEqual(pe.detectSteamStub(stubExe), true, 'SteamStub (.bind) detected');
   assert.strictEqual(pe.detectSteamStub(cleanExe), false, 'no false positive on a clean exe');
