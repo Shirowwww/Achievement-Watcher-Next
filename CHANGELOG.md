@@ -39,6 +39,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Games no longer give up loading during a long scan (#244).** While a scan read many games from
+  the disk, the games still waiting on an answer from the internet were held until every other game
+  was done, then counted as timed out: they showed as not loaded and were tried again on every scan.
+  Each game now lets the others take their turn, so they load in time and the library fills in as
+  the scan goes instead of all at the end.
+
 - **No copy protection question for a game that no longer has it.** Some releases ship an exe with
   Steam's copy protection already switched off but its section still inside. AW Next took it for a
   protected exe: the emulator fix asked whether to remove a protection that no longer runs, and the

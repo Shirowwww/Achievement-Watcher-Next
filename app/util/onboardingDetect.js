@@ -48,6 +48,14 @@ async function collectLaunchers(readers) {
   return found;
 }
 
+const nextTurn = typeof setImmediate === 'function' ? setImmediate : (fn) => setTimeout(fn, 0);
+
+// Hands the event loop back between items: tasks that read the disk synchronously only ever await
+// settled promises, and their microtasks held every timer and network reply until the end (#244).
+function yieldToEventLoop() {
+  return new Promise((resolve) => nextTurn(resolve));
+}
+
 // Runs `task` over `items` with at most `limit` in flight, keeping the results in item order.
 async function mapLimit(items, limit, task, shouldStop = () => false) {
   const results = Array.from({ length: items.length });
@@ -57,6 +65,7 @@ async function mapLimit(items, limit, task, shouldStop = () => false) {
       const index = next;
       next += 1;
       results[index] = await task(items[index]);
+      await yieldToEventLoop();
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
@@ -77,4 +86,4 @@ function buildReport({ launchers = {}, folders = [] } = {}) {
   };
 }
 
-module.exports = { LAUNCHERS, steamInstalledAppids, collectLaunchers, mapLimit, buildReport };
+module.exports = { LAUNCHERS, steamInstalledAppids, collectLaunchers, mapLimit, yieldToEventLoop, buildReport };

@@ -69,3 +69,21 @@ test('mapLimit stops taking new items once told to', async () => {
   await mapLimit([1, 2, 3, 4, 5, 6], 1, async () => (started += 1), () => started >= 2);
   assert.equal(started, 2);
 });
+
+// #244: games whose load reads the disk synchronously chained as microtasks for minutes, so a 30 s
+// timeout and the network replies of the other games only ran once every game was done.
+test('mapLimit lets timers run between items even when every task is synchronous', async () => {
+  const { mapLimit } = require(path.join(__dirname, '..', '..', 'app', 'util', 'onboardingDetect.js'));
+  const busy = (ms) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end);
+  };
+  let done = 0;
+  let firedAfter = null;
+  setTimeout(() => (firedAfter = done), 20);
+  await mapLimit(Array.from({ length: 60 }, (_, i) => i), 4, async () => {
+    busy(5);
+    done += 1;
+  });
+  assert.ok(firedAfter !== null && firedAfter < 30, `the 20 ms timer fired after ${firedAfter} of 60 items`);
+});

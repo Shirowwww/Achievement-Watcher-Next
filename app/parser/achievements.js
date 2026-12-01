@@ -5476,24 +5476,19 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
         let count = 0;
         // Bounded concurrency: firing every game at once would spike disk reads/sockets/file handles
         // all together. A small worker pool caps how many games load in parallel while they still
-        // stream into the UI via onGame as each one resolves. The keyless schema path is plain HTTP
-        // now, so this pool no longer needs to stay small to protect a Puppeteer browser - browser
-        // fallbacks (SteamDB covers) already serialize on their own queue.
-        let cursor = 0;
-        const worker = async () => {
-          while (cursor < finalList.length) {
-            const game = await loadListedGame(option, finalList[cursor++], appidList, discoveryLookup);
-            if (game) {
-              result.push(game);
-              // Hand the game straight to the caller, never via requestAnimationFrame: rAF only fires
-              // for a VISIBLE document, and this tray window is usually hidden with backgroundThrottling.
-              onGame?.(game);
-            }
-            count++;
-            callbackProgress(Math.floor((count / finalList.length) * 100), finalList.length);
+        // stream into the UI via onGame as each one resolves. mapLimit also yields between games,
+        // so the timeouts and replies of the games still waiting are not held back (#244).
+        await mapLimit(finalList, GAME_LOAD_CONCURRENCY, async (record) => {
+          const game = await loadListedGame(option, record, appidList, discoveryLookup);
+          if (game) {
+            result.push(game);
+            // Hand the game straight to the caller, never via requestAnimationFrame: rAF only fires
+            // for a VISIBLE document, and this tray window is usually hidden with backgroundThrottling.
+            onGame?.(game);
           }
-        };
-        await Promise.all(Array.from({ length: Math.min(GAME_LOAD_CONCURRENCY, finalList.length) }, () => worker()));
+          count++;
+          callbackProgress(Math.floor((count / finalList.length) * 100), finalList.length);
+        });
       } finally {
         gameIndex.endBatch();
       }

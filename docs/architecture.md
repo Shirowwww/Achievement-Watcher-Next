@@ -143,6 +143,9 @@ path to the first frame. Four rules bound its cost:
   own previous pass. The full walk only runs once a folder moved.
 - **Ask each folder once per scan.** A scan asks the same game folder for its crack loader several
   times; `crackLoaderDetect.withScanMemo` answers each folder once for the length of a scan.
+- **Let waiting games through.** Game loads read the disk synchronously inside async functions, so
+  without a yield between games their microtasks held every timer and network reply until the end
+  of the scan. `mapLimit` hands the event loop back after each item.
 - **Retry one game, not the library.** A game whose description never arrived is stored with the
   discovery record it was found from. When the stored library is reused, only those games load
   again, in the scan host (`reloadGames`), instead of a full scan on every opening.
