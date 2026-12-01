@@ -438,6 +438,21 @@ function openUpdateWindow() {
   if (view) updateWindowInstance().show(view);
 }
 
+/*
+  The title-bar chip, the tray icon and its menu line. They show a version as soon as a check finds
+  it, but the nightly once-a-day rule and a running game hold its window back before any offer is
+  built, so there can be nothing to open: the click then runs the manual check, which always offers.
+*/
+function showUpdateOffer() {
+  if (currentUpdateWindowView()) {
+    openUpdateWindow();
+    return;
+  }
+  if (currentUpdateStatus.phase === 'available') {
+    checkForUpdatesManually().catch((err) => debug.log(`[updater] check from the update button failed: ${err.message || err}`));
+  }
+}
+
 function refreshUpdateWindow() {
   if (updateWindow && updateWindow.isOpen()) updateWindow.update(currentUpdateWindowView());
 }
@@ -2710,7 +2725,7 @@ require('./profileBackupIpc.js').register({
 });
 
 // Manual update checks reuse the automatic prompt and notification flow.
-ipcMain.handle('check-for-updates', async () => {
+async function checkForUpdatesManually() {
   if (!app.isPackaged) return { ok: false, error: 'dev-build' };
   // The offer is already waiting for an answer: bring it back rather than report a failed check.
   if (updatePromptOpen) {
@@ -2741,14 +2756,15 @@ ipcMain.handle('check-for-updates', async () => {
     notifyUpdateError(err && err.message ? err.message : String(err));
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
-});
+}
+ipcMain.handle('check-for-updates', checkForUpdatesManually);
 
 /* Current updater state for a window that just loaded: the broadcast alone is not enough, a download
    can finish while the app sat in the tray with nobody listening yet. */
 ipcMain.handle('get-update-status', () => currentUpdateStatus);
-// The title-bar chip brings the update window back after "Continue in the background".
+// The title-bar chip opens the offer, and brings the update window back after "Continue in the background".
 ipcMain.handle('open-update-window', () => {
-  openUpdateWindow();
+  showUpdateOffer();
   return Boolean(updateWindow && updateWindow.isOpen());
 });
 
@@ -7806,8 +7822,8 @@ const TRAY_ICON = path.join(__dirname, '../resources/icon/icon_tray.ico');
 const TRAY_ICON_UPDATE = path.join(__dirname, '../resources/icon/icon_tray_update.ico');
 
 /*
-  While an offer waits the icon wears a dot, a click on it opens the offer, and the menu repeats it
-  as a greyed line: a native menu has no colour or opacity, and disabled is its only discreet style.
+  While an offer waits the icon wears a dot, and a click on it or on the menu's first line opens the
+  offer. That line was greyed out once, to look discreet, and read as broken (#244).
 */
 let trayMenuOffer = null;
 function rebuildTrayMenu() {
@@ -7818,7 +7834,7 @@ function rebuildTrayMenu() {
   if (process.platform === 'win32' && fs.existsSync(TRAY_ICON) && fs.existsSync(TRAY_ICON_UPDATE)) {
     tray.setImage(offered ? TRAY_ICON_UPDATE : TRAY_ICON);
   }
-  const updateItems = offered ? [{ label: updateAvailableLabel(offered), enabled: false }, { type: 'separator' }] : [];
+  const updateItems = offered ? [{ label: updateAvailableLabel(offered), click: showUpdateOffer }, { type: 'separator' }] : [];
   const contextMenu = Menu.buildFromTemplate([
     ...updateItems,
     { label: t('open-achievement-watcher', 'Open AW Next', 'Ouvrir AW Next'), click: () => createMainWindow() },
@@ -7876,7 +7892,7 @@ function createTray() {
     tray.setToolTip('Achievement Watcher Next');
     trayMenuOffer = null;
     rebuildTrayMenu();
-    const openFromTray = () => (trayMenuOffer ? openUpdateWindow() : createMainWindow());
+    const openFromTray = () => (trayMenuOffer ? showUpdateOffer() : createMainWindow());
     tray.on('click', openFromTray);
     tray.on('double-click', openFromTray);
     debug.log('[tray] created');

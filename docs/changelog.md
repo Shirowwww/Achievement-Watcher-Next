@@ -46,6 +46,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Update available opens the update again (#244).** On the nightly channel, or while a game was
+  running, the title-bar button, the tray icon and its menu line named the new version but did
+  nothing when clicked. They now open it, and the tray's line is no longer greyed out.
 - **Automatic updates install again after 3.12.9.** When AW Next had been opened from its shortcut,
   the helper that reopens it after a failed update kept the install folder busy, so the update could
   never go through and 3.12.9 came back each time. The new installer clears that on its own.

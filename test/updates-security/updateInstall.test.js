@@ -218,7 +218,7 @@ test('every installer language has every custom string, and is reachable from th
 });
 
 test('Settings > Check for updates brings back an offer or a download already under way', () => {
-  const start = init.indexOf("ipcMain.handle('check-for-updates'");
+  const start = init.indexOf('async function checkForUpdatesManually(');
   const handler = init.slice(start, init.indexOf('\n});', start));
   // Answered as a failed check before, while the update window sat waiting behind the app.
   assert.match(handler, /if \(updatePromptOpen\) \{\s*openUpdateWindow\(\);\s*return \{ ok: true/);

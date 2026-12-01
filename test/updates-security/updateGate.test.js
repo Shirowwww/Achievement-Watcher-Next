@@ -193,10 +193,23 @@ test('the pending offer is reminded, stays on screen and is listed in the tray',
   const menu = init.slice(init.indexOf('function rebuildTrayMenu('), init.indexOf('function createTray('));
   assert.match(menu, /currentUpdateStatus\.phase === 'available'/);
   assert.match(menu, /tray\.setImage\(offered \? TRAY_ICON_UPDATE : TRAY_ICON\)/, 'the icon wears a dot while an offer waits');
-  assert.match(menu, /label: updateAvailableLabel\(offered\), enabled: false/, 'the menu line stays discreet');
-  assert.match(init, /const openFromTray = \(\) => \(trayMenuOffer \? openUpdateWindow\(\) : createMainWindow\(\)\)/);
+  assert.match(menu, /label: updateAvailableLabel\(offered\), click: showUpdateOffer/, 'the menu line opens the offer');
+  assert.match(init, /const openFromTray = \(\) => \(trayMenuOffer \? showUpdateOffer\(\) : createMainWindow\(\)\)/);
   assert.ok(fs.existsSync(path.join(appRoot, 'resources', 'icon', 'icon_tray_update.ico')), 'the badged icon ships');
   assert.match(init.slice(init.indexOf('function publishUpdateStatus('), init.indexOf('function setUpdateStatus(')), /rebuildTrayMenu\(\)/);
+});
+
+test('a version shown as available opens its offer from the chip and the tray, even when its window was held back', () => {
+  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  // The status says "available" before the nightly once-a-day rule or a running game holds the
+  // window back, and no offer is built then: a click used to find nothing to open (#244).
+  const show = init.slice(init.indexOf('function showUpdateOffer('), init.indexOf('function refreshUpdateWindow('));
+  assert.match(show, /if \(currentUpdateWindowView\(\)\) \{\s*openUpdateWindow\(\);/);
+  assert.match(show, /currentUpdateStatus\.phase === 'available'/);
+  assert.match(show, /checkForUpdatesManually\(\)/, 'with no offer built, the click runs the manual check, which always offers');
+  const chip = init.slice(init.indexOf("ipcMain.handle('open-update-window'"), init.indexOf("ipcMain.handle('whats-new:load'"));
+  assert.match(chip, /showUpdateOffer\(\)/);
+  assert.match(init, /ipcMain\.handle\('check-for-updates', checkForUpdatesManually\)/);
 });
 
 test('the monitor is the only source of game activity, and losing it never wedges the updater', () => {
