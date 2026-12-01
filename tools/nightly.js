@@ -4,6 +4,9 @@
   The nightly builds' bookkeeping, run by .github/workflows/nightly.yml:
     node tools/nightly.js version          the next vX.Y.Z-nightly.N
     node tools/nightly.js notes <sha>      the release notes, from the commits since the last nightly
+    node tools/nightly.js previous         the tag the notes start after
+    node tools/nightly.js history <sha> [previous.json]
+                                           nightly-notes.json: every nightly towards X.Y.Z, for What's new
     node tools/nightly.js plugins <sha>    the plugins changed since the last nightly, to ship with it
     node tools/nightly.js prune <keep>     the nightly tags to delete, oldest first
   X.Y.Z is the version dev works towards: app/package.json when it is ahead of the last stable tag,
@@ -16,6 +19,7 @@ const semver = require(path.join(__dirname, '..', 'app', 'node_modules', 'semver
 
 const CHANNEL = 'nightly';
 const MAX_BODY_LINES = 6;
+const MAX_HISTORY = 200;
 
 const versionOf = (tag) => semver.valid(String(tag || '').trim());
 const isNightly = (version) => {
@@ -88,6 +92,115 @@ function releaseNotes({ version, sha, since, commits }) {
   return [...head, ...body, ''].join('\n');
 }
 
+/** @param {string} markdown CHANGELOG.md @returns {{ heading: string, entry: string }[]} its Unreleased entries */
+function unreleasedEntries(markdown) {
+  const parts = String(markdown || '').split(/^## Unreleased[ \t]*$/m);
+  if (parts.length < 2) return [];
+  return parts[1]
+    .split(/^## /m)[0]
+    .split(/^### /m)
+    .slice(1)
+    .flatMap((group) => {
+      const [heading, ...rest] = group.split('\n');
+      return rest
+        .join('\n')
+        .split(/^- /m)
+        .slice(1)
+        .map((entry) => ({ heading: heading.trim(), entry: entry.replace(/\s+/g, ' ').trim() }))
+        .filter(({ entry }) => entry);
+    });
+}
+
+/** The Unreleased entries `after` has and `before` has not, grouped under their headings in order. */
+function addedSections(before, after) {
+  const known = new Set(unreleasedEntries(before).map(({ entry }) => entry));
+  const sections = [];
+  for (const { heading, entry } of unreleasedEntries(after)) {
+    if (known.has(entry)) continue;
+    const section = sections.find((s) => s.heading === heading);
+    if (section) section.entries.push(entry);
+    else sections.push({ heading, entries: [entry] });
+  }
+  return sections;
+}
+
+const SHA_RE = /^[0-9a-f]{40}$/;
+const isTextList = (list) => Array.isArray(list) && list.every((item) => typeof item === 'string');
+
+// The carried file's nightlies of this base, the malformed ones left out: CI wrote it, but a release asset can be replaced by hand.
+function carriedNightlies(previous, base) {
+  const list = previous && Array.isArray(previous.nightlies) ? previous.nightlies : [];
+  return list.filter(
+    (n) =>
+      n &&
+      typeof n.version === 'string' &&
+      isNightly(versionOf(n.version) || '') &&
+      semver.coerce(n.version).version === base &&
+      SHA_RE.test(String(n.sha)) &&
+      typeof n.date === 'string' &&
+      isTextList(n.commits) &&
+      Array.isArray(n.sections) &&
+      n.sections.every((s) => s && typeof s.heading === 'string' && isTextList(s.entries)),
+  );
+}
+
+/*
+  Every nightly of the version dev works towards, newest first, with what each added to the
+  changelog's Unreleased section and its commits. The previous nightly's file is carried over, so a
+  nightly whose release was pruned keeps its entry; one it lacks is rebuilt from its tag when the
+  nightly before it is known. `read` reaches git: sha, date, changelog and commits of a ref.
+*/
+function nightlyHistory({ version, sha, date, previous, tags, read }) {
+  const base = semver.coerce(version).version;
+  const known = new Map(carriedNightlies(previous, base).map((n) => [n.version, n]));
+  const tagSet = new Set(tags);
+  const stable = latestStable(tags);
+  const refOf = (v) => (known.has(v) ? known.get(v).sha : tagSet.has(`v${v}`) ? `v${v}` : null);
+  const sinceOf = (v) => {
+    const n = semver.prerelease(v)[1];
+    if (n === 1) return stable ? `v${stable}` : null;
+    return refOf(`${base}-${CHANNEL}.${n - 1}`);
+  };
+  const entryFor = (v, ref, since, when) => ({
+    version: v,
+    sha: read.sha(ref),
+    date: when || read.date(ref),
+    sections: since ? addedSections(read.changelog(since), read.changelog(ref)) : [],
+    commits: read.commits(since, ref).map((c) => c.subject.trim()),
+  });
+  const missing = nightlyVersions(tags).filter((v) => semver.coerce(v).version === base && v !== version && !known.has(v));
+  for (const v of missing.toReversed()) {
+    const since = sinceOf(v);
+    if (since) known.set(v, entryFor(v, `v${v}`, since));
+  }
+  known.set(version, entryFor(version, sha, sinceOf(version) || previousTag(tags), date));
+  const nightlies = [...known.values()].sort((a, b) => semver.rcompare(a.version, b.version)).slice(0, MAX_HISTORY);
+  return { base, nightlies };
+}
+
+function readChangelog(ref) {
+  try {
+    return git('show', `${ref}:CHANGELOG.md`);
+  } catch {
+    return '';
+  }
+}
+
+const gitRead = {
+  sha: (ref) => git('rev-parse', `${ref}^{commit}`).trim(),
+  date: (ref) => git('log', '-1', '--format=%cI', ref).trim(),
+  changelog: readChangelog,
+  commits: (since, ref) => readCommits(since, ref),
+};
+
+function readJsonFile(file) {
+  try {
+    return file ? JSON.parse(require('node:fs').readFileSync(file, 'utf8')) : null;
+  } catch {
+    return null;
+  }
+}
+
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 
 function readTags() {
@@ -146,6 +259,13 @@ function main([command, arg]) {
     const since = previousTag(tags);
     return releaseNotes({ version, sha: arg, since, commits: readCommits(since, arg) });
   }
+  if (command === 'previous') return previousTag(tags) || '';
+  if (command === 'history') {
+    const version = process.env.NIGHTLY_VERSION;
+    if (!arg || !version) throw new Error('usage: NIGHTLY_VERSION=<version> nightly.js history <sha> [previous.json]');
+    const previous = readJsonFile(process.argv[4]);
+    return JSON.stringify(nightlyHistory({ version, sha: arg, date: new Date().toISOString(), previous, tags, read: gitRead }));
+  }
   if (command === 'plugins') {
     if (!arg) throw new Error('usage: nightly.js plugins <sha>');
     return pluginsSince(previousTag(tags), arg).join(' ');
@@ -155,7 +275,7 @@ function main([command, arg]) {
     if (!Number.isInteger(keep) || keep < 1) throw new Error('usage: nightly.js prune <keep, 1 or more>');
     return tagsToPrune(tags, keep).join('\n');
   }
-  throw new Error('usage: nightly.js version | notes <sha> | plugins <sha> | prune <keep>');
+  throw new Error('usage: nightly.js version | notes <sha> | previous | history <sha> [previous.json] | plugins <sha> | prune <keep>');
 }
 
 if (require.main === module) {
@@ -167,4 +287,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { changedPlugins, pluginsSince, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes, nightlyVersions, latestStable };
+module.exports = { changedPlugins, pluginsSince, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes, nightlyVersions, latestStable, nightlyHistory, addedSections };

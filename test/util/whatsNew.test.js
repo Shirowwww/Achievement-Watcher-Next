@@ -135,6 +135,49 @@ test('a missing translation or changelog only loses that part', async () => {
   assert.equal(result.nightly, null);
 });
 
+const REPO = 'https://github.com/Shirowwww/Achievement-Watcher-Next';
+const HISTORY_URL = `${REPO}/releases/download/v3.12.10-nightly.3/nightly-notes.json`;
+const nightlyRelease = (tag, url) => ({ tag_name: tag, prerelease: true, assets: url ? [{ name: 'nightly-notes.json', browser_download_url: url }] : [] });
+const HISTORY = {
+  base: '3.12.10',
+  nightlies: [
+    { version: '3.12.10-nightly.2', sha: 'b'.repeat(40), date: '2026-12-01T02:04:12Z', sections: [], commits: ["fix: style the What's new retry button", 'refactor(ui): tidy the `nav` (#12)'] },
+    { version: '3.12.10-nightly.3', sha: 'a'.repeat(40), date: '2026-12-01T10:29:51Z', sections: [{ heading: 'Fixed', entries: ['**The Playnite window is readable.** It dims the screen. More.'] }], commits: ['fix: x'] },
+    { version: '../evil', sha: 'c'.repeat(40), date: 'x', sections: [], commits: ['fix: y'] },
+  ],
+};
+
+test('each nightly comes from the newest nightly carrying the history: its changelog lines, else its commits', async () => {
+  const { impl } = fakeFetch({
+    [whatsNew.notesUrl('english')]: ENGLISH,
+    [whatsNew.CHANGELOG_URL]: CHANGELOG,
+    [whatsNew.NIGHTLY_RELEASES_URL]: [nightlyRelease('v3.12.10-nightly.4'), nightlyRelease('v3.12.10-nightly.3', HISTORY_URL), { tag_name: 'v3.12.9', prerelease: false, assets: [] }],
+    [HISTORY_URL]: HISTORY,
+  });
+  const result = await whatsNew.load({ locale: 'english', nightly: true, fetchImpl: impl });
+  assert.equal(result.nightly.blocks[0].text, 'Added', 'the whole of the next version is still there');
+  assert.deepEqual(result.nightly.builds, [
+    { version: '3.12.10-nightly.3', date: '2026-12-01T10:29:51Z', blocks: [{ kind: 'heading', text: 'Fixed' }, { kind: 'item', text: 'The Playnite window is readable. It dims the screen.' }] },
+    { version: '3.12.10-nightly.2', date: '2026-12-01T02:04:12Z', blocks: [{ kind: 'item', text: "Style the What's new retry button" }, { kind: 'item', text: 'Tidy the nav (#12)' }] },
+  ]);
+});
+
+test('without a history file, or with one outside this repository, the next version is shown whole and alone', async () => {
+  for (const releases of [[nightlyRelease('v3.12.10-nightly.3')], [nightlyRelease('v3.12.10-nightly.3', 'https://example.com/nightly-notes.json')], { message: 'API rate limit exceeded' }]) {
+    const { impl, calls } = fakeFetch({ [whatsNew.notesUrl('english')]: ENGLISH, [whatsNew.CHANGELOG_URL]: CHANGELOG, [whatsNew.NIGHTLY_RELEASES_URL]: releases });
+    const result = await whatsNew.load({ locale: 'english', nightly: true, fetchImpl: impl });
+    assert.equal(result.nightly.blocks[0].text, 'Added');
+    assert.deepEqual(result.nightly.builds, []);
+    assert.ok(!calls.includes('https://example.com/nightly-notes.json'));
+  }
+});
+
+test('the stable channel never asks GitHub for the nightlies', async () => {
+  const { impl, calls } = fakeFetch({ [whatsNew.notesUrl('english')]: ENGLISH });
+  await whatsNew.load({ locale: 'english', nightly: false, fetchImpl: impl });
+  assert.ok(!calls.includes(whatsNew.NIGHTLY_RELEASES_URL));
+});
+
 test('an unknown locale id never reaches the network', () => {
   assert.equal(whatsNew.notesUrl('../x'), null);
   assert.match(whatsNew.notesUrl('english'), /\/data\/notes\/english\.json$/);

@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { changedPlugins, pluginsSince, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes } = require('../../tools/nightly.js');
+const { changedPlugins, pluginsSince, logArgs, nextNightlyVersion, tagsToPrune, previousTag, releaseNotes, nightlyHistory, addedSections } = require('../../tools/nightly.js');
 
 const STABLES = ['v3.12.5', 'v3.12.6', 'v3.12.7'];
 
@@ -112,4 +112,68 @@ test('a plugin changed in an amended, force-pushed commit still ships with the n
 
 test('a rebuild without new commits still says what it is', () => {
   assert.match(releaseNotes({ version: '3.12.8-nightly.3', sha: 'abc1234', since: 'v3.12.8-nightly.2', commits: [] }), /No code change/);
+});
+
+const changelog = (...entries) => ['# Changelog', '', '## Unreleased', '', ...entries, '', '## 3.12.9 - 2026-11-30', '', '### Fixed', '', '- **Old.** Shipped.', ''].join('\n');
+const SHA = (n) => String(n).repeat(40).slice(0, 40);
+
+// A repository reduced to what the history reads: each ref's changelog, commits and date, a ref named by its tag or its sha.
+function fakeRead(refs) {
+  const at = (ref) => refs[ref] || Object.values(refs).find((r) => r.sha === ref) || { changelog: '', commits: [] };
+  return {
+    sha: (ref) => at(ref).sha,
+    date: (ref) => at(ref).date,
+    changelog: (ref) => at(ref).changelog,
+    commits: (since, ref) => at(ref).commits.map((subject) => ({ subject, body: '' })),
+  };
+}
+
+test('each nightly lists the changelog entries it added, under their headings, newest first', () => {
+  const refs = {
+    'v3.12.9': { sha: SHA(1), changelog: changelog() },
+    'v3.12.10-nightly.1': { sha: SHA(2), date: '2026-11-30T20:59:37Z', commits: ['fix: a'], changelog: changelog('### Fixed', '', '- **Updates install again.** After 3.12.9.') },
+    [SHA(3)]: { sha: SHA(3), commits: ['feat: b', 'fix: c'], changelog: changelog('### Improved', '', '- **Solaris shows AW.** More.', '', '### Fixed', '', '- **Updates install again.** After 3.12.9.', '- **Playnite window.** Readable.') },
+  };
+  const history = nightlyHistory({ version: '3.12.10-nightly.2', sha: SHA(3), date: '2026-12-01T10:29:51Z', previous: null, tags: ['v3.12.9', 'v3.12.10-nightly.1'], read: fakeRead(refs) });
+  assert.equal(history.base, '3.12.10');
+  assert.deepEqual(history.nightlies.map((n) => n.version), ['3.12.10-nightly.2', '3.12.10-nightly.1']);
+  assert.deepEqual(history.nightlies[0], {
+    version: '3.12.10-nightly.2',
+    sha: SHA(3),
+    date: '2026-12-01T10:29:51Z',
+    sections: [{ heading: 'Improved', entries: ['**Solaris shows AW.** More.'] }, { heading: 'Fixed', entries: ['**Playnite window.** Readable.'] }],
+    commits: ['feat: b', 'fix: c'],
+  });
+  assert.deepEqual(history.nightlies[1].sections, [{ heading: 'Fixed', entries: ['**Updates install again.** After 3.12.9.'] }]);
+});
+
+test('a nightly whose release was deleted stays in the history the next one carries', () => {
+  const carried = { base: '3.12.10', nightlies: [{ version: '3.12.10-nightly.1', sha: SHA(2), date: '2026-11-30T20:59:37Z', sections: [{ heading: 'Fixed', entries: ['**A.** a.'] }], commits: ['fix: a'] }] };
+  const refs = {
+    [SHA(2)]: { sha: SHA(2), changelog: changelog('### Fixed', '', '- **A.** a.') },
+    [SHA(3)]: { sha: SHA(3), commits: ['fix: b'], changelog: changelog('### Fixed', '', '- **A.** a.', '- **B.** b.') },
+  };
+  const history = nightlyHistory({ version: '3.12.10-nightly.2', sha: SHA(3), date: '2026-12-01T00:00:00Z', previous: carried, tags: ['v3.12.9'], read: fakeRead(refs) });
+  assert.deepEqual(history.nightlies.map((n) => n.version), ['3.12.10-nightly.2', '3.12.10-nightly.1']);
+  assert.deepEqual(history.nightlies[0].sections, [{ heading: 'Fixed', entries: ['**B.** b.'] }]);
+  assert.deepEqual(history.nightlies[1], carried.nightlies[0]);
+});
+
+test('a new stable starts the history over, and a malformed carried file is ignored', () => {
+  const old = { base: '3.12.9', nightlies: [{ version: '3.12.9-nightly.39', sha: SHA(2), date: '2026-11-29T00:00:00Z', sections: [], commits: [] }] };
+  const refs = {
+    'v3.12.9': { sha: SHA(1), changelog: changelog() },
+    [SHA(3)]: { sha: SHA(3), commits: ['fix: a'], changelog: changelog('### Fixed', '', '- **A.** a.') },
+  };
+  const read = fakeRead(refs);
+  for (const previous of [old, { nightlies: 'nope' }, { nightlies: [{ version: '../x', sha: 'zz' }] }]) {
+    const history = nightlyHistory({ version: '3.12.10-nightly.1', sha: SHA(3), date: '2026-12-01T00:00:00Z', previous, tags: ['v3.12.9'], read });
+    assert.deepEqual(history.nightlies.map((n) => n.version), ['3.12.10-nightly.1']);
+    assert.deepEqual(history.nightlies[0].sections, [{ heading: 'Fixed', entries: ['**A.** a.'] }]);
+  }
+});
+
+test('an edited entry counts for the nightly that changed it', () => {
+  assert.deepEqual(addedSections(changelog('### Improved', '', '- **Themes (extension 1.3.3).** x'), changelog('### Improved', '', '- **Themes (extension 1.3.4).** x')), [{ heading: 'Improved', entries: ['**Themes (extension 1.3.4).** x'] }]);
+  assert.deepEqual(addedSections(changelog('### Fixed', '', '- **A.** a'), changelog('### Fixed', '', '- **A.**', '  a')), [], 'rewrapped is not changed');
 });

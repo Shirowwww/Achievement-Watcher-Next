@@ -6,9 +6,10 @@
 
   The stable notes are the site's docs/data/notes/<locale>.json, the same translated files the update
   window reads (see localizedNotes.js), English first and the reader's language over it. The nightly
-  notes are the Unreleased section of the changelog on dev, in English. Both come from the network
-  and are not covered by any signature, so they are reduced to { kind, text } blocks the page sets
-  as text, never as markup.
+  notes are the Unreleased section of the changelog on dev, in English, and each nightly's own share
+  of it from the nightly-notes.json the newest nightly carries. All come from the network and are
+  not covered by any signature, so they are reduced to { kind, text } blocks the page sets as text,
+  never as markup.
 */
 
 const semver = require('semver');
@@ -21,6 +22,12 @@ const MAX_TEXT = 2000;
 const LOCALE_ID = /^[a-z]{2,16}$/;
 const KINDS = new Set(['heading', 'item', 'text']);
 const CHANGELOG_URL = links.devChangelogRaw;
+// Each nightly carries the history of the nightlies towards the next stable (tools/nightly.js history).
+const HISTORY_ASSET = 'nightly-notes.json';
+const NIGHTLY_RELEASES_URL = `${links.REPO.replace('https://github.com/', 'https://api.github.com/repos/')}/releases?per_page=10`;
+const HISTORY_PREFIX = `${links.REPO}/releases/download/`;
+const MAX_NIGHTLIES = 200;
+const COMMIT_TYPE = /^[a-z]+(?:\([^)]*\))?!?:\s*/i;
 
 function notesUrl(locale) {
   return LOCALE_ID.test(String(locale || '')) ? `${links.SITE}/data/notes/${locale}.json` : null;
@@ -91,6 +98,54 @@ function stableVersions(english, localized) {
     .slice(0, MAX_VERSIONS);
 }
 
+const isNightlyVersion = (version) => {
+  const pre = semver.valid(String(version || '')) && semver.prerelease(version);
+  return Boolean(pre) && pre[0] === 'nightly';
+};
+
+/** @param {unknown} releases the GitHub releases list @returns {string | null} the newest nightly's history file */
+function historyUrl(releases) {
+  if (!Array.isArray(releases)) return null;
+  for (const release of releases) {
+    if (!release || !release.prerelease || !isNightlyVersion(String(release.tag_name || '').replace(/^v/, ''))) continue;
+    const asset = (Array.isArray(release.assets) ? release.assets : []).find((a) => a && a.name === HISTORY_ASSET);
+    const url = asset && typeof asset.browser_download_url === 'string' ? asset.browser_download_url : '';
+    if (url.startsWith(HISTORY_PREFIX)) return url;
+  }
+  return null;
+}
+
+// "fix(ui): tidy the nav" reads as "Tidy the nav": a nightly without a changelog line shows its commits.
+function commitText(subject) {
+  const text = plain(String(subject || '').replace(COMMIT_TYPE, ''));
+  return text ? text[0].toUpperCase() + text.slice(1) : '';
+}
+
+function buildBlocks(nightly) {
+  const sections = Array.isArray(nightly.sections) ? nightly.sections : [];
+  const fromChangelog = sections.flatMap((section) => {
+    const items = (section && Array.isArray(section.entries) ? section.entries : []).map((entry) => shortEntry(String(entry))).filter(Boolean);
+    return items.length ? [{ kind: 'heading', text: plain(String(section.heading || '')) }, ...items.map((text) => ({ kind: 'item', text }))] : [];
+  });
+  if (fromChangelog.length) return validBlocks(fromChangelog);
+  const commits = Array.isArray(nightly.commits) ? nightly.commits : [];
+  return validBlocks(commits.map(commitText).filter(Boolean).map((text) => ({ kind: 'item', text })));
+}
+
+/**
+ * @param {unknown} history a nightly-notes.json
+ * @returns {{ version: string, date: string, blocks: { kind: string, text: string }[] }[]} newest first, malformed ones left out
+ */
+function nightlyBuilds(history) {
+  const list = history && typeof history === 'object' && Array.isArray(history.nightlies) ? history.nightlies : [];
+  return list
+    .filter((nightly) => nightly && isNightlyVersion(nightly.version))
+    .map((nightly) => ({ version: nightly.version, date: typeof nightly.date === 'string' && !Number.isNaN(Date.parse(nightly.date)) ? nightly.date : '', blocks: buildBlocks(nightly) }))
+    .filter((build) => build.blocks)
+    .sort((a, b) => semver.rcompare(a.version, b.version))
+    .slice(0, MAX_NIGHTLIES);
+}
+
 /** The stable versions newer than the last one the page was shown for; none when it never was. */
 function versionsSince(versions, seen) {
   const last = semver.valid(seen);
@@ -142,22 +197,34 @@ async function fetchChangelog(fetchImpl) {
   }
 }
 
+// The releases list, then the history file of the newest nightly that has one; null when either fails.
+async function fetchHistory(fetchImpl) {
+  try {
+    const text = await fetchText(NIGHTLY_RELEASES_URL, fetchImpl);
+    const url = text === null ? null : historyUrl(JSON.parse(text));
+    return url ? await fetchJson(url, fetchImpl) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * @param {{ locale: string, nightly: boolean, fetchImpl?: typeof fetch }} options
- * @returns {Promise<{ failed: boolean, versions: { version: string, blocks: object[] }[], nightly: { blocks: object[] } | null }>}
+ * @returns {Promise<{ failed: boolean, versions: { version: string, blocks: object[] }[], nightly: { blocks: object[], builds: object[] } | null }>}
  */
 async function load({ locale, nightly, fetchImpl = globalThis.fetch }) {
   const reader = locale && locale !== 'english' ? notesUrl(locale) : null;
-  const [english, localized, changelog] = await Promise.all([
+  const [english, localized, changelog, history] = await Promise.all([
     fetchJson(notesUrl('english'), fetchImpl),
     reader ? fetchJson(reader, fetchImpl) : null,
     nightly ? fetchChangelog(fetchImpl) : null,
+    nightly ? fetchHistory(fetchImpl) : null,
   ]);
   const versions = stableVersions(english, localized);
   const blocks = changelog ? unreleasedBlocks(changelog) : [];
   // Without the English file the page has nothing to stand on: say so rather than show a stub.
   if (!versions.length) return { failed: true, versions: [], nightly: null };
-  return { failed: false, versions, nightly: blocks.length ? { blocks } : null };
+  return { failed: false, versions, nightly: blocks.length ? { blocks, builds: nightlyBuilds(history) } : null };
 }
 
-module.exports = { CHANGELOG_URL, afterStart, load, notesUrl, stableVersions, unreleasedBlocks, versionsSince };
+module.exports = { CHANGELOG_URL, NIGHTLY_RELEASES_URL, afterStart, load, nightlyBuilds, notesUrl, stableVersions, unreleasedBlocks, versionsSince };

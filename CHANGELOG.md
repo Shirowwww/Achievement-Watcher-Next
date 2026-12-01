@@ -15,6 +15,8 @@ renamed in 3.9.0 and the history is kept under one file.
   collector level, rank, platinum count and the rarity of your unlocks from AW Next, and their
   achievement windows fill too: the selected game's list and the library's game list, with their
   filters and sorting. A theme that still uses something AW Next cannot give says which views stay.
+- **What's new lists each nightly.** With nightlies shown, Next version still holds everything since
+  the last stable, and under it every nightly since then shows only what it brought, with its date.
 
 ### Fixed
 

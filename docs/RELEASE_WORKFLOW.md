@@ -200,6 +200,10 @@ built as `X.Y.Z-nightly.N`, published as a GitHub pre-release with `nightly.yml`
   ahead. `N` counts up from the newest nightly of that base (`tools/nightly.js`).
 - The notes are the commit subjects and bodies since the previous nightly, so write commit bodies
   for a reader who runs the build.
+- Each nightly also carries `nightly-notes.json`: every nightly since the last stable, with the
+  `CHANGELOG.md` Unreleased entries it added (its commits when it added none). It is carried over
+  from the previous nightly's, so pruned nightlies keep their entry, and Settings > What's new lists
+  them from the newest one.
 - Only copies set to Settings > Update channel > Nightly see them. Stable copies, the site and winget
   read `releases/latest` or full releases, which never include a pre-release.
 - A push publishes a build to testers, so push a finished piece of work in one go rather than commit

@@ -92,6 +92,8 @@ const whatsNewIpc = require('electron').ipcRenderer;
     return el('span', `whats-new-chip ${className || ''}`.trim(), text);
   }
 
+  const formatDate = (iso, options) => (iso ? new Date(iso).toLocaleDateString(document.documentElement.lang || undefined, options) : '');
+
   function article(entry) {
     const body = blocksFragment(entry.blocks);
     if (!body.childNodes.length) return null;
@@ -102,6 +104,7 @@ const whatsNewIpc = require('electron').ipcRenderer;
     else if (sinceList().some((v) => v.version === entry.version)) head.append(chip(label('newChip'), 'is-new'));
     node.append(head);
     if (entry.nightly) node.append(el('p', 'whats-new-meta', label('nightlyMeta')));
+    if (entry.build && entry.date) node.append(el('p', 'whats-new-meta', formatDate(entry.date, { day: 'numeric', month: 'long', year: 'numeric' })));
     node.append(body);
     return node;
   }
@@ -109,17 +112,20 @@ const whatsNewIpc = require('electron').ipcRenderer;
   const stableList = () => (state.data ? state.data.versions : []);
   const sinceList = () => whatsNewModel.versionsSince(stableList(), state.since);
   const nightlyEntry = () => (state.nightly && state.data && state.data.nightly ? { nightly: true, version: NIGHTLY, blocks: state.data.nightly.blocks } : null);
+  // Each nightly on its own, under the whole of the next version: listed while that group is picked.
+  const buildEntries = () => (nightlyEntry() ? (state.data.nightly.builds || []).map((build) => ({ ...build, build: true })) : []);
+  const buildOpen = () => !state.query && (state.selected === NIGHTLY || buildEntries().some((entry) => entry.version === state.selected));
 
   function shownEntries() {
     const all = [nightlyEntry(), ...stableList()].filter(Boolean);
     if (state.query) return all;
     if (state.selected === CATCH_UP) return sinceList();
-    return all.filter((entry) => entry.version === state.selected);
+    return [...all, ...buildEntries()].filter((entry) => entry.version === state.selected);
   }
 
   // A selection that no longer exists (nightlies turned off, nothing to catch up on) falls on the newest.
   function settleSelection() {
-    const ids = [nightlyEntry(), ...stableList()].filter(Boolean).map((entry) => entry.version);
+    const ids = [nightlyEntry(), ...buildEntries(), ...stableList()].filter(Boolean).map((entry) => entry.version);
     if (state.selected === CATCH_UP && sinceList().length) return;
     if (!ids.includes(state.selected)) state.selected = ids[0] || '';
   }
@@ -134,6 +140,15 @@ const whatsNewIpc = require('electron').ipcRenderer;
     return button;
   }
 
+  // "nightly 3" and its day, or the installed chip on the one this copy runs.
+  function buildButton(entry) {
+    const number = (/-nightly\.(\d+)$/.exec(entry.version) || [])[1] || '';
+    const tag = entry.version === installedVersion() ? chip(label('installedChip')) : el('span', 'whats-new-pick-date', formatDate(entry.date, { day: 'numeric', month: 'short' }));
+    const button = navButton(entry.version, `${label('nightlyChip')} ${number}`, tag);
+    button.classList.add('is-build');
+    return button;
+  }
+
   function renderVersions() {
     const nav = document.getElementById('whats-new-versions');
     nav.replaceChildren();
@@ -141,6 +156,7 @@ const whatsNewIpc = require('electron').ipcRenderer;
     if (since.length) nav.append(navButton(CATCH_UP, label('since'), chip(String(since.length), 'is-new')));
     const nightly = nightlyEntry();
     if (nightly) nav.append(navButton(NIGHTLY, label('nextVersion'), chip(label('nightlyChip'), 'is-nightly')));
+    if (buildOpen()) nav.append(...buildEntries().map(buildButton));
     for (const entry of stableList()) {
       nav.append(navButton(entry.version, entry.version, entry.version === installedVersion() ? chip(label('installedChip')) : null));
     }

@@ -19583,6 +19583,9 @@ html:not([data-platform='linux']) [data-linux-only] {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* As tall as the notes beside it: a cycle's nightlies scroll here rather than stretch the page. */
+  max-height: 492px;
+  overflow-y: auto;
   padding: 8px;
   border-right: 1px solid var(--set-hairline-soft);
   background: color-mix(in srgb, var(--set-surface-sunken) 42%, transparent);
@@ -19619,6 +19622,20 @@ html:not([data-platform='linux']) [data-linux-only] {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Each nightly, under the whole of the next version. */
+#settings .whats-new-pick.is-build {
+  min-height: 28px;
+  padding-left: 21px;
+  font-size: var(--fs-sm);
+}
+
+#settings .whats-new-pick-date {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 

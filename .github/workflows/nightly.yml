@@ -74,6 +74,8 @@ jobs:
           node-version: 24.19.0
       - name: Pick the version and write the notes
         id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           (cd app && npm ci --ignore-scripts --omit=dev)
           version="$(node tools/nightly.js version)"
@@ -81,10 +83,17 @@ jobs:
           echo "plugins=$(node tools/nightly.js plugins "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
           NIGHTLY_VERSION="$version" node tools/nightly.js notes "$GITHUB_SHA" > notes.md
           cat notes.md
+          # What's new lists every nightly towards the next stable from this file, carried over from
+          # the previous nightly's; a stable release has none, so the history starts over after one.
+          previous="$(node tools/nightly.js previous)"
+          gh release download "$previous" --pattern nightly-notes.json --output previous-notes.json || true
+          NIGHTLY_VERSION="$version" node tools/nightly.js history "$GITHUB_SHA" previous-notes.json > nightly-notes.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: notes
-          path: notes.md
+          path: |
+            notes.md
+            nightly-notes.json
 
   windows:
     needs: version
@@ -234,7 +243,7 @@ jobs:
           mv out/latest-linux.yml out/nightly-linux.yml
           gh release create "v$VERSION" --draft --prerelease --target "$GITHUB_SHA" \
             --title "Nightly $VERSION" --notes-file out/notes.md
-          gh release upload "v$VERSION" out/*.exe out/*.blockmap out/*.AppImage out/nightly.yml out/nightly-linux.yml
+          gh release upload "v$VERSION" out/*.exe out/*.blockmap out/*.AppImage out/nightly.yml out/nightly-linux.yml out/nightly-notes.json
           shopt -s nullglob
           plugins=(out/*.zip out/*.pext)
           if [ ${#plugins[@]} -gt 0 ]; then gh release upload "v$VERSION" "${plugins[@]}"; fi
