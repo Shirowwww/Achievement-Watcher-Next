@@ -165,7 +165,7 @@ const whatsNewIpc = require('electron').ipcRenderer;
     document.getElementById('whats-new-versions').replaceChildren();
     notes.replaceChildren(el('p', 'whats-new-empty', label(kind === 'failed' ? 'failed' : 'loading')));
     if (kind !== 'failed') return;
-    const retry = el('button', 'whats-new-retry', label('retry'));
+    const retry = el('button', 'whats-new-retry inline-action-btn', label('retry'));
     retry.type = 'button';
     retry.addEventListener('click', () => load(true));
     notes.append(retry);
