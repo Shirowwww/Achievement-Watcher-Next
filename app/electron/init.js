@@ -165,6 +165,7 @@ const UPDATE_RECHECK_MS = 60 * 60 * 1000; // silent hourly re-check while the ap
 // How long the "installing" state stays on screen before the windows close. Covers one paint plus
 // the tray balloon; anything shorter and the app disappears before it has finished saying why.
 const INSTALL_HANDOVER_MS = 1200;
+const THEME_WAIT_MS = 1500;
 // Number of games currently reported by the monitor.
 let gamesRunning = 0;
 const isGameRunning = () => gamesRunning > 0;
@@ -5174,6 +5175,17 @@ function createMainWindow() {
           debug.log('[MainWindow] components-loaded');
           return resolve();
         });
+      }),
+      // The chosen theme is on the page before the window shows, or the first look is the default
+      // colours. The cap keeps a theme that never answers from holding the window back.
+      new Promise(function (resolve) {
+        const done = () => {
+          clearTimeout(cap);
+          ipcMain.removeListener('theme-applied', done);
+          resolve();
+        };
+        const cap = setTimeout(done, THEME_WAIT_MS);
+        ipcMain.on('theme-applied', done);
       }),
     ];
 

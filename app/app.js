@@ -10179,6 +10179,10 @@ var app = {
       const savedTheme = app.config.general?.theme || 'default';
       document.documentElement.dataset.theme = userThemes.usesInjectedCss(savedTheme) ? 'default' : savedTheme;
       userThemes.applyCss('');
+      // The main process keeps the window hidden until this is sent, so the first thing on screen is
+      // already the chosen theme. A built-in theme is painted by the attribute above: nothing to wait for.
+      const themeReady = () => ipcRenderer.send('theme-applied');
+      if (!userThemes.usesInjectedCss(savedTheme)) themeReady();
       ipcRenderer
         .invoke('get-theme-payload')
         .then((payload) => {
@@ -10186,7 +10190,8 @@ var app = {
           const css = [payload.appCss || '', payload.userCss || ''].join('\n');
           userThemes.applyCss(css);
         })
-        .catch(() => userThemes.applyCss(''));
+        .catch(() => userThemes.applyCss(''))
+        .finally(themeReady);
 
       // Game configuration panel: its labels are (re)applied every time it opens, in
       // onConfigButtonClick - this startup pass only covers it being inspected before its first open.
