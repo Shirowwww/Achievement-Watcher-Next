@@ -545,3 +545,42 @@ test('Linux: the AppImage builds that keep user_data beside themselves, and the 
   assert.deepEqual(only(games, 'x360-475807D7')[0].data.profileFiles, [listIn(path.join(chavo, 'user_data'), '475807D7'), listIn(path.join(xdgData, 'el_chavo_kart'), '475807D7')]);
   assert.equal(only(games, 'x360-4E4D07E2')[0].data.file, listIn(path.join(xdgData, 'eternalsonata'), '4E4D07E2'));
 });
+
+test('Forza Horizon ReImagined: lists in the launcher data folder above runtime, its Xenia profiles and Documents/forza', (t) => {
+  const folders = setup(t);
+  const home = path.join(folders.library, 'FH1');
+  write(path.join(home, 'runtime', 'forza.exe'), 'MZ');
+  const main = path.join(home, 'achievements', '4D5309C9.toml');
+  let [game] = only(x360.scan(folders.library), 'x360-4D5309C9');
+  assert.equal(game.data.file, main);
+  assert.equal(game.data.pending, true);
+
+  write(path.join(home, 'xenia-E0000123456789AB', 'achievements', '4D5309C9.toml'), unlockedToml(3));
+  write(path.join(folders.documents, 'forza', 'achievements', '4D5309C9.toml'), unlockedToml(7));
+  write(main, unlockedToml(5));
+  [game] = only(x360.scan(folders.library), 'x360-4D5309C9');
+  assert.equal(game.data.file, main);
+  assert.deepEqual(ids(game).sort(), ['3', '5', '7']);
+});
+
+test('Forza Horizon ReImagined is found in its launcher folder outside any library, or where launcher.json moved it', (t) => {
+  const folders = setup(t);
+  const local = path.join(folders.localAppData, 'ForzaReImagined');
+  write(path.join(local, 'runtime', 'forza.exe'), 'MZ');
+  write(path.join(local, 'achievements', '4D5309C9.toml'), unlockedToml(5));
+  let [game] = only(x360.scanLauncherHomes(), 'x360-4D5309C9');
+  assert.equal(game.data.file, path.join(local, 'achievements', '4D5309C9.toml'));
+  assert.deepEqual(ids(game), ['5']);
+
+  fs.rmSync(local, { recursive: true });
+  const moved = path.join(path.dirname(folders.library), 'Other drive', 'FH1');
+  write(path.join(moved, 'runtime', 'forza.exe'), 'MZ');
+  const config = path.join(folders.appData, 'ForzaReImagined', 'launcher.json');
+  write(config, JSON.stringify({ advanced: { data_root: moved } }));
+  [game] = only(x360.scanLauncherHomes(), 'x360-4D5309C9');
+  assert.equal(game.data.file, path.join(moved, 'achievements', '4D5309C9.toml'));
+  assert.equal(game.data.pending, true);
+
+  write(config, '{ not json');
+  assert.deepEqual(x360.scanLauncherHomes(), []);
+});

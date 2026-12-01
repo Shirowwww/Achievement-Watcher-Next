@@ -44,6 +44,7 @@ module.exports = {
   scan: discovery.scan,
   scanDocuments: discovery.scanDocuments,
   scanNativeSaves: discovery.scanNativeSaves,
+  scanLauncherHomes: discovery.scanLauncherHomes,
   mergeRecords: discovery.mergeRecords,
   documentsRoots: discovery.documentsRoots,
   discover: discovery.discover,

@@ -31,6 +31,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The Playnite achievements window is readable in Fullscreen mode.** Opened from a controller theme,
   it showed the list with nothing behind it, over the theme's own text. It now dims the screen and
   shows the game's name and its list on a panel, sized for a TV like Playnite's own menus.
+- **Forza Horizon ReImagined shows its achievements (#242).** Its launcher keeps the game and its
+  saves in a folder of its own, `%LOCALAPPDATA%\ForzaReImagined` unless you picked another, and AW
+  Next only looked in Documents. It now finds that folder on its own, wherever you moved it.
 
 ## 3.12.9 - 2026-11-30
 

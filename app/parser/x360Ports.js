@@ -83,7 +83,8 @@ const PORTS = Object.freeze([
   { name: 'Vigilante 8 Arcade', titleIds: ['584108A8'], exes: ['vig8.exe'], layout: 'documents' },
   { name: 'Dragon Ball Z: Burst Limit', titleIds: ['424107DC'], exes: ['burstlimit.exe'], layout: 'documents', xexFolders: ['game_data_root'] },
   { name: 'Forza Motorsport 4', titleIds: ['4D530910'], exes: ['fm4.exe'], layout: 'documents' },
-  { name: 'Forza Horizon', titleIds: ['4D5309C9'], exes: ['forza.exe'], layout: 'documents' },
+  // ReImagined's launcher builds the game into <data folder>\runtime, by default %LOCALAPPDATA%\ForzaReImagined.
+  { name: 'Forza Horizon', titleIds: ['4D5309C9'], exes: ['forza.exe'], layout: 'reimagined', launcherHome: { folder: 'ForzaReImagined', config: 'launcher.json' } },
   // The release ships portable.txt, which keeps the saves beside the program.
   { name: '2014 FIFA World Cup Brazil', titleIds: ['454109D4'], exes: ['fifawc14.exe'], layout: 'documents', app: '2014 FIFA World Cup Brazil', portable: ['portable.txt', 'saves'] },
   // The game sits in game\, its saves one folder up.
@@ -534,6 +535,47 @@ function extraLists(port, titleId, install, ctx, userRoot) {
   return files;
 }
 
+const XENIA_PROFILE_RE = /^xenia-[0-9a-f]{16}$/i;
+
+/*
+  ReImagined starts the game with its data folder, the one above runtime, as the user root, or with
+  a xenia-<XUID> folder in it when it plays a profile copied from Xenia. Documents\forza is where
+  0.1 releases, and the game started on its own, keep it.
+*/
+function reimaginedTarget(choice, install, ctx) {
+  const home = path.basename(install).toLowerCase() === 'runtime' ? path.dirname(install) : '';
+  const profiles = subfolders(home, ctx.readDirectory).filter((dir) => XENIA_PROFILE_RE.test(path.basename(dir)));
+  const documents = rexUserFolder(install, ctx);
+  const roots = [home, ...profiles, documents && path.join(documents, 'forza')].filter(Boolean);
+  if (!roots.length) return { skip: 'no Documents folder is known for it' };
+  return listsTarget('toml', roots.map(tomlIn(choice.titleId)), home || documents);
+}
+
+// A launcher's data folder: the one its settings name (advanced.data_root), else its default under LOCALAPPDATA.
+function launcherHomes(ctx) {
+  const homes = [];
+  for (const { launcherHome } of PORTS.filter((port) => port.launcherHome)) {
+    const appData = ctx.appDataFor('');
+    const config = appData ? path.join(appData, launcherHome.folder, launcherHome.config) : '';
+    const named = config ? readDataRoot(config) : '';
+    const local = named ? ctx.toLocal(named) : '';
+    if (local && path.isAbsolute(local) && allowedFromConfig(local, config)) homes.push(path.normalize(local));
+    const localAppData = ctx.localAppDataFor('');
+    if (localAppData) homes.push(path.join(localAppData, launcherHome.folder));
+  }
+  return [...new Set(homes)].filter((home) => isDirectory(home));
+}
+
+function readDataRoot(file) {
+  try {
+    const advanced = JSON.parse(readSmallText(file, MAX_CONFIG_BYTES) || '{}').advanced;
+    const value = advanced && advanced.data_root;
+    return typeof value === 'string' && !value.includes('\0') ? value.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
 function recordTarget(choice, install) {
   const root = path.basename(install).toLowerCase() === 'program' ? path.dirname(install) : install;
   return { format: 'toml', file: path.join(root, 'user', 'saves', 'achievements.toml'), pendingRoot: root };
@@ -549,6 +591,7 @@ const LAYOUTS = Object.freeze({
   reeot: reeotTarget,
   pinyon: pinyonTarget,
   estacado: estacadoTarget,
+  reimagined: reimaginedTarget,
 });
 
 function layoutTarget(choice, install, ctx) {
@@ -646,6 +689,7 @@ module.exports = {
   isHollowInstall,
   hollowTarget,
   resolvePort,
+  launcherHomes,
   childPath,
   isDirectory,
   xdgFolders,

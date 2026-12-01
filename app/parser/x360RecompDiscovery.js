@@ -488,9 +488,24 @@ function scanNativeSaves() {
   return ports.linuxSaveTargets(state.linuxFolders()).map((target) => toRecord(placeTarget(target, new Map(), index)));
 }
 
+/*
+  Ports whose launcher builds the game into a data folder of its own, outside any library: only
+  its runtime folder is walked, the rest holds the toolchain and the game's files.
+*/
+function scanLauncherHomes() {
+  const custom = state.getPortFolders();
+  const contexts = custom ? [customContext(custom)] : require(path.join(__dirname, '..', 'util', 'appHosts.js')).appHosts().map(hostContext);
+  const games = [];
+  for (const home of new Set(contexts.flatMap((ctx) => ports.launcherHomes(ctx)))) {
+    const runtime = ports.childPath(home, 'runtime', true, readDirectory);
+    if (runtime) games.push(...scanFolder(runtime, false));
+  }
+  return games;
+}
+
 // ReXGlue's default: Documents\<game>\achievements. Only folders holding one are walked.
 function scanDocuments(roots) {
-  const games = roots ? [] : scanNativeSaves();
+  const games = roots ? [] : [...scanNativeSaves(), ...scanLauncherHomes()];
   const seen = new Set(games.map((record) => record.appid));
   for (const root of roots || documentsRoots()) {
     for (const entry of readDirectory(root)) {
@@ -513,6 +528,7 @@ module.exports = {
   mergeRecords,
   documentsRoots,
   scanNativeSaves,
+  scanLauncherHomes,
   scanDocuments,
   readXexIndex,
 };
