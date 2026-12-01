@@ -15,6 +15,10 @@ const uplayR2Loader = require('../parser/uplayR2Loader.js');
 const ALLOWED_SYSTEMS = new Set(['', 'pc', 'windows', 'steam']);
 const NON_GBE_SOURCES = /^(?:gog|epic|ea|xbox|playstation|rpcs3|shadps4|kytyps5|ps4\s*recomp|xenia|ubisoft|uplay|social\s*club)/i;
 const OWN_EMULATOR_SOURCES = /(?:onlinefix|tenoke|ali213|smartsteamemu|universelan|hoodlum|codex|rune)/i;
+// Scene cracks that ARE the steam_api dll: the one family a single game may opt to swap for GBE.
+const REPLACEABLE_CRACK_SOURCES = /(?:tenoke|ali213|smartsteamemu|hoodlum|codex|rune)/i;
+const NEVER_REPLACED_SOURCES = /(?:onlinefix|universelan)/i;
+const REPLACEABLE_CRACK_LOADERS = new Set(['TENOKE', 'ALI213', 'CODEX / RUNE / scene emulator', 'Hoodlum / legacy emulator']);
 
 function hasSteamApiDll(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) return false;
@@ -47,7 +51,7 @@ function findExistingFix(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
     const { dir, depth } = queue.shift();
     visited++;
     const loader = crackLoaderDetect.detectWorkingCrackLoader(dir, { subfolders: false });
-    if (loader) return { kind: 'loader', name: loader.name, path: dir };
+    if (loader) return { kind: 'loader', name: loader.name, path: dir, replaceable: loader.replaceable === true };
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -73,7 +77,16 @@ function findExistingFix(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   return null;
 }
 
-function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft = false, manual = false, allowManual = false, noAchievements = false } = {}) {
+// A loader the explicit replace action may take over: a scene crack whose runtime is its steam_api dll.
+function isReplaceableCrack(existingFix) {
+  return !!existingFix && existingFix.kind === 'loader' && existingFix.replaceable === true && REPLACEABLE_CRACK_LOADERS.has(existingFix.name);
+}
+
+/*
+  `replaceCrack`: only the single-game "replace the crack" menu action passes it. Bulk and automatic
+  callers never do, so a working scene crack stays untouched there.
+*/
+function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft = false, manual = false, allowManual = false, noAchievements = false, replaceCrack = false } = {}) {
   const normalizedSource = String(source || '').trim();
   const normalizedSystem = String(system || '').trim().toLowerCase();
   const isManualEntry = manual || /^manual$/i.test(normalizedSource);
@@ -88,7 +101,8 @@ function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft =
   // manual PC game in explicitly from its context menu; every existing-fix/platform guard below
   // still applies before the write action is offered.
   if ((isManualEntry && !allowManual) || NON_GBE_SOURCES.test(normalizedSource)) return { eligible: false, reason: 'unsupported-source' };
-  if (OWN_EMULATOR_SOURCES.test(normalizedSource)) return { eligible: false, reason: 'existing-source-fix' };
+  const crackSource = replaceCrack && REPLACEABLE_CRACK_SOURCES.test(normalizedSource) && !NEVER_REPLACED_SOURCES.test(normalizedSource);
+  if (OWN_EMULATOR_SOURCES.test(normalizedSource) && !crackSource) return { eligible: false, reason: 'existing-source-fix' };
   if (!ALLOWED_SYSTEMS.has(normalizedSystem)) return { eligible: false, reason: 'unsupported-platform' };
   if (isUbisoft || normalizedSystem === 'uplay') return { eligible: false, reason: 'ubisoft' };
   // A manual executable can be an emulator or any ordinary desktop program. Only expose the GBE
@@ -108,7 +122,8 @@ function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft =
     the GBE fix.
   */
   const existingFix = findExistingFix(gameDir);
-  if (existingFix) return { eligible: false, reason: 'existing-fix', existingFix };
+  const crackToReplace = replaceCrack && isReplaceableCrack(existingFix);
+  if (existingFix && !crackToReplace) return { eligible: false, reason: 'existing-fix', existingFix };
   if (uplayR2Loader.detectEmulator(gameDir).type !== 'none') return { eligible: false, reason: 'uplay-r2' };
   /*
     Nothing trustworthy to hang the runtime on. With no steam_api dll already in the tree, the only
@@ -120,7 +135,9 @@ function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft =
   if (!hasSteamApiDll(gameDir) && !exeDetect.detectConfident(gameDir, gameName || '', { dllPaths: [] })) {
     return { eligible: false, reason: 'no-executable' };
   }
+  if (crackToReplace) return { eligible: true, reason: 'replace-crack', crack: { name: existingFix.name, path: existingFix.path } };
+  if (crackSource) return { eligible: true, reason: 'replace-crack', crack: { name: normalizedSource, path: gameDir } };
   return { eligible: true, reason: 'unconfigured' };
 }
 
-module.exports = { findExistingFix, hasSteamApiDll, inspect };
+module.exports = { findExistingFix, hasSteamApiDll, inspect, isReplaceableCrack };

@@ -226,6 +226,24 @@ function disableLoaderMarkers(dirs) {
   return moved;
 }
 
+/*
+  The files a scene crack that IS its steam_api dll keeps beside it, by the names the table above
+  knows. The Valve original RUNE or CODEX preserved (.rne, .cdx) stays: GBE reads its interfaces.
+*/
+const PRESERVED_ORIGINAL = /\.(?:rne|cdx)$/i;
+const REPLACEABLE_CRACK_FILES = new Set(KNOWN_CRACK_LOADERS.filter((loader) => loader.replaceable).flatMap((loader) => loader.markers.filter((marker) => !PRESERVED_ORIGINAL.test(marker))));
+
+function replaceableCrackFiles(dir) {
+  try {
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && REPLACEABLE_CRACK_FILES.has(entry.name.toLowerCase()))
+      .map((entry) => path.join(dir, entry.name));
+  } catch {
+    return [];
+  }
+}
+
 const SIDELINED_MARKERS = new Set(KNOWN_CRACK_LOADERS.filter((loader) => loader.replaceable).flatMap((loader) => loader.markers.map((marker) => `${marker}.bak`)));
 
 const LOADER_MARKERS = new Set([...KNOWN_CRACK_LOADERS.flatMap((loader) => loader.markers), ...SIDELINED_MARKERS]);
@@ -527,4 +545,4 @@ function runsAsSpacewar(dirs) {
   return false;
 }
 
-module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, detectWorkingCrackLoader, hasWorkingCrackLoader, servesOnlinePlay, disableLoaderMarkers, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };
+module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, detectWorkingCrackLoader, hasWorkingCrackLoader, servesOnlinePlay, disableLoaderMarkers, replaceableCrackFiles, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };

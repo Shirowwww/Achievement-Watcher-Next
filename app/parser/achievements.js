@@ -451,6 +451,20 @@ async function addSteamStatsForLuaGames(data, { luaAppids = () => steam.luaAdded
   return added.length > 0 ? data.concat(added) : data;
 }
 
+/*
+  A scene crack's save beside a GBE Fork save of the same game: the crack was replaced by the emulator
+  (its unlocks were carried into that save), so GBE is what the card is now. Both saves are still read.
+*/
+const SCENE_SAVE_SOURCES = new Set(['rune', 'codex']);
+// The save-folder scan labels a GBE save Goldberg, the install scan GBE Fork.
+const GBE_SAVE_SOURCES = new Set(['Goldberg', 'GBE Fork']);
+function gbeSaveSupersedes(gbeRecord, sceneRecord) {
+  const isFile = (record) => record?.data?.type === 'file' && typeof record.data.path === 'string';
+  if (!isFile(gbeRecord) || !isFile(sceneRecord)) return false;
+  if (!GBE_SAVE_SOURCES.has(gbeRecord.source) || !SCENE_SAVE_SOURCES.has(String(sceneRecord.source || '').toLowerCase())) return false;
+  return fs.existsSync(path.join(gbeRecord.data.path, 'achievements.json'));
+}
+
 function consolidateDiscoveryList(list) {
   const byAppid = new Map();
   const order = [];
@@ -470,7 +484,8 @@ function consolidateDiscoveryList(list) {
     const existing = byAppid.get(key);
     const preferIncoming =
       (existing?.data?.type === 'gogUniverseLan' && record?.data?.type === 'gogOfficial') ||
-      (isEmptySaveFolderRecord(existing) && isInstalledSteamRecord(record));
+      (isEmptySaveFolderRecord(existing) && isInstalledSteamRecord(record)) ||
+      gbeSaveSupersedes(record, existing);
     byAppid.set(key, preferIncoming ? mergeDiscoveryRecord(record, existing) : mergeDiscoveryRecord(existing, record));
   }
   const result = order.map((key) => byAppid.get(key)).filter(Boolean);

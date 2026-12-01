@@ -111,6 +111,7 @@ const goldberg = require(path.join(appPath, 'parser/goldberg.js'));
 const winHosts = require(path.join(appPath, 'util/winHosts.js'));
 const awManagedConfig = require(path.join(appPath, 'util/awManagedConfig.js'));
 const gbeBackup = require(path.join(appPath, 'util/gbeBackup.js'));
+const crackReplace = require(path.join(appPath, 'util/crackReplace.js'));
 const repairJournal = require(path.join(appPath, 'util/repairJournal.js'));
 // oxlint-disable-next-line no-unused-vars -- read by ui/gameHealthPanel.js through the renderer's shared global scope; removing it breaks the Game Health panel.
 const crackLoaderDetect = require(path.join(appPath, 'util/crackLoaderDetect.js'));
@@ -4364,6 +4365,49 @@ function scanBackupRoot(root, game) {
 
 function findLatestGbeBackup(game) {
   if (!game || !game.gameDir) return null;
+// Asked before anything is written; Cancel is the default answer.
+function confirmCrackReplace(crack) {
+  const answer = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'warning',
+    title: t('replace-crack-title', 'Replace the crack?', 'Remplacer le crack ?'),
+    message: t(
+      'replace-crack-message',
+      'The files of {name} are moved into a backup and AW Next’s emulator takes their place, so your Identity settings apply to this game.',
+      'Les fichiers de {name} sont déplacés dans une sauvegarde et l’émulateur d’AW Next prend leur place, pour que tes réglages d’identité s’appliquent à ce jeu.',
+      { name: (crack && crack.name) || '' }
+    ),
+    detail: t(
+      'replace-crack-detail',
+      'Some releases stop working with another emulator. Unlocks already earned are kept. The backup can be restored from this same menu.',
+      'Certaines versions ne fonctionnent plus avec un autre émulateur. Les succès déjà obtenus sont conservés. La sauvegarde peut être restaurée depuis ce même menu.'
+    ),
+    buttons: [t('cancel', 'Cancel', 'Annuler'), t('replace-crack-button', 'Replace', 'Remplacer')],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+  });
+  return answer === 1;
+}
+
+/*
+  The replace action's own part of the fix: the crack's files go into the restore point just made,
+  and its unlocks into GBE Fork's save. Without a restore point nothing is moved.
+*/
+async function replaceCrackLeftovers({ game, dirs, backup, writableAppid, emuCfg, gameDir }) {
+  const moved = backup && backup.backupDir ? crackReplace.moveCrackFilesIntoBackup({ dirs, backupDir: backup.backupDir }) : [];
+  if (moved.length > 0) debug.log(`[${writableAppid}] crack files moved into ${backup.backupDir}: ${moved.join(', ')}`);
+  const fromPaths = (Array.isArray(game?.dataPaths) ? game.dataPaths : []).map((entry) => entry && entry.path).filter(Boolean);
+  const { carried } = await crackReplace.carryCrackUnlocks({ fromPaths, toFolder: achievements.emulatorFixSaveFolder(writableAppid, emuCfg, gameDir) });
+  debug.log(`[${writableAppid}] ${carried.length} unlock(s) carried into the GBE save`);
+  return (
+    '\n' +
+    t('replace-crack-done', '{files} crack file(s) moved into the backup, {unlocks} unlock(s) carried over.', '{files} fichier(s) du crack déplacé(s) dans la sauvegarde, {unlocks} succès repris.', {
+      files: moved.length,
+      unlocks: carried.length,
+    })
+  );
+}
+
   const candidates = [];
   for (const entry of readGbeBackupIndex()) {
     if (!entry || !entry.backupDir) continue;
@@ -5997,7 +6041,7 @@ var app = {
           // A hand-added game says nothing about Uplay in its source; a Uplay crack in its folder does.
           const isUbisoftSource =
             emulatorSourceForced === 'ubisoft' ? true : emulatorSourceForced === 'steam' ? false : uplayR2.isUbisoftGame(ctxGame, appid) || isUplayR2Source;
-          const initialGbeEligibility = emulatorFixEligibility.inspect({
+          const gbeEligibilityArgs = {
             gameDir: ctxGame?.gameDir,
             gameName: ctxGame?.name,
             source: gameSource,
@@ -6007,7 +6051,13 @@ var app = {
             allowManual: isManualGame,
             // Steam publishes no achievements for this game: there is nothing for a setup to record.
             noAchievements: !!(ctxGame?.achievement && ctxGame.achievement.none),
-          });
+          };
+          const initialGbeEligibility = emulatorFixEligibility.inspect(gbeEligibilityArgs);
+          // A scene crack refused above may still be replaced, but only from this game's own entry.
+          const crackReplaceEligibility =
+            initialGbeEligibility.reason === 'existing-source-fix' || emulatorFixEligibility.isReplaceableCrack(initialGbeEligibility.existingFix)
+              ? emulatorFixEligibility.inspect({ ...gbeEligibilityArgs, replaceCrack: true })
+              : null;
           const ubisoftTools = isUbisoftSource ? uplayR2.getGameToolPaths(ctxGame, appid) : null;
           const catalogAppid = String(
             (ubisoftTools && ubisoftTools.steamAppid) || ctxGame?.steamappid || steamAppidOf(ctxGame || { appid })
@@ -7167,10 +7217,13 @@ var app = {
 
             // Ubisoft installs use Uplay R1/R2, not the Steam GBE fix. A game with an existing setup
             // gets a RE-APPLY option even though the bulk scan stays conservative and refuses it, so a repack update or wrong appid stays fixable.
-            const gbeExistingFix = initialGbeEligibility.reason === 'existing-fix' ? initialGbeEligibility.existingFix : null;
+            const replacingCrack = !!(crackReplaceEligibility && crackReplaceEligibility.eligible);
+            // A crack-labelled game whose folder already holds a GBE setup (SteamAutoCrack) gets the re-apply entry.
+            const sceneGameSetup = crackReplaceEligibility?.existingFix?.kind === 'steam-settings' ? crackReplaceEligibility.existingFix : null;
+            const gbeExistingFix = replacingCrack ? null : initialGbeEligibility.reason === 'existing-fix' ? initialGbeEligibility.existingFix : sceneGameSetup;
             // A release that loads its own renamed GBE build only needs its data repaired (Game health).
             const releaseRuntime = gbeExistingFix && gbeExistingFix.kind === 'proxied-runtime';
-            if (!isLegitSteamOwned && !isNativeLauncher && !isUbisoftSource && !releaseRuntime && (initialGbeEligibility.eligible || gbeExistingFix)) {
+            if (!isLegitSteamOwned && !isNativeLauncher && !isUbisoftSource && !releaseRuntime && (initialGbeEligibility.eligible || gbeExistingFix || replacingCrack)) {
               emulatorMenu.append(new MenuItem({ type: 'separator' }));
               // Held so the antivirus dialog can re-run this entry itself; a package blocked by
               // security software is the one failure the user can act on and retry.
@@ -7178,10 +7231,11 @@ var app = {
               emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('file-text.png'),
-                  label:
-                    (gbeExistingFix
-                      ? $('#game-list').attr('data-ctx-reinstallgbe') || $('#game-list').attr('data-ctx-installgbe')
-                      : $('#game-list').attr('data-ctx-installgbe')) || '',
+                  label: replacingCrack
+                    ? t('replace-crack-menu', 'Replace the crack with the emulator fix…', 'Remplacer le crack par le fix émulateur…')
+                    : (gbeExistingFix
+                        ? $('#game-list').attr('data-ctx-reinstallgbe') || $('#game-list').attr('data-ctx-installgbe')
+                        : $('#game-list').attr('data-ctx-installgbe')) || '',
                   async click(menuItem) {
                     if (menuItem) gbeInstallItem = menuItem;
                     let fixRecord = null;
@@ -7226,6 +7280,7 @@ var app = {
                       // optional Steamless pre-unpack, and whether to re-check GitHub for a newer GBE build.
                       const emuCfg = app.config?.emulator || {};
                       const forceUpdate = emuCfg.checkUpdates !== false;
+                      if (replacingCrack && !confirmCrackReplace(crackReplaceEligibility.crack)) return;
                       const steamless = await chooseManualSteamless({ gameDir, game, emuCfg });
                       if (!steamless) return;
 
@@ -7544,6 +7599,10 @@ var app = {
                             const added = goldberg.applyCommunityStats(path.join(dir, 'steam_settings'), community);
                             if (added.stats || added.progress) debug.log(`[${writableAppid}] ${dir}: declared ${added.stats} stat(s), ${added.progress} progress threshold(s)`);
                           }
+                        // A throw here reaches the catch below, which puts the whole fix back.
+                        const replacedCrackNote = replacingCrack
+                          ? await replaceCrackLeftovers({ game, gameDir, dirs: [gameDir, ...dllDirs, ...emu.dll.map((dll) => path.dirname(dll))], backup: preFixBackup, writableAppid, emuCfg })
+                          : '';
                         } catch (e) {
                           debug.log(`[${writableAppid}] stats.json from games-infos-datas failed => ${e}`);
                         }
@@ -7607,6 +7666,7 @@ var app = {
                         });
                       }
                     } finally {
+                            replacedCrackNote +
                       endRepairRecord(fixRecord);
                       clearGameBoxBusy(self);
                     }
