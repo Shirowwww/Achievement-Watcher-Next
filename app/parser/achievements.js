@@ -57,7 +57,10 @@ const { steamCdnImages } = require('../util/steamCdn.js');
 const { pickTrackedExe } = require('../util/launchBootstrappers.js');
 const { consoleEmulatorFor } = require('../util/manualGameDetect.js');
 const steamCategoryBorrow = require('../util/steamCategoryBorrow.js');
-const { hostPaths, pathKey } = require('../util/winHosts.js');
+const { hostPaths, pathKey, withHostsMemo } = require('../util/winHosts.js');
+
+// A whole scan shares one crack-loader answer per folder and one Wine/Proton host list (#244).
+const inScan = (fn) => crackLoaderDetect.withScanMemo(() => withHostsMemo(fn));
 const { compatdataDirs } = require('../util/winePrefixes.js');
 const portFinder = require(path.join(appPath, 'portFinder.js'));
 const { xdgAppDirs } = require('../util/xdgAppDirs.js');
@@ -5192,7 +5195,7 @@ module.exports.forgetInstallScanCache = () => {
 // decide whether a full refresh (which re-seeds the watchdog gameIndex) is worth running.
 module.exports.detectInstalledAppids = async (option) => {
   try {
-    const list = await crackLoaderDetect.withScanMemo(() => discoverWithCache(option, option.steam.main));
+    const list = await inScan(() => discoverWithCache(option, option.steam.main));
     return list.map((g) => String(g.appid));
   } catch (err) {
     debug.error(`detectInstalledAppids failed => ${err}`);
@@ -5209,7 +5212,7 @@ module.exports.detectInstalledAppids = async (option) => {
 */
 module.exports.detectRegistryAppids = async (option) => {
   try {
-    const list = await dirCache.withScope(() => discoverInScope(option.achievement_source, option.steam.main, null, { walkFolders: false }));
+    const list = await withHostsMemo(() => dirCache.withScope(() => discoverInScope(option.achievement_source, option.steam.main, null, { walkFolders: false })));
     return list.map((g) => String(g.appid));
   } catch (err) {
     debug.error(`detectRegistryAppids failed => ${err}`);
@@ -5392,19 +5395,20 @@ module.exports.reloadGames = async (option, records, onGame = () => {}) => {
   if (list.length === 0) return games;
   const lookup = buildDiscoveryLookup(list);
   // Same bounded pool as makeList: each game streams out as it resolves, the list keeps record order.
-  await gameIndex.withBatch(async () => {
-    const loaded = await mapLimit(list, GAME_LOAD_CONCURRENCY, async (record) => {
-      const game = await loadListedGame(option, record, list, lookup);
-      if (game) onGame(game);
-      return game;
-    });
-    games.push(...loaded.filter(Boolean));
-  });
+  await inScan(() =>
+    gameIndex.withBatch(async () => {
+      const loaded = await mapLimit(list, GAME_LOAD_CONCURRENCY, async (record) => {
+        const game = await loadListedGame(option, record, list, lookup);
+        if (game) onGame(game);
+        return game;
+      });
+      games.push(...loaded.filter(Boolean));
+    })
+  );
   return games;
 };
 
-// A whole scan shares one crack-loader answer per folder (crackLoaderDetect.withScanMemo, #244).
-module.exports.makeList = (option, callbackProgress, onGame) => crackLoaderDetect.withScanMemo(() => makeListInScan(option, callbackProgress, onGame));
+module.exports.makeList = (option, callbackProgress, onGame) => inScan(() => makeListInScan(option, callbackProgress, onGame));
 
 const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
   try {

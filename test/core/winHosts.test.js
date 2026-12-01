@@ -257,6 +257,43 @@ test('a Steam game kept outside its Proton prefix lists that prefix first, and s
   }
 });
 
+// On Linux a host list reads every Wine and Proton prefix, and a scan asked for it several times per game.
+test('a scan builds the host list once, and the next scan builds it again', async () => {
+  const { withHostsMemo } = require('../../app/util/winHosts.js');
+  assert.notEqual(listHosts(), listHosts(), 'outside a scan every call looks again');
+  let first;
+  await withHostsMemo(async () => {
+    first = listHosts();
+    assert.equal(listHosts(), first, 'inside it, one list');
+    await withHostsMemo(() => assert.equal(listHosts(), first, 'and a nested scope shares it'));
+    assert.equal(hostsFor('')[0], first[0], 'hostsFor uses it too');
+    assert.notEqual(listHosts({ platform: process.platform, env: process.env }), first, 'an explicit ask still builds its own');
+  });
+  await withHostsMemo(async () => assert.notEqual(listHosts(), first, 'a new scan sees a prefix made since'));
+});
+
+test('inside a scan, a Steam game still gets its own Proton prefix first', LINUX_ONLY, () => {
+  const { withHostsMemo } = require('../../app/util/winHosts.js');
+  const home = tmp('aw-home-');
+  try {
+    const steamapps = path.join(home, '.local', 'share', 'Steam', 'steamapps');
+    makePrefix(path.join(steamapps, 'compatdata', '400', 'pfx'));
+    makePrefix(path.join(steamapps, 'compatdata', '2638890', 'pfx'));
+    const game = path.join(steamapps, 'common', 'Onimusha Way of the Sword');
+    fs.mkdirSync(game, { recursive: true });
+    fs.writeFileSync(path.join(steamapps, 'appmanifest_2638890.acf'), '"AppState"\n{\n\t"appid"\t\t"2638890"\n\t"installdir"\t\t"Onimusha Way of the Sword"\n}\n');
+    const hosts = listHosts({ platform: 'linux', env: {}, home });
+    const outside = hostsFor(game, hosts).map((h) => h.id);
+    withHostsMemo(() => {
+      assert.deepEqual(hostsFor(game, hosts).map((h) => h.id), outside);
+      assert.deepEqual(hostsFor(game, hosts).map((h) => h.id), outside, 'and again from the memo');
+      assert.equal(hostsFor(path.join(steamapps, 'compatdata', '400', 'pfx', 'drive_c'), hosts)[0].appid, '400');
+    });
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test('Windows-style variables set on purpose name a host listed before the others', LINUX_ONLY, () => {
   const home = tmp('aw-home-');
   try {

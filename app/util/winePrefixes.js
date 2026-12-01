@@ -78,7 +78,22 @@ function protonPrefixes(ctx) {
 
 // The Steam game a path belongs to: .../steamapps/compatdata/<appid>/... (its Proton prefix), or
 // .../steamapps/common/<installdir>/... with the install manifest that names that folder.
-function steamAppidForPath(p) {
+// Each manifest's install folder and appid, in one steamapps folder. Null when it cannot be listed.
+function readManifests(steamapps) {
+  let names;
+  try {
+    names = fs.readdirSync(steamapps).filter((name) => /^appmanifest_\d+\.acf$/.test(name));
+  } catch {
+    return null;
+  }
+  return names.map((name) => {
+    const text = readText(path.join(steamapps, name)) || '';
+    return { installdir: /"installdir"\s+"([^"]*)"/i.exec(text)?.[1], appid: /"appid"\s+"(\d+)"/i.exec(text)?.[1] };
+  });
+}
+
+// `memo`, a Map kept for the length of a scan, reads each steamapps folder's manifests once.
+function steamAppidForPath(p, memo = null) {
   const parts = path.resolve(String(p || '')).split(path.sep);
   const at = parts.lastIndexOf('steamapps');
   if (at < 0 || at + 2 >= parts.length) return '';
@@ -86,18 +101,10 @@ function steamAppidForPath(p) {
   const numeric = (id) => (/^[0-9]+$/.test(String(id || '')) ? String(id) : '');
   if (parts[at + 1] === 'compatdata') return numeric(parts[at + 2]);
   if (parts[at + 1] !== 'common') return '';
-  let manifests = [];
-  try {
-    manifests = fs.readdirSync(steamapps).filter((name) => /^appmanifest_\d+\.acf$/.test(name));
-  } catch {
-    return '';
-  }
-  for (const name of manifests) {
-    const text = readText(path.join(steamapps, name)) || '';
-    const dir = /"installdir"\s+"([^"]*)"/i.exec(text);
-    if (dir && dir[1] === parts[at + 2]) return numeric(/"appid"\s+"(\d+)"/i.exec(text)?.[1]);
-  }
-  return '';
+  if (memo && !memo.has(steamapps)) memo.set(steamapps, readManifests(steamapps));
+  const manifests = memo ? memo.get(steamapps) : readManifests(steamapps);
+  const own = (manifests || []).find((manifest) => manifest.installdir === parts[at + 2]);
+  return own ? numeric(own.appid) : '';
 }
 
 // Lutris keeps its game configs under ~/.config/lutris, or under its data folder when that is absent.

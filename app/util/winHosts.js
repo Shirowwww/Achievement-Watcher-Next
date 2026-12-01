@@ -221,7 +221,51 @@ function prefixHost(prefix, user) {
   `nativeDocuments` resolves the Windows Documents folder the way each caller always has (the app
   through registry-js, the Watchdog through regodit), so Windows behaviour does not move.
 */
-function listHosts({
+/*
+  One host list for the length of a scan: on Linux building it reads every Wine and Proton prefix,
+  and a scan asked for it several times per game. Only the plain listHosts() is shared; an explicit
+  ask (a test, another home) still builds its own. A prefix made mid-scan waits for the next scan.
+*/
+let hostsMemo = null;
+let hostsMemoDepth = 0;
+// steamapps folder -> its manifests' install folders, read once per scan (ownProtonHosts), and each
+// path's resolved key: hostsFor resolves every host's root on every call.
+let manifestsMemo = null;
+let realKeyMemo = null;
+
+function withHostsMemo(fn) {
+  if (hostsMemoDepth === 0) {
+    manifestsMemo = new Map();
+    realKeyMemo = new Map();
+  }
+  hostsMemoDepth += 1;
+  const release = () => {
+    hostsMemoDepth -= 1;
+    if (hostsMemoDepth === 0) {
+      hostsMemo = null;
+      manifestsMemo = null;
+      realKeyMemo = null;
+    }
+  };
+  let result;
+  try {
+    result = fn();
+  } catch (err) {
+    release();
+    throw err;
+  }
+  if (result && typeof result.then === 'function') return Promise.resolve(result).finally(release);
+  release();
+  return result;
+}
+
+function listHosts(options) {
+  if (options !== undefined || hostsMemoDepth === 0) return buildHosts(options);
+  if (!hostsMemo) hostsMemo = buildHosts();
+  return hostsMemo;
+}
+
+function buildHosts({
   platform = process.platform,
   env = process.env,
   home = os.homedir(),
@@ -267,12 +311,18 @@ function firstExisting(paths) {
   return paths.find((p) => fs.existsSync(p)) || paths[0] || '';
 }
 
-function realKey(p) {
+function resolveKey(p) {
   try {
     return pathKey(fs.realpathSync(p));
   } catch {
     return pathKey(p);
   }
+}
+
+function realKey(p) {
+  if (!realKeyMemo) return resolveKey(p);
+  if (!realKeyMemo.has(p)) realKeyMemo.set(p, resolveKey(p));
+  return realKeyMemo.get(p);
 }
 
 // The Proton prefix Steam made for the game in <library>/steamapps/common/<installdir>: the one of
@@ -285,7 +335,7 @@ function ownProtonHosts(p, hosts) {
   } catch {
     /* not on disk yet: its path still names the library */
   }
-  const appid = steamAppidForPath(real);
+  const appid = steamAppidForPath(real, manifestsMemo);
   if (!appid) return [];
   const library = real.slice(0, real.lastIndexOf(`${path.sep}steamapps${path.sep}`));
   const prefix = realKey(path.join(library, 'steamapps', 'compatdata', appid, 'pfx'));
@@ -327,4 +377,4 @@ function allowedFromConfig(candidate, origin) {
   return !host || host === networkHostOf(origin);
 }
 
-module.exports = { listHosts, pathKey, hostPath, hostPaths, hostsFor, hostFor, firstExisting, winToUnix, allowedFromConfig, expandKnownVariables, xdgUserDir, SHELL_FOLDERS_KEY };
+module.exports = { listHosts, withHostsMemo, pathKey, hostPath, hostPaths, hostsFor, hostFor, firstExisting, winToUnix, allowedFromConfig, expandKnownVariables, xdgUserDir, SHELL_FOLDERS_KEY };

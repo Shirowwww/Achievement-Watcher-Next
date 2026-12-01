@@ -85,6 +85,10 @@ renamed in 3.9.0 and the history is kept under one file.
   (up to 15 from the tray), and that check leaves the disk alone while nothing moved. A full check
   still runs every hour for what a watch can miss, such as a network drive. On Linux, a library of
   more than 4,000 folders keeps the regular check.
+- **Faster scans on Linux with many Proton or Wine games.** To know which prefix a game plays in, a
+  scan read every prefix and every Steam manifest again, several times per game. It now reads them
+  once per scan: on a test library of 60 prefixes and 150 games, 7.7 s became under a tenth of a
+  second.
 
 ## 3.12.9 - 2026-11-30
 
