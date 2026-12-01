@@ -231,6 +231,13 @@ test('a host started after a stored library was reused is handed that library\'s
   assert.equal(host.restoreScanFingerprint({ dirs: [] }), false);
 });
 
+test('the folder watch is handed the folders of the stored fingerprint, with nothing else', (t) => {
+  const { host } = hostFor(t);
+  assert.deepEqual(host.scannedFolders(), [], 'nothing scanned yet');
+  host.restoreScanFingerprint({ dirs: [['C:/games', 1, '3:abc'], ['C:/games/one', 2]], files: [['C:/games/one/save.json', 3]] });
+  assert.deepEqual(host.scannedFolders(), ['C:/games', 'C:/games/one']);
+});
+
 /*
   The main process stops its idle host after a minute, so every background tick starts a new one.
   A game saving into a watched folder made the next full tick walk again; a host restarted after it

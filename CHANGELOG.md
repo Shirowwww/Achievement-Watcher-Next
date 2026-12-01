@@ -73,6 +73,11 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Full scans read each game folder less often.** A scan asked the same game folder several times
   whether a crack loader was in it, each time walking up to 400 of its subfolders, and searched for
   the Ubisoft loader through folders it had just listed. It now asks once per scan.
+- **New games show up within seconds.** AW Next now watches the folders it scans, so a game you
+  install or unpack appears seconds after it lands instead of at the next check, a few minutes later
+  (up to 15 from the tray), and that check leaves the disk alone while nothing moved. A full check
+  still runs every hour for what a watch can miss, such as a network drive. On Linux, a library of
+  more than 4,000 folders keeps the regular check.
 
 ## 3.12.9 - 2026-11-30
 

@@ -143,6 +143,11 @@ path to the first frame. Four rules bound its cost:
   own previous pass. The full walk only runs once a folder moved.
 - **Ask each folder once per scan.** A scan asks the same game folder for its crack loader several
   times; `crackLoaderDetect.withScanMemo` answers each folder once for the length of a scan.
+- **Watch instead of sweeping.** `app/util/folderWatch.js` watches the folders the last scan read
+  (on Windows recursively from the top of each walked tree, on Linux one inotify watch per folder,
+  up to 4,000) and runs the poll at once when an entry is added, removed or renamed. While the watch
+  has seen nothing, the poll skips its sweep, except on an hourly safety tick; a watch that errors
+  is untrusted until it is armed again.
 - **Let waiting games through.** Game loads read the disk synchronously inside async functions, so
   without a yield between games their microtasks held every timer and network reply until the end
   of the scan. `mapLimit` hands the event loop back after each item.

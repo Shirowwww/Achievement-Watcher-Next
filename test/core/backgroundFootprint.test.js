@@ -77,17 +77,21 @@ test('an appid that discovery keeps finding but never renders stops re-triggerin
 */
 test('the background new-game poll checks the cheap fingerprint before walking folders', () => {
   const scan = appJs.slice(appJs.indexOf('async function runNewGameScan'));
-  const checkAt = scan.indexOf('await scanHost.discoveryInputsUnchanged()');
+  const checkAt = scan.indexOf('await foldersUnchanged()');
   const discoverAt = scan.indexOf('scanHost.detectInstalledAppids(');
   assert.ok(checkAt !== -1 && discoverAt !== -1);
   assert.ok(checkAt < discoverAt, 'the fingerprint must be consulted before the discovery');
   assert.match(scan, /newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0/, 'a full pass still runs periodically');
+  // A quiet folder watch stands in for the sweep, except on the hourly safety tick.
+  const unchanged = appJs.slice(appJs.indexOf('async function foldersUnchanged'), appJs.indexOf('async function runNewGameScan'));
+  assert.match(unchanged, /folderWatch\.isQuiet\(\) && newGameScanTicks % SAFETY_SWEEP_EVERY_TICKS !== 0\) return true;/);
+  assert.match(unchanged, /folderWatch\.markSwept\(\);\s*return scanHost\.discoveryInputsUnchanged\(\);/, 'events after the sweep starts are kept');
 });
 
 test('with no folder moved, the periodic pass reads only the launcher databases and compares with its own last pass', () => {
   // The walk of every game folder every 15 minutes was what a library on hard drives heard (#244).
   const scan = appJs.slice(appJs.indexOf('async function runNewGameScan'), appJs.indexOf('function forgetScanCaches'));
-  assert.match(scan, /if \(await scanHost\.discoveryInputsUnchanged\(\)\) \{\s*if \(newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0\)[\s\S]*?return;\s*\}\s*await checkLauncherDatabases\(\);\s*return;/);
+  assert.match(scan, /if \(await foldersUnchanged\(\)\) \{\s*if \(newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0\)[\s\S]*?return;\s*\}\s*await checkLauncherDatabases\(\);\s*return;/);
   const check = appJs.slice(appJs.indexOf('async function checkLauncherDatabases'), appJs.indexOf('async function runNewGameScan'));
   assert.match(check, /scanHost\.detectRegistryAppids\(app\.config\)/);
   assert.match(check, /if \(previous === null\) return;/, 'its first pass is a baseline');
@@ -98,6 +102,12 @@ test('with no folder moved, the periodic pass reads only the launcher databases 
 
   assert.match(initJs, /getScanHost\(\)\.detectRegistryAppids\(configJS\)/);
   assert.match(initJs, /bgKnownRegistryAppids/);
+  // The background pass trusts a quiet folder watch the same way, and always stats on a full tick.
+  const background = initJs.slice(initJs.indexOf('async function backgroundNewInstalls'), initJs.indexOf('async function runBackgroundAutoFix'));
+  assert.match(background, /if \(!fullTick && bgFolderWatch && bgFolderWatch\.isQuiet\(\)\) return \[\];\s*if \(bgFolderWatch\) bgFolderWatch\.markSwept\(\);\s*if \(await host\.discoveryInputsUnchanged\(\)\)/);
+  assert.match(background, /const timed = reason !== 'folder-change';\s*if \(timed\) bgAutoFixTicks \+= 1;/, 'only the timer counts ticks');
+  // A folder event never counts as a held tick while a game runs.
+  assert.match(initJs, /onChange: \(\) => \{\s*if \(!MainWin && !isGameRunning\(\)\) runBackgroundAutoFix\('folder-change'\);/);
   const worker = fs.readFileSync(path.join(__dirname, '../../app/parser/scanWorker.js'), 'utf8');
   assert.match(worker, /detectRegistryAppids: \(id, option\) => parser\(\)\.detectRegistryAppids\(option\)/);
   const host = fs.readFileSync(path.join(__dirname, '../../app/util/scanHost.js'), 'utf8');

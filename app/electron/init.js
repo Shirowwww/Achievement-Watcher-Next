@@ -3379,17 +3379,37 @@ function notifyEmulatorFixed(game) {
   }
 }
 
+// Watches the folders the last pass read, so a new install gets its fix within seconds. Events
+// while a game runs or the window is open wait for the next regular tick.
+let bgFolderWatch = null;
+
+function armBackgroundFolderWatch() {
+  if (bgFolderWatch) bgFolderWatch.close();
+  bgFolderWatch = require(path.join(__dirname, '../util/folderWatch.js')).createFolderWatch({
+    dirs: getScanHost().scannedFolders(),
+    onChange: () => {
+      if (!MainWin && !isGameRunning()) runBackgroundAutoFix('folder-change');
+    },
+    log: (line) => debug.log(line),
+  });
+}
+
 /*
-  The installs this tick finds that no earlier pass knew. Stats the folders the last scan read first;
-  with none moved, a full tick reads only the launcher databases and the registry, never the game
-  folders, which a library on hard drives used to hear every hour (#244).
+  The installs this tick finds that no earlier pass knew. Stats the folders the last scan read first,
+  or trusts the folder watch when it saw nothing move; with none moved, a full tick reads only the
+  launcher databases and the registry, never the game folders (#244). A full tick always stats.
 */
-async function backgroundNewInstalls() {
+async function backgroundNewInstalls(reason) {
   const host = getScanHost();
   const isNew = (id, known) => !known.has(id) && (bgUnrenderableAppids.get(id) || 0) < BG_UNRENDERABLE_MISS_LIMIT;
-  bgAutoFixTicks += 1;
+  // Only the timer counts ticks: a burst of folder events must not bring the hourly pass forward.
+  const timed = reason !== 'folder-change';
+  if (timed) bgAutoFixTicks += 1;
+  const fullTick = timed && bgAutoFixTicks % BG_AUTOFIX_FULL_EVERY_TICKS === 0;
+  if (!fullTick && bgFolderWatch && bgFolderWatch.isQuiet()) return [];
+  if (bgFolderWatch) bgFolderWatch.markSwept();
   if (await host.discoveryInputsUnchanged()) {
-    if (bgAutoFixTicks % BG_AUTOFIX_FULL_EVERY_TICKS !== 0) return [];
+    if (!fullTick) return [];
     const found = (await host.detectRegistryAppids(configJS)).map(String);
     const previous = bgKnownRegistryAppids;
     bgKnownRegistryAppids = new Set(found);
@@ -3397,6 +3417,7 @@ async function backgroundNewInstalls() {
     return found.filter((id) => !previous.has(id) && isNew(id, bgKnownAppids));
   }
   const discovered = (await host.detectInstalledAppids(configJS)).map(String);
+  armBackgroundFolderWatch(); // the walk may have read new folders
   const fresh = discovered.filter((id) => isNew(id, bgKnownAppids));
   bgKnownAppids = new Set(discovered);
   return fresh;
@@ -3429,7 +3450,7 @@ async function runBackgroundAutoFix(reason) {
     // when a genuinely new install appears (mirrors the renderer's runNewGameScan).
     if (bgKnownAppids !== null) {
       // Same cheap pre-check as the renderer's poll (backgroundNewInstalls).
-      const fresh = await backgroundNewInstalls();
+      const fresh = await backgroundNewInstalls(reason);
       if (fresh.length === 0) return;
       debug.log(`[bg-autofix] ${fresh.length} new install(s) detected: ${fresh.join(', ')}`);
     }
@@ -3442,6 +3463,7 @@ async function runBackgroundAutoFix(reason) {
       const all = await getScanHost().detectInstalledAppids(configJS);
       bgKnownAppids = new Set(all.map(String));
       recordBackgroundScanMisses(all, scanned);
+      armBackgroundFolderWatch();
     } catch {}
     try {
       bgKnownRegistryAppids = new Set((await getScanHost().detectRegistryAppids(configJS)).map(String));

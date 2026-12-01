@@ -337,6 +337,11 @@ function createScanHost({
       }));
       return withFallback('reconcileExeList', [slim], () => require('../parser/exeList.js').reconcile(slim));
     },
+    // The folders the last scan or discovery read, for the folder watch (util/folderWatch.js).
+    scannedFolders() {
+      const entries = discoverDirs || (fingerprint && fingerprint.dirs) || [];
+      return entries.map((entry) => (Array.isArray(entry) ? entry[0] : entry)).filter((dir) => typeof dir === 'string' && dir !== '');
+    },
     // A host started later (or the local fallback) begins from it too.
     restoreScanFingerprint(stored) {
       if (!stored || !Array.isArray(stored.dirs) || stored.dirs.length === 0) return false;

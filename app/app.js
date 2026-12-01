@@ -181,6 +181,7 @@ const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const librarySnapshot = require(path.join(appPath, 'util/librarySnapshot.js'));
 const stylizedArtwork = require(path.join(appPath, 'util/stylizedArtwork.js'));
 const libraryReuse = require(path.join(appPath, 'util/libraryReuse.js'));
+const { createFolderWatch } = require(path.join(appPath, 'util/folderWatch.js'));
 const { createViewportWork } = require(path.join(appPath, 'util/viewportWork.js'));
 const perfTrace = require(path.join(appPath, 'util/perfTrace.js'));
 const libraryLayout = require(path.join(appPath, 'util/libraryLayout.js'));
@@ -1454,9 +1455,30 @@ const NEW_GAME_SCAN_INTERVAL_MS = 3 * 60 * 1000; // 3 minutes
 // but still disk work), so a tick first compares the folders the last scan read; DB/registry
 // sources (Steam, GOG, Ubisoft) still need a full pass.
 const FULL_DISCOVERY_EVERY_TICKS = 5; // ~15 minutes
+// While the folder watch has seen nothing move, ticks skip the folder sweep, except this often,
+// for what a watch can miss (a network share, a dropped event).
+const SAFETY_SWEEP_EVERY_TICKS = 20; // ~1 hour
 let newGameScanTicks = 0;
 let newGameScanTimer = null;
 let scanInFlight = false;
+let folderWatch = null;
+
+// Watches the folders the last scan read, so a new install is looked at within seconds.
+function armFolderWatch() {
+  if (folderWatch) folderWatch.close();
+  folderWatch = createFolderWatch({
+    dirs: scanHost.scannedFolders(),
+    onChange: () => runNewGameScan(),
+    log: (line) => debug.log(line),
+  });
+  if (isDev) debug.log(`[new-game-scan] watching ${folderWatch.watched} folder(s) for new installs`);
+}
+
+async function foldersUnchanged() {
+  if (folderWatch && folderWatch.isQuiet() && newGameScanTicks % SAFETY_SWEEP_EVERY_TICKS !== 0) return true;
+  if (folderWatch) folderWatch.markSwept();
+  return scanHost.discoveryInputsUnchanged();
+}
 
 // Appids the last completed scan discovered; diffing against the rendered list instead made every
 // unrenderable appid look "new" every tick. Mirrors runBackgroundAutoFix in electron/init.js.
@@ -1486,6 +1508,7 @@ function seedNewGameScanBaseline(renderedList) {
       }
     })
     .then(() => seedLauncherDatabaseBaseline())
+    .then(() => armFolderWatch())
     .catch((err) => debug.log(`[new-game-scan] baseline failed: ${err}`));
 }
 
@@ -1526,7 +1549,7 @@ async function runNewGameScan() {
   try {
     newGameScanTicks += 1;
     const checkStartedAt = performance.now();
-    if (await scanHost.discoveryInputsUnchanged()) {
+    if (await foldersUnchanged()) {
       if (newGameScanTicks % FULL_DISCOVERY_EVERY_TICKS !== 0) {
         if (isDev)
           debug.log(
@@ -1538,6 +1561,7 @@ async function runNewGameScan() {
       return;
     }
     const discovered = (await scanHost.detectInstalledAppids(app.config)).map(String);
+    armFolderWatch(); // the walk may have read new folders
     const previous = knownDiscoveredAppids;
     knownDiscoveredAppids = new Set(discovered);
     if (previous === null) return; // no scan has finished yet - this tick only establishes the baseline
@@ -5871,6 +5895,7 @@ var app = {
           // No discovery ran this time, so take the baseline the scan that built this library left.
           knownDiscoveredAppids = new Set(knownEntry.discoveredAppids);
           seedLauncherDatabaseBaseline();
+          armFolderWatch();
         } else {
           seedNewGameScanBaseline(list);
         }
