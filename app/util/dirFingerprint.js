@@ -6,7 +6,8 @@
   the last walk visited answers the same question for a fraction of the work.
 
   Not a substitute for a real scan (caller still runs one on a slower cadence); blind to database/
-  registry sources (Steam, GOG Galaxy, Ubisoft Connect) and to a change within the same ~1ms tick.
+  registry sources (Steam, GOG Galaxy, Ubisoft Connect). A timestamp too recent to trust falls back
+  on the names (see SETTLED_MTIME_MS).
 
   An mtime also moves when nothing was added or removed (a file renamed over itself, a probe file
   come and gone: Steam does it in its library roots, AW to its caches after every scan), which made
@@ -55,6 +56,13 @@ function capture(dirs, namesOf = () => undefined) {
   return entries;
 }
 
+// A timestamp only proves nothing changed once it is older than the coarsest clock a folder is
+// stamped with: Linux stamps at the kernel's tick and FAT every 2 s, so an entry added in the same
+// tick leaves it as it was. A newer one is checked against the names instead.
+const SETTLED_MTIME_MS = 2000;
+// A timestamp in the future (clock skew, a drive stamped in local time) is as settled as an old one.
+const timestampProves = (current, recorded, names) => current === recorded && (Math.abs(Date.now() - current) >= SETTLED_MTIME_MS || typeof names !== 'string');
+
 function entryUnchanged([dir, mtimeMs, names]) {
   let current;
   try {
@@ -62,7 +70,7 @@ function entryUnchanged([dir, mtimeMs, names]) {
   } catch {
     return false;
   }
-  if (current === mtimeMs) return true;
+  if (timestampProves(current, mtimeMs, names)) return true;
   return typeof names === 'string' && currentNamesKey(dir) === names;
 }
 
@@ -74,7 +82,7 @@ function matches(fingerprint) {
 
 async function entryUnchangedAsync([dir, mtimeMs, names]) {
   try {
-    if ((await fs.promises.stat(dir)).mtimeMs === mtimeMs) return true;
+    if (timestampProves((await fs.promises.stat(dir)).mtimeMs, mtimeMs, names)) return true;
     return typeof names === 'string' && namesKey(await fs.promises.readdir(dir)) === names;
   } catch {
     return false;

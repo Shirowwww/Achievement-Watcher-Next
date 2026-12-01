@@ -119,6 +119,24 @@ test('a folder whose timestamp moved but whose entries are the same still matche
   }
 });
 
+// Linux stamps a folder at the kernel's clock tick and FAT every 2 s: an install in the same tick as
+// the folder's last change leaves its timestamp as it was (seen as a flaky scan-host test on Linux).
+test('a new entry under a timestamp too recent to trust still breaks the match', async () => {
+  const root = tree();
+  try {
+    const second = Math.floor(Date.now() / 1000);
+    fs.utimesSync(root, second, second);
+    const fingerprint = dirFingerprint.capture([root]);
+    fs.mkdirSync(path.join(root, 'GameC'));
+    fs.utimesSync(root, second, second);
+    assert.equal(fs.statSync(root).mtimeMs, fingerprint[0][1], 'the timestamp did not move');
+    assert.equal(dirFingerprint.matches(fingerprint), false);
+    assert.equal(await dirFingerprint.matchesAsync(fingerprint), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('an entry recorded without names keeps the strict timestamp test', () => {
   const root = tree();
   try {
