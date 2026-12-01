@@ -1,6 +1,6 @@
 # The source marks
 
-The nine marks on the **Sources** section of the home page. They are drawn as CSS masks in the
+The marks on the **Sources** section of the home page. They are drawn as CSS masks in the
 accent colour, never as the logos in their own colours - see `.source-mark` in
 `assets/css/home.css` for why - so **only the alpha channel of each file is ever used**. A file here
 may be any colour; what matters is its shape.
@@ -15,15 +15,19 @@ may be any colour; what matters is its shape.
 | `ubisoft.svg` | `app/Source/ubisoft.svg`, unchanged |
 | `ea.svg` | `app/Source/ea.svg`, unchanged |
 | `xbox.svg` | `app/Source/xbox.svg`, unchanged |
+| `playstation.svg` | `app/Source/playstation.svg`, its fill removed |
+| `rockstar.svg` | `app/resources/img/brands/rockstar.svg`, unchanged |
 | `saves.svg` | ours: a folder holding a save |
 | `emulators.svg` | ours: a controller |
+| `ports.svg` | ours: a PC screen playing a game |
 | `retro.svg` | ours: a trophy |
 
-The six brand marks are the ones the **application itself** uses for the source badge on a library
-tile, so the site and the app identify a platform with the same artwork. Take a corrected logo
-upstream in `app/Source/` first and copy it here after, rather than the other way round.
+The brand marks are the ones the **application itself** uses for that platform, so the site and the
+app identify it with the same artwork. Take a corrected logo upstream in the app first and copy it
+here after, rather than the other way round.
 
-Three of the nine are deliberately not logos. "Steam compatible saves" is Goldberg, GBE Fork,
+Four of them are deliberately not logos. Console games ported to PC come from many projects
+(RecompLauncher, AnyPS5, ReXGlue and others), so none of their marks stands for the row. "Steam compatible saves" is Goldberg, GBE Fork,
 GreenLuma and the rest - a family of readers, not a storefront - and "Emulators" is RPCS3, ShadPS4
 and Xenia, three programs where any one mark would stand in wrongly for the other two. RetroAchievements
 is a service that every emulator reports to, so its tile is a trophy rather than the service's own logo.
@@ -40,5 +44,5 @@ SVG rather than redrawn, at 512px, and it is the only file here that is not vect
 
 Every brand mark belongs to its owner and is used here **only to identify a platform AW Next can
 read achievements from**, which is what the footer of every page says: the project is not affiliated
-with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts or Ubisoft. None of them is used as a
+with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games. None of them is used as a
 logo of this project, and none of them appears on anything that could be taken for their own site.

@@ -1,5 +1,5 @@
 /*
-  Motion for the home page: the game scene at the top, the entrances further down and the figures.
+  Motion for the home page: the game scene at the top and the entrances further down.
   Without script the scene shows its final frame, the popup plays on its own and nothing is hidden.
 */
 (function () {
@@ -41,19 +41,12 @@
     var goal = game.querySelector('[data-hud-goal]');
     var altitude = game.querySelector('[data-hud-alt]');
     var presetName = game.querySelector('[data-hero-preset]');
-    var steps = game.querySelectorAll('[data-step]');
     var turn = 0;
     var timers = [];
     var visible = true;
 
     function later(fn, ms) {
       timers.push(window.setTimeout(fn, ms));
-    }
-
-    function stepTo(name) {
-      Array.prototype.forEach.call(steps, function (step) {
-        step.classList.toggle('is-on', step.getAttribute('data-step') === name);
-      });
     }
 
     function play(state) {
@@ -78,15 +71,12 @@
       game.style.setProperty('--climb', pace.climb + 'ms');
       void game.offsetWidth;
       game.classList.add('is-climbing');
-      stepTo('play');
       countAltitude(pace.climb);
       later(function () {
         game.classList.add('is-goal');
-        stepTo('goal');
       }, pace.climb);
       later(function () {
         play(current.state);
-        stepTo('popup');
       }, pace.climb + pace.popup);
     }
 
@@ -120,7 +110,6 @@
     // The frame's first page plays its card on its own, which is all a still page needs.
     if (reduced) {
       game.classList.add('is-goal');
-      stepTo('popup');
       return;
     }
 
@@ -149,27 +138,6 @@
     load(0);
   }
 
-  // A figure counts up to its value once, the first time it is seen.
-  // A figure counts up each time its block comes back into view; a newer run cancels an older one.
-  var countRuns = new WeakMap();
-  function countUp(node) {
-    if (!node.hasAttribute('data-to')) node.setAttribute('data-to', node.textContent.trim());
-    var target = Number(node.getAttribute('data-to'));
-    if (!(target > 0)) return;
-    var run = (countRuns.get(node) || 0) + 1;
-    countRuns.set(node, run);
-    var start = performance.now();
-    var duration = 1100;
-    function tick(now) {
-      if (countRuns.get(node) !== run) return;
-      var t = Math.min(1, (now - start) / duration);
-      var eased = 1 - Math.pow(1 - t, 4);
-      node.textContent = String(Math.round(target * eased));
-      if (t < 1) window.requestAnimationFrame(tick);
-    }
-    window.requestAnimationFrame(tick);
-  }
-
   function setupReveal() {
     var blocks = document.querySelectorAll('[data-reveal], [data-split], [data-shutter]');
     // The source cards come in row by row: the delay is the card's place in its row of three.
@@ -184,11 +152,7 @@
     });
 
     function show(block) {
-      if (block.classList.contains('is-in')) return;
       block.classList.add('is-in');
-      if (reduced) return;
-      var figures = block.classList.contains('strip-list') ? block.querySelectorAll('b') : block.querySelectorAll('[data-count]');
-      Array.prototype.forEach.call(figures, countUp);
     }
 
     function hide(block) {

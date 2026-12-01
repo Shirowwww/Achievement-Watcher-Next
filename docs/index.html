@@ -17,7 +17,7 @@
     <title>Achievement Watcher Next - free achievement tracker for Windows and Linux</title>
     <meta
       name="description"
-      content="Free, open-source achievement tracker for Windows and Linux. Steam, GOG, Epic, Ubisoft, EA, Xbox PC, RetroAchievements and emulated games, with a popup in game."
+      content="Free, open-source achievement tracker for Windows and Linux. Steam, GOG, Epic, Ubisoft, EA, Xbox, PlayStation, RetroAchievements and emulated games, with a popup in game."
     />
     <meta name="google-site-verification" content="R2gEUCdKG7hQa-91M4ssHsQWLzD9uacTC4ZgXxqBss0" />
     <link rel="canonical" href="https://shirowwww.github.io/Achievement-Watcher-Next/" />
@@ -29,7 +29,7 @@
     <meta property="og:title" content="Achievement Watcher Next - every achievement, every game, one library" />
     <meta
       property="og:description"
-      content="Every achievement, one experience. Steam, GOG, Epic, Ubisoft, EA, Xbox PC, RetroAchievements, cracked games and emulators in a single library, with a popup over the game."
+      content="Every achievement, one experience. Steam, GOG, Epic, Ubisoft, EA, Xbox, PlayStation, Rockstar, RetroAchievements, cracked games and emulators in a single library, with a popup over the game."
     />
     <meta property="og:image" content="https://shirowwww.github.io/Achievement-Watcher-Next/assets/img/social.png" />
     <meta property="og:url" content="https://shirowwww.github.io/Achievement-Watcher-Next/" />
@@ -45,7 +45,7 @@
         "@type": "SoftwareApplication",
         "name": "Achievement Watcher Next",
         "alternateName": ["Achievement Watcher", "AW Next"],
-        "description": "A free Windows and Linux app for tracking achievements, rarity and playtime across stores, cracked games, local saves, emulators and RetroAchievements.",
+        "description": "A free Windows and Linux app for tracking achievements, rarity and playtime across stores, PlayStation trophies, cracked games, local saves, emulators, console ports and RetroAchievements.",
         "keywords": "achievement watcher, achievement tracker, achievement notification, cracked games achievements, Goldberg emulator achievements, GBE Fork, CODEX, RUNE, Steam emulator, RetroAchievements",
         "url": "https://shirowwww.github.io/Achievement-Watcher-Next/",
         "applicationCategory": "GameApplication",
@@ -177,8 +177,8 @@
           </h1>
           <div class="hero-side">
             <p class="hero-sub" data-i18n="hero.sub">
-              Steam, GOG, Epic, Ubisoft, EA, Xbox PC, RetroAchievements, emulators and local saves in one library. Unlock
-              something and the popup lands over your game.
+              A free, open-source achievement tracker. Steam, GOG, Epic, Ubisoft, EA, Xbox, PlayStation, Rockstar,
+              RetroAchievements, emulators and cracked games in one library, and a popup over your game at every unlock.
             </p>
             <div class="hero-cta">
               <a class="btn btn-lg" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-installer>
@@ -196,13 +196,10 @@
               <li data-i18n="hero.noteLicense">LGPL-3.0, no account or API key required</li>
               <li><a href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-i18n="hero.allDownloads">Portable ZIP, Linux AppImage and all downloads</a></li>
             </ul>
-            <button class="tour-thumb" type="button" data-tour>
-              <img src="assets/img/tour-thumb.webp" alt="" width="720" height="309" loading="lazy" />
-              <span class="tour-thumb-label">
-                <span class="tour-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" /></svg></span>
-                <span data-i18n="tour.watch">Watch the tour</span>
-                <span class="tour-time">0:52</span>
-              </span>
+            <button class="tour-link" type="button" data-tour>
+              <span class="tour-disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" /></svg></span>
+              <span data-i18n="tour.watch">Watch the tour</span>
+              <span class="tour-time">0:52</span>
             </button>
           </div>
         </div>
@@ -285,11 +282,6 @@
           </div>
 
           <figcaption class="game-steps">
-            <ol>
-              <li data-step="play"><b>1</b><span data-i18n="hero.stepPlay">You play</span></li>
-              <li data-step="goal"><b>2</b><span data-i18n="hero.stepGoal">You reach the goal</span></li>
-              <li data-step="popup"><b>3</b><span data-i18n="hero.stepPopup">The popup lands over the game</span></li>
-            </ol>
             <p class="game-preset">
               <span data-i18n="hero.presetLabel">Preset</span>
               <b data-hero-preset>AW Next</b>
@@ -299,9 +291,8 @@
         </figure>
       </section>
 
-      <!-- The figures are written by tools/site/home-data.js from the app itself. -->
+      <!-- The launchers it reads, in a loop: the band that slides up over the pinned hero. -->
       <section class="strip" aria-label="At a glance" data-i18n-attr="aria-label:strip.label">
-        <!-- The launchers it reads, in a loop. The grid further down names and explains each one. -->
         <div class="marquee" aria-hidden="true" data-marquee>
           <ul class="marquee-track">
             <li><i class="marquee-mark" data-mark="steam"></i>Steam</li>
@@ -309,32 +300,17 @@
             <li><i class="marquee-mark" data-mark="epic"></i>Epic Games</li>
             <li><i class="marquee-mark" data-mark="ubisoft"></i>Ubisoft Connect</li>
             <li><i class="marquee-mark" data-mark="ea"></i>EA Desktop</li>
-            <li><i class="marquee-mark" data-mark="xbox"></i>Xbox PC</li>
+            <li><i class="marquee-mark" data-mark="xbox"></i>Xbox</li>
+            <li><i class="marquee-mark" data-mark="playstation"></i>PlayStation</li>
+            <li><i class="marquee-mark" data-mark="rockstar"></i>Rockstar Games</li>
             <li><i class="marquee-mark" data-mark="retro"></i>RetroAchievements</li>
             <li><i class="marquee-mark" data-mark="emulators"></i><span data-i18n="sources.emulatorsTitle">Emulators</span></li>
+            <li><i class="marquee-mark" data-mark="ports"></i><span data-i18n="sources.portsTitle">Console games ported to PC</span></li>
             <li><i class="marquee-mark" data-mark="saves"></i><span data-i18n="sources.savesTitle">Cracked games (Steam emulators)</span></li>
           </ul>
         </div>
-        <ul class="strip-list" data-reveal>
-          <li><b data-count="sources">9</b><span data-i18n="strip.sources">source families</span></li>
-          <li><b data-count="languages">28</b><span data-i18n="strip.languages">interface languages</span></li>
-          <li><b data-count="presets">10</b><span data-i18n="strip.presets">bundled presets</span></li>
-          <li><b data-count="themes">13</b><span data-i18n="strip.themes">built-in themes</span></li>
-          <li><b>0</b><span data-i18n="strip.keys">API keys required</span></li>
-        </ul>
       </section>
       </div>
-
-      <!-- A self-contained answer to "what is it", written to be quoted as it stands. -->
-      <section class="section about-section" id="about" aria-label="What Achievement Watcher Next is" data-i18n-attr="aria-label:about.label">
-        <p class="lead" data-i18n="about.lead">
-          Achievement Watcher Next is a free, open-source achievement tracker for Windows and Linux. It reads
-          achievements from Steam, GOG, Epic, Ubisoft, Xbox PC, RetroAchievements and Steam emulators such as
-          Goldberg and GBE Fork, then shows a popup over your game when one unlocks. It continues
-          <a href="https://github.com/xan105/Achievement-Watcher">Xan105's Achievement Watcher</a> and needs no
-          Steam API key or account.
-        </p>
-      </section>
 
       <!--
         Four features, each beside the screen that proves it. The pictures are shown whole: a
@@ -347,8 +323,8 @@
           <div class="feature-text" data-reveal>
             <h3 data-i18n="features.libraryTitle" data-split>One library</h3>
             <p data-i18n="features.libraryBody">
-              Every enabled source in one list, with unlock history, rarity tiers, progress achievements and cover art.
-              Six views, from large cards to a dense table, and all of it cached so it opens offline.
+              Every source in one list, with unlock history, rarity, progress and cover art. Six views, from big cards to
+              a dense table, and it opens offline.
             </p>
           </div>
           <div class="feature-shot" data-ui data-shutter>
@@ -369,10 +345,8 @@
           <div class="feature-text" data-reveal>
             <h3 data-i18n="features.healthTitle" data-split>Game Health, built for cracked games</h3>
             <p data-i18n="features.healthBody">
-              Made above all for cracked and emulated games: their achievements live in their own files, a Steam emulator's
-              save (Goldberg, GBE Fork, CODEX, RUNE, CPY…), an emulator's folder, a Uplay R1 or R2 config, and AW Next reads
-              them there, offline. When one does not show up, Game Health checks the game, says Ready, Needs attention or
-              Not tracking with the reason in plain words, and offers the one repair that fits, confirmed first and backed up.
+              Cracked and emulated games keep their achievements in their own files, and AW Next reads them there. When one
+              does not show up, Game Health says why in plain words and offers the fix, scene cracks included.
             </p>
           </div>
           <div class="feature-shot" data-ui data-shutter>
@@ -397,9 +371,8 @@
           <div class="feature-text" data-reveal>
             <h3 data-i18n="features.clipTitle" data-split>The moment, on video or in a shot</h3>
             <p data-i18n="features.clipBody">
-              Like a console's trophy video: the last seconds of play stay in memory, encoded by the graphics card, and the
-              stretch around each unlock is saved as an MP4 with the popup in it. Or a screenshot a moment after the unlock,
-              tone-mapped to a clean PNG even with Windows HDR on.
+              Like a console trophy video: the seconds around each unlock are saved as an MP4, popup included. Or a clean
+              screenshot, even with HDR on.
             </p>
           </div>
           <div class="feature-shot feature-game feature-clip" data-ui data-shutter>
@@ -422,8 +395,7 @@
           <div class="feature-text" data-reveal>
             <h3 data-i18n="features.statsTitle" data-split>Your library, in figures</h3>
             <p data-i18n="features.statsBody">
-              Overall completion, perfect games, unlocked and locked counts, the average per game, your trophies by grade
-              and your rarest unlocks, with a row per platform. One click from the profile header.
+              Completion, perfect games, trophies by grade and your rarest unlocks, with a row per platform.
             </p>
           </div>
           <div class="feature-shot" data-ui data-shutter>
@@ -446,516 +418,336 @@
         <div class="section-head">
           <h2 class="section-title" data-i18n="sources.title" data-split>Where it reads from</h2>
           <p class="lead" data-i18n="sources.lead">
-            Each source is a switch in Settings. Achievement lists come from public endpoints and are cached on disk, so
-            there is no Steam Web API key to paste anywhere.
+            Each one is a switch in Settings. No API key to paste, and reading never changes a game file.
           </p>
         </div>
 
         <!--
           Each tile carries the platform's own mark, drawn as a mask in one ink rather than as the logo
           in its own colours: a wall of brand palettes fights itself. The files are the ones the app
-          uses for its library badges - see assets/img/source/README.md.
+          uses for its library badges - see assets/img/source/README.md. What each one reads is the
+          sources guide's job, linked under the grid.
         -->
-        <div class="sources">
-          <div class="source">
-            <span class="source-mark" data-mark="steam" aria-hidden="true"></span>
-            <b>Steam</b>
-            <span data-i18n="sources.steam">Installed games, plus your whole account library and unlocks from your other PCs once connected</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="saves" aria-hidden="true"></span>
-            <b data-i18n="sources.savesTitle">Cracked games (Steam emulators)</b>
-            <span data-i18n="sources.saves">Games cracked with Goldberg, GBE Fork, CODEX, RUNE, CPY, GreenLuma, SmartSteamEmu, CreamAPI or Nemirtingas, read from their own saves</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="gog" aria-hidden="true"></span>
-            <b>GOG Galaxy</b>
-            <span data-i18n="sources.gog">The local Galaxy databases, and compatible legacy saves</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="epic" aria-hidden="true"></span>
-            <b>Epic Games</b>
-            <span data-i18n="sources.epic">Installed or owned games, with unlock state after an optional account connection</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="ubisoft" aria-hidden="true"></span>
-            <b>Ubisoft Connect</b>
-            <span data-i18n="sources.ubisoft">Local data, legacy Uplay formats, and compatible Uplay R2 setups</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="ea" aria-hidden="true"></span>
-            <b>EA Desktop</b>
-            <span data-i18n="sources.ea">The local achievement log, for installs outside EA's managed folders</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="emulators" aria-hidden="true"></span>
-            <b data-i18n="sources.emulatorsTitle">Emulators</b>
-            <span data-i18n="sources.emulators">RPCS3, ShadPS4, KytyPS5, Xenia and Xbox 360 games recompiled for PC, watched live</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="xbox" aria-hidden="true"></span>
-            <b>Xbox PC</b>
-            <span data-i18n="sources.xbox">Game Pass and Microsoft Store installs, plus imported Xbox Network state</span>
-          </div>
-          <div class="source">
-            <span class="source-mark" data-mark="retro" aria-hidden="true"></span>
-            <b>RetroAchievements</b>
-            <span data-i18n="sources.retro">Every game you played on an emulator that reports to your account, with unlocks announced within seconds</span>
-          </div>
-        </div>
-
-        <div class="sources-foot" data-reveal>
-          <p class="note" data-i18n="sources.note">
-            Reading achievements never writes anything. The emulator repair tools do change game files, after a
-            confirmation and with a backup. Use them only with games you own.
-          </p>
-          <a class="more-link" href="sources.html" data-i18n="sources.more">What each source needs from you</a>
-        </div>
-      </section>
-
-      <!--
-        The live thing on the page: every bundled preset, running. The names on the left pick the
-        preset; the controls under the stage pick the unlock it plays and what it is seen over.
-      -->
-      <section class="section presets-section" id="presets">
-        <div class="presets-index">
-          <h2 class="section-title" data-i18n="presets.title" data-split>Presets</h2>
-          <p class="lead" data-i18n="presets.lead">
-            Each design paints four states: a normal unlock, a rare one, 100% and a progress step. They are all running
-            here.
-          </p>
-          <div class="preset-names" role="tablist" data-preset-tabs data-i18n-attr="aria-label:presets.pickerLabel" aria-label="Choose a preset">
-            <button class="preset-name" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="preset-panel" data-preset="aw-next">AW Next</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-modern">Steam Modern</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-original">Steam Original</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="epic-games">Epic Games</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="playstation">PlayStation</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="xbox">Xbox</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="cover">Cover</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="glass">Glass</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="arcade">Arcade</button>
-            <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="slim">Slim</button>
-          </div>
-        </div>
-
-        <div class="presets-stage">
-          <div class="preset-stage" id="preset-panel" role="tabpanel" data-stage data-backdrop="art">
-            <!--
-              Every preset at once, on a turning ring: the chosen one faces the visitor and its
-              neighbours wait either side. assets/js/effects.js turns it; without script it is a row.
-            -->
-            <div class="carousel" data-carousel>
-              <div class="slide is-active" data-slide="aw-next">
-                <iframe class="popup-frame" data-preset-frame data-stage-frame src="assets/preset/aw-next/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" title="Live preset preview" data-i18n-attr="title:presets.frameTitle"></iframe>
-              </div>
-              <div class="slide" data-slide="steam-modern">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/steam-modern/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Steam Modern preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="steam-original">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/steam-original/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Steam Original preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="epic-games">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/epic-games/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Epic Games preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="playstation">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/playstation/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="PlayStation preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="xbox">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/xbox/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Xbox preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="cover">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/cover/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Cover preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="glass">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/glass/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Glass preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="arcade">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/arcade/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Arcade preset preview"></iframe>
-              </div>
-              <div class="slide" data-slide="slim">
-                <iframe class="popup-frame" data-preset-frame src="assets/preset/slim/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Slim preset preview"></iframe>
-              </div>
-            </div>
-            <button class="carousel-turn carousel-prev" type="button" data-turn="-1" data-i18n-attr="aria-label:presets.prev" aria-label="Previous preset">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 0 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0z" /></svg>
-            </button>
-            <button class="carousel-turn carousel-next" type="button" data-turn="1" data-i18n-attr="aria-label:presets.next" aria-label="Next preset">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l5.3-5.3-5.3-5.3a1 1 0 0 1 0-1.4z" /></svg>
-            </button>
-          </div>
-
-          <div class="stage-controls">
-            <div class="control-group" data-state-tabs role="group" data-i18n-attr="aria-label:presets.stateLabel" aria-label="State">
-              <span class="control-label" data-i18n="presets.stateLabel">State</span>
-              <button class="chip" type="button" aria-pressed="true" data-state="normal" data-i18n="presets.stateNormal">Normal</button>
-              <button class="chip chip-gold" type="button" aria-pressed="false" data-state="rare" data-i18n="presets.stateRare">Rare</button>
-              <button class="chip" type="button" aria-pressed="false" data-state="platinum" data-i18n="presets.statePlatinum">100%</button>
-              <button class="chip" type="button" aria-pressed="false" data-state="progress" data-i18n="presets.stateProgress">Progress</button>
-            </div>
-            <div class="control-group" data-backdrop-tabs role="group" data-i18n-attr="aria-label:presets.backdropLabel" aria-label="Behind it">
-              <span class="control-label" data-i18n="presets.backdropLabel">Behind it</span>
-              <button class="chip" type="button" aria-pressed="true" data-backdrop="art" data-i18n="presets.backdropArt">Game</button>
-              <button class="chip" type="button" aria-pressed="false" data-backdrop="dark" data-i18n="presets.backdropDark">Dark</button>
-              <button class="chip" type="button" aria-pressed="false" data-backdrop="light" data-i18n="presets.backdropLight">Bright</button>
-            </div>
-            <button class="btn-quiet" type="button" data-replay data-i18n="presets.replay">Replay</button>
-          </div>
-
-          <p class="stage-note" data-preset-note data-i18n="presets.noteAwNext">
-            The default. The app's own palette, an accent rail down the left edge, a ringed icon and the game's name
-            above the achievement.
-          </p>
-        </div>
-
-        <!-- What each preset is, in one line. Read by the picker; hidden because the line above shows it. -->
-        <ul class="visually-hidden" data-preset-notes aria-hidden="true">
-          <li data-preset="aw-next" data-i18n="presets.noteAwNext">
-            The default. The app's own palette, an accent rail down the left edge, a ringed icon and the game's name
-            above the achievement.
-          </li>
-          <li data-preset="steam-modern" data-i18n="presets.noteSteam">
-            Dark navy plate, the Steam mark behind the text, square corners, sliding up out of the bottom edge.
-          </li>
-          <li data-preset="steam-original" data-i18n="presets.noteSteamOriginal">
-            The popup the Steam client draws today: a slate gradient, a faint oversized Steam mark, a square icon. A rare
-            unlock only gets a gold rim.
-          </li>
-          <li data-preset="epic-games" data-i18n="presets.noteEpic">
-            Flat and neutral, the widest gutters in the set, one rule down the left edge.
-          </li>
-          <li data-preset="playstation" data-i18n="presets.notePlayStation">
-            The console's type on a long grey to black panel, with the mark pulsing inside a ring on the right.
-          </li>
-          <li data-preset="xbox" data-i18n="presets.noteXbox">
-            A dark pill. A green arc sweeps once around the circular icon and settles into a steady ring.
-          </li>
-          <li data-preset="cover" data-i18n="presets.noteCover">
-            The game's own artwork as the background, drifting slowly, with a scrim under the largest type in the set.
-          </li>
-          <li data-preset="glass" data-i18n="presets.noteGlass">
-            Translucent and quiet. No accent bar and no colour until a rare or 100% unlock brings one.
-          </li>
-          <li data-preset="arcade" data-i18n="presets.noteArcade">
-            Phosphor green on black, monospaced, scanlines, a hard offset edge. A rare unlock turns amber.
-          </li>
-          <li data-preset="slim" data-i18n="presets.noteSlim">
-            Half the height of the others, on true black, for an OLED panel where an unlit card disappears.
-          </li>
+        <ul class="sources">
+          <li class="source"><span class="source-mark" data-mark="steam" aria-hidden="true"></span><b>Steam</b></li>
+          <li class="source"><span class="source-mark" data-mark="saves" aria-hidden="true"></span><b data-i18n="sources.savesTitle">Cracked games (Steam emulators)</b></li>
+          <li class="source"><span class="source-mark" data-mark="gog" aria-hidden="true"></span><b>GOG Galaxy</b></li>
+          <li class="source"><span class="source-mark" data-mark="epic" aria-hidden="true"></span><b>Epic Games</b></li>
+          <li class="source"><span class="source-mark" data-mark="ubisoft" aria-hidden="true"></span><b>Ubisoft Connect</b></li>
+          <li class="source"><span class="source-mark" data-mark="ea" aria-hidden="true"></span><b>EA Desktop</b></li>
+          <li class="source"><span class="source-mark" data-mark="emulators" aria-hidden="true"></span><b data-i18n="sources.emulatorsTitle">Emulators</b></li>
+          <li class="source"><span class="source-mark" data-mark="xbox" aria-hidden="true"></span><b>Xbox</b></li>
+          <li class="source"><span class="source-mark" data-mark="playstation" aria-hidden="true"></span><b>PlayStation</b></li>
+          <li class="source"><span class="source-mark" data-mark="rockstar" aria-hidden="true"></span><b>Rockstar Games</b></li>
+          <li class="source"><span class="source-mark" data-mark="ports" aria-hidden="true"></span><b data-i18n="sources.portsTitle">Console games ported to PC</b></li>
+          <li class="source"><span class="source-mark" data-mark="retro" aria-hidden="true"></span><b>RetroAchievements</b></li>
         </ul>
 
-        <div class="pair" data-reveal>
-          <div>
-            <h3 data-i18n="presets.designerTitle">Make your own</h3>
-            <p data-i18n="presets.designerBody">
-              Settings has a designer for layout, type, colours, motion, the rare and 100% treatments and a sound. No CSS,
-              no JSON, and the preview is the real popup. Start from a ready-made style or press Surprise me.
-            </p>
-            <a class="more-link" href="presets.html" data-i18n="presets.designerLink">How the designer works</a>
-          </div>
-          <div>
-            <h3 data-i18n="presets.shareTitle">Share it, or take one</h3>
-            <p data-i18n="presets.shareBody">
-              Export writes one <code>.awpreset</code> file with the style, images and fonts, and nothing from your machine.
-              Themes made in Steam Achievement Notifier convert on import.
-            </p>
-            <a class="more-link" href="gallery/" data-i18n="presets.shareLink">Preset gallery</a>
-          </div>
-        </div>
+        <p class="sources-foot">
+          <a class="more-link" href="sources.html" data-i18n="sources.more">What each source needs from you</a>
+        </p>
       </section>
 
       <!--
-        A preset is the popup; a theme is everything else. A theme is only colours and numbers, so the
-        sample below is painted directly by the page from the palette on the chip that was pressed.
+        One idea, two halves: a preset paints the popup, a theme paints the rest of the app. The switch
+        shows one half at a time (assets/js/site.js); without script both are on the page, one above
+        the other.
       -->
-      <section class="section themes-section" id="themes">
+      <section class="section custom-section" id="presets">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="homeThemes.title" data-split>Themes</h2>
-          <p class="lead" data-i18n="homeThemes.lead">
-            A preset paints the popup. A theme paints the rest of the app, the in-game overlay included. Pick one and the
-            window below is repainted with it.
-          </p>
+          <h2 class="section-title" data-i18n="custom.title" data-split>Make it yours</h2>
+          <p class="lead" data-i18n="custom.lead">A preset paints the popup, a theme paints the app. Both run live here.</p>
         </div>
 
-        <div class="theme-stage" id="theme-panel" role="tabpanel" data-theme-stage>
-          <!-- A sketch of the app's home screen: every colour in it is a custom property the picker below sets. -->
-          <div class="theme-window" aria-hidden="true" data-ui>
-            <div class="tw-head"><i></i><i></i><i></i></div>
-            <div class="tw-body">
-              <div class="tw-profile">
-                <span class="tw-avatar"></span>
-                <span class="tw-lines"><b></b><i></i></span>
-              </div>
-              <div class="tw-grid">
-                <span class="tw-card" style="--fill: 64%"></span>
-                <span class="tw-card" style="--fill: 100%"></span>
-                <span class="tw-card" style="--fill: 22%"></span>
-                <span class="tw-card" style="--fill: 48%"></span>
-                <span class="tw-card" style="--fill: 81%"></span>
-                <span class="tw-card" style="--fill: 35%"></span>
-              </div>
-            </div>
-          </div>
-          <p class="theme-swatches" data-theme-swatches data-i18n-attr="aria-label:homeThemes.paletteLabel" aria-label="The colours of this theme" role="img"></p>
+        <div class="custom-switch" role="tablist" data-custom-tabs data-i18n-attr="aria-label:custom.pickerLabel" aria-label="What to change">
+          <button class="custom-tab" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="custom-popup" data-custom="popup" data-i18n="custom.tabPopup">The popup</button>
+          <button class="custom-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="custom-app" data-custom="app" data-i18n="custom.tabApp">The app</button>
         </div>
 
         <!--
-          The palette travels on the chip that selects it, so the page needs no table of its own and a
-          colour is stated once. These are the app's built-in themes, value for value.
+          Every bundled preset, running. The names on the left pick the preset; the controls under the
+          stage pick the unlock it plays and what it is seen over.
         -->
-        <div class="theme-names" role="tablist" data-theme-tabs data-i18n-attr="aria-label:homeThemes.pickerLabel" aria-label="Choose a theme">
-          <!-- generated:theme-chips (node tools/site/home-data.js) -->
-          <button class="chip" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="theme-panel" data-theme="default" data-colors="#142236,#26384c,#192a40,#263b55,#e7edf6,#94a5ba,#3e5065,#6c91ff">Steam Blue</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="light" data-colors="#f3f3f4,#ffffff,#f8f8f9,#ffffff,#2b2b31,#686870,#dedee2,#5e5a6d">Light</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="oled" data-colors="#000000,#0f0f0f,#060606,#141414,#ededed,#a3a3a3,#2b2b2b,#d4d4d8">OLED Black</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="graphite" data-colors="#1e1e1e,#2b2b2b,#181818,#2a2a2a,#e5e5e5,#a8a8a8,#454545,#6fbf73">Graphite</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="nord" data-colors="#2e3440,#3b4252,#242933,#3b4252,#eceff4,#a5aec0,#4c566a,#88c0d0">Nord</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="dracula" data-colors="#282a36,#343747,#1e1f29,#343746,#f8f8f2,#9ba3c7,#4b4e63,#bd93f9">Dracula</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="gruvbox" data-colors="#282828,#3c3836,#1d2021,#3c3836,#ebdbb2,#afa08b,#504945,#fe8019">Gruvbox</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="tokyonight" data-colors="#1a1b26,#24283b,#16161e,#24283b,#c0caf5,#8790bb,#3b4261,#7dcfff">Tokyo Night</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="catppuccin" data-colors="#1e1e2e,#313244,#181825,#313244,#cdd6f4,#a6adc8,#45475a,#cba6f7">Catppuccin Mocha</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="rosepine" data-colors="#191724,#1f1d2e,#15131d,#26233a,#e0def4,#908caa,#403d52,#ebbcba">Rosé Pine</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="synthwave" data-colors="#241b2f,#2d2440,#1a1325,#372a54,#f4efff,#b7a8d9,#52407a,#ff7edb">Synthwave '84</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="everforest" data-colors="#232a2e,#2d353b,#1c2226,#343f44,#d3c6aa,#9daba1,#4a555b,#a7c080">Everforest</button>
-          <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="ocean" data-colors="#0b1e26,#12323d,#08171c,#16404d,#d7f2f5,#8fb4bd,#2e5a66,#35d0ba">Ocean</button>
-          <!-- /generated:theme-chips -->
+        <div class="custom-panel presets-section" id="custom-popup" role="tabpanel">
+          <div class="presets-index">
+            <div class="preset-names" role="tablist" data-preset-tabs data-i18n-attr="aria-label:presets.pickerLabel" aria-label="Choose a preset">
+              <button class="preset-name" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="preset-panel" data-preset="aw-next">AW Next</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-modern">Steam Modern</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="steam-original">Steam Original</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="epic-games">Epic Games</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="playstation">PlayStation</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="xbox">Xbox</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="cover">Cover</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="glass">Glass</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="arcade">Arcade</button>
+              <button class="preset-name" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="preset-panel" data-preset="slim">Slim</button>
+            </div>
+          </div>
+
+          <div class="presets-stage">
+            <div class="preset-stage" id="preset-panel" role="tabpanel" data-stage data-backdrop="art">
+              <!--
+                Every preset at once, on a turning ring: the chosen one faces the visitor and its
+                neighbours wait either side. assets/js/effects.js turns it; without script it is a row.
+              -->
+              <div class="carousel" data-carousel>
+                <div class="slide is-active" data-slide="aw-next">
+                  <iframe class="popup-frame" data-preset-frame data-stage-frame src="assets/preset/aw-next/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" title="Live preset preview" data-i18n-attr="title:presets.frameTitle"></iframe>
+                </div>
+                <div class="slide" data-slide="steam-modern">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/steam-modern/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Steam Modern preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="steam-original">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/steam-original/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Steam Original preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="epic-games">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/epic-games/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Epic Games preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="playstation">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/playstation/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="PlayStation preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="xbox">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/xbox/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Xbox preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="cover">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/cover/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Cover preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="glass">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/glass/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Glass preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="arcade">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/arcade/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Arcade preset preview"></iframe>
+                </div>
+                <div class="slide" data-slide="slim">
+                  <iframe class="popup-frame" data-preset-frame src="assets/preset/slim/index.html" width="474" height="136" sandbox="allow-scripts" scrolling="no" loading="lazy" tabindex="-1" title="Slim preset preview"></iframe>
+                </div>
+              </div>
+              <button class="carousel-turn carousel-prev" type="button" data-turn="-1" data-i18n-attr="aria-label:presets.prev" aria-label="Previous preset">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 0 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0z" /></svg>
+              </button>
+              <button class="carousel-turn carousel-next" type="button" data-turn="1" data-i18n-attr="aria-label:presets.next" aria-label="Next preset">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4-1.4l5.3-5.3-5.3-5.3a1 1 0 0 1 0-1.4z" /></svg>
+              </button>
+            </div>
+
+            <div class="stage-controls">
+              <div class="control-group" data-state-tabs role="group" data-i18n-attr="aria-label:presets.stateLabel" aria-label="State">
+                <span class="control-label" data-i18n="presets.stateLabel">State</span>
+                <button class="chip" type="button" aria-pressed="true" data-state="normal" data-i18n="presets.stateNormal">Normal</button>
+                <button class="chip chip-gold" type="button" aria-pressed="false" data-state="rare" data-i18n="presets.stateRare">Rare</button>
+                <button class="chip" type="button" aria-pressed="false" data-state="platinum" data-i18n="presets.statePlatinum">100%</button>
+                <button class="chip" type="button" aria-pressed="false" data-state="progress" data-i18n="presets.stateProgress">Progress</button>
+              </div>
+              <div class="control-group" data-backdrop-tabs role="group" data-i18n-attr="aria-label:presets.backdropLabel" aria-label="Behind it">
+                <span class="control-label" data-i18n="presets.backdropLabel">Behind it</span>
+                <button class="chip" type="button" aria-pressed="true" data-backdrop="art" data-i18n="presets.backdropArt">Game</button>
+                <button class="chip" type="button" aria-pressed="false" data-backdrop="dark" data-i18n="presets.backdropDark">Dark</button>
+                <button class="chip" type="button" aria-pressed="false" data-backdrop="light" data-i18n="presets.backdropLight">Bright</button>
+              </div>
+              <button class="btn-quiet" type="button" data-replay data-i18n="presets.replay">Replay</button>
+            </div>
+
+            <p class="stage-note" data-preset-note data-i18n="presets.noteAwNext">
+              The default. The app's own palette, an accent rail down the left edge, a ringed icon and the game's name
+              above the achievement.
+            </p>
+          </div>
+
+          <!-- What each preset is, in one line. Read by the picker; hidden because the line above shows it. -->
+          <ul class="visually-hidden" data-preset-notes aria-hidden="true">
+            <li data-preset="aw-next" data-i18n="presets.noteAwNext">
+              The default. The app's own palette, an accent rail down the left edge, a ringed icon and the game's name
+              above the achievement.
+            </li>
+            <li data-preset="steam-modern" data-i18n="presets.noteSteam">
+              Dark navy plate, the Steam mark behind the text, square corners, sliding up out of the bottom edge.
+            </li>
+            <li data-preset="steam-original" data-i18n="presets.noteSteamOriginal">
+              The popup the Steam client draws today: a slate gradient, a faint oversized Steam mark, a square icon. A rare
+              unlock only gets a gold rim.
+            </li>
+            <li data-preset="epic-games" data-i18n="presets.noteEpic">
+              Flat and neutral, the widest gutters in the set, one rule down the left edge.
+            </li>
+            <li data-preset="playstation" data-i18n="presets.notePlayStation">
+              The console's type on a long grey to black panel, with the mark pulsing inside a ring on the right.
+            </li>
+            <li data-preset="xbox" data-i18n="presets.noteXbox">
+              A dark pill. A green arc sweeps once around the circular icon and settles into a steady ring.
+            </li>
+            <li data-preset="cover" data-i18n="presets.noteCover">
+              The game's own artwork as the background, drifting slowly, with a scrim under the largest type in the set.
+            </li>
+            <li data-preset="glass" data-i18n="presets.noteGlass">
+              Translucent and quiet. No accent bar and no colour until a rare or 100% unlock brings one.
+            </li>
+            <li data-preset="arcade" data-i18n="presets.noteArcade">
+              Phosphor green on black, monospaced, scanlines, a hard offset edge. A rare unlock turns amber.
+            </li>
+            <li data-preset="slim" data-i18n="presets.noteSlim">
+              Half the height of the others, on true black, for an OLED panel where an unlit card disappears.
+            </li>
+          </ul>
         </div>
 
-        <p class="stage-note" data-theme-note data-i18n="homeThemes.noteDefault">
-          The default. The app's own blue, a lighter title bar and a library panel a shade darker than the window
-          behind it.
-        </p>
+        <!--
+          A theme is only colours and numbers, so the sample below is painted directly by the page from
+          the palette on the chip that was pressed.
+        -->
+        <div class="custom-panel themes-section" id="custom-app" role="tabpanel">
+          <div class="theme-stage" id="theme-panel" role="tabpanel" data-theme-stage>
+            <!-- A sketch of the app's home screen: every colour in it is a custom property the picker below sets. -->
+            <div class="theme-window" aria-hidden="true" data-ui>
+              <div class="tw-head"><i></i><i></i><i></i></div>
+              <div class="tw-body">
+                <div class="tw-profile">
+                  <span class="tw-avatar"></span>
+                  <span class="tw-lines"><b></b><i></i></span>
+                </div>
+                <div class="tw-grid">
+                  <span class="tw-card" style="--fill: 64%"></span>
+                  <span class="tw-card" style="--fill: 100%"></span>
+                  <span class="tw-card" style="--fill: 22%"></span>
+                  <span class="tw-card" style="--fill: 48%"></span>
+                  <span class="tw-card" style="--fill: 81%"></span>
+                  <span class="tw-card" style="--fill: 35%"></span>
+                </div>
+              </div>
+            </div>
+            <p class="theme-swatches" data-theme-swatches data-i18n-attr="aria-label:homeThemes.paletteLabel" aria-label="The colours of this theme" role="img"></p>
+          </div>
 
-        <!-- What each theme is, in one line. Read by the picker; hidden because the line above shows it. -->
-        <ul class="visually-hidden" data-theme-notes aria-hidden="true">
-          <li data-theme="default" data-i18n="homeThemes.noteDefault">
+          <!--
+            The palette travels on the chip that selects it, so the page needs no table of its own and a
+            colour is stated once. These are the app's built-in themes, value for value.
+          -->
+          <div class="theme-names" role="tablist" data-theme-tabs data-i18n-attr="aria-label:homeThemes.pickerLabel" aria-label="Choose a theme">
+            <!-- generated:theme-chips (node tools/site/home-data.js) -->
+            <button class="chip" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="theme-panel" data-theme="default" data-colors="#142236,#26384c,#192a40,#263b55,#e7edf6,#94a5ba,#3e5065,#6c91ff">Steam Blue</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="light" data-colors="#f3f3f4,#ffffff,#f8f8f9,#ffffff,#2b2b31,#686870,#dedee2,#5e5a6d">Light</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="oled" data-colors="#000000,#0f0f0f,#060606,#141414,#ededed,#a3a3a3,#2b2b2b,#d4d4d8">OLED Black</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="graphite" data-colors="#1e1e1e,#2b2b2b,#181818,#2a2a2a,#e5e5e5,#a8a8a8,#454545,#6fbf73">Graphite</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="nord" data-colors="#2e3440,#3b4252,#242933,#3b4252,#eceff4,#a5aec0,#4c566a,#88c0d0">Nord</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="dracula" data-colors="#282a36,#343747,#1e1f29,#343746,#f8f8f2,#9ba3c7,#4b4e63,#bd93f9">Dracula</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="gruvbox" data-colors="#282828,#3c3836,#1d2021,#3c3836,#ebdbb2,#afa08b,#504945,#fe8019">Gruvbox</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="tokyonight" data-colors="#1a1b26,#24283b,#16161e,#24283b,#c0caf5,#8790bb,#3b4261,#7dcfff">Tokyo Night</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="catppuccin" data-colors="#1e1e2e,#313244,#181825,#313244,#cdd6f4,#a6adc8,#45475a,#cba6f7">Catppuccin Mocha</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="rosepine" data-colors="#191724,#1f1d2e,#15131d,#26233a,#e0def4,#908caa,#403d52,#ebbcba">Rosé Pine</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="synthwave" data-colors="#241b2f,#2d2440,#1a1325,#372a54,#f4efff,#b7a8d9,#52407a,#ff7edb">Synthwave '84</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="everforest" data-colors="#232a2e,#2d353b,#1c2226,#343f44,#d3c6aa,#9daba1,#4a555b,#a7c080">Everforest</button>
+            <button class="chip" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="theme-panel" data-theme="ocean" data-colors="#0b1e26,#12323d,#08171c,#16404d,#d7f2f5,#8fb4bd,#2e5a66,#35d0ba">Ocean</button>
+            <!-- /generated:theme-chips -->
+          </div>
+
+          <p class="stage-note" data-theme-note data-i18n="homeThemes.noteDefault">
             The default. The app's own blue, a lighter title bar and a library panel a shade darker than the window
             behind it.
-          </li>
-          <li data-theme="light" data-i18n="homeThemes.noteLight">
-            The only light base. White cards on a light grey window, and a graphite accent instead of a
-            colour.
-          </li>
-          <li data-theme="oled" data-i18n="homeThemes.noteOled">
-            True black, so an unlit pixel stays unlit, with neutral greys and a silver accent. Made for an OLED
-            panel; on an LCD it reads as very high contrast.
-          </li>
-          <li data-theme="graphite" data-i18n="homeThemes.noteGraphite">
-            Neutral grey with no colour cast at all, and a green accent as the only hue on screen.
-          </li>
-          <li data-theme="nord" data-i18n="homeThemes.noteNord">
-            The Nord palette, ported with its own values: cool slate blues and a pale arctic accent.
-          </li>
-          <li data-theme="dracula" data-i18n="homeThemes.noteDracula">
-            Dracula, ported the same way. Warm dark purple with a violet accent.
-          </li>
-          <li data-theme="gruvbox" data-i18n="homeThemes.noteGruvbox">
-            Gruvbox: warm browns, cream text and an orange accent.
-          </li>
-          <li data-theme="tokyonight" data-i18n="homeThemes.noteTokyo">
-            Tokyo Night. Deep indigo, low contrast between the surfaces, and a bright cyan accent over it.
-          </li>
-          <li data-theme="catppuccin" data-i18n="homeThemes.noteCatppuccin">
-            Catppuccin Mocha. Soft, slightly purple darks with a mauve accent.
-          </li>
-          <li data-theme="everforest" data-i18n="homeThemes.noteEverforest">
-            Everforest. Muted green greys and a sage accent, the least saturated set here.
-          </li>
-          <li data-theme="rosepine" data-i18n="homeThemes.noteRosepine">
-            Rosé Pine. Dusky violet blacks, soft grey-pink text and a rose accent.
-          </li>
-          <li data-theme="synthwave" data-i18n="homeThemes.noteSynthwave">
-            Synthwave '84. Deep purple under a neon pink accent, the loudest palette here.
-          </li>
-          <li data-theme="ocean" data-i18n="homeThemes.noteOcean">
-            Ocean. Dark teal surfaces and a sea-green accent.
-          </li>
-        </ul>
+          </p>
 
-        <div class="pair" data-reveal>
-          <div>
-            <h3 data-i18n="homeThemes.designerTitle">Make your own</h3>
-            <p data-i18n="homeThemes.designerBody">
-              Settings, Theme, Custom opens an editor over nine layers, from the window to the accent. Each takes a colour,
-              an opacity and a background image, and the app repaints as you drag.
-            </p>
-            <a class="more-link" href="awtheme-format.html" data-i18n="homeThemes.designerLink">What a theme file holds</a>
-          </div>
-          <div>
-            <h3 data-i18n="homeThemes.shareTitle">Share one, or take one</h3>
-            <p data-i18n="homeThemes.shareBody">
-              Export writes one <code>.awtheme</code> file: colours, numbers and any image, with no stylesheet and no
-              script, so an imported theme has nothing it could run.
-            </p>
-            <a class="more-link" href="gallery/themes/" data-i18n="homeThemes.shareLink">Theme gallery</a>
-          </div>
+          <!-- What each theme is, in one line. Read by the picker; hidden because the line above shows it. -->
+          <ul class="visually-hidden" data-theme-notes aria-hidden="true">
+            <li data-theme="default" data-i18n="homeThemes.noteDefault">
+              The default. The app's own blue, a lighter title bar and a library panel a shade darker than the window
+              behind it.
+            </li>
+            <li data-theme="light" data-i18n="homeThemes.noteLight">
+              The only light base. White cards on a light grey window, and a graphite accent instead of a
+              colour.
+            </li>
+            <li data-theme="oled" data-i18n="homeThemes.noteOled">
+              True black, so an unlit pixel stays unlit, with neutral greys and a silver accent. Made for an OLED
+              panel; on an LCD it reads as very high contrast.
+            </li>
+            <li data-theme="graphite" data-i18n="homeThemes.noteGraphite">
+              Neutral grey with no colour cast at all, and a green accent as the only hue on screen.
+            </li>
+            <li data-theme="nord" data-i18n="homeThemes.noteNord">
+              The Nord palette, ported with its own values: cool slate blues and a pale arctic accent.
+            </li>
+            <li data-theme="dracula" data-i18n="homeThemes.noteDracula">
+              Dracula, ported the same way. Warm dark purple with a violet accent.
+            </li>
+            <li data-theme="gruvbox" data-i18n="homeThemes.noteGruvbox">
+              Gruvbox: warm browns, cream text and an orange accent.
+            </li>
+            <li data-theme="tokyonight" data-i18n="homeThemes.noteTokyo">
+              Tokyo Night. Deep indigo, low contrast between the surfaces, and a bright cyan accent over it.
+            </li>
+            <li data-theme="catppuccin" data-i18n="homeThemes.noteCatppuccin">
+              Catppuccin Mocha. Soft, slightly purple darks with a mauve accent.
+            </li>
+            <li data-theme="everforest" data-i18n="homeThemes.noteEverforest">
+              Everforest. Muted green greys and a sage accent, the least saturated set here.
+            </li>
+            <li data-theme="rosepine" data-i18n="homeThemes.noteRosepine">
+              Rosé Pine. Dusky violet blacks, soft grey-pink text and a rose accent.
+            </li>
+            <li data-theme="synthwave" data-i18n="homeThemes.noteSynthwave">
+              Synthwave '84. Deep purple under a neon pink accent, the loudest palette here.
+            </li>
+            <li data-theme="ocean" data-i18n="homeThemes.noteOcean">
+              Ocean. Dark teal surfaces and a sea-green accent.
+            </li>
+          </ul>
         </div>
+
+        <p class="custom-links">
+          <span data-i18n="custom.own">Make your own in Settings, or take one from the community:</span>
+          <a class="more-link" href="gallery/" data-i18n="presets.shareLink">Preset gallery</a>
+          <a class="more-link" href="gallery/themes/" data-i18n="homeThemes.shareLink">Theme gallery</a>
+          <a class="more-link" href="presets.html" data-i18n="presets.designerLink">How the designer works</a>
+        </p>
       </section>
 
       <!--
-        The features a screenshot of the library does not show. Each tile is one link, to the guide
-        that explains it: the heading's link is stretched over the whole tile, so the picture is not a
-        second, unlabelled link.
+        The features a screenshot of the library does not show, one line each. The heading's link
+        covers the whole row and leads to the guide that explains it.
       -->
       <section class="section more-section" id="more">
-        <div class="section-head">
-          <h2 class="section-title" data-i18n="more.title" data-split>What else is in the box</h2>
-          <p class="lead" data-i18n="more.lead">Found in the first week rather than the first minute. Each one has a guide.</p>
-        </div>
+        <h2 class="section-title" data-i18n="more.title" data-split>What else is in the box</h2>
 
-        <div class="tiles">
-          <article class="tile">
-            <div class="tile-shot tile-scene" data-ui>
-              <span class="feature-scene" aria-hidden="true"></span>
-              <ul class="trophy-case" aria-hidden="true">
-                <li class="tier-platinum"><i></i><b>1</b></li>
-                <li class="tier-gold"><i></i><b>22</b></li>
-                <li class="tier-silver"><i></i><b>18</b></li>
-                <li class="tier-bronze"><i></i><b>68</b></li>
-              </ul>
-              <img class="tile-popup" src="assets/shot/notification-popup-trophy.webp" width="598" height="170" loading="lazy" decoding="async" alt="" />
-            </div>
-            <div class="tile-text">
-              <h3><a href="notifications.html#trophy-mode" data-i18n="more.trophyTitle">Trophy mode</a></h3>
-              <p data-i18n="more.trophyBody">
-                Grade every achievement gold, silver or bronze by how rare it is, with platinum for a finished game.
-                With a PlayStation account, a game that also came out there takes its real trophies and platinum.
-              </p>
-            </div>
-          </article>
-
-          <article class="tile">
-            <div class="tile-shot" data-ui>
-              <img
-                src="assets/shot/notifications-panel.webp"
-                srcset="assets/shot/notifications-panel-800.webp 800w, assets/shot/notifications-panel.webp 960w"
-                sizes="(max-width: 700px) 100vw, 400px"
-                width="960"
-                height="705"
-                loading="lazy"
-                decoding="async"
-                alt=""
-              />
-            </div>
-            <div class="tile-text">
-              <h3><a href="notifications.html#choose-a-delivery-mode" data-i18n="more.notifyTitle">Overlay or notification</a></h3>
-              <p data-i18n="more.notifyBody">
-                On Automatic, each unlock goes where you can see it: the overlay while you play, a desktop notification in
-                exclusive fullscreen or when the overlay fails. Never both at once.
-              </p>
-            </div>
-          </article>
-
-          <article class="tile">
-            <div class="tile-shot tile-scene tile-overlay" data-ui>
-              <span class="feature-scene" aria-hidden="true"></span>
-              <img class="tile-panel" src="assets/shot/overlay.webp" width="569" height="1000" loading="lazy" decoding="async" alt="" />
-            </div>
-            <div class="tile-text">
-              <h3><a href="overlay.html" data-i18n="more.overlayTitle">The full list, in game</a></h3>
-              <p data-i18n="more.overlayBody">
-                Ctrl+Shift+K brings the running game's achievements up over it, with search, filters, rarity badges and
-                hidden descriptions on demand. A gamepad drives it too.
-              </p>
-            </div>
-          </article>
-
-          <article class="tile">
-            <div class="tile-shot" data-ui>
-              <img src="assets/shot/collection-editor.webp" width="552" height="470" loading="lazy" decoding="async" alt="" />
-            </div>
-            <div class="tile-text">
-              <h3><a href="getting-started.html#collections" data-i18n="more.collectionsTitle">Collections</a></h3>
-              <p data-i18n="more.collectionsBody">
-                Your own lists of games, with a colour and an icon. The library and the profile totals follow the one you
-                pick.
-              </p>
-            </div>
-          </article>
-
-          <article class="tile">
-            <div class="tile-shot" data-ui>
-              <img
-                src="assets/shot/profile-backup-panel.webp"
-                srcset="assets/shot/profile-backup-panel-800.webp 800w, assets/shot/profile-backup-panel.webp 960w"
-                sizes="(max-width: 700px) 100vw, 400px"
-                width="960"
-                height="705"
-                loading="lazy"
-                decoding="async"
-                alt=""
-              />
-            </div>
-            <div class="tile-text">
-              <h3><a href="advanced.html#profile-backup" data-i18n="more.backupTitle">Profile backup</a></h3>
-              <p data-i18n="more.backupBody">
-                Settings, library choices, presets, themes and playtime in one file, for a reinstall or a new PC.
-              </p>
-            </div>
-          </article>
-
-          <article class="tile">
-            <div class="tile-shot" data-ui>
-              <img
-                src="assets/shot/controller-panel.webp"
-                srcset="assets/shot/controller-panel-800.webp 800w, assets/shot/controller-panel.webp 960w"
-                sizes="(max-width: 700px) 100vw, 400px"
-                width="960"
-                height="705"
-                loading="lazy"
-                decoding="async"
-                alt=""
-              />
-            </div>
-            <div class="tile-text">
-              <h3><a href="controller.html" data-i18n="more.controllerTitle">Controller</a></h3>
-              <p data-i18n="more.controllerBody">Drive the library, the overlay and Settings with an Xbox, PlayStation or Switch pad.</p>
-            </div>
-          </article>
-
-          <article class="tile">
-            <div class="tile-shot" data-ui>
-              <img
-                src="assets/shot/onboarding-dialog.webp"
-                srcset="assets/shot/onboarding-dialog-800.webp 800w, assets/shot/onboarding-dialog.webp 1250w"
-                sizes="(max-width: 700px) 100vw, 400px"
-                width="1250"
-                height="825"
-                loading="lazy"
-                decoding="async"
-                alt=""
-              />
-            </div>
-            <div class="tile-text">
-              <h3><a href="getting-started.html#first-launch" data-i18n="more.onboardingTitle">First-run guide</a></h3>
-              <p data-i18n="more.onboardingBody">
-                Six steps from language to alerts. It finds what is installed, and everything it asks can be changed later
-                in Settings.
-              </p>
-            </div>
-          </article>
-
-          <article class="tile">
-            <div class="tile-shot" data-ui>
-              <img
-                src="assets/shot/retroachievements-panel.webp"
-                srcset="assets/shot/retroachievements-panel-800.webp 800w, assets/shot/retroachievements-panel.webp 960w"
-                sizes="(max-width: 700px) 100vw, 400px"
-                width="960"
-                height="705"
-                loading="lazy"
-                decoding="async"
-                alt=""
-              />
-            </div>
-            <div class="tile-text">
-              <h3><a href="sources.html#retroachievements" data-i18n="more.retroTitle">RetroAchievements</a></h3>
-              <p data-i18n="more.retroBody">
-                Connect your account, import every game you played, and unlocks from any emulator that reports to it are
-                announced within seconds.
-              </p>
-            </div>
-          </article>
-        </div>
+        <ul class="extras" data-reveal>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M9 20h6M10 17h4" /></svg>
+            <h3><a href="notifications.html#trophy-mode" data-i18n="more.trophyTitle">Trophy mode</a></h3>
+            <p data-i18n="more.trophyBody">Gold, silver or bronze by rarity, or the real PlayStation trophies when the game came out there.</p>
+          </li>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+            <h3><a href="notifications.html#choose-a-delivery-mode" data-i18n="more.notifyTitle">Overlay or notification</a></h3>
+            <p data-i18n="more.notifyBody">Each unlock goes where you can see it, over the game or as a desktop notification.</p>
+          </li>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 9h10M7 13h10M7 17h6" /></svg>
+            <h3><a href="overlay.html" data-i18n="more.overlayTitle">The full list, in game</a></h3>
+            <p data-i18n="more.overlayBody">Ctrl+Shift+K shows the game's achievements over it, with search and filters.</p>
+          </li>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2h7.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z" /></svg>
+            <h3><a href="getting-started.html#collections" data-i18n="more.collectionsTitle">Collections</a></h3>
+            <p data-i18n="more.collectionsBody">Your own lists of games, with a colour and an icon.</p>
+          </li>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4v3.5H8M12 8v4l2.8 1.8" /></svg>
+            <h3><a href="advanced.html#profile-backup" data-i18n="more.backupTitle">Profile backup</a></h3>
+            <p data-i18n="more.backupBody">Settings, presets, themes and playtime in one file, for a new PC.</p>
+          </li>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5h9a4 4 0 0 1 3.9 4.9l-.8 3.6a2 2 0 0 1-3.4.9L14.5 15h-5l-1.7 1.9a2 2 0 0 1-3.4-.9l-.8-3.6a4 4 0 0 1 3.9-4.9z" /><path d="M8.5 10v3.5M6.75 11.75h3.5M15.5 11h.01M17 13h.01" /></svg>
+            <h3><a href="controller.html" data-i18n="more.controllerTitle">Controller</a></h3>
+            <p data-i18n="more.controllerBody">Drive the library, the overlay and Settings with an Xbox, PlayStation or Switch pad.</p>
+          </li>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+            <h3><a href="getting-started.html#the-library" data-i18n="more.pageTitle">A page for every game</a></h3>
+            <p data-i18n="more.pageBody">Its trailer, your playtime, HowLongToBeat and your captures, one click from its tile.</p>
+          </li>
+          <li class="extra">
+            <svg class="extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0z" /><path d="M12 17v4" /></svg>
+            <h3><a href="notifications.html#achievements-on-steams-library-pages" data-i18n="more.pluginsTitle">Inside Playnite and Steam</a></h3>
+            <p data-i18n="more.pluginsBody">A Playnite extension and a Millennium plugin show your achievements in both libraries.</p>
+          </li>
+        </ul>
       </section>
 
       <!-- Install and docs ---------------------------------------------------------------- -->
@@ -969,12 +761,8 @@
                 <div class="platform platform-windows">
                   <p class="platform-name">Windows <small>10 · 11</small></p>
                   <p data-i18n="install.step1Body">
-                    <code>Achievement.Watcher.Setup.&lt;version&gt;.exe</code> from the releases page, or
-                    <code>Achievement.Watcher.Portable.&lt;version&gt;.zip</code> if you would rather have no installer:
-                    extract it anywhere and its data stays beside it. Nowhere else publishes them.
-                  </p>
-                  <p class="platform-data" data-i18n="install.windowsData">
-                    Settings and data: <code>%APPDATA%\Achievement Watcher Next</code>
+                    <code>Achievement.Watcher.Setup.&lt;version&gt;.exe</code> from the releases page, or the Portable ZIP
+                    if you would rather have no installer.
                   </p>
                   <a class="btn" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-installer data-i18n="install.downloadWindows">
                     Download for Windows
@@ -983,13 +771,8 @@
                 <div class="platform platform-linux">
                   <p class="platform-name">Linux <small>AppImage, beta</small></p>
                   <p data-i18n="install.linuxBody">
-                    <code>Achievement.Watcher.&lt;version&gt;.AppImage</code> from the same page: make it executable and
-                    start it. It needs FUSE 2 (<code>libfuse2</code>), updates itself and watches the games you run through
-                    Steam, Proton, Wine, Lutris, Heroic or Bottles. The <a href="linux.html">Linux guide</a> covers desktops,
-                    the overlay shortcut and the Steam Deck.
-                  </p>
-                  <p class="platform-data" data-i18n="install.linuxData">
-                    Settings and data: <code>~/.config/Achievement Watcher Next</code>
+                    The AppImage from the same page: make it executable and start it. Proton, Wine, Lutris, Heroic and
+                    Bottles games are watched too. See the <a href="linux.html">Linux guide</a>.
                   </p>
                   <a class="btn" href="https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest" data-i18n="install.downloadLinux">
                     Download for Linux
@@ -1011,36 +794,19 @@
             </li>
           </ol>
 
-          <div class="hero-cta">
-            <a class="btn btn-ghost" href="getting-started.html" data-i18n="install.guide">First run guide</a>
-          </div>
-
           <div class="install-notes">
-            <p data-i18n="install.data">
-              An upgrade keeps your settings and data, downloads only what changed and installs only a release signed by
-              the project. The first launch imports an older Achievement Watcher folder without modifying it.
-            </p>
             <p data-i18n="install.virustotal">
               The current installer on <a href="https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f" rel="noopener">VirusTotal</a>. A few heuristic
-              detections are the emulator false positive; check any release yourself by comparing its SHA-256.
+              detections are the emulator false positive.
             </p>
           </div>
         </div>
 
         <div class="docs">
           <h2 class="section-title" data-i18n="docs.title" data-split>Documentation</h2>
-          <p data-i18n="docs.lead">
-            Written for the version that is out. The in-app Help tab is the same material, translated, and it reflects
-            your actual configuration.
-          </p>
           <ul class="doc-list" data-reveal>
             <li><a href="getting-started.html" data-i18n="docs.start">Getting started</a></li>
             <li><a href="sources.html" data-i18n="docs.sources">Compatible sources</a></li>
-            <li><a href="notifications.html" data-i18n="docs.notify">Notifications</a></li>
-            <li><a href="presets.html" data-i18n="docs.presets">Presets and the designer</a></li>
-            <li><a href="overlay.html" data-i18n="docs.overlay">Overlay</a></li>
-            <li><a href="controller.html" data-i18n="docs.controller">Controller</a></li>
-            <li><a href="game-health.html" data-i18n="docs.health">Game Health</a></li>
             <li><a href="troubleshooting.html" data-i18n="docs.trouble">Troubleshooting</a></li>
             <li><a href="faq.html" data-i18n="docs.faq">FAQ</a></li>
             <li><a href="README.html" data-i18n="docs.all">All guides</a></li>
@@ -1088,7 +854,7 @@
 
           <p class="foot-legal">
             <span data-i18n="foot.license">LGPL-3.0. Windows and Linux.</span>
-            <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts or Ubisoft.</span>
+            <span data-i18n="foot.affiliation">Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games, Electronic Arts, Ubisoft or Rockstar Games.</span>
           </p>
         </div>
       </div>

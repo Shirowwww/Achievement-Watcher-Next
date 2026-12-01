@@ -201,7 +201,7 @@
 
   function setupGlow() {
     if (!finePointer) return;
-    each('.source, .tile, .pair > div', function (card) {
+    each('.source, .extra', function (card) {
       card.setAttribute('data-glow', '');
     });
     document.addEventListener(

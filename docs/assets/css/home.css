@@ -352,42 +352,6 @@
   padding: 16px calc(var(--margin) - var(--gap)) 0;
 }
 
-.game-steps ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-}
-
-.game-steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-weight: 600;
-  transition: color 0.3s ease;
-}
-
-.game-steps li b {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  font-size: 0.875rem;
-  transition: background-color 0.3s ease, color 0.3s ease, transform 0.4s var(--ease);
-}
-
-.game-steps li.is-on {
-  color: var(--ink);
-}
-
-.game-steps li.is-on b {
-  background: var(--accent);
-  color: var(--accent-ink);
-  transform: scale(1.12);
-}
-
 .game-preset {
   display: flex;
   align-items: center;
@@ -487,46 +451,10 @@
   }
 }
 
-/* --- about ------------------------------------------------------------------------------------ */
-
-/* A paragraph, not a tagline: the 40ch of .lead would stack it into a tall column. */
-.about-section .lead {
-  max-width: 68ch;
-}
-
-/* --- figures ---------------------------------------------------------------------------------- */
+/* --- launcher band ---------------------------------------------------------------------------- */
 
 .strip {
   padding: clamp(56px, 6vw, 96px) var(--margin) 0;
-}
-
-/* Centred as one group, each figure as wide as its own words. */
-.strip-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 32px clamp(40px, 6vw, 96px);
-}
-
-.strip-list li {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.strip-list b {
-  font-size: var(--step-display);
-  font-stretch: 125%;
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.strip-list span {
-  color: var(--muted);
-  font-size: var(--step-small);
-  font-weight: 600;
 }
 
 /* --- sections --------------------------------------------------------------------------------- */
@@ -667,61 +595,6 @@
   font-size: 0.84em;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* Trophy mode: the profile's count for each grade over the game, and the gold popup it leads to. */
-.trophy-case {
-  --trophy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v4H8v-4h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z'/%3E%3C/svg%3E");
-
-  position: absolute;
-  top: 7%;
-  left: 50%;
-  display: flex;
-  gap: clamp(12px, 2vw, 24px);
-  margin: 0;
-  padding: 10px clamp(16px, 2.2vw, 24px);
-  border-radius: 999px;
-  background: var(--glass);
-  box-shadow: var(--glass-edge), var(--glass-lift); /* taste-skill-ignore: liquid glass over the game */
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%); /* taste-skill-ignore: liquid glass over the game */
-  color: #eef2fb;
-  list-style: none;
-  translate: -50% 0;
-}
-
-.trophy-case li {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.125rem);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.trophy-case i {
-  width: 1.2em;
-  height: 1.2em;
-  background: currentColor;
-  -webkit-mask: var(--trophy) center / contain no-repeat;
-  mask: var(--trophy) center / contain no-repeat;
-}
-
-/* The grade colours of the app's profile header. */
-.tier-platinum i {
-  color: #8fd8ff;
-}
-
-.tier-gold i {
-  color: #ffcc4a;
-}
-
-.tier-silver i {
-  color: #d5dbe5;
-}
-
-.tier-bronze i {
-  color: #dc8c5a;
 }
 
 /*
@@ -1009,46 +882,9 @@
   }
 }
 
-/* Tiles drawn on the scene: trophy mode's counts over its gold popup, the overlay over the game. */
-.tile-scene {
-  position: relative;
-  padding: 0;
-}
-
-.tile-scene .trophy-case {
-  top: 12px;
-  gap: 12px;
-  padding: 6px 12px;
-}
-
-.tile-scene .trophy-case li {
-  gap: 5px;
-  font-size: 0.8125rem;
-}
-
-.tile-shot .tile-popup {
-  position: absolute;
-  left: 50%;
-  bottom: 9%;
-  width: 88%;
-  height: auto;
-  translate: -50% 0;
-  clip-path: inset(12.5% 1.6% 12% 1.6% round 14px);
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5)); /* taste-skill-ignore: a floating notification */
-}
-
-.tile-shot .tile-panel {
-  position: absolute;
-  top: 7%;
-  right: 8%;
-  width: auto;
-  height: 86%;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.5)); /* taste-skill-ignore: an overlay over a game */
-}
-
 /* --- sources ---------------------------------------------------------------------------------- */
 
+/* One row per launcher, its mark beside its name: what each reads is the sources guide's job. */
 .sources {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1056,11 +892,12 @@
 }
 
 .source {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 10px;
-  min-height: 260px;
-  padding: 28px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 16px 22px;
   border-radius: var(--radius);
   background: var(--surface);
   transition: transform 0.3s var(--ease), background-color 0.3s ease;
@@ -1073,9 +910,9 @@
 
 .source-mark {
   display: block;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 24px;
+  flex: none;
+  width: 40px;
+  height: 40px;
   background-color: var(--ink);
   -webkit-mask: var(--mark) left center / contain no-repeat;
   mask: var(--mark) left center / contain no-repeat;
@@ -1119,31 +956,26 @@
   --mark: url('../img/source/retro.svg');
 }
 
+[data-mark='playstation'] {
+  --mark: url('../img/source/playstation.svg');
+}
+
+[data-mark='rockstar'] {
+  --mark: url('../img/source/rockstar.svg');
+}
+
+[data-mark='ports'] {
+  --mark: url('../img/source/ports.svg');
+}
+
 .source b {
   font-size: var(--step-lead);
   font-stretch: 112%;
   line-height: 1.15;
 }
 
-.source span {
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
 .sources-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin-top: 8px;
-  padding: 24px 28px;
-  border-radius: var(--radius);
-  background: var(--gold-field);
-}
-
-.note {
-  max-width: 62ch;
+  margin-top: 24px;
 }
 
 /* --- presets ---------------------------------------------------------------------------------- */
@@ -1294,31 +1126,56 @@
   color: var(--muted);
 }
 
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-  grid-column: 1 / -1;
-}
+/* --- make it yours: the popup or the app ------------------------------------------------------ */
 
-.pair > div {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  padding: clamp(24px, 3vw, 44px);
-  border-radius: var(--radius);
+.custom-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 32px;
+  padding: 4px;
+  border-radius: 999px;
   background: var(--surface);
 }
 
-.pair h3 {
-  font-size: var(--step-lead);
-  font-stretch: 112%;
-  line-height: 1.15;
+.custom-tab {
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--fast) ease, color var(--fast) ease;
 }
 
-.pair p {
-  max-width: 52ch;
+.custom-tab:hover {
+  color: var(--ink);
+}
+
+.custom-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.custom-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The grid of the preset half would otherwise outrank the hidden attribute. */
+.custom-panel[hidden] {
+  display: none;
+}
+
+.custom-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 8px;
+  color: var(--muted);
 }
 
 /* --- themes ----------------------------------------------------------------------------------- */
@@ -1475,73 +1332,74 @@
 
 /* --- more in the box -------------------------------------------------------------------------- */
 
-.tiles {
+.more-section > .section-title {
+  margin-bottom: 40px;
+}
+
+.extras {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 56px clamp(24px, 4vw, 64px);
+  gap: 8px;
 }
 
-/* The margin gives back the padding, so the light under the pointer has room and round corners. */
-.tile {
+/* The heading's link covers the whole row, so the row is one link to its guide. */
+.extra {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-  gap: 22px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 4px 18px;
   align-items: start;
-  margin: -14px;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-}
-
-/* A panel is shown whole on its plate, like the screenshots above: cropping it hid what it shows. */
-.tile-shot {
-  position: relative;
-  height: 200px;
-  padding: 12px;
+  padding: 22px 24px;
   border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.extra-icon {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 12px;
   background: var(--surface-2);
-  overflow: hidden;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: color var(--fast) ease;
 }
 
-.tile-shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: transform 0.6s var(--ease);
-}
-
-.tile:hover .tile-shot img {
-  transform: scale(1.05);
-}
-
-.tile-text {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.tile h3 {
+.extra h3 {
   font-size: var(--step-lead);
   font-stretch: 112%;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
-.tile h3 a {
+.extra h3 a {
   text-decoration: none;
 }
 
-/* The heading's link covers the whole tile, so the picture is part of one link, not a second one. */
-.tile h3 a::after {
+.extra h3 a::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.tile:hover h3 a {
+.extra:hover h3 a,
+.extra:hover .extra-icon {
   color: var(--accent);
 }
 
-.tile p {
+.extra h3 a:focus-visible {
+  outline: none;
+}
+
+.extra:has(a:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.extra p {
   color: var(--muted);
   font-size: 1rem;
 }
@@ -1934,14 +1792,9 @@ html:not([data-os='linux']) .for-linux {
     order: 0;
   }
 
-  .sources {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .presets-section,
   .install-section,
-  .pair,
-  .tiles {
+  .extras {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1987,24 +1840,8 @@ html:not([data-os='linux']) .for-linux {
     scroll-padding-inline: var(--margin);
   }
 
-  /* Two columns of nine: the last card takes the whole row instead of sitting alone. */
-  .source:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
   .game {
     margin-top: -1px;
-  }
-}
-
-@media (max-width: 1160px) {
-  .tile {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tile-shot {
-    height: auto;
-    aspect-ratio: 16 / 10;
   }
 }
 
@@ -2071,10 +1908,6 @@ html:not([data-os='linux']) .for-linux {
     font-size: 11.6cqi;
   }
 
-  .game-steps ol {
-    flex-direction: column;
-  }
-
   .feature-game {
     aspect-ratio: 4 / 5;
   }
@@ -2083,20 +1916,44 @@ html:not([data-os='linux']) .for-linux {
     flex: 1 1 100%;
   }
 
-  .strip-list {
-    display: grid;
+  .sources {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .sources {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .source {
-    min-height: 0;
+    gap: 10px;
+    min-height: 64px;
+    padding: 12px 14px;
   }
 
-  .tile {
-    grid-template-columns: minmax(0, 1fr);
+  .source-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .source b {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .extra {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 2px 14px;
+    padding: 16px;
+  }
+
+  .extra-icon {
+    width: 36px;
+    height: 36px;
+    padding: 7px;
+  }
+
+  /* Two columns of nine: the last one takes the whole row instead of sitting alone. */
+  .source:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .custom-tab {
+    flex: 1 1 0;
   }
 }

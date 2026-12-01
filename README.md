@@ -74,8 +74,8 @@ A screenshot of each unlock (HDR works) and, if you want, a short video clip aro
 <td valign="top">
 
 **🩺 Game Health**<br>
-Says whether a game is tracked, why not, and which repairs apply. Every repair backs up first and
-can be undone.
+Says whether a game is tracked, why not, and which repairs apply, scene cracks included. Every repair
+backs up first and can be undone.
 
 </td>
 </tr>
@@ -145,7 +145,7 @@ Rockstar Games, console emulators, PC ports of console games and RetroAchievemen
 | **PlayStation** | Your games and trophies after an optional sign-in, with Sony's own rate on each trophy, or a jailbroken PS3 or PS4 over FTP |
 | **Rockstar Games** | Games from the Rockstar Games Launcher, with their unlocks after an optional sign-in |
 | **Console emulators** | RPCS3, ShadPS4, KytyPS5, Xenia, Xbox 360 profiles copied off a console, plus PS3, PS4, PS5 and Xbox 360 games ported to PC (RecompLauncher, AnyPS5, ReXGlue and similar) |
-| **RetroAchievements** | Your emulator games, unlocks and rarity, announced live whatever the emulator |
+| **RetroAchievements** | Your emulator games, unlocks (hardcore too), points and rarity, announced live whatever the emulator |
 | **More** | Games for Windows LIVE (XLiveLessNess), Dead Space 2 MarkerPatch, Alice: Madness Returns MadnessPatch and recompiled PC ports |
 
 </details>
@@ -229,4 +229,4 @@ Shirowwww and project contributors. Parts are derived from
 copyright (c) 2025 JokerVerse. Redistributions must keep the attribution in [NOTICE](NOTICE).
 
 Licensed under [LGPL-3.0](LICENSE). Not affiliated with Valve, Sony, Microsoft, GOG, Epic Games,
-Electronic Arts or Ubisoft.
+Electronic Arts, Ubisoft or Rockstar Games.

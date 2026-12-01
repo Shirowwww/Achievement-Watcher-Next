@@ -515,6 +515,35 @@
     if (first) paint(first);
   }
 
+  // --- popup or app -----------------------------------------------------------------------------
+
+  // The home page's "Make it yours" switch: one half at a time. Without script both halves show.
+  function setupCustomSwitch() {
+    var tabs = document.querySelector('[data-custom-tabs]');
+    if (!tabs) return;
+    var all = Array.prototype.slice.call(tabs.querySelectorAll('[role="tab"]'));
+    nameTabs(tabs, null, 'custom-tab-', 'data-custom');
+
+    function show(tab) {
+      all.forEach(function (other) {
+        var panel = document.getElementById(other.getAttribute('aria-controls'));
+        if (!panel) return;
+        panel.hidden = other !== tab;
+        panel.setAttribute('aria-labelledby', other.id);
+      });
+      selectTab(tabs, tab, null);
+    }
+
+    tabs.addEventListener('click', function (event) {
+      var tab = event.target.closest('[role="tab"]');
+      if (tab) show(tab);
+    });
+    tabs.addEventListener('keydown', function (event) {
+      tabKeys(tabs, event);
+    });
+    show(tabs.querySelector('[aria-selected="true"]') || all[0]);
+  }
+
   // --- release line ---------------------------------------------------------------------------
 
   /*
@@ -598,5 +627,6 @@
   setupReveal();
   setupPresets();
   setupThemes();
+  setupCustomSwitch();
   setupRelease();
 })();

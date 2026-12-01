@@ -22,20 +22,18 @@ const html = fs.readFileSync(path.join(DOCS, 'index.html'), 'utf8');
 const page = parse(html);
 const release = JSON.parse(fs.readFileSync(path.join(DOCS, 'data', 'release.json'), 'utf8'));
 
-test('the theme chips and the figures are what the app says', () => {
+test('the theme chips are what the app says', () => {
   assert.equal(homeData.render(html), html, 'docs/index.html is out of date with the app; run node tools/site/home-data.js');
 
   const { BUILTIN_COLORS } = require(path.join(root, 'app', 'util', 'themeLayers.js'));
   const chips = page.querySelectorAll('[data-theme-tabs] [data-theme]').map((chip) => chip.getAttribute('data-theme'));
   assert.deepEqual([...chips].sort(), Object.keys(BUILTIN_COLORS).sort(), 'a built-in theme has no chip, or a chip has no theme');
+});
 
-  const figures = homeData.counts();
-  for (const [name, value] of Object.entries(figures)) {
-    const node = page.querySelector(`[data-count="${name}"]`);
-    assert.ok(node, `the strip has no figure for ${name}`);
-    assert.equal(Number(node.text), value, `the strip says ${node.text} ${name}`);
-  }
-  assert.equal(Number(page.querySelector('[data-count="sources"]').text), page.querySelectorAll('.source').length, 'the strip counts a different number of sources than the grid draws');
+// The launchers are named once in the grid; the band under the hero is the same list in a loop.
+test('the launcher band and the sources grid name the same launchers', () => {
+  const marks = (selector) => page.querySelectorAll(selector).map((node) => node.getAttribute('data-mark')).sort();
+  assert.deepEqual(marks('.marquee [data-mark]'), marks('.source [data-mark]'));
 });
 
 test('every theme has a line saying what it is, and a translation of it', () => {
@@ -47,8 +45,8 @@ test('every theme has a line saying what it is, and a translation of it', () => 
     assert.ok(keys.has(notes.get(slug)), `the note of "${slug}" is not a translatable string`);
   }
 
-  // The prose no longer carries a count that the chips could disagree with.
-  assert.doesNotMatch(page.querySelector('[data-i18n="homeThemes.lead"]').text, /\b(?:thirteen|twelve|ten|13|12|10)\b/i);
+  // The prose carries no count that the chips could disagree with.
+  assert.doesNotMatch(page.querySelector('[data-i18n="custom.lead"]').text, /\b(?:thirteen|twelve|ten|13|12|10)\b/i);
 });
 
 test('each picker is a tab list with a panel it controls', () => {
@@ -136,14 +134,14 @@ test('the home page has one h1 and every image is sized', () => {
   }
 });
 
-test('each feature tile is one link, to a section that exists', () => {
-  const tiles = page.querySelectorAll('.tile');
-  assert.ok(tiles.length >= 8, 'the grid lost a tile');
+test('each extra is one link, to a section that exists', () => {
+  const extras = page.querySelectorAll('.extra');
+  assert.ok(extras.length >= 8, 'the list lost an entry');
 
-  for (const tile of tiles) {
-    const links = tile.querySelectorAll('a');
-    assert.equal(links.length, 1, 'a tile has more than one link, or none');
-    assert.equal(tile.querySelector('img').getAttribute('alt'), '', 'the picture is described by the heading beside it');
+  for (const extra of extras) {
+    const links = extra.querySelectorAll('a');
+    assert.equal(links.length, 1, 'an entry has more than one link, or none');
+    assert.equal(extra.querySelector('svg').getAttribute('aria-hidden'), 'true', 'the icon is described by the heading beside it');
 
     const [file, anchor] = links[0].getAttribute('href').split('#');
     const target = path.join(DOCS, file.replace(/\.html$/, '.md'));

@@ -1,45 +1,20 @@
-/* The tour: a small thumbnail at the foot of the hero column opens the video with sound. */
-.tour-thumb {
-  position: relative;
-  display: block;
-  width: min(300px, 100%);
-  margin-top: 4px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--hero-card);
-  box-shadow: var(--glass-edge);
-  cursor: pointer;
-}
-
-.tour-thumb img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 21 / 9;
-  object-fit: cover;
-  opacity: 0.9;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-}
-
-.tour-thumb:hover img {
-  opacity: 1;
-  transform: scale(1.03);
-}
-
-.tour-thumb-label {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
+/* The tour: a plain link at the foot of the hero column opens the video with sound. */
+.tour-link {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 22px 10px 8px;
-  background: linear-gradient(transparent, rgb(4 7 14 / 0.85));
-  color: #eef2fb;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--scene-ink);
+  font: inherit;
   font-size: 0.875rem;
   font-weight: 650;
-  text-align: left;
+  cursor: pointer;
 }
 
 .tour-disc {
@@ -60,40 +35,17 @@
   fill: currentColor;
 }
 
-.tour-thumb:hover .tour-disc {
+.tour-link:hover .tour-disc {
   transform: scale(1.08);
 }
 
 .tour-time {
-  color: #b9c3da;
+  color: var(--scene-muted);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-/* Where the picture would run into the steps bar (long languages, short screens): a plain link. */
-.tour-thumb.is-compact {
-  width: auto;
-  border-radius: 999px;
-  background: none;
-  box-shadow: none;
-}
-
-.tour-thumb.is-compact img {
-  display: none;
-}
-
-.tour-thumb.is-compact .tour-thumb-label {
-  position: static;
-  padding: 2px 8px 2px 0;
-  background: none;
-  color: var(--scene-ink);
-}
-
-.tour-thumb.is-compact .tour-time {
-  color: var(--scene-muted);
-}
-
-.tour-thumb:focus-visible {
+.tour-link:focus-visible {
   outline: 2px solid var(--scene-accent);
   outline-offset: 3px;
 }
@@ -159,5 +111,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tour[open] { animation: none; }
-  .tour-disc, .tour-thumb img { transition: none; }
+  .tour-disc { transition: none; }
 }

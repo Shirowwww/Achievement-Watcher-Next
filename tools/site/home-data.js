@@ -1,15 +1,11 @@
 'use strict';
 
 /*
-  The numbers and the theme list the home page states, read from the app instead of typed in.
+  The theme list the home page states, read from the app instead of typed in.
 
-  The page said "Thirteen" themes beside ten chips and "8 source families" after a ninth was added,
-  because each figure was written by hand where it was needed. Now the app is the source:
-
-    - the theme chips, with their palettes and names, come from BUILTIN_COLORS in
-      app/util/themeLayers.js and the picker lists in app/ui/settings.js;
-    - the figures in the strip come from the locale files, the bundled presets, the built-in themes
-      and the source tiles on the page itself.
+  The page once said "Thirteen" themes beside ten chips, because the list was written by hand. Now
+  the theme chips, with their palettes and names, come from BUILTIN_COLORS in
+  app/util/themeLayers.js and the picker lists in app/ui/settings.js.
 
     node tools/site/home-data.js           rewrite docs/index.html
     node tools/site/home-data.js --check   fail when it is out of date
@@ -22,8 +18,6 @@ const root = path.join(__dirname, '..', '..');
 const PAGE = path.join(root, 'docs', 'index.html');
 const THEME_LAYERS = path.join(root, 'app', 'util', 'themeLayers.js');
 const SETTINGS = path.join(root, 'app', 'ui', 'settings.js');
-const LOCALES = path.join(root, 'app', 'locale', 'lang');
-const PRESETS = path.join(root, 'app', 'presets', 'Default Presets');
 
 const CHIPS_START = '<!-- generated:theme-chips (node tools/site/home-data.js) -->';
 const CHIPS_END = '<!-- /generated:theme-chips -->';
@@ -68,14 +62,6 @@ function themes() {
   return list;
 }
 
-function counts() {
-  return {
-    themes: themes().length,
-    languages: fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json')).length,
-    presets: fs.readdirSync(PRESETS, { withFileTypes: true }).filter((entry) => entry.isDirectory()).length,
-  };
-}
-
 function chipsHtml(list, indent) {
   const pad = ' '.repeat(indent);
   return list
@@ -97,14 +83,7 @@ function render(html) {
   if (start < 0 || end < start) throw new Error('docs/index.html has lost the theme chip markers');
 
   const indent = /([ \t]*)$/.exec(html.slice(0, start))[1].length;
-  let next = `${html.slice(0, start)}${CHIPS_START}\n${chipsHtml(list, indent)}\n${' '.repeat(indent)}${CHIPS_END}${html.slice(end + CHIPS_END.length)}`;
-
-  const figures = counts();
-  next = next.replace(/(<b data-count="(languages|presets|themes)">)\d+(<\/b>)/g, (whole, open, name, close) => `${open}${figures[name]}${close}`);
-  // The sources are the tiles drawn in the grid, so that figure is whatever the page shows.
-  const tiles = (next.match(/<div class="source">/g) || []).length;
-  next = next.replace(/(<b data-count="sources">)\d+(<\/b>)/, `$1${tiles}$2`);
-  return next;
+  return `${html.slice(0, start)}${CHIPS_START}\n${chipsHtml(list, indent)}\n${' '.repeat(indent)}${CHIPS_END}${html.slice(end + CHIPS_END.length)}`;
 }
 
 function run({ check = false } = {}) {
@@ -126,4 +105,4 @@ function run({ check = false } = {}) {
 
 if (require.main === module) run({ check: process.argv.includes('--check') });
 
-module.exports = { CHIPS_END, CHIPS_START, counts, render, run, themes };
+module.exports = { CHIPS_END, CHIPS_START, render, run, themes };
