@@ -75,6 +75,8 @@ function entryState(key, entry, source) {
     CurProgress: parsed.CurProgress || fields.value || fields.Value || 0,
     ...(parsed.MaxProgress !== undefined ? { MaxProgress: parsed.MaxProgress } : {}),
     UnlockTime: parseUnlockTimeSeconds(Number.isFinite(numericTime) ? numericTime : parsed.UnlockTime),
+    // RetroAchievements only: an unlock earned in hardcore mode.
+    ...(fields.Hardcore === true ? { Hardcore: true } : {}),
   };
   return {
     name: fields.id || fields.apiname || fields.name || fields.AchievementId || key,

@@ -656,6 +656,44 @@ async function learnOwnPlatinums(games) {
 const linkedTrophyType = (game, achievement) =>
   linkedTrophyOf(game, achievement)?.type || (achievement && ownPlatinumName(game) === String(achievement.name) ? 'P' : undefined);
 
+const raStatus = require(path.join(appPath, 'util/retroAchievementsStatus.js'));
+const isRetroAchievementsGame = (game) => String((game && game.source) || '') === 'RetroAchievements';
+
+// The small tags under a RetroAchievements row: points, type (also while locked, so a missable one
+// is seen before it is missed) and the hardcore mark of an unlock earned in that mode.
+function retroAchievementsRowTags(achievement) {
+  const tag = (className, text, icon) => `<span class="ach-ra-tag ${className}"><i class="fas fa-${icon}" aria-hidden="true"></i> ${escapeHtml(text)}</span>`;
+  const typeLabels = {
+    progression: t('ra-type-progression', 'Progression', 'Progression'),
+    win_condition: t('ra-type-win-condition', 'Win condition', 'Condition de victoire'),
+    missable: t('ra-type-missable', 'Missable', 'Manquable'),
+  };
+  const type = raStatus.achievementType(achievement.type);
+  const tags = [];
+  if (Number(achievement.points) > 0) tags.push(tag('ach-ra-points', t('ra-points', '{n} pts', '{n} pts', { n: Number(achievement.points) }), 'star'));
+  if (type) tags.push(tag(`ach-ra-type ach-ra-${type}`, typeLabels[type], type === 'missable' ? 'exclamation-triangle' : 'flag'));
+  if (achievement.Achieved && achievement.Hardcore === true) tags.push(tag('ach-ra-hardcore', t('ra-hardcore', 'Hardcore', 'Hardcore'), 'skull'));
+  return tags.length ? `<div class="ach-ra-tags">${tags.join('')}</div>` : '';
+}
+
+// The header chips of a RetroAchievements game: points earned out of the total, and its status.
+function paintRetroAchievementsHeader(game) {
+  const points = $('#achievement .wrapper > .header .raPoints');
+  const status = $('#achievement .wrapper > .header .raStatus');
+  const list = isRetroAchievementsGame(game) ? game.achievement.list : [];
+  const summary = raStatus.pointsSummary(list);
+  const state = raStatus.gameStatus(list);
+  const labels = {
+    mastered: t('ra-status-mastered', 'Mastered', 'Maîtrisé'),
+    completed: t('ra-status-completed', 'Completed', 'Complété'),
+    beaten: t('ra-status-beaten', 'Beaten', 'Battu'),
+  };
+  points.prop('hidden', summary.total <= 0);
+  points.find('span').text(t('ra-points-earned', '{earned} / {total} points', '{earned} / {total} points', summary));
+  status.prop('hidden', !state).attr('data-status', state);
+  status.find('span').text(labels[state] || '');
+}
+
 // The DLC an achievement belongs to ('' for the base game): its own set, else its linked trophy's group.
 // Shared by the achievement page's sections and the library's "100% base game" filter.
 const achievementCategoryOf = (game, achievement) => achievement.category || (linkedTrophyOf(game, achievement) || {}).group;
@@ -3944,7 +3982,7 @@ function ownershipBadgeFor(game) {
 function statusBadgeFor(game) {
   const ownership = ownershipBadgeFor(game);
   if (ownership.label) return { kind: 'info', ...ownership };
-  if (String((game && game.source) || '') === 'RetroAchievements') {
+  if (isRetroAchievementsGame(game)) {
     return {
       kind: 'info',
       state: 'account',
@@ -4327,44 +4365,6 @@ function createAutomaticGbeBackup({ appid, gameDir, steamSettings } = {}) {
   return gbeBackup.createBackup({ goldberg, userDataPath: getUserDataPath(), appid, gameDir, steamSettings, log: debug });
 }
 
-function backupCandidateFromDir(backupDir, { appid, gameDir, source = 'scan', indexedAppid = null } = {}) {
-  try {
-    if (!backupDir || !fs.existsSync(backupDir)) return null;
-    const manifest = backupManifestFor(backupDir);
-    if (!manifest) return null;
-    const sameGameDir = normalizePathKey(manifest.gameDir) === normalizePathKey(gameDir);
-    const sameIndexedAppid = indexedAppid && String(indexedAppid) === String(appid);
-    if (!sameGameDir && !sameIndexedAppid) return null;
-    const stat = fs.statSync(backupDir);
-    const createdAt = manifest.createdAt || stat.mtime.toISOString();
-    return { backupDir: path.resolve(backupDir), manifest, createdAt, source };
-  } catch {
-    return null;
-  }
-}
-
-function scanBackupRoot(root, game) {
-  const out = [];
-  if (!root || !fs.existsSync(root)) return out;
-  const push = (dir) => {
-    const candidate = backupCandidateFromDir(dir, { appid: game.appid, gameDir: game.gameDir, source: 'scan' });
-    if (candidate) out.push(candidate);
-  };
-  push(root);
-  let entries = [];
-  try {
-    entries = fs.readdirSync(root, { withFileTypes: true });
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    if (entry.isDirectory()) push(path.join(root, entry.name));
-  }
-  return out;
-}
-
-function findLatestGbeBackup(game) {
-  if (!game || !game.gameDir) return null;
 // Asked before anything is written; Cancel is the default answer.
 function confirmCrackReplace(crack) {
   const answer = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
@@ -4408,6 +4408,44 @@ async function replaceCrackLeftovers({ game, dirs, backup, writableAppid, emuCfg
   );
 }
 
+function backupCandidateFromDir(backupDir, { appid, gameDir, source = 'scan', indexedAppid = null } = {}) {
+  try {
+    if (!backupDir || !fs.existsSync(backupDir)) return null;
+    const manifest = backupManifestFor(backupDir);
+    if (!manifest) return null;
+    const sameGameDir = normalizePathKey(manifest.gameDir) === normalizePathKey(gameDir);
+    const sameIndexedAppid = indexedAppid && String(indexedAppid) === String(appid);
+    if (!sameGameDir && !sameIndexedAppid) return null;
+    const stat = fs.statSync(backupDir);
+    const createdAt = manifest.createdAt || stat.mtime.toISOString();
+    return { backupDir: path.resolve(backupDir), manifest, createdAt, source };
+  } catch {
+    return null;
+  }
+}
+
+function scanBackupRoot(root, game) {
+  const out = [];
+  if (!root || !fs.existsSync(root)) return out;
+  const push = (dir) => {
+    const candidate = backupCandidateFromDir(dir, { appid: game.appid, gameDir: game.gameDir, source: 'scan' });
+    if (candidate) out.push(candidate);
+  };
+  push(root);
+  let entries = [];
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    if (entry.isDirectory()) push(path.join(root, entry.name));
+  }
+  return out;
+}
+
+function findLatestGbeBackup(game) {
+  if (!game || !game.gameDir) return null;
   const candidates = [];
   for (const entry of readGbeBackupIndex()) {
     if (!entry || !entry.backupDir) continue;
@@ -7242,6 +7280,7 @@ var app = {
                     // Set once the first file may change: a failure before that left the game untouched.
                     let mutating = false;
                     try {
+                      if (replacingCrack && !confirmCrackReplace(crackReplaceEligibility.crack)) return;
                       // Re-applying overwrites a setup that is already there, so it asks first and
                       // names what was found. The write path below backs everything up either way.
                       // An online-fix setup gets its own warning below instead, about online play.
@@ -7280,7 +7319,6 @@ var app = {
                       // optional Steamless pre-unpack, and whether to re-check GitHub for a newer GBE build.
                       const emuCfg = app.config?.emulator || {};
                       const forceUpdate = emuCfg.checkUpdates !== false;
-                      if (replacingCrack && !confirmCrackReplace(crackReplaceEligibility.crack)) return;
                       const steamless = await chooseManualSteamless({ gameDir, game, emuCfg });
                       if (!steamless) return;
 
@@ -7561,6 +7599,10 @@ var app = {
                         } catch (e) {
                           debug.log(`[${writableAppid}] could not pre-create the GBE save folder => ${e}`);
                         }
+                        // A throw here reaches the catch below, which puts the whole fix back.
+                        const replacedCrackNote = replacingCrack
+                          ? await replaceCrackLeftovers({ game, gameDir, dirs: [gameDir, ...dllDirs, ...emu.dll.map((dll) => path.dirname(dll))], backup: preFixBackup, writableAppid, emuCfg })
+                          : '';
                         // Optional, opt-in: SteamAutoCrack's proxy-DLL bypass redirects steam_api64.dll
                         // to the pre-swap original on the exe's FIRST access, so a SteamStub integrity re-check sees the untouched DLL and passes.
                         // Windows loads a DLL once per process, so without that first-access redirect the GBE Fork DLL is never reached.
@@ -7599,10 +7641,6 @@ var app = {
                             const added = goldberg.applyCommunityStats(path.join(dir, 'steam_settings'), community);
                             if (added.stats || added.progress) debug.log(`[${writableAppid}] ${dir}: declared ${added.stats} stat(s), ${added.progress} progress threshold(s)`);
                           }
-                        // A throw here reaches the catch below, which puts the whole fix back.
-                        const replacedCrackNote = replacingCrack
-                          ? await replaceCrackLeftovers({ game, gameDir, dirs: [gameDir, ...dllDirs, ...emu.dll.map((dll) => path.dirname(dll))], backup: preFixBackup, writableAppid, emuCfg })
-                          : '';
                         } catch (e) {
                           debug.log(`[${writableAppid}] stats.json from games-infos-datas failed => ${e}`);
                         }
@@ -7628,6 +7666,7 @@ var app = {
                                 })
                               : '') +
                             preFixBackupNote +
+                            replacedCrackNote +
                             crackNote +
                             drmNote +
                             '\n\n' +
@@ -7666,7 +7705,6 @@ var app = {
                         });
                       }
                     } finally {
-                            replacedCrackNote +
                       endRepairRecord(fixRecord);
                       clearGameBoxBusy(self);
                     }
@@ -8913,6 +8951,8 @@ var app = {
       // The page reads the English schema once, so the row the notifier pops as the platinum wears it.
       ownPlatinumName(game, { readEnglish: true });
 
+      const isRetro = isRetroAchievementsGame(game);
+      paintRetroAchievementsHeader(game);
       let i = 0;
       for (let achievement of shownList) {
         const isRemoved = Boolean(achievement.removed);
@@ -8931,7 +8971,8 @@ var app = {
         // sits in data-desc and is revealed in place on click, instead of a separate bottom "reveal all" section.
         const isHiddenMasked = achievement.hidden == 1 && !app.config.achievement.showHidden && !achievement.Achieved;
         const realDesc = achievement.description || '...';
-        const trophyType = achievement.type || linkedTrophyType(game, achievement);
+        // A RetroAchievements type (progression, missable) is not a trophy grade: it has its own tag.
+        const trophyType = isRetro ? '' : achievement.type || linkedTrophyType(game, achievement);
         const category = categoryOf(achievement);
         const descHtml = isHiddenMasked
           ? `<div class="description masked-desc" role="button" tabindex="0" data-desc="${escapeHtml(realDesc)}">${escapeHtml(hiddenDescLabel)}</div>`
@@ -8970,6 +9011,7 @@ var app = {
                                     : ''
                                 }
                                 ${descHtml}
+                                ${isRetro && !isRemoved ? retroAchievementsRowTags(achievement) : ''}
                                 <div class="progressBar" data-current="${progress.current}" data-max="${progressMax}" data-percent="${
           progress.percent
         }" data-label="${barLabel}">

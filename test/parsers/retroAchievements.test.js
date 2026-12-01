@@ -328,3 +328,28 @@ test('the "No Screenshot Found" stand-in is not taken as art, even from an older
   fs.writeFileSync(file, JSON.stringify(old));
   assert.equal((await ra.getGameData('ra-1')).img.portrait, '');
 });
+
+test('the game object keeps points, type and the hardcore mark of each unlock', async () => {
+  tempUserData();
+  ra.writeGame('1', SONIC);
+
+  const game = await ra.getGameData('ra-1');
+  const byName = Object.fromEntries(game.achievement.list.map((achievement) => [achievement.name, achievement]));
+
+  assert.equal(byName['9'].points, 3);
+  assert.equal(byName['9'].type, 'progression');
+  assert.equal(byName['9'].Hardcore, true);
+  assert.equal(byName['10'].Achieved, true);
+  assert.equal(byName['10'].Hardcore, undefined, 'a softcore unlock is not marked hardcore');
+});
+
+test('the unlock map carries the hardcore mark through the shared save reader', () => {
+  tempUserData();
+  ra.writeGame('1', SONIC);
+
+  const items = require('../../app/parser/saveState.js').saveState(ra.getAchievements('ra-1'), { source: ra.SOURCE });
+  const states = Object.fromEntries(items.map((item) => [item.key, item.state]));
+
+  assert.equal(states['9'].Hardcore, true);
+  assert.equal(states['10'].Hardcore, undefined);
+});

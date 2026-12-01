@@ -63,3 +63,8 @@ test('a GBE raw stat keeps its count as progress when no schema maps it', () => 
   const items = saveState({ real_stat_hash: { value: 3 } });
   assert.equal(items[0].state.CurProgress, 3);
 });
+
+test('a hardcore mark on an entry reaches its state, and its absence leaves the state as before', () => {
+  assert.equal(entryState('A', { Achieved: true, UnlockTime: 1700000000, Hardcore: true }).state.Hardcore, true);
+  assert.equal('Hardcore' in entryState('A', { Achieved: true, UnlockTime: 1700000000 }).state, false);
+});

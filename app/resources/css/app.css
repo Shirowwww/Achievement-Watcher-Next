@@ -2815,6 +2815,27 @@ body.is-resizing #game-list {
   text-transform: uppercase;
 }
 
+/* RetroAchievements games only: points earned and the game's status, in the same chips. */
+#achievement .wrapper > .header .raPoints,
+#achievement .wrapper > .header .raStatus {
+  display: inline-block;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+#achievement .wrapper > .header .raPoints[hidden],
+#achievement .wrapper > .header .raStatus[hidden] {
+  display: none;
+}
+#achievement .wrapper > .header .raStatus[data-status='mastered'] i {
+  color: var(--trophy-gold);
+}
+#achievement .wrapper > .header .raStatus[data-status='completed'] i {
+  color: var(--success);
+}
+#achievement .wrapper > .header .raStatus[data-status='beaten'] i {
+  color: var(--accent);
+}
+
 #achievement .wrapper > .header[data-system='playstation'] .trophy {
   display: inline-block;
 }
@@ -2919,7 +2940,9 @@ body.is-resizing #game-list {
 #achievement .wrapper > .header .stats,
 #achievement .wrapper > .header .trophy,
 #achievement .wrapper > .header .playtime,
-#achievement .wrapper > .header .lastplayed {
+#achievement .wrapper > .header .lastplayed,
+#achievement .wrapper > .header .raPoints,
+#achievement .wrapper > .header .raStatus {
   box-sizing: border-box;
   height: var(--control-h);
   padding: 0 16px;
@@ -3419,6 +3442,30 @@ body.is-resizing #game-list {
 /* Under its section heading, a row no longer needs its own DLC tag. */
 .achievement[data-group] .content .ach-category {
   display: none;
+}
+
+/* RetroAchievements row tags: points, type, hardcore. They wrap rather than cut, so nothing needs
+   to scroll; the missable one is the only coloured one, as it asks for a decision. */
+.achievement .content .ach-ra-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 1px 0 3px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+.achievement .content .ach-ra-tag i {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.achievement .content .ach-ra-missable {
+  color: var(--warning);
+}
+.achievement .content .ach-ra-hardcore {
+  color: var(--text);
 }
 
 /* DLC/update tag from SteamHunters achievement groups (absent when the game has none). */
@@ -9699,7 +9746,9 @@ body {
 #achievement .wrapper > .header .stats,
 #achievement .wrapper > .header .trophy,
 #achievement .wrapper > .header .playtime,
-#achievement .wrapper > .header .lastplayed {
+#achievement .wrapper > .header .lastplayed,
+#achievement .wrapper > .header .raPoints,
+#achievement .wrapper > .header .raStatus {
   background: color-mix(in srgb, var(--surface-sunken) 90%, transparent);
   border-color: color-mix(in srgb, var(--border) 14%, transparent);
   border-radius: var(--radius-sm);

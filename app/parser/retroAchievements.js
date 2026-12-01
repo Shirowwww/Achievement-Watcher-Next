@@ -569,7 +569,7 @@ async function getGameData(appid) {
   const state = readState(gameId);
   const list = schema.achievement.list.map((achievement) => {
     const entry = state[achievement.name] || {};
-    return { ...achievement, Achieved: entry.earned === true, UnlockTime: Number(entry.earned_time) || 0 };
+    return { ...achievement, Achieved: entry.earned === true, UnlockTime: Number(entry.earned_time) || 0, ...(entry.hardcore === true ? { Hardcore: true } : {}) };
   });
   return {
     appid: toAppid(gameId),
@@ -589,7 +589,7 @@ function getAchievements(appid) {
   const unlocks = {};
   if (!gameId) return unlocks;
   for (const [id, entry] of Object.entries(readState(gameId))) {
-    if (entry && entry.earned === true) unlocks[id] = { Achieved: true, UnlockTime: Number(entry.earned_time) || 0 };
+    if (entry && entry.earned === true) unlocks[id] = { Achieved: true, UnlockTime: Number(entry.earned_time) || 0, ...(entry.hardcore === true ? { Hardcore: true } : {}) };
   }
   return unlocks;
 }

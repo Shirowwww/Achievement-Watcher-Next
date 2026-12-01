@@ -18,6 +18,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **RetroAchievements games show more of what the site knows.** Each achievement now carries its
+  points, a Hardcore mark when you earned it in hardcore mode, and its type (Progression, Win
+  condition, Missable), the last one also while it is still locked so you can see it before missing
+  it. The game's header adds the points earned out of the total and, once reached, Mastered,
+  Completed or Beaten.
 - **The achievement search stays when you mark one as unlocked or locked.** The text you typed keeps
   filtering the list after the page repaints, instead of the whole list coming back under it.
 - **A library refresh leaves you on the game's page.** F5, the refresh button and the rescans that
@@ -31,6 +36,10 @@ renamed in 3.9.0 and the history is kept under one file.
   collector level, rank, platinum count and the rarity of your unlocks from AW Next, and their
   achievement windows fill too: the selected game's list and the library's game list, with their
   filters and sorting. A theme that still uses something AW Next cannot give says which views stay.
+- **A RUNE, CODEX, TENOKE, ALI213 or Hoodlum game can take the emulator fix.** Its right-click menu
+  now offers to replace the crack with AW Next's emulator, so your Identity settings apply to it. The
+  crack's own files go into the fix's backup, the unlocks you earned under it are carried over, and
+  restoring the backup from the same menu puts the crack back.
 - **What's new lists each nightly.** With nightlies shown, Next version still holds everything since
   the last stable, and under it every nightly since then shows only what it brought, with its date.
 
