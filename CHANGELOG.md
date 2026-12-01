@@ -11,7 +11,7 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
-- **More Playnite themes show AW Next (extension 1.3.3).** Themes such as Solaris now get your
+- **More Playnite themes show AW Next (extension 1.3.4).** Themes such as Solaris now get your
   collector level, rank, platinum count and the rarity of your unlocks from AW Next, and their
   achievement windows fill too: the selected game's list and the library's game list, with their
   filters and sorting. A theme that still uses something AW Next cannot give says which views stay.
@@ -21,6 +21,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Automatic updates install again after 3.12.9.** When AW Next had been opened from its shortcut,
   the helper that reopens it after a failed update kept the install folder busy, so the update could
   never go through and 3.12.9 came back each time. The new installer clears that on its own.
+- **The Playnite achievements window is readable in Fullscreen mode.** Opened from a controller theme,
+  it showed the list with nothing behind it, over the theme's own text. It now dims the screen and
+  shows the game's name and its list on a panel, sized for a TV like Playnite's own menus.
 
 ## 3.12.9 - 2026-11-30
 

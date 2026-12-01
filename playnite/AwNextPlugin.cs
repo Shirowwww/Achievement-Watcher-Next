@@ -32,6 +32,7 @@ namespace AwNext.Playnite
         private readonly ConcurrentDictionary<Guid, string> awIds = new ConcurrentDictionary<Guid, string>();
         private readonly Dictionary<Guid, Task<Answer>> inFlight = new Dictionary<Guid, Task<Answer>>();
         private Window openWindow;
+        private ScrollViewer openScroller;
         private BridgeClient client;
         private readonly OfflineLibrary offline = new OfflineLibrary(OfflineLibrary.DefaultFolder());
         private Game themeGame;
@@ -399,17 +400,27 @@ namespace AwNext.Playnite
             var model = new AchievementsViewModel();
             var window = PlayniteApi.Dialogs.CreateWindow(new WindowCreationOptions { ShowMinimizeButton = false, ShowMaximizeButton = true });
             window.Title = string.Format(ResourceProvider.GetString("LOCAwNextWindowTitle"), game.Name);
-            window.Width = 620;
-            window.Height = 720;
             window.Owner = PlayniteApi.Dialogs.GetCurrentAppWindow();
-            window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var scroller = new ScrollViewer
             {
                 Padding = new Thickness(16),
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 Content = new AchievementsList { DataContext = model },
             };
-            window.Content = scroller;
+            if (PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen)
+            {
+                // A transparent overlay without chrome: it covers the owner's screen and draws its own backdrop.
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                window.WindowState = WindowState.Maximized;
+                window.Content = FullscreenFrame.Wrap(window.Title, scroller, ResourceProvider.GetResource);
+            }
+            else
+            {
+                window.Width = 620;
+                window.Height = 720;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                window.Content = scroller;
+            }
 
             Action<Game> refresh = updated =>
             {
@@ -439,8 +450,10 @@ namespace AwNext.Playnite
             {
                 GameUpdated -= refresh;
                 openWindow = null;
+                openScroller = null;
             };
             openWindow = window;
+            openScroller = scroller;
             _ = FillAsync(model, game);
             window.ShowDialog();
         }
@@ -448,6 +461,7 @@ namespace AwNext.Playnite
         public override void OnControllerButtonStateChanged(OnControllerButtonStateChangedArgs args)
         {
             var window = openWindow;
+            var scroller = openScroller;
             if (window == null || args == null)
             {
                 return;
@@ -459,10 +473,9 @@ namespace AwNext.Playnite
             }
             else
             {
-                // The window's content and its ViewportHeight belong to the UI thread.
+                // The scroller's ViewportHeight belongs to the UI thread.
                 window.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    var scroller = window.Content as ScrollViewer;
                     var by = scroller == null ? 0 : WindowScroll.ByController(args.Button, args.State, scroller.ViewportHeight);
                     if (by != 0)
                     {
