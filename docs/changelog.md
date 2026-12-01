@@ -43,6 +43,10 @@ renamed in 3.9.0 and the history is kept under one file.
   restoring the backup from the same menu puts the crack back.
 - **What's new lists each nightly.** With nightlies shown, Next version still holds everything since
   the last stable, and under it every nightly since then shows only what it brought, with its date.
+- **Beaten RetroAchievements games stand out in the library.** A game you beat on RetroAchievements
+  (every progression achievement and a win condition) but have not taken to 100% now wears a gold
+  frame and a medal on its tile, quieter than the platinum halo of a perfect game. Setting Perfect
+  games to Off turns both off.
 
 ### Fixed
 

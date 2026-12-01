@@ -9590,6 +9590,31 @@ body {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--trophy-platinum) 70%, transparent));
 }
 
+/*
+  A RetroAchievements game beaten (every progression achievement and a win condition) but not at
+  100% wears a gold frame and a medal, quieter than the platinum one so the two never read alike.
+*/
+#game-list .game-box[data-beaten] {
+  border-color: color-mix(in srgb, var(--trophy-gold) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--trophy-gold) 32%, transparent), 0 0 14px color-mix(in srgb, var(--trophy-gold) 24%, transparent),
+    0 12px 28px rgba(3, 9, 17, calc(0.28 * var(--shadow-scale))), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+#game-list .game-box[data-beaten] .info .progressBar {
+  --bar-label: 58px;
+}
+
+#game-list .game-box[data-beaten] .info .progressBar .progress-value {
+  gap: 4px;
+  color: var(--trophy-gold);
+}
+
+#game-list .game-box[data-beaten] .info .progressBar .progress-value::before {
+  content: '\f5a2';
+  font-family: 'Font Awesome 5 Free';
+  font-weight: 900;
+}
+
 #game-list .game-box[data-perfect]::after {
   content: '';
   position: absolute;

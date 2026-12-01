@@ -4121,9 +4121,18 @@ function isPerfectTile(game) {
   return libraryFilter.isPerfect(game, app.config?.achievement?.libraryPerfectGlow, achievementCategoryOf);
 }
 
+// A RetroAchievements game beaten but not at 100% wears its own, quieter frame. "Perfect games: off"
+// turns both marks off.
+function isBeatenTile(game) {
+  if (libraryFilter.normalizePerfectMode(app.config?.achievement?.libraryPerfectGlow) === 'off' || isPerfectTile(game)) return false;
+  return raStatus.gameStatus(game?.achievement?.list) === 'beaten';
+}
+
 function paintPerfectTile(game) {
   const box = gameElements.get(String(game.appid));
-  if (box) box.toggleAttribute('data-perfect', isPerfectTile(game));
+  if (!box) return;
+  box.toggleAttribute('data-perfect', isPerfectTile(game));
+  box.toggleAttribute('data-beaten', isBeatenTile(game));
 }
 
 // Every tile on screen, once Settings has changed which games count.
@@ -5675,7 +5684,7 @@ var app = {
             };
             let template = `
             <li>
-                <div class="game-box" data-index="${listIndex}" data-appid="${game.appid}" data-progress="${hasAchievements ? progress : -1}"${isPerfectTile(game) ? ' data-perfect' : ''} data-installed="${
+                <div class="game-box" data-index="${listIndex}" data-appid="${game.appid}" data-progress="${hasAchievements ? progress : -1}"${isPerfectTile(game) ? ' data-perfect' : ''}${isBeatenTile(game) ? ' data-beaten' : ''} data-installed="${
               game.installed ? 1 : 0
             }" data-ownership="${escapeHtml(game.ownership || '')}" data-time="${
               timeMostRecent > 0 ? timeMostRecent : 0

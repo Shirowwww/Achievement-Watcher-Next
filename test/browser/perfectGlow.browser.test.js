@@ -15,14 +15,14 @@ const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium
 const appDir = path.join(__dirname, '..', '..', 'app');
 const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8').replace(/<\/style/gi, '<\\/style');
 
-const tile = (name, perfect) => `<li><div class="game-box" data-progress="${perfect ? 100 : 40}"${perfect ? ' data-perfect' : ''}>
+const tile = (name, mark = '') => `<li><div class="game-box" data-progress="${mark === 'perfect' ? 100 : 40}"${mark ? ` data-${mark}` : ''}>
   <div class="header artwork-missing"></div>
-  <div class="info"><div class="info-head"><div class="title">${name}</div></div><div class="progressBar"><span class="meter"></span><span class="progress-value"><span>${perfect ? 100 : 40} %</span></span></div></div>
+  <div class="info"><div class="info-head"><div class="title">${name}</div></div><div class="progressBar"><span class="meter"></span><span class="progress-value"><span>${mark === 'perfect' ? 100 : 40} %</span></span></div></div>
 </div></li>`;
 
 const harness = (view) => `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
   <main id="main"><section id="home">
-    <div id="game-list" class="${view}"><ul>${tile('Perfect', true)}${tile('Started', false)}</ul></div>
+    <div id="game-list" class="${view}"><ul>${tile('Perfect', 'perfect')}${tile('Started')}${tile('Beaten', 'beaten')}</ul></div>
   </section></main>
 </body></html>`;
 
@@ -66,6 +66,7 @@ const barOf = (page, index) =>
     return {
       meter: getComputedStyle(bar.querySelector('.meter')).backgroundImage,
       trophy: getComputedStyle(bar.querySelector('.progress-value'), '::before').content,
+      glyph: getComputedStyle(bar.querySelector('.progress-value'), '::before').content.codePointAt(1),
     };
   }, index);
 
@@ -100,6 +101,25 @@ test('the light sweeps across a perfect tile on hover, and not under reduced mot
       assert.equal(swept, reducedMotion ? 'none' : 'perfect-tile-sheen');
       await page.hover('#game-list .game-box:not([data-perfect])');
       assert.equal((await styleOf(page, 1, '::after')).animation, 'none', 'a tile not at 100% has no sweep');
+    } finally {
+      await page.close();
+    }
+  }
+});
+
+test('a beaten RetroAchievements game wears a quieter gold frame and a medal, never the platinum halo', async (t) => {
+  for (const view of ['view-default', 'view-list']) {
+    const page = await open(t, view);
+    if (!page) return;
+    try {
+      const [perfect, started, beaten] = [await styleOf(page, 0), await styleOf(page, 1), await styleOf(page, 2)];
+      assert.match(beaten.boxShadow, /0px 0px 14px/, 'its own glow');
+      assert.doesNotMatch(beaten.boxShadow, /0px 0px 22px/, 'not the platinum one');
+      assert.notEqual(beaten.borderColor, started.borderColor);
+      assert.notEqual(beaten.borderColor, perfect.borderColor);
+      const [perfectBar, beatenBar] = [await barOf(page, 0), await barOf(page, 2)];
+      assert.equal(beatenBar.glyph, 0xf5a2, 'a medal by its figure');
+      assert.equal(perfectBar.glyph, 0xf091, 'the trophy stays the perfect game one');
     } finally {
       await page.close();
     }
