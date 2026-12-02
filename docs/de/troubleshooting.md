@@ -58,7 +58,7 @@ Keine Freischaltdatei heißt 0 %, auch mit vollständiger Erfolgsliste. Öffne d
 
 **Es funktioniert über die Schaltfläche Spielen von AW Next, aber nicht über eine Steam-Verknüpfung.** Ein Spiel, das als Nicht-Steam-Spiel zu Steam hinzugefügt wurde, braucht eine `steam_appid.txt` im Startordner der Verknüpfung (Ausführen in), sonst werden seine Erfolge unter einer anderen Nummer gespeichert. Game Health erkennt das und schreibt die Datei dorthin.
 
-**Ein Scene-Crack speichert nichts.** Manche Cracks speichern nie Erfolge. Nach einer Stunde Spielzeit ohne Eintrag sagt Game Health das und kann stattdessen den unterstützten Emulator installieren und das später rückgängig machen.
+**Ein Scene-Crack speichert nichts.** Manche Cracks speichern nie Erfolge. Nach einer Stunde Spielzeit ohne Eintrag sagt Game Health das und kann stattdessen den unterstützten Emulator installieren und das später rückgängig machen. Bei RUNE ist die übliche Ursache eine leere `achievements.ini`: Manche Spiele lesen diese Liste, bevor sie etwas freischalten. Game Health bietet dann **Erfolgsliste ausfüllen** an, wobei der Crack bleibt.
 
 **Halo: Campaign Evolved und The Crew Motorfest speichern offline nichts.** Ihre Erfolge vergeben die Server des Publishers, daher kann kein Crack und kein Emulator sie speichern.
 

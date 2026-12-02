@@ -58,7 +58,7 @@ Nessun file di sblocco significa 0%, anche con un elenco di obiettivi completo. 
 
 **Funziona dal pulsante Gioca di AW Next ma non da un collegamento Steam.** Un gioco aggiunto a Steam come gioco non Steam ha bisogno di un `steam_appid.txt` nella cartella di avvio del collegamento (Avvia in), altrimenti i suoi obiettivi vengono salvati sotto un altro numero. Game Health se ne accorge e scrive lì il file.
 
-**Un crack della scena non registra nulla.** Alcuni crack non registrano mai gli obiettivi. Dopo un'ora di gioco senza nulla di registrato, Game Health lo dice e può installare al suo posto l'emulatore supportato, e annullarlo in seguito.
+**Un crack della scena non registra nulla.** Alcuni crack non registrano mai gli obiettivi. Dopo un'ora di gioco senza nulla di registrato, Game Health lo dice e può installare al suo posto l'emulatore supportato, e annullarlo in seguito. Con RUNE, la causa abituale è un `achievements.ini` vuoto: alcuni giochi leggono quell'elenco prima di sbloccare qualsiasi cosa. Game Health propone allora **Compila l'elenco degli obiettivi**, che mantiene il crack.
 
 **Halo: Campaign Evolved e The Crew Motorfest non registrano nulla offline.** I loro obiettivi vengono assegnati dai server dell'editore, quindi nessun crack o emulatore può registrarli.
 

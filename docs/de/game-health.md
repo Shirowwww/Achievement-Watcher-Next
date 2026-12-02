@@ -44,7 +44,7 @@ The Crew Motorfest bekommen ihre Erfolge von den Servern des Publishers. Ihr Pan
 | **Programmdatei** | Welches Programm wird beim Spielen überwacht? | **Spiel suchen** |
 | **Spielidentität** | Welchem Spiel wurde es zugeordnet? (Modus Erweitert) | **Spiel-ID-Datei korrigieren** oder **AppID manuell festlegen** |
 | **Erfolgsdaten** | Ist die Erfolgsliste da, vollständig und aktuell? | **Erfolgsdaten neu schreiben** |
-| **Emulator-Einrichtung** | Hat ein Spiel, das einen Steam-Emulator braucht, einen, und welchen? Funktioniert bei einem Ubisoft-Spiel der Uplay-Loader? | **Emulator-Datei installieren**, **Zum unterstützten Emulator wechseln**, **Emulator-Einstellungen vervollständigen** oder **Ubisoft-Erfolge reparieren** |
+| **Emulator-Einrichtung** | Hat ein Spiel, das einen Steam-Emulator braucht, einen, und welchen? Funktioniert bei einem Ubisoft-Spiel der Uplay-Loader? | **Emulator-Datei installieren**, **Zum unterstützten Emulator wechseln**, **Erfolgsliste ausfüllen**, **Emulator-Einstellungen vervollständigen** oder **Ubisoft-Erfolge reparieren** |
 | **Fortschritt** | Wurde schon eine Freischaltung oder ein Spielstand gefunden? | Spielen und etwas freischalten |
 | **Fortschrittszähler** | Sind bei Spielen, die auf einen Erfolg hinzählen (CODEX/RUNE-Art), die Zähler bekannt? | **Fortschrittszähler abrufen** |
 | **Starterkennung** | Bemerkt AW Next, wenn das Spiel startet? | **Dieses Spiel überwachen** |
@@ -65,6 +65,7 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 | **Emulator-Datei installieren** | Lädt den unterstützten Emulator in den Spielordner und behält die ersetzte Datei als `.bak`. |
 | **Zum unterstützten Emulator wechseln** | Für ein Spiel, dessen Crack nichts aufgezeichnet hat: installiert den unterstützten Emulator an seiner Stelle und richtet ihn ein, sodass man sofort spielen kann. Braucht die Steam-AppID des Spiels. |
 | **Emulatorwechsel rückgängig machen** | Stellt die eigenen Dateien des Spiels nach einer der beiden Reparaturen oben wieder her. |
+| **Erfolgsliste ausfüllen** | Für ein RUNE-Spiel, dessen `achievements.ini` nach dem Spielen noch nichts auflistet: fügt jeden Erfolg gesperrt hinzu und behält, was schon da ist. Der Crack bleibt, wie er ist. Schließen Sie zuerst das Spiel, denn RUNE schreibt die Datei beim Beenden neu. |
 | **Letzte Reparatur rückgängig machen** | Stellt die Dateien der letzten Änderung von AW Next im Spielordner wieder her. Ist eine Datei in Benutzung (oft, weil das Spiel läuft), ändert sich nichts und Sie können es erneut versuchen. |
 | **Spiel-ID-Datei korrigieren** | Schreibt `steam_appid.txt` mit der richtigen AppID neu, schlägt die Zuordnung von AW Next vor und behält die alte Datei. |
 | **Fortschrittszähler abrufen** | Fragt Steam, welcher Zähler jeden Erfolg antreibt. Schreibt nichts in den Spielordner. |
@@ -101,6 +102,7 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 | *Kontoname oder Sprache kommen aus … `GSE Saves\settings`* | Nur zur Information. Nichts zu beheben. |
 | *Überwacht X, nicht Y* | Die Verfolgung beobachtet ein anderes Programm als das gewählte. **Dieses Spiel überwachen**. *Überwacht X, gestartet von Y* ist in Ordnung: Y ist ein Launcher. |
 | *Keine Erfolgsquelle eingerichtet* | Wenden Sie einen Emulator-Fix an, oder fügen Sie den Ordner hinzu, in dem das Spiel seine Erfolge speichert. |
+| *Wird von RUNE bedient, seine Erfolgsliste ist leer* | Manche Spiele prüfen die Liste von RUNE, bevor sie etwas freischalten, und hören auf, wenn sie leer ist. **Erfolgsliste ausfüllen**, dann erneut spielen. |
 | *Über eine Stunde gespielt und kein Erfolg aufgezeichnet* | Der Crack speichert wahrscheinlich nie Erfolge. Nutzen Sie **Zum unterstützten Emulator wechseln**, wenn angeboten; sonst prüfen Sie, ob das Spiel aus seinem eigenen Ordner startet. |
 | *Spiel-ID-Datei*, mit einer Steam-Verknüpfung zu diesem Spiel | **Emulator-Einstellungen vervollständigen** schreibt die fehlende `steam_appid.txt` neben das Programm, das die Verknüpfung startet. |
 

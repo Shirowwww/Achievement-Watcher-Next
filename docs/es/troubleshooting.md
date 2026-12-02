@@ -58,7 +58,7 @@ Sin archivo de desbloqueos hay 0 %, aunque la lista de logros esté completa. Ab
 
 **Funciona con el botón Jugar de AW Next pero no desde un acceso directo de Steam.** Un juego añadido a Steam como juego ajeno a Steam necesita un `steam_appid.txt` en la carpeta de inicio del acceso directo (Iniciar en); si no, sus logros se guardan con otro número. Game Health lo detecta y escribe allí el archivo.
 
-**Un crack de la scene no registra nada.** Algunos cracks nunca registran logros. Tras una hora de juego sin nada registrado, Game Health lo indica y puede instalar en su lugar el emulador compatible, y deshacerlo más tarde.
+**Un crack de la scene no registra nada.** Algunos cracks nunca registran logros. Tras una hora de juego sin nada registrado, Game Health lo indica y puede instalar en su lugar el emulador compatible, y deshacerlo más tarde. Con RUNE, la causa habitual es un `achievements.ini` vacío: algunos juegos leen esa lista antes de desbloquear nada. Game Health ofrece entonces **Rellenar la lista de logros**, que conserva el crack.
 
 **Halo: Campaign Evolved y The Crew Motorfest no registran nada sin conexión.** Sus logros los conceden los servidores del editor, así que ningún crack ni emulador puede registrarlos.
 

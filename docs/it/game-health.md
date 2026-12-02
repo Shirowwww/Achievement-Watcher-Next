@@ -42,7 +42,7 @@ The Crew Motorfest ricevono gli obiettivi dai server dell'editore. Il loro panne
 | **Eseguibile** | Quale programma viene osservato mentre giochi? | **Individua il gioco** |
 | **Identità del gioco** | A quale gioco è stato abbinato? (modalità Avanzata) | **Correggi il file identificativo del gioco** o **Imposta AppID manualmente** |
 | **Dati degli obiettivi** | L'elenco degli obiettivi c'è, è completo e aggiornato? | **Riscrivi i dati degli obiettivi** |
-| **Configurazione dell'emulatore** | Un gioco che ha bisogno di un emulatore Steam ne ha uno, e quale? Per un gioco Ubisoft, il loader Uplay funziona? | **Installa il file dell'emulatore**, **Passa all'emulatore supportato**, **Completa le impostazioni dell'emulatore** o **Ripara il supporto agli obiettivi Ubisoft** |
+| **Configurazione dell'emulatore** | Un gioco che ha bisogno di un emulatore Steam ne ha uno, e quale? Per un gioco Ubisoft, il loader Uplay funziona? | **Installa il file dell'emulatore**, **Passa all'emulatore supportato**, **Compila l'elenco degli obiettivi**, **Completa le impostazioni dell'emulatore** o **Ripara il supporto agli obiettivi Ubisoft** |
 | **Avanzamento** | È già stato trovato uno sblocco o un salvataggio? | Gioca e sblocca qualcosa |
 | **Contatori di avanzamento** | Per i giochi che contano verso un obiettivo (stile CODEX/RUNE), i contatori sono noti? | **Recupera i contatori di progresso** |
 | **Rilevamento dell'avvio** | AW Next si accorge quando il gioco parte? | **Monitora questo gioco** |
@@ -63,6 +63,7 @@ riparazione che fallisce a metà rimette ogni file al suo posto.
 | **Installa il file dell'emulatore** | Scarica l'emulatore supportato nella cartella del gioco e tiene il file sostituito come `.bak`. |
 | **Passa all'emulatore supportato** | Per un gioco il cui crack non ha registrato nulla: installa al suo posto l'emulatore supportato e lo configura, così si può giocare subito. Serve l'AppID Steam del gioco. |
 | **Annulla il cambio di emulatore** | Rimette i file propri del gioco dopo una delle due riparazioni sopra. |
+| **Compila l'elenco degli obiettivi** | Per un gioco RUNE il cui `achievements.ini` non elenca ancora nulla dopo aver giocato: aggiunge tutti gli obiettivi, bloccati, e mantiene quelli già presenti. Il crack resta com'è. Chiudi prima il gioco, perché RUNE riscrive il file quando esce. |
 | **Annulla l'ultima riparazione** | Rimette i file dell'ultima modifica fatta da AW Next nella cartella del gioco. Se un file è in uso (spesso perché il gioco è aperto), non cambia nulla e puoi riprovare. |
 | **Correggi il file identificativo del gioco** | Riscrive `steam_appid.txt` con l'AppID giusto, proponendo quello trovato da AW Next, e tiene il file precedente. |
 | **Recupera i contatori di progresso** | Chiede a Steam quale contatore fa avanzare ogni obiettivo. Non scrive nulla nella cartella del gioco. |
@@ -99,6 +100,7 @@ riparazione che fallisce a metà rimette ogni file al suo posto.
 | *Il nome account o la lingua vengono da … `GSE Saves\settings`* | Solo un'informazione. Niente da correggere. |
 | *Osserva X, non Y* | Il monitoraggio guarda un programma diverso da quello scelto. **Monitora questo gioco**. *Osserva X, avviato da Y* va bene: Y è un launcher. |
 | *Nessuna sorgente di obiettivi configurata* | Applica un fix emulatore, o aggiungi la cartella dove il gioco salva gli obiettivi. |
+| *Gestito da RUNE, il suo elenco degli obiettivi è vuoto* | Alcuni giochi controllano l'elenco di RUNE prima di sbloccare qualsiasi cosa e si fermano se è vuoto. **Compila l'elenco degli obiettivi**, poi gioca di nuovo. |
 | *Oltre un'ora di gioco e nessun obiettivo registrato* | Il crack probabilmente non salva mai obiettivi. Usa **Passa all'emulatore supportato** se proposto; altrimenti controlla che il gioco parta dalla sua cartella. |
 | *File identificativo*, con un collegamento Steam a questo gioco | **Completa le impostazioni dell'emulatore** scrive il `steam_appid.txt` mancante accanto al programma che avvia il collegamento. |
 

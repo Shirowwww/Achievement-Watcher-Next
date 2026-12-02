@@ -41,7 +41,7 @@ The Crew Motorfest dostają osiągnięcia z serwerów wydawcy. Ich panel to mów
 | **Plik gry** | Jaki program jest obserwowany podczas gry? | **Znajdź grę** |
 | **Tożsamość gry** | Z jaką grą ją dopasowano? (tryb Zaawansowany) | **Popraw plik identyfikatora gry** lub **Ustaw AppID ręcznie** |
 | **Dane osiągnięć** | Czy lista osiągnięć jest, pełna i aktualna? | **Zapisz dane osiągnięć ponownie** |
-| **Konfiguracja emulatora** | Czy gra, która potrzebuje emulatora Steam, ma go, i jaki? W grze Ubisoft: czy działa loader Uplay? | **Zainstaluj plik emulatora**, **Przełącz na obsługiwany emulator**, **Uzupełnij ustawienia emulatora** lub **Napraw obsługę osiągnięć Ubisoft** |
+| **Konfiguracja emulatora** | Czy gra, która potrzebuje emulatora Steam, ma go, i jaki? W grze Ubisoft: czy działa loader Uplay? | **Zainstaluj plik emulatora**, **Przełącz na obsługiwany emulator**, **Uzupełnij listę osiągnięć**, **Uzupełnij ustawienia emulatora** lub **Napraw obsługę osiągnięć Ubisoft** |
 | **Postęp** | Czy znaleziono już jakieś odblokowanie lub zapis? | Zagraj i coś odblokuj |
 | **Liczniki postępu** | W grach, które liczą do osiągnięcia (styl CODEX/RUNE), czy liczniki są znane? | **Pobierz liczniki postępu** |
 | **Wykrywanie uruchomienia** | Czy AW Next zauważa start gry? | **Obserwuj tę grę** |
@@ -62,6 +62,7 @@ nie uda się w połowie, przywraca każdy plik.
 | **Zainstaluj plik emulatora** | Pobiera obsługiwany emulator do folderu gry i zostawia zastąpiony plik jako `.bak`. |
 | **Przełącz na obsługiwany emulator** | Dla gry, której crack nic nie zapisał: instaluje w jego miejsce obsługiwany emulator i go konfiguruje, żeby od razu dało się grać. Wymaga AppID Steam gry. |
 | **Cofnij zmianę emulatora** | Przywraca własne pliki gry po jednej z dwóch napraw powyżej. |
+| **Uzupełnij listę osiągnięć** | Dla gry RUNE, której `achievements.ini` po grze nadal nic nie zawiera: dodaje wszystkie osiągnięcia, zablokowane, i zachowuje to, co już jest. Crack zostaje bez zmian. Najpierw zamknij grę, bo RUNE przepisuje plik przy zamykaniu. |
 | **Cofnij ostatnią naprawę** | Przywraca pliki ostatniej zmiany AW Next w folderze gry. Jeśli plik jest w użyciu (często bo gra działa), nic się nie zmienia i można spróbować ponownie. |
 | **Popraw plik identyfikatora gry** | Przepisuje `steam_appid.txt` z właściwym AppID, proponując dopasowanie AW Next, i zostawia stary plik. |
 | **Pobierz liczniki postępu** | Pyta Steam, który licznik napędza każde osiągnięcie. Nic nie zapisuje w folderze gry. |
@@ -98,6 +99,7 @@ nie uda się w połowie, przywraca każdy plik.
 | *Nazwa konta lub język pochodzą z … `GSE Saves\settings`* | Tylko informacja. Nic do naprawy. |
 | *Obserwuje X, nie Y* | Śledzenie patrzy na inny program niż wybrany. **Obserwuj tę grę**. *Obserwuje X, uruchomiony przez Y* jest w porządku: Y to launcher. |
 | *Brak skonfigurowanego źródła osiągnięć* | Zastosuj poprawkę emulatora albo dodaj folder, w którym gra zapisuje osiągnięcia. |
+| *Obsługiwane przez RUNE, lista osiągnięć jest pusta* | Niektóre gry sprawdzają listę RUNE, zanim cokolwiek odblokują, i przestają działać, gdy jest pusta. **Uzupełnij listę osiągnięć**, a potem zagraj ponownie. |
 | *Ponad godzina gry i żadne osiągnięcie nie zapisane* | Crack najpewniej nigdy nie zapisuje osiągnięć. Użyj **Przełącz na obsługiwany emulator**, jeśli jest dostępne; w przeciwnym razie sprawdź, czy gra startuje z własnego folderu. |
 | *Plik identyfikatora gry*, ze skrótem Steam do tej gry | **Uzupełnij ustawienia emulatora** zapisuje brakujący `steam_appid.txt` obok programu, który uruchamia skrót. |
 

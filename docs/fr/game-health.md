@@ -43,7 +43,7 @@ Evolved et The Crew Motorfest reçoivent leurs succès des serveurs de l'éditeu
 | **Exécutable** | Quel programme est surveillé pendant que vous jouez ? | **Localiser le jeu** |
 | **Identité du jeu** | À quel jeu a-t-il été associé ? (mode Avancé) | **Corriger le fichier d'identification** ou **Définir l'AppID manuellement** |
 | **Données de succès** | La liste des succès est-elle là, complète et à jour ? | **Réécrire les données de succès** |
-| **Configuration de l'émulateur** | Un jeu qui a besoin d'un émulateur Steam en a-t-il un, et lequel ? Pour un jeu Ubisoft, le loader Uplay fonctionne-t-il ? | **Installer le fichier d'émulateur**, **Passer à l'émulateur pris en charge**, **Compléter les réglages de l'émulateur** ou **Réparer la prise en charge des succès Ubisoft** |
+| **Configuration de l'émulateur** | Un jeu qui a besoin d'un émulateur Steam en a-t-il un, et lequel ? Pour un jeu Ubisoft, le loader Uplay fonctionne-t-il ? | **Installer le fichier d'émulateur**, **Passer à l'émulateur pris en charge**, **Remplir la liste des succès**, **Compléter les réglages de l'émulateur** ou **Réparer la prise en charge des succès Ubisoft** |
 | **Progression** | Un déblocage ou une sauvegarde a-t-il déjà été trouvé ? | Jouer et débloquer quelque chose |
 | **Compteurs de progression** | Pour les jeux qui comptent vers un succès (style CODEX/RUNE), les compteurs sont-ils connus ? | **Récupérer les compteurs de progression** |
 | **Détection du lancement** | AW Next remarque-t-il quand le jeu démarre ? | **Surveiller ce jeu** |
@@ -64,6 +64,7 @@ votre accord, et une réparation qui échoue en cours de route remet tous les fi
 | **Installer le fichier d'émulateur** | Télécharge l'émulateur pris en charge dans le dossier du jeu et garde le fichier remplacé en `.bak`. |
 | **Passer à l'émulateur pris en charge** | Pour un jeu dont le crack n'a rien enregistré : installe l'émulateur pris en charge à sa place et le configure, pour qu'on puisse jouer tout de suite. Il faut l'AppID Steam du jeu. |
 | **Annuler le changement d'émulateur** | Remet les fichiers d'origine du jeu après l'une des deux réparations ci-dessus. |
+| **Remplir la liste des succès** | Pour un jeu RUNE dont `achievements.ini` ne liste toujours rien après une partie : ajoute tous les succès, verrouillés, et garde ce qui s'y trouve déjà. Le crack reste tel quel. Fermez d'abord le jeu, car RUNE réécrit le fichier à sa fermeture. |
 | **Annuler la dernière réparation** | Remet les fichiers du dernier changement fait par AW Next dans le dossier du jeu. Si un fichier est utilisé (souvent parce que le jeu tourne), rien ne change et vous pouvez réessayer. |
 | **Corriger le fichier d'identification** | Réécrit `steam_appid.txt` avec le bon AppID, en proposant celui trouvé par AW Next, et garde l'ancien fichier. |
 | **Récupérer les compteurs de progression** | Demande à Steam quel compteur fait avancer chaque succès. N'écrit rien dans le dossier du jeu. |
@@ -100,6 +101,7 @@ votre accord, et une réparation qui échoue en cours de route remet tous les fi
 | *Le nom de compte ou la langue vient de … `GSE Saves\settings`* | Simple information. Rien à corriger. |
 | *Surveille X, pas Y* | Le suivi regarde un autre programme que celui choisi. **Surveiller ce jeu**. *Surveille X, lancé par Y* est normal : Y est un lanceur. |
 | *Aucune source de succès configurée* | Appliquez un fix émulateur, ou ajoutez le dossier où le jeu enregistre ses succès. |
+| *Pris en charge par RUNE, sa liste de succès est vide* | Certains jeux vérifient la liste de RUNE avant de débloquer quoi que ce soit et s'arrêtent si elle est vide. **Remplir la liste des succès**, puis rejouez. |
 | *Plus d'une heure de jeu et aucun succès enregistré* | Le crack n'enregistre probablement jamais les succès. Utilisez **Passer à l'émulateur pris en charge** s'il est proposé ; sinon vérifiez que le jeu démarre depuis son propre dossier. |
 | *Fichier d'identification*, avec un raccourci Steam vers ce jeu | **Compléter les réglages de l'émulateur** écrit le `steam_appid.txt` manquant à côté du programme que lance le raccourci. |
 

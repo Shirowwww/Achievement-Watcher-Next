@@ -58,7 +58,7 @@ Brak pliku odblokowań oznacza 0%, nawet przy pełnej liście osiągnięć. Otw�
 
 **Działa z przycisku Graj w AW Next, ale nie ze skrótu Steam.** Gra dodana do Steam jako gra spoza Steam potrzebuje pliku `steam_appid.txt` w folderze startowym skrótu (Uruchom w), w przeciwnym razie jej osiągnięcia są zapisywane pod innym numerem. Game Health to wykrywa i zapisuje tam plik.
 
-**Crack sceny nic nie zapisuje.** Niektóre cracki nigdy nie zapisują osiągnięć. Po godzinie gry bez żadnego wpisu Game Health to zgłasza i może zainstalować w zamian obsługiwany emulator, a później to cofnąć.
+**Crack sceny nic nie zapisuje.** Niektóre cracki nigdy nie zapisują osiągnięć. Po godzinie gry bez żadnego wpisu Game Health to zgłasza i może zainstalować w zamian obsługiwany emulator, a później to cofnąć. W przypadku RUNE zwykłą przyczyną jest pusty `achievements.ini`: niektóre gry czytają tę listę, zanim cokolwiek odblokują. Game Health proponuje wtedy **Uzupełnij listę osiągnięć**, co zachowuje crack.
 
 **Halo: Campaign Evolved i The Crew Motorfest nic nie zapisują offline.** Ich osiągnięcia przyznają serwery wydawcy, więc żaden crack ani emulator nie może ich zapisać.
 

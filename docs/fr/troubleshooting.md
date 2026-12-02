@@ -58,7 +58,7 @@ Pas de fichier de déblocage veut dire 0 %, même avec une liste de succès comp
 
 **Cela marche avec le bouton Jouer d'AW Next mais pas depuis un raccourci Steam.** Un jeu ajouté à Steam comme jeu non-Steam a besoin d'un `steam_appid.txt` dans le dossier de démarrage du raccourci (Démarrer dans), sinon ses succès sont enregistrés sous un autre numéro. Game Health le repère et y écrit le fichier.
 
-**Un crack de la scène n'enregistre rien.** Certains cracks n'enregistrent jamais les succès. Après une heure de jeu sans rien d'enregistré, Game Health le dit et peut installer l'émulateur pris en charge à la place, puis l'annuler plus tard.
+**Un crack de la scène n'enregistre rien.** Certains cracks n'enregistrent jamais les succès. Après une heure de jeu sans rien d'enregistré, Game Health le dit et peut installer l'émulateur pris en charge à la place, puis l'annuler plus tard. Avec RUNE, la cause habituelle est un `achievements.ini` vide : certains jeux lisent cette liste avant de débloquer quoi que ce soit. Game Health propose alors **Remplir la liste des succès**, qui garde le crack.
 
 **Halo: Campaign Evolved et The Crew Motorfest n'enregistrent rien hors ligne.** Leurs succès sont attribués par les serveurs de l'éditeur, donc aucun crack ni émulateur ne peut les enregistrer.
 

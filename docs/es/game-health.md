@@ -42,7 +42,7 @@ The Crew Motorfest reciben sus logros de los servidores del editor. Su panel lo 
 | **Ejecutable** | ¿Qué programa se vigila mientras juegas? | **Localizar el juego** |
 | **Identidad del juego** | ¿Con qué juego se emparejó? (modo Avanzado) | **Corregir el archivo de identificación del juego** o **Definir el AppID manualmente** |
 | **Datos de logros** | ¿Está la lista de logros, completa y al día? | **Reescribir los datos de logros** |
-| **Configuración del emulador** | ¿Un juego que necesita un emulador de Steam tiene uno, y cuál? En un juego de Ubisoft, ¿funciona el loader Uplay? | **Instalar el archivo del emulador**, **Cambiar al emulador compatible**, **Completar los ajustes del emulador** o **Reparar los logros de Ubisoft** |
+| **Configuración del emulador** | ¿Un juego que necesita un emulador de Steam tiene uno, y cuál? En un juego de Ubisoft, ¿funciona el loader Uplay? | **Instalar el archivo del emulador**, **Cambiar al emulador compatible**, **Rellenar la lista de logros**, **Completar los ajustes del emulador** o **Reparar los logros de Ubisoft** |
 | **Progreso** | ¿Se ha encontrado ya algún desbloqueo o partida? | Jugar y desbloquear algo |
 | **Contadores de progreso** | En juegos que cuentan hacia un logro (estilo CODEX/RUNE), ¿se conocen los contadores? | **Obtener contadores de progreso** |
 | **Detección del inicio** | ¿Nota AW Next cuando el juego arranca? | **Vigilar este juego** |
@@ -63,6 +63,7 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 | **Instalar el archivo del emulador** | Descarga el emulador compatible en la carpeta del juego y guarda el archivo sustituido como `.bak`. |
 | **Cambiar al emulador compatible** | Para un juego cuyo crack no registró nada: instala en su lugar el emulador compatible y lo configura, para poder jugar enseguida. Necesita el AppID de Steam del juego. |
 | **Deshacer el cambio de emulador** | Devuelve los archivos propios del juego tras una de las dos reparaciones anteriores. |
+| **Rellenar la lista de logros** | Para un juego de RUNE cuyo `achievements.ini` sigue sin listar nada tras jugar: añade todos los logros, bloqueados, y conserva lo que ya hay. El crack se queda como está. Cierra antes el juego, porque RUNE reescribe el archivo al salir. |
 | **Deshacer la última reparación** | Devuelve los archivos del último cambio que hizo AW Next en la carpeta del juego. Si un archivo está en uso (a menudo porque el juego está abierto), no cambia nada y puedes volver a intentarlo. |
 | **Corregir el archivo de identificación del juego** | Reescribe `steam_appid.txt` con el AppID correcto, propone el que encontró AW Next y guarda el archivo anterior. |
 | **Obtener contadores de progreso** | Pregunta a Steam qué contador mueve cada logro. No escribe nada en la carpeta del juego. |
@@ -99,6 +100,7 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 | *El nombre de cuenta o el idioma vienen de … `GSE Saves\settings`* | Solo información. Nada que arreglar. |
 | *Vigilando X, no Y* | El seguimiento mira otro programa que el elegido. **Vigilar este juego**. *Vigilando X, iniciado por Y* es normal: Y es un lanzador. |
 | *No hay fuente de logros configurada* | Aplica un arreglo de emulador, o añade la carpeta donde el juego guarda sus logros. |
+| *Gestionado por RUNE, su lista de logros está vacía* | Algunos juegos comprueban la lista de RUNE antes de desbloquear nada y se detienen si está vacía. **Rellenar la lista de logros** y vuelve a jugar. |
 | *Más de una hora jugada y ningún logro registrado* | El crack probablemente nunca guarda logros. Usa **Cambiar al emulador compatible** si aparece; si no, comprueba que el juego arranca desde su propia carpeta. |
 | *Archivo de identificación del juego*, con un acceso directo de Steam a este juego | **Completar los ajustes del emulador** escribe el `steam_appid.txt` que falta junto al programa que abre el acceso directo. |
 

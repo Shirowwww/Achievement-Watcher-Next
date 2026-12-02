@@ -37,7 +37,7 @@ get their achievements from the publisher's servers. Their panel says so.
 | **Executable** | Which program is watched while you play? | **Locate the game** |
 | **Game identity** | Which game was it matched to? (Advanced mode) | **Correct the game ID file** or **Set AppID manually** |
 | **Achievement data** | Is the achievement list there, complete and up to date? | **Rewrite the achievement data** |
-| **Emulator setup** | Does a game that needs a Steam emulator have one, and which one? For a Ubisoft game, is the Uplay loader working? | **Install the emulator file**, **Switch to the supported emulator**, **Complete the emulator settings** or **Repair Ubisoft achievement support** |
+| **Emulator setup** | Does a game that needs a Steam emulator have one, and which one? For a Ubisoft game, is the Uplay loader working? | **Install the emulator file**, **Switch to the supported emulator**, **Fill in the achievement list**, **Complete the emulator settings** or **Repair Ubisoft achievement support** |
 | **Progress** | Has any unlock or save been found yet? | Play the game and unlock something |
 | **Progress counters** | For games that count toward an achievement (CODEX/RUNE style), are the counters known? | **Fetch progress counters** |
 | **Game launch detection** | Does AW Next notice when the game starts? | **Watch this game** |
@@ -58,6 +58,7 @@ halfway puts every file back.
 | **Install the emulator file** | Downloads the supported emulator into the game folder and keeps the replaced file as `.bak`. |
 | **Switch to the supported emulator** | For a game whose crack recorded nothing: installs the supported emulator in its place and sets it up, so the game can be played right away. Needs the game's Steam AppID. |
 | **Undo the emulator switch** | Puts the game's own files back after one of the two repairs above. |
+| **Fill in the achievement list** | For a RUNE game whose `achievements.ini` still lists nothing after play: adds every achievement, locked, and keeps what is already there. The crack stays as it is. Close the game first, since RUNE rewrites the file when it exits. |
 | **Undo the last repair** | Puts back the files of the last change AW Next made in the game folder. If a file is in use (often because the game runs), nothing changes and you can try again. |
 | **Correct the game ID file** | Rewrites `steam_appid.txt` with the right AppID, suggesting AW Next's match, and keeps the old file. |
 | **Fetch progress counters** | Asks Steam which counter drives each achievement. Writes nothing in the game folder. |
@@ -94,6 +95,7 @@ halfway puts every file back.
 | *The account name or language comes from … `GSE Saves\settings`* | Information only. Nothing to fix. |
 | *Watching X, not Y* | The tracker follows another program than the one set. **Watch this game**. *Watching X, started by Y* is fine: Y is a launcher. |
 | *No achievement source set up* | Apply an emulator fix, or add the folder where the game saves its achievements. |
+| *Served by RUNE, its achievement list is empty* | Some games check RUNE's list before unlocking anything and stop when it is empty. **Fill in the achievement list**, then play again. |
 | *Run for over an hour and not one achievement recorded* | The crack probably never saves achievements. Use **Switch to the supported emulator** if offered; otherwise check that the game starts from its own folder. |
 | *Game ID file*, with a Steam shortcut to this game | **Complete the emulator settings** writes the missing `steam_appid.txt` beside the program the shortcut starts. |
 

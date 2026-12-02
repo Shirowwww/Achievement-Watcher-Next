@@ -42,7 +42,7 @@ The Crew Motorfest recebem as conquistas dos servidores da publicadora. O painel
 | **Executável** | Qual programa é vigiado enquanto você joga? | **Localizar o jogo** |
 | **Identidade do jogo** | Com qual jogo ele foi associado? (modo Avançado) | **Corrigir o arquivo de identificação do jogo** ou **Definir o AppID manualmente** |
 | **Dados de conquistas** | A lista de conquistas existe, está completa e atualizada? | **Reescrever os dados de conquistas** |
-| **Configuração do emulador** | Um jogo que precisa de um emulador Steam tem um, e qual? Num jogo Ubisoft, o loader Uplay funciona? | **Instalar o arquivo do emulador**, **Mudar para o emulador compatível**, **Completar as configurações do emulador** ou **Reparar o suporte a conquistas Ubisoft** |
+| **Configuração do emulador** | Um jogo que precisa de um emulador Steam tem um, e qual? Num jogo Ubisoft, o loader Uplay funciona? | **Instalar o arquivo do emulador**, **Mudar para o emulador compatível**, **Preencher a lista de conquistas**, **Completar as configurações do emulador** ou **Reparar o suporte a conquistas Ubisoft** |
 | **Progresso** | Algum desbloqueio ou save já foi encontrado? | Jogar e desbloquear algo |
 | **Contadores de progresso** | Em jogos que contam rumo a uma conquista (estilo CODEX/RUNE), os contadores são conhecidos? | **Buscar contadores de progresso** |
 | **Detecção de início** | O AW Next percebe quando o jogo abre? | **Monitorar este jogo** |
@@ -63,6 +63,7 @@ devolve cada arquivo.
 | **Instalar o arquivo do emulador** | Baixa o emulador compatível para a pasta do jogo e guarda o arquivo substituído como `.bak`. |
 | **Mudar para o emulador compatível** | Para um jogo cujo crack não registrou nada: instala o emulador compatível no lugar e o configura, para jogar na hora. Precisa do AppID Steam do jogo. |
 | **Desfazer a troca de emulador** | Devolve os arquivos próprios do jogo depois de um dos dois reparos acima. |
+| **Preencher a lista de conquistas** | Para um jogo RUNE cujo `achievements.ini` continua sem listar nada depois de jogar: adiciona todas as conquistas, bloqueadas, e mantém o que já existe. O crack fica como está. Feche o jogo antes, pois o RUNE reescreve o arquivo ao sair. |
 | **Desfazer o último reparo** | Devolve os arquivos da última mudança que o AW Next fez na pasta do jogo. Se um arquivo estiver em uso (muitas vezes porque o jogo está aberto), nada muda e dá para tentar de novo. |
 | **Corrigir o arquivo de identificação do jogo** | Reescreve `steam_appid.txt` com o AppID certo, sugerindo o que o AW Next encontrou, e guarda o arquivo anterior. |
 | **Buscar contadores de progresso** | Pergunta ao Steam qual contador move cada conquista. Não escreve nada na pasta do jogo. |
@@ -99,6 +100,7 @@ devolve cada arquivo.
 | *O nome da conta ou o idioma vem de … `GSE Saves\settings`* | Só informação. Nada a corrigir. |
 | *Vigiando X, não Y* | O acompanhamento olha outro programa que não o escolhido. **Monitorar este jogo**. *Vigiando X, iniciado por Y* está certo: Y é um launcher. |
 | *Nenhuma fonte de conquistas configurada* | Aplique uma correção de emulador, ou adicione a pasta onde o jogo salva as conquistas. |
+| *Gerenciado por RUNE, a lista de conquistas dele está vazia* | Alguns jogos conferem a lista do RUNE antes de desbloquear qualquer coisa e param quando ela está vazia. **Preencher a lista de conquistas** e jogue de novo. |
 | *Mais de uma hora jogada e nenhuma conquista registrada* | O crack provavelmente nunca salva conquistas. Use **Mudar para o emulador compatível** se aparecer; senão, confira se o jogo abre da própria pasta. |
 | *Arquivo de identificação do jogo*, com um atalho Steam para este jogo | **Completar as configurações do emulador** escreve o `steam_appid.txt` que falta ao lado do programa que o atalho abre. |
 

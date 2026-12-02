@@ -58,7 +58,7 @@ Sem arquivo de desbloqueio, fica em 0%, mesmo com a lista de conquistas completa
 
 **Funciona pelo botão Jogar do AW Next, mas não por um atalho da Steam.** Um jogo adicionado à Steam como jogo não Steam precisa de um `steam_appid.txt` na pasta de início do atalho (Iniciar em); senão as conquistas dele são salvas com outro número. O Game Health percebe isso e grava o arquivo lá.
 
-**Um crack da cena não registra nada.** Alguns cracks nunca registram conquistas. Depois de uma hora de jogo sem nada registrado, o Game Health avisa e pode instalar o emulador suportado no lugar, e desfazer isso depois.
+**Um crack da cena não registra nada.** Alguns cracks nunca registram conquistas. Depois de uma hora de jogo sem nada registrado, o Game Health avisa e pode instalar o emulador suportado no lugar, e desfazer isso depois. Com o RUNE, a causa habitual é um `achievements.ini` vazio: alguns jogos leem essa lista antes de desbloquear qualquer coisa. O Game Health então oferece **Preencher a lista de conquistas**, que mantém o crack.
 
 **Halo: Campaign Evolved e The Crew Motorfest não registram nada offline.** As conquistas deles são concedidas pelos servidores da publicadora, então nenhum crack ou emulador consegue registrá-las.
 

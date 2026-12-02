@@ -73,7 +73,8 @@ unlocks are saved under another number. Game Health spots this and writes the fi
 
 **A scene crack records nothing.** Some cracks never record achievements. After an hour of play with
 nothing recorded, Game Health says so and can install the supported emulator instead, and undo it
-later.
+later. With RUNE, the usual cause is an empty `achievements.ini`: some games read that list before
+unlocking anything. Game Health then offers **Fill in the achievement list**, which keeps the crack.
 
 **Halo: Campaign Evolved and The Crew Motorfest record nothing offline.** Their achievements are
 awarded by the publisher's servers, so no crack or emulator can record them.
