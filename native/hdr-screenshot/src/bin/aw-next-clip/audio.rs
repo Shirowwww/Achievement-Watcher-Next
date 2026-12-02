@@ -171,40 +171,54 @@ impl Pipeline {
     }
 }
 
-fn open(config: &Config, route: &Route) -> Result<(IAudioClient, String)> {
+// The speaker positions a client is opened with; only the front pair goes to the encoder.
+fn open(config: &Config, route: &Route) -> Result<(IAudioClient, String, u32)> {
     if config.audio != AudioSource::Game || config.pid == 0 {
-        return Ok((speakers_client()?, "pc".into()));
+        return Ok((speakers_client()?, "pc".into(), route::FRONT));
     }
-    let client = match route {
-        Route::Game => process_client(config.pid),
-        Route::Endpoint { id, .. } => endpoint_client(id),
+    let (client, mask) = match route {
+        Route::Game => (process_client(config.pid), route::FRONT),
+        Route::GameFront { mask, .. } => (process_client(config.pid), *mask),
+        Route::Endpoint { id, .. } => (endpoint_client(id), route::FRONT),
     };
     match client {
-        Ok(client) => Ok((client, route::describe(route))),
+        Ok(client) => Ok((client, route::describe(route), mask)),
         Err(error) => {
             log(&format!("game audio unavailable ({}), recording the whole PC", error.message()));
-            Ok((speakers_client()?, "pc".into()))
+            Ok((speakers_client()?, "pc".into(), route::FRONT))
         }
     }
 }
 
-fn start(client: &IAudioClient) -> Result<IAudioCaptureClient> {
-    unsafe {
-        let format = WAVEFORMATEX {
-            wFormatTag: WAVE_FORMAT_PCM as u16,
-            nChannels: 2,
+// 16-bit PCM (WAVE_FORMAT_EXTENSIBLE) at the speaker positions of `mask`, lowest bit first.
+fn format(mask: u32) -> WAVEFORMATEXTENSIBLE {
+    let channels = mask.count_ones() as u16;
+    WAVEFORMATEXTENSIBLE {
+        Format: WAVEFORMATEX {
+            wFormatTag: 0xFFFE,
+            nChannels: channels,
             nSamplesPerSec: RATE,
-            nAvgBytesPerSec: RATE * FRAME_BYTES as u32,
-            nBlockAlign: FRAME_BYTES as u16,
+            nAvgBytesPerSec: RATE * channels as u32 * 2,
+            nBlockAlign: channels * 2,
             wBitsPerSample: 16,
-            cbSize: 0,
-        };
+            cbSize: (size_of::<WAVEFORMATEXTENSIBLE>() - size_of::<WAVEFORMATEX>()) as u16,
+        },
+        Samples: WAVEFORMATEXTENSIBLE_0 { wValidBitsPerSample: 16 },
+        dwChannelMask: mask,
+        // KSDATAFORMAT_SUBTYPE_PCM.
+        SubFormat: GUID::from_u128(0x00000001_0000_0010_8000_00aa00389b71),
+    }
+}
+
+fn start(client: &IAudioClient, mask: u32) -> Result<IAudioCaptureClient> {
+    unsafe {
+        let format = format(mask);
         client.Initialize(
             AUDCLNT_SHAREMODE_SHARED,
             AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
             2 * SECOND / 10,
             0,
-            &format,
+            &format.Format,
             None,
         )?;
         let reader = client.GetService()?;
@@ -213,8 +227,16 @@ fn start(client: &IAudioClient) -> Result<IAudioCaptureClient> {
     }
 }
 
+// Keeps the first two channels of each frame: front left and right come first in any layout.
+fn front_pair(data: &[u8], channels: usize) -> Vec<u8> {
+    if channels == 2 {
+        return data.to_vec();
+    }
+    data.chunks_exact(channels * 2).flat_map(|frame| frame[..FRAME_BYTES].iter().copied()).collect()
+}
+
 // Reads one opened client until the recorder stops or the watch picks another route.
-fn read(reader: &IAudioCaptureClient, pipeline: &mut Pipeline, shared: &Shared, changed: impl Fn() -> bool) -> Result<()> {
+fn read(reader: &IAudioCaptureClient, channels: usize, pipeline: &mut Pipeline, shared: &Shared, changed: impl Fn() -> bool) -> Result<()> {
     unsafe {
         while !shared.stop.load(Ordering::Relaxed) && !changed() {
             std::thread::sleep(Duration::from_millis(10));
@@ -226,7 +248,7 @@ fn read(reader: &IAudioCaptureClient, pipeline: &mut Pipeline, shared: &Shared, 
                 let pcm = if flags & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32 != 0 || data.is_null() {
                     vec![0; bytes]
                 } else {
-                    std::slice::from_raw_parts(data, bytes).to_vec()
+                    front_pair(std::slice::from_raw_parts(data, frames as usize * channels * 2), channels)
                 };
                 reader.ReleaseBuffer(frames)?;
                 if bytes == 0 {
@@ -261,11 +283,11 @@ fn capture(config: &Config, shared: &Shared, watch: Option<&Watch>) -> Result<()
         while !shared.stop.load(Ordering::Relaxed) {
             let seen = watch.map_or(0, |watch| watch.version.load(Ordering::Acquire));
             let route = watch.map_or(Route::Game, Watch::route);
-            let (client, source) = open(config, &route)?;
-            let reader = start(&client)?;
+            let (client, source, mask) = open(config, &route)?;
+            let reader = start(&client, mask)?;
             log(&format!("audio: {source}"));
             let changed = || watch.is_some_and(|watch| watch.version.load(Ordering::Acquire) != seen);
-            let result = read(&reader, &mut pipeline, shared, changed);
+            let result = read(&reader, mask.count_ones() as usize, &mut pipeline, shared, changed);
             let _ = client.Stop();
             result?;
         }
@@ -294,4 +316,27 @@ pub fn run(config: &Config, shared: &Shared) {
         }
         done.store(true, Ordering::Relaxed);
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_front_pair_of_a_wider_capture_reaches_the_encoder() {
+        // Two quad frames: front left and right, then the back pair a DualSense uses for haptics.
+        let quad: Vec<u8> = [1i16, 2, 900, 901, 3, 4, 902, 903].iter().flat_map(|sample| sample.to_le_bytes()).collect();
+        let stereo: Vec<u8> = [1i16, 2, 3, 4].iter().flat_map(|sample| sample.to_le_bytes()).collect();
+        assert_eq!(front_pair(&quad, 4), stereo);
+        assert_eq!(front_pair(&stereo, 2), stereo);
+    }
+
+    #[test]
+    fn the_capture_format_lists_one_channel_per_speaker_position() {
+        let quad = format(0x33);
+        assert_eq!({ quad.Format.nChannels }, 4);
+        assert_eq!({ quad.Format.nBlockAlign }, 8);
+        assert_eq!({ quad.dwChannelMask }, 0x33);
+        assert_eq!({ quad.Format.cbSize }, 22);
+    }
 }
