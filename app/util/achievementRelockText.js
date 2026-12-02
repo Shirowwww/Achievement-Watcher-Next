@@ -121,6 +121,19 @@ function relockIni(text, name) {
   return { text: changed ? joinLines(lines) : String(text), changed };
 }
 
+// Every achievement section of a one-section-per-achievement ini, relocked in place (RUNE's list).
+function relockIniSections(text) {
+  const names = sectionsOf(linesOf(text))
+    .map((section) => section.name)
+    .filter((name) => name.toLowerCase() !== 'steamachievements');
+  let result = { text: String(text), changed: false };
+  for (const name of names) {
+    const next = relockIni(result.text, name);
+    result = { text: next.text, changed: result.changed || next.changed };
+  }
+  return result;
+}
+
 // Sets one stat line to 0 in the named sections ([UserStats] for CODEX/RUNE, [Stats] for OnlineFix).
 function lowerIniStat(text, sectionNames, stat) {
   const lines = linesOf(text);
@@ -477,6 +490,7 @@ const relockEarnedIni = (text, id) => removeLines(text, (line) => Number((/^\s*(
 module.exports = {
   sameName,
   relockIni,
+  relockIniSections,
   lowerIniStat,
   relockTenoke,
   lowerTenokeStat,

@@ -58,6 +58,12 @@ renamed in 3.9.0 and the history is kept under one file.
   DualShock 4 on USB sends its haptics to the controller as sound, and clips recorded with Game only
   took them in as noise. While a game does that, the clip records the speakers or headset the game
   plays on instead, which also picks up anything else playing there.
+- **A RUNE game that never records an unlock can be set right from Game Health (#246).** Some
+  games, such as NINJA GAIDEN 2 Black, read RUNE's achievement list before unlocking anything and
+  stop when it is empty, which is how RUNE starts it. When a RUNE game has been played and its list
+  is still empty, Game Health now says so and offers Fill in the achievement list: every achievement
+  goes in locked, the crack stays as it is and the current file is kept. Resetting a RUNE game's
+  achievements now relocks that list instead of deleting it.
 - **Connecting your Steam account works again.** On December 2 Steam stopped handing web pages the
   key AW Next read your library with, so the sign-in window stayed on the Steam store forever, and an
   account already connected would have dropped within a day. AW Next now asks Steam the way its own

@@ -25,6 +25,7 @@ const coldClient = require(path.join(appPath, 'util/coldClient.js'));
 const ghSchemaFiles = require(path.join(appPath, 'parser/gbeSchema.js'));
 const ghSettingsStep = require(path.join(appPath, 'parser/gbeSettingsStep.js'));
 const ghSchemaReference = require(path.join(appPath, 'parser/schemaReference.js'));
+const runeSeed = require(path.join(appPath, 'parser/runeSeed.js'));
 
 // Whether the schema rewrite takes its definitions from generate_emu_config (Settings > Advanced).
 function ghUsesGenerator() {
@@ -423,6 +424,11 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     emulated,
     achievementsCheckedAt,
     saveSources,
+    // RUNE's list, read so an empty one after play can be named (#246).
+    runeSave: (() => {
+      const dir = runeSaveDirOf(game);
+      return dir ? { dir, listed: runeSeed.listedCount(dir) } : null;
+    })(),
     // DLC settings are offered only when Settings lets AW Next manage DLC.
     manageDlc: !!(app.config && app.config.emulator && app.config.emulator.manageDlc === true),
     goldberg: goldbergReport,
@@ -649,6 +655,13 @@ function gameHealthExplanationText(report) {
       );
     case 'crack-keeps-no-record':
       return t('gh-why-crack-keeps-no-record', '{servedBy} runs this game but never writes down an achievement, so nothing on this PC can show one. To track them, set the game up with the Goldberg Steam emulator (gbe_fork).', "{servedBy} fait tourner ce jeu mais n'enregistre jamais un succès, donc rien sur ce PC ne peut en montrer. Pour les suivre, configure le jeu avec l'émulateur Steam Goldberg (gbe_fork).", p);
+    case 'rune-empty-list':
+      return t(
+        'gh-why-rune-empty-list',
+        'This game has run with {servedBy}, but its achievements.ini still lists no achievement. Some games check that list before unlocking anything and stop when it is empty, so nothing is ever recorded. AW Next can fill it in with every achievement locked: the crack stays as it is, and the current file is kept.',
+        "Ce jeu a tourné avec {servedBy}, mais son achievements.ini ne liste encore aucun succès. Certains jeux vérifient cette liste avant de débloquer quoi que ce soit et s'arrêtent quand elle est vide : rien n'est jamais enregistré. AW Next peut la remplir avec tous les succès verrouillés : le crack reste tel quel, et le fichier actuel est conservé.",
+        p
+      );
     case 'crack-records-nothing':
       return p.canSwitch
         ? t('gh-why-crack-records-nothing', 'This game has run for over an hour with {servedBy} and not one achievement has been recorded. Some cracks never report achievements at all. AW Next can install the supported emulator over it - the current file is kept.', "Ce jeu a tourné plus d'une heure avec {servedBy} sans enregistrer un seul succès. Certains cracks ne signalent jamais les succès. AW Next peut installer l'émulateur pris en charge par-dessus, le fichier actuel étant conservé.", p)
@@ -755,7 +768,7 @@ function gameHealthSimpleCheckValue(entry) {
       if (p.noSource) return gameHealthNoSourceLabel();
       if (p.serverAwarded) return t('gh-value-server-awarded', 'achievements awarded online only', 'succès attribués en ligne uniquement');
       if (p.spacewar) return t('gh-value-spacewar', 'Steam rejects these achievements', 'Steam refuse ces succès');
-      if (p.stillServedBy || p.noRecord || p.oldSave || p.stalled || p.replacedBy || p.offline || p.coldClient || (p.servedBy && p.topics)) return t('gh-simple-emulator-partial', 'Achievement support needs attention', 'Prise en charge des succès à vérifier');
+      if (p.stillServedBy || p.noRecord || p.oldSave || p.stalled || p.emptyList || p.replacedBy || p.offline || p.coldClient || (p.servedBy && p.topics)) return t('gh-simple-emulator-partial', 'Achievement support needs attention', 'Prise en charge des succès à vérifier');
       if (p.servedBy) return t('gh-simple-emulator-ok', 'Achievement support is set up', 'Prise en charge des succès configurée');
       // Offline achievements were just switched on and the game has not run since: say so, or the
       // row goes green with a "turn it off" button beside it and no word about why.
@@ -962,6 +975,7 @@ function gameHealthCheckValue(entry, simple) {
         if (p.topics && p.topics.length) return [servedBy, ...p.topics.map(gameHealthIssueTopicLabel)].join(' · ');
         if (p.viaLoader) return `${servedBy} · ${t('gh-value-coldclient-via-loader', 'Play starts it through its loader', 'Jouer le lance par son loader')}`;
         if (p.replacedBy) return `${servedBy} · ${t('gh-value-runtime-replaced', 'steam_api.dll replaced by {replacedBy}', 'steam_api.dll remplacé par {replacedBy}', { replacedBy: p.replacedBy })}`;
+        if (p.emptyList) return `${servedBy} · ${t('gh-value-rune-empty-list', 'its achievement list is empty', 'sa liste de succès est vide')}`;
         if (p.oldSave) return `${servedBy} · ${t('gh-value-old-goldberg-save', 'the only save found is an old Goldberg one it never writes', 'la seule sauvegarde trouvée est une ancienne sauvegarde Goldberg qu’il n’écrit jamais')}`;
         return p.idle ? `${servedBy} · ${t('gh-value-none-yet', 'nothing recorded yet', 'rien d’enregistré pour l’instant')}` : servedBy;
       }
@@ -1102,6 +1116,8 @@ function gameHealthActionLabel(action) {
       return t('gh-action-launch-via-loader', 'Play through the ColdClient loader', 'Jouer par le loader ColdClient');
     case gameHealth.ACTION.LAUNCH_DIRECT:
       return t('gh-action-launch-direct', 'Play the game file directly', 'Lancer directement le fichier du jeu');
+    case gameHealth.ACTION.SEED_RUNE_LIST:
+      return t('gh-action-seed-rune-list', 'Fill in the achievement list', 'Remplir la liste des succès');
     default:
       return t('gh-action-test-notification', 'Send a test notification', 'Envoyer une notification de test');
   }
@@ -1540,6 +1556,57 @@ async function turnEmulatorOfflineModeOff(appid, game) {
   const roots = repairJournal.gbeRoots({ files: [path.join(settings, 'configs.main.ini')] });
   const result = await journaledRepair(appid, gameHealth.ACTION.SET_ONLINE, roots, () => goldberg.turnOfflineModeOff({ steamSettings: settings }));
   debug.log(`[health] ${appid} offline mode turned off in ${settings} (copy in ${result.backupDir || 'none'})`);
+  return true;
+}
+
+// The Steam\RUNE\<appid> folder this game's unlocks are read from, if any.
+function runeSaveDirOf(game) {
+  const paths = Array.isArray(game.dataPaths) && game.dataPaths.length ? game.dataPaths : game.dataPath ? [{ path: game.dataPath }] : [];
+  const found = paths.find((entry) => entry && runeSeed.isRuneSaveDir(entry.path) && fs.existsSync(entry.path));
+  return found ? found.path : '';
+}
+
+/*
+  SEED_RUNE_LIST (#246): RUNE's achievements.ini filled with every achievement, locked. Offered here
+  only, never by the Repair action or a scan: it has to run while the game is closed (RUNE rewrites
+  the file on exit), and only this panel can tell the list is still empty after play.
+*/
+async function seedRuneList(appid, game) {
+  const dir = runeSaveDirOf(game);
+  const names = ((game.achievement && game.achievement.list) || []).map((entry) => entry && entry.name).filter(Boolean);
+  if (!dir || names.length === 0) return false;
+  const running = await isAnyGameRunning();
+  if (running !== false) {
+    remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+      type: 'info',
+      title: gameHealthActionLabel(gameHealth.ACTION.SEED_RUNE_LIST),
+      message: running
+        ? t('relock-ach-running', 'Close the game first.', 'Ferme d’abord le jeu.')
+        : t('relock-ach-running-unknown', 'AW Next could not tell whether a game is running, so nothing was changed.', 'AW Next n’a pas pu savoir si un jeu est lancé, donc rien n’a été modifié.'),
+      noLink: true,
+    });
+    return false;
+  }
+  const file = runeSeed.listFile(dir);
+  const confirmed = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'question',
+    title: gameHealthActionLabel(gameHealth.ACTION.SEED_RUNE_LIST),
+    message: t(
+      'gh-confirm-seed-rune-message',
+      'AW Next will add the {count} achievements of this game to achievements.ini, all locked, and keep what is already there. Keep the game closed until it is done. The current file is kept, and the link at the bottom of this panel puts it back.',
+      'AW Next va ajouter les {count} succès de ce jeu à achievements.ini, tous verrouillés, en gardant ce qui y est déjà. Garde le jeu fermé jusqu’à la fin. Le fichier actuel est conservé, et le lien en bas de ce panneau le remet.',
+      { count: names.length }
+    ),
+    detail: file,
+    buttons: [t('cancel', 'Cancel', 'Annuler'), gameHealthActionLabel(gameHealth.ACTION.SEED_RUNE_LIST)],
+    defaultId: 1,
+    cancelId: 0,
+    noLink: true,
+  });
+  if (confirmed !== 1) return false;
+  const roots = repairJournal.gbeRoots({ files: [file] });
+  const result = await journaledRepair(appid, gameHealth.ACTION.SEED_RUNE_LIST, roots, () => runeSeed.seed({ dir, names }));
+  debug.log(`[health] ${appid} seeded RUNE achievements (${result.added.length} locked entries) in ${result.file}`);
   return true;
 }
 
@@ -2120,6 +2187,7 @@ async function runGameHealthAction(appid, action, button) {
   if (action === gameHealth.ACTION.REPAIR_DATA) return ghRewriteAchievementSchema(appid, game);
   if (action === gameHealth.ACTION.WRITE_CONFIG) return ghCompleteEmulatorSettings(appid, game);
 
+  if (action === gameHealth.ACTION.SEED_RUNE_LIST) return seedRuneList(appid, game);
   if (action === gameHealth.ACTION.SET_ONLINE) return turnEmulatorOfflineModeOff(appid, game);
   if (action === gameHealth.ACTION.UNDO_ONLINE) return putEmulatorOfflineModeBack(appid, game);
   if (action === gameHealth.ACTION.UNDO_REPAIR) return undoLastRepair(appid, game);

@@ -20,6 +20,9 @@ const ACTION = {
   CLEAR_UNLOCK_FLAG: 'clear-unlock-flag',
   CLEAR_ACL: 'clear-acl',
   CLEAR_CONSOLE_BASELINE: 'clear-console-baseline',
+  // RUNE's achievements.ini: some games only record unlocks while it lists them (#246), so a reset
+  // relocks every section and keeps the list instead of deleting it.
+  RELOCK_INI: 'relock-ini',
 };
 
 const path = require('path');
@@ -59,9 +62,11 @@ function isManualSource(source) {
   return String(source || '').trim().toLowerCase() === 'manual';
 }
 
+const RUNE_SAVE_DIR = /[\\/]steam[\\/]rune[\\/]\d+[\\/]?$/i;
+
 // Returns the action needed to reset this file, or null if it's not part of the reset.
-// `fileName` is a base name; the caller has already matched the folder to this game.
-function resetActionFor(fileName, source = '') {
+// `fileName` is a base name in `dir`; the caller has already matched the folder to this game.
+function resetActionFor(fileName, source = '', dir = '') {
   const name = String(fileName || '').trim().toLowerCase();
   if (!name || PROTECTED_FILES.has(name)) return null;
   const label = String(source || '').trim().toLowerCase();
@@ -78,6 +83,7 @@ function resetActionFor(fileName, source = '') {
   if (label === SOURCE_LABEL.PS4_RECOMP) return null;
   // A PS3 port's gamedata/trophies holds its unlock files only, and a missing one reads as none.
   if (label === SOURCE_LABEL.PS3_RECOMP) return PS3_RECOMP_UNLOCKS.test(name) ? ACTION.DELETE : null;
+  if (name === 'achievements.ini' && RUNE_SAVE_DIR.test(String(dir || ''))) return ACTION.RELOCK_INI;
   if (SAVE_FILES.has(name)) return ACTION.DELETE;
   // RAZOR1911's `achievement` only in its own root: the name alone is too common to delete elsewhere.
   if (name === RAZOR1911_FILE) return label === 'razor1911' ? ACTION.DELETE : null;

@@ -61,7 +61,7 @@ function collectTargets(root, source, out, depth = 0, classify = targets.resetAc
   if (!stats) return out;
 
   if (stats.isFile()) {
-    const action = classify(path.basename(root), source);
+    const action = classify(path.basename(root), source, path.dirname(root));
     if (action) out.push({ path: root, action, source, size: stats.size });
     return out;
   }
@@ -78,7 +78,7 @@ function collectTargets(root, source, out, depth = 0, classify = targets.resetAc
     const full = path.join(root, entry.name);
     if (entry.isDirectory()) collectTargets(full, source, out, depth + 1, classify);
     else if (entry.isFile()) {
-      const action = classify(entry.name, source);
+      const action = classify(entry.name, source, root);
       if (action) out.push({ path: full, action, source, size: statSafe(full)?.size || 0 });
     }
   }
@@ -214,6 +214,7 @@ const TEXT_CLEARS = {
   [targets.ACTION.CLEAR_RUNE_CFG]: (text) => relockText.relockKeyValues(text, null),
   [targets.ACTION.CLEAR_UNLOCK_FLAG]: (text) => relockText.relockUnlockFlag(text, null),
   [targets.ACTION.CLEAR_ACL]: (text) => relockText.relockAcl(text, null),
+  [targets.ACTION.RELOCK_INI]: (text) => relockText.relockIniSections(text),
   // Emptied rather than deleted: a missing baseline reads as a first sight, which never notifies.
   [targets.ACTION.CLEAR_CONSOLE_BASELINE]: () => ({ text: JSON.stringify({ unlocked: [] }), changed: true }),
 };

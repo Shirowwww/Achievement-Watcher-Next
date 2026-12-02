@@ -48,6 +48,7 @@ const ACTION = {
   // exeList.setLoader(): Play starts the ColdClient loader, which starts the configured exe.
   LAUNCH_VIA_LOADER: 'launch-via-loader',
   LAUNCH_DIRECT: 'launch-direct', //  exeList.setLoader(appid, '') - Play starts the exe again
+  SEED_RUNE_LIST: 'seed-rune-list', // runeSeed.seed() - RUNE's achievements.ini, journaled first
 };
 
 // goldberg.diagnose() issue codes that goldberg.repair() actually rewrites. Mirrors the list the
@@ -534,17 +535,25 @@ function emulatorCheck(rawSignals) {
     // cause as EMULATOR_OFFLINE, fixed by changing that one line rather than by any repair.
     const offline = signals.crackLoader.offline === true && num(signals.achievements && signals.achievements.unlocked) === 0;
     const loader = coldClientFindings(signals, goldberg);
-    return check('emulator', oldSave || stalled || replacedBy || offline || loader.warn ? LEVEL.WARN : LEVEL.INFO, {
+    // RUNE's list still empty after play (#246): some games read it before unlocking and stop there.
+    const emptyList = idle && !!signals.runeSave && signals.runeSave.listed === 0 && num(signals.achievements && signals.achievements.total) > 0;
+    return check('emulator', oldSave || stalled || replacedBy || offline || emptyList || loader.warn ? LEVEL.WARN : LEVEL.INFO, {
       params: {
         servedBy: signals.crackLoader.name,
         ...(replacedBy ? { replacedBy } : {}),
         ...(idle ? { idle: true } : {}),
         ...(stalled ? { stalled: true, canSwitch } : {}),
+        ...(emptyList ? { emptyList: true } : {}),
         ...(oldSave ? { oldSave: true } : {}),
         ...(offline ? { offline: true } : {}),
         ...loader.params,
       },
-      actions: [...(offline ? [ACTION.SET_ONLINE] : []), ...(canSwitch ? [ACTION.SWITCH_RUNTIME] : []), ...loader.actions],
+      actions: [
+        ...(offline ? [ACTION.SET_ONLINE] : []),
+        ...(emptyList ? [ACTION.SEED_RUNE_LIST] : []),
+        ...(canSwitch ? [ACTION.SWITCH_RUNTIME] : []),
+        ...loader.actions,
+      ],
     });
   }
   if (!signals.emulated || !goldberg) return null;
@@ -902,6 +911,8 @@ function explain(state, checks, signals) {
   if (emulator && emulator.params && emulator.params.replacedBy) return { reason: 'crack-runtime-replaced', params: emulator.params };
   // A named cause for "nothing recorded", so it outranks the vaguer sentences below.
   if (emulator && emulator.params && emulator.params.offline) return { reason: 'emulator-offline', params: emulator.params };
+  // Before "records nothing": a named cause with a fix that keeps the crack.
+  if (emulator && emulator.params && emulator.params.emptyList) return { reason: 'rune-empty-list', params: emulator.params };
   if (emulator && emulator.params && emulator.params.stalled) return { reason: 'crack-records-nothing', params: emulator.params };
   // The signature case: everything needed is present, nothing has been recorded yet. Say where the
   // fault is likely to be, because "no notifications appeared" is the usual misread.
