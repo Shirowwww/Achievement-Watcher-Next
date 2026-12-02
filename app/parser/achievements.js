@@ -83,6 +83,7 @@ const crackFix = require(path.join(appPath, 'crackFix.js'));
 const genEmuConfig = require(path.join(appPath, 'genEmuConfig.js'));
 const gameIndex = require(path.join(appPath, 'gameIndex.js'));
 const { userDataDir } = require(path.join(appPath, '..', 'util', 'userDataPath.js'));
+const lastDiscovery = require(path.join(appPath, '..', 'util', 'lastDiscovery.js'));
 const saveRedirects = require(path.join(appPath, '..', 'util', 'saveRedirects.js'));
 const shortcutSaveIds = require(path.join(appPath, '..', 'util', 'shortcutSaveIds.js'));
 const { resolveAchievementDataPath, achievementDataPaths } = require(path.join(appPath, '..', 'util', 'achievementDataPath.js'));
@@ -984,6 +985,7 @@ async function discoverWithCache(option, steamAccFilter) {
   _discoverFingerprint = activeScope ? null : dirFingerprint.capture([...dirCache.lastVisitedDirs(), ...prefixParents], dirCache.visitedNamesKey);
   if (!activeScope) _readAheadDirs = dirCache.lastVisitedDirs().slice();
   if (perfTrace.isEnabled()) debug.log(`[perf] discover ${Date.now() - discoverStarted}ms - ${perfTrace.summary({ prefix: 'discover:' })}`);
+  if (cacheKey && !activeScope) keepDiscovery(cacheKey, appidList);
   if (cacheKey)
     _discoverCache = {
       key: cacheKey,
@@ -994,6 +996,15 @@ async function discoverWithCache(option, steamAccFilter) {
       fingerprint: _discoverFingerprint,
     };
   return appidList;
+}
+
+// The overlay reads its game from this full discovery instead of running one of its own (#245).
+function keepDiscovery(key, list) {
+  try {
+    lastDiscovery.write(lastDiscovery.fileIn(_userDataPath || userDataDir()), key, list);
+  } catch (err) {
+    debug.log(`[discover] could not keep the discovery for the overlay => ${err.message || err}`);
+  }
 }
 
 // Track background emulator fixes so repeated scans do not launch the same fix twice.
@@ -3934,6 +3945,27 @@ function schemaReaderFor(appid) {
   // A Nemirtingas Epic save is a save-folder record told apart by its label alone.
   return appid.source === 'epic' ? readNemirtingasEpicSchema : readSteamSchema;
 }
+
+// The in-game overlay's game, read through the records the last full discovery kept (#245).
+module.exports.getSavedAchievementsForOverlay = async (option, requestedAppid) => {
+  const key = await buildDiscoverCacheKey(option);
+  return lastDiscovery.loadGame({
+    file: lastDiscovery.fileIn(_userDataPath || userDataDir()),
+    key,
+    appid: requestedAppid.appid,
+    load: (list) => module.exports.getSavedAchievementsForAppid(option, requestedAppid, list, buildDiscoveryLookup(list)),
+    // The discovery the overlay always ran, kept for its next open.
+    discoverAll: async () => {
+      const list = await discover(option.achievement_source, option.steam.main);
+      if (key) keepDiscovery(key, list);
+      return list;
+    },
+    log: (line) => debug.log(line),
+  });
+};
+
+// The key a kept discovery is filed under: the settings that decide what a discovery finds.
+module.exports.discoveryKey = (option) => buildDiscoverCacheKey(option);
 
 module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cachedList, cachedLookup) => {
   // A game given its own language (issue #90) reads its schema, and its notifications, in that one.

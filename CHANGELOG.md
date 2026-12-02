@@ -86,6 +86,10 @@ renamed in 3.9.0 and the history is kept under one file.
   scan read every prefix and every Steam manifest again, several times per game. It now reads them
   once per scan: on a test library of 60 prefixes and 150 games, 7.7 s became under a tenth of a
   second.
+- **The in-game overlay opens right away (#245).** Each Ctrl+Shift+K searched the whole library
+  again just to find the running game, 8 to 10 seconds on a library of a thousand games with AW
+  Next frozen meanwhile. The overlay now finds the game in the last scan's results and reads only
+  its achievements, still fresh from the save on every open.
 
 ## 3.12.9 - 2026-11-30
 

@@ -5656,7 +5656,7 @@ async function createOverlayWindow(info) {
     // Settings saves already call startEngines(), so a loaded configJS is fresh enough here.
     if (!configJS) await startEngines();
     await getCachedData(info);
-    info.game = await getAchievements().getSavedAchievementsForAppid(configJS, { appid: info.appid });
+    info.game = await getAchievements().getSavedAchievementsForOverlay(configJS, { appid: info.appid });
     attachOverlayRarity(info.game);
     if (info.game) info.game.rarityGrading = currentRarityGrading();
     attachOverlayLocalIcons(info.game);
