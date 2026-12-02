@@ -11,6 +11,7 @@ name: Nightly
 on:
   push:
     branches: [dev]
+    # test.yml leaves its Linux run to the test job below when one of these changed: keep both lists alike.
     paths:
       - 'app/**'
       - 'watchdog/**'

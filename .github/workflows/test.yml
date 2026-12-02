@@ -45,7 +45,25 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # A push to dev that changes what ships also starts the Nightly workflow, whose first job is
+      # this Linux run (lint and npm test on Node 24.19.0): doing it here too doubled the Actions use
+      # GitHub paused this fork for. The paths are nightly.yml's; the Windows runs and audits stay here.
+      - name: Leave the Linux run to the nightly
+        id: nightly
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BEFORE" || exit 0
+          if git diff --name-only "$BEFORE" "$AFTER" -- app watchdog ':!watchdog/test' NOTICE millennium playnite ':!playnite/Tests' decky | grep -q .; then
+            echo "covered=true" >> "$GITHUB_OUTPUT"
+            echo "The Nightly workflow runs the Linux lint and tests of this push."
+          fi
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.nightly.outputs.covered != 'true'
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
@@ -54,18 +72,20 @@ jobs:
             watchdog/package-lock.json
 
       - name: Install app dependencies
+        if: steps.nightly.outputs.covered != 'true'
         working-directory: app
         run: |
           npm ci --ignore-scripts
           npx patch-package
 
       - name: Install watchdog dependencies
+        if: steps.nightly.outputs.covered != 'true'
         working-directory: watchdog
         run: npm ci --ignore-scripts
 
       # 7zip-bin's Linux binary comes out of npm ci without the executable bit; the archive tests run it.
       - name: Make the bundled 7za executable
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && steps.nightly.outputs.covered != 'true'
         working-directory: app
         run: chmod +x node_modules/7zip-bin/linux/x64/7za
 
@@ -74,6 +94,7 @@ jobs:
       # is bumped, and oxlint takes about a second. Errors (the correctness rules) fail the job;
       # warnings are reported without blocking.
       - name: Lint
+        if: steps.nightly.outputs.covered != 'true'
         working-directory: app
         run: npm run lint
 
@@ -81,15 +102,18 @@ jobs:
       # to, so regodit/koffi resolve from watchdog/node_modules), so a separate `npm test` in
       # watchdog/ only ran the same files a second time.
       - name: Run tests
+        if: steps.nightly.outputs.covered != 'true'
         working-directory: app
         run: npm test
 
       # Same bar as `npm audit --omit=dev --audit-level=high`, minus the advisories tools/audit.js
       # accepts by id, each with its reason, and only until their package has a fix.
       - name: Audit app production dependencies
+        if: steps.nightly.outputs.covered != 'true'
         working-directory: app
         run: node ../tools/audit.js
 
       - name: Audit Watchdog production dependencies
+        if: steps.nightly.outputs.covered != 'true'
         working-directory: watchdog
         run: node ../tools/audit.js
