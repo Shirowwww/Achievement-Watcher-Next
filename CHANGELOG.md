@@ -47,6 +47,10 @@ renamed in 3.9.0 and the history is kept under one file.
   `ALI213.ini` or `valve.ini` keeps its saves beside the game (`Profile\<PlayerName>\Stats`) was
   read from an empty Goldberg folder instead, so it stayed at 0% with unlocks on disk. The library
   now reads the folder that config names, before the first unlock too, and the badge says ALI213.
+- **DualSense vibrations stay out of Game only clips (#248).** A game that drives a DualSense or
+  DualShock 4 on USB sends its haptics to the controller as sound, and clips recorded with Game only
+  took them in as noise. While a game does that, the clip records the speakers or headset the game
+  plays on instead, which also picks up anything else playing there.
 - **Connecting your Steam account works again.** On December 2 Steam stopped handing web pages the
   key AW Next read your library with, so the sign-in window stayed on the Steam store forever, and an
   account already connected would have dropped within a day. AW Next now asks Steam the way its own

@@ -1,7 +1,8 @@
-// What the game plays (process loopback on its process tree) or everything the PC plays, encoded
-// to AAC by Windows' own encoder and timed on the same clock as the video.
+// What the game plays (process loopback on its process tree, see route.rs for a game that plays to
+// a pad) or everything the PC plays, encoded to AAC by Windows' own encoder and timed on the same
+// clock as the video.
 use std::mem::ManuallyDrop;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::time::Duration;
 
@@ -15,6 +16,7 @@ use windows::Win32::System::Variant::VT_BLOB;
 use windows::core::*;
 
 use crate::ring::{Packet, SECOND};
+use crate::route::{self, Route, Watch};
 use crate::{AudioSource, Config, Shared, log, now};
 
 const RATE: u32 = 48_000;
@@ -64,6 +66,13 @@ fn speakers_client() -> Result<IAudioClient> {
     unsafe {
         let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
         devices.GetDefaultAudioEndpoint(eRender, eConsole)?.Activate(CLSCTX_ALL, None)
+    }
+}
+
+fn endpoint_client(id: &str) -> Result<IAudioClient> {
+    unsafe {
+        let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        devices.GetDevice(&HSTRING::from(id))?.Activate(CLSCTX_ALL, None)
     }
 }
 
@@ -162,20 +171,25 @@ impl Pipeline {
     }
 }
 
-fn capture(config: &Config, shared: &Shared) -> Result<()> {
+fn open(config: &Config, route: &Route) -> Result<(IAudioClient, String)> {
+    if config.audio != AudioSource::Game || config.pid == 0 {
+        return Ok((speakers_client()?, "pc".into()));
+    }
+    let client = match route {
+        Route::Game => process_client(config.pid),
+        Route::Endpoint { id, .. } => endpoint_client(id),
+    };
+    match client {
+        Ok(client) => Ok((client, route::describe(route))),
+        Err(error) => {
+            log(&format!("game audio unavailable ({}), recording the whole PC", error.message()));
+            Ok((speakers_client()?, "pc".into()))
+        }
+    }
+}
+
+fn start(client: &IAudioClient) -> Result<IAudioCaptureClient> {
     unsafe {
-        let mut task = 0;
-        let _ = AvSetMmThreadCharacteristicsW(w!("Audio"), &mut task);
-        let (client, source) = match config.audio {
-            AudioSource::Game if config.pid != 0 => match process_client(config.pid) {
-                Ok(client) => (client, "game"),
-                Err(error) => {
-                    log(&format!("game audio unavailable ({}), recording the whole PC", error.message()));
-                    (speakers_client()?, "pc")
-                }
-            },
-            _ => (speakers_client()?, "pc"),
-        };
         let format = WAVEFORMATEX {
             wFormatTag: WAVE_FORMAT_PCM as u16,
             nChannels: 2,
@@ -193,13 +207,16 @@ fn capture(config: &Config, shared: &Shared) -> Result<()> {
             &format,
             None,
         )?;
-        let reader: IAudioCaptureClient = client.GetService()?;
-        let mut pipeline = Pipeline { encoder: aac_encoder()?, next: None };
-        *shared.audio_type.lock().unwrap() = Some(crate::type_blob(&pipeline.encoder.GetOutputCurrentType(0)?)?);
+        let reader = client.GetService()?;
         client.Start()?;
-        log(&format!("audio: {source}"));
+        Ok(reader)
+    }
+}
 
-        while !shared.stop.load(Ordering::Relaxed) {
+// Reads one opened client until the recorder stops or the watch picks another route.
+fn read(reader: &IAudioCaptureClient, pipeline: &mut Pipeline, shared: &Shared, changed: impl Fn() -> bool) -> Result<()> {
+    unsafe {
+        while !shared.stop.load(Ordering::Relaxed) && !changed() {
             std::thread::sleep(Duration::from_millis(10));
             while reader.GetNextPacketSize()? > 0 {
                 let mut data = std::ptr::null_mut();
@@ -230,7 +247,28 @@ fn capture(config: &Config, shared: &Shared) -> Result<()> {
                 pipeline.encode(&pcm, time, shared)?;
             }
         }
-        let _ = client.Stop();
+        Ok(())
+    }
+}
+
+fn capture(config: &Config, shared: &Shared, watch: Option<&Watch>) -> Result<()> {
+    unsafe {
+        let mut task = 0;
+        let _ = AvSetMmThreadCharacteristicsW(w!("Audio"), &mut task);
+        let mut pipeline = Pipeline { encoder: aac_encoder()?, next: None };
+        *shared.audio_type.lock().unwrap() = Some(crate::type_blob(&pipeline.encoder.GetOutputCurrentType(0)?)?);
+        // A new route reopens the client; the encoder and its timeline go on over the gap.
+        while !shared.stop.load(Ordering::Relaxed) {
+            let seen = watch.map_or(0, |watch| watch.version.load(Ordering::Acquire));
+            let route = watch.map_or(Route::Game, Watch::route);
+            let (client, source) = open(config, &route)?;
+            let reader = start(&client)?;
+            log(&format!("audio: {source}"));
+            let changed = || watch.is_some_and(|watch| watch.version.load(Ordering::Acquire) != seen);
+            let result = read(&reader, &mut pipeline, shared, changed);
+            let _ = client.Stop();
+            result?;
+        }
         Ok(())
     }
 }
@@ -239,7 +277,21 @@ pub fn run(config: &Config, shared: &Shared) {
     if config.audio == AudioSource::Off {
         return;
     }
-    if let Err(error) = capture(config, shared) {
-        log(&format!("audio stopped, clips continue without sound: {}", error.message()));
-    }
+    let watch = (config.audio == AudioSource::Game && config.pid != 0).then(|| Watch::new(config.pid));
+    let done = AtomicBool::new(false);
+    std::thread::scope(|scope| {
+        if let Some(watch) = &watch {
+            let done = &done;
+            scope.spawn(move || {
+                unsafe {
+                    let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+                }
+                watch.run(config.pid, || done.load(Ordering::Relaxed) || shared.stop.load(Ordering::Relaxed));
+            });
+        }
+        if let Err(error) = capture(config, shared, watch.as_ref()) {
+            log(&format!("audio stopped, clips continue without sound: {}", error.message()));
+        }
+        done.store(true, Ordering::Relaxed);
+    });
 }
