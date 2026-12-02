@@ -171,21 +171,82 @@ impl Pipeline {
     }
 }
 
-// The speaker positions a client is opened with; only the front pair goes to the encoder.
-fn open(config: &Config, route: &Route) -> Result<(IAudioClient, String, u32)> {
-    if config.audio != AudioSource::Game || config.pid == 0 {
-        return Ok((speakers_client()?, "pc".into(), route::FRONT));
+// Windows' gains (left, right) for each speaker position, lowest bit first, when its process
+// loopback mixes an endpoint down to stereo; each side is then divided by its sum over the
+// endpoint's positions. Measured on 7.1, 5.1, 4.0, 3.0, 2.1 and mono endpoints, within 1%.
+const DOWNMIX: [(f32, f32); 11] = [
+    (1.0, 0.0),
+    (0.0, 1.0),
+    (0.707, 0.707),
+    (0.3, 0.3),
+    (0.854, 0.522),
+    (0.522, 0.854),
+    (0.924, 0.383),
+    (0.383, 0.924),
+    (0.707, 0.707),
+    (0.913, 0.404),
+    (0.404, 0.913),
+];
+// Positions past side right (the top speakers): centred.
+const CENTRED: (f32, f32) = (0.707, 0.707);
+
+// The positions a client is captured at, and the gains that turn them into the encoder's stereo,
+// one pair a captured channel; none when the capture is already stereo.
+struct Mix {
+    mask: u32,
+    gains: Option<Vec<(f32, f32)>>,
+}
+
+impl Mix {
+    fn stereo() -> Self {
+        Mix { mask: route::FRONT, gains: None }
     }
-    let (client, mask) = match route {
-        Route::Game => (process_client(config.pid), route::FRONT),
-        Route::GameFront { mask, .. } => (process_client(config.pid), *mask),
-        Route::Endpoint { id, .. } => (endpoint_client(id), route::FRONT),
+
+    fn new(mask: u32, speakers: u32, drop: u32) -> Self {
+        let gain = |bit: u32| DOWNMIX.get(bit as usize).copied().unwrap_or(CENTRED);
+        let bits = |mask: u32| (0..32).filter(move |bit| mask & (1 << bit) != 0);
+        let (left, right) = bits(speakers).map(gain).fold((0.0, 0.0), |(l, r), (a, b)| (l + a, r + b));
+        let (left, right): (f32, f32) = (if left > 0.0 { left } else { 1.0 }, if right > 0.0 { right } else { 1.0 });
+        let gains = bits(mask).map(|bit| if drop & (1 << bit) != 0 { (0.0, 0.0) } else { (gain(bit).0 / left, gain(bit).1 / right) }).collect();
+        Mix { mask, gains: Some(gains) }
+    }
+
+    fn channels(&self) -> usize {
+        self.mask.count_ones() as usize
+    }
+
+    fn apply(&self, data: &[u8]) -> Vec<u8> {
+        let Some(gains) = &self.gains else { return data.to_vec() };
+        let mut out = Vec::with_capacity(data.len() / gains.len() * 2);
+        for frame in data.chunks_exact(gains.len() * 2) {
+            let (mut left, mut right) = (0.0f32, 0.0f32);
+            for (sample, &(l, r)) in frame.chunks_exact(2).zip(gains) {
+                let value = f32::from(i16::from_le_bytes([sample[0], sample[1]]));
+                left += value * l;
+                right += value * r;
+            }
+            for side in [left, right] {
+                out.extend_from_slice(&(side.round().clamp(-32768.0, 32767.0) as i16).to_le_bytes());
+            }
+        }
+        out
+    }
+}
+
+fn open(config: &Config, route: &Route) -> Result<(IAudioClient, String, Mix)> {
+    if config.audio != AudioSource::Game || config.pid == 0 {
+        return Ok((speakers_client()?, "pc".into(), Mix::stereo()));
+    }
+    let (client, mix) = match route {
+        Route::Game => (process_client(config.pid), Mix::stereo()),
+        Route::GameMix { mask, speakers, drop, .. } => (process_client(config.pid), Mix::new(*mask, *speakers, *drop)),
+        Route::Endpoint { id, .. } => (endpoint_client(id), Mix::stereo()),
     };
     match client {
-        Ok(client) => Ok((client, route::describe(route), mask)),
+        Ok(client) => Ok((client, route::describe(route), mix)),
         Err(error) => {
             log(&format!("game audio unavailable ({}), recording the whole PC", error.message()));
-            Ok((speakers_client()?, "pc".into(), route::FRONT))
+            Ok((speakers_client()?, "pc".into(), Mix::stereo()))
         }
     }
 }
@@ -227,16 +288,8 @@ fn start(client: &IAudioClient, mask: u32) -> Result<IAudioCaptureClient> {
     }
 }
 
-// Keeps the first two channels of each frame: front left and right come first in any layout.
-fn front_pair(data: &[u8], channels: usize) -> Vec<u8> {
-    if channels == 2 {
-        return data.to_vec();
-    }
-    data.chunks_exact(channels * 2).flat_map(|frame| frame[..FRAME_BYTES].iter().copied()).collect()
-}
-
 // Reads one opened client until the recorder stops or the watch picks another route.
-fn read(reader: &IAudioCaptureClient, channels: usize, pipeline: &mut Pipeline, shared: &Shared, changed: impl Fn() -> bool) -> Result<()> {
+fn read(reader: &IAudioCaptureClient, mix: &Mix, pipeline: &mut Pipeline, shared: &Shared, changed: impl Fn() -> bool) -> Result<()> {
     unsafe {
         while !shared.stop.load(Ordering::Relaxed) && !changed() {
             std::thread::sleep(Duration::from_millis(10));
@@ -248,7 +301,7 @@ fn read(reader: &IAudioCaptureClient, channels: usize, pipeline: &mut Pipeline, 
                 let pcm = if flags & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32 != 0 || data.is_null() {
                     vec![0; bytes]
                 } else {
-                    front_pair(std::slice::from_raw_parts(data, frames as usize * channels * 2), channels)
+                    mix.apply(std::slice::from_raw_parts(data, frames as usize * mix.channels() * 2))
                 };
                 reader.ReleaseBuffer(frames)?;
                 if bytes == 0 {
@@ -283,11 +336,11 @@ fn capture(config: &Config, shared: &Shared, watch: Option<&Watch>) -> Result<()
         while !shared.stop.load(Ordering::Relaxed) {
             let seen = watch.map_or(0, |watch| watch.version.load(Ordering::Acquire));
             let route = watch.map_or(Route::Game, Watch::route);
-            let (client, source, mask) = open(config, &route)?;
-            let reader = start(&client, mask)?;
+            let (client, source, mix) = open(config, &route)?;
+            let reader = start(&client, mix.mask)?;
             log(&format!("audio: {source}"));
             let changed = || watch.is_some_and(|watch| watch.version.load(Ordering::Acquire) != seen);
-            let result = read(&reader, mask.count_ones() as usize, &mut pipeline, shared, changed);
+            let result = read(&reader, &mix, &mut pipeline, shared, changed);
             let _ = client.Stop();
             result?;
         }
@@ -322,13 +375,45 @@ pub fn run(config: &Config, shared: &Shared) {
 mod tests {
     use super::*;
 
+    fn pcm(samples: &[i16]) -> Vec<u8> {
+        samples.iter().flat_map(|sample| sample.to_le_bytes()).collect()
+    }
+
     #[test]
-    fn only_the_front_pair_of_a_wider_capture_reaches_the_encoder() {
+    fn stereo_speakers_beside_a_dualsense_keep_their_front_pair_untouched() {
         // Two quad frames: front left and right, then the back pair a DualSense uses for haptics.
-        let quad: Vec<u8> = [1i16, 2, 900, 901, 3, 4, 902, 903].iter().flat_map(|sample| sample.to_le_bytes()).collect();
-        let stereo: Vec<u8> = [1i16, 2, 3, 4].iter().flat_map(|sample| sample.to_le_bytes()).collect();
-        assert_eq!(front_pair(&quad, 4), stereo);
-        assert_eq!(front_pair(&stereo, 2), stereo);
+        let mix = Mix::new(0x33, 0x3, 0x30);
+        assert_eq!(mix.apply(&pcm(&[1000, -2000, 9000, 9001, 3, 4, 9002, 9003])), pcm(&[1000, -2000, 3, 4]));
+        assert_eq!(Mix::stereo().apply(&pcm(&[1, 2])), pcm(&[1, 2]));
+    }
+
+    #[test]
+    fn the_downmix_matches_what_windows_does_with_the_same_speakers() {
+        // Gains Windows' process loopback gave each position of a 7.1 and a 5.1 side endpoint, left
+        // side, measured with one tone a channel (out of 0.98 for an unchanged channel).
+        let measured = [(0x63F, vec![0.208, 0.000, 0.147, 0.065, 0.177, 0.109, 0.190, 0.084]), (0x60F, vec![0.294, 0.000, 0.209, 0.089, 0.269, 0.119])];
+        for (mask, row) in measured {
+            let gains = Mix::new(mask, mask, 0).gains.unwrap();
+            for (index, (&(left, _), expected)) in gains.iter().zip(row).enumerate() {
+                assert!((left * 0.98 - expected).abs() < 0.006, "mask {mask:#x} channel {index}: {} against {expected}", left * 0.98);
+            }
+        }
+    }
+
+    #[test]
+    fn a_7_1_headset_beside_a_dualsense_loses_only_the_back_pair() {
+        let gains = Mix::new(0x63F, 0x63F, 0x30).gains.unwrap();
+        assert_eq!((gains[4], gains[5]), ((0.0, 0.0), (0.0, 0.0)));
+        // The other channels keep the level Windows gives them, so the clip does not get louder.
+        assert_eq!(gains[0], Mix::new(0x63F, 0x63F, 0).gains.unwrap()[0]);
+        assert!(gains[6].0 > 0.15 && gains[2].0 > 0.1);
+    }
+
+    #[test]
+    fn a_loud_frame_is_clamped_instead_of_wrapping() {
+        let mix = Mix::new(0x63F, 0x3, 0);
+        let loud = mix.apply(&pcm(&[32767; 8]));
+        assert_eq!(loud, pcm(&[32767, 32767]));
     }
 
     #[test]

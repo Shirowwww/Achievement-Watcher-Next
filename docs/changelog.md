@@ -57,9 +57,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **DualSense vibrations stay out of Game only clips (#248).** A game that drives a DualSense or
   DualShock 4 on USB sends its haptics to the controller as sound, and clips recorded with Game only
   took them in as noise. With the controller plugged in, Game only now leaves out the channels that
-  carry the vibrations and keeps the game's sound as it was. With surround speakers, which use those
-  channels too, the clip records the speakers themselves while the game plays to the controller,
-  which also picks up anything else playing there.
+  carry the vibrations and keeps the game's own sound, on stereo, headsets and 5.1 alike. On 7.1
+  and some quad or 5.1 setups, whose back speakers share those channels, the clip also drops that
+  back pair, only while the game plays to the controller.
 - **A RUNE game that never records an unlock can be set right from Game Health (#246).** Some
   games, such as NINJA GAIDEN 2 Black, read RUNE's achievement list before unlocking anything and
   stop when it is empty, which is how RUNE starts it. When a RUNE game has been played and its list
