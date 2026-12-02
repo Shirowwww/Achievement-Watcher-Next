@@ -80,7 +80,6 @@ test('Remedy progress thresholds unlock only at their configured maximum', (t) =
     12: 8,
     20: 5,
     34: 13,
-    57: 8,
     59: 17,
     60: 43,
     63: 14,

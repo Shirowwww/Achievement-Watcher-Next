@@ -17,7 +17,6 @@ const REMEDY_PROGRESS_MAXIMUMS = {
   12: 8,    // The Trail of the Writer (Watch all 8 Writer's Journey videos)
   20: 5,    // Aimed Ahead (Defeat 5 enemies with headshots)
   34: 13,   // I'll Find You (Find all 13 Nursery Rhyme dolls)
-  57: 8,    // All Accounted For (Find all 8 weapons for both characters)
   59: 17,   // Shift in Reality (Complete all 17 Nursery Rhyme puzzles)
   60: 43,   // Hidden by the Trees (Find all 43 Cult Stashes and Lunch Boxes)
   63: 14,   // Rustic Charm (Find all 14 Charms)
