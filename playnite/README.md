@@ -98,9 +98,9 @@ Next** rewrites the theme so its slots and bindings read AW Next:
 Only those exact names change: the theme's own names, comments and text inside a web address stay as
 they are. Every file it changes is first copied to `AwNext_backup` inside the theme's folder, with
 its encoding and line endings kept byte for byte. **Undo** puts those files back and deletes the
-folder. A theme that reads anything AW Next cannot provide (Playnite Achievements' collector rank,
-rarity counts, friends...) is listed with what it reads and is never converted halfway. Restart
-Playnite for a change to show. Fullscreen themes are not handled.
+folder. A theme that also reads something AW Next cannot provide is listed with what it reads: the
+rest is converted, and those parts keep reading the other add-on. A theme that reads only such
+things is not converted. Restart Playnite for a change to show.
 
 A theme updated after its conversion comes back without AW Next and is offered for conversion
 again; converting it replaces the old backup, so Undo then brings back the updated files.
