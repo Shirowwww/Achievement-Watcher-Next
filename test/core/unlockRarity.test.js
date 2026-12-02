@@ -80,3 +80,14 @@ test('a broken file reads as empty and is rewritten on the next unlock', (t) => 
   recordUnlockRarity({ appid: '400', source: 'Steam', name: 'A', percent: 7, at: 3, root });
   assert.deepEqual(readUnlockRarity('400', { root }).get('A'), { percent: 7, at: 3 });
 });
+
+test('a game whose library id differs from its rarity id reads the rates kept under either (#248)', (t) => {
+  const root = profile(t);
+  const { resolveGameRarityContext } = require('../../app/util/rarity.js');
+  // The Watchdog keeps the rate under the Steam appid of the save; the library names the game "manual-...".
+  recordUnlockRarity({ appid: '4115450', source: 'GBE Fork', name: 'Nowhere to Stand', percent: 12.3, at: 5, root });
+  const game = { appid: 'manual-aa60f00e113a', steamappid: '4115450', source: 'Manual', system: '', achievement: { list: [{ name: 'Nowhere to Stand' }] } };
+  const rates = readUnlockRarity([game.appid, resolveGameRarityContext(game).appid], { root });
+  assert.deepEqual(rates.get('Nowhere to Stand'), { percent: 12.3, at: 5 });
+  assert.equal(readUnlockRarity(['401', undefined, ''], { root }).size, 0, 'unknown or empty ids read nothing');
+});

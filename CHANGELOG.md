@@ -52,6 +52,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **"When you unlocked it" shows for games added by hand (#248).** A game added manually, or any
+  game whose library entry is not its Steam id, never showed the rate an achievement had when you
+  earned it. It does now, for every unlock AW Next has seen, today's included.
 - **ALI213-style releases show their unlocks (#247).** An installed game whose `SteamConfig.ini`,
   `ALI213.ini` or `valve.ini` keeps its saves beside the game (`Profile\<PlayerName>\Stats`) was
   read from an empty Goldberg folder instead, so it stayed at 0% with unlocks on disk. The library

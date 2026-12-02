@@ -59,15 +59,16 @@ function recordUnlockRarity({ appid, source, name, percent, at, root } = {}) {
 
 /**
  * The recorded rates of `appid` by achievement name, under any source: the library and the Watchdog
- * can name one game's source differently (a Uplay game read from GSE Saves).
+ * can name one game's source differently (a Uplay game read from GSE Saves). `appid` may be a list,
+ * as the Watchdog keys a game by its save's appid while the library may call it "manual-..." (#248).
  * @returns {Map<string, {percent: number, at: number}>}
  */
 function readUnlockRarity(appid, { root } = {}) {
   const out = new Map();
-  if (appid == null || String(appid) === '') return out;
-  const prefix = `${String(appid)}::`;
+  const prefixes = (Array.isArray(appid) ? appid : [appid]).filter((id) => id != null && String(id) !== '').map((id) => `${String(id)}::`);
+  if (prefixes.length === 0) return out;
   for (const [key, entries] of Object.entries(readStore(storeFile(root)) || {})) {
-    if (!key.startsWith(prefix) || !entries || typeof entries !== 'object') continue;
+    if (!prefixes.some((prefix) => key.startsWith(prefix)) || !entries || typeof entries !== 'object') continue;
     for (const [name, row] of Object.entries(entries)) {
       const rate = validPercent(row && row.percent);
       if (rate !== null) out.set(name, { percent: rate, at: Number(row.at) || 0 });

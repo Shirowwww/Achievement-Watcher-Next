@@ -9321,7 +9321,7 @@ var app = {
         }
       }
 
-      if (rarityContext) showUnlockRates(game.appid);
+      if (rarityContext) showUnlockRates([game.appid, rarityContext.appid]);
 
       showGameOverview(self, game);
 

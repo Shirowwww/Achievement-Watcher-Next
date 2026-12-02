@@ -140,6 +140,7 @@ function applyRarity(entries) {
 
 // #208: under today's rate, the rate an earned achievement had the day it was earned. The Watchdog
 // records it from the moment it sees the unlock, so older unlocks simply show nothing here.
+// `appid` may list the library id and the rarity id: they differ for a manual entry (#248).
 function showUnlockRates(appid) {
   const template = String($('#achievement .achievements').data('lang-globalStatAtUnlock') || '');
   let rates;
