@@ -3423,6 +3423,21 @@ async function backgroundNewInstalls(reason) {
   return fresh;
 }
 
+// Stored like the window's own scan, so the next opening reuses it instead of scanning again (#244).
+function storeBackgroundLibrary(scan) {
+  if (MainWin) return;
+  try {
+    const librarySnapshot = require(path.join(__dirname, '../util/librarySnapshot.js'));
+    librarySnapshot.write(userData, configJS, scan.list, {
+      appVersion: app.getVersion(),
+      fingerprint: scan.fingerprint,
+      discoveredAppids: scan.discoveredAppids,
+    });
+  } catch (err) {
+    debug.log(`[bg-autofix] library not stored: ${err.message || err}`);
+  }
+}
+
 async function runBackgroundAutoFix(reason) {
   if (MainWin) return; // window open → the renderer's own new-game scan handles fixes
   // Not while playing: this is the heaviest background task (achievement engine + every fourth tick
@@ -3458,7 +3473,9 @@ async function runBackgroundAutoFix(reason) {
     debug.log(`[bg-autofix] running headless scan (${reason})`);
     // makeList drives the same one-shot auto-fix as the UI scan, but per-game emulator setup runs in
     // the background after makeList returns; the toast fires from setEmulatorFixedHandler, not onGame.
-    const scanned = (await getScanHost().makeList(configJS, () => {}, () => {})).list;
+    const scan = await getScanHost().makeList(configJS, () => {}, () => {});
+    const scanned = scan.list;
+    storeBackgroundLibrary(scan);
     try {
       const all = await getScanHost().detectInstalledAppids(configJS);
       bgKnownAppids = new Set(all.map(String));

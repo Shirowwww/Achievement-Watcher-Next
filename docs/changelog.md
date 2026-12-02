@@ -108,6 +108,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Performance
 
+- **Opening the window after AW Next started hidden no longer rescans everything (#244).** When AW
+  Next starts in the tray, at login or after an update, it scans the library in the background, then
+  threw that away, so the first opening scanned every game again. That library is now kept and shown
+  right away.
 - **Hard drives stay quiet between scans (#244).** Every 15 minutes with the window open, and every
   hour from the tray, AW Next walked through every game folder again to spot new installs, even
   when nothing on disk had changed. Once it has checked that no folder moved, it now only reads
