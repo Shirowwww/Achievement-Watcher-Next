@@ -104,6 +104,27 @@ test('a store call goes to /um/ with the request in protobuf, signed by the sess
   assert.ok(seen[0].init.signal, 'a hung call is cut short');
 });
 
+/*
+  Steam answered 403 to the bare main-process call of a reporter signed in through AW's window,
+  while the same call from a store page works: the call has to look like the store's own.
+*/
+test('a store call presents itself as the store page making it, in a plain browser', async () => {
+  let init = null;
+  const session = {
+    fetch: async (_url, options) => {
+      init = options;
+      return siteResponse();
+    },
+  };
+
+  await steamAuth.siteCall(session, 'Player/GetOwnedGames', []);
+
+  assert.equal(init.headers.origin, 'https://store.steampowered.com');
+  assert.equal(init.headers.referer, 'https://store.steampowered.com/');
+  assert.match(init.headers['user-agent'], /^Mozilla\/5\.0 .* Chrome\/\d/);
+  assert.doesNotMatch(init.headers['user-agent'], /Electron|achievement/i);
+});
+
 test('Steam refusing a store call says so with its eresult, even on a 200', async () => {
   const refused = { fetch: async () => siteResponse({ eresult: '21', body: [] }) };
   await assert.rejects(() => steamAuth.siteCall(refused, 'Player/GetOwnedGames', []), /steam-site-eresult-21/);

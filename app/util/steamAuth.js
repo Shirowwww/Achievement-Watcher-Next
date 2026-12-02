@@ -195,11 +195,22 @@ async function clearSteamSession({ sessionFile } = {}) {
   partition's cookies. Steam reports the outcome in x-eresult, 1 being success; a session it no
   longer trusts answers 200 with another eresult and no body. `session` is an Electron Session.
 */
+const BROWSER_PLATFORM = { win32: 'Windows NT 10.0; Win64; x64', darwin: 'Macintosh; Intel Mac OS X 10_15_7' };
+
+// A plain Chrome user agent: Electron's own names Electron and the app, which a store page never does.
+function browserUserAgent() {
+  const chrome = process.versions.chrome || '140.0.0.0';
+  return `Mozilla/5.0 (${BROWSER_PLATFORM[process.platform] || 'X11; Linux x86_64'}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chrome} Safari/537.36`;
+}
+
 async function siteCall(session, method, request) {
   if (!session || typeof session.fetch !== 'function') throw new Error('steam-site-no-session');
   const query = encodeURIComponent(Buffer.from(request || []).toString('base64'));
+  // A bare main-process call goes out as "Sec-Fetch-Site: none"; signed in, Steam answered it 403
+  // (Zed, 02/12/2026). With the store as origin it leaves as the store page's own same-origin call.
   const response = await session.fetch(`${STEAM_STORE_ORIGIN}/um/${method}/?input_protobuf_encoded=${query}`, {
     method: 'GET',
+    headers: { origin: STEAM_STORE_ORIGIN, referer: `${STEAM_STORE_ORIGIN}/`, 'user-agent': browserUserAgent() },
     signal: AbortSignal.timeout(STEAM_SITE_CALL_TIMEOUT_MS),
   });
   if (!response || !response.ok) throw new Error(`steam-site-http-${response ? response.status : 'no-response'}`);
