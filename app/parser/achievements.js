@@ -2111,6 +2111,16 @@ function recordSaveRedirects(found) {
   }
 }
 
+// Nor does it walk the library folders: the save folder each scene-emulator install resolves to
+// ('' when none) goes into the same file, with its appid, even before the game creates it (#247).
+function recordSceneSaves(sceneByGameDir) {
+  try {
+    if (saveRedirects.update(saveRedirects.redirectsFile(userDataDir()), sceneByGameDir)) debug.log('[goldberg-scan] scene-emulator save folders updated for the Watchdog');
+  } catch (err) {
+    debug.log(`[goldberg-scan] could not record scene-emulator save folders => ${err}`);
+  }
+}
+
 /*
   A game started from a non-Steam shortcut saves under the shortcut's own id (GSE Saves\<id>). Ties
   each such id to the game it starts, drops the stray "game" that folder would otherwise be, tells the
@@ -2169,6 +2179,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
     }
     const byAppid = new Map(data.map((g) => [String(g.appid), g]));
     let attached = 0;
+    const sceneByGameDir = new Map(found.filter((g) => g.gameDir).map((g) => [g.gameDir, '']));
 
     for (const g of found) {
       if (isKnownNonGameToolInstall(g.gameDir)) {
@@ -2286,6 +2297,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
           // Goldberg folders, and writes there before or after the first unlock alike (#247).
           const ali213 = userDir.ali213SaveDir(loader ? loader.dir : g.gameDir, { predict: true });
           const scene = ali213 && ali213.appid === String(appid) ? ali213 : userDir.findSceneSaveDir(g.gameDir, appid);
+          let named = scene;
           if (scene) {
             savePath = scene.path;
             saveSource = scene.source;
@@ -2294,10 +2306,11 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
             // Not launched yet, so there is no save to name the group from. It is still not a GBE
             // install, and labelling it one is what every later diagnosis keys off. A scene loader
             // also names the folder it will write to.
-            const pending = loader && userDir.sceneSaveFallback(loader.dir, appid);
-            if (pending) savePath = pending.path;
-            if (loader) saveSource = pending ? pending.source : 'Steam-emulator';
+            named = loader && userDir.sceneSaveFallback(loader.dir, appid);
+            if (named) savePath = named.path;
+            if (loader) saveSource = named ? named.source : 'Steam-emulator';
           }
+          if (named) sceneByGameDir.set(g.gameDir, { dir: path.resolve(named.path), appid, source: named.source });
         }
       } catch (err) {
         debug.log(`[goldberg-scan] ${appid} save-folder resolution failed => ${err}`);
@@ -2349,6 +2362,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
       byAppid.set(appid, item);
       additions.push(item);
     }
+    recordSceneSaves(sceneByGameDir);
     debug.log(`[goldberg-scan] ${found.length} install(s) found; added ${additions.length} new, flagged ${attached} for schema repair`);
   } catch (err) {
     debug.log(`[goldberg-scan] failed: ${err}`);

@@ -62,6 +62,8 @@ renamed in 3.9.0 and the history is kept under one file.
   `ALI213.ini` or `valve.ini` keeps its saves beside the game (`Profile\<PlayerName>\Stats`) was
   read from an empty Goldberg folder instead, so it stayed at 0% with unlocks on disk. The library
   now reads the folder that config names, before the first unlock too, and the badge says ALI213.
+  The notification follows: an ALI213, CODEX or RUNE game installed in a library folder now pops
+  its very first unlock too, even though the game only creates its save folder at that moment.
 - **DualSense vibrations stay out of Game only clips (#248).** A game that drives a DualSense or
   DualShock 4 on USB sends its haptics to the controller as sound, and clips recorded with Game only
   took them in as noise. With the controller plugged in, Game only now leaves out the channels that

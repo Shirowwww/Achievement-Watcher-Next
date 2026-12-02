@@ -7,8 +7,10 @@ const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
 
 /*
   cfg/saveRedirects.json: the save folders a GBE/Goldberg install redirects itself to
-  (local_save_path, local_save.txt), keyed by its steam_settings folder. The library scan writes it
-  and the Watchdog watches every folder in it, since it never reads steam_settings itself.
+  (local_save_path, local_save.txt), keyed by its steam_settings folder, and the save folder of each
+  scene-emulator install (an ALI213 loader, a portable CODEX/RUNE tree) as { dir, appid, source },
+  keyed by its game folder. The library scan writes it and the Watchdog watches every folder in it,
+  since it never reads steam_settings nor walks the library folders itself.
 */
 
 function redirectsFile(userDataRoot) {
@@ -33,18 +35,29 @@ function read(file, { strict = false } = {}) {
   }
 }
 
-// The folders to watch, absolute and once each.
-function roots(file) {
+const isSceneSave = (value) => Boolean(value && typeof value === 'object' && typeof value.dir === 'string' && path.isAbsolute(value.dir) && value.appid);
+const isRecorded = (value) => (typeof value === 'string' && value !== '') || isSceneSave(value);
+
+// The values `keep` accepts, once per folder.
+function onceEach(file, keep, dirOf) {
   const seen = new Set();
-  const result = [];
-  for (const dir of Object.values(read(file))) {
-    if (typeof dir !== 'string' || !path.isAbsolute(dir)) continue;
-    const key = pathKey(dir);
-    if (seen.has(key)) continue;
+  return Object.values(read(file)).filter((value) => {
+    if (!keep(value)) return false;
+    const key = pathKey(dirOf(value));
+    if (seen.has(key)) return false;
     seen.add(key);
-    result.push(dir);
-  }
-  return result;
+    return true;
+  });
+}
+
+// The GSE-shaped folders to watch, absolute and once each.
+function roots(file) {
+  return onceEach(file, (dir) => typeof dir === 'string' && path.isAbsolute(dir), (dir) => dir);
+}
+
+// The scene-emulator save folders to watch, one game each: [{ dir, appid, source }].
+function sceneSaves(file) {
+  return onceEach(file, isSceneSave, (entry) => entry.dir).map(({ dir, appid, source }) => ({ dir, appid: String(appid), source: source || null }));
 }
 
 /*
@@ -56,10 +69,10 @@ function update(file, seen) {
   const current = read(file, { strict: true });
   const next = {};
   for (const [settings, root] of Object.entries(current)) {
-    if (typeof root === 'string' && root && fs.existsSync(settings)) next[settings] = root;
+    if (isRecorded(root) && fs.existsSync(settings)) next[settings] = root;
   }
   for (const [settings, root] of seen) {
-    if (root) next[settings] = root;
+    if (isRecorded(root)) next[settings] = root;
     else delete next[settings];
   }
   if (JSON.stringify(next) === JSON.stringify(current)) return false;
@@ -67,4 +80,4 @@ function update(file, seen) {
   return true;
 }
 
-module.exports = { redirectsFile, roots, update };
+module.exports = { redirectsFile, roots, sceneSaves, update };

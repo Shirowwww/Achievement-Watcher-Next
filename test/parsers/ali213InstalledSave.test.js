@@ -136,3 +136,24 @@ test('before its first unlock the game already points at the folder it will writ
     `got: ${JSON.stringify(sources.map((entry) => entry.data && entry.data.path))}`
   );
 });
+
+/*
+  #247 follow-up: the scan found the game, but the Watchdog never watched Profile\<PlayerName>\Stats,
+  so the first unlock gave no toast. The scan hands the folder over through cfg/saveRedirects.json,
+  and the Watchdog lists it before the game creates it (it then waits for it to appear).
+*/
+test('the folder the scan resolves for an ALI213 install reaches the Watchdog', async (t) => {
+  const saveRedirects = require('../../app/util/saveRedirects.js');
+  const monitor = require('../../watchdog/monitor.js');
+  const { gameDir } = await scanInstall(t, () => {});
+
+  const file = saveRedirects.redirectsFile(process.env.AW_USER_DATA);
+  const redirects = [...saveRedirects.roots(file), ...saveRedirects.sceneSaves(file)];
+  const folders = await monitor.getFolders([], {}, redirects, []);
+  const stats = path.resolve(gameDir, 'Profile', 'Player', 'Stats');
+  const watched = folders.find((entry) => path.resolve(entry.dir) === stats);
+  assert.ok(watched, `got: ${JSON.stringify(folders.map((entry) => entry.dir))}`);
+  assert.equal(String(watched.options.appid), '221040');
+  assert.equal(watched.options.recursive, false);
+  assert.ok(watched.options.file.includes('Achievements.Bin') && watched.options.file.includes('Achievements.ini'));
+});

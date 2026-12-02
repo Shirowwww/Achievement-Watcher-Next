@@ -114,4 +114,4 @@ function saveFileFor(file, options = {}) {
   return String(file);
 }
 
-module.exports = { SAVE_ROOTS, SAVE_FILE_NAMES, RAZOR1911_FILE, GSE_WATCH, rowDir, watchOptions, saveFileFor };
+module.exports = { SAVE_ROOTS, SAVE_FILE_NAMES, RAZOR1911_FILE, GSE_WATCH, CODEX_WATCH, rowDir, watchOptions, saveFileFor };

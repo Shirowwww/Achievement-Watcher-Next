@@ -1023,7 +1023,8 @@ var app = {
         steamClock.offsetSeconds(); // measured now, so the first unlock is not kept waiting for it
       }
       self.redirectsStamp = fileStamp(cfg_file.saveRedirects);
-      const redirectedSaves = saveRedirects.roots(cfg_file.saveRedirects);
+      // A scene folder the game has not created yet joins the missing roots below and is waited for.
+      const redirectedSaves = [...saveRedirects.roots(cfg_file.saveRedirects), ...saveRedirects.sceneSaves(cfg_file.saveRedirects)];
       const hosts = await monitor.watchHosts();
       self.knownHosts = new Set(hosts.map((host) => host.id));
       const saveFolders = await monitor.getFolders(cfg_file.userDir, self.options, redirectedSaves, hosts);

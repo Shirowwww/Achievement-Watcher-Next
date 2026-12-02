@@ -139,6 +139,49 @@ test('an ALI213 game is watched for both spellings of its achievement file', asy
 });
 
 /*
+  #247: an ALI213 game creates Profile\<PlayerName>\Stats on its first unlock. Its saved folder named
+  nothing to watch until then, so the folder never reached the pending roots and that unlock gave no
+  toast. It is now named in advance, beside the config, as the library predicts it.
+*/
+test('an ALI213 save folder that does not exist yet is still listed, to be waited for', async (t) => {
+  const game = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ali213-pending-'));
+  t.after(() => fs.rmSync(game, { recursive: true, force: true }));
+  const typed = path.join(game, 'typed');
+  const untyped = path.join(game, 'untyped');
+  fs.mkdirSync(typed);
+  fs.mkdirSync(untyped);
+  fs.writeFileSync(path.join(typed, 'SteamConfig.ini'), '[Settings]\nAppID = 221040\nPlayerName = Player\nSaveType = 0\n');
+  fs.writeFileSync(path.join(untyped, 'valve.ini'), '[Settings]\nAppID = 339230\n');
+  const userDir = path.join(game, 'userdir.db');
+  fs.writeFileSync(userDir, JSON.stringify([{ path: typed, enabled: true }, { path: untyped, enabled: true }]));
+
+  const folders = await monitor.getFolders(userDir, {}, [], []);
+  const find = (dir) => folders.find((entry) => path.resolve(entry.dir) === path.resolve(dir));
+  const player = find(path.join(typed, 'Profile', 'Player', 'Stats'));
+  assert.ok(player, `got: ${JSON.stringify(folders.map((entry) => entry.dir))}`);
+  assert.equal(String(player.options.appid), '221040');
+  assert.ok(find(path.join(untyped, 'Profile', 'Stats')), 'no SaveType: Profile\\Stats');
+});
+
+// The scan's scene folders (cfg/saveRedirects.json) are watched once: one already under a watched
+// root, or a saved folder's own, is not watched a second time.
+test('a scene folder from the scan is watched once, with its own appid and files', async () => {
+  const base = path.resolve(path.sep, 'aw-scene-roots');
+  const stats = path.join(base, 'RE6', 'Profile', 'Player', 'Stats');
+  const rune = path.join(base, 'Game', 'Steam', 'RUNE', '400');
+  const covered = path.join(base, 'gse', '400');
+  const redirects = [path.join(base, 'gse'), { dir: stats, appid: '221040', source: 'ALI213' }, { dir: rune, appid: '400', source: 'Rune' }, { dir: covered, appid: '400', source: 'Rune' }];
+
+  const folders = await monitor.getFolders([], {}, redirects, []);
+  const find = (dir) => folders.filter((entry) => path.resolve(entry.dir) === path.resolve(dir));
+  assert.equal(find(stats).length, 1);
+  assert.deepEqual(find(stats)[0].options.file, ['Achievements.Bin', 'Achievements.ini']);
+  assert.equal(find(rune).length, 1);
+  assert.equal(find(rune)[0].options.statsSibling, true, 'a CODEX/RUNE stats.ini stands for its achievements.ini');
+  assert.equal(find(covered).length, 0, 'already under a recursive root');
+});
+
+/*
   Settings writes every row with notify: true and shows no switch for it, and the library reads a row
   without it (or a bare path string) as a folder to scan. The Watchdog dropped both, so such a folder
   was in the library but never notified.

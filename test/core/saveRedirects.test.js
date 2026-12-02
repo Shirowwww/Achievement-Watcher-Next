@@ -54,3 +54,53 @@ test('a missing or broken file means no redirect', (t) => {
   fs.writeFileSync(file, '{not json');
   assert.deepEqual(saveRedirects.roots(file), []);
 });
+
+/*
+  #247: a scene-emulator install the library scan resolves (an ALI213 loader without steam_settings)
+  is recorded with its save folder and appid, keyed by its game folder, so the Watchdog watches it.
+  The Watchdog reloads on the file's stamp, so a scan that changes nothing must not write.
+*/
+function sceneGame(dir) {
+  const game = path.join(dir, 'Resident Evil 6');
+  fs.mkdirSync(game);
+  return { game, scene: { dir: path.join(game, 'Profile', 'Player', 'Stats'), appid: '221040', source: 'ALI213' } };
+}
+
+test('a scene install is recorded with its appid, apart from the GBE folders', (t) => {
+  const { file, settingsA, dir } = sandbox(t);
+  const { game, scene } = sceneGame(dir);
+  const savesA = path.join(dir, 'GameA', 'saves');
+  saveRedirects.update(file, new Map([[settingsA, savesA]]));
+  assert.equal(saveRedirects.update(file, new Map([[game, scene]])), true);
+  assert.deepEqual(saveRedirects.sceneSaves(file), [scene]);
+  assert.deepEqual(saveRedirects.roots(file), [savesA], 'a scene folder is not GSE-shaped');
+});
+
+test('the file is rewritten, so the Watchdog reloads, only when the scene set changes', (t) => {
+  const { file, dir } = sandbox(t);
+  const { game, scene } = sceneGame(dir);
+  assert.equal(saveRedirects.update(file, new Map([[game, scene]])), true, 'a new install writes');
+  assert.equal(saveRedirects.update(file, new Map([[game, { ...scene }]])), false, 'the same install again does not');
+  const moved = { ...scene, dir: path.join(game, 'Profile', 'Stats') };
+  assert.equal(saveRedirects.update(file, new Map([[game, moved]])), true, 'a moved folder writes');
+  assert.equal(saveRedirects.update(file, new Map([[game, '']])), true, 'an install no longer scene-served is dropped');
+  assert.deepEqual(saveRedirects.sceneSaves(file), []);
+});
+
+test('an uninstalled scene game stops being watched', (t) => {
+  const { file, dir } = sandbox(t);
+  const { game, scene } = sceneGame(dir);
+  saveRedirects.update(file, new Map([[game, scene]]));
+  fs.rmSync(game, { recursive: true, force: true });
+  saveRedirects.update(file, new Map());
+  assert.deepEqual(saveRedirects.sceneSaves(file), []);
+});
+
+test('a scene entry without an absolute folder or an appid is ignored', (t) => {
+  const { file } = sandbox(t);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const entries = { a: { dir: 'relative', appid: '1' }, b: { dir: path.resolve(path.sep, 'x'), appid: '' }, c: 42 };
+  fs.writeFileSync(file, JSON.stringify(entries));
+  assert.deepEqual(saveRedirects.sceneSaves(file), []);
+  assert.deepEqual(saveRedirects.roots(file), []);
+});

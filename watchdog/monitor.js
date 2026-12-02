@@ -13,7 +13,7 @@ const { SOCIALCLUB_ACHIEVEMENT_FILES, isUnderSocialClubRoot } = require(sharedAp
 const { readSaveFile } = require(sharedAppModulePath('parser/emuSave.js'));
 // What a save says about each achievement, read by the library's own function (#225).
 const { saveState, addSaveStats } = require(sharedAppModulePath('parser/saveState.js'));
-const { SAVE_ROOTS, SAVE_FILE_NAMES, GSE_WATCH, rowDir, watchOptions } = require(sharedAppModulePath('parser/emuSaveRoots.js'));
+const { SAVE_ROOTS, SAVE_FILE_NAMES, GSE_WATCH, CODEX_WATCH, rowDir, watchOptions } = require(sharedAppModulePath('parser/emuSaveRoots.js'));
 const { readUserDirEntries } = require(sharedAppModulePath('parser/userDirEntries.js'));
 // Shared with the app so the bit-to-api-name table lives in exactly one place. Only its pure readers
 // are used here.
@@ -94,13 +94,16 @@ async function readEmulatorConfig(dirPath) {
   return null;
 }
 
+// The game creates its Profile folder on its first unlock: until then it is named beside the config,
+// as the library predicts it (userDir.ali213SaveDir), so the Watchdog waits for it to appear.
 async function ali213Roots(dirPath, settings, mydocs) {
   const { AppID: appid, PlayerName: player, SaveType: saveType } = settings;
   if (!appid) return [];
+  const besideGame = async (relative) => (await findAbove(dirPath, relative)) || path.join(dirPath, relative);
   let dir;
-  if (player && saveType == 0) dir = await findAbove(dirPath, `Profile/${player}/Stats`);
+  if (player && saveType == 0) dir = await besideGame(path.join('Profile', String(player), 'Stats'));
   else if (player && saveType == 1) dir = mydocs ? path.join(mydocs, `VALVE/${appid}/${player}/Stats`) : undefined;
-  else if (!saveType) dir = await findAbove(dirPath, 'Profile/Stats');
+  else if (!saveType) dir = await besideGame(path.join('Profile', 'Stats'));
   return dir ? [saveWatch(dir, appid, ALI213_ACHIEVEMENT_FILES)] : [];
 }
 
@@ -172,10 +175,36 @@ async function configuredRoots(dirPath, mydocs) {
 // and so has GBE's GseSavePath when the session sets it for every game.
 // A per-game local_save_path keeps the same shape under its own folder (cfg/saveRedirects.json).
 function customSaveRoots(options, redirectedSaves) {
-  const customSaves = [(options && options.emulator && options.emulator.savePath) || '', process.env.GseSavePath || '', ...redirectedSaves];
+  const redirected = redirectedSaves.filter((value) => typeof value === 'string');
+  const customSaves = [(options && options.emulator && options.emulator.savePath) || '', process.env.GseSavePath || '', ...redirected];
   return [...new Set(customSaves.map((value) => String(value).trim()))]
     .filter((dir) => dir && path.isAbsolute(dir))
     .map((dir) => ({ dir, options: watchOptions(GSE_WATCH) }));
+}
+
+// What each scene source writes in its one game's save folder; the rest take every known save name.
+const SCENE_WATCH = {
+  ALI213: { file: ALI213_ACHIEVEMENT_FILES },
+  Rune: { file: CODEX_WATCH.file, statsSibling: true },
+  Codex: { file: CODEX_WATCH.file, statsSibling: true },
+  TENOKE: { file: ['user_stats.ini'] },
+};
+
+/*
+  The save folder of each scene-emulator install the library scan found ({ dir, appid, source } in
+  cfg/saveRedirects.json): one game each, watched alone. Built after every other root, so one a
+  recursive root already covers, or a saved folder's own, is left to that root.
+*/
+function sceneSaveRoots(redirectedSaves, roots) {
+  const recursive = roots.filter((entry) => entry.options && entry.options.recursive).map((entry) => winHosts.pathKey(entry.dir));
+  const covered = (dir) => recursive.some((root) => dir === root || dir.startsWith(root + path.sep));
+  return redirectedSaves
+    .filter((value) => value && typeof value === 'object' && typeof value.dir === 'string' && path.isAbsolute(value.dir) && value.appid)
+    .filter((scene) => !covered(winHosts.pathKey(scene.dir)))
+    .map((scene) => {
+      const { file, ...extra } = SCENE_WATCH[scene.source] || { file: SAVE_FILE_NAMES };
+      return saveWatch(scene.dir, String(scene.appid), [...file], extra);
+    });
 }
 
 // userDir.js seeds userdir.db with the built-in roots, so each arrived twice. Built-ins come first,
@@ -232,6 +261,7 @@ module.exports.getFolders = async (userDir_file, options = {}, redirectedSaves =
   for (const dir of configuredDirs.filter((entry) => entry.enabled)) {
     roots.push(...(await configuredRoots(dir.path, documentsFor(dir.path, hosts, docsByHost))));
   }
+  roots.push(...sceneSaveRoots(redirectedSaves, roots));
   return withoutDisabled(firstPerFolder(roots), configuredDirs);
 };
 
