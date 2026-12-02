@@ -41,11 +41,12 @@ function usableGame(game) {
 }
 
 // The stored library plus what it was built from, or null when there is nothing usable on disk.
-function readEntry(userDataPath, config) {
+// isRemoved drops the games removed since it was stored, by a scan that started before the removal.
+function readEntry(userDataPath, config, { isRemoved = () => false } = {}) {
   try {
     const data = JSON.parse(fs.readFileSync(snapshotFile(userDataPath), 'utf8'));
     if (!data || data.format !== FORMAT || data.configKey !== configKey(config) || !Array.isArray(data.games)) return null;
-    const games = data.games.filter(usableGame);
+    const games = data.games.filter((game) => usableGame(game) && !isRemoved(game));
     if (games.length === 0) return null;
     return {
       games,

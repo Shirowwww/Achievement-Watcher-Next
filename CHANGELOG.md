@@ -90,6 +90,9 @@ renamed in 3.9.0 and the history is kept under one file.
   come back as before. An account that was connected may ask you to sign in once more. Those calls
   also leave exactly as the store page's own, since Steam refused the bare ones for some accounts
   and the window stayed open after signing in.
+- **A game you removed stays removed.** It could come back at 0% after a refresh when a later scan
+  recognised its install under its real id, as an Xbox or Ubisoft listing it had been merged with,
+  or from the library saved by a background scan that ended after the removal.
 - **The first-run setup no longer offers an Xbox sign-in on Linux**, where Settings has none, and
   its summary names a connected Rockstar account instead of leaving a blank.
 - **Games no longer give up loading during a long scan (#244).** While a scan read many games from

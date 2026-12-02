@@ -3520,10 +3520,8 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   mark('consolidate');
 
   try {
-    let exclude = await blacklist.get();
-    data = data.filter((appid) => {
-      return !exclude.some((id) => id == appid.appid);
-    });
+    const isRemoved = blacklist.excludes(await blacklist.get());
+    data = data.filter((record) => !isRemoved(record));
   } catch (err) {
     debug.error(err);
   }
@@ -5438,6 +5436,9 @@ async function loadListedGame(option, appid, appidList, discoveryLookup) {
   // "No achievements", the truth about it. Only an evidenceless cache import is dropped (see
   // game.evidenceless); a provisional entry stands for on-disk data found but not yet decorated.
   if (game && !game.evidenceless) {
+    // What a removal must hide with the tile: the merged listings and the install's local id.
+    const otherIds = blacklist.otherIdsOf(game.appid, getDiscoverySources(appid, appidList, discoveryLookup));
+    if (otherIds.length > 0) game.otherIds = otherIds;
     debug.log(`[${game.appid}] ${game.name} took ${(endTime - startTime) / 1000} seconds.`);
     return game;
   }

@@ -32,17 +32,77 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   remote bogus list it used to merge lived on a host that no longer resolves, and asking for it cost
   a failed lookup on every discovery.
 */
-module.exports.get = async () => {
+function excludedIds() {
   let exclude = [
     ...builtinExclude,
   ];
 
   try {
     let userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
-    exclude = [...new Set([...exclude, ...userExclusion])];
+    const aliases = readAliases();
+    const aliasIds = userExclusion.flatMap((id) => aliases[String(id)] || []);
+    exclude = [...new Set([...exclude, ...userExclusion, ...aliasIds])];
   } catch {}
 
   return exclude;
+}
+
+module.exports.get = async () => excludedIds();
+// For the window's first paint, which draws the stored library before anything is awaited.
+module.exports.getSync = excludedIds;
+
+/*
+  The other ids a removed tile was built from (a merged Xbox or Ubisoft listing, the local id of its
+  install folder), kept apart from exclusion.db so the Settings manager still shows one row per game
+  and restoring it brings all of them back.
+*/
+const aliasesFile = () => path.join(path.dirname(exclusionFile), 'exclusion-aliases.json');
+
+function readAliases() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(aliasesFile(), 'utf8'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAliases(aliases) {
+  fs.mkdirSync(path.dirname(exclusionFile), { recursive: true });
+  fs.writeFileSync(aliasesFile(), JSON.stringify(aliases, null, 2), 'utf8');
+}
+
+// An install folder is named `local-<crc32>` while no appid is known for it, from either spelling
+// of the path the scanners use.
+function localIdsOf(dir) {
+  const value = typeof dir === 'string' ? dir.trim() : '';
+  if (!value) return [];
+  return [...new Set([localIdFor(value), localIdFor(path.resolve(value))])];
+}
+
+// Every id a discovery record or a library game can be known by.
+function idsOf(entry) {
+  if (!entry || entry.appid == null) return [];
+  const ids = [String(entry.appid)];
+  if (Array.isArray(entry.otherIds)) ids.push(...entry.otherIds.map(String));
+  if (entry.data && typeof entry.data === 'object') ids.push(...localIdsOf(entry.data.gameDir));
+  return ids;
+}
+
+// The ids of the records a tile was built from, other than its own: stored with its removal.
+module.exports.otherIdsOf = (ownId, records) => {
+  const own = String(ownId);
+  const ids = new Set();
+  for (const record of Array.isArray(records) ? records : []) {
+    for (const id of idsOf(record)) if (id !== own) ids.add(id);
+  }
+  return [...ids];
+};
+
+// The one test every way into the library applies: true when any id of the entry was removed.
+module.exports.excludes = (excludeList) => {
+  const excluded = new Set((Array.isArray(excludeList) ? excludeList : []).map(String));
+  return (entry) => idsOf(entry).some((id) => excluded.has(id));
 };
 
 // Human-readable names for user-blacklisted appids, kept in a sidecar so exclusion.db stays a plain
@@ -72,6 +132,7 @@ module.exports.reset = async () => {
   fs.mkdirSync(path.dirname(exclusionFile), { recursive: true });
   fs.writeFileSync(exclusionFile, JSON.stringify([], null, 2), 'utf8');
   writeNames({});
+  writeAliases({});
 };
 
 // The app's own index of every game it has seen (cfg/gameIndex.json). This is the only local source
@@ -251,10 +312,15 @@ module.exports.remove = async (appid) => {
     delete names[String(appid)];
     writeNames(names);
   }
+  const aliases = readAliases();
+  if (aliases[String(appid)] != null) {
+    delete aliases[String(appid)];
+    writeAliases(aliases);
+  }
   debug.log(`Un-blacklisted ${appid}.`);
 };
 
-module.exports.add = async (appid, name) => {
+module.exports.add = async (appid, name, otherIds = []) => {
   debug.log(`Blacklisting ${appid} ...`);
 
   let userExclusion;
@@ -273,6 +339,12 @@ module.exports.add = async (appid, name) => {
   } else {
     debug.log('Already blacklisted.');
   }
+  const others = [...new Set((Array.isArray(otherIds) ? otherIds : []).map(String).filter((id) => id && id !== String(appid)))];
+  if (others.length > 0) {
+    const aliases = readAliases();
+    aliases[String(appid)] = [...new Set([...(aliases[String(appid)] || []), ...others])];
+    writeAliases(aliases);
+  }
   // Capture the title BEFORE dropping the game from gameIndex below - that index is the only
   // local record of a non-Steam id's name, so resolving afterwards would always come up empty and
   // the entry would be stuck rendering as a bare id in the Settings manager forever.
@@ -284,7 +356,7 @@ module.exports.add = async (appid, name) => {
   }
   try {
     const gameIndex = require(path.join(__dirname, 'gameIndex.js'));
-    const removed = gameIndex.remove(appid);
+    const removed = [appid, ...others].reduce((count, id) => count + gameIndex.remove(id), 0);
     if (removed > 0) debug.log(`Removed ${removed} tracking entr${removed === 1 ? 'y' : 'ies'} from gameIndex.`);
   } catch (err) {
     debug.log(err);

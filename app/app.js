@@ -1657,6 +1657,16 @@ async function reloadUndescribedGames(entry, scanConfig, onGame) {
   }
 }
 
+// A stored library can predate a removal (a background scan that ended after it): never show those.
+function storedGameRemoved() {
+  try {
+    return blacklist.excludes(blacklist.getSync());
+  } catch (err) {
+    debug.log(`[library] removed games not read: ${err.message || err}`);
+    return () => false;
+  }
+}
+
 // The step lists the player opened, kept open when their row is drawn again.
 const openStepBlocks = new Set();
 const stepBlockKey = (appid, name) => `${appid}\n${name}`;
@@ -2682,8 +2692,9 @@ async function removeGamesFromLibrary(appids) {
         await exeList.remove(appid);
         gameIndex.remove(appid);
       } else {
-        // The name goes with the id so the Settings blacklist manager can show which game it is.
-        await blacklist.add(game ? game.appid : appid, game?.name || libraryTileName(appid) || '');
+        // The name goes with the id so the Settings blacklist manager can show which game it is, and
+        // the tile's other ids so it cannot come back as a listing it had merged or as a bare install.
+        await blacklist.add(game ? game.appid : appid, game?.name || libraryTileName(appid) || '', game?.otherIds || []);
       }
       removed++;
     }
@@ -5594,7 +5605,8 @@ var app = {
       ? { ...self.config, scanScope: activeScanScope, fastStart, forceAchievementRecheck }
       : { ...self.config, fastStart, forceAchievementRecheck };
     const snapshotReadStartedAt = performance.now();
-    const knownEntry = fastStart && !activeScanScope ? librarySnapshot.readEntry(getUserDataPath(), scanConfig) : null;
+    const knownEntry =
+      fastStart && !activeScanScope ? librarySnapshot.readEntry(getUserDataPath(), scanConfig, { isRemoved: storedGameRemoved() }) : null;
     const knownGames = knownEntry ? knownEntry.games : [];
     const snapshotReadMs = performance.now() - snapshotReadStartedAt;
     windowTimeline.mark('library read');
