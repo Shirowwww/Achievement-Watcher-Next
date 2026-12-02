@@ -1005,7 +1005,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     const mode = chosenInterfaceMode === 'simple' ? t.modeSimple : chosenInterfaceMode === 'advanced' ? t.modeAdvanced : t.none;
     const folders = savedFolderCount || addedSaveDirs.length + addedLibraryDirs.length;
     const games = detection ? detection.total : 0;
-    const accounts = [...connectedAccounts].map((key) => ({ steam: 'Steam', xbox: 'Xbox', epic: 'Epic Games', psn: 'PlayStation', ra: 'RetroAchievements' })[key]);
+    const accounts = [...connectedAccounts].map((key) => ({ steam: 'Steam', xbox: 'Xbox', epic: 'Epic Games', psn: 'PlayStation', rockstar: 'Rockstar Games', ra: 'RetroAchievements' })[key]);
     const sources = fill(t.summarySources, { count: enabledSourceCount() }) + (accounts.length ? ` · ${fill(t.summaryAccounts, { names: accounts.join(', ') })}` : '');
     const theme = $('#onboard-theme option:selected').text();
     const alerts = $('#onboard-notification-mode option:selected').text();
