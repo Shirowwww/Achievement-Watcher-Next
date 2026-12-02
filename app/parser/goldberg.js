@@ -23,6 +23,7 @@ const gbeSchema = require(path.join(__dirname, 'gbeSchema.js'));
 const { isSteamId64 } = require(path.join(__dirname, '..', 'util', 'steamId64.js'));
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
 const { usableInterfacesFile } = require(path.join(__dirname, '..', 'util', 'steamInterfacesFile.js'));
+const reframeworkStorage = require(path.join(__dirname, '..', 'util', 'reframeworkStorage.js'));
 
 const APPID_CONFIG_FILES = new Set([
   'steam_appid.txt',
@@ -54,6 +55,8 @@ const AUXILIARY_SETTINGS_DIRS = new Set([
   'prereq',
   'support',
   'tools',
+  // REFramework's copy of the exe folder: a steam_settings there is the copy AW Next makes.
+  '_storage_',
 ]);
 
 // Companion-tool subfolder fragments (modding editors, SDKs, kits, servers, benchmarks): the
@@ -1204,6 +1207,22 @@ function diagnose({ gameDir, appid, schema, savesRoots = defaultSavesRoots(gameD
       `steam_settings is in ${settingsParent} but the emulator dll is in ${dllDirs.join(', ')} - Goldberg/GBE only reads steam_settings from the folder its own dll was loaded from, so none of these settings are applied.`,
       { settingsDir: settingsParent, dllDirs }
     );
+  }
+
+  // REFramework makes the emulator read steam_settings from _storage_ (util/reframeworkStorage.js).
+  const hidden = report.settingsBesideDll === false ? null : reframeworkStorage.inspect(steamSettings);
+  if (hidden && hidden.state !== 'current') {
+    const where = `REFramework makes the emulator look for its settings in ${hidden.target}`;
+    const why =
+      hidden.state === 'no-storage'
+        ? `${where} once it has created ${hidden.storageDir} (first launch of a recent RE Engine game); copying steam_settings there keeps unlocks recorded.`
+        : `${where}, which ${hidden.state === 'stale' ? `holds an old copy (${hidden.stale.join(', ')})` : 'does not exist'}, so unlocks are not saved.`;
+    add(hidden.state === 'no-storage' ? 'info' : 'warning', 'REFRAMEWORK_HIDES_SETTINGS', why, {
+      state: hidden.state,
+      target: hidden.target,
+      storageDir: hidden.storageDir,
+      stale: hidden.stale,
+    });
   }
 
   /*

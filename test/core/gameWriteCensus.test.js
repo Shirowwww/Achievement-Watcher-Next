@@ -47,6 +47,7 @@ const WRITERS = [
   'achievementReset.run',
   'achievementReset.restore',
   'repairJournal.undo',
+  'reframeworkStorage.copySettings',
 ];
 
 const RIGHT_CLICK_FIX = "right-click emulator fix: fixRecord, failRepairRecord on error";
@@ -97,6 +98,7 @@ const CENSUS = {
     undoRuntimeSwitch: [1, 'journaledRepair'],
     disableLoaderMarkers: [1, 'runtime switch: journaledRepair'],
     installEmulatorRuntime: [1, 'runtime install/switch: journaledRepair'],
+    'reframeworkStorage.copySettings': [1, 'journaledRepair'],
   },
   'ui/uplayRepair.js': {
     restoreConfigBackup: [1, 'journaledRepair'],

@@ -49,6 +49,8 @@ const ACTION = {
   LAUNCH_VIA_LOADER: 'launch-via-loader',
   LAUNCH_DIRECT: 'launch-direct', //  exeList.setLoader(appid, '') - Play starts the exe again
   SEED_RUNE_LIST: 'seed-rune-list', // runeSeed.seed() - RUNE's achievements.ini, journaled first
+  // reframeworkStorage.copySettings() - steam_settings copied into REFramework's _storage_, journaled
+  COPY_REFRAMEWORK_SETTINGS: 'copy-reframework-settings',
 };
 
 // goldberg.diagnose() issue codes that goldberg.repair() actually rewrites. Mirrors the list the
@@ -184,6 +186,7 @@ const ISSUE_TOPIC = {
   UNREAL_ENGINE_DLL_UNCONFIGURED: 'location',
   RUNTIME_DLL_NOT_EMULATOR: 'runtime',
   SWITCHED_LOADER_STILL_SAVING: 'runtime',
+  REFRAMEWORK_HIDES_SETTINGS: 'reframework',
   LOADER_NO_ACH_REDIRECT: 'loader',
   NO_SESSION_TICKET: 'session',
   SESSION_TICKET_NO_EFFECT: 'session',
@@ -597,8 +600,13 @@ function emulatorCheck(rawSignals) {
   // A family that needs the Valve dll it ships (VOICES38): swapping it crashes the game.
   const keptBy = (goldberg.issues || []).map((issue) => issue && issue.code === 'RUNTIME_DLL_NOT_EMULATOR' && issue.data && issue.data.keptBy).find(Boolean) || '';
   const needsRuntime = (engineUnconfigured || foreignRuntime) && !keptBy;
+  // REFramework hides steam_settings from the emulator: 'missing' or 'stale' loses unlocks now,
+  // 'no-storage' is said before its first launch, as a note.
+  const reframework = (goldberg.issues || []).find((issue) => issue && issue.code === 'REFRAMEWORK_HIDES_SETTINGS' && issue.data);
+  const reframeworkState = reframework ? String(reframework.data.state || '') : '';
   const withAppidFix = (actions) => {
-    const withRuntime = needsRuntime && !actions.includes(ACTION.INSTALL_RUNTIME) ? [...actions, ACTION.INSTALL_RUNTIME] : actions;
+    const withCopy = reframeworkState ? [ACTION.COPY_REFRAMEWORK_SETTINGS, ...actions] : actions;
+    const withRuntime = needsRuntime && !withCopy.includes(ACTION.INSTALL_RUNTIME) ? [...withCopy, ACTION.INSTALL_RUNTIME] : withCopy;
     return mismatch ? [...withRuntime, ACTION.FIX_APPID] : withRuntime;
   };
   // The switch to GBE did not take: the crack it replaced still wrote its saves afterwards.
@@ -608,6 +616,7 @@ function emulatorCheck(rawSignals) {
     ...(mismatch ? { appidOnDisk: mismatch.onDisk, appidExpected: mismatch.expected } : {}),
     ...(foreignRuntime ? { foreignRuntime: true } : {}),
     ...(keptBy ? { keptBy } : {}),
+    ...(reframeworkState ? { reframework: reframeworkState } : {}),
   };
 
   const errors = issuesAtLevel(goldberg, 'error');
@@ -640,6 +649,9 @@ function emulatorCheck(rawSignals) {
     });
   }
 
+  if (reframeworkState) {
+    return check('emulator', LEVEL.INFO, { params: { emulator: goldberg.emulator || 'none', ...appidParams }, actions: withAppidFix([]) });
+  }
   return check('emulator', LEVEL.OK, { params: { emulator: goldberg.emulator || 'none' } });
 }
 
@@ -911,6 +923,9 @@ function explain(state, checks, signals) {
   if (emulator && emulator.params && emulator.params.replacedBy) return { reason: 'crack-runtime-replaced', params: emulator.params };
   // A named cause for "nothing recorded", so it outranks the vaguer sentences below.
   if (emulator && emulator.params && emulator.params.offline) return { reason: 'emulator-offline', params: emulator.params };
+  // A named cause for "nothing recorded" with its own one-click fix; before REFramework ran it is only a note.
+  const reframework = emulator && emulator.params && emulator.params.reframework;
+  if (reframework === 'missing' || reframework === 'stale') return { reason: 'reframework-hides-settings', params: emulator.params };
   // Before "records nothing": a named cause with a fix that keeps the crack.
   if (emulator && emulator.params && emulator.params.emptyList) return { reason: 'rune-empty-list', params: emulator.params };
   if (emulator && emulator.params && emulator.params.stalled) return { reason: 'crack-records-nothing', params: emulator.params };

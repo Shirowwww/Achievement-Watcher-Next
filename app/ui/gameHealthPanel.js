@@ -26,6 +26,7 @@ const ghSchemaFiles = require(path.join(appPath, 'parser/gbeSchema.js'));
 const ghSettingsStep = require(path.join(appPath, 'parser/gbeSettingsStep.js'));
 const ghSchemaReference = require(path.join(appPath, 'parser/schemaReference.js'));
 const runeSeed = require(path.join(appPath, 'parser/runeSeed.js'));
+const reframeworkStorage = require(path.join(appPath, 'util/reframeworkStorage.js'));
 
 // Whether the schema rewrite takes its definitions from generate_emu_config (Settings > Advanced).
 function ghUsesGenerator() {
@@ -662,6 +663,12 @@ function gameHealthExplanationText(report) {
         "Ce jeu a tourné avec {servedBy}, mais son achievements.ini ne liste encore aucun succès. Certains jeux vérifient cette liste avant de débloquer quoi que ce soit et s'arrêtent quand elle est vide : rien n'est jamais enregistré. AW Next peut la remplir avec tous les succès verrouillés : le crack reste tel quel, et le fichier actuel est conservé.",
         p
       );
+    case 'reframework-hides-settings':
+      return t(
+        'gh-why-reframework-hides-settings',
+        "REFramework is installed in this game's folder and makes the emulator look for its settings in REFramework's _storage_ folder instead. They are missing or out of date there, so unlocks are not saved. One click copies them where the emulator looks: the original folder stays where it is.",
+        "REFramework est installé dans le dossier de ce jeu et fait chercher à l'émulateur ses réglages dans son dossier _storage_. Ils y sont absents ou périmés : les déblocages ne sont pas enregistrés. Un clic les copie là où l'émulateur regarde, et le dossier d'origine reste en place."
+      );
     case 'crack-records-nothing':
       return p.canSwitch
         ? t('gh-why-crack-records-nothing', 'This game has run for over an hour with {servedBy} and not one achievement has been recorded. Some cracks never report achievements at all. AW Next can install the supported emulator over it - the current file is kept.', "Ce jeu a tourné plus d'une heure avec {servedBy} sans enregistrer un seul succès. Certains cracks ne signalent jamais les succès. AW Next peut installer l'émulateur pris en charge par-dessus, le fichier actuel étant conservé.", p)
@@ -773,6 +780,8 @@ function gameHealthSimpleCheckValue(entry) {
       // Offline achievements were just switched on and the game has not run since: say so, or the
       // row goes green with a "turn it off" button beside it and no word about why.
       if (p.ticket === 'pending') return t('gh-ticket-pending', 'Offline achievements on - launch the game once', 'Succès hors connexion activés, lance le jeu une fois');
+      // Before REFramework's first launch nothing is lost yet: a note with its button, not a fault.
+      if (entry.level === gameHealth.LEVEL.INFO && p.reframework === 'no-storage') return t('gh-simple-emulator-ok', 'Achievement support is set up', 'Prise en charge des succès configurée');
       if (p.settingsNotes) return t('gh-simple-emulator-notes', 'Achievement support is set up (some optional settings are not written)', 'Prise en charge des succès configurée (quelques réglages facultatifs ne sont pas écrits)');
       if (ok) return t('gh-simple-emulator-ok', 'Achievement support is set up', 'Prise en charge des succès configurée');
       return entry.level === gameHealth.LEVEL.FAIL
@@ -923,6 +932,8 @@ function gameHealthIssueTopicLabel(topic) {
       return t('gh-issue-location', 'where the emulator files are', 'emplacement des fichiers de l’émulateur');
     case 'runtime':
       return t('gh-issue-runtime', 'the emulator file the game loads', 'le fichier d’émulateur chargé par le jeu');
+    case 'reframework':
+      return t('gh-issue-reframework', 'settings hidden by REFramework', 'réglages cachés par REFramework');
     default:
       return t('gh-issue-mapping', 'matching Steam release', 'version Steam correspondante');
   }
@@ -986,6 +997,10 @@ function gameHealthCheckValue(entry, simple) {
         return t('gh-value-settings-notes', 'optional settings not written: {topics}', 'réglages facultatifs non écrits : {topics}', { topics: p.topics.map(gameHealthIssueTopicLabel).join(', ') });
       }
       if (p.topics && p.topics.length) return p.topics.map(gameHealthIssueTopicLabel).join(' · ');
+      if (p.reframework === 'no-storage') {
+        const note = t('gh-value-reframework-no-storage', 'REFramework has not created its _storage_ folder yet', 'REFramework n’a pas encore créé son dossier _storage_');
+        return `${gameHealthEmulatorLabel(p.emulator, p.loader)} · ${note}`;
+      }
       return gameHealthEmulatorLabel(p.emulator, p.loader);
     case 'uplay': {
       if (p.servedBy) {
@@ -1118,6 +1133,8 @@ function gameHealthActionLabel(action) {
       return t('gh-action-launch-direct', 'Play the game file directly', 'Lancer directement le fichier du jeu');
     case gameHealth.ACTION.SEED_RUNE_LIST:
       return t('gh-action-seed-rune-list', 'Fill in the achievement list', 'Remplir la liste des succès');
+    case gameHealth.ACTION.COPY_REFRAMEWORK_SETTINGS:
+      return t('gh-action-copy-reframework-settings', 'Copy the settings where the emulator looks', 'Copier les réglages là où l’émulateur regarde');
     default:
       return t('gh-action-test-notification', 'Send a test notification', 'Envoyer une notification de test');
   }
@@ -1607,6 +1624,34 @@ async function seedRuneList(appid, game) {
   const roots = repairJournal.gbeRoots({ files: [file] });
   const result = await journaledRepair(appid, gameHealth.ACTION.SEED_RUNE_LIST, roots, () => runeSeed.seed({ dir, names }));
   debug.log(`[health] ${appid} seeded RUNE achievements (${result.added.length} locked entries) in ${result.file}`);
+  return true;
+}
+
+// COPY_REFRAMEWORK_SETTINGS: the diagnosed steam_settings copied into REFramework's _storage_.
+async function copyReframeworkSettings(appid) {
+  const diagnosed = $('#game-health').data('report');
+  const settings = (diagnosed && diagnosed.technical && diagnosed.technical.goldberg && diagnosed.technical.goldberg.steamSettings) || '';
+  const found = reframeworkStorage.inspect(settings);
+  if (!found || found.state === 'current') return true;
+  const confirmed = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'question',
+    title: gameHealthActionLabel(gameHealth.ACTION.COPY_REFRAMEWORK_SETTINGS),
+    message: t(
+      'gh-confirm-copy-reframework-settings',
+      'AW Next will copy the steam_settings folder into REFramework’s _storage_ folder, creating it if needed. The original stays where it is. Start the game again afterwards. The link at the bottom of this panel removes the copy.',
+      'AW Next va copier le dossier steam_settings dans le dossier _storage_ de REFramework, en le créant au besoin. L’original reste en place. Relance ensuite le jeu. Le lien en bas de ce panneau retire la copie.'
+    ),
+    detail: `${found.settingsDir}\n→ ${found.target}`,
+    buttons: [t('cancel', 'Cancel', 'Annuler'), gameHealthActionLabel(gameHealth.ACTION.COPY_REFRAMEWORK_SETTINGS)],
+    defaultId: 1,
+    cancelId: 0,
+    noLink: true,
+  });
+  if (confirmed !== 1) return false;
+  const result = await journaledRepair(appid, gameHealth.ACTION.COPY_REFRAMEWORK_SETTINGS, reframeworkStorage.journalRoots(found), () =>
+    reframeworkStorage.copySettings({ steamSettings: settings })
+  );
+  debug.log(`[health] ${appid} steam_settings copied for REFramework into ${result.target} (${result.copied.length} file(s))`);
   return true;
 }
 
@@ -2188,6 +2233,7 @@ async function runGameHealthAction(appid, action, button) {
   if (action === gameHealth.ACTION.WRITE_CONFIG) return ghCompleteEmulatorSettings(appid, game);
 
   if (action === gameHealth.ACTION.SEED_RUNE_LIST) return seedRuneList(appid, game);
+  if (action === gameHealth.ACTION.COPY_REFRAMEWORK_SETTINGS) return copyReframeworkSettings(appid);
   if (action === gameHealth.ACTION.SET_ONLINE) return turnEmulatorOfflineModeOff(appid, game);
   if (action === gameHealth.ACTION.UNDO_ONLINE) return putEmulatorOfflineModeBack(appid, game);
   if (action === gameHealth.ACTION.UNDO_REPAIR) return undoLastRepair(appid, game);
