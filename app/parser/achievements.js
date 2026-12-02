@@ -122,7 +122,8 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
     return;
   }
   _userDataPath = userDataPath;
-  perfTrace.enable(isDev);
+  // On in installed builds too: discovery marks its ~30 phases, one summary line per scan.
+  perfTrace.enable(true);
   exeCandidateCache.setUserDataPath(userDataPath);
   uplayR2.setUserDataPath(userDataPath);
   appidOverride.setUserDataPath(userDataPath);
@@ -896,6 +897,7 @@ let _discoverFingerprint = null;
 // (dirCache.prefetch). Only a read-ahead: a stale list costs a few wasted reads, never a wrong
 // answer, so a manual refresh that forgets the fingerprint keeps this.
 let _readAheadDirs = [];
+let _readAheadListed = 0;
 // The same folders plus every unlock file the listed games are read from, captured before the games
 // load so anything written mid-scan reads as a change next time. Lets the renderer reuse a library
 // it already has instead of rebuilding an identical one - see util/scanFingerprint.js.
@@ -977,6 +979,7 @@ async function discoverWithCache(option, steamAccFilter) {
   const discoverStarted = Date.now();
   await bridgeAnadiusSaves(option);
   perfTrace.reset('discover:');
+  _readAheadListed = 0;
   const appidList = await discover(option.achievement_source, steamAccFilter, activeScope);
   exeCandidateCache.flush();
   // Only a full scan is a usable baseline for the background poll; a scoped one looked at a subset.
@@ -984,7 +987,10 @@ async function discoverWithCache(option, steamAccFilter) {
   const prefixParents = process.platform === 'win32' ? [] : compatdataDirs();
   _discoverFingerprint = activeScope ? null : dirFingerprint.capture([...dirCache.lastVisitedDirs(), ...prefixParents], dirCache.visitedNamesKey);
   if (!activeScope) _readAheadDirs = dirCache.lastVisitedDirs().slice();
-  if (perfTrace.isEnabled()) debug.log(`[perf] discover ${Date.now() - discoverStarted}ms - ${perfTrace.summary({ prefix: 'discover:' })}`);
+  if (perfTrace.isEnabled())
+    debug.log(
+      `[perf] discover ${Date.now() - discoverStarted}ms, ${_readAheadListed} folder listing(s) read ahead - ${perfTrace.summary({ prefix: 'discover:' })}`
+    );
   if (cacheKey && !activeScope) keepDiscovery(cacheKey, appidList);
   if (cacheKey)
     _discoverCache = {
@@ -2751,7 +2757,7 @@ async function discover(source, steamAccFilter, scope = null) {
       const readAheadStarted = Date.now();
       const listed = await dirCache.prefetch(_readAheadDirs);
       perfTrace.record('discover:readAhead', Date.now() - readAheadStarted);
-      if (perfTrace.isEnabled()) debug.log(`[perf] read ${listed} folder listing(s) ahead in ${Date.now() - readAheadStarted}ms`);
+      _readAheadListed = listed;
     }
     return discoverInScope(source, steamAccFilter, scope);
   });
@@ -2760,7 +2766,7 @@ async function discover(source, steamAccFilter, scope = null) {
 // walkFolders false: the registry pass of detectRegistryAppids, which lists no game folder.
 async function discoverInScope(source, steamAccFilter, scope, { walkFolders = true } = {}) {
   let data = [];
-  // Dev timings: each mark closes the phase above it (see util/perfTrace.js).
+  // Phase timings: each mark closes the phase above it (see util/perfTrace.js).
   let phaseStart = Date.now();
   const mark = (label) => {
     if (!perfTrace.isEnabled()) return;

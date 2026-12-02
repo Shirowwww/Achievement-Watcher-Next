@@ -44,6 +44,11 @@ renamed in 3.9.0 and the history is kept under one file.
   (every progression achievement and a win condition) but have not taken to 100% now wears a gold
   frame and a medal on its tile, quieter than the platinum halo of a perfect game. Setting Perfect
   games to Off turns both off.
+- **Exported logs say where time goes.** The log export now records how long each opening of the
+  window takes step by step, a summary of every library scan, how many game images came from the
+  cache or the network, and the type and free space of the drives your games sit on, with the
+  processor and memory. Each is one line per opening or scan, and the drive details are read only
+  when you export.
 
 ### Fixed
 

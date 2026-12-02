@@ -1,9 +1,9 @@
 'use strict';
 
 /*
-  Dev-only timing marks for the scan/paint paths, off by default (each call is one boolean test
-  until `enable()`, dev mode or `AW_PERF=1`). Timings aggregate per label into one summary line per
-  scan, since a log line per phase per game is itself a measurable cost on a 200-game library.
+  Timing marks for the scan/paint paths, off until `enable()` or `AW_PERF=1` (each call is then one
+  boolean test). The parser turns them on in every build for its discovery phases. Timings aggregate
+  per label into one summary line per scan, never a line per phase per game.
 */
 
 const { performance } = require('perf_hooks');

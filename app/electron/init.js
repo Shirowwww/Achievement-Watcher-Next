@@ -1357,6 +1357,7 @@ let MainWin = null;
    has stayed hidden a while; a quick hide/show stays instant, reopening goes through createMainWindow(). */
 const MAIN_WINDOW_IDLE_RELEASE_MS = 5 * 60 * 1000;
 let mainWindowReleaseTimer = null;
+let mainWindowOpenings = 0;
 
 function cancelMainWindowRelease() {
   if (!mainWindowReleaseTimer) return;
@@ -2625,9 +2626,40 @@ function rendererExportExtras(payload) {
 
 // Everything diagnostics.txt says, gathered at click time only. The network probe is the one slow
 // part and is bounded by a single short timeout, since every host is asked at once.
+// Folders whose drive explains a slow scan: the app's data, the saved library folders, the save roots
+// of every host and Steam's libraries. Only their drive leaves this process (util/machineInfo.js).
+function diagnosticDriveFolders() {
+  const userDataDir = app.getPath('userData');
+  const folders = [userDataDir];
+  const add = (read) => {
+    try {
+      folders.push(...read());
+    } catch (err) {
+      debug.log(`[diag] a drive source could not be read: ${err.message || err}`);
+    }
+  };
+  const { readUserDirEntries, userDirFile } = require(path.join(__dirname, '..', 'parser', 'userDirEntries.js'));
+  add(() => readUserDirEntries(userDirFile(userDataDir)).filter((entry) => entry.enabled).map((entry) => entry.path));
+  const winHosts = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+  add(() => [...winHosts.hostPaths('APPDATA'), ...winHosts.hostPaths('PUBLIC')]);
+  add(() => require(path.join(__dirname, '..', 'util', 'appHosts.js')).documentsFolders());
+  const steamLibrary = require(path.join(__dirname, '..', 'parser', 'steamLibrary.js'));
+  add(() => steamLibrary.libraryRoots(steamLibrary.steamClientDir()));
+  return folders;
+}
+
 async function exportDiagnosticsText() {
   const diagnostics = require(path.join(__dirname, '..', 'util', 'diagnostics.js'));
-  const network = await diagnostics.probeNetwork();
+  const machineInfo = require(path.join(__dirname, '..', 'util', 'machineInfo.js'));
+  const { powershellPath } = require(path.join(__dirname, '..', 'util', 'windowsShellLaunch.js'));
+  // Both bounded by their own timeout, run side by side so the export waits for the slower only.
+  const [network, machine] = await Promise.all([
+    diagnostics.probeNetwork(),
+    machineInfo.machineReport({ paths: diagnosticDriveFolders(), powershell: powershellPath() }).catch((err) => {
+      debug.log(`[diag] machine info failed: ${err.message || err}`);
+      return { machine: null, drives: null };
+    }),
+  ]);
   const steamApi = network.find((entry) => entry.name === 'steam-api');
   const electronScreen = require('electron').screen;
   let registryBackend = 'n/a';
@@ -2655,6 +2687,8 @@ async function exportDiagnosticsText() {
       mainMemoryMB: Math.round(process.memoryUsage().rss / 1048576),
       gpuCompositing: gpuCompositingState(),
     },
+    machine: machine.machine,
+    drives: machine.drives,
     clock: diagnostics.clockReport({ steamServerTime: steamApi && steamApi.serverTime }),
     network: network.map(({ name, ok, status, ms, error }) => ({ name, ok, status, ms, ...(error ? { error } : {}) })),
     'windows-notifications':
@@ -4940,6 +4974,18 @@ function createMainWindow() {
       MainWin.focus();
       return;
     }
+    // Every opening, reopens after the idle release included; the renderer gets the same number and
+    // anchor so its own line can be lined up with this one.
+    const { createTimeline, openingTitle } = require(path.join(__dirname, '..', 'util', 'openingTimeline.js'));
+    mainWindowOpenings += 1;
+    const openingId = mainWindowOpenings;
+    const openedAt = Date.now();
+    const openingTimeline = createTimeline({
+      title: openingTitle(openingId, 'main'),
+      anchor: openedAt,
+      log: (line) => debug.log(line),
+      until: ['page loaded', 'shown'],
+    });
     // A shallow copy: mutating manifest.config.window itself made every reopen inherit whatever the
     // previous window resolved, starting with its icon path.
     let options = { ...manifest.config.window };
@@ -4970,6 +5016,8 @@ function createMainWindow() {
         `--isDev=${manifest.config.debug ? 'true' : 'false'}`,
         `--userDataPath=${userData}`,
         `--appName=${app.getName()}`,
+        `--openingId=${openingId}`,
+        `--openedAt=${openedAt}`,
       ],
     };
     // The manifest's icon path is relative to the app root, but BrowserWindow/fs resolve relative to
@@ -5020,8 +5068,10 @@ function createMainWindow() {
       debug.log(`[MainWindow] saved geometry unusable, falling back to defaults (${err.message || err})`);
     }
 
+    openingTimeline.mark('geometry');
     const windowCreateStartedAt = Date.now();
     MainWin = new BrowserWindow(options);
+    openingTimeline.mark('created');
     if (restoredWindowBounds) {
       try {
         MainWin.setBounds(restoredWindowBounds);
@@ -5057,6 +5107,7 @@ function createMainWindow() {
       sendMainWindowVisibility(false);
     });
     MainWin.webContents.on('did-finish-load', () => sendMainWindowVisibility(MainWin.isVisible()));
+    MainWin.webContents.once('did-finish-load', () => openingTimeline.mark('page loaded'));
 
 
     if (manifest.config.debug) {
@@ -5195,6 +5246,7 @@ function createMainWindow() {
     const showMainWindow = (reason) => {
       if (mainWindowShown || !MainWin) return;
       mainWindowShown = true;
+      openingTimeline.mark('shown');
       debug.log(
         `[MainWindow] showing (${reason}) - window ready in ${Date.now() - windowCreateStartedAt}ms, process up ${process.uptime().toFixed(1)}s`
       );
@@ -5241,6 +5293,7 @@ function createMainWindow() {
             bootMark('painted');
             debug.log(`[perf][boot] ${bootTimeline()}`);
           }
+          openingTimeline.mark('ready-to-show');
           debug.log('[MainWindow] ready-to-show');
           return resolve();
         });

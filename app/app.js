@@ -200,6 +200,21 @@ let debug = new (require(path.join(appPath, 'util/logger.js')))({
 // Started now, so the scan host's modules load while this window builds itself.
 scanHost.warm();
 
+// This opening's steps, counted from the anchor the main process wrote its own line against.
+const { createTimeline, openingTitle } = require(path.join(appPath, 'util/openingTimeline.js'));
+const { createCoverTally } = require(path.join(appPath, 'util/coverTally.js'));
+const windowOpeningId = Number(windowSwitch('openingId')) || 0;
+const windowTimeline = createTimeline({
+  title: openingTitle(windowOpeningId, 'renderer'),
+  anchor: windowOpeningId ? Number(windowSwitch('openedAt')) : NaN,
+  log: (line) => debug.log(line),
+  until: ['covers ready'],
+});
+windowTimeline.mark('modules loaded');
+// The cover batch of the running onStart: the first one belongs to the opening, later ones to scans.
+let libraryCoverBatch = null;
+let libraryCoverBatches = 0;
+
 if (isDev)
   debug.log(
     `[perf] renderer modules loaded in ${(performance.now() - rendererScriptStartedAt).toFixed(0)}ms ` +
@@ -3396,7 +3411,7 @@ async function recoverLibraryCover(game, orientation, { force = false } = {}) {
   SteamGridDB by name. A header that is only the game's icon (a PC port's first achievement) is not
   a cover, and a portrait tile takes the extracted landscape art only when nothing else exists.
 */
-async function loadLocalSourceCover(game, headerEl, portrait, force, generation, retry) {
+async function loadLocalSourceCover(game, headerEl, portrait, force, generation, retry, onLookup = () => {}) {
   const image = game.img || {};
   const header = image.header && image.header !== image.icon ? image.header : null;
   const paint = (url, ownShape) => {
@@ -3405,6 +3420,7 @@ async function loadLocalSourceCover(game, headerEl, portrait, force, generation,
   };
   const own = portrait ? image.portrait : header;
   if (own) return paint(own, true);
+  onLookup();
   const recovered = await recoverLibraryCover(game, portrait ? 'portrait' : 'landscape', { force });
   if (generation !== artworkLoadGeneration || !headerEl[0]?.isConnected) return;
   if (recovered.path) {
@@ -3438,6 +3454,8 @@ function scheduleLibraryCover(game, headerEl, portrait) {
     .toggleClass('glow', alreadyPainted && hasOwnShapeCover(image, portrait))
     .toggleClass('portrait-fallback', Boolean(portrait && !isPortrait));
 
+  // Whether this tile had to ask a provider, for the batch's cache/network count.
+  let lookedUp = false;
   const load = async (force = false) => {
     if (!headerEl[0]?.isConnected) return;
     const generation = artworkLoadGeneration;
@@ -3478,7 +3496,7 @@ function scheduleLibraryCover(game, headerEl, portrait) {
       }
     }
     if (sourceIdentity.readsEmulatorData(game.source)) {
-      await loadLocalSourceCover(game, headerEl, portrait, force, generation, () => load(true));
+      await loadLocalSourceCover(game, headerEl, portrait, force, generation, () => load(true), () => (lookedUp = true));
       return;
     }
 
@@ -3495,6 +3513,7 @@ function scheduleLibraryCover(game, headerEl, portrait) {
       setLibraryArtworkFeedback(headerEl, 'clear');
       return;
     }
+    lookedUp = true;
     const recovered = await recoverLibraryCover(game, tileOrientation, { force });
     if (generation !== artworkLoadGeneration) return;
     if (!headerEl[0]?.isConnected) return;
@@ -3537,15 +3556,26 @@ function scheduleLibraryCover(game, headerEl, portrait) {
     setLibraryArtworkFeedback(headerEl, recovered.reason === 'failed' ? 'failed' : 'missing', () => load(true));
   };
 
-  libraryArtwork.schedule(headerEl[0], () =>
-    load(false)
+  libraryArtwork.schedule(headerEl[0], () => {
+    const settle = libraryCoverBatch ? libraryCoverBatch.begin(game.appid) : () => {};
+    const generation = artworkLoadGeneration;
+    return load(false)
       .then(() => applyCoverFit(headerEl, game.appid, portrait ? 'portrait' : 'landscape'))
+      .then(() => settle(coverOutcome(headerEl, generation, lookedUp)))
       .catch((err) => {
+      settle('failed');
       if (!headerEl[0]?.isConnected) return;
       debug.warn(`[cover] artwork load failed for ${game.appid} => ${err.message || err}`);
       setLibraryArtworkFeedback(headerEl, 'failed', () => load(true));
-    })
-  );
+    });
+  });
+}
+
+// Read off the tile once its load is over: an inline style, so no layout is forced.
+function coverOutcome(headerEl, generation, lookedUp) {
+  if (generation !== artworkLoadGeneration || !headerEl[0]?.isConnected) return 'stale';
+  if (!/url\(/i.test(headerEl[0].style.backgroundImage || '')) return 'failed';
+  return lookedUp ? 'network' : 'cache';
 }
 
 function refreshLibraryCovers(mode) {
@@ -5485,6 +5515,14 @@ var app = {
     reloadCoverOverrides();
 
     debug.log(`${remote.app.name} loading...`);
+    libraryCoverBatches += 1;
+    libraryCoverBatch = createCoverTally({
+      title: libraryCoverBatches === 1 ? openingTitle(windowOpeningId) : 'scan',
+      now: () => performance.now(),
+      log: (line) => debug.log(line),
+      onDone: () => windowTimeline.mark('covers ready'),
+    });
+    const coverBatch = libraryCoverBatch;
 
     // Arm background detection so newly-installed games are picked up (and registered with the
     // watchdog for playtime tracking) without the user having to manually refresh.
@@ -5559,6 +5597,7 @@ var app = {
     const knownEntry = fastStart && !activeScanScope ? librarySnapshot.readEntry(getUserDataPath(), scanConfig) : null;
     const knownGames = knownEntry ? knownEntry.games : [];
     const snapshotReadMs = performance.now() - snapshotReadStartedAt;
+    windowTimeline.mark('library read');
     // Read the manual-unlock sidecar once for this scan. Applying it in the streamed callback makes
     // tile percentages and profile counters survive an app restart without doing sync I/O per game.
     const manualUnlockMap = (() => {
@@ -5612,6 +5651,7 @@ var app = {
               freshRenderedAppids.add(appidKey);
               if (firstFreshTileAt === null) {
                 firstFreshTileAt = performance.now();
+                windowTimeline.mark('first paint');
                 if (isDev)
                   debug.log(
                     `[perf] first fresh library tile in ${(firstFreshTileAt - scanStartedAt).toFixed(1)}ms (${firstFreshTileAt.toFixed(0)}ms after page start)`
@@ -5802,6 +5842,7 @@ var app = {
       const knownPainted = gameElements.size;
       if (knownPainted > 0) {
         sort($('#game-list ul'), sortOptions());
+        windowTimeline.mark('first paint');
         if (isDev)
           debug.log(
             `[perf] painted ${knownPainted} known library game(s) in ${(performance.now() - scanStartedAt).toFixed(1)}ms ` +
@@ -5950,6 +5991,9 @@ var app = {
           });
         }
         if (isDev) debug.log(`[perf] fresh library scan finished in ${(performance.now() - scanStartedAt).toFixed(1)}ms`);
+        windowTimeline.mark('library ready');
+        // Covers started from here on (scrolling, a layout switch) belong to no batch.
+        coverBatch.close();
         requestPsnTrophyLinks(list);
         learnOwnPlatinums(list).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
         loadingElem.elem.hide();
@@ -10154,6 +10198,7 @@ var app = {
 (function ($, window, document) {
   $(function () {
     if (isDev) debug.log(`[perf] renderer scripts ready ${performance.now().toFixed(0)}ms after page start`);
+    windowTimeline.mark('scripts ready');
     applyExternalLinks();
     // Game Health: registered once, not per scan, because the panel outlives every list rebuild.
     $('#game-config-tabs').on('click', 'button', function () {
