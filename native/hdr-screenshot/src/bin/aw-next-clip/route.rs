@@ -1,7 +1,7 @@
 // "Game only" is a process loopback, which mixes every endpoint the game plays to. A DualSense's back
 // pair carries haptics (#248); each endpoint keeps its layout in the loopback, so capturing the
 // speakers' layout plus that pair and mixing it down without the pair leaves them out (measured 72
-// dB apart). Only speakers that use that pair themselves (7.1) lose theirs, while the game uses the pad.
+// dB apart). Speakers that use that pair themselves (7.1) lose theirs only while the game uses the pad.
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -24,6 +24,8 @@ const TREE_EVERY: Duration = Duration::from_secs(30);
 const PKEY_DEVICE_INSTANCE: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0xb3f8fa53_0004_438e_9003_51a46e139bfc), pid: 2 };
 // The device's own name, "Wireless Controller" for a DualSense.
 const PKEY_ADAPTER_NAME: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0xb3f8fa53_0004_438e_9003_51a46e139bfc), pid: 6 };
+// The endpoint's format, changed with the speaker setup.
+const PKEY_DEVICE_FORMAT: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0xf19f064d_082c_4e27_bc73_6882a1bb8e4c), pid: 0 };
 const PKEY_FRIENDLY_NAME: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0xa45c254e_df1c_4efd_8020_67d146a850e0), pid: 14 };
 // Sony pads with a USB audio function: DualShock 4 (both models and the wireless adapter),
 // DualSense and DualSense Edge.
@@ -31,14 +33,15 @@ const SONY_PADS: [&str; 5] = ["VID_054C&PID_05C4", "VID_054C&PID_09CC", "VID_054
 const PAD_NAMES: [&str; 3] = ["wireless controller", "dualsense", "dualshock"];
 // Speaker positions of a channel mask, as in WAVEFORMATEXTENSIBLE.
 pub const FRONT: u32 = 0x3;
+pub const CENTRE: u32 = 0x4;
 const WAVE_FORMAT_EXTENSIBLE: u16 = 0xFFFE;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Route {
     // Process loopback on the game's tree.
     Game,
-    // Process loopback captured at the `mask` positions and mixed down as Windows mixes `speakers`,
-    // without the `drop` positions.
+    // Process loopback captured at the `mask` positions and mixed down here, without the `drop`
+    // positions; `speakers` is the layout of the outputs the game plays on.
     GameMix { mask: u32, speakers: u32, drop: u32, pad: String },
     // Loopback of one endpoint, by its id, for a layout that cannot be told apart.
     Endpoint { id: String, name: String, pad: String },
@@ -77,9 +80,11 @@ pub fn in_tree(pid: u32, root: u32, parents: &HashMap<u32, u32>) -> bool {
     false
 }
 
-// With a pad plugged in, its haptic channels are left out of the game's stream from the start, so
-// nothing leaks before a check sees the game open the pad. Speakers that use those channels too
-// keep them until the game plays to the pad. An unknown layout falls back to an endpoint loopback.
+// Windows averages a wider layout down to a stereo capture (a stereo game on a 7.1 headset reads
+// 13.6 dB low), so the game's surround outputs are captured whole and mixed down here. With a pad
+// plugged in, its haptic channels are left out from the start, so nothing leaks before a check sees
+// the game open the pad; speakers that use those channels too keep them until it does. An unknown
+// layout falls back to an endpoint loopback.
 pub fn choose(endpoints: &[Endpoint], default_id: Option<&str>) -> Route {
     let pads: Vec<&Endpoint> = endpoints.iter().filter(|endpoint| endpoint.pad).collect();
     let haptics = pads.iter().fold(0, |mask, endpoint| mask | (endpoint.mask & !FRONT));
@@ -89,20 +94,24 @@ pub fn choose(endpoints: &[Endpoint], default_id: Option<&str>) -> Route {
         heard.extend(endpoints.iter().filter(|endpoint| !endpoint.pad && Some(endpoint.id.as_str()) == default_id));
     }
     let unknown = played.is_some_and(|pad| pad.mask == 0) || heard.iter().any(|endpoint| endpoint.mask == 0);
-    if haptics == 0 || unknown {
-        // A pad with only a front pair, like a DualShock 4, has no haptics in its sound.
-        return match played {
-            Some(pad) if unknown => fallback(endpoints, default_id, pad),
-            _ => Route::Game,
-        };
+    if let Some(pad) = played.filter(|_| unknown) {
+        return fallback(endpoints, default_id, pad);
     }
     let speakers = heard.iter().fold(0, |mask, endpoint| mask | endpoint.mask);
-    if speakers & haptics != 0 && played.is_none() {
-        return Route::Game;
+    // A pad with only a front pair, like a DualShock 4, has no haptics in its sound.
+    let drop = if haptics == 0 || unknown || (speakers & haptics != 0 && played.is_none()) { 0 } else { haptics };
+    if drop == 0 {
+        let fold = !unknown && folds(speakers);
+        return if fold { Route::GameMix { mask: FRONT | speakers, speakers, drop, pad: String::new() } } else { Route::Game };
     }
     let pad = played.or(pads.first()).map_or(String::new(), |endpoint| endpoint.name.clone());
     let speakers = if speakers == 0 { FRONT } else { speakers };
-    Route::GameMix { mask: FRONT | haptics | speakers, speakers, drop: haptics, pad }
+    Route::GameMix { mask: FRONT | haptics | speakers, speakers, drop, pad }
+}
+
+// Whether a layout needs mixing down here: more than a front pair, mono aside (Windows doubles it).
+pub fn folds(mask: u32) -> bool {
+    mask & !FRONT != 0 && mask != CENTRE
 }
 
 // The endpoint the game plays its sound on: the default one when the game is there, else the first
@@ -166,7 +175,7 @@ fn session_pids(device: &IMMDevice) -> Result<Vec<u32>> {
 }
 
 // Speaker positions of the endpoint's mix format; a plain format says only how many channels.
-fn mix_mask(device: &IMMDevice) -> u32 {
+pub fn mix_mask(device: &IMMDevice) -> u32 {
     unsafe {
         let Ok(client) = device.Activate::<IAudioClient>(CLSCTX_ALL, None) else { return 0 };
         let Ok(format) = client.GetMixFormat() else { return 0 };
@@ -176,7 +185,7 @@ fn mix_mask(device: &IMMDevice) -> u32 {
             std::ptr::addr_of!((*(format as *const WAVEFORMATEXTENSIBLE)).dwChannelMask).read_unaligned()
         } else {
             match channels {
-                1 => 0x4,
+                1 => CENTRE,
                 2 => FRONT,
                 _ => 0,
             }
@@ -222,8 +231,8 @@ impl Tree {
     }
 }
 
-// Reads the render endpoints: about 3 ms a check on its own thread, and sessions and formats are
-// only read once a pad endpoint exists. Also hands back the pad endpoints, to listen to.
+// Reads the render endpoints and their layouts, on its own thread; sessions are only read when a pad
+// or a surround output exists. Also hands back the pad endpoints, to listen to.
 fn decide(root: u32, tree: &mut Tree) -> Result<(Route, Vec<(String, IMMDevice)>)> {
     unsafe {
         let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
@@ -235,9 +244,10 @@ fn decide(root: u32, tree: &mut Tree) -> Result<(Route, Vec<(String, IMMDevice)>
             let adapter = text(&store, &PKEY_ADAPTER_NAME);
             let name = text(&store, &PKEY_FRIENDLY_NAME);
             let pad = is_pad(&text(&store, &PKEY_DEVICE_INSTANCE), &adapter);
-            found.push((device, Endpoint { id: String::new(), name: if name.is_empty() { adapter } else { name }, pad, game: false, mask: 0 }));
+            let mask = mix_mask(&device);
+            found.push((device, Endpoint { id: String::new(), name: if name.is_empty() { adapter } else { name }, pad, game: false, mask }));
         }
-        if !found.iter().any(|(_, endpoint)| endpoint.pad) {
+        if !found.iter().any(|(_, endpoint)| endpoint.pad || folds(endpoint.mask)) {
             return Ok((Route::Game, Vec::new()));
         }
         let default_id = devices.GetDefaultAudioEndpoint(eRender, eConsole).ok().and_then(|device| device_id(&device).ok());
@@ -248,18 +258,14 @@ fn decide(root: u32, tree: &mut Tree) -> Result<(Route, Vec<(String, IMMDevice)>
                 pads.push((endpoint.id.clone(), device.clone()));
             }
             endpoint.game = session_pids(&device).unwrap_or_default().into_iter().any(|pid| tree.holds(pid, root));
-            // Only the layouts `choose` reads.
-            if endpoint.pad || endpoint.game || default_id.as_deref() == Some(endpoint.id.as_str()) {
-                endpoint.mask = mix_mask(&device);
-            }
             endpoints.push(endpoint);
         }
         Ok((choose(&endpoints, default_id.as_deref()), pads))
     }
 }
 
-// Wakes the watch at once when a session opens on a pad, or an endpoint comes, goes or becomes the
-// default, so haptics a game starts mid-clip are left out within a check.
+// Wakes the watch at once when a session opens on a pad, or an endpoint comes, goes, becomes the
+// default or changes layout, so haptics a game starts mid-clip are left out within a check.
 #[implement(IAudioSessionNotification, IMMNotificationClient)]
 struct Wake(Arc<AtomicBool>);
 
@@ -293,8 +299,8 @@ impl IMMNotificationClient_Impl for Wake_Impl {
         self.wake()
     }
 
-    fn OnPropertyValueChanged(&self, _id: &PCWSTR, _key: &PROPERTYKEY) -> Result<()> {
-        Ok(())
+    fn OnPropertyValueChanged(&self, _id: &PCWSTR, key: &PROPERTYKEY) -> Result<()> {
+        if *key == PKEY_DEVICE_FORMAT { self.wake() } else { Ok(()) }
     }
 }
 
@@ -357,6 +363,7 @@ impl Drop for Listening {
 pub fn describe(route: &Route) -> String {
     match route {
         Route::Game => "game".into(),
+        Route::GameMix { speakers, drop: 0, .. } => format!("game, mixed down from channels {speakers:#x}"),
         Route::GameMix { mask, speakers, drop, pad } => {
             let lost = if speakers & drop != 0 { ", the speakers' own channels there included" } else { "" };
             format!("game, without the haptics it sends to {pad} (channels {mask:#x}, {drop:#x} left out{lost})")
@@ -434,6 +441,10 @@ mod tests {
         Route::GameMix { mask, speakers, drop: 0x30, pad: "pad name".into() }
     }
 
+    fn fold(speakers: u32) -> Route {
+        Route::GameMix { mask: STEREO | speakers, speakers, drop: 0, pad: String::new() }
+    }
+
     #[test]
     fn a_sony_pad_is_recognised_by_its_usb_id_or_its_name() {
         assert!(is_pad(r"{1}.USB\VID_054C&PID_0CE6&MI_00\9&1A2B&0&0000", ""));
@@ -472,13 +483,26 @@ mod tests {
     fn the_game_stream_is_kept_without_a_pad() {
         // An Xbox pad has no audio endpoint, so it is not in the list at all.
         assert_eq!(choose(&[endpoint("speakers", false, true, STEREO)], Some("speakers")), Route::Game);
+        assert_eq!(choose(&[endpoint("headset", false, true, 0x4)], Some("headset")), Route::Game);
         assert_eq!(choose(&[], None), Route::Game);
     }
 
     #[test]
-    fn a_pad_with_only_a_front_pair_changes_nothing() {
+    fn a_surround_output_is_mixed_down_here_with_or_without_a_pad() {
+        for speakers in [SEVEN_ONE, SURROUND, SIDE_SURROUND, QUAD, 0xB] {
+            assert_eq!(choose(&[endpoint("headset", false, true, speakers)], Some("headset")), fold(speakers), "speakers {speakers:#x}");
+        }
+        // Before the game plays anything, the default output stands for its speakers.
+        let endpoints = [endpoint("speakers", false, false, STEREO), endpoint("headset", false, false, SEVEN_ONE)];
+        assert_eq!(choose(&endpoints, Some("headset")), fold(SEVEN_ONE));
+        assert_eq!(choose(&endpoints, Some("speakers")), Route::Game);
+    }
+
+    #[test]
+    fn a_pad_with_only_a_front_pair_leaves_the_sound_whole() {
         // A DualShock 4 plays sound but has no haptics in it.
-        assert_eq!(choose(&[endpoint("pad", true, true, STEREO), endpoint("speakers", false, true, SURROUND)], Some("speakers")), Route::Game);
+        assert_eq!(choose(&[endpoint("pad", true, true, STEREO), endpoint("speakers", false, true, STEREO)], Some("speakers")), Route::Game);
+        assert_eq!(choose(&[endpoint("pad", true, true, STEREO), endpoint("speakers", false, true, SURROUND)], Some("speakers")), fold(SURROUND));
     }
 
     #[test]
@@ -501,7 +525,7 @@ mod tests {
     #[test]
     fn speakers_that_use_the_haptic_pair_lose_it_only_while_the_game_plays_to_the_pad() {
         for speakers in [SURROUND, SEVEN_ONE, QUAD] {
-            assert_eq!(choose(&[endpoint("pad", true, false, QUAD), endpoint("speakers", false, true, speakers)], Some("speakers")), Route::Game);
+            assert_eq!(choose(&[endpoint("pad", true, false, QUAD), endpoint("speakers", false, true, speakers)], Some("speakers")), fold(speakers));
             assert_eq!(choose(&[endpoint("pad", true, true, QUAD), endpoint("speakers", false, true, speakers)], Some("speakers")), mix(QUAD | speakers, speakers));
         }
     }

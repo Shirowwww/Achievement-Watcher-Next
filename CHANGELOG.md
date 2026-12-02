@@ -53,6 +53,10 @@ renamed in 3.9.0 and the history is kept under one file.
   carry the vibrations and keeps the game's own sound, on stereo, headsets and 5.1 alike. On 7.1
   and some quad or 5.1 setups, whose back speakers share those channels, the clip also drops that
   back pair, only while the game plays to the controller.
+- **Clips are no longer quiet on a 7.1 headset or speakers.** Windows turns a 7.1 output into
+  stereo by averaging its channels, so clips recorded on one, with Game only or Whole PC, came out
+  far quieter than the game sounds. They are now recorded at full level, with a limiter that keeps
+  loud scenes from clipping. Stereo outputs sound exactly as before.
 - **A RUNE game that never records an unlock can be set right from Game Health (#246).** Some
   games, such as NINJA GAIDEN 2 Black, read RUNE's achievement list before unlocking anything and
   stop when it is empty, which is how RUNE starts it. When a RUNE game has been played and its list
