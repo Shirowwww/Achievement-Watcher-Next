@@ -103,10 +103,22 @@ module.exports.goldbergSaveWeight = goldbergSaveWeight;
 // install never won over an empty %APPDATA% save folder seen first (issue #239).
 function tenokeSaveWeight(dir) {
   const file = path.join(String(dir || ''), 'user_stats.ini');
-  if (!fs.existsSync(file)) return -1;
+  if (!fs.existsSync(file)) return ali213SaveWeight(dir);
   try {
     const entries = emuSave.decodeSaveEntries(emuSave.parseSaveFile(file, fs.readFileSync(file)));
     return Object.values(entries).filter((entry) => entry && entry.Achieved === '1').length;
+  } catch {
+    return 0;
+  }
+}
+
+// ALI213's Achievements.Bin, so its folder beside the game can take over from an empty one (#247).
+function ali213SaveWeight(dir) {
+  const file = path.join(String(dir || ''), 'Achievements.Bin');
+  if (!fs.existsSync(file)) return -1;
+  try {
+    const entries = emuSave.decodeSaveEntries(emuSave.parseSaveFile(file, fs.readFileSync(file)));
+    return Object.values(entries).filter((entry) => emuSave.normalizeSaveEntry(entry).Achieved).length;
   } catch {
     return 0;
   }

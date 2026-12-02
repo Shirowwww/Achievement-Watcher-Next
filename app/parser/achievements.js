@@ -2275,7 +2275,11 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
           // The scan also reaches non-Goldberg installs: a CODEX/RUNE release (steam_emu.ini) never
           // writes to %APPDATA%\\GSE Saves, but keeps the same Steam\\<SOURCE>\\<appid> tree, just
           // under the game folder when portable.
-          const scene = userDir.findSceneSaveDir(g.gameDir, appid);
+          const loader = crackLoaderDetect.detectWorkingCrackLoader(g.gameDir, { scanMemo: true });
+          // An ALI213-style loader names its save folder in its own config, nowhere near the
+          // Goldberg folders, and writes there before or after the first unlock alike (#247).
+          const ali213 = userDir.ali213SaveDir(loader ? loader.dir : g.gameDir, { predict: true });
+          const scene = ali213 && ali213.appid === String(appid) ? ali213 : userDir.findSceneSaveDir(g.gameDir, appid);
           if (scene) {
             savePath = scene.path;
             saveSource = scene.source;
@@ -2284,7 +2288,6 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
             // Not launched yet, so there is no save to name the group from. It is still not a GBE
             // install, and labelling it one is what every later diagnosis keys off. A scene loader
             // also names the folder it will write to.
-            const loader = crackLoaderDetect.detectWorkingCrackLoader(g.gameDir, { scanMemo: true });
             const pending = loader && userDir.sceneSaveFallback(loader.dir, appid);
             if (pending) savePath = pending.path;
             if (loader) saveSource = pending ? pending.source : 'Steam-emulator';
@@ -2310,6 +2313,8 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
           if (existing.data.type === 'file' && savePath !== existing.data.path && steam.goldbergSaveWins(savePath, existing.data.path)) {
             debug.log(`[goldberg-scan] ${appid} save folder corrected to ${savePath} (${steam.goldbergSaveWeight(savePath)} unlock(s) there against ${Math.max(0, steam.goldbergSaveWeight(existing.data.path))} in ${existing.data.path})`);
             existing.data.path = savePath;
+            // The badge names whoever wrote the folder now read, not the one found first.
+            if (saveSource) existing.source = saveSource;
           }
           if (!hasSchema && !existing.data.needsSchema) {
             existing.data.needsSchema = true;

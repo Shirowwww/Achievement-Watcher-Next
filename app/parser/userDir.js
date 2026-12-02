@@ -170,6 +170,55 @@ function sceneSaveFallback(dir, appid) {
   return publicRoot ? { path: path.join(publicRoot, String(appid)), source: 'Rune' } : null;
 }
 
+const ALI213_CONFIGS = ['ALI213.ini', 'valve.ini', 'SteamConfig.ini'];
+
+// The first folder at or above `dir` holding `relative`: the loader writes beside the game's own
+// working folder, which can sit above its config.
+function folderAbove(dir, relative) {
+  for (let current = path.resolve(dir); ; current = path.dirname(current)) {
+    if (isDirectory(path.join(current, relative))) return current;
+    if (path.dirname(current) === current) return null;
+  }
+}
+
+/*
+  Where an ALI213-style loader (ALI213.ini, valve.ini or SteamConfig.ini with [Settings]) keeps its
+  Achievements.Bin, for the folder holding that config: SaveType 0 in Profile\<PlayerName>\Stats
+  beside the game, 1 in Documents\VALVE\<appid>\<PlayerName>\Stats, none in Profile\Stats.
+  `predict` names the folder before the first unlock creates it, as the library scan of an installed
+  game must (#247). Returns { appid, path, source: 'ALI213' }, or null.
+*/
+function ali213SaveDir(dir, { predict = false } = {}) {
+  if (!dir) return null;
+  let settings = null;
+  for (const name of ALI213_CONFIGS) {
+    try {
+      settings = ini.parse(fs.readFileSync(path.join(dir, name), 'utf8')).Settings || null;
+    } catch {
+      settings = null;
+    }
+    if (settings) break;
+  }
+  if (!settings || !settings.AppID) return null;
+  const appid = String(settings.AppID).trim();
+  const player = settings.PlayerName ? String(settings.PlayerName).trim() : '';
+  const besideGame = (relative) => {
+    const base = folderAbove(dir, relative);
+    if (base) return path.join(base, relative);
+    return predict ? path.join(dir, relative) : null;
+  };
+  let savePath = null;
+  if (player && settings.SaveType == 0) {
+    savePath = besideGame(path.join('Profile', player, 'Stats'));
+  } else if (player && settings.SaveType == 1) {
+    const documents = documentsFor(dir);
+    savePath = documents ? path.join(documents, 'VALVE', appid, player, 'Stats') : null;
+  } else if (!settings.SaveType) {
+    savePath = besideGame(path.join('Profile', 'Stats'));
+  }
+  return savePath ? { appid, path: savePath, source: 'ALI213' } : null;
+}
+
 // A portable release whose emulator config is missing, renamed or never shipped still keeps the save
 // tree next to the game; this walks the known portable layouts and takes the appid from whichever
 // folder actually holds a readable unlock file.
@@ -789,59 +838,9 @@ module.exports.scan = async (dir) => {
     */
 
     if ((file === 'ALI213.ini' || file === 'valve.ini' || file === 'SteamConfig.ini') && info.Settings) {
-      //ALI213
-
-      if (info.Settings.AppID && info.Settings.PlayerName && info.Settings.SaveType == 0) {
-        let dirpath = await parentFind(
-          async (directory) => {
-            let has = await parentFind.exists(path.join(directory, `Profile/${info.Settings.PlayerName}/Stats`));
-            return has && directory;
-          },
-          { cwd: dir, type: 'directory' }
-        );
-
-        if (dirpath) {
-          result.push({
-            appid: info.Settings.AppID,
-            source: 'ALI213',
-            data: {
-              type: 'file',
-              path: path.join(dirpath, `Profile/${info.Settings.PlayerName}/Stats`),
-            },
-          });
-        }
-      } else if (info.Settings.AppID && info.Settings.PlayerName && info.Settings.SaveType == 1) {
-        const mydocs = documentsFor(dir);
-        if (mydocs) {
-          result.push({
-            appid: info.Settings.AppID,
-            source: 'ALI213',
-            data: {
-              type: 'file',
-              path: path.join(mydocs, `VALVE/${info.Settings.AppID}/${info.Settings.PlayerName}/Stats`),
-            },
-          });
-        }
-      } else if (info.Settings.AppID && !info.Settings.SaveType) {
-        let dirpath = await parentFind(
-          async (directory) => {
-            let has = await parentFind.exists(path.join(directory, 'Profile/Stats'));
-            return has && directory;
-          },
-          { cwd: dir, type: 'directory' }
-        );
-
-        if (dirpath) {
-          result.push({
-            appid: info.Settings.AppID,
-            source: 'ALI213',
-            data: {
-              type: 'file',
-              path: path.join(dirpath, 'Profile/Stats'),
-            },
-          });
-        }
-      }
+      // ALI213: the same rule the library scan of an installed game reads it with.
+      const save = ali213SaveDir(dir);
+      if (save) result.push({ appid: save.appid, source: save.source, data: { type: 'file', path: save.path } });
     } else if ((file === 'ds.ini' || file === 'hlm.ini' || file === 'steam_api.ini') && info.GameSettings) {
       //Hoodlum - DARKSiDERS - Skidrow(since end of 2019 ?)
 
@@ -1014,6 +1013,7 @@ function withCanonicalAppid(record) {
 // writes to, instead of the %APPDATA% root that only the Goldberg family uses.
 module.exports.findSceneSaveDir = findSceneSaveDir;
 module.exports.sceneSaveFallback = sceneSaveFallback;
+module.exports.ali213SaveDir = ali213SaveDir;
 // Exposed for the same reason, for a release that carries no emulator config to anchor on.
 module.exports.collectPortableSceneSaves = collectPortableSceneSaves;
 module.exports.collectPortableSceneSavesBelow = collectPortableSceneSavesBelow;
