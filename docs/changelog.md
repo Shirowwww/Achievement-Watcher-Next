@@ -50,6 +50,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Connecting your Steam account works again.** On December 2 Steam stopped handing web pages the
+  key AW Next read your library with, so the sign-in window stayed on the Steam store forever, and an
+  account already connected would have dropped within a day. AW Next now asks Steam the way its own
+  store does, with the sign-in alone: your owned games, your Steam Family games and their playtime
+  come back as before. An account that was connected may ask you to sign in once more.
 - **Games no longer give up loading during a long scan (#244).** While a scan read many games from
   the disk, the games still waiting on an answer from the internet were held until every other game
   was done, then counted as timed out: they showed as not loaded and were tried again on every scan.

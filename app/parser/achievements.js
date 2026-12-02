@@ -5289,10 +5289,9 @@ async function seedPlaytimeFromSteamLibrary(steamPlaytime) {
 // the ownership pass so one scan never fetches it twice; steamAccount caches it for six hours, so
 // the second caller reads the file either way.
 async function loadSteamAccountLibrary() {
-  const { token, steamid } =
-    (await withTimeout(ipcInvoke('steam:ensure-token'), STEAM_OWNERSHIP_TIMEOUT_MS, 'steam:ensure-token timed out')) || {};
-  if (!token || !steamid) return null;
-  _steamSession = { token, steamid };
+  const { steamid } = (await withTimeout(ipcInvoke('steam:account'), STEAM_OWNERSHIP_TIMEOUT_MS, 'steam:account timed out')) || {};
+  if (!steamid) return null;
+  _steamSession = { steamid };
 
   const steamAccount = require('./steamAccount.js');
   const cacheDir = path.join(_userDataPath || userDataDir(), 'steam_cache');
@@ -5300,8 +5299,12 @@ async function loadSteamAccountLibrary() {
   const library = await withTimeout(
     steamAccount.loadLibrary({
       cacheFile: path.join(cacheDir, 'library.json'),
-      token,
-      steamid,
+      // The main process holds the session Steam signs these calls with.
+      fetchLibrary: async () => {
+        const plain = await ipcInvoke('steam:library');
+        if (!plain) throw new Error('steam-library-unavailable');
+        return steamAccount.libraryFromPlain(plain);
+      },
       log: (message) => debug.log(message),
     }),
     STEAM_OWNERSHIP_TIMEOUT_MS,

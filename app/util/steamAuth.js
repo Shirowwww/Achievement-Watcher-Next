@@ -2,8 +2,9 @@
 
 /*
   Optional Steam web session. AW never opens the login page on its own and never reads the
-  installed Steam client's session: it has its own Electron partition. Only the webapi_token is
-  cached, encrypted, following the same pattern as epicAuth.js.
+  installed Steam client's session: it has its own Electron partition, whose cookies sign the
+  store's /um/ calls. The file kept beside it, encrypted as in epicAuth.js, only holds who is
+  signed in and the refresh token that reopens the session.
 */
 
 const fs = require('node:fs');
@@ -15,12 +16,11 @@ const crypto = require('node:crypto');
 
 const DEFAULT_TOKEN_SECRET = 'steam_default_passphrase';
 const STEAM_LOGIN_URL = 'https://store.steampowered.com/login/';
-const STEAM_TOKEN_URL = 'https://store.steampowered.com/pointssummary/ajaxgetasyncconfig';
 const STEAM_SESSION_PARTITION = 'persist:aw-steam';
 const STEAM_LOGIN_COOKIE = 'steamLoginSecure';
 const STEAM_REFRESH_COOKIE = 'steamRefresh_steam';
 const STEAM_LOGIN_DOMAIN = 'https://login.steampowered.com';
-const STEAM_RENEW_URL = 'https://api.steampowered.com/IAuthenticationService/GenerateAccessTokenForApp/v1/';
+const STEAM_SITE_CALL_TIMEOUT_MS = 15 * 1000;
 const STEAM_FINALIZE_URL = 'https://login.steampowered.com/jwt/finalizelogin';
 const STEAM_FINALIZE_REDIR = 'https://steamcommunity.com/login/home/?goto=';
 const STEAM_AJAX_REFRESH_URL = 'https://login.steampowered.com/jwt/ajaxrefresh';
@@ -116,33 +116,35 @@ async function loadSession({ sessionFile, tokenSecret } = {}) {
   }
 }
 
+// A sign-in saved before 2026-12-02 names its account by a webapi_token; one saved since, by its steamid.
+const isSignedIn = (stored) => !!(stored && (String(stored.steamid || '').trim() || stored.webapi_token));
+
+/*
+  Connected while a sign-in is saved. Needs a new sign-in only once Steam refused the session and
+  every renewal (runSignedIn) failed: the sign-in cookie dies after a day, but the refresh token
+  that reopens it lasts months, so an old cookie alone says nothing.
+*/
 async function getSteamAuthStatus({ sessionFile, tokenSecret } = {}) {
   const session = await loadSession({ sessionFile, tokenSecret });
-  if (!session || !session.webapi_token) {
+  if (!isSignedIn(session)) {
     return { connected: false, steamid: '', persona: '', expiresAt: 0, needsReconnect: false };
   }
-  const expiresAt = Number(session.expiresAt) || 0;
   return {
     connected: true,
     steamid: String(session.steamid || ''),
     persona: String(session.persona || ''),
-    expiresAt,
-    needsReconnect: expiresAt > 0 && expiresAt <= Date.now(),
+    expiresAt: Number(session.expiresAt) || 0,
+    needsReconnect: session.signedOut === true,
   };
 }
 
-/*
-  Fill in a persona the sign-in never managed to read, and write it back so the next start does not
-  ask again. Returns the name in use, so a caller can answer with it straight away. Never throws and
-  never touches the token: a cosmetic label is not worth risking the session over.
-*/
 /*
   Put back a steamid the session file is missing, from the sign-in cookie that carries it. Returns
   the id in use, or '' when the cookie is gone too - which is a real disconnection, not this.
 */
 async function recoverSteamId({ sessionFile, tokenSecret, session } = {}) {
   const stored = await loadSession({ sessionFile, tokenSecret });
-  if (!stored || !stored.webapi_token) return '';
+  if (!isSignedIn(stored)) return '';
   const known = String(stored.steamid || '').trim();
   if (known) return known;
   if (!session || !session.cookies || typeof session.cookies.get !== 'function') return '';
@@ -158,9 +160,14 @@ async function recoverSteamId({ sessionFile, tokenSecret, session } = {}) {
   }
 }
 
+/*
+  Fill in a persona the sign-in never managed to read, and write it back so the next start does not
+  ask again. Returns the name in use, so a caller can answer with it straight away. Never throws and
+  never touches the session: a cosmetic label is not worth risking it over.
+*/
 async function refreshPersona({ sessionFile, tokenSecret, session = null, fetchImpl = globalThis.fetch } = {}) {
   const stored = await loadSession({ sessionFile, tokenSecret });
-  if (!stored || !stored.webapi_token || !stored.steamid) return '';
+  if (!isSignedIn(stored) || !stored.steamid) return '';
   if (String(stored.persona || '').trim()) return String(stored.persona).trim();
 
   const persona = await fetchPersona(stored.webapi_token, stored.steamid, { fetchImpl, session });
@@ -182,32 +189,23 @@ async function clearSteamSession({ sessionFile } = {}) {
 }
 
 /*
-  The webapi_token is published by the Steam points-summary page for the current session. It's
-  valid for about 24 hours and can be re-read with no interaction as long as the session cookie
-  lives. `session` is an Electron Session; the call is made with its cookies, never ours.
+  One Steam service call, made the way the store makes it for itself since 2026-12-02, when Steam
+  stopped handing web pages a Web API token (pointssummary/ajaxgetasyncconfig now answers a page):
+  GET store.steampowered.com/um/<Service>/<Method>/ with the request in protobuf, signed in by the
+  partition's cookies. Steam reports the outcome in x-eresult, 1 being success; a session it no
+  longer trusts answers 200 with another eresult and no body. `session` is an Electron Session.
 */
-async function fetchWebApiToken(session) {
-  const response = await session.fetch(STEAM_TOKEN_URL, { method: 'GET' });
-  if (!response.ok) throw new Error(`steam-token-http-${response.status}`);
-  const body = await response.json();
-  const token = webApiTokenFromBody(body);
-  // A well-formed response with no token means the session isn't authenticated on this domain
-  // yet, not that the token is empty: the caller should retry, not conclude it failed.
-  if (!token) throw new Error('steam-token-missing');
-  return token;
-}
-
-/*
-  The page renders {"success":1,"data":{"webapi_token":"..."}}. A root-level token was never the
-  real shape; it's still accepted in case Valve moves the field up a level.
-*/
-function webApiTokenFromBody(body) {
-  const candidates = [body && body.data && body.data.webapi_token, body && body.webapi_token, body && body.response && body.response.webapi_token];
-  for (const candidate of candidates) {
-    const token = String(candidate || '').trim();
-    if (token) return token;
-  }
-  return '';
+async function siteCall(session, method, request) {
+  if (!session || typeof session.fetch !== 'function') throw new Error('steam-site-no-session');
+  const query = encodeURIComponent(Buffer.from(request || []).toString('base64'));
+  const response = await session.fetch(`${STEAM_STORE_ORIGIN}/um/${method}/?input_protobuf_encoded=${query}`, {
+    method: 'GET',
+    signal: AbortSignal.timeout(STEAM_SITE_CALL_TIMEOUT_MS),
+  });
+  if (!response || !response.ok) throw new Error(`steam-site-http-${response ? response.status : 'no-response'}`);
+  const eresult = Number((response.headers && response.headers.get('x-eresult')) || 0);
+  if (eresult !== 1) throw new Error(`steam-site-eresult-${eresult || 'none'}`);
+  return new Uint8Array(await response.arrayBuffer());
 }
 
 /*
@@ -267,8 +265,9 @@ function postUrlEncoded(session, url, fields) {
 /*
   What every Steam store page does for itself (shared/javascript/auth_refresh.js): ajaxrefresh reads
   the HttpOnly refresh cookie on login.steampowered.com and answers with a one-time grant, and posting
-  that grant to login_url hands back a fresh webapi token and a new sign-in cookie. Nothing is read
-  out of the jar, so it keeps working whatever shape Valve gives the refresh token.
+  that grant to login_url puts a new sign-in cookie in the jar (and returned a webapi token too,
+  until 2026-12-02: '' now). Nothing is read out of the jar, so it keeps working whatever shape
+  Valve gives the refresh token.
 */
 async function refreshViaSite(session, priorToken = '') {
   if (!session || typeof session.fetch !== 'function') throw new Error('steam-ajaxrefresh-no-session');
@@ -338,103 +337,72 @@ async function refreshWebSession(session, refreshToken, steamid) {
   return id;
 }
 
-/*
-  Mints a fresh access token from the refresh token, with no cookies and no window. Kept as a last
-  resort behind refreshWebSession: Steam only answers this one for tokens issued to the mobile app
-  and to the client, so a session opened in the sign-in window is refused here.
-*/
-async function renewWebApiToken(refreshToken, steamid, fetchImpl = globalThis.fetch) {
-  const refresh = String(refreshToken || '').trim();
-  if (!refresh) throw new Error('steam-renew-no-refresh-token');
-  const body = new URLSearchParams({ refresh_token: refresh, steamid: String(steamid || '') });
-  const response = await fetchImpl(STEAM_RENEW_URL, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
-  });
-  if (!response || !response.ok) throw new Error(`steam-renew-http-${response ? response.status : 'no-response'}`);
-  const payload = await response.json();
-  const access = String((payload && payload.response && payload.response.access_token) || '').trim();
-  // An empty access_token means Steam refused the refresh token, not that it handed out a blank
-  // one: the caller must fall back to a real sign-in rather than cache nothing.
-  if (!access) throw new Error('steam-renew-missing');
-  return access;
-}
+// Steam answered and refused the session, as opposed to not answering at all (offline, timed out).
+const sessionRefused = (err) => /^steam-site-(eresult-|http-40[13]$)/.test(String((err && err.message) || err));
 
 /*
-  A valid token, or an empty string. Never triggers any UI: if the session is dead, the caller
-  shows a state and waits for a click. Four ways back from an expired token, tried in that order:
-  re-read it from the page while the login cookie is alive, the refresh the Steam site runs for
-  itself, sign the session back in with the stored refresh token, which outlives that cookie by
-  months, then the mobile-style renewal for the rare session whose token came from somewhere else.
-  `onFailure` receives the reason each step gave up, so a renewal that fails leaves evidence; the
-  reasons are error codes, never a token.
+  Runs `run` (store calls made with the session) and, when Steam refuses the session, reopens it
+  and tries again: first the refresh every Steam page runs for itself, then the stored refresh
+  token through finalizelogin, which outlives the sign-in cookie by months. Never triggers any UI:
+  resolves to run's result, or null. Only a refusal that no renewal could get past marks the
+  account as needing a new sign-in; an outage marks nothing. `onFailure` receives the reason each
+  step gave up: error codes, never a token.
 */
-async function ensureSteamToken({ sessionFile, tokenSecret, session, fetchImpl = globalThis.fetch, onFailure = null } = {}) {
+async function runSignedIn({ sessionFile, tokenSecret, session, run, onFailure = null } = {}) {
   const reasons = [];
   const note = (err) => reasons.push(String((err && err.message) || err));
-  const cached = await loadSession({ sessionFile, tokenSecret });
-  if (cached && cached.webapi_token && Number(cached.expiresAt) > Date.now() + 60 * 1000) {
-    return cached.webapi_token;
-  }
+  const giveUp = () => {
+    if (typeof onFailure === 'function') onFailure(reasons);
+    return null;
+  };
+  const stored = await loadSession({ sessionFile, tokenSecret });
+  if (!isSignedIn(stored)) return null;
+  const save = (extra) => saveSessionEncrypted(sessionFile, { ...stored, ...extra }, tokenSecret);
+  // Steam took the session: whatever renewal got it there is what the next one starts from.
+  const attempt = async (extra = {}) => {
+    const result = await run();
+    if (stored.signedOut || Object.keys(extra).length > 0) await save({ ...extra, signedOut: false });
+    return result;
+  };
 
-  const store = async (token, extra) =>
-    saveSessionEncrypted(
-      sessionFile,
-      { ...cached, ...extra, webapi_token: token, expiresAt: parseJwtExpiry(token) },
-      tokenSecret
-    );
-
-  if (session) {
-    try {
-      const token = await fetchWebApiToken(session);
-      await store(token);
-      return token;
-    } catch (err) {
-      // The login cookie has expired; the refresh cookie below is the way back in.
-      note(err);
-    }
-
-    try {
-      const token = (await refreshViaSite(session, cached && cached.webapi_token)) || (await fetchWebApiToken(session));
-      const renewed = await readRefreshSession(session);
-      await store(token, renewed.refreshToken ? { refresh_token: renewed.refreshToken } : {});
-      return token;
-    } catch (err) {
-      note(err);
-    }
-  }
-
-  // A session connected before AW knew about refresh tokens has none stored, so the cookie jar is
-  // read as well: it usually still holds one.
-  const fromCookie = await readRefreshSession(session);
-  const refreshToken = String((cached && cached.refresh_token) || '') || fromCookie.refreshToken;
-  const steamid = String((cached && cached.steamid) || '') || fromCookie.steamid;
-
-  if (session && refreshToken) {
-    try {
-      const id = await refreshWebSession(session, refreshToken, steamid);
-      const token = await fetchWebApiToken(session);
-      // The sign-in hands out a new refresh cookie on the way through, and the old one dies with
-      // it, so what is stored has to be what the jar now holds.
-      const renewed = await readRefreshSession(session);
-      await store(token, { refresh_token: renewed.refreshToken || refreshToken, steamid: steamid || id });
-      return token;
-    } catch (err) {
-      // Steam refused the refresh token, or handed back no cookie: the last resort below.
-      note(err);
-    }
+  try {
+    return await attempt();
+  } catch (err) {
+    note(err);
+    if (!sessionRefused(err)) return giveUp();
   }
 
   try {
-    const token = await renewWebApiToken(refreshToken, steamid, fetchImpl);
-    await store(token, { refresh_token: refreshToken, steamid });
-    return token;
+    await refreshViaSite(session);
+    const renewed = await readRefreshSession(session);
+    return await attempt(renewed.refreshToken ? { refresh_token: renewed.refreshToken } : {});
   } catch (err) {
     note(err);
-    if (typeof onFailure === 'function') onFailure(reasons);
-    return '';
   }
+
+  // A sign-in saved before AW kept refresh tokens has none stored; the cookie jar usually holds one.
+  const fromCookie = await readRefreshSession(session);
+  const refreshToken = String(stored.refresh_token || '') || fromCookie.refreshToken;
+  const steamid = String(stored.steamid || '') || fromCookie.steamid;
+  if (refreshToken) {
+    try {
+      const id = await refreshWebSession(session, refreshToken, steamid);
+      // Signing back in retires the old refresh token, so what is stored is what the jar now holds.
+      const renewed = await readRefreshSession(session);
+      return await attempt({ refresh_token: renewed.refreshToken || refreshToken, steamid: steamid || id });
+    } catch (err) {
+      note(err);
+    }
+  } else {
+    note('steam-renew-no-refresh-token');
+  }
+
+  try {
+    await save({ signedOut: true });
+  } catch {
+    // Unsaved, the next refusal says the same thing again.
+  }
+  return giveUp();
 }
 
 // The persona name as rendered by the profile page: <steamID>Name</steamID>, sometimes in CDATA.
@@ -477,17 +445,17 @@ async function personaFromCommunity(steamid, session) {
   always respond to a webapi_token, hence the fallback to the profile read by the session itself.
 */
 async function fetchPersona(token, steamid, { fetchImpl = globalThis.fetch, session = null } = {}) {
-  return (await personaFromWebApi(token, steamid, fetchImpl)) || (await personaFromCommunity(steamid, session));
+  // A sign-in since 2026-12-02 has no token to show the public API, only its own profile page.
+  const fromApi = token ? await personaFromWebApi(token, steamid, fetchImpl) : '';
+  return fromApi || (await personaFromCommunity(steamid, session));
 }
 
 module.exports = {
   DEFAULT_TOKEN_SECRET,
   STEAM_LOGIN_URL,
-  STEAM_TOKEN_URL,
   STEAM_SESSION_PARTITION,
   STEAM_LOGIN_COOKIE,
   STEAM_REFRESH_COOKIE,
-  STEAM_RENEW_URL,
   STEAM_FINALIZE_URL,
   STEAM_AJAX_REFRESH_URL,
   resolveSteamSessionFile,
@@ -499,14 +467,12 @@ module.exports = {
   loadSession,
   getSteamAuthStatus,
   clearSteamSession,
-  fetchWebApiToken,
-  webApiTokenFromBody,
+  siteCall,
+  runSignedIn,
   refreshSessionFromCookie,
   readRefreshSession,
   refreshWebSession,
   refreshViaSite,
-  renewWebApiToken,
-  ensureSteamToken,
   fetchPersona,
   refreshPersona,
   recoverSteamId,

@@ -915,7 +915,7 @@ function isPoisonedAccountCache(cacheFile, cachedAt) {
 
 async function readAccountUnlocks(cfg, cacheFile, cachedAt) {
   const account = cfg && cfg.account;
-  if (!account || !account.token || !account.steamid) return null;
+  if (!account || !account.steamid) return null;
   const poisoned = isPoisonedAccountCache(cacheFile, cachedAt);
   if (cachedAt > 0 && Date.now() - cachedAt < ACCOUNT_UNLOCKS_TTL_MS && !poisoned) return null;
   if (accountUnlocksCircuit.unavailable()) return null;
@@ -925,7 +925,6 @@ async function readAccountUnlocks(cfg, cacheFile, cachedAt) {
   try {
     const steamAccount = require('./steamAccount.js');
     unlocks = await steamAccount.fetchPlayerAchievements({
-      token: account.token,
       steamid: account.steamid,
       appid: cfg.appID,
       log: (message) => debug.log(message),

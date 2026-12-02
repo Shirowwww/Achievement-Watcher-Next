@@ -83,11 +83,29 @@ test('the playtime Steam knows about reaches the local counter on every refresh'
 
 test('a connected account without a steamid repairs itself instead of going quiet', () => {
   const init = mainProcessSource();
-  const handler = init.slice(init.indexOf("ipcMain.handle('steam:ensure-token'"));
+  const handler = init.slice(init.indexOf("ipcMain.handle('steam:account'"));
   assert.match(handler.slice(0, handler.indexOf('\n});')), /steamAuth\.recoverSteamId\(/, 'the library call is refused without one');
 
   const status = init.slice(init.indexOf("ipcMain.handle('steam:auth-status'"));
   assert.match(status.slice(0, status.indexOf('\n});')), /steamAuth\.refreshPersona\(/, 'a nameless card should not stay nameless');
+});
+
+/*
+  Steam stopped giving web pages a Web API token on 2026-12-02: the sign-in waited for one forever.
+  The account is now the cookie session, and the library is asked through the store's /um/ calls.
+*/
+test('the Steam sign-in and library need no token, only the session the store accepts', () => {
+  const init = mainProcessSource();
+  const login = init.slice(init.indexOf("ipcMain.handle('steam:login'"));
+  const loginBody = login.slice(0, login.indexOf('\n});'));
+  assert.match(loginBody, /await steamSessionProbe\(steamAuth, steamSession, steamid\)/, 'the sign-in counts once the store takes the cookie');
+  assert.doesNotMatch(loginBody, /webapi_token|fetchWebApiToken/);
+
+  const library = init.slice(init.indexOf("ipcMain.handle('steam:library'"));
+  const libraryBody = library.slice(0, library.indexOf('\n});'));
+  assert.match(libraryBody, /steamAuth\.runSignedIn\(/, 'a refused session is renewed before giving up');
+  assert.match(libraryBody, /steamAccount\.fetchLibraryFromSite\(/);
+  assert.match(achievements, /ipcInvoke\('steam:library'\)/, 'the scan asks the main process, which holds the session');
 });
 
 test('the store and hub links ask whether Steam is running, and say so in the option it reads', () => {

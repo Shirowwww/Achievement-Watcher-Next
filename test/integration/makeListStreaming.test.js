@@ -55,7 +55,7 @@ test('the total is announced before the ownership call, which cannot hold the sc
   // account-library source share. One place to hold the deadlines, covering both callers.
   const load = achievements.slice(achievements.indexOf('async function loadSteamAccountLibrary'));
   const body = load.slice(0, load.indexOf('\n}'));
-  assert.match(body, /withTimeout\(\s*ipcInvoke\('steam:ensure-token'\)/, 'the token call needs a deadline');
+  assert.match(body, /withTimeout\(\s*ipcInvoke\('steam:account'\)/, 'the account call needs a deadline');
   assert.match(body, /withTimeout\(\s*steamAccount\.loadLibrary\(/, 'so does the library call');
   assert.match(achievements, /const STEAM_OWNERSHIP_TIMEOUT_MS = \d+/);
 });

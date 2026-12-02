@@ -2,6 +2,7 @@
 
 const path = require('path');
 const steamSchemaFetch = require('../util/steamSchemaFetch.js');
+const steamProto = require('../util/steamProto.js');
 
 // The pure half of this module touches neither network nor disk, so it is tested by feeding it sets
 // and checking the decision, the same way addLocallyKnownSteamApps is.
@@ -37,9 +38,6 @@ function classify({ owned, family, installed, listed } = {}) {
   return result;
 }
 
-const OWNED_URL = 'https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/';
-const FAMILY_GROUP_URL = 'https://api.steampowered.com/IFamilyGroupsService/GetFamilyGroupForUser/v1/';
-const FAMILY_APPS_URL = 'https://api.steampowered.com/IFamilyGroupsService/GetSharedLibraryApps/v1/';
 const EMPTY_LIBRARY = () => ({ owned: [], family: [], names: new Map(), owners: new Map(), playtime: new Map() });
 
 const REQUEST_TIMEOUT_MS = 15 * 1000;
@@ -52,54 +50,57 @@ async function getJson(fetchImpl, url, signal = null) {
   return await response.json();
 }
 
-// Two sources, one response. Family is optional: an account with no family group just returns an
-// empty list, that is not an error.
-async function fetchLibrary({ token, steamid, fetchImpl = globalThis.fetch, log = () => {} } = {}) {
-  const key = String(token || '').trim();
+/*
+  Two sources, one response, read the way the Steam store reads them for itself since it stopped
+  publishing a Web API token (2026-12-02): `call(method, request)` posts protobuf to the store's
+  /um/ services, signed in by the sign-in window's cookies, and resolves to the reply's bytes. The
+  owned list failing throws, so the caller can renew the session and ask again; family is optional,
+  and an account with no family group is not an error.
+*/
+async function fetchLibraryFromSite({ call, steamid, log = () => {} } = {}) {
   const user = String(steamid || '').trim();
-  // GetOwnedGames rejects a request with no steamid: the token says who is calling, not which
-  // library it means.
-  if (!key || !user) return EMPTY_LIBRARY();
+  // GetOwnedGames answers for the library it is asked about, not for whoever is signed in.
+  if (!user || typeof call !== 'function') return EMPTY_LIBRARY();
 
   const library = EMPTY_LIBRARY();
-  try {
-    const owned = await getJson(
-      fetchImpl,
-      `${OWNED_URL}?access_token=${encodeURIComponent(key)}&steamid=${encodeURIComponent(
-        user
-      )}&include_appinfo=1&include_played_free_games=1`
-    );
-    for (const game of (owned && owned.response && owned.response.games) || []) {
-      const id = String(game.appid);
-      library.owned.push(id);
-      if (game.name) library.names.set(id, String(game.name));
-      // Steam counts in minutes, the local counter in seconds. A never-launched game has nothing to
-      // teach the local counter, so it is left out of the Map rather than written as an ambiguous 0.
-      const minutes = Number(game.playtime_forever) || 0;
-      if (minutes > 0) {
-        library.playtime.set(id, { seconds: minutes * 60, lastPlayed: Number(game.rtime_last_played) || 0 });
-      }
-    }
-  } catch (err) {
-    // With no owned list, classify() marks nothing stale, so the failure is harmless, but it must
-    // still be logged: an empty library and an outage look identical otherwise.
-    log(`[steam] owned library unavailable: ${err && err.message ? err.message : err}`);
-    return EMPTY_LIBRARY();
+  const owned = steamProto.decode(
+    await call(
+      'Player/GetOwnedGames',
+      // steamid, include_appinfo (the names), include_played_free_games
+      steamProto.encode([{ no: 1, varint: user }, { no: 2, bool: true }, { no: 3, bool: true }])
+    )
+  );
+  for (const entry of steamProto.all(owned, 2)) {
+    const game = steamProto.decode(entry);
+    const id = steamProto.id(game, 1);
+    if (!id || id === '0') continue;
+    library.owned.push(id);
+    const name = steamProto.text(game, 2);
+    if (name) library.names.set(id, name);
+    // Steam counts in minutes (playtime_forever, field 4; rtime_last_played is 11), the local counter
+    // in seconds. A never-launched game has nothing to teach the local counter, so it is left out
+    // of the Map rather than written as an ambiguous 0.
+    const minutes = steamProto.number(game, 4);
+    if (minutes > 0) library.playtime.set(id, { seconds: minutes * 60, lastPlayed: steamProto.number(game, 11) });
   }
 
   try {
-    const group = await getJson(fetchImpl, `${FAMILY_GROUP_URL}?access_token=${encodeURIComponent(key)}`);
-    const groupId = String((group && group.response && group.response.family_groupid) || '0');
+    const group = steamProto.decode(await call('FamilyGroups/GetFamilyGroupForUser', steamProto.encode([{ no: 1, varint: user }])));
+    const groupId = steamProto.id(group, 1);
     if (groupId && groupId !== '0') {
-      const shared = await getJson(
-        fetchImpl,
-        `${FAMILY_APPS_URL}?access_token=${encodeURIComponent(key)}&family_groupid=${encodeURIComponent(groupId)}&include_own=false`
+      // The family id goes as a fixed 64-bit field here, unlike everywhere else: Steam fails a varint.
+      const shared = steamProto.decode(
+        await call('FamilyGroups/GetSharedLibraryApps', steamProto.encode([{ no: 1, fixed64: groupId }, { no: 2, bool: false }]))
       );
-      for (const app of (shared && shared.response && shared.response.apps) || []) {
-        const id = String(app.appid);
+      for (const entry of steamProto.all(shared, 1)) {
+        const app = steamProto.decode(entry);
+        const id = steamProto.id(app, 1);
+        if (!id || id === '0') continue;
         library.family.push(id);
-        if (app.name) library.names.set(id, String(app.name));
-        if (Array.isArray(app.owner_steamids)) library.owners.set(id, app.owner_steamids.map(String));
+        const name = steamProto.text(app, 6);
+        if (name) library.names.set(id, name);
+        const owners = steamProto.all(app, 2).map(String);
+        if (owners.length > 0) library.owners.set(id, owners);
       }
     }
   } catch (err) {
@@ -110,6 +111,28 @@ async function fetchLibrary({ token, steamid, fetchImpl = globalThis.fetch, log 
   return library;
 }
 
+// The library crosses IPC from the main process, which holds the session: Maps do not survive that.
+function libraryToPlain(library) {
+  return {
+    owned: library.owned,
+    family: library.family,
+    names: Object.fromEntries(library.names),
+    owners: Object.fromEntries(library.owners),
+    playtime: Object.fromEntries(library.playtime),
+  };
+}
+
+function libraryFromPlain(plain) {
+  if (!plain || !Array.isArray(plain.owned)) return EMPTY_LIBRARY();
+  return {
+    owned: plain.owned.map(String),
+    family: Array.isArray(plain.family) ? plain.family.map(String) : [],
+    names: new Map(Object.entries(plain.names || {})),
+    owners: new Map(Object.entries(plain.owners || {})),
+    playtime: new Map(Object.entries(plain.playtime || {})),
+  };
+}
+
 const LIBRARY_TTL_MS = 6 * 60 * 60 * 1000;
 
 // Cache file shape. Bump this whenever a field is added or changes meaning: a cache from another
@@ -117,26 +140,30 @@ const LIBRARY_TTL_MS = 6 * 60 * 60 * 1000;
 // version would otherwise leave new fields silently empty until the TTL expired.
 const LIBRARY_CACHE_VERSION = 2;
 
-// A library scan should not call the API every time. The cache is a plain timestamped JSON file;
-// unreadable or stale, it is just ignored, never repaired.
-async function loadLibrary({ cacheFile, token, steamid, fetchImpl = globalThis.fetch, log = () => {}, now = Date.now(), ttlMs = LIBRARY_TTL_MS } = {}) {
+/*
+  A library scan should not call Steam every time. The cache is a plain timestamped JSON file;
+  unreadable or stale, it is just ignored, never repaired. `fetchLibrary` asks Steam (through the
+  main process, which holds the session) and only runs on a cache miss.
+*/
+async function loadLibrary({ cacheFile, fetchLibrary, log = () => {}, now = Date.now(), ttlMs = LIBRARY_TTL_MS } = {}) {
   const fsp = require('node:fs/promises');
   try {
     const cached = JSON.parse(await fsp.readFile(cacheFile, 'utf8'));
     if (Number(cached.version) === LIBRARY_CACHE_VERSION && Number(cached.savedAt) + ttlMs > now && Array.isArray(cached.owned)) {
-      return {
-        owned: cached.owned,
-        family: Array.isArray(cached.family) ? cached.family : [],
-        names: new Map(Object.entries(cached.names || {})),
-        owners: new Map(Object.entries(cached.owners || {})),
-        playtime: new Map(Object.entries(cached.playtime || {})),
-      };
+      return libraryFromPlain(cached);
     }
   } catch {
     /* no usable cache */
   }
 
-  const library = await fetchLibrary({ token, steamid, fetchImpl, log });
+  let library = EMPTY_LIBRARY();
+  try {
+    library = await fetchLibrary();
+  } catch (err) {
+    // With no owned list, classify() marks nothing stale, so the failure is harmless, but it must
+    // still be logged: an empty library and an outage look identical otherwise.
+    log(`[steam] owned library unavailable: ${err && err.message ? err.message : err}`);
+  }
   // An empty response never overwrites an already-known positive list: yesterday's file beats an
   // outage's empty one.
   if (library.owned.length > 0) {
@@ -211,7 +238,9 @@ async function fetchPlayerAchievements({ steamid, appid, fetchImpl, log = () => 
 
 module.exports = {
   classify,
-  fetchLibrary,
+  fetchLibraryFromSite,
+  libraryToPlain,
+  libraryFromPlain,
   loadLibrary,
   fetchPlayerAchievements,
   LIBRARY_CACHE_VERSION,

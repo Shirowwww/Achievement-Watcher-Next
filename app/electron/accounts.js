@@ -451,6 +451,12 @@ let steamPersonaRetried = false;
 // Each renewal step's reason for giving up: error codes only, never a token.
 const logSteamRenewalFailure = (reasons) => debug.log(`[steam] renewal steps failed: ${reasons.join(' | ')}`);
 
+// The cheapest call Steam answers only for a signed-in session (owned games, without their names).
+function steamSessionProbe(steamAuth, steamSession, steamid) {
+  const steamProto = require(path.join(app.getAppPath(), 'util/steamProto.js'));
+  return steamAuth.siteCall(steamSession, 'Player/GetOwnedGames', steamProto.encode([{ no: 1, varint: steamid }]));
+}
+
 ipcMain.handle('steam:auth-status', async () => {
   try {
     const { steamAuth, sessionFile, tokenSecret } = steamAuthOptions();
@@ -459,17 +465,19 @@ ipcMain.handle('steam:auth-status', async () => {
     if (!status.connected && require('fs').existsSync(sessionFile)) {
       debug.log('[steam] a saved sign-in is on disk but could not be decrypted');
     }
-    // The webapi_token only lives a day. Reporting that as a dead account made Settings ask for a
-    // sign-in every morning, so renew silently first and only call it disconnected if Steam says no.
-    if (status.connected && status.needsReconnect) {
-      const renewed = await steamAuth.ensureSteamToken({
+    // Marked as needing a sign-in by an earlier refusal: try once more silently before saying so,
+    // since the refresh token outlives the sign-in cookie by months.
+    if (status.connected && status.needsReconnect && status.steamid) {
+      const steamSession = session.fromPartition(steamAuth.STEAM_SESSION_PARTITION);
+      const reopened = await steamAuth.runSignedIn({
         sessionFile,
         tokenSecret,
-        session: session.fromPartition(steamAuth.STEAM_SESSION_PARTITION),
+        session: steamSession,
+        run: () => steamSessionProbe(steamAuth, steamSession, status.steamid),
         onFailure: logSteamRenewalFailure,
       });
-      if (renewed) status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret });
-      else debug.log('[steam] the daily token could not be renewed: Steam refused the saved sign-in');
+      if (reopened) status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret });
+      else debug.log('[steam] the saved sign-in could not be reopened: Steam refused it');
     }
     if (status.connected && !status.persona && !status.needsReconnect && !steamPersonaRetried) {
       steamPersonaRetried = true;
@@ -504,19 +512,12 @@ ipcMain.handle('steam:logout', async () => {
   }
 });
 
-// The token AND the steamid: GetOwnedGames needs both, the token alone only says who is calling.
-// Returning the token alone forced a second status call that was easy to forget, emptying libraries.
-ipcMain.handle('steam:ensure-token', async () => {
+// The connected account's steamid, or '' with none. Cheap: no call to Steam unless it must be recovered.
+ipcMain.handle('steam:account', async () => {
   try {
     const { steamAuth, sessionFile, tokenSecret } = steamAuthOptions();
-    const token = await steamAuth.ensureSteamToken({
-      sessionFile,
-      tokenSecret,
-      session: session.fromPartition(steamAuth.STEAM_SESSION_PARTITION),
-      onFailure: logSteamRenewalFailure,
-    });
-    if (!token) return { token: '', steamid: '' };
     const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret });
+    if (!status.connected) return { steamid: '' };
     // Without the steamid the library call is refused, so ownership and playtime would both stop
     // for an account that is otherwise perfectly connected. The cookie still knows who it is.
     const steamid =
@@ -526,9 +527,40 @@ ipcMain.handle('steam:ensure-token', async () => {
         tokenSecret,
         session: session.fromPartition(steamAuth.STEAM_SESSION_PARTITION),
       }));
-    return { token, steamid: steamid || '' };
+    return { steamid: steamid || '' };
   } catch {
-    return { token: '', steamid: '' };
+    return { steamid: '' };
+  }
+});
+
+/*
+  The connected account's owned and Steam Family games, asked of Steam with the sign-in window's
+  cookies: only this process holds that session. Resolves to the library as plain data, or null
+  when Steam could not be asked (the scan then marks nothing as no longer owned).
+*/
+ipcMain.handle('steam:library', async () => {
+  try {
+    const { steamAuth, sessionFile, tokenSecret } = steamAuthOptions();
+    const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret });
+    if (!status.connected || !status.steamid) return null;
+    const steamAccount = require(path.join(app.getAppPath(), 'parser/steamAccount.js'));
+    const steamSession = session.fromPartition(steamAuth.STEAM_SESSION_PARTITION);
+    const library = await steamAuth.runSignedIn({
+      sessionFile,
+      tokenSecret,
+      session: steamSession,
+      run: () =>
+        steamAccount.fetchLibraryFromSite({
+          call: (method, request) => steamAuth.siteCall(steamSession, method, request),
+          steamid: status.steamid,
+          log: (line) => debug.log(line),
+        }),
+      onFailure: logSteamRenewalFailure,
+    });
+    return library ? steamAccount.libraryToPlain(library) : null;
+  } catch (err) {
+    debug.log(`[steam] library read failed: ${err && err.message ? err.message : err}`);
+    return null;
   }
 });
 
@@ -572,8 +604,9 @@ ipcMain.handle('steam:login', async () => {
       finish({ ok: false, error: 'login-cancelled' });
     });
 
-    // Valve's own login page, AW injects no script. The session cookie appears before the token is
-    // readable, so wait for the token rather than failing early; only closing the window cancels.
+    // Valve's own login page, AW injects no script. The session cookie appears before the store
+    // accepts it, so wait for a call to go through rather than failing early; only closing the
+    // window cancels.
     let capturing = false;
     const tryCapture = async () => {
       if (settled || capturing) return;
@@ -582,16 +615,13 @@ ipcMain.handle('steam:login', async () => {
         const cookies = await steamSession.cookies.get({ name: steamAuth.STEAM_LOGIN_COOKIE });
         const steamid = steamAuth.steamIdFromLoginCookie(cookies[0] && cookies[0].value);
         if (!steamid) return;
-        const token = await steamAuth.fetchWebApiToken(steamSession);
-        const persona = await steamAuth.fetchPersona(token, steamid);
-        // Stored alongside the token because it is what keeps the account connected past the day:
-        // Steam gives the refresh token months, the sign-in cookie a single day.
+        // Every call is signed with these cookies, so the sign-in only counts once the store takes them.
+        await steamSessionProbe(steamAuth, steamSession, steamid);
+        const persona = await steamAuth.fetchPersona('', steamid, { session: steamSession });
+        // The refresh token is what keeps the account connected past the day: Steam gives it
+        // months, the sign-in cookie a single day.
         const { refreshToken } = await steamAuth.readRefreshSession(steamSession);
-        await steamAuth.saveSessionEncrypted(
-          sessionFile,
-          { webapi_token: token, steamid, persona, refresh_token: refreshToken, expiresAt: steamAuth.parseJwtExpiry(token) },
-          tokenSecret
-        );
+        await steamAuth.saveSessionEncrypted(sessionFile, { steamid, persona, refresh_token: refreshToken }, tokenSecret);
         debug.log('[steam] account connected');
         finish({ ok: true, steamid });
       } catch (err) {

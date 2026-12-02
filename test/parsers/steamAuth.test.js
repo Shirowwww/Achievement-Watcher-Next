@@ -9,6 +9,7 @@ const { makeTempDir } = require('../helpers/tempDir');
 const steamAuth = require('../../app/util/steamAuth.js');
 
 const tmp = makeTempDir('aw-steam-auth-');
+const STEAMID = '76561198235048344';
 
 // Synthetic JWT: header and signature are never verified, only the payload is read.
 function fakeJwt(payload) {
@@ -16,90 +17,104 @@ function fakeJwt(payload) {
   return `${b64({ typ: 'JWT', alg: 'none' })}.${b64(payload)}.signature`;
 }
 
+async function savedSession(name, payload) {
+  const sessionFile = path.join(tmp, name);
+  await steamAuth.saveSessionEncrypted(sessionFile, payload, 'passphrase');
+  return { sessionFile, tokenSecret: 'passphrase' };
+}
+
+const stored = (opts) => steamAuth.loadSession(opts);
+
 test('the expiry is read from the JWT payload', () => {
-  const token = fakeJwt({ exp: 1800000000, sub: '76561198235048344' });
+  const token = fakeJwt({ exp: 1800000000, sub: STEAMID });
   assert.equal(steamAuth.parseJwtExpiry(token), 1800000000 * 1000);
   assert.equal(steamAuth.parseJwtExpiry('pas-un-jwt'), 0);
   assert.equal(steamAuth.parseJwtExpiry(''), 0);
 });
 
 test('the steamid is extracted from the login cookie', () => {
-  assert.equal(steamAuth.steamIdFromLoginCookie('76561198235048344%7C%7Cabcdef'), '76561198235048344');
-  assert.equal(steamAuth.steamIdFromLoginCookie('76561198235048344||abcdef'), '76561198235048344');
+  assert.equal(steamAuth.steamIdFromLoginCookie(`${STEAMID}%7C%7Cabcdef`), STEAMID);
+  assert.equal(steamAuth.steamIdFromLoginCookie(`${STEAMID}||abcdef`), STEAMID);
   assert.equal(steamAuth.steamIdFromLoginCookie('nawak'), '');
   assert.equal(steamAuth.steamIdFromLoginCookie(''), '');
 });
 
 test('encryption round-trips and fails with the wrong secret', () => {
-  const payload = { webapi_token: 'TOKEN', steamid: '76561198235048344', persona: 'Shirow', expiresAt: 1800000000000 };
+  const payload = { steamid: STEAMID, persona: 'Shirow', refresh_token: 'REFRESH' };
   const blob = steamAuth.encryptSession(payload, 'passphrase');
   assert.notEqual(String(blob), '');
-  assert.ok(!String(blob).includes('TOKEN'));
+  assert.ok(!String(blob).includes('REFRESH'));
   const back = steamAuth.decryptSession(blob, 'passphrase');
-  assert.equal(back.webapi_token, 'TOKEN');
+  assert.equal(back.refresh_token, 'REFRESH');
   assert.equal(back.persona, 'Shirow');
   assert.throws(() => steamAuth.decryptSession(blob, 'mauvais'));
 });
 
-test('the status reflects whether a token is there and still fresh', async () => {
-  const sessionFile = path.join(tmp, 'steam_session.enc');
-  const opts = { sessionFile, tokenSecret: 'passphrase' };
-
+/*
+  Since 2026-12-02 Steam gives web pages no token: a sign-in is the steamid and its cookies. The
+  account only needs a new sign-in once Steam refused the session and no renewal got past it.
+*/
+test('the status follows the saved sign-in, not a token', async () => {
+  const opts = { sessionFile: path.join(tmp, 'status.enc'), tokenSecret: 'passphrase' };
   assert.equal((await steamAuth.getSteamAuthStatus(opts)).connected, false);
 
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    {
-      webapi_token: 'TOKEN',
-      steamid: '76561198235048344',
-      persona: 'Shirow',
-      expiresAt: Date.now() + 3600 * 1000,
-    },
-    'passphrase'
-  );
-
+  await steamAuth.saveSessionEncrypted(opts.sessionFile, { steamid: STEAMID, persona: 'Shirow', refresh_token: 'R' }, 'passphrase');
   const fresh = await steamAuth.getSteamAuthStatus(opts);
   assert.equal(fresh.connected, true);
-  assert.equal(fresh.steamid, '76561198235048344');
+  assert.equal(fresh.steamid, STEAMID);
   assert.equal(fresh.persona, 'Shirow');
   assert.equal(fresh.needsReconnect, false);
 
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    {
-      webapi_token: 'TOKEN',
-      steamid: '76561198235048344',
-      persona: 'Shirow',
-      expiresAt: Date.now() - 1000,
-    },
-    'passphrase'
-  );
+  await steamAuth.saveSessionEncrypted(opts.sessionFile, { steamid: STEAMID, signedOut: true }, 'passphrase');
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).needsReconnect, true);
 
-  const stale = await steamAuth.getSteamAuthStatus(opts);
-  assert.equal(stale.needsReconnect, true);
+  // A sign-in saved before the change, with its long-dead token, is still the same account.
+  await steamAuth.saveSessionEncrypted(opts.sessionFile, { webapi_token: 'OLD', steamid: STEAMID, expiresAt: Date.now() - 1000 }, 'passphrase');
+  const legacy = await steamAuth.getSteamAuthStatus(opts);
+  assert.equal(legacy.connected, true);
+  assert.equal(legacy.needsReconnect, false, 'an expired token no longer means anything');
 
-  await steamAuth.clearSteamSession({ sessionFile });
+  await steamAuth.clearSteamSession({ sessionFile: opts.sessionFile });
   assert.equal((await steamAuth.getSteamAuthStatus(opts)).connected, false);
 });
 
-/*
-  The points-summary page returns {"success":1,"data":{"webapi_token":"..."}}. Reading
-  body.webapi_token at the root always came back empty, so every connection failed on
-  steam-token-missing.
-*/
-test('the token is read under data, the shape Steam actually returns', async () => {
-  const session = { fetch: async () => ({ ok: true, json: async () => ({ success: 1, data: { webapi_token: 'NESTED' } }) }) };
-  assert.equal(await steamAuth.fetchWebApiToken(session), 'NESTED');
+function siteResponse({ status = 200, eresult = '1', body = [1, 2, 3] } = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: { get: (name) => (name.toLowerCase() === 'x-eresult' ? eresult : null) },
+    arrayBuffer: async () => Uint8Array.from(body).buffer,
+  };
+}
+
+test('a store call goes to /um/ with the request in protobuf, signed by the session alone', async () => {
+  const seen = [];
+  const session = {
+    fetch: async (url, init) => {
+      seen.push({ url, init });
+      return siteResponse({ body: [8, 1] });
+    },
+  };
+
+  const reply = await steamAuth.siteCall(session, 'Player/GetOwnedGames', Uint8Array.from([8, 2]));
+
+  assert.deepEqual([...reply], [8, 1]);
+  assert.equal(seen[0].url, `https://store.steampowered.com/um/Player/GetOwnedGames/?input_protobuf_encoded=${encodeURIComponent(Buffer.from([8, 2]).toString('base64'))}`);
+  assert.ok(!/token|key=/.test(seen[0].url), 'no token or key ever goes in the address');
+  assert.ok(seen[0].init.signal, 'a hung call is cut short');
 });
 
-test('a token at the root is still accepted', async () => {
-  const session = { fetch: async () => ({ ok: true, json: async () => ({ webapi_token: 'ROOT' }) }) };
-  assert.equal(await steamAuth.fetchWebApiToken(session), 'ROOT');
-});
+test('Steam refusing a store call says so with its eresult, even on a 200', async () => {
+  const refused = { fetch: async () => siteResponse({ eresult: '21', body: [] }) };
+  await assert.rejects(() => steamAuth.siteCall(refused, 'Player/GetOwnedGames', []), /steam-site-eresult-21/);
 
-test('a response with no token is an unauthenticated session, not an empty token', async () => {
-  const session = { fetch: async () => ({ ok: true, json: async () => ({ success: 1, data: {} }) }) };
-  await assert.rejects(() => steamAuth.fetchWebApiToken(session), /steam-token-missing/);
+  const silent = { fetch: async () => siteResponse({ eresult: null, body: [] }) };
+  await assert.rejects(() => steamAuth.siteCall(silent, 'Player/GetOwnedGames', []), /steam-site-eresult-none/);
+
+  const down = { fetch: async () => siteResponse({ status: 503 }) };
+  await assert.rejects(() => steamAuth.siteCall(down, 'Player/GetOwnedGames', []), /steam-site-http-503/);
+
+  await assert.rejects(() => steamAuth.siteCall(null, 'Player/GetOwnedGames', []), /steam-site-no-session/);
 });
 
 test('the persona is extracted from the profile, with or without CDATA', () => {
@@ -117,7 +132,19 @@ test('the persona is extracted from the profile, with or without CDATA', () => {
 test('the persona falls back to the profile when the public API does not answer', async () => {
   const fetchImpl = async () => ({ ok: false, status: 403, json: async () => ({}) });
   const session = { fetch: async () => ({ ok: true, text: async () => '<profile><steamID><![CDATA[Shirow]]></steamID></profile>' }) };
-  assert.equal(await steamAuth.fetchPersona('T', '76561198235048344', { fetchImpl, session }), 'Shirow');
+  assert.equal(await steamAuth.fetchPersona('T', STEAMID, { fetchImpl, session }), 'Shirow');
+});
+
+test('a sign-in with no token reads its name from its own profile, without asking the public API', async () => {
+  let askedApi = false;
+  const fetchImpl = async () => {
+    askedApi = true;
+    return { ok: true, json: async () => ({ response: { players: [{ personaname: 'FromApi' }] } }) };
+  };
+  const session = { fetch: async () => ({ ok: true, text: async () => '<steamID>Shirow</steamID>' }) };
+
+  assert.equal(await steamAuth.fetchPersona('', STEAMID, { fetchImpl, session }), 'Shirow');
+  assert.equal(askedApi, false);
 });
 
 test('the public API persona is preferred when there is one', async () => {
@@ -129,7 +156,7 @@ test('the public API persona is preferred when there is one', async () => {
       return { ok: true, text: async () => '<steamID>DepuisProfil</steamID>' };
     },
   };
-  assert.equal(await steamAuth.fetchPersona('T', '76561198235048344', { fetchImpl, session }), 'DepuisAPI');
+  assert.equal(await steamAuth.fetchPersona('T', STEAMID, { fetchImpl, session }), 'DepuisAPI');
   assert.equal(usedSession, false);
 });
 
@@ -137,68 +164,7 @@ test('both sources going quiet yields an empty string, never an error', async ()
   const fetchImpl = async () => {
     throw new Error('offline');
   };
-  assert.equal(await steamAuth.fetchPersona('T', '76561198235048344', { fetchImpl, session: null }), '');
-});
-
-test('ensureSteamToken returns the cached token with no network call', async () => {
-  const sessionFile = path.join(tmp, 'cached.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    {
-      webapi_token: 'CACHED',
-      steamid: '76561198235048344',
-      expiresAt: Date.now() + 3600 * 1000,
-    },
-    'passphrase'
-  );
-
-  let called = false;
-  const session = {
-    fetch: async () => {
-      called = true;
-      throw new Error('ne doit pas etre appele');
-    },
-  };
-  const token = await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session });
-  assert.equal(token, 'CACHED');
-  assert.equal(called, false);
-});
-
-test('ensureSteamToken re-reads the token once the cache has expired', async () => {
-  const sessionFile = path.join(tmp, 'expired.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    {
-      webapi_token: 'OLD',
-      steamid: '76561198235048344',
-      expiresAt: Date.now() - 1000,
-    },
-    'passphrase'
-  );
-
-  const fresh = fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
-  const session = { fetch: async () => ({ ok: true, json: async () => ({ webapi_token: fresh }) }) };
-  const token = await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session });
-  assert.equal(token, fresh);
-
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'passphrase' });
-  assert.equal(status.needsReconnect, false);
-});
-
-test('ensureSteamToken returns an empty string when the session is dead', async () => {
-  const sessionFile = path.join(tmp, 'dead.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    {
-      webapi_token: 'OLD',
-      steamid: '76561198235048344',
-      expiresAt: Date.now() - 1000,
-    },
-    'passphrase'
-  );
-
-  const session = { fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }) };
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session }), '');
+  assert.equal(await steamAuth.fetchPersona('T', STEAMID, { fetchImpl, session: null }), '');
 });
 
 /*
@@ -206,36 +172,29 @@ test('ensureSteamToken returns an empty string when the session is dead', async 
   reads "Connected: 76561198…", which names nobody. The name is asked for again later and kept.
 */
 test('a persona missing from the session is resolved once and written back', async () => {
-  const sessionFile = path.join(tmp, 'persona-refresh.enc');
-  const token = fakeJwt({ exp: 1800000000 });
-  await steamAuth.saveSessionEncrypted(sessionFile, { webapi_token: token, steamid: '76561198235048344', persona: '', expiresAt: 1800000000000 }, 'secret');
-
+  const opts = await savedSession('persona-refresh.enc', { steamid: STEAMID, persona: '' });
   let calls = 0;
-  const fetchImpl = async () => {
-    calls += 1;
-    return { ok: true, json: async () => ({ response: { players: [{ personaname: 'Shirow' }] } }) };
+  const session = {
+    fetch: async () => {
+      calls += 1;
+      return { ok: true, text: async () => '<steamID>Shirow</steamID>' };
+    },
   };
 
-  assert.equal(await steamAuth.refreshPersona({ sessionFile, tokenSecret: 'secret', fetchImpl }), 'Shirow');
+  assert.equal(await steamAuth.refreshPersona({ ...opts, session }), 'Shirow');
   assert.equal(calls, 1);
-
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'secret' });
-  assert.equal(status.persona, 'Shirow', 'the name has to survive a restart');
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).persona, 'Shirow', 'the name has to survive a restart');
 
   // A name already known is never asked for again.
-  assert.equal(await steamAuth.refreshPersona({ sessionFile, tokenSecret: 'secret', fetchImpl }), 'Shirow');
+  assert.equal(await steamAuth.refreshPersona({ ...opts, session }), 'Shirow');
   assert.equal(calls, 1);
 });
 
 test('a persona Steam will not give is not an error, and writes nothing', async () => {
-  const sessionFile = path.join(tmp, 'persona-quiet.enc');
-  const token = fakeJwt({ exp: 1800000000 });
-  await steamAuth.saveSessionEncrypted(sessionFile, { webapi_token: token, steamid: '76561198235048344', persona: '', expiresAt: 1800000000000 }, 'secret');
-
+  const opts = await savedSession('persona-quiet.enc', { webapi_token: fakeJwt({ exp: 1800000000 }), steamid: STEAMID, persona: '' });
   const fetchImpl = async () => ({ ok: false, status: 401, json: async () => ({}) });
-  assert.equal(await steamAuth.refreshPersona({ sessionFile, tokenSecret: 'secret', fetchImpl }), '');
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'secret' });
-  assert.equal(status.connected, true, 'a nameless account is still a connected one');
+  assert.equal(await steamAuth.refreshPersona({ ...opts, fetchImpl }), '');
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).connected, true, 'a nameless account is still a connected one');
 });
 
 /*
@@ -244,172 +203,116 @@ test('a persona Steam will not give is not an error, and writes nothing', async 
   still there and still says who it is.
 */
 test('a steamid missing from the session is recovered from the login cookie', async () => {
-  const sessionFile = path.join(tmp, 'steamid-recover.enc');
-  const token = fakeJwt({ exp: 1800000000 });
-  await steamAuth.saveSessionEncrypted(sessionFile, { webapi_token: token, steamid: '', persona: '', expiresAt: 1800000000000 }, 'secret');
-
-  const session = { cookies: { get: async () => [{ value: '76561198235048344%7C%7Cabcdef' }] } };
-  assert.equal(await steamAuth.recoverSteamId({ sessionFile, tokenSecret: 'secret', session }), '76561198235048344');
-
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'secret' });
-  assert.equal(status.steamid, '76561198235048344', 'the id has to survive a restart');
+  const opts = await savedSession('steamid-recover.enc', { webapi_token: fakeJwt({ exp: 1800000000 }), steamid: '', persona: '' });
+  const session = { cookies: { get: async () => [{ value: `${STEAMID}%7C%7Cabcdef` }] } };
+  assert.equal(await steamAuth.recoverSteamId({ ...opts, session }), STEAMID);
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).steamid, STEAMID, 'the id has to survive a restart');
 });
 
 test('no cookie means a real disconnection, and nothing is invented', async () => {
-  const sessionFile = path.join(tmp, 'steamid-none.enc');
-  const token = fakeJwt({ exp: 1800000000 });
-  await steamAuth.saveSessionEncrypted(sessionFile, { webapi_token: token, steamid: '', persona: '', expiresAt: 1800000000000 }, 'secret');
-
-  assert.equal(await steamAuth.recoverSteamId({ sessionFile, tokenSecret: 'secret', session: { cookies: { get: async () => [] } } }), '');
-  assert.equal(await steamAuth.recoverSteamId({ sessionFile, tokenSecret: 'secret', session: null }), '');
+  const opts = await savedSession('steamid-none.enc', { webapi_token: fakeJwt({ exp: 1800000000 }), steamid: '', persona: '' });
+  assert.equal(await steamAuth.recoverSteamId({ ...opts, session: { cookies: { get: async () => [] } } }), '');
+  assert.equal(await steamAuth.recoverSteamId({ ...opts, session: null }), '');
 });
 
 /*
-  The sign-in cookie is only valid for a day, so a token read from the page dies overnight. Steam
-  keeps a separate refresh cookie for months, and this is the whole reason AW no longer asks for a
-  sign-in every morning.
+  The sign-in cookie is only valid for a day. Steam keeps a separate refresh cookie for months, and
+  this is the whole reason AW does not ask for a sign-in every morning.
 */
 test('the refresh cookie yields both the refresh token and the steamid', () => {
-  assert.deepEqual(steamAuth.refreshSessionFromCookie('76561198235048344%7C%7CREFRESH'), {
-    refreshToken: 'REFRESH',
-    steamid: '76561198235048344',
-  });
-  assert.deepEqual(steamAuth.refreshSessionFromCookie('76561198235048344||REFRESH'), {
-    refreshToken: 'REFRESH',
-    steamid: '76561198235048344',
-  });
+  assert.deepEqual(steamAuth.refreshSessionFromCookie(`${STEAMID}%7C%7CREFRESH`), { refreshToken: 'REFRESH', steamid: STEAMID });
+  assert.deepEqual(steamAuth.refreshSessionFromCookie(`${STEAMID}||REFRESH`), { refreshToken: 'REFRESH', steamid: STEAMID });
   assert.deepEqual(steamAuth.refreshSessionFromCookie(''), { refreshToken: '', steamid: '' });
 });
 
-test('the renewal reads access_token under response, the shape Steam returns', async () => {
-  let seen = null;
-  const fetchImpl = async (url, init) => {
-    seen = { url, body: String(init.body) };
-    return { ok: true, json: async () => ({ response: { access_token: 'RENEWED' } }) };
-  };
-  assert.equal(await steamAuth.renewWebApiToken('REFRESH', '76561198235048344', fetchImpl), 'RENEWED');
-  assert.equal(seen.url, steamAuth.STEAM_RENEW_URL);
-  assert.ok(seen.body.includes('refresh_token=REFRESH'));
-  assert.ok(seen.body.includes('steamid=76561198235048344'));
-});
-
-test('a renewal Steam refuses is an error, never an empty token', async () => {
-  const refused = async () => ({ ok: false, status: 401, json: async () => ({}) });
-  await assert.rejects(() => steamAuth.renewWebApiToken('REFRESH', '765', refused), /steam-renew-http-401/);
-
-  const blank = async () => ({ ok: true, json: async () => ({ response: {} }) });
-  await assert.rejects(() => steamAuth.renewWebApiToken('REFRESH', '765', blank), /steam-renew-missing/);
-
-  await assert.rejects(() => steamAuth.renewWebApiToken('', '765', blank), /steam-renew-no-refresh-token/);
-});
-
-test('an expired sign-in cookie is renewed from the stored refresh token', async () => {
-  const sessionFile = path.join(tmp, 'renew-stored.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    {
-      webapi_token: 'OLD',
-      steamid: '76561198235048344',
-      refresh_token: 'REFRESH',
-      expiresAt: Date.now() - 1000,
-    },
-    'passphrase'
-  );
-
-  const fresh = fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
-  // The page read is what fails after a day; the refresh token is the way back in.
-  const session = { fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }) };
-  const fetchImpl = async () => ({ ok: true, json: async () => ({ response: { access_token: fresh } }) });
-
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session, fetchImpl }), fresh);
-
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'passphrase' });
-  assert.equal(status.needsReconnect, false);
-  assert.equal(status.steamid, '76561198235048344');
-});
-
-/*
-  An account connected before AW stored refresh tokens has none in its session file. The cookie jar
-  still holds one, so those sessions heal on their own instead of asking for a sign-in.
-*/
-test('a session file with no refresh token falls back to the cookie jar, then stores it', async () => {
-  const sessionFile = path.join(tmp, 'renew-cookie.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    { webapi_token: 'OLD', steamid: '', expiresAt: Date.now() - 1000 },
-    'passphrase'
-  );
-
-  const fresh = fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
+test('a session Steam accepts is used as it is, with nothing renewed or written', async () => {
+  const opts = await savedSession('run-ok.enc', { steamid: STEAMID, refresh_token: 'R' });
+  const before = fs.readFileSync(opts.sessionFile, 'utf8');
+  let renewed = false;
   const session = {
-    fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }),
-    cookies: { get: async () => [{ value: '76561198235048344%7C%7CDEPUISCOOKIE' }] },
-  };
-  let sentRefresh = '';
-  const fetchImpl = async (url, init) => {
-    sentRefresh = new URLSearchParams(String(init.body)).get('refresh_token');
-    return { ok: true, json: async () => ({ response: { access_token: fresh } }) };
+    fetch: async () => {
+      renewed = true;
+      throw new Error('must not be called');
+    },
   };
 
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session, fetchImpl }), fresh);
-  assert.equal(sentRefresh, 'DEPUISCOOKIE');
-
-  const stored = await steamAuth.loadSession({ sessionFile, tokenSecret: 'passphrase' });
-  assert.equal(stored.refresh_token, 'DEPUISCOOKIE', 'the next renewal must not depend on the cookie jar again');
-  assert.equal(stored.steamid, '76561198235048344');
+  assert.equal(await steamAuth.runSignedIn({ ...opts, session, run: async () => 'LIBRARY' }), 'LIBRARY');
+  assert.equal(renewed, false);
+  assert.equal(fs.readFileSync(opts.sessionFile, 'utf8'), before);
 });
 
-test('a refresh token Steam no longer accepts leaves the account needing a real sign-in', async () => {
-  const sessionFile = path.join(tmp, 'renew-refused.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    { webapi_token: 'OLD', steamid: '76561198235048344', refresh_token: 'PERIME', expiresAt: Date.now() - 1000 },
-    'passphrase'
-  );
-
-  const session = { fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }) };
-  const fetchImpl = async () => ({ ok: false, status: 401, json: async () => ({}) });
-
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session, fetchImpl }), '');
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'passphrase' });
-  assert.equal(status.needsReconnect, true);
+test('with no saved sign-in, Steam is not asked', async () => {
+  let ran = false;
+  const result = await steamAuth.runSignedIn({
+    sessionFile: path.join(tmp, 'absent.enc'),
+    tokenSecret: 'passphrase',
+    session: null,
+    run: async () => {
+      ran = true;
+    },
+  });
+  assert.equal(result, null);
+  assert.equal(ran, false);
 });
 
 /*
-  The webapi_token and the sign-in cookie both die after a day, while the refresh token lives for
-  months. Steam only answers GenerateAccessTokenForApp for mobile and client tokens, so a session
-  opened in the sign-in window has to be signed back in through finalizelogin, exactly as the
-  website does for itself. Without it the account read as expired every single morning.
+  The refresh every Steam store page runs for itself: ajaxrefresh spends the HttpOnly refresh cookie,
+  login_url puts a new sign-in cookie back. It needs nothing read out of the jar, so it is tried first.
 */
-test('an expired session is signed back in with the refresh token', async () => {
-  const sessionFile = path.join(tmp, 'web-refresh.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    { webapi_token: 'OLD', steamid: '76561198235048344', refresh_token: 'REFRESH-OLD', expiresAt: Date.now() - 1000 },
-    'passphrase'
-  );
+test('a refused session is renewed the way the Steam site renews itself, then asked again', async () => {
+  const opts = await savedSession('run-site.enc', { steamid: STEAMID, refresh_token: 'REFRESH', signedOut: true });
+  const calls = [];
+  let cookieBack = false;
+  const session = {
+    cookies: { get: async () => [] },
+    fetch: async (url, init = {}) => {
+      calls.push({ url, body: String(init.body || '') });
+      if (url === steamAuth.STEAM_AJAX_REFRESH_URL) {
+        return {
+          ok: true,
+          json: async () => ({ success: true, login_url: 'https://store.steampowered.com/login/settoken', steamID: STEAMID, nonce: 'N', auth: 'A' }),
+        };
+      }
+      if (url === 'https://store.steampowered.com/login/settoken') {
+        cookieBack = true;
+        return { ok: true, json: async () => ({ result: 1 }) };
+      }
+      throw new Error(`unexpected ${url}`);
+    },
+  };
+  const run = async () => {
+    if (!cookieBack) throw new Error('steam-site-eresult-21');
+    return 'LIBRARY';
+  };
 
-  const fresh = fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 });
+  assert.equal(await steamAuth.runSignedIn({ ...opts, session, run }), 'LIBRARY');
+
+  const settoken = new URLSearchParams(calls.find((c) => c.url.endsWith('/login/settoken')).body);
+  assert.equal(settoken.get('nonce'), 'N');
+  assert.equal(settoken.get('auth'), 'A');
+  assert.ok(!calls.some((c) => c.url === steamAuth.STEAM_FINALIZE_URL), 'no need to spend the refresh token');
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).needsReconnect, false, 'a session that works again is not signed out');
+});
+
+/*
+  The sign-in cookie dies after a day while the refresh token lives for months. When the site's own
+  refresh has nothing to work with, the session is signed back in through finalizelogin, exactly as
+  the website does for itself.
+*/
+test('a refused session is signed back in with the stored refresh token', async () => {
+  const opts = await savedSession('run-finalize.enc', { steamid: STEAMID, refresh_token: 'REFRESH-OLD' });
   const posted = [];
   let signedIn = false;
   const session = {
-    cookies: {
-      get: async () => [{ value: `76561198235048344||${signedIn ? 'REFRESH-NEW' : 'REFRESH-OLD'}` }],
-    },
+    cookies: { get: async () => [{ value: `${STEAMID}||${signedIn ? 'REFRESH-NEW' : 'REFRESH-OLD'}` }] },
     fetch: async (url, init = {}) => {
-      if (url === steamAuth.STEAM_TOKEN_URL) {
-        // The sign-in cookie is dead until finalizelogin puts a new one back.
-        if (!signedIn) return { ok: false, status: 401, json: async () => ({}) };
-        return { ok: true, json: async () => ({ success: 1, data: { webapi_token: fresh } }) };
-      }
-      // The site's own refresh is tried first; here it has nothing to work with.
       if (url === steamAuth.STEAM_AJAX_REFRESH_URL) return { ok: true, json: async () => ({ success: false, error: 21 }) };
       posted.push({ url, body: String(init.body || ''), type: String((init.headers || {})['content-type'] || ''), origin: (init.headers || {}).origin });
       if (url === steamAuth.STEAM_FINALIZE_URL) {
         return {
           ok: true,
           json: async () => ({
-            steamID: '76561198235048344',
+            steamID: STEAMID,
             transfer_info: [
               { url: 'https://store.steampowered.com/login/settoken', params: { nonce: 'N1', auth: 'A1' } },
               { url: 'https://steamcommunity.com/login/settoken', params: { nonce: 'N2', auth: 'A2' } },
@@ -421,47 +324,113 @@ test('an expired session is signed back in with the refresh token', async () => 
       return { ok: true, json: async () => ({ result: 1 }) };
     },
   };
+  const run = async () => {
+    if (!signedIn) throw new Error('steam-site-eresult-21');
+    return 'LIBRARY';
+  };
 
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session }), fresh);
+  assert.equal(await steamAuth.runSignedIn({ ...opts, session, run }), 'LIBRARY');
 
   const finalize = posted.find((call) => call.url === steamAuth.STEAM_FINALIZE_URL);
   assert.ok(finalize.type.startsWith('multipart/form-data; boundary='), 'Steam only reads a multipart form here');
   assert.ok(finalize.body.includes('REFRESH-OLD'), 'the refresh token is the nonce');
   assert.equal(finalize.origin, 'https://steamcommunity.com', 'finalizelogin is sent as the community page sends it');
   assert.equal(posted.filter((call) => call.url.endsWith('/login/settoken')).length, 2, 'every domain gets its cookie back');
-
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'passphrase' });
-  assert.equal(status.needsReconnect, false);
   // Signing back in retires the old refresh token, so keeping it would break the next renewal.
-  const stored = steamAuth.decryptSession(fs.readFileSync(sessionFile, 'utf8'), 'passphrase');
-  assert.equal(stored.refresh_token, 'REFRESH-NEW');
+  assert.equal((await stored(opts)).refresh_token, 'REFRESH-NEW');
 });
 
-test('a refresh token Steam refuses falls through instead of throwing', async () => {
-  const sessionFile = path.join(tmp, 'web-refresh-refused.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    { webapi_token: 'OLD', steamid: '76561198235048344', refresh_token: 'DEAD', expiresAt: Date.now() - 1000 },
-    'passphrase'
-  );
+/*
+  A sign-in saved before AW kept refresh tokens has none in its file. The cookie jar still holds
+  one, so those sessions heal on their own instead of asking for a sign-in.
+*/
+test('a session file with no refresh token falls back to the cookie jar, then stores it', async () => {
+  const opts = await savedSession('run-jar.enc', { webapi_token: 'OLD', steamid: '' });
+  let finalizedWith = '';
+  let signedIn = false;
+  const session = {
+    cookies: { get: async () => [{ value: `${STEAMID}%7C%7CFROMJAR` }] },
+    fetch: async (url, init = {}) => {
+      if (url === steamAuth.STEAM_AJAX_REFRESH_URL) return { ok: true, json: async () => ({ success: false, error: 21 }) };
+      if (url === steamAuth.STEAM_FINALIZE_URL) {
+        finalizedWith = String(init.body || '');
+        return { ok: true, json: async () => ({ steamID: STEAMID, transfer_info: [{ url: 'https://store.steampowered.com/login/settoken', params: {} }] }) };
+      }
+      signedIn = true;
+      return { ok: true, json: async () => ({ result: 1 }) };
+    },
+  };
+  const run = async () => {
+    if (!signedIn) throw new Error('steam-site-eresult-21');
+    return 'LIBRARY';
+  };
 
+  assert.equal(await steamAuth.runSignedIn({ ...opts, session, run }), 'LIBRARY');
+  assert.ok(finalizedWith.includes('FROMJAR'));
+  const after = await stored(opts);
+  assert.equal(after.refresh_token, 'FROMJAR', 'the next renewal must not depend on the cookie jar again');
+  assert.equal(after.steamid, STEAMID);
+});
+
+test('a session no renewal gets past needs a real sign-in, and the log says why each step gave up', async () => {
+  const opts = await savedSession('run-dead.enc', { steamid: STEAMID, refresh_token: 'DEAD' });
   const session = {
     cookies: { get: async () => [] },
     fetch: async (url) => {
-      if (url === steamAuth.STEAM_TOKEN_URL) return { ok: false, status: 401, json: async () => ({}) };
+      if (url === steamAuth.STEAM_AJAX_REFRESH_URL) return { ok: true, json: async () => ({ success: false, error: 21 }) };
       // Steam reports a dead refresh token as an eresult in a 200 body.
-      return { ok: true, json: async () => ({ error: 15 }) };
+      if (url === steamAuth.STEAM_FINALIZE_URL) return { ok: true, json: async () => ({ error: 15 }) };
+      throw new Error(`unexpected ${url}`);
     },
   };
-  const fetchImpl = async () => ({ ok: false, status: 401, json: async () => ({}) });
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session, fetchImpl }), '');
+  let reasons = null;
+
+  const result = await steamAuth.runSignedIn({
+    ...opts,
+    session,
+    run: async () => {
+      throw new Error('steam-site-eresult-21');
+    },
+    onFailure: (r) => (reasons = r),
+  });
+
+  assert.equal(result, null);
+  assert.deepEqual(reasons, ['steam-site-eresult-21', 'steam-ajaxrefresh-eresult-21', 'steam-finalize-eresult-15']);
+  assert.ok(!reasons.join(' ').includes('DEAD'), 'no token ever reaches the log');
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).needsReconnect, true);
+});
+
+test('Steam not answering at all is an outage, not a sign-out', async () => {
+  const opts = await savedSession('run-offline.enc', { steamid: STEAMID, refresh_token: 'R' });
+  let renewed = false;
+  const session = {
+    fetch: async () => {
+      renewed = true;
+      throw new Error('must not be called');
+    },
+  };
+  let reasons = null;
+
+  const result = await steamAuth.runSignedIn({
+    ...opts,
+    session,
+    run: async () => {
+      throw new Error('fetch failed');
+    },
+    onFailure: (r) => (reasons = r),
+  });
+
+  assert.equal(result, null);
+  assert.equal(renewed, false, 'a renewal cannot help a network that is down');
+  assert.deepEqual(reasons, ['fetch failed']);
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).needsReconnect, false);
 });
 
 test('finalizelogin answering with no usable transfer is a failure, not a signed-in session', async () => {
   const session = {
-    fetch: async () => ({ ok: true, json: async () => ({ steamID: '76561198235048344', transfer_info: [] }) }),
+    fetch: async () => ({ ok: true, json: async () => ({ steamID: STEAMID, transfer_info: [] }) }),
   };
-  await assert.rejects(() => steamAuth.refreshWebSession(session, 'REFRESH', '76561198235048344'), /steam-finalize-no-transfer/);
+  await assert.rejects(() => steamAuth.refreshWebSession(session, 'REFRESH', STEAMID), /steam-finalize-no-transfer/);
 });
 
 test('a transfer no domain accepts leaves no cookie, and says so', async () => {
@@ -476,49 +445,6 @@ test('a transfer no domain accepts leaves no cookie, and says so', async () => {
   await assert.rejects(() => steamAuth.refreshWebSession(session, 'REFRESH', '7656119'), /steam-finalize-no-cookie/);
 });
 
-/*
-  The refresh every Steam store page runs for itself: ajaxrefresh spends the HttpOnly refresh cookie,
-  login_url hands back the new token. It needs nothing read out of the jar, so it is tried first.
-*/
-test('an expired session is renewed the way the Steam site renews itself', async () => {
-  const sessionFile = path.join(tmp, 'site-refresh.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    { webapi_token: 'OLD', steamid: '76561198235048344', refresh_token: 'REFRESH', expiresAt: Date.now() - 1000 },
-    'passphrase'
-  );
-
-  const fresh = fakeJwt({ exp: Math.floor(Date.now() / 1000) + 86400 });
-  const calls = [];
-  const session = {
-    cookies: { get: async () => [] },
-    fetch: async (url, init = {}) => {
-      calls.push({ url, body: String(init.body || ''), headers: init.headers || {} });
-      if (url === steamAuth.STEAM_TOKEN_URL) return { ok: false, status: 401, json: async () => ({}) };
-      if (url === steamAuth.STEAM_AJAX_REFRESH_URL) {
-        return {
-          ok: true,
-          json: async () => ({ success: true, login_url: 'https://store.steampowered.com/login/settoken', steamID: '76561198235048344', nonce: 'N', auth: 'A', redir: 'https://store.steampowered.com/' }),
-        };
-      }
-      if (url === 'https://store.steampowered.com/login/settoken') return { ok: true, json: async () => ({ result: 1, token: fresh, rtExpiry: 1 }) };
-      throw new Error(`unexpected ${url}`);
-    },
-  };
-
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session }), fresh);
-
-  const settoken = new URLSearchParams(calls.find((c) => c.url.endsWith('/login/settoken')).body);
-  assert.equal(settoken.get('nonce'), 'N');
-  assert.equal(settoken.get('auth'), 'A');
-  assert.equal(settoken.get('prior'), 'OLD', 'the expiring token goes back as prior, as the page sends it');
-  assert.ok(!calls.some((c) => c.url === steamAuth.STEAM_FINALIZE_URL), 'no need to spend the refresh token');
-
-  const status = await steamAuth.getSteamAuthStatus({ sessionFile, tokenSecret: 'passphrase' });
-  assert.equal(status.needsReconnect, false);
-  assert.equal(status.steamid, '76561198235048344');
-});
-
 test('a grant pointing off Steam is never followed', async () => {
   const session = {
     fetch: async (url) => {
@@ -527,26 +453,4 @@ test('a grant pointing off Steam is never followed', async () => {
     },
   };
   await assert.rejects(() => steamAuth.refreshViaSite(session, 'OLD'), /steam-ajaxrefresh-bad-login-url/);
-});
-
-test('a renewal that fails says why each step gave up', async () => {
-  const sessionFile = path.join(tmp, 'renew-reasons.enc');
-  await steamAuth.saveSessionEncrypted(
-    sessionFile,
-    { webapi_token: 'OLD', steamid: '76561198235048344', refresh_token: 'DEAD', expiresAt: Date.now() - 1000 },
-    'passphrase'
-  );
-  const session = {
-    cookies: { get: async () => [] },
-    fetch: async (url) => {
-      if (url === steamAuth.STEAM_AJAX_REFRESH_URL) return { ok: true, json: async () => ({ success: false, error: 21 }) };
-      if (url === steamAuth.STEAM_FINALIZE_URL) return { ok: true, json: async () => ({ error: 15 }) };
-      return { ok: false, status: 401, json: async () => ({}) };
-    },
-  };
-  let reasons = null;
-  const fetchImpl = async () => ({ ok: false, status: 401, json: async () => ({}) });
-  assert.equal(await steamAuth.ensureSteamToken({ sessionFile, tokenSecret: 'passphrase', session, fetchImpl, onFailure: (r) => (reasons = r) }), '');
-  assert.deepEqual(reasons, ['steam-token-http-401', 'steam-ajaxrefresh-eresult-21', 'steam-finalize-eresult-15', 'steam-renew-http-401']);
-  assert.ok(!reasons.join(' ').includes('DEAD'), 'no token ever reaches the log');
 });
