@@ -57,6 +57,9 @@ renamed in 3.9.0 and the history is kept under one file.
   stereo by averaging its channels, so clips recorded on one, with Game only or Whole PC, came out
   far quieter than the game sounds. They are now recorded at full level, with a limiter that keeps
   loud scenes from clipping. Stereo outputs sound exactly as before.
+- **A refresh no longer leaves empty folders in AW Next's data folder.** Every F5 left an empty
+  folder per game under `repair-undo`, from background repairs that had nothing to change. They are
+  no longer left behind, and the ones already there go at the next refresh.
 - **A RUNE game that never records an unlock can be set right from Game Health (#246).** Some
   games, such as NINJA GAIDEN 2 Black, read RUNE's achievement list before unlocking anything and
   stop when it is empty, which is how RUNE starts it. When a RUNE game has been played and its list

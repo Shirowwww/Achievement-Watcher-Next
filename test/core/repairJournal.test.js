@@ -95,6 +95,22 @@ test('a repair that changed nothing leaves no entry', async () => {
   const value = await repairJournal.record(options(s), () => 'done');
   assert.equal(value, 'done');
   assert.equal(repairJournal.latest({ userDataPath: s.userDataPath, appid: '4115450' }), null);
+  // The scan records its automatic fixes on every refresh: an empty folder per game piled up.
+  assert.ok(!fs.existsSync(path.join(s.userDataPath, 'repair-undo')), 'no empty folder is left behind');
+});
+
+test('the last entry of a game, once undone, leaves no empty folder behind', async () => {
+  const s = setup();
+  await repairJournal.record(options(s), () => typicalRepair(s));
+  repairJournal.undo({ userDataPath: s.userDataPath, appid: '4115450' });
+  assert.ok(!fs.existsSync(path.join(s.userDataPath, 'repair-undo')));
+});
+
+test('a game whose entries remain keeps its folder when a later repair changes nothing', async () => {
+  const s = setup();
+  await repairJournal.record(options(s), () => typicalRepair(s));
+  await repairJournal.record(options(s), () => 'nothing');
+  assert.ok(repairJournal.latest({ userDataPath: s.userDataPath, appid: '4115450' }));
 });
 
 // Every file under a folder, with its exact bytes, for "left as it was" comparisons.

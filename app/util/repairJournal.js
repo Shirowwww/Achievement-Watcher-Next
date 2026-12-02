@@ -27,6 +27,19 @@ const SKIPPED_DIRS = new Set(['.aw-backups']);
 const safeName = (value) => String(value || 'unknown').replace(/[^A-Za-z0-9._-]/g, '_');
 const gameRoot = (userDataPath, appid) => path.join(userDataPath, ROOT, safeName(appid));
 
+// An entry removed, then its game folder and repair-undo itself when nothing else is left in them:
+// the scan records its automatic fixes on every refresh, and most change nothing.
+function dropEntry(dir) {
+  removeTreeForce(dir);
+  for (const parent of [path.dirname(dir), path.dirname(path.dirname(dir))]) {
+    try {
+      fs.rmdirSync(parent);
+    } catch {
+      return; // not empty, or already gone
+    }
+  }
+}
+
 function statOrNull(file) {
   try {
     return fs.statSync(file);
@@ -214,7 +227,7 @@ function commit(handle) {
   const createdDirs = [...after.dirs].filter((dir) => !handle.before.dirs.has(dir));
   const createdBackups = [...after.backups].filter((dir) => !handle.before.backups.has(dir));
   if (changes.length === 0 && createdDirs.filter((dir) => !SKIPPED_DIRS.has(path.basename(dir).toLowerCase())).length === 0) {
-    removeTreeForce(handle.dir);
+    dropEntry(handle.dir);
     return null;
   }
   const needed = new Set(changes.map((change) => change.copy).filter(Boolean));
@@ -301,7 +314,7 @@ function prune(userDataPath, appid) {
   }
   for (const name of names) {
     const dir = path.join(root, name);
-    if (!fs.existsSync(path.join(dir, JOURNAL)) && Date.now() - (statOrNull(dir)?.mtimeMs || 0) > 60 * 60 * 1000) removeTreeForce(dir);
+    if (!fs.existsSync(path.join(dir, JOURNAL)) && Date.now() - (statOrNull(dir)?.mtimeMs || 0) > 60 * 60 * 1000) dropEntry(dir);
   }
 }
 
@@ -385,7 +398,7 @@ function undo({ userDataPath, appid, dryRun = false }) {
     const back = rollback(guard);
     return { ...result, rolledBack: true, restored: [], removed: [], rollbackSkipped: back ? back.skipped : [] };
   }
-  fs.rmSync(guard.dir, { recursive: true, force: true });
+  dropEntry(guard.dir);
   return result;
 }
 
@@ -445,7 +458,7 @@ function undoEntry(dir, entry, dryRun, { keepOnFailure = false } = {}) {
       /* not empty: something else lives there now */
     }
   }
-  removeTreeForce(dir);
+  dropEntry(dir);
   return result;
 }
 
