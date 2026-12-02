@@ -64,6 +64,18 @@ function isManualSource(source) {
 
 const RUNE_SAVE_DIR = /[\\/]steam[\\/]rune[\\/]\d+[\\/]?$/i;
 
+/*
+  GOW3rehooked's trophy records hold trophy ids only, and the port reads a missing one as nothing
+  earned, then writes it again: deleting them is its reset. Its saves and trophies.lock stay.
+*/
+const REHOOKED_SAVES = /[\\/]_rehooked_[\\/]saves[\\/]?$/i;
+const REHOOKED_JOURNAL = /[\\/]_rehooked_[\\/]saves[\\/]trophies\.pending\.d[\\/]?$/i;
+function rehookedAction(name, dir) {
+  if (REHOOKED_SAVES.test(dir)) return name === 'trophies.txt' || name === 'trophies.pending' ? ACTION.DELETE : null;
+  // The entries ps4RecompProgress.js reads (JOURNAL_ENTRY), and nothing else.
+  return REHOOKED_JOURNAL.test(dir) && /^(?:0|[1-9]\d?)$/.test(name) ? ACTION.DELETE : null;
+}
+
 // Returns the action needed to reset this file, or null if it's not part of the reset.
 // `fileName` is a base name in `dir`; the caller has already matched the folder to this game.
 function resetActionFor(fileName, source = '', dir = '') {
@@ -80,7 +92,7 @@ function resetActionFor(fileName, source = '', dir = '') {
     return null;
   }
   // A PS4 port's user folder also holds the game's own saves; its unlock logs are not reset from here.
-  if (label === SOURCE_LABEL.PS4_RECOMP) return null;
+  if (label === SOURCE_LABEL.PS4_RECOMP) return rehookedAction(name, String(dir || ''));
   // A PS3 port's gamedata/trophies holds its unlock files only, and a missing one reads as none.
   if (label === SOURCE_LABEL.PS3_RECOMP) return PS3_RECOMP_UNLOCKS.test(name) ? ACTION.DELETE : null;
   if (name === 'achievements.ini' && RUNE_SAVE_DIR.test(String(dir || ''))) return ACTION.RELOCK_INI;

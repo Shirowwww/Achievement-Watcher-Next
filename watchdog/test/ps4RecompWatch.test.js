@@ -253,6 +253,31 @@ test('a new session log of a native port is announced, the old ones stay silent'
   }
 });
 
+// GOW3rehooked (#249) writes trophies.txt.<pid>.tmp, then renames it over _rehooked_/saves/trophies.txt.
+test('a GOW3rehooked game is followed until its trophies.txt names a new trophy', async () => {
+  const root = path.join(temp, 'rehooked', 'God of War III');
+  fixture.makeGameDump(root);
+  fixture.write(path.join(root, 'trophy.key'), fixture.TEST_KEY);
+  fixture.write(path.join(root, 'eboot.bin'), 'elf');
+  fs.mkdirSync(path.join(root, '_rehooked_', 'settings'), { recursive: true });
+  writeDb([root]);
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const saves = path.join(root, '_rehooked_', 'saves');
+    fs.mkdirSync(saves, { recursive: true });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.writeFileSync(path.join(saves, 'trophies.txt.1234.tmp'), '2\n');
+    fs.renameSync(path.join(saves, 'trophies.txt.1234.tmp'), path.join(saves, 'trophies.txt'));
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the trophy written after start is announced');
+    assert.equal(ctx.sent[0].achievementDisplayName, 'Yharnam Sunrise');
+    assert.ok(Math.abs(ctx.sent[0].time - Date.now() / 1000) < 60, 'no time in the file: the time it was seen');
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('the source switch turns the watcher off', async () => {
   const root = makeBloodborne('off');
   writeDb([root]);

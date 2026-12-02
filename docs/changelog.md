@@ -18,6 +18,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **God of War III on GOW3rehooked shows its trophies (#249).** The port's trophy list joins the
+  library like SpartanPort's, with a notification as each trophy comes in. It keeps no unlock
+  times, so trophies show without a date. Resetting the game's trophies clears that list and leaves
+  your saves alone.
 - **RetroAchievements games show more of what the site knows.** Each achievement now carries its
   points, a Hardcore mark when you earned it in hardcore mode, and its type (Progression, Win
   condition, Missable), the last one also while it is still locked so you can see it before missing

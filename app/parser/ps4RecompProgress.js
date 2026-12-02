@@ -20,6 +20,12 @@ const FLAG_FILE = /^(CUSA\d{5})-user\d{1,3}\.bin$/i;
 const FLAG_BYTES = 16;
 const FLAGS_DAT = 'trophies.dat';
 const TROPHIES_JSON = 'trophies.json';
+// GOW3rehooked's trophy ids, and the two records it merges in when trophies.txt was locked (np_trophy.cpp).
+const ID_LIST = 'trophies.txt';
+const ID_LIST_PENDING = 'trophies.pending';
+const ID_LIST_JOURNAL = 'trophies.pending.d';
+const ID_TOKEN = /^\d{1,4}$/;
+const JOURNAL_ENTRY = /^(?:0|[1-9]\d?)$/;
 const MAX_PROGRESS_BYTES = 256 * 1024;
 const MAX_LISTED = 512;
 const MAX_TROPHY_ID = 9999;
@@ -28,7 +34,7 @@ const DEFAULT_SESSION_LOGS = 8;
 const SESSION_LOG = /^(?:last_run|game|(?:launcher-)?run[-_].+|[\w.-]*\d{4}[-_]?\d{2}[-_]?\d{2}[-_][\w.-]+)\.log$/i;
 const SESSION_FOLDER = /^\d{4}[-_]\d{2}[-_]\d{2}[-_][\w.-]+$/;
 const SERVER_LOG = /^server[-_]/i;
-const LOG_NAMES = /^(?:trophies\.log|last_run\.log|unlocked\.txt|trophy\d{2}\.txt|trophies\.dat|trophies\.json|.+\.log)$/i;
+const LOG_NAMES = /^(?:trophies\.log|last_run\.log|unlocked\.txt|trophy\d{2}\.txt|trophies\.dat|trophies\.json|trophies\.txt|trophies\.pending|.+\.log)$/i;
 
 function listing(dir) {
   try {
@@ -84,6 +90,21 @@ function parseTrophiesJson(text) {
     .map((entry) => ({ id: String(entry.id), time: unixSeconds(entry.unix) }));
 }
 
+// Whitespace-separated decimal ids; the port itself skips any other token.
+function parseIdList(text) {
+  return String(text || '')
+    .split(/\s+/)
+    .filter((token) => ID_TOKEN.test(token))
+    .map((token) => ({ id: String(Number(token)), time: 0 }));
+}
+
+// trophies.txt, trophies.pending and trophies.pending.d/<id>, all in the same id-list format.
+function idListFiles(dir) {
+  const journal = path.join(dir, ID_LIST_JOURNAL);
+  const entries = listing(journal).filter((entry) => entry.isFile() && JOURNAL_ENTRY.test(entry.name));
+  return [path.join(dir, ID_LIST), path.join(dir, ID_LIST_PENDING), ...entries.map((entry) => path.join(journal, entry.name))];
+}
+
 // The flag files of the game's title; a port naming its file after one region only is still read.
 function flagFiles(dir, titleId) {
   const files = listing(dir).filter((entry) => entry.isFile() && FLAG_FILE.test(entry.name));
@@ -107,6 +128,7 @@ function progressFiles(info) {
     }
     for (const file of flagFiles(path.join(dir, 'trophies'), info.titleId)) found.push({ file, kind: 'flags' });
     found.push({ file: path.join(dir, FLAGS_DAT), kind: 'flags' }, { file: path.join(dir, TROPHIES_JSON), kind: 'json' });
+    if (info.idLists) for (const file of idListFiles(dir)) found.push({ file, kind: 'ids' });
   }
   return found;
 }
@@ -128,6 +150,8 @@ function readSource(source, npcommid) {
     const unlocks = parseFlags(body);
     return { unlocks: unlocks || [], unstable: !unlocks, rejected: false };
   }
+  // Replaced whole by a rename, so never caught half written.
+  if (source.kind === 'ids') return { unlocks: parseIdList(body.toString('utf8')), unstable: false, rejected: false };
   if (source.kind === 'json') {
     const unlocks = parseTrophiesJson(body.toString('utf8'));
     return { unlocks: unlocks || [], unstable: !unlocks, rejected: false };
@@ -201,4 +225,4 @@ function isProgressName(name) {
   return LOG_NAMES.test(base) || SNAPSHOT_FILE.test(base) || FLAG_FILE.test(base);
 }
 
-module.exports = { parseSnapshot, parseFlags, parseTrophiesJson, readProgress, sessionLogs, isProgressName, mergeInto, modified };
+module.exports = { ID_LIST, parseSnapshot, parseFlags, parseTrophiesJson, parseIdList, readProgress, sessionLogs, isProgressName, mergeInto, modified };

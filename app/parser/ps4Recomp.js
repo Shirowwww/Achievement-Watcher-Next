@@ -73,6 +73,14 @@ const RECASTED_DUMPS = ['CUSA01073', 'CUSA01047'].flatMap((id) => [[id], ['..', 
 const RECASTED_PLATINUM = { id: '0', after: 46 };
 const RECASTED_PORT = { port: 'recasted', launcher: 'recasted-launcher.exe', settings: '', env: '', marker: '', recasted: true };
 
+/*
+  GOW3rehooked (github.com/cuesta4/GOW3rehooked, np_trophy.cpp): gow3.exe runs beside eboot.bin in the
+  dump and keeps _rehooked_/saves/trophies.txt there, one trophy id (0 = platinum) per line, no time,
+  replaced whole through a temp file. trophies.lock is only its file lock (ps4RecompProgress.js reads).
+*/
+const REHOOKED_DIR = '_rehooked_';
+const REHOOKED_PORT = { port: 'rehooked', launcher: 'gow3.exe', settings: '', env: '', marker: '', rehooked: true };
+
 // `env` is the prefix of the runner's <PREFIX>_GAME_DIR / _DATA_DIR / _USER_DIR variables.
 const PORTS = [
   { port: 'bloodborne', launcher: 'Bloodborne.exe', settings: 'bbport-launcher', env: 'BB', marker: 'bloodborne' },
@@ -228,6 +236,8 @@ function recastedPort(root) {
   return RECASTED_RUNTIMES.some(has) && RECASTED_MARKERS.some(has) ? RECASTED_PORT : null;
 }
 
+const rehookedPort = (root) => (isRealDirectory(path.join(root, REHOOKED_DIR)) && isRegularFile(path.join(root, 'eboot.bin')) ? REHOOKED_PORT : null);
+
 // The dump its launcher names (game_path), else the first one run.bat would take; the logs it reads besides trophies/.
 function recastedDirs(root) {
   const resolve = configResolver(root);
@@ -257,7 +267,7 @@ function launcherOnlyPort(root) {
 // The port a folder holding run.py is: by its own files, then its launcher's name, then the runner.
 function identifyPort(root) {
   if (!isRealDirectory(root)) return null;
-  const runtime = runtimePort(root) || recastedPort(root);
+  const runtime = runtimePort(root) || recastedPort(root) || rehookedPort(root);
   if (runtime) return runtime;
   if (!isRegularFile(path.join(root, RUNNER))) return launcherOnlyPort(root) || nativePort(root);
   const script = readText(path.join(root, RUNNER), MAX_SCRIPT_BYTES);
@@ -520,7 +530,8 @@ function gameTargets(install, dirs, identity, sets) {
   const id = npcommid || identity.titleId;
   if (!id) return [];
   const platinum = port.recasted ? { impliedPlatinum: RECASTED_PLATINUM } : {};
-  return [{ appid: appidOf(id), ...base, game: '', title: identity.title, slot, npcommid, exe, logs: RUNNER_LOGS.slice(), ...platinum }];
+  const idLists = port.rehooked ? { idLists: true } : {};
+  return [{ appid: appidOf(id), ...base, game: '', title: identity.title, slot, npcommid, exe, logs: RUNNER_LOGS.slice(), ...platinum, ...idLists }];
 }
 
 // One game per trophies.tsv the port wrote: its title folder is the user folder watched.
@@ -615,6 +626,7 @@ function installDirs(install) {
   if (install.port.packaged) return packagedDirs(install);
   if (install.port.native) return nativeDirs(install.root);
   if (install.port.recasted) return recastedDirs(install.root);
+  if (install.port.rehooked) return { gameDir: install.root, dataDir: path.join(install.root, REHOOKED_DIR), userDir: path.join(install.root, REHOOKED_DIR, 'saves') };
   const script = readText(path.join(install.root, RUNNER), MAX_SCRIPT_BYTES);
   const settings = launcherSettings(install.root, install.port);
   const dirs = resolveDirs(install.root, install.port, settings.values, script);
@@ -655,7 +667,7 @@ function discover(dir) {
 // When its unlock records last changed: the logs a target reads, in its user, log and port folders.
 function lastPlayed(target) {
   const dirs = [target.userDir, target.logDir, target.installRoot, ...listed(target.progressDirs)].filter(Boolean);
-  return Math.max(0, ...dirs.flatMap((dir) => LOG_FILES.map((name) => progress.modified(path.join(dir, name)))));
+  return Math.max(0, ...dirs.flatMap((dir) => [...LOG_FILES, progress.ID_LIST].map((name) => progress.modified(path.join(dir, name)))));
 }
 
 // Two copies of one port (an older version kept beside the new one, #226) are one game: the copy played last.
