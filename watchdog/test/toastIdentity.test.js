@@ -3,7 +3,27 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-const { resolveToastIdentity, requiresLocalImages, ACHIEVEMENT_WATCHER_AUMID } = require('../util/toastIdentity.js');
+const { resolveToastIdentity, requiresLocalImages, isRegistered, ACHIEVEMENT_WATCHER_AUMID } = require('../util/toastIdentity.js');
+
+// A portable copy has no Start menu shortcut: the registry key AW writes for itself must be enough,
+// without falling through to the shortcut scan or Get-StartApps.
+test('an id with an AppUserModelId registry key counts as registered', async () => {
+  const asked = [];
+  const registryDisplayName = async (aumid) => {
+    asked.push(aumid);
+    return 'AW Next';
+  };
+  assert.equal(await isRegistered(ACHIEVEMENT_WATCHER_AUMID, { registryDisplayName }), true);
+  assert.deepEqual(asked, [ACHIEVEMENT_WATCHER_AUMID]);
+});
+
+test('a registry read that fails does not count as registered by itself', { skip: process.platform !== 'win32' && 'Windows-only' }, async () => {
+  const registryDisplayName = async () => {
+    throw new Error('registry unavailable');
+  };
+  const unknownId = 'io.github.shirowwww.achievement.watcher.test-absent';
+  assert.equal(await isRegistered(unknownId, { registryDisplayName }), false);
+});
 
 // Off Windows there is no AppUserModelID to look up: the desktop notification service needs none,
 // so nothing is enumerated and nothing warns that toasts will be discarded.

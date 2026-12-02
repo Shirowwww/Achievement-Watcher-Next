@@ -52,6 +52,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Windows notifications carry AW Next's name again.** Without a Start menu shortcut (the portable
+  copy, or a shortcut someone deleted), notifications went out under Xbox Game Bar's name and icon.
+  AW Next now registers its own name and icon for them when it starts.
 - **"When you unlocked it" shows for games added by hand (#248).** A game added manually, or any
   game whose library entry is not its Steam id, never showed the rate an achievement had when you
   earned it. It does now, for every unlock AW Next has seen, today's included.

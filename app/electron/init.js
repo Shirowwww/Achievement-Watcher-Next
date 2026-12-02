@@ -3185,7 +3185,28 @@ function gamescope() {
   return gamescopeHost;
 }
 
+// Before the Watchdog picks its toast id, so a portable copy or a deleted shortcut still gets AW's
+// own name instead of Xbox Game Bar's. The icon sits beside the executable, outside app.asar. Dev
+// runs leave the installed app's key alone. The uninstaller removes it; a portable copy's stays,
+// which is harmless: it only names an id nothing else uses.
+let toastRegistrationChecked = false;
+function registerToastIdentity() {
+  if (toastRegistrationChecked || manifest.config.debug || process.platform !== 'win32') return;
+  toastRegistrationChecked = true;
+  try {
+    const result = require('../util/toastRegistration.js').ensureToastRegistration({
+      aumid: manifest.config.appid,
+      displayName: 'AW Next',
+      iconPath: path.join(watchdogDir(), 'notification', 'icon', 'icon.png'),
+    });
+    if (result === 'written') debug.log('[toast] registered the app id for notifications');
+  } catch (err) {
+    debug.warn(`[toast] could not register the app id: ${err && err.message}`);
+  }
+}
+
 function launchWatchdog() {
+  registerToastIdentity();
   // Must clearTimeout AND null the handle: scheduleMonitorRespawn() treats a non-null
   // monitorRespawnTimer as already pending and bails, so a stale handle would silently disable respawn.
   clearTimeout(monitorRespawnTimer);
@@ -3224,8 +3245,8 @@ function launchWatchdog() {
     // Where the bundled notification sounds live, so the Watchdog's Windows toasts play the
     // same sound files as the in-game overlay (user-imported sounds are under <userData>/sounds).
     AW_SOUNDS_DIR: path.join(__dirname, '../sounds'),
-    // Toasts should appear under AW's own identity, not a borrowed Xbox app id. Registered by the
-    // installer's shortcut; the Watchdog falls back to legacy ids when unregistered (dev runs).
+    // Toasts should appear under AW's own identity, not a borrowed Xbox app id. Registered by
+    // registerToastIdentity() or the installer's shortcut; the Watchdog falls back to legacy ids when unregistered.
     AW_AUMID: manifest.config.appid || '',
     // URI scheme a toast click activates. Empty when registration failed (or in a dev run), in
     // which case the Watchdog omits the activation instead of emitting one that goes nowhere.

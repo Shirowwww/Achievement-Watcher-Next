@@ -2,6 +2,7 @@
 
 const os = require('os');
 const startApps = require('./startApps.js');
+const { loadRegodit } = require('./regodit.js');
 
 // Desktop AppUserModelID declared by electron-builder.
 const ACHIEVEMENT_WATCHER_AUMID = 'io.github.shirowwww.achievement.watcher';
@@ -17,9 +18,17 @@ function registeredAumids() {
   return registeredAumidsPromise;
 }
 
-// A Start Menu shortcut carrying the id settles it without PowerShell; anything else (a packaged
-// app, a shortcut this reader cannot see into) still goes to Get-StartApps.
-async function isRegistered(aumid) {
+// The key the app writes for itself at startup (app/util/toastRegistration.js): Windows shows
+// toasts for an id whose key has a DisplayName, shortcut or not.
+async function registryDisplayName(aumid) {
+  const regedit = await loadRegodit();
+  return regedit.regQueryStringValue('HKCU', `Software\\Classes\\AppUserModelId\\${aumid}`, 'DisplayName');
+}
+
+// The registry key or a Start Menu shortcut carrying the id settles it without PowerShell; anything
+// else (a packaged app, a shortcut this reader cannot see into) still goes to Get-StartApps.
+async function isRegistered(aumid, { registryDisplayName: readName = registryDisplayName } = {}) {
+  if (await Promise.resolve(aumid).then(readName).catch(() => '')) return true;
   if (await startApps.hasShortcutAumid(aumid).catch(() => false)) return true;
   return startApps.hasAumid(aumid, await registeredAumids());
 }
@@ -69,7 +78,7 @@ async function resolveToastIdentity(options, { env = process.env, log } = {}) {
 
   debug.error(
     '[Toast] no registered AppUserModelID found - Windows will silently discard these toasts. ' +
-      'Fix: reinstall so the Start Menu shortcut is recreated, or set a registered app id in ' +
+      'Fix: restart AW Next so it registers its app id again, or set a registered app id in ' +
       'Settings > Notifications > Advanced. Overlay notifications are unaffected.'
   );
   const fallback = candidates[0] || { id: DEFAULT_TOAST_AUMID, why: 'built-in default' };
@@ -86,5 +95,6 @@ module.exports = {
   DEFAULT_TOAST_AUMID,
   toastIdentityCandidates,
   resolveToastIdentity,
+  isRegistered,
   requiresLocalImages,
 };
