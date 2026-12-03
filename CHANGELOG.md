@@ -62,6 +62,12 @@ renamed in 3.9.0 and the history is kept under one file.
   6" took the "Forza Horizon 2" folder) and stay listed as installed, while the game that really
   owned that folder could disappear from the filter. A game whose first load was slow also hid
   under the filter until a later scan; it now shows as installed from the start when it is.
+- **Achievement Watcher Next no longer lists itself, and install folders get proper names (#252).**
+  AW's own folder carries the Uplay emulator files it ships, so it showed up as a Ubisoft game; it
+  is now never taken for one. A Microsoft Store install in a folder called Content takes the name
+  its package declares (or the folder above), and folders named like scene releases
+  (`Thief.VR.Legacy.of.Shadow-GoldBerg`, `Undisputed-InsaneRamZes`) lose their dots, group tag and
+  version, so the cover lookup can find them.
 - **Two games that start an executable of the same name no longer get mixed up (#250).** Many RPG
   Maker and NW.js games all run a `Game.exe`: playing one could count its play time, its "now
   playing" notice and its overlay against another game in the library. A game whose install folder

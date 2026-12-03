@@ -1,6 +1,7 @@
 'use strict';
 
 const { crc32 } = require('../util/crc32.js');
+const gameFolderName = require('./gameFolderName.js');
 const { toolCacheDir } = require('../util/toolCaches.js');
 const path = require('path');
 const fs = require('fs');
@@ -1944,9 +1945,9 @@ function isNamedAfter(dir, exeName) {
 }
 
 // Prefer product metadata, then the folder name, then the executable name.
-function unconfiguredDisplayName(folderName, exeName, productName) {
+function unconfiguredDisplayName(folderName, exeName, productName, dir) {
   if (productName && !TOOL_PRODUCT_NAME.test(productName)) return productName;
-  return /^[0-9]+$/.test(folderName) || folderName.length < 3 ? exeDetect.exeBaseName(exeName) : folderName;
+  return /^[0-9]+$/.test(folderName) || folderName.length < 3 ? exeDetect.exeBaseName(exeName) : dir ? gameFolderName.folderDisplayName(dir) : gameFolderName.cleanReleaseName(folderName);
 }
 
 // Is this folder a collection root rather than a game folder - does it merely CONTAIN other games'
@@ -2107,6 +2108,7 @@ function endRecord(handle) {
 
 function isKnownNonGameToolInstall(gameDir) {
   if (!gameDir) return false;
+  if (gameFolderName.isOwnInstall(gameDir)) return true; // AW's own folder ships emulator files and is never a game
   const base = path.basename(gameDir).toLowerCase().replace(/[^a-z0-9]/g, '');
   if (['dolphin', 'dolphinx64', 'dolphinx86', 'dolphinmpn', 'dolphinemulator'].includes(base)) return true;
   const entries = dirCache.readdir(gameDir); // null for an unreadable folder - let the normal scanner decide
@@ -2246,7 +2248,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
       if (!appid && g.gameDir) {
         try {
           const resolved = await resolveUnconfiguredSteamAppid({
-            name: path.basename(g.gameDir),
+            name: gameFolderName.folderDisplayName(g.gameDir),
             data: {
               gameDir: g.gameDir,
               exe: detectedExe && detectedExe.full,
@@ -2273,7 +2275,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
             byAppid.set(id, true);
             additions.push({
               appid: id,
-              name: path.basename(g.gameDir),
+              name: gameFolderName.folderDisplayName(g.gameDir),
               source: 'Unconfigured',
               data: {
                 type: 'unconfigured',
@@ -2513,7 +2515,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
       ? rawProductName
       : '';
     const folderName = path.basename(dir);
-    const name = unconfiguredDisplayName(folderName, exe.name, productName && productName.trim().length >= 3 ? productName.trim() : '');
+    const name = unconfiguredDisplayName(folderName, exe.name, productName && productName.trim().length >= 3 ? productName.trim() : '', dir);
     // A crack loader states the Steam AppID it emulates in its own config (ALI213.ini and Hoodlum/
     // CODEX-style inis carry "AppID = <n>"), so it is not an unidentified install.
     const id = declaredEmulatorAppid(dir, entries) || unrealDeclaredAppid(dir) || 'local-' + (crc32(path.resolve(dir).toLowerCase()) >>> 0).toString(16);

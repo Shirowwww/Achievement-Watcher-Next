@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 const { mapLimit } = require('../util/onboardingDetect.js');
+const { readStoreDisplayName } = require('./gameFolderName.js');
 // Session, API, snapshot and cache-file pieces shared with the Watchdog's live polling.
 const {
   XBOX_PC_CLIENT_ID,
@@ -164,7 +165,7 @@ function parseMicrosoftGameConfig(configPath) {
   const executable = pick(['executable', 'Executable']);
   return {
     titleId: titleIdHex ? normalizeTitleId(titleIdHex) : '',
-    title: firstNonEmpty(pick(['name', 'Name']), path.basename(path.dirname(configPath))),
+    title: firstNonEmpty(pick(['name', 'Name']), readStoreDisplayName(path.dirname(configPath)), path.basename(path.dirname(configPath))),
     installLocation: path.dirname(configPath),
     executable,
     packageFamilyName,
