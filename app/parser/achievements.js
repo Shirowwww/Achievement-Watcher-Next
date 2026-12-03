@@ -1034,6 +1034,34 @@ module.exports.backgroundWorkPending = () => _emuFixInFlight.size > 0 || _steamD
 // A library entry for a game whose metadata lookup failed or timed out. Discovery found real
 // achievement data on disk; the Steam lookup only decorates it, so a failed lookup must never remove
 // it. `provisional` marks it "known to exist, not yet described" and is never cached.
+// A port found in its own game folder: discovery read that folder, so it is the install.
+function portInstallRoot(data) {
+  return data && data.type === recompPorts.TYPE && data.root ? data.root : '';
+}
+
+// Install proof the discovery record carries without any exe detection.
+function recordClaimsInstall(appid) {
+  const data = (appid && appid.data) || {};
+  if (data.installed === true || data.trustedInstalled) return true;
+  if (portInstallRoot(data) && fs.existsSync(data.root)) return true;
+  if (data.type === 'uplay') return uplay.isInstalled(appid.appid);
+  if ((data.type === 'ubisoftOfficial' || data.type === 'runeUplay') && data.uplayId) return uplay.isInstalled(data.uplayId);
+  return false;
+}
+
+// The full load's rule, from disk alone, for a game whose load did not finish: under "installed
+// only" a slow first load must not hide a new game until a later scan (#252).
+function provisionalInstalled(appid, name) {
+  const record = appid.data || {};
+  let hasResolvedExe = !!(record.exe && fs.existsSync(record.exe));
+  try {
+    if (!hasResolvedExe && record.gameDir) hasResolvedExe = !!exeDetect.detect(record.gameDir, name || '');
+  } catch {
+    /* an unreadable folder is no proof */
+  }
+  return installState.isInstalled({ dataType: record.type, hasResolvedExe, trustedInstalled: recordClaimsInstall(appid) });
+}
+
 function buildProvisionalGame(appid, lang) {
   if (!appid || !appid.appid) return null;
   const id = String(appid.appid);
@@ -1083,6 +1111,7 @@ function buildProvisionalGame(appid, lang) {
     source: appid.source || '',
     gameDir: gameDir || undefined,
     dataPath: dataPath || undefined,
+    installed: provisionalInstalled(appid, name),
     provisional: true,
     provisionalAt: unresolvedSince != null ? unresolvedSince : Date.now(),
     provisionalDefinitive: unresolvedSince != null,
@@ -4148,7 +4177,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     // re-browse to a path the app already found during discover().
     // Prefer the folder found by the Goldberg scan; fall back to a name-based folder match so
     // non-Goldberg installs (GOG/standalone, bare cracks) also get an install dir.
-    let resolvedGameDir = appid.data && appid.data.gameDir ? appid.data.gameDir : null;    // A RetroAchievements game is a ROM played in an emulator: a PC folder matching its title is
+    let resolvedGameDir = (appid.data && (appid.data.gameDir || portInstallRoot(appid.data))) || null;    // A RetroAchievements game is a ROM played in an emulator: a PC folder matching its title is
     // some other game.
     if (!resolvedGameDir && game.name && dataType !== 'retroAchievements' && dataType !== 'psnLibrary') resolvedGameDir = await resolveGameDirByName(game.name);
     if (resolvedGameDir) game.gameDir = resolvedGameDir;
@@ -4872,6 +4901,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
           const gameDirKey = path.resolve(resolvedGameDir).toLowerCase();
           if (_seededGameDirs.has(gameDirKey) && !configured) {
             debug.log(`[${appid.appid}] playtime auto-seed skipped: install folder already has a detected executable`);
+            // Another game seeded this folder first; that decides the watch, not whether this one is installed (#252).
+            hasResolvedExe = !!(resolvedExe || resolvedExeHint);
             seeded = true;
           } else {
             const emu = resolvedEmu || detectEmulatorCached(resolvedGameDir);
@@ -5150,11 +5181,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     game.installed = installState.isInstalled({
       dataType,
       hasResolvedExe,
-      trustedInstalled:
-        (appid.data && appid.data.installed === true) ||
-        !!(appid.data && appid.data.trustedInstalled) ||
-        (dataType === 'uplay' ? uplay.isInstalled(appid.appid) : false) ||
-        ((dataType === 'ubisoftOfficial' || dataType === 'runeUplay') && appid.data && appid.data.uplayId ? uplay.isInstalled(appid.data.uplayId) : false),
+      trustedInstalled: recordClaimsInstall(appid),
     });
 
     // The renderer never receives appid.data, but it needs to know an entry came from the legitimate

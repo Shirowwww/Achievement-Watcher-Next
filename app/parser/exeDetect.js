@@ -527,11 +527,19 @@ const FOLDER_MATCH_THRESHOLD = 0.6;
 // Pick the folder whose name best matches gameName, or null if none clears the threshold.
 // folders: [{ dir, name }]. Used to resolve an install dir for non-Goldberg games (GOG/standalone)
 // so exe detection can run for them too.
+// Every number in the game's name must be in the folder's: "Forza Horizon 6" is neither the
+// "Forza Horizon" folder nor "Forza Horizon 2", whose installs a sequel would otherwise borrow (#252).
+function numbersAgree(gameName, folderName) {
+  const folderNumbers = new Set(String(folderName || '').match(/\d+/g) || []);
+  return (String(gameName || '').match(/\d+/g) || []).every((n) => folderNumbers.has(n));
+}
+
 function bestFolderMatch(gameName, folders) {
   if (!gameName || !Array.isArray(folders)) return null;
   let bestDir = null;
   let bestScore = -1;
   for (const f of folders) {
+    if (!numbersAgree(gameName, f.name)) continue;
     const s = nameSimilarity(gameName, f.name);
     if (s >= FOLDER_MATCH_THRESHOLD && s > bestScore) {
       bestScore = s;

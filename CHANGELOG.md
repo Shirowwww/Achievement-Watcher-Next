@@ -57,6 +57,11 @@ renamed in 3.9.0 and the history is kept under one file.
   could not be fetched at once, so it looked missing. A recompiled port now shows under its own name
   until its list loads, and a failed request for its pictures or marketplace name no longer costs
   the game its list.
+- **"Show only installed games" is right both ways again (#252).** An uninstalled game whose saves
+  were still on disk could borrow the install folder of another game of its series ("Forza Horizon
+  6" took the "Forza Horizon 2" folder) and stay listed as installed, while the game that really
+  owned that folder could disappear from the filter. A game whose first load was slow also hid
+  under the filter until a later scan; it now shows as installed from the start when it is.
 - **Two games that start an executable of the same name no longer get mixed up (#250).** Many RPG
   Maker and NW.js games all run a `Game.exe`: playing one could count its play time, its "now
   playing" notice and its overlay against another game in the library. A game whose install folder
