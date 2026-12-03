@@ -9,6 +9,7 @@
   "installedOnly": "Alleen geïnstalleerde games tonen",
   "refreshLibrary": "Bibliotheek vernieuwen (F5)",
   "sort": {
+    "oneList": "Eén lijst",
     "tooltip": {
       "alpha": "Naam: A → Z",
       "percent": "Voortgang",

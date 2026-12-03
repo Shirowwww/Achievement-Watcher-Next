@@ -9,6 +9,7 @@
   "installedOnly": "Tampilkan hanya game yang terpasang",
   "refreshLibrary": "Segarkan perpustakaan (F5)",
   "sort": {
+    "oneList": "Satu daftar",
     "tooltip": {
       "alpha": "Nama: A → Z",
       "percent": "Progres",

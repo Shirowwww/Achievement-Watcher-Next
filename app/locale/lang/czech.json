@@ -9,6 +9,7 @@
   "installedOnly": "Zobrazit pouze nainstalované hry",
   "refreshLibrary": "Obnovit knihovnu (F5)",
   "sort": {
+    "oneList": "Jeden seznam",
     "tooltip": {
       "alpha": "Název: A → Z",
       "percent": "Postup",

@@ -9,6 +9,7 @@
   "installedOnly": "Vis bare installerte spill",
   "refreshLibrary": "Oppdater biblioteket (F5)",
   "sort": {
+    "oneList": "Én liste",
     "tooltip": {
       "alpha": "Navn: A → Å",
       "percent": "Fremgang",

@@ -9,6 +9,7 @@
   "installedOnly": "僅顯示已安裝的遊戲",
   "refreshLibrary": "重新整理收藏庫 (F5)",
   "sort": {
+    "oneList": "合併清單",
     "tooltip": {
       "alpha": "名稱：A → Z",
       "percent": "進度",

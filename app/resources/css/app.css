@@ -3210,6 +3210,49 @@ body.is-resizing #game-list {
   transform: scale(0.94);
 }
 
+/* A view switch, not a sort: drawn like the sort buttons, set apart from them by a thin rule. */
+.achievement-list > .header .sort-ach .one-list-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 28px;
+  min-width: 40px;
+  margin: 0 7px 0 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  background: transparent;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.achievement-list > .header .sort-ach .one-list-toggle::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: -5px;
+  width: 1px;
+  background: color-mix(in srgb, var(--border) 22%, transparent);
+}
+.achievement-list > .header .sort-ach .one-list-toggle:hover {
+  color: var(--text);
+}
+.achievement-list > .header .sort-ach .one-list-toggle:active {
+  transform: scale(0.94);
+}
+.achievement-list > .header .sort-ach .one-list-toggle.active {
+  color: var(--text);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 42%, transparent),
+    color-mix(in srgb, var(--accent) 26%, transparent)
+  );
+  box-shadow: 0 2px 6px rgba(0, 0, 0, calc(0.25 * var(--shadow-scale)));
+}
+
 .achievement {
   display: grid;
   grid-template-columns: 66px minmax(360px, 1fr) 230px;
@@ -3321,7 +3364,11 @@ body.is-resizing #game-list {
 #achievement .wrapper > .header[data-system='playstation'] ~ .achievements #lock .achievement .icon,
 #achievement .wrapper > .header[data-system='uplay'] ~ .achievements #lock .achievement .icon,
 #lock .achievement .icon.grey-when-locked,
-#lock .achievement.psn-platinum .icon {
+#lock .achievement.psn-platinum .icon,
+#achievement .wrapper > .header[data-system='playstation'] ~ .achievements #unlock.one-list .achievement[data-achieved='0'] .icon,
+#achievement .wrapper > .header[data-system='uplay'] ~ .achievements #unlock.one-list .achievement[data-achieved='0'] .icon,
+#unlock.one-list .achievement[data-achieved='0'] .icon.grey-when-locked,
+#unlock.one-list .achievement.psn-platinum[data-achieved='0'] .icon {
   filter: grayscale(100);
 }
 
@@ -7177,8 +7224,23 @@ body.is-resizing #game-list {
   display: none;
 }
 /* Beats the inline display jQuery's show() leaves on #unlock. */
-#achievement .achievements .achievement-list.filter-excluded {
+#achievement .achievements .achievement-list.filter-excluded,
+#achievement .achievements .achievement-list.merged-away {
   display: none !important;
+}
+
+/* One list (ui/sort.js): #unlock holds the locked rows too, drawn as the Locked section draws them. */
+#unlock.one-list > .header .title > i {
+  color: var(--text-muted);
+}
+#unlock.one-list > .header .title:after {
+  content: '(' attr(data-count) ' / ' attr(data-total) ')';
+}
+#unlock.one-list .achievement[data-achieved='0'] .progressBar:not([data-max='0']) {
+  display: block !important;
+}
+#unlock.one-list .achievement[data-achieved='0'] .stats .time {
+  display: none;
 }
 
 /* The overlay's filter pills, drawn like the sort buttons of the lists below. */

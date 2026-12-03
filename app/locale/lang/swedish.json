@@ -9,6 +9,7 @@
   "installedOnly": "Visa bara installerade spel",
   "refreshLibrary": "Uppdatera biblioteket (F5)",
   "sort": {
+    "oneList": "En lista",
     "tooltip": {
       "alpha": "Namn: A → Ö",
       "percent": "Framsteg",

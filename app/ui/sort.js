@@ -179,8 +179,13 @@ function sort(elem, option = {}) {
   elem.append(li);
 }
 
+// One-list mode (below) shows both sections in #unlock; that merged list keeps its own sort and folds.
+function sectionId(root) {
+  return root.hasClass('one-list') ? 'onelist' : root.attr('id');
+}
+
 function achievementStorageKey(root, part) {
-  return 'sortAch_' + root.attr('id') + '_' + part;
+  return 'sortAch_' + sectionId(root) + '_' + part;
 }
 
 // The folded sections stay in localStorage (util/foldState.js), so they are still folded after a restart.
@@ -216,7 +221,7 @@ window.awFoldState = { has: (key) => foldedGroups.has(key), set: setFolded, list
 function foldKey(root, at) {
   const head = (window.achievementGroupHeads || [])[Number(at)];
   const group = head && typeof head.key === 'string' ? head.key : at;
-  return foldState.groupKey($('#achievement .wrapper > .header').attr('data-appid'), root.attr('id'), group);
+  return foldState.groupKey($('#achievement .wrapper > .header').attr('data-appid'), sectionId(root), group);
 }
 
 // The rows a section holds; pinned rows sit above every section and never fold.
@@ -270,6 +275,8 @@ function paintAchievementGroupHeads(root) {
   });
 }
 
+const hasAchievement = (row) => $(row).children('.achievement[data-index]').length > 0;
+
 const groupOfRow = (row) => {
   const at = Number($(row).find('.achievement').attr('data-group'));
   return Number.isFinite(at) ? at : -1;
@@ -308,36 +315,35 @@ function achievementFromRow(row) {
   };
 }
 
+// A row with what comparePageRows reads. A PlayStation platinum (data-index -1) sorts like any row and
+// only leads an unsorted list; with DLC groups it takes the base game's group (app.js).
+function pageRowFromRow(row) {
+  const achievement = $(row).children('.achievement');
+  return {
+    ...achievementFromRow(row),
+    pinned: achievement.attr('data-pinned') === '1',
+    removed: achievement.hasClass('removed'),
+    group: groupOfRow(row),
+    index: Number(achievement.attr('data-index')),
+  };
+}
+
 function applyAchievementSort(root, mode, direction) {
   const elem = root.children('ul');
   elem.children('li.ach-group-head').remove();
   const li = elem.children("li:not('#hidden-disclaimer')");
+  // A notice row (no achievement) stays above the rows, in its place.
+  const notices = li.filter((_, row) => !hasAchievement(row));
   const sortState = achievementSortState(mode, direction);
-  const order = mode ? achievementOrder() : null;
+  const order = achievementOrder();
   const rows = new Map();
-  if (order) li.each((_, row) => rows.set(row, achievementFromRow(row)));
+  const sorted = li.not(notices).get();
+  sorted.forEach((row) => rows.set(row, pageRowFromRow(row)));
+  // Same rule as the overlay: a row without rarity or date (a locked platinum) goes last.
+  sorted.sort((a, b) => order.comparePageRows(rows.get(a), rows.get(b), sortState, (row) => row.displayName));
 
-  li.detach().sort(function (a, b) {
-    // Pinned rows stay on top whatever the sort.
-    const pinnedFirst = Number($(b).find('.achievement').attr('data-pinned') === '1') - Number($(a).find('.achievement').attr('data-pinned') === '1');
-    if (pinnedFirst !== 0) return pinnedFirst;
-    // An achievement Steam no longer lists stays below every section whatever the sort.
-    const removedLast = Number($(a).find('.achievement').hasClass('removed')) - Number($(b).find('.achievement').hasClass('removed'));
-    if (removedLast !== 0) return removedLast;
-    // Then each group keeps its own section, sorted within it.
-    const byGroup = groupOfRow(a) - groupOfRow(b);
-    if (byGroup !== 0) return byGroup;
-    // A PlayStation platinum sorts like any row; only an unsorted list keeps it first (data-index -1).
-    // With sections it takes the base game's group (app.js), so it sorts with the base rows.
-    // Same rule as the overlay: a row without rarity or date (a locked platinum) goes last.
-    if (order) {
-      const result = order.compareAchievements(rows.get(a), rows.get(b), sortState, (row) => row.displayName);
-      if (result !== 0) return result;
-    }
-    return $(a).find('.achievement').data('index') - $(b).find('.achievement').data('index');
-  });
-
-  elem.prepend(li);
+  li.detach();
+  elem.prepend(notices, sorted);
   paintAchievementGroupHeads(root);
   paintAchievementFilter(root);
   // Rows moved, so the rare halos that were running are no longer the ones on screen.
@@ -351,29 +357,72 @@ function applyAchievementSort(root, mode, direction) {
   nameIdleAchievementSorts(root);
 }
 
-function restoreAchievementSort(root) {
+// `reorder` puts an unsorted list back in its own order after rows moved between the sections.
+function restoreAchievementSort(root, reorder = false) {
   const modeKey = achievementStorageKey(root, 'mode');
   const directionKey = achievementStorageKey(root, 'direction');
   let mode = localStorage[modeKey];
   let direction = localStorage[directionKey];
   // Preserve the previous version's sole achievement preference on first run after the update.
-  if (!mode && root.attr('id') === 'unlock' && localStorage.sortAchByTime === 'true') {
+  if (!mode && sectionId(root) === 'unlock' && localStorage.sortAchByTime === 'true') {
     mode = 'time';
     direction = 'desc';
     localStorage[modeKey] = mode;
     localStorage[directionKey] = direction;
   }
   if (ACHIEVEMENT_SORT_MODES.includes(mode) && ['asc', 'desc'].includes(direction)) applyAchievementSort(root, mode, direction);
-  else if ((window.achievementGroupHeads || []).length) applyAchievementSort(root, null, 'asc');
+  else if (reorder || (window.achievementGroupHeads || []).length) applyAchievementSort(root, null, 'asc');
   else {
     nameIdleAchievementSorts(root);
     paintAchievementFilter(root);
   }
 }
 
+/*
+  One list: the locked rows move into #unlock and sort with the unlocked ones under the merged list's
+  own key, so locked rows keep their markup and the page's handlers see the same rows. Off, they move
+  back. Kept across games and restarts, like the sorts.
+*/
+const ONE_LIST_KEY = 'achievementOneList';
+
+function oneListEnabled() {
+  return localStorage[ONE_LIST_KEY] === 'true';
+}
+
+// Returns true when rows moved or the layout changed, so both lists are put back in order.
+function layOutAchievementSections() {
+  const on = oneListEnabled();
+  const unlocked = $('#unlock');
+  const locked = $('#lock');
+  const wasOn = unlocked.hasClass('one-list');
+  let moved = $();
+  if (on) {
+    locked.children('ul').children('li.ach-group-head').remove();
+    moved = locked.children('ul').children('li').filter((_, row) => hasAchievement(row));
+    moved.appendTo(unlocked.children('ul'));
+  } else if (wasOn) {
+    moved = unlocked.children('ul').children('li').filter((_, row) => $(row).children('.achievement[data-achieved="0"]').length > 0);
+    moved.appendTo(locked.children('ul'));
+  }
+  unlocked.toggleClass('one-list', on);
+  unlocked.find('.header .title > i').first().toggleClass('fa-unlock', !on).toggleClass('fa-list', on);
+  const label = unlocked.data(on ? 'lang-all' : 'lang-unlocked');
+  if (label) unlocked.find('.header .title > span').first().text(label);
+  // A game without achievements keeps its notice in #lock.
+  locked.toggleClass('merged-away', on && locked.children('ul').children('li').length === 0);
+  $('#unlock .one-list-toggle').toggleClass('active', on).attr('aria-pressed', String(on));
+  return moved.length > 0 || wasOn !== on;
+}
+
+function setOneList(on) {
+  localStorage[ONE_LIST_KEY] = String(Boolean(on));
+  window.restoreAchievementSorts();
+}
+
 window.restoreAchievementSorts = function () {
+  const reorder = layOutAchievementSections();
   $('.achievement-list').each(function () {
-    restoreAchievementSort($(this));
+    restoreAchievementSort($(this), reorder);
   });
 };
 
@@ -399,9 +448,11 @@ let achievementFilter = 'all';
 function paintAchievementFilter(root) {
   const order = achievementOrder();
   const unlockedSection = root.attr('id') === 'unlock';
-  const excluded = achievementFilter === 'all' ? false : unlockedSection ? achievementFilter !== 'unlocked' : achievementFilter === 'unlocked';
+  let excluded = achievementFilter !== 'all' && (unlockedSection ? achievementFilter !== 'unlocked' : achievementFilter === 'unlocked');
+  // The merged list holds both states, so only its rows are filtered.
+  if (root.hasClass('one-list')) excluded = false;
   root.toggleClass('filter-excluded', excluded);
-  const rows = root.children('ul').children('li').filter((_, row) => $(row).children('.achievement[data-index]').length > 0);
+  const rows = root.children('ul').children('li').filter((_, row) => hasAchievement(row));
   rows.each((_, row) => {
     const hidden = Boolean(order) && !excluded && !order.matchesFilter(achievementFromRow(row), achievementFilter);
     $(row).toggleClass('filter-hidden', hidden);
@@ -550,6 +601,9 @@ window.setHideStale = setHideStale;
     $('#achievement-filters .filter-pill').on('click', function () {
       setAchievementFilter(this.dataset.filter);
     });
+
+    layOutAchievementSections();
+    $('#unlock .one-list-toggle').on('click', () => setOneList(!oneListEnabled()));
 
     $(document).on('click', '.achievement-list .ach-group-toggle', function () {
       toggleAchievementGroup($(this).closest('li.ach-group-head'));

@@ -9,6 +9,7 @@
   "installedOnly": "Csak a telepített játékok megjelenítése",
   "refreshLibrary": "Könyvtár frissítése (F5)",
   "sort": {
+    "oneList": "Egy lista",
     "tooltip": {
       "alpha": "Név: A → Z",
       "percent": "Haladás",

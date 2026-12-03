@@ -9,6 +9,7 @@
   "installedOnly": "Chỉ hiện trò chơi đã cài đặt",
   "refreshLibrary": "Làm mới thư viện (F5)",
   "sort": {
+    "oneList": "Một danh sách",
     "tooltip": {
       "alpha": "Tên: A → Z",
       "percent": "Tiến độ",

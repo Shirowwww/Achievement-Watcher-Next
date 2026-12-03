@@ -70,3 +70,36 @@ test('compareAchievements is the sort without pins, and an empty state keeps the
   assert.ok(ui.compareAchievements(b, a, { achievement: 1 }) < 0, 'default title reads displayName');
   assert.deepEqual(names(ui.sortAchievements(fixture, {})), names(fixture));
 });
+
+// The game page's one-list mode orders unlocked and locked rows together with this comparator.
+const pageRows = [
+  { name: 'done-common', group: -1, index: 0, Achieved: true, UnlockTime: 300, rarityPercent: 80, displayName: 'Beta' },
+  { name: 'locked-rare', group: -1, index: 1, Achieved: false, rarityPercent: 1, displayName: 'Omega' },
+  { name: 'done-rare', group: -1, index: 2, Achieved: true, UnlockTime: 100, rarityPercent: 5, displayName: 'alpha' },
+  { name: 'locked-common', group: -1, index: 3, Achieved: false, rarityPercent: 60, displayName: 'Delta' },
+  { name: 'pinned', group: -1, index: 4, Achieved: false, rarityPercent: 90, pinned: true, displayName: 'Pinned' },
+  { name: 'removed-rare', group: -1, index: 5, Achieved: true, rarityPercent: 0.1, removed: true, displayName: 'Gone' },
+];
+const pageOrder = (rows, state) => names(rows.slice().sort((a, b) => ui.comparePageRows(a, b, state)));
+
+test('one list mixes unlocked and locked rows by rarity, pins first and removed rows last', () => {
+  assert.deepEqual(pageOrder(pageRows, { rarity: 1 }), ['pinned', 'locked-rare', 'done-rare', 'locked-common', 'done-common', 'removed-rare']);
+  assert.deepEqual(pageOrder(pageRows, { rarity: -1 }), ['pinned', 'done-common', 'locked-common', 'done-rare', 'locked-rare', 'removed-rare']);
+});
+
+test('one list by name or date, and the list order without a sort', () => {
+  assert.deepEqual(pageOrder(pageRows, { achievement: 1 }), ['pinned', 'done-rare', 'done-common', 'locked-common', 'locked-rare', 'removed-rare']);
+  // Locked rows have no date and go after every unlocked one, in list order.
+  assert.deepEqual(pageOrder(pageRows, { time: -1 }), ['pinned', 'done-common', 'done-rare', 'locked-rare', 'locked-common', 'removed-rare']);
+  assert.deepEqual(pageOrder(pageRows, {}), ['pinned', 'done-common', 'locked-rare', 'done-rare', 'locked-common', 'removed-rare']);
+});
+
+test('one list keeps each DLC group whole, both states sorted inside it', () => {
+  const rows = [
+    { name: 'dlc-done', group: 1, index: 0, Achieved: true, rarityPercent: 2 },
+    { name: 'base-locked', group: 0, index: 1, Achieved: false, rarityPercent: 50 },
+    { name: 'dlc-locked', group: 1, index: 2, Achieved: false, rarityPercent: 1 },
+    { name: 'base-done', group: 0, index: 3, Achieved: true, rarityPercent: 10 },
+  ];
+  assert.deepEqual(pageOrder(rows, { rarity: 1 }), ['base-done', 'base-locked', 'dlc-locked', 'dlc-done']);
+});

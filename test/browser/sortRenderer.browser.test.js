@@ -24,7 +24,7 @@ function buildHarness() {
     <div id="sort-box"><button class="sort alpha"></button><button class="sort percentage"></button><button class="sort time"></button><button class="sort played"></button><button class="installed-filter"></button></div>
     <div id="game-list"><ul id="games"></ul><div class="isEmpty"></div></div>
     <div id="achievement-filters"><button type="button" class="filter-pill active" data-filter="all" aria-pressed="true"></button><button type="button" class="filter-pill" data-filter="unlocked" aria-pressed="false"></button><button type="button" class="filter-pill" data-filter="locked" aria-pressed="false"></button><button type="button" class="filter-pill" data-filter="progress" aria-pressed="false"></button></div>
-    <div id="unlock" class="achievement-list"><div class="header"><span class="sort-ach"><div class="percentage sort" role="button"></div><div class="time sort" role="button"></div></span></div><ul><li><div class="achievement" data-index="0"><div class="stats"><span class="time" data-time="1"></span></div></div></li></ul></div>
+    <div id="unlock" class="achievement-list"><div class="header"><span class="title"><i class="fas fa-unlock"></i> <span></span></span><span class="sort-ach"><button type="button" class="one-list-toggle" aria-pressed="false"></button><div class="percentage sort" role="button"></div><div class="time sort" role="button"></div></span></div><ul><li><div class="achievement" data-index="0"><div class="stats"><span class="time" data-time="1"></span></div></div></li></ul></div>
     <div id="lock" class="achievement-list"><div class="header"><span class="sort-ach"><div class="alpha sort" role="button"></div><div class="percentage sort" role="button"></div></span></div><ul></ul></div>
     <script>${jquery}</script>
     ${helpers}
@@ -36,7 +36,7 @@ function buildHarness() {
         (row.group === undefined ? '' : ' data-group="' + row.group + '"') + ' data-pinned="' + (row.pinned ? 1 : 0) + '">' +
         '<div class="content"><div class="title">' + row.title + '</div>' +
         '<div class="progressBar" data-current="' + (row.current || 0) + '" data-max="' + (row.max || 0) + '"></div></div>' +
-        '<div class="stats"><div class="community"><span class="data"></span></div></div></div></li>';
+        '<div class="stats"><div class="community"><span class="data"' + (row.percent === undefined ? '' : ' data-percent="' + row.percent + '"') + '></span></div></div></div></li>';
       ${sortScript}
       window.sortFixture = [
         { id: 'a', appid: 10, installed: 1, title: 'Beta', lastplayed: 10, time: 5, percent: 20 },
@@ -413,6 +413,94 @@ test('the filter pills hide sections and rows like the overlay filters', { concu
       assert.equal(result.progress.unlockOut, true);
       assert.deepEqual(result.progressAfterRebuild.lockRows, result.progress.lockRows, 'a rebuilt list keeps the filter');
       assert.deepEqual(result.reset, result.all);
+    } finally {
+      fs.rmSync(harnessDir, { recursive: true, force: true });
+    }
+  });
+});
+
+// One list: the locked rows join the unlocked ones in #unlock, under the merged list's own sort.
+test('one list merges both sections, sorts them together, filters and restores', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ach-one-list-harness-'));
+    const harness = path.join(harnessDir, 'ach-one-list.html');
+    fs.writeFileSync(harness, buildHarness());
+
+    try {
+      const page = await context.newPage();
+      await page.goto(pathToFileURL(harness).href);
+      const result = await page.evaluate(() => {
+        localStorage.clear();
+        window.achievementGroupHeads = [];
+        // What app.js does on every build: both lists emptied and refilled, then the sorts restored.
+        const build = () => {
+          $('#unlock > ul').html(
+            [
+              { id: 'u-common', index: 0, achieved: true, title: 'Common', percent: 40 },
+              { id: 'u-rare', index: 2, achieved: true, title: 'Rare', percent: 5 },
+            ]
+              .map(window.achievementRow)
+              .join('')
+          );
+          $('#lock > ul').html(
+            [
+              { id: 'l-pinned', index: 4, title: 'Pinned', percent: 90, pinned: true },
+              { id: 'l-rarest', index: 1, title: 'Rarest', percent: 2 },
+              { id: 'l-counter', index: 3, title: 'Counter', percent: 50, current: 3, max: 10 },
+            ]
+              .map(window.achievementRow)
+              .join('')
+          );
+          window.restoreAchievementSorts();
+        };
+        const ids = (list) => $(list + ' > ul > li').map(function () { return this.dataset.id; }).get();
+        const shown = () => $('#unlock > ul > li:not(.filter-hidden)').map(function () { return this.dataset.id; }).get();
+        const toggle = document.querySelector('#unlock .one-list-toggle');
+        const layout = () => ({
+          unlock: ids('#unlock'),
+          lock: ids('#lock'),
+          merged: $('#unlock').hasClass('one-list'),
+          lockAway: $('#lock').hasClass('merged-away'),
+          pressed: toggle.getAttribute('aria-pressed'),
+          stored: localStorage.achievementOneList || null,
+        });
+        const pick = (filter) => {
+          document.querySelector('#achievement-filters .filter-pill[data-filter="' + filter + '"]').click();
+          return { shown: shown(), unlockOut: $('#unlock').hasClass('filter-excluded') };
+        };
+
+        build();
+        const off = layout();
+        toggle.click();
+        const on = layout();
+        document.querySelector('#unlock .sort.percentage').click();
+        const byRarity = layout();
+        const keys = [localStorage.sortAch_onelist_mode, localStorage.sortAch_unlock_mode || null];
+        const locked = pick('locked');
+        const progress = pick('progress');
+        const unlocked = pick('unlocked');
+        pick('all');
+        build();
+        const rebuilt = layout();
+        toggle.click();
+        const restored = layout();
+        build();
+        const rebuiltOff = layout();
+        localStorage.clear();
+        return { off, on, byRarity, keys, locked, progress, unlocked, rebuilt, restored, rebuiltOff };
+      });
+
+      assert.deepEqual(result.off, { unlock: ['u-common', 'u-rare'], lock: ['l-pinned', 'l-rarest', 'l-counter'], merged: false, lockAway: false, pressed: 'false', stored: null });
+      // Unsorted, the merged list follows the game's own order, pinned rows first.
+      assert.deepEqual(result.on, { unlock: ['l-pinned', 'u-common', 'l-rarest', 'u-rare', 'l-counter'], lock: [], merged: true, lockAway: true, pressed: 'true', stored: 'true' });
+      assert.deepEqual(result.byRarity.unlock, ['l-pinned', 'l-rarest', 'u-rare', 'u-common', 'l-counter'], 'rarest first, whatever the state');
+      assert.deepEqual(result.keys, ['percent', null], 'the merged list keeps its own sort, the sections keep theirs');
+      assert.deepEqual(result.locked, { shown: ['l-pinned', 'l-rarest', 'l-counter'], unlockOut: false });
+      assert.deepEqual(result.progress, { shown: ['l-counter'], unlockOut: false });
+      assert.deepEqual(result.unlocked, { shown: ['u-rare', 'u-common'], unlockOut: false });
+      assert.deepEqual(result.rebuilt, result.byRarity, 'a rebuilt page comes back merged and sorted');
+      assert.deepEqual(result.restored, { unlock: ['u-common', 'u-rare'], lock: ['l-pinned', 'l-rarest', 'l-counter'], merged: false, lockAway: false, pressed: 'false', stored: 'false' });
+      assert.deepEqual(result.rebuiltOff, result.restored);
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });
     }

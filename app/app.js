@@ -4961,9 +4961,10 @@ function pinsAfterUnlocks(game) {
 function paintAchievementPins(pins) {
   const pinned = new Set(pins);
   const label = escapeHtml(t('ach-pinned', 'Pinned', 'Épinglé'));
-  const rows = $('#lock > ul > li').get();
+  // Locked rows sit in #unlock too when the page shows one list (ui/sort.js).
+  const rows = $('#achievement .achievement-list > ul > li').get();
   const before = new Map(rows.map((li) => [li, li.getBoundingClientRect().top]));
-  $('#lock .achievement[data-name]').each((index, el) => {
+  $('#achievement .achievement-list .achievement[data-name][data-achieved="0"]').each((index, el) => {
     const row = $(el);
     const on = pinned.has(String(row.attr('data-name')));
     if (on === row.hasClass('is-pinned')) return;
@@ -9276,7 +9277,7 @@ var app = {
       ).length;
       let count_locked = game.achievement.list.length - count_unlocked;
 
-      $('#unlock .header .title').attr('data-count', count_unlocked);
+      $('#unlock .header .title').attr('data-count', count_unlocked).attr('data-total', game.achievement.list.length);
       $('#lock .header .title').attr('data-count', count_locked);
 
       if (game.achievement.list.length === 0) {
@@ -9309,7 +9310,8 @@ var app = {
                   <p class="notice-aside">${$('#unlock').data('lang-noneUnlockedHint')} <a href="${links.docs('troubleshooting', uiLang())}" target="_blank">${$('#unlock').data('lang-troubleshoot')} ↗</a></p>
                   </div>
               </li>`;
-        unlock.append(template);
+        // Above the locked rows the one-list mode may already have moved here (ui/sort.js).
+        unlock.prepend(template);
       }
 
       if (game.achievement.list.length > 0 && count_locked == 0) {

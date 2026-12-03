@@ -20,6 +20,7 @@ const CONTROLS = [
   '#btn-previous',
   '#btn-scrollup',
   '#btn-reset-achievements',
+  '#unlock .header .sort-ach .one-list-toggle',
   '#unlock .header .sort-ach .sort.alpha',
   '#unlock .header .sort-ach .sort.percentage',
   '#unlock .header .sort-ach .sort.time',

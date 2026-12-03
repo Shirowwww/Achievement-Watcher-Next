@@ -9,6 +9,7 @@
   "installedOnly": "Yalnızca yüklü oyunları göster",
   "refreshLibrary": "Kütüphaneyi yenile (F5)",
   "sort": {
+    "oneList": "Tek liste",
     "tooltip": {
       "alpha": "Ad: A → Z",
       "percent": "İlerleme",

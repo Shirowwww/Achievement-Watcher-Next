@@ -140,6 +140,20 @@
     return 0;
   }
 
+  // A game page row's place: pinned first, rows Steam no longer lists last, then each DLC group in
+  // turn (-1 without groups), compareAchievements, the list order. Unlocked and locked rows mix freely.
+  function comparePageRows(a, b, sortState, getTitle) {
+    const pinnedFirst = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+    if (pinnedFirst !== 0) return pinnedFirst;
+    const removedLast = Number(Boolean(a.removed)) - Number(Boolean(b.removed));
+    if (removedLast !== 0) return removedLast;
+    const byGroup = a.group - b.group;
+    if (byGroup !== 0) return byGroup;
+    const result = compareAchievements(a, b, sortState, getTitle);
+    if (result !== 0) return result;
+    return a.index - b.index;
+  }
+
   // `isPinned` keeps the pinned rows on top whatever the sort.
   function sortAchievements(list, sortState, getTitle, isPinned) {
     const pinnedOf = typeof isPinned === 'function' ? (a) => (isPinned(a) ? 1 : 0) : () => 0;
@@ -238,6 +252,7 @@
     rarityPercent,
     rarityTier,
     compareAchievements,
+    comparePageRows,
     sortAchievements,
     ACHIEVEMENT_FILTERS,
     matchesFilter,

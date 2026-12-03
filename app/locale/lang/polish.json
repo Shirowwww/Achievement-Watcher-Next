@@ -9,6 +9,7 @@
   "installedOnly": "Pokaż tylko zainstalowane gry",
   "refreshLibrary": "Odśwież bibliotekę (F5)",
   "sort": {
+    "oneList": "Jedna lista",
     "tooltip": {
       "alpha": "Nazwa: A → Z",
       "percent": "Postęp",

@@ -9,6 +9,7 @@
   "installedOnly": "설치된 게임만 표시",
   "refreshLibrary": "라이브러리 새로 고침 (F5)",
   "sort": {
+    "oneList": "하나의 목록",
     "tooltip": {
       "alpha": "이름: A → Z",
       "percent": "진행도",

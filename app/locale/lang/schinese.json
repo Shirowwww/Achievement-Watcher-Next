@@ -9,6 +9,7 @@
   "installedOnly": "仅显示已安装的游戏",
   "refreshLibrary": "刷新游戏库 (F5)",
   "sort": {
+    "oneList": "合并列表",
     "tooltip": {
       "alpha": "名称: A → Z",
       "percent": "进度",

@@ -9,6 +9,7 @@
   "installedOnly": "Показувати лише встановлені ігри",
   "refreshLibrary": "Оновити бібліотеку (F5)",
   "sort": {
+    "oneList": "Єдиний список",
     "tooltip": {
       "alpha": "Назва: А → Я",
       "percent": "Прогрес",

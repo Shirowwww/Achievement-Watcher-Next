@@ -9,6 +9,7 @@
   "installedOnly": "インストール済みのゲームのみ表示",
   "refreshLibrary": "ライブラリを更新 (F5)",
   "sort": {
+    "oneList": "1つのリスト",
     "tooltip": {
       "alpha": "名前: A → Z",
       "percent": "進捗",

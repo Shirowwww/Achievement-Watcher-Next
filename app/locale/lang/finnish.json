@@ -9,6 +9,7 @@
   "installedOnly": "Näytä vain asennetut pelit",
   "refreshLibrary": "Päivitä kirjasto (F5)",
   "sort": {
+    "oneList": "Yksi luettelo",
     "tooltip": {
       "alpha": "Nimi: A → Z",
       "percent": "Edistyminen",

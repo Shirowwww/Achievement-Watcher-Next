@@ -156,8 +156,13 @@ function translateUI(lang, locale, template) {
     $('#btn-achievement-steps span').text(clear(template.dialogs['steps-toggle']));
     $('#btn-achievement-steps').attr('title', clear(template.dialogs['steps-file-menu']));
   }
-  $('#unlock .header .title span').text(clear(template.unlocked));
+  // In one-list mode (ui/sort.js) the first list holds every achievement and is named for it.
+  $('#unlock').data('lang-unlocked', clear(template.unlocked)).data('lang-all', clear(template.achievements));
+  $('#unlock .header .title span').text(clear($('#unlock').hasClass('one-list') ? template.achievements : template.unlocked));
   $('#lock .header .title span').text(clear(template.locked));
+  if (template.sort && template.sort.oneList) {
+    $('#unlock .one-list-toggle').attr({ title: clear(template.sort.oneList), 'aria-label': clear(template.sort.oneList) });
+  }
   $('#achievement .achievements').data('lang-globalStat', clear(template.globalStat));
   $('#achievement .achievements').data('lang-globalStatAtUnlock', clear(template.globalStatAtUnlock));
   if (template.achievementSearchPlaceholder) {
