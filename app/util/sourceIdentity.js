@@ -15,6 +15,7 @@ const SOURCE_LABEL = Object.freeze({
   PS5_RECOMP: 'ps5 recomp',
   X360_RECOMP: 'xbox 360 recomp',
   PC_PORT: 'pc port',
+  RECOMP_LAUNCHER: 'recomplauncher',
   // Exact case: the Xbox PC code compares it as written, the table below lowercases it.
   XBOX_PC: 'Xbox PC',
   ROCKSTAR: 'Rockstar Games',
@@ -32,19 +33,20 @@ const STEAM = { family: 'steam' };
   console (profile panel split), platform (emulator presets, sounds, Exophase, Sony's trophy API),
   emulatorData (artwork and rarity come from the emulator's own data, keyed on the game's appid),
   rarity ('cache-only': never asked of Steam; 'library-seeded': the Watchdog only reads the sidecar),
-  brand (console logo on the header icon), launchable (false: an account list, no PC executable).
+  brand (console logo on the header icon), launchable (false: an account list, no PC executable),
+  recomp (a fan-made PC port of a console game: summed up under its own platform, not the console's).
 */
 const SOURCE_ROWS = {
   'rpcs3 emulator': { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true },
-  [SOURCE_LABEL.PS3_RECOMP]: { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true },
+  [SOURCE_LABEL.PS3_RECOMP]: { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true, recomp: true },
   'shadps4 emulator': { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true },
   // PC ports of PS4 games are the PS4 titles Exophase lists, under the PS4 emulator's platform.
-  [SOURCE_LABEL.PS4_RECOMP]: { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true },
+  [SOURCE_LABEL.PS4_RECOMP]: { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true, recomp: true },
   'kytyps5 emulator': { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true },
-  [SOURCE_LABEL.PS5_RECOMP]: { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true },
+  [SOURCE_LABEL.PS5_RECOMP]: { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true, recomp: true },
   'playstation network': { ...PLAYSTATION, rarity: 'cache-only', launchable: false },
   'xenia emulator': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true },
-  [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true },
+  [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, recomp: true },
   // A profile copied off a modded console: no PC executable, and nothing a reset may write back.
   'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false },
   xlivelessness: { ...XBOX_CONSOLE, emulatorData: true },
@@ -67,7 +69,9 @@ const SOURCE_ROWS = {
   ea: { family: 'ea', icon: 'ea.svg', purchased: 'ea', rarity: 'cache-only' },
   'anadius (ea)': { family: 'ea', icon: 'ea.svg' },
   retroachievements: { family: 'retroachievements', icon: 'retroachievements.svg', rarity: 'cache-only', launchable: false },
-  [SOURCE_LABEL.PC_PORT]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true },
+  [SOURCE_LABEL.PC_PORT]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, recomp: true },
+  // RecompLauncher's own achievements: the ported console is on the game, as for a PC Port.
+  [SOURCE_LABEL.RECOMP_LAUNCHER]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', recomp: true },
   'ubisoft connect': { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only' },
   uplay: { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only' },
   lumaplay: { ...UBISOFT, rarity: 'cache-only' },
@@ -133,6 +137,7 @@ const readsEmulatorData = (label) => rowOf(label).emulatorData === true;
 const rarityPolicyOf = (label) => rowOf(label).rarity || '';
 const consoleBrandOf = (label) => rowOf(label).brand || '';
 const isLaunchable = (label) => rowOf(label).launchable !== false;
+const isRecompSource = (label) => rowOf(label).recomp === true;
 
 module.exports = {
   SOURCE_LABEL,
@@ -148,4 +153,5 @@ module.exports = {
   rarityPolicyOf,
   consoleBrandOf,
   isLaunchable,
+  isRecompSource,
 };

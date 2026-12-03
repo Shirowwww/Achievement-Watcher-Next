@@ -12,7 +12,9 @@ const PROGRESS_FILTERS = Object.freeze(['all', 'not-started', 'in-progress', 'al
 const ALMOST_PERCENT = 80;
 
 const normalizeProgressFilter = (value) => (PROGRESS_FILTERS.includes(value) ? value : 'all');
-const normalizePlatformFilter = (value) => (typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value) ? value : '');
+// A platform key that was renamed, as a filter remembered from before still names it.
+const RENAMED_PLATFORMS = { pcport: 'recomp' };
+const normalizePlatformFilter = (value) => (typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value) ? RENAMED_PLATFORMS[value] || value : '');
 
 function progressOf(game) {
   const achievement = (game && game.achievement) || {};

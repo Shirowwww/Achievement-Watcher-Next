@@ -1238,7 +1238,7 @@ function profileStatsGroupOf(game) {
   } catch {
     kind = '';
   }
-  return platformGroups.platformGroupOf(kind, game && game.source);
+  return platformGroups.platformGroupOf(kind, game && game.source, { localeText });
 }
 
 function profileStatsIconFor(key) {

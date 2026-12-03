@@ -11,6 +11,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Recompiled ports have a platform of their own (#253).** The library's platform filter, the
+  stats panel and collections now group Xbox 360, PS3, PS4 and PS5 recompilations and the PC ports
+  under "Recompiled ports (recomp)", instead of mixing them with the Xenia, RPCS3 or ShadPS4 games
+  of the same console. Each tile keeps its console's badge. A filter set to PC Port before carries
+  on as the new platform.
+
 - **A game's page filters and sorts like the in-game overlay.** Beside the search box, All,
   Unlocked, Locked and In progress narrow the list, the last one to the locked achievements with a
   counter under way. The unlocked and locked lists can also be sorted by name, next to rarity and
