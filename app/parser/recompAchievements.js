@@ -1,0 +1,328 @@
+'use strict';
+
+/*
+  Recomp Achievements, RecompLauncher's own achievements for the recomps it installs, read offline
+  and read only from the launcher's data folder (src-tauri/src/ach.rs in elripalda/RecompLauncher):
+
+    achievements/store.json            every unlock, saved there first: { unlocks: [{ game, id, at, test, ... }],
+                                       native: { <game>: [{ id, title, description, gamerscore }] }, alias, mine }
+    achievements/lists/<game>.json     the website's list, kept for offline play (format 1, docs/SPEC.md
+                                       of elripalda/RecompAchievements): { game, console, source, achievements:
+                                       [{ id, title, description, points, type }] }
+    achievements/dev-lists/<game>.json a developer's list, which wins over the website's
+
+  <game> is the launcher's id: an install's key in library.json, "<recomp>--<game>" for one game of a
+  recomp holding several, or a listing's id that store.alias gives to a copy the player added. Lists
+  carry no pictures (every achievement shows the same star in format 1). Synchronous and
+  dependency-free past node, so the Watchdog loads it through sharedAppModule.
+*/
+
+const fs = require('fs');
+const path = require('path');
+const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLauncher.js'));
+const { pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const sourceIdentity = require(path.join(__dirname, '..', 'util', 'sourceIdentity.js'));
+
+const SOURCE = 'RecompLauncher';
+const TYPE = 'recomplauncher';
+const ACH_DIR = 'achievements';
+const STORE_FILE = 'store.json';
+const LIST_DIRS = ['dev-lists', 'lists'];
+// One game of a recomp holding several is "<recomp>--<game>" (games.rs SEP).
+const GAME_SEP = '--';
+const MAX_STORE_BYTES = 32 * 1024 * 1024;
+const MAX_LIST_BYTES = 4 * 1024 * 1024;
+const MAX_ACHIEVEMENTS = 2000;
+const MAX_TEXT = 500;
+const UNSAFE_ID = /[^A-Za-z0-9._-]/g;
+
+// The console codes of the list format, named as the game page and the PC Port badge read them.
+const CONSOLES = {
+  n64: 'Nintendo 64',
+  snes: 'SNES/Super Famicom',
+  gb: 'Game Boy',
+  gba: 'Game Boy Advance',
+  psx: 'PlayStation',
+  ps2: 'PlayStation 2',
+  ps3: 'PlayStation 3',
+  dc: 'Dreamcast',
+  xbox: 'Xbox',
+  x360: 'Xbox 360',
+};
+
+let debug = { log() {}, warn() {}, error() {} };
+
+function initDebug({ isDev, userDataPath }) {
+  debug = new (require(path.join(__dirname, '..', 'util', 'logger.js')))({
+    console: isDev || false,
+    file: path.join(userDataPath, 'logs/parser.log'),
+  });
+}
+
+function readJson(file, maxBytes) {
+  try {
+    if (fs.statSync(file).size > maxBytes) {
+      debug.warn(`[recomplauncher] '${file}' is too large to read`);
+      return null;
+    }
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch (err) {
+    if (err && err.code !== 'ENOENT') debug.warn(`[recomplauncher] '${file}' not read: ${err.message || err}`);
+    return null;
+  }
+}
+
+const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+const text = (value) => (typeof value === 'string' ? value.trim().slice(0, MAX_TEXT) : '');
+
+// The launcher's own number reading (ach.rs num): an integer, a float or a numeric string.
+function numberOf(value) {
+  const number = typeof value === 'string' && value.trim() ? Number(value.trim()) : value;
+  return typeof number === 'number' && Number.isFinite(number) && number >= 0 ? Math.floor(number) : null;
+}
+
+// The file name the launcher gives a game's list (ach.rs list_for), '' for an id it would refuse.
+const safeId = (game) => String(game || '').replace(UNSAFE_ID, '');
+
+const storeFile = (dataDir) => path.join(dataDir, ACH_DIR, STORE_FILE);
+
+function readStore(dataDir) {
+  const store = readJson(storeFile(dataDir), MAX_STORE_BYTES);
+  if (!store) return null;
+  return {
+    unlocks: Array.isArray(store.unlocks) ? store.unlocks.filter(isObject) : [],
+    native: isObject(store.native) ? store.native : {},
+    alias: isObject(store.alias) ? store.alias : {},
+    mine: isObject(store.mine) ? store.mine : {},
+  };
+}
+
+// The list the launcher would use (ach.rs list_for): a developer's first, then the website's copy.
+function readList(dataDir, game) {
+  const safe = safeId(game);
+  if (!safe) return null;
+  for (const dir of LIST_DIRS) {
+    const list = readJson(path.join(dataDir, ACH_DIR, dir, `${safe}.json`), MAX_LIST_BYTES);
+    if (list && (Array.isArray(list.achievements) || list.source === 'native')) return list;
+  }
+  return null;
+}
+
+/*
+  The achievements as the launcher shows them (ach.rs effective): a native list's empty titles come
+  from the names the game's runtime sent, and with no list at all those names are the list.
+*/
+function effectiveEntries(list, names) {
+  const named = (Array.isArray(names) ? names : []).filter(isObject);
+  const own = (list && Array.isArray(list.achievements) ? list.achievements : []).filter(isObject);
+  const rows = own.length > 0 ? own : named;
+  const entries = [];
+  for (const row of rows.slice(0, MAX_ACHIEVEMENTS)) {
+    const id = numberOf(row.id);
+    if (id === null) continue;
+    const nativeId = numberOf(row.native) ?? id;
+    const name = own.length > 0 ? named.find((entry) => numberOf(entry.id) === nativeId) : null;
+    const title = text(row.title) || (name ? text(name.title) : '');
+    const description = text(row.description) || (name ? text(name.description) : '');
+    if (!entries.some((entry) => entry.id === id)) entries.push({ id, title: title || `Achievement ${id}`, description });
+  }
+  return entries;
+}
+
+// achievement id -> unix seconds of one game's own unlocks, the earliest kept; a maker's test unlocks left out.
+function localUnlocks(store, game, { live = false } = {}) {
+  const found = new Map();
+  for (const unlock of store ? store.unlocks : []) {
+    if (unlock.game !== game || unlock.test === true || (live && unlock.earlier === true)) continue;
+    const id = numberOf(unlock.id);
+    if (id === null) continue;
+    const at = numberOf(unlock.at) || 0;
+    const known = found.get(id);
+    if (known === undefined || known === 0 || (at > 0 && at < known)) found.set(id, at);
+  }
+  return found;
+}
+
+// The account's unlocks the launcher last fetched (store.mine), earned on another PC for example.
+function accountUnlocks(store, game) {
+  const mine = store && isObject(store.mine[game]) ? store.mine[game] : null;
+  const rows = mine && Array.isArray(mine.unlocks) ? mine.unlocks : [];
+  const found = new Map();
+  for (const row of rows) {
+    const id = isObject(row) ? numberOf(row.id) : numberOf(row);
+    if (id !== null && !found.has(id)) found.set(id, isObject(row) ? numberOf(row.at) || 0 : 0);
+  }
+  return found;
+}
+
+function folderExists(dir) {
+  try {
+    return fs.statSync(dir).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/*
+  The install a game id belongs to: its own record, its recomp's for one game of several, or the copy
+  store.alias sends to this listing. { root, name } with root '' when none is installed here.
+*/
+function installOf(game, installed, alias) {
+  const recordOf = (id) => (isObject(installed[id]) ? installed[id] : null);
+  const at = (record) => (record && typeof record.path === 'string' && folderExists(record.path) ? path.resolve(record.path) : '');
+  const own = recordOf(game);
+  if (own) return { root: at(own), name: text(own.name) };
+  const cut = game.lastIndexOf(GAME_SEP);
+  const recomp = cut > 0 ? recordOf(game.slice(0, cut)) : null;
+  if (recomp) {
+    const root = at(recomp);
+    const sub = game.slice(cut + GAME_SEP.length);
+    const manifest = root ? recompLauncher.manifestOf(root) : null;
+    const listed = manifest && Array.isArray(manifest.games) ? manifest.games.find((entry) => isObject(entry) && entry.id === sub) : null;
+    return { root, name: text(listed && listed.name) || text(recomp.name) };
+  }
+  const copy = Object.keys(alias).find((custom) => alias[custom] === game && recordOf(custom));
+  if (copy) return { root: at(recordOf(copy)), name: text(recordOf(copy).name) };
+  return { root: '', name: '' };
+}
+
+// The game ids the data folder knows anything about.
+function knownGames(dataDir, store) {
+  const ids = new Set();
+  for (const unlock of store.unlocks) if (typeof unlock.game === 'string' && unlock.game && unlock.test !== true) ids.add(unlock.game);
+  for (const game of Object.keys(store.native)) ids.add(game);
+  for (const dir of LIST_DIRS) {
+    try {
+      for (const entry of fs.readdirSync(path.join(dataDir, ACH_DIR, dir), { withFileTypes: true })) {
+        if (entry.isFile() && /\.json$/i.test(entry.name)) ids.add(entry.name.slice(0, -'.json'.length));
+      }
+    } catch {
+      /* no lists kept yet */
+    }
+  }
+  return [...ids].filter((id) => safeId(id) === id);
+}
+
+const appidOf = (game) => `${TYPE}-${game.toLowerCase()}`;
+
+/*
+  One record per game with a list of titles, installed here or with an unlock saved: a list the
+  launcher cached for a game since removed, and never played, is no game of the library.
+*/
+function gamesIn(dataDir) {
+  const store = readStore(dataDir);
+  if (!store) return [];
+  const installed = recompLauncher.installedIn(dataDir);
+  const records = [];
+  for (const game of knownGames(dataDir, store)) {
+    const list = readList(dataDir, game);
+    if (effectiveEntries(list, store.native[game]).length === 0) continue;
+    const install = installOf(game, installed, store.alias);
+    if (!install.root && localUnlocks(store, game).size === 0) continue;
+    const consoleCode = text(list && list.console).toLowerCase();
+    records.push({
+      appid: appidOf(game),
+      source: SOURCE,
+      data: {
+        type: TYPE,
+        dataDir,
+        game,
+        name: install.name || game,
+        console: CONSOLES[consoleCode] || '',
+        installRoot: install.root,
+        gameDir: install.root,
+        ...(install.root ? { trustedInstalled: true } : {}),
+      },
+    });
+  }
+  return records;
+}
+
+// Every game with Recomp Achievements in the launcher's data folders, one record per appid.
+function scan(where) {
+  const seen = new Set();
+  const records = [];
+  for (const dataDir of recompLauncher.dataFolders(where)) {
+    if (!fs.existsSync(storeFile(dataDir))) continue;
+    try {
+      for (const record of gamesIn(dataDir)) {
+        if (seen.has(record.appid)) continue;
+        seen.add(record.appid);
+        records.push(record);
+      }
+    } catch (err) {
+      debug.warn(`[recomplauncher] '${dataDir}' could not be read: ${err.message || err}`);
+    }
+  }
+  return records;
+}
+
+/*
+  The records no console reader already reads: a recomp whose own files AW reads (an Xbox 360 or
+  PS3 recomp, a PC Port) keeps that source, which has the icons, every achievement and the real
+  scores, while store.json only copies those unlocks. `known` are the library's other records.
+*/
+function withoutNativeDuplicates(records, known) {
+  const roots = [];
+  for (const record of Array.isArray(known) ? known : []) {
+    const data = (record && record.data) || {};
+    if (data.type === TYPE || !sourceIdentity.isRecompSource(record && record.source)) continue;
+    for (const dir of [data.gameDir, data.installRoot, data.root]) if (typeof dir === 'string' && dir) roots.push(pathKey(dir));
+  }
+  return records.filter((record) => {
+    const root = record.data.installRoot ? pathKey(record.data.installRoot) : '';
+    return !root || !roots.some((dir) => dir === root || dir.startsWith(root + path.sep));
+  });
+}
+
+/*
+  { id -> unix seconds } unlocked on this PC; with `account` also the ones the website gave back,
+  with `live` only the ones earned while the launcher listened (not those the game already had).
+*/
+function readUnlocks(data, { account = false, live = false } = {}) {
+  const info = isObject(data) ? data : {};
+  const store = info.dataDir ? readStore(info.dataDir) : null;
+  if (!store) return new Map();
+  const found = localUnlocks(store, info.game, { live });
+  if (account) for (const [id, at] of accountUnlocks(store, info.game)) if (!found.has(id)) found.set(id, at);
+  return found;
+}
+
+function getAchievements(data) {
+  return [...readUnlocks(data, { account: true })].map(([id, earned_time]) => ({ id: String(id), achieved: true, earned_time }));
+}
+
+async function getGameData(data) {
+  const info = isObject(data) ? data : {};
+  const store = info.dataDir ? readStore(info.dataDir) : null;
+  const entries = effectiveEntries(readList(info.dataDir || '', info.game), store ? store.native[info.game] : null);
+  if (entries.length === 0) throw new Error(`RecompLauncher: no achievement list for '${info.game}'`);
+  const list = entries.map((entry) => ({ name: String(entry.id), displayName: entry.title, description: entry.description, hidden: 0, icon: '', icongray: '' }));
+  return {
+    name: info.name || info.game,
+    appid: appidOf(String(info.game || '')),
+    console: info.console || '',
+    img: { header: '', icon: '' },
+    achievement: { total: list.length, list },
+  };
+}
+
+// A change in the folder that can hold new unlocks: store.json, or the temporary file renamed over it.
+const isStoreName = (name) => /^store\.json(?:\.tmp)?$/i.test(path.basename(String(name || '')));
+
+module.exports = {
+  SOURCE,
+  TYPE,
+  ACH_DIR,
+  initDebug,
+  scan,
+  gamesIn,
+  readUnlocks,
+  getAchievements,
+  getGameData,
+  withoutNativeDuplicates,
+  isStoreName,
+  storeFile,
+  _internal: { effectiveEntries, installOf, readList, readStore, safeId },
+};

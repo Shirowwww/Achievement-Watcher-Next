@@ -41,6 +41,7 @@ const x360Recomp = require(path.join(appPath, 'x360Recomp.js'));
 const ps4Recomp = require(path.join(appPath, 'ps4Recomp.js'));
 const ps3Recomp = require(path.join(appPath, 'ps3Recomp.js'));
 const ps5Recomp = require(path.join(appPath, 'ps5Recomp.js'));
+const recompAchievements = require(path.join(appPath, 'recompAchievements.js'));
 const libraryDirs = require(path.join(appPath, 'libraryDirs.js'));
 const saveRoots = require(path.join(appPath, 'saveRoots.js'));
 const downloadsGames = require(path.join(appPath, 'downloadsGames.js'));
@@ -170,6 +171,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   ps4Recomp.initDebug({ isDev, userDataPath, listDirectory });
   ps3Recomp.initDebug({ isDev, userDataPath, listDirectory });
   ps5Recomp.initDebug({ isDev, userDataPath, listDirectory });
+  recompAchievements.initDebug({ isDev, userDataPath });
   blacklist.initDebug({ isDev, userDataPath });
   debug = new (require('../util/logger'))({
     console: isDev || false,
@@ -2972,9 +2974,23 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     }
   }
 
+  // RecompLauncher's own achievements, for the recomps no reader above reads from their own files.
+  if (!scope && source.pcports) {
+    try {
+      const extra = entriesNotIn(data, recompAchievements.withoutNativeDuplicates(recompAchievements.scan(), data));
+      if (extra.length > 0) {
+        data = data.concat(extra);
+        debug.log(`-> RecompLauncher achievements data added (${extra.length})`);
+      }
+    } catch (err) {
+      debug.log(err);
+    }
+  }
+
   // A recompiled game's folder is claimed, or the unconfigured scan lists it a second time as an
   // executable with no achievements.
   for (const g of data) {
+    if (g.data && g.data.type === recompAchievements.TYPE && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
     if (g.data && g.data.type === 'x360recomp' && g.data.gameDir) _claimedDirs.add(path.resolve(g.data.gameDir).toLowerCase());
     if (g.data && g.data.type === 'ps4recomp') {
       for (const dir of [g.data.installRoot, g.data.dumpDir]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
@@ -3973,6 +3989,7 @@ const SOURCE_READERS = {
   ps4recomp: { ...sameModule(ps4Recomp), fullArtFallback: true },
   ps3recomp: { ...sameModule(ps3Recomp), fullArtFallback: true },
   ps5recomp: { ...sameModule(ps5Recomp), fullArtFallback: true },
+  [recompAchievements.TYPE]: { ...sameModule(recompAchievements), fullArtFallback: true },
   socialclub: {
     schema: (appid, { lang, option }) => socialclub.getGameData(appid, lang, option),
     unlocks: (appid) => socialclub.getAchievements(appid),

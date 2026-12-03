@@ -225,7 +225,10 @@ AnyKyty ports keep one `<trophy id> <RTC tick>` line per unlock in `_trophy/<use
 build shipped as a port keeps Kyty's `_Trophies` files, its dump named by `dspc-game.json`), recompiled PC ports with
 their own unlock files (`recompPorts.js`, its table and formats, with Quiver Launcher's library read
 by `quiver.js`; `util/portLaunchers.js` gives every console reader and the Watchdog the folders
-RecompLauncher and Quiver installed, and the program each runs), XLiveLessNess (Games for Windows LIVE) and FINAL FANTASY VII (2013). Some platforms have both a legacy mapped-save parser and
+RecompLauncher and Quiver installed, and the program each runs), RecompLauncher's own achievements
+(`recompAchievements.js`: the unlocks of its data folder's `achievements/store.json` and the lists it
+caches beside it, read only and offline; a recomp a console reader above reads from its own files keeps
+that reader), XLiveLessNess (Games for Windows LIVE) and FINAL FANTASY VII (2013). Some platforms have both a legacy mapped-save parser and
 a newer official or local one.
 
 ## Important components

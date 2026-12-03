@@ -66,6 +66,7 @@ test('every live watcher honours its own source toggle', async () => {
     madnesspatchWatch: 'madnesspatch',
     pcportsWatch: 'pcports',
     recompPortsWatch: 'pcports',
+    recompLauncherWatch: 'pcports',
     gogWatch: 'gogOfficial',
     ubisoftWatch: 'ubisoftOfficial',
     runeUplayWatch: 'runeUplay',

@@ -16,6 +16,15 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ## Unreleased
 
+### Added
+
+- **RecompLauncher's own achievements (#253).** Recomps played through RecompLauncher with Recomp
+  Achievements now show in the library with the launcher's list and the unlocks it saved on this PC,
+  dated, under the recompiled ports platform, and each new unlock gets a notification. AW Next reads
+  the launcher's files only, offline. A recomp whose own unlock file AW Next already reads, such as an
+  Xbox 360 or PS3 recomp, keeps that source, which has the icons and the real scores. Follows the
+  PC Ports switch.
+
 ### Improved
 
 - **Recompiled ports have a platform of their own (#253).** The library's platform filter, the

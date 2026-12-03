@@ -89,6 +89,13 @@ function installFolders(where = {}) {
   return [...found];
 }
 
+// { <id>: { path, name, ... } } of one data folder's library.json, {} when it has none.
+function installedIn(folder) {
+  const library = readJson(path.join(folder, LIBRARY_FILE));
+  const installed = library && library.installed;
+  return installed && typeof installed === 'object' && !Array.isArray(installed) ? installed : {};
+}
+
 function manifestOf(root) {
   return readJson(path.join(root, MANIFEST));
 }
@@ -119,4 +126,4 @@ function gameProgram(root) {
   return built || starts.find(isFile) || '';
 }
 
-module.exports = { installFolders, gameProgram, dataFolders, defaultLibrary, MANIFEST };
+module.exports = { installFolders, gameProgram, dataFolders, defaultLibrary, installedIn, manifestOf, isInstall, MANIFEST };
