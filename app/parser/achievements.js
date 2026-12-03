@@ -64,7 +64,7 @@ const { hostPaths, pathKey, withHostsMemo } = require('../util/winHosts.js');
 const inScan = (fn) => crackLoaderDetect.withScanMemo(() => withHostsMemo(fn));
 const { compatdataDirs } = require('../util/winePrefixes.js');
 const portFinder = require(path.join(appPath, 'portFinder.js'));
-const recompLauncher = require('../util/recompLauncher.js');
+const portLaunchers = require('../util/portLaunchers.js');
 const { xdgAppDirs } = require('../util/xdgAppDirs.js');
 const uplayAutoMap = require(path.join(appPath, 'uplayAutoMap.js'));
 const gbeInstaller = require(path.join(appPath, 'gbeInstaller.js'));
@@ -2794,14 +2794,14 @@ async function libraryPortGames(source, watchedDirs, scope) {
   return games;
 }
 
-// The games of the installs RecompLauncher lists, the console readers run on each folder.
-function recompLauncherGames(source, watchedDirs) {
+// The games of the installs RecompLauncher and Quiver list, the console readers run on each folder.
+function launcherGames(source, watchedDirs) {
   const games = [];
-  for (const dir of recompLauncher.installFolders().filter((folder) => !portFinder.isUnder(folder, watchedDirs))) {
+  for (const dir of portLaunchers.installFolders({ near: watchedDirs }).filter((folder) => !portFinder.isUnder(folder, watchedDirs))) {
     try {
       games.push(...recompGamesIn(dir, source));
     } catch (err) {
-      debug.log(`[recomplauncher] ${dir} could not be scanned: ${scanError(err)}`);
+      debug.log(`[launchers] ${dir} could not be scanned: ${scanError(err)}`);
     }
   }
   return games;
@@ -2874,10 +2874,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     const libraryPorts = walkFolders ? entriesNotIn(data, await libraryPortGames(source, configuredDirs.map((dir) => dir.path), scope)) : [];
     if (libraryPorts.length > 0) debug.log(`-> recompiled ports in game libraries added (${libraryPorts.length})`);
     data = data.concat(libraryPorts);
-    // Every port RecompLauncher installed, wherever its library is: no folder to add by hand.
+    // Every port RecompLauncher or Quiver installed, wherever its library is: no folder to add by hand.
     const watched = configuredDirs.map((dir) => dir.path);
-    const launcherPorts = walkFolders && !scope ? recompLauncherGames(source, watched) : [];
-    if (launcherPorts.length > 0) debug.log(`-> RecompLauncher installs added (${launcherPorts.length})`);
+    const launcherPorts = walkFolders && !scope ? launcherGames(source, watched) : [];
+    if (launcherPorts.length > 0) debug.log(`-> port launcher installs added (${launcherPorts.length})`);
     data = data.concat(entriesNotIn(data, launcherPorts));
   } catch (err) {
     debug.log(err);
@@ -4269,10 +4269,10 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       }
     }
 
-    // A RecompLauncher port's manifest names the program that runs: it is what the Watchdog times, by its
-    // folder (#250), ahead of a guess at the biggest program of the install. Not offered to Play: the
-    // launcher decides how the game starts.
-    const portProgram = resolvedGameDir && dataType !== 'retroAchievements' ? recompLauncher.gameProgram(resolvedGameDir) : '';
+    // The launcher that installed a port (RecompLauncher, Quiver) records the program that runs: the Watchdog
+    // times it, by its folder (#250), ahead of a guess at the biggest program of the install. Not offered
+    // to Play: the launcher decides how the game starts.
+    const portProgram = resolvedGameDir && dataType !== 'retroAchievements' ? portLaunchers.gameProgram(resolvedGameDir) : '';
     if (portProgram) {
       resolvedExe = { name: path.basename(portProgram), full: portProgram, size: 0, score: 0, confident: false, confidence: 'manifest' };
     }
@@ -5647,6 +5647,7 @@ module.exports._internal = {
   SOURCE_READERS,
   claimedInstallExes,
   libraryPortGames,
+  launcherGames,
   borrowSteamCategories,
   normalizeSaveEntry,
   withoutUnearnedArchived,

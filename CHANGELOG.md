@@ -49,6 +49,11 @@ renamed in 3.9.0 and the history is kept under one file.
   cache or the network, and the type and free space of the drives your games sit on, with the
   processor and memory. Each is one line per opening or scan, and the drive details are read only
   when you export.
+- **Games installed by Quiver Launcher are found and get play time.** Every port it installed is
+  read from its own list, Quiver 4's and Quiver 3's, in its apps folder wherever you moved it, its
+  console folders included, on Windows and Linux (the Flatpak too), with no folder to add. The
+  program Quiver starts for a game, the one you chose in its Launch options first, is the one
+  timed. A portable copy of Quiver is found when it sits in one of your Folders.
 
 ### Fixed
 

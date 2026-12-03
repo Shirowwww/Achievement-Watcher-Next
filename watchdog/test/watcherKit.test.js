@@ -163,3 +163,36 @@ test('the port watchers follow a recompiled port set straight in a game library,
   assert.deepEqual(fromLibrary.sort(), [path.join(games, 'Off'), path.join(games, 'ReCasted')], 'what looks like a port, its reader deciding later');
   assert.deepEqual(kit.portWatchFolders(path.join(root, 'absent', 'userdir.db')), [], 'no settings, nothing');
 });
+
+test('the port watchers follow the ports Quiver installed, in its apps folder or a portable copy in the Folders', (t) => {
+  const root = tempDir(t);
+  const saved = { APPDATA: process.env.APPDATA, LOCALAPPDATA: process.env.LOCALAPPDATA };
+  t.after(() => {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  process.env.APPDATA = path.join(root, 'Roaming');
+  process.env.LOCALAPPDATA = path.join(root, 'Local');
+  const write = (file, text = '') => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  };
+  const data = path.join(process.env.APPDATA, 'com.quiverlauncher.app');
+  const moved = path.join(root, 'Quiver apps');
+  write(path.join(data, 'apps-folder.json'), JSON.stringify({ path: moved }));
+  write(path.join(data, 'installs.json'), JSON.stringify({ port: { version: '1', folder: 'Port', group: 'Ports/PS3', executables: [] } }));
+  write(path.join(moved, 'Ports', 'PS3', 'Port', 'Game.exe'), 'MZ');
+  const watched = path.join(root, 'Watched');
+  const portable = path.join(watched, 'QuiverLauncher', 'data');
+  write(path.join(watched, 'QuiverLauncher', 'portable.txt'));
+  write(path.join(portable, 'installs.json'), JSON.stringify({ other: { version: '1', folder: 'Other', executables: [] } }));
+  write(path.join(portable, 'apps', 'Other', 'Game.exe'), 'MZ');
+  const cfg = path.join(root, 'cfg');
+  write(path.join(cfg, 'userdir.db'), JSON.stringify([{ path: watched, enabled: true }]));
+
+  const folders = kit.portWatchFolders(path.join(cfg, 'userdir.db'));
+  assert.ok(folders.includes(path.join(moved, 'Ports', 'PS3', 'Port')), 'the apps folder apps-folder.json names');
+  assert.equal(folders.includes(path.join(portable, 'apps', 'Other')), false, 'a portable copy in the Folders is watched through them');
+});
