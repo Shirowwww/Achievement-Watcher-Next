@@ -591,8 +591,9 @@ async function titleGameData(info, lang, fetchImpl, spaWaitMs = SPA_WAIT_MS) {
 
   schema = schema || (await loadSchema(titleId, fetchImpl));
   const list = listFromDbox(schema, lang);
-  await withIcons(titleId, list, fetchImpl);
-  const names = await titleNamesFor(titleId, fetchImpl);
+  // Pictures and the marketplace name only decorate the list: a request that aborts costs them, not the game (#242).
+  await withIcons(titleId, list, fetchImpl).catch((err) => debug.warn(`[x360recomp] no icons for ${titleId}: ${err}`));
+  const names = await titleNamesFor(titleId, fetchImpl).catch(() => ({ name: schema.name || '', marketName: '' }));
   return finish(info, titleId, displayTitle(names, schema.name, lang), [names.name, names.marketName], list, fetchImpl, Number(schema.fetchedAt) || 0, art);
 }
 

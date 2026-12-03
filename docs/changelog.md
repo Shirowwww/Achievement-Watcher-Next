@@ -59,6 +59,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A recompiled Xbox 360 game found before its first unlock keeps its name (#242).** Forza Horizon
+  ReImagined was listed as "runtime", the last folder of its install, whenever its achievement list
+  could not be fetched at once, so it looked missing. A recompiled port now shows under its own name
+  until its list loads, and a failed request for its pictures or marketplace name no longer costs
+  the game its list.
 - **Two games that start an executable of the same name no longer get mixed up (#250).** Many RPG
   Maker and NW.js games all run a `Game.exe`: playing one could count its play time, its "now
   playing" notice and its overlay against another game in the library. A game whose install folder

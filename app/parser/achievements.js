@@ -255,6 +255,11 @@ function resolveLocalGameName(appid) {
   const declared = String((appid && appid.name) || '').trim();
   if (declared && declared !== id) return declared;
 
+  // A recompiled port knows its game by name even when no list could be read yet; without this the
+  // provisional card took the install's last folder ("runtime" for Forza Horizon ReImagined, #242).
+  const ported = String(record.port || '').trim();
+  if (ported && ported !== id) return ported;
+
   if (id) {
     // Written for every game the app has ever listed, so it survives a failed lookup.
     try {
