@@ -32,6 +32,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
 // Files the Goldberg SocialClub Emulator writes into each profile folder: the settings blob and the
 // game's Rockstar save files. Their presence identifies the folder before any achievement file exists.
 const ROCKSTAR_PROFILE_MARKERS = new Set(['cfg.dat', 'local_save.txt', 'pc_settings.bin', 'settings.xml', 'profile.dat', 'players.dat']);
+const STRICT_PROFILE_MARKERS = new Set(['pc_settings.bin']);
 const ROCKSTAR_SAVE_FILE_RE = /^(SGTA|SRDR|CGTA|GTAV|RDR|GTASA|GTAVC|GTA3|PGTA)[0-9A-Za-z_]*$/i;
 
 // Offline name → Steam appid for the Rockstar titles, keyed by normalizeNameKey(): the emulator's
@@ -162,7 +163,16 @@ async function folderHasAchievementData(gameDir) {
   }
 }
 
-function folderHasRockstarProfileData(gameDir) {
+function hasRockstarSaveFile(dir) {
+  return safeReaddir(dir).some((e) => e.isFile() && ROCKSTAR_SAVE_FILE_RE.test(e.name));
+}
+
+/*
+  `strict` is for a folder outside the emulator's root, often a game install: there "save",
+  "local_save.txt" (Goldberg's portable-save switch) or "settings.xml" belong to any engine (#250,
+  an RPG Maker game read as Rockstar), so only Rockstar's own files count.
+*/
+function folderHasRockstarProfileData(gameDir, { strict = false } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) return false;
   let entries = [];
   try {
@@ -170,7 +180,8 @@ function folderHasRockstarProfileData(gameDir) {
   } catch {
     return false;
   }
-  if (entries.some((e) => e.isFile() && ROCKSTAR_PROFILE_MARKERS.has(String(e.name).toLowerCase()))) return true;
+  const markers = strict ? STRICT_PROFILE_MARKERS : ROCKSTAR_PROFILE_MARKERS;
+  if (entries.some((e) => e.isFile() && markers.has(String(e.name).toLowerCase()))) return true;
   if (entries.some((e) => e.isFile() && ROCKSTAR_SAVE_FILE_RE.test(e.name))) return true;
   const settingsDir = entries.find((e) => e.isDirectory() && String(e.name).toLowerCase() === 'settings');
   if (settingsDir) {
@@ -181,7 +192,8 @@ function folderHasRockstarProfileData(gameDir) {
       /* unreadable settings folder is not a hard proof */
     }
   }
-  return entries.some((e) => e.isDirectory() && /^SAVE$/i.test(e.name));
+  const saveDir = entries.find((e) => e.isDirectory() && /^SAVE$/i.test(e.name));
+  return Boolean(saveDir) && (!strict || hasRockstarSaveFile(path.join(gameDir, saveDir.name)));
 }
 
 function looksLikeProfileDir(dir) {
@@ -240,7 +252,7 @@ function isSocialClubPath(dir) {
   } catch {
     return false;
   }
-  return folderHasRockstarProfileData(resolved);
+  return folderHasRockstarProfileData(resolved, { strict: true });
 }
 
 async function scan(dir) {

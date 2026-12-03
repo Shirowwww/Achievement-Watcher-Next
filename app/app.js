@@ -5377,12 +5377,12 @@ async function chooseAmongExeCandidates(game, taken) {
   the folder repairs - and "Delete game folder" - at somebody's whole collection. Unreadable roots
   answer '' for the same reason: without them a library cannot be told from a game folder.
 */
-async function resolveGameDirFromExe(exePath) {
+async function resolveGameDirFromExe(exePath, { saveRootsBlock = true } = {}) {
   if (!exePath || !fs.existsSync(exePath)) return '';
   let blockedRoots = [];
   try {
     const [library, saves] = await Promise.all([libraryDirs.get(), userDir.get()]);
-    blockedRoots = [...(library || []), ...(saves || []).map((entry) => entry && entry.path)];
+    blockedRoots = [...(library || []), ...(saveRootsBlock ? saves || [] : []).map((entry) => entry && entry.path)];
   } catch (err) {
     debug.log(`[health] the configured roots could not be read, leaving the install folder unknown => ${formatErr(err)}`);
     return '';
@@ -10633,7 +10633,8 @@ var app = {
         let found;
         try {
           const readers = manualGameDetect.defaultReaders({ folderGames: (dir) => achievements.previewWatchedFolder(dir, MANUAL_DETECT_SOURCES) });
-          found = await manualGameDetect.detectManualGame(exe, { ...readers, gameDirFor: resolveGameDirFromExe });
+          // Read-only probe: a save folder the user follows can be the picked game's own folder (#250).
+          found = await manualGameDetect.detectManualGame(exe, { ...readers, gameDirFor: (file) => resolveGameDirFromExe(file, { saveRootsBlock: false }) });
         } catch (err) {
           debug.log(`[manual-game] could not read ${exe} => ${formatErr(err)}`);
           found = { kind: 'none', name: '', appid: '', platform: 'PC', achievements: 'none', count: 0, games: [] };

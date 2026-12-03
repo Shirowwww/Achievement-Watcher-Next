@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 
 // Seed already-running games so their playtime is recorded on exit.
@@ -62,6 +63,49 @@ function normalizePath(value) {
 function parentDir(normalized) {
   const cut = normalized.lastIndexOf('/');
   return cut < 0 ? '' : normalized.slice(0, cut);
+}
+
+const STEAM_INSTALL_ROOT = /^(.*\/steamapps\/common\/[^/]+)\//;
+
+// The process runs from the install of this known exe: its folder or below, or the same Steam game folder.
+function sameInstall(knownExe, file) {
+  const folder = parentDir(normalizePath(knownExe));
+  if (folder && file.startsWith(folder + '/')) return true;
+  const root = STEAM_INSTALL_ROOT.exec(normalizePath(knownExe));
+  return Boolean(root) && file.startsWith(root[1] + '/');
+}
+
+/*
+  A row that knows where its game is installed claims only processes started from that install: a
+  bare name (Game.exe, nw.exe) is shared by unrelated games (#250). A recorded exe that is gone
+  (moved or reinstalled game) says nothing, and neither does a process whose path is unreadable.
+*/
+function claimsProcess(game, filepath, { exePathFor = null, exists = fs.existsSync } = {}) {
+  const file = normalizePath(filepath);
+  if (!game || !file) return true;
+  const known = [game.exePath, typeof exePathFor === 'function' ? exePathFor(game.appid) : ''].filter((exe) => exe && exists(exe));
+  return known.length === 0 || known.some((exe) => sameInstall(exe, file));
+}
+
+function dropForeignInstalls(matches, filepath, options) {
+  return (Array.isArray(matches) ? matches : []).filter((game) => claimsProcess(game, filepath, options));
+}
+
+// Whether a running process is this game's: its name, and its folder when the row knows its install.
+function runsGame(game, processes, { resolvePath = null, ...options } = {}) {
+  if (!game || !game.binary || !Array.isArray(processes)) return false;
+  return processes.some((proc) => {
+    if (!proc || !binaryMatchesProcess(game.binary, proc.process || proc.name)) return false;
+    let filepath = proc.filepath || '';
+    if (!filepath && typeof resolvePath === 'function') {
+      try {
+        filepath = resolvePath(Number(proc.pid)) || '';
+      } catch {
+        filepath = '';
+      }
+    }
+    return claimsProcess(game, filepath, options);
+  });
 }
 
 /*
@@ -139,7 +183,7 @@ function describeActiveGames(sessions) {
 }
 
 // Build sessions from task-list snapshots; tests inject the timer. The snapshot carries no image
-// paths, so `resolvePath` is asked for one only when several games share the executable name.
+// paths, so `resolvePath` is asked for one only for a process some game answers to.
 // `launchAppidFor(pid)` names the appid a process was launched for (Steam's SteamAppId on Linux):
 // it seeds a game whose running binary the index does not know by name.
 function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTimer = () => ({}), resolvePath = null, exePathFor = null, launchAppidFor = null }) {
@@ -159,15 +203,17 @@ function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTim
       if (matches.length > 0 && !filepath && typeof resolvePath === 'function') filepath = resolvePath(pid) || '';
     }
     if (matches.length === 0) continue;
+    if (!filepath && typeof resolvePath === 'function') {
+      try {
+        filepath = resolvePath(pid) || '';
+      } catch {
+        filepath = '';
+      }
+    }
+    matches = dropForeignInstalls(matches, filepath, { exePathFor });
+    if (matches.length === 0) continue;
     let game = matches[0];
     if (matches.length > 1) {
-      if (!filepath && typeof resolvePath === 'function') {
-        try {
-          filepath = resolvePath(pid) || '';
-        } catch {
-          filepath = '';
-        }
-      }
       game = pickGameForProcess(matches, filepath, exePathFor);
       if (!game) continue; // still ambiguous - the normal creation watcher handles launches from now on
     }
@@ -201,6 +247,9 @@ function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTim
 
 module.exports = {
   binaryMatchesProcess,
+  claimsProcess,
+  dropForeignInstalls,
+  runsGame,
   buildBinaryIndex,
   buildSeededSessions,
   getBinaryMatches,

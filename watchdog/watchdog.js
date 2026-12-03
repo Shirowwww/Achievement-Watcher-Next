@@ -93,7 +93,7 @@ const track = require('./track.js');
 const { safeEnv } = require('./util/safeEnv.js');
 const subsystemHealth = require('./util/subsystemHealth.js');
 const playtimeMonitor = require('./playtime/monitor.js');
-const { describeActiveGames } = require('./playtime/seed.js');
+const { describeActiveGames, runsGame } = require('./playtime/seed.js');
 const notify = require('./notification/toaster.js');
 const { notifyOptions, unlockRarity, createUnlockNotify } = require('./notification/notifyOptions.js');
 const shadps4Watch = require('./console/shadps4Watch.js');
@@ -1301,20 +1301,17 @@ var app = {
             isRunning = true;
             debug.log('Fullscreen application detected on primary display. Assuming process is running');
           } else if (game.binary) {
-            isRunning = await tasklist.isProcessRunning(game.binary).catch((err) => {
-              debug.error(err);
-              debug.warn('Assuming process is NOT running');
-              return false;
-            });
-
-            if (!isRunning) {
-              debug.log("Trying with '-Win64-Shipping' (Unreal Engine Game) ...");
-              isRunning = await tasklist.isProcessRunning(game.binary.replace('.exe', '-Win64-Shipping.exe')).catch((err) => {
+            // By name (and its -Win64-Shipping variant), from the game's own install when it is known:
+            // another game's Game.exe is not this one (#250).
+            const known = { ...game, exePath: game.exePath || (findIndexedGame(appID) || {}).exePath || '' };
+            isRunning = await tasklist
+              .list()
+              .then((processes) => runsGame(known, processes, { resolvePath: tasklist.getProcessPath, exePathFor: configuredExecutable }))
+              .catch((err) => {
                 debug.error(err);
                 debug.warn('Assuming process is NOT running');
                 return false;
               });
-            }
           } else {
             debug.warn(`Warning! Missing "${game.name}" (${game.appid}) binary name > Overriding user choice to check if process is running`);
             isRunning = true;

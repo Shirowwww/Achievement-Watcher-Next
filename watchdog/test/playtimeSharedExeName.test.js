@@ -1,0 +1,117 @@
+'use strict';
+
+/*
+  #250: two RPG Maker games both start a Game.exe. Running Look Outside's opened a session for BLACK
+  SOULS, a manual game whose executable is in another folder, because the name alone matched. A row
+  that knows its install claims only processes from that install, in every place that maps a process
+  to a game: the live monitor, the sessions seeded at startup and the unlock notification's guard.
+*/
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { buildBinaryIndex, buildSeededSessions, claimsProcess, runsGame } = require('../playtime/seed.js');
+const { gameMatchesForProcess } = require('../playtime/monitor.js');
+
+function installs(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-shared-exe-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const exe = (...parts) => {
+    const file = path.join(root, ...parts, 'Game.exe');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, 'MZ');
+    return file;
+  };
+  return {
+    blackSouls: exe('RPG', 'BLACK-SOULS-AnkerGames', 'BLACK SOULS'),
+    lookOutside: exe('horror', 'Look-Outside-AnkerGames', 'Look Outside'),
+  };
+}
+
+function blackSoulsRow(exePath = '') {
+  return { appid: 'manual-672147e6ace4', name: 'BLACK SOULS', binary: 'Game.exe', source: 'Manual', ...(exePath ? { exePath } : {}) };
+}
+
+const noneIgnored = () => false;
+
+test('a Game.exe from another folder does not match a manual game whose exe is configured elsewhere', (t) => {
+  const exes = installs(t);
+  const index = buildBinaryIndex([blackSoulsRow()]);
+  const exePathFor = (appid) => (appid === 'manual-672147e6ace4' ? exes.blackSouls : '');
+
+  const fromLookOutside = gameMatchesForProcess(index, 'Game.exe', exes.lookOutside, { isIgnored: noneIgnored, exePathFor });
+  const fromBlackSouls = gameMatchesForProcess(index, 'Game.exe', exes.blackSouls, { isIgnored: noneIgnored, exePathFor });
+
+  assert.deepEqual(fromLookOutside, [], 'Look Outside is left to the appid lookup, not filed under BLACK SOULS');
+  assert.deepEqual(
+    fromBlackSouls.map((game) => game.appid),
+    ['manual-672147e6ace4']
+  );
+});
+
+test('with both games indexed, each Game.exe goes to its own game', (t) => {
+  const exes = installs(t);
+  const lookOutside = { appid: '3373660', name: 'Look Outside', binary: 'Game.exe', exePath: exes.lookOutside };
+  const index = buildBinaryIndex([blackSoulsRow(exes.blackSouls), lookOutside]);
+
+  const matched = gameMatchesForProcess(index, 'Game.exe', exes.lookOutside, { isIgnored: noneIgnored, exePathFor: () => '' });
+
+  assert.deepEqual(
+    matched.map((game) => game.appid),
+    ['3373660']
+  );
+});
+
+test('a recorded exe that is gone, or a process path that cannot be read, still matches by name', (t) => {
+  const exes = installs(t);
+  const moved = blackSoulsRow(path.join(path.dirname(exes.blackSouls), 'gone', 'Game.exe'));
+
+  assert.equal(claimsProcess(moved, exes.lookOutside), true, 'a moved game is still tracked');
+  assert.equal(claimsProcess(blackSoulsRow(exes.blackSouls), ''), true, 'no path, nothing to tell them apart');
+  assert.equal(claimsProcess(blackSoulsRow(exes.blackSouls), exes.lookOutside), false);
+});
+
+test('a process below the known install is that game (a launcher starting Binaries/Win64)', (t) => {
+  const exes = installs(t);
+  const nested = path.join(path.dirname(exes.blackSouls), 'Binaries', 'Win64', 'Game-Win64-Shipping.exe');
+
+  assert.equal(claimsProcess(blackSoulsRow(exes.blackSouls), nested), true);
+});
+
+test('Linux paths: a Wine Game.exe in another prefix folder is not the game', (t) => {
+  const exes = installs(t);
+  const row = blackSoulsRow(exes.blackSouls);
+  const other = exes.lookOutside.replace(/\\/g, '/');
+
+  assert.equal(claimsProcess(row, other), false, 'forward slashes compare the same');
+  assert.equal(claimsProcess(row, exes.blackSouls.replace(/\\/g, '/').toUpperCase()), true, 'Wine paths ignore case');
+});
+
+test('a game already running at startup is seeded only from its own install', (t) => {
+  const exes = installs(t);
+  const paths = { 11: exes.lookOutside, 12: exes.blackSouls };
+  const seed = (pids) =>
+    buildSeededSessions({
+      gameIndex: [blackSoulsRow(exes.blackSouls)],
+      processes: pids.map((pid) => ({ pid, process: 'Game.exe' })),
+      resolvePath: (pid) => paths[pid],
+    });
+
+  assert.deepEqual(seed([11]), [], 'Look Outside running at startup is not BLACK SOULS');
+  const [session] = seed([11, 12]);
+  assert.deepEqual([...session.pids], [12]);
+  assert.equal(session.exePath, exes.blackSouls);
+});
+
+test('the unlock guard sees BLACK SOULS running only when its own Game.exe runs', (t) => {
+  const exes = installs(t);
+  const row = blackSoulsRow(exes.blackSouls);
+  const paths = { 11: exes.lookOutside, 12: exes.blackSouls };
+  const resolvePath = (pid) => paths[pid];
+
+  assert.equal(runsGame(row, [{ pid: 11, process: 'Game.exe' }], { resolvePath }), false);
+  assert.equal(runsGame(row, [{ pid: 11, process: 'Game.exe' }, { pid: 12, process: 'GAME.EXE' }], { resolvePath }), true);
+  assert.equal(runsGame({ ...row, exePath: '' }, [{ pid: 11, process: 'Game.exe' }], { resolvePath }), true, 'no known install: the name decides, as before');
+});

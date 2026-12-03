@@ -52,6 +52,15 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Two games that start an executable of the same name no longer get mixed up (#250).** Many RPG
+  Maker and NW.js games all run a `Game.exe`: playing one could count its play time, its "now
+  playing" notice and its overlay against another game in the library. A game whose install folder
+  is known now only answers to a process started from that folder, and an achievement unlocked for
+  it waits for its own executable rather than any program of the same name.
+- **Adding a game whose emulator setup sits in a subfolder finds its AppID (#250).** An RPG Maker
+  game with its GBE Fork files under `lib\` was taken for a Rockstar Social Club game because of its
+  `save` folder, then found nothing once its folder was also followed for saves. It now resolves to
+  its Steam AppID, as the library scan does, and only real Social Club profiles are read as such.
 - **Windows notifications carry AW Next's name again.** Without a Start menu shortcut (the portable
   copy, or a shortcut someone deleted), notifications went out under Xbox Game Bar's name and icon.
   AW Next now registers its own name and icon for them when it starts.

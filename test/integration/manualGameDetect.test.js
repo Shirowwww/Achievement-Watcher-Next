@@ -133,3 +133,34 @@ test('a scene release keeps the AppID its ini names', async () => {
   assert.equal(found.appid, '1245620');
   assert.equal(found.achievements, 'tracked');
 });
+
+/*
+  #250: an RPG Maker game (Look Outside) with its GBE setup under lib, and RPG Maker's own "save"
+  folder at the root. That folder is no Rockstar profile, and the AppID is the one the scan finds.
+*/
+function makeRpgMakerGbeInstall(root, name, appid) {
+  const game = path.join(root, name);
+  write(path.join(game, 'Game.exe'), 'MZ');
+  write(path.join(game, 'data', 'System.json'), '{}');
+  write(path.join(game, 'save', 'config.rmmzsave'), 'x');
+  write(path.join(game, 'save', 'file1.rmmzsave'), 'x');
+  write(path.join(game, 'lib', 'steam_api64.dll'), 'gbe runtime');
+  write(path.join(game, 'lib', 'steam_settings', 'steam_appid.txt'), appid);
+  write(path.join(game, 'lib', 'steam_settings', 'configs.main.ini'), '[main::general]\n');
+  write(path.join(game, 'lib', 'steam_settings', 'achievements.json'), JSON.stringify([{ name: 'A' }, { name: 'B' }, { name: 'C' }]));
+  return game;
+}
+
+test('an RPG Maker game with its GBE setup under lib resolves to its AppID, not to SocialClub', async () => {
+  const game = makeRpgMakerGbeInstall(makeTempDir('aw-manual-rpgm-'), 'Look Outside', '3373660');
+
+  const found = await detectManualGame(path.join(game, 'Game.exe'), readers);
+  assert.deepEqual([found.kind, found.name, found.appid, found.achievements, found.count], ['steam-emulator', 'GBE Fork', '3373660', 'tracked', 3]);
+});
+
+test('an RPG Maker game folder is never listed as a SocialClub game by the library scan', async () => {
+  const game = makeRpgMakerGbeInstall(makeTempDir('aw-manual-rpgm-scan-'), 'Look Outside', '3373660');
+
+  const games = await achievements.previewWatchedFolder(game, EVERY_SOURCE);
+  assert.equal(games.filter((entry) => entry.data && entry.data.type === 'socialclub').length, 0);
+});

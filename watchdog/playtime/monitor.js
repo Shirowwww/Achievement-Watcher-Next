@@ -10,7 +10,7 @@ const Timer = require('./timer.js');
 const TimeTrack = require('./track.js');
 const { findByReadingContentOfKnownConfigfilesIn } = require('./steam_appid_find.js');
 const { loadSteamData } = require('../steam.js');
-const { buildBinaryIndex, buildSeededSessions, getBinaryMatches, mergeGameIndexes, pickGameForProcess, snapshotActiveGames } = require('./seed.js');
+const { buildBinaryIndex, buildSeededSessions, dropForeignInstalls, getBinaryMatches, mergeGameIndexes, pickGameForProcess, snapshotActiveGames } = require('./seed.js');
 const { createPollingProcessMonitor } = require('./pollingProcessMonitor.js');
 const { createEmulatorSessions } = require('./emulatorSessions.js');
 const { userDataDir } = require('../util/userData.js');
@@ -290,6 +290,17 @@ function isWallpaperEngineProcess(process, filepath) {
 // both can change while the Watchdog runs, which would make an indexed match stale.
 function getTrackableGameMatches(binaryIndex, process, isIgnored = isIgnoredAppid) {
   return getBinaryMatches(binaryIndex, process).filter((game) => !isIgnored(game.appid) && !String(game.name || '').toLowerCase().includes('demo'));
+}
+
+// The rows a started process answers to by name, less those whose known install is somewhere else.
+function gameMatchesForProcess(binaryIndex, process, filepath, { isIgnored = isIgnoredAppid, exePathFor = configuredExecutable, exists } = {}) {
+  const byName = getTrackableGameMatches(binaryIndex, process, isIgnored);
+  const games = dropForeignInstalls(byName, filepath, { exePathFor, exists });
+  if (games.length < byName.length) {
+    const others = byName.filter((game) => !games.includes(game)).map((game) => `${game.name}(${game.appid})`);
+    debug.log(`"${process}" is also the executable of ${others.join(', ')}, installed elsewhere; "${filepath}" is not that game`);
+  }
+  return games;
 }
 
 const STEAM_LIBRARY_GAME = /[\\/]steamapps[\\/]common[\\/]/i;
@@ -610,8 +621,8 @@ async function init() {
 
   processMonitor.on('creation', async ([process, pid, reportedPath]) => {
     const filepath = longProcessPath(reportedPath);
-    const games = getTrackableGameMatches(gameIndexByBinary, process);
     if (isWallpaperEngineProcess(process, filepath) || isSteamClientProcess(process)) return;
+    const games = gameMatchesForProcess(gameIndexByBinary, process, filepath);
     if (shouldMuteBinary(process, filepath, filter.mute.file)) return;
 
     // A spawned interpreter never matches by binary name; a known game's install folder is a
@@ -722,7 +733,8 @@ async function init() {
       // The live image path, else where the scan found the binary (a process whose path could
       // not be read still has an install folder for the artwork lookups).
       const exePath = filepath || game.exePath || '';
-      const playing = Object.assign(game, {
+      // A copy: the index row's exePath is what tells the next launch of that name apart (#250).
+      const playing = Object.assign({}, game, {
         pids: new Set([pid]),
         timer: new Timer(),
         exePath,
@@ -733,7 +745,7 @@ async function init() {
 
       nowPlaying.push(playing);
       emitter.emit('enable-overlay', game.appid);
-      emitter.emit('notify', [game]);
+      emitter.emit('notify', [playing]);
     }
   });
 
@@ -846,6 +858,7 @@ module.exports = {
   linuxMutedDirs,
   shouldMuteProcessPath,
   getTrackableGameMatches,
+  gameMatchesForProcess,
   isOfficialSteamLibraryGame,
   filterGamesByAchievementSources,
   // Exported for the test suite: the Steam type filter is invisible when it works, so it needs to be
