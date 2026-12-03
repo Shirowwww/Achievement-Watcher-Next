@@ -10750,9 +10750,18 @@ var app = {
           setManualNote(formatErr(err));
         }
       });
+      // Adding by hand is a deliberate choice: it lifts the removal of exactly the ids that would hide
+      // the new game (its AppIDs, its folder's local ids), never the listing that was removed.
+      const liftRemovalsFor = async (folder, appids) => {
+        const gameDir = await resolveGameDirFromExe(manualExe).catch(() => '');
+        const localIds = [folder, gameDir].flatMap((dir) => blacklist.idsOf({ appid: '', data: { gameDir: dir } }));
+        // A failed write must not lose the game being added: it is saved either way.
+        await blacklist.lift([...appids.map(String), ...localIds]).catch((err) => debug.error(err));
+      };
       const saveManualGame = async () => {
         if (manualView && manualView.route === 'folder') {
           if (!manualView.canAdd) return;
+          await liftRemovalsFor(manualFound.folder, (manualFound.games || []).map((game) => game.appid));
           await followManualFolder(manualFound.folder);
           closeManualGame();
           app.onStart();
@@ -10764,6 +10773,7 @@ var app = {
           else manualPicker.trigger('focus');
           return;
         }
+        await liftRemovalsFor(path.dirname(manualExe), [$('#manual-game-appid').val().trim(), (manualFound && manualFound.appid) || '']);
         const entry = manualGames.upsert({
           title,
           exe: manualExe,

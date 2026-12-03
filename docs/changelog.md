@@ -101,6 +101,10 @@ renamed in 3.9.0 and the history is kept under one file.
   makes the game's dlls look for their files in its own `_storage_` folder, so a Goldberg-style
   emulator found no `steam_settings` there and saved no unlock. Game Health now says so and copies
   the settings where the emulator looks, in one click that Undo takes back.
+- **A game you add by hand shows again after you removed one from the same folder (#251).** Removing
+  a GOG or Epic entry also hid its install folder, so an executable added from that folder with
+  Add game never appeared. The manual add now lifts only the hiding of its own AppID and folder; the
+  entry you removed stays removed.
 - **A game you removed stays removed.** It could come back at 0% after a refresh when a later scan
   recognised its install under its real id, as an Xbox or Ubisoft listing it had been merged with,
   or from the library saved by a background scan that ended after the removal.

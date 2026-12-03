@@ -139,3 +139,72 @@ test('a library stored before a removal does not bring the removed game back', (
     fs.rmSync(userData, { recursive: true, force: true });
   }
 });
+
+test('a game added by hand in the folder of a removed one appears, and the removed listing stays out', async (t) => {
+  const userData = freshUserData('aw-lift-user-');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-lift-root-'));
+  const envRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-lift-env-'));
+  const gameDir = path.join(root, 'Real Game');
+  const oldEnv = {};
+  for (const key of ['APPDATA', 'LOCALAPPDATA', 'PUBLIC', 'PROGRAMDATA', 'USERPROFILE']) oldEnv[key] = process.env[key];
+  process.env.APPDATA = path.join(envRoot, 'AppData');
+  process.env.LOCALAPPDATA = path.join(envRoot, 'LocalAppData');
+  process.env.PUBLIC = path.join(envRoot, 'Public');
+  process.env.PROGRAMDATA = path.join(envRoot, 'ProgramData');
+  process.env.USERPROFILE = envRoot;
+  fs.mkdirSync(path.join(gameDir, 'steam_settings'), { recursive: true });
+  fs.writeFileSync(path.join(gameDir, 'RealGame.exe'), peBytes(1024));
+  t.after(() => {
+    for (const [key, value] of Object.entries(oldEnv)) {
+      if (value == null) delete process.env[key];
+      else process.env[key] = value;
+    }
+    for (const dir of [userData, root, envRoot]) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  achievements.initDebug({ isDev: false, userDataPath: userData });
+  await libraryDirs.save([{ path: root, origin: 'manual', enabled: true }]);
+  const option = { achievement_source: { steamEmu: true }, steam: { main: null } };
+  const folderId = localIdOf(gameDir);
+
+  // The GOG listing was removed together with the local id of its install folder.
+  await blacklist.add('gog-1207', 'Real Game', [folderId]);
+  achievements.forgetInstallScanCache();
+  const hidden = await achievements.detectInstalledAppids(option);
+  assert.ok(!hidden.includes(folderId), 'the removed install is out before the manual add');
+
+  const manualGames = require('../../app/parser/manualGames.js');
+  const entry = manualGames.upsert({ title: 'Real Game', exe: path.join(gameDir, 'RealGame.exe'), storeAppId: '999999' });
+  const lifted = await blacklist.lift(['999999', ...blacklist.idsOf({ appid: '', data: { gameDir } })]);
+  assert.deepStrictEqual(lifted, [folderId]);
+  achievements.forgetInstallScanCache();
+
+  const shown = await achievements.detectInstalledAppids(option);
+  assert.ok(shown.includes(entry.id), `the manual game shows (got: ${shown.join(', ')})`);
+  const excluded = await blacklist.get();
+  assert.ok(excluded.includes('gog-1207'), 'the removed listing stays removed');
+  assert.ok(!excluded.includes(folderId), 'the folder id no longer hides the new game');
+  assert.deepStrictEqual(await blacklist.getUserDetailed(), [{ appid: 'gog-1207', name: 'Real Game' }]);
+
+  const config = { achievement: { lang: 'english' }, achievement_source: {}, steam: { main: '' } };
+  const stored = { appid: entry.id, name: 'Real Game', img: {}, achievement: { list: [] }, otherIds: [folderId] };
+  librarySnapshot.write(userData, config, [stored], { fingerprint: { dirs: [] } });
+  const snap = librarySnapshot.readEntry(userData, config, { isRemoved: blacklist.excludes(blacklist.getSync()) });
+  assert.deepStrictEqual(snap.games.map((g) => g.appid), [entry.id]);
+
+  await blacklist.remove('gog-1207');
+  assert.deepStrictEqual(await blacklist.getUserDetailed(), [], 'restoring leaves no row behind');
+});
+
+test('lifting a removed row own id hands its other ids to the next row', async () => {
+  const userData = freshUserData('aw-lift-heir-');
+  blacklist.initDebug({ isDev: false, userDataPath: userData });
+  try {
+    await blacklist.add('local-aa', 'Game', ['9NBLGGH4R315']);
+    assert.deepStrictEqual(await blacklist.lift(['local-aa']), ['local-aa']);
+    assert.deepStrictEqual(await blacklist.getUserDetailed(), [{ appid: '9NBLGGH4R315', name: 'Game' }]);
+    assert.deepStrictEqual(await blacklist.lift(['unknown']), []);
+  } finally {
+    fs.rmSync(userData, { recursive: true, force: true });
+  }
+});

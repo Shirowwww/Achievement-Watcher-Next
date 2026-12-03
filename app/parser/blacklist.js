@@ -320,6 +320,52 @@ module.exports.remove = async (appid) => {
   debug.log(`Un-blacklisted ${appid}.`);
 };
 
+/*
+  A game the user adds by hand wins over an earlier removal: lifts exactly the given ids, whether a
+  removed row's own id or one of its other ids, and nothing else. A row whose own id is lifted hands
+  its remaining ids to the next one, so the listing the user removed stays removed.
+*/
+module.exports.lift = async (ids) => {
+  const lifting = new Set((Array.isArray(ids) ? ids : []).map(String).filter(Boolean));
+  let userExclusion;
+  try {
+    userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(userExclusion) || lifting.size === 0) return [];
+  const aliases = readAliases();
+  const names = readNames();
+  const lifted = new Set();
+  const next = [];
+  for (const row of userExclusion) {
+    const key = String(row);
+    const own = aliases[key] || [];
+    const kept = own.filter((id) => !lifting.has(id));
+    own.forEach((id) => lifting.has(id) && lifted.add(id));
+    delete aliases[key];
+    if (!lifting.has(key)) {
+      if (kept.length > 0) aliases[key] = kept;
+      next.push(row);
+      continue;
+    }
+    lifted.add(key);
+    const heir = kept[0];
+    if (heir !== undefined) {
+      next.push(heir);
+      if (kept.length > 1) aliases[heir] = kept.slice(1);
+      if (names[key] != null) names[heir] = names[key];
+    }
+    delete names[key];
+  }
+  if (lifted.size === 0) return [];
+  fs.writeFileSync(exclusionFile, JSON.stringify(next, null, 2), 'utf8');
+  writeAliases(aliases);
+  writeNames(names);
+  debug.log(`Lifted ${[...lifted].join(', ')} for a game added by hand.`);
+  return [...lifted];
+};
+
 module.exports.add = async (appid, name, otherIds = []) => {
   debug.log(`Blacklisting ${appid} ...`);
 
@@ -363,5 +409,6 @@ module.exports.add = async (appid, name, otherIds = []) => {
   }
 };
 
+module.exports.idsOf = idsOf;
 module.exports.builtin = builtinExclude.slice();
 module.exports.exclusionFileIn = exclusionFileIn;
