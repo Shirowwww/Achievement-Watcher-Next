@@ -24,12 +24,14 @@ test('AW own install folder and everything under it is never a game', () => {
 });
 
 test('the install folder is found from the packaged module path, and its data folder counts', () => {
+  // Paths of the running platform: the module reads them with its own `path`.
+  const aw = path.resolve('Apps', 'AW');
   const dirs = names.ownInstallDirs({
-    execPath: 'C:\\Program Files\\Node\\node.exe',
-    moduleDir: 'D:\\Apps\\AW\\resources\\app.asar\\parser',
-    userData: 'D:\\Apps\\AW\\data',
+    execPath: path.resolve('Program Files', 'Node', process.platform === 'win32' ? 'node.exe' : 'node'),
+    moduleDir: path.join(aw, 'resources', 'app.asar', 'parser'),
+    userData: path.join(aw, 'data'),
   });
-  assert.deepEqual(dirs, ['D:\\Apps\\AW', 'D:\\Apps\\AW\\data']);
+  assert.deepEqual(dirs, [aw, path.join(aw, 'data')]);
 });
 
 test('a Microsoft Store install is named by its package, not by its Content folder', () => {
