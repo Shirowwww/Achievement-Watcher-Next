@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
-const { deriveWatchdogState, HEARTBEAT_STALE_MS, HEARTBEAT_GRACE_MS } = require('../../app/util/watchdogState.js');
+const { deriveWatchdogState, resolveWatchdogState, HEARTBEAT_STALE_MS, HEARTBEAT_GRACE_MS } = require('../../app/util/watchdogState.js');
 
 const NOW = 1_700_000_000_000;
 
@@ -57,4 +57,21 @@ test('the grace period is longer than the stale window', () => {
   // Cold start does blocking native init; if grace <= stale, every launch would flash "not
   // responding" before the first beat landed.
   assert.ok(HEARTBEAT_GRACE_MS > HEARTBEAT_STALE_MS);
+});
+
+test('a supervised child that is beating answers running without probing the pipe', async () => {
+  // #244: the tray had run the Watchdog for nine hours; the window must say so as it opens.
+  let probed = false;
+  const supervised = deriveWatchdogState({ alive: true, startedAt: NOW - 32_000_000, heartbeatAt: NOW - 2000, now: NOW });
+  const state = await resolveWatchdogState(supervised, async () => {
+    probed = true;
+    return false;
+  });
+  assert.equal(state, 'running');
+  assert.equal(probed, false);
+});
+
+test('with no supervised child the pipe probe decides', async () => {
+  assert.equal(await resolveWatchdogState(null, async () => true), 'running');
+  assert.equal(await resolveWatchdogState(null, async () => false), 'stopped');
 });

@@ -34,7 +34,7 @@ const { portableUserDataDir } = require('../util/portableMode.js');
 const { migrateLegacyUserData, migrateAw3UserData, migrateSouvenirFolder, retargetBackupIndex } = require('../util/migrateUserData.js');
 const stylizedArtwork = require('../util/stylizedArtwork.js');
 const { removeLegacyScreenCapture } = require('../util/legacyScreenCapture.js');
-const { deriveWatchdogState } = require('../util/watchdogState.js');
+const { deriveWatchdogState, resolveWatchdogState } = require('../util/watchdogState.js');
 const { sweepStaleWatchdog } = require('../util/staleWatchdog.js');
 const links = require('../util/links.js');
 const { isAppFileUrl } = require('../util/externalLink.js');
@@ -2907,6 +2907,26 @@ function getWatchdogState() {
   });
 }
 
+// Connects to the pipe the Watchdog listens on: a named pipe on Windows, a Unix socket elsewhere.
+function probeWatchdogPipe() {
+  return new Promise((resolve) => {
+    const client = require('net').createConnection(require(path.join(__dirname, '../util/watchdogPipe.js')).watchdogPipePath());
+    client.on('connect', () => {
+      resolve(true);
+      client.end();
+    });
+    client.on('error', () => resolve(false));
+  });
+}
+
+function currentWatchdogStatus() {
+  return resolveWatchdogState(getWatchdogState(), probeWatchdogPipe);
+}
+
+// Asked by the window as it loads: the 5-second push alone left the indicator on its placeholder
+// "starting" look for the first seconds of every opening, longer while the window was busy (#244).
+ipcMain.handle('get-watchdog-status', () => currentWatchdogStatus());
+
 // Route a monitor IPC message. It sends { argv: ['--wintype=overlay'|'notification', ...] } in place
 // of the legacy `Achievement Watcher.exe --wintype=...` spawn; feed it through the existing dispatch.
 function handleMonitorMessage(msg) {
@@ -3393,6 +3413,9 @@ ipcMain.handle('watchdog-reload-playtime-index', () => {
 // fix the UI scan does (gated by emulator.autoApplyNewGames), toasting each game actually fixed.
 let bgAutoFixTimer = null;
 let bgAutoFixInFlight = false;
+// When the window was last put away. The library is rebuilt ahead of its expiry only once after
+// that, so a tray-only user never pays for scans nobody looks at (#244).
+let windowLeftAt = 0;
 let bgKnownAppids = null; // baseline of discovered appids; null until the first full pass seeds it
 // The same for the launcher-database pass, which only compares with itself (detectRegistryAppids).
 let bgKnownRegistryAppids = null;
@@ -3493,6 +3516,25 @@ function storeBackgroundLibrary(scan) {
   }
 }
 
+/*
+  Whether the stored library would be refused for its age before the next tick. Its file date comes
+  first: it is never older than the date stored inside, so a recent file spares reading the library.
+*/
+async function storedLibraryExpiring() {
+  const librarySnapshot = require(path.join(__dirname, '../util/librarySnapshot.js'));
+  const libraryReuse = require(path.join(__dirname, '../util/libraryReuse.js'));
+  const now = Date.now();
+  try {
+    const { mtimeMs } = await fs.promises.stat(librarySnapshot.snapshotFile(userData));
+    if (now - mtimeMs <= libraryReuse.REUSE_TTL_MS - BG_AUTOFIX_INTERVAL_MS) return false;
+    const entry = librarySnapshot.readEntry(userData, configJS);
+    if (!entry || !(windowLeftAt > Number(entry.savedAt || 0))) return false;
+    return libraryReuse.expiresWithin(entry, { now, appVersion: app.getVersion(), leadMs: BG_AUTOFIX_INTERVAL_MS });
+  } catch {
+    return false;
+  }
+}
+
 async function runBackgroundAutoFix(reason) {
   if (MainWin) return; // window open → the renderer's own new-game scan handles fixes
   // Not while playing: this is the heaviest background task (achievement engine + every fourth tick
@@ -3521,8 +3563,9 @@ async function runBackgroundAutoFix(reason) {
     if (bgKnownAppids !== null) {
       // Same cheap pre-check as the renderer's poll (backgroundNewInstalls).
       const fresh = await backgroundNewInstalls(reason);
-      if (fresh.length === 0) return;
-      debug.log(`[bg-autofix] ${fresh.length} new install(s) detected: ${fresh.join(', ')}`);
+      if (fresh.length > 0) debug.log(`[bg-autofix] ${fresh.length} new install(s) detected: ${fresh.join(', ')}`);
+      else if (await storedLibraryExpiring()) debug.log('[bg-autofix] the stored library is about to expire - rebuilding it');
+      else return;
     }
     if (MainWin) return; // user opened the window during the poll - defer to the renderer
     debug.log(`[bg-autofix] running headless scan (${reason})`);
@@ -5275,21 +5318,6 @@ function createMainWindow() {
       MainWin.show();
       MainWin.focus();
       logWindowGeometry('shown');
-      const net = require('net');
-      // The same path the Watchdog listens on: a named pipe on Windows, a Unix socket elsewhere.
-      const PIPE_NAME = require(path.join(__dirname, '../util/watchdogPipe.js')).watchdogPipePath();
-      function checkWatchdogStatus(callback) {
-        const client = net.createConnection(PIPE_NAME);
-
-        client.on('connect', () => {
-          callback(true);
-          client.end();
-        });
-
-        client.on('error', () => {
-          callback(false);
-        });
-      }
       // Report monitor status to the renderer's connection indicator; no auto-launch here, the daemon
       // already supervises it. Stored + cleared on window close so repeated open/close never leaks intervals.
       clearInterval(watchdogStatusInterval);
@@ -5298,10 +5326,7 @@ function createMainWindow() {
         MainWin.webContents.send('watchdog-status', state);
       };
       watchdogStatusInterval = setInterval(() => {
-        const state = getWatchdogState();
-        if (state) return sendWatchdogStatus(state);
-        // No supervised child to read a heartbeat from; fall back to the pipe probe.
-        checkWatchdogStatus((running) => sendWatchdogStatus(running ? 'running' : 'stopped'));
+        currentWatchdogStatus().then(sendWatchdogStatus);
       }, 5000);
     };
 
@@ -5362,6 +5387,7 @@ function createMainWindow() {
         return;
       }
       event.preventDefault();
+      windowLeftAt = Date.now();
       logWindowGeometry('closing');
       debug.log('[MainWindow] close intercepted -> hiding to tray');
       clearInterval(watchdogStatusInterval);
@@ -5372,6 +5398,7 @@ function createMainWindow() {
 
     MainWin.on('closed', () => {
       MainWin = null;
+      windowLeftAt = Date.now();
       // Daemon stays alive in the tray; just release the window-bound status poller. The monitor and
       // tray are untouched, so background tracking continues.
       clearInterval(watchdogStatusInterval);

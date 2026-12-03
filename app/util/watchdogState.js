@@ -28,4 +28,10 @@ function deriveWatchdogState({ alive, startedAt = 0, heartbeatAt = 0, now = Date
   return now - startedAt <= HEARTBEAT_GRACE_MS ? 'starting' : 'unresponsive';
 }
 
-module.exports = { deriveWatchdogState, HEARTBEAT_STALE_MS, HEARTBEAT_GRACE_MS };
+// The state to show: the supervised child's when there is one, else what the pipe probe answers.
+async function resolveWatchdogState(supervisedState, probePipe) {
+  if (supervisedState) return supervisedState;
+  return (await probePipe()) ? 'running' : 'stopped';
+}
+
+module.exports = { deriveWatchdogState, resolveWatchdogState, HEARTBEAT_STALE_MS, HEARTBEAT_GRACE_MS };

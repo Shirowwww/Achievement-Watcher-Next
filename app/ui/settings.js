@@ -320,7 +320,10 @@ function applyThemeValue(value) {
 function fadeTheme(apply) {
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.hidden;
   if (still || typeof document.startViewTransition !== 'function') return apply();
-  return document.startViewTransition(apply).updateCallbackDone;
+  const transition = document.startViewTransition(apply);
+  // A busy window can outlast Chromium's update timeout: the fade is skipped, the theme still lands.
+  transition.ready.catch((err) => debug.log(`[theme] fade skipped: ${err && err.message ? err.message : err}`));
+  return transition.updateCallbackDone;
 }
 
 // Eighteen built-ins is too many to choose from cold, so the picker opens on a short contrasting

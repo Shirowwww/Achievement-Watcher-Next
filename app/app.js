@@ -4773,6 +4773,19 @@ ipcRenderer.on('watchdog-status', (event, state) => {
   renderWatchdogStatus(lastWatchdogState);
 });
 
+// The title bar opens on a placeholder look; ask for the real state now rather than wait for the
+// first 5-second push (#244). A push that landed first is newer, so it is kept.
+ipcRenderer
+  .invoke('get-watchdog-status')
+  .then((state) => {
+    if (lastWatchdogState !== null || typeof state !== 'string') return;
+    lastWatchdogState = state;
+    renderWatchdogStatus(state);
+  })
+  .catch(() => {
+    /* the next push paints it */
+  });
+
 // The update chip: a background download used to be visible only on the closed Settings page, so
 // this is the always-on-screen surface for it, and the only place to cancel. Driven by broadcast, no polling.
 function updateChipPresentation(state) {

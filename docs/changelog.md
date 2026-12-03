@@ -124,6 +124,9 @@ renamed in 3.9.0 and the history is kept under one file.
   was done, then counted as timed out: they showed as not loaded and were tried again on every scan.
   Each game now lets the others take their turn, so they load in time and the library fills in as
   the scan goes instead of all at the end.
+- **The Watchdog status is right as soon as the window opens (#244).** The title bar showed the
+  Watchdog as starting until its first check, five seconds or more after the window opened, even
+  when it had been running all along. The window now asks for its state as it loads.
 
 - **No copy protection question for a game that no longer has it.** Some releases ship an exe with
   Steam's copy protection already switched off but its section still inside. AW Next took it for a
@@ -149,6 +152,12 @@ renamed in 3.9.0 and the history is kept under one file.
   Next starts in the tray, at login or after an update, it scans the library in the background, then
   threw that away, so the first opening scanned every game again. That library is now kept and shown
   right away.
+- **Opening the window after a long while in the tray no longer rescans everything (#244).** The
+  library saved by the last scan is trusted for six hours, so the first opening after a night in
+  the tray scanned every game in front of you, slowing the window for minutes on a hard drive. The
+  tray now rebuilds that library on its own shortly before it runs out, once after each time you
+  close the window and never while a game is running, and the window opens on it at once. If you
+  never open the window, nothing extra is scanned.
 - **Hard drives stay quiet between scans (#244).** Every 15 minutes with the window open, and every
   hour from the tray, AW Next walked through every game folder again to spot new installs, even
   when nothing on disk had changed. Once it has checked that no folder moved, it now only reads

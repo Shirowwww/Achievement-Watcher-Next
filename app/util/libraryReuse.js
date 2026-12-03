@@ -67,4 +67,16 @@ function gamesToReload(entry, now = Date.now()) {
   return entry.games.filter((game) => owesRetry(game, now) && game.retry);
 }
 
-module.exports = { REUSE_TTL_MS, PROVISIONAL_GRACE_MS, refuseReason, gamesToReload };
+/*
+  Whether a stored library of the running version is about to be refused for its age alone. The tray
+  rebuilds it then, so a window opened after a long idle reuses it instead of scanning everything in
+  front of the user (#244). `leadMs` is how long until the caller looks again.
+*/
+function expiresWithin(entry, { now = Date.now(), appVersion = '', leadMs = 0 } = {}) {
+  if (!entry || !Array.isArray(entry.games) || entry.games.length === 0 || !entry.fingerprint) return false;
+  if (!appVersion || entry.appVersion !== appVersion) return false;
+  const age = Number(now) - Number(entry.savedAt || 0);
+  return Number.isFinite(age) && age > REUSE_TTL_MS - Math.max(0, Number(leadMs) || 0);
+}
+
+module.exports = { REUSE_TTL_MS, PROVISIONAL_GRACE_MS, refuseReason, gamesToReload, expiresWithin };
