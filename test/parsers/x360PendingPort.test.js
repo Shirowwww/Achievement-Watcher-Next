@@ -79,3 +79,8 @@ test('the provisional card of a port is named after the port, not its last folde
   assert.equal(path.basename(record.data.gameDir), 'runtime');
   assert.equal(achievements._internal.resolveLocalGameName(record), 'Forza Horizon');
 });
+
+test('a PS4 port key is never a name', () => {
+  const record = { appid: 'ps4recomp-CUSA00000_00', data: { port: 'tsv', gameDir: path.join('C:', 'Games', 'Bloodborne') } };
+  assert.notEqual(achievements._internal.resolveLocalGameName(record), 'tsv');
+});

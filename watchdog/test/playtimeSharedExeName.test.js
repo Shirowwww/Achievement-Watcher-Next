@@ -80,6 +80,38 @@ test('a process below the known install is that game (a launcher starting Binari
   assert.equal(claimsProcess(blackSoulsRow(exes.blackSouls), nested), true);
 });
 
+// Cases replayed from users' playtime logs (#250 regressions check).
+test('a bare process name, a path Windows would not give, still matches', (t) => {
+  const exes = installs(t);
+  assert.equal(claimsProcess(blackSoulsRow(exes.blackSouls), 'Game.exe'), true);
+});
+
+test('an Unreal launcher at the root is the game whose exe sits in Binaries/Win64', () => {
+  const root = path.join(os.tmpdir(), 'Lies.of.P-InsaneRamZes');
+  const row = { appid: '1627720', name: 'Lies of P', binary: 'LOP.exe', exePath: path.join(root, 'LiesofP', 'Binaries', 'Win64', 'LOP-Win64-Shipping.exe') };
+  assert.equal(claimsProcess(row, path.join(root, 'LOP.exe'), { exists: () => true }), true);
+});
+
+test('a distinctive exe in a second install of the game is still the game', () => {
+  const row = { appid: '1072500', name: 'AO Tennis 2', binary: 'tennis2.exe', exePath: 'D:\\Games\\AO Tennis 2\\tennis2.exe' };
+  const other = 'D:\\SteamLibrary\\steamapps\\common\\AO International Tennis 2\\tennis2.exe';
+  assert.equal(claimsProcess(row, other, { exists: () => true }), true);
+});
+
+test('a shared loader or launcher name in another game folder is not the game', () => {
+  const yakuza = { appid: '638970', name: 'Yakuza 0', binary: 'steamclient_loader_x64.exe', exePath: 'D:\\SteamLibrary\\steamapps\\common\\Yakuza 0\\_ColdClient\\steamclient_loader_x64.exe' };
+  const heavyCargo = 'D:\\SteamLibrary\\steamapps\\common\\Heavy Cargo\\_ColdClient\\steamclient_loader_x64.exe';
+  assert.equal(claimsProcess(yakuza, heavyCargo, { exists: () => true }), false);
+  const rocketLeague = { appid: '252950', name: 'Rocket League', binary: 'Launcher.exe', exePath: 'F:\\Epic Games\\rocketleague\\Binaries\\Win64\\Launcher.exe' };
+  assert.equal(claimsProcess(rocketLeague, 'F:\\SteamLibrary\\steamapps\\common\\Resident Evil 5\\Launcher.exe', { exists: () => true }), false);
+});
+
+test('a distinctive name several rows answer to is told apart by folder', () => {
+  const row = { appid: '1', name: 'A', binary: 'same.exe', exePath: 'C:\\A\\same.exe' };
+  assert.equal(claimsProcess(row, 'C:\\B\\same.exe', { exists: () => true }), true);
+  assert.equal(claimsProcess(row, 'C:\\B\\same.exe', { exists: () => true, shared: true }), false);
+});
+
 test('Linux paths: a Wine Game.exe in another prefix folder is not the game', (t) => {
   const exes = installs(t);
   const row = blackSoulsRow(exes.blackSouls);

@@ -549,16 +549,23 @@ function romanValue(token) {
   return total;
 }
 
-// The folder's numerals count too, so "Grand Theft Auto 5" still finds "Grand Theft Auto V". Only on
-// the folder side: it can add a match, never take one away.
-function numbersAgree(gameName, folderName) {
-  const romans = String(folderName || '')
+/*
+  The folder side is generous, so the rule only takes away a sequel's match: its numerals count
+  ("Grand Theft Auto 5" finds "Grand Theft Auto V"), and so does the folder above it ("1666: Amsterdam"
+  installed in 1666.Amsterdam-InsaneRamZes\Amsterdam). The game side asks only for numbers standing on
+  their own: the "4" of "PS4" in a long store name is no sequel number.
+*/
+function numbersAgree(gameName, folder) {
+  const parent = String(folder.dir || '').split(/[\\/]+/).slice(-2, -1)[0] || '';
+  const text = `${folder.name || ''} ${parent}`;
+  const romans = text
     .split(/[^A-Za-z]+/)
     .map(romanValue)
     .filter((n) => n > 0)
     .map(String);
-  const folderNumbers = new Set([...numbersIn(folderName), ...romans]);
-  return numbersIn(gameName).every((n) => folderNumbers.has(n));
+  const folderNumbers = new Set([...numbersIn(text), ...romans]);
+  const standing = String(gameName || '').replace(/[A-Za-z]+\d+[A-Za-z\d]*|\d+[A-Za-z]+[A-Za-z\d]*/g, ' ');
+  return numbersIn(standing).every((n) => folderNumbers.has(n));
 }
 
 function bestFolderMatch(gameName, folders) {
@@ -566,7 +573,7 @@ function bestFolderMatch(gameName, folders) {
   let bestDir = null;
   let bestScore = -1;
   for (const f of folders) {
-    if (!numbersAgree(gameName, f.name)) continue;
+    if (!numbersAgree(gameName, f)) continue;
     const s = nameSimilarity(gameName, f.name);
     if (s >= FOLDER_MATCH_THRESHOLD && s > bestScore) {
       bestScore = s;

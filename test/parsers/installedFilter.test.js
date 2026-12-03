@@ -52,7 +52,12 @@ test('a game still finds its own folder, numbers included', () => {
   assert.equal(own('Dying Light 2 Stay Human', 'Dying Light 2'), 'D:\\G');
   assert.equal(own('Cyberpunk 2077', 'Cyberpunk.2077-GOG'), 'D:\\G');
   assert.equal(own('Grand Theft Auto 5', 'Grand Theft Auto V'), 'D:\\G', "a folder's Roman numeral is its number");
-  assert.equal(own('Grand Theft Auto 5', 'Grand Theft Auto IV'), null);});
+  assert.equal(own('Grand Theft Auto 5', 'Grand Theft Auto IV'), null);
+  // From users' logs: the number sits in the folder above, or is glued in a word of a store name.
+  const amsterdam = { dir: 'J:\\Games\\1666.Amsterdam-InsaneRamZes\\Amsterdam', name: 'Amsterdam' };
+  assert.equal(exeDetect.bestFolderMatch('1666: Amsterdam', [amsterdam]), amsterdam.dir);
+  const itTakesTwo = { dir: 'C:\\Juegos\\It-Takes-Two-AnkerGames\\ItTakesTwo', name: 'ItTakesTwo' };
+  assert.equal(exeDetect.bestFolderMatch('It Takes Two para PS4™ y', [itTakesTwo]), itTakesTwo.dir);});
 
 test('a save folder alone is not an install, even when the first load did not finish', () => {
   const runeSave = makeTempDir('aw-rune-2483190-');

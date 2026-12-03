@@ -67,28 +67,48 @@ function parentDir(normalized) {
 
 const STEAM_INSTALL_ROOT = /^(.*\/steamapps\/common\/[^/]+)\//;
 
+// An Unreal game runs from <root>\<Project>\Binaries\Win64 while its launcher sits at <root>.
+const UNREAL_BINARIES = /\/[^/]+\/binaries\/(?:win64|win32|wingdk)$/;
+
 // The process runs from the install of this known exe: its folder or below, or the same Steam game folder.
 function sameInstall(knownExe, file) {
-  const folder = parentDir(normalizePath(knownExe));
+  let folder = parentDir(normalizePath(knownExe));
+  if (UNREAL_BINARIES.test(folder)) folder = folder.replace(UNREAL_BINARIES, '');
   if (folder && file.startsWith(folder + '/')) return true;
   const root = STEAM_INSTALL_ROOT.exec(normalizePath(knownExe));
   return Boolean(root) && file.startsWith(root[1] + '/');
 }
 
 /*
-  A row that knows where its game is installed claims only processes started from that install: a
-  bare name (Game.exe, nw.exe) is shared by unrelated games (#250). A recorded exe that is gone
-  (moved or reinstalled game) says nothing, and neither does a process whose path is unreadable.
+  Executable names many unrelated games run: RPG Maker and NW.js games, emulator loaders, runtimes.
+  Measured on users' playtime logs: "Game.exe" and "steamclient_loader_x64.exe" opened sessions for
+  the wrong game (#250).
 */
-function claimsProcess(game, filepath, { exePathFor = null, exists = fs.existsSync } = {}) {
+const SHARED_BINARIES = new Set([
+  'game.exe', 'nw.exe', 'launcher.exe', 'start.exe', 'play.exe', 'run.exe', 'main.exe', 'app.exe',
+  'client.exe', 'dosbox.exe', 'scummvm.exe', 'java.exe', 'javaw.exe', 'python.exe', 'pythonw.exe',
+  'steamclient_loader.exe', 'steamclient_loader_x64.exe', 'steamclient_loader_x86.exe', 'ue4game-win64-shipping.exe',
+]);
+
+/*
+  A row that knows where its game is installed claims a process of a shared name (above, or one
+  several rows answer to) only when it starts from that install (#250). A distinctive name is the
+  game's wherever it runs: a second copy of the game, another Steam library. A recorded exe that is
+  gone says nothing, and neither does a process whose path is unreadable or only a bare name.
+*/
+function claimsProcess(game, filepath, { exePathFor = null, exists = fs.existsSync, shared = false } = {}) {
   const file = normalizePath(filepath);
-  if (!game || !file) return true;
+  if (!game || !file.includes('/')) return true;
+  if (!shared && !SHARED_BINARIES.has(file.slice(file.lastIndexOf('/') + 1))) return true;
   const known = [game.exePath, typeof exePathFor === 'function' ? exePathFor(game.appid) : ''].filter((exe) => exe && exists(exe));
   return known.length === 0 || known.some((exe) => sameInstall(exe, file));
 }
 
-function dropForeignInstalls(matches, filepath, options) {
-  return (Array.isArray(matches) ? matches : []).filter((game) => claimsProcess(game, filepath, options));
+// Several rows answering to one name make it a shared name for all of them.
+function dropForeignInstalls(matches, filepath, options = {}) {
+  const list = Array.isArray(matches) ? matches : [];
+  const shared = options.shared || list.length > 1;
+  return list.filter((game) => claimsProcess(game, filepath, { ...options, shared }));
 }
 
 // Whether a running process is this game's: its name, and its folder when the row knows its install.

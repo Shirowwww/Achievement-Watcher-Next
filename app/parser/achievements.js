@@ -256,9 +256,10 @@ function resolveLocalGameName(appid) {
   const declared = String((appid && appid.name) || '').trim();
   if (declared && declared !== id) return declared;
 
-  // A recompiled port knows its game by name even when no list could be read yet; without this the
-  // provisional card took the install's last folder ("runtime" for Forza Horizon ReImagined, #242).
-  const ported = String(record.port || '').trim();
+  // A recompiled Xbox 360 port knows its game by name even when no list could be read yet; without
+  // this the provisional card took the install's last folder ("runtime" for Forza Horizon ReImagined,
+  // #242). Only there: a PS4 port's `port` is an internal key ("tsv", "native", "bloodborne").
+  const ported = id.startsWith('x360-') ? String(record.port || '').trim() : '';
   if (ported && ported !== id) return ported;
 
   if (id) {

@@ -77,9 +77,10 @@ renamed in 3.9.0 and the history is kept under one file.
   version, so the cover lookup can find them.
 - **Two games that start an executable of the same name no longer get mixed up (#250).** Many RPG
   Maker and NW.js games all run a `Game.exe`: playing one could count its play time, its "now
-  playing" notice and its overlay against another game in the library. A game whose install folder
-  is known now only answers to a process started from that folder, and an achievement unlocked for
-  it waits for its own executable rather than any program of the same name.
+  playing" notice and its overlay against another game in the library, and so could a shared
+  launcher or emulator loader. For such a shared name, a game whose install folder is known now only
+  answers to a process started from that folder; a game with an executable of its own is still
+  followed from a second copy or another Steam library, as before.
 - **Adding a game whose emulator setup sits in a subfolder finds its AppID (#250).** An RPG Maker
   game with its GBE Fork files under `lib\` was taken for a Rockstar Social Club game because of its
   `save` folder, then found nothing once its folder was also followed for saves. It now resolves to

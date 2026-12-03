@@ -16,7 +16,10 @@ const MAX_CLIMB = 3;
 const MIN_TITLE_LENGTH = 3;
 // Groups and repackers that sign a folder name. Only names on this list are cut: "Space-Marine" or
 // "Half-Life" must survive, so no generic "-Word" rule.
-const RELEASE_TAG = /[-_.\s]+(?:InsaneRamZes|DRM[-_.]?FREE|GoldBerg|GOG|CODEX|SKIDROW|PLAZA|RAZOR1911|RUNE|FLT|TENOKE|DARKSiDERS|CPY|HOODLUM|EMPRESS|DOGE|TiNYiSO|SiMPLEX|RELOADED|PROPHET|FitGirl|DODI|ElAmigos|xatab|Repack)$/i;
+const RELEASE_TAG = /[-_.\s]+(?:InsaneRamZes|DRM[-_.]?FREE|GoldBerg|CODEX|SKIDROW|PLAZA|RAZOR1911|FLT|TENOKE|DARKSiDERS|CPY|HOODLUM|EMPRESS|TiNYiSO|SiMPLEX|FitGirl|DODI|ElAmigos|xatab|Repack)$/i;
+// Tags that are also words of real titles ("SiN Reloaded", "Gears of War: Reloaded", "Rune"): cut only
+// when glued on the scene way, "Game-RELOADED", never after a space.
+const WORD_TAG = /(?<=\S)[-_.](?:RUNE|RELOADED|PROPHET|GOG|DOGE)$/i;
 const VERSION_TAG = /[-_.\s]+v\d+(?:[._]\d+)*[a-z]?$/i;
 const MS_RESOURCE = /^ms-resource:/i;
 
@@ -45,14 +48,15 @@ function cleanReleaseName(name) {
   const original = String(name || '').trim();
   let value = original;
   for (let i = 0; i < 3; i++) {
-    const next = value.replace(VERSION_TAG, '').replace(RELEASE_TAG, '');
+    const next = value.replace(VERSION_TAG, '').replace(RELEASE_TAG, '').replace(WORD_TAG, '');
     if (next === value) break;
     value = next;
   }
-  // Dots are separators only in a dotted release name; "S.T.A.L.K.E.R" keeps its own.
-  const parts = value.split('.');
+  // Dots are separators only in a dotted release name; "S.T.A.L.K.E.R" keeps its own, a version
+  // ("0.26.1") its own, and so does a hidden folder (".cargo").
+  const parts = value.split(/(?<!\d)\.|\.(?!\d)/);
   const singles = parts.filter((p) => /^[A-Za-z]$/.test(p)).length;
-  if (!/\s/.test(value) && parts.length > 1 && singles < (parts.length > 2 ? 2 : 1)) value = parts.join(' ');
+  if (!/\s/.test(value) && !value.startsWith('.') && parts.length > 1 && singles < (parts.length > 2 ? 2 : 1)) value = parts.join(' ');
   value = value.replace(/\s+/g, ' ').trim();
   return value.length >= MIN_TITLE_LENGTH ? value : original;
 }
@@ -72,7 +76,10 @@ function folderDisplayName(dir) {
 // AW's own install folder, found from where it runs, and its data folder when that sits beside it.
 function ownInstallDirs({ execPath = process.execPath, moduleDir = __dirname, userData = knownUserDataDir() || '' } = {}) {
   const dirs = [];
-  if (execPath && !/^node(?:\.exe)?$/i.test(path.basename(execPath))) dirs.push(path.dirname(execPath));
+  // Only a folder that holds AW's own files: a portable copy dropped straight into a games folder must
+  // not hide every game beside it.
+  const execDir = execPath && !/^node(?:\.exe)?$/i.test(path.basename(execPath)) ? path.dirname(execPath) : '';
+  if (execDir && fs.existsSync(path.join(execDir, 'resources', 'app.asar'))) dirs.push(execDir);
   const packaged = /^(.*?)[\\/]resources[\\/]app(?:\.asar)?(?:\.unpacked)?(?:[\\/]|$)/i.exec(moduleDir);
   if (packaged) dirs.push(packaged[1]);
   if (userData) dirs.push(userData);

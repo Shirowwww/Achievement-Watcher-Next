@@ -16,11 +16,19 @@ const { unconfiguredDisplayName } = require('../../app/parser/achievements.js').
 
 test('AW own install folder and everything under it is never a game', () => {
   const root = path.join(makeTempDir('aw-own-'), 'Achievement Watcher Next');
+  fs.mkdirSync(path.join(root, 'resources'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'resources', 'app.asar'), '');
   const dirs = names.ownInstallDirs({ execPath: path.join(root, 'Achievement Watcher Next.exe'), moduleDir: '' });
   assert.equal(names.isOwnInstall(root, dirs), true);
   assert.equal(names.isOwnInstall(path.join(root, 'resources', 'app.asar.unpacked'), dirs), true);
   assert.equal(names.isOwnInstall(`${root} Two`, dirs), false);
   assert.equal(names.isOwnInstall(path.join(path.dirname(root), 'Other Game'), dirs), false);
+});
+
+test('a portable AW dropped into a games folder does not hide the games beside it', () => {
+  const games = makeTempDir('aw-portable-');
+  const dirs = names.ownInstallDirs({ execPath: path.join(games, 'AW Next Portable.exe'), moduleDir: '', userData: '' });
+  assert.equal(names.isOwnInstall(path.join(games, 'Hollow Knight'), dirs), false);
 });
 
 test('the install folder is found from the packaged module path, and its data folder counts', () => {
@@ -71,6 +79,16 @@ test('real titles are left alone', () => {
     assert.equal(names.cleanReleaseName(title), title);
   }
   assert.equal(names.cleanReleaseName('GOG'), 'GOG');
+  // Real folder names seen in users' logs: a tag that is also a title word stays after a space.
+  for (const title of ['SiN Reloaded', 'Gears of War- Reloaded', 'Rune']) assert.equal(names.cleanReleaseName(title), title);
+  assert.equal(names.cleanReleaseName('Sky Force Reloaded v2417447'), 'Sky Force Reloaded');
+  assert.equal(names.cleanReleaseName('Starstruck.Vagabond-RELOADED'), 'Starstruck Vagabond');
+});
+
+test('a version keeps its dots, a hidden folder its leading one', () => {
+  assert.equal(names.cleanReleaseName('Taiga.Launcher.3.2.0'), 'Taiga Launcher 3.2.0');
+  assert.equal(names.cleanReleaseName('AfterDark-0.26.1-pc'), 'AfterDark-0.26.1-pc');
+  assert.equal(names.cleanReleaseName('.cargo'), '.cargo');
 });
 
 test('the unconfigured display name cleans a scene folder', () => {
