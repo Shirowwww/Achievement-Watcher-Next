@@ -167,6 +167,14 @@ function translateUI(lang, locale, template) {
       'aria-label': clear(template.achievementSearchPlaceholder),
     });
   }
+  if (template.overlay) {
+    // The overlay's own filter words, so the two lists name their filters alike.
+    const filterKeys = { all: 'filterAll', unlocked: 'filterUnlocked', locked: 'filterLocked', progress: 'filterProgress' };
+    $('#achievement-filters .filter-pill').each(function () {
+      const label = template.overlay[filterKeys[this.dataset.filter]];
+      if (label) $(this).text(clear(label));
+    });
+  }
   $('#unlock').data('lang-noneUnlocked', clear(template.noneUnlocked));
   $('#unlock').data('lang-noneUnlockedHint', clear(template.noneUnlockedHint));
   // Label for the help link next to that hint. Reuses the Help panel's own section title so the

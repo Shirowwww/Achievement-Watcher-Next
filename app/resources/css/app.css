@@ -7147,6 +7147,9 @@ body.is-resizing #game-list {
 /* Achievement search (game detail view): filters unlocked/locked rows by title/description. */
 #achievement .achievements #achievement-search {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0 0 14px;
 }
 #achievement .achievements #achievement-search > i {
@@ -7158,11 +7161,57 @@ body.is-resizing #game-list {
   pointer-events: none;
 }
 #achievement .achievements #achievement-search input[type='search'] {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 160px;
+  width: auto;
   padding: 8px 12px 8px 34px;
 }
-#achievement .achievement-list ul > li.search-hidden {
+#achievement .achievement-list ul > li.search-hidden,
+#achievement .achievement-list ul > li.filter-hidden {
   display: none;
+}
+/* Beats the inline display jQuery's show() leaves on #unlock. */
+#achievement .achievements .achievement-list.filter-excluded {
+  display: none !important;
+}
+
+/* The overlay's filter pills, drawn like the sort buttons of the lists below. */
+#achievement-filters {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--border) 16%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-sunken) 88%, transparent);
+}
+#achievement-filters .filter-pill {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  background: transparent;
+  font: var(--fs-sm) / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+#achievement-filters .filter-pill:hover {
+  color: var(--text);
+}
+#achievement-filters .filter-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#achievement-filters .filter-pill.active {
+  color: var(--text);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 42%, transparent),
+    color-mix(in srgb, var(--accent) 26%, transparent)
+  );
+  box-shadow: 0 2px 6px rgba(0, 0, 0, calc(0.25 * var(--shadow-scale)));
 }
 
 #search-bar {

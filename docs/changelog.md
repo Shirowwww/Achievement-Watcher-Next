@@ -18,6 +18,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **A game's page filters and sorts like the in-game overlay.** Beside the search box, All,
+  Unlocked, Locked and In progress narrow the list, the last one to the locked achievements with a
+  counter under way. The unlocked and locked lists can also be sorted by name, next to rarity and
+  date, and the chosen order is remembered like the others. Both places now share one set of rules,
+  so a list comes out in the same order in each.
 - **God of War III on GOW3rehooked shows its trophies (#249).** The port's trophy list joins the
   library like SpartanPort's, with a notification as each trophy comes in. It keeps no unlock
   times, so trophies show without a date. Resetting the game's trophies clears that list and leaves

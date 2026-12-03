@@ -275,11 +275,47 @@ const groupOfRow = (row) => {
   return Number.isFinite(at) ? at : -1;
 };
 
+// The overlay's helpers (util/overlayUi.js): a module in the app, a page global in the sort test page.
+function achievementOrder() {
+  try {
+    return require('../util/overlayUi.js');
+  } catch {
+    return window.OverlayUi;
+  }
+}
+
+const ACHIEVEMENT_SORT_MODES = ['alpha', 'percent', 'time'];
+
+// The page's sort modes in the overlay's terms: one key, 1 ascending, -1 descending.
+function achievementSortState(mode, direction) {
+  const key = { alpha: 'achievement', percent: 'rarity', time: 'time' }[mode];
+  return key ? { [key]: direction === 'asc' ? 1 : -1 } : {};
+}
+
+// A row as the overlay sees an achievement. The rarity is read from the attribute because the shown
+// text is localized ("84,5 %"); a row without data-achieved (the sort test page) counts as unlocked.
+function achievementFromRow(row) {
+  const achievement = $(row).children('.achievement');
+  const rarity = achievement.find('.stats .community .data').attr('data-percent');
+  const bar = achievement.find('.content .progressBar').first();
+  return {
+    Achieved: achievement.attr('data-achieved') !== '0',
+    UnlockTime: achievement.find('.stats .time').attr('data-time'),
+    rarityPercent: rarity === undefined ? null : rarity,
+    displayName: achievement.find('.content .title').text().trim(),
+    MaxProgress: bar.attr('data-max'),
+    CurProgress: bar.attr('data-current'),
+  };
+}
+
 function applyAchievementSort(root, mode, direction) {
   const elem = root.children('ul');
   elem.children('li.ach-group-head').remove();
   const li = elem.children("li:not('#hidden-disclaimer')");
-  const factor = direction === 'asc' ? 1 : -1;
+  const sortState = achievementSortState(mode, direction);
+  const order = mode ? achievementOrder() : null;
+  const rows = new Map();
+  if (order) li.each((_, row) => rows.set(row, achievementFromRow(row)));
 
   li.detach().sort(function (a, b) {
     // Pinned rows stay on top whatever the sort.
@@ -293,22 +329,9 @@ function applyAchievementSort(root, mode, direction) {
     if (byGroup !== 0) return byGroup;
     // A PlayStation platinum sorts like any row; only an unsorted list keeps it first (data-index -1).
     // With sections it takes the base game's group (app.js), so it sorts with the base rows.
-    if (mode === 'percent') {
-      // The displayed text is localized ("84,5 %"), so the raw value is read from the attribute.
-      const rarityValue = (row) => {
-        const cell = $(row).find('.achievement .stats .community .data');
-        const raw = cell.attr('data-percent');
-        return raw === undefined ? parseFloat(cell.text()) : parseFloat(raw);
-      };
-      const aPercent = rarityValue(a);
-      const bPercent = rarityValue(b);
-      if (Number.isFinite(aPercent) !== Number.isFinite(bPercent)) return Number.isFinite(aPercent) ? -1 : 1;
-      const result = (aPercent - bPercent) * factor;
-      if (result !== 0) return result;
-    } else if (mode === 'time') {
-      // A locked platinum has no date row at all: read it as never unlocked, like a 0 timestamp.
-      const unlockTime = (row) => Number($(row).find('.achievement .stats .time').data('time')) || 0;
-      const result = (unlockTime(a) - unlockTime(b)) * factor;
+    // Same rule as the overlay: a row without rarity or date (a locked platinum) goes last.
+    if (order) {
+      const result = order.compareAchievements(rows.get(a), rows.get(b), sortState, (row) => row.displayName);
       if (result !== 0) return result;
     }
     return $(a).find('.achievement').data('index') - $(b).find('.achievement').data('index');
@@ -316,6 +339,7 @@ function applyAchievementSort(root, mode, direction) {
 
   elem.prepend(li);
   paintAchievementGroupHeads(root);
+  paintAchievementFilter(root);
   // Rows moved, so the rare halos that were running are no longer the ones on screen.
   if (typeof window.scheduleRareGlowRefresh === 'function') window.scheduleRareGlowRefresh(0);
   root.find('.header .sort-ach .sort').removeClass('active direction-default direction-reversed').attr('aria-pressed', 'false');
@@ -339,9 +363,12 @@ function restoreAchievementSort(root) {
     localStorage[modeKey] = mode;
     localStorage[directionKey] = direction;
   }
-  if (['percent', 'time'].includes(mode) && ['asc', 'desc'].includes(direction)) applyAchievementSort(root, mode, direction);
+  if (ACHIEVEMENT_SORT_MODES.includes(mode) && ['asc', 'desc'].includes(direction)) applyAchievementSort(root, mode, direction);
   else if ((window.achievementGroupHeads || []).length) applyAchievementSort(root, null, 'asc');
-  else nameIdleAchievementSorts(root);
+  else {
+    nameIdleAchievementSorts(root);
+    paintAchievementFilter(root);
+  }
 }
 
 window.restoreAchievementSorts = function () {
@@ -356,10 +383,53 @@ window.reorderAchievementRows = function () {
     const root = $(this);
     const mode = localStorage[achievementStorageKey(root, 'mode')];
     const direction = localStorage[achievementStorageKey(root, 'direction')];
-    if (['percent', 'time'].includes(mode) && ['asc', 'desc'].includes(direction)) applyAchievementSort(root, mode, direction);
+    if (ACHIEVEMENT_SORT_MODES.includes(mode) && ['asc', 'desc'].includes(direction)) applyAchievementSort(root, mode, direction);
     else applyAchievementSort(root, null, 'asc');
   });
 };
+
+/*
+  The overlay's filter pills on the game page. Unlocked and Locked hide the other section; In progress
+  hides the Unlocked one and keeps the locked rows with a counter. Not kept across games, like the
+  search box and the overlay's own filter.
+*/
+let achievementFilter = 'all';
+
+// A section the filter rules out is hidden whole; a notice row (no achievement) is never filtered.
+function paintAchievementFilter(root) {
+  const order = achievementOrder();
+  const unlockedSection = root.attr('id') === 'unlock';
+  const excluded = achievementFilter === 'all' ? false : unlockedSection ? achievementFilter !== 'unlocked' : achievementFilter === 'unlocked';
+  root.toggleClass('filter-excluded', excluded);
+  const rows = root.children('ul').children('li').filter((_, row) => $(row).children('.achievement[data-index]').length > 0);
+  rows.each((_, row) => {
+    const hidden = Boolean(order) && !excluded && !order.matchesFilter(achievementFromRow(row), achievementFilter);
+    $(row).toggleClass('filter-hidden', hidden);
+  });
+  // A DLC heading with nothing left under it goes too, so the list does not read as empty groups.
+  root.children('ul').children('li.ach-group-head').each(function () {
+    const kept = groupRows(root, $(this).attr('data-group')).not('.filter-hidden').length;
+    $(this).toggleClass('filter-hidden', kept === 0);
+  });
+}
+
+function setAchievementFilter(filter) {
+  const order = achievementOrder();
+  const known = order && Array.isArray(order.ACHIEVEMENT_FILTERS) ? order.ACHIEVEMENT_FILTERS : ['all'];
+  achievementFilter = known.includes(filter) ? filter : 'all';
+  $('#achievement-filters .filter-pill').each(function () {
+    const on = this.dataset.filter === achievementFilter;
+    $(this).toggleClass('active', on).attr('aria-pressed', String(on));
+  });
+  $('.achievement-list').each(function () {
+    paintAchievementFilter($(this));
+  });
+  if (typeof window.scheduleRareGlowRefresh === 'function') window.scheduleRareGlowRefresh();
+}
+
+window.setAchievementFilter = setAchievementFilter;
+window.resetAchievementFilter = () => setAchievementFilter('all');
+window.applyAchievementFilter = () => setAchievementFilter(achievementFilter);
 
 // Persist the installed-only filter and keep it CSS-driven for streamed tiles. Off until chosen:
 // finished games whose folder is gone still have their achievements in the emulator's saves.
@@ -475,6 +545,10 @@ window.setHideStale = setHideStale;
           $('#sort-box .sort').css('pointer-events', 'initial');
         });
       });
+    });
+
+    $('#achievement-filters .filter-pill').on('click', function () {
+      setAchievementFilter(this.dataset.filter);
     });
 
     $(document).on('click', '.achievement-list .ach-group-toggle', function () {

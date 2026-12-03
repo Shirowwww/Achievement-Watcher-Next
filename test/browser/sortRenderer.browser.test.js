@@ -14,16 +14,29 @@ const appDir = path.join(__dirname, '..', '..', 'app');
 function buildHarness() {
   const sortScript = fs.readFileSync(path.join(appDir, 'ui', 'sort.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   const jquery = fs.readFileSync(path.join(appDir, 'ui', 'lib', 'jquery-3.7.1.min.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+  // sort.js orders and filters rows with the overlay's helpers, a page global outside the app.
+  const helpers = ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js']
+    .map((file) => `<script>${fs.readFileSync(path.join(appDir, file), 'utf8').replace(/<\/script/gi, '<\\/script')}</script>`)
+    .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     #games.installed-only li:has(.game-box[data-installed='0']) { display: none; }
   </style></head><body>
     <div id="sort-box"><button class="sort alpha"></button><button class="sort percentage"></button><button class="sort time"></button><button class="sort played"></button><button class="installed-filter"></button></div>
     <div id="game-list"><ul id="games"></ul><div class="isEmpty"></div></div>
+    <div id="achievement-filters"><button type="button" class="filter-pill active" data-filter="all" aria-pressed="true"></button><button type="button" class="filter-pill" data-filter="unlocked" aria-pressed="false"></button><button type="button" class="filter-pill" data-filter="locked" aria-pressed="false"></button><button type="button" class="filter-pill" data-filter="progress" aria-pressed="false"></button></div>
     <div id="unlock" class="achievement-list"><div class="header"><span class="sort-ach"><div class="percentage sort" role="button"></div><div class="time sort" role="button"></div></span></div><ul><li><div class="achievement" data-index="0"><div class="stats"><span class="time" data-time="1"></span></div></div></li></ul></div>
+    <div id="lock" class="achievement-list"><div class="header"><span class="sort-ach"><div class="alpha sort" role="button"></div><div class="percentage sort" role="button"></div></span></div><ul></ul></div>
     <script>${jquery}</script>
+    ${helpers}
     <script>
       window.profileStatsRefreshes = [];
       window.refreshProfileStats = (options) => window.profileStatsRefreshes.push(options);
+      window.achievementRow = (row) =>
+        '<li data-id="' + row.id + '"><div class="achievement" data-index="' + row.index + '" data-achieved="' + (row.achieved ? 1 : 0) + '"' +
+        (row.group === undefined ? '' : ' data-group="' + row.group + '"') + ' data-pinned="' + (row.pinned ? 1 : 0) + '">' +
+        '<div class="content"><div class="title">' + row.title + '</div>' +
+        '<div class="progressBar" data-current="' + (row.current || 0) + '" data-max="' + (row.max || 0) + '"></div></div>' +
+        '<div class="stats"><div class="community"><span class="data"></span></div></div></div></li>';
       ${sortScript}
       window.sortFixture = [
         { id: 'a', appid: 10, installed: 1, title: 'Beta', lastplayed: 10, time: 5, percent: 20 },
@@ -282,6 +295,124 @@ test('every achievement sort button is named, active or not', { concurrency: 1, 
       assert.deepEqual(result.idle, ['Rareté : plus rare → plus commun', 'Succès : récent → ancien']);
       assert.ok(result.afterClick.every(Boolean), `every button keeps a name: ${JSON.stringify(result.afterClick)}`);
       assert.equal(result.afterClick[1], 'Succès : récent → ancien');
+    } finally {
+      fs.rmSync(harnessDir, { recursive: true, force: true });
+    }
+  });
+});
+
+// The game page offers the overlay's name sort and filters, through the overlay's own helpers.
+test('the name sort orders a section, survives a restore and keeps pins on top', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ach-name-sort-harness-'));
+    const harness = path.join(harnessDir, 'ach-name-sort.html');
+    fs.writeFileSync(harness, buildHarness());
+
+    try {
+      const page = await context.newPage();
+      await page.goto(pathToFileURL(harness).href);
+      const result = await page.evaluate(() => {
+        const rows = [
+          { id: 'zeta', index: 0, title: 'Zeta' },
+          { id: 'alpha', index: 1, title: 'alpha' },
+          { id: 'pinned', index: 2, title: 'Omega', pinned: true },
+          { id: 'beta', index: 3, title: 'Beta' },
+        ];
+        const fill = () => $('#lock > ul').html(rows.map(window.achievementRow).join(''));
+        const ids = () => $('#lock > ul > li').map(function () { return this.dataset.id; }).get();
+        const click = () => document.querySelector('#lock .sort.alpha').click();
+        localStorage.clear();
+        fill();
+        window.restoreAchievementSorts();
+        const idleName =document.querySelector('#lock .sort.alpha').getAttribute('aria-label');
+        click();
+        const asc = ids();
+        const stored = [localStorage.sortAch_lock_mode, localStorage.sortAch_lock_direction];
+        const pressed = document.querySelector('#lock .sort.alpha').getAttribute('aria-pressed');
+        fill();
+        window.restoreAchievementSorts();
+        const restored = ids();
+        click();
+        const desc = ids();
+        click();
+        return { idleName, asc, stored, pressed, restored, desc, cleared: ids(), modeAfterClear: localStorage.sortAch_lock_mode || null };
+      });
+
+      assert.ok(result.idleName, 'the idle name button is named');
+      assert.deepEqual(result.asc, ['pinned', 'alpha', 'beta', 'zeta']);
+      assert.deepEqual(result.stored, ['alpha', 'asc']);
+      assert.equal(result.pressed, 'true');
+      assert.deepEqual(result.restored, ['pinned', 'alpha', 'beta', 'zeta'], 'a rebuilt list gets the stored sort back');
+      assert.deepEqual(result.desc, ['pinned', 'zeta', 'beta', 'alpha']);
+      assert.deepEqual(result.cleared, ['pinned', 'zeta', 'alpha', 'beta'], 'a third click goes back to the list order');
+      assert.equal(result.modeAfterClear, null);
+    } finally {
+      fs.rmSync(harnessDir, { recursive: true, force: true });
+    }
+  });
+});
+
+test('the filter pills hide sections and rows like the overlay filters', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ach-filter-harness-'));
+    const harness = path.join(harnessDir, 'ach-filter.html');
+    fs.writeFileSync(harness, buildHarness());
+
+    try {
+      const page = await context.newPage();
+      await page.goto(pathToFileURL(harness).href);
+      const result = await page.evaluate(() => {
+        localStorage.clear();
+        window.achievementGroupHeads = [
+          { key: '', label: 'Base', unlocked: 0, total: 2 },
+          { key: 'DLC', label: 'DLC', unlocked: 0, total: 2 },
+        ];
+        $('#unlock > ul').html(window.achievementRow({ id: 'done', index: 0, achieved: true, title: 'Done', group: 0 }));
+        $('#lock > ul').html(
+          [
+            { id: 'counter', index: 1, title: 'Counter', current: 3, max: 10, group: 0 },
+            { id: 'flag', index: 2, title: 'Flag', current: 1, max: 1, group: 0 },
+            { id: 'dlc-plain', index: 3, title: 'Plain', group: 1 },
+          ]
+            .map(window.achievementRow)
+            .join('')
+        );
+        window.restoreAchievementSorts();
+        const state = () => ({
+          unlockOut: $('#unlock').hasClass('filter-excluded'),
+          lockOut: $('#lock').hasClass('filter-excluded'),
+          lockRows: $('#lock > ul > li:not(.filter-hidden)').map(function () { return this.dataset.id || 'head-' + this.dataset.group; }).get(),
+          pressed: $('#achievement-filters .filter-pill').map(function () { return this.dataset.filter + ':' + this.getAttribute('aria-pressed'); }).get(),
+        });
+        const pick = (filter) => {
+          document.querySelector('#achievement-filters .filter-pill[data-filter="' + filter + '"]').click();
+          return state();
+        };
+        const all = state();
+        const unlocked = pick('unlocked');
+        const locked = pick('locked');
+        const progress = pick('progress');
+        window.restoreAchievementSorts();
+        const progressAfterRebuild = state();
+        window.resetAchievementFilter();
+        return { all, unlocked, locked, progress, progressAfterRebuild, reset: state() };
+      });
+
+      assert.deepEqual(result.all, {
+        unlockOut: false,
+        lockOut: false,
+        lockRows: ['head-0', 'counter', 'flag', 'head-1', 'dlc-plain'],
+        pressed: ['all:true', 'unlocked:false', 'locked:false', 'progress:false'],
+      });
+      assert.deepEqual([result.unlocked.unlockOut, result.unlocked.lockOut], [false, true]);
+      assert.deepEqual(result.unlocked.pressed, ['all:false', 'unlocked:true', 'locked:false', 'progress:false']);
+      assert.deepEqual([result.locked.unlockOut, result.locked.lockOut], [true, false]);
+      assert.deepEqual(result.locked.lockRows, result.all.lockRows);
+      // A max of 1 is not a counter, and the DLC heading with nothing left under it goes too.
+      assert.deepEqual(result.progress.lockRows, ['head-0', 'counter']);
+      assert.equal(result.progress.unlockOut, true);
+      assert.deepEqual(result.progressAfterRebuild.lockRows, result.progress.lockRows, 'a rebuilt list keeps the filter');
+      assert.deepEqual(result.reset, result.all);
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });
     }

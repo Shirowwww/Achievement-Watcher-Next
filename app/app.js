@@ -8912,6 +8912,7 @@ var app = {
     manualUnlock.loadAndApplyToGame(game, game.appid, game.source);
 
     if (self.data('time') > 0) $('#unlock > .header .sort-ach .sort.time').addClass('show');
+    $('#achievement .sort-ach .sort.alpha').addClass('show');
 
     // Every game page picture, whatever its source, goes under the one veil app.css defines:
     // darkening it anywhere else as well is how pages came out black (issue #61).

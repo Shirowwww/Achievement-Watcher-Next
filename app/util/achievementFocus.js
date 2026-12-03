@@ -32,6 +32,10 @@ function focusAchievementRow($, container, rows, name, options = {}) {
     $('#achievement-search-input').val('');
     $('#achievement .achievement-list ul > li').removeClass('search-hidden');
   }
+  // The same goes for the filter pills (ui/sort.js).
+  if (target.hasClass('filter-hidden') || target.closest('.achievement-list').hasClass('filter-excluded')) {
+    if (typeof window !== 'undefined' && typeof window.resetAchievementFilter === 'function') window.resetAchievementFilter();
+  }
 
   target.addClass('highlight');
 

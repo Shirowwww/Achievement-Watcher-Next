@@ -393,9 +393,7 @@
     const q = query.trim().toLowerCase();
     return achievements.filter((a) => {
       if (!a || !a.name) return false;
-      if (filter === 'unlocked' && !a.Achieved) return false;
-      if (filter === 'locked' && a.Achieved) return false;
-      if (filter === 'progress' && (a.Achieved || !ui.progressInfo(a).hasProgress)) return false;
+      if (!ui.matchesFilter(a, filter)) return false;
       if (q) {
         // A masked description must not be searchable, or typing guesses would reveal it.
         const description = isDescriptionHidden(a) ? '' : ui.safeLocalizedText(a.description, overlayLang, '');

@@ -228,6 +228,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       window.__awMouseNavGameBox = this;
       $('#achievement-search-input').val('');
       $('#achievement .achievement-list ul > li').removeClass('search-hidden');
+      window.resetAchievementFilter?.();
     });
 
     // While the list is moving every rare halo runs, as it did before this budget existed; the
@@ -291,7 +292,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       a picked row then acts on all of them, with one confirmation. A plain click or Escape drops the
       pick. Names are read with attr(): data() would turn "0123" into a number.
     */
-    const pickableRows = () => $('#achievement .achievement-list ul > li:not(.search-hidden) .achievement[data-name]');
+    const pickableRows = () => $('#achievement .achievement-list:not(.filter-excluded) ul > li:not(.search-hidden, .filter-hidden) .achievement[data-name]');
     const pickedRows = () => $('#achievement .achievement-list .achievement.is-picked');
     let pickAnchor = null;
     const clearPicks = () => {

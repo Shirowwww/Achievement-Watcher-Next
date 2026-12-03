@@ -104,44 +104,62 @@
     return rarityTiers.tierFor(percent, mode, thresholds);
   }
 
+  // The order of two rows under one sort state, pins aside. The game page calls it inside each of
+  // its sections, so the overlay and the page order rows by the same rule.
+  function compareAchievements(a, b, sortState, getTitle) {
+    const titleOf = typeof getTitle === 'function' ? getTitle : (row) => String((row && row.displayName) || '');
+    if (sortState && sortState.status) {
+      const aStatus = a && a.Achieved ? 1 : 0;
+      const bStatus = b && b.Achieved ? 1 : 0;
+      if (aStatus !== bStatus) return (aStatus - bStatus) * sortState.status;
+    }
+    if (sortState && sortState.achievement) {
+      const aTitle = titleOf(a).toLowerCase();
+      const bTitle = titleOf(b).toLowerCase();
+      if (aTitle < bTitle) return -1 * sortState.achievement;
+      if (aTitle > bTitle) return 1 * sortState.achievement;
+    }
+    if (sortState && sortState.rarity) {
+      // Missing rarity always sorts last regardless of direction - there is nothing to compare it
+      // against, and burying unranked rows at the bottom beats scattering them through the list.
+      const aRarity = rarityPercent(a);
+      const bRarity = rarityPercent(b);
+      if (aRarity === null && bRarity === null) return 0;
+      if (aRarity === null) return 1;
+      if (bRarity === null) return -1;
+      if (aRarity !== bRarity) return (aRarity - bRarity) * sortState.rarity;
+    }
+    if (sortState && sortState.time) {
+      const aTime = a && a.Achieved && Number.isFinite(Number(a.UnlockTime)) ? Number(a.UnlockTime) : null;
+      const bTime = b && b.Achieved && Number.isFinite(Number(b.UnlockTime)) ? Number(b.UnlockTime) : null;
+      if (aTime === null && bTime === null) return 0;
+      if (aTime === null) return 1;
+      if (bTime === null) return -1;
+      if (aTime !== bTime) return (aTime - bTime) * sortState.time;
+    }
+    return 0;
+  }
+
   // `isPinned` keeps the pinned rows on top whatever the sort.
   function sortAchievements(list, sortState, getTitle, isPinned) {
-    const titleOf = typeof getTitle === 'function' ? getTitle : (a) => String((a && a.displayName) || '');
     const pinnedOf = typeof isPinned === 'function' ? (a) => (isPinned(a) ? 1 : 0) : () => 0;
     return (list || []).slice().sort((a, b) => {
       const pinnedFirst = pinnedOf(b) - pinnedOf(a);
       if (pinnedFirst !== 0) return pinnedFirst;
-      if (sortState && sortState.status) {
-        const aStatus = a && a.Achieved ? 1 : 0;
-        const bStatus = b && b.Achieved ? 1 : 0;
-        if (aStatus !== bStatus) return (aStatus - bStatus) * sortState.status;
-      }
-      if (sortState && sortState.achievement) {
-        const aTitle = titleOf(a).toLowerCase();
-        const bTitle = titleOf(b).toLowerCase();
-        if (aTitle < bTitle) return -1 * sortState.achievement;
-        if (aTitle > bTitle) return 1 * sortState.achievement;
-      }
-      if (sortState && sortState.rarity) {
-        // Missing rarity always sorts last regardless of direction - there is nothing to compare it
-        // against, and burying unranked rows at the bottom beats scattering them through the list.
-        const aRarity = rarityPercent(a);
-        const bRarity = rarityPercent(b);
-        if (aRarity === null && bRarity === null) return 0;
-        if (aRarity === null) return 1;
-        if (bRarity === null) return -1;
-        if (aRarity !== bRarity) return (aRarity - bRarity) * sortState.rarity;
-      }
-      if (sortState && sortState.time) {
-        const aTime = a && a.Achieved && Number.isFinite(Number(a.UnlockTime)) ? Number(a.UnlockTime) : null;
-        const bTime = b && b.Achieved && Number.isFinite(Number(b.UnlockTime)) ? Number(b.UnlockTime) : null;
-        if (aTime === null && bTime === null) return 0;
-        if (aTime === null) return 1;
-        if (bTime === null) return -1;
-        if (aTime !== bTime) return (aTime - bTime) * sortState.time;
-      }
-      return 0;
+      return compareAchievements(a, b, sortState, getTitle);
     });
+  }
+
+  const ACHIEVEMENT_FILTERS = ['all', 'unlocked', 'locked', 'progress'];
+
+  // "In progress" is a locked row with a real counter (progressInfo). An unknown filter keeps every
+  // row, so a stale value can never empty the list.
+  function matchesFilter(achievement, filter) {
+    const a = achievement || {};
+    if (filter === 'unlocked') return Boolean(a.Achieved);
+    if (filter === 'locked') return !a.Achieved;
+    if (filter === 'progress') return !a.Achieved && progressInfo(a).hasProgress;
+    return true;
   }
 
   // Same rule as the achievement list in the main window: a hidden achievement that is still
@@ -219,7 +237,10 @@
     progressInfo,
     rarityPercent,
     rarityTier,
+    compareAchievements,
     sortAchievements,
+    ACHIEVEMENT_FILTERS,
+    matchesFilter,
     isDescriptionMasked,
     buildStats,
   };
