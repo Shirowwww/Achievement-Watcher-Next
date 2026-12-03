@@ -3891,7 +3891,7 @@ async function fetchSteamDbAssets(appid, { needIcons = false } = {}) {
   }
   if (steamdbCoversInFlight.has(id)) return steamdbCoversInFlight.get(id);
   // The host proved itself unreachable moments ago; do not open a page per game to prove it again.
-  if (steamdbCoversCircuit.unavailable()) return empty;
+  if (steamdbCoversCircuit.unavailable()) return { ...empty, failed: true };
 
   const scrape = async () => {
     const steamdbCover = require(path.join(app.getAppPath(), 'parser/steamdbCover.js'));
@@ -3941,7 +3941,7 @@ async function fetchSteamDbAssets(appid, { needIcons = false } = {}) {
       } else {
         debug.log(`[${id}] SteamDB covers fetch failed: ${err.message || err}`);
       }
-      return { urls: [], icons: [] };
+      return { urls: [], icons: [], failed: true };
     } finally {
       if (page) await page.close().catch(() => {});
       releasePage();
@@ -3957,9 +3957,12 @@ async function fetchSteamDbAssets(appid, { needIcons = false } = {}) {
   }
 }
 
-async function fetchSteamDbCovers(appid, orientation = 'portrait') {
-  const { urls } = await fetchSteamDbAssets(appid);
-  return filterSteamDbCoversByOrientation(urls, orientation);
+// `withStatus` also says whether the lookup failed (no browser, page not loaded): an empty list from a
+// failure is no proof that the game has no cover.
+async function fetchSteamDbCovers(appid, orientation = 'portrait', { withStatus = false } = {}) {
+  const { urls, failed } = await fetchSteamDbAssets(appid);
+  const covers = filterSteamDbCoversByOrientation(urls, orientation);
+  return withStatus ? { urls: covers, failed: failed === true } : covers;
 }
 
 async function fetchSteamDbIcons(appid) {
@@ -4675,10 +4678,11 @@ ipcMain.handle('get-cover-options', async (event, { name, orientation, steamAppi
 // The slow half of the picker, asked for separately so its tiles can be appended late. Only a real
 // Steam release is queried (explicit numeric steamAppid): a non-Steam id (GOG/Xbox/local) would
 // scrape a page with no assets and hold the browser tab open for up to 45s.
-ipcMain.handle('get-cover-options-steamdb', async (event, { orientation, steamAppid } = {}) => {
+ipcMain.handle('get-cover-options-steamdb', async (event, { orientation, steamAppid, withStatus } = {}) => {
   const orient = String(orientation || 'portrait').toLowerCase() === 'landscape' ? 'landscape' : 'portrait';
   const id = /^\d+$/.test(String(steamAppid || '').trim()) ? String(steamAppid).trim() : '';
-  if (!id) return [];
+  if (!id) return withStatus ? { urls: [], failed: false } : [];
+  if (withStatus) return await fetchSteamDbCovers(id, orient, { withStatus: true });
   const urls = await fetchSteamDbCovers(id, orient);
   return Array.isArray(urls) ? urls : [];
 });

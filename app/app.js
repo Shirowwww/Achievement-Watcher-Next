@@ -285,12 +285,22 @@ async function openLinuxLaunchUri(plan) {
 const gameElements = new Map();
 let gameList = [];
 let libraryArtwork = createViewportWork();
-const coverRecoveryCache = new Map();
+let coverRecoveryInstance = null;
+// Lazy: the user data path is known once the window is up. Under steam_cache, so Clear caches empties it.
+function coverRecovery() {
+  if (!coverRecoveryInstance) {
+    const { createCoverRecovery, createCoverMissStore } = require(path.join(appPath, 'util/coverRecovery.js'));
+    coverRecoveryInstance = createCoverRecovery({
+      store: createCoverMissStore({ file: path.join(getUserDataPath(), 'steam_cache', 'cover_misses.json') }),
+    });
+  }
+  return coverRecoveryInstance;
+}
 let artworkLoadGeneration = 0;
 
 ipcRenderer.on('artwork-caches-cleared', () => {
   artworkLoadGeneration += 1;
-  coverRecoveryCache.clear();
+  coverRecovery().clear();
   reloadCoverOverrides();
   document.querySelectorAll('#game-list .header').forEach((header) => {
     header.style.background = 'none';
@@ -3355,9 +3365,8 @@ async function recoverLibraryCover(game, orientation, { force = false } = {}) {
   const identity = String((game && (game.steamappid || game.appid)) || game?.name || '');
   if (!identity) return { path: null, reason: 'missing' };
   const key = `${orientation}:${identity}`;
-  if (force) coverRecoveryCache.delete(key);
-  if (!coverRecoveryCache.has(key)) {
-    const pending = (async () => {
+  // One lookup per key at a time, and a conclusive "none" is remembered on disk (util/coverRecovery.js).
+  return coverRecovery().resolve(key, { force }, async () => {
       const cacheAppid = game.steamappid || game.appid;
       const steamAppid = steamAppidOf(game);
       let failure = false;
@@ -3382,13 +3391,16 @@ async function recoverLibraryCover(game, orientation, { force = false } = {}) {
 
       // SteamDB knows hashed store assets the guessable Steam CDN paths can't derive. Same ordered
       // chain as the picker: try it only after Steam fails, fall to SteamGridDB only if SteamDB fails.
+      // `failed` is a browser that would not start or a page that did not load: no answer, not "none".
       if (steamAppid && !networkUnavailable) {
-        const steamdbUrls = await ipcRenderer
-          .invoke('get-cover-options-steamdb', { orientation, steamAppid })
-          .catch(() => []);
-        for (const url of Array.isArray(steamdbUrls) ? steamdbUrls : []) {
+        const steamdb = await ipcRenderer
+          .invoke('get-cover-options-steamdb', { orientation, steamAppid, withStatus: true })
+          .catch(() => ({ urls: [], failed: true }));
+        failure = failure || steamdb.failed === true;
+        for (const url of Array.isArray(steamdb.urls) ? steamdb.urls : []) {
           const result = await downloadLibraryCover(url, cacheAppid);
           if (result.path) return result;
+          failure = true; // SteamDB named a cover that would not download: not a proven absence
         }
       }
 
@@ -3401,20 +3413,11 @@ async function recoverLibraryCover(game, orientation, { force = false } = {}) {
         if (gridUrl) {
           const result = await downloadLibraryCover(gridUrl, cacheAppid);
           if (result.path) return result;
+          failure = true;
         }
       }
       return { path: null, source: null, reason: failure ? 'failed' : 'missing' };
-    })();
-    coverRecoveryCache.set(key, pending);
-    // Only a conclusive answer is worth remembering: a network-down failure used to be memoised for
-    // the whole session, leaving a tile blank until restart even after Retry.
-    pending
-      .then((result) => {
-        if (result && !result.path && result.reason === 'failed') coverRecoveryCache.delete(key);
-      })
-      .catch(() => coverRecoveryCache.delete(key));
-  }
-  return coverRecoveryCache.get(key);
+  });
 }
 
 /*

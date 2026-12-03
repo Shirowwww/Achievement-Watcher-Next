@@ -148,6 +148,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Performance
 
+- **A game with no cover anywhere no longer searches for one at every opening (#244).** Once Steam,
+  SteamDB and SteamGridDB all answer that there is none, AW Next keeps that for three days and shows
+  the plain tile at once, without the network or a headless browser. A search that failed (no
+  browser, connection closed) is not kept and runs again, and Retry on the tile always searches.
 - **Opening the window after AW Next started hidden no longer rescans everything (#244).** When AW
   Next starts in the tray, at login or after an update, it scans the library in the background, then
   threw that away, so the first opening scanned every game again. That library is now kept and shown
