@@ -114,8 +114,10 @@ test('a network failure leaves the row without a picture and is retried on the n
   };
   const game = await xenia.getGameData(writeGpd(dir), { fetchImpl: offline });
   assert.equal(game.achievement.list.find((a) => a.name === '2').icon, '');
+  assert.equal(game.artPending, true, 'a reused library loads the game again for its pictures (#242)');
 
   const host = stubHost({});
-  await xenia.getGameData(writeGpd(dir), { fetchImpl: host.fetchImpl });
+  const again = await xenia.getGameData(writeGpd(dir), { fetchImpl: host.fetchImpl });
   assert.equal(host.calls.length, 2);
+  assert.equal(again.artPending, undefined, 'a 404 is an answer, nothing is owed');
 });

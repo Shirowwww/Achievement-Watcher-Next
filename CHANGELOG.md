@@ -62,6 +62,13 @@ renamed in 3.9.0 and the history is kept under one file.
   could not be fetched at once, so it looked missing. A recompiled port now shows under its own name
   until its list loads, and a failed request for its pictures or marketplace name no longer costs
   the game its list.
+- **A game whose pictures could not be downloaded gets them later (#242).** When the server holding a
+  recompiled Xbox 360 game's box art and background could not be reached, the tile stayed empty
+  until the next full rescan, and nothing in the logs said why. The failure is now written once in
+  parser.log with the server's name, and the game alone is loaded again the next time the window
+  opens, until its pictures arrive. Xenia achievement pictures and PC port icons are retried the
+  same way. A wide tile with no cover of its shape now shows the game's own background art before
+  falling back to its box art.
 - **"Show only installed games" is right both ways again (#252).** An uninstalled game whose saves
   were still on disk could borrow the install folder of another game of its series ("Forza Horizon
   6" took the "Forza Horizon 2" folder) and stay listed as installed, while the game that really

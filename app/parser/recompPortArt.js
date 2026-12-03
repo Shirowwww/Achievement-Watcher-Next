@@ -104,23 +104,30 @@ async function fetchFromRepository(port, missing) {
   }
 }
 
-// Brings the cache up to date for the pictures not in it yet; throws when a download fails.
+/*
+  Brings the cache up to date for the pictures not in it yet, and answers how many are still owed by
+  the repository (asked again on a later load); throws when a download fails.
+*/
 async function ensurePictures(port, info, schema, dataRoot) {
-  if (!port.icons) return;
+  if (!port.icons) return 0;
   const missing = new Map();
   for (const entry of schema.achievements) {
     const file = cachedFile(port, entry, dataRoot);
     if (file && !missing.has(file) && !isPlainFile(file)) missing.set(file, entry);
   }
-  if (missing.size === 0) return;
-  if (port.icons.from === 'launcher') return copyFromLauncher(port, info, [...missing]);
-  if (Date.now() - (failedAt.get(port.id) || 0) < RETRY_AFTER_MS) return;
+  if (missing.size === 0) return 0;
+  if (port.icons.from === 'launcher') {
+    copyFromLauncher(port, info, [...missing]);
+    return 0;
+  }
+  if (Date.now() - (failedAt.get(port.id) || 0) < RETRY_AFTER_MS) return missing.size;
   try {
     await fetchFromRepository(port, [...missing]);
   } catch (err) {
     failedAt.set(port.id, Date.now());
     throw err;
   }
+  return 0;
 }
 
 // The cached picture of an achievement as a file:/// url, or ''.

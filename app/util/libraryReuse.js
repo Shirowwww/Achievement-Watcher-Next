@@ -61,10 +61,14 @@ function owesRetry(game, now = Date.now()) {
   return !(Number.isFinite(provisionalAge) && provisionalAge >= PROVISIONAL_GRACE_MS);
 }
 
-// The games of a reused library to load again, each from the discovery record it carries (#157).
+/*
+  The games of a reused library to load again, each from the discovery record it carries (#157): the
+  undescribed ones, and those whose source could not fetch their pictures (`artPending`, #242). The
+  sources keep their own host cooldowns and 404 markers, so a host still down costs little.
+*/
 function gamesToReload(entry, now = Date.now()) {
   if (!entry || !Array.isArray(entry.games)) return [];
-  return entry.games.filter((game) => owesRetry(game, now) && game.retry);
+  return entry.games.filter((game) => game && game.retry && (owesRetry(game, now) || game.artPending === true));
 }
 
 /*
@@ -79,4 +83,11 @@ function expiresWithin(entry, { now = Date.now(), appVersion = '', leadMs = 0 } 
   return Number.isFinite(age) && age > REUSE_TTL_MS - Math.max(0, Number(leadMs) || 0);
 }
 
-module.exports = { REUSE_TTL_MS, PROVISIONAL_GRACE_MS, refuseReason, gamesToReload, expiresWithin };
+// A described game whose pictures are still owed keeps what it was discovered from, so a reused
+// library can load it again without a scan; any other game is left as it came.
+function withArtRetry(game, discoveryRecord) {
+  if (!game || game.artPending !== true || game.retry || !discoveryRecord) return game;
+  return { ...game, retry: discoveryRecord };
+}
+
+module.exports = { REUSE_TTL_MS, PROVISIONAL_GRACE_MS, refuseReason, gamesToReload, expiresWithin, withArtRetry };

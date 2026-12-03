@@ -248,8 +248,9 @@ test("Ghostship's pictures and SMB1R's sheet come from their repository, once, a
   assert.match(stars.icon, /[\\/]recompports[\\/]ghostship[\\/]stars\.1\.png$/);
   assert.ok(urls.includes('https://raw.githubusercontent.com/HarbourMasters/Ghostship/aefb89b85e7b78daff62b491ebb2669d2d9270f0/port/textures/achievements/stars.1.png'));
   const fetched = urls.length;
-  await ports.getGameData(ghostship.data);
+  const cached = await ports.getGameData(ghostship.data);
   assert.equal(urls.length, fetched, 'a picture in the cache is not asked for again');
+  assert.equal(cached.artPending, undefined, 'nothing is owed once every picture is in');
 
   const peace = (await ports.getGameData({ port: 'smb1r', saveFile: '' })).achievement.list.find((entry) => entry.name === 'SMBLL_CLEAR');
   assert.match(peace.icon, /[\\/]recompports[\\/]smb1r[\\/]SMBLL_CLEAR\.svg$/);
@@ -264,11 +265,14 @@ test('offline, the list comes without pictures and the download is not retried a
   const { ports } = profile(t);
   const urls = stubFetch(t, () => new Error('offline'));
   const data = { port: 'smb1r', saveFile: '' };
-  const list = (await ports.getGameData(data)).achievement.list;
+  const first = await ports.getGameData(data);
+  const list = first.achievement.list;
   assert.equal(list.length, 28);
   assert.ok(list.every((entry) => entry.icon === ''));
-  await ports.getGameData(data);
+  assert.equal(first.artPending, true, 'a reused library loads the game again for its pictures (#242)');
+  const again = await ports.getGameData(data);
   assert.equal(urls.length, 1);
+  assert.equal(again.artPending, true, 'still owed while the download waits out its cooldown');
 });
 
 test('an unlock with no date in the file takes the moment it was first seen, once', (t) => {

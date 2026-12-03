@@ -109,6 +109,8 @@ const scanScope = require(path.join(appPath, 'scanScope.js'));
 const manualGames = require(path.join(appPath, 'manualGames.js'));
 const sgdbAssetCache = require('../util/sgdbAssetCache.js');
 const { fillArt } = require('../util/artFallback.js');
+const libraryReuse = require('../util/libraryReuse.js');
+const xboxLiveIcons = require('../util/xboxLiveIcons.js');
 const gameNameCache = require(path.join(appPath, '..', 'util', 'gameNameCache.js'));
 const perfTrace = require(path.join(appPath, '..', 'util', 'perfTrace.js'));
 const dirCache = require(path.join(appPath, '..', 'util', 'dirCache.js'));
@@ -173,6 +175,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
     console: isDev || false,
     file: path.join(userDataPath, 'logs/parser.log'),
   });
+  xboxLiveIcons.setLogger((message) => debug.log(message));
 };
 
 // One raw save entry reduced to { Achieved, CurProgress, MaxProgress?, UnlockTime }, by the rule the
@@ -5502,7 +5505,7 @@ async function loadListedGame(option, appid, appidList, discoveryLookup) {
     const otherIds = blacklist.otherIdsOf(game.appid, getDiscoverySources(appid, appidList, discoveryLookup));
     if (otherIds.length > 0) game.otherIds = otherIds;
     debug.log(`[${game.appid}] ${game.name} took ${(endTime - startTime) / 1000} seconds.`);
-    return game;
+    return game.artPending === true ? libraryReuse.withArtRetry(game, copyDiscoveryRecord(appid)) : game;
   }
   return null;
 }

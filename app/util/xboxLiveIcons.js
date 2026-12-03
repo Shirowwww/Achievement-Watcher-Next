@@ -87,56 +87,89 @@ function marketplaceArtUrl(titleId, file) {
 const HOST_COOLDOWN_MS = 10 * 60 * 1000;
 const downUntilByFetch = new WeakMap();
 
-async function downloadImage(url, iconPath, fetchImpl = nodeFetch) {
+// The app's parser log; the Watchdog leaves it silent. A refusal is logged once per host and reason.
+let log = () => {};
+function setLogger(fn) {
+  log = typeof fn === 'function' ? fn : () => {};
+}
+const refusalsLogged = new Set();
+function logRefusal(host, reason) {
+  const key = `${host}\n${reason}`;
+  if (refusalsLogged.has(key)) return;
+  refusalsLogged.add(key);
+  log(`[images] ${host} ${reason}; its pictures are asked again on a later load`);
+}
+
+/*
+  'ok' once the file is on disk, 'missing' for a 404 (remembered), 'failed' for anything worth asking
+  again later: no connection, a host in its cooldown, another status, a body that is no picture.
+*/
+async function fetchImage(url, iconPath, fetchImpl = nodeFetch) {
   const missPath = `${iconPath}.missing`;
-  if (!url || typeof fetchImpl !== 'function' || fs.existsSync(missPath)) return false;
+  if (!url || typeof fetchImpl !== 'function' || fs.existsSync(missPath)) return 'missing';
   const host = new URL(url).host;
   if (!downUntilByFetch.has(fetchImpl)) downUntilByFetch.set(fetchImpl, new Map());
   const hostDownUntil = downUntilByFetch.get(fetchImpl);
-  if ((hostDownUntil.get(host) || 0) > Date.now()) return false;
+  if ((hostDownUntil.get(host) || 0) > Date.now()) return 'failed';
   let resp;
   try {
     resp = await fetchImpl(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  } catch {
+  } catch (err) {
+    // Requests already in flight fail together: only the first opens the cooldown and says why.
+    const alreadyDown = (hostDownUntil.get(host) || 0) > Date.now();
     hostDownUntil.set(host, Date.now() + HOST_COOLDOWN_MS);
-    return false;
+    if (!alreadyDown) log(`[images] ${host} unreachable (${(err && (err.name || err.code)) || 'Error'}: ${(err && err.message) || err}); left alone for ${HOST_COOLDOWN_MS / 60000} min`);
+    return 'failed';
   }
   if (resp.status === 404) {
     await fsp.writeFile(missPath, '').catch(() => {});
-    return false;
+    return 'missing';
   }
-  if (!resp.ok) return false;
+  if (!resp.ok) {
+    logRefusal(host, `answered ${resp.status}`);
+    return 'failed';
+  }
   const buf = Buffer.from(await resp.arrayBuffer());
-  if (!isImage(buf)) return false;
+  if (!isImage(buf)) {
+    logRefusal(host, 'answered something that is not a picture');
+    return 'failed';
+  }
   // Written aside then moved in: a torn file would otherwise pass the existsSync check forever.
   const tmpPath = `${iconPath}.${process.pid}.tmp`;
   try {
     await fsp.writeFile(tmpPath, buf);
     await fsp.rename(tmpPath, iconPath);
-    return true;
+    return 'ok';
   } catch {
     await fsp.rm(tmpPath, { force: true }).catch(() => {});
-    return false;
+    return 'failed';
   }
+}
+
+async function downloadImage(url, iconPath, fetchImpl = nodeFetch) {
+  return (await fetchImage(url, iconPath, fetchImpl)) === 'ok';
 }
 
 function downloadXboxLiveIcon(titleId, imageId, iconPath, fetchImpl = nodeFetch) {
   return downloadImage(xboxLiveIconUrl(titleId, imageId), iconPath, fetchImpl);
 }
 
-// Sets icon/icongray on each { entry, imageId } row whose picture is cached or could be fetched.
+// Sets icon/icongray on each { entry, imageId } row whose picture is cached or could be fetched, and
+// answers how many are still owed (a download worth trying again later).
 async function fillMissingIcons(titleId, iconDir, rows, fetchImpl = nodeFetch) {
   const queue = rows.slice();
+  let owed = 0;
   const worker = async () => {
     while (queue.length) {
       const row = queue.shift();
       const iconPath = path.join(iconDir, `${row.imageId}.png`);
-      if (fs.existsSync(iconPath) || (await downloadXboxLiveIcon(titleId, row.imageId, iconPath, fetchImpl))) {
-        row.entry.icon = row.entry.icongray = 'file:///' + iconPath.replace(/\\/g, '/');
-      }
+      const status = fs.existsSync(iconPath) ? 'ok' : await fetchImage(xboxLiveIconUrl(titleId, row.imageId), iconPath, fetchImpl);
+      if (status === 'ok') row.entry.icon = row.entry.icongray = 'file:///' + iconPath.replace(/\\/g, '/');
+      else if (status === 'failed') owed += 1;
     }
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker));
+  return owed;
 }
 
-module.exports = { xboxLiveIconUrl, marketplaceArtUrl, downloadImage, downloadXboxLiveIcon, fillMissingIcons, nodeFetch };
+module.exports = { xboxLiveIconUrl, marketplaceArtUrl, fetchImage, downloadImage, downloadXboxLiveIcon, fillMissingIcons, nodeFetch, setLogger };

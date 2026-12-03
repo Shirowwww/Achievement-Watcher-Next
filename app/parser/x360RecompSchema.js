@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { fillMissingIcons, nodeFetch, marketplaceArtUrl, downloadImage } = require(path.join(__dirname, '..', 'util', 'xboxLiveIcons.js'));
+const { fillMissingIcons, nodeFetch, marketplaceArtUrl, fetchImage } = require(path.join(__dirname, '..', 'util', 'xboxLiveIcons.js'));
 const xex = require(path.join(__dirname, 'xex.js'));
 const spaReader = require(path.join(__dirname, 'xllnSpa.js'));
 const reblueBonus = require(path.join(__dirname, 'reblueBonus.js'));
@@ -154,18 +154,19 @@ function gameName(schemaName, folder) {
   Dante's Inferno and LEGO Dimensions); the others do not (Spider-Man: Edge of Time pairs 46 with
   image 2, Midnight Club shuffles them), and a guess there puts the wrong picture on every row.
 */
+// Answers how many pictures are still owed: a download worth trying again on a later load.
 async function withIcons(titleId, list, fetchImpl, { trusted = false } = {}) {
   if (!trusted && !list.every((entry) => Number(entry.name) >= 1 && Number(entry.name) <= list.length)) {
     debug.log(`[x360recomp] ${titleId} achievement ids do not run 1..${list.length}; no Xbox Live icons`);
-    return;
+    return 0;
   }
   const iconDir = iconDirFor(titleId);
   try {
     fs.mkdirSync(iconDir, { recursive: true });
   } catch {
-    return;
+    return 0;
   }
-  await fillMissingIcons(titleId, iconDir, list.map((entry) => ({ entry, imageId: Number(entry.name) })), fetchImpl);
+  return fillMissingIcons(titleId, iconDir, list.map((entry) => ({ entry, imageId: Number(entry.name) })), fetchImpl);
 }
 
 // The stamp of the default.xex a SPA would come from (path, size, mtime), '' when it cannot be read.
@@ -330,24 +331,28 @@ function listFromDbox(schema, lang, { exact = false } = {}) {
 /*
   The title's own marketplace art: a 219x300 box, a 1280x720 background and a 64x64 tile. The host is
   plain http, so the files are kept in the icon cache and shown from disk like the achievement icons.
+  `owed` counts the files that failed for a reason worth another try (not a 404).
 */
 async function marketplaceArt(titleId, fetchImpl) {
   const dir = path.join(iconDirFor(titleId), 'art');
   try {
     fs.mkdirSync(dir, { recursive: true });
   } catch {
-    return {};
+    return { img: {}, owed: 0 };
   }
   const img = {};
+  let owed = 0;
   const wanted = { portrait: 'boxartlg.jpg', background: 'background.jpg', icon: 'tile.png' };
   await Promise.all(
     Object.entries(wanted).map(async ([slot, file]) => {
       const target = path.join(dir, file);
-      if (fs.existsSync(target) || (await downloadImage(marketplaceArtUrl(titleId, file), target, fetchImpl))) img[slot] = fileUrl(target);
+      const status = fs.existsSync(target) ? 'ok' : await fetchImage(marketplaceArtUrl(titleId, file), target, fetchImpl);
+      if (status === 'ok') img[slot] = fileUrl(target);
+      else if (status === 'failed') owed += 1;
     })
   );
   // The marketplace background is raw key art, not a pre-darkened page: the game screen veils it.
-  return img.background ? { ...img, overlay: true } : img;
+  return { img: img.background ? { ...img, overlay: true } : img, owed };
 }
 
 // { name, marketName }: dbox.tools' title name and the Xbox 360 marketplace's English one.
@@ -505,13 +510,15 @@ async function jsonGameData(info, lang, fetchImpl) {
   } catch {
     /* identified earlier, offline now: the game's own texts stand */
   }
+  let iconsOwed = 0;
   if (schema) {
     withDboxTexts(list, schema, lang);
     const dboxIds = schema.achievements.map((a) => a && a.achievement_id).filter(Number.isInteger);
     // Pictures follow the id only on titles whose whole list runs 1..N, as for the other shapes.
-    if (dboxIds.every((id) => id >= 1 && id <= dboxIds.length)) await withIcons(titleId, list, fetchImpl, { trusted: true });
+    if (dboxIds.every((id) => id >= 1 && id <= dboxIds.length)) iconsOwed = await withIcons(titleId, list, fetchImpl, { trusted: true });
   }
-  const data = await finish(info, titleId, (schema && schema.name) || prettyFolderName(info.folder), [], list, fetchImpl, schema ? Number(schema.fetchedAt) || 0 : Date.now());
+  const checkedAt = schema ? Number(schema.fetchedAt) || 0 : Date.now();
+  const data = await finish(info, titleId, (schema && schema.name) || prettyFolderName(info.folder), [], list, fetchImpl, checkedAt, undefined, iconsOwed);
   // Named after the folder: "Gears of War 2 Hollow" is not the retail game, and says so.
   data.name = prettyFolderName(info.folder);
   data.rarityTitles = [...new Set([...(schema && schema.name ? [schema.name] : []), data.name])];
@@ -562,13 +569,14 @@ async function addDboxToSpaList(titleId, spa, list, lang, fetchImpl) {
   list.push(...extra);
   // When every base achievement uses its own id as image id (LEGO Dimensions, Dante's Inferno),
   // the DLC follows the same convention; Midnight Club's shuffled ids prove it is not universal.
-  if (extra.length && spa.achievements.every((a) => a.id === a.imageId)) await withIcons(titleId, extra, fetchImpl, { trusted: true });
+  if (extra.length && spa.achievements.every((a) => a.id === a.imageId)) return withIcons(titleId, extra, fetchImpl, { trusted: true });
+  return 0;
 }
 
 async function titleGameData(info, lang, fetchImpl, spaWaitMs = SPA_WAIT_MS) {
   const titleId = String(info.titleId || '').toUpperCase();
   // Another host than dbox.tools: its pictures need not wait for that site's answers.
-  const art = marketplaceArt(titleId, fetchImpl).catch(() => ({}));
+  const art = marketplaceArt(titleId, fetchImpl).catch(() => ({ img: {}, owed: 0 }));
   const reading = loadSpa(titleId, info.xex).catch(() => null);
   let spa = await spaWithin(reading, spaWaitMs);
   let schema = null;
@@ -579,27 +587,32 @@ async function titleGameData(info, lang, fetchImpl, spaWaitMs = SPA_WAIT_MS) {
   }
   if (spa && spa.achievements.length > 0) {
     const list = listFromSpa(titleId, spa, lang);
+    let iconsOwed = 0;
     try {
-      await addDboxToSpaList(titleId, spa, list, lang, fetchImpl);
+      iconsOwed = await addDboxToSpaList(titleId, spa, list, lang, fetchImpl);
     } catch {
       /* offline: the base game's list stands on its own */
     }
     const names = await titleNamesFor(titleId, fetchImpl);
     const spaName = spaReader.titleName(spa, lang);
-    return finish(info, titleId, displayTitle(names, spaName, lang), [names.name, names.marketName, spaReader.titleName(spa, 'english')], list, fetchImpl, Date.now(), art);
+    return finish(info, titleId, displayTitle(names, spaName, lang), [names.name, names.marketName, spaReader.titleName(spa, 'english')], list, fetchImpl, Date.now(), art, iconsOwed);
   }
 
   schema = schema || (await loadSchema(titleId, fetchImpl));
   const list = listFromDbox(schema, lang);
   // Pictures and the marketplace name only decorate the list: a request that aborts costs them, not the game (#242).
-  await withIcons(titleId, list, fetchImpl).catch((err) => debug.warn(`[x360recomp] no icons for ${titleId}: ${err}`));
+  const iconsOwed = await withIcons(titleId, list, fetchImpl).catch((err) => {
+    debug.warn(`[x360recomp] no icons for ${titleId}: ${err}`);
+    return 1;
+  });
   const names = await titleNamesFor(titleId, fetchImpl).catch(() => ({ name: schema.name || '', marketName: '' }));
-  return finish(info, titleId, displayTitle(names, schema.name, lang), [names.name, names.marketName], list, fetchImpl, Number(schema.fetchedAt) || 0, art);
+  return finish(info, titleId, displayTitle(names, schema.name, lang), [names.name, names.marketName], list, fetchImpl, Number(schema.fetchedAt) || 0, art, iconsOwed);
 }
 
 // `checkedAt` answers Game Health's "when was this list last read": every scan for the executable's
-// own list, the download time for a dbox.tools copy.
-async function finish(info, titleId, schemaName, extraTitles, list, fetchImpl, checkedAt, art = marketplaceArt(titleId, fetchImpl)) {
+// own list, the download time for a dbox.tools copy. A picture still owed marks the game `artPending`,
+// which a reused library loads again (util/libraryReuse.js).
+async function finish(info, titleId, schemaName, extraTitles, list, fetchImpl, checkedAt, art = marketplaceArt(titleId, fetchImpl), iconsOwed = 0) {
   const name = gameName(schemaName, info.folder) || prettyFolderName(info.folder) || titleId;
   const bonus = await reblueBonus.bonusAchievements({ ...info, titleId }, path.join(iconDirFor(titleId), 'reblue'), {
     fetchImpl,
@@ -607,12 +620,14 @@ async function finish(info, titleId, schemaName, extraTitles, list, fetchImpl, c
   });
   const known = new Set(list.map((entry) => entry.name));
   const all = [...list, ...bonus.filter((entry) => !known.has(entry.name))];
+  const marketplace = await art;
   return {
     name,
     appid: appidOf(info),
     system: 'xbox',
     // Never an achievement picture as the header: it would stand in for the game's art.
-    img: await art,
+    img: marketplace.img,
+    ...(marketplace.owed + iconsOwed > 0 ? { artPending: true } : {}),
     // Exophase names some pages after the dashboard's short title ("midnight-club-la").
     rarityTitles: [...new Set([name, ...extraTitles].filter((title) => title && !CJK_RE.test(title)))],
     achievement: { total: all.length, list: all },

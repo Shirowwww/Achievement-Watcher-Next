@@ -204,9 +204,11 @@ async function getGameData(data) {
   const port = portById(data && data.port);
   if (!port) throw new Error(`PC Port: unknown port '${data && data.port}'`);
   const schema = schemaOf(port.id);
+  let picturesOwed = 0;
   try {
-    await art.ensurePictures(port, data, schema, dataRoot());
+    picturesOwed = await art.ensurePictures(port, data, schema, dataRoot());
   } catch (err) {
+    picturesOwed = 1;
     debug.warn(`[recompPorts] ${port.id}: achievement pictures not fetched: ${err.message || err}`);
   }
   const list = schema.achievements.map((entry) => {
@@ -221,7 +223,16 @@ async function getGameData(data) {
       icongray: icon,
     };
   });
-  return { name: schema.title || port.title, appid: appidOf(port), console: port.console || '', ...(port.detailsTitle ? { detailsTitle: port.detailsTitle } : {}), img: { header: '', icon: '' }, achievement: { total: list.length, list } };
+  return {
+    name: schema.title || port.title,
+    appid: appidOf(port),
+    console: port.console || '',
+    ...(port.detailsTitle ? { detailsTitle: port.detailsTitle } : {}),
+    img: { header: '', icon: '' },
+    // A reused library loads the game again for the pictures it still owes.
+    ...(picturesOwed > 0 ? { artPending: true } : {}),
+    achievement: { total: list.length, list },
+  };
 }
 
 // { id -> { achieved, time, progress } } from a port's unlock file, or null when it cannot be read whole.

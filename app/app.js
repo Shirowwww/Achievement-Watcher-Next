@@ -182,6 +182,7 @@ const librarySnapshot = require(path.join(appPath, 'util/librarySnapshot.js'));
 const stylizedArtwork = require(path.join(appPath, 'util/stylizedArtwork.js'));
 const libraryReuse = require(path.join(appPath, 'util/libraryReuse.js'));
 const { createFolderWatch } = require(path.join(appPath, 'util/folderWatch.js'));
+const artFallback = require(path.join(appPath, 'util/artFallback.js'));
 const { createViewportWork } = require(path.join(appPath, 'util/viewportWork.js'));
 const perfTrace = require(path.join(appPath, 'util/perfTrace.js'));
 const libraryLayout = require(path.join(appPath, 'util/libraryLayout.js'));
@@ -1636,14 +1637,14 @@ function libraryReuseRefusal(entry, options) {
 }
 
 /*
-  A reused library still owes a load to the games its last scan left undescribed: those alone load
-  again, in the scan host, instead of the whole library on every opening (#157). The stored library
+  A reused library still owes a load to the games its last scan left undescribed or without their
+  pictures: those alone load again, in the scan host, instead of the whole library (#157, #242). The stored library
   takes them in unless a newer scan has rewritten it meanwhile, and keeps its own date.
 */
 async function reloadUndescribedGames(entry, scanConfig, onGame) {
   const pending = libraryReuse.gamesToReload(entry);
   if (pending.length === 0) return;
-  debug.log(`[library] loading ${pending.length} undescribed game(s) again: ${pending.map((game) => game.appid).join(', ')}`);
+  debug.log(`[library] loading ${pending.length} undescribed or pictureless game(s) again: ${pending.map((game) => game.appid).join(', ')}`);
   try {
     const games = await scanHost.reloadGames(
       scanConfig,
@@ -3052,9 +3053,7 @@ function backgroundOverrideFor(appid) {
   barely there. Its library hero is the key art Steam's own library shows. The page background
   stays the fallback for a game without one: newer appids keep it only under a hashed path.
 */
-function isSteamPageBackground(url) {
-  return /page_bg_generated|storepagebackground/i.test(String(url || ''));
-}
+const { isSteamPageBackground } = artFallback;
 async function steamHeroBackground(game) {
   const appid = String(game.steamappid || game.appid);
   if (!/^\d+$/.test(appid)) return null;
@@ -3243,7 +3242,7 @@ async function applyCoverWithFallback(game, headerEl, imgName, orientation = 'la
     // Shapes aren't interchangeable (landscape 460x215/920x430 vs portrait 600x900). sameShapeOnly
     // is the first pass: only the requested shape, left empty rather than settling for the wrong one.
     const sameShape = orientation === 'portrait' ? [img.portrait] : [img.header, img.landscape];
-    const otherShape = orientation === 'portrait' ? [img.header, img.landscape, img.background, img.icon] : [img.portrait, img.background, img.icon];
+    const otherShape = artFallback.crossShapeFallbacks(img, orientation === 'portrait');
     const candidates = sameShapeOnly ? sameShape : [...sameShape, ...otherShape];
     return candidates.find((candidate) => candidate && candidate !== current && !(tried && tried.has(candidate))) || null;
   };
@@ -3442,7 +3441,7 @@ async function loadLocalSourceCover(game, headerEl, portrait, force, generation,
     else image.header = recovered.source || recovered.path;
     return paint(recovered.path, true);
   }
-  const fallback = portrait ? header || image.header : image.portrait || image.header;
+  const fallback = artFallback.localSourceFallback(image, portrait);
   if (fallback) return paint(fallback, false);
   headerEl.removeClass('glow').css('background', 'none');
   setLibraryArtworkFeedback(headerEl, recovered.reason === 'failed' ? 'failed' : 'missing', retry);
@@ -3551,10 +3550,7 @@ function scheduleLibraryCover(game, headerEl, portrait) {
       normal case: its catalog publishes a portrait for effectively every game and a landscape for
       almost none, so the whole landscape grid read "No artwork found".
     */
-    const anyShapeName =
-      imgName ||
-      (portrait ? image.header || image.landscape || image.background : image.portrait || image.background) ||
-      image.icon;
+    const anyShapeName = imgName || artFallback.crossShapeFallbacks(image, portrait)[0];
     const crossShape = await applyCoverWithFallback(game, headerEl, anyShapeName, tileOrientation, undefined, generation);
     if (generation !== artworkLoadGeneration) return;
     if (!headerEl[0]?.isConnected) return;

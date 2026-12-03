@@ -443,7 +443,7 @@ async function gameDataFromGpd(raw, titleId, { fetchImpl, filePath = `${titleId}
     list.push(entry);
     if (!icon && iconsWritten) withoutIcon.push({ entry, imageId: a.imageId });
   }
-  if (withoutIcon.length) await fillMissingIcons(titleId, iconDir, withoutIcon, fetchImpl);
+  const iconsOwed = withoutIcon.length ? await fillMissingIcons(titleId, iconDir, withoutIcon, fetchImpl) : 0;
   // The game's own 64x64 tile, the picture the dashboard shows beside its name.
   const titleTile = await cachedImage(TITLE_IMAGE_ID);
 
@@ -453,6 +453,8 @@ async function gameDataFromGpd(raw, titleId, { fetchImpl, filePath = `${titleId}
     system: 'xbox',
     // The tile or an achievement picture only stands in for the header until SteamGridDB's art replaces it.
     img: { header: titleTile || list.find((x) => x.icon)?.icon, headerStandIn: true, ...(titleTile ? { icon: titleTile } : {}) },
+    // Pictures the image host did not hand over this time: a reused library loads the game again.
+    ...(iconsOwed > 0 ? { artPending: true } : {}),
     achievement: {
       total: list.length,
       list,

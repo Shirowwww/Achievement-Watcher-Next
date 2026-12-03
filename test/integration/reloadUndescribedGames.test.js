@@ -51,6 +51,28 @@ test('a reload of undescribed games loads only those, and one that fails again s
   assert.deepEqual(games[1].retry, stillMissing, 'and it can be retried again next time');
 });
 
+test('a game loaded without the pictures its source owes keeps what it was found from (#242)', async (t) => {
+  const record = { appid: 'x360-4D5309C9', source: 'Xbox 360 Recomp', data: { type: 'x360recomp', format: 'toml', titleId: '4D5309C9' } };
+  const done = { appid: 'x360-545407F8', source: 'Xbox 360 Recomp', data: { type: 'x360recomp', format: 'toml', titleId: '545407F8' } };
+  const realLoad = achievements.getSavedAchievementsForAppid;
+  achievements.getSavedAchievementsForAppid = async (option, asked) => ({
+    appid: asked.appid,
+    name: asked.appid,
+    img: {},
+    ...(asked.appid === record.appid ? { artPending: true } : {}),
+    achievement: { total: 1, unlocked: 0, list: [] },
+  });
+  t.after(() => {
+    achievements.getSavedAchievementsForAppid = realLoad;
+  });
+
+  const [owed, complete] = await achievements.reloadGames({ achievement: { lang: 'english' } }, [record, done]);
+
+  assert.deepEqual(owed.retry, record);
+  assert.equal(owed.provisional, undefined, 'described, only its pictures are owed');
+  assert.equal(complete.retry, undefined, 'a game with all its pictures carries nothing to reload');
+});
+
 test('a reload of nothing loads nothing', async () => {
   assert.deepEqual(await achievements.reloadGames({ achievement: {} }, []), []);
   assert.deepEqual(await achievements.reloadGames({ achievement: {} }, null), []);
