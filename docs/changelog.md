@@ -91,6 +91,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Alan Wake 2's "All Accounted For" unlocks when the game says so (#254).** Its save marks that
+  achievement as done or not done rather than counting weapons, so AW waited for a count of 8 that
+  never came and a finished game stayed short of 100%. Thanks to spkal01, who checked it on a
+  platinum save.
 - **Games installed by RecompLauncher are found and get play time.** Every port it installed is
   read from its own list, in its default library or any other it uses, on Windows and Linux, with no
   folder to add. The program its recomplauncher.json says runs the game is the one timed, tied to
