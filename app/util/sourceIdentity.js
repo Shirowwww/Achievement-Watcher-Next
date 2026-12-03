@@ -123,12 +123,30 @@ function purchasedPlatformOf(label) {
   return rowOf(label).purchased || '';
 }
 
-// A PC port names the console of the game it ports: 'playstation', 'xbox', or '' for the others.
+// The maker of the console a port names ('Nintendo 64', 'PlayStation 4', 'Dreamcast'), or ''.
+const PORT_MAKERS = [
+  ['playstation', /playstation|\bps[1-5x]\b|\bpsp\b|\bvita\b/],
+  ['xbox', /xbox/],
+  ['nintendo', /nintendo|\bn64\b|\bs?nes\b|famicom|game ?boy|\bgb[ac]?\b|gamecube|\bwii\b|switch|\b3?ds\b/],
+  ['sega', /\bsega\b|dreamcast|saturn|genesis|mega ?drive|master system|game gear/],
+];
 function portConsoleFamily(consoleName) {
   const name = String(consoleName || '').toLowerCase();
-  if (/playstation|\bps[1-5]\b/.test(name)) return 'playstation';
-  return /xbox/.test(name) ? 'xbox' : '';
+  const found = PORT_MAKERS.find(([, pattern]) => pattern.test(name));
+  return found ? found[0] : '';
 }
+
+// A port's badge is the logo of the console it came from; one of unknown origin gets a neutral PC.
+const PORT_ICON_BY_MAKER = { playstation: 'playstation.svg', xbox: 'xbox.svg', nintendo: 'pcport.svg', sega: 'sega.svg' };
+const NEUTRAL_PORT_ICON = 'ports.svg';
+const portIconFile = (consoleName) => PORT_ICON_BY_MAKER[portConsoleFamily(consoleName)] || NEUTRAL_PORT_ICON;
+
+// Every file of Source/ a badge may name directly, so the main process serves no other path.
+const SOURCE_ICON_FILES = new Set([
+  ...Object.values(PORT_ICON_BY_MAKER),
+  NEUTRAL_PORT_ICON,
+]);
+const isSourceIconFile = (name) => SOURCE_ICON_FILES.has(String(name || ''));
 
 const consoleGroupOf = (label) => rowOf(label).console || '';
 const emulatorPlatformOf = (label) => rowOf(label).platform || null;
@@ -145,6 +163,9 @@ module.exports = {
   libraryBadgeOf,
   sourceIconFile,
   portConsoleFamily,
+  portIconFile,
+  isSourceIconFile,
+  NEUTRAL_PORT_ICON,
   purchasedPlatformOf,
   consoleGroupOf,
   emulatorPlatformOf,

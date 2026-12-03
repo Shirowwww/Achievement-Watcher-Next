@@ -3685,10 +3685,13 @@ function sourcePresentationFor(game) {
     case 'ea':
       return { img: getSourceImg('ea'), label: t('ea-app-achievements', 'EA app achievements', 'Succès EA app'), kind };
     case 'pcport': {
-      // The PC Port logo is Nintendo's: a PlayStation or Xbox game's port shows its own console.
-      const family = sourceIdentity.portConsoleFamily(game && game.console);
-      const logo = family === 'playstation' ? 'RPCS3 Emulator' : family === 'xbox' ? 'Xenia Emulator' : 'PC Port';
-      return { img: getSourceImg(logo), label: t('pc-port-achievements', 'PC port achievements', 'Succès du portage PC'), kind };
+      // A port wears the logo of the console it came from, and the tooltip names that console.
+      const consoleName = String((game && game.console) || '').trim();
+      const label =
+        String(source || '').toLowerCase() === sourceIdentity.SOURCE_LABEL.RECOMP_LAUNCHER
+          ? t('recomplauncher-achievements', 'RecompLauncher achievements', 'Succès RecompLauncher')
+          : t('pc-port-achievements', 'PC port achievements', 'Succès du portage PC');
+      return { img: getSourceImg(sourceIdentity.portIconFile(consoleName)), label: consoleName ? `${label} - ${consoleName}` : label, kind };
     }
     case 'retroachievements':
       // A brand name, the same in every language.

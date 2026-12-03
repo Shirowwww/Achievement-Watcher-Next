@@ -55,6 +55,11 @@ test('recompilations and PC ports share one platform, apart from the emulators o
   assert.equal(platformGroupOf('xbox', 'Xbox 360 Profile').key, 'xbox-360');
 });
 
+test('the recompilation platform, mixing consoles, wears a neutral icon rather than one console logo', () => {
+  assert.equal(platformGroupOf('pcport', 'RecompLauncher').img, 'ports.svg');
+  assert.equal(platformGroupOf('xbox', 'Xbox 360 Recomp').img, 'ports.svg');
+});
+
 test('the recompilation platform takes its translated name when one is given', () => {
   assert.equal(platformGroupOf('pcport', 'PC Port').label, 'Recompiled ports (recomp)');
   const french = (key) => (key === 'settings.source.groupRecomp' ? 'Portages recompilés (recomp)' : '');

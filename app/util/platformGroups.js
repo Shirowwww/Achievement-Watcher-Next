@@ -21,7 +21,8 @@ const PLATFORMS = {
   xbox: { label: 'Xbox', img: 'Xenia Emulator' },
   'xbox-360': { label: 'Xbox 360', img: 'Xenia Emulator' },
   retroachievements: { label: 'RetroAchievements', img: 'RetroAchievements' },
-  recomp: { label: 'Recompiled ports (recomp)', img: 'PC Port' },
+  // Ports of many consoles: a neutral PC, never one console's logo.
+  recomp: { label: 'Recompiled ports (recomp)', img: sourceIdentity.NEUTRAL_PORT_ICON },
   pc: { label: 'PC', img: 'Unconfigured' },
 };
 

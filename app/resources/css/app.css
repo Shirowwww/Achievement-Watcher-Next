@@ -3754,6 +3754,12 @@ body.is-resizing #game-list {
   margin-left: auto;
 }
 
+/* No rate known (yet, or ever for the source): say nothing rather than "--", as the overlay does.
+   Important: the page shows the line inline once it has looked rarity up. */
+.achievement:not(.psn-platinum):not(.ps-trophy) .stats .community:not(:has(> span.data[data-percent])) {
+  display: none !important;
+}
+
 .achievement.rare .stats .community {
   color: var(--rarity-text);
 }
@@ -9050,8 +9056,7 @@ body {
   transform: translateY(-1px);
 }
 
-/* shortcut: parser/pcports.js reads one port (Link's Awakening DX HD), so the PC Port badge is
-   Nintendo's wide logo (Simple Icons, CC0); give each port its own origin once a second lands. */
+/* A port of a Nintendo game wears Nintendo's wide logo (Simple Icons, CC0), not a square badge. */
 #game-list .game-box .info .source-icon[src$='pcport.svg'] {
   width: 36px;
   height: 10px;

@@ -20,7 +20,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 - **RecompLauncher's own achievements (#253).** Recomps played through RecompLauncher with Recomp
   Achievements now show in the library with the launcher's list and the unlocks it saved on this PC,
-  dated, under the recompiled ports platform, and each new unlock gets a notification. AW Next reads
+  dated, under the recompiled ports platform with a "RecompLauncher achievements" badge in the logo
+  of the console each game came from, and each new unlock gets a notification. AW Next reads
   the launcher's files only, offline. A recomp whose own unlock file AW Next already reads, such as an
   Xbox 360 or PS3 recomp, keeps that source, which has the icons and the real scores. Follows the
   PC Ports switch.
@@ -30,8 +31,14 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Recompiled ports have a platform of their own (#253).** The library's platform filter, the
   stats panel and collections now group Xbox 360, PS3, PS4 and PS5 recompilations and the PC ports
   under "Recompiled ports (recomp)", instead of mixing them with the Xenia, RPCS3 or ShadPS4 games
-  of the same console. Each tile keeps its console's badge. A filter set to PC Port before carries
-  on as the new platform.
+  of the same console. Each tile and game page shows the logo of the console the game came from
+  (Nintendo, PlayStation, Xbox or Sega, a plain PC screen when the port names none), where every
+  PC port used to show Nintendo's; the platform itself, which mixes consoles, has a neutral icon.
+  A filter set to PC Port before carries on as the new platform.
+
+- **Achievements with no picture or no rarity look tidier (#253).** An achievement with no picture
+  of its own shows a plain trophy instead of a question mark, and the "of players have this" line
+  only appears once there is a rate to show, instead of "--" for sources that have none.
 
 - **A game's page filters and sorts like the in-game overlay.** Beside the search box, All,
   Unlocked, Locked and In progress narrow the list, the last one to the locked achievements with a

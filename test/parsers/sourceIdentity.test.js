@@ -119,7 +119,7 @@ test('the Xbox console logo goes to the Xbox emulators, not to the Xbox PC libra
   assert.equal(identity.consoleBrandOf('Xbox PC'), '');
 });
 
-// #188: the PC Port logo is Nintendo's, so a port of a PlayStation or Xbox game shows its own console.
+// #188, #253: a port wears the logo of the console its game came from, whoever made that console.
 test('a recompiled port takes the badge family of the console its game came from', () => {
   const ports = require(path.join(appDir, 'parser', 'recompPortTable.js'));
   const family = Object.fromEntries(ports.map((port) => [port.id, identity.portConsoleFamily(port.console)]));
@@ -127,7 +127,35 @@ test('a recompiled port takes the badge family of the console its game came from
   assert.equal(family.issn, 'playstation');
   assert.equal(family.deadnation, 'playstation');
   assert.equal(family.fh2azimuth, 'xbox');
-  for (const id of ['dusklight', 'ghostship', 'sms', 'smb1r', 'dkrr', 'smas', 'rr64', 'nectar']) assert.equal(family[id], '', id);
+  for (const id of ['dusklight', 'ghostship', 'sms', 'smb1r', 'dkrr', 'smas', 'rr64', 'nectar']) assert.equal(family[id], 'nintendo', id);
+  for (const port of ports) assert.notEqual(identity.portConsoleFamily(port.console), '', `${port.id} names no known console`);
   assert.equal(identity.portConsoleFamily('PS3'), 'playstation');
   assert.equal(identity.portConsoleFamily(undefined), '');
+});
+
+test('every RecompLauncher console code gets the logo of its console maker', () => {
+  const expected = {
+    'Nintendo 64': 'pcport.svg',
+    'SNES/Super Famicom': 'pcport.svg',
+    'Game Boy': 'pcport.svg',
+    'Game Boy Advance': 'pcport.svg',
+    'Nintendo Switch': 'pcport.svg',
+    PlayStation: 'playstation.svg',
+    'PlayStation 2': 'playstation.svg',
+    'PlayStation 3': 'playstation.svg',
+    Dreamcast: 'sega.svg',
+    Xbox: 'xbox.svg',
+    'Xbox 360': 'xbox.svg',
+    '': 'ports.svg',
+    'Some Unknown Console': 'ports.svg',
+  };
+  for (const [consoleName, file] of Object.entries(expected)) {
+    assert.equal(identity.portIconFile(consoleName), file, consoleName);
+    assert.ok(identity.isSourceIconFile(file), file);
+    assert.ok(fs.existsSync(path.join(appDir, 'Source', file)), `app/Source/${file} must ship`);
+  }
+});
+
+test('the source image lookup serves only the badge files it knows by name', () => {
+  for (const unsafe of ['../cfg/options.ini', 'steam.svg/..', 'C:\\Windows\\win.ini', '', undefined]) assert.equal(identity.isSourceIconFile(unsafe), false, String(unsafe));
 });
