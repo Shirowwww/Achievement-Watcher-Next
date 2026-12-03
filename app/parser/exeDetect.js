@@ -529,9 +529,36 @@ const FOLDER_MATCH_THRESHOLD = 0.6;
 // so exe detection can run for them too.
 // Every number in the game's name must be in the folder's: "Forza Horizon 6" is neither the
 // "Forza Horizon" folder nor "Forza Horizon 2", whose installs a sequel would otherwise borrow (#252).
+// Numbers by value, a thousands separator dropped: "40,000" is the "40000" of a folder, "007" its "7".
+function numbersIn(name) {
+  const joined = String(name || '').replace(/(\d)[,.](?=\d{3}(?!\d))/g, '$1');
+  return (joined.match(/\d+/g) || []).map((n) => String(Number(n)));
+}
+
+const ROMAN = { I: 1, V: 5, X: 10 };
+
+// "IV" -> 4, up to XX; anything else (a word, a malformed numeral) -> 0.
+function romanValue(token) {
+  if (!/^(?:X{0,2})(?:IX|IV|V?I{0,3})$/i.test(token)) return 0;
+  let total = 0;
+  const letters = token.toUpperCase();
+  for (let i = 0; i < letters.length; i++) {
+    const value = ROMAN[letters[i]];
+    total += value < (ROMAN[letters[i + 1]] || 0) ? -value : value;
+  }
+  return total;
+}
+
+// The folder's numerals count too, so "Grand Theft Auto 5" still finds "Grand Theft Auto V". Only on
+// the folder side: it can add a match, never take one away.
 function numbersAgree(gameName, folderName) {
-  const folderNumbers = new Set(String(folderName || '').match(/\d+/g) || []);
-  return (String(gameName || '').match(/\d+/g) || []).every((n) => folderNumbers.has(n));
+  const romans = String(folderName || '')
+    .split(/[^A-Za-z]+/)
+    .map(romanValue)
+    .filter((n) => n > 0)
+    .map(String);
+  const folderNumbers = new Set([...numbersIn(folderName), ...romans]);
+  return numbersIn(gameName).every((n) => folderNumbers.has(n));
 }
 
 function bestFolderMatch(gameName, folders) {

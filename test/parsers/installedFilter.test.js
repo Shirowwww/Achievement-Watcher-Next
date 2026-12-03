@@ -43,7 +43,16 @@ test('a game still finds its own folder, numbers included', () => {
   assert.equal(exeDetect.bestFolderMatch('Forza Horizon 2 (Azimuth)', folders), 'N:\\Games\\Forza Horizon 2');
   assert.equal(exeDetect.bestFolderMatch('Forza Horizon 6', [...folders, { dir: 'F:\\FH6', name: 'Forza Horizon 6' }]), 'F:\\FH6');
   assert.equal(exeDetect.bestFolderMatch('Fallout 4', [{ dir: 'D:\\F4', name: 'Fallout4 GOTY' }]), 'D:\\F4');
-  assert.equal(exeDetect.bestFolderMatch('Hollow Knight', [{ dir: 'D:\\HK', name: 'Hollow Knight v1.5.78' }]), 'D:\\HK', 'a version in the folder name is no conflict');});
+  assert.equal(exeDetect.bestFolderMatch('Hollow Knight', [{ dir: 'D:\\HK', name: 'Hollow Knight v1.5.78' }]), 'D:\\HK', 'a version in the folder name is no conflict');
+  // Folders the rule must keep finding, as they did before it.
+  const own = (game, folder) => exeDetect.bestFolderMatch(game, [{ dir: 'D:\\G', name: folder }]);
+  assert.equal(own('Warhammer 40,000: Space Marine 2', 'Warhammer 40000 Space Marine 2'), 'D:\\G', 'a thousands separator is no conflict');
+  assert.equal(own('Warhammer 40,000: Space Marine 2', 'Warhammer.40000.Space.Marine.2'), 'D:\\G');
+  assert.equal(own('The Witcher 3: Wild Hunt', 'The Witcher 3 Wild Hunt'), 'D:\\G');
+  assert.equal(own('Dying Light 2 Stay Human', 'Dying Light 2'), 'D:\\G');
+  assert.equal(own('Cyberpunk 2077', 'Cyberpunk.2077-GOG'), 'D:\\G');
+  assert.equal(own('Grand Theft Auto 5', 'Grand Theft Auto V'), 'D:\\G', "a folder's Roman numeral is its number");
+  assert.equal(own('Grand Theft Auto 5', 'Grand Theft Auto IV'), null);});
 
 test('a save folder alone is not an install, even when the first load did not finish', () => {
   const runeSave = makeTempDir('aw-rune-2483190-');
