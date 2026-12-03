@@ -64,6 +64,7 @@ const { hostPaths, pathKey, withHostsMemo } = require('../util/winHosts.js');
 const inScan = (fn) => crackLoaderDetect.withScanMemo(() => withHostsMemo(fn));
 const { compatdataDirs } = require('../util/winePrefixes.js');
 const portFinder = require(path.join(appPath, 'portFinder.js'));
+const recompLauncher = require('../util/recompLauncher.js');
 const { xdgAppDirs } = require('../util/xdgAppDirs.js');
 const uplayAutoMap = require(path.join(appPath, 'uplayAutoMap.js'));
 const gbeInstaller = require(path.join(appPath, 'gbeInstaller.js'));
@@ -2790,6 +2791,19 @@ async function libraryPortGames(source, watchedDirs, scope) {
   return games;
 }
 
+// The games of the installs RecompLauncher lists, the console readers run on each folder.
+function recompLauncherGames(source, watchedDirs) {
+  const games = [];
+  for (const dir of recompLauncher.installFolders().filter((folder) => !portFinder.isUnder(folder, watchedDirs))) {
+    try {
+      games.push(...recompGamesIn(dir, source));
+    } catch (err) {
+      debug.log(`[recomplauncher] ${dir} could not be scanned: ${scanError(err)}`);
+    }
+  }
+  return games;
+}
+
 // The games the library will find in one folder, appid-named save folders included: the guide's count.
 async function previewWatchedFolder(dir, source) {
   const { games, appidRoot } = await scanWatchedFolder(dir, source);
@@ -2857,6 +2871,11 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     const libraryPorts = walkFolders ? entriesNotIn(data, await libraryPortGames(source, configuredDirs.map((dir) => dir.path), scope)) : [];
     if (libraryPorts.length > 0) debug.log(`-> recompiled ports in game libraries added (${libraryPorts.length})`);
     data = data.concat(libraryPorts);
+    // Every port RecompLauncher installed, wherever its library is: no folder to add by hand.
+    const watched = configuredDirs.map((dir) => dir.path);
+    const launcherPorts = walkFolders && !scope ? recompLauncherGames(source, watched) : [];
+    if (launcherPorts.length > 0) debug.log(`-> RecompLauncher installs added (${launcherPorts.length})`);
+    data = data.concat(entriesNotIn(data, launcherPorts));
   } catch (err) {
     debug.log(err);
   }
@@ -4245,6 +4264,14 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       } catch {
         resolvedExe = null;
       }
+    }
+
+    // A RecompLauncher port's manifest names the program that runs: it is what the Watchdog times, by its
+    // folder (#250), ahead of a guess at the biggest program of the install. Not offered to Play: the
+    // launcher decides how the game starts.
+    const portProgram = resolvedGameDir && dataType !== 'retroAchievements' ? recompLauncher.gameProgram(resolvedGameDir) : '';
+    if (portProgram) {
+      resolvedExe = { name: path.basename(portProgram), full: portProgram, size: 0, score: 0, confident: false, confidence: 'manifest' };
     }
 
     // Detect emulators for name-resolved file entries that skipped the strict Goldberg scan. A

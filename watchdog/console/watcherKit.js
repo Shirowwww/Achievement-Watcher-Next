@@ -20,6 +20,7 @@ const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const { isDirectory } = require(sharedAppModulePath('util/fsProbe.js'));
 const userDirEntries = require(sharedAppModulePath('parser/userDirEntries.js'));
 const portFinder = require(sharedAppModulePath('parser/portFinder.js'));
+const recompLauncher = require(sharedAppModulePath('util/recompLauncher.js'));
 
 // A save, profile or unlock file first seen with more unlocks than this was copied in, not played.
 const COPIED_IN_UNLOCKS = 10;
@@ -113,7 +114,8 @@ const listing = (dir) => {
 */
 function portWatchFolders(configFile = userDirFile()) {
   const watched = watchedFolders(configFile);
-  return [...watched, ...portFinder.libraryPorts(libraryFolders(configFile), listing, (dir) => portFinder.isUnder(dir, watched))];
+  const launcherInstalls = recompLauncher.installFolders().filter((dir) => !portFinder.isUnder(dir, watched));
+  return [...watched, ...portFinder.libraryPorts(libraryFolders(configFile), listing, (dir) => portFinder.isUnder(dir, watched)), ...launcherInstalls];
 }
 
 // A runtime can rewrite one file several times per unlock; the baseline diff blocks true re-toasts,

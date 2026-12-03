@@ -59,6 +59,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Games installed by RecompLauncher are found and get play time.** Every port it installed is
+  read from its own list, in its default library or any other it uses, on Windows and Linux, with no
+  folder to add. The program its recomplauncher.json says runs the game is the one timed, tied to
+  its install folder, so Astro Bot from AstroHybrid (which starts a launcher that runs the game
+  as another program) and any other port count their sessions, however you start them.
 - **A recompiled Xbox 360 game found before its first unlock keeps its name (#242).** Forza Horizon
   ReImagined was listed as "runtime", the last folder of its install, whenever its achievement list
   could not be fetched at once, so it looked missing. A recompiled port now shows under its own name
