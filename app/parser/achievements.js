@@ -1964,14 +1964,23 @@ function holdsConsoleEmulator(dir, depth = 3) {
   return depth > 1 && (dirCache.readdir(dir) || []).some((entry) => entry.isDirectory() && holdsConsoleEmulator(path.join(dir, entry.name), depth - 1));
 }
 
+// A Switch or Wii U dump in this folder or below it, leaving out the folders that hold an emulator.
+function holdsConsoleDump(dir, depth = 3) {
+  const entries = dirCache.readdir(dir) || [];
+  if (entries.some((entry) => entry.isFile() && CONSOLE_DUMP.test(entry.name))) return true;
+  return depth > 1 && entries.some((entry) => entry.isDirectory() && !holdsConsoleEmulator(path.join(dir, entry.name)) && holdsConsoleDump(path.join(dir, entry.name), depth - 1));
+}
+
 /*
   The folder above an emulator is a game's when it holds something besides emulators and console dumps
   (Bayonetta 2's code folder beside cemu), or when the emulator sits in a folder of its own name with
-  no dump beside it (Bayonetta 2\cemu). A Switch folder of builds (Ryubing-1.3.1\publish) is neither.
+  no dump beside it (Bayonetta 2\cemu). A folder of Switch or Wii U dumps is a game of the emulator,
+  not a PC game, unless a game program of its own sits there; a folder of builds is neither.
 */
 function isGameAround(parent, dir, emulatorExe) {
   if (EMULATOR_COLLECTION.test(path.basename(parent))) return false;
   const entries = dirCache.readdir(parent) || [];
+  if (holdsConsoleDump(parent)) return !!exeDetect.shallowGameExe(parent);
   const more = entries.some((entry) => (entry.isDirectory() ? !holdsConsoleEmulator(path.join(parent, entry.name)) : !CONSOLE_DUMP.test(entry.name)));
   return more || (isNamedAfter(dir, emulatorExe) && entries.length === 1);
 }
@@ -2543,8 +2552,9 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     const rawProductName = (pe.readExeProductName(exe.full) || '').trim();
     if (exeDetect.isInstallerProductName(rawProductName)) return; // a repack's installer or update, not the game
     if (isNonGameProduct(rawProductName)) return;
-    // A renamed emulator still says what it is in its version resource; a bundled one in a subfolder is the game's.
-    if (path.dirname(exe.full) === dir && consoleEmulatorFor(rawProductName)) return;
+    // A renamed emulator still says what it is in its version resource (Ryujinx.exe reads "Ryujinx"),
+    // and so does one picked from a subfolder; a bundled Cemu that reads "Wii U emulator" is the game's.
+    if (consoleEmulatorFor(rawProductName) && (path.dirname(exe.full) === dir || consoleEmulatorFor(exe.name))) return;
     const productName = rawProductName && !/^(application|app|launcher|loader|program|game|update|updater|uninstall|uninstaller|config|configuration|service|daemon|tool|tools|client)$/i.test(rawProductName)
       ? rawProductName
       : '';

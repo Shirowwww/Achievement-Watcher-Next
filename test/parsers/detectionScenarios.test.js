@@ -309,6 +309,52 @@ test('Ryujinx builds, forks and renamed copies never become games, a game bundli
   assert.deepEqual(found.filter((id) => id.startsWith('local-')), [localId(dirs.port)], `found: ${found.join(', ')}`);
 });
 
+// The files of a real Ryujinx release (1.2.86 stable, Ryubing canary 1.4.4) plus what portable use adds.
+const RYUJINX_FILES = ['LICENSE.txt', 'THIRDPARTY.md', 'alsoft.ini', 'OpenAL32.dll', 'SDL3.dll', 'av_libglesv2.dll', 'avcodec-60.dll', 'avutil-58.dll', 'libHarfBuzzSharp.dll', 'libSkiaSharp.dll', 'libsoundio.dll'];
+
+function writeRyujinx(dir, { exe = 'Ryujinx.exe', portable = true } = {}) {
+  writeBytes(path.join(dir, exe), 4096);
+  for (const file of RYUJINX_FILES) writeBytes(path.join(dir, file), 64);
+  if (portable) {
+    writeBytes(path.join(dir, 'portable', 'Config.json'), 64);
+    writeBytes(path.join(dir, 'portable', 'system', 'prod.keys'), 64);
+    writeBytes(path.join(dir, 'portable', 'Logs', 'Ryujinx_1.log'), 64);
+    writeBytes(path.join(dir, 'portable', 'games', '0100000000000000', 'cache', 'shader.zip'), 64);
+  }
+}
+
+// #259, second report: one Switch game per folder, its dump beside a portable Ryujinx.
+test('a portable Ryujinx kept beside a Switch dump is not a game, and neither is its folder', async () => {
+  const games = {};
+  const found = await detectIn({
+    build: ({ root }) => {
+      const layouts = [
+        ['Luigi Mansion 2 HD (Emu)', '_Ryujinx', 'Luigi Mansion 2 HD [0100DCA0064A6800].nsp'],
+        ['Mario and Luigi Brothership', '_Ryujinx', 'Mario and Luigi Brothership [01006D0017F7A000].xci'],
+        ['Mario Party Superstars', 'emu', 'Mario Party Superstars [01006FE013472000].nsp'],
+        ['Metroid Dread', '_ryujinx', 'Metroid Dread [010093801237C000].nsp'],
+      ];
+      for (const [game, emu, dump] of layouts) {
+        games[game] = path.join(root, game);
+        writeRyujinx(path.join(games[game], emu));
+        writeBytes(path.join(games[game], dump), 2048);
+        writeBytes(path.join(games[game], 'Update', 'update.nsp'), 2048);
+      }
+      // The same folder holding a real PC game next to the emulator is still the game.
+      games.pc = path.join(root, 'Zelda Pack');
+      writeRyujinx(path.join(games.pc, 'emu'));
+      writeBytes(path.join(games.pc, 'Play Zelda.exe'), 4096);
+      // A game that ships its own emulator in a folder named after it keeps being listed.
+      games.port = path.join(root, 'Bayonetta 2');
+      writeBytes(path.join(games.port, 'cemu', 'Cemu.exe'));
+      writeBytes(path.join(games.port, 'code', 'rpx.bin'), 64);
+    },
+  });
+  const local = found.filter((id) => id.startsWith('local-')).sort();
+  const names = Object.fromEntries(Object.entries(games).map(([key, dir]) => [localId(dir), key]));
+  assert.deepEqual(local, [localId(games.pc), localId(games.port)].sort(), `listed: ${local.map((id) => names[id] || id).join(', ')}`);
+});
+
 test('every build and fork of a console emulator is told apart from a game', () => {
   const { consoleEmulatorFor, consoleEmulatorFamily } = require('../../app/util/manualGameDetect.js');
   for (const exe of ['Ryujinx.exe', 'Ryujinx.Ava.exe', 'Ryujinx.Headless.SDL2.exe', 'Ryujinx Canary.exe', 'ryubing.exe', 'yuzu-cmd.exe', 'Suyu.exe', 'sudachi.exe', 'citron.exe', 'eden.exe', 'Cemu.exe']) {

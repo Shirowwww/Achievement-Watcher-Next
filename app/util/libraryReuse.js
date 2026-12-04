@@ -43,9 +43,17 @@ async function refuseReason(entry, options = {}, context = {}) {
   // Such a game is loaded again on its own (gamesToReload); only one that carries nothing to load
   // it from still costs a full scan.
   if (entry.games.some((game) => owesRetry(game, context.now) && !game.retry)) return 'the last scan left entries undescribed';
+  if (entry.games.some(isListedEmulator)) return 'a console emulator was listed as a game';
   if (typeof context.inputsUnchanged !== 'function' || !(await context.inputsUnchanged(entry.fingerprint)))
     return 'a game folder or unlock file changed';
   return '';
+}
+
+// An unnamed install called after a console emulator, stored before the scan learned to skip it.
+function isListedEmulator(game) {
+  if (!game || !(game.unconfigured || game.source === 'Unconfigured')) return false;
+  const { consoleEmulatorFor } = require('./manualGameDetect.js');
+  return !!consoleEmulatorFor(game.name);
 }
 
 /*

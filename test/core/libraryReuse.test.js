@@ -48,6 +48,13 @@ test('the user asking for a recheck always gets a real scan', async () => {
   assert.equal(await reason(entry(), { preserveExistingOnFailure: true }), 'the caches were just cleared');
 });
 
+test('#259: a stored library that lists an emulator as a game is rescanned, a bundled one is not', async () => {
+  const ryujinx = { appid: 'local-bffaee4b', name: 'Ryujinx', source: 'Unconfigured', unconfigured: true, gameDir: 'F:\\Games\\Metroid Dread\\_ryujinx' };
+  const bundled = { appid: 'local-1', name: 'Bayonetta 2', source: 'Unconfigured', unconfigured: true, gameDir: 'F:\\Games\\Bayonetta 2' };
+  assert.equal(await reason(entry({ games: [bundled, ryujinx] })), 'a console emulator was listed as a game');
+  assert.equal(await reason(entry({ games: [bundled] })), '');
+});
+
 test('a library stored by another version is rebuilt, not trusted', async () => {
   assert.equal(await reason(entry({ appVersion: '3.10.2' })), 'stored by version 3.10.2');
   assert.equal(await reason(entry({ appVersion: '' })), 'stored by version unknown');
