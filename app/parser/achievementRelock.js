@@ -371,7 +371,9 @@ function plan(game, achievement, { gameRunning = null, platform = process.platfo
   if (!ctx.name) return refuse('nothing');
   if (blocked.length > 0 || targets.isOfficialPlatformSource(record.source)) return refuse('official');
   if (gameRunning !== false) return refuse(gameRunning ? 'running' : 'running-unknown');
-  const refusedSource = [...extras.sourcesOf(record)].find((source) => REFUSED_SOURCES[source]);
+  // A port on a shadPS4 fork shares the PS4 port label but keeps a trophy XML, which is edited like the emulator's.
+  const keepsTrophyXml = extras.dataPathsOf(record).some((entry) => /^npwr\d{5}_\d{2}\.xml$/i.test(path.basename(String(entry.path || ''))));
+  const refusedSource = keepsTrophyXml ? null : [...extras.sourcesOf(record)].find((source) => REFUSED_SOURCES[source]);
   if (refusedSource) return refuse('unsupported', { format: REFUSED_SOURCES[refusedSource] });
   const useRegistry = !!registry || extras.hasRegistrySource(record);
   if (useRegistry && platform !== 'win32') return refuse('registry-prefix');

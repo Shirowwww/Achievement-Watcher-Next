@@ -15,7 +15,8 @@ const path = require('path');
 const { hostsFor, hostPath } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLauncher.js'));
 
-const SOURCE = 'ShadPS4 Emulator';
+// Shown as the recompiled PS4 port it is; the readers dispatch on data.type, not on this label.
+const SOURCE = 'PS4 Recomp';
 const TYPE = 'shadps4';
 const TROPHY_DIR = 'trophy';
 const NP_ID = /^NPWR\d{5}_\d{2}$/i;

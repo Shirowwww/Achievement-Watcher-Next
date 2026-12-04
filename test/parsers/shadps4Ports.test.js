@@ -90,7 +90,8 @@ test('a GR2port RecompLauncher installed is listed from its userdata with its tr
   const records = achievements._internal.launcherGames(SOURCE, []);
   assert.deepEqual(records.map((record) => record.appid), [port.NPCOMMID]);
   const [record] = records;
-  assert.equal(record.source, 'ShadPS4 Emulator');
+  assert.equal(record.source, 'PS4 Recomp', 'a recompiled port, not a game run in the emulator');
+  assert.equal(record.data.type, 'shadps4', 'read by the shadPS4 readers');
   assert.equal(record.data.installRoot, installed.root);
   assert.equal(record.data.statePath, installed.statePath);
   assert.deepEqual(recomp.withoutNativeDuplicates(recomp.scan(), records), [], 'the launcher record gives way to the port');
@@ -192,4 +193,36 @@ test('on Linux the global folder is the one in the XDG data folder, matched what
   } finally {
     fs.rmSync(global, { recursive: true, force: true });
   }
+});
+
+test('a shadPS4 port wears the PS4 recomp identity, a plain shadPS4 game keeps the emulator one', () => {
+  const { platformGroupOf } = require('../../app/util/platformGroups.js');
+  const identity = require('../../app/util/sourceIdentity.js');
+  const { deriveHealth } = require('../../app/util/gameHealth.js');
+  const portSource = shadps4Ports.SOURCE;
+  assert.equal(portSource, 'PS4 Recomp');
+  assert.equal(platformGroupOf('playstation', portSource).key, 'recomp');
+  assert.equal(platformGroupOf('playstation', 'ShadPS4 Emulator').key, 'playstation-4');
+  assert.equal(identity.libraryBadgeOf(portSource), identity.libraryBadgeOf('PS4 Recomp'));
+  assert.equal(identity.emulatorPlatformOf(portSource), 'shadps4');
+
+  const tracking = (source) => deriveHealth({ source, achievementCount: 3, exe: process.execPath, exeExists: true }).checks.find((check) => check.id === 'tracking');
+  assert.equal(tracking('ShadPS4 Emulator').params.binary, 'shad_log.txt', 'the emulator is followed through its log');
+  assert.notEqual(tracking(portSource).params.binary, 'shad_log.txt', 'a port is followed as a program');
+});
+
+test('a shadPS4 port is relocked and reset through its trophy XML like the emulator, a GOW3 port is still refused', (t) => {
+  const installed = port.makePort(path.join(libraryFolder(), 'gr2port'), { unlocked: { '001': UNLOCKED_AT } });
+  const game = { appid: port.NPCOMMID, source: 'PS4 Recomp', dataPaths: [{ source: 'PS4 Recomp', path: installed.trophyDir }, { source: 'PS4 Recomp', path: installed.statePath }] };
+  const relock = require('../../app/parser/achievementRelock.js');
+  const plan = relock.plan(game, '1', { gameRunning: false });
+  assert.equal(plan.refusal, null, JSON.stringify(plan.refusal));
+  assert.ok(plan.edits.some((edit) => edit.path === installed.statePath));
+
+  const targets = require('../../app/util/achievementResetTargets.js');
+  assert.equal(targets.resetActionFor(path.basename(installed.statePath), 'PS4 Recomp', path.dirname(installed.statePath)), targets.ACTION.CLEAR_SHADPS4_XML);
+
+  const rehooked = { appid: 'ps4recomp-NPWR08268_00', source: 'PS4 Recomp', dataPath: path.join(libraryFolder(), 'user') };
+  assert.equal(relock.plan(rehooked, '1', { gameRunning: false }).refusal.reason, 'unsupported');
+  t.diagnostic('relock refusal kept for ports with no trophy XML');
 });

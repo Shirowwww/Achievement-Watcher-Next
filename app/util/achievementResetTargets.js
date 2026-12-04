@@ -92,7 +92,10 @@ function resetActionFor(fileName, source = '', dir = '') {
     return null;
   }
   // A PS4 port's user folder also holds the game's own saves; its unlock logs are not reset from here.
-  if (label === SOURCE_LABEL.PS4_RECOMP) return rehookedAction(name, String(dir || ''));
+  // A port on a shadPS4 fork carries the same label and keeps shadPS4's trophy XML, cleared like the emulator's.
+  if (label === SOURCE_LABEL.PS4_RECOMP) {
+    return rehookedAction(name, String(dir || '')) || (/^trop(_\d+)?\.xml$/.test(name) || /^npwr\d{5}_\d{2}\.xml$/.test(name) ? ACTION.CLEAR_SHADPS4_XML : null);
+  }
   // A PS3 port's gamedata/trophies holds its unlock files only, and a missing one reads as none.
   if (label === SOURCE_LABEL.PS3_RECOMP) return PS3_RECOMP_UNLOCKS.test(name) ? ACTION.DELETE : null;
   if (name === 'achievements.ini' && RUNE_SAVE_DIR.test(String(dir || ''))) return ACTION.RELOCK_INI;

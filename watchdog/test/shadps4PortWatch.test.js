@@ -67,6 +67,7 @@ test('a trophy GR2port saves in its userdata is announced, what it had before st
   port.unlock(installed.statePath, { '001': 1764500000, '002': 1764600000 });
   await handleChange(target, installed.statePath, ctx);
   assert.equal(ctx.sent.length, 1);
+  assert.equal(ctx.sent[0].source, 'PS4 Recomp', 'announced as the recompiled port it is');
   assert.equal(ctx.sent[0].appid, port.NPCOMMID);
   assert.equal(ctx.sent[0].gameDisplayName, port.TITLE);
   assert.equal(ctx.sent[0].achievementName, '2');

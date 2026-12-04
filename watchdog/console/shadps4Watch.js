@@ -113,7 +113,7 @@ function portTargets(folders) {
   for (const folder of folders) {
     for (const port of shadps4Ports.findPorts(folder)) {
       for (const set of port.sets) {
-        if (set.statePath) targets.push({ appid: set.id, xmlDir: path.join(set.trophyDir, 'Xml'), iconsDir: path.join(set.trophyDir, 'Icons'), statePath: set.statePath });
+        if (set.statePath) targets.push({ appid: set.id, source: shadps4Ports.SOURCE, xmlDir: path.join(set.trophyDir, 'Xml'), iconsDir: path.join(set.trophyDir, 'Icons'), statePath: set.statePath });
       }
     }
   }
@@ -199,7 +199,7 @@ async function handleChange(target, changedFile, ctx) {
         debug.log(`[shadps4] Unlocked: ${data.name} - ${t.displayName}`);
         await ctx.notify(
           {
-            source: 'ShadPS4 Emulator',
+            source: target.source || 'ShadPS4 Emulator',
             appid: target.appid,
             gameDisplayName: data.name,
             achievementName: String(t.id),
