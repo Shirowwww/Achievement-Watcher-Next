@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Tylko gra pomija czat głosowy i muzykę. Gdy dźwięku gry nie można nagrać osobno, nagrywany jest dźwięk całego komputera.",
         "clipAudioGame": "Tylko gra",
         "clipAudioAll": "Cały komputer",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Dodaje Twój głos z domyślnego urządzenia nagrywającego wybranego w ustawieniach dźwięku systemu Windows. Jeśli system Windows blokuje mikrofon aplikacjom klasycznym albo mikrofon jest odłączony, klipy i tak są zapisywane bez niego.",
         "clipCapture": "Nagrywany obszar",
         "clipCaptureDesc": "Okno gry nagrywa samą grę, bez pulpitu i innych okien. W systemie Windows 10 ekran jest przycinany do okna gry, więc okno znajdujące się nad grą nadal jest widoczne. Cały ekran nagrywa wszystko na monitorze z grą, łącznie z powiadomieniami.",
         "clipCaptureGame": "Okno gry",

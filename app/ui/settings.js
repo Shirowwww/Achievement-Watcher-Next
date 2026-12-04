@@ -906,6 +906,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_clipFps').val(String(cfgClip.clipFps)).change();
       $('#option_clipQuality').val(cfgClip.clipQuality).change();
       $('#option_clipAudio').val(cfgClip.clipAudio).change();
+      $('#option_clipMic').val(String(cfgClip.clipMic)).change();
       $('#option_clipCapture').val(cfgClip.clipCapture === 'screen' ? 'screen' : 'game').change();
       $('#option_clipCombine').val(cfgClip.clipCombine).change();
       if (process.platform === 'linux') {
@@ -1222,11 +1223,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       if (view) labels.addClass(view.cls);
     }
     ipcRenderer.on('update-status', (event, state) => renderSettingsUpdateStatus(state));
-    // Turned on from the update window: a later Settings save must not write the old value back.
-    ipcRenderer.on('auto-update-enabled', () => {
+    // Set from the update window: a later Settings save must not write the old value back.
+    ipcRenderer.on('auto-update-changed', (event, on) => {
       if (!app.config.general) app.config.general = {};
-      app.config.general.autoUpdate = true;
-      $('#option_autoUpdate').val('true').change();
+      app.config.general.autoUpdate = on === true;
+      $('#option_autoUpdate').val(String(on === true)).change();
     });
     // Opening Settings mid-download must show the download, not an idle button.
     ipcRenderer.invoke('get-update-status').then(renderSettingsUpdateStatus).catch(() => {});
@@ -5664,6 +5665,7 @@ function readClipSettings() {
     clipFps: $('#option_clipFps').val(),
     clipQuality: $('#option_clipQuality').val(),
     clipAudio: $('#option_clipAudio').val(),
+    clipMic: $('#option_clipMic').val(),
     clipCapture: $('#option_clipCapture').val(),
     clipCombine: $('#option_clipCombine').val(),
     // Linux only; elsewhere the row is gone and the setting keeps its saved value.

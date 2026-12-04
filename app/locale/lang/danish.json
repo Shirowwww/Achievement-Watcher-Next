@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Kun spillet udelader voicechat og musik. Når spillets lyd ikke kan optages alene, optages hele pc'ens lyd.",
         "clipAudioGame": "Kun spillet",
         "clipAudioAll": "Hele pc'en",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Tilføjer din stemme fra den standardoptageenhed, der er valgt i Windows' lydindstillinger. Hvis Windows blokerer mikrofonen for skrivebordsapps, eller den er frakoblet, gemmes klippene stadig uden den.",
         "clipCapture": "Optaget område",
         "clipCaptureDesc": "Spilvinduet optager kun spillet, uden skrivebordet eller andre vinduer. På Windows 10 beskæres skærmen til spillets vindue, så et vindue oven på spillet stadig er synligt. Hele skærmen optager alt på spillets skærm, også notifikationer.",
         "clipCaptureGame": "Spilvindue",

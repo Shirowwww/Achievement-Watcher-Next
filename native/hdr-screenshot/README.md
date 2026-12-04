@@ -172,6 +172,14 @@ Everything runs on parts of Windows, with no third-party media library:
   length in the MP4.
 - **Sound**: WASAPI process loopback on the game's process tree, or the default output device, at
   48 kHz, encoded by Windows' AAC encoder and timed on the same performance counter as the video.
+- **Microphone**: `--mic default` also captures the default recording device (shared mode, one
+  channel at 48 kHz, converted by Windows) on its own thread (`mic.rs`). Both sources are laid on a
+  timeline of the performance counter and mixed 100 ms behind real time, so the later one has
+  arrived: the voice goes to both sides at its own level and the limiter of the downmix keeps the sum
+  under -1 dBFS. The microphone also keeps the track going while the game is silent, when a loopback
+  sends nothing. A missing, refused (privacy settings) or unplugged microphone is logged once
+  (`log microphone left out of clips: <reason>`) and asked for again every 5 seconds; the clip keeps
+  the game's sound. Without the flag the sound path is the one above, unchanged.
 - **Saving**: packets live in a ring in memory (`ring.rs`). A clip is cut from the keyframe before its
   start, its times rebased to zero, and written to MP4 by the recorder itself (`mp4.rs`, `codec.rs`),
   so nothing is encoded twice. Unlocks that land before a clip has ended extend it, up to 60 seconds.

@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Yalnızca oyun, sesli sohbeti ve müziği dışarıda bırakır. Oyunun sesi tek başına kaydedilemiyorsa tüm bilgisayarın sesi kaydedilir.",
         "clipAudioGame": "Yalnızca oyun",
         "clipAudioAll": "Tüm bilgisayar",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Sesinizi, Windows ses ayarlarında seçilen varsayılan kayıt aygıtından ekler. Windows mikrofonu masaüstü uygulamaları için engellerse veya mikrofon takılı değilse, klipler yine de mikrofonsuz kaydedilir.",
         "clipCapture": "Kaydedilen alan",
         "clipCaptureDesc": "Oyun penceresi yalnızca oyunu kaydeder; masaüstü ve diğer pencereler girmez. Windows 10'da ekran oyun penceresine kırpılır, bu yüzden oyunun üstündeki bir pencere yine görünür. Tüm ekran, bildirimler dahil oyunun bulunduğu monitördeki her şeyi kaydeder.",
         "clipCaptureGame": "Oyun penceresi",

@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "仅游戏会排除语音聊天和音乐。如果无法单独录制游戏声音，则会录制整台 PC 的声音。",
         "clipAudioGame": "仅游戏",
         "clipAudioAll": "整台 PC",
+        "clipMic": "麦克风",
+        "clipMicDesc": "从 Windows 声音设置中选择的默认录音设备添加你的声音。如果 Windows 禁止桌面应用使用麦克风，或麦克风未连接，剪辑仍会保存，只是不含麦克风声音。",
         "clipCapture": "录制范围",
         "clipCaptureDesc": "游戏窗口只录制游戏本身，不含桌面和其他窗口。在 Windows 10 上，画面会裁剪到游戏窗口，因此游戏上方的窗口仍会出现。整个屏幕会录制游戏所在显示器上的全部内容，包括通知。",
         "clipCaptureGame": "游戏窗口",

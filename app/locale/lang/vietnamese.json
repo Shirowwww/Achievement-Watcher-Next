@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Chỉ trò chơi sẽ loại bỏ trò chuyện thoại và nhạc. Khi không thể ghi riêng âm thanh của trò chơi, âm thanh của cả PC sẽ được ghi.",
         "clipAudioGame": "Chỉ trò chơi",
         "clipAudioAll": "Cả PC",
+        "clipMic": "Micrô",
+        "clipMicDesc": "Thêm giọng nói của bạn từ thiết bị ghi âm mặc định được chọn trong cài đặt âm thanh của Windows. Nếu Windows chặn micrô đối với ứng dụng máy tính hoặc micrô bị rút ra, clip vẫn được lưu nhưng không có micrô.",
         "clipCapture": "Vùng quay",
         "clipCaptureDesc": "Cửa sổ trò chơi chỉ quay trò chơi, không có màn hình nền hay các cửa sổ khác. Trên Windows 10, màn hình được cắt theo cửa sổ của trò chơi nên cửa sổ đặt trên trò chơi vẫn hiện ra. Toàn màn hình quay mọi thứ trên màn hình của trò chơi, gồm cả thông báo.",
         "clipCaptureGame": "Cửa sổ trò chơi",

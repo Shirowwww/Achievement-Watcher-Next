@@ -2,6 +2,7 @@
 // The line protocol with the Watchdog is described in native/hdr-screenshot/README.md.
 mod audio;
 mod codec;
+mod mic;
 mod mp4;
 mod mux;
 mod priority;
@@ -72,6 +73,8 @@ pub struct Config {
     pub before: i64,
     pub after: i64,
     pub audio: AudioSource,
+    // Mixes the default recording device into the sound (`--mic default`).
+    pub mic: bool,
     pub hdr: HdrMode,
     // Skips the GPU encoders; exists for testing the software one on a machine that has a GPU.
     pub software: bool,
@@ -149,6 +152,7 @@ fn parse_args(args: &[String]) -> Result<Config, String> {
         before: 10 * SECOND,
         after: 10 * SECOND,
         audio: AudioSource::Game,
+        mic: false,
         hdr: HdrMode::Auto,
         software: false,
         capture: CaptureMode::Game,
@@ -180,6 +184,7 @@ fn parse_args(args: &[String]) -> Result<Config, String> {
                     _ => AudioSource::Game,
                 }
             }
+            "--mic" => config.mic = value != "off",
             "--hdr" => {
                 config.hdr = match value.as_str() {
                     "off" => HdrMode::Off,
@@ -449,6 +454,15 @@ mod tests {
         assert_eq!(mode(&["--capture", "crop-graphics"]), (CaptureMode::Game, true, true));
         assert_eq!(mode(&["--capture", "whatever"]), (CaptureMode::Game, false, false), "an unknown value keeps the default");
         assert_eq!(parse(&["--capture", "screen", "--fps", "60"]).unwrap().fps, 60, "the argument after it is still read");
+    }
+
+    #[test]
+    fn the_microphone_is_recorded_only_when_asked_for() {
+        assert!(!parse(&[]).unwrap().mic);
+        assert!(!parse(&["--mic", "off"]).unwrap().mic);
+        let config = parse(&["--mic", "default", "--fps", "60"]).unwrap();
+        assert!(config.mic);
+        assert_eq!(config.fps, 60, "the argument after it is still read");
     }
 
     #[test]

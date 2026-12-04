@@ -843,6 +843,9 @@ function translateUI(lang, locale, template) {
     row('#lbl-clipAudio', 'clipAudio', 'clipAudioDesc');
     $("#option_clipAudio option[value='game']").text(clear(opt.clipAudioGame));
     $("#option_clipAudio option[value='all']").text(clear(opt.clipAudioAll));
+    row('#lbl-clipMic', 'clipMic', 'clipMicDesc');
+    $("#option_clipMic option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_clipMic option[value='false']").text(clear(template.settings.common.disable));
     row('#lbl-clipCapture', 'clipCapture', 'clipCaptureDesc');
     $("#option_clipCapture option[value='game']").text(clear(opt.clipCaptureGame));
     $("#option_clipCapture option[value='screen']").text(clear(opt.clipCaptureScreen));

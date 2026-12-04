@@ -336,6 +336,22 @@ test('a recorder that moved to the screen GPU is started again at once, only onc
   assert.equal(spawner.children.length, 3);
 });
 
+test('turning the microphone on restarts the Windows recorder with it, and Linux recorders ignore it', () => {
+  const spawner = fakeSpawner();
+  clip.sync(enabled, game, deps(spawner));
+  assert.equal(spawner.children[0].args.includes('--mic'), false);
+  clip.sync({ ...enabled, clipMic: 'true' }, game, deps(spawner));
+  assert.equal(spawner.children.length, 2, 'a new recorder with the microphone');
+  assert.equal(spawner.children[0].input, 'quit\n', 'the old one finishes its clips and leaves');
+  const args = spawner.children[1].args;
+  assert.equal(args[args.indexOf('--mic') + 1], 'default');
+  clip.stop();
+
+  const linux = fakeSpawner();
+  clip.sync({ ...enabled, clipMic: true }, game, linuxDeps(linux));
+  assert.equal(linux.children[0].args.includes('--mic'), false);
+});
+
 test('the screen rate is passed to the recorder as a word', () => {
   const spawner = fakeSpawner();
   clip.sync({ ...enabled, clipFps: 'unlocked' }, game, deps(spawner));

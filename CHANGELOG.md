@@ -18,6 +18,13 @@ renamed in 3.9.0 and the history is kept under one file.
   the launcher's files only, offline. A recomp whose own unlock file AW Next already reads, such as an
   Xbox 360 or PS3 recomp, keeps that source, which has the icons and the real scores. Follows the
   PC Ports switch.
+- **Your voice in unlock clips.** A new Microphone row in Settings, Notification, Video clip (Advanced
+  mode, Windows) adds the default recording device chosen in Windows sound settings to the clip's
+  sound, the seconds before the unlock included. It is off until you turn it on and is only listened
+  to while clips are recording. Game and voice share one track, held just under clipping when both
+  are loud. A microphone that is missing, unplugged during a game or blocked for desktop apps in
+  Windows privacy settings leaves the clip without your voice, never without the clip, and the
+  reason is written to the log.
 
 ### Improved
 
@@ -88,6 +95,31 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Notification popups no longer show an empty icon square, and appear sooner.** When an achievement
+  icon could not be downloaded in time, for instance on a game just released whose pictures are not
+  on Steam's servers yet, the in-game popup drew a blank box, and it waited up to 4 seconds for the
+  download before showing at all. The popup now waits under a second, shows the game's icon (or the
+  AW trophy) at once and swaps the achievement icon in when it arrives. The 100% popup and Windows
+  notifications never draw an icon that did not download either.
+- **A game added before its Steam release gets its achievements once Steam lists them (#256).**
+  A game with an empty schema was marked "Steam publishes none" and not asked again for a week, so
+  a crack of a pre-release title such as Dawn of War IV kept "No Steam achievements found" after
+  launch day. The empty answer is now checked again every 12 hours for its first week, every 2 days
+  until a month, then weekly, so a game that really has none costs a few requests, not one per scan.
+  A request that failed or came back unreadable no longer counts as "none", and when Steam's own
+  list is empty the community page and SteamHunters are asked before concluding.
+  The new list reaches the library, the game page, Game Health and the Watchdog's notifications,
+  and the old verdict is dropped.
+- **Automatic updates install again when AW Next was left open (#255).** AW Next worked from its
+  install folder when the installer or a shortcut started it, and the programs it started without
+  a folder of their own, such as the browser it reads Steam pages with, worked there too and could
+  outlive it. Windows then refused to replace the folder: the update failed with "Failed to
+  uninstall old application files", and a silent one waited on that message until morning. AW Next
+  and the Watchdog now work outside the install folder, and a silent update that fails ends at once
+  so AW Next reopens and offers it instead. The "Update available" button in the title bar opens the
+  update window again, the update window's "Install future updates automatically" box shows the
+  setting as it is, and a reminder about an unanswered update replaces its earlier notification
+  instead of stacking a copy of it.
 - **Alan Wake 2's "All Accounted For" unlocks when the game says so (#254).** Its save marks that
   achievement as done or not done rather than counting weapons, so AW waited for a count of 8 that
   never came and a finished game stayed short of 100%. Thanks to spkal01, who checked it on a

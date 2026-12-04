@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Bare spillet utelater talechat og musikk. Når spillets lyd ikke kan tas opp alene, tas hele pc-ens lyd opp.",
         "clipAudioGame": "Bare spillet",
         "clipAudioAll": "Hele pc-en",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Legger til stemmen din fra standard opptaksenhet som er valgt i Windows' lydinnstillinger. Hvis Windows blokkerer mikrofonen for skrivebordsapper, eller den er frakoblet, lagres klippene likevel uten den.",
         "clipCapture": "Opptaksområde",
         "clipCaptureDesc": "Spillvindu tar bare opp spillet, uten skrivebordet eller andre vinduer. På Windows 10 beskjæres skjermen til spillvinduet, så et vindu oppå spillet vises fortsatt. Hele skjermen tar opp alt på spillets skjerm, varsler inkludert.",
         "clipCaptureGame": "Spillvindu",

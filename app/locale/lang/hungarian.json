@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "A Csak a játék kihagyja a hangchatet és a zenét. Ha a játék hangja nem rögzíthető külön, az egész PC hangja kerül rögzítésre.",
         "clipAudioGame": "Csak a játék",
         "clipAudioAll": "Az egész PC",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Hozzáadja a hangodat a Windows hangbeállításaiban kiválasztott alapértelmezett felvevőeszközről. Ha a Windows letiltja a mikrofont az asztali alkalmazások elől, vagy a mikrofon nincs csatlakoztatva, a klipek mikrofon nélkül is mentésre kerülnek.",
         "clipCapture": "Rögzített terület",
         "clipCaptureDesc": "A játékablak csak a játékot rögzíti, az asztal és más ablakok nélkül. Windows 10 alatt a képernyő a játék ablakára van vágva, ezért a játék fölé helyezett ablak is látszik. A teljes képernyő mindent rögzít a játék monitorán, az értesítésekkel együtt.",
         "clipCaptureGame": "Játékablak",

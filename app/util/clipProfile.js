@@ -49,6 +49,8 @@ function normalize(souvenir = {}) {
     clipFps: pick(souvenir.clipFps, FRAME_RATES, 30),
     clipQuality: pick(souvenir.clipQuality, QUALITIES, 'medium'),
     clipAudio: pick(souvenir.clipAudio, AUDIO, 'game'),
+    // Windows only: the default recording device mixed into the sound.
+    clipMic: souvenir.clipMic === true || souvenir.clipMic === 'true',
     clipEngine: pick(souvenir.clipEngine, ENGINES, 'gpu'),
     clipCapture: pick(souvenir.clipCapture, CAPTURES, 'game'),
     clipCombine: pick(souvenir.clipCombine, COMBINE, 'join'),
@@ -83,6 +85,7 @@ function recorderArgs(souvenir = {}, pid = 0) {
     '--capture', clip.clipCapture,
     // Only when asked: a recorder from before this setting refuses an argument it does not know.
     ...(clip.clipCombine === 'separate' ? ['--clips', 'separate'] : []),
+    ...(clip.clipMic ? ['--mic', 'default'] : []),
   ];
 }
 

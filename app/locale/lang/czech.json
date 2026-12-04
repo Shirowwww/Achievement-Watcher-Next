@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Pouze hra vynechá hlasový chat a hudbu. Když nelze zvuk hry zaznamenat samostatně, zaznamená se zvuk celého PC.",
         "clipAudioGame": "Pouze hra",
         "clipAudioAll": "Celý PC",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Přidá váš hlas ze výchozího záznamového zařízení vybraného v nastavení zvuku systému Windows. Pokud Windows blokuje mikrofon pro desktopové aplikace nebo je odpojen, klipy se přesto uloží bez něj.",
         "clipCapture": "Nahrávaná oblast",
         "clipCaptureDesc": "Okno hry nahrává samotnou hru, bez plochy a dalších oken. Ve Windows 10 se obraz ořízne na okno hry, takže okno umístěné nad hrou je stále vidět. Celá obrazovka nahrává vše na monitoru s hrou, včetně oznámení.",
         "clipCaptureGame": "Okno hry",

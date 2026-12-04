@@ -22,6 +22,7 @@ test('settings that only act on Windows are marked Windows-only', () => {
     'option_groupToast', // Action Center grouping
     'option_souvenirHdr', // Windows HDR colour correction
     'option_clipAudio', // both Linux recorders take the whole PC's sound
+    'option_clipMic', // only aw-next-clip.exe mixes the microphone in
     'option_controllerSendEscape', // keybd_event, user32
     'option_controllerBackend', // XInput or GameInput
     'option_xboxPc',

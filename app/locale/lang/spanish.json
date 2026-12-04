@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Solo el juego deja fuera el chat de voz y la música. Cuando el sonido del juego no se puede grabar por separado, se graba el de todo el PC.",
         "clipAudioGame": "Solo el juego",
         "clipAudioAll": "Todo el PC",
+        "clipMic": "Micrófono",
+        "clipMicDesc": "Añade tu voz desde el dispositivo de grabación predeterminado elegido en la configuración de sonido de Windows. Si Windows bloquea el micrófono para las aplicaciones de escritorio, o está desconectado, los clips se guardan igualmente sin él.",
         "clipCapture": "Zona grabada",
         "clipCaptureDesc": "Ventana del juego graba solo el juego, sin el escritorio ni otras ventanas. En Windows 10 la pantalla se recorta a la ventana del juego, por lo que una ventana colocada encima sigue apareciendo. Pantalla completa graba todo lo que hay en el monitor del juego, incluidas las notificaciones.",
         "clipCaptureGame": "Ventana del juego",

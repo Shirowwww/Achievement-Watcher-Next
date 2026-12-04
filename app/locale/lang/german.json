@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Nur Spiel lässt Sprachchat und Musik weg. Lässt sich der Spielton nicht einzeln aufnehmen, wird der gesamte PC aufgenommen.",
         "clipAudioGame": "Nur Spiel",
         "clipAudioAll": "Gesamter PC",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Fügt deine Stimme vom Standardaufnahmegerät hinzu, das in den Windows-Soundeinstellungen gewählt ist. Wenn Windows das Mikrofon für Desktop-Apps blockiert oder es nicht angeschlossen ist, werden Clips trotzdem ohne Mikrofon gespeichert.",
         "clipCapture": "Aufnahmebereich",
         "clipCaptureDesc": "Spielfenster nimmt nur das Spiel auf, ohne Desktop und andere Fenster. Unter Windows 10 wird der Bildschirm auf das Spielfenster zugeschnitten, ein Fenster über dem Spiel ist also weiterhin zu sehen. Ganzer Bildschirm nimmt alles auf dem Monitor des Spiels auf, einschließlich Benachrichtigungen.",
         "clipCaptureGame": "Spielfenster",

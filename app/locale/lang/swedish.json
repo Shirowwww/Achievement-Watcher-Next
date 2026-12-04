@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Endast spelet utelämnar röstchatt och musik. När spelets ljud inte kan spelas in separat spelas hela datorns ljud in.",
         "clipAudioGame": "Endast spelet",
         "clipAudioAll": "Hela datorn",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Lägger till din röst från standardinspelningsenheten som valts i Windows ljudinställningar. Om Windows blockerar mikrofonen för skrivbordsappar, eller om den är frånkopplad, sparas klippen ändå utan den.",
         "clipCapture": "Inspelat område",
         "clipCaptureDesc": "Spelfönstret spelar bara in spelet, utan skrivbordet eller andra fönster. I Windows 10 beskärs skärmen till spelets fönster, så ett fönster ovanpå spelet syns ändå. Hela skärmen spelar in allt på spelets skärm, aviseringar inräknade.",
         "clipCaptureGame": "Spelfönster",

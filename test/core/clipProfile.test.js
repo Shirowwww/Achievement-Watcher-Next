@@ -20,6 +20,7 @@ test('settings saved as text are read by value, and anything unknown falls back'
     clipFps: 30,
     clipQuality: 'medium',
     clipAudio: 'game',
+    clipMic: false,
     clipEngine: 'gpu',
     clipCapture: 'game',
     clipCombine: 'join',
@@ -71,6 +72,19 @@ test('separate clips are asked of the recorder only when chosen', () => {
   // A recorder from before the setting refuses an argument it does not know.
   assert.equal(profile.recorderArgs({}, 7).includes('--clips'), false, 'the default adds nothing');
   assert.equal(profile.normalize({ clipCapture: '' }).clipCapture, 'game');
+});
+
+test('the microphone is asked of the recorder only when turned on', () => {
+  assert.equal(profile.normalize({ clipMic: 'true' }).clipMic, true, 'a setting saved from the page is text');
+  assert.equal(profile.normalize({ clipMic: true }).clipMic, true);
+  assert.equal(profile.normalize({ clipMic: 'yes' }).clipMic, false);
+  const args = profile.recorderArgs({ clipMic: 'true' }, 7);
+  assert.equal(args[args.indexOf('--mic') + 1], 'default');
+  // A recorder from before the setting refuses an argument it does not know.
+  assert.equal(profile.recorderArgs({ clipMic: false }, 7).includes('--mic'), false, 'off adds nothing');
+  assert.equal(profile.recorderArgs({}, 7).includes('--mic'), false, 'nor does the default');
+  const main = fs.readFileSync(path.join(root, 'native', 'hdr-screenshot', 'src', 'bin', 'aw-next-clip', 'main.rs'), 'utf8');
+  assert.match(main, /"--mic" => config\.mic = value != "off"/, 'the recorder reads the flag');
 });
 
 test('every capture choice is one the recorder reads', () => {

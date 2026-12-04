@@ -3,7 +3,7 @@
 // clock as the video.
 use std::mem::ManuallyDrop;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc;
+use std::sync::{Mutex, mpsc};
 use std::time::Duration;
 
 use windows::Win32::Foundation::*;
@@ -15,14 +15,26 @@ use windows::Win32::System::Threading::AvSetMmThreadCharacteristicsW;
 use windows::Win32::System::Variant::VT_BLOB;
 use windows::core::*;
 
+use crate::mic::{self, Limiter, Timeline};
 use crate::ring::{Packet, SECOND};
 use crate::route::{self, Route, Watch};
 use crate::{AudioSource, Config, Shared, log, now};
 
-const RATE: u32 = 48_000;
+pub const RATE: u32 = 48_000;
 const FRAME_BYTES: usize = 4;
 // Longer gaps than this in the loopback stream are filled with silence to keep the clock honest.
 const GAP: i64 = SECOND / 50;
+// With the microphone on, sound is mixed this far behind real time, so both sources have arrived.
+const HOLD: i64 = SECOND / 10;
+// Longest silence encoded in one go after the sound stopped, as for a gap in the loopback.
+const LONGEST_FILL: i64 = 10 * SECOND;
+
+// The game's sound and the microphone, laid on one timeline before they are encoded together.
+struct Mixer<'a> {
+    game: Timeline,
+    mic: &'a Mutex<Timeline>,
+    limiter: Limiter,
+}
 
 #[implement(IActivateAudioInterfaceCompletionHandler, IAgileObject)]
 struct Activated(mpsc::Sender<()>);
@@ -115,13 +127,32 @@ fn aac_encoder() -> Result<IMFTransform> {
     }
 }
 
-struct Pipeline {
+struct Pipeline<'a> {
     encoder: IMFTransform,
     // Performance-counter time of the next PCM frame to encode.
     next: Option<i64>,
+    mixer: Option<Mixer<'a>>,
 }
 
-impl Pipeline {
+impl Pipeline<'_> {
+    // Encodes the mix of both timelines up to `until`.
+    fn pull(&mut self, until: i64, shared: &Shared) -> Result<()> {
+        let Some(mixer) = self.mixer.as_mut() else { return Ok(()) };
+        let first = match self.next {
+            Some(next) => Some(next.max(until - LONGEST_FILL)),
+            None => [mixer.game.first(), mixer.mic.lock().unwrap().first()].into_iter().flatten().min(),
+        };
+        let Some(start) = first else { return Ok(()) };
+        let frames = (until - start) * RATE as i64 / SECOND;
+        if frames <= 0 {
+            return Ok(());
+        }
+        let game = mixer.game.take(start, frames as usize);
+        let voice = mixer.mic.lock().unwrap().take(start, frames as usize);
+        let pcm = mic::mix(&game, &voice, &mut mixer.limiter);
+        self.encode(&pcm, start, shared)
+    }
+
     fn encode(&mut self, pcm: &[u8], time: i64, shared: &Shared) -> Result<()> {
         unsafe {
             let frames = (pcm.len() / FRAME_BYTES) as i64;
@@ -190,22 +221,17 @@ const DOWNMIX: [(f32, f32); 11] = [
 ];
 // Positions past side right (the top speakers): centred.
 const CENTRED: (f32, f32) = (0.707, 0.707);
-// The limiter holds the mix under -1 dBFS, the margin AAC needs, and lets go over about 200 ms.
-const CEILING: f32 = 32767.0 * 0.891;
-const RELEASE: f32 = 1.0 / (0.2 * RATE as f32);
-
 // The positions a client is captured at, and the gains that turn them into the encoder's stereo,
 // one pair a captured channel; none when the capture is already stereo.
 struct Mix {
     mask: u32,
     gains: Option<Vec<(f32, f32)>>,
-    // The limiter's gain, 1 until a frame would clip.
-    level: f32,
+    limiter: Limiter,
 }
 
 impl Mix {
     fn stereo() -> Self {
-        Mix { mask: route::FRONT, gains: None, level: 1.0 }
+        Mix { mask: route::FRONT, gains: None, limiter: Limiter::new() }
     }
 
     fn new(mask: u32, speakers: u32, drop: u32) -> Self {
@@ -216,7 +242,7 @@ impl Mix {
             None => CENTRED,
         };
         let gains = (0..32).filter(|bit| mask & (1 << bit) != 0).map(|bit| if drop & (1 << bit) != 0 { (0.0, 0.0) } else { gain(bit) }).collect();
-        Mix { mask, gains: Some(gains), level: 1.0 }
+        Mix { mask, gains: Some(gains), limiter: Limiter::new() }
     }
 
     fn channels(&self) -> usize {
@@ -233,15 +259,9 @@ impl Mix {
                 left += value * l;
                 right += value * r;
             }
-            let peak = left.abs().max(right.abs());
-            let wanted = if peak > CEILING { CEILING / peak } else { 1.0 };
-            self.level = if wanted < self.level { wanted } else { self.level + (wanted - self.level) * RELEASE };
-            // Once all but let go, quiet sound passes bit for bit again.
-            if self.level > 0.999 {
-                self.level = 1.0;
-            }
+            let gain = self.limiter.gain(left.abs().max(right.abs()));
             for side in [left, right] {
-                out.extend_from_slice(&((side * self.level).round().clamp(-32768.0, 32767.0) as i16).to_le_bytes());
+                out.extend_from_slice(&((side * gain).round().clamp(-32768.0, 32767.0) as i16).to_le_bytes());
             }
         }
         out
@@ -288,12 +308,14 @@ fn format(mask: u32) -> WAVEFORMATEXTENSIBLE {
     }
 }
 
-fn start(client: &IAudioClient, mask: u32) -> Result<IAudioCaptureClient> {
+// Shared mode at 48 kHz 16-bit: Windows resamples and converts whatever the device runs at.
+pub fn start(client: &IAudioClient, mask: u32, loopback: bool) -> Result<IAudioCaptureClient> {
     unsafe {
         let format = format(mask);
+        let direction = if loopback { AUDCLNT_STREAMFLAGS_LOOPBACK } else { 0 };
         client.Initialize(
             AUDCLNT_SHAREMODE_SHARED,
-            AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
+            direction | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
             2 * SECOND / 10,
             0,
             &format.Format,
@@ -325,6 +347,10 @@ fn read(reader: &IAudioCaptureClient, mix: &mut Mix, pipeline: &mut Pipeline, sh
                     continue;
                 }
                 let captured = if position != 0 { position as i64 } else { now() - frames as i64 * SECOND / RATE as i64 };
+                if let Some(mixer) = pipeline.mixer.as_mut() {
+                    mixer.game.push(captured, &mic::samples(&pcm));
+                    continue;
+                }
                 let time = match pipeline.next {
                     Some(next) if captured - next > GAP => {
                         // Nothing was playing for a while: keep the timeline by encoding the silence.
@@ -338,23 +364,26 @@ fn read(reader: &IAudioCaptureClient, mix: &mut Mix, pipeline: &mut Pipeline, sh
                 };
                 pipeline.encode(&pcm, time, shared)?;
             }
+            // The microphone keeps the track going while the game is silent and sends nothing.
+            pipeline.pull(now() - HOLD, shared)?;
         }
         Ok(())
     }
 }
 
-fn capture(config: &Config, shared: &Shared, watch: Option<&Watch>) -> Result<()> {
+fn capture(config: &Config, shared: &Shared, watch: Option<&Watch>, voice: Option<&Mutex<Timeline>>) -> Result<()> {
     unsafe {
         let mut task = 0;
         let _ = AvSetMmThreadCharacteristicsW(w!("Audio"), &mut task);
-        let mut pipeline = Pipeline { encoder: aac_encoder()?, next: None };
+        let mixer = voice.map(|mic| Mixer { game: Timeline::new(2), mic, limiter: Limiter::new() });
+        let mut pipeline = Pipeline { encoder: aac_encoder()?, next: None, mixer };
         *shared.audio_type.lock().unwrap() = Some(crate::type_blob(&pipeline.encoder.GetOutputCurrentType(0)?)?);
         // A new route reopens the client; the encoder and its timeline go on over the gap.
         while !shared.stop.load(Ordering::Relaxed) {
             let seen = watch.map_or(0, |watch| watch.version.load(Ordering::Acquire));
             let route = watch.map_or(Route::Game, Watch::route);
             let (client, source, mut mix) = open(config, &route)?;
-            let reader = start(&client, mix.mask)?;
+            let reader = start(&client, mix.mask, true)?;
             log(&format!("audio: {source}{}", if mix.gains.is_some() { format!(", channels {:#x} mixed down here", mix.mask) } else { String::new() }));
             let changed = || watch.is_some_and(|watch| watch.version.load(Ordering::Acquire) != seen);
             let result = read(&reader, &mut mix, &mut pipeline, shared, changed);
@@ -370,8 +399,18 @@ pub fn run(config: &Config, shared: &Shared) {
         return;
     }
     let watch = (config.audio == AudioSource::Game && config.pid != 0).then(|| Watch::new(config.pid));
+    let voice = config.mic.then(|| Mutex::new(Timeline::new(1)));
     let done = AtomicBool::new(false);
     std::thread::scope(|scope| {
+        if let Some(voice) = &voice {
+            let done = &done;
+            scope.spawn(move || {
+                unsafe {
+                    let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+                }
+                mic::run(voice, || done.load(Ordering::Relaxed) || shared.stop.load(Ordering::Relaxed));
+            });
+        }
         if let Some(watch) = &watch {
             let done = &done;
             scope.spawn(move || {
@@ -381,7 +420,7 @@ pub fn run(config: &Config, shared: &Shared) {
                 watch.run(config.pid, || done.load(Ordering::Relaxed) || shared.stop.load(Ordering::Relaxed));
             });
         }
-        if let Err(error) = capture(config, shared, watch.as_ref()) {
+        if let Err(error) = capture(config, shared, watch.as_ref(), voice.as_ref()) {
             log(&format!("audio stopped, clips continue without sound: {}", error.message()));
         }
         done.store(true, Ordering::Relaxed);
@@ -391,6 +430,7 @@ pub fn run(config: &Config, shared: &Shared) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::mic::CEILING;
 
     fn pcm(samples: &[i16]) -> Vec<u8> {
         samples.iter().flat_map(|sample| sample.to_le_bytes()).collect()

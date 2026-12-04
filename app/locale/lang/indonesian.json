@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Hanya game tidak menyertakan obrolan suara dan musik. Bila suara game tidak bisa direkam terpisah, suara seluruh PC yang direkam.",
         "clipAudioGame": "Hanya game",
         "clipAudioAll": "Seluruh PC",
+        "clipMic": "Mikrofon",
+        "clipMicDesc": "Menambahkan suara Anda dari perangkat perekam default yang dipilih di pengaturan suara Windows. Jika Windows memblokir mikrofon untuk aplikasi desktop, atau mikrofon dicabut, klip tetap disimpan tanpa mikrofon.",
         "clipCapture": "Area rekaman",
         "clipCaptureDesc": "Jendela game merekam game saja, tanpa desktop atau jendela lain. Di Windows 10, layar dipotong ke jendela game, sehingga jendela di atas game tetap terlihat. Seluruh layar merekam semua yang ada di monitor game, termasuk notifikasi.",
         "clipCaptureGame": "Jendela game",

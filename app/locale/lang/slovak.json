@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Iba hra vynechá hlasový čet a hudbu. Keď sa zvuk hry nedá zaznamenať samostatne, zaznamená sa zvuk celého PC.",
         "clipAudioGame": "Iba hra",
         "clipAudioAll": "Celý PC",
+        "clipMic": "Mikrofón",
+        "clipMicDesc": "Pridá váš hlas z predvoleného nahrávacieho zariadenia vybraného v nastaveniach zvuku systému Windows. Ak Windows blokuje mikrofón pre desktopové aplikácie alebo je odpojený, klipy sa napriek tomu uložia bez neho.",
         "clipCapture": "Nahrávaná oblasť",
         "clipCaptureDesc": "Okno hry nahráva samotnú hru, bez pracovnej plochy a ďalších okien. Vo Windows 10 sa obraz orezáva na okno hry, takže okno umiestnené nad hrou je stále vidieť. Celá obrazovka nahráva všetko na monitore s hrou vrátane oznámení.",
         "clipCaptureGame": "Okno hry",

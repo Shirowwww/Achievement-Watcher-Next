@@ -1344,6 +1344,8 @@
         "clipAudioDesc": "Jeu seulement laisse de côté le chat vocal et la musique. Si le son du jeu ne peut pas être capté seul, c’est celui de tout le PC qui est enregistré.",
         "clipAudioGame": "Jeu seulement",
         "clipAudioAll": "Tout le PC",
+        "clipMic": "Microphone",
+        "clipMicDesc": "Ajoute votre voix depuis le périphérique d’enregistrement par défaut choisi dans les paramètres son de Windows. Si Windows bloque le microphone pour les applications de bureau, ou s’il est débranché, les clips sont quand même enregistrés sans lui.",
         "clipCapture": "Zone filmée",
         "clipCaptureDesc": "Fenêtre du jeu filme le jeu seul, sans le bureau ni les autres fenêtres. Sous Windows 10, l’écran est recadré sur la fenêtre du jeu : une fenêtre posée par-dessus apparaît donc encore. Écran entier filme tout l’écran du jeu, notifications comprises.",
         "clipCaptureGame": "Fenêtre du jeu",
