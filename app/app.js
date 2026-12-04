@@ -1884,6 +1884,7 @@ function paintGameTitle(game) {
       const suffix = String($(this).attr('aria-label') || '').split(' - ').pop();
       if (suffix) $(this).attr('aria-label', `${title} - ${suffix}`);
     });
+    window.awLibrarySearch?.applyToTile(box.closest('li')[0]);
   }
   if (String($('#achievement .wrapper > .header').attr('data-appid')) === String(game.appid)) {
     $('#achievement .wrapper > .header .title > span').first().text(title);
@@ -5850,6 +5851,7 @@ var app = {
               gameList.push(game);
             }
             gameElements.set(appidKey, item.find('.game-box')[0]);
+            window.awLibrarySearch?.applyToTile(item[0]);
             window.awCollections?.applyToTile(item[0]);
             if (!deferStats) {
               const now = performance.now();

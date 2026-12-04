@@ -2,30 +2,18 @@
 
 (function ($, window, document) {
   const { stripTags } = require('../util/stripTags.js');
+  const librarySearch = require('../util/librarySearch.js');
   $(function () {
-    $('#search-bar input[type=search]').keyup(function () {
-      const self = $(this);
-      const filter = stripTags(self.val())
-        .trim()
-        .toUpperCase();
-      const gamelist = $('#game-list ul');
-      const li = gamelist.children('li');
+    const input = $('#search-bar input[type=search]');
+    const activeFilter = () => stripTags(input.val() || '').trim().toUpperCase();
 
-      // A class toggle, not inline display, so search composes with the CSS-driven
-      // "installed only" filter (ul.installed-only li:has([data-installed='0'])).
-      li.each((index, elem) => {
-        const _this = $(elem);
-        const title = _this.find('.game-box .info .title');
-        const gameName = title.text().toUpperCase();
-        // A renamed or translated game is still found by the name it had before.
-        const originalName = String(title.attr('data-original-title') || '').toUpperCase();
-        const gameID = String(_this.find('.game-box').data('appid') ?? '');
+    // Tiles stream in during a scan: app.js tests each one against the text typed so far.
+    window.awLibrarySearch = { applyToTile: (li) => li && librarySearch.applyToTile(li, activeFilter()) };
 
-        // Numbers also match in the title (e.g. "2" finds "Resident Evil 2"); an exact appid
-        // still resolves a single game.
-        const match = filter === '' || gameName.includes(filter) || (originalName !== '' && originalName.includes(filter)) || gameID === filter;
-        _this.toggleClass('search-hidden', !match);
-      });
+    // A class toggle, not inline display, so search composes with the installed-only and collection filters.
+    input.on('input search keyup', function () {
+      const list = document.querySelector('#game-list ul');
+      if (list) librarySearch.applyToList(list, activeFilter());
     });
 
     $('#search-bar input[type=search]').change(function () {

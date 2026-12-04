@@ -102,6 +102,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The library search holds while games load (#258).** With text in the search box during a scan,
+  games that arrived afterwards showed up even when they did not match. Each new or renamed game is
+  now checked against the search text as it appears.
 - **PlayStation sign-in (#257).** The PlayStation sign-in window now presents itself as the Chrome it
   runs on, like the EA one, since Sony's servers can refuse the app's own browser with "Can't
   connect to the server".
