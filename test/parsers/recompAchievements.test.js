@@ -111,11 +111,12 @@ test('a list without install or unlock is no game, an unlock without install sti
   assert.equal(records[0].data.trustedInstalled, undefined);
 });
 
-test('a missing, damaged or foreign store and damaged lists are skipped, never thrown', (t) => {
+test('a missing, damaged or foreign store and damaged lists are skipped, never thrown', async (t) => {
   const launcher = makeLauncher(tempDir(t));
   launcher.install('supermarioworldrecomp', 'Super Mario World Recomp');
   launcher.list('supermarioworldrecomp', MARIO);
-  assert.deepEqual(recomp.scan(launcher.where), [], 'no store.json: the launcher has no achievements here');
+  assert.deepEqual(recomp.scan(launcher.where).map((r) => r.data.game), ['supermarioworldrecomp'], 'no store.json yet: the installed game, nothing unlocked');
+  assert.deepEqual(recomp.getAchievements(recomp.scan(launcher.where)[0].data), []);
 
   launcher.rawStore('{"unlocks": [ {"game": "supermar');
   assert.deepEqual(recomp.scan(launcher.where), []);
@@ -128,8 +129,9 @@ test('a missing, damaged or foreign store and damaged lists are skipped, never t
   launcher.list('nonumbers', memoryList('nonumbers', 'n64', [{ title: 'no id' }, 'junk']));
   launcher.install('nonumbers', 'No Numbers');
   const records = recomp.scan(launcher.where);
-  assert.deepEqual(records.map((r) => r.data.game), ['supermarioworldrecomp']);
+  assert.deepEqual(records.map((r) => r.data.game), ['supermarioworldrecomp', 'nonumbers'], 'an install whose list is unusable is a game without achievements');
   assert.deepEqual(recomp.getAchievements(records[0].data), [{ id: '2', achieved: true, earned_time: 1764000000 }]);
+  assert.equal((await recomp.getGameData(records[1].data)).achievement.total, 0);
 });
 
 test('a recomp an Xbox 360 reader already reads from its own files is not listed twice', (t) => {

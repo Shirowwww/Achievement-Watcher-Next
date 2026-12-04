@@ -206,12 +206,33 @@ function knownGames(dataDir, store) {
 
 const appidOf = (game) => `${TYPE}-${game.toLowerCase()}`;
 
+function gameRecord(dataDir, game, install, consoleName) {
+  return {
+    appid: appidOf(game),
+    source: SOURCE,
+    data: {
+      type: TYPE,
+      dataDir,
+      game,
+      name: install.name || game,
+      console: consoleName,
+      installRoot: install.root,
+      gameDir: install.root,
+      ...(install.root ? { trustedInstalled: true } : {}),
+    },
+  };
+}
+
+const NO_STORE = { unlocks: [], native: {}, alias: {}, mine: {} };
+
 /*
-  One record per game with a list of titles, installed here or with an unlock saved: a list the
-  launcher cached for a game since removed, and never played, is no game of the library.
+  One record per game with a list of titles, installed here or with an unlock saved, and one per
+  install no list covers yet: a list the launcher cached for a game since removed, and never
+  played, is no game of the library, an installed port is one even with no achievements.
 */
 function gamesIn(dataDir) {
-  const store = readStore(dataDir);
+  // No store yet is no unlock; a store that cannot be read is not, or the Watchdog's baseline empties.
+  const store = readStore(dataDir) || (fs.existsSync(storeFile(dataDir)) ? null : NO_STORE);
   if (!store) return [];
   const installed = recompLauncher.installedIn(dataDir);
   const records = [];
@@ -220,31 +241,25 @@ function gamesIn(dataDir) {
     if (effectiveEntries(list, store.native[game]).length === 0) continue;
     const install = installOf(game, installed, store.alias);
     if (!install.root && localUnlocks(store, game).size === 0) continue;
-    const consoleCode = text(list && list.console).toLowerCase();
-    records.push({
-      appid: appidOf(game),
-      source: SOURCE,
-      data: {
-        type: TYPE,
-        dataDir,
-        game,
-        name: install.name || game,
-        console: CONSOLES[consoleCode] || '',
-        installRoot: install.root,
-        gameDir: install.root,
-        ...(install.root ? { trustedInstalled: true } : {}),
-      },
-    });
+    records.push(gameRecord(dataDir, game, install, CONSOLES[text(list && list.console).toLowerCase()] || ''));
+  }
+  // An install a listed game already stands for (one game of several, a copy the player added) is not another.
+  const listedRoots = new Set(records.filter((record) => record.data.installRoot).map((record) => pathKey(record.data.installRoot)));
+  for (const game of Object.keys(installed)) {
+    if (safeId(game) !== game || records.some((record) => record.data.game === game)) continue;
+    const install = installOf(game, installed, store.alias);
+    if (!install.root || listedRoots.has(pathKey(install.root))) continue;
+    records.push(gameRecord(dataDir, game, install, ''));
+    listedRoots.add(pathKey(install.root));
   }
   return records;
 }
 
-// Every game with Recomp Achievements in the launcher's data folders, one record per appid.
+// Every game RecompLauncher installed or has achievements for, in its data folders, one record per appid.
 function scan(where) {
   const seen = new Set();
   const records = [];
   for (const dataDir of recompLauncher.dataFolders(where)) {
-    if (!fs.existsSync(storeFile(dataDir))) continue;
     try {
       for (const record of gamesIn(dataDir)) {
         if (seen.has(record.appid)) continue;
@@ -297,6 +312,10 @@ async function getGameData(data) {
   const info = isObject(data) ? data : {};
   const store = info.dataDir ? readStore(info.dataDir) : null;
   const entries = effectiveEntries(readList(info.dataDir || '', info.game), store ? store.native[info.game] : null);
+  // An installed port without a list shows as a game with no achievements, not as a broken one.
+  if (entries.length === 0 && info.installRoot) {
+    return { name: info.name || info.game, appid: appidOf(String(info.game || '')), console: info.console || '', img: { header: '', icon: '' }, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
+  }
   if (entries.length === 0) throw new Error(`RecompLauncher: no achievement list for '${info.game}'`);
   const list = entries.map((entry) => ({ name: String(entry.id), displayName: entry.title, description: entry.description, hidden: 0, icon: '', icongray: '' }));
   return {

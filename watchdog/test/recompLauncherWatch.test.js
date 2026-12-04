@@ -157,6 +157,24 @@ test('the achievements folder is followed until the launcher creates it with its
   }
 });
 
+test('an install with no list is a game of its own, and an unlock saved before its list waits for it', async () => {
+  const launcher = useLauncher('nolist');
+  const root = launcher.install('supermarioworldrecomp', 'Super Mario World Recomp');
+  fs.rmSync(path.join(root, 'recomplauncher.json'));
+  const ctx = context();
+  watcher.stop();
+  seedBaselines(launcher.dataDir, {});
+  assert.deepEqual(discover(launcher.dataDir, {}).map((record) => record.appid), ['recomplauncher-supermarioworldrecomp']);
+
+  launcher.store.unlocks.push(unlock('supermarioworldrecomp', 2, 1764000500));
+  launcher.saveStore();
+  await handleChange(launcher.dataDir, ctx);
+  assert.equal(ctx.sent.length, 0, 'nothing to name it with yet');
+  launcher.list('supermarioworldrecomp', MARIO);
+  await handleChange(launcher.dataDir, ctx);
+  assert.deepEqual(ctx.sent.map((payload) => payload.achievementDisplayName), ['Castle Crasher']);
+});
+
 test('the source switched off watches nothing', async () => {
   const launcher = useLauncher('off');
   launcher.install('supermarioworldrecomp', 'Super Mario World Recomp');

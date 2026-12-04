@@ -105,6 +105,8 @@ async function announce(record, fresh, ctx) {
     debug.warn(`[recomplauncher] cannot read the achievement list of ${record.appid}: ${err}`);
     return false;
   }
+  // An installed port with no list yet: its unlocks wait for the list to be named.
+  if (schema.achievement.list.length === 0) return false;
   const byId = new Map(schema.achievement.list.map((entry) => [String(entry.name), entry]));
   let delay = 0;
   for (const [id, time] of fresh) {

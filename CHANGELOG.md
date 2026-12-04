@@ -95,6 +95,13 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Every port RecompLauncher installed is found.** Only ports shipping a recomplauncher.json
+  were found, so most of a library such as Bloodborne PC, GR2port or ICO PC was missing, and adding
+  the launcher's folder by hand showed them as unrecognised games with an orange health dot. AW
+  Next now takes each install from the launcher's own list, whatever the console, under its name,
+  timed by the program the launcher records. A port whose trophies AW Next reads keeps that source;
+  one with no achievements anywhere shows as a game without achievements, under the recompiled
+  ports platform. Adding the folder by hand no longer lists anything twice.
 - **Notification popups no longer show an empty icon square, and appear sooner.** When an achievement
   icon could not be downloaded in time, for instance on a game just released whose pictures are not
   on Steam's servers yet, the in-game popup drew a blank box, and it waited up to 4 seconds for the

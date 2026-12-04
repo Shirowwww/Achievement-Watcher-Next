@@ -228,7 +228,8 @@ by `quiver.js`; `util/portLaunchers.js` gives every console reader and the Watch
 RecompLauncher and Quiver installed, and the program each runs), RecompLauncher's own achievements
 (`recompAchievements.js`: the unlocks of its data folder's `achievements/store.json` and the lists it
 caches beside it, read only and offline; a recomp a console reader above reads from its own files keeps
-that reader), XLiveLessNess (Games for Windows LIVE) and FINAL FANTASY VII (2013). Some platforms have both a legacy mapped-save parser and
+that reader, and an install its `library.json` records with no list at all shows as a game without
+achievements), XLiveLessNess (Games for Windows LIVE) and FINAL FANTASY VII (2013). Some platforms have both a legacy mapped-save parser and
 a newer official or local one.
 
 ## Important components

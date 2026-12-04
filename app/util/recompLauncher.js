@@ -9,7 +9,8 @@
   node, so the Watchdog can load it through sharedAppModule.
 
   Layout, from the launcher's docs/FAQ.md and src-tauri/src/library.rs:
-  - its data folder holds library.json: { installed: { <id>: { path, exe, ... } }, settings: { library_dir, library_dirs } }
+  - its data folder holds library.json: { installed: { <id>: { path, name, exe, files, ... } }, settings: { library_dir, library_dirs } }
+  - exe is relative to the install and may be null; many releases ship no recomplauncher.json at all
   - games default to C:\Recomp Library (~/Games/Recomp Library on Linux), one folder per game
   - the manifest's start.program lists programs inside the release, tried in order
   - a port that builds its game from the player's dump (AstroHybrid) starts a launcher program and
@@ -26,11 +27,13 @@ const LIBRARY_FILE = 'library.json';
 const MANIFEST = 'recomplauncher.json';
 const DATA_DIR = 'recompdata';
 const MAX_JSON_BYTES = 8 * 1024 * 1024;
+// library.json lists every file of every install: six ports already weigh 1.5 MB.
+const MAX_LIBRARY_BYTES = 64 * 1024 * 1024;
 const MAX_INSTALLS = 2000;
 
-function readJson(file) {
+function readJson(file, maxBytes = MAX_JSON_BYTES) {
   try {
-    if (fs.statSync(file).size > MAX_JSON_BYTES) return null;
+    if (fs.statSync(file).size > maxBytes) return null;
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
     return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
@@ -46,6 +49,16 @@ const isFile = (file) => {
   }
 };
 
+const isFolder = (dir) => {
+  try {
+    return fs.statSync(dir).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+
 // The folders its library.json can be in, the launcher's data folder on each system.
 function dataFolders({ platform = process.platform, env = process.env, home = os.homedir() } = {}) {
   if (platform === 'win32') return env.APPDATA ? [path.join(env.APPDATA, APP_ID)] : [];
@@ -59,6 +72,40 @@ function defaultLibrary({ platform = process.platform, env = process.env, home =
 
 const asText = (value) => (typeof value === 'string' && value.trim() ? value.trim() : '');
 
+// What AW uses of one library.json: its library folders and, per install, where it is, its name and program.
+function slimLibrary(parsed) {
+  const settings = isObject(parsed.settings) ? parsed.settings : {};
+  const libraryDirs = [settings.library_dir, ...(Array.isArray(settings.library_dirs) ? settings.library_dirs : [])].map(asText).filter(Boolean);
+  const installed = {};
+  for (const [id, game] of Object.entries(isObject(parsed.installed) ? parsed.installed : {}).slice(0, MAX_INSTALLS)) {
+    if (isObject(game) && asText(game.path)) installed[id] = { id, path: asText(game.path), name: asText(game.name), exe: asText(game.exe) };
+  }
+  return { libraryDirs, installed };
+}
+
+// Parsed again only when the file changes: the playtime seed asks once per game of every scan.
+const parsedLibraries = new Map();
+
+function libraryIn(folder) {
+  const file = path.join(folder, LIBRARY_FILE);
+  let stamp;
+  try {
+    const stat = fs.statSync(file);
+    stamp = `${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}`;
+  } catch {
+    parsedLibraries.delete(file);
+    return null;
+  }
+  const cached = parsedLibraries.get(file);
+  if (cached && cached.stamp === stamp) return cached.library;
+  const parsed = readJson(file, MAX_LIBRARY_BYTES);
+  const library = parsed ? slimLibrary(parsed) : null;
+  parsedLibraries.set(file, { stamp, library });
+  return library;
+}
+
+const folderKey = (dir, platform = process.platform) => (platform === 'win32' ? path.resolve(dir).toLowerCase() : path.resolve(dir));
+
 // A game folder holds its manifest at the top.
 const isInstall = (dir) => isFile(path.join(dir, MANIFEST));
 
@@ -71,29 +118,37 @@ function foldersOf(dir) {
 }
 
 /*
-  Every game folder RecompLauncher installed: the ones its library.json records, and those sitting
-  in its library folders (the recorded ones, the default one) that a lost or old record misses.
+  Every game folder RecompLauncher installed: the ones its library.json records, manifest or not,
+  and those with a manifest in its library folders that a lost or old record misses.
 */
 function installFolders(where = {}) {
   const found = new Set();
-  const libraries = new Set([defaultLibrary(where)]);
+  const libraryDirs = new Set([defaultLibrary(where)]);
   for (const folder of dataFolders(where)) {
-    const library = readJson(path.join(folder, LIBRARY_FILE));
+    const library = libraryIn(folder);
     if (!library) continue;
-    const settings = library.settings && typeof library.settings === 'object' ? library.settings : {};
-    for (const dir of [settings.library_dir, ...(Array.isArray(settings.library_dirs) ? settings.library_dirs : [])]) if (asText(dir)) libraries.add(asText(dir));
-    const installed = library.installed && typeof library.installed === 'object' ? Object.values(library.installed) : [];
-    for (const game of installed.slice(0, MAX_INSTALLS)) if (game && asText(game.path) && isInstall(game.path)) found.add(path.resolve(game.path));
+    for (const dir of library.libraryDirs) libraryDirs.add(dir);
+    for (const game of Object.values(library.installed)) if (isFolder(game.path)) found.add(path.resolve(game.path));
   }
-  for (const library of libraries) for (const dir of foldersOf(library)) if (isInstall(dir)) found.add(path.resolve(dir));
+  for (const library of libraryDirs) for (const dir of foldersOf(library)) if (isInstall(dir)) found.add(path.resolve(dir));
   return [...found];
 }
 
-// { <id>: { path, name, ... } } of one data folder's library.json, {} when it has none.
+// { <id>: { id, path, name, exe } } of one data folder's library.json, {} when it has none.
 function installedIn(folder) {
-  const library = readJson(path.join(folder, LIBRARY_FILE));
-  const installed = library && library.installed;
-  return installed && typeof installed === 'object' && !Array.isArray(installed) ? installed : {};
+  const library = libraryIn(folder);
+  return library ? library.installed : {};
+}
+
+// The library.json record of the install in `root`, null when the launcher records none there.
+function recordAt(root, where = {}) {
+  const key = folderKey(root, where.platform);
+  for (const folder of dataFolders(where)) {
+    const library = libraryIn(folder);
+    const game = library && Object.values(library.installed).find((entry) => folderKey(entry.path, where.platform) === key);
+    if (game) return game;
+  }
+  return null;
 }
 
 function manifestOf(root) {
@@ -113,10 +168,21 @@ function insideInstall(root, value) {
 }
 
 /*
-  The program whose process is the game, or '' when the manifest names none that is there: the
-  built game of prepare.done when the start program only launches it, else the first start program.
+  The program whose process is the game, or '' when none is there: the manifest's first (the built
+  game of prepare.done when the start program only launches it, else the first start program), since
+  the exe library.json records can be a builder (HeyListen records HeyListenBuilder.exe).
 */
-function gameProgram(root) {
+function gameProgram(root, where = {}) {
+  return manifestProgram(root) || recordedProgram(root, where);
+}
+
+function recordedProgram(root, where) {
+  const game = recordAt(root, where);
+  const exe = game && game.exe ? insideInstall(root, game.exe) : '';
+  return exe && isFile(exe) ? exe : '';
+}
+
+function manifestProgram(root) {
   const manifest = manifestOf(root);
   if (!manifest) return '';
   const starts = programList(manifest.start && manifest.start.program).map((name) => insideInstall(root, name)).filter(Boolean);
@@ -126,4 +192,4 @@ function gameProgram(root) {
   return built || starts.find(isFile) || '';
 }
 
-module.exports = { installFolders, gameProgram, dataFolders, defaultLibrary, installedIn, manifestOf, isInstall, MANIFEST };
+module.exports = { installFolders, gameProgram, dataFolders, defaultLibrary, installedIn, recordAt, manifestOf, isInstall, MANIFEST };
