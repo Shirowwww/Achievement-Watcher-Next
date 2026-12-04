@@ -132,13 +132,12 @@ test('watchdog rarity conversion handles blanks', () => {
 test('watchdog distinguishes a verified empty schema from a total network outage', async () => {
   const realFetch = global.fetch;
   try {
-    let calls = 0;
-    global.fetch = async () => {
-      calls += 1;
-      return { ok: true, json: async () => ({ response: {} }) };
+    // Empty official answer, the fallbacks also empty or silent: still the verdict "none" (#256).
+    global.fetch = async (url) => {
+      if (String(url).includes('GetGameAchievements')) return { ok: true, json: async () => ({ response: {} }) };
+      throw new Error('fallback host unreachable');
     };
     assert.deepEqual(await steam._internal.getAchievementsKeyless('391540', 'english'), []);
-    assert.equal(calls, 1, 'a verified empty official response must not fall through');
 
     global.fetch = async () => {
       throw new Error('offline');
@@ -167,6 +166,42 @@ test('watchdog falls back to the legacy SteamCommunity rows when no source has a
     assert.equal(achievements.length, 1);
     assert.equal(achievements[0].displayName, 'Community Only');
     assert.equal(achievements[0].description, 'Recovered text.');
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+// #256: an official answer with no achievements must not stop the chain, and an unreadable one is no verdict.
+function fakeSteam({ official, hunters }) {
+  return async (url) => {
+    if (String(url).includes('GetGameAchievements')) return official;
+    if (String(url).includes('steamhunters.com/api/apps')) return hunters;
+    return { ok: false, status: 404, text: async () => '' };
+  };
+}
+const json = (body) => ({ ok: true, status: 200, json: async () => body });
+
+test('watchdog: an empty official answer defers to SteamHunters when it lists achievements', async () => {
+  const realFetch = global.fetch;
+  global.fetch = fakeSteam({ official: json({ response: {} }), hunters: json([{ apiName: 'ACH_1', name: 'First', description: 'd' }]) });
+  try {
+    const achievements = await steam._internal.getAchievementsKeyless('2272360', 'english');
+    assert.deepEqual(achievements.map((a) => a.name), ['ACH_1']);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+test('watchdog: empty everywhere is a verdict, but an unreadable official answer is not', async () => {
+  const realFetch = global.fetch;
+  try {
+    global.fetch = fakeSteam({ official: json({ response: {} }), hunters: json([]) });
+    assert.deepEqual(await steam._internal.getAchievementsKeyless('2272360', 'english'), []);
+
+    global.fetch = fakeSteam({ official: json({ unexpected: true }), hunters: { ok: false, status: 500 } });
+    assert.equal(await steam._internal.getAchievementsKeyless('2272360', 'english'), null);
+    global.fetch = fakeSteam({ official: { ok: false, status: 503 }, hunters: { ok: false, status: 500 } });
+    assert.equal(await steam._internal.getAchievementsKeyless('2272360', 'english'), null);
   } finally {
     global.fetch = realFetch;
   }

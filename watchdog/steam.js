@@ -81,7 +81,10 @@ module.exports.loadSteamData = async (appID, lang, binary = null) => {
   Re-checks the file the library reads too and grows `list`, the one being notified from. Steam appids
   only: the library also caches an Epic exclusive's schema here, under its Epic id.
 */
-module.exports.recheckForUnknownUnlocks = async (appID, lang, list, { fetchSchema = getOfficialSchemaKeyless } = {}) => {
+// Title-named rows from the old community page would be appended next to the real apiNames, so the recheck skips them.
+const recheckSchema = (appID, lang) => getAchievementsKeyless(appID, lang, { degraded: false });
+
+module.exports.recheckForUnknownUnlocks = async (appID, lang, list, { fetchSchema = recheckSchema } = {}) => {
   const id = String(appID || '');
   if (!/^[0-9]{1,10}$/.test(id) || !steamLang.some((language) => language.api === lang)) return 0;
   return achievementListRecheck.recheckCachedList({
@@ -103,7 +106,8 @@ async function getOfficialSchemaKeyless(appID, lang) {
   try {
     const url = `https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=${appID}&language=${lang}`;
     const json = await fetchJson(url, { signal: AbortSignal.timeout(STEAM_KEYLESS_TIMEOUT_MS) });
-    return steamSchemaFetch.mapOfficialAchievements(json && json.response, appID);
+    if (!json || typeof json.response !== 'object' || json.response === null) return null;
+    return steamSchemaFetch.mapOfficialAchievements(json.response, appID);
   } catch (err) {
     debug.warn(`[watchdog] keyless GetGameAchievements failed for ${appID}: ${err.code || err.message || err}`);
     return null;
@@ -175,13 +179,15 @@ function rememberApiNameIndex(appID, achievements) {
   }
 }
 
-async function getAchievementsKeyless(appID, lang) {
+async function getAchievementsKeyless(appID, lang, { degraded = true } = {}) {
   const official = await getOfficialSchemaKeyless(appID, lang);
-  if (official !== null) {
-    // [] is a valid "zero achievements" answer, null means failure; only index a non-empty list.
-    if (official.length) rememberApiNameIndex(appID, official);
+  if (official !== null && official.length) {
+    rememberApiNameIndex(appID, official);
     return official;
   }
+  // [] is a valid "zero achievements" answer, null means failure. An empty answer still lets the
+  // community page and SteamHunters speak: they list a new game before the endpoint does (#256).
+  const officialEmpty = official !== null;
   // The community page carries the same schema from another host, localized, with real apiNames.
   const rows = await getSteamCommunityRows(appID, lang);
   if (steamSchemaFetch.rowsCarryApiNames(rows)) {
@@ -202,12 +208,12 @@ async function getAchievementsKeyless(appID, lang) {
     rememberApiNameIndex(appID, merged);
     return merged;
   }
-  if (rows) {
-    const degraded = steamSchemaFetch.mapSteamCommunityRows(rows);
+  if (rows && degraded) {
+    const titled = steamSchemaFetch.mapSteamCommunityRows(rows);
     const apiNames = loadApiNameIndex(appID);
-    return apiNames ? steamSchemaFetch.applyApiNameIndex(degraded, apiNames) : degraded;
+    return apiNames ? steamSchemaFetch.applyApiNameIndex(titled, apiNames) : titled;
   }
-  return null;
+  return officialEmpty ? [] : null;
 }
 
 // Resolve the store name/icon used by the playtime monitor and notifications. appdetails JSON is

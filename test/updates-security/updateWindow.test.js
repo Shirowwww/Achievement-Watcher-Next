@@ -198,9 +198,30 @@ test('numbers follow the app language', () => {
 test('an offer can turn on automatic installs, a portable copy cannot', () => {
   const strings = { ...STRINGS, autoInstall: 'Install future updates automatically' };
   const view = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: false });
-  assert.deepEqual(view.autoOption, { label: 'Install future updates automatically' });
+  assert.deepEqual(view.autoOption, { label: 'Install future updates automatically', checked: false });
   const portable = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: true });
   assert.equal(portable.autoOption, null);
   let status = updateStatus.reduce(updateStatus.initialState(), { type: 'download-started', version: '3.12.0' });
   assert.equal(buildUpdateWindowView({ status, offer: OFFER, strings, portable: false }).autoOption, undefined);
+});
+
+test('the box shows the setting as it is: ticked when automatic installs are on (#255)', () => {
+  // With the option on, an offer only reaches this window after an automatic install failed; an
+  // empty box there read as the setting having been switched off.
+  const strings = { ...STRINGS, autoInstall: 'Install future updates automatically' };
+  const on = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: false, autoInstall: true });
+  assert.equal(on.autoOption.checked, true);
+  const off = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: false, autoInstall: false });
+  assert.equal(off.autoOption.checked, false);
+
+  // The window ticks it as the option appears, keeps the user's change on redraws, and "Update now"
+  // answers with the box as it stands: ticked turns the setting on, cleared turns it off.
+  const appRoot = path.join(__dirname, '..', '..', 'app');
+  const page = fs.readFileSync(path.join(appRoot, 'view', 'update.js'), 'utf8');
+  assert.match(page, /if \(appearing\) byId\('auto-check'\)\.checked = option\.checked === true;/);
+  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  assert.match(init, /buildUpdateWindowView\(\{[^}]*autoInstall \}\)/);
+  assert.match(init, /case 'install':\s*case 'install-auto':\s*if \(settleUpdatePrompt\('install'\)\) setAutoInstall\(id === 'install-auto'\);/);
+  const settings = fs.readFileSync(path.join(appRoot, 'ui', 'settings.js'), 'utf8');
+  assert.match(settings, /ipcRenderer\.on\('auto-update-changed', \(event, on\) => \{/);
 });

@@ -56,7 +56,7 @@ test('a refusal is reported as unknown, never as an empty achievement list', () 
   assert.match(body, /let refused = false;/, 'the chain must remember that a host refused');
   assert.match(body, /if \(refused\) return \{ achievements: \[\], source: 'none', networkError: true \};/);
   assert.ok(
-    body.indexOf('if (refused)') < body.lastIndexOf("return { achievements: [], source: 'none' };"),
+    body.indexOf('if (refused)') < body.lastIndexOf("source: officialEmpty ? 'official' : 'none' }"),
     'the refusal check must come before the plain "no achievements" answer'
   );
 });

@@ -556,16 +556,40 @@ module.exports.saveGameToCache = async (cfg) => {
 };
 
 // A cached schema with a resolved name but an empty achievement list is ambiguous: genuinely none
-// (UNDERTALE), or a fetch that reached the store page but not the schema. Re-checked once per window.
-const EMPTY_SCHEMA_RECHECK_MS = 7 * 24 * 60 * 60 * 1000;
+// (UNDERTALE), a fetch that reached the store page but not the schema, or a game added before its
+// release (#256). The verdict is re-checked often while young and backs off as it ages, so a game
+// with none costs a handful of requests a month, not one per scan.
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const EMPTY_RECHECK_TIERS = [
+  { until: 7 * DAY_MS, every: 12 * HOUR_MS },
+  { until: 30 * DAY_MS, every: 2 * DAY_MS },
+];
+const EMPTY_RECHECK_OLD_MS = 7 * DAY_MS;
+// A verdict stamped before emptySince existed has no known age: ask again after a day, then it has one.
+const EMPTY_RECHECK_UNDATED_MS = DAY_MS;
+
+function emptyRecheckInterval(cached, now) {
+  const since = Number(cached.emptySince);
+  if (!(since > 0)) return EMPTY_RECHECK_UNDATED_MS;
+  const age = Math.max(0, now - since);
+  const tier = EMPTY_RECHECK_TIERS.find((t) => age < t.until);
+  return tier ? tier.every : EMPTY_RECHECK_OLD_MS;
+}
 
 module.exports.isStaleEmptySchema = (cached, now = Date.now()) => {
   if (!cached || !cached.name) return false;
   const list = cached.achievement && cached.achievement.list;
   if (!Array.isArray(list) || list.length > 0) return false;
   const at = Number(cached.emptyCheckedAt);
-  return !(Number.isFinite(at) && at > 0 && now - at < EMPTY_SCHEMA_RECHECK_MS);
+  return !(Number.isFinite(at) && at > 0 && at <= now && now - at < emptyRecheckInterval(cached, now));
 };
+
+// emptySince keeps the first time the list was seen empty: it sets how long the verdict has stood.
+function stampEmptyVerdict(record, now = Date.now()) {
+  record.emptyCheckedAt = now;
+  if (!(Number(record.emptySince) > 0)) record.emptySince = now;
+}
 
 // Cache definitive Steam misses briefly; never cache a network outage.
 const NEGATIVE_CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000;
@@ -761,7 +785,7 @@ module.exports.getGameData = async (cfg) => {
       // Verified: this game really has no achievements. Keep the entry we already had - its
       // artwork may have been resolved over several runs - and stamp the check onto it.
       result = staleEmpty;
-      result.emptyCheckedAt = Date.now();
+      stampEmptyVerdict(result);
       needSaving = true;
     }
 
@@ -772,10 +796,12 @@ module.exports.getGameData = async (cfg) => {
     const triedRecently = !cfg.forceRecheck && (cfg.disableAutoRefresh || (result && result.descBackfilledAt && Date.now() - result.descBackfilledAt < DESC_RECHECK_MS));
     if ((!fastStart || cfg.forceRecheck) && result && result.achievement && Array.isArray(result.achievement.list) && !triedRecently) {
       let recheckSucceeded = false;
+      let attemptedDirect = false;
       try {
         const freshResult = await getSchemaAchievements(cfg);
         const fresh = Array.isArray(freshResult) ? freshResult : freshResult.achievements || [];
         recheckSucceeded = !(freshResult && freshResult.networkError === true);
+        attemptedDirect = !!(freshResult && freshResult.attempted === true);
         const { addedCount, removedCount } = module.exports.reconcileAchievementList(result.achievement.list, fresh);
         if (addedCount) {
           result.achievement.total = result.achievement.list.length;
@@ -785,6 +811,12 @@ module.exports.getGameData = async (cfg) => {
       } catch (err) {
         debug.log(`Could not refresh schema descriptions [${cfg.appID}]: ${err.code ? `${err.code} - ${err.message}` : err}`);
       }
+      // A failed direct request still counts as the periodic attempt (no retry every scan), but only
+      // an answer is a verdict: nothing below may stamp "none" or clear a list on a failure.
+      if (attemptedDirect && !recheckSucceeded) {
+        result.descBackfilledAt = Date.now();
+        needSaving = true;
+      }
       if (recheckSucceeded) {
         result.descBackfilledAt = Date.now();
         /*
@@ -793,8 +825,11 @@ module.exports.getGameData = async (cfg) => {
           reported as having none rather than as a schema AW failed to read - and clearing it again
           keeps a game that gained achievements in an update from staying marked empty for a week.
         */
-        if (result.achievement.list.length === 0) result.emptyCheckedAt = Date.now();
-        else delete result.emptyCheckedAt;
+        if (result.achievement.list.length === 0) stampEmptyVerdict(result);
+        else {
+          delete result.emptyCheckedAt;
+          delete result.emptySince;
+        }
         needSaving = true;
       }
     }
@@ -1447,16 +1482,20 @@ async function getSteamDataFromSRV(appID, lang) {
 // the legacy GetSchemaForGame (which always blanks them). Mapped to the same achievement-list shape
 // so it's a drop-in replacement for every caller below.
 async function getGameAchievementsFromWebAPI(cfg) {
-  if (directSchemaCircuit.unavailable()) return [];
+  // A failed or unreadable answer is "no verdict", never an empty list: callers stamp an empty list
+  // as "Steam publishes none".
+  const noVerdict = { achievements: [], networkError: true, attempted: true };
+  if (directSchemaCircuit.unavailable()) return noVerdict;
   try {
     const url = `https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=${cfg.appID}&language=${cfg.lang}`;
     const data = await request.getJson(url);
     directSchemaCircuit.recordSuccess();
-    return steamSchemaFetch.mapOfficialAchievements(data && data.response, cfg.appID);
+    if (!data || typeof data.response !== 'object' || data.response === null) return noVerdict;
+    return steamSchemaFetch.mapOfficialAchievements(data.response, cfg.appID);
   } catch (err) {
     debug.log(`[${cfg.appID}] keyless GetGameAchievements failed (${err.code || err.message || err})`);
     if (directSchemaCircuit.recordFailure(err)) debug.log('[steam] the schema endpoint is unreachable; not asked again this cooldown');
-    return []; // keep the game visible; the local-schema backfill can still fill the list
+    return noVerdict;
   }
 }
 

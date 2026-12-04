@@ -61,10 +61,13 @@
 
   const autoChecked = () => !byId('auto-option').hidden && byId('auto-check').checked;
 
-  // A redraw keeps the box as ticked; a view without the option hides it.
+  // The box starts as the setting is; a redraw then keeps what the user made of it.
   function renderAutoOption(option) {
+    const appearing = Boolean(option) && byId('auto-option').hidden;
     byId('auto-option').hidden = !option;
-    if (option) byId('auto-label').textContent = option.label;
+    if (!option) return;
+    byId('auto-label').textContent = option.label;
+    if (appearing) byId('auto-check').checked = option.checked === true;
   }
 
   function renderActions(actions) {

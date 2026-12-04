@@ -123,6 +123,9 @@ async function recheckCachedList({ filePath, list, fetchSchema, log = () => {}, 
     reconcileAchievementList(latest.achievement.list, fresh);
     latest.achievement.total = latest.achievement.list.length;
     latest.unknownCheckedAt = now;
+    // The list is no longer empty, so the "publishes none" verdict (steam.js) no longer holds.
+    delete latest.emptyCheckedAt;
+    delete latest.emptySince;
     try {
       fs.writeFileSync(filePath, JSON.stringify(latest, null, 2));
     } catch (err) {

@@ -61,6 +61,25 @@ test('a DLC unlock the cached list lacks is added to the list and to the cache',
   );
 });
 
+test('a game cached empty before its release (#256) gets its list on the first unlock, and loses the "none" verdict', async () => {
+  writeCache('2272360');
+  const record = readCache('2272360');
+  record.achievement = { total: 0, list: [] };
+  record.emptyCheckedAt = Date.now() - 2 * 24 * 60 * 60 * 1000;
+  record.emptySince = record.emptyCheckedAt;
+  fs.writeFileSync(path.join(SCHEMA_DIR, '2272360.db'), JSON.stringify(record));
+
+  const live = [];
+  const release = Array.from({ length: 43 }, (_, i) => ({ ...BASE, name: `ACH_${i + 1}`, archived: false }));
+  assert.equal(await steam.recheckForUnknownUnlocks('2272360', 'english', live, { fetchSchema: async () => release }), 43);
+  assert.equal(live.length, 43);
+  const cached = readCache('2272360');
+  assert.equal(cached.achievement.list.length, 43);
+  assert.equal(cached.achievement.total, 43);
+  assert.equal(cached.emptyCheckedAt, undefined);
+  assert.equal(cached.emptySince, undefined);
+});
+
 test('no answer from Steam leaves the cache untouched and unstamped', async () => {
   writeCache('630');
   const live = [{ ...BASE }];
@@ -92,4 +111,28 @@ test('the Watchdog re-checks the list before the index the unlock loop reads, un
   assert.ok(recheckAt !== -1 && rebuildAt > recheckAt && loopAt > rebuildAt);
   const gate = src.slice(src.lastIndexOf('\n', src.lastIndexOf('newUnknownUnlocks(', recheckAt)), recheckAt);
   assert.match(gate, /disableAutoRefresh/);
+});
+
+test('during an outage the default recheck adds no title-named rows from the old community page', async () => {
+  writeCache('630');
+  const live = [{ ...BASE }];
+  const realFetch = global.fetch;
+  global.fetch = async (url) => {
+    if (!String(url).includes('steamcommunity.com')) throw new Error('api unavailable');
+    return {
+      ok: true,
+      text: async () => `
+        <div class="achieveRow">
+          <div class="achieveImgHolder"><img src="https://cdn.example/base.jpg" /></div>
+          <div class="achieveTxt"><h3>Base</h3><h5>Base game</h5></div>
+        </div>`,
+    };
+  };
+  try {
+    assert.equal(await steam.recheckForUnknownUnlocks('630', 'english', live), 0);
+  } finally {
+    global.fetch = realFetch;
+  }
+  assert.deepEqual(live.map((a) => a.name), ['BASE_1']);
+  assert.deepEqual(readCache('630').achievement.list.map((a) => a.name), ['BASE_1']);
 });

@@ -58,6 +58,20 @@ async function busHasNotificationService(run = execFile) {
 function createDesktopNotifier({ Notification, onClick = () => {}, log = () => {}, platform = process.platform, hasService = busHasNotificationService, now = Date.now }) {
   // Kept referenced until closed: a garbage-collected Notification loses its click handler.
   const live = new Set();
+  // The notification shown under each key: one subject, one notification (#255).
+  const byKey = new Map();
+
+  function dismiss(key) {
+    const previous = byKey.get(key);
+    byKey.delete(key);
+    if (!previous) return;
+    live.delete(previous);
+    try {
+      previous.close();
+    } catch (err) {
+      log(`[notify] could not withdraw the previous notification: ${err.message || err}`);
+    }
+  }
   let known = platform !== 'linux';
   let checkedAt = null;
   let pending = null;
@@ -84,10 +98,15 @@ function createDesktopNotifier({ Notification, onClick = () => {}, log = () => {
     return serviceUp();
   }
 
-  function display(options, click) {
+  function display(options, click, key = '') {
+    if (key) dismiss(key);
     const notification = new Notification(options);
     live.add(notification);
-    const release = () => live.delete(notification);
+    if (key) byKey.set(key, notification);
+    const release = () => {
+      live.delete(notification);
+      if (key && byKey.get(key) === notification) byKey.delete(key);
+    };
     notification.on('close', release);
     notification.on('click', () => {
       release();
@@ -138,12 +157,13 @@ function createDesktopNotifier({ Notification, onClick = () => {}, log = () => {
         notification.show();
       });
     },
-    // The app's own one-off messages; a click runs `click`.
-    async notify(options, click = () => {}) {
+    // The app's own messages; a click runs `click`. A `key` replaces what was shown under it.
+    async notify(options, click = () => {}, { key = '' } = {}) {
       if (!(await usable())) return false;
-      display(options, click);
+      display(options, click, key);
       return true;
     },
+    dismiss,
   };
 }
 

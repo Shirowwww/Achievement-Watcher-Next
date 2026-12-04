@@ -150,6 +150,6 @@ test('automatic updates download without asking, install silently and leave a no
   // The note is read once at start, before the window opens.
   assert.match(init, /const autoInstalled = await takeAutoInstallNote\(\);\s*if \(autoInstalled\.startHidden\) startupArgs\.hidden = true;/);
   assert.match(init, /if \(autoInstalled\.installed\) announceAutoInstall\(autoInstalled\.installed\);/);
-  // The update window's checkbox answers "install" and turns the option on.
-  assert.match(init, /case 'install-auto':\s*if \(settleUpdatePrompt\('install'\)\) enableAutoInstall\(\);/);
+  // The update window's checkbox answers "install" and sets the option the way it stands.
+  assert.match(init, /case 'install-auto':\s*if \(settleUpdatePrompt\('install'\)\) setAutoInstall\(id === 'install-auto'\);/);
 });

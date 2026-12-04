@@ -165,7 +165,7 @@ test('only a manual check opens the update window; the hourly one announces it',
   const ask = init.slice(init.indexOf('function askAboutUpdate('), init.indexOf('function announceUpdateOffer('));
   assert.match(ask, /if \(manual\) openUpdateWindow\(\);\s+else announceUpdateOffer\(offer\.version\);/);
   const announce = init.slice(init.indexOf('function announceUpdateOffer('), init.indexOf('function openReleasePage('));
-  assert.match(announce, /desktopNotifier\(\)\s+\.notify\(notice, openUpdateWindow\)/, 'a click on the notification opens the window');
+  assert.match(announce, /desktopNotifier\(\)\s+\.notify\(notice, openUpdateWindow, \{ key: UPDATE_OFFER_NOTICE \}\)/, 'a click on the notification opens the window');
   assert.match(init, /offerPortableUpdate\(offer, manual\)/, 'the portable offer follows the same rule');
 });
 

@@ -26,6 +26,8 @@ if (!linuxSession.adoptSteamDisplay()) {
 if (linuxSession.restartThroughXWayland()) process.exit(0);
 
 const path = require('path');
+// Before anything is started: every child, and what it starts in turn, inherits this folder.
+const leftInstallFolder = require('../util/workingFolder.js').leaveInstallFolder();
 const { app } = require('electron');
 // The GPU process does not see a DISPLAY set this late; without the switch it cannot present a frame.
 if (startedWithoutDisplay) app.commandLine.appendSwitch('display', process.env.DISPLAY);
@@ -209,19 +211,21 @@ async function postponeUpdate(version) {
   }
 }
 
-// The checkbox of the update window turns the Settings option on; an open Settings page follows.
-async function enableAutoInstall() {
+// The checkbox of the update window sets the Settings option; an open Settings page follows.
+async function setAutoInstall(on) {
   if (!configJS.general) configJS.general = {};
   const before = configJS.general.autoUpdate;
+  if (before === on) return;
+  const state = on ? 'on' : 'off';
   try {
-    configJS.general.autoUpdate = true;
+    configJS.general.autoUpdate = on;
     await settingsJS.save(configJS);
-    if (MainWin && !MainWin.isDestroyed()) MainWin.webContents.send('auto-update-enabled');
-    debug.log('[updater] automatic updates turned on from the update window');
+    if (MainWin && !MainWin.isDestroyed()) MainWin.webContents.send('auto-update-changed', on);
+    debug.log(`[updater] automatic updates turned ${state} from the update window`);
   } catch (err) {
-    // Unsaved, so not on: the next save of anything else must not write it after all.
+    // Unsaved, so unchanged: the next save of anything else must not write it after all.
     configJS.general.autoUpdate = before;
-    debug.log(`[updater] could not turn automatic updates on: ${err.message || err}`);
+    debug.log(`[updater] could not turn automatic updates ${state}: ${err.message || err}`);
   }
 }
 
@@ -422,7 +426,8 @@ function updateWindowStrings() {
 
 function currentUpdateWindowView() {
   const lang = (configJS && configJS.achievement && configJS.achievement.lang) || 'english';
-  return buildUpdateWindowView({ status: currentUpdateStatus, offer: updateOffer, strings: updateWindowStrings(), portable: isPortableBuild, lang });
+  const autoInstall = Boolean(configJS && configJS.general && configJS.general.autoUpdate === true);
+  return buildUpdateWindowView({ status: currentUpdateStatus, offer: updateOffer, strings: updateWindowStrings(), portable: isPortableBuild, lang, autoInstall });
 }
 
 function updateWindowInstance() {
@@ -462,11 +467,17 @@ function closeUpdateOffer() {
   if (updateWindow) updateWindow.close();
 }
 
+const UPDATE_OFFER_NOTICE = 'update-offer';
+
 // True when there was a question waiting for this answer.
 function settleUpdatePrompt(answer) {
   const resolve = pendingUpdateAnswer;
   pendingUpdateAnswer = null;
-  if (resolve) resolve(answer);
+  if (resolve) {
+    // An answered offer leaves no toast behind asking the question again.
+    if (cachedDesktopNotifier) cachedDesktopNotifier.dismiss(UPDATE_OFFER_NOTICE);
+    resolve(answer);
+  }
   return Boolean(resolve);
 }
 
@@ -501,8 +512,9 @@ function announceUpdateOffer(version) {
     timeoutType: 'never',
   };
   updateOfferAnnouncedAt = Date.now();
+  // A reminder replaces the earlier toast instead of stacking a copy of it in the notification centre.
   desktopNotifier()
-    .notify(notice, openUpdateWindow)
+    .notify(notice, openUpdateWindow, { key: UPDATE_OFFER_NOTICE })
     .then((shown) => {
       if (!shown) debug.log(`[updater] no desktop notification for ${version}: the title-bar chip still offers it`);
     })
@@ -525,14 +537,15 @@ function openReleasePage(version) {
 
 function onUpdateWindowAction(id) {
   switch (id) {
-    case 'install':
     case 'skip':
     case 'later':
     case 'closed':
       settleUpdatePrompt(id === 'closed' ? 'later' : id);
       break;
+    // The box starts as the setting is, so "Update now" with it clear turns the setting off.
+    case 'install':
     case 'install-auto':
-      if (settleUpdatePrompt('install')) enableAutoInstall();
+      if (settleUpdatePrompt('install')) setAutoInstall(id === 'install-auto');
       break;
     case 'release':
       if (!settleUpdatePrompt('release')) openReleasePage(currentUpdateStatus.version || (updateOffer && updateOffer.version));
@@ -844,6 +857,7 @@ function logStartupDiagnostics() {
     line('paths', `exe=${process.execPath}`);
     line('paths', `app=${app.getAppPath()}`);
     line('paths', `userData=${userData}`);
+    if (leftInstallFolder) line('paths', `working folder moved out of the install folder to ${leftInstallFolder}`);
     line('argv', JSON.stringify(process.argv.slice(1)));
     line('flags', `hidden=${process.argv.includes('--hidden')} safeMode=${safeMode} gpuDisabled=${!!(manifest.config['disable-gpu'] || userDisableGpu || safeMode)}`);
     const general = (configJS && configJS.general) || {};
@@ -1469,7 +1483,9 @@ async function getSchemaFromWebAPI(appid, lang) {
   } catch (err) {
     return null;
   }
-  return steamSchemaFetch.mapOfficialAchievements(json?.response, appid);
+  // No response object is an unreadable answer, not a game with zero achievements.
+  if (!json || typeof json.response !== 'object' || json.response === null) return null;
+  return steamSchemaFetch.mapOfficialAchievements(json.response, appid);
 }
 
 // SteamHunters' public JSON API: full achievement list (apiName/name/description/global rarity)
@@ -1619,10 +1635,13 @@ async function getAchievementsKeyless(appid, lang) {
   // which is what got cached and rendered as an empty tile (issue #55).
   let refused = false;
   const official = await getSchemaFromWebAPI(appid, lang);
-  if (Array.isArray(official)) {
+  if (Array.isArray(official) && official.length > 0) {
     rememberApiNameIndex(appid, official);
     return { achievements: official, source: 'official' };
   }
+  // Empty but answered: a game just released or just added may be listed by the community page
+  // before the official endpoint catches up (#256), so the fallbacks below still get asked.
+  const officialEmpty = Array.isArray(official);
   if (official && official.throttled === true) refused = true;
 
   if (steamTransportUnavailable()) return { achievements: [], source: 'none', networkError: true };
@@ -1667,7 +1686,9 @@ async function getAchievementsKeyless(appid, lang) {
   // networkError is the flag the whole chain already reads as "no verdict, keep the entry and try
   // again next scan"; a refusal deserves exactly that treatment.
   if (refused) return { achievements: [], source: 'none', networkError: true };
-  return { achievements: [], source: 'none' };
+  // The official endpoint answered with zero and nothing else knows better: that is the verdict, and
+  // not a reason to launch the browser scrape.
+  return { achievements: [], source: officialEmpty ? 'official' : 'none' };
 }
 
 /* One appid can be asked for the same thing several times at once (notification + library tile +
@@ -3282,8 +3303,8 @@ function launchWatchdog() {
   };
 
   try {
-    const child = spawn(process.execPath, ['watchdog.js'], {
-      cwd: wdDir,
+    const child = spawn(process.execPath, [path.join(wdDir, 'watchdog.js')], {
+      cwd: require('../util/workingFolder.js').workingFolderFor(wdDir),
       env,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'], // 'ipc' => process.send()/'message' in the child
@@ -6620,6 +6641,9 @@ function createNotificationWindow(data = {}) {
     }
     notif.webContents.send('show-notification', notificationPagePayload(data));
     notif.showInactive();
+    notificationArtwork.applyLateIcon(notif, data.iconPath, data.lateIcon).then((count) => {
+      if (count) debug.log(`[overlay-notif] the achievement icon arrived after the popup: ${count} picture(s) replaced`);
+    });
     // Windows grows a transparent window by a few pixels when it is created or shown past a screen
     // edge; reassert the exact box so the measured card stays on the edge.
     if (!lockedCustomBounds) notif.setBounds({ x, y, width: w, height: h }, false);
@@ -6783,7 +6807,8 @@ function enqueueNotification(data) {
 }
 
 function enqueueResolvedNotification(data) {
-  data = data || {};
+  // Last stop for every path: whatever came before, the card never gets an icon it cannot paint.
+  data = notificationArtwork.withIconFallback(data);
   if (data.test !== true && MainWin && isDuplicateNotification(data)) {
     debug.log('[overlay-notif] duplicate suppressed (app open): ' + (data.displayName || ''));
     // Suppressed because the identical popup is already on screen: the user is being told, so this
@@ -6802,7 +6827,7 @@ function enqueueResolvedNotification(data) {
 }
 function processNotificationQueue() {
   if (notifActive) return;
-  const data = notifQueue.shift();
+  const data = notificationArtwork.withArrivedIcon(notifQueue.shift());
   if (!data) return;
   notifActive = true;
   let win = null;
@@ -7241,8 +7266,7 @@ function resolvePrimaryNotificationIcon({ notificationType, iconPath, gameIconPa
 // the notification respects them. The icon is passed as a URL and resolved from the on-disk cache the
 // Watchdog already prefetched into; a short race guards against a slow/offline fetch hanging the
 // transient process (it would otherwise never reach window-all-closed and quit).
-// How long a notification popup waits for its artwork before it shows without it.
-const NOTIFICATION_ART_WAIT_MS = 4000;
+const notificationArtwork = require('./notificationArtwork.js');
 
 async function enqueueNotificationFromArgs(args) {
   let cfg = configJS;
@@ -7290,18 +7314,13 @@ async function enqueueNotificationFromArgs(args) {
   }
   reportNotificationOutcome(notifyId, 'accepted', true, preset);
 
-  // Every picture is optional: one that fails or is still downloading after the wait is left out,
-  // and the three are fetched together so a slow network delays the popup once, not three times.
-  const artwork = async (url) => {
-    if (!url) return '';
-    try {
-      const wait = new Promise((resolve) => setTimeout(() => resolve(''), NOTIFICATION_ART_WAIT_MS));
-      return (await Promise.race([fetchSteamIcon(String(url), args.appid), wait])) || '';
-    } catch {
-      return '';
-    }
-  };
-  const [iconPath, gameIconPath, imagePath] = await Promise.all([artwork(args.icon), artwork(args.gameIcon), artwork(args.image)]);
+  // The popup waits only briefly for its pictures. Only files on disk count (a failed download hands
+  // back its URL), and an achievement icon still on its way replaces the stand-in once it lands.
+  const { iconPath, gameIconPath, imagePath, lateIcon } = await notificationArtwork.loadArtwork(
+    { icon: args.icon, gameIcon: args.gameIcon, image: args.image },
+    args.appid,
+    { fetchIcon: fetchSteamIcon }
+  );
 
   const primaryIconPath = resolvePrimaryNotificationIcon({ notificationType, iconPath, gameIconPath, imagePath, progress });
 
@@ -7382,6 +7401,8 @@ async function enqueueNotificationFromArgs(args) {
     realPlatinum: String(args.realPlatinum) === '1',
     iconPath: primaryIconPath,
     achievementIconPath: iconPath,
+    // Playtime keeps the library art as its picture, so an achievement icon arriving late has no place there.
+    lateIcon: notificationType === 'playtime' ? null : lateIcon,
     gameIconPath,
     imagePath,
     progress,

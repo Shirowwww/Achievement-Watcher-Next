@@ -360,6 +360,9 @@ module.exports = async (message, option = {}) => {
         debug.log(`Prefetching...`);
         if (message.icon) {
           message.icon = await fetch(message.icon, message.appid);
+          // A download that failed hands its URL back: a toast cannot draw it either, and dropping it
+          // lets the game's square icon below take the slot instead of an empty one.
+          if (toastPossible && /^https?:\/\//i.test(message.icon)) message.icon = '';
         }
 
         if (message.gameIcon) {

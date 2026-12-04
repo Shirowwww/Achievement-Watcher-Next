@@ -32,7 +32,7 @@ function fill(template, params) {
 
 const action = (id, label, kind) => ({ id, label, kind });
 
-function offerView(offer, strings, portable, lang) {
+function offerView(offer, strings, portable, lang, autoInstall) {
   const meta = [offer.currentVersion && offer.version ? `${offer.currentVersion} → ${offer.version}` : offer.version, offer.size ? formatBytes(offer.size, lang) : '']
     .filter(Boolean)
     .join(' · ');
@@ -42,7 +42,8 @@ function offerView(offer, strings, portable, lang) {
     meta,
     message: portable ? strings.portableDetail : '',
     progress: null,
-    autoOption: portable || !strings.autoInstall ? null : { label: strings.autoInstall },
+    // Ticked when the setting is on: an offer reaches this window after an automatic install failed.
+    autoOption: portable || !strings.autoInstall ? null : { label: strings.autoInstall, checked: autoInstall === true },
     actions: portable
       ? [action('skip', strings.skip, 'link'), action('later', strings.later, 'ghost'), action('release', strings.openReleasePage, 'primary')]
       : [action('skip', strings.skip, 'link'), action('later', strings.later, 'ghost'), action('install', strings.updateNow, 'primary')],
@@ -89,11 +90,11 @@ function failureDetail(error, strings) {
 }
 
 /**
- * @param {{ status: object, offer: object|null, strings: object, portable: boolean, lang?: string }} input
- *   lang is the app language id (french, german...), for numbers.
+ * @param {{ status: object, offer: object|null, strings: object, portable: boolean, lang?: string, autoInstall?: boolean }} input
+ *   lang is the app language id (french, german...), for numbers; autoInstall is the setting.
  * @returns {object|null} null when there is nothing to show.
  */
-function buildUpdateWindowView({ status, offer, strings, portable, lang }) {
+function buildUpdateWindowView({ status, offer, strings, portable, lang, autoInstall = false }) {
   const phase = (status && status.phase) || 'idle';
   const notes = offer ? { title: strings.whatsNew, blocks: offer.notes || [], empty: strings.notesUnavailable, link: strings.fullNotes } : null;
   const base = (view) => ({ ...view, notes, close: strings.close });
@@ -129,7 +130,7 @@ function buildUpdateWindowView({ status, offer, strings, portable, lang }) {
         actions: [action('close', strings.close, 'ghost'), action('release', strings.openReleasePage, 'primary')],
       });
     default:
-      return offer ? base(offerView(offer, strings, portable, lang)) : null;
+      return offer ? base(offerView(offer, strings, portable, lang, autoInstall)) : null;
   }
 }
 

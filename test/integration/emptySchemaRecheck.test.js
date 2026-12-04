@@ -52,10 +52,12 @@ test('an empty cached schema is stale until a check is stamped on it', () => {
 
   // Stamped recently: a game that genuinely has no achievements (UNDERTALE) must not be re-fetched
   // once per scan for the rest of time.
-  assert.equal(steam.isStaleEmptySchema(emptyRecord({ emptyCheckedAt: Date.now() - DAY })), false);
+  assert.equal(steam.isStaleEmptySchema(emptyRecord({ emptyCheckedAt: Date.now() - DAY / 4 })), false);
+  assert.equal(steam.isStaleEmptySchema(emptyRecord({ emptyCheckedAt: Date.now() - 3 * DAY, emptySince: Date.now() - 90 * DAY })), false);
 
   // The stamp expires, so a game that gains achievements later is still picked up.
   assert.equal(steam.isStaleEmptySchema(emptyRecord({ emptyCheckedAt: Date.now() - 8 * DAY })), true);
+  assert.equal(steam.isStaleEmptySchema(emptyRecord({ emptyCheckedAt: Date.now() - 8 * DAY, emptySince: Date.now() - 90 * DAY })), true);
 });
 
 test('anything that is not an ambiguous empty entry is left alone', () => {

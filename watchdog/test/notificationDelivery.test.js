@@ -54,7 +54,7 @@ function fullscreenKindOf(fullscreen) {
   return fullscreen;
 }
 
-function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = false, gameDisplay = null, sounds = null, gameSound = '', suppressed = false, urgent = false, showToast = null } = {}) {
+function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = false, gameDisplay = null, sounds = null, gameSound = '', suppressed = false, urgent = false, showToast = null, prefetch = async (url) => url } = {}) {
   const calls = { overlays: [], toasts: [], balloons: [], broadcasts: [], shots: [], bridge: [], links: [] };
 
   const stubs = {
@@ -70,7 +70,7 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
     '../util/powerballoon': async (notification) => {
       calls.balloons.push(notification);
     },
-    './prefetch.js': async (url) => url,
+    './prefetch.js': prefetch,
     '../util/squareIcon.js': { makeSquareIcon: async () => '' },
     '../util/notificationSound.js': withChoice(
       sounds || {
@@ -204,6 +204,17 @@ test('Automatic sends one overlay and no toast when the app confirms it rendered
   await notify(unlock(), options('auto'));
   assert.equal(calls.overlays.length, 1);
   assert.equal(calls.toasts.length, 0, 'a confirmed overlay must never be doubled by a toast');
+});
+
+test('a toast whose icon could not be downloaded drops the dead URL, and the popup keeps its own copy', async () => {
+  const dead = 'https://example.invalid/ach.jpg';
+  const failed = loadToaster({ overlayHost: 'none' });
+  await failed.notify(unlock({ icon: dead }), options('toast', { prefetch: true }));
+  assert.equal(failed.calls.toasts[0][0].icon, '', 'a toast cannot draw a URL that never downloaded');
+  const cached = loadToaster({ prefetch: async () => 'C:\\cache\\ach.jpg' });
+  await cached.notify(unlock({ icon: dead }), options('both', { prefetch: true }));
+  assert.equal(cached.calls.toasts[0][0].icon, 'C:\\cache\\ach.jpg', 'a downloaded icon is kept');
+  assert.ok(cached.calls.overlays[0].includes(`--icon=${dead}`), 'the popup is handed the original and resolves its own');
 });
 
 test('a reported overlay failure is rescued by exactly one Windows notification', async () => {

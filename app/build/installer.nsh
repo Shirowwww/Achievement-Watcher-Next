@@ -704,6 +704,29 @@ Var unDeleteAppData   ; uninstaller: also delete the user data
   ${endif}
 !macroend
 
+; electron-builder's check of the previous version's uninstaller, with /SD on its box: a silent update
+; that could not remove the old files waited on an unseen box, AW closed, until someone clicked.
+!macro AwUnInstallCheck
+  IfErrors 0 +3
+  DetailPrint `Uninstall was not successful. Not able to launch uninstaller!`
+  Return
+
+  ${if} $R0 != 0
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(uninstallFailed): $R0" /SD IDOK
+    DetailPrint `Uninstall was not successful. Uninstaller error code: $R0.`
+    SetErrorLevel 2
+    Quit
+  ${endif}
+!macroend
+
+!macro customUnInstallCheck
+  !insertmacro AwUnInstallCheck
+!macroend
+
+!macro customUnInstallCheckCurrentUser
+  !insertmacro AwUnInstallCheck
+!macroend
+
 !macro customUnInstall
   ; An update runs the previous version's uninstaller with --updated (electron-builder's
   ; uninstallOldVersion always passes it). Everything below belongs to a REAL uninstall only: an

@@ -224,6 +224,9 @@ ul#window-controls {
   border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
   white-space: nowrap;
   min-width: 0;
+  /* It opens the update window: inside the bar's drag region a press would move the window instead. */
+  -webkit-app-region: no-drag;
+  cursor: pointer;
 }
 
 #update-status[hidden] {

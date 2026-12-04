@@ -186,7 +186,8 @@ const installerCode = installerNsh
   .join('\n');
 
 function macroBody(name) {
-  const start = installerNsh.indexOf(`!macro ${name}`);
+  // The whole name: customUnInstall is also the start of customUnInstallCheck.
+  const start = installerNsh.search(new RegExp(`!macro ${name}(?=\\s)`));
   assert.ok(start >= 0, `${name} must exist`);
   const rest = installerNsh.slice(start);
   return rest.slice(0, rest.indexOf('!macroend'));
@@ -243,7 +244,7 @@ test('the installer no longer spends a PowerShell start on a Watchdog process na
   // The Watchdog runs as "Achievement Watcher.exe watchdog.js" (ELECTRON_RUN_AS_NODE); the
   // app-running check closes it by that image name.
   assert.doesNotMatch(installerCode, /powershell|nsExec|node\.exe|nw\.exe/i);
-  assert.match(init, /spawn\(process\.execPath, \['watchdog\.js'\]/);
+  assert.match(init, /spawn\(process\.execPath, \[path\.join\(wdDir, 'watchdog\.js'\)\]/);
 });
 
 test('the installer finds and closes a running app without starting PowerShell', () => {
@@ -346,6 +347,23 @@ test('setup leaves the installation folder before the old version renames it awa
   // a folder a process sits in: from 3.12.0 every update failed with "cannot be closed". customInit
   // runs after that SetOutPath, in the elevated copy too, and installSection sets $INSTDIR again.
   assert.match(macroBody('customInit'), /SetOutPath \$TEMP/);
+});
+
+test('a silent update that cannot remove the old version ends at once instead of waiting on a box', () => {
+  // electron-builder's own check shows its box without /SD: an automatic update stayed open overnight
+  // behind it, AW closed, until the relaunch guard gave up after fifteen minutes (#255).
+  const check = macroBody('AwUnInstallCheck');
+  assert.match(check, /MessageBox MB_OK\|MB_ICONEXCLAMATION "\$\(uninstallFailed\): \$R0" \/SD IDOK/);
+  assert.match(check, /SetErrorLevel 2\s+Quit/);
+  assert.match(macroBody('customUnInstallCheck'), /!insertmacro AwUnInstallCheck/);
+  assert.match(macroBody('customUnInstallCheckCurrentUser'), /!insertmacro AwUnInstallCheck/);
+});
+
+test('AW and the Watchdog never work inside the install folder an update renames', () => {
+  // Every process AW starts without a folder of its own inherits AW's, and can outlive it (#255).
+  const head = init.slice(0, init.indexOf("const { app } = require('electron');"));
+  assert.match(head, /require\('\.\.\/util\/workingFolder\.js'\)\.leaveInstallFolder\(\)/, 'before Electron starts any child');
+  assert.match(init, /spawn\(process\.execPath, \[path\.join\(wdDir, 'watchdog\.js'\)\], \{\s+cwd: require\('\.\.\/util\/workingFolder\.js'\)\.workingFolderFor\(wdDir\),/);
 });
 
 test('setup compresses what it installs, through the plug-in, and lists the size that takes', () => {

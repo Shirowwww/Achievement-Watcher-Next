@@ -180,3 +180,30 @@ test('a narrow window drops the progress bar instead of pushing the chip into th
     await closeBrowser(browser, userDataDir);
   }
 });
+
+// The bar is a window drag region, so a control left in it never receives its click: Windows takes
+// the press as a move of the window. The update chip was such a control (#255).
+test('every control of the title bar can be clicked, the update chip included', async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser();
+  if (!browser) {
+    t.skip(skipReason(failures));
+    return;
+  }
+
+  try {
+    const browserPage = await browser.newPage();
+    await browserPage.setViewport({ width: 1100, height: 200 });
+    // :host is dropped by the harness, so its drag region is put back on the bar it stands for.
+    await browserPage.setContent(page(1100).replace('#bar { position: relative;', '#bar { -webkit-app-region: drag; position: relative;'));
+    const regions = await browserPage.evaluate(() => {
+      const region = (node) => getComputedStyle(node).getPropertyValue('-webkit-app-region') || getComputedStyle(node).getPropertyValue('app-region');
+      const controls = [...document.querySelectorAll('[role="button"], #start-watchdog, #update-status')];
+      return { bar: region(document.querySelector('#bar')), controls: controls.map((node) => [node.id, region(node)]) };
+    });
+    assert.equal(regions.bar, 'drag', 'the engine reports the drag region it was given');
+    assert.ok(regions.controls.some(([id]) => id === 'update-status'));
+    for (const [id, value] of regions.controls) assert.equal(value, 'no-drag', `#${id} must take its own clicks`);
+  } finally {
+    await closeBrowser(browser, userDataDir);
+  }
+});
