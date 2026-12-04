@@ -355,6 +355,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
           gameDir,
           appid: writableAppid,
           schema: game,
+          exe: exeExists ? exe : '',
           // Cached only: opening the panel never runs the generator or waits on the network for it.
           reference: ghSchemaReference.cached({ appid: writableAppid, cacheDir: getUserDataPath() }),
           canGenerate: ghUsesGenerator() && ghSchemaReference.generatorSignedIn(healthToolCaches.toolCacheDir(getUserDataPath(), 'emuConfig')),

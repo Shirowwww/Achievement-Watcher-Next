@@ -102,6 +102,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **An emulator in the wrong dll no longer passes for a working setup.** A 64-bit game loads
+  steam_api64.dll only, so a GBE Fork build sitting in steam_api.dll beside a crack's
+  steam_api64.dll (Dark Souls III under CODEX) records nothing, yet Game Health showed the emulator
+  as set up. It now checks the dll the game's exe imports, says that file is another crack's, and
+  offers to install the emulator file over it, the current file kept as a backup.
 - **The library search holds while games load (#258).** With text in the search box during a scan,
   games that arrived afterwards showed up even when they did not match. Each new or renamed game is
   now checked against the search text as it appears.

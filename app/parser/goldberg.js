@@ -24,6 +24,7 @@ const { isSteamId64 } = require(path.join(__dirname, '..', 'util', 'steamId64.js
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
 const { usableInterfacesFile } = require(path.join(__dirname, '..', 'util', 'steamInterfacesFile.js'));
 const reframeworkStorage = require(path.join(__dirname, '..', 'util', 'reframeworkStorage.js'));
+const pe = require(path.join(__dirname, '..', 'util', 'pe.js'));
 
 const APPID_CONFIG_FILES = new Set([
   'steam_appid.txt',
@@ -133,13 +134,26 @@ function hasEmuDllBeside(dir) {
   that carries no such marker never opens a steam_settings folder: it is Valve's own, or another
   crack's runtime that keeps unlocks in a tree of its own.
 */
-function runtimeDllsIn(dir) {
+function runtimeDllsIn(dir, loads = '') {
   const names = (dirCache.readdirNames(dir) || []).filter((entry) => EMU_DLL_NAMES.includes(String(entry).toLowerCase()));
   const dlls = names.map((name) => path.join(dir, name));
+  // A 64-bit game never opens steam_api.dll: a GBE build there beside a crack's steam_api64.dll runs nothing.
+  const loaded = dlls.filter((dll) => path.basename(dll).toLowerCase() === loads);
+  const judged = loaded.length > 0 ? loaded : dlls;
   // No steam_api here is not "no runtime": a Denuvo release can run GBE's steamclient from the exe
   // folder while Valve's dll stays in the engine's own (#167).
   const proxied = crackLoaderDetect.proxyLoadedRuntime(dir);
-  return { dlls, emulated: dlls.some((dll) => crackLoaderDetect.isEmulatorDll(dll)) || !!proxied, proxied };
+  return { dlls, emulated: judged.some((dll) => crackLoaderDetect.isEmulatorDll(dll)) || !!proxied, proxied };
+}
+
+/*
+  The steam_api dll the game's exe imports for its own architecture, lower-cased, or ''. Only a
+  static import counts: a launcher of the other architecture, or a delay-load, proves nothing.
+*/
+function steamApiImportedBy(exe) {
+  if (!exe) return '';
+  const wanted = { x64: 'steam_api64.dll', x86: 'steam_api.dll' }[pe.exeArch(exe)];
+  return wanted && pe.readImportNames(exe).some((name) => name.toLowerCase() === wanted) ? wanted : '';
 }
 
 /*
@@ -1096,7 +1110,7 @@ function reportSwitchStillServed(gameDir, dlls, add) {
 
 // `reference` is { progress, stats, origin } from schemaReference (the authoritative definitions);
 // `canGenerate` says the schema rewrite will run the generator (Advanced steam_settings).
-function diagnose({ gameDir, appid, schema, savesRoots = defaultSavesRoots(gameDir), shortcutExes = steamShortcutLaunches, reference = {}, canGenerate = false }) {
+function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesRoots(gameDir), shortcutExes = steamShortcutLaunches, reference = {}, canGenerate = false }) {
   const report = {
     gameDir,
     appid: appid != null ? String(appid) : null,
@@ -1254,7 +1268,9 @@ function diagnose({ gameDir, appid, schema, savesRoots = defaultSavesRoots(gameD
   const servedDirs = [settingsParent, ...report.engineDllDirs.filter((dir) => fs.existsSync(path.join(dir, 'steam_settings')))].filter(
     (dir, index, all) => all.findIndex((other) => sameDir(other, dir)) === index
   );
-  const servedRuntimes = servedDirs.map((dir) => ({ dir, ...runtimeDllsIn(dir) })).filter((entry) => entry.dlls.length > 0 || entry.proxied);
+  // `exe`: the game's executable, so only the steam_api dll it imports is judged.
+  const imported = steamApiImportedBy(exe);
+  const servedRuntimes = servedDirs.map((dir) => ({ dir, ...runtimeDllsIn(dir, imported) })).filter((entry) => entry.dlls.length > 0 || entry.proxied);
   const inertDirs = servedRuntimes.filter((entry) => !entry.emulated).map((entry) => entry.dir);
   report.foreignRuntimeDirs = inertDirs;
   report.proxiedRuntimes = servedRuntimes.filter((entry) => entry.proxied).map((entry) => entry.proxied);
@@ -1264,11 +1280,16 @@ function diagnose({ gameDir, appid, schema, savesRoots = defaultSavesRoots(gameD
   if (allInert) {
     // VOICES38 needs the Valve dll it ships: no runtime is ever swapped in there.
     const keptBy = inertDirs.map(crackLoaderDetect.steamApiKeptBy).find(Boolean) || '';
+    // An emulator only in the dll of the other architecture: name the one the game really loads.
+    const otherArch = !!imported && servedRuntimes.some((entry) => entry.dlls.some((dll) => crackLoaderDetect.isEmulatorDll(dll)));
+    const which = otherArch
+      ? `${path.basename(exe)} is ${imported === 'steam_api64.dll' ? '64' : '32'}-bit and loads ${imported} in ${inertDirs.join(', ')}, which is not a Goldberg/GBE runtime (the emulator there is the other architecture's dll, which this game never loads)`
+      : `The steam_api dll in ${inertDirs.join(', ')} is not a Goldberg/GBE runtime`;
     add(
       'error',
       'RUNTIME_DLL_NOT_EMULATOR',
-      `The steam_api dll in ${inertDirs.join(', ')} is not a Goldberg/GBE runtime${report.loader ? ` (${report.loader})` : ''}, so the steam_settings beside it is never read and none of these settings apply.${keptBy ? ` ${keptBy} needs that dll: replacing it crashes the game.` : ''}`,
-      { dllDirs: inertDirs, loader: report.loader || '', ...(keptBy ? { keptBy } : {}) }
+      `${which}${report.loader ? ` (${report.loader})` : ''}, so the steam_settings beside it is never read and none of these settings apply.${keptBy ? ` ${keptBy} needs that dll: replacing it crashes the game.` : ''}`,
+      { dllDirs: inertDirs, loader: report.loader || '', ...(keptBy ? { keptBy } : {}), ...(otherArch ? { loadedDll: imported } : {}) }
     );
   } else if (unityInert.length > 0) {
     report.foreignRuntimeDirs = [...inertDirs, ...unityInert];
