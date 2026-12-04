@@ -2639,6 +2639,17 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         $('#psn-add-search').attr('placeholder', t('manual-game-name', 'Game name', 'Nom du jeu'));
         $('#psn-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
         $('#psn-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
+        $('#psn-npsso-toggle').text(t('psn-npsso-toggle', 'Sign-in window not working? Use a code from your browser', 'La fenêtre de connexion ne marche pas ? Utilise un code depuis ton navigateur'));
+        $('#psn-npsso-help').text(
+          t(
+            'psn-npsso-help',
+            'Sign in at playstation.com in your usual browser, then open Sony\'s page below. It shows a short text with an "npsso" value: copy that value, or the whole text, and paste it here. Keep it to yourself, like a password.',
+            'Connecte-toi sur playstation.com dans ton navigateur habituel, puis ouvre la page Sony ci-dessous. Elle affiche un court texte avec une valeur « npsso » : copie cette valeur, ou tout le texte, et colle-la ici. Garde-la pour toi, comme un mot de passe.'
+          )
+        );
+        $('#psn-npsso-open-label').text(t('psn-npsso-open', "Open Sony's page in your browser", 'Ouvrir la page Sony dans ton navigateur'));
+        $('#psn-npsso-label').text(t('psn-npsso-label', 'npsso code', 'Code npsso'));
+        $('#psn-npsso-submit-label').text(t('psn-npsso-connect', 'Connect', 'Connecter'));
         if (lastStatus) repaintAccountState(status, () => paintStatus(lastStatus));
       });
 
@@ -2668,17 +2679,74 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         setStatus(t('psn-connecting', 'Opening the Sony sign-in window…', 'Ouverture de la fenêtre de connexion Sony…'), 'running');
         try {
           const res = (await ipcRenderer.invoke('psn:login')) || {};
-          if (res.ok) {
-            setStatus(t('psn-connected', 'PlayStation account connected.', 'Compte PlayStation connecté.'), 'success');
-            await refresh();
-            runImport();
-          } else if (res.error === 'window-closed') setStatus(t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'), 'error');
+          if (res.ok) await onConnected();
+          else if (res.error === 'window-closed') setStatus(t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'), 'error');
           else setStatus(`${t('psn-failed', 'PlayStation sign-in failed', 'Échec de la connexion PlayStation')}${res.error ? ': ' + res.error : ''}`, 'error');
         } catch (err) {
           setStatus(`${t('psn-failed', 'PlayStation sign-in failed', 'Échec de la connexion PlayStation')}: ${err.message || err}`, 'error');
         } finally {
           connectBtn.removeClass('disabled').css('pointer-events', '');
           refresh();
+        }
+      });
+
+      // What both ways in do once Sony accepted the account.
+      async function onConnected() {
+        setStatus(t('psn-connected', 'PlayStation account connected.', 'Compte PlayStation connecté.'), 'success');
+        await refresh();
+        runImport();
+      }
+
+      // The code pasted from the user's browser: read once, sent once, and never kept in the page.
+      const npssoInput = $('#psn-npsso-input');
+      const npssoSubmit = $('#psn-npsso-submit');
+      const npssoStatus = $('#psn-npsso-status');
+      const setNpssoStatus = (text, cls = '') => npssoStatus.removeClass('success error running').addClass(cls).text(text || '');
+      const npssoErrorText = (code) => {
+        if (code === 'psn-npsso-invalid')
+          return t('psn-npsso-invalid', 'This is not a valid code. Copy the 64-character npsso value, or the whole text Sony shows.', 'Ce code n’est pas valide. Copie la valeur npsso de 64 caractères, ou tout le texte affiché par Sony.');
+        if (code === 'psn-code-refused' || code === 'psn-token-refused')
+          return t(
+            'psn-npsso-refused',
+            "Sony refused this code. It may have expired: sign in again at playstation.com, reopen Sony's page and copy the new value.",
+            'Sony a refusé ce code. Il a peut-être expiré : reconnecte-toi sur playstation.com, rouvre la page Sony et copie la nouvelle valeur.'
+          );
+        return `${t('psn-failed', 'PlayStation sign-in failed', 'Échec de la connexion PlayStation')}${code ? ': ' + code : ''}`;
+      };
+
+      $('#psn-npsso-open').off('click').on('click', function () {
+        const { openExternalSafe } = require(path.join(appPath, 'util/externalLink.js'));
+        openExternalSafe(remote.shell, require(path.join(appPath, 'util/psnAuth.js')).SSOCOOKIE_URL);
+      });
+
+      $('#psn-npsso').off('toggle').on('toggle', function () {
+        if (!this.open) {
+          npssoInput.val('');
+          setNpssoStatus('');
+        }
+      });
+
+      npssoInput.off('keydown').on('keydown', function (event) {
+        if (event.key === 'Enter') npssoSubmit.trigger('click');
+      });
+
+      npssoSubmit.off('click').on('click', async function () {
+        if (npssoSubmit.hasClass('disabled')) return;
+        const code = String(npssoInput.val() || '');
+        npssoInput.val('');
+        npssoSubmit.addClass('disabled').css('pointer-events', 'none');
+        setNpssoStatus(t('psn-npsso-checking', 'Checking the code with Sony…', 'Vérification du code auprès de Sony…'), 'running');
+        try {
+          const res = (await ipcRenderer.invoke('psn:login-npsso', code)) || {};
+          if (res.ok) {
+            setNpssoStatus('');
+            $('#psn-npsso').prop('open', false);
+            await onConnected();
+          } else setNpssoStatus(npssoErrorText(res.error), 'error');
+        } catch {
+          setNpssoStatus(npssoErrorText(''), 'error');
+        } finally {
+          npssoSubmit.removeClass('disabled').css('pointer-events', '');
         }
       });
 

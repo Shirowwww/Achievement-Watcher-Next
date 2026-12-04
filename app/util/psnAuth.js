@@ -101,6 +101,23 @@ function npssoFromCookies(cookies) {
   return NPSSO_RE.test(value) ? value : '';
 }
 
+// Sony's ssocookie page shows {"npsso":"..."}: the user may paste that whole text or the value alone.
+const SSOCOOKIE_URL = 'https://ca.account.sony.com/api/v1/ssocookie';
+const PASTE_MAX_LENGTH = 1024;
+function npssoFromInput(input) {
+  const text = typeof input === 'string' && input.length <= PASTE_MAX_LENGTH ? input.trim() : '';
+  let value = text;
+  if (text.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(text);
+      value = parsed && typeof parsed.npsso === 'string' ? parsed.npsso.trim() : '';
+    } catch {
+      value = '';
+    }
+  }
+  return NPSSO_RE.test(value) ? value : '';
+}
+
 async function signIn(npsso, options = {}) {
   if (!NPSSO_RE.test(String(npsso || ''))) return { ok: false, error: 'psn-npsso-invalid' };
   const config = settings(options);
@@ -274,4 +291,4 @@ async function trophyRates({ npCommId, service } = {}, options = {}) {
   }
 }
 
-module.exports = { SIGN_IN_URL, authFile, npssoFromCookies, signIn, accessToken, status, clear, trophyRates };
+module.exports = { SIGN_IN_URL, SSOCOOKIE_URL, authFile, npssoFromCookies, npssoFromInput, signIn, accessToken, status, clear, trophyRates };

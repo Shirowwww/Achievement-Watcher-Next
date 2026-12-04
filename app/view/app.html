@@ -1855,6 +1855,26 @@
                   <p id="psn-add-status" class="psn-add-status" aria-live="polite"></p>
                   <ul id="psn-add-results" class="psn-add-results"></ul>
                 </div>
+                <!-- When Sony turns the sign-in window away: the NPSSO pasted from the user's own browser. -->
+                <details id="psn-npsso" class="psn-npsso">
+                  <summary id="psn-npsso-toggle">Sign-in window not working? Use a code from your browser</summary>
+                  <p id="psn-npsso-help">
+                    Sign in at playstation.com in your usual browser, then open Sony's page below. It shows a short text with an
+                    "npsso" value: copy that value, or the whole text, and paste it here. Keep it to yourself, like a password.
+                  </p>
+                  <button type="button" id="psn-npsso-open" class="psn-npsso-open">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> <span id="psn-npsso-open-label">Open Sony's page in your browser</span>
+                  </button>
+                  <label for="psn-npsso-input" id="psn-npsso-label">npsso code</label>
+                  <div class="psn-npsso-row">
+                    <div class="psn-add-field">
+                      <i class="fas fa-key" aria-hidden="true"></i>
+                      <input id="psn-npsso-input" type="password" maxlength="1024" autocomplete="off" spellcheck="false" />
+                    </div>
+                    <button type="button" id="psn-npsso-submit" class="btn psn-npsso-submit"><span id="psn-npsso-submit-label">Connect</span></button>
+                  </div>
+                  <p id="psn-npsso-status" class="psn-add-status" aria-live="polite"></p>
+                </details>
               </div>
 
               <!-- Rockstar Games account: the unlocks of the launcher's games, same shape as the Epic card. -->

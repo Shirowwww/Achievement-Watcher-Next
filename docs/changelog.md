@@ -32,6 +32,11 @@ renamed in 3.9.0 and the history is kept under one file.
   are loud. A microphone that is missing, unplugged during a game or blocked for desktop apps in
   Windows privacy settings leaves the clip without your voice, never without the clip, and the
   reason is written to the log.
+- **PlayStation sign-in with a code from your browser (#257).** When Sony turns away the sign-in
+  window inside AW Next, the PlayStation card in Settings, Accounts now offers another way in: sign
+  in at playstation.com in your usual browser, open Sony's page from the card, and paste the npsso
+  code it shows. The code is checked before anything is sent to Sony, is never logged, and the field
+  is emptied as soon as it is used.
 
 ### Improved
 

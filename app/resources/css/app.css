@@ -7924,6 +7924,80 @@ body.is-resizing #game-list {
 #settings .psn-add-status.error {
   color: color-mix(in srgb, var(--danger) 78%, var(--text));
 }
+#settings .psn-add-status.success {
+  color: var(--success, var(--text-muted));
+}
+/* PlayStation card: the discreet way in with an NPSSO pasted from the user's browser. */
+#settings .psn-npsso {
+  margin-top: 14px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+#settings .psn-npsso > summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+#settings .psn-npsso > summary::-webkit-details-marker {
+  display: none;
+}
+#settings .psn-npsso > summary:hover,
+#settings .psn-npsso > summary:focus-visible,
+#settings .psn-npsso[open] > summary {
+  color: var(--text);
+}
+#settings .psn-npsso > p {
+  margin: 10px 0 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+#settings .psn-npsso-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+#settings .psn-npsso-open:hover,
+#settings .psn-npsso-open:focus-visible {
+  text-decoration: underline;
+}
+#settings .psn-npsso > label {
+  display: block;
+  margin: 14px 0 6px;
+  color: var(--set-title);
+  font-family: var(--font-strong);
+  font-size: var(--fs-md);
+}
+#settings .psn-npsso-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+}
+#settings .psn-npsso-row .psn-add-field {
+  flex: 1;
+  min-width: 0;
+}
+#settings .psn-npsso-submit {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--control-bg));
+}
+#settings .psn-npsso-submit:hover {
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--control-bg));
+}
+#settings .psn-npsso-submit.disabled {
+  opacity: 0.66;
+  cursor: wait;
+}
 /* PlayStation console card: three labelled fields in a plain two-column form. */
 #settings .psn-ftp-fields {
   display: grid;

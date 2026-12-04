@@ -1108,6 +1108,25 @@ ipcMain.handle('x360:console-import', async (_event, request = {}) => {
 // The console last imported from, for the Settings card to fill its fields with.
 ipcMain.handle('x360:console-saved', () => savedX360Console());
 
+// Never rejects (a rejection would leave the sign-in window open for good) and never logs the NPSSO.
+async function psnSignIn(npsso) {
+  const result = await psnAuth()
+    .signIn(npsso, { userDataDir: userData })
+    .catch((err) => ({ ok: false, error: errorCode(err) }));
+  debug.log(result.ok ? '[psn] account connected' : `[psn] sign-in failed: ${result.error}`);
+  return result;
+}
+
+// The way in when Sony turns the sign-in window away: the NPSSO pasted from the user's own browser.
+ipcMain.handle('psn:login-npsso', async (_event, input) => {
+  const npsso = psnAuth().npssoFromInput(input);
+  if (!npsso) {
+    debug.log('[psn] sign-in failed: psn-npsso-invalid');
+    return { ok: false, error: 'psn-npsso-invalid' };
+  }
+  return psnSignIn(npsso);
+});
+
 let psnLoginWindow = null;
 ipcMain.handle('psn:login', async () => {
   if (psnLoginWindow && !psnLoginWindow.isDestroyed()) {
@@ -1134,12 +1153,7 @@ ipcMain.handle('psn:login', async () => {
       const npsso = psnAuth().npssoFromCookies(await loginSession.cookies.get({ name: 'npsso' }).catch(() => []));
       if (!npsso) return;
       trading = true;
-      // A rejection here would leave the sign-in window open for good.
-      const result = await psnAuth()
-        .signIn(npsso, { userDataDir: userData })
-        .catch((err) => ({ ok: false, error: errorCode(err) }));
-      debug.log(result.ok ? '[psn] account connected' : `[psn] sign-in failed: ${result.error}`);
-      finish(result);
+      finish(await psnSignIn(npsso));
     };
 
     psnLoginWindow = new BrowserWindow({
