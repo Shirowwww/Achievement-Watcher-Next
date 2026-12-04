@@ -102,6 +102,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **PlayStation sign-in (#257).** The PlayStation sign-in window now presents itself as the Chrome it
+  runs on, like the EA one, since Sony's servers can refuse the app's own browser with "Can't
+  connect to the server".
 - **Every port RecompLauncher installed is found.** Only ports shipping a recomplauncher.json
   were found, so most of a library such as Bloodborne PC, GR2port or ICO PC was missing, and adding
   the launcher's folder by hand showed them as unrecognised games with an orange health dot. AW

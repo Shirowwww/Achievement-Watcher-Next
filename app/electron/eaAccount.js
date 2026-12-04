@@ -28,7 +28,7 @@ let getMainWindow = () => null;
 
 const eaAuth = () => require(path.join(app.getAppPath(), 'util/eaAuth.js'));
 const authOptions = () => ({ userDataDir: userData });
-const UA_PLATFORM = { win32: 'Windows NT 10.0; Win64; x64', darwin: 'Macintosh; Intel Mac OS X 10_15_7' };
+const { chromeUserAgent } = require('./chromeUserAgent.js');
 
 /*
   ea.com's edge refuses Electron's own user agent outright (ERR_HTTP2_PROTOCOL_ERROR on the sign-in
@@ -39,7 +39,7 @@ function loginSession() {
   const ses = session.fromPartition(PARTITION);
   if (!agentSet) {
     agentSet = true;
-    ses.setUserAgent(`Mozilla/5.0 (${UA_PLATFORM[process.platform] || 'X11; Linux x86_64'}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`);
+    ses.setUserAgent(chromeUserAgent());
   }
   return ses;
 }

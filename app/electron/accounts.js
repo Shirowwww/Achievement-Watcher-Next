@@ -1115,6 +1115,7 @@ ipcMain.handle('psn:login', async () => {
     return { ok: false, error: 'login-already-open' };
   }
   const loginSession = session.fromPartition(PSN_LOGIN_PARTITION);
+  loginSession.setUserAgent(require('./chromeUserAgent.js').chromeUserAgent());
   return new Promise((resolve) => {
     let settled = false;
     let trading = false;
