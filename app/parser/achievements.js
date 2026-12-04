@@ -71,7 +71,7 @@ const { xdgAppDirs } = require('../util/xdgAppDirs.js');
 const uplayAutoMap = require(path.join(appPath, 'uplayAutoMap.js'));
 const gbeInstaller = require(path.join(appPath, 'gbeInstaller.js'));
 const pe = require(path.join(appPath, '..', 'util', 'pe.js'));
-const { elfArch } = require(path.join(appPath, '..', 'util', 'elf.js'));
+const { elfArch, isElf } = require(path.join(appPath, '..', 'util', 'elf.js'));
 const crackLoaderDetect = require(path.join(appPath, '..', 'util', 'crackLoaderDetect.js'));
 const unrealLayout = require(path.join(appPath, '..', 'util', 'unrealLayout.js'));
 const emulatorFixEligibility = require(path.join(appPath, '..', 'util', 'emulatorFixEligibility.js'));
@@ -1936,8 +1936,8 @@ const lettersOf = (value) => String(value).toLowerCase().replace(/[^a-z0-9]/g, '
 */
 function consoleEmulatorExeIn(dir) {
   const programs = (dirCache.readdir(dir) || [])
-    // An extensionless file is a program on Linux only; on Windows it is a LICENSE or a data file.
-    .filter((entry) => entry.isFile() && (/\.(?:exe|appimage)$/i.test(entry.name) || (process.platform !== 'win32' && !path.extname(entry.name))))
+    // An extensionless file is a program only when it is an ELF binary: a LICENSE or data file is not.
+    .filter((entry) => entry.isFile() && (/\.(?:exe|appimage)$/i.test(entry.name) || (!path.extname(entry.name) && isElf(path.join(dir, entry.name)))))
     // The programs shallowGameExe() never takes for a game do not count either.
     .filter((entry) => ![...exeDetect.EXE_EXCLUDE, ...exeDetect.SOFT_PENALTY].some((rule) => rule.test(entry.name)) && !exeDetect.isKnownNonGameExe(entry.name))
     .map((entry) => entry.name);
