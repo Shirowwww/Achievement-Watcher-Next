@@ -2199,6 +2199,8 @@
     "manual-game-name": "Názov hry",
     "manual-game-appid-optional": "Steam AppID (voliteľné)",
     "manual-game-platform-other": "Iná",
+    "platform-automatic": "Automaticky",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Vyber spustiteľný súbor, zvyšok AW Next rozpozná",
     "manual-game-drop": "Presuň sem spustiteľný súbor",
     "manual-game-drop-hint": "alebo kliknutím vyber",

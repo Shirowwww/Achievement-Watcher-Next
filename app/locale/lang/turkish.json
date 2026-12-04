@@ -2199,6 +2199,8 @@
     "manual-game-name": "Oyun adı",
     "manual-game-appid-optional": "Steam AppID (isteğe bağlı)",
     "manual-game-platform-other": "Diğer",
+    "platform-automatic": "Otomatik",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Çalıştırılabilir dosyayı seç, gerisini AW Next tanır",
     "manual-game-drop": "Çalıştırılabilir dosyayı buraya bırak",
     "manual-game-drop-hint": "veya tıklayıp seç",

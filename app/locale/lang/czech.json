@@ -2199,6 +2199,8 @@
     "manual-game-name": "Název hry",
     "manual-game-appid-optional": "Steam AppID (volitelné)",
     "manual-game-platform-other": "Jiné",
+    "platform-automatic": "Automaticky",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Vyber spustitelný soubor, zbytek AW Next pozná",
     "manual-game-drop": "Přetáhni sem spustitelný soubor",
     "manual-game-drop-hint": "nebo klikni a vyber ho",

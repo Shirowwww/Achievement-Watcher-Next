@@ -2199,6 +2199,8 @@
     "manual-game-name": "Nom du jeu",
     "manual-game-appid-optional": "AppID Steam (facultatif)",
     "manual-game-platform-other": "Autre",
+    "platform-automatic": "Automatique",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Choisis son exécutable, AW Next reconnaît le reste",
     "manual-game-drop": "Glisse l’exécutable ici",
     "manual-game-drop-hint": "ou clique pour le choisir",

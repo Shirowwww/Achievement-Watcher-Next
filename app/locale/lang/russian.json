@@ -2199,6 +2199,8 @@
     "manual-game-name": "Название игры",
     "manual-game-appid-optional": "Steam AppID (необязательно)",
     "manual-game-platform-other": "Другая",
+    "platform-automatic": "Автоматически",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Выбери исполняемый файл, остальное AW Next определит сам",
     "manual-game-drop": "Перетащи сюда исполняемый файл",
     "manual-game-drop-hint": "или нажми, чтобы выбрать",

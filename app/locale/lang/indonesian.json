@@ -2199,6 +2199,8 @@
     "manual-game-name": "Nama game",
     "manual-game-appid-optional": "Steam AppID (opsional)",
     "manual-game-platform-other": "Lainnya",
+    "platform-automatic": "Otomatis",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Pilih file eksekusinya, AW Next mengenali sisanya",
     "manual-game-drop": "Jatuhkan file eksekusi di sini",
     "manual-game-drop-hint": "atau klik untuk memilih",

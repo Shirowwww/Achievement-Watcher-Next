@@ -24,16 +24,43 @@ const PLATFORMS = {
   // Ports of many consoles: a neutral PC, never one console's logo.
   recomp: { label: 'Recompiled ports (recomp)', img: sourceIdentity.NEUTRAL_PORT_ICON },
   pc: { label: 'PC', img: 'Unconfigured' },
+  // Every Nintendo console, from the NES to the Switch: one maker, one logo.
+  nintendo: { label: 'Nintendo', img: 'pcport.svg' },
+  other: { label: 'Other', img: 'Unconfigured' },
 };
 
-// Not a store name: the label Settings gives the recompilation sources, in the user's language.
-const LABEL_KEYS = { recomp: 'settings.source.groupRecomp' };
+// The platforms a game can be given by hand, in the order of the manual add dialog's list.
+const PLATFORM_CHOICES = Object.freeze(['pc', 'steam', 'xbox', 'playstation', 'nintendo', 'other']);
+// Earlier spellings a saved pick may still carry.
+const LEGACY_CHOICES = { 'nintendo-switch': 'nintendo' };
+const isPlatformChoice = (key) => PLATFORM_CHOICES.includes(key);
+const normalizePlatformChoice = (key) => (isPlatformChoice(key) ? key : LEGACY_CHOICES[key] || '');
+
+// A game added by hand as a console game wears that console's logo, as a picked platform does.
+const MANUAL_CONSOLES = new Set(['playstation', 'xbox', 'nintendo']);
+function platformChoiceOf(game, override) {
+  const picked = normalizePlatformChoice(override);
+  if (picked) return picked;
+  return game && game.manual && MANUAL_CONSOLES.has(game.system) ? game.system : '';
+}
+
+// Not store names: labels the app translates, in the user's language.
+const LABEL_KEYS = { recomp: 'settings.source.groupRecomp', nintendo: 'dialogs.platform-nintendo', other: 'dialogs.manual-game-platform-other' };
 
 // A tile with no achievements has a badge kind of its own; it still belongs to its platform.
 const SAME_PLATFORM = { 'steam-owned': 'steam', empty: 'pc', 'ubisoft-empty': 'ubisoft', 'playstation-empty': 'playstation', 'xbox-empty': 'xbox', pcport: 'recomp' };
 
+// A console family splits by console when the source names one of that family.
+function consoleOf(family, source) {
+  const named = sourceIdentity.consoleGroupOf(source);
+  return named.startsWith(`${family}-`) ? named : family;
+}
+
 // `localeText(path)` translates a label that is not a proper noun; without it the English stays.
-function platformGroupOf(kind, source, { localeText } = {}) {
+// `override`, the platform picked for the game (platformChoiceOf), wins over what the source says.
+function platformGroupOf(kind, source, { localeText, override } = {}) {
+  const picked = normalizePlatformChoice(override);
+  if (picked) return groupOf(picked === 'playstation' || picked === 'xbox' ? consoleOf(picked, source) : picked, localeText);
   let key = SAME_PLATFORM[kind] || String(kind || '');
   // A recompilation keeps its console badge, but sits with the other ports rather than the emulators.
   if (kind !== 'steam-owned' && sourceIdentity.isRecompSource(source)) key = 'recomp';
@@ -42,10 +69,14 @@ function platformGroupOf(kind, source, { localeText } = {}) {
   // Anything else is the default badge, Steam via an emulator: one key per label, or the filter
   // lists the same name twice.
   if (!PLATFORMS[key]) key = 'steam';
+  return groupOf(key, localeText);
+}
+
+function groupOf(key, localeText) {
   const translated = LABEL_KEYS[key] && typeof localeText === 'function' ? localeText(LABEL_KEYS[key]) : '';
   return { key, label: translated || PLATFORMS[key].label, img: PLATFORMS[key].img };
 }
 
 const platformImgOf = (key) => (PLATFORMS[key] ? PLATFORMS[key].img : '');
 
-module.exports = { platformGroupOf, platformImgOf };
+module.exports = { PLATFORM_CHOICES, isPlatformChoice, normalizePlatformChoice, platformChoiceOf, platformGroupOf, platformImgOf };

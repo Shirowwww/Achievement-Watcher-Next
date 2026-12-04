@@ -18262,6 +18262,11 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   background: #26262b;
 }
 
+/* Nintendo's logo is a wide wordmark: a square chip shrank it to a few unreadable pixels. */
+.profile-stats-table .platform-cell img[src$='pcport.svg'] {
+  width: 36px;
+}
+
 .profile-stats-table .completion-cell {
   display: inline-flex;
   align-items: center;

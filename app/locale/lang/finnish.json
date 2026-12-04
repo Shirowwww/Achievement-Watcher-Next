@@ -2199,6 +2199,8 @@
     "manual-game-name": "Pelin nimi",
     "manual-game-appid-optional": "Steam AppID (valinnainen)",
     "manual-game-platform-other": "Muu",
+    "platform-automatic": "Automaattinen",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Valitse suoritettava tiedosto, AW Next tunnistaa lopun",
     "manual-game-drop": "Pudota suoritettava tiedosto tähän",
     "manual-game-drop-hint": "tai valitse napsauttamalla",

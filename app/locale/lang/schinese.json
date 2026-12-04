@@ -2199,6 +2199,8 @@
     "manual-game-name": "游戏名称",
     "manual-game-appid-optional": "Steam AppID（可选）",
     "manual-game-platform-other": "其他",
+    "platform-automatic": "自动",
+    "platform-nintendo": "任天堂",
     "manual-game-subtitle-empty": "选择可执行文件，其余的 AW Next 会自动识别",
     "manual-game-drop": "将可执行文件拖到这里",
     "manual-game-drop-hint": "或点击选择",

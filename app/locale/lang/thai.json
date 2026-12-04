@@ -2199,6 +2199,8 @@
     "manual-game-name": "ชื่อเกม",
     "manual-game-appid-optional": "Steam AppID (ไม่บังคับ)",
     "manual-game-platform-other": "อื่นๆ",
+    "platform-automatic": "อัตโนมัติ",
+    "platform-nintendo": "นินเทนโด",
     "manual-game-subtitle-empty": "เลือกไฟล์ปฏิบัติการ แล้ว AW Next จะรู้จักส่วนที่เหลือ",
     "manual-game-drop": "วางไฟล์ปฏิบัติการที่นี่",
     "manual-game-drop-hint": "หรือคลิกเพื่อเลือก",

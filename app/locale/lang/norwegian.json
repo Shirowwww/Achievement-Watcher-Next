@@ -2199,6 +2199,8 @@
     "manual-game-name": "Spillnavn",
     "manual-game-appid-optional": "Steam-AppID (valgfritt)",
     "manual-game-platform-other": "Annet",
+    "platform-automatic": "Automatisk",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Velg den kjørbare filen, AW Next gjenkjenner resten",
     "manual-game-drop": "Slipp den kjørbare filen her",
     "manual-game-drop-hint": "eller klikk for å velge den",

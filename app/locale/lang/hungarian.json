@@ -2199,6 +2199,8 @@
     "manual-game-name": "Játék neve",
     "manual-game-appid-optional": "Steam AppID (opcionális)",
     "manual-game-platform-other": "Egyéb",
+    "platform-automatic": "Automatikus",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Válaszd ki a futtatható fájlt, a többit az AW Next felismeri",
     "manual-game-drop": "Húzd ide a futtatható fájlt",
     "manual-game-drop-hint": "vagy kattints a kiválasztáshoz",

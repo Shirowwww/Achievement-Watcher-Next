@@ -2199,6 +2199,8 @@
     "manual-game-name": "ゲーム名",
     "manual-game-appid-optional": "Steam AppID（任意）",
     "manual-game-platform-other": "その他",
+    "platform-automatic": "自動",
+    "platform-nintendo": "任天堂",
     "manual-game-subtitle-empty": "実行ファイルを選ぶと、残りは AW Next が認識します",
     "manual-game-drop": "ここに実行ファイルをドロップ",
     "manual-game-drop-hint": "またはクリックして選択",

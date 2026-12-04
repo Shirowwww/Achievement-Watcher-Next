@@ -2199,6 +2199,8 @@
     "manual-game-name": "Spelets namn",
     "manual-game-appid-optional": "Steam AppID (valfritt)",
     "manual-game-platform-other": "Övrigt",
+    "platform-automatic": "Automatiskt",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Välj dess körbara fil, AW Next känner igen resten",
     "manual-game-drop": "Släpp den körbara filen här",
     "manual-game-drop-hint": "eller klicka för att välja den",

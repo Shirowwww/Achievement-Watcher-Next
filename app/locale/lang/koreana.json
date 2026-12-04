@@ -2199,6 +2199,8 @@
     "manual-game-name": "게임 이름",
     "manual-game-appid-optional": "Steam AppID(선택 사항)",
     "manual-game-platform-other": "기타",
+    "platform-automatic": "자동",
+    "platform-nintendo": "닌텐도",
     "manual-game-subtitle-empty": "실행 파일을 고르면 나머지는 AW Next가 알아봐요",
     "manual-game-drop": "여기에 실행 파일을 놓으세요",
     "manual-game-drop-hint": "또는 클릭해서 선택",

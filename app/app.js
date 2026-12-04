@@ -165,6 +165,7 @@ const { steamAppidOf } = require(path.join(appPath, 'util/platformId.js'));
 const { helpLinks } = require(path.join(appPath, 'util/gameLinks.js'));
 const sourceIdentity = require(path.join(appPath, 'util/sourceIdentity.js'));
 const platformGroups = require(path.join(appPath, 'util/platformGroups.js'));
+const platformOverrideStore = require(path.join(appPath, 'util/platformOverrideStore.js'));
 const gameIconStore = require(path.join(appPath, 'util/gameIconStore.js'));
 const backgroundStore = require(path.join(appPath, 'util/backgroundStore.js'));
 const localIcons = require(path.join(appPath, 'util/localIcons.js'));
@@ -1238,7 +1239,7 @@ function profileStatsGroupOf(game) {
   } catch {
     kind = '';
   }
-  return platformGroups.platformGroupOf(kind, game && game.source, { localeText });
+  return platformGroups.platformGroupOf(kind, game && game.source, { localeText, override: platformChoiceFor(game) });
 }
 
 function profileStatsIconFor(key) {
@@ -3039,6 +3040,18 @@ function gameIconOverrideFor(appid) {
   debug.warn(`[icon] removed missing game-icon override for ${id}`);
   return null;
 }
+// Platform picks (cfg/platforms.db), snapshotted like the logos: every tile and filter pass asks.
+let platformOverrides = platformOverrideStore.readAll();
+function reloadPlatformOverrides() {
+  platformOverrides = platformOverrideStore.readAll();
+}
+function platformOverrideFor(appid) {
+  return (appid != null && platformOverrides[String(appid)]) || null;
+}
+// The picked platform, else the console a game added by hand was given: '' keeps the detected one.
+function platformChoiceFor(game) {
+  return platformGroups.platformChoiceOf(game, platformOverrideFor(game && game.appid));
+}
 // Achievement-page background picks (cfg/backgrounds.db). Read once per page open, so no snapshot.
 function backgroundOverrideFor(appid) {
   const override = backgroundStore.get(String(appid));
@@ -3614,7 +3627,15 @@ function purchasedPlatformFor(game) {
   return sourceIdentity.purchasedPlatformOf(source);
 }
 
+// A picked or manually added console platform changes the logo only: the label still says where the
+// achievements come from (or that there are none), and `kind` keeps driving everything else.
 function sourcePresentationFor(game) {
+  const detected = detectedSourcePresentationFor(game);
+  const choice = platformChoiceFor(game);
+  return choice ? { ...detected, img: getSourceImg(platformGroups.platformImgOf(choice)), platform: choice } : detected;
+}
+
+function detectedSourcePresentationFor(game) {
   const source = game && game.source;
   const system = String((game && game.system) || '').toLowerCase();
   const isUbisoft = uplayR2.isUbisoftGame(game, game && game.appid);
@@ -4206,6 +4227,56 @@ function repaintStatusBadge(game) {
   meta.children('.health-badge, .ownership-badge').remove();
   meta.prepend(statusBadgeHtml(game));
   if (String($('#achievement .wrapper > .header').attr('data-appid')) === appid) paintHeaderStatusBadge(game);
+}
+
+function sourceBadgeAttributes(presentation) {
+  return { src: presentation.img, 'data-kind': presentation.kind, title: presentation.label, alt: presentation.label, 'aria-label': presentation.label };
+}
+
+function paintHeaderSourceBadge(game) {
+  const presentation = sourcePresentationFor(game);
+  const badge = $('#achievement .wrapper > .header .title .source-icon');
+  if (presentation.img) badge.attr(sourceBadgeAttributes(presentation)).prop('hidden', false);
+  else badge.prop('hidden', true).removeAttr('src').removeAttr('title').removeAttr('data-kind');
+}
+
+// After a platform pick: the tile and the open game screen repaint, the filter and stats regroup.
+function repaintGamePlatform(game) {
+  const appid = String(game.appid);
+  const presentation = sourcePresentationFor(game);
+  $('#game-list .game-box')
+    .filter(function () {
+      return String(this.dataset.appid) === appid;
+    })
+    .find('.info .source-icon')
+    .attr(sourceBadgeAttributes(presentation));
+  if (String($('#achievement .wrapper > .header').attr('data-appid')) === appid) paintHeaderSourceBadge(game);
+  if (window.awCollections) window.awCollections.refresh();
+  refreshProfileStats();
+}
+
+// The game menu's Platform choices: Automatic (what the source says), then the manual add list.
+function platformMenuFor(game) {
+  const { Menu, MenuItem } = remote;
+  const current = platformOverrideFor(game.appid);
+  const choose = (key) => {
+    try {
+      if (key) platformOverrideStore.set(game.appid, key);
+      else platformOverrideStore.remove(game.appid);
+    } catch (err) {
+      debug.warn(`[platform] could not save the platform of ${game.appid} => ${formatErr(err)}`);
+      return;
+    }
+    reloadPlatformOverrides();
+    repaintGamePlatform(game);
+  };
+  const menu = new Menu();
+  menu.append(new MenuItem({ type: 'radio', label: t('platform-automatic', 'Automatic', 'Automatique'), checked: !current, click: () => choose(null) }));
+  for (const key of platformGroups.PLATFORM_CHOICES) {
+    const label = platformGroups.platformGroupOf('', '', { localeText, override: key }).label.replace(/&/g, '&&');
+    menu.append(new MenuItem({ type: 'radio', label, checked: current === key, click: () => choose(key) }));
+  }
+  return menu;
 }
 
 // The game screen keeps one span of each kind in its markup and shows whichever applies.
@@ -5541,6 +5612,7 @@ var app = {
     // The main process may have promoted legacy cache-backed cover overrides while clearing caches.
     // Refresh this snapshot before rebuilding tiles so the renderer uses the new durable paths.
     reloadCoverOverrides();
+    reloadPlatformOverrides();
 
     debug.log(`${remote.app.name} loading...`);
     libraryCoverBatches += 1;
@@ -8841,6 +8913,7 @@ var app = {
               );
             }
             menu.append(new MenuItem({ label: groupLabel('data-ctx-group-cover'), submenu: coverMenu }));
+            menu.append(new MenuItem({ label: t('manual-game-platform', 'Platform', 'Plateforme'), submenu: platformMenuFor(coverGame) }));
           }
 
           const collectionsItem = window.awCollections ? window.awCollections.gameMenuItem(appid) : null;
@@ -8959,21 +9032,7 @@ var app = {
       // carries. Without it the game screen says nothing, so an imported Xbox game reads exactly
       // like the local copy it sits beside in the list.
       {
-        const presentation = sourcePresentationFor(game);
-        const badge = $('#achievement .wrapper > .header .title .source-icon');
-        if (presentation.img) {
-          badge
-            .attr({
-              src: presentation.img,
-              'data-kind': presentation.kind,
-              title: presentation.label,
-              alt: presentation.label,
-              'aria-label': presentation.label,
-            })
-            .prop('hidden', false);
-        } else {
-          badge.prop('hidden', true).removeAttr('src').removeAttr('title').removeAttr('data-kind');
-        }
+        paintHeaderSourceBadge(game);
 
         // The tile's status mark beside that badge: on the game screen the tile is out of sight.
         paintHeaderStatusBadge(game);
@@ -10514,6 +10573,7 @@ var app = {
       $('#manual-game-exe-label').text(pickExeLabel);
       $('#manual-game-platform-label').text(t('manual-game-platform', 'Platform', 'Plateforme'));
       $('#manual-game-platform-other').text(t('manual-game-platform-other', 'Other', 'Autre'));
+      $('#manual-game-platform-nintendo').text(t('platform-nintendo', 'Nintendo', 'Nintendo'));
       $('#manual-game-appid-label').text(manualGameAppidLabel);
       $('#manual-game-appid-hint').html(`<i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('manual-game-appid-detected', 'detected', 'détecté'))}`);
       $('#manual-game-cancel').text(t('cancel', 'Cancel', 'Annuler'));
@@ -10622,7 +10682,9 @@ var app = {
         renderManualChecks(view.checks, true);
         setManualVerdict(view.verdict);
         setManualNote(view.note);
-        $('#manual-game-platform').val(found.name === 'Steam' ? 'Steam' : found.platform || 'PC');
+        // The detector names the console ("Nintendo Switch"); the list offers its maker.
+        const foundPlatform = /nintendo|switch/i.test(found.platform || '') ? 'Nintendo' : found.platform;
+        $('#manual-game-platform').val(found.name === 'Steam' ? 'Steam' : foundPlatform || 'PC');
         const typed = $('#manual-game-appid').val().trim();
         if (/^\d+$/.test(found.appid) && (!typed || typed === manualAutoAppid)) {
           manualAutoAppid = found.appid;

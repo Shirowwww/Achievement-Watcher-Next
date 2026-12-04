@@ -2199,6 +2199,8 @@
     "manual-game-name": "Όνομα παιχνιδιού",
     "manual-game-appid-optional": "Steam AppID (προαιρετικό)",
     "manual-game-platform-other": "Άλλη",
+    "platform-automatic": "Αυτόματα",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Διάλεξε το εκτελέσιμο, το AW Next αναγνωρίζει τα υπόλοιπα",
     "manual-game-drop": "Ρίξε εδώ το εκτελέσιμο",
     "manual-game-drop-hint": "ή κάνε κλικ για επιλογή",

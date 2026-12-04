@@ -2199,6 +2199,8 @@
     "manual-game-name": "Nazwa gry",
     "manual-game-appid-optional": "Steam AppID (opcjonalnie)",
     "manual-game-platform-other": "Inna",
+    "platform-automatic": "Automatyczna",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Wybierz plik wykonywalny, resztę rozpozna AW Next",
     "manual-game-drop": "Upuść tutaj plik wykonywalny",
     "manual-game-drop-hint": "lub kliknij, aby go wybrać",

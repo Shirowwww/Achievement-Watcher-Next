@@ -11,6 +11,14 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Choose a game's platform.** Right-click a game, or use the menu on its game screen, and pick
+  Platform: PC, Steam, Xbox, PlayStation, Nintendo or Other, the same list as adding a game by hand,
+  where Nintendo Switch is now Nintendo for every Nintendo console. The tile and the game screen then
+  wear that platform's logo, and the platform filter and the library stats count the game under it.
+  A game with no achievements still says so. Automatic goes back to the platform AW Next detected.
+  The choice is kept per game through rescans and updates and travels in profile backups; how
+  achievements are read is unchanged. A game added by hand as a Nintendo game now shows the Nintendo
+  logo too, instead of a plain file icon.
 - **RecompLauncher's own achievements (#253).** Recomps played through RecompLauncher with Recomp
   Achievements now show in the library with the launcher's list and the unlocks it saved on this PC,
   dated, under the recompiled ports platform with a "RecompLauncher achievements" badge in the logo

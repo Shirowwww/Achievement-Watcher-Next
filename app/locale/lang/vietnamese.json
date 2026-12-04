@@ -2199,6 +2199,8 @@
     "manual-game-name": "Tên trò chơi",
     "manual-game-appid-optional": "Steam AppID (không bắt buộc)",
     "manual-game-platform-other": "Khác",
+    "platform-automatic": "Tự động",
+    "platform-nintendo": "Nintendo",
     "manual-game-subtitle-empty": "Chọn tệp thực thi, AW Next sẽ nhận ra phần còn lại",
     "manual-game-drop": "Thả tệp thực thi vào đây",
     "manual-game-drop-hint": "hoặc nhấp để chọn",
