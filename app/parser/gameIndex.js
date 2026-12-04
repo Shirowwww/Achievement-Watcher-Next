@@ -279,12 +279,15 @@ module.exports.reconcile = (games) => {
     // A binary the detector now refuses (a tool seeded before the rule existed) never times a game.
     // The rules are for guesses: a binary the user picked (Crash Bandicoot's exe) stays.
     const picked = (e) => e.source === 'Manual' || exeByAppid.has(String(e.appid));
+    const { consoleEmulatorFor } = require('../util/manualGameDetect.js');
     const refused = (binary) => exeDetect.EXE_EXCLUDE.some((rule) => rule.test(binary)) || exeDetect.isKnownNonGameExe(binary);
+    // A row that is the console emulator itself ("Ryujinx" on Ryujinx.exe); a game bundling one keeps its own name.
+    const isEmulatorRow = (e) => !!consoleEmulatorFor(e.binary) && !!consoleEmulatorFor(e.name);
     const groups = new Map();
     for (const e of list) {
       const key = String(e.binary || '').toLowerCase();
       if (!key) continue;
-      if (!picked(e) && refused(path.basename(String(e.binary)))) {
+      if (!picked(e) && (refused(path.basename(String(e.binary))) || isEmulatorRow(e))) {
         losers.add(e);
         continue;
       }

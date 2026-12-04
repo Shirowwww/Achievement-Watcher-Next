@@ -29,8 +29,9 @@ const CONSOLE_EMULATORS = [
   { test: /^dolphin$/i, name: 'Dolphin', platform: 'Other', reader: 'retro' },
   { test: /^flycast$/i, name: 'Flycast', platform: 'Other', reader: 'retro' },
   { test: /^emuhawk$/i, name: 'BizHawk', platform: 'Other', reader: 'retro' },
-  { test: /^(?:yuzu|suyu|sudachi|citron|eden|torzu|ryujinx)$/i, name: '', platform: 'Nintendo Switch', reader: 'none' },
-  { test: /^cemu$/i, name: 'Cemu', platform: 'Other', reader: 'none' },
+  // The builds ship under several names: yuzu-cmd, Ryujinx.Ava, Ryujinx.Headless.SDL2, "Ryujinx Canary".
+  { test: /^(?:yuzu|suyu|sudachi|citron|eden|torzu|ryujinx|ryubing|kenji-?nx)(?:[-_. ](?:cmd|cli|room|qt|ava|sdl2|headless|gui|canary|nightly))*$/i, name: '', platform: 'Nintendo Switch', reader: 'none' },
+  { test: /^cemu(?:[-_. ](?:cmd|cli|gui))*$/i, name: 'Cemu', platform: 'Other', reader: 'none' },
   { test: /^(?:citra(?:-qt)?|lime3ds(?:-gui)?|azahar)$/i, name: '', platform: 'Other', reader: 'none' },
   { test: /^vita3k$/i, name: 'Vita3K', platform: 'PlayStation', reader: 'none' },
   { test: /^xemu$/i, name: 'xemu', platform: 'Xbox', reader: 'none' },
@@ -60,6 +61,12 @@ function consoleEmulatorFor(exePath) {
   const exe = String(exePath || '');
   const base = path.basename(exe, path.extname(exe));
   return CONSOLE_EMULATORS.find((entry) => entry.test.test(base)) || null;
+}
+
+// The emulator's own name, whatever build or fork of it the file is: "Ryujinx.Ava.exe" is "ryujinx".
+function consoleEmulatorFamily(exePath) {
+  const base = path.basename(String(exePath || ''), path.extname(String(exePath || '')));
+  return consoleEmulatorFor(base) ? (base.toLowerCase().match(/^[a-z0-9]+/) || [''])[0] : '';
 }
 
 const digits = canonicalSteamAppid;
@@ -310,4 +317,4 @@ function describeDetection(found, { t, watched = false, inLibrary = false } = {}
   };
 }
 
-module.exports = { detectManualGame, describeDetection, defaultReaders, consoleEmulatorFor };
+module.exports = { detectManualGame, describeDetection, defaultReaders, consoleEmulatorFor, consoleEmulatorFamily };

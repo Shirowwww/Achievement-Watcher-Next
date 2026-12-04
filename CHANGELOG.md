@@ -95,6 +95,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Ryujinx and its forks no longer show up as games (#259).** A Ryujinx kept as Ryujinx.Ava.exe or
+  Ryujinx.Headless.SDL2.exe, or unzipped under a folder named after the project (Ryubing, Canary),
+  was listed once per copy as a game with no achievements. Every build of Ryujinx, Yuzu and its forks
+  (Suyu, Sudachi, Citron, Eden) and Cemu is now taken for the emulator it is, and a copy already
+  recorded for playtime is dropped on the next scan. A game that ships its own emulator is still listed.
 - **An emulator in the wrong dll no longer passes for a working setup.** A 64-bit game loads
   steam_api64.dll only, so a GBE Fork build sitting in steam_api.dll beside a crack's
   steam_api64.dll (Dark Souls III under CODEX) records nothing, yet Game Health showed the emulator

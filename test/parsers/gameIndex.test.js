@@ -129,6 +129,14 @@ test('reconcile clears a binary the detector now refuses, keeping the game row',
   assert.equal(gameIndex.getName('uplay-6100'), "Assassin's Creed Mirage");
 });
 
+test('#259: reconcile clears an emulator seeded as a game, not a game that bundles one', () => {
+  gameIndex.upsert({ appid: 'local-aaaa1111', name: 'Ryujinx', binary: 'Ryujinx.Ava.exe', source: 'Unconfigured' });
+  gameIndex.upsert({ appid: 'local-bbbb2222', name: 'Bayonetta 2', binary: 'Cemu.exe', source: 'Unconfigured' });
+  gameIndex.reconcile([{ appid: 'local-aaaa1111', name: 'Ryujinx' }, { appid: 'local-bbbb2222', name: 'Bayonetta 2' }]);
+  assert.equal(readRows().find((g) => g.appid === 'local-aaaa1111').binary, '');
+  assert.equal(readRows().find((g) => g.appid === 'local-bbbb2222').binary, 'Cemu.exe');
+});
+
 test('reconcile keeps a binary the user picked even when the detector would refuse its name', () => {
   gameIndex.upsert({ appid: 'manual-crash', name: 'Crash Bandicoot N. Sane Trilogy', binary: 'CrashBandicootNSaneTrilogy.exe', source: 'Manual' });
   gameIndex.reconcile([{ appid: 'manual-crash', name: 'Crash Bandicoot N. Sane Trilogy' }]);

@@ -58,7 +58,7 @@ const uplayR2Installer = require(path.join(appPath, 'uplayR2Installer.js'));
 const uplayCatalogue = require(path.join(appPath, 'uplayCatalogue.js'));
 const { steamCdnImages } = require('../util/steamCdn.js');
 const { pickTrackedExe } = require('../util/launchBootstrappers.js');
-const { consoleEmulatorFor } = require('../util/manualGameDetect.js');
+const { consoleEmulatorFor, consoleEmulatorFamily } = require('../util/manualGameDetect.js');
 const steamCategoryBorrow = require('../util/steamCategoryBorrow.js');
 const { hostPaths, pathKey, withHostsMemo } = require('../util/winHosts.js');
 
@@ -1936,20 +1936,44 @@ const lettersOf = (value) => String(value).toLowerCase().replace(/[^a-z0-9]/g, '
 */
 function consoleEmulatorExeIn(dir) {
   const programs = (dirCache.readdir(dir) || [])
-    .filter((entry) => entry.isFile() && (/\.(?:exe|appimage)$/i.test(entry.name) || !path.extname(entry.name)))
+    // An extensionless file is a program on Linux only; on Windows it is a LICENSE or a data file.
+    .filter((entry) => entry.isFile() && (/\.(?:exe|appimage)$/i.test(entry.name) || (process.platform !== 'win32' && !path.extname(entry.name))))
     // The programs shallowGameExe() never takes for a game do not count either.
     .filter((entry) => ![...exeDetect.EXE_EXCLUDE, ...exeDetect.SOFT_PENALTY].some((rule) => rule.test(entry.name)) && !exeDetect.isKnownNonGameExe(entry.name))
     .map((entry) => entry.name);
   const emulator = programs.find((name) => consoleEmulatorFor(name));
   if (!emulator) return '';
-  const prefix = lettersOf(path.basename(emulator, path.extname(emulator)));
+  const prefix = lettersOf(consoleEmulatorFamily(emulator));
   return programs.every((name) => lettersOf(name).startsWith(prefix)) ? emulator : '';
 }
 
-// "_Yuzu", "ryujinx-1.1.1403-win_x64": a folder named after the emulator it holds is that emulator's.
+// "_Yuzu", "ryujinx-1.1.1403-win_x64", "ava-ryujinx-1.1.1403": a folder named after the emulator it
+// holds is that emulator's, whichever build (Ryujinx.Ava.exe, yuzu-cmd.exe) was found in it.
 function isNamedAfter(dir, exeName) {
-  const emulator = lettersOf(path.basename(exeName, path.extname(exeName)));
+  const emulator = lettersOf(consoleEmulatorFamily(exeName));
   return !!emulator && lettersOf(path.basename(dir)).includes(emulator);
+}
+
+// Switch and Wii U dumps: what a folder of emulator builds and roms holds, never part of a PC game.
+const CONSOLE_DUMP = /\.(?:nsp|xci|nsz|xcz|nca|wua|wux|wud)$/i;
+const EMULATOR_COLLECTION = /^(?:emulators?|emus?|switch|nintendo[ _-]?switch|wii[ _-]?u|roms?)$/i;
+
+// Does this folder, or one up to three levels below it, hold a console emulator?
+function holdsConsoleEmulator(dir, depth = 3) {
+  if (consoleEmulatorExeIn(dir)) return true;
+  return depth > 1 && (dirCache.readdir(dir) || []).some((entry) => entry.isDirectory() && holdsConsoleEmulator(path.join(dir, entry.name), depth - 1));
+}
+
+/*
+  The folder above an emulator is a game's when it holds something besides emulators and console dumps
+  (Bayonetta 2's code folder beside cemu), or when the emulator sits in a folder of its own name with
+  no dump beside it (Bayonetta 2\cemu). A Switch folder of builds (Ryubing-1.3.1\publish) is neither.
+*/
+function isGameAround(parent, dir, emulatorExe) {
+  if (EMULATOR_COLLECTION.test(path.basename(parent))) return false;
+  const entries = dirCache.readdir(parent) || [];
+  const more = entries.some((entry) => (entry.isDirectory() ? !holdsConsoleEmulator(path.join(parent, entry.name)) : !CONSOLE_DUMP.test(entry.name)));
+  return more || (isNamedAfter(dir, emulatorExe) && entries.length === 1);
 }
 
 // Prefer product metadata, then the folder name, then the executable name.
@@ -2519,6 +2543,8 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     const rawProductName = (pe.readExeProductName(exe.full) || '').trim();
     if (exeDetect.isInstallerProductName(rawProductName)) return; // a repack's installer or update, not the game
     if (isNonGameProduct(rawProductName)) return;
+    // A renamed emulator still says what it is in its version resource; a bundled one in a subfolder is the game's.
+    if (path.dirname(exe.full) === dir && consoleEmulatorFor(rawProductName)) return;
     const productName = rawProductName && !/^(application|app|launcher|loader|program|game|update|updater|uninstall|uninstaller|config|configuration|service|daemon|tool|tools|client)$/i.test(rawProductName)
       ? rawProductName
       : '';
@@ -2578,7 +2604,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
       const emulatorExe = ownExe ? consoleEmulatorExeIn(dir) : '';
       if (emulatorExe) {
         const parent = path.dirname(dir);
-        if (depth > 1 && !saveRoots.isLibraryLikeFolderName(path.basename(parent)) && !isNamedAfter(parent, emulatorExe)) emit(parent, readEntries(parent));
+        if (depth > 1 && !saveRoots.isLibraryLikeFolderName(path.basename(parent)) && !isNamedAfter(parent, emulatorExe) && isGameAround(parent, dir, emulatorExe)) emit(parent, readEntries(parent));
         return;
       }
       emit(dir, entries); // game folder

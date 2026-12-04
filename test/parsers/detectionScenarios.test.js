@@ -280,6 +280,45 @@ test('an emulator build in a folder of its own is not a game, whatever exe sorts
   assert.equal(found.filter((id) => id.startsWith('local-')).length, 2, `found: ${found.join(', ')}`);
 });
 
+// #259: six "Ryujinx" tiles, from builds whose exe is not plain Ryujinx.exe and from zips named differently.
+test('Ryujinx builds, forks and renamed copies never become games, a game bundling one still does', async () => {
+  const dirs = {};
+  const found = await detectIn({
+    build: ({ root }) => {
+      // The Avalonia build: the exe is Ryujinx.Ava.exe and the zip is not named after it.
+      dirs.ava = path.join(root, 'Nintendo stuff', 'ava-ryujinx-1.1.1403-win_x64');
+      writeBytes(path.join(dirs.ava, 'publish', 'Ryujinx.Ava.exe'));
+      // The headless build beside the GUI one, and a license file with no extension.
+      dirs.both = path.join(root, 'Nintendo stuff', 'ryubing-1.3.1-win_x64', 'publish');
+      writeBytes(path.join(dirs.both, 'Ryujinx.exe'));
+      writeBytes(path.join(dirs.both, 'Ryujinx.Headless.SDL2.exe'));
+      writeBytes(path.join(dirs.both, 'LICENSE'), 64);
+      // A fork under another name, and a portable copy kept loose in a collection folder.
+      dirs.canary = path.join(root, 'Misc', 'Canary Build');
+      writeBytes(path.join(dirs.canary, 'Ryujinx Canary.exe'));
+      dirs.sdl = path.join(root, 'Misc', 'Old', 'sdl2-ryujinx-headless', 'publish');
+      writeBytes(path.join(dirs.sdl, 'Ryujinx.Headless.SDL2.exe'));
+      dirs.eden = path.join(root, 'Misc', 'Eden Nightly');
+      writeBytes(path.join(dirs.eden, 'eden.exe'));
+      writeBytes(path.join(dirs.eden, 'eden-cmd.exe'));
+      // A game that ships its emulator inside its own folder is still the game.
+      dirs.port = path.join(root, 'Bayonetta 2');
+      writeBytes(path.join(dirs.port, 'cemu', 'Cemu.exe'));
+    },
+  });
+  assert.deepEqual(found.filter((id) => id.startsWith('local-')), [localId(dirs.port)], `found: ${found.join(', ')}`);
+});
+
+test('every build and fork of a console emulator is told apart from a game', () => {
+  const { consoleEmulatorFor, consoleEmulatorFamily } = require('../../app/util/manualGameDetect.js');
+  for (const exe of ['Ryujinx.exe', 'Ryujinx.Ava.exe', 'Ryujinx.Headless.SDL2.exe', 'Ryujinx Canary.exe', 'ryubing.exe', 'yuzu-cmd.exe', 'Suyu.exe', 'sudachi.exe', 'citron.exe', 'eden.exe', 'Cemu.exe']) {
+    assert.ok(consoleEmulatorFor(exe), exe);
+  }
+  for (const exe of ['Eden Of The Gods.exe', 'Cemu Quest.exe', 'Ryujinx Adventures.exe', 'Hollow Knight.exe']) assert.equal(consoleEmulatorFor(exe), null, exe);
+  assert.equal(consoleEmulatorFamily('Ryujinx.Ava.exe'), 'ryujinx');
+  assert.equal(consoleEmulatorFamily('Hollow Knight.exe'), '');
+});
+
 test('a tool whose version resource says what it is never becomes a game', () => {
   const isTool = achievements._internal.isNonGameProduct;
   for (const product of ['Python', 'QtWebEngine internal process', 'RTPatch Executable', 'Blake3 Hasher']) assert.equal(isTool(product), true, product);
