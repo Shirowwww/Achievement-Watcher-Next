@@ -18,6 +18,8 @@ const { hostPaths } = require(sharedAppModulePath('util/winHosts.js'));
 const { xdgAppDirs } = require(sharedAppModulePath('util/xdgAppDirs.js'));
 const { decodeXmlEntities: decodeXml } = require(sharedAppModulePath('util/xmlText.js'));
 const { LANG_FILE, toUnixSeconds, trophyType: ttype } = require(sharedAppModulePath('parser/shadps4.js'));
+const shadps4Ports = require(sharedAppModulePath('parser/shadps4Ports.js'));
+const { newestStateFile } = shadps4Ports;
 
 const watchers = kit.createWatcherList('shadps4', debug);
 const changes = createChangeCoalescer();
@@ -105,22 +107,22 @@ function subdirs(dir) {
   }
 }
 
-// One copy per shadPS4 user; the one written last is the one being played.
-function newestStateFile(home, id) {
-  let newest = null;
-  for (const user of subdirs(home)) {
-    const file = path.join(home, user, 'trophy', `${id}.xml`);
-    try {
-      const mtime = fs.statSync(file).mtimeMs;
-      if (!newest || mtime > newest.mtime) newest = { file, mtime };
-    } catch {}
+// The lists of the ports on a shadPS4 fork in the folders the port watchers follow, RecompLauncher's installs included.
+function portTargets(folders) {
+  const targets = [];
+  for (const folder of folders) {
+    for (const port of shadps4Ports.findPorts(folder)) {
+      for (const set of port.sets) {
+        if (set.statePath) targets.push({ appid: set.id, xmlDir: path.join(set.trophyDir, 'Xml'), iconsDir: path.join(set.trophyDir, 'Icons'), statePath: set.statePath });
+      }
+    }
   }
-  return newest && newest.file;
+  return targets;
 }
 
 // Discover ShadPS4 trophy sets under %APPDATA%/shadPS4 (trophy, game_data and their user/ forms) of every host:
-// the Windows build in a Wine prefix, or the Linux build's own data folder, native or Flatpak.
-function discover() {
+// the Windows build in a Wine prefix, or the Linux build's own data folder, native or Flatpak; then the ports' own.
+function discover(portFolders = kit.portWatchFolders()) {
   const targets = [];
   const seen = new Set();
   const dataDirs = [...new Set([...hostPaths('APPDATA', 'shadPS4'), ...xdgAppDirs('shadps4')])];
@@ -131,7 +133,7 @@ function discover() {
   for (const userRoot of userRoots) {
     for (const id of subdirs(path.join(userRoot, 'trophy')).filter((name) => /^NPWR/i.test(name))) {
       const trophyDir = path.join(userRoot, 'trophy', id);
-      const statePath = newestStateFile(path.join(userRoot, 'home'), id);
+      const statePath = newestStateFile(userRoot, id);
       if (seen.has(id) || !statePath || listXml(path.join(trophyDir, 'Xml')).length === 0) continue;
       targets.push({ appid: id, xmlDir: path.join(trophyDir, 'Xml'), iconsDir: path.join(trophyDir, 'Icons'), statePath });
       seen.add(id);
@@ -162,6 +164,12 @@ function discover() {
         break;
       }
     }
+  }
+
+  for (const target of portTargets(portFolders)) {
+    if (seen.has(target.appid)) continue;
+    targets.push(target);
+    seen.add(target.appid);
   }
   return targets;
 }
@@ -253,4 +261,4 @@ module.exports.stop = () => {
 };
 
 // Exposed for unit testing the pure reader.
-module.exports._internal = { parseXml, read, discover };
+module.exports._internal = { parseXml, read, discover, handleChange, cacheLoad, cacheSave };

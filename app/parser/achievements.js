@@ -25,6 +25,7 @@ const exophase = require(path.join(appPath, 'exophase.js'));
 const uplay = require(path.join(appPath, 'uplay.js'));
 const rpcs3 = require(path.join(appPath, 'rpcs3.js'));
 const shadps4 = require(path.join(appPath, 'shadps4.js'));
+const shadps4Ports = require(path.join(appPath, 'shadps4Ports.js'));
 const kytyps5 = require(path.join(appPath, 'kytyps5.js'));
 const xenia = require(path.join(appPath, 'xenia.js'));
 const x360Profile = require(path.join(appPath, 'x360Profile.js'));
@@ -2771,6 +2772,15 @@ function recompGamesIn(dir, source, listed = []) {
       debug.log(`[userdir] ${dir} could not be scanned for PS5 ports: ${scanError(err)}`);
     }
   }
+  if (source.shadps4) {
+    try {
+      // A port on a shadPS4 fork, read with shadPS4's files, unless another reader already took its folder.
+      const taken = games.flatMap((g) => [g.data && g.data.gameDir, g.data && g.data.installRoot]).filter((root) => typeof root === 'string' && root);
+      games.push(...shadps4Ports.scan(dir).filter((g) => unclaimed(g) && !portFinder.isUnder(g.data.installRoot, taken)));
+    } catch (err) {
+      debug.log(`[userdir] ${dir} could not be scanned for shadPS4 ports: ${scanError(err)}`);
+    }
+  }
   return games;
 }
 
@@ -2992,6 +3002,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   for (const g of data) {
     if (g.data && g.data.type === recompAchievements.TYPE && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
     if (g.data && g.data.type === 'x360recomp' && g.data.gameDir) _claimedDirs.add(path.resolve(g.data.gameDir).toLowerCase());
+    if (g.data && g.data.type === 'shadps4' && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
     if (g.data && g.data.type === 'ps4recomp') {
       for (const dir of [g.data.installRoot, g.data.dumpDir]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
     }

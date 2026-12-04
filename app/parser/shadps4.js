@@ -12,6 +12,7 @@ const xml2js = () => (xml2jsModule ||= require('xml2js'));
 const { lazyRequire } = require('../util/lazyRequire.js');
 const glob = lazyRequire('fast-glob');
 const ffs = require('../util/fsAsync');
+const shadps4Ports = require('./shadps4Ports.js');
 
 
 // Best-effort language → TROP_NN.XML suffix (ShadPS4/Sony index). english has no suffix (TROP.XML).
@@ -189,7 +190,7 @@ async function installedGames(dir, config) {
 /*
   shadPS4 0.19 and later: the schema in <user>/trophy/<NPWR…>/Xml and the unlocks in a copy of
   TROPCONF.XML at <home>/<user id>/trophy/<NPWR…>.xml, <home> being <user>/home unless the config
-  moves it. With several users, the most recently written copy wins.
+  moves it, or at <user>/trophy/<NPWR…>.xml in a port on a shadPS4 fork. The copy written last wins.
 */
 async function npTrophySets(dir, homeOverride) {
   const sets = [];
@@ -205,9 +206,7 @@ async function npTrophySets(dir, homeOverride) {
     for (const id of ids) {
       const trophyDir = path.join(trophyRoot, id);
       if ((await listXml(path.join(trophyDir, 'Xml'))).length === 0) continue;
-      const copies = await glob(`*/trophy/${id}.xml`, { cwd: home, onlyFiles: true, absolute: true, stats: true });
-      const newest = copies.sort((a, b) => b.stats.mtimeMs - a.stats.mtimeMs)[0];
-      sets.push({ id, trophyDir, statePath: newest ? path.normalize(newest.path) : undefined });
+      sets.push({ id, trophyDir, statePath: shadps4Ports.newestStateFile(userRoot, id, home) || undefined });
     }
   }
   return sets;

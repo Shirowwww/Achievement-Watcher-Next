@@ -105,6 +105,14 @@ renamed in 3.9.0 and the history is kept under one file.
   timed by the program the launcher records. A port whose trophies AW Next reads keeps that source;
   one with no achievements anywhere shows as a game without achievements, under the recompiled
   ports platform. Adding the folder by hand no longer lists anything twice.
+- **Ports built on shadPS4 show their trophies.** A native PC port built on a shadPS4 fork, such as
+  GR2port (Gravity Rush 2), keeps its trophies in a folder of its own, userdata beside the game or a
+  folder named after the port in your application data, and writes its unlocks beside the trophy
+  list. AW Next looked only in shadPS4's own folders, so the game showed with no trophies and no
+  artwork. It now reads those folders wherever the port came from, RecompLauncher, a watched folder,
+  a game library or the game added by hand, lists the trophies and the unlocks, notifies new ones,
+  and no longer shows the port a second time as a game without achievements. Follows the shadPS4
+  switch.
 - **Notification popups no longer show an empty icon square, and appear sooner.** When an achievement
   icon could not be downloaded in time, for instance on a game just released whose pictures are not
   on Steam's servers yet, the in-game popup drew a blank box, and it waited up to 4 seconds for the

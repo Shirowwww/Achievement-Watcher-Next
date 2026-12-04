@@ -282,7 +282,8 @@ function withoutNativeDuplicates(records, known) {
   const roots = [];
   for (const record of Array.isArray(known) ? known : []) {
     const data = (record && record.data) || {};
-    if (data.type === TYPE || !sourceIdentity.isRecompSource(record && record.source)) continue;
+    // A port read with an emulator's format (a shadPS4 fork) names its own install too.
+    if (data.type === TYPE || !(sourceIdentity.isRecompSource(record && record.source) || data.installRoot)) continue;
     for (const dir of [data.gameDir, data.installRoot, data.root]) if (typeof dir === 'string' && dir) roots.push(pathKey(dir));
   }
   return records.filter((record) => {
