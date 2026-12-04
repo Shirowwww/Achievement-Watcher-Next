@@ -72,8 +72,7 @@
       "undici": "8.12.3"
     },
     "node-gyp": {
-      "undici": "8.12.3",
-      "tar": "7.5.22"
+      "undici": "8.12.3"
     },
     "ws": "8.23.1",
     "xml2js": "$xml2js",
