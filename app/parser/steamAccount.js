@@ -196,12 +196,17 @@ async function loadLibrary({ cacheFile, fetchLibrary, log = () => {}, now = Date
   so it cached a silence as "nothing unlocked".
 
   Returns the same shape the local reader produces. An empty list is a real answer, and a call that
-  could not be made, or a profile that hides its game details, throws.
+  could not be made, a profile that hides its game details, or a game Steam knows nothing of, throws.
 */
 const PLAYER_ACHIEVEMENTS_URL = 'https://api.steampowered.com/IPlayerService/GetUserAchievements/v1/';
 const GAME_ACHIEVEMENTS_URL = 'https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/';
 const PRIVATE_PROFILE_RETRY_MS = 6 * 60 * 60 * 1000;
 const privateProfiles = new Map();
+// Steam answers the same empty object for an unplayed game and for hidden details: only several
+// different games empty in a row condemn the profile, and any real answer clears the count.
+const PRIVATE_AFTER_EMPTY_GAMES = 3;
+const EMPTY_GAME_WINDOW_MS = 60 * 60 * 1000;
+const emptyGames = new Map();
 // appid -> { hash, index }: one schema request per game while Steam reports the same schema hash.
 const keyIndexes = new Map();
 
@@ -228,12 +233,22 @@ async function fetchPlayerAchievements({ steamid, appid, fetchImpl, log = () => 
   const response = (json && json.response) || {};
   const index = await schemaKeyIndex(request, app, Number(response.schema_hash) || 0, signal);
   const unlocks = steamSchemaFetch.mapUserAchievements(response, index);
-  if (unlocks) return unlocks;
-  // Steam answers the same empty object for a game without stats and for hidden game details.
+  if (unlocks) {
+    emptyGames.delete(user);
+    return unlocks;
+  }
   if (index.size === 0) return [];
-  privateProfiles.set(user, now);
-  log('[steam] the connected Steam profile hides its game details, so games not played here cannot be read from it');
-  throw new Error('steam-profile-private');
+  const recent = new Map([...(emptyGames.get(user) || [])].filter(([, at]) => now - at < EMPTY_GAME_WINDOW_MS));
+  recent.set(app, now);
+  emptyGames.set(user, recent);
+  if (recent.size >= PRIVATE_AFTER_EMPTY_GAMES) {
+    emptyGames.delete(user);
+    privateProfiles.set(user, now);
+    log('[steam] the connected Steam profile hides its game details, so games not played here cannot be read from it');
+    throw new Error('steam-profile-private');
+  }
+  // Nothing is known for this game (a shared or never-played one), which says nothing of the profile.
+  throw new Error('steam-game-unknown');
 }
 
 module.exports = {

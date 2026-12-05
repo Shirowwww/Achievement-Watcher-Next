@@ -16,6 +16,7 @@ const read = (...parts) => fs.readFileSync(path.join(appDir, ...parts), 'utf8');
 const REAL_MODULES = {
   'APP/util/interfaceMode.js': read('util', 'interfaceMode.js'),
   'APP/util/onboardingDetect.js': read('util', 'onboardingDetect.js'),
+  'APP/util/steamUserOptions.js': read('util', 'steamUserOptions.js'),
   'APP/locale/t.js': read('locale', 't.js'),
   deepmerge: fs.readFileSync(path.join(appDir, 'node_modules', 'deepmerge', 'dist', 'cjs.js'), 'utf8'),
 };

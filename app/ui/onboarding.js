@@ -5,6 +5,7 @@ const merge = require('deepmerge');
 const onboardingAvatar = require(path.join(appPath, 'components/userAvatar/avatar.js'));
 const onboardingAvatarStore = require(path.join(appPath, 'util/avatarStore.js'));
 const uiLanguages = require(path.join(appPath, 'locale/uiLanguages.js'));
+const { steamUserOptions: onboardingSteamUserOptions } = require(path.join(appPath, 'util/steamUserOptions.js'));
 const onboardingInterfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
 const onboardingFolderDiagnosis = require(path.join(appPath, 'util/folderDiagnosis.js')).describeFolderDiagnosis;
 const onboardingT = require(path.join(appPath, 'locale/t.js')).t;
@@ -691,7 +692,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     selector.empty().append($('<option>').attr('value', '0').text(t.none));
     try {
       const list = ipcRenderer.sendSync('get-steam-user-list') || [];
-      for (const user of list) selector.append($('<option>').attr('value', user.user).text(user.name));
+      for (const row of onboardingSteamUserOptions(list, selected).filter((entry) => entry.text !== null)) selector.append($('<option>').attr('value', row.value).text(row.text));
     } catch (err) {
       debug.log(err);
     }

@@ -13,6 +13,7 @@ const userThemes = require(path.join(appPath, 'util/userThemes.js'));
 const themeLayers = require(path.join(appPath, 'util/themeLayers.js'));
 const themeMock = require(path.join(appPath, 'util/themeMock.js'));
 const themeFonts = require(path.join(appPath, 'util/themeFonts.js'));
+const { steamUserOptions } = require(path.join(appPath, 'util/steamUserOptions.js'));
 const DEFAULT_THEME_COLOR = themeLayers.BUILTIN_COLORS.default.bg;
 const emulatorFixEligibility = require(path.join(appPath, 'util/emulatorFixEligibility.js'));
 const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
@@ -6112,26 +6113,12 @@ function readHiddenSteamLibraries() {
 }
 
 function populateLegitUsers(selected) {
-  let list = ipcRenderer.sendSync('get-steam-user-list');
-  let selector = $('#option_mainSteam');
-  let defaultOption = selector.find('option[value="0"]');
-  defaultOption.prop('selected', selected === '0');
+  const rows = steamUserOptions(ipcRenderer.sendSync('get-steam-user-list'), selected);
+  const selector = $('#option_mainSteam');
+  const defaultOption = selector.find('option[value="0"]').first();
   selector.empty();
-  selector.append(defaultOption);
-  if (!list || list.length === 0) {
-    // Fetched over the network; offline it comes back empty. Keep the saved account selectable
-    // so a save while offline doesn't overwrite it with "0".
-    if (selected && selected !== '0') {
-      selector.append($('<option>').attr('value', selected).prop('selected', true).text(selected));
-      defaultOption.prop('selected', false);
-    }
-    return;
+  for (const row of rows) {
+    const option = row.text === null ? defaultOption : $('<option>').attr('value', row.value).text(row.text);
+    selector.append(option.prop('selected', row.selected));
   }
-  for (let user of list)
-    selector.append(
-      $('<option>')
-        .attr('value', user.user)
-        .prop('selected', selected === user.user)
-        .text(user.name)
-    );
 }

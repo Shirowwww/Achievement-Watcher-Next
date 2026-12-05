@@ -119,6 +119,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **One unplayed game no longer hides a Steam account's unlocks (#261).** Steam gives the same
+  empty answer for a game the account never played, such as a Steam Family game, as for a profile
+  that hides its game details. AW Next took one such game as a private profile and stopped reading
+  every other game of that account for six hours; now a single empty game says nothing about the
+  profile, and only several in a row do. The Filter by user list in Settings, Accounts, and the
+  account list of first-run setup no longer repeat "All accounts" or list an account "0".
 - **Ryujinx and its forks no longer show up as games (#259).** A Ryujinx kept as Ryujinx.Ava.exe or
   Ryujinx.Headless.SDL2.exe, or unzipped under a folder named after the project (Ryubing, Canary),
   was listed once per copy as a game with no achievements. Every build of Ryujinx, Yuzu and its forks

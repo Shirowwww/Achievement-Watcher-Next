@@ -128,19 +128,34 @@ test('a game with no stats reads as an empty list, which is safe to cache', asyn
 test('a refusal, hidden game details or a dead host throws instead of reporting nothing unlocked', async () => {
   const refused = steamApi({ player: () => json({}, false, 400) });
   await assert.rejects(steamAccount.fetchPlayerAchievements({ ...freshAccount(), appid: '105', fetchImpl: refused }), /http-400/);
-  await assert.rejects(steamAccount.fetchPlayerAchievements({ ...freshAccount(), appid: '105', fetchImpl: steamApi({ player: EMPTY }) }), /private/);
+  await assert.rejects(steamAccount.fetchPlayerAchievements({ ...freshAccount(), appid: '105', fetchImpl: steamApi({ player: EMPTY }) }), /steam-game-unknown/);
   const dead = async () => {
     throw new Error('fetch failed');
   };
   await assert.rejects(steamAccount.fetchPlayerAchievements({ ...freshAccount(), appid: '105', fetchImpl: dead }), /fetch failed/);
 });
 
-test('a private profile is asked once, not once per game', async () => {
+test('a private profile is asked a few times, then not once per game', async () => {
   const account = freshAccount();
   const asked = [];
   const fetchImpl = steamApi({ player: EMPTY, asked });
-  for (const appid of ['10', '20', '30']) await assert.rejects(steamAccount.fetchPlayerAchievements({ ...account, appid, fetchImpl }), /private/);
-  assert.equal(asked.filter((url) => url.includes('/GetUserAchievements/')).length, 1);
+  for (const appid of ['10', '20']) await assert.rejects(steamAccount.fetchPlayerAchievements({ ...account, appid, fetchImpl }), /steam-game-unknown/);
+  for (const appid of ['30', '40', '50']) await assert.rejects(steamAccount.fetchPlayerAchievements({ ...account, appid, fetchImpl }), /private/);
+  assert.equal(asked.filter((url) => url.includes('/GetUserAchievements/')).length, 3);
+});
+
+// Issue #261: one never-played (Family shared) game answered empty and condemned the whole profile.
+test('one empty answer for a game does not make the profile private for its other games', async () => {
+  const account = freshAccount();
+  const fetchImpl = async (url) => {
+    if (url.includes('/GetUserAchievements/')) return json(url.includes('appid=4540') ? EMPTY : PLAYER_STATS);
+    return json(SCHEMA);
+  };
+  await assert.rejects(steamAccount.fetchPlayerAchievements({ ...account, appid: '4540', fetchImpl }), /steam-game-unknown/);
+  const unlocks = await steamAccount.fetchPlayerAchievements({ ...account, appid: '201', fetchImpl });
+  assert.equal(unlocks[0].achieved, 1);
+  await assert.rejects(steamAccount.fetchPlayerAchievements({ ...account, appid: '4540', fetchImpl }), /steam-game-unknown/);
+  await steamAccount.fetchPlayerAchievements({ ...account, appid: '202', fetchImpl });
 });
 
 test('an empty list cached before the fix is asked again, a newer one is trusted', async () => {

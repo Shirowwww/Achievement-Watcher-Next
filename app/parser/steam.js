@@ -32,6 +32,7 @@ const fuzzyAppid = require(path.join(appPath, 'util/fuzzyAppid.js'));
 const { ipcInvoke, ipcAvailable } = require(path.join(appPath, 'util/ipcInvoke.js'));
 const steamLanguages = require(path.join(appPath, 'locale/steam.json'));
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
+const { realAccountIds } = require('../util/steamUserOptions.js');
 const { iconCacheDir } = require('../util/dataLayout.js');
 const emuSave = require(path.join(appPath, 'parser/emuSave.js'));
 const saveState = require(path.join(appPath, 'parser/saveState.js'));
@@ -1218,6 +1219,7 @@ const getSteamUsers = (module.exports.getSteamUsers = async (steamPath) => {
   let users = steamRegistry().subkeys('Users');
   if (!users || users.length == 0) users = await glob('*([0-9])', { cwd: path.join(steamPath, 'userdata'), onlyDirectories: true, absolute: false });
 
+  users = realAccountIds(users);
   if (users.length == 0) throw 'No Steam User ID found';
 
   /*
