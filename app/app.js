@@ -3285,12 +3285,23 @@ async function applyCoverWithFallback(game, headerEl, imgName, orientation = 'la
   return { ok: false, reason: 'missing' };
 }
 
+// The tool's own question says where the code comes from; a repeated question means the last one failed.
+function steamGuardDescription(question) {
+  if (/(incorrect|invalid|wrong|expired|try again)/i.test(question))
+    return t('steam-guard-retry', "That code didn't work. Enter the newest one.", "Ce code n'a pas marché. Saisis le plus récent.");
+  if (/mail/i.test(question))
+    return t('enter-the-code-sent-by-email-to-confirm-the-steam-login', 'Enter the code sent by email to confirm the Steam login.', 'Saisis le code reçu par e-mail pour confirmer la connexion Steam.');
+  if (/(2fa|two.?factor|mobile|authenticator|\bapp\b)/i.test(question))
+    return t('steam-guard-app-code', 'Enter the code from the Steam Mobile app to confirm the Steam login.', "Saisis le code de l'appli Steam Mobile pour confirmer la connexion Steam.");
+  return t('steam-guard-generic-code', 'Enter your Steam Guard code to confirm the Steam login.', 'Saisis ton code Steam Guard pour confirmer la connexion Steam.');
+}
+
 // Styled in-app text prompt (Electron disables window.prompt). Resolves to the trimmed value or null.
 // allowEmpty: an empty Confirm resolves '' instead of null, for a field where empty means "clear".
 // title and icon name the action (the menu item's own label), so the card does not read "Input required".
 function promptText(message, defaultValue = '', type = 'text', { allowEmpty = false, maxLength = 0, title: promptTitle = '', icon: promptIcon = '' } = {}) {
   return new Promise((resolve) => {
-    const isSteamGuard = /(steam.*(?:2fa|guard)|(?:2fa|guard).*code|two.?factor)/i.test(message);
+    const isSteamGuard = /(steam.*(?:2fa|guard)|(?:2fa|guard|e-?mail|auth).*code|two.?factor)/i.test(message);
     const overlay = document.createElement('div');
     overlay.className = 'aw-prompt-overlay';
     const box = document.createElement('div');
@@ -3308,9 +3319,7 @@ function promptText(message, defaultValue = '', type = 'text', { allowEmpty = fa
     title.textContent = isSteamGuard ? 'Steam Guard' : promptTitle.replace(/\s*(?:…|\.\.\.)$/, '') || t('input-required', 'Input required', 'Saisie requise');
     const label = document.createElement('div');
     label.className = 'aw-prompt-description';
-    label.textContent = isSteamGuard
-      ? t('enter-the-code-sent-by-email-to-confirm-the-steam-login', 'Enter the code sent by email to confirm the Steam login.', 'Saisis le code reçu par e-mail pour confirmer la connexion Steam.')
-      : message;
+    label.textContent = isSteamGuard ? steamGuardDescription(message) : message;
     copy.append(title, label);
     heading.append(icon, copy);
     const input = document.createElement('input');
@@ -3323,10 +3332,22 @@ function promptText(message, defaultValue = '', type = 'text', { allowEmpty = fa
       input.autocomplete = 'one-time-code';
       input.spellcheck = false;
       input.setAttribute('aria-label', t('steam-guard-code', 'Steam Guard code', 'Code Steam Guard'));
-      input.addEventListener('input', () => {
-        input.value = input.value.replace(/\s+/g, '').toUpperCase();
-      });
     }
+    // Says who asks and that Cancel is harmless: the card otherwise pops up with no context.
+    const note = document.createElement('div');
+    note.className = 'aw-prompt-note';
+    note.id = 'aw-prompt-note';
+    note.innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i>';
+    note.append(
+      document.createTextNode(
+        t(
+          'steam-guard-note',
+          'Steam asks for this because the emulator tools sign in to fetch achievement data. The code only goes to Steam, and Cancel skips this step.',
+          "Steam le demande car les outils d'émulateur se connectent pour récupérer les données des succès. Le code ne part que chez Steam, et Annuler saute cette étape."
+        )
+      )
+    );
+    if (isSteamGuard) input.setAttribute('aria-describedby', note.id);
     const row = document.createElement('div');
     row.className = 'aw-prompt-actions';
     const cancel = document.createElement('button');
@@ -3336,7 +3357,15 @@ function promptText(message, defaultValue = '', type = 'text', { allowEmpty = fa
     ok.className = 'aw-prompt-button primary';
     ok.textContent = t('confirm', 'Confirm', 'Valider');
     row.append(cancel, ok);
-    box.append(heading, input, row);
+    box.append(heading, input, ...(isSteamGuard ? [note] : []), row);
+    if (isSteamGuard) {
+      const syncOk = () => {
+        input.value = input.value.replace(/\s+/g, '').toUpperCase();
+        ok.disabled = !input.value;
+      };
+      input.addEventListener('input', syncOk);
+      syncOk();
+    }
     overlay.append(box);
     document.body.append(overlay);
     input.focus();

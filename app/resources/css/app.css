@@ -8171,6 +8171,19 @@ body.is-resizing #game-list {
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
+.aw-prompt-note {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+.aw-prompt-note > i {
+  flex: none;
+  margin-top: 0.2em;
+  opacity: 0.8;
+}
 .aw-prompt-actions {
   display: flex;
   justify-content: flex-end;

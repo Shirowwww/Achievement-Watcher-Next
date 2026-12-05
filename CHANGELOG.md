@@ -41,6 +41,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **A clearer Steam Guard prompt.** When the emulator tools sign in to Steam, the code prompt now
+  says where the code comes from, the Steam Mobile app or an email, as Steam asked, says so when a
+  code did not work, and explains in one line why Steam asks and that Cancel simply skips the step.
+  Confirm stays off until a code is typed.
 - **Recompiled ports have a platform of their own (#253).** The library's platform filter, the
   stats panel and collections now group Xbox 360, PS3, PS4 and PS5 recompilations and the PC ports
   under "Recompiled ports (recomp)", instead of mixing them with the Xenia, RPCS3 or ShadPS4 games
