@@ -2047,12 +2047,22 @@ function createPresetDesigner({
     $('#pd-layer-note').text((_, text) => `${text} ${saved}`);
     $('#options-notify-designer .pd-template').removeClass('is-on');
     writePresetOptions({});
-    refreshPresetImages('', '');
-    refreshPresetFonts('');
+    const listed = Promise.all([refreshPresetImages('', ''), refreshPresetFonts('')]);
     resetPresetHistory();
     const frame = previewFrame();
     renderPreviewDocument(readPresetOptions());
-    if (frame) frame.addEventListener('load', () => seedLayerControlsFromBase(frame), { once: true });
+    // The seeded colours are the base's own, not an edit: without settling them, the next base picked
+    // asked to "replace your changes" on a layer nobody touched.
+    if (frame) {
+      frame.addEventListener(
+        'load',
+        () => {
+          seedLayerControlsFromBase(frame);
+          settleAppliedDesign(listed);
+        },
+        { once: true }
+      );
+    }
     updateCreateButtonMode();
     updateDeleteButtonVisibility();
     return true;
