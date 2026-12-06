@@ -16,8 +16,11 @@ const CHUNK_BYTES = 4 * 1024 * 1024;
 const MAX_UNIX_S = 4102444800;
 const TROPHY_LINE = /^\s*(\d{1,4})\s+(\d{1,13})\s*$/;
 const RUNTIME_UNLOCK = /(?:Runtime|Trophies): trophy (\d{1,4}) (?:\(platinum\) )?unlocked\b/;
-const CONTEXT_LINE = /\b(?:Preparing |Switching to |The game started |Runtime: SystemService: load executable )|^Output: /;
+// "=== <port> <version>: <title> (uc2) ===" heads each session of zorde23's Uncharted port.
+const CONTEXT_LINE = /\b(?:Preparing |Switching to |The game started |Runtime: SystemService: load executable )|^Output: |^=== .*\(uc[123]\) ===\s*$/;
+const UNCHARTED_HEADER = /\(uc([123])\) ===\s*$/;
 const COLLECTIONS = ['uncharted', 'prototype'];
+const UNCHARTED_PORTS = new Set(['uncharted', 'ucndc']);
 
 // The bytes that tell a log that grew from one rewritten since it was last read: its first ones,
 // and the last ones before where the previous read stopped.
@@ -153,7 +156,9 @@ function gameFromText(text, port = 'uncharted') {
     if (/(?:eboot\.bin|[\\/]out[\\/]boot-linked\.bin)|^Output: .*[\\/]out[\\/]?\s*$/i.test(text)) return 'p1';
     return '';
   }
-  if (port !== 'uncharted') return '';
+  if (!UNCHARTED_PORTS.has(port)) return '';
+  const header = UNCHARTED_HEADER.exec(text);
+  if (header) return `u${header[1]}`;
   if (/big2(?:-ps4_Shipping\.elf|[\\/].*boot-linked\.bin)/i.test(text)) return 'u2';
   if (/big3(?:-ps4_Shipping\.elf|[\\/].*boot-linked\.bin)/i.test(text)) return 'u3';
   if (/(?:eboot\.bin|[\\/]eboot[\\/].*boot-linked\.bin)/i.test(text)) return 'u1';

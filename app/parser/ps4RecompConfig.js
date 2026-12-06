@@ -17,7 +17,8 @@ const MAX_LISTED = 64;
 // Recomp's launcher.ini has base= and update=: the base game holds the trophy list.
 const GAME_KEYS = ['game_dir', 'game_path', 'game', 'app0', 'prepared_dir', 'base_dir', 'base', 'update'];
 const SECTION_KEYS = /^(?:launcher|paths|folders)$/i;
-const LOCAL_CONFIGS = ['settings.json', 'launcher.json', 'launcher.ini', 'launcher/settings.json', 'user/launcher.ini', 'user/launcher.json', 'data/launcher.json', 'data/settings.json', 'user/launcher_settings.json'];
+// launcher_settings.json: Supermedo's Uncharted launcher once made portable (Mevlock's fork, #266).
+const LOCAL_CONFIGS = ['launcher_settings.json', 'settings.json', 'launcher.json', 'launcher.ini', 'launcher/settings.json', 'user/launcher.ini', 'user/launcher.json', 'data/launcher.json', 'data/settings.json', 'user/launcher_settings.json'];
 const RUNTIME_FOLDERS = ['bin', 'data', 'logs'];
 const IMAGE = /^(?:boot|content|boot-linked)\.bin$/i;
 const LOG_NAME = /^(?:[A-Z][A-Z0-9]*_)*(?:LAST_RUN_LOG|LAST_LOG|LOGS?(?:_(?:DIR|FILE|PATH|FOLDER))?)$/;

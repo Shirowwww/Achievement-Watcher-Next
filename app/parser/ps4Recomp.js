@@ -52,11 +52,12 @@ const NATIVE_PORT = { port: 'native', launcher: '', settings: '', env: '', marke
 // Where native ports keep their user folder, in the order they are looked for.
 const NATIVE_USER_DIRS = [['user'], ['data', 'user'], ['bin', 'user']];
 
-// The Collection dump (CUSA02344) binds service labels 1-3 to sce_sys/trophy/trophy01-03.trp.
+// The Collection dump (CUSA02344) binds service labels 1-3 to sce_sys/trophy/trophy01-03.trp; the NP
+// ids are the ones Supermedo's scripts/trophies.py falls back on.
 const UNCHARTED_GAMES = [
-  { game: 'u1', title: "Uncharted: Drake's Fortune Remastered", slot: 1 },
-  { game: 'u2', title: 'Uncharted 2: Among Thieves Remastered', slot: 2 },
-  { game: 'u3', title: "Uncharted 3: Drake's Deception Remastered", slot: 3 },
+  { game: 'u1', title: "Uncharted: Drake's Fortune Remastered", slot: 1, npcommid: 'NPWR09798_00' },
+  { game: 'u2', title: 'Uncharted 2: Among Thieves Remastered', slot: 2, npcommid: 'NPWR09799_00' },
+  { game: 'u3', title: "Uncharted 3: Drake's Deception Remastered", slot: 3, npcommid: 'NPWR09801_00' },
 ];
 const PROBE_SCRIPT = /^probe_([a-z0-9_]{1,40})\.py$/i;
 
@@ -91,6 +92,8 @@ const PORTS = [
   { port: 'medievil', launcher: 'MediEvil.exe', settings: 'medievil-launcher', env: 'GOW3', marker: 'medievil' },
   // A fork that kept the God of War III launcher's art: only its exe tells it apart.
   { port: 'wipeout', launcher: 'WipEout.exe', settings: 'wipeout-launcher', env: 'GOW3', marker: 'gow3' },
+  // zorde23's Nathan Drake Collection, on the same runner: launcher.json beside it, launcher/uc.ico.
+  { port: 'ucndc', launcher: 'Uncharted Launcher.exe', settings: '', env: 'GOW3', marker: 'uc', games: UNCHARTED_GAMES },
 ];
 
 let debug = { log() {}, warn() {}, error() {} };
@@ -361,7 +364,20 @@ function resolveDirs(root, port, settings, script) {
   const gameDir = pick('GAME_DIR', 'game_dir', bases);
   const explicitUser = pick('USER_DIR', 'user_dir', bases);
   const logsInData = port.port === 'generic' && RUNNER_LOGS.some((name) => isRegularFile(path.join(dataDir, name)));
-  return { gameDir, dataDir, userDir: explicitUser || (logsInData ? dataDir : path.join(dataDir, 'user')) };
+  return { gameDir, dataDir, userDir: explicitUser || (logsInData ? dataDir : path.join(dataDir, 'user')), ownDirs: ownGameDirs(root, port, settings, extra) };
+}
+
+// The folder a collection's launcher names for one game dumped on its own (game_dir_u1, BB_GAME_DIR_U1, #266).
+function ownGameDirs(root, port, settings, extra) {
+  const dirs = {};
+  if (!port.env || !Array.isArray(port.games)) return dirs;
+  for (const { game, slot } of port.games) {
+    if (!Number.isInteger(slot)) continue;
+    const variable = `${port.env}_GAME_DIR_${game.toUpperCase()}`;
+    const dir = [extra[variable], process.env[variable], settings[`game_dir_${game}`]].map((value) => localDir(root, value)).find((value) => value && allowedFromConfig(value, root));
+    if (dir) dirs[game] = dir;
+  }
+  return dirs;
 }
 
 // The one original dump below a port that names none: a folder holding sce_sys/param.sfo.
@@ -486,6 +502,25 @@ function collectionGames(install, identity, sets) {
 }
 
 /*
+  Where each collection game's list is: the folder its launcher names for it, then the collection's
+  dump. Dumped on its own, a game may number its list 00 (Supermedo's scripts/trophies.py trp_for).
+*/
+function collectionSets(install, dirs, identity, sets) {
+  const own = dirs.ownDirs || {};
+  const fromCollection = (entry) => ({ entry, dumpDir: dirs.gameDir, slot: entry.slot, npcommid: identity.bindings.get(entry.slot) || '' });
+  if (Object.keys(own).length === 0) return collectionGames(install, identity, sets).map(fromCollection);
+  return install.port.games.flatMap((entry) => {
+    const dumpDir = own[entry.game] || '';
+    const ownSets = dumpDir ? trophySets(dumpDir, install.root) : new Map();
+    const slot = [entry.slot, 0].find((candidate) => ownSets.has(candidate));
+    if (slot === undefined) return sets.has(entry.slot) ? [{ ...fromCollection(entry), npcommid: identity.bindings.get(entry.slot) || entry.npcommid }] : [];
+    const set = ownSets.get(slot);
+    const npcommid = schema.dumpIdentity(dumpDir).bindings.get(slot) || (set.trp ? recoveredNpcommid(set.trp, trophyKey(install.root)) : '') || entry.npcommid || '';
+    return [{ entry, dumpDir, slot, npcommid }];
+  });
+}
+
+/*
   What a record reads besides its unlock logs: progress files in its user folders, the session logs
   its launcher rotates (in a package, any log of the data folder), the logs its sources declare and,
   for PROTOTYPE, the launcher setting naming the game a session starts in.
@@ -511,10 +546,9 @@ function gameTargets(install, dirs, identity, sets) {
   const base = { port: port.port, installRoot: root, dumpDir: dirs.gameDir, dataDir: dirs.dataDir, userDir: dirs.userDir, ...recordSources(install, dirs, identity) };
   const exe = launcherExe(root, port);
   if (port.games) {
-    return collectionGames(install, identity, sets).map((entry) => {
-      const npcommid = identity.bindings.get(entry.slot) || '';
+    return collectionSets(install, dirs, identity, sets).map(({ entry, dumpDir, slot, npcommid }) => {
       const appid = appidOf(npcommid || `${port.port}-${entry.game}`);
-      return { appid, ...base, game: entry.game, title: entry.title, slot: entry.slot, npcommid, exe, logs: [LAST_RUN_LOG] };
+      return { appid, ...base, dumpDir, game: entry.game, title: entry.title, slot, npcommid, exe, logs: [LAST_RUN_LOG] };
     });
   }
   // A game unlocks into its default set (service label 0); more sets are add-on lists (#226).
@@ -652,11 +686,12 @@ function discover(dir) {
         continue;
       }
       const sets = trophySets(dirs.gameDir, install.root);
-      if (sets.size === 0) {
+      const found = sets.size > 0 || Object.keys(dirs.ownDirs || {}).length > 0 ? gameTargets(install, dirs, schema.dumpIdentity(dirs.gameDir), sets) : [];
+      if (sets.size === 0 && found.length === 0) {
         debug.log(`[ps4recomp] '${install.root}': no trophy data, the launcher must point at the original game`);
         continue;
       }
-      games.push(...gameTargets(install, dirs, schema.dumpIdentity(dirs.gameDir), sets));
+      games.push(...found);
     } catch (err) {
       debug.warn(`[ps4recomp] '${install.root}' could not be read: ${err && err.message ? err.message : err}`);
     }

@@ -230,6 +230,29 @@ test('a port is followed until its first unlock in trophy/<NP id>.log', async ()
   }
 });
 
+// #266: Mevlock's launcher names a folder per game outside the port; the runtime appends to <user>/trophy/<NP id>.log.
+test('an Uncharted game in a folder of its own is announced from its NP id log', async () => {
+  const base = path.join(temp, 'mevlock', 'Games');
+  const u1 = fixture.makeGameDump(path.join(base, 'Uncharted - Drakes Fortune', 'Game'), { titleId: 'CUSA02320', title: 'Uncharted 1', sets: [{ slot: 1, npcommid: 'NPWR09798_00', title: 'Uncharted 1' }] });
+  const root = fixture.makePort(path.join(base, 'uncharted-windows'), 'uncharted');
+  fixture.write(path.join(root, 'launcher_settings.json'), JSON.stringify({ game_dir: '', game_dir_u1: u1 }));
+  const log = fixture.write(path.join(root, 'user', 'trophy', 'NPWR09798_00.log'), '5 1796340921\n');
+  writeDb([root]);
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.appendFileSync(log, '1 1796344173\n');
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
+    assert.equal(ctx.sent.length, 1, 'the unlock already there at start stays silent');
+    assert.equal(ctx.sent[0].appid, 'ps4recomp-NPWR09798_00');
+    assert.equal(ctx.sent[0].achievementDisplayName, 'Hunter');
+    assert.equal(ctx.sent[0].time, 1796344173);
+  } finally {
+    watcher.stop();
+  }
+});
+
 // HayatoG's launchers start a new out/logs/run-<date>.log per session.
 test('a new session log of a native port is announced, the old ones stay silent', async () => {
   const root = path.join(temp, 'tlg', 'port');
