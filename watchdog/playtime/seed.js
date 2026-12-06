@@ -88,7 +88,53 @@ const SHARED_BINARIES = new Set([
   'game.exe', 'nw.exe', 'launcher.exe', 'start.exe', 'play.exe', 'run.exe', 'main.exe', 'app.exe',
   'client.exe', 'dosbox.exe', 'scummvm.exe', 'java.exe', 'javaw.exe', 'python.exe', 'pythonw.exe',
   'steamclient_loader.exe', 'steamclient_loader_x64.exe', 'steamclient_loader_x86.exe', 'ue4game-win64-shipping.exe',
+  'setup.exe', 'install.exe', 'launch.exe',
 ]);
+
+// Loose local echo of exeDetect.js's nameSimilarity(), kept separate rather than pulling the
+// app-side exe-detection module into this long-running daemon for one heuristic.
+function normalizeForSimilarity(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function tokenizeForSimilarity(value) {
+  return String(value || '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 3);
+}
+
+// Does the running process's own folder look like it belongs to this game?
+function relatedToFolder(name, filepath) {
+  return relatedNames(name, path.basename(path.dirname(String(filepath || ''))));
+}
+
+// The same check up a few levels: a loader or launcher often sits in _ColdClient or Binaries\Win64.
+const ANCESTOR_LEVELS = 4;
+function relatedToAncestors(name, filepath) {
+  let dir = path.dirname(String(filepath || '').replace(/\\/g, '/'));
+  for (let level = 0; level < ANCESTOR_LEVELS; level++) {
+    const parent = path.dirname(dir);
+    if (relatedNames(name, path.basename(dir))) return true;
+    if (!parent || parent === dir) break;
+    dir = parent;
+  }
+  return false;
+}
+
+function relatedNames(name, folder) {
+  const a = normalizeForSimilarity(name);
+  const b = normalizeForSimilarity(folder);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const ratio = Math.min(a.length, b.length) / Math.max(a.length, b.length);
+  if ((a.includes(b) || b.includes(a)) && ratio >= 0.55) return true;
+  // A short, generic install folder ("Khazan") is fair evidence for a longer subtitled title ("The
+  // First Berserker: Khazan") even though the substring-ratio check above is too strict for it - a
+  // whole distinctive word shared between the name and the folder is real corroboration either way.
+  const nameTokens = tokenizeForSimilarity(name);
+  return nameTokens.includes(b) || tokenizeForSimilarity(folder).some((t) => nameTokens.includes(t));
+}
 
 /*
   A row that knows where its game is installed claims a process of a shared name (above, or one
@@ -104,11 +150,30 @@ function claimsProcess(game, filepath, { exePathFor = null, exists = fs.existsSy
   return known.length === 0 || known.some((exe) => sameInstall(exe, file));
 }
 
+/*
+  A row with no known install cannot vouch for a shared executable name (#262: Rocket League's
+  Launcher.exe is not an uninstalled METAL GEAR SOLID 2). It needs the process under Steam's
+  install folder for that appid, or under a folder named like the game.
+*/
+function hasLocalEvidence(game, filepath, { exePathFor = null, installDirFor = null, shared = false } = {}) {
+  const file = normalizePath(filepath);
+  if (!game || !file.includes('/')) return true;
+  if (!shared && !SHARED_BINARIES.has(file.slice(file.lastIndexOf('/') + 1))) return true;
+  // A recorded exe, even one that is gone, keeps the name match: a hand-added game may have moved.
+  if (game.exePath || (typeof exePathFor === 'function' && exePathFor(game.appid))) return true;
+  const installDir = typeof installDirFor === 'function' ? normalizePath(installDirFor(game)) : '';
+  if (installDir && file.startsWith(installDir + '/')) return true;
+  return relatedToAncestors(game.name, filepath);
+}
+
+const rowForAppid = (gameIndex, appid) => gameIndex.filter((game) => game && String(game.appid) === appid).slice(0, 1);
+
 // Several rows answering to one name make it a shared name for all of them.
 function dropForeignInstalls(matches, filepath, options = {}) {
   const list = Array.isArray(matches) ? matches : [];
   const shared = options.shared || list.length > 1;
-  return list.filter((game) => claimsProcess(game, filepath, { ...options, shared }));
+  const needsEvidence = options.requireEvidence !== false;
+  return list.filter((game) => claimsProcess(game, filepath, { ...options, shared }) && (!needsEvidence || hasLocalEvidence(game, filepath, { ...options, shared })));
 }
 
 // Whether a running process is this game's: its name, and its folder when the row knows its install.
@@ -206,7 +271,7 @@ function describeActiveGames(sessions) {
 // paths, so `resolvePath` is asked for one only for a process some game answers to.
 // `launchAppidFor(pid)` names the appid a process was launched for (Steam's SteamAppId on Linux):
 // it seeds a game whose running binary the index does not know by name.
-function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTimer = () => ({}), resolvePath = null, exePathFor = null, launchAppidFor = null }) {
+function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTimer = () => ({}), resolvePath = null, exePathFor = null, launchAppidFor = null, installDirFor = null }) {
   if (!Array.isArray(gameIndex) || !Array.isArray(processes)) return [];
   const gamesByProcessName = buildBinaryIndex(gameIndex);
   const sessionsByAppid = new Map();
@@ -217,10 +282,12 @@ function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTim
     let matches = getBinaryMatches(gamesByProcessName, proc.process || proc.name);
     let filepath = proc.filepath || '';
     let launchAppid = '';
-    if (matches.length === 0 && typeof launchAppidFor === 'function') {
+    let byLaunch = false;
+    const byName = matches.length > 0;
+    if (!byName && typeof launchAppidFor === 'function') {
       launchAppid = launchAppidFor(pid);
-      if (launchAppid) matches = gameIndex.filter((game) => game && String(game.appid) === launchAppid).slice(0, 1);
-      if (matches.length > 0 && !filepath && typeof resolvePath === 'function') filepath = resolvePath(pid) || '';
+      if (launchAppid) matches = rowForAppid(gameIndex, launchAppid);
+      byLaunch = matches.length > 0;
     }
     if (matches.length === 0) continue;
     if (!filepath && typeof resolvePath === 'function') {
@@ -230,7 +297,13 @@ function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTim
         filepath = '';
       }
     }
-    matches = dropForeignInstalls(matches, filepath, { exePathFor });
+    // A launch appid is evidence of its own; a bare name needs the row to know its install or the path to fit.
+    matches = dropForeignInstalls(matches, filepath, { exePathFor, installDirFor, requireEvidence: !byLaunch });
+    if (matches.length === 0 && byName && typeof launchAppidFor === 'function') {
+      launchAppid = launchAppidFor(pid);
+      if (launchAppid) matches = dropForeignInstalls(rowForAppid(gameIndex, launchAppid), filepath, { exePathFor, requireEvidence: false });
+      if (matches.length === 0) launchAppid = '';
+    }
     if (matches.length === 0) continue;
     let game = matches[0];
     if (matches.length > 1) {
@@ -273,7 +346,10 @@ module.exports = {
   buildBinaryIndex,
   buildSeededSessions,
   getBinaryMatches,
+  hasLocalEvidence,
   pickGameForProcess,
+  relatedNames,
+  relatedToFolder,
   mergeGameIndexes,
   snapshotActiveGames,
   describeActiveGames,

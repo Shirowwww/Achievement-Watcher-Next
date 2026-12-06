@@ -10,7 +10,7 @@ const Timer = require('./timer.js');
 const TimeTrack = require('./track.js');
 const { findByReadingContentOfKnownConfigfilesIn } = require('./steam_appid_find.js');
 const { loadSteamData } = require('../steam.js');
-const { buildBinaryIndex, buildSeededSessions, dropForeignInstalls, getBinaryMatches, mergeGameIndexes, pickGameForProcess, snapshotActiveGames } = require('./seed.js');
+const { buildBinaryIndex, buildSeededSessions, dropForeignInstalls, getBinaryMatches, mergeGameIndexes, pickGameForProcess, relatedNames, relatedToFolder, snapshotActiveGames } = require('./seed.js');
 const { createPollingProcessMonitor } = require('./pollingProcessMonitor.js');
 const { createEmulatorSessions } = require('./emulatorSessions.js');
 const { userDataDir } = require('../util/userData.js');
@@ -292,10 +292,21 @@ function getTrackableGameMatches(binaryIndex, process, isIgnored = isIgnoredAppi
   return getBinaryMatches(binaryIndex, process).filter((game) => !isIgnored(game.appid) && !String(game.name || '').toLowerCase().includes('demo'));
 }
 
+// Where Steam installed this row's game: '' when it is not installed here or the id is not a Steam appid.
+function steamInstallDirOf(game) {
+  const appid = normalizeAppid(game && game.appid);
+  if (!/^\d+$/.test(appid)) return '';
+  try {
+    return require(sharedAppModulePath('parser/steamLibrary.js')).installDirOf(appid);
+  } catch {
+    return '';
+  }
+}
+
 // The rows a started process answers to by name, less those whose known install is somewhere else.
-function gameMatchesForProcess(binaryIndex, process, filepath, { isIgnored = isIgnoredAppid, exePathFor = configuredExecutable, exists } = {}) {
+function gameMatchesForProcess(binaryIndex, process, filepath, { isIgnored = isIgnoredAppid, exePathFor = configuredExecutable, exists, installDirFor = steamInstallDirOf } = {}) {
   const byName = getTrackableGameMatches(binaryIndex, process, isIgnored);
-  const games = dropForeignInstalls(byName, filepath, { exePathFor, exists });
+  const games = dropForeignInstalls(byName, filepath, { exePathFor, exists, installDirFor });
   if (games.length < byName.length) {
     const others = byName.filter((game) => !games.includes(game)).map((game) => `${game.name}(${game.appid})`);
     debug.log(`"${process}" is also the executable of ${others.join(', ')}, installed elsewhere; "${filepath}" is not that game`);
@@ -467,39 +478,6 @@ async function launchSurvivors(appid) {
   }
 }
 
-// Loose local echo of exeDetect.js's nameSimilarity(), kept separate rather than pulling the
-// app-side exe-detection module into this long-running daemon for one heuristic.
-function normalizeForSimilarity(value) {
-  return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
-// Does the running process's own folder look like it belongs to this game? Used to corroborate a
-// single binary-name hit that comes only from the stale bundled catalogue (see catalogueOnly below).
-function tokenizeForSimilarity(value) {
-  return String(value || '')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length >= 3);
-}
-
-function relatedToFolder(name, filepath) {
-  return relatedNames(name, path.basename(path.dirname(String(filepath || ''))));
-}
-
-function relatedNames(name, folder) {
-  const a = normalizeForSimilarity(name);
-  const b = normalizeForSimilarity(folder);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  const ratio = Math.min(a.length, b.length) / Math.max(a.length, b.length);
-  if ((a.includes(b) || b.includes(a)) && ratio >= 0.55) return true;
-  // A short, generic install folder ("Khazan") is fair evidence for a longer subtitled title ("The
-  // First Berserker: Khazan") even though the substring-ratio check above is too strict for it - a
-  // whole distinctive word shared between the name and the folder is real corroboration either way.
-  const nameTokens = tokenizeForSimilarity(name);
-  return nameTokens.includes(b) || tokenizeForSimilarity(folder).some((t) => nameTokens.includes(t));
-}
-
 const PLAYTIME_SAVE_INTERVAL_MS = 60_000;
 // How often a running console emulator's log is read for the game it boots.
 const EMULATOR_POLL_MS = 10_000;
@@ -601,6 +579,7 @@ async function init() {
     resolvePath: tasklist.getProcessPath,
     exePathFor: configuredExecutable,
     launchAppidFor: launchedGameAppid,
+    installDirFor: steamInstallDirOf,
   })) {
     nowPlaying.push(playing);
     debug.log(`[Process trail] tracking already-running ${playing.name}(${playing.appid}) pid=${[...playing.pids].join(',')}`);

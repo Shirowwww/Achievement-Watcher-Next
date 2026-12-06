@@ -112,6 +112,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A game you only own no longer takes another game's launcher (#262).** A game known only from your
+  Steam account library, or with no install AW Next knows of, no longer claims a running program on a
+  common name such as Launcher.exe, setup.exe or game.exe: Rocket League's Launcher.exe from Epic no
+  longer counted as playtime for an uninstalled METAL GEAR SOLID 2, nor started a clip for it. Such a
+  game still counts when the program runs from the folder Steam installed it in, or from a folder
+  named after it, launcher subfolders included.
 - **One unplayed game no longer hides a Steam account's unlocks (#261).** Steam gives the same
   empty answer for a game the account never played, such as a Steam Family game, as for a profile
   that hides its game details. AW Next took one such game as a private profile and stopped reading
