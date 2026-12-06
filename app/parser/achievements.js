@@ -13,6 +13,7 @@ const gog = require(path.join(appPath, 'gog.js'));
 const gogOfficial = require(path.join(appPath, 'gogOfficial.js'));
 const gogUniverseLan = require(path.join(appPath, 'gogUniverseLan.js'));
 const ubisoftOfficial = require(path.join(appPath, 'ubisoftOfficial.js'));
+const ubisoftAccount = require(path.join(appPath, 'ubisoftAccount.js'));
 const runeUplay = require(path.join(appPath, 'runeUplay.js'));
 const runeUplayGame = require(path.join(appPath, 'runeUplayGame.js'));
 const epic = require(path.join(appPath, 'epic.js'));
@@ -934,10 +935,23 @@ async function buildDiscoverCacheKey(option) {
       manual: manualGames.list().map((entry) => [entry.id, entry.title, entry.exe, entry.platform, entry.storeAppId]),
       bl: await blacklist.get(),
       scope: scanScope.cacheValue(scanScope.normalizeScanScope(option.scanScope)),
+      accounts: scanFingerprint.captureFiles(accountLibraryFiles(option.achievement_source)),
     });
   } catch {
     return null;
   }
+}
+
+// The account libraries discovery lists games from. An import rewrites them and a sign-out deletes
+// them, so they key the discovery cache and join the scan fingerprint.
+const wantsSteamAccountLibrary = (source) => source.legitSteam > 1 && (source.steamAccountOwned || source.steamAccountFamily);
+
+function accountLibraryFiles(source = {}) {
+  const root = _userDataPath || userDataDir();
+  const files = [];
+  if (source && source.ubisoftOfficial) files.push(ubisoftAccount.libraryFile(root));
+  if (source && wantsSteamAccountLibrary(source)) files.push(path.join(root, 'steam_cache', 'library.json'));
+  return files;
 }
 
 // The display-name -> api-name table of a Steam game, in English and in the user's language, since
@@ -1086,6 +1100,8 @@ function buildProvisionalGame(appid, lang) {
   // make one of its games vanish until a later scan happens to be faster (#111).
   const accountRecord = ACCOUNT_LIBRARY_TYPES.has(record.type);
   if (!dataPath && !gameDir && !accountRecord) return null;
+  // A game only the Ubisoft account listed has nothing left behind it once that library is gone.
+  if (record.account === true && !gameDir && !(dataPath && fs.existsSync(dataPath))) return null;
 
   const name = resolveLocalGameName(appid) || (accountRecord ? String(record.title || appid.name || '') : '');
   // Steam's CDN builds these from the appid, so a numeric appid still gets its real artwork even under
@@ -3141,7 +3157,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   // 667-game one and every added game has to resolve its schema and artwork the first time.
   // Only under "owned": every game it adds is one this PC has not installed, so under "installed"
   // it used to bring the whole account back.
-  if (!scope && source.legitSteam > 1 && (source.steamAccountOwned || source.steamAccountFamily)) {
+  if (!scope && wantsSteamAccountLibrary(source)) {
     try {
       const loaded = await loadSteamAccountLibrary();
       if (!loaded) debug.log('[steam] account library requested but no Steam account is connected');
@@ -5397,6 +5413,11 @@ function achievementDataFiles(appidList) {
   return files;
 }
 
+// Every file a scan's list depends on beyond the folders it walked.
+function scanInputFiles(appidList, source) {
+  return [...achievementDataFiles(appidList), schemaLanguage.file(), ...accountLibraryFiles(source)];
+}
+
 // What the last full scan was built from, for the caller to store beside the library it produced.
 // Null after a scoped scan: it looked at a subset, so it proves nothing about the whole library.
 module.exports.getScanFingerprint = () => _scanFingerprint;
@@ -5728,7 +5749,7 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
       ? {
           dirs: dirFingerprint.copy(_discoverFingerprint),
           // The per-game language choice changes what a game shows without touching any of its files.
-          files: scanFingerprint.captureFiles([...achievementDataFiles(appidList), schemaLanguage.file()]),
+          files: scanFingerprint.captureFiles(scanInputFiles(appidList, option.achievement_source)),
         }
       : null;
     // Every appid discovery found, rendered or not. Stored with the library so a reused one gives
@@ -5805,6 +5826,7 @@ module.exports._internal = {
   remapBareObjectiveKeys,
   resolveLocalGameName,
   achievementDataFiles,
+  scanInputFiles,
   buildDiscoveryLookup,
   getDiscoverySources,
   consolidateDiscoveryList,
