@@ -6,7 +6,7 @@ description: "Pilotez Achievement Watcher Next et son overlay en jeu avec une ma
 # Guide de la manette (gamepad)
 
 Une manette peut piloter la fenêtre principale et l'overlay en jeu. Les deux se règlent dans
-**Paramètres → Manette**.
+**Paramètres > Manette**.
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Paramètres - Manette"></picture><br>
@@ -100,10 +100,6 @@ PlayStation et Switch n'ont besoin d'aucun pilote supplémentaire.
 Les raccourcis fonctionnent de la même façon. Tant que Steam Input tourne, AW Next ne lit que les
 manettes virtuelles de Steam, pour ne pas compter un appui deux fois. Le Steam Deck est traité dans
 [Linux et le Steam Deck](linux.md#steam-deck).
-
----
-
-**Suite :** [Game Health](game-health.md) - le panneau par jeu qui dit pourquoi un jeu est suivi ou non.
 
 <div align="center">
 

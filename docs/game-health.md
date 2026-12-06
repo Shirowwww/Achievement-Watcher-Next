@@ -9,7 +9,7 @@ play) and **Notification** (the game's own popup preset, position, sound and sca
 [Per-game behavior](notifications.md#per-game-behavior)).
 
 <div align="center">
-<picture><source srcset="assets/shot/game-health-800.webp 800w, assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="screenshot/game-health.png" width="620" height="557" alt="Game Health panel showing a Needs attention state, its checks and the repairs that apply"></picture><br>
+<picture><source srcset="assets/shot/game-health-800.webp 800w, assets/shot/game-health.webp 903w" sizes="(max-width: 700px) 100vw, 620px"><img src="screenshot/game-health.png" width="620" height="559" alt="Game Health panel showing a Needs attention state, its checks and the repairs that apply"></picture><br>
 <sub>One state, the reason for it, the checks behind it, and the repairs that apply</sub>
 </div>
 
@@ -77,7 +77,7 @@ halfway puts every file back.
 
 | The panel says | What to do |
 |---|---|
-| *No achievement list could be found* | The game has no achievements, or its source is off. Check **Settings → Sources**. |
+| *No achievement list could be found* | The game has no achievements, or its source is off. Check **Settings > Sources**. |
 | *This game needs a Steam emulator and none is set up* | Use **Apply emulator fix…** in the right-click menu. See [Goldberg / GBE setup](emulator-setup.md). |
 | *The emulator file that reads it is missing* | **Install the emulator file**. |
 | *The achievement list doesn't match what the game will look for* | **Rewrite the achievement data**. This usually follows a repack update. |
@@ -98,10 +98,6 @@ halfway puts every file back.
 | *Served by RUNE, its achievement list is empty* | Some games check RUNE's list before unlocking anything and stop when it is empty. **Fill in the achievement list**, then play again. |
 | *Run for over an hour and not one achievement recorded* | The crack probably never saves achievements. Use **Switch to the supported emulator** if offered; otherwise check that the game starts from its own folder. |
 | *Game ID file*, with a Steam shortcut to this game | **Complete the emulator settings** writes the missing `steam_appid.txt` beside the program the shortcut starts. |
-
----
-
-**Next:** [Troubleshooting](troubleshooting.md) - for problems Game Health does not resolve on its own.
 
 <div align="center">
 

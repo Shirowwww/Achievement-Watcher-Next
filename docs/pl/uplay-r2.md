@@ -14,13 +14,13 @@ Są dwa rodzaje loadera: **R2** dla gier mniej więcej od 2019 roku, **R1** dla 
 
 ## Naprawa gry {#repair-a-game}
 
-1. Dodaj bibliotekę gry w **Ustawienia → Foldery** i pozwól jej się przeskanować.
+1. Dodaj bibliotekę gry w **Ustawienia > Foldery** i pozwól jej się przeskanować.
 2. Otwórz panel **Game Health** gry i przeczytaj **Diagnozuj konfigurację Uplay R1/R2**.
 3. Uruchom **Zastosuj poprawkę osiągnięć Ubisoft…**, a potem raz uruchom grę.
 
 Każdy plik zmieniany przez naprawę jest najpierw kopiowany do `<game>\.aw-backups\` i przywracany, jeśli naprawa się nie powiedzie.
 
-**Ustawienia → Ubisoft / Uplay R1/R2** (tryb Zaawansowany) daje te same narzędzia dla wielu gier naraz:
+**Ustawienia > Ubisoft / Uplay R1/R2** (tryb Zaawansowany) daje te same narzędzia dla wielu gier naraz:
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Ustawienia - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ Niektóre gry (na przykład Avatar: Frontiers of Pandora) uważają, że są wyl
 ## Osiągnięcia zostają na 0% {#achievements-remain-at-0}
 
 - Po aktualizacji gry uruchom ponownie **Diagnozuj konfigurację Uplay R1/R2**, bo aktualizacje często cofają naprawę.
-- Zostaw włączony **Dziennik diagnostyczny** (domyślnie) w **Ustawienia → Ubisoft / Uplay R1/R2**. Loader zapisuje wtedy `upc_r2.log` (lub `upc_r1.log`) obok swojej biblioteki DLL, a Game Health odczytuje z niego, o co prosiła gra.
+- Zostaw włączony **Dziennik diagnostyczny** (domyślnie) w **Ustawienia > Ubisoft / Uplay R1/R2**. Loader zapisuje wtedy `upc_r2.log` (lub `upc_r1.log`) obok swojej biblioteki DLL, a Game Health odczytuje z niego, o co prosiła gra.
 - Sprawdź `%APPDATA%\Achievement Watcher Next\logs\parser.log`.
 
 Jeśli twój antywirus usunie plik loadera, Game Health to zgłasza i proponuje dopuścić folder oraz przywrócić pliki. Zobacz [pliki emulatora są oznaczane](troubleshooting.md#the-emulator-files-are-flagged).

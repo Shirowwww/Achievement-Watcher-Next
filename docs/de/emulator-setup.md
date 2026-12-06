@@ -9,7 +9,7 @@ Goldberg und GBE Fork sind Steam-Emulatoren: Sie ersetzen Steam und schreiben je
 
 ## Wie bekomme ich Erfolgsbenachrichtigungen mit Goldberg oder GBE Fork? {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. Füge das Spiel oder seine Bibliothek unter **Einstellungen → Ordner** hinzu, oder starte die **Intelligente Suche**.
+1. Füge das Spiel oder seine Bibliothek unter **Einstellungen > Ordner** hinzu, oder starte die **Intelligente Suche**.
 2. Bleibt das Spiel bei 0 %, klicke mit rechts darauf und wähle **Emulator diagnostizieren**, oder öffne seinen Bereich [Game Health](game-health.md).
 3. Lies den Bericht und nutze dann **Emulator-Fix anwenden…**, wenn er eine Reparatur vorschlägt.
 4. Starte das Spiel, schalte einen Erfolg frei und aktualisiere AW Next bei Bedarf.
@@ -50,7 +50,7 @@ Unreal-Engine-Spiele, deren Steam-Dateien unter `Engine\Binaries\ThirdParty\Stea
 
 ### Einstellungen für den Fix {#settings-for-the-fix}
 
-**Einstellungen → Steam / GBE Fork** (Modus Erweitert) enthält die Optionen. Alle sind standardmäßig aus.
+**Einstellungen > Steam / GBE Fork** (Modus Erweitert) enthält die Optionen. Alle sind standardmäßig aus.
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Einstellungen - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Wurde ein Spiel dem falschen Steam-Spiel zugeordnet, klicke mit rechts darauf un
 
 ## Häufige Probleme {#common-problems}
 
-**Das Spiel fehlt.** Starte das Spiel einmal, damit der Emulator seinen Spielstand anlegt, oder füge den Ordner hinzu, der das Spiel enthält (nicht ein ganzes Laufwerk). Starte dann **Konfigurationen generieren** unter **Einstellungen → Ordner**.
+**Das Spiel fehlt.** Starte das Spiel einmal, damit der Emulator seinen Spielstand anlegt, oder füge den Ordner hinzu, der das Spiel enthält (nicht ein ganzes Laufwerk). Starte dann **Konfigurationen generieren** unter **Einstellungen > Ordner**.
 
 **Alle Erfolge bleiben gesperrt.** Prüfe in dieser Reihenfolge:
 
@@ -92,10 +92,6 @@ Wurde ein Spiel dem falschen Steam-Spiel zugeordnet, klicke mit rechts darauf un
 **AW Next sieht den Erfolg, aber das Spiel zeigt sein eigenes Popup nicht.** Das Schema des Spiels ist unvollständig: Prüfe, ob `steam_settings\achievements.json` dieselben Namen wie die Spielstand-Datei verwendet.
 
 Manche Spiele nutzen gar keine Steam-Erfolge, selbst wenn sie auf Steam verkauft werden, und lassen sich so nicht erfassen. Dateiformate und Erkennungsregeln stehen in der [technischen Goldberg/GBE-Referenz](../goldberg-gbe.md).
-
----
-
-**Weiter:** [Uplay-Einrichtung, R1 und R2](uplay-r2.md), dasselbe für Ubisoft-Spiele, die `steam_api.dll` nicht laden.
 
 <div align="center">
 

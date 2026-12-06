@@ -14,13 +14,13 @@ description: "対応する Ubisoft のゲームで Uplay R1 と R2 のローダ�
 
 ## ゲームを修復する {#repair-a-game}
 
-1. ゲームのライブラリを **設定 → フォルダー** に追加し、スキャンを待ちます。
+1. ゲームのライブラリを **設定 > フォルダー** に追加し、スキャンを待ちます。
 2. ゲームの **Game Health** パネルを開き、**Uplay R1/R2 のセットアップを診断** を読みます。
 3. **Ubisoft の実績修正を適用…** を実行し、ゲームを一度起動します。
 
 修復が変更するファイルは先に `<game>\.aw-backups\` にバックアップされ、修復が失敗すると元に戻されます。
 
-**設定 → Ubisoft / Uplay R1/R2** (詳細モード) には、多数のゲームをまとめて扱う同じツールがあります。
+**設定 > Ubisoft / Uplay R1/R2** (詳細モード) には、多数のゲームをまとめて扱う同じツールがあります。
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="設定 - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ AW Next は Ubisoft ゲームの実績名に Steam 版を使い、ほとんど�
 ## 実績が 0% のまま {#achievements-remain-at-0}
 
 - ゲームのアップデートで修復が元に戻ることが多いので、アップデート後は **Uplay R1/R2 のセットアップを診断** をもう一度実行します。
-- **設定 → Ubisoft / Uplay R1/R2** の **診断ログ** をオンのまま (既定) にしておきます。ローダーが DLL の隣に `upc_r2.log` (または `upc_r1.log`) を書き、Game Health がそれを読んでゲームが何を要求したかを判断します。
+- **設定 > Ubisoft / Uplay R1/R2** の **診断ログ** をオンのまま (既定) にしておきます。ローダーが DLL の隣に `upc_r2.log` (または `upc_r1.log`) を書き、Game Health がそれを読んでゲームが何を要求したかを判断します。
 - `%APPDATA%\Achievement Watcher Next\logs\parser.log` を確認します。
 
 ウイルス対策ソフトがローダーのファイルを削除した場合は、Game Health がそれを知らせ、フォルダーの許可とファイルの復元を提案します。[エミュレーターのファイルが検出される](troubleshooting.md#the-emulator-files-are-flagged)を参照してください。

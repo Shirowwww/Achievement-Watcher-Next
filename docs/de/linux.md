@@ -12,7 +12,7 @@ Die Linux-Version ist eine **Beta**: Sie wurde unter GNOME und KDE Plasma und mi
 ## Installation {#install}
 
 1. Lade `Achievement.Watcher.<version>.AppImage` aus dem [neuesten Release](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest) herunter.
-2. Lege es in einen eigenen Ordner, etwa `~/Applications`, und mach es ausführbar: im Dateimanager über **Eigenschaften → Datei als Programm ausführen erlauben**, oder im Terminal:
+2. Lege es in einen eigenen Ordner, etwa `~/Applications`, und mach es ausführbar: im Dateimanager über **Eigenschaften > Datei als Programm ausführen erlauben**, oder im Terminal:
 
    ```bash
    chmod +x Achievement.Watcher.*.AppImage
@@ -22,7 +22,7 @@ Die Linux-Version ist eine **Beta**: Sie wurde unter GNOME und KDE Plasma und mi
 
 Startet es nicht, installiere FUSE 2: `libfuse2t64` ab Ubuntu 24.04, `libfuse2` bei älteren Ubuntu- und Debian-Versionen, `fuse-libs` unter Fedora, `fuse2` unter Arch.
 
-AW Next trägt sich ins Anwendungsmenü ein. **Einstellungen → Allgemein → Beim Start ausführen** startet es bei jeder Anmeldung im Infobereich. Deine Daten liegen in `~/.config/Achievement Watcher Next`.
+AW Next trägt sich ins Anwendungsmenü ein. **Einstellungen > Allgemein > Beim Start ausführen** startet es bei jeder Anmeldung im Infobereich. Deine Daten liegen in `~/.config/Achievement Watcher Next`.
 
 ## Updates {#updates}
 
@@ -36,7 +36,7 @@ Getestet unter GNOME und KDE Plasma (Wayland und X11) sowie unter Hyprland und C
 
 - **Wayland**: AW Next startet sich einmal über XWayland neu, damit seine Popups und sein Overlay über den Spielen bleiben. Ohne XWayland (`xwayland.enabled = false` unter Hyprland) funktioniert es trotzdem, aber der Desktop platziert die Popups wie normale Fenster, und ein Popup nimmt dem Spiel die Tastatur, solange es angezeigt wird.
 - **Infobereich**: KDE und COSMIC zeigen das Symbol direkt. GNOME braucht die Erweiterung AppIndicator (unter Ubuntu standardmäßig an). Hyprland braucht eine Leiste mit Infobereich, etwa das Modul `tray` von Waybar.
-- **Benachrichtigungen** sind die des Desktops. „Nicht stören“ blendet sie aus, außer **Einstellungen → Benachrichtigung → Prioritätsbenachrichtigungen** ist eingeschaltet. Unter Hyprland starte einen Benachrichtigungsdienst wie mako, dunst oder SwayNC; mako braucht `layer=overlay` in seiner Konfiguration, um über einem Vollbildspiel zu erscheinen. Das Popup von AW Next erscheint in jedem Fall über dem Spiel.
+- **Benachrichtigungen** sind die des Desktops. „Nicht stören“ blendet sie aus, außer **Einstellungen > Benachrichtigung > Prioritätsbenachrichtigungen** ist eingeschaltet. Unter Hyprland starte einen Benachrichtigungsdienst wie mako, dunst oder SwayNC; mako braucht `layer=overlay` in seiner Konfiguration, um über einem Vollbildspiel zu erscheinen. Das Popup von AW Next erscheint in jedem Fall über dem Spiel.
 - Optionen, die es nur unter Windows gibt, sind in den Einstellungen gekennzeichnet.
 
 ## Screenshots und Clips {#screenshots-and-clips}
@@ -59,9 +59,9 @@ flatpak permission-remove screenshot screenshot
 
 Er öffnet oder schließt das Overlay des laufenden AW Next und funktioniert auch nach Updates weiter.
 
-- **GNOME:** **Einstellungen → Tastatur → Tastenkürzel anzeigen und anpassen → Eigene Tastenkürzel → Tastenkürzel hinzufügen**.
-- **KDE Plasma 6:** **Systemeinstellungen → Tastatur → Kurzbefehle → Neu hinzufügen → Befehl oder Skript**.
-- **KDE Plasma 5:** **Systemeinstellungen → Kurzbefehle → Eigene Kurzbefehle → Bearbeiten → Neu → Globaler Kurzbefehl → Befehl/Adresse**.
+- **GNOME:** **Einstellungen > Tastatur > Tastenkürzel anzeigen und anpassen > Eigene Tastenkürzel > Tastenkürzel hinzufügen**.
+- **KDE Plasma 6:** **Systemeinstellungen > Tastatur > Kurzbefehle > Neu hinzufügen > Befehl oder Skript**.
+- **KDE Plasma 5:** **Systemeinstellungen > Kurzbefehle > Eigene Kurzbefehle > Bearbeiten > Neu > Globaler Kurzbefehl > Befehl/Adresse**.
 - **Hyprland** ab 0.55, in `~/.config/hypr/hyprland.lua`:
 
   ```lua
@@ -70,7 +70,7 @@ Er öffnet oder schließt das Overlay des laufenden AW Next und funktioniert auc
 
   In einer älteren `hyprland.conf`:
   `bind = CTRL SHIFT, K, exec, /home/you/.local/bin/achievement-watcher --toggle-overlay`.
-- **COSMIC:** **Einstellungen → Eingabegeräte → Tastatur → Tastenkürzel → Eigene Tastenkürzel → Tastenkürzel hinzufügen**.
+- **COSMIC:** **Einstellungen > Eingabegeräte > Tastatur > Tastenkürzel > Eigene Tastenkürzel > Tastenkürzel hinzufügen**.
 
 Unter Hyprland hält diese Fensterregel ein Vollbildspiel im Vollbild, mit dem Overlay darüber:
 
@@ -86,7 +86,7 @@ AW Next verschlüsselt deine Anmeldungen mit dem Schlüsselbund deines Desktops 
 
 ## Spiele und Launcher {#games-and-launchers}
 
-- **Steam**: wird gefunden, egal ob es aus deiner Distribution, von Flathub oder als Snap kommt, mit seinen Bibliotheken auf anderen Laufwerken und dem Proton-Präfix jedes Spiels. Sein eigenes Popup zeigt AW Next für Steam-Spiele erst, wenn **Einstellungen → Benachrichtigung → Spiele des Steam-Clients** eingeschaltet ist.
+- **Steam**: wird gefunden, egal ob es aus deiner Distribution, von Flathub oder als Snap kommt, mit seinen Bibliotheken auf anderen Laufwerken und dem Proton-Präfix jedes Spiels. Sein eigenes Popup zeigt AW Next für Steam-Spiele erst, wenn **Einstellungen > Benachrichtigung > Spiele des Steam-Clients** eingeschaltet ist.
 - **Lutris** und **Bottles**: ihre Spiele werden mit ihrem Präfix aufgeführt.
 - **Heroic**: über Heroic installierte Epic-Spiele zählen als Epic-Spiele.
 - **Reines Wine**: das Präfix `~/.wine` und jeder Präfix-Ordner, den du hinzufügst.
@@ -108,10 +108,6 @@ Wenn du es auf einem echten Deck ausprobierst, hilft ein [Issue](https://github.
 ## Ein Problem melden {#reporting-a-problem}
 
 Gib deine Distribution an, deinen Desktop (GNOME oder KDE, Wayland oder X11), wie das Spiel läuft (Steam mit Proton, Lutris, Heroic, Bottles, Wine) und die Dateien in `~/.config/Achievement Watcher Next/logs`.
-
----
-
-**Weiter:** [Fehlerbehebung](troubleshooting.md), für Probleme mit Erkennung, Fortschritt, Benachrichtigungen und Spielzeit.
 
 <div align="center">
 

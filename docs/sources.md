@@ -3,28 +3,28 @@
 A **source** is one place AW Next reads achievements from: a launcher, a Steam emulator's save file,
 a console emulator or a PC port. Each has its own switch:
 
-- **Settings → Sources**: the official platforms, Steam-compatible saves and library memory.
-- **Settings → Consoles & ports**: console emulators, RetroAchievements, recompiled ports, and game
+- **Settings > Sources**: the official platforms, Steam-compatible saves and library memory.
+- **Settings > Consoles & ports**: console emulators, RetroAchievements, recompiled ports, and game
   fixes and PC ports.
-- **Settings → Accounts**: every optional sign-in (see [Connected accounts](#connected-accounts)).
+- **Settings > Accounts**: every optional sign-in (see [Connected accounts](#connected-accounts)).
 
 No Steam Web API key and no account are needed. After turning a source on, refresh the library.
 
 <div align="center">
-<picture><source srcset="assets/shot/sources-panel-800.webp 800w, assets/shot/sources-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/sources-panel.png" width="720" height="529" alt="Settings - Game sources"></picture><br>
+<picture><source srcset="assets/shot/sources-panel-800.webp 800w, assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/sources-panel.png" width="720" height="529" alt="Settings - Game sources"></picture><br>
 <sub>Each source is a separate switch; the shield marks the official platforms</sub>
 </div>
 
 ## Official platform libraries
 
-These read the launcher's own data and carry a shield in **Settings → Sources**. Each row also says
-whether its account is connected, with a link to **Settings → Accounts**.
+These read the launcher's own data and carry a shield in **Settings > Sources**. Each row also says
+whether its account is connected, with a link to **Settings > Accounts**.
 
 | Source | What AW Next reads | What it needs |
 |---|---|---|
 | **Steam** | Your games and unlocks from Steam's files on this PC | Steam installed |
 | **GOG Galaxy** | Galaxy's local data, older GOG saves and UniverseLAN | GOG Galaxy installed, or a game running UniverseLAN |
-| **Ubisoft Connect** | Ubisoft Connect's local data and older Uplay saves | Ubisoft Connect installed |
+| **Ubisoft Connect** | Ubisoft Connect's local data and older Uplay saves; with an account, your Ubisoft games | Ubisoft Connect installed, or an account |
 | **Epic Games** | Installed games; with an account, your whole library and its unlocks | The Epic Games launcher, or an account |
 | **Xbox PC** | Game Pass and Microsoft Store installs; with an account, your library and its unlocks | The Xbox app, or an account |
 | **EA Desktop** | Games launched from the EA app, from its local log; with an account, your EA games | The EA app, or an account |
@@ -47,7 +47,7 @@ whether its account is connected, with a link to **Settings → Accounts**.
 
 ### Connected accounts
 
-**Settings → Accounts** holds every sign-in. All are optional, each adds what this PC cannot see on
+**Settings > Accounts** holds every sign-in. All are optional, each adds what this PC cannot see on
 its own, and every session is stored encrypted on this PC. A connected library follows the account by
 itself, after each start and every 6 hours; **Refresh now** fetches it at once.
 
@@ -58,6 +58,7 @@ itself, after each start and every 6 hours; **Refresh now** fetches it at once.
 | **Xbox PC** | Unlocks and rarity from Xbox Network, and with **Owned** games played only elsewhere. |
 | **PlayStation** | Your PlayStation games and trophies, with Sony's own rate for each trophy. The sign-in lasts weeks and renews by itself. You can also add a game you do not own by name. A game from another store that also came out on PlayStation shows its real platinum (see [trophy mode](notifications.md#trophy-mode)). |
 | **EA** | The achievements of the EA games on your account, including the ones the EA app does not record on this PC. |
+| **Ubisoft** | The games your Ubisoft account owns, installed on this PC or not, with their achievements and unlock dates; what Ubisoft Connect records on this PC still wins. AW Next opens Ubisoft's own sign-in page and never sees your password. Tick **Remember me** there, or the sign-in lasts only about three hours. The library is fetched again at a scan once it is 6 hours old. |
 | **Rockstar Games** | Which achievements you unlocked, and when, in the games the Rockstar Games Launcher installed. A game whose list is missing from `Documents\Rockstar Games\Social Club\Titles` stays all locked. |
 | **RetroAchievements** | Your emulator games. See [RetroAchievements](#retroachievements). |
 
@@ -80,10 +81,10 @@ Steam Family, or no longer in your library.
 AW Next reads the files Steam emulators write: **Goldberg** and **GBE Fork** (which AW Next can also
 install and repair), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, the
 **Nemirtingas** emulators, and scene releases such as **CODEX**, **RUNE** and **CPY**. If a game saves
-somewhere unusual, add its folder under **Settings → Folders**.
+somewhere unusual, add its folder under **Settings > Folders**.
 
 <div align="center">
-<picture><source srcset="assets/shot/folders-panel-800.webp 800w, assets/shot/folders-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/folders-panel.png" width="720" height="529" alt="Settings - Folders" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/folders-panel-800.webp 800w, assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/folders-panel.png" width="720" height="529" alt="Settings - Folders" loading="lazy" decoding="async"></picture><br>
 <sub>The folders AW Next checks on its own, and the ones you add: one game's saves or a whole library</sub>
 </div>
 
@@ -101,7 +102,7 @@ Four cases have their own handling:
 - **anadius (EA)**: unlocks from anadius' EA emulator are read with no setup and matched to the game's
   Steam achievements. A game no longer sold on Steam is not found.
 - **RUNE Ubisoft Connect**: found without adding a folder, and follows the **RUNE (Uplay R2)** switch.
-- **Uplay R2**: Ubisoft games running the Goldberg Uplay loader. Their tools are in **Settings →
+- **Uplay R2**: Ubisoft games running the Goldberg Uplay loader. Their tools are in **Settings >
   Ubisoft / Uplay R1/R2**; see [Uplay R2 setup](uplay-r2.md).
 
 If one of these games shows no achievements, its **Game Health** panel names the missing piece. See
@@ -109,7 +110,13 @@ If one of these games shows no achievements, its **Game Health** panel names the
 
 ## Console emulators
 
-These switches are in **Settings → Consoles & ports**, under **Emulators**.
+These switches are in **Settings > Consoles & ports**, under **Emulators**. Each line says how many
+games it found.
+
+<div align="center">
+<picture><source srcset="assets/shot/consoles-ports-panel-800.webp 800w, assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/consoles-ports-panel.png" width="720" height="529" alt="Settings, Consoles & ports: the RPCS3, shadPS4, KytyPS5 and Xenia switches, each with how many games it found" loading="lazy" decoding="async"></picture><br>
+<sub>Turn on the emulators you use; each line counts the games it found</sub>
+</div>
 
 | Emulator | Console | Trophy / achievement file |
 |---|---|---|
@@ -120,7 +127,7 @@ These switches are in **Settings → Consoles & ports**, under **Emulators**.
 
 Unlocks are announced live. AW Next follows each emulator's own settings when it moves its data (a
 remapped RPCS3 disk, Xenia's `storage_root`, the KytyPS5 launcher's game folders), so a moved data
-folder can also be added directly under **Settings → Folders**. For KytyPS5, only the user the game
+folder can also be added directly under **Settings > Folders**. For KytyPS5, only the user the game
 runs as is counted.
 
 While RPCS3 runs, the [overlay](overlay.md) shortcut opens the game it is running.
@@ -128,11 +135,11 @@ While RPCS3 runs, the [overlay](overlay.md) shortcut opens the game it is runnin
 ## RetroAchievements
 
 Games played on an emulator that reports to RetroAchievements come from your account. Turn on the
-**RetroAchievements** switch in **Settings → Consoles & ports**, then enter your username and the
-**Web API key** from retroachievements.org/settings in **Settings → Accounts**.
+**RetroAchievements** switch in **Settings > Consoles & ports**, then enter your username and the
+**Web API key** from retroachievements.org/settings in **Settings > Accounts**.
 
 <div align="center">
-<picture><source srcset="assets/shot/retroachievements-panel-800.webp 800w, assets/shot/retroachievements-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/retroachievements-panel.png" width="720" height="529" alt="Settings, Sources: the RetroAchievements switch above the account cards" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/retroachievements-panel-800.webp 800w, assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/retroachievements-panel.png" width="720" height="529" alt="Settings, Sources: the RetroAchievements switch above the account cards" loading="lazy" decoding="async"></picture><br>
 <sub>The RetroAchievements account card</sub>
 </div>
 
@@ -141,7 +148,7 @@ within seconds while an emulator such as RetroArch, DuckStation, PCSX2, PPSSPP o
 within a few minutes otherwise.
 
 Keep RetroAchievements on in the emulator, since that is what sends your unlocks. To see only AW
-Next's popup, hide the emulator's own: in RetroArch, **Settings → Achievements → Visibility → Unlock
+Next's popup, hide the emulator's own: in RetroArch, **Settings > Achievements > Visibility > Unlock
 Notifications**. RetroBat rewrites `retroarch.cfg` at every launch, so close RetroBat and add this line
 to `RetroBat\emulationstation\.emulationstation\es_settings.cfg`:
 
@@ -154,15 +161,15 @@ Use `cheevos_visibility_mastery` the same way for the mastery pop-up.
 ## Recompiled ports and other sources
 
 Most of these are found by **Smart Find** in your game libraries, often before their first unlock.
-If one is not, add its folder under **Settings → Folders**.
+If one is not, add its folder under **Settings > Folders**.
 
 | Source | Switch | What it covers |
 |---|---|---|
 | **Xbox 360 games recompiled for PC** | **Xbox 360 Recomp** | ReXGlue ports and similar, such as Sonic Unleashed, Blue Dragon, Lost Odyssey, Fable II or Forza Motorsport 4 (over eighty are recognised). The list comes from the game's own files, rarity from Exophase. |
-| **Xbox 360 console profile** | **Xenia** | The profile of a modded Xbox 360 (RGH or JTAG) running Aurora. In **Settings → Consoles & ports → Import from an Xbox 360**, turn on Aurora's FTP server, enter the console's IP address, press **Find profiles**, then **Import achievements** (Aurora's default FTP login is xboxftp / xboxftp). The profile is copied into AW Next's own folder and nothing is written to the console. Import again after playing to get the new unlocks. A profile copied by hand also works: the file named after the profile id in `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, whose folder you add under **Settings → Folders**. |
+| **Xbox 360 console profile** | **Xenia** | The profile of a modded Xbox 360 (RGH or JTAG) running Aurora. In **Settings > Consoles & ports > Import from an Xbox 360**, turn on Aurora's FTP server, enter the console's IP address, press **Find profiles**, then **Import achievements** (Aurora's default FTP login is xboxftp / xboxftp). The profile is copied into AW Next's own folder and nothing is written to the console. Import again after playing to get the new unlocks. A profile copied by hand also works: the file named after the profile id in `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, whose folder you add under **Settings > Folders**. |
 | **PS4 games ported to PC** | **PS4 Recomp** | Bloodborne, the Uncharted collection, God of War III Remastered, MediEvil, Ratchet & Clank (ReCasted), Crash Team Racing Nitro-Fueled and many others, including ports installed by Quiver Launcher. The trophy list comes from the original game dump the port points to. |
 | **PS3 games ported to PC** | **PS3 Recomp** | ps3recomp and RACiT ports, and RecompLauncher ports such as Vajra (*Asura's Wrath*). The trophy list comes from your own copy of the game (`PS3_GAME` folder or decrypted `.iso`). |
-| **PS5 games ported to PC** | **PS5 Recomp** | AnyPS5 and AnyKyty ports such as Astro's Playroom (PlayroomNative) and Astro Bot (AstroHybrid). They write their unlocks in a `_trophy` folder beside the game's `app0` folder, and the trophy list comes from the game itself. **Smart Find** spots these ports, or add the port's folder under **Settings → Folders**. Demon's Souls PC records no trophies today, so it does not show up. |
+| **PS5 games ported to PC** | **PS5 Recomp** | AnyPS5 and AnyKyty ports such as Astro's Playroom (PlayroomNative) and Astro Bot (AstroHybrid). They write their unlocks in a `_trophy` folder beside the game's `app0` folder, and the trophy list comes from the game itself. **Smart Find** spots these ports, or add the port's folder under **Settings > Folders**. Demon's Souls PC records no trophies today, so it does not show up. |
 | **Dead Space 2 MarkerPatch, Alice: Madness Returns MadnessPatch** | **Game fixes and ports**, **MadnessPatch** | A Steam copy with the mod is found on its own. Nothing is read while the mod's `AchievementSupport` is off. |
 | **PC ports** | **PC Ports** | *Link's Awakening DX HD* (LADXHD Updated) and recompiled ports such as *Twilight Princess* (Dusklight), *Super Mario 64* (Ghostship), *Diddy Kong Racing* (DKR-R), *Super Mario Bros. Remastered*, *Super Mario Sunshine* (SMS Launcher), *Super Mario All-Stars*, *Road Rash 64 Recompiled*, *F-Zero X* (G-Diffuser) and *Pikmin* 1 and 2 (Open Nectar). Ghostship, Super Mario All-Stars, G-Diffuser and Open Nectar keep their saves beside the game, so add their folder or let Smart Find find them. |
 | **Games for Windows LIVE** | **XLiveLessNess** (in Sources) | XLiveLessNess installs, DLC included. |
@@ -181,18 +188,16 @@ An achievement the developer retired counts only if you earned it, as on Steam. 
 the name of their DLC under the title.
 
 A game update can add achievements without telling anyone, so a cached list checks itself again every
-3 days. To check at once, use **Settings → Advanced → Recheck achievement lists**. **Automatic
+3 days. To check at once, use **Settings > Advanced > Recheck achievement lists**. **Automatic
 achievement data updates**, in the same place, turns the automatic check off; the button still works.
 
 ## Sources you do not see
 
-In **Simple** mode, **Settings → Sources** hides a few rarely used rows (GreenLuma, LumaPlay, the
+In **Simple** mode, **Settings > Sources** hides a few rarely used rows (GreenLuma, LumaPlay, the
 Nemirtingas emulators, Goldberg SocialClub) while no game in your library comes from them. They come
 back as soon as they matter, and **Advanced** always shows them all.
 
 ---
-
-**Next:** [Notifications](notifications.md), to choose how unlocks are announced.
 
 *Source-specific setup: [Goldberg / GBE](emulator-setup.md) · [Uplay R2](uplay-r2.md) ·
 [Game Health](game-health.md)*

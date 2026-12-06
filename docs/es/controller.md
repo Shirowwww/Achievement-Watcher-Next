@@ -6,7 +6,7 @@ description: "Maneja Achievement Watcher Next y su overlay en el juego con un ma
 # Guía del mando (gamepad)
 
 Un mando puede manejar la ventana principal y el overlay en el juego. Ambos se configuran en
-**Ajustes → Mando**.
+**Ajustes > Mando**.
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Ajustes - Mando"></picture><br>
@@ -97,10 +97,6 @@ no necesitan ningún controlador adicional.
 Los atajos funcionan igual. Mientras Steam Input está activo, AW Next lee solo los mandos virtuales de
 Steam, para no contar una pulsación dos veces. El Steam Deck se trata en
 [Linux y el Steam Deck](linux.md#steam-deck).
-
----
-
-**Siguiente:** [Game Health](game-health.md) - el panel de cada juego que explica por qué se sigue o no.
 
 <div align="center">
 

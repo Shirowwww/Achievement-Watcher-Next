@@ -9,7 +9,7 @@ Goldberg と GBE Fork は Steam エミュレーターです。Steam の代わり
 
 ## Goldberg や GBE Fork で実績の通知を受け取るには? {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. ゲームかそのライブラリを **設定 → フォルダー** に追加するか、**スマート検索** を実行します。
+1. ゲームかそのライブラリを **設定 > フォルダー** に追加するか、**スマート検索** を実行します。
 2. ゲームが 0% のままなら、右クリックして **エミュレーターを診断** を選ぶか、[Game Health](game-health.md) パネルを開きます。
 3. レポートを読み、修復が提案されていれば **エミュレーター修正を適用…** を使います。
 4. ゲームを起動して実績を解除し、必要なら AW Next を更新します。
@@ -50,7 +50,7 @@ Steam のファイルが `Engine\Binaries\ThirdParty\Steamworks` にある Unrea
 
 ### 修正の設定 {#settings-for-the-fix}
 
-**設定 → Steam / GBE Fork** (詳細モード) にオプションがあります。既定ではすべてオフです。
+**設定 > Steam / GBE Fork** (詳細モード) にオプションがあります。既定ではすべてオフです。
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="設定 - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Steam のファイルが `Engine\Binaries\ThirdParty\Steamworks` にある Unrea
 
 ## よくある問題 {#common-problems}
 
-**ゲームが表示されない。** エミュレーターがセーブを作るようにゲームを一度起動するか、ゲームを含むフォルダーを追加します (ドライブ全体ではなく)。その後 **設定 → フォルダー** で **設定を生成** を実行します。
+**ゲームが表示されない。** エミュレーターがセーブを作るようにゲームを一度起動するか、ゲームを含むフォルダーを追加します (ドライブ全体ではなく)。その後 **設定 > フォルダー** で **設定を生成** を実行します。
 
 **すべての実績が未解除のまま。** 次の順に確認します。
 
@@ -92,10 +92,6 @@ Steam のファイルが `Engine\Binaries\ThirdParty\Steamworks` にある Unrea
 **AW Next は実績を認識するのに、ゲーム自身のポップアップが出ない。** ゲームのスキーマが不完全です。`steam_settings\achievements.json` がセーブファイルと同じ名前を使っているか確認してください。
 
 Steam で販売されていても Steam の実績をまったく使わないゲームがあり、それらはこの方法では記録できません。ファイル形式と検出ルールは [Goldberg/GBE 技術リファレンス](../goldberg-gbe.md)にあります。
-
----
-
-**次へ:** [Uplay の設定、R1 と R2](uplay-r2.md)。`steam_api.dll` を読み込まない Ubisoft ゲーム向けの同じ仕組みです。
 
 <div align="center">
 

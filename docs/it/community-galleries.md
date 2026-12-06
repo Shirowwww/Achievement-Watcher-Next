@@ -12,15 +12,15 @@ Due gallerie, le stesse regole.
 | [Galleria dei preset](../gallery/) | `.awpreset` | Il popup di notifica: disposizione, carattere, colori, movimento e suono |
 | [Galleria dei temi](../gallery/themes/) | `.awtheme` | Il resto dell'app: finestra, barra del titolo, libreria, elenchi degli obiettivi, impostazioni e overlay |
 
-Per usarne uno, scarica il file, poi usa **Impostazioni → Preset notifiche → Importa** o
-**Impostazioni → Aspetto → Importa**. Questa pagina spiega come inviare il tuo.
+Per usarne uno, scarica il file, poi usa **Impostazioni > Preset notifiche > Importa** o
+**Impostazioni > Aspetto > Importa**. Questa pagina spiega come inviare il tuo.
 
 ## Inviarne uno {#sending-one}
 
 Nulla lascia il tuo browser finché non premi **Pubblica**.
 
-1. **Esportalo**: **Impostazioni → Preset notifiche → Esporta** per un preset, **Impostazioni →
-   Aspetto → Esporta** per un tema. Il file porta già nome, descrizione, versione ed etichette.
+1. **Esportalo**: **Impostazioni > Preset notifiche > Esporta** per un preset, **Impostazioni >
+   Aspetto > Esporta** per un tema. Il file porta già nome, descrizione, versione ed etichette.
 2. **Scegli il file** nel pannello di invio della pagina della galleria, o trascinalo lì.
 3. **Controlla cosa dirà la scheda**: un **nome**, una **descrizione** di una riga, delle
    **etichette** e i **crediti**, compilati dal file. Solo il nome è obbligatorio. Scrivi
@@ -120,16 +120,12 @@ l'invio deve aspettare, riprova più tardi. Non c'è nulla da installare.
 I temi SAN non vengono pubblicati qui. Le persone si passano i file `.san` direttamente, SAN non offre
 un elenco a cui collegarsi, e i temi appartengono a chi li ha fatti.
 
-AW Next può leggere i tuoi: **Impostazioni → Preset notifiche → Importa tema SAN** legge un file
+AW Next può leggere i tuoi: **Impostazioni > Preset notifiche > Importa tema SAN** legge un file
 `.san`, e **Importa da SAN su questo PC** legge i temi salvati in SAN. Il tema diventa un preset di
 AW Next; vedi [Preset](presets.md#import-a-theme-from-steam-achievement-notifier). Se è un tuo lavoro,
 esporta quel preset e invialo come qualsiasi altro.
 
 - [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
-
----
-
-**Avanti:** [I preset e l'editor dei preset](presets.md): cos'è un preset e come crearne uno.
 
 <div align="center">
 

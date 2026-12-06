@@ -10,7 +10,7 @@ Kurze Antworten auf die üblichen Fragen, jeweils mit einem Link zur passenden A
 ## Einrichtung {#getting-set-up}
 
 ### Brauche ich einen Steam-Web-API-Schlüssel oder ein Konto? {#do-i-need-a-steam-web-api-key-or-an-account}
-Nein. Erfolgslisten kommen aus öffentlichen Quellen ohne Schlüssel. Deine Steam-Erfolge werden aus den Steam-Dateien auf diesem PC gelesen, ein privates Profil funktioniert also für jedes hier gespielte Spiel. Konten sind optional: **Einstellungen → Konten** verbindet Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games oder RetroAchievements, um zu ergänzen, was dieser PC nicht sieht, etwa anderswo gespielte Spiele. Sitzungen werden verschlüsselt auf diesem PC gespeichert. Siehe [Verbundene Konten](sources.md#connected-accounts).
+Nein. Erfolgslisten kommen aus öffentlichen Quellen ohne Schlüssel. Deine Steam-Erfolge werden aus den Steam-Dateien auf diesem PC gelesen, ein privates Profil funktioniert also für jedes hier gespielte Spiel. Konten sind optional: **Einstellungen > Konten** verbindet Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games oder RetroAchievements, um zu ergänzen, was dieser PC nicht sieht, etwa anderswo gespielte Spiele. Sitzungen werden verschlüsselt auf diesem PC gespeichert. Siehe [Verbundene Konten](sources.md#connected-accounts).
 
 ### Auf welchen Systemen läuft es? {#which-platforms-does-it-run-on}
 Windows 10 und 11 sowie Linux (x64). Sonst muss nichts installiert werden.
@@ -19,10 +19,10 @@ Windows 10 und 11 sowie Linux (x64). Sonst muss nichts installiert werden.
 Unter Linux ja, als Beta: ein natives AppImage für GNOME und KDE Plasma, unter Wayland oder X11. Es findet Spiele, die mit Steam und Proton, Wine, Lutris, Heroic oder Bottles laufen, und aktualisiert sich selbst. Auf dem Steam Deck ist die Unterstützung neu und wurde nicht auf einem echten Deck geprüft. Siehe [Linux und Steam Deck](linux.md).
 
 ### Unterstützt es RetroAchievements? {#does-it-support-retroachievements}
-Ja. Schalte **RetroAchievements** unter **Einstellungen → Konsolen und Ports** ein und gib dann unter **Einstellungen → Konten** deinen Benutzernamen und Web-API-Schlüssel ein. Deine Spiele kommen von selbst, und neue Erfolge erscheinen, während der Emulator läuft. Siehe [RetroAchievements](sources.md#retroachievements).
+Ja. Schalte **RetroAchievements** unter **Einstellungen > Konsolen und Ports** ein und gib dann unter **Einstellungen > Konten** deinen Benutzernamen und Web-API-Schlüssel ein. Deine Spiele kommen von selbst, und neue Erfolge erscheinen, während der Emulator läuft. Siehe [RetroAchievements](sources.md#retroachievements).
 
 ### Zeigt es PlayStation-Trophäen? {#does-it-show-playstation-trophies}
-Ja. Verbinde dein PlayStation-Konto unter **Einstellungen → Konten** (die Anmeldung läuft über Sonys Seite), und deine Spiele und Trophäen kommen, mit Sonys Quote für jede Trophäe. Die Anmeldung hält wochenlang und erneuert sich selbst. Eine gejailbreakte PS3 oder PS4 lässt sich im selben Reiter auch per FTP lesen. Siehe [Verbundene Konten](sources.md#connected-accounts).
+Ja. Verbinde dein PlayStation-Konto unter **Einstellungen > Konten** (die Anmeldung läuft über Sonys Seite), und deine Spiele und Trophäen kommen, mit Sonys Quote für jede Trophäe. Die Anmeldung hält wochenlang und erneuert sich selbst. Eine gejailbreakte PS3 oder PS4 lässt sich im selben Reiter auch per FTP lesen. Siehe [Verbundene Konten](sources.md#connected-accounts).
 
 ### Funktioniert es offline? {#does-it-work-offline}
 Ja, für lokale Spiele und alles schon Gesehene. Namen, Beschreibungen und Bilder werden einmal heruntergeladen und in `%APPDATA%\Achievement Watcher Next\steam_cache` gespeichert (`~/.config/Achievement Watcher Next/steam_cache` unter Linux).
@@ -31,15 +31,15 @@ Ja, für lokale Spiele und alles schon Gesehene. Namen, Beschreibungen und Bilde
 Nein. Einfach blendet Bedienelemente aus und schaltet nichts ab. Zurück auf Erweitert ist jedes Bedienelement mit seinem Wert wieder da. Siehe [Erste Schritte](getting-started.md#simple-and-advanced).
 
 ### Kann es Spiele zeigen, die ich besitze, aber nie installiert habe, oder Erfolge von einem anderen PC? {#can-it-show-games-i-own-but-never-installed-or-unlocks-from-another-pc}
-Ja. Stelle die Steam-Quelle auf **Im Besitz** und verbinde dein Steam-Konto, dann schalte unter **Einstellungen → Konten** **Die Spiele hinzufügen, die dir gehören** oder **Die Spiele hinzufügen, die über Steam Family mit dir geteilt werden** ein. Beide sind standardmäßig aus, weil eine große Bibliothek den ersten Scan deutlich verlängert. Ein Spiel ohne Daten auf diesem PC wird dann aus deinem Steam-Profil gelesen; dessen Spieldetails müssen öffentlich sein. Siehe [Verbundene Konten](sources.md#connected-accounts).
+Ja. Stelle die Steam-Quelle auf **Im Besitz** und verbinde dein Steam-Konto, dann schalte unter **Einstellungen > Konten** **Die Spiele hinzufügen, die dir gehören** oder **Die Spiele hinzufügen, die über Steam Family mit dir geteilt werden** ein. Beide sind standardmäßig aus, weil eine große Bibliothek den ersten Scan deutlich verlängert. Ein Spiel ohne Daten auf diesem PC wird dann aus deinem Steam-Profil gelesen; dessen Spieldetails müssen öffentlich sein. Siehe [Verbundene Konten](sources.md#connected-accounts).
 
 ## Die Bibliothek {#the-library}
 
 ### Ein Spiel fehlt {#a-game-is-missing}
-Prüfe, ob seine Quelle unter **Einstellungen → Quelle** (oder **Konsolen und Ports**) eingeschaltet ist, starte die **Intelligente Suche** unter **Einstellungen → Ordner** und schalte **Nur installierte Spiele anzeigen** aus. Die vollständige Liste steht in der [Fehlerbehebung](troubleshooting.md#a-game-is-missing).
+Prüfe, ob seine Quelle unter **Einstellungen > Quelle** (oder **Konsolen und Ports**) eingeschaltet ist, starte die **Intelligente Suche** unter **Einstellungen > Ordner** und schalte **Nur installierte Spiele anzeigen** aus. Die vollständige Liste steht in der [Fehlerbehebung](troubleshooting.md#a-game-is-missing).
 
 ### Ein Spiel zeigt „Keine Erfolge“ {#a-game-shows-no-achievements}
-Das Spiel hat keine Erfolge. Es bleibt in der Bibliothek, seine Spielzeit wird gezählt, und es fällt aus der Abschlussstatistik heraus. Die Einstellung **Hinweis „Keine Erfolge“** unter **Einstellungen → Darstellung → Bibliothekskacheln** schreibt diese Worte auf seine Kachel oder lässt sie leer.
+Das Spiel hat keine Erfolge. Es bleibt in der Bibliothek, seine Spielzeit wird gezählt, und es fällt aus der Abschlussstatistik heraus. Die Einstellung **Hinweis „Keine Erfolge“** unter **Einstellungen > Darstellung > Bibliothekskacheln** schreibt diese Worte auf seine Kachel oder lässt sie leer.
 
 ### Ein Spiel zeigt 0 %, obwohl ich Erfolge freigeschaltet habe {#a-game-shows-0-although-i-have-unlocked-achievements}
 AW Next findet die Erfolgsliste, aber keine Freischaltdatei. Öffne den Bereich [Game Health](game-health.md) des Spiels: Er nennt das fehlende Teil und bietet die passenden Reparaturen an.
@@ -51,13 +51,13 @@ AW Next zählt seine Spielzeit, aber nichts auf diesem PC speichert bisher seine
 Ältere Versionen hielten Installer und Werkzeuge von Repacks für Spiele. AW Next überspringt sie jetzt. Blende die alten Einträge einmal aus oder entferne sie; sie kommen nicht wieder.
 
 ### Ein mit LuaTools oder SteamTools zu Steam hinzugefügtes Spiel zeigt keine Erfolge {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Starte es über Steam und schalte etwas frei: Steam speichert den Erfolg, und AW Next liest ihn unabhängig von der Steam-Einstellung unter **Einstellungen → Quelle**. GreenLuma-Spiele werden nur gelesen, wenn Steam-Spiele eingeschaltet sind.
+Starte es über Steam und schalte etwas frei: Steam speichert den Erfolg, und AW Next liest ihn unabhängig von der Steam-Einstellung unter **Einstellungen > Quelle**. GreenLuma-Spiele werden nur gelesen, wenn Steam-Spiele eingeschaltet sind.
 
 ### Warum erscheint dasselbe Spiel zweimal? {#why-does-the-same-game-appear-twice}
-Zwei Quellen haben es gefunden. **Duplikate zusammenführen** unter **Einstellungen → Allgemein** vereint sie. Ist ein Eintrag ein alter Spielstandordner, entferne ihn (entfernte Spiele stehen unten in **Einstellungen → Allgemein**).
+Zwei Quellen haben es gefunden. **Duplikate zusammenführen** unter **Einstellungen > Allgemein** vereint sie. Ist ein Eintrag ein alter Spielstandordner, entferne ihn (entfernte Spiele stehen unten in **Einstellungen > Allgemein**).
 
 ### Ein Spiel-Update hat Erfolge hinzugefügt, die ich nicht sehe {#a-game-update-added-achievements-and-i-do-not-see-them}
-Eine Liste prüft sich alle 3 Tage neu. Um jetzt zu prüfen, nutze **Einstellungen → Erweitert → Erfolgslisten erneut prüfen**.
+Eine Liste prüft sich alle 3 Tage neu. Um jetzt zu prüfen, nutze **Einstellungen > Erweitert > Erfolgslisten erneut prüfen**.
 
 ### Ein Spiel wurde dem falschen Steam-Release zugeordnet {#a-game-was-matched-to-the-wrong-steam-release}
 Klicke mit rechts darauf und wähle **AppID manuell festlegen…**. Siehe [Die AppID eines Spiels von Hand festlegen](advanced.md#set-a-games-appid-by-hand).
@@ -77,7 +77,7 @@ Das ist „Nicht stören“ von Windows. Schalte **Prioritätsbenachrichtigungen
 Ja. Zehn Presets sind dabei, der Tab **Benachrichtigungs-Presets** erstellt eigene, und jedes Preset lässt sich als eine `.awpreset`-Datei exportieren. Siehe [Benachrichtigungs-Presets](presets.md).
 
 ### Kann ich Erfolge in meinem Stream zeigen? {#can-i-put-unlocks-on-my-stream}
-Ja, mit einer Browserquelle in OBS. Die Adresse steht unter **Einstellungen → Aufnahmen → OBS-Browserquelle**. Siehe [Erfolge im Stream zeigen (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Ja, mit einer Browserquelle in OBS. Die Adresse steht unter **Einstellungen > Aufnahmen > OBS-Browserquelle**. Siehe [Erfolge im Stream zeigen (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### Ist das Overlay dasselbe wie das Popup? {#is-the-overlay-the-same-thing-as-the-popup}
 Nein. Das Popup kündigt einen Erfolg an. Das **Overlay** ist die vollständige Erfolgsliste, die du mit `Strg+Umschalt+K` öffnest, während ein Spiel läuft. Siehe die [Overlay-Anleitung](overlay.md).
@@ -105,10 +105,10 @@ AW Next verschlüsselt deine Anmeldungen mit dem Schlüsselbund deines Desktops.
 Alles liegt in `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Watcher Next` unter Linux), und ein Update behält es. Der erste Start übernimmt außerdem einen älteren Achievement-Watcher-Ordner, ohne ihn zu ändern. Updates laden nur herunter, was sich geändert hat. Siehe [Updates und vorhandene Daten](getting-started.md#updates-and-existing-data).
 
 ### Bekomme ich eine Korrektur vor dem nächsten Release? {#can-i-get-a-fix-before-the-next-release}
-Ja, mit einem Nightly-Build, veröffentlicht auf der GitHub-Releaseseite und im Kanal #nightly auf Discord. Nightlies sind neuer, aber weniger getestet. Wähle **Einstellungen → Allgemein → Update-Kanal → Nightly** und wechsle jederzeit zurück auf **Stabil**. Siehe [Nightly-Builds](getting-started.md#nightly-builds).
+Ja, mit einem Nightly-Build, veröffentlicht auf der GitHub-Releaseseite und im Kanal #nightly auf Discord. Nightlies sind neuer, aber weniger getestet. Wähle **Einstellungen > Allgemein > Update-Kanal > Nightly** und wechsle jederzeit zurück auf **Stabil**. Siehe [Nightly-Builds](getting-started.md#nightly-builds).
 
 ### Wie ziehe ich auf einen neuen PC um oder sichere meine Einrichtung? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
-**Einstellungen → Erweitert → Profilsicherung → Profil exportieren…** speichert Einstellungen, Bibliotheksauswahl, Presets, Designs, Cover und Spielzeit in einer `.awbackup`-Datei. Wähle auf dem neuen PC **Profil wiederherstellen…**; es wird beim nächsten Start angewendet. Anmeldungen werden nicht gespeichert, verbinde deine Konten also erneut. Siehe [Profilsicherung](advanced.md#profile-backup).
+**Einstellungen > Erweitert > Profilsicherung > Profil exportieren…** speichert Einstellungen, Bibliotheksauswahl, Presets, Designs, Cover und Spielzeit in einer `.awbackup`-Datei. Wähle auf dem neuen PC **Profil wiederherstellen…**; es wird beim nächsten Start angewendet. Anmeldungen werden nicht gespeichert, verbinde deine Konten also erneut. Siehe [Profilsicherung](advanced.md#profile-backup).
 
 ### Gibt es eine portable Version? {#is-there-a-portable-version}
 Ja. Das portable ZIP hält App und Daten in einem Ordner. Erscheint eine neue Version, öffnet es die Releaseseite, statt sie zu installieren; entpacke das neue Archiv über den alten Ordner, und deine Daten bleiben.

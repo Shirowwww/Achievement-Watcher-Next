@@ -42,7 +42,7 @@ description: "Achievement Watcher Next 的安装、配置与故障排除指南�
 | [对比](comparison.md) | AW Next 与 Achievement Watcher 2.x 和 Achievements 的区别 |
 | [社区画廊](community-galleries.md) | 他人的预设和主题，以及分享你自己的 |
 
-应用打开时，**设置 → 帮助** 是最快的参考：它会结合你的快捷键、手柄和通知设置。**设置 → 新功能** 列出每个版本的变化。
+应用打开时，**设置 > 帮助** 是最快的参考：它会结合你的快捷键、手柄和通知设置。**设置 > 新功能** 列出每个版本的变化。
 
 ## 开发者参考 {#developer-reference}
 
@@ -82,7 +82,7 @@ AW Next 写入的所有内容都在 **`%APPDATA%\Achievement Watcher Next`** (Li
 | GBE Fork 存档 (由模拟器写入) | `%APPDATA%\GSE Saves` |
 | 经典 Goldberg 存档 (同上) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**设置 → 高级 → 清除缓存** 只清空两行“可重新下载”的内容，不动其他任何东西。重新安装前请复制其他文件夹。
+**设置 > 高级 > 清除缓存** 只清空两行“可重新下载”的内容，不动其他任何东西。重新安装前请复制其他文件夹。
 
 ### 离开这台电脑的内容 {#what-leaves-this-pc}
 

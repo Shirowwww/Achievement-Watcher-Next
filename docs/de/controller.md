@@ -6,7 +6,7 @@ description: "Achievement Watcher Next und sein Overlay im Spiel mit einem Xbox-
 # Controller-Anleitung (Gamepad)
 
 Ein Gamepad kann das Hauptfenster und das Overlay im Spiel steuern. Beides wird unter
-**Einstellungen → Controller** eingerichtet.
+**Einstellungen > Controller** eingerichtet.
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Einstellungen - Controller"></picture><br>
@@ -99,10 +99,6 @@ Switch-Pads brauchen keinen zusätzlichen Treiber.
 Die Kürzel funktionieren genauso. Solange Steam Input läuft, liest AW Next nur die virtuellen Pads
 von Steam, damit ein Druck nicht doppelt zählt. Das Steam Deck behandelt
 [Linux und das Steam Deck](linux.md#steam-deck).
-
----
-
-**Weiter:** [Game Health](game-health.md) - das Panel pro Spiel, das sagt, warum ein Spiel verfolgt wird oder nicht.
 
 <div align="center">
 

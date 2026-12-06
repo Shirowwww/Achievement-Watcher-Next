@@ -6,7 +6,7 @@ a game's emulator setup when something is missing.
 
 ## How do I get achievement notifications with Goldberg or GBE Fork?
 
-1. Add the game or its library under **Settings → Folders**, or run **Smart Find**.
+1. Add the game or its library under **Settings > Folders**, or run **Smart Find**.
 2. If the game stays at 0%, right-click it and choose **Diagnose emulator**, or open its
    [Game Health](game-health.md) panel.
 3. Read the report, then use **Apply emulator fix** if it suggests a repair.
@@ -59,10 +59,10 @@ repaired the same way.
 
 ### Settings for the fix
 
-**Settings → Steam / GBE Fork** (Advanced mode) holds the options. All are off by default.
+**Settings > Steam / GBE Fork** (Advanced mode) holds the options. All are off by default.
 
 <div align="center">
-<picture><source srcset="assets/shot/steam-gbe-panel-800.webp 800w, assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/steam-gbe-panel.png" width="720" height="529" alt="Settings - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/steam-gbe-panel-800.webp 800w, assets/shot/steam-gbe-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/steam-gbe-panel.png" width="720" height="529" alt="Settings - Steam / GBE Fork" loading="lazy" decoding="async"></picture><br>
 <sub>Automatic repair, the DLC and identity switches, and the SteamStub unpacker</sub>
 </div>
 
@@ -96,7 +96,7 @@ the manual AppID override**, in the same menu, removes it.
 ## Common problems
 
 **The game is missing.** Start the game once so the emulator creates its save, or add the folder that
-holds the game (not a whole drive). Then run **Generate configs** under **Settings → Folders**.
+holds the game (not a whole drive). Then run **Generate configs** under **Settings > Folders**.
 
 **Every achievement stays locked.** Check in this order:
 
@@ -113,11 +113,6 @@ that `steam_settings\achievements.json` uses the same names as the save file.
 
 Some games do not use Steam achievements at all, even when sold on Steam, and cannot be tracked this
 way. File formats and detection rules are in the [technical Goldberg/GBE reference](goldberg-gbe.md).
-
----
-
-**Next:** [Uplay setup, R1 and R2](uplay-r2.md), the same for Ubisoft games that do not load
-`steam_api.dll`.
 
 <div align="center">
 

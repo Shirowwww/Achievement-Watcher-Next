@@ -12,7 +12,7 @@ La version Linux est une **bêta** : elle a été testée sous GNOME et KDE Plas
 ## Installation {#install}
 
 1. Téléchargez `Achievement.Watcher.<version>.AppImage` depuis la [dernière version](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest).
-2. Placez-le dans un dossier à vous, par exemple `~/Applications`, et rendez-le exécutable : dans le gestionnaire de fichiers, **Propriétés → Autoriser l'exécution du fichier comme un programme**, ou dans un terminal :
+2. Placez-le dans un dossier à vous, par exemple `~/Applications`, et rendez-le exécutable : dans le gestionnaire de fichiers, **Propriétés > Autoriser l'exécution du fichier comme un programme**, ou dans un terminal :
 
    ```bash
    chmod +x Achievement.Watcher.*.AppImage
@@ -22,7 +22,7 @@ La version Linux est une **bêta** : elle a été testée sous GNOME et KDE Plas
 
 S'il ne démarre pas, installez FUSE 2 : `libfuse2t64` sous Ubuntu 24.04 et suivantes, `libfuse2` sous les Ubuntu et Debian plus anciennes, `fuse-libs` sous Fedora, `fuse2` sous Arch.
 
-AW Next s'ajoute au menu des applications. **Paramètres → Général → Lancer au démarrage** le lance dans la zone de notification à chaque ouverture de session. Vos données sont dans `~/.config/Achievement Watcher Next`.
+AW Next s'ajoute au menu des applications. **Paramètres > Général > Lancer au démarrage** le lance dans la zone de notification à chaque ouverture de session. Vos données sont dans `~/.config/Achievement Watcher Next`.
 
 ## Mises à jour {#updates}
 
@@ -36,7 +36,7 @@ Testé sous GNOME et KDE Plasma (Wayland et X11), et sous Hyprland et COSMIC. D'
 
 - **Wayland** : AW Next redémarre une fois à travers XWayland pour que ses popups et son overlay restent au-dessus des jeux. Sans XWayland (`xwayland.enabled = false` sous Hyprland), il fonctionne quand même, mais le bureau place les popups comme des fenêtres ordinaires, et une popup prend le clavier au jeu le temps de s'afficher.
 - **Zone de notification** : KDE et COSMIC affichent l'icône telle quelle. GNOME a besoin de l'extension AppIndicator (activée par défaut sous Ubuntu). Hyprland a besoin d'une barre avec zone de notification, comme le module `tray` de Waybar.
-- Les **notifications** sont celles du bureau. Le mode Ne pas déranger les masque sauf si **Paramètres → Notification → Notifications prioritaires** est activé. Sous Hyprland, lancez un démon de notifications comme mako, dunst ou SwayNC ; mako a besoin de `layer=overlay` dans sa configuration pour s'afficher au-dessus d'un jeu en plein écran. La popup d'AW Next s'affiche au-dessus du jeu dans tous les cas.
+- Les **notifications** sont celles du bureau. Le mode Ne pas déranger les masque sauf si **Paramètres > Notification > Notifications prioritaires** est activé. Sous Hyprland, lancez un démon de notifications comme mako, dunst ou SwayNC ; mako a besoin de `layer=overlay` dans sa configuration pour s'afficher au-dessus d'un jeu en plein écran. La popup d'AW Next s'affiche au-dessus du jeu dans tous les cas.
 - Les options propres à Windows sont signalées comme telles dans les Paramètres.
 
 ## Captures d'écran et clips {#screenshots-and-clips}
@@ -59,9 +59,9 @@ flatpak permission-remove screenshot screenshot
 
 Elle ouvre ou ferme l'overlay d'AW Next en cours d'exécution, et continue de marcher après les mises à jour.
 
-- **GNOME :** **Paramètres → Clavier → Afficher et personnaliser les raccourcis → Raccourcis personnalisés → Ajouter un raccourci**.
-- **KDE Plasma 6 :** **Configuration du système → Clavier → Raccourcis → Ajouter nouveau → Commande ou script**.
-- **KDE Plasma 5 :** **Configuration du système → Raccourcis → Raccourcis personnalisés → Édition → Nouveau → Raccourci global → Commande / URL**.
+- **GNOME :** **Paramètres > Clavier > Afficher et personnaliser les raccourcis > Raccourcis personnalisés > Ajouter un raccourci**.
+- **KDE Plasma 6 :** **Configuration du système > Clavier > Raccourcis > Ajouter nouveau > Commande ou script**.
+- **KDE Plasma 5 :** **Configuration du système > Raccourcis > Raccourcis personnalisés > Édition > Nouveau > Raccourci global > Commande / URL**.
 - **Hyprland** 0.55 et suivantes, dans `~/.config/hypr/hyprland.lua` :
 
   ```lua
@@ -70,7 +70,7 @@ Elle ouvre ou ferme l'overlay d'AW Next en cours d'exécution, et continue de ma
 
   Dans un ancien `hyprland.conf` :
   `bind = CTRL SHIFT, K, exec, /home/you/.local/bin/achievement-watcher --toggle-overlay`.
-- **COSMIC :** **Paramètres → Périphériques d'entrée → Clavier → Raccourcis clavier → Raccourcis personnalisés → Ajouter un raccourci**.
+- **COSMIC :** **Paramètres > Périphériques d'entrée > Clavier > Raccourcis clavier > Raccourcis personnalisés > Ajouter un raccourci**.
 
 Sous Hyprland, cette règle de fenêtre garde un jeu en plein écran avec l'overlay par-dessus :
 
@@ -86,7 +86,7 @@ AW Next chiffre vos connexions avec le trousseau de votre bureau (GNOME Keyring 
 
 ## Jeux et lanceurs {#games-and-launchers}
 
-- **Steam** : trouvé qu'il vienne de votre distribution, de Flathub ou de Snap, avec ses bibliothèques sur d'autres disques et le préfixe Proton de chaque jeu. AW Next n'affiche sa propre popup pour les jeux Steam qu'une fois **Paramètres → Notification → Jeux du client Steam** activé.
+- **Steam** : trouvé qu'il vienne de votre distribution, de Flathub ou de Snap, avec ses bibliothèques sur d'autres disques et le préfixe Proton de chaque jeu. AW Next n'affiche sa propre popup pour les jeux Steam qu'une fois **Paramètres > Notification > Jeux du client Steam** activé.
 - **Lutris** et **Bottles** : leurs jeux sont listés avec leur préfixe.
 - **Heroic** : les jeux Epic installés avec Heroic comptent comme des jeux Epic.
 - **Wine simple** : le préfixe `~/.wine` et tout dossier de préfixe que vous ajoutez.
@@ -108,10 +108,6 @@ Si vous l'essayez sur un vrai Deck, une [issue](https://github.com/Shirowwww/Ach
 ## Signaler un problème {#reporting-a-problem}
 
 Indiquez votre distribution, votre bureau (GNOME ou KDE, Wayland ou X11), la façon dont le jeu est lancé (Steam avec Proton, Lutris, Heroic, Bottles, Wine) et les fichiers de `~/.config/Achievement Watcher Next/logs`.
-
----
-
-**Suite :** [Dépannage](troubleshooting.md), pour les problèmes de détection, de progression, de notifications et de temps de jeu.
 
 <div align="center">
 

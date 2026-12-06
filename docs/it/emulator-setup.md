@@ -9,7 +9,7 @@ Goldberg e GBE Fork sono emulatori di Steam: prendono il posto di Steam e scrivo
 
 ## Come ricevo le notifiche degli obiettivi con Goldberg o GBE Fork? {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. Aggiungi il gioco o la sua libreria in **Impostazioni → Cartelle**, oppure avvia la **Ricerca smart**.
+1. Aggiungi il gioco o la sua libreria in **Impostazioni > Cartelle**, oppure avvia la **Ricerca smart**.
 2. Se il gioco resta allo 0%, fai clic destro e scegli **Diagnostica emulatore**, oppure apri il suo pannello [Game Health](game-health.md).
 3. Leggi il rapporto, poi usa **Applica fix emulatore…** se propone una riparazione.
 4. Avvia il gioco, sblocca un obiettivo e aggiorna AW Next se serve.
@@ -50,7 +50,7 @@ I giochi Unreal Engine, i cui file Steam stanno in `Engine\Binaries\ThirdParty\S
 
 ### Impostazioni del fix {#settings-for-the-fix}
 
-**Impostazioni → Steam / GBE Fork** (modalità Avanzata) raccoglie le opzioni. Sono tutte disattivate per impostazione predefinita.
+**Impostazioni > Steam / GBE Fork** (modalità Avanzata) raccoglie le opzioni. Sono tutte disattivate per impostazione predefinita.
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Impostazioni - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Se un gioco è stato associato al gioco Steam sbagliato, fai clic destro e scegl
 
 ## Problemi comuni {#common-problems}
 
-**Il gioco non compare.** Avvia il gioco una volta perché l'emulatore crei il salvataggio, oppure aggiungi la cartella che contiene il gioco (non un intero disco). Poi avvia **Genera configurazioni** in **Impostazioni → Cartelle**.
+**Il gioco non compare.** Avvia il gioco una volta perché l'emulatore crei il salvataggio, oppure aggiungi la cartella che contiene il gioco (non un intero disco). Poi avvia **Genera configurazioni** in **Impostazioni > Cartelle**.
 
 **Tutti gli obiettivi restano bloccati.** Controlla in quest'ordine:
 
@@ -92,10 +92,6 @@ Se un gioco è stato associato al gioco Steam sbagliato, fai clic destro e scegl
 **AW Next vede l'obiettivo ma il gioco non mostra il proprio popup.** Lo schema del gioco è incompleto: controlla che `steam_settings\achievements.json` usi gli stessi nomi del file di salvataggio.
 
 Alcuni giochi non usano affatto gli obiettivi di Steam, anche se venduti su Steam, e non si possono seguire così. Formati dei file e regole di rilevamento sono nel [riferimento tecnico Goldberg/GBE](../goldberg-gbe.md).
-
----
-
-**Avanti:** [Configurazione di Uplay, R1 e R2](uplay-r2.md), lo stesso per i giochi Ubisoft che non caricano `steam_api.dll`.
 
 <div align="center">
 

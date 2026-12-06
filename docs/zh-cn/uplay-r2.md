@@ -14,13 +14,13 @@ description: "使用 Uplay R1 和 R2 加载器为兼容的 Ubisoft 游戏设置�
 
 ## 修复游戏 {#repair-a-game}
 
-1. 在 **设置 → 文件夹** 中添加游戏的游戏库，等待扫描完成。
+1. 在 **设置 > 文件夹** 中添加游戏的游戏库，等待扫描完成。
 2. 打开游戏的 **Game Health** 面板，阅读 **诊断 Uplay R1/R2 设置**。
 3. 运行 **应用 Ubisoft 成就修复…**，然后启动一次游戏。
 
 修复更改的每个文件都会先备份到 `<game>\.aw-backups\`，修复失败时会恢复原位。
 
-**设置 → Ubisoft / Uplay R1/R2** (高级模式) 提供同样的工具，可一次处理多个游戏：
+**设置 > Ubisoft / Uplay R1/R2** (高级模式) 提供同样的工具，可一次处理多个游戏：
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="设置 - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ AW Next 用 Ubisoft 游戏的 Steam 版本来命名它的成就，大多数游�
 ## 成就一直是 0% {#achievements-remain-at-0}
 
 - 游戏更新后请重新运行 **诊断 Uplay R1/R2 设置**，因为更新经常会撤销修复。
-- 在 **设置 → Ubisoft / Uplay R1/R2** 中保持 **诊断日志** 开启 (默认)。这样加载器会在其 DLL 旁边写入 `upc_r2.log` (或 `upc_r1.log`)，Game Health 会读取它来了解游戏请求了什么。
+- 在 **设置 > Ubisoft / Uplay R1/R2** 中保持 **诊断日志** 开启 (默认)。这样加载器会在其 DLL 旁边写入 `upc_r2.log` (或 `upc_r1.log`)，Game Health 会读取它来了解游戏请求了什么。
 - 查看 `%APPDATA%\Achievement Watcher Next\logs\parser.log`。
 
 如果杀毒软件删除了加载器文件，Game Health 会报告，并提供允许该文件夹和恢复文件的选项。参阅[模拟器文件被标记](troubleshooting.md#the-emulator-files-are-flagged)。

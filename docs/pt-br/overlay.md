@@ -34,7 +34,7 @@ abre e fecha.
 - Uma linha por conquista com o estado (`Desbloqueada` ou `Bloqueada`), a data de desbloqueio e uma
   barra de progresso para as conquistas com contador.
 - Um selo de raridade (`★ 12.3%`) quando a taxa de desbloqueio é conhecida, em ouro, prata ou bronze
-  para as raras. **Configurações → Geral → Selos de raridade** muda a classificação.
+  para as raras. **Configurações > Geral > Selos de raridade** muda a classificação.
 - As conquistas fixadas primeiro. O pequeno alfinete de uma linha bloqueada fixa ou solta; ele some
   quando a conquista é desbloqueada.
 - Em **Desbloqueada**, botões para a captura e o clipe feitos nesse desbloqueio, quando existem.
@@ -59,7 +59,7 @@ cobertas.
 
 ## Controle (gamepad) {#controller-gamepad}
 
-Ative **Controlar o overlay no jogo com um controle** em **Configurações → Controle**. Depois
+Ative **Controlar o overlay no jogo com um controle** em **Configurações > Controle**. Depois
 **Back + Start + LB** abre ou fecha o overlay, **LB + X** deixa você navegar nele, e segurar
 **LB + RB** move o overlay com o analógico esquerdo e rola com o direito. Todo atalho pode ser
 mudado. O [guia do controle](controller.md) tem os detalhes.
@@ -89,10 +89,6 @@ opções também funcionam pelo teclado.
 - Depois da primeira abertura, ele fica pronto em segundo plano por 5 minutos, então reabre quase na
   hora.
 - O texto das conquistas é só exibido, nunca executado.
-
----
-
-**Próximo:** [Guia do controle](controller.md) - usar o overlay e o aplicativo com um gamepad.
 
 <div align="center">
 

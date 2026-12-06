@@ -34,7 +34,7 @@ d'un jeu, que vous ouvrez et fermez vous-même.
 - Une ligne par succès avec son état (`Débloqué` ou `Verrouillé`), la date de déblocage, et une
   barre de progression pour les succès à compteur.
 - Un badge de rareté (`★ 12.3%`) quand le taux de déblocage est connu, en or, argent ou bronze pour
-  les succès rares. **Paramètres → Général → Badges de rareté** change leur classement.
+  les succès rares. **Paramètres > Général > Badges de rareté** change leur classement.
 - Les succès épinglés en premier. La petite épingle d'une ligne verrouillée l'épingle ou la
   désépingle ; l'épingle disparaît une fois le succès débloqué.
 - Sous **Débloqué**, des boutons pour la capture et le clip pris à ce déblocage, s'il y en a.
@@ -60,7 +60,7 @@ ignore les descriptions masquées.
 
 ## Manette (gamepad) {#controller-gamepad}
 
-Activez **Contrôler l'overlay en jeu à la manette** dans **Paramètres → Manette**. Ensuite
+Activez **Contrôler l'overlay en jeu à la manette** dans **Paramètres > Manette**. Ensuite
 **Back + Start + LB** ouvre ou ferme l'overlay, **LB + X** permet de s'y déplacer, et maintenir
 **LB + RB** le déplace avec le stick gauche et fait défiler avec le droit. Chaque raccourci se
 modifie. Le [guide de la manette](controller.md) donne les détails.
@@ -91,10 +91,6 @@ l'apparence d'origine. Les options marchent aussi au clavier.
 - Après la première ouverture, il reste prêt en arrière-plan 5 minutes, et se rouvre donc presque
   instantanément.
 - Le texte des succès est seulement affiché, jamais exécuté.
-
----
-
-**Suite :** [Guide de la manette](controller.md) - piloter l'overlay et l'application avec une manette.
 
 <div align="center">
 

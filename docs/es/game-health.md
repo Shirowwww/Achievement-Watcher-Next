@@ -82,7 +82,7 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 
 | El panel dice | Qué hacer |
 |---|---|
-| *No se encontró ninguna lista de logros* | El juego no tiene logros, o su fuente está desactivada. Revisa **Ajustes → Fuente**. |
+| *No se encontró ninguna lista de logros* | El juego no tiene logros, o su fuente está desactivada. Revisa **Ajustes > Fuente**. |
 | *Este juego necesita un emulador de Steam y no hay ninguno* | Usa **Aplicar arreglo de emulador…** en el menú del clic derecho. Consulta [Configuración de Goldberg / GBE](emulator-setup.md). |
 | *Falta el archivo de emulador que la lee* | **Instalar el archivo del emulador**. |
 | *La lista de logros no coincide con lo que buscará el juego* | **Reescribir los datos de logros**. Suele pasar tras actualizar un repack. |
@@ -103,10 +103,6 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 | *Gestionado por RUNE, su lista de logros está vacía* | Algunos juegos comprueban la lista de RUNE antes de desbloquear nada y se detienen si está vacía. **Rellenar la lista de logros** y vuelve a jugar. |
 | *Más de una hora jugada y ningún logro registrado* | El crack probablemente nunca guarda logros. Usa **Cambiar al emulador compatible** si aparece; si no, comprueba que el juego arranca desde su propia carpeta. |
 | *Archivo de identificación del juego*, con un acceso directo de Steam a este juego | **Completar los ajustes del emulador** escribe el `steam_appid.txt` que falta junto al programa que abre el acceso directo. |
-
----
-
-**Siguiente:** [Solución de problemas](troubleshooting.md) - para lo que Game Health no resuelve solo.
 
 <div align="center">
 

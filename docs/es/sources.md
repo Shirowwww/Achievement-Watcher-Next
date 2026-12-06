@@ -7,26 +7,26 @@ description: "Todas las fuentes de juegos que lee Achievement Watcher Next - Ste
 
 Una **fuente** es un sitio donde AW Next lee logros: un lanzador, el archivo de partida de un emulador de Steam, un emulador de consola o un port para PC. Cada una tiene su interruptor:
 
-- **Ajustes → Fuente**: las plataformas oficiales, las partidas compatibles con Steam y la memoria de la biblioteca.
-- **Ajustes → Consolas y ports**: emuladores de consola, RetroAchievements, ports recompilados, y arreglos y ports para PC.
-- **Ajustes → Cuentas**: todos los inicios de sesión opcionales (consulta [Cuentas conectadas](#connected-accounts)).
+- **Ajustes > Fuente**: las plataformas oficiales, las partidas compatibles con Steam y la memoria de la biblioteca.
+- **Ajustes > Consolas y ports**: emuladores de consola, RetroAchievements, ports recompilados, y arreglos y ports para PC.
+- **Ajustes > Cuentas**: todos los inicios de sesión opcionales (consulta [Cuentas conectadas](#connected-accounts)).
 
 No hace falta clave de Steam Web API ni cuenta. Después de activar una fuente, actualiza la biblioteca.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Ajustes - Fuentes de juegos"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Ajustes - Fuentes de juegos"></picture><br>
 <sub>Cada fuente tiene su interruptor; el escudo marca las plataformas oficiales</sub>
 </div>
 
 ## Bibliotecas de las plataformas oficiales {#official-platform-libraries}
 
-Leen los datos del propio lanzador y llevan un escudo en **Ajustes → Fuente**. Cada fila indica también si su cuenta está conectada, con un enlace a **Ajustes → Cuentas**.
+Leen los datos del propio lanzador y llevan un escudo en **Ajustes > Fuente**. Cada fila indica también si su cuenta está conectada, con un enlace a **Ajustes > Cuentas**.
 
 | Fuente | Qué lee AW Next | Qué necesita |
 |---|---|---|
 | **Steam** | Tus juegos y logros, desde los archivos de Steam en este PC | Steam instalado |
 | **GOG Galaxy** | Los datos locales de Galaxy, las partidas antiguas de GOG y UniverseLAN | GOG Galaxy instalado, o un juego con UniverseLAN |
-| **Ubisoft Connect** | Los datos locales de Ubisoft Connect y las partidas antiguas de Uplay | Ubisoft Connect instalado |
+| **Ubisoft Connect** | Los datos locales de Ubisoft Connect y las partidas antiguas de Uplay; con cuenta, tus juegos de Ubisoft | Ubisoft Connect instalado, o una cuenta |
 | **Epic Games** | Los juegos instalados; con cuenta, toda tu biblioteca y sus logros | El lanzador de Epic Games, o una cuenta |
 | **Xbox PC** | Los juegos de Game Pass y Microsoft Store instalados; con cuenta, tu biblioteca y sus logros | La aplicación Xbox, o una cuenta |
 | **EA Desktop** | Los juegos abiertos desde la aplicación EA, según su registro local; con cuenta, tus juegos de EA | La aplicación EA, o una cuenta |
@@ -42,7 +42,7 @@ Leen los datos del propio lanzador y llevan un escudo en **Ajustes → Fuente**.
 
 ### Cuentas conectadas {#connected-accounts}
 
-**Ajustes → Cuentas** reúne todos los inicios de sesión. Todos son opcionales, cada uno añade lo que este PC no ve por sí solo, y cada sesión se guarda cifrada en este PC. Una biblioteca conectada sigue a la cuenta por sí sola, después de cada inicio y cada 6 horas; **Actualizar ahora** la trae al momento.
+**Ajustes > Cuentas** reúne todos los inicios de sesión. Todos son opcionales, cada uno añade lo que este PC no ve por sí solo, y cada sesión se guarda cifrada en este PC. Una biblioteca conectada sigue a la cuenta por sí sola, después de cada inicio y cada 6 horas; **Actualizar ahora** la trae al momento.
 
 | Cuenta | Qué añade conectarla |
 |---|---|
@@ -51,6 +51,7 @@ Leen los datos del propio lanzador y llevan un escudo en **Ajustes → Fuente**.
 | **Xbox PC** | Logros y rareza desde Xbox Network y, con **En propiedad**, juegos jugados solo en otro sitio. |
 | **PlayStation** | Tus juegos y trofeos de PlayStation, con el porcentaje propio de Sony para cada trofeo. La sesión dura semanas y se renueva sola. También puedes añadir por su nombre un juego que no tienes. Un juego de otra tienda que también salió en PlayStation muestra su platino real (consulta el [modo trofeos](notifications.md#trophy-mode)). |
 | **EA** | Los logros de los juegos de EA de tu cuenta, incluidos los que la aplicación EA no registra en este PC. |
+| **Ubisoft** | Los juegos que posee tu cuenta de Ubisoft, instalados en este PC o no, con sus logros y fechas de desbloqueo; lo que Ubisoft Connect registra en este PC sigue prevaleciendo. AW Next abre la página de inicio de sesión de Ubisoft y nunca ve tu contraseña. Marca **Remember me** allí, o la sesión dura solo unas tres horas. La biblioteca se vuelve a pedir en un análisis cuando tiene 6 horas. |
 | **Rockstar Games** | Qué logros desbloqueaste, y cuándo, en los juegos que instaló el Rockstar Games Launcher. Un juego cuya lista falta en `Documents\Rockstar Games\Social Club\Titles` se queda todo bloqueado. |
 | **RetroAchievements** | Tus juegos de emulador. Consulta [RetroAchievements](#retroachievements). |
 
@@ -64,10 +65,10 @@ Un recuadro lleva una pequeña insignia con lo que la cuenta le dijo a AW Next: 
 
 ## Partidas compatibles con Steam {#steam-compatible-saves}
 
-AW Next lee los archivos que escriben los emuladores de Steam: **Goldberg** y **GBE Fork** (que AW Next también sabe instalar y reparar), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, los emuladores de **Nemirtingas** y versiones de la scene como **CODEX**, **RUNE** y **CPY**. Si un juego guarda en un sitio poco habitual, añade su carpeta en **Ajustes → Carpetas**.
+AW Next lee los archivos que escriben los emuladores de Steam: **Goldberg** y **GBE Fork** (que AW Next también sabe instalar y reparar), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, los emuladores de **Nemirtingas** y versiones de la scene como **CODEX**, **RUNE** y **CPY**. Si un juego guarda en un sitio poco habitual, añade su carpeta en **Ajustes > Carpetas**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Ajustes - Carpetas" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Ajustes - Carpetas" loading="lazy" decoding="async"></picture><br>
 <sub>Las carpetas que AW Next revisa por su cuenta y las que añades tú: las partidas de un juego o toda una biblioteca</sub>
 </div>
 
@@ -80,13 +81,18 @@ Hay cuatro casos con trato propio:
 - **Goldberg SocialClub**: la variante de Rockstar, con su propio interruptor. También muestra GTA IV Complete Edition de Razor1911, que no registra logros; Game Health ofrece pasarlo a GBE Fork.
 - **anadius (EA)**: los logros del emulador de EA de anadius se leen sin configurar nada y se asocian a los logros de Steam del juego. Un juego que ya no se vende en Steam no se encuentra.
 - **RUNE Ubisoft Connect**: se encuentra sin añadir carpetas y sigue el interruptor **RUNE (Uplay R2)**.
-- **Uplay R2**: juegos de Ubisoft que usan el cargador Goldberg Uplay. Sus herramientas están en **Ajustes → Ubisoft / Uplay R1/R2**; consulta [Configuración de Uplay R2](uplay-r2.md).
+- **Uplay R2**: juegos de Ubisoft que usan el cargador Goldberg Uplay. Sus herramientas están en **Ajustes > Ubisoft / Uplay R1/R2**; consulta [Configuración de Uplay R2](uplay-r2.md).
 
 Si uno de estos juegos no muestra logros, su panel **Game Health** nombra la pieza que falta. Consulta [Game Health](game-health.md) y [Configuración de Goldberg / GBE](emulator-setup.md).
 
 ## Emuladores de consola {#console-emulators}
 
-Estos interruptores están en **Ajustes → Consolas y ports**, en **Emuladores**.
+Estos interruptores están en **Ajustes > Consolas y ports**, en **Emuladores**. Cada línea indica cuántos juegos ha encontrado.
+
+<div align="center">
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Ajustes, Consolas y ports: los interruptores de RPCS3, shadPS4, KytyPS5 y Xenia, cada uno con el número de juegos que ha encontrado" loading="lazy" decoding="async"></picture><br>
+<sub>Activa los emuladores que uses; cada línea cuenta los juegos que ha encontrado</sub>
+</div>
 
 | Emulador | Consola | Archivo de trofeos / logros |
 |---|---|---|
@@ -95,22 +101,22 @@ Estos interruptores están en **Ajustes → Consolas y ports**, en **Emuladores*
 | **KytyPS5** | PlayStation 5 | `_Trophies` junto al emulador |
 | **Xenia** | Xbox 360 | Los archivos `.gpd` del perfil |
 
-Los logros se anuncian en directo. AW Next sigue los ajustes de cada emulador cuando mueve sus datos (un disco de RPCS3 reasignado, el `storage_root` de Xenia, las carpetas de juegos del lanzador de KytyPS5), así que una carpeta de datos movida también se puede añadir directamente en **Ajustes → Carpetas**. En KytyPS5 solo cuenta el usuario con el que se ejecuta el juego.
+Los logros se anuncian en directo. AW Next sigue los ajustes de cada emulador cuando mueve sus datos (un disco de RPCS3 reasignado, el `storage_root` de Xenia, las carpetas de juegos del lanzador de KytyPS5), así que una carpeta de datos movida también se puede añadir directamente en **Ajustes > Carpetas**. En KytyPS5 solo cuenta el usuario con el que se ejecuta el juego.
 
 Mientras RPCS3 está abierto, el atajo del [overlay](overlay.md) abre el juego en curso.
 
 ## RetroAchievements {#retroachievements}
 
-Los juegos de un emulador conectado a RetroAchievements llegan desde tu cuenta. Activa el interruptor **RetroAchievements** en **Ajustes → Consolas y ports** y después escribe tu nombre de usuario y la **Clave Web API** de retroachievements.org/settings en **Ajustes → Cuentas**.
+Los juegos de un emulador conectado a RetroAchievements llegan desde tu cuenta. Activa el interruptor **RetroAchievements** en **Ajustes > Consolas y ports** y después escribe tu nombre de usuario y la **Clave Web API** de retroachievements.org/settings en **Ajustes > Cuentas**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Ajustes, Fuentes: el interruptor de RetroAchievements sobre las tarjetas de cuenta" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Ajustes, Fuentes: el interruptor de RetroAchievements sobre las tarjetas de cuenta" loading="lazy" decoding="async"></picture><br>
 <sub>La tarjeta de la cuenta de RetroAchievements</sub>
 </div>
 
 Cada juego al que jugaste llega solo, con fechas de desbloqueo, puntos y rareza. Los logros nuevos aparecen en segundos mientras está abierto un emulador como RetroArch, DuckStation, PCSX2, PPSSPP o Dolphin, y en pocos minutos si no.
 
-Deja RetroAchievements activado en el emulador, porque es quien envía tus logros. Para ver solo la ventana de AW Next, oculta la del emulador: en RetroArch, **Settings → Achievements → Visibility → Unlock Notifications**. RetroBat reescribe `retroarch.cfg` en cada inicio, así que cierra RetroBat y añade esta línea a `RetroBat\emulationstation\.emulationstation\es_settings.cfg`:
+Deja RetroAchievements activado en el emulador, porque es quien envía tus logros. Para ver solo la ventana de AW Next, oculta la del emulador: en RetroArch, **Settings > Achievements > Visibility > Unlock Notifications**. RetroBat reescribe `retroarch.cfg` en cada inicio, así que cierra RetroBat y añade esta línea a `RetroBat\emulationstation\.emulationstation\es_settings.cfg`:
 
 ```xml
 <string name="global.retroarch.cheevos_visibility_unlock" value="false" />
@@ -120,15 +126,15 @@ Usa `cheevos_visibility_mastery` de la misma forma para la ventana de maestría.
 
 ## Ports recompilados y otras fuentes {#recompiled-ports-and-other-sources}
 
-La mayoría los encuentra la **Búsqueda inteligente** en tus bibliotecas de juegos, a menudo antes de su primer logro. Si no, añade su carpeta en **Ajustes → Carpetas**.
+La mayoría los encuentra la **Búsqueda inteligente** en tus bibliotecas de juegos, a menudo antes de su primer logro. Si no, añade su carpeta en **Ajustes > Carpetas**.
 
 | Fuente | Interruptor | Qué cubre |
 |---|---|---|
 | **Juegos de Xbox 360 recompilados para PC** | **Xbox 360 Recomp** | Ports de ReXGlue y similares, como Sonic Unleashed, Blue Dragon, Lost Odyssey, Fable II o Forza Motorsport 4 (se reconocen más de ochenta). La lista sale de los archivos del juego y la rareza de Exophase. |
-| **Perfil de consola Xbox 360** | **Xenia** | El perfil de una Xbox 360 modificada (RGH o JTAG) con Aurora. En **Ajustes → Consolas y ports → Importar desde una Xbox 360**, activa el servidor FTP de Aurora, escribe la dirección IP de la consola, pulsa **Buscar perfiles** y luego **Importar logros** (el usuario FTP predeterminado de Aurora es xboxftp / xboxftp). El perfil se copia en la carpeta de AW Next y no se escribe nada en la consola. Vuelve a importar después de jugar para tener los logros nuevos. También sirve un perfil copiado a mano: el archivo con el id del perfil como nombre en `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, cuya carpeta añades en **Ajustes → Carpetas**. |
+| **Perfil de consola Xbox 360** | **Xenia** | El perfil de una Xbox 360 modificada (RGH o JTAG) con Aurora. En **Ajustes > Consolas y ports > Importar desde una Xbox 360**, activa el servidor FTP de Aurora, escribe la dirección IP de la consola, pulsa **Buscar perfiles** y luego **Importar logros** (el usuario FTP predeterminado de Aurora es xboxftp / xboxftp). El perfil se copia en la carpeta de AW Next y no se escribe nada en la consola. Vuelve a importar después de jugar para tener los logros nuevos. También sirve un perfil copiado a mano: el archivo con el id del perfil como nombre en `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, cuya carpeta añades en **Ajustes > Carpetas**. |
 | **Juegos de PS4 portados a PC** | **PS4 Recomp** | Bloodborne, la colección Uncharted, God of War III Remastered, MediEvil, Ratchet & Clank (ReCasted), Crash Team Racing Nitro-Fueled y muchos más, incluidos los ports instalados con Quiver Launcher. La lista de trofeos sale del volcado del juego original al que apunta el port. |
 | **Juegos de PS3 portados a PC** | **PS3 Recomp** | Ports de ps3recomp y RACiT, y ports de RecompLauncher como Vajra (*Asura's Wrath*). La lista de trofeos sale de tu propia copia del juego (carpeta `PS3_GAME` o `.iso` descifrada). |
-| **Juegos de PS5 portados a PC** | **PS5 Recomp** | Ports de AnyPS5 y AnyKyty como Astro's Playroom (PlayroomNative) y Astro Bot (AstroHybrid). Escriben sus logros en una carpeta `_trophy` junto a la carpeta `app0` del juego, y la lista de trofeos sale del propio juego. La **Búsqueda inteligente** detecta estos ports; si no, añade la carpeta del port en **Ajustes → Carpetas**. Demon's Souls PC no registra trofeos de momento, así que no aparece. |
+| **Juegos de PS5 portados a PC** | **PS5 Recomp** | Ports de AnyPS5 y AnyKyty como Astro's Playroom (PlayroomNative) y Astro Bot (AstroHybrid). Escriben sus logros en una carpeta `_trophy` junto a la carpeta `app0` del juego, y la lista de trofeos sale del propio juego. La **Búsqueda inteligente** detecta estos ports; si no, añade la carpeta del port en **Ajustes > Carpetas**. Demon's Souls PC no registra trofeos de momento, así que no aparece. |
 | **Dead Space 2 MarkerPatch, Alice: Madness Returns MadnessPatch** | **Arreglos y ports de juegos**, **MadnessPatch** | Una copia de Steam con el mod se encuentra sola. No se lee nada mientras `AchievementSupport` del mod esté desactivado. |
 | **Ports para PC** | **PC Ports** | *Link's Awakening DX HD* (LADXHD Updated) y ports recompilados como *Twilight Princess* (Dusklight), *Super Mario 64* (Ghostship), *Diddy Kong Racing* (DKR-R), *Super Mario Bros. Remastered*, *Super Mario Sunshine* (SMS Launcher), *Super Mario All-Stars*, *Road Rash 64 Recompiled*, *F-Zero X* (G-Diffuser) y *Pikmin* 1 y 2 (Open Nectar). Ghostship, Super Mario All-Stars, G-Diffuser y Open Nectar guardan junto al juego: añade su carpeta o deja que la Búsqueda inteligente los encuentre. |
 | **Games for Windows LIVE** | **XLiveLessNess** (en Fuente) | Instalaciones de XLiveLessNess, DLC incluidos. |
@@ -142,15 +148,13 @@ AW Next no necesita clave de Steam Web API ni cuenta de Steam para las listas de
 
 Un logro que el desarrollador retiró solo cuenta si lo conseguiste, como en Steam. Los logros de DLC muestran el nombre de su DLC bajo el título.
 
-Una actualización de un juego puede añadir logros sin avisar, así que una lista guardada se vuelve a comprobar cada 3 días. Para comprobarla al momento, usa **Ajustes → Avanzado → Revisar de nuevo las listas de logros**. **Actualizaciones automáticas de los datos de logros**, en el mismo sitio, apaga la comprobación automática; el botón sigue funcionando.
+Una actualización de un juego puede añadir logros sin avisar, así que una lista guardada se vuelve a comprobar cada 3 días. Para comprobarla al momento, usa **Ajustes > Avanzado > Revisar de nuevo las listas de logros**. **Actualizaciones automáticas de los datos de logros**, en el mismo sitio, apaga la comprobación automática; el botón sigue funcionando.
 
 ## Fuentes que no ves {#sources-you-do-not-see}
 
-En modo **Simple**, **Ajustes → Fuente** oculta algunas filas poco usadas (GreenLuma, LumaPlay, los emuladores de Nemirtingas, Goldberg SocialClub) mientras ningún juego de tu biblioteca venga de ellas. Vuelven en cuanto hacen falta, y **Avanzado** las muestra siempre todas.
+En modo **Simple**, **Ajustes > Fuente** oculta algunas filas poco usadas (GreenLuma, LumaPlay, los emuladores de Nemirtingas, Goldberg SocialClub) mientras ningún juego de tu biblioteca venga de ellas. Vuelven en cuanto hacen falta, y **Avanzado** las muestra siempre todas.
 
 ---
-
-**Siguiente:** [Notificaciones](notifications.md), para elegir cómo se anuncian los logros.
 
 *Configuración según la fuente: [Goldberg / GBE](emulator-setup.md) · [Uplay R2](uplay-r2.md) · [Game Health](game-health.md)*
 

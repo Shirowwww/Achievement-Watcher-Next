@@ -6,7 +6,7 @@ description: "Usa un controller Xbox, PlayStation o Switch per guidare Achieveme
 # Guida al controller (gamepad)
 
 Un gamepad può guidare la finestra principale e l'overlay di gioco. Entrambi si impostano in
-**Impostazioni → Controller**.
+**Impostazioni > Controller**.
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Impostazioni - Controller"></picture><br>
@@ -98,10 +98,6 @@ Switch non richiedono driver aggiuntivi.
 Le scorciatoie funzionano allo stesso modo. Mentre Steam Input è attivo, AW Next legge solo i
 controller virtuali di Steam, così una pressione non conta due volte. Lo Steam Deck è trattato in
 [Linux e Steam Deck](linux.md#steam-deck).
-
----
-
-**Avanti:** [Stato dei giochi](game-health.md) - il pannello di ogni gioco che dice perché è monitorato o no.
 
 <div align="center">
 

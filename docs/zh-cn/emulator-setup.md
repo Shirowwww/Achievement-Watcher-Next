@@ -9,7 +9,7 @@ Goldberg 和 GBE Fork 是 Steam 模拟器：它们代替 Steam，并把每个解
 
 ## 如何在 Goldberg 或 GBE Fork 下获得成就通知？ {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. 在 **设置 → 文件夹** 中添加游戏或其游戏库，或运行 **智能查找**。
+1. 在 **设置 > 文件夹** 中添加游戏或其游戏库，或运行 **智能查找**。
 2. 如果游戏一直是 0%，右键单击它并选择 **诊断模拟器**，或打开它的 [Game Health](game-health.md) 面板。
 3. 阅读报告，如果它建议修复，就使用 **应用模拟器修复…**。
 4. 启动游戏，解锁一个成就，必要时刷新 AW Next。
@@ -50,7 +50,7 @@ Steam 文件位于 `Engine\Binaries\ThirdParty\Steamworks` 下的 Unreal Engine 
 
 ### 修复设置 {#settings-for-the-fix}
 
-**设置 → Steam / GBE Fork** (高级模式) 中有这些选项。默认全部关闭。
+**设置 > Steam / GBE Fork** (高级模式) 中有这些选项。默认全部关闭。
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="设置 - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Steam 文件位于 `Engine\Binaries\ThirdParty\Steamworks` 下的 Unreal Engine 
 
 ## 常见问题 {#common-problems}
 
-**游戏没有出现。** 先启动一次游戏，让模拟器创建存档，或者添加包含该游戏的文件夹 (不要添加整个磁盘)。然后在 **设置 → 文件夹** 中运行 **生成配置**。
+**游戏没有出现。** 先启动一次游戏，让模拟器创建存档，或者添加包含该游戏的文件夹 (不要添加整个磁盘)。然后在 **设置 > 文件夹** 中运行 **生成配置**。
 
 **所有成就都保持未解锁。** 按以下顺序检查：
 
@@ -92,10 +92,6 @@ Steam 文件位于 `Engine\Binaries\ThirdParty\Steamworks` 下的 Unreal Engine 
 **AW Next 能看到成就，但游戏自己不显示弹窗。** 游戏的架构不完整：请检查 `steam_settings\achievements.json` 是否与存档文件使用相同的名称。
 
 有些游戏即使在 Steam 上销售也完全不使用 Steam 成就，无法用这种方式记录。文件格式和检测规则见 [Goldberg/GBE 技术参考](../goldberg-gbe.md)。
-
----
-
-**下一步：**[Uplay 设置，R1 和 R2](uplay-r2.md)，适用于不加载 `steam_api.dll` 的 Ubisoft 游戏。
 
 <div align="center">
 

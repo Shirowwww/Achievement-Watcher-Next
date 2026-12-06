@@ -12,15 +12,15 @@ Dwie galerie, te same zasady.
 | [Galeria presetów](../gallery/) | `.awpreset` | Okno powiadomienia: układ, krój pisma, kolory, ruch i dźwięk |
 | [Galeria motywów](../gallery/themes/) | `.awtheme` | Reszta aplikacji: okno, pasek tytułu, biblioteka, listy osiągnięć, ustawienia i nakładka |
 
-Aby z jakiegoś skorzystać, pobierz plik i użyj **Ustawienia → Presety powiadomień → Importuj** albo
-**Ustawienia → Wygląd → Importuj**. Ta strona wyjaśnia, jak wysłać własny.
+Aby z jakiegoś skorzystać, pobierz plik i użyj **Ustawienia > Presety powiadomień > Importuj** albo
+**Ustawienia > Wygląd > Importuj**. Ta strona wyjaśnia, jak wysłać własny.
 
 ## Wysyłanie {#sending-one}
 
 Nic nie opuszcza przeglądarki, dopóki nie naciśniesz **Opublikuj**.
 
-1. **Wyeksportuj go**: **Ustawienia → Presety powiadomień → Eksportuj** dla presetu, **Ustawienia →
-   Wygląd → Eksportuj** dla motywu. Plik ma już nazwę, opis, wersję i etykiety.
+1. **Wyeksportuj go**: **Ustawienia > Presety powiadomień > Eksportuj** dla presetu, **Ustawienia >
+   Wygląd > Eksportuj** dla motywu. Plik ma już nazwę, opis, wersję i etykiety.
 2. **Wybierz plik** w panelu wysyłania na stronie galerii albo upuść go tam.
 3. **Sprawdź, co powie karta**: **nazwę**, jednowierszowy **opis**, **etykiety** i **autorstwo**,
    uzupełnione z pliku. Wymagana jest tylko nazwa. Wpisz etykietę i naciśnij Enter, aby ją dodać;
@@ -116,16 +116,12 @@ poczekać, spróbuj później. Nie trzeba niczego instalować.
 Motywy SAN nie są tu publikowane. Ludzie przekazują sobie pliki `.san` bezpośrednio, SAN nie ma listy,
 do której można by linkować, a motywy należą do tych, którzy je zrobili.
 
-AW Next potrafi czytać twoje: **Ustawienia → Presety powiadomień → Importuj motyw SAN** czyta plik
+AW Next potrafi czytać twoje: **Ustawienia > Presety powiadomień > Importuj motyw SAN** czyta plik
 `.san`, a **Importuj z SAN na tym PC** czyta motywy zapisane w SAN. Motyw staje się presetem AW Next;
 zobacz [Presety](presets.md#import-a-theme-from-steam-achievement-notifier). Jeśli to twoja praca,
 wyeksportuj ten preset i wyślij go jak każdy inny.
 
 - [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
-
----
-
-**Dalej:** [Presety i edytor presetów](presets.md): czym jest preset i jak go zrobić.
 
 <div align="center">
 

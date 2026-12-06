@@ -4,28 +4,36 @@
 # `translated: false` (on a group or a guide) keeps it English only: the translated sidebars link to the
 # English page. Every other guide has a copy in each docs/<code>/ folder (docs/_data/ui/ lists them).
 
-- title: Start here
+- title: Start
   ui: group_start
   items:
     - { file: getting-started, label: Getting started }
+    - { file: linux, label: Linux and Steam Deck }
+
+- title: Sources and emulators
+  ui: group_sources
+  items:
     - { file: sources, label: Compatible sources }
+    - { file: game-health, label: Game Health }
+    - { file: emulator-setup, label: Goldberg and GBE setup }
+    - { file: uplay-r2, label: Uplay setup }
+
+- title: Notifications and overlay
+  ui: group_notify
+  items:
     - { file: notifications, label: Notifications }
     - { file: presets, label: Notification presets }
     - { file: overlay, label: In-game overlay }
     - { file: controller, label: Controller }
-    - { file: game-health, label: Game Health }
-    - { file: troubleshooting, label: Troubleshooting }
+    - { file: community-galleries, label: Community galleries }
 
-- title: When you need it
-  ui: group_need
+- title: Help
+  ui: group_help
   items:
     - { file: faq, label: FAQ }
-    - { file: linux, label: Linux and Steam Deck }
+    - { file: troubleshooting, label: Troubleshooting }
     - { file: advanced, label: Advanced tools }
-    - { file: emulator-setup, label: Goldberg and GBE setup }
-    - { file: uplay-r2, label: Uplay setup }
     - { file: comparison, label: Compared to other trackers }
-    - { file: community-galleries, label: Community galleries }
     - { file: changelog, label: Changelog, translated: false }
 
 - title: For contributors

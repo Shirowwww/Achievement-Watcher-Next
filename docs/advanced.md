@@ -1,11 +1,11 @@
 # Advanced tools
 
-These tools are in **Settings → Advanced** or in a game's right-click menu. The Advanced tab shows
+These tools are in **Settings > Advanced** or in a game's right-click menu. The Advanced tab shows
 only in **Advanced** mode: switch the **Interface** control at the top of Settings if you do not see
 it. Nothing is lost by switching back.
 
 <div align="center">
-<picture><source srcset="assets/shot/advanced-panel-800.webp 800w, assets/shot/advanced-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/advanced-panel.png" width="720" height="529" alt="Settings - Advanced, setup and maintenance"></picture><br>
+<picture><source srcset="assets/shot/advanced-panel-800.webp 800w, assets/shot/advanced-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/advanced-panel.png" width="720" height="529" alt="Settings - Advanced, setup and maintenance"></picture><br>
 <sub>Setup &amp; maintenance; the other sections fold away below it</sub>
 </div>
 
@@ -19,13 +19,13 @@ it. Nothing is lost by switching back.
 | **Automatic achievement data updates** | On by default. Turn it off only if you maintain the `steam_cache` files yourself. |
 
 Other settings moved out of this tab: **Disable hardware acceleration** and **Removed games** are in
-**Settings → General**, and **Main Steam Account** is in **Settings → Accounts**. The emulator repair
+**Settings > General**, and **Main Steam Account** is in **Settings > Accounts**. The emulator repair
 settings have their own tabs, **Steam / GBE Fork** and **Ubisoft / Uplay R1/R2** (Advanced mode).
 
 ## Diagnostics
 
 <div align="center">
-<picture><source srcset="assets/shot/diagnostics-panel-800.webp 800w, assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/diagnostics-panel.png" width="720" height="529" alt="Settings - Advanced, diagnostics" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/diagnostics-panel-800.webp 800w, assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/diagnostics-panel.png" width="720" height="529" alt="Settings - Advanced, diagnostics" loading="lazy" decoding="async"></picture><br>
 <sub>Versions, and one click to the logs and data folders</sub>
 </div>
 
@@ -37,13 +37,13 @@ masked. Attach it to a bug report; see
 ## Profile backup
 
 <div align="center">
-<picture><source srcset="assets/shot/profile-backup-panel-800.webp 800w, assets/shot/profile-backup-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/profile-backup-panel.png" width="720" height="529" alt="Settings - Advanced, profile backup" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/profile-backup-panel-800.webp 800w, assets/shot/profile-backup-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/profile-backup-panel.png" width="720" height="529" alt="Settings - Advanced, profile backup" loading="lazy" decoding="async"></picture><br>
 <sub>Export profile and Restore profile, under Settings → Advanced</sub>
 </div>
 
 **Export profile…** saves your settings, library choices, presets, themes, covers, backgrounds, GBE
 restore points and playtime in one `.awbackup` file, for a reinstall or a new PC. Sign-ins are never
-saved: sign in again in **Settings → Accounts** afterwards. **Restore profile…** checks the whole file,
+saved: sign in again in **Settings > Accounts** afterwards. **Restore profile…** checks the whole file,
 then applies it at the next start. If the restore fails, everything is put back.
 
 ## Reset a game's achievements
@@ -84,28 +84,28 @@ SmartSteamEmu and SKIDROW saves, use **Reset achievements…**.
 | Entry | What happens | How to undo it |
 |---|---|---|
 | **Hide from view** | The game leaves the library views and stats, but is still tracked and still notifies. | In the Collections menu, open **Hidden**, right-click the game and pick **Show again**. |
-| **Remove from AW Next** | The scan skips it. Meant for tools and folders that are not games. | **Settings → General → Removed games**, at the bottom. |
+| **Remove from AW Next** | The scan skips it. Meant for tools and folders that are not games. | **Settings > General > Removed games**, at the bottom. |
 | **Clear this game's data…** | Erases everything AW Next keeps about the game: achievement saves (backed up first), playtime, cache, per-game settings and the emulator settings AW Next wrote. | Nothing to undo: the next scan finds it as a new game. |
 
 ## Renaming a game
 
-**Game settings → Rename…** in the right-click menu changes the name a game is shown under,
+**Game settings > Rename…** in the right-click menu changes the name a game is shown under,
 including in notifications and in the screenshot and clip folders. Search still finds the original
-name. **Restore the original name** goes back. **Game settings → Sort as…** changes only where the
+name. **Restore the original name** goes back. **Game settings > Sort as…** changes only where the
 game sorts, for example "The Witcher 3" under W.
 
-**Settings → General → Game titles in my language**, on by default, shows Steam games under their
+**Settings > General > Game titles in my language**, on by default, shows Steam games under their
 title in your achievement language. A name you set yourself always wins.
 
 ## Editing a game's playtime
 
-**Achievements & playtime → Edit playtime…** in the right-click menu replaces a game's total playtime.
+**Achievements & playtime > Edit playtime…** in the right-click menu replaces a game's total playtime.
 Type hours (`12.5`) or hours and minutes (`12h30` or `12:30`). Later sessions add to it. A game you own
 on Steam never goes below the playtime Steam reports.
 
 ## A different achievement language for one game
 
-**Game settings → Achievement language** in the right-click menu shows one game's achievements and
+**Game settings > Achievement language** in the right-click menu shows one game's achievements and
 notifications in another language. **Same as the app** goes back.
 
 ## Add a game manually
@@ -156,10 +156,6 @@ files back after a repair replaced them.
 
 > [!WARNING]
 > Repairs make backups, but they still change game files. Use them only with games you own.
-
----
-
-**Next:** [FAQ](faq.md) - short answers to the questions that come up most.
 
 <div align="center">
 

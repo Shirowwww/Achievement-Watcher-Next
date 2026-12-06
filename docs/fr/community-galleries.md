@@ -12,15 +12,15 @@ Deux galeries, les mêmes règles.
 | [Galerie de presets](../gallery/) | `.awpreset` | La popup de notification : disposition, typographie, couleurs, animations et son |
 | [Galerie de thèmes](../gallery/themes/) | `.awtheme` | Le reste de l'application : fenêtre, barre de titre, bibliothèque, listes de succès, paramètres et overlay |
 
-Pour en utiliser un, téléchargez le fichier, puis passez par **Paramètres → Presets de notification →
-Importer** ou **Paramètres → Apparence → Importer**. Cette page explique comment envoyer le vôtre.
+Pour en utiliser un, téléchargez le fichier, puis passez par **Paramètres > Presets de notification >
+Importer** ou **Paramètres > Apparence > Importer**. Cette page explique comment envoyer le vôtre.
 
 ## En envoyer un {#sending-one}
 
 Rien ne quitte votre navigateur avant que vous appuyiez sur **Publier**.
 
-1. **Exportez-le** : **Paramètres → Presets de notification → Exporter** pour un preset,
-   **Paramètres → Apparence → Exporter** pour un thème. Le fichier porte déjà son nom, sa
+1. **Exportez-le** : **Paramètres > Presets de notification > Exporter** pour un preset,
+   **Paramètres > Apparence > Exporter** pour un thème. Le fichier porte déjà son nom, sa
    description, sa version et ses tags.
 2. **Choisissez le fichier** dans le panneau d'envoi de la page de la galerie, ou déposez-le dessus.
 3. **Vérifiez ce que dira la carte** : un **nom**, une **description** d'une ligne, des **tags** et un
@@ -124,16 +124,12 @@ attendre, réessayez plus tard. Il n'y a rien à installer.
 Les thèmes SAN ne sont pas publiés ici. Les gens s'échangent les fichiers `.san` directement, SAN
 n'offre aucune liste vers laquelle pointer, et les thèmes appartiennent à ceux qui les ont faits.
 
-AW Next peut lire les vôtres : **Paramètres → Presets de notification → Importer un thème SAN** lit un
+AW Next peut lire les vôtres : **Paramètres > Presets de notification > Importer un thème SAN** lit un
 fichier `.san`, et **Importer depuis SAN sur ce PC** lit les thèmes enregistrés dans SAN. Le thème
 devient un preset AW Next ; voir [Presets](presets.md#import-a-theme-from-steam-achievement-notifier).
 S'il s'agit de votre propre travail, exportez ce preset et envoyez-le comme n'importe quel autre.
 
 - [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
-
----
-
-**Suite :** [Presets de notification](presets.md) : ce qu'est un preset, et comment en créer un.
 
 <div align="center">
 

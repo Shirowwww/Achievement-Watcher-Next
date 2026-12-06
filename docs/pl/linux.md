@@ -12,7 +12,7 @@ Wersja na Linuksa to **beta**: była testowana w GNOME i KDE Plasma oraz na grac
 ## Instalacja {#install}
 
 1. Pobierz `Achievement.Watcher.<version>.AppImage` z [najnowszego wydania](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest).
-2. Umieść go we własnym folderze, np. `~/Applications`, i nadaj mu prawo wykonywania: w menedżerze plików **Właściwości → Zezwól na uruchamianie pliku jako programu**, albo w terminalu:
+2. Umieść go we własnym folderze, np. `~/Applications`, i nadaj mu prawo wykonywania: w menedżerze plików **Właściwości > Zezwól na uruchamianie pliku jako programu**, albo w terminalu:
 
    ```bash
    chmod +x Achievement.Watcher.*.AppImage
@@ -22,7 +22,7 @@ Wersja na Linuksa to **beta**: była testowana w GNOME i KDE Plasma oraz na grac
 
 Jeśli się nie uruchamia, zainstaluj FUSE 2: `libfuse2t64` w Ubuntu 24.04 i nowszych, `libfuse2` w starszych Ubuntu i Debianie, `fuse-libs` w Fedorze, `fuse2` w Archu.
 
-AW Next dodaje się do menu aplikacji. **Ustawienia → Ogólne → Uruchamiaj przy starcie** uruchamia go w zasobniku przy każdym logowaniu. Twoje dane są w `~/.config/Achievement Watcher Next`.
+AW Next dodaje się do menu aplikacji. **Ustawienia > Ogólne > Uruchamiaj przy starcie** uruchamia go w zasobniku przy każdym logowaniu. Twoje dane są w `~/.config/Achievement Watcher Next`.
 
 ## Aktualizacje {#updates}
 
@@ -36,7 +36,7 @@ Testowane w GNOME i KDE Plasma (Wayland i X11) oraz w Hyprland i COSMIC. Inne ś
 
 - **Wayland**: AW Next uruchamia się raz ponownie przez XWayland, aby jego okienka i nakładka zostawały nad grami. Bez XWayland (`xwayland.enabled = false` w Hyprland) nadal działa, ale środowisko umieszcza okienka jak zwykłe okna, a okienko zabiera grze klawiaturę, dopóki jest widoczne.
 - **Zasobnik**: KDE i COSMIC pokazują ikonę bez zmian. GNOME potrzebuje rozszerzenia AppIndicator (w Ubuntu włączonego domyślnie). Hyprland potrzebuje paska z zasobnikiem, np. modułu `tray` w Waybar.
-- **Powiadomienia** są powiadomieniami środowiska. Tryb Nie przeszkadzać je ukrywa, chyba że włączone jest **Ustawienia → Powiadomienia → Powiadomienia priorytetowe**. W Hyprland uruchom usługę powiadomień, taką jak mako, dunst czy SwayNC; mako potrzebuje `layer=overlay` w konfiguracji, aby pokazywać się nad grą pełnoekranową. Własne okienko AW Next zawsze pojawia się nad grą.
+- **Powiadomienia** są powiadomieniami środowiska. Tryb Nie przeszkadzać je ukrywa, chyba że włączone jest **Ustawienia > Powiadomienia > Powiadomienia priorytetowe**. W Hyprland uruchom usługę powiadomień, taką jak mako, dunst czy SwayNC; mako potrzebuje `layer=overlay` w konfiguracji, aby pokazywać się nad grą pełnoekranową. Własne okienko AW Next zawsze pojawia się nad grą.
 - Opcje dostępne tylko w Windows są tak oznaczone w Ustawieniach.
 
 ## Zrzuty ekranu i klipy {#screenshots-and-clips}
@@ -59,9 +59,9 @@ flatpak permission-remove screenshot screenshot
 
 Otwiera lub zamyka nakładkę działającego AW Next i dalej działa po aktualizacjach.
 
-- **GNOME:** **Ustawienia → Klawiatura → Wyświetl i dostosuj skróty → Własne skróty → Dodaj skrót**.
-- **KDE Plasma 6:** **Ustawienia systemowe → Klawiatura → Skróty → Dodaj nowy → Polecenie lub skrypt**.
-- **KDE Plasma 5:** **Ustawienia systemowe → Skróty → Własne skróty → Edycja → Nowy → Skrót globalny → Polecenie/adres URL**.
+- **GNOME:** **Ustawienia > Klawiatura > Wyświetl i dostosuj skróty > Własne skróty > Dodaj skrót**.
+- **KDE Plasma 6:** **Ustawienia systemowe > Klawiatura > Skróty > Dodaj nowy > Polecenie lub skrypt**.
+- **KDE Plasma 5:** **Ustawienia systemowe > Skróty > Własne skróty > Edycja > Nowy > Skrót globalny > Polecenie/adres URL**.
 - **Hyprland** 0.55 i nowszy, w `~/.config/hypr/hyprland.lua`:
 
   ```lua
@@ -70,7 +70,7 @@ Otwiera lub zamyka nakładkę działającego AW Next i dalej działa po aktualiz
 
   W starszym `hyprland.conf`:
   `bind = CTRL SHIFT, K, exec, /home/you/.local/bin/achievement-watcher --toggle-overlay`.
-- **COSMIC:** **Ustawienia → Urządzenia wejściowe → Klawiatura → Skróty klawiszowe → Własne skróty → Dodaj skrót**.
+- **COSMIC:** **Ustawienia > Urządzenia wejściowe > Klawiatura > Skróty klawiszowe > Własne skróty > Dodaj skrót**.
 
 W Hyprland ta reguła okna utrzymuje grę na pełnym ekranie z nakładką nad nią:
 
@@ -86,7 +86,7 @@ AW Next szyfruje twoje logowania za pomocą pęku kluczy środowiska (GNOME Keyr
 
 ## Gry i launchery {#games-and-launchers}
 
-- **Steam**: znajdowany niezależnie od tego, czy pochodzi z dystrybucji, Flathuba czy Snapa, razem z bibliotekami na innych dyskach i prefiksem Protona każdej gry. AW Next pokazuje własne okienko dla gier Steam dopiero po włączeniu **Ustawienia → Powiadomienia → Gry klienta Steam**.
+- **Steam**: znajdowany niezależnie od tego, czy pochodzi z dystrybucji, Flathuba czy Snapa, razem z bibliotekami na innych dyskach i prefiksem Protona każdej gry. AW Next pokazuje własne okienko dla gier Steam dopiero po włączeniu **Ustawienia > Powiadomienia > Gry klienta Steam**.
 - **Lutris** i **Bottles**: ich gry są wypisywane wraz z prefiksem.
 - **Heroic**: gry Epic zainstalowane przez Heroic liczą się jako gry Epic.
 - **Zwykłe Wine**: prefiks `~/.wine` i każdy dodany przez ciebie folder prefiksu.
@@ -108,10 +108,6 @@ Jeśli wypróbujesz to na prawdziwym Decku, pomoże [zgłoszenie](https://github
 ## Zgłaszanie problemu {#reporting-a-problem}
 
 Podaj dystrybucję, środowisko (GNOME lub KDE, Wayland lub X11), sposób uruchamiania gry (Steam z Protonem, Lutris, Heroic, Bottles, Wine) i pliki z `~/.config/Achievement Watcher Next/logs`.
-
----
-
-**Dalej:** [Rozwiązywanie problemów](troubleshooting.md), przy problemach z wykrywaniem, postępem, powiadomieniami i czasem gry.
 
 <div align="center">
 

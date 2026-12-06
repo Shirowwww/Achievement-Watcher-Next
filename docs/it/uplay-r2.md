@@ -14,13 +14,13 @@ Esistono due tipi di loader: **R2** per i giochi dal 2019 circa in poi, **R1** p
 
 ## Riparare un gioco {#repair-a-game}
 
-1. Aggiungi la libreria del gioco in **Impostazioni → Cartelle** e lascia che venga analizzata.
+1. Aggiungi la libreria del gioco in **Impostazioni > Cartelle** e lascia che venga analizzata.
 2. Apri il pannello **Game Health** del gioco e leggi **Diagnostica configurazione Uplay R1/R2**.
 3. Avvia **Applica la correzione per gli obiettivi Ubisoft…**, poi avvia il gioco una volta.
 
 Ogni file modificato dalla riparazione viene prima salvato in `<game>\.aw-backups\` e rimesso al suo posto se la riparazione fallisce.
 
-**Impostazioni → Ubisoft / Uplay R1/R2** (modalità Avanzata) offre gli stessi strumenti per molti giochi insieme:
+**Impostazioni > Ubisoft / Uplay R1/R2** (modalità Avanzata) offre gli stessi strumenti per molti giochi insieme:
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Impostazioni - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ Alcuni giochi (Avatar: Frontiers of Pandora, per esempio) si credono disconnessi
 ## Gli obiettivi restano allo 0% {#achievements-remain-at-0}
 
 - Riavvia **Diagnostica configurazione Uplay R1/R2** dopo un aggiornamento del gioco, perché gli aggiornamenti spesso annullano la riparazione.
-- Lascia attivo il **Registro diagnostico** (è il valore predefinito) in **Impostazioni → Ubisoft / Uplay R1/R2**. Il loader scrive allora `upc_r2.log` (o `upc_r1.log`) accanto alla sua DLL, che Game Health legge per sapere cosa ha chiesto il gioco.
+- Lascia attivo il **Registro diagnostico** (è il valore predefinito) in **Impostazioni > Ubisoft / Uplay R1/R2**. Il loader scrive allora `upc_r2.log` (o `upc_r1.log`) accanto alla sua DLL, che Game Health legge per sapere cosa ha chiesto il gioco.
 - Controlla `%APPDATA%\Achievement Watcher Next\logs\parser.log`.
 
 Se il tuo antivirus elimina un file del loader, Game Health lo segnala e propone di consentire la cartella e rimettere i file. Vedi [i file dell'emulatore vengono segnalati](troubleshooting.md#the-emulator-files-are-flagged).

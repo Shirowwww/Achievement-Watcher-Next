@@ -34,7 +34,7 @@ chiudi tu.
 - Una riga per obiettivo con il suo stato (`Sbloccato` o `Bloccato`), la data di sblocco e una barra
   di avanzamento per gli obiettivi a contatore.
 - Un badge di rarità (`★ 12.3%`) quando la percentuale di sblocco è nota, in oro, argento o bronzo
-  per quelli rari. **Impostazioni → Generale → Badge di rarità** cambia come vengono classificati.
+  per quelli rari. **Impostazioni > Generale > Badge di rarità** cambia come vengono classificati.
 - Gli obiettivi fissati per primi. La piccola puntina di una riga bloccata la fissa o la sgancia; la
   puntina sparisce quando l'obiettivo si sblocca.
 - Sotto **Sbloccato**, pulsanti per lo screenshot e la clip presi a quello sblocco, se ci sono.
@@ -60,7 +60,7 @@ le descrizioni coperte.
 
 ## Controller (gamepad) {#controller-gamepad}
 
-Attiva **Controlla l'overlay di gioco con un controller** in **Impostazioni → Controller**. Poi
+Attiva **Controlla l'overlay di gioco con un controller** in **Impostazioni > Controller**. Poi
 **Back + Start + LB** apre o chiude l'overlay, **LB + X** ti permette di muoverti al suo interno, e
 tenendo premuto **LB + RB** lo sposti con la levetta sinistra e scorri con la destra. Ogni
 scorciatoia si può cambiare. La [guida al controller](controller.md) ha i dettagli.
@@ -89,10 +89,6 @@ funzionano anche da tastiera.
 - L'overlay usa la lingua dell'app.
 - Dopo la prima apertura resta pronto in background per 5 minuti, quindi si riapre quasi subito.
 - Il testo degli obiettivi viene solo mostrato, mai eseguito.
-
----
-
-**Avanti:** [Guida al controller](controller.md) - usare l'overlay e l'app con un gamepad.
 
 <div align="center">
 

@@ -7,7 +7,7 @@ Short answers to the usual questions, each with a link to the guide that covers 
 ### Do I need a Steam Web API key, or an account?
 No. Achievement lists come from public sources that need no key. Your Steam unlocks are read from
 Steam's files on this PC, so a private profile works for every game played here. Accounts are
-optional: **Settings → Accounts** connects Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games or
+optional: **Settings > Accounts** connects Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games or
 RetroAchievements to add what this PC cannot see, such as games played elsewhere. Sessions are stored
 encrypted on this PC. See [Connected accounts](sources.md#connected-accounts).
 
@@ -20,12 +20,12 @@ games run with Steam and Proton, Wine, Lutris, Heroic or Bottles, and updates it
 Deck, support is new and has not been checked on a real Deck. See [Linux and the Steam Deck](linux.md).
 
 ### Does it support RetroAchievements?
-Yes. Turn on **RetroAchievements** in **Settings → Consoles & ports**, then enter your username and
-Web API key in **Settings → Accounts**. Your games come in on their own, and new unlocks are announced
+Yes. Turn on **RetroAchievements** in **Settings > Consoles & ports**, then enter your username and
+Web API key in **Settings > Accounts**. Your games come in on their own, and new unlocks are announced
 while the emulator runs. See [RetroAchievements](sources.md#retroachievements).
 
 ### Does it show PlayStation trophies?
-Yes. Connect your PlayStation account in **Settings → Accounts** (you sign in on Sony's page) and your
+Yes. Connect your PlayStation account in **Settings > Accounts** (you sign in on Sony's page) and your
 games and trophies come in, with Sony's rate for each trophy. The sign-in lasts weeks and renews by
 itself. A jailbroken PS3 or PS4 can also be read over FTP from the same tab. See
 [Connected accounts](sources.md#connected-accounts).
@@ -41,7 +41,7 @@ See [Getting started](getting-started.md#simple-and-advanced).
 
 ### Can it show games I own but never installed, or unlocks from another PC?
 Yes. Set the Steam source to **Owned** and connect your Steam account, then turn on **Add the games
-you own** or **Add the games shared with you through Steam Family** in **Settings → Accounts**. Both
+you own** or **Add the games shared with you through Steam Family** in **Settings > Accounts**. Both
 are off by default because a large library makes the first scan much longer. A game with nothing on
 this PC is then read from your Steam profile, whose game details must be public. See
 [Connected accounts](sources.md#connected-accounts).
@@ -49,13 +49,13 @@ this PC is then read from your Steam profile, whose game details must be public.
 ## The library
 
 ### A game is missing
-Check that its source is on in **Settings → Sources** (or **Consoles & ports**), run **Smart Find**
-under **Settings → Folders**, and turn off **Show installed games only**. The full checklist is in
+Check that its source is on in **Settings > Sources** (or **Consoles & ports**), run **Smart Find**
+under **Settings > Folders**, and turn off **Show installed games only**. The full checklist is in
 [Troubleshooting](troubleshooting.md#a-game-is-missing).
 
 ### A game shows "No achievements"
 The game has no achievements. It stays in the library, keeps counting playtime, and is left out of
-completion stats. The **"No achievements" label** setting in **Settings → Appearance → Library tiles**
+completion stats. The **"No achievements" label** setting in **Settings > Appearance > Library tiles**
 writes those words on its tile or leaves it blank.
 
 ### A game shows 0% although I have unlocked achievements
@@ -72,14 +72,14 @@ the old entries once; they do not come back.
 
 ### A game I added to Steam with LuaTools or SteamTools shows no achievements
 Launch it through Steam and unlock something: Steam records the unlock, and AW Next reads it whatever
-the Steam setting in **Settings → Sources**. GreenLuma games are read only with Steam games turned on.
+the Steam setting in **Settings > Sources**. GreenLuma games are read only with Steam games turned on.
 
 ### Why does the same game appear twice?
-It was found by two sources. **Merge Duplicates** in **Settings → General** combines them. If one entry
-is an old save folder, remove it (removed games are listed at the bottom of **Settings → General**).
+It was found by two sources. **Merge Duplicates** in **Settings > General** combines them. If one entry
+is an old save folder, remove it (removed games are listed at the bottom of **Settings > General**).
 
 ### A game update added achievements and I do not see them
-A list checks itself again every 3 days. To check now, use **Settings → Advanced → Recheck achievement
+A list checks itself again every 3 days. To check now, use **Settings > Advanced > Recheck achievement
 lists**.
 
 ### A game was matched to the wrong Steam release
@@ -106,7 +106,7 @@ Yes. Ten presets come with the app, the **Notification presets** tab makes your 
 one `.awpreset` file. See [Notification presets](presets.md).
 
 ### Can I put unlocks on my stream?
-Yes, with a Browser source in OBS. The address is in **Settings → Captures → OBS browser
+Yes, with a Browser source in OBS. The address is in **Settings > Captures > OBS browser
 source**. See [Show unlocks on stream (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### Is the overlay the same thing as the popup?
@@ -156,11 +156,11 @@ changing it. Updates download only what changed. See
 
 ### Can I get a fix before the next release?
 Yes, from a nightly build, published on the GitHub releases page and in the #nightly channel on
-Discord. Nightlies are newer but less tested. Choose **Settings → General → Update channel → Nightly**,
+Discord. Nightlies are newer but less tested. Choose **Settings > General > Update channel > Nightly**,
 and switch back to **Stable** at any time. See [Nightly builds](getting-started.md#nightly-builds).
 
 ### How do I move to a new PC, or back up my setup?
-**Settings → Advanced → Profile backup → Export profile…** saves your settings, library choices,
+**Settings > Advanced > Profile backup > Export profile…** saves your settings, library choices,
 presets, themes, covers and playtime in one `.awbackup` file. On the new PC, choose **Restore
 profile…**; it applies at the next start. Sign-ins are not saved, so connect your accounts again. See
 [Profile backup](advanced.md#profile-backup).

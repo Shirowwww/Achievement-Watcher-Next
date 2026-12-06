@@ -12,7 +12,7 @@ A versão para Linux é **beta**: foi testada no GNOME e no KDE Plasma e com jog
 ## Instalação {#install}
 
 1. Baixe `Achievement.Watcher.<version>.AppImage` da [versão mais recente](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest).
-2. Coloque-o em uma pasta sua, como `~/Applications`, e torne-o executável: no gerenciador de arquivos, **Propriedades → Permitir executar o arquivo como programa**, ou no terminal:
+2. Coloque-o em uma pasta sua, como `~/Applications`, e torne-o executável: no gerenciador de arquivos, **Propriedades > Permitir executar o arquivo como programa**, ou no terminal:
 
    ```bash
    chmod +x Achievement.Watcher.*.AppImage
@@ -22,7 +22,7 @@ A versão para Linux é **beta**: foi testada no GNOME e no KDE Plasma e com jog
 
 Se ele não abrir, instale o FUSE 2: `libfuse2t64` no Ubuntu 24.04 e posteriores, `libfuse2` em Ubuntu e Debian mais antigos, `fuse-libs` no Fedora, `fuse2` no Arch.
 
-O AW Next se adiciona ao menu de aplicativos. **Configurações → Geral → Iniciar com o sistema** o abre na bandeja a cada login. Seus dados ficam em `~/.config/Achievement Watcher Next`.
+O AW Next se adiciona ao menu de aplicativos. **Configurações > Geral > Iniciar com o sistema** o abre na bandeja a cada login. Seus dados ficam em `~/.config/Achievement Watcher Next`.
 
 ## Atualizações {#updates}
 
@@ -36,7 +36,7 @@ Testado no GNOME e no KDE Plasma (Wayland e X11), e no Hyprland e no COSMIC. Out
 
 - **Wayland**: o AW Next reinicia uma vez pelo XWayland para que os popups e o overlay fiquem acima dos jogos. Sem XWayland (`xwayland.enabled = false` no Hyprland) ele funciona mesmo assim, mas o desktop posiciona os popups como janelas comuns, e um popup tira o teclado do jogo enquanto aparece.
 - **Bandeja**: KDE e COSMIC mostram o ícone como está. O GNOME precisa da extensão AppIndicator (ligada por padrão no Ubuntu). O Hyprland precisa de uma barra com bandeja, como o módulo `tray` do Waybar.
-- As **notificações** são as do desktop. O Não perturbe as esconde, a menos que **Configurações → Notificação → Notificações prioritárias** esteja ligado. No Hyprland, rode um serviço de notificações como mako, dunst ou SwayNC; o mako precisa de `layer=overlay` na configuração para aparecer acima de um jogo em tela cheia. O popup do próprio AW Next aparece acima do jogo em qualquer caso.
+- As **notificações** são as do desktop. O Não perturbe as esconde, a menos que **Configurações > Notificação > Notificações prioritárias** esteja ligado. No Hyprland, rode um serviço de notificações como mako, dunst ou SwayNC; o mako precisa de `layer=overlay` na configuração para aparecer acima de um jogo em tela cheia. O popup do próprio AW Next aparece acima do jogo em qualquer caso.
 - As opções que só existem no Windows estão marcadas como tal nas Configurações.
 
 ## Capturas e clipes {#screenshots-and-clips}
@@ -59,9 +59,9 @@ flatpak permission-remove screenshot screenshot
 
 Ele abre ou fecha o overlay do AW Next em execução, e continua funcionando depois das atualizações.
 
-- **GNOME:** **Configurações → Teclado → Ver e personalizar atalhos → Atalhos personalizados → Adicionar atalho**.
-- **KDE Plasma 6:** **Configurações do sistema → Teclado → Atalhos → Adicionar novo → Comando ou script**.
-- **KDE Plasma 5:** **Configurações do sistema → Atalhos → Atalhos personalizados → Editar → Novo → Atalho global → Comando/URL**.
+- **GNOME:** **Configurações > Teclado > Ver e personalizar atalhos > Atalhos personalizados > Adicionar atalho**.
+- **KDE Plasma 6:** **Configurações do sistema > Teclado > Atalhos > Adicionar novo > Comando ou script**.
+- **KDE Plasma 5:** **Configurações do sistema > Atalhos > Atalhos personalizados > Editar > Novo > Atalho global > Comando/URL**.
 - **Hyprland** 0.55 e posteriores, em `~/.config/hypr/hyprland.lua`:
 
   ```lua
@@ -70,7 +70,7 @@ Ele abre ou fecha o overlay do AW Next em execução, e continua funcionando dep
 
   Em um `hyprland.conf` antigo:
   `bind = CTRL SHIFT, K, exec, /home/you/.local/bin/achievement-watcher --toggle-overlay`.
-- **COSMIC:** **Configurações → Dispositivos de entrada → Teclado → Atalhos de teclado → Atalhos personalizados → Adicionar atalho**.
+- **COSMIC:** **Configurações > Dispositivos de entrada > Teclado > Atalhos de teclado > Atalhos personalizados > Adicionar atalho**.
 
 No Hyprland, esta regra de janela mantém um jogo em tela cheia com o overlay por cima:
 
@@ -86,7 +86,7 @@ O AW Next criptografa seus logins com o chaveiro do desktop (GNOME Keyring ou KD
 
 ## Jogos e launchers {#games-and-launchers}
 
-- **Steam**: é encontrada venha ela da sua distribuição, do Flathub ou do Snap, com as bibliotecas em outros discos e o prefixo do Proton de cada jogo. O AW Next só mostra o próprio popup para jogos da Steam com **Configurações → Notificação → Jogos do cliente Steam** ligado.
+- **Steam**: é encontrada venha ela da sua distribuição, do Flathub ou do Snap, com as bibliotecas em outros discos e o prefixo do Proton de cada jogo. O AW Next só mostra o próprio popup para jogos da Steam com **Configurações > Notificação > Jogos do cliente Steam** ligado.
 - **Lutris** e **Bottles**: os jogos deles são listados com o prefixo.
 - **Heroic**: os jogos da Epic instalados pelo Heroic contam como jogos da Epic.
 - **Wine puro**: o prefixo `~/.wine` e qualquer pasta de prefixo que você adicionar.
@@ -108,10 +108,6 @@ Se você testar em um Deck de verdade, uma [issue](https://github.com/Shirowwww/
 ## Relatar um problema {#reporting-a-problem}
 
 Informe sua distribuição, seu desktop (GNOME ou KDE, Wayland ou X11), como o jogo roda (Steam com Proton, Lutris, Heroic, Bottles, Wine) e os arquivos em `~/.config/Achievement Watcher Next/logs`.
-
----
-
-**Próximo:** [Solução de problemas](troubleshooting.md), para problemas de detecção, progresso, notificações e tempo de jogo.
 
 <div align="center">
 

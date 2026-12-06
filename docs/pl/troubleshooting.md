@@ -5,22 +5,26 @@ description: "Rozwiązania dla brakujących gier, błędnego postępu, powiadomi
 
 # Rozwiązywanie problemów
 
+Każdy problem poniżej ma własną sekcję, z kontrolami w kolejności, w jakiej warto je sprawdzać.
+
 ## Zacznij tutaj {#start-here}
 
-Jeśli problem dotyczy **jednej gry**, otwórz najpierw jej panel **[Game Health](game-health.md)**. Mówi, czy AW Next widzi grę, odczytuje jej osiągnięcia i może je ogłaszać, oraz proponuje pasujące naprawy. Większość problemów z jedną grą kończy się tutaj.
-
-Reszta tej strony dotyczy problemów całej aplikacji. **Ustawienia → Pomoc** pokazuje pierwsze kroki w sekcji *Coś nie działa*. Z pytaniami zajrzyj na [serwer Discord](https://discord.gg/DjTMrDsXTh).
+- Problem dotyczy jednej gry? Otwórz najpierw panel **[Game Health](game-health.md)** tej gry. Mówi, czy AW Next widzi grę, odczytuje jej osiągnięcia i ogłasza jej odblokowania, oraz proponuje pasujące naprawy. Większość problemów z jedną grą kończy się tutaj.
+- Problem dotyczy całej aplikacji? Czytaj dalej. **Ustawienia > Pomoc** pokazuje pierwsze kroki w sekcji *Coś nie działa*.
+- Masz pytanie? Zapytaj na [serwerze Discord](https://discord.gg/DjTMrDsXTh).
 
 W Linuksie typowe problemy (AppImage się nie uruchamia, prośba o pęk kluczy, skrót nakładki w Wayland) są opisane w [Linux i Steam Deck](linux.md#install), a dzienniki są w `~/.config/Achievement Watcher Next/logs`.
 
 ## Otwieranie dzienników i danych lokalnych {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Ustawienia - Zaawansowane, diagnostyka"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Ustawienia - Zaawansowane, diagnostyka"></picture><br>
 <sub>Wersje aplikacji i szybki dostęp do dzienników, danych i aktualizacji</sub>
 </div>
 
-**Ustawienia → Zaawansowane → Diagnostyka** otwiera folder dzienników lub danych. Karta **Zaawansowane** pojawia się tylko w trybie Zaawansowanym: przełącz **Interfejs** u góry **Ustawień** (zobacz [Prosty i Zaawansowany](getting-started.md#simple-and-advanced)). Dzienniki są w:
+**Ustawienia > Zaawansowane > Diagnostyka** otwiera folder dzienników lub danych. Karta **Zaawansowane** pojawia się tylko w trybie Zaawansowanym: przełącz **Interfejs** u góry **Ustawień** (zobacz [Prosty i Zaawansowany](getting-started.md#simple-and-advanced)).
+
+Dzienniki są w:
 
 ```text
 %APPDATA%\Achievement Watcher Next\logs
@@ -42,8 +46,8 @@ Jeśli okno otwiera się w złym rozmiarze lub miejscu, kolejne wiersze `[MainWi
 
 ## Brakuje gry {#a-game-is-missing}
 
-1. W **Ustawienia → Źródło** (lub **Konsole i porty**) sprawdź, czy źródło gry jest włączone.
-2. W **Ustawienia → Foldery** uruchom **Inteligentne wyszukiwanie**, a potem **Generuj konfiguracje**, aby przeskanować wszystko.
+1. W **Ustawienia > Źródło** (lub **Konsole i porty**) sprawdź, czy źródło gry jest włączone.
+2. W **Ustawienia > Foldery** uruchom **Inteligentne wyszukiwanie**, a potem **Generuj konfiguracje**, aby przeskanować wszystko.
 3. Jeśli gra jest w nietypowym miejscu, dodaj ręcznie jej bibliotekę lub folder zapisów.
 4. Wyłącz **Pokaż tylko zainstalowane gry**: gra może być znana, ale już niezainstalowana.
 5. Grę emulowaną uruchom raz, aby utworzyła folder zapisów.
@@ -54,17 +58,35 @@ Gra, której nazwy nie znaleziono w sieci, i tak się pojawia, pod lokalną nazw
 
 Brak pliku odblokowań oznacza 0%, nawet przy pełnej liście osiągnięć. Otwórz panel **[Game Health](game-health.md)** gry: wskazuje brakujący element i proponuje naprawę. Jeśli grałeś na innym komputerze, połącz konto Steam (zobacz [Połączone konta](sources.md#connected-accounts)).
 
-**Dopasowano złą grę.** Kliknij ją prawym przyciskiem i wybierz **Ustaw AppID ręcznie…**; **Wyczyść ręczne AppID** to cofa. Zobacz [Ręczne ustawianie AppID gry](advanced.md#set-a-games-appid-by-hand).
+### Dopasowano złą grę {#the-wrong-game-was-matched}
 
-**Działa z przycisku Graj w AW Next, ale nie ze skrótu Steam.** Gra dodana do Steam jako gra spoza Steam potrzebuje pliku `steam_appid.txt` w folderze startowym skrótu (Uruchom w), w przeciwnym razie jej osiągnięcia są zapisywane pod innym numerem. Game Health to wykrywa i zapisuje tam plik.
+Kliknij ją prawym przyciskiem i wybierz **Ustaw AppID ręcznie…**; **Wyczyść ręczne AppID** to cofa. Zobacz [Ręczne ustawianie AppID gry](advanced.md#set-a-games-appid-by-hand).
 
-**Crack sceny nic nie zapisuje.** Niektóre cracki nigdy nie zapisują osiągnięć. Po godzinie gry bez żadnego wpisu Game Health to zgłasza i może zainstalować w zamian obsługiwany emulator, a później to cofnąć. W przypadku RUNE zwykłą przyczyną jest pusty `achievements.ini`: niektóre gry czytają tę listę, zanim cokolwiek odblokują. Game Health proponuje wtedy **Uzupełnij listę osiągnięć**, co zachowuje crack.
+### Działa z przycisku Graj, ale nie ze skrótu Steam {#it-works-from-the-play-button-but-not-from-a-steam-shortcut}
 
-**Halo: Campaign Evolved i The Crew Motorfest nic nie zapisują offline.** Ich osiągnięcia przyznają serwery wydawcy, więc żaden crack ani emulator nie może ich zapisać.
+Gra dodana do Steam jako gra spoza Steam potrzebuje pliku `steam_appid.txt` w folderze startowym skrótu (Uruchom w), w przeciwnym razie jej osiągnięcia są zapisywane pod innym numerem. Game Health to wykrywa i zapisuje tam plik.
 
-**Gra z Nemirtingas Epic nic nie zapisuje.** Panel Game Health gry ma wiersz **Emulator Epic**. `SavePath` emulatora musi mieć wartość `"appdata"`. Niektóre gry potrzebują też argumentów uruchamiania Epic: wiersz proponuje wtedy **Dodaj argumenty startowe Epic**. Jeśli gra wyłącza się przy starcie, wyłącz nakładkę emulatora (`"Plugins": { "Overlay": { "Enabled": false } }`).
+### Crack sceny nic nie zapisuje {#a-scene-crack-records-nothing}
 
-**Gra Ubisoft dostaje naprawę Steam.** Uruchom nowe skanowanie folderów i sprawdź ikonę źródła. Jeśli nadal jest źle, zgłoś to z `parser.log` i nazwą folderu gry.
+Niektóre cracki nigdy nie zapisują osiągnięć. Po godzinie gry bez żadnego wpisu Game Health to zgłasza i może zainstalować w zamian obsługiwany emulator, a później to cofnąć.
+
+W przypadku RUNE zwykłą przyczyną jest pusty `achievements.ini`: niektóre gry czytają tę listę, zanim cokolwiek odblokują. Game Health proponuje wtedy **Uzupełnij listę osiągnięć**, co zachowuje crack.
+
+### Halo: Campaign Evolved i The Crew Motorfest nic nie zapisują offline {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
+
+Ich osiągnięcia przyznają serwery wydawcy, więc żaden crack ani emulator nie może ich zapisać.
+
+### Gra z Nemirtingas Epic nic nie zapisuje {#a-nemirtingas-epic-game-records-nothing}
+
+Panel Game Health gry ma wiersz **Emulator Epic**.
+
+1. `SavePath` emulatora musi mieć wartość `"appdata"`.
+2. Niektóre gry potrzebują też argumentów uruchamiania Epic: wiersz proponuje wtedy **Dodaj argumenty startowe Epic**.
+3. Jeśli gra wyłącza się przy starcie, wyłącz nakładkę emulatora (`"Plugins": { "Overlay": { "Enabled": false } }`).
+
+### Gra Ubisoft dostaje naprawę Steam {#a-ubisoft-game-gets-the-steam-repair}
+
+Uruchom nowe skanowanie folderów i sprawdź ikonę źródła. Jeśli nadal jest źle, zgłoś to z `parser.log` i nazwą folderu gry.
 
 Więcej kroków: [Konfiguracja Goldberg i GBE Fork](emulator-setup.md#common-problems) i [Konfiguracja Goldberg Uplay R2](uplay-r2.md#achievements-remain-at-0).
 
@@ -76,25 +98,25 @@ Więcej kroków: [Konfiguracja Goldberg i GBE Fork](emulator-setup.md#common-pro
 
 Karta zatytułowana liczbą to AppID Steam, którego nazwy jeszcze nie znaleziono; kolejne skanowanie to naprawi. Ukryte opisy pozostają ukryte, gdy żadne źródło ich nie ma.
 
-Jeśli aktualizacja gry dodała osiągnięcia, użyj **Ustawienia → Zaawansowane → Ponownie sprawdź listy osiągnięć**: inaczej listy sprawdzają się tylko co 3 dni.
+Jeśli aktualizacja gry dodała osiągnięcia, użyj **Ustawienia > Zaawansowane > Ponownie sprawdź listy osiągnięć**: inaczej listy sprawdzają się tylko co 3 dni.
 
 ## Powiadomienia się nie pojawiają {#notifications-do-not-appear}
 
 1. Przeczytaj wiersz Powiadomienia w panelu **Game Health** gry: mówi, jak wysłano ostatnie powiadomienie i dlaczego.
-2. Wypróbuj przyciski testowe w **Ustawienia → Powiadomienia**.
+2. Wypróbuj przyciski testowe w **Ustawienia > Powiadomienia**.
 3. Sprawdź tryb wyświetlania i preset. W trybie **Automatycznie** brakujące okienko w grze jest często celowo zastępowane powiadomieniem systemu Windows: zobacz [Powiadomienia](notifications.md#how-automatic-decides).
 4. Sprawdź, czy Windows pozwala na powiadomienia AW Next.
-5. Jeśli dzieje się to tylko podczas gry, włącz **Powiadomienia priorytetowe** w **Ustawienia → Powiadomienia** i zaakceptuj prośbę Windows.
+5. Jeśli dzieje się to tylko podczas gry, włącz **Powiadomienia priorytetowe** w **Ustawienia > Powiadomienia** i zaakceptuj prośbę Windows.
 6. Spróbuj gry w oknie bez ramki zamiast wyłącznego trybu pełnoekranowego.
 
 Jeśli biblioteka się aktualizuje, ale powiadomienie się nie pojawia, problem dotyczy powiadomienia. Jeśli biblioteka też się nie zmienia, najpierw sprawdź źródło gry.
 
 ## Źródło przeglądarki OBS jest puste {#the-obs-browser-source-stays-empty}
 
-1. Kliknij **Podgląd** w **Ustawienia → Przechwytywanie → Źródło przeglądarki OBS** albo otwórz `http://127.0.0.1:8082/obs/?test=1`. Jeśli co dziesięć sekund pojawia się przykładowa karta, AW Next działa, a problem leży w ustawieniach źródła w OBS.
+1. Kliknij **Podgląd** w **Ustawienia > Przechwytywanie > Źródło przeglądarki OBS** albo otwórz `http://127.0.0.1:8082/obs/?test=1`. Jeśli co dziesięć sekund pojawia się przykładowa karta, AW Next działa, a problem leży w ustawieniach źródła w OBS.
 2. Zupełnie nic: inny program albo drugi AW Next używa portu 8082.
 3. Pusta strona między osiągnięciami jest normalna.
-4. Sprawdź, czy **Lokalna transmisja (port 8082)** jest włączona w **Ustawienia → Powiadomienia → Integracje**.
+4. Sprawdź, czy **Lokalna transmisja (port 8082)** jest włączona w **Ustawienia > Powiadomienia > Integracje**.
 
 Zobacz [Pokazywanie osiągnięć na streamie (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
@@ -106,19 +128,21 @@ Niektóre gry wymagają uprawnień administratora, a Windows odmawia uruchomieni
 
 AW Next śledzi plik wykonywalny gry. Jeśli zamiast niego startuje launcher lub program o innej nazwie, kliknij grę prawym przyciskiem, otwórz jej ustawienia, wybierz plik wykonywalny, który pozostaje otwarty podczas gry, i uruchom grę ponownie.
 
-Aby poprawić błędną sumę, użyj **Osiągnięcia i czas gry → Edytuj czas gry…** (zobacz [Edycja czasu gry](advanced.md#editing-a-games-playtime)).
+Aby poprawić błędną sumę, użyj **Osiągnięcia i czas gry > Edytuj czas gry…** (zobacz [Edycja czasu gry](advanced.md#editing-a-games-playtime)).
 
 ## Trofea PlayStation się nie importują {#playstation-trophies-do-not-import}
 
-- *Sesja PlayStation wygasła*: połącz konto ponownie w **Ustawienia → Konta**.
+- *Sesja PlayStation wygasła*: połącz konto ponownie w **Ustawienia > Konta**.
 - *PlayStation prosi o zwolnienie* lub *Wstrzymane przez PlayStation*: Sony ogranicza liczbę zapytań. Kliknij **Odśwież teraz** kilka minut później; import będzie kontynuowany od miejsca przerwania.
 - *Na tym koncie nie ma jeszcze listy trofeów*: konto nie ma trofeów do importu.
 
 ## Aktualizacja się zawiesza lub jest odrzucana {#an-update-is-stuck-or-refused}
 
-Jeśli pobieranie ciągle zawodzi na tym samym pliku, użyj **Ustawienia → Zaawansowane → Wyczyść pamięci podręczne**, a potem ponownie sprawdź aktualizacje. Usuwane są tylko pliki, które można pobrać ponownie.
+Jeśli pobieranie ciągle zawodzi na tym samym pliku, użyj **Ustawienia > Zaawansowane > Wyczyść pamięci podręczne**, a potem ponownie sprawdź aktualizacje. Usuwane są tylko pliki, które można pobrać ponownie.
 
-**Aktualizacja odrzucona.** Każda aktualizacja jest sprawdzana certyfikatem podpisu projektu przed instalacją. Odrzucenie prawie zawsze oznacza, że plik został uszkodzony lub zmieniony: wyczyść pamięci podręczne jak wyżej albo pobierz ponownie z [oficjalnej strony wydań](https://github.com/Shirowwww/Achievement-Watcher-Next/releases).
+### Aktualizacja odrzucona {#update-refused}
+
+Każda aktualizacja jest sprawdzana certyfikatem podpisu projektu przed instalacją. Odrzucenie prawie zawsze oznacza, że plik został uszkodzony lub zmieniony: wyczyść pamięci podręczne jak wyżej albo pobierz ponownie z [oficjalnej strony wydań](https://github.com/Shirowwww/Achievement-Watcher-Next/releases).
 
 ## Ostrzeżenie antywirusa lub SmartScreen {#antivirus-or-smartscreen-warning}
 
@@ -147,12 +171,12 @@ Te pliki są zapisywane tylko wtedy, gdy:
 | Ty | Co jest zapisywane |
 |---|---|
 | Uruchamiasz naprawę, z menu gry lub z Ustawień | emulator lub loader, w folderze tej gry |
-| Otwierasz **Ustawienia → Ubisoft / Uplay R1/R2** | dołączone loadery, w pamięci podręcznej AW Next |
+| Otwierasz **Ustawienia > Ubisoft / Uplay R1/R2** | dołączone loadery, w pamięci podręcznej AW Next |
 | Włączasz **Automatycznie naprawiaj nowo wykryte gry** | to samo, podczas skanowania, dla każdej gry, która tego potrzebuje |
 
 Uruchomienie AW Next nie zapisuje żadnego z nich. Automatyczna naprawa jest domyślnie wyłączona i ostrzega przed startem, z możliwością dodania wykluczenia w Windows Defender.
 
-Jeśli plik trafi do kwarantanny, AW Next to zgłasza z przyciskiem dopuszczenia folderu w Windows Defender i drugim do przywrócenia plików. **Ustawienia → Ubisoft / Uplay R1/R2 → Przywróć wbudowane DLL** także przywraca loadery w dowolnej chwili.
+Jeśli plik trafi do kwarantanny, AW Next to zgłasza z przyciskiem dopuszczenia folderu w Windows Defender i drugim do przywrócenia plików. **Ustawienia > Ubisoft / Uplay R1/R2 > Przywróć wbudowane DLL** także przywraca loadery w dowolnej chwili.
 
 Dopuść plik wskazany przez antywirus albo wyklucz `%APPDATA%\Achievement Watcher Next\cache`. Jeśli kopia w folderze gry wciąż znika, wyklucz też ten folder. Windows Defender może nazwać pobierany GBE Fork `Trojan:Win32/Suschil!rfn`: to ten sam fałszywy alarm.
 
@@ -167,7 +191,7 @@ Niektóre antywirusy (Kaspersky, Bitdefender) oceniają, co program robi. Jeśli
 - Kliknij ikonę w zasobniku, na wypadek gdyby aplikacja uruchomiła się ukryta.
 - Zakończ zawieszony proces AW Next w Menedżerze zadań i uruchom go ponownie.
 - Jeśli w zmiennych środowiskowych jest ustawione `ELECTRON_RUN_AS_NODE` (robią to niektóre narzędzia programistyczne), usuń je: sprawia, że AW Next uruchamia się bez okna.
-- Jeśli okno pojawia się na dość długo, spróbuj **Ustawienia → Ogólne → Wyłącz akcelerację sprzętową**.
+- Jeśli okno pojawia się na dość długo, spróbuj **Ustawienia > Ogólne > Wyłącz akcelerację sprzętową**.
 - Sprawdź `renderer.log` i `Achievement Watcher.log`, aby znaleźć pierwszy błąd.
 
 ## Start z nowym profilem {#start-with-a-fresh-profile}

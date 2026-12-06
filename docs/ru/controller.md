@@ -6,7 +6,7 @@ description: "Управляйте Achievement Watcher Next и его внутр
 # Руководство по контроллеру (геймпаду)
 
 Геймпадом можно управлять главным окном и внутриигровым оверлеем. Оба настраиваются в
-**Настройки → Контроллер**.
+**Настройки > Контроллер**.
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Настройки - Контроллер"></picture><br>
@@ -97,10 +97,6 @@ Switch не нужен дополнительный драйвер.
 Сочетания работают так же. Пока работает Steam Input, AW Next читает только виртуальные геймпады
 Steam, чтобы одно нажатие не считалось дважды. Steam Deck описан в
 [Linux и Steam Deck](linux.md#steam-deck).
-
----
-
-**Далее:** [Состояние игры](game-health.md) - панель каждой игры, которая объясняет, почему игра отслеживается или нет.
 
 <div align="center">
 

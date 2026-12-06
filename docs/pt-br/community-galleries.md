@@ -12,15 +12,15 @@ Duas galerias, as mesmas regras.
 | [Galeria de presets](../gallery/) | `.awpreset` | O popup de notificação: layout, tipografia, cores, movimento e som |
 | [Galeria de temas](../gallery/themes/) | `.awtheme` | O resto do app: janela, barra de título, biblioteca, listas de conquistas, configurações e overlay |
 
-Para usar um, baixe o arquivo e use **Configurações → Presets de notificação → Importar** ou
-**Configurações → Aparência → Importar**. Esta página explica como enviar o seu.
+Para usar um, baixe o arquivo e use **Configurações > Presets de notificação > Importar** ou
+**Configurações > Aparência > Importar**. Esta página explica como enviar o seu.
 
 ## Enviar um {#sending-one}
 
 Nada sai do seu navegador até você apertar **Publicar**.
 
-1. **Exporte**: **Configurações → Presets de notificação → Exportar** para um preset,
-   **Configurações → Aparência → Exportar** para um tema. O arquivo já traz nome, descrição, versão
+1. **Exporte**: **Configurações > Presets de notificação > Exportar** para um preset,
+   **Configurações > Aparência > Exportar** para um tema. O arquivo já traz nome, descrição, versão
    e tags.
 2. **Escolha o arquivo** no painel de envio da página da galeria, ou solte-o ali.
 3. **Confira o que o cartão vai dizer**: um **nome**, uma **descrição** de uma linha, **tags** e um
@@ -120,16 +120,12 @@ só o envio precisa esperar, tente mais tarde. Não há nada para instalar.
 Temas do SAN não são publicados aqui. As pessoas trocam os arquivos `.san` diretamente, o SAN não
 oferece nenhuma lista para apontar, e os temas pertencem a quem os fez.
 
-O AW Next consegue ler os seus: **Configurações → Presets de notificação → Importar tema SAN** lê um
+O AW Next consegue ler os seus: **Configurações > Presets de notificação > Importar tema SAN** lê um
 arquivo `.san`, e **Importar do SAN neste PC** lê os temas salvos no SAN. O tema vira um preset do
 AW Next; veja [Presets](presets.md#import-a-theme-from-steam-achievement-notifier). Se for trabalho
 seu, exporte esse preset e envie como qualquer outro.
 
 - [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
-
----
-
-**Próximo:** [Presets de notificação](presets.md): o que é um preset e como criar um.
 
 <div align="center">
 

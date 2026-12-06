@@ -84,7 +84,7 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 
 | Das Panel sagt | Was zu tun ist |
 |---|---|
-| *Keine Erfolgsliste gefunden* | Das Spiel hat keine Erfolge, oder seine Quelle ist aus. Prüfen Sie **Einstellungen → Quelle**. |
+| *Keine Erfolgsliste gefunden* | Das Spiel hat keine Erfolge, oder seine Quelle ist aus. Prüfen Sie **Einstellungen > Quelle**. |
 | *Dieses Spiel braucht einen Steam-Emulator, und keiner ist eingerichtet* | Nutzen Sie **Emulator-Fix anwenden…** im Rechtsklickmenü. Siehe [Goldberg-/GBE-Einrichtung](emulator-setup.md). |
 | *Die Emulator-Datei, die sie liest, fehlt* | **Emulator-Datei installieren**. |
 | *Die Erfolgsliste passt nicht zu dem, was das Spiel suchen wird* | **Erfolgsdaten neu schreiben**. Das folgt meist auf ein Repack-Update. |
@@ -105,10 +105,6 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 | *Wird von RUNE bedient, seine Erfolgsliste ist leer* | Manche Spiele prüfen die Liste von RUNE, bevor sie etwas freischalten, und hören auf, wenn sie leer ist. **Erfolgsliste ausfüllen**, dann erneut spielen. |
 | *Über eine Stunde gespielt und kein Erfolg aufgezeichnet* | Der Crack speichert wahrscheinlich nie Erfolge. Nutzen Sie **Zum unterstützten Emulator wechseln**, wenn angeboten; sonst prüfen Sie, ob das Spiel aus seinem eigenen Ordner startet. |
 | *Spiel-ID-Datei*, mit einer Steam-Verknüpfung zu diesem Spiel | **Emulator-Einstellungen vervollständigen** schreibt die fehlende `steam_appid.txt` neben das Programm, das die Verknüpfung startet. |
-
----
-
-**Weiter:** [Fehlerbehebung](troubleshooting.md) - für Probleme, die Game Health nicht allein löst.
 
 <div align="center">
 

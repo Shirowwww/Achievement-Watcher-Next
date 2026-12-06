@@ -5,22 +5,26 @@ description: "Lösungen bei fehlenden Spielen, falschem Fortschritt, nicht ersch
 
 # Fehlerbehebung
 
+Jedes Problem unten hat einen eigenen Abschnitt, mit den Prüfungen in der Reihenfolge, in der du sie versuchen solltest.
+
 ## Hier beginnen {#start-here}
 
-Betrifft das Problem **ein einzelnes Spiel**, öffne zuerst seinen Bereich **[Game Health](game-health.md)**. Er sagt, ob AW Next das Spiel sieht, seine Erfolge liest und sie ankündigen kann, und bietet die passenden Reparaturen an. Die meisten Probleme mit einem einzelnen Spiel enden dort.
-
-Der Rest dieser Seite behandelt Probleme der ganzen App. **Einstellungen → Hilfe** zeigt die ersten Prüfungen unter *Etwas funktioniert nicht*. Für Fragen wende dich an den [Discord-Server](https://discord.gg/DjTMrDsXTh).
+- Ein einzelnes Spiel hat ein Problem? Öffne zuerst seinen Bereich **[Game Health](game-health.md)**. Er sagt, ob AW Next das Spiel sieht, seine Erfolge liest und sie ankündigen kann, und bietet die passenden Reparaturen an. Die meisten Probleme mit einem einzelnen Spiel enden dort.
+- Die ganze App hat ein Problem? Lies weiter. **Einstellungen > Hilfe** zeigt die ersten Prüfungen ebenfalls unter *Etwas funktioniert nicht*.
+- Eine Frage? Wende dich an den [Discord-Server](https://discord.gg/DjTMrDsXTh).
 
 Unter Linux werden die üblichen Probleme (das AppImage startet nicht, die Schlüsselbund-Abfrage, das Overlay-Tastenkürzel unter Wayland) in [Linux und Steam Deck](linux.md#install) beantwortet, und die Protokolle liegen in `~/.config/Achievement Watcher Next/logs`.
 
 ## Protokolle und lokale Daten öffnen {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Einstellungen - Erweitert, Diagnose"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="Einstellungen - Erweitert, Diagnose"></picture><br>
 <sub>App-Versionen und schneller Zugriff auf Protokolle, Daten und Updates</sub>
 </div>
 
-**Einstellungen → Erweitert → Diagnose** öffnet den Protokoll- oder Datenordner. Der Reiter **Erweitert** erscheint nur im Modus Erweitert: Stelle den Schalter **Oberfläche** oben in den **Einstellungen** um (siehe [Einfach und Erweitert](getting-started.md#simple-and-advanced)). Die Protokolle liegen in:
+**Einstellungen > Erweitert > Diagnose** öffnet den Protokoll- oder Datenordner. Der Reiter **Erweitert** erscheint nur im Modus Erweitert: Stelle den Schalter **Oberfläche** oben in den **Einstellungen** um (siehe [Einfach und Erweitert](getting-started.md#simple-and-advanced)).
+
+Die Protokolle liegen in:
 
 ```text
 %APPDATA%\Achievement Watcher Next\logs
@@ -42,8 +46,8 @@ Jede Protokolldatei wechselt ab 2 MB zu `<name>.log.1`, sodass der vorige Lauf n
 
 ## Ein Spiel fehlt {#a-game-is-missing}
 
-1. Prüfe unter **Einstellungen → Quelle** (oder **Konsolen und Ports**), ob die Quelle des Spiels eingeschaltet ist.
-2. Starte unter **Einstellungen → Ordner** die **Intelligente Suche** und dann **Konfigurationen generieren** für einen vollständigen Scan.
+1. Prüfe unter **Einstellungen > Quelle** (oder **Konsolen und Ports**), ob die Quelle des Spiels eingeschaltet ist.
+2. Starte unter **Einstellungen > Ordner** die **Intelligente Suche** und dann **Konfigurationen generieren** für einen vollständigen Scan.
 3. Liegt das Spiel an einem ungewöhnlichen Ort, füge seine Bibliothek oder seinen Speicherordner von Hand hinzu.
 4. Schalte **Nur installierte Spiele anzeigen** aus: Das Spiel ist vielleicht bekannt, aber nicht mehr installiert.
 5. Starte ein emuliertes Spiel einmal, damit es seinen Speicherordner anlegt.
@@ -54,17 +58,35 @@ Ein Spiel, dessen Name online nicht gefunden wurde, erscheint trotzdem, unter se
 
 Keine Freischaltdatei heißt 0 %, auch mit vollständiger Erfolgsliste. Öffne den Bereich **[Game Health](game-health.md)** des Spiels: Er nennt das fehlende Teil und bietet die Reparatur an. Hast du auf einem anderen PC gespielt, verbinde dein Steam-Konto (siehe [Verbundene Konten](sources.md#connected-accounts)).
 
-**Das falsche Spiel wurde zugeordnet.** Klicke mit rechts darauf und wähle **AppID manuell festlegen…**; **Manuelle AppID entfernen** macht es rückgängig. Siehe [Die AppID eines Spiels von Hand festlegen](advanced.md#set-a-games-appid-by-hand).
+### Das falsche Spiel wurde zugeordnet {#the-wrong-game-was-matched}
 
-**Es funktioniert über die Schaltfläche Spielen von AW Next, aber nicht über eine Steam-Verknüpfung.** Ein Spiel, das als Nicht-Steam-Spiel zu Steam hinzugefügt wurde, braucht eine `steam_appid.txt` im Startordner der Verknüpfung (Ausführen in), sonst werden seine Erfolge unter einer anderen Nummer gespeichert. Game Health erkennt das und schreibt die Datei dorthin.
+Klicke mit rechts darauf und wähle **AppID manuell festlegen…**; **Manuelle AppID entfernen** macht es rückgängig. Siehe [Die AppID eines Spiels von Hand festlegen](advanced.md#set-a-games-appid-by-hand).
 
-**Ein Scene-Crack speichert nichts.** Manche Cracks speichern nie Erfolge. Nach einer Stunde Spielzeit ohne Eintrag sagt Game Health das und kann stattdessen den unterstützten Emulator installieren und das später rückgängig machen. Bei RUNE ist die übliche Ursache eine leere `achievements.ini`: Manche Spiele lesen diese Liste, bevor sie etwas freischalten. Game Health bietet dann **Erfolgsliste ausfüllen** an, wobei der Crack bleibt.
+### Es funktioniert über die Schaltfläche Spielen, aber nicht über eine Steam-Verknüpfung {#it-works-from-the-play-button-but-not-from-a-steam-shortcut}
 
-**Halo: Campaign Evolved und The Crew Motorfest speichern offline nichts.** Ihre Erfolge vergeben die Server des Publishers, daher kann kein Crack und kein Emulator sie speichern.
+Ein Spiel, das als Nicht-Steam-Spiel zu Steam hinzugefügt wurde, braucht eine `steam_appid.txt` im Startordner der Verknüpfung (Ausführen in), sonst werden seine Erfolge unter einer anderen Nummer gespeichert. Game Health erkennt das und schreibt die Datei dorthin.
 
-**Ein Nemirtingas-Epic-Spiel speichert nichts.** Der Game-Health-Bereich des Spiels hat eine Zeile **Epic-Emulator**. Der `SavePath` des Emulators muss `"appdata"` sein. Manche Spiele brauchen außerdem die Epic-Startargumente: Die Zeile bietet dann **Epic-Startargumente hinzufügen** an. Stürzt das Spiel beim Start ab, schalte das Overlay des Emulators aus (`"Plugins": { "Overlay": { "Enabled": false } }`).
+### Ein Scene-Crack speichert nichts {#a-scene-crack-records-nothing}
 
-**Ein Ubisoft-Spiel bekommt die Steam-Reparatur.** Starte einen neuen Ordnerscan und prüfe das Quellensymbol. Ist es weiter falsch, melde es mit `parser.log` und dem Namen des Spielordners.
+Manche Cracks speichern nie Erfolge. Nach einer Stunde Spielzeit ohne Eintrag sagt Game Health das und kann stattdessen den unterstützten Emulator installieren und das später rückgängig machen.
+
+Bei RUNE ist die übliche Ursache eine leere `achievements.ini`: Manche Spiele lesen diese Liste, bevor sie etwas freischalten. Game Health bietet dann **Erfolgsliste ausfüllen** an, wobei der Crack bleibt.
+
+### Halo: Campaign Evolved und The Crew Motorfest speichern offline nichts {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
+
+Ihre Erfolge vergeben die Server des Publishers, daher kann kein Crack und kein Emulator sie speichern.
+
+### Ein Nemirtingas-Epic-Spiel speichert nichts {#a-nemirtingas-epic-game-records-nothing}
+
+Der Game-Health-Bereich des Spiels hat eine Zeile **Epic-Emulator**.
+
+1. Der `SavePath` des Emulators muss `"appdata"` sein.
+2. Manche Spiele brauchen außerdem die Epic-Startargumente: Die Zeile bietet dann **Epic-Startargumente hinzufügen** an.
+3. Stürzt das Spiel beim Start ab, schalte das Overlay des Emulators aus (`"Plugins": { "Overlay": { "Enabled": false } }`).
+
+### Ein Ubisoft-Spiel bekommt die Steam-Reparatur {#a-ubisoft-game-gets-the-steam-repair}
+
+Starte einen neuen Ordnerscan und prüfe das Quellensymbol. Ist es weiter falsch, melde es mit `parser.log` und dem Namen des Spielordners.
 
 Mehr Schritte: [Goldberg- und GBE-Fork-Einrichtung](emulator-setup.md#common-problems) und [Goldberg-Uplay-R2-Einrichtung](uplay-r2.md#achievements-remain-at-0).
 
@@ -76,25 +98,25 @@ Mehr Schritte: [Goldberg- und GBE-Fork-Einrichtung](emulator-setup.md#common-pro
 
 Eine Karte mit einer Zahl als Titel ist eine Steam-AppID, deren Name noch nicht gefunden wurde; ein späterer Scan behebt das. Versteckte Beschreibungen bleiben versteckt, wenn keine Quelle sie hat.
 
-Hat ein Spiel-Update Erfolge hinzugefügt, nutze **Einstellungen → Erweitert → Erfolgslisten erneut prüfen**: Sonst prüfen sich die Listen nur alle 3 Tage neu.
+Hat ein Spiel-Update Erfolge hinzugefügt, nutze **Einstellungen > Erweitert > Erfolgslisten erneut prüfen**: Sonst prüfen sich die Listen nur alle 3 Tage neu.
 
 ## Benachrichtigungen erscheinen nicht {#notifications-do-not-appear}
 
 1. Lies die Zeile Benachrichtigungen im **Game-Health**-Bereich des Spiels: Sie sagt, wie die letzte Benachrichtigung verschickt wurde und warum.
-2. Probiere die Test-Schaltflächen unter **Einstellungen → Benachrichtigung**.
+2. Probiere die Test-Schaltflächen unter **Einstellungen > Benachrichtigung**.
 3. Prüfe Anzeigemodus und Preset. Bei **Automatisch** wird ein fehlendes Popup im Spiel oft absichtlich durch eine Windows-Benachrichtigung ersetzt: siehe [Benachrichtigungen](notifications.md#how-automatic-decides).
 4. Prüfe, ob Windows Benachrichtigungen von AW Next erlaubt.
-5. Passiert es nur beim Spielen, schalte **Prioritätsbenachrichtigungen** unter **Einstellungen → Benachrichtigung** ein und bestätige die Anfrage von Windows.
+5. Passiert es nur beim Spielen, schalte **Prioritätsbenachrichtigungen** unter **Einstellungen > Benachrichtigung** ein und bestätige die Anfrage von Windows.
 6. Probiere das Spiel im randlosen Fenster statt im exklusiven Vollbild.
 
 Aktualisiert sich die Bibliothek, aber keine Benachrichtigung erscheint, liegt das Problem bei der Benachrichtigung. Bleibt auch die Bibliothek unverändert, prüfe zuerst die Quelle des Spiels.
 
 ## Die OBS-Browserquelle bleibt leer {#the-obs-browser-source-stays-empty}
 
-1. Klicke auf **Vorschau** unter **Einstellungen → Aufnahmen → OBS-Browserquelle**, oder öffne `http://127.0.0.1:8082/obs/?test=1`. Erscheint alle zehn Sekunden eine Beispielkarte, funktioniert AW Next, und das Problem liegt in den Einstellungen der Quelle in OBS.
+1. Klicke auf **Vorschau** unter **Einstellungen > Aufnahmen > OBS-Browserquelle**, oder öffne `http://127.0.0.1:8082/obs/?test=1`. Erscheint alle zehn Sekunden eine Beispielkarte, funktioniert AW Next, und das Problem liegt in den Einstellungen der Quelle in OBS.
 2. Gar nichts: Ein anderes Programm oder ein zweites AW Next belegt Port 8082.
 3. Eine leere Seite zwischen zwei Erfolgen ist normal.
-4. Prüfe, ob **Lokale Übertragung (port 8082)** unter **Einstellungen → Benachrichtigung → Integrationen** eingeschaltet ist.
+4. Prüfe, ob **Lokale Übertragung (port 8082)** unter **Einstellungen > Benachrichtigung > Integrationen** eingeschaltet ist.
 
 Siehe [Erfolge im Stream zeigen (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
@@ -106,19 +128,21 @@ Manche Spiele brauchen Administratorrechte, und Windows verweigert den normalen 
 
 AW Next folgt der ausführbaren Datei des Spiels. Startet stattdessen ein Launcher oder ein anders benanntes Programm, klicke mit rechts auf das Spiel, öffne seine Einstellungen, wähle die ausführbare Datei, die beim Spielen offen bleibt, und starte das Spiel neu.
 
-Um eine falsche Summe zu korrigieren, nutze **Erfolge und Spielzeit → Spielzeit bearbeiten…** (siehe [Die Spielzeit eines Spiels bearbeiten](advanced.md#editing-a-games-playtime)).
+Um eine falsche Summe zu korrigieren, nutze **Erfolge und Spielzeit > Spielzeit bearbeiten…** (siehe [Die Spielzeit eines Spiels bearbeiten](advanced.md#editing-a-games-playtime)).
 
 ## PlayStation-Trophäen werden nicht importiert {#playstation-trophies-do-not-import}
 
-- *Die PlayStation-Sitzung ist abgelaufen*: Verbinde das Konto unter **Einstellungen → Konten** erneut.
+- *Die PlayStation-Sitzung ist abgelaufen*: Verbinde das Konto unter **Einstellungen > Konten** erneut.
 - *PlayStation bittet um langsamere Anfragen* oder *Von PlayStation pausiert*: Sony begrenzt die Anfragen. Klicke ein paar Minuten später auf **Jetzt aktualisieren**; der Import macht dort weiter, wo er aufgehört hat.
 - *Noch keine Trophäenliste auf diesem Konto*: Das Konto hat keine Trophäen zum Importieren.
 
 ## Ein Update hängt oder wird abgelehnt {#an-update-is-stuck-or-refused}
 
-Scheitert ein Download immer wieder an derselben Datei, nutze **Einstellungen → Erweitert → Caches leeren** und suche dann erneut nach Updates. Gelöscht werden nur Dateien, die sich erneut herunterladen lassen.
+Scheitert ein Download immer wieder an derselben Datei, nutze **Einstellungen > Erweitert > Caches leeren** und suche dann erneut nach Updates. Gelöscht werden nur Dateien, die sich erneut herunterladen lassen.
 
-**Update abgelehnt.** Jedes Update wird vor der Installation mit dem Signaturzertifikat des Projekts geprüft. Eine Ablehnung bedeutet fast immer, dass die Datei beschädigt oder verändert wurde: Leere die Caches wie oben oder lade erneut von der [offiziellen Releaseseite](https://github.com/Shirowwww/Achievement-Watcher-Next/releases) herunter.
+### Update abgelehnt {#update-refused}
+
+Jedes Update wird vor der Installation mit dem Signaturzertifikat des Projekts geprüft. Eine Ablehnung bedeutet fast immer, dass die Datei beschädigt oder verändert wurde: Leere die Caches wie oben oder lade erneut von der [offiziellen Releaseseite](https://github.com/Shirowwww/Achievement-Watcher-Next/releases) herunter.
 
 ## Warnung von Virenscanner oder SmartScreen {#antivirus-or-smartscreen-warning}
 
@@ -147,12 +171,12 @@ Diese Dateien werden nur geschrieben, wenn du:
 | Du | Was geschrieben wird |
 |---|---|
 | Eine Reparatur startest, aus dem Menü eines Spiels oder aus den Einstellungen | der Emulator oder Loader, in den Ordner dieses Spiels |
-| **Einstellungen → Ubisoft / Uplay R1/R2** öffnest | die mitgelieferten Loader, in den Cache von AW Next |
+| **Einstellungen > Ubisoft / Uplay R1/R2** öffnest | die mitgelieferten Loader, in den Cache von AW Next |
 | **Neu erkannte Spiele automatisch reparieren** einschaltest | dasselbe, während eines Scans, für jedes Spiel, das es braucht |
 
 Der Start von AW Next schreibt keine davon. Die automatische Reparatur ist standardmäßig aus und warnt dich vorher, mit der Möglichkeit, eine Ausnahme in Windows Defender anzulegen.
 
-Wird eine Datei unter Quarantäne gestellt, meldet AW Next das mit einer Schaltfläche, um den Ordner in Windows Defender zuzulassen, und einer weiteren, um die Dateien zurückzulegen. **Einstellungen → Ubisoft / Uplay R1/R2 → Integrierte DLLs wiederherstellen** stellt die Loader ebenfalls jederzeit wieder her.
+Wird eine Datei unter Quarantäne gestellt, meldet AW Next das mit einer Schaltfläche, um den Ordner in Windows Defender zuzulassen, und einer weiteren, um die Dateien zurückzulegen. **Einstellungen > Ubisoft / Uplay R1/R2 > Integrierte DLLs wiederherstellen** stellt die Loader ebenfalls jederzeit wieder her.
 
 Lass die Datei zu, die dein Virenscanner nennt, oder schließe `%APPDATA%\Achievement Watcher Next\cache` aus. Wird die Kopie in einem Spielordner immer wieder entfernt, schließe auch diesen Ordner aus. Windows Defender kann den GBE-Fork-Download `Trojan:Win32/Suschil!rfn` nennen: Es ist derselbe Fehlalarm.
 
@@ -167,7 +191,7 @@ Manche Virenscanner (Kaspersky, Bitdefender) beurteilen, was ein Programm tut. R
 - Klicke auf das Symbol im Infobereich, falls die App versteckt gestartet ist.
 - Beende einen hängenden AW-Next-Prozess im Task-Manager und starte es dann neu.
 - Ist `ELECTRON_RUN_AS_NODE` in deinen Umgebungsvariablen gesetzt (manche Entwicklerwerkzeuge tun das), entferne es: Damit startet AW Next ohne Fenster.
-- Bleibt das Fenster lange genug sichtbar, probiere **Einstellungen → Allgemein → Hardwarebeschleunigung deaktivieren**.
+- Bleibt das Fenster lange genug sichtbar, probiere **Einstellungen > Allgemein > Hardwarebeschleunigung deaktivieren**.
 - Sieh in `renderer.log` und `Achievement Watcher.log` nach dem ersten Fehler.
 
 ## Mit einem frischen Profil starten {#start-with-a-fresh-profile}

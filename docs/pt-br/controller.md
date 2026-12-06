@@ -6,7 +6,7 @@ description: "Use um controle Xbox, PlayStation ou Switch para operar o Achievem
 # Guia do controle (gamepad)
 
 Um controle pode operar a janela principal e o overlay dentro do jogo. Os dois são configurados em
-**Configurações → Controle**.
+**Configurações > Controle**.
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Configurações - Controle"></picture><br>
@@ -96,10 +96,6 @@ Switch não precisam de driver extra.
 Os atalhos funcionam do mesmo jeito. Enquanto o Steam Input roda, o AW Next lê só os controles
 virtuais do Steam, para não contar um toque duas vezes. O Steam Deck é tratado em
 [Linux e o Steam Deck](linux.md#steam-deck).
-
----
-
-**Próximo:** [Estado do jogo](game-health.md) - o painel de cada jogo que diz por que ele é acompanhado ou não.
 
 <div align="center">
 

@@ -5,7 +5,7 @@ description: "用 Xbox、PlayStation 或 Switch 手柄操作 Achievement Watcher
 
 # 手柄（游戏手柄）指南
 
-手柄可以操作主窗口和游戏内叠加层，两者都在 **设置 → 手柄** 中设置。
+手柄可以操作主窗口和游戏内叠加层，两者都在 **设置 > 手柄** 中设置。
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="设置 - 手柄"></picture><br>
@@ -80,10 +80,6 @@ description: "用 Xbox、PlayStation 或 Switch 手柄操作 Achievement Watcher
 ## 在 Linux 上 {#on-linux}
 
 快捷键的用法相同。Steam Input 运行时，AW Next 只读取 Steam 的虚拟手柄，避免一次按键被算两次。Steam Deck 见 [Linux 与 Steam Deck](linux.md#steam-deck)。
-
----
-
-**下一步：** [游戏状态](game-health.md) - 说明一款游戏为何被跟踪或未被跟踪的单游戏面板。
 
 <div align="center">
 

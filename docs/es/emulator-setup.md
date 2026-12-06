@@ -9,7 +9,7 @@ Goldberg y GBE Fork son emuladores de Steam: sustituyen a Steam y escriben cada 
 
 ## ¿Cómo recibo notificaciones de logros con Goldberg o GBE Fork? {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. Añade el juego o su biblioteca en **Ajustes → Carpetas**, o ejecuta la **Búsqueda inteligente**.
+1. Añade el juego o su biblioteca en **Ajustes > Carpetas**, o ejecuta la **Búsqueda inteligente**.
 2. Si el juego se queda al 0 %, haz clic derecho en él y elige **Diagnosticar emulador**, o abre su panel [Game Health](game-health.md).
 3. Lee el informe y usa **Aplicar arreglo de emulador…** si propone una reparación.
 4. Abre el juego, desbloquea un logro y actualiza AW Next si hace falta.
@@ -50,7 +50,7 @@ Los juegos de Unreal Engine, cuyos archivos de Steam están en `Engine\Binaries\
 
 ### Ajustes del arreglo {#settings-for-the-fix}
 
-**Ajustes → Steam / GBE Fork** (modo Avanzado) reúne las opciones. Todas vienen desactivadas.
+**Ajustes > Steam / GBE Fork** (modo Avanzado) reúne las opciones. Todas vienen desactivadas.
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Ajustes - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Si un juego se asoció al juego de Steam equivocado, haz clic derecho en él y e
 
 ## Problemas habituales {#common-problems}
 
-**El juego no aparece.** Abre el juego una vez para que el emulador cree su partida, o añade la carpeta que contiene el juego (no un disco entero). Luego ejecuta **Generar configuraciones** en **Ajustes → Carpetas**.
+**El juego no aparece.** Abre el juego una vez para que el emulador cree su partida, o añade la carpeta que contiene el juego (no un disco entero). Luego ejecuta **Generar configuraciones** en **Ajustes > Carpetas**.
 
 **Todos los logros siguen bloqueados.** Comprueba en este orden:
 
@@ -92,10 +92,6 @@ Si un juego se asoció al juego de Steam equivocado, haz clic derecho en él y e
 **AW Next ve el logro pero el juego no muestra su propia ventana.** El esquema del juego está incompleto: comprueba que `steam_settings\achievements.json` usa los mismos nombres que el archivo de partida.
 
 Algunos juegos no usan los logros de Steam en absoluto, aunque se vendan en Steam, y no se pueden seguir así. Los formatos de archivo y las reglas de detección están en la [referencia técnica de Goldberg/GBE](../goldberg-gbe.md).
-
----
-
-**Siguiente:** [Configuración de Uplay, R1 y R2](uplay-r2.md), lo mismo para los juegos de Ubisoft que no cargan `steam_api.dll`.
 
 <div align="center">
 

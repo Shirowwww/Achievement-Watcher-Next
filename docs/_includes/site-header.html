@@ -27,7 +27,7 @@
     <div class="aw-site-actions">
       {%- if translatable %}
       <details class="aw-lang">
-        <summary aria-label="{{ ui.language }}">{{ ui.name }}</summary>
+        <summary aria-label="{{ ui.name }} ({{ ui.language }})">{{ ui.name }}</summary>
         <ul>
           {%- for entry in site.data.ui %}
           {%- if entry[0] == 'en' %}{% assign target = '/' | append: stem | append: '.html' %}{% else %}{% assign target = '/' | append: entry[0] | append: '/' | append: stem | append: '.html' %}{% endif %}

@@ -45,8 +45,8 @@ Read in order or jump to what you need. Each page ends with a link to the next o
 | [Comparison](comparison.md) | How AW Next differs from Achievement Watcher 2.x and Achievements |
 | [Community galleries](community-galleries.md) | Presets and themes from other people, and sharing yours |
 
-While the app is open, **Settings → Help** is the quickest reference: it uses your own hotkey,
-controller and notification setup. **Settings → What's new** lists the changes of each version.
+While the app is open, **Settings > Help** is the quickest reference: it uses your own hotkey,
+controller and notification setup. **Settings > What's new** lists the changes of each version.
 
 ## Developer reference
 
@@ -87,7 +87,7 @@ Watcher Next` on Linux, same layout). Paths below are relative to it. Updating k
 | GBE Fork saves (written by the emulator) | `%APPDATA%\GSE Saves` |
 | Classic Goldberg saves (same) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**Settings → Advanced → Clear caches** empties the two "can be downloaded again" rows and nothing
+**Settings > Advanced > Clear caches** empties the two "can be downloaded again" rows and nothing
 else. Copy the other folders before a reinstall.
 
 ### What leaves this PC

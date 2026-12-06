@@ -5,22 +5,26 @@ description: "游戏缺失、进度错误、通知不出现、游戏时长，以
 
 # 故障排除
 
+下面每个问题都有自己的小节，检查项按建议尝试的顺序排列。
+
 ## 从这里开始 {#start-here}
 
-如果问题只涉及 **一个游戏**，请先打开它的 **[Game Health](game-health.md)** 面板。它会说明 AW Next 能否看到该游戏、读取其成就并发出通知，并提供适用的修复。大多数单个游戏的问题到这里就能解决。
-
-本页其余部分处理整个应用的问题。**设置 → 帮助** 在 *出现问题时* 下列出了首先要检查的项目。有疑问请到 [Discord 服务器](https://discord.gg/DjTMrDsXTh)提问。
+- 只有一个游戏出问题？请先打开该游戏的 **[Game Health](game-health.md)** 面板。它会说明 AW Next 能否看到该游戏、读取其成就并发出解锁通知，并提供适用的修复。大多数单个游戏的问题到这里就能解决。
+- 整个应用出问题？请继续往下读。**设置 > 帮助** 在 *出现问题时* 下也列出了首先要检查的项目。
+- 有疑问？请到 [Discord 服务器](https://discord.gg/DjTMrDsXTh)提问。
 
 在 Linux 上，常见问题 (AppImage 无法启动、密钥环提示、Wayland 下的叠加层快捷键) 的解决方法见 [Linux 与 Steam Deck](linux.md#install)，日志位于 `~/.config/Achievement Watcher Next/logs`。
 
 ## 打开日志和本地数据 {#open-logs-and-local-data}
 
 <div align="center">
-<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="设置 - 高级，诊断"></picture><br>
+<picture><source srcset="../assets/shot/diagnostics-panel-800.webp 800w, ../assets/shot/diagnostics-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/diagnostics-panel.png" width="720" height="529" alt="设置 - 高级，诊断"></picture><br>
 <sub>应用版本，以及快速打开日志、数据和检查更新</sub>
 </div>
 
-**设置 → 高级 → 诊断** 可以打开日志或数据文件夹。**高级** 选项卡只在高级模式下显示：请切换 **设置** 顶部的 **界面** (参阅[简易与高级](getting-started.md#simple-and-advanced))。日志位于：
+**设置 > 高级 > 诊断** 可以打开日志或数据文件夹。**高级** 选项卡只在高级模式下显示：请切换 **设置** 顶部的 **界面** (参阅[简易与高级](getting-started.md#simple-and-advanced))。
+
+日志位于：
 
 ```text
 %APPDATA%\Achievement Watcher Next\logs
@@ -42,8 +46,8 @@ description: "游戏缺失、进度错误、通知不出现、游戏时长，以
 
 ## 缺少某个游戏 {#a-game-is-missing}
 
-1. 在 **设置 → 来源** (或 **主机与移植版**) 中确认该游戏的来源已开启。
-2. 在 **设置 → 文件夹** 中运行 **智能查找**，然后运行 **生成配置** 进行完整扫描。
+1. 在 **设置 > 来源** (或 **主机与移植版**) 中确认该游戏的来源已开启。
+2. 在 **设置 > 文件夹** 中运行 **智能查找**，然后运行 **生成配置** 进行完整扫描。
 3. 如果游戏在不常见的位置，请手动添加它的游戏库或存档文件夹。
 4. 关闭 **仅显示已安装的游戏**：游戏可能已被识别，但已不再安装。
 5. 对于模拟运行的游戏，先启动一次，让它创建存档文件夹。
@@ -54,17 +58,35 @@ description: "游戏缺失、进度错误、通知不出现、游戏时长，以
 
 没有解锁文件就是 0%，即使成就列表完整也是如此。打开游戏的 **[Game Health](game-health.md)** 面板：它会指出缺少的部分并提供修复。如果你在其他电脑上玩过，请连接你的 Steam 账号 (参阅[已连接的账号](sources.md#connected-accounts))。
 
-**匹配到了错误的游戏。** 右键单击它并选择 **手动设置 AppID…**；**清除手动 AppID** 可以撤销。参阅[手动设置游戏的 AppID](advanced.md#set-a-games-appid-by-hand)。
+### 匹配到了错误的游戏 {#the-wrong-game-was-matched}
 
-**用 AW Next 的游玩按钮可以，用 Steam 快捷方式却不行。** 作为非 Steam 游戏添加到 Steam 的游戏，需要在快捷方式的起始文件夹 (起始位置) 中放一个 `steam_appid.txt`，否则它的成就会保存在另一个编号下。Game Health 会发现这一点并把文件写到那里。
+右键单击它并选择 **手动设置 AppID…**；**清除手动 AppID** 可以撤销。参阅[手动设置游戏的 AppID](advanced.md#set-a-games-appid-by-hand)。
 
-**scene 破解什么都不记录。** 有些破解从不记录成就。玩了一个小时仍没有任何记录时，Game Health 会提示，并可以改为安装受支持的模拟器，之后也能撤销。对于 RUNE，常见原因是 `achievements.ini` 为空：有些游戏在解锁任何内容之前会读取该列表。此时 Game Health 会提供 **填写成就列表**，并保留破解。
+### 用游玩按钮可以，用 Steam 快捷方式却不行 {#it-works-from-the-play-button-but-not-from-a-steam-shortcut}
 
-**Halo: Campaign Evolved 和 The Crew Motorfest 离线时什么都不记录。** 它们的成就由发行商的服务器授予，因此任何破解或模拟器都无法记录。
+作为非 Steam 游戏添加到 Steam 的游戏，需要在快捷方式的起始文件夹 (起始位置) 中放一个 `steam_appid.txt`，否则它的成就会保存在另一个编号下。Game Health 会发现这一点并把文件写到那里。
 
-**Nemirtingas Epic 游戏什么都不记录。** 该游戏的 Game Health 面板中有一行 **Epic 模拟器**。模拟器的 `SavePath` 必须是 `"appdata"`。有些游戏还需要 Epic 启动参数：此时该行会提供 **添加 Epic 启动参数**。如果游戏启动时崩溃，请关闭模拟器的叠加层 (`"Plugins": { "Overlay": { "Enabled": false } }`)。
+### scene 破解什么都不记录 {#a-scene-crack-records-nothing}
 
-**Ubisoft 游戏被提供了 Steam 的修复。** 重新扫描文件夹并查看来源图标。如果仍然不对，请附上 `parser.log` 和游戏文件夹的名称进行报告。
+有些破解从不记录成就。玩了一个小时仍没有任何记录时，Game Health 会提示，并可以改为安装受支持的模拟器，之后也能撤销。
+
+对于 RUNE，常见原因是 `achievements.ini` 为空：有些游戏在解锁任何内容之前会读取该列表。此时 Game Health 会提供 **填写成就列表**，并保留破解。
+
+### Halo: Campaign Evolved 和 The Crew Motorfest 离线时什么都不记录 {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
+
+它们的成就由发行商的服务器授予，因此任何破解或模拟器都无法记录。
+
+### Nemirtingas Epic 游戏什么都不记录 {#a-nemirtingas-epic-game-records-nothing}
+
+该游戏的 Game Health 面板中有一行 **Epic 模拟器**。
+
+1. 模拟器的 `SavePath` 必须是 `"appdata"`。
+2. 有些游戏还需要 Epic 启动参数：此时该行会提供 **添加 Epic 启动参数**。
+3. 如果游戏启动时崩溃，请关闭模拟器的叠加层 (`"Plugins": { "Overlay": { "Enabled": false } }`)。
+
+### Ubisoft 游戏被提供了 Steam 的修复 {#a-ubisoft-game-gets-the-steam-repair}
+
+重新扫描文件夹并查看来源图标。如果仍然不对，请附上 `parser.log` 和游戏文件夹的名称进行报告。
 
 更多步骤：[Goldberg 和 GBE Fork 设置](emulator-setup.md#common-problems)以及 [Goldberg Uplay R2 设置](uplay-r2.md#achievements-remain-at-0)。
 
@@ -76,25 +98,25 @@ description: "游戏缺失、进度错误、通知不出现、游戏时长，以
 
 以数字为标题的卡片是尚未找到名称的 Steam AppID；之后的扫描会修正。任何来源都没有的隐藏描述会保持隐藏。
 
-如果游戏更新增加了成就，请使用 **设置 → 高级 → 重新检查成就列表**：否则列表只会每 3 天重新检查一次。
+如果游戏更新增加了成就，请使用 **设置 > 高级 > 重新检查成就列表**：否则列表只会每 3 天重新检查一次。
 
 ## 通知不出现 {#notifications-do-not-appear}
 
 1. 阅读游戏 **Game Health** 面板中的“通知”一行：它会说明上一条通知是如何发送的，以及原因。
-2. 试试 **设置 → 通知** 中的测试按钮。
+2. 试试 **设置 > 通知** 中的测试按钮。
 3. 检查显示模式和预设。在 **自动** 模式下，游戏内没有弹窗时通常会有意改用 Windows 通知：参阅[通知](notifications.md#how-automatic-decides)。
 4. 检查 Windows 是否允许 AW Next 的通知。
-5. 如果只在游戏时出现问题，请在 **设置 → 通知** 中开启 **高优先级通知** 并同意 Windows 的请求。
+5. 如果只在游戏时出现问题，请在 **设置 > 通知** 中开启 **高优先级通知** 并同意 Windows 的请求。
 6. 试试用无边框窗口而不是独占全屏运行游戏。
 
 如果游戏库会更新但通知不出现，问题在通知。如果游戏库也没有变化，请先检查游戏的来源。
 
 ## OBS 浏览器源一直是空白 {#the-obs-browser-source-stays-empty}
 
-1. 点击 **设置 → 捕获 → OBS 浏览器源** 中的 **预览**，或打开 `http://127.0.0.1:8082/obs/?test=1`。如果每十秒出现一张示例卡片，说明 AW Next 正常，问题在 OBS 中该源的设置。
+1. 点击 **设置 > 捕获 > OBS 浏览器源** 中的 **预览**，或打开 `http://127.0.0.1:8082/obs/?test=1`。如果每十秒出现一张示例卡片，说明 AW Next 正常，问题在 OBS 中该源的设置。
 2. 什么都没有：其他程序或第二个 AW Next 占用了 8082 端口。
 3. 两次成就之间显示空白页是正常的。
-4. 确认 **设置 → 通知 → 集成** 中的 **本地广播 (port 8082)** 已开启。
+4. 确认 **设置 > 通知 > 集成** 中的 **本地广播 (port 8082)** 已开启。
 
 参阅[在直播中显示成就 (OBS)](notifications.md#show-unlocks-on-stream-obs)。
 
@@ -106,19 +128,21 @@ description: "游戏缺失、进度错误、通知不出现、游戏时长，以
 
 AW Next 跟踪游戏的可执行文件。如果启动的是启动器或名称不同的程序，请右键单击游戏，打开它的设置，选择游戏期间一直打开的可执行文件，然后重新启动游戏。
 
-要修正错误的总时长，请使用 **成就与游戏时长 → 编辑游戏时长…** (参阅[编辑游戏时长](advanced.md#editing-a-games-playtime))。
+要修正错误的总时长，请使用 **成就与游戏时长 > 编辑游戏时长…** (参阅[编辑游戏时长](advanced.md#editing-a-games-playtime))。
 
 ## PlayStation 奖杯无法导入 {#playstation-trophies-do-not-import}
 
-- *PlayStation 会话已过期*：在 **设置 → 账号** 中重新连接账号。
+- *PlayStation 会话已过期*：在 **设置 > 账号** 中重新连接账号。
 - *PlayStation 要求放慢速度* 或 *已被 PlayStation 暂停*：Sony 限制了请求频率。几分钟后点击 **立即刷新**；它会从中断处继续。
 - *此账号还没有奖杯列表*：该账号没有可导入的奖杯。
 
 ## 更新卡住或被拒绝 {#an-update-is-stuck-or-refused}
 
-如果下载一直在同一个文件上失败，请使用 **设置 → 高级 → 清除缓存**，然后再次检查更新。只会删除可以重新下载的文件。
+如果下载一直在同一个文件上失败，请使用 **设置 > 高级 > 清除缓存**，然后再次检查更新。只会删除可以重新下载的文件。
 
-**更新被拒绝。** 每次更新在安装前都会用项目的签名证书检查。被拒绝几乎总是意味着文件已损坏或被修改：按上文清除缓存，或从[官方发布页面](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)重新下载。
+### 更新被拒绝 {#update-refused}
+
+每次更新在安装前都会用项目的签名证书检查。被拒绝几乎总是意味着文件已损坏或被修改：按上文清除缓存，或从[官方发布页面](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)重新下载。
 
 ## 杀毒软件或 SmartScreen 警告 {#antivirus-or-smartscreen-warning}
 
@@ -147,12 +171,12 @@ Get-FileHash "Achievement.Watcher.Setup.3.12.9.exe" -Algorithm SHA256
 | 你的操作 | 写入的内容 |
 |---|---|
 | 从游戏菜单或设置中运行修复 | 把模拟器或加载器写入该游戏的文件夹 |
-| 打开 **设置 → Ubisoft / Uplay R1/R2** | 把自带的加载器写入 AW Next 的缓存 |
+| 打开 **设置 > Ubisoft / Uplay R1/R2** | 把自带的加载器写入 AW Next 的缓存 |
 | 开启 **自动修复新检测到的游戏** | 扫描时为每个需要的游戏写入同样的内容 |
 
 启动 AW Next 不会写入其中任何一个。自动修复默认关闭，开始前会提醒你，并提供添加 Windows Defender 排除项的选项。
 
-如果文件被隔离，AW Next 会提示，并提供一个在 Windows Defender 中允许该文件夹的按钮和一个恢复文件的按钮。**设置 → Ubisoft / Uplay R1/R2 → 恢复内置 DLL** 也能随时恢复加载器。
+如果文件被隔离，AW Next 会提示，并提供一个在 Windows Defender 中允许该文件夹的按钮和一个恢复文件的按钮。**设置 > Ubisoft / Uplay R1/R2 > 恢复内置 DLL** 也能随时恢复加载器。
 
 请允许杀毒软件指出的文件，或排除 `%APPDATA%\Achievement Watcher Next\cache`。如果游戏文件夹中的副本一再被删除，也请排除那个文件夹。Windows Defender 可能把 GBE Fork 的下载称为 `Trojan:Win32/Suschil!rfn`：这是同样的误报。
 
@@ -167,7 +191,7 @@ Get-FileHash "Achievement.Watcher.Setup.3.12.9.exe" -Algorithm SHA256
 - 点击托盘图标，以防应用是隐藏启动的。
 - 在任务管理器中结束卡住的 AW Next 进程，然后重新启动。
 - 如果环境变量中设置了 `ELECTRON_RUN_AS_NODE` (有些开发工具会设置)，请删除它：它会让 AW Next 启动时没有窗口。
-- 如果窗口能显示足够长的时间，试试 **设置 → 常规 → 禁用硬件加速**。
+- 如果窗口能显示足够长的时间，试试 **设置 > 常规 > 禁用硬件加速**。
 - 查看 `renderer.log` 和 `Achievement Watcher.log`，找到第一个错误。
 
 ## 使用全新的配置文件 {#start-with-a-fresh-profile}

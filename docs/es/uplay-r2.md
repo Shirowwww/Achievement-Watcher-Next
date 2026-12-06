@@ -14,13 +14,13 @@ Hay dos tipos de cargador: **R2** para juegos de más o menos 2019 en adelante y
 
 ## Reparar un juego {#repair-a-game}
 
-1. Añade la biblioteca del juego en **Ajustes → Carpetas** y deja que se analice.
+1. Añade la biblioteca del juego en **Ajustes > Carpetas** y deja que se analice.
 2. Abre el panel **Game Health** del juego y lee **Diagnosticar configuración de Uplay R1/R2**.
 3. Ejecuta **Aplicar la corrección de logros de Ubisoft…** y abre el juego una vez.
 
 Antes se hace copia de cada archivo que cambia la reparación en `<game>\.aw-backups\`, y se devuelve a su sitio si la reparación falla.
 
-**Ajustes → Ubisoft / Uplay R1/R2** (modo Avanzado) ofrece las mismas herramientas para muchos juegos a la vez:
+**Ajustes > Ubisoft / Uplay R1/R2** (modo Avanzado) ofrece las mismas herramientas para muchos juegos a la vez:
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Ajustes - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ Algunos juegos (Avatar: Frontiers of Pandora, por ejemplo) creen que la sesión 
 ## Los logros siguen al 0 % {#achievements-remain-at-0}
 
 - Vuelve a ejecutar **Diagnosticar configuración de Uplay R1/R2** después de una actualización del juego, porque las actualizaciones suelen deshacer la reparación.
-- Deja activado el **Registro de diagnóstico** (viene así) en **Ajustes → Ubisoft / Uplay R1/R2**. El cargador escribe entonces `upc_r2.log` (o `upc_r1.log`) junto a su DLL, y Game Health lo lee para saber qué pidió el juego.
+- Deja activado el **Registro de diagnóstico** (viene así) en **Ajustes > Ubisoft / Uplay R1/R2**. El cargador escribe entonces `upc_r2.log` (o `upc_r1.log`) junto a su DLL, y Game Health lo lee para saber qué pidió el juego.
 - Revisa `%APPDATA%\Achievement Watcher Next\logs\parser.log`.
 
 Si tu antivirus borra un archivo del cargador, Game Health lo indica y ofrece permitir la carpeta y devolver los archivos. Consulta [los archivos del emulador aparecen como amenaza](troubleshooting.md#the-emulator-files-are-flagged).

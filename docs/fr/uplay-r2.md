@@ -14,13 +14,13 @@ Il existe deux sortes de loader : **R2** pour les jeux sortis à partir de 2019 
 
 ## Réparer un jeu {#repair-a-game}
 
-1. Ajoutez la bibliothèque du jeu dans **Paramètres → Dossiers** et laissez l'analyse se faire.
+1. Ajoutez la bibliothèque du jeu dans **Paramètres > Dossiers** et laissez l'analyse se faire.
 2. Ouvrez le panneau **Game Health** du jeu et lisez **Diagnostiquer la configuration Uplay R1/R2**.
 3. Lancez **Appliquer le correctif de succès Ubisoft…**, puis lancez le jeu une fois.
 
 Chaque fichier modifié par la réparation est d'abord sauvegardé dans `<game>\.aw-backups\`, et remis en place si la réparation échoue.
 
-**Paramètres → Ubisoft / Uplay R1/R2** (mode Avancé) propose les mêmes outils pour plusieurs jeux à la fois :
+**Paramètres > Ubisoft / Uplay R1/R2** (mode Avancé) propose les mêmes outils pour plusieurs jeux à la fois :
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Paramètres - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ Certains jeux (Avatar: Frontiers of Pandora, par exemple) se croient déconnect�
 ## Les succès restent à 0 % {#achievements-remain-at-0}
 
 - Relancez **Diagnostiquer la configuration Uplay R1/R2** après une mise à jour du jeu, car les mises à jour défont souvent la réparation.
-- Laissez le **Journal de diagnostic** activé (c'est le défaut) dans **Paramètres → Ubisoft / Uplay R1/R2**. Le loader écrit alors `upc_r2.log` (ou `upc_r1.log`) à côté de sa DLL, que Game Health lit pour savoir ce que le jeu a demandé.
+- Laissez le **Journal de diagnostic** activé (c'est le défaut) dans **Paramètres > Ubisoft / Uplay R1/R2**. Le loader écrit alors `upc_r2.log` (ou `upc_r1.log`) à côté de sa DLL, que Game Health lit pour savoir ce que le jeu a demandé.
 - Consultez `%APPDATA%\Achievement Watcher Next\logs\parser.log`.
 
 Si votre antivirus supprime un fichier du loader, Game Health le signale et propose d'autoriser le dossier et de remettre les fichiers. Voir [les fichiers de l'émulateur sont signalés](troubleshooting.md#the-emulator-files-are-flagged).

@@ -5,7 +5,7 @@ description: "Die Wartungswerkzeuge unter Einstellungen, Erweitert: Caches leere
 
 # Erweiterte Werkzeuge
 
-Diese Werkzeuge liegen unter **Einstellungen → Erweitert** oder im Rechtsklickmenü eines Spiels. Den
+Diese Werkzeuge liegen unter **Einstellungen > Erweitert** oder im Rechtsklickmenü eines Spiels. Den
 Tab Erweitert gibt es nur im Modus **Erweitert**: Stellen Sie oben in den Einstellungen die
 **Oberfläche** um, wenn Sie ihn nicht sehen. Beim Zurückschalten geht nichts verloren.
 
@@ -24,8 +24,8 @@ Tab Erweitert gibt es nur im Modus **Erweitert**: Stellen Sie oben in den Einste
 | **Automatische Aktualisierungen der Erfolgsdaten** | Standardmäßig an. Nur ausschalten, wenn Sie die `steam_cache`-Dateien selbst pflegen. |
 
 Andere Einstellungen sind aus diesem Tab umgezogen: **Hardwarebeschleunigung deaktivieren** und
-**Entfernte Spiele** liegen unter **Einstellungen → Allgemein**, **Steam-Hauptkonto** unter
-**Einstellungen → Konten**. Die Emulator-Reparaturen haben eigene Tabs, **Steam / GBE Fork** und
+**Entfernte Spiele** liegen unter **Einstellungen > Allgemein**, **Steam-Hauptkonto** unter
+**Einstellungen > Konten**. Die Emulator-Reparaturen haben eigene Tabs, **Steam / GBE Fork** und
 **Ubisoft / Uplay R1/R2** (Modus Erweitert).
 
 ## Diagnose {#diagnostics}
@@ -50,7 +50,7 @@ Fehlerbericht an; siehe [Fehlerbehebung](troubleshooting.md#open-logs-and-local-
 **Profil exportieren…** speichert Einstellungen, Bibliotheksauswahl, Presets, Designs, Cover,
 Hintergründe, GBE-Wiederherstellungspunkte und Spielzeit in einer `.awbackup`-Datei, für eine
 Neuinstallation oder einen neuen PC. Anmeldungen werden nie gespeichert: Melden Sie sich danach unter
-**Einstellungen → Konten** wieder an. **Profil wiederherstellen…** prüft die ganze Datei und wendet sie
+**Einstellungen > Konten** wieder an. **Profil wiederherstellen…** prüft die ganze Datei und wendet sie
 beim nächsten Start an. Schlägt die Wiederherstellung fehl, wird alles zurückgesetzt.
 
 ## Die Erfolge eines Spiels zurücksetzen {#reset-a-games-achievements}
@@ -94,29 +94,29 @@ und XLLN. Für Spielstände von SmartSteamEmu und SKIDROW verwenden Sie **Erfolg
 | Eintrag | Was passiert | Wie man es rückgängig macht |
 |---|---|---|
 | **Aus der Ansicht ausblenden** | Das Spiel verschwindet aus den Bibliotheksansichten und Statistiken, wird aber weiter verfolgt und meldet weiter. | Im Menü Sammlungen **Ausgeblendet** öffnen, das Spiel rechts anklicken und **Wieder anzeigen** wählen. |
-| **Aus AW Next entfernen** | Der Scan überspringt es. Gedacht für Werkzeuge und Ordner, die keine Spiele sind. | **Einstellungen → Allgemein → Entfernte Spiele**, ganz unten. |
+| **Aus AW Next entfernen** | Der Scan überspringt es. Gedacht für Werkzeuge und Ordner, die keine Spiele sind. | **Einstellungen > Allgemein > Entfernte Spiele**, ganz unten. |
 | **Daten dieses Spiels löschen…** | Löscht alles, was AW Next über das Spiel weiß: Erfolgs-Spielstände (vorher gesichert), Spielzeit, Cache, Einstellungen pro Spiel und die von AW Next geschriebenen Emulator-Einstellungen. | Nichts rückgängig zu machen: Der nächste Scan findet es als neues Spiel. |
 
 ## Ein Spiel umbenennen {#renaming-a-game}
 
-**Spieleinstellungen → Umbenennen…** im Rechtsklickmenü ändert den Namen, unter dem ein Spiel
+**Spieleinstellungen > Umbenennen…** im Rechtsklickmenü ändert den Namen, unter dem ein Spiel
 erscheint, auch in Benachrichtigungen und in den Ordnern für Screenshots und Clips. Die Suche findet
 weiter den ursprünglichen Namen. **Ursprünglichen Namen wiederherstellen** macht es rückgängig.
-**Spieleinstellungen → Sortieren als…** ändert nur die Sortierung, zum Beispiel „The Witcher 3“ unter W.
+**Spieleinstellungen > Sortieren als…** ändert nur die Sortierung, zum Beispiel „The Witcher 3“ unter W.
 
-**Einstellungen → Allgemein → Spieletitel in meiner Sprache**, standardmäßig an, zeigt Steam-Spiele
+**Einstellungen > Allgemein > Spieletitel in meiner Sprache**, standardmäßig an, zeigt Steam-Spiele
 unter ihrem Titel in Ihrer Erfolgssprache. Ein selbst gesetzter Name hat immer Vorrang.
 
 ## Die Spielzeit eines Spiels bearbeiten {#editing-a-games-playtime}
 
-**Erfolge und Spielzeit → Spielzeit bearbeiten…** im Rechtsklickmenü ersetzt die gesamte Spielzeit
+**Erfolge und Spielzeit > Spielzeit bearbeiten…** im Rechtsklickmenü ersetzt die gesamte Spielzeit
 eines Spiels. Geben Sie Stunden (`12.5`) oder Stunden und Minuten (`12h30` oder `12:30`) ein. Spätere
 Sitzungen kommen hinzu. Ein Spiel, das Sie auf Steam besitzen, fällt nie unter die Spielzeit, die
 Steam meldet.
 
 ## Eine andere Erfolgssprache für ein Spiel {#a-different-achievement-language-for-one-game}
 
-**Spieleinstellungen → Sprache der Erfolge** im Rechtsklickmenü zeigt die Erfolge und
+**Spieleinstellungen > Sprache der Erfolge** im Rechtsklickmenü zeigt die Erfolge und
 Benachrichtigungen eines Spiels in einer anderen Sprache. **Wie die App** stellt die allgemeine Wahl
 wieder her.
 
@@ -171,10 +171,6 @@ ursprünglichen Dateien des Spiels wieder her, nachdem eine Reparatur sie ersetz
 > [!WARNING]
 > Reparaturen legen Sicherungen an, ändern aber trotzdem Spieldateien. Verwenden Sie sie nur mit
 > Spielen, die Sie besitzen.
-
----
-
-**Weiter:** [FAQ](faq.md) - kurze Antworten auf die häufigsten Fragen.
 
 <div align="center">
 

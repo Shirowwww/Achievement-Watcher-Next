@@ -83,7 +83,7 @@ votre accord, et une réparation qui échoue en cours de route remet tous les fi
 
 | Le panneau dit | Quoi faire |
 |---|---|
-| *Aucune liste de succès trouvée* | Le jeu n'a pas de succès, ou sa source est désactivée. Vérifiez **Paramètres → Sources**. |
+| *Aucune liste de succès trouvée* | Le jeu n'a pas de succès, ou sa source est désactivée. Vérifiez **Paramètres > Sources**. |
 | *Ce jeu a besoin d'un émulateur Steam et aucun n'est configuré* | Utilisez **Appliquer le fix émulateur…** dans le menu du clic droit. Voir [Configuration Goldberg / GBE](emulator-setup.md). |
 | *Le fichier d'émulateur qui la lit manque* | **Installer le fichier d'émulateur**. |
 | *La liste des succès ne correspond pas à ce que le jeu cherchera* | **Réécrire les données de succès**. Cela suit souvent une mise à jour de repack. |
@@ -104,10 +104,6 @@ votre accord, et une réparation qui échoue en cours de route remet tous les fi
 | *Pris en charge par RUNE, sa liste de succès est vide* | Certains jeux vérifient la liste de RUNE avant de débloquer quoi que ce soit et s'arrêtent si elle est vide. **Remplir la liste des succès**, puis rejouez. |
 | *Plus d'une heure de jeu et aucun succès enregistré* | Le crack n'enregistre probablement jamais les succès. Utilisez **Passer à l'émulateur pris en charge** s'il est proposé ; sinon vérifiez que le jeu démarre depuis son propre dossier. |
 | *Fichier d'identification*, avec un raccourci Steam vers ce jeu | **Compléter les réglages de l'émulateur** écrit le `steam_appid.txt` manquant à côté du programme que lance le raccourci. |
-
----
-
-**Suite :** [Dépannage](troubleshooting.md) - pour les problèmes que Game Health ne règle pas seul.
 
 <div align="center">
 

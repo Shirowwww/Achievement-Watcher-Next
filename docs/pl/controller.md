@@ -5,7 +5,7 @@ description: "Steruj Achievement Watcher Next i jego nakładką w grze za pomoc�
 
 # Przewodnik po kontrolerze (gamepadzie)
 
-Gamepad może sterować głównym oknem i nakładką w grze. Oba ustawia się w **Ustawienia → Kontroler**.
+Gamepad może sterować głównym oknem i nakładką w grze. Oba ustawia się w **Ustawienia > Kontroler**.
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="Ustawienia - Kontroler"></picture><br>
@@ -95,10 +95,6 @@ Switch nie potrzebują dodatkowego sterownika.
 Skróty działają tak samo. Gdy działa Steam Input, AW Next czyta tylko wirtualne pady Steama, żeby
 jedno naciśnięcie nie liczyło się podwójnie. Steam Deck opisuje
 [Linux i Steam Deck](linux.md#steam-deck).
-
----
-
-**Dalej:** [Stan gry](game-health.md) - panel każdej gry, który mówi, dlaczego gra jest śledzona albo nie.
 
 <div align="center">
 

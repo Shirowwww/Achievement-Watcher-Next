@@ -7,26 +7,26 @@ description: "Alle Spielquellen, die Achievement Watcher Next liest - Steam, GOG
 
 Eine **Quelle** ist ein Ort, an dem AW Next Erfolge liest: ein Launcher, die Speicherdatei eines Steam-Emulators, ein Konsolen-Emulator oder ein PC-Port. Jede hat ihren eigenen Schalter:
 
-- **Einstellungen → Quelle**: die offiziellen Plattformen, Steam-kompatible Spielstände und das Bibliotheksgedächtnis.
-- **Einstellungen → Konsolen und Ports**: Konsolen-Emulatoren, RetroAchievements, neu kompilierte Ports sowie Spiel-Fixes und PC-Ports.
-- **Einstellungen → Konten**: alle optionalen Anmeldungen (siehe [Verbundene Konten](#connected-accounts)).
+- **Einstellungen > Quelle**: die offiziellen Plattformen, Steam-kompatible Spielstände und das Bibliotheksgedächtnis.
+- **Einstellungen > Konsolen und Ports**: Konsolen-Emulatoren, RetroAchievements, neu kompilierte Ports sowie Spiel-Fixes und PC-Ports.
+- **Einstellungen > Konten**: alle optionalen Anmeldungen (siehe [Verbundene Konten](#connected-accounts)).
 
 Weder ein Steam-Web-API-Schlüssel noch ein Konto ist nötig. Aktualisiere die Bibliothek, nachdem du eine Quelle eingeschaltet hast.
 
 <div align="center">
-<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Einstellungen - Spielquellen"></picture><br>
+<picture><source srcset="../assets/shot/sources-panel-800.webp 800w, ../assets/shot/sources-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/sources-panel.png" width="720" height="529" alt="Einstellungen - Spielquellen"></picture><br>
 <sub>Jede Quelle hat ihren eigenen Schalter; das Schild markiert die offiziellen Plattformen</sub>
 </div>
 
 ## Bibliotheken der offiziellen Plattformen {#official-platform-libraries}
 
-Sie lesen die Daten des Launchers selbst und tragen in **Einstellungen → Quelle** ein Schild. Jede Zeile zeigt auch, ob ihr Konto verbunden ist, mit einem Link zu **Einstellungen → Konten**.
+Sie lesen die Daten des Launchers selbst und tragen in **Einstellungen > Quelle** ein Schild. Jede Zeile zeigt auch, ob ihr Konto verbunden ist, mit einem Link zu **Einstellungen > Konten**.
 
 | Quelle | Was AW Next liest | Was es braucht |
 |---|---|---|
 | **Steam** | Deine Spiele und Erfolge aus den Steam-Dateien auf diesem PC | Installiertes Steam |
 | **GOG Galaxy** | Die lokalen Daten von Galaxy, ältere GOG-Spielstände und UniverseLAN | Installiertes GOG Galaxy oder ein Spiel mit UniverseLAN |
-| **Ubisoft Connect** | Die lokalen Daten von Ubisoft Connect und ältere Uplay-Spielstände | Installiertes Ubisoft Connect |
+| **Ubisoft Connect** | Die lokalen Daten von Ubisoft Connect und ältere Uplay-Spielstände; mit Konto deine Ubisoft-Spiele | Installiertes Ubisoft Connect oder ein Konto |
 | **Epic Games** | Installierte Spiele; mit Konto deine ganze Bibliothek und ihre Erfolge | Den Epic Games Launcher oder ein Konto |
 | **Xbox PC** | Installierte Game-Pass- und Microsoft-Store-Spiele; mit Konto deine Bibliothek und ihre Erfolge | Die Xbox-App oder ein Konto |
 | **EA Desktop** | Aus der EA-App gestartete Spiele, aus ihrem lokalen Protokoll; mit Konto deine EA-Spiele | Die EA-App oder ein Konto |
@@ -42,7 +42,7 @@ Sie lesen die Daten des Launchers selbst und tragen in **Einstellungen → Quell
 
 ### Verbundene Konten {#connected-accounts}
 
-**Einstellungen → Konten** sammelt alle Anmeldungen. Alle sind optional, jede ergänzt, was dieser PC allein nicht sieht, und jede Sitzung wird verschlüsselt auf diesem PC gespeichert. Eine verbundene Bibliothek folgt dem Konto von selbst, nach jedem Start und alle 6 Stunden; **Jetzt aktualisieren** holt sie sofort.
+**Einstellungen > Konten** sammelt alle Anmeldungen. Alle sind optional, jede ergänzt, was dieser PC allein nicht sieht, und jede Sitzung wird verschlüsselt auf diesem PC gespeichert. Eine verbundene Bibliothek folgt dem Konto von selbst, nach jedem Start und alle 6 Stunden; **Jetzt aktualisieren** holt sie sofort.
 
 | Konto | Was die Verbindung hinzufügt |
 |---|---|
@@ -51,6 +51,7 @@ Sie lesen die Daten des Launchers selbst und tragen in **Einstellungen → Quell
 | **Xbox PC** | Erfolge und Seltenheit aus dem Xbox Network und mit **Im Besitz** Spiele, die du nur anderswo gespielt hast. |
 | **PlayStation** | Deine PlayStation-Spiele und Trophäen, mit Sonys eigener Quote für jede Trophäe. Die Anmeldung hält wochenlang und erneuert sich selbst. Du kannst auch ein Spiel, das du nicht besitzt, per Name hinzufügen. Ein Spiel aus einem anderen Shop, das auch für PlayStation erschienen ist, zeigt sein echtes Platin (siehe [Trophäenmodus](notifications.md#trophy-mode)). |
 | **EA** | Die Erfolge der EA-Spiele auf deinem Konto, auch die, die die EA-App auf diesem PC nicht speichert. |
+| **Ubisoft** | Die Spiele deines Ubisoft-Kontos, auf diesem PC installiert oder nicht, mit ihren Erfolgen und Freischaltdaten; was Ubisoft Connect auf diesem PC speichert, gilt weiterhin. AW Next öffnet die eigene Anmeldeseite von Ubisoft und sieht dein Passwort nie. Setze dort den Haken bei **Remember me**, sonst hält die Anmeldung nur etwa drei Stunden. Die Bibliothek wird bei einem Scan neu geladen, sobald sie 6 Stunden alt ist. |
 | **Rockstar Games** | Welche Erfolge du wann freigeschaltet hast, in den Spielen, die der Rockstar Games Launcher installiert hat. Ein Spiel, dessen Liste in `Documents\Rockstar Games\Social Club\Titles` fehlt, bleibt komplett gesperrt. |
 | **RetroAchievements** | Deine Emulator-Spiele. Siehe [RetroAchievements](#retroachievements). |
 
@@ -64,10 +65,10 @@ Eine Kachel trägt ein kleines Abzeichen für das, was das Konto AW Next mitgete
 
 ## Steam-kompatible Spielstände {#steam-compatible-saves}
 
-AW Next liest die Dateien, die Steam-Emulatoren schreiben: **Goldberg** und **GBE Fork** (die AW Next auch installieren und reparieren kann), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, die Emulatoren von **Nemirtingas** und Scene-Releases wie **CODEX**, **RUNE** und **CPY**. Speichert ein Spiel an einem ungewöhnlichen Ort, füge seinen Ordner unter **Einstellungen → Ordner** hinzu.
+AW Next liest die Dateien, die Steam-Emulatoren schreiben: **Goldberg** und **GBE Fork** (die AW Next auch installieren und reparieren kann), **GreenLuma**, **LumaPlay**, **SmartSteamEmu**, **CreamAPI**, die Emulatoren von **Nemirtingas** und Scene-Releases wie **CODEX**, **RUNE** und **CPY**. Speichert ein Spiel an einem ungewöhnlichen Ort, füge seinen Ordner unter **Einstellungen > Ordner** hinzu.
 
 <div align="center">
-<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Einstellungen - Ordner" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/folders-panel-800.webp 800w, ../assets/shot/folders-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/folders-panel.png" width="720" height="529" alt="Einstellungen - Ordner" loading="lazy" decoding="async"></picture><br>
 <sub>Die Ordner, die AW Next selbst prüft, und die, die du hinzufügst: die Spielstände eines Spiels oder eine ganze Bibliothek</sub>
 </div>
 
@@ -80,13 +81,18 @@ Vier Fälle werden gesondert behandelt:
 - **Goldberg SocialClub**: die Rockstar-Variante mit eigenem Schalter. Sie listet auch GTA IV Complete Edition von Razor1911, das keine Erfolge speichert; Game Health bietet an, es auf GBE Fork umzustellen.
 - **anadius (EA)**: Erfolge aus anadius' EA-Emulator werden ohne Einrichtung gelesen und den Steam-Erfolgen des Spiels zugeordnet. Ein Spiel, das nicht mehr auf Steam verkauft wird, wird nicht gefunden.
 - **RUNE Ubisoft Connect**: wird ohne Ordner gefunden und folgt dem Schalter **RUNE (Uplay R2)**.
-- **Uplay R2**: Ubisoft-Spiele mit dem Goldberg-Uplay-Loader. Ihre Werkzeuge liegen unter **Einstellungen → Ubisoft / Uplay R1/R2**; siehe [Uplay-R2-Einrichtung](uplay-r2.md).
+- **Uplay R2**: Ubisoft-Spiele mit dem Goldberg-Uplay-Loader. Ihre Werkzeuge liegen unter **Einstellungen > Ubisoft / Uplay R1/R2**; siehe [Uplay-R2-Einrichtung](uplay-r2.md).
 
 Zeigt eines dieser Spiele keine Erfolge, nennt sein **Game-Health**-Bereich das fehlende Teil. Siehe [Game Health](game-health.md) und [Goldberg-/GBE-Einrichtung](emulator-setup.md).
 
 ## Konsolen-Emulatoren {#console-emulators}
 
-Diese Schalter liegen unter **Einstellungen → Konsolen und Ports**, im Bereich **Emulatoren**.
+Diese Schalter liegen unter **Einstellungen > Konsolen und Ports**, im Bereich **Emulatoren**. Jede Zeile nennt, wie viele Spiele sie gefunden hat.
+
+<div align="center">
+<picture><source srcset="../assets/shot/consoles-ports-panel-800.webp 800w, ../assets/shot/consoles-ports-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/consoles-ports-panel.png" width="720" height="529" alt="Einstellungen, Konsolen und Ports: die Schalter für RPCS3, shadPS4, KytyPS5 und Xenia, jeder mit der Zahl der gefundenen Spiele" loading="lazy" decoding="async"></picture><br>
+<sub>Schalte die Emulatoren ein, die du nutzt; jede Zeile zählt die Spiele, die sie gefunden hat</sub>
+</div>
 
 | Emulator | Konsole | Trophäen-/Erfolgsdatei |
 |---|---|---|
@@ -95,22 +101,22 @@ Diese Schalter liegen unter **Einstellungen → Konsolen und Ports**, im Bereich
 | **KytyPS5** | PlayStation 5 | `_Trophies` neben dem Emulator |
 | **Xenia** | Xbox 360 | Die `.gpd`-Dateien des Profils |
 
-Erfolge werden live angezeigt. AW Next folgt den Einstellungen jedes Emulators, wenn er seine Daten verschiebt (eine umgeleitete RPCS3-Platte, Xenias `storage_root`, die Spielordner des KytyPS5-Launchers); ein verschobener Datenordner lässt sich also auch direkt unter **Einstellungen → Ordner** hinzufügen. Bei KytyPS5 zählt nur der Benutzer, unter dem das Spiel läuft.
+Erfolge werden live angezeigt. AW Next folgt den Einstellungen jedes Emulators, wenn er seine Daten verschiebt (eine umgeleitete RPCS3-Platte, Xenias `storage_root`, die Spielordner des KytyPS5-Launchers); ein verschobener Datenordner lässt sich also auch direkt unter **Einstellungen > Ordner** hinzufügen. Bei KytyPS5 zählt nur der Benutzer, unter dem das Spiel läuft.
 
 Während RPCS3 läuft, öffnet das Tastenkürzel des [Overlays](overlay.md) das laufende Spiel.
 
 ## RetroAchievements {#retroachievements}
 
-Spiele auf einem Emulator, der an RetroAchievements meldet, kommen aus deinem Konto. Schalte **RetroAchievements** unter **Einstellungen → Konsolen und Ports** ein und gib dann unter **Einstellungen → Konten** deinen Benutzernamen und den **Web-API-Schlüssel** von retroachievements.org/settings ein.
+Spiele auf einem Emulator, der an RetroAchievements meldet, kommen aus deinem Konto. Schalte **RetroAchievements** unter **Einstellungen > Konsolen und Ports** ein und gib dann unter **Einstellungen > Konten** deinen Benutzernamen und den **Web-API-Schlüssel** von retroachievements.org/settings ein.
 
 <div align="center">
-<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Einstellungen, Quellen: der Schalter RetroAchievements über den Kontokarten" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/retroachievements-panel-800.webp 800w, ../assets/shot/retroachievements-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/retroachievements-panel.png" width="720" height="529" alt="Einstellungen, Quellen: der Schalter RetroAchievements über den Kontokarten" loading="lazy" decoding="async"></picture><br>
 <sub>Die Kontokarte von RetroAchievements</sub>
 </div>
 
 Jedes Spiel, das du gespielt hast, kommt von selbst, mit Freischaltdaten, Punkten und Seltenheit. Neue Erfolge erscheinen innerhalb von Sekunden, solange ein Emulator wie RetroArch, DuckStation, PCSX2, PPSSPP oder Dolphin läuft, sonst innerhalb weniger Minuten.
 
-Lass RetroAchievements im Emulator eingeschaltet, denn er schickt deine Erfolge. Um nur das Popup von AW Next zu sehen, blende das des Emulators aus: in RetroArch unter **Settings → Achievements → Visibility → Unlock Notifications**. RetroBat schreibt `retroarch.cfg` bei jedem Start neu; schließe also RetroBat und füge diese Zeile in `RetroBat\emulationstation\.emulationstation\es_settings.cfg` ein:
+Lass RetroAchievements im Emulator eingeschaltet, denn er schickt deine Erfolge. Um nur das Popup von AW Next zu sehen, blende das des Emulators aus: in RetroArch unter **Settings > Achievements > Visibility > Unlock Notifications**. RetroBat schreibt `retroarch.cfg` bei jedem Start neu; schließe also RetroBat und füge diese Zeile in `RetroBat\emulationstation\.emulationstation\es_settings.cfg` ein:
 
 ```xml
 <string name="global.retroarch.cheevos_visibility_unlock" value="false" />
@@ -120,15 +126,15 @@ Nutze `cheevos_visibility_mastery` genauso für das Meisterschafts-Popup.
 
 ## Neu kompilierte Ports und weitere Quellen {#recompiled-ports-and-other-sources}
 
-Die meisten findet die **Intelligente Suche** in deinen Spielebibliotheken, oft schon vor dem ersten Erfolg. Sonst füge ihren Ordner unter **Einstellungen → Ordner** hinzu.
+Die meisten findet die **Intelligente Suche** in deinen Spielebibliotheken, oft schon vor dem ersten Erfolg. Sonst füge ihren Ordner unter **Einstellungen > Ordner** hinzu.
 
 | Quelle | Schalter | Was sie abdeckt |
 |---|---|---|
 | **Für PC neu kompilierte Xbox-360-Spiele** | **Xbox 360 Recomp** | ReXGlue-Ports und ähnliche, etwa Sonic Unleashed, Blue Dragon, Lost Odyssey, Fable II oder Forza Motorsport 4 (über achtzig werden erkannt). Die Liste kommt aus den Dateien des Spiels, die Seltenheit von Exophase. |
-| **Xbox-360-Konsolenprofil** | **Xenia** | Das Profil einer modifizierten Xbox 360 (RGH oder JTAG) mit Aurora. Schalte unter **Einstellungen → Konsolen und Ports → Von einer Xbox 360 importieren** den FTP-Server von Aurora ein, gib die IP-Adresse der Konsole ein, klicke auf **Profile suchen** und dann auf **Erfolge importieren** (Auroras Standard-FTP-Anmeldung ist xboxftp / xboxftp). Das Profil wird in den Ordner von AW Next kopiert, auf die Konsole wird nichts geschrieben. Importiere nach dem Spielen erneut, um die neuen Erfolge zu bekommen. Ein von Hand kopiertes Profil geht auch: die Datei mit der Profil-ID als Namen in `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, deren Ordner du unter **Einstellungen → Ordner** hinzufügst. |
+| **Xbox-360-Konsolenprofil** | **Xenia** | Das Profil einer modifizierten Xbox 360 (RGH oder JTAG) mit Aurora. Schalte unter **Einstellungen > Konsolen und Ports > Von einer Xbox 360 importieren** den FTP-Server von Aurora ein, gib die IP-Adresse der Konsole ein, klicke auf **Profile suchen** und dann auf **Erfolge importieren** (Auroras Standard-FTP-Anmeldung ist xboxftp / xboxftp). Das Profil wird in den Ordner von AW Next kopiert, auf die Konsole wird nichts geschrieben. Importiere nach dem Spielen erneut, um die neuen Erfolge zu bekommen. Ein von Hand kopiertes Profil geht auch: die Datei mit der Profil-ID als Namen in `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, deren Ordner du unter **Einstellungen > Ordner** hinzufügst. |
 | **Auf PC portierte PS4-Spiele** | **PS4 Recomp** | Bloodborne, die Uncharted-Sammlung, God of War III Remastered, MediEvil, Ratchet & Clank (ReCasted), Crash Team Racing Nitro-Fueled und viele andere, auch von Quiver Launcher installierte Ports. Die Trophäenliste kommt aus dem Dump des Originalspiels, auf den der Port zeigt. |
 | **Auf PC portierte PS3-Spiele** | **PS3 Recomp** | Ports mit ps3recomp und RACiT sowie RecompLauncher-Ports wie Vajra (*Asura's Wrath*). Die Trophäenliste kommt aus deiner eigenen Kopie des Spiels (Ordner `PS3_GAME` oder entschlüsselte `.iso`). |
-| **Auf PC portierte PS5-Spiele** | **PS5 Recomp** | AnyPS5- und AnyKyty-Ports wie Astro's Playroom (PlayroomNative) und Astro Bot (AstroHybrid). Sie schreiben ihre Erfolge in einen Ordner `_trophy` neben dem Ordner `app0` des Spiels, und die Trophäenliste kommt aus dem Spiel selbst. Die **Intelligente Suche** findet diese Ports, oder du fügst den Ordner des Ports unter **Einstellungen → Ordner** hinzu. Demon's Souls PC speichert derzeit keine Trophäen und erscheint deshalb nicht. |
+| **Auf PC portierte PS5-Spiele** | **PS5 Recomp** | AnyPS5- und AnyKyty-Ports wie Astro's Playroom (PlayroomNative) und Astro Bot (AstroHybrid). Sie schreiben ihre Erfolge in einen Ordner `_trophy` neben dem Ordner `app0` des Spiels, und die Trophäenliste kommt aus dem Spiel selbst. Die **Intelligente Suche** findet diese Ports, oder du fügst den Ordner des Ports unter **Einstellungen > Ordner** hinzu. Demon's Souls PC speichert derzeit keine Trophäen und erscheint deshalb nicht. |
 | **Dead Space 2 MarkerPatch, Alice: Madness Returns MadnessPatch** | **Spiel-Fixes und Ports**, **MadnessPatch** | Eine Steam-Kopie mit dem Mod wird von selbst gefunden. Solange `AchievementSupport` des Mods aus ist, wird nichts gelesen. |
 | **PC-Ports** | **PC Ports** | *Link's Awakening DX HD* (LADXHD Updated) und neu kompilierte Ports wie *Twilight Princess* (Dusklight), *Super Mario 64* (Ghostship), *Diddy Kong Racing* (DKR-R), *Super Mario Bros. Remastered*, *Super Mario Sunshine* (SMS Launcher), *Super Mario All-Stars*, *Road Rash 64 Recompiled*, *F-Zero X* (G-Diffuser) und *Pikmin* 1 und 2 (Open Nectar). Ghostship, Super Mario All-Stars, G-Diffuser und Open Nectar speichern neben dem Spiel: Füge ihren Ordner hinzu oder lass die Intelligente Suche sie finden. |
 | **Games for Windows LIVE** | **XLiveLessNess** (unter Quelle) | XLiveLessNess-Installationen, DLC eingeschlossen. |
@@ -142,15 +148,13 @@ AW Next braucht für Erfolgslisten weder einen Steam-Web-API-Schlüssel noch ein
 
 Ein vom Entwickler zurückgezogener Erfolg zählt nur, wenn du ihn erhalten hast, wie bei Steam. DLC-Erfolge zeigen den Namen ihres DLCs unter dem Titel.
 
-Ein Spiel-Update kann Erfolge hinzufügen, ohne es anzukündigen, deshalb prüft sich eine gespeicherte Liste alle 3 Tage neu. Um sofort zu prüfen, nutze **Einstellungen → Erweitert → Erfolgslisten erneut prüfen**. **Automatische Aktualisierungen der Erfolgsdaten** an derselben Stelle schaltet die automatische Prüfung ab; die Schaltfläche funktioniert weiterhin.
+Ein Spiel-Update kann Erfolge hinzufügen, ohne es anzukündigen, deshalb prüft sich eine gespeicherte Liste alle 3 Tage neu. Um sofort zu prüfen, nutze **Einstellungen > Erweitert > Erfolgslisten erneut prüfen**. **Automatische Aktualisierungen der Erfolgsdaten** an derselben Stelle schaltet die automatische Prüfung ab; die Schaltfläche funktioniert weiterhin.
 
 ## Quellen, die du nicht siehst {#sources-you-do-not-see}
 
-Im Modus **Einfach** blendet **Einstellungen → Quelle** einige selten genutzte Zeilen aus (GreenLuma, LumaPlay, die Emulatoren von Nemirtingas, Goldberg SocialClub), solange kein Spiel deiner Bibliothek von ihnen stammt. Sie kehren zurück, sobald sie gebraucht werden, und **Erweitert** zeigt immer alle.
+Im Modus **Einfach** blendet **Einstellungen > Quelle** einige selten genutzte Zeilen aus (GreenLuma, LumaPlay, die Emulatoren von Nemirtingas, Goldberg SocialClub), solange kein Spiel deiner Bibliothek von ihnen stammt. Sie kehren zurück, sobald sie gebraucht werden, und **Erweitert** zeigt immer alle.
 
 ---
-
-**Weiter:** [Benachrichtigungen](notifications.md), um festzulegen, wie Erfolge angezeigt werden.
 
 *Einrichtung je nach Quelle: [Goldberg / GBE](emulator-setup.md) · [Uplay R2](uplay-r2.md) · [Game Health](game-health.md)*
 

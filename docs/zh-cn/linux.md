@@ -12,7 +12,7 @@ Linux 版本是 **测试版**：已在 GNOME、KDE Plasma 和测试游戏上验�
 ## 安装 {#install}
 
 1. 从[最新版本](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest)下载 `Achievement.Watcher.<version>.AppImage`。
-2. 把它放到你自己的文件夹中，例如 `~/Applications`，并赋予执行权限：在文件管理器中选择 **属性 → 允许作为程序执行文件**，或在终端中运行：
+2. 把它放到你自己的文件夹中，例如 `~/Applications`，并赋予执行权限：在文件管理器中选择 **属性 > 允许作为程序执行文件**，或在终端中运行：
 
    ```bash
    chmod +x Achievement.Watcher.*.AppImage
@@ -22,7 +22,7 @@ Linux 版本是 **测试版**：已在 GNOME、KDE Plasma 和测试游戏上验�
 
 如果无法启动，请安装 FUSE 2：Ubuntu 24.04 及以后是 `libfuse2t64`，较旧的 Ubuntu 和 Debian 是 `libfuse2`，Fedora 是 `fuse-libs`，Arch 是 `fuse2`。
 
-AW Next 会把自己加入应用程序菜单。**设置 → 常规 → 随系统启动** 会在每次登录时把它启动到托盘中。你的数据位于 `~/.config/Achievement Watcher Next`。
+AW Next 会把自己加入应用程序菜单。**设置 > 常规 > 随系统启动** 会在每次登录时把它启动到托盘中。你的数据位于 `~/.config/Achievement Watcher Next`。
 
 ## 更新 {#updates}
 
@@ -36,7 +36,7 @@ AppImage 会在询问你之后，从与 Windows 版相同的发布版本自动�
 
 - **Wayland**：AW Next 会通过 XWayland 重启一次，让弹窗和叠加层保持在游戏上方。没有 XWayland 时 (Hyprland 上的 `xwayland.enabled = false`) 它仍能工作，但桌面会把弹窗当作普通窗口放置，而且弹窗显示期间会抢走游戏的键盘。
 - **托盘**：KDE 和 COSMIC 直接显示图标。GNOME 需要 AppIndicator 扩展 (Ubuntu 默认开启)。Hyprland 需要带托盘的状态栏，例如 Waybar 的 `tray` 模块。
-- **通知** 使用桌面自己的通知。除非开启 **设置 → 通知 → 高优先级通知**，否则“请勿打扰”会隐藏它们。在 Hyprland 上请运行 mako、dunst 或 SwayNC 等通知守护程序；mako 需要在配置中设置 `layer=overlay` 才能显示在全屏游戏上方。AW Next 自己的弹窗无论如何都会显示在游戏上方。
+- **通知** 使用桌面自己的通知。除非开启 **设置 > 通知 > 高优先级通知**，否则“请勿打扰”会隐藏它们。在 Hyprland 上请运行 mako、dunst 或 SwayNC 等通知守护程序；mako 需要在配置中设置 `layer=overlay` 才能显示在全屏游戏上方。AW Next 自己的弹窗无论如何都会显示在游戏上方。
 - 仅限 Windows 的选项会在设置中注明。
 
 ## 截图和剪辑 {#screenshots-and-clips}
@@ -59,9 +59,9 @@ flatpak permission-remove screenshot screenshot
 
 它会打开或关闭正在运行的 AW Next 的叠加层，并且在更新后继续有效。
 
-- **GNOME：** **设置 → 键盘 → 查看及自定义快捷键 → 自定义快捷键 → 添加快捷键**。
-- **KDE Plasma 6：** **系统设置 → 键盘 → 快捷键 → 新增 → 命令或脚本**。
-- **KDE Plasma 5：** **系统设置 → 快捷键 → 自定义快捷键 → 编辑 → 新建 → 全局快捷键 → 命令/URL**。
+- **GNOME：** **设置 > 键盘 > 查看及自定义快捷键 > 自定义快捷键 > 添加快捷键**。
+- **KDE Plasma 6：** **系统设置 > 键盘 > 快捷键 > 新增 > 命令或脚本**。
+- **KDE Plasma 5：** **系统设置 > 快捷键 > 自定义快捷键 > 编辑 > 新建 > 全局快捷键 > 命令/URL**。
 - **Hyprland** 0.55 及以后，在 `~/.config/hypr/hyprland.lua` 中：
 
   ```lua
@@ -70,7 +70,7 @@ flatpak permission-remove screenshot screenshot
 
   在较旧的 `hyprland.conf` 中写成：
   `bind = CTRL SHIFT, K, exec, /home/you/.local/bin/achievement-watcher --toggle-overlay`。
-- **COSMIC：** **设置 → 输入设备 → 键盘 → 键盘快捷键 → 自定义快捷键 → 添加快捷键**。
+- **COSMIC：** **设置 > 输入设备 > 键盘 > 键盘快捷键 > 自定义快捷键 > 添加快捷键**。
 
 在 Hyprland 上，这条窗口规则可以让游戏保持全屏，叠加层显示在上方：
 
@@ -86,7 +86,7 @@ AW Next 使用桌面的密钥环 (GNOME Keyring 或 KDE Wallet) 加密你的登�
 
 ## 游戏和启动器 {#games-and-launchers}
 
-- **Steam**：无论来自发行版、Flathub 还是 Snap 都能找到，同时找到其他磁盘上的库和每个游戏的 Proton 前缀。只有开启 **设置 → 通知 → Steam 客户端游戏** 后，AW Next 才会为 Steam 游戏显示自己的弹窗。
+- **Steam**：无论来自发行版、Flathub 还是 Snap 都能找到，同时找到其他磁盘上的库和每个游戏的 Proton 前缀。只有开启 **设置 > 通知 > Steam 客户端游戏** 后，AW Next 才会为 Steam 游戏显示自己的弹窗。
 - **Lutris** 和 **Bottles**：它们的游戏会连同前缀一起列出。
 - **Heroic**：通过 Heroic 安装的 Epic 游戏算作 Epic 游戏。
 - **纯 Wine**：`~/.wine` 前缀以及你添加的任何前缀文件夹。
@@ -108,10 +108,6 @@ Steam Deck 支持 **尚未在真机上验证**。它应当做到：
 ## 报告问题 {#reporting-a-problem}
 
 请附上发行版、桌面环境 (GNOME 或 KDE，Wayland 或 X11)、游戏的运行方式 (Steam 加 Proton、Lutris、Heroic、Bottles、Wine) 以及 `~/.config/Achievement Watcher Next/logs` 中的文件。
-
----
-
-**下一步：**[故障排除](troubleshooting.md)，处理检测、进度、通知和游戏时长问题。
 
 <div align="center">
 

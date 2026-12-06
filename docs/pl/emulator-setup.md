@@ -9,7 +9,7 @@ Goldberg i GBE Fork to emulatory Steam: zastępują Steam i zapisują każde osi
 
 ## Jak dostawać powiadomienia o osiągnięciach z Goldberg lub GBE Fork? {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. Dodaj grę lub jej bibliotekę w **Ustawienia → Foldery** albo uruchom **Inteligentne wyszukiwanie**.
+1. Dodaj grę lub jej bibliotekę w **Ustawienia > Foldery** albo uruchom **Inteligentne wyszukiwanie**.
 2. Jeśli gra zostaje na 0%, kliknij ją prawym przyciskiem i wybierz **Diagnozuj emulator** albo otwórz jej panel [Game Health](game-health.md).
 3. Przeczytaj raport, a potem użyj **Zastosuj poprawkę emulatora…**, jeśli proponuje naprawę.
 4. Uruchom grę, odblokuj osiągnięcie i w razie potrzeby odśwież AW Next.
@@ -50,7 +50,7 @@ Gry na Unreal Engine, których pliki Steam są w `Engine\Binaries\ThirdParty\Ste
 
 ### Ustawienia poprawki {#settings-for-the-fix}
 
-**Ustawienia → Steam / GBE Fork** (tryb Zaawansowany) zbiera opcje. Wszystkie są domyślnie wyłączone.
+**Ustawienia > Steam / GBE Fork** (tryb Zaawansowany) zbiera opcje. Wszystkie są domyślnie wyłączone.
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Ustawienia - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Jeśli gra została dopasowana do złej gry Steam, kliknij ją prawym przyciskie
 
 ## Częste problemy {#common-problems}
 
-**Gry nie ma.** Uruchom grę raz, aby emulator utworzył zapis, albo dodaj folder zawierający grę (nie cały dysk). Potem uruchom **Generuj konfiguracje** w **Ustawienia → Foldery**.
+**Gry nie ma.** Uruchom grę raz, aby emulator utworzył zapis, albo dodaj folder zawierający grę (nie cały dysk). Potem uruchom **Generuj konfiguracje** w **Ustawienia > Foldery**.
 
 **Wszystkie osiągnięcia zostają zablokowane.** Sprawdź po kolei:
 
@@ -92,10 +92,6 @@ Jeśli gra została dopasowana do złej gry Steam, kliknij ją prawym przyciskie
 **AW Next widzi osiągnięcie, ale gra nie pokazuje własnego okienka.** Schemat gry jest niepełny: sprawdź, czy `steam_settings\achievements.json` używa tych samych nazw co plik zapisu.
 
 Niektóre gry w ogóle nie używają osiągnięć Steam, nawet jeśli są sprzedawane na Steam, i nie da się ich tak śledzić. Formaty plików i zasady wykrywania są w [technicznym opisie Goldberg/GBE](../goldberg-gbe.md).
-
----
-
-**Dalej:** [Konfiguracja Uplay, R1 i R2](uplay-r2.md), to samo dla gier Ubisoft, które nie ładują `steam_api.dll`.
 
 <div align="center">
 

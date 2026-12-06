@@ -1,8 +1,8 @@
 # Notification presets
 
 A **preset** is the look of the popup that appears over the game: its layout, colours, motion, and
-how it shows a rare unlock or a 100% completion. Pick one in **Settings → Notification → Preset**
-(the grid button beside it shows them all as pictures), make your own in **Settings → Notification
+how it shows a rare unlock or a 100% completion. Pick one in **Settings > Notification > Preset**
+(the grid button beside it shows them all as pictures), make your own in **Settings > Notification
 presets**, or import one somebody shared.
 
 > [!NOTE]
@@ -31,11 +31,11 @@ All presets have the same width, so switching never moves the popup sideways.
 | State | What it looks like |
 | --- | --- |
 | **Normal** | The preset's own colour. |
-| **Rare** | Gold at 5% or less, silver up to 10%, bronze up to 15% (change the limits in **Settings → General → Rarity thresholds**), with the unlock rate printed on the card. |
+| **Rare** | Gold at 5% or less, silver up to 10%, bronze up to 15% (change the limits in **Settings > General > Rarity thresholds**), with the unlock rate printed on the card. |
 | **100% completion** | A brighter look with a double edge. |
 | **Progress** | A progress bar with a `current/max - %` label. |
 
-Each console can have its own preset and sound in **Settings → Notification → Emulators and recomp**.
+Each console can have its own preset and sound in **Settings > Notification > Emulators and recomp**.
 A preset plays the sound chosen in the Notification tab unless it brings its own (see
 [Share a preset](#share-a-preset)). **Opacity** in the Notification tab sets how see-through the popup
 is.
@@ -50,11 +50,15 @@ is.
 
 ## Design your own
 
-The designer is the **Settings → Notification presets** tab. Everything is set with ordinary
-controls: no code or file to edit. Nothing is saved until you press **Create preset**.
+The designer is the **Settings > Notification presets** tab. Everything is set with ordinary
+controls: no code or file to edit.
+
+1. Pick a starting point, or press **Surprise me**.
+2. Change the controls while you watch the live preview.
+3. Press **Create preset**. Nothing is saved before that.
 
 <div align="center">
-<picture><source srcset="assets/shot/notification-preset-panel-800.webp 800w, assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notification-preset-panel.png" width="720" height="530" alt="Notification presets"></picture><br>
+<picture><source srcset="assets/shot/notification-preset-panel-800.webp 800w, assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notification-preset-panel.png" width="720" height="529" alt="Notification presets"></picture><br>
 <sub>Start from a complete design, then shape it under a live preview of the real popup, which stays on screen while the controls scroll</sub>
 </div>
 
@@ -112,8 +116,15 @@ presets are kept in `%APPDATA%\Achievement Watcher Next\presets\Users Presets` a
 ### The layout editor
 
 **Editor**, under the preview, opens the design full screen: the card in the middle, its layers on the
-left, the settings of what you select on the right. Drag to move, pull a corner to resize, use the
-round handle to turn. **?** lists every shortcut and replays the short tour.
+left, the settings of what you select on the right.
+
+<div align="center">
+<picture><source srcset="assets/shot/preset-editor-800.webp 800w, assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/preset-editor.png" width="800" height="492" alt="The layout editor: the tools to add elements along the top, the layers on the left, the card in the middle with the state and backdrop choices under it, and the settings on the right" loading="lazy" decoding="async"></picture><br>
+<sub>The layout editor: layers on the left, the card in the middle, settings on the right</sub>
+</div>
+
+- Drag to move, pull a corner to resize, use the round handle to turn.
+- **?** lists every shortcut and replays the short tour.
 
 | | What it does |
 | --- | --- |
@@ -132,7 +143,7 @@ that comes with the app: **background**, **text colour**, **accent**, **border**
 when an update improves that preset, your version improves with it.
 
 <div align="center">
-<picture><source srcset="assets/shot/preset-customize-panel-800.webp 800w, assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/preset-customize-panel.png" width="720" height="530" alt="Customizing the AW Next preset with a font file and a logo, previewed live" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/preset-customize-panel-800.webp 800w, assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/preset-customize-panel.png" width="720" height="529" alt="Customizing the AW Next preset with a font file and a logo, previewed live" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next with a font file of its own and a logo in the top-right corner: only ticked sections change</sub>
 </div>
 
@@ -208,11 +219,6 @@ sounds/           optional audio, added to your sound list on import
 Importing never changes the sound you selected and never overwrites one of yours: a different file
 with the same name arrives as `name (2)`. The `author` field is filled only if you put your name in
 the preset yourself.
-
----
-
-**Next:** [Overlay](overlay.md) - the in-game achievement list, which is separate from these
-popups.
 
 <div align="center">
 

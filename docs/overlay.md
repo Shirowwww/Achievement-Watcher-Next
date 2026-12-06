@@ -4,7 +4,7 @@ The overlay shows the achievement list of the game you are playing, over the gam
 descriptions, lock state, unlock dates and progress. Drag it by its header; it stays on top.
 
 <div align="center">
-<picture><source srcset="assets/shot/overlay.webp 569w" sizes="(max-width: 700px) 100vw, 360px"><img src="screenshot/overlay.png" width="360" height="633" alt="In-game overlay achievement list"></picture><br>
+<picture><source srcset="assets/shot/overlay.webp 570w" sizes="(max-width: 700px) 100vw, 360px"><img src="screenshot/overlay.png" width="360" height="632" alt="In-game overlay achievement list"></picture><br>
 <sub>Status, rarity and date columns, with search and filters</sub>
 </div>
 
@@ -29,7 +29,7 @@ close yourself.
 - One row per achievement with its state (`Unlocked` or `Locked`), the unlock date, and a progress
   bar for counter achievements.
 - A rarity badge (`★ 12.3%`) when the unlock rate is known, in gold, silver or bronze for rare ones.
-  **Settings → General → Rarity badges** changes how they are graded.
+  **Settings > General > Rarity badges** changes how they are graded.
 - Pinned achievements first. The small pin on a locked row pins or unpins it; the pin goes away once
   the achievement unlocks.
 - Under **Unlocked**, buttons for the screenshot and the clip taken at that unlock, when there is one.
@@ -40,7 +40,7 @@ A hidden achievement you have not unlocked keeps its description masked: *Hidden
 Click it, or press **A** on a controller, to reveal that one. Search skips masked descriptions.
 
 <div align="center">
-<picture><source srcset="assets/shot/overlay-hidden-800.webp 800w, assets/shot/overlay-hidden.webp 1162w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/overlay-hidden.png" width="560" height="482" alt="The overlay list twice: hidden descriptions masked, then one revealed" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="assets/shot/overlay-hidden-800.webp 800w, assets/shot/overlay-hidden.webp 1164w" sizes="(max-width: 700px) 100vw, 560px"><img src="screenshot/overlay-hidden.png" width="560" height="481" alt="The overlay list twice: hidden descriptions masked, then one revealed" loading="lazy" decoding="async"></picture><br>
 <sub>Before and after a click on "We've all been there before...": only that description is revealed</sub>
 </div>
 
@@ -53,7 +53,7 @@ Click it, or press **A** on a controller, to reveal that one. Search skips maske
 
 ## Controller (gamepad)
 
-Turn on **Control the in-game overlay with a controller** in **Settings → Controller**. Then
+Turn on **Control the in-game overlay with a controller** in **Settings > Controller**. Then
 **Back + Start + LB** opens or closes the overlay, **LB + X** lets you move around it, and holding
 **LB + RB** moves it with the left stick and scrolls with the right. Every shortcut can be changed.
 The [controller guide](controller.md) has the details.
@@ -81,10 +81,6 @@ work with the keyboard too.
 - The overlay uses the app's language.
 - After the first open it stays ready in the background for 5 minutes, so it reopens almost at once.
 - Achievement text is only displayed, never run.
-
----
-
-**Next:** [Controller guide](controller.md) - drive the overlay and the app with a gamepad.
 
 <div align="center">
 

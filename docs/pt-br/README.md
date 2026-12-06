@@ -43,7 +43,7 @@ Leia em ordem ou vá direto ao que precisa. Cada página termina com um link par
 | [Comparação](comparison.md) | Como o AW Next difere do Achievement Watcher 2.x e do Achievements |
 | [Galerias da comunidade](community-galleries.md) | Presets e temas de outras pessoas, e compartilhar os seus |
 
-Com o app aberto, **Configurações → Ajuda** é a referência mais rápida: ela usa o seu atalho, o seu controle e as suas configurações de notificação. **Configurações → Novidades** mostra as mudanças de cada versão.
+Com o app aberto, **Configurações > Ajuda** é a referência mais rápida: ela usa o seu atalho, o seu controle e as suas configurações de notificação. **Configurações > Novidades** mostra as mudanças de cada versão.
 
 ## Referência para desenvolvedores {#developer-reference}
 
@@ -83,7 +83,7 @@ Tudo o que o AW Next grava fica em **`%APPDATA%\Achievement Watcher Next`** (`~/
 | Saves do GBE Fork (gravados pelo emulador) | `%APPDATA%\GSE Saves` |
 | Saves do Goldberg clássico (idem) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**Configurações → Avançado → Limpar caches** esvazia as duas linhas “pode ser baixado de novo” e nada mais. Copie as outras pastas antes de reinstalar.
+**Configurações > Avançado > Limpar caches** esvazia as duas linhas “pode ser baixado de novo” e nada mais. Copie as outras pastas antes de reinstalar.
 
 ### O que sai deste PC {#what-leaves-this-pc}
 

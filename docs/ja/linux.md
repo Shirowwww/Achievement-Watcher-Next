@@ -12,7 +12,7 @@ Linux 版は **ベータ** です。GNOME と KDE Plasma、テスト用のゲー
 ## インストール {#install}
 
 1. [最新リリース](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest)から `Achievement.Watcher.<version>.AppImage` をダウンロードします。
-2. `~/Applications` などの自分のフォルダーに置き、実行可能にします。ファイルマネージャーなら **プロパティ → プログラムとして実行可能** を選ぶか、ターミナルで次を実行します。
+2. `~/Applications` などの自分のフォルダーに置き、実行可能にします。ファイルマネージャーなら **プロパティ > プログラムとして実行可能** を選ぶか、ターミナルで次を実行します。
 
    ```bash
    chmod +x Achievement.Watcher.*.AppImage
@@ -22,7 +22,7 @@ Linux 版は **ベータ** です。GNOME と KDE Plasma、テスト用のゲー
 
 起動しない場合は FUSE 2 をインストールします: Ubuntu 24.04 以降は `libfuse2t64`、それより古い Ubuntu と Debian は `libfuse2`、Fedora は `fuse-libs`、Arch は `fuse2` です。
 
-AW Next はアプリケーションメニューに自分を追加します。**設定 → 一般 → 起動時に開始** で、ログインのたびにトレイで起動します。データは `~/.config/Achievement Watcher Next` にあります。
+AW Next はアプリケーションメニューに自分を追加します。**設定 > 一般 > 起動時に開始** で、ログインのたびにトレイで起動します。データは `~/.config/Achievement Watcher Next` にあります。
 
 ## アップデート {#updates}
 
@@ -36,7 +36,7 @@ GNOME と KDE Plasma (Wayland と X11)、Hyprland と COSMIC で確認してい�
 
 - **Wayland**: ポップアップとオーバーレイをゲームの上に保つため、AW Next は XWayland 経由で一度だけ再起動します。XWayland がなくても (Hyprland で `xwayland.enabled = false`) 動作しますが、デスクトップはポップアップを普通のウィンドウとして配置し、表示中はポップアップがゲームからキーボードを奪います。
 - **トレイ**: KDE と COSMIC はアイコンをそのまま表示します。GNOME には AppIndicator 拡張機能が必要です (Ubuntu では既定でオン)。Hyprland には Waybar の `tray` モジュールなど、トレイ付きのバーが必要です。
-- **通知** はデスクトップのものを使います。**設定 → 通知 → 優先度の高い通知** がオンでなければ、応答不可モードで隠れます。Hyprland では mako、dunst、SwayNC などの通知デーモンを動かしてください。mako をフルスクリーンのゲームの上に表示するには、設定に `layer=overlay` が必要です。AW Next 自身のポップアップはどの場合もゲームの上に表示されます。
+- **通知** はデスクトップのものを使います。**設定 > 通知 > 優先度の高い通知** がオンでなければ、応答不可モードで隠れます。Hyprland では mako、dunst、SwayNC などの通知デーモンを動かしてください。mako をフルスクリーンのゲームの上に表示するには、設定に `layer=overlay` が必要です。AW Next 自身のポップアップはどの場合もゲームの上に表示されます。
 - Windows だけのオプションは設定でその旨が表示されます。
 
 ## スクリーンショットとクリップ {#screenshots-and-clips}
@@ -59,9 +59,9 @@ flatpak permission-remove screenshot screenshot
 
 実行中の AW Next のオーバーレイを開閉し、アップデート後も動き続けます。
 
-- **GNOME:** **設定 → キーボード → ショートカットの表示とカスタマイズ → カスタムショートカット → ショートカットを追加**。
-- **KDE Plasma 6:** **システム設定 → キーボード → ショートカット → 新規追加 → コマンドまたはスクリプト**。
-- **KDE Plasma 5:** **システム設定 → ショートカット → カスタムショートカット → 編集 → 新規 → グローバルショートカット → コマンド/URL**。
+- **GNOME:** **設定 > キーボード > ショートカットの表示とカスタマイズ > カスタムショートカット > ショートカットを追加**。
+- **KDE Plasma 6:** **システム設定 > キーボード > ショートカット > 新規追加 > コマンドまたはスクリプト**。
+- **KDE Plasma 5:** **システム設定 > ショートカット > カスタムショートカット > 編集 > 新規 > グローバルショートカット > コマンド/URL**。
 - **Hyprland** 0.55 以降は `~/.config/hypr/hyprland.lua` に書きます。
 
   ```lua
@@ -70,7 +70,7 @@ flatpak permission-remove screenshot screenshot
 
   古い `hyprland.conf` では次の行です:
   `bind = CTRL SHIFT, K, exec, /home/you/.local/bin/achievement-watcher --toggle-overlay`.
-- **COSMIC:** **設定 → 入力デバイス → キーボード → キーボードショートカット → カスタムショートカット → ショートカットを追加**。
+- **COSMIC:** **設定 > 入力デバイス > キーボード > キーボードショートカット > カスタムショートカット > ショートカットを追加**。
 
 Hyprland では、このウィンドウルールでゲームをフルスクリーンのまま、その上にオーバーレイを表示できます。
 
@@ -86,7 +86,7 @@ AW Next はサインイン情報をデスクトップのキーリング (GNOME K
 
 ## ゲームとランチャー {#games-and-launchers}
 
-- **Steam**: ディストリビューション、Flathub、Snap のどれから入れても、ほかのディスクのライブラリと各ゲームの Proton プレフィックスとともに見つかります。Steam のゲームに AW Next 自身のポップアップを出すのは、**設定 → 通知 → Steam クライアントのゲーム** がオンのときだけです。
+- **Steam**: ディストリビューション、Flathub、Snap のどれから入れても、ほかのディスクのライブラリと各ゲームの Proton プレフィックスとともに見つかります。Steam のゲームに AW Next 自身のポップアップを出すのは、**設定 > 通知 > Steam クライアントのゲーム** がオンのときだけです。
 - **Lutris** と **Bottles**: それぞれのゲームがプレフィックスとともに一覧に出ます。
 - **Heroic**: Heroic でインストールした Epic のゲームは Epic のゲームとして扱います。
 - **素の Wine**: `~/.wine` プレフィックスと、追加した任意のプレフィックスフォルダー。
@@ -108,10 +108,6 @@ Steam Deck 対応は **まだ実機の Deck で確認していません**。想�
 ## 問題の報告 {#reporting-a-problem}
 
 ディストリビューション、デスクトップ (GNOME か KDE、Wayland か X11)、ゲームの起動方法 (Proton の Steam、Lutris、Heroic、Bottles、Wine)、`~/.config/Achievement Watcher Next/logs` のファイルを添えてください。
-
----
-
-**次へ:** [トラブルシューティング](troubleshooting.md)。検出、進捗、通知、プレイ時間の問題を扱います。
 
 <div align="center">
 

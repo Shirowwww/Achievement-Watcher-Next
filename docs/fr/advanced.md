@@ -5,7 +5,7 @@ description: "Les outils de maintenance de Paramètres, Avancé : vidage des cac
 
 # Outils avancés
 
-Ces outils se trouvent dans **Paramètres → Avancé** ou dans le menu du clic droit sur un jeu. L'onglet
+Ces outils se trouvent dans **Paramètres > Avancé** ou dans le menu du clic droit sur un jeu. L'onglet
 Avancé n'apparaît qu'en mode **Avancé** : changez le réglage **Interface** en haut des Paramètres si
 vous ne le voyez pas. Revenir en arrière ne fait rien perdre.
 
@@ -24,7 +24,7 @@ vous ne le voyez pas. Revenir en arrière ne fait rien perdre.
 | **Mises à jour automatiques des données de succès** | Activé par défaut. Ne le coupez que si vous entretenez vous-même les fichiers `steam_cache`. |
 
 D'autres réglages ont quitté cet onglet : **Désactiver l'accélération matérielle** et **Jeux
-retirés** sont dans **Paramètres → Général**, et **Compte Steam principal** est dans **Paramètres →
+retirés** sont dans **Paramètres > Général**, et **Compte Steam principal** est dans **Paramètres >
 Comptes**. Les réglages de réparation des émulateurs ont leurs propres onglets, **Steam / GBE Fork**
 et **Ubisoft / Uplay R1/R2** (mode Avancé).
 
@@ -50,7 +50,7 @@ voir [Dépannage](troubleshooting.md#open-logs-and-local-data).
 **Exporter le profil…** enregistre vos réglages, vos choix de bibliothèque, presets, thèmes,
 jaquettes, fonds, points de restauration GBE et temps de jeu dans un seul fichier `.awbackup`, pour
 une réinstallation ou un nouveau PC. Les connexions ne sont jamais enregistrées : reconnectez-vous
-ensuite dans **Paramètres → Comptes**. **Restaurer le profil…** vérifie tout le fichier, puis
+ensuite dans **Paramètres > Comptes**. **Restaurer le profil…** vérifie tout le fichier, puis
 l'applique au démarrage suivant. Si la restauration échoue, tout est remis comme avant.
 
 ## Réinitialiser les succès d'un jeu {#reset-a-games-achievements}
@@ -95,29 +95,29 @@ sauvegardes SmartSteamEmu et SKIDROW, utilisez **Réinitialiser les succès…**
 | Entrée | Ce qui se passe | Comment l'annuler |
 |---|---|---|
 | **Masquer de l'affichage** | Le jeu quitte les vues de la bibliothèque et les stats, mais reste suivi et notifie toujours. | Dans le menu Collections, ouvrez **Masqués**, faites un clic droit sur le jeu et choisissez **Réafficher**. |
-| **Retirer d'AW Next** | Le scan l'ignore. Prévu pour les outils et dossiers qui ne sont pas des jeux. | **Paramètres → Général → Jeux retirés**, tout en bas. |
+| **Retirer d'AW Next** | Le scan l'ignore. Prévu pour les outils et dossiers qui ne sont pas des jeux. | **Paramètres > Général > Jeux retirés**, tout en bas. |
 | **Effacer les infos du jeu…** | Efface tout ce qu'AW Next garde sur le jeu : sauvegardes de succès (copiées d'abord), temps de jeu, cache, réglages propres au jeu et réglages d'émulateur écrits par AW Next. | Rien à annuler : le scan suivant le retrouve comme un nouveau jeu. |
 
 ## Renommer un jeu {#renaming-a-game}
 
-**Réglages du jeu → Renommer…** dans le menu du clic droit change le nom sous lequel un jeu
+**Réglages du jeu > Renommer…** dans le menu du clic droit change le nom sous lequel un jeu
 s'affiche, y compris dans les notifications et les dossiers des captures et des clips. La recherche
-trouve toujours le nom d'origine. **Rétablir le nom d'origine** revient en arrière. **Réglages du jeu
-→ Trier comme…** change seulement l'endroit où le jeu se range, par exemple « The Witcher 3 » à W.
+trouve toujours le nom d'origine. **Rétablir le nom d'origine** revient en arrière.
+**Réglages du jeu > Trier comme…** change seulement l'endroit où le jeu se range, par exemple « The Witcher 3 » à W.
 
-**Paramètres → Général → Titres des jeux dans ma langue**, activé par défaut, affiche les jeux Steam
+**Paramètres > Général > Titres des jeux dans ma langue**, activé par défaut, affiche les jeux Steam
 sous leur titre dans votre langue des succès. Un nom que vous avez choisi l'emporte toujours.
 
 ## Modifier le temps de jeu d'un jeu {#editing-a-games-playtime}
 
-**Succès et temps de jeu → Modifier le temps de jeu…** dans le menu du clic droit remplace le temps de
+**Succès et temps de jeu > Modifier le temps de jeu…** dans le menu du clic droit remplace le temps de
 jeu total d'un jeu. Tapez des heures (`12.5`) ou des heures et minutes (`12h30` ou `12:30`). Les
 sessions suivantes s'y ajoutent. Un jeu que vous possédez sur Steam ne descend jamais sous le temps de
 jeu que Steam indique.
 
 ## Une autre langue des succès pour un jeu {#a-different-achievement-language-for-one-game}
 
-**Réglages du jeu → Langue des succès** dans le menu du clic droit affiche les succès et notifications
+**Réglages du jeu > Langue des succès** dans le menu du clic droit affiche les succès et notifications
 d'un jeu dans une autre langue. **Comme l'application** revient au choix général.
 
 ## Ajouter un jeu à la main {#add-a-game-manually}
@@ -171,10 +171,6 @@ d'origine du jeu après une réparation qui les a remplacés.
 > [!WARNING]
 > Les réparations font des copies de sécurité, mais elles modifient quand même des fichiers du jeu.
 > Ne les utilisez qu'avec des jeux que vous possédez.
-
----
-
-**Suite :** [FAQ](faq.md) - des réponses courtes aux questions les plus fréquentes.
 
 <div align="center">
 

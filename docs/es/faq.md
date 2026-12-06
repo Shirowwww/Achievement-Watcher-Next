@@ -10,7 +10,7 @@ Respuestas cortas a las preguntas habituales, cada una con un enlace a la guía 
 ## Para empezar {#getting-set-up}
 
 ### ¿Necesito una clave de Steam Web API o una cuenta? {#do-i-need-a-steam-web-api-key-or-an-account}
-No. Las listas de logros salen de fuentes públicas sin clave. Tus logros de Steam se leen de los archivos de Steam en este PC, así que un perfil privado funciona con todos los juegos jugados aquí. Las cuentas son opcionales: **Ajustes → Cuentas** conecta Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games o RetroAchievements para añadir lo que este PC no ve, como los juegos jugados en otro sitio. Las sesiones se guardan cifradas en este PC. Consulta [Cuentas conectadas](sources.md#connected-accounts).
+No. Las listas de logros salen de fuentes públicas sin clave. Tus logros de Steam se leen de los archivos de Steam en este PC, así que un perfil privado funciona con todos los juegos jugados aquí. Las cuentas son opcionales: **Ajustes > Cuentas** conecta Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games o RetroAchievements para añadir lo que este PC no ve, como los juegos jugados en otro sitio. Las sesiones se guardan cifradas en este PC. Consulta [Cuentas conectadas](sources.md#connected-accounts).
 
 ### ¿En qué sistemas funciona? {#which-platforms-does-it-run-on}
 Windows 10 y 11, y Linux (x64). No hace falta instalar nada más.
@@ -19,10 +19,10 @@ Windows 10 y 11, y Linux (x64). No hace falta instalar nada más.
 En Linux, sí, como beta: un AppImage nativo para GNOME y KDE Plasma, con Wayland o X11. Encuentra los juegos que se ejecutan con Steam y Proton, Wine, Lutris, Heroic o Bottles, y se actualiza solo. En Steam Deck la compatibilidad es reciente y no se ha comprobado en un Deck real. Consulta [Linux y Steam Deck](linux.md).
 
 ### ¿Es compatible con RetroAchievements? {#does-it-support-retroachievements}
-Sí. Activa **RetroAchievements** en **Ajustes → Consolas y ports** y luego escribe tu nombre de usuario y tu clave Web API en **Ajustes → Cuentas**. Tus juegos llegan solos, y los logros nuevos se anuncian mientras el emulador está abierto. Consulta [RetroAchievements](sources.md#retroachievements).
+Sí. Activa **RetroAchievements** en **Ajustes > Consolas y ports** y luego escribe tu nombre de usuario y tu clave Web API en **Ajustes > Cuentas**. Tus juegos llegan solos, y los logros nuevos se anuncian mientras el emulador está abierto. Consulta [RetroAchievements](sources.md#retroachievements).
 
 ### ¿Muestra los trofeos de PlayStation? {#does-it-show-playstation-trophies}
-Sí. Conecta tu cuenta de PlayStation en **Ajustes → Cuentas** (inicias sesión en la página de Sony) y llegan tus juegos y trofeos, con el porcentaje de Sony para cada trofeo. La sesión dura semanas y se renueva sola. Una PS3 o PS4 con jailbreak también se puede leer por FTP desde la misma pestaña. Consulta [Cuentas conectadas](sources.md#connected-accounts).
+Sí. Conecta tu cuenta de PlayStation en **Ajustes > Cuentas** (inicias sesión en la página de Sony) y llegan tus juegos y trofeos, con el porcentaje de Sony para cada trofeo. La sesión dura semanas y se renueva sola. Una PS3 o PS4 con jailbreak también se puede leer por FTP desde la misma pestaña. Consulta [Cuentas conectadas](sources.md#connected-accounts).
 
 ### ¿Funciona sin conexión? {#does-it-work-offline}
 Sí, para los juegos locales y todo lo que ya se vio. Los nombres, descripciones e imágenes se descargan una vez y se guardan en `%APPDATA%\Achievement Watcher Next\steam_cache` (`~/.config/Achievement Watcher Next/steam_cache` en Linux).
@@ -31,15 +31,15 @@ Sí, para los juegos locales y todo lo que ya se vio. Los nombres, descripciones
 No. Simple oculta controles y no desactiva nada. Al volver a Avanzado reaparece cada control con su valor. Consulta [Primeros pasos](getting-started.md#simple-and-advanced).
 
 ### ¿Puede mostrar juegos que tengo pero nunca instalé, o logros de otro PC? {#can-it-show-games-i-own-but-never-installed-or-unlocks-from-another-pc}
-Sí. Pon la fuente Steam en **En propiedad** y conecta tu cuenta de Steam; después activa **Añadir los juegos que posees** o **Añadir los juegos compartidos contigo a través de Familia de Steam** en **Ajustes → Cuentas**. Los dos vienen desactivados porque una biblioteca grande alarga mucho el primer análisis. Un juego sin nada en este PC se lee entonces desde tu perfil de Steam, cuyos detalles de juego deben ser públicos. Consulta [Cuentas conectadas](sources.md#connected-accounts).
+Sí. Pon la fuente Steam en **En propiedad** y conecta tu cuenta de Steam; después activa **Añadir los juegos que posees** o **Añadir los juegos compartidos contigo a través de Familia de Steam** en **Ajustes > Cuentas**. Los dos vienen desactivados porque una biblioteca grande alarga mucho el primer análisis. Un juego sin nada en este PC se lee entonces desde tu perfil de Steam, cuyos detalles de juego deben ser públicos. Consulta [Cuentas conectadas](sources.md#connected-accounts).
 
 ## La biblioteca {#the-library}
 
 ### Falta un juego {#a-game-is-missing}
-Comprueba que su fuente está activada en **Ajustes → Fuente** (o **Consolas y ports**), ejecuta la **Búsqueda inteligente** en **Ajustes → Carpetas** y desactiva **Mostrar solo los juegos instalados**. La lista completa está en [Solución de problemas](troubleshooting.md#a-game-is-missing).
+Comprueba que su fuente está activada en **Ajustes > Fuente** (o **Consolas y ports**), ejecuta la **Búsqueda inteligente** en **Ajustes > Carpetas** y desactiva **Mostrar solo los juegos instalados**. La lista completa está en [Solución de problemas](troubleshooting.md#a-game-is-missing).
 
 ### Un juego muestra «Sin logros» {#a-game-shows-no-achievements}
-El juego no tiene logros. Se queda en la biblioteca, se cuenta su tiempo de juego y no entra en las estadísticas de compleción. El ajuste **Etiqueta «Sin logros»** en **Ajustes → Apariencia → Recuadros de la biblioteca** escribe esas palabras en su recuadro o lo deja vacío.
+El juego no tiene logros. Se queda en la biblioteca, se cuenta su tiempo de juego y no entra en las estadísticas de compleción. El ajuste **Etiqueta «Sin logros»** en **Ajustes > Apariencia > Recuadros de la biblioteca** escribe esas palabras en su recuadro o lo deja vacío.
 
 ### Un juego muestra 0 % aunque he desbloqueado logros {#a-game-shows-0-although-i-have-unlocked-achievements}
 AW Next encuentra la lista de logros pero ningún archivo de desbloqueos. Abre el panel [Game Health](game-health.md) del juego: nombra la pieza que falta y ofrece las reparaciones que sirven.
@@ -51,13 +51,13 @@ AW Next cuenta su tiempo de juego, pero nada en este PC registra todavía sus lo
 Las versiones antiguas tomaban por juegos los instaladores y herramientas de los repacks. AW Next ahora los omite. Oculta o quita una vez las entradas antiguas; no vuelven.
 
 ### Un juego añadido a Steam con LuaTools o SteamTools no muestra logros {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Ábrelo desde Steam y desbloquea algo: Steam registra el logro y AW Next lo lee sea cual sea el ajuste de Steam en **Ajustes → Fuente**. Los juegos de GreenLuma solo se leen con los juegos de Steam activados.
+Ábrelo desde Steam y desbloquea algo: Steam registra el logro y AW Next lo lee sea cual sea el ajuste de Steam en **Ajustes > Fuente**. Los juegos de GreenLuma solo se leen con los juegos de Steam activados.
 
 ### ¿Por qué aparece el mismo juego dos veces? {#why-does-the-same-game-appear-twice}
-Lo encontraron dos fuentes. **Combinar duplicados** en **Ajustes → General** los junta. Si una entrada es una carpeta de partidas antigua, quítala (los juegos quitados aparecen al final de **Ajustes → General**).
+Lo encontraron dos fuentes. **Combinar duplicados** en **Ajustes > General** los junta. Si una entrada es una carpeta de partidas antigua, quítala (los juegos quitados aparecen al final de **Ajustes > General**).
 
 ### Una actualización del juego añadió logros que no veo {#a-game-update-added-achievements-and-i-do-not-see-them}
-Una lista se vuelve a comprobar cada 3 días. Para comprobarla ahora, usa **Ajustes → Avanzado → Revisar de nuevo las listas de logros**.
+Una lista se vuelve a comprobar cada 3 días. Para comprobarla ahora, usa **Ajustes > Avanzado > Revisar de nuevo las listas de logros**.
 
 ### Un juego se asoció a la versión de Steam equivocada {#a-game-was-matched-to-the-wrong-steam-release}
 Haz clic derecho en él y elige **Definir el AppID manualmente…**. Consulta [Fijar a mano el AppID de un juego](advanced.md#set-a-games-appid-by-hand).
@@ -77,7 +77,7 @@ Es el modo No molestar de Windows. Activa **Notificaciones prioritarias** y acep
 Sí. Vienen diez presets, la pestaña **Presets de notificación** crea los tuyos y cualquier preset se exporta a un único archivo `.awpreset`. Consulta [Presets de notificación](presets.md).
 
 ### ¿Puedo mostrar mis logros en directo? {#can-i-put-unlocks-on-my-stream}
-Sí, con una fuente de navegador en OBS. La dirección está en **Ajustes → Capturas → Fuente de navegador de OBS**. Consulta [Mostrar los logros en directo (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Sí, con una fuente de navegador en OBS. La dirección está en **Ajustes > Capturas > Fuente de navegador de OBS**. Consulta [Mostrar los logros en directo (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### ¿El overlay es lo mismo que la ventana emergente? {#is-the-overlay-the-same-thing-as-the-popup}
 No. La ventana anuncia un logro. El **overlay** es la lista completa de logros que abres con `Ctrl+Shift+K` mientras un juego está abierto. Consulta la [guía del overlay](overlay.md).
@@ -105,10 +105,10 @@ AW Next cifra tus inicios de sesión con el depósito de claves de tu escritorio
 Todo está en `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Watcher Next` en Linux), y actualizar lo conserva. El primer inicio importa además una carpeta antigua de Achievement Watcher sin modificarla. Las actualizaciones solo descargan lo que cambió. Consulta [Actualizaciones y datos existentes](getting-started.md#updates-and-existing-data).
 
 ### ¿Puedo tener una corrección antes de la próxima versión? {#can-i-get-a-fix-before-the-next-release}
-Sí, con una versión nightly, publicada en la página de versiones de GitHub y en el canal #nightly de Discord. Las nightlies son más recientes pero están menos probadas. Elige **Ajustes → General → Canal de actualizaciones → Nightly** y vuelve a **Estable** cuando quieras. Consulta [Versiones nightly](getting-started.md#nightly-builds).
+Sí, con una versión nightly, publicada en la página de versiones de GitHub y en el canal #nightly de Discord. Las nightlies son más recientes pero están menos probadas. Elige **Ajustes > General > Canal de actualizaciones > Nightly** y vuelve a **Estable** cuando quieras. Consulta [Versiones nightly](getting-started.md#nightly-builds).
 
 ### ¿Cómo paso a un PC nuevo o hago copia de mi configuración? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
-**Ajustes → Avanzado → Copia de seguridad del perfil → Exportar perfil…** guarda tus ajustes, elecciones de biblioteca, presets, temas, portadas y tiempo de juego en un único archivo `.awbackup`. En el PC nuevo, elige **Restaurar perfil…**; se aplica en el siguiente inicio. Los inicios de sesión no se guardan, así que vuelve a conectar tus cuentas. Consulta [Copia de seguridad del perfil](advanced.md#profile-backup).
+**Ajustes > Avanzado > Copia de seguridad del perfil > Exportar perfil…** guarda tus ajustes, elecciones de biblioteca, presets, temas, portadas y tiempo de juego en un único archivo `.awbackup`. En el PC nuevo, elige **Restaurar perfil…**; se aplica en el siguiente inicio. Los inicios de sesión no se guardan, así que vuelve a conectar tus cuentas. Consulta [Copia de seguridad del perfil](advanced.md#profile-backup).
 
 ### ¿Hay una versión portable? {#is-there-a-portable-version}
 Sí. El ZIP portable guarda la aplicación y sus datos en una sola carpeta. Cuando sale una versión nueva, abre la página de la versión en lugar de instalarla; extrae el archivo nuevo sobre la carpeta antigua y tus datos se quedan.

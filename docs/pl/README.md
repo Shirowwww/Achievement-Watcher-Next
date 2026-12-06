@@ -43,7 +43,7 @@ Czytaj po kolei albo przejdź do tego, czego potrzebujesz. Każda strona kończy
 | [Porównanie](comparison.md) | Czym AW Next różni się od Achievement Watcher 2.x i Achievements |
 | [Galerie społeczności](community-galleries.md) | Presety i motywy innych osób oraz udostępnianie własnych |
 
-Gdy aplikacja jest otwarta, **Ustawienia → Pomoc** jest najszybszym źródłem wiedzy: używa twojego skrótu, kontrolera i ustawień powiadomień. **Ustawienia → Co nowego** pokazuje zmiany każdej wersji.
+Gdy aplikacja jest otwarta, **Ustawienia > Pomoc** jest najszybszym źródłem wiedzy: używa twojego skrótu, kontrolera i ustawień powiadomień. **Ustawienia > Co nowego** pokazuje zmiany każdej wersji.
 
 ## Dla programistów {#developer-reference}
 
@@ -83,7 +83,7 @@ Wszystko, co zapisuje AW Next, jest w **`%APPDATA%\Achievement Watcher Next`** (
 | Zapisy GBE Fork (zapisywane przez emulator) | `%APPDATA%\GSE Saves` |
 | Zapisy klasycznego Goldberga (tak samo) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**Ustawienia → Zaawansowane → Wyczyść pamięci podręczne** opróżnia dwa wiersze „do ponownego pobrania” i nic więcej. Pozostałe foldery skopiuj przed ponowną instalacją.
+**Ustawienia > Zaawansowane > Wyczyść pamięci podręczne** opróżnia dwa wiersze „do ponownego pobrania” i nic więcej. Pozostałe foldery skopiuj przed ponowną instalacją.
 
 ### Co opuszcza ten komputer {#what-leaves-this-pc}
 

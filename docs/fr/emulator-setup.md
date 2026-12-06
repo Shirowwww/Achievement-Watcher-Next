@@ -9,7 +9,7 @@ Goldberg et GBE Fork sont des émulateurs Steam : ils remplacent Steam et écriv
 
 ## Comment avoir les notifications de succès avec Goldberg ou GBE Fork ? {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. Ajoutez le jeu ou sa bibliothèque dans **Paramètres → Dossiers**, ou lancez la **Recherche auto**.
+1. Ajoutez le jeu ou sa bibliothèque dans **Paramètres > Dossiers**, ou lancez la **Recherche auto**.
 2. Si le jeu reste à 0 %, faites un clic droit dessus et choisissez **Diagnostiquer l'émulateur**, ou ouvrez son panneau [Game Health](game-health.md).
 3. Lisez le rapport, puis utilisez **Appliquer le fix émulateur** s'il propose une réparation.
 4. Lancez le jeu, débloquez un succès et actualisez AW Next si besoin.
@@ -50,7 +50,7 @@ Les jeux Unreal Engine, dont les fichiers Steam sont sous `Engine\Binaries\Third
 
 ### Réglages du fix {#settings-for-the-fix}
 
-**Paramètres → Steam / GBE Fork** (mode Avancé) regroupe les options. Toutes sont désactivées par défaut.
+**Paramètres > Steam / GBE Fork** (mode Avancé) regroupe les options. Toutes sont désactivées par défaut.
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Paramètres - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Si un jeu a été associé au mauvais jeu Steam, faites un clic droit dessus et 
 
 ## Problèmes courants {#common-problems}
 
-**Le jeu n'apparaît pas.** Lancez le jeu une fois pour que l'émulateur crée sa sauvegarde, ou ajoutez le dossier qui contient le jeu (pas un disque entier). Puis lancez **Générer les configs** dans **Paramètres → Dossiers**.
+**Le jeu n'apparaît pas.** Lancez le jeu une fois pour que l'émulateur crée sa sauvegarde, ou ajoutez le dossier qui contient le jeu (pas un disque entier). Puis lancez **Générer les configs** dans **Paramètres > Dossiers**.
 
 **Tous les succès restent verrouillés.** Vérifiez dans cet ordre :
 
@@ -92,10 +92,6 @@ Si un jeu a été associé au mauvais jeu Steam, faites un clic droit dessus et 
 **AW Next voit le succès mais pas la popup du jeu lui-même.** Le schéma du jeu est incomplet : vérifiez que `steam_settings\achievements.json` utilise les mêmes noms que le fichier de sauvegarde.
 
 Certains jeux n'utilisent pas du tout les succès Steam, même vendus sur Steam, et ne peuvent pas être suivis ainsi. Les formats de fichiers et les règles de détection sont dans la [référence technique Goldberg/GBE](../goldberg-gbe.md).
-
----
-
-**Suite :** [Configuration Uplay, R1 et R2](uplay-r2.md), la même chose pour les jeux Ubisoft qui ne chargent pas `steam_api.dll`.
 
 <div align="center">
 

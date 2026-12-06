@@ -213,15 +213,16 @@
       links[a.getAttribute('href').slice(1)] = a;
     });
     var current = null;
+    function mark(link) {
+      if (!link || link === current) return;
+      if (current) current.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'true');
+      current = link;
+    }
     var observer = new IntersectionObserver(
       function (changes) {
         changes.forEach(function (change) {
-          if (!change.isIntersecting) return;
-          var link = links[change.target.id];
-          if (!link || link === current) return;
-          if (current) current.removeAttribute('aria-current');
-          link.setAttribute('aria-current', 'true');
-          current = link;
+          if (change.isIntersecting) mark(links[change.target.id]);
         });
       },
       { rootMargin: '-72px 0px -70% 0px' }
@@ -229,6 +230,111 @@
     headings.forEach(function (heading) {
       if (links[heading.id]) observer.observe(heading);
     });
+
+    // A short last section never reaches the band above, so the bottom of the page marks it.
+    var railLinks = rail.querySelectorAll('a[href^="#"]:not(.aw-toc-top)');
+    var last = railLinks[railLinks.length - 1];
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) mark(last);
+      },
+      { passive: true }
+    );
+  }
+
+  // --- the contents line ---------------------------------------------------------------------------
+
+  /*
+    One unbroken line runs beside each contents list and bends smoothly where a sub-section steps in.
+    It is cut into one piece per link, so the piece of the section being read can take the accent.
+  */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var BEND = 9;
+
+  function linePieces(spans) {
+    var d = [];
+    spans.forEach(function (s, i) {
+      var prev = spans[i - 1];
+      var next = spans[i + 1];
+      var p = '';
+      if (prev) {
+        var xm = (prev.x + s.x) / 2;
+        p += 'M' + xm + ' ' + s.top + 'C' + (prev.x + 3 * s.x) / 4 + ' ' + (s.top + BEND / 4) + ' ' + s.x + ' ' + (s.top + BEND / 2) + ' ' + s.x + ' ' + (s.top + BEND);
+      } else {
+        p += 'M' + s.x + ' ' + s.top;
+      }
+      if (next) {
+        p += 'L' + s.x + ' ' + (s.bottom - BEND);
+        p += 'C' + s.x + ' ' + (s.bottom - BEND / 2) + ' ' + (3 * s.x + next.x) / 4 + ' ' + (s.bottom - BEND / 4) + ' ' + (s.x + next.x) / 2 + ' ' + s.bottom;
+      } else {
+        p += 'L' + s.x + ' ' + s.bottom;
+      }
+      d.push(p);
+    });
+    return d;
+  }
+
+  function drawLine(list) {
+    var links = list.querySelectorAll('li > a');
+    if (!links.length) return;
+    var svg = list.querySelector('svg.aw-toc-line');
+    if (!svg) {
+      svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'aw-toc-line');
+      svg.setAttribute('aria-hidden', 'true');
+      list.insertBefore(svg, list.firstChild);
+    }
+    var box = list.getBoundingClientRect();
+    if (!box.height) return;
+    var rects = Array.prototype.map.call(links, function (a) {
+      return a.getBoundingClientRect();
+    });
+    // Each piece runs to the middle of the gap before the next link, so the pieces always meet.
+    var spans = rects.map(function (r, i) {
+      var prev = rects[i - 1];
+      var next = rects[i + 1];
+      return {
+        x: r.left - box.left + 1,
+        top: (prev ? (prev.bottom + r.top) / 2 : r.top) - box.top,
+        bottom: (next ? (r.bottom + next.top) / 2 : r.bottom) - box.top,
+      };
+    });
+    svg.setAttribute('width', Math.ceil(box.width));
+    svg.setAttribute('height', Math.ceil(box.height));
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    linePieces(spans).forEach(function (d, i) {
+      var path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', d);
+      if (links[i].getAttribute('aria-current') === 'true') path.setAttribute('class', 'is-current');
+      svg.appendChild(path);
+    });
+    list.classList.add('has-line');
+  }
+
+  function setupTocLine() {
+    var lists = document.querySelectorAll('.aw-toc ul, .aw-toc-inline ul');
+    if (!lists.length) return;
+    function drawAll() {
+      Array.prototype.forEach.call(lists, drawLine);
+    }
+    drawAll();
+    window.addEventListener('resize', drawAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+    Array.prototype.forEach.call(document.querySelectorAll('.aw-toc-inline'), function (details) {
+      details.addEventListener('toggle', drawAll);
+    });
+    // The mark on the section being read moves the accent to its piece of the line.
+    if ('MutationObserver' in window) {
+      Array.prototype.forEach.call(lists, function (list) {
+        new MutationObserver(function () {
+          var paths = list.querySelectorAll('svg.aw-toc-line path');
+          Array.prototype.forEach.call(list.querySelectorAll('li > a'), function (a, i) {
+            if (paths[i]) paths[i].setAttribute('class', a.getAttribute('aria-current') === 'true' ? 'is-current' : '');
+          });
+        }).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+      });
+    }
   }
 
   // --- tables and code that scroll sideways ------------------------------------------------------
@@ -534,6 +640,7 @@
   setupSearch();
   setupAlerts();
   setupHeadings();
+  setupTocLine();
   setupScrollers();
   setupZoom();
 })();

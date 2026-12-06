@@ -5,7 +5,7 @@ description: "As ferramentas de manutenção em Configurações, Avançado: limp
 
 # Ferramentas avançadas
 
-Essas ferramentas ficam em **Configurações → Avançado** ou no menu do clique direito de um jogo. A aba
+Essas ferramentas ficam em **Configurações > Avançado** ou no menu do clique direito de um jogo. A aba
 Avançado só aparece no modo **Avançado**: troque o controle **Interface** no topo das Configurações se
 não a vir. Voltar não faz perder nada.
 
@@ -24,7 +24,7 @@ não a vir. Voltar não faz perder nada.
 | **Atualizações automáticas de dados de conquistas** | Ligado por padrão. Desligue só se você mesmo cuida dos arquivos `steam_cache`. |
 
 Outras configurações saíram desta aba: **Desativar a aceleração por hardware** e **Jogos removidos**
-estão em **Configurações → Geral**, e **Conta Steam principal** está em **Configurações → Contas**. Os
+estão em **Configurações > Geral**, e **Conta Steam principal** está em **Configurações > Contas**. Os
 reparos de emulador têm abas próprias, **Steam / GBE Fork** e **Ubisoft / Uplay R1/R2** (modo
 Avançado).
 
@@ -49,7 +49,7 @@ ocultos. Anexe-o a um relato de bug; veja
 
 **Exportar perfil…** salva suas configurações, escolhas da biblioteca, presets, temas, capas, fundos,
 pontos de restauração do GBE e tempo de jogo em um arquivo `.awbackup`, para uma reinstalação ou um PC
-novo. Logins nunca são salvos: entre de novo em **Configurações → Contas** depois. **Restaurar
+novo. Logins nunca são salvos: entre de novo em **Configurações > Contas** depois. **Restaurar
 perfil…** confere o arquivo inteiro e o aplica na próxima inicialização. Se a restauração falhar, tudo
 volta como estava.
 
@@ -94,28 +94,28 @@ de SmartSteamEmu e SKIDROW, use **Redefinir as conquistas…**.
 | Item | O que acontece | Como desfazer |
 |---|---|---|
 | **Ocultar da exibição** | O jogo sai das visualizações da biblioteca e das estatísticas, mas continua acompanhado e notificando. | No menu Coleções, abra **Ocultos**, clique com o botão direito no jogo e escolha **Exibir novamente**. |
-| **Remover do AW Next** | A varredura o ignora. Feito para ferramentas e pastas que não são jogos. | **Configurações → Geral → Jogos removidos**, no fim. |
+| **Remover do AW Next** | A varredura o ignora. Feito para ferramentas e pastas que não são jogos. | **Configurações > Geral > Jogos removidos**, no fim. |
 | **Limpar os dados deste jogo…** | Apaga tudo o que o AW Next guarda do jogo: saves de conquistas (copiados antes), tempo de jogo, cache, configurações do jogo e as configurações de emulador que o AW Next escreveu. | Nada a desfazer: a próxima varredura o encontra como jogo novo. |
 
 ## Renomear um jogo {#renaming-a-game}
 
-**Configurações do jogo → Renomear…** no menu do clique direito muda o nome com que um jogo aparece,
+**Configurações do jogo > Renomear…** no menu do clique direito muda o nome com que um jogo aparece,
 inclusive nas notificações e nas pastas de capturas e clipes. A busca ainda encontra o nome original.
-**Restaurar o nome original** volta atrás. **Configurações do jogo → Ordenar como…** muda só a posição
+**Restaurar o nome original** volta atrás. **Configurações do jogo > Ordenar como…** muda só a posição
 na ordenação, por exemplo "The Witcher 3" na letra W.
 
-**Configurações → Geral → Títulos dos jogos no meu idioma**, ligado por padrão, mostra os jogos Steam
+**Configurações > Geral > Títulos dos jogos no meu idioma**, ligado por padrão, mostra os jogos Steam
 com o título no seu idioma de conquistas. Um nome que você definiu sempre vence.
 
 ## Editar o tempo de jogo {#editing-a-games-playtime}
 
-**Conquistas e tempo de jogo → Editar tempo de jogo…** no menu do clique direito substitui o tempo
+**Conquistas e tempo de jogo > Editar tempo de jogo…** no menu do clique direito substitui o tempo
 total de um jogo. Digite horas (`12.5`) ou horas e minutos (`12h30` ou `12:30`). As sessões seguintes
 são somadas. Um jogo que você tem no Steam nunca fica abaixo do tempo informado pelo Steam.
 
 ## Outro idioma de conquistas para um jogo {#a-different-achievement-language-for-one-game}
 
-**Configurações do jogo → Idioma das conquistas** no menu do clique direito mostra as conquistas e
+**Configurações do jogo > Idioma das conquistas** no menu do clique direito mostra as conquistas e
 notificações de um jogo em outro idioma. **Igual ao aplicativo** volta à escolha geral.
 
 ## Adicionar um jogo manualmente {#add-a-game-manually}
@@ -168,10 +168,6 @@ originais do jogo depois de um reparo que os substituiu.
 
 > [!WARNING]
 > Os reparos fazem backups, mas ainda assim mudam arquivos do jogo. Use só com jogos que você possui.
-
----
-
-**Próximo:** [FAQ](faq.md) - respostas curtas às perguntas mais comuns.
 
 <div align="center">
 

@@ -113,6 +113,41 @@
           {%- endif -%}
         </article>
 
+        {%- comment -%}
+          Previous and next guide, in the reading order of _data/guides.yml. A translated page walks
+          only the guides that have a copy in its language; the English ones walk the whole list.
+        {%- endcomment -%}
+        {%- assign order = '' -%}
+        {%- for group in site.data.guides -%}
+          {%- for item in group.items -%}
+            {%- if lang == 'en' or group.translated != false and item.translated != false -%}
+              {%- assign order = order | append: item.file | append: ',' -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {%- assign order = order | split: ',' -%}
+        {%- assign prev_file = nil -%}{%- assign next_file = nil -%}
+        {%- if stem == 'README' -%}{%- assign next_file = order.first -%}{%- endif -%}
+        {%- for file in order -%}
+          {%- if file == stem -%}
+            {%- unless forloop.first -%}{%- assign prev_index = forloop.index0 | minus: 1 -%}{%- assign prev_file = order[prev_index] -%}{%- endunless -%}
+            {%- unless forloop.last -%}{%- assign next_file = order[forloop.index] -%}{%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+        <nav class="aw-pager" aria-label="{{ ui.pager }}">
+          {%- if prev_file -%}
+          {%- assign prev_label = ui.labels[prev_file] -%}
+          {%- for group in site.data.guides -%}{%- for item in group.items -%}{%- if item.file == prev_file -%}{%- assign prev_label = prev_label | default: item.label -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+          <a class="aw-pager-prev" rel="prev" href="{{ '/' | append: pre | append: prev_file | append: '.html' | relative_url }}"><span class="aw-pager-dir">{{ ui.previous }}</span><span class="aw-pager-name">{{ prev_label }}</span></a>
+          {%- endif -%}
+          <a class="aw-pager-top" href="#top">{{ ui.back_to_top }}</a>
+          {%- if next_file -%}
+          {%- assign next_label = ui.labels[next_file] -%}
+          {%- for group in site.data.guides -%}{%- for item in group.items -%}{%- if item.file == next_file -%}{%- assign next_label = next_label | default: item.label -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+          <a class="aw-pager-next" rel="next" href="{{ '/' | append: pre | append: next_file | append: '.html' | relative_url }}"><span class="aw-pager-dir">{{ ui.next }}</span><span class="aw-pager-name">{{ next_label }}</span></a>
+          {%- endif -%}
+        </nav>
+
         <footer class="aw-foot">
           {% if page.name %}
           {% if page.name == 'changelog.md' %}
@@ -132,6 +167,7 @@
       <nav class="aw-toc" aria-label="{{ ui.on_this_page }}">
         <p class="aw-toc-title">{{ ui.on_this_page }}</p>
         <ul>{{ toc_items }}</ul>
+        <a class="aw-toc-top" href="#top">{{ ui.back_to_top }}</a>
       </nav>
       {%- endif -%}
     </div>

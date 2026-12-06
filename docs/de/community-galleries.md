@@ -12,16 +12,16 @@ Zwei Galerien, dieselben Regeln.
 | [Preset-Galerie](../gallery/) | `.awpreset` | Das Benachrichtigungs-Popup: Layout, Schrift, Farben, Bewegung und Ton |
 | [Design-Galerie](../gallery/themes/) | `.awtheme` | Der Rest der App: Fenster, Titelleiste, Bibliothek, Erfolgslisten, Einstellungen und Overlay |
 
-Um eines zu nutzen, laden Sie die Datei herunter und verwenden **Einstellungen →
-Benachrichtigungs-Presets → Importieren** oder **Einstellungen → Darstellung → Importieren**. Diese
+Um eines zu nutzen, laden Sie die Datei herunter und verwenden **Einstellungen >
+Benachrichtigungs-Presets > Importieren** oder **Einstellungen > Darstellung > Importieren**. Diese
 Seite erklärt, wie Sie Ihr eigenes einschicken.
 
 ## Eines einschicken {#sending-one}
 
 Nichts verlässt Ihren Browser, bevor Sie **Veröffentlichen** drücken.
 
-1. **Exportieren**: **Einstellungen → Benachrichtigungs-Presets → Exportieren** für ein Preset,
-   **Einstellungen → Darstellung → Exportieren** für ein Design. Die Datei trägt schon Namen,
+1. **Exportieren**: **Einstellungen > Benachrichtigungs-Presets > Exportieren** für ein Preset,
+   **Einstellungen > Darstellung > Exportieren** für ein Design. Die Datei trägt schon Namen,
    Beschreibung, Version und Tags.
 2. **Datei wählen** im Einsende-Panel der Galerieseite, oder sie dort ablegen.
 3. **Prüfen, was die Karte sagen wird**: ein **Name**, eine einzeilige **Beschreibung**, **Tags** und
@@ -124,17 +124,13 @@ Einschicken muss warten, versuchen Sie es später. Es gibt nichts zu installiere
 SAN-Designs werden hier nicht gelistet. Leute tauschen `.san`-Dateien direkt untereinander, SAN bietet
 keine Liste, auf die man verweisen könnte, und die Designs gehören denen, die sie gemacht haben.
 
-AW Next kann Ihre eigenen lesen: **Einstellungen → Benachrichtigungs-Presets → SAN-Theme importieren**
+AW Next kann Ihre eigenen lesen: **Einstellungen > Benachrichtigungs-Presets > SAN-Theme importieren**
 liest eine `.san`-Datei, und **Von SAN auf diesem PC importieren** liest die in SAN gespeicherten
 Designs. Das Design wird ein AW-Next-Preset; siehe
 [Presets](presets.md#import-a-theme-from-steam-achievement-notifier). Ist es Ihre eigene Arbeit,
 exportieren Sie dieses Preset und schicken Sie es ein wie jedes andere.
 
 - [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
-
----
-
-**Weiter:** [Benachrichtigungs-Presets](presets.md): was ein Preset ist und wie man eines macht.
 
 <div align="center">
 

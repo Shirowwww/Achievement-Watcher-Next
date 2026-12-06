@@ -9,7 +9,7 @@ Goldberg e GBE Fork são emuladores da Steam: eles substituem a Steam e gravam c
 
 ## Como recebo notificações de conquistas com Goldberg ou GBE Fork? {#how-do-i-get-achievement-notifications-with-goldberg-or-gbe-fork}
 
-1. Adicione o jogo ou a biblioteca dele em **Configurações → Pastas**, ou rode a **Busca inteligente**.
+1. Adicione o jogo ou a biblioteca dele em **Configurações > Pastas**, ou rode a **Busca inteligente**.
 2. Se o jogo ficar em 0%, clique com o botão direito e escolha **Diagnosticar emulador**, ou abra o painel [Game Health](game-health.md) dele.
 3. Leia o relatório e use **Aplicar correção de emulador…** se ele sugerir um reparo.
 4. Abra o jogo, desbloqueie uma conquista e atualize o AW Next se precisar.
@@ -50,7 +50,7 @@ Jogos da Unreal Engine, cujos arquivos da Steam ficam em `Engine\Binaries\ThirdP
 
 ### Configurações da correção {#settings-for-the-fix}
 
-**Configurações → Steam / GBE Fork** (modo Avançado) reúne as opções. Todas vêm desligadas.
+**Configurações > Steam / GBE Fork** (modo Avançado) reúne as opções. Todas vêm desligadas.
 
 <div align="center">
 <picture><source srcset="../assets/shot/steam-gbe-panel-800.webp 800w, ../assets/shot/steam-gbe-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/steam-gbe-panel.png" width="720" height="529" alt="Configurações - Steam / GBE Fork"></picture><br>
@@ -78,7 +78,7 @@ Se um jogo foi associado ao jogo Steam errado, clique com o botão direito e esc
 
 ## Problemas comuns {#common-problems}
 
-**O jogo não aparece.** Abra o jogo uma vez para o emulador criar o save, ou adicione a pasta que contém o jogo (não um disco inteiro). Depois rode **Gerar configurações** em **Configurações → Pastas**.
+**O jogo não aparece.** Abra o jogo uma vez para o emulador criar o save, ou adicione a pasta que contém o jogo (não um disco inteiro). Depois rode **Gerar configurações** em **Configurações > Pastas**.
 
 **Todas as conquistas continuam bloqueadas.** Verifique nesta ordem:
 
@@ -92,10 +92,6 @@ Se um jogo foi associado ao jogo Steam errado, clique com o botão direito e esc
 **O AW Next vê a conquista, mas o jogo não mostra o próprio popup.** O esquema do jogo está incompleto: verifique se `steam_settings\achievements.json` usa os mesmos nomes do arquivo de save.
 
 Alguns jogos não usam conquistas da Steam de jeito nenhum, mesmo vendidos na Steam, e não podem ser acompanhados assim. Formatos de arquivo e regras de detecção estão na [referência técnica do Goldberg/GBE](../goldberg-gbe.md).
-
----
-
-**Próximo:** [Configuração do Uplay, R1 e R2](uplay-r2.md), o mesmo para jogos da Ubisoft que não carregam `steam_api.dll`.
 
 <div align="center">
 

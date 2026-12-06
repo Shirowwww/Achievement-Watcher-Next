@@ -129,6 +129,8 @@ body,
 .markdown-body h1 {
   position: relative;
   isolation: isolate;
+  /* Long compound words (German, Polish) break at a syllable with a hyphen, not mid-letter. */
+  hyphens: auto;
   overflow: hidden;
   margin: 0 0 0.7em;
   padding: clamp(84px, 10vw, 132px) clamp(20px, 3vw, 36px) clamp(20px, 2.6vw, 30px);
@@ -936,11 +938,44 @@ body.aw-guide {
   color: var(--aw-muted);
   line-height: 1.35;
   text-decoration: none;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
 }
 
-.aw-toc .aw-toc-h3 a,
-.aw-toc-inline .aw-toc-h3 a {
-  padding-left: 26px;
+/* A sub-section's stretch of the rail, and its active mark, step in with its text. */
+.aw-toc .aw-toc-h3,
+.aw-toc-inline .aw-toc-h3 {
+  margin-left: 14px;
+}
+
+/* With scripts, one drawn line (guide.js) replaces the per-link borders, so it never breaks. */
+.aw-toc ul.has-line,
+.aw-toc-inline ul.has-line {
+  position: relative;
+}
+
+.has-line > li > a,
+.has-line > li > a[aria-current="true"] {
+  border-left-color: transparent;
+}
+
+.aw-toc-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+
+.aw-toc-line path {
+  stroke: var(--aw-border);
+  stroke-width: 2;
+  stroke-linecap: butt;
+  transition: stroke 0.15s ease-out;
+}
+
+.aw-toc-line path.is-current {
+  stroke: var(--aw-accent);
 }
 
 .aw-toc a:hover,
@@ -1044,6 +1079,110 @@ body.aw-guide {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* Previous and next guide, with the way back to the top between them. */
+.aw-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 12px;
+  max-width: 1000px;
+  margin-top: 56px;
+}
+
+.aw-pager-prev,
+.aw-pager-next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--aw-border);
+  border-radius: var(--aw-radius);
+  color: var(--aw-text);
+  text-decoration: none;
+}
+
+.aw-pager-prev {
+  grid-column: 1;
+}
+
+.aw-pager-next {
+  grid-column: 3;
+  text-align: right;
+}
+
+.aw-pager-prev:hover,
+.aw-pager-next:hover,
+.aw-pager-prev:focus-visible,
+.aw-pager-next:focus-visible {
+  border-color: var(--aw-accent);
+  background: var(--aw-surface);
+}
+
+.aw-pager-prev:hover .aw-pager-name,
+.aw-pager-next:hover .aw-pager-name {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.aw-pager-dir {
+  color: var(--aw-muted);
+  font-size: 0.85rem;
+}
+
+.aw-pager-prev .aw-pager-dir::before {
+  content: "\2190\00a0";
+}
+
+.aw-pager-next .aw-pager-dir::after {
+  content: "\00a0\2192";
+}
+
+.aw-pager-name {
+  color: var(--aw-accent);
+  font-weight: 700;
+}
+
+.aw-pager-top {
+  grid-column: 2;
+  align-self: center;
+  padding: 10px 4px;
+  color: var(--aw-muted);
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.aw-pager-top:hover {
+  color: var(--aw-accent);
+}
+
+.aw-toc-top {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 4px 0;
+  color: var(--aw-muted);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.aw-toc-top:hover {
+  color: var(--aw-accent);
+}
+
+/* The centred links that close each Markdown file serve readers on GitHub; here the pager does that. */
+.markdown-body > div[align="center"]:last-child {
+  display: none;
+}
+
+/* Paragraphs and list items keep a readable line length; tables and screenshots use the full width. */
+.markdown-body > p,
+.markdown-body > ul,
+.markdown-body > ol,
+.markdown-body > blockquote {
+  max-width: 64ch;
 }
 
 .aw-foot {
@@ -1186,6 +1325,26 @@ body.aw-guide {
     font-size: 1.7em;
   }
 
+  .aw-pager {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .aw-pager-prev {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .aw-pager-next {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .aw-pager-top {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
   /* Wide reference tables scroll on their own instead of stretching the page. */
   .markdown-body table {
     display: block;
@@ -1195,7 +1354,10 @@ body.aw-guide {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .aw-guides {
+  .js .aw-guides,
+  .aw-toc a,
+  .aw-toc-inline a,
+  .aw-toc-line path {
     transition: none;
   }
 }

@@ -5,14 +5,14 @@ description: "Popup dell'overlay o notifiche di Windows: modalità di consegna, 
 
 # Notifiche e popup degli obiettivi
 
-AW Next annuncia uno sblocco con una notifica di Windows (toast), un popup sopra il gioco (l'overlay)
-o entrambi. Tutto ciò che segue è in **Impostazioni → Notifiche**, tranne screenshot, clip e sorgente OBS, che sono in **Impostazioni → Catture**.
+AW Next annuncia uno sblocco con una notifica di Windows (toast), un popup sopra il gioco (l'overlay) o entrambi. La modalità predefinita, **Automatico**, sceglie quella giusta per ogni gioco, quindi la maggior parte delle persone non cambia nulla.
 
-Su Linux la notifica è quella del desktop (GNOME o KDE) e l'overlay funziona allo stesso modo. Non
-disturbare e le notifiche prioritarie lì sono spiegati in [Desktop supportati](linux.md#supported-desktops).
+Tutto ciò che segue è in **Impostazioni > Notifiche**, tranne screenshot, clip e sorgente OBS, che sono in **Impostazioni > Catture**.
+
+Su Linux la notifica è quella del desktop (GNOME o KDE) e l'overlay funziona allo stesso modo. Non disturbare e le notifiche prioritarie lì sono spiegati in [Desktop supportati](linux.md#supported-desktops).
 
 <div align="center">
-<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Impostazioni - Notifiche"></picture><br>
+<picture><source srcset="../assets/shot/notifications-panel-800.webp 800w, ../assets/shot/notifications-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notifications-panel.png" width="720" height="529" alt="Impostazioni - Notifiche"></picture><br>
 <sub>Una modalità di consegna, un preset - Automatico pensa al resto</sub>
 </div>
 
@@ -32,14 +32,8 @@ La finestra della libreria può restare chiusa: è il monitoraggio in background
 <sub>Il popup dell'overlay, disegnato dal preset scelto con l'immagine del gioco</sub>
 </div>
 
-**Websocket @localhost:8082** (modalità Avanzata) passa ogni notifica ad altri programmi su questo PC,
-come gli overlay per lo streaming. È attivo per impostazione predefinita, raggiungibile solo da questo
-PC e non mostra nulla. Spegnilo se non lo usi. Lo stesso indirizzo serve la
-[sorgente browser OBS](#show-unlocks-on-stream-obs).
-
 > [!TIP]
-> Usa i pulsanti di prova dopo aver cambiato modalità. Una prova riuscita dimostra la visualizzazione;
-> uno sblocco reale richiede anche che il gioco sia monitorato bene.
+> Usa i pulsanti di prova dopo aver cambiato modalità. Una prova riuscita dimostra la visualizzazione; uno sblocco reale richiede anche che il gioco sia monitorato bene.
 
 ### Come decide Automatico {#how-automatic-decides}
 
@@ -52,110 +46,114 @@ PC e non mostra nulla. Spegnilo se non lo usi. Lo stesso indirizzo serve la
 
 Lo stesso sblocco non viene mai annunciato due volte. AW Next non inietta nulla nei giochi.
 
-Il pannello [Stato dei giochi](game-health.md) di un gioco ha una riga Notifiche che dice come è stata
-consegnata l'ultima notifica e perché, per esempio *Funziona - ripiego su Windows attivo*, e se Windows
-l'ha trattenuta.
+Il pannello [Stato dei giochi](game-health.md) di un gioco ha una riga Notifiche. Dice come è stata consegnata l'ultima notifica e perché, per esempio *Funziona - ripiego su Windows attivo*, e se Windows l'ha trattenuta.
+
+### Trasmissione locale {#local-broadcast}
+
+**Trasmissione locale (port 8082)** (modalità Avanzata) passa ogni notifica ad altri programmi su questo PC, come gli overlay per lo streaming.
+
+- È attiva per impostazione predefinita, raggiungibile solo da questo PC e non mostra nulla.
+- Spegnila se non la usi.
+- Lo stesso indirizzo serve la [sorgente browser OBS](#show-unlocks-on-stream-obs).
 
 ## Notifiche prioritarie di Windows {#priority-windows-notifications}
 
-I giochi a schermo intero e le regole automatiche di Windows possono attivare **Non disturbare**, che
-nasconde le notifiche normali. **Notifiche prioritarie** lascia passare gli sblocchi. Windows chiede
-una volta se AW Next può inviarle; puoi cambiare la risposta nelle impostazioni di notifica di
-Windows.
+I giochi a schermo intero e le regole automatiche di Windows possono attivare **Non disturbare**, che nasconde le notifiche normali. **Notifiche prioritarie** lascia passare gli sblocchi.
 
-È disattivato per impostazione predefinita, vale solo per sblocchi e completamenti (non avanzamento o
-tempo di gioco) e richiede Windows 11. Su Windows 10 non fa nulla. Vedi
-[la documentazione Microsoft sulle notifiche delle app](https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-content).
+1. Attiva **Notifiche prioritarie**.
+2. Windows chiede una volta se AW Next può inviarle. Accetta.
+
+Puoi cambiare la risposta più tardi nelle impostazioni di notifica di Windows. L'opzione è disattivata per impostazione predefinita, vale solo per sblocchi e completamenti (non avanzamento o tempo di gioco) e richiede Windows 11. Su Windows 10 non fa nulla. Vedi [la documentazione Microsoft sulle notifiche delle app](https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-content).
 
 ## Giochi avviati da Steam {#games-steam-runs}
 
-Steam mostra il proprio popup per i giochi che avvia, quindi AW Next tace per loro per impostazione
-predefinita. Attiva **Giochi del client Steam** per avere anche la notifica di AW Next, con suono,
-rarità e screenshot. Vale anche per i giochi aggiunti con SteamTools, LuaTools o GreenLuma. Per tenere
-solo quella di AW Next, disattiva **Steam → Impostazioni → Notifiche → Sblocco un obiettivo**.
+Steam mostra il proprio popup per i giochi che avvia, quindi AW Next tace per loro per impostazione predefinita.
+
+- Attiva **Giochi del client Steam** per avere anche la notifica di AW Next, con suono, rarità e screenshot. Vale anche per i giochi aggiunti con SteamTools, LuaTools o GreenLuma.
+- Per tenere solo quella di AW Next, disattiva **Steam > Impostazioni > Notifiche > Sblocco un obiettivo**.
 
 ## Aspetto e suono {#look-and-sound}
 
-L'aspetto del popup è un **preset**: dieci sono inclusi nell'app, e puoi crearne e condividerne di
-tuoi. Vedi [Preset notifiche](presets.md). **Opacità** (dal 30% al 100%) decide quanto è
-trasparente il popup.
+### L'aspetto del popup {#the-popups-look}
 
-- **Suono** accetta file `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` o `.aac`. **Casuale** riproduce ogni
-  volta uno dei tuoi diverso.
-- **Suono per obiettivo raro**, **Suono di completamento al 100%** e **Suono dell'avanzamento**
-  (modalità Avanzata) danno a quei popup un suono proprio, o **Nessuno** per il silenzio. Un suono
-  scelto per un gioco nel suo pannello vince, ma un gioco impostato in silenzio resta in silenzio.
-- **Emulatori e recomp** dà a ogni console il suo preset e il suo suono: **Xbox 360: Xenia, recomp,
-  profiles**, **PlayStation 3: RPCS3, recomp**, **PlayStation 4: shadPS4, recomp** e
-  **PlayStation 5: Kyty**. I porting PC ricompilati seguono la scelta della loro console. **Come il
-  principale** mantiene le impostazioni principali.
+L'aspetto del popup è un **preset**: dieci sono inclusi nell'app, e puoi crearne e condividerne di tuoi. Vedi [Preset notifiche](presets.md). **Opacità** (dal 30% al 100%) decide quanto è trasparente il popup.
+
+### Suoni {#sounds}
+
+- **Suono** accetta file `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` o `.aac`. **Casuale** riproduce ogni volta uno dei tuoi diverso.
+- **Suono per obiettivo raro**, **Suono di completamento al 100%** e **Suono dell'avanzamento** (modalità Avanzata) danno a quei popup un suono proprio, o **Nessuno** per il silenzio.
+- Un suono scelto per un gioco nel suo pannello vince, ma un gioco impostato in silenzio resta in silenzio.
+- Un preset condiviso può portare un suo suono, che sostituisce quello scelto qui. Vedi [Condividere un preset](presets.md#share-a-preset).
 - Il volume del popup va dallo 0% al 200%. Le notifiche di Windows suonano al volume di sistema.
-- La durata segue il preset o un tempo fisso che imposti. Le notifiche del tempo di gioco sono
-  silenziose.
+- La durata segue il preset o un tempo fisso che imposti. Le notifiche del tempo di gioco sono silenziose.
 
-Un preset condiviso può portare un suo suono, che sostituisce quello scelto qui. Vedi
-[Condividere un preset](presets.md#share-a-preset).
+### Emulatori e recomp {#emulators-and-recomp}
+
+**Emulatori e recomp** dà a ogni console il suo preset e il suo suono:
+
+- **Xbox 360: Xenia, recomp, profiles**
+- **PlayStation 3: RPCS3, recomp**
+- **PlayStation 4: shadPS4, recomp**
+- **PlayStation 5: Kyty**
+
+I porting PC ricompilati seguono la scelta della loro console. **Come il principale** mantiene le impostazioni principali.
 
 ## Posizione e dimensione {#position-and-scale}
 
-Scegli un angolo, un bordo o il centro. La posizione si misura su tutto lo schermo, quindi un popup in
-basso tocca il bordo dello schermo, non la cima della barra delle applicazioni. **Riposiziona il
-popup** ti permette di trascinarlo ovunque; quel posto personalizzato resta com'è, e torna in vista se
-il suo monitor non c'è più. **Dimensione** ridimensiona tutto il popup.
+Scegli un angolo, un bordo o il centro. La posizione si misura su tutto lo schermo, quindi un popup in basso tocca il bordo dello schermo, non la cima della barra delle applicazioni.
 
-Con più schermi, il popup compare sullo schermo del gioco a cui stai giocando. Le notifiche di Windows
-compaiono sempre sullo schermo principale.
+- **Riposiziona il popup** ti permette di trascinarlo ovunque. Quel posto personalizzato resta com'è, e torna in vista se il suo monitor non c'è più.
+- **Dimensione** ridimensiona tutto il popup.
+- Con più schermi, il popup compare sullo schermo del gioco a cui stai giocando. Le notifiche di Windows compaiono sempre sullo schermo principale.
 
-In modalità Avanzata, **Posizione progresso** e **Dimensione avanzamento** danno ai popup di
-avanzamento (uccidi 50 nemici, percorri 100 km) un posto e una dimensione propri. **Tappe di
-avanzamento** (modalità Avanzata) mostra una notifica di avanzamento solo quando un contatore supera un
-altro 10, 25 o 50% del suo obiettivo. Lo sblocco vero e proprio viene sempre mostrato.
+### Popup di avanzamento {#progress-popups}
 
-L'elenco dell'overlay ha le sue scorciatoie da tastiera (vedi la
-[guida all'overlay](overlay.md#keyboard-shortcuts-overlay-open)) e si può usare con un gamepad (vedi
-la [guida al controller](controller.md)).
+I popup di avanzamento annunciano un contatore che procede (uccidi 50 nemici, percorri 100 km).
+
+- **Posizione progresso** e **Dimensione avanzamento** (modalità Avanzata) danno loro un posto e una dimensione propri.
+- **Tappe di avanzamento** (modalità Avanzata) ne mostra uno solo quando un contatore supera un altro 10, 25 o 50% del suo obiettivo. Lo sblocco vero e proprio viene sempre mostrato.
+
+L'elenco dell'overlay ha le sue scorciatoie da tastiera (vedi la [guida all'overlay](overlay.md#keyboard-shortcuts-overlay-open)) e si può usare con un gamepad (vedi la [guida al controller](controller.md)).
 
 ## Comportamento per gioco {#per-game-behavior}
 
-Apri il pannello strumenti di un gioco e scegli **Notifiche** per dargli preset, posizione, suono o
-dimensione propri. Ciò che non tocchi segue l'impostazione generale. I pulsanti di prova lì mostrano
-quel gioco con la sua immagine senza toccare i tuoi progressi. Fai clic destro su un gioco e scegli
-**Silenzia le notifiche di progresso** per zittire i suoi popup di avanzamento mantenendo gli
-sblocchi.
+Apri il pannello strumenti di un gioco e scegli **Notifiche** per dargli preset, posizione, suono o dimensione propri.
 
-Un obiettivo raro mostra la sua percentuale di sblocco e lo stile raro del preset: **oro** al 5% o
-meno, **argento** fino al 10%, **bronzo** fino al 15%. Cambia questi limiti con **Impostazioni →
-Generale → Soglie di rarità** su Personalizzato (modalità Avanzata).
+- Ciò che non tocchi segue l'impostazione generale.
+- I pulsanti di prova lì mostrano quel gioco con la sua immagine senza toccare i tuoi progressi.
+- Fai clic destro su un gioco e scegli **Silenzia le notifiche di progresso** per zittire i suoi popup di avanzamento mantenendo gli sblocchi.
+
+### Obiettivi rari {#rare-achievements}
+
+Un obiettivo raro mostra la sua percentuale di sblocco e lo stile raro del preset:
+
+| Grado | Percentuale di sblocco |
+|---|---|
+| **Oro** | 5% o meno |
+| **Argento** | fino al 10% |
+| **Bronzo** | fino al 15% |
+
+Cambia questi limiti con **Impostazioni > Generale > Soglie di rarità** su Personalizzato (modalità Avanzata).
 
 ### Modalità trofei {#trophy-mode}
 
-Imposta **Impostazioni → Generale → Badge di rarità** su **Tutti, stile PlayStation** per classificare
-ogni obiettivo in base alla percentuale di sblocco, come i trofei PlayStation: oro sotto il 20%,
-argento sotto il 50%, bronzo altrimenti o quando la percentuale non è nota. **Soglie di rarità** sposta
-quei limiti. I gradi compaiono nella pagina del gioco, nell'overlay, nel profilo e nelle notifiche.
+Imposta **Impostazioni > Generale > Badge di rarità** su **Tutti, stile PlayStation** per classificare ogni obiettivo in base alla percentuale di sblocco, come i trofei PlayStation:
 
-Ogni sorgente può mostrare il popup del platino quando un gioco è finito. L'obiettivo «ottieni tutti
-gli obiettivi» di un gioco conta come il suo platino. Con un account PlayStation collegato in
-**Impostazioni → Account**, un gioco uscito anche su PlayStation usa il suo vero elenco di trofei: ogni
-obiettivo prende il grado del trofeo corrispondente, e il vero platino compare con nome e icona. Gli
-emulatori PlayStation tengono i propri trofei.
+| Grado | Percentuale di sblocco |
+|---|---|
+| **Oro** | sotto il 20% |
+| **Argento** | sotto il 50% |
+| **Bronzo** | altrimenti, o quando la percentuale non è nota |
 
-Per impostazione predefinita il platino arriva quando il gioco base è finito, come su PlayStation,
-senza DLC. In un gioco con DLC, **Solo platino** nella pagina del gioco nasconde ciò che al platino non
-serve. **Impostazioni → Notifiche → Il platino richiede** passa da **Gioco base** a **Tutto, DLC
-inclusi**.
-
-Gli obiettivi che Steam ha tolto da un gioco non contano più: restano in grigio in fondo all'elenco,
-segnati *Non più su Steam*. AW Next se ne accorge entro 3 giorni, o subito con **Impostazioni →
-Avanzate → Riverifica elenchi obiettivi**.
+**Soglie di rarità** sposta quei limiti. I gradi compaiono nella pagina del gioco, nell'overlay, nel profilo e nelle notifiche.
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-profile.webp 640w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="148" alt="L'intestazione del profilo con il numero di trofei platino, oro, argento, bronzo e comuni" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-profile-800.webp 800w, ../assets/shot/trophy-profile.webp 834w" sizes="(max-width: 700px) 100vw, 440px"><img src="../screenshot/trophy-profile.png" width="440" height="125" alt="L'intestazione del profilo con il numero di trofei platino, oro, argento, bronzo e comuni" loading="lazy" decoding="async"></picture><br>
 <sub>Il profilo conta ogni sblocco per grado, con il platino per i giochi finiti</sub>
 </div>
 
 <div align="center">
-<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="672" alt="Una pagina di gioco in cui ogni obiettivo è oro, argento o bronzo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/trophy-game-panel.webp 800w" sizes="(max-width: 700px) 100vw, 560px"><img src="../screenshot/trophy-game-panel.png" width="560" height="671" alt="Una pagina di gioco in cui ogni obiettivo è oro, argento o bronzo" loading="lazy" decoding="async"></picture><br>
 <sub>Nella pagina di un gioco ogni obiettivo porta il suo grado e la quota di giocatori che lo hanno</sub>
 </div>
 
@@ -164,23 +162,27 @@ Avanzate → Riverifica elenchi obiettivi**.
 <sub>Uno sblocco oro con il preset AW Next</sub>
 </div>
 
+### Platino {#platinum}
+
+- Ogni sorgente può mostrare il popup del platino quando un gioco è finito. L'obiettivo «ottieni tutti gli obiettivi» di un gioco conta come il suo platino.
+- Con un account PlayStation collegato in **Impostazioni > Account**, un gioco uscito anche su PlayStation usa il suo vero elenco di trofei: ogni obiettivo prende il grado del trofeo corrispondente, e il vero platino compare con nome e icona. Gli emulatori PlayStation tengono i propri trofei.
+- Per impostazione predefinita il platino arriva quando il gioco base è finito, come su PlayStation, senza DLC. **Impostazioni > Notifiche > Il platino richiede** passa da **Gioco base** a **Tutto, DLC inclusi**.
+- In un gioco con DLC, **Solo platino** nella pagina del gioco nasconde ciò che al platino non serve.
+
+Gli obiettivi che Steam ha tolto da un gioco non contano più: restano in grigio in fondo all'elenco, segnati *Non più su Steam*. AW Next se ne accorge entro 3 giorni, o subito con **Impostazioni > Avanzate > Riverifica elenchi obiettivi**.
+
 ## Mostrare gli sblocchi in diretta (OBS) {#show-unlocks-on-stream-obs}
 
-Catturare il popup come finestra non funziona, perché dura pochi secondi. Usa invece una sorgente
-**Browser**.
+Catturare il popup come finestra non funziona, perché dura pochi secondi. Usa invece una sorgente **Browser**.
 
-1. In **Impostazioni → Catture → Sorgente browser OBS** (modalità Avanzata), **Anteprima** apre la
-   pagina nel browser con uno sblocco di esempio ogni dieci secondi, e **Copia collegamento** copia
-   l'indirizzo.
-2. In OBS: **+ → Browser**, e incolla l'indirizzo in **URL**.
+1. In **Impostazioni > Catture > Sorgente browser OBS** (modalità Avanzata), **Anteprima** apre la pagina nel browser con uno sblocco di esempio ogni dieci secondi, e **Copia collegamento** copia l'indirizzo.
+2. In OBS: **+ > Browser**, e incolla l'indirizzo in **URL**.
 3. Imposta qualsiasi **Larghezza** e **Altezza**. La scheda riempie il riquadro.
 
-La sorgente mostra lo stesso preset, la stessa immagine e la stessa rarità del popup, e i pulsanti di
-prova arrivano anche lì, qualunque sia la modalità di consegna.
+La sorgente mostra lo stesso preset, la stessa immagine e la stessa rarità del popup, e i pulsanti di prova arrivano anche lì, qualunque sia la modalità di consegna.
 
 > [!TIP]
-> **Una sorgente più grande dà una scheda più nitida.** Rendi la sorgente circa il doppio del preset e
-> riducila della metà nella scena. `http://127.0.0.1:8082/obs/_config` indica entrambe le dimensioni.
+> **Una sorgente più grande dà una scheda più nitida.** Rendi la sorgente circa il doppio del preset e riducila della metà nella scena. `http://127.0.0.1:8082/obs/_config` indica entrambe le dimensioni.
 
 ### Opzioni {#options}
 
@@ -198,30 +200,27 @@ Aggiungile all'indirizzo, `?first=x&then=y`:
 
 - La pagina resta vuota tra uno sblocco e l'altro e non costa nulla finché non ne arriva uno.
 - Solo questo PC può raggiungerla.
-- Solo la prima copia di AW Next serve l'indirizzo. Se una seconda copia, o un altro programma, occupa
-  la porta 8082, la sorgente resta vuota: chiudi l'altro e si ricollega in pochi secondi.
-- Se la sorgente resta vuota con uno sblocco reale, controlla che i pulsanti di prova funzionino, poi
-  che la riga **Websocket** sia attiva.
+- Solo la prima copia di AW Next serve l'indirizzo. Se una seconda copia, o un altro programma, occupa la porta 8082, la sorgente resta vuota: chiudi l'altro e si ricollega in pochi secondi.
+- Se la sorgente resta vuota con uno sblocco reale, controlla che i pulsanti di prova funzionino, poi che la riga **Trasmissione locale (port 8082)** sia attiva.
 
 ## Obiettivi nelle pagine della libreria di Steam {#achievements-on-steams-library-pages}
 
-Steam non mostra obiettivi per un collegamento non Steam. Il plugin Millennium di AW Next (nella
-cartella `millennium/` del repository) li aggiunge alla pagina del collegamento: la sezione Obiettivi
-di Steam, il contatore, l'elenco completo e la scheda «I tuoi contenuti» di Big Picture. Un
-collegamento viene riconosciuto meglio quando avvia lo stesso exe dell'**Eseguibile** del gioco in
-AW Next. L'estensione Playnite in `playnite/` fa lo stesso per una libreria Playnite, e funziona anche
-con AW Next chiuso, dall'elenco della sua ultima scansione. Il README di ciascuno spiega
-l'installazione. Su Windows, AW Next li tiene aggiornati una volta installati.
+Steam non mostra obiettivi per un collegamento non Steam. Due estensioni colmano questa lacuna:
 
-Per scrivere un altro plugin, collegati a `ws://127.0.0.1:8082` e chiedi un gioco:
+- Il plugin Millennium (nella cartella `millennium/` del repository) li aggiunge alla pagina del collegamento: la sezione Obiettivi di Steam, il contatore, l'elenco completo e la scheda «I tuoi contenuti» di Big Picture. Un collegamento viene riconosciuto meglio quando avvia lo stesso exe dell'**Eseguibile** del gioco in AW Next.
+- L'estensione Playnite in `playnite/` fa lo stesso per una libreria Playnite, e funziona anche con AW Next chiuso, dall'elenco della sua ultima scansione.
+
+Il README di ciascuno spiega l'installazione. Su Windows, AW Next li tiene aggiornati una volta installati.
+
+### Scrivi il tuo plugin {#write-your-own-plugin}
+
+Collegati a `ws://127.0.0.1:8082` e chiedi un gioco:
 
 ```json
 { "cmd": "bridge-game", "id": "r1", "exe": "D:\\Games\\Pinyon Shift\\pinyon_shift.exe", "launchOptions": "", "steamAppId": 0, "name": "Forza Horizon" }
 ```
 
-Ogni campo tranne `cmd` è facoltativo. AW Next prova l'exe, una cartella di gioco o una ROM nelle
-opzioni di avvio, l'AppID Steam, un launcher nella cartella del gioco, il nome dell'exe e poi il titolo
-esatto, e risponde «non trovato» quando un passaggio corrisponde a più giochi. La risposta:
+Ogni campo tranne `cmd` è facoltativo. AW Next prova l'exe, una cartella di gioco o una ROM nelle opzioni di avvio, l'AppID Steam, un launcher nella cartella del gioco, il nome dell'exe e poi il titolo esatto, e risponde «non trovato» quando un passaggio corrisponde a più giochi. La risposta:
 
 ```json
 { "cmd": "bridge-game", "id": "r1", "bridge": 1, "found": true,
@@ -230,32 +229,37 @@ esatto, e risponde «non trovato» quando un passaggio corrisponde a più giochi
       "hidden": false, "rarity": 12.5, "unlocked": true, "unlockedAt": 1790000000 }] } }
 ```
 
-- `unlockedAt` è in secondi Unix. `rarity` e `progress` (`{ "current": 6, "max": 50 }`) ci sono solo
-  se noti. Un'icona salvata su questo PC arriva come indirizzo `http://127.0.0.1:8082/bridge/icon/...`.
+- `unlockedAt` è in secondi Unix. `rarity` e `progress` (`{ "current": 6, "max": 50 }`) ci sono solo se noti. Un'icona salvata su questo PC arriva come indirizzo `http://127.0.0.1:8082/bridge/icon/...`.
 - Quando uno sblocco nel flusso porta l'`id` del gioco in `appID`, richiedi di nuovo per aggiornare.
-- Solo le pagine di Steam (`https://steamloopback.host`) e i programmi nativi possono collegarsi; i
-  siti web sono rifiutati. Una password websocket, se impostata, è obbligatoria.
-- Non collegarti come `?client=decky`: dice ad AW Next che le notifiche le mostra Steam, e AW Next
-  spegne allora il proprio popup.
+- Solo le pagine di Steam (`https://steamloopback.host`) e i programmi nativi possono collegarsi; i siti web sono rifiutati. Una password websocket, se impostata, è obbligatoria.
+- Non collegarti come `?client=decky`: dice ad AW Next che le notifiche le mostra Steam, e AW Next spegne allora il proprio popup.
 
 ## Screenshot ricordo {#screenshot-souvenirs}
 
-**Screenshot allo sblocco** (**Impostazioni → Catture**) salva un'immagine dello schermo subito dopo la comparsa di un obiettivo,
-popup compreso, come `<folder>\<game>\<achievement> - <date>.png`. La cartella è
-`Pictures\Achievement Watcher Next` se non ne scegli un'altra; **Apri cartella** la apre. Con più
-monitor viene catturato quello del gioco.
+**Screenshot allo sblocco** (**Impostazioni > Catture**) salva un'immagine dello schermo subito dopo la comparsa di un obiettivo, popup compreso.
 
-**Screenshot HDR** (modalità Avanzata, Windows) è su **Automatico**: quando l'HDR di Windows è attivo
-sullo schermo del gioco, i colori vengono convertiti perché l'immagine non sembri sbiadita. Se non
-riesce, viene fatto uno screenshot normale, quindi non si perde nulla.
+- Il file è `<folder>\<game>\<achievement> - <date>.png`.
+- La cartella è `Pictures\Achievement Watcher Next` se non ne scegli un'altra; **Apri cartella** la apre.
+- Con più monitor viene catturato quello del gioco.
+
+**Screenshot HDR** (modalità Avanzata, Windows) è su **Automatico**: quando l'HDR di Windows è attivo sullo schermo del gioco, i colori vengono convertiti perché l'immagine non sembri sbiadita. Se non riesce, viene fatto uno screenshot normale, quindi non si perde nulla.
 
 ## Clip video {#video-clips}
 
-**Clip video allo sblocco** (**Impostazioni → Catture**), spento finché non lo accendi, funziona come il video dei trofei di una
-console. Mentre un gioco monitorato è in esecuzione, gli ultimi secondi restano in memoria. Quando
-compare un obiettivo, il tratto attorno viene salvato come `<folder>\<game>\<achievement> - <date>.mp4`,
-in `Videos\Achievement Watcher Next` se non scegli un'altra cartella. Obiettivi sbloccati a breve
-distanza condividono una clip, a meno che **Sblocchi ravvicinati** sia su **Una per obiettivo**.
+**Clip video allo sblocco** (**Impostazioni > Catture**) funziona come il video dei trofei di una console. È spento finché non lo accendi.
+
+1. Mentre un gioco monitorato è in esecuzione, gli ultimi secondi restano in memoria.
+2. Quando compare un obiettivo, il tratto attorno viene salvato come `<folder>\<game>\<achievement> - <date>.mp4`, in `Videos\Achievement Watcher Next` se non scegli un'altra cartella.
+3. Obiettivi sbloccati a breve distanza condividono una clip, a meno che **Sblocchi ravvicinati** sia su **Una per obiettivo**.
+
+<div align="center">
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Impostazioni, Catture: la sezione Clip video con il suo interruttore" loading="lazy" decoding="async"></picture><br>
+<sub>La sezione Clip video è nella scheda Catture ed è spenta finché non la accendi</sub>
+</div>
+
+### Impostazioni delle clip {#clip-settings}
+
+La maggior parte delle righe compare solo in modalità Avanzata. La dimensione indicata sotto è il massimo che una clip può occupare.
 
 | Impostazione | Scelte | Predefinito |
 |---|---|---|
@@ -269,55 +273,31 @@ distanza condividono una clip, a meno che **Sblocchi ravvicinati** sia su **Una 
 | Area registrata | La finestra del gioco, o lo schermo intero | Finestra del gioco |
 | Sblocchi ravvicinati | Una clip per tutti, o una per obiettivo | Una clip |
 
-<div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Impostazioni, Catture: la sezione Clip video con il suo interruttore" loading="lazy" decoding="async"></picture><br>
-<sub>La sezione Clip video è nella scheda Catture ed è spenta finché non la accendi</sub>
-</div>
+### Buono a sapersi {#good-to-know}
 
-La maggior parte delle righe compare solo in modalità Avanzata. La dimensione indicata sotto è il
-massimo che una clip può occupare.
-
-- **Costo.** Non gira nulla finché non gira un gioco. La registrazione usa il codificatore video della
-  scheda grafica, ben sotto l'1% del processore e circa 70-110 MB di memoria. Nulla viene scritto
-  prima di uno sblocco.
-- **Formato.** H.264 si riproduce ovunque, Discord e telefoni compresi. HEVC e AV1 fanno file più
-  piccoli; AV1 richiede una GeForce RTX 40, Radeon RX 7000, Intel Arc o più recente. Senza il formato
-  scelto, la clip viene registrata in H.264. Una scheda senza codificatore H.264 registra con il
-  processore, al massimo a 1080p e 30 FPS.
-- **Finestra del gioco** riprende solo il gioco, senza altre finestre né i popup di AW Next. Su
-  Windows 10 lo schermo viene ritagliato sulla finestra del gioco, quindi una finestra sopra il gioco
-  si vede. **Schermo intero** riprende il monitor del gioco, popup compresi. Un gioco molto vecchio a
-  schermo intero esclusivo può dare fotogrammi neri.
+- **Costo.** Non gira nulla finché non gira un gioco. La registrazione usa il codificatore video della scheda grafica, ben sotto l'1% del processore e circa 70-110 MB di memoria. Nulla viene scritto prima di uno sblocco.
+- **Formato.** H.264 si riproduce ovunque, Discord e telefoni compresi. HEVC e AV1 fanno file più piccoli; AV1 richiede una GeForce RTX 40, Radeon RX 7000, Intel Arc o più recente. Senza il formato scelto, la clip viene registrata in H.264. Una scheda senza codificatore H.264 registra con il processore, al massimo a 1080p e 30 FPS.
+- **Finestra del gioco** riprende solo il gioco, senza altre finestre né i popup di AW Next. Su Windows 10 lo schermo viene ritagliato sulla finestra del gioco, quindi una finestra sopra il gioco si vede. **Schermo intero** riprende il monitor del gioco, popup compresi. Un gioco molto vecchio a schermo intero esclusivo può dare fotogrammi neri.
 - **Solo gioco** lascia fuori chat vocale e musica. Se non è possibile, viene registrato tutto il PC.
 - Con l'HDR di Windows attivo, le clip ricevono la stessa correzione dei colori degli screenshot.
-- Se il registratore smette di rispondere, AW Next lo riavvia, e rinuncia per quel gioco dopo cinque
-  tentativi.
+- Se il registratore smette di rispondere, AW Next lo riavvia, e rinuncia per quel gioco dopo cinque tentativi.
 
 ## Rivedere un ricordo {#seeing-a-souvenir-again}
 
-Fai clic destro su un obiettivo sbloccato e scegli **Mostra screenshot** o **Mostra clip** per aprirlo
-in un visualizzatore, con **Mostra nella cartella** per trovare il file. Nell'overlay, i pulsantini
-sotto **Sbloccato** aprono lo stesso visualizzatore; con il controller, sinistra e destra scorrono, A
-riproduce una clip e B chiude. Rinominare il gioco o cambiare lingua all'app non perde il
-collegamento.
+- Fai clic destro su un obiettivo sbloccato e scegli **Mostra screenshot** o **Mostra clip** per aprirlo in un visualizzatore, con **Mostra nella cartella** per trovare il file.
+- Nell'overlay, i pulsantini sotto **Sbloccato** aprono lo stesso visualizzatore. Con il controller, sinistra e destra scorrono, A riproduce una clip e B chiude.
+- Rinominare il gioco o cambiare lingua all'app non perde il collegamento.
 
 ## Se una prova o uno sblocco non compare {#if-a-test-or-unlock-does-not-appear}
 
-1. Controlla che le notifiche siano attive e leggi la riga Notifiche del pannello
-   **[Stato dei giochi](game-health.md)** del gioco.
+1. Controlla che le notifiche siano attive e leggi la riga Notifiche del pannello **[Stato dei giochi](game-health.md)** del gioco.
 2. Controlla che il monitoraggio in background sia in esecuzione.
-3. Per il popup, scegli un preset valido e riprova fuori da un gioco a schermo intero esclusivo, o usa
-   **Automatico**.
-4. Se un gioco a schermo intero o Non disturbare nascondono le notifiche di Windows, attiva
-   **Notifiche prioritarie** e accetta la richiesta di Windows.
+3. Per il popup, scegli un preset valido e riprova fuori da un gioco a schermo intero esclusivo, o usa **Automatico**.
+4. Se un gioco a schermo intero o Non disturbare nascondono le notifiche di Windows, attiva **Notifiche prioritarie** e accetta la richiesta di Windows.
 5. Controlla AW Next nelle impostazioni di notifica di Windows.
-6. Apri **Impostazioni → Avanzate → Diagnostica** e guarda i registri.
+6. Apri **Impostazioni > Avanzate > Diagnostica** e guarda i registri.
 
 Se non basta, vedi [Risoluzione dei problemi](troubleshooting.md#notifications-do-not-appear).
-
----
-
-**Avanti:** [Preset notifiche](presets.md) - l'aspetto del popup, e come crearne uno tuo.
 
 <div align="center">
 

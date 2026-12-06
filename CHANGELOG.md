@@ -11,6 +11,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Ubisoft account.** Settings > Accounts can now connect a Ubisoft account: the games it owns
+  show up in the library with their achievements and unlock dates, installed on this PC or not, so a
+  fresh Ubisoft Connect install no longer means an empty Ubisoft shelf. AW Next opens Ubisoft's own
+  sign-in page and never sees the password; the session is kept encrypted on this PC. A game
+  installed here stays one tile, and what Ubisoft Connect records on this PC still wins. Show
+  installed games only hides the ones that are not installed.
 - **Choose a game's platform.** Right-click a game, or use the menu on its game screen, and pick
   Platform: PC, Steam, Xbox, PlayStation, Nintendo or Other, the same list as adding a game by hand,
   where Nintendo Switch is now Nintendo for every Nintendo console. The tile and the game screen then
@@ -38,6 +44,10 @@ renamed in 3.9.0 and the history is kept under one file.
   in at playstation.com in your usual browser, open Sony's page from the card, and paste the npsso
   code it shows. The code is checked before anything is sent to Sony, is never logged, and the field
   is emptied as soon as it is used.
+- **Known PC ports listed under their game.** A game library holding Longshot (Ocarina of Time on
+  Switch 2), Ship of Harkinian, 2 Ship 2 Harkinian, Zelda64Recompiled, Starship or SpaghettiKart now
+  shows it under the game's own title and its Nintendo platform, with its playtime, instead of under
+  the folder name as a PC game. These ports keep no achievements AW Next can read.
 
 ### Improved
 
@@ -110,12 +120,34 @@ renamed in 3.9.0 and the history is kept under one file.
   program Quiver starts for a game, the one you chose in its Launch options first, is the one
   timed. A portable copy of Quiver is found when it sits in one of your Folders.
 
+### Changed
+
+- **Screenshots, video clips and the OBS source have their own Settings tab, Captures**, next to
+  Notification presets, which now carries that one name on its tab and its card. In Simple mode,
+  Appearance shows the everyday Library tiles rows: tile size, game name, progress bar, playtime,
+  Play button and perfect games.
+
 ### Fixed
 
+- **A renamed game gets its cover from the new name.** For a game whose art comes from a name search
+  (added by hand, or found without a store id), the cover, background and icon are now searched once
+  under the name you gave it, and the old name is still tried when the new one finds nothing. The
+  cover search also recognises a name that is the subtitle of one game ("Ocarina of Time" for "The
+  Legend of Zelda: Ocarina of Time") and "&" written "and", while still refusing sequels, remakes,
+  soundtracks, DLC and any name two games share.
+- **Right-clicking a large game no longer stalls the window.** The checks behind the emulator setup
+  entries read each folder of the game once instead of three times, skip data folders holding no
+  program, and are skipped for a game set to a console platform. On a port with a large data folder,
+  the menu took 1 to 20 seconds to open; it now takes a fraction of a second.
 - **Small interface fixes.** Export logs is also in Help, so Simple mode can send a log; empty folder
   lists say so; the overlay's column headers line up with its rows; the notification test buttons
   fill their rows; the first sound choice keeps its label after a language change; a scan no longer
   reopens a game page you left; and the Notifications toggle is now called Playtime notifications.
+  In Settings, section headers pin flush and opaque, the menu keeps the open tab in view, the
+  Ubisoft tab uses the usual rows, the Shortcuts sheet and the Import menu no longer overlap, an
+  empty controller slot reads None, empty folder lists name the buttons that fill them, and the
+  Watchdog dot is green in Gruvbox, Nord and Tokyo Night. The game page's Souvenirs is now Captures,
+  like its Settings tab, and the French wording is more consistent.
 - **Switching the preset you customize no longer asks to replace changes you never made.** Picking
   another preset under Customize a preset no longer stops on a "Replace your changes?" question
   right after choosing the first one, a question that could hide behind the window and leave it

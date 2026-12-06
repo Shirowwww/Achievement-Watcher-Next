@@ -12,17 +12,17 @@ works out which one a game uses and repairs that one.
 
 ## Repair a game
 
-1. Add the game's library under **Settings → Folders** and let it scan.
+1. Add the game's library under **Settings > Folders** and let it scan.
 2. Open the game's **Game Health** panel and read **Diagnose Uplay R1/R2 setup**.
 3. Run **Apply the Ubisoft achievement fix**, then launch the game once.
 
 Every file the repair changes is backed up first under `<game>\.aw-backups\`, and put back if the
 repair fails.
 
-**Settings → Ubisoft / Uplay R1/R2** (Advanced mode) has the same tools for many games at once:
+**Settings > Ubisoft / Uplay R1/R2** (Advanced mode) has the same tools for many games at once:
 
 <div align="center">
-<picture><source srcset="assets/shot/uplay-r2-panel-800.webp 800w, assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/uplay-r2-panel.png" width="720" height="536" alt="Settings - Ubisoft / Uplay R2"></picture><br>
+<picture><source srcset="assets/shot/uplay-r2-panel-800.webp 800w, assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/uplay-r2-panel.png" width="720" height="535" alt="Settings - Ubisoft / Uplay R2"></picture><br>
 <sub>The loader files are checked before any game is touched</sub>
 </div>
 
@@ -52,7 +52,7 @@ This applies to R2 loaders only.
 ## Achievements remain at 0%
 
 - Run **Diagnose Uplay R1/R2 setup** again after a game update, since updates often undo the repair.
-- Keep **Diagnostic logging** on (the default) in **Settings → Ubisoft / Uplay R1/R2**. The loader
+- Keep **Diagnostic logging** on (the default) in **Settings > Ubisoft / Uplay R1/R2**. The loader
   then writes `upc_r2.log` (or `upc_r1.log`) beside its DLL, which Game Health reads to tell what the
   game asked for.
 - Check `%APPDATA%\Achievement Watcher Next\logs\parser.log`.

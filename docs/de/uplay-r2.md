@@ -14,13 +14,13 @@ Es gibt zwei Arten von Loader: **R2** für Spiele ab etwa 2019, **R1** für ält
 
 ## Ein Spiel reparieren {#repair-a-game}
 
-1. Füge die Bibliothek des Spiels unter **Einstellungen → Ordner** hinzu und lass sie scannen.
+1. Füge die Bibliothek des Spiels unter **Einstellungen > Ordner** hinzu und lass sie scannen.
 2. Öffne den **Game-Health**-Bereich des Spiels und lies **Uplay-R1/R2-Einrichtung diagnostizieren**.
 3. Starte **Ubisoft-Erfolgskorrektur anwenden…** und dann einmal das Spiel.
 
 Jede Datei, die die Reparatur ändert, wird vorher unter `<game>\.aw-backups\` gesichert und zurückgespielt, wenn die Reparatur scheitert.
 
-**Einstellungen → Ubisoft / Uplay R1/R2** (Modus Erweitert) bietet dieselben Werkzeuge für viele Spiele auf einmal:
+**Einstellungen > Ubisoft / Uplay R1/R2** (Modus Erweitert) bietet dieselben Werkzeuge für viele Spiele auf einmal:
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Einstellungen - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ Manche Spiele (zum Beispiel Avatar: Frontiers of Pandora) halten sich für abgem
 ## Erfolge bleiben bei 0 % {#achievements-remain-at-0}
 
 - Starte **Uplay-R1/R2-Einrichtung diagnostizieren** nach einem Spiel-Update erneut, denn Updates machen die Reparatur oft rückgängig.
-- Lass das **Diagnoseprotokoll** unter **Einstellungen → Ubisoft / Uplay R1/R2** eingeschaltet (Standard). Der Loader schreibt dann `upc_r2.log` (oder `upc_r1.log`) neben seine DLL, und Game Health liest daraus, was das Spiel angefragt hat.
+- Lass das **Diagnoseprotokoll** unter **Einstellungen > Ubisoft / Uplay R1/R2** eingeschaltet (Standard). Der Loader schreibt dann `upc_r2.log` (oder `upc_r1.log`) neben seine DLL, und Game Health liest daraus, was das Spiel angefragt hat.
 - Sieh in `%APPDATA%\Achievement Watcher Next\logs\parser.log` nach.
 
 Entfernt dein Virenscanner eine Loader-Datei, meldet Game Health das und bietet an, den Ordner zuzulassen und die Dateien zurückzulegen. Siehe [die Emulator-Dateien werden gemeldet](troubleshooting.md#the-emulator-files-are-flagged).

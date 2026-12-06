@@ -5,7 +5,7 @@ description: "Las herramientas de mantenimiento de Ajustes, Avanzado: vaciado de
 
 # Herramientas avanzadas
 
-Estas herramientas están en **Ajustes → Avanzado** o en el menú del clic derecho de un juego. La
+Estas herramientas están en **Ajustes > Avanzado** o en el menú del clic derecho de un juego. La
 pestaña Avanzado solo aparece en modo **Avanzado**: cambia el control **Interfaz** arriba de los
 Ajustes si no la ves. Volver atrás no hace perder nada.
 
@@ -24,7 +24,7 @@ Ajustes si no la ves. Volver atrás no hace perder nada.
 | **Actualizaciones automáticas de los datos de logros** | Activado por defecto. Desactívalo solo si mantienes tú mismo los archivos `steam_cache`. |
 
 Otros ajustes salieron de esta pestaña: **Desactivar la aceleración por hardware** y **Juegos
-quitados** están en **Ajustes → General**, y **Cuenta principal de Steam** está en **Ajustes →
+quitados** están en **Ajustes > General**, y **Cuenta principal de Steam** está en **Ajustes >
 Cuentas**. Las reparaciones de emuladores tienen sus propias pestañas, **Steam / GBE Fork** y
 **Ubisoft / Uplay R1/R2** (modo Avanzado).
 
@@ -49,7 +49,7 @@ cualquier clave, token o contraseña ocultos. Adjúntalo a un informe de error; 
 
 **Exportar perfil…** guarda tus ajustes, elecciones de biblioteca, presets, temas, portadas, fondos,
 puntos de restauración de GBE y tiempo de juego en un archivo `.awbackup`, para una reinstalación o un
-PC nuevo. Las sesiones nunca se guardan: vuelve a iniciar sesión en **Ajustes → Cuentas** después.
+PC nuevo. Las sesiones nunca se guardan: vuelve a iniciar sesión en **Ajustes > Cuentas** después.
 **Restaurar perfil…** comprueba todo el archivo y lo aplica en el siguiente inicio. Si la restauración
 falla, todo vuelve a como estaba.
 
@@ -94,28 +94,28 @@ partidas de SmartSteamEmu y SKIDROW, usa **Restablecer los logros…**.
 | Entrada | Qué pasa | Cómo deshacerlo |
 |---|---|---|
 | **Ocultar de la vista** | El juego sale de las vistas de la biblioteca y de las estadísticas, pero se sigue siguiendo y sigue notificando. | En el menú Colecciones, abre **Ocultos**, haz clic derecho en el juego y elige **Volver a mostrar**. |
-| **Quitar de AW Next** | El escaneo lo ignora. Pensado para herramientas y carpetas que no son juegos. | **Ajustes → General → Juegos quitados**, al final. |
+| **Quitar de AW Next** | El escaneo lo ignora. Pensado para herramientas y carpetas que no son juegos. | **Ajustes > General > Juegos quitados**, al final. |
 | **Borrar los datos de este juego…** | Borra todo lo que AW Next guarda del juego: partidas de logros (copiadas antes), tiempo de juego, caché, ajustes del juego y los ajustes de emulador que escribió AW Next. | Nada que deshacer: el siguiente escaneo lo encuentra como un juego nuevo. |
 
 ## Renombrar un juego {#renaming-a-game}
 
-**Ajustes del juego → Renombrar…** en el menú del clic derecho cambia el nombre con el que aparece un
+**Ajustes del juego > Renombrar…** en el menú del clic derecho cambia el nombre con el que aparece un
 juego, también en las notificaciones y en las carpetas de capturas y clips. La búsqueda sigue
-encontrando el nombre original. **Restaurar el nombre original** lo deshace. **Ajustes del juego →
+encontrando el nombre original. **Restaurar el nombre original** lo deshace. **Ajustes del juego >
 Ordenar como…** cambia solo dónde se ordena, por ejemplo «The Witcher 3» en la W.
 
-**Ajustes → General → Títulos de juegos en mi idioma**, activado por defecto, muestra los juegos de
+**Ajustes > General > Títulos de juegos en mi idioma**, activado por defecto, muestra los juegos de
 Steam con su título en tu idioma de logros. Un nombre que pongas tú siempre manda.
 
 ## Editar el tiempo de juego de un juego {#editing-a-games-playtime}
 
-**Logros y tiempo de juego → Editar tiempo de juego…** en el menú del clic derecho sustituye el tiempo
+**Logros y tiempo de juego > Editar tiempo de juego…** en el menú del clic derecho sustituye el tiempo
 total de un juego. Escribe horas (`12.5`) u horas y minutos (`12h30` o `12:30`). Las sesiones
 siguientes se suman. Un juego que tienes en Steam nunca baja del tiempo que indica Steam.
 
 ## Otro idioma de logros para un juego {#a-different-achievement-language-for-one-game}
 
-**Ajustes del juego → Idioma de los logros** en el menú del clic derecho muestra los logros y
+**Ajustes del juego > Idioma de los logros** en el menú del clic derecho muestra los logros y
 notificaciones de un juego en otro idioma. **El mismo que la aplicación** vuelve a la elección
 general.
 
@@ -169,10 +169,6 @@ originales del juego después de una reparación que los sustituyó.
 > [!WARNING]
 > Las reparaciones hacen copias de seguridad, pero aun así cambian archivos del juego. Úsalas solo
 > con juegos que tengas.
-
----
-
-**Siguiente:** [Preguntas frecuentes](faq.md) - respuestas cortas a las preguntas más habituales.
 
 <div align="center">
 

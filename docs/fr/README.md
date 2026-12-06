@@ -43,7 +43,7 @@ Lisez dans l'ordre ou allez à ce dont vous avez besoin. Chaque page se termine 
 | [Comparaison](comparison.md) | En quoi AW Next diffère d'Achievement Watcher 2.x et d'Achievements |
 | [Galeries communautaires](community-galleries.md) | Les presets et thèmes des autres, et partager les vôtres |
 
-Quand l'application est ouverte, **Paramètres → Aide** est la référence la plus rapide : elle utilise votre propre raccourci, votre manette et vos réglages de notification. **Paramètres → Nouveautés** liste les changements de chaque version.
+Quand l'application est ouverte, **Paramètres > Aide** est la référence la plus rapide : elle utilise votre propre raccourci, votre manette et vos réglages de notification. **Paramètres > Nouveautés** liste les changements de chaque version.
 
 ## Référence pour les développeurs {#developer-reference}
 
@@ -83,7 +83,7 @@ Tout ce qu'écrit AW Next est dans **`%APPDATA%\Achievement Watcher Next`** (`~/
 | Sauvegardes GBE Fork (écrites par l'émulateur) | `%APPDATA%\GSE Saves` |
 | Sauvegardes Goldberg classiques (idem) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**Paramètres → Avancé → Vider les caches** vide les deux lignes « retéléchargeable » et rien d'autre. Copiez les autres dossiers avant une réinstallation.
+**Paramètres > Avancé > Vider les caches** vide les deux lignes « retéléchargeable » et rien d'autre. Copiez les autres dossiers avant une réinstallation.
 
 ### Ce qui quitte ce PC {#what-leaves-this-pc}
 

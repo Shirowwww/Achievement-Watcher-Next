@@ -82,7 +82,7 @@ devolve cada arquivo.
 
 | O painel diz | O que fazer |
 |---|---|
-| *Nenhuma lista de conquistas encontrada* | O jogo não tem conquistas, ou a fonte está desligada. Confira **Configurações → Fonte**. |
+| *Nenhuma lista de conquistas encontrada* | O jogo não tem conquistas, ou a fonte está desligada. Confira **Configurações > Fonte**. |
 | *Este jogo precisa de um emulador Steam e nenhum está configurado* | Use **Aplicar correção de emulador…** no menu do clique direito. Veja [Configuração do Goldberg / GBE](emulator-setup.md). |
 | *Falta o arquivo de emulador que a lê* | **Instalar o arquivo do emulador**. |
 | *A lista de conquistas não bate com o que o jogo vai procurar* | **Reescrever os dados de conquistas**. Costuma vir depois de atualizar um repack. |
@@ -103,10 +103,6 @@ devolve cada arquivo.
 | *Gerenciado por RUNE, a lista de conquistas dele está vazia* | Alguns jogos conferem a lista do RUNE antes de desbloquear qualquer coisa e param quando ela está vazia. **Preencher a lista de conquistas** e jogue de novo. |
 | *Mais de uma hora jogada e nenhuma conquista registrada* | O crack provavelmente nunca salva conquistas. Use **Mudar para o emulador compatível** se aparecer; senão, confira se o jogo abre da própria pasta. |
 | *Arquivo de identificação do jogo*, com um atalho Steam para este jogo | **Completar as configurações do emulador** escreve o `steam_appid.txt` que falta ao lado do programa que o atalho abre. |
-
----
-
-**Próximo:** [Solução de problemas](troubleshooting.md) - para o que o Estado do jogo não resolve sozinho.
 
 <div align="center">
 

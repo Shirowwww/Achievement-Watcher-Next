@@ -6,9 +6,9 @@ description: "Das Aussehen des Freischaltungs-Popups: die zehn mitgelieferten Pr
 # Benachrichtigungs-Presets
 
 Ein **Preset** ist das Aussehen des Popups über dem Spiel: Layout, Farben, Bewegung und wie es eine
-seltene Freischaltung oder 100 % Abschluss zeigt. Wählen Sie eines unter **Einstellungen →
-Benachrichtigung → Vorlage** (die Raster-Schaltfläche daneben zeigt alle als Bilder), gestalten Sie
-Ihr eigenes unter **Einstellungen → Benachrichtigungs-Presets**, oder importieren Sie eines, das
+seltene Freischaltung oder 100 % Abschluss zeigt. Wählen Sie eines unter **Einstellungen >
+Benachrichtigung > Vorlage** (die Raster-Schaltfläche daneben zeigt alle als Bilder), gestalten Sie
+Ihr eigenes unter **Einstellungen > Benachrichtigungs-Presets**, oder importieren Sie eines, das
 jemand geteilt hat.
 
 > [!NOTE]
@@ -37,11 +37,11 @@ Alle Presets sind gleich breit, ein Wechsel verschiebt das Popup also nie seitli
 | Zustand | Wie es aussieht |
 | --- | --- |
 | **Normal** | Die eigene Farbe des Presets. |
-| **Selten** | Gold bei 5 % oder weniger, Silber bis 10 %, Bronze bis 15 % (Grenzen unter **Einstellungen → Allgemein → Seltenheitsschwellen**), mit der Freischaltrate auf der Karte. |
+| **Selten** | Gold bei 5 % oder weniger, Silber bis 10 %, Bronze bis 15 % (Grenzen unter **Einstellungen > Allgemein > Seltenheitsschwellen**), mit der Freischaltrate auf der Karte. |
 | **100 % Abschluss** | Ein helleres Aussehen mit doppeltem Rand. |
 | **Fortschritt** | Ein Fortschrittsbalken mit der Beschriftung `aktuell/max - %`. |
 
-Jede Konsole kann ihr eigenes Preset und ihren eigenen Ton unter **Einstellungen → Benachrichtigung →
+Jede Konsole kann ihr eigenes Preset und ihren eigenen Ton unter **Einstellungen > Benachrichtigung >
 Emulatoren und Recomp** haben. Ein Preset spielt den im Tab Benachrichtigung gewählten Ton, außer es
 bringt einen eigenen mit (siehe [Ein Preset teilen](#share-a-preset)). **Deckkraft** im Tab
 Benachrichtigung bestimmt, wie durchsichtig das Popup ist.
@@ -57,12 +57,15 @@ Benachrichtigung bestimmt, wie durchsichtig das Popup ist.
 
 ## Ein eigenes gestalten {#design-your-own}
 
-Der Designer ist der Tab **Einstellungen → Benachrichtigungs-Presets**. Alles wird mit normalen
-Bedienelementen eingestellt: kein Code und keine Datei zu bearbeiten. Nichts wird gespeichert, bevor
-Sie **Vorlage erstellen** drücken.
+Der Designer ist der Tab **Einstellungen > Benachrichtigungs-Presets**. Alles wird mit normalen
+Bedienelementen eingestellt: kein Code und keine Datei zu bearbeiten.
+
+1. Wählen Sie einen Ausgangspunkt oder drücken Sie **Überrasch mich**.
+2. Ändern Sie die Bedienelemente, während Sie die Live-Vorschau beobachten.
+3. Drücken Sie **Vorlage erstellen**. Vorher wird nichts gespeichert.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Benachrichtigungs-Presets"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Benachrichtigungs-Presets"></picture><br>
 <sub>Von einem fertigen Entwurf ausgehen und ihn unter einer Live-Vorschau des echten Popups formen, die beim Scrollen sichtbar bleibt</sub>
 </div>
 
@@ -122,8 +125,15 @@ Updates.
 ### Der Layout-Editor {#the-layout-editor}
 
 **Editor** unter der Vorschau öffnet den Entwurf im Vollbild: die Karte in der Mitte, ihre Ebenen
-links, die Einstellungen des gewählten Elements rechts. Ziehen zum Verschieben, an einer Ecke ziehen
-zum Skalieren, den runden Griff zum Drehen. **?** listet alle Kürzel und zeigt die kurze Tour erneut.
+links, die Einstellungen des gewählten Elements rechts.
+
+<div align="center">
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="Der Layout-Editor: oben die Werkzeuge zum Hinzufügen von Elementen, links die Ebenen, in der Mitte die Karte mit der Wahl von Zustand und Hintergrund darunter, rechts die Einstellungen" loading="lazy" decoding="async"></picture><br>
+<sub>Der Layout-Editor: Ebenen links, Karte in der Mitte, Einstellungen rechts</sub>
+</div>
+
+- Ziehen zum Verschieben, an einer Ecke ziehen zum Skalieren, den runden Griff zum Drehen.
+- **?** listet alle Kürzel und zeigt die kurze Tour erneut.
 
 | | Was es tut |
 | --- | --- |
@@ -142,7 +152,7 @@ Preset: **Hintergrund**, **Textfarbe**, **Akzent**, **Rahmen**, **Leuchten**, **
 mitgelieferten Preset, sodass Ihre Version mitwächst, wenn ein Update das Preset verbessert.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="530" alt="Anpassen des AW-Next-Presets mit eigener Schriftdatei und Logo, live in der Vorschau" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Anpassen des AW-Next-Presets mit eigener Schriftdatei und Logo, live in der Vorschau" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next mit eigener Schriftdatei und einem Logo oben rechts: nur angehakte Abschnitte ändern sich</sub>
 </div>
 
@@ -224,10 +234,6 @@ sounds/           optional audio, added to your sound list on import
 Ein Import ändert nie den gewählten Ton und überschreibt nie einen Ihrer Töne: Eine andere Datei
 gleichen Namens kommt als `name (2)` an. Das Feld `author` wird nur gefüllt, wenn Sie Ihren Namen
 selbst ins Preset geschrieben haben.
-
----
-
-**Weiter:** [Overlay](overlay.md) - die Erfolgsliste im Spiel, die nichts mit diesen Popups zu tun hat.
 
 <div align="center">
 

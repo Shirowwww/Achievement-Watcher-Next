@@ -6,9 +6,9 @@ description: "L'aspetto del popup di sblocco: i dieci preset inclusi, la scheda 
 # Preset notifiche
 
 Un **preset** è l'aspetto del popup che compare sopra il gioco: disposizione, colori, movimento e
-come mostra uno sblocco raro o il 100%. Scegline uno in **Impostazioni → Notifiche →
+come mostra uno sblocco raro o il 100%. Scegline uno in **Impostazioni > Notifiche >
 Preimpostazione** (il pulsante a griglia accanto li mostra tutti come immagini), crea il tuo in
-**Impostazioni → Preset notifiche**, o importane uno che qualcuno ha condiviso.
+**Impostazioni > Preset notifiche**, o importane uno che qualcuno ha condiviso.
 
 > [!NOTE]
 > I preset danno stile solo al popup. Con **Tipo di notifica** impostato su *Notifica di Windows* non
@@ -36,11 +36,11 @@ Tutti i preset hanno la stessa larghezza, quindi cambiare non sposta mai il popu
 | Stato | Che aspetto ha |
 | --- | --- |
 | **Normale** | Il colore proprio del preset. |
-| **Raro** | Oro al 5% o meno, argento fino al 10%, bronzo fino al 15% (limiti in **Impostazioni → Generale → Soglie di rarità**), con la percentuale di sblocco sulla scheda. |
+| **Raro** | Oro al 5% o meno, argento fino al 10%, bronzo fino al 15% (limiti in **Impostazioni > Generale > Soglie di rarità**), con la percentuale di sblocco sulla scheda. |
 | **Completamento 100%** | Un aspetto più luminoso con doppio bordo. |
 | **Avanzamento** | Una barra di avanzamento con l'etichetta `attuale/max - %`. |
 
-Ogni console può avere il suo preset e il suo suono in **Impostazioni → Notifiche → Emulatori e
+Ogni console può avere il suo preset e il suo suono in **Impostazioni > Notifiche > Emulatori e
 recomp**. Un preset riproduce il suono scelto nella scheda Notifiche, a meno che non porti il suo
 (vedi [Condividere un preset](#share-a-preset)). **Opacità**, nella scheda Notifiche, decide quanto è
 trasparente il popup.
@@ -55,11 +55,15 @@ trasparente il popup.
 
 ## Crea il tuo {#design-your-own}
 
-L'editor è la scheda **Impostazioni → Preset notifiche**. Tutto si regola con normali controlli: nessun
-codice né file da modificare. Nulla viene salvato finché non premi **Crea preimpostazione**.
+L'editor è la scheda **Impostazioni > Preset notifiche**. Tutto si regola con normali controlli: nessun
+codice né file da modificare.
+
+1. Scegli un punto di partenza, oppure premi **Sorprendimi**.
+2. Cambia i controlli guardando l'anteprima dal vivo.
+3. Premi **Crea preimpostazione**. Prima di allora non viene salvato nulla.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Preset notifiche"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Preset notifiche"></picture><br>
 <sub>Parti da un design completo e modellalo sotto un'anteprima dal vivo del vero popup, che resta visibile mentre i controlli scorrono</sub>
 </div>
 
@@ -119,9 +123,15 @@ aggiornamenti.
 ### L'editor di layout {#the-layout-editor}
 
 **Editor**, sotto l'anteprima, apre il design a schermo intero: la scheda al centro, i livelli a
-sinistra, le impostazioni dell'elemento scelto a destra. Trascina per spostare, tira un angolo per
-ridimensionare, usa la maniglia rotonda per ruotare. **?** elenca tutte le scorciatoie e ripete il
-breve tour.
+sinistra, le impostazioni dell'elemento scelto a destra.
+
+<div align="center">
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="L'editor di layout: in alto gli strumenti per aggiungere elementi, a sinistra i livelli, al centro la scheda con la scelta di stato e sfondo sotto, a destra le impostazioni" loading="lazy" decoding="async"></picture><br>
+<sub>L'editor di layout: livelli a sinistra, scheda al centro, impostazioni a destra</sub>
+</div>
+
+- Trascina per spostare, tira un angolo per ridimensionare, usa la maniglia rotonda per ruotare.
+- **?** elenca tutte le scorciatoie e ripete il breve tour.
 
 | | Cosa fa |
 | --- | --- |
@@ -140,7 +150,7 @@ e **logo**. Spunta ciò che vuoi cambiare. Vengono salvate solo le tue modifiche
 incluso, così quando un aggiornamento lo migliora, migliora anche la tua versione.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="530" alt="Personalizzazione del preset AW Next con un file di carattere e un logo, in anteprima dal vivo" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personalizzazione del preset AW Next con un file di carattere e un logo, in anteprima dal vivo" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next con un suo file di carattere e un logo in alto a destra: cambiano solo le sezioni spuntate</sub>
 </div>
 
@@ -217,10 +227,6 @@ sounds/           optional audio, added to your sound list on import
 Un'importazione non cambia mai il suono che hai scelto e non sovrascrive mai uno dei tuoi: un file
 diverso con lo stesso nome arriva come `name (2)`. Il campo `author` viene compilato solo se hai messo
 tu il tuo nome nel preset.
-
----
-
-**Avanti:** [Overlay](overlay.md) - l'elenco degli obiettivi in gioco, che non ha nulla a che fare con questi popup.
 
 <div align="center">
 

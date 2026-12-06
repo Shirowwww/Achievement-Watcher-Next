@@ -7,8 +7,8 @@ description: "L'apparence de la popup de déblocage : les dix presets fournis, l
 
 Un **preset** est l'apparence de la popup qui s'affiche par-dessus le jeu : sa disposition, ses
 couleurs, son animation, et la façon dont elle montre un déblocage rare ou une complétion à 100 %.
-Choisissez-en un dans **Paramètres → Notification → Préréglage** (le bouton grille à côté les montre
-tous en images), créez le vôtre dans **Paramètres → Presets de notification**, ou importez-en un
+Choisissez-en un dans **Paramètres > Notification > Preset** (le bouton grille à côté les montre
+tous en images), créez le vôtre dans **Paramètres > Presets de notification**, ou importez-en un
 qu'on vous a partagé.
 
 > [!NOTE]
@@ -37,11 +37,11 @@ Tous les presets ont la même largeur, donc en changer ne décale jamais la popu
 | État | À quoi il ressemble |
 | --- | --- |
 | **Normal** | La couleur propre du preset. |
-| **Rare** | Or à 5 % ou moins, argent jusqu'à 10 %, bronze jusqu'à 15 % (limites réglables dans **Paramètres → Général → Seuils de rareté**), avec le taux de déblocage affiché sur la carte. |
+| **Rare** | Or à 5 % ou moins, argent jusqu'à 10 %, bronze jusqu'à 15 % (limites réglables dans **Paramètres > Général > Seuils de rareté**), avec le taux de déblocage affiché sur la carte. |
 | **Complétion à 100 %** | Un rendu plus lumineux avec un double bord. |
 | **Progression** | Une barre de progression avec une étiquette `actuel/max - %`. |
 
-Chaque console peut avoir son propre preset et son propre son dans **Paramètres → Notification →
+Chaque console peut avoir son propre preset et son propre son dans **Paramètres > Notification >
 Émulateurs et recomp**. Un preset joue le son choisi dans l'onglet Notification, sauf s'il apporte le
 sien (voir [Partager un preset](#share-a-preset)). **Opacité**, dans l'onglet Notification, règle la
 transparence de la popup.
@@ -57,12 +57,15 @@ transparence de la popup.
 
 ## Créer le vôtre {#design-your-own}
 
-Le concepteur est l'onglet **Paramètres → Presets de notification**. Tout se règle avec des contrôles
-ordinaires : aucun code ni fichier à modifier. Rien n'est enregistré avant d'appuyer sur **Créer le
-preset**.
+Le concepteur est l'onglet **Paramètres > Presets de notification**. Tout se règle avec des contrôles
+ordinaires : aucun code ni fichier à modifier.
+
+1. Choisissez un point de départ, ou appuyez sur **Surprends-moi**.
+2. Changez les contrôles en regardant l'aperçu en direct.
+3. Appuyez sur **Créer le preset**. Rien n'est enregistré avant cela.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Presets de notification"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="529" alt="Presets de notification"></picture><br>
 <sub>Partez d'un design complet, puis façonnez-le sous un aperçu en direct de la vraie popup, qui reste à l'écran pendant que les contrôles défilent</sub>
 </div>
 
@@ -122,9 +125,15 @@ aux mises à jour.
 ### L'éditeur de mise en page {#the-layout-editor}
 
 **Éditeur**, sous l'aperçu, ouvre le design en plein écran : la carte au milieu, ses calques à
-gauche, les réglages de l'élément choisi à droite. Faites glisser pour déplacer, tirez un coin pour
-redimensionner, utilisez la poignée ronde pour tourner. **?** liste tous les raccourcis et rejoue la
-courte visite.
+gauche, les réglages de l'élément choisi à droite.
+
+<div align="center">
+<picture><source srcset="../assets/shot/preset-editor-800.webp 800w, ../assets/shot/preset-editor.webp 1280w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/preset-editor.png" width="800" height="492" alt="L'éditeur de mise en page : les outils pour ajouter des éléments en haut, les calques à gauche, la carte au milieu avec le choix de l'état et de l'arrière-plan en dessous, et les réglages à droite" loading="lazy" decoding="async"></picture><br>
+<sub>L'éditeur de mise en page : calques à gauche, carte au milieu, réglages à droite</sub>
+</div>
+
+- Faites glisser pour déplacer, tirez un coin pour redimensionner, utilisez la poignée ronde pour tourner.
+- **?** liste tous les raccourcis et rejoue la courte visite.
 
 | | Ce qu'il fait |
 | --- | --- |
@@ -143,7 +152,7 @@ fourni avec l'application : **fond**, **couleur du texte**, **accent**, **bordur
 par-dessus le preset fourni, donc quand une mise à jour améliore ce preset, votre version en profite.
 
 <div align="center">
-<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="530" alt="Personnalisation du preset AW Next avec un fichier de police et un logo, en aperçu direct" loading="lazy" decoding="async"></picture><br>
+<picture><source srcset="../assets/shot/preset-customize-panel-800.webp 800w, ../assets/shot/preset-customize-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/preset-customize-panel.png" width="720" height="529" alt="Personnalisation du preset AW Next avec un fichier de police et un logo, en aperçu direct" loading="lazy" decoding="async"></picture><br>
 <sub>AW Next avec son propre fichier de police et un logo en haut à droite : seules les sections cochées changent</sub>
 </div>
 
@@ -222,10 +231,6 @@ sounds/           optional audio, added to your sound list on import
 Un import ne change jamais le son que vous avez choisi et n'écrase jamais l'un des vôtres : un fichier
 différent portant le même nom arrive en `nom (2)`. Le champ `author` n'est rempli que si vous avez mis
 votre nom dans le preset vous-même.
-
----
-
-**Suite :** [Overlay](overlay.md) - la liste des succès en jeu, qui n'a rien à voir avec ces popups.
 
 <div align="center">
 

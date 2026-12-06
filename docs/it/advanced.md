@@ -5,7 +5,7 @@ description: "Gli strumenti di manutenzione in Impostazioni, Avanzate: svuotare 
 
 # Strumenti avanzati
 
-Questi strumenti sono in **Impostazioni → Avanzate** o nel menu del clic destro di un gioco. La scheda
+Questi strumenti sono in **Impostazioni > Avanzate** o nel menu del clic destro di un gioco. La scheda
 Avanzate compare solo in modalità **Avanzata**: cambia il controllo **Interfaccia** in cima alle
 Impostazioni se non la vedi. Tornare indietro non fa perdere nulla.
 
@@ -24,7 +24,7 @@ Impostazioni se non la vedi. Tornare indietro non fa perdere nulla.
 | **Aggiornamenti automatici dei dati sugli obiettivi** | Attivo per impostazione predefinita. Disattivalo solo se curi tu i file `steam_cache`. |
 
 Altre impostazioni hanno lasciato questa scheda: **Disattiva l'accelerazione hardware** e **Giochi
-rimossi** sono in **Impostazioni → Generale**, e **Account Steam principale** è in **Impostazioni →
+rimossi** sono in **Impostazioni > Generale**, e **Account Steam principale** è in **Impostazioni >
 Account**. Le riparazioni degli emulatori hanno le loro schede, **Steam / GBE Fork** e
 **Ubisoft / Uplay R1/R2** (modalità Avanzata).
 
@@ -49,7 +49,7 @@ chiave, token o password nascosti. Allegalo a una segnalazione di bug; vedi
 
 **Esporta profilo…** salva impostazioni, scelte della libreria, preset, temi, copertine, sfondi, punti
 di ripristino GBE e tempo di gioco in un file `.awbackup`, per una reinstallazione o un PC nuovo. Gli
-accessi non vengono mai salvati: accedi di nuovo in **Impostazioni → Account** dopo. **Ripristina
+accessi non vengono mai salvati: accedi di nuovo in **Impostazioni > Account** dopo. **Ripristina
 profilo…** controlla tutto il file e lo applica all'avvio successivo. Se il ripristino fallisce, tutto
 torna com'era.
 
@@ -94,28 +94,28 @@ salvataggi SmartSteamEmu e SKIDROW, usa **Reimposta i successi…**.
 | Voce | Cosa succede | Come annullarlo |
 |---|---|---|
 | **Nascondi dalla vista** | Il gioco esce dalle viste della libreria e dalle statistiche, ma resta monitorato e continua a notificare. | Nel menu Raccolte apri **Nascosti**, fai clic destro sul gioco e scegli **Mostra di nuovo**. |
-| **Rimuovi da AW Next** | La scansione lo salta. Pensato per strumenti e cartelle che non sono giochi. | **Impostazioni → Generale → Giochi rimossi**, in fondo. |
+| **Rimuovi da AW Next** | La scansione lo salta. Pensato per strumenti e cartelle che non sono giochi. | **Impostazioni > Generale > Giochi rimossi**, in fondo. |
 | **Cancella i dati di questo gioco…** | Cancella tutto ciò che AW Next tiene sul gioco: salvataggi degli obiettivi (copiati prima), tempo di gioco, cache, impostazioni del gioco e le impostazioni dell'emulatore scritte da AW Next. | Niente da annullare: la scansione successiva lo trova come gioco nuovo. |
 
 ## Rinominare un gioco {#renaming-a-game}
 
-**Impostazioni di gioco → Rinomina…** nel menu del clic destro cambia il nome con cui appare un gioco,
+**Impostazioni di gioco > Rinomina…** nel menu del clic destro cambia il nome con cui appare un gioco,
 anche nelle notifiche e nelle cartelle di screenshot e clip. La ricerca trova sempre il nome
-originale. **Ripristina il nome originale** torna indietro. **Impostazioni di gioco → Ordina come…**
+originale. **Ripristina il nome originale** torna indietro. **Impostazioni di gioco > Ordina come…**
 cambia solo dove il gioco viene ordinato, per esempio «The Witcher 3» sotto la W.
 
-**Impostazioni → Generale → Titoli dei giochi nella mia lingua**, attivo per impostazione predefinita,
+**Impostazioni > Generale > Titoli dei giochi nella mia lingua**, attivo per impostazione predefinita,
 mostra i giochi Steam col titolo nella tua lingua degli obiettivi. Un nome scelto da te vince sempre.
 
 ## Modificare il tempo di gioco {#editing-a-games-playtime}
 
-**Obiettivi e tempo di gioco → Modifica il tempo di gioco…** nel menu del clic destro sostituisce il
+**Obiettivi e tempo di gioco > Modifica il tempo di gioco…** nel menu del clic destro sostituisce il
 tempo totale di un gioco. Scrivi ore (`12.5`) oppure ore e minuti (`12h30` o `12:30`). Le sessioni
 successive si sommano. Un gioco che possiedi su Steam non scende mai sotto il tempo che indica Steam.
 
 ## Un'altra lingua degli obiettivi per un gioco {#a-different-achievement-language-for-one-game}
 
-**Impostazioni di gioco → Lingua degli obiettivi** nel menu del clic destro mostra gli obiettivi e le
+**Impostazioni di gioco > Lingua degli obiettivi** nel menu del clic destro mostra gli obiettivi e le
 notifiche di un gioco in un'altra lingua. **Come l'app** torna alla scelta generale.
 
 ## Aggiungere un gioco a mano {#add-a-game-manually}
@@ -169,10 +169,6 @@ originali del gioco dopo una riparazione che li ha sostituiti.
 > [!WARNING]
 > Le riparazioni fanno dei backup, ma modificano comunque i file del gioco. Usale solo con giochi che
 > possiedi.
-
----
-
-**Avanti:** [FAQ](faq.md) - risposte brevi alle domande più frequenti.
 
 <div align="center">
 

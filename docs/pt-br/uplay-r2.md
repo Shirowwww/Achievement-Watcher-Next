@@ -14,13 +14,13 @@ Há dois tipos de loader: **R2** para jogos de mais ou menos 2019 em diante, **R
 
 ## Reparar um jogo {#repair-a-game}
 
-1. Adicione a biblioteca do jogo em **Configurações → Pastas** e deixe a verificação rodar.
+1. Adicione a biblioteca do jogo em **Configurações > Pastas** e deixe a verificação rodar.
 2. Abra o painel **Game Health** do jogo e leia **Diagnosticar configuração do Uplay R1/R2**.
 3. Rode **Aplicar a correção de conquistas Ubisoft…** e abra o jogo uma vez.
 
 Cada arquivo alterado pelo reparo ganha antes um backup em `<game>\.aw-backups\` e volta ao lugar se o reparo falhar.
 
-**Configurações → Ubisoft / Uplay R1/R2** (modo Avançado) oferece as mesmas ferramentas para muitos jogos de uma vez:
+**Configurações > Ubisoft / Uplay R1/R2** (modo Avançado) oferece as mesmas ferramentas para muitos jogos de uma vez:
 
 <div align="center">
 <picture><source srcset="../assets/shot/uplay-r2-panel-800.webp 800w, ../assets/shot/uplay-r2-panel.webp 928w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/uplay-r2-panel.png" width="720" height="536" alt="Configurações - Ubisoft / Uplay R2"></picture><br>
@@ -44,7 +44,7 @@ Alguns jogos (Avatar: Frontiers of Pandora, por exemplo) acham que estão descon
 ## As conquistas continuam em 0% {#achievements-remain-at-0}
 
 - Rode **Diagnosticar configuração do Uplay R1/R2** de novo depois de uma atualização do jogo, porque as atualizações costumam desfazer o reparo.
-- Deixe o **Log de diagnóstico** ligado (é o padrão) em **Configurações → Ubisoft / Uplay R1/R2**. O loader então grava `upc_r2.log` (ou `upc_r1.log`) ao lado da DLL dele, que o Game Health lê para saber o que o jogo pediu.
+- Deixe o **Log de diagnóstico** ligado (é o padrão) em **Configurações > Ubisoft / Uplay R1/R2**. O loader então grava `upc_r2.log` (ou `upc_r1.log`) ao lado da DLL dele, que o Game Health lê para saber o que o jogo pediu.
 - Confira `%APPDATA%\Achievement Watcher Next\logs\parser.log`.
 
 Se o seu antivírus apagar um arquivo do loader, o Game Health avisa e oferece liberar a pasta e devolver os arquivos. Veja [os arquivos do emulador são marcados](troubleshooting.md#the-emulator-files-are-flagged).

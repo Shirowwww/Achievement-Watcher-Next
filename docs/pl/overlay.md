@@ -34,7 +34,7 @@ zamykasz.
 - Jeden wiersz na osiągnięcie z jego stanem (`Odblokowane` lub `Zablokowane`), datą odblokowania i
   paskiem postępu dla osiągnięć z licznikiem.
 - Odznakę rzadkości (`★ 12.3%`), gdy znany jest odsetek odblokowań, w kolorze złota, srebra lub
-  brązu dla rzadkich. **Ustawienia → Ogólne → Odznaki rzadkości** zmienia sposób oceniania.
+  brązu dla rzadkich. **Ustawienia > Ogólne > Odznaki rzadkości** zmienia sposób oceniania.
 - Najpierw przypięte osiągnięcia. Mała pinezka w zablokowanym wierszu przypina go lub odpina; znika,
   gdy osiągnięcie zostanie odblokowane.
 - Pod **Odblokowane** przyciski zrzutu ekranu i klipu z tego odblokowania, jeśli istnieją.
@@ -60,7 +60,7 @@ opisy.
 
 ## Kontroler (gamepad) {#controller-gamepad}
 
-Włącz **Sterowanie nakładką w grze za pomocą kontrolera** w **Ustawienia → Kontroler**. Wtedy
+Włącz **Sterowanie nakładką w grze za pomocą kontrolera** w **Ustawienia > Kontroler**. Wtedy
 **Back + Start + LB** otwiera lub zamyka nakładkę, **LB + X** pozwala się po niej poruszać, a
 przytrzymanie **LB + RB** przesuwa ją lewą gałką i przewija prawą. Każdy skrót można zmienić.
 Szczegóły są w [przewodniku po kontrolerze](controller.md).
@@ -88,10 +88,6 @@ działają też z klawiatury.
 - Nakładka używa języka aplikacji.
 - Po pierwszym otwarciu czeka gotowa w tle przez 5 minut, więc otwiera się ponownie niemal od razu.
 - Tekst osiągnięć jest tylko wyświetlany, nigdy uruchamiany.
-
----
-
-**Dalej:** [Przewodnik po kontrolerze](controller.md) - sterowanie nakładką i aplikacją gamepadem.
 
 <div align="center">
 

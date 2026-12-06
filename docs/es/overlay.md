@@ -34,7 +34,7 @@ abres y cierras tú.
 - Una fila por logro con su estado (`Desbloqueado` o `Bloqueado`), la fecha de desbloqueo y una
   barra de progreso para los logros con contador.
 - Una insignia de rareza (`★ 12.3%`) cuando se conoce el porcentaje de desbloqueo, en oro, plata o
-  bronce para los raros. **Ajustes → General → Insignias de rareza** cambia cómo se clasifican.
+  bronce para los raros. **Ajustes > General > Insignias de rareza** cambia cómo se clasifican.
 - Los logros fijados primero. La pequeña chincheta de una fila bloqueada la fija o la suelta; la
   chincheta desaparece cuando el logro se desbloquea.
 - Bajo **Desbloqueado**, botones para la captura y el clip tomados en ese desbloqueo, si los hay.
@@ -60,7 +60,7 @@ descripciones tapadas.
 
 ## Mando (gamepad) {#controller-gamepad}
 
-Activa **Controlar el overlay en el juego con un mando** en **Ajustes → Mando**. Después
+Activa **Controlar el overlay en el juego con un mando** en **Ajustes > Mando**. Después
 **Back + Start + LB** abre o cierra el overlay, **LB + X** te deja moverte por él, y mantener
 **LB + RB** lo desplaza con el stick izquierdo y hace scroll con el derecho. Cada atajo se puede
 cambiar. La [guía del mando](controller.md) tiene los detalles.
@@ -90,10 +90,6 @@ opciones también funcionan con el teclado.
 - Tras la primera apertura queda listo en segundo plano durante 5 minutos, así que se reabre casi al
   instante.
 - El texto de los logros solo se muestra, nunca se ejecuta.
-
----
-
-**Siguiente:** [Guía del mando](controller.md) - manejar el overlay y la app con un mando.
 
 <div align="center">
 

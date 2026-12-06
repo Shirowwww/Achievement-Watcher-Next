@@ -14,7 +14,7 @@ and logs helps most.
 1. Download `Achievement.Watcher.<version>.AppImage` from the
    [latest release](https://github.com/Shirowwww/Achievement-Watcher-Next/releases/latest).
 2. Put it in a folder of your own, such as `~/Applications`, and make it executable: in the file
-   manager, **Properties → Allow executing file as program**, or in a terminal:
+   manager, **Properties > Allow executing file as program**, or in a terminal:
 
    ```bash
    chmod +x Achievement.Watcher.*.AppImage
@@ -25,7 +25,7 @@ and logs helps most.
 If it does not start, install FUSE 2: `libfuse2t64` on Ubuntu 24.04 and later, `libfuse2` on older
 Ubuntu and Debian, `fuse-libs` on Fedora, `fuse2` on Arch.
 
-AW Next adds itself to the application menu. **Settings → General → Launch at startup** starts it in
+AW Next adds itself to the application menu. **Settings > General > Launch at startup** starts it in
 the tray at each login. Your data is in `~/.config/Achievement Watcher Next`.
 
 ## Updates
@@ -48,7 +48,7 @@ but have not been tried.
   shows.
 - **Tray**: KDE and COSMIC show the icon as is. GNOME needs the AppIndicator extension (on by default
   on Ubuntu). Hyprland needs a bar with a tray, such as Waybar's `tray` module.
-- **Notifications** are the desktop's own. Do Not Disturb hides them unless **Settings → Notification →
+- **Notifications** are the desktop's own. Do Not Disturb hides them unless **Settings > Notification >
   Priority notifications** is on. On Hyprland, run a notification daemon such as mako, dunst or
   SwayNC; mako needs `layer=overlay` in its config to show above a full-screen game. AW Next's own
   popup shows above the game either way.
@@ -80,9 +80,9 @@ driver). For those, set a shortcut in your desktop's keyboard settings that runs
 
 It opens or closes the overlay of the running AW Next, and keeps working after updates.
 
-- **GNOME:** **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts → Add Shortcut**.
-- **KDE Plasma 6:** **System Settings → Keyboard → Shortcuts → Add New → Command or Script**.
-- **KDE Plasma 5:** **System Settings → Shortcuts → Custom Shortcuts → Edit → New → Global Shortcut →
+- **GNOME:** **Settings > Keyboard > View and Customize Shortcuts > Custom Shortcuts > Add Shortcut**.
+- **KDE Plasma 6:** **System Settings > Keyboard > Shortcuts > Add New > Command or Script**.
+- **KDE Plasma 5:** **System Settings > Shortcuts > Custom Shortcuts > Edit > New > Global Shortcut >
   Command/URL**.
 - **Hyprland** 0.55 and later, in `~/.config/hypr/hyprland.lua`:
 
@@ -92,7 +92,7 @@ It opens or closes the overlay of the running AW Next, and keeps working after u
 
   In an older `hyprland.conf`:
   `bind = CTRL SHIFT, K, exec, /home/you/.local/bin/achievement-watcher --toggle-overlay`.
-- **COSMIC:** **Settings → Input devices → Keyboard → Keyboard shortcuts → Custom shortcuts → Add
+- **COSMIC:** **Settings > Input devices > Keyboard > Keyboard shortcuts > Custom shortcuts > Add
   shortcut**.
 
 On Hyprland, this window rule keeps a full-screen game full screen with the overlay above it:
@@ -114,7 +114,7 @@ at the next start.
 
 - **Steam**: found whether it comes from your distribution, Flathub or Snap, with its libraries on
   other disks and each game's Proton prefix. AW Next shows its own popup for Steam games only once
-  **Settings → Notification → Steam client games** is on.
+  **Settings > Notification > Steam client games** is on.
 - **Lutris** and **Bottles**: their games are listed with their prefix.
 - **Heroic**: Epic games installed through Heroic count as Epic games.
 - **Plain Wine**: the `~/.wine` prefix and any prefix folder you add.
@@ -144,11 +144,6 @@ If you try it on a real Deck, an
 
 Include your distribution, desktop (GNOME or KDE, Wayland or X11), how the game runs (Steam with
 Proton, Lutris, Heroic, Bottles, Wine) and the files in `~/.config/Achievement Watcher Next/logs`.
-
----
-
-**Next:** [Troubleshooting](troubleshooting.md), for discovery, progress, notification and playtime
-problems.
 
 <div align="center">
 

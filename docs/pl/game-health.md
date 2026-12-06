@@ -81,7 +81,7 @@ nie uda się w połowie, przywraca każdy plik.
 
 | Panel mówi | Co zrobić |
 |---|---|
-| *Nie znaleziono listy osiągnięć* | Gra nie ma osiągnięć albo jej źródło jest wyłączone. Sprawdź **Ustawienia → Źródło**. |
+| *Nie znaleziono listy osiągnięć* | Gra nie ma osiągnięć albo jej źródło jest wyłączone. Sprawdź **Ustawienia > Źródło**. |
 | *Ta gra potrzebuje emulatora Steam, a żaden nie jest skonfigurowany* | Użyj **Zastosuj poprawkę emulatora…** z menu prawego przycisku. Zobacz [Konfiguracja Goldberg / GBE](emulator-setup.md). |
 | *Brakuje pliku emulatora, który ją czyta* | **Zainstaluj plik emulatora**. |
 | *Lista osiągnięć nie zgadza się z tym, czego gra będzie szukać* | **Zapisz dane osiągnięć ponownie**. Zwykle po aktualizacji repacka. |
@@ -102,10 +102,6 @@ nie uda się w połowie, przywraca każdy plik.
 | *Obsługiwane przez RUNE, lista osiągnięć jest pusta* | Niektóre gry sprawdzają listę RUNE, zanim cokolwiek odblokują, i przestają działać, gdy jest pusta. **Uzupełnij listę osiągnięć**, a potem zagraj ponownie. |
 | *Ponad godzina gry i żadne osiągnięcie nie zapisane* | Crack najpewniej nigdy nie zapisuje osiągnięć. Użyj **Przełącz na obsługiwany emulator**, jeśli jest dostępne; w przeciwnym razie sprawdź, czy gra startuje z własnego folderu. |
 | *Plik identyfikatora gry*, ze skrótem Steam do tej gry | **Uzupełnij ustawienia emulatora** zapisuje brakujący `steam_appid.txt` obok programu, który uruchamia skrót. |
-
----
-
-**Dalej:** [Rozwiązywanie problemów](troubleshooting.md) - na problemy, których Stan gry nie rozwiąże sam.
 
 <div align="center">
 

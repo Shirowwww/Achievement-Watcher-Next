@@ -10,7 +10,7 @@ Des réponses courtes aux questions habituelles, chacune avec un lien vers le gu
 ## Pour commencer {#getting-set-up}
 
 ### Faut-il une clé Steam Web API, ou un compte ? {#do-i-need-a-steam-web-api-key-or-an-account}
-Non. Les listes de succès viennent de sources publiques sans clé. Vos succès Steam sont lus dans les fichiers de Steam sur ce PC, donc un profil privé marche pour tous les jeux joués ici. Les comptes sont facultatifs : **Paramètres → Comptes** connecte Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games ou RetroAchievements pour ajouter ce que ce PC ne voit pas, comme les jeux joués ailleurs. Les sessions sont enregistrées chiffrées sur ce PC. Voir [Comptes connectés](sources.md#connected-accounts).
+Non. Les listes de succès viennent de sources publiques sans clé. Vos succès Steam sont lus dans les fichiers de Steam sur ce PC, donc un profil privé marche pour tous les jeux joués ici. Les comptes sont facultatifs : **Paramètres > Comptes** connecte Steam, Epic, Xbox PC, PlayStation, EA, Rockstar Games ou RetroAchievements pour ajouter ce que ce PC ne voit pas, comme les jeux joués ailleurs. Les sessions sont enregistrées chiffrées sur ce PC. Voir [Comptes connectés](sources.md#connected-accounts).
 
 ### Sur quels systèmes fonctionne-t-il ? {#which-platforms-does-it-run-on}
 Windows 10 et 11, et Linux (x64). Rien d'autre n'est à installer.
@@ -19,10 +19,10 @@ Windows 10 et 11, et Linux (x64). Rien d'autre n'est à installer.
 Sous Linux, oui, en bêta : une AppImage native pour GNOME et KDE Plasma, sous Wayland ou X11. Elle trouve les jeux lancés avec Steam et Proton, Wine, Lutris, Heroic ou Bottles, et se met à jour toute seule. Sur Steam Deck, la prise en charge est récente et n'a pas été vérifiée sur un vrai Deck. Voir [Linux et Steam Deck](linux.md).
 
 ### Gère-t-il RetroAchievements ? {#does-it-support-retroachievements}
-Oui. Activez **RetroAchievements** dans **Paramètres → Consoles et portages**, puis saisissez votre nom d'utilisateur et votre clé Web API dans **Paramètres → Comptes**. Vos jeux arrivent tout seuls, et les nouveaux succès s'affichent pendant que l'émulateur tourne. Voir [RetroAchievements](sources.md#retroachievements).
+Oui. Activez **RetroAchievements** dans **Paramètres > Consoles et portages**, puis saisissez votre nom d'utilisateur et votre clé Web API dans **Paramètres > Comptes**. Vos jeux arrivent tout seuls, et les nouveaux succès s'affichent pendant que l'émulateur tourne. Voir [RetroAchievements](sources.md#retroachievements).
 
 ### Affiche-t-il les trophées PlayStation ? {#does-it-show-playstation-trophies}
-Oui. Connectez votre compte PlayStation dans **Paramètres → Comptes** (vous vous connectez sur la page de Sony) et vos jeux et trophées arrivent, avec le taux de Sony pour chaque trophée. La connexion dure des semaines et se renouvelle seule. Une PS3 ou PS4 jailbreakée peut aussi être lue par FTP depuis le même onglet. Voir [Comptes connectés](sources.md#connected-accounts).
+Oui. Connectez votre compte PlayStation dans **Paramètres > Comptes** (vous vous connectez sur la page de Sony) et vos jeux et trophées arrivent, avec le taux de Sony pour chaque trophée. La connexion dure des semaines et se renouvelle seule. Une PS3 ou PS4 jailbreakée peut aussi être lue par FTP depuis le même onglet. Voir [Comptes connectés](sources.md#connected-accounts).
 
 ### Fonctionne-t-il hors connexion ? {#does-it-work-offline}
 Oui, pour les jeux locaux et tout ce qui a déjà été vu. Les noms, descriptions et images sont téléchargés une fois et gardés dans `%APPDATA%\Achievement Watcher Next\steam_cache` (`~/.config/Achievement Watcher Next/steam_cache` sous Linux).
@@ -31,15 +31,15 @@ Oui, pour les jeux locaux et tout ce qui a déjà été vu. Les noms, descriptio
 Non. Simple masque des réglages et ne désactive rien. Revenir en Avancé réaffiche chaque réglage avec sa valeur. Voir [Premiers pas](getting-started.md#simple-and-advanced).
 
 ### Peut-il afficher des jeux possédés mais jamais installés, ou des succès obtenus sur un autre PC ? {#can-it-show-games-i-own-but-never-installed-or-unlocks-from-another-pc}
-Oui. Réglez la source Steam sur **Possédé(s)** et connectez votre compte Steam, puis activez **Ajouter les jeux que tu possèdes** ou **Ajouter les jeux partagés avec toi via la famille Steam** dans **Paramètres → Comptes**. Les deux sont désactivés par défaut, car une grande bibliothèque rallonge beaucoup la première analyse. Un jeu sans rien sur ce PC est alors lu sur votre profil Steam, dont les détails de jeu doivent être publics. Voir [Comptes connectés](sources.md#connected-accounts).
+Oui. Réglez la source Steam sur **Possédé(s)** et connectez votre compte Steam, puis activez **Ajouter les jeux que tu possèdes** ou **Ajouter les jeux partagés avec toi via la famille Steam** dans **Paramètres > Comptes**. Les deux sont désactivés par défaut, car une grande bibliothèque rallonge beaucoup la première analyse. Un jeu sans rien sur ce PC est alors lu sur votre profil Steam, dont les détails de jeu doivent être publics. Voir [Comptes connectés](sources.md#connected-accounts).
 
 ## La bibliothèque {#the-library}
 
 ### Un jeu manque {#a-game-is-missing}
-Vérifiez que sa source est activée dans **Paramètres → Sources** (ou **Consoles et portages**), lancez la **Recherche auto** dans **Paramètres → Dossiers**, et désactivez **Afficher uniquement les jeux installés**. La liste complète est dans le [Dépannage](troubleshooting.md#a-game-is-missing).
+Vérifiez que sa source est activée dans **Paramètres > Sources** (ou **Consoles et portages**), lancez la **Recherche auto** dans **Paramètres > Dossiers**, et désactivez **Afficher uniquement les jeux installés**. La liste complète est dans le [Dépannage](troubleshooting.md#a-game-is-missing).
 
 ### Un jeu affiche « Pas de succès » {#a-game-shows-no-achievements}
-Le jeu n'a pas de succès. Il reste dans la bibliothèque, son temps de jeu est compté, et il est exclu des statistiques de complétion. Le réglage **Mention « Pas de succès »** dans **Paramètres → Apparence → Tuiles de la bibliothèque** écrit ces mots sur sa tuile ou la laisse vide.
+Le jeu n'a pas de succès. Il reste dans la bibliothèque, son temps de jeu est compté, et il est exclu des statistiques de complétion. Le réglage **Mention « Pas de succès »** dans **Paramètres > Apparence > Tuiles de la bibliothèque** écrit ces mots sur sa tuile ou la laisse vide.
 
 ### Un jeu affiche 0 % alors que j'ai débloqué des succès {#a-game-shows-0-although-i-have-unlocked-achievements}
 AW Next trouve la liste des succès mais pas de fichier de déblocage. Ouvrez le panneau [Game Health](game-health.md) du jeu : il nomme la pièce manquante et propose les réparations utiles.
@@ -51,13 +51,13 @@ AW Next compte son temps de jeu, mais rien sur ce PC n'enregistre encore ses suc
 Les anciennes versions prenaient les installateurs et outils des repacks pour des jeux. AW Next les ignore désormais. Masquez ou retirez une fois les anciennes entrées ; elles ne reviennent pas.
 
 ### Un jeu ajouté à Steam avec LuaTools ou SteamTools n'affiche aucun succès {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Lancez-le depuis Steam et débloquez quelque chose : Steam enregistre le succès, et AW Next le lit quel que soit le réglage Steam dans **Paramètres → Sources**. Les jeux GreenLuma ne sont lus que si les jeux Steam sont activés.
+Lancez-le depuis Steam et débloquez quelque chose : Steam enregistre le succès, et AW Next le lit quel que soit le réglage Steam dans **Paramètres > Sources**. Les jeux GreenLuma ne sont lus que si les jeux Steam sont activés.
 
 ### Pourquoi le même jeu apparaît-il deux fois ? {#why-does-the-same-game-appear-twice}
-Deux sources l'ont trouvé. **Fusionner les doublons** dans **Paramètres → Général** les réunit. Si une entrée est un vieux dossier de sauvegarde, retirez-la (les jeux retirés sont listés en bas de **Paramètres → Général**).
+Deux sources l'ont trouvé. **Fusionner les doublons** dans **Paramètres > Général** les réunit. Si une entrée est un vieux dossier de sauvegarde, retirez-la (les jeux retirés sont listés en bas de **Paramètres > Général**).
 
 ### Une mise à jour du jeu a ajouté des succès que je ne vois pas {#a-game-update-added-achievements-and-i-do-not-see-them}
-Une liste se revérifie tous les 3 jours. Pour vérifier maintenant, utilisez **Paramètres → Avancé → Revérifier les listes de succès**.
+Une liste se revérifie tous les 3 jours. Pour vérifier maintenant, utilisez **Paramètres > Avancé > Revérifier les listes de succès**.
 
 ### Un jeu a été associé à la mauvaise version Steam {#a-game-was-matched-to-the-wrong-steam-release}
 Faites un clic droit dessus et choisissez **Définir l'AppID manuellement…**. Voir [Définir l'AppID d'un jeu à la main](advanced.md#set-a-games-appid-by-hand).
@@ -77,7 +77,7 @@ C'est le mode Ne pas déranger de Windows. Activez **Notifications prioritaires*
 Oui. Dix presets sont fournis, l'onglet **Presets de notification** crée les vôtres, et chaque preset s'exporte en un seul fichier `.awpreset`. Voir [Presets de notification](presets.md).
 
 ### Puis-je montrer mes succès en stream ? {#can-i-put-unlocks-on-my-stream}
-Oui, avec une source Navigateur dans OBS. L'adresse est dans **Paramètres → Captures → Source navigateur OBS**. Voir [Afficher les succès en stream (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Oui, avec une source Navigateur dans OBS. L'adresse est dans **Paramètres > Captures > Source navigateur OBS**. Voir [Afficher les succès en stream (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### L'overlay et la popup, c'est la même chose ? {#is-the-overlay-the-same-thing-as-the-popup}
 Non. La popup annonce un succès. L'**overlay** est la liste complète des succès que vous ouvrez avec `Ctrl+Shift+K` pendant qu'un jeu tourne. Voir le [guide de l'overlay](overlay.md).
@@ -105,10 +105,10 @@ AW Next chiffre vos connexions avec le trousseau de votre bureau. Avec l'ouvertu
 Tout est dans `%APPDATA%\Achievement Watcher Next` (`~/.config/Achievement Watcher Next` sous Linux), et la mise à jour le garde. Le premier lancement importe aussi un ancien dossier Achievement Watcher sans le modifier. Les mises à jour ne téléchargent que ce qui a changé. Voir [Mises à jour et données existantes](getting-started.md#updates-and-existing-data).
 
 ### Puis-je avoir une correction avant la prochaine version ? {#can-i-get-a-fix-before-the-next-release}
-Oui, avec une version nightly, publiée sur la page des versions GitHub et dans le salon #nightly sur Discord. Les nightlies sont plus récentes mais moins testées. Choisissez **Paramètres → Général → Canal de mise à jour → Nightly**, et revenez à **Stable** quand vous voulez. Voir [Versions nightly](getting-started.md#nightly-builds).
+Oui, avec une version nightly, publiée sur la page des versions GitHub et dans le salon #nightly sur Discord. Les nightlies sont plus récentes mais moins testées. Choisissez **Paramètres > Général > Canal de mise à jour > Nightly**, et revenez à **Stable** quand vous voulez. Voir [Versions nightly](getting-started.md#nightly-builds).
 
 ### Comment passer à un nouveau PC, ou sauvegarder ma configuration ? {#how-do-i-move-to-a-new-pc-or-back-up-my-setup}
-**Paramètres → Avancé → Sauvegarde du profil → Exporter le profil…** enregistre vos réglages, choix de bibliothèque, presets, thèmes, jaquettes et temps de jeu dans un seul fichier `.awbackup`. Sur le nouveau PC, choisissez **Restaurer le profil…** ; il s'applique au démarrage suivant. Les connexions ne sont pas enregistrées : reconnectez vos comptes. Voir [Sauvegarde du profil](advanced.md#profile-backup).
+**Paramètres > Avancé > Sauvegarde du profil > Exporter le profil…** enregistre vos réglages, choix de bibliothèque, presets, thèmes, jaquettes et temps de jeu dans un seul fichier `.awbackup`. Sur le nouveau PC, choisissez **Restaurer le profil…** ; il s'applique au démarrage suivant. Les connexions ne sont pas enregistrées : reconnectez vos comptes. Voir [Sauvegarde du profil](advanced.md#profile-backup).
 
 ### Existe-t-il une version portable ? {#is-there-a-portable-version}
 Oui. Le ZIP portable garde l'application et ses données dans un seul dossier. Quand une nouvelle version sort, il ouvre la page de la version au lieu de l'installer ; extrayez la nouvelle archive par-dessus l'ancien dossier et vos données restent.

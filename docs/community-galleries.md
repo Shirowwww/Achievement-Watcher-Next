@@ -7,14 +7,14 @@ Two galleries, one set of rules.
 | [Preset gallery](gallery/) | `.awpreset` | The notification popup: layout, type, colours, motion and sound |
 | [Theme gallery](gallery/themes/) | `.awtheme` | The rest of the app: window, title bar, library, achievement lists, settings and overlay |
 
-To use one, download the file, then use **Settings → Notification presets → Import** or
-**Settings → Appearance → Import**. This page is about sending your own.
+To use one, download the file, then use **Settings > Notification presets > Import** or
+**Settings > Appearance > Import**. This page is about sending your own.
 
 ## Sending one
 
 Nothing leaves your browser until you press **Publish**.
 
-1. **Export it**: **Settings → Notification presets → Export** for a preset, **Settings → Appearance →
+1. **Export it**: **Settings > Notification presets > Export** for a preset, **Settings > Appearance >
    Export** for a theme. The file already carries its name, description, version and tags.
 2. **Choose the file** in the *Send yours* panel on the gallery page, or drop it there.
 3. **Check what the card will say**: a **name**, a one-line **description**, **tags** and a
@@ -113,16 +113,12 @@ wait, so try again later. There is nothing to install for it.
 SAN themes are not listed here. People share `.san` files with each other directly, SAN offers no
 list to link to, and the themes belong to the people who made them.
 
-AW Next can read yours instead: **Settings → Notification presets → Import SAN theme** reads a `.san`
+AW Next can read yours instead: **Settings > Notification presets > Import SAN theme** reads a `.san`
 file, and **Import from SAN on this PC** reads the themes saved in SAN. The theme becomes an AW Next
 preset; see [Presets](presets.md#import-a-theme-from-steam-achievement-notifier). If it is your own
 work, export that preset and send it like any other.
 
 - [Steam Achievement Notifier](https://github.com/SteamAchievementNotifier/SteamAchievementNotifier)
-
----
-
-**Next:** [Notification presets](presets.md): what a preset is, and how to make one.
 
 <div align="center">
 

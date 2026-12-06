@@ -43,7 +43,7 @@ Lies der Reihe nach oder spring zu dem, was du brauchst. Jede Seite endet mit ei
 | [Vergleich](comparison.md) | Was AW Next von Achievement Watcher 2.x und Achievements unterscheidet |
 | [Community-Galerien](community-galleries.md) | Presets und Designs von anderen, und deine eigenen teilen |
 
-Bei geöffneter App ist **Einstellungen → Hilfe** die schnellste Referenz: Sie nutzt dein eigenes Tastenkürzel, deinen Controller und deine Benachrichtigungseinstellungen. **Einstellungen → Neuigkeiten** listet die Änderungen jeder Version.
+Bei geöffneter App ist **Einstellungen > Hilfe** die schnellste Referenz: Sie nutzt dein eigenes Tastenkürzel, deinen Controller und deine Benachrichtigungseinstellungen. **Einstellungen > Neuigkeiten** listet die Änderungen jeder Version.
 
 ## Referenz für Entwickler {#developer-reference}
 
@@ -83,7 +83,7 @@ Alles, was AW Next schreibt, liegt in **`%APPDATA%\Achievement Watcher Next`** (
 | GBE-Fork-Spielstände (vom Emulator geschrieben) | `%APPDATA%\GSE Saves` |
 | Klassische Goldberg-Spielstände (ebenso) | `%APPDATA%\Goldberg SteamEmu Saves` |
 
-**Einstellungen → Erweitert → Caches leeren** leert die beiden „erneut ladbar“-Zeilen und sonst nichts. Kopiere die anderen Ordner vor einer Neuinstallation.
+**Einstellungen > Erweitert > Caches leeren** leert die beiden „erneut ladbar“-Zeilen und sonst nichts. Kopiere die anderen Ordner vor einer Neuinstallation.
 
 ### Was diesen PC verlässt {#what-leaves-this-pc}
 

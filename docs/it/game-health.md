@@ -82,7 +82,7 @@ riparazione che fallisce a metà rimette ogni file al suo posto.
 
 | Il pannello dice | Cosa fare |
 |---|---|
-| *Nessun elenco di obiettivi trovato* | Il gioco non ha obiettivi, o la sua sorgente è spenta. Controlla **Impostazioni → Sorgente**. |
+| *Nessun elenco di obiettivi trovato* | Il gioco non ha obiettivi, o la sua sorgente è spenta. Controlla **Impostazioni > Sorgente**. |
 | *Questo gioco ha bisogno di un emulatore Steam e non ce n'è nessuno* | Usa **Applica fix emulatore…** nel menu del clic destro. Vedi [Configurazione Goldberg / GBE](emulator-setup.md). |
 | *Manca il file dell'emulatore che la legge* | **Installa il file dell'emulatore**. |
 | *L'elenco degli obiettivi non corrisponde a ciò che il gioco cercherà* | **Riscrivi i dati degli obiettivi**. Di solito segue un aggiornamento del repack. |
@@ -103,10 +103,6 @@ riparazione che fallisce a metà rimette ogni file al suo posto.
 | *Gestito da RUNE, il suo elenco degli obiettivi è vuoto* | Alcuni giochi controllano l'elenco di RUNE prima di sbloccare qualsiasi cosa e si fermano se è vuoto. **Compila l'elenco degli obiettivi**, poi gioca di nuovo. |
 | *Oltre un'ora di gioco e nessun obiettivo registrato* | Il crack probabilmente non salva mai obiettivi. Usa **Passa all'emulatore supportato** se proposto; altrimenti controlla che il gioco parta dalla sua cartella. |
 | *File identificativo*, con un collegamento Steam a questo gioco | **Completa le impostazioni dell'emulatore** scrive il `steam_appid.txt` mancante accanto al programma che avvia il collegamento. |
-
----
-
-**Avanti:** [Risoluzione dei problemi](troubleshooting.md) - per i problemi che lo Stato dei giochi non risolve da solo.
 
 <div align="center">
 

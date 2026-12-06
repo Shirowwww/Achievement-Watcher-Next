@@ -35,7 +35,7 @@ vollständige Liste eines Spiels, die Sie selbst öffnen und schließen.
 - Eine Zeile pro Erfolg mit seinem Status (`Freigeschaltet` oder `Gesperrt`), dem Freischaltdatum
   und einem Fortschrittsbalken für Erfolge mit Zähler.
 - Ein Seltenheitsabzeichen (`★ 12.3%`), wenn die Freischaltrate bekannt ist, in Gold, Silber oder
-  Bronze für seltene Erfolge. **Einstellungen → Allgemein → Seltenheitsabzeichen** ändert die Einstufung.
+  Bronze für seltene Erfolge. **Einstellungen > Allgemein > Seltenheitsabzeichen** ändert die Einstufung.
 - Angeheftete Erfolge zuerst. Die kleine Nadel einer gesperrten Zeile heftet sie an oder löst sie;
   die Nadel verschwindet, sobald der Erfolg freigeschaltet ist.
 - Unter **Freigeschaltet** Schaltflächen für den Screenshot und den Clip dieser Freischaltung, falls
@@ -61,7 +61,7 @@ aufzudecken. Die Suche überspringt verdeckte Beschreibungen.
 
 ## Controller (Gamepad) {#controller-gamepad}
 
-Schalten Sie **In-Game-Overlay mit einem Controller steuern** unter **Einstellungen → Controller**
+Schalten Sie **In-Game-Overlay mit einem Controller steuern** unter **Einstellungen > Controller**
 ein. Dann öffnet oder schließt **Back + Start + LB** das Overlay, **LB + X** lässt Sie sich darin
 bewegen, und gehaltenes **LB + RB** verschiebt es mit dem linken Stick und scrollt mit dem rechten.
 Jedes Kürzel lässt sich ändern. Die [Controller-Anleitung](controller.md) hat die Einzelheiten.
@@ -91,10 +91,6 @@ wieder her. Die Optionen funktionieren auch mit der Tastatur.
 - Nach dem ersten Öffnen bleibt es 5 Minuten im Hintergrund bereit und öffnet sich deshalb fast
   sofort wieder.
 - Erfolgstexte werden nur angezeigt, nie ausgeführt.
-
----
-
-**Weiter:** [Controller-Anleitung](controller.md) - Overlay und App mit einem Gamepad bedienen.
 
 <div align="center">
 

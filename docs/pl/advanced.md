@@ -5,7 +5,7 @@ description: "Narzędzia konserwacji w Ustawienia, Zaawansowane: czyszczenie pam
 
 # Narzędzia zaawansowane
 
-Te narzędzia są w **Ustawienia → Zaawansowane** albo w menu prawego przycisku gry. Karta Zaawansowane
+Te narzędzia są w **Ustawienia > Zaawansowane** albo w menu prawego przycisku gry. Karta Zaawansowane
 istnieje tylko w trybie **Zaawansowany**: przełącz **Interfejs** na górze Ustawień, jeśli jej nie
 widzisz. Powrót niczego nie usuwa.
 
@@ -24,7 +24,7 @@ widzisz. Powrót niczego nie usuwa.
 | **Automatyczne aktualizacje danych o osiągnięciach** | Domyślnie włączone. Wyłącz tylko, jeśli sam dbasz o pliki `steam_cache`. |
 
 Inne ustawienia opuściły tę kartę: **Wyłącz akcelerację sprzętową** i **Usunięte gry** są w
-**Ustawienia → Ogólne**, a **Główne konto Steam** w **Ustawienia → Konta**. Naprawy emulatorów mają
+**Ustawienia > Ogólne**, a **Główne konto Steam** w **Ustawienia > Konta**. Naprawy emulatorów mają
 własne karty, **Steam / GBE Fork** i **Ubisoft / Uplay R1/R2** (tryb Zaawansowany).
 
 ## Diagnostyka {#diagnostics}
@@ -48,7 +48,7 @@ każdym kluczem, tokenem czy hasłem. Dołącz go do zgłoszenia błędu; zobacz
 
 **Eksportuj profil…** zapisuje ustawienia, wybory biblioteki, presety, motywy, okładki, tła, punkty
 przywracania GBE i czas gry w jednym pliku `.awbackup`, na reinstalację lub nowy PC. Logowania nigdy
-nie są zapisywane: zaloguj się potem ponownie w **Ustawienia → Konta**. **Przywróć profil…** sprawdza
+nie są zapisywane: zaloguj się potem ponownie w **Ustawienia > Konta**. **Przywróć profil…** sprawdza
 cały plik i stosuje go przy następnym uruchomieniu. Jeśli przywracanie się nie uda, wszystko wraca do
 poprzedniego stanu.
 
@@ -91,28 +91,28 @@ SKIDROW użyj **Zresetuj osiągnięcia…**.
 | Pozycja | Co się dzieje | Jak cofnąć |
 |---|---|---|
 | **Ukryj w widoku** | Gra znika z widoków biblioteki i statystyk, ale nadal jest śledzona i nadal powiadamia. | W menu Kolekcje otwórz **Ukryte**, kliknij grę prawym przyciskiem i wybierz **Pokaż ponownie**. |
-| **Usuń z AW Next** | Skanowanie ją pomija. Przeznaczone dla narzędzi i folderów, które nie są grami. | **Ustawienia → Ogólne → Usunięte gry**, na samym dole. |
+| **Usuń z AW Next** | Skanowanie ją pomija. Przeznaczone dla narzędzi i folderów, które nie są grami. | **Ustawienia > Ogólne > Usunięte gry**, na samym dole. |
 | **Wyczyść dane tej gry…** | Usuwa wszystko, co AW Next wie o grze: zapisy osiągnięć (najpierw kopiowane), czas gry, pamięć podręczną, ustawienia gry i ustawienia emulatora zapisane przez AW Next. | Nie ma czego cofać: następne skanowanie znajdzie ją jako nową grę. |
 
 ## Zmiana nazwy gry {#renaming-a-game}
 
-**Ustawienia gry → Zmień nazwę…** w menu prawego przycisku zmienia nazwę, pod którą gra się pokazuje,
+**Ustawienia gry > Zmień nazwę…** w menu prawego przycisku zmienia nazwę, pod którą gra się pokazuje,
 także w powiadomieniach i w folderach zrzutów i klipów. Wyszukiwanie wciąż znajduje oryginalną nazwę.
-**Przywróć oryginalną nazwę** cofa zmianę. **Ustawienia gry → Sortuj jako…** zmienia tylko miejsce
+**Przywróć oryginalną nazwę** cofa zmianę. **Ustawienia gry > Sortuj jako…** zmienia tylko miejsce
 w kolejności, na przykład „The Witcher 3” pod W.
 
-**Ustawienia → Ogólne → Tytuły gier w moim języku**, domyślnie włączone, pokazuje gry Steam pod
+**Ustawienia > Ogólne > Tytuły gier w moim języku**, domyślnie włączone, pokazuje gry Steam pod
 tytułem w twoim języku osiągnięć. Nazwa ustawiona przez ciebie zawsze wygrywa.
 
 ## Edycja czasu gry {#editing-a-games-playtime}
 
-**Osiągnięcia i czas gry → Edytuj czas gry…** w menu prawego przycisku zastępuje łączny czas gry.
+**Osiągnięcia i czas gry > Edytuj czas gry…** w menu prawego przycisku zastępuje łączny czas gry.
 Wpisz godziny (`12.5`) albo godziny i minuty (`12h30` lub `12:30`). Kolejne sesje się dodają. Gra,
 którą masz na Steamie, nigdy nie spada poniżej czasu podanego przez Steam.
 
 ## Inny język osiągnięć dla jednej gry {#a-different-achievement-language-for-one-game}
 
-**Ustawienia gry → Język osiągnięć** w menu prawego przycisku pokazuje osiągnięcia i powiadomienia
+**Ustawienia gry > Język osiągnięć** w menu prawego przycisku pokazuje osiągnięcia i powiadomienia
 jednej gry w innym języku. **Taki jak w aplikacji** wraca do ogólnego wyboru.
 
 ## Ręczne dodanie gry {#add-a-game-manually}
@@ -164,10 +164,6 @@ po naprawie, która je zastąpiła.
 > [!WARNING]
 > Naprawy robią kopie zapasowe, ale i tak zmieniają pliki gry. Używaj ich tylko z grami, które
 > posiadasz.
-
----
-
-**Dalej:** [FAQ](faq.md) - krótkie odpowiedzi na najczęstsze pytania.
 
 <div align="center">
 

@@ -5,7 +5,7 @@ description: "Xbox、PlayStation、Switch のコントローラーで Achievemen
 
 # コントローラー(ゲームパッド)のガイド
 
-ゲームパッドでメインウィンドウとゲーム内オーバーレイを操作できます。どちらも **設定 → コントローラー** で設定します。
+ゲームパッドでメインウィンドウとゲーム内オーバーレイを操作できます。どちらも **設定 > コントローラー** で設定します。
 
 <div align="center">
 <picture><source srcset="../assets/shot/controller-panel-800.webp 800w, ../assets/shot/controller-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/controller-panel.png" width="720" height="529" alt="設定 - コントローラー"></picture><br>
@@ -82,10 +82,6 @@ Xbox コントローラー、PlayStation の DualShock 4 と DualSense、Switch 
 
 ショートカットは同じように使えます。Steam Input が動いている間、AW Next は Steam の仮想パッドだけを読むので、1 回の押下が二重に数えられません。
 Steam Deck については [Linux と Steam Deck](linux.md#steam-deck) を参照してください。
-
----
-
-**次へ:** [ゲームの状態](game-health.md) - ゲームが追跡されている理由、されていない理由を示すゲームごとのパネル。
 
 <div align="center">
 
