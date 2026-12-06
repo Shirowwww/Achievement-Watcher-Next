@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Akun Ubisoft Anda kini bisa membawa semua game yang dimilikinya beserta pencapaiannya, terpasang atau tidak, tangkapan punya tab sendiri di Pengaturan, dan pemindaian, menu klik kanan, serta overlay jauh lebih cepat."
+    },
+    {
+      "kind": "heading",
+      "text": "Sorotan"
+    },
+    {
+      "kind": "item",
+      "text": "Masuk dengan akun Ubisoft. Hubungkan di Pengaturan > Akun dan game yang Anda miliki muncul beserta pencapaian dan tanggal pembukaannya, bahkan yang tidak terpasang di PC ini. Anda masuk di halaman Ubisoft sendiri; AW Next tidak pernah melihat kata sandinya."
+    },
+    {
+      "kind": "item",
+      "text": "Game Ubisoft Connect yang terpasang langsung muncul, lengkap dengan daftar pencapaiannya, tanpa perlu dijalankan dulu."
+    },
+    {
+      "kind": "item",
+      "text": "Menghubungkan akun Steam Anda berfungsi lagi setelah Steam mengubah cara masuknya pada 2 Desember. Game yang dimiliki, game Steam Family, dan waktu bermain kembali seperti semula."
+    },
+    {
+      "kind": "item",
+      "text": "Tangkapan punya tab sendiri di Pengaturan, untuk tangkapan layar, klip video, dan sumber OBS, dan mode Sederhana menampilkan baris sehari-hari Kartu perpustakaan di bawah Tampilan."
+    },
+    {
+      "kind": "item",
+      "text": "Ekspor log juga ada di Bantuan, sehingga mode Sederhana bisa mengirim log, dan log kini menunjukkan ke mana waktu terpakai saat jendela dibuka dan selama pemindaian."
+    },
+    {
+      "kind": "item",
+      "text": "Port PC yang dikenal berada di bawah game-nya. Longshot (Ocarina of Time di Switch 2), Ship of Harkinian, Zelda64Recompiled, dan port serupa tampil di bawah judul game dan platform Nintendo-nya, dengan waktu bermain."
+    },
+    {
+      "kind": "item",
+      "text": "Game yang diganti namanya menemukan sampulnya dengan nama baru, dan pencarian juga memahami subjudul saja, seperti \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Menu klik kanan langsung terbuka pada game besar, yang dulu butuh 1 sampai 20 detik."
+    },
+    {
+      "kind": "item",
+      "text": "Pemindaian lebih cepat. Setiap folder game dibaca sekali per pemindaian, game baru muncul beberapa detik setelah dipasang, jendela terbuka pada perpustakaan yang sudah dipindai baki sistem, dan overlay dalam game langsung terbuka (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Panduan yang lebih sederhana di situs web, dengan navigasi berkelompok dan tangkapan layar baru."
+    },
+    {
+      "kind": "heading",
+      "text": "Juga baru"
+    },
+    {
+      "kind": "item",
+      "text": "Port RecompLauncher dan Quiver Launcher ditemukan beserta waktu bermain (#253), recomp dengan Recomp Achievements menampilkan pencapaian launcher, dan port hasil kompilasi ulang punya platform sendiri di filter."
+    },
+    {
+      "kind": "item",
+      "text": "Pilih platform game dari menu klik kanannya, dan tambahkan suara Anda ke klip pembukaan dengan baris Mikrofon yang baru (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Halaman game memfilter dan mengurutkan seperti overlay, dengan opsi untuk menampilkan pencapaian yang terbuka dan terkunci dalam satu daftar. Game RetroAchievements menampilkan poin, tanda Hardcore, dan status Tamat atau Dikuasai."
+    },
+    {
+      "kind": "item",
+      "text": "Masuk PlayStation dengan kode dari browser (#257) saat Sony menolak jendela masuk, dan lebih banyak tema Playnite, seperti Solaris, menampilkan AW Next (ekstensi 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Perbaikan: pembaruan otomatis terpasang lagi saat AW Next dibiarkan terbuka (#255), game Ubisoft crack yang dijual di Steam mendapat perbaikan Ubisoft, rilis ALI213 (#247), God of War: Ascension (#263), port berbasis shadPS4 dan Forza Horizon ReImagined (#242) menampilkan pembukaannya, waktu bermain tidak lagi masuk ke game yang salah (#250, #262), build Ryujinx dan Yuzu tidak lagi terdaftar sebagai game (#259), dan satu game yang belum dimainkan tidak lagi menyembunyikan pembukaan akun Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Lihat changelog lengkap untuk daftar selengkapnya."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Váš účet Ubisoft teraz môže priniesť všetky hry, ktoré vlastní, s ich úspechmi, nainštalované aj nenainštalované, záznamy majú v Nastaveniach vlastnú kartu a skenovanie, ponuka pravého tlačidla a overlay sú oveľa rýchlejšie."
+    },
+    {
+      "kind": "heading",
+      "text": "Hlavné novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Prihlásenie do účtu Ubisoft. Pripojte ho v Nastavenia > Účty a hry, ktoré vlastníte, sa zobrazia s úspechmi a dátumami odomknutia, aj tie, ktoré nie sú nainštalované na tomto PC. Prihlasujete sa na stránke samotného Ubisoftu; AW Next heslo nikdy nevidí."
+    },
+    {
+      "kind": "item",
+      "text": "Nainštalované hry z Ubisoft Connect sa zobrazia hneď, so zoznamom úspechov, bez nutnosti ich najprv spustiť."
+    },
+    {
+      "kind": "item",
+      "text": "Pripojenie účtu Steam opäť funguje po tom, čo Steam 2. decembra zmenil prihlasovanie. Vlastnené hry, hry Steam Family a čas hrania sa vracajú ako predtým."
+    },
+    {
+      "kind": "item",
+      "text": "Záznamy majú v Nastaveniach vlastnú kartu, pre snímky obrazovky, videoklipy a zdroj OBS, a režim Jednoduché zobrazuje pod Vzhľad bežné riadky Dlaždíc knižnice."
+    },
+    {
+      "kind": "item",
+      "text": "Exportovať protokoly je aj v Pomocníkovi, takže režim Jednoduché môže odoslať protokol, a protokol teraz ukazuje, kde sa stráca čas pri otvorení okna a počas skenovania."
+    },
+    {
+      "kind": "item",
+      "text": "Známe porty pre PC sú pod svojou hrou. Longshot (Ocarina of Time na Switch 2), Ship of Harkinian, Zelda64Recompiled a podobné porty sa zobrazujú pod názvom hry a jej platformou Nintendo, s časom hrania."
+    },
+    {
+      "kind": "item",
+      "text": "Premenovaná hra nájde svoj obal pod novým názvom a vyhľadávanie rozumie aj samotnému podtitulu, napríklad \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Ponuka pravého tlačidla sa pri veľkých hrách otvorí hneď, predtým to trvalo 1 až 20 sekúnd."
+    },
+    {
+      "kind": "item",
+      "text": "Rýchlejšie skenovanie. Každý priečinok hry sa pri skenovaní číta len raz, nové hry sa zobrazia pár sekúnd po inštalácii, okno sa otvorí na knižnici, ktorú oblasť oznámení už naskenovala, a overlay v hre sa otvorí okamžite (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Jednoduchšie návody na webe, so zoskupenou navigáciou a novými snímkami obrazovky."
+    },
+    {
+      "kind": "heading",
+      "text": "Ďalšie novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Porty z RecompLauncher a Quiver Launcher sa nájdu s časom hrania (#253), recompy s Recomp Achievements zobrazujú úspechy launchera a prekompilované porty majú vo filtri vlastnú platformu."
+    },
+    {
+      "kind": "item",
+      "text": "Platformu hry vyberiete v jej ponuke pravého tlačidla a svoj hlas pridáte do klipov z odomknutí novým riadkom Mikrofón (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Stránka hry filtruje a radí ako overlay, s voľbou zobraziť odomknuté aj zamknuté úspechy v jednom zozname. Hry z RetroAchievements zobrazujú body, značky Hardcore a stav Dohrané alebo Zvládnuté."
+    },
+    {
+      "kind": "item",
+      "text": "Prihlásenie do PlayStation kódom z prehliadača (#257), keď Sony odmietne prihlasovacie okno, a ďalšie motívy Playnite, napríklad Solaris, zobrazujú AW Next (rozšírenie 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Opravy: automatické aktualizácie sa opäť nainštalujú, keď AW Next zostal otvorený (#255), crackované hry Ubisoftu predávané na Steame dostanú opravu pre Ubisoft, vydania ALI213 (#247), God of War: Ascension (#263), porty založené na shadPS4 a Forza Horizon ReImagined (#242) zobrazujú svoje odomknutia, čas hrania už nepripadne zlej hre (#250, #262), zostavenia Ryujinx a Yuzu sa už nevypisujú ako hry (#259) a jedna nehraná hra už neskrýva odomknutia účtu Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Úplný zoznam nájdete v úplnom zozname zmien."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

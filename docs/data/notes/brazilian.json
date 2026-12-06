@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Sua conta Ubisoft agora pode trazer todos os jogos que possui, com suas conquistas, instalados ou não, as capturas ganham uma aba própria nas Configurações, e as varreduras, o menu do botão direito e o overlay ficam bem mais rápidos."
+    },
+    {
+      "kind": "heading",
+      "text": "Destaques"
+    },
+    {
+      "kind": "item",
+      "text": "Login na conta Ubisoft. Conecte-a em Configurações > Contas e os jogos que você tem aparecem com suas conquistas e datas de desbloqueio, até os que não estão instalados neste PC. Você entra na própria página da Ubisoft; o AW Next nunca vê a senha."
+    },
+    {
+      "kind": "item",
+      "text": "Os jogos instalados do Ubisoft Connect aparecem na hora, com a lista de conquistas, sem precisar abri-los antes."
+    },
+    {
+      "kind": "item",
+      "text": "Conectar sua conta Steam volta a funcionar depois que a Steam mudou o login em 2 de dezembro. Os jogos que você possui, os jogos do Steam Family e o tempo de jogo voltam como antes."
+    },
+    {
+      "kind": "item",
+      "text": "Capturas tem uma aba própria nas Configurações, para capturas de tela, clipes de vídeo e a fonte do OBS, e o modo Simples mostra em Aparência as linhas do dia a dia de Cartões da biblioteca."
+    },
+    {
+      "kind": "item",
+      "text": "Exportar logs também está em Ajuda, para o modo Simples poder enviar um log, e o log agora mostra onde o tempo é gasto ao abrir a janela e durante as varreduras."
+    },
+    {
+      "kind": "item",
+      "text": "Ports de PC conhecidos ficam sob o seu jogo. Longshot (Ocarina of Time no Switch 2), Ship of Harkinian, Zelda64Recompiled e ports parecidos aparecem sob o título do jogo e a plataforma Nintendo dele, com o tempo de jogo."
+    },
+    {
+      "kind": "item",
+      "text": "Um jogo renomeado encontra a capa com o novo nome, e a busca também entende só o subtítulo, como \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "O menu do botão direito abre na hora em jogos grandes, onde antes levava de 1 a 20 segundos."
+    },
+    {
+      "kind": "item",
+      "text": "Varreduras mais rápidas. Cada pasta de jogo é lida uma vez por varredura, jogos novos aparecem segundos depois de instalados, a janela abre na biblioteca que a bandeja já varreu, e o overlay no jogo abre na hora (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Guias mais simples no site, com navegação agrupada e novas capturas de tela."
+    },
+    {
+      "kind": "heading",
+      "text": "Também novo"
+    },
+    {
+      "kind": "item",
+      "text": "Ports do RecompLauncher e do Quiver Launcher são encontrados com o tempo de jogo (#253), recomps com Recomp Achievements mostram as conquistas do launcher, e ports recompilados ganham uma plataforma própria no filtro."
+    },
+    {
+      "kind": "item",
+      "text": "Escolha a plataforma de um jogo no menu do botão direito e adicione sua voz aos clipes de desbloqueio com a nova linha Microfone (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "A página de um jogo filtra e ordena como o overlay, com uma opção para mostrar conquistas desbloqueadas e bloqueadas numa só lista. Jogos do RetroAchievements mostram pontos, marcas Hardcore e o status Zerado ou Dominado."
+    },
+    {
+      "kind": "item",
+      "text": "Login na PlayStation com um código do navegador (#257) quando a Sony recusa a janela de login, e mais temas do Playnite, como o Solaris, mostram o AW Next (extensão 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Correções: as atualizações automáticas voltam a instalar quando o AW Next ficou aberto (#255), jogos crackeados da Ubisoft vendidos na Steam recebem a correção da Ubisoft, versões ALI213 (#247), God of War: Ascension (#263), ports baseados no shadPS4 e Forza Horizon ReImagined (#242) mostram os desbloqueios, o tempo de jogo não vai mais para o jogo errado (#250, #262), builds do Ryujinx e do Yuzu não são mais listadas como jogos (#259), e um jogo nunca jogado não esconde mais os desbloqueios de uma conta Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Veja o changelog completo para a lista completa."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

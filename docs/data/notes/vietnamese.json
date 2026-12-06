@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Tài khoản Ubisoft của bạn giờ có thể mang về mọi game nó sở hữu cùng thành tựu, đã cài hay chưa, phần chụp và quay có tab riêng trong Cài đặt, còn việc quét, menu chuột phải và lớp phủ trong game nhanh hơn nhiều."
+    },
+    {
+      "kind": "heading",
+      "text": "Điểm nổi bật"
+    },
+    {
+      "kind": "item",
+      "text": "Đăng nhập tài khoản Ubisoft. Kết nối ở Cài đặt > Tài khoản và các game bạn sở hữu sẽ hiện cùng thành tựu và ngày mở khóa, kể cả game chưa cài trên PC này. Bạn đăng nhập trên trang của chính Ubisoft; AW Next không bao giờ thấy mật khẩu."
+    },
+    {
+      "kind": "item",
+      "text": "Các game Ubisoft Connect đã cài hiện ngay, kèm danh sách thành tựu, không cần mở game trước."
+    },
+    {
+      "kind": "item",
+      "text": "Kết nối tài khoản Steam hoạt động trở lại sau khi Steam đổi cách đăng nhập vào ngày 2 tháng 12. Game sở hữu, game Steam Family và thời gian chơi trở lại như trước."
+    },
+    {
+      "kind": "item",
+      "text": "Chụp và quay có tab riêng trong Cài đặt, cho ảnh chụp màn hình, clip video và nguồn OBS, còn chế độ Đơn giản hiện các hàng thường dùng của Thẻ thư viện trong Giao diện."
+    },
+    {
+      "kind": "item",
+      "text": "Xuất nhật ký cũng có trong Trợ giúp, để chế độ Đơn giản có thể gửi nhật ký, và nhật ký giờ cho thấy thời gian dành cho việc gì khi mở cửa sổ và trong lúc quét."
+    },
+    {
+      "kind": "item",
+      "text": "Các bản port PC đã biết nằm dưới game của chúng. Longshot (Ocarina of Time trên Switch 2), Ship of Harkinian, Zelda64Recompiled và các bản port tương tự hiện dưới tên game và nền tảng Nintendo của nó, kèm thời gian chơi."
+    },
+    {
+      "kind": "item",
+      "text": "Game đã đổi tên tìm thấy ảnh bìa theo tên mới, và tìm kiếm cũng hiểu riêng phụ đề, chẳng hạn \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Menu chuột phải mở ngay với các game lớn, trước đây mất từ 1 đến 20 giây."
+    },
+    {
+      "kind": "item",
+      "text": "Quét nhanh hơn. Mỗi thư mục game chỉ được đọc một lần mỗi lần quét, game mới hiện sau khi cài vài giây, cửa sổ mở ra thư viện mà khay hệ thống đã quét sẵn, và lớp phủ trong game mở ngay (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Hướng dẫn đơn giản hơn trên trang web, với điều hướng được nhóm lại và ảnh chụp màn hình mới."
+    },
+    {
+      "kind": "heading",
+      "text": "Cũng mới"
+    },
+    {
+      "kind": "item",
+      "text": "Các bản port của RecompLauncher và Quiver Launcher được tìm thấy kèm thời gian chơi (#253), recomp dùng Recomp Achievements hiện thành tựu của launcher, và các bản port biên dịch lại có nền tảng riêng trong bộ lọc."
+    },
+    {
+      "kind": "item",
+      "text": "Chọn nền tảng của game từ menu chuột phải, và thêm giọng nói của bạn vào clip mở khóa bằng hàng Micrô mới (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Trang của một game lọc và sắp xếp giống lớp phủ, với tùy chọn hiện thành tựu đã mở khóa và chưa mở khóa trong một danh sách. Game RetroAchievements hiện điểm, dấu Hardcore và trạng thái Đã vượt ải hoặc Thành thạo."
+    },
+    {
+      "kind": "item",
+      "text": "Đăng nhập PlayStation bằng mã từ trình duyệt (#257) khi Sony từ chối cửa sổ đăng nhập, và thêm nhiều chủ đề Playnite, như Solaris, hiện AW Next (tiện ích mở rộng 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Sửa lỗi: cập nhật tự động cài lại được khi AW Next vẫn đang mở (#255), game Ubisoft bị crack bán trên Steam nhận bản sửa Ubisoft, các bản phát hành ALI213 (#247), God of War: Ascension (#263), các bản port dựa trên shadPS4 và Forza Horizon ReImagined (#242) hiện các lần mở khóa, thời gian chơi không còn tính nhầm sang game khác (#250, #262), các bản dựng Ryujinx và Yuzu không còn bị liệt kê là game (#259), và một game chưa chơi không còn che các lần mở khóa của tài khoản Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Xem changelog đầy đủ để biết danh sách đầy đủ."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

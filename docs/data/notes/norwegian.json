@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Ubisoft-kontoen din kan nå hente alle spillene den eier, med prestasjonene deres, installert eller ikke, opptak får en egen fane i Innstillinger, og skanninger, høyreklikkmenyen og overlayet er mye raskere."
+    },
+    {
+      "kind": "heading",
+      "text": "Høydepunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Innlogging med Ubisoft-konto. Koble den til i Innstillinger > Kontoer, så dukker spillene du eier opp med prestasjoner og opplåsingsdatoer, også de som ikke er installert på denne PC-en. Du logger inn på Ubisofts egen side; AW Next ser aldri passordet."
+    },
+    {
+      "kind": "item",
+      "text": "Installerte Ubisoft Connect-spill dukker opp med en gang, med prestasjonslisten sin, uten at de må startes først."
+    },
+    {
+      "kind": "item",
+      "text": "Å koble til Steam-kontoen din fungerer igjen etter at Steam endret innloggingen 2. desember. Eide spill, Steam Family-spill og spilletid kommer tilbake som før."
+    },
+    {
+      "kind": "item",
+      "text": "Opptak har sin egen fane i Innstillinger, for skjermbilder, videoklipp og OBS-kilden, og modusen Enkelt viser under Utseende de daglige radene for Bibliotekruter."
+    },
+    {
+      "kind": "item",
+      "text": "Eksporter logger finnes også under Hjelp, slik at modusen Enkelt kan sende en logg, og loggen viser nå hvor tiden går når vinduet åpnes og under skanninger."
+    },
+    {
+      "kind": "item",
+      "text": "Kjente PC-porter står under spillet sitt. Longshot (Ocarina of Time på Switch 2), Ship of Harkinian, Zelda64Recompiled og lignende porter vises under spillets tittel og Nintendo-plattformen, med spilletid."
+    },
+    {
+      "kind": "item",
+      "text": "Et omdøpt spill finner coveret under det nye navnet, og søket forstår også en undertittel alene, som \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Høyreklikkmenyen åpnes med en gang på store spill, der den før brukte 1 til 20 sekunder."
+    },
+    {
+      "kind": "item",
+      "text": "Raskere skanninger. Hver spillmappe leses bare én gang per skanning, nye spill dukker opp sekunder etter installasjon, vinduet åpnes på biblioteket systemfeltet allerede har skannet, og overlayet i spillet åpnes med en gang (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Enklere veiledninger på nettsiden, med gruppert navigasjon og nye skjermbilder."
+    },
+    {
+      "kind": "heading",
+      "text": "Også nytt"
+    },
+    {
+      "kind": "item",
+      "text": "Porter fra RecompLauncher og Quiver Launcher blir funnet med spilletid (#253), recomps med Recomp Achievements viser prestasjonene til launcheren, og rekompilerte porter har egen plattform i filteret."
+    },
+    {
+      "kind": "item",
+      "text": "Velg plattformen til et spill fra høyreklikkmenyen, og legg stemmen din på opplåsingsklipp med den nye raden Mikrofon (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Siden til et spill filtrerer og sorterer som overlayet, med et valg for å vise opplåste og låste prestasjoner i én liste. RetroAchievements-spill viser poeng, Hardcore-merker og statusen Gjennomført eller Mestret."
+    },
+    {
+      "kind": "item",
+      "text": "PlayStation-innlogging med en kode fra nettleseren din (#257) når Sony avviser innloggingsvinduet, og flere Playnite-temaer, som Solaris, viser AW Next (utvidelse 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Rettelser: automatiske oppdateringer installeres igjen når AW Next ble stående åpen (#255), knekte Ubisoft-spill som selges på Steam får Ubisoft-rettelsen, ALI213-utgivelser (#247), God of War: Ascension (#263), porter basert på shadPS4 og Forza Horizon ReImagined (#242) viser opplåsingene sine, spilletid går ikke lenger til feil spill (#250, #262), Ryujinx- og Yuzu-bygg vises ikke lenger som spill (#259), og ett uspilt spill skjuler ikke lenger opplåsingene til en Steam-konto (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Se hele changeloggen for den fullstendige listen."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Tu cuenta de Ubisoft ahora puede traer todos los juegos que posee con sus logros, instalados o no, las capturas tienen su propia pestaña en Ajustes, y los análisis, el menú del clic derecho y el overlay son mucho más rápidos."
+    },
+    {
+      "kind": "heading",
+      "text": "Lo más destacado"
+    },
+    {
+      "kind": "item",
+      "text": "Inicio de sesión con la cuenta de Ubisoft. Conéctala en Ajustes > Cuentas y los juegos que tienes aparecen con sus logros y fechas de desbloqueo, incluso los que no están instalados en esta PC. Inicias sesión en la página de Ubisoft misma; AW Next nunca ve la contraseña."
+    },
+    {
+      "kind": "item",
+      "text": "Los juegos de Ubisoft Connect instalados aparecen de inmediato, con su lista de logros, sin tener que abrirlos antes."
+    },
+    {
+      "kind": "item",
+      "text": "Conectar tu cuenta de Steam vuelve a funcionar después de que Steam cambió su inicio de sesión el 2 de diciembre. Los juegos que tienes, los juegos de Steam Family y el tiempo de juego regresan como antes."
+    },
+    {
+      "kind": "item",
+      "text": "Capturas tiene su propia pestaña en Ajustes, para capturas de pantalla, clips de video y la fuente de OBS, y el modo Simple muestra en Apariencia las filas habituales de Recuadros de la biblioteca."
+    },
+    {
+      "kind": "item",
+      "text": "Exportar registros también está en Ayuda, para que el modo Simple pueda enviar un registro, y el registro ahora muestra en qué se va el tiempo al abrir la ventana y durante los análisis."
+    },
+    {
+      "kind": "item",
+      "text": "Los ports de PC conocidos van debajo de su juego. Longshot (Ocarina of Time en Switch 2), Ship of Harkinian, Zelda64Recompiled y ports similares aparecen bajo el título del juego y su plataforma de Nintendo, con tiempo de juego."
+    },
+    {
+      "kind": "item",
+      "text": "Un juego renombrado encuentra su portada con el nombre nuevo, y la búsqueda también entiende un subtítulo solo, como \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "El menú del clic derecho se abre al instante en juegos grandes, donde antes tardaba de 1 a 20 segundos."
+    },
+    {
+      "kind": "item",
+      "text": "Análisis más rápidos. Cada carpeta de juego se lee una sola vez por análisis, los juegos nuevos aparecen segundos después de instalarlos, la ventana se abre con la biblioteca que la bandeja ya analizó, y el overlay en el juego se abre de inmediato (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Guías más sencillas en el sitio web, con navegación agrupada y capturas nuevas."
+    },
+    {
+      "kind": "heading",
+      "text": "También nuevo"
+    },
+    {
+      "kind": "item",
+      "text": "Los ports de RecompLauncher y Quiver Launcher se encuentran con tiempo de juego (#253), los recomps con Recomp Achievements muestran los logros del lanzador, y los ports recompilados tienen su propia plataforma en el filtro."
+    },
+    {
+      "kind": "item",
+      "text": "Elige la plataforma de un juego desde su menú del clic derecho y agrega tu voz a los clips de desbloqueo con la nueva fila Micrófono (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "La página de un juego filtra y ordena como el overlay, con una opción para mostrar logros desbloqueados y bloqueados en una sola lista. Los juegos de RetroAchievements muestran puntos, marcas Hardcore y su estado Superado o Maestrado."
+    },
+    {
+      "kind": "item",
+      "text": "Inicio de sesión de PlayStation con un código desde tu navegador (#257) cuando Sony rechaza la ventana de inicio de sesión, y más temas de Playnite, como Solaris, muestran AW Next (extensión 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Correcciones: las actualizaciones automáticas vuelven a instalarse cuando AW Next se quedó abierto (#255), los juegos de Ubisoft crackeados que se venden en Steam reciben el arreglo de Ubisoft, las versiones ALI213 (#247), God of War: Ascension (#263), los ports basados en shadPS4 y Forza Horizon ReImagined (#242) muestran sus desbloqueos, el tiempo de juego ya no va al juego equivocado (#250, #262), las compilaciones de Ryujinx y Yuzu ya no se listan como juegos (#259), y un juego sin jugar ya no oculta los desbloqueos de una cuenta de Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta el registro de cambios completo para ver la lista completa."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Je Ubisoft-account kan nu elke game die het bezit met de prestaties meebrengen, geïnstalleerd of niet, opnames krijgen een eigen tabblad in Instellingen, en scans, het rechtsklikmenu en de in-game overlay zijn veel sneller."
+    },
+    {
+      "kind": "heading",
+      "text": "Hoogtepunten"
+    },
+    {
+      "kind": "item",
+      "text": "Inloggen met een Ubisoft-account. Koppel het in Instellingen > Accounts en de games die je bezit verschijnen met hun prestaties en ontgrendeldatums, ook die niet op deze pc staan. Je logt in op de pagina van Ubisoft zelf; AW Next ziet het wachtwoord nooit."
+    },
+    {
+      "kind": "item",
+      "text": "Geïnstalleerde Ubisoft Connect-games verschijnen meteen, met hun prestatielijst, zonder dat je ze eerst hoeft te starten."
+    },
+    {
+      "kind": "item",
+      "text": "Je Steam-account koppelen werkt weer, nadat Steam op 2 december de manier van inloggen veranderde. Bezeten games, Steam Family-games en speeltijd komen terug zoals voorheen."
+    },
+    {
+      "kind": "item",
+      "text": "Opnames heeft een eigen tabblad in Instellingen, voor screenshots, videoclips en de OBS-bron, en de modus Eenvoudig toont onder Weergave de dagelijkse rijen van Bibliotheektegels."
+    },
+    {
+      "kind": "item",
+      "text": "Logboeken exporteren staat ook onder Help, zodat de modus Eenvoudig een logboek kan versturen, en het logboek laat nu zien waar de tijd heen gaat bij het openen van het venster en tijdens scans."
+    },
+    {
+      "kind": "item",
+      "text": "Bekende pc-ports staan onder hun game. Longshot (Ocarina of Time op Switch 2), Ship of Harkinian, Zelda64Recompiled en vergelijkbare ports staan onder de titel van de game en het Nintendo-platform, met speeltijd."
+    },
+    {
+      "kind": "item",
+      "text": "Een hernoemde game vindt zijn cover onder de nieuwe naam, en de zoekfunctie begrijpt ook alleen een ondertitel, zoals \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Het rechtsklikmenu opent meteen bij grote games, waar het eerst 1 tot 20 seconden duurde."
+    },
+    {
+      "kind": "item",
+      "text": "Snellere scans. Elke gamemap wordt per scan één keer gelezen, nieuwe games verschijnen seconden na installatie, het venster opent op de bibliotheek die het systeemvak al scande, en de in-game overlay opent meteen (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Eenvoudigere gidsen op de website, met gegroepeerde navigatie en nieuwe screenshots."
+    },
+    {
+      "kind": "heading",
+      "text": "Ook nieuw"
+    },
+    {
+      "kind": "item",
+      "text": "Ports van RecompLauncher en Quiver Launcher worden gevonden met speeltijd (#253), recomps met Recomp Achievements tonen de prestaties van de launcher, en gerecompileerde ports hebben een eigen platform in het filter."
+    },
+    {
+      "kind": "item",
+      "text": "Kies het platform van een game in het rechtsklikmenu en voeg je stem toe aan ontgrendelclips met de nieuwe rij Microfoon (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "De pagina van een game filtert en sorteert zoals de overlay, met een optie om ontgrendelde en vergrendelde prestaties in één lijst te tonen. RetroAchievements-games tonen punten, Hardcore-markeringen en hun status Uitgespeeld of Gemasterd."
+    },
+    {
+      "kind": "item",
+      "text": "Inloggen bij PlayStation met een code uit je browser (#257) wanneer Sony het inlogvenster weigert, en meer Playnite-thema's, zoals Solaris, tonen AW Next (extensie 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Oplossingen: automatische updates worden weer geïnstalleerd als AW Next open was gebleven (#255), gecrackte Ubisoft-games die op Steam worden verkocht krijgen de Ubisoft-fix, ALI213-releases (#247), God of War: Ascension (#263), ports op basis van shadPS4 en Forza Horizon ReImagined (#242) tonen hun ontgrendelingen, speeltijd gaat niet meer naar de verkeerde game (#250, #262), Ryujinx- en Yuzu-builds staan niet meer als games in de lijst (#259), en één ongespeelde game verbergt niet langer de ontgrendelingen van een Steam-account (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Zie de volledige changelog voor de volledige lijst."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

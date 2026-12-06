@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Your Ubisoft account can now bring every game it owns with its achievements, installed or not, captures get their own Settings tab, and scans, the right-click menu and the overlay are much faster."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft account sign-in. Connect it in Settings > Accounts and the games you own show up with their achievements and unlock dates, even ones not installed on this PC. You sign in on Ubisoft's own page; AW Next never sees the password."
+    },
+    {
+      "kind": "item",
+      "text": "Installed Ubisoft Connect games show up right away, with their achievement list, without being launched first."
+    },
+    {
+      "kind": "item",
+      "text": "Connecting your Steam account works again after Steam changed its sign-in on December 2. Owned games, Steam Family games and playtime come back as before."
+    },
+    {
+      "kind": "item",
+      "text": "Captures has its own tab in Settings, for screenshots, video clips and the OBS source, and Simple mode shows the everyday Library tiles rows under Appearance."
+    },
+    {
+      "kind": "item",
+      "text": "Export logs is also in Help, so Simple mode can send a log, and the log now shows where time goes when the window opens and during scans."
+    },
+    {
+      "kind": "item",
+      "text": "Known PC ports sit under their game. Longshot (Ocarina of Time on Switch 2), Ship of Harkinian, Zelda64Recompiled and similar ports show under the game's title and its Nintendo platform, with playtime."
+    },
+    {
+      "kind": "item",
+      "text": "A renamed game finds its cover under the new name, and the search also understands a subtitle alone, such as \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "The right-click menu opens at once on large games, where it used to take 1 to 20 seconds."
+    },
+    {
+      "kind": "item",
+      "text": "Faster scans. Each game folder is read once per scan, new games appear seconds after you install them, the window opens on the library the tray already scanned, and the in-game overlay opens right away (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Simpler guides on the website, with grouped navigation and new screenshots."
+    },
+    {
+      "kind": "heading",
+      "text": "Also new"
+    },
+    {
+      "kind": "item",
+      "text": "RecompLauncher and Quiver Launcher ports are found with play time (#253), recomps with Recomp Achievements show the launcher's achievements, and recompiled ports get their own platform in the filter."
+    },
+    {
+      "kind": "item",
+      "text": "Pick a game's platform from its right-click menu, and add your voice to unlock clips with the new Microphone row (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "A game's page filters and sorts like the overlay, with an option to show unlocked and locked achievements in one list. RetroAchievements games show points, Hardcore marks and their Beaten or Mastered status."
+    },
+    {
+      "kind": "item",
+      "text": "PlayStation sign-in with a code from your browser (#257) when Sony refuses the sign-in window, and more Playnite themes, such as Solaris, show AW Next (extension 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Fixes: automatic updates install again when AW Next was left open (#255), cracked Ubisoft games sold on Steam get the Ubisoft fix, ALI213 releases (#247), God of War: Ascension (#263), shadPS4-based ports and Forza Horizon ReImagined (#242) show their unlocks, playtime no longer goes to the wrong game (#250, #262), Ryujinx and Yuzu builds are no longer listed as games (#259), and one unplayed game no longer hides a Steam account's unlocks (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "See the full changelog for the complete list."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

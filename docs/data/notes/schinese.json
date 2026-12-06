@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "你的 Ubisoft 账号现在可以带来它拥有的所有游戏及其成就，无论是否已安装；捕获在设置中有了自己的标签页；扫描、右键菜单和游戏内叠加层都快了很多。"
+    },
+    {
+      "kind": "heading",
+      "text": "主要亮点"
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft 账号登录。在设置 > 账号中连接后，你拥有的游戏会连同成就和解锁日期一起显示，包括没有安装在这台电脑上的游戏。你在 Ubisoft 自己的页面登录，AW Next 永远看不到密码。"
+    },
+    {
+      "kind": "item",
+      "text": "已安装的 Ubisoft Connect 游戏会立即显示，并带有成就列表，无需先启动。"
+    },
+    {
+      "kind": "item",
+      "text": "Steam 在 12 月 2 日更改登录方式后，连接 Steam 账号又可以用了。已拥有的游戏、Steam Family 游戏和游戏时长都和以前一样恢复。"
+    },
+    {
+      "kind": "item",
+      "text": "捕获在设置中有了自己的标签页，用于截图、视频剪辑和 OBS 源；简易模式会在外观下显示游戏库磁贴的常用选项。"
+    },
+    {
+      "kind": "item",
+      "text": "导出日志也在帮助中，这样简易模式也能发送日志；日志现在还会显示打开窗口和扫描期间时间花在了哪里。"
+    },
+    {
+      "kind": "item",
+      "text": "已知的 PC 移植版会显示在对应游戏之下。Longshot（Switch 2 上的 Ocarina of Time）、Ship of Harkinian、Zelda64Recompiled 等移植版会显示在游戏标题和它的 Nintendo 平台下，并带有游戏时长。"
+    },
+    {
+      "kind": "item",
+      "text": "改过名的游戏会按新名称找到封面，搜索也能只凭副标题找到，比如 \"Ocarina of Time\"。"
+    },
+    {
+      "kind": "item",
+      "text": "大型游戏的右键菜单现在会立即打开，以前要 1 到 20 秒。"
+    },
+    {
+      "kind": "item",
+      "text": "扫描更快了。每个游戏文件夹每次扫描只读取一次，新游戏安装几秒后就会出现，窗口会直接打开托盘已扫描好的游戏库，游戏内叠加层也会立即打开 (#244, #245)。"
+    },
+    {
+      "kind": "item",
+      "text": "网站上的指南更简单了，导航做了分组，还换上了新截图。"
+    },
+    {
+      "kind": "heading",
+      "text": "其他新功能"
+    },
+    {
+      "kind": "item",
+      "text": "RecompLauncher 和 Quiver Launcher 的移植版现在能连同游戏时长一起被发现 (#253)，使用 Recomp Achievements 的 recomp 会显示启动器的成就，重新编译的移植版在筛选器中有了自己的平台。"
+    },
+    {
+      "kind": "item",
+      "text": "可以在游戏的右键菜单中选择它的平台，还可以通过新的麦克风选项把你的声音加入解锁剪辑 (Windows)。"
+    },
+    {
+      "kind": "item",
+      "text": "游戏页面的筛选和排序与叠加层一致，还有一个选项可以把已解锁和未解锁的成就放在同一个列表里。RetroAchievements 游戏会显示积分、硬核标记以及已通关或精通状态。"
+    },
+    {
+      "kind": "item",
+      "text": "当 Sony 拒绝登录窗口时，可以用浏览器中的代码登录 PlayStation (#257)；更多 Playnite 主题，例如 Solaris，也能显示 AW Next（扩展 1.3.4）。"
+    },
+    {
+      "kind": "item",
+      "text": "修复：AW Next 一直开着时，自动更新又能安装了 (#255)；在 Steam 上出售的破解版 Ubisoft 游戏会应用 Ubisoft 修复；ALI213 发布版 (#247)、God of War: Ascension (#263)、基于 shadPS4 的移植版和 Forza Horizon ReImagined (#242) 会显示解锁记录；游戏时长不再记到错误的游戏上 (#250, #262)；Ryujinx 和 Yuzu 的构建不再被列为游戏 (#259)；一个没玩过的游戏也不再遮住 Steam 账号的解锁记录 (#261)。"
+    },
+    {
+      "kind": "text",
+      "text": "完整列表请查看完整更新日志。"
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Ton compte Ubisoft peut maintenant ramener tous les jeux qu'il possède avec leurs succès, installés ou non, les captures ont leur propre onglet dans les Paramètres, et les analyses, le menu du clic droit et l'overlay sont bien plus rapides."
+    },
+    {
+      "kind": "heading",
+      "text": "Points forts"
+    },
+    {
+      "kind": "item",
+      "text": "Connexion au compte Ubisoft. Connecte-le dans Paramètres > Comptes et les jeux que tu possèdes apparaissent avec leurs succès et leurs dates de déblocage, même ceux qui ne sont pas installés sur ce PC. Tu te connectes sur la page d'Ubisoft elle-même ; AW Next ne voit jamais le mot de passe."
+    },
+    {
+      "kind": "item",
+      "text": "Les jeux Ubisoft Connect installés apparaissent tout de suite, avec leur liste de succès, sans avoir besoin d'être lancés d'abord."
+    },
+    {
+      "kind": "item",
+      "text": "La connexion de ton compte Steam refonctionne depuis que Steam a changé sa connexion le 2 décembre. Les jeux possédés, les jeux Steam Family et le temps de jeu reviennent comme avant."
+    },
+    {
+      "kind": "item",
+      "text": "Captures a son propre onglet dans les Paramètres, pour les captures d'écran, les clips vidéo et la source OBS, et le mode Simple affiche sous Apparence les lignes courantes des Tuiles de la bibliothèque."
+    },
+    {
+      "kind": "item",
+      "text": "Exporter les journaux est aussi dans Aide, pour que le mode Simple puisse envoyer un journal, et le journal montre désormais où passe le temps à l'ouverture de la fenêtre et pendant les analyses."
+    },
+    {
+      "kind": "item",
+      "text": "Les ports PC connus se rangent sous leur jeu. Longshot (Ocarina of Time sur Switch 2), Ship of Harkinian, Zelda64Recompiled et les ports du même genre s'affichent sous le titre du jeu et sa plateforme Nintendo, avec le temps de jeu."
+    },
+    {
+      "kind": "item",
+      "text": "Un jeu renommé retrouve sa jaquette sous le nouveau nom, et la recherche comprend aussi un sous-titre seul, comme \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Le menu du clic droit s'ouvre aussitôt sur les gros jeux, où il fallait avant de 1 à 20 secondes."
+    },
+    {
+      "kind": "item",
+      "text": "Analyses plus rapides. Chaque dossier de jeu n'est lu qu'une fois par analyse, les nouveaux jeux apparaissent quelques secondes après leur installation, la fenêtre s'ouvre sur la bibliothèque déjà analysée par la zone de notification, et l'overlay en jeu s'ouvre tout de suite (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Des guides plus simples sur le site, avec une navigation regroupée et de nouvelles captures d'écran."
+    },
+    {
+      "kind": "heading",
+      "text": "Autres nouveautés"
+    },
+    {
+      "kind": "item",
+      "text": "Les ports RecompLauncher et Quiver Launcher sont trouvés avec leur temps de jeu (#253), les recomps avec Recomp Achievements affichent les succès du lanceur, et les ports recompilés ont leur propre plateforme dans le filtre."
+    },
+    {
+      "kind": "item",
+      "text": "Choisis la plateforme d'un jeu depuis son menu du clic droit, et ajoute ta voix aux clips de déblocage avec la nouvelle ligne Microphone (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "La page d'un jeu filtre et trie comme l'overlay, avec une option pour afficher succès débloqués et verrouillés dans une seule liste. Les jeux RetroAchievements affichent les points, les marques Hardcore et leur statut Battu ou Maîtrisé."
+    },
+    {
+      "kind": "item",
+      "text": "Connexion PlayStation avec un code depuis ton navigateur (#257) quand Sony refuse la fenêtre de connexion, et d'autres thèmes Playnite, comme Solaris, affichent AW Next (extension 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Corrections : les mises à jour automatiques s'installent de nouveau quand AW Next était resté ouvert (#255), les jeux Ubisoft crackés vendus sur Steam reçoivent le correctif Ubisoft, les versions ALI213 (#247), God of War: Ascension (#263), les ports basés sur shadPS4 et Forza Horizon ReImagined (#242) affichent leurs déblocages, le temps de jeu ne va plus au mauvais jeu (#250, #262), les builds de Ryujinx et Yuzu ne sont plus listés comme des jeux (#259), et un jeu jamais lancé ne masque plus les déblocages d'un compte Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Consulte le journal des modifications complet pour la liste complète."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

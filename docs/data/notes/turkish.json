@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Ubisoft hesabınız artık sahip olduğu tüm oyunları başarımlarıyla getirebiliyor, kurulu olsun olmasın, yakalamaların Ayarlar'da kendi sekmesi var ve taramalar, sağ tık menüsü ile overlay çok daha hızlı."
+    },
+    {
+      "kind": "heading",
+      "text": "Öne çıkanlar"
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft hesabıyla oturum açma. Ayarlar > Hesaplar bölümünden bağlayın; sahip olduğunuz oyunlar başarımları ve açılış tarihleriyle görünür, bu bilgisayarda kurulu olmayanlar bile. Oturumu Ubisoft'un kendi sayfasında açarsınız; AW Next parolayı asla görmez."
+    },
+    {
+      "kind": "item",
+      "text": "Kurulu Ubisoft Connect oyunları, önce başlatılmaları gerekmeden, başarım listesiyle birlikte hemen görünür."
+    },
+    {
+      "kind": "item",
+      "text": "Steam 2 Aralık'ta oturum açma yöntemini değiştirdikten sonra Steam hesabınızı bağlamak yeniden çalışıyor. Sahip olunan oyunlar, Steam Family oyunları ve oyun süresi eskisi gibi geri geliyor."
+    },
+    {
+      "kind": "item",
+      "text": "Yakalamaların Ayarlar'da kendi sekmesi var; ekran görüntüleri, video klipler ve OBS kaynağı için. Basit modu ise Görünüm altında Kütüphane kutucukları'nın günlük satırlarını gösterir."
+    },
+    {
+      "kind": "item",
+      "text": "Günlükleri dışa aktar artık Yardım'da da var, böylece Basit modu bir günlük gönderebilir, ve günlük pencere açılırken ve taramalar sırasında zamanın nereye gittiğini gösteriyor."
+    },
+    {
+      "kind": "item",
+      "text": "Bilinen PC portları oyunlarının altında durur. Longshot (Switch 2'de Ocarina of Time), Ship of Harkinian, Zelda64Recompiled ve benzeri portlar, oyunun başlığı ve Nintendo platformu altında oyun süresiyle görünür."
+    },
+    {
+      "kind": "item",
+      "text": "Adı değişen bir oyun kapağını yeni adıyla bulur, ve arama tek başına bir alt başlığı da anlar, örneğin \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Sağ tık menüsü büyük oyunlarda hemen açılır; eskiden 1 ile 20 saniye sürerdi."
+    },
+    {
+      "kind": "item",
+      "text": "Daha hızlı taramalar. Her oyun klasörü tarama başına bir kez okunur, yeni oyunlar kurulumdan saniyeler sonra görünür, pencere bildirim alanının zaten taradığı kütüphanede açılır ve oyun içi overlay hemen açılır (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Web sitesinde daha sade rehberler, gruplanmış gezinme ve yeni ekran görüntüleriyle."
+    },
+    {
+      "kind": "heading",
+      "text": "Ayrıca yeni"
+    },
+    {
+      "kind": "item",
+      "text": "RecompLauncher ve Quiver Launcher portları oyun süresiyle bulunur (#253), Recomp Achievements kullanan recomp'lar başlatıcının başarımlarını gösterir ve yeniden derlenmiş portların filtrede kendi platformu var."
+    },
+    {
+      "kind": "item",
+      "text": "Bir oyunun platformunu sağ tık menüsünden seçin ve yeni Mikrofon satırıyla kilit açma kliplerine kendi sesinizi ekleyin (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Bir oyunun sayfası overlay gibi filtreler ve sıralar; açılmış ve kilitli başarımları tek listede gösteren bir seçenek de var. RetroAchievements oyunları puanları, Hardcore işaretlerini ve Bitirildi veya Ustalaşıldı durumlarını gösterir."
+    },
+    {
+      "kind": "item",
+      "text": "Sony oturum açma penceresini reddettiğinde tarayıcınızdan alınan kodla PlayStation oturumu açma (#257), ve Solaris gibi daha fazla Playnite teması AW Next'i gösteriyor (eklenti 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Düzeltmeler: AW Next açık bırakıldığında otomatik güncellemeler yeniden kuruluyor (#255), Steam'de satılan crack'li Ubisoft oyunları Ubisoft düzeltmesini alıyor, ALI213 sürümleri (#247), God of War: Ascension (#263), shadPS4 tabanlı portlar ve Forza Horizon ReImagined (#242) kilit açılışlarını gösteriyor, oyun süresi artık yanlış oyuna gitmiyor (#250, #262), Ryujinx ve Yuzu derlemeleri artık oyun olarak listelenmiyor (#259) ve hiç oynanmamış tek bir oyun artık bir Steam hesabının kilit açılışlarını gizlemiyor (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Tam liste için tam değişiklik günlüğüne bakın."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

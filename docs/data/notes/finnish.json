@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Ubisoft-tilisi voi nyt tuoda kaikki omistamansa pelit saavutuksineen, asennettuina tai ei, kaappauksilla on oma välilehti Asetuksissa, ja skannaukset, hiiren kakkospainikkeen valikko ja pelinsisäinen peittokuva ovat paljon nopeampia."
+    },
+    {
+      "kind": "heading",
+      "text": "Kohokohdat"
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft-tilille kirjautuminen. Yhdistä se kohdassa Asetukset > Tilit, niin omistamasi pelit näkyvät saavutuksineen ja avauspäivineen, myös ne, joita ei ole asennettu tälle tietokoneelle. Kirjaudut Ubisoftin omalla sivulla; AW Next ei koskaan näe salasanaa."
+    },
+    {
+      "kind": "item",
+      "text": "Asennetut Ubisoft Connect -pelit näkyvät heti saavutuslistoineen ilman, että ne täytyy ensin käynnistää."
+    },
+    {
+      "kind": "item",
+      "text": "Steam-tilin yhdistäminen toimii taas sen jälkeen, kun Steam muutti kirjautumistaan 2. joulukuuta. Omistetut pelit, Steam Family -pelit ja peliaika palaavat kuten ennen."
+    },
+    {
+      "kind": "item",
+      "text": "Kaappauksilla on oma välilehti Asetuksissa kuvakaappauksille, videoklipeille ja OBS-lähteelle, ja Yksinkertainen-tila näyttää Ulkoasu-kohdassa Kirjaston ruudut -asetusten arkiset rivit."
+    },
+    {
+      "kind": "item",
+      "text": "Vie lokit on myös kohdassa Ohje, jotta Yksinkertainen-tila voi lähettää lokin, ja loki näyttää nyt, mihin aika kuluu ikkunaa avattaessa ja skannausten aikana."
+    },
+    {
+      "kind": "item",
+      "text": "Tunnetut PC-portit näkyvät pelinsä alla. Longshot (Ocarina of Time Switch 2:lla), Ship of Harkinian, Zelda64Recompiled ja vastaavat portit näkyvät pelin nimen ja sen Nintendo-alustan alla peliaikoineen."
+    },
+    {
+      "kind": "item",
+      "text": "Uudelleennimetty peli löytää kansikuvansa uudella nimellä, ja haku ymmärtää myös pelkän alaotsikon, kuten \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Hiiren kakkospainikkeen valikko aukeaa heti suurilla peleillä, joilla siihen meni ennen 1-20 sekuntia."
+    },
+    {
+      "kind": "item",
+      "text": "Nopeammat skannaukset. Jokainen pelikansio luetaan vain kerran skannausta kohden, uudet pelit näkyvät sekunneissa asennuksen jälkeen, ikkuna aukeaa kirjastoon, jonka ilmoitusalue on jo skannannut, ja pelinsisäinen peittokuva aukeaa heti (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Yksinkertaisemmat oppaat verkkosivustolla, ryhmitelty navigointi ja uudet kuvakaappaukset."
+    },
+    {
+      "kind": "heading",
+      "text": "Myös uutta"
+    },
+    {
+      "kind": "item",
+      "text": "RecompLauncherin ja Quiver Launcherin portit löytyvät peliaikoineen (#253), Recomp Achievementsia käyttävät recompit näyttävät käynnistimen saavutukset, ja uudelleenkäännetyillä porteilla on oma alustansa suodattimessa."
+    },
+    {
+      "kind": "item",
+      "text": "Valitse pelin alusta sen kakkospainikkeen valikosta ja lisää äänesi avausklippeihin uudella Mikrofoni-rivillä (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Pelin sivu suodattaa ja lajittelee kuten peittokuva, ja valinnalla avatut ja lukitut saavutukset voi näyttää yhdessä listassa. RetroAchievements-pelit näyttävät pisteet, Hardcore-merkit ja tilansa Läpäisty tai Mestaroitu."
+    },
+    {
+      "kind": "item",
+      "text": "PlayStation-kirjautuminen selaimen koodilla (#257), kun Sony hylkää kirjautumisikkunan, ja useammat Playnite-teemat, kuten Solaris, näyttävät AW Nextin (laajennus 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Korjaukset: automaattiset päivitykset asentuvat taas, kun AW Next oli jäänyt auki (#255), Steamissä myytävät krakatut Ubisoft-pelit saavat Ubisoft-korjauksen, ALI213-julkaisut (#247), God of War: Ascension (#263), shadPS4-pohjaiset portit ja Forza Horizon ReImagined (#242) näyttävät avauksensa, peliaika ei mene enää väärälle pelille (#250, #262), Ryujinx- ja Yuzu-koontiversioita ei enää listata peleinä (#259), eikä yksi pelaamaton peli enää piilota Steam-tilin avauksia (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Koko muutosloki sisältää täydellisen luettelon."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

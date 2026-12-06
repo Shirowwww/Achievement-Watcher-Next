@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Váš účet Ubisoft nyní může přinést všechny hry, které vlastní, s jejich úspěchy, nainstalované i nenainstalované, záznamy mají v Nastavení vlastní kartu a skenování, nabídka pravého tlačítka a overlay jsou mnohem rychlejší."
+    },
+    {
+      "kind": "heading",
+      "text": "Hlavní novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Přihlášení k účtu Ubisoft. Připojte jej v Nastavení > Účty a hry, které vlastníte, se objeví s úspěchy a daty odemknutí, i ty, které nejsou na tomto PC nainstalované. Přihlašujete se na stránce samotného Ubisoftu; AW Next heslo nikdy nevidí."
+    },
+    {
+      "kind": "item",
+      "text": "Nainstalované hry z Ubisoft Connect se objeví hned, se seznamem úspěchů, bez nutnosti je nejdřív spustit."
+    },
+    {
+      "kind": "item",
+      "text": "Připojení účtu Steam opět funguje poté, co Steam 2. prosince změnil přihlašování. Vlastněné hry, hry Steam Family a doba hraní se vracejí jako dřív."
+    },
+    {
+      "kind": "item",
+      "text": "Záznamy mají v Nastavení vlastní kartu, pro snímky obrazovky, videoklipy a zdroj OBS, a režim Jednoduché zobrazuje pod Vzhled běžné řádky Dlaždic knihovny."
+    },
+    {
+      "kind": "item",
+      "text": "Exportovat protokoly je také v Nápovědě, takže režim Jednoduché může odeslat protokol, a protokol nyní ukazuje, kam se ztrácí čas při otevření okna a během skenování."
+    },
+    {
+      "kind": "item",
+      "text": "Známé porty pro PC jsou pod svou hrou. Longshot (Ocarina of Time na Switch 2), Ship of Harkinian, Zelda64Recompiled a podobné porty se zobrazují pod názvem hry a její platformou Nintendo, s dobou hraní."
+    },
+    {
+      "kind": "item",
+      "text": "Přejmenovaná hra najde svůj obal pod novým názvem a vyhledávání rozumí i samotnému podtitulu, například \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Nabídka pravého tlačítka se u velkých her otevře hned, dříve to trvalo 1 až 20 sekund."
+    },
+    {
+      "kind": "item",
+      "text": "Rychlejší skenování. Každá složka hry se při skenování čte jen jednou, nové hry se objeví pár sekund po instalaci, okno se otevře na knihovně, kterou oznamovací oblast už naskenovala, a overlay ve hře se otevře okamžitě (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Jednodušší návody na webu, se seskupenou navigací a novými snímky obrazovky."
+    },
+    {
+      "kind": "heading",
+      "text": "Další novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Porty z RecompLauncher a Quiver Launcher se najdou s dobou hraní (#253), recompy s Recomp Achievements zobrazují úspěchy launcheru a překompilované porty mají ve filtru vlastní platformu."
+    },
+    {
+      "kind": "item",
+      "text": "Platformu hry vyberete v její nabídce pravého tlačítka a svůj hlas přidáte do klipů z odemknutí novým řádkem Mikrofon (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Stránka hry filtruje a řadí jako overlay, s volbou zobrazit odemčené i zamčené úspěchy v jednom seznamu. Hry z RetroAchievements zobrazují body, značky Hardcore a stav Dohráno nebo Zvládnuto."
+    },
+    {
+      "kind": "item",
+      "text": "Přihlášení k PlayStation kódem z prohlížeče (#257), když Sony odmítne přihlašovací okno, a další motivy Playnite, například Solaris, zobrazují AW Next (rozšíření 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Opravy: automatické aktualizace se znovu nainstalují, když AW Next zůstal otevřený (#255), crackované hry Ubisoftu prodávané na Steamu dostanou opravu pro Ubisoft, vydání ALI213 (#247), God of War: Ascension (#263), porty založené na shadPS4 a Forza Horizon ReImagined (#242) zobrazují svá odemknutí, doba hraní už nepřipadne špatné hře (#250, #262), sestavení Ryujinx a Yuzu se už nevypisují jako hry (#259) a jedna nehraná hra už neskrývá odemknutí účtu Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Úplný seznam najdete v úplném seznamu změn."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Twoje konto Ubisoft może teraz przynieść wszystkie posiadane gry wraz z osiągnięciami, zainstalowane lub nie, przechwytywanie ma własną kartę w Ustawieniach, a skany, menu prawego przycisku myszy i nakładka są znacznie szybsze."
+    },
+    {
+      "kind": "heading",
+      "text": "Najważniejsze"
+    },
+    {
+      "kind": "item",
+      "text": "Logowanie kontem Ubisoft. Połącz je w Ustawienia > Konta, a posiadane gry pojawią się z osiągnięciami i datami odblokowania, także te niezainstalowane na tym komputerze. Logujesz się na stronie samego Ubisoftu; AW Next nigdy nie widzi hasła."
+    },
+    {
+      "kind": "item",
+      "text": "Zainstalowane gry Ubisoft Connect pojawiają się od razu, z listą osiągnięć, bez konieczności wcześniejszego uruchamiania."
+    },
+    {
+      "kind": "item",
+      "text": "Łączenie konta Steam znów działa po tym, jak Steam zmienił logowanie 2 grudnia. Posiadane gry, gry Steam Family i czas gry wracają jak dawniej."
+    },
+    {
+      "kind": "item",
+      "text": "Przechwytywanie ma własną kartę w Ustawieniach, dla zrzutów ekranu, klipów wideo i źródła OBS, a tryb Prosty pokazuje w sekcji Wygląd codzienne wiersze ustawień Kafelki biblioteki."
+    },
+    {
+      "kind": "item",
+      "text": "Eksportuj dzienniki jest też w Pomocy, więc tryb Prosty może wysłać dziennik, a dziennik pokazuje teraz, gdzie ucieka czas przy otwieraniu okna i podczas skanów."
+    },
+    {
+      "kind": "item",
+      "text": "Znane porty na PC są pod swoją grą. Longshot (Ocarina of Time na Switch 2), Ship of Harkinian, Zelda64Recompiled i podobne porty pojawiają się pod tytułem gry i jej platformą Nintendo, z czasem gry."
+    },
+    {
+      "kind": "item",
+      "text": "Gra ze zmienioną nazwą znajduje okładkę pod nową nazwą, a wyszukiwanie rozumie też sam podtytuł, na przykład \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Menu prawego przycisku myszy otwiera się od razu przy dużych grach, gdzie wcześniej trwało to od 1 do 20 sekund."
+    },
+    {
+      "kind": "item",
+      "text": "Szybsze skany. Każdy folder gry jest czytany raz na skan, nowe gry pojawiają się kilka sekund po instalacji, okno otwiera się na bibliotece, którą zasobnik już przeskanował, a nakładka w grze otwiera się od razu (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Prostsze poradniki na stronie, z pogrupowaną nawigacją i nowymi zrzutami ekranu."
+    },
+    {
+      "kind": "heading",
+      "text": "Także nowe"
+    },
+    {
+      "kind": "item",
+      "text": "Porty z RecompLauncher i Quiver Launcher są znajdowane z czasem gry (#253), recompy z Recomp Achievements pokazują osiągnięcia launchera, a przekompilowane porty mają własną platformę w filtrze."
+    },
+    {
+      "kind": "item",
+      "text": "Wybierz platformę gry z jej menu prawego przycisku myszy i dodaj swój głos do klipów z odblokowań nowym wierszem Mikrofon (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Strona gry filtruje i sortuje jak nakładka, z opcją pokazywania odblokowanych i zablokowanych osiągnięć w jednej liście. Gry RetroAchievements pokazują punkty, oznaczenia Hardcore i status Pokonano lub Opanowano."
+    },
+    {
+      "kind": "item",
+      "text": "Logowanie do PlayStation kodem z przeglądarki (#257), gdy Sony odrzuca okno logowania, a kolejne motywy Playnite, takie jak Solaris, pokazują AW Next (rozszerzenie 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Poprawki: automatyczne aktualizacje znów się instalują, gdy AW Next został otwarty (#255), scrackowane gry Ubisoft sprzedawane na Steamie dostają poprawkę Ubisoft, wydania ALI213 (#247), God of War: Ascension (#263), porty oparte na shadPS4 i Forza Horizon ReImagined (#242) pokazują odblokowania, czas gry nie trafia już do złej gry (#250, #262), kompilacje Ryujinx i Yuzu nie są już wymieniane jako gry (#259), a jedna niegrana gra nie ukrywa już odblokowań konta Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Pełną listę znajdziesz w pełnym dzienniku zmian."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

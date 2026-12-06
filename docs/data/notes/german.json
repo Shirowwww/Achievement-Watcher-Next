@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Dein Ubisoft-Konto kann jetzt alle Spiele, die es besitzt, mit ihren Erfolgen mitbringen, installiert oder nicht, Aufnahmen bekommen einen eigenen Tab in den Einstellungen, und Scans, das Rechtsklick-Menü und das Overlay sind deutlich schneller."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Anmeldung mit dem Ubisoft-Konto. Verbinde es unter Einstellungen > Konten, und die Spiele, die du besitzt, erscheinen mit ihren Erfolgen und Freischaltdaten, auch solche, die nicht auf diesem PC installiert sind. Du meldest dich auf der Seite von Ubisoft selbst an; AW Next sieht das Passwort nie."
+    },
+    {
+      "kind": "item",
+      "text": "Installierte Ubisoft-Connect-Spiele erscheinen sofort mit ihrer Erfolgsliste, ohne dass sie vorher gestartet werden müssen."
+    },
+    {
+      "kind": "item",
+      "text": "Die Anmeldung deines Steam-Kontos funktioniert wieder, nachdem Steam am 2. Dezember seine Anmeldung geändert hat. Besessene Spiele, Steam-Family-Spiele und Spielzeit sind wie zuvor wieder da."
+    },
+    {
+      "kind": "item",
+      "text": "Aufnahmen hat einen eigenen Tab in den Einstellungen, für Screenshots, Videoclips und die OBS-Quelle, und der Modus Einfach zeigt unter Darstellung die alltäglichen Zeilen von Bibliothekskacheln."
+    },
+    {
+      "kind": "item",
+      "text": "Protokolle exportieren gibt es auch unter Hilfe, damit der Modus Einfach ein Protokoll senden kann, und das Protokoll zeigt jetzt, wo beim Öffnen des Fensters und bei Scans die Zeit bleibt."
+    },
+    {
+      "kind": "item",
+      "text": "Bekannte PC-Ports stehen unter ihrem Spiel. Longshot (Ocarina of Time auf der Switch 2), Ship of Harkinian, Zelda64Recompiled und ähnliche Ports erscheinen unter dem Titel des Spiels und seiner Nintendo-Plattform, mit Spielzeit."
+    },
+    {
+      "kind": "item",
+      "text": "Ein umbenanntes Spiel findet sein Cover unter dem neuen Namen, und die Suche versteht auch einen Untertitel allein, etwa \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Das Rechtsklick-Menü öffnet sich bei großen Spielen sofort, wo es früher 1 bis 20 Sekunden dauerte."
+    },
+    {
+      "kind": "item",
+      "text": "Schnellere Scans. Jeder Spielordner wird pro Scan nur einmal gelesen, neue Spiele erscheinen Sekunden nach der Installation, das Fenster öffnet sich mit der Bibliothek, die der Infobereich schon gescannt hat, und das In-Game-Overlay öffnet sich sofort (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Einfachere Anleitungen auf der Website, mit gruppierter Navigation und neuen Screenshots."
+    },
+    {
+      "kind": "heading",
+      "text": "Außerdem neu"
+    },
+    {
+      "kind": "item",
+      "text": "Ports von RecompLauncher und Quiver Launcher werden mit Spielzeit gefunden (#253), Recomps mit Recomp Achievements zeigen die Erfolge des Launchers, und rekompilierte Ports haben im Filter eine eigene Plattform."
+    },
+    {
+      "kind": "item",
+      "text": "Wähle die Plattform eines Spiels in seinem Rechtsklick-Menü und füge den Freischalt-Clips mit der neuen Zeile Mikrofon deine Stimme hinzu (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "Die Seite eines Spiels filtert und sortiert wie das Overlay, mit einer Option, freigeschaltete und gesperrte Erfolge in einer Liste zu zeigen. RetroAchievements-Spiele zeigen Punkte, Hardcore-Markierungen und ihren Status Durchgespielt oder Gemeistert."
+    },
+    {
+      "kind": "item",
+      "text": "Anmeldung bei PlayStation mit einem Code aus deinem Browser (#257), wenn Sony das Anmeldefenster ablehnt, und weitere Playnite-Themes, etwa Solaris, zeigen AW Next (Erweiterung 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Fehlerbehebungen: Automatische Updates werden wieder installiert, wenn AW Next offen geblieben war (#255), gecrackte Ubisoft-Spiele, die auf Steam verkauft werden, erhalten den Ubisoft-Fix, ALI213-Releases (#247), God of War: Ascension (#263), auf shadPS4 basierende Ports und Forza Horizon ReImagined (#242) zeigen ihre Freischaltungen, Spielzeit geht nicht mehr an das falsche Spiel (#250, #262), Ryujinx- und Yuzu-Builds werden nicht mehr als Spiele aufgelistet (#259), und ein ungespieltes Spiel verdeckt nicht mehr die Freischaltungen eines Steam-Kontos (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Die vollständige Liste findest du im vollständigen Changelog."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

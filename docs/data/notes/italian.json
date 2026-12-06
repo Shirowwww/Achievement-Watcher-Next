@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Il tuo account Ubisoft può ora portare tutti i giochi che possiede con i loro successi, installati o no, le catture hanno una scheda tutta loro nelle Impostazioni, e le scansioni, il menu del clic destro e l'overlay sono molto più veloci."
+    },
+    {
+      "kind": "heading",
+      "text": "In evidenza"
+    },
+    {
+      "kind": "item",
+      "text": "Accesso all'account Ubisoft. Collegalo in Impostazioni > Account e i giochi che possiedi compaiono con i loro successi e le date di sblocco, anche quelli non installati su questo PC. Accedi sulla pagina di Ubisoft stessa; AW Next non vede mai la password."
+    },
+    {
+      "kind": "item",
+      "text": "I giochi Ubisoft Connect installati compaiono subito, con la loro lista di successi, senza doverli avviare prima."
+    },
+    {
+      "kind": "item",
+      "text": "Il collegamento del tuo account Steam funziona di nuovo dopo che Steam ha cambiato l'accesso il 2 dicembre. I giochi posseduti, i giochi Steam Family e il tempo di gioco tornano come prima."
+    },
+    {
+      "kind": "item",
+      "text": "Catture ha una scheda tutta sua nelle Impostazioni, per screenshot, clip video e la sorgente OBS, e la modalità Semplice mostra sotto Aspetto le righe di uso quotidiano dei Riquadri della libreria."
+    },
+    {
+      "kind": "item",
+      "text": "Esporta i registri è anche in Aiuto, così la modalità Semplice può inviare un registro, e il registro ora mostra dove va il tempo all'apertura della finestra e durante le scansioni."
+    },
+    {
+      "kind": "item",
+      "text": "I port per PC noti stanno sotto il loro gioco. Longshot (Ocarina of Time su Switch 2), Ship of Harkinian, Zelda64Recompiled e port simili compaiono sotto il titolo del gioco e la sua piattaforma Nintendo, con il tempo di gioco."
+    },
+    {
+      "kind": "item",
+      "text": "Un gioco rinominato ritrova la sua copertina con il nuovo nome, e la ricerca capisce anche un sottotitolo da solo, come \"Ocarina of Time\"."
+    },
+    {
+      "kind": "item",
+      "text": "Il menu del clic destro si apre subito sui giochi grandi, dove prima servivano da 1 a 20 secondi."
+    },
+    {
+      "kind": "item",
+      "text": "Scansioni più veloci. Ogni cartella di gioco viene letta una sola volta per scansione, i giochi nuovi compaiono pochi secondi dopo l'installazione, la finestra si apre sulla libreria già scansionata dall'area di notifica, e l'overlay di gioco si apre subito (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Guide più semplici sul sito, con navigazione raggruppata e nuovi screenshot."
+    },
+    {
+      "kind": "heading",
+      "text": "Altre novità"
+    },
+    {
+      "kind": "item",
+      "text": "I port di RecompLauncher e Quiver Launcher vengono trovati con il tempo di gioco (#253), i recomp con Recomp Achievements mostrano i successi del launcher, e i port ricompilati hanno una piattaforma tutta loro nel filtro."
+    },
+    {
+      "kind": "item",
+      "text": "Scegli la piattaforma di un gioco dal suo menu del clic destro e aggiungi la tua voce alle clip di sblocco con la nuova riga Microfono (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "La pagina di un gioco filtra e ordina come l'overlay, con un'opzione per mostrare successi sbloccati e bloccati in un'unica lista. I giochi RetroAchievements mostrano punti, segni Hardcore e il loro stato Battuto o Padroneggiato."
+    },
+    {
+      "kind": "item",
+      "text": "Accesso a PlayStation con un codice dal browser (#257) quando Sony rifiuta la finestra di accesso, e altri temi Playnite, come Solaris, mostrano AW Next (estensione 1.3.4)."
+    },
+    {
+      "kind": "item",
+      "text": "Correzioni: gli aggiornamenti automatici si installano di nuovo quando AW Next era rimasto aperto (#255), i giochi Ubisoft craccati venduti su Steam ricevono la correzione Ubisoft, le release ALI213 (#247), God of War: Ascension (#263), i port basati su shadPS4 e Forza Horizon ReImagined (#242) mostrano i loro sblocchi, il tempo di gioco non finisce più nel gioco sbagliato (#250, #262), le build di Ryujinx e Yuzu non sono più elencate come giochi (#259), e un gioco mai avviato non nasconde più gli sblocchi di un account Steam (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta il changelog completo per l'elenco completo."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",

@@ -16,393 +16,123 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ## Unreleased
 
+## 3.13.0 - 2026-12-06
+
 ### Added
 
 - **Ubisoft account.** Settings > Accounts can now connect a Ubisoft account: the games it owns
-  show up in the library with their achievements and unlock dates, installed on this PC or not, so a
-  fresh Ubisoft Connect install no longer means an empty Ubisoft shelf. AW Next opens Ubisoft's own
-  sign-in page and never sees the password; the session is kept encrypted on this PC. A game
-  installed here stays one tile, and what Ubisoft Connect records on this PC still wins. Show
-  installed games only hides the ones that are not installed.
-- **Choose a game's platform.** Right-click a game, or use the menu on its game screen, and pick
-  Platform: PC, Steam, Xbox, PlayStation, Nintendo or Other, the same list as adding a game by hand,
-  where Nintendo Switch is now Nintendo for every Nintendo console. The tile and the game screen then
-  wear that platform's logo, and the platform filter and the library stats count the game under it.
-  A game with no achievements still says so. Automatic goes back to the platform AW Next detected.
-  The choice is kept per game through rescans and updates and travels in profile backups; how
-  achievements are read is unchanged. A game added by hand as a Nintendo game now shows the Nintendo
-  logo too, instead of a plain file icon.
-- **RecompLauncher's own achievements (#253).** Recomps played through RecompLauncher with Recomp
-  Achievements now show in the library with the launcher's list and the unlocks it saved on this PC,
-  dated, under the recompiled ports platform with a "RecompLauncher achievements" badge in the logo
-  of the console each game came from, and each new unlock gets a notification. AW Next reads
-  the launcher's files only, offline. A recomp whose own unlock file AW Next already reads, such as an
-  Xbox 360 or PS3 recomp, keeps that source, which has the icons and the real scores. Follows the
-  PC Ports switch.
-- **Your voice in unlock clips.** A new Microphone row in Settings, Notification, Video clip (Advanced
-  mode, Windows) adds the default recording device chosen in Windows sound settings to the clip's
-  sound, the seconds before the unlock included. It is off until you turn it on and is only listened
-  to while clips are recording. Game and voice share one track, held just under clipping when both
-  are loud. A microphone that is missing, unplugged during a game or blocked for desktop apps in
-  Windows privacy settings leaves the clip without your voice, never without the clip, and the
-  reason is written to the log.
-- **PlayStation sign-in with a code from your browser (#257).** When Sony turns away the sign-in
-  window inside AW Next, the PlayStation card in Settings, Accounts now offers another way in: sign
-  in at playstation.com in your usual browser, open Sony's page from the card, and paste the npsso
-  code it shows. The code is checked before anything is sent to Sony, is never logged, and the field
-  is emptied as soon as it is used.
-- **Known PC ports listed under their game.** A game library holding Longshot (Ocarina of Time on
-  Switch 2), Ship of Harkinian, 2 Ship 2 Harkinian, Zelda64Recompiled, Starship or SpaghettiKart now
-  shows it under the game's own title and its Nintendo platform, with its playtime, instead of under
-  the folder name as a PC game. These ports keep no achievements AW Next can read.
+  show up with their achievements and unlock dates, installed on this PC or not. AW Next opens
+  Ubisoft's own sign-in page and never sees the password. An installed game stays one tile, and Show
+  installed games only hides the others.
+- **Known PC ports listed under their game.** Longshot (Ocarina of Time on Switch 2), Ship of
+  Harkinian, 2 Ship 2 Harkinian, Zelda64Recompiled, Starship and SpaghettiKart now show under the
+  game's own title and its Nintendo platform, with playtime, instead of under the folder name.
+- **Choose a game's platform.** Right-click a game and pick Platform (PC, Steam, Xbox, PlayStation,
+  Nintendo or Other): the tile, the game page, the platform filter and the stats follow it, through
+  rescans and profile backups. Automatic goes back to what AW Next detected.
+- **RecompLauncher (#253).** Every port it installed is found from its own list, whatever the
+  console, with play time and no folder to add. Recomps using Recomp Achievements show the
+  launcher's achievements and unlocks, with notifications.
+- **Quiver Launcher.** Ports it installed (Quiver 3 and 4) are found and get play time, on Windows
+  and Linux, the Flatpak and a portable copy in your Folders included.
+- **God of War III on GOW3rehooked shows its trophies (#249)**, with a notification for each one.
+  The port keeps no unlock times, so they show without a date.
+- **Your voice in unlock clips.** A Microphone row under Video clip (Advanced mode, Windows) adds
+  your default microphone to the clip. It is off by default, and a missing microphone leaves the
+  clip without your voice, never without the clip.
+- **PlayStation sign-in with a code from your browser (#257).** When Sony refuses the sign-in
+  window, sign in at playstation.com in your usual browser and paste the npsso code into the
+  PlayStation card. The sign-in window is also refused less often.
 
 ### Improved
 
-- **A clearer Steam Guard prompt.** When the emulator tools sign in to Steam, the code prompt now
-  says where the code comes from, the Steam Mobile app or an email, as Steam asked, says so when a
-  code did not work, and explains in one line why Steam asks and that Cancel simply skips the step.
-  Confirm stays off until a code is typed.
-- **Recompiled ports have a platform of their own (#253).** The library's platform filter, the
-  stats panel and collections now group Xbox 360, PS3, PS4 and PS5 recompilations and the PC ports
-  under "Recompiled ports (recomp)", instead of mixing them with the Xenia, RPCS3 or ShadPS4 games
-  of the same console. Each tile and game page shows the logo of the console the game came from
-  (Nintendo, PlayStation, Xbox or Sega, a plain PC screen when the port names none), where every
-  PC port used to show Nintendo's; the platform itself, which mixes consoles, has a neutral icon.
-  A filter set to PC Port before carries on as the new platform.
-
-- **Achievements with no picture or no rarity look tidier (#253).** An achievement with no picture
-  of its own shows a plain trophy instead of a question mark, and the "of players have this" line
-  only appears once there is a rate to show, instead of "--" for sources that have none.
-
-- **A game's page filters and sorts like the in-game overlay.** Beside the search box, All,
-  Unlocked, Locked and In progress narrow the list, the last one to the locked achievements with a
-  counter under way. The unlocked and locked lists can also be sorted by name, next to rarity and
-  date, and the chosen order is remembered like the others. Both places now share one set of rules,
-  so a list comes out in the same order in each.
-- **One list for a game's achievements.** A new button beside the sort buttons shows the unlocked
-  and locked achievements together in a single list, sorted by rarity, name or date like the rest,
-  with pinned ones on top and each DLC keeping its own section. Locked achievements keep their grey
-  look and progress bar, and the filters and search work as before. The choice is remembered.
-- **God of War III on GOW3rehooked shows its trophies (#249).** The port's trophy list joins the
-  library like SpartanPort's, with a notification as each trophy comes in. It keeps no unlock
-  times, so trophies show without a date. Resetting the game's trophies clears that list and leaves
-  your saves alone.
-- **RetroAchievements games show more of what the site knows.** Each achievement now carries its
-  points, a Hardcore mark when you earned it in hardcore mode, and its type (Progression, Win
-  condition, Missable), the last one also while it is still locked so you can see it before missing
-  it. The game's header adds the points earned out of the total and, once reached, Mastered,
-  Completed or Beaten.
-- **Searches stay put.** The achievement search keeps filtering when you mark one as unlocked or
-  locked, and the library search keeps its text and its filter through a refresh, instead of the
-  whole list coming back under it.
-- **A library refresh leaves you on the game's page.** F5, the refresh button and the rescans that
-  follow a setting no longer send you back to the library: the page stays open at the same spot and
-  fills in again once the scan ends.
-- **Folded sections stay folded.** The DLC sections of a game and its unlocked and locked lists keep
-  their folded or open state the next time you start AW Next. The sort order was already remembered.
-- **The window opens in your chosen theme.** A custom, imported or user theme is on the page before
-  the window shows, so the default Steam blue no longer flashes first.
-- **More Playnite themes show AW Next (extension 1.3.4).** Themes such as Solaris now get your
-  collector level, rank, platinum count and the rarity of your unlocks from AW Next, and their
-  achievement windows fill too: the selected game's list and the library's game list, with their
-  filters and sorting. A theme that still uses something AW Next cannot give says which views stay.
-- **A RUNE, CODEX, TENOKE, ALI213 or Hoodlum game can take the emulator fix.** Its right-click menu
-  now offers to replace the crack with AW Next's emulator, so your Identity settings apply to it. The
-  crack's own files go into the fix's backup, the unlocks you earned under it are carried over, and
-  restoring the backup from the same menu puts the crack back.
-- **What's new lists each nightly.** With nightlies shown, Next version still holds everything since
-  the last stable, and under it every nightly since then shows only what it brought, with its date.
-- **Beaten RetroAchievements games stand out in the library.** A game you beat on RetroAchievements
-  (every progression achievement and a win condition) but have not taken to 100% now wears a gold
-  frame and a medal on its tile, quieter than the platinum halo of a perfect game. Setting Perfect
-  games to Off turns both off.
-- **Exported logs say where time goes.** The log export now records how long each opening of the
-  window takes step by step, a summary of every library scan, how many game images came from the
-  cache or the network, and the type and free space of the drives your games sit on, with the
-  processor and memory. Each is one line per opening or scan, and the drive details are read only
-  when you export.
-- **Games installed by Quiver Launcher are found and get play time.** Every port it installed is
-  read from its own list, Quiver 4's and Quiver 3's, in its apps folder wherever you moved it, its
-  console folders included, on Windows and Linux (the Flatpak too), with no folder to add. The
-  program Quiver starts for a game, the one you chose in its Launch options first, is the one
-  timed. A portable copy of Quiver is found when it sits in one of your Folders.
-
-### Changed
-
-- **Screenshots, video clips and the OBS source have their own Settings tab, Captures**, next to
-  Notification presets, which now carries that one name on its tab and its card. In Simple mode,
-  Appearance shows the everyday Library tiles rows: tile size, game name, progress bar, playtime,
-  Play button and perfect games.
+- **Captures tab in Settings.** Screenshots, video clips and the OBS source have their own tab,
+  next to Notification presets. In Simple mode, Appearance now shows the everyday Library tiles
+  rows. The game page's Souvenirs is now called Captures too.
+- **Export logs is also in Help**, so Simple mode can send a log, and an exported log now says
+  where time goes: each opening of the window step by step, each scan, and your drives.
+- **Recompiled ports have a platform of their own (#253).** Xbox 360, PS3, PS4 and PS5 recomps and
+  PC ports are grouped under "Recompiled ports (recomp)" in the filter, stats and collections, each
+  tile wearing the logo of the console the game came from.
+- **A game's page filters and sorts like the overlay.** All, Unlocked, Locked and In progress
+  narrow the list, sorting by name joins rarity and date, and a new button shows unlocked and
+  locked achievements in one list. Choices are remembered.
+- **RetroAchievements games show more.** Points, a Hardcore mark, the achievement type
+  (Progression, Win condition, Missable) and the game's Mastered, Completed or Beaten status. A
+  beaten game gets a gold frame on its tile.
+- **AW Next keeps your place.** A refresh leaves you on the game's page, searches keep their text
+  and filter through a refresh or a scan (#258), and folded sections stay folded after a restart.
+- **More Playnite themes show AW Next (extension 1.3.4)**, such as Solaris, with collector level,
+  rank and achievement windows. In Fullscreen mode the achievements window is now readable on a TV.
+- **RUNE, CODEX, TENOKE, ALI213 and Hoodlum games can take the emulator fix** from their right-click
+  menu, so your Identity settings apply. Unlocks are carried over and the backup puts the crack
+  back.
+- **Achievements with no picture or rarity look tidier (#253):** a plain trophy instead of a
+  question mark, and no empty rarity line.
+- **A clearer Steam Guard prompt** says where the code comes from and why Steam asks.
+- **What's new lists each nightly** with its date and what it brought.
+- **The window opens in your chosen theme**, without the default blue flashing first.
+- **Simpler guides on the website**, with grouped navigation and new screenshots.
 
 ### Fixed
 
-- **A renamed game gets its cover from the new name.** For a game whose art comes from a name search
-  (added by hand, or found without a store id), the cover, background and icon are now searched once
-  under the name you gave it, and the old name is still tried when the new one finds nothing. The
-  cover search also recognises a name that is the subtitle of one game ("Ocarina of Time" for "The
-  Legend of Zelda: Ocarina of Time") and "&" written "and", while still refusing sequels, remakes,
-  soundtracks, DLC and any name two games share.
-- **Right-clicking a large game no longer stalls the window.** The checks behind the emulator setup
-  entries read each folder of the game once instead of three times, skip data folders holding no
-  program, and are skipped for a game set to a console platform. On a port with a large data folder,
-  the menu took 1 to 20 seconds to open; it now takes a fraction of a second.
-- **Small interface fixes.** Export logs is also in Help, so Simple mode can send a log; empty folder
-  lists say so; the overlay's column headers line up with its rows; the notification test buttons
-  fill their rows; the first sound choice keeps its label after a language change; a scan no longer
-  reopens a game page you left; and the Notifications toggle is now called Playtime notifications.
-  In Settings, section headers pin flush and opaque, the menu keeps the open tab in view, the
-  Ubisoft tab uses the usual rows, the Shortcuts sheet and the Import menu no longer overlap, an
-  empty controller slot reads None, empty folder lists name the buttons that fill them, and the
-  Watchdog dot is green in Gruvbox, Nord and Tokyo Night. The game page's Souvenirs is now Captures,
-  like its Settings tab, and the French wording is more consistent.
-- **Switching the preset you customize no longer asks to replace changes you never made.** Picking
-  another preset under Customize a preset no longer stops on a "Replace your changes?" question
-  right after choosing the first one, a question that could hide behind the window and leave it
-  looking frozen.
-- **Ubisoft Connect games show up without being launched first.** A game installed through Ubisoft
-  Connect no longer stays out of the library until it is played or its achievements tab is opened:
-  AW Next downloads its achievement list from Ubisoft in the background and lists it at 0 unlocked,
-  at the latest on the next library refresh.
-- **Fewer lost settings and stale lists.** Switching Steam account no longer shows the previous
-  account's library, a platform pick or hidden game is no longer lost when antivirus holds the file,
-  a cover found missing is searched again after a few days, and a RecompLauncher inside a Wine
-  prefix is found on Linux.
-- **A cracked Ubisoft game sold on Steam gets the Ubisoft fix, not the Steam one.** When such a game,
-  like Far Cry 5, carries a Ubisoft emulator next to its Steam crack, AW Next now treats it as a
-  Ubisoft game everywhere: the right-click menu, Game Health, Fix all and the automatic fix offer the
-  Ubisoft achievement fix and no longer offer to replace its Steam file with GBE Fork. When the
-  Ubisoft files in the folder do not show which emulator they are, Game Health no longer offers GBE
-  either and explains how to switch the game to the Ubisoft fix.
-- **PS3Recomp ports that keep their trophy set beside the unlocks (#263).** A port built on
-  PS3Recomp whose trophy set sits in its gamedata trophies folder, next to the file where it saves
-  unlocks, such as God of War: Ascension recomp, now shows its full list with names, pictures and
-  unlock dates, even without the original disc, and each new unlock gets a notification.
-- **A game you only own no longer takes another game's launcher (#262).** A game known only from your
-  Steam account library, or with no install AW Next knows of, no longer claims a running program on a
-  common name such as Launcher.exe, setup.exe or game.exe: Rocket League's Launcher.exe from Epic no
-  longer counted as playtime for an uninstalled METAL GEAR SOLID 2, nor started a clip for it. Such a
-  game still counts when the program runs from the folder Steam installed it in, or from a folder
-  named after it, launcher subfolders included.
-- **One unplayed game no longer hides a Steam account's unlocks (#261).** Steam gives the same
-  empty answer for a game the account never played, such as a Steam Family game, as for a profile
-  that hides its game details. AW Next took one such game as a private profile and stopped reading
-  every other game of that account for six hours; now a single empty game says nothing about the
-  profile, and only several in a row do. The Filter by user list in Settings, Accounts, and the
-  account list of first-run setup no longer repeat "All accounts" or list an account "0".
-- **Ryujinx and its forks no longer show up as games (#259).** A Ryujinx kept as Ryujinx.Ava.exe or
-  Ryujinx.Headless.SDL2.exe, or unzipped under a folder named after the project (Ryubing, Canary),
-  was listed once per copy as a game with no achievements. Every build of Ryujinx, Yuzu and its forks
-  (Suyu, Sudachi, Citron, Eden) and Cemu is now taken for the emulator it is, and a copy already
-  recorded for playtime is dropped on the next scan. A folder of Switch dumps with a portable Ryujinx
-  beside them is no longer listed as a game either. A game that ships its own emulator is still listed.
-- **An emulator in the wrong dll no longer passes for a working setup.** A 64-bit game loads
-  steam_api64.dll only, so a GBE Fork build sitting in steam_api.dll beside a crack's
-  steam_api64.dll (Dark Souls III under CODEX) records nothing, yet Game Health showed the emulator
-  as set up. It now checks the dll the game's exe imports, says that file is another crack's, and
-  offers to install the emulator file over it, the current file kept as a backup.
-- **The library search holds while games load (#258).** With text in the search box during a scan,
-  games that arrived afterwards showed up even when they did not match. Each new or renamed game is
-  now checked against the search text as it appears.
-- **PlayStation sign-in (#257).** The PlayStation sign-in window now presents itself as the Chrome it
-  runs on, like the EA one, since Sony's servers can refuse the app's own browser with "Can't
-  connect to the server".
-- **Every port RecompLauncher installed is found.** Only ports shipping a recomplauncher.json
-  were found, so most of a library such as Bloodborne PC, GR2port or ICO PC was missing, and adding
-  the launcher's folder by hand showed them as unrecognised games with an orange health dot. AW
-  Next now takes each install from the launcher's own list, whatever the console, under its name,
-  timed by the program the launcher records. A port whose trophies AW Next reads keeps that source;
-  one with no achievements anywhere shows as a game without achievements, under the recompiled
-  ports platform. Adding the folder by hand no longer lists anything twice.
-- **Ports built on shadPS4 show their trophies.** A native PC port built on a shadPS4 fork, such as
-  GR2port (Gravity Rush 2), keeps its trophies in a folder of its own, userdata beside the game or a
-  folder named after the port in your application data, and writes its unlocks beside the trophy
-  list. AW Next looked only in shadPS4's own folders, so the game showed with no trophies and no
-  artwork. It now reads those folders wherever the port came from, RecompLauncher, a watched folder,
-  a game library or the game added by hand, lists the trophies and the unlocks, notifies new ones,
-  and no longer shows the port a second time as a game without achievements. Follows the shadPS4
-  switch.
-- **Notification popups no longer show an empty icon square, and appear sooner.** When an achievement
-  icon could not be downloaded in time, for instance on a game just released whose pictures are not
-  on Steam's servers yet, the in-game popup drew a blank box, and it waited up to 4 seconds for the
-  download before showing at all. The popup now waits under a second, shows the game's icon (or the
-  AW trophy) at once and swaps the achievement icon in when it arrives. The 100% popup and Windows
-  notifications never draw an icon that did not download either.
-- **A game added before its Steam release gets its achievements once Steam lists them (#256).**
-  A game with an empty schema was marked "Steam publishes none" and not asked again for a week, so
-  a crack of a pre-release title such as Dawn of War IV kept "No Steam achievements found" after
-  launch day. The empty answer is now checked again every 12 hours for its first week, every 2 days
-  until a month, then weekly, so a game that really has none costs a few requests, not one per scan.
-  A request that failed or came back unreadable no longer counts as "none", and when Steam's own
-  list is empty the community page and SteamHunters are asked before concluding.
-  The new list reaches the library, the game page, Game Health and the Watchdog's notifications,
-  and the old verdict is dropped.
-- **Automatic updates install again when AW Next was left open (#255).** AW Next worked from its
-  install folder when the installer or a shortcut started it, and the programs it started without
-  a folder of their own, such as the browser it reads Steam pages with, worked there too and could
-  outlive it. Windows then refused to replace the folder: the update failed with "Failed to
-  uninstall old application files", and a silent one waited on that message until morning. AW Next
-  and the Watchdog now work outside the install folder, and a silent update that fails ends at once
-  so AW Next reopens and offers it instead. The "Update available" button in the title bar opens the
-  update window again, the update window's "Install future updates automatically" box shows the
-  setting as it is, and a reminder about an unanswered update replaces its earlier notification
-  instead of stacking a copy of it.
-- **Alan Wake 2's "All Accounted For" unlocks when the game says so (#254).** Its save marks that
-  achievement as done or not done rather than counting weapons, so AW waited for a count of 8 that
-  never came and a finished game stayed short of 100%. Thanks to spkal01, who checked it on a
-  platinum save.
-- **Games installed by RecompLauncher are found and get play time.** Every port it installed is
-  read from its own list, in its default library or any other it uses, on Windows and Linux, with no
-  folder to add. The program its recomplauncher.json says runs the game is the one timed, tied to
-  its install folder, so Astro Bot from AstroHybrid (which starts a launcher that runs the game
-  as another program) and any other port count their sessions, however you start them.
-- **A recompiled Xbox 360 game found before its first unlock keeps its name (#242).** Forza Horizon
-  ReImagined was listed as "runtime", the last folder of its install, whenever its achievement list
-  could not be fetched at once, so it looked missing. A recompiled port now shows under its own name
-  until its list loads, and a failed request for its pictures or marketplace name no longer costs
-  the game its list.
-- **A game whose pictures could not be downloaded gets them later (#242).** When the server holding a
-  recompiled Xbox 360 game's box art and background could not be reached, the tile stayed empty
-  until the next full rescan, and nothing in the logs said why. The failure is now written once in
-  parser.log with the server's name, and the game alone is loaded again the next time the window
-  opens, until its pictures arrive. Xenia achievement pictures and PC port icons are retried the
-  same way. A wide tile with no cover of its shape now shows the game's own background art before
-  falling back to its box art.
-- **"Show only installed games" is right both ways again (#252).** An uninstalled game whose saves
-  were still on disk could borrow the install folder of another game of its series ("Forza Horizon
-  6" took the "Forza Horizon 2" folder) and stay listed as installed, while the game that really
-  owned that folder could disappear from the filter. A game whose first load was slow also hid
-  under the filter until a later scan; it now shows as installed from the start when it is.
-- **Achievement Watcher Next no longer lists itself, and install folders get proper names (#252).**
-  AW's own folder carries the Uplay emulator files it ships, so it showed up as a Ubisoft game; it
-  is now never taken for one. A Microsoft Store install in a folder called Content takes the name
-  its package declares (or the folder above), and folders named like scene releases
-  (`Thief.VR.Legacy.of.Shadow-GoldBerg`, `Undisputed-InsaneRamZes`) lose their dots, group tag and
-  version, so the cover lookup can find them.
-- **Two games that start an executable of the same name no longer get mixed up (#250).** Many RPG
-  Maker and NW.js games all run a `Game.exe`: playing one could count its play time, its "now
-  playing" notice and its overlay against another game in the library, and so could a shared
-  launcher or emulator loader. For such a shared name, a game whose install folder is known now only
-  answers to a process started from that folder; a game with an executable of its own is still
-  followed from a second copy or another Steam library, as before.
-- **Adding a game whose emulator setup sits in a subfolder finds its AppID (#250).** An RPG Maker
-  game with its GBE Fork files under `lib\` was taken for a Rockstar Social Club game because of its
-  `save` folder, then found nothing once its folder was also followed for saves. It now resolves to
-  its Steam AppID, as the library scan does, and only real Social Club profiles are read as such.
-- **Windows notifications carry AW Next's name again.** Without a Start menu shortcut (the portable
-  copy, or a shortcut someone deleted), notifications went out under Xbox Game Bar's name and icon.
-  AW Next now registers its own name and icon for them when it starts.
-- **"When you unlocked it" shows for games added by hand (#248).** A game added manually, or any
-  game whose library entry is not its Steam id, never showed the rate an achievement had when you
-  earned it. It does now, for every unlock AW Next has seen, today's included.
-- **ALI213-style releases show their unlocks (#247).** An installed game whose `SteamConfig.ini`,
-  `ALI213.ini` or `valve.ini` keeps its saves beside the game (`Profile\<PlayerName>\Stats`) was
-  read from an empty Goldberg folder instead, so it stayed at 0% with unlocks on disk. The library
-  now reads the folder that config names, before the first unlock too, and the badge says ALI213.
-  The notification follows: an ALI213, CODEX or RUNE game installed in a library folder now pops
-  its very first unlock too, even though the game only creates its save folder at that moment.
-- **DualSense vibrations stay out of Game only clips (#248).** A game that drives a DualSense or
-  DualShock 4 on USB sends its haptics to the controller as sound, and clips recorded with Game only
-  took them in as noise. With the controller plugged in, Game only now leaves out the channels that
-  carry the vibrations and keeps the game's own sound, on stereo, headsets and 5.1 alike. On 7.1
-  and some quad or 5.1 setups, whose back speakers share those channels, the clip also drops that
-  back pair, only while the game plays to the controller.
-- **Clips are no longer quiet on a 7.1 headset or speakers.** Windows turns a 7.1 output into
-  stereo by averaging its channels, so clips recorded on one, with Game only or Whole PC, came out
-  far quieter than the game sounds. They are now recorded at full level, with a limiter that keeps
-  loud scenes from clipping. Stereo outputs sound exactly as before.
-- **A refresh no longer leaves empty folders in AW Next's data folder.** Every F5 left an empty
-  folder per game under `repair-undo`, from background repairs that had nothing to change. They are
-  no longer left behind, and the ones already there go at the next refresh.
-- **A RUNE game that never records an unlock can be set right from Game Health (#246).** Some
-  games, such as NINJA GAIDEN 2 Black, read RUNE's achievement list before unlocking anything and
-  stop when it is empty, which is how RUNE starts it. When a RUNE game has been played and its list
-  is still empty, Game Health now says so and offers Fill in the achievement list: every achievement
-  goes in locked, the crack stays as it is and the current file is kept. Resetting a RUNE game's
-  achievements now relocks that list instead of deleting it.
-- **Connecting your Steam account works again.** On December 2 Steam stopped handing web pages the
-  key AW Next read your library with, so the sign-in window stayed on the Steam store forever, and an
-  account already connected would have dropped within a day. AW Next now asks Steam the way its own
-  store does, with the sign-in alone: your owned games, your Steam Family games and their playtime
-  come back as before. An account that was connected may ask you to sign in once more. Those calls
-  also leave exactly as the store page's own, since Steam refused the bare ones for some accounts
-  and the window stayed open after signing in.
-- **Game Health spots REFramework hiding the emulator's settings.** On RE Engine games REFramework
-  makes the game's dlls look for their files in its own `_storage_` folder, so a Goldberg-style
-  emulator found no `steam_settings` there and saved no unlock. Game Health now says so and copies
-  the settings where the emulator looks, in one click that Undo takes back.
-- **A game you add by hand shows again after you removed one from the same folder (#251).** Removing
-  a GOG or Epic entry also hid its install folder, so an executable added from that folder with
-  Add game never appeared. The manual add now lifts only the hiding of its own AppID and folder; the
-  entry you removed stays removed.
-- **A game you removed stays removed.** It could come back at 0% after a refresh when a later scan
-  recognised its install under its real id, as an Xbox or Ubisoft listing it had been merged with,
-  or from the library saved by a background scan that ended after the removal.
-- **The first-run setup no longer offers an Xbox sign-in on Linux**, where Settings has none, and
-  its summary names a connected Rockstar account instead of leaving a blank.
-- **Games no longer give up loading during a long scan (#244).** While a scan read many games from
-  the disk, the games still waiting on an answer from the internet were held until every other game
-  was done, then counted as timed out: they showed as not loaded and were tried again on every scan.
-  Each game now lets the others take their turn, so they load in time and the library fills in as
-  the scan goes instead of all at the end.
-- **The Watchdog status is right as soon as the window opens (#244).** The title bar showed the
-  Watchdog as starting until its first check, five seconds or more after the window opened, even
-  when it had been running all along. The window now asks for its state as it loads.
-
-- **No copy protection question for a game that no longer has it.** Some releases ship an exe with
-  Steam's copy protection already switched off but its section still inside. AW Next took it for a
-  protected exe: the emulator fix asked whether to remove a protection that no longer runs, and the
-  automatic fix skipped the game. Only an exe that still starts through that protection counts now,
-  and the question says in plain words what it is and when to leave it.
-- **Update available opens the update again (#244).** On the nightly channel, or while a game was
-  running, the title-bar button, the tray icon and its menu line named the new version but did
-  nothing when clicked. They now open it, and the tray's line is no longer greyed out.
-- **Automatic updates install again after 3.12.9.** When AW Next had been opened from its shortcut,
-  the helper that reopens it after a failed update kept the install folder busy, so the update could
-  never go through and 3.12.9 came back each time. The new installer clears that on its own.
-- **The Playnite achievements window is readable in Fullscreen mode.** Opened from a controller theme,
-  it showed the list with nothing behind it, over the theme's own text. It now dims the screen and
-  shows the game's name and its list on a panel, sized for a TV like Playnite's own menus.
-- **Forza Horizon ReImagined shows its achievements (#242).** Its launcher keeps the game and its
-  saves in a folder of its own, `%LOCALAPPDATA%\ForzaReImagined` unless you picked another, and AW
-  Next only looked in Documents. It now finds that folder on its own, wherever you moved it.
+- **Connecting your Steam account works again.** Steam changed its sign-in on December 2: the
+  window stayed on the store and connected accounts would have dropped. Owned games, Steam Family
+  games and playtime come back as before; you may have to sign in once more.
+- **Installed Ubisoft Connect games show up without being launched first**, at 0 unlocked, at the
+  latest on the next refresh.
+- **A renamed game gets its cover from the new name**, the old one still tried when the new one
+  finds nothing. The search also understands a subtitle alone ("Ocarina of Time") and "&" for "and".
+- **Right-clicking a large game no longer stalls the window.** The menu took 1 to 20 seconds to
+  open on a port with a large data folder; it now opens at once.
+- **Automatic updates install again (#255, #244).** An update could fail with "Failed to uninstall
+  old application files" when AW Next was left open, and 3.12.9 kept coming back. The Update
+  available button and the tray line open the update again.
+- **Cracked Ubisoft games sold on Steam, like Far Cry 5, get the Ubisoft fix** everywhere, never
+  the Steam one.
+- **Emulator setups checked better.** Game Health spots an emulator in the dll the game does not
+  load (Dark Souls III under CODEX) and REFramework hiding the emulator's settings, can fill in an
+  empty RUNE achievement list (NINJA GAIDEN 2 Black, #246), and no longer asks about a copy
+  protection that is already switched off.
+- **More games show their unlocks:** ALI213-style releases (#247), PS3Recomp ports keeping their
+  trophy set beside the unlocks (God of War: Ascension, #263), ports built on shadPS4 (GR2port),
+  Forza Horizon ReImagined (#242), and Alan Wake 2's "All Accounted For" (#254).
+- **A game added before its Steam release gets its achievements once Steam lists them (#256)**,
+  such as Dawn of War IV.
+- **Playtime goes to the right game.** A game you only own no longer takes another game's
+  Launcher.exe (#262), and games sharing an exe name such as RPG Maker's Game.exe no longer get
+  mixed up (#250).
+- **The library lists the right things.** Ryujinx, Yuzu and their forks and Cemu are no longer
+  games (#259), AW Next no longer lists itself, scene folder names are cleaned up, "Show only
+  installed games" is right both ways (#252), a removed game stays removed, and a game added by hand
+  shows even after you removed one from its folder (#251).
+- **One unplayed game no longer hides a Steam account's unlocks (#261).**
+- **Notification popups no longer show an empty icon square** and appear sooner. Windows
+  notifications carry AW Next's name again without a Start menu shortcut.
+- **Clip sound:** DualSense and DualShock 4 vibrations stay out of Game only clips (#248), and clips
+  on a 7.1 headset or speakers are no longer quiet.
+- **Pictures that failed to download are fetched later (#242)**, and a recompiled Xbox 360 game
+  keeps its name until its list loads.
+- **"When you unlocked it" shows for games added by hand (#248).**
+- **Switching the preset you customize no longer asks to replace changes you never made**, a
+  question that could hide behind the window.
+- **Smaller fixes:** switching Steam account no longer shows the previous library, settings are no
+  longer lost when antivirus holds the file, the Watchdog status is right as soon as the window
+  opens (#244), a refresh no longer leaves empty folders in AW Next's data folder, first-run setup
+  no longer offers Xbox on Linux, and many small layout and wording fixes in Settings and the
+  overlay.
 
 ### Performance
 
-- **A game with no cover anywhere no longer searches for one at every opening (#244).** Once Steam,
-  SteamDB and SteamGridDB all answer that there is none, AW Next keeps that for three days and shows
-  the plain tile at once, without the network or a headless browser. A search that failed (no
-  browser, connection closed) is not kept and runs again, and Retry on the tile always searches.
-- **Opening the window after AW Next started hidden no longer rescans everything (#244).** When AW
-  Next starts in the tray, at login or after an update, it scans the library in the background, then
-  threw that away, so the first opening scanned every game again. That library is now kept and shown
-  right away.
-- **Opening the window after a long while in the tray no longer rescans everything (#244).** The
-  library saved by the last scan is trusted for six hours, so the first opening after a night in
-  the tray scanned every game in front of you, slowing the window for minutes on a hard drive. The
-  tray now rebuilds that library on its own shortly before it runs out, once after each time you
-  close the window and never while a game is running, and the window opens on it at once. If you
-  never open the window, nothing extra is scanned.
-- **Hard drives stay quiet between scans (#244).** Every 15 minutes with the window open, and every
-  hour from the tray, AW Next walked through every game folder again to spot new installs, even
-  when nothing on disk had changed. Once it has checked that no folder moved, it now only reads
-  the launchers' own records (Steam, GOG, Ubisoft, Epic, EA, Xbox) for a new game: 75 folder reads
-  instead of 4,232 on a test library.
-- **Full scans read each game folder less often.** A scan asked the same game folder several times
-  whether a crack loader was in it, each time walking up to 400 of its subfolders, and searched for
-  the Ubisoft loader through folders it had just listed. It now asks once per scan.
-- **New games show up within seconds.** AW Next now watches the folders it scans, so a game you
-  install or unpack appears seconds after it lands instead of at the next check, a few minutes later
-  (up to 15 from the tray), and that check leaves the disk alone while nothing moved. A full check
-  still runs every hour for what a watch can miss, such as a network drive. On Linux, a library of
-  more than 4,000 folders keeps the regular check.
-- **Faster scans on Linux with many Proton or Wine games.** To know which prefix a game plays in, a
-  scan read every prefix and every Steam manifest again, several times per game. It now reads them
-  once per scan: on a test library of 60 prefixes and 150 games, 7.7 s became under a tenth of a
-  second.
-- **The in-game overlay opens right away (#245).** Each Ctrl+Shift+K searched the whole library
-  again just to find the running game, 8 to 10 seconds on a library of a thousand games with AW
-  Next frozen meanwhile. The overlay now finds the game in the last scan's results and reads only
-  its achievements, still fresh from the save on every open.
+- **Faster scans.** Each game folder is read once per scan instead of several times, Linux libraries
+  with many Proton or Wine prefixes scan in a fraction of a second, and games waiting on the
+  internet no longer time out during a long scan (#244).
+- **New games show up within seconds**, and hard drives stay quiet between scans while nothing on
+  disk changed (#244).
+- **The window opens on the library the tray already scanned (#244)**, after a hidden start or a
+  night in the tray, instead of scanning everything again.
+- **The in-game overlay opens right away (#245)**, instead of 8 to 10 seconds on a large library.
+- **A game with no cover anywhere no longer searches for one at every opening (#244).**
 
 ## 3.12.9 - 2026-11-30
 

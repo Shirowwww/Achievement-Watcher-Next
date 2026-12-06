@@ -1,4 +1,82 @@
 {
+  "3.13.0": [
+    {
+      "kind": "text",
+      "text": "Az Ubisoft-fiókod mostantól minden birtokolt játékot elhoz a teljesítményeikkel együtt, telepítve vagy anélkül, a felvételeknek saját fülük van a Beállításokban, a vizsgálatok, a jobb gombos menü és az overlay pedig sokkal gyorsabbak."
+    },
+    {
+      "kind": "heading",
+      "text": "Fő újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "Bejelentkezés Ubisoft-fiókkal. Kapcsold össze a Beállítások > Fiókok alatt, és a birtokolt játékaid megjelennek a teljesítményeikkel és a feloldás dátumával, még azok is, amelyek nincsenek telepítve erre a gépre. Magán az Ubisoft oldalán jelentkezel be; az AW Next sosem látja a jelszót."
+    },
+    {
+      "kind": "item",
+      "text": "A telepített Ubisoft Connect-játékok azonnal megjelennek a teljesítménylistájukkal, anélkül hogy előbb el kellene indítani őket."
+    },
+    {
+      "kind": "item",
+      "text": "A Steam-fiókod összekapcsolása újra működik azután, hogy a Steam december 2-án megváltoztatta a bejelentkezést. A birtokolt játékok, a Steam Family-játékok és a játékidő úgy térnek vissza, mint azelőtt."
+    },
+    {
+      "kind": "item",
+      "text": "A Felvételeknek saját füle van a Beállításokban, a képernyőképeknek, videoklipeknek és az OBS-forrásnak, az Egyszerű mód pedig a Megjelenés alatt mutatja a Könyvtár csempéi mindennapi sorait."
+    },
+    {
+      "kind": "item",
+      "text": "A Naplók exportálása a Súgóban is megtalálható, hogy az Egyszerű mód is küldhessen naplót, és a napló most megmutatja, hová megy az idő az ablak megnyitásakor és a vizsgálatok közben."
+    },
+    {
+      "kind": "item",
+      "text": "Az ismert PC-portok a játékuk alatt jelennek meg. A Longshot (Ocarina of Time a Switch 2-n), a Ship of Harkinian, a Zelda64Recompiled és hasonló portok a játék címe és Nintendo-platformja alatt láthatók, játékidővel."
+    },
+    {
+      "kind": "item",
+      "text": "Az átnevezett játék megtalálja a borítóját az új néven, és a keresés a puszta alcímet is érti, például az \"Ocarina of Time\"-ot."
+    },
+    {
+      "kind": "item",
+      "text": "A jobb gombos menü azonnal megnyílik a nagy játékoknál, ahol korábban 1-20 másodpercig tartott."
+    },
+    {
+      "kind": "item",
+      "text": "Gyorsabb vizsgálatok. Minden játékmappát vizsgálatonként csak egyszer olvas be, az új játékok másodpercekkel a telepítés után megjelennek, az ablak azon a könyvtáron nyílik meg, amelyet az értesítési terület már megvizsgált, és a játék közbeni overlay azonnal megnyílik (#244, #245)."
+    },
+    {
+      "kind": "item",
+      "text": "Egyszerűbb útmutatók a weboldalon, csoportosított navigációval és új képernyőképekkel."
+    },
+    {
+      "kind": "heading",
+      "text": "További újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "A RecompLauncher és a Quiver Launcher portjai játékidővel együtt megtalálhatók (#253), a Recomp Achievementset használó recompok megjelenítik az indító teljesítményeit, az újrafordított portoknak pedig saját platformjuk van a szűrőben."
+    },
+    {
+      "kind": "item",
+      "text": "Válaszd ki a játék platformját a jobb gombos menüből, és add hozzá a hangodat a feloldási klipekhez az új Mikrofon sorral (Windows)."
+    },
+    {
+      "kind": "item",
+      "text": "A játék oldala úgy szűr és rendez, mint az overlay, és egy beállítással a feloldott és zárolt teljesítmények egy listában is megjeleníthetők. A RetroAchievements-játékok pontokat, Hardcore-jelöléseket és a Végigjátszva vagy Mesteri állapotot mutatják."
+    },
+    {
+      "kind": "item",
+      "text": "PlayStation-bejelentkezés a böngészőből kapott kóddal (#257), amikor a Sony elutasítja a bejelentkezési ablakot, és több Playnite-téma, például a Solaris is megjeleníti az AW Nextet (1.3.4-es bővítmény)."
+    },
+    {
+      "kind": "item",
+      "text": "Javítások: az automatikus frissítések újra települnek, ha az AW Next nyitva maradt (#255), a Steamen árult feltört Ubisoft-játékok megkapják az Ubisoft-javítást, az ALI213-kiadások (#247), a God of War: Ascension (#263), a shadPS4-alapú portok és a Forza Horizon ReImagined (#242) megjelenítik a feloldásaikat, a játékidő már nem a rossz játékhoz kerül (#250, #262), a Ryujinx- és Yuzu-buildek már nem szerepelnek játékként (#259), és egy sosem játszott játék már nem rejti el a Steam-fiók feloldásait (#261)."
+    },
+    {
+      "kind": "text",
+      "text": "A teljes listát a teljes változásnaplóban találod."
+    }
+  ],
   "3.12.9": [
     {
       "kind": "text",
