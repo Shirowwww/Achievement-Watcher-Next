@@ -111,7 +111,8 @@ test('window chrome: the title bar reaches the window edges and pinned headers a
       const after = { title: at(title), row: at(row) };
       return {
         position: style.position,
-        titleMoved: Math.abs(after.title - before.title),
+        // Pinned flush against the scroller's top edge (its 1px border at most), not a padding below it.
+        pinnedTop: after.title,
         rowMoved: Math.abs(after.row - before.row),
         // The row must end up behind the heading, which is the whole reason the header needs to hide it.
         rowIsUnderTitle: after.row < after.title + title.getBoundingClientRect().height,
@@ -122,7 +123,7 @@ test('window chrome: the title bar reaches the window edges and pinned headers a
     });
     assert.equal(header.position, 'sticky', 'the section header stays pinned while its rows scroll');
     assert.ok(header.rowMoved > 40, 'the rows really scrolled');
-    assert.ok(header.titleMoved <= 2, `the pinned header must stay put while they do (moved ${header.titleMoved}px)`);
+    assert.ok(header.pinnedTop >= 0 && header.pinnedTop <= 2, `the pinned header must sit flush at the top (at ${header.pinnedTop}px)`);
     assert.ok(header.rowIsUnderTitle, 'the scrolled row ends up behind the heading');
     // A light blur only: it is re-sampled on every scrolled frame, so a small radius over a nearly
     // opaque fill keeps that cheap and the heading readable.

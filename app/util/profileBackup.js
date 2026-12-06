@@ -23,6 +23,7 @@ const SIGN_IN_FILES = [
   ['psn', 'cfg/psn-auth.json'],
   ['rockstar', 'cfg/rockstar-auth.json'],
   ['ea', 'cfg/ea-auth.json'],
+  ['ubisoft', 'cfg/ubisoft-auth.json'],
 ];
 
 // Playtime counters behind an object so tests never touch the real hive. Without a registry (Linux)

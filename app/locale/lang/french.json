@@ -1,7 +1,13 @@
 {
   "achievements": "Succès",
   "perfectGame": "Jeux terminés",
-  "completionRate": "Moyenne des succès",
+  "completionRate": "de moyenne",
+  "profileChips": {
+    "achievements": "succès",
+    "games": "jeux",
+    "perfectGames": "jeux terminés",
+    "percentSign": " %"
+  },
   "emptyList": "Aucun jeu pour l’instant",
   "emptyListHint": "AW Next peut chercher tes jeux et leurs fichiers de succès sur ce PC. Tu peux aussi ajouter un dossier toi-même.",
   "emptyListAction": "Ouvrir les dossiers",
@@ -51,7 +57,7 @@
   "achievementSearchPlaceholder": "Rechercher un succès…",
   "hiddenRemain": "succès cachés restants",
   "revealedOnceUnlocked": "Les détails de chaque succès seront révélés une fois débloqués",
-  "hiddenDescriptionPlaceholder": "Masqué - clique pour révéler",
+  "hiddenDescriptionPlaceholder": "Masqué, clique pour révéler",
   "noneUnlocked": "Pas de succès débloqués",
   "latestAchievementEarned": "Dernier succès obtenu",
   "neverPlayed": "Jamais lancé ou suivi",
@@ -177,7 +183,7 @@
         }
       },
       "hideZero": {
-        "name": "Masquer les jeux à 0%",
+        "name": "Masquer les jeux à 0 %",
         "description": "Masque les jeux dont aucun succès n’a encore été débloqué."
       },
       "localizedTitles": {
@@ -254,7 +260,8 @@
           "ui": "Contrôle de l’interface",
           "uiDescription": "Active/désactive la navigation dans l’overlay : anneau de focus, recherche et options.",
           "move": "Déplacer et défiler",
-          "moveDescription": "Maintiens ces boutons pour déplacer l’overlay avec le stick gauche et défiler avec le stick droit."
+          "moveDescription": "Maintiens ces boutons pour déplacer l’overlay avec le stick gauche et défiler avec le stick droit.",
+          "none": "Aucun"
         },
         "priority": {
           "name": "Donner le focus à l’overlay à l’ouverture",
@@ -281,7 +288,7 @@
       },
       "showTrophies": {
         "name": "Trophées sur le profil",
-        "description": "Affiche les trophées platine, or, argent et bronze sous ton nom. Le platine est un jeu à 100 % ; les autres classent tes succès selon le nombre de joueurs qui les ont débloqués."
+        "description": "Affiche les trophées platine, or, argent et bronze sous ton nom. Le platine est un jeu à 100 % ; les autres classent tes succès selon le nombre de joueurs qui les ont débloqués."
       },
       "rarityDisplay": {
         "name": "Badges de rareté",
@@ -298,7 +305,7 @@
         },
         "thresholds": {
           "name": "Seuils de rareté",
-          "description": "Par défaut : 5 %, 10 % et 15 % pour les succès rares, 20 % et 50 % pour tous les succès. Personnalisés permet de les changer.",
+          "description": "Par défaut : 5 %, 10 % et 15 % pour les succès rares, 20 % et 50 % pour tous les succès. Personnalisés permet de les changer.",
           "default": "Par défaut",
           "custom": "Personnalisés"
         },
@@ -370,7 +377,7 @@
         },
         "perfectGlow": {
           "name": "Jeux terminés",
-          "description": "Un jeu à 100 % porte un léger halo platine dans la bibliothèque. Jeu de base laisse ses DLC de côté.",
+          "description": "Un jeu à 100 % porte un léger halo platine dans la bibliothèque. Jeu de base laisse ses DLC de côté.",
           "all": "Tout, DLC compris",
           "base": "Jeu de base"
         },
@@ -401,14 +408,14 @@
       }
     },
     "emulator": {
-      "nav": "Réparation émulateurs",
+      "nav": "Réparation des émulateurs",
       "groupNav": "Émulateurs",
       "ports": {
         "nav": "Consoles et portages",
         "title": "Consoles et portages",
-        "intro": "Émulateurs de console, portages PC de jeux de console et correctifs communautaires. Activez ceux que vous utilisez, puis lancez la Recherche auto dans Dossiers ou ajoutez-y le dossier du jeu : chaque ligne ci-dessous indique combien de jeux ont été trouvés.",
-        "found": "Trouvés dans votre bibliothèque : {count}",
-        "none": "Rien trouvé pour l'instant : lancez la Recherche auto dans Paramètres > Dossiers, ou ajoutez-y son dossier."
+        "intro": "Émulateurs de console, portages PC de jeux de console et correctifs communautaires. Active ceux que tu utilises, puis lance la Recherche auto dans Dossiers ou ajoutes-y le dossier du jeu : chaque ligne ci-dessous indique combien de jeux ont été trouvés.",
+        "found": "Trouvés dans ta bibliothèque : {count}",
+        "none": "Rien trouvé pour l'instant : lance la Recherche auto dans Paramètres > Dossiers, ou ajoutes-y son dossier."
       },
       "sectionTitle": "Configuration des émulateurs",
       "intro": "Réparation sûre et automatique des jeux Steam/GBE Fork compatibles.",
@@ -490,7 +497,7 @@
       },
       "crackFix": {
         "name": "Appliquer automatiquement un fix communautaire (CrakFiles)",
-        "description": "À chaque fix, télécharge et applique automatiquement un fix communautaire de la liste CrakFiles quand le nom correspond avec une grande confiance (liens pixeldrain uniquement ; fichiers écrasés sauvegardés). Désactivé par défaut - active-le si tu veux qu’AW télécharge et écrase des fichiers du jeu depuis une source communautaire.",
+        "description": "À chaque fix, télécharge et applique automatiquement un fix communautaire de la liste CrakFiles quand le nom correspond avec une grande confiance (liens pixeldrain uniquement ; fichiers écrasés sauvegardés). Désactivé par défaut : active-le si tu veux qu’AW télécharge et écrase des fichiers du jeu depuis une source communautaire.",
         "value": {
           "false": "Désactivé",
           "true": "Activé"
@@ -513,8 +520,8 @@
         }
       },
       "goldbergIcons": {
-        "name": "GBE/Goldberg - télécharger les icônes",
-        "description": "Quand c’est activé, toute réparation qui écrit steam_settings/achievements.json - automatique ou depuis l’état du jeu - télécharge aussi les icônes de succès depuis le CDN Steam.",
+        "name": "GBE/Goldberg : télécharger les icônes",
+        "description": "Quand c’est activé, toute réparation qui écrit steam_settings/achievements.json (automatique ou depuis l’état du jeu) télécharge aussi les icônes de succès depuis le CDN Steam.",
         "value": {
           "false": "Désactivé",
           "true": "Activé"
@@ -580,12 +587,13 @@
         "verifyFailure": "Le paquet de réparation intégré n’a pas pu être vérifié. Aucun fichier de jeu n’a été modifié.",
         "repair": "Réparer les jeux Uplay R1/R2 détectés",
         "repairHelp": "Seules les installations compatibles détectées sont modifiées. Les fichiers existants sont sauvegardés et le résultat est validé automatiquement.",
+        "autoApplyHelp": "Exécute une fois la réparation Uplay R1/R2 adaptée à chaque nouveau jeu détecté. Désactivé par défaut.",
         "noGames": "Aucun jeu Uplay R1/R2 détecté n’a de dossier d’installation connu.",
         "repairConfirm": "Réparer les jeux",
         "repairTitle": "Réparer les jeux Uplay R1/R2 détectés",
         "repairConfirmMessage": "Réparer {count} jeu(x) Uplay R1/R2 détecté(s) ? Les fichiers existants sont sauvegardés et chaque résultat est validé.",
         "repairing": "Réparation {current} / {total} - {game}",
-        "repairResult": "Terminé - {repaired} réparé(s), {unchanged} déjà sain(s), {failed} en échec."
+        "repairResult": "Terminé : {repaired} réparé(s), {unchanged} déjà sain(s), {failed} en échec."
       }
     },
     "overlay": {
@@ -659,18 +667,18 @@
           "name": "Étapes de progression",
           "description": "Afficher une notification de progression uniquement quand un compteur franchit une nouvelle étape de son objectif, au lieu de chaque +1. Les déblocages sont toujours affichés.",
           "every": "Chaque étape",
-          "percent": "Tous les {percent} %"
+          "percent": "Tous les {percent} %"
         },
         "playtime": {
           "name": "Notifications de temps de jeu",
           "description": "Informer du début et de la fin du suivi"
         },
         "platinum": {
-          "name": "Platine (100%)",
+          "name": "Platine (100 %)",
           "description": "Afficher une notification dédiée quand un jeu obtient son platine"
         },
         "platinumScope": {
-          "name": "Le platine demande",
+          "name": "Le platine exige",
           "description": "« Jeu de base » : le platine tombe dès que tous les succès du jeu de base sont obtenus, sans attendre les DLC ni les groupes de trophées en plus, comme sur PlayStation. « Tout, DLC compris » attend la liste entière."
         },
         "mode": {
@@ -683,22 +691,26 @@
             "both": "Les deux"
           }
         },
-        "overlayPreset": "Préréglage",
+        "overlayPreset": "Preset",
         "overlayPresetDesc": "Apparence de la fenêtre de notification en jeu",
-        "overlayPresetXenia": "Préréglage (Xenia)",
-        "overlayPresetXeniaDesc": "Préréglage utilisé pour les notifications Xenia (Xbox 360)",
-        "overlayPresetRpcs3": "Préréglage (RPCS3)",
-        "overlayPresetRpcs3Desc": "Préréglage utilisé pour les notifications RPCS3 (PlayStation 3)",
-        "overlayPresetShadps4": "Préréglage (ShadPS4)",
-        "overlayPresetShadps4Desc": "Préréglage utilisé pour les notifications ShadPS4 (PlayStation 4)",
+        "overlayPresetXenia": "Preset (Xenia)",
+        "overlayPresetXeniaDesc": "Preset utilisé pour les notifications Xenia (Xbox 360)",
+        "overlayPresetRpcs3": "Preset (RPCS3)",
+        "overlayPresetRpcs3Desc": "Preset utilisé pour les notifications RPCS3 (PlayStation 3)",
+        "overlayPresetShadps4": "Preset (ShadPS4)",
+        "overlayPresetShadps4Desc": "Preset utilisé pour les notifications ShadPS4 (PlayStation 4)",
         "presetSameAsMain": "Comme le principal",
-        "overlayEmulatorsDesc": "Les jeux lancés dans un émulateur peuvent avoir leur propre préréglage et leur propre son ; les portages recompilés suivent leur console. « Comme le principal » garde les réglages ci-dessus.",
+        "overlayEmulatorsDesc": "Les jeux lancés dans un émulateur peuvent avoir leur propre preset et leur propre son ; les portages recompilés suivent leur console. « Comme le principal » garde les réglages ci-dessus.",
+        "emuRowXbox360": "Xbox 360 : Xenia, recomp, profils",
+        "emuRowPs3": "PlayStation 3 : RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4 : shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5 : Kyty, recomp",
         "overlayPosition": "Position",
         "overlayPositionDesc": "Position de la fenêtre overlay en jeu à l’écran",
         "overlayScale": "Échelle",
         "overlayScaleDesc": "Taille de la fenêtre overlay en jeu",
         "overlayOpacity": "Opacité",
-        "overlayOpacityDesc": "Transparence de la popup en jeu. 100 % la rend totalement opaque.",
+        "overlayOpacityDesc": "Transparence de la popup en jeu. 100 % la rend totalement opaque.",
         "overlayEdgeGap": "Distance au bord",
         "overlayEdgeGapDesc": "Espace entre le popup et le bord de l’écran, pour toutes les positions sauf Personnalisée. 0 le colle au bord. Un popup affiché à l’écran suit le curseur.",
         "overlayProgressPosition": "Position de la progression",
@@ -713,13 +725,13 @@
         "overlaySoundImport": "Importer un son personnalisé…",
         "overlaySoundDelete": "Supprimer le son importé",
         "overlaySoundRare": "Son du succès rare",
-        "overlaySoundRareDesc": "Son des déblocages rares (15 % des joueurs ou moins). « Comme les déblocages » conserve le son ci-dessus.",
-        "overlaySoundPlatinum": "Son de complétion à 100 %",
-        "overlaySoundPlatinumDesc": "Son de la fenêtre affichée quand un jeu atteint 100 %. « Comme les déblocages » conserve le son ci-dessus.",
+        "overlaySoundRareDesc": "Son des déblocages rares (15 % des joueurs ou moins). « Comme les déblocages » conserve le son ci-dessus.",
+        "overlaySoundPlatinum": "Son de complétion à 100 %",
+        "overlaySoundPlatinumDesc": "Son de la fenêtre affichée quand un jeu atteint 100 %. « Comme les déblocages » conserve le son ci-dessus.",
         "overlaySoundProgress": "Son des progressions",
         "overlaySoundProgressDesc": "Son des fenêtres de progression. « Comme les déblocages » conserve le son ci-dessus, « Aucun » les rend muettes sans couper le son des succès.",
         "overlayVolume": "Volume",
-        "overlayVolumeDesc": "Volume des sons de notification - l’overlay en jeu peut être amplifié jusqu’à 200 %, les sons personnalisés du toast plafonnent à 100 %",
+        "overlayVolumeDesc": "Volume des sons de notification : l’overlay en jeu peut être amplifié jusqu’à 200 %, les sons personnalisés du toast plafonnent à 100 %",
         "overlayDuration": "Durée",
         "overlayDurationDesc": "Durée d’affichage de l’overlay en jeu à l’écran. Auto laisse le preset décider ; une valeur plafonne le temps d’affichage.",
         "overlayDurationAuto": "Auto",
@@ -1071,8 +1083,8 @@
             "opacity": "Opacité",
             "padX": "Marge latérale",
             "padY": "Marge verticale",
-            "platinumAccent": "Couleur 100 %",
-            "platinumGlow": "Halo 100 %",
+            "platinumAccent": "Couleur 100 %",
+            "platinumGlow": "Halo 100 %",
             "progressHeight": "Épaisseur de la barre",
             "radius": "Coins",
             "rareAccent": "Couleur rare",
@@ -1103,16 +1115,16 @@
             "layout": "Disposition et taille",
             "motion": "Animation et durée",
             "sound": "Son",
-            "state": "Rare et 100 %",
+            "state": "Rare et 100 %",
             "text": "Texte"
           },
           "importLabel": "Importer",
           "imported": "Importé et sélectionné :",
-          "importedOnly": "Preset importé - exportable ou supprimable ici ; non modifiable avec les curseurs.",
+          "importedOnly": "Preset importé : exportable ou supprimable ici, non modifiable avec les curseurs.",
           "importSan": "Importer un thème SAN",
           "importSanSetup": "Importer depuis SAN sur ce PC",
           "importMenuFile": "Fichier de preset…",
-          "importMenuSan": "Thème SAN…",
+          "importMenuSan": "Thème Steam Achievement Notifier…",
           "importMenuSanSetup": "Depuis SAN sur ce PC",
           "layer": {
             "none": "Aucune personnalisation",
@@ -1128,7 +1140,7 @@
             "bronze": "Bronze",
             "card": "Carte",
             "compare": "Comparer",
-            "completion": "100 %",
+            "completion": "100 %",
             "gold": "Or",
             "normal": "Normal",
             "play": "Lire",
@@ -1358,8 +1370,8 @@
         "clipEngineDesc": "gpu-screen-recorder enregistre avec la carte graphique pour un coût quasi nul. L'enregistreur logiciel fonctionne sur n'importe quel PC mais encode avec le processeur, produit des fichiers WebM et enregistre le son de tout le PC.",
         "clipEngineSoftware": "Logiciel (utilise le processeur)",
         "clipEngineGpuFound": "gpu-screen-recorder est installé.",
-        "clipEngineGpuMissing": "gpu-screen-recorder n'est pas installé : installez-le depuis votre distribution ou Flathub, ou choisissez l'enregistreur logiciel.",
-        "clipEngineCost": "Dernière partie avec l'enregistreur logiciel : {cpu} % d'un cœur de processeur.",
+        "clipEngineGpuMissing": "gpu-screen-recorder n'est pas installé : installe-le depuis ta distribution ou Flathub, ou choisis l'enregistreur logiciel.",
+        "clipEngineCost": "Dernière partie avec l'enregistreur logiciel : {cpu} % d'un cœur de processeur.",
         "clipEstimate": "Taille par clip",
         "clipEstimateValue": "jusqu’à {size} Mo",
         "clipDirHelp": "Un sous-dossier par jeu, fichiers nommés « date - succès ». Par défaut : Vidéos\\Achievement Watcher Next.",
@@ -1499,11 +1511,12 @@
       "findAllHelp": "dossiers + l’exécutable de chaque jeu",
       "library": "Dossiers de bibliothèque",
       "libraryInfo": [
-        "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (ex: D:\\Games, E:\\SteamLibrary).",
+        "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (par ex. : D:\\Games, E:\\SteamLibrary).",
         "Tous les jeux qu'il contient sont scannés pour leurs succès d'émulateur, même s'ils n'ont jamais été lancés."
       ],
       "addLibrary": "Ajouter un dossier de bibliothèque",
       "empty": "Aucun dossier ajouté pour l’instant.",
+      "emptyHint": "Utilise « {smartFind} » ou « {add} ».",
       "generateConfigs": "Générer les configs",
       "generateConfigsHelp": "scan complet, puis répare les jeux qui n'ont pas encore de correctif"
     },
@@ -1681,24 +1694,25 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC et EA Desktop ont chacun leur interrupteur dans Paramètres > Sources. EA Desktop ne couvre que les jeux situés hors des dossiers gérés par EA.",
         "Les jeux Steam possédés ne comptent comme installés que si le registre Steam le confirme.",
         "Les succès Steam sont lus dans les statistiques que Steam garde sur ce PC : un profil privé fonctionne donc. Connecter un compte dans Paramètres > Comptes est facultatif et ajoute les jeux joués sur un autre PC et ceux du partage familial Steam.",
-        "Paramètres > Comptes réunit toutes les connexions : Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games et RetroAchievements. Chaque bibliothèque suit son compte toute seule, toutes les 6 heures et à chaque démarrage ; Actualiser maintenant la récupère tout de suite.",
+        "Paramètres > Comptes réunit toutes les connexions : Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft et RetroAchievements. Chaque bibliothèque suit son compte toute seule, toutes les 6 heures et à chaque démarrage ; Actualiser maintenant la récupère tout de suite.",
         "Un jeu sauvegardé à un endroit inhabituel : ajoute son dossier dans Paramètres > Dossiers. Choisis le dossier qui contient directement les sauvegardes, les dossiers d’AppID ou la configuration de l’émulateur, ou un dossier de bibliothèque qui contient beaucoup de jeux.",
         "RetroAchievements : active la source, puis saisis ton nom d’utilisateur et ta clé Web API dans Paramètres > Comptes. Tes jeux arrivent tout seuls. Les succès viennent de ton compte, laisse donc RetroAchievements activé dans l’émulateur.",
         "En mode Simple, quelques lignes de sources rarement utilisées restent masquées tant qu’elles ne servent pas. Elles reviennent dès qu’elles comptent, et le mode Avancé les affiche toutes.",
         "Les trophées PlayStation affichent leur grade et la part de joueurs qui les ont. Les pourcentages viennent d’Exophase ; connecte un compte PlayStation dans Paramètres > Comptes pour avoir ceux de Sony pour les jeux de ce compte.",
         "Avec un compte PlayStation connecté, tes jeux et trophées PlayStation arrivent tout seuls, et le champ sous le compte ajoute un jeu que tu ne possèdes pas. Un jeu d’une autre boutique sorti aussi sur PlayStation affiche son vrai platine, et en mode trophées ses vrais grades et groupes de DLC.",
-        "Les jeux ajoutés à Steam avec LuaTools ou SteamTools affichent leurs succès d’après les statistiques propres à Steam, quel que soit le réglage Steam ci-dessus."
+        "Les jeux ajoutés à Steam avec LuaTools ou SteamTools affichent leurs succès d’après les statistiques propres à Steam, quel que soit le réglage Steam ci-dessus.",
+        "Ubisoft : connecte ton compte dans Paramètres > Comptes pour ajouter les jeux qu’il possède, installés ou non, avec leurs succès, tant que la source Ubisoft Connect est activée. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe."
       ],
       "notifications": [
         "Automatique est le mode par défaut : le popup en jeu quand le jeu peut l’afficher, une notification Windows sinon, jamais les deux.",
-        "Paramètres > Notification regroupe le Type de notification (Automatique, Notification Windows, Overlay en jeu ou Les deux), le préréglage, le son, le volume, la position, l’échelle et l’opacité. Les boutons de la section Tests déclenchent un vrai popup.",
-        "Ouvre le bouton outils d’un jeu (en haut à droite de sa vignette) puis ses réglages de notification pour lui donner son propre préréglage, sa position, son son ou son échelle.",
+        "Paramètres > Notification regroupe le Type de notification (Automatique, Notification Windows, Overlay en jeu ou Les deux), le preset, le son, le volume, la position, l’échelle et l’opacité. Les boutons de la section Tests déclenchent un vrai popup.",
+        "Ouvre le bouton outils d’un jeu (en haut à droite de sa vignette) puis ses réglages de notification pour lui donner son propre preset, sa position, son son ou son échelle.",
         "La capture au déblocage garde une image du moment dans Images\\Achievement Watcher Next.",
-        "Son du succès rare, Son de complétion à 100 % et Son des progressions (mode Avancé) donnent à ces popups un son bien à eux. Son aléatoire en choisit un différent à chaque fois, et tu peux importer tes propres fichiers.",
+        "Son du succès rare, Son de complétion à 100 % et Son des progressions (mode Avancé) donnent à ces popups un son bien à eux. Son aléatoire en choisit un différent à chaque fois, et tu peux importer tes propres fichiers.",
         "Or, argent et bronze signalent les succès rares. Paramètres > Général > Badges de rareté réglé sur Tous, façon trophées PlayStation note chaque succès et affiche le platine sur les jeux terminés.",
-        "Pour les compteurs, Étapes de progression n’affiche un popup que par paliers de 10, 25 ou 50 %. Clic droit sur un jeu > Couper les notifications de progression le fait taire sans toucher à ses déblocages.",
+        "Pour les compteurs, Étapes de progression n’affiche un popup que par paliers de 10, 25 ou 50 %. Clic droit sur un jeu > Couper les notifications de progression le fait taire sans toucher à ses déblocages.",
         "Deux autres interrupteurs dans Paramètres > Notification : Notifications prioritaires laisse passer les déblocages malgré Ne pas déranger (Windows 11), et Jeux du client Steam ajoute le popup d’AW Next pour les jeux que Steam lance lui-même.",
-        "Le platine tombe dès que tous les succès du jeu de base sont obtenus, DLC mis à part, comme sur PlayStation. Paramètres > Notification > Le platine demande peut le faire attendre la liste entière. Dans un jeu avec DLC, Platine seulement sur sa page masque les succès dont le platine n’a pas besoin."
+        "Le platine tombe dès que tous les succès du jeu de base sont obtenus, DLC mis à part, comme sur PlayStation. Paramètres > Notification > Le platine exige peut le faire attendre la liste entière. Dans un jeu avec DLC, Platine seulement sur sa page masque les succès dont le platine n’a pas besoin."
       ],
       "gameHealthTitle": "État des jeux",
       "gameHealth": [
@@ -1715,7 +1729,7 @@
         "Si les notifications n’apparaissent pas : lis la ligne Notifications dans l’état du jeu, puis vérifie Ne pas déranger / Assistant de concentration dans Windows. Notifications prioritaires, dans Paramètres > Notification, peut laisser passer les déblocages.",
         "Paramètres > Avancé > Diagnostics ouvre les dossiers des journaux et des données, et Exporter les journaux (.zip) les regroupe en masquant ton nom d’utilisateur et tes clés. Joins-le quand tu signales un problème.",
         "Les journaux sont conservés d’un lancement à l’autre. Chaque exécution commence par un marqueur de session et un bloc [diag] (versions, chemins, écrans) : colle-le dans le ticket.",
-        "Un jeu bloqué à 0 % ? C’est normal tant que son premier déblocage n’est pas écrit. Si AW Next a associé la mauvaise version Steam, clic droit sur le jeu > Définir l’AppID manuellement….",
+        "Un jeu bloqué à 0 % ? C’est normal tant que son premier déblocage n’est pas écrit. Si AW Next a associé la mauvaise version Steam, clic droit sur le jeu > Définir l’AppID manuellement….",
         "Le temps de jeu n’est pas compté ? Ouvre le bouton outils du jeu > Exécutable et choisis le programme qui reste ouvert pendant que tu joues, pas un lanceur.",
         "Les nouveaux succès ajoutés par une mise à jour du jeu apparaissent sous 3 jours, ou tout de suite avec Paramètres > Avancé > Revérifier les listes de succès.",
         "Une mise à jour de l’app échoue toujours sur le même fichier ? Paramètres > Avancé > Vider les caches ne supprime que des fichiers qui se re-téléchargent, jamais tes réglages ni tes sauvegardes."
@@ -1765,10 +1779,10 @@
       "streamTitle": "Overlay de stream (OBS)",
       "stream": [
         "Paramètres > Captures > Source navigateur OBS (mode Avancé) : Aperçu la teste dans ton navigateur et Copier le lien copie l’adresse. Dans OBS, ajoute une source Navigateur et colle l’adresse comme URL.",
-        "Toutes les largeurs et hauteurs conviennent, la carte s’adapte à la zone. Plus la source est grande, plus l’image est nette : donne-lui environ le double de la taille propre du préréglage (http://127.0.0.1:8082/obs/_config l’indique) et place-la à moitié de sa taille.",
+        "Toutes les largeurs et hauteurs conviennent, la carte s’adapte à la zone. Plus la source est grande, plus l’image est nette : donne-lui environ le double de la taille propre du preset (http://127.0.0.1:8082/obs/_config l’indique) et place-la à moitié de sa taille.",
         "Ajoute ?test=1 à l’URL pendant que tu places la source. Elle affiche un déblocage d’exemple toutes les dix secondes ; retire-le une fois terminé.",
         "La source affiche la même fenêtre de notification que celle en jeu, et reste vide entre les déblocages : elle ne coûte donc rien pendant le stream.",
-        "Autres options après l’adresse : ?scale=2 fixe le zoom, ?duration=8000 règle la durée de chaque carte, ?sound=1 joue le son par la source, /obs/preset/Xbox/ impose un préréglage quel que soit celui du bureau.",
+        "Autres options après l’adresse : ?scale=2 fixe le zoom, ?duration=8000 règle la durée de chaque carte, ?sound=1 joue le son par la source, /obs/preset/Xbox/ impose un preset quel que soit celui du bureau.",
         "Elle lit le flux de notification local, laisse donc « Diffusion locale » activé dans Paramètres > Notification > Intégrations. Elle ne fonctionne que sur ce PC, et une seule copie d’AW Next peut la servir."
       ],
       "souvenirsTitle": "Captures et clips vidéo",
@@ -1777,7 +1791,7 @@
         "Captures HDR (Automatique) corrige les couleurs quand le HDR de Windows est actif. Les souvenirs capturent l’écran sur lequel tourne le jeu.",
         "Clip vidéo au déblocage (désactivé tant que tu ne l’actives pas, plus bas dans Paramètres > Captures) garde en mémoire les dernières secondes de jeu et enregistre un MP4 autour de chaque déblocage. Rien n’est écrit tant qu’un succès n’est pas débloqué.",
         "Durée du clip (10 à 30 secondes), Format (H.264, HEVC ou AV1), Résolution, Images par seconde, Qualité et Son (Jeu seulement ou Tout le PC) se règlent tous. Le H.264 se lit partout.",
-        "L’encodeur de la carte graphique fait le travail, avec bien moins de 1 % du processeur. Sans encodeur H.264 matériel, l’encodeur logiciel de Windows prend le relais en 1080p et 30 images par seconde au plus. Un très vieux jeu en plein écran exclusif peut donner des images noires."
+        "L’encodeur de la carte graphique fait le travail, avec bien moins de 1 % du processeur. Sans encodeur H.264 matériel, l’encodeur logiciel de Windows prend le relais en 1080p et 30 images par seconde au plus. Un très vieux jeu en plein écran exclusif peut donner des images noires."
       ],
       "shortcutsTitle": "Raccourcis clavier",
       "shortcuts": [
@@ -1796,11 +1810,11 @@
       ],
       "presetsTitle": "Presets de notification",
       "presets": [
-        "Un préréglage est l’apparence du popup en jeu, choisi dans Paramètres > Notification > Préréglage. Il n’a aucun effet quand le Type de notification est Notification Windows.",
+        "Un preset est l’apparence du popup en jeu, choisi dans Paramètres > Notification > Preset. Il n’a aucun effet quand le Type de notification est Notification Windows.",
         "Paramètres > Presets de notification est un concepteur fait de commandes simples : choisis un point de départ ou appuie sur Surprends-moi, regarde l’aperçu en direct (Carte, Comparer, Écran), puis Créer le preset. Rien n’est enregistré avant.",
         "Personnaliser un preset fourni ne change que quelques éléments (fond, couleur du texte, accent, bordure, halo, police, logo) et continue de suivre le preset fourni s’il est amélioré.",
         "Modifier un preset rouvre un preset que tu as conçu. Exporter et Importer déplacent un preset dans un seul fichier .awpreset, avec ses images, ses polices et son son.",
-        "Importer > Thème SAN… lit un thème Steam Achievement Notifier (un fichier .san), et Importer > Depuis SAN sur ce PC reprend les thèmes que SAN utilise déjà. Ils gardent leur apparence et leurs sons SAN."
+        "Importer > Thème Steam Achievement Notifier… lit un fichier .san, et Importer > Depuis SAN sur ce PC reprend les thèmes que SAN utilise déjà. Ils gardent leur apparence et leurs sons SAN."
       ],
       "tipsTitle": "Astuces",
       "tips": [
@@ -1849,13 +1863,13 @@
         "confirm": "Appliquer le fix émulateur à chaque jeu détecté dont le dossier d’installation est connu ? Les fichiers existants sont sauvegardés avant d’être écrasés.",
         "running": "Réparation des jeux…",
         "progress": "Réparation %cur% / %total% - %name%",
-        "done": "Terminé - %fixed% jeu(x) réparé(s), %skipped% ignoré(s), %failed% en échec.",
+        "done": "Terminé : %fixed% jeu(x) réparé(s), %skipped% ignoré(s), %failed% en échec.",
         "none": "Aucun jeu détecté avec un dossier d’installation connu à réparer."
       },
       "diag": {
         "title": "Diagnostics",
         "desc": "Ta version, et les journaux ou le dossier de données à joindre quand tu signales un problème.",
-        "logsFolder": "Ouvrir le dossier des logs",
+        "logsFolder": "Ouvrir le dossier des journaux",
         "dataFolder": "Ouvrir le dossier des données",
         "goldbergTitle": "Goldberg / GBE Fork",
         "scanTitle": "Vérifier une bibliothèque de jeux",
@@ -1863,7 +1877,7 @@
         "scanFolder": "Scanner un dossier…",
         "exportLogs": "Exporter les journaux (.zip)",
         "profileBackupTitle": "Sauvegarde du profil",
-        "profileBackupDesc": "Enregistre tes réglages, choix de bibliothèque, préréglages, thèmes, jaquettes et sauvegardes dans un seul fichier, puis retrouve-les après une réinstallation ou sur un nouveau PC. Les connexions ne sont jamais enregistrées.",
+        "profileBackupDesc": "Enregistre tes réglages, choix de bibliothèque, presets, thèmes, jaquettes et sauvegardes dans un seul fichier, puis retrouve-les après une réinstallation ou sur un nouveau PC. Les connexions ne sont jamais enregistrées.",
         "profileExport": "Exporter le profil…",
         "profileRestore": "Restaurer le profil…"
       },
@@ -2026,7 +2040,7 @@
     "modeSimpleCopy": "Une interface épurée, centrée sur l’usage quotidien : ta bibliothèque, les notifications, l’apparence et les sources.",
     "modeAdvanced": "Avancé",
     "modeAdvancedCopy": "AW Next au complet : configuration de l’émulateur, diagnostics, outils de réparation et options expérimentales.",
-    "modeHint": "Rien n’est désactivé dans un cas comme dans l’autre - le mode Simple affiche moins, et tu peux en changer à tout moment dans les Paramètres.",
+    "modeHint": "Rien n’est désactivé dans un cas comme dans l’autre : le mode Simple affiche moins, et tu peux en changer à tout moment dans les Paramètres.",
     "modeRequired": "Choisis Simple ou Avancé pour continuer."
   },
   "overlay": {
@@ -2139,7 +2153,7 @@
     "import-san-not-found": "Steam Achievement Notifier est introuvable sur ce PC.",
     "import-san-ready": "Choisis-le dans la liste des presets. Il s’exporte en .awpreset comme les autres, avec ses sons.",
     "import-san-report-title": "Thème importé",
-    "import-san-setup-active": "Tes thèmes SAN en service (normal, semi-rare, rare et 100 %) sont dans « {name} », qui passe de l’un à l’autre comme SAN.",
+    "import-san-setup-active": "Tes thèmes SAN en service (normal, semi-rare, rare et 100 %) sont dans « {name} », qui passe de l’un à l’autre comme SAN.",
     "import-san-setup-failed": "Non importés : {names}",
     "import-san-setup-saved": "Tes autres thèmes enregistrés sont aussi devenus des presets : {names}",
     "import-san-skipped": "Non repris :",
@@ -2181,11 +2195,11 @@
     "cancel": "Annuler",
     "close": "Fermer",
     "confirm": "Valider",
-    "ubisoft-game-no-achievements-found": "Jeu Ubisoft - aucun succès trouvé",
+    "ubisoft-game-no-achievements-found": "Jeu Ubisoft : aucun succès trouvé",
     "no-achievements-found": "Aucun succès trouvé",
     "playstation-trophies": "Succès PlayStation",
     "xbox-achievements": "Succès Xbox",
-    "xbox360-recomp-achievements": "Succès Xbox 360 - recompilation PC",
+    "xbox360-recomp-achievements": "Succès Xbox 360 (recompilation PC)",
     "xbox360-recomp-badge": "Jeu Xbox 360 recompilé pour tourner nativement sur PC. Ses succès sont lus depuis le jeu lui-même.",
     "ps4-recomp-badge": "Jeu PlayStation 4 porté pour tourner nativement sur PC. Ses succès sont lus depuis le jeu d’origine et les journaux propres au portage.",
     "ps3-recomp-badge": "Jeu PlayStation 3 recompilé pour tourner nativement sur PC. Ses trophées sont lus depuis le jeu d’origine et la sauvegarde du portage.",
@@ -2325,8 +2339,8 @@
     "connect-playstation-account": "Connecter le compte PlayStation",
     "manual-source": "Manuel",
     "no-config-eligible-games": "Aucun jeu Steam sans fix existant ne nécessite de configuration.",
-    "no-config-eligible-games-configured": "{count} installation(s) compatible(s) Steam détectée(s) - toutes ont déjà une configuration. Pour les régénérer, utilise Avancé > Réparer tous les jeux.",
-    "generate-configs-detail-configured": "{count} installation(s) ont déjà une configuration et ne sont pas touchées - Avancé > Réparer tous les jeux les régénère.",
+    "no-config-eligible-games-configured": "{count} installation(s) compatible(s) Steam détectée(s), toutes ont déjà une configuration. Pour les régénérer, utilise Avancé > Réparer tous les jeux.",
+    "generate-configs-detail-configured": "{count} installation(s) ont déjà une configuration et ne sont pas touchées (Avancé > Réparer tous les jeux les régénère).",
     "achievements-not-available": "Pas de succès",
     "backup": "Sauvegarde",
     "created": "Créée",
@@ -2366,7 +2380,7 @@
     "blacklist-add-failed": "Impossible de retirer ce jeu",
     "emulator-source": "Source de l’émulateur",
     "appid-override": "Définir l’AppID manuellement…",
-    "appid-override-prompt": "AppID Steam à utiliser pour « {name} » ({folder}). Il remplace la déduction d’AW Next par le nom - utile quand un autre jeu porte le même nom que ce dossier.",
+    "appid-override-prompt": "AppID Steam à utiliser pour « {name} » ({folder}). Il remplace la déduction d’AW Next par le nom, utile quand un autre jeu porte le même nom que ce dossier.",
     "appid-override-clear": "Effacer l’AppID manuel",
     "rename-game": "Renommer…",
     "rename-game-prompt": "Nom à afficher pour ce jeu. Laisse le champ vide pour revenir au nom d’origine ({name}).",
@@ -2417,7 +2431,7 @@
     "checking-community-crack": "Recherche d’un crack communautaire…",
     "ncommunity-crack-x-applied-x-file-s": "Crack communautaire : « {name} » appliqué ({count} fichier(s))",
     "ncommunity-crack-x-already-applied": "Crack communautaire : « {name} » déjà appliqué",
-    "ncommunity-crack-found-but-pixeldrain-rate-limited-captcha-requi": "Crack communautaire trouvé mais limité par pixeldrain (captcha requis) - à télécharger à la main : {url}",
+    "ncommunity-crack-found-but-pixeldrain-rate-limited-captcha-requi": "Crack communautaire trouvé mais limité par pixeldrain (captcha requis), à télécharger à la main : {url}",
     "identify-game-title": "Identifier le jeu (AppID Steam)",
     "which-game-is-x": "Quel jeu est « {name} » ?",
     "pick-the-match-to-write-the-correct-steam-appid-txt-correct-achi": "Choisis la correspondance pour écrire le bon steam_appid.txt (succès + DLC corrects), ou ignore.",
@@ -2469,14 +2483,14 @@
     "select-game-install-folder": "Choisir le dossier d’installation du jeu",
     "remove-steam-drm-steamless": "Retirer le DRM Steam (Steamless)",
     "remove-steamstub-from-x": "Retirer le SteamStub de : {exe} ?",
-    "no-exe-detected-choose-one": "Aucun exe détecté - en choisir un ?",
+    "no-exe-detected-choose-one": "Aucun exe détecté. En choisir un ?",
     "steamless-detail": "Modifie l’exécutable du jeu (l’original est conservé en .steamstub.bak). Sans effet si le jeu n’a pas de DRM SteamStub.",
     "choose-an-exe": "Choisir un .exe…",
     "remove-drm": "Retirer le DRM",
     "select-game-executable": "Choisir l’exécutable du jeu",
     "steamless": "Steamless",
     "steamstub-drm-removed": "DRM SteamStub retiré.",
-    "no-steamstub-drm-detected-exe-left-unchanged": "Aucun DRM SteamStub détecté - exe inchangé.",
+    "no-steamstub-drm-detected-exe-left-unchanged": "Aucun DRM SteamStub détecté, exe inchangé.",
     "drm-removal-failed": "Échec du retrait du DRM.",
     "original-kept-as": "Original conservé :",
     "steamless-failed": "Échec de Steamless",
@@ -2488,7 +2502,7 @@
     "the-crakfiles-list-is-community-maintained-and-limited": "La liste CrakFiles est communautaire et limitée.",
     "open-crakfiles": "Ouvrir CrakFiles",
     "fix-found-x": "Fix trouvé : {name}",
-    "crackfix-overwrite-warning": "⚠ Un crack communautaire peut écraser des fichiers du jeu (dont steam_api(64).dll). La détection des succès passe par l’émulateur - si le crack remplace steam_api, relance « Appliquer le fix émulateur » après. Les fichiers écrasés sont sauvegardés.",
+    "crackfix-overwrite-warning": "⚠ Un crack communautaire peut écraser des fichiers du jeu (dont steam_api(64).dll). La détection des succès passe par l’émulateur : si le crack remplace steam_api, relance « Appliquer le fix émulateur » après. Les fichiers écrasés sont sauvegardés.",
     "open-download-page": "Ouvrir la page de téléchargement",
     "open-source": "Ouvrir la source",
     "download-apply": "Télécharger && appliquer",
@@ -2500,7 +2514,7 @@
     "applied-x-file-s": "{count} fichier(s) appliqué(s).",
     "n-nif-steam-api-was-replaced-re-run-apply-emulator-fix-to-keep-a": "Si steam_api a été remplacé, relance « Appliquer le fix émulateur » pour garder la détection des succès.",
     "pixeldrain-captcha-required-for-this-file": "Captcha pixeldrain requis pour ce fichier.",
-    "pixeldrain-rate-limited": "Pixeldrain limite ce fichier (trop de téléchargements) : il faut résoudre un captcha dans le navigateur.\n\n1) Ouvre la page et télécharge le .rar.\n2) Reviens et sélectionne le fichier téléchargé - AW l’extraira et l’appliquera automatiquement (les fichiers écrasés sont sauvegardés).",
+    "pixeldrain-rate-limited": "Pixeldrain limite ce fichier (trop de téléchargements) : il faut résoudre un captcha dans le navigateur.\n\n1) Ouvre la page et télécharge le .rar.\n2) Reviens et sélectionne le fichier téléchargé, AW l’extraira et l’appliquera automatiquement (les fichiers écrasés sont sauvegardés).",
     "open-page": "Ouvrir la page",
     "select-downloaded-file": "Sélectionner le fichier téléchargé…",
     "once-the-download-is-finished": "Une fois le téléchargement terminé…",
@@ -2681,12 +2695,12 @@
     "fix-all-games": "Réparer tous les jeux",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Appliquer le fix émulateur à {count} jeu(x) détecté(s) ? Les fichiers existants sont sauvegardés avant d’être écrasés.",
     "fixing": "Réparation",
-    "done-x-game-s-fixed-x-skipped-x-failed": "Terminé - {fixed} jeu(x) réparé(s), {skipped} ignoré(s), {failed} en échec.",
+    "done-x-game-s-fixed-x-skipped-x-failed": "Terminé : {fixed} jeu(x) réparé(s), {skipped} ignoré(s), {failed} en échec.",
     "achievement-watcher": "AW Next",
     "connect-epic-games-account": "Connecter le compte Epic Games",
     "connect-microsoft-xbox-network": "Connecter Microsoft / Xbox Network",
     "emulator-fix-applied": "Correctif émulateur appliqué",
-    "x-is-ready-achievements-enabled": "{name} est prêt - succès activés.",
+    "x-is-ready-achievements-enabled": "{name} est prêt, succès activés.",
     "achievement-unlocked": "Succès débloqué",
     "choose-theme-image": "Choisir une image de fond",
     "choose-a-notification-sound": "Choisir un son de notification",
@@ -2711,7 +2725,7 @@
     "update-ready": "Mise à jour prête",
     "update-ready-message": "Une nouvelle version ({version}) a été téléchargée.",
     "update-ready-detail": "Veux-tu l’installer maintenant ?",
-    "downloading-update": "téléchargement de la mise à jour {percent} %",
+    "downloading-update": "téléchargement de la mise à jour {percent} %",
     "yes": "Oui",
     "select-a-game-library-folder-to-scan": "Sélectionne un dossier de bibliothèque de jeux à analyser",
     "scan": "Analyser",
@@ -2721,7 +2735,7 @@
     "scan-failed-x": "Échec de l’analyse : {error}",
     "ok": "OK",
     "goldberg-gbe-fork-scan": "Analyse Goldberg / GBE Fork",
-    "scan-found-message": "{found} installation(s) trouvée(s) - {missing} non configurée(s)",
+    "scan-found-message": "{found} installation(s) trouvée(s), {missing} non configurée(s)",
     "emu-login-missing": "Renseigne d’abord l’identifiant et le mot de passe Steam.",
     "emu-login-running": "Connexion à Steam… Saisis le code Steam Guard s’il est demandé.",
     "emu-login-success": "Connexion Steam réussie. Le jeton d’actualisation generate_emu_config a été sauvegardé.",
@@ -2756,6 +2770,21 @@
     "ea-import-done": "Bibliothèque EA importée : {games} jeux avec succès, {created} nouveaux, {updated} mis à jour.",
     "ea-import-failed": "L’import EA a échoué : {error}",
     "ea-unreachable": "Impossible de joindre EA. Réessaie plus tard.",
+    "ubisoft-title": "Compte Ubisoft",
+    "ubisoft-desc": "Optionnel. Ajoute les jeux de ton compte Ubisoft, installés sur ce PC ou non, avec leurs succès. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.",
+    "ubisoft-btn-hint": "ouvre la fenêtre de connexion Ubisoft",
+    "ubisoft-connect": "Connecter le compte Ubisoft",
+    "ubisoft-connecting": "Ouverture de la fenêtre de connexion Ubisoft. Ferme-la pour annuler.",
+    "ubisoft-connected": "Compte Ubisoft connecté.",
+    "ubisoft-failed": "Échec de la connexion Ubisoft",
+    "ubisoft-timeout": "La fenêtre de connexion est restée ouverte trop longtemps et a été fermée.",
+    "ubisoft-no-keyring": "Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.",
+    "ubisoft-disconnected": "Compte Ubisoft déconnecté.",
+    "ubisoft-importing": "Importation de la bibliothèque Ubisoft…",
+    "ubisoft-import-done": "Bibliothèque Ubisoft importée : {games} jeux avec succès sur {owned} possédés.",
+    "ubisoft-import-failed": "L’import Ubisoft a échoué : {error}",
+    "ubisoft-unreachable": "Impossible de joindre Ubisoft. Réessaie plus tard.",
+    "ubisoft-refresh-hint": "aussi mise à jour par un scan de la bibliothèque, au plus toutes les 6 h",
     "connected": "Connecté",
     "account-connected-as": "Connecté : {name}",
     "disconnect": "Déconnecter",
@@ -2818,10 +2847,10 @@
     "generate-configs-detail-auto-fix": "Le bouton lance un scan complet maintenant. Pendant ce scan, AW Next applique la correction automatique GBE/Goldberg aux jeux détectés qui ont un dossier d’installation connu. Les réparations se font en arrière-plan : relance un scan si un jeu vient juste d’être corrigé et n’apparaît pas encore comme prêt.",
     "generate-configs-detail-scan-only": "Le bouton lance seulement un scan complet pour détecter les jeux. La réparation automatique est désactivée dans Configuration émulateur > Corriger automatiquement les nouveaux jeux détectés.",
     "generate-configs": "Génération des configs",
-    "x-emulated-game-s-found-in-your-libraries-x-without-achievements": "{found} installation(s) compatible(s) Steam détectée(s) - {missing} sans fix existant et éligible(s).",
+    "x-emulated-game-s-found-in-your-libraries-x-without-achievements": "{found} installation(s) compatible(s) Steam détectée(s), {missing} sans fix existant et éligible(s).",
     "start-scan": "Lancer le scan",
-    "scan-started-auto-fix": "Scan lancé - {count} jeu(x) éligible(s) sans configuration recevront une config GBE initiale.",
-    "scan-started-scan-only": "Scan lancé - réparation automatique désactivée, aucun fichier ne sera modifié.",
+    "scan-started-auto-fix": "Scan lancé : {count} jeu(x) éligible(s) sans configuration recevront une config GBE initiale.",
+    "scan-started-scan-only": "Scan lancé : réparation automatique désactivée, aucun fichier ne sera modifié.",
     "generate-configs-failed-x": "Génération impossible : {error}",
     "error-generating-configs": "Erreur lors de la génération des configs",
     "error-while-auto-finding-folder-s": "Erreur lors de la recherche automatique de dossiers",
@@ -2830,15 +2859,15 @@
     "notification-test-failure": "Échec du test de notification.",
     "error-in-connection-establishment-net-err-connection-refused-nis": "Erreur de connexion : net::ERR_CONNECTION_REFUSED\nLe Watchdog tourne-t-il ?",
     "test-toast-name": "Succès débloqué",
-    "test-toast-desc": "Test de notification - preset {preset}",
+    "test-toast-desc": "Test de notification (preset {preset})",
     "test-rare-name": "Succès rare",
-    "test-rare-desc": "Rare · {percent} % des joueurs",
+    "test-rare-desc": "Rare · {percent} % des joueurs",
     "test-progress-name": "Progression",
     "test-progress-desc": "3 / 10",
     "test-playtime-name": "Hollow Knight",
     "test-playtime-desc": "Tu as joué pendant 42 minutes",
     "test-platinum-name": "Trophée Platine",
-    "test-platinum-desc": "100 % complété",
+    "test-platinum-desc": "100 % complété",
     "error-editing-custom-folder": "Erreur lors de la modification du dossier personnalisé",
     "error-editing-library-folder": "Erreur lors de la modification du dossier de bibliothèque",
     "avatar-squared": "Carré",
@@ -2921,9 +2950,9 @@
     "portable-update-detail": "Cette copie portable ne se met pas à jour toute seule. Télécharge la nouvelle archive depuis la page de version et extrais-la par-dessus ce dossier : tes données, dans son dossier data, sont conservées.",
     "clear-cache": "Vider les caches",
     "clear-update-cache-label": "Vider les caches",
-    "clear-update-cache-confirm": "Supprimer tous les caches retéléchargeables (fichiers de mise à jour, cache des schémas et icônes Steam/Ubisoft, outils de correction d’émulateur téléchargés) ? Tes réglages, sauvegardes, backups et fichiers placés manuellement ne sont jamais touchés - tout ce qui est vidé ici est simplement retéléchargé automatiquement en cas de besoin.",
+    "clear-update-cache-confirm": "Supprimer tous les caches retéléchargeables (fichiers de mise à jour, cache des schémas et icônes Steam/Ubisoft, outils de correction d’émulateur téléchargés) ? Tes réglages, sauvegardes, backups et fichiers placés manuellement ne sont jamais touchés : tout ce qui est vidé ici est simplement retéléchargé automatiquement en cas de besoin.",
     "clear-update-cache-failed": "Impossible de vider le cache de mise à jour.",
-    "clear-update-cache-empty": "Rien à vider - aucun fichier de mise à jour en cache.",
+    "clear-update-cache-empty": "Rien à vider : aucun fichier de mise à jour en cache.",
     "clear-update-cache-done": "Cache de mise à jour vidé : {folder}",
     "clear-update-cache-done-apps": "{count} dossier(s) de cache vidé(s).",
     "clear-update-cache-done-all": "{count} dossier(s) de cache vidé(s), y compris le cache de mise à jour dans {folder}.",
@@ -2938,7 +2967,7 @@
     "health-dot-ok": "Succès sains",
     "health-dot-playtime": "Temps de jeu seulement : aucune source de succès configurée pour ce jeu",
     "health-dot-check": "À vérifier dans l’état du jeu (bouton réglages du jeu)",
-    "health-dot-problem": "Succès non suivis - voir l’état du jeu (bouton réglages du jeu)",
+    "health-dot-problem": "Succès non suivis : voir l’état du jeu (bouton réglages du jeu)",
     "retroachievements-badge": "Succès de ton compte RetroAchievements",
     "pc-port-achievements": "Succès des portages PC",
     "recomplauncher-achievements": "Succès RecompLauncher",
@@ -3140,8 +3169,8 @@
     "game-page-screenshot": "Capture {number}",
     "game-page-guides": "Guides",
     "game-page-links": "Aide et liens",
-    "game-page-souvenirs": "Souvenirs",
-    "game-page-souvenirs-empty": "Pas encore de souvenir de ce jeu. Les captures et les clips pris au déblocage d'un succès arrivent ici.",
+    "game-page-souvenirs": "Captures",
+    "game-page-souvenirs-empty": "Pas encore de capture de ce jeu. Les captures et les clips pris au déblocage d'un succès arrivent ici.",
     "game-page-ratings": "Évaluations",
     "game-page-rating-count": "{count} avis",
     "game-page-critic-count": "{count} critiques",
@@ -3151,21 +3180,21 @@
     "game-page-developer": "Développeur",
     "game-page-publisher": "Éditeur",
     "game-page-release": "Date de sortie",
-    "game-page-playtime": "Votre temps de jeu",
+    "game-page-playtime": "Ton temps de jeu",
     "game-page-played": "Joué",
     "game-page-first-launch": "Premier lancement",
     "game-page-first-achievement": "Premier succès",
     "game-page-last-played": "Dernière session",
     "game-page-hltb-main": "Histoire principale",
     "game-page-hltb-extra": "Histoire + extras",
-    "game-page-hltb-complete": "100 %",
+    "game-page-hltb-complete": "100 %",
     "library-filter-progress": "Progression",
     "library-filter-any": "Toute progression",
     "library-filter-not-started": "Pas commencés",
     "library-filter-in-progress": "En cours",
-    "library-filter-almost": "Presque finis (80 % et plus)",
-    "library-filter-complete": "100 %",
-    "library-filter-complete-base": "100 % jeu de base",
+    "library-filter-almost": "Presque finis (80 % et plus)",
+    "library-filter-complete": "100 %",
+    "library-filter-complete-base": "100 % jeu de base",
     "library-filter-platform": "Plateforme",
     "library-filter-any-platform": "Toutes les plateformes",
     "ach-group-base": "Jeu de base",
@@ -3263,7 +3292,7 @@
     "gh-ticket-remove-confirm": "Désactiver",
     "gh-action-uplay-ticket-off": "Désactiver les succès hors connexion",
     "gh-ticket-remove-detail": "La ligne ajoutée par AW Next aux réglages de l’émulateur à côté du jeu est retirée, et rien d’autre ne change. Les succès déjà enregistrés sont conservés. Tu peux la remettre quand tu veux.",
-    "gh-why-appid-mismatch": "L’émulateur du dossier de ce jeu annonce l’identifiant {appidOnDisk}, alors qu’AW Next a associé ce jeu à {appidExpected}. Les succès débloqués sous le mauvais identifiant sont enregistrés sur un autre jeu. Corrige le fichier si {appidExpected} est le bon jeu - la valeur actuelle est conservée.",
+    "gh-why-appid-mismatch": "L’émulateur du dossier de ce jeu annonce l’identifiant {appidOnDisk}, alors qu’AW Next a associé ce jeu à {appidExpected}. Les succès débloqués sous le mauvais identifiant sont enregistrés sur un autre jeu. Corrige le fichier si {appidExpected} est le bon jeu, la valeur actuelle est conservée.",
     "gh-why-nemirtingas-setup": "Ce jeu utilise l'émulateur Epic de Nemirtingas, qui n'enregistre les succès qu'une fois configuré comme l'indique la ligne Émulateur Epic ci-dessous.",
     "gh-why-coldclient-setup": "ColdClient prend ce jeu en charge, mais {problem} : les succès qu'il enregistre ne peuvent pas arriver à ce jeu. Corrige ColdClientLoader.ini à côté du loader : AW Next se contente de le lire.",
     "gh-why-crack-runtime-replaced": "Le dossier de ce jeu est configuré pour {servedBy}, mais son steam_api.dll a été remplacé par un autre programme ({replacedBy}), en général un mod ou un patch en ligne. Ce fichier n’enregistre pas les succès : aucun n’est sauvegardé tant qu’il est là. Remets le steam_api.dll d’origine pour les retrouver, et garde l’autre de côté pour revenir en arrière.",
@@ -3279,7 +3308,7 @@
     "gh-appid-done-message": "steam_appid.txt contient maintenant {appid}.",
     "gh-simple-notifications-failed": "La dernière notification n’a pas pu être envoyée",
     "gh-simple-notifications-suppressed": "Windows a masqué la dernière notification pendant le jeu : active les notifications prioritaires ou utilise l’overlay",
-    "gh-simple-notifications-fallback": "Fonctionnel - repli Windows actif",
+    "gh-simple-notifications-fallback": "Fonctionnel, repli Windows actif",
     "gh-notif-unconfirmed": "diffusion non confirmée",
     "gh-notif-reason-failed": "l’envoi a échoué",
     "gh-notif-reason-suppressed": "gardée dans le centre de notifications par Windows (plein écran ou Ne pas déranger)",
@@ -3387,18 +3416,18 @@
     "export-logs-failed": "Impossible d’exporter les journaux : {error}",
     "export-logs-masked": "Ton nom d’utilisateur, tes clés et tes jetons ont été masqués. Relis les fichiers avant de les publier.",
     "main-window-lost-message": "La fenêtre d’AW Next a cessé de fonctionner ({reason}).",
-    "main-window-lost-detail": "AW Next continue de tourner dans la zone de notification. Exportez les journaux et joignez-les à un signalement pour que cela soit corrigé.",
+    "main-window-lost-detail": "AW Next continue de tourner dans la zone de notification. Exporte les journaux et joins-les à un signalement pour que cela soit corrigé.",
     "zip-archive": "Archive zip",
     "profile-backup-file-type": "Sauvegarde de profil AW Next",
     "profile-backup-export-title": "Exporter le profil",
     "profile-backup-restore-title": "Restaurer le profil",
-    "profile-backup-exporting": "Exportation du profil… {percent} %",
+    "profile-backup-exporting": "Exportation du profil… {percent} %",
     "profile-backup-export-done": "Profil enregistré dans {path} ({count} fichiers, {size}).",
     "profile-backup-export-failed": "Impossible d’exporter le profil : {error}",
     "profile-backup-restore-confirm": "Restaurer ce profil ?",
-    "profile-backup-restore-confirm-detail": "La sauvegarde contient {count} fichiers ({size}), enregistrés le {date}. Tes réglages, préréglages, thèmes et jaquettes actuels seront remplacés par ceux de la sauvegarde. Les fichiers remplacés sont conservés, et une restauration qui échoue est annulée. AW Next redémarre pour l’appliquer.",
+    "profile-backup-restore-confirm-detail": "La sauvegarde contient {count} fichiers ({size}), enregistrés le {date}. Tes réglages, presets, thèmes et jaquettes actuels seront remplacés par ceux de la sauvegarde. Les fichiers remplacés sont conservés, et une restauration qui échoue est annulée. AW Next redémarre pour l’appliquer.",
     "profile-backup-restore-button": "Restaurer et redémarrer",
-    "profile-backup-checking": "Vérification de la sauvegarde… {percent} %",
+    "profile-backup-checking": "Vérification de la sauvegarde… {percent} %",
     "profile-backup-restarting": "Sauvegarde vérifiée. Redémarrage pour l’appliquer…",
     "profile-backup-restore-failed": "Impossible de restaurer le profil : {error}",
     "profile-backup-applied": "Profil restauré ({count} fichiers).",
@@ -3424,7 +3453,7 @@
     "iconSourceExecutable": "Exécutable",
     "could-not-set-icon": "Impossible de définir l'icône : {error}",
     "choose-icon-image": "Choisir une image d'icône",
-    "clickToChangeIcon": "Cliquez pour changer cette icône, clic droit pour plus d'options",
+    "clickToChangeIcon": "Clique pour changer cette icône, clic droit pour plus d'options",
     "re-download-icon": "Retélécharger l'icône",
     "reset-icon-to-default": "Réinitialiser l'icône",
     "steam-install-title": "Jeu non installé",
@@ -3559,20 +3588,20 @@
     "preset-play-reduced": "Windows est réglé pour afficher moins d’animations : l’aperçu reste immobile. Réactive « Effets d’animation » dans les paramètres de Windows pour les voir."
   },
   "watchdog": {
-    "rare": "Rare {percent} %",
+    "rare": "Rare {percent} %",
     "platinumTitle": "Trophée Platine",
-    "platinumDesc": "Trophée platine débloqué - 100 % complété !",
+    "platinumDesc": "Trophée platine débloqué, 100 % complété !",
     "eaAchievement": "Succès EA",
     "achievement": "Succès",
     "achievementUnlocked": "Succès débloqué",
     "congratulations": "Félicitations !",
-    "gameComplete": "100 % terminé",
-    "gameCompleteDesc": "Vous avez débloqué tous les succès !",
+    "gameComplete": "100 % terminé",
+    "gameCompleteDesc": "Tu as débloqué tous les succès !",
     "unknownOperation": "Opération inconnue",
     "unknownReward": "Récompense inconnue",
     "trophy": "Trophée",
     "rareAchievement": "Succès rare",
-    "rareDescription": "Seulement {percent} % des joueurs l’ont débloqué.",
+    "rareDescription": "Seulement {percent} % des joueurs l’ont débloqué.",
     "testAchievement": "Succès de test",
     "testDescription": "Ceci est une notification de test depuis AW Next.",
     "playedFor": "Tu as joué pendant {duration}",
@@ -3620,7 +3649,7 @@
               }
             },
             "platinum": {
-              "description": "Envoyer une notification de bureau dédiée quand un jeu atteint 100 % de complétion"
+              "description": "Envoyer une notification de bureau dédiée quand un jeu atteint 100 % de complétion"
             },
             "mode": {
               "description": "Automatique utilise l’overlay en jeu quand il peut s’afficher, et une notification de bureau sinon. Les autres choix utilisent toujours celui que tu désignes.",
@@ -3650,7 +3679,7 @@
             "2": "le fichier ALI213.ini, valve.ini, hlm.ini, ds.ini, steam_api.ini, SteamConfig.ini, tenoke.ini ou UniverseLAN.ini. Pour RPCS3, sélectionne son dossier de configuration (~/.config/rpcs3) ou son dossier dev_hdd0."
           },
           "libraryInfo": {
-            "0": "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (ex: ~/Games, ou drive_c/Games dans un préfixe Wine)."
+            "0": "Sélectionne un dossier qui contient plusieurs dossiers de jeux installés (par ex. : ~/Games, ou drive_c/Games dans un préfixe Wine)."
           }
         },
         "help": {
@@ -3696,7 +3725,7 @@
         "delete-permanently-detail": "Une suppression définitive ignore la Corbeille : les fichiers ne pourront pas être restaurés.",
         "delete-recycle-bin-refused": "Le système a refusé de mettre ce dossier à la Corbeille. Cela arrive quand un fichier est encore ouvert, quand le disque n’a pas de Corbeille (disque amovible ou réseau), ou quand tu n’as pas le droit d’écrire dans le dossier.",
         "delete-blocked-by-permissions": "Ce fichier n’est pas modifiable par ton compte : {file}\nSeuls son propriétaire ou root peuvent supprimer le dossier.",
-        "gh-simple-notifications-fallback": "Fonctionnel - repli sur la notification de bureau actif"
+        "gh-simple-notifications-fallback": "Fonctionnel, repli sur la notification de bureau actif"
       }
     }
   }

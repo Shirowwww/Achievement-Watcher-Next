@@ -2523,7 +2523,8 @@ function createPresetDesigner({
       items[next].focus();
     }
   });
-  $(document).on('mousedown.pdImport', (e) => {
+  // A click counts too: the shortcuts sheet's button, pressed from the keyboard, sends no mousedown.
+  $(document).on('mousedown.pdImport click.pdImport', (e) => {
     if (!$(e.target).closest('#pd-import').length) setImportMenu(false);
   });
 

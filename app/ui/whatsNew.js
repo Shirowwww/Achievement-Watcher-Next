@@ -296,9 +296,8 @@ const whatsNewIpc = require('electron').ipcRenderer;
     if (!decision.open) return;
     state.selected = state.since ? CATCH_UP : installedVersion();
     $('title-bar').trigger('open-settings');
-    const entry = $(`#settingNav li[data-view='${VIEW}']`).trigger('click');
-    // The entry sits low in the menu: bring it into view so the reader sees where the page lives.
-    if (entry[0]) entry[0].scrollIntoView({ block: 'nearest' });
+    // The nav's click handler brings the entry into view, so the reader sees where the page lives.
+    $(`#settingNav li[data-view='${VIEW}']`).trigger('click');
   }
 
   $(bind);

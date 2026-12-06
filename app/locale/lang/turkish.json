@@ -2,6 +2,12 @@
   "achievements": "Başarımlar",
   "perfectGame": "Tamamlanan oyunlar",
   "completionRate": "Ort. tamamlama oranı",
+  "profileChips": {
+    "achievements": "Başarımlar",
+    "games": "Oyunlar",
+    "perfectGames": "Tamamlanan oyunlar",
+    "percentSign": "%"
+  },
   "emptyList": "Henüz oyun yok",
   "emptyListHint": "AW Next bu bilgisayarda oyunlarını ve başarım dosyalarını arayabilir. İstersen bir klasörü kendin de ekleyebilirsin.",
   "emptyListAction": "Klasör ayarlarını aç",
@@ -270,7 +276,8 @@
           "ui": "Arayüz kontrolü",
           "uiDescription": "Overlay içinde gezinmeyi açar: odak halkası, arama ve seçenekler.",
           "move": "Taşı ve kaydır",
-          "moveDescription": "Overlayi sol çubukla taşımak ve sağ çubukla kaydırmak için bu düğmeleri basılı tut."
+          "moveDescription": "Overlayi sol çubukla taşımak ve sağ çubukla kaydırmak için bu düğmeleri basılı tut.",
+          "none": "Yok"
         },
         "priority": {
           "name": "Overlay açılırken odakla",
@@ -596,6 +603,7 @@
         "verifyFailure": "Tümleşik onarım paketi doğrulanamadı. Hiçbir oyun dosyası değiştirilmedi.",
         "repair": "Algılanan Uplay R1/R2 oyunlarını onar",
         "repairHelp": "Yalnızca algılanan uyumlu kurulumlar değiştirilir. Mevcut dosyalar yedeklenir ve sonuç otomatik doğrulanır.",
+        "autoApplyHelp": "Yeni algılanan bir oyun için güvenli Uplay R1/R2 onarımını bir kez çalıştırır. Varsayılan olarak devre dışı.",
         "noGames": "Algılanan hiçbir Uplay R1/R2 oyununun bilinen bir kurulum klasörü yok.",
         "repairConfirm": "Oyunları onar",
         "repairTitle": "Algılanan Uplay R1/R2 oyunlarını onar",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "ShadPS4 (PlayStation 4) bildirimleri için kullanılan hazır ayar",
         "presetSameAsMain": "Ana ayarla aynı",
         "overlayEmulatorsDesc": "Bir emülatörde çalışan oyunların kendi ön ayarı ve kendi sesi olabilir; yeniden derlenmiş PC portları konsollarını izler. “Ana ayarla aynı” yukarıdaki ayarları korur.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, profiller",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Konum",
         "overlayPositionDesc": "Oyun içi yer paylaşımı açılır penceresinin ekranda nerede görüneceği",
         "overlayScale": "Boyut",
@@ -1112,7 +1124,7 @@
           "importSan": "SAN temasını içe aktar",
           "importSanSetup": "Bu PC’de SAN’dan içe aktar",
           "importMenuFile": "Ön ayar dosyası…",
-          "importMenuSan": "SAN teması…",
+          "importMenuSan": "Steam Achievement Notifier teması…",
           "importMenuSanSetup": "Bu PC’deki SAN’dan",
           "layer": {
             "none": "Özelleştirme yok",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Kütüphane klasörü ekle",
       "empty": "Henüz klasör eklenmedi.",
+      "emptyHint": "“{smartFind}” ya da “{add}” seçeneğini kullan.",
       "generateConfigs": "Yapılandırmaları oluştur",
       "generateConfigsHelp": "tam tarama, ardından henüz düzeltmesi olmayan oyunlar onarılır"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC ve EA Desktop’ın her birinin Ayarlar > Kaynak içinde kendi anahtarı vardır. EA Desktop yalnızca EA’nın yönettiği klasörlerin dışındaki oyunları kapsar.",
         "Sahip olunan Steam oyunları yalnızca Steam’in kayıt defteri doğruladığında yüklü sayılır.",
         "Steam kilit açmaları, Steam’in bu bilgisayarda tuttuğu istatistiklerden okunur, bu yüzden gizli bir profil de çalışır. Ayarlar > Hesaplar içinde hesap bağlamak isteğe bağlıdır: başka bir bilgisayarda oynanan oyunları ve Steam Family oyunlarını ekler.",
-        "Ayarlar > Hesaplar tüm oturum açmaları bir araya getirir: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games ve RetroAchievements. Her kütüphane hesabını kendiliğinden, 6 saatte bir ve her açılıştan sonra izler; Şimdi yenile onu hemen getirir.",
+        "Ayarlar > Hesaplar tüm oturum açmaları bir araya getirir: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft ve RetroAchievements. Her kütüphane hesabını kendiliğinden, 6 saatte bir ve her açılıştan sonra izler; Şimdi yenile onu hemen getirir.",
         "Alışılmadık bir yere kaydedilen oyun: klasörünü Ayarlar > Klasörler içine ekleyin. Kayıtları, AppID klasörlerini veya emülatör yapılandırmasını doğrudan içeren klasörü ya da çok sayıda oyun içeren bir kütüphane klasörünü seçin.",
         "RetroAchievements: kaynağı açın, sonra Ayarlar > Hesaplar içinde kullanıcı adınızı ve Web API anahtarınızı girin. Oyunlarınız kendiliğinden gelir. Kilit açmalar hesabınızdan gelir, bu yüzden emülatörde RetroAchievements’ı açık tutun.",
         "Basit modda, nadiren kullanılan bazı kaynak satırları kullanılmadıkları sürece gizli kalır. Önem kazandıkları anda geri gelirler ve Gelişmiş hepsini her zaman listeler.",
         "PlayStation kupaları derecesini ve onlara sahip oyuncuların oranını gösterir. Oranlar Exophase’ten gelir; o hesaptaki oyunlar için Sony’nin kendi rakamlarını almak üzere Ayarlar > Hesaplar içinde bir PlayStation hesabı bağlayın.",
         "Bir PlayStation hesabı bağlıyken PlayStation oyunlarınız ve kupalarınız kendiliğinden gelir; hesabın altındaki alan ise sahip olmadığınız bir oyunu ekler. PlayStation’da da çıkmış başka bir mağazadaki oyun gerçek platinini, kupa modunda ise gerçek derecelerini ve DLC gruplarını gösterir.",
-        "LuaTools veya SteamTools ile Steam’e eklenen oyunlar, yukarıdaki Steam ayarı ne olursa olsun başarımlarını Steam’in kendi istatistiklerinden gösterir."
+        "LuaTools veya SteamTools ile Steam’e eklenen oyunlar, yukarıdaki Steam ayarı ne olursa olsun başarımlarını Steam’in kendi istatistiklerinden gösterir.",
+        "Ubisoft: sahip olduğu oyunları, kurulu olsun olmasın, başarımlarıyla birlikte eklemek için hesabınızı Ayarlar > Hesaplar içinde bağlayın; Ubisoft Connect kaynağı açık olmalıdır. AW Next, Ubisoft’un kendi giriş sayfasını açar ve parolanızı asla görmez."
       ],
       "notifications": [
         "Otomatik varsayılandır: oyun gösterebiliyorsa oyun içi açılır pencere, gösteremiyorsa Windows bildirimi kullanılır, ikisi birden asla gösterilmez.",
@@ -1800,7 +1814,7 @@
         "Ayarlar > Bildirim ön ayarları sıradan denetimlerden oluşan bir tasarımcıdır: bir başlangıç noktası seçin ya da Beni şaşırt’a basın, canlı önizlemeyi (Kart, Karşılaştır, Ekran) izleyin, sonra Ön ayar oluştur’a basın. Ondan önce hiçbir şey kaydedilmez.",
         "Birlikte gelen bir ön ayarı özelleştir yalnızca birkaç şeyi değiştirir (arka plan, metin rengi, vurgu, kenarlık, parıltı, yazı tipi, logo) ve iyileşirse birlikte gelen ön ayarı izlemeye devam eder.",
         "Ön ayarı düzenle tasarladığınız bir ön ayarı yeniden açar. Dışa aktar ve İçe aktar bir ön ayarı resimleri, yazı tipleri ve sesiyle birlikte tek bir .awpreset dosyası olarak taşır.",
-        "İçe aktar > SAN teması… bir Steam Achievement Notifier temasını (.san dosyası) okur, İçe aktar > Bu PC’deki SAN’dan ise SAN’ın zaten kullandığı temaları getirir. SAN görünümlerini ve seslerini korurlar."
+        "İçe aktar > Steam Achievement Notifier teması… bir Steam Achievement Notifier temasını (.san dosyası) okur, İçe aktar > Bu PC’deki SAN’dan ise SAN’ın zaten kullandığı temaları getirir. SAN görünümlerini ve seslerini korurlar."
       ],
       "tipsTitle": "İpuçları ve püf noktaları",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA kitaplığı içe aktarıldı: başarımlı {games} oyun, {created} yeni, {updated} güncellendi.",
     "ea-import-failed": "EA içe aktarması başarısız oldu: {error}",
     "ea-unreachable": "EA’ya ulaşılamadı. Daha sonra tekrar deneyin.",
+    "ubisoft-title": "Ubisoft hesabı",
+    "ubisoft-desc": "İsteğe bağlı. Ubisoft hesabınızın sahip olduğu oyunları, bu bilgisayarda kurulu olsun olmasın, başarımlarıyla birlikte ekler. AW Next, Ubisoft’un kendi giriş sayfasını açar ve parolanızı asla görmez. Oturumunuz bu bilgisayarda şifreli saklanır.",
+    "ubisoft-btn-hint": "Ubisoft giriş penceresini açar",
+    "ubisoft-connect": "Ubisoft hesabını bağla",
+    "ubisoft-connecting": "Ubisoft giriş penceresi açılıyor. İptal etmek için kapatın.",
+    "ubisoft-connected": "Ubisoft hesabı bağlandı.",
+    "ubisoft-failed": "Ubisoft girişi başarısız",
+    "ubisoft-timeout": "Giriş penceresi çok uzun süre açık kaldı ve kapatıldı.",
+    "ubisoft-no-keyring": "Oturumu koruyabilecek bir sistem anahtarlığı bulunamadı, bu yüzden giriş saklanmadı.",
+    "ubisoft-disconnected": "Ubisoft hesabının bağlantısı kesildi.",
+    "ubisoft-importing": "Ubisoft kitaplığı içe aktarılıyor…",
+    "ubisoft-import-done": "Ubisoft kitaplığı içe aktarıldı: sahip olunan {owned} oyundan başarımlı {games} oyun.",
+    "ubisoft-import-failed": "Ubisoft içe aktarması başarısız oldu: {error}",
+    "ubisoft-unreachable": "Ubisoft’a ulaşılamadı. Daha sonra tekrar deneyin.",
+    "ubisoft-refresh-hint": "kitaplık taramasıyla da güncellenir, en sık 6 saatte bir",
     "connected": "Bağlandı",
     "account-connected-as": "Bağlandı: {name}",
     "disconnect": "Bağlantıyı kes",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Ekran görüntüsü {number}",
     "game-page-guides": "Rehberler",
     "game-page-links": "Yardım ve bağlantılar",
-    "game-page-souvenirs": "Anılar",
+    "game-page-souvenirs": "Yakalamalar",
     "game-page-souvenirs-empty": "Bu oyundan henüz anı yok. Bir başarım açıldığında alınan ekran görüntüleri ve klipler burada görünür.",
     "game-page-ratings": "Değerlendirmeler",
     "game-page-rating-count": "{count} değerlendirme",

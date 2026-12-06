@@ -173,10 +173,12 @@ test('every visible Uplay settings label is locale-bound', () => {
     'restore-uplay-r2-loaders-label',
     'repair-all-uplay-r2-label',
     'repair-all-uplay-r2-row-label',
-    'repair-all-uplay-r2-help',
   ]) {
     assert.match(loaderSource, new RegExp(`#${id}`), `${id} must be bound by locale/loader.js`);
   }
+  // The repair sentence is the tab's intro, once: the rows below no longer repeat it.
+  assert.equal(loaderSource.split('.text(clear(uplay.repairHelp))').length - 1, 1, 'repairHelp is bound to one element only');
+  assert.ok(document.querySelector('#repair-all-uplay-r2-help').hasAttribute('hidden'));
   // The row label already names what is repaired; the button beside it, in a fixed-width action
   // column, gets the short verb instead - the full sentence wrapped onto two lines in every locale.
   assert.match(loaderSource, /#repair-all-uplay-r2-label'\)\.text\(clear\(uplay\.repairConfirm\)\)/);

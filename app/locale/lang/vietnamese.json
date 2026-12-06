@@ -2,6 +2,12 @@
   "achievements": "Thành tựu",
   "perfectGame": "Trò chơi hoàn hảo",
   "completionRate": "Tỷ lệ hoàn thành trung bình",
+  "profileChips": {
+    "achievements": "Thành tựu",
+    "games": "Trò chơi",
+    "perfectGames": "Trò chơi hoàn hảo",
+    "percentSign": "%"
+  },
   "emptyList": "Chưa có trò chơi nào",
   "emptyListHint": "AW Next có thể tìm các trò chơi của bạn và tệp thành tựu của chúng trên PC này. Bạn cũng có thể tự thêm một thư mục.",
   "emptyListAction": "Mở cài đặt thư mục",
@@ -270,7 +276,8 @@
           "ui": "Điều khiển lớp phủ",
           "uiDescription": "Bật/tắt điều hướng bên trong lớp phủ: vòng chọn, tìm kiếm và tùy chọn.",
           "move": "Di chuyển và cuộn",
-          "moveDescription": "Giữ các nút này để di chuyển lớp phủ bằng cần trái và cuộn bằng cần phải."
+          "moveDescription": "Giữ các nút này để di chuyển lớp phủ bằng cần trái và cuộn bằng cần phải.",
+          "none": "Không có"
         },
         "priority": {
           "name": "Đưa lớp phủ lên trước khi mở",
@@ -596,6 +603,7 @@
         "verifyFailure": "Không thể xác minh gói sửa lỗi tích hợp. Không có tệp trò chơi nào bị thay đổi.",
         "repair": "Sửa các trò chơi Uplay R1/R2 đã phát hiện",
         "repairHelp": "Chỉ những bản cài đặt tương thích được phát hiện mới bị thay đổi. Các tệp hiện có đều được sao lưu và kết quả được kiểm tra tự động.",
+        "autoApplyHelp": "Chạy một lần bản sửa an toàn Uplay R1/R2 cho trò chơi vừa được phát hiện. Mặc định là tắt.",
         "noGames": "Không có trò chơi Uplay R1/R2 nào được phát hiện có thư mục cài đặt đã biết.",
         "repairConfirm": "Sửa trò chơi",
         "repairTitle": "Sửa các trò chơi Uplay R1/R2 đã phát hiện",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Mẫu dùng cho thông báo của ShadPS4 (PlayStation 4)",
         "presetSameAsMain": "Giống mẫu chính",
         "overlayEmulatorsDesc": "Các trò chơi chạy trong trình giả lập có thể có mẫu và âm thanh riêng; các bản port PC biên dịch lại theo máy console của chúng. “Giống mẫu chính” giữ nguyên các cài đặt phía trên.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, hồ sơ",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Vị trí",
         "overlayPositionDesc": "Nơi khung thông báo lớp phủ trong trò chơi xuất hiện trên màn hình",
         "overlayScale": "Cỡ",
@@ -1112,7 +1124,7 @@
           "importSan": "Nhập chủ đề SAN",
           "importSanSetup": "Nhập từ SAN trên PC này",
           "importMenuFile": "Tệp mẫu…",
-          "importMenuSan": "Chủ đề SAN…",
+          "importMenuSan": "Chủ đề Steam Achievement Notifier…",
           "importMenuSanSetup": "Từ SAN trên PC này",
           "layer": {
             "none": "Không tùy chỉnh",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Thêm thư mục thư viện",
       "empty": "Chưa thêm thư mục nào.",
+      "emptyHint": "Dùng “{smartFind}” hoặc “{add}”.",
       "generateConfigs": "Tạo cấu hình",
       "generateConfigsHelp": "quét toàn bộ, rồi sửa các game chưa có bản sửa"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC và EA Desktop đều có công tắc riêng trong Cài đặt > Nguồn. EA Desktop chỉ bao gồm các trò chơi nằm ngoài thư mục do EA quản lý.",
         "Trò chơi Steam đang sở hữu chỉ được tính là đã cài đặt khi sổ đăng ký của Steam xác nhận điều đó.",
         "Lượt mở khóa Steam được đọc từ số liệu thống kê mà Steam giữ trên máy tính này, nên hồ sơ riêng tư vẫn dùng được. Kết nối tài khoản trong Cài đặt > Tài khoản là tùy chọn: nó thêm các trò chơi đã chơi trên máy tính khác và các trò chơi Steam Family.",
-        "Cài đặt > Tài khoản tập hợp mọi lần đăng nhập: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games và RetroAchievements. Mỗi thư viện tự theo tài khoản của nó, mỗi 6 giờ và sau mỗi lần khởi động; Làm mới ngay sẽ lấy về tức thì.",
+        "Cài đặt > Tài khoản tập hợp mọi lần đăng nhập: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft và RetroAchievements. Mỗi thư viện tự theo tài khoản của nó, mỗi 6 giờ và sau mỗi lần khởi động; Làm mới ngay sẽ lấy về tức thì.",
         "Một trò chơi lưu ở nơi bất thường: hãy thêm thư mục của nó trong Cài đặt > Thư mục. Chọn thư mục chứa trực tiếp các bản lưu, các thư mục AppID hoặc cấu hình trình giả lập, hoặc một thư mục thư viện chứa nhiều trò chơi.",
         "RetroAchievements: bật nguồn, rồi nhập tên người dùng và khóa Web API trong Cài đặt > Tài khoản. Các trò chơi của bạn tự được đưa vào. Lượt mở khóa đến từ tài khoản của bạn, nên hãy để RetroAchievements luôn bật trong trình giả lập.",
         "Ở chế độ Đơn giản, một vài dòng nguồn hiếm khi dùng sẽ được ẩn khi chưa được dùng. Chúng trở lại ngay khi cần, và Nâng cao luôn liệt kê tất cả.",
         "Cúp PlayStation hiển thị hạng của chúng và tỷ lệ người chơi đã có. Tỷ lệ lấy từ Exophase; hãy kết nối tài khoản PlayStation trong Cài đặt > Tài khoản để có số liệu riêng của Sony cho các trò chơi trong tài khoản đó.",
         "Khi đã kết nối tài khoản PlayStation, các trò chơi và cúp PlayStation của bạn tự được đưa vào, còn ô bên dưới tài khoản thêm một trò chơi bạn không sở hữu. Trò chơi từ cửa hàng khác cũng phát hành trên PlayStation sẽ hiển thị bạch kim thật, và ở chế độ cúp là hạng và nhóm DLC thật.",
-        "Các trò chơi được thêm vào Steam bằng LuaTools hoặc SteamTools hiển thị thành tựu từ số liệu thống kê của chính Steam, bất kể cài đặt Steam ở trên."
+        "Các trò chơi được thêm vào Steam bằng LuaTools hoặc SteamTools hiển thị thành tựu từ số liệu thống kê của chính Steam, bất kể cài đặt Steam ở trên.",
+        "Ubisoft: kết nối tài khoản của bạn trong Cài đặt > Tài khoản để thêm các trò chơi mà tài khoản sở hữu, đã cài hay chưa, cùng thành tựu, miễn là nguồn Ubisoft Connect đang bật. AW Next mở trang đăng nhập riêng của Ubisoft và không bao giờ thấy mật khẩu của bạn."
       ],
       "notifications": [
         "Tự động là mặc định: cửa sổ bật lên trong trò chơi khi trò chơi hiển thị được, và thông báo Windows khi không, không bao giờ cả hai.",
@@ -1800,7 +1814,7 @@
         "Cài đặt > Mẫu thông báo là trình thiết kế làm từ các điều khiển thông thường: chọn một điểm xuất phát hoặc bấm Gợi ý ngẫu nhiên, xem bản xem trước trực tiếp (Thẻ, So sánh, Màn hình), rồi bấm Tạo mẫu. Chưa có gì được lưu trước đó.",
         "Tùy chỉnh một mẫu có sẵn chỉ đổi vài thứ (nền, màu chữ, màu nhấn, viền, ánh sáng, phông chữ, logo) và vẫn theo mẫu có sẵn nếu nó được cải tiến.",
         "Sửa một mẫu mở lại mẫu bạn đã thiết kế. Xuất và Nhập chuyển một mẫu thành một tệp .awpreset, kèm hình ảnh, phông chữ và âm thanh.",
-        "Nhập > Chủ đề SAN… đọc một chủ đề Steam Achievement Notifier (tệp .san), và Nhập > Từ SAN trên PC này đưa vào các chủ đề mà SAN đang dùng. Chúng giữ nguyên diện mạo và âm thanh của SAN."
+        "Nhập > Chủ đề Steam Achievement Notifier… đọc một chủ đề Steam Achievement Notifier (tệp .san), và Nhập > Từ SAN trên PC này đưa vào các chủ đề mà SAN đang dùng. Chúng giữ nguyên diện mạo và âm thanh của SAN."
       ],
       "tipsTitle": "Mẹo và thủ thuật",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "Đã nhập thư viện EA: {games} trò chơi có thành tựu, {created} mới, {updated} đã cập nhật.",
     "ea-import-failed": "Nhập từ EA thất bại: {error}",
     "ea-unreachable": "Không thể kết nối tới EA. Hãy thử lại sau.",
+    "ubisoft-title": "Tài khoản Ubisoft",
+    "ubisoft-desc": "Không bắt buộc. Thêm các game mà tài khoản Ubisoft của bạn sở hữu, dù đã cài trên PC này hay chưa, cùng các thành tựu của chúng. AW Next mở trang đăng nhập riêng của Ubisoft và không bao giờ thấy mật khẩu của bạn. Phiên của bạn được lưu mã hóa trên PC này.",
+    "ubisoft-btn-hint": "mở cửa sổ đăng nhập Ubisoft",
+    "ubisoft-connect": "Kết nối tài khoản Ubisoft",
+    "ubisoft-connecting": "Đang mở cửa sổ đăng nhập Ubisoft. Hãy đóng cửa sổ để hủy.",
+    "ubisoft-connected": "Đã kết nối tài khoản Ubisoft.",
+    "ubisoft-failed": "Đăng nhập Ubisoft thất bại",
+    "ubisoft-timeout": "Cửa sổ đăng nhập mở quá lâu và đã bị đóng.",
+    "ubisoft-no-keyring": "Không có chuỗi khóa hệ thống nào bảo vệ được phiên, nên lần đăng nhập không được giữ lại.",
+    "ubisoft-disconnected": "Đã ngắt kết nối tài khoản Ubisoft.",
+    "ubisoft-importing": "Đang nhập thư viện Ubisoft…",
+    "ubisoft-import-done": "Đã nhập thư viện Ubisoft: {games} trò chơi có thành tựu trong số {owned} trò chơi sở hữu.",
+    "ubisoft-import-failed": "Nhập từ Ubisoft thất bại: {error}",
+    "ubisoft-unreachable": "Không thể kết nối tới Ubisoft. Hãy thử lại sau.",
+    "ubisoft-refresh-hint": "cũng được cập nhật bởi lần quét thư viện, tối đa 6 giờ một lần",
     "connected": "Đã kết nối",
     "account-connected-as": "Đã kết nối: {name}",
     "disconnect": "Ngắt kết nối",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Ảnh chụp màn hình {number}",
     "game-page-guides": "Hướng dẫn",
     "game-page-links": "Trợ giúp và liên kết",
-    "game-page-souvenirs": "Kỷ niệm",
+    "game-page-souvenirs": "Chụp và quay",
     "game-page-souvenirs-empty": "Chưa có kỷ niệm nào của game này. Ảnh chụp màn hình và đoạn video được ghi khi mở khóa thành tựu sẽ xuất hiện ở đây.",
     "game-page-ratings": "Đánh giá",
     "game-page-rating-count": "{count} lượt đánh giá",

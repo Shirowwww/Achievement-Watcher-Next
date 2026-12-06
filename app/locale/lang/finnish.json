@@ -2,6 +2,12 @@
   "achievements": "Saavutukset",
   "perfectGame": "Täydelliset pelit",
   "completionRate": "Pelien keskim. suoritusaste",
+  "profileChips": {
+    "achievements": "Saavutukset",
+    "games": "Pelit",
+    "perfectGames": "Täydelliset pelit",
+    "percentSign": "%"
+  },
   "emptyList": "Ei vielä pelejä",
   "emptyListHint": "AW Next voi etsiä pelisi ja niiden saavutustiedostot tältä tietokoneelta. Voit myös lisätä kansion itse.",
   "emptyListAction": "Avaa kansioasetukset",
@@ -270,7 +276,8 @@
           "ui": "Peittokuvan hallinta",
           "uiDescription": "Kytkee peittokuvan sisäisen liikkumisen: kohdistusrenkaan, haun ja asetukset.",
           "move": "Siirrä ja vieritä",
-          "moveDescription": "Pidä näitä painikkeita pohjassa, niin voit siirtää peittokuvaa vasemmalla sauvalla ja vierittää oikealla sauvalla."
+          "moveDescription": "Pidä näitä painikkeita pohjassa, niin voit siirtää peittokuvaa vasemmalla sauvalla ja vierittää oikealla sauvalla.",
+          "none": "Ei mitään"
         },
         "priority": {
           "name": "Kohdista peittokuvaan, kun se avautuu",
@@ -596,6 +603,7 @@
         "verifyFailure": "Sisäänrakennettua korjauspakettia ei voitu tarkistaa. Pelitiedostoihin ei koskettu.",
         "repair": "Korjaa löydetyt Uplay R1/R2 -pelit",
         "repairHelp": "Vain yhteensopiviin löydettyihin asennuksiin tehdään muutoksia. Aiemmat tiedostot varmuuskopioidaan ja lopputulos tarkistetaan automaattisesti.",
+        "autoApplyHelp": "Suorittaa turvallisen Uplay R1/R2 -korjauksen kerran uudelle löydetylle pelille. Oletuksena pois käytöstä.",
         "noGames": "Yhdellekään löydetylle Uplay R1/R2 -pelille ei tiedetä asennuskansiota.",
         "repairConfirm": "Korjaa pelit",
         "repairTitle": "Korjaa löydetyt Uplay R1/R2 -pelit",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "ShadPS4:n (PlayStation 4) ilmoituksissa käytettävä esiasetus",
         "presetSameAsMain": "Sama kuin päävalinta",
         "overlayEmulatorsDesc": "Emulaattorissa ajettavilla peleillä voi olla oma esiasetus ja oma ääni; uudelleenkäännetyt PC-portit seuraavat konsoliaan. “Sama kuin päävalinta” säilyttää yllä olevat asetukset.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, profiilit",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Sijainti",
         "overlayPositionDesc": "Missä kohtaa näyttöä pelinsisäinen ponnahdusilmoitus näkyy",
         "overlayScale": "Koko",
@@ -1112,7 +1124,7 @@
           "importSan": "Tuo SAN-teema",
           "importSanSetup": "Tuo SANista tältä koneelta",
           "importMenuFile": "Esiasetustiedosto…",
-          "importMenuSan": "SAN-teema…",
+          "importMenuSan": "Steam Achievement Notifier -teema…",
           "importMenuSanSetup": "SANista tältä koneelta",
           "layer": {
             "none": "Ei mukautusta",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Lisää kirjastokansio",
       "empty": "Kansioita ei ole vielä lisätty.",
+      "emptyHint": "Käytä toimintoa ”{smartFind}” tai ”{add}”.",
       "generateConfigs": "Luo asetustiedostot",
       "generateConfigsHelp": "täysi skannaus, sitten korjataan pelit, joilla ei vielä ole korjausta"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxylla, Epicillä, Ubisoft Connectilla, Xbox PC:llä ja EA Desktopilla on kullakin oma kytkimensä kohdassa Asetukset > Lähteet. EA Desktop kattaa vain pelit EA:n hallinnoimien kansioiden ulkopuolelta.",
         "Omistetut Steam-pelit lasketaan asennetuiksi vain, kun Steamin rekisteri vahvistaa sen.",
         "Steam-avaukset luetaan tilastoista, joita Steam säilyttää tällä koneella, joten yksityinen profiili toimii. Tilin yhdistäminen kohdassa Asetukset > Tilit on valinnaista: se lisää toisella koneella pelatut pelit ja Steam Family -pelit.",
-        "Asetukset > Tilit kokoaa kaikki kirjautumiset: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games ja RetroAchievements. Jokainen kirjasto seuraa tiliään itsestään 6 tunnin välein ja jokaisen käynnistyksen jälkeen; Päivitä nyt hakee sen heti.",
+        "Asetukset > Tilit kokoaa kaikki kirjautumiset: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft ja RetroAchievements. Jokainen kirjasto seuraa tiliään itsestään 6 tunnin välein ja jokaisen käynnistyksen jälkeen; Päivitä nyt hakee sen heti.",
         "Epätavalliseen paikkaan tallennettu peli: lisää sen kansio kohdassa Asetukset > Kansiot. Valitse kansio, jossa ovat suoraan tallennukset, AppID-kansiot tai emulaattorin asetukset, tai kirjastokansio, jossa on monta peliä.",
         "RetroAchievements: ota lähde käyttöön, anna sitten käyttäjänimesi ja Web API -avaimesi kohdassa Asetukset > Tilit. Pelisi tulevat mukaan itsestään. Avaukset tulevat tililtäsi, joten pidä RetroAchievements päällä emulaattorissa.",
         "Yksinkertaisessa tilassa muutama harvoin käytetty lähderivi pysyy piilossa, kun niitä ei käytetä. Ne palaavat heti, kun niillä on merkitystä, ja Laaja näyttää aina kaikki.",
         "PlayStation-pokaalit näyttävät luokkansa ja niitä omistavien pelaajien osuuden. Osuudet tulevat Exophasesta; yhdistä PlayStation-tili kohdassa Asetukset > Tilit, niin saat Sonyn omat luvut kyseisen tilin peleille.",
         "Kun PlayStation-tili on yhdistetty, PlayStation-pelisi ja -pokaalisi tulevat mukaan itsestään, ja tilin alla oleva kenttä lisää pelin, jota et omista. Toisesta kaupasta peräisin oleva peli, joka on julkaistu myös PlayStationille, näyttää oikean platinansa ja pokaalitilassa oikeat luokkansa ja DLC-ryhmänsä.",
-        "LuaToolsilla tai SteamToolsilla Steamiin lisätyt pelit näyttävät saavutuksensa Steamin omista tilastoista, riippumatta yllä olevasta Steam-asetuksesta."
+        "LuaToolsilla tai SteamToolsilla Steamiin lisätyt pelit näyttävät saavutuksensa Steamin omista tilastoista, riippumatta yllä olevasta Steam-asetuksesta.",
+        "Ubisoft: yhdistä tilisi kohdassa Asetukset > Tilit lisätäksesi sen omistamat pelit, asennetut tai ei, saavutuksineen, kunhan Ubisoft Connect -lähde on käytössä. AW Next avaa Ubisoftin oman kirjautumissivun eikä näe salasanaasi koskaan."
       ],
       "notifications": [
         "Automaattinen on oletus: pelinsisäinen ponnahdusikkuna, kun peli osaa näyttää sen, muuten Windows-ilmoitus, ei koskaan molempia.",
@@ -1800,7 +1814,7 @@
         "Asetukset > Ilmoitusten esiasetukset on tavallisista säätimistä koottu suunnittelija: valitse lähtökohta tai paina Yllätä minut, katso reaaliaikaista esikatselua (Kortti, Vertaa, Näyttö) ja paina sitten Luo esiasetus. Mitään ei tallenneta ennen sitä.",
         "Mukauta mukana tuleva esiasetus muuttaa vain muutamaa asiaa (tausta, tekstin väri, korostus, reunus, hehku, kirjasin, logo) ja seuraa edelleen mukana tulevaa esiasetusta, jos se paranee.",
         "Muokkaa esiasetusta avaa suunnittelemasi esiasetuksen uudelleen. Vie ja Tuo siirtävät esiasetuksen yhtenä .awpreset-tiedostona kuvineen, kirjasimineen ja äänineen.",
-        "Tuo > SAN-teema… lukee Steam Achievement Notifier -teeman (.san-tiedosto), ja Tuo > SANista tältä koneelta tuo teemat, joita SAN jo käyttää. Ne säilyttävät SAN-ulkoasunsa ja -äänensä."
+        "Tuo > Steam Achievement Notifier -teema… lukee Steam Achievement Notifier -teeman (.san-tiedosto), ja Tuo > SANista tältä koneelta tuo teemat, joita SAN jo käyttää. Ne säilyttävät SAN-ulkoasunsa ja -äänensä."
       ],
       "tipsTitle": "Vinkkejä ja niksejä",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA-kirjasto tuotu: {games} peliä saavutuksilla, {created} uutta, {updated} päivitetty.",
     "ea-import-failed": "EA-tuonti epäonnistui: {error}",
     "ea-unreachable": "EA:han ei saatu yhteyttä. Yritä myöhemmin uudelleen.",
+    "ubisoft-title": "Ubisoft-tili",
+    "ubisoft-desc": "Valinnainen. Lisää Ubisoft-tilisi omistamat pelit, asennettuina tälle tietokoneelle tai ei, saavutuksineen. AW Next avaa Ubisoftin oman kirjautumissivun eikä näe salasanaasi koskaan. Istuntosi tallennetaan salattuna tälle tietokoneelle.",
+    "ubisoft-btn-hint": "avaa Ubisoftin kirjautumisikkunan",
+    "ubisoft-connect": "Yhdistä Ubisoft-tili",
+    "ubisoft-connecting": "Avataan Ubisoftin kirjautumisikkunaa. Peruuta sulkemalla se.",
+    "ubisoft-connected": "Ubisoft-tili yhdistetty.",
+    "ubisoft-failed": "Ubisoft-kirjautuminen epäonnistui",
+    "ubisoft-timeout": "Kirjautumisikkuna oli auki liian kauan ja se suljettiin.",
+    "ubisoft-no-keyring": "Mikään järjestelmän avainnippu ei voinut suojata istuntoa, joten kirjautumista ei säilytetty.",
+    "ubisoft-disconnected": "Ubisoft-tilin yhteys katkaistu.",
+    "ubisoft-importing": "Tuodaan Ubisoft-kirjastoa…",
+    "ubisoft-import-done": "Ubisoft-kirjasto tuotu: {games} peliä saavutuksilla {owned} omistetusta.",
+    "ubisoft-import-failed": "Ubisoft-tuonti epäonnistui: {error}",
+    "ubisoft-unreachable": "Ubisoftiin ei saatu yhteyttä. Yritä myöhemmin uudelleen.",
+    "ubisoft-refresh-hint": "päivittyy myös kirjastoskannauksessa, enintään 6 tunnin välein",
     "connected": "Yhdistetty",
     "account-connected-as": "Yhdistetty: {name}",
     "disconnect": "Katkaise yhteys",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Kuvakaappaus {number}",
     "game-page-guides": "Oppaat",
     "game-page-links": "Ohje ja linkit",
-    "game-page-souvenirs": "Muistot",
+    "game-page-souvenirs": "Kaappaukset",
     "game-page-souvenirs-empty": "Tästä pelistä ei ole vielä muistoja. Saavutuksen avaamisen yhteydessä otetut kuvakaappaukset ja videoklipit tulevat tänne.",
     "game-page-ratings": "Arvostelut",
     "game-page-rating-count": "Arvioita: {count}",

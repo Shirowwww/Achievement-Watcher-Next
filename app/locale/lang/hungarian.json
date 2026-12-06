@@ -2,6 +2,12 @@
   "achievements": "Teljesítmények",
   "perfectGame": "Befejezett játékok",
   "completionRate": "Átl. teljesítési arány",
+  "profileChips": {
+    "achievements": "Teljesítmények",
+    "games": "Játékok",
+    "perfectGames": "Befejezett játékok",
+    "percentSign": "%"
+  },
   "emptyList": "Még nincs játék",
   "emptyListHint": "Az AW Next képes megkeresni a játékaidat és a hozzájuk tartozó teljesítményfájlokat ezen a gépen. Mappát te is hozzáadhatsz.",
   "emptyListAction": "Mappabeállítások megnyitása",
@@ -270,7 +276,8 @@
           "ui": "Felületvezérlés",
           "uiDescription": "Váltja az overlayben a navigációt: fókuszgyűrű, keresés és opciók.",
           "move": "Mozgatás és görgetés",
-          "moveDescription": "Tartsd ezeket a gombokat az overlay mozgatásához a bal karral, a görgetéshez pedig a jobb karral."
+          "moveDescription": "Tartsd ezeket a gombokat az overlay mozgatásához a bal karral, a görgetéshez pedig a jobb karral.",
+          "none": "Nincs"
         },
         "priority": {
           "name": "Overlay fókuszálása megnyitáskor",
@@ -596,6 +603,7 @@
         "verifyFailure": "A beépített javítócsomag nem ellenőrizhető. Egyetlen játékfájl sem változott.",
         "repair": "Észlelt Uplay R1/R2 játékok javítása",
         "repairHelp": "Csak az észlelt kompatibilis telepítések változnak. A meglévő fájlokról mentés készül, az eredmény ellenőrzése automatikus.",
+        "autoApplyHelp": "Egyszer lefuttatja a biztonságos Uplay R1/R2 javítást az újonnan észlelt játékhoz. Alapértelmezetten kikapcsolva.",
         "noGames": "Egyetlen észlelt Uplay R1/R2 játéknak sincs ismert telepítési mappája.",
         "repairConfirm": "Játékok javítása",
         "repairTitle": "Észlelt Uplay R1/R2 játékok javítása",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Előbeállítás a ShadPS4 (PlayStation 4) értesítésekhez",
         "presetSameAsMain": "Ugyanaz, mint a fő",
         "overlayEmulatorsDesc": "Az emulátorban futó játékoknak lehet saját előbeállításuk és saját hangjuk; az újrafordított PC-s portok a konzoljukat követik. Az „Ugyanaz, mint a fő” megtartja a fenti beállításokat.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, profilok",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Pozíció",
         "overlayPositionDesc": "Hol jelenik meg a felugró overlay a képernyőn",
         "overlayScale": "Méret",
@@ -1112,7 +1124,7 @@
           "importSan": "SAN téma importálása",
           "importSanSetup": "Importálás a SAN-ból erről a gépről",
           "importMenuFile": "Előbeállítás-fájl…",
-          "importMenuSan": "SAN-téma…",
+          "importMenuSan": "Steam Achievement Notifier-téma…",
           "importMenuSanSetup": "A SAN-ból erről a gépről",
           "layer": {
             "none": "Nincs testreszabás",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Könyvtármappa hozzáadása",
       "empty": "Még nincs hozzáadott mappa.",
+      "emptyHint": "Használd az „{smartFind}” vagy a „{add}” gombot.",
       "generateConfigs": "Konfigurációk generálása",
       "generateConfigsHelp": "teljes vizsgálat, majd megjavítja azokat a játékokat, amelyekhez még nincs javítás"
     },
@@ -1681,13 +1694,14 @@
         "A GOG Galaxynek, az Epicnek, az Ubisoft Connectnek, az Xbox PC-nek és az EA Desktopnak saját kapcsolója van a Beállítások > Forrás alatt. Az EA Desktop csak az EA által kezelt mappákon kívüli játékokat fedi le.",
         "A birtokolt Steam-játékok csak akkor számítanak telepítettnek, ha a Steam rendszerleíró adatbázisa megerősíti.",
         "A Steam-feloldásokat a Steam által ezen a számítógépen tárolt statisztikákból olvassa be, így privát profil esetén is működik. A fiók csatlakoztatása a Beállítások > Fiókok alatt opcionális: hozzáadja a másik számítógépen játszott és a Steam Family játékokat.",
-        "A Beállítások > Fiókok egy helyre gyűjti az összes bejelentkezést: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games és RetroAchievements. Minden könyvtár magától követi a fiókját, 6 óránként és minden indítás után; a Frissítés most azonnal letölti.",
+        "A Beállítások > Fiókok egy helyre gyűjti az összes bejelentkezést: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft és RetroAchievements. Minden könyvtár magától követi a fiókját, 6 óránként és minden indítás után; a Frissítés most azonnal letölti.",
         "Szokatlan helyen mentett játék: adja hozzá a mappáját a Beállítások > Mappák alatt. Válassza azt a mappát, amely közvetlenül tartalmazza a mentéseket, az AppID-mappákat vagy az emulátor konfigurációját, vagy egy sok játékot tartalmazó könyvtármappát.",
         "RetroAchievements: kapcsolja be a forrást, majd adja meg a felhasználónevét és a Web API-kulcsát a Beállítások > Fiókok alatt. A játékai maguktól megjelennek. A feloldások a fiókjából jönnek, ezért hagyja bekapcsolva a RetroAchievementst az emulátorban.",
         "Egyszerű módban néhány ritkán használt forrássor rejtve marad, amíg nem használja őket. Amint számítanak, visszatérnek, a Speciális mód pedig mindig mindet megmutatja.",
         "A PlayStation-trófeák megmutatják a fokozatukat és a birtokló játékosok arányát. Az arányok az Exophase-ből származnak; csatlakoztasson PlayStation-fiókot a Beállítások > Fiókok alatt, hogy a fiók játékaihoz a Sony saját adatait kapja.",
         "Csatlakoztatott PlayStation-fiók esetén a PlayStation-játékai és -trófeái maguktól megjelennek, a fiók alatti mező pedig hozzáad egy játékot, amely nincs meg Önnek. A más áruházból származó, PlayStationön is megjelent játék a valódi platináját, trófea módban pedig a valódi fokozatait és DLC-csoportjait mutatja.",
-        "A LuaTools vagy SteamTools segítségével a Steamhez adott játékok a Steam saját statisztikáiból mutatják a teljesítményeiket, bármi legyen a fenti Steam-beállítás."
+        "A LuaTools vagy SteamTools segítségével a Steamhez adott játékok a Steam saját statisztikáiból mutatják a teljesítményeiket, bármi legyen a fenti Steam-beállítás.",
+        "Ubisoft: csatlakoztasd a fiókodat a Beállítások > Fiókok alatt, hogy hozzáadd a birtokolt játékokat, telepítve vagy sem, a teljesítményeikkel együtt, amíg az Ubisoft Connect forrás be van kapcsolva. Az AW Next magát az Ubisoft bejelentkezési oldalát nyitja meg, és soha nem látja a jelszavadat."
       ],
       "notifications": [
         "Az „Automatikus” az alapértelmezett: a játékon belüli felugró ablak, ha a játék meg tudja jeleníteni, egy Windows-értesítés, ha nem, soha nem mindkettő.",
@@ -1800,7 +1814,7 @@
         "A Beállítások > Értesítési előbeállítások egy hétköznapi vezérlőkből épített tervező: válasszon kiindulópontot, vagy nyomja meg a „Lepj meg” gombot, nézze az élő előnézetet (Kártya, Összevetés, Képernyő), majd válassza az „Előbeállítás létrehozása” lehetőséget. Addig semmi sem mentődik.",
         "A „Mellékelt előbeállítás testreszabása” csak néhány dolgot módosít (háttér, szövegszín, kiemelés, keret, ragyogás, betűtípus, logó), és tovább követi a mellékelt előbeállítást, ha az javul.",
         "Az „Előbeállítás szerkesztése” újra megnyit egy általa tervezettet. Az „Exportálás” és az „Importálás” egyetlen .awpreset fájlként mozgat egy előbeállítást a képeivel, betűtípusaival és hangjával.",
-        "Az „Importálás > SAN-téma…” beolvas egy Steam Achievement Notifier-témát (.san fájl), az „Importálás > A SAN-ból erről a gépről” pedig behozza azokat a témákat, amelyeket a SAN már használ. Megtartják a SAN-os megjelenésüket és hangjaikat."
+        "Az „Importálás > Steam Achievement Notifier-téma…” beolvas egy Steam Achievement Notifier-témát (.san fájl), az „Importálás > A SAN-ból erről a gépről” pedig behozza azokat a témákat, amelyeket a SAN már használ. Megtartják a SAN-os megjelenésüket és hangjaikat."
       ],
       "tipsTitle": "Tippek és trükkök",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA-könyvtár importálva: {games} játék teljesítményekkel, {created} új, {updated} frissítve.",
     "ea-import-failed": "Az EA-import nem sikerült: {error}",
     "ea-unreachable": "Az EA nem érhető el. Próbáld újra később.",
+    "ubisoft-title": "Ubisoft-fiók",
+    "ubisoft-desc": "Opcionális. Hozzáadja az Ubisoft-fiókodhoz tartozó játékokat, akár telepítve vannak ezen a gépen, akár nem, a teljesítményeikkel együtt. Az AW Next magát az Ubisoft bejelentkezési oldalát nyitja meg, és soha nem látja a jelszavadat. A munkameneted titkosítva tárolja ez a gép.",
+    "ubisoft-btn-hint": "megnyitja az Ubisoft bejelentkezési ablakot",
+    "ubisoft-connect": "Ubisoft-fiók csatlakoztatása",
+    "ubisoft-connecting": "Az Ubisoft bejelentkezési ablakának megnyitása. Zárd be a megszakításhoz.",
+    "ubisoft-connected": "Ubisoft-fiók csatlakoztatva.",
+    "ubisoft-failed": "Az Ubisoft-bejelentkezés nem sikerült",
+    "ubisoft-timeout": "A bejelentkezési ablak túl sokáig maradt nyitva, ezért bezártuk.",
+    "ubisoft-no-keyring": "Egyetlen rendszerkulcstartó sem tudta védeni a munkamenetet, ezért a bejelentkezés nem maradt meg.",
+    "ubisoft-disconnected": "Ubisoft-fiók lecsatlakoztatva.",
+    "ubisoft-importing": "Az Ubisoft-könyvtár importálása…",
+    "ubisoft-import-done": "Ubisoft-könyvtár importálva: {games} játék teljesítményekkel a birtokolt {owned} közül.",
+    "ubisoft-import-failed": "Az Ubisoft-import nem sikerült: {error}",
+    "ubisoft-unreachable": "Az Ubisoft nem érhető el. Próbáld újra később.",
+    "ubisoft-refresh-hint": "a könyvtárellenőrzés is frissíti, legfeljebb 6 óránként",
     "connected": "Csatlakoztatva",
     "account-connected-as": "Csatlakoztatva: {name}",
     "disconnect": "Lecsatlakozás",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Képernyőkép {number}",
     "game-page-guides": "Útmutatók",
     "game-page-links": "Súgó és hivatkozások",
-    "game-page-souvenirs": "Emlékek",
+    "game-page-souvenirs": "Felvételek",
     "game-page-souvenirs-empty": "Ehhez a játékhoz még nincs emlék. A teljesítmény feloldásakor készült képernyőképek és videóklipek itt jelennek meg.",
     "game-page-ratings": "Értékelések",
     "game-page-rating-count": "{count} értékelés",

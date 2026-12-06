@@ -2,6 +2,12 @@
   "achievements": "Prestationer",
   "perfectGame": "Perfekta spel",
   "completionRate": "Genomsn. slutförandegrad",
+  "profileChips": {
+    "achievements": "Prestationer",
+    "games": "Spel",
+    "perfectGames": "Perfekta spel",
+    "percentSign": "%"
+  },
   "emptyList": "Inga spel än",
   "emptyListHint": "AW Next kan leta efter dina spel och deras prestationsfiler på den här datorn. Du kan också lägga till en mapp själv.",
   "emptyListAction": "Öppna mappinställningar",
@@ -270,7 +276,8 @@
           "ui": "Styrning av overlayen",
           "uiDescription": "Växlar navigeringen i overlayen: fokusram, sökning och alternativ.",
           "move": "Flytta och rulla",
-          "moveDescription": "Håll in de här knapparna för att flytta overlayen med vänster spak och rulla med höger spak."
+          "moveDescription": "Håll in de här knapparna för att flytta overlayen med vänster spak och rulla med höger spak.",
+          "none": "Ingen"
         },
         "priority": {
           "name": "Ge overlayen fokus när den öppnas",
@@ -596,6 +603,7 @@
         "verifyFailure": "Det integrerade reparationspaketet kunde inte verifieras. Inga spelfiler ändrades.",
         "repair": "Reparera upptäckta Uplay R1/R2-spel",
         "repairHelp": "Bara kompatibla upptäckta installationer ändras. Befintliga filer säkerhetskopieras och resultatet valideras automatiskt.",
+        "autoApplyHelp": "Kör den säkra Uplay R1/R2-reparationen en gång för ett nyupptäckt spel. Inaktiverat som standard.",
         "noGames": "Inget upptäckt Uplay R1/R2-spel har någon känd installationsmapp.",
         "repairConfirm": "Reparera spel",
         "repairTitle": "Reparera upptäckta Uplay R1/R2-spel",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Förinställning som används för aviseringar från ShadPS4 (PlayStation 4)",
         "presetSameAsMain": "Samma som huvudvalet",
         "overlayEmulatorsDesc": "Spel som körs i en emulator kan ha egen förinställning och eget ljud; omkompilerade PC-portar följer sin konsol. ”Samma som huvudvalet” behåller inställningarna ovan.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, profiler",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Position",
         "overlayPositionDesc": "Var på skärmen popupen i overlayen visas",
         "overlayScale": "Storlek",
@@ -1112,7 +1124,7 @@
           "importSan": "Importera SAN-tema",
           "importSanSetup": "Importera från SAN på datorn",
           "importMenuFile": "Förinställningsfil…",
-          "importMenuSan": "SAN-tema…",
+          "importMenuSan": "Steam Achievement Notifier-tema…",
           "importMenuSanSetup": "Från SAN på datorn",
           "layer": {
             "none": "Anpassar inte",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Lägg till en biblioteksmapp",
       "empty": "Inga mappar har lagts till ännu.",
+      "emptyHint": "Använd ”{smartFind}” eller ”{add}”.",
       "generateConfigs": "Generera konfigurationer",
       "generateConfigsHelp": "fullständig genomsökning, därefter repareras spel som ännu saknar korrigering"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC och EA Desktop har var sin brytare under Inställningar > Källor. EA Desktop täcker bara spel utanför EA:s hanterade mappar.",
         "Ägda Steam-spel räknas som installerade först när Steams register bekräftar det.",
         "Steam-upplåsningar läses från statistiken som Steam sparar på den här datorn, så en privat profil fungerar. Att ansluta ett konto under Inställningar > Konton är valfritt: det lägger till spel som spelats på en annan dator och Steam Family-spel.",
-        "Inställningar > Konton samlar alla inloggningar: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games och RetroAchievements. Varje bibliotek följer sitt konto av sig självt, var 6:e timme och efter varje start; Uppdatera nu hämtar det direkt.",
+        "Inställningar > Konton samlar alla inloggningar: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft och RetroAchievements. Varje bibliotek följer sitt konto av sig självt, var 6:e timme och efter varje start; Uppdatera nu hämtar det direkt.",
         "Ett spel sparat på ett ovanligt ställe: lägg till dess mapp under Inställningar > Mappar. Välj mappen som direkt innehåller sparfilerna, AppID-mapparna eller emulatorns konfiguration, eller en biblioteksmapp som innehåller många spel.",
         "RetroAchievements: aktivera källan, ange sedan ditt användarnamn och din Web API-nyckel under Inställningar > Konton. Dina spel kommer in av sig själva. Upplåsningarna kommer från ditt konto, så låt RetroAchievements vara på i emulatorn.",
         "I Enkel-läge är några sällan använda källrader dolda så länge de inte används. De kommer tillbaka så fort de spelar roll, och Avancerad visar alltid alla.",
         "PlayStation-troféer visar sin valör och andelen spelare som har dem. Siffrorna kommer från Exophase; anslut ett PlayStation-konto under Inställningar > Konton för att få Sonys egna siffror för spelen på det kontot.",
         "Med ett anslutet PlayStation-konto kommer dina PlayStation-spel och -troféer in av sig själva, och fältet under kontot lägger till ett spel du inte äger. Ett spel från en annan butik som också har släppts till PlayStation visar sin riktiga platina och i trofeläge sina riktiga valörer och DLC-grupper.",
-        "Spel som lagts till i Steam med LuaTools eller SteamTools visar sina prestationer från Steams egen statistik, oavsett Steam-inställningen ovan."
+        "Spel som lagts till i Steam med LuaTools eller SteamTools visar sina prestationer från Steams egen statistik, oavsett Steam-inställningen ovan.",
+        "Ubisoft: anslut ditt konto under Inställningar > Konton för att lägga till de spel det äger, installerade eller inte, med deras prestationer, så länge källan Ubisoft Connect är aktiverad. AW Next öppnar Ubisofts egen inloggningssida och ser aldrig ditt lösenord."
       ],
       "notifications": [
         "Automatiskt är standard: popup-fönstret i spelet när spelet kan visa det och en Windows-avisering när det inte går, aldrig båda.",
@@ -1800,7 +1814,7 @@
         "Inställningar > Aviseringsförinställningar är en designer byggd av vanliga kontroller: välj en utgångspunkt eller tryck på Överraska mig, titta på förhandsvisningen (Kort, Jämför, Skärm) och tryck sedan på Skapa förinställning. Inget sparas före det.",
         "Anpassa en medföljande förinställning ändrar bara några få saker (bakgrund, textfärg, accent, kantlinje, glöd, teckensnitt, logotyp) och fortsätter följa den medföljande förinställningen om den förbättras.",
         "Redigera en förinställning öppnar en du har designat igen. Exportera och Importera flyttar en förinställning som en .awpreset-fil, med bilder, teckensnitt och ljud.",
-        "Importera > SAN-tema… läser ett Steam Achievement Notifier-tema (en .san-fil), och Importera > Från SAN på datorn hämtar in teman som SAN redan använder. De behåller sitt SAN-utseende och sina SAN-ljud."
+        "Importera > Steam Achievement Notifier-tema… läser ett Steam Achievement Notifier-tema (en .san-fil), och Importera > Från SAN på datorn hämtar in teman som SAN redan använder. De behåller sitt SAN-utseende och sina SAN-ljud."
       ],
       "tipsTitle": "Tips och knep",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA-biblioteket har importerats: {games} spel med prestationer, {created} nya, {updated} uppdaterade.",
     "ea-import-failed": "EA-importen misslyckades: {error}",
     "ea-unreachable": "Det gick inte att nå EA. Försök igen senare.",
+    "ubisoft-title": "Ubisoft-konto",
+    "ubisoft-desc": "Valfritt. Lägger till de spel som ditt Ubisoft-konto äger, installerade på den här datorn eller inte, med deras prestationer. AW Next öppnar Ubisofts egen inloggningssida och ser aldrig ditt lösenord. Din session lagras krypterad på den här datorn.",
+    "ubisoft-btn-hint": "öppnar inloggningsfönstret för Ubisoft",
+    "ubisoft-connect": "Anslut Ubisoft-konto",
+    "ubisoft-connecting": "Öppnar inloggningsfönstret för Ubisoft. Stäng det för att avbryta.",
+    "ubisoft-connected": "Ubisoft-kontot är anslutet.",
+    "ubisoft-failed": "Inloggningen på Ubisoft misslyckades",
+    "ubisoft-timeout": "Inloggningsfönstret var öppet för länge och stängdes.",
+    "ubisoft-no-keyring": "Ingen nyckelring i systemet kunde skydda sessionen, så inloggningen sparades inte.",
+    "ubisoft-disconnected": "Ubisoft-kontot är frånkopplat.",
+    "ubisoft-importing": "Importerar Ubisoft-biblioteket…",
+    "ubisoft-import-done": "Ubisoft-biblioteket har importerats: {games} spel med prestationer av {owned} ägda.",
+    "ubisoft-import-failed": "Ubisoft-importen misslyckades: {error}",
+    "ubisoft-unreachable": "Det gick inte att nå Ubisoft. Försök igen senare.",
+    "ubisoft-refresh-hint": "uppdateras också av en biblioteksskanning, högst var 6:e timme",
     "connected": "Ansluten",
     "account-connected-as": "Ansluten: {name}",
     "disconnect": "Koppla från",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Skärmbild {number}",
     "game-page-guides": "Guider",
     "game-page-links": "Hjälp och länkar",
-    "game-page-souvenirs": "Souvenirer",
+    "game-page-souvenirs": "Inspelningar",
     "game-page-souvenirs-empty": "Inga souvenirer från det här spelet ännu. Skärmbilderna och videoklippen som tas när en prestation låses upp hamnar här.",
     "game-page-ratings": "Betyg",
     "game-page-rating-count": "{count} betyg",

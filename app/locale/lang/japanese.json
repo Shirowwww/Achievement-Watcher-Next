@@ -2,6 +2,12 @@
   "achievements": "実績",
   "perfectGame": "コンプリート済みゲーム",
   "completionRate": "平均達成率",
+  "profileChips": {
+    "achievements": "実績",
+    "games": "ゲーム",
+    "perfectGames": "コンプリート済みゲーム",
+    "percentSign": "%"
+  },
   "emptyList": "まだゲームがありません",
   "emptyListHint": "AW Next は、このPC上でゲームとその実績ファイルを探せます。フォルダーを自分で追加することもできます。",
   "emptyListAction": "フォルダー設定を開く",
@@ -270,7 +276,8 @@
           "ui": "オーバーレイ操作",
           "uiDescription": "オーバーレイ内のナビゲーション（フォーカスリング、検索、オプション）を切り替えます。",
           "move": "移動とスクロール",
-          "moveDescription": "左スティックでオーバーレイを移動し、右スティックでスクロールする間、これらのボタンを押し続けます。"
+          "moveDescription": "左スティックでオーバーレイを移動し、右スティックでスクロールする間、これらのボタンを押し続けます。",
+          "none": "なし"
         },
         "priority": {
           "name": "開いたときにオーバーレイにフォーカス",
@@ -596,6 +603,7 @@
         "verifyFailure": "内蔵修復パッケージを検証できませんでした。ゲームファイルは変更されていません。",
         "repair": "検出された Uplay R1/R2 ゲームを修復",
         "repairHelp": "検出された互換性のあるインストールだけを変更します。既存ファイルをバックアップし、結果を自動検証します。",
+        "autoApplyHelp": "新しく検出されたゲームに Uplay R1/R2 の安全な修復を1回実行します。既定では無効です。",
         "noGames": "既知のインストールフォルダーを持つ Uplay R1/R2 ゲームは検出されませんでした。",
         "repairConfirm": "ゲームを修復",
         "repairTitle": "検出された Uplay R1/R2 ゲームを修復",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "ShadPS4（PlayStation 4）の通知に使うプリセット",
         "presetSameAsMain": "メインと同じ",
         "overlayEmulatorsDesc": "エミュレーターで動くゲームには、専用のプリセットとサウンドを設定できます。再コンパイルされた PC 移植版は、元のコンソールに従います。「メインと同じ」では、上の設定をそのまま使います。",
+        "emuRowXbox360": "Xbox 360：Xenia, recomp, プロファイル",
+        "emuRowPs3": "PlayStation 3：RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4：shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5：Kyty, recomp",
         "overlayPosition": "位置",
         "overlayPositionDesc": "ゲーム内オーバーレイのポップアップが画面上のどこに表示されるか",
         "overlayScale": "サイズ",
@@ -1112,7 +1124,7 @@
           "importSan": "SAN テーマを読み込む",
           "importSanSetup": "この PC の SAN から読み込む",
           "importMenuFile": "プリセットファイル…",
-          "importMenuSan": "SAN テーマ…",
+          "importMenuSan": "Steam Achievement Notifier テーマ…",
           "importMenuSanSetup": "この PC の SAN から",
           "layer": {
             "none": "カスタマイズしない",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "ライブラリフォルダーを追加",
       "empty": "フォルダーはまだ追加されていません。",
+      "emptyHint": "「{smartFind}」または「{add}」を使ってください。",
       "generateConfigs": "設定を生成",
       "generateConfigsHelp": "フルスキャンを行い、そのあとまだ修正のないゲームを修復します"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy、Epic、Ubisoft Connect、Xbox PC、EA Desktop には、それぞれ［設定］>［ソース］に専用のスイッチがあります。EA Desktop は、EA が管理するフォルダー以外のゲームだけが対象です。",
         "所有している Steam ゲームは、Steam のレジストリで確認できた場合にのみインストール済みとして扱われます。",
         "Steam の解除状況は、この PC に Steam が保存している統計から読み取るため、非公開プロフィールでも動作します。［設定］>［アカウント］でのアカウントの接続は任意で、ほかの PC でプレイしたゲームや Steam ファミリーのゲームが追加されます。",
-        "［設定］>［アカウント］には、Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games、RetroAchievements のサインインがすべてまとまっています。各ライブラリはアカウントに自動で追従し、6 時間ごと、そして起動のたびに更新されます。［今すぐ更新］を押すとすぐに取得します。",
+        "［設定］>［アカウント］には、Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games、Ubisoft、RetroAchievements のサインインがすべてまとまっています。各ライブラリはアカウントに自動で追従し、6 時間ごと、そして起動のたびに更新されます。［今すぐ更新］を押すとすぐに取得します。",
         "特殊な場所に保存されているゲームは、［設定］>［フォルダー］でそのフォルダーを追加します。セーブデータ、AppID フォルダー、エミュレーター設定を直接含むフォルダー、または多数のゲームを含むライブラリフォルダーを選んでください。",
         "RetroAchievements：ソースを有効にし、［設定］>［アカウント］でユーザー名と Web API キーを入力します。ゲームは自動で取り込まれます。解除状況はアカウントから取得されるので、エミュレーターでは RetroAchievements をオンにしておいてください。",
         "［シンプル］モードでは、ほとんど使われないソースの行は、使われていない間は非表示のままです。必要になるとすぐ表示され、［詳細］では常にすべて表示されます。",
         "PlayStation のトロフィーには、グレードと、所持しているプレイヤーの割合が表示されます。獲得率は Exophase から取得します。［設定］>［アカウント］で PlayStation アカウントを接続すると、そのアカウントのゲームについて Sony 公式の数値が得られます。",
         "PlayStation アカウントを接続すると、PlayStation のゲームとトロフィーが自動で取り込まれます。アカウントの下の欄では、所有していないゲームを追加できます。PlayStation でも発売されている他ストアのゲームには、実際のプラチナが表示され、トロフィーモードでは実際のグレードと DLC グループも表示されます。",
-        "LuaTools または SteamTools で Steam に追加したゲームは、上の Steam 設定にかかわらず、Steam 自身の統計から実績を表示します。"
+        "LuaTools または SteamTools で Steam に追加したゲームは、上の Steam 設定にかかわらず、Steam 自身の統計から実績を表示します。",
+        "Ubisoft：［設定］>［アカウント］でアカウントを接続すると、Ubisoft Connect ソースがオンの間、所有するゲームをインストール済みかどうかにかかわらず実績とともに追加できます。AW Next は Ubisoft 自身のサインインページを開き、パスワードを見ることはありません。"
       ],
       "notifications": [
         "既定は［自動］です。ゲームが表示できる場合はゲーム内ポップアップ、表示できない場合は Windows 通知となり、両方が出ることはありません。",
@@ -1800,7 +1814,7 @@
         "［設定］>［通知プリセット］は、一般的なコントロールで作られたデザイナーです。出発点を選ぶか［おまかせ］を押し、ライブプレビュー（［カード］、［見比べる］、［画面］）を見て、［プリセットを作成］を押します。それまでは何も保存されません。",
         "［付属のプリセットをカスタマイズ］は、いくつかの項目（背景、文字色、アクセント、枠線、グロー、フォント、ロゴ）だけを変更し、付属のプリセットが改良されたときもそれに追従します。",
         "［プリセットを編集］で、自分でデザインしたプリセットを開き直せます。［エクスポート］と［インポート］で、画像、フォント、サウンドを含むプリセットを 1 つの .awpreset ファイルとして移動できます。",
-        "［インポート］>［SAN テーマ…］は Steam Achievement Notifier のテーマ（.san ファイル）を読み込み、［インポート］>［この PC の SAN から］は SAN がすでに使っているテーマを取り込みます。SAN の見た目とサウンドはそのまま保たれます。"
+        "［インポート］>［Steam Achievement Notifier テーマ…］は Steam Achievement Notifier のテーマ（.san ファイル）を読み込み、［インポート］>［この PC の SAN から］は SAN がすでに使っているテーマを取り込みます。SAN の見た目とサウンドはそのまま保たれます。"
       ],
       "tipsTitle": "ヒントとコツ",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA ライブラリをインポートしました: 実績のあるゲーム {games} 件、新規 {created} 件、更新 {updated} 件。",
     "ea-import-failed": "EA のインポートに失敗しました: {error}",
     "ea-unreachable": "EA に接続できませんでした。後でもう一度お試しください。",
+    "ubisoft-title": "Ubisoft アカウント",
+    "ubisoft-desc": "任意です。Ubisoft アカウントが所有するゲームを、この PC にインストールされているかどうかにかかわらず、実績とともに追加します。AW Next は Ubisoft 自身のサインインページを開き、パスワードを見ることはありません。セッションは暗号化してこの PC に保存されます。",
+    "ubisoft-btn-hint": "Ubisoft のサインインウィンドウを開きます",
+    "ubisoft-connect": "Ubisoft アカウントを接続",
+    "ubisoft-connecting": "Ubisoft のサインインウィンドウを開いています。キャンセルするには閉じてください。",
+    "ubisoft-connected": "Ubisoft アカウントを接続しました。",
+    "ubisoft-failed": "Ubisoft へのサインインに失敗しました",
+    "ubisoft-timeout": "サインインウィンドウが長時間開いたままだったため、閉じました。",
+    "ubisoft-no-keyring": "セッションを保護できるシステムのキーリングがなかったため、サインインは保持されませんでした。",
+    "ubisoft-disconnected": "Ubisoft アカウントを切断しました。",
+    "ubisoft-importing": "Ubisoft ライブラリをインポートしています…",
+    "ubisoft-import-done": "Ubisoft ライブラリをインポートしました: 所有する {owned} 件のうち、実績のあるゲーム {games} 件。",
+    "ubisoft-import-failed": "Ubisoft のインポートに失敗しました: {error}",
+    "ubisoft-unreachable": "Ubisoft に接続できませんでした。後でもう一度お試しください。",
+    "ubisoft-refresh-hint": "ライブラリのスキャンでも更新されます。間隔は最短で 6 時間です",
     "connected": "接続済み",
     "account-connected-as": "接続済み：{name}",
     "disconnect": "切断",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "スクリーンショット {number}",
     "game-page-guides": "攻略ガイド",
     "game-page-links": "ヘルプとリンク",
-    "game-page-souvenirs": "記念",
+    "game-page-souvenirs": "キャプチャ",
     "game-page-souvenirs-empty": "このゲームの記念はまだありません。実績の解除時に撮ったスクリーンショットとクリップがここに表示されます。",
     "game-page-ratings": "評価",
     "game-page-rating-count": "{count} 件の評価",

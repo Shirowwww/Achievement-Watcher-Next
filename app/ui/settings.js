@@ -764,6 +764,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // paints the accent pill behind a group header.
       $('#settingNav li').removeClass('active');
       $('#settingNav li[data-view="general"]').addClass('active');
+      // General is the first entry: the nav reopens at its top, not where the last tab left it.
+      $('#settingNav').scrollTop(0);
       $('#settings .box section.content').removeClass('active');
       $("#settings .box section.content[data-view='general']").addClass('active');
       applyInterfaceMode();
@@ -2130,6 +2132,146 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       ipcRenderer.on('ea:library-changed', () => app.onStart());
       ipcRenderer.on('ea:import-progress', (_event, p) => {
         if (p && p.step === 'achievements' && p.total) setStatus(`${T().importing} ${p.current}/${p.total}`, 'running');
+      });
+
+      window.addEventListener('aw-accounts-changed', refresh);
+      refresh();
+    })();
+
+    // Ubisoft account card: Ubisoft's own sign-in page, the encrypted session and the import live in
+    // the main process (electron/ubisoftAccount.js); the games join the Ubisoft Connect source.
+    (function wireUbisoftConnect() {
+      const T = () => ({
+        notConnected: t('xbox-not-connected', 'Not connected', 'Non connecté'),
+        connecting: t('ubisoft-connecting', 'Opening the Ubisoft sign-in window. Close it to cancel.', 'Ouverture de la fenêtre de connexion Ubisoft. Ferme-la pour annuler.'),
+        connected: t('ubisoft-connected', 'Ubisoft account connected.', 'Compte Ubisoft connecté.'),
+        cancelled: t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'),
+        failed: t('ubisoft-failed', 'Ubisoft sign-in failed', 'Échec de la connexion Ubisoft'),
+        timeout: t('ubisoft-timeout', 'The sign-in window stayed open too long and was closed.', 'La fenêtre de connexion est restée ouverte trop longtemps et a été fermée.'),
+        noKeyring: t('ubisoft-no-keyring', 'No system keyring could protect the session, so the sign-in was not kept.', 'Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.'),
+        needsReconnect: t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.'),
+        disconnected: t('ubisoft-disconnected', 'Ubisoft account disconnected.', 'Compte Ubisoft déconnecté.'),
+        importing: t('ubisoft-importing', 'Importing the Ubisoft library…', 'Importation de la bibliothèque Ubisoft…'),
+        unreachable: t('ubisoft-unreachable', 'Ubisoft could not be reached. Try again later.', 'Impossible de joindre Ubisoft. Réessaie plus tard.'),
+      });
+      const status = $('#ubisoft-connect-status');
+      const badge = $('#ubisoft-connect-badge');
+      const connectBtn = $('#ubisoft-connect-btn');
+      const importBtn = $('#ubisoft-import-btn');
+      const disconnectBtn = $('#ubisoft-disconnect-btn');
+      const setStatus = (text, cls = '') => status.removeClass('success error running').addClass(cls).text(text || '');
+      let lastStatus = null;
+
+      registerLocaleRefresh(function applyUbisoftLabels() {
+        $('#ubisoft-connect-title').text(t('ubisoft-title', 'Ubisoft account', 'Compte Ubisoft'));
+        $('#ubisoft-connect-desc').text(
+          t(
+            'ubisoft-desc',
+            'Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. AW Next opens Ubisoft’s own sign-in page and never sees your password. Your session is stored encrypted on this PC.',
+            'Optionnel. Ajoute les jeux de ton compte Ubisoft, installés sur ce PC ou non, avec leurs succès. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.'
+          )
+        );
+        $('#ubisoft-connect-btn-hint').text(t('ubisoft-btn-hint', 'opens the Ubisoft sign-in window', 'ouvre la fenêtre de connexion Ubisoft'));
+        $('#ubisoft-import-btn-label').text(t('account-refresh-now', 'Refresh now', 'Actualiser maintenant'));
+        $('#ubisoft-import-btn-hint').text(t('ubisoft-refresh-hint', 'also updated by a library scan, at most every 6 hours', 'aussi mise à jour par un scan de la bibliothèque, au plus toutes les 6 h'));
+        $('#ubisoft-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
+        $('#ubisoft-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
+        if (lastStatus) repaintAccountState(status, () => paintStatus(lastStatus));
+      });
+
+      async function refresh() {
+        let s = {};
+        try {
+          s = (await ipcRenderer.invoke('ubisoft:status')) || {};
+        } catch {}
+        lastStatus = s;
+        paintStatus(s);
+        status.data('stateText', status.text());
+      }
+
+      function paintStatus(s) {
+        badge.toggle(!!s.connected && !s.needsReconnect);
+        importBtn.toggle(!!s.connected && !s.needsReconnect);
+        disconnectBtn.toggle(!!s.connected);
+        $('#ubisoft-connect-btn-label').text(s.connected ? t('xbox-reconnect', 'Reconnect', 'Reconnecter') : t('ubisoft-connect', 'Connect Ubisoft account', 'Connecter le compte Ubisoft'));
+        if (s.connected && s.needsReconnect) setStatus(T().needsReconnect, 'error');
+        else if (s.connected) setStatus(accountConnectedAs(s.displayName), 'success');
+        else if (!status.hasClass('error')) setStatus(T().notConnected);
+      }
+
+      function errorText(code) {
+        if (code === 'ubisoft-reconnect') return T().needsReconnect;
+        if (code === 'ubisoft-unreachable') return T().unreachable;
+        if (code === 'ubisoft-no-keyring') return T().noKeyring;
+        if (code === 'login-timeout') return T().timeout;
+        if (code === 'window-closed') return T().cancelled;
+        return t('ubisoft-import-failed', 'The Ubisoft import failed: {error}', 'L’import Ubisoft a échoué : {error}', { error: code || '?' });
+      }
+
+      async function runImport() {
+        importBtn.addClass('disabled').css('pointer-events', 'none');
+        setStatus(T().importing, 'running');
+        try {
+          const res = (await ipcRenderer.invoke('ubisoft:import')) || {};
+          if (!res.ok) {
+            setStatus(errorText(res.error), 'error');
+            return;
+          }
+          const r = res.result || {};
+          setStatus(
+            t('ubisoft-import-done', 'Ubisoft library imported: {games} games with achievements out of {owned} owned.', 'Bibliothèque Ubisoft importée : {games} jeux avec succès sur {owned} possédés.', {
+              games: r.games || 0,
+              owned: r.owned || 0,
+            }),
+            'success'
+          );
+          if (r.changed) app.onStart();
+        } catch (err) {
+          setStatus(errorText(err.message || String(err)), 'error');
+        } finally {
+          importBtn.removeClass('disabled').css('pointer-events', '');
+          refresh();
+        }
+      }
+
+      connectBtn.off('click').on('click', async function () {
+        if (connectBtn.hasClass('disabled')) return;
+        connectBtn.addClass('disabled').css('pointer-events', 'none');
+        setStatus(T().connecting, 'running');
+        try {
+          const res = (await ipcRenderer.invoke('ubisoft:login')) || {};
+          if (res.ok) {
+            setStatus(T().connected, 'success');
+            await refresh();
+            runImport();
+          } else if (res.error === 'window-closed' || res.error === 'login-timeout' || res.error === 'ubisoft-no-keyring') setStatus(errorText(res.error), 'error');
+          else setStatus(`${T().failed}${res.error ? ': ' + res.error : ''}`, 'error');
+        } catch (err) {
+          setStatus(`${T().failed}: ${err.message || err}`, 'error');
+        } finally {
+          connectBtn.removeClass('disabled').css('pointer-events', '');
+          refresh();
+        }
+      });
+
+      importBtn.off('click').on('click', function () {
+        if (!importBtn.hasClass('disabled')) runImport();
+      });
+
+      disconnectBtn.off('click').on('click', async function () {
+        try {
+          await ipcRenderer.invoke('ubisoft:logout');
+          setStatus(T().disconnected);
+        } catch (err) {
+          setStatus(`${err.message || err}`, 'error');
+        }
+        refresh();
+      });
+
+      // A scan found the account's library changed, or the account was disconnected.
+      ipcRenderer.on('ubisoft:library-changed', () => app.onStart());
+      ipcRenderer.on('ubisoft:import-progress', (_event, p) => {
+        if (p && p.total) setStatus(`${T().importing} ${p.current}/${p.total}`, 'running');
       });
 
       window.addEventListener('aw-accounts-changed', refresh);
@@ -4185,6 +4327,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     $('#settingNav li[data-view]').click(function () {
       let self = $(this);
+      // A tab opened from elsewhere (What's new at start, a link) can sit below the nav's fold.
+      this.scrollIntoView({ block: 'nearest' });
       if (self.hasClass('active')) return;
       self.css('pointer-events', 'none');
       let view = self.data('view');

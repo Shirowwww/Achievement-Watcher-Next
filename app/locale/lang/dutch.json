@@ -2,6 +2,12 @@
   "achievements": "Prestaties",
   "perfectGame": "Perfecte games",
   "completionRate": "Gem. voltooiingspercentage",
+  "profileChips": {
+    "achievements": "Prestaties",
+    "games": "Games",
+    "perfectGames": "Perfecte games",
+    "percentSign": "%"
+  },
   "emptyList": "Nog geen games",
   "emptyListHint": "AW Next kan op deze pc zoeken naar je games en hun prestatiebestanden. Je kunt ook zelf een map toevoegen.",
   "emptyListAction": "Mapinstellingen openen",
@@ -270,7 +276,8 @@
           "ui": "Overlaybediening",
           "uiDescription": "Schakelt de navigatie in de overlay in of uit: focusring, zoeken en opties.",
           "move": "Verplaatsen en scrollen",
-          "moveDescription": "Houd deze knoppen ingedrukt om de overlay met de linkerstick te verplaatsen en met de rechterstick te scrollen."
+          "moveDescription": "Houd deze knoppen ingedrukt om de overlay met de linkerstick te verplaatsen en met de rechterstick te scrollen.",
+          "none": "Geen"
         },
         "priority": {
           "name": "Overlay focus geven bij openen",
@@ -596,6 +603,7 @@
         "verifyFailure": "Het geïntegreerde reparatiepakket kon niet worden gecontroleerd. Er zijn geen gamebestanden gewijzigd.",
         "repair": "Gedetecteerde Uplay R1/R2-games repareren",
         "repairHelp": "Alleen compatibele gedetecteerde installaties worden gewijzigd. Van bestaande bestanden wordt een back-up gemaakt en het resultaat wordt automatisch gecontroleerd.",
+        "autoApplyHelp": "Voert de veilige Uplay R1/R2-reparatie eenmalig uit voor een nieuw gedetecteerde game. Standaard uitgeschakeld.",
         "noGames": "Van geen enkele gedetecteerde Uplay R1/R2-game is de installatiemap bekend.",
         "repairConfirm": "Games repareren",
         "repairTitle": "Gedetecteerde Uplay R1/R2-games repareren",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Preset voor meldingen van ShadPS4 (PlayStation 4)",
         "presetSameAsMain": "Zelfde als hoofdpreset",
         "overlayEmulatorsDesc": "Games die in een emulator draaien kunnen een eigen preset en een eigen geluid hebben; hercompileerde pc-ports volgen hun console. “Zelfde als hoofdpreset” behoudt de instellingen hierboven.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, profielen",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Positie",
         "overlayPositionDesc": "Waar de pop-up van de in-game overlay op het scherm verschijnt",
         "overlayScale": "Schaal",
@@ -1112,7 +1124,7 @@
           "importSan": "SAN-thema importeren",
           "importSanSetup": "SAN op deze pc importeren",
           "importMenuFile": "Presetbestand…",
-          "importMenuSan": "SAN-thema…",
+          "importMenuSan": "Steam Achievement Notifier-thema…",
           "importMenuSanSetup": "Van SAN op deze pc",
           "layer": {
             "none": "Niet aanpassen",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Een bibliotheekmap toevoegen",
       "empty": "Nog geen mappen toegevoegd.",
+      "emptyHint": "Gebruik ‘{smartFind}’ of ‘{add}’.",
       "generateConfigs": "Configuraties genereren",
       "generateConfigsHelp": "volledige scan, daarna repareert het games die nog geen fix hebben"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC en EA Desktop hebben elk een eigen schakelaar bij Instellingen > Bronnen. EA Desktop dekt alleen games buiten de door EA beheerde mappen.",
         "Steam-games die je bezit tellen alleen als geïnstalleerd als het Steam-register dat bevestigt.",
         "Steam-ontgrendelingen worden gelezen uit de statistieken die Steam op deze pc bewaart, dus een privéprofiel werkt. Een account koppelen bij Instellingen > Accounts is optioneel: het voegt games toe die op een andere pc zijn gespeeld en Steam Family-games.",
-        "Instellingen > Accounts bundelt alle aanmeldingen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games en RetroAchievements. Elke bibliotheek volgt zijn account vanzelf, elke 6 uur en na elke start; Nu vernieuwen haalt hem meteen op.",
+        "Instellingen > Accounts bundelt alle aanmeldingen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft en RetroAchievements. Elke bibliotheek volgt zijn account vanzelf, elke 6 uur en na elke start; Nu vernieuwen haalt hem meteen op.",
         "Een game die op een ongewone plek staat: voeg de map toe bij Instellingen > Mappen. Kies de map die rechtstreeks de saves, de AppID-mappen of de emulatorconfiguratie bevat, of een bibliotheekmap met veel games.",
         "RetroAchievements: schakel de bron in, vul daarna je gebruikersnaam en Web API-sleutel in bij Instellingen > Accounts. Je games komen vanzelf binnen. Ontgrendelingen komen van je account, dus laat RetroAchievements in de emulator aan staan.",
         "In de modus Eenvoudig blijven een paar zelden gebruikte bronrijen verborgen zolang ze ongebruikt zijn. Ze komen terug zodra ze ertoe doen, en Geavanceerd toont ze altijd allemaal.",
         "PlayStation-trofeeën tonen hun graad en het aandeel spelers dat ze heeft. De percentages komen van Exophase; koppel een PlayStation-account bij Instellingen > Accounts om de eigen cijfers van Sony te krijgen voor de games op dat account.",
         "Met een gekoppeld PlayStation-account komen je PlayStation-games en -trofeeën vanzelf binnen, en het veld onder het account voegt een game toe die je niet bezit. Een game uit een andere winkel die ook voor PlayStation is uitgekomen, toont zijn echte platina en in de trofeeënmodus zijn echte graden en DLC-groepen.",
-        "Games die met LuaTools of SteamTools aan Steam zijn toegevoegd, tonen hun prestaties uit de eigen statistieken van Steam, welke Steam-instelling hierboven ook staat."
+        "Games die met LuaTools of SteamTools aan Steam zijn toegevoegd, tonen hun prestaties uit de eigen statistieken van Steam, welke Steam-instelling hierboven ook staat.",
+        "Ubisoft: verbind je account bij Instellingen > Accounts om de games toe te voegen die het bezit, geïnstalleerd of niet, met hun prestaties, zolang de bron Ubisoft Connect aan staat. AW Next opent de eigen aanmeldpagina van Ubisoft en ziet nooit je wachtwoord."
       ],
       "notifications": [
         "Automatisch is de standaard: de pop-up in de game als de game die kan tonen, een Windows-melding als dat niet kan, nooit allebei.",
@@ -1800,7 +1814,7 @@
         "Instellingen > Meldingspresets is een ontwerper opgebouwd uit gewone bedieningselementen: kies een beginpunt of druk op Verras me, bekijk het live voorbeeld (Kaart, Vergelijken, Scherm) en kies dan Preset maken. Tot dan wordt er niets opgeslagen.",
         "Een meegeleverde preset aanpassen wijzigt maar een paar dingen (achtergrond, tekstkleur, accent, rand, gloed, lettertype, logo) en blijft de meegeleverde preset volgen als die wordt verbeterd.",
         "Een preset bewerken opent er een die je zelf hebt ontworpen opnieuw. Exporteren en Importeren verplaatsen een preset als één .awpreset-bestand, met de afbeeldingen, lettertypen en het geluid.",
-        "Importeren > SAN-thema… leest een Steam Achievement Notifier-thema (een .san-bestand), en Importeren > Van SAN op deze pc haalt de thema's binnen die SAN al gebruikt. Ze behouden hun SAN-uiterlijk en -geluiden."
+        "Importeren > Steam Achievement Notifier-thema… leest een Steam Achievement Notifier-thema (een .san-bestand), en Importeren > Van SAN op deze pc haalt de thema's binnen die SAN al gebruikt. Ze behouden hun SAN-uiterlijk en -geluiden."
       ],
       "tipsTitle": "Tips en trucs",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA-bibliotheek geïmporteerd: {games} games met prestaties, {created} nieuw, {updated} bijgewerkt.",
     "ea-import-failed": "De EA-import is mislukt: {error}",
     "ea-unreachable": "EA kon niet worden bereikt. Probeer het later opnieuw.",
+    "ubisoft-title": "Ubisoft-account",
+    "ubisoft-desc": "Optioneel. Voegt de games toe die je Ubisoft-account bezit, al dan niet geïnstalleerd op deze pc, met hun prestaties. AW Next opent de eigen aanmeldpagina van Ubisoft en ziet nooit je wachtwoord. Je sessie wordt versleuteld op deze pc bewaard.",
+    "ubisoft-btn-hint": "opent het aanmeldvenster van Ubisoft",
+    "ubisoft-connect": "Ubisoft-account verbinden",
+    "ubisoft-connecting": "Het aanmeldvenster van Ubisoft openen. Sluit het om te annuleren.",
+    "ubisoft-connected": "Ubisoft-account verbonden.",
+    "ubisoft-failed": "Aanmelden bij Ubisoft mislukt",
+    "ubisoft-timeout": "Het aanmeldvenster bleef te lang open en is gesloten.",
+    "ubisoft-no-keyring": "Geen enkele sleutelhanger van het systeem kon de sessie beveiligen, dus de aanmelding is niet bewaard.",
+    "ubisoft-disconnected": "Ubisoft-account losgekoppeld.",
+    "ubisoft-importing": "Ubisoft-bibliotheek wordt geïmporteerd…",
+    "ubisoft-import-done": "Ubisoft-bibliotheek geïmporteerd: {games} games met prestaties van de {owned} die je bezit.",
+    "ubisoft-import-failed": "De Ubisoft-import is mislukt: {error}",
+    "ubisoft-unreachable": "Ubisoft kon niet worden bereikt. Probeer het later opnieuw.",
+    "ubisoft-refresh-hint": "ook bijgewerkt door een bibliotheekscan, hooguit elke 6 uur",
     "connected": "Verbonden",
     "account-connected-as": "Verbonden: {name}",
     "disconnect": "Loskoppelen",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Screenshot {number}",
     "game-page-guides": "Gidsen",
     "game-page-links": "Hulp en links",
-    "game-page-souvenirs": "Souvenirs",
+    "game-page-souvenirs": "Opnames",
     "game-page-souvenirs-empty": "Nog geen souvenirs van dit spel. De screenshots en videoclips die bij het ontgrendelen van een prestatie worden gemaakt, komen hier terecht.",
     "game-page-ratings": "Beoordelingen",
     "game-page-rating-count": "{count} beoordelingen",

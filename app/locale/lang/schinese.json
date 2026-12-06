@@ -2,6 +2,12 @@
   "achievements": "成就",
   "perfectGame": "已完成的游戏",
   "completionRate": "平均完成率",
+  "profileChips": {
+    "achievements": "成就",
+    "games": "游戏",
+    "perfectGames": "已完成的游戏",
+    "percentSign": "%"
+  },
   "emptyList": "暂无游戏",
   "emptyListHint": "AW Next 可以在此电脑上查找你的游戏及其成就文件。你也可以自行添加文件夹。",
   "emptyListAction": "打开文件夹设置",
@@ -270,7 +276,8 @@
           "ui": "覆盖层控制",
           "uiDescription": "切换覆盖层内导航：焦点环、搜索和选项。",
           "move": "移动与滚动",
-          "moveDescription": "按住这些按钮，用左摇杆移动覆盖层，用右摇杆滚动。"
+          "moveDescription": "按住这些按钮，用左摇杆移动覆盖层，用右摇杆滚动。",
+          "none": "无"
         },
         "priority": {
           "name": "打开时聚焦覆盖层",
@@ -596,6 +603,7 @@
         "verifyFailure": "无法验证内置修复包。未修改任何游戏文件。",
         "repair": "修复检测到的 Uplay R1/R2 游戏",
         "repairHelp": "只会更改检测到的兼容安装。现有文件会先备份，并自动验证结果。",
+        "autoApplyHelp": "对新检测到的游戏运行一次安全的 Uplay R1/R2 修复。默认关闭。",
         "noGames": "检测到的 Uplay R1/R2 游戏均没有已知安装文件夹。",
         "repairConfirm": "修复游戏",
         "repairTitle": "修复检测到的 Uplay R1/R2 游戏",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "用于 ShadPS4（PlayStation 4）通知的预设",
         "presetSameAsMain": "与主预设相同",
         "overlayEmulatorsDesc": "在模拟器中运行的游戏可以有自己的预设和声音；重新编译的 PC 移植版跟随其对应的主机。“与主预设相同”保留上方的设置。",
+        "emuRowXbox360": "Xbox 360：Xenia, recomp, 配置文件",
+        "emuRowPs3": "PlayStation 3：RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4：shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5：Kyty, recomp",
         "overlayPosition": "位置",
         "overlayPositionDesc": "游戏内叠加层弹窗在屏幕上的显示位置",
         "overlayScale": "大小",
@@ -1112,7 +1124,7 @@
           "importSan": "导入 SAN 主题",
           "importSanSetup": "从此电脑上的 SAN 导入",
           "importMenuFile": "预设文件…",
-          "importMenuSan": "SAN 主题…",
+          "importMenuSan": "Steam Achievement Notifier 主题…",
           "importMenuSanSetup": "来自此电脑上的 SAN",
           "layer": {
             "none": "不自定义",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "添加库文件夹",
       "empty": "尚未添加文件夹。",
+      "emptyHint": "请使用“{smartFind}”或“{add}”。",
       "generateConfigs": "生成配置",
       "generateConfigsHelp": "完整扫描，然后修复尚无修复的游戏"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy、Epic、Ubisoft Connect、Xbox PC 和 EA Desktop 在 设置 > 来源 中各有自己的开关。EA Desktop 只涵盖 EA 托管文件夹之外的游戏。",
         "只有 Steam 的注册表确认后，已拥有的 Steam 游戏才会被视为已安装。",
         "Steam 的解锁记录是从 Steam 保存在这台电脑上的统计数据中读取的，因此私密个人资料也可用。在 设置 > 账号 中连接账号是可选的：它会加入在另一台电脑上玩过的游戏和 Steam Family 游戏。",
-        "设置 > 账号 汇集了所有登录：Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games 和 RetroAchievements。每个游戏库会自动跟随其账号，每 6 小时以及每次启动后更新；“立即刷新”会马上获取。",
+        "设置 > 账号 汇集了所有登录：Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games、Ubisoft 和 RetroAchievements。每个游戏库会自动跟随其账号，每 6 小时以及每次启动后更新；“立即刷新”会马上获取。",
         "游戏存放在不常见的位置：在 设置 > 文件夹 中添加它的文件夹。请选择直接包含存档、AppID 文件夹或模拟器配置的文件夹，或包含许多游戏的游戏库文件夹。",
         "RetroAchievements：打开该来源，然后在 设置 > 账号 中输入你的用户名和 Web API 密钥。你的游戏会自动导入。解锁记录来自你的账号，所以请在模拟器中保持 RetroAchievements 开启。",
         "在“简易”模式下，一些很少使用的来源行在未被使用时会保持隐藏。一旦需要它们就会重新出现，而“高级”模式始终列出全部。",
         "PlayStation 奖杯会显示其等级以及拥有该奖杯的玩家比例。获得率来自 Exophase；在 设置 > 账号 中连接 PlayStation 账号，即可获得该账号上游戏的 Sony 官方数据。",
         "连接 PlayStation 账号后，你的 PlayStation 游戏和奖杯会自动导入，账号下方的输入框可添加你未拥有的游戏。其他商店中同样登陆 PlayStation 的游戏会显示其真实的白金，在奖杯模式下还会显示其真实的等级和 DLC 分组。",
-        "通过 LuaTools 或 SteamTools 添加到 Steam 的游戏，会根据 Steam 自己的统计数据显示成就，与上面的 Steam 设置无关。"
+        "通过 LuaTools 或 SteamTools 添加到 Steam 的游戏，会根据 Steam 自己的统计数据显示成就，与上面的 Steam 设置无关。",
+        "Ubisoft：在 设置 > 账号 中连接你的账户，即可添加它拥有的游戏（无论是否已安装）及其成就，前提是 Ubisoft Connect 来源已打开。AW Next 会打开 Ubisoft 自己的登录页面，永远不会看到你的密码。"
       ],
       "notifications": [
         "默认是“自动”：游戏能显示时使用游戏内弹窗，不能显示时改用 Windows 通知，绝不会两者同时出现。",
@@ -1800,7 +1814,7 @@
         "设置 > 通知预设 是一个由普通控件组成的设计器：选择一个起点或按“随机生成”，查看实时预览（卡片、对比、屏幕），然后按“创建预设”。在此之前不会保存任何内容。",
         "“自定义内置预设”只更改少数几项（背景、文字颜色、强调色、边框、光晕、字体、徽标），并且在内置预设改进时继续跟随它。",
         "“编辑预设”会重新打开你设计的预设。“导出”和“导入”会把预设连同图片、字体和声音作为一个 .awpreset 文件移动。",
-        "“导入 > SAN 主题…”读取 Steam Achievement Notifier 主题（.san 文件），“导入 > 来自此电脑上的 SAN”会带入 SAN 已在使用的主题。它们会保留 SAN 的外观和声音。"
+        "“导入 > Steam Achievement Notifier 主题…”读取 Steam Achievement Notifier 主题（.san 文件），“导入 > 来自此电脑上的 SAN”会带入 SAN 已在使用的主题。它们会保留 SAN 的外观和声音。"
       ],
       "tipsTitle": "提示与技巧",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA 游戏库已导入：{games} 款有成就的游戏，新增 {created} 款，更新 {updated} 款。",
     "ea-import-failed": "EA 导入失败：{error}",
     "ea-unreachable": "无法连接到 EA。请稍后再试。",
+    "ubisoft-title": "Ubisoft 账户",
+    "ubisoft-desc": "可选。添加你的 Ubisoft 账户拥有的游戏，无论是否已安装在本机，并附带其成就。AW Next 会打开 Ubisoft 自己的登录页面，永远不会看到你的密码。会话以加密形式保存在本机。",
+    "ubisoft-btn-hint": "打开 Ubisoft 登录窗口",
+    "ubisoft-connect": "连接 Ubisoft 账户",
+    "ubisoft-connecting": "正在打开 Ubisoft 登录窗口。关闭该窗口即可取消。",
+    "ubisoft-connected": "Ubisoft 账户已连接。",
+    "ubisoft-failed": "Ubisoft 登录失败",
+    "ubisoft-timeout": "登录窗口开着的时间过长，已被关闭。",
+    "ubisoft-no-keyring": "没有可保护会话的系统密钥环，因此未保留此次登录。",
+    "ubisoft-disconnected": "Ubisoft 账户已断开。",
+    "ubisoft-importing": "正在导入 Ubisoft 游戏库…",
+    "ubisoft-import-done": "Ubisoft 游戏库已导入：拥有的 {owned} 款游戏中，有 {games} 款有成就。",
+    "ubisoft-import-failed": "Ubisoft 导入失败：{error}",
+    "ubisoft-unreachable": "无法连接到 Ubisoft。请稍后再试。",
+    "ubisoft-refresh-hint": "游戏库扫描也会更新，最多每 6 小时一次",
     "connected": "已连接",
     "account-connected-as": "已连接：{name}",
     "disconnect": "断开连接",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "截图 {number}",
     "game-page-guides": "攻略",
     "game-page-links": "帮助和链接",
-    "game-page-souvenirs": "纪念",
+    "game-page-souvenirs": "捕获",
     "game-page-souvenirs-empty": "这款游戏还没有纪念。解锁成就时拍摄的截图和视频会出现在这里。",
     "game-page-ratings": "评价",
     "game-page-rating-count": "{count} 个评分",

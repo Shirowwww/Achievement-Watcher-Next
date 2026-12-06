@@ -2,6 +2,12 @@
   "achievements": "Conquistas",
   "perfectGame": "Jogos concluídos",
   "completionRate": "Taxa média de conclusão",
+  "profileChips": {
+    "achievements": "Conquistas",
+    "games": "Jogos",
+    "perfectGames": "Jogos concluídos",
+    "percentSign": "%"
+  },
   "emptyList": "Ainda sem jogos",
   "emptyListHint": "O AW Next pode procurar seus jogos e os arquivos de conquistas deles neste PC. Você também pode adicionar uma pasta por conta própria.",
   "emptyListAction": "Abrir configurações de pastas",
@@ -270,7 +276,8 @@
           "ui": "Controle do overlay",
           "uiDescription": "Ativa a navegação no overlay: anel de foco, pesquisa e opções.",
           "move": "Mover e rolar",
-          "moveDescription": "Segure estes botões para mover o overlay com o stick esquerdo e rolar com o direito."
+          "moveDescription": "Segure estes botões para mover o overlay com o stick esquerdo e rolar com o direito.",
+          "none": "Nenhum"
         },
         "priority": {
           "name": "Focar o overlay ao abrir",
@@ -596,6 +603,7 @@
         "verifyFailure": "Não foi possível verificar o pacote de reparo integrado. Nenhum arquivo do jogo foi alterado.",
         "repair": "Reparar jogos Uplay R1/R2 detectados",
         "repairHelp": "Apenas instalações compatíveis detectadas são alteradas. Os arquivos existentes são salvos e o resultado é validado automaticamente.",
+        "autoApplyHelp": "Executa uma vez o reparo seguro do Uplay R1/R2 para um jogo recém-detectado. Desativado por padrão.",
         "noGames": "Nenhum jogo Uplay R1/R2 detectado possui uma pasta de instalação conhecida.",
         "repairConfirm": "Reparar jogos",
         "repairTitle": "Reparar jogos Uplay R1/R2 detectados",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Predefinição usada para notificações de ShadPS4 (PlayStation 4)",
         "presetSameAsMain": "Igual à principal",
         "overlayEmulatorsDesc": "Jogos executados em um emulador podem ter a própria predefinição e o próprio som; os ports recompilados para PC seguem o console deles. “Igual à principal” mantém as configurações acima.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, perfis",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Posição",
         "overlayPositionDesc": "Onde o popup overlay no jogo aparece na tela",
         "overlayScale": "Tamanho",
@@ -1112,7 +1124,7 @@
           "importSan": "Importar tema SAN",
           "importSanSetup": "Importar do SAN neste PC",
           "importMenuFile": "Arquivo de predefinição…",
-          "importMenuSan": "Tema SAN…",
+          "importMenuSan": "Tema do Steam Achievement Notifier…",
           "importMenuSanSetup": "Do SAN neste PC",
           "layer": {
             "none": "Sem personalização",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Adicionar uma pasta de biblioteca",
       "empty": "Nenhuma pasta adicionada ainda.",
+      "emptyHint": "Use “{smartFind}” ou “{add}”.",
       "generateConfigs": "Gerar configurações",
       "generateConfigsHelp": "verificação completa, depois repara os jogos que ainda não têm correção"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC e EA Desktop têm cada um o seu próprio botão em Configurações > Fonte. O EA Desktop só cobre jogos fora das pastas gerenciadas pela EA.",
         "Os jogos da Steam que você possui só contam como instalados quando o registro da Steam confirma.",
         "As conquistas da Steam são lidas das estatísticas que a Steam guarda neste PC, então um perfil privado funciona. Conectar uma conta em Configurações > Contas é opcional: ela acrescenta jogos jogados em outro PC e jogos do Steam Family.",
-        "Configurações > Contas reúne todos os logins: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games e RetroAchievements. Cada biblioteca acompanha a sua conta sozinha, a cada 6 horas e após cada inicialização; Atualizar agora a busca na hora.",
+        "Configurações > Contas reúne todos os logins: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft e RetroAchievements. Cada biblioteca acompanha a sua conta sozinha, a cada 6 horas e após cada inicialização; Atualizar agora a busca na hora.",
         "Um jogo salvo em um lugar incomum: adicione a pasta dele em Configurações > Pastas. Escolha a pasta que contém diretamente os salvamentos, as pastas de AppID ou a configuração do emulador, ou uma pasta de biblioteca com muitos jogos.",
         "RetroAchievements: ative a fonte, depois informe seu nome de usuário e sua chave da Web API em Configurações > Contas. Seus jogos entram sozinhos. As conquistas vêm da sua conta, então mantenha o RetroAchievements ativado no emulador.",
         "No modo Simples, algumas linhas de fontes pouco usadas ficam ocultas enquanto não são usadas. Elas voltam assim que passam a importar, e Avançado sempre lista todas.",
         "Os troféus da PlayStation mostram o grau e a parcela de jogadores que os têm. As taxas vêm da Exophase; conecte uma conta PlayStation em Configurações > Contas para obter os números da própria Sony para os jogos dessa conta.",
         "Com uma conta PlayStation conectada, seus jogos e troféus da PlayStation entram sozinhos, e o campo abaixo da conta adiciona um jogo que você não possui. Um jogo de outra loja que também foi lançado no PlayStation mostra a platina real e, no modo troféus, os graus reais e os grupos de DLC.",
-        "Os jogos adicionados à Steam com LuaTools ou SteamTools mostram as conquistas a partir das estatísticas da própria Steam, qualquer que seja a configuração da Steam acima."
+        "Os jogos adicionados à Steam com LuaTools ou SteamTools mostram as conquistas a partir das estatísticas da própria Steam, qualquer que seja a configuração da Steam acima.",
+        "Ubisoft: conecte sua conta em Configurações > Contas para adicionar os jogos que ela possui, instalados ou não, com suas conquistas, desde que a fonte Ubisoft Connect esteja ativada. O AW Next abre a própria página de login da Ubisoft e nunca vê sua senha."
       ],
       "notifications": [
         "Automático é o padrão: o pop-up no jogo quando o jogo consegue exibi-lo, uma notificação do Windows quando não consegue, nunca os dois.",
@@ -1800,7 +1814,7 @@
         "Configurações > Presets de notificação é um designer feito de controles comuns: escolha um ponto de partida ou pressione Me surpreenda, veja a prévia ao vivo (Cartão, Comparar, Tela) e depois Criar predefinição. Nada é salvo antes disso.",
         "Personalizar uma predefinição incluída altera só algumas coisas (fundo, cor do texto, destaque, borda, brilho, fonte, logotipo) e continua acompanhando a predefinição incluída se ela melhorar.",
         "Editar uma predefinição reabre uma que você criou. Exportar e Importar movem uma predefinição como um arquivo .awpreset, com as imagens, as fontes e o som.",
-        "Importar > Tema SAN… lê um tema do Steam Achievement Notifier (um arquivo .san), e Importar > Do SAN neste PC traz os temas que o SAN já usa. Eles mantêm o visual e os sons do SAN."
+        "Importar > Tema do Steam Achievement Notifier… lê um tema do Steam Achievement Notifier (um arquivo .san), e Importar > Do SAN neste PC traz os temas que o SAN já usa. Eles mantêm o visual e os sons do SAN."
       ],
       "tipsTitle": "Dicas e truques",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "Biblioteca da EA importada: {games} jogos com conquistas, {created} novos, {updated} atualizados.",
     "ea-import-failed": "Falha na importação da EA: {error}",
     "ea-unreachable": "Não foi possível acessar a EA. Tente novamente mais tarde.",
+    "ubisoft-title": "Conta Ubisoft",
+    "ubisoft-desc": "Opcional. Adiciona os jogos da sua conta Ubisoft, instalados neste PC ou não, com suas conquistas. O AW Next abre a própria página de login da Ubisoft e nunca vê sua senha. Sua sessão é armazenada criptografada neste PC.",
+    "ubisoft-btn-hint": "abre a janela de login da Ubisoft",
+    "ubisoft-connect": "Conectar conta Ubisoft",
+    "ubisoft-connecting": "Abrindo a janela de login da Ubisoft. Feche-a para cancelar.",
+    "ubisoft-connected": "Conta Ubisoft conectada.",
+    "ubisoft-failed": "Falha no login da Ubisoft",
+    "ubisoft-timeout": "A janela de login ficou aberta por tempo demais e foi fechada.",
+    "ubisoft-no-keyring": "Nenhum chaveiro do sistema pôde proteger a sessão, então o login não foi mantido.",
+    "ubisoft-disconnected": "Conta Ubisoft desconectada.",
+    "ubisoft-importing": "Importando a biblioteca da Ubisoft…",
+    "ubisoft-import-done": "Biblioteca da Ubisoft importada: {games} jogos com conquistas de {owned} possuídos.",
+    "ubisoft-import-failed": "Falha na importação da Ubisoft: {error}",
+    "ubisoft-unreachable": "Não foi possível acessar a Ubisoft. Tente novamente mais tarde.",
+    "ubisoft-refresh-hint": "também atualizada por uma verificação da biblioteca, no máximo a cada 6 horas",
     "connected": "Conectado",
     "account-connected-as": "Conectado: {name}",
     "disconnect": "Desconectar",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Captura {number}",
     "game-page-guides": "Guias",
     "game-page-links": "Ajuda e links",
-    "game-page-souvenirs": "Recordações",
+    "game-page-souvenirs": "Capturas",
     "game-page-souvenirs-empty": "Ainda não há recordações deste jogo. As capturas e os clipes feitos ao desbloquear uma conquista aparecem aqui.",
     "game-page-ratings": "Avaliações",
     "game-page-rating-count": "{count} avaliações",

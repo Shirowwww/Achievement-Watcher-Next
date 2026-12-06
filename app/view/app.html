@@ -594,7 +594,7 @@
                       </select>
                       <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
                     </div>
-                    <div class="help">Automatically repairs newly detected Uplay R1/R2 games. Disabled by default.</div>
+                    <div class="help">Runs the safe Uplay R1/R2 repair once for a newly detected game. Disabled by default.</div>
                   </li>
                   <li class="hasHelper">
                     <div class="left"><i class="fas fa-file-alt"></i> <span>Diagnostic logging</span></div>
@@ -649,7 +649,7 @@
                         <span id="repair-all-uplay-r2-label">Repair games</span>
                       </button>
                     </div>
-                    <div id="repair-all-uplay-r2-help" class="help">Only compatible detected installations are changed. Existing files are backed up and the result is validated automatically.</div>
+                    <div id="repair-all-uplay-r2-help" class="help" hidden></div>
                   </li>
                   <li class="uplay-r2-result-row">
                     <div id="uplay-r2-settings-result" class="diag-line" role="status" aria-live="polite"></div>
@@ -1942,6 +1942,40 @@
                 </div>
               </div>
 
+              <!-- Ubisoft account: the games it owns, installed here or not, with their achievements. -->
+              <div id="ubisoft-connect" class="settings-card">
+                <div class="emulator-login-heading">
+                  <div class="title"><i class="brand-icon brand-ubisoft" aria-hidden="true"></i> <span id="ubisoft-connect-title">Ubisoft account</span></div>
+                  <span class="emulator-warning is-success" id="ubisoft-connect-badge" style="display:none"><i class="fas fa-check-circle"></i> <span id="ubisoft-connect-badge-label">Connected</span></span>
+                </div>
+                <p id="ubisoft-connect-desc">
+                  Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. AW Next opens
+                  Ubisoft's own sign-in page and never sees your password. Your session is stored encrypted on this PC.
+                </p>
+                <div class="emulator-login-actions">
+                  <button type="button" id="ubisoft-connect-btn" class="btn">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-in-alt"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="ubisoft-connect-btn-label">Connect Ubisoft account</strong>
+                      <small id="ubisoft-connect-btn-hint">opens the Ubisoft sign-in window</small>
+                    </span>
+                    <i class="fas fa-chevron-right emulator-test-arrow"></i>
+                  </button>
+                  <button type="button" id="ubisoft-import-btn" class="btn" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-download"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="ubisoft-import-btn-label">Refresh now</strong>
+                      <small id="ubisoft-import-btn-hint">also updated by a library scan, at most every 6 hours</small>
+                    </span>
+                  </button>
+                  <button type="button" id="ubisoft-disconnect-btn" class="btn secondary is-disconnect" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="emulator-test-copy"><strong id="ubisoft-disconnect-btn-label">Disconnect</strong></span>
+                  </button>
+                  <span id="ubisoft-connect-status" aria-live="polite"></span>
+                </div>
+              </div>
+
             </section>
 
             <section class="content" data-view="folder">
@@ -2615,7 +2649,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fas fa-microchip"></i> <span id="lbl-overlayPresetXenia">Xbox 360: Xenia, recomp, profiles</span></div>
+                      <div class="left"><i class="fas fa-microchip"></i> <span id="lbl-overlayPresetXenia"></span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -2635,7 +2669,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetRpcs3">PlayStation 3: RPCS3, recomp</span></div>
+                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetRpcs3"></span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -2655,7 +2689,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetShadps4">PlayStation 4: shadPS4, recomp</span></div>
+                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetShadps4"></span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -2675,7 +2709,7 @@
                     </li>
 
                     <li class="emu-notify-row">
-                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetKytyps5">PlayStation 5: Kyty, recomp</span></div>
+                      <div class="left"><i class="fab fa-playstation"></i> <span id="lbl-overlayPresetKytyps5"></span></div>
                       <div class="emu-picks">
                         <div class="emu-pick emu-pick-preset">
                           <div class="right">
@@ -2944,7 +2978,7 @@
                   <!-- The OBS browser source: the same popup, drawn on a stream. Its own card
                        rather than under Transport, which Simple mode hides entirely. -->
                   <li class="hasHelper" id="obs-source-row">
-                    <div class="left"><i class="fas fa-video"></i> <span id="lbl-obsSource"></span></div>
+                    <div class="left"><i class="fas fa-broadcast-tower"></i> <span id="lbl-obsSource"></span></div>
                     <div class="right action-right obs-source-actions">
                       <button type="button" id="btn-copy-obs-url" class="inline-action-btn">
                         <i class="fas fa-copy" aria-hidden="true"></i> <span id="lbl-obsSourceCopy"></span>
@@ -4829,9 +4863,9 @@
                   <div class="right controller-binding">
                     <select autocomplete="off" class="dropdown controller-binding-button binding-first" id="option_controllerToggle1"></select>
                     <span class="controller-binding-plus">+</span>
-                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerToggle2" data-none="-"></select>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerToggle2" data-none="None"></select>
                     <span class="controller-binding-plus">+</span>
-                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerToggle3" data-none="-"></select>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerToggle3" data-none="None"></select>
                   </div>
                   <div class="help" id="controller-toggle-binding-help">Buttons pressed together to open or close the in-game overlay.</div>
                 </li>
@@ -4840,9 +4874,9 @@
                   <div class="right controller-binding">
                     <select autocomplete="off" class="dropdown controller-binding-button binding-first" id="option_controllerUi1"></select>
                     <span class="controller-binding-plus">+</span>
-                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerUi2" data-none="-"></select>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerUi2" data-none="None"></select>
                     <span class="controller-binding-plus">+</span>
-                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerUi3" data-none="-"></select>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerUi3" data-none="None"></select>
                   </div>
                   <div class="help" id="controller-ui-binding-help">Toggles in-overlay navigation: focus ring, search and options.</div>
                 </li>
@@ -4851,9 +4885,9 @@
                   <div class="right controller-binding">
                     <select autocomplete="off" class="dropdown controller-binding-button binding-first" id="option_controllerMove1"></select>
                     <span class="controller-binding-plus">+</span>
-                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerMove2" data-none="-"></select>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerMove2" data-none="None"></select>
                     <span class="controller-binding-plus">+</span>
-                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerMove3" data-none="-"></select>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerMove3" data-none="None"></select>
                   </div>
                   <div class="help" id="controller-move-binding-help">Hold these buttons to move the overlay with the left stick and scroll with the right stick.</div>
                 </li>

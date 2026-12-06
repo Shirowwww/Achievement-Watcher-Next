@@ -2,6 +2,12 @@
   "achievements": "Pencapaian",
   "perfectGame": "Game Sempurna",
   "completionRate": "Rata-rata Penyelesaian Game",
+  "profileChips": {
+    "achievements": "Pencapaian",
+    "games": "Game",
+    "perfectGames": "Game Sempurna",
+    "percentSign": "%"
+  },
   "emptyList": "Belum ada game",
   "emptyListHint": "AW Next dapat mencari game Anda beserta file pencapaiannya di PC ini. Anda juga dapat menambahkan folder sendiri.",
   "emptyListAction": "Buka pengaturan folder",
@@ -270,7 +276,8 @@
           "ui": "Kendali overlay",
           "uiDescription": "Mengalihkan navigasi di dalam overlay: cincin fokus, pencarian, dan opsi.",
           "move": "Pindah & gulir",
-          "moveDescription": "Tahan tombol ini untuk memindahkan overlay dengan stik kiri dan menggulir dengan stik kanan."
+          "moveDescription": "Tahan tombol ini untuk memindahkan overlay dengan stik kiri dan menggulir dengan stik kanan.",
+          "none": "Tidak ada"
         },
         "priority": {
           "name": "Fokuskan overlay saat terbuka",
@@ -596,6 +603,7 @@
         "verifyFailure": "Paket perbaikan bawaan tidak dapat diverifikasi. Tidak ada file game yang diubah.",
         "repair": "Perbaiki game Uplay R1/R2 yang terdeteksi",
         "repairHelp": "Hanya pemasangan terdeteksi yang kompatibel yang diubah. File yang ada dicadangkan dan hasilnya divalidasi otomatis.",
+        "autoApplyHelp": "Menjalankan perbaikan aman Uplay R1/R2 sekali untuk game yang baru terdeteksi. Nonaktif secara bawaan.",
         "noGames": "Tidak ada game Uplay R1/R2 terdeteksi yang folder pemasangannya diketahui.",
         "repairConfirm": "Perbaiki game",
         "repairTitle": "Perbaiki game Uplay R1/R2 yang terdeteksi",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Preset yang dipakai untuk notifikasi ShadPS4 (PlayStation 4)",
         "presetSameAsMain": "Sama seperti utama",
         "overlayEmulatorsDesc": "Game yang berjalan di emulator bisa punya preset dan suara sendiri; port PC hasil kompilasi ulang mengikuti konsolnya. “Sama seperti utama” mempertahankan pengaturan di atas.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, profil",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Posisi",
         "overlayPositionDesc": "Tempat pop-up overlay dalam game muncul di layar",
         "overlayScale": "Skala",
@@ -1112,7 +1124,7 @@
           "importSan": "Impor tema SAN",
           "importSanSetup": "Impor dari SAN di PC ini",
           "importMenuFile": "File preset…",
-          "importMenuSan": "Tema SAN…",
+          "importMenuSan": "Tema Steam Achievement Notifier…",
           "importMenuSanSetup": "Dari SAN di PC ini",
           "layer": {
             "none": "Tidak dikustomisasi",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Tambah Folder Perpustakaan",
       "empty": "Belum ada folder yang ditambahkan.",
+      "emptyHint": "Gunakan “{smartFind}” atau “{add}”.",
       "generateConfigs": "Buat konfigurasi",
       "generateConfigsHelp": "pindai penuh, lalu perbaiki game yang belum punya perbaikan"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC, dan EA Desktop masing-masing punya sakelar sendiri di Pengaturan > Sumber. EA Desktop hanya mencakup game di luar folder yang dikelola EA.",
         "Game Steam yang dimiliki dianggap terpasang hanya jika registri Steam memastikannya.",
         "Pencapaian Steam dibaca dari statistik yang disimpan Steam di PC ini, sehingga profil privat tetap berfungsi. Menghubungkan akun di Pengaturan > Akun bersifat opsional: ia menambahkan game yang dimainkan di PC lain dan game Steam Family.",
-        "Pengaturan > Akun mengumpulkan semua login: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, dan RetroAchievements. Setiap pustaka mengikuti akunnya sendiri, setiap 6 jam dan setelah setiap peluncuran; Segarkan sekarang mengambilnya seketika.",
+        "Pengaturan > Akun mengumpulkan semua login: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft, dan RetroAchievements. Setiap pustaka mengikuti akunnya sendiri, setiap 6 jam dan setelah setiap peluncuran; Segarkan sekarang mengambilnya seketika.",
         "Game yang disimpan di lokasi tidak biasa: tambahkan foldernya di Pengaturan > Folder. Pilih folder yang langsung berisi save, folder AppID, atau konfigurasi emulator, atau folder pustaka yang berisi banyak game.",
         "RetroAchievements: aktifkan sumbernya, lalu masukkan nama pengguna dan kunci Web API Anda di Pengaturan > Akun. Game Anda masuk dengan sendirinya. Pencapaian berasal dari akun Anda, jadi biarkan RetroAchievements tetap aktif di emulator.",
         "Dalam mode Sederhana, beberapa baris sumber yang jarang dipakai tetap tersembunyi selama tidak digunakan. Baris itu muncul kembali begitu diperlukan, dan Lanjutan selalu menampilkan semuanya.",
         "Piala PlayStation menampilkan tingkatnya dan persentase pemain yang memilikinya. Persentase berasal dari Exophase; hubungkan akun PlayStation di Pengaturan > Akun untuk mendapatkan angka resmi dari Sony untuk game di akun tersebut.",
         "Dengan akun PlayStation terhubung, game dan piala PlayStation Anda masuk dengan sendirinya, dan kolom di bawah akun menambahkan game yang tidak Anda miliki. Game dari toko lain yang juga rilis di PlayStation menampilkan platinum aslinya, dan dalam mode piala menampilkan tingkat serta grup DLC aslinya.",
-        "Game yang ditambahkan ke Steam dengan LuaTools atau SteamTools menampilkan pencapaiannya dari statistik Steam sendiri, apa pun pengaturan Steam di atas."
+        "Game yang ditambahkan ke Steam dengan LuaTools atau SteamTools menampilkan pencapaiannya dari statistik Steam sendiri, apa pun pengaturan Steam di atas.",
+        "Ubisoft: hubungkan akun Anda di Pengaturan > Akun untuk menambahkan game yang dimilikinya, terpasang atau tidak, beserta pencapaiannya, selama sumber Ubisoft Connect aktif. AW Next membuka halaman masuk milik Ubisoft sendiri dan tidak pernah melihat kata sandi Anda."
       ],
       "notifications": [
         "Otomatis adalah bawaan: popup dalam game saat game bisa menampilkannya, notifikasi Windows saat tidak bisa, tidak pernah keduanya.",
@@ -1800,7 +1814,7 @@
         "Pengaturan > Preset notifikasi adalah desainer yang dibuat dari kontrol biasa: pilih titik awal atau tekan Kejutkan saya, lihat pratinjau langsung (Kartu, Bandingkan, Layar), lalu Buat preset. Tidak ada yang disimpan sebelum itu.",
         "Kustomisasi preset bawaan hanya mengubah beberapa hal (latar, warna teks, aksen, bingkai, pendar, fon, logo) dan terus mengikuti preset bawaan jika preset itu diperbarui.",
         "Edit sebuah preset membuka kembali preset yang Anda desain. Ekspor dan Impor memindahkan preset sebagai satu file .awpreset, lengkap dengan gambar, fon, dan suaranya.",
-        "Impor > Tema SAN… membaca tema Steam Achievement Notifier (file .san), dan Impor > Dari SAN di PC ini membawa masuk tema yang sudah dipakai SAN. Tema itu mempertahankan tampilan dan suara SAN-nya."
+        "Impor > Tema Steam Achievement Notifier… membaca tema Steam Achievement Notifier (file .san), dan Impor > Dari SAN di PC ini membawa masuk tema yang sudah dipakai SAN. Tema itu mempertahankan tampilan dan suara SAN-nya."
       ],
       "tipsTitle": "Tips & trik",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "Pustaka EA diimpor: {games} game dengan pencapaian, {created} baru, {updated} diperbarui.",
     "ea-import-failed": "Impor EA gagal: {error}",
     "ea-unreachable": "EA tidak dapat dihubungi. Coba lagi nanti.",
+    "ubisoft-title": "Akun Ubisoft",
+    "ubisoft-desc": "Opsional. Menambahkan game yang dimiliki akun Ubisoft Anda, baik terpasang di PC ini maupun tidak, beserta pencapaiannya. AW Next membuka halaman masuk milik Ubisoft sendiri dan tidak pernah melihat kata sandi Anda. Sesi Anda disimpan terenkripsi di PC ini.",
+    "ubisoft-btn-hint": "membuka jendela masuk Ubisoft",
+    "ubisoft-connect": "Hubungkan akun Ubisoft",
+    "ubisoft-connecting": "Membuka jendela masuk Ubisoft. Tutup untuk membatalkan.",
+    "ubisoft-connected": "Akun Ubisoft terhubung.",
+    "ubisoft-failed": "Masuk ke Ubisoft gagal",
+    "ubisoft-timeout": "Jendela masuk terbuka terlalu lama dan ditutup.",
+    "ubisoft-no-keyring": "Tidak ada keyring sistem yang dapat melindungi sesi, sehingga sesi masuk tidak disimpan.",
+    "ubisoft-disconnected": "Akun Ubisoft diputus.",
+    "ubisoft-importing": "Mengimpor pustaka Ubisoft…",
+    "ubisoft-import-done": "Pustaka Ubisoft diimpor: {games} game dengan pencapaian dari {owned} yang dimiliki.",
+    "ubisoft-import-failed": "Impor Ubisoft gagal: {error}",
+    "ubisoft-unreachable": "Ubisoft tidak dapat dihubungi. Coba lagi nanti.",
+    "ubisoft-refresh-hint": "juga diperbarui oleh pemindaian pustaka, paling sering setiap 6 jam",
     "connected": "Terhubung",
     "account-connected-as": "Terhubung: {name}",
     "disconnect": "Putuskan",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Tangkapan layar {number}",
     "game-page-guides": "Panduan",
     "game-page-links": "Bantuan dan tautan",
-    "game-page-souvenirs": "Suvenir",
+    "game-page-souvenirs": "Tangkapan",
     "game-page-souvenirs-empty": "Belum ada suvenir dari game ini. Tangkapan layar dan klip yang diambil saat pencapaian terbuka akan muncul di sini.",
     "game-page-ratings": "Penilaian",
     "game-page-rating-count": "{count} penilaian",

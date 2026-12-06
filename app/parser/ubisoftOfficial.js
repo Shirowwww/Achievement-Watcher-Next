@@ -26,6 +26,7 @@ const {
 } = require('./ubisoftFiles.js');
 const { officialAppId } = require('../util/platformId.js');
 const uplayCatalogue = require('./uplayCatalogue.js');
+const ubisoftAccount = require('./ubisoftAccount.js');
 const { createNetworkCircuit, isSteamTransportFailure } = require('../util/networkCircuit.js');
 const ubisoftRegistry = require('../util/ubisoftRegistry.js');
 const { ubisoftIconDir } = require('../util/dataLayout.js');
@@ -780,15 +781,65 @@ module.exports.scan = (options = {}) => {
     }
     byProduct.set(install.id, buildScanEntry(install.id, archive, null, install));
   }
+  addAccountGames(byProduct, options);
   return Array.from(byProduct.values());
 };
 
-module.exports.getGameData = async (appid, lang) => {
-  const data = appid.data || {};
-  const schema = collectSchemaData(data.archivePath);
-  if (!schema.ids.length) throw `Empty Ubisoft achievements archive for ${appid.appid}`;
+/*
+  The signed-in Ubisoft account's games (parser/ubisoftAccount.js), read from the cache the main
+  process keeps: a product already found here stays one tile and only gains the account's unlocks
+  (getAchievements), the others are added with the account's list. The scan never waits on the network.
+*/
+function addAccountGames(byProduct, options = {}) {
+  if (options.account === false || !cacheRoot) return;
+  ipcInvoke('ubisoft:account-refresh');
+  const library = ubisoftAccount.readLibrary(cacheRoot);
+  if (!library) return;
+  const archiveOptions = options.achievementsRoot ? { achievementsRoot: options.achievementsRoot } : {};
+  let added = 0;
+  for (const game of library.games) {
+    if (byProduct.has(game.productId)) continue;
+    let archive = null;
+    try {
+      archive = resolveAchievementsArchive(game.productId, archiveOptions);
+    } catch {
+      archive = null;
+    }
+    missingArchiveIds.delete(game.productId);
+    byProduct.set(game.productId, buildAccountEntry(game, archive));
+    added += 1;
+  }
+  if (added) debug.log(`[ubisoft] ${added} game(s) added from the Ubisoft account`);
+}
 
-  // extract icons once - the renderer displays local paths directly (no network)
+function buildAccountEntry(game, archive) {
+  const id = game.productId;
+  const gameDir = ubisoftInstallDir(id);
+  return {
+    appid: officialAppId('ubisoftOfficial', id),
+    source: 'Ubisoft Connect',
+    data: {
+      type: 'ubisoftOfficial',
+      uplayId: id,
+      gameDir: gameDir && fs.existsSync(gameDir) ? gameDir : null,
+      trustedInstalled: isUbisoftProductInstalled(id),
+      // The account cache stands in for the save folder: its file moves when the import changes it.
+      path: ubisoftAccount.libraryDir(cacheRoot),
+      spoolFilePath: null,
+      userId: null,
+      archivePath: archive ? archive.archivePath : null,
+      spec: (archive && archive.spec) || '',
+      configBlock: (archive && archive.metadata) || null,
+      storefronts: (archive && archive.metadata?.storefronts) || [],
+      title: (archive && archive.title) || game.name || '',
+      account: true,
+    },
+  };
+}
+
+// The achievement list from the cached archive, its icons extracted once (the renderer shows local paths).
+function archiveSchema(appid, lang) {
+  const schema = collectSchemaData(appid.data.archivePath);
   const imgDir = ubisoftIconDir(cacheRoot || '', appid.appid);
   fs.mkdirSync(imgDir, { recursive: true });
   const iconPathFor = (id) => {
@@ -803,21 +854,38 @@ module.exports.getGameData = async (appid, lang) => {
     }
     return iconPath;
   };
-
   const language = String(lang || 'english').toLowerCase();
-  const pickText = (id, field) => pickLocalizedText(schema, language, id, field);
-
-  const list = schema.ids.map((id) => {
+  return schema.ids.map((id) => {
     const iconPath = iconPathFor(id);
     return {
       name: id,
       hidden: 0, // the archive carries no hidden flag; Ubisoft Connect shows all achievements
-      displayName: pickText(id, 'displayName') || `Achievement ${id}`,
-      description: pickText(id, 'description'),
+      displayName: pickLocalizedText(schema, language, id, 'displayName') || `Achievement ${id}`,
+      description: pickLocalizedText(schema, language, id, 'description'),
       icon: iconPath,
       icongray: iconPath,
     };
   });
+}
+
+// The achievement list from the account when this PC holds no archive for the product.
+function accountSchema(uplayId) {
+  const game = ubisoftAccount.gameOf(ubisoftAccount.readLibrary(cacheRoot || ''), uplayId);
+  if (!game) return [];
+  return game.achievements.map((a) => ({
+    name: a.id,
+    hidden: 0,
+    displayName: a.title || `Achievement ${a.id}`,
+    description: a.description,
+    icon: a.icon,
+    icongray: a.icon,
+  }));
+}
+
+module.exports.getGameData = async (appid, lang) => {
+  const data = appid.data || {};
+  const list = data.archivePath || !data.account ? archiveSchema(appid, lang) : accountSchema(data.uplayId);
+  if (!list.length) throw `Empty Ubisoft achievements list for ${appid.appid}`;
 
   // Resolve the real identity generically (configurations name → Steam catalog → name lookup) so a
   // Steam-launched Ubisoft title never shows up as "Steam"/"Ubisoft <id>" and future titles get
@@ -900,7 +968,11 @@ module.exports.getGameData = async (appid, lang) => {
 
   // rarity: Steam global % bridged onto the numeric ids, cached under the (namespaced) appid so the
   // detail view reads it back by game.appid without colliding with a same-numbered Steam game.
-  await seedRarityFromSteam(appid.appid, steamAppId, schema.ids);
+  await seedRarityFromSteam(
+    appid.appid,
+    steamAppId,
+    list.map((a) => a.name)
+  );
 
   // A configurations entry can still resolve to a launcher name even after the scan-side filter
   // (e.g. a stale user-data copy of the index). Never surface "Steam"/"Ubisoft Connect" as a title.
@@ -918,10 +990,12 @@ module.exports.getGameData = async (appid, lang) => {
   };
 };
 
+// The local spool wins for every achievement it holds (it is written the moment one unlocks); the
+// account adds the ones earned on another PC or before this install.
 module.exports.getAchievements = (appid) => {
-  if (!appid.data.spoolFilePath) return {};
-  const spool = readUbisoftSpoolFile(appid.data.spoolFilePath);
-  return buildUbisoftOfficialSnapshot(spool.records);
+  const local = appid.data.spoolFilePath ? buildUbisoftOfficialSnapshot(readUbisoftSpoolFile(appid.data.spoolFilePath).records) : {};
+  const fromAccount = appid.data.uplayId && cacheRoot ? ubisoftAccount.unlocksFor(ubisoftAccount.readLibrary(cacheRoot), appid.data.uplayId) : {};
+  return { ...fromAccount, ...local };
 };
 
 // True when the copy Ubisoft Connect launches was bought on Steam: the "official Steam games" filter

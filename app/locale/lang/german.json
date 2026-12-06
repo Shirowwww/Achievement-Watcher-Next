@@ -2,6 +2,12 @@
   "achievements": "Erfolge",
   "perfectGame": "Abgeschlossene Spiele",
   "completionRate": "Durchschn. Abschlussrate",
+  "profileChips": {
+    "achievements": "Erfolge",
+    "games": "Spiele",
+    "perfectGames": "Abgeschlossene Spiele",
+    "percentSign": "%"
+  },
   "emptyList": "Noch keine Spiele",
   "emptyListHint": "AW Next kann auf diesem PC nach deinen Spielen und ihren Erfolgsdateien suchen. Du kannst auch selbst einen Ordner hinzufügen.",
   "emptyListAction": "Ordnereinstellungen öffnen",
@@ -270,7 +276,8 @@
           "ui": "Overlay-Steuerung",
           "uiDescription": "Schaltet die Navigation im Overlay um: Fokusring, Suche und Optionen.",
           "move": "Bewegen & scrollen",
-          "moveDescription": "Halte diese Tasten gedrückt, um das Overlay mit dem linken Stick zu bewegen und mit dem rechten Stick zu scrollen."
+          "moveDescription": "Halte diese Tasten gedrückt, um das Overlay mit dem linken Stick zu bewegen und mit dem rechten Stick zu scrollen.",
+          "none": "Keine"
         },
         "priority": {
           "name": "Overlay beim Öffnen fokussieren",
@@ -596,6 +603,7 @@
         "verifyFailure": "Das integrierte Reparaturpaket konnte nicht geprüft werden. Es wurden keine Spieldateien geändert.",
         "repair": "Erkannte Uplay-R1/R2-Spiele reparieren",
         "repairHelp": "Nur erkannte kompatible Installationen werden geändert. Vorhandene Dateien werden gesichert und das Ergebnis automatisch geprüft.",
+        "autoApplyHelp": "Führt einmal die sichere Uplay-R1/R2-Reparatur für ein neu erkanntes Spiel aus. Standardmäßig deaktiviert.",
         "noGames": "Kein erkanntes Uplay-R1/R2-Spiel hat einen bekannten Installationsordner.",
         "repairConfirm": "Spiele reparieren",
         "repairTitle": "Erkannte Uplay-R1/R2-Spiele reparieren",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Preset für ShadPS4-Benachrichtigungen (PlayStation 4)",
         "presetSameAsMain": "Wie Haupt-Preset",
         "overlayEmulatorsDesc": "In einem Emulator gestartete Spiele können eine eigene Vorlage und einen eigenen Ton haben; neu kompilierte PC-Ports folgen ihrer Konsole. „Wie Haupt-Preset“ behält die obigen Einstellungen.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, Profile",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Position",
         "overlayPositionDesc": "Wo das In-Game-Overlay-Popup auf dem Bildschirm erscheint",
         "overlayScale": "Größe",
@@ -1112,7 +1124,7 @@
           "importSan": "SAN-Theme importieren",
           "importSanSetup": "Von SAN auf diesem PC importieren",
           "importMenuFile": "Vorlagendatei…",
-          "importMenuSan": "SAN-Theme…",
+          "importMenuSan": "Steam-Achievement-Notifier-Theme…",
           "importMenuSanSetup": "Von SAN auf diesem PC",
           "layer": {
             "none": "Keine Anpassung",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Bibliotheksordner hinzufügen",
       "empty": "Noch keine Ordner hinzugefügt.",
+      "emptyHint": "Nutze „{smartFind}“ oder „{add}“.",
       "generateConfigs": "Konfigurationen generieren",
       "generateConfigsHelp": "vollständiger Scan, danach werden Spiele repariert, die noch keinen Fix haben"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC und EA Desktop haben unter Einstellungen > Quelle jeweils einen eigenen Schalter. EA Desktop deckt nur Spiele außerhalb der von EA verwalteten Ordner ab.",
         "Eigene Steam-Spiele gelten nur dann als installiert, wenn die Steam-Registrierung dies bestätigt.",
         "Steam-Freischaltungen werden aus den Statistiken gelesen, die Steam auf diesem PC speichert, daher funktioniert auch ein privates Profil. Ein Konto unter Einstellungen > Konten zu verbinden ist optional: Es ergänzt auf einem anderen PC gespielte Spiele und Steam-Family-Spiele.",
-        "Einstellungen > Konten bündelt alle Anmeldungen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games und RetroAchievements. Jede Bibliothek folgt ihrem Konto von selbst, alle 6 Stunden und nach jedem Start; Jetzt aktualisieren holt sie sofort.",
+        "Einstellungen > Konten bündelt alle Anmeldungen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft und RetroAchievements. Jede Bibliothek folgt ihrem Konto von selbst, alle 6 Stunden und nach jedem Start; Jetzt aktualisieren holt sie sofort.",
         "Ein Spiel liegt an einem ungewöhnlichen Ort? Füge seinen Ordner unter Einstellungen > Ordner hinzu. Wähle den Ordner, der direkt die Spielstände, die AppID-Ordner oder die Emulator-Konfiguration enthält, oder einen Bibliotheksordner mit vielen Spielen.",
         "RetroAchievements: Schalte die Quelle ein, gib dann unter Einstellungen > Konten deinen Benutzernamen und Web-API-Schlüssel ein. Deine Spiele kommen von selbst. Die Freischaltungen kommen von deinem Konto, lass also RetroAchievements im Emulator eingeschaltet.",
         "Im Modus Einfach bleiben einige selten genutzte Quellenzeilen ausgeblendet, solange sie ungenutzt sind. Sie kehren zurück, sobald sie relevant werden, und Erweitert zeigt immer alle.",
         "PlayStation-Trophäen zeigen ihren Grad und den Anteil der Spieler, die sie haben. Die Quoten stammen von Exophase; verbinde unter Einstellungen > Konten ein PlayStation-Konto, um Sonys eigene Zahlen für die Spiele dieses Kontos zu erhalten.",
         "Mit verbundenem PlayStation-Konto kommen deine PlayStation-Spiele und -Trophäen von selbst, und das Feld unter dem Konto fügt ein Spiel hinzu, das du nicht besitzt. Ein Spiel aus einem anderen Shop, das auch für PlayStation erschienen ist, zeigt sein echtes Platin und im Trophäenmodus seine echten Grade und DLC-Gruppen.",
-        "Spiele, die mit LuaTools oder SteamTools zu Steam hinzugefügt wurden, zeigen ihre Erfolge aus den eigenen Statistiken von Steam, unabhängig von der Steam-Einstellung oben."
+        "Spiele, die mit LuaTools oder SteamTools zu Steam hinzugefügt wurden, zeigen ihre Erfolge aus den eigenen Statistiken von Steam, unabhängig von der Steam-Einstellung oben.",
+        "Ubisoft: Verbinde dein Konto unter Einstellungen > Konten, um die Spiele hinzuzufügen, die es besitzt, installiert oder nicht, samt ihren Erfolgen, solange die Quelle Ubisoft Connect eingeschaltet ist. AW Next öffnet die eigene Anmeldeseite von Ubisoft und sieht dein Passwort nie."
       ],
       "notifications": [
         "Automatisch ist die Voreinstellung: das Pop-up im Spiel, wenn das Spiel es zeigen kann, sonst eine Windows-Benachrichtigung, nie beides.",
@@ -1800,7 +1814,7 @@
         "Einstellungen > Benachrichtigungs-Presets ist ein Designer aus gewöhnlichen Bedienelementen: Wähle einen Ausgangspunkt oder drücke Überrasch mich, sieh dir die Live-Vorschau an (Karte, Vergleich, Bildschirm) und klicke dann auf Vorlage erstellen. Vorher wird nichts gespeichert.",
         "Mitgelieferte Vorlage anpassen ändert nur wenige Dinge (Hintergrund, Textfarbe, Akzent, Rahmen, Leuchten, Schriftart, Logo) und folgt weiter der mitgelieferten Vorlage, wenn diese verbessert wird.",
         "Vorlage bearbeiten öffnet eine selbst gestaltete erneut. Exportieren und Importieren verschieben eine Vorlage als eine .awpreset-Datei, mit ihren Bildern, Schriftarten und Tönen.",
-        "Importieren > SAN-Theme… liest ein Steam-Achievement-Notifier-Theme (eine .san-Datei), und Importieren > Von SAN auf diesem PC übernimmt die Themes, die SAN bereits verwendet. Sie behalten ihr SAN-Aussehen und ihre Töne."
+        "Importieren > Steam-Achievement-Notifier-Theme… liest ein Steam-Achievement-Notifier-Theme (eine .san-Datei), und Importieren > Von SAN auf diesem PC übernimmt die Themes, die SAN bereits verwendet. Sie behalten ihr SAN-Aussehen und ihre Töne."
       ],
       "tipsTitle": "Tipps & Tricks",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA-Bibliothek importiert: {games} Spiele mit Erfolgen, {created} neu, {updated} aktualisiert.",
     "ea-import-failed": "Der EA-Import ist fehlgeschlagen: {error}",
     "ea-unreachable": "EA ist nicht erreichbar. Versuche es später erneut.",
+    "ubisoft-title": "Ubisoft-Konto",
+    "ubisoft-desc": "Optional. Fügt die Spiele hinzu, die dein Ubisoft-Konto besitzt, ob auf diesem PC installiert oder nicht, samt ihren Erfolgen. AW Next öffnet die eigene Anmeldeseite von Ubisoft und sieht dein Passwort nie. Deine Sitzung wird auf diesem PC verschlüsselt gespeichert.",
+    "ubisoft-btn-hint": "öffnet das Ubisoft-Anmeldefenster",
+    "ubisoft-connect": "Ubisoft-Konto verbinden",
+    "ubisoft-connecting": "Das Ubisoft-Anmeldefenster wird geöffnet. Schließe es, um abzubrechen.",
+    "ubisoft-connected": "Ubisoft-Konto verbunden.",
+    "ubisoft-failed": "Ubisoft-Anmeldung fehlgeschlagen",
+    "ubisoft-timeout": "Das Anmeldefenster war zu lange geöffnet und wurde geschlossen.",
+    "ubisoft-no-keyring": "Kein Schlüsselbund des Systems konnte die Sitzung schützen, daher wurde die Anmeldung nicht gespeichert.",
+    "ubisoft-disconnected": "Ubisoft-Konto getrennt.",
+    "ubisoft-importing": "Ubisoft-Bibliothek wird importiert…",
+    "ubisoft-import-done": "Ubisoft-Bibliothek importiert: {games} von {owned} Spielen im Besitz haben Erfolge.",
+    "ubisoft-import-failed": "Der Ubisoft-Import ist fehlgeschlagen: {error}",
+    "ubisoft-unreachable": "Ubisoft ist nicht erreichbar. Versuche es später erneut.",
+    "ubisoft-refresh-hint": "wird auch von einem Bibliotheksscan aktualisiert, höchstens alle 6 Stunden",
     "connected": "Verbunden",
     "account-connected-as": "Verbunden: {name}",
     "disconnect": "Trennen",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Screenshot {number}",
     "game-page-guides": "Guides",
     "game-page-links": "Hilfe und Links",
-    "game-page-souvenirs": "Souvenirs",
+    "game-page-souvenirs": "Aufnahmen",
     "game-page-souvenirs-empty": "Noch keine Souvenirs von diesem Spiel. Die Screenshots und Videoclips, die beim Freischalten eines Erfolgs entstehen, landen hier.",
     "game-page-ratings": "Bewertungen",
     "game-page-rating-count": "{count} Bewertungen",

@@ -238,6 +238,14 @@ function createEditorHelp({ root, label }) {
   }
 
   helpButton.addEventListener('click', toggleSheet);
+  // A click anywhere else closes the sheet, so it never stays open under the Import menu.
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (sheet && !sheet.contains(event.target) && !helpButton.contains(event.target)) closeSheet();
+    },
+    true
+  );
 
   return {
     toggle: toggleSheet,

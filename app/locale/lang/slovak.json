@@ -2,6 +2,12 @@
   "achievements": "Úspechy",
   "perfectGame": "Dokončené hry",
   "completionRate": "Priem. miera dokončenia",
+  "profileChips": {
+    "achievements": "Úspechy",
+    "games": "Hry",
+    "perfectGames": "Dokončené hry",
+    "percentSign": "%"
+  },
   "emptyList": "Zatiaľ žiadne hry",
   "emptyListHint": "AW Next dokáže na tomto počítači vyhľadať vaše hry a ich súbory úspechov. Priečinok môžete pridať aj sami.",
   "emptyListAction": "Otvoriť nastavenia priečinkov",
@@ -270,7 +276,8 @@
           "ui": "Ovládanie rozhrania",
           "uiDescription": "Prepína navigáciu v overlayi: fokusový kruh, vyhľadávanie a možnosti.",
           "move": "Pohyb a rolovanie",
-          "moveDescription": "Podrž tieto tlačidlá na pohyb overlayu ľavou páčkou a rolovanie pravou páčkou."
+          "moveDescription": "Podrž tieto tlačidlá na pohyb overlayu ľavou páčkou a rolovanie pravou páčkou.",
+          "none": "Žiadne"
         },
         "priority": {
           "name": "Zaostriť overlay pri otvorení",
@@ -596,6 +603,7 @@
         "verifyFailure": "Integrovaný opravný balík sa nepodarilo overiť. Žiadne herné súbory neboli zmenené.",
         "repair": "Opraviť zistené hry Uplay R1/R2",
         "repairHelp": "Zmenia sa len zistené kompatibilné inštalácie. Existujúce súbory sa zálohujú a výsledok sa automaticky overí.",
+        "autoApplyHelp": "Jednorazovo spustí bezpečnú opravu Uplay R1/R2 pre novo zistenú hru. V predvolenom nastavení vypnuté.",
         "noGames": "Žiadna zistená hra Uplay R1/R2 nemá známu inštalačnú zložku.",
         "repairConfirm": "Opraviť hry",
         "repairTitle": "Opraviť zistené hry Uplay R1/R2",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "Predvoľba použitá pre oznámenia ShadPS4 (PlayStation 4)",
         "presetSameAsMain": "Rovnaké ako hlavné",
         "overlayEmulatorsDesc": "Hry spustené v emulátore môžu mať vlastnú predvoľbu a vlastný zvuk; prekompilované porty pre PC nasledujú svoju konzolu. „Rovnaké ako hlavné“ ponecháva nastavenia vyššie.",
+        "emuRowXbox360": "Xbox 360: Xenia, recomp, profily",
+        "emuRowPs3": "PlayStation 3: RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4: shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5: Kyty, recomp",
         "overlayPosition": "Pozícia",
         "overlayPositionDesc": "Kde sa na obrazovke zobrazí vyskakovací overlay",
         "overlayScale": "Veľkosť",
@@ -1112,7 +1124,7 @@
           "importSan": "Importovať motív SAN",
           "importSanSetup": "Importovať zo SAN na tomto PC",
           "importMenuFile": "Súbor predvoľby…",
-          "importMenuSan": "Motív SAN…",
+          "importMenuSan": "Motív Steam Achievement Notifier…",
           "importMenuSanSetup": "Zo SAN na tomto PC",
           "layer": {
             "none": "Bez úprav",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "Pridať priečinok knižnice",
       "empty": "Zatiaľ nepridané žiadne priečinky.",
+      "emptyHint": "Použite „{smartFind}“ alebo „{add}“.",
       "generateConfigs": "Generovať konfigurácie",
       "generateConfigsHelp": "úplné prehľadanie, potom opraví hry, ktoré ešte nemajú opravu"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC a EA Desktop majú v Nastavenia > Zdroj každý vlastný prepínač. EA Desktop pokrýva iba hry mimo priečinkov spravovaných EA.",
         "Vlastnené hry na Steame sa považujú za nainštalované len vtedy, keď to potvrdí register Steamu.",
         "Odomknutia zo Steamu sa čítajú zo štatistík, ktoré Steam uchováva na tomto PC, takže funguje aj súkromný profil. Pripojenie účtu v Nastavenia > Účty je voliteľné: pridáva hry hrané na inom PC a hry zo Steam Family.",
-        "Nastavenia > Účty zhromažďuje všetky prihlásenia: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games a RetroAchievements. Každá knižnica sleduje svoj účet sama, každých 6 hodín a po každom spustení; Obnoviť hneď ju načíta okamžite.",
+        "Nastavenia > Účty zhromažďuje všetky prihlásenia: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft a RetroAchievements. Každá knižnica sleduje svoj účet sama, každých 6 hodín a po každom spustení; Obnoviť hneď ju načíta okamžite.",
         "Hra uložená na neobvyklom mieste: pridajte jej priečinok v Nastavenia > Priečinky. Vyberte priečinok, ktorý priamo obsahuje uložené pozície, priečinky AppID alebo konfiguráciu emulátora, alebo priečinok knižnice s mnohými hrami.",
         "RetroAchievements: zapnite zdroj, potom zadajte používateľské meno a kľúč Web API v Nastavenia > Účty. Vaše hry sa objavia samy. Odomknutia pochádzajú z vášho účtu, preto nechajte RetroAchievements v emulátore zapnuté.",
         "V režime Jednoduché sú niektoré zriedka používané riadky zdrojov skryté, kým sa nepoužívajú. Vrátia sa hneď, ako sú dôležité, a Pokročilé ich vždy zobrazuje všetky.",
         "Trofeje PlayStation zobrazujú svoj stupeň a podiel hráčov, ktorí ich majú. Miery pochádzajú z Exophase; pripojte účet PlayStation v Nastavenia > Účty a získate vlastné čísla Sony pre hry na tomto účte.",
         "S pripojeným účtom PlayStation sa vaše hry a trofeje PlayStation objavia samy a pole pod účtom pridá hru, ktorú nevlastníte. Hra z iného obchodu, ktorá vyšla aj na PlayStatione, zobrazuje svoju skutočnú platinu a v režime trofejí svoje skutočné stupne a skupiny DLC.",
-        "Hry pridané do Steamu cez LuaTools alebo SteamTools zobrazujú úspechy zo štatistík samotného Steamu, nech je nastavenie Steamu vyššie akékoľvek."
+        "Hry pridané do Steamu cez LuaTools alebo SteamTools zobrazujú úspechy zo štatistík samotného Steamu, nech je nastavenie Steamu vyššie akékoľvek.",
+        "Ubisoft: pripojte svoj účet v Nastavenia > Účty a pridajte hry, ktoré vlastní, nainštalované aj nenainštalované, spolu s ich úspechmi, ak je zapnutý zdroj Ubisoft Connect. AW Next otvorí prihlasovaciu stránku priamo od Ubisoftu a nikdy nevidí vaše heslo."
       ],
       "notifications": [
         "Automaticky je predvolené: vyskakovacie okno v hre, keď ho hra dokáže zobraziť, a oznámenie Windows, keď nie, nikdy oboje.",
@@ -1800,7 +1814,7 @@
         "Nastavenia > Predvoľby upozornení je návrhár z bežných ovládacích prvkov: vyberte východiskový bod alebo stlačte Prekvap ma, sledujte živý náhľad (Karta, Porovnať, Obrazovka) a potom stlačte Vytvoriť predvoľbu. Pred tým sa nič neukladá.",
         "Upraviť pribalenú predvoľbu mení iba niekoľko vecí (pozadie, farbu textu, zvýraznenie, okraj, žiaru, písmo, logo) a naďalej sleduje pribalenú predvoľbu, ak sa zlepší.",
         "Upraviť predvoľbu znova otvorí predvoľbu, ktorú ste navrhli. Exportovať a Importovať presúvajú predvoľbu ako jeden súbor .awpreset s obrázkami, písmami a zvukom.",
-        "Importovať > Motív SAN… číta motív Steam Achievement Notifier (súbor .san) a Importovať > Zo SAN na tomto PC prinesie motívy, ktoré SAN už používa. Zachovajú si vzhľad a zvuky SAN."
+        "Importovať > Motív Steam Achievement Notifier… číta motív Steam Achievement Notifier (súbor .san) a Importovať > Zo SAN na tomto PC prinesie motívy, ktoré SAN už používa. Zachovajú si vzhľad a zvuky SAN."
       ],
       "tipsTitle": "Tipy a triky",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "Knižnica EA importovaná: {games} hier s úspechmi, {created} nových, {updated} aktualizovaných.",
     "ea-import-failed": "Import z EA zlyhal: {error}",
     "ea-unreachable": "S EA sa nepodarilo spojiť. Skúste to neskôr.",
+    "ubisoft-title": "Účet Ubisoft",
+    "ubisoft-desc": "Voliteľné. Pridá hry, ktoré vlastní váš účet Ubisoft, nainštalované na tomto PC alebo nie, spolu s ich úspechmi. AW Next otvorí prihlasovaciu stránku priamo od Ubisoftu a nikdy nevidí vaše heslo. Vaša relácia je na tomto PC uložená šifrovane.",
+    "ubisoft-btn-hint": "otvorí okno prihlásenia Ubisoft",
+    "ubisoft-connect": "Pripojiť účet Ubisoft",
+    "ubisoft-connecting": "Otvára sa okno prihlásenia Ubisoft. Zatvorením ho zrušíte.",
+    "ubisoft-connected": "Účet Ubisoft pripojený.",
+    "ubisoft-failed": "Prihlásenie do Ubisoftu sa nepodarilo",
+    "ubisoft-timeout": "Okno prihlásenia zostalo otvorené príliš dlho a bolo zatvorené.",
+    "ubisoft-no-keyring": "Reláciu nemohla chrániť žiadna systémová kľúčenka, preto sa prihlásenie neuložilo.",
+    "ubisoft-disconnected": "Účet Ubisoft odpojený.",
+    "ubisoft-importing": "Importuje sa knižnica Ubisoft…",
+    "ubisoft-import-done": "Knižnica Ubisoft importovaná: {games} hier s úspechmi z {owned} vlastnených.",
+    "ubisoft-import-failed": "Import z Ubisoftu zlyhal: {error}",
+    "ubisoft-unreachable": "S Ubisoftom sa nepodarilo spojiť. Skúste to neskôr.",
+    "ubisoft-refresh-hint": "aktualizuje sa aj skenom knižnice, najviac každých 6 hodín",
     "connected": "Pripojené",
     "account-connected-as": "Pripojené: {name}",
     "disconnect": "Odpojiť",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "Snímok {number}",
     "game-page-guides": "Návody",
     "game-page-links": "Pomoc a odkazy",
-    "game-page-souvenirs": "Spomienky",
+    "game-page-souvenirs": "Záznamy",
     "game-page-souvenirs-empty": "Zatiaľ žiadne spomienky z tejto hry. Snímky a klipy urobené pri odomknutí úspechu sa objavia tu.",
     "game-page-ratings": "Hodnotenia",
     "game-page-rating-count": "Hodnotenia: {count}",

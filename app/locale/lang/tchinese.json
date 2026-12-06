@@ -2,6 +2,12 @@
   "achievements": "成就",
   "perfectGame": "完美遊戲",
   "completionRate": "平均遊戲完成度",
+  "profileChips": {
+    "achievements": "成就",
+    "games": "遊戲",
+    "perfectGames": "完美遊戲",
+    "percentSign": "%"
+  },
   "emptyList": "尚無遊戲",
   "emptyListHint": "AW Next 可以在這台電腦上尋找你的遊戲及其成就檔案。你也可以自行新增資料夾。",
   "emptyListAction": "開啟資料夾設定",
@@ -270,7 +276,8 @@
           "ui": "內嵌介面控制",
           "uiDescription": "切換內嵌介面的操作模式：焦點框、搜尋與選項。",
           "move": "移動與捲動",
-          "moveDescription": "按住這些按鍵，即可用左類比搖桿移動內嵌介面、用右類比搖桿捲動。"
+          "moveDescription": "按住這些按鍵，即可用左類比搖桿移動內嵌介面、用右類比搖桿捲動。",
+          "none": "無"
         },
         "priority": {
           "name": "開啟時將焦點移至內嵌介面",
@@ -596,6 +603,7 @@
         "verifyFailure": "無法驗證內建修復套件。並未更動任何遊戲檔案。",
         "repair": "修復偵測到的 Uplay R1/R2 遊戲",
         "repairHelp": "只會更動相容且已偵測到的安裝。既有檔案都會先備份，結果也會自動驗證。",
+        "autoApplyHelp": "對新偵測到的遊戲執行一次安全的 Uplay R1/R2 修復。預設為停用。",
         "noGames": "偵測到的 Uplay R1/R2 遊戲都沒有已知的安裝資料夾。",
         "repairConfirm": "修復遊戲",
         "repairTitle": "修復偵測到的 Uplay R1/R2 遊戲",
@@ -693,6 +701,10 @@
         "overlayPresetShadps4Desc": "ShadPS4（PlayStation 4）通知使用的預設集",
         "presetSameAsMain": "與主要設定相同",
         "overlayEmulatorsDesc": "在模擬器中執行的遊戲可以有自己的預設集和音效；重新編譯的 PC 移植版跟隨其對應的主機。「與主要設定相同」保留上方的設定。",
+        "emuRowXbox360": "Xbox 360：Xenia, recomp, 設定檔",
+        "emuRowPs3": "PlayStation 3：RPCS3, recomp",
+        "emuRowPs4": "PlayStation 4：shadPS4, recomp",
+        "emuRowPs5": "PlayStation 5：Kyty, recomp",
         "overlayPosition": "位置",
         "overlayPositionDesc": "遊戲內嵌介面彈出通知在螢幕上出現的位置",
         "overlayScale": "縮放比例",
@@ -1112,7 +1124,7 @@
           "importSan": "匯入 SAN 主題",
           "importSanSetup": "從此電腦上的 SAN 匯入",
           "importMenuFile": "預設集檔案…",
-          "importMenuSan": "SAN 主題…",
+          "importMenuSan": "Steam Achievement Notifier 主題…",
           "importMenuSanSetup": "來自此電腦上的 SAN",
           "layer": {
             "none": "不自訂",
@@ -1504,6 +1516,7 @@
       ],
       "addLibrary": "新增收藏庫資料夾",
       "empty": "尚未新增資料夾。",
+      "emptyHint": "請使用「{smartFind}」或「{add}」。",
       "generateConfigs": "產生設定檔",
       "generateConfigsHelp": "完整掃描，然後修復尚無修復的遊戲"
     },
@@ -1681,13 +1694,14 @@
         "GOG Galaxy、Epic、Ubisoft Connect、Xbox PC 和 EA Desktop 在 設定 > 來源 中各有自己的開關。EA Desktop 只涵蓋 EA 管理資料夾以外的遊戲。",
         "已擁有的 Steam 遊戲，只有在 Steam 的登錄檔確認後才會算是已安裝。",
         "Steam 的解鎖紀錄是從 Steam 儲存在這台電腦上的統計資料讀取的，因此私人個人檔案也能使用。在 設定 > 帳號 中連結帳號是選用的：它會加入在另一台電腦上玩過的遊戲和 Steam Family 遊戲。",
-        "設定 > 帳號 彙整了所有登入：Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games 和 RetroAchievements。每個遊戲庫會自動跟隨其帳號，每 6 小時以及每次啟動後更新；「立即重新整理」會馬上取得。",
+        "設定 > 帳號 彙整了所有登入：Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games、Ubisoft 和 RetroAchievements。每個遊戲庫會自動跟隨其帳號，每 6 小時以及每次啟動後更新；「立即重新整理」會馬上取得。",
         "遊戲存放在不常見的位置：在 設定 > 資料夾 中新增它的資料夾。請選擇直接包含存檔、AppID 資料夾或模擬器設定的資料夾，或包含許多遊戲的收藏庫資料夾。",
         "RetroAchievements：開啟該來源，然後在 設定 > 帳號 中輸入你的使用者名稱和 Web API 金鑰。你的遊戲會自動匯入。解鎖紀錄來自你的帳號，所以請在模擬器中保持 RetroAchievements 開啟。",
         "在「簡易」模式下，一些很少使用的來源列在未被使用時會保持隱藏。一旦需要它們就會重新出現，而「進階」模式一律列出全部。",
         "PlayStation 獎盃會顯示它的等級以及擁有該獎盃的玩家比例。取得率來自 Exophase；在 設定 > 帳號 中連結 PlayStation 帳號，即可取得該帳號上遊戲的 Sony 官方數據。",
         "連結 PlayStation 帳號後，你的 PlayStation 遊戲和獎盃會自動匯入，帳號下方的欄位可新增你未擁有的遊戲。其他商店中同樣登上 PlayStation 的遊戲會顯示其真實的白金，在獎盃模式下還會顯示其真實的等級和 DLC 群組。",
-        "透過 LuaTools 或 SteamTools 加入 Steam 的遊戲，會依據 Steam 自己的統計資料顯示成就，與上方的 Steam 設定無關。"
+        "透過 LuaTools 或 SteamTools 加入 Steam 的遊戲，會依據 Steam 自己的統計資料顯示成就，與上方的 Steam 設定無關。",
+        "Ubisoft：在 設定 > 帳號 中連結你的帳戶，即可新增它擁有的遊戲（無論是否已安裝）及其成就，前提是 Ubisoft Connect 來源已開啟。AW Next 會開啟 Ubisoft 自己的登入頁面，永遠不會看到你的密碼。"
       ],
       "notifications": [
         "預設為「自動」：遊戲能顯示時使用遊戲內彈出通知，無法顯示時改用 Windows 通知，絕不會兩者同時出現。",
@@ -1800,7 +1814,7 @@
         "設定 > 通知預設集 是一個由一般控制項組成的設計器：選擇一個起點或按「隨機挑一個」，查看即時預覽（卡片、比較、螢幕），然後按「建立預設集」。在此之前不會儲存任何內容。",
         "「自訂內建預設集」只變更少數幾項（背景、文字顏色、強調色、邊框、光暈、字型、標誌），並且在內建預設集改進時繼續跟隨它。",
         "「編輯預設集」會重新開啟你設計的預設集。「匯出」和「匯入」會把預設集連同圖片、字型和音效作為一個 .awpreset 檔案移動。",
-        "「匯入 > SAN 主題…」讀取 Steam Achievement Notifier 主題（.san 檔案），「匯入 > 來自此電腦上的 SAN」會帶入 SAN 已在使用的主題。它們會保留 SAN 的外觀和音效。"
+        "「匯入 > Steam Achievement Notifier 主題…」讀取 Steam Achievement Notifier 主題（.san 檔案），「匯入 > 來自此電腦上的 SAN」會帶入 SAN 已在使用的主題。它們會保留 SAN 的外觀和音效。"
       ],
       "tipsTitle": "提示與訣竅",
       "tips": [
@@ -2756,6 +2770,21 @@
     "ea-import-done": "EA 遊戲庫已匯入：{games} 款有成就的遊戲，新增 {created} 款，更新 {updated} 款。",
     "ea-import-failed": "EA 匯入失敗：{error}",
     "ea-unreachable": "無法連線到 EA。請稍後再試。",
+    "ubisoft-title": "Ubisoft 帳戶",
+    "ubisoft-desc": "選用。新增你的 Ubisoft 帳戶擁有的遊戲，無論是否已安裝在這台電腦上，並附帶其成就。AW Next 會開啟 Ubisoft 自己的登入頁面，永遠不會看到你的密碼。你的工作階段會加密儲存在這台電腦上。",
+    "ubisoft-btn-hint": "會開啟 Ubisoft 登入視窗",
+    "ubisoft-connect": "連結 Ubisoft 帳戶",
+    "ubisoft-connecting": "正在開啟 Ubisoft 登入視窗。關閉視窗即可取消。",
+    "ubisoft-connected": "Ubisoft 帳戶已連結。",
+    "ubisoft-failed": "Ubisoft 登入失敗",
+    "ubisoft-timeout": "登入視窗開啟的時間過長，已被關閉。",
+    "ubisoft-no-keyring": "沒有可保護工作階段的系統金鑰圈，因此未保留這次登入。",
+    "ubisoft-disconnected": "已中斷 Ubisoft 帳戶連結。",
+    "ubisoft-importing": "正在匯入 Ubisoft 遊戲庫…",
+    "ubisoft-import-done": "Ubisoft 遊戲庫已匯入：擁有的 {owned} 款遊戲中，有 {games} 款有成就。",
+    "ubisoft-import-failed": "Ubisoft 匯入失敗：{error}",
+    "ubisoft-unreachable": "無法連線到 Ubisoft。請稍後再試。",
+    "ubisoft-refresh-hint": "遊戲庫掃描也會更新，最多每 6 小時一次",
     "connected": "已連結",
     "account-connected-as": "已連結：{name}",
     "disconnect": "中斷連結",
@@ -3140,7 +3169,7 @@
     "game-page-screenshot": "截圖 {number}",
     "game-page-guides": "攻略",
     "game-page-links": "說明和連結",
-    "game-page-souvenirs": "紀念",
+    "game-page-souvenirs": "擷取",
     "game-page-souvenirs-empty": "這款遊戲還沒有紀念。解鎖成就時拍攝的截圖和影片會出現在這裡。",
     "game-page-ratings": "評價",
     "game-page-rating-count": "{count} 個評分",

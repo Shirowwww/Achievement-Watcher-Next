@@ -49,6 +49,7 @@ const RULES = [
   { path: 'cfg/xbox-auth.json', include: false, why: 'secret: Xbox session' },
   { path: 'cfg/retroachievements-auth.json', include: false, why: 'secret: RetroAchievements API key' },
   { path: 'cfg/psn-auth.json', include: false, why: 'secret: PlayStation session' },
+  { path: 'cfg/ubisoft-auth.json', include: false, why: 'secret: Ubisoft session' },
   { path: '.updaterId', include: false, why: 'machine identity' },
   { path: 'cfg/mainWindowState.json', include: false, why: 'window bounds of this monitor layout' },
   { path: 'cfg/overlayBounds.json', include: false, why: 'overlay bounds of this monitor layout' },

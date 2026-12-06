@@ -294,7 +294,7 @@
   --accent-soft: rgba(136, 192, 208, 0.18);
   --surface-elevated: #434c5e;
   --surface-sunken: #262b35;
-  --success: #a3be8c;
+  --success: #8fbcbb;
   --warning: #ebcb8b;
   --danger: #f59199;
 }
@@ -312,7 +312,7 @@
   --accent-soft: rgba(254, 128, 25, 0.18);
   --surface-elevated: #504945;
   --surface-sunken: #1d2021;
-  --success: #b8bb26;
+  --success: #8ec07c;
   --warning: #fabd2f;
   --danger: #ff7960;
 }
@@ -330,7 +330,7 @@
   --accent-soft: rgba(125, 207, 255, 0.18);
   --surface-elevated: #292e42;
   --surface-sunken: #13141c;
-  --success: #9ece6a;
+  --success: #73daca;
   --warning: #e0af68;
   --danger: #f7768e;
 }
@@ -11508,20 +11508,16 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 #settings .box .content .emulator-login > .emulator-login-heading,
 #settings .box .content .emulator-group > .emulator-group-title {
   position: sticky;
-  top: 0;
+  /* Chromium pins against the scroller's content box: `top: 0` left a strip of cut rows above the
+     header, one pane padding tall. The negative offset climbs that padding back (as the band above). */
+  top: calc(-1 * var(--set-pane-top, 16px));
   z-index: 2;
   /* At the top of its card the header takes the card's rounded corners from the card's clip; once
      pinned it has left them behind, so it carries the same curve itself. */
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  /* --set-panel on its own is translucent enough that rows scrolled visibly THROUGH the pinned
-     header. Compositing it over the modal surface first gives the header a colour of its own
-     instead of one borrowed from whatever is passing behind it. */
-  background: color-mix(in srgb, var(--set-panel) 100%, var(--set-modal-top));
-  /* A light frosted pin: a small blur radius over a header-sized strip
-     costs little per scrolled frame, and the tint stays dense enough that the heading reads first. */
-  background-color: color-mix(in srgb, color-mix(in srgb, var(--set-surface) 60%, var(--set-modal-top)) 84%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  /* --set-modal-top is 93% opaque, so the tint sits on the solid surface: no row shows through. */
+  background: linear-gradient(var(--set-header-pin), var(--set-header-pin)), var(--set-surface);
+  --set-header-pin: color-mix(in srgb, var(--set-surface) 60%, var(--set-modal-top));
   /* The header has to end somewhere: a short downward shade under the existing hairline is what makes
      the pinned header read as floating over the list rather than clipped out of it. */
   box-shadow: 0 10px 14px -12px rgba(0, 0, 0, 0.55);
@@ -11541,9 +11537,11 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   user-select: none;
 }
 
-#settings .settings-section-header:hover {
+/* Worded with .box .content to outrank the pinned header's own background, which hid the tint. */
+#settings .box .content .settings-section-header:hover {
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 7%, var(--set-panel));
+  background: linear-gradient(color-mix(in srgb, var(--accent) 7%, transparent), color-mix(in srgb, var(--accent) 7%, transparent)),
+    linear-gradient(var(--set-header-pin, transparent), var(--set-header-pin, transparent)), var(--set-surface);
 }
 
 #settings .settings-section-header:focus-visible {
@@ -11570,10 +11568,6 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   color: var(--set-icon);
   font-size: var(--fs-xs);
   transition: transform 0.18s ease, color 0.18s ease;
-}
-
-#settings .settings-section-header:hover .settings-section-arrow {
-  color: var(--accent);
 }
 
 /* Down = open, sideways = closed. */
@@ -12106,19 +12100,9 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   padding: 0;
 }
 
-#settings .uplay-r2-settings-body > li.hasHelper,
-#settings #options-uplay > li.hasHelper {
-  grid-template-columns: minmax(240px, 1fr) minmax(0, auto);
-  column-gap: 20px;
-}
-
-#settings .uplay-r2-settings-body > li.hasHelper .left,
-#settings #options-uplay > li.hasHelper .left {
-  max-width: none;
-}
-
-#settings .uplay-r2-settings-body > li.hasHelper .help,
-#settings #options-uplay > li.hasHelper .help {
+/* Only the package card reads top to bottom; the switch and repair rows keep the shared row layout. */
+#settings .uplay-r2-package-row .left,
+#settings .uplay-r2-package-row .help {
   max-width: none;
 }
 
@@ -17225,29 +17209,6 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 @media (max-height: 760px) {
   #theme-preview {
     --theme-preview-maxh: 30vh;
-  }
-}
-
-/* The app's own minimum window width (900px, app/package.json) never lets #settings reach a
-   760px viewport, so this never fired at any real window size. 1050px is the threshold that
-   actually engages, matching the other #settings narrow-width rules below. */
-@media (max-width: 1050px) {
-  #settings .uplay-r2-settings-body > li.hasHelper,
-  #settings #options-uplay > li.hasHelper {
-    grid-template-columns: 1fr;
-  }
-
-  #settings .uplay-r2-settings-body > li.hasHelper:not(.uplay-r2-package-row) .right,
-  #settings #options-uplay > li.hasHelper .right {
-    grid-column: 1;
-    grid-row: 2;
-    width: 100%;
-  }
-
-  #settings .uplay-r2-settings-body > li.hasHelper:not(.uplay-r2-package-row) .help,
-  #settings #options-uplay > li.hasHelper .help {
-    grid-column: 1;
-    grid-row: 3;
   }
 }
 

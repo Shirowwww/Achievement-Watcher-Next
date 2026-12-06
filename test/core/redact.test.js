@@ -68,3 +68,12 @@ test('the local names are the login name and the profile folder', () => {
   assert.equal(names.length, 2);
   assert.equal(names[1], path.basename(os.homedir()));
 });
+
+test('Ubisoft session and remember-me tickets are masked as headers and as JSON fields', () => {
+  const header = 'Authorization: ubi_v1 t=ew0KICAidmVyIjogIjEiCn0.synthetic-ticket and rm_v1 t=ew0KICAicm0iOiAiMSIKfQ.synthetic-rm';
+  const json = JSON.stringify({ ticket: 'ew0KICAidmVyIjogIjEiCn0.synthetic-ticket', rememberMeTicket: 'ew0KICAicm0iOiAiMSIKfQ.synthetic-rm', sessionId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' });
+  for (const masked of [redactText(header), redactText(json)]) {
+    assert.ok(!masked.includes('synthetic'), masked);
+    assert.ok(!masked.includes('eeeeeeeeeeee'), masked);
+  }
+});

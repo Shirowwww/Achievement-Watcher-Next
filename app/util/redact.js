@@ -18,6 +18,9 @@ const SECRET_PATTERNS = [
   [/\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*/g, '[token]'],
   [/([?&](?:key|access_token|token|refresh_token|webapi_token|api_key|apikey|password|y)=)[^&\s"'<>]+/gi, `$1${REDACTED}`],
   [/\b(Bearer|Basic)\s+[\w.~+/=-]{8,}/g, `$1 ${REDACTED}`],
+  // Ubisoft's session and remember-me tickets, as an Authorization value or a JSON field.
+  [/\b(ubi_v1|rm_v1|ubi_2fa_v1)\s+t=[\w.~+/=-]+/gi, `$1 t=${REDACTED}`],
+  [/\b(ticket|rememberMeTicket|sessionId)(["']?\s*[:=]\s*["']?)(?!\[)[\w.~+/=-]{16,}/g, `$1$2${REDACTED}`],
   [
     /\b(api_?key|webapi_token|access_token|refresh_token|login_?password|password|steamLoginSecure|client_secret)(["']?\s*[:=]\s*["']?)(?!\[)[^"'\s,;}&]+/gi,
     `$1$2${REDACTED}`,

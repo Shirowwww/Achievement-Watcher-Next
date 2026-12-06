@@ -142,9 +142,16 @@ function translateUI(lang, locale, template) {
     if (template.contextMenu.deleteFolder) selector.attr('data-ctx-uninstall-delete', clear(template.contextMenu.deleteFolder));
   }
   selector = $('#user-info .info .stats');
-  selector.find('li:nth-child(1) span:eq(1)').text(clear(template.achievements));
-  selector.find('li:nth-child(2) span:eq(1)').text(clear(template.perfectGame));
+  // The chips read "<count> <word>", so they carry their own lower-case words where a language wants them.
+  const chips = template.profileChips || {};
+  selector.find('li:nth-child(1) span:eq(1)').text(clear(chips.achievements || template.achievements));
+  selector.find('li:nth-child(2) span:eq(1)').text(clear(chips.perfectGames || template.perfectGame));
   selector.find('li:nth-child(3) span:eq(1)').text(clear(template.completionRate));
+  {
+    // The "%" after the average is a text node: French writes it after a non-breaking space.
+    const sign = selector.find('li:nth-child(3) .data')[0]?.nextSibling;
+    if (sign && sign.nodeType === 3) sign.textContent = `${chips.percentSign || '%'} `;
+  }
   $('#btn-previous').text(clear(template.allGamesBackButton));
   // The reset button carries the same wording as its context-menu entry, minus the ellipsis: one
   // action, one name, whichever way the user reaches it.
@@ -290,6 +297,7 @@ function translateUI(lang, locale, template) {
     $('#controller-ui-binding-help').text(clear(ctl.bindings.uiDescription));
     $('#controller-move-binding-label').text(clear(ctl.bindings.move));
     $('#controller-move-binding-help').text(clear(ctl.bindings.moveDescription));
+    if (ctl.bindings.none) $('.controller-binding-button[data-none]').attr('data-none', clear(ctl.bindings.none));
     $('#controller-focus-label').text(clear(ctl.priority.name));
     $('#controller-focus-help').text(clear(ctl.priority.description));
     $("#option_controllerFocusOverlay option[value='true']").text(clear(template.settings.common.enable));
@@ -490,7 +498,6 @@ function translateUI(lang, locale, template) {
       // The row already says which games are repaired; the button beside it only needs the verb,
       // or the long sentence wraps onto two lines inside a fixed-width action column.
       if (uplay.repairConfirm) $('#repair-all-uplay-r2-label').text(clear(uplay.repairConfirm));
-      if (uplay.repairHelp) $('#repair-all-uplay-r2-help').text(clear(uplay.repairHelp));
     }
     if (emu.gbe) {
       const gbe = emu.gbe;
@@ -508,8 +515,9 @@ function translateUI(lang, locale, template) {
     };
     bindEmuRow('option_autoApplyNewGames', emu.autoApply);
     bindEmuRow('option_autoApplyNewGamesUplay', emu.autoApply);
-    if (emu.uplay && emu.uplay.repairHelp) {
-      $('#option_autoApplyNewGamesUplay').closest('li').find('.help').text(clear(emu.uplay.repairHelp));
+    // The tab's intro already says what a repair changes: this row says what it does on its own.
+    if (emu.uplay && emu.uplay.autoApplyHelp) {
+      $('#option_autoApplyNewGamesUplay').closest('li').find('.help').text(clear(emu.uplay.autoApplyHelp));
     }
     // The loader's own diagnostic log. It is the only record of which objective a game asked to
     // unlock, which is what Diagnose reads to explain a setup that records nothing.
@@ -721,6 +729,10 @@ function translateUI(lang, locale, template) {
     $('#overlay-emulators-desc').text(clear(opt.overlayEmulatorsDesc || ''));
     $('#lbl-emuPresetColumn').text(clear(opt.overlayPreset));
     $('#lbl-emuSoundColumn').text(clear(opt.overlaySound));
+    $('#lbl-overlayPresetXenia').text(clear(opt.emuRowXbox360));
+    $('#lbl-overlayPresetRpcs3').text(clear(opt.emuRowPs3));
+    $('#lbl-overlayPresetShadps4').text(clear(opt.emuRowPs4));
+    $('#lbl-overlayPresetKytyps5').text(clear(opt.emuRowPs5));
   }
   $('#lbl-notifMode').text(clear(template.settings.notification.option.mode.name));
   $("#option_notifMode option[value='auto']").text(clear(template.settings.notification.option.mode.value.auto));
@@ -957,7 +969,14 @@ function translateUI(lang, locale, template) {
     const addInfo = template.settings.folder.addInfo || [];
     $('#folder-add-info').text(clear(addInfo[0]));
   }
-  $('#dirlist, #libdirlist').attr('data-empty', clear(template.settings.folder.empty));
+  {
+    // The empty list names the two buttons above it, in their own words.
+    const folder = template.settings.folder;
+    const emptyText = (add) =>
+      [clear(folder.empty), clear(folder.emptyHint || '').replace('{smartFind}', clear(folder.smartFind)).replace('{add}', clear(add))].filter(Boolean).join(' ');
+    $('#dirlist').attr('data-empty', emptyText(folder.add));
+    $('#libdirlist').attr('data-empty', emptyText(folder.addLibrary));
+  }
   $('#folder-library-title').text(clear(template.settings.folder.library));
   $('#addLibraryDir span').text(clear(template.settings.folder.addLibrary));
   if (template.settings.folder.generateConfigs) $('#generate-configs-label').text(clear(template.settings.folder.generateConfigs));
