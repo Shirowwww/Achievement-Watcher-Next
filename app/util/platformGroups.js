@@ -41,7 +41,10 @@ const MANUAL_CONSOLES = new Set(['playstation', 'xbox', 'nintendo']);
 function platformChoiceOf(game, override) {
   const picked = normalizePlatformChoice(override);
   if (picked) return picked;
-  return game && game.manual && MANUAL_CONSOLES.has(game.system) ? game.system : '';
+  if (game && game.manual && MANUAL_CONSOLES.has(game.system)) return game.system;
+  // A known port (parser/knownPorts.js) names the console its game came from.
+  const portFamily = game && game.knownPort ? sourceIdentity.portConsoleFamily(game.platform) : '';
+  return MANUAL_CONSOLES.has(portFamily) ? portFamily : '';
 }
 
 // Not store names: labels the app translates, in the user's language.

@@ -117,6 +117,7 @@ const repairJournal = require(path.join(appPath, 'util/repairJournal.js'));
 const crackLoaderDetect = require(path.join(appPath, 'util/crackLoaderDetect.js'));
 const gbeInstaller = require(path.join(appPath, 'parser/gbeInstaller.js'));
 const uplayR2 = require(path.join(appPath, 'parser/uplayR2.js'));
+const contextMenuListings = require(path.join(appPath, 'util/dirCache.js'));
 // oxlint-disable-next-line no-unused-vars -- read by ui/uplayRepair.js through the renderer's shared global scope.
 const ubisoftOfficial = require(path.join(appPath, 'parser/ubisoftOfficial.js'));
 const uplayR2Installer = require(path.join(appPath, 'parser/uplayR2Installer.js'));
@@ -408,7 +409,7 @@ function renderProfileStats(stats, { animate = false } = {}) {
   $('#profile-completion-average').attr('title', completionScopeText(stats.started));
   const nodes = profileStatsElements();
   const gamesLabel = nodes.stats.find('li:nth-child(2) span:eq(1)')[0];
-  const gamesText = trophies ? t('profile-stats-games', 'Games', 'Jeux') : localeText('perfectGame');
+  const gamesText = localeText(trophies ? 'profileChips.games' : 'profileChips.perfectGames');
   if (gamesLabel && gamesText && gamesLabel.textContent !== gamesText) gamesLabel.textContent = gamesText;
   let changed = false;
   nodes.data.each(function (index) {
@@ -1919,7 +1920,33 @@ async function refreshLocalizedTitles(games) {
   retitleLibrary();
 }
 
-// An empty name clears the rename. No rescan: the title is painted, never part of a lookup.
+/*
+  A game whose art came from a name search (no store id behind it) is searched once more under the
+  name just given, then its tile repainted. The answer is cached per name, so this runs once a rename.
+*/
+async function refreshRenamedGameArt(game) {
+  const title = gameTitle.customTitle(game);
+  if (!title || !(game.unconfigured || game.manual)) return;
+  const found = await ipcRenderer
+    .invoke('get-images-for-game', { name: title, platform: game.platform || 'PC', gameId: String(game.steamappid || game.appid) })
+    .catch((err) => debug.log(`[titles] art lookup for "${title}" failed => ${err.message || err}`));
+  if (found) {
+    const image = game.img || {};
+    game.img = {
+      ...image,
+      header: found.landscape || image.header || '',
+      portrait: found.portrait || image.portrait || '',
+      background: found.background || image.background || '',
+      icon: found.icon || found.logo || image.icon || '',
+      logo: found.logo || image.logo || '',
+    };
+  }
+  const element = gameElements.get(String(game.appid));
+  if (element) scheduleLibraryCover(game, $(element).find('.header').first(), libraryLayout.isPortrait(app.config?.achievement?.libraryLayout));
+}
+
+// An empty name clears the rename. No rescan: the title is painted, and a name-searched game's art
+// is asked for again under it.
 function renameGame(game, name, store = gameTitle.setCustomTitle) {
   try {
     store(game, name);
@@ -1935,6 +1962,7 @@ function renameGame(game, name, store = gameTitle.setCustomTitle) {
   game.displayName = gameDisplayTitle(game);
   paintGameTitle(game);
   sort($('#game-list ul'), sortOptions());
+  if (store === gameTitle.setCustomTitle) refreshRenamedGameArt(game).catch((err) => debug.log(`[titles] ${err.message || err}`));
 }
 
 // Settings calls this after a save: the option and the language apply without a rescan.
@@ -3403,10 +3431,17 @@ async function downloadLibraryCover(url, cacheAppid) {
   }
 }
 
+// The name SteamGridDB is asked under: the title the user gave the game first (util/gameTitle.js).
+function artSearchTitle(game) {
+  return gameTitle.customTitle(game) || (game && game.name) || '';
+}
+
 async function recoverLibraryCover(game, orientation, { force = false } = {}) {
   const identity = String((game && (game.steamappid || game.appid)) || game?.name || '');
   if (!identity) return { path: null, reason: 'missing' };
-  const key = `${orientation}:${identity}`;
+  const searchTitle = artSearchTitle(game);
+  // A rename is a new question: the "none" remembered under the old name must not answer it.
+  const key = `${orientation}:${identity}${searchTitle !== (game.name || '') ? `:${searchTitle.toLowerCase()}` : ''}`;
   // One lookup per key at a time, and a conclusive "none" is remembered on disk (util/coverRecovery.js).
   return coverRecovery().resolve(key, { force }, async () => {
       const cacheAppid = game.steamappid || game.appid;
@@ -3447,9 +3482,14 @@ async function recoverLibraryCover(game, orientation, { force = false } = {}) {
       }
 
       if (!networkUnavailable) {
-        const gridResult = await ipcRenderer
-          .invoke('get-steamgriddb-cover-status', game.name || '', steamAppid, orientation, game.platform || '')
-          .catch(() => ({ url: null, networkError: true }));
+        const askGrid = (name) =>
+          ipcRenderer.invoke('get-steamgriddb-cover-status', name, steamAppid, orientation, game.platform || '').catch(() => ({ url: null, networkError: true }));
+        let gridResult = await askGrid(searchTitle);
+        // A personal title that finds nothing still leaves the game its own name's cover.
+        if (!gridResult.url && searchTitle !== (game.name || '')) {
+          failure = failure || gridResult.networkError === true;
+          gridResult = await askGrid(game.name || '');
+        }
         failure = failure || gridResult.networkError === true;
         const gridUrl = gridResult.url;
         if (gridUrl) {
@@ -6315,28 +6355,36 @@ var app = {
           // Manual per-game override (right-click -> Emulator source) forces GBE Fork or Uplay R1/R2
           // when the on-disk heuristic (isUbisoftGame) guesses wrong. `null` means no override, keep automatic detection.
           const emulatorSourceForced = emulatorSourceOverride.get(appid);
-          const isUplayR2Source =
-            emulatorSourceForced === 'ubisoft' ? true : emulatorSourceForced === 'steam' ? false : uplayR2.isUplayR2Game(ctxGame, appid);
-          // A hand-added game says nothing about Uplay in its source; a Uplay crack in its folder does.
-          const isUbisoftSource =
-            emulatorSourceForced === 'ubisoft' ? true : emulatorSourceForced === 'steam' ? false : uplayR2.isUbisoftGame(ctxGame, appid) || isUplayR2Source;
-          const gbeEligibilityArgs = {
-            gameDir: ctxGame?.gameDir,
-            gameName: ctxGame?.name,
-            source: gameSource,
-            system: rawSystem,
-            isUbisoft: isUbisoftSource,
-            manual: isManualGame,
-            allowManual: isManualGame,
-            // Steam publishes no achievements for this game: there is nothing for a setup to record.
-            noAchievements: !!(ctxGame?.achievement && ctxGame.achievement.none),
-          };
-          const initialGbeEligibility = emulatorFixEligibility.inspect(gbeEligibilityArgs);
-          // A scene crack refused above may still be replaced, but only from this game's own entry.
-          const crackReplaceEligibility =
-            initialGbeEligibility.reason === 'existing-source-fix' || emulatorFixEligibility.isReplaceableCrack(initialGbeEligibility.existingFix)
-              ? emulatorFixEligibility.inspect({ ...gbeEligibilityArgs, replaceCrack: true })
-              : null;
+          // The checks below each walk the game folder; one listing memo lets them read it once.
+          contextMenuListings.beginScope();
+          let isUplayR2Source, isUbisoftSource, initialGbeEligibility, crackReplaceEligibility;
+          try {
+            isUplayR2Source =
+              emulatorSourceForced === 'ubisoft' ? true : emulatorSourceForced === 'steam' ? false : uplayR2.isUplayR2Game(ctxGame, appid);
+            // A hand-added game says nothing about Uplay in its source; a Uplay crack in its folder does.
+            isUbisoftSource =
+              emulatorSourceForced === 'ubisoft' ? true : emulatorSourceForced === 'steam' ? false : uplayR2.isUbisoftGame(ctxGame, appid) || isUplayR2Source;
+            const gbeEligibilityArgs = {
+              gameDir: ctxGame?.gameDir,
+              gameName: ctxGame?.name,
+              source: gameSource,
+              // A platform picked by hand counts: a game set to a console is no Steam game to set up.
+              system: rawSystem || platformChoiceFor(ctxGame),
+              isUbisoft: isUbisoftSource,
+              manual: isManualGame,
+              allowManual: isManualGame,
+              // Steam publishes no achievements for this game: there is nothing for a setup to record.
+              noAchievements: !!(ctxGame?.achievement && ctxGame.achievement.none),
+            };
+            initialGbeEligibility = emulatorFixEligibility.inspect(gbeEligibilityArgs);
+            // A scene crack refused above may still be replaced, but only from this game's own entry.
+            crackReplaceEligibility =
+              initialGbeEligibility.reason === 'existing-source-fix' || emulatorFixEligibility.isReplaceableCrack(initialGbeEligibility.existingFix)
+                ? emulatorFixEligibility.inspect({ ...gbeEligibilityArgs, replaceCrack: true })
+                : null;
+          } finally {
+            contextMenuListings.endScope();
+          }
           const ubisoftTools = isUbisoftSource ? uplayR2.getGameToolPaths(ctxGame, appid) : null;
           const catalogAppid = String(
             (ubisoftTools && ubisoftTools.steamAppid) || ctxGame?.steamappid || steamAppidOf(ctxGame || { appid })

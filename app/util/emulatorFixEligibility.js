@@ -7,6 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 const crackLoaderDetect = require('./crackLoaderDetect.js');
+// Through the listing memo: inside one open scope (a right-click) the three walks below read each folder once.
+const dirCache = require('./dirCache.js');
 const unrealLayout = require('./unrealLayout.js');
 const exeDetect = require('../parser/exeDetect.js');
 const launcherDetect = require('../parser/launcherDetect.js');
@@ -29,12 +31,8 @@ function hasSteamApiDll(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   while (queue.length && visited < maxDirectories) {
     const { dir, depth } = queue.shift();
     visited++;
-    let entries;
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      continue;
-    }
+    const entries = dirCache.readdir(dir, { track: false });
+    if (!entries) continue;
     for (const entry of entries) {
       if (entry.isFile() && /^steam_api(?:64)?\.dll$/i.test(entry.name)) return true;
       if (entry.isDirectory() && depth < maxDepth) queue.push({ dir: path.join(dir, entry.name), depth: depth + 1 });
@@ -43,6 +41,8 @@ function hasSteamApiDll(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   return false;
 }
 
+const isProgramFile = (entry) => entry.isFile() && /\.(?:dll|exe|so)$/i.test(entry.name);
+
 function findExistingFix(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) return null;
   const queue = [{ dir: path.resolve(gameDir), depth: 0 }];
@@ -50,13 +50,13 @@ function findExistingFix(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   while (queue.length && visited < maxDirectories) {
     const { dir, depth } = queue.shift();
     visited++;
-    const loader = crackLoaderDetect.detectWorkingCrackLoader(dir, { subfolders: false });
-    if (loader) return { kind: 'loader', name: loader.name, path: dir, replaceable: loader.replaceable === true };
-    let entries;
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      continue;
+    const entries = dirCache.readdir(dir, { track: false });
+    if (!entries) continue;
+    // A loader runs beside a program file or names itself: asking every data folder (a port's romfs\
+    // holds hundreds) cost seconds on the right-click that reads this.
+    if (depth === 0 || entries.some(isProgramFile) || crackLoaderDetect.namesHoldLoaderFiles(entries.map((entry) => entry.name))) {
+      const loader = crackLoaderDetect.detectWorkingCrackLoader(dir, { subfolders: false });
+      if (loader) return { kind: 'loader', name: loader.name, path: dir, replaceable: loader.replaceable === true };
     }
     for (const entry of entries) {
       if (!entry.isDirectory()) continue;

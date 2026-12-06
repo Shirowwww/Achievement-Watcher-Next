@@ -228,3 +228,55 @@ test('an unreachable SteamGridDB changes nothing on disk, and asks again next ti
   assert.match(resolver, /if \(!game && answered\) \{/, 'the last-resort pass needs an answer to widen from');
   assert.match(resolver, /if \(answered\) rememberMiss\(\);/);
 });
+
+/*
+  A second look once the strict rules found nothing: the same name spelled loosely, or a name that is
+  exactly the subtitle of one "Series: Subtitle" entry. A user who renamed a game "Ocarina of Time"
+  kept a blank tile although SteamGridDB files it under "The Legend of Zelda: Ocarina of Time".
+*/
+test('a name that is exactly one entry subtitle finds that entry', () => {
+  const { pickSteamGridDbGame } = editionHelpers();
+  const zelda = [
+    { id: 1, name: 'The Legend of Zelda: Ocarina of Time' },
+    { id: 2, name: 'The Legend of Zelda: Ocarina of Time 3D' },
+    { id: 3, name: 'The Legend of Zelda: Ocarina of Time - Master Quest' },
+  ];
+  assert.equal(pickSteamGridDbGame(zelda, 'Ocarina of Time')?.id, 1);
+  assert.equal(pickSteamGridDbGame(zelda, 'Ocarina of Times'), null, 'a misspelt name finds nothing');
+  assert.equal(pickSteamGridDbGame([{ id: 9, name: 'Ocarina of Time' }, ...zelda], 'Ocarina of Time')?.id, 9, 'an exact name still wins');
+});
+
+test('the same name spelled another way is the same game', () => {
+  const { pickSteamGridDbGame } = editionHelpers();
+  assert.equal(pickSteamGridDbGame([{ id: 1, name: 'Ratchet & Clank: Rift Apart' }], 'Ratchet and Clank Rift Apart')?.id, 1);
+  assert.equal(pickSteamGridDbGame([{ id: 2, name: "Marvel's Spider-Man 2" }], 'Marvels Spider-Man 2')?.id, 2);
+  assert.equal(pickSteamGridDbGame([{ id: 3, name: 'Ori and the Will of the Wisps' }], 'Ori & the Will of the Wisps')?.id, 3);
+});
+
+test('the second look never takes a sequel, a remake, a side entry or one of two', () => {
+  const { pickSteamGridDbGame } = editionHelpers();
+  const pick = (names, query, options) => pickSteamGridDbGame(names.map((name, id) => ({ id: id + 1, name })), query, options);
+  assert.equal(pick(['The Witcher 3: Wild Hunt'], 'Wild Hunt'), null, 'a numbered series is a sequel, not this game');
+  assert.equal(pick(['The Witcher 3: Blood and Wine'], 'Blood and Wine'), null, 'nor its DLC');
+  assert.equal(pick(['The Legend of Zelda: Ocarina of Time Remake'], 'Ocarina of Time'), null, 'a remake carries a word more');
+  assert.equal(pick(['Zelda Soundtrack: Ocarina of Time'], 'Ocarina of Time'), null, 'a soundtrack');
+  assert.equal(pick(['Zelda Collection: Ocarina of Time'], 'Ocarina of Time'), null, 'a bundle');
+  assert.equal(pick(['The Legend of Zelda: Ocarina of Time', 'Zelda Classic: Ocarina of Time'], 'Ocarina of Time'), null, 'two entries answer: none');
+  assert.equal(pick(["Assassin's Creed: Origins"], 'Origins'), null, 'one word is too little to name a game');
+  assert.equal(pick(['Age of Empires - Definitive Edition'], 'Definitive Edition'), null, 'an edition alone names no game');
+  assert.equal(pick(['Ghostrunner'], 'Ghostrunner 2'), null);
+  assert.equal(pick(['Ratchet & Clank'], 'Ratchet and Clank 2'), null, 'a number the name carries stays');
+});
+
+test('of two remakes with one name, a console list takes the one released after the console', () => {
+  const { pickSteamGridDbGame } = editionHelpers();
+  const year = (y) => Date.UTC(y, 5, 1) / 1000;
+  const both = [
+    { id: 1, name: 'The Legend of Zelda: Ocarina of Time', release_date: year(1998) },
+    { id: 2, name: 'The Legend of Zelda: Ocarina of Time', release_date: year(2026) },
+  ];
+  assert.equal(pickSteamGridDbGame(both, 'Ocarina of Time'), null, 'no console: no guess');
+  assert.equal(pickSteamGridDbGame(both, 'Ocarina of Time', { launchYear: 2025 })?.id, 2);
+  const sgdbAssetCache = require(path.join(__dirname, '..', '..', 'app', 'util', 'sgdbAssetCache.js'));
+  assert.equal(sgdbAssetCache.consoleLaunchYear('Nintendo Switch 2'), 2025);
+});

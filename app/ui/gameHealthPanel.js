@@ -300,8 +300,10 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
   const system = String(game.system || '');
 
   const forced = emulatorSourceOverride.get(appid);
+  // Walks the game folder, so asked once: a big install (a port's romfs) took a quarter second a walk.
+  const usesUplayLayer = uplayR2.isUplayR2Game(game, appid);
   // A hand-added game says nothing about Uplay in its source; a Uplay crack in its folder does.
-  const isUbisoft = forced === 'ubisoft' ? true : forced === 'steam' ? false : uplayR2.isUbisoftGame(game, appid) || uplayR2.isUplayR2Game(game, appid);
+  const isUbisoft = forced === 'ubisoft' ? true : forced === 'steam' ? false : uplayR2.isUbisoftGame(game, appid) || usesUplayLayer;
   // Console records read their unlocks from their own emulator's trophy/achievement store.
   const isConsole = !!system && system !== 'uplay';
   const writableAppid = ghWritableAppid(appid, game);
@@ -316,8 +318,8 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
   const readsGoldbergSave = saveSources.some((entry) => /[\\/](gse saves|goldberg steamemu saves)[\\/]/i.test(entry.path));
 
   // A repaired Uplay R1/R2 game writes unlocks to a GSE Saves folder AW Next picked itself, so that
-  // save alone proves nothing about Goldberg unless a dual-layer repack has real evidence of its own.
-  const usesUplayLayer = uplayR2.isUplayR2Game(game, appid);
+  // save alone proves nothing about Goldberg unless a dual-layer repack has real evidence of its own
+  // (usesUplayLayer, above).
 
   // A folder served by a known crack loader (ALI213, OnlineFix, TENOKE, SmartSteamEmu, ...) supplies
   // its own Steam emulation, so measuring it against Goldberg would misreport "no achievement list".

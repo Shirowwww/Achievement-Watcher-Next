@@ -130,3 +130,79 @@ test('an ambiguous executable is not a folder to write dlls into', () => {
   assert.equal(result.eligible, false);
   assert.equal(result.reason, 'no-executable');
 });
+
+/*
+  A port keeps hundreds of data folders (Longshot's romfs): the right-click asked the loader
+  detector about each, and walked the tree three times, which took 1 to 20 seconds on one game.
+*/
+function bigPort(name) {
+  const dir = gameDir(name);
+  for (let i = 0; i < 40; i++) fs.mkdirSync(path.join(dir, 'romfs', `Actor${i}`, 'Model'), { recursive: true });
+  return dir;
+}
+
+test('the loader search skips data folders that hold no program and no loader file', () => {
+  const crackLoaderDetect = require('../../app/util/crackLoaderDetect.js');
+  const dir = bigPort('data-folders');
+  const asked = [];
+  const original = crackLoaderDetect.detectWorkingCrackLoader;
+  crackLoaderDetect.detectWorkingCrackLoader = (folder, options) => {
+    asked.push(folder);
+    return original(folder, options);
+  };
+  try {
+    assert.equal(eligibility.findExistingFix(dir), null);
+  } finally {
+    crackLoaderDetect.detectWorkingCrackLoader = original;
+  }
+  assert.deepEqual(asked, [path.resolve(dir)], 'only the game folder itself');
+});
+
+test('a loader deep in a big port is still found, beside its dll or by its own file', () => {
+  const dir = bigPort('deep-loader');
+  const runtime = path.join(dir, 'romfs', 'Actor7', 'Model');
+  fs.writeFileSync(path.join(runtime, 'steam_api64.dll'), 'stub');
+  fs.writeFileSync(path.join(runtime, 'tenoke.ini'), 'stub');
+  assert.equal(eligibility.inspect({ gameDir: dir }).reason, 'existing-fix');
+  const iniOnly = bigPort('ini-only');
+  fs.writeFileSync(path.join(iniOnly, 'romfs', 'Actor3', 'ALI213.ini'), 'stub');
+  assert.equal(eligibility.inspect({ gameDir: iniOnly }).reason, 'existing-fix');
+});
+
+test('inside one listing scope the eligibility walks read each folder once', () => {
+  const dirCache = require('../../app/util/dirCache.js');
+  const dir = bigPort('one-read');
+  const reads = new Map();
+  const original = fs.readdirSync;
+  const romfs = path.join(path.resolve(dir), 'romfs');
+  fs.readdirSync = function counted(target, ...rest) {
+    const key = path.resolve(String(target));
+    if (key.startsWith(romfs)) reads.set(key, (reads.get(key) || 0) + 1);
+    return original.call(fs, target, ...rest);
+  };
+  dirCache.beginScope();
+  try {
+    eligibility.inspect({ gameDir: dir });
+  } finally {
+    dirCache.endScope();
+    fs.readdirSync = original;
+  }
+  assert.ok(reads.size > 0, 'the walk went into the data folders');
+  assert.deepEqual([...reads.values()].filter((count) => count > 1), [], 'no data folder listed twice');
+});
+
+test('a game set to a console platform is refused before its folder is walked', () => {
+  const dir = bigPort('console');
+  const original = fs.readdirSync;
+  let walked = 0;
+  fs.readdirSync = function counted(...args) {
+    walked++;
+    return original.apply(fs, args);
+  };
+  try {
+    assert.equal(eligibility.inspect({ gameDir: dir, source: 'Unconfigured', system: 'nintendo' }).reason, 'unsupported-platform');
+  } finally {
+    fs.readdirSync = original;
+  }
+  assert.equal(walked, 0);
+});

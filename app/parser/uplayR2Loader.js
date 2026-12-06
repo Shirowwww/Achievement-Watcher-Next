@@ -330,11 +330,7 @@ function entryIsEvidence(dir, entry) {
 }
 
 function readEntries(dir) {
-  try {
-    return fs.readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
+  return dirCache.readdir(dir, { track: false }) || [];
 }
 
 // The folder above an exe folder (bin to the game root): its top level and SAVES only, never a walk.

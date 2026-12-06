@@ -250,13 +250,18 @@ const SIDELINED_MARKERS = new Set(KNOWN_CRACK_LOADERS.filter((loader) => loader.
 const LOADER_MARKERS = new Set([...KNOWN_CRACK_LOADERS.flatMap((loader) => loader.markers), ...SIDELINED_MARKERS]);
 const LOADER_SUFFIXES = KNOWN_CRACK_LOADERS.flatMap((loader) => loader.suffixes || []);
 
+// Whether one of these file names is a crack loader's, live or set aside by a switch. Names only.
+function namesHoldLoaderFiles(names) {
+  return (names || []).some((name) => {
+    const lower = String(name).toLowerCase();
+    return LOADER_MARKERS.has(lower) || LOADER_SUFFIXES.some((suffix) => lower.endsWith(suffix));
+  });
+}
+
 // Any crack loader's file in `dir`, live or set aside by a switch: whatever runtime is there may be its.
 function holdsLoaderFiles(dir) {
   try {
-    return fs.readdirSync(dir).some((name) => {
-      const lower = name.toLowerCase();
-      return LOADER_MARKERS.has(lower) || LOADER_SUFFIXES.some((suffix) => lower.endsWith(suffix));
-    });
+    return namesHoldLoaderFiles(fs.readdirSync(dir));
   } catch {
     return false;
   }
@@ -582,4 +587,4 @@ function runsAsSpacewar(dirs) {
   return false;
 }
 
-module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, detectWorkingCrackLoader, withScanMemo, hasWorkingCrackLoader, servesOnlinePlay, disableLoaderMarkers, replaceableCrackFiles, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };
+module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, namesHoldLoaderFiles, detectWorkingCrackLoader, withScanMemo, hasWorkingCrackLoader, servesOnlinePlay, disableLoaderMarkers, replaceableCrackFiles, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };

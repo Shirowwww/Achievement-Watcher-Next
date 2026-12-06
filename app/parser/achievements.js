@@ -66,6 +66,8 @@ const { hostPaths, pathKey, withHostsMemo } = require('../util/winHosts.js');
 const inScan = (fn) => crackLoaderDetect.withScanMemo(() => withHostsMemo(fn));
 const { compatdataDirs } = require('../util/winePrefixes.js');
 const portFinder = require(path.join(appPath, 'portFinder.js'));
+const knownPorts = require(path.join(appPath, 'knownPorts.js'));
+const gameTitle = require(path.join(appPath, '..', 'util', 'gameTitle.js'));
 const portLaunchers = require('../util/portLaunchers.js');
 const { xdgAppDirs } = require('../util/xdgAppDirs.js');
 const uplayAutoMap = require(path.join(appPath, 'uplayAutoMap.js'));
@@ -2555,9 +2557,11 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     if (holdsClaimedInstall(dir)) return;
     const exe = exeDetect.detect(dir, path.basename(dir), {});
     if (!exe) return;
+    // A known port names its game and console; its launcher's version resource says nothing about either.
+    const port = knownPorts.knownPortIn(dir, readEntries);
     // Repacks often rename the folder ("Game123", "0xDEADBEEF"); the exe's own version resource is a
     // better display name, unless it's a generic descriptor ("Installer", "Application").
-    const rawProductName = (pe.readExeProductName(exe.full) || '').trim();
+    const rawProductName = port ? '' : (pe.readExeProductName(exe.full) || '').trim();
     if (exeDetect.isInstallerProductName(rawProductName)) return; // a repack's installer or update, not the game
     if (isNonGameProduct(rawProductName)) return;
     // A renamed emulator still says what it is in its version resource (Ryujinx.exe reads "Ryujinx"),
@@ -2567,7 +2571,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
       ? rawProductName
       : '';
     const folderName = path.basename(dir);
-    const name = unconfiguredDisplayName(folderName, exe.name, productName && productName.trim().length >= 3 ? productName.trim() : '', dir);
+    const name = port ? port.title : unconfiguredDisplayName(folderName, exe.name, productName && productName.trim().length >= 3 ? productName.trim() : '', dir);
     // A crack loader states the Steam AppID it emulates in its own config (ALI213.ini and Hoodlum/
     // CODEX-style inis carry "AppID = <n>"), so it is not an unidentified install.
     const id = declaredEmulatorAppid(dir, entries) || unrealDeclaredAppid(dir) || 'local-' + (crc32(path.resolve(dir).toLowerCase()) >>> 0).toString(16);
@@ -2581,10 +2585,12 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
       data: {
         type: 'unconfigured',
         gameDir: dir,
-        exe: exe.full,
+        // A known port's game program, never the launcher beside it: the Watchdog times that one.
+        exe: port ? port.exe : exe.full,
         hasSteamApiDll: hasDll(entries || []) || emu.dll.length > 0,
         steamSettings: emu.steamSettings || null,
         productName: productName || '',
+        ...(port ? { knownPort: port.key, platform: port.console } : {}),
         ...(launcherDetect.hasRuneEpicMarker(entries || [])
           ? {
               runeEpic: true,
@@ -3837,21 +3843,63 @@ async function readManualSchema(appid, { option }) {
   game.gameDir = path.dirname(appid.data.exe);
   game.exe = appid.data.exe;
   game.exeConfident = true;
-  const platform = String(appid.data.platform || '').toLowerCase();
-  if (/playstation/.test(platform)) game.system = 'playstation';
-  else if (/xbox/.test(platform)) game.system = 'xbox';
-  else if (/nintendo|switch/.test(platform)) game.system = 'nintendo';
+  const system = manualSystemOf(appid.data.platform);
+  if (system) game.system = system;
   return game;
+}
+
+function manualSystemOf(platform) {
+  const name = String(platform || '').toLowerCase();
+  if (/playstation/.test(name)) return 'playstation';
+  if (/xbox/.test(name)) return 'xbox';
+  if (/nintendo|switch/.test(name)) return 'nintendo';
+  return '';
+}
+
+/*
+  The names a game's art is searched under: the title the user gave it first (a rename is how a name
+  no catalogue knows gets fixed), then its own, so a personal title that finds nothing costs no art.
+  `identity` is { appid, source, system }, what gameTitle keys a rename on.
+*/
+function artSearchNames(identity, name) {
+  gameTitle.setUserDataPath(_userDataPath || userDataDir());
+  const custom = gameTitle.customTitle(identity);
+  const own = String(name || '').trim();
+  return custom && custom.toLowerCase() !== own.toLowerCase() ? [custom, own].filter(Boolean) : [own];
+}
+
+function seedKnownPortPlaytime(appid, name) {
+  const exePath = String(appid.data.exe);
+  const binary = path.basename(exePath);
+  try {
+    const claimable = !gameIndex.binaryClaimedByBetterMatch(appid.appid, name, binary, exePath);
+    gameIndex.upsert({ appid: appid.appid, name, binary: claimable ? binary : '', exePath: claimable ? exePath : '', source: appid.source || 'Unconfigured' });
+  } catch (err) {
+    debug.log(`[${appid.appid}] port playtime seed failed: ${err.message || err}`);
+  }
+}
+
+// The first answer `ask(name)` gives over `names`, in order, or null.
+async function firstArtAnswer(names, ask) {
+  for (const name of names) {
+    const found = await ask(name);
+    if (found) return found;
+  }
+  return null;
 }
 
 async function manualPlaceholderGame(appid, requestedTitle) {
   let links = {};
   try {
-    links = (await ipcInvoke('get-images-for-game', {
-      name: requestedTitle,
-      platform: appid.data.platform,
-      gameId: appid.data.storeAppId,
-    })) || {};
+    const names = artSearchNames({ appid: appid.appid, source: appid.source || 'Manual', system: manualSystemOf(appid.data.platform) }, requestedTitle);
+    links =
+      (await firstArtAnswer(names, (name) =>
+        ipcInvoke('get-images-for-game', {
+          name,
+          platform: appid.data.platform,
+          gameId: appid.data.storeAppId,
+        })
+      )) || {};
   } catch {
     /* no community art - empty tile */
   }
@@ -4159,11 +4207,15 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       }
       if (!img.header || !img.portrait || !img.background || !img.icon) {
         try {
-          const fallback = (await ipcInvoke('get-images-for-game', {
-            name: uname,
-            platform: appid.data.platform || 'PC',
-            gameId: steamappid || appid.appid,
-          })) || {};
+          const names = artSearchNames({ appid: appid.appid, source: appid.source || 'Unconfigured', system: appid.data.uplayR2 ? 'uplay' : undefined }, uname);
+          const fallback =
+            (await firstArtAnswer(names, (name) =>
+              ipcInvoke('get-images-for-game', {
+                name,
+                platform: appid.data.platform || 'PC',
+                gameId: steamappid || appid.appid,
+              })
+            )) || {};
           img.header = img.header || fallback.landscape || '';
           img.portrait = img.portrait || fallback.portrait || '';
           // Community heroes are raw key art; only Steam's own page backgrounds come pre-darkened.
@@ -4177,6 +4229,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
           /* no community art - placeholder */
         }
       }
+      // A known port's program is certain, so the Watchdog times it like any detected game.
+      if (appid.data.knownPort && appid.data.exe) seedKnownPortPlaytime(appid, uname);
       return {
         appid: appid.appid,
         steamappid,
@@ -4186,6 +4240,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         gameDir: appid.data.gameDir,
         unconfigured: true,
         uplayR2: !!appid.data.uplayR2,
+        // A known port carries the console it came from, for its platform and its art lookups.
+        ...(appid.data.knownPort ? { knownPort: appid.data.knownPort, platform: appid.data.platform } : {}),
         installed: true,
         img,
         achievement: { total: 0, unlocked: 0, list: [] },
@@ -4213,11 +4269,12 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
           tile's icons, and the scan waited for each one.
         */
         const platform = sgdbAssetCache.artPlatform(appid, game);
-        const cached = sgdbAssetCache.readCached(_userDataPath || userDataDir(), game.name, platform, appid.appid);
+        const names = artSearchNames({ appid: appid.appid, source: game.source || appid.source, system: game.system }, game.name);
         const fallback =
-          (cached === undefined
-            ? await ipcInvoke('get-images-for-game', { name: game.name, platform, gameId: appid.appid })
-            : cached) || {};
+          (await firstArtAnswer(names, async (name) => {
+            const cached = sgdbAssetCache.readCached(_userDataPath || userDataDir(), name, platform, appid.appid);
+            return cached === undefined ? ipcInvoke('get-images-for-game', { name, platform, gameId: appid.appid }) : cached;
+          })) || {};
         game.img = fillArt(game.img, fallback, appid.data.type);
       } catch (err) {
         debug.log(`[${appid.appid}] artwork fallback failed: ${err.message || err}`);
@@ -5763,4 +5820,7 @@ module.exports._internal = {
   isLibraryLikeFolderName: (name) => saveRoots.isLibraryLikeFolderName(name),
   unconfiguredDisplayName,
   isNonGameProduct,
+  scanUnconfiguredInstalls,
+  artSearchNames,
+  seedKnownPortPlaytime,
 };

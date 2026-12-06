@@ -4148,6 +4148,49 @@ function steamGridDbTokens(value) {
     .map((token) => SGDB_ROMAN[token] || token);
 }
 
+// The same name as another catalogue spells it: "&" for "and", "Marvels" for "Marvel's", a leading "The".
+function steamGridDbLooseTokens(value) {
+  const tokens = steamGridDbTokens(
+    String(value || '')
+      .replace(/&/g, ' and ')
+      .replace(/([a-z0-9])['’]s\b/gi, '$1s')
+  );
+  return tokens[0] === 'the' ? tokens.slice(1) : tokens;
+}
+
+// A series name that is a soundtrack, a DLC or a bundle, or carries a number, is never the game's.
+const SGDB_SIDE_ENTRY = /\b(?:soundtrack|ost|dlc|season\s+pass|demo|artbook|art\s+book|expansion|bundle|collection|pack)\b/i;
+const SGDB_SERIES_SEPARATOR = /\s*:\s+|\s+\p{Pd}\s+/u;
+
+/*
+  Second look, only once the strict rules found nothing, and only for a single candidate: the same
+  name spelled loosely, else a name that is exactly the subtitle of "Series: Subtitle" (a user who
+  calls the game "Ocarina of Time"). Two games answering means no answer: a wrong cover is worse.
+*/
+function pickSteamGridDbLoose(list, name, launchYear = 0) {
+  const query = steamGridDbLooseTokens(name).join(' ');
+  if (!query) return null;
+  const released = (g) => (Number(g.release_date) > 0 ? new Date(Number(g.release_date) * 1000).getUTCFullYear() : 0);
+  const single = (found) => {
+    if (found.length === 1) return found[0];
+    const onConsole = launchYear > 0 ? found.filter((g) => released(g) >= launchYear) : [];
+    return onConsole.length === 1 ? onConsole[0] : null;
+  };
+  const same = list.filter((g) => g && steamGridDbLooseTokens(g.name).join(' ') === query);
+  if (same.length) return single(same);
+  // A subtitle names a game; a bare edition ("Definitive Edition") or a side entry names none.
+  if (query.split(' ').length < 2 || SGDB_SIDE_ENTRY.test(name) || !String(name).replace(SGDB_EDITION_TAIL, '').trim()) return null;
+  const subtitled = list.filter((g) => {
+    const parts = String((g && g.name) || '').split(SGDB_SERIES_SEPARATOR);
+    if (parts.length < 2) return false;
+    const series = parts[0];
+    const subtitle = String(g.name).slice(series.length).replace(SGDB_SERIES_SEPARATOR, '');
+    const seriesTokens = steamGridDbTokens(series);
+    return seriesTokens.length > 0 && !seriesTokens.some((token) => /\d/.test(token)) && !SGDB_SIDE_ENTRY.test(series) && steamGridDbLooseTokens(subtitle).join(' ') === query;
+  });
+  return single(subtitled);
+}
+
 /*
   `launchYear` is the year the game's console came out, when it is a console: of two games named
   alike, the one released before it cannot be this one. When that leaves none, the first stays.
@@ -4166,6 +4209,10 @@ function pickSteamGridDbGame(games, name, { relaxed = false, launchYear = 0 } = 
     return tokens.length > 0 && queryTokens.every((t) => tokens.includes(t));
   };
   const close = list.find((g) => carriesQuery(g) && tokensOf(g).length - queryTokens.length <= 1);
+  if (!close) {
+    const second = pickSteamGridDbLoose(list, name, launchYear);
+    if (second) return second;
+  }
   if (close || !relaxed) return close || null;
   /*
     Last resort, once every query has come back with nothing: an entry that carries the whole name
