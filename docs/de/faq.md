@@ -95,7 +95,7 @@ Fast sicher ist es der Steam-Emulator oder ein Ubisoft-Loader, und ein Fehlalarm
 
 ### Windows SmartScreen warnt vor dem Installer {#windows-smartscreen-warns-about-the-installer}
 Releases sind mit dem eigenen Zertifikat des Projekts signiert statt mit einem kommerziellen, deshalb kann SmartScreen um Bestätigung bitten. Du musst das Zertifikat nie installieren, und das eingebaute Update installiert nur damit signierte Dateien. Lade nur von der [offiziellen Releaseseite](https://github.com/Shirowwww/Achievement-Watcher-Next/releases) herunter. Um einen Installer selbst zu prüfen, führe `Get-FileHash <installer> -Algorithm SHA256` aus und öffne `https://www.virustotal.com/gui/file/<hash>`. Das aktuelle Release ist
-[3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f).
+[3.13.0](https://www.virustotal.com/gui/file/a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12).
 Siehe [Fehlerbehebung → Ein Release selbst prüfen](troubleshooting.md#checking-a-release-yourself).
 
 ### Warum erscheint unter Linux eine Schlüsselbund-Abfrage? {#on-linux-why-does-a-keyring-prompt-appear}

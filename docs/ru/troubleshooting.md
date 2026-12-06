@@ -153,12 +153,12 @@ AW Next следит за исполняемым файлом игры. Если
 Каждый опубликованный установщик можно найти в VirusTotal по его SHA-256:
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.12.9.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.13.0.exe" -Algorithm SHA256
 ```
 
 Откройте `https://www.virustotal.com/gui/file/<the hash it prints>`. Для текущего выпуска это
-[установщик 3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f)
-(`a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f`).
+[установщик 3.13.0](https://www.virustotal.com/gui/file/a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12)
+(`a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12`).
 
 Несколько срабатываний на сборке с файлами эмулятора - это ложное срабатывание, описанное ниже. Важно, чтобы хеш совпадал с опубликованным файлом.
 

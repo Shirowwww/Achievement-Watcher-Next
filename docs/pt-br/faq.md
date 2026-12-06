@@ -95,7 +95,7 @@ Quase certamente é o emulador da Steam ou um loader da Ubisoft, e um falso posi
 
 ### O Windows SmartScreen avisa sobre o instalador {#windows-smartscreen-warns-about-the-installer}
 As versões são assinadas com o certificado próprio do projeto em vez de um comercial, então o SmartScreen pode pedir confirmação. Você nunca precisa instalar esse certificado, e a atualização embutida só instala arquivos assinados com ele. Baixe só da [página oficial de versões](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). Para conferir um instalador você mesmo, rode `Get-FileHash <installer> -Algorithm SHA256` e abra `https://www.virustotal.com/gui/file/<hash>`. A versão atual é
-[3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f).
+[3.13.0](https://www.virustotal.com/gui/file/a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12).
 Veja [Solução de problemas → Conferir uma versão você mesmo](troubleshooting.md#checking-a-release-yourself).
 
 ### No Linux, por que aparece um pedido do chaveiro? {#on-linux-why-does-a-keyring-prompt-appear}

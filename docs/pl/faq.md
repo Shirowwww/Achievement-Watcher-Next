@@ -95,7 +95,7 @@ To prawie na pewno emulator Steam albo loader Ubisoft i fałszywy alarm: te plik
 
 ### Windows SmartScreen ostrzega przed instalatorem {#windows-smartscreen-warns-about-the-installer}
 Wydania są podpisane własnym certyfikatem projektu, a nie komercyjnym, więc SmartScreen może poprosić o potwierdzenie. Nigdy nie musisz instalować tego certyfikatu, a wbudowana aktualizacja instaluje tylko pliki nim podpisane. Pobieraj tylko z [oficjalnej strony wydań](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). Aby samemu sprawdzić instalator, uruchom `Get-FileHash <installer> -Algorithm SHA256` i otwórz `https://www.virustotal.com/gui/file/<hash>`. Bieżące wydanie to
-[3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f).
+[3.13.0](https://www.virustotal.com/gui/file/a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12).
 Zobacz [Rozwiązywanie problemów → Samodzielne sprawdzenie wydania](troubleshooting.md#checking-a-release-yourself).
 
 ### Dlaczego w Linuksie pojawia się prośba o pęk kluczy? {#on-linux-why-does-a-keyring-prompt-appear}

@@ -161,7 +161,7 @@
   "install.step3Body": "它就是那个监视器。实时通知和游戏时长都依赖它保持运行。",
   "install.step3Title": "让它留在任务栏托盘",
   "install.title": "让它跑起来",
-  "install.virustotal": "当前安装程序的 <a href=\"https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f\" rel=\"noopener\">VirusTotal</a> 报告。少量启发式检出是模拟器引起的误报。",
+  "install.virustotal": "当前安装程序的 <a href=\"https://www.virustotal.com/gui/file/a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12\" rel=\"noopener\">VirusTotal</a> 报告。少量启发式检出是模拟器引起的误报。",
   "more.backupBody": "设置、预设、主题和游戏时长打包成一个文件，换新电脑时用。",
   "more.backupTitle": "个人资料备份",
   "more.collectionsBody": "你自己的游戏列表，可设置颜色和图标。",

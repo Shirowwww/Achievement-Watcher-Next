@@ -184,7 +184,7 @@ Report a vulnerability privately through the [security policy](SECURITY.md).
 
 Download only from the [official releases](https://github.com/Shirowwww/Achievement-Watcher-Next/releases).
 Each release can be checked on VirusTotal by its SHA-256
-([3.12.9](https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f)),
+([3.13.0](https://www.virustotal.com/gui/file/a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12)),
 and the updater installs only an update signed by the project's pinned `CN=Shirow` certificate. The
 project contains no game files and does not bypass online ownership checks.
 

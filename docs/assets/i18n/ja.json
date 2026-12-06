@@ -161,7 +161,7 @@
   "install.step3Body": "それが監視役です。リアルタイム通知とプレイ時間は、これが動いていることに依存します。",
   "install.step3Title": "トレイに常駐させておく",
   "install.title": "動かすまで",
-  "install.virustotal": "現在のインストーラーの <a href=\"https://www.virustotal.com/gui/file/a748b49a4dca84c7d348f09e3f0f0c685171ad3ed2d3c332bf3f462a6351e80f\" rel=\"noopener\">VirusTotal</a> レポート。いくつかのヒューリスティック検出はエミュレーターによる誤検出です。",
+  "install.virustotal": "現在のインストーラーの <a href=\"https://www.virustotal.com/gui/file/a202cd7a46a654a1f4e2c17db3471ad47b9720c67e93b1b5737f720be4465d12\" rel=\"noopener\">VirusTotal</a> レポート。いくつかのヒューリスティック検出はエミュレーターによる誤検出です。",
   "more.backupBody": "設定、プリセット、テーマ、プレイ時間をひとつのファイルに。新しい PC への引っ越しに。",
   "more.backupTitle": "プロフィールのバックアップ",
   "more.collectionsBody": "色とアイコンを付けられる、自分だけのゲームリスト。",
