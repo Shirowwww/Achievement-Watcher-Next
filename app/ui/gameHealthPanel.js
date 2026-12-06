@@ -412,6 +412,8 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     // A crack that never writes down an unlock (Razor1911's GTA IV), named by the parser.
     noAchievementRecord: game.noAchievementRecord || '',
     isUbisoft,
+    // A Uplay layer in the folder: the GBE fix never rewrites such a folder, so Health must not offer it.
+    ubisoftSteam: !isUbisoft && forced !== 'steam' && gameDirExists && uplayR2.detectEmulator(gameDir).type !== 'none',
     installed: !!game.installed,
     gameDir,
     gameDirExists,
@@ -563,6 +565,12 @@ function gameHealthExplanationText(report) {
       return t('gh-why-emulator-missing', 'This game needs a Steam emulator to record achievements, and none is set up in its folder. Use the emulator fix from the game’s right-click menu to set one up.', "Ce jeu a besoin d'un émulateur Steam pour enregistrer les succès, et aucun n'est installé dans son dossier. Utilise le fix émulateur du menu clic droit du jeu.");
     case 'emulator-runtime-missing':
       return t('gh-why-emulator-runtime-missing', 'The achievement data is in place, but the emulator file that reads it is missing from the game folder, so nothing will ever be recorded. AW Next can put it back.', "Les données de succès sont en place, mais le fichier d'émulateur qui les lit est absent du dossier du jeu : rien ne sera jamais enregistré. AW Next peut le remettre.");
+    case 'emulator-runtime-ubisoft':
+      return t(
+        'gh-why-emulator-runtime-ubisoft',
+        'This is a Ubisoft game: it hands its achievements to Ubisoft Connect, not to the Steam file, so replacing that file with the Steam emulator would record nothing. If it runs on a Ubisoft emulator, set Game settings > Emulator source to Ubisoft (Uplay R1/R2) and apply the Ubisoft achievement fix.',
+        "C'est un jeu Ubisoft : il transmet ses succès à Ubisoft Connect, pas au fichier Steam, donc remplacer ce fichier par l'émulateur Steam n'enregistrerait rien. S'il tourne avec un émulateur Ubisoft, règle Réglages du jeu > Source de l'émulateur sur Ubisoft (Uplay R1/R2) et applique le correctif de succès Ubisoft."
+      );
     case 'emulator-runtime-foreign':
       if (p.keptBy) {
         return t(

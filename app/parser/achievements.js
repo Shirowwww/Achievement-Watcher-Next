@@ -75,6 +75,7 @@ const { elfArch, isElf } = require(path.join(appPath, '..', 'util', 'elf.js'));
 const crackLoaderDetect = require(path.join(appPath, '..', 'util', 'crackLoaderDetect.js'));
 const unrealLayout = require(path.join(appPath, '..', 'util', 'unrealLayout.js'));
 const emulatorFixEligibility = require(path.join(appPath, '..', 'util', 'emulatorFixEligibility.js'));
+const emulatorSourceOverride = require(path.join(appPath, 'emulatorSourceOverride.js'));
 const gameHealthRepair = require(path.join(appPath, '..', 'util', 'gameHealthRepair.js'));
 const repairJournal = require(path.join(appPath, '..', 'util', 'repairJournal.js'));
 const autoFixPlan = require(path.join(appPath, '..', 'util', 'autoFixPlan.js'));
@@ -1622,6 +1623,11 @@ async function repairHealthFindings({ appid, gameDir, diagnosis, schema, option,
 module.exports.autoApplyEmulatorFix = autoApplyEmulatorFix;
 async function autoApplyEmulatorFix({ gameDir, gameName, appid, steamSettings, option, detectedEmu = null, detectedExe = null, skipAdvanced = false, schema = null, requireGameExecutable = false, onlyIfUnconfigured = false, beforeWrite = null } = {}) {
   if (!gameDir || !_userDataPath) throw new Error('game folder/user data path unavailable');
+  // Scan and Fix all both land here: a folder with a Uplay layer never gets a GBE dll (unless forced to Steam).
+  if (uplayR2.detectEmulator(gameDir).type !== 'none' && emulatorSourceOverride.get(appid) !== 'steam') {
+    debug.log(`[${appid}] automatic emulator fix skipped - Uplay layer in ${gameDir}`);
+    return { skipped: true, reason: 'uplay-r2', tag: '', steamSettingsDirs: [] };
+  }
   if (onlyIfUnconfigured) {
     const eligibility = emulatorFixEligibility.inspect({ gameDir });
     if (!eligibility.eligible) {

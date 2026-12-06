@@ -191,4 +191,68 @@ test('unrelated uplay-named files and backups are not evidence', () => {
   assert.equal(uplayR2.hasEmulatorEvidence(bin), false);
 });
 
+/*
+  A scene Steam dll beside a Uplay loader that proves no emulator: the GBE fix never rewrites a
+  folder with a Uplay layer, so Game Health must not offer it there either.
+*/
+const foreignRuntimeReport = {
+  steamSettings: 'D:\\Games\\Crack\\steam_settings',
+  emulator: 'gbe',
+  dllCount: 1,
+  issues: [{ level: 'error', code: 'RUNTIME_DLL_NOT_EMULATOR', message: 'the dll is not a Goldberg/GBE runtime' }],
+  achievements: { expected: 22, found: 22, missing: [], missingIcons: [] },
+};
+
+const foreignHealth = (appid, extra = {}) =>
+  gameHealth.deriveHealth({
+    appid,
+    name: 'Crack',
+    installed: true,
+    gameDir: 'D:\\Games\\Crack',
+    gameDirExists: true,
+    exe: 'D:\\Games\\Crack\\Game.exe',
+    exeExists: true,
+    emulated: true,
+    goldberg: foreignRuntimeReport,
+    achievements: { total: 22, unlocked: 0 },
+    ...extra,
+  });
+
+test('a foreign runtime beside a Uplay layer is told so and offered no GBE install', () => {
+  const health = foreignHealth('552520', { ubisoftSteam: true });
+
+  assert.equal(health.reason, 'emulator-runtime-ubisoft');
+  assert.ok(!health.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME), `actions: ${health.actions.join(', ')}`);
+});
+
+test('a foreign runtime with no Uplay layer keeps the runtime install, Ubisoft title or not', () => {
+  for (const appid of ['1245620', '552520']) {
+    const health = foreignHealth(appid);
+
+    assert.equal(health.reason, 'emulator-runtime-foreign', appid);
+    assert.ok(health.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME), appid);
+  }
+});
+
+test('a family that keeps its Valve dll keeps its own sentence, Uplay layer or not', () => {
+  const kept = { ...foreignRuntimeReport, issues: [{ level: 'error', code: 'RUNTIME_DLL_NOT_EMULATOR', data: { keptBy: 'VOICES38' } }] };
+  const health = foreignHealth('552520', { goldberg: kept, ubisoftSteam: true });
+
+  assert.equal(health.reason, 'emulator-runtime-foreign');
+  assert.equal(health.params.keptBy, 'VOICES38');
+  assert.ok(!health.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME));
+});
+
+test('Fix all and the scan fix never put GBE in a folder with a Uplay loader, even one proving no emulator', async () => {
+  const { bin } = steamCrackGame(552520);
+  write(path.join(bin, 'uplay_r1_loader64.dll'), fakePe('UPLAY_Init UPLAY_ACH_GetAchievements'));
+  const before = fs.readdirSync(bin).sort();
+
+  const setup = await achievements.autoApplyEmulatorFix({ gameDir: bin, gameName: 'Far Cry 5', appid: '552520', option: { emulator: {} } });
+
+  assert.equal(setup.skipped, true);
+  assert.equal(setup.reason, 'uplay-r2');
+  assert.deepEqual(fs.readdirSync(bin).sort(), before, 'the folder is untouched');
+});
+
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));

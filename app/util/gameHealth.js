@@ -599,7 +599,9 @@ function emulatorCheck(rawSignals) {
   const foreignRuntime = codes.has('RUNTIME_DLL_NOT_EMULATOR');
   // A family that needs the Valve dll it ships (VOICES38): swapping it crashes the game.
   const keptBy = (goldberg.issues || []).map((issue) => issue && issue.code === 'RUNTIME_DLL_NOT_EMULATOR' && issue.data && issue.data.keptBy).find(Boolean) || '';
-  const needsRuntime = (engineUnconfigured || foreignRuntime) && !keptBy;
+  // A Ubisoft title on Steam hands its unlocks to Ubisoft Connect: a GBE dll over the crack's records nothing.
+  const ubisoftRuntime = foreignRuntime && !keptBy && signals.ubisoftSteam === true;
+  const needsRuntime = (engineUnconfigured || foreignRuntime) && !keptBy && !ubisoftRuntime;
   // REFramework hides steam_settings from the emulator: 'missing' or 'stale' loses unlocks now,
   // 'no-storage' is said before its first launch, as a note.
   const reframework = (goldberg.issues || []).find((issue) => issue && issue.code === 'REFRAMEWORK_HIDES_SETTINGS' && issue.data);
@@ -616,6 +618,7 @@ function emulatorCheck(rawSignals) {
     ...(mismatch ? { appidOnDisk: mismatch.onDisk, appidExpected: mismatch.expected } : {}),
     ...(foreignRuntime ? { foreignRuntime: true } : {}),
     ...(keptBy ? { keptBy } : {}),
+    ...(ubisoftRuntime ? { ubisoftRuntime: true } : {}),
     ...(reframeworkState ? { reframework: reframeworkState } : {}),
   };
 
@@ -906,6 +909,7 @@ function explain(state, checks, signals) {
   if (emulator && emulator.level === LEVEL.FAIL && emulator.blocking) {
     // The runtime is present, it just belongs to another crack - a different sentence from "the
     // emulator file is missing", and a different thing for the user to decide.
+    if (emulator.params && emulator.params.ubisoftRuntime) return { reason: 'emulator-runtime-ubisoft', params: emulator.params };
     if (emulator.params && emulator.params.foreignRuntime) return { reason: 'emulator-runtime-foreign', params: emulator.params };
     const canInstall = emulator.actions.includes(ACTION.INSTALL_RUNTIME);
     return { reason: canInstall ? 'emulator-runtime-missing' : 'emulator-missing', params: emulator.params };

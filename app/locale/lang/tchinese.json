@@ -3036,6 +3036,7 @@
     "gh-why-emulator-runtime-missing": "成就資料都在，但遊戲資料夾中缺少負責讀取的模擬器檔案，因此永遠不會記錄到任何東西。AW Next 可以把它放回去。",
     "gh-why-emulator-runtime-foreign": "成就資料都在，但這款遊戲載入的 Steam 檔案來自另一個破解檔，從未讀取它們，因此那裡永遠不會記錄任何東西。AW Next 可以在其上安裝支援的模擬器 - 目前的檔案會被保留。",
     "gh-why-emulator-runtime-kept": "成就資料已就位，但此 {keptBy} 版本不會載入 AW Next 找到的模擬器檔案，並且需要它隨附的 Steam 檔案：替換該檔案會導致遊戲當機，因此這裡不會替換任何內容。請檢查該版本是否仍保有全部隨附檔案。",
+    "gh-why-emulator-runtime-ubisoft": "這是一款 Ubisoft 遊戲：它把成就交給 Ubisoft Connect，而不是 Steam 檔案，因此用 Steam 模擬器替換該檔案不會記錄任何內容。如果它執行在 Ubisoft 模擬器上，請將 遊戲設定 > 模擬器來源 設為 Ubisoft (Uplay R1/R2)，並套用 Ubisoft 成就修復。",
     "gh-why-uplay-broken": "這款遊戲的 Ubisoft 模擬器設定並不完整，所以解鎖沒有被記錄下來。請使用下方的 Uplay R1/R2 修復按鈕。",
     "gh-why-achievement-data-incomplete": "AW Next 手上這款遊戲的成就清單和遊戲實際會尋找的內容不符，因此有些解鎖會被漏掉。這份清單可以用官方資料重新寫入。",
     "gh-why-achievement-icons-missing": "成就清單是完整的，每次解鎖都會被偵測到。只是缺少部分圖示，重寫成就資料即可下載。",
