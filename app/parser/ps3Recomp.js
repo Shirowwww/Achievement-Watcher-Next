@@ -11,7 +11,8 @@
   into <dev_hdd0>/home/<user>/trophy/<NPWR>_00 (TROPCONF.SFM, TROP.SFM, the icons), and keeps the
   unlocks there in trophies.txt. Its launcher gives each game <folder>/data/dev_hdd0 (Into the Nexus:
   nexus/data/dev_hdd0). Such a set is read on its own, without the disc; an RPCS3 set holds
-  TROPUSR.DAT and is left to the RPCS3 reader.
+  TROPUSR.DAT and is left to the RPCS3 reader. The same set can sit beside the unlock file, as
+  <gamedata>/trophies/<NPWR>_NN next to <NPWR>.json (God of War: Ascension recomp, #263).
 
   A port RecompLauncher installs (recomplauncher.json naming PS3 discs) is found by
   ps3RecompLauncher.js. Its runtime fork names the unlock file after the whole set and stores PS3
@@ -136,6 +137,23 @@ function hasPortEvidence(root) {
 // A set as RACiT installs it: the console's TROPCONF.SFM and TROP.SFM, never RPCS3's TROPUSR.DAT.
 const isInstalledSet = (dir) => isRegularFile(path.join(dir, 'TROPCONF.SFM')) && isRegularFile(path.join(dir, 'TROP.SFM')) && !fs.existsSync(path.join(dir, 'TROPUSR.DAT'));
 
+// Sets beside the runtime's unlock files in <gamedata>/trophies; the unlock file is the runtime's JSON.
+function gamedataSets(root) {
+  const dir = trophiesDir(root, launchContract(root));
+  const entries = readDirectory(dir);
+  // Lower-case name -> the name on disk, so a case-sensitive file system gets the file that exists.
+  const jsonNames = new Map(entries.filter((entry) => entry.isFile() && PROGRESS_NAME.test(entry.name)).map((entry) => [entry.name.toLowerCase(), entry.name]));
+  return entries
+    .filter((entry) => entry.isDirectory() && SET_ID.test(entry.name) && isInstalledSet(path.join(dir, entry.name)))
+    .slice(0, MAX_SETS)
+    .map((entry) => {
+      const shared = `${entry.name.slice(0, 9)}.json`;
+      const whole = `${entry.name}.json`;
+      const progress = jsonNames.get(shared.toLowerCase()) || jsonNames.get(whole.toLowerCase()) || shared;
+      return { npcommid: entry.name, dir: path.join(dir, entry.name), base: root, progressFile: path.join(dir, progress) };
+    });
+}
+
 function installedSetsIn(hdd, base) {
   const sets = [];
   for (const user of readDirectory(path.join(hdd, 'home'))) {
@@ -157,12 +175,14 @@ function installedSetsIn(hdd, base) {
 function installedSets(root) {
   const hdd = path.join(root, 'data', 'dev_hdd0');
   const own = isRealDirectory(hdd) ? installedSetsIn(hdd, root) : [];
-  if (own.length === 0) return own;
+  const beside = gamedataSets(root);
+  if (own.length === 0) return beside;
   const children = readDirectory(root)
     .filter((entry) => entry.isDirectory() && !SKIP_DIRECTORIES.test(entry.name))
     .slice(0, MAX_CHILD_FOLDERS)
     .map((entry) => path.join(root, entry.name));
-  return own.concat(children.flatMap((child) => (isRealDirectory(path.join(child, 'data', 'dev_hdd0')) ? installedSetsIn(path.join(child, 'data', 'dev_hdd0'), child) : [])));
+  const all = own.concat(children.flatMap((child) => (isRealDirectory(path.join(child, 'data', 'dev_hdd0')) ? installedSetsIn(path.join(child, 'data', 'dev_hdd0'), child) : [])));
+  return all.concat(beside.filter((set) => !all.some((known) => known.npcommid === set.npcommid)));
 }
 
 const hasEvidence = (root) => hasPortEvidence(root) || launcher.isPort(root) || installedSets(root).length > 0;
@@ -282,8 +302,8 @@ function installedGames(root) {
       npcommid: set.npcommid,
       trophyDir: set.dir,
       exe: '',
-      trophiesDir: set.dir,
-      progressFile: path.join(set.dir, INSTALLED_UNLOCKS),
+      trophiesDir: set.progressFile ? path.dirname(set.progressFile) : set.dir,
+      progressFile: set.progressFile || path.join(set.dir, INSTALLED_UNLOCKS),
     };
   });
 }
@@ -415,11 +435,16 @@ function readUnlocks(data) {
   const none = { unlocked: new Map(), unstable: false };
   if (info.trophyDir) return readInstalledUnlocks(info);
   if (!info.progressFile || !PROGRESS_NAME.test(path.basename(String(info.progressFile)))) return none;
-  const ids = trophyIds(info.trophyFile, readContainer, info.trophyEntry || '');
-  if (!ids || !fs.existsSync(info.progressFile)) return none;
-  const raw = formats.readBounded(info.progressFile, MAX_PROGRESS_BYTES);
+  return readJsonUnlocks(info.progressFile, trophyIds(info.trophyFile, readContainer, info.trophyEntry || ''));
+}
+
+// The runtime's unlock JSON read against the list's ids; `ids` is null when the list is unreadable.
+function readJsonUnlocks(file, ids) {
+  const none = { unlocked: new Map(), unstable: false };
+  if (!ids || !fs.existsSync(file)) return none;
+  const raw = formats.readBounded(file, MAX_PROGRESS_BYTES);
   if (!raw) {
-    debug.warn(`[ps3recomp] '${info.progressFile}' is not a regular file under ${MAX_PROGRESS_BYTES} bytes, ignored`);
+    debug.warn(`[ps3recomp] '${file}' is not a regular file under ${MAX_PROGRESS_BYTES} bytes, ignored`);
     return none;
   }
   const text = raw.toString('utf8').replace(/^﻿/, '').trim();
@@ -446,8 +471,10 @@ const INSTALLED_ROW = /^(\d{1,4})(?:[ \t]+(\d{1,12}))?(?:[ \t]|$)/;
 // trophies.txt is rewritten whole and every line ends in a newline: an empty or cut file is one being written.
 function readInstalledUnlocks(info) {
   const none = { unlocked: new Map(), unstable: false };
-  if (path.basename(String(info.progressFile || '')) !== INSTALLED_UNLOCKS) return none;
+  const name = path.basename(String(info.progressFile || ''));
+  if (name !== INSTALLED_UNLOCKS && !PROGRESS_NAME.test(name)) return none;
   const ids = trophyIds(path.join(info.trophyDir, 'TROP.SFM'), (file) => readInstalledContainer(path.dirname(file), /^TROP\.SFM$/i));
+  if (name !== INSTALLED_UNLOCKS) return readJsonUnlocks(info.progressFile, ids);
   if (!ids || !fs.existsSync(info.progressFile)) return none;
   const raw = formats.readBounded(info.progressFile, MAX_PROGRESS_BYTES);
   if (!raw) {

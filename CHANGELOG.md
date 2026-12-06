@@ -112,6 +112,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **PS3Recomp ports that keep their trophy set beside the unlocks (#263).** A port built on
+  PS3Recomp whose trophy set sits in its gamedata trophies folder, next to the file where it saves
+  unlocks, such as God of War: Ascension recomp, now shows its full list with names, pictures and
+  unlock dates, even without the original disc, and each new unlock gets a notification.
 - **A game you only own no longer takes another game's launcher (#262).** A game known only from your
   Steam account library, or with no install AW Next knows of, no longer claims a running program on a
   common name such as Launcher.exe, setup.exe or game.exe: Rocket League's Launcher.exe from Epic no

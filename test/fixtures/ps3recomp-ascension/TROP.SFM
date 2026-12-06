@@ -1,0 +1,152 @@
+<!--Sce-Np-Trophy-Signature: 4c39b98c0100000000000000a5c43182001e4a67ead38de4ed1fbf40b1bd6c332b65f87db025363b123b2eed66fee6155f7703e76a6968fd9616f4422c3b89bf82e3e92e04c4656aaf9509be3bc8053aa17c84d74421eea0ab093729b7a60379d13a3e27577cf73df24d577578e1bda2849b4cd453bf27096fa7be094652ea15ab9d588c81a32de653e651a02b196eadbcb862d528c4550e0fb0297ee6083513-->
+<trophyconf version="1.1" policy="large">
+ <npcommid>NPWR00802_00</npcommid>
+ <trophyset-version>01.00</trophyset-version>
+ <parental-level license-area="default">0</parental-level>
+ <title-name>God of War: Ascension™</title-name>
+ <title-detail>This is the trophy set for God of War: Ascension™</title-detail>
+ <trophy id="000" hidden="no" ttype="P" pid="-1">
+  <name>Champion of the Gods</name>
+  <detail>Unlock all Trophies</detail>
+ </trophy>
+ <trophy id="001" hidden="yes" ttype="B" pid="000">
+  <name>Blood Oath</name>
+  <detail>Complete the MP Training in Olympus</detail>
+ </trophy>
+ <trophy id="002" hidden="yes" ttype="B" pid="000">
+  <name>Prison Break</name>
+  <detail>Free Kratos from his imprisonment</detail>
+ </trophy>
+ <trophy id="003" hidden="yes" ttype="B" pid="000">
+  <name>Gotta Hand It To You</name>
+  <detail>Defeat the infected Hand of Aegaeon </detail>
+ </trophy>
+ <trophy id="004" hidden="yes" ttype="B" pid="000">
+  <name>Unleashed</name>
+  <detail>Disarm a grappled enemy</detail>
+ </trophy>
+ <trophy id="005" hidden="no" ttype="B" pid="000">
+  <name>Big Spender</name>
+  <detail>Upgrade any Magic to the next level</detail>
+ </trophy>
+ <trophy id="006" hidden="yes" ttype="B" pid="000">
+  <name>Round and Round</name>
+  <detail>Solve the Rolling Crusher Puzzle</detail>
+ </trophy>
+ <trophy id="007" hidden="yes" ttype="B" pid="000">
+  <name>Open Minded</name>
+  <detail>Win the Buttonless MiniGame against a Juggernaut</detail>
+ </trophy>
+ <trophy id="008" hidden="yes" ttype="B" pid="000">
+  <name>Can't Stop, Won't Stop. BadBoy!</name>
+  <detail>Perform a 1000 Hit Combo</detail>
+ </trophy>
+ <trophy id="009" hidden="no" ttype="B" pid="000">
+  <name>Swinger</name>
+  <detail>Ring out an enemy with the Club</detail>
+ </trophy>
+ <trophy id="010" hidden="yes" ttype="B" pid="000">
+  <name>Snakes on a Train</name>
+  <detail>Ride the snake back to the Tower of Delphi</detail>
+ </trophy>
+ <trophy id="011" hidden="no" ttype="B" pid="000">
+  <name>Tools of the Trade</name>
+  <detail>Use All 5 World Weapons in Combat</detail>
+ </trophy>
+ <trophy id="012" hidden="yes" ttype="B" pid="000">
+  <name>Hot Lunch</name>
+  <detail>Win the Buttonless MiniGame against a Manticore</detail>
+ </trophy>
+ <trophy id="013" hidden="yes" ttype="B" pid="000">
+  <name>Gateway Gas</name>
+  <detail>Breathe the toxic gases within the Oracle's Temple</detail>
+ </trophy>
+ <trophy id="014" hidden="no" ttype="B" pid="000">
+  <name>Handyman</name>
+  <detail>Reconstruct the Water Wheel of Kirra</detail>
+ </trophy>
+ <trophy id="015" hidden="yes" ttype="B" pid="000">
+  <name>Hold Still Please</name>
+  <detail>Slow 100 Enemies with the Amulet of Uroborus&#x0a;</detail>
+ </trophy>
+ <trophy id="016" hidden="no" ttype="B" pid="000">
+  <name>That's Gonna Leave a Mark</name>
+  <detail>Spill 500 buckets of blood on Kratos</detail>
+ </trophy>
+ <trophy id="017" hidden="no" ttype="B" pid="000">
+  <name>You Bastards!</name>
+  <detail>Treat the Martyr of Hecatonchires poorly</detail>
+ </trophy>
+ <trophy id="018" hidden="yes" ttype="B" pid="000">
+  <name>Hello, Friend</name>
+  <detail>Use the Oath Stone of Orkos in Combat 10 Times</detail>
+ </trophy>
+ <trophy id="019" hidden="yes" ttype="B" pid="000">
+  <name>Tag Teamed</name>
+  <detail>Hit 100 Enemies with the Oath Stone of Orkos</detail>
+ </trophy>
+ <trophy id="020" hidden="no" ttype="B" pid="000">
+  <name>Tell Me How You Really Feel</name>
+  <detail>Kill 25 Enemies using the Rage of the Gods</detail>
+ </trophy>
+ <trophy id="021" hidden="yes" ttype="S" pid="000">
+  <name>Biting the Hand that Feeds You</name>
+  <detail>Defeat Megaera and the Titan Hecatonchires</detail>
+ </trophy>
+ <trophy id="022" hidden="yes" ttype="S" pid="000">
+  <name>Maybe you should call a Doctor?</name>
+  <detail>Keep the Rage Meter Filled for 2+ Minutes</detail>
+ </trophy>
+ <trophy id="023" hidden="yes" ttype="S" pid="000">
+  <name>Quaid!!!</name>
+  <detail>Defeat Pollux</detail>
+ </trophy>
+ <trophy id="024" hidden="yes" ttype="S" pid="000">
+  <name>Bros before Hos</name>
+  <detail>Escape the Fury Ambush</detail>
+ </trophy>
+ <trophy id="025" hidden="no" ttype="S" pid="000">
+  <name>Fireproof</name>
+  <detail>Complete the Screw of Archimedes without getting hit by the Fire Traps</detail>
+ </trophy>
+ <trophy id="026" hidden="no" ttype="S" pid="000">
+  <name>Light as a Feather</name>
+  <detail>Collect all of the Phoenix Feathers</detail>
+ </trophy>
+ <trophy id="027" hidden="no" ttype="S" pid="000">
+  <name>The Eyes have It</name>
+  <detail>Collect all of the Gorgon Eyes</detail>
+ </trophy>
+ <trophy id="028" hidden="no" ttype="S" pid="000">
+  <name>Fully Loaded</name>
+  <detail>Completely Upgrade Kratos</detail>
+ </trophy>
+ <trophy id="029" hidden="no" ttype="S" pid="000">
+  <name>Lubed up</name>
+  <detail>Complete the slide in the Statue of Apollo without dying</detail>
+ </trophy>
+ <trophy id="030" hidden="yes" ttype="S" pid="000">
+  <name>Blind Justice</name>
+  <detail>Use the Eyes of Truth successfully</detail>
+ </trophy>
+ <trophy id="031" hidden="no" ttype="G" pid="000">
+  <name>No Drake. You can't have these.</name>
+  <detail>Collect all Artifacts in the game</detail>
+ </trophy>
+ <trophy id="032" hidden="yes" ttype="G" pid="000">
+  <name>Next time use the stairs</name>
+  <detail>Complete the Gauntlet of Archimedes</detail>
+ </trophy>
+ <trophy id="033" hidden="no" ttype="G" pid="000">
+  <name>If it ain't broke...</name>
+  <detail>Reconstruct all of the Decayed Chests</detail>
+ </trophy>
+ <trophy id="034" hidden="yes" ttype="G" pid="000">
+  <name>Bond Broken</name>
+  <detail>Complete the Game</detail>
+ </trophy>
+ <trophy id="035" hidden="yes" ttype="G" pid="000">
+  <name>Legendary Warrior</name>
+  <detail>Complete the game on Hard Difficulty</detail>
+ </trophy>
+</trophyconf>

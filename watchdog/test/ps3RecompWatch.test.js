@@ -172,6 +172,29 @@ test('a RecompLauncher port on a disc image is followed in <data>/user/trophies,
   }
 });
 
+test('a set beside its unlock json (God of War: Ascension, #263) is watched, a new unlock announced', async () => {
+  const root = path.join(temp, 'ascension', 'ascension');
+  const trophies = path.join(root, 'gamedata', 'trophies');
+  const dir = path.join(trophies, 'NPWR00802_00');
+  const source = path.join(__dirname, '..', '..', 'test', 'fixtures', 'ps3recomp-ascension');
+  for (const file of ['TROPCONF.SFM', 'TROP.SFM']) fixture.write(path.join(dir, file), fs.readFileSync(path.join(source, file)));
+  const json = path.join(trophies, 'NPWR00802.json');
+  fixture.writeUnlocks(json, [{ id: 2, timestamp: 1796543194 }]);
+  writeDb([root]);
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fixture.writeUnlocks(json, [{ id: 2, timestamp: 1796543194 }, { id: 3, timestamp: 1796543810 }]);
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
+    assert.equal(ctx.sent.length, 1, 'the unlock present at start is not replayed');
+    assert.equal(ctx.sent[0].gameDisplayName, 'God of War: Ascension');
+    assert.equal(ctx.sent[0].time, 1796543810);
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('the source switched off watches nothing', async () => {
   const ctx = context();
   ctx.options.achievement_source.ps3recomp = false;

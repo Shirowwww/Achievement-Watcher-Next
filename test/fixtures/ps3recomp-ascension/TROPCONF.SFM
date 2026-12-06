@@ -1,0 +1,42 @@
+<!--Sce-Np-Trophy-Signature: 4c39b98c01000000000000005549626dca6eb0f73a1f975167411e799ebade7cc279c8fc4a126223d8ef584299669fe7496dd80b898a3b084661c7ceed521612437a2a54ed588a7803ced48df62bb91ca9a0093a2a3fed23a99b98ad18b07c6b1707fa898aa921e6fb576c224823a036f0a9eca0f1a03cf13891250d8ff620e59b8c2b188c4a2960e60f409c2a20dbef419124f846391753585ac10d0e37a49f-->
+<trophyconf version="1.1" policy="large">
+ <npcommid>NPWR00802_00</npcommid>
+ <trophyset-version>01.00</trophyset-version>
+ <parental-level license-area="default">0</parental-level>
+ <trophy id="000" hidden="no" ttype="P" pid="-1"/>
+ <trophy id="001" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="002" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="003" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="004" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="005" hidden="no" ttype="B" pid="000"/>
+ <trophy id="006" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="007" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="008" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="009" hidden="no" ttype="B" pid="000"/>
+ <trophy id="010" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="011" hidden="no" ttype="B" pid="000"/>
+ <trophy id="012" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="013" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="014" hidden="no" ttype="B" pid="000"/>
+ <trophy id="015" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="016" hidden="no" ttype="B" pid="000"/>
+ <trophy id="017" hidden="no" ttype="B" pid="000"/>
+ <trophy id="018" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="019" hidden="yes" ttype="B" pid="000"/>
+ <trophy id="020" hidden="no" ttype="B" pid="000"/>
+ <trophy id="021" hidden="yes" ttype="S" pid="000"/>
+ <trophy id="022" hidden="yes" ttype="S" pid="000"/>
+ <trophy id="023" hidden="yes" ttype="S" pid="000"/>
+ <trophy id="024" hidden="yes" ttype="S" pid="000"/>
+ <trophy id="025" hidden="no" ttype="S" pid="000"/>
+ <trophy id="026" hidden="no" ttype="S" pid="000"/>
+ <trophy id="027" hidden="no" ttype="S" pid="000"/>
+ <trophy id="028" hidden="no" ttype="S" pid="000"/>
+ <trophy id="029" hidden="no" ttype="S" pid="000"/>
+ <trophy id="030" hidden="yes" ttype="S" pid="000"/>
+ <trophy id="031" hidden="no" ttype="G" pid="000"/>
+ <trophy id="032" hidden="yes" ttype="G" pid="000"/>
+ <trophy id="033" hidden="no" ttype="G" pid="000"/>
+ <trophy id="034" hidden="yes" ttype="G" pid="000"/>
+ <trophy id="035" hidden="yes" ttype="G" pid="000"/>
+</trophyconf>
