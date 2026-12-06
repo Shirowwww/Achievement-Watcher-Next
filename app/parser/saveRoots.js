@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const listDrive = require(path.join(__dirname, '..', 'util', 'listDrive.js'));
-const { hostPath, hostFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { hostPath, hostFor, scanShared } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const { appHosts } = require(path.join(__dirname, '..', 'util', 'appHosts.js'));
 const { SAVE_ROOTS, rowDir } = require(path.join(__dirname, 'emuSaveRoots.js'));
 
@@ -66,10 +66,14 @@ function isSharedSaveRoot(dir) {
   return SHARED_SAVE_ROOT.test(String(dir || ''));
 }
 
+// The list is built once per scan (each game asks); whether a root exists is still asked every time.
 function defaultSteamEmuSaveRoots({ existingOnly = false, expandProgramDataSteam = false } = {}) {
-  const roots = [];
-  for (const host of appHosts()) addHostRoots(roots, host, { expandProgramDataSteam });
-  return existingOnly ? roots.filter((p) => fs.existsSync(p)) : roots;
+  const roots = scanShared(`steamEmuSaveRoots:${expandProgramDataSteam}`, () => {
+    const built = [];
+    for (const host of appHosts()) addHostRoots(built, host, { expandProgramDataSteam });
+    return built;
+  });
+  return existingOnly ? roots.filter((p) => fs.existsSync(p)) : roots.slice();
 }
 
 // The library side of one row expanded to its child folders (ProgramData\Steam).

@@ -6,11 +6,14 @@ const winHosts = require(path.join(__dirname, 'winHosts.js'));
 
 // The hosts of winHosts.js as the app sees them: on Windows, this machine's registry and Documents
 // folder are read through reg.js, exactly as the sources always did.
+// Built once per scan (winHosts.withHostsMemo): on Linux each build reads every Wine and Proton prefix.
 function appHosts() {
-  return winHosts.listHosts({
-    nativeDocuments: () => reg.readRegistryStringAndExpand('HKCU', winHosts.SHELL_FOLDERS_KEY, 'Personal'),
-    nativeRegistry: { value: reg.readRegistryValue, subkeys: reg.listRegistryAllSubkeys, valueNames: reg.ListRegistryAllValues },
-  });
+  return winHosts.scanShared('appHosts', () =>
+    winHosts.listHosts({
+      nativeDocuments: () => reg.readRegistryStringAndExpand('HKCU', winHosts.SHELL_FOLDERS_KEY, 'Personal'),
+      nativeRegistry: { value: reg.readRegistryValue, subkeys: reg.listRegistryAllSubkeys, valueNames: reg.ListRegistryAllValues },
+    })
+  );
 }
 
 // Every host's Documents folders: the shell folder first (often redirected, to OneDrive say), then

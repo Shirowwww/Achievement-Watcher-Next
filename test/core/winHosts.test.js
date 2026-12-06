@@ -272,6 +272,24 @@ test('a scan builds the host list once, and the next scan builds it again', asyn
   await withHostsMemo(async () => assert.notEqual(listHosts(), first, 'a new scan sees a prefix made since'));
 });
 
+// appHosts() always passes options, so it shares its list through scanShared, like the save roots.
+test('the app host list and the save roots are built once per scan, and every time outside one', async () => {
+  const { withHostsMemo } = require('../../app/util/winHosts.js');
+  const { appHosts } = require('../../app/util/appHosts.js');
+  const { defaultSteamEmuSaveRoots } = require('../../app/parser/saveRoots.js');
+  assert.notEqual(appHosts(), appHosts(), 'outside a scan every call looks again');
+  let first;
+  await withHostsMemo(async () => {
+    first = appHosts();
+    assert.equal(appHosts(), first, 'inside it, one list');
+    const roots = defaultSteamEmuSaveRoots();
+    roots.push('/added/by/a/caller');
+    assert.ok(!defaultSteamEmuSaveRoots().includes('/added/by/a/caller'), 'a caller gets its own copy of the shared roots');
+    assert.deepEqual(defaultSteamEmuSaveRoots({ existingOnly: true }), defaultSteamEmuSaveRoots().filter((dir) => fs.existsSync(dir)), 'existence is still asked each time');
+  });
+  await withHostsMemo(async () => assert.notEqual(appHosts(), first, 'a new scan builds its own'));
+});
+
 test('inside a scan, a Steam game still gets its own Proton prefix first', LINUX_ONLY, () => {
   const { withHostsMemo } = require('../../app/util/winHosts.js');
   const home = tmp('aw-home-');

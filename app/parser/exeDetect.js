@@ -573,9 +573,9 @@ function bestFolderMatch(gameName, folders) {
   let bestDir = null;
   let bestScore = -1;
   for (const f of folders) {
-    if (!numbersAgree(gameName, f)) continue;
     const s = nameSimilarity(gameName, f.name);
-    if (s >= FOLDER_MATCH_THRESHOLD && s > bestScore) {
+    // Numbers checked last: the rule only vetoes, and most folders already fail the threshold.
+    if (s >= FOLDER_MATCH_THRESHOLD && s > bestScore && numbersAgree(gameName, f)) {
       bestScore = s;
       bestDir = f.dir;
     }

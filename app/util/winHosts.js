@@ -232,11 +232,14 @@ let hostsMemoDepth = 0;
 // path's resolved key: hostsFor resolves every host's root on every call.
 let manifestsMemo = null;
 let realKeyMemo = null;
+// Values derived from the host list (appHosts.js, the existing save roots), under a caller's key.
+let keyedHostsMemo = null;
 
 function withHostsMemo(fn) {
   if (hostsMemoDepth === 0) {
     manifestsMemo = new Map();
     realKeyMemo = new Map();
+    keyedHostsMemo = new Map();
   }
   hostsMemoDepth += 1;
   const release = () => {
@@ -245,6 +248,7 @@ function withHostsMemo(fn) {
       hostsMemo = null;
       manifestsMemo = null;
       realKeyMemo = null;
+      keyedHostsMemo = null;
     }
   };
   let result;
@@ -263,6 +267,13 @@ function listHosts(options) {
   if (options !== undefined || hostsMemoDepth === 0) return buildHosts(options);
   if (!hostsMemo) hostsMemo = buildHosts();
   return hostsMemo;
+}
+
+// build() once per scan for `key`, like the host list itself; outside a scan, every call builds.
+function scanShared(key, build) {
+  if (!keyedHostsMemo) return build();
+  if (!keyedHostsMemo.has(key)) keyedHostsMemo.set(key, build());
+  return keyedHostsMemo.get(key);
 }
 
 function buildHosts({
@@ -377,4 +388,4 @@ function allowedFromConfig(candidate, origin) {
   return !host || host === networkHostOf(origin);
 }
 
-module.exports = { listHosts, withHostsMemo, pathKey, hostPath, hostPaths, hostsFor, hostFor, firstExisting, winToUnix, allowedFromConfig, expandKnownVariables, xdgUserDir, SHELL_FOLDERS_KEY };
+module.exports = { listHosts, scanShared, withHostsMemo, pathKey, hostPath, hostPaths, hostsFor, hostFor, firstExisting, winToUnix, allowedFromConfig, expandKnownVariables, xdgUserDir, SHELL_FOLDERS_KEY };
