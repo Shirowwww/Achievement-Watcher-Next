@@ -179,7 +179,9 @@ module.exports.start = async (ctx) => {
   module.exports.stop();
   if (!kit.canStart(ctx, SOURCE_SWITCH)) return;
   const sources = ctx.options.achievement_source || {};
+  const waited = new Set(recompLauncher.waitedDataFolders());
   for (const dataDir of recompLauncher.dataFolders()) {
+    if (!waited.has(dataDir) && !isDirectory(dataDir)) continue;
     try {
       seedBaselines(dataDir, sources);
       attach(dataDir, ctx);

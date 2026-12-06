@@ -65,14 +65,18 @@ const hostsOf = ({ hosts, platform, env, home } = {}) => hosts || (platform || e
 const unique = (folders) => [...new Set(folders.filter(Boolean))];
 
 // The folders its library.json can be in, the launcher's data folder on each host.
-function dataFolders(where = {}) {
+function dataFolders(where = {}, keep = () => true) {
   const folders = [];
-  for (const host of hostsOf(where)) {
+  for (const host of hostsOf(where).filter(keep)) {
     folders.push(hostPath(host, 'APPDATA', APP_ID));
     if (host.kind === 'linux') folders.push(path.join(host.env.USERPROFILE, '.var', 'app', FLATPAK_ID, 'data', APP_ID));
   }
   return unique(folders);
 }
+
+// The machine's own folders, worth watching before the launcher creates them; one per Wine prefix
+// would cost a watch per prefix for a launcher almost never run there.
+const waitedDataFolders = (where = {}) => dataFolders(where, (host) => ['native', 'linux', 'env'].includes(host.kind));
 
 // Where the launcher puts games unless told otherwise, on each host.
 function defaultLibrary(where = {}) {
@@ -207,4 +211,4 @@ function manifestProgram(root) {
   return built || starts.find(isFile) || '';
 }
 
-module.exports = { installFolders, gameProgram, dataFolders, defaultLibrary, installedIn, recordAt, manifestOf, isInstall, MANIFEST };
+module.exports = { installFolders, gameProgram, dataFolders, waitedDataFolders, defaultLibrary, installedIn, recordAt, manifestOf, isInstall, MANIFEST };

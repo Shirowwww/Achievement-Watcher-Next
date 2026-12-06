@@ -53,3 +53,13 @@ test('a native Linux launcher keeps reading XDG_DATA_HOME and the Games folder',
   assert.ok(launcher.dataFolders({ platform: 'linux', env, home }).includes(path.join(home, 'data', APP_ID)));
   assert.ok(launcher.defaultLibrary({ platform: 'linux', env, home }).includes(path.join(home, 'Games', 'Recomp Library')));
 });
+
+test('only the machine data folders are waited for, a Wine prefix one counts once it exists', () => {
+  const home = path.join(path.sep, 'home', 'me');
+  const prefix = path.join(home, 'Games', 'wine');
+  const hosts = [linuxHost(home), prefixHost(prefix)];
+
+  const waited = launcher.waitedDataFolders({ platform: 'linux', hosts });
+
+  assert.deepEqual(waited, [path.join(home, '.local', 'share', APP_ID), path.join(home, '.var', 'app', 'com.recomplauncher.RecompLauncher', 'data', APP_ID)]);
+});
