@@ -112,6 +112,22 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Small interface fixes.** Export logs is also in Help, so Simple mode can send a log; empty folder
+  lists say so; the overlay's column headers line up with its rows; the notification test buttons
+  fill their rows; the first sound choice keeps its label after a language change; a scan no longer
+  reopens a game page you left; and the Notifications toggle is now called Playtime notifications.
+- **Switching the preset you customize no longer asks to replace changes you never made.** Picking
+  another preset under Customize a preset no longer stops on a "Replace your changes?" question
+  right after choosing the first one, a question that could hide behind the window and leave it
+  looking frozen.
+- **Ubisoft Connect games show up without being launched first.** A game installed through Ubisoft
+  Connect no longer stays out of the library until it is played or its achievements tab is opened:
+  AW Next downloads its achievement list from Ubisoft in the background and lists it at 0 unlocked,
+  at the latest on the next library refresh.
+- **Fewer lost settings and stale lists.** Switching Steam account no longer shows the previous
+  account's library, a platform pick or hidden game is no longer lost when antivirus holds the file,
+  a cover found missing is searched again after a few days, and a RecompLauncher inside a Wine
+  prefix is found on Linux.
 - **A cracked Ubisoft game sold on Steam gets the Ubisoft fix, not the Steam one.** When such a game,
   like Far Cry 5, carries a Ubisoft emulator next to its Steam crack, AW Next now treats it as a
   Ubisoft game everywhere: the right-click menu, Game Health, Fix all and the automatic fix offer the
