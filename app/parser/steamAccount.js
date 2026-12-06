@@ -143,13 +143,16 @@ const LIBRARY_CACHE_VERSION = 2;
 /*
   A library scan should not call Steam every time. The cache is a plain timestamped JSON file;
   unreadable or stale, it is just ignored, never repaired. `fetchLibrary` asks Steam (through the
-  main process, which holds the session) and only runs on a cache miss.
+  main process, which holds the session) and only runs on a cache miss. A cache holds one account's
+  games: given a `steamid`, a cache saved for another one is ignored.
 */
-async function loadLibrary({ cacheFile, fetchLibrary, log = () => {}, now = Date.now(), ttlMs = LIBRARY_TTL_MS } = {}) {
+async function loadLibrary({ cacheFile, steamid = '', fetchLibrary, log = () => {}, now = Date.now(), ttlMs = LIBRARY_TTL_MS } = {}) {
   const fsp = require('node:fs/promises');
+  const account = String(steamid || '');
   try {
     const cached = JSON.parse(await fsp.readFile(cacheFile, 'utf8'));
-    if (Number(cached.version) === LIBRARY_CACHE_VERSION && Number(cached.savedAt) + ttlMs > now && Array.isArray(cached.owned)) {
+    const sameAccount = !account || String(cached.steamid || '') === account;
+    if (sameAccount && Number(cached.version) === LIBRARY_CACHE_VERSION && Number(cached.savedAt) + ttlMs > now && Array.isArray(cached.owned)) {
       return libraryFromPlain(cached);
     }
   } catch {
@@ -173,6 +176,7 @@ async function loadLibrary({ cacheFile, fetchLibrary, log = () => {}, now = Date
         JSON.stringify({
           version: LIBRARY_CACHE_VERSION,
           savedAt: now,
+          steamid: account,
           owned: library.owned,
           family: library.family,
           names: Object.fromEntries(library.names),
@@ -186,6 +190,11 @@ async function loadLibrary({ cacheFile, fetchLibrary, log = () => {}, now = Date
     }
   }
   return library;
+}
+
+// Signing out forgets the account's games: the next sign-in asks Steam rather than reading this file.
+async function clearLibraryCache(cacheFile) {
+  await require('node:fs/promises').rm(cacheFile, { force: true });
 }
 
 /*
@@ -257,6 +266,7 @@ module.exports = {
   libraryToPlain,
   libraryFromPlain,
   loadLibrary,
+  clearLibraryCache,
   fetchPlayerAchievements,
   LIBRARY_CACHE_VERSION,
 };

@@ -79,12 +79,13 @@ function marketplaceArtUrl(titleId, file) {
   return `http://download.xbox.com/content/images/66acd000-77fe-1000-9115-d802${String(titleId).toLowerCase()}/1033/${file}`;
 }
 
-// A 404 is remembered with an empty marker so a title the host does not know costs one request per
-// picture, not one per scan. Network failures are not: offline today says nothing about tomorrow.
-// A host that just failed is left alone for a while, so a blocked or retired host costs one timeout
-// per session window rather than one per missing picture of every scan.
-// Keyed by the fetch implementation too, so a caller with its own transport starts afresh.
+// A 404, 403 or 410 is remembered with an empty marker so a title the host does not know costs one
+// request per picture, not one per scan. Network failures are not: offline today says nothing about tomorrow.
+const REMEMBERED_STATUSES = new Set([403, 404, 410]);
+// A host that just failed or answered anything else lasting (5xx, no picture) is left alone for a
+// while, so it costs one request per session window rather than one per missing picture of every scan.
 const HOST_COOLDOWN_MS = 10 * 60 * 1000;
+// Keyed by the fetch implementation too, so a caller with its own transport starts afresh.
 const downUntilByFetch = new WeakMap();
 
 // The app's parser log; the Watchdog leaves it silent. A refusal is logged once per host and reason.
@@ -110,6 +111,7 @@ async function fetchImage(url, iconPath, fetchImpl = nodeFetch) {
   const host = new URL(url).host;
   if (!downUntilByFetch.has(fetchImpl)) downUntilByFetch.set(fetchImpl, new Map());
   const hostDownUntil = downUntilByFetch.get(fetchImpl);
+  const markHostDown = () => hostDownUntil.set(host, Date.now() + HOST_COOLDOWN_MS);
   if ((hostDownUntil.get(host) || 0) > Date.now()) return 'failed';
   let resp;
   try {
@@ -117,21 +119,23 @@ async function fetchImage(url, iconPath, fetchImpl = nodeFetch) {
   } catch (err) {
     // Requests already in flight fail together: only the first opens the cooldown and says why.
     const alreadyDown = (hostDownUntil.get(host) || 0) > Date.now();
-    hostDownUntil.set(host, Date.now() + HOST_COOLDOWN_MS);
+    markHostDown();
     if (!alreadyDown) log(`[images] ${host} unreachable (${(err && (err.name || err.code)) || 'Error'}: ${(err && err.message) || err}); left alone for ${HOST_COOLDOWN_MS / 60000} min`);
     return 'failed';
   }
-  if (resp.status === 404) {
+  if (REMEMBERED_STATUSES.has(resp.status)) {
     await fsp.writeFile(missPath, '').catch(() => {});
     return 'missing';
   }
   if (!resp.ok) {
     logRefusal(host, `answered ${resp.status}`);
+    markHostDown();
     return 'failed';
   }
   const buf = Buffer.from(await resp.arrayBuffer());
   if (!isImage(buf)) {
     logRefusal(host, 'answered something that is not a picture');
+    markHostDown();
     return 'failed';
   }
   // Written aside then moved in: a torn file would otherwise pass the existsSync check forever.

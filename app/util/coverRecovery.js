@@ -38,7 +38,14 @@ function createCoverMissStore({ file, ttlMs = MISS_TTL_MS, now = Date.now } = {}
     }
   };
   return {
-    has: (key) => load().has(key),
+    // Checked on every call: a window open for days must not serve a miss past its lifetime.
+    has(key) {
+      const at = load().get(key);
+      if (at === undefined) return false;
+      if (now() - at < ttlMs) return true;
+      misses.delete(key);
+      return false;
+    },
     add(key) {
       load().set(key, now());
       save();
@@ -68,9 +75,9 @@ function createCoverRecovery({ store }) {
       inFlight.set(key, pending);
       pending.then(
         (result) => {
-          if (result && result.path) return;
-          if (result && result.reason === 'missing') store.add(key);
-          else if (inFlight.get(key) === pending) inFlight.delete(key);
+          // A settled lookup leaves inFlight: a miss is served by the store, a find by the caller.
+          if (inFlight.get(key) === pending) inFlight.delete(key);
+          if (result && !result.path && result.reason === 'missing') store.add(key);
         },
         () => {
           if (inFlight.get(key) === pending) inFlight.delete(key);

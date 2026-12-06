@@ -506,6 +506,7 @@ ipcMain.handle('steam:logout', async () => {
     const { steamAuth, sessionFile } = steamAuthOptions();
     await steamAuth.clearSteamSession({ sessionFile });
     await session.fromPartition(steamAuth.STEAM_SESSION_PARTITION).clearStorageData();
+    await require(path.join(app.getAppPath(), 'parser/steamAccount.js')).clearLibraryCache(path.join(userData, 'steam_cache', 'library.json'));
     return { ok: true };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };

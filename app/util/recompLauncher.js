@@ -18,8 +18,8 @@
 */
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
+const { listHosts, hostPath } = require(path.join(__dirname, 'winHosts.js'));
 
 const APP_ID = 'com.recomplauncher.app';
 const FLATPAK_ID = 'com.recomplauncher.RecompLauncher';
@@ -59,15 +59,30 @@ const isFolder = (dir) => {
 
 const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
 
-// The folders its library.json can be in, the launcher's data folder on each system.
-function dataFolders({ platform = process.platform, env = process.env, home = os.homedir() } = {}) {
-  if (platform === 'win32') return env.APPDATA ? [path.join(env.APPDATA, APP_ID)] : [];
-  const data = env.XDG_DATA_HOME || path.join(home, '.local', 'share');
-  return [path.join(data, APP_ID), path.join(home, '.var', 'app', FLATPAK_ID, 'data', APP_ID)];
+// Explicit hosts, or the machine's own (one on Windows, read as before; XDG plus every Wine prefix on Linux).
+const hostsOf = ({ hosts, platform, env, home } = {}) => hosts || (platform || env || home ? listHosts({ platform, env, home }) : listHosts());
+
+const unique = (folders) => [...new Set(folders.filter(Boolean))];
+
+// The folders its library.json can be in, the launcher's data folder on each host.
+function dataFolders(where = {}) {
+  const folders = [];
+  for (const host of hostsOf(where)) {
+    folders.push(hostPath(host, 'APPDATA', APP_ID));
+    if (host.kind === 'linux') folders.push(path.join(host.env.USERPROFILE, '.var', 'app', FLATPAK_ID, 'data', APP_ID));
+  }
+  return unique(folders);
 }
 
-function defaultLibrary({ platform = process.platform, env = process.env, home = os.homedir() } = {}) {
-  return platform === 'win32' ? `${env.SystemDrive || 'C:'}\\Recomp Library` : path.join(home, 'Games', 'Recomp Library');
+// Where the launcher puts games unless told otherwise, on each host.
+function defaultLibrary(where = {}) {
+  const env = where.env || process.env;
+  const folders = hostsOf(where).map((host) => {
+    if (host.kind === 'native') return `${env.SystemDrive || 'C:'}\\Recomp Library`;
+    if (host.kind === 'linux') return path.join(host.env.USERPROFILE, 'Games', 'Recomp Library');
+    return host.kind === 'env' ? null : host.localPath('C:\\Recomp Library');
+  });
+  return unique(folders);
 }
 
 const asText = (value) => (typeof value === 'string' && value.trim() ? value.trim() : '');
@@ -123,7 +138,7 @@ function foldersOf(dir) {
 */
 function installFolders(where = {}) {
   const found = new Set();
-  const libraryDirs = new Set([defaultLibrary(where)]);
+  const libraryDirs = new Set(defaultLibrary(where));
   for (const folder of dataFolders(where)) {
     const library = libraryIn(folder);
     if (!library) continue;

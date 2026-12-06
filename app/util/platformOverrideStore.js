@@ -22,7 +22,8 @@ const setStoreFile = (file) => {
 const file = () => storeFile || path.join(userDataDir(), 'cfg', FILE_NAME);
 
 // Only known choices survive a read, older spellings mapped to today's, so no unknown badge is painted.
-function readAll() {
+// A locked file reads as empty for display, but throws when `strict`: a write must not start from nothing.
+function read(strict) {
   const target = file();
   let data;
   try {
@@ -30,6 +31,7 @@ function readAll() {
   } catch (err) {
     // Moved aside so the next set() cannot erase every other pick with it.
     if (err instanceof SyntaxError) quarantineCorruptFile(target);
+    else if (strict && (!err || err.code !== 'ENOENT')) throw err;
     return {};
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
@@ -39,6 +41,8 @@ function readAll() {
       .filter(([, key]) => key)
   );
 }
+
+const readAll = () => read(false);
 
 function writeAll(map) {
   fs.mkdirSync(path.dirname(file()), { recursive: true });
@@ -50,12 +54,12 @@ const get = (appid) => readAll()[String(appid)] || null;
 function set(appid, key) {
   const id = String(appid == null ? '' : appid);
   if (!id || !isPlatformChoice(key)) throw new Error(`invalid platform override: ${id} => ${key}`);
-  writeAll({ ...readAll(), [id]: key });
+  writeAll({ ...read(true), [id]: key });
 }
 
 // "Automatic": the detected platform again.
 function remove(appid) {
-  const map = readAll();
+  const map = read(true);
   const id = String(appid);
   if (!Object.hasOwn(map, id)) return false;
   const { [id]: _removed, ...rest } = map;

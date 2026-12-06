@@ -257,7 +257,13 @@ function multipartForm(fields) {
 
 function postForm(session, url, fields, headers = {}) {
   const { body, contentType } = multipartForm(fields);
-  return session.fetch(url, { method: 'POST', headers: { ...headers, 'content-type': contentType }, body, credentials: 'include' });
+  return session.fetch(url, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': contentType },
+    body,
+    credentials: 'include',
+    signal: AbortSignal.timeout(STEAM_SITE_CALL_TIMEOUT_MS),
+  });
 }
 
 function postUrlEncoded(session, url, fields) {
@@ -270,6 +276,7 @@ function postUrlEncoded(session, url, fields) {
     },
     body: new URLSearchParams(fields).toString(),
     credentials: 'include',
+    signal: AbortSignal.timeout(STEAM_SITE_CALL_TIMEOUT_MS),
   });
 }
 
@@ -427,7 +434,7 @@ async function personaFromWebApi(token, steamid, fetchImpl) {
     const url = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?access_token=${encodeURIComponent(
       token
     )}&steamids=${encodeURIComponent(steamid)}`;
-    const response = await fetchImpl(url);
+    const response = await fetchImpl(url, { signal: AbortSignal.timeout(STEAM_SITE_CALL_TIMEOUT_MS) });
     if (!response || !response.ok) return '';
     const body = await response.json();
     const player = body && body.response && body.response.players && body.response.players[0];
@@ -442,7 +449,9 @@ async function personaFromWebApi(token, steamid, fetchImpl) {
 async function personaFromCommunity(steamid, session) {
   try {
     if (!session || typeof session.fetch !== 'function') return '';
-    const response = await session.fetch(`https://steamcommunity.com/profiles/${encodeURIComponent(steamid)}/?xml=1`);
+    const response = await session.fetch(`https://steamcommunity.com/profiles/${encodeURIComponent(steamid)}/?xml=1`, {
+      signal: AbortSignal.timeout(STEAM_SITE_CALL_TIMEOUT_MS),
+    });
     if (!response || !response.ok) return '';
     return personaFromProfileXml(await response.text());
   } catch {

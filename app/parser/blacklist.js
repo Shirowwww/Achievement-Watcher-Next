@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { crc32 } = require('../util/crc32.js');
 const { gameIndexFile } = require('../util/dataLayout.js');
+const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 let debug;
 let exclusionFile;
@@ -39,7 +40,7 @@ function excludedIds() {
 
   try {
     let userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
-    const aliases = readAliases();
+    const aliases = readAliasesQuietly();
     const aliasIds = userExclusion.flatMap((id) => aliases[String(id)] || []);
     exclude = [...new Set([...exclude, ...userExclusion, ...aliasIds])];
   } catch {}
@@ -58,18 +59,40 @@ module.exports.getSync = excludedIds;
 */
 const aliasesFile = () => path.join(path.dirname(exclusionFile), 'exclusion-aliases.json');
 
-function readAliases() {
+// Absent or corrupt (moved aside) reads as empty; any other error throws, so a locked file is never
+// rewritten from nothing.
+function readStore(file, empty) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(aliasesFile(), 'utf8'));
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    if (err instanceof SyntaxError) quarantineCorruptFile(file);
+    else if (!err || err.code !== 'ENOENT') throw err;
+    return empty;
+  }
+}
+
+function readAliases() {
+  const parsed = readStore(aliasesFile(), {});
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+}
+
+// For readers that only filter: a locked file must not hide the whole exclusion list.
+function readAliasesQuietly() {
+  try {
+    return readAliases();
   } catch {
     return {};
   }
 }
 
+const readExclusion = () => readStore(exclusionFile, []);
+
 function writeAliases(aliases) {
-  fs.mkdirSync(path.dirname(exclusionFile), { recursive: true });
-  fs.writeFileSync(aliasesFile(), JSON.stringify(aliases, null, 2), 'utf8');
+  writeFileAtomicSync(aliasesFile(), JSON.stringify(aliases, null, 2));
+}
+
+function writeExclusion(list) {
+  writeFileAtomicSync(exclusionFile, JSON.stringify(list, null, 2));
 }
 
 // An install folder is named `local-<crc32>` while no appid is known for it, from either spelling
@@ -129,8 +152,7 @@ function writeNames(names) {
 }
 
 module.exports.reset = async () => {
-  fs.mkdirSync(path.dirname(exclusionFile), { recursive: true });
-  fs.writeFileSync(exclusionFile, JSON.stringify([], null, 2), 'utf8');
+  writeExclusion([]);
   writeNames({});
   writeAliases({});
 };
@@ -298,15 +320,9 @@ module.exports.getUserDetailed = async () => {
 };
 
 module.exports.remove = async (appid) => {
-  let userExclusion;
-  try {
-    userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
-  } catch (e) {
-    userExclusion = [];
-  }
+  const userExclusion = readExclusion();
   const next = (Array.isArray(userExclusion) ? userExclusion : []).filter((id) => String(id) !== String(appid));
-  fs.mkdirSync(path.dirname(exclusionFile), { recursive: true });
-  fs.writeFileSync(exclusionFile, JSON.stringify(next, null, 2), 'utf8');
+  writeExclusion(next);
   const names = readNames();
   if (names[String(appid)] != null) {
     delete names[String(appid)];
@@ -359,7 +375,7 @@ module.exports.lift = async (ids) => {
     delete names[key];
   }
   if (lifted.size === 0) return [];
-  fs.writeFileSync(exclusionFile, JSON.stringify(next, null, 2), 'utf8');
+  writeExclusion(next);
   writeAliases(aliases);
   writeNames(names);
   debug.log(`Lifted ${[...lifted].join(', ')} for a game added by hand.`);
@@ -369,18 +385,11 @@ module.exports.lift = async (ids) => {
 module.exports.add = async (appid, name, otherIds = []) => {
   debug.log(`Blacklisting ${appid} ...`);
 
-  let userExclusion;
-
-  try {
-    userExclusion = JSON.parse(fs.readFileSync(exclusionFile, 'utf8'));
-  } catch (e) {
-    userExclusion = [];
-  }
+  const userExclusion = readExclusion();
 
   if (!userExclusion.some((id) => String(id) === String(appid))) {
     userExclusion.push(appid);
-    fs.mkdirSync(path.dirname(exclusionFile), { recursive: true });
-    fs.writeFileSync(exclusionFile, JSON.stringify(userExclusion, null, 2), 'utf8');
+    writeExclusion(userExclusion);
     debug.log('Done.');
   } else {
     debug.log('Already blacklisted.');
