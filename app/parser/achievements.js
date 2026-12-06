@@ -1039,7 +1039,8 @@ let _uplayLearningInFlight = 0;
 
 // True while work a scan started is still writing after makeList returned: the scan host is only
 // stopped for being idle once this is false, never in the middle of an emulator setup.
-module.exports.backgroundWorkPending = () => _emuFixInFlight.size > 0 || _steamDbLaunchInFlight.size > 0 || _uplayLearningInFlight > 0;
+module.exports.backgroundWorkPending = () =>
+  _emuFixInFlight.size > 0 || _steamDbLaunchInFlight.size > 0 || _uplayLearningInFlight > 0 || ubisoftOfficial.archiveFetchPending();
 
 // A library entry for a game whose metadata lookup failed or timed out. Discovery found real
 // achievement data on disk; the Steam lookup only decorates it, so a failed lookup must never remove
@@ -5394,6 +5395,18 @@ module.exports.detectInstalledAppids = async (option) => {
   }
 };
 
+// Started after this pass and never awaited, so a fetched game is new to the next pass, which refreshes the library.
+function fetchUbisoftArchivesAfterPass(source) {
+  ubisoftOfficial
+    .fetchMissingArchives({ enabled: !!(source && source.ubisoftOfficial) })
+    .then((landed) => {
+      if (landed === 0) return;
+      _discoverCache = null;
+      debug.log(`[ubisoft] fetched ${landed} achievement archive(s) for installed games - they appear from the next scan`);
+    })
+    .catch((err) => debug.log(`[ubisoft] archive fetch pass failed => ${err}`));
+}
+
 /*
   The periodic pass of the background poll once the folders the last full discovery read are proven
   unchanged: only the launcher databases, the registry and the account libraries can still hold a
@@ -5404,6 +5417,7 @@ module.exports.detectInstalledAppids = async (option) => {
 module.exports.detectRegistryAppids = async (option) => {
   try {
     const list = await withHostsMemo(() => dirCache.withScope(() => discoverInScope(option.achievement_source, option.steam.main, null, { walkFolders: false })));
+    fetchUbisoftArchivesAfterPass(option.achievement_source);
     return list.map((g) => String(g.appid));
   } catch (err) {
     debug.error(`detectRegistryAppids failed => ${err}`);
@@ -5458,6 +5472,7 @@ async function loadSteamAccountLibrary() {
   const library = await withTimeout(
     steamAccount.loadLibrary({
       cacheFile: path.join(cacheDir, 'library.json'),
+      steamid,
       // The main process holds the session Steam signs these calls with.
       fetchLibrary: async () => {
         const plain = await ipcInvoke('steam:library');

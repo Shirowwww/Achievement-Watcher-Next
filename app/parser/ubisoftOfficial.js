@@ -291,6 +291,47 @@ async function ensureAchievementsArchive(uplayId, options = {}) {
   }
 }
 
+// Installed products the last scan skipped for want of an archive, fetched by fetchMissingArchives.
+let missingArchiveIds = new Set();
+const ARCHIVE_RETRY_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+const MAX_ARCHIVE_FETCHES_PER_PASS = 3;
+const archiveFetchFailures = new Map();
+let archiveFetchInFlight = false;
+
+function archiveFetchDue(id, now) {
+  const failedAt = archiveFetchFailures.get(id);
+  return failedAt === undefined || now - failedAt >= ARCHIVE_RETRY_COOLDOWN_MS;
+}
+
+// Never part of a scan: a few products in a row, each one that yields nothing left alone for the cooldown.
+async function fetchMissingArchives(options = {}) {
+  if (!options.enabled || archiveFetchInFlight || missingArchiveIds.size === 0) return 0;
+  const ids = [...missingArchiveIds];
+  missingArchiveIds = new Set();
+  const now = Number(options.now) || Date.now();
+  const specs = readProductAchievementSpecs(options.configurationsPath);
+  const wanted = [];
+  for (const id of ids.filter((candidate) => archiveFetchDue(candidate, now))) {
+    if (specs.has(id)) wanted.push(id);
+    else archiveFetchFailures.set(id, now);
+  }
+  const archiveOptions = { configurationsPath: options.configurationsPath, achievementsRoot: options.achievementsRoot };
+  let landed = 0;
+  archiveFetchInFlight = true;
+  try {
+    for (const id of wanted.slice(0, MAX_ARCHIVE_FETCHES_PER_PASS)) {
+      if (cdnCircuit.unavailable()) break;
+      if (await ensureAchievementsArchive(id, archiveOptions)) landed += 1;
+      else archiveFetchFailures.set(id, now);
+    }
+  } finally {
+    archiveFetchInFlight = false;
+  }
+  // Past the per-pass cap: kept for the next pass, which may come without a new scan.
+  for (const id of wanted.slice(MAX_ARCHIVE_FETCHES_PER_PASS)) missingArchiveIds.add(id);
+  return landed;
+}
+
 function resolveAchievementsArchive(appid, options = {}) {
   const roots = options.achievementsRoot ? [String(options.achievementsRoot).trim()] : DEFAULT_ACHIEVEMENTS_ROOTS();
   return findAchievementsArchive(appid, { roots, configurationsPath: options.configurationsPath });
@@ -727,12 +768,14 @@ module.exports.scan = (options = {}) => {
   }
 
   // The registry also lists launcher add-ons and DLC: only a product with an archive is a game here.
+  missingArchiveIds = new Set();
   for (const install of installedUbisoftProducts(options.installs)) {
     if (byProduct.has(install.id)) continue;
     let archive;
     try {
       archive = resolveAchievementsArchive(install.id, archiveOptions);
     } catch {
+      missingArchiveIds.add(install.id);
       continue;
     }
     byProduct.set(install.id, buildScanEntry(install.id, archive, null, install));
@@ -903,6 +946,8 @@ module.exports.partitionBySteamFilter = (entries, showOfficialSteam) => {
 
 // Exposed for unit tests (and a future watchdog live watcher).
 module.exports.ensureAchievementsArchive = ensureAchievementsArchive;
+module.exports.fetchMissingArchives = fetchMissingArchives;
+module.exports.archiveFetchPending = () => archiveFetchInFlight;
 
 module.exports._internal = {
   readUbisoftSpoolFile,
