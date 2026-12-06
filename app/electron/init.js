@@ -3485,6 +3485,9 @@ let bgFolderWatch = null;
 
 function armBackgroundFolderWatch() {
   if (bgFolderWatch) bgFolderWatch.close();
+  bgFolderWatch = null;
+  // The window arms its own watch while open; both would double the inotify watches.
+  if (MainWin) return;
   bgFolderWatch = require(path.join(__dirname, '../util/folderWatch.js')).createFolderWatch({
     dirs: getScanHost().scannedFolders(),
     onChange: () => {
@@ -5161,6 +5164,8 @@ function createMainWindow() {
     openingTimeline.mark('geometry');
     const windowCreateStartedAt = Date.now();
     MainWin = new BrowserWindow(options);
+    if (bgFolderWatch) bgFolderWatch.close(); // the window arms its own watch
+    bgFolderWatch = null;
     openingTimeline.mark('created');
     if (restoredWindowBounds) {
       try {
@@ -5425,6 +5430,7 @@ function createMainWindow() {
     MainWin.on('closed', () => {
       MainWin = null;
       windowLeftAt = Date.now();
+      if (bgKnownAppids !== null) armBackgroundFolderWatch();
       // Daemon stays alive in the tray; just release the window-bound status poller. The monitor and
       // tray are untouched, so background tracking continues.
       clearInterval(watchdogStatusInterval);

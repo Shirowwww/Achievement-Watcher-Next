@@ -224,7 +224,7 @@
       "theme": {
         "name": "Téma",
         "tab": "Megjelenés",
-        "description": "Az alkalmazásablak színtémája (azonnali előnézet, mentés az OK gombbal).",
+        "description": "Az alkalmazásablak színtémája (azonnali előnézet, mentés a Mentés gombbal).",
         "customTitle": "Egyedi téma",
         "customDesc": "Válassz egy színt, és ha szeretnél, egy képet az ablak minden részéhez. A Mentés a megjelenített néven tartja meg; egy új név második témát hoz létre.",
         "customName": "Téma neve",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "steam_settings adatok",
-        "description": "A Simple az AW Next saját letöltését használja (névtelen). Az Advanced lefuttatja a generate_emu_config-ot a depó/nyelvi lefedettséghez.",
+        "description": "Az Egyszerű az AW Next saját letöltését használja (névtelen). A Speciális lefuttatja a generate_emu_config-ot a depó/nyelvi lefedettséghez.",
         "value": {
           "simple": "Egyszerű",
           "advanced": "Speciális"
@@ -662,7 +662,7 @@
           "percent": "Minden {percent}%"
         },
         "playtime": {
-          "name": "Játékidő követése",
+          "name": "Játékidő-értesítések",
           "description": "Értesítés a követés kezdetekor/végekor"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "A benne lévő összes játékot átvizsgálja emulátoros teljesítményekért, akkor is, ha még sosem indították el."
       ],
       "addLibrary": "Könyvtármappa hozzáadása",
+      "empty": "Még nincs hozzáadott mappa.",
       "generateConfigs": "Konfigurációk generálása",
       "generateConfigsHelp": "teljes vizsgálat, majd megjavítja azokat a játékokat, amelyekhez még nincs javítás"
     },
@@ -1737,7 +1738,7 @@
         "A Xenia haladását az Xbox-profilfájlokból (.gpd) olvassa be, és követi a konfigurációjában megadott tárolási mappákat.",
         "A KytyPS5 trófeáit a _Trophies mappájából olvassa be, arra a felhasználóra, akiként az indító a játékot futtatja.",
         "A PC-re újrafordított Xbox 360-játékok és a PS4-portok (Bloodborne, Uncharted, God of War III Remastered, MediEvil és mások) saját forrásként szerepelnek a Beállítások > Konzolok és portok alatt. Ha valamelyik nem jelenik meg, adja hozzá a mappáját a Beállítások > Mappák alatt.",
-        "Minden konzolnak lehet saját felugróablak-előbeállítása és hangja a Beállítások > Értesítés > Emulátorok és recomp alatt. Az újrafordított játékok a konzoljukat követik: az Xbox 360-portok és a konzolról másolt profilok a Xenia választását, a PS3-portok az RPCS3-ét, a PS4-portok a shadPS4-ét, az „Ugyanaz, mint a fő” pedig megtartja a fő beállításokat.",
+        "Minden konzolnak lehet saját értesítési előbeállítása és hangja a Beállítások > Értesítés > Emulátorok és recomp alatt. Az újrafordított játékok a konzoljukat követik: az Xbox 360-portok és a konzolról másolt profilok a Xenia választását, a PS3-portok az RPCS3-ét, a PS4-portok a shadPS4-ét, az „Ugyanaz, mint a fő” pedig megtartja a fő beállításokat.",
         "Amíg az RPCS3 fut, a játékon belüli overlay gyorsbillentyű azt a játékot nyitja meg, amelyet az RPCS3 éppen futtat, az RPCS3 naplójából kiolvasva."
       ],
       "controllerTitle": "Kontroller (gamepad)",
@@ -1793,7 +1794,7 @@
         "A „Téma exportálása…” egyetlen .awtheme fájlt ír (egy beépített témát előbb a saját neve alatt kell menteni). A „Téma importálása…” telepítés előtt előnézetet mutat, a „Téma törlése” pedig eltávolít egy importált témát.",
         "A közösség által készített témák a projekt weboldalán lévő témagalériában találhatók, a sajátja beküldéséhez pedig elég egyetlen fájl."
       ],
-      "presetsTitle": "Felugró ablak előbeállításai",
+      "presetsTitle": "Értesítési előbeállítások",
       "presets": [
         "Az előbeállítás a játékon belüli felugró ablak megjelenése, amelyet a Beállítások > Értesítés > Előbeállítás alatt választhat. Nincs hatása, ha az Értesítés típusa Windows-értesítés.",
         "A Beállítások > Értesítési előbeállítások egy hétköznapi vezérlőkből épített tervező: válasszon kiindulópontot, vagy nyomja meg a „Lepj meg” gombot, nézze az élő előnézetet (Kártya, Összevetés, Képernyő), majd válassza az „Előbeállítás létrehozása” lehetőséget. Addig semmi sem mentődik.",

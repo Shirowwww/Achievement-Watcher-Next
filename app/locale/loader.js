@@ -957,6 +957,7 @@ function translateUI(lang, locale, template) {
     const addInfo = template.settings.folder.addInfo || [];
     $('#folder-add-info').text(clear(addInfo[0]));
   }
+  $('#dirlist, #libdirlist').attr('data-empty', clear(template.settings.folder.empty));
   $('#folder-library-title').text(clear(template.settings.folder.library));
   $('#addLibraryDir span').text(clear(template.settings.folder.addLibrary));
   if (template.settings.folder.generateConfigs) $('#generate-configs-label').text(clear(template.settings.folder.generateConfigs));
@@ -1074,7 +1075,7 @@ function translateUI(lang, locale, template) {
     $('#adv-diag-title').text(clear(d.title));
     $('#adv-diag-desc').text(clear(d.desc || ''));
     $('#open-logs span').text(clear(d.logsFolder));
-    $('#export-logs span').text(clear(d.exportLogs));
+    $('#export-logs span, #help-export-logs span').text(clear(d.exportLogs));
     $('#open-userdata span').text(clear(d.dataFolder));
     $('#profile-backup-title').text(clear(d.profileBackupTitle));
     $('#profile-backup-desc').text(clear(d.profileBackupDesc));

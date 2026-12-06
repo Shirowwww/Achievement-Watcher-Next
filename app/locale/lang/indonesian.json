@@ -224,7 +224,7 @@
       "theme": {
         "name": "Tema",
         "tab": "Tampilan",
-        "description": "Tema warna untuk seluruh aplikasi dan overlay dalam game (pratinjau langsung, disimpan dengan OK).",
+        "description": "Tema warna untuk seluruh aplikasi dan overlay dalam game (pratinjau langsung, disimpan dengan tombol Simpan).",
         "customTitle": "Tema kustom",
         "customDesc": "Pilih warna, dan gambar jika Anda mau, untuk setiap bagian jendela. Simpan mempertahankannya dengan nama yang ditampilkan; nama baru membuat tema kedua.",
         "customName": "Nama tema",
@@ -662,7 +662,7 @@
           "percent": "Setiap {percent}%"
         },
         "playtime": {
-          "name": "Pelacakan waktu bermain",
+          "name": "Notifikasi waktu bermain",
           "description": "Beri notifikasi saat pelacakan dimulai/berakhir"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Setiap game di dalamnya dipindai untuk mencari pencapaian emulator, meskipun belum pernah dijalankan."
       ],
       "addLibrary": "Tambah Folder Perpustakaan",
+      "empty": "Belum ada folder yang ditambahkan.",
       "generateConfigs": "Buat konfigurasi",
       "generateConfigsHelp": "pindai penuh, lalu perbaiki game yang belum punya perbaikan"
     },
@@ -1737,7 +1738,7 @@
         "Progres Xenia dibaca dari file profil Xbox (.gpd) dan mengikuti folder penyimpanan yang diatur di konfigurasinya.",
         "Piala KytyPS5 dibaca dari folder _Trophies-nya, untuk pengguna yang menjalankan game lewat launcher.",
         "Game Xbox 360 yang dikompilasi ulang untuk PC dan port PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil, dan lainnya) adalah sumber tersendiri di Pengaturan > Konsol dan port. Jika ada yang tidak muncul, tambahkan foldernya di Pengaturan > Folder.",
-        "Setiap konsol bisa punya preset popup dan suara sendiri di Pengaturan > Notifikasi > Emulator dan recomp. Game yang dikompilasi ulang mengikuti konsolnya: port Xbox 360 dan profil yang disalin dari konsol mengikuti pilihan Xenia, port PS3 mengikuti RPCS3, port PS4 mengikuti shadPS4, dan Sama seperti utama mempertahankan pengaturan utama.",
+        "Setiap konsol bisa punya preset notifikasi dan suara sendiri di Pengaturan > Notifikasi > Emulator dan recomp. Game yang dikompilasi ulang mengikuti konsolnya: port Xbox 360 dan profil yang disalin dari konsol mengikuti pilihan Xenia, port PS3 mengikuti RPCS3, port PS4 mengikuti shadPS4, dan Sama seperti utama mempertahankan pengaturan utama.",
         "Selama RPCS3 berjalan, pintasan overlay dalam game membuka game yang sedang dijalankannya, dibaca dari log RPCS3."
       ],
       "controllerTitle": "Kontroler (gamepad)",
@@ -1793,7 +1794,7 @@
         "Ekspor tema… menulis satu file .awtheme (tema bawaan harus disimpan dulu dengan nama Anda sendiri). Impor tema… menampilkan pratinjau sebelum dipasang, dan Hapus tema menghapus tema yang diimpor.",
         "Tema buatan komunitas ada di galeri tema di situs web proyek, dan mengirim tema Anda hanya perlu satu file."
       ],
-      "presetsTitle": "Preset popup",
+      "presetsTitle": "Preset notifikasi",
       "presets": [
         "Preset adalah tampilan popup dalam game, dipilih di Pengaturan > Notifikasi > Preset. Tidak berpengaruh saat Jenis notifikasi adalah Notifikasi Windows.",
         "Pengaturan > Preset notifikasi adalah desainer yang dibuat dari kontrol biasa: pilih titik awal atau tekan Kejutkan saya, lihat pratinjau langsung (Kartu, Bandingkan, Layar), lalu Buat preset. Tidak ada yang disimpan sebelum itu.",

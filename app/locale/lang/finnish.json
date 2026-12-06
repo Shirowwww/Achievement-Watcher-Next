@@ -224,7 +224,7 @@
       "theme": {
         "name": "Teema",
         "tab": "Ulkoasu",
-        "description": "Koko sovelluksen ja pelinsisäisen peittokuvan väriteema (esikatselu heti, tallennetaan OK-painikkeella).",
+        "description": "Koko sovelluksen ja pelinsisäisen peittokuvan väriteema (esikatselu heti, tallennetaan Tallenna-painikkeella).",
         "customTitle": "Mukautettu teema",
         "customDesc": "Valitse väri ja halutessasi kuva ikkunan jokaiselle osalle. Tallenna säilyttää teeman näytetyllä nimellä; uusi nimi luo toisen teeman.",
         "customName": "Teeman nimi",
@@ -662,7 +662,7 @@
           "percent": "Joka {percent} %"
         },
         "playtime": {
-          "name": "Peliajan seuranta",
+          "name": "Peliaikailmoitukset",
           "description": "Ilmoita seurannan alkamisesta ja päättymisestä"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Jokaisesta sen sisällä olevasta pelistä haetaan emulaattorisaavutukset, vaikka sitä ei olisi koskaan käynnistetty."
       ],
       "addLibrary": "Lisää kirjastokansio",
+      "empty": "Kansioita ei ole vielä lisätty.",
       "generateConfigs": "Luo asetustiedostot",
       "generateConfigsHelp": "täysi skannaus, sitten korjataan pelit, joilla ei vielä ole korjausta"
     },
@@ -1737,7 +1738,7 @@
         "Xenian edistyminen luetaan Xbox-profiilitiedostoista (.gpd), ja se seuraa sen asetuksissa määritettyjä tallennuskansioita.",
         "KytyPS5-pokaalit luetaan sen _Trophies-kansiosta sille käyttäjälle, jona käynnistin ajaa pelin.",
         "PC:lle uudelleenkäännetyt Xbox 360 -pelit ja PS4-portit (Bloodborne, Uncharted, God of War III Remastered, MediEvil ja muut) ovat omia lähteitään kohdassa Asetukset > Konsolit ja portit. Jos jokin ei näy, lisää sen kansio kohdassa Asetukset > Kansiot.",
-        "Jokaisella konsolilla voi olla oma ponnahdusikkunan esiasetus ja ääni kohdassa Asetukset > Ilmoitukset > Emulaattorit ja recomp. Uudelleenkäännetyt pelit seuraavat konsoliaan: Xbox 360 -portit ja konsolista kopioidut profiilit seuraavat Xenian valintaa, PS3-portit RPCS3:n valintaa, PS4-portit shadPS4:n valintaa, ja Sama kuin päävalinta säilyttää pääasetukset.",
+        "Jokaisella konsolilla voi olla oma ilmoitusten esiasetus ja ääni kohdassa Asetukset > Ilmoitukset > Emulaattorit ja recomp. Uudelleenkäännetyt pelit seuraavat konsoliaan: Xbox 360 -portit ja konsolista kopioidut profiilit seuraavat Xenian valintaa, PS3-portit RPCS3:n valintaa, PS4-portit shadPS4:n valintaa, ja Sama kuin päävalinta säilyttää pääasetukset.",
         "Kun RPCS3 on käynnissä, pelinsisäisen peittokuvan pikanäppäin avaa pelin, jota se suorittaa, RPCS3:n lokista luettuna."
       ],
       "controllerTitle": "Ohjain (peliohjain)",
@@ -1793,7 +1794,7 @@
         "Vie teema… kirjoittaa yhden .awtheme-tiedoston (sisäänrakennettu teema on ensin tallennettava omalla nimellä). Tuo teema… näyttää esikatselun ennen asennusta, ja Poista teema poistaa tuodun teeman.",
         "Yhteisön tekemät teemat ovat projektin verkkosivuston teemagalleriassa, ja omasi lähettäminen vaatii vain yhden tiedoston."
       ],
-      "presetsTitle": "Ponnahdusikkunoiden esiasetukset",
+      "presetsTitle": "Ilmoitusten esiasetukset",
       "presets": [
         "Esiasetus on pelinsisäisen ponnahdusikkunan ulkoasu, joka valitaan kohdassa Asetukset > Ilmoitukset > Esiasetus. Sillä ei ole vaikutusta, kun Ilmoituksen tyyppi on Windows-ilmoitus.",
         "Asetukset > Ilmoitusten esiasetukset on tavallisista säätimistä koottu suunnittelija: valitse lähtökohta tai paina Yllätä minut, katso reaaliaikaista esikatselua (Kortti, Vertaa, Näyttö) ja paina sitten Luo esiasetus. Mitään ei tallenneta ennen sitä.",

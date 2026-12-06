@@ -224,7 +224,7 @@
       "theme": {
         "name": "Tema",
         "tab": "Görünüm",
-        "description": "Uygulama penceresinin renk teması (anında önizlenir, Tamam ile kaydedilir).",
+        "description": "Uygulama penceresinin renk teması (anında önizlenir, Kaydet düğmesiyle kaydedilir).",
         "customTitle": "Özel tema",
         "customDesc": "Pencerenin her bölümü için bir renk ve isterseniz bir görsel seçin. Kaydet, temayı gösterilen adla saklar; yeni bir ad ikinci bir tema oluşturur.",
         "customName": "Tema adı",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "steam_settings verisi",
-        "description": "Simple, AW Next’in kendi getirmesini kullanır (anonim). Advanced, depo/dil kapsamı için generate_emu_config çalıştırır.",
+        "description": "Basit, AW Next’in kendi getirmesini kullanır (anonim). Gelişmiş, depo/dil kapsamı için generate_emu_config çalıştırır.",
         "value": {
           "simple": "Basit",
           "advanced": "Gelişmiş"
@@ -662,7 +662,7 @@
           "percent": "Her %{percent}"
         },
         "playtime": {
-          "name": "Oynama süresi takibi",
+          "name": "Oynama süresi bildirimleri",
           "description": "Takip başlangıcı/bitişinde bildir"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "İçindeki her oyun, hiç başlatılmamış olsa bile emülatör başarımları için taranır."
       ],
       "addLibrary": "Kütüphane klasörü ekle",
+      "empty": "Henüz klasör eklenmedi.",
       "generateConfigs": "Yapılandırmaları oluştur",
       "generateConfigsHelp": "tam tarama, ardından henüz düzeltmesi olmayan oyunlar onarılır"
     },
@@ -1737,7 +1738,7 @@
         "Xenia ilerlemesi Xbox profil dosyalarından (.gpd) okunur ve yapılandırmasında ayarlanan depolama klasörlerini izler.",
         "KytyPS5 kupaları _Trophies klasöründen, başlatıcının oyunu çalıştırdığı kullanıcı için okunur.",
         "PC için yeniden derlenmiş Xbox 360 oyunları ve PS4 portları (Bloodborne, Uncharted, God of War III Remastered, MediEvil ve diğerleri) Ayarlar > Konsollar ve portlar içinde ayrı kaynaklardır. Biri görünmüyorsa klasörünü Ayarlar > Klasörler içine ekleyin.",
-        "Her konsolun Ayarlar > Bildirim > Emülatörler ve recomp içinde kendi açılır pencere ön ayarı ve sesi olabilir. Yeniden derlenmiş oyunlar konsollarını izler: Xbox 360 portları ve bir konsoldan kopyalanan profiller Xenia’nın seçimini, PS3 portları RPCS3’ün seçimini, PS4 portları shadPS4’ün seçimini izler ve Ana ayarla aynı ana ayarları korur.",
+        "Her konsolun Ayarlar > Bildirim > Emülatörler ve recomp içinde kendi bildirim ön ayarı ve sesi olabilir. Yeniden derlenmiş oyunlar konsollarını izler: Xbox 360 portları ve bir konsoldan kopyalanan profiller Xenia’nın seçimini, PS3 portları RPCS3’ün seçimini, PS4 portları shadPS4’ün seçimini izler ve Ana ayarla aynı ana ayarları korur.",
         "RPCS3 çalışırken oyun içi yer paylaşımı kısayolu, RPCS3’ün çalıştırdığı oyunu açar; oyun RPCS3’ün günlüğünden okunur."
       ],
       "controllerTitle": "Kumanda (gamepad)",
@@ -1793,7 +1794,7 @@
         "Temayı dışa aktar… tek bir .awtheme dosyası yazar (yerleşik bir tema önce kendi adınızla kaydedilmelidir). Tema içe aktar… yüklemeden önce önizleme gösterir, Temayı sil ise içe aktarılmış bir temayı kaldırır.",
         "Topluluğun yaptığı temalar proje sitesindeki tema galerisindedir ve kendi temanızı göndermek tek bir dosya gerektirir."
       ],
-      "presetsTitle": "Açılır bildirim ön ayarları",
+      "presetsTitle": "Bildirim ön ayarları",
       "presets": [
         "Ön ayar, oyun içi açılır pencerenin görünümüdür ve Ayarlar > Bildirim > Ön ayar içinde seçilir. Bildirim türü Windows bildirimi olduğunda hiçbir etkisi yoktur.",
         "Ayarlar > Bildirim ön ayarları sıradan denetimlerden oluşan bir tasarımcıdır: bir başlangıç noktası seçin ya da Beni şaşırt’a basın, canlı önizlemeyi (Kart, Karşılaştır, Ekran) izleyin, sonra Ön ayar oluştur’a basın. Ondan önce hiçbir şey kaydedilmez.",

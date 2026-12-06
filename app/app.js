@@ -5123,6 +5123,8 @@ function reopenKeptGamePage() {
   const appid = gamePageToKeep;
   gamePageToKeep = null;
   if (appid === null) return;
+  // Back or another game during the scan: the page on screen is no longer the one to repaint.
+  if (!$('#achievement').is(':visible') || String($('#achievement .wrapper > .header').attr('data-appid')) !== appid) return;
   const box = $('#game-list .game-box')
     .filter(function () {
       return String(this.dataset.appid) === appid;

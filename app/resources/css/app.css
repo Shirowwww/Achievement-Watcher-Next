@@ -10942,28 +10942,59 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   margin: 0;
 }
 
-/* Test buttons are a wrapping row of pills, not settings rows: no dividers, no full-width bleed,
-   and no rigid 4-column grid (which stranded a lone 5th button on its own line). */
+/* Test buttons are pills, not settings rows: no dividers, no full-width bleed. Five of them on a
+   6-column grid: 3 + 2 by default (each row fills the line), one row when wide, 2 + 2 + 1 when narrow. */
+#settings .arrow-list:has(> #options-notify-test) {
+  container-type: inline-size;
+}
+
 #settings #options-notify-test {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   padding: 2px 0 4px;
   border: 0 !important;
   background: transparent !important;
 }
 
-/* One row of peers: every button takes an equal share of the line, with one gap between them all.
-   Sized from a basis rather than a column count, so the row still fills itself if it ever has to
-   wrap - and equal shares mean the widest label decides the width, not the order they are in. */
 #settings #options-notify-test > li {
   display: block;
-  flex: 1 1 120px;
+  grid-column: span 2;
   min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0;
   border-bottom: 0;
+}
+
+#settings #options-notify-test > li:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+@container (min-width: 620px) {
+  #settings #options-notify-test {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  #settings #options-notify-test > li,
+  #settings #options-notify-test > li:nth-child(n + 4) {
+    grid-column: span 1;
+  }
+}
+
+@container (max-width: 360px) {
+  #settings #options-notify-test {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #settings #options-notify-test > li,
+  #settings #options-notify-test > li:nth-child(n + 4) {
+    grid-column: span 1;
+  }
+
+  #settings #options-notify-test > li:last-child {
+    grid-column: span 2;
+  }
 }
 
 #settings #options-notify-test .btn {
@@ -12428,6 +12459,17 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 #settings #dirlist:empty,
 #settings #libdirlist:empty {
   min-height: 76px;
+}
+
+/* No folder yet: a quiet line instead of a bare box. The text is filled by the locale loader. */
+#settings #dirlist:empty::before,
+#settings #libdirlist:empty::before {
+  content: attr(data-empty);
+  display: block;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
 }
 
 #settings #defaultdir > li .path,

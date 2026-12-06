@@ -224,7 +224,7 @@
       "theme": {
         "name": "Tema",
         "tab": "Utseende",
-        "description": "Fargetema for hele appen og for overlayet i spill (forhåndsvises med én gang, lagres med OK).",
+        "description": "Fargetema for hele appen og for overlayet i spill (forhåndsvises med én gang, lagres med Lagre-knappen).",
         "customTitle": "Egendefinert tema",
         "customDesc": "Velg en farge, og et bilde hvis du vil, for hver del av vinduet. Lagre beholder det under navnet som vises; et nytt navn lager et tema til.",
         "customName": "Temanavn",
@@ -662,7 +662,7 @@
           "percent": "Hver {percent} %"
         },
         "playtime": {
-          "name": "Sporing av spilletid",
+          "name": "Varsler om spilletid",
           "description": "Varsle når sporingen starter og stopper"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Alle spill inni den skannes for emulatorprestasjoner, selv om de aldri er startet."
       ],
       "addLibrary": "Legg til en bibliotekmappe",
+      "empty": "Ingen mapper lagt til ennå.",
       "generateConfigs": "Lag oppsett",
       "generateConfigsHelp": "full skanning, deretter repareres spill som ikke har noen fiks ennå"
     },
@@ -1737,7 +1738,7 @@
         "Fremgang i Xenia leses fra Xbox-profilfilene (.gpd) og følger lagringsmappene som er satt i oppsettet.",
         "Troféer fra KytyPS5 leses fra _Trophies-mappen, for brukeren launcheren kjører spillet som.",
         "Xbox 360-spill rekompilert for PC og PS4-porter (Bloodborne, Uncharted, God of War III Remastered, MediEvil og andre) er egne kilder under Innstillinger > Konsoller og porter. Hvis et ikke dukker opp, legg til mappen under Innstillinger > Mapper.",
-        "Hver konsoll kan ha sin egen popup-preset og lyd under Innstillinger > Varsler > Emulatorer og recomp. Rekompilerte spill følger konsollen sin: Xbox 360-porter og profiler kopiert fra en konsoll følger Xenias valg, PS3-porter RPCS3s og PS4-porter shadPS4s, og Samme som hovedvalget beholder hovedinnstillingene.",
+        "Hver konsoll kan ha sin egen varselpreset og lyd under Innstillinger > Varsler > Emulatorer og recomp. Rekompilerte spill følger konsollen sin: Xbox 360-porter og profiler kopiert fra en konsoll følger Xenias valg, PS3-porter RPCS3s og PS4-porter shadPS4s, og Samme som hovedvalget beholder hovedinnstillingene.",
         "Mens RPCS3 kjører, åpner hurtigtasten for overlay i spill spillet RPCS3 kjører, lest fra RPCS3s logg."
       ],
       "controllerTitle": "Kontroller (spillkontroller)",
@@ -1793,7 +1794,7 @@
         "Eksporter temaet… skriver én .awtheme-fil (et innebygd må først lagres under ditt eget navn). Importer et tema… viser en forhåndsvisning før det installeres, og Slett temaet fjerner et importert.",
         "Temaer laget av fellesskapet ligger i temagalleriet på prosjektets nettsted, og å sende inn ditt tar én fil."
       ],
-      "presetsTitle": "Popup-presets",
+      "presetsTitle": "Varselpresets",
       "presets": [
         "Et preset er utseendet til popup-vinduet i spillet, valgt under Innstillinger > Varsler > Preset. Det har ingen effekt når Varseltype er Windows-varsel.",
         "Innstillinger > Varselpresets er en designer bygget av vanlige kontroller: velg et utgangspunkt eller trykk Overrask meg, se på den direkte forhåndsvisningen (Kort, Sammenlign, Skjerm), og trykk så Lag preset. Ingenting lagres før det.",

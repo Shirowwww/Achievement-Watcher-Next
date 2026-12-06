@@ -1083,9 +1083,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     });
     // Bundles into a .zip via the main process: copying log files by hand while the app runs risks
     // catching half-written lines, since the daemon/monitor/notification processes keep appending.
-    $('#export-logs').click(async function () {
+    $('#export-logs, #help-export-logs').click(async function () {
       const btn = $(this);
-      const result = $('#export-logs-result');
+      const result = $(`#${this.id}-result`);
       if (btn.hasClass('busy')) return;
       btn.addClass('busy');
       setTransientStatus(result, t('export-logs-running', 'Collecting logs…', 'Collecte des journaux…'), { sticky: true });
@@ -5399,6 +5399,12 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function updateDeleteSoundButton() {
       $('#btn-delete-sound').prop('hidden', !userSounds.has(String($('#option_overlaySound').val() || '')));
     }
+    // loader.js repaints the Random entry but not "None", so a list built before the locale (or
+    // under another language) would keep an empty first option.
+    registerLocaleRefresh(() => {
+      const sel = $('#option_overlaySound');
+      sel.find('option[value=""]').text(sel.attr('data-lang-none') || '');
+    });
     // The sound dropdown is rebuilt from several places (first paint, import, delete); they must all
     // produce the same list, or one of them silently drops the "Random sound" entry.
     function fillSoundDropdown(sounds, selected) {

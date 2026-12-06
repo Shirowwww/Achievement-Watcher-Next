@@ -224,7 +224,7 @@
       "theme": {
         "name": "Motív",
         "tab": "Vzhľad",
-        "description": "Farebný motív okna aplikácie (okamžitá ukážka, uloženie tlačidlom OK).",
+        "description": "Farebný motív okna aplikácie (okamžitá ukážka, uloženie tlačidlom Uložiť).",
         "customTitle": "Vlastný motív",
         "customDesc": "Vyberte farbu a prípadne obrázok pre každú časť okna. Uložiť ho ponechá pod uvedeným názvom; nový názov vytvorí druhý motív.",
         "customName": "Názov motívu",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "Dáta steam_settings",
-        "description": "Simple používa vlastné načítavanie AW Next (anonymne). Advanced spustí generate_emu_config pre pokrytie depotov/jazykov.",
+        "description": "Jednoduché používa vlastné načítavanie AW Next (anonymne). Pokročilé spustí generate_emu_config pre pokrytie depotov/jazykov.",
         "value": {
           "simple": "Jednoduché",
           "advanced": "Pokročilé"
@@ -662,7 +662,7 @@
           "percent": "Každých {percent} %"
         },
         "playtime": {
-          "name": "Sledovanie času hrania",
+          "name": "Upozornenia na čas hrania",
           "description": "Upozorniť pri začatí/ukončení sledovania"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Každá hra v nej sa prehľadá kvôli úspechom z emulátora, aj keď nikdy nebola spustená."
       ],
       "addLibrary": "Pridať priečinok knižnice",
+      "empty": "Zatiaľ nepridané žiadne priečinky.",
       "generateConfigs": "Generovať konfigurácie",
       "generateConfigsHelp": "úplné prehľadanie, potom opraví hry, ktoré ešte nemajú opravu"
     },
@@ -1737,7 +1738,7 @@
         "Postup Xenie sa číta zo súborov profilu Xbox (.gpd) a sleduje ukladacie priečinky nastavené v jej konfigurácii.",
         "Trofeje KytyPS5 sa čítajú z jeho priečinka _Trophies pre používateľa, pod ktorým spúšťač hru spúšťa.",
         "Hry Xbox 360 prekompilované pre PC a porty PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil a ďalšie) sú samostatné zdroje v Nastavenia > Konzoly a porty. Ak sa niektorá nezobrazí, pridajte jej priečinok v Nastavenia > Priečinky.",
-        "Každá konzola môže mať vlastnú predvoľbu okna a zvuk v Nastavenia > Upozornenia > Emulátory a recomp. Prekompilované hry sledujú svoju konzolu: porty Xbox 360 a profily skopírované z konzoly voľbu Xenie, porty PS3 voľbu RPCS3, porty PS4 voľbu shadPS4 a Rovnaké ako hlavné ponecháva hlavné nastavenia.",
+        "Každá konzola môže mať vlastnú predvoľbu upozornení a zvuk v Nastavenia > Upozornenia > Emulátory a recomp. Prekompilované hry sledujú svoju konzolu: porty Xbox 360 a profily skopírované z konzoly voľbu Xenie, porty PS3 voľbu RPCS3, porty PS4 voľbu shadPS4 a Rovnaké ako hlavné ponecháva hlavné nastavenia.",
         "Kým beží RPCS3, otvorí klávesová skratka overlayu v hre hru, ktorú RPCS3 spúšťa, zistenú z jeho logu."
       ],
       "controllerTitle": "Ovládač (gamepad)",
@@ -1793,7 +1794,7 @@
         "Exportovať motív… zapíše jeden súbor .awtheme (vstavaný motív treba najprv uložiť pod vlastným názvom). Importovať motív… zobrazí náhľad pred inštaláciou a Odstrániť motív odstráni importovaný.",
         "Motívy vytvorené komunitou sú v galérii motívov na webe projektu a odoslanie vášho vyžaduje jeden súbor."
       ],
-      "presetsTitle": "Predvoľby vyskakovacích okien",
+      "presetsTitle": "Predvoľby upozornení",
       "presets": [
         "Predvoľba je vzhľad vyskakovacieho okna v hre, vyberá sa v Nastavenia > Upozornenia > Predvoľba. Nemá žiadny účinok, keď je Typ upozornenia Oznámenie Windows.",
         "Nastavenia > Predvoľby upozornení je návrhár z bežných ovládacích prvkov: vyberte východiskový bod alebo stlačte Prekvap ma, sledujte živý náhľad (Karta, Porovnať, Obrazovka) a potom stlačte Vytvoriť predvoľbu. Pred tým sa nič neukladá.",

@@ -224,7 +224,7 @@
       "theme": {
         "name": "Tema",
         "tab": "Utseende",
-        "description": "Färgtema för hela appen och overlayen i spelet (förhandsvisas direkt, sparas med OK).",
+        "description": "Färgtema för hela appen och overlayen i spelet (förhandsvisas direkt, sparas med knappen Spara).",
         "customTitle": "Eget tema",
         "customDesc": "Välj en färg, och en bild om du vill, för varje del av fönstret. Spara behåller det under det visade namnet; ett nytt namn skapar ett andra tema.",
         "customName": "Temanamn",
@@ -662,7 +662,7 @@
           "percent": "Varje {percent} %"
         },
         "playtime": {
-          "name": "Spårning av speltid",
+          "name": "Speltidsaviseringar",
           "description": "Avisera när spårningen börjar och slutar"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Alla spel i den genomsöks efter emulatorprestationer, även om de aldrig har startats."
       ],
       "addLibrary": "Lägg till en biblioteksmapp",
+      "empty": "Inga mappar har lagts till ännu.",
       "generateConfigs": "Generera konfigurationer",
       "generateConfigsHelp": "fullständig genomsökning, därefter repareras spel som ännu saknar korrigering"
     },
@@ -1737,7 +1738,7 @@
         "Framsteg i Xenia läses från Xbox-profilfilerna (.gpd) och följer lagringsmapparna som anges i dess konfiguration.",
         "Troféer från KytyPS5 läses från dess _Trophies-mapp, för den användare som startprogrammet kör spelet som.",
         "Xbox 360-spel omkompilerade för PC och PS4-portar (Bloodborne, Uncharted, God of War III Remastered, MediEvil med flera) är egna källor under Inställningar > Konsoller och portar. Om ett inte dyker upp, lägg till dess mapp under Inställningar > Mappar.",
-        "Varje konsol kan ha egen förinställning och eget ljud för popup-fönster under Inställningar > Aviseringar > Emulatorer och recomp. Omkompilerade spel följer sin konsol: Xbox 360-portar och profiler kopierade från en konsol följer Xenias val, PS3-portar RPCS3:s och PS4-portar shadPS4:s, och Samma som huvudvalet behåller huvudinställningarna.",
+        "Varje konsol kan ha egen aviseringsförinställning och eget ljud under Inställningar > Aviseringar > Emulatorer och recomp. Omkompilerade spel följer sin konsol: Xbox 360-portar och profiler kopierade från en konsol följer Xenias val, PS3-portar RPCS3:s och PS4-portar shadPS4:s, och Samma som huvudvalet behåller huvudinställningarna.",
         "Medan RPCS3 körs öppnar snabbtangenten för overlay i spelet det spel som RPCS3 kör, avläst från RPCS3:s logg."
       ],
       "controllerTitle": "Handkontroll",
@@ -1793,7 +1794,7 @@
         "Exportera temat… skriver en .awtheme-fil (ett inbyggt tema måste först sparas under ditt eget namn). Importera tema… visar en förhandsvisning innan det installeras, och Ta bort temat tar bort ett importerat.",
         "Teman gjorda av communityn finns i temagalleriet på projektets webbplats, och att skicka in ditt tar en fil."
       ],
-      "presetsTitle": "Förinställningar för popup-fönster",
+      "presetsTitle": "Aviseringsförinställningar",
       "presets": [
         "En förinställning är utseendet på popup-fönstret i spelet, vald under Inställningar > Aviseringar > Förinställning. Den har ingen effekt när Aviseringstyp är Windows-avisering.",
         "Inställningar > Aviseringsförinställningar är en designer byggd av vanliga kontroller: välj en utgångspunkt eller tryck på Överraska mig, titta på förhandsvisningen (Kort, Jämför, Skärm) och tryck sedan på Skapa förinställning. Inget sparas före det.",

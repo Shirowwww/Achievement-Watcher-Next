@@ -224,7 +224,7 @@
       "theme": {
         "name": "Chủ đề",
         "tab": "Giao diện",
-        "description": "Chủ đề màu của toàn bộ ứng dụng và lớp phủ trong trò chơi (xem trước ngay, lưu khi nhấn OK).",
+        "description": "Chủ đề màu của toàn bộ ứng dụng và lớp phủ trong trò chơi (xem trước ngay, lưu khi nhấn Lưu).",
         "customTitle": "Chủ đề tùy chỉnh",
         "customDesc": "Chọn một màu, và một hình ảnh nếu muốn, cho từng phần của cửa sổ. Lưu giữ chủ đề dưới tên đang hiển thị; tên mới sẽ tạo chủ đề thứ hai.",
         "customName": "Tên chủ đề",
@@ -489,7 +489,7 @@
         }
       },
       "steamless": {
-        "name": "Tự gỡ DRM SteamStub",
+        "name": "Tự động gỡ DRM SteamStub",
         "description": "Chạy Steamless trên tệp exe của trò chơi trước khi vá để bóc lớp DRM SteamStub của Valve (bản gốc được giữ lại dưới dạng .steamstub.bak). Không làm gì nếu không có stub. Khi tắt, Steamless không bao giờ tự chạy: bản sửa thủ công hỏi trước, còn bản sửa tự động bỏ qua trò chơi được bảo vệ.",
         "value": {
           "false": "Tắt",
@@ -505,7 +505,7 @@
         }
       },
       "crackFix": {
-        "name": "Tự áp dụng bản sửa cộng đồng (CrakFiles)",
+        "name": "Tự động áp dụng bản sửa cộng đồng (CrakFiles)",
         "description": "Mỗi lần sửa, tự động tải và áp dụng một bản sửa của cộng đồng từ danh sách CrakFiles khi tên trùng khớp với độ tin cậy cao (chỉ liên kết pixeldrain; các tệp bị ghi đè đều được sao lưu). Mặc định tắt - chỉ bật nếu bạn muốn AW tải và ghi đè tệp trò chơi từ nguồn của cộng đồng.",
         "value": {
           "false": "Tắt",
@@ -662,7 +662,7 @@
           "percent": "Mỗi {percent}%"
         },
         "playtime": {
-          "name": "Theo dõi thời gian chơi",
+          "name": "Thông báo thời gian chơi",
           "description": "Báo khi bắt đầu và kết thúc theo dõi"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Mọi game bên trong đều được quét để tìm thành tựu giả lập, kể cả khi chưa từng chạy."
       ],
       "addLibrary": "Thêm thư mục thư viện",
+      "empty": "Chưa thêm thư mục nào.",
       "generateConfigs": "Tạo cấu hình",
       "generateConfigsHelp": "quét toàn bộ, rồi sửa các game chưa có bản sửa"
     },
@@ -1728,7 +1729,7 @@
         "Trong Cài đặt > Steam / GBE Fork, dữ liệu steam_settings đặt ở Đơn giản dùng cách tải ẩn danh riêng của AW Next và rất nhanh. Nâng cao chạy generate_emu_config để có dữ liệu Steam sâu hơn và có thể mất vài phút.",
         "Không có gì tự ghi vào thư mục trò chơi: Tự sửa những trò chơi mới phát hiện, Quản lý quyền sở hữu DLC và Ghi tên tài khoản và ngôn ngữ đều tắt theo mặc định.",
         "Chẩn đoán trình giả lập trong cùng menu chỉ đọc và báo cáo. Sao lưu thiết lập GBE/Goldberg và Khôi phục bản sao lưu GBE/Goldberg mới nhất đưa trò chơi về như cũ.",
-        "Khi Tự gỡ DRM SteamStub đang tắt, Steamless không bao giờ tự chạy: bản sửa thủ công hỏi trước nếu trò chơi được bảo vệ, còn bản sửa tự động để yên trò chơi đó. Bản sửa nào thất bại sẽ trả lại mọi tệp, kể cả tệp thực thi. Tài khoản riêng của trò chơi trong configs.user.ini được giữ nguyên, trừ khi việc thay thế được xác nhận."
+        "Khi Tự động gỡ DRM SteamStub đang tắt, Steamless không bao giờ tự chạy: bản sửa thủ công hỏi trước nếu trò chơi được bảo vệ, còn bản sửa tự động để yên trò chơi đó. Bản sửa nào thất bại sẽ trả lại mọi tệp, kể cả tệp thực thi. Tài khoản riêng của trò chơi trong configs.user.ini được giữ nguyên, trừ khi việc thay thế được xác nhận."
       ],
       "emulatorTitle": "Trình giả lập máy chơi game",
       "emulators": [
@@ -1737,7 +1738,7 @@
         "Tiến độ của Xenia được đọc từ các tệp hồ sơ Xbox (.gpd) và theo các thư mục lưu trữ đặt trong cấu hình của nó.",
         "Cúp của KytyPS5 được đọc từ thư mục _Trophies của nó, cho người dùng mà trình khởi chạy dùng để chạy trò chơi.",
         "Các trò chơi Xbox 360 được biên dịch lại cho PC và các bản port PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil và nhiều trò khác) là các nguồn riêng trong Cài đặt > Console và bản port. Nếu có trò không hiện ra, hãy thêm thư mục của nó trong Cài đặt > Thư mục.",
-        "Mỗi máy console có thể có mẫu cửa sổ bật lên và âm thanh riêng trong Cài đặt > Thông báo > Trình giả lập và recomp. Các trò chơi biên dịch lại theo console của chúng: bản port Xbox 360 và hồ sơ sao chép từ console theo lựa chọn của Xenia, bản port PS3 theo của RPCS3, bản port PS4 theo của shadPS4, và Giống mẫu chính giữ nguyên cài đặt chính.",
+        "Mỗi máy console có thể có mẫu thông báo và âm thanh riêng trong Cài đặt > Thông báo > Trình giả lập và recomp. Các trò chơi biên dịch lại theo console của chúng: bản port Xbox 360 và hồ sơ sao chép từ console theo lựa chọn của Xenia, bản port PS3 theo của RPCS3, bản port PS4 theo của shadPS4, và Giống mẫu chính giữ nguyên cài đặt chính.",
         "Khi RPCS3 đang chạy, phím tắt lớp phủ trong trò chơi sẽ mở trò chơi mà nó đang chạy, đọc từ nhật ký của RPCS3."
       ],
       "controllerTitle": "Tay cầm (gamepad)",
@@ -1793,7 +1794,7 @@
         "Xuất chủ đề… ghi ra một tệp .awtheme (chủ đề dựng sẵn phải được lưu dưới tên của bạn trước). Nhập chủ đề… xem trước trước khi cài, và Xóa chủ đề gỡ một chủ đề đã nhập.",
         "Các chủ đề do cộng đồng làm nằm trong thư viện chủ đề trên trang web của dự án, và gửi chủ đề của bạn chỉ cần một tệp."
       ],
-      "presetsTitle": "Mẫu cửa sổ bật lên",
+      "presetsTitle": "Mẫu thông báo",
       "presets": [
         "Mẫu là diện mạo của cửa sổ bật lên trong trò chơi, được chọn trong Cài đặt > Thông báo > Mẫu. Nó không có tác dụng khi Kiểu thông báo là Thông báo Windows.",
         "Cài đặt > Mẫu thông báo là trình thiết kế làm từ các điều khiển thông thường: chọn một điểm xuất phát hoặc bấm Gợi ý ngẫu nhiên, xem bản xem trước trực tiếp (Thẻ, So sánh, Màn hình), rồi bấm Tạo mẫu. Chưa có gì được lưu trước đó.",

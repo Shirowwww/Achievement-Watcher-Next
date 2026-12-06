@@ -224,7 +224,7 @@
       "theme": {
         "name": "Tema",
         "tab": "Aparência",
-        "description": "Tema de cores da janela do aplicativo (prévia imediata, salvo com OK).",
+        "description": "Tema de cores da janela do aplicativo (prévia imediata, salvo ao clicar em Salvar).",
         "customTitle": "Tema personalizado",
         "customDesc": "Escolha uma cor e, se quiser, uma imagem para cada parte da janela. Salvar mantém o tema com o nome exibido; um nome novo cria um segundo tema.",
         "customName": "Nome do tema",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "Dados de steam_settings",
-        "description": "Simple usa a obtenção própria do AW Next (anônima). Advanced executa o generate_emu_config para cobertura de depots/idiomas.",
+        "description": "Simples usa a obtenção própria do AW Next (anônima). Avançado executa o generate_emu_config para cobertura de depots/idiomas.",
         "value": {
           "simple": "Simples",
           "advanced": "Avançado"
@@ -662,7 +662,7 @@
           "percent": "A cada {percent}%"
         },
         "playtime": {
-          "name": "Monitoramento do tempo de jogo",
+          "name": "Notificações de tempo de jogo",
           "description": "Notificar no início/fim do monitoramento"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Todos os jogos dentro dela são verificados em busca de conquistas de emulador, mesmo que nunca tenham sido iniciados."
       ],
       "addLibrary": "Adicionar uma pasta de biblioteca",
+      "empty": "Nenhuma pasta adicionada ainda.",
       "generateConfigs": "Gerar configurações",
       "generateConfigsHelp": "verificação completa, depois repara os jogos que ainda não têm correção"
     },
@@ -1737,7 +1738,7 @@
         "O progresso do Xenia é lido dos arquivos de perfil do Xbox (.gpd) e segue as pastas de armazenamento definidas na configuração dele.",
         "Os troféus do KytyPS5 são lidos da pasta _Trophies dele, para o usuário com o qual o launcher executa o jogo.",
         "Jogos de Xbox 360 recompilados para PC e ports de PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil e outros) são fontes próprias em Configurações > Consoles e ports. Se algum não aparecer, adicione a pasta dele em Configurações > Pastas.",
-        "Cada console pode ter a própria predefinição de pop-up e o próprio som em Configurações > Notificação > Emuladores e recomp. Os jogos recompilados seguem o console deles: os ports de Xbox 360 e os perfis copiados de um console seguem a escolha do Xenia, os ports de PS3 seguem a do RPCS3, os ports de PS4 seguem a do shadPS4, e Igual à principal mantém as configurações principais.",
+        "Cada console pode ter o próprio preset de notificação e o próprio som em Configurações > Notificação > Emuladores e recomp. Os jogos recompilados seguem o console deles: os ports de Xbox 360 e os perfis copiados de um console seguem a escolha do Xenia, os ports de PS3 seguem a do RPCS3, os ports de PS4 seguem a do shadPS4, e Igual à principal mantém as configurações principais.",
         "Enquanto o RPCS3 está rodando, o atalho do overlay no jogo abre o jogo que ele está executando, lido do log do RPCS3."
       ],
       "controllerTitle": "Controle (gamepad)",
@@ -1793,7 +1794,7 @@
         "Exportar tema… grava um arquivo .awtheme (um tema incluído precisa ser salvo antes com seu próprio nome). Importar tema… mostra uma prévia antes de instalar, e Excluir tema remove um tema importado.",
         "Os temas feitos pela comunidade estão na galeria de temas no site do projeto, e enviar o seu exige só um arquivo."
       ],
-      "presetsTitle": "Predefinições de pop-up",
+      "presetsTitle": "Presets de notificação",
       "presets": [
         "Uma predefinição é o visual do pop-up no jogo, escolhida em Configurações > Notificação > Predefinição. Ela não tem efeito quando o Tipo de notificação é Notificação do Windows.",
         "Configurações > Presets de notificação é um designer feito de controles comuns: escolha um ponto de partida ou pressione Me surpreenda, veja a prévia ao vivo (Cartão, Comparar, Tela) e depois Criar predefinição. Nada é salvo antes disso.",

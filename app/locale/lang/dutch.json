@@ -224,7 +224,7 @@
       "theme": {
         "name": "Thema",
         "tab": "Weergave",
-        "description": "Kleurenthema van de hele app en van de in-game overlay (meteen zichtbaar, opgeslagen met OK).",
+        "description": "Kleurenthema van de hele app en van de in-game overlay (meteen zichtbaar, opgeslagen met de knop Opslaan).",
         "customTitle": "Aangepast thema",
         "customDesc": "Kies een kleur, en eventueel een afbeelding, voor elk onderdeel van het venster. Opslaan bewaart het onder de getoonde naam; een nieuwe naam maakt een tweede thema.",
         "customName": "Themanaam",
@@ -662,7 +662,7 @@
           "percent": "Elke {percent}%"
         },
         "playtime": {
-          "name": "Speeltijd bijhouden",
+          "name": "Speeltijdmeldingen",
           "description": "Meld het begin en het einde van het bijhouden"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Elke game erin wordt gescand op emulatorprestaties, ook als die nooit is gestart."
       ],
       "addLibrary": "Een bibliotheekmap toevoegen",
+      "empty": "Nog geen mappen toegevoegd.",
       "generateConfigs": "Configuraties genereren",
       "generateConfigsHelp": "volledige scan, daarna repareert het games die nog geen fix hebben"
     },
@@ -1737,7 +1738,7 @@
         "Xenia-voortgang wordt gelezen uit de Xbox-profielbestanden (.gpd) en volgt de opslagmappen die in de configuratie staan.",
         "KytyPS5-trofeeën worden gelezen uit de map _Trophies, voor de gebruiker als wie de launcher de game start.",
         "Voor pc hercompileerde Xbox 360-games en PS4-ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil en andere) zijn eigen bronnen bij Instellingen > Consoles en ports. Verschijnt er een niet, voeg dan de map toe bij Instellingen > Mappen.",
-        "Elke console kan een eigen pop-uppreset en geluid hebben bij Instellingen > Meldingen > Emulators en recomp. Hercompileerde games volgen hun console: Xbox 360-ports en van een console gekopieerde profielen volgen de keuze van Xenia, PS3-ports die van RPCS3, PS4-ports die van shadPS4, en Zelfde als hoofdpreset behoudt de hoofdinstellingen.",
+        "Elke console kan een eigen meldingspreset en geluid hebben bij Instellingen > Meldingen > Emulators en recomp. Hercompileerde games volgen hun console: Xbox 360-ports en van een console gekopieerde profielen volgen de keuze van Xenia, PS3-ports die van RPCS3, PS4-ports die van shadPS4, en Zelfde als hoofdpreset behoudt de hoofdinstellingen.",
         "Zolang RPCS3 draait, opent de sneltoets voor de in-game overlay de game die RPCS3 uitvoert, gelezen uit het logbestand van RPCS3."
       ],
       "controllerTitle": "Controller en gamepad",
@@ -1793,7 +1794,7 @@
         "Thema exporteren… schrijft één .awtheme-bestand (een ingebouwd thema moet eerst onder je eigen naam worden opgeslagen). Thema importeren… toont een voorbeeld voordat het wordt geïnstalleerd, en Thema verwijderen verwijdert een geïmporteerd thema.",
         "Thema's gemaakt door de community staan in de themagalerij op de projectwebsite, en het insturen van het jouwe kost maar één bestand."
       ],
-      "presetsTitle": "Pop-uppresets",
+      "presetsTitle": "Meldingspresets",
       "presets": [
         "Een preset is de uitstraling van de pop-up in de game, te kiezen bij Instellingen > Meldingen > Preset. Hij heeft geen effect als Soort melding Windows-melding is.",
         "Instellingen > Meldingspresets is een ontwerper opgebouwd uit gewone bedieningselementen: kies een beginpunt of druk op Verras me, bekijk het live voorbeeld (Kaart, Vergelijken, Scherm) en kies dan Preset maken. Tot dan wordt er niets opgeslagen.",

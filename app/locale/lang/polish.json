@@ -224,7 +224,7 @@
       "theme": {
         "name": "Motyw",
         "tab": "Wygląd",
-        "description": "Motyw kolorystyczny okna aplikacji (natychmiastowy podgląd, zapis przyciskiem OK).",
+        "description": "Motyw kolorystyczny okna aplikacji (natychmiastowy podgląd, zapis przyciskiem Zapisz).",
         "customTitle": "Własny motyw",
         "customDesc": "Wybierz kolor i, jeśli chcesz, obraz dla każdej części okna. Zapisz zachowuje motyw pod wyświetlaną nazwą; nowa nazwa tworzy drugi motyw.",
         "customName": "Nazwa motywu",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "Dane steam_settings",
-        "description": "Simple używa własnego pobierania AW Next (anonimowo). Advanced uruchamia generate_emu_config dla pokrycia depotów/języków.",
+        "description": "Prosty używa własnego pobierania AW Next (anonimowo). Zaawansowany uruchamia generate_emu_config dla pokrycia depotów/języków.",
         "value": {
           "simple": "Prosty",
           "advanced": "Zaawansowany"
@@ -662,7 +662,7 @@
           "percent": "Co {percent}%"
         },
         "playtime": {
-          "name": "Śledzenie czasu gry",
+          "name": "Powiadomienia o czasie gry",
           "description": "Powiadom o rozpoczęciu/zakończeniu śledzenia"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Każda gra w środku jest skanowana pod kątem osiągnięć emulatora, nawet jeśli nigdy jej nie uruchomiono."
       ],
       "addLibrary": "Dodaj folder biblioteki",
+      "empty": "Nie dodano jeszcze żadnych folderów.",
       "generateConfigs": "Generuj konfiguracje",
       "generateConfigsHelp": "pełne skanowanie, a potem naprawa gier, które nie mają jeszcze poprawki"
     },
@@ -1737,7 +1738,7 @@
         "Postęp w Xenia jest odczytywany z plików profilu Xbox (.gpd) i podąża za folderami zapisu ustawionymi w jego konfiguracji.",
         "Trofea KytyPS5 są odczytywane z jego folderu _Trophies, dla użytkownika, jako którego launcher uruchamia grę.",
         "Gry Xbox 360 zrekompilowane na PC i porty z PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil i inne) są osobnymi źródłami w Ustawienia > Konsole i porty. Jeśli któraś się nie pojawia, dodaj jej folder w Ustawienia > Foldery.",
-        "Każda konsola może mieć własne ustawienie powiadomienia i dźwięk w Ustawienia > Powiadomienia > Emulatory i recomp. Zrekompilowane gry podążają za swoją konsolą: porty Xbox 360 i profile skopiowane z konsoli za wyborem Xenia, porty PS3 za wyborem RPCS3, porty PS4 za wyborem shadPS4, a Taki sam jak główny zachowuje ustawienia główne.",
+        "Każda konsola może mieć własny preset powiadomień i dźwięk w Ustawienia > Powiadomienia > Emulatory i recomp. Zrekompilowane gry podążają za swoją konsolą: porty Xbox 360 i profile skopiowane z konsoli za wyborem Xenia, porty PS3 za wyborem RPCS3, porty PS4 za wyborem shadPS4, a Taki sam jak główny zachowuje ustawienia główne.",
         "Gdy działa RPCS3, skrót nakładki w grze otwiera grę, którą RPCS3 uruchamia, odczytaną z dziennika RPCS3."
       ],
       "controllerTitle": "Kontroler (gamepad)",
@@ -1793,7 +1794,7 @@
         "Eksportuj motyw… zapisuje jeden plik .awtheme (motyw wbudowany trzeba najpierw zapisać pod własną nazwą). Importuj motyw… pokazuje podgląd przed instalacją, a Usuń motyw usuwa zaimportowany.",
         "Motywy stworzone przez społeczność są w galerii motywów na stronie projektu, a wysłanie własnego wymaga jednego pliku."
       ],
-      "presetsTitle": "Ustawienia wyskakujących powiadomień",
+      "presetsTitle": "Presety powiadomień",
       "presets": [
         "Ustawienie to wygląd wyskakującego powiadomienia w grze, wybierany w Ustawienia > Powiadomienia > Ustawienie. Nie ma efektu, gdy Typ powiadomienia to Powiadomienie systemu Windows.",
         "Ustawienia > Presety powiadomień to projektant złożony ze zwykłych kontrolek: wybierz punkt wyjścia lub naciśnij Zaskocz mnie, obserwuj podgląd na żywo (Karta, Porównaj, Ekran), a potem Utwórz ustawienie. Nic nie jest zapisywane wcześniej.",

@@ -224,7 +224,7 @@
       "theme": {
         "name": "Motiv",
         "tab": "Vzhled",
-        "description": "Barevný motiv okna aplikace (okamžitý náhled, uložení tlačítkem OK).",
+        "description": "Barevný motiv okna aplikace (okamžitý náhled, uložení tlačítkem Uložit).",
         "customTitle": "Vlastní motiv",
         "customDesc": "Vyberte barvu a případně obrázek pro každou část okna. Uložit ho ponechá pod uvedeným názvem; nový název vytvoří druhý motiv.",
         "customName": "Název motivu",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "Data steam_settings",
-        "description": "Simple používá vlastní načítání AW Next (anonymně). Advanced spustí generate_emu_config pro pokrytí depotů/jazyků.",
+        "description": "Jednoduché používá vlastní načítání AW Next (anonymně). Pokročilé spustí generate_emu_config pro pokrytí depotů/jazyků.",
         "value": {
           "simple": "Jednoduché",
           "advanced": "Pokročilé"
@@ -662,7 +662,7 @@
           "percent": "Každých {percent} %"
         },
         "playtime": {
-          "name": "Sledování doby hraní",
+          "name": "Oznámení o době hraní",
           "description": "Oznámit při zahájení/ukončení sledování"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Každá hra v ní se prohledá kvůli úspěchům z emulátoru, i když nebyla nikdy spuštěna."
       ],
       "addLibrary": "Přidat složku knihovny",
+      "empty": "Zatím nebyly přidány žádné složky.",
       "generateConfigs": "Generovat konfigurace",
       "generateConfigsHelp": "úplné prohledání, poté opraví hry, které ještě nemají opravu"
     },
@@ -1737,7 +1738,7 @@
         "Postup Xenie se čte ze souborů profilu Xbox (.gpd) a řídí se úložnými složkami nastavenými v její konfiguraci.",
         "Trofeje KytyPS5 se čtou z jeho složky _Trophies pro uživatele, pod kterým spouštěč hru spouští.",
         "Hry pro Xbox 360 přeložené pro PC a porty pro PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil a další) jsou samostatné zdroje v Nastavení > Konzole a porty. Pokud se některá neobjeví, přidejte její složku v Nastavení > Složky.",
-        "Každá konzole může mít vlastní předvolbu okna a zvuk v Nastavení > Oznámení > Emulátory a recomp. Přeložené hry se řídí svou konzolí: porty pro Xbox 360 a profily zkopírované z konzole volbou Xenie, porty pro PS3 volbou RPCS3, porty pro PS4 volbou shadPS4 a Stejné jako hlavní ponechá hlavní nastavení.",
+        "Každá konzole může mít vlastní předvolbu oznámení a zvuk v Nastavení > Oznámení > Emulátory a recomp. Přeložené hry se řídí svou konzolí: porty pro Xbox 360 a profily zkopírované z konzole volbou Xenie, porty pro PS3 volbou RPCS3, porty pro PS4 volbou shadPS4 a Stejné jako hlavní ponechá hlavní nastavení.",
         "Dokud běží RPCS3, otevře klávesová zkratka overlaye ve hře hru, kterou RPCS3 spouští, zjištěnou z jeho logu."
       ],
       "controllerTitle": "Ovladač (gamepad)",

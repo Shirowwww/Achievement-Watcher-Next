@@ -224,7 +224,7 @@
       "theme": {
         "name": "Tema",
         "tab": "Aspetto",
-        "description": "Tema cromatico della finestra dell’app (anteprima immediata, salvataggio con OK).",
+        "description": "Tema cromatico della finestra dell’app (anteprima immediata, salvataggio con il pulsante Salva).",
         "customTitle": "Tema personalizzato",
         "customDesc": "Scegli un colore e, se vuoi, un’immagine per ogni parte della finestra. Salva lo conserva con il nome mostrato; un nuovo nome crea un secondo tema.",
         "customName": "Nome del tema",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "Dati steam_settings",
-        "description": "Simple usa il recupero proprio di AW Next (anonimo). Advanced esegue generate_emu_config per la copertura depot/lingue.",
+        "description": "Semplice usa il recupero proprio di AW Next (anonimo). Avanzata esegue generate_emu_config per la copertura depot/lingue.",
         "value": {
           "simple": "Semplice",
           "advanced": "Avanzata"
@@ -662,7 +662,7 @@
           "percent": "Ogni {percent}%"
         },
         "playtime": {
-          "name": "Monitoraggio tempo di gioco",
+          "name": "Notifiche del tempo di gioco",
           "description": "Notifica all’inizio/fine del monitoraggio"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Ogni gioco al suo interno viene scansionato alla ricerca di obiettivi da emulatore, anche se non è mai stato avviato."
       ],
       "addLibrary": "Aggiungi una cartella libreria",
+      "empty": "Nessuna cartella aggiunta finora.",
       "generateConfigs": "Genera configurazioni",
       "generateConfigsHelp": "scansione completa, poi ripara i giochi che non hanno ancora una correzione"
     },
@@ -1737,7 +1738,7 @@
         "I progressi di Xenia vengono letti dai file del profilo Xbox (.gpd) e seguono le cartelle di archiviazione impostate nella sua configurazione.",
         "I trofei di KytyPS5 vengono letti dalla sua cartella _Trophies, per l’utente con cui il launcher esegue il gioco.",
         "I giochi Xbox 360 ricompilati per PC e i port PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil e altri) sono sorgenti a sé in Impostazioni > Console e porting. Se uno non compare, aggiungi la sua cartella in Impostazioni > Cartelle.",
-        "Ogni console può avere una propria preimpostazione di popup e un proprio suono in Impostazioni > Notifiche > Emulatori e recomp. I giochi ricompilati seguono la loro console: i port Xbox 360 e i profili copiati da una console seguono la scelta di Xenia, i port PS3 quella di RPCS3, i port PS4 quella di shadPS4, e Come il principale mantiene le impostazioni principali.",
+        "Ogni console può avere un proprio preset notifiche e un proprio suono in Impostazioni > Notifiche > Emulatori e recomp. I giochi ricompilati seguono la loro console: i port Xbox 360 e i profili copiati da una console seguono la scelta di Xenia, i port PS3 quella di RPCS3, i port PS4 quella di shadPS4, e Come il principale mantiene le impostazioni principali.",
         "Mentre RPCS3 è in esecuzione, la scorciatoia overlay di gioco apre il gioco che sta eseguendo, letto dal log di RPCS3."
       ],
       "controllerTitle": "Controller di gioco",
@@ -1793,7 +1794,7 @@
         "Esporta tema… scrive un file .awtheme (un tema integrato va prima salvato con un nome tuo). Importa tema… mostra un’anteprima prima di installarlo, ed Elimina tema rimuove un tema importato.",
         "I temi creati dalla community sono nella galleria dei temi sul sito del progetto, e inviare il tuo richiede un solo file."
       ],
-      "presetsTitle": "Preimpostazioni dei popup",
+      "presetsTitle": "Preset notifiche",
       "presets": [
         "Una preimpostazione è l’aspetto del popup nel gioco, scelto in Impostazioni > Notifiche > Preimpostazione. Non ha effetto quando Tipo di notifica è Notifica di Windows.",
         "Impostazioni > Preset notifiche è un designer fatto di controlli ordinari: scegli un punto di partenza o premi Sorprendimi, guarda l’anteprima dal vivo (Scheda, Confronta, Schermo), poi Crea preimpostazione. Nulla viene salvato prima.",

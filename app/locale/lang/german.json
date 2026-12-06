@@ -224,7 +224,7 @@
       "theme": {
         "name": "Design",
         "tab": "Darstellung",
-        "description": "Farbschema des App-Fensters (sofortige Vorschau, Speicherung mit OK).",
+        "description": "Farbschema des App-Fensters (sofortige Vorschau, Speicherung mit der Schaltfläche Speichern).",
         "customTitle": "Eigenes Design",
         "customDesc": "Wähle für jeden Bereich des Fensters eine Farbe und, wenn du magst, ein Bild. Speichern behält es unter dem angezeigten Namen; ein neuer Name erzeugt ein zweites Design.",
         "customName": "Name des Designs",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "steam_settings-Daten",
-        "description": "Simple nutzt den eigenen Abruf von AW Next (anonym). Advanced führt generate_emu_config für Depot-/Sprachabdeckung aus.",
+        "description": "Einfach nutzt den eigenen Abruf von AW Next (anonym). Erweitert führt generate_emu_config für Depot-/Sprachabdeckung aus.",
         "value": {
           "simple": "Einfach",
           "advanced": "Erweitert"
@@ -662,7 +662,7 @@
           "percent": "Alle {percent} %"
         },
         "playtime": {
-          "name": "Spielzeit-Tracking",
+          "name": "Spielzeit-Benachrichtigungen",
           "description": "Bei Tracking-Start/-Ende benachrichtigen"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Jedes Spiel darin wird auf Emulator-Erfolge gescannt, auch wenn es nie gestartet wurde."
       ],
       "addLibrary": "Bibliotheksordner hinzufügen",
+      "empty": "Noch keine Ordner hinzugefügt.",
       "generateConfigs": "Konfigurationen generieren",
       "generateConfigsHelp": "vollständiger Scan, danach werden Spiele repariert, die noch keinen Fix haben"
     },
@@ -1737,7 +1738,7 @@
         "Der Xenia-Fortschritt wird aus den Xbox-Profildateien (.gpd) gelesen und folgt den in seiner Konfiguration festgelegten Speicherordnern.",
         "KytyPS5-Trophäen werden aus seinem Ordner _Trophies gelesen, für den Benutzer, unter dem der Launcher das Spiel startet.",
         "Für PC neu kompilierte Xbox-360-Spiele und PS4-Ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil und andere) sind eigene Quellen unter Einstellungen > Konsolen und Ports. Taucht eines nicht auf, füge seinen Ordner unter Einstellungen > Ordner hinzu.",
-        "Jede Konsole kann unter Einstellungen > Benachrichtigung > Emulatoren und Recomp eine eigene Pop-up-Vorlage und einen eigenen Ton haben. Neu kompilierte Spiele folgen ihrer Konsole: Xbox-360-Ports und von einer Konsole kopierte Profile folgen der Wahl von Xenia, PS3-Ports der von RPCS3, PS4-Ports der von shadPS4, und Wie Haupt-Preset behält die Haupteinstellungen.",
+        "Jede Konsole kann unter Einstellungen > Benachrichtigung > Emulatoren und Recomp ein eigenes Benachrichtigungs-Preset und einen eigenen Ton haben. Neu kompilierte Spiele folgen ihrer Konsole: Xbox-360-Ports und von einer Konsole kopierte Profile folgen der Wahl von Xenia, PS3-Ports der von RPCS3, PS4-Ports der von shadPS4, und Wie Haupt-Preset behält die Haupteinstellungen.",
         "Solange RPCS3 läuft, öffnet das In-Game-Overlay-Tastenkürzel das Spiel, das gerade ausgeführt wird, gelesen aus dem Protokoll von RPCS3."
       ],
       "controllerTitle": "Controller (Gamepad)",
@@ -1793,7 +1794,7 @@
         "Design exportieren… schreibt eine .awtheme-Datei (ein mitgeliefertes muss zuerst unter eigenem Namen gespeichert werden). Design importieren… zeigt eine Vorschau, bevor es installiert wird, und Design löschen entfernt ein importiertes.",
         "Von der Community erstellte Designs findest du in der Design-Galerie auf der Projektwebsite, und deines einzuschicken braucht nur eine Datei."
       ],
-      "presetsTitle": "Pop-up-Vorlagen",
+      "presetsTitle": "Benachrichtigungs-Presets",
       "presets": [
         "Eine Vorlage ist das Aussehen des Pop-ups im Spiel, gewählt unter Einstellungen > Benachrichtigung > Vorlage. Sie hat keine Wirkung, wenn der Benachrichtigungstyp Windows-Benachrichtigung ist.",
         "Einstellungen > Benachrichtigungs-Presets ist ein Designer aus gewöhnlichen Bedienelementen: Wähle einen Ausgangspunkt oder drücke Überrasch mich, sieh dir die Live-Vorschau an (Karte, Vergleich, Bildschirm) und klicke dann auf Vorlage erstellen. Vorher wird nichts gespeichert.",

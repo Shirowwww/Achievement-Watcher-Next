@@ -224,7 +224,7 @@
       "theme": {
         "name": "Theme",
         "tab": "Appearance",
-        "description": "Color theme of the whole app and the in-game overlay (previews immediately, saved with OK).",
+        "description": "Color theme of the whole app and the in-game overlay (previews immediately, saved when you click Save).",
         "customTitle": "Custom theme",
         "customDesc": "Pick a colour, and an image if you like, for each part of the window. Save keeps it under the name shown; a new name makes a second theme.",
         "customName": "Theme name",
@@ -662,7 +662,7 @@
           "percent": "Every {percent}%"
         },
         "playtime": {
-          "name": "Playtime tracking",
+          "name": "Playtime notifications",
           "description": "Notify on tracking start/end"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Every game inside is scanned for emulator achievements, even if never launched."
       ],
       "addLibrary": "Add a Library Folder",
+      "empty": "No folders added yet.",
       "generateConfigs": "Generate configs",
       "generateConfigsHelp": "full scan, then repairs games that have no fix yet"
     },
@@ -1737,7 +1738,7 @@
         "Xenia progress is read from the Xbox profile files (.gpd) and follows the storage folders set in its config.",
         "KytyPS5 trophies are read from its _Trophies folder, for the user the launcher runs the game as.",
         "Xbox 360 games recompiled for PC and PS4 ports (Bloodborne, Uncharted, God of War III Remastered, MediEvil and others) are their own sources in Settings > Consoles & ports. If one does not show up, add its folder in Settings > Folders.",
-        "Each console can have its own popup preset and sound in Settings > Notification > Emulators and recomp. Recompiled games follow their console: Xbox 360 ports and profiles copied off a console follow Xenia’s choice, PS3 ports RPCS3’s and PS4 ports shadPS4’s, and Same as main keeps the main settings.",
+        "Each console can have its own notification preset and sound in Settings > Notification > Emulators and recomp. Recompiled games follow their console: Xbox 360 ports and profiles copied off a console follow Xenia’s choice, PS3 ports RPCS3’s and PS4 ports shadPS4’s, and Same as main keeps the main settings.",
         "While RPCS3 runs, the overlay shortcut opens the game it is running, read from RPCS3’s log."
       ],
       "controllerTitle": "Controller (gamepad)",
@@ -1793,7 +1794,7 @@
         "Export theme… writes one .awtheme file (a built-in must be saved under your own name first). Import theme… previews it before it installs, and Delete theme removes an imported one.",
         "Themes made by the community are in the theme gallery on the project website, and sending yours takes one file."
       ],
-      "presetsTitle": "Popup presets",
+      "presetsTitle": "Notification presets",
       "presets": [
         "A preset is the look of the in-game popup, chosen in Settings > Notification > Preset. It has no effect when Notification type is Windows notification.",
         "Settings > Notification presets is a designer made of ordinary controls: pick a starting point or press Surprise me, watch the live preview (Card, Compare, Screen), then Create preset. Nothing is saved before that.",

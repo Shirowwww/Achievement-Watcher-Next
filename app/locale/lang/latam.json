@@ -224,7 +224,7 @@
       "theme": {
         "name": "Tema",
         "tab": "Apariencia",
-        "description": "Tema de color de la ventana de la aplicación (vista previa inmediata, se guarda con Aceptar).",
+        "description": "Tema de color de la ventana de la aplicación (vista previa inmediata, se guarda con el botón Guardar).",
         "customTitle": "Tema personalizado",
         "customDesc": "Elige un color y, si quieres, una imagen para cada parte de la ventana. Guardar lo conserva con el nombre indicado; un nombre nuevo crea un segundo tema.",
         "customName": "Nombre del tema",
@@ -474,7 +474,7 @@
       },
       "steamSettings": {
         "name": "Datos de steam_settings",
-        "description": "Simple usa la obtención propia de AW Next (anónima). Advanced ejecuta generate_emu_config para la cobertura de depots/idiomas.",
+        "description": "Simple usa la obtención propia de AW Next (anónima). Avanzado ejecuta generate_emu_config para la cobertura de depots/idiomas.",
         "value": {
           "simple": "Simple",
           "advanced": "Avanzado"
@@ -662,7 +662,7 @@
           "percent": "Cada {percent}%"
         },
         "playtime": {
-          "name": "Seguimiento del tiempo de juego",
+          "name": "Notificaciones de tiempo de juego",
           "description": "Notificar al inicio/fin del seguimiento"
         },
         "platinum": {
@@ -1503,6 +1503,7 @@
         "Todos los juegos que contiene se analizan en busca de logros de emulador, aunque nunca se hayan iniciado."
       ],
       "addLibrary": "Agregar una carpeta de biblioteca",
+      "empty": "Aún no has agregado ninguna carpeta.",
       "generateConfigs": "Generar configuraciones",
       "generateConfigsHelp": "análisis completo y luego repara los juegos que aún no tienen arreglo"
     },
@@ -1737,7 +1738,7 @@
         "El progreso de Xenia se lee de los archivos de perfil de Xbox (.gpd) y sigue las carpetas de almacenamiento definidas en su configuración.",
         "Los trofeos de KytyPS5 se leen desde su carpeta _Trophies, para el usuario con el que el lanzador ejecuta el juego.",
         "Los juegos de Xbox 360 recompilados para PC y los ports de PS4 (Bloodborne, Uncharted, God of War III Remastered, MediEvil y otros) son fuentes propias en Configuración > Consolas y ports. Si alguno no aparece, agrega su carpeta en Configuración > Carpetas.",
-        "Cada consola puede tener su propio preajuste de ventana emergente y su propio sonido en Configuración > Notificación > Emuladores y recomp. Los juegos recompilados siguen a su consola: los ports de Xbox 360 y los perfiles copiados de una consola siguen la elección de Xenia, los ports de PS3 la de RPCS3, los ports de PS4 la de shadPS4, e Igual que el principal conserva los ajustes principales.",
+        "Cada consola puede tener su propio preset de notificación y su propio sonido en Configuración > Notificación > Emuladores y recomp. Los juegos recompilados siguen a su consola: los ports de Xbox 360 y los perfiles copiados de una consola siguen la elección de Xenia, los ports de PS3 la de RPCS3, los ports de PS4 la de shadPS4, e Igual que el principal conserva los ajustes principales.",
         "Mientras RPCS3 se ejecuta, el atajo del overlay en el juego abre el juego que está ejecutando, leído del registro de RPCS3."
       ],
       "controllerTitle": "Mando (gamepad)",
@@ -1793,7 +1794,7 @@
         "Exportar tema… escribe un archivo .awtheme (un tema integrado debe guardarse primero con tu propio nombre). Importar tema… muestra una vista previa antes de instalarlo, y Eliminar tema quita un tema importado.",
         "Los temas hechos por la comunidad están en la galería de temas del sitio web del proyecto, y enviar el tuyo solo requiere un archivo."
       ],
-      "presetsTitle": "Preajustes de ventanas emergentes",
+      "presetsTitle": "Presets de notificación",
       "presets": [
         "Un preajuste es el aspecto de la ventana emergente en el juego, elegido en Configuración > Notificación > Preajuste. No tiene efecto cuando el Tipo de notificación es Notificación de Windows.",
         "Configuración > Presets de notificación es un diseñador hecho de controles comunes: elige un punto de partida o presiona Sorpréndeme, mira la vista previa en vivo (Tarjeta, Comparar, Pantalla) y luego Crear preajuste. No se guarda nada antes de eso.",
