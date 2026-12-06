@@ -134,10 +134,11 @@ function getUpdater() {
       differentialDownloadInstaller). The checksum recovery below still clears the whole cache if a
       full download ever mismatches.
     */
-    // The portable ZIP ships no app-update.yml (electron-builder writes one for the installer only),
-    // so without an explicit feed every check failed with ENOENT. It is pointed at the same release
-    // feed and only ever checks: a portable copy cannot run the NSIS installer over itself.
-    if (isPortableBuild) autoUpdater.setFeedURL({ provider: 'github', owner: 'Shirowwww', repo: 'Achievement-Watcher-Next' });
+    // The release feed of app-update.yml, read by a provider that also offers a newer stable on the
+    // nightly channel (util/updateProvider.js). The portable ZIP, which ships no app-update.yml,
+    // needs it too, and only ever checks: a portable copy cannot run the NSIS installer over itself.
+    const { ChannelGitHubProvider } = require('../util/updateProvider.js');
+    autoUpdater.setFeedURL({ provider: 'custom', updateProvider: ChannelGitHubProvider, owner: 'Shirowwww', repo: 'Achievement-Watcher-Next' });
     // Accept the project's self-signed publisher through the tested verifier.
     autoUpdater.verifyUpdateCodeSignature = (publisherNames, tempUpdateFile) =>
       verifyUpdateCodeSignature(publisherNames, tempUpdateFile, (message) => debug.log(message), { channel: checkedUpdateChannel });

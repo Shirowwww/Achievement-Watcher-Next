@@ -37,6 +37,7 @@ test('the nightly channel offers its window at most once a day', () => {
     { suppress: false, reason: '' },
     'a stable release is never held back by it'
   );
+  assert.deepEqual(ask(offered, '3.13.0'), { suppress: false, reason: '' }, 'nor is a stable release offered on the nightly channel');
 });
 
 test('a first offer is shown', () => {

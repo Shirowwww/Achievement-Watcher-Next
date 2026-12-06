@@ -2,10 +2,11 @@
 
 /*
   The update channel: "stable" follows the releases tagged from main, "nightly" the pre-releases CI
-  publishes from every push to dev (vX.Y.Z-nightly.N). electron-updater's GitHub provider does the
-  rest from three switches: with the custom channel "nightly" and pre-releases allowed it takes the
-  newest nightly tag of the feed; with them off it reads releases/latest, which never lists a
-  pre-release. Going back to stable from a nightly is a downgrade on purpose, so it is allowed then.
+  publishes from every push to dev (vX.Y.Z-nightly.N). The GitHub provider (util/updateProvider.js)
+  does the rest from three switches: with the custom channel "nightly" and pre-releases allowed it
+  takes the highest of the nightly tags and releases/latest; with them off it reads releases/latest
+  alone, which never lists a pre-release. Going back to stable from a nightly is a downgrade on
+  purpose, so it is allowed then.
 */
 
 const semver = require('semver');

@@ -204,7 +204,9 @@ Two certificates are pinned:
 A third one, `Shirow-nightly.pfx` (`FC9327CB2880D27F2A0084B73845A0B0E5B77BD1`), signs the nightly
 builds in GitHub Actions, from the `NIGHTLY_CSC_LINK` (the PFX in base64) and
 `NIGHTLY_CSC_KEY_PASSWORD` repository secrets. It sits in `NIGHTLY_THUMBPRINTS`, which only a copy on
-the nightly channel accepts: a leak of that key reaches nightly testers, never a stable install. To
+the nightly channel accepts: a leak of that key reaches nightly testers, never a stable install. That
+copy accepts the two release certificates too, so a stable release newer than the newest nightly
+installs over it (`pinnedForChannel` in `app/util/updateSignature.js`). To
 replace it, create another with `-FileName Shirow-nightly`, swap the thumbprint, update both secrets,
 and ship it in a nightly signed by the old key.
 

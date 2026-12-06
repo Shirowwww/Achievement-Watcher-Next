@@ -194,7 +194,8 @@ node tools/site/search-index.js
 start one by hand. A plugin changed since the last nightly is attached to it under its release name
 (`aw-next-millennium.zip`, the Playnite `.pext`, `aw-next-decky.zip`). It runs lint and tests, then a signed Windows installer and an AppImage
 built as `X.Y.Z-nightly.N`, published as a GitHub pre-release with `nightly.yml` and
-`nightly-linux.yml`. Only the three newest stay; older ones and their tags are deleted.
+`nightly-linux.yml`. Only the three newest stay; older ones and their tags are deleted, and so are
+a nightly tag left without its release and a nightly draft left by a cancelled run.
 
 - `X.Y.Z` is the next patch after the last stable tag, or `app/package.json` when dev is bumped
   ahead. `N` counts up from the newest nightly of that base (`tools/nightly.js`).
@@ -208,9 +209,11 @@ built as `X.Y.Z-nightly.N`, published as a GitHub pre-release with `nightly.yml`
   read `releases/latest` or full releases, which never include a pre-release.
 - A push publishes a build to testers, so push a finished piece of work in one go rather than commit
   by commit. A newer push cancels a nightly still building.
-- A stable release does not move nightly copies to it; the next push to dev gives them a nightly
-  built on top of it. Switching back to Stable offers the latest release at once, even though it
-  sorts below the nightly.
+- A nightly copy is offered the higher of the newest nightly and the latest stable release
+  (`app/util/updateProvider.js`): a stable published after the last nightly moves nightly copies to
+  it, and the next nightly built on top of it moves them on. A stable offer is not held by the
+  once-a-day limit on nightly offers, and a tag whose release is gone is skipped. Switching back to
+  Stable offers the latest release at once, even though it sorts below the nightly.
 
 ## Identifiers that must not change
 

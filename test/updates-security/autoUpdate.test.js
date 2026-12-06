@@ -120,8 +120,8 @@ test('the portable build checks the release feed and offers the release page, ne
   const owner = /publish:[\s\S]*?owner: (\S+)[\s\S]*?repo: (\S+)/.exec(builder);
   assert.ok(owner, 'electron-builder.yml publishes to GitHub');
   assert.ok(
-    init.includes(`if (isPortableBuild) autoUpdater.setFeedURL({ provider: 'github', owner: '${owner[1]}', repo: '${owner[2]}' })`),
-    'the portable feed names the repository the installer publishes to'
+    init.includes(`autoUpdater.setFeedURL({ provider: 'custom', updateProvider: ChannelGitHubProvider, owner: '${owner[1]}', repo: '${owner[2]}' })`),
+    'the feed, portable copy included, names the repository the installer publishes to'
   );
   const handler = init.slice(init.indexOf("autoUpdater.on('update-available'"));
   const portableBranch = handler.indexOf('if (isPortableBuild)');

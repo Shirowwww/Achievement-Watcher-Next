@@ -249,9 +249,24 @@ jobs:
           plugins=(out/*.zip out/*.pext)
           if [ ${#plugins[@]} -gt 0 ]; then gh release upload "v$VERSION" "${plugins[@]}"; fi
           gh release edit "v$VERSION" --draft=false --prerelease --latest=false
+      # A release deleted without its tag stays in the feed as a bare tag with no manifest, and a run
+      # cancelled while publishing leaves a draft: both go before the prune counts the nightlies.
       - name: Delete the older nightlies
         run: |
           git fetch --tags --force
+          releases="$(gh release list --limit 200 --json tagName,isDraft --jq '.[] | select(.isDraft | not) | .tagName')"
+          # A list missing the release just published cannot tell an orphan tag from a live one.
+          if ! grep -qxF "v$VERSION" <<< "$releases"; then echo "::error::the release list misses v$VERSION"; exit 1; fi
+          drafts="$(gh release list --limit 200 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName')"
+          for tag in $drafts; do
+            if [[ "$tag" == *-nightly.* && "$tag" != "v$VERSION" ]]; then gh release delete "$tag" --yes; fi
+          done
+          for tag in $(git tag --list 'v*-nightly.*'); do
+            if ! grep -qxF "$tag" <<< "$releases"; then
+              git push origin --delete "refs/tags/$tag"
+              git tag -d "$tag"
+            fi
+          done
           (cd app && npm ci --ignore-scripts --omit=dev)
           # Assigned first: a failure inside $(...) in the for list would not stop the step.
           tags="$(node tools/nightly.js prune "$KEEP_NIGHTLIES")"
