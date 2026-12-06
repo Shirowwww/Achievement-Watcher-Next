@@ -50,6 +50,14 @@ const INI_NAMES = FLAVOURS.r2.iniNames;
 const UPLAY_INSTALL_MARKERS = ['uplay_install.manifest', 'uplay_install.state', 'upc.cfg', ...ALL_INI_NAMES];
 // The in-game-folder subfolder used by SaveType=1.
 const UPLAY_GAME_SAVE_SUBDIR = 'saves';
+// Loader-named configs some releases ship (uplay_r1_loader64.ini) beside the plain ones.
+const LOADER_INI_RE = /^(?:uplay|upc)_r[12]_loader(?:64)?\.ini$/;
+// A save folder only an emulator creates (SAVES\uplay_emu beside the exe); no official build makes it.
+const EMU_SAVE_DIR = 'uplay_emu';
+// Save-root literals only an emulator build carries: Ubisoft's own loader names no save folder.
+const EMULATOR_SAVE_LITERALS = Object.freeze(['Goldberg UplayEmu Saves', 'R1 UplayEmu Saves', EMU_SAVE_DIR]);
+// Emulator-only ini keys, whole key names under the R2 [Settings] or R1 [Uplay] section.
+const EMULATOR_SECTION_KEYS = Object.freeze(['savetype', 'savepath', 'tickedid']);
 
 // Which generation a file belongs to, by its public basename. Returns null for anything else.
 function flavourForDll(file) {
@@ -142,6 +150,20 @@ function hasWholeString(bytes, needle) {
   return false;
 }
 
+// The same rule for a UTF-16LE literal, the form a wide-character path is stored in.
+function hasWholeWideString(bytes, needle) {
+  const pattern = Buffer.from(needle, 'utf16le');
+  let at = bytes.indexOf(pattern);
+  while (at !== -1) {
+    const before = at >= 2 && bytes[at - 1] === 0 ? bytes[at - 2] : 0;
+    const end = at + pattern.length;
+    const after = end + 1 < bytes.length && bytes[end + 1] === 0 ? bytes[end] : 0;
+    if (!isIdentifierByte(before) && !isIdentifierByte(after)) return true;
+    at = bytes.indexOf(pattern, at + 1);
+  }
+  return false;
+}
+
 // Which optional [Settings] keys does THIS loader build understand? Redirect keys are recent
 // additions that older builds silently ignore, so probe the DLL's literal key names instead.
 const _loaderCapabilities = new Map();
@@ -157,6 +179,7 @@ function inspectLoader(dllPath) {
     supportsAchRedirect: false,
     supportsAchKeyPrefix: false,
     supportsTicket: false,
+    emulatorBuild: false,
   };
   if (!dllPath) return fallback;
 
@@ -183,6 +206,7 @@ function inspectLoader(dllPath) {
       supportsAchRedirect: has('AchSavePath') && has('AchSaveType'),
       supportsAchKeyPrefix: has('AchKeyPrefix'),
       supportsTicket: has('Ticket'),
+      emulatorBuild: EMULATOR_SAVE_LITERALS.some((literal) => has(literal) || hasWholeWideString(bytes, literal)),
     };
   } catch {
     result = { ...fallback, exists: true };
@@ -218,7 +242,9 @@ function looksLikeUplayInstall(gameDir) {
     return false;
   }
   const present = new Set(entries.map((name) => name.toLowerCase()));
-  if (present.has(ACH_SCHEMA_FILE)) return true;
+  if (present.has(ACH_SCHEMA_FILE) || present.has(EMU_SAVE_DIR) || [...present].some((name) => LOADER_INI_RE.test(name))) return true;
+  const saves = entries.find((name) => name.toLowerCase() === UPLAY_GAME_SAVE_SUBDIR);
+  if (saves && readEntries(path.join(gameDir, saves)).some((entry) => entry.isDirectory() && entry.name.toLowerCase() === EMU_SAVE_DIR)) return true;
   return [...ALL_INI_NAMES, ...EMU_DLL_NAMES, 'uplay_install.state', 'uplay_install.manifest', 'upc.cfg'].some((name) => present.has(name));
 }
 
@@ -272,46 +298,75 @@ function readInstalledProductId(gameDir, { loaderDir = '' } = {}) {
   return '';
 }
 
+// Emulator-only content: redirect keys or a save-root literal, never the basename official games share.
+function loaderIsEmulatorBuild(file) {
+  const caps = inspectLoader(file);
+  return caps.emulatorBuild || (caps.supportsAchievements && (caps.supportsAchRedirect || caps.supportsAchKeyPrefix));
+}
+
+function iniHasEmulatorKeys(file) {
+  try {
+    if (fs.statSync(file).size > 1024 * 1024) return false;
+    const text = fs.readFileSync(file, 'utf8');
+    if (/^\s*(?:Achievements|AchKeyPrefix|AchSaveType|AchSavePath)\s*=/im.test(text)) return true;
+    const doc = parseIni(text);
+    return ['Settings', 'Uplay'].some((section) => {
+      const values = readIniSectionValues(doc, section);
+      return EMULATOR_SECTION_KEYS.some((key) => Object.prototype.hasOwnProperty.call(values, key));
+    });
+  } catch {
+    return false; // unreadable config is not evidence
+  }
+}
+
+// One directory entry as evidence; loader dlls are judged once, through detectEmulator's list.
+function entryIsEvidence(dir, entry) {
+  const lower = entry.name.toLowerCase();
+  if (entry.isDirectory()) return lower === EMU_SAVE_DIR;
+  if (!entry.isFile()) return false;
+  if (lower === ACH_SCHEMA_FILE) return true;
+  if (ALL_INI_NAMES.includes(lower) || LOADER_INI_RE.test(lower)) return iniHasEmulatorKeys(path.join(dir, entry.name));
+  return false;
+}
+
+function readEntries(dir) {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
+// The folder above an exe folder (bin to the game root): its top level and SAVES only, never a walk.
+function parentHasEvidence(root) {
+  const parent = path.dirname(root);
+  if (parent === root || path.dirname(parent) === parent) return false;
+  const entries = readEntries(parent);
+  if (entries.some((entry) => entryIsEvidence(parent, entry))) return true;
+  if (entries.some((entry) => entry.isFile() && EMU_DLL_NAMES.includes(entry.name.toLowerCase()) && loaderIsEmulatorBuild(path.join(parent, entry.name)))) return true;
+  const saves = entries.find((entry) => entry.isDirectory() && entry.name.toLowerCase() === UPLAY_GAME_SAVE_SUBDIR);
+  return !!saves && readEntries(path.join(parent, saves.name)).some((entry) => entry.isDirectory() && entry.name.toLowerCase() === EMU_SAVE_DIR);
+}
+
 // A Ubisoft DLL basename is not proof of emulation: official games ship the same loader names.
-// Require a Goldberg-only configuration signal before classifying an install as repairable.
+// Require an emulator-only signal (loader content, config keys, save folder) before classifying.
 function hasEmulatorEvidence(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) return false;
-  const loader = detectEmulator(gameDir);
-  for (const file of loader.dll) {
-    const caps = inspectLoader(file);
-    if (caps.supportsAchievements && (caps.supportsAchRedirect || caps.supportsAchKeyPrefix)) return true;
-  }
+  if (detectEmulator(gameDir).dll.some((file) => loaderIsEmulatorBuild(file))) return true;
 
   const queue = [{ dir: path.resolve(gameDir), depth: 0 }];
   let visited = 0;
   while (queue.length > 0 && visited < maxDirectories) {
     const { dir, depth } = queue.shift();
     visited++;
-    let entries = [];
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    if (entries.some((entry) => entry.isFile() && entry.name.toLowerCase() === ACH_SCHEMA_FILE)) return true;
-    for (const iniName of ALL_INI_NAMES) {
-      const entry = entries.find((candidate) => candidate.isFile() && candidate.name.toLowerCase() === iniName);
-      if (!entry) continue;
-      try {
-        const file = path.join(dir, entry.name);
-        if (fs.statSync(file).size <= 1024 * 1024 && /^\s*(?:Achievements|AchKeyPrefix|AchSaveType|AchSavePath)\s*=/im.test(fs.readFileSync(file, 'utf8'))) {
-          return true;
-        }
-      } catch {
-        /* unreadable config is not evidence */
-      }
-    }
+    const entries = readEntries(dir);
+    if (entries.some((entry) => entryIsEvidence(dir, entry))) return true;
     if (depth >= maxDepth) continue;
     for (const entry of entries) {
       if (entry.isDirectory() && entry.name.toLowerCase() !== BACKUP_DIR_NAME) queue.push({ dir: path.join(dir, entry.name), depth: depth + 1 });
     }
   }
-  return false;
+  return parentHasEvidence(path.resolve(gameDir));
 }
 
 // When a file was last written, 0 when it cannot be read. Used to order a config write against the

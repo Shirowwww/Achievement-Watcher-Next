@@ -1190,7 +1190,8 @@ function promoteUplayRecord(appid, game, gameDir) {
   if (!gameDir || !appid || !appid.data) return false;
   if (appid.data.uplayR2 || appid.data.type === 'ubisoftOfficial' || appid.data.type === 'lumaplay') return false;
   try {
-    if (!uplayR2.looksLikeUplayInstall(gameDir)) return false;
+    // The exe folder or the one above it (bin beside the game root), one readdir each.
+    if (!uplayR2.looksLikeUplayInstall(gameDir) && !uplayR2.looksLikeUplayInstall(path.dirname(gameDir))) return false;
     const mapping = uplayR2.resolveSteamMapping({ name: game.name, gameDir });
     // The name match must land on THIS game: a fuzzy hit on a different Ubisoft title would attach the wrong product id, and the product id is what every save folder is named after.
     const catalogued = mapping && String(mapping.steam_appid) === String(appid.appid) ? String(mapping.uplay_id) : '';

@@ -119,6 +119,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A cracked Ubisoft game sold on Steam gets the Ubisoft fix, not the Steam one.** When such a game,
+  like Far Cry 5, carries a Ubisoft emulator next to its Steam crack, AW Next now treats it as a
+  Ubisoft game everywhere: the right-click menu, Game Health, Fix all and the automatic fix offer the
+  Ubisoft achievement fix and no longer offer to replace its Steam file with GBE Fork.
 - **PS3Recomp ports that keep their trophy set beside the unlocks (#263).** A port built on
   PS3Recomp whose trophy set sits in its gamedata trophies folder, next to the file where it saves
   unlocks, such as God of War: Ascension recomp, now shows its full list with names, pictures and
