@@ -1846,6 +1846,7 @@
       "newChip": "ny",
       "installedChip": "installerad",
       "nightlyMeta": "I nightly-byggena, inte i en stabil version än.",
+      "nightlyNone": "Inga ändringar i nightly-versionerna ännu: allt hittills finns i den senaste stabila versionen.",
       "olderVersions": "Äldre versioner på GitHub",
       "afterUpdate": "Visa den här sidan efter en uppdatering",
       "fullChangelog": "Fullständig ändringslogg på GitHub",

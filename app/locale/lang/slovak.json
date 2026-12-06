@@ -1846,6 +1846,7 @@
       "newChip": "nová",
       "installedChip": "nainštalovaná",
       "nightlyMeta": "V nightly zostaveniach, zatiaľ nie v stabilnom vydaní.",
+      "nightlyNone": "V nightly zostaveniach zatiaľ nie sú žiadne zmeny: všetko doterajšie je v najnovšej stabilnej verzii.",
       "olderVersions": "Staršie verzie na GitHube",
       "afterUpdate": "Zobraziť túto stránku po aktualizácii",
       "fullChangelog": "Úplný zoznam zmien na GitHube",

@@ -1846,6 +1846,7 @@
       "newChip": "mới",
       "installedChip": "đã cài",
       "nightlyMeta": "Có trong các bản nightly, chưa có trong bản ổn định.",
+      "nightlyNone": "Bản nightly chưa có thay đổi nào: mọi thứ đến nay đều nằm trong phiên bản ổn định mới nhất.",
       "olderVersions": "Các phiên bản cũ hơn trên GitHub",
       "afterUpdate": "Hiện trang này sau khi cập nhật",
       "fullChangelog": "Nhật ký thay đổi đầy đủ trên GitHub",

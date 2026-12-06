@@ -136,13 +136,13 @@ test('a missing translation or changelog only loses that part', async () => {
 });
 
 const REPO = 'https://github.com/Shirowwww/Achievement-Watcher-Next';
-const HISTORY_URL = `${REPO}/releases/download/v3.12.10-nightly.3/nightly-notes.json`;
+const HISTORY_URL = `${REPO}/releases/download/v3.12.11-nightly.3/nightly-notes.json`;
 const nightlyRelease = (tag, url) => ({ tag_name: tag, prerelease: true, assets: url ? [{ name: 'nightly-notes.json', browser_download_url: url }] : [] });
 const HISTORY = {
-  base: '3.12.10',
+  base: '3.12.11',
   nightlies: [
-    { version: '3.12.10-nightly.2', sha: 'b'.repeat(40), date: '2026-12-01T02:04:12Z', sections: [], commits: ["fix: style the What's new retry button", 'refactor(ui): tidy the `nav` (#12)'] },
-    { version: '3.12.10-nightly.3', sha: 'a'.repeat(40), date: '2026-12-01T10:29:51Z', sections: [{ heading: 'Fixed', entries: ['**The Playnite window is readable.** It dims the screen. More.'] }], commits: ['fix: x'] },
+    { version: '3.12.11-nightly.2', sha: 'b'.repeat(40), date: '2026-12-01T02:04:12Z', sections: [], commits: ["fix: style the What's new retry button", 'refactor(ui): tidy the `nav` (#12)'] },
+    { version: '3.12.11-nightly.3', sha: 'a'.repeat(40), date: '2026-12-01T10:29:51Z', sections: [{ heading: 'Fixed', entries: ['**The Playnite window is readable.** It dims the screen. More.'] }], commits: ['fix: x'] },
     { version: '../evil', sha: 'c'.repeat(40), date: 'x', sections: [], commits: ['fix: y'] },
   ],
 };
@@ -151,25 +151,54 @@ test('each nightly comes from the newest nightly carrying the history: its chang
   const { impl } = fakeFetch({
     [whatsNew.notesUrl('english')]: ENGLISH,
     [whatsNew.CHANGELOG_URL]: CHANGELOG,
-    [whatsNew.NIGHTLY_RELEASES_URL]: [nightlyRelease('v3.12.10-nightly.4'), nightlyRelease('v3.12.10-nightly.3', HISTORY_URL), { tag_name: 'v3.12.9', prerelease: false, assets: [] }],
+    [whatsNew.NIGHTLY_RELEASES_URL]: [nightlyRelease('v3.12.11-nightly.4'), nightlyRelease('v3.12.11-nightly.3', HISTORY_URL), { tag_name: 'v3.12.9', prerelease: false, assets: [] }],
     [HISTORY_URL]: HISTORY,
   });
   const result = await whatsNew.load({ locale: 'english', nightly: true, fetchImpl: impl });
   assert.equal(result.nightly.blocks[0].text, 'Added', 'the whole of the next version is still there');
   assert.deepEqual(result.nightly.builds, [
-    { version: '3.12.10-nightly.3', date: '2026-12-01T10:29:51Z', blocks: [{ kind: 'heading', text: 'Fixed' }, { kind: 'item', text: 'The Playnite window is readable. It dims the screen.' }] },
-    { version: '3.12.10-nightly.2', date: '2026-12-01T02:04:12Z', blocks: [{ kind: 'item', text: "Style the What's new retry button" }, { kind: 'item', text: 'Tidy the nav (#12)' }] },
+    { version: '3.12.11-nightly.3', date: '2026-12-01T10:29:51Z', blocks: [{ kind: 'heading', text: 'Fixed' }, { kind: 'item', text: 'The Playnite window is readable. It dims the screen.' }] },
+    { version: '3.12.11-nightly.2', date: '2026-12-01T02:04:12Z', blocks: [{ kind: 'item', text: "Style the What's new retry button" }, { kind: 'item', text: 'Tidy the nav (#12)' }] },
   ]);
 });
 
 test('without a history file, or with one outside this repository, the next version is shown whole and alone', async () => {
-  for (const releases of [[nightlyRelease('v3.12.10-nightly.3')], [nightlyRelease('v3.12.10-nightly.3', 'https://example.com/nightly-notes.json')], { message: 'API rate limit exceeded' }]) {
+  for (const releases of [[nightlyRelease('v3.12.11-nightly.3')], [nightlyRelease('v3.12.11-nightly.3', 'https://example.com/nightly-notes.json')], { message: 'API rate limit exceeded' }]) {
     const { impl, calls } = fakeFetch({ [whatsNew.notesUrl('english')]: ENGLISH, [whatsNew.CHANGELOG_URL]: CHANGELOG, [whatsNew.NIGHTLY_RELEASES_URL]: releases });
     const result = await whatsNew.load({ locale: 'english', nightly: true, fetchImpl: impl });
     assert.equal(result.nightly.blocks[0].text, 'Added');
     assert.deepEqual(result.nightly.builds, []);
     assert.ok(!calls.includes('https://example.com/nightly-notes.json'));
   }
+});
+
+// Right after a stable release: Unreleased is empty, the first nightly of the next version has no change.
+const EMPTY_CHANGELOG = '# Changelog\n\n## Unreleased\n\n## 3.13.0 - 2026-12-06\n\n- **Old.** Released.';
+const FRESH_URL = `${REPO}/releases/download/v3.13.1-nightly.1/nightly-notes.json`;
+const FRESH = { base: '3.13.1', nightlies: [{ version: '3.13.1-nightly.1', sha: 'd'.repeat(40), date: '2026-12-06T21:56:23Z', sections: [], commits: [] }] };
+const STALE = { base: '3.12.10', nightlies: [{ version: '3.12.10-nightly.53', sha: 'e'.repeat(40), date: '2026-12-06T21:02:47Z', sections: [{ heading: 'Added', entries: ['**Old news.** Already stable.'] }], commits: [] }] };
+const STABLE_3_13 = { ...ENGLISH, '3.13.0': [{ kind: 'text', text: 'Thirteen.' }] };
+
+test('right after a stable release the nightly part is still there, empty, instead of vanishing', async () => {
+  const { impl } = fakeFetch({
+    [whatsNew.notesUrl('english')]: STABLE_3_13,
+    [whatsNew.CHANGELOG_URL]: EMPTY_CHANGELOG,
+    [whatsNew.NIGHTLY_RELEASES_URL]: [nightlyRelease('v3.13.1-nightly.1', FRESH_URL)],
+    [FRESH_URL]: FRESH,
+  });
+  const result = await whatsNew.load({ locale: 'english', nightly: true, fetchImpl: impl });
+  assert.deepEqual(result.nightly, { blocks: [], builds: [] });
+});
+
+test('nightlies of a version that is already stable are not listed as news', async () => {
+  const { impl } = fakeFetch({
+    [whatsNew.notesUrl('english')]: STABLE_3_13,
+    [whatsNew.CHANGELOG_URL]: CHANGELOG,
+    [whatsNew.NIGHTLY_RELEASES_URL]: [nightlyRelease('v3.12.10-nightly.53', HISTORY_URL)],
+    [HISTORY_URL]: STALE,
+  });
+  const result = await whatsNew.load({ locale: 'english', nightly: true, fetchImpl: impl });
+  assert.deepEqual(result.nightly.builds, []);
 });
 
 test('the stable channel never asks GitHub for the nightlies', async () => {

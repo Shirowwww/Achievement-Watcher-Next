@@ -1846,6 +1846,7 @@
       "newChip": "uusi",
       "installedChip": "asennettu",
       "nightlyMeta": "Nightly-versioissa, ei vielä vakaassa julkaisussa.",
+      "nightlyNone": "Nightly-versioissa ei ole vielä muutoksia: kaikki tähänastinen on uusimmassa vakaassa versiossa.",
       "olderVersions": "Vanhemmat versiot GitHubissa",
       "afterUpdate": "Näytä tämä sivu päivityksen jälkeen",
       "fullChangelog": "Täydellinen muutosloki GitHubissa",

@@ -134,12 +134,15 @@ function buildBlocks(nightly) {
 
 /**
  * @param {unknown} history a nightly-notes.json
+ * @param {string} [stable] the newest stable version: nightlies towards it or older are left out
  * @returns {{ version: string, date: string, blocks: { kind: string, text: string }[] }[]} newest first, malformed ones left out
  */
-function nightlyBuilds(history) {
+function nightlyBuilds(history, stable) {
   const list = history && typeof history === 'object' && Array.isArray(history.nightlies) ? history.nightlies : [];
+  // A history left from before a stable release describes changes that are in that release now.
+  const isNews = (version) => !stable || semver.gt(semver.coerce(version).version, stable);
   return list
-    .filter((nightly) => nightly && isNightlyVersion(nightly.version))
+    .filter((nightly) => nightly && isNightlyVersion(nightly.version) && isNews(nightly.version))
     .map((nightly) => ({ version: nightly.version, date: typeof nightly.date === 'string' && !Number.isNaN(Date.parse(nightly.date)) ? nightly.date : '', blocks: buildBlocks(nightly) }))
     .filter((build) => build.blocks)
     .sort((a, b) => semver.rcompare(a.version, b.version))
@@ -221,10 +224,11 @@ async function load({ locale, nightly, fetchImpl = globalThis.fetch }) {
     nightly ? fetchHistory(fetchImpl) : null,
   ]);
   const versions = stableVersions(english, localized);
-  const blocks = changelog ? unreleasedBlocks(changelog) : [];
+  const blocks = unreleasedBlocks(changelog);
   // Without the English file the page has nothing to stand on: say so rather than show a stub.
   if (!versions.length) return { failed: true, versions: [], nightly: null };
-  return { failed: false, versions, nightly: blocks.length ? { blocks, builds: nightlyBuilds(history) } : null };
+  // An empty Unreleased is a real answer (right after a stable release); only an unreachable changelog hides the part.
+  return { failed: false, versions, nightly: changelog ? { blocks, builds: nightlyBuilds(history, versions[0].version) } : null };
 }
 
 module.exports = { CHANGELOG_URL, NIGHTLY_RELEASES_URL, afterStart, load, nightlyBuilds, notesUrl, stableVersions, unreleasedBlocks, versionsSince };

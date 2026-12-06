@@ -1846,6 +1846,7 @@
       "newChip": "új",
       "installedChip": "telepítve",
       "nightlyMeta": "A nightly buildekben van, stabil kiadásban még nincs.",
+      "nightlyNone": "A nightly buildekben még nincs változás: minden eddigi a legújabb stabil verzióban van.",
       "olderVersions": "Régebbi verziók a GitHubon",
       "afterUpdate": "Az oldal megjelenítése frissítés után",
       "fullChangelog": "Teljes változásnapló a GitHubon",

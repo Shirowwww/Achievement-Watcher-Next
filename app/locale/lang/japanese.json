@@ -1846,6 +1846,7 @@
       "newChip": "新規",
       "installedChip": "インストール済み",
       "nightlyMeta": "Nightly ビルドに含まれ、安定版リリースにはまだありません。",
+      "nightlyNone": "Nightly ビルドにはまだ変更がありません。ここまでの内容はすべて最新の安定版に含まれています。",
       "olderVersions": "GitHub の過去のバージョン",
       "afterUpdate": "アップデート後にこのページを表示する",
       "fullChangelog": "GitHub で変更履歴の全文を見る",

@@ -1846,6 +1846,7 @@
       "newChip": "新",
       "installedChip": "已安裝",
       "nightlyMeta": "在 Nightly 建置中，尚未進入穩定版發行。",
+      "nightlyNone": "Nightly 建置暫時沒有新的變更：目前的所有內容都已包含在最新的穩定版中。",
       "olderVersions": "GitHub 上的舊版本",
       "afterUpdate": "更新後顯示此頁面",
       "fullChangelog": "GitHub 上的完整更新日誌",

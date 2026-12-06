@@ -96,6 +96,9 @@ const whatsNewIpc = require('electron').ipcRenderer;
 
   function article(entry) {
     const body = blocksFragment(entry.blocks);
+    // Nothing in the nightlies yet (right after a stable release) is said, not left as an empty block.
+    const none = entry.nightly && !entry.blocks.length && !state.query && !buildEntries().length;
+    if (none) body.append(el('p', 'whats-new-text', label('nightlyNone')));
     if (!body.childNodes.length) return null;
     const node = el('article', 'whats-new-version');
     const head = el('h3', 'whats-new-version-title', entry.nightly ? label('nextVersion') : entry.version);

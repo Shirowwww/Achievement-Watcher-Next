@@ -1846,6 +1846,7 @@
       "newChip": "nieuw",
       "installedChip": "geïnstalleerd",
       "nightlyMeta": "In de nightly-builds, nog niet in een stabiele versie.",
+      "nightlyNone": "Nog geen wijzigingen in de nightly-builds: alles tot nu toe zit in de nieuwste stabiele versie.",
       "olderVersions": "Oudere versies op GitHub",
       "afterUpdate": "Deze pagina tonen na een update",
       "fullChangelog": "Volledige changelog op GitHub",

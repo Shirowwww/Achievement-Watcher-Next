@@ -1846,6 +1846,7 @@
       "newChip": "baru",
       "installedChip": "terpasang",
       "nightlyMeta": "Ada di build nightly, belum di rilis stabil.",
+      "nightlyNone": "Belum ada perubahan di build nightly: semua yang ada sejauh ini sudah ada di versi stabil terbaru.",
       "olderVersions": "Versi lama di GitHub",
       "afterUpdate": "Tampilkan halaman ini setelah pembaruan",
       "fullChangelog": "Changelog lengkap di GitHub",

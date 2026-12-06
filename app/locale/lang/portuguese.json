@@ -1846,6 +1846,7 @@
       "newChip": "nova",
       "installedChip": "instalada",
       "nightlyMeta": "Nas compilações nightly, ainda não numa versão estável.",
+      "nightlyNone": "Ainda sem alterações nas nightly: tudo o que existe até agora está na última versão estável.",
       "olderVersions": "Versões anteriores no GitHub",
       "afterUpdate": "Mostrar esta página após uma atualização",
       "fullChangelog": "Registo de alterações completo no GitHub",

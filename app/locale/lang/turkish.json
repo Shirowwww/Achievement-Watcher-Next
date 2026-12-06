@@ -1846,6 +1846,7 @@
       "newChip": "yeni",
       "installedChip": "yüklü",
       "nightlyMeta": "Nightly derlemelerinde var, henüz kararlı bir sürümde yok.",
+      "nightlyNone": "Nightly sürümlerde henüz değişiklik yok: şimdiye kadarki her şey en son kararlı sürümde.",
       "olderVersions": "Eski sürümler GitHub’da",
       "afterUpdate": "Güncellemeden sonra bu sayfayı göster",
       "fullChangelog": "Tam değişiklik günlüğü GitHub’da",
