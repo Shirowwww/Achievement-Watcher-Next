@@ -6,7 +6,7 @@ description: "Overlay-Popups oder Windows-Benachrichtigungen: Zustellmodi, Autom
 # Erfolgsbenachrichtigungen und Popups
 
 AW Next meldet eine Freischaltung mit einer Windows-Benachrichtigung (Toast), einem Popup über dem
-Spiel (dem Overlay) oder beidem. Alles hier steht unter **Einstellungen → Benachrichtigung**.
+Spiel (dem Overlay) oder beidem. Alles hier steht unter **Einstellungen → Benachrichtigung**, außer Screenshots, Clips und der OBS-Quelle: Sie stehen unter **Einstellungen → Aufnahmen**.
 
 Unter Linux ist die Benachrichtigung die des Desktops (GNOME oder KDE), und das Overlay funktioniert
 genauso. Nicht stören und Prioritätsbenachrichtigungen dort behandelt [Unterstützte Desktops](linux.md#supported-desktops).
@@ -79,7 +79,7 @@ LuaTools oder GreenLuma hinzugefügt wurden. Um nur die von AW Next zu behalten,
 ## Aussehen und Ton {#look-and-sound}
 
 Das Aussehen des Popups ist ein **Preset**: zehn liegen der App bei, und Sie können eigene gestalten
-und teilen. Siehe [Presets und der Preset-Designer](presets.md). **Deckkraft** (30 % bis 100 %)
+und teilen. Siehe [Benachrichtigungs-Presets](presets.md). **Deckkraft** (30 % bis 100 %)
 bestimmt, wie durchsichtig das Popup ist.
 
 - **Ton** nimmt Dateien im Format `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` oder `.aac`. **Zufällig**
@@ -173,7 +173,7 @@ mit **Einstellungen → Erweitert → Erfolgslisten erneut prüfen**.
 Das Popup als Fenster aufzunehmen funktioniert nicht, weil es nur ein paar Sekunden lebt. Nutzen Sie
 stattdessen eine **Browser**-Quelle.
 
-1. Unter **Einstellungen → Benachrichtigung → OBS-Browserquelle** (Modus Erweitert) öffnet
+1. Unter **Einstellungen → Aufnahmen → OBS-Browserquelle** (Modus Erweitert) öffnet
    **Vorschau** die Seite im Browser mit einer Beispiel-Freischaltung alle zehn Sekunden, und **Link
    kopieren** kopiert ihre Adresse.
 2. In OBS: **+ → Browser**, und die Adresse in **URL** einfügen.
@@ -248,7 +248,7 @@ Titel, und antwortet „nicht gefunden“, wenn ein Schritt zu mehreren Spielen 
 
 ## Screenshot-Erinnerungen {#screenshot-souvenirs}
 
-**Screenshot beim Freischalten** speichert kurz nach dem Erscheinen eines Erfolgs ein Bild des
+**Screenshot beim Freischalten** (**Einstellungen → Aufnahmen**) speichert kurz nach dem Erscheinen eines Erfolgs ein Bild des
 Bildschirms, Popup inklusive, als `<folder>\<game>\<achievement> - <date>.png`. Der Ordner ist
 `Pictures\Achievement Watcher Next`, sofern Sie keinen anderen wählen; **Ordner öffnen** öffnet ihn.
 Bei mehreren Monitoren wird der des Spiels aufgenommen.
@@ -259,7 +259,7 @@ Scheitert das, wird ein normaler Screenshot gemacht, es geht also nichts verlore
 
 ## Videoclips {#video-clips}
 
-**Videoclip beim Freischalten**, aus, bis Sie es einschalten, funktioniert wie das Trophäenvideo
+**Videoclip beim Freischalten** (**Einstellungen → Aufnahmen**), aus, bis Sie es einschalten, funktioniert wie das Trophäenvideo
 einer Konsole. Während ein verfolgtes Spiel läuft, bleiben die letzten Sekunden im Speicher. Erscheint
 ein Erfolg, wird der Abschnitt darum als `<folder>\<game>\<achievement> - <date>.mp4` gespeichert, in
 `Videos\Achievement Watcher Next`, sofern Sie keinen anderen Ordner wählen. Kurz nacheinander
@@ -279,8 +279,8 @@ freigeschaltete Erfolge teilen sich einen Clip, außer **Kurz nacheinander freig
 | Kurz nacheinander freigeschaltet | Ein Clip für alle oder einer pro Erfolg | Ein Clip |
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Einstellungen, Benachrichtigung: der Abschnitt Videoclip mit seinem Schalter" loading="lazy" decoding="async"></picture><br>
-<sub>Der Abschnitt Videoclip liegt unten im Tab Benachrichtigung und ist aus, bis Sie ihn einschalten</sub>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Einstellungen, Aufnahmen: der Abschnitt Videoclip mit seinem Schalter" loading="lazy" decoding="async"></picture><br>
+<sub>Der Abschnitt Videoclip liegt im Tab Aufnahmen und ist aus, bis Sie ihn einschalten</sub>
 </div>
 
 Die meisten Zeilen erscheinen nur im Modus Erweitert. Die darunter angegebene Größe ist das Maximum
@@ -326,7 +326,7 @@ Hilft das nicht, siehe [Fehlerbehebung](troubleshooting.md#notifications-do-not-
 
 ---
 
-**Weiter:** [Presets und der Preset-Designer](presets.md) - das Aussehen des Popups und wie man ein
+**Weiter:** [Benachrichtigungs-Presets](presets.md) - das Aussehen des Popups und wie man ein
 eigenes macht.
 
 <div align="center">

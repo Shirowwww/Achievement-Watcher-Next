@@ -74,10 +74,10 @@ Probabilmente il gioco è a schermo intero esclusivo, dove il popup non può ess
 È il Non disturbare di Windows. Attiva **Notifiche prioritarie** e accetta la richiesta di Windows. Vedi [Notifiche prioritarie di Windows](notifications.md#priority-windows-notifications).
 
 ### Posso cambiare l'aspetto del popup o condividere un design? {#can-i-change-how-the-popup-looks-or-share-a-design}
-Sì. Dieci preset sono inclusi, il **Preset Designer** crea i tuoi, e ogni preset si esporta in un unico file `.awpreset`. Vedi [Preset e Preset Designer](presets.md).
+Sì. Dieci preset sono inclusi, la scheda **Preset notifiche** crea i tuoi, e ogni preset si esporta in un unico file `.awpreset`. Vedi [Preset notifiche](presets.md).
 
 ### Posso mostrare gli obiettivi in diretta? {#can-i-put-unlocks-on-my-stream}
-Sì, con una sorgente browser in OBS. L'indirizzo è in **Impostazioni → Notifiche → Sorgente browser OBS**. Vedi [Mostrare gli obiettivi in diretta (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Sì, con una sorgente browser in OBS. L'indirizzo è in **Impostazioni → Catture → Sorgente browser OBS**. Vedi [Mostrare gli obiettivi in diretta (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### L'overlay e il popup sono la stessa cosa? {#is-the-overlay-the-same-thing-as-the-popup}
 No. Il popup annuncia un obiettivo. L'**overlay** è l'elenco completo degli obiettivi che apri con `Ctrl+Shift+K` mentre un gioco è in esecuzione. Vedi la [guida dell'overlay](overlay.md).

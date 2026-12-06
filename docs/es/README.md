@@ -25,7 +25,7 @@ Lee en orden o ve a lo que necesites. Cada página termina con un enlace a la si
 | 1 | [Primeros pasos](getting-started.md) | Instalación, primer inicio, Simple y Avanzado, encontrar juegos, actualizaciones |
 | 2 | [Fuentes compatibles](sources.md) | Cada fuente que lee AW Next, las cuentas y lo que necesita cada una |
 | 3 | [Notificaciones](notifications.md) | Cómo aparecen los logros, sonidos, posición, capturas |
-| 4 | [Presets y el Diseñador de presets](presets.md) | El aspecto de la ventana, diseñar la tuya, compartir archivos `.awpreset` |
+| 4 | [Presets de notificación](presets.md) | El aspecto de la ventana, diseñar la tuya, compartir archivos `.awpreset` |
 | 5 | [Overlay](overlay.md) | La lista de logros en el juego: búsqueda, filtros, rareza |
 | 6 | [Mando](controller.md) | Usar la aplicación y el overlay con un mando |
 | 7 | [Game Health](game-health.md) | El informe de cada juego y sus reparaciones guiadas |

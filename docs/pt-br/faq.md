@@ -74,10 +74,10 @@ O jogo provavelmente está em tela cheia exclusiva, onde o popup não pode ser d
 É o Não incomodar do Windows. Ative **Notificações prioritárias** e aceite o pedido do Windows. Veja [Notificações prioritárias do Windows](notifications.md#priority-windows-notifications).
 
 ### Posso mudar a aparência do popup ou compartilhar um design? {#can-i-change-how-the-popup-looks-or-share-a-design}
-Sim. Dez presets vêm com o app, o **Designer de presets** cria os seus, e qualquer preset é exportado em um único arquivo `.awpreset`. Veja [Presets e o Designer de presets](presets.md).
+Sim. Dez presets vêm com o app, a aba **Presets de notificação** cria os seus, e qualquer preset é exportado em um único arquivo `.awpreset`. Veja [Presets de notificação](presets.md).
 
 ### Posso mostrar as conquistas na minha live? {#can-i-put-unlocks-on-my-stream}
-Sim, com uma fonte de navegador no OBS. O endereço está em **Configurações → Notificação → Fonte de navegador do OBS**. Veja [Mostrar conquistas na live (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Sim, com uma fonte de navegador no OBS. O endereço está em **Configurações → Capturas → Fonte de navegador do OBS**. Veja [Mostrar conquistas na live (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### O overlay é a mesma coisa que o popup? {#is-the-overlay-the-same-thing-as-the-popup}
 Não. O popup anuncia uma conquista. O **overlay** é a lista completa de conquistas que você abre com `Ctrl+Shift+K` enquanto um jogo está aberto. Veja o [guia do overlay](overlay.md).

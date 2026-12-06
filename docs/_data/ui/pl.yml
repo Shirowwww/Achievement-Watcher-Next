@@ -24,7 +24,7 @@ labels:
   getting-started: "Pierwsze kroki"
   sources: "Obsługiwane źródła"
   notifications: "Powiadomienia"
-  presets: "Style i edytor"
+  presets: "Presety powiadomień"
   overlay: "Nakładka w grze"
   controller: "Kontroler"
   game-health: "Stan gry"

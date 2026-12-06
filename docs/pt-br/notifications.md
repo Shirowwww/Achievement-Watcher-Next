@@ -6,7 +6,7 @@ description: "Popups do overlay ou notificações do Windows: modos de entrega, 
 # Notificações e popups de conquistas
 
 O AW Next anuncia um desbloqueio com uma notificação do Windows (toast), um popup sobre o jogo (o
-overlay) ou os dois. Tudo a seguir fica em **Configurações → Notificação**.
+overlay) ou os dois. Tudo a seguir fica em **Configurações → Notificação**, exceto as capturas, os videoclipes e a fonte do OBS, que ficam em **Configurações → Capturas**.
 
 No Linux a notificação é a da área de trabalho (GNOME ou KDE) e o overlay funciona do mesmo jeito. Não
 perturbe e as notificações prioritárias lá estão em [Ambientes compatíveis](linux.md#supported-desktops).
@@ -77,7 +77,7 @@ do AW Next, desligue **Steam → Configurações → Notificações → Eu desbl
 ## Visual e som {#look-and-sound}
 
 O visual do popup é um **preset**: dez vêm com o app, e você pode criar e compartilhar os seus. Veja
-[Presets e o Preset Designer](presets.md). **Opacidade** (30% a 100%) define o quanto o popup é
+[Presets de notificação](presets.md). **Opacidade** (30% a 100%) define o quanto o popup é
 transparente.
 
 - **Som** aceita arquivos `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` ou `.aac`. **Aleatório** toca um dos
@@ -167,7 +167,7 @@ Avançado → Reverificar listas de conquistas**.
 Capturar o popup como janela não funciona, porque ele dura poucos segundos. Use uma fonte
 **Navegador**.
 
-1. Em **Configurações → Notificação → Fonte de navegador do OBS** (modo Avançado), **Pré-visualizar**
+1. Em **Configurações → Capturas → Fonte de navegador do OBS** (modo Avançado), **Pré-visualizar**
    abre a página no navegador com um desbloqueio de exemplo a cada dez segundos, e **Copiar link**
    copia o endereço.
 2. No OBS: **+ → Navegador**, e cole o endereço em **URL**.
@@ -239,7 +239,7 @@ e responde "não encontrado" quando uma etapa serve para vários jogos. A respos
 
 ## Capturas de lembrança {#screenshot-souvenirs}
 
-**Captura ao desbloquear** salva uma imagem da tela logo depois que uma conquista aparece, com o popup,
+**Captura ao desbloquear** (**Configurações → Capturas**) salva uma imagem da tela logo depois que uma conquista aparece, com o popup,
 como `<folder>\<game>\<achievement> - <date>.png`. A pasta é `Pictures\Achievement Watcher Next`, a
 menos que você escolha outra; **Abrir pasta** a abre. Com vários monitores, o do jogo é capturado.
 
@@ -249,7 +249,7 @@ captura normal, então nada se perde.
 
 ## Videoclipes {#video-clips}
 
-**Videoclipe ao desbloquear**, desligado até você ligar, funciona como o vídeo de troféu de um console.
+**Videoclipe ao desbloquear** (**Configurações → Capturas**), desligado até você ligar, funciona como o vídeo de troféu de um console.
 Enquanto um jogo acompanhado roda, os últimos segundos ficam na memória. Quando uma conquista aparece,
 o trecho em volta é salvo como `<folder>\<game>\<achievement> - <date>.mp4`, em
 `Videos\Achievement Watcher Next`, a menos que você escolha outra pasta. Conquistas desbloqueadas em
@@ -268,8 +268,8 @@ sequência dividem um clipe, a menos que **Desbloqueios próximos** esteja em **
 | Desbloqueios próximos | Um clipe para todos, ou um por conquista | Um clipe |
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Configurações, Notificação: a seção Videoclipe com a chave liga/desliga" loading="lazy" decoding="async"></picture><br>
-<sub>A seção Videoclipe fica no fim da aba Notificação e vem desligada até você ligar</sub>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Configurações, Capturas: a seção Videoclipe com a chave liga/desliga" loading="lazy" decoding="async"></picture><br>
+<sub>A seção Videoclipe fica na aba Capturas e vem desligada até você ligar</sub>
 </div>
 
 A maioria das linhas só aparece no modo Avançado. O tamanho indicado embaixo é o máximo que um clipe
@@ -314,7 +314,7 @@ Se não resolver, veja [Solução de problemas](troubleshooting.md#notifications
 
 ---
 
-**Próximo:** [Presets e o Preset Designer](presets.md) - o visual do popup, e como criar o seu.
+**Próximo:** [Presets de notificação](presets.md) - o visual do popup, e como criar o seu.
 
 <div align="center">
 

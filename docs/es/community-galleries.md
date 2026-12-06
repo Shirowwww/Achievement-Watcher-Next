@@ -131,7 +131,7 @@ es trabajo tuyo, exporta ese preset y envíalo como cualquier otro.
 
 ---
 
-**Siguiente:** [Presets y el diseñador de presets](presets.md): qué es un preset y cómo hacer uno.
+**Siguiente:** [Presets de notificación](presets.md): qué es un preset y cómo hacer uno.
 
 <div align="center">
 

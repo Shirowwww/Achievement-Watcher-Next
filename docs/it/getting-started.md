@@ -50,7 +50,7 @@ Cambia quando vuoi con il controllo **Interfaccia** in cima alle **Impostazioni*
 <sub>Il controllo Interfaccia è accanto al titolo; il campo di ricerca cerca in tutte le schede</sub>
 </div>
 
-- **Semplice** mostra le schede di tutti i giorni: Generale, Aspetto, Controller, Notifiche, Preset notifiche, Sorgente, Account, Console e porting, Cartelle, Aiuto e Novità.
+- **Semplice** mostra le schede di tutti i giorni: Generale, Aspetto, Controller, Notifiche, Preset notifiche, Catture, Sorgente, Account, Console e porting, Cartelle, Aiuto e Novità.
 - **Avanzato** aggiunge le schede **Steam / GBE Fork**, **Ubisoft / Uplay R1/R2** e **Avanzate**, più altre opzioni nelle altre schede.
 
 Semplice nasconde solo dei controlli. Monitoraggio, scansioni e notifiche funzionano allo stesso modo, e i tuoi valori restano lì quando torni indietro. Game Health dà un giudizio breve in Semplice e i file e i numeri esatti in Avanzato. Un'installazione esistente passa ad Avanzato.

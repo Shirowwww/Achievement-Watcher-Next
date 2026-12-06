@@ -1,7 +1,7 @@
 # Achievement notifications and popups
 
 AW Next announces an unlock with a Windows notification (toast), a popup over the game (the
-overlay), or both. Everything below is in **Settings → Notification**.
+overlay), or both. Everything below is in **Settings → Notification**, except the screenshots, clips and OBS source, which are in **Settings → Captures**.
 
 On Linux the notification is the desktop's own (GNOME or KDE) and the overlay works the same way.
 Do Not Disturb and priority notifications there are covered in [Supported desktops](linux.md#supported-desktops).
@@ -71,7 +71,7 @@ also covers games added through SteamTools, LuaTools or GreenLuma. To keep only 
 ## Look and sound
 
 The look of the popup is a **preset**: ten come with the app, and you can make and share your own.
-See [Presets and the Preset Designer](presets.md). **Opacity** (30% to 100%) sets how see-through the
+See [Notification presets](presets.md). **Opacity** (30% to 100%) sets how see-through the
 popup is.
 
 - **Sound** takes `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` or `.aac` files. **Random** plays a
@@ -160,7 +160,7 @@ marked *No longer on Steam*. AW Next notices within 3 days, or right away with *
 Capturing the popup as a window does not work, because it only lives a few seconds. Use a
 **Browser** source instead.
 
-1. In **Settings → Notification → OBS browser source** (Advanced mode), **Preview** opens the page in
+1. In **Settings → Captures → OBS browser source** (Advanced mode), **Preview** opens the page in
    your browser with a sample unlock every ten seconds, and **Copy link** copies its address.
 2. In OBS: **+ → Browser**, and paste the address into **URL**.
 3. Set any **Width** and **Height**. The card fills the box.
@@ -229,7 +229,7 @@ answers "not found" when a step fits several games. The reply:
 
 ## Screenshot souvenirs
 
-**Screenshot on unlock** saves a picture of the screen just after an achievement pops, popup
+**Screenshot on unlock** (**Settings → Captures**) saves a picture of the screen just after an achievement pops, popup
 included, as `<folder>\<game>\<achievement> - <date>.png`. The folder is
 `Pictures\Achievement Watcher Next` unless you pick another; **Open folder** opens it. With several
 monitors, it captures the one the game is on.
@@ -240,7 +240,7 @@ normal screenshot is taken, so nothing is lost.
 
 ## Video clips
 
-**Video clip on unlock**, off until you turn it on, works like a console's trophy video. While a
+**Video clip on unlock** (**Settings → Captures**), off until you turn it on, works like a console's trophy video. While a
 tracked game runs, the last seconds of play are kept in memory. When an achievement pops, the stretch
 around it is saved as `<folder>\<game>\<achievement> - <date>.mp4`, in `Videos\Achievement Watcher
 Next` unless you pick another folder. Achievements unlocking close together share one clip, unless
@@ -259,8 +259,8 @@ Next` unless you pick another folder. Achievements unlocking close together shar
 | Unlocks close together | One clip for all of them, or one per achievement | One clip |
 
 <div align="center">
-<picture><source srcset="assets/shot/video-clip-panel-800.webp 800w, assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/video-clip-panel.png" width="720" height="529" alt="Settings, Notification: the Video clip section with its on/off switch" loading="lazy" decoding="async"></picture><br>
-<sub>The Video clip section sits at the bottom of the Notification tab and is off until you turn it on</sub>
+<picture><source srcset="assets/shot/video-clip-panel-800.webp 800w, assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/video-clip-panel.png" width="720" height="529" alt="Settings, Captures: the Video clip section with its on/off switch" loading="lazy" decoding="async"></picture><br>
+<sub>The Video clip section sits in the Captures tab and is off until you turn it on</sub>
 </div>
 
 Most rows show in Advanced mode only. The size shown under them is the most one clip can take.
@@ -302,7 +302,7 @@ If that does not help, see [Troubleshooting](troubleshooting.md#notifications-do
 
 ---
 
-**Next:** [Presets and the Preset Designer](presets.md) - the look of the popup, and how to make your
+**Next:** [Notification presets](presets.md) - the look of the popup, and how to make your
 own.
 
 <div align="center">

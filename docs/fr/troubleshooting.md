@@ -91,7 +91,7 @@ Si la bibliothèque se met à jour mais qu'aucune notification n'apparaît, le p
 
 ## La source navigateur OBS reste vide {#the-obs-browser-source-stays-empty}
 
-1. Cliquez sur **Aperçu** dans **Paramètres → Notification → Source navigateur OBS**, ou ouvrez `http://127.0.0.1:8082/obs/?test=1`. Si une carte d'exemple s'affiche toutes les dix secondes, AW Next marche et le problème vient des réglages de la source dans OBS.
+1. Cliquez sur **Aperçu** dans **Paramètres → Captures → Source navigateur OBS**, ou ouvrez `http://127.0.0.1:8082/obs/?test=1`. Si une carte d'exemple s'affiche toutes les dix secondes, AW Next marche et le problème vient des réglages de la source dans OBS.
 2. Rien du tout : un autre programme, ou un deuxième AW Next, utilise le port 8082.
 3. Une page vide entre deux succès est normale.
 4. Vérifiez que **Diffusion locale (port 8082)** est activé dans **Paramètres → Notification → Intégrations**.

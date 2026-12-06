@@ -74,10 +74,10 @@ Probablemente el juego está en pantalla completa exclusiva, donde no se puede d
 Es el modo No molestar de Windows. Activa **Notificaciones prioritarias** y acepta la petición de Windows. Consulta [Notificaciones prioritarias de Windows](notifications.md#priority-windows-notifications).
 
 ### ¿Puedo cambiar el aspecto de la ventana o compartir un diseño? {#can-i-change-how-the-popup-looks-or-share-a-design}
-Sí. Vienen diez presets, el **Diseñador de presets** crea los tuyos y cualquier preset se exporta a un único archivo `.awpreset`. Consulta [Presets y el Diseñador de presets](presets.md).
+Sí. Vienen diez presets, la pestaña **Presets de notificación** crea los tuyos y cualquier preset se exporta a un único archivo `.awpreset`. Consulta [Presets de notificación](presets.md).
 
 ### ¿Puedo mostrar mis logros en directo? {#can-i-put-unlocks-on-my-stream}
-Sí, con una fuente de navegador en OBS. La dirección está en **Ajustes → Notificación → Fuente de navegador de OBS**. Consulta [Mostrar los logros en directo (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Sí, con una fuente de navegador en OBS. La dirección está en **Ajustes → Capturas → Fuente de navegador de OBS**. Consulta [Mostrar los logros en directo (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### ¿El overlay es lo mismo que la ventana emergente? {#is-the-overlay-the-same-thing-as-the-popup}
 No. La ventana anuncia un logro. El **overlay** es la lista completa de logros que abres con `Ctrl+Shift+K` mientras un juego está abierto. Consulta la [guía del overlay](overlay.md).

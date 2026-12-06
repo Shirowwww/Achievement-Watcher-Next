@@ -122,7 +122,7 @@ work, export that preset and send it like any other.
 
 ---
 
-**Next:** [Presets and the Preset Designer](presets.md): what a preset is, and how to make one.
+**Next:** [Notification presets](presets.md): what a preset is, and how to make one.
 
 <div align="center">
 

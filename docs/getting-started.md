@@ -53,7 +53,7 @@ Switch at any time with the **Interface** control at the top of **Settings**.
 </div>
 
 - **Simple** shows the everyday tabs: General, Appearance, Controller, Notification, Notification
-  presets, Sources, Accounts, Consoles & ports, Folders, Help and What's new.
+  presets, Captures, Sources, Accounts, Consoles & ports, Folders, Help and What's new.
 - **Advanced** adds the **Steam / GBE Fork**, **Ubisoft / Uplay R1/R2** and **Advanced** tabs, plus
   extra options in the other tabs.
 

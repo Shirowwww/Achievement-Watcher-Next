@@ -1,9 +1,9 @@
 ---
-title: "预设与预设设计器"
-description: "解锁弹窗的外观：十个内置预设、预设设计器，以及分享你自己的 .awpreset 文件。"
+title: "通知预设"
+description: "解锁弹窗的外观：十个内置预设、通知预设标签页，以及分享你自己的 .awpreset 文件。"
 ---
 
-# 预设与预设设计器
+# 通知预设
 
 **预设** 决定游戏上方弹窗的外观：布局、颜色、动效，以及稀有解锁和 100% 完成的显示方式。在 **设置 → 通知 → 预设** 中选择一个
 （旁边的网格按钮会以图片显示全部预设），在 **设置 → 通知预设** 中制作自己的，或导入别人分享的预设。
@@ -51,7 +51,7 @@ description: "解锁弹窗的外观：十个内置预设、预设设计器，以
 设计器就是 **设置 → 通知预设** 标签页。一切都用普通控件设置，不需要编辑代码或文件。按下 **创建预设** 之前不会保存任何内容。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="预设设计器"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="通知预设"></picture><br>
 <sub>从完整的设计开始，在真实弹窗的实时预览下调整它，滚动控件时预览一直留在屏幕上</sub>
 </div>
 

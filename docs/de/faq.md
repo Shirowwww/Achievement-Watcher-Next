@@ -74,10 +74,10 @@ Das Spiel läuft wahrscheinlich im exklusiven Vollbild, wo das Popup nicht gezei
 Das ist „Nicht stören“ von Windows. Schalte **Prioritätsbenachrichtigungen** ein und bestätige die Anfrage von Windows. Siehe [Windows-Prioritätsbenachrichtigungen](notifications.md#priority-windows-notifications).
 
 ### Kann ich das Aussehen des Popups ändern oder ein Design teilen? {#can-i-change-how-the-popup-looks-or-share-a-design}
-Ja. Zehn Presets sind dabei, der **Preset-Designer** erstellt eigene, und jedes Preset lässt sich als eine `.awpreset`-Datei exportieren. Siehe [Presets und Preset-Designer](presets.md).
+Ja. Zehn Presets sind dabei, der Tab **Benachrichtigungs-Presets** erstellt eigene, und jedes Preset lässt sich als eine `.awpreset`-Datei exportieren. Siehe [Benachrichtigungs-Presets](presets.md).
 
 ### Kann ich Erfolge in meinem Stream zeigen? {#can-i-put-unlocks-on-my-stream}
-Ja, mit einer Browserquelle in OBS. Die Adresse steht unter **Einstellungen → Benachrichtigung → OBS-Browserquelle**. Siehe [Erfolge im Stream zeigen (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Ja, mit einer Browserquelle in OBS. Die Adresse steht unter **Einstellungen → Aufnahmen → OBS-Browserquelle**. Siehe [Erfolge im Stream zeigen (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### Ist das Overlay dasselbe wie das Popup? {#is-the-overlay-the-same-thing-as-the-popup}
 Nein. Das Popup kündigt einen Erfolg an. Das **Overlay** ist die vollständige Erfolgsliste, die du mit `Strg+Umschalt+K` öffnest, während ein Spiel läuft. Siehe die [Overlay-Anleitung](overlay.md).

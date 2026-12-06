@@ -50,7 +50,7 @@ Troque quando quiser com o controle **Interface** no topo das **Configurações*
 <sub>O controle Interface fica ao lado do título; o campo de busca procura em todas as abas</sub>
 </div>
 
-- **Simples** mostra as abas do dia a dia: Geral, Aparência, Controle, Notificação, Presets de notificação, Fonte, Contas, Consoles e ports, Pastas, Ajuda e Novidades.
+- **Simples** mostra as abas do dia a dia: Geral, Aparência, Controle, Notificação, Presets de notificação, Capturas, Fonte, Contas, Consoles e ports, Pastas, Ajuda e Novidades.
 - **Avançado** acrescenta as abas **Steam / GBE Fork**, **Ubisoft / Uplay R1/R2** e **Avançado**, e mais opções nas outras abas.
 
 O Simples só esconde controles. O acompanhamento, as verificações e as notificações funcionam igual, e seus valores continuam lá quando você volta. O Game Health dá um veredito curto no Simples e os arquivos e números exatos no Avançado. Uma instalação existente passa para Avançado.

@@ -91,7 +91,7 @@ Jeśli biblioteka się aktualizuje, ale powiadomienie się nie pojawia, problem 
 
 ## Źródło przeglądarki OBS jest puste {#the-obs-browser-source-stays-empty}
 
-1. Kliknij **Podgląd** w **Ustawienia → Powiadomienia → Źródło przeglądarki OBS** albo otwórz `http://127.0.0.1:8082/obs/?test=1`. Jeśli co dziesięć sekund pojawia się przykładowa karta, AW Next działa, a problem leży w ustawieniach źródła w OBS.
+1. Kliknij **Podgląd** w **Ustawienia → Przechwytywanie → Źródło przeglądarki OBS** albo otwórz `http://127.0.0.1:8082/obs/?test=1`. Jeśli co dziesięć sekund pojawia się przykładowa karta, AW Next działa, a problem leży w ustawieniach źródła w OBS.
 2. Zupełnie nic: inny program albo drugi AW Next używa portu 8082.
 3. Pusta strona między osiągnięciami jest normalna.
 4. Sprawdź, czy **Lokalna transmisja (port 8082)** jest włączona w **Ustawienia → Powiadomienia → Integracje**.

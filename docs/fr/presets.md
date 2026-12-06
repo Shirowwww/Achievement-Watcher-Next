@@ -1,9 +1,9 @@
 ---
-title: "Presets et concepteur de presets"
-description: "L'apparence de la popup de déblocage : les dix presets fournis, le concepteur de presets, et le partage de votre propre fichier .awpreset."
+title: "Presets de notification"
+description: "L'apparence de la popup de déblocage : les dix presets fournis, l'onglet Presets de notification, et le partage de votre propre fichier .awpreset."
 ---
 
-# Presets et concepteur de presets
+# Presets de notification
 
 Un **preset** est l'apparence de la popup qui s'affiche par-dessus le jeu : sa disposition, ses
 couleurs, son animation, et la façon dont elle montre un déblocage rare ou une complétion à 100 %.
@@ -62,7 +62,7 @@ ordinaires : aucun code ni fichier à modifier. Rien n'est enregistré avant d'a
 preset**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Le concepteur de presets"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Presets de notification"></picture><br>
 <sub>Partez d'un design complet, puis façonnez-le sous un aperçu en direct de la vraie popup, qui reste à l'écran pendant que les contrôles défilent</sub>
 </div>
 

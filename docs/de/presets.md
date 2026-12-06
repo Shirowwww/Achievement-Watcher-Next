@@ -1,9 +1,9 @@
 ---
-title: "Presets und der Preset-Designer"
-description: "Das Aussehen des Freischaltungs-Popups: die zehn mitgelieferten Presets, der Preset-Designer und das Teilen deiner eigenen .awpreset-Datei."
+title: "Benachrichtigungs-Presets"
+description: "Das Aussehen des Freischaltungs-Popups: die zehn mitgelieferten Presets, der Tab Benachrichtigungs-Presets und das Teilen deiner eigenen .awpreset-Datei."
 ---
 
-# Presets und der Preset-Designer
+# Benachrichtigungs-Presets
 
 Ein **Preset** ist das Aussehen des Popups über dem Spiel: Layout, Farben, Bewegung und wie es eine
 seltene Freischaltung oder 100 % Abschluss zeigt. Wählen Sie eines unter **Einstellungen →
@@ -62,7 +62,7 @@ Bedienelementen eingestellt: kein Code und keine Datei zu bearbeiten. Nichts wir
 Sie **Vorlage erstellen** drücken.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Der Preset-Designer"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Benachrichtigungs-Presets"></picture><br>
 <sub>Von einem fertigen Entwurf ausgehen und ihn unter einer Live-Vorschau des echten Popups formen, die beim Scrollen sichtbar bleibt</sub>
 </div>
 

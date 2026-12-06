@@ -119,7 +119,7 @@ does not update either, check the game's source first.
 
 ## The OBS browser source stays empty
 
-1. Press **Preview** under **Settings → Notification → OBS browser source**, or open
+1. Press **Preview** under **Settings → Captures → OBS browser source**, or open
    `http://127.0.0.1:8082/obs/?test=1`. If a sample card shows every ten seconds, AW Next works and the
    problem is the source's settings in OBS.
 2. Nothing at all: another program, or a second AW Next, uses port 8082.

@@ -10,7 +10,7 @@
     - { file: getting-started, label: Getting started }
     - { file: sources, label: Compatible sources }
     - { file: notifications, label: Notifications }
-    - { file: presets, label: Presets and the designer }
+    - { file: presets, label: Notification presets }
     - { file: overlay, label: In-game overlay }
     - { file: controller, label: Controller }
     - { file: game-health, label: Game Health }

@@ -133,7 +133,7 @@ S'il s'agit de votre propre travail, exportez ce preset et envoyez-le comme n'im
 
 ---
 
-**Suite :** [Presets et l'éditeur de presets](presets.md) : ce qu'est un preset, et comment en créer un.
+**Suite :** [Presets de notification](presets.md) : ce qu'est un preset, et comment en créer un.
 
 <div align="center">
 

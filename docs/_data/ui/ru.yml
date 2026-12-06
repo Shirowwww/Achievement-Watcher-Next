@@ -24,7 +24,7 @@ labels:
   getting-started: "Начало работы"
   sources: "Совместимые источники"
   notifications: "Уведомления"
-  presets: "Пресеты и редактор"
+  presets: "Пресеты уведомлений"
   overlay: "Оверлей в игре"
   controller: "Геймпад"
   game-health: "Состояние игры"

@@ -1,4 +1,4 @@
-# Presets and the Preset Designer
+# Notification presets
 
 A **preset** is the look of the popup that appears over the game: its layout, colours, motion, and
 how it shows a rare unlock or a 100% completion. Pick one in **Settings → Notification → Preset**
@@ -54,7 +54,7 @@ The designer is the **Settings → Notification presets** tab. Everything is set
 controls: no code or file to edit. Nothing is saved until you press **Create preset**.
 
 <div align="center">
-<picture><source srcset="assets/shot/notification-preset-panel-800.webp 800w, assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notification-preset-panel.png" width="720" height="530" alt="The Preset Designer"></picture><br>
+<picture><source srcset="assets/shot/notification-preset-panel-800.webp 800w, assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="screenshot/notification-preset-panel.png" width="720" height="530" alt="Notification presets"></picture><br>
 <sub>Start from a complete design, then shape it under a live preview of the real popup, which stays on screen while the controls scroll</sub>
 </div>
 

@@ -74,10 +74,10 @@ Steam から起動して何か解除してください。Steam が実績を記�
 Windows の応答不可モードです。**優先度の高い通知** をオンにして Windows の確認を承認してください。[Windows の優先度の高い通知](notifications.md#priority-windows-notifications)を参照してください。
 
 ### ポップアップの見た目を変えたり、デザインを共有したりできますか? {#can-i-change-how-the-popup-looks-or-share-a-design}
-はい。10 個のプリセットが付属し、**プリセットデザイナー** で自分のものを作れ、どのプリセットも 1 つの `.awpreset` ファイルにエクスポートできます。[プリセットとプリセットデザイナー](presets.md)を参照してください。
+はい。10 個のプリセットが付属し、**通知プリセット** タブで自分のものを作れ、どのプリセットも 1 つの `.awpreset` ファイルにエクスポートできます。[通知プリセット](presets.md)を参照してください。
 
 ### 配信に実績を表示できますか? {#can-i-put-unlocks-on-my-stream}
-はい。OBS のブラウザソースを使います。アドレスは **設定 → 通知 → OBSブラウザソース** にあります。[配信で実績を表示する (OBS)](notifications.md#show-unlocks-on-stream-obs)を参照してください。
+はい。OBS のブラウザソースを使います。アドレスは **設定 → キャプチャ → OBSブラウザソース** にあります。[配信で実績を表示する (OBS)](notifications.md#show-unlocks-on-stream-obs)を参照してください。
 
 ### オーバーレイとポップアップは同じものですか? {#is-the-overlay-the-same-thing-as-the-popup}
 いいえ。ポップアップは一つの実績を知らせます。**オーバーレイ** はゲームの実行中に `Ctrl+Shift+K` で開く実績の一覧です。[オーバーレイガイド](overlay.md)を参照してください。

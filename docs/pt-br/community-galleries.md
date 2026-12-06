@@ -129,7 +129,7 @@ seu, exporte esse preset e envie como qualquer outro.
 
 ---
 
-**Próximo:** [Presets e o editor de presets](presets.md): o que é um preset e como criar um.
+**Próximo:** [Presets de notificação](presets.md): o que é um preset e como criar um.
 
 <div align="center">
 

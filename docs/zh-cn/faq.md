@@ -74,10 +74,10 @@ AW Next 会记录它的游戏时长，但这台电脑上还没有任何东西记
 这是 Windows 的“请勿打扰”。开启 **高优先级通知** 并同意 Windows 的请求。参阅 [Windows 高优先级通知](notifications.md#priority-windows-notifications)。
 
 ### 能修改弹窗外观或分享设计吗？ {#can-i-change-how-the-popup-looks-or-share-a-design}
-能。应用自带十个预设，**预设设计器** 可以制作你自己的预设，任何预设都能导出为一个 `.awpreset` 文件。参阅[预设与预设设计器](presets.md)。
+能。应用自带十个预设，**通知预设** 标签页可以制作你自己的预设，任何预设都能导出为一个 `.awpreset` 文件。参阅[通知预设](presets.md)。
 
 ### 能在直播中显示成就吗？ {#can-i-put-unlocks-on-my-stream}
-能，在 OBS 中使用浏览器源。地址在 **设置 → 通知 → OBS 浏览器源** 中。参阅[在直播中显示成就 (OBS)](notifications.md#show-unlocks-on-stream-obs)。
+能，在 OBS 中使用浏览器源。地址在 **设置 → 捕获 → OBS 浏览器源** 中。参阅[在直播中显示成就 (OBS)](notifications.md#show-unlocks-on-stream-obs)。
 
 ### 叠加层和弹窗是一回事吗？ {#is-the-overlay-the-same-thing-as-the-popup}
 不是。弹窗用于通知一个成就。**叠加层** 是游戏运行时按 `Ctrl+Shift+K` 打开的完整成就列表。参阅[叠加层指南](overlay.md)。

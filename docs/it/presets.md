@@ -1,9 +1,9 @@
 ---
-title: "Preset e Preset Designer"
-description: "L'aspetto del popup di sblocco: i dieci preset inclusi, il Preset Designer e la condivisione dei tuoi file .awpreset."
+title: "Preset notifiche"
+description: "L'aspetto del popup di sblocco: i dieci preset inclusi, la scheda Preset notifiche e la condivisione dei tuoi file .awpreset."
 ---
 
-# Preset e Preset Designer
+# Preset notifiche
 
 Un **preset** è l'aspetto del popup che compare sopra il gioco: disposizione, colori, movimento e
 come mostra uno sblocco raro o il 100%. Scegline uno in **Impostazioni → Notifiche →
@@ -59,7 +59,7 @@ L'editor è la scheda **Impostazioni → Preset notifiche**. Tutto si regola con
 codice né file da modificare. Nulla viene salvato finché non premi **Crea preimpostazione**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Il Preset Designer"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Preset notifiche"></picture><br>
 <sub>Parti da un design completo e modellalo sotto un'anteprima dal vivo del vero popup, che resta visibile mentre i controlli scorrono</sub>
 </div>
 

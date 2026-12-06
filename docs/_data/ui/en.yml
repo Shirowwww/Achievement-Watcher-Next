@@ -30,7 +30,7 @@ labels:
   getting-started: "Getting started"
   sources: "Compatible sources"
   notifications: "Notifications"
-  presets: "Presets and the designer"
+  presets: "Notification presets"
   overlay: "In-game overlay"
   controller: "Controller"
   game-health: "Game Health"

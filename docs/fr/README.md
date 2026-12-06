@@ -25,7 +25,7 @@ Lisez dans l'ordre ou allez à ce dont vous avez besoin. Chaque page se termine 
 | 1 | [Premiers pas](getting-started.md) | Installation, premier lancement, Simple et Avancé, trouver les jeux, mises à jour |
 | 2 | [Sources compatibles](sources.md) | Toutes les sources qu'AW Next lit, les comptes, et ce dont chacune a besoin |
 | 3 | [Notifications](notifications.md) | Comment les succès s'affichent, sons, position, captures d'écran |
-| 4 | [Presets et concepteur de presets](presets.md) | L'apparence de la popup, créer la vôtre, partager des fichiers `.awpreset` |
+| 4 | [Presets de notification](presets.md) | L'apparence de la popup, créer la vôtre, partager des fichiers `.awpreset` |
 | 5 | [Overlay](overlay.md) | La liste des succès en jeu : recherche, filtres, rareté |
 | 6 | [Manette](controller.md) | Utiliser l'application et l'overlay avec une manette |
 | 7 | [Game Health](game-health.md) | Le bilan de chaque jeu et ses réparations guidées |

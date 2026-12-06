@@ -6,7 +6,7 @@ description: "Popups en overlay o notificaciones de Windows: modos de entrega, A
 # Notificaciones y popups de logros
 
 AW Next anuncia un desbloqueo con una notificación de Windows (toast), un popup sobre el juego (el
-overlay) o ambos. Todo lo que sigue está en **Ajustes → Notificación**.
+overlay) o ambos. Todo lo que sigue está en **Ajustes → Notificación**, salvo las capturas, los clips y la fuente de OBS, que están en **Ajustes → Capturas**.
 
 En Linux la notificación es la del escritorio (GNOME o KDE) y el overlay funciona igual. No molestar y
 las notificaciones prioritarias allí se explican en [Escritorios compatibles](linux.md#supported-desktops).
@@ -78,7 +78,7 @@ solo con la de AW Next, desactiva **Steam → Parámetros → Notificaciones →
 ## Aspecto y sonido {#look-and-sound}
 
 El aspecto del popup es un **preset**: la app trae diez y puedes crear y compartir los tuyos. Consulta
-[Presets y el Diseñador de presets](presets.md). **Opacidad** (30 % a 100 %) decide lo transparente
+[Presets de notificación](presets.md). **Opacidad** (30 % a 100 %) decide lo transparente
 que es el popup.
 
 - **Sonido** acepta archivos `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` o `.aac`. **Aleatorio** reproduce
@@ -171,7 +171,7 @@ nuevo las listas de logros**.
 Capturar el popup como ventana no funciona, porque solo dura unos segundos. Usa una fuente
 **Navegador**.
 
-1. En **Ajustes → Notificación → Fuente de navegador de OBS** (modo Avanzado), **Vista previa** abre
+1. En **Ajustes → Capturas → Fuente de navegador de OBS** (modo Avanzado), **Vista previa** abre
    la página en tu navegador con un desbloqueo de ejemplo cada diez segundos, y **Copiar enlace**
    copia su dirección.
 2. En OBS: **+ → Navegador**, y pega la dirección en **URL**.
@@ -244,7 +244,7 @@ luego el título exacto, y responde «no encontrado» si un paso encaja con vari
 
 ## Capturas de recuerdo {#screenshot-souvenirs}
 
-**Captura al desbloquear** guarda una imagen de la pantalla justo después de que aparezca un logro,
+**Captura al desbloquear** (**Ajustes → Capturas**) guarda una imagen de la pantalla justo después de que aparezca un logro,
 popup incluido, como `<folder>\<game>\<achievement> - <date>.png`. La carpeta es
 `Pictures\Achievement Watcher Next` salvo que elijas otra; **Abrir carpeta** la abre. Con varios
 monitores, se captura el del juego.
@@ -255,7 +255,7 @@ falla, se hace una captura normal, así que no se pierde nada.
 
 ## Clips de vídeo {#video-clips}
 
-**Videoclip al desbloquear**, desactivado hasta que lo actives, funciona como el vídeo de trofeo de
+**Videoclip al desbloquear** (**Ajustes → Capturas**), desactivado hasta que lo actives, funciona como el vídeo de trofeo de
 una consola. Mientras un juego seguido está abierto, los últimos segundos se guardan en memoria.
 Cuando aparece un logro, el tramo de alrededor se guarda como
 `<folder>\<game>\<achievement> - <date>.mp4`, en `Videos\Achievement Watcher Next` salvo que elijas
@@ -275,8 +275,8 @@ cercanos** esté en **Uno por logro**.
 | Desbloqueos cercanos | Un clip para todos, o uno por logro | Un clip |
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Ajustes, Notificación: la sección Videoclip con su interruptor" loading="lazy" decoding="async"></picture><br>
-<sub>La sección Videoclip está al final de la pestaña Notificación y viene desactivada hasta que la actives</sub>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Ajustes, Capturas: la sección Videoclip con su interruptor" loading="lazy" decoding="async"></picture><br>
+<sub>La sección Videoclip está en la pestaña Capturas y viene desactivada hasta que la actives</sub>
 </div>
 
 La mayoría de las filas solo aparecen en modo Avanzado. El tamaño indicado debajo es lo máximo que
@@ -320,7 +320,7 @@ Si sigue sin funcionar, consulta [Solución de problemas](troubleshooting.md#not
 
 ---
 
-**Siguiente:** [Presets y el Diseñador de presets](presets.md) - el aspecto del popup y cómo crear el
+**Siguiente:** [Presets de notificación](presets.md) - el aspecto del popup y cómo crear el
 tuyo.
 
 <div align="center">

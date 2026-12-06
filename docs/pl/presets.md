@@ -1,9 +1,9 @@
 ---
-title: "Presety i Preset Designer"
-description: "Wygląd okna odblokowania: dziesięć wbudowanych presetów, Preset Designer i udostępnianie własnych plików .awpreset."
+title: "Presety powiadomień"
+description: "Wygląd okna odblokowania: dziesięć wbudowanych presetów, karta Presety powiadomień i udostępnianie własnych plików .awpreset."
 ---
 
-# Presety i Preset Designer
+# Presety powiadomień
 
 **Preset** to wygląd okienka, które pojawia się nad grą: układ, kolory, ruch i sposób pokazania
 rzadkiego odblokowania lub 100%. Wybierz go w **Ustawienia → Powiadomienia → Ustawienie** (przycisk
@@ -59,7 +59,7 @@ Edytor to karta **Ustawienia → Presety powiadomień**. Wszystko ustawia się z
 kodu i bez plików do edycji. Nic nie jest zapisywane przed naciśnięciem **Utwórz ustawienie**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Preset Designer"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Presety powiadomień"></picture><br>
 <sub>Zacznij od gotowego projektu i kształtuj go pod podglądem prawdziwego okienka na żywo, który zostaje na ekranie podczas przewijania kontrolek</sub>
 </div>
 

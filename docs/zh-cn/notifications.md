@@ -5,7 +5,7 @@ description: "叠加层弹窗还是 Windows 通知：推送方式、自动、声
 
 # 成就通知与弹窗
 
-AW Next 用 Windows 通知（toast）、游戏上方的弹窗（叠加层）或两者同时来通知解锁。下面的内容都在 **设置 → 通知** 中。
+AW Next 用 Windows 通知（toast）、游戏上方的弹窗（叠加层）或两者同时来通知解锁。下面的内容都在 **设置 → 通知** 中，截图、视频剪辑和 OBS 源除外，它们在 **设置 → 捕获** 中。
 
 在 Linux 上，通知由桌面（GNOME 或 KDE）显示，叠加层的用法相同。那里的勿扰模式和高优先级通知参见[支持的桌面](linux.md#supported-desktops)。
 
@@ -64,7 +64,7 @@ Steam 会为它启动的游戏显示自己的弹窗，因此 AW Next 默认对�
 
 ## 外观与声音 {#look-and-sound}
 
-弹窗的外观就是 **预设**：应用自带十个，你也可以制作并分享自己的。参见[预设与预设设计器](presets.md)。**不透明度**（30% 到 100%）决定弹窗的透明程度。
+弹窗的外观就是 **预设**：应用自带十个，你也可以制作并分享自己的。参见[通知预设](presets.md)。**不透明度**（30% 到 100%）决定弹窗的透明程度。
 
 - **声音** 支持 `.wav`、`.mp3`、`.ogg`、`.flac`、`.m4a` 或 `.aac` 文件。**随机** 每次播放你的另一个文件。
 - **稀有成就声音**、**100%完成声音** 和 **进度声音**（高级模式）给这些弹窗单独的声音，选 **无** 则静音。在游戏自己的面板中为它选的声音优先，但设为静音的游戏保持静音。
@@ -127,7 +127,7 @@ Steam 从游戏中移除的成就不再计数：它们以灰色留在列表底�
 
 弹窗只存在几秒钟，所以作为窗口捕获是不行的。请改用 **浏览器** 源。
 
-1. 在 **设置 → 通知 → OBS 浏览器源**（高级模式）中，**预览** 会在浏览器中打开页面，每十秒显示一次示例解锁，**复制链接** 会复制其地址。
+1. 在 **设置 → 捕获 → OBS 浏览器源**（高级模式）中，**预览** 会在浏览器中打开页面，每十秒显示一次示例解锁，**复制链接** 会复制其地址。
 2. 在 OBS 中：**+ → 浏览器**，把地址粘贴到 **URL**。
 3. **宽度** 和 **高度** 可以随意设置。卡片会填满整个框。
 
@@ -186,14 +186,14 @@ Steam 不会为非 Steam 快捷方式显示成就。AW Next 的 Millennium 插�
 
 ## 截图纪念 {#screenshot-souvenirs}
 
-**解锁时截图** 会在成就弹出后立即保存一张屏幕图片（包含弹窗），存为 `<folder>\<game>\<achievement> - <date>.png`。
+**解锁时截图** (**设置 → 捕获**) 会在成就弹出后立即保存一张屏幕图片（包含弹窗），存为 `<folder>\<game>\<achievement> - <date>.png`。
 文件夹默认为 `Pictures\Achievement Watcher Next`，也可以另选；**打开文件夹** 会打开它。多显示器时截取游戏所在的显示器。
 
 **HDR 截图**（高级模式，Windows）设为 **自动**：当游戏所在屏幕开启了 Windows HDR 时，会转换颜色，避免图片发白。转换失败时会改拍普通截图，所以不会丢失任何内容。
 
 ## 视频剪辑 {#video-clips}
 
-**解锁时录制视频剪辑** 在你开启前一直关闭，用法类似主机的奖杯视频。被跟踪的游戏运行时，最近几秒会保存在内存中。成就弹出时，前后那段会保存为
+**解锁时录制视频剪辑** (**设置 → 捕获**) 在你开启前一直关闭，用法类似主机的奖杯视频。被跟踪的游戏运行时，最近几秒会保存在内存中。成就弹出时，前后那段会保存为
 `<folder>\<game>\<achievement> - <date>.mp4`，默认位于 `Videos\Achievement Watcher Next`，也可另选文件夹。时间相近的解锁共用一个剪辑，
 除非把 **相近的解锁** 设为 **每个成就一个**。
 
@@ -210,8 +210,8 @@ Steam 不会为非 Steam 快捷方式显示成就。AW Next 的 Millennium 插�
 | 相近的解锁 | 全部合成一个剪辑，或每个成就一个 | 一个剪辑 |
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="设置，通知：带开关的视频剪辑部分" loading="lazy" decoding="async"></picture><br>
-<sub>视频剪辑部分位于通知标签页底部，在你开启前一直关闭</sub>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="设置，捕获：带开关的视频剪辑部分" loading="lazy" decoding="async"></picture><br>
+<sub>视频剪辑部分位于捕获标签页中，在你开启前一直关闭</sub>
 </div>
 
 大部分行只在高级模式下显示。下方显示的大小是一个剪辑可能占用的最大空间。
@@ -243,7 +243,7 @@ Steam 不会为非 Steam 快捷方式显示成就。AW Next 的 Millennium 插�
 
 ---
 
-**下一步：** [预设与预设设计器](presets.md) - 弹窗的外观，以及如何制作自己的。
+**下一步：** [通知预设](presets.md) - 弹窗的外观，以及如何制作自己的。
 
 <div align="center">
 

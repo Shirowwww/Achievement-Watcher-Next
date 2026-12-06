@@ -24,7 +24,7 @@ description: "Achievement Watcher Next のインストール、設定、トラ�
 | 1 | [はじめに](getting-started.md) | インストール、初回起動、シンプルと詳細、ゲームを探す、アップデート |
 | 2 | [対応ソース](sources.md) | AW Next が読むすべてのソース、アカウント、それぞれに必要なもの |
 | 3 | [通知](notifications.md) | 実績の表示方法、サウンド、位置、スクリーンショット |
-| 4 | [プリセットとプリセットデザイナー](presets.md) | ポップアップの見た目、自作、`.awpreset` ファイルの共有 |
+| 4 | [通知プリセット](presets.md) | ポップアップの見た目、自作、`.awpreset` ファイルの共有 |
 | 5 | [オーバーレイ](overlay.md) | ゲーム内の実績一覧: 検索、フィルター、レア度 |
 | 6 | [コントローラー](controller.md) | ゲームパッドでアプリとオーバーレイを操作 |
 | 7 | [Game Health](game-health.md) | ゲームごとのレポートとガイド付き修復 |

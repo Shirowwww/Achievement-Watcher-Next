@@ -25,7 +25,7 @@ Lies der Reihe nach oder spring zu dem, was du brauchst. Jede Seite endet mit ei
 | 1 | [Erste Schritte](getting-started.md) | Installation, erster Start, Einfach und Erweitert, Spiele finden, Updates |
 | 2 | [Kompatible Quellen](sources.md) | Jede Quelle, die AW Next liest, die Konten und was jede braucht |
 | 3 | [Benachrichtigungen](notifications.md) | Wie Erfolge erscheinen, Töne, Position, Screenshots |
-| 4 | [Presets und Preset-Designer](presets.md) | Das Aussehen des Popups, eigene entwerfen, `.awpreset`-Dateien teilen |
+| 4 | [Benachrichtigungs-Presets](presets.md) | Das Aussehen des Popups, eigene entwerfen, `.awpreset`-Dateien teilen |
 | 5 | [Overlay](overlay.md) | Die Erfolgsliste im Spiel: Suche, Filter, Seltenheit |
 | 6 | [Controller](controller.md) | App und Overlay mit einem Gamepad bedienen |
 | 7 | [Game Health](game-health.md) | Der Bericht pro Spiel und seine geführten Reparaturen |

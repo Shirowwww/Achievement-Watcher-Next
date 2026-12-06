@@ -50,7 +50,7 @@ Changez à tout moment avec le réglage **Interface** en haut des **Paramètres*
 <sub>Le réglage Interface est à côté du titre ; le champ de recherche parcourt tous les onglets</sub>
 </div>
 
-- **Simple** affiche les onglets du quotidien : Général, Apparence, Manette, Notification, Presets de notification, Sources, Comptes, Consoles et portages, Dossiers, Aide et Nouveautés.
+- **Simple** affiche les onglets du quotidien : Général, Apparence, Manette, Notification, Presets de notification, Captures, Sources, Comptes, Consoles et portages, Dossiers, Aide et Nouveautés.
 - **Avancé** ajoute les onglets **Steam / GBE Fork**, **Ubisoft / Uplay R1/R2** et **Avancé**, et des options en plus dans les autres onglets.
 
 Simple ne fait que masquer des réglages. Le suivi, les analyses et les notifications fonctionnent pareil, et vos valeurs sont toujours là quand vous revenez en Avancé. Game Health donne un avis court en Simple, et les fichiers et chiffres exacts en Avancé. Une installation existante passe en Avancé.

@@ -24,7 +24,7 @@ description: "Achievement Watcher Next 的安装、配置与故障排除指南�
 | 1 | [快速入门](getting-started.md) | 安装、首次启动、简易与高级、查找游戏、更新 |
 | 2 | [兼容来源](sources.md) | AW Next 读取的所有来源、账号，以及每个来源的需求 |
 | 3 | [通知](notifications.md) | 成就的显示方式、声音、位置、截图 |
-| 4 | [预设与预设设计器](presets.md) | 弹窗外观、自己设计、分享 `.awpreset` 文件 |
+| 4 | [通知预设](presets.md) | 弹窗外观、自己设计、分享 `.awpreset` 文件 |
 | 5 | [叠加层](overlay.md) | 游戏内成就列表：搜索、筛选、稀有度 |
 | 6 | [手柄](controller.md) | 用手柄操作应用和叠加层 |
 | 7 | [Game Health](game-health.md) | 每个游戏的报告和引导式修复 |

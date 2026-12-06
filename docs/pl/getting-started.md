@@ -50,7 +50,7 @@ Przełączaj w dowolnej chwili przełącznikiem **Interfejs** u góry **Ustawie�
 <sub>Przełącznik Interfejs jest obok tytułu; pole wyszukiwania przeszukuje wszystkie karty</sub>
 </div>
 
-- **Prosty** pokazuje karty na co dzień: Ogólne, Wygląd, Kontroler, Powiadomienia, Presety powiadomień, Źródło, Konta, Konsole i porty, Foldery, Pomoc i Co nowego.
+- **Prosty** pokazuje karty na co dzień: Ogólne, Wygląd, Kontroler, Powiadomienia, Presety powiadomień, Przechwytywanie, Źródło, Konta, Konsole i porty, Foldery, Pomoc i Co nowego.
 - **Zaawansowany** dodaje karty **Steam / GBE Fork**, **Ubisoft / Uplay R1/R2** i **Zaawansowane** oraz dodatkowe opcje w pozostałych kartach.
 
 Tryb Prosty tylko ukrywa elementy. Śledzenie, skanowanie i powiadomienia działają tak samo, a twoje wartości wciąż tam są, gdy wrócisz. Game Health daje w trybie Prostym krótką ocenę, a w Zaawansowanym dokładne pliki i liczby. Istniejąca instalacja przechodzi na tryb Zaawansowany.

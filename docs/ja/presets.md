@@ -1,9 +1,9 @@
 ---
-title: "プリセットとプリセットデザイナー"
-description: "解除ポップアップの見た目：10 種類の内蔵プリセット、プリセットデザイナー、自作の .awpreset ファイルの共有。"
+title: "通知プリセット"
+description: "解除ポップアップの見た目：10 種類の内蔵プリセット、通知プリセットのタブ、自作の .awpreset ファイルの共有。"
 ---
 
-# プリセットとプリセットデザイナー
+# 通知プリセット
 
 **プリセット** は、ゲームの上に出るポップアップの見た目です。レイアウト、色、動き、レアな解除や 100% 達成の見せ方を決めます。
 **設定 → 通知 → プリセット** で選び(横のグリッドボタンですべてを画像で見られます)、**設定 → 通知プリセット** で自作し、
@@ -54,7 +54,7 @@ description: "解除ポップアップの見た目：10 種類の内蔵プリセ
 **プリセットを作成** を押すまで何も保存されません。
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="プリセットデザイナー"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="通知プリセット"></picture><br>
 <sub>完成したデザインから始め、実際のポップアップのライブプレビューを見ながら形を整えます。プレビューは操作部分をスクロールしても表示されたままです</sub>
 </div>
 

@@ -102,11 +102,11 @@ That is Windows' Do Not Disturb. Turn on **Priority notifications** and accept W
 [Priority Windows notifications](notifications.md#priority-windows-notifications).
 
 ### Can I change how the popup looks, or share a design?
-Yes. Ten presets come with the app, the **Preset Designer** makes your own, and any preset exports to
-one `.awpreset` file. See [Presets and the Preset Designer](presets.md).
+Yes. Ten presets come with the app, the **Notification presets** tab makes your own, and any preset exports to
+one `.awpreset` file. See [Notification presets](presets.md).
 
 ### Can I put unlocks on my stream?
-Yes, with a Browser source in OBS. The address is in **Settings → Notification → OBS browser
+Yes, with a Browser source in OBS. The address is in **Settings → Captures → OBS browser
 source**. See [Show unlocks on stream (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### Is the overlay the same thing as the popup?

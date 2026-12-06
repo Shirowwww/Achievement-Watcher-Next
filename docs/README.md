@@ -27,7 +27,7 @@ Read in order or jump to what you need. Each page ends with a link to the next o
 | 1 | [Getting started](getting-started.md) | Install, first run, Simple and Advanced, finding games, updates |
 | 2 | [Compatible sources](sources.md) | Every source AW Next reads, accounts, and what each needs |
 | 3 | [Notifications](notifications.md) | How unlocks appear, sounds, position, screenshots |
-| 4 | [Presets and the Preset Designer](presets.md) | The popup's look, designing your own, sharing `.awpreset` files |
+| 4 | [Notification presets](presets.md) | The popup's look, designing your own, sharing `.awpreset` files |
 | 5 | [Overlay](overlay.md) | The in-game achievement list: search, filters, rarity |
 | 6 | [Controller](controller.md) | Using the app and the overlay with a gamepad |
 | 7 | [Game Health](game-health.md) | The per-game report and its guided repairs |

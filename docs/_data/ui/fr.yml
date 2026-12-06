@@ -24,7 +24,7 @@ labels:
   getting-started: "Premiers pas"
   sources: "Sources compatibles"
   notifications: "Notifications"
-  presets: "Préréglages et éditeur"
+  presets: "Presets de notification"
   overlay: "Overlay en jeu"
   controller: "Manette"
   game-health: "Santé du jeu"

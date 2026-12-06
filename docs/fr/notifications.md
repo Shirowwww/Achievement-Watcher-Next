@@ -6,7 +6,7 @@ description: "Popups en overlay ou notifications Windows : modes de diffusion, A
 # Notifications et popups de succès
 
 AW Next annonce un déblocage par une notification Windows (toast), par une popup par-dessus le jeu
-(l'overlay), ou les deux. Tout ce qui suit se trouve dans **Paramètres → Notification**.
+(l'overlay), ou les deux. Tout ce qui suit se trouve dans **Paramètres → Notification**, sauf les captures, les clips et la source OBS, qui sont dans **Paramètres → Captures**.
 
 Sous Linux, la notification est celle du bureau (GNOME ou KDE) et l'overlay fonctionne de la même
 façon. Ne pas déranger et les notifications prioritaires y sont traités dans [Bureaux pris en charge](linux.md#supported-desktops).
@@ -78,7 +78,7 @@ que celle d'AW Next, désactivez **Steam → Paramètres → Notifications → J
 ## Apparence et son {#look-and-sound}
 
 L'apparence de la popup est un **preset** : dix sont fournis avec l'application, et vous pouvez créer
-et partager les vôtres. Voir [Presets et concepteur de presets](presets.md). **Opacité** (30 % à
+et partager les vôtres. Voir [Presets de notification](presets.md). **Opacité** (30 % à
 100 %) règle la transparence de la popup.
 
 - **Son** accepte les fichiers `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` ou `.aac`. **Aléatoire** joue un
@@ -170,7 +170,7 @@ Avancé → Revérifier les listes de succès**.
 Capturer la popup comme une fenêtre ne marche pas, car elle ne vit que quelques secondes. Utilisez
 plutôt une source **Navigateur**.
 
-1. Dans **Paramètres → Notification → Source navigateur OBS** (mode Avancé), **Aperçu** ouvre la page
+1. Dans **Paramètres → Captures → Source navigateur OBS** (mode Avancé), **Aperçu** ouvre la page
    dans votre navigateur avec un déblocage d'exemple toutes les dix secondes, et **Copier le lien**
    copie son adresse.
 2. Dans OBS : **+ → Navigateur**, puis collez l'adresse dans **URL**.
@@ -244,7 +244,7 @@ titre exact, et répond « introuvable » quand une étape correspond à plusieu
 
 ## Captures souvenirs {#screenshot-souvenirs}
 
-**Capture au déblocage** enregistre une image de l'écran juste après l'apparition d'un succès, popup
+**Capture au déblocage** (**Paramètres → Captures**) enregistre une image de l'écran juste après l'apparition d'un succès, popup
 comprise, sous `<folder>\<game>\<achievement> - <date>.png`. Le dossier est
 `Pictures\Achievement Watcher Next` sauf si vous en choisissez un autre ; **Ouvrir le dossier**
 l'ouvre. Avec plusieurs écrans, c'est l'écran du jeu qui est capturé.
@@ -255,7 +255,7 @@ cela échoue, une capture normale est prise, donc rien n'est perdu.
 
 ## Clips vidéo {#video-clips}
 
-**Clip vidéo au déblocage**, désactivé tant que vous ne l'activez pas, marche comme la vidéo de
+**Clip vidéo au déblocage** (**Paramètres → Captures**), désactivé tant que vous ne l'activez pas, marche comme la vidéo de
 trophée d'une console. Pendant qu'un jeu suivi tourne, les dernières secondes de jeu sont gardées en
 mémoire. Quand un succès apparaît, le passage autour est enregistré sous
 `<folder>\<game>\<achievement> - <date>.mp4`, dans `Videos\Achievement Watcher Next` sauf si vous
@@ -275,8 +275,8 @@ choisissez un autre dossier. Des succès débloqués à peu d'intervalle partage
 | Succès rapprochés | Un clip pour tous, ou un par succès | Un clip |
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Paramètres, Notification : la section Clip vidéo avec son interrupteur" loading="lazy" decoding="async"></picture><br>
-<sub>La section Clip vidéo se trouve en bas de l'onglet Notification et reste désactivée tant que vous ne l'activez pas</sub>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Paramètres, Captures : la section Clip vidéo avec son interrupteur" loading="lazy" decoding="async"></picture><br>
+<sub>La section Clip vidéo se trouve dans l'onglet Captures et reste désactivée tant que vous ne l'activez pas</sub>
 </div>
 
 La plupart des lignes n'apparaissent qu'en mode Avancé. La taille indiquée en dessous est le maximum
@@ -322,7 +322,7 @@ Si cela ne suffit pas, voir [Dépannage](troubleshooting.md#notifications-do-not
 
 ---
 
-**Suite :** [Presets et concepteur de presets](presets.md) - l'apparence de la popup, et comment créer
+**Suite :** [Presets de notification](presets.md) - l'apparence de la popup, et comment créer
 la vôtre.
 
 <div align="center">

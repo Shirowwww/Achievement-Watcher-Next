@@ -6,7 +6,7 @@ description: "Popup dell'overlay o notifiche di Windows: modalità di consegna, 
 # Notifiche e popup degli obiettivi
 
 AW Next annuncia uno sblocco con una notifica di Windows (toast), un popup sopra il gioco (l'overlay)
-o entrambi. Tutto ciò che segue è in **Impostazioni → Notifiche**.
+o entrambi. Tutto ciò che segue è in **Impostazioni → Notifiche**, tranne screenshot, clip e sorgente OBS, che sono in **Impostazioni → Catture**.
 
 Su Linux la notifica è quella del desktop (GNOME o KDE) e l'overlay funziona allo stesso modo. Non
 disturbare e le notifiche prioritarie lì sono spiegati in [Desktop supportati](linux.md#supported-desktops).
@@ -77,7 +77,7 @@ solo quella di AW Next, disattiva **Steam → Impostazioni → Notifiche → Sbl
 ## Aspetto e suono {#look-and-sound}
 
 L'aspetto del popup è un **preset**: dieci sono inclusi nell'app, e puoi crearne e condividerne di
-tuoi. Vedi [Preset e Preset Designer](presets.md). **Opacità** (dal 30% al 100%) decide quanto è
+tuoi. Vedi [Preset notifiche](presets.md). **Opacità** (dal 30% al 100%) decide quanto è
 trasparente il popup.
 
 - **Suono** accetta file `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` o `.aac`. **Casuale** riproduce ogni
@@ -169,7 +169,7 @@ Avanzate → Riverifica elenchi obiettivi**.
 Catturare il popup come finestra non funziona, perché dura pochi secondi. Usa invece una sorgente
 **Browser**.
 
-1. In **Impostazioni → Notifiche → Sorgente browser OBS** (modalità Avanzata), **Anteprima** apre la
+1. In **Impostazioni → Catture → Sorgente browser OBS** (modalità Avanzata), **Anteprima** apre la
    pagina nel browser con uno sblocco di esempio ogni dieci secondi, e **Copia collegamento** copia
    l'indirizzo.
 2. In OBS: **+ → Browser**, e incolla l'indirizzo in **URL**.
@@ -240,7 +240,7 @@ esatto, e risponde «non trovato» quando un passaggio corrisponde a più giochi
 
 ## Screenshot ricordo {#screenshot-souvenirs}
 
-**Screenshot allo sblocco** salva un'immagine dello schermo subito dopo la comparsa di un obiettivo,
+**Screenshot allo sblocco** (**Impostazioni → Catture**) salva un'immagine dello schermo subito dopo la comparsa di un obiettivo,
 popup compreso, come `<folder>\<game>\<achievement> - <date>.png`. La cartella è
 `Pictures\Achievement Watcher Next` se non ne scegli un'altra; **Apri cartella** la apre. Con più
 monitor viene catturato quello del gioco.
@@ -251,7 +251,7 @@ riesce, viene fatto uno screenshot normale, quindi non si perde nulla.
 
 ## Clip video {#video-clips}
 
-**Clip video allo sblocco**, spento finché non lo accendi, funziona come il video dei trofei di una
+**Clip video allo sblocco** (**Impostazioni → Catture**), spento finché non lo accendi, funziona come il video dei trofei di una
 console. Mentre un gioco monitorato è in esecuzione, gli ultimi secondi restano in memoria. Quando
 compare un obiettivo, il tratto attorno viene salvato come `<folder>\<game>\<achievement> - <date>.mp4`,
 in `Videos\Achievement Watcher Next` se non scegli un'altra cartella. Obiettivi sbloccati a breve
@@ -270,8 +270,8 @@ distanza condividono una clip, a meno che **Sblocchi ravvicinati** sia su **Una 
 | Sblocchi ravvicinati | Una clip per tutti, o una per obiettivo | Una clip |
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Impostazioni, Notifiche: la sezione Clip video con il suo interruttore" loading="lazy" decoding="async"></picture><br>
-<sub>La sezione Clip video è in fondo alla scheda Notifiche ed è spenta finché non la accendi</sub>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Impostazioni, Catture: la sezione Clip video con il suo interruttore" loading="lazy" decoding="async"></picture><br>
+<sub>La sezione Clip video è nella scheda Catture ed è spenta finché non la accendi</sub>
 </div>
 
 La maggior parte delle righe compare solo in modalità Avanzata. La dimensione indicata sotto è il
@@ -317,7 +317,7 @@ Se non basta, vedi [Risoluzione dei problemi](troubleshooting.md#notifications-d
 
 ---
 
-**Avanti:** [Preset e Preset Designer](presets.md) - l'aspetto del popup, e come crearne uno tuo.
+**Avanti:** [Preset notifiche](presets.md) - l'aspetto del popup, e come crearne uno tuo.
 
 <div align="center">
 

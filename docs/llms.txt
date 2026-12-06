@@ -19,7 +19,7 @@
 
 ## Optional
 
-- [Presets and the Preset Designer](https://shirowwww.github.io/Achievement-Watcher-Next/presets.html)
+- [Notification presets](https://shirowwww.github.io/Achievement-Watcher-Next/presets.html)
 - [In-game overlay](https://shirowwww.github.io/Achievement-Watcher-Next/overlay.html)
 - [Game Health](https://shirowwww.github.io/Achievement-Watcher-Next/game-health.html)
 - [Preset gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/) and [theme gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/themes/)

@@ -25,7 +25,7 @@ Leggi in ordine o vai a ciò che ti serve. Ogni pagina finisce con un collegamen
 | 1 | [Per iniziare](getting-started.md) | Installazione, primo avvio, Semplice e Avanzato, trovare i giochi, aggiornamenti |
 | 2 | [Sorgenti compatibili](sources.md) | Ogni sorgente che AW Next legge, gli account e cosa serve a ognuna |
 | 3 | [Notifiche](notifications.md) | Come compaiono gli obiettivi, suoni, posizione, screenshot |
-| 4 | [Preset e Preset Designer](presets.md) | L'aspetto del popup, crearne uno tuo, condividere file `.awpreset` |
+| 4 | [Preset notifiche](presets.md) | L'aspetto del popup, crearne uno tuo, condividere file `.awpreset` |
 | 5 | [Overlay](overlay.md) | L'elenco degli obiettivi in gioco: ricerca, filtri, rarità |
 | 6 | [Controller](controller.md) | Usare l'app e l'overlay con un gamepad |
 | 7 | [Game Health](game-health.md) | Il rapporto su ogni gioco e le sue riparazioni guidate |

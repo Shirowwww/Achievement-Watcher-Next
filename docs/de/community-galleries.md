@@ -134,7 +134,7 @@ exportieren Sie dieses Preset und schicken Sie es ein wie jedes andere.
 
 ---
 
-**Weiter:** [Presets und der Preset-Designer](presets.md): was ein Preset ist und wie man eines macht.
+**Weiter:** [Benachrichtigungs-Presets](presets.md): was ein Preset ist und wie man eines macht.
 
 <div align="center">
 

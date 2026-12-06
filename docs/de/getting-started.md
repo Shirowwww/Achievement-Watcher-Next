@@ -50,7 +50,7 @@ Wechsle jederzeit mit dem Schalter **Oberfläche** oben in den **Einstellungen**
 <sub>Der Schalter Oberfläche sitzt neben dem Titel; das Suchfeld durchsucht alle Reiter</sub>
 </div>
 
-- **Einfach** zeigt die Reiter für den Alltag: Allgemein, Darstellung, Controller, Benachrichtigung, Benachrichtigungs-Presets, Quelle, Konten, Konsolen und Ports, Ordner, Hilfe und Neuigkeiten.
+- **Einfach** zeigt die Reiter für den Alltag: Allgemein, Darstellung, Controller, Benachrichtigung, Benachrichtigungs-Presets, Aufnahmen, Quelle, Konten, Konsolen und Ports, Ordner, Hilfe und Neuigkeiten.
 - **Erweitert** fügt die Reiter **Steam / GBE Fork**, **Ubisoft / Uplay R1/R2** und **Erweitert** hinzu, dazu weitere Optionen in den anderen Reitern.
 
 Einfach blendet nur Bedienelemente aus. Erfassung, Scans und Benachrichtigungen funktionieren gleich, und deine Werte sind noch da, wenn du zurückwechselst. Game Health gibt in Einfach ein kurzes Urteil und in Erweitert die genauen Dateien und Zahlen. Eine bestehende Installation wechselt auf Erweitert.

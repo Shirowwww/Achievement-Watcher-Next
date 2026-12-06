@@ -25,7 +25,7 @@ Leia em ordem ou vá direto ao que precisa. Cada página termina com um link par
 | 1 | [Primeiros passos](getting-started.md) | Instalação, primeira execução, Simples e Avançado, encontrar jogos, atualizações |
 | 2 | [Fontes compatíveis](sources.md) | Cada fonte que o AW Next lê, as contas e do que cada uma precisa |
 | 3 | [Notificações](notifications.md) | Como as conquistas aparecem, sons, posição, capturas |
-| 4 | [Presets e o Designer de presets](presets.md) | A aparência do popup, criar o seu, compartilhar arquivos `.awpreset` |
+| 4 | [Presets de notificação](presets.md) | A aparência do popup, criar o seu, compartilhar arquivos `.awpreset` |
 | 5 | [Overlay](overlay.md) | A lista de conquistas no jogo: busca, filtros, raridade |
 | 6 | [Controle](controller.md) | Usar o app e o overlay com um controle |
 | 7 | [Game Health](game-health.md) | O relatório de cada jogo e os reparos guiados |

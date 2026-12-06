@@ -6,7 +6,7 @@ description: "Okna nakładki lub powiadomienia systemu Windows: tryby dostarczan
 # Powiadomienia i wyskakujące okna osiągnięć
 
 AW Next ogłasza odblokowanie powiadomieniem systemu Windows (toast), okienkiem nad grą (nakładką) albo
-jednym i drugim. Wszystko poniżej jest w **Ustawienia → Powiadomienia**.
+jednym i drugim. Wszystko poniżej jest w **Ustawienia → Powiadomienia**, poza zrzutami, klipami i źródłem OBS, które są w **Ustawienia → Przechwytywanie**.
 
 W Linuksie powiadomienie pochodzi z pulpitu (GNOME lub KDE), a nakładka działa tak samo. Tryb Nie
 przeszkadzać i powiadomienia priorytetowe opisuje tam [Obsługiwane pulpity](linux.md#supported-desktops).
@@ -76,7 +76,7 @@ AW Next, wyłącz **Steam → Ustawienia → Powiadomienia → Odblokowuję osi�
 ## Wygląd i dźwięk {#look-and-sound}
 
 Wygląd okienka to **preset**: dziesięć jest w aplikacji, a własne możesz tworzyć i udostępniać. Zobacz
-[Presety i Preset Designer](presets.md). **Nieprzezroczystość** (od 30% do 100%) ustala, jak
+[Presety powiadomień](presets.md). **Nieprzezroczystość** (od 30% do 100%) ustala, jak
 przezroczyste jest okienko.
 
 - **Dźwięk** przyjmuje pliki `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` lub `.aac`. **Losowy** odtwarza za
@@ -165,7 +165,7 @@ Zaawansowane → Ponownie sprawdź listy osiągnięć**.
 Przechwytywanie okienka jako okna nie działa, bo żyje ono tylko kilka sekund. Użyj zamiast tego źródła
 **Przeglądarka**.
 
-1. W **Ustawienia → Powiadomienia → Źródło przeglądarki OBS** (tryb Zaawansowany) **Podgląd** otwiera
+1. W **Ustawienia → Przechwytywanie → Źródło przeglądarki OBS** (tryb Zaawansowany) **Podgląd** otwiera
    stronę w przeglądarce z przykładowym odblokowaniem co dziesięć sekund, a **Kopiuj odnośnik** kopiuje
    jej adres.
 2. W OBS: **+ → Przeglądarka** i wklej adres w polu **URL**.
@@ -236,7 +236,7 @@ odpowiada „nie znaleziono”, gdy jakiś krok pasuje do kilku gier. Odpowiedź
 
 ## Zrzuty ekranu na pamiątkę {#screenshot-souvenirs}
 
-**Zrzut przy odblokowaniu** zapisuje obraz ekranu tuż po pojawieniu się osiągnięcia, razem z okienkiem,
+**Zrzut przy odblokowaniu** (**Ustawienia → Przechwytywanie**) zapisuje obraz ekranu tuż po pojawieniu się osiągnięcia, razem z okienkiem,
 jako `<folder>\<game>\<achievement> - <date>.png`. Folder to `Pictures\Achievement Watcher Next`, chyba
 że wybierzesz inny; **Otwórz folder** go otwiera. Przy kilku monitorach zapisywany jest monitor gry.
 
@@ -246,7 +246,7 @@ robiony jest zwykły zrzut, więc nic nie ginie.
 
 ## Klipy wideo {#video-clips}
 
-**Klip wideo po odblokowaniu**, wyłączony, dopóki go nie włączysz, działa jak wideo z trofeum na
+**Klip wideo po odblokowaniu** (**Ustawienia → Przechwytywanie**), wyłączony, dopóki go nie włączysz, działa jak wideo z trofeum na
 konsoli. Gdy działa śledzona gra, ostatnie sekundy są trzymane w pamięci. Gdy pojawi się osiągnięcie,
 fragment wokół niego jest zapisywany jako `<folder>\<game>\<achievement> - <date>.mp4`, w
 `Videos\Achievement Watcher Next`, chyba że wybierzesz inny folder. Osiągnięcia odblokowane blisko
@@ -265,8 +265,8 @@ siebie dzielą jeden klip, chyba że **Odblokowania blisko siebie** ustawisz na 
 | Odblokowania blisko siebie | Jeden klip na wszystkie albo jeden na osiągnięcie | Jeden klip |
 
 <div align="center">
-<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Ustawienia, Powiadomienia: sekcja Klip wideo z przełącznikiem" loading="lazy" decoding="async"></picture><br>
-<sub>Sekcja Klip wideo jest na dole karty Powiadomienia i pozostaje wyłączona, dopóki jej nie włączysz</sub>
+<picture><source srcset="../assets/shot/video-clip-panel-800.webp 800w, ../assets/shot/video-clip-panel.webp 940w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/video-clip-panel.png" width="720" height="529" alt="Ustawienia, Przechwytywanie: sekcja Klip wideo z przełącznikiem" loading="lazy" decoding="async"></picture><br>
+<sub>Sekcja Klip wideo jest w karcie Przechwytywanie i pozostaje wyłączona, dopóki jej nie włączysz</sub>
 </div>
 
 Większość wierszy pojawia się tylko w trybie Zaawansowanym. Rozmiar podany pod nimi to maksimum jednego
@@ -309,7 +309,7 @@ Jeśli to nie pomoże, zobacz [Rozwiązywanie problemów](troubleshooting.md#not
 
 ---
 
-**Dalej:** [Presety i Preset Designer](presets.md) - wygląd okienka i jak zrobić własny.
+**Dalej:** [Presety powiadomień](presets.md) - wygląd okienka i jak zrobić własny.
 
 <div align="center">
 

@@ -24,7 +24,7 @@ labels:
   getting-started: "快速入门"
   sources: "兼容的来源"
   notifications: "通知"
-  presets: "预设与设计器"
+  presets: "通知预设"
   overlay: "游戏内浮层"
   controller: "手柄"
   game-health: "游戏状态"

@@ -24,7 +24,7 @@ labels:
   getting-started: "はじめに"
   sources: "対応ソース"
   notifications: "通知"
-  presets: "プリセットとデザイナー"
+  presets: "通知プリセット"
   overlay: "ゲーム内オーバーレイ"
   controller: "コントローラー"
   game-health: "ゲームの状態"

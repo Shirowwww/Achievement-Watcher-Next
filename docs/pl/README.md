@@ -25,7 +25,7 @@ Czytaj po kolei albo przejdź do tego, czego potrzebujesz. Każda strona kończy
 | 1 | [Pierwsze kroki](getting-started.md) | Instalacja, pierwsze uruchomienie, Prosty i Zaawansowany, znajdowanie gier, aktualizacje |
 | 2 | [Zgodne źródła](sources.md) | Każde źródło, które czyta AW Next, konta i czego potrzebuje każde z nich |
 | 3 | [Powiadomienia](notifications.md) | Jak pojawiają się osiągnięcia, dźwięki, pozycja, zrzuty ekranu |
-| 4 | [Presety i Projektant presetów](presets.md) | Wygląd okienka, tworzenie własnego, udostępnianie plików `.awpreset` |
+| 4 | [Presety powiadomień](presets.md) | Wygląd okienka, tworzenie własnego, udostępnianie plików `.awpreset` |
 | 5 | [Nakładka](overlay.md) | Lista osiągnięć w grze: wyszukiwanie, filtry, rzadkość |
 | 6 | [Kontroler](controller.md) | Obsługa aplikacji i nakładki gamepadem |
 | 7 | [Game Health](game-health.md) | Raport każdej gry i prowadzone naprawy |

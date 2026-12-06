@@ -91,7 +91,7 @@ Se la libreria si aggiorna ma non compare nessuna notifica, il problema è la no
 
 ## La sorgente browser OBS resta vuota {#the-obs-browser-source-stays-empty}
 
-1. Premi **Anteprima** in **Impostazioni → Notifiche → Sorgente browser OBS**, oppure apri `http://127.0.0.1:8082/obs/?test=1`. Se compare una scheda di esempio ogni dieci secondi, AW Next funziona e il problema sono le impostazioni della sorgente in OBS.
+1. Premi **Anteprima** in **Impostazioni → Catture → Sorgente browser OBS**, oppure apri `http://127.0.0.1:8082/obs/?test=1`. Se compare una scheda di esempio ogni dieci secondi, AW Next funziona e il problema sono le impostazioni della sorgente in OBS.
 2. Niente del tutto: un altro programma, o un secondo AW Next, usa la porta 8082.
 3. Una pagina vuota tra due obiettivi è normale.
 4. Controlla che **Trasmissione locale (port 8082)** sia attiva in **Impostazioni → Notifiche → Integrazioni**.

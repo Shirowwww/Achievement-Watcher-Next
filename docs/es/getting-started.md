@@ -50,7 +50,7 @@ Cambia cuando quieras con el control **Interfaz** en la parte superior de **Ajus
 <sub>El control Interfaz está junto al título; el campo de búsqueda recorre todas las pestañas</sub>
 </div>
 
-- **Simple** muestra las pestañas del día a día: General, Apariencia, Mando, Notificación, Presets de notificación, Fuente, Cuentas, Consolas y ports, Carpetas, Ayuda y Novedades.
+- **Simple** muestra las pestañas del día a día: General, Apariencia, Mando, Notificación, Presets de notificación, Capturas, Fuente, Cuentas, Consolas y ports, Carpetas, Ayuda y Novedades.
 - **Avanzado** añade las pestañas **Steam / GBE Fork**, **Ubisoft / Uplay R1/R2** y **Avanzado**, y más opciones en las demás.
 
 Simple solo oculta controles. El seguimiento, los análisis y las notificaciones funcionan igual, y tus valores siguen ahí cuando vuelves. Game Health da un veredicto corto en Simple y los archivos y cifras exactos en Avanzado. Una instalación existente pasa a Avanzado.

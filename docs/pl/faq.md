@@ -74,10 +74,10 @@ Gra jest pewnie w wyłącznym trybie pełnoekranowym, gdzie okienka nie da się 
 To tryb Nie przeszkadzać w Windows. Włącz **Powiadomienia priorytetowe** i zaakceptuj prośbę Windows. Zobacz [Priorytetowe powiadomienia Windows](notifications.md#priority-windows-notifications).
 
 ### Czy mogę zmienić wygląd okienka albo udostępnić projekt? {#can-i-change-how-the-popup-looks-or-share-a-design}
-Tak. Dołączonych jest dziesięć presetów, **Projektant presetów** tworzy własne, a każdy preset eksportuje się do jednego pliku `.awpreset`. Zobacz [Presety i Projektant presetów](presets.md).
+Tak. Dołączonych jest dziesięć presetów, karta **Presety powiadomień** tworzy własne, a każdy preset eksportuje się do jednego pliku `.awpreset`. Zobacz [Presety powiadomień](presets.md).
 
 ### Czy mogę pokazywać osiągnięcia na streamie? {#can-i-put-unlocks-on-my-stream}
-Tak, przez źródło przeglądarki w OBS. Adres jest w **Ustawienia → Powiadomienia → Źródło przeglądarki OBS**. Zobacz [Pokazywanie osiągnięć na streamie (OBS)](notifications.md#show-unlocks-on-stream-obs).
+Tak, przez źródło przeglądarki w OBS. Adres jest w **Ustawienia → Przechwytywanie → Źródło przeglądarki OBS**. Zobacz [Pokazywanie osiągnięć na streamie (OBS)](notifications.md#show-unlocks-on-stream-obs).
 
 ### Czy nakładka to to samo co okienko? {#is-the-overlay-the-same-thing-as-the-popup}
 Nie. Okienko ogłasza jedno osiągnięcie. **Nakładka** to pełna lista osiągnięć, którą otwierasz `Ctrl+Shift+K` podczas gry. Zobacz [przewodnik nakładki](overlay.md).

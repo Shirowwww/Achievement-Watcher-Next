@@ -91,7 +91,7 @@ Aktualisiert sich die Bibliothek, aber keine Benachrichtigung erscheint, liegt d
 
 ## Die OBS-Browserquelle bleibt leer {#the-obs-browser-source-stays-empty}
 
-1. Klicke auf **Vorschau** unter **Einstellungen → Benachrichtigung → OBS-Browserquelle**, oder öffne `http://127.0.0.1:8082/obs/?test=1`. Erscheint alle zehn Sekunden eine Beispielkarte, funktioniert AW Next, und das Problem liegt in den Einstellungen der Quelle in OBS.
+1. Klicke auf **Vorschau** unter **Einstellungen → Aufnahmen → OBS-Browserquelle**, oder öffne `http://127.0.0.1:8082/obs/?test=1`. Erscheint alle zehn Sekunden eine Beispielkarte, funktioniert AW Next, und das Problem liegt in den Einstellungen der Quelle in OBS.
 2. Gar nichts: Ein anderes Programm oder ein zweites AW Next belegt Port 8082.
 3. Eine leere Seite zwischen zwei Erfolgen ist normal.
 4. Prüfe, ob **Lokale Übertragung (port 8082)** unter **Einstellungen → Benachrichtigung → Integrationen** eingeschaltet ist.

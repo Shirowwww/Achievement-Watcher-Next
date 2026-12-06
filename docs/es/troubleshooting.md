@@ -91,7 +91,7 @@ Si la biblioteca se actualiza pero no aparece ninguna notificación, el problema
 
 ## La fuente de navegador de OBS se queda vacía {#the-obs-browser-source-stays-empty}
 
-1. Pulsa **Vista previa** en **Ajustes → Notificación → Fuente de navegador de OBS**, o abre `http://127.0.0.1:8082/obs/?test=1`. Si aparece una tarjeta de ejemplo cada diez segundos, AW Next funciona y el problema está en los ajustes de la fuente en OBS.
+1. Pulsa **Vista previa** en **Ajustes → Capturas → Fuente de navegador de OBS**, o abre `http://127.0.0.1:8082/obs/?test=1`. Si aparece una tarjeta de ejemplo cada diez segundos, AW Next funciona y el problema está en los ajustes de la fuente en OBS.
 2. Nada de nada: otro programa, o un segundo AW Next, usa el puerto 8082.
 3. Una página en blanco entre logros es normal.
 4. Comprueba que **Difusión local (port 8082)** está activada en **Ajustes → Notificación → Integraciones**.

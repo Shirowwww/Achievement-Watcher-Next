@@ -1,9 +1,9 @@
 ---
-title: "Пресеты и конструктор пресетов"
-description: "Внешний вид всплывающего окна разблокировки: десять встроенных пресетов, конструктор пресетов и обмен собственным файлом .awpreset."
+title: "Пресеты уведомлений"
+description: "Внешний вид всплывающего окна разблокировки: десять встроенных пресетов, вкладка Пресеты уведомлений и обмен собственным файлом .awpreset."
 ---
 
-# Пресеты и конструктор пресетов
+# Пресеты уведомлений
 
 **Пресет** это внешний вид всплывающего окна над игрой: раскладка, цвета, движение и то, как оно
 показывает редкое получение или 100%. Выберите пресет в **Настройки → Уведомления → Пресет** (кнопка
@@ -60,7 +60,7 @@ description: "Внешний вид всплывающего окна разбл
 пресет**.
 
 <div align="center">
-<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Конструктор пресетов"></picture><br>
+<picture><source srcset="../assets/shot/notification-preset-panel-800.webp 800w, ../assets/shot/notification-preset-panel.webp 939w" sizes="(max-width: 700px) 100vw, 720px"><img src="../screenshot/notification-preset-panel.png" width="720" height="530" alt="Пресеты уведомлений"></picture><br>
 <sub>Начните с готового дизайна и доводите его под живым предпросмотром настоящего окна, который остаётся на экране при прокрутке</sub>
 </div>
 
