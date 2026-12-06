@@ -31,7 +31,9 @@ const PROVIDER_HOSTS = new Set([
   'my.account.sony.com',
   'id.twitch.tv',
 ]);
-const READ_STORAGE = `(() => { const out = {}; for (const key of ${JSON.stringify(['PRODloginData', 'PRODrememberMe'])}) { try { out[key] = localStorage.getItem(key); } catch { out[key] = null; } } return out; })()`;
+// A fixed script, nothing spliced in: it only reads the two keys Ubisoft's page keeps.
+const READ_STORAGE =
+  "(() => { const out = {}; for (const key of ['PRODloginData', 'PRODrememberMe']) { try { out[key] = localStorage.getItem(key); } catch { out[key] = null; } } return out; })()";
 // A world of its own, so the page's scripts cannot stand in for localStorage when it is read.
 const READ_WORLD_ID = 1907;
 

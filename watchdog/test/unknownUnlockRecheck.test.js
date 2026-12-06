@@ -118,7 +118,7 @@ test('during an outage the default recheck adds no title-named rows from the old
   const live = [{ ...BASE }];
   const realFetch = global.fetch;
   global.fetch = async (url) => {
-    if (!String(url).includes('steamcommunity.com')) throw new Error('api unavailable');
+    if (new URL(String(url)).hostname !== 'steamcommunity.com') throw new Error('api unavailable');
     return {
       ok: true,
       text: async () => `
