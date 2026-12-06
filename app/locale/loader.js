@@ -1100,6 +1100,7 @@ function translateUI(lang, locale, template) {
   $("#settingNav li[data-view='general'] span").text(clear(template.settings.sideMenu.general));
   $("#settingNav li[data-view='controller'] span").text(clear(template.settings.general.controller.title));
   $("#settingNav li[data-view='notification'] span").text(clear(template.settings.sideMenu.notification));
+  $("#settingNav li[data-view='captures'] span").text(clear(template.settings.sideMenu.souvenir));
   $("#settingNav li[data-view='folder'] span").text(clear(template.settings.sideMenu.folder));
   $("#settingNav li[data-view='source'] span").text(clear(template.settings.sideMenu.source));
   // The tab holds the theme, the profile band and the library tiles, so it is named Appearance.

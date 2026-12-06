@@ -100,7 +100,7 @@
       "general": "Generelt",
       "notification": "Varsler",
       "presets": "Varselpresets",
-      "souvenir": "Suvenir",
+      "souvenir": "Opptak",
       "folder": "Mapper",
       "source": "Kilder",
       "advanced": "Avansert",
@@ -1157,7 +1157,7 @@
             "title": "Start fra",
             "open": "Åpne et preset"
           },
-          "title": "Presetdesigner",
+          "title": "Varselpresets",
           "undo": "Angre",
           "update": "Oppdater presetet",
           "updated": "Oppdatert og valgt:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Streamoverlay (OBS)",
       "stream": [
-        "Innstillinger > Varsler > OBS-nettleserkilde (Avansert modus): Forhåndsvis sjekker den i nettleseren din og Kopier lenke kopierer adressen. Legg til en nettleserkilde i OBS og lim den inn som URL.",
+        "Innstillinger > Opptak > OBS-nettleserkilde (Avansert modus): Forhåndsvis sjekker den i nettleseren din og Kopier lenke kopierer adressen. Legg til en nettleserkilde i OBS og lim den inn som URL.",
         "Hvilken som helst bredde og høyde fungerer, kortet skaleres til å fylle boksen. En større kilde er skarpere: gi den omtrent dobbelt så stor størrelse som presetets egen (http://127.0.0.1:8082/obs/_config oppgir den) og plasser den i halv størrelse.",
         "Legg til ?test=1 i URL-en mens du plasserer kilden. Den viser en eksempel-opplåsing hvert tiende sekund; fjern den når du er ferdig.",
         "Kilden viser det samme popup-vinduet som det i spillet, og forblir tom mellom opplåsinger, så den koster ingenting mens du streamer.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Skjermbilder og videoklipp",
       "souvenirs": [
-        "Innstillinger > Varsler > Skjermbilde ved opplåsing lagrer et bilde et øyeblikk etter popup-vinduet, med varselet, i én undermappe per spill. Åpne mappen tar deg dit.",
+        "Innstillinger > Opptak > Skjermbilde ved opplåsing lagrer et bilde et øyeblikk etter popup-vinduet, med varselet, i én undermappe per spill. Åpne mappen tar deg dit.",
         "HDR-skjermbilder (Automatisk) korrigerer fargene når Windows HDR er på. Minnene fanger skjermen spillet kjører på.",
-        "Videoklipp ved opplåsing (av til du slår det på, lenger ned i Innstillinger > Varsler) holder de siste sekundene av spillingen i minnet og lagrer en MP4 rundt hver opplåsing. Ingenting skrives før en prestasjon låses opp.",
+        "Videoklipp ved opplåsing (av til du slår det på, lenger ned i Innstillinger > Opptak) holder de siste sekundene av spillingen i minnet og lagrer en MP4 rundt hver opplåsing. Ingenting skrives før en prestasjon låses opp.",
         "Klippets lengde (10 til 30 sekunder), Format (H.264, HEVC eller AV1), Oppløsning, Bildefrekvens, Kvalitet og Lyd (Bare spillet eller Hele pc-en) kan alle endres. H.264 spilles av overalt.",
         "Grafikkortets egen koder gjør jobben, med godt under 1 % av prosessoren. Uten en maskinvare-H.264-koder tar Windows’ programvarekoder over, på maks 1080p og 30 FPS. Et veldig gammelt spill i eksklusiv fullskjerm kan ta opp svarte bilder."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Trofémodus",
     "trophyCopy": "Gi prestasjoner gull, sølv eller bronse etter hvor sjeldne de er, eller etter det ekte PlayStation-troféet når spillet også er utgitt der. Slå det på i Innstillinger.",
     "clipsTitle": "Videoklipp",
-    "clipsCopy": "Behold et kort klipp rundt hver opplåsing. Slå det på i Innstillinger under Varsler.",
+    "clipsCopy": "Behold et kort klipp rundt hver opplåsing. Slå det på i Innstillinger under Opptak.",
     "statsTitle": "Biblioteksstatistikk",
     "statsCopy": "Under profilen din viser «Se den detaljerte oversikten» fullføring, spilletid og fremgang per plattform.",
     "healthTitle": "Spilltilstand",

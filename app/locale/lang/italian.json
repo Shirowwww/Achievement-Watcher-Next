@@ -100,7 +100,7 @@
       "general": "Generale",
       "notification": "Notifiche",
       "presets": "Preset notifiche",
-      "souvenir": "Ricordo",
+      "souvenir": "Catture",
       "folder": "Cartelle",
       "source": "Sorgente",
       "advanced": "Avanzate",
@@ -1157,7 +1157,7 @@
             "title": "Parti da",
             "open": "Apri un preset"
           },
-          "title": "Editor di preset",
+          "title": "Preset notifiche",
           "undo": "Annulla",
           "update": "Aggiorna preimpostazione",
           "updated": "Aggiornata e selezionata:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Overlay per lo streaming (OBS)",
       "stream": [
-        "Impostazioni > Notifiche > Sorgente browser OBS (modalità Avanzata): Anteprima la controlla nel tuo browser e Copia collegamento copia l’indirizzo. In OBS, aggiungi una sorgente Browser e incollalo come URL.",
+        "Impostazioni > Catture > Sorgente browser OBS (modalità Avanzata): Anteprima la controlla nel tuo browser e Copia collegamento copia l’indirizzo. In OBS, aggiungi una sorgente Browser e incollalo come URL.",
         "Qualsiasi larghezza e altezza vanno bene, la scheda si adatta per riempire il riquadro. Una sorgente più grande è più nitida: dalle circa il doppio della dimensione della preimpostazione (http://127.0.0.1:8082/obs/_config la indica) e posizionala a metà dimensione.",
         "Aggiungi ?test=1 all’URL mentre posizioni la sorgente. Mostra uno sblocco di esempio ogni dieci secondi; rimuovilo quando hai finito.",
         "La sorgente disegna lo stesso popup di quello nel gioco e resta vuota tra uno sblocco e l’altro, quindi non costa nulla mentre trasmetti.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Screenshot e clip video",
       "souvenirs": [
-        "Impostazioni > Notifiche > Screenshot allo sblocco salva un’immagine un istante dopo il popup, notifica inclusa, in una sottocartella per gioco. Apri cartella ti porta lì.",
+        "Impostazioni > Catture > Screenshot allo sblocco salva un’immagine un istante dopo il popup, notifica inclusa, in una sottocartella per gioco. Apri cartella ti porta lì.",
         "Screenshot HDR (Automatico) corregge i colori quando l’HDR di Windows è attivo. I ricordi catturano il monitor su cui gira il gioco.",
-        "Clip video allo sblocco (disattivata finché non la attivi, più in basso in Impostazioni > Notifiche) tiene in memoria gli ultimi secondi di gioco e salva un MP4 attorno a ogni sblocco. Non viene scritto nulla finché un obiettivo non viene sbloccato.",
+        "Clip video allo sblocco (disattivata finché non la attivi, più in basso in Impostazioni > Catture) tiene in memoria gli ultimi secondi di gioco e salva un MP4 attorno a ogni sblocco. Non viene scritto nulla finché un obiettivo non viene sbloccato.",
         "Durata della clip (da 10 a 30 secondi), Formato (H.264, HEVC o AV1), Risoluzione, Frequenza fotogrammi, Qualità e Audio (Solo gioco o Intero PC) si possono tutti cambiare. H.264 si riproduce ovunque.",
         "Il lavoro lo fa l’encoder della scheda grafica, con ben meno dell’1% del processore. Senza un encoder H.264 hardware subentra l’encoder software di Windows, al massimo a 1080p e 30 FPS. Un gioco molto vecchio in schermo intero esclusivo può registrare fotogrammi neri."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Modalità trofei",
     "trophyCopy": "Assegna agli obiettivi oro, argento o bronzo in base alla rarità, o in base al loro vero trofeo PlayStation quando il gioco è uscito anche lì. Attivala in Impostazioni.",
     "clipsTitle": "Clip video",
-    "clipsCopy": "Conserva una breve clip attorno a ogni sblocco. Attivala in Impostazioni, sotto Notifiche.",
+    "clipsCopy": "Conserva una breve clip attorno a ogni sblocco. Attivala in Impostazioni, sotto Catture.",
     "statsTitle": "Statistiche della libreria",
     "statsCopy": "Sotto il tuo profilo, “Vedi il dettaglio completo” mostra il completamento, il tempo di gioco e l’avanzamento per piattaforma.",
     "healthTitle": "Stato dei giochi",

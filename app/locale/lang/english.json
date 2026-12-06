@@ -100,7 +100,7 @@
       "general": "General",
       "notification": "Notification",
       "presets": "Notification presets",
-      "souvenir": "Souvenir",
+      "souvenir": "Captures",
       "folder": "Folders",
       "source": "Sources",
       "advanced": "Advanced",
@@ -1157,7 +1157,7 @@
             "title": "Start from",
             "open": "Open a preset"
           },
-          "title": "Preset designer",
+          "title": "Notification presets",
           "undo": "Undo",
           "update": "Update preset",
           "updated": "Updated & selected:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Stream overlay (OBS)",
       "stream": [
-        "Settings > Notification > OBS browser source (Advanced mode): Preview checks it in your browser and Copy link copies the address. In OBS, add a Browser source and paste it as the URL.",
+        "Settings > Captures > OBS browser source (Advanced mode): Preview checks it in your browser and Copy link copies the address. In OBS, add a Browser source and paste it as the URL.",
         "Any width and height work, the card scales to fill the box. A bigger source is sharper: give it about twice the preset’s own size (http://127.0.0.1:8082/obs/_config reports it) and place it at half size.",
         "Add ?test=1 to the URL while you place the source. It shows a sample unlock every ten seconds; remove it once you are done.",
         "The source draws the same popup as the in-game one, and stays empty between unlocks so it costs nothing while you stream.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Screenshots & video clips",
       "souvenirs": [
-        "Settings > Notification > Screenshot on unlock saves a picture a moment after the popup, notification included, in one subfolder per game. Open folder takes you there.",
+        "Settings > Captures > Screenshot on unlock saves a picture a moment after the popup, notification included, in one subfolder per game. Open folder takes you there.",
         "HDR screenshots (Automatic) corrects the colours when Windows HDR is on. Souvenirs capture the monitor the game is on.",
-        "Video clip on unlock (off until you turn it on, further down Settings > Notification) keeps the last seconds of play in memory and saves an MP4 around each unlock. Nothing is written until an achievement unlocks.",
+        "Video clip on unlock (off until you turn it on, further down Settings > Captures) keeps the last seconds of play in memory and saves an MP4 around each unlock. Nothing is written until an achievement unlocks.",
         "Clip length (10 to 30 seconds), Format (H.264, HEVC or AV1), Resolution, Frame rate, Quality and Sound (Game only or Whole PC) can all be changed. H.264 plays everywhere.",
         "The graphics card’s own encoder does the work, with well under 1% of the processor. Without a hardware H.264 encoder, Windows’ software encoder takes over at 1080p and 30 FPS at most. A very old game in exclusive fullscreen may record black frames."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Trophy mode",
     "trophyCopy": "Grade achievements gold, silver or bronze by rarity, or by their real PlayStation trophy when the game also came out there. Turn it on in Settings.",
     "clipsTitle": "Video clips",
-    "clipsCopy": "Keep a short clip around each unlock. Turn it on in Settings under Notifications.",
+    "clipsCopy": "Keep a short clip around each unlock. Turn it on in Settings under Captures.",
     "statsTitle": "Library stats",
     "statsCopy": "Under your profile, “See the detailed breakdown” shows your completion, playtime and progress per platform.",
     "healthTitle": "Game health",

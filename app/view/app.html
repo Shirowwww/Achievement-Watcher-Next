@@ -240,7 +240,8 @@
                 <li data-view="controller" role="button" tabindex="0"><i class="fas fa-gamepad"></i> <span></span><b class="nav-count"></b></li>
                 <li class="nav-group" id="nav-group-notification" data-nav-group="notification"></li>
                 <li data-view="notification" role="button" tabindex="0"><i class="fas fa-bell"></i> <span></span><b class="nav-count"></b></li>
-                <li data-view="presets" role="button" tabindex="0"><i class="fas fa-toolbox"></i> <span id="presets-nav-label">Presets</span><b class="nav-count"></b></li>
+                <li data-view="presets" role="button" tabindex="0"><i class="fas fa-toolbox"></i> <span id="presets-nav-label">Notification presets</span><b class="nav-count"></b></li>
+                <li data-view="captures" role="button" tabindex="0"><i class="fas fa-camera"></i> <span id="captures-nav-label">Captures</span><b class="nav-count"></b></li>
                 <li class="nav-group" id="nav-group-library" data-nav-group="library"></li>
                 <li data-view="source" role="button" tabindex="0"><i class="fas fa-file-import"></i> <span></span><b class="nav-count"></b></li>
                 <li data-view="accounts" role="button" tabindex="0"><i class="fas fa-user-circle"></i> <span id="accounts-nav-label">Accounts</span><b class="nav-count"></b></li>
@@ -2716,252 +2717,254 @@
                   </ul>
                   <p id="notify-test-hint" class="settings-card-hint"></p>
                 </div>
-
-                <div class="arrow-list">
-                  <div class="title"><span id="souvenir-notify-title"></span></div>
-                  <ul id="options-notify-souvenir">
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-camera"></i> <span id="lbl-souvenirScreenshot"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_souvenirScreenshot">
-                          <option value="false" selected></option>
-                          <option value="true"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1" data-windows-only>
-                      <div class="left"><i class="fas fa-sun"></i> <span id="lbl-souvenirHdr"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_souvenirHdr">
-                          <option value="auto" selected></option>
-                          <option value="off"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-folder-open"></i> <span id="lbl-souvenirDir"></span></div>
-                      <div class="right action-right">
-                        <button type="button" id="btn-souvenir-dir" class="inline-action-btn"><i class="fas fa-folder"></i> <span id="souvenir-dir-display"></span></button>
-                        <button type="button" id="btn-souvenir-open" class="inline-action-btn secondary"><i class="fas fa-folder-open"></i> <span id="souvenir-open-label"></span></button>
-                      </div>
-                      <div class="help" id="souvenir-dir-help"></div>
-                    </li>
-                  </ul>
-                </div>
-
-                <!-- Video souvenir: the seconds around each unlock, in a folder of their own.
-                     Bound by id, like the souvenir list above. -->
-                <div class="arrow-list">
-                  <div class="title"><span id="clip-notify-title"></span></div>
-                  <ul id="options-notify-clip" class="clip-off">
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-video"></i> <span id="lbl-clip"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clip">
-                          <option value="false" selected></option>
-                          <option value="true"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-stopwatch"></i> <span id="lbl-clipSeconds"></span></div>
-                      <div class="right volume-slider">
-                        <input type="range" id="option_clipSeconds" min="10" max="60" step="1" value="20" />
-                        <span id="clipSeconds-value" class="volume-value">20</span>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-backward"></i> <span id="lbl-clipBefore"></span></div>
-                      <div class="right volume-slider">
-                        <input type="range" id="option_clipBefore" min="0" max="20" step="1" value="10" />
-                        <span id="clipBefore-value" class="volume-value">10</span>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1" data-clip-engine-only="gpu">
-                      <div class="left"><i class="fas fa-film"></i> <span id="lbl-clipCodec"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipCodec">
-                          <option value="h264" selected>H.264 (MP4)</option>
-                          <option value="hevc">HEVC (MP4)</option>
-                          <option value="av1">AV1 (MP4)</option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1" data-clip-engine-only="software">
-                      <div class="left"><i class="fas fa-expand"></i> <span id="lbl-clipResolution"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipResolution">
-                          <option value="native"></option>
-                          <option value="2160">2160p</option>
-                          <option value="1440">1440p</option>
-                          <option value="1080" selected>1080p</option>
-                          <option value="720">720p</option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1">
-                      <div class="left"><i class="fas fa-tachometer-alt"></i> <span id="lbl-clipFps"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipFps">
-                          <option value="30" selected>30 FPS</option>
-                          <option value="60">60 FPS</option>
-                          <option value="unlocked"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1">
-                      <div class="left"><i class="fas fa-sliders-h"></i> <span id="lbl-clipQuality"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipQuality">
-                          <option value="low"></option>
-                          <option value="medium" selected></option>
-                          <option value="high"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1" data-windows-only>
-                      <div class="left"><i class="fas fa-volume-up"></i> <span id="lbl-clipAudio"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipAudio">
-                          <option value="game" selected></option>
-                          <option value="all"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1" data-windows-only>
-                      <div class="left"><i class="fas fa-microphone"></i> <span id="lbl-clipMic"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipMic">
-                          <option value="false" selected></option>
-                          <option value="true"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1" data-windows-only>
-                      <div class="left"><i class="fas fa-crop-alt"></i> <span id="lbl-clipCapture"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipCapture">
-                          <option value="game" selected></option>
-                          <option value="screen"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <li class="hasHelper" data-advanced="1">
-                      <div class="left"><i class="fas fa-clone"></i> <span id="lbl-clipCombine"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipCombine">
-                          <option value="join" selected></option>
-                          <option value="separate"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"></div>
-                    </li>
-
-                    <!-- Linux only (removed elsewhere by settings.js): which program records. -->
-                    <li class="hasHelper" id="clip-engine-row">
-                      <div class="left"><i class="fas fa-microchip"></i> <span id="lbl-clipEngine"></span></div>
-                      <div class="right">
-                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_clipEngine">
-                          <option value="gpu" selected>gpu-screen-recorder</option>
-                          <option value="software"></option>
-                        </select>
-                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
-                      </div>
-                      <div class="help"><span id="clip-engine-desc"></span> <span id="clip-engine-status"></span></div>
-                    </li>
-
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-hdd"></i> <span id="lbl-clipEstimate"></span></div>
-                      <div class="right"><span id="clip-estimate" class="clip-estimate"></span></div>
-                    </li>
-
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-folder-open"></i> <span id="lbl-clipDir"></span></div>
-                      <div class="right action-right">
-                        <button type="button" id="btn-clip-dir" class="inline-action-btn"><i class="fas fa-folder"></i> <span id="clip-dir-display"></span></button>
-                        <button type="button" id="btn-clip-open" class="inline-action-btn secondary"><i class="fas fa-folder-open"></i> <span id="clip-open-label"></span></button>
-                      </div>
-                      <div class="help" id="clip-dir-help"></div>
-                    </li>
-                  </ul>
-                </div>
-
-                <div class="arrow-list notify-card" data-advanced="1">
-                  <div class="title"><span id="overlay-obs-title"></span></div>
-                  <ul id="options-notify-obs">
-                    <!-- The OBS browser source: the same popup, drawn on a stream. Its own card
-                         rather than under Transport, which Simple mode hides entirely. -->
-                    <li class="hasHelper" id="obs-source-row">
-                      <div class="left"><i class="fas fa-video"></i> <span id="lbl-obsSource"></span></div>
-                      <div class="right action-right obs-source-actions">
-                        <button type="button" id="btn-copy-obs-url" class="inline-action-btn">
-                          <i class="fas fa-copy" aria-hidden="true"></i> <span id="lbl-obsSourceCopy"></span>
-                        </button>
-                        <!-- An ordinary link, so the main window's will-navigate handler opens it in
-                             the real browser; settings.js fills the address from OBS_SOURCE_URL. -->
-                        <a id="btn-preview-obs-url" class="inline-action-btn" target="_blank">
-                          <i class="fas fa-eye" aria-hidden="true"></i> <span id="lbl-obsSourcePreview"></span>
-                        </a>
-                      </div>
-                      <div class="help" id="obs-source-help"></div>
-                    </li>
-                  </ul>
-                </div>
               </div>
 
+            </section>
+
+            <section class="content" data-view="captures">
+              <div class="arrow-list">
+                <div class="title"><span id="souvenir-notify-title"></span></div>
+                <ul id="options-notify-souvenir">
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-camera"></i> <span id="lbl-souvenirScreenshot"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_souvenirScreenshot">
+                        <option value="false" selected></option>
+                        <option value="true"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1" data-windows-only>
+                    <div class="left"><i class="fas fa-sun"></i> <span id="lbl-souvenirHdr"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_souvenirHdr">
+                        <option value="auto" selected></option>
+                        <option value="off"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-folder-open"></i> <span id="lbl-souvenirDir"></span></div>
+                    <div class="right action-right">
+                      <button type="button" id="btn-souvenir-dir" class="inline-action-btn"><i class="fas fa-folder"></i> <span id="souvenir-dir-display"></span></button>
+                      <button type="button" id="btn-souvenir-open" class="inline-action-btn secondary"><i class="fas fa-folder-open"></i> <span id="souvenir-open-label"></span></button>
+                    </div>
+                    <div class="help" id="souvenir-dir-help"></div>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Video souvenir: the seconds around each unlock, in a folder of their own.
+                   Bound by id, like the souvenir list above. -->
+              <div class="arrow-list">
+                <div class="title"><span id="clip-notify-title"></span></div>
+                <ul id="options-notify-clip" class="clip-off">
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-video"></i> <span id="lbl-clip"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clip">
+                        <option value="false" selected></option>
+                        <option value="true"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-stopwatch"></i> <span id="lbl-clipSeconds"></span></div>
+                    <div class="right volume-slider">
+                      <input type="range" id="option_clipSeconds" min="10" max="60" step="1" value="20" />
+                      <span id="clipSeconds-value" class="volume-value">20</span>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-backward"></i> <span id="lbl-clipBefore"></span></div>
+                    <div class="right volume-slider">
+                      <input type="range" id="option_clipBefore" min="0" max="20" step="1" value="10" />
+                      <span id="clipBefore-value" class="volume-value">10</span>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1" data-clip-engine-only="gpu">
+                    <div class="left"><i class="fas fa-film"></i> <span id="lbl-clipCodec"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipCodec">
+                        <option value="h264" selected>H.264 (MP4)</option>
+                        <option value="hevc">HEVC (MP4)</option>
+                        <option value="av1">AV1 (MP4)</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1" data-clip-engine-only="software">
+                    <div class="left"><i class="fas fa-expand"></i> <span id="lbl-clipResolution"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipResolution">
+                        <option value="native"></option>
+                        <option value="2160">2160p</option>
+                        <option value="1440">1440p</option>
+                        <option value="1080" selected>1080p</option>
+                        <option value="720">720p</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1">
+                    <div class="left"><i class="fas fa-tachometer-alt"></i> <span id="lbl-clipFps"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipFps">
+                        <option value="30" selected>30 FPS</option>
+                        <option value="60">60 FPS</option>
+                        <option value="unlocked"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1">
+                    <div class="left"><i class="fas fa-sliders-h"></i> <span id="lbl-clipQuality"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipQuality">
+                        <option value="low"></option>
+                        <option value="medium" selected></option>
+                        <option value="high"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1" data-windows-only>
+                    <div class="left"><i class="fas fa-volume-up"></i> <span id="lbl-clipAudio"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipAudio">
+                        <option value="game" selected></option>
+                        <option value="all"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1" data-windows-only>
+                    <div class="left"><i class="fas fa-microphone"></i> <span id="lbl-clipMic"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipMic">
+                        <option value="false" selected></option>
+                        <option value="true"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1" data-windows-only>
+                    <div class="left"><i class="fas fa-crop-alt"></i> <span id="lbl-clipCapture"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipCapture">
+                        <option value="game" selected></option>
+                        <option value="screen"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper" data-advanced="1">
+                    <div class="left"><i class="fas fa-clone"></i> <span id="lbl-clipCombine"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipCombine">
+                        <option value="join" selected></option>
+                        <option value="separate"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <!-- Linux only (removed elsewhere by settings.js): which program records. -->
+                  <li class="hasHelper" id="clip-engine-row">
+                    <div class="left"><i class="fas fa-microchip"></i> <span id="lbl-clipEngine"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_clipEngine">
+                        <option value="gpu" selected>gpu-screen-recorder</option>
+                        <option value="software"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"><span id="clip-engine-desc"></span> <span id="clip-engine-status"></span></div>
+                  </li>
+
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-hdd"></i> <span id="lbl-clipEstimate"></span></div>
+                    <div class="right"><span id="clip-estimate" class="clip-estimate"></span></div>
+                  </li>
+
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-folder-open"></i> <span id="lbl-clipDir"></span></div>
+                    <div class="right action-right">
+                      <button type="button" id="btn-clip-dir" class="inline-action-btn"><i class="fas fa-folder"></i> <span id="clip-dir-display"></span></button>
+                      <button type="button" id="btn-clip-open" class="inline-action-btn secondary"><i class="fas fa-folder-open"></i> <span id="clip-open-label"></span></button>
+                    </div>
+                    <div class="help" id="clip-dir-help"></div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="arrow-list notify-card" data-advanced="1">
+                <div class="title"><span id="overlay-obs-title"></span></div>
+                <ul id="options-notify-obs">
+                  <!-- The OBS browser source: the same popup, drawn on a stream. Its own card
+                       rather than under Transport, which Simple mode hides entirely. -->
+                  <li class="hasHelper" id="obs-source-row">
+                    <div class="left"><i class="fas fa-video"></i> <span id="lbl-obsSource"></span></div>
+                    <div class="right action-right obs-source-actions">
+                      <button type="button" id="btn-copy-obs-url" class="inline-action-btn">
+                        <i class="fas fa-copy" aria-hidden="true"></i> <span id="lbl-obsSourceCopy"></span>
+                      </button>
+                      <!-- An ordinary link, so the main window's will-navigate handler opens it in
+                           the real browser; settings.js fills the address from OBS_SOURCE_URL. -->
+                      <a id="btn-preview-obs-url" class="inline-action-btn" target="_blank">
+                        <i class="fas fa-eye" aria-hidden="true"></i> <span id="lbl-obsSourcePreview"></span>
+                      </a>
+                    </div>
+                    <div class="help" id="obs-source-help"></div>
+                  </li>
+                </ul>
+              </div>
             </section>
 
             <section class="content" data-view="presets">
 
               <div class="arrow-list">
-                <div class="title"><span data-lang="title">Preset designer</span></div>
+                <div class="title"><span data-lang="title">Notification presets</span></div>
                 <ul id="options-notify-designer">
                   <!-- Shortcuts sit on the heading line, not their own row, so the swatches below
                        read as one uninterrupted row. -->
@@ -4537,7 +4540,7 @@
                    pieces of chrome a tile draws. Its own card in Appearance rather than rows appended
                    to the General list, so no nth-child locale binding moves; every label here is
                    bound by id in app/locale/loader.js. -->
-              <div id="library-tiles" class="arrow-list" data-advanced="1">
+              <div id="library-tiles" class="arrow-list">
                 <div class="title"><i class="fas fa-th"></i> <span id="library-tiles-title">Library tiles</span></div>
                 <ul>
                   <li class="hasHelper">
@@ -4548,7 +4551,7 @@
                     </div>
                     <div class="help" id="library-size-help">Size of the game artwork in the library grid.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-compress-arrows-alt"></i> <span id="library-density-label">Space between tiles</span></div>
                     <div class="right volume-slider">
                       <input type="range" id="option_libraryDensity" min="0" max="150" step="5" value="100" />
@@ -4580,7 +4583,7 @@
                     </div>
                     <div class="help" id="library-progress-help">Show the completion bar on each tile.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-ban"></i> <span id="library-emptyprogress-label">Bar of games without achievements</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -4592,7 +4595,7 @@
                     </div>
                     <div class="help" id="library-emptyprogress-help">For a game Steam lists with no achievements: show "No achievements" in its bar, or leave the bar out.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-tags"></i> <span id="library-source-label">Platform icon</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -4604,7 +4607,7 @@
                     </div>
                     <div class="help" id="library-source-help">Show the small Steam, GOG, Epic or emulator badge on each tile.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-heartbeat"></i> <span id="library-health-label">Game health dot</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -4629,7 +4632,7 @@
                     </div>
                     <div class="help" id="library-playtime-help">How the library writes a long playtime: "2 days, 11 hours", "59 hours, 36 minutes" or "59 hours, 36 minutes, 12 seconds".</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-trophy"></i> <span id="library-achbutton-label">Achievements button</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -4641,7 +4644,7 @@
                     </div>
                     <div class="help" id="library-achbutton-help">Show the trophy button on the artwork. It opens the game straight on its achievements.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-tools"></i> <span id="library-configbutton-label">Game settings button</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -4667,7 +4670,7 @@
                     </div>
                     <div class="help" id="play-button-settings-help">Show the Play button on game tiles. Turn it off if you launch your games from another program. The right-click Launch game entry stays available.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-columns"></i> <span id="library-gamepage-label">Game page</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -4692,7 +4695,7 @@
                     </div>
                     <div class="help" id="library-perfect-help">A game at 100% wears a soft platinum halo in the library. Base game leaves its DLC aside.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-cube"></i> <span id="library-tilt-label">3D hover effect</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -4706,7 +4709,7 @@
                     </div>
                     <div class="help" id="library-tilt-help">The tile under the mouse leans toward the pointer, a little or a lot. The List and Details views stay flat, and it is off when your system asks for less motion.</div>
                   </li>
-                  <li class="hasHelper">
+                  <li class="hasHelper" data-advanced="1">
                     <div class="left"><i class="fas fa-image"></i> <span id="library-ambient-label">Background from the hovered game</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>

@@ -100,7 +100,7 @@
       "general": "Yleiset",
       "notification": "Ilmoitukset",
       "presets": "Ilmoitusten esiasetukset",
-      "souvenir": "Muisto",
+      "souvenir": "Kaappaukset",
       "folder": "Kansiot",
       "source": "Lähteet",
       "advanced": "Lisäasetukset",
@@ -1157,7 +1157,7 @@
             "title": "Aloita pohjasta",
             "open": "Avaa esiasetus"
           },
-          "title": "Esiasetusten suunnittelu",
+          "title": "Ilmoitusten esiasetukset",
           "undo": "Kumoa",
           "update": "Päivitä esiasetus",
           "updated": "Päivitetty ja valittu:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Striimin peittokuva (OBS)",
       "stream": [
-        "Asetukset > Ilmoitukset > OBS-selainlähde (Laaja tila): Esikatselu tarkistaa sen selaimessasi ja Kopioi linkki kopioi osoitteen. Lisää OBS:ssä Selain-lähde ja liitä osoite URL-kenttään.",
+        "Asetukset > Kaappaukset > OBS-selainlähde (Laaja tila): Esikatselu tarkistaa sen selaimessasi ja Kopioi linkki kopioi osoitteen. Lisää OBS:ssä Selain-lähde ja liitä osoite URL-kenttään.",
         "Mikä tahansa leveys ja korkeus käy, kortti skaalautuu täyttämään ruudun. Isompi lähde on terävämpi: anna sille noin kaksinkertainen koko esiasetuksen omaan kokoon nähden (http://127.0.0.1:8082/obs/_config kertoo sen) ja aseta se puolikokoisena.",
         "Lisää ?test=1 URL-osoitteeseen lähdettä sijoittaessasi. Se näyttää esimerkkiavauksen kymmenen sekunnin välein; poista se, kun olet valmis.",
         "Lähde piirtää saman ponnahdusikkunan kuin pelinsisäinen ja pysyy tyhjänä avausten välillä, joten se ei maksa mitään lähettäessäsi.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Kuvakaappaukset ja videoklipit",
       "souvenirs": [
-        "Asetukset > Ilmoitukset > Kuvakaappaus avattaessa tallentaa kuvan hetken ponnahdusikkunan jälkeen, ilmoitus mukana, yhteen alikansioon pelikohtaisesti. Avaa kansio vie sinut sinne.",
+        "Asetukset > Kaappaukset > Kuvakaappaus avattaessa tallentaa kuvan hetken ponnahdusikkunan jälkeen, ilmoitus mukana, yhteen alikansioon pelikohtaisesti. Avaa kansio vie sinut sinne.",
         "HDR-kuvakaappaukset (Automaattinen) korjaa värit, kun Windowsin HDR on päällä. Muistot kaappaavat näytön, jolla peli on.",
-        "Videoklippi avattaessa (pois, kunnes otat sen käyttöön, alempana kohdassa Asetukset > Ilmoitukset) pitää pelin viimeiset sekunnit muistissa ja tallentaa MP4:n jokaisen avauksen ympäriltä. Mitään ei kirjoiteta, ennen kuin saavutus avataan.",
+        "Videoklippi avattaessa (pois, kunnes otat sen käyttöön, alempana kohdassa Asetukset > Kaappaukset) pitää pelin viimeiset sekunnit muistissa ja tallentaa MP4:n jokaisen avauksen ympäriltä. Mitään ei kirjoiteta, ennen kuin saavutus avataan.",
         "Klipin pituus (10-30 sekuntia), Muoto (H.264, HEVC tai AV1), Tarkkuus, Kuvataajuus, Laatu ja Ääni (Vain peli tai Koko tietokone) ovat kaikki muutettavissa. H.264 toistuu kaikkialla.",
         "Näytönohjaimen oma enkooderi tekee työn, ja prosessorista kuluu selvästi alle 1 %. Ilman laitteisto-H.264-enkooderia Windowsin ohjelmistoenkooderi ottaa vastuun enintään 1080p-tarkkuudella ja 30 FPS:llä. Hyvin vanha peli yksinomaisessa koko näytön tilassa voi tallentaa mustia kuvia."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Pokaalitila",
     "trophyCopy": "Arvioi saavutukset kullalla, hopealla tai pronssilla harvinaisuuden mukaan tai oikean PlayStation-pokaalin mukaan, kun peli on julkaistu myös siellä. Ota käyttöön Asetuksissa.",
     "clipsTitle": "Videoklippi",
-    "clipsCopy": "Tallenna lyhyt klippi jokaisen avautumisen ympäriltä. Ota käyttöön Asetuksissa kohdassa Ilmoitukset.",
+    "clipsCopy": "Tallenna lyhyt klippi jokaisen avautumisen ympäriltä. Ota käyttöön Asetuksissa kohdassa Kaappaukset.",
     "statsTitle": "Kirjaston tilastot",
     "statsCopy": "Profiilisi alla “Näytä tarkka erittely” näyttää suorituksesi, peliaikasi ja edistymisesi alustoittain.",
     "healthTitle": "Pelin kunto",

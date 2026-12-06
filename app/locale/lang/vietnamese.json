@@ -100,7 +100,7 @@
       "general": "Chung",
       "notification": "Thông báo",
       "presets": "Mẫu thông báo",
-      "souvenir": "Kỷ niệm",
+      "souvenir": "Chụp và quay",
       "folder": "Thư mục",
       "source": "Nguồn",
       "advanced": "Nâng cao",
@@ -1157,7 +1157,7 @@
             "title": "Bắt đầu từ",
             "open": "Mở một mẫu"
           },
-          "title": "Trình thiết kế mẫu",
+          "title": "Mẫu thông báo",
           "undo": "Hoàn tác",
           "update": "Cập nhật mẫu",
           "updated": "Đã cập nhật và chọn:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Lớp phủ khi phát trực tiếp (OBS)",
       "stream": [
-        "Cài đặt > Thông báo > Nguồn trình duyệt OBS (chế độ Nâng cao): Xem thử kiểm tra nó trong trình duyệt của bạn và Chép liên kết sao chép địa chỉ. Trong OBS, thêm một nguồn Trình duyệt và dán nó làm URL.",
+        "Cài đặt > Chụp và quay > Nguồn trình duyệt OBS (chế độ Nâng cao): Xem thử kiểm tra nó trong trình duyệt của bạn và Chép liên kết sao chép địa chỉ. Trong OBS, thêm một nguồn Trình duyệt và dán nó làm URL.",
         "Chiều rộng và chiều cao nào cũng được, thẻ sẽ co giãn để lấp đầy khung. Nguồn lớn hơn thì nét hơn: hãy đặt nó khoảng gấp đôi kích thước của chính mẫu (http://127.0.0.1:8082/obs/_config cho biết kích thước này) và đặt ở nửa kích thước.",
         "Thêm ?test=1 vào URL khi bạn đặt nguồn. Nó hiện một lượt mở khóa mẫu mỗi mười giây; hãy xóa đi khi xong.",
         "Nguồn vẽ cùng cửa sổ bật lên như trong trò chơi, và để trống giữa các lượt mở khóa nên không tốn gì khi bạn phát trực tiếp.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Ảnh chụp màn hình và đoạn video",
       "souvenirs": [
-        "Cài đặt > Thông báo > Chụp màn hình khi mở khóa lưu một ảnh ngay sau cửa sổ bật lên, có cả thông báo, vào một thư mục con cho mỗi trò chơi. Mở thư mục đưa bạn đến đó.",
+        "Cài đặt > Chụp và quay > Chụp màn hình khi mở khóa lưu một ảnh ngay sau cửa sổ bật lên, có cả thông báo, vào một thư mục con cho mỗi trò chơi. Mở thư mục đưa bạn đến đó.",
         "Ảnh chụp HDR (Tự động) chỉnh màu khi HDR của Windows đang bật. Ảnh kỷ niệm chụp màn hình mà trò chơi đang chạy.",
-        "Đoạn video khi mở khóa (tắt cho đến khi bạn bật, nằm phía dưới trong Cài đặt > Thông báo) giữ vài giây cuối của lúc chơi trong bộ nhớ và lưu một tệp MP4 quanh mỗi lượt mở khóa. Không có gì được ghi cho đến khi một thành tựu được mở khóa.",
+        "Đoạn video khi mở khóa (tắt cho đến khi bạn bật, nằm phía dưới trong Cài đặt > Chụp và quay) giữ vài giây cuối của lúc chơi trong bộ nhớ và lưu một tệp MP4 quanh mỗi lượt mở khóa. Không có gì được ghi cho đến khi một thành tựu được mở khóa.",
         "Độ dài đoạn video (10 đến 30 giây), Định dạng (H.264, HEVC hoặc AV1), Độ phân giải, Tốc độ khung hình, Chất lượng và Âm thanh (Chỉ trò chơi hoặc Cả PC) đều có thể thay đổi. H.264 phát được ở mọi nơi.",
         "Bộ mã hóa của chính card đồ họa làm việc này, dùng ít hơn nhiều so với 1% bộ xử lý. Nếu không có bộ mã hóa H.264 phần cứng, bộ mã hóa phần mềm của Windows sẽ đảm nhận, tối đa 1080p và 30 FPS. Một trò chơi rất cũ ở chế độ toàn màn hình độc quyền có thể ghi ra khung hình đen."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Chế độ cúp",
     "trophyCopy": "Xếp hạng thành tựu vàng, bạc hoặc đồng theo độ hiếm, hoặc theo cúp PlayStation thật khi trò chơi cũng phát hành ở đó. Bật trong Cài đặt.",
     "clipsTitle": "Đoạn video",
-    "clipsCopy": "Giữ một đoạn ngắn quanh mỗi lần mở khóa. Bật trong Cài đặt, mục Thông báo.",
+    "clipsCopy": "Giữ một đoạn ngắn quanh mỗi lần mở khóa. Bật trong Cài đặt, mục Chụp và quay.",
     "statsTitle": "Thống kê thư viện",
     "statsCopy": "Bên dưới hồ sơ của bạn, “Xem chi tiết đầy đủ” hiển thị mức hoàn thành, thời gian chơi và tiến độ theo từng nền tảng.",
     "healthTitle": "Tình trạng trò chơi",

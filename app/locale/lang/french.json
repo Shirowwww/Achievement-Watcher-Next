@@ -100,7 +100,7 @@
       "general": "Général",
       "notification": "Notification",
       "presets": "Presets de notification",
-      "souvenir": "Souvenir",
+      "souvenir": "Captures",
       "folder": "Dossiers",
       "source": "Sources",
       "advanced": "Avancé",
@@ -1157,7 +1157,7 @@
             "title": "Partir de",
             "open": "Ouvrir un preset"
           },
-          "title": "Concepteur de preset",
+          "title": "Presets de notification",
           "undo": "Annuler",
           "update": "Mettre à jour le preset",
           "updated": "Mis à jour et sélectionné :",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Overlay de stream (OBS)",
       "stream": [
-        "Paramètres > Notification > Source navigateur OBS (mode Avancé) : Aperçu la teste dans ton navigateur et Copier le lien copie l’adresse. Dans OBS, ajoute une source Navigateur et colle l’adresse comme URL.",
+        "Paramètres > Captures > Source navigateur OBS (mode Avancé) : Aperçu la teste dans ton navigateur et Copier le lien copie l’adresse. Dans OBS, ajoute une source Navigateur et colle l’adresse comme URL.",
         "Toutes les largeurs et hauteurs conviennent, la carte s’adapte à la zone. Plus la source est grande, plus l’image est nette : donne-lui environ le double de la taille propre du préréglage (http://127.0.0.1:8082/obs/_config l’indique) et place-la à moitié de sa taille.",
         "Ajoute ?test=1 à l’URL pendant que tu places la source. Elle affiche un déblocage d’exemple toutes les dix secondes ; retire-le une fois terminé.",
         "La source affiche la même fenêtre de notification que celle en jeu, et reste vide entre les déblocages : elle ne coûte donc rien pendant le stream.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Captures et clips vidéo",
       "souvenirs": [
-        "Paramètres > Notification > Capture au déblocage enregistre une image un instant après le popup, notification comprise, dans un sous-dossier par jeu. Ouvrir le dossier t’y emmène.",
+        "Paramètres > Captures > Capture au déblocage enregistre une image un instant après le popup, notification comprise, dans un sous-dossier par jeu. Ouvrir le dossier t’y emmène.",
         "Captures HDR (Automatique) corrige les couleurs quand le HDR de Windows est actif. Les souvenirs capturent l’écran sur lequel tourne le jeu.",
-        "Clip vidéo au déblocage (désactivé tant que tu ne l’actives pas, plus bas dans Paramètres > Notification) garde en mémoire les dernières secondes de jeu et enregistre un MP4 autour de chaque déblocage. Rien n’est écrit tant qu’un succès n’est pas débloqué.",
+        "Clip vidéo au déblocage (désactivé tant que tu ne l’actives pas, plus bas dans Paramètres > Captures) garde en mémoire les dernières secondes de jeu et enregistre un MP4 autour de chaque déblocage. Rien n’est écrit tant qu’un succès n’est pas débloqué.",
         "Durée du clip (10 à 30 secondes), Format (H.264, HEVC ou AV1), Résolution, Images par seconde, Qualité et Son (Jeu seulement ou Tout le PC) se règlent tous. Le H.264 se lit partout.",
         "L’encodeur de la carte graphique fait le travail, avec bien moins de 1 % du processeur. Sans encodeur H.264 matériel, l’encodeur logiciel de Windows prend le relais en 1080p et 30 images par seconde au plus. Un très vieux jeu en plein écran exclusif peut donner des images noires."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Mode trophées",
     "trophyCopy": "Classe les succès en or, argent ou bronze selon leur rareté, ou selon leur vrai trophée PlayStation quand le jeu y est aussi sorti. Active-le dans Paramètres.",
     "clipsTitle": "Clips vidéo",
-    "clipsCopy": "Garde un court clip autour de chaque déblocage. Active-le dans Paramètres, sous Notifications.",
+    "clipsCopy": "Garde un court clip autour de chaque déblocage. Active-le dans Paramètres, sous Captures.",
     "statsTitle": "Statistiques",
     "statsCopy": "Sous ton profil, « Voir le détail » montre ta complétion, ton temps de jeu et ta progression par plateforme.",
     "healthTitle": "État du jeu",

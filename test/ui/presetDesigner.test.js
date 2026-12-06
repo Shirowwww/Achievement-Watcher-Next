@@ -54,7 +54,9 @@ test('the designer has a tab of its own, listed under Notification', () => {
   // The side menu gets a label of its own: the card title is twice as long as anything else there.
   assert.match(loader, /\$\("#settingNav li\[data-view='presets'\] span"\)\.text\(clear\(template\.settings\.sideMenu\.presets\)\)/);
   for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
-    const label = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')).settings.sideMenu.presets;
+    const localeSettings = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')).settings;
+    const label = localeSettings.sideMenu.presets;
+    assert.equal(localeSettings.notification.option.designer.title, label, file + ': the card and the tab carry one name');
     assert.ok(String(label || '').trim(), file + ': the tab has no side-menu label');
     assert.ok(label.length <= 26, file + ': the side-menu label is too long for the nav column');
   }

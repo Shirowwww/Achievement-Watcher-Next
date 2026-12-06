@@ -100,7 +100,7 @@
       "general": "Allmänt",
       "notification": "Aviseringar",
       "presets": "Aviseringsförinställningar",
-      "souvenir": "Souvenir",
+      "souvenir": "Inspelningar",
       "folder": "Mappar",
       "source": "Källor",
       "advanced": "Avancerat",
@@ -1157,7 +1157,7 @@
             "title": "Utgå från",
             "open": "Öppna en förinställning"
           },
-          "title": "Formgivare för förinställningar",
+          "title": "Aviseringsförinställningar",
           "undo": "Ångra",
           "update": "Uppdatera förinställningen",
           "updated": "Uppdaterad och vald:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Streamoverlay (OBS)",
       "stream": [
-        "Inställningar > Aviseringar > OBS-webbläsarkälla (Avancerat läge): Förhandsvisa kontrollerar den i din webbläsare och Kopiera länk kopierar adressen. Lägg till en webbläsarkälla i OBS och klistra in den som URL.",
+        "Inställningar > Inspelningar > OBS-webbläsarkälla (Avancerat läge): Förhandsvisa kontrollerar den i din webbläsare och Kopiera länk kopierar adressen. Lägg till en webbläsarkälla i OBS och klistra in den som URL.",
         "Valfri bredd och höjd fungerar, kortet skalas så att det fyller rutan. En större källa är skarpare: ge den ungefär dubbla förinställningens egen storlek (http://127.0.0.1:8082/obs/_config anger den) och placera den i halv storlek.",
         "Lägg till ?test=1 i URL:en medan du placerar källan. Den visar en exempelupplåsning var tionde sekund; ta bort den när du är klar.",
         "Källan ritar samma popup-fönster som det i spelet och förblir tom mellan upplåsningar, så den kostar ingenting medan du streamar.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Skärmbilder och videoklipp",
       "souvenirs": [
-        "Inställningar > Aviseringar > Skärmbild vid upplåsning sparar en bild en stund efter popup-fönstret, med aviseringen med, i en undermapp per spel. Öppna mappen tar dig dit.",
+        "Inställningar > Inspelningar > Skärmbild vid upplåsning sparar en bild en stund efter popup-fönstret, med aviseringen med, i en undermapp per spel. Öppna mappen tar dig dit.",
         "HDR-skärmbilder (Automatiskt) korrigerar färgerna när Windows HDR är på. Minnena fångar skärmen som spelet körs på.",
-        "Videoklipp vid upplåsning (av tills du aktiverar det, längre ned under Inställningar > Aviseringar) håller de sista sekunderna av spelandet i minnet och sparar en MP4 kring varje upplåsning. Inget skrivs förrän en prestation låses upp.",
+        "Videoklipp vid upplåsning (av tills du aktiverar det, längre ned under Inställningar > Inspelningar) håller de sista sekunderna av spelandet i minnet och sparar en MP4 kring varje upplåsning. Inget skrivs förrän en prestation låses upp.",
         "Klippets längd (10 till 30 sekunder), Format (H.264, HEVC eller AV1), Upplösning, Bildfrekvens, Kvalitet och Ljud (Endast spelet eller Hela datorn) kan alla ändras. H.264 spelas upp överallt.",
         "Grafikkortets egen kodare gör jobbet och använder långt under 1 % av processorn. Utan en H.264-kodare i hårdvara tar Windows programvarukodare över, med högst 1080p och 30 FPS. Ett mycket gammalt spel i exklusivt helskärmsläge kan spela in svarta bilder."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Trofeläge",
     "trophyCopy": "Betygsätt prestationer med guld, silver eller brons efter hur sällsynta de är, eller efter deras riktiga PlayStation-trofé när spelet också har släppts där. Slå på det i Inställningar.",
     "clipsTitle": "Videoklipp",
-    "clipsCopy": "Spara ett kort klipp runt varje upplåsning. Slå på det i Inställningar under Aviseringar.",
+    "clipsCopy": "Spara ett kort klipp runt varje upplåsning. Slå på det i Inställningar under Inspelningar.",
     "statsTitle": "Biblioteksstatistik",
     "statsCopy": "Under din profil visar ”Se den detaljerade uppdelningen” ditt slutförande, din speltid och dina framsteg per plattform.",
     "healthTitle": "Spelets hälsa",

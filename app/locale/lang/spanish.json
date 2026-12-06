@@ -100,7 +100,7 @@
       "general": "General",
       "notification": "Notificación",
       "presets": "Presets de notificación",
-      "souvenir": "Recuerdo",
+      "souvenir": "Capturas",
       "folder": "Carpetas",
       "source": "Fuente",
       "advanced": "Avanzado",
@@ -1157,7 +1157,7 @@
             "title": "Partir de",
             "open": "Abrir un preset"
           },
-          "title": "Diseñador de presets",
+          "title": "Presets de notificación",
           "undo": "Deshacer",
           "update": "Actualizar preajuste",
           "updated": "Actualizado y seleccionado:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Overlay para stream (OBS)",
       "stream": [
-        "Ajustes > Notificación > Fuente de navegador de OBS (modo Avanzado): Vista previa la comprueba en tu navegador y Copiar enlace copia la dirección. En OBS, añade una fuente Navegador y pégala como URL.",
+        "Ajustes > Capturas > Fuente de navegador de OBS (modo Avanzado): Vista previa la comprueba en tu navegador y Copiar enlace copia la dirección. En OBS, añade una fuente Navegador y pégala como URL.",
         "Sirve cualquier ancho y alto, la tarjeta se escala para llenar el cuadro. Una fuente más grande se ve más nítida: dale aproximadamente el doble del tamaño del propio preajuste (http://127.0.0.1:8082/obs/_config lo indica) y colócala a la mitad de tamaño.",
         "Añade ?test=1 a la URL mientras colocas la fuente. Muestra un desbloqueo de ejemplo cada diez segundos; quítalo cuando termines.",
         "La fuente dibuja la misma ventana que la del juego y se queda vacía entre desbloqueos, así que no cuesta nada mientras retransmites.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Capturas de pantalla y videoclips",
       "souvenirs": [
-        "Ajustes > Notificación > Captura al desbloquear guarda una imagen un instante después de la ventana, con la notificación incluida, en una subcarpeta por juego. Abrir carpeta te lleva allí.",
+        "Ajustes > Capturas > Captura al desbloquear guarda una imagen un instante después de la ventana, con la notificación incluida, en una subcarpeta por juego. Abrir carpeta te lleva allí.",
         "Capturas HDR (Automático) corrige los colores cuando el HDR de Windows está activado. Los recuerdos capturan el monitor en el que se ejecuta el juego.",
-        "Videoclip al desbloquear (desactivado hasta que lo actives, más abajo en Ajustes > Notificación) guarda en memoria los últimos segundos de juego y graba un MP4 alrededor de cada desbloqueo. No se escribe nada hasta que se desbloquea un logro.",
+        "Videoclip al desbloquear (desactivado hasta que lo actives, más abajo en Ajustes > Capturas) guarda en memoria los últimos segundos de juego y graba un MP4 alrededor de cada desbloqueo. No se escribe nada hasta que se desbloquea un logro.",
         "Duración del clip (de 10 a 30 segundos), Formato (H.264, HEVC o AV1), Resolución, Fotogramas por segundo, Calidad y Sonido (Solo el juego o Todo el PC) se pueden cambiar. H.264 se reproduce en todas partes.",
         "El codificador de la propia tarjeta gráfica hace el trabajo, con mucho menos del 1% del procesador. Sin un codificador H.264 por hardware, toma el relevo el codificador por software de Windows, a 1080p y 30 FPS como máximo. Un juego muy antiguo en pantalla completa exclusiva puede grabar fotogramas negros."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Modo trofeos",
     "trophyCopy": "Clasifica los logros en oro, plata o bronce según su rareza, o según su trofeo real de PlayStation cuando el juego también salió allí. Actívalo en Ajustes.",
     "clipsTitle": "Videoclips",
-    "clipsCopy": "Guarda un clip corto alrededor de cada desbloqueo. Actívalo en Ajustes, en Notificaciones.",
+    "clipsCopy": "Guarda un clip corto alrededor de cada desbloqueo. Actívalo en Ajustes, en Capturas.",
     "statsTitle": "Estadísticas de la biblioteca",
     "statsCopy": "Debajo de tu perfil, «Ver el desglose completo» muestra tu progreso de completado, el tiempo de juego y el avance por plataforma.",
     "healthTitle": "Estado del juego",

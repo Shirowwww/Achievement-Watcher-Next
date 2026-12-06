@@ -168,6 +168,13 @@ test('a profile from before the Accounts tab gets its account cards and library 
   assert.equal(sectionRules.resolveCollapsed(['steam-connect'], result.version).keys.has('steam-connect'), true);
 });
 
+test('a profile from before the Captures tab gets its screenshot and clip cards opened once', () => {
+  const result = sectionRules.resolveCollapsed(['options-notify-souvenir', 'options-notify-clip', 'help-quick-list'], 4);
+  assert.deepEqual([...result.keys], ['help-quick-list']);
+  assert.equal(result.changed, true);
+  assert.ok(!sectionRules.DEFAULT_COLLAPSED.includes('options-notify-souvenir'), 'a new profile opens them too');
+});
+
 test('sections other screens jump to are never folded by default', () => {
   // app.js scrolls to #force-achievement-recheck and opens the Folders tab on an empty library.
   const keyByCard = new Map(allSections().map((entry) => [entry.card, keyOf(entry)]));

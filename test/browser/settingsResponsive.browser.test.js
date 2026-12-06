@@ -37,6 +37,7 @@ function layoutHarness(locale) {
     settings.general.controller.title,
     settings.sideMenu.notification,
     settings.sideMenu.presets,
+    settings.sideMenu.souvenir,
     settings.sideMenu.source,
     settings.sideMenu.folder,
     settings.emulator.groupNav,

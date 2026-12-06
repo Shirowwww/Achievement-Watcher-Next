@@ -100,7 +100,7 @@
       "general": "Geral",
       "notification": "Notificação",
       "presets": "Presets de notificação",
-      "souvenir": "Recordação",
+      "souvenir": "Capturas",
       "folder": "Pastas",
       "source": "Fonte",
       "advanced": "Avançado",
@@ -1157,7 +1157,7 @@
             "title": "Começar por",
             "open": "Abrir uma predefinição"
           },
-          "title": "Editor de predefinições",
+          "title": "Presets de notificação",
           "undo": "Anular",
           "update": "Atualizar predefinição",
           "updated": "Atualizada e selecionada:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Overlay de transmissão (OBS)",
       "stream": [
-        "Definições > Notificação > Fonte de navegador do OBS (modo Avançado): Pré-visualizar verifica-a no navegador e Copiar ligação copia o endereço. No OBS, adicione uma fonte Navegador e cole-o como URL.",
+        "Definições > Capturas > Fonte de navegador do OBS (modo Avançado): Pré-visualizar verifica-a no navegador e Copiar ligação copia o endereço. No OBS, adicione uma fonte Navegador e cole-o como URL.",
         "Qualquer largura e altura servem, o cartão ajusta-se para preencher a caixa. Uma fonte maior fica mais nítida: dê-lhe cerca do dobro do tamanho da própria predefinição (http://127.0.0.1:8082/obs/_config indica-o) e coloque-a a metade do tamanho.",
         "Acrescente ?test=1 ao URL enquanto posiciona a fonte. Mostra um desbloqueio de exemplo a cada dez segundos; remova-o quando terminar.",
         "A fonte desenha o mesmo pop-up que o do jogo e fica vazia entre desbloqueios, por isso não custa nada enquanto transmite.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Capturas de ecrã e videoclipes",
       "souvenirs": [
-        "Definições > Notificação > Captura ao desbloquear guarda uma imagem um instante depois do pop-up, com a notificação incluída, numa subpasta por jogo. Abrir pasta leva-o até lá.",
+        "Definições > Capturas > Captura ao desbloquear guarda uma imagem um instante depois do pop-up, com a notificação incluída, numa subpasta por jogo. Abrir pasta leva-o até lá.",
         "Capturas HDR (Automático) corrige as cores quando o HDR do Windows está ligado. As recordações capturam o monitor em que o jogo está a correr.",
-        "Videoclipe ao desbloquear (desligado até o ativar, mais abaixo em Definições > Notificação) guarda em memória os últimos segundos de jogo e grava um MP4 em torno de cada desbloqueio. Nada é escrito até uma proeza ser desbloqueada.",
+        "Videoclipe ao desbloquear (desligado até o ativar, mais abaixo em Definições > Capturas) guarda em memória os últimos segundos de jogo e grava um MP4 em torno de cada desbloqueio. Nada é escrito até uma proeza ser desbloqueada.",
         "Duração do clipe (10 a 30 segundos), Formato (H.264, HEVC ou AV1), Resolução, Taxa de fotogramas, Qualidade e Som (Só o jogo ou Todo o PC) podem ser alterados. O H.264 reproduz-se em todo o lado.",
         "O codificador da própria placa gráfica faz o trabalho, com bastante menos de 1% do processador. Sem um codificador H.264 por hardware, o codificador por software do Windows assume, com 1080p e 30 FPS no máximo. Um jogo muito antigo em ecrã inteiro exclusivo pode gravar fotogramas pretos."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Modo troféus",
     "trophyCopy": "Classifique as proezas em ouro, prata ou bronze consoante a raridade, ou consoante o troféu real da PlayStation quando o jogo também saiu lá. Ative em Definições.",
     "clipsTitle": "Videoclipes",
-    "clipsCopy": "Guarde um clipe curto à volta de cada desbloqueio. Ative em Definições, em Notificações.",
+    "clipsCopy": "Guarde um clipe curto à volta de cada desbloqueio. Ative em Definições, em Capturas.",
     "statsTitle": "Estatísticas da biblioteca",
     "statsCopy": "Por baixo do seu perfil, «Ver o detalhe completo» mostra a conclusão, o tempo de jogo e o progresso por plataforma.",
     "healthTitle": "Estado do jogo",

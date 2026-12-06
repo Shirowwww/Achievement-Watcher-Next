@@ -100,7 +100,7 @@
       "general": "Algemeen",
       "notification": "Meldingen",
       "presets": "Meldingspresets",
-      "souvenir": "Souvenir",
+      "souvenir": "Opnames",
       "folder": "Mappen",
       "source": "Bronnen",
       "advanced": "Geavanceerd",
@@ -1157,7 +1157,7 @@
             "title": "Beginnen met",
             "open": "Een preset openen"
           },
-          "title": "Presetontwerper",
+          "title": "Meldingspresets",
           "undo": "Ongedaan maken",
           "update": "Preset bijwerken",
           "updated": "Bijgewerkt en gekozen:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Streamoverlay (OBS)",
       "stream": [
-        "Instellingen > Meldingen > OBS-browserbron (modus Geavanceerd): Voorbeeld controleert hem in je browser en Link kopiëren kopieert het adres. Voeg in OBS een Browserbron toe en plak het als URL.",
+        "Instellingen > Opnames > OBS-browserbron (modus Geavanceerd): Voorbeeld controleert hem in je browser en Link kopiëren kopieert het adres. Voeg in OBS een Browserbron toe en plak het als URL.",
         "Elke breedte en hoogte werkt, de kaart schaalt mee om het vak te vullen. Een grotere bron is scherper: geef hem ongeveer tweemaal de eigen grootte van de preset (http://127.0.0.1:8082/obs/_config meldt die) en plaats hem op halve grootte.",
         "Voeg ?test=1 toe aan de URL terwijl je de bron plaatst. Hij toont elke tien seconden een voorbeeldontgrendeling; haal het weg als je klaar bent.",
         "De bron tekent dezelfde pop-up als die in de game en blijft leeg tussen ontgrendelingen, dus hij kost niets terwijl je streamt.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Screenshots en videoclips",
       "souvenirs": [
-        "Instellingen > Meldingen > Screenshot bij ontgrendeling bewaart kort na de pop-up een beeld, melding inbegrepen, in een submap per game. Map openen brengt je er direct heen.",
+        "Instellingen > Opnames > Screenshot bij ontgrendeling bewaart kort na de pop-up een beeld, melding inbegrepen, in een submap per game. Map openen brengt je er direct heen.",
         "HDR-screenshots (Automatisch) corrigeert de kleuren als Windows HDR aan staat. De opnamen leggen de monitor vast waarop de game draait.",
-        "Videoclip bij ontgrendelen (uit totdat je het inschakelt, verderop bij Instellingen > Meldingen) houdt de laatste seconden van het spel in het geheugen en bewaart rond elke ontgrendeling een MP4. Er wordt niets geschreven totdat een prestatie wordt ontgrendeld.",
+        "Videoclip bij ontgrendelen (uit totdat je het inschakelt, verderop bij Instellingen > Opnames) houdt de laatste seconden van het spel in het geheugen en bewaart rond elke ontgrendeling een MP4. Er wordt niets geschreven totdat een prestatie wordt ontgrendeld.",
         "Cliplengte (10 tot 30 seconden), Formaat (H.264, HEVC of AV1), Resolutie, Framerate, Kwaliteit en Geluid (Alleen game of Hele pc) kun je allemaal wijzigen. H.264 speelt overal af.",
         "De encoder van de videokaart zelf doet het werk, met ruim onder 1% van de processor. Zonder hardware-H.264-encoder neemt de software-encoder van Windows het over, met hooguit 1080p en 30 FPS. Een zeer oude game in exclusief volledig scherm kan zwarte beelden opnemen."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Trofeeënmodus",
     "trophyCopy": "Geef prestaties goud, zilver of brons naar zeldzaamheid, of naar hun echte PlayStation-trofee als de game daar ook is uitgekomen. Schakel het in via Instellingen.",
     "clipsTitle": "Videoclips",
-    "clipsCopy": "Bewaar een korte clip rond elke ontgrendeling. Schakel het in via Instellingen onder Meldingen.",
+    "clipsCopy": "Bewaar een korte clip rond elke ontgrendeling. Schakel het in via Instellingen onder Opnames.",
     "statsTitle": "Bibliotheekstatistieken",
     "statsCopy": "Onder je profiel toont “Bekijk het gedetailleerde overzicht” je voltooiing, speeltijd en voortgang per platform.",
     "healthTitle": "Gamestatus",

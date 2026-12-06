@@ -100,7 +100,7 @@
       "general": "Umum",
       "notification": "Notifikasi",
       "presets": "Preset notifikasi",
-      "souvenir": "Suvenir",
+      "souvenir": "Tangkapan",
       "folder": "Folder",
       "source": "Sumber",
       "advanced": "Lanjutan",
@@ -1157,7 +1157,7 @@
             "title": "Mulai dari",
             "open": "Buka preset"
           },
-          "title": "Perancang preset",
+          "title": "Preset notifikasi",
           "undo": "Urungkan",
           "update": "Perbarui preset",
           "updated": "Diperbarui & dipilih:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Overlay stream (OBS)",
       "stream": [
-        "Pengaturan > Notifikasi > Sumber browser OBS (mode Lanjutan): Pratinjau memeriksanya di browser Anda dan Salin tautan menyalin alamatnya. Di OBS, tambahkan sumber Browser dan tempelkan sebagai URL.",
+        "Pengaturan > Tangkapan > Sumber browser OBS (mode Lanjutan): Pratinjau memeriksanya di browser Anda dan Salin tautan menyalin alamatnya. Di OBS, tambahkan sumber Browser dan tempelkan sebagai URL.",
         "Lebar dan tinggi berapa pun berfungsi, kartu menyesuaikan skala untuk mengisi kotak. Sumber yang lebih besar lebih tajam: beri ukuran sekitar dua kali ukuran preset itu sendiri (http://127.0.0.1:8082/obs/_config melaporkannya) dan tempatkan pada setengah ukuran.",
         "Tambahkan ?test=1 ke URL saat Anda menempatkan sumber. Ia menampilkan contoh pencapaian setiap sepuluh detik; hapus setelah selesai.",
         "Sumber ini menggambar popup yang sama seperti di dalam game, dan tetap kosong di antara pencapaian, jadi tidak membebani saat Anda streaming.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Tangkapan layar dan klip video",
       "souvenirs": [
-        "Pengaturan > Notifikasi > Tangkapan layar saat terbuka menyimpan gambar sesaat setelah popup, termasuk notifikasinya, dalam satu subfolder per game. Buka folder membawa Anda ke sana.",
+        "Pengaturan > Tangkapan > Tangkapan layar saat terbuka menyimpan gambar sesaat setelah popup, termasuk notifikasinya, dalam satu subfolder per game. Buka folder membawa Anda ke sana.",
         "Tangkapan layar HDR (Otomatis) mengoreksi warna saat HDR Windows aktif. Tangkapan ini merekam monitor tempat game berjalan.",
-        "Klip video saat membuka (nonaktif sampai Anda mengaktifkannya, lebih bawah di Pengaturan > Notifikasi) menyimpan beberapa detik terakhir permainan di memori dan menyimpan MP4 di sekitar setiap pencapaian. Tidak ada yang ditulis sampai sebuah pencapaian terbuka.",
+        "Klip video saat membuka (nonaktif sampai Anda mengaktifkannya, lebih bawah di Pengaturan > Tangkapan) menyimpan beberapa detik terakhir permainan di memori dan menyimpan MP4 di sekitar setiap pencapaian. Tidak ada yang ditulis sampai sebuah pencapaian terbuka.",
         "Panjang klip (10 sampai 30 detik), Format (H.264, HEVC, atau AV1), Resolusi, Kecepatan bingkai, Kualitas, dan Suara (Hanya game atau Seluruh PC) semuanya bisa diubah. H.264 bisa diputar di mana saja.",
         "Encoder bawaan kartu grafis yang mengerjakannya, dengan jauh di bawah 1% prosesor. Tanpa encoder H.264 perangkat keras, encoder perangkat lunak Windows mengambil alih pada 1080p dan 30 FPS paling tinggi. Game yang sangat lama dalam layar penuh eksklusif bisa merekam bingkai hitam."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Mode piala",
     "trophyCopy": "Beri pencapaian peringkat emas, perak, atau perunggu berdasarkan kelangkaannya, atau berdasarkan piala PlayStation aslinya jika game tersebut juga rilis di sana. Aktifkan di Pengaturan.",
     "clipsTitle": "Klip video",
-    "clipsCopy": "Simpan klip singkat di sekitar setiap pembukaan. Aktifkan di Pengaturan, di bagian Notifikasi.",
+    "clipsCopy": "Simpan klip singkat di sekitar setiap pembukaan. Aktifkan di Pengaturan, di bagian Tangkapan.",
     "statsTitle": "Statistik perpustakaan",
     "statsCopy": "Di bawah profil Anda, “Lihat rincian lengkap” menampilkan penyelesaian, waktu bermain, dan progres per platform.",
     "healthTitle": "Kesehatan game",

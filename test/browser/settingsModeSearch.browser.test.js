@@ -54,6 +54,7 @@ test('a search reaches rows inside sections that start folded', async (t) => {
   try {
     const page = await openPanel(browser);
     const sectionRules = require(path.join(appDir, 'util', 'settingsSections.js'));
+    // The souvenir card opens by default in its own tab, so it is folded here as a user would.
     const result = await page.evaluate((folded, sectionSelector) => {
       // The collapse is a class on the section card, found by the same key and selector the panel uses.
       const cardOf = (el) => (el.matches(sectionSelector) ? el : el.closest(sectionSelector));
@@ -61,7 +62,7 @@ test('a search reaches rows inside sections that start folded', async (t) => {
         .map((key) => document.getElementById(key))
         .filter(Boolean)
         .forEach((el) => cardOf(el).classList.add('settings-section', 'is-collapsed'));
-      document.querySelector("#settings section.content[data-view='notification']").classList.add('active');
+      document.querySelector("#settings section.content[data-view='captures']").classList.add('active');
       const souvenirCard = cardOf(document.querySelector('#options-notify-souvenir'));
       const row = document.querySelector('#option_souvenirScreenshot').closest('li');
       const shown = () => row.getClientRects().length > 0;
@@ -69,8 +70,8 @@ test('a search reaches rows inside sections that start folded', async (t) => {
       document.querySelector('#settings').classList.add('searching');
       window.searchRules.filterSections($, 'souvenirScreenshot');
       return { foldedBefore: !before, shownWhileSearching: shown(), souvenirFolded: souvenirCard.classList.contains('is-collapsed') };
-    }, sectionRules.DEFAULT_COLLAPSED, sectionRules.SECTION_SELECTOR);
-    assert.equal(result.souvenirFolded, true, 'the souvenir section starts folded');
+    }, [...sectionRules.DEFAULT_COLLAPSED, 'options-notify-souvenir'], sectionRules.SECTION_SELECTOR);
+    assert.equal(result.souvenirFolded, true, 'the souvenir section is folded');
     assert.equal(result.foldedBefore, true, 'a row in a folded section is hidden');
     assert.equal(result.shownWhileSearching, true, 'the search sees through the fold without opening the section');
   } finally {

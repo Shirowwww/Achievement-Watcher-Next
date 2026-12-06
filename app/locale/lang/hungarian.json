@@ -100,7 +100,7 @@
       "general": "Általános",
       "notification": "Értesítés",
       "presets": "Értesítési előbeállítások",
-      "souvenir": "Emlék",
+      "souvenir": "Felvételek",
       "folder": "Mappák",
       "source": "Forrás",
       "advanced": "Speciális",
@@ -1157,7 +1157,7 @@
             "title": "Kiindulás",
             "open": "Előbeállítás megnyitása"
           },
-          "title": "Előbeállítás-tervező",
+          "title": "Értesítési előbeállítások",
           "undo": "Visszavonás",
           "update": "Előbeállítás frissítése",
           "updated": "Frissítve és kiválasztva:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Közvetítési overlay (OBS)",
       "stream": [
-        "Beállítások > Értesítés > OBS böngészőforrás (Speciális mód): az „Előnézet” a böngészőjében ellenőrzi, a „Hivatkozás másolása” pedig kimásolja a címet. Az OBS-ben adjon hozzá egy Böngésző forrást, és illessze be URL-ként.",
+        "Beállítások > Felvételek > OBS böngészőforrás (Speciális mód): az „Előnézet” a böngészőjében ellenőrzi, a „Hivatkozás másolása” pedig kimásolja a címet. Az OBS-ben adjon hozzá egy Böngésző forrást, és illessze be URL-ként.",
         "Bármilyen szélesség és magasság működik, a kártya méretezéssel kitölti a keretet. Egy nagyobb forrás élesebb: adjon neki nagyjából az előbeállítás saját méretének kétszeresét (a http://127.0.0.1:8082/obs/_config megadja), és fél méretben helyezze el.",
         "Adja hozzá a ?test=1 paramétert az URL-hez, amíg elhelyezi a forrást. Tíz másodpercenként egy minta feloldást mutat; ha végzett, vegye ki.",
         "A forrás ugyanazt a felugró ablakot rajzolja, mint a játékon belüli, és a feloldások között üres marad, így semmibe sem kerül, amíg streamel.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Képernyőképek és videóklipek",
       "souvenirs": [
-        "A Beállítások > Értesítés > Képernyőkép feloldáskor a felugró ablak után egy pillanattal elment egy képet, az értesítéssel együtt, játékonként egy almappába. A „Mappa megnyitása” odavisz.",
+        "A Beállítások > Felvételek > Képernyőkép feloldáskor a felugró ablak után egy pillanattal elment egy képet, az értesítéssel együtt, játékonként egy almappába. A „Mappa megnyitása” odavisz.",
         "A „HDR-képernyőképek” (Automatikus) kijavítja a színeket, ha a Windows HDR be van kapcsolva. Az emlékek azt a monitort rögzítik, amelyen a játék fut.",
-        "A „Videóklip feloldáskor” (ki van kapcsolva, amíg be nem kapcsolja, lejjebb a Beállítások > Értesítés alatt) a memóriában tartja a játék utolsó másodperceit, és minden feloldás körül elment egy MP4-et. Semmi sem íródik ki, amíg egy teljesítmény fel nem oldódik.",
+        "A „Videóklip feloldáskor” (ki van kapcsolva, amíg be nem kapcsolja, lejjebb a Beállítások > Felvételek alatt) a memóriában tartja a játék utolsó másodperceit, és minden feloldás körül elment egy MP4-et. Semmi sem íródik ki, amíg egy teljesítmény fel nem oldódik.",
         "A „Klip hossza” (10-30 másodperc), a „Formátum” (H.264, HEVC vagy AV1), a „Felbontás”, a „Képkockasebesség”, a „Minőség” és a „Hang” (Csak a játék vagy Az egész PC) mind módosítható. A H.264 mindenhol lejátszható.",
         "A munkát a videokártya saját kódolója végzi, a processzor jóval 1%-a alatti terhelésével. Hardveres H.264-kódoló nélkül a Windows szoftveres kódolója veszi át, legfeljebb 1080p és 30 FPS mellett. Egy nagyon régi játék kizárólagos teljes képernyőn fekete képkockákat rögzíthet."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Trófea mód",
     "trophyCopy": "Minősítsd a teljesítményeket arannyal, ezüsttel vagy bronzzal a ritkaságuk szerint, vagy a valódi PlayStation-trófeájuk szerint, ha a játék ott is megjelent. Kapcsold be a Beállításokban.",
     "clipsTitle": "Videóklipek",
-    "clipsCopy": "Őrizz meg egy rövid klipet minden feloldás körül. Kapcsold be a Beállításokban, az Értesítések alatt.",
+    "clipsCopy": "Őrizz meg egy rövid klipet minden feloldás körül. Kapcsold be a Beállításokban, a Felvételek alatt.",
     "statsTitle": "Könyvtár statisztikái",
     "statsCopy": "A profilja alatt a „Részletes kimutatás megtekintése” megmutatja a teljesítését, a játékidejét és a haladását platformonként.",
     "healthTitle": "Játék állapota",

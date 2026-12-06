@@ -100,7 +100,7 @@
       "general": "Genel",
       "notification": "Bildirim",
       "presets": "Bildirim ön ayarları",
-      "souvenir": "Anı",
+      "souvenir": "Yakalamalar",
       "folder": "Klasörler",
       "source": "Kaynak",
       "advanced": "Gelişmiş",
@@ -1157,7 +1157,7 @@
             "title": "Şununla başla",
             "open": "Ön ayar aç"
           },
-          "title": "Ön ayar tasarımcısı",
+          "title": "Bildirim ön ayarları",
           "undo": "Geri al",
           "update": "Ön ayarı güncelle",
           "updated": "Güncellendi ve seçildi:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Stream overlay’i (OBS)",
       "stream": [
-        "Ayarlar > Bildirim > OBS tarayıcı kaynağı (Gelişmiş modu): Önizleme tarayıcınızda kontrol eder, Bağlantıyı kopyala adresi kopyalar. OBS’de bir Tarayıcı kaynağı ekleyin ve URL olarak yapıştırın.",
+        "Ayarlar > Yakalamalar > OBS tarayıcı kaynağı (Gelişmiş modu): Önizleme tarayıcınızda kontrol eder, Bağlantıyı kopyala adresi kopyalar. OBS’de bir Tarayıcı kaynağı ekleyin ve URL olarak yapıştırın.",
         "Her genişlik ve yükseklik işe yarar, kart kutuyu dolduracak şekilde ölçeklenir. Daha büyük bir kaynak daha keskindir: ona ön ayarın kendi boyutunun yaklaşık iki katını verin (http://127.0.0.1:8082/obs/_config bunu bildirir) ve yarı boyutta yerleştirin.",
         "Kaynağı yerleştirirken URL’ye ?test=1 ekleyin. On saniyede bir örnek bir kilit açma gösterir; işiniz bitince kaldırın.",
         "Kaynak oyun içindekiyle aynı açılır pencereyi çizer ve kilit açmalar arasında boş kalır, bu yüzden yayın yaparken hiçbir şeye mal olmaz.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Ekran görüntüleri ve video klipler",
       "souvenirs": [
-        "Ayarlar > Bildirim > Açılışta ekran görüntüsü, açılır pencereden hemen sonra bildirim dahil bir resmi oyun başına bir alt klasöre kaydeder. Klasörü aç sizi oraya götürür.",
+        "Ayarlar > Yakalamalar > Açılışta ekran görüntüsü, açılır pencereden hemen sonra bildirim dahil bir resmi oyun başına bir alt klasöre kaydeder. Klasörü aç sizi oraya götürür.",
         "HDR ekran görüntüleri (Otomatik), Windows HDR açıkken renkleri düzeltir. Hatıralar, oyunun çalıştığı monitörü yakalar.",
-        "Kilit açılınca video klip (siz açana kadar kapalı, Ayarlar > Bildirim içinde daha aşağıda) oyunun son saniyelerini bellekte tutar ve her kilit açmanın çevresinde bir MP4 kaydeder. Bir başarım açılana kadar hiçbir şey yazılmaz.",
+        "Kilit açılınca video klip (siz açana kadar kapalı, Ayarlar > Yakalamalar içinde daha aşağıda) oyunun son saniyelerini bellekte tutar ve her kilit açmanın çevresinde bir MP4 kaydeder. Bir başarım açılana kadar hiçbir şey yazılmaz.",
         "Klip uzunluğu (10 ila 30 saniye), Biçim (H.264, HEVC veya AV1), Çözünürlük, Kare hızı, Kalite ve Ses (Yalnızca oyun veya Tüm bilgisayar) değiştirilebilir. H.264 her yerde oynar.",
         "İşi ekran kartının kendi kodlayıcısı yapar, işlemcinin %1’inin çok altında bir kullanımla. Donanım H.264 kodlayıcısı yoksa en çok 1080p ve 30 FPS ile Windows’un yazılım kodlayıcısı devralır. Özel tam ekrandaki çok eski bir oyun siyah kareler kaydedebilir."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Kupa modu",
     "trophyCopy": "Başarımları nadirliğine göre ya da oyun PlayStation’da da çıktıysa gerçek PlayStation kupasına göre altın, gümüş veya bronz olarak derecelendirin. Ayarlar’dan açın.",
     "clipsTitle": "Video klipler",
-    "clipsCopy": "Her kilit açılışının çevresinde kısa bir klip saklayın. Ayarlar'da Bildirimler altından açın.",
+    "clipsCopy": "Her kilit açılışının çevresinde kısa bir klip saklayın. Ayarlar'da Yakalamalar altından açın.",
     "statsTitle": "Kütüphane istatistikleri",
     "statsCopy": "Profilinizin altında “Ayrıntılı dökümü görüntüle” tamamlama oranınızı, oynama sürenizi ve platform başına ilerlemenizi gösterir.",
     "healthTitle": "Oyun durumu",

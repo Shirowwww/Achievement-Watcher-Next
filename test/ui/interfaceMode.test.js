@@ -277,6 +277,31 @@ test('Simple keeps the controller tab and hides only its implementation rows', (
   }
 });
 
+test('Simple shows the everyday Library tiles rows and folds the rest', () => {
+  const card = document.querySelector('#library-tiles');
+  assert.ok(!card.hasAttribute(interfaceMode.ADVANCED_ATTRIBUTE), 'the card itself is not gated');
+  const gated = (labelId) => document.querySelector(`#${labelId}`).closest('li').hasAttribute(interfaceMode.ADVANCED_ATTRIBUTE);
+  const everyday = ['library-size-label', 'library-title-label', 'library-progress-label', 'library-playtime-label', 'play-button-settings-label', 'library-perfect-label'];
+  for (const id of everyday) assert.equal(gated(id), false, `#${id} is an everyday choice`);
+  for (const row of card.querySelectorAll('ul > li')) {
+    const label = row.querySelector('.left span').getAttribute('id');
+    if (!everyday.includes(label)) assert.equal(gated(label), true, `#${label} belongs to Advanced`);
+  }
+});
+
+test('screenshots, clips and OBS live in a Captures tab Simple shows', () => {
+  assert.ok(interfaceMode.SIMPLE_VIEWS.includes('captures'));
+  const nav = [...document.querySelectorAll('#settingNav li[data-view]')].map((li) => li.getAttribute('data-view'));
+  assert.equal(nav[nav.indexOf('presets') + 1], 'captures', 'it follows Notification presets in the Alerts group');
+  for (const id of ['options-notify-souvenir', 'options-notify-clip', 'options-notify-obs']) {
+    assert.equal(document.querySelector(`#${id}`).closest('section.content').getAttribute('data-view'), 'captures', `#${id} moved`);
+  }
+  assert.ok(document.querySelector('#options-notify-obs').closest('.arrow-list').hasAttribute(interfaceMode.ADVANCED_ATTRIBUTE), 'OBS stays Advanced');
+  // Its selects save as they change, like the Notification tab they came from.
+  assert.match(settingsUi, /const AUTOSAVE_VIEWS = \['notification', 'captures'\];/);
+  assert.match(settingsUi, /section\.content\[data-view='captures'\]"\)\.on\('change', 'select', autosaveNotifications\)/);
+});
+
 test('a settings card whose every row is Advanced is gated as a card, header included', () => {
   // Marking only the row left the card title standing over an empty list in Simple.
   for (const [listId, label] of [['options-notify-transport', 'Transport']]) {

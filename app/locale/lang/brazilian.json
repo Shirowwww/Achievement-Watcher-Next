@@ -100,7 +100,7 @@
       "general": "Geral",
       "notification": "Notificação",
       "presets": "Presets de notificação",
-      "souvenir": "Recordação",
+      "souvenir": "Capturas",
       "folder": "Pastas",
       "source": "Fonte",
       "advanced": "Avançado",
@@ -1157,7 +1157,7 @@
             "title": "Começar de",
             "open": "Abrir uma predefinição"
           },
-          "title": "Editor de predefinições",
+          "title": "Presets de notificação",
           "undo": "Desfazer",
           "update": "Atualizar predefinição",
           "updated": "Atualizada e selecionada:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Overlay para stream (OBS)",
       "stream": [
-        "Configurações > Notificação > Fonte de navegador do OBS (modo Avançado): Pré-visualizar confere no seu navegador e Copiar link copia o endereço. No OBS, adicione uma fonte Navegador e cole-o como URL.",
+        "Configurações > Capturas > Fonte de navegador do OBS (modo Avançado): Pré-visualizar confere no seu navegador e Copiar link copia o endereço. No OBS, adicione uma fonte Navegador e cole-o como URL.",
         "Qualquer largura e altura funcionam, o cartão se ajusta para preencher a caixa. Uma fonte maior fica mais nítida: dê a ela cerca do dobro do tamanho da própria predefinição (http://127.0.0.1:8082/obs/_config informa) e posicione-a pela metade do tamanho.",
         "Acrescente ?test=1 à URL enquanto posiciona a fonte. Ela mostra uma conquista de exemplo a cada dez segundos; remova-o quando terminar.",
         "A fonte desenha o mesmo pop-up do jogo e fica vazia entre as conquistas, então não custa nada enquanto você transmite.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Capturas de tela e videoclipes",
       "souvenirs": [
-        "Configurações > Notificação > Captura ao desbloquear salva uma imagem logo depois do pop-up, com a notificação incluída, em uma subpasta por jogo. Abrir pasta leva você até lá.",
+        "Configurações > Capturas > Captura ao desbloquear salva uma imagem logo depois do pop-up, com a notificação incluída, em uma subpasta por jogo. Abrir pasta leva você até lá.",
         "Capturas HDR (Automático) corrige as cores quando o HDR do Windows está ativado. As recordações capturam o monitor em que o jogo está.",
-        "Videoclipe ao desbloquear (desativado até você ativar, mais abaixo em Configurações > Notificação) mantém os últimos segundos de jogo na memória e salva um MP4 em torno de cada conquista. Nada é gravado até uma conquista ser desbloqueada.",
+        "Videoclipe ao desbloquear (desativado até você ativar, mais abaixo em Configurações > Capturas) mantém os últimos segundos de jogo na memória e salva um MP4 em torno de cada conquista. Nada é gravado até uma conquista ser desbloqueada.",
         "Duração do clipe (10 a 30 segundos), Formato (H.264, HEVC ou AV1), Resolução, Taxa de quadros, Qualidade e Som (Só o jogo ou PC inteiro) podem ser alterados. O H.264 toca em qualquer lugar.",
         "O próprio codificador da placa de vídeo faz o trabalho, usando bem menos de 1% do processador. Sem um codificador H.264 por hardware, o codificador por software do Windows assume, em no máximo 1080p e 30 FPS. Um jogo muito antigo em tela cheia exclusiva pode gravar quadros pretos."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Modo troféus",
     "trophyCopy": "Classifique as conquistas em ouro, prata ou bronze pela raridade, ou pelo troféu real da PlayStation quando o jogo também foi lançado lá. Ative em Configurações.",
     "clipsTitle": "Videoclipes",
-    "clipsCopy": "Guarde um clipe curto ao redor de cada desbloqueio. Ative em Configurações, em Notificações.",
+    "clipsCopy": "Guarde um clipe curto ao redor de cada desbloqueio. Ative em Configurações, em Capturas.",
     "statsTitle": "Estatísticas da biblioteca",
     "statsCopy": "Abaixo do seu perfil, “Ver o detalhamento completo” mostra sua conclusão, o tempo de jogo e o progresso por plataforma.",
     "healthTitle": "Estado do jogo",

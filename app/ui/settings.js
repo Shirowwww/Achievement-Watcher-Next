@@ -578,7 +578,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       still has something to throw away. Edits are tracked loosely (any change, or a click on a
       button, outside the autosaved and read-only tabs), so a doubt keeps the safe label.
     */
-    const AUTOSAVE_VIEWS = ['notification'];
+    const AUTOSAVE_VIEWS = ['notification', 'captures'];
     const UNTRACKED_VIEWS = [...AUTOSAVE_VIEWS, 'help', 'whatsnew', 'presets'];
     // Tabs whose own changes never wait for the footer Save (presets have their own button).
     const SAVE_BUTTON_HIDDEN_VIEWS = [...AUTOSAVE_VIEWS, 'whatsnew', 'presets'];
@@ -4905,6 +4905,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     // Auto-save notification controls, excluding customizer sliders.
     $("#settings .box section.content[data-view='notification']").on('change', 'select, #option_overlayVolume', autosaveNotifications);
+    $("#settings .box section.content[data-view='captures']").on('change', 'select', autosaveNotifications);
     $('#option_overlayEdgeGap').on('change', autosaveNotifications);
 
     /*

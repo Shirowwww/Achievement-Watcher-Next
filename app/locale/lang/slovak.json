@@ -100,7 +100,7 @@
       "general": "Všeobecné",
       "notification": "Upozornenia",
       "presets": "Predvoľby upozornení",
-      "souvenir": "Spomienka",
+      "souvenir": "Záznamy",
       "folder": "Priečinky",
       "source": "Zdroj",
       "advanced": "Pokročilé",
@@ -1157,7 +1157,7 @@
             "title": "Začať od",
             "open": "Otvoriť predvoľbu"
           },
-          "title": "Návrhár predvolieb",
+          "title": "Predvoľby upozornení",
           "undo": "Späť",
           "update": "Aktualizovať predvoľbu",
           "updated": "Aktualizované a vybrané:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Overlay pre stream (OBS)",
       "stream": [
-        "Nastavenia > Upozornenia > Zdroj prehliadača OBS (režim Pokročilé): Náhľad ho skontroluje vo vašom prehliadači a Kopírovať odkaz skopíruje adresu. V OBS pridajte zdroj Prehliadač a vložte ju ako URL.",
+        "Nastavenia > Záznamy > Zdroj prehliadača OBS (režim Pokročilé): Náhľad ho skontroluje vo vašom prehliadači a Kopírovať odkaz skopíruje adresu. V OBS pridajte zdroj Prehliadač a vložte ju ako URL.",
         "Funguje akákoľvek šírka a výška, karta sa prispôsobí a vyplní rámček. Väčší zdroj je ostrejší: dajte mu približne dvojnásobok veľkosti samotnej predvoľby (hlási ju http://127.0.0.1:8082/obs/_config) a umiestnite ho na polovičnú veľkosť.",
         "Pri umiestňovaní zdroja pridajte k URL ?test=1. Zobrazuje ukážkové odomknutie každých desať sekúnd; po dokončení to odstráňte.",
         "Zdroj kreslí rovnaké okno ako v hre a medzi odomknutiami zostáva prázdny, takže pri streamovaní nič nestojí.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Snímky obrazovky a videoklipy",
       "souvenirs": [
-        "Nastavenia > Upozornenia > Snímok pri odomknutí uloží obrázok chvíľu po okne, vrátane oznámenia, do jedného podpriečinka na hru. Otvoriť priečinok vás tam zavedie.",
+        "Nastavenia > Záznamy > Snímok pri odomknutí uloží obrázok chvíľu po okne, vrátane oznámenia, do jedného podpriečinka na hru. Otvoriť priečinok vás tam zavedie.",
         "Snímky HDR (Automaticky) opravujú farby, keď je zapnuté HDR vo Windows. Spomienky zachytávajú monitor, na ktorom hra beží.",
-        "Videoklip pri odomknutí (vypnuté, kým ho nezapnete, nižšie v Nastavenia > Upozornenia) drží posledné sekundy hrania v pamäti a uloží MP4 okolo každého odomknutia. Nič sa nezapíše, kým sa úspech neodomkne.",
+        "Videoklip pri odomknutí (vypnuté, kým ho nezapnete, nižšie v Nastavenia > Záznamy) drží posledné sekundy hrania v pamäti a uloží MP4 okolo každého odomknutia. Nič sa nezapíše, kým sa úspech neodomkne.",
         "Dĺžka klipu (10 až 30 sekúnd), Formát (H.264, HEVC alebo AV1), Rozlíšenie, Snímková frekvencia, Kvalita a Zvuk (Iba hra alebo Celý PC) sa dajú zmeniť. H.264 sa prehrá všade.",
         "Prácu robí vlastný enkodér grafickej karty s výrazne menej ako 1 % procesora. Bez hardvérového enkodéra H.264 prevezme prácu softvérový enkodér Windows, najviac pri 1080p a 30 FPS. Veľmi stará hra v exkluzívnom režime celej obrazovky môže nahrávať čierne snímky."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Režim trofejí",
     "trophyCopy": "Ohodnoťte úspechy zlatou, striebornou alebo bronzovou podľa vzácnosti alebo podľa skutočnej trofeje PlayStation, ak hra vyšla aj tam. Zapnete to v Nastaveniach.",
     "clipsTitle": "Videoklipy",
-    "clipsCopy": "Uložte si krátky klip okolo každého odomknutia. Zapnete to v Nastaveniach v časti Upozornenia.",
+    "clipsCopy": "Uložte si krátky klip okolo každého odomknutia. Zapnete to v Nastaveniach v časti Záznamy.",
     "statsTitle": "Štatistiky knižnice",
     "statsCopy": "Pod vaším profilom „Zobraziť podrobný prehľad“ ukazuje dokončenie, čas hrania a postup podľa platforiem.",
     "healthTitle": "Stav hry",

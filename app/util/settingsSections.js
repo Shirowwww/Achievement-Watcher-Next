@@ -26,7 +26,11 @@ const HEADER_SELECTOR = '.title, .emulator-group-title, .emulator-login-heading'
 // Keys added after version 2, so a profile stored at 2 gains only these and keeps every section it reopened.
 const ADDED_IN = { 3: ['options-notify-progress', 'options-notify-emulators', 'options-notify-obs'] };
 // Keys opened once by a version: the account cards got a tab of their own, where folding them hides the tab's point.
-const OPENED_IN = { 4: ['steam-connect', 'epic-connect', 'xbox-connect', 'retroachievements-connect', 'options-source-memory'] };
+// Version 5: the screenshot and clip cards left Notification for the Captures tab, for the same reason.
+const OPENED_IN = {
+  4: ['steam-connect', 'epic-connect', 'xbox-connect', 'retroachievements-connect', 'options-source-memory'],
+  5: ['options-notify-souvenir', 'options-notify-clip'],
+};
 
 const DEFAULT_COLLAPSED = [
   'options-ui-app',
@@ -34,8 +38,6 @@ const DEFAULT_COLLAPSED = [
   'defaultdir',
   'options-notify-transport',
   'options-notify-test',
-  'options-notify-souvenir',
-  'options-notify-clip',
   'theme-library',
   'theme-customizer',
   'adv-goldberg-title',
@@ -52,7 +54,7 @@ const DEFAULT_COLLAPSED = [
   // Version 3: the popup settings split into cards; the rarer ones start folded.
   ...ADDED_IN[3],
 ];
-const DEFAULTS_VERSION = 4;
+const DEFAULTS_VERSION = 5;
 
 const sinceVersion = (table, seen) =>
   Object.entries(table)

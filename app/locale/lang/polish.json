@@ -100,7 +100,7 @@
       "general": "Ogólne",
       "notification": "Powiadomienia",
       "presets": "Presety powiadomień",
-      "souvenir": "Pamiątka",
+      "souvenir": "Przechwytywanie",
       "folder": "Foldery",
       "source": "Źródło",
       "advanced": "Zaawansowane",
@@ -1157,7 +1157,7 @@
             "title": "Zacznij od",
             "open": "Otwórz preset"
           },
-          "title": "Kreator presetów",
+          "title": "Presety powiadomień",
           "undo": "Cofnij",
           "update": "Zaktualizuj ustawienie",
           "updated": "Zaktualizowano i wybrano:",
@@ -1764,7 +1764,7 @@
       ],
       "streamTitle": "Nakładka na stream (OBS)",
       "stream": [
-        "Ustawienia > Powiadomienia > Źródło przeglądarki OBS (tryb Zaawansowany): Podgląd sprawdza je w przeglądarce, a Kopiuj odnośnik kopiuje adres. W OBS dodaj źródło Przeglądarka i wklej adres jako URL.",
+        "Ustawienia > Przechwytywanie > Źródło przeglądarki OBS (tryb Zaawansowany): Podgląd sprawdza je w przeglądarce, a Kopiuj odnośnik kopiuje adres. W OBS dodaj źródło Przeglądarka i wklej adres jako URL.",
         "Dowolna szerokość i wysokość działają, karta skaluje się do wypełnienia pola. Większe źródło jest ostrzejsze: nadaj mu mniej więcej dwukrotność rozmiaru ustawienia (podaje go http://127.0.0.1:8082/obs/_config) i umieść je w połowie rozmiaru.",
         "Dodaj ?test=1 do adresu URL podczas ustawiania źródła. Pokazuje przykładowe odblokowanie co dziesięć sekund; usuń to, gdy skończysz.",
         "Źródło rysuje to samo powiadomienie co w grze i pozostaje puste między odblokowaniami, więc nic nie kosztuje podczas transmisji.",
@@ -1773,9 +1773,9 @@
       ],
       "souvenirsTitle": "Zrzuty ekranu i klipy wideo",
       "souvenirs": [
-        "Ustawienia > Powiadomienia > Zrzut przy odblokowaniu zapisuje obraz chwilę po wyświetleniu powiadomienia, razem z nim, w osobnym podfolderze dla każdej gry. Otwórz folder przenosi Cię tam.",
+        "Ustawienia > Przechwytywanie > Zrzut przy odblokowaniu zapisuje obraz chwilę po wyświetleniu powiadomienia, razem z nim, w osobnym podfolderze dla każdej gry. Otwórz folder przenosi Cię tam.",
         "Zrzuty ekranu HDR (Automatycznie) poprawiają kolory, gdy HDR w Windows jest włączony. Pamiątki obejmują monitor, na którym działa gra.",
-        "Klip wideo po odblokowaniu (wyłączony, dopóki go nie włączysz, niżej w Ustawienia > Powiadomienia) trzyma ostatnie sekundy gry w pamięci i zapisuje MP4 wokół każdego odblokowania. Nic nie jest zapisywane, dopóki nie odblokuje się osiągnięcie.",
+        "Klip wideo po odblokowaniu (wyłączony, dopóki go nie włączysz, niżej w Ustawienia > Przechwytywanie) trzyma ostatnie sekundy gry w pamięci i zapisuje MP4 wokół każdego odblokowania. Nic nie jest zapisywane, dopóki nie odblokuje się osiągnięcie.",
         "Długość klipu (10 do 30 sekund), Format (H.264, HEVC lub AV1), Rozdzielczość, Liczba klatek, Jakość i Dźwięk (Tylko gra lub Cały komputer) można zmieniać. H.264 odtwarza się wszędzie.",
         "Pracę wykonuje koder karty graficznej, zużywając znacznie poniżej 1% procesora. Bez sprzętowego kodera H.264 przejmuje programowy koder Windows, najwyżej w 1080p i 30 FPS. Bardzo stara gra w wyłącznym trybie pełnoekranowym może nagrywać czarne klatki."
       ],
@@ -1927,7 +1927,7 @@
     "trophyTitle": "Tryb trofeów",
     "trophyCopy": "Oceniaj osiągnięcia złotem, srebrem lub brązem według rzadkości albo według prawdziwego trofeum PlayStation, gdy gra ukazała się też tam. Włączysz to w Ustawieniach.",
     "clipsTitle": "Klipy wideo",
-    "clipsCopy": "Zachowuj krótki klip wokół każdego odblokowania. Włączysz to w Ustawieniach, w sekcji Powiadomienia.",
+    "clipsCopy": "Zachowuj krótki klip wokół każdego odblokowania. Włączysz to w Ustawieniach, w sekcji Przechwytywanie.",
     "statsTitle": "Statystyki biblioteki",
     "statsCopy": "Pod profilem przycisk „Zobacz szczegółowe zestawienie” pokazuje ukończenie, czas gry i postęp dla każdej platformy.",
     "healthTitle": "Stan gry",
