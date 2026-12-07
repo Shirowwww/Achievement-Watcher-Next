@@ -227,6 +227,10 @@
         "name": "Naar het systeemvak verbergen als een game start",
         "description": "Als je een game start vanuit AW Next, gaat het venster naar het systeemvak en blijft daar ook nadat de game is afgelopen."
       },
+      "keepWindow": {
+        "name": "Venster in het geheugen houden",
+        "description": "Het venster opent direct opnieuw vanuit het systeemvak, ten koste van ongeveer 180 MB geheugen zolang het verborgen is. Uitgeschakeld wordt het venster na 5 minuten in het systeemvak vrijgegeven."
+      },
       "theme": {
         "name": "Thema",
         "tab": "Weergave",

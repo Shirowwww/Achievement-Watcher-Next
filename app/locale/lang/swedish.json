@@ -227,6 +227,10 @@
         "name": "Stäng till aktivitetsfältet när ett spel startar",
         "description": "När du startar ett spel från AW Next går fönstret till aktivitetsfältet och finns kvar där när spelet har avslutats."
       },
+      "keepWindow": {
+        "name": "Behåll fönstret i minnet",
+        "description": "Fönstret öppnas direkt igen från aktivitetsfältet, mot att det använder cirka 180 MB minne medan det är dolt. När det är avstängt frigörs fönstret efter 5 minuter i aktivitetsfältet."
+      },
       "theme": {
         "name": "Tema",
         "tab": "Utseende",

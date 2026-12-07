@@ -227,6 +227,10 @@
         "name": "Lukk til systemkurven når et spill starter",
         "description": "Når du starter et spill fra AW Next, går vinduet til systemkurven og blir der etter at spillet er slutt."
       },
+      "keepWindow": {
+        "name": "Hold vinduet i minnet",
+        "description": "Vinduet åpnes umiddelbart igjen fra systemkurven, mot at det bruker rundt 180 MB minne mens det er skjult. Når det er av, frigjøres vinduet etter 5 minutter i systemkurven."
+      },
       "theme": {
         "name": "Tema",
         "tab": "Utseende",

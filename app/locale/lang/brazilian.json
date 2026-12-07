@@ -227,6 +227,10 @@
         "name": "Minimizar para a bandeja do sistema ao iniciar um jogo",
         "description": "Ao iniciar um jogo pelo AW Next, a janela vai para a bandeja do sistema e permanece lá depois que o jogo termina."
       },
+      "keepWindow": {
+        "name": "Manter a janela na memória",
+        "description": "Reabrir a janela pela bandeja do sistema é instantâneo, ao custo de cerca de 180 MB de memória enquanto ela está oculta. Quando desativado, a janela é liberada após 5 minutos na bandeja."
+      },
       "theme": {
         "name": "Tema",
         "tab": "Aparência",

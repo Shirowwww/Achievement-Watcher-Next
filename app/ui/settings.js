@@ -800,6 +800,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_disableAutoRefresh').val(String(app.config.achievement.disableAutoRefresh === true)).change();
       $('#option_closeToTray').val(String(app.config.general.closeToTray !== false)).change();
       $('#option_minimizeToTrayOnPlay').val(String(app.config.general.minimizeToTrayOnPlay === true)).change();
+      $('#option_keepWindowInMemory').val(String(app.config.general.keepWindowInMemory === true)).change();
       $('#option_uninstallContextMenu').val(String(app.config.general.uninstallContextMenu !== false)).change();
       $('#option_autoUpdate').val(String(app.config.general.autoUpdate === true)).change();
       $('#option_updateChannel').val(updateChannel.normalizeChannel(app.config.general.updateChannel, remote.app.getVersion())).change();
@@ -1505,6 +1506,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
               $(this)[0].id === 'option_disableHardwareAccel' ||
               $(this)[0].id === 'option_closeToTray' ||
               $(this)[0].id === 'option_minimizeToTrayOnPlay' ||
+              $(this)[0].id === 'option_keepWindowInMemory' ||
               $(this)[0].id === 'option_uninstallContextMenu' ||
               $(this)[0].id === 'option_autoUpdate' ||
               $(this)[0].id === 'option_updateChannel' ||
@@ -1544,6 +1546,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.achievement.disableAutoRefresh = $('#option_disableAutoRefresh').val() === 'true';
       app.config.general.closeToTray = $('#option_closeToTray').val() !== 'false';
       app.config.general.minimizeToTrayOnPlay = $('#option_minimizeToTrayOnPlay').val() === 'true';
+      app.config.general.keepWindowInMemory = $('#option_keepWindowInMemory').val() === 'true';
       app.config.general.uninstallContextMenu = $('#option_uninstallContextMenu').val() !== 'false';
       app.config.general.autoUpdate = $('#option_autoUpdate').val() === 'true';
       app.config.general.updateChannel = updateChannel.normalizeChannel($('#option_updateChannel').val(), remote.app.getVersion());

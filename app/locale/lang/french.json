@@ -211,6 +211,10 @@
         "name": "Réduire dans la zone de notification au lancement d’un jeu",
         "description": "Au lancement d’un jeu depuis AW Next, la fenêtre passe dans la zone de notification et y reste après la fin du jeu."
       },
+      "keepWindow": {
+        "name": "Garder la fenêtre en mémoire",
+        "description": "La fenêtre se rouvre instantanément depuis la zone de notification, au prix d’environ 180 Mo de mémoire tant qu’elle est masquée. Sinon, la fenêtre est libérée après 5 minutes dans la zone de notification."
+      },
       "theme": {
         "name": "Thème",
         "tab": "Apparence",

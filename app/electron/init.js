@@ -862,7 +862,7 @@ function logStartupDiagnostics() {
     line('argv', JSON.stringify(process.argv.slice(1)));
     line('flags', `hidden=${process.argv.includes('--hidden')} safeMode=${safeMode} gpuDisabled=${!!(manifest.config['disable-gpu'] || userDisableGpu || safeMode)}`);
     const general = (configJS && configJS.general) || {};
-    line('settings', `lang=${(configJS && configJS.achievement && configJS.achievement.lang) || '?'} theme=${general.theme || '?'} closeToTray=${general.closeToTray !== false} startWithWindows=${general.startWithWindows !== false}`);
+    line('settings', `lang=${(configJS && configJS.achievement && configJS.achievement.lang) || '?'} theme=${general.theme || '?'} closeToTray=${general.closeToTray !== false} startWithWindows=${general.startWithWindows !== false} keepWindowInMemory=${general.keepWindowInMemory === true}`);
     line('settings', `skippedVersion=${general.skippedVersion || 'none'} updatePostponed=${general.updatePostponedVersion || '-'}${general.updatePostponedUntil ? ' until ' + new Date(Number(general.updatePostponedUntil)).toISOString() : ''}`);
     // Access screen only after app readiness.
     const electronScreen = require('electron').screen;
@@ -1371,6 +1371,7 @@ let MainWin = null;
    every background job belongs to the monitor. So the window is released, not just hidden, once it
    has stayed hidden a while; a quick hide/show stays instant, reopening goes through createMainWindow(). */
 const MAIN_WINDOW_IDLE_RELEASE_MS = 5 * 60 * 1000;
+const { keepsMainWindowInMemory } = require(path.join(__dirname, '..', 'util', 'mainWindowMemory.js'));
 let mainWindowReleaseTimer = null;
 let mainWindowOpenings = 0;
 
@@ -1387,6 +1388,11 @@ function scheduleMainWindowRelease() {
     // Re-check everything: the user may have reopened the window, or the app may be quitting.
     if (app.isQuiting) return;
     if (!MainWin || MainWin.isDestroyed() || MainWin.isVisible()) return;
+    // Asked again later rather than dropped, so switching the setting off still releases it.
+    if (keepsMainWindowInMemory(configJS)) {
+      scheduleMainWindowRelease();
+      return;
+    }
     debug.log(`[MainWindow] hidden for ${MAIN_WINDOW_IDLE_RELEASE_MS / 60000} min -> releasing the renderer`);
     // destroy() fires 'closed' (not 'close'), so it bypasses the close-to-tray interception and runs
     // the existing teardown: MainWin = null, status poller cleared, Puppeteer closed.

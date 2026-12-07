@@ -227,6 +227,10 @@
         "name": "Zminimalizuj do zasobnika systemowego po uruchomieniu gry",
         "description": "Gdy uruchamiasz grę z AW Next, okno trafia do zasobnika systemowego i zostaje tam po zakończeniu gry."
       },
+      "keepWindow": {
+        "name": "Zachowaj okno w pamięci",
+        "description": "Ponowne otwarcie okna z zasobnika systemowego jest natychmiastowe, kosztem około 180 MB pamięci, gdy okno jest ukryte. Po wyłączeniu okno jest zwalniane po 5 minutach w zasobniku."
+      },
       "theme": {
         "name": "Motyw",
         "tab": "Wygląd",

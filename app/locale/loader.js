@@ -266,6 +266,12 @@ function translateUI(lang, locale, template) {
     $("#option_minimizeToTrayOnPlay option[value='true']").text(clear(template.settings.common.enable));
     $("#option_minimizeToTrayOnPlay option[value='false']").text(clear(template.settings.common.disable));
   }
+  if (template.settings.general.keepWindow) {
+    $('#keep-window-settings-label').text(clear(template.settings.general.keepWindow.name));
+    $('#keep-window-settings-help').text(clear(template.settings.general.keepWindow.description));
+    $("#option_keepWindowInMemory option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_keepWindowInMemory option[value='false']").text(clear(template.settings.common.disable));
+  }
   if (template.settings.general.onboarding) {
     $('#onboarding-settings-label').text(clear(template.settings.general.onboarding.name));
     $('#btn-onboarding-open span').text(clear(template.settings.general.onboarding.button));

@@ -227,6 +227,10 @@
         "name": "Riduci nella barra delle applicazioni all’avvio di un gioco",
         "description": "Quando avvii un gioco da AW Next, la finestra passa nella barra delle applicazioni e vi resta anche dopo la fine del gioco."
       },
+      "keepWindow": {
+        "name": "Mantieni la finestra in memoria",
+        "description": "La finestra si riapre all’istante dalla barra delle applicazioni, al costo di circa 180 MB di memoria finché è nascosta. Se disattivato, la finestra viene liberata dopo 5 minuti nella barra delle applicazioni."
+      },
       "theme": {
         "name": "Tema",
         "tab": "Aspetto",

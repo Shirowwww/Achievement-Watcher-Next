@@ -227,6 +227,10 @@
         "name": "Tálcára kicsinyítés játékindításkor",
         "description": "Ha elindítasz egy játékot az AW Nextből, az ablak a tálcára kerül, és a játék végeztével is ott marad."
       },
+      "keepWindow": {
+        "name": "Ablak megtartása a memóriában",
+        "description": "Az ablak azonnal újranyílik a tálcáról, cserébe rejtett állapotban körülbelül 180 MB memóriát foglal. Kikapcsolva az ablak 5 perc után felszabadul, ha a tálcán van."
+      },
       "theme": {
         "name": "Téma",
         "tab": "Megjelenés",

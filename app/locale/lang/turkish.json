@@ -227,6 +227,10 @@
         "name": "Oyun başladığında sistem tepsisine küçült",
         "description": "AW Next üzerinden bir oyun başlattığında pencere sistem tepsisine gider ve oyun bittikten sonra da orada kalır."
       },
+      "keepWindow": {
+        "name": "Pencereyi bellekte tut",
+        "description": "Pencere sistem tepsisinden anında yeniden açılır; karşılığında gizliyken yaklaşık 180 MB bellek kullanır. Devre dışıyken pencere, sistem tepsisinde 5 dakika kaldıktan sonra serbest bırakılır."
+      },
       "theme": {
         "name": "Tema",
         "tab": "Görünüm",

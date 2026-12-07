@@ -227,6 +227,10 @@
         "name": "Beim Spielstart in den Infobereich minimieren",
         "description": "Beim Start eines Spiels aus AW Next wechselt das Fenster in den Infobereich und bleibt dort auch nach dem Ende des Spiels."
       },
+      "keepWindow": {
+        "name": "Fenster im Speicher behalten",
+        "description": "Das Fenster öffnet sich aus dem Infobereich sofort wieder, belegt dafür aber etwa 180 MB Arbeitsspeicher, solange es ausgeblendet ist. Wenn deaktiviert, wird das Fenster nach 5 Minuten im Infobereich freigegeben."
+      },
       "theme": {
         "name": "Design",
         "tab": "Darstellung",

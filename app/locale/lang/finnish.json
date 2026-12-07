@@ -227,6 +227,10 @@
         "name": "Piilota ilmaisinalueelle pelin käynnistyessä",
         "description": "Kun käynnistät pelin sovelluksessa AW Next, ikkuna siirtyy ilmaisinalueelle ja pysyy siellä myös pelin päätyttyä."
       },
+      "keepWindow": {
+        "name": "Pidä ikkuna muistissa",
+        "description": "Ikkuna avautuu ilmaisinalueelta heti, mutta se varaa noin 180 Mt muistia piilossa ollessaan. Kun asetus on pois päältä, ikkuna vapautetaan 5 minuutin jälkeen ilmaisinalueella."
+      },
       "theme": {
         "name": "Teema",
         "tab": "Ulkoasu",

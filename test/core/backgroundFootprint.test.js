@@ -35,6 +35,27 @@ test('the main window is released after it has stayed hidden, not kept resident 
   assert.match(timerBody, /app\.isQuiting/);
 });
 
+test('"Keep the window in memory" skips the release and asks again later', () => {
+  const { keepsMainWindowInMemory } = require(path.join(appRoot, 'util', 'mainWindowMemory.js'));
+  assert.equal(keepsMainWindowInMemory({ general: { keepWindowInMemory: true } }), true);
+  assert.equal(keepsMainWindowInMemory({ general: { keepWindowInMemory: false } }), false);
+  assert.equal(keepsMainWindowInMemory({ general: { keepWindowInMemory: 'true' } }), false, 'only a real boolean keeps it');
+  assert.equal(keepsMainWindowInMemory(null), false);
+
+  const timerBody = initJs.slice(initJs.indexOf('function scheduleMainWindowRelease()'), initJs.indexOf('let overlayWindow'));
+  const keep = timerBody.indexOf('keepsMainWindowInMemory(configJS)');
+  assert.ok(keep > 0, 'the release timer reads the setting when it fires');
+  assert.ok(keep < timerBody.indexOf('MainWin.destroy()'), 'and before it destroys anything');
+  // Rescheduled rather than dropped, so turning the setting off later still releases the window.
+  assert.match(timerBody.slice(keep, timerBody.indexOf('MainWin.destroy()')), /scheduleMainWindowRelease\(\);\s*return;/);
+
+  // Off by default, for a fresh profile and for one written before the setting existed.
+  const settings = require(path.join(appRoot, 'settings.js'));
+  assert.equal(settings.defaults().general.keepWindowInMemory, false);
+  assert.equal(settings.normalize({ general: {} }).general.keepWindowInMemory, false);
+  assert.equal(settings.normalize({ general: { keepWindowInMemory: true } }).general.keepWindowInMemory, true);
+});
+
 test('hiding schedules the release and showing cancels it', () => {
   const hideHandler = initJs.slice(initJs.indexOf("MainWin.on('hide'"), initJs.indexOf("MainWin.on('hide'") + 260);
   assert.match(hideHandler, /scheduleMainWindowRelease\(\)/);

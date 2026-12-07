@@ -227,6 +227,10 @@
         "name": "Minimalizovat do oznamovací oblasti při spuštění hry",
         "description": "Po spuštění hry z AW Next se okno přesune do oznamovací oblasti a zůstane tam i po skončení hry."
       },
+      "keepWindow": {
+        "name": "Ponechat okno v paměti",
+        "description": "Opětovné otevření okna z oznamovací oblasti je okamžité, za cenu asi 180 MB paměti, dokud je skryté. Když je vypnuto, okno se uvolní po 5 minutách v oznamovací oblasti."
+      },
       "theme": {
         "name": "Motiv",
         "tab": "Vzhled",

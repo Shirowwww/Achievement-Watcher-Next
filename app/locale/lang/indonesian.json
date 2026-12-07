@@ -227,6 +227,10 @@
         "name": "Sembunyikan ke Baki Sistem saat game dimulai",
         "description": "Saat kamu memulai game dari AW Next, jendela masuk ke baki sistem dan tetap di sana setelah game berakhir."
       },
+      "keepWindow": {
+        "name": "Simpan jendela di memori",
+        "description": "Membuka kembali jendela dari Baki Sistem menjadi instan, dengan biaya sekitar 180 MB memori selama jendela tersembunyi. Jika dinonaktifkan, jendela dilepas setelah 5 menit di Baki Sistem."
+      },
       "theme": {
         "name": "Tema",
         "tab": "Tampilan",

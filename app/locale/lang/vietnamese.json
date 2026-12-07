@@ -227,6 +227,10 @@
         "name": "Đóng xuống khay hệ thống khi trò chơi bắt đầu",
         "description": "Khi bạn bắt đầu một trò chơi từ AW Next, cửa sổ sẽ xuống khay hệ thống và vẫn ở đó sau khi trò chơi kết thúc."
       },
+      "keepWindow": {
+        "name": "Giữ cửa sổ trong bộ nhớ",
+        "description": "Mở lại cửa sổ từ khay hệ thống sẽ tức thì, đổi lại tốn khoảng 180 MB bộ nhớ khi cửa sổ bị ẩn. Khi tắt, cửa sổ được giải phóng sau 5 phút ở khay hệ thống."
+      },
       "theme": {
         "name": "Chủ đề",
         "tab": "Giao diện",

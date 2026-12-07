@@ -227,6 +227,10 @@
         "name": "Luk til systembakken, når et spil starter",
         "description": "Når du starter et spil fra AW Next, går vinduet til systembakken og bliver der, også når spillet er slut."
       },
+      "keepWindow": {
+        "name": "Hold vinduet i hukommelsen",
+        "description": "Vinduet åbnes øjeblikkeligt igen fra systembakken, mod at det bruger omkring 180 MB hukommelse, mens det er skjult. Når det er slået fra, frigives vinduet efter 5 minutter i systembakken."
+      },
       "theme": {
         "name": "Tema",
         "tab": "Udseende",

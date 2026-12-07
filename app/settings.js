@@ -161,6 +161,9 @@ function normalize(parsed) {
   if (typeof options.general.minimizeToTrayOnPlay !== 'boolean') {
     options.general.minimizeToTrayOnPlay = false;
   }
+  if (typeof options.general.keepWindowInMemory !== 'boolean') {
+    options.general.keepWindowInMemory = false;
+  }
   // Right-click uninstall menu on game tiles (Settings > General). Default ON: discoverable out
   // of the box, and every action still asks for confirmation.
   if (typeof options.general.uninstallContextMenu !== 'boolean') {
@@ -740,6 +743,7 @@ function defaults() {
       disableHardwareAccel: false,
       closeToTray: true,
       minimizeToTrayOnPlay: false,
+      keepWindowInMemory: false,
       uninstallContextMenu: true,
       theme: 'default',
     },

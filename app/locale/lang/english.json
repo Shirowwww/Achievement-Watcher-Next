@@ -227,6 +227,10 @@
         "name": "Hide to the tray when a game starts",
         "description": "When you start a game from AW Next, the window goes to the tray and stays there after the game ends."
       },
+      "keepWindow": {
+        "name": "Keep the window in memory",
+        "description": "Reopening the window from the tray is instant, at the cost of about 180 MB of memory while it is hidden. When disabled, the window is released after 5 minutes in the tray."
+      },
       "theme": {
         "name": "Theme",
         "tab": "Appearance",
