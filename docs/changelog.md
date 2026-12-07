@@ -16,8 +16,22 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ## Unreleased
 
+### Added
+
+- **Keep the window in memory (Settings > General).** Off by default. When on, the main window is
+  no longer released after five minutes hidden, so reopening it is instant, at the cost of the
+  memory its page keeps.
+
 ### Improved
 
+- **The library shows at once, even when it needs a new scan (#269).** When the stored library is
+  too old or something changed on disk, it is still shown and usable straight away, Settings
+  included; the scan runs behind it and adds, removes or updates games in place without closing an
+  open game page.
+- **Reopening AW after a long game is much faster (#269).** A long game pushes AW's own files out of
+  Windows' memory, and a hard drive then needs 10 to 30 seconds to read them back one piece at a
+  time. AW now reads them back in one go a little after the game closes, and when the pointer
+  reaches the tray icon.
 - **Nightly copies move to a newer stable release.** On the Nightly update channel, a stable version
   published after the last nightly is now offered too, whichever is higher, and the nightlies built
   on top of it follow. A nightly tag left without its release no longer makes every update check
@@ -46,6 +60,17 @@ renamed in 3.9.0 and the history is kept under one file.
   was converted to AW Next, its "Y Achievements" prompt showed on a game's page but the button did
   nothing, because Selene's add-on opens its list only from Playnite Achievements. Y now opens the AW
   Next achievements window there.
+
+### Performance
+
+- **Games without achievements no longer slow every scan down (#269).** A Steam game that has none
+  yet is checked again in the background instead of holding the scan for seconds each time, and a
+  check that gets no answer waits longer before the next try.
+- **A browser that cannot start on this PC is no longer retried at every launch.** The failure is
+  remembered for a few hours, a launch gives up after 15 seconds, and a browser that refuses to
+  start without its extensions (a policy) is retried with them.
+- **Settings stay responsive while a scan runs:** the Steam account list and the app version no
+  longer wait on the busy main process.
 
 ## 3.13.0 - 2026-12-06
 
