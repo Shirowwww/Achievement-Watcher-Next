@@ -13,6 +13,7 @@ const { broadcast, isDeckyListening, noteForSteamBridge } = require('../websocke
 const { arePopupsSuppressed, fullscreenKind, FULLSCREEN_KIND } = require('../queryUserNotificationState.js');
 const { gameDisplayCenter } = require('../util/gameDisplay.js');
 const { applyCustomGameIcon } = require('../util/steamArtwork.js');
+const { applyLibraryArt } = require('../util/libraryArtwork.js');
 const transportPolicy = require('./transportPolicy.js');
 const transportMemory = require('../util/transportMemory.js');
 const overlayAck = require('./overlayAck.js');
@@ -207,6 +208,7 @@ module.exports = async (message, option = {}) => {
     }
     applyGameTitle(message, option);
     applyCustomGameIcon(message);
+    applyLibraryArt(message);
     // Playtime uses the game title, not an achievement label.
     if (message.notificationType === 'playtime' && message.gameDisplayName) {
       message.achievementDisplayName = message.gameDisplayName;

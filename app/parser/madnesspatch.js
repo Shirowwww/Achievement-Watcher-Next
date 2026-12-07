@@ -326,6 +326,8 @@ function getAchievements(data) {
 }
 
 module.exports.APPID = APPID;
+// The Steam edition the mod patches: its art stands in for the art the mod does not ship.
+module.exports.STEAM_APPID = APPID.replace(/^madnesspatch-/, '');
 module.exports.TOTAL = TOTAL;
 module.exports.EXECUTABLE = EXECUTABLE;
 module.exports.INI_FILE = INI_FILE;

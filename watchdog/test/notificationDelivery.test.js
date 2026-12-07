@@ -95,6 +95,8 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
     '../util/gameDisplay.js': { gameDisplayCenter: () => gameDisplay },
     // No icon picked: the payloads below stay what their callers built (customGameIcon.test.js).
     '../util/steamArtwork.js': { applyCustomGameIcon: (message) => message },
+    // The real lookup, over this suite's own data folder (no library unless a test writes one).
+    '../util/libraryArtwork.js': require(path.join(__dirname, '..', 'util', 'libraryArtwork.js')),
     './transportPolicy.js': policy,
     '../util/transportMemory.js': transportMemory,
     // The real registry, with a wait short enough that the "no answer at all" case does not make the
@@ -215,6 +217,36 @@ test('a toast whose icon could not be downloaded drops the dead URL, and the pop
   await cached.notify(unlock({ icon: dead }), options('both', { prefetch: true }));
   assert.equal(cached.calls.toasts[0][0].icon, 'C:\\cache\\ach.jpg', 'a downloaded icon is kept');
   assert.ok(cached.calls.overlays[0].includes(`--icon=${dead}`), 'the popup is handed the original and resolves its own');
+});
+
+/*
+  Dead Space 2 through MarkerPatch (3.13.1-nightly.10): the watcher sends no game art and its appid is
+  no Steam appid, so an imported SAN theme painting "game art" showed an empty card. The library's art
+  reaches the popup, the feed and the toast; the achievement icon in its header slot is not game art.
+*/
+test('a MarkerPatch unlock with no art of its own carries the game art the library has', async () => {
+  const snapshot = path.join(USER_DATA, 'cache', 'library_snapshot', 'library.json');
+  const achievementIcon = 'file:///C:/AW/steam_cache/icon/47780/0.png';
+  const keyArt = 'https://cdn2.steamgriddb.com/hero/deadspace2.png';
+  const game = {
+    appid: 'markerpatch-47780',
+    source: 'MarkerPatch',
+    name: 'Dead Space 2',
+    img: { header: achievementIcon, background: keyArt },
+    achievement: { total: 1, list: [{ name: 'MARKERPATCH_0', icon: achievementIcon }] },
+  };
+  fs.mkdirSync(path.dirname(snapshot), { recursive: true });
+  fs.writeFileSync(snapshot, JSON.stringify({ format: 2, games: [game] }));
+  try {
+    const { notify, calls } = loadToaster();
+    const opts = options('both', { transport: { mode: 'both', websocket: true }, toast: { ...options('both').toast, imageIntegration: '1' } });
+    await notify(unlock({ appid: 'markerpatch-47780', source: 'MarkerPatch', gameDisplayName: 'Dead Space 2', icon: achievementIcon }), opts);
+    assert.ok(calls.overlays[0].includes(`--image=${keyArt}`), 'the popup is handed the game art');
+    assert.equal(calls.broadcasts[0].image, keyArt, 'the websocket feed carries it too');
+    assert.equal(calls.toasts[0][0].image, keyArt, 'and the toast, as its hero image');
+  } finally {
+    fs.rmSync(snapshot, { force: true });
+  }
 });
 
 test('a reported overlay failure is rescued by exactly one Windows notification', async () => {

@@ -102,6 +102,7 @@ async function handleChange(ctx) {
             {
               source: 'MarkerPatch',
               appid: markerpatch.APPID,
+              steamappid: markerpatch.STEAM_APPID,
               gameDisplayName: gameName,
               achievementName: String(entry.id),
               achievementDisplayName: described.displayName,

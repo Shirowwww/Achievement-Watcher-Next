@@ -116,6 +116,7 @@ async function handleChange(profile, file, ctx) {
           {
             source: 'MadnessPatch',
             appid: madnesspatch.APPID,
+            steamappid: madnesspatch.STEAM_APPID,
             gameDisplayName: gameName,
             achievementName: id,
             achievementDisplayName: described.displayName,
