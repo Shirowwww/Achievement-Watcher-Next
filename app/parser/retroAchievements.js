@@ -377,9 +377,16 @@ function mergeState(previous, fresh, schemaList) {
   return merged;
 }
 
+const isStateObject = (state) => !!state && typeof state === 'object' && !Array.isArray(state);
+
 function readState(gameId) {
   const state = readJson(stateFile(gameId));
-  return state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+  return isStateObject(state) ? state : {};
+}
+
+// A state file missing, blank or unparsable reads as "nothing unlocked", which is not what it knows.
+function hasState(gameId) {
+  return isStateObject(readJson(stateFile(gameId)));
 }
 
 function readSchema(gameId) {
@@ -482,35 +489,66 @@ async function importLibrary(options = {}) {
     const fingerprint = completionFingerprint(row);
     const cached = readSchema(gameId);
     const before = readState(gameId);
-    // More unlocks cached than the account has: a reset an older import failed to drop.
+    // A cached count other than the account's: a reset an older import failed to drop, or a state
+    // file emptied, blanked or deleted by hand.
     const fresh =
       cached &&
       cached.meta &&
       cached.meta.fingerprint === fingerprint &&
       Date.now() - Number(cached.meta.fetchedAt || 0) < SCHEMA_MAX_AGE_MS &&
-      earnedCount(before) <= (Number(row.NumAwarded) || 0);
+      hasState(gameId) &&
+      earnedCount(before) === (Number(row.NumAwarded) || 0);
     if (fresh && !options.force) {
       result.unchanged += 1;
       continue;
     }
-    try {
-      const written = writeGame(gameId, await fetchGameProgress(auth, gameId, requestOptions), { fingerprint }, { supersedes: before });
-      if (!written) result.skipped += 1;
-      else if (written.created) result.created += 1;
-      else result.updated += 1;
-    } catch (err) {
-      if (err && err.code === 'retroachievements-unauthorized') throw err;
-      // Still limited after waiting: every game left would fail the same way. Stop here; the next
-      // import resumes at this game.
-      if (err && err.code === 'retroachievements-rate-limited') {
-        result.rateLimited = true;
-        break;
-      }
-      result.failed += 1;
-    }
+    const outcome = await importGame(auth, gameId, { fingerprint }, before, requestOptions, result);
+    if (outcome === 'stop') break;
     if (delayMs > 0) await sleep(delayMs);
   }
+  if (!result.rateLimited) await importRowlessGames(auth, seen, requestOptions, result, () => delayMs);
   return result;
+}
+
+// One game fetched and written; 'stop' when the rate limit outlasted the wait.
+async function importGame(auth, gameId, meta, before, requestOptions, result) {
+  try {
+    const written = writeGame(gameId, await fetchGameProgress(auth, gameId, requestOptions), meta, { supersedes: before });
+    if (!written) result.skipped += 1;
+    else if (written.created) result.created += 1;
+    else result.updated += 1;
+  } catch (err) {
+    if (err && err.code === 'retroachievements-unauthorized') throw err;
+    // Still limited after waiting: every game left would fail the same way. Stop here; the next
+    // import resumes at this game.
+    if (err && err.code === 'retroachievements-rate-limited') {
+      result.rateLimited = true;
+      return 'stop';
+    }
+    result.failed += 1;
+  }
+  return 'done';
+}
+
+/*
+  The completion list leaves out a game with no unlock left (the last one relocked on the site) and
+  any set of five achievements or fewer. A cached game it does not list is fetched again while the
+  cache still marks something unlocked or cannot be read; one cached all locked costs nothing.
+*/
+async function importRowlessGames(auth, listed, requestOptions, result, delayOf) {
+  for (const appid of listCachedTitles()) {
+    const gameId = normalizeGameId(appid);
+    if (listed.has(gameId)) continue;
+    const before = readState(gameId);
+    if (hasState(gameId) && earnedCount(before) === 0) continue;
+    if ((await importGame(auth, gameId, {}, before, requestOptions, result)) === 'stop') return;
+    if (delayOf() > 0) await sleep(delayOf());
+  }
+}
+
+// A cached game whose state file is missing or unreadable: worth an import now, not in six hours.
+function needsRepair() {
+  return listCachedTitles().some((appid) => !hasState(normalizeGameId(appid)));
 }
 
 // The unlocks of the last `minutes` minutes, across every game, oldest first.
@@ -621,6 +659,8 @@ module.exports = {
   writeGame,
   readSchema,
   readState,
+  hasState,
+  needsRepair,
   fetchGameProgress,
   fetchCompletionProgress,
   completionFingerprint,

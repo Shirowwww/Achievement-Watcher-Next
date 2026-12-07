@@ -116,7 +116,8 @@ ipcMain.on('config-saved', () => {
 
 async function refreshRetroAchievementsInBackground() {
   if (getConfig()?.achievement_source?.retroAchievements === false) return;
-  if (!retroAchievementsModule().status().connected || !accountRefreshDue('retroachievements')) return;
+  const ra = retroAchievementsModule();
+  if (!ra.status().connected || !(accountRefreshDue('retroachievements') || ra.needsRepair())) return;
   const result = await importRetroAchievementsLibrary();
   writeAccountStamp('retroachievements');
   announceLibraryChange('retroachievements:library-changed', result);

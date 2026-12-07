@@ -155,9 +155,10 @@ async function handleGame(ctx, auth, gameId, unlocks, delayStart) {
   });
 
   let schema = ra.readSchema(gameId);
-  if (!schema) {
+  // A state file deleted or blanked would otherwise keep only the live unlocks from now on.
+  if (!schema || !ra.hasState(gameId)) {
     try {
-      ra.writeGame(gameId, await ra.fetchGameProgress(auth, gameId));
+      ra.writeGame(gameId, await ra.fetchGameProgress(auth, gameId), (schema && schema.meta) || {}, { supersedes: state });
       schema = ra.readSchema(gameId);
       if (schema) debug.log(`[retroachievements] added ${schema.name} to the library`);
     } catch (err) {

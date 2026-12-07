@@ -306,3 +306,24 @@ test('with no emulator recognised the account is still polled, every few minutes
     Date.now = originals.now;
   }
 });
+
+test('a live unlock for a game whose state file was deleted fetches the whole game again', async () => {
+  const userData = freshUserData();
+  ra.writeGame('1', GAME);
+  require('fs').unlinkSync(require('path').join(userData, 'steam_cache', 'retroachievements', '1', 'state.json'));
+  const ctx = context();
+  const original = ra.fetchGameProgress;
+  let fetched = 0;
+  ra.fetchGameProgress = async () => {
+    fetched += 1;
+    return { ...GAME, Achievements: { ...GAME.Achievements, 11: { ...GAME.Achievements[11], DateEarned: '2024-01-01 10:00:00' } } };
+  };
+  try {
+    await handleGame(ctx, { username: 'a', apiKey: 'x' }, '1', [unlock('11')], 0);
+  } finally {
+    ra.fetchGameProgress = original;
+  }
+  assert.equal(fetched, 1);
+  assert.deepEqual(ctx.sent.map((m) => m.achievementName), ['11'], 'the new unlock is still announced');
+  assert.deepEqual(Object.keys(ra.readState('1')).sort(), ['11', '9'], 'the earlier unlock is back, not only the live one');
+});

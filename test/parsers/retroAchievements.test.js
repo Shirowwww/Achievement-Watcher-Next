@@ -353,3 +353,58 @@ test('the unlock map carries the hardcore mark through the shared save reader', 
   assert.equal(states['9'].Hardcore, true);
   assert.equal(states['10'].Hardcore, undefined);
 });
+
+// RetroAchievements leaves a game with no unlock out of API_GetUserCompletionProgress (and every set of
+// five achievements or fewer), so relocking the last unlock on the site removes the game's row.
+const SONIC_ALL_LOCKED = {
+  ...SONIC,
+  Achievements: Object.fromEntries(Object.entries(SONIC.Achievements).map(([id, row]) => [id, { ...row, DateEarned: null, DateEarnedHardcore: null }])),
+};
+
+test('relocking the last unlock on the site relocks the game, though its completion row is gone', async () => {
+  tempUserData();
+  const auth = { username: 'MaxMilyin', apiKey: KEY };
+  ra.writeGame('1', SONIC, { fingerprint: ra.completionFingerprint(sonicRow(2)) });
+  const fetch = fakeFetch({ 'API_GetUserCompletionProgress.php': { Total: 0, Results: [] }, 'API_GetGameInfoAndUserProgress.php': SONIC_ALL_LOCKED });
+
+  const result = await ra.importLibrary({ auth, fetch, delayMs: 0 });
+
+  assert.equal(result.updated, 1);
+  assert.deepEqual(ra.getAchievements('ra-1'), {});
+  assert.deepEqual(ra.listCachedTitles(), ['ra-1'], 'the game stays in the library, all locked');
+  const again = fakeFetch({ 'API_GetUserCompletionProgress.php': { Total: 0, Results: [] } });
+  await ra.importLibrary({ auth, fetch: again, delayMs: 0 });
+  assert.equal(again.calls.filter((c) => c.endpoint === 'API_GetGameInfoAndUserProgress.php').length, 0, 'a game cached with nothing unlocked costs no request');
+});
+
+for (const [label, contents] of [
+  ['emptied to {}', '{}'],
+  ['blanked', ''],
+  ['corrupt', '{"1": {"earned": tr'],
+  ['deleted', null],
+]) {
+  test(`a state.json ${label} by hand is fetched again by the next import, though the row did not move`, async () => {
+    const userData = tempUserData();
+    const auth = { username: 'MaxMilyin', apiKey: KEY };
+    const row = sonicRow(2);
+    ra.writeGame('1', SONIC, { fingerprint: ra.completionFingerprint(row) });
+    const file = path.join(userData, 'steam_cache', 'retroachievements', '1', 'state.json');
+    if (contents === null) fs.unlinkSync(file);
+    else fs.writeFileSync(file, contents);
+    const fetch = fakeFetch({ 'API_GetUserCompletionProgress.php': { Total: 1, Results: [row] }, 'API_GetGameInfoAndUserProgress.php': SONIC });
+
+    const result = await ra.importLibrary({ auth, fetch, delayMs: 0 });
+
+    assert.equal(result.updated, 1);
+    assert.deepEqual(Object.keys(ra.getAchievements('ra-1')).sort(), ['10', '9']);
+  });
+}
+
+test('a cache whose state is missing or unreadable asks for a repair import', () => {
+  const userData = tempUserData();
+  assert.equal(ra.needsRepair(), false);
+  ra.writeGame('1', SONIC);
+  assert.equal(ra.needsRepair(), false);
+  fs.writeFileSync(path.join(userData, 'steam_cache', 'retroachievements', '1', 'state.json'), '');
+  assert.equal(ra.needsRepair(), true);
+});
