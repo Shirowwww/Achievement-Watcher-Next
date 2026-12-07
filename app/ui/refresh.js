@@ -19,6 +19,20 @@
 function refreshLibrary() {
   forgetDiscoveryCache();
   resetUI();
+  refreshRetroAchievements();
+}
+
+// A connected RetroAchievements account is asked too: one call when nothing changed on the site.
+async function refreshRetroAchievements() {
+  try {
+    const status = (await ipcRenderer.invoke('retroachievements:status')) || {};
+    if (!status.connected) return;
+    const res = (await ipcRenderer.invoke('retroachievements:import')) || {};
+    const r = res.result || {};
+    if (res.ok && (r.created || 0) + (r.updated || 0) > 0) app.onStart();
+  } catch (err) {
+    debug.log(`[refresh] RetroAchievements check failed: ${err && err.message ? err.message : err}`);
+  }
 }
 
 function resetUI() {

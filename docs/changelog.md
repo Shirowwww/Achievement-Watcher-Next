@@ -61,6 +61,8 @@ renamed in 3.9.0 and the history is kept under one file.
   in the library: the folder tile folds into the game instead of taking the exe back after a refresh.
 - **Games installed by RecompLauncher start through it**, so they keep RecompLauncher's settings,
   while playtime and live unlocks still follow the game's own process.
+- **F5 checks RetroAchievements too** when an account is connected, so changes made on the site
+  show without going to Settings. When nothing changed there it costs a single request.
 - **RetroAchievements unlocks show live for PC recompilations and ports.** A game with
   RetroAchievements built in (a GameCube recompilation, for example) started from the executable
   set in AW Next is now watched like an emulator, so its unlocks pop within seconds instead of only

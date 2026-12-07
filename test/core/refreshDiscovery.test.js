@@ -14,7 +14,15 @@ test('F5 and the refresh button forget the discovery cache before rescanning', (
   const refresh = read('ui/refresh.js');
   assert.match(refresh, /e\.preventDefault\(\);\s*refreshLibrary\(\);/);
   assert.match(refresh, /addEventListener\('refresh-library', \(\) => refreshLibrary\(\)\)/);
-  assert.match(refresh, /function refreshLibrary\(\) \{\s*forgetDiscoveryCache\(\);\s*resetUI\(\);\s*\}/);
+  assert.match(refresh, /function refreshLibrary\(\) \{\s*forgetDiscoveryCache\(\);\s*resetUI\(\);\s*refreshRetroAchievements\(\);\s*\}/);
+});
+
+test('F5 asks a connected RetroAchievements account too, and rescans only when it changed something', () => {
+  const refresh = read('ui/refresh.js');
+  const check = refresh.slice(refresh.indexOf('async function refreshRetroAchievements()'));
+  assert.match(check, /invoke\('retroachievements:status'\)[\s\S]*if \(!status\.connected\) return;/);
+  assert.match(check, /invoke\('retroachievements:import'\)/);
+  assert.match(check, /\(r\.created \|\| 0\) \+ \(r\.updated \|\| 0\) > 0\) app\.onStart\(\)/);
 });
 
 test('resetUI alone, the path of a Settings save, keeps the discovery cache', () => {
