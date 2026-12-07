@@ -50,6 +50,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The Ubisoft achievement fix no longer crashes games when the Windows user name has letters
   outside English**, such as Cyrillic. The Uplay loader could not read that folder and the game
   closed at launch; AW Next now gives it the folder's short name, which every loader can read.
+- **Adding a Ubisoft game by hand names its real Uplay generation**: an R1 game was announced as
+  Uplay R2.
 - **RetroAchievements relocks reach zero.** Relocking a game's last unlock on the site now clears it
   in AW Next too, and a cached game file that was emptied, deleted or damaged is fetched again on
   its own instead of stalling until its data is cleared.

@@ -123,7 +123,8 @@ function steamEmulator(found, loader, sceneGames) {
     folderGames(dir)     what the library's folder readers find there (previewWatchedFolder)
     goldberg(dir)        goldberg.findCompatibleGames([dir])[0]-shaped, when it is an emulator setup
     crackLoader(dir)     crackLoaderDetect.detectWorkingCrackLoader(dir)
-    uplayEmulator(dir)   true when a Goldberg Uplay R2 loader serves the folder
+    uplayEmulator(dir)   true when a Goldberg Uplay R1/R2 loader serves the folder
+    uplayLabel(dir)      'Uplay R1' or 'Uplay R2', the generation of that loader
     steamAppid(dir)      the AppID Steam's own manifest gives the folder
     launcherInstall(dir) true when an official launcher owns the folder
 */
@@ -148,7 +149,11 @@ async function detectManualGame(exePath, deps = {}) {
   const [found, loader, uplay] = await Promise.all([call('goldberg', gameDir, null), call('crackLoader', gameDir, null), call('uplayEmulator', gameDir, false)]);
   const emulated = steamEmulator(found, loader, games);
   if (emulated) return { gameDir, ...emulated };
-  if (uplay) return { gameDir, ...result({ kind: 'steam-emulator', name: 'Uplay R2', achievements: 'by-title' }) };
+  if (uplay) {
+    // The generation the folder's loader really is: an R1 game shown as R2 sends users looking for the wrong files.
+    const name = (await call('uplayLabel', gameDir, '')) || 'Uplay R2';
+    return { gameDir, ...result({ kind: 'steam-emulator', name, achievements: 'by-title' }) };
+  }
 
   if (steamAppid) return { gameDir, ...result({ kind: 'store', name: 'Steam', appid: steamAppid, achievements: 'store' }) };
   if (await call('launcherInstall', gameDir, false)) return { gameDir, ...result({ kind: 'store', achievements: 'store' }) };
@@ -228,6 +233,7 @@ function defaultReaders({ folderGames, blockedRoots = [] } = {}) {
       return loader ? { ...loader, name: loaderName(loader), appid: loaderAppid(loader) } : null;
     },
     uplayEmulator: (dir) => require('../parser/uplayR2Loader.js').hasEmulatorEvidence(dir),
+    uplayLabel: (dir) => (require('../parser/uplayR2Loader.js').flavourForDir(dir) || {}).label || '',
     steamAppid: (dir) => launcherDetect.steamLibraryAppid(dir),
     launcherInstall: (dir) => launcherDetect.isOfficialLauncherInstall(dir),
   };

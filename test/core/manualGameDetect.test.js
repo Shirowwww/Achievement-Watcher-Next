@@ -27,6 +27,14 @@ test('a crack loader is named after the loader, and with no AppID the title is l
   assert.equal(found.achievements, 'by-title');
 });
 
+test('a Ubisoft game names the Uplay generation its loader really is', async () => {
+  const r1 = await detectManualGame(exeIn(GAME, 'ACOdyssey.exe'), { uplayEmulator: () => true, uplayLabel: () => 'Uplay R1' });
+  assert.equal(r1.name, 'Uplay R1');
+  assert.equal(r1.achievements, 'by-title');
+  const unknown = await detectManualGame(exeIn(GAME, 'Game.exe'), { uplayEmulator: () => true });
+  assert.equal(unknown.name, 'Uplay R2');
+});
+
 test('a scene release read from its ini takes the AppID and the family the save reader found', async () => {
   const found = await detectManualGame(exeIn(GAME, 'Game.exe'), {
     folderGames: () => [{ appid: '1245620', source: 'Rune', data: { type: 'file' } }],
