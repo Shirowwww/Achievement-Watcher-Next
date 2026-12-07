@@ -21,7 +21,12 @@ const MAX_DEPTH = 4;
 const MAX_DIRECTORIES = 3000;
 const SKIP_DIRECTORIES = new Set(['$recycle.bin', 'system volume information', 'windows', 'node_modules', '.git', 'appdata', 'programdata']);
 const LIST_FOLDERS = new Set(['achievements', 'savedata']);
-const LIST_FORMATS = new Set(['toml', 'tsv', 'json']);
+const LIST_FORMATS = new Set(['toml', 'tsv', 'json', 'xexrecomp']);
+// XEXRecomp's data folder beside its exe, and the bounds of the log read that can name its title.
+const XEX_RECOMP_DATA = 'hdd';
+const XEX_RECOMP_BOOT_RE = /boot: title ([0-9A-F]{8})\b/i;
+const XEX_RECOMP_LOG_BYTES = 256 * 1024;
+const MAX_XEX_RECOMP_LOGS = 4;
 // Xenia's own program: a dump beside it is the emulator's game, not a recompiled install.
 const EMULATOR_EXE_RE = /^xenia/i;
 const MAX_CACHED_TITLE_IDS = 1000;
@@ -111,7 +116,76 @@ function profileJsonTarget(dir, entry, root, folder) {
   return { format: 'json', file, gameDir, folder: gameDir ? path.basename(gameDir) : folder };
 }
 
-// The lists one folder entry stands for: a default.xex, a profile's JSON, an achievements or SaveData folder.
+// The title in the newest log that names one: the runtime logs "boot: title <TITLEID>" at each start.
+function loggedTitleId(gameDir) {
+  const logs = ports.childPath(gameDir, 'logs', true, readDirectory);
+  const files = (logs ? readDirectory(logs) : [])
+    .filter((entry) => entry.isFile() && /\.log$/i.test(entry.name))
+    .map((entry) => {
+      const file = path.join(logs, entry.name);
+      try {
+        return { file, mtime: fs.statSync(file).mtimeMs };
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.mtime - a.mtime);
+  for (const { file } of files.slice(0, MAX_XEX_RECOMP_LOGS)) {
+    const match = XEX_RECOMP_BOOT_RE.exec(readHead(file, XEX_RECOMP_LOG_BYTES));
+    if (match) return match[1].toUpperCase();
+  }
+  return '';
+}
+
+// The first `bytes` of a file as text, '' when it cannot be read.
+function readHead(file, bytes) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const head = Buffer.alloc(bytes);
+    return head.toString('latin1', 0, fs.readSync(fd, head, 0, bytes, 0));
+  } catch {
+    return '';
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
+// The one title the runtime keeps saves for, under hdd\hdd\Content\<XUID>\<TITLEID>.
+function contentTitleId(hddDir) {
+  const partition = ports.childPath(hddDir, 'hdd', true, readDirectory);
+  const content = partition ? ports.childPath(partition, 'Content', true, readDirectory) : '';
+  const titles = new Set();
+  for (const profile of content ? readDirectory(content) : []) {
+    if (!profile.isDirectory() || !/^[0-9A-F]{16}$/i.test(profile.name)) continue;
+    for (const title of readDirectory(path.join(content, profile.name))) {
+      if (title.isDirectory() && state.TITLE_ID_RE.test(title.name)) titles.add(title.name.toUpperCase());
+    }
+  }
+  return titles.size === 1 ? [...titles][0] : '';
+}
+
+/*
+  XEXRecomp keeps <exe folder>\hdd\achievements.bin and names no title in it: the title comes from
+  the game's assets\default.xex, else the save folders the runtime made, else its log.
+*/
+function xexRecompTarget(gameDir, hddDir) {
+  const file = ports.childPath(hddDir, 'achievements.bin', false, readDirectory);
+  if (!file || !exesIn(gameDir).length) return [];
+  const assets = ports.childPath(gameDir, 'assets', true, readDirectory);
+  const xexFile = assets ? ports.childPath(assets, 'default.xex', false, readDirectory) : '';
+  const xexTitle = xexFile ? cachedTitleId(xexFile) : '';
+  const titleId = xexTitle || contentTitleId(hddDir) || loggedTitleId(gameDir);
+  if (!titleId) {
+    debug.log(`[x360recomp] '${file}' is not listed: no default.xex, save folder or log names its title`);
+    return [];
+  }
+  return [{ format: 'xexrecomp', titleId, file, gameDir, folder: path.basename(gameDir), ...(xexTitle ? { xex: xexFile } : {}) }];
+}
+
+// The lists one folder entry stands for: a default.xex, a profile's JSON, an achievements or SaveData
+// folder, XEXRecomp's hdd folder.
 function entryTargets(dir, entry, root, folder) {
   if (entry.isFile()) {
     if (entry.name.toLowerCase() === 'default.xex') return [{ format: 'xex', file: path.join(dir, entry.name) }];
@@ -119,6 +193,7 @@ function entryTargets(dir, entry, root, folder) {
     return profileJson ? [profileJson] : [];
   }
   const lower = entry.name.toLowerCase();
+  if (entry.isDirectory() && lower === XEX_RECOMP_DATA) return xexRecompTarget(dir, path.join(dir, entry.name));
   if (!entry.isDirectory() || !LIST_FOLDERS.has(lower)) return [];
   // A Documents folder holds no executable and keeps its own name.
   const gameDir = gameRootOf(dir, root);
@@ -165,9 +240,12 @@ function discover(root) {
     const entries = readDirectory(dir);
     found.push(...portTargetsIn(dir, entries, depth, folder, root));
     for (const entry of entries) {
-      found.push(...entryTargets(dir, entry, root, folder));
+      const lists = entryTargets(dir, entry, root, folder);
+      found.push(...lists);
       const lower = entry.name.toLowerCase();
-      if (entry.isDirectory() && !LIST_FOLDERS.has(lower) && depth < MAX_DEPTH && !SKIP_DIRECTORIES.has(lower)) {
+      // An XEXRecomp hdd folder holds the game's saves, never another game.
+      const isGameData = lists.some((target) => target.format === 'xexrecomp');
+      if (entry.isDirectory() && !isGameData && !LIST_FOLDERS.has(lower) && depth < MAX_DEPTH && !SKIP_DIRECTORIES.has(lower)) {
         queue.push({ dir: path.join(dir, entry.name), depth: depth + 1, folder: depth === 0 ? entry.name : folder });
       }
     }

@@ -2,17 +2,18 @@
 
 /*
   Xbox 360 games recompiled to run natively on PC (ReXGlue and projects built the same way). There is
-  no emulator profile: each game writes its own unlock list, in one of three shapes.
+  no emulator profile: each game writes its own unlock list, in one of four shapes.
 
     <root>\achievements\<TITLEID>.toml        ReXGlue runtime: [unlocked.<id>] filetime = <FILETIME>
     <root>\Achievements\<TITLEID>\<XUID>.tsv   a tag/title id/XUID header, then "<id>\t<FILETIME>" rows
     <root>\SaveData\Achievements.json          the full list with names, gamerscore and an unlocked flag
+    <exe folder>\hdd\achievements.bin          XEXRecomp runtime: 16-byte records of id and unix time
 
   Ports known by name (x360Ports.js) add ACH-DATA and Lost Odyssey's `id=unixtime` achievements.ini;
   lists of one title found in several places (profiles/<name>/, a second install) are merged.
 
   <root> is the game folder, or the game's own folder under Documents (ReXGlue's default). Only the
-  JSON shape carries its texts. For the other two the game's own default.xex is the exact source (its
+  JSON shape carries its texts. For the others the game's own default.xex is the exact source (its
   SPA: every language, the real image ids, the icons themselves); dbox.tools, which lists every Xbox
   360 achievement by title id, stands in when no default.xex has been found.
 
@@ -55,6 +56,7 @@ module.exports = {
   parseJson: formats.parseJson,
   parseUnleashed: formats.parseUnleashed,
   parseEarnedIni: formats.parseEarnedIni,
+  parseXexRecompBin: formats.parseXexRecompBin,
   clearJsonBuffer: formats.clearJsonBuffer,
   filetimeToUnixSeconds: formats.filetimeToUnixSeconds,
   gameName: schema.gameName,

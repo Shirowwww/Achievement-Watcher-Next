@@ -2,8 +2,8 @@
 
 /*
   The unlock lists the recompiled games write, read into one id -> unix seconds map per game:
-  ReXGlue's toml, the TSV profiles, the JSON list, Unleashed's ACH-DATA and Lost Odyssey's earned
-  ini. A list a game keeps per profile is merged, each unlock at its earliest known time.
+  ReXGlue's toml, the TSV profiles, the JSON list, Unleashed's ACH-DATA, Lost Odyssey's earned ini
+  and XEXRecomp's achievements.bin. A list a game keeps per profile is merged, each unlock at its earliest known time.
 */
 
 const fs = require('fs');
@@ -119,6 +119,23 @@ function parseEarnedIni(text) {
     if (id < 1 || id > 0xffff) throw new Error('earned list has an incomplete entry');
     if (unlocked.has(id)) throw new Error(`earned list has a repeated id ${id}`);
     unlocked.set(id, plausibleUnix(Number(row[2])));
+  }
+  return unlocked;
+}
+
+/*
+  XEXRecomp's hdd/achievements.bin: one 16-byte record per unlock, a u32 achievement id, four unused
+  bytes and a u64 unix time, all little-endian. A size that is not whole records is a torn write.
+*/
+const XEX_RECOMP_RECORD = 16;
+function parseXexRecompBin(buffer) {
+  if (buffer.length % XEX_RECOMP_RECORD !== 0) throw new Error(`achievements.bin is not whole records (${buffer.length} bytes)`);
+  const unlocked = new Map();
+  for (let at = 0; at < buffer.length; at += XEX_RECOMP_RECORD) {
+    const id = buffer.readUInt32LE(at);
+    const seconds = plausibleUnix(Number(buffer.readBigUInt64LE(at + 8)));
+    const previous = unlocked.get(id);
+    if (previous === undefined || (seconds > 0 && (previous === 0 || seconds < previous))) unlocked.set(id, seconds);
   }
   return unlocked;
 }
@@ -279,6 +296,8 @@ function getAchievements(data) {
     unlocked = profileUnlocks(info, (buffer) => parseUnleashed(buffer, info.records));
   } else if (info.format === 'json') {
     unlocked = profileUnlocks(info, unlockedInJson);
+  } else if (info.format === 'xexrecomp') {
+    unlocked = profileUnlocks(info, parseXexRecompBin);
   }
   return [...applyIdAliases(unlocked, info.idAliases)].map(([id, earned_time]) => ({ id: String(id), achieved: true, earned_time }));
 }
@@ -289,6 +308,7 @@ module.exports = {
   parseToml,
   parseUnleashed,
   parseEarnedIni,
+  parseXexRecompBin,
   parseTsv,
   decodeText,
   parseJson,

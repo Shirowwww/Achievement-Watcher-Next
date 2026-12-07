@@ -57,6 +57,7 @@ function x360Format(name) {
   if (name === 'achievements.ini') return 'x360-earned-ini';
   if (name === 'ach-data' || name === 'sonicnextachievementdata.bin') return 'ach-data';
   if (name === 'achievements.json') return 'x360-json';
+  if (name === 'achievements.bin') return 'x360-xexrecomp';
   return null;
 }
 
@@ -99,6 +100,8 @@ const EDITORS = {
   'x360-earned-ini': (ctx) => eachTextId(ctx.x360Ids, text.relockEarnedIni),
   'ach-data': (ctx) => eachId(ctx.x360Ids, binary.relockAchData),
   'x360-json': (ctx) => eachId(ctx.x360Ids, (buffer, id) => cleared(lazy('x360RecompFormats.js').clearJsonBuffer(buffer, id))),
+  // XEXRecomp's records are XLLN's shape: 16 bytes opening on a u32 LE id.
+  'x360-xexrecomp': (ctx) => eachId(ctx.x360Ids, binary.relockXlln),
   'ps3recomp-json': (ctx) => ctx.number != null && viaUtf8((source) => lazy('ps3Recomp.js').relockUnlocks(source, ctx.number)),
   'ps3recomp-txt': (ctx) => ctx.number != null && viaUtf8((source) => lazy('ps3Recomp.js').relockInstalledUnlocks(source, ctx.number)),
   xlln: (ctx) => ctx.number != null && ((buffer) => binary.relockXlln(buffer, ctx.number)),

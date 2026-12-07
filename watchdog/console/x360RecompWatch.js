@@ -43,9 +43,9 @@ const NEW_LIST_SETTLE_MS = 3000;
 const LIST_GONE_MS = 1500;
 const RECENT_UNLOCK_S = 15 * 60;
 // The lists themselves (achievements\<TITLEID>.toml, a TSV profile, the JSON, ACH-DATA, per-profile
-// lists) and the files whose arrival names a port's folders: reNut's renut.cfg, Lost Odyssey's
-// game-path.txt and friends. Anything else in an achievements folder is never read.
-const LIST_PATH_RE = /[\\/]achievements(?:[\\/][0-9a-f]{8}(?:\.toml|[\\/][^\\/]+\.tsv)?)?$|[\\/]savedata[\\/]achievements\.json$|[\\/]save[\\/](?:ach-data|sonicnextachievementdata\.bin)$|[\\/]profiles?[\\/](?:[^\\/]+[\\/])?achievements\.(?:ini|json)$|[\\/](?:renut\.cfg|game-path\.txt|saves\.path|gow2\.toml|gow2_game_path\.txt)$/i;
+// lists, XEXRecomp's hdd\achievements.bin) and the files whose arrival names a port's folders: reNut's
+// renut.cfg, Lost Odyssey's game-path.txt and friends. Anything else in an achievements folder is never read.
+const LIST_PATH_RE = /[\\/]achievements(?:[\\/][0-9a-f]{8}(?:\.toml|[\\/][^\\/]+\.tsv)?)?$|[\\/]savedata[\\/]achievements\.json$|[\\/]save[\\/](?:ach-data|sonicnextachievementdata\.bin)$|[\\/]profiles?[\\/](?:[^\\/]+[\\/])?achievements\.(?:ini|json)$|[\\/]hdd[\\/]achievements\.bin$|[\\/](?:renut\.cfg|game-path\.txt|saves\.path|gow2\.toml|gow2_game_path\.txt)$/i;
 
 const watchers = kit.createWatcherList('x360recomp', debug);
 let lifecycle = 0; // bumped by stop(), so an in-flight rediscover() can tell it was cancelled
@@ -140,13 +140,25 @@ const isDuplicateUnlock = kit.createDuplicateGuard();
   ReXGlue deletes the list before renaming its replacement in: read in between, it looks empty, and
   that baseline would replay every unlock as new on the next write. Still gone a moment later, it
   was removed on purpose (a reset): the baseline starts over, so re-earned ones toast. With several
-  profiles, the one whose list went is the one reset; the others still count. True when it was gone.
+  profiles, the one whose list went is the one reset; the others still count. XEXRecomp truncates its
+  list in place, so an empty one is gone too. True when it stayed gone; back, it is read now.
 */
+function isGoneList(file, format) {
+  let size;
+  try {
+    size = fs.statSync(file).size;
+  } catch {
+    return true;
+  }
+  return format === 'xexrecomp' && size === 0;
+}
+
 async function settledGoneList(record, changedFile) {
   const listFile = changedFile && record.data.format !== 'tsv' ? changedFile : record.data.file;
-  if (!listFile || fs.existsSync(listFile)) return false;
+  if (!listFile || !isGoneList(listFile, record.data.format)) return false;
   await new Promise((resolve) => setTimeout(resolve, LIST_GONE_MS));
-  if (!fs.existsSync(listFile)) cacheSave(record.appid, x360.getAchievements(record.data).map((entry) => entry.id));
+  if (!isGoneList(listFile, record.data.format)) return false;
+  cacheSave(record.appid, x360.getAchievements(record.data).map((entry) => entry.id));
   return true;
 }
 

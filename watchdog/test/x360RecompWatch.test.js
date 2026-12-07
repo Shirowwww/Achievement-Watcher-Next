@@ -310,3 +310,56 @@ test('the folders followed for new games are told apart the way the platform com
   assert.equal(watcher._internal.watchRoots(config).length, 1, 'Windows does not');
 });
 
+// XEXRecomp's hdd\achievements.bin (#270): u32 id, four unused bytes, u64 unix seconds per unlock.
+function xexRecords(list) {
+  const buffer = Buffer.alloc(list.length * 16);
+  list.forEach(([id, seconds], index) => {
+    buffer.writeUInt32LE(id, index * 16);
+    buffer.writeBigUInt64LE(BigInt(seconds), index * 16 + 8);
+  });
+  return buffer;
+}
+
+test('an XEXRecomp game is found in a user folder and a record appended to its file toasts', async () => {
+  const titleId = '545107D1';
+  const game = path.join(temp, 'XexLibrary', 'SaintsRow');
+  write(path.join(game, 'SaintsRow.exe'), 'MZ');
+  write(path.join(game, 'hdd', 'hdd', 'Content', 'E000000000000001', titleId, '00000001', 'Save', 'game.dat'), 'save');
+  const file = write(path.join(game, 'hdd', 'achievements.bin'), xexRecords([[37, 1796655472]]));
+  const config = write(path.join(temp, 'xex-userdir.db'), JSON.stringify([{ path: path.join(temp, 'XexLibrary'), enabled: true }]));
+  cacheTitle(titleId, [37, 38, 39]);
+
+  const [record] = discover(config, []);
+  assert.equal(record.appid, `x360-${titleId}`);
+  assert.equal(watchSpec(record).dir, path.join(game, 'hdd'));
+  assert.ok(watchSpec(record).matches('achievements.bin'));
+  assert.ok(watcher._internal.wakesDiscovery(path.join(temp, 'Elsewhere', 'Game', 'hdd', 'achievements.bin')), 'a first unlock elsewhere wakes discovery');
+
+  const sent = [];
+  await handleChange(record, '', ctxFor(sent));
+  assert.equal(sent.length, 0, 'the first sight only records the baseline');
+
+  fs.writeFileSync(file, xexRecords([[37, 1796655472], [38, 1796659072], [4242, 1796659072]]));
+  await handleChange(record, file, ctxFor(sent));
+  assert.deepEqual(
+    sent.map((event) => [event.achievementDisplayName, event.time]),
+    [['Name 38', 1796659072]],
+    'the new record toasts at its own time, an id the list lacks does not'
+  );
+
+  // The runtime truncates the file before writing it again: that moment is not a reset.
+  fs.writeFileSync(file, Buffer.alloc(0));
+  const transient = handleChange(record, file, ctxFor(sent));
+  setTimeout(() => fs.writeFileSync(file, xexRecords([[37, 1796655472], [38, 1796659072], [39, 1796660000]])), 100);
+  await transient;
+  assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Name 38', 'Name 39'], 'only the unlock written after the truncation toasts');
+
+  // An in-game reset leaves the file empty for good: earning one again toasts again.
+  fs.writeFileSync(file, Buffer.alloc(0));
+  await handleChange(record, file, ctxFor(sent));
+  fs.writeFileSync(file, xexRecords([[37, 1796670000]]));
+  await handleChange(record, file, ctxFor(sent));
+  assert.equal(sent.at(-1).achievementDisplayName, 'Name 37');
+  assert.equal(sent.length, 3);
+});
+
