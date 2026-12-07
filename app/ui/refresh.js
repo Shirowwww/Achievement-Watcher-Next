@@ -6,14 +6,20 @@
       if ((e.ctrlKey && e.which === 82) || e.which === 116) {
         //CTRL+R or F5
         e.preventDefault();
-        resetUI();
+        refreshLibrary();
       }
     });
     // The same rescan as F5, for anyone who never guessed the shortcut.
     const titleBar = $('title-bar')[0];
-    if (titleBar) titleBar.addEventListener('refresh-library', () => resetUI());
+    if (titleBar) titleBar.addEventListener('refresh-library', () => refreshLibrary());
   });
 })(window.jQuery, window, document);
+
+// A refresh the user asked for walks the folders again, even right after another scan.
+function refreshLibrary() {
+  forgetDiscoveryCache();
+  resetUI();
+}
 
 function resetUI() {
   // The game page stays up through the scan and is painted again from the new data at its end;

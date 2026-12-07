@@ -363,6 +363,9 @@ function createScanHost({
       discoverDirs = null;
       if (child) remote('forgetScanCaches', []).catch((err) => log(`[scan-host] forgetScanCaches failed => ${err.message}`));
     },
+    forgetDiscoveryCache() {
+      if (child) remote('forgetDiscoveryCache', []).catch((err) => log(`[scan-host] forgetDiscoveryCache failed => ${err.message}`));
+    },
     // Starts the host ahead of the first call, so its module loading overlaps the caller's own.
     warm() {
       try {

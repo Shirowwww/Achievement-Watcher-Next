@@ -1648,6 +1648,16 @@ function forgetScanCaches() {
   }
 }
 
+// oxlint-disable-next-line no-unused-vars -- called from ui/refresh.js (shared classic-script scope).
+function forgetDiscoveryCache() {
+  scanHost.forgetDiscoveryCache();
+  try {
+    achievements.forgetDiscoveryCache();
+  } catch (err) {
+    debug.log(`[refresh] could not clear the discovery cache: ${err}`);
+  }
+}
+
 // Empty string when the stored library may be served in place of a full scan, otherwise why it may
 // not - see util/libraryReuse.js. The file sweep runs in the scan host, so the answer is a promise.
 function libraryReuseRefusal(entry, options) {

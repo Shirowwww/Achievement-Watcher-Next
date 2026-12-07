@@ -135,6 +135,7 @@ const methods = {
     steam.forgetAppSearches();
     steam.forgetLocalSchemaLocations();
   },
+  forgetDiscoveryCache: () => parser().forgetDiscoveryCache(),
 };
 
 process.on('message', async (message) => {

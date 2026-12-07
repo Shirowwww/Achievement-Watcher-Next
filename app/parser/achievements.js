@@ -5464,6 +5464,12 @@ module.exports.forgetInstallScanCache = () => {
   _manualAppidByTitle.clear();
 };
 
+// F5 and the refresh button only: a folder added a few seconds ago must be walked now, while a
+// Settings save keeps serving the discovery it ran a moment before.
+module.exports.forgetDiscoveryCache = () => {
+  _discoverCache = null;
+};
+
 // Lightweight discovery-only pass: runs the same folder/library walk makeList uses but skips the
 // heavy per-game achievement/icon loading. Returns the list of discovered appids (as strings).
 // Used by the renderer's periodic background detection to spot newly-installed games cheaply and
