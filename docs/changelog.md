@@ -54,6 +54,9 @@ renamed in 3.9.0 and the history is kept under one file.
   that port again, unlocks and playtime included.
 - **Ubisoft games cracked by CODEX or EMPRESS are recognised** as Uplay games, added by hand
   included, so the Ubisoft achievement fix can be applied to them.
+- **The Ubisoft achievement fix no longer crashes games when the Windows user name has letters
+  outside English**, such as Cyrillic. The Uplay loader could not read that folder and the game
+  closed at launch; AW Next now gives it the folder's short name, which every loader can read.
 - **RetroAchievements relocks reach zero.** Relocking a game's last unlock on the site now clears it
   in AW Next too, and a cached game file that was emptied, deleted or damaged is fetched again on
   its own instead of stalling until its data is cleared.
