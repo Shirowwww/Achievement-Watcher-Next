@@ -104,6 +104,13 @@ test('account-only sources cannot be launched and keep their rates to themselves
   assert.equal(identity.rarityPolicyOf('Codex'), '');
 });
 
+test('an account-only game launches once an executable is configured for it', () => {
+  assert.equal(identity.canLaunchGame('RetroAchievements', ''), false);
+  assert.equal(identity.canLaunchGame('RetroAchievements', 'D:\\Games\\MGS\\MGSTTS.exe'), true);
+  assert.equal(identity.canLaunchGame('PlayStation Network', 'D:\\Games\\port.exe'), true);
+  assert.equal(identity.canLaunchGame('Codex', ''), true);
+});
+
 test('each record type is read through one entry of the dispatch map', () => {
   const { SOURCE_READERS } = require(path.join(appDir, 'parser', 'achievements.js'))._internal;
   for (const [type, reader] of Object.entries(SOURCE_READERS)) {

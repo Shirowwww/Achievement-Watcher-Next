@@ -2522,10 +2522,12 @@ function unrealDeclaredAppid(dir) {
   return '';
 }
 
-// The exes whose folders the unconfigured scan leaves alone: games with a Steam AppID, and games
-// added by hand, which would otherwise come back a second time under their folder name.
+// The exes whose folders the unconfigured scan leaves alone: games with a Steam AppID, games added
+// by hand, and account games (RetroAchievements, PlayStation) given a PC port's executable, which
+// would otherwise come back a second time under their folder name, without the account's unlocks.
+const CLAIMING_APPID = /^(?:[0-9]+|ra-[0-9]+|psn-[\w-]+)$/i;
 function claimedInstallExes({ exeEntries = [], manualEntries = [] } = {}) {
-  const fromExeList = exeEntries.filter((e) => e && e.exe && /^[0-9]+$/.test(String(e.appid))).map((e) => e.exe);
+  const fromExeList = exeEntries.filter((e) => e && e.exe && CLAIMING_APPID.test(String(e.appid))).map((e) => e.exe);
   const fromManual = manualEntries.filter((e) => e && e.exe).map((e) => e.exe);
   return [...new Set([...fromExeList, ...fromManual])];
 }

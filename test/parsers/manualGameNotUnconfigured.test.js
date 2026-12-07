@@ -24,6 +24,17 @@ test('a manually added game claims its folder from the unconfigured scan', () =>
   assert.deepEqual(exes, ['C:\\Games\\Portal\\portal.exe', 'C:\\Games\\Manual Hollow\\hollow_knight.exe']);
 });
 
+test('an account game given an executable claims that folder, so it stays one game with its unlocks', () => {
+  const exe = 'D:\\Games\\MGS Twin Snakes\\MGSTTS.exe';
+  for (const exeEntries of [
+    [{ appid: 'ra-11240', exe }, { appid: 'local-0abc', exe: 'D:\\Games\\Other\\other.exe' }],
+    [{ appid: 'local-0abc', exe: 'D:\\Games\\Other\\other.exe' }, { appid: 'ra-11240', exe }],
+  ]) {
+    assert.deepEqual(claimedInstallExes({ exeEntries }), [exe]);
+  }
+  assert.deepEqual(claimedInstallExes({ exeEntries: [{ appid: 'psn-NPWR01234_00', exe }] }), [exe]);
+});
+
 test('nothing to claim gives an empty list', () => {
   assert.deepEqual(claimedInstallExes({}), []);
 });

@@ -109,3 +109,15 @@ test('every locale names and explains the Play button setting', () => {
     assert.ok(String(playButton?.description || '').trim(), `${file}: missing Play button setting description`);
   }
 });
+
+test('setting or clearing an executable repaints the tile Play button at once, without a scan', () => {
+  const sync = appSource.indexOf('function syncTilePlayButton(appid)');
+  assert.notEqual(sync, -1, 'the one-tile Play button sync must exist');
+  assert.match(appSource.slice(sync, sync + 900), /isLaunchable\(game\)/);
+  for (const marker of ['async function pickGameExecutable(appid)', "$('#game-config').on('click', '.unlink'", 'onGameConfigSaveClick: async function']) {
+    const start = appSource.indexOf(marker);
+    assert.notEqual(start, -1, marker);
+    const end = appSource.indexOf('syncTilePlayButton(appid)', start);
+    assert.ok(end !== -1 && end - start < 2500, `${marker} must repaint the tile`);
+  }
+});

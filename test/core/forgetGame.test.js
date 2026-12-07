@@ -36,6 +36,51 @@ test('every cache of the game goes, and nothing of another game', (t) => {
   assert.ok(fs.existsSync(path.join(cache, 'icon', '860510', 'b.jpg')));
 });
 
+test('a RetroAchievements game loses its cached list and unlocks, another RA game keeps its own', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-forget-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const ra = path.join(root, 'steam_cache', 'retroachievements');
+  write(path.join(ra, '11240', 'schema.json'), '{}');
+  write(path.join(ra, '11240', 'state.json'), '{}');
+  write(path.join(ra, '1', 'schema.json'), '{}');
+  write(path.join(root, 'steam_cache', 'icon', 'ra-11240', 'a.png'));
+
+  const forgetPlan = forgetGame.plan({ userDataPath: root, appids: ['ra-11240'], source: 'RetroAchievements' });
+  forgetGame.run(forgetPlan);
+  assert.ok(!fs.existsSync(path.join(ra, '11240')));
+  assert.ok(!fs.existsSync(path.join(root, 'steam_cache', 'icon', 'ra-11240')));
+  assert.ok(fs.existsSync(path.join(ra, '1', 'schema.json')), 'another RA game is untouched');
+});
+
+test('the per-source caches keyed by the game id go too, each store only for its own games', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-forget-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cache = path.join(root, 'steam_cache');
+  const files = {
+    psn: path.join(cache, 'psn', 'NPWR01234_00', 'state.json'),
+    x360: path.join(cache, 'x360recomp', '4D5307E6.json'),
+    x360Title: path.join(cache, 'x360recomp', 'title-4D5307E6.json'),
+    x360Icon: path.join(root, 'icon_cache', 'x360recomp', '4D5307E6', 'i.png'),
+    xbox: path.join(cache, 'xbox', '1717113201', 'state.json'),
+    progress: path.join(cache, 'progress', '400.json'),
+    rarity: path.join(cache, 'rarity', '400.json'),
+    ea: path.join(cache, 'ea', '1717113201', 'state.json'),
+  };
+  for (const file of Object.values(files)) write(file);
+
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['psn-NPWR01234_00'], source: 'PlayStation Network' }));
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['x360-4D5307E6'], source: 'Xbox 360 Recomp' }));
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['400'], source: 'Goldberg' }));
+  for (const key of ['psn', 'x360', 'x360Title', 'x360Icon', 'progress', 'rarity']) assert.ok(!fs.existsSync(files[key]), key);
+  assert.ok(fs.existsSync(files.xbox), 'a Steam game never reaches the Xbox cache');
+
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['1717113201'], source: 'Steam' }));
+  assert.ok(fs.existsSync(files.xbox), 'a numeric id alone does not say Xbox');
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['1717113201'], source: 'Xbox PC' }));
+  assert.ok(!fs.existsSync(files.xbox));
+  assert.ok(fs.existsSync(files.ea), 'the EA cache is the only record of rotated unlocks');
+});
+
 test('an appid can never walk out of the cache folder', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-forget-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

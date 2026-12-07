@@ -4106,10 +4106,20 @@ achievements.onAutomaticEmulatorFixStarting(async () => {
   return keepOn;
 });
 
-// A RetroAchievements game is a ROM played in an emulator, a PlayStation Network one a console game:
-// there is no PC executable to launch or pick, and no Steam emulator to set up, so the tile offers neither.
-function isLaunchable(game) {
+// A RetroAchievements or PlayStation Network game has no PC executable of its own and no Steam
+// emulator to set up; it gets Play only once the user set one (a PC port, a recompilation).
+function isPcSource(game) {
   return sourceIdentity.isLaunchable(game && game.source);
+}
+
+function configuredExeOf(game) {
+  if (!game || isPcSource(game)) return '';
+  const exe = exeList.configuredExecutable(game.appid, { file: exeList.exeListFile(getUserDataPath()) });
+  return exe && fs.existsSync(exe) ? exe : '';
+}
+
+function isLaunchable(game) {
+  return sourceIdentity.canLaunchGame(game && game.source, configuredExeOf(game));
 }
 
 const healthStateByAppid = new Map();
@@ -5431,6 +5441,25 @@ function updateGameBox(appid, newProgress) {
   if (value) value.textContent = formatPercentValue(newProgress);
 }
 
+// An account-only game gains or loses Play with its configured executable: the tile follows at once.
+function syncTilePlayButton(appid) {
+  const gameEl = gameElements.get(`${appid}`);
+  const game = gameList.find((g) => String(g.appid) === String(appid));
+  if (!gameEl || !game) return;
+  const header = gameEl.querySelector('.header');
+  const button = gameEl.querySelector('.play-button');
+  const wanted = isLaunchable(game);
+  if (!wanted && button) button.remove();
+  if (!wanted || button || !header) return;
+  const title = gameEl.querySelector('.info .title')?.getAttribute('title') || gameDisplayTitle(game);
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.className = 'play-button';
+  play.setAttribute('aria-label', `${title} - ${t('launch-game', 'Launch game', 'Lancer le jeu')}`);
+  play.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i>';
+  header.prepend(play);
+}
+
 /*
   Smart Find without its review step: an empty library has nothing to review. A folder already listed
   keeps its entry, so one the user switched off stays off. Returns how many folders were added.
@@ -5618,7 +5647,9 @@ async function pickGameExecutable(appid) {
   const startDir = known && known.gameDir && fs.existsSync(known.gameDir) ? known.gameDir : undefined;
   const hasWorkingExe = !!cfg.exe && fs.existsSync(cfg.exe);
   // A game with a working executable is being changed on purpose: straight to the file dialog.
-  let filePath = hasWorkingExe ? 'browse' : await chooseAmongExeCandidates(known, await takenExePaths(appid));
+  // An account-only game's folder holds a ROM, not its program: no candidates from there.
+  const accountOnly = !!known && !isPcSource(known);
+  let filePath = hasWorkingExe || accountOnly ? 'browse' : await chooseAmongExeCandidates(known, await takenExePaths(appid));
   if (filePath === 'browse') {
     const dialog = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
       title: t('choose-the-game-executable', 'Choose the game executable', "Choisir l'exécutable du jeu"),
@@ -5646,6 +5677,7 @@ async function pickGameExecutable(appid) {
       if (derived) game.gameDir = derived;
     }
   }
+  syncTilePlayButton(appid);
   return filePath;
 }
 
@@ -6420,6 +6452,7 @@ var app = {
           cfg.exe = '';
           await exeList.add(cfg);
           $('#game-config').find('.constant').text('').attr('title', '');
+          syncTilePlayButton(appid);
         });
 
         // Delegated, and read from the live gameList: a background scan replaces tiles and records.
@@ -7095,7 +7128,8 @@ var app = {
 
           // Launching and picking the executable are not Ubisoft-specific; onPlayButtonClick works
           // for any source. These used to sit inside the Ubisoft branch, denying Steam/GOG/Epic games a way to start.
-          if (isLaunchable(ctxGame)) {
+          // A tile drawn before its executable was set has no button yet; the next refresh adds it.
+          if (isLaunchable(ctxGame) && self.find('.play-button').length > 0) {
             menu.append(
               new MenuItem({
                 label: t('launch-game', 'Launch game', 'Lancer le jeu'),
@@ -7116,19 +7150,18 @@ var app = {
               },
             })
           );
-          if (isLaunchable(ctxGame)) {
-            gameSettingsMenu.append(
-              new MenuItem({
-                label: t('configure-executable', 'Configure executable…', 'Configurer l’exécutable…'),
-                async click() {
-                  // The panel always opens on Game health; this entry names a different tab, so land
-                  // on it once the panel has finished loading rather than making the user click again.
-                  await app.onConfigButtonClick(self.find('.config-button'));
-                  setGameConfigView('exe-config');
-                },
-              })
-            );
-          }
+          // Offered to account-only games too: setting an executable is how they gain Play.
+          gameSettingsMenu.append(
+            new MenuItem({
+              label: t('configure-executable', 'Configure executable…', 'Configurer l’exécutable…'),
+              async click() {
+                // The panel always opens on Game health; this entry names a different tab, so land
+                // on it once the panel has finished loading rather than making the user click again.
+                await app.onConfigButtonClick(self.find('.config-button'));
+                setGameConfigView('exe-config');
+              },
+            })
+          );
           // Issue #90: one game in another language than the rest of the library.
           if (!isManualGame) {
             const currentLanguage = schemaLanguage.get(appid);
@@ -8924,7 +8957,7 @@ var app = {
           // Advanced. Nothing is disabled by hiding it: the safe per-game repairs (rewrite the
           // achievement data, restore the emulator file) stay on the Game Health panel in both
           // modes, and switching to Advanced brings the full menu straight back.
-          if (emulatorMenu.items.length && !interfaceIsSimple() && isLaunchable(ctxGame))
+          if (emulatorMenu.items.length && !interfaceIsSimple() && isPcSource(ctxGame))
             menu.append(
               new MenuItem({
                 label: isUbisoftSource ? 'Ubisoft Connect' : groupLabel('data-ctx-group-emulator'),
@@ -10106,7 +10139,7 @@ var app = {
       debug.log(`[forget] no achievement reset plan for ${appid} => ${formatErr(err)}`);
     }
     const appids = [game.appid, game.steamappid].filter(Boolean).map(String);
-    const filePlan = forgetGame.plan({ userDataPath: getUserDataPath(), appids, settingsDirs: gbeSteamSettingsDirsFor(game) });
+    const filePlan = forgetGame.plan({ userDataPath: getUserDataPath(), appids, source: game.source, settingsDirs: gbeSteamSettingsDirsFor(game) });
     const configCount = filePlan.config.reduce((sum, entry) => sum + entry.removed.length, 0);
 
     const detail = [];
@@ -10285,7 +10318,9 @@ var app = {
     }
     let cfg = await exeList.get(appid);
     let choice = 'browse';
-    if (!cfg?.exe || cfg.exe === '' || !fs.existsSync(cfg.exe)) {
+    // An account-only game's folder is a ROM's (often Downloads): never guess a program from it.
+    const accountOnly = !isPcSource(gameRecord);
+    if (!accountOnly && (!cfg?.exe || cfg.exe === '' || !fs.existsSync(cfg.exe))) {
       const game = gameList.find((g) => g.appid == appid);
       const taken = await takenExePaths(appid);
       let detected = game && game.exe && game.exeConfident && fs.existsSync(game.exe) ? game.exe : autodetectGameExe(game, taken);
@@ -10533,6 +10568,7 @@ var app = {
       chosen.exe = cfg.exe;
       chosen.exeConfident = true;
     }
+    syncTilePlayButton(appid);
     this.onGameConfigCancelClick(self);
   },
 };

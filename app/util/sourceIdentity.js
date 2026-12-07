@@ -155,6 +155,8 @@ const readsEmulatorData = (label) => rowOf(label).emulatorData === true;
 const rarityPolicyOf = (label) => rowOf(label).rarity || '';
 const consoleBrandOf = (label) => rowOf(label).brand || '';
 const isLaunchable = (label) => rowOf(label).launchable !== false;
+// An account-only game still starts from the executable the user set for it (a PC port of a ROM).
+const canLaunchGame = (label, configuredExe) => isLaunchable(label) || !!configuredExe;
 const isRecompSource = (label) => rowOf(label).recomp === true;
 
 module.exports = {
@@ -174,5 +176,6 @@ module.exports = {
   rarityPolicyOf,
   consoleBrandOf,
   isLaunchable,
+  canLaunchGame,
   isRecompSource,
 };
