@@ -18,6 +18,15 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A damaged achievement cache no longer hides a game for good.** A Steam or GOG schema file cut
+  short (crash or power loss mid-write) is now fetched again instead of failing at every scan and
+  every unlock, and these files are written in one step so they cannot be left half written.
+- **Settings survive a file locked for a moment.** When an antivirus or another AW process held
+  `options.ini` briefly, every setting went back to its default; the read is now retried.
+- **Alan Wake 2 (RUNE Epic) unlocks made while Epic was unreachable are notified later** instead of
+  being dropped.
+- **Restoring a profile backup lists Ubisoft** among the accounts to sign in again, and Xbox 360
+  recomp artwork that failed once is downloaded again.
 - **What's new shows the nightly part right after a stable release.** With nothing in the changelog's
   Unreleased section yet, Settings > What's new used to drop the whole nightly part and show a blank
   page. It now says there are no nightly changes yet, and no longer lists nightlies of a version that
