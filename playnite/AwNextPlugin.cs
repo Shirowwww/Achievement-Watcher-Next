@@ -462,8 +462,18 @@ namespace AwNext.Playnite
         {
             var window = openWindow;
             var scroller = openScroller;
-            if (window == null || args == null)
+            if (args == null)
             {
+                return;
+            }
+
+            if (window == null)
+            {
+                if (WindowOpen.ByController(args.Button, args.State) && PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen)
+                {
+                    Application.Current?.Dispatcher.BeginInvoke(new Action(OpenFromThemePrompt));
+                }
+
                 return;
             }
 
@@ -483,6 +493,23 @@ namespace AwNext.Playnite
                     }
                 }));
             }
+        }
+
+        // With Playnite Achievements loaded, the theme's own add-on answers Y itself: one list, not two.
+        private void OpenFromThemePrompt()
+        {
+            var game = themeGame ?? PlayniteApi.MainView?.SelectedGames?.FirstOrDefault();
+            if (openWindow != null || game == null || !WindowOpen.ThemePromptShown(Application.Current?.MainWindow))
+            {
+                return;
+            }
+
+            if (PlayniteApi.Addons.Plugins.Any(p => p.GetType().FullName == WindowOpen.PlayniteAchievementsType))
+            {
+                return;
+            }
+
+            OpenWindow(game);
         }
 
         private void OnAwGameChanged(string awId)
