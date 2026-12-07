@@ -16,6 +16,7 @@ const liveKeys = require(path.join(__dirname, 'uplayR2Live.js'));
 const { derivePrefixedIds, OBJECTIVE_MAP_FILE } = liveKeys;
 const { replaceFileSync, unlinkForce } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
+const { isAnsiSafe, ansiReadablePath } = require(path.join(__dirname, '..', 'util', 'ansiPath.js'));
 
 const {
   FLAVOURS,
@@ -436,7 +437,41 @@ function redirectTarget(steamAppid, dir) {
   const hosts = loaderHosts(dir);
   const host = hosts.find((candidate) => fs.existsSync(folder(candidate))) || hosts[0];
   if (!host) return { local: '', configured: '' };
-  return { local: folder(host), configured: host.windowsPath(folder(host)) };
+  return { local: folder(host), configured: loaderSpelling(host.windowsPath(folder(host))) };
+}
+
+// The loader reads its ini in the ANSI code page: on Windows a path outside ASCII goes in short form.
+function loaderSpelling(winPath) {
+  if (process.platform !== 'win32' || isAnsiSafe(winPath)) return winPath;
+  return ansiReadablePath(winPath) || winPath;
+}
+
+// Spelled so the loader can create it, or an error: a path it cannot create ends the game at UPLAY_Start.
+function requireLoaderSpelling(winPath, what) {
+  if (process.platform === 'win32' && !isAnsiSafe(winPath)) {
+    throw new Error(`writeSettingsConfig: the Uplay loader cannot reach the ${what} ${winPath} (no ASCII short name)`);
+  }
+  return winPath;
+}
+
+// SaveType 0 builds the save folder from SHGetFolderPathA, '?' for such a profile, and UPLAY_Start
+// throws: the same folder is named in short form with SaveType 2 (the loader appends the id).
+function defaultSaveFolderUpdates(dir, kind) {
+  if (process.platform !== 'win32') return null;
+  const host = loaderHosts(dir)[0];
+  const appData = host ? winHosts.hostPath(host, 'APPDATA') : '';
+  if (!appData || isAnsiSafe(appData)) return null;
+  const root = path.win32.join(appData, kind.saveRoot);
+  return { SaveType: '2', SavePath: requireLoaderSpelling(loaderSpelling(root), 'save folder') };
+}
+
+function iniValue(body, key) {
+  const pattern = new RegExp(`^\\s*${key}\\s*=\\s*(.*?)\\s*$`, 'i');
+  for (const line of body) {
+    const m = line.match(pattern);
+    if (m) return m[1];
+  }
+  return null;
 }
 
 function defaultSavePath(steamAppid, dir) {
@@ -1071,13 +1106,14 @@ function planSettingsConfig({ dir, steamAppid, prefix, accountName, language, lo
     const achievementSavePath = redirectTarget(steamAppid, dir).configured;
     if (!achievementSavePath) throw new Error('writeSettingsConfig: APPDATA is unavailable for the achievement save redirect');
     updates.AchSaveType = '1';
-    updates.AchSavePath = sanitizeIniValue(achievementSavePath);
+    updates.AchSavePath = sanitizeIniValue(requireLoaderSpelling(achievementSavePath, 'achievement folder'));
   }
   if (accountName && String(accountName).trim()) updates.Username = sanitizeIniValue(accountName);
   if (language && String(language).trim()) updates.Language = normalizeLoaderLanguage(language);
   if (typeof logging === 'boolean') updates.Logging = logging ? '1' : '0';
 
   const template = kind.id === 'r1' ? DEFAULT_INI_TEMPLATE_R1 : DEFAULT_INI_TEMPLATE;
+  const saveFolder = defaultSaveFolderUpdates(dir, kind);
   const written = [];
   let release;
   for (const iniName of kind.iniNames) {
@@ -1095,6 +1131,9 @@ function planSettingsConfig({ dir, steamAppid, prefix, accountName, language, lo
       for (const [name, lines] of Object.entries(release.lists)) replaceListSection(doc, name, lines);
     }
     settings.body = upsertIniKeys(settings.body, updates);
+    if (saveFolder && ['', '0'].includes(String(iniValue(settings.body, 'SaveType') ?? '').trim())) {
+      settings.body = upsertIniKeys(settings.body, saveFolder);
+    }
     const next = stringifyIni(doc);
     const changed = previous !== next;
     written.push({ file, previous, next, changed });
