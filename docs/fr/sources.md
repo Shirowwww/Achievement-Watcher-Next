@@ -114,7 +114,7 @@ Les jeux joués sur un émulateur relié à RetroAchievements viennent de votre 
 <sub>La carte du compte RetroAchievements</sub>
 </div>
 
-Chaque jeu auquel vous avez joué arrive tout seul, avec les dates de déblocage, les points et la rareté. Les nouveaux succès s'affichent en quelques secondes pendant qu'un émulateur comme RetroArch, DuckStation, PCSX2, PPSSPP ou Dolphin tourne, et en quelques minutes sinon.
+Chaque jeu auquel vous avez joué arrive tout seul, avec les dates de déblocage, les points et la rareté. Les nouveaux succès s'affichent en quelques secondes pendant qu'un émulateur comme RetroArch, DuckStation, PCSX2, PPSSPP ou Dolphin tourne, ou pendant que le jeu tourne depuis l'exécutable que vous lui avez choisi dans AW Next (une recompilation ou un portage PC avec RetroAchievements intégré), et en quelques minutes sinon.
 
 Laissez RetroAchievements activé dans l'émulateur : c'est lui qui envoie vos succès. Pour ne voir que la popup d'AW Next, masquez celle de l'émulateur : dans RetroArch, **Settings > Achievements > Visibility > Unlock Notifications**. RetroBat réécrit `retroarch.cfg` à chaque lancement : fermez RetroBat et ajoutez cette ligne à `RetroBat\emulationstation\.emulationstation\es_settings.cfg` :
 

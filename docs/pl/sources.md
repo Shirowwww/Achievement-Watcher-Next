@@ -114,7 +114,7 @@ Gry z emulatora zgłaszającego do RetroAchievements pochodzą z twojego konta. 
 <sub>Karta konta RetroAchievements</sub>
 </div>
 
-Każda gra, w którą grałeś, pojawia się sama, z datami odblokowania, punktami i rzadkością. Nowe osiągnięcia pokazują się w ciągu kilku sekund, gdy działa emulator taki jak RetroArch, DuckStation, PCSX2, PPSSPP czy Dolphin, a w przeciwnym razie w ciągu kilku minut.
+Każda gra, w którą grałeś, pojawia się sama, z datami odblokowania, punktami i rzadkością. Nowe osiągnięcia pokazują się w ciągu kilku sekund, gdy działa emulator taki jak RetroArch, DuckStation, PCSX2, PPSSPP czy Dolphin albo gdy gra działa z pliku wykonywalnego ustawionego dla niej w AW Next (rekompilacja lub port na PC z wbudowanym RetroAchievements), a w przeciwnym razie w ciągu kilku minut.
 
 Zostaw RetroAchievements włączone w emulatorze, bo to on wysyła twoje osiągnięcia. Aby widzieć tylko okienko AW Next, ukryj okienko emulatora: w RetroArch **Settings > Achievements > Visibility > Unlock Notifications**. RetroBat nadpisuje `retroarch.cfg` przy każdym uruchomieniu, więc zamknij RetroBat i dodaj ten wiersz do `RetroBat\emulationstation\.emulationstation\es_settings.cfg`:
 

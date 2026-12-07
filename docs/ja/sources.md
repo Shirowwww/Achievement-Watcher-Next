@@ -114,7 +114,7 @@ RetroAchievements に報告するエミュレーターで遊んだゲームは�
 <sub>RetroAchievements のアカウントカード</sub>
 </div>
 
-遊んだゲームは解除日、ポイント、レア度と一緒に自動で入ります。RetroArch、DuckStation、PCSX2、PPSSPP、Dolphin などのエミュレーターの実行中は新しい実績が数秒で、それ以外は数分以内に表示されます。
+遊んだゲームは解除日、ポイント、レア度と一緒に自動で入ります。RetroArch、DuckStation、PCSX2、PPSSPP、Dolphin などのエミュレーターの実行中、または AW Next で設定した実行ファイルからゲームが動いている間 (RetroAchievements を組み込んだ PC 向けリコンパイルや移植版) は新しい実績が数秒で、それ以外は数分以内に表示されます。
 
 実績を送るのはエミュレーターなので、エミュレーターの RetroAchievements はオンのままにしてください。AW Next のポップアップだけを見たい場合は、エミュレーター側のポップアップを隠します。RetroArch では **Settings > Achievements > Visibility > Unlock Notifications** です。RetroBat は起動のたびに `retroarch.cfg` を書き換えるので、RetroBat を閉じてから `RetroBat\emulationstation\.emulationstation\es_settings.cfg` に次の行を追加します。
 

@@ -144,8 +144,9 @@ Games played on an emulator that reports to RetroAchievements come from your acc
 </div>
 
 Every game you played comes in on its own, with unlock dates, points and rarity. New unlocks show
-within seconds while an emulator such as RetroArch, DuckStation, PCSX2, PPSSPP or Dolphin runs, and
-within a few minutes otherwise.
+within seconds while an emulator such as RetroArch, DuckStation, PCSX2, PPSSPP or Dolphin runs, or
+while the game runs from the executable you set for it in AW Next (a PC recompilation or port with
+RetroAchievements built in), and within a few minutes otherwise.
 
 Keep RetroAchievements on in the emulator, since that is what sends your unlocks. To see only AW
 Next's popup, hide the emulator's own: in RetroArch, **Settings > Achievements > Visibility > Unlock

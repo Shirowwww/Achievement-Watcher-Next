@@ -290,7 +290,7 @@ a newer official or local one.
 | `app/parser/x360Profile.js`, `stfs.js` | Xbox 360 profiles copied off a console: the STFS container (read only), then each title GPD read by `xenia.js`; watched by `watchdog/console/x360ProfileWatch.js` |
 | `app/parser/xex.js` | Xbox 360 executables: title id, AES and LZX unpacking (`app/util/lzx.js`) and the SPA resource, extracted in a time-limited worker (`xexWorker.js`) |
 | `app/parser/ff7.js` | FINAL FANTASY VII (2013): the 8-byte `achievement.dat` bitfield, paired with Steam api-names |
-| `app/parser/retroAchievements.js` | RetroAchievements Web API: account, library import and the `steam_cache/retroachievements` cache, shared with `watchdog/console/retroAchievementsWatch.js` (recent unlocks every 8 s while a known emulator runs, every 5 min otherwise) |
+| `app/parser/retroAchievements.js` | RetroAchievements Web API: account, library import and the `steam_cache/retroachievements` cache, shared with `watchdog/console/retroAchievementsWatch.js` (recent unlocks every 8 s while a known emulator or the executable set for an RA game runs, every 5 min otherwise) |
 | `app/parser/psnLibrary.js` | PlayStation Network: every trophy list of the signed-in account, imported into `steam_cache/psn/<NPWR id>`; never merged by name with a PC game |
 | `app/parser/psnCatalog.js` | Every PlayStation trophy list, not only the account's, taken from public trophy hunters' profiles and refreshed every three days |
 | `app/util/psnAuth.js` | PSN sign-in: only the access and refresh tokens are kept, encrypted; the NPSSO cookie is traded once and never written |

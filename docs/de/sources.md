@@ -114,7 +114,7 @@ Spiele auf einem Emulator, der an RetroAchievements meldet, kommen aus deinem Ko
 <sub>Die Kontokarte von RetroAchievements</sub>
 </div>
 
-Jedes Spiel, das du gespielt hast, kommt von selbst, mit Freischaltdaten, Punkten und Seltenheit. Neue Erfolge erscheinen innerhalb von Sekunden, solange ein Emulator wie RetroArch, DuckStation, PCSX2, PPSSPP oder Dolphin läuft, sonst innerhalb weniger Minuten.
+Jedes Spiel, das du gespielt hast, kommt von selbst, mit Freischaltdaten, Punkten und Seltenheit. Neue Erfolge erscheinen innerhalb von Sekunden, solange ein Emulator wie RetroArch, DuckStation, PCSX2, PPSSPP oder Dolphin läuft oder das Spiel über die ausführbare Datei läuft, die du ihm in AW Next zugewiesen hast (eine PC-Rekompilierung oder ein PC-Port mit eingebautem RetroAchievements), sonst innerhalb weniger Minuten.
 
 Lass RetroAchievements im Emulator eingeschaltet, denn er schickt deine Erfolge. Um nur das Popup von AW Next zu sehen, blende das des Emulators aus: in RetroArch unter **Settings > Achievements > Visibility > Unlock Notifications**. RetroBat schreibt `retroarch.cfg` bei jedem Start neu; schließe also RetroBat und füge diese Zeile in `RetroBat\emulationstation\.emulationstation\es_settings.cfg` ein:
 

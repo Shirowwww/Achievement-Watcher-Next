@@ -114,7 +114,7 @@ Os jogos de um emulador ligado ao RetroAchievements vêm da sua conta. Ative o i
 <sub>O cartão da conta RetroAchievements</sub>
 </div>
 
-Cada jogo que você jogou chega sozinho, com datas de desbloqueio, pontos e raridade. As conquistas novas aparecem em segundos enquanto um emulador como RetroArch, DuckStation, PCSX2, PPSSPP ou Dolphin está aberto, e em poucos minutos fora isso.
+Cada jogo que você jogou chega sozinho, com datas de desbloqueio, pontos e raridade. As conquistas novas aparecem em segundos enquanto um emulador como RetroArch, DuckStation, PCSX2, PPSSPP ou Dolphin está aberto, ou enquanto o jogo roda pelo executável que você definiu para ele no AW Next (uma recompilação ou um port para PC com RetroAchievements embutido), e em poucos minutos fora isso.
 
 Deixe o RetroAchievements ligado no emulador, porque é ele que envia suas conquistas. Para ver só o popup do AW Next, esconda o do emulador: no RetroArch, **Settings > Achievements > Visibility > Unlock Notifications**. O RetroBat reescreve `retroarch.cfg` a cada abertura, então feche o RetroBat e adicione esta linha a `RetroBat\emulationstation\.emulationstation\es_settings.cfg`:
 

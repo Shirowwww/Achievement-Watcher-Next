@@ -114,7 +114,7 @@ RPCS3 运行时，[叠加层](overlay.md)快捷键会打开正在运行的游戏
 <sub>RetroAchievements 账号卡片</sub>
 </div>
 
-你玩过的每个游戏都会自动加入，附带解锁日期、点数和稀有度。在 RetroArch、DuckStation、PCSX2、PPSSPP 或 Dolphin 等模拟器运行时，新成就几秒内就会显示，其他时候则在几分钟内显示。
+你玩过的每个游戏都会自动加入，附带解锁日期、点数和稀有度。在 RetroArch、DuckStation、PCSX2、PPSSPP 或 Dolphin 等模拟器运行时，或游戏通过你在 AW Next 中为它设置的可执行文件运行时（内置 RetroAchievements 的 PC 重编译版或移植版），新成就几秒内就会显示，其他时候则在几分钟内显示。
 
 请在模拟器中保持 RetroAchievements 开启，因为是它发送你的成就。如果只想看到 AW Next 的弹窗，请隐藏模拟器自己的弹窗：在 RetroArch 中是 **Settings > Achievements > Visibility > Unlock Notifications**。RetroBat 每次启动都会重写 `retroarch.cfg`，所以请关闭 RetroBat，并在 `RetroBat\emulationstation\.emulationstation\es_settings.cfg` 中添加这一行：
 
