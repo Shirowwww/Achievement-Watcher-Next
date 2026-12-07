@@ -7853,9 +7853,9 @@ ipcMain.handle('read-custom-preset', async (event, name) => {
   the font/logo it names. A base runs the shared engine: a bundled preset, or one installed from the
   gallery, which the folder scan has given the current engine first.
 */
-const layerBaseNames = () => {
+const layerBaseNames = async () => {
   if (!notificationPresetFolders) refreshNotificationPresetFolders();
-  return presetLayer.layerBaseNames(usersPresetsDir(), bundledPresetRoots()[0]);
+  return presetLayer.layerBaseNamesAsync(usersPresetsDir(), bundledPresetRoots()[0]);
 };
 
 ipcMain.handle('list-layer-bases', async () => layerBaseNames());
@@ -7863,7 +7863,7 @@ ipcMain.handle('list-layer-bases', async () => layerBaseNames());
 // The bundled presets that draw their card with their own script, named so the designer can say why
 // they are missing from the bases.
 ipcMain.handle('list-fixed-presets', async () => {
-  const bases = new Set(layerBaseNames());
+  const bases = new Set(await layerBaseNames());
   const fixed = bundledPresetRoots().flatMap((root) => {
     try {
       return fs

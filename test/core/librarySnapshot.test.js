@@ -125,3 +125,17 @@ test('a library written by an older format is ignored entirely', () => {
   assert.equal(snapshot.readEntry(userData, config), null);
   assert.deepEqual(snapshot.read(userData, config), []);
 });
+
+// #269: the window stores a megabytes-large library after every scan; it no longer waits on the disk.
+test('the asynchronous write stores the same library, the last of overlapping writes wins', async () => {
+  const userData = makeTempDir('aw-library-snapshot-async-');
+  const config = { achievement: { lang: 'english', hideZero: false }, achievement_source: { steamEmu: true } };
+  const pending = snapshot.writeAsync(userData, config, [game(10)], { appVersion: '3.13.0' });
+  assert.ok(pending instanceof Promise);
+  const later = snapshot.writeAsync(userData, config, [game(10), game(20)], { appVersion: '3.13.0' });
+  assert.deepEqual(await Promise.all([pending, later]), [1, 2]);
+  assert.deepEqual(snapshot.read(userData, config), [game(10), game(20)]);
+  assert.equal(snapshot.readEntry(userData, config).appVersion, '3.13.0');
+  const dir = path.dirname(snapshot.snapshotFile(userData));
+  assert.deepEqual(fs.readdirSync(dir), ['library.json'], 'no temporary file is left behind');
+});

@@ -16,7 +16,7 @@ const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-icon-cache-'));
 process.env.AW_USER_DATA = USER_DATA;
 
 const { serveOnOpenPort } = require('../helpers/openPort');
-const { isImageBuffer, isImageFile, usableCachedImage } = require('../../app/util/imageSniff.js');
+const { isImageBuffer, isImageFile, usableCachedImage, usableCachedImageAsync } = require('../../app/util/imageSniff.js');
 const steam = require('../../app/parser/steam.js');
 
 const PNG = Buffer.from(
@@ -112,4 +112,24 @@ test('a broken file left in the cache by an older version is fetched again', asy
   fs.writeFileSync(file, PORTAL);
   assert.equal(await steam.fetchIcon(`${server.url}/good/icon.png`, '9003'), file);
   assert.deepEqual(fs.readFileSync(file), PNG);
+});
+
+// #269: the main process checks a window's covers as a burst of requests; it reads them without blocking.
+test('the asynchronous cache check gives the same answers as the synchronous one', async () => {
+  const dir = cached('9006', '');
+  fs.mkdirSync(dir, { recursive: true });
+  const whole = path.join(dir, 'whole.png');
+  fs.writeFileSync(whole, PNG);
+  const pending = usableCachedImageAsync(whole);
+  assert.ok(pending instanceof Promise);
+  assert.equal(await pending, true);
+  assert.equal(fs.existsSync(whole), true);
+  const half = path.join(dir, 'half.png');
+  fs.writeFileSync(half, PNG.subarray(0, PNG.length - 6));
+  assert.equal(await usableCachedImageAsync(half), false);
+  assert.equal(fs.existsSync(half), false, 'the half file is removed so it is fetched again');
+  assert.equal(await usableCachedImageAsync(path.join(dir, 'missing.png')), false);
+  const folder = path.join(dir, 'folder.png');
+  fs.mkdirSync(folder);
+  assert.equal(await usableCachedImageAsync(folder), false);
 });

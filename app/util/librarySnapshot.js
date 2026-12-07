@@ -65,28 +65,30 @@ function read(userDataPath, config) {
   return entry ? entry.games : [];
 }
 
+function payload(config, list, meta) {
+  return JSON.stringify({
+    format: FORMAT,
+    configKey: configKey(config),
+    // A partial reload keeps the time of the scan that built the list: that time caps its reuse.
+    savedAt: Number(meta.savedAt) > 0 ? Number(meta.savedAt) : Date.now(),
+    // Both describe how the list may be reused, never how it is displayed: a library saved by
+    // another version, or from folders that have moved since, is repainted but rescanned.
+    appVersion: typeof meta.appVersion === 'string' ? meta.appVersion : '',
+    fingerprint: meta.fingerprint || null,
+    discoveredAppids: Array.isArray(meta.discoveredAppids) ? meta.discoveredAppids.map(String) : null,
+    games: list,
+  });
+}
+
+const temporaryFile = (file) => path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
+
 function write(userDataPath, config, games, meta = {}) {
   const list = (Array.isArray(games) ? games : []).filter(usableGame);
   const file = snapshotFile(userDataPath);
-  const temporary = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.tmp`);
+  const temporary = temporaryFile(file);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   try {
-    fs.writeFileSync(
-      temporary,
-      JSON.stringify({
-        format: FORMAT,
-        configKey: configKey(config),
-        // A partial reload keeps the time of the scan that built the list: that time caps its reuse.
-        savedAt: Number(meta.savedAt) > 0 ? Number(meta.savedAt) : Date.now(),
-        // Both describe how the list may be reused, never how it is displayed: a library saved by
-        // another version, or from folders that have moved since, is repainted but rescanned.
-        appVersion: typeof meta.appVersion === 'string' ? meta.appVersion : '',
-        fingerprint: meta.fingerprint || null,
-        discoveredAppids: Array.isArray(meta.discoveredAppids) ? meta.discoveredAppids.map(String) : null,
-        games: list,
-      }),
-      'utf8'
-    );
+    fs.writeFileSync(temporary, payload(config, list, meta), 'utf8');
     fs.renameSync(temporary, file);
   } finally {
     try {
@@ -94,6 +96,33 @@ function write(userDataPath, config, games, meta = {}) {
     } catch {}
   }
   return list.length;
+}
+
+// One write at a time: they share the temporary file, and the last list asked for must win.
+let writing = Promise.resolve();
+
+/*
+  The same write without holding the window: a large library is megabytes, and the synchronous
+  write cost 0.3 s after every scan. Resolves to the number of games stored, rejects on failure.
+*/
+function writeAsync(userDataPath, config, games, meta = {}) {
+  const list = (Array.isArray(games) ? games : []).filter(usableGame);
+  const file = snapshotFile(userDataPath);
+  const text = payload(config, list, meta);
+  const run = async () => {
+    const temporary = temporaryFile(file);
+    await fs.promises.mkdir(path.dirname(file), { recursive: true });
+    try {
+      await fs.promises.writeFile(temporary, text, 'utf8');
+      await fs.promises.rename(temporary, file);
+    } finally {
+      await fs.promises.rm(temporary, { force: true }).catch(() => {});
+    }
+    return list.length;
+  };
+  const done = writing.then(run, run);
+  writing = done.catch(() => {});
+  return done;
 }
 
 function mergeKnownGame(fresh, known) {
@@ -109,4 +138,4 @@ function mergeKnownGame(fresh, known) {
   };
 }
 
-module.exports = { configKey, mergeKnownGame, read, readEntry, snapshotFile, write };
+module.exports = { configKey, mergeKnownGame, read, readEntry, snapshotFile, write, writeAsync };

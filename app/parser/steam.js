@@ -44,7 +44,7 @@ const saveRoots = require(path.join(appPath, 'parser/saveRoots.js'));
 const uplayR2 = require(path.join(appPath, 'parser/uplayR2.js'));
 const uplayCatalogue = require(path.join(appPath, 'parser/uplayCatalogue.js'));
 const steamAssets = require(path.join(appPath, 'util/steamAssets.js'));
-const { isImageBuffer, usableCachedImage } = require(path.join(appPath, 'util/imageSniff.js'));
+const { isImageBuffer, usableCachedImageAsync } = require(path.join(appPath, 'util/imageSniff.js'));
 const { userDataDir } = require(path.join(appPath, 'util/userDataPath.js'));
 const { mergeTranslatedAchievements } = require('./achievementTranslations.js');
 const steamSchemaFetch = require(path.join(appPath, 'util/steamSchemaFetch.js'));
@@ -2444,12 +2444,12 @@ module.exports.fetchIcon = async (url, appID) => {
     const cache = iconCacheDir(userDataDir(), appID);
     let filename = iconCacheFilename(url, appID);
     filePath = path.join(cache, filename);
-    if (usableCachedImage(filePath)) return filePath;
+    if (await usableCachedImageAsync(filePath)) return filePath;
     let exts = ['.jpg', '.png'];
     if (!url.endsWith('.jpg') && !url.endsWith('.png'))
       for (let ext of exts) {
         filePath = path.join(cache, filename + ext);
-        if (usableCachedImage(filePath)) return filePath;
+        if (await usableCachedImageAsync(filePath)) return filePath;
       }
     //legacy url are full urls, check if they are still valid
     validUrl = await resolveWorkingIconUrl(appID, url);
@@ -2458,14 +2458,14 @@ module.exports.fetchIcon = async (url, appID) => {
 
     filePath = path.join(cache, filename);
 
-    if (usableCachedImage(filePath)) {
+    if (await usableCachedImageAsync(filePath)) {
       return filePath;
     } else {
       // Only name the file when iconCacheFilename changed it (a query, another app's art): left to
       // itself the downloader derives the same basename Steam has always been cached under.
       const named = filename !== path.posix.basename(validUrl) ? { filename } : {};
       const saved = (await request.download(validUrl, cache, { validateFileSize: false, ...named })).path;
-      if (usableCachedImage(saved)) return saved;
+      if (await usableCachedImageAsync(saved)) return saved;
       debug.log(`[${appID}] ${validUrl} did not download as a picture - not cached`);
       return validUrl;
     }

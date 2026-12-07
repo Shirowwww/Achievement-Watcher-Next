@@ -272,6 +272,22 @@ function layerBaseNames(usersDir, baseRoot) {
   return [...all].filter((name) => layerBaseFolder(usersDir, baseRoot, name)).sort((a, b) => a.localeCompare(b));
 }
 
+// The same list for the window's IPC: one index.html per preset was a quarter second on a cold disk.
+async function layerBaseNamesAsync(usersDir, baseRoot) {
+  const names = (root) => fs.promises.readdir(root).catch(() => []);
+  const exists = (file) => fs.promises.access(file).then(() => true, () => false);
+  const layerable = (folder) => fs.promises.readFile(path.join(folder, 'index.html'), 'utf8').then(isLayerableHtml, () => false);
+  const usable = async (name) => {
+    if (!name || path.basename(name) !== name || name.startsWith('.')) return false;
+    const installed = path.join(usersDir, name);
+    if ((await exists(path.join(installed, PRESET_PACKAGE_FILE))) && !(await exists(path.join(installed, PRESET_OPTIONS_FILE))) && (await layerable(installed))) return true;
+    return layerable(path.join(baseRoot, name));
+  };
+  const all = [...new Set([...(await names(usersDir)), ...(await names(baseRoot))])];
+  const kept = await Promise.all(all.map(usable));
+  return all.filter((_, index) => kept[index]).sort((a, b) => a.localeCompare(b));
+}
+
 function readLayerFolder(usersDir, baseRoot, name) {
   const dir = path.join(usersDir, name);
   const layer = normalizeLayer(JSON.parse(fs.readFileSync(path.join(dir, LAYER_FILE), 'utf8')));
@@ -334,6 +350,7 @@ module.exports = {
   buildLayerCss,
   absolutizeCssUrls,
   layerBaseFolder,
+  layerBaseNamesAsync,
   layerBaseNames,
   readLayerFolder,
   LAYER_FIELD_SECTION,

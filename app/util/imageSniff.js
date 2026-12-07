@@ -102,4 +102,32 @@ function usableCachedImage(file) {
   return false;
 }
 
-module.exports = { isImageBuffer, isImageFile, usableCachedImage };
+async function isImageFileAsync(file) {
+  let handle;
+  try {
+    handle = await fs.promises.open(file, 'r');
+    const { size } = await handle.stat();
+    const head = Buffer.alloc(HEAD_BYTES);
+    const { bytesRead: headRead } = await handle.read(head, 0, head.length, 0);
+    const tail = Buffer.alloc(Math.min(TAIL_BYTES, size));
+    const { bytesRead: tailRead } = await handle.read(tail, 0, tail.length, size - tail.length);
+    return isWholeImage(head.subarray(0, headRead), tail.subarray(0, tailRead), size);
+  } catch {
+    return false;
+  } finally {
+    if (handle) await handle.close().catch(() => {});
+  }
+}
+
+// The same check for the main process, where a window's covers arrive as a burst of requests.
+async function usableCachedImageAsync(file) {
+  if (await isImageFileAsync(file)) return true;
+  try {
+    await fs.promises.rm(file, { force: true });
+  } catch {
+    /* a folder in the icon's place: not a picture either, and the download reports what it finds */
+  }
+  return false;
+}
+
+module.exports = { isImageBuffer, isImageFile, usableCachedImage, usableCachedImageAsync };

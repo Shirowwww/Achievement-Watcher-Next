@@ -92,7 +92,7 @@ test('the stored library is handed to the page before the scan starts, and the s
   // A reused or revalidated library is never rewritten by the first stage; the background scan writes its own.
   assert.match(app, /if \(!activeScanScope && !reuseLibrary && !revalidating\) \{/);
   const apply = app.slice(app.indexOf('const applyScannedList = '), app.indexOf('const settled = listLoadPromise'));
-  assert.match(apply, /librarySnapshot\.write\(getUserDataPath\(\), scanConfig, list, \{ appVersion: runningVersion\(\), fingerprint, discoveredAppids \}\)/);
+  assert.match(apply, /librarySnapshot\s*\.writeAsync\(getUserDataPath\(\), scanConfig, list, \{ appVersion: runningVersion\(\), fingerprint, discoveredAppids \}\)/);
   assert.match(apply, /seedNewGameScanBaseline\(list\)/);
   assert.match(apply, /paintLibrarySelection\(\)/, 'a replaced tile keeps its selection');
   assert.match(apply, /\$\(element\)\.removeData\('index'\)/);

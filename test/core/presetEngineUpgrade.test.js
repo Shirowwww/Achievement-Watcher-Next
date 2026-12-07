@@ -63,7 +63,7 @@ function workspace(t) {
   return { users, preset };
 }
 
-test('an installed gallery preset on the shared card is a base; a designer, SAN or older one is not', (t) => {
+test('an installed gallery preset on the shared card is a base; a designer, SAN or older one is not', async (t) => {
   const { users, preset } = workspace(t);
   const current = customPreset.upgradeEngineHtml(OLD_PAGE);
   preset('Ticket', { 'index.html': current, [customPreset.PRESET_PACKAGE_FILE]: '{}' });
@@ -78,6 +78,8 @@ test('an installed gallery preset on the shared card is a base; a designer, SAN 
   }
   const names = layerTool.layerBaseNames(users, BUNDLED);
   assert.ok(names.includes('Ticket') && names.includes('AW Next'), names.join(', '));
+  // The window's IPC reads the same list without blocking the main process (#269).
+  assert.deepEqual(await layerTool.layerBaseNamesAsync(users, BUNDLED), names);
   assert.deepEqual(
     names.filter((name) => name !== 'Ticket'),
     fs.readdirSync(BUNDLED).sort((a, b) => a.localeCompare(b))
@@ -107,7 +109,7 @@ test('the text section recolours a base whose title reads a colour of its own, a
 test('the main process upgrades installed presets as it lists them, and reads bases through the layer helpers', () => {
   const main = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
   assert.match(main, /customPreset\.upgradeEngineHtml\(fs\.readFileSync\(page, 'utf8'\)\)/);
-  assert.match(main, /presetLayer\.layerBaseNames\(usersPresetsDir\(\), bundledPresetRoots\(\)\[0\]\)/);
+  assert.match(main, /presetLayer\.layerBaseNamesAsync\(usersPresetsDir\(\), bundledPresetRoots\(\)\[0\]\)/);
   assert.match(main, /presetLayer\.layerBaseFolder\(usersPresetsDir\(\), bundledPresetRoots\(\)\[0\], name\)/);
   // The popup and the designer build the same stylesheet, from the same reading of the base.
   assert.match(main, /presetLayer\.buildLayerCss\(layer, \{[^}]*markPseudo: layer\.markPseudo, textVar: layer\.textVar \}\)/);

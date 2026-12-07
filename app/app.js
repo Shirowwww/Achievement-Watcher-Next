@@ -1679,7 +1679,7 @@ async function reloadUndescribedGames(entry, scanConfig, onGame) {
     const stored = librarySnapshot.readEntry(getUserDataPath(), scanConfig);
     if (!stored || stored.savedAt !== entry.savedAt) return;
     const reloaded = new Map(games.map((game) => [String(game.appid), game]));
-    librarySnapshot.write(
+    await librarySnapshot.writeAsync(
       getUserDataPath(),
       scanConfig,
       entry.games.map((game) => reloaded.get(String(game.appid)) || game),
@@ -6270,15 +6270,13 @@ var app = {
         // Rewriting a reused library would only move its saved timestamp forward, and that timestamp
         // is what caps how long the reuse is allowed to go on: leave the file exactly as it is.
         if (!activeScanScope && !reuseLibrary && !revalidating) {
-          try {
-            librarySnapshot.write(getUserDataPath(), scanConfig, list, {
+          librarySnapshot
+            .writeAsync(getUserDataPath(), scanConfig, list, {
               appVersion: runningVersion(),
               fingerprint: scanResult ? scanResult.fingerprint : null,
               discoveredAppids: scanResult ? scanResult.discoveredAppids : null,
-            });
-          } catch (err) {
-            debug.log(`[library-snapshot] save failed: ${err.message || err}`);
-          }
+            })
+            .catch((err) => debug.log(`[library-snapshot] save failed: ${err.message || err}`));
         }
         if (reuseLibrary) {
           reloadUndescribedGames(knownEntry, scanConfig, (game) => {
@@ -9190,11 +9188,9 @@ var app = {
         element.dataset.index = String(gameListIndex.get(appid));
         $(element).removeData('index');
       }
-      try {
-        librarySnapshot.write(getUserDataPath(), scanConfig, list, { appVersion: runningVersion(), fingerprint, discoveredAppids });
-      } catch (err) {
-        debug.log(`[library-snapshot] save failed: ${err.message || err}`);
-      }
+      librarySnapshot
+        .writeAsync(getUserDataPath(), scanConfig, list, { appVersion: runningVersion(), fingerprint, discoveredAppids })
+        .catch((err) => debug.log(`[library-snapshot] save failed: ${err.message || err}`));
       seedNewGameScanBaseline(list);
       selectedGames = new Set([...selectedGames].filter((appid) => gameElements.has(appid)));
       if (selectionAnchor != null && !gameElements.has(String(selectionAnchor))) selectionAnchor = null;
