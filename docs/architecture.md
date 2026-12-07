@@ -128,7 +128,10 @@ emit notifications.
 ### What a scan may cost
 
 The library paints from `cache/library_snapshot` before discovery starts, so the scan is not on the
-path to the first frame. Four rules bound its cost:
+path to the first frame. When the stored library may not be reused as it is (older than six hours,
+another version, a folder that moved), it is still shown and usable at once: the scan runs in the
+background and its games are merged into the tiles on screen (`app/util/libraryRevalidate.js`).
+Only a snapshot of another format is never shown. Four rules bound its cost:
 
 - **Read a folder once per pass.** `app/util/dirCache.js` memoizes directory listings for one
   discovery. The memo is closed afterward, so a repair always sees the real folder.
@@ -157,7 +160,9 @@ path to the first frame. Four rules bound its cost:
 
 Per-game metadata loads through a small worker pool, never a whole-library `Promise.all`. A host
 proven unreachable is not asked again for the rest of the scan (`app/util/networkCircuit.js`), the
-browser fallback included.
+browser fallback included. A cached empty achievement list is checked again off the scan's path,
+and a check that gets no answer backs off; a browser that fails to launch is not tried again for
+a few hours, across restarts (`app/util/browserLaunchMemo.js`).
 
 ## Parser expectations
 

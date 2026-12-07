@@ -183,6 +183,7 @@ const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const librarySnapshot = require(path.join(appPath, 'util/librarySnapshot.js'));
 const stylizedArtwork = require(path.join(appPath, 'util/stylizedArtwork.js'));
 const libraryReuse = require(path.join(appPath, 'util/libraryReuse.js'));
+const libraryRevalidate = require(path.join(appPath, 'util/libraryRevalidate.js'));
 const { createFolderWatch } = require(path.join(appPath, 'util/folderWatch.js'));
 const artFallback = require(path.join(appPath, 'util/artFallback.js'));
 const { createViewportWork } = require(path.join(appPath, 'util/viewportWork.js'));
@@ -1730,14 +1731,17 @@ function repaintAchievementSteps(game, row) {
     .css('width', `${progress.hasProgress ? progress.percent : 0}%`);
 }
 
-// Empty when it cannot be read: a library can only be reused by the version that built it, so an
-// unreadable version has to refuse the reuse rather than assume a match.
+// Empty when it cannot be read, so a reuse is refused. Asked once: a remote call waits for the main
+// process, which a scan keeps busy (#269).
+let runningVersionText = '';
 function runningVersion() {
+  if (runningVersionText) return runningVersionText;
   try {
-    return remote.app.getVersion();
+    runningVersionText = remote.app.getVersion() || '';
   } catch {
     return '';
   }
+  return runningVersionText;
 }
 
 // Keep one background discovery timer alive.
@@ -6038,8 +6042,77 @@ var app = {
     // Whether the stored library is served as-is. Decided one frame later, never in front of the
     // first paint; the check stats every folder and unlock file the last scan read, in the scan host.
     let reuseLibrary = false;
+    // A stored library that may not be reused is still shown and usable at once; the scan then runs
+    // in the background and its result is merged into the tiles on screen (#269).
+    const revalidateKnown = libraryRevalidate.revalidates({ fastStart, scoped: !!activeScanScope, shown: gameElements.size });
+    let revalidating = false;
     // What the scan host reports beside the list: the fingerprint and discovery stored with it.
     let scanResult = null;
+
+    // Releases the re-entry guard; a refresh asked for meanwhile runs now, and its promise is returned.
+    const releaseScanGuard = () => {
+      clearTimeout(self.listLoadGuardTimer);
+      self.listLoadInFlight = false;
+      if (!self.listRescanPending) return null;
+      self.listRescanPending = false;
+      const nextScope = self.listRescanScope;
+      const forceRecheck = self.listRescanForceRecheck === true;
+      self.listRescanScope = undefined;
+      self.listRescanForceRecheck = false;
+      return self.onStart(nextScope ? { scanScope: nextScope, forceAchievementRecheck: forceRecheck } : { forceAchievementRecheck: forceRecheck });
+    };
+
+    // What a finished list hands to the rest of the app: tile dots, titles, the Watchdog's game index
+    // and the executable list. Run for the list shown first, then again for a background scan's.
+    const settleLibrary = (list) => {
+      clearSkeletonTiles();
+      sort($('#game-list ul'), sortOptions());
+      refreshHealthDots();
+      refreshLocalizedTitles(list).catch((err) => debug.log(`[titles] ${err.message || err}`));
+
+      // Clear duplicate executable assignments before playtime tracking.
+      try {
+        const cleared = gameIndex.reconcile(gameList);
+        if (cleared > 0) debug.log(`[gameIndex] reconcile cleared ${cleared} duplicate binary assignment${cleared === 1 ? '' : 's'}`);
+      } catch (err) {
+        debug.log(err);
+      }
+      // The scan just (re)seeded cfg/gameIndex.json; let the Watchdog reload it so freshly added
+      // non-Steam games are tracked without waiting for a Watchdog restart.
+      ipcRenderer.invoke('watchdog-reload-playtime-index').catch((err) => debug.log(err));
+
+      scanHost
+        .reconcileExeList(gameList)
+        .then(async (n) => {
+          if (n > 0) debug.log(`[exeList] reconcile fixed ${n} entr${n === 1 ? 'y' : 'ies'}`);
+          if (window.awFindExecutablesAfterScan) {
+            window.awFindExecutablesAfterScan = false;
+            findAllGameExecutables().catch((err) => debug.log(err));
+          }
+          // exeList signal for "installed only": a live configured launch exe counts as installed
+          // even if discovery found no folder. reconcile just dropped dead paths, so any exe here exists on disk.
+          try {
+            const entries = await exeList.list();
+            // Known non-game executables (R.exe from SPSS, browser/office tools) must never count as
+            // install proof: a stale configured exe pointing at one used to mark uninstalled games as installed.
+            const withExe = new Set(
+              entries.filter((e) => e.exe && !exeDetect.isKnownNonGameExe(path.basename(e.exe))).map((e) => String(e.appid))
+            );
+            const upgraded = gameList.filter((game) => !game.installed && withExe.has(String(game.appid)));
+            for (const game of upgraded) game.installed = true;
+            for (const box of document.querySelectorAll('#game-list .game-box[data-installed="0"]')) {
+              if (withExe.has(String(box.dataset.appid))) box.dataset.installed = '1';
+            }
+            // They had no dot while not installed: draw one, then let the full report have its say.
+            for (const game of upgraded) repaintStatusBadge(game);
+            if (upgraded.length > 0) refreshHealthDots();
+            window.applyInstalledFilter?.();
+          } catch (err) {
+            debug.log(err);
+          }
+        })
+        .catch((err) => debug.log(err));
+    };
 
     const listLoadPromise = new Promise((resolve) => setTimeout(resolve, 0))
       .then(async () => {
@@ -6058,6 +6131,11 @@ var app = {
         }
         debug.log(`[library] full scan: ${reuseRefusal}`);
         if (knownEntry && knownEntry.fingerprint) scanHost.hintScanFolders(knownEntry.fingerprint);
+        if (revalidateKnown) {
+          revalidating = true;
+          debug.log(`[library] showing the ${gameElements.size} stored game(s) while the scan runs in the background`);
+          return knownGames;
+        }
         if (gameElements.size > 0) showLoadingIndicator();
         scanResult = await scanHost.makeList(
           scanConfig,
@@ -6077,19 +6155,10 @@ var app = {
       .then((list) => {
         // Scan finished - release the re-entry guard. If a refresh was requested while this run was in
         // flight, run exactly one more pass now (the just-finished list is stale) and skip finalising it.
-        clearTimeout(self.listLoadGuardTimer);
-        self.listLoadInFlight = false;
-        if (self.listRescanPending) {
-          self.listRescanPending = false;
-          const nextScope = self.listRescanScope;
-          const forceRecheck = self.listRescanForceRecheck === true;
-          self.listRescanScope = undefined;
-          self.listRescanForceRecheck = false;
-          return self.onStart(
-            nextScope
-              ? { scanScope: nextScope, forceAchievementRecheck: forceRecheck }
-              : { forceAchievementRecheck: forceRecheck }
-          );
+        // A background scan still holds the guard: it is released when that scan ends.
+        if (!revalidating) {
+          const rescan = releaseScanGuard();
+          if (rescan) return rescan;
         }
         self.hasCompletedFirstScan = true;
         // Clearing steam_cache forces a fresh schema lookup; if that happens offline, keep the last
@@ -6114,12 +6183,13 @@ var app = {
         // Baseline for the background detector: the appids this scan was built from. Passing the
         // rendered list also records which discovered appids produced no tile, so a flickering
         // phantom stops re-triggering full refreshes.
+        // A background scan seeds it when it ends, from what it discovered.
         if (reuseLibrary && Array.isArray(knownEntry.discoveredAppids) && knownEntry.discoveredAppids.length > 0) {
           // No discovery ran this time, so take the baseline the scan that built this library left.
           knownDiscoveredAppids = new Set(knownEntry.discoveredAppids);
           seedLauncherDatabaseBaseline();
           armFolderWatch();
-        } else {
+        } else if (!revalidating) {
           seedNewGameScanBaseline(list);
         }
         if (activeScanScope && previousGames.length > 0 && Array.isArray(list)) {
@@ -6143,7 +6213,7 @@ var app = {
         gameList.forEach((game, index) => gameListIndex.set(String(game && game.appid), index));
         // Rewriting a reused library would only move its saved timestamp forward, and that timestamp
         // is what caps how long the reuse is allowed to go on: leave the file exactly as it is.
-        if (!activeScanScope && !reuseLibrary) {
+        if (!activeScanScope && !reuseLibrary && !revalidating) {
           try {
             librarySnapshot.write(getUserDataPath(), scanConfig, list, {
               appVersion: runningVersion(),
@@ -6167,8 +6237,11 @@ var app = {
         windowTimeline.mark('library ready');
         // Covers started from here on (scrolling, a layout switch) belong to no batch.
         coverBatch.close();
-        requestPsnTrophyLinks(list);
-        learnOwnPlatinums(list).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
+        // A background scan asks for these once, for the list it ends with.
+        if (!revalidating) {
+          requestPsnTrophyLinks(list);
+          learnOwnPlatinums(list).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
+        }
         loadingElem.elem.hide();
         $('#main-footer').addClass('done');
         setLibraryBusyCursor(false);
@@ -6179,56 +6252,10 @@ var app = {
           $('#game-list .isEmpty').show();
           return;
         }
-        ipcRenderer.send('close-puppeteer');
+        // A background scan still needs the browser; it closes it when it ends.
+        if (!revalidating) ipcRenderer.send('close-puppeteer');
         debug.log('Populating game list ...');
-
-        clearSkeletonTiles();
-        sort($('#game-list ul'), sortOptions());
-        refreshHealthDots();
-        refreshLocalizedTitles(list).catch((err) => debug.log(`[titles] ${err.message || err}`));
-
-        // Clear duplicate executable assignments before playtime tracking.
-        try {
-          const cleared = gameIndex.reconcile(gameList);
-          if (cleared > 0) debug.log(`[gameIndex] reconcile cleared ${cleared} duplicate binary assignment${cleared === 1 ? '' : 's'}`);
-        } catch (err) {
-          debug.log(err);
-        }
-        // The scan just (re)seeded cfg/gameIndex.json; let the Watchdog reload it so freshly added
-        // non-Steam games are tracked without waiting for a Watchdog restart.
-        ipcRenderer.invoke('watchdog-reload-playtime-index').catch((err) => debug.log(err));
-
-        scanHost
-          .reconcileExeList(gameList)
-          .then(async (n) => {
-            if (n > 0) debug.log(`[exeList] reconcile fixed ${n} entr${n === 1 ? 'y' : 'ies'}`);
-            if (window.awFindExecutablesAfterScan) {
-              window.awFindExecutablesAfterScan = false;
-              findAllGameExecutables().catch((err) => debug.log(err));
-            }
-            // exeList signal for "installed only": a live configured launch exe counts as installed
-            // even if discovery found no folder. reconcile just dropped dead paths, so any exe here exists on disk.
-            try {
-              const entries = await exeList.list();
-              // Known non-game executables (R.exe from SPSS, browser/office tools) must never count as
-              // install proof: a stale configured exe pointing at one used to mark uninstalled games as installed.
-              const withExe = new Set(
-                entries.filter((e) => e.exe && !exeDetect.isKnownNonGameExe(path.basename(e.exe))).map((e) => String(e.appid))
-              );
-              const upgraded = gameList.filter((game) => !game.installed && withExe.has(String(game.appid)));
-              for (const game of upgraded) game.installed = true;
-              for (const box of document.querySelectorAll('#game-list .game-box[data-installed="0"]')) {
-                if (withExe.has(String(box.dataset.appid))) box.dataset.installed = '1';
-              }
-              // They had no dot while not installed: draw one, then let the full report have its say.
-              for (const game of upgraded) repaintStatusBadge(game);
-              if (upgraded.length > 0) refreshHealthDots();
-              window.applyInstalledFilter?.();
-            } catch (err) {
-              debug.log(err);
-            }
-          })
-          .catch((err) => debug.log(err));
+        settleLibrary(list);
 
         let elem = $('#game-list ul');
 
@@ -6331,7 +6358,8 @@ var app = {
           $('#game-config').find('.constant').text('').attr('title', '');
         });
 
-        $('#game-list .game-box').contextmenu(function (e) {
+        // Delegated, and read from the live gameList: a background scan replaces tiles and records.
+        $('#game-list').on('contextmenu.awLibrary', '.game-box', function (e) {
           e.preventDefault();
           const selection = librarySelection.visibleSelection(selectedGames, visibleTileIds());
           if (selection.length > 1 && selection.includes(String(this.getAttribute('data-appid')))) {
@@ -6342,8 +6370,8 @@ var app = {
           let self = $(this);
           let appid = self.data('appid');
           // Never write a synthetic local id to steam_appid.txt; use a real Steam id when available.
-          let writableAppid = /^[0-9]+$/.test(String(appid)) ? appid : list.find((g) => g.appid == appid)?.steamappid || null;
-          const ctxGame = list.find((g) => g.appid == appid);
+          let writableAppid = /^[0-9]+$/.test(String(appid)) ? appid : gameList.find((g) => g.appid == appid)?.steamappid || null;
+          const ctxGame = gameList.find((g) => g.appid == appid);
           const gameSource = ctxGame?.source || '';
           const isManualGame = !!ctxGame?.manual || gameSource === 'Manual';
           // Offer GBE for non-Steam and non-native-launcher installs.
@@ -6416,7 +6444,7 @@ var app = {
                   let gameDir = null;
                   const crackFix = require(path.join(appPath, 'parser/crackFix.js'));
                   try {
-                    game = list.find((g) => g.appid == appid);
+                    game = gameList.find((g) => g.appid == appid);
                     if (!game?.name) {
                       remote.dialog.showMessageBoxSync({ type: 'info', title: t('crakfiles', 'CrakFiles'), message: t('unknown-game-name', 'Unknown game name.', 'Nom de jeu inconnu.') });
                       return;
@@ -7234,7 +7262,7 @@ var app = {
                       const request = require('request-zero');
                       const cache = appIconCacheDir(remote.app.getPath('userData'), appid);
 
-                      for (let achievement of list.find((game) => game.appid == appid).achievement.list) {
+                      for (let achievement of gameList.find((game) => game.appid == appid).achievement.list) {
                         await Promise.all([request.download(achievement.icon, cache), request.download(achievement.icongray, cache)]).catch(() => {});
                       }
                     } catch (err) {
@@ -7273,7 +7301,7 @@ var app = {
                     if (dialog.filePath.length > 0) {
                       const filePath = dialog.filePath;
                       const dir = path.parse(filePath).dir;
-                      const achievements = list.find((game) => game.appid == appid).achievement.list;
+                      const achievements = gameList.find((game) => game.appid == appid).achievement.list;
 
                       let result = [];
 
@@ -7328,7 +7356,7 @@ var app = {
                 label: $('#game-list').attr('data-ctx-diagnose') || '',
                 async click() {
                   try {
-                    const game = list.find((g) => g.appid == appid);
+                    const game = gameList.find((g) => g.appid == appid);
                     // Reuse the install folder discover() already found instead of asking the
                     // user to re-browse to it; only prompt when it's genuinely unknown.
                     let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
@@ -7350,7 +7378,7 @@ var app = {
               })
             );
 
-            const backupGame = list.find((g) => g.appid == appid);
+            const backupGame = gameList.find((g) => g.appid == appid);
             if (backupGame?.gameDir && fs.existsSync(backupGame.gameDir)) {
               emulatorMenu.append(
                 new MenuItem({
@@ -7590,7 +7618,7 @@ var app = {
                       }
                       // 1 - reuse the install folder discover() already found; only prompt when
                       // it's genuinely unknown (e.g. a manually-added custom-dir game).
-                      const game = list.find((g) => g.appid == appid);
+                      const game = gameList.find((g) => g.appid == appid);
                       let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
                       if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
                       if (!gameDir) {
@@ -8009,7 +8037,7 @@ var app = {
                   label: $('#game-list').attr('data-ctx-removedrm') || '',
                   async click() {
                     try {
-                      const game = list.find((g) => g.appid == appid);
+                      const game = gameList.find((g) => g.appid == appid);
                       let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
                       if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
                       if (!gameDir) {
@@ -8140,7 +8168,7 @@ var app = {
                     t('apply-emulator-fix-uplay-r2', 'Apply the Ubisoft achievement fix…', 'Appliquer le correctif de succès Ubisoft…'),
                   async click() {
                     try {
-                      const game = list.find((g) => g.appid == appid);
+                      const game = gameList.find((g) => g.appid == appid);
                       let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
                       if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
                       if (!gameDir) {
@@ -8179,7 +8207,7 @@ var app = {
                     t('diagnose-uplay-r2-setup', 'Diagnose Uplay R1/R2 setup', 'Diagnostiquer la configuration Uplay R1/R2'),
                   async click() {
                     try {
-                      const game = list.find((g) => g.appid == appid);
+                      const game = gameList.find((g) => g.appid == appid);
                       let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
                       if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
                       if (!gameDir) {
@@ -8205,7 +8233,7 @@ var app = {
                   label: t('identify-game-title', 'Identify the game (Steam AppID)', 'Identifier le jeu (AppID Steam)'),
                   async click() {
                     try {
-                      const game = list.find((g) => g.appid == appid);
+                      const game = gameList.find((g) => g.appid == appid);
                       let gameDir = game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
                       if (gameDir) gameDir = await installDirForConfiguredExe(appid, gameDir);
                       if (!gameDir) {
@@ -8360,7 +8388,7 @@ var app = {
           // Folders and links are not Steam-specific, so console games get them too (the PS4/PS3/Xenia
           // link branches below were unreachable while this sat in the PC-only block). Install folder
           // first, when AW resolved one (Goldberg/GBE scan or name-based folder match).
-          const gameForDir = list.find((g) => g.appid == appid);
+          const gameForDir = gameList.find((g) => g.appid == appid);
           if (gameForDir?.gameDir && fs.existsSync(gameForDir.gameDir)) {
             folderMenu.append(
               new MenuItem({
@@ -8464,7 +8492,7 @@ var app = {
           // Catalog links use the mapped Steam appid for Ubisoft records (including namespaced
           // uplay-<productId> official entries); util/gameLinks.js never emits a URL with a local id.
           // The game page's "Help and links" shows the same list.
-          const linkGame = list.find((g) => g.appid == appid);
+          const linkGame = gameList.find((g) => g.appid == appid);
           let guidesStarted = false;
           for (const link of helpLinks({ catalogAppid, name: linkGame && linkGame.name, source: linkGame && linkGame.source, manual: isManualGame })) {
             // Guides sit below the store and wiki pages, set apart by a line.
@@ -8487,7 +8515,7 @@ var app = {
           // otherwise a real local uninstaller or recoverable Recycle Bin removal. Removing the AW entry stays separate.
           if (app.config?.general?.uninstallContextMenu !== false) {
             const uninstallCtx = $('#game-list');
-            const uninstallGame = list.find((g) => g.appid == appid);
+            const uninstallGame = gameList.find((g) => g.appid == appid);
             // A ROM's folder is wherever the file was saved, Downloads often: only the file itself goes.
             const uninstallRom = uninstallGame && uninstallGame.romPath ? uninstallGame.romPath : null;
             const uninstallDir =
@@ -8508,7 +8536,7 @@ var app = {
                     icon: menuIcon('steam.png'),
                     label: uninstallCtx.attr('data-ctx-uninstall-steam') || (t('uninstall-via-steam', 'Uninstall via Steam…', 'Désinstaller via Steam…')),
                     async click() {
-                      const gameName = list.find((g) => g.appid == appid)?.name || String(appid);
+                      const gameName = gameList.find((g) => g.appid == appid)?.name || String(appid);
                       const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
                         type: 'warning',
                         title: t('uninstall-via-steam', 'Uninstall via Steam', 'Désinstaller via Steam'),
@@ -8565,7 +8593,7 @@ var app = {
                     icon: menuIcon('file-text.png'),
                     label: uninstallCtx.attr('data-ctx-uninstall-run') || (t('run-game-uninstaller', 'Run game uninstaller…', 'Lancer le désinstalleur du jeu…')),
                     async click() {
-                      const gameName = list.find((g) => g.appid == appid)?.name || String(appid);
+                      const gameName = gameList.find((g) => g.appid == appid)?.name || String(appid);
                       const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
                         type: 'warning',
                         title: t('uninstall-game', 'Uninstall game', 'Désinstaller le jeu'),
@@ -8662,7 +8690,7 @@ var app = {
                       uninstallCtx.attr('data-ctx-uninstall-delete') ||
                       (t('delete-game-folder-recycle-bin', 'Delete game folder (Recycle Bin)…', 'Supprimer le dossier du jeu (Corbeille)…')),
                     async click() {
-                      const gameName = list.find((g) => g.appid == appid)?.name || String(appid);
+                      const gameName = gameList.find((g) => g.appid == appid)?.name || String(appid);
                       const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
                         type: 'warning',
                         title: t('delete-game-folder', 'Delete game folder', 'Supprimer le dossier du jeu'),
@@ -8770,7 +8798,7 @@ var app = {
                   icon: menuIcon('file-text.png'),
                   label: t('move-rom-to-recycle-bin', 'Move the ROM to the Recycle Bin…', 'Mettre la ROM à la Corbeille…'),
                   async click() {
-                    const gameName = list.find((g) => g.appid == appid)?.name || String(appid);
+                    const gameName = gameList.find((g) => g.appid == appid)?.name || String(appid);
                     const confirm = await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
                       type: 'warning',
                       title: t('move-rom-to-recycle-bin', 'Move the ROM to the Recycle Bin…', 'Mettre la ROM à la Corbeille…'),
@@ -8843,7 +8871,7 @@ var app = {
           if (linkMenu.items.length) menu.append(new MenuItem({ label: groupLabel('data-ctx-group-links'), submenu: linkMenu }));
 
           // Cover art management (re-download / alternate AppID / local image)
-          const coverGame = list.find((g) => g.appid == appid);
+          const coverGame = gameList.find((g) => g.appid == appid);
           if (coverGame) {
             const coverCacheAppid = catalogAppid || String(coverGame.steamappid || appid);
             const coverOrientation = app.config?.achievement?.thumbnailPortrait ? 'portrait' : 'landscape';
@@ -9047,13 +9075,91 @@ var app = {
         $('#search-bar input[type=search]').trigger('keyup');
         reopenKeptGamePage();
       });
-    self.listLoadPromise = listLoadPromise;
-    return listLoadPromise;
+
+    /*
+      The scan behind a stored library shown at once: its games stream into the tiles already on
+      screen (an unchanged tile is left alone, see renderGame), then what it no longer lists goes.
+      The footer bar is its only sign; nothing is blocked while it runs.
+    */
+    const revalidateLibrary = async () => {
+      const startedAt = performance.now();
+      const shownBefore = new Set(gameElements.keys());
+      loadingElem.progress.attr('data-percent', 0).addClass('indeterminate');
+      loadingElem.meter.css('width', '');
+      $('#main-footer').removeClass('done');
+      loadingElem.elem.show();
+      let result = null;
+      try {
+        result = await scanHost.makeList(
+          scanConfig,
+          (percent) => {
+            if (percent <= 0) return;
+            loadingElem.progress.removeClass('indeterminate').attr('data-percent', percent);
+            loadingElem.meter.css('width', percent + '%');
+          },
+          (game) => renderGame(game)
+        );
+      } catch (err) {
+        debug.log(`[library] background scan failed, the stored library stays: ${err.message || err}`);
+      }
+      loadingElem.elem.hide();
+      $('#main-footer').addClass('done');
+      if (result && Array.isArray(result.list)) applyScannedList(result, shownBefore, startedAt);
+      const finalList = result && Array.isArray(result.list) ? result.list : gameList;
+      requestPsnTrophyLinks(finalList);
+      learnOwnPlatinums(finalList).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
+      ipcRenderer.send('close-puppeteer');
+      return releaseScanGuard();
+    };
+
+    // Merges a background scan's result into the library on screen and stores it.
+    const applyScannedList = ({ list, fingerprint, discoveredAppids }, shownBefore, startedAt) => {
+      const pruned = libraryRevalidate.pruneToScan({
+        games: gameList,
+        elements: gameElements,
+        kept: freshRenderedAppids,
+        removeElement: (element) => element.closest('li')?.remove(),
+      });
+      const removed = pruned.removed;
+      gameList = pruned.games;
+      gameListIndex.clear();
+      for (const [appid, position] of pruned.index) gameListIndex.set(appid, position);
+      for (const appid of tileSignatures.keys()) if (!gameElements.has(appid)) tileSignatures.delete(appid);
+      // A tile finds its record by this index: jQuery caches data-* on first read, so drop that too.
+      for (const [appid, element] of gameElements) {
+        element.dataset.index = String(gameListIndex.get(appid));
+        $(element).removeData('index');
+      }
+      try {
+        librarySnapshot.write(getUserDataPath(), scanConfig, list, { appVersion: runningVersion(), fingerprint, discoveredAppids });
+      } catch (err) {
+        debug.log(`[library-snapshot] save failed: ${err.message || err}`);
+      }
+      seedNewGameScanBaseline(list);
+      paintLibrarySelection();
+      refreshProfileStats();
+      settleLibrary(list);
+      $('#search-bar input[type=search]').trigger('keyup');
+      window.applyInstalledFilter?.();
+      if (gameList.length === 0) $('#game-list .isEmpty').show();
+      const added = [...gameElements.keys()].filter((appid) => !shownBefore.has(appid)).length;
+      debug.log(
+        `[library] background scan done in ${((performance.now() - startedAt) / 1000).toFixed(1)}s: ` +
+          `${gameList.length} game(s) shown, ${added} added, ${removed} removed`
+      );
+    };
+
+    const settled = listLoadPromise.then(() => (revalidating ? revalidateLibrary() : undefined));
+    self.listLoadPromise = settled;
+    return settled;
   },
   onGameBoxClick: function (self, list) {
     self.css('pointer-events', 'none');
 
-    let game = list.find((elem) => elem.appid == self.data('appid') && list.indexOf(elem) == self.data('index'));
+    // The appid alone settles it when the index went stale (a background scan reorders the list).
+    let game =
+      list.find((elem) => elem.appid == self.data('appid') && list.indexOf(elem) == self.data('index')) ||
+      list.find((elem) => elem.appid == self.data('appid'));
 
     // A list/DOM desync (stale index after a re-sort or removal) can leave no match; bail out instead
     // of dereferencing game.img below and throwing an uncaught error that strands the click.

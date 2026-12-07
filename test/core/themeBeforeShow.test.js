@@ -28,7 +28,8 @@ test('a library refresh keeps the open game page and paints it again when the sc
   const refresh = read('ui/refresh.js');
   const renderer = read('app.js');
   assert.match(refresh, /window\.keepGamePageOpen\(open\)/);
-  assert.match(renderer, /reopenKeptGamePage\(\);\s*\}\);\s*self\.listLoadPromise/);
+  // The last step of the load chain, which a background scan (#269) only follows.
+  assert.match(renderer, /reopenKeptGamePage\(\);\s*\}\);[\s\S]{0,6000}?self\.listLoadPromise = settled;/);
 });
 
 test('a library refresh keeps the typed library search and filters the new tiles by it', () => {

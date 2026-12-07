@@ -7,7 +7,7 @@ const test = require('node:test');
 
 test('the game context Folders menu keeps only common locations in compact submenus', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
-  const start = source.indexOf('const gameForDir = list.find((g) => g.appid == appid);');
+  const start = source.indexOf('const gameForDir = gameList.find((g) => g.appid == appid);');
   const end = source.indexOf('// Catalog links use the mapped Steam appid', start);
   const folderSection = source.slice(start, end);
 

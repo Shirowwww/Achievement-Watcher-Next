@@ -45,7 +45,7 @@ test('launching a game is offered for every source, not only Ubisoft', () => {
       `${marker} is gated by isUbisoftSource: ${chain.slice(0, 3).join(' <- ')}`
     );
     assert.ok(
-      chain.some((line) => line.includes("contextmenu(function")),
+      chain.some((line) => line.includes("'contextmenu.awLibrary'")),
       `${marker} should be built inside the tile context-menu handler`
     );
   }
