@@ -3,8 +3,9 @@
 /*
   #244: the window opened from the tray after a night idle showed the Watchdog as "starting" for
   seconds, and scanned the whole library in front of the user because the stored one was 8.9 hours
-  old, although the tray had been running all along. init.js and the page scripts do not load
-  outside Electron, so their wiring is checked on the source, as elsewhere.
+  old, although the tray had been running all along. The library's age is now the refresh pass's
+  business (util/refreshPass.js). init.js and the page scripts do not load outside Electron, so their
+  wiring is checked on the source, as elsewhere.
 */
 
 const { test } = require('node:test');
@@ -17,8 +18,6 @@ const { mainProcessSource } = require('../helpers/mainProcessSource');
 const { rendererSource } = require('../helpers/rendererSource');
 
 const VERSION = '3.12.10-nightly.25';
-const HOUR = 60 * 60 * 1000;
-const TICK = 15 * 60 * 1000;
 // The reporter's night: the tray's headless scan stored the library at 21:57, the window opened at 06:51.
 const STORED_AT = Date.parse('2026-12-02T21:57:00.329Z');
 const OPENED_AT = Date.parse('2026-12-03T06:51:02.198Z');
@@ -35,56 +34,34 @@ function storedLibrary(overrides = {}) {
 }
 
 const initJs = mainProcessSource();
-const backgroundScan = initJs.slice(initJs.indexOf('async function runBackgroundAutoFix'), initJs.indexOf('function scheduleBackgroundAutoFix'));
+const backgroundScan = initJs.slice(initJs.indexOf('async function runBackgroundAutoFix'), initJs.indexOf('async function runHeadlessScan'));
 
-test('the reported opening scanned everything because the stored library had aged out', async () => {
+test('the reported opening reuses the stored library, however old: nothing it was read from moved', async () => {
   const refusal = await libraryReuse.refuseReason(storedLibrary(), {}, { now: OPENED_AT, appVersion: VERSION, inputsUnchanged: () => true });
-  assert.equal(refusal, 'the last scan is 8.9h old');
-});
-
-test('the tray rebuilds the stored library on the tick before it would age out', () => {
-  const lastTickBefore = STORED_AT + libraryReuse.REUSE_TTL_MS - TICK + 60_000;
-  assert.equal(libraryReuse.expiresWithin(storedLibrary(), { now: lastTickBefore, appVersion: VERSION, leadMs: TICK }), true);
-  assert.equal(libraryReuse.expiresWithin(storedLibrary(), { now: STORED_AT + HOUR, appVersion: VERSION, leadMs: TICK }), false);
-});
-
-test('only an aging library of the running version is rebuilt, never a missing or foreign one', () => {
-  const late = { now: OPENED_AT, appVersion: VERSION, leadMs: TICK };
-  assert.equal(libraryReuse.expiresWithin(null, late), false);
-  assert.equal(libraryReuse.expiresWithin(storedLibrary({ games: [] }), late), false);
-  assert.equal(libraryReuse.expiresWithin(storedLibrary({ fingerprint: null }), late), false);
-  assert.equal(libraryReuse.expiresWithin(storedLibrary({ appVersion: '3.12.9' }), late), false);
-  assert.equal(libraryReuse.expiresWithin(storedLibrary({ savedAt: OPENED_AT + HOUR }), late), false, 'dated in the future');
-});
-
-test('the library the tray rebuilt is reused by the window that opens next', async () => {
-  const rebuiltAt = STORED_AT + libraryReuse.REUSE_TTL_MS - TICK + 60_000;
-  const refusal = await libraryReuse.refuseReason(storedLibrary({ savedAt: rebuiltAt }), {}, {
-    now: OPENED_AT,
-    appVersion: VERSION,
-    inputsUnchanged: () => true,
-  });
   assert.equal(refusal, '');
 });
 
-test('a quiet background tick still rebuilds a library about to expire, on the same timer', () => {
-  assert.match(
-    backgroundScan,
-    /if \(fresh\.length > 0\) debug\.log\([^\n]*\);\s*else if \(await storedLibraryExpiring\(\)\) debug\.log\([^\n]*\);\s*else return;/
-  );
+test('a quiet background tick never rescans the library; only a new install does', () => {
+  assert.ok(backgroundScan.length > 0, 'the tick was found');
+  assert.match(backgroundScan, /const fresh = await backgroundNewInstalls\(reason\);\s*if \(fresh\.length === 0\) return;/);
+  assert.match(backgroundScan, /await runHeadlessScan\(reason, \{ refresh: false \}\);/);
   // The game-running hold and the open-window check still come first.
-  assert.ok(backgroundScan.indexOf('if (isGameRunning() &&') < backgroundScan.indexOf('storedLibraryExpiring()'));
-  assert.ok(backgroundScan.indexOf('if (MainWin) return;') < backgroundScan.indexOf('storedLibraryExpiring()'));
-  const expiring = initJs.slice(initJs.indexOf('async function storedLibraryExpiring'), initJs.indexOf('async function runBackgroundAutoFix'));
-  // The file date spares parsing the library on every tick.
-  assert.ok(expiring.indexOf('fs.promises.stat(') < expiring.indexOf('readEntry('));
-  assert.match(expiring, /leadMs: BG_AUTOFIX_INTERVAL_MS/);
+  assert.ok(backgroundScan.indexOf('if (isGameRunning() &&') < backgroundScan.indexOf('runHeadlessScan('));
+  assert.ok(backgroundScan.indexOf('if (MainWin) return;') < backgroundScan.indexOf('runHeadlessScan('));
 });
 
-test('the library is rebuilt once after the window is put away, never for a tray-only user', () => {
-  const expiring = initJs.slice(initJs.indexOf('async function storedLibraryExpiring'), initJs.indexOf('async function runBackgroundAutoFix'));
+test('the first tick compares with what the stored library discovered instead of rescanning everything', () => {
+  assert.match(backgroundScan, /if \(bgKnownAppids === null\) bgKnownAppids = storedDiscoveryBaseline\(\);/);
+  const baseline = initJs.slice(initJs.indexOf('function storedDiscoveryBaseline'), initJs.indexOf('async function runBackgroundAutoFix'));
+  assert.match(baseline, /getScanHost\(\)\.hintScanFolders\(entry\.fingerprint\)/, 'the folders it read are compared, not walked');
+});
+
+test('the refresh pass rebuilds the library headless once after the window is put away, never for a tray-only user', () => {
+  const used = initJs.slice(initJs.indexOf('function windowUsedSinceStoredLibrary'), initJs.indexOf('function storedDiscoveryBaseline'));
+  assert.match(used, /if \(!\(windowLeftAt > 0\)\) return false;/);
   // A library saved after the window was last put away (the rebuild itself) is not rebuilt again.
-  assert.match(expiring, /if \(!entry \|\| !\(windowLeftAt > Number\(entry\.savedAt \|\| 0\)\)\) return false;/);
+  assert.match(used, /return windowLeftAt > fs\.statSync\(librarySnapshot\.snapshotFile\(userData\)\)\.mtimeMs;/);
+  assert.match(initJs, /name: 'library', when: \(\) => !!MainWin \|\| windowUsedSinceStoredLibrary\(\), run: refreshLibraryForPass/);
   assert.match(initJs, /let windowLeftAt = 0;/);
   // Closing to the tray and a destroyed window both count as putting it away.
   const closeHandler = initJs.slice(initJs.indexOf("MainWin.on('close', (event)"), initJs.indexOf("MainWin.on('closed'"));

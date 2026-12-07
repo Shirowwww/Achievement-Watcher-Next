@@ -164,7 +164,8 @@ let updateAcceptedByUser = false;
 // that follows is silent and leaves a note for the next start instead of announcing itself.
 let autoInstallInFlight = false;
 let checksumRetryInFlight = false; // guards the one automatic retry after a cache-clearing recovery
-const UPDATE_RECHECK_MS = 60 * 60 * 1000; // silent hourly re-check while the app stays resident
+// A check or an offer held back by a game, asked again when it ends.
+let updateHeldForGame = false;
 // How long the "installing" state stays on screen before the windows close. Covers one paint plus
 // the tray balloon; anything shorter and the app disappears before it has finished saying why.
 const INSTALL_HANDOVER_MS = 1200;
@@ -172,6 +173,8 @@ const THEME_WAIT_MS = 1500;
 // Number of games currently reported by the monitor.
 let gamesRunning = 0;
 const isGameRunning = () => gamesRunning > 0;
+// The refresh pass (util/refreshPass.js), started once the app is ready.
+let refreshPass = null;
 const GAME_END_PREFETCH_DELAY_MS = 15 * 1000;
 let lastGameEndedAt = 0;
 let updateOfferAnnouncedAt = 0;
@@ -485,7 +488,7 @@ function settleUpdatePrompt(answer) {
 
 /*
   Resolves with 'install' | 'release' | 'later' | 'skip'; closing the window counts as "later".
-  A manual check opens the window at once. The hourly check only announces the offer with a desktop
+  A manual check opens the window at once. The periodic check only announces the offer with a desktop
   notification, whose click (or the title-bar chip) opens it: a window appearing on its own took the
   focus from whatever the user was doing, a game included.
 */
@@ -818,33 +821,38 @@ function checkForUpdates() {
     });
 }
 
+/*
+  One silent check: the refresh pass's "updates" step, a channel switch, or the end of a game that
+  held an offer back. A failure rejects, so the pass tries again at its next run.
+*/
+function runUpdateCheck() {
+  if (!app.isPackaged) return Promise.resolve();
+  if (updatePromptOpen) {
+    remindPendingUpdateOffer();
+    return Promise.resolve();
+  }
+  // Do not interrupt a running game with a modal update dialog; its end asks again.
+  if (isGameRunning()) {
+    debug.log('[updater] check deferred: a game is running');
+    updateHeldForGame = true;
+    return Promise.resolve();
+  }
+  return pruneInstalledPendingUpdateOnce()
+    .then(() => checkForUpdates())
+    .then(() => {
+      updaterErrorNotified = false; // a healthy check clears the "already told the user" flag
+    })
+    .catch((err) => {
+      notifyUpdateError(summarizeUpdaterError(err));
+      throw err;
+    });
+}
+
 function scheduleUpdateCheck(delayMs) {
   clearTimeout(updateCheckTimer);
   updateCheckTimer = setTimeout(() => {
     updateCheckTimer = null;
-    if (!app.isPackaged) return;
-    if (updatePromptOpen) {
-      remindPendingUpdateOffer();
-      // Keep checking after an open prompt closes.
-      scheduleUpdateCheck(UPDATE_RECHECK_MS);
-      return;
-    }
-    // Do not interrupt a running game with a modal update dialog.
-    if (isGameRunning()) {
-      debug.log('[updater] check deferred: a game is running');
-      scheduleUpdateCheck(updateGate.INTERVALS.inGame);
-      return;
-    }
-    pruneInstalledPendingUpdateOnce()
-      .then(() => checkForUpdates())
-      .then(() => {
-        updaterErrorNotified = false; // a healthy check clears the "already told the user" flag
-        scheduleUpdateCheck(updateGate.nextCheckDelayMs({ gameRunning: isGameRunning() }));
-      })
-      .catch((err) => {
-        notifyUpdateError(summarizeUpdaterError(err));
-        scheduleUpdateCheck(updateGate.nextCheckDelayMs({ gameRunning: isGameRunning(), failed: true }));
-      });
+    runUpdateCheck().catch(() => {});
   }, delayMs);
 }
 
@@ -973,6 +981,8 @@ function setGameActivity(count) {
   // fifteen-minute tick. Above the isPackaged gate on purpose, that gate is only for update checks.
   bgAutoFixHeldTicks = 0;
   if (!MainWin) setTimeout(() => runBackgroundAutoFix('after-game'), 20 * 1000);
+  // A refresh pass the game held back, or one now overdue, catches up.
+  if (refreshPass) refreshPass.noteGameEnded();
   if (!app.isPackaged) return;
   lastGameEndedAt = Date.now();
 
@@ -983,7 +993,11 @@ function setGameActivity(count) {
     setTimeout(() => promptDownloadedUpdate(info), updateGate.INTERVALS.afterGame);
     return;
   }
-  scheduleUpdateCheck(updateGate.INTERVALS.afterGame);
+  // An offer waiting for an answer is announced again; one held back by the game is asked for again.
+  if (updatePromptOpen || updateHeldForGame) {
+    updateHeldForGame = false;
+    scheduleUpdateCheck(updateGate.INTERVALS.afterGame);
+  }
 }
 const minimist = require('minimist');
 const { spawn } = require('child_process');
@@ -2246,7 +2260,7 @@ ipcMain.on('config-saved', async () => {
   try {
     const channelBefore = currentUpdateChannel();
     await startEngines(); // re-reads options.ini into configJS
-    // A new update channel is checked at once, as Settings promises, not at the next hourly check.
+    // A new update channel is checked at once, as Settings promises, not at the next refresh pass.
     if (currentUpdateChannel() !== channelBefore) scheduleUpdateCheck(CHANNEL_SWITCH_CHECK_MS);
     if (overlayVisible) {
       overlayWindow.webContents.send('overlay-controller-config', overlayControllerConfigPayload());
@@ -3471,8 +3485,7 @@ ipcMain.handle('watchdog-reload-playtime-index', () => {
 // fix the UI scan does (gated by emulator.autoApplyNewGames), toasting each game actually fixed.
 let bgAutoFixTimer = null;
 let bgAutoFixInFlight = false;
-// When the window was last put away. The library is rebuilt ahead of its expiry only once after
-// that, so a tray-only user never pays for scans nobody looks at (#244).
+// When the window was last put away: the refresh pass rebuilds the library headless only after it.
 let windowLeftAt = 0;
 let bgKnownAppids = null; // baseline of discovered appids; null until the first full pass seeds it
 // The same for the launcher-database pass, which only compares with itself (detectRegistryAppids).
@@ -3577,23 +3590,25 @@ function storeBackgroundLibrary(scan) {
   }
 }
 
-/*
-  Whether the stored library would be refused for its age before the next tick. Its file date comes
-  first: it is never older than the date stored inside, so a recent file spares reading the library.
-*/
-async function storedLibraryExpiring() {
-  const librarySnapshot = require(path.join(__dirname, '../util/librarySnapshot.js'));
-  const libraryReuse = require(path.join(__dirname, '../util/libraryReuse.js'));
-  const now = Date.now();
+// Whether the library may be rebuilt with no window open: only once the window was used since the
+// stored library was written, so a tray-only user never pays for scans nobody looks at (#244).
+function windowUsedSinceStoredLibrary() {
+  if (!(windowLeftAt > 0)) return false;
   try {
-    const { mtimeMs } = await fs.promises.stat(librarySnapshot.snapshotFile(userData));
-    if (now - mtimeMs <= libraryReuse.REUSE_TTL_MS - BG_AUTOFIX_INTERVAL_MS) return false;
-    const entry = librarySnapshot.readEntry(userData, configJS);
-    if (!entry || !(windowLeftAt > Number(entry.savedAt || 0))) return false;
-    return libraryReuse.expiresWithin(entry, { now, appVersion: app.getVersion(), leadMs: BG_AUTOFIX_INTERVAL_MS });
+    const librarySnapshot = require(path.join(__dirname, '../util/librarySnapshot.js'));
+    return windowLeftAt > fs.statSync(librarySnapshot.snapshotFile(userData)).mtimeMs;
   } catch {
-    return false;
+    return true;
   }
+}
+
+// What the stored library's scan discovered: the first poll compares with it, and reads its folders,
+// instead of rescanning the whole library at every start.
+function storedDiscoveryBaseline() {
+  const entry = require(path.join(__dirname, '../util/librarySnapshot.js')).readEntry(userData, configJS);
+  if (!entry || !Array.isArray(entry.discoveredAppids) || entry.discoveredAppids.length === 0) return null;
+  if (entry.fingerprint) getScanHost().hintScanFolders(entry.fingerprint);
+  return new Set(entry.discoveredAppids.map(String));
 }
 
 async function runBackgroundAutoFix(reason) {
@@ -3619,34 +3634,17 @@ async function runBackgroundAutoFix(reason) {
   if (!configJS || !configJS.emulator || configJS.emulator.autoApplyNewGames === false) return;
   bgAutoFixInFlight = true;
   try {
+    if (bgKnownAppids === null) bgKnownAppids = storedDiscoveryBaseline();
     // Once a baseline exists, do a cheap discovery-only poll first and run the heavier full scan only
     // when a genuinely new install appears (mirrors the renderer's runNewGameScan).
     if (bgKnownAppids !== null) {
       // Same cheap pre-check as the renderer's poll (backgroundNewInstalls).
       const fresh = await backgroundNewInstalls(reason);
-      if (fresh.length > 0) debug.log(`[bg-autofix] ${fresh.length} new install(s) detected: ${fresh.join(', ')}`);
-      else if (await storedLibraryExpiring()) debug.log('[bg-autofix] the stored library is about to expire - rebuilding it');
-      else return;
+      if (fresh.length === 0) return;
+      debug.log(`[bg-autofix] ${fresh.length} new install(s) detected: ${fresh.join(', ')}`);
     }
     if (MainWin) return; // user opened the window during the poll - defer to the renderer
-    debug.log(`[bg-autofix] running headless scan (${reason})`);
-    // makeList drives the same one-shot auto-fix as the UI scan, but per-game emulator setup runs in
-    // the background after makeList returns; the toast fires from setEmulatorFixedHandler, not onGame.
-    const scan = await getScanHost().makeList(configJS, () => {}, () => {});
-    const scanned = scan.list;
-    storeBackgroundLibrary(scan);
-    try {
-      const all = await getScanHost().detectInstalledAppids(configJS);
-      bgKnownAppids = new Set(all.map(String));
-      recordBackgroundScanMisses(all, scanned);
-      armBackgroundFolderWatch();
-    } catch {}
-    try {
-      bgKnownRegistryAppids = new Set((await getScanHost().detectRegistryAppids(configJS)).map(String));
-    } catch (err) {
-      debug.log(`[bg-autofix] launcher database baseline failed: ${err.message || err}`);
-    }
-    debug.log(`[bg-autofix] done - background emulator setup (if any) will toast on completion`);
+    await runHeadlessScan(reason, { refresh: false });
   } catch (err) {
     debug.log(`[bg-autofix] failed: ${err.message || err}`);
   } finally {
@@ -3654,66 +3652,148 @@ async function runBackgroundAutoFix(reason) {
   }
 }
 
+/*
+  A full scan with no window, stored for the next opening. makeList drives the same one-shot auto-fix
+  as the UI scan; the toast fires from setEmulatorFixedHandler. Only the refresh pass's scan renews
+  expired network caches (`refresh`); the new-install one serves them as they are.
+*/
+async function runHeadlessScan(reason, { refresh }) {
+  debug.log(`[bg-autofix] running headless scan (${reason})`);
+  const scan = await getScanHost().makeList({ ...configJS, fastStart: !refresh }, () => {}, () => {});
+  const scanned = scan.list;
+  storeBackgroundLibrary(scan);
+  try {
+    const all = await getScanHost().detectInstalledAppids(configJS);
+    bgKnownAppids = new Set(all.map(String));
+    recordBackgroundScanMisses(all, scanned);
+    armBackgroundFolderWatch();
+  } catch {}
+  try {
+    bgKnownRegistryAppids = new Set((await getScanHost().detectRegistryAppids(configJS)).map(String));
+  } catch (err) {
+    debug.log(`[bg-autofix] launcher database baseline failed: ${err.message || err}`);
+  }
+  debug.log(`[bg-autofix] done - background emulator setup (if any) will toast on completion`);
+}
+
 function scheduleBackgroundAutoFix() {
   if (bgAutoFixTimer) return;
-  // Initial pass shortly after startup (catches games installed while AW was off / closed), then a
+  // Initial poll shortly after startup (catches games installed while AW was off / closed), then a
   // periodic poll on the same cadence the renderer uses.
   setTimeout(() => runBackgroundAutoFix('startup'), 90 * 1000);
   bgAutoFixTimer = setInterval(() => runBackgroundAutoFix('interval'), BG_AUTOFIX_INTERVAL_MS);
 }
 
-// The official GBE Fork build is kept current in the background, not only at fix time; the 24 h
-// gate and the "no imported dll, checkUpdates on" conditions live in gbeInstaller.refreshOfficialBuild.
-const GBE_UPDATE_DELAY_MS = 4 * 60 * 1000;
-const GBE_UPDATE_POLL_MS = 6 * 60 * 60 * 1000;
-function scheduleGbeOfficialUpdate() {
-  const check = async () => {
+/*
+  The refresh pass (util/refreshPass.js): updates, account libraries, tool releases, then the library
+  and its expired caches, a minute after start and every six hours, never during a game.
+*/
+const TOOL_RELEASES_EVERY_MS = 24 * 60 * 60 * 1000;
+const LIBRARY_PASS_TIMEOUT_MS = 30 * 60 * 1000;
+
+function startRefreshPass() {
+  const { createRefreshPass, fileState } = require(path.join(__dirname, '../util/refreshPass.js'));
+  const store = fileState(userData);
+  const steps = [{ name: 'updates', run: () => runUpdateCheck() }];
+  if (!safeMode) {
+    steps.push(
+      { name: 'accounts', run: refreshAccountLibraries },
+      { name: 'tools', everyMs: TOOL_RELEASES_EVERY_MS, run: refreshToolReleases },
+      { name: 'library', when: () => !!MainWin || windowUsedSinceStoredLibrary(), run: refreshLibraryForPass }
+    );
+  }
+  refreshPass = createRefreshPass({ steps, isGameRunning, readState: store.read, writeState: store.write, log: (line) => debug.log(line) });
+  refreshPass.start();
+}
+
+// Runs named jobs two at a time; every one runs, and the step fails naming those that did.
+async function runPassJobs(jobs) {
+  const { runLimited } = require(path.join(__dirname, '../util/refreshPass.js'));
+  const results = await runLimited(jobs.map(([, job]) => job), 2);
+  const failed = results.map((result, i) => (result.ok ? null : `${jobs[i][0]}: ${(result.error && result.error.message) || result.error}`)).filter(Boolean);
+  if (failed.length > 0) throw new Error(failed.join('; '));
+}
+
+// Each import keeps its own six-hour stamp, so a catch-up pass costs nothing for a recent one.
+function refreshAccountLibraries() {
+  const accounts = require('./accounts.js');
+  return runPassJobs([
+    ['psn', accounts.refreshPsnInBackground],
+    ['xbox', accounts.refreshXboxInBackground],
+    ['retroachievements', accounts.refreshRetroAchievementsInBackground],
+    ['ea', require('./eaAccount.js').refreshInBackground],
+  ]);
+}
+
+function refreshToolReleases() {
+  return runPassJobs([
+    ['gbe', refreshGbeOfficialBuild],
+    ['extensions', updateInstalledExtensions],
+  ]);
+}
+
+// With the window open the scan runs behind the tiles on screen (awRefreshPassLibrary in app.js);
+// with it released, headless.
+async function refreshLibraryForPass() {
+  if (MainWin && !MainWin.isDestroyed()) {
+    let timer = null;
+    const cap = new Promise((resolve) => (timer = setTimeout(() => resolve('timed out'), LIBRARY_PASS_TIMEOUT_MS)));
     try {
-      const emulator = (configJS && configJS.emulator) || {};
-      await require(path.join(__dirname, '../parser/gbeInstaller.js')).refreshOfficialBuild({
-        cacheDir: require(path.join(__dirname, '../util/toolCaches.js')).toolCacheDir(userData, 'gbeFork'),
-        enabled: emulator.checkUpdates !== false,
-        log: debug,
-      });
-    } catch (err) {
-      debug.log(`[gbe] background update check failed: ${err.message || err}`);
+      const answer = await Promise.race([
+        MainWin.webContents.executeJavaScript('window.awRefreshPassLibrary ? window.awRefreshPassLibrary() : "not ready"'),
+        cap,
+      ]);
+      if (answer !== 'done') throw new Error(`the window answered "${answer}"`);
+    } finally {
+      clearTimeout(timer);
     }
-  };
-  setTimeout(check, GBE_UPDATE_DELAY_MS);
-  setInterval(check, GBE_UPDATE_POLL_MS).unref();
+    return;
+  }
+  if (bgAutoFixInFlight) throw new Error('a background scan is running');
+  await startEngines();
+  bgAutoFixInFlight = true;
+  try {
+    await runHeadlessScan('refresh-pass', { refresh: true });
+  } finally {
+    bgAutoFixInFlight = false;
+  }
+}
+
+// The official GBE Fork build is kept current, not only at fix time; the 24 h gate and the
+// "no imported dll, checkUpdates on" conditions live in gbeInstaller.refreshOfficialBuild.
+async function refreshGbeOfficialBuild() {
+  const emulator = (configJS && configJS.emulator) || {};
+  await require(path.join(__dirname, '../parser/gbeInstaller.js')).refreshOfficialBuild({
+    cacheDir: require(path.join(__dirname, '../util/toolCaches.js')).toolCacheDir(userData, 'gbeFork'),
+    enabled: emulator.checkUpdates !== false,
+    log: debug,
+  });
 }
 
 // Millennium plugin and Playnite extension, when the user installed them: brought to the latest
 // release's version (util/extensionUpdate.js). Windows only, where both paths are known.
-const EXTENSION_UPDATE_DELAY_MS = 3 * 60 * 1000;
-function scheduleExtensionUpdate() {
+async function updateInstalledExtensions() {
   if (process.platform !== 'win32' || !app.isPackaged) return;
-  setTimeout(async () => {
-    const stateFile = path.join(app.getPath('userData'), 'extension-updates.json');
-    try {
-      const extensionUpdate = require(path.join(__dirname, '../util/extensionUpdate.js'));
-      const steamPath = await require(path.join(__dirname, '../parser/steam.js'))
-        .getSteamPath()
-        .catch(() => '');
-      const transport = ((await require(path.join(__dirname, '../settings.js')).load()) || {}).notification_transport || {};
-      await extensionUpdate.updateExtensions({
-        enabled: { millennium: transport.updateMillennium !== false, playnite: transport.updatePlaynite !== false },
-        env: { steamPath, playniteExtensionsDir: path.join(app.getPath('appData'), 'Playnite', 'Extensions') },
-        ...extensionUpdate.defaultFetchers,
-        readCheckedAt: () => {
-          try {
-            return Number(JSON.parse(fs.readFileSync(stateFile, 'utf8')).checkedAt) || 0;
-          } catch {
-            return 0;
-          }
-        },
-        writeCheckedAt: (time) => fs.writeFileSync(stateFile, JSON.stringify({ checkedAt: time })),
-        log: (line) => debug.log(line),
-      });
-    } catch (err) {
-      debug.log(`[extensions] update skipped: ${err.message || err}`);
-    }
-  }, EXTENSION_UPDATE_DELAY_MS);
+  const stateFile = path.join(app.getPath('userData'), 'extension-updates.json');
+  const extensionUpdate = require(path.join(__dirname, '../util/extensionUpdate.js'));
+  const steamPath = await require(path.join(__dirname, '../parser/steam.js'))
+    .getSteamPath()
+    .catch(() => '');
+  const transport = ((await require(path.join(__dirname, '../settings.js')).load()) || {}).notification_transport || {};
+  await extensionUpdate.updateExtensions({
+    enabled: { millennium: transport.updateMillennium !== false, playnite: transport.updatePlaynite !== false },
+    env: { steamPath, playniteExtensionsDir: path.join(app.getPath('appData'), 'Playnite', 'Extensions') },
+    ...extensionUpdate.defaultFetchers,
+    readCheckedAt: () => {
+      try {
+        return Number(JSON.parse(fs.readFileSync(stateFile, 'utf8')).checkedAt) || 0;
+      } catch {
+        return 0;
+      }
+    },
+    writeCheckedAt: (time) => fs.writeFileSync(stateFile, JSON.stringify({ checkedAt: time })),
+    log: (line) => debug.log(line),
+  });
 }
 
 function delay(ms) {
@@ -5183,7 +5263,10 @@ function createMainWindow() {
     if (MainWin && MainWin.isDestroyed()) MainWin = null;
     if (MainWin) {
       if (MainWin.isMinimized()) MainWin.restore();
-      if (!MainWin.isVisible()) MainWin.show();
+      if (!MainWin.isVisible()) {
+        MainWin.show();
+        if (refreshPass) refreshPass.noteWindowOpened();
+      }
       MainWin.focus();
       return;
     }
@@ -5305,6 +5388,8 @@ function createMainWindow() {
     MainWin = new BrowserWindow(options);
     if (bgFolderWatch) bgFolderWatch.close(); // the window arms its own watch
     bgFolderWatch = null;
+    // An overdue refresh pass, or the library due since, catches up behind the window.
+    if (refreshPass) refreshPass.noteWindowOpened();
     openingTimeline.mark('created');
     if (restoredWindowBounds) {
       try {
@@ -8281,7 +8366,7 @@ try {
       const manual = manualUpdateCheckPending;
       manualUpdateCheckPending = false; // the dialog below already answers a manual check
       // Claim the prompt BEFORE the first await. Checking here and setting the flag after
-      // startEngines() let two checks landing in the same tick (the hourly timer racing the Settings
+      // startEngines() let two checks landing in the same tick (the periodic check racing the Settings
       // button) both walk past the guard and stack two dialogs on the user.
       if (updatePromptOpen) {
         debug.log('[updater] a prompt is already open; ignoring duplicate update-available');
@@ -8300,7 +8385,7 @@ try {
         // held back, and the game-exit signal brings it straight back.
         if (!manual && isGameRunning()) {
           debug.log(`[updater] version ${info.version} held back: a game is running`);
-          scheduleUpdateCheck(updateGate.INTERVALS.inGame);
+          updateHeldForGame = true;
           return;
         }
         // The release notes travel with the offer, so reading them no longer means leaving the
@@ -8332,7 +8417,7 @@ try {
           debug.log(`[updater] user accepted download of ${info.version}${manual ? ' (manual check)' : ''}`);
           autoInstallInFlight = false;
           updateDownloading = true;
-          // The click is the explicit consent, regardless of whether the offer came from the hourly
+          // The click is the explicit consent, regardless of whether the offer came from the periodic
           // check or Settings > Check for updates. A manual check alone must not silently install.
           updateAcceptedByUser = true;
           // The window stays open and follows the download it started.
@@ -8464,7 +8549,7 @@ try {
 
   /*
     The portable ZIP learns about a release like the installed app does, but cannot install it: the
-    offer is the release page. Opening it counts as "Later", or the hourly check would ask again
+    offer is the release page. Opening it counts as "Later", or the periodic check would ask again
     while the new archive is still downloading in the browser.
   */
   async function offerPortableUpdate(offer, manual) {
@@ -8655,11 +8740,6 @@ try {
       if (autoInstalled.failed) announceFailedAutoInstall(autoInstalled.failed);
       if (process.platform === 'linux' && !manifest.config.debug) installLinuxDesktopEntry();
       if (process.platform === 'linux') settleLinuxKeyring();
-      // electron-updater reads resources/app-update.yml generated by electron-builder. Checking a
-      // few seconds after startup keeps the tray responsive; failed checks retry and healthy checks
-      // re-run periodically while the app stays resident (see scheduleUpdateCheck). Development
-      // runs never contact the release feed.
-      if (app.isPackaged) scheduleUpdateCheck(8000);
       if (safeMode) {
         debug.log('[safe-mode] startup monitor/background scans skipped');
       } else {
@@ -8671,9 +8751,11 @@ try {
         }
         launchWatchdog();
         scheduleBackgroundAutoFix(); // headless emulator auto-fix while the window stays closed
-        scheduleExtensionUpdate();
-        scheduleGbeOfficialUpdate();
       }
+      // Update checks (packaged builds only; electron-updater reads resources/app-update.yml),
+      // account libraries, tool releases and the library's expired caches: one pass a minute after
+      // start, then every six hours. Safe mode keeps only the update check.
+      startRefreshPass();
       bootMark('monitor');
       debug.log(`[perf][boot] ${bootTimeline()}`);
       // Cap the per-appid icon cache off the startup critical path (LRU by access time, ~1 GiB

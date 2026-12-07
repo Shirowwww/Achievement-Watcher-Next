@@ -287,6 +287,8 @@ async function openLinuxLaunchUri(plan) {
 }
 
 const gameElements = new Map();
+// What each tile on screen was built from (see renderGame), kept across a background rescan.
+const libraryTileSignatures = new Map();
 let gameList = [];
 let libraryArtwork = createViewportWork();
 let coverRecoveryInstance = null;
@@ -861,7 +863,8 @@ window.repaintLinkedPlatinum = () => {
   paintLinkedPlatinumRate(game).catch((err) => debug.log(`[psn] platinum rate not painted: ${err.message || err}`));
 };
 
-function requestPsnTrophyLinks(list) {
+// `keepExpired`: a cache-first scan links new games only; links that aged out wait for the refresh pass.
+function requestPsnTrophyLinks(list, { keepExpired = false } = {}) {
   if (!Array.isArray(list)) return;
   const games = list
     .filter((game) => game && game.system !== 'playstation' && game.achievement && Array.isArray(game.achievement.list) && game.achievement.list.length > 0)
@@ -872,7 +875,7 @@ function requestPsnTrophyLinks(list) {
     }));
   // Without an account the links only serve the platinum popup, so they follow its setting.
   const withoutAccount = !(app.config && app.config.notification && app.config.notification.platinum === false);
-  if (games.length) ipcRenderer.invoke('psn:link-games', games, { withoutAccount }).catch((err) => debug.log(`[psn] trophy links not started: ${err.message || err}`));
+  if (games.length) ipcRenderer.invoke('psn:link-games', games, { withoutAccount, keepExpired }).catch((err) => debug.log(`[psn] trophy links not started: ${err.message || err}`));
 }
 
 ipcRenderer.on('psn:links-changed', () => psnTrophyLinks.clear());
@@ -1566,8 +1569,24 @@ async function checkLauncherDatabases() {
   const fresh = found.filter((id) => !previous.has(id) && !(knownDiscoveredAppids && knownDiscoveredAppids.has(id)) && !isPersistentlyUnrenderable(id));
   if (fresh.length === 0) return;
   debug.log(`[new-game-scan] ${fresh.length} new game(s) in a launcher database (${fresh.join(', ')}) - refreshing library`);
-  app.onStart();
+  app.onStart({ cacheFirst: true });
 }
+
+/*
+  The refresh pass's library step, called by the main process (refreshLibraryForPass in init.js):
+  after any scan in flight, the library is scanned again behind the tiles on screen, renewing
+  expired caches. Answers 'done', or why it did not run.
+*/
+const REFRESH_PASS_WAIT_ROUNDS = 3;
+window.awRefreshPassLibrary = async () => {
+  for (let round = 0; round < REFRESH_PASS_WAIT_ROUNDS && app.listLoadInFlight; round += 1) {
+    await Promise.resolve(app.listLoadPromise).catch(() => {});
+  }
+  if (app.listLoadInFlight) return 'a scan is still running';
+  if (!app.hasCompletedFirstScan) return 'no library yet';
+  await app.onStart(gameElements.size > 0 ? { refreshPass: true } : {});
+  return 'done';
+};
 
 // One detection tick: cheap discover, diff against the last discovery, full refresh only on a new one.
 async function runNewGameScan() {
@@ -1597,7 +1616,7 @@ async function runNewGameScan() {
     const fresh = discovered.filter((id) => !previous.has(id) && !isPersistentlyUnrenderable(id));
     if (fresh.length > 0) {
       debug.log(`[new-game-scan] ${fresh.length} new game(s) detected (${fresh.join(', ')}) - refreshing library`);
-      app.onStart(); // re-seeds the watchdog gameIndex so the new game is tracked
+      app.onStart({ cacheFirst: true }); // re-seeds the watchdog gameIndex so the new game is tracked
     }
   } catch (err) {
     debug.log(`[new-game-scan] failed: ${err}`);
@@ -5666,6 +5685,9 @@ var app = {
     const activeScanScope = scanScope.normalizeScanScope(options && options.scanScope);
     const scanStartedAt = performance.now();
     let firstFreshTileAt = null;
+    // The refresh pass's library step (awRefreshPassLibrary): the page is left as it is and the scan
+    // runs behind the tiles on screen, as a first opening's does, renewing expired caches.
+    const backgroundRefresh = options && options.refreshPass === true && !activeScanScope && self.hasCompletedFirstScan && gameElements.size > 0;
 
     // Coalesce overlapping scans so streaming tiles are not duplicated.
     if (self.listLoadInFlight) {
@@ -5690,20 +5712,22 @@ var app = {
     reloadPlatformOverrides();
 
     debug.log(`${remote.app.name} loading...`);
-    libraryCoverBatches += 1;
-    libraryCoverBatch = createCoverTally({
-      title: libraryCoverBatches === 1 ? openingTitle(windowOpeningId) : 'scan',
-      now: () => performance.now(),
-      log: (line) => debug.log(line),
-      onDone: () => windowTimeline.mark('covers ready'),
-    });
+    if (!backgroundRefresh) {
+      libraryCoverBatches += 1;
+      libraryCoverBatch = createCoverTally({
+        title: libraryCoverBatches === 1 ? openingTitle(windowOpeningId) : 'scan',
+        now: () => performance.now(),
+        log: (line) => debug.log(line),
+        onDone: () => windowTimeline.mark('covers ready'),
+      });
+    }
     const coverBatch = libraryCoverBatch;
 
     // Arm background detection so newly-installed games are picked up (and registered with the
     // watchdog for playtime tracking) without the user having to manually refresh.
     scheduleNewGameScan();
 
-    $('title-bar')[0].inSettings = true;
+    if (!backgroundRefresh) $('title-bar')[0].inSettings = true;
 
     let loadingElem = {
       elem: $('#main-footer .loading'),
@@ -5714,19 +5738,21 @@ var app = {
     // instead. Set again after the locale loads, since the first call can land before it is there.
     const setLoadingLabel = () => loadingElem.progress.attr('data-label', t('scanning', 'Scanning…', 'Analyse…'));
 
-    l10n
-      .load(self.config.achievement.lang)
-      .then((locale) => {
-        moment.locale(locale);
-        setLoadingLabel();
-        // The loader writes the header labels from the locale, "Perfect Games" included, which the
-        // trophy row swaps for a plain game count: put the live labels back over it.
-        refreshProfileStats();
-      })
-      .catch((err) => {
-        debug.log(err);
-        app.errorExit(err, t('lang-load-failed', 'The interface language could not be loaded.', 'La langue de l’interface n’a pas pu être chargée.'));
-      });
+    if (!backgroundRefresh) {
+      l10n
+        .load(self.config.achievement.lang)
+        .then((locale) => {
+          moment.locale(locale);
+          setLoadingLabel();
+          // The loader writes the header labels from the locale, "Perfect Games" included, which the
+          // trophy row swaps for a plain game count: put the live labels back over it.
+          refreshProfileStats();
+        })
+        .catch((err) => {
+          debug.log(err);
+          app.errorExit(err, t('lang-load-failed', 'The interface language could not be loaded.', 'La langue de l’interface n’a pas pu être chargée.'));
+        });
+    }
 
     $('#user-info .info .name').text(self.config.general.username || os.userInfo().username || '');
 
@@ -5749,25 +5775,30 @@ var app = {
       setLibraryBusyCursor(true);
     };
 
-    renderProfileStats(calculateLibraryStats([]));
+    if (!backgroundRefresh) {
+      renderProfileStats(calculateLibraryStats([]));
 
-    // Keep the profile summary in sync with the streamed list and active installed-only filter.
-    sortOptions(); // reflect persisted sort state on the sort-box during load (real sort runs once at the end)
-    $('#user-info').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
-    $('#sort-box').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
-    $('#search-bar').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
-    $('title-bar')[0].inSettings = false;
+      // Keep the profile summary in sync with the streamed list and active installed-only filter.
+      sortOptions(); // reflect persisted sort state on the sort-box during load (real sort runs once at the end)
+      $('#user-info').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
+      $('#sort-box').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
+      $('#search-bar').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
+      $('title-bar')[0].inSettings = false;
+    }
     // A scoped refresh replaces only entries under the selected roots.
     const preserveExistingOnFailure = options && options.preserveExistingOnFailure === true;
     const previousGames = activeScanScope || preserveExistingOnFailure ? gameList.slice() : [];
     // First scan of the session: serve cached data immediately (no cover/description re-fetch per
     // game) so the library appears fast; details refresh themselves when opened.
     const fastStart = !self.hasCompletedFirstScan;
+    // A scan started on its own (a new install, an account import) serves cached data too, expired
+    // network caches included; F5, Settings and the refresh pass renew them (util/cacheFreshness.js).
+    const cacheFirst = fastStart || (options && options.cacheFirst === true);
     // Settings > Advanced > "Check now" bypasses the 3-day achievement-recheck cooldown for this scan.
     const forceAchievementRecheck = options && options.forceAchievementRecheck === true;
     const scanConfig = activeScanScope
-      ? { ...self.config, scanScope: activeScanScope, fastStart, forceAchievementRecheck }
-      : { ...self.config, fastStart, forceAchievementRecheck };
+      ? { ...self.config, scanScope: activeScanScope, fastStart: cacheFirst, forceAchievementRecheck }
+      : { ...self.config, fastStart: cacheFirst, forceAchievementRecheck };
     const snapshotReadStartedAt = performance.now();
     const knownEntry =
       fastStart && !activeScanScope ? librarySnapshot.readEntry(getUserDataPath(), scanConfig, { isRemoved: storedGameRemoved() }) : null;
@@ -5785,36 +5816,36 @@ var app = {
     const previousVisibleCount = $('#game-list ul > li').filter(function () {
       return $(this).css('display') !== 'none';
     }).length;
-    gameList = [];
-    const gameListIndex = new Map();
+    if (!backgroundRefresh) gameList = [];
+    const gameListIndex = new Map(backgroundRefresh ? gameList.map((game, index) => [String(game && game.appid), index]) : []);
     const freshRenderedAppids = new Set();
     // What each tile on screen was built from, so a rescan can leave an unchanged one alone.
-    const tileSignatures = new Map();
-    // Reset the list and handlers so onStart() stays idempotent.
-    $('#game-list ul').empty();
-    $('#game-list .isEmpty').removeClass('is-filtered').hide();
-    selectedGames = new Set();
-    selectionAnchor = null;
-    clearSkeletonTiles();
-    gameElements.clear();
-    libraryArtwork.disconnect();
-    libraryArtwork = createViewportWork();
-    applyLibraryLayout(
-      self.config.achievement.libraryLayout,
-      self.config.achievement.thumbnailPortrait === true
-    );
-    applyLibraryChrome(self.config.achievement);
-    $('#library-layout-select')
-      .off('change.awLibraryLayout')
-      .on('change.awLibraryLayout', function () {
-        applyLibraryView($(this).val());
-        settings.save(self.config).catch((err) => debug.log(`library layout save failed: ${err}`));
-      });
-    // Remove only handlers owned by this scan.
-    $('#game-list').off('.awLibrary');
-    $('#game-config').off('click', '.edit').off('click', '.unlink');
-    $('#btn-game-config-save').off('click');
-    $('#btn-game-config-cancel, #game-config .overlay').off('click');
+    const tileSignatures = libraryTileSignatures;
+    if (!backgroundRefresh) {
+      tileSignatures.clear();
+      // Reset the list and handlers so onStart() stays idempotent.
+      $('#game-list ul').empty();
+      $('#game-list .isEmpty').removeClass('is-filtered').hide();
+      selectedGames = new Set();
+      selectionAnchor = null;
+      clearSkeletonTiles();
+      gameElements.clear();
+      libraryArtwork.disconnect();
+      libraryArtwork = createViewportWork();
+      applyLibraryLayout(self.config.achievement.libraryLayout, self.config.achievement.thumbnailPortrait === true);
+      applyLibraryChrome(self.config.achievement);
+      $('#library-layout-select')
+        .off('change.awLibraryLayout')
+        .on('change.awLibraryLayout', function () {
+          applyLibraryView($(this).val());
+          settings.save(self.config).catch((err) => debug.log(`library layout save failed: ${err}`));
+        });
+      // Remove only handlers owned by this scan.
+      $('#game-list').off('.awLibrary');
+      $('#game-config').off('click', '.edit').off('click', '.unlink');
+      $('#btn-game-config-save').off('click');
+      $('#btn-game-config-cancel, #game-config .overlay').off('click');
+    }
     const renderGame = (game, { fresh = true, deferStats = false } = {}) => {
           manualUnlock.applyToGame(game, manualUnlockMap, game.appid, game.source);
           if (game.achievement.unlocked > 0 || self.config.achievement.hideZero == false) {
@@ -6045,7 +6076,7 @@ var app = {
     // A stored library that may not be reused is still shown and usable at once; the scan then runs
     // in the background and its result is merged into the tiles on screen (#269).
     const revalidateKnown = libraryRevalidate.revalidates({ fastStart, scoped: !!activeScanScope, shown: gameElements.size });
-    let revalidating = false;
+    let revalidating = backgroundRefresh;
     // What the scan host reports beside the list: the fingerprint and discovery stored with it.
     let scanResult = null;
 
@@ -6114,7 +6145,10 @@ var app = {
         .catch((err) => debug.log(err));
     };
 
-    const listLoadPromise = new Promise((resolve) => setTimeout(resolve, 0))
+    // A background refresh keeps the page and its handlers as they are: only the scan below runs.
+    const listLoadPromise = backgroundRefresh
+      ? Promise.resolve()
+      : new Promise((resolve) => setTimeout(resolve, 0))
       .then(async () => {
         const reuseCheckStartedAt = performance.now();
         const reuseRefusal = fastStart && !activeScanScope ? await libraryReuseRefusal(knownEntry, options) : 'a refresh always rescans';
@@ -6239,7 +6273,7 @@ var app = {
         coverBatch.close();
         // A background scan asks for these once, for the list it ends with.
         if (!revalidating) {
-          requestPsnTrophyLinks(list);
+          requestPsnTrophyLinks(list, { keepExpired: scanConfig.fastStart === true });
           learnOwnPlatinums(list).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
         }
         loadingElem.elem.hide();
@@ -9106,7 +9140,7 @@ var app = {
       $('#main-footer').addClass('done');
       if (result && Array.isArray(result.list)) applyScannedList(result, shownBefore, startedAt);
       const finalList = result && Array.isArray(result.list) ? result.list : gameList;
-      requestPsnTrophyLinks(finalList);
+      requestPsnTrophyLinks(finalList, { keepExpired: scanConfig.fastStart === true });
       learnOwnPlatinums(finalList).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
       ipcRenderer.send('close-puppeteer');
       return releaseScanGuard();

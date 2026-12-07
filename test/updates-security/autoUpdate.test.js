@@ -26,14 +26,13 @@ test('packaged builds ask before downloading, then silently upgrade and restart'
   // unless the user asked for the windowless behaviour (see updateInstall.test.js).
   assert.match(init, /(?:autoUpdater|getUpdater\(\))\.quitAndInstall\(silent, true\)/);
 
-  // The updater stays supervised while the app is resident: a failed check retries after a delay,
-  // a successful one re-checks hourly, and errors surface in the tray instead of being silently
-  // logged away. A check that fires while a prompt is open reschedules instead of dying.
-  assert.match(init, /scheduleUpdateCheck\(8000\)/);
-  assert.match(init, /UPDATE_RECHECK_MS/);
-  // The failed-check delay comes from util/updateGate.js, not from a constant in init.js: a dead
-  // UPDATE_RETRY_MS sat there for a while precisely because this line only looked for the name.
-  assert.match(init, /scheduleUpdateCheck\(updateGate\.nextCheckDelayMs\(\{[^}]*failed: true/);
+  // The updater stays supervised while the app is resident: the refresh pass checks a minute after
+  // start and every six hours, a failed check rejects so the pass tries again, and errors surface in
+  // the tray instead of being silently logged away.
+  assert.match(init, /\{ name: 'updates', run: \(\) => runUpdateCheck\(\) \}/);
+  const check = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function scheduleUpdateCheck('));
+  assert.match(check, /notifyUpdateError\(summarizeUpdaterError\(err\)\);\s*throw err;/);
+  assert.match(check, /if \(!app\.isPackaged\) return Promise\.resolve\(\);/, 'development runs never contact the release feed');
   assert.match(init, /tray\.displayBalloon/);
   assert.match(init, /updatePromptOpen/);
 });

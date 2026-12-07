@@ -6,7 +6,7 @@
   session is read from the page's storage, kept encrypted (util/ubisoftAuth.js) and the window's
   data wiped. The ticket never leaves this process: the renderer gets a status and counts back.
   No timer: a scan asks for the library (ubisoft:account-refresh), which is fetched again only
-  when the cached copy is older than LIBRARY_TTL_MS.
+  when the cached copy is older than LIBRARY_TTL_MS and the scan is the refresh pass's own.
 */
 
 const { app, ipcMain, BrowserWindow, session, shell } = require('electron');
@@ -171,22 +171,25 @@ function runImport(sender) {
   return importing;
 }
 
-// Asked by every scan: fetched again only when stale, for another account or another language.
-ipcMain.handle('ubisoft:account-refresh', async () => {
+/*
+  Fetched again only when stale, for another account or another language. A scan that keeps expired
+  copies (`keepExpired`) leaves a stale but usable copy to the refresh pass's own scan.
+*/
+async function refreshLibrary({ keepExpired = false } = {}) {
+  const state = auth().readState(authOptions());
+  // An import already running (a sign-in, a click) reports its own result.
+  if (!state || state.needsReconnect || importing) return { ok: true, skipped: true };
+  const cached = library().readLibrary(userData);
+  const usable = cached && cached.userId === state.userId && cached.locale === library().localeFor(getConfig()?.achievement?.lang);
+  if (usable && (keepExpired || Date.now() - Number(cached.fetchedAt || 0) < LIBRARY_TTL_MS)) return { ok: true, skipped: true };
+  const result = await runImport(null);
+  if (result.changed) notifyLibraryChanged();
+  return { ok: true, result };
+}
+
+ipcMain.handle('ubisoft:account-refresh', async (event, options) => {
   try {
-    const state = auth().readState(authOptions());
-    // An import already running (a sign-in, a click) reports its own result.
-    if (!state || state.needsReconnect || importing) return { ok: true, skipped: true };
-    const cached = library().readLibrary(userData);
-    const fresh =
-      cached &&
-      cached.userId === state.userId &&
-      cached.locale === library().localeFor(getConfig()?.achievement?.lang) &&
-      Date.now() - Number(cached.fetchedAt || 0) < LIBRARY_TTL_MS;
-    if (fresh) return { ok: true, skipped: true };
-    const result = await runImport(null);
-    if (result.changed) notifyLibraryChanged();
-    return { ok: true, result };
+    return await refreshLibrary({ keepExpired: !!(options && options.keepExpired === true) });
   } catch (err) {
     debug.log(`[ubisoft-account] refresh stopped: ${errorCode(err)}`);
     return { ok: false, error: errorCode(err) };

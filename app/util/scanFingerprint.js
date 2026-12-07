@@ -17,8 +17,8 @@
   Blind to sources with no file behind them: Xbox PC and the official Epic library answer from a
   service, and Steam progress made on another PC lands in no local file either. (Ubisoft Connect is
   NOT one of them - ubisoftOfficial reports the folder holding its spool file, which is covered
-  above.) A caller must therefore still cap how long it trusts a match - see LIBRARY_REUSE_TTL_MS
-  in app.js.
+  above.) Those are renewed by the refresh pass instead (util/refreshPass.js), which rebuilds the
+  library every six hours.
 */
 
 const fs = require('fs');

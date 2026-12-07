@@ -13,9 +13,8 @@
 */
 
 // The fingerprint sees folders and unlock files, never a database or the cloud, so Xbox, Ubisoft
-// Connect and progress made on another PC are invisible to it. Past this the library is rebuilt
-// whether or not anything moved locally.
-const REUSE_TTL_MS = 6 * 60 * 60 * 1000;
+// Connect and progress made on another PC are invisible to it. Its age is no reason to rescan at an
+// opening: the refresh pass (util/refreshPass.js) rebuilds the library on its own six hours.
 
 // How long a confirmed-miss provisional entry is still allowed to force a full rescan. Short enough
 // that a fresh failure still gets its retry within the hour, long enough that it is not just noise
@@ -39,7 +38,6 @@ async function refuseReason(entry, options = {}, context = {}) {
   if (entry.appVersion !== version) return `stored by version ${entry.appVersion || 'unknown'}`;
   const age = Number(context.now || Date.now()) - Number(entry.savedAt || 0);
   if (!Number.isFinite(age) || age < 0) return 'the stored library is dated in the future';
-  if (age > REUSE_TTL_MS) return `the last scan is ${(age / 3600000).toFixed(1)}h old`;
   // Such a game is loaded again on its own (gamesToReload); only one that carries nothing to load
   // it from still costs a full scan.
   if (entry.games.some((game) => owesRetry(game, context.now) && !game.retry)) return 'the last scan left entries undescribed';
@@ -79,18 +77,6 @@ function gamesToReload(entry, now = Date.now()) {
   return entry.games.filter((game) => game && game.retry && (owesRetry(game, now) || game.artPending === true));
 }
 
-/*
-  Whether a stored library of the running version is about to be refused for its age alone. The tray
-  rebuilds it then, so a window opened after a long idle reuses it instead of scanning everything in
-  front of the user (#244). `leadMs` is how long until the caller looks again.
-*/
-function expiresWithin(entry, { now = Date.now(), appVersion = '', leadMs = 0 } = {}) {
-  if (!entry || !Array.isArray(entry.games) || entry.games.length === 0 || !entry.fingerprint) return false;
-  if (!appVersion || entry.appVersion !== appVersion) return false;
-  const age = Number(now) - Number(entry.savedAt || 0);
-  return Number.isFinite(age) && age > REUSE_TTL_MS - Math.max(0, Number(leadMs) || 0);
-}
-
 // A described game whose pictures are still owed keeps what it was discovered from, so a reused
 // library can load it again without a scan; any other game is left as it came.
 function withArtRetry(game, discoveryRecord) {
@@ -98,4 +84,4 @@ function withArtRetry(game, discoveryRecord) {
   return { ...game, retry: discoveryRecord };
 }
 
-module.exports = { REUSE_TTL_MS, PROVISIONAL_GRACE_MS, refuseReason, gamesToReload, expiresWithin, withArtRetry };
+module.exports = { PROVISIONAL_GRACE_MS, refuseReason, gamesToReload, withArtRetry };

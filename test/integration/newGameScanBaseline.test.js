@@ -30,7 +30,8 @@ test('a completed scan seeds the baseline, so an install during the scan is stil
 });
 
 test('a genuinely new appid still triggers the refresh that re-seeds the watchdog index', () => {
-  assert.match(scan, /if \(fresh\.length > 0\) \{[\s\S]*?app\.onStart\(\)/);
+  // Cache-first: the new game is fetched, the others are read from their caches (util/cacheFreshness.js).
+  assert.match(scan, /if \(fresh\.length > 0\) \{[\s\S]*?app\.onStart\(\{ cacheFirst: true \}\)/);
 });
 
 test('a manual refresh clears the resolve caches without touching the baseline', () => {

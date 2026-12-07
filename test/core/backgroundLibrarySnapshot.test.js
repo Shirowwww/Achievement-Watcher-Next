@@ -13,10 +13,11 @@ const librarySnapshot = require('../../app/util/librarySnapshot.js');
 const libraryReuse = require('../../app/util/libraryReuse.js');
 
 const initJs = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
-const backgroundScan = initJs.slice(initJs.indexOf('async function runBackgroundAutoFix'), initJs.indexOf('function scheduleBackgroundAutoFix'));
+const backgroundScan = initJs.slice(initJs.indexOf('async function runHeadlessScan'), initJs.indexOf('function scheduleBackgroundAutoFix'));
 
 test('the headless scan stores its library with what the window needs to reuse it', () => {
-  assert.match(backgroundScan, /const scan = await getScanHost\(\)\.makeList\(configJS/);
+  // Only the refresh pass's scan renews expired caches; the new-install one serves them as they are.
+  assert.match(backgroundScan, /const scan = await getScanHost\(\)\.makeList\(\{ \.\.\.configJS, fastStart: !refresh \}/);
   assert.match(backgroundScan, /storeBackgroundLibrary\(scan\)/);
   const store = initJs.slice(initJs.indexOf('function storeBackgroundLibrary'), initJs.indexOf('async function runBackgroundAutoFix'));
   // A window opened meanwhile runs its own scan and writes its own library.

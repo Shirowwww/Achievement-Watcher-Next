@@ -14,10 +14,8 @@ const PARTITION = 'ea-login';
 const POLL_MS = 2000;
 // Renewed this long before it runs out, so a request never leaves with a token about to expire.
 const EXPIRY_MARGIN_MS = 60 * 1000;
-// The library follows the account on its own: first a while after launch, then every six hours at
-// most. The import only fetches the games whose achievements moved, so a quiet account costs little.
-const FIRST_CHECK_MS = 4 * 60 * 1000;
-const CHECK_EVERY_MS = 2 * 60 * 60 * 1000;
+// The refresh pass follows the account every six hours at most; the import only fetches the games
+// whose achievements moved, so a quiet account costs little.
 const IMPORT_EVERY_MS = 6 * 60 * 60 * 1000;
 
 let userData = '';
@@ -50,7 +48,6 @@ const errorCode = (err) => String((err && (err.code || err.message)) || err);
 function register(context) {
   ({ userData, debug, t, getMainWindow } = context);
   if (typeof context.getConfig === 'function') getConfig = context.getConfig;
-  scheduleRefresh();
 }
 
 function parentWindow() {
@@ -148,6 +145,7 @@ function runImport(sender) {
   return importing;
 }
 
+// A step of the refresh pass (util/refreshPass.js).
 async function refreshInBackground() {
   const eaSource = getConfig()?.achievement_source?.ea;
   if (eaSource === false || String(eaSource) === '0') return;
@@ -156,14 +154,6 @@ async function refreshInBackground() {
   const result = await runImport(null);
   const win = getMainWindow();
   if (result.created + result.updated > 0 && win && !win.isDestroyed()) win.webContents.send('ea:library-changed');
-}
-
-function scheduleRefresh() {
-  const tick = () => refreshInBackground().catch((err) => debug.log(`[ea-account] background refresh failed: ${errorCode(err)}`));
-  setTimeout(() => {
-    tick();
-    setInterval(tick, CHECK_EVERY_MS).unref();
-  }, FIRST_CHECK_MS).unref();
 }
 
 ipcMain.handle('ea:status', () => {
@@ -280,4 +270,4 @@ ipcMain.handle('ea:login', async () => {
   });
 });
 
-module.exports = { register };
+module.exports = { register, refreshInBackground };

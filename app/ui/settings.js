@@ -2132,7 +2132,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
 
       // The background check found new or changed games.
-      ipcRenderer.on('ea:library-changed', () => app.onStart());
+      ipcRenderer.on('ea:library-changed', () => app.onStart({ cacheFirst: true }));
       ipcRenderer.on('ea:import-progress', (_event, p) => {
         if (p && p.step === 'achievements' && p.total) setStatus(`${T().importing} ${p.current}/${p.total}`, 'running');
       });
@@ -2272,7 +2272,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
 
       // A scan found the account's library changed, or the account was disconnected.
-      ipcRenderer.on('ubisoft:library-changed', () => app.onStart());
+      ipcRenderer.on('ubisoft:library-changed', () => app.onStart({ cacheFirst: true }));
       ipcRenderer.on('ubisoft:import-progress', (_event, p) => {
         if (p && p.total) setStatus(`${T().importing} ${p.current}/${p.total}`, 'running');
       });
@@ -2587,7 +2587,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
 
       // The background refresh found new or changed games.
-      ipcRenderer.on('xbox-pc:library-changed', () => app.onStart());
+      ipcRenderer.on('xbox-pc:library-changed', () => app.onStart({ cacheFirst: true }));
       ipcRenderer.on('xbox-pc:import-progress', (_event, p) => {
         if (p && p.detail) setStatus(`${T().importing} ${p.current}/${p.total} - ${p.detail}`, 'running');
       });
@@ -2723,7 +2723,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         if (!importBtn.hasClass('disabled')) runImport();
       });
 
-      ipcRenderer.on('retroachievements:library-changed', () => app.onStart());
+      ipcRenderer.on('retroachievements:library-changed', () => app.onStart({ cacheFirst: true }));
       ipcRenderer.on('retroachievements:import-progress', (_event, p) => {
         if (p && p.rateLimitedMs) {
           setStatus(
@@ -3031,7 +3031,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       showAddedGames();
 
       // The background check found new or changed lists.
-      ipcRenderer.on('psn:library-changed', () => app.onStart());
+      ipcRenderer.on('psn:library-changed', () => app.onStart({ cacheFirst: true }));
 
       ipcRenderer.on('psn:import-progress', (_event, p) => {
         if (p && p.detail) setStatus(`${t('psn-importing', 'Importing the PlayStation library…', 'Importation de la bibliothèque PlayStation…')} ${p.current}/${p.total} - ${p.detail}`, 'running');

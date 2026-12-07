@@ -34,33 +34,16 @@ function parentWindow() {
 // the bindings above through their closure, so they always see what init.js holds now.
 function register(context) {
   ({ userData, debug, t, appSecret, getConfig, getMainWindow } = context);
-  schedulePsnRefresh();
   ubisoftAccount.register({ userData, debug, t, getConfig, getMainWindow });
 }
 
 /*
-  The PlayStation library and the trophy catalog follow the account on their own, on the same three
-  days as the app's other remote data: a check costs one request when nothing moved, and only what
-  changed is fetched again. Both start well after launch and never hold up the window.
+  The PlayStation, Xbox and RetroAchievements libraries follow the account from the refresh pass
+  (util/refreshPass.js). Every import is incremental (a game is fetched again only when the account
+  says it moved), so following it every six hours costs a handful of requests.
 */
-const PSN_FIRST_CHECK_MS = 3 * 60 * 1000;
-const PSN_CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
-// Every import is incremental (a game is fetched again only when the account says it moved), so the
-// library can follow the account every few hours for a handful of requests.
 const PSN_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
 const ACCOUNT_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
-
-function schedulePsnRefresh() {
-  const tick = () => {
-    refreshPsnInBackground().catch((err) => debug.log(`[psn] background refresh failed: ${errorCode(err)}`));
-    refreshXboxInBackground().catch((err) => debug.log(`[xbox-pc] background refresh failed: ${errorCode(err)}`));
-    refreshRetroAchievementsInBackground().catch((err) => debug.log(`[retroachievements] background refresh failed: ${errorCode(err)}`));
-  };
-  setTimeout(() => {
-    tick();
-    setInterval(tick, PSN_CHECK_EVERY_MS).unref();
-  }, PSN_FIRST_CHECK_MS).unref();
-}
 
 // When each account's library was last followed, kept on disk so a restart does not import again.
 const accountStampFile = () => path.join(userData, 'cache', 'account-refresh.json');
@@ -259,7 +242,11 @@ async function linkMissedPublicly(missed, links, locale) {
 ipcMain.handle('psn:link-games', (_event, games, request) => {
   if (psnLinking || !Array.isArray(games)) return { ok: true, started: false };
   const cleaned = games.slice(0, MAX_LINKED_GAMES).map(cleanLinkGame).filter(Boolean);
-  psnLinking = linkPsnGames(cleaned, { withoutAccount: !(request && request.withoutAccount === false) })
+  // After a cache-first scan, links and catalogs that aged out wait for the refresh pass's scan.
+  const keepExpired = !!(request && request.keepExpired === true);
+  const cacheFreshness = require(path.join(__dirname, '../util/cacheFreshness.js'));
+  psnLinking = cacheFreshness
+    .run(keepExpired, () => linkPsnGames(cleaned, { withoutAccount: !(request && request.withoutAccount === false) }))
     .catch((err) => debug.log(`[psn] trophy links stopped: ${errorCode(err)}`))
     .finally(() => {
       psnLinking = null;
@@ -267,7 +254,7 @@ ipcMain.handle('psn:link-games', (_event, games, request) => {
   return { ok: true, started: true };
 });
 
-module.exports = { register };
+module.exports = { register, refreshPsnInBackground, refreshXboxInBackground, refreshRetroAchievementsInBackground };
 
 // Is Steam running? Steam records its pid (ActiveProcess on Windows, steam.pid on Linux), so this is
 // a cheap read plus a liveness check (EPERM still counts as alive). Never cached: Steam toggles.

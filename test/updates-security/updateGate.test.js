@@ -135,17 +135,16 @@ test('junk in the config never suppresses an update or throws', () => {
   }
 });
 
-test('a running game pushes the next check out, and a finished session pulls it in', () => {
+test('a running game holds the check back, and a finished session asks again', () => {
   const { INTERVALS } = gate;
-  assert.equal(gate.nextCheckDelayMs({}), INTERVALS.recheck);
-  assert.equal(gate.nextCheckDelayMs({ failed: true }), INTERVALS.retry);
-  assert.equal(gate.nextCheckDelayMs({ gameRunning: true }), INTERVALS.inGame);
-  // Playing wins over a failed check: neither should interrupt the session.
-  assert.equal(gate.nextCheckDelayMs({ gameRunning: true, failed: true }), INTERVALS.inGame);
-
-  assert.ok(INTERVALS.inGame < INTERVALS.recheck, 'an in-game re-check must come back sooner than the hourly one');
-  assert.ok(INTERVALS.afterGame < INTERVALS.inGame, 'a finished session must be noticed quickly');
+  assert.ok(INTERVALS.afterGame <= 60 * 1000, 'a finished session must be noticed quickly');
   assert.ok(INTERVALS.afterGame >= 30 * 1000, 'but not so fast it lands during the game-exit shuffle');
+  const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
+  const check = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function scheduleUpdateCheck('));
+  assert.match(check, /if \(isGameRunning\(\)\) \{[^}]*updateHeldForGame = true;/, 'no network and no dialog during a game');
+  const activity = init.slice(init.indexOf('function setGameActivity('), init.indexOf('const minimist'));
+  assert.match(activity, /if \(updatePromptOpen \|\| updateHeldForGame\) \{\s*updateHeldForGame = false;\s*scheduleUpdateCheck\(updateGate\.INTERVALS\.afterGame\);/);
+  assert.equal((activity.match(/scheduleUpdateCheck\(/g) || []).length, 1, 'a game ending with nothing held back fires nothing');
 });
 
 test('nothing is recorded when a prompt is only held back for a game', () => {
@@ -185,7 +184,7 @@ test('an unanswered offer is announced again after a game or a few hours, never 
 
 test('the pending offer is reminded, stays on screen and is listed in the tray', () => {
   const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
-  const schedule = init.slice(init.indexOf('function scheduleUpdateCheck('), init.indexOf('function logStartupDiagnostics('));
+  const schedule = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function logStartupDiagnostics('));
   assert.match(schedule, /if \(updatePromptOpen\) \{\s*remindPendingUpdateOffer\(\);/);
   const announce = init.slice(init.indexOf('function announceUpdateOffer('), init.indexOf('function openReleasePage('));
   assert.match(announce, /timeoutType: 'never'/);

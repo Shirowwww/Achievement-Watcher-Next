@@ -1,7 +1,7 @@
 'use strict';
 
 /*
-  Whether an available update may interrupt the user. Answers are durable so the hourly re-check stops
+  Whether an available update may interrupt the user. Answers are durable so the periodic check stops
   nagging: "Skip this version" is permanent, "Later" silences until a deadline. Neither ever hides a
   NEWER release (comparisons are remembered >= offered).
 */
@@ -12,23 +12,13 @@ const { normalizeChannel, isReturnToStable } = require('./updateChannel.js');
 const POSTPONE_MS = 24 * 60 * 60 * 1000;
 
 /*
-  When the next check runs. The update dialog is modal and parentless, so it can land on top of
-  anything, including a fullscreen game - while one is running the check is skipped entirely (no
-  dialog, no network), then the app looks again shortly after the session ends.
+  The periodic check is a step of the refresh pass (util/refreshPass.js). While a game runs nothing
+  is checked or offered (no dialog, no network); the app looks again shortly after the session ends.
 */
 const INTERVALS = {
-  recheck: 60 * 60 * 1000, // healthy silent re-check while the app stays resident
-  retry: 30 * 60 * 1000, // slower retry after a failed check
-  inGame: 10 * 60 * 1000, // a game is running: look again later, do not interrupt
   afterGame: 45 * 1000, // a session just ended: offer whatever was held back
   remind: 4 * 60 * 60 * 1000, // an unanswered offer is announced again
 };
-
-function nextCheckDelayMs({ gameRunning = false, failed = false } = {}) {
-  if (gameRunning) return INTERVALS.inGame;
-  if (failed) return INTERVALS.retry;
-  return INTERVALS.recheck;
-}
 
 // A missed announcement (a game, Do Not Disturb) comes back once the game ends, else every few hours.
 function shouldRemindUpdateOffer({ now = Date.now(), announcedAt = 0, gameEndedAt = 0, gameRunning = false } = {}) {
@@ -191,7 +181,6 @@ function autoInstallOutcome(general, currentVersion) {
 module.exports = {
   POSTPONE_MS,
   INTERVALS,
-  nextCheckDelayMs,
   shouldRemindUpdateOffer,
   covers,
   isNotAnUpgrade,

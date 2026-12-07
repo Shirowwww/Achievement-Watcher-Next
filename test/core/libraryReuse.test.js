@@ -60,12 +60,10 @@ test('a library stored by another version is rebuilt, not trusted', async () => 
   assert.equal(await reason(entry({ appVersion: '' })), 'stored by version unknown');
 });
 
-test('reuse expires, so sources with no file behind them cannot go stale forever', async () => {
-  const justInside = entry({ savedAt: NOW - (libraryReuse.REUSE_TTL_MS - 1000) });
-  assert.equal(await reason(justInside), '');
-
-  const justOutside = entry({ savedAt: NOW - (libraryReuse.REUSE_TTL_MS + 1000) });
-  assert.match(await reason(justOutside), /^the last scan is 6\.0h old$/);
+// Sources with no file behind them are renewed by the refresh pass, not by a rescan at the opening.
+test('an old stored library is still reused: its age is the business of the refresh pass', async () => {
+  assert.equal(await reason(entry({ savedAt: NOW - 9 * 60 * 60 * 1000 })), '');
+  assert.equal(await reason(entry({ savedAt: NOW - 30 * 24 * 60 * 60 * 1000 })), '');
 });
 
 test('a clock that moved backwards refuses the reuse instead of extending it', async () => {
