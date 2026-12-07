@@ -810,6 +810,21 @@ function isPathWithin(candidate, parent) {
 */
 const MANUAL_ADOPTABLE_TYPES = new Set(['file']);
 
+// The folder a recompiled port's record reads from; shadPS4 is left out, its folder is the emulator's.
+function portRecordRoot(record) {
+  const data = (record && record.data) || {};
+  if (['ps4recomp', 'ps3recomp', 'ps5recomp', recompAchievements.TYPE].includes(data.type)) return data.installRoot || '';
+  if (data.type === 'x360recomp') return data.gameDir || '';
+  if (data.type === recompPorts.TYPE) return data.root || '';
+  return '';
+}
+
+// The port record an executable the player picked belongs to: that entry is the port, read by its reader.
+function portRecordOwning(data, exe) {
+  if (typeof exe !== 'string' || !path.isAbsolute(exe)) return null;
+  return data.find((record) => portRecordRoot(record) && isPathWithin(exe, portRecordRoot(record))) || null;
+}
+
 // One Steam lookup per manual title per session. Discovery and the card's own schema both need the
 // answer, and without this the same title was searched twice on every scan - a network round trip
 // each time whenever the bulk app list is unreachable.
@@ -3520,6 +3535,12 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
             debug.log(`[unconfigured-scan] RUNE Epic metadata lookup failed for ${u.data.epicAppName}: ${scanError(err)}`);
           }
         }
+        const picked = exeEntries.find((e) => e && String(e.appid) === String(u.appid));
+        const port = portRecordOwning(data, (picked && picked.exe) || (u.data && u.data.exe));
+        if (port) {
+          debug.log(`[unconfigured-scan] "${u.name}" promoted to a ${port.source} record: its executable is its port's`);
+          continue;
+        }
         let real = null;
         let resolved = null;
 
@@ -3632,6 +3653,11 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   if (!scope) {
     try {
       for (const entry of manualGames.list()) {
+        const port = portRecordOwning(data, entry.exe);
+        if (port) {
+          debug.log(`[manual-games] "${entry.title}" promoted to a ${port.source} record: ${entry.exe} is its port's`);
+          continue;
+        }
         let storeAppId = /^\d+$/.test(entry.storeAppId) ? entry.storeAppId : '';
         const isConsole = /playstation|xbox|nintendo|switch/i.test(String(entry.platform || ''));
         // The AppID field is optional and most people leave it empty, so the title is the only
@@ -5832,6 +5858,7 @@ module.exports._internal = {
   claimedInstallExes,
   libraryPortGames,
   launcherGames,
+  portRecordOwning,
   borrowSteamCategories,
   normalizeSaveEntry,
   withoutUnearnedArchived,

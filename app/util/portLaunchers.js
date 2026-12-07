@@ -7,16 +7,52 @@
   here reaches every console reader at once. Synchronous: the Watchdog loads it through sharedAppModule.
 */
 
+const fs = require('fs');
 const path = require('path');
 const recompLauncher = require(path.join(__dirname, 'recompLauncher.js'));
 const quiver = require(path.join(__dirname, '..', 'parser', 'quiver.js'));
+const portFinder = require(path.join(__dirname, '..', 'parser', 'portFinder.js'));
 const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
+const { knownUserDataDir } = require(path.join(__dirname, 'userDataPath.js'));
+
+// Library entries known only by an executable: a folder with no appid, or a game added by hand.
+const LOCAL_ENTRY = /^(?:local|manual)-/i;
+
+function readRows(file) {
+  try {
+    const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+function listing(dir) {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+}
+
+/*
+  The folders of the executables the player picked for such entries that look like a port's: a port
+  moved out of every watched folder is still read through the launcher they chose (Bloodborne.exe).
+*/
+function chosenPortFolders(userData = knownUserDataDir()) {
+  if (!userData) return [];
+  const picked = readRows(path.join(userData, 'cfg', 'exeList.db')).filter((row) => row && LOCAL_ENTRY.test(String(row.appid)));
+  const manual = readRows(path.join(userData, 'cfg', 'manualGames.json'));
+  const exes = [...picked, ...manual].map((row) => row && row.exe).filter((exe) => typeof exe === 'string' && path.isAbsolute(exe));
+  return exes.map((exe) => path.dirname(exe)).filter((dir) => portFinder.looksLikePort(listing(dir)));
+}
 
 // `near`: folders AW already watches, the only places a portable Quiver is looked for.
-function installFolders({ near = [] } = {}) {
+function installFolders({ near = [], userData } = {}) {
   const seen = new Set();
   const folders = [];
-  for (const dir of [...recompLauncher.installFolders(), ...quiver.installedFolders(undefined, { near }).map((install) => install.dir)]) {
+  const launched = [...recompLauncher.installFolders(), ...quiver.installedFolders(undefined, { near }).map((install) => install.dir)];
+  for (const dir of [...launched, ...chosenPortFolders(userData)]) {
     const key = pathKey(dir);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -30,4 +66,4 @@ function gameProgram(root) {
   return recompLauncher.gameProgram(root) || quiver.gameProgram(root);
 }
 
-module.exports = { installFolders, gameProgram };
+module.exports = { installFolders, chosenPortFolders, gameProgram };

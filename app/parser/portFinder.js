@@ -68,17 +68,26 @@ function looksLikePort(entries) {
   });
 }
 
+// A folder without a program of its own only groups a game's folders (Bloodborne\ holding bloodborne-pc\ and DATA\).
+const isContainer = (entries) => !(entries || []).some((entry) => entry.isFile() && /\.(?:exe|appimage)$/i.test(entry.name));
+
 /*
-  The game folders straight under each game library whose top looks like a port's: one listing each,
-  through the scan's `readdir` (Dirent[] or null). A folder `isWatched` already says is read is left out.
+  The game folders under each game library whose top looks like a port's: straight under it, or one
+  level down in a container folder, one listing each through the scan's `readdir` (Dirent[] or
+  null). A folder `isWatched` already says is read is left out.
 */
 function libraryPorts(roots, readdir, isWatched = () => false) {
   const found = [];
-  for (const root of roots) {
-    for (const entry of readdir(root) || []) {
-      const dir = path.join(root, entry.name);
-      if (entry.isDirectory() && !isWatched(dir) && looksLikePort(readdir(dir))) found.push(dir);
+  const portsIn = (dir, depth) => {
+    if (isWatched(dir)) return;
+    const entries = readdir(dir);
+    if (looksLikePort(entries)) found.push(dir);
+    else if (depth === 0 && isContainer(entries)) {
+      for (const entry of entries || []) if (entry.isDirectory()) portsIn(path.join(dir, entry.name), 1);
     }
+  };
+  for (const root of roots) {
+    for (const entry of readdir(root) || []) if (entry.isDirectory()) portsIn(path.join(root, entry.name), 0);
   }
   return found;
 }
@@ -89,4 +98,4 @@ function isUnder(dir, roots) {
   return roots.some((root) => key === pathKey(root) || key.startsWith(pathKey(root) + path.sep));
 }
 
-module.exports = { GLOBS, portFolderOf, portFolders, libraryPorts, isUnder };
+module.exports = { GLOBS, portFolderOf, portFolders, looksLikePort, libraryPorts, isUnder };

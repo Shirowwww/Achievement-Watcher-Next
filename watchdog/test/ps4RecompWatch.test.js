@@ -312,3 +312,37 @@ test('the source switch turns the watcher off', async () => {
   watcher.stop();
   assert.equal(ctx.sent.length, 0);
 });
+
+// The reported layout after a move: Jogos/Bloodborne holds bloodborne-pc and DATA/Bloodborne, the
+// launcher's settings still name the dump on the old drive.
+function makeMovedBloodborne(name) {
+  const oldGroup = path.join(temp, name, 'C', 'Games', 'Bloodborne');
+  fixture.makePort(path.join(oldGroup, 'bloodborne-pc'), 'bloodborne');
+  fixture.write(path.join(process.env.APPDATA, 'bbport-launcher', 'settings.json'), JSON.stringify({ game_dir: fixture.makeGameDump(path.join(oldGroup, 'DATA', 'Bloodborne')) }));
+  const library = path.join(temp, name, 'E', 'Jogos');
+  fs.mkdirSync(library, { recursive: true });
+  fs.renameSync(oldGroup, path.join(library, 'Bloodborne'));
+  return { library, root: path.join(library, 'Bloodborne', 'bloodborne-pc') };
+}
+
+test('a port moved into a game library container, or known by its picked launcher, is watched at its new place', () => {
+  const { library, root } = makeMovedBloodborne('moved');
+  const db = writeDb([]);
+  const libraryDb = path.join(path.dirname(db), 'librarydirs.db');
+  const exeList = path.join(path.dirname(db), 'exeList.db');
+  try {
+    fs.writeFileSync(libraryDb, JSON.stringify([{ path: library, enabled: true }]));
+    const [fromLibrary] = discover(db);
+    assert.equal(fromLibrary && fromLibrary.userDir, path.join(root, 'user'), 'found one level down in the library');
+    assert.equal(fromLibrary.records[0].data.dumpDir, path.join(library, 'Bloodborne', 'DATA', 'Bloodborne'));
+
+    fs.rmSync(libraryDb);
+    fs.writeFileSync(exeList, JSON.stringify([{ appid: 'local-df0d10c3', exe: path.join(root, 'Bloodborne.exe'), args: '' }]));
+    const [fromPicked] = discover(db);
+    assert.equal(fromPicked && fromPicked.userDir, path.join(root, 'user'), 'found through the launcher picked for a local entry');
+  } finally {
+    fs.rmSync(libraryDb, { force: true });
+    fs.rmSync(exeList, { force: true });
+    fs.rmSync(path.join(process.env.APPDATA, 'bbport-launcher'), { recursive: true, force: true });
+  }
+});

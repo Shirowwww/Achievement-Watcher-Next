@@ -263,7 +263,9 @@ AnyKyty ports keep one `<trophy id> <RTC tick>` line per unlock in `_trophy/<use
 build shipped as a port keeps Kyty's `_Trophies` files, its dump named by `dspc-game.json`), recompiled PC ports with
 their own unlock files (`recompPorts.js`, its table and formats, with Quiver Launcher's library read
 by `quiver.js`; `util/portLaunchers.js` gives every console reader and the Watchdog the folders
-RecompLauncher and Quiver installed, and the program each runs), RecompLauncher's own achievements
+RecompLauncher and Quiver installed, the port folders of executables picked for a `local-` or manual
+entry, and the program each runs; a folder a port's settings saved that no longer exists is looked for
+again beside the moved port by `util/movedPath.js`), RecompLauncher's own achievements
 (`recompAchievements.js`: the unlocks of its data folder's `achievements/store.json` and the lists it
 caches beside it, read only and offline; a recomp a console reader above reads from its own files keeps
 that reader, and an install its `library.json` records with no list at all shows as a game without
