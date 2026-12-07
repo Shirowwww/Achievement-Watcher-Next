@@ -4,8 +4,9 @@ const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 /*
   Live RetroAchievements unlocks. There is no local file to watch: the emulator reports each unlock
   to retroachievements.org, so this asks the Web API for the account's recent unlocks - every few
-  seconds while an emulator that can earn them runs (known by name, or by the RA toolkit dll beside
-  it), and every few minutes otherwise, so an emulator neither test recognises is still covered.
+  seconds while something that can earn them runs (an emulator known by name or by the RA toolkit dll
+  beside it, or the executable configured for a RetroAchievements game, such as a PC recompilation
+  with rcheevos built in), and every few minutes otherwise.
 
   The API format, the cache and the account all live in app/parser/retroAchievements.js, loaded
   through sharedAppModule so the library and the notifications read one cache.
@@ -20,6 +21,7 @@ const { userDataDir } = require('../util/userData.js');
 const kit = require('./watcherKit.js');
 
 const ra = require(sharedAppModulePath('parser/retroAchievements.js'));
+const exeList = require(sharedAppModulePath('parser/exeList.js'));
 const { unlockRarity } = require('../notification/notifyOptions.js');
 ra.setUserDataPath(userDataDir());
 ra.setCipher(aes);
@@ -40,7 +42,7 @@ const CHECK_INTERVAL_MS = 4 * 1000;
 // The API blocks for ten minutes above roughly 13 calls a minute; 7.5 a minute keeps a margin for
 // an import running at the same time, and an unlock still arrives within a few seconds.
 const POLL_INTERVAL_MS = 8 * 1000;
-// No emulator recognised: an unknown one (a new release, a renamed build) is still caught, late.
+// Nothing recognised: an unknown emulator (a new release, a renamed build) is still caught, late.
 const IDLE_POLL_INTERVAL_MS = 5 * 60 * 1000;
 // How far back the first request of a session looks, so an unlock earned just before the
 // emulator was noticed is still announced.
@@ -54,19 +56,43 @@ let busy = false;
 // this covers the moment between a toast and its write, and a game the cache cannot hold.
 const seen = new Set();
 
-// pid -> whether that process carries the RA toolkit. Each pid is looked at once, and only the
-// processes the name list does not already know.
-const integrationByPid = new Map();
+// pid -> { exe, integration, raGame }, only for processes the name list does not know. The path and
+// the dll are read once per pid; raGame again whenever exeList.db changes.
+const probeByPid = new Map();
+let exeListStamp = '';
 
-function hasIntegrationDll(entry) {
+function refreshExeListStamp() {
+  let stamp = '';
+  try {
+    const stat = fs.statSync(exeList.exeListFile(ra.getUserDataPath()));
+    stamp = `${stat.size}:${stat.mtimeMs}`;
+  } catch {
+    /* no executable configured yet */
+  }
+  if (stamp !== exeListStamp) {
+    exeListStamp = stamp;
+    for (const known of probeByPid.values()) known.raGame = undefined;
+  }
+}
+
+// A process that reports to RetroAchievements: an emulator with the RA toolkit beside it, or the
+// executable the user set for a RetroAchievements game (a native port has no dll to find).
+function earnsRetroAchievements(entry) {
   const pid = Number(entry && entry.pid);
   if (!Number.isInteger(pid) || pid <= 0) return false;
-  if (!integrationByPid.has(pid)) {
-    const exe = tasklist.getProcessPath(pid);
+  let known = probeByPid.get(pid);
+  if (!known) {
+    const exe = tasklist.getProcessPath(pid) || '';
     const dir = exe ? path.dirname(exe) : '';
-    integrationByPid.set(pid, !!dir && INTEGRATION_DLLS.some((name) => fs.existsSync(path.join(dir, name))));
+    known = { exe, integration: !!dir && INTEGRATION_DLLS.some((name) => fs.existsSync(path.join(dir, name))), raGame: undefined };
+    probeByPid.set(pid, known);
   }
-  return integrationByPid.get(pid);
+  if (known.integration) return true;
+  if (known.raGame === undefined) {
+    const file = exeList.exeListFile(ra.getUserDataPath());
+    known.raGame = !!exeListStamp && !!known.exe && ra.isRetroAchievementsAppid(exeList.appidForExecutable(known.exe, { file }));
+  }
+  return known.raGame;
 }
 
 function isEmulatorName(name) {
@@ -75,12 +101,13 @@ function isEmulatorName(name) {
   return EMULATOR_PROCESS.test(image) && !NOT_EMULATOR_PROCESS.test(image);
 }
 
-function findEmulator(processes, probe = hasIntegrationDll) {
+function findEmulator(processes, probe = earnsRetroAchievements) {
   const list = (processes || []).filter((entry) => entry && entry.process);
   const live = new Set(list.map((entry) => Number(entry.pid)));
-  for (const pid of integrationByPid.keys()) if (!live.has(pid)) integrationByPid.delete(pid);
+  for (const pid of probeByPid.keys()) if (!live.has(pid)) probeByPid.delete(pid);
   const named = list.find((entry) => isEmulatorName(entry.process));
   if (named) return named.process;
+  if (probe === earnsRetroAchievements) refreshExeListStamp();
   const integrated = list.find((entry) => probe(entry));
   return integrated ? integrated.process : '';
 }
@@ -252,6 +279,8 @@ module.exports.stop = () => {
   if (timer) clearInterval(timer);
   timer = null;
   session = null;
+  probeByPid.clear();
+  exeListStamp = '';
 };
 
 module.exports._internal = { findEmulator, handleGame, poll, tick, EMULATOR_PROCESS, seen };

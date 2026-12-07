@@ -85,6 +85,91 @@ test('an emulator with an unknown name is found by the RA toolkit dll beside it'
   assert.equal(findEmulator(processes, () => false), '');
 });
 
+// A tick loop with the process list, the account and the clock stubbed; returns how many polls ran.
+async function runTicks(t, steps) {
+  const fs = require('fs');
+  const path = require('path');
+  const { tick } = watcher._internal;
+  const tasklist = require('../util/tasklist.js');
+  const originals = { list: tasklist.list, getProcessPath: tasklist.getProcessPath, loadAuth: ra.loadAuth, fetch: ra.fetchRecentUnlocks, now: Date.now };
+  const dir = freshUserData();
+  const exe = path.join(dir, 'games', 'MGS Twin Snakes', 'MGSTTS.exe');
+  fs.mkdirSync(path.dirname(exe), { recursive: true });
+  fs.writeFileSync(exe, '');
+  fs.mkdirSync(path.join(dir, 'cfg'), { recursive: true });
+  let clock = 1_000_000_000;
+  let polls = 0;
+  let running = [];
+  tasklist.list = async () => running;
+  tasklist.getProcessPath = (pid) => (pid === 42 ? exe : '');
+  ra.loadAuth = () => ({ username: 'a', apiKey: 'x' });
+  ra.fetchRecentUnlocks = async () => {
+    polls += 1;
+    return [];
+  };
+  Date.now = () => clock;
+  t.after(() => {
+    watcher.stop();
+    Object.assign(tasklist, { list: originals.list, getProcessPath: originals.getProcessPath });
+    ra.loadAuth = originals.loadAuth;
+    ra.fetchRecentUnlocks = originals.fetch;
+    Date.now = originals.now;
+  });
+  watcher.stop();
+  const ctx = context();
+  const env = {
+    exe,
+    configure: (appid) => fs.writeFileSync(path.join(dir, 'cfg', 'exeList.db'), JSON.stringify([{ appid, exe, args: '' }])),
+    run: (list) => (running = list),
+    advance: (ms) => (clock += ms),
+    tick: () => tick(ctx),
+    polls: () => polls,
+  };
+  await steps(env);
+}
+
+test('the executable configured for a RetroAchievements game switches to fast polling, with no emulator running', async (t) => {
+  await runTicks(t, async (env) => {
+    env.configure('ra-1');
+    await env.tick();
+    assert.equal(env.polls(), 1);
+    env.run([{ process: 'explorer.exe', pid: 7 }, { process: 'MGSTTS.exe', pid: 42 }]);
+    env.advance(10 * 1000);
+    await env.tick();
+    assert.equal(env.polls(), 2, 'the recompilation is seen as soon as it runs');
+    env.advance(10 * 1000);
+    await env.tick();
+    assert.equal(env.polls(), 3, 'and polled every few seconds while it runs');
+  });
+});
+
+test('a running game that is not a RetroAchievements game, or no game at all, keeps the slow poll', async (t) => {
+  await runTicks(t, async (env) => {
+    env.configure('1245620');
+    await env.tick();
+    env.run([{ process: 'MGSTTS.exe', pid: 42 }]);
+    for (let i = 0; i < 5; i += 1) {
+      env.advance(10 * 1000);
+      await env.tick();
+    }
+    assert.equal(env.polls(), 1, 'an exe configured for another source costs nothing');
+  });
+});
+
+test('an executable set for the RetroAchievements game while it already runs is picked up', async (t) => {
+  await runTicks(t, async (env) => {
+    env.run([{ process: 'MGSTTS.exe', pid: 42 }]);
+    await env.tick();
+    env.advance(10 * 1000);
+    await env.tick();
+    assert.equal(env.polls(), 1);
+    env.configure('ra-1');
+    env.advance(10 * 1000);
+    await env.tick();
+    assert.equal(env.polls(), 2);
+  });
+});
+
 test('an unlock already in the cache is not announced, a new one is, and only once', async () => {
   freshUserData();
   ra.writeGame('1', GAME);

@@ -599,6 +599,7 @@ module.exports = {
   DATA_TYPE,
   APPID_PREFIX,
   setUserDataPath,
+  getUserDataPath,
   setCipher,
   normalizeGameId,
   normalizeUsername,

@@ -268,7 +268,7 @@ const NEW_FOLDER_NOTIFY_MAX = 10;
     gog      GOG Galaxy's gameplay.db, rewritten the moment an achievement pops
     ubisoft  Ubisoft Connect's spool files, protobuf unlock records appended on the spot
     rune-uplay  RUNE's Ubisoft emulator, one achievements.cfg per user and product under Documents
-    retroachievements  the account's recent unlocks on retroachievements.org, asked only while an emulator runs
+    retroachievements  the account's recent unlocks on retroachievements.org, asked often while an emulator or an RA game runs
 */
 const CONSOLE_WATCHERS = [
   { name: 'shadps4', watcher: shadps4Watch },
