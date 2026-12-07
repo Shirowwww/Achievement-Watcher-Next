@@ -1,7 +1,7 @@
 'use strict';
 
 const path = require('path');
-const { pickBestClaim } = require('../util/claimCollision.js');
+const { isPlaceholderClaim, pickBestClaim } = require('../util/claimCollision.js');
 const { knownUserDataDir, userDataDir } = require('../util/userDataPath.js');
 const { createIndexedGameLookup } = require('../util/indexedGameLookup.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
@@ -281,8 +281,10 @@ module.exports.reconcile = async (games) => {
     // auto-detects from older builds (e.g. "Forza Horizon 5" pointing at an exe inside the
     // "Forza Horizon 6" folder) that survive the dead-path and collision checks because the file
     // exists and is otherwise unique.
+    // An unidentified "local-" folder never owns it: an account game (a RetroAchievements set played
+    // through a port) given that folder's exe is the same game, and keeps it while the placeholder folds.
     const claimed = (games || [])
-      .filter((g) => g.gameDir)
+      .filter((g) => g.gameDir && !isPlaceholderClaim(g.appid, g.source))
       .map((g) => ({ dir: path.resolve(g.gameDir).toLowerCase(), appid: String(g.appid) }));
     for (const e of list) {
       if (!e.exe) continue;

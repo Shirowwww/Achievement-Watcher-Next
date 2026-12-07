@@ -15,13 +15,17 @@ function isPlaceholderClaim(appid, source) {
   return /^local-/i.test(String(appid || '')) || String(source || '').toLowerCase() === 'unconfigured';
 }
 
+// Below any similarity (0 to 1): a placeholder named after the file still loses to a real game
+// whose title shares nothing with it ("MGSTwinSnakes" against the RetroAchievements set's title).
+const PLACEHOLDER_PENALTY = 2;
+
 // The entry that keeps the claim. `nameOf` answers the game title known for an entry.
 function pickBestClaim(entries, base, nameOf, nameSimilarity) {
   let best = entries[0];
   let bestScore = -Infinity;
   for (const entry of entries) {
     const title = nameOf(entry) || '';
-    const score = nameSimilarity(title, base) + (isPlaceholderClaim(entry.appid, entry.source) ? -1 : 0);
+    const score = nameSimilarity(title, base) - (isPlaceholderClaim(entry.appid, entry.source) ? PLACEHOLDER_PENALTY : 0);
     if (score > bestScore) {
       bestScore = score;
       best = entry;

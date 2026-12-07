@@ -136,3 +136,30 @@ test('reconcile picks the exe Steam declares over a bigger unrelated one', async
   const list = await exeList.list();
   assert.equal(list.find((e) => String(e.appid) === '7001').exe, path.join(gameDir, 'bin', 'cdx_win64.exe'));
 });
+
+/*
+  An account game (RetroAchievements) given the executable of a port that the folder scan also
+  listed as an unidentified "local-" tile: the account game keeps the path, the placeholder drops it,
+  even when the placeholder's name matches the file better and comes first in the list.
+*/
+test('a placeholder tile over the same install never takes the executable set for an account game', async () => {
+  const dir = tmpGame('twin-snakes');
+  const exe = path.join(dir, 'build', 'MGSTwinSnakes.exe');
+  writeBytes(exe);
+  const placeholder = { appid: 'local-5e1f00aa', name: 'MGSTwinSnakes', source: 'Unconfigured', gameDir: dir };
+  const account = { appid: 'ra-1446', name: 'Metal Gear Solid: The Twin Snakes (GameCube)', source: 'RetroAchievements' };
+  await exeList.save([
+    { appid: placeholder.appid, exe, args: '' },
+    { appid: account.appid, exe, args: '' },
+  ]);
+
+  await exeList.reconcile([placeholder, account]);
+  let list = await exeList.list();
+  assert.strictEqual(list.find((e) => e.appid === account.appid).exe, exe, 'the account game keeps the path the user set');
+  assert.strictEqual(list.find((e) => e.appid === placeholder.appid).exe, '', 'the placeholder hands it over');
+
+  // The next scan no longer lists the placeholder (its folder is claimed): the path still stays.
+  await exeList.reconcile([account]);
+  list = await exeList.list();
+  assert.strictEqual(list.find((e) => e.appid === account.appid).exe, exe);
+});
