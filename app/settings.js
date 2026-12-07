@@ -6,7 +6,7 @@ const ini = require('./util/ini');
 const fs = require('fs');
 const os = require('os');
 const aes = require(path.join(appPath, 'util/aes.js'));
-const { writeFileAtomicSync } = require(path.join(appPath, 'util/replaceFile.js'));
+const { writeFileAtomicSync, readFileRetrySync } = require(path.join(appPath, 'util/replaceFile.js'));
 const { optionsFile } = require(path.join(appPath, 'util/dataLayout.js'));
 const uiLanguages = require(path.join(appPath, 'locale/uiLanguages.js'));
 const controllerLabels = require(path.join(appPath, 'util/controllerLabels.js'));
@@ -930,7 +930,7 @@ module.exports.DEFAULT_CONTROLLER_BINDINGS = DEFAULT_CONTROLLER_BINDINGS;
 module.exports.load = () => {
   let options;
   try {
-    options = normalize(ini.parse(fs.readFileSync(filename, 'utf8')));
+    options = normalize(ini.parse(readFileRetrySync(filename, 'utf8')));
 
     // Emulator Steam-login password - AES-encrypted on disk.
     if (options.emulator && typeof options.emulator.loginPassword === 'string' && options.emulator.loginPassword.includes(':')) {

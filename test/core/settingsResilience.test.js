@@ -105,3 +105,24 @@ test('a read-only settings file is still saved', async () => {
   await settings.save(options);
   assert.equal(settings.load().achievement.showHidden, options.achievement.showHidden);
 });
+
+// Another process saving the file, or an antivirus scan, can hold it for a moment: a read refused
+// then is retried, never taken as a broken file to replace with defaults.
+test('a settings file locked for a moment is read again, not reset', (t) => {
+  const { file } = withConfig(COMPLETE);
+  const realRead = fs.readFileSync;
+  let refused = 0;
+  t.mock.method(fs, 'readFileSync', (target, ...rest) => {
+    if (target === file && refused < 2) {
+      refused += 1;
+      throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' });
+    }
+    return realRead(target, ...rest);
+  });
+
+  const options = settings.load();
+
+  assert.equal(refused, 2);
+  assert.equal(options.general.theme, 'user:MyTheme');
+  assert.match(realRead(file, 'utf8'), /theme\s*=\s*user:MyTheme/);
+});

@@ -32,6 +32,7 @@ const fuzzyAppid = require(path.join(appPath, 'util/fuzzyAppid.js'));
 const { ipcInvoke, ipcAvailable } = require(path.join(appPath, 'util/ipcInvoke.js'));
 const steamLanguages = require(path.join(appPath, 'locale/steam.json'));
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const { realAccountIds } = require('../util/steamUserOptions.js');
 const { iconCacheDir } = require('../util/dataLayout.js');
 const emuSave = require(path.join(appPath, 'parser/emuSave.js'));
@@ -527,6 +528,8 @@ module.exports.getCachedData = (cfg) => {
       result = JSON.parse(fs.readFileSync(filePath));
     }
   } catch (err) {
+    // A schema cut short mid-write is a cache miss: the lookup that follows rewrites it.
+    if (err instanceof SyntaxError) return undefined;
     if (err.code) throw `Could not load Steam data: ${err.code} - ${err.message}`;
     else throw `Could not load Steam data: ${err}`;
   }
@@ -552,8 +555,7 @@ module.exports.saveGameToCache = async (cfg) => {
       list: cfg.achievements,
     },
   };
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(result, null, 2));
+  writeFileAtomicSync(filePath, JSON.stringify(result, null, 2));
 };
 
 // A cached schema with a resolved name but an empty achievement list is ambiguous: genuinely none
@@ -848,7 +850,7 @@ module.exports.getGameData = async (cfg) => {
         // from another source can make a record with either flag worth keeping, and writing them
         // would carry a transient outage into the cache for as long as the schema lives.
         const { networkError: _networkError, metadataUnanswered: _metadataUnanswered, ...record } = result;
-        fs.writeFileSync(filePath, JSON.stringify(record, null, 2));
+        writeFileAtomicSync(filePath, JSON.stringify(record, null, 2));
       } else {
         debug.log(`[${cfg.appID}] not caching a schema with no name - the next scan will retry the lookup`);
       }

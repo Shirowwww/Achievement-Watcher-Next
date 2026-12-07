@@ -86,6 +86,8 @@ module.exports.getCachedData = async (cfg) => {
       result = JSON.parse(fs.readFileSync(filePath));
     }
   } catch (err) {
+    // A schema cut short mid-write is a cache miss: the lookup that follows rewrites it.
+    if (err instanceof SyntaxError) return undefined;
     if (err.code) throw `Could not load GOG data: ${err.code} - ${err.message}`;
     else throw `Could not load GOG data: ${err}`;
   }

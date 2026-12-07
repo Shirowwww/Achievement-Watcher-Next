@@ -18,6 +18,7 @@ const { apiNamesFile } = require(sharedAppModulePath('util/dataLayout.js'));
 const steamLang = require(sharedAppModulePath('locale/steam.json'));
 const { mergeTranslatedAchievements } = require(sharedAppModulePath('parser/achievementTranslations.js'));
 const achievementListRecheck = require(sharedAppModulePath('util/achievementListRecheck.js'));
+const { writeFileAtomicSync } = require(sharedAppModulePath('util/replaceFile.js'));
 
 // Plain-HTTP fetches for the keyless schema chain (official Steam endpoint, then SteamHunters'
 // public JSON API). SteamHunters serves its JSON to browser-like clients, so keep a real UA.
@@ -45,6 +46,15 @@ module.exports.hasCachedSchema = (appID, lang) => {
   return fs.existsSync(path.join(userDataDir(), 'steam_cache/schema', lang, `${id}.db`));
 };
 
+function parseCachedSchema(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath));
+  } catch (err) {
+    if (err instanceof SyntaxError) return null;
+    throw err;
+  }
+}
+
 module.exports.loadSteamData = async (appID, lang, binary = null) => {
   if (!steamLang.some((language) => language.api === lang)) {
     throw 'Unsupported API language code';
@@ -56,16 +66,15 @@ module.exports.loadSteamData = async (appID, lang, binary = null) => {
     let filePath = path.join(`${cache}`, `${appID}.db`);
     let result;
 
-    if (fs.existsSync(filePath)) {
-      result = JSON.parse(fs.readFileSync(filePath));
-    } else {
+    // A schema cut short mid-write is refetched and rewritten rather than failing every unlock.
+    if (fs.existsSync(filePath)) result = parseCachedSchema(filePath);
+    if (!result) {
       result = await getSteamDataFromSRV(appID, lang);
       result.binary = binary;
       // A temporary store outage can leave us with a usable schema but only the numeric appid as
       // a title. Use it for this notification, but do not make that degraded name permanent.
       if (result.name !== String(appID)) {
-        fs.mkdirSync(path.dirname(filePath), { recursive: true });
-        fs.writeFileSync(filePath, JSON.stringify(result, null, 2));
+        writeFileAtomicSync(filePath, JSON.stringify(result, null, 2));
       }
     }
 

@@ -31,7 +31,7 @@ const TRAILER_BYTES = 4 + 32 + END_MAGIC.length;
 const MAX_MANIFEST_BYTES = 64 * 1024 * 1024;
 const SHA256 = /^[0-9a-f]{64}$/;
 // The accounts a restore asks to sign in to again: profileBackup.js SIGN_IN_FILES, plus the emulator login.
-const ACCOUNT_KEYS = new Set(['epic', 'steam', 'xbox', 'retroachievements', 'psn', 'rockstar', 'ea', 'emulator']);
+const ACCOUNT_KEYS = new Set(['epic', 'steam', 'xbox', 'retroachievements', 'psn', 'rockstar', 'ea', 'ubisoft', 'emulator']);
 
 class BackupError extends Error {
   constructor(code, message, detail) {

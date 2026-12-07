@@ -27,8 +27,7 @@ const options = {
 };
 
 // Remedy's data.chunk: an 8-byte header, then one 16-byte record per achievement in schema order.
-function writeChunk(file, earnedPositions) {
-  const count = 3;
+function writeChunk(file, earnedPositions, count = 3) {
   const buffer = Buffer.alloc(8 + count * 16);
   buffer.writeUInt32LE(1, 0);
   buffer.writeUInt32LE(count, 4);
@@ -90,6 +89,25 @@ test('two Remedy accounts are read together, so neither announces the other agai
   await watcher._internal.handleChange(ctx, [first, second]);
   await watcher._internal.handleChange(ctx, [first, second]);
   assert.deepEqual(sent, ['2', '3']);
+});
+
+test('an unlock the Epic schema cannot name yet is announced once the schema loads', async () => {
+  const file = path.join(temp, 'Remedy', 'AlanWake2', 'account-c', 'achievements', 'data.chunk');
+  const sent = [];
+  const ctx = { options, notify: async (unlock) => sent.push(unlock.achievementName) };
+  writeChunk(file, [1, 2, 3], 4);
+  watcher._internal.primeSchema(['1', '2', '3'].map((name) => ({ name, displayName: name })));
+  await watcher._internal.handleChange(ctx, [file]);
+  sent.length = 0;
+
+  writeChunk(file, [1, 2, 3, 4], 4);
+  watcher._internal.primeSchema([]);
+  await watcher._internal.handleChange(ctx, [file]);
+  assert.deepEqual(sent, [], 'nothing to name it with');
+
+  watcher._internal.primeSchema(['1', '2', '3', '4'].map((name) => ({ name, displayName: name })));
+  await watcher._internal.handleChange(ctx, [file]);
+  assert.deepEqual(sent, ['4']);
 });
 
 test('the watch follows the switch that lists RUNE Epic installs, and waits for a missing folder', async () => {

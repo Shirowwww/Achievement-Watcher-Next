@@ -338,7 +338,7 @@ async function marketplaceArt(titleId, fetchImpl) {
   try {
     fs.mkdirSync(dir, { recursive: true });
   } catch {
-    return { img: {}, owed: 0 };
+    return { img: {}, owed: 1 };
   }
   const img = {};
   let owed = 0;
@@ -576,7 +576,7 @@ async function addDboxToSpaList(titleId, spa, list, lang, fetchImpl) {
 async function titleGameData(info, lang, fetchImpl, spaWaitMs = SPA_WAIT_MS) {
   const titleId = String(info.titleId || '').toUpperCase();
   // Another host than dbox.tools: its pictures need not wait for that site's answers.
-  const art = marketplaceArt(titleId, fetchImpl).catch(() => ({ img: {}, owed: 0 }));
+  const art = marketplaceArt(titleId, fetchImpl).catch(() => ({ img: {}, owed: 1 }));
   const reading = loadSpa(titleId, info.xex).catch(() => null);
   let spa = await spaWithin(reading, spaWaitMs);
   let schema = null;

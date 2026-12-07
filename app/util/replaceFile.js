@@ -58,17 +58,25 @@ function isRecoverable(err) {
   return !!err && RECOVERABLE.has(err.code);
 }
 
-// A directory rename that survives an antivirus scan holding a file inside for a moment.
-function renameRetry(from, to) {
+function retryRecoverable(operation) {
   for (let attempt = 0; ; attempt++) {
     try {
-      fs.renameSync(from, to);
-      return;
+      return operation();
     } catch (err) {
       if (attempt >= 4 || !isRecoverable(err)) throw err;
       sleepSync(100);
     }
   }
+}
+
+// A directory rename that survives an antivirus scan holding a file inside for a moment.
+function renameRetry(from, to) {
+  retryRecoverable(() => fs.renameSync(from, to));
+}
+
+// A read that survives another process replacing the file, or an antivirus scan, for a moment.
+function readFileRetrySync(file, encoding) {
+  return retryRecoverable(() => fs.readFileSync(file, encoding));
 }
 
 function unlinkForce(file) {
@@ -244,4 +252,4 @@ function quarantineCorruptFile(file) {
   }
 }
 
-module.exports = { replaceFileSync, writeFileAtomicSync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };
+module.exports = { replaceFileSync, writeFileAtomicSync, readFileRetrySync, clearReadOnly, unlinkForce, removeTreeForce, sweepSidecars, renameRetry, quarantineCorruptFile };

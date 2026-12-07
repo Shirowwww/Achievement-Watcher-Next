@@ -69,13 +69,16 @@ async function notifyUnlocks(ctx, fresh, unlocked) {
     new Set(unlocked.map(String))
   );
   let delay = 0;
+  const unnamed = [];
   for (const id of fresh) {
-    if (duplicateGuard(KEY, id)) continue;
     const achievement = byName.get(String(id));
     if (!achievement) {
       debug.warn(`[remedy-epic] Alan Wake 2 unlocked achievement ${id} is missing from the Epic schema`);
+      // Only a schema that did not load is worth waiting for; an id it lacks would be retried forever.
+      if (list.length === 0) unnamed.push(String(id));
       continue;
     }
+    if (duplicateGuard(KEY, id)) continue;
     debug.log(`[remedy-epic] Unlocked: Alan Wake 2 - ${achievement.displayName || id}`);
     await ctx.notify(
       {
@@ -94,6 +97,7 @@ async function notifyUnlocks(ctx, fresh, unlocked) {
     );
     delay += 1;
   }
+  return unnamed;
 }
 
 // Every account's save is read at once: compared one by one against the same baseline, each file
@@ -103,8 +107,9 @@ async function handleChange(ctx, files = remedy.remedyAchievementFiles()) {
   try {
     for (const file of files) await waitForFileStable(file);
     const diff = diffUnlocked(baseline.load(KEY), remedy.readRemedyAlanWake2Unlocks({ files }));
-    if (diff.fresh.length > 0) await notifyUnlocks(ctx, diff.fresh, diff.unlocked);
-    baseline.save(KEY, diff.unlocked);
+    // An unlock the schema cannot name yet (Epic unreachable) stays out of the baseline, so it is announced later.
+    const unnamed = diff.fresh.length > 0 ? new Set(await notifyUnlocks(ctx, diff.fresh, diff.unlocked)) : new Set();
+    baseline.save(KEY, diff.unlocked.filter((id) => !unnamed.has(String(id))));
   } catch (err) {
     debug.warn(`[remedy-epic] reading Remedy's save failed: ${err.message || err}`);
   }

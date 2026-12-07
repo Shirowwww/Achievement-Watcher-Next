@@ -52,6 +52,7 @@ function fakeProfile(root, { home }) {
   put(root, 'cfg/psn-auth.json', SECRET_TEXT);
   put(root, 'cfg/rockstar-auth.json', SECRET_TEXT);
   put(root, 'cfg/ea-auth.json', SECRET_TEXT);
+  put(root, 'cfg/ubisoft-auth.json', SECRET_TEXT);
   put(root, 'cfg/mainWindowState.json', '{"x":1}');
   put(root, 'epic_tokens.enc', SECRET_TEXT);
   put(root, 'steam_session.enc', SECRET_TEXT);
@@ -148,7 +149,7 @@ test('round trip restores the saved profile, keeps secrets out and merges cfg', 
     const summary = await exportTo(old, file, { home: oldHome, registry, onProgress: (p) => progress.push(p.percent) });
 
     assert.equal(progress.at(-1), 100);
-    assert.deepEqual(summary.signedOut.sort(), ['ea', 'emulator', 'epic', 'psn', 'retroachievements', 'rockstar', 'steam', 'xbox']);
+    assert.deepEqual(summary.signedOut.sort(), ['ea', 'emulator', 'epic', 'psn', 'retroachievements', 'rockstar', 'steam', 'ubisoft', 'xbox']);
     const { manifest } = await archive.readManifest(file);
     // Read back, the backup still names every account to sign in to again.
     assert.deepEqual([...manifest.signedOut].sort(), summary.signedOut);
