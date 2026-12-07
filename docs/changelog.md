@@ -54,6 +54,13 @@ renamed in 3.9.0 and the history is kept under one file.
   that port again, unlocks and playtime included.
 - **Ubisoft games cracked by CODEX or EMPRESS are recognised** as Uplay games, added by hand
   included, so the Ubisoft achievement fix can be applied to them.
+- **RetroAchievements relocks reach zero.** Relocking a game's last unlock on the site now clears it
+  in AW Next too, and a cached game file that was emptied, deleted or damaged is fetched again on
+  its own instead of stalling until its data is cleared.
+- **The exe set on a RetroAchievements game stays set** when a folder tile for the same game sits
+  in the library: the folder tile folds into the game instead of taking the exe back after a refresh.
+- **Games installed by RecompLauncher start through it**, so they keep RecompLauncher's settings,
+  while playtime and live unlocks still follow the game's own process.
 - **RetroAchievements unlocks show live for PC recompilations and ports.** A game with
   RetroAchievements built in (a GameCube recompilation, for example) started from the executable
   set in AW Next is now watched like an emulator, so its unlocks pop within seconds instead of only
