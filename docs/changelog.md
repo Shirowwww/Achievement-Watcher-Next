@@ -27,7 +27,13 @@ renamed in 3.9.0 and the history is kept under one file.
 - **The library shows at once, even when it needs a new scan (#269).** When the stored library is
   too old or something changed on disk, it is still shown and usable straight away, Settings
   included; the scan runs behind it and adds, removes or updates games in place without closing an
-  open game page.
+  open game page. F5, a Settings change and an account import work the same way now: the library
+  stays on screen, keeps its scroll, selection and open page, and the scan is merged into it. F5
+  also looks at the folders again when it follows another scan closely.
+- **Background refreshes happen together (#269).** Update checks, account libraries, tool updates,
+  expired online data and the full library rescan now run in one background pass, a minute after
+  AW starts and then every 6 hours, never during a game; a pass held back by a game runs once it
+  ends. Scans no longer wait on the network for data they already have a copy of.
 - **Reopening AW after a long game is much faster (#269).** A long game pushes AW's own files out of
   Windows' memory, and a hard drive then needs 10 to 30 seconds to read them back one piece at a
   time. AW now reads them back in one go a little after the game closes, and when the pointer
@@ -71,6 +77,9 @@ renamed in 3.9.0 and the history is kept under one file.
   start without its extensions (a policy) is retried with them.
 - **Settings stay responsive while a scan runs:** the Steam account list and the app version no
   longer wait on the busy main process.
+- **No more freezes from disk work in the background.** Cleaning the icon cache at startup (up to
+  13 seconds on a cold hard drive), reading PlayStation trophy links after each scan, and writing
+  covers, store pages and caches no longer hold the tray menu, the window or Settings.
 
 ## 3.13.0 - 2026-12-06
 
