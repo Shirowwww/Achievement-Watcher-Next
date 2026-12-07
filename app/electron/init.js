@@ -3734,13 +3734,20 @@ function findInstalledEdge() {
 }
 
 /*
-  Once per session: when no installed browser can be launched at all, every later browser-backed
-  lookup is going to fail the same way. Without this flag each game re-ran the whole launch attempt
-  (~20s of dead wait each) before falling through to the cheaper sources - four in a row is what a
-  user's log showed while their covers stayed blank. Reset only by restarting the app, which is also
-  when a broken Chrome/Edge install would realistically have been repaired.
+  When no installed browser can be launched at all, every later browser-backed lookup is going to
+  fail the same way. Without this each game re-ran the whole launch attempt (~20s of dead wait each)
+  before falling through to the cheaper sources. The failure is kept on disk for a few hours
+  (util/browserLaunchMemo.js), since a PC where it fails fails at every start (#269).
 */
-let browserLaunchFailed = false;
+let browserLaunchFailedAt = null;
+const PUPPETEER_LAUNCH_TIMEOUT_MS = 15000;
+
+function browserLaunchBlockedSince() {
+  const memo = require('../util/browserLaunchMemo.js');
+  if (browserLaunchFailedAt === null) browserLaunchFailedAt = memo.failedRecently(userData);
+  if (browserLaunchFailedAt && Date.now() - browserLaunchFailedAt >= memo.RETRY_AFTER_MS) browserLaunchFailedAt = 0;
+  return browserLaunchFailedAt;
+}
 
 function puppeteerSingle() {
   if (!puppeteerWindow.single) puppeteerWindow.single = require('../util/puppeteerBrowser.js').createSingleBrowser(launchPuppeteerBrowser);
@@ -3770,20 +3777,49 @@ async function launchPuppeteerBrowser(headless) {
     '--no-default-browser-check',
   ];
   if (browserPaths.length === 0) throw new Error('Steam scraping requires Google Chrome or Microsoft Edge.');
+  const memo = require('../util/browserLaunchMemo.js');
   let browser = null;
   let lastError;
+  const launchOnce = (executablePath, enableExtensions) =>
+    launchWithProfile(
+      puppeteer,
+      {
+        headless: Boolean(headless),
+        executablePath,
+        timeout: PUPPETEER_LAUNCH_TIMEOUT_MS,
+        enableExtensions,
+        args: enableExtensions ? launchArgs.filter((arg) => arg !== '--disable-extensions') : launchArgs,
+      },
+      { log: (line) => debug.log(`puppeteer: ${line}`) }
+    );
   for (const executablePath of browserPaths) {
     try {
-      browser = await launchWithProfile(puppeteer, { headless: Boolean(headless), executablePath, args: launchArgs }, { log: (line) => debug.log(`puppeteer: ${line}`) });
+      browser = await launchOnce(executablePath, false);
       break;
     } catch (err) {
       lastError = err;
       debug.log(`puppeteer: browser launch failed for ${executablePath} (${err.message})`);
     }
+    // A policy that forces extensions makes the browser quit at once on --disable-extensions
+    // (Puppeteer's troubleshooting notes): an early exit is tried once more with them allowed.
+    if (!/Failed to launch the browser process/i.test(String(lastError && lastError.message))) continue;
+    try {
+      browser = await launchOnce(executablePath, true);
+      debug.log(`puppeteer: ${executablePath} started once extensions were allowed`);
+      break;
+    } catch (err) {
+      lastError = err;
+      debug.log(`puppeteer: browser launch failed again with extensions allowed (${String(err.message).split('\n')[0]})`);
+    }
   }
   if (!browser) {
-    browserLaunchFailed = true;
+    browserLaunchFailedAt = Date.now();
+    memo.rememberFailure(userData, lastError && lastError.message, browserLaunchFailedAt);
     throw lastError;
+  }
+  if (browserLaunchFailedAt !== 0) {
+    browserLaunchFailedAt = 0;
+    memo.forgetFailure(userData);
   }
   try {
     return { browser, context: await browser.createBrowserContext() };
@@ -3796,7 +3832,8 @@ async function launchPuppeteerBrowser(headless) {
 // Callers keep the session they were given: a close detaching the shared one under them cannot
 // leave them holding an undefined context ("reading 'newPage'").
 async function startPuppeteer(headless) {
-  if (browserLaunchFailed && !puppeteerSingle().isOpen()) throw new Error('No usable browser this session (a previous launch failed).');
+  const blockedSince = puppeteerSingle().isOpen() ? 0 : browserLaunchBlockedSince();
+  if (blockedSince) throw new Error(`No usable browser (a launch failed at ${new Date(blockedSince).toISOString()}; tried again after a few hours).`);
   const browserSession = await puppeteerSingle().get(headless);
   schedulePuppeteerIdleClose();
   return browserSession;
