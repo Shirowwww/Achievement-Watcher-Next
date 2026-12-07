@@ -48,9 +48,13 @@ function gameRequest(game) {
 
 const cacheFile = (ctx, key) => path.join(ctx.cacheDir, `${crypto.createHash('sha1').update(key).digest('hex')}.json`);
 
+// Entries written in the background and not on disk yet, by file: a read meanwhile takes them.
+const pendingWrites = new Map();
+
 function readCache(ctx, key) {
   try {
-    const entry = JSON.parse(fs.readFileSync(cacheFile(ctx, key), 'utf8'));
+    const file = cacheFile(ctx, key);
+    const entry = pendingWrites.has(file) ? pendingWrites.get(file) : JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!entry || entry.key !== key || !Number.isFinite(entry.fetchedAt)) return undefined;
     const ttl = entry.value ? FOUND_TTL_MS : EMPTY_TTL_MS;
     return ctx.now() - entry.fetchedAt < ttl ? entry.value : undefined;
@@ -65,6 +69,28 @@ function writeCache(ctx, key, value) {
   } catch (err) {
     ctx.log(`could not cache ${key}: ${err.message || err}`);
   }
+}
+
+/*
+  The same write without holding the main process: a scan hands over one store page per Steam game,
+  and those synchronous writes added up to seconds on a cold disk (#269).
+*/
+function writeCacheInBackground(ctx, key, value) {
+  const file = cacheFile(ctx, key);
+  const entry = { key, fetchedAt: ctx.now(), value: value || null };
+  const temporary = `${file}.${process.pid}-${crypto.randomBytes(4).toString('hex')}.tmp`;
+  pendingWrites.set(file, entry);
+  return fs.promises
+    .mkdir(path.dirname(file), { recursive: true })
+    .then(() => fs.promises.writeFile(temporary, JSON.stringify(entry)))
+    .then(() => fs.promises.rename(temporary, file))
+    .catch((err) => {
+      ctx.log(`could not cache ${key}: ${err.message || err}`);
+      return fs.promises.rm(temporary, { force: true }).catch(() => {});
+    })
+    .finally(() => {
+      if (pendingWrites.get(file) === entry) pendingWrites.delete(file);
+    });
 }
 
 // The cached answer, else one fetch; `ask` returns undefined when the host never answered.
@@ -370,8 +396,9 @@ function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = n
   // A scan that already fetched the English store page keeps it for the game page, for free.
   function rememberSteamStore(steamAppid, storeData) {
     if (/^\d{1,12}$/.test(String(steamAppid)) && storeData && typeof storeData === 'object') {
-      writeCache(ctx, steamKey(steamAppid, 'english'), resolveSteamStoreDetails(storeData));
+      return writeCacheInBackground(ctx, steamKey(steamAppid, 'english'), resolveSteamStoreDetails(storeData));
     }
+    return Promise.resolve();
   }
 
   return { get, timeToBeat, rememberSteamStore };

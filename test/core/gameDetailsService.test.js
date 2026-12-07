@@ -128,6 +128,28 @@ test('the store page in English that a scan already fetched serves when the lang
   assert.equal(result.networkError, true, 'the French page never answered, so the caller may ask again');
 });
 
+// #269: a scan hands over one store page per Steam game; writing each synchronously held the main process.
+test('a store page a scan remembers is written in the background and read back by a later process', async (t) => {
+  const cacheDir = tempDir(t);
+  const writeSync = fs.writeFileSync;
+  let syncWrites = 0;
+  fs.writeFileSync = function (...args) {
+    syncWrites += 1;
+    return writeSync.apply(this, args);
+  };
+  let landed;
+  try {
+    landed = createGameDetailsService({ cacheDir, getJson: fakeNetwork({}).getJson, fetchSteamStore: steamStore('refused') }).rememberSteamStore('100', STEAM_STORE);
+  } finally {
+    fs.writeFileSync = writeSync;
+  }
+  assert.equal(syncWrites, 0);
+  await landed;
+  const result = await createGameDetailsService({ cacheDir, getJson: fakeNetwork({}).getJson, fetchSteamStore: steamStore('refused') }).get({ appid: '100', source: 'Goldberg' }, { lang: 'french' });
+  assert.equal(result.details.title, 'Night Town');
+  assert.equal(fs.readdirSync(cacheDir, { recursive: true }).filter((name) => name.endsWith('.tmp')).length, 0);
+});
+
 test('a forced refresh during a normal opening asks the store again instead of sharing it', async (t) => {
   const storeCalls = [];
   const service = createGameDetailsService({ cacheDir: tempDir(t), getJson: fakeNetwork({}).getJson, fetchSteamStore: steamStore(STEAM_STORE, storeCalls) });
