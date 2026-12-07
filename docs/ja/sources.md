@@ -130,7 +130,7 @@ RetroAchievements に報告するエミュレーターで遊んだゲームは�
 
 | ソース | スイッチ | 対象 |
 |---|---|---|
-| **PC 向けに再コンパイルした Xbox 360 ゲーム** | **Xbox 360 Recomp** | ReXGlue などの移植版。Sonic Unleashed、Blue Dragon、Lost Odyssey、Fable II、Forza Motorsport 4 など (80 以上を認識)。リストはゲームのファイルから、レア度は Exophase から取得します。 |
+| **PC 向けに再コンパイルした Xbox 360 ゲーム** | **Xbox 360 Recomp** | ReXGlue や XEXRecomp などの移植版。Sonic Unleashed、Blue Dragon、Lost Odyssey、Fable II、Forza Motorsport 4、Saints Row など (80 以上を認識)。リストはゲームのファイルから、レア度は Exophase から取得します。XEXRecomp のゲームはゲームの隣の `hdd` フォルダーに実績を書きます。**スマート検索** が見つけます。見つからない場合はゲームのフォルダーを **設定 > フォルダー** に追加します。 |
 | **Xbox 360 本体のプロフィール** | **Xenia** | Aurora を動かしている改造 Xbox 360 (RGH または JTAG) のプロフィール。**設定 > コンソールとポート > Xbox 360 からインポート** で、Aurora の FTP サーバーをオンにし、本体の IP アドレスを入力して **プロフィールを検索**、次に **実績をインポート** を押します (Aurora の既定の FTP ログインは xboxftp / xboxftp)。プロフィールは AW Next のフォルダーにコピーされ、本体には何も書き込みません。遊んだ後にもう一度インポートすると新しい実績が入ります。手動でコピーしたプロフィールも使えます: `Hdd1:\Content\<profile id>\FFFE07D1\00010000\` にあるプロフィール ID 名のファイルで、そのフォルダーを **設定 > フォルダー** に追加します。 |
 | **PC に移植した PS4 ゲーム** | **PS4 Recomp** | Bloodborne、Uncharted コレクション、God of War III Remastered、MediEvil、Ratchet & Clank (ReCasted)、Crash Team Racing Nitro-Fueled など多数。Quiver Launcher でインストールした移植版も含みます。トロフィーリストは移植版が指す元のゲームのダンプから取得します。 |
 | **PC に移植した PS3 ゲーム** | **PS3 Recomp** | ps3recomp や RACiT の移植版、RecompLauncher の Vajra (*Asura's Wrath*) など。トロフィーリストは自分のゲームのコピー (`PS3_GAME` フォルダーまたは復号済みの `.iso`) から取得します。 |

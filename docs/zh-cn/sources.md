@@ -130,7 +130,7 @@ RPCS3 运行时，[叠加层](overlay.md)快捷键会打开正在运行的游戏
 
 | 来源 | 开关 | 涵盖内容 |
 |---|---|---|
-| **为 PC 重新编译的 Xbox 360 游戏** | **Xbox 360 Recomp** | ReXGlue 及类似移植版，如 Sonic Unleashed、Blue Dragon、Lost Odyssey、Fable II 或 Forza Motorsport 4 (可识别八十多个)。列表来自游戏自身的文件，稀有度来自 Exophase。 |
+| **为 PC 重新编译的 Xbox 360 游戏** | **Xbox 360 Recomp** | ReXGlue、XEXRecomp 及类似移植版，如 Sonic Unleashed、Blue Dragon、Lost Odyssey、Fable II、Forza Motorsport 4 或 Saints Row (可识别八十多个)。列表来自游戏自身的文件，稀有度来自 Exophase。XEXRecomp 游戏把成就写入游戏旁边的 `hdd` 文件夹：**智能查找** 会发现它们，也可以在 **设置 > 文件夹** 中添加游戏的文件夹。 |
 | **Xbox 360 主机配置文件** | **Xenia** | 运行 Aurora 的改装 Xbox 360 (RGH 或 JTAG) 的配置文件。在 **设置 > 主机与移植版 > 从 Xbox 360 导入** 中，开启 Aurora 的 FTP 服务器，输入主机的 IP 地址，点击 **查找配置文件**，然后点击 **导入成就** (Aurora 默认的 FTP 登录是 xboxftp / xboxftp)。配置文件会复制到 AW Next 自己的文件夹中，不会向主机写入任何内容。玩过后再次导入即可获得新成就。手动复制的配置文件也可以：位于 `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`、以配置文件 ID 命名的文件，把它所在的文件夹添加到 **设置 > 文件夹**。 |
 | **移植到 PC 的 PS4 游戏** | **PS4 Recomp** | Bloodborne、Uncharted 合集、God of War III Remastered、MediEvil、Ratchet & Clank (ReCasted)、Crash Team Racing Nitro-Fueled 等众多游戏，包括 Quiver Launcher 安装的移植版。奖杯列表来自移植版所指向的原版游戏转储。 |
 | **移植到 PC 的 PS3 游戏** | **PS3 Recomp** | ps3recomp 和 RACiT 的移植版，以及 RecompLauncher 的移植版，如 Vajra (*Asura's Wrath*)。奖杯列表来自你自己的游戏副本 (`PS3_GAME` 文件夹或解密的 `.iso`)。 |
