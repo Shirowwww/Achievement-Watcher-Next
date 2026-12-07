@@ -4211,8 +4211,17 @@ function ownershipBadgeFor(game) {
   const platform = purchasedPlatformFor(game);
   const label = platform && purchased[platform] ? purchased[platform]() : '';
   if (label) return { state: 'purchased', label };
-  const recompLabel = game && Object.hasOwn(recomp, game.source) ? recomp[game.source]() : '';
+  const recompLabel = game && Object.hasOwn(recomp, game.source) ? recomp[game.source]() : recompPortLabel(game);
   return { state: recompLabel ? 'recomp' : '', label: recompLabel };
+}
+
+// Any other recompiled port (RecompLauncher, PC Port) is named as one with its console, never given
+// the health dot of an emulated game.
+function recompPortLabel(game) {
+  if (!game || !sourceIdentity.isRecompSource(game.source)) return '';
+  const label = t('manual-game-check-recomp', 'Recompiled game', 'Jeu recompilé');
+  const consoleName = String(game.console || '').trim();
+  return consoleName ? `${label} - ${consoleName}` : label;
 }
 
 /*

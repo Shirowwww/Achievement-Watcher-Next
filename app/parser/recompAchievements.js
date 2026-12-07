@@ -48,7 +48,22 @@ const CONSOLES = {
   dc: 'Dreamcast',
   xbox: 'Xbox',
   x360: 'Xbox 360',
+  // Codes ports already send in their hello and lists the spec has yet to add (xcx-recomp: switch).
+  nes: 'NES',
+  gc: 'GameCube',
+  wii: 'Wii',
+  wiiu: 'Wii U',
+  switch: 'Nintendo Switch',
+  nds: 'Nintendo DS',
+  '3ds': 'Nintendo 3DS',
+  ps4: 'PlayStation 4',
+  ps5: 'PlayStation 5',
+  psp: 'PSP',
 };
+
+// The ported console: the list's, else the one the install's manifest asks a dump of.
+const consoleNamed = (code) => (Object.hasOwn(CONSOLES, code) ? CONSOLES[code] : '');
+const consoleOf = (list, root) => consoleNamed(text(list && list.console).toLowerCase()) || (root ? recompLauncher.manifestConsole(root) : '');
 
 let debug = { log() {}, warn() {}, error() {} };
 
@@ -241,7 +256,7 @@ function gamesIn(dataDir) {
     if (effectiveEntries(list, store.native[game]).length === 0) continue;
     const install = installOf(game, installed, store.alias);
     if (!install.root && localUnlocks(store, game).size === 0) continue;
-    records.push(gameRecord(dataDir, game, install, CONSOLES[text(list && list.console).toLowerCase()] || ''));
+    records.push(gameRecord(dataDir, game, install, consoleOf(list, install.root)));
   }
   // An install a listed game already stands for (one game of several, a copy the player added) is not another.
   const listedRoots = new Set(records.filter((record) => record.data.installRoot).map((record) => pathKey(record.data.installRoot)));
@@ -249,7 +264,7 @@ function gamesIn(dataDir) {
     if (safeId(game) !== game || records.some((record) => record.data.game === game)) continue;
     const install = installOf(game, installed, store.alias);
     if (!install.root || listedRoots.has(pathKey(install.root))) continue;
-    records.push(gameRecord(dataDir, game, install, ''));
+    records.push(gameRecord(dataDir, game, install, consoleOf(null, install.root)));
     listedRoots.add(pathKey(install.root));
   }
   return records;

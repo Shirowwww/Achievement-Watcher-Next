@@ -59,11 +59,19 @@ renamed in 3.9.0 and the history is kept under one file.
   closed at launch; AW Next now gives it the folder's short name, which every loader can read.
 - **Adding a Ubisoft game by hand names its real Uplay generation**: an R1 game was announced as
   Uplay R2.
+- **Popups show the game's picture for every source.** An unlock from MarkerPatch (Dead Space 2),
+  Ubisoft, an emulator, a PC port or a game added by hand came without the game's art, so an
+  imported Steam Achievement Notifier theme drew an empty card and presets lost their game image.
+  The popup, the Windows notification and the websocket feed now use the picture the library shows.
 - **RetroAchievements relocks reach zero.** Relocking a game's last unlock on the site now clears it
   in AW Next too, and a cached game file that was emptied, deleted or damaged is fetched again on
   its own instead of stalling until its data is cleared.
 - **The exe set on a RetroAchievements game stays set** when a folder tile for the same game sits
   in the library: the folder tile folds into the game instead of taking the exe back after a refresh.
+- **Recompiled ports of Switch games, and of any console, show as recompiled ports.** A port
+  RecompLauncher tracks, such as Xenoblade Chronicles X, now names its console even when its
+  achievement list does not, from the game files its setup asks for. Every recompiled port also
+  gets the recompiled game mark instead of the health dot of an emulated game.
 - **Games installed by RecompLauncher start through it**, so they keep RecompLauncher's settings,
   while playtime and live unlocks still follow the game's own process.
 - **F5 checks RetroAchievements too** when an account is connected, so changes made on the site

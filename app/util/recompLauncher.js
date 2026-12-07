@@ -211,6 +211,38 @@ function manifestProgram(root) {
   return built || starts.find(isFile) || '';
 }
 
+// Dump formats only one console uses: a port built from the player's own copy names its console by them.
+const CONSOLE_BY_DUMP = {
+  nsp: 'Nintendo Switch', nsz: 'Nintendo Switch', xci: 'Nintendo Switch', xcz: 'Nintendo Switch',
+  wud: 'Wii U', wux: 'Wii U', wua: 'Wii U', rpx: 'Wii U',
+  gcm: 'GameCube',
+  wbfs: 'Wii',
+  z64: 'Nintendo 64', n64: 'Nintendo 64', v64: 'Nintendo 64',
+  sfc: 'SNES/Super Famicom', smc: 'SNES/Super Famicom',
+  gba: 'Game Boy Advance', gb: 'Game Boy', gbc: 'Game Boy',
+  nds: 'Nintendo DS', '3ds': 'Nintendo 3DS', cia: 'Nintendo 3DS',
+  xex: 'Xbox 360',
+  gdi: 'Dreamcast', cdi: 'Dreamcast',
+};
+
+/*
+  The console the manifest in `root` asks a dump of, '' when it asks none or formats of several
+  consoles (an .iso or a .pkg alone says nothing).
+*/
+function manifestConsole(root) {
+  const manifest = manifestOf(root);
+  const inputs = manifest && Array.isArray(manifest.inputs) ? manifest.inputs.filter(isObject) : [];
+  const found = new Set();
+  for (const format of inputs.flatMap((input) => (Array.isArray(input.formats) ? input.formats.filter(isObject) : []))) {
+    for (const extension of Array.isArray(format.extensions) ? format.extensions : []) {
+      const key = String(extension).trim().replace(/^\./, '').toLowerCase();
+      const named = Object.hasOwn(CONSOLE_BY_DUMP, key) ? CONSOLE_BY_DUMP[key] : '';
+      if (named) found.add(named);
+    }
+  }
+  return found.size === 1 ? [...found][0] : '';
+}
+
 // Its Tauri installer records the folder under this uninstall key (InstallLocation, quoted) and
 // defaults to %LOCALAPPDATA%\RecompLauncher; on Linux it ships as a Flatpak, a .deb or an AppImage.
 const UNINSTALL_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/RecompLauncher';
@@ -274,6 +306,7 @@ module.exports = {
   installedIn,
   recordAt,
   manifestOf,
+  manifestConsole,
   isInstall,
   launcherProgram,
   playCommand,
