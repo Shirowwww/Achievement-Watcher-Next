@@ -803,7 +803,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_keepWindowInMemory').val(String(app.config.general.keepWindowInMemory === true)).change();
       $('#option_uninstallContextMenu').val(String(app.config.general.uninstallContextMenu !== false)).change();
       $('#option_autoUpdate').val(String(app.config.general.autoUpdate === true)).change();
-      $('#option_updateChannel').val(updateChannel.normalizeChannel(app.config.general.updateChannel, remote.app.getVersion())).change();
+      $('#option_updateChannel').val(updateChannel.normalizeChannel(app.config.general.updateChannel, runningVersion())).change();
       if (!app.config.controller) app.config.controller = {};
       $('#option_controllerEnabled').val(String(app.config.controller.enabled === true)).change();
       $('#option_controllerAppNavigation').val(String(app.config.controller.appNavigation !== false)).change();
@@ -1016,10 +1016,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       try {
         const major = (v) => String(v || '').split('.')[0];
         $('#diag-versions')
-          .text(`AW Next ${remote.app.getVersion()} · Electron ${major(process.versions.electron)} · Node ${major(process.versions.node)} · Chrome ${major(process.versions.chrome)}`)
+          .text(`AW Next ${runningVersion()} · Electron ${major(process.versions.electron)} · Node ${major(process.versions.node)} · Chrome ${major(process.versions.chrome)}`)
           .attr(
             'title',
-            `Achievement Watcher Next ${remote.app.getVersion()}\nElectron ${process.versions.electron} · Node ${process.versions.node} · Chrome ${process.versions.chrome}`
+            `Achievement Watcher Next ${runningVersion()}\nElectron ${process.versions.electron} · Node ${process.versions.node} · Chrome ${process.versions.chrome}`
           );
       } catch (err) {
         debug.log(err);
@@ -1549,7 +1549,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.general.keepWindowInMemory = $('#option_keepWindowInMemory').val() === 'true';
       app.config.general.uninstallContextMenu = $('#option_uninstallContextMenu').val() !== 'false';
       app.config.general.autoUpdate = $('#option_autoUpdate').val() === 'true';
-      app.config.general.updateChannel = updateChannel.normalizeChannel($('#option_updateChannel').val(), remote.app.getVersion());
+      app.config.general.updateChannel = updateChannel.normalizeChannel($('#option_updateChannel').val(), runningVersion());
       app.config.general.theme = $('#option_theme').val() || 'default';
 
       if (!app.config.controller) app.config.controller = {};
@@ -6266,8 +6266,8 @@ function readHiddenSteamLibraries() {
     .get();
 }
 
-function populateLegitUsers(selected) {
-  const rows = steamUserOptions(ipcRenderer.sendSync('get-steam-user-list'), selected);
+function fillLegitUsers(list, selected) {
+  const rows = steamUserOptions(list, selected);
   const selector = $('#option_mainSteam');
   const defaultOption = selector.find('option[value="0"]').first();
   selector.empty();
@@ -6275,4 +6275,17 @@ function populateLegitUsers(selected) {
     const option = row.text === null ? defaultOption : $('<option>').attr('value', row.value).text(row.text);
     selector.append(option.prop('selected', row.selected));
   }
+}
+
+// The saved account is listed at once, so an OK pressed before the names arrive keeps it; the
+// names replace it when Steam answers, keeping whatever is picked by then.
+function populateLegitUsers(selected) {
+  fillLegitUsers([], selected);
+  ipcRenderer
+    .invoke('get-steam-user-list')
+    .then((list) => {
+      if (!$('#settings').is(':visible')) return;
+      fillLegitUsers(list, $('#option_mainSteam').val() || selected);
+    })
+    .catch((err) => debug.log(`[settings] Steam accounts not listed: ${err.message || err}`));
 }

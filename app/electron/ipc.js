@@ -142,6 +142,16 @@ ipcMain.on('get-steam-user-list', async (event) => {
     .catch(() => (event.returnValue = null));
 });
 
+// Settings asks without blocking: the first answer of a session asks Steam for every account's
+// profile, which held the whole window for seconds while a scan kept the network busy (#269).
+ipcMain.handle('get-steam-user-list', async () => {
+  try {
+    return await useSteamParser().getSteamUsersList();
+  } catch {
+    return null;
+  }
+});
+
 ipcMain.handle('fetch-icon', async (event, url, appid) => {
   try {
     return iconResultToFileUrl(await useSteamParser().fetchIcon(url, appid));
