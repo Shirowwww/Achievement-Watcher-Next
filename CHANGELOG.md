@@ -14,6 +14,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Keep the window in memory (Settings > General).** Off by default. When on, the main window is
   no longer released after five minutes hidden, so reopening it is instant, at the cost of the
   memory its page keeps.
+- **Xbox 360 recompilations built on XEXRecomp** (Saints Row and others) are found and tracked:
+  their `hdd\achievements.bin` is read with real unlock dates, achievement names and icons come from
+  the game's own `default.xex`, and new unlocks are notified live (#270).
 
 ### Improved
 
