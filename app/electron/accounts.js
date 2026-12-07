@@ -175,8 +175,8 @@ function storeQuota(saved, now) {
   return { since: sameDay ? Number(saved.since) : now, used: sameDay ? Number(saved.used) || 0 : 0, pausedUntil: Number(saved && saved.pausedUntil) || 0 };
 }
 
-function englishAchievements(links, appid) {
-  const list = links.englishAchievementsOf(userData, appid);
+async function englishAchievements(links, appid) {
+  const list = await links.englishAchievementsOf(userData, appid);
   return list ? list.map(cleanAchievement) : null;
 }
 
@@ -203,14 +203,14 @@ async function linkPsnGames(games, { withoutAccount = true } = {}) {
   const englishCtx = String(ctx.locale).startsWith('en') ? null : await lib.createContext({ ...psnCatalogOptions(), locale: 'en-US' });
   let linked = 0;
   const quotaFile = path.join(lib.cacheRoot(), 'store-lookups.json');
-  const quota = storeQuota(lib.readJson(quotaFile), Date.now());
+  const quota = storeQuota(await lib.readJsonAsync(quotaFile), Date.now());
   const allowed = Date.now() < quota.pausedUntil ? 0 : Math.max(0, Math.min(STORE_LOOKUPS_PER_PASS, STORE_LOOKUPS_PER_DAY - quota.used));
   const budget = { store: allowed };
   const missed = [];
   try {
     for (const game of games) {
-      if (links.isFresh(game.appid, ctx.locale)) continue;
-      if (await links.linkGame(ctx, game, { englishCtx, english: englishAchievements(links, game.appid), budget, onMiss: (entry) => missed.push(entry) })) linked += 1;
+      if (await links.isFresh(game.appid, ctx.locale)) continue;
+      if (await links.linkGame(ctx, game, { englishCtx, english: await englishAchievements(links, game.appid), budget, onMiss: (entry) => missed.push(entry) })) linked += 1;
     }
   } catch (err) {
     if (err && err.code === 'psn-rate-limited') quota.pausedUntil = Date.now() + RATE_LIMIT_PAUSE_MS;
@@ -235,7 +235,7 @@ async function linkMissedPublicly(missed, links, locale) {
   try {
     await linkPsnGamesWithoutAccount(missed);
   } finally {
-    for (const game of missed) if (!links.isFresh(game.appid, locale)) links.saveLink(game.appid, null, locale);
+    for (const game of missed) if (!(await links.isFresh(game.appid, locale))) links.saveLink(game.appid, null, locale);
   }
 }
 

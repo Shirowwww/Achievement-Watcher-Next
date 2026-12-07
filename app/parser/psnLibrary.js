@@ -76,6 +76,15 @@ function readJson(file) {
   }
 }
 
+// For the passes that run in the main process after every scan: its reads must not hold it.
+async function readJsonAsync(file) {
+  try {
+    return JSON.parse(await fs.promises.readFile(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 function writeJson(file, value) {
   writeFileAtomicSync(file, JSON.stringify(value, null, 2));
 }
@@ -677,6 +686,7 @@ module.exports = {
   normalizeListId,
   cacheRoot,
   readJson,
+  readJsonAsync,
   writeJson,
   createContext,
   publicContext,

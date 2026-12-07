@@ -29,12 +29,13 @@ const LOOSE_MATCH = { share: 0.8 };
 
 const linkFile = (appid) => read.linkFile(appid, lib.cacheRoot());
 
-const readRawLink = (appid) => (read.safeKey(appid) ? lib.readJson(linkFile(appid)) : null);
+const readRawLink = (appid) => (read.safeKey(appid) ? lib.readJsonAsync(linkFile(appid)) : null);
 
 const readLink = (appid) => read.readLink(appid, lib.cacheRoot());
 
-function isFresh(appid, locale) {
-  const link = readRawLink(appid);
+// Asked for every game after every scan, in the main process: read without holding it.
+async function isFresh(appid, locale) {
+  const link = await readRawLink(appid);
   if (!link || link.locale !== locale || link.version !== LINK_VERSION) return false;
   return cacheFreshness.isFresh(Date.now() - Number(link.checkedAt || 0), link.listId ? LINK_MAX_AGE_MS : MISS_MAX_AGE_MS);
 }
@@ -204,9 +205,9 @@ async function linkGame(ctx, game, { englishCtx = null, english = null, budget =
   The game's achievements in English, from the Steam schema cache (`<appid>.db`, JSON inside), for
   the second chance against English trophies. Only Steam appids have one.
 */
-function englishAchievementsOf(userDataDir, appid) {
+async function englishAchievementsOf(userDataDir, appid) {
   if (!/^\d+$/.test(String(appid || ''))) return null;
-  const schema = lib.readJson(path.join(userDataDir, 'steam_cache', 'schema', 'english', `${appid}.db`));
+  const schema = await lib.readJsonAsync(path.join(userDataDir, 'steam_cache', 'schema', 'english', `${appid}.db`));
   const list = schema && schema.achievement && schema.achievement.list;
   if (!Array.isArray(list)) return null;
   return list.map((entry) => ({ name: String((entry && entry.name) || ''), displayName: String((entry && entry.displayName) || ''), description: String((entry && entry.description) || '') }));

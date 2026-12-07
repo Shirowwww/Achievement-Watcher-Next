@@ -103,8 +103,8 @@ test('a game finds its PlayStation list, its grades, DLC groups and platinum', a
   assert.deepEqual(link.trophies, { ACH_FIRST: { type: 'B' }, ACH_GHOST: { type: 'G' }, ACH_COLLECT: { type: 'S', group: 'Deathstorm' } });
   assert.deepEqual(link.platinum, { id: '0', name: 'Tireur d’élite', description: 'Tous les trophées', icon: 'https://img/0.png' });
   assert.deepEqual(links.readLink('1029690'), link);
-  assert.equal(links.isFresh('1029690', 'fr-FR'), true);
-  assert.equal(links.isFresh('1029690', 'de-DE'), false, 'another language links again');
+  assert.equal(await links.isFresh('1029690', 'fr-FR'), true);
+  assert.equal(await links.isFresh('1029690', 'de-DE'), false, 'another language links again');
 });
 
 test('a game with no PlayStation list is remembered without asking Sony', async () => {
@@ -113,7 +113,7 @@ test('a game with no PlayStation list is remembered without asking Sony', async 
   assert.equal(await links.linkGame(await psn.ctx(), { appid: '42', name: 'Some PC Game', achievements }), null);
   assert.equal(psn.calls.length, 0);
   assert.equal(links.readLink('42'), null);
-  assert.equal(links.isFresh('42', 'fr-FR'), true);
+  assert.equal(await links.isFresh('42', 'fr-FR'), true);
 });
 
 test('a miss on the account is handed to the next source instead of being written (#160)', async () => {
@@ -123,7 +123,7 @@ test('a miss on the account is handed to the next source instead of being writte
   const game = { appid: '43', name: 'Another PC Game', achievements };
   assert.equal(await links.linkGame(await psn.ctx(), game, { onMiss: (entry) => missed.push(entry.appid) }), null);
   assert.deepEqual(missed, ['43']);
-  assert.equal(links.isFresh('43', 'fr-FR'), false, 'nothing is remembered yet: the public archive and Exophase still get their turn');
+  assert.equal(await links.isFresh('43', 'fr-FR'), false, 'nothing is remembered yet: the public archive and Exophase still get their turn');
 });
 
 test('an edition name finds the plain list, and English names give a second chance', async () => {
@@ -173,7 +173,7 @@ test('a game missing from the catalog is looked up in the store, within the pass
   const ctx = await lib.createContext({ auth, fetchImpl: store, locale: 'fr-FR' });
   const spent = { store: 0 };
   assert.equal(await links.linkGame(ctx, { appid: '7', name: 'Ghost Story', achievements }, { budget: spent }), null);
-  assert.equal(links.isFresh('7', 'fr-FR'), false, 'a game left over by the budget is not marked as missing');
+  assert.equal(await links.isFresh('7', 'fr-FR'), false, 'a game left over by the budget is not marked as missing');
 
   const budget = { store: 1 };
   const link = await links.linkGame(ctx, { appid: '7', name: 'Ghost Story', achievements }, { budget });
@@ -185,7 +185,7 @@ test('a rate limit stops the linking instead of passing for a game with no list'
   seedCatalog();
   const ctx = await lib.createContext({ auth, fetchImpl: async () => json({}, 429), locale: 'fr-FR' });
   await assert.rejects(links.linkGame(ctx, { appid: '1029690', name: 'Sniper Elite 5', achievements }), { code: 'psn-rate-limited' });
-  assert.equal(links.isFresh('1029690', 'fr-FR'), false);
+  assert.equal(await links.isFresh('1029690', 'fr-FR'), false);
 });
 
 test('a name loses its last subtitle or qualifier, never more, and nothing when it has none', () => {
@@ -225,7 +225,7 @@ test('a sequel is not tied to the first game of its series, even sharing more th
   const ctx = await seedSeries();
   assert.equal(await links.linkGame(ctx, { appid: '1668241504', name: 'Hollow Story: Silk', achievements: sequel() }), null);
   assert.equal(links.readLink('1668241504'), null);
-  assert.equal(links.isFresh('1668241504', 'fr-FR'), true, 'the miss is remembered');
+  assert.equal(await links.isFresh('1668241504', 'fr-FR'), true, 'the miss is remembered');
 });
 
 test('a game that bears the plain name keeps the plain rule', async () => {

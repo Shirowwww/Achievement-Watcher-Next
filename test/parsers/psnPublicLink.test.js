@@ -91,7 +91,7 @@ test('a list with the same name but other trophies is never linked', async () =>
   const other = { ...englishGame, appid: '101', achievements: [{ name: 'Z1', displayName: 'Nothing', description: '' }, { name: 'Z2', displayName: 'Alike', description: '' }, { name: 'Z3', displayName: 'Here', description: '' }] };
   assert.equal(await pub.linkGames([other], { fetchImpl: net.fetchImpl, exophase: noExophase }), 0);
   assert.equal(links.readLink('101'), null);
-  assert.equal(links.isFresh('101', 'en-US'), true, 'the miss is remembered for MISS_MAX_AGE');
+  assert.equal(await links.isFresh('101', 'en-US'), true, 'the miss is remembered for MISS_MAX_AGE');
 });
 
 // Exophase items as fetchExophaseAchievementsMultiLang returns them for a PS5 page.
@@ -163,7 +163,7 @@ test('Exophase lookups stop at the pass budget and the daily one, and leftovers 
   await pub.linkGames(games, { fetchImpl: network().fetchImpl, exophase: exo, now });
   const searches = () => exo.asked.filter(([kind]) => kind === 'search').length;
   assert.equal(searches(), pub.EXOPHASE_LOOKUPS_PER_PASS);
-  assert.equal(links.isFresh('g29', 'en-US'), false, 'a game left over waits for the next pass');
+  assert.equal(await links.isFresh('g29', 'en-US'), false, 'a game left over waits for the next pass');
   for (let pass = 0; pass < 5; pass += 1) await pub.linkGames(games, { fetchImpl: network().fetchImpl, exophase: exo, now });
   assert.equal(searches(), pub.EXOPHASE_LOOKUPS_PER_DAY, 'no more than the daily budget');
   await pub.linkGames(games, { fetchImpl: network().fetchImpl, exophase: exo, now: now + 25 * 60 * 60 * 1000 });
@@ -173,10 +173,10 @@ test('Exophase lookups stop at the pass budget and the daily one, and leftovers 
 test('an unreachable Exophase or archive is not taken for a game with no list', async () => {
   const down = { searchExophaseTrophyLists: async () => Promise.reject(new Error('ETIMEDOUT')), fetchExophaseAchievementsMultiLang: async () => ({ items: [] }) };
   assert.equal(await pub.linkGames([eldenRing], { fetchImpl: network().fetchImpl, exophase: down }), 0);
-  assert.equal(links.isFresh('1245620', 'en-US'), false);
+  assert.equal(await links.isFresh('1245620', 'en-US'), false);
   const archiveDown = async (url) => (String(url) === pub.INDEX_URL ? json(index) : json({}, 503));
   assert.equal(await pub.linkGames([englishGame], { fetchImpl: archiveDown, exophase: noExophase }), 0);
-  assert.equal(links.isFresh('100', 'en-US'), false);
+  assert.equal(await links.isFresh('100', 'en-US'), false);
 });
 
 test('without its subtitle a game finds its archive list, or its Exophase page from the same search', async () => {
@@ -228,14 +228,14 @@ test('a game already linked is not looked up again', async () => {
   assert.equal(net.calls.length, before);
 });
 
-test('the English achievements come from the Steam schema cache, a .db file', () => {
+test('the English achievements come from the Steam schema cache, a .db file', async () => {
   const userData = path.join(temp, 'english-cache');
   const dir = path.join(userData, 'steam_cache', 'schema', 'english');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, '1245620.db'), JSON.stringify({ achievement: { list: [{ name: 'TUTO', displayName: 'Tutorial', description: 'Finish it', rarityPercent: 90 }] } }));
-  assert.deepEqual(links.englishAchievementsOf(userData, '1245620'), [{ name: 'TUTO', displayName: 'Tutorial', description: 'Finish it' }]);
-  assert.equal(links.englishAchievementsOf(userData, 'uplay-1'), null, 'only Steam appids have a Steam schema');
-  assert.equal(links.englishAchievementsOf(userData, '1'), null);
+  assert.deepEqual(await links.englishAchievementsOf(userData, '1245620'), [{ name: 'TUTO', displayName: 'Tutorial', description: 'Finish it' }]);
+  assert.equal(await links.englishAchievementsOf(userData, 'uplay-1'), null, 'only Steam appids have a Steam schema');
+  assert.equal(await links.englishAchievementsOf(userData, '1'), null);
 });
 
 test("a platinum Sony gives no rate for takes Exophase's, from the link's own page or the game's name", async () => {
@@ -295,4 +295,26 @@ test('a game Exophase has no rate for is asked again the next day, an unreachabl
   assert.equal(searches, 1);
   await pub.exophasePlatinumRate(link, 'X', { exophase: none, now: now + 2 * day });
   assert.equal(searches, 2);
+});
+
+// #269: the pass runs in the main process after every scan; a synchronous read there froze the tray.
+test('a link pass reads its files without holding the main process, with the same links', async () => {
+  const net = network();
+  await pub.linkGames([englishGame], { lang: 'french', fetchImpl: net.fetchImpl, exophase: noExophase });
+  const first = links.readLink('100');
+  const readSync = fs.readFileSync;
+  const syncReads = [];
+  fs.readFileSync = function (file, ...rest) {
+    syncReads.push(String(file));
+    return readSync.call(this, file, ...rest);
+  };
+  try {
+    const other = { ...englishGame, appid: '106' };
+    const linked = await pub.linkGames([englishGame, other], { lang: 'french', fetchImpl: net.fetchImpl, exophase: noExophase, english: async () => null });
+    assert.equal(linked, 1, 'the fresh link is skipped, the new game linked');
+  } finally {
+    fs.readFileSync = readSync;
+  }
+  assert.deepEqual(syncReads, []);
+  assert.deepEqual(links.readLink('106').trophies, first.trophies);
 });

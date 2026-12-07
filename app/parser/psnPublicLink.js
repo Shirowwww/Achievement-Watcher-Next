@@ -37,7 +37,7 @@ const validNames = (value) => Boolean(value) && typeof value === 'object' && !Ar
 
 // The index cached for a week; a failed download keeps the copy already there.
 async function loadIndex(ctx, now = Date.now()) {
-  const cached = lib.readJson(indexFile());
+  const cached = await lib.readJsonAsync(indexFile());
   const usable = cached && cached.version === INDEX_VERSION && validNames(cached.names);
   if (usable && cacheFreshness.isFresh(now - Number(cached.fetchedAt || 0), INDEX_MAX_AGE_MS)) return cached.names;
   try {
@@ -233,7 +233,7 @@ function dailyQuota(saved, now) {
 async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase = require('./exophase.js'), english = () => null, now = Date.now() } = {}) {
   const ctx = lib.publicContext({ lang, fetchImpl });
   const englishCtx = String(ctx.locale).startsWith('en') ? null : lib.publicContext({ locale: 'en-US', fetchImpl });
-  const quota = dailyQuota(lib.readJson(quotaFile()), now);
+  const quota = dailyQuota(await lib.readJsonAsync(quotaFile()), now);
   const allowed = {
     archive: Math.max(0, Math.min(ARCHIVE_LISTS_PER_PASS, ARCHIVE_LISTS_PER_DAY - quota.archive)),
     exophase: Math.max(0, Math.min(EXOPHASE_LOOKUPS_PER_PASS, EXOPHASE_LOOKUPS_PER_DAY - quota.exophase)),
@@ -244,8 +244,8 @@ async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase 
     const names = await loadIndex(ctx, now);
     for (const game of games) {
       if (budget.archive <= 0 && budget.exophase <= 0) break;
-      if (links.isFresh(game.appid, ctx.locale)) continue;
-      if (await linkGame(ctx, game, { englishCtx, english: english(game.appid), names, budget, exophase, lang })) linked += 1;
+      if (await links.isFresh(game.appid, ctx.locale)) continue;
+      if (await linkGame(ctx, game, { englishCtx, english: await english(game.appid), names, budget, exophase, lang })) linked += 1;
     }
   } finally {
     lib.writeJson(quotaFile(), { since: quota.since, archive: quota.archive + allowed.archive - budget.archive, exophase: quota.exophase + allowed.exophase - budget.exophase });

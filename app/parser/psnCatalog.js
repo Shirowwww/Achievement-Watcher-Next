@@ -71,14 +71,20 @@ const toEntry = (row, holder) => ({
 let catalogMemo = null;
 let refreshing = null;
 
+const usableCatalog = (cached) =>
+  cached && cached.version === CATALOG_VERSION && Array.isArray(cached.lists) ? cached : { version: CATALOG_VERSION, builtAt: 0, lists: [], walked: [] };
+
 const storedCatalog = () => {
-  if (!catalogMemo) {
-    const cached = lib.readJson(catalogFile());
-    const usable = cached && cached.version === CATALOG_VERSION && Array.isArray(cached.lists);
-    catalogMemo = usable ? cached : { version: CATALOG_VERSION, builtAt: 0, lists: [], walked: [] };
-  }
+  if (!catalogMemo) catalogMemo = usableCatalog(lib.readJson(catalogFile()));
   return catalogMemo;
 };
+
+// The stored catalog is megabytes: read it without holding the main process before a pass uses it.
+async function loadStoredCatalog() {
+  if (catalogMemo) return;
+  const cached = await lib.readJsonAsync(catalogFile());
+  if (!catalogMemo) catalogMemo = usableCatalog(cached);
+}
 
 /*
   A hunter's lists come most recently played first, so once a hunter was read in full a refresh stops
@@ -132,6 +138,7 @@ function ensureCatalog(ctx) {
 
 async function refreshInBackground(options = {}) {
   const ctx = await lib.createContext(options);
+  await loadStoredCatalog();
   await ensureCatalog(ctx);
 }
 
@@ -198,9 +205,23 @@ async function listsFromStore(appCtx, name) {
 function listsNamed(name) {
   const wanted = lib.normalizedName(lib.cleanTitleName(name));
   if (!wanted) return [];
-  return storedCatalog()
-    .lists.filter((entry) => lib.normalizedName(entry.name) === wanted)
-    .map((entry) => ({ ...entry, holder: undefined }));
+  return (catalogByName().get(wanted) || []).map((entry) => ({ ...entry, holder: undefined }));
+}
+
+// Asked for every game of a link pass: one walk of the catalog per version of it, not one per game.
+let nameIndex = { memo: null, byName: new Map() };
+function catalogByName() {
+  const memo = storedCatalog();
+  if (nameIndex.memo !== memo) {
+    const byName = new Map();
+    for (const entry of memo.lists) {
+      const key = lib.normalizedName(entry.name);
+      if (!byName.has(key)) byName.set(key, []);
+      byName.get(key).push(entry);
+    }
+    nameIndex = { memo, byName };
+  }
+  return nameIndex.byName;
 }
 
 // Every word typed must appear in the name; an exact name, then a name that starts with it, come first.
