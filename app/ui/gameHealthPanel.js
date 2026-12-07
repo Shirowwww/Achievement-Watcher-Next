@@ -583,13 +583,6 @@ function gameHealthExplanationText(report) {
         );
       }
       return t('gh-why-emulator-runtime-foreign', 'The achievement data is in place, but the Steam file this game loads comes from another crack and never reads it, so nothing will ever be recorded there. AW Next can install the supported emulator over it - the current file is kept.', "Les données de succès sont en place, mais le fichier Steam chargé par ce jeu vient d'un autre crack et ne les lit jamais : rien n'y sera jamais enregistré. AW Next peut installer l'émulateur pris en charge par-dessus, le fichier actuel étant conservé.");
-    case 'uplay-loader-kept':
-      return t(
-        'gh-why-uplay-loader-kept',
-        "This {keptBy} release needs the Uplay loader it ships: with AW Next's loader in its place the game crashes, so nothing is swapped here and its achievements cannot be recorded. If an earlier repair already replaced that loader, undo the repair below.",
-        "Cette version {keptBy} a besoin du loader Uplay qu’elle fournit : avec celui d’AW Next à sa place, le jeu plante, donc rien n’est échangé ici et ses succès ne peuvent pas être enregistrés. Si une réparation précédente a déjà remplacé ce loader, annule-la ci-dessous.",
-        p
-      );
     case 'uplay-broken':
       return t('gh-why-uplay-broken', 'The Ubisoft emulator setup for this game is incomplete, so unlocks are not being recorded. Use the Uplay R1/R2 repair button below.', "La configuration de l'émulateur Ubisoft de ce jeu est incomplète : les déblocages ne sont pas enregistrés. Utilise le bouton de réparation Uplay R1/R2 ci-dessous.", p);
     case 'achievement-data-incomplete':

@@ -3073,7 +3073,6 @@
     "gh-why-emulator-runtime-kept": "도전 과제 데이터는 제자리에 있지만, 이 {keptBy} 릴리스는 AW Next가 찾은 에뮬레이터 파일을 불러오지 않고 함께 제공된 Steam 파일이 필요합니다. 그 파일을 교체하면 게임이 충돌하므로 여기서는 아무것도 바꾸지 않습니다. 릴리스에 원래 파일이 모두 있는지 확인하세요.",
     "gh-why-emulator-runtime-ubisoft": "이 게임은 Ubisoft 게임입니다. 도전 과제를 Steam 파일이 아니라 Ubisoft Connect에 넘기므로, 그 파일을 Steam 에뮬레이터로 교체해도 아무것도 기록되지 않습니다. Ubisoft 에뮬레이터로 실행 중이라면 게임 설정 > 에뮬레이터 소스를 Ubisoft (Uplay R1/R2)로 설정하고 Ubisoft 도전 과제 수정을 적용하세요.",
     "gh-why-uplay-broken": "이 게임의 Ubisoft 에뮬레이터 설정이 완전하지 않아 달성 기록이 남지 않습니다. 아래의 Uplay R1/R2 복구 버튼을 사용하세요.",
-    "gh-why-uplay-loader-kept": "이 {keptBy} 릴리스는 함께 제공된 Uplay 로더가 필요합니다. 그 자리에 AW Next의 로더를 두면 게임이 충돌하므로 여기서는 아무것도 바꾸지 않으며 도전 과제도 기록할 수 없습니다. 이전 복구에서 이미 이 로더를 교체했다면 아래에서 복구를 되돌리세요.",
     "gh-why-achievement-data-incomplete": "AW Next가 가진 이 게임의 도전 과제 목록이 게임이 찾는 내용과 맞지 않아 일부 달성을 놓칠 수 있습니다. 공식 데이터로 다시 기록할 수 있습니다.",
     "gh-why-achievement-icons-missing": "도전 과제 목록이 완전하므로 모든 달성이 감지됩니다. 일부 아이콘만 없으며, 도전 과제 데이터를 다시 기록하면 내려받습니다.",
     "gh-why-emulator-offline": "이 게임 폴더의 에뮬레이터가 오프라인 모드로 설정되어 있어 게임이 Steam에 연결되지 않았다고 판단합니다. Unreal Engine을 쓰는 게임 등 일부 게임은 이때 도전 과제를 전혀 기록하지 않습니다. 도전 과제 데이터를 다시 기록하면 이 모드가 꺼지고, 현재 파일은 그대로 보존됩니다.",

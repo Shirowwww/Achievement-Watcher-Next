@@ -38,7 +38,6 @@ const {
   looksLikeUplayInstall,
   readInstalledProductId,
   hasEmulatorEvidence,
-  loaderBoundBypass,
   statMtimeMs,
   activeIniFile,
   readIniSettings,
@@ -1377,21 +1376,6 @@ function diagnose({ gameDir, appid, name, loaderPaths = null, mapping: suppliedM
   const activeLoaders = emu.dll.filter((file) => (flavourForDll(file) || DEFAULT_FLAVOUR).id === flavour.id);
   const caps = inspectInstalledLoaders(activeLoaders.length > 0 ? activeLoaders : emu.dll);
   report.loader = caps;
-  // Nothing else about this setup matters: no loader AW installs can run here, and one already
-  // installed is what makes the game crash, so the only way forward is the restore.
-  const boundBypass = flavour.id === 'r1' ? loaderBoundBypass(dir) : [];
-  if (boundBypass.length > 0) {
-    const replaced = caps.loaders.some((loader) => loader.goldbergBuild);
-    report.issues.push({
-      level: 'error',
-      code: replaced ? 'RELEASE_LOADER_REPLACED' : 'RELEASE_LOADER_KEPT',
-      message: replaced
-        ? `${boundBypass.join(', ')} need the Uplay R1 loader this release shipped, and an emulator loader replaced it: the game crashes at launch. Undo the repair to put the original back.`
-        : `${boundBypass.join(', ')} need the Uplay R1 loader this release ships: an emulator loader in its place crashes the game, so it is never replaced and no achievement can be recorded here.`,
-      data: { keptBy: 'EMPRESS', files: boundBypass },
-    });
-    return report;
-  }
   if (!caps.supportsAchievements) {
     add('error', 'NOT_UPLAY_R2_LOADER', 'A matching Ubisoft loader filename exists, but the DLL does not expose Goldberg Uplay R2 achievement support.');
   }
@@ -1851,7 +1835,6 @@ module.exports = {
   inspectLoader,
   inspectInstalledLoaders,
   hasEmulatorEvidence,
-  loaderBoundBypass,
   looksLikeUplayInstall,
   readInstalledProductId,
   activeIniFile,

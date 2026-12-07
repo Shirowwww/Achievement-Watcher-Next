@@ -863,11 +863,7 @@ function planInstall({ gameDir, dlls, loaderPaths = [], exePath = '', trustedIns
   if (targets.length > 0 && verifiesLoaderSignature(targets, exePath)) {
     issues.push({ code: 'LOADER_SIGNATURE_CHECKED' });
   }
-  const r1Dirs = [...new Set(targets.filter((target) => LOADER[target.name].flavour === 'r1').map((target) => target.dir))];
-  const boundBypass = r1Dirs.flatMap((dir) => uplayR2.loaderBoundBypass(dir));
-  if (boundBypass.length > 0) issues.push({ code: 'RELEASE_LOADER_KEPT', files: boundBypass });
   const fatal = new Set([
-    'RELEASE_LOADER_KEPT',
     'LOADER_SIGNATURE_CHECKED',
     'PACKAGE_MISSING_LOADER',
     'PACKAGE_INVALID_LOADER',
