@@ -21,7 +21,8 @@ test('library artwork is scheduled through viewport work instead of one timer pe
   const coverEnd = source.indexOf('function refreshLibraryCovers', coverStart);
   const cover = source.slice(coverStart, coverEnd);
   const renderStart = source.indexOf('const renderGame =');
-  const renderEnd = source.indexOf('if (knownGames.length > 0)', renderStart);
+  const renderEnd = source.indexOf('if (knownGames.length > 0', renderStart);
+  assert.ok(renderStart > 0 && renderEnd > renderStart, 'renderGame was found');
   const render = source.slice(renderStart, renderEnd);
   assert.match(render, /scheduleLibraryCover\(game, headerEl, portrait\)/);
   assert.match(cover, /libraryArtwork\.schedule\(headerEl\[0\]/);
