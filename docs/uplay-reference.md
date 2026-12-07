@@ -35,6 +35,10 @@ still counts as a release's when a scene release's own files sit beside it: `COD
 EMPRESS's `EMPRESS.dll`, `EMPRESS.bin` or `EMP.dll`, or the Ubisoft original kept as `.cdx` or
 `.rne`. `dbdata.dll` is not one of them: official games ship it.
 
+An R1 release whose Denuvo bypass is EMPRESS's is never given a loader: with AW Next's loader in
+place of its own, AC Odyssey crashes at launch. The repair refuses it, and Game Health asks to undo a
+repair that an older version already made there.
+
 ## Identity resolution
 
 In order:

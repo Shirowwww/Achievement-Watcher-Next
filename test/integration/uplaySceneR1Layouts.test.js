@@ -3,6 +3,8 @@
 /*
   Two Ubisoft R1 scene layouts, replayed from synthetic files. AC Origins (CODEX): its loader proves
   nothing, CODEX.ini and the .cdx original beside it do, and the fix must install and restore there.
+  AC Odyssey (EMPRESS): its Denuvo bypass needs the loader the release ships, so the fix must refuse
+  it, and a folder an older version already swapped must be told to undo, and the undo must work.
 */
 
 const assert = require('node:assert/strict');
@@ -27,6 +29,7 @@ Module._load = function patchedLoad(request) {
 const achievements = require('../../app/parser/achievements.js');
 const uplayR2 = require('../../app/parser/uplayR2.js');
 const installer = require('../../app/parser/uplayR2Installer.js');
+const gameHealth = require('../../app/util/gameHealth.js');
 Module._load = originalLoad;
 
 achievements.initDebug({ isDev: false, userDataPath: userData });
@@ -75,7 +78,19 @@ function originsCodex() {
   return dir;
 }
 
+function odysseyEmpress({ releaseIni = true } = {}) {
+  const dir = folder("Assassin's Creed - Odyssey");
+  ubisoftFiles(dir, 'ACOdyssey.exe');
+  write(path.join(dir, 'EMPRESS.dll'), fakePe('EMP'));
+  write(path.join(dir, 'EMPRESS.bin'), Buffer.alloc(441, 7));
+  write(path.join(dir, 'uplay_aux_r164.dll'), fakePe('Uplay API r1'));
+  write(path.join(dir, R1_LOADER), fakePe('UPLAY_Start the EMPRESS loader'));
+  if (releaseIni) write(path.join(dir, 'uplay_r1_loader.ini'), '[Settings]\nGameAppId = 5059\nSavePath = %empress_default%\nTicketId = EMPRESS\n');
+  return dir;
+}
+
 const ORIGINS = { uplay_id: '3539', uplay_name: "Assassin's Creed® Origins", steam_appid: 582160, steam_name: "Assassin's Creed® Origins" };
+const ODYSSEY = { uplay_id: '5059', uplay_name: "Assassin's Creed® Odyssey", steam_appid: 812140, steam_name: "Assassin's Creed® Odyssey" };
 const schema = (prefix) => ({ achievement: { list: [1, 2, 3].map((n) => ({ name: `${prefix}${n}`, displayName: `Achievement ${n}`, description: '' })) } });
 
 function repairWith(gameDir, mapping, installPlan) {
@@ -91,6 +106,28 @@ function repairWith(gameDir, mapping, installPlan) {
     prefix: 'ACH_',
   });
 }
+
+function healthOf(gameDir, mapping, name) {
+  const uplay = uplayR2.diagnose({ gameDir, appid: 'manual-1', name, mapping, readLog: false });
+  const health = gameHealth.deriveHealth({
+    appid: 'manual-1',
+    name,
+    source: 'Manual',
+    isUbisoft: true,
+    installed: true,
+    gameDir,
+    gameDirExists: true,
+    exe: path.join(gameDir, 'game.exe'),
+    exeExists: true,
+    achievements: { total: 3, unlocked: 0 },
+    emulated: false,
+    goldberg: null,
+    uplay,
+  });
+  return { uplay, health };
+}
+
+const codes = (report) => report.issues.map((issue) => issue.code);
 
 test('a CODEX R1 release is Uplay evidence, the official files it shares with Ubisoft are not', () => {
   const origins = originsCodex();
@@ -155,6 +192,7 @@ test('the CODEX Origins folder takes the fix, and the restore puts the CODEX loa
   assert.equal(result.install.installed, 1);
   assert.ok(result.validation.every((entry) => entry.ok));
   assert.deepEqual(fs.readFileSync(loader), fs.readFileSync(R1_CACHE.files[R1_LOADER]));
+  assert.ok(!codes(healthOf(origins, ORIGINS, 'Origins').uplay).some((code) => code.startsWith('RELEASE_LOADER')));
 
   const backup = uplayR2.listConfigBackups(origins).find((entry) => entry.dir === result.backupDir);
   const restored = uplayR2.restoreConfigBackup({ dir: origins, backup });
@@ -162,6 +200,82 @@ test('the CODEX Origins folder takes the fix, and the restore puts the CODEX loa
   assert.deepEqual(fs.readFileSync(loader), codexLoader);
   for (const name of [uplayR2.ACH_SCHEMA_FILE, 'upc_r1.ini', 'uplay_r1.ini']) assert.equal(fs.existsSync(path.join(origins, name)), false, `${name} removed`);
   for (const [name, bytes] of sideFiles) assert.deepEqual(fs.readFileSync(path.join(origins, name)), bytes, `${name} untouched`);
+});
+
+test('the EMPRESS Odyssey folder is recognised, and the fix refuses it before writing anything', () => {
+  for (const releaseIni of [true, false]) {
+    const odyssey = odysseyEmpress({ releaseIni });
+    const before = new Map(fs.readdirSync(odyssey).map((name) => [name, fs.readFileSync(path.join(odyssey, name))]));
+    const loader = path.join(odyssey, R1_LOADER);
+    assert.equal(uplayR2.hasEmulatorEvidence(odyssey), true, `evidence with releaseIni=${releaseIni}`);
+
+    const plan = installer.planInstall({ gameDir: odyssey, dlls: R1_CACHE, loaderPaths: [loader], trustedInstall: true });
+    const kept = plan.issues.find((issue) => issue.code === 'RELEASE_LOADER_KEPT');
+    assert.equal(plan.safe, false);
+    assert.deepEqual([...kept.files].sort(), ['EMPRESS.bin', 'EMPRESS.dll']);
+    assert.throws(() => installer.installDlls({ plan }), /RELEASE_LOADER_KEPT/);
+
+    const { uplay, health } = healthOf(odyssey, ODYSSEY, 'Odyssey');
+    assert.deepEqual(codes(uplay), ['RELEASE_LOADER_KEPT'], 'no repairable loader issue is reported beside it');
+    assert.equal(health.reason, 'uplay-loader-kept');
+    assert.equal(health.params.keptBy, 'EMPRESS');
+    assert.ok(!health.actions.includes(gameHealth.ACTION.REPAIR_UPLAY), `actions: ${health.actions.join(', ')}`);
+
+    assert.deepEqual(fs.readdirSync(odyssey).sort(), [...before.keys()].sort(), 'no file added');
+    for (const [name, bytes] of before) assert.deepEqual(fs.readFileSync(path.join(odyssey, name)), bytes, `${name} unchanged`);
+  }
+});
+
+test('a forced swap over the EMPRESS chain fails validation and is rolled back', () => {
+  const odyssey = odysseyEmpress();
+  const loader = path.join(odyssey, R1_LOADER);
+  const empressLoader = fs.readFileSync(loader);
+  const forced = {
+    safe: true,
+    issues: [],
+    targets: [{ name: R1_LOADER, arch: 'x64', family: 'uplay', dir: odyssey, destination: loader, source: R1_CACHE.files[R1_LOADER], changed: true }],
+  };
+
+  assert.throws(() => repairWith(odyssey, ODYSSEY, forced), (err) => /RELEASE_LOADER_REPLACED/.test(err.message) && err.rolledBack === true);
+  assert.deepEqual(fs.readFileSync(loader), empressLoader);
+  assert.equal(fs.existsSync(path.join(odyssey, 'upc_r1.ini')), false);
+});
+
+test('an EMPRESS folder an older version already swapped is told to undo, and the undo brings the release back', () => {
+  const odyssey = odysseyEmpress();
+  const loader = path.join(odyssey, R1_LOADER);
+  const empressLoader = fs.readFileSync(loader);
+  // The state AW Next 3.13.0 left: its snapshot of the release, then its loader and configs.
+  const touched = [loader, path.join(odyssey, uplayR2.ACH_SCHEMA_FILE), path.join(odyssey, 'upc_r1.ini'), path.join(odyssey, 'uplay_r1.ini')];
+  const snapshot = uplayR2.createSetupBackup({ gameDir: odyssey, files: touched });
+  fs.copyFileSync(R1_CACHE.files[R1_LOADER], loader);
+  write(touched[1], '{}');
+  write(touched[2], '[Uplay]\nAchievements = 1\n');
+  write(touched[3], '[Uplay]\nAchievements = 1\n');
+
+  const swapped = healthOf(odyssey, ODYSSEY, 'Odyssey');
+  assert.deepEqual(codes(swapped.uplay), ['RELEASE_LOADER_REPLACED']);
+  assert.equal(swapped.health.reason, 'uplay-loader-kept');
+  assert.ok(!swapped.health.actions.includes(gameHealth.ACTION.REPAIR_UPLAY));
+
+  const latest = uplayR2.listConfigBackups(odyssey)[0];
+  assert.equal(latest.dir, snapshot.backupDir);
+  uplayR2.restoreConfigBackup({ dir: odyssey, backup: latest });
+  assert.deepEqual(fs.readFileSync(loader), empressLoader, 'the EMPRESS loader is back');
+  for (const file of touched.slice(1)) assert.equal(fs.existsSync(file), false, `${path.basename(file)} removed`);
+  assert.deepEqual(codes(healthOf(odyssey, ODYSSEY, 'Odyssey').uplay), ['RELEASE_LOADER_KEPT']);
+});
+
+test("an EMPRESS R2 release keeps the swap, which runs there", () => {
+  const valhalla = folder("Assassin's Creed Valhalla");
+  write(path.join(valhalla, 'ACValhalla.exe'), fakePe('UPC_AchievementUnlock'));
+  write(path.join(valhalla, 'EMP.dll'), fakePe('EMP'));
+  const loader = write(path.join(valhalla, 'upc_r2_loader64.dll'), fakePe('UPC_Init the EMPRESS loader'));
+  const r2Cache = { files: { 'upc_r2_loader64.dll': path.join(R1_RESOURCES, '..', 'uplayR2', 'upc_r2_loader64.dll') } };
+
+  const plan = installer.planInstall({ gameDir: valhalla, dlls: r2Cache, loaderPaths: [loader], trustedInstall: true });
+  assert.ok(!plan.issues.some((issue) => issue.code === 'RELEASE_LOADER_KEPT'), `issues: ${plan.issues.map((issue) => issue.code).join(', ')}`);
+  assert.equal(plan.safe, true);
 });
 
 test.after(() => {

@@ -3073,6 +3073,7 @@
     "gh-why-emulator-runtime-kept": "成就資料已就位，但此 {keptBy} 版本不會載入 AW Next 找到的模擬器檔案，並且需要它隨附的 Steam 檔案：替換該檔案會導致遊戲當機，因此這裡不會替換任何內容。請檢查該版本是否仍保有全部隨附檔案。",
     "gh-why-emulator-runtime-ubisoft": "這是一款 Ubisoft 遊戲：它把成就交給 Ubisoft Connect，而不是 Steam 檔案，因此用 Steam 模擬器替換該檔案不會記錄任何內容。如果它執行在 Ubisoft 模擬器上，請將 遊戲設定 > 模擬器來源 設為 Ubisoft (Uplay R1/R2)，並套用 Ubisoft 成就修復。",
     "gh-why-uplay-broken": "這款遊戲的 Ubisoft 模擬器設定並不完整，所以解鎖沒有被記錄下來。請使用下方的 Uplay R1/R2 修復按鈕。",
+    "gh-why-uplay-loader-kept": "此 {keptBy} 版本需要它隨附的 Uplay 載入器：換成 AW Next 的載入器會導致遊戲當機，因此這裡不會替換任何內容，也無法記錄它的成就。如果先前的修復已替換該載入器，請在下方復原該修復。",
     "gh-why-achievement-data-incomplete": "AW Next 手上這款遊戲的成就清單和遊戲實際會尋找的內容不符，因此有些解鎖會被漏掉。這份清單可以用官方資料重新寫入。",
     "gh-why-achievement-icons-missing": "成就清單是完整的，每次解鎖都會被偵測到。只是缺少部分圖示，重寫成就資料即可下載。",
     "gh-why-emulator-offline": "此遊戲資料夾中的模擬器被設為離線模式，因此遊戲會認為 Steam 未連線。部分遊戲（包括使用 Unreal Engine 的遊戲）在這種情況下完全不會記錄任何成就。重寫成就資料會關閉該模式，並保留目前的檔案。",

@@ -148,6 +148,7 @@ const REPAIRABLE_UPLAY_CODES = new Set([
   'BAD_SAVE_REDIRECT',
   'NO_STEAM_MAPPING',
 ]);
+const RELEASE_LOADER_CODES = new Set(['RELEASE_LOADER_KEPT', 'RELEASE_LOADER_REPLACED']);
 
 // Which part of the setup each diagnosis code is about, so the row can name actual subjects
 // instead of a bare issue count; the codes and messages still show under Technical details.
@@ -196,6 +197,8 @@ const ISSUE_TOPIC = {
   NOT_UPLAY_R2_LOADER: 'loader',
   LOADER_ARCH_MISMATCH: 'loader',
   LOADER_ARCH_UNKNOWN: 'loader',
+  RELEASE_LOADER_KEPT: 'loader',
+  RELEASE_LOADER_REPLACED: 'loader',
   NO_STEAM_MAPPING: 'mapping',
 };
 
@@ -697,6 +700,12 @@ function uplayCheck(signals) {
   const ticketParams = ticketState ? { ticket: ticketState } : {};
 
   const errors = issuesAtLevel(uplay, 'error');
+  // The release needs its own loader: no repair can help, only the restore of an earlier one.
+  const kept = errors.find((issue) => RELEASE_LOADER_CODES.has(issue.code));
+  if (kept) {
+    const keptBy = String((kept.data && kept.data.keptBy) || '');
+    return check('uplay', LEVEL.FAIL, { params: { topics: issueTopics([kept]), keptBy, ...mappingParams }, blocking: true, actions: [] });
+  }
   if (errors.length > 0) {
     // NO_STEAM_MAPPING is repairable interactively: the shared transaction tries the automatic
     // resolver first, then the validated manual picker, same recovery path as the context menu.
@@ -914,7 +923,7 @@ function explain(state, checks, signals) {
     const canInstall = emulator.actions.includes(ACTION.INSTALL_RUNTIME);
     return { reason: canInstall ? 'emulator-runtime-missing' : 'emulator-missing', params: emulator.params };
   }
-  if (uplay && uplay.level === LEVEL.FAIL) return { reason: 'uplay-broken', params: uplay.params };
+  if (uplay && uplay.level === LEVEL.FAIL) return { reason: uplay.params.keptBy ? 'uplay-loader-kept' : 'uplay-broken', params: uplay.params };
   if (data && data.level === LEVEL.FAIL) return { reason: 'achievement-data-incomplete', params: data.params };
   const nemirtingas = byId(checks, 'nemirtingas');
   if (nemirtingas && nemirtingas.level === LEVEL.WARN) return { reason: 'nemirtingas-setup', params: nemirtingas.params };

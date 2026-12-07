@@ -56,12 +56,16 @@ const LOADER_INI_RE = /^(?:uplay|upc)_r[12]_loader(?:64)?\.ini$/;
 const EMU_SAVE_DIR = 'uplay_emu';
 // Save-root literals only an emulator build carries: Ubisoft's own loader names no save folder.
 const EMULATOR_SAVE_LITERALS = Object.freeze(['Goldberg UplayEmu Saves', 'R1 UplayEmu Saves', EMU_SAVE_DIR]);
+// The save roots only the Goldberg builds AW installs name: what tells its loader from a release's.
+const GOLDBERG_SAVE_LITERALS = Object.freeze(['Goldberg UplayEmu Saves', 'R1 UplayEmu Saves']);
 // Emulator-only ini keys, whole key names under the R2 [Settings] or R1 [Uplay] section.
 const EMULATOR_SECTION_KEYS = Object.freeze(['savetype', 'savepath', 'tickedid']);
 // Files only a scene release puts beside its Uplay loader (its config or its Denuvo bypass), and the
 // Ubisoft original it kept under CODEX's or RUNE's extension. No official install ships them.
 const SCENE_RELEASE_FILES = Object.freeze(['codex.ini', 'cpy.ini', 'empress.dll', 'empress.bin', 'emp.dll']);
 const RENAMED_LOADER_RE = /^(?:uplay|upc)_r[12]_loader(?:64)?\.(?:cdx|rne)$/;
+// EMPRESS's Denuvo bypass: with AW's R1 loader in place of its release's, AC Odyssey crashes at launch.
+const LOADER_BOUND_BYPASS_FILES = Object.freeze(['empress.dll', 'empress.bin', 'emp.dll']);
 
 // Which generation a file belongs to, by its public basename. Returns null for anything else.
 function flavourForDll(file) {
@@ -184,6 +188,7 @@ function inspectLoader(dllPath) {
     supportsAchKeyPrefix: false,
     supportsTicket: false,
     emulatorBuild: false,
+    goldbergBuild: false,
   };
   if (!dllPath) return fallback;
 
@@ -211,6 +216,7 @@ function inspectLoader(dllPath) {
       supportsAchKeyPrefix: has('AchKeyPrefix'),
       supportsTicket: has('Ticket'),
       emulatorBuild: EMULATOR_SAVE_LITERALS.some((literal) => has(literal) || hasWholeWideString(bytes, literal)),
+      goldbergBuild: GOLDBERG_SAVE_LITERALS.some((literal) => has(literal) || hasWholeWideString(bytes, literal)),
     };
   } catch {
     result = { ...fallback, exists: true };
@@ -345,6 +351,13 @@ function isSceneLoaderDir(entries) {
   return names.some((name) => SCENE_RELEASE_FILES.includes(name) || RENAMED_LOADER_RE.test(name));
 }
 
+// The bypass files that tie this folder to the R1 loader its release shipped; [] when none.
+function loaderBoundBypass(dir) {
+  return readEntries(dir)
+    .filter((entry) => entry.isFile() && LOADER_BOUND_BYPASS_FILES.includes(entry.name.toLowerCase()))
+    .map((entry) => entry.name);
+}
+
 // The folder above an exe folder (bin to the game root): its top level and SAVES only, never a walk.
 function parentHasEvidence(root) {
   const parent = path.dirname(root);
@@ -429,6 +442,7 @@ module.exports = {
   looksLikeUplayInstall,
   readInstalledProductId,
   hasEmulatorEvidence,
+  loaderBoundBypass,
   statMtimeMs,
   activeIniFile,
   readIniSettings,

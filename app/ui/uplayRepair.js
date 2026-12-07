@@ -269,6 +269,13 @@ async function restoreUplayR2Backup(gameDir, appid = null) {
   }
 }
 
+function releaseLoaderKeptMessage(files) {
+  return (
+    `This release's Denuvo bypass (${files.join(', ')}) only runs with the Uplay R1 loader it ships, and the game crashes with an emulator loader in its place, so its files were left untouched. ` +
+    'If an earlier repair already replaced that loader, undo it from Game Health.'
+  );
+}
+
 // One renderer Uplay R1/R2 repair entry point for the context menu, Game Health, and Fix all. The
 // background scanner calls the same installer transaction directly; validation is identical.
 async function applyUplayR2Repair({ game, gameDir, appid, box = null, interactive = true, showResult = true } = {}) {
@@ -335,6 +342,8 @@ async function applyUplayR2Repair({ game, gameDir, appid, box = null, interactiv
   const flavour = uplayR2Installer.detectInstallFlavour({ gameDir, loaderPaths: emu.dll, exePath: detectedExe }) || 'r2';
   const loaderCacheDir = path.join(getUserDataPath(), `cache/${uplayR2Installer.packageFor(flavour).cacheName}`);
   const existingRuntimeDirs = [...new Set(emu.dll.map((file) => path.dirname(file)))];
+  const boundBypass = flavour === 'r1' ? existingRuntimeDirs.flatMap((dir) => uplayR2.loaderBoundBypass(dir)) : [];
+  if (boundBypass.length > 0) throw new Error(releaseLoaderKeptMessage(boundBypass));
   const existingSetupFiles = existingRuntimeDirs.flatMap((dir) =>
     [uplayR2.ACH_SCHEMA_FILE, ...uplayR2.INI_NAMES]
       .map((name) => path.join(dir, name))
@@ -392,6 +401,8 @@ async function applyUplayR2Repair({ game, gameDir, appid, box = null, interactiv
       if (!cache) return null;
       installPlan = uplayR2Installer.planInstall({ gameDir, dlls: cache, loaderPaths: emu.dll, exePath: detectedExe, trustedInstall });
     }
+    const kept = installPlan.issues.find((issue) => issue.code === 'RELEASE_LOADER_KEPT');
+    if (kept) throw new Error(releaseLoaderKeptMessage(kept.files));
     if (installPlan.issues.some((issue) => issue.code === 'LOADER_SIGNATURE_CHECKED')) {
       throw new Error('This game checks the signature of its Uplay loader and refuses any emulator in its place, so its files were left untouched');
     }
