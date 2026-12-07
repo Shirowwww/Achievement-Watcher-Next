@@ -327,3 +327,170 @@ test('a live unlock for a game whose state file was deleted fetches the whole ga
   assert.deepEqual(ctx.sent.map((m) => m.achievementName), ['11'], 'the new unlock is still announced');
   assert.deepEqual(Object.keys(ra.readState('1')).sort(), ['11', '9'], 'the earlier unlock is back, not only the live one');
 });
+
+/*
+  End to end against a fake retroachievements.org: the real API client, cache, import and tick loop,
+  with the process list and the clock stubbed. Replays a PC port set as the RetroAchievements game's
+  executable in Game Health (Metal Gear Solid: The Twin Snakes, mgs_snakes.exe).
+*/
+const SNAKES_ID = 3535;
+const SNAKES_ACHIEVEMENTS = [
+  { ID: 100, Title: 'Nintendo Sensorship' },
+  { ID: 101, Title: 'Sorry Things Did Not PAN Out' },
+  { ID: 102, Title: 'Codec Call' },
+];
+
+function raDate(seconds) {
+  return new Date(seconds * 1000).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+function fakeRetroAchievements(clock) {
+  const earned = new Map();
+  const answer = (payload) => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => payload });
+  const routes = {
+    'API_GetUserRecentAchievements.php': (params) => {
+      const since = clock() / 1000 - Number(params.get('m')) * 60;
+      return [...earned.entries()]
+        .filter(([, time]) => time >= since)
+        .map(([id, time]) => {
+          const row = SNAKES_ACHIEVEMENTS.find((entry) => entry.ID === id);
+          return { Date: raDate(time), HardcoreMode: 0, AchievementID: id, Title: row.Title, Description: '', BadgeName: String(id), Points: 5, GameTitle: 'Metal Gear Solid: The Twin Snakes', GameIcon: '/Images/088924.png', GameID: SNAKES_ID, ConsoleName: 'GameCube' };
+        });
+    },
+    'API_GetGameInfoAndUserProgress.php': () => ({
+      ID: SNAKES_ID,
+      Title: 'Metal Gear Solid: The Twin Snakes',
+      ConsoleName: 'GameCube',
+      NumDistinctPlayers: 100,
+      Achievements: Object.fromEntries(
+        SNAKES_ACHIEVEMENTS.map((row, index) => [row.ID, { ...row, BadgeName: String(row.ID), DisplayOrder: index, NumAwarded: 10, ...(earned.has(row.ID) ? { DateEarned: raDate(earned.get(row.ID)) } : {}) }])
+      ),
+    }),
+    'API_GetUserCompletionProgress.php': () => {
+      const times = [...earned.values()].sort((a, b) => b - a);
+      const rows = times.length ? [{ GameID: SNAKES_ID, Title: 'Metal Gear Solid: The Twin Snakes', ConsoleName: 'GameCube', MaxPossible: SNAKES_ACHIEVEMENTS.length, NumAwarded: times.length, NumAwardedHardcore: 0, MostRecentAwardedDate: raDate(times[0]) }] : [];
+      return { Total: rows.length, Results: rows };
+    },
+  };
+  return {
+    earn: (id) => earned.set(id, Math.floor(clock() / 1000)),
+    fetch: async (url) => {
+      const target = new URL(String(url));
+      const route = routes[target.pathname.split('/').pop()];
+      if (!route) throw new Error(`unexpected request ${target.pathname}`);
+      return answer(route(target.searchParams));
+    },
+  };
+}
+
+async function replaySnakes(t, steps) {
+  const fs = require('fs');
+  const path = require('path');
+  const { tick } = watcher._internal;
+  const tasklist = require('../util/tasklist.js');
+  const originals = { list: tasklist.list, getProcessPath: tasklist.getProcessPath, loadAuth: ra.loadAuth, fetch: globalThis.fetch, now: Date.now };
+  const dir = freshUserData();
+  const exe = path.join(dir, 'RecompLauncher', 'mgs-snakes', 'mgs_snakes.exe');
+  fs.mkdirSync(path.dirname(exe), { recursive: true });
+  fs.writeFileSync(exe, '');
+  fs.mkdirSync(path.join(dir, 'cfg'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'cfg', 'exeList.db'), JSON.stringify([{ appid: `ra-${SNAKES_ID}`, exe, args: '' }]));
+  let clock = Date.parse('2026-12-07T22:20:00Z');
+  let running = [];
+  const auth = { username: 'player', apiKey: 'x'.repeat(32) };
+  const server = fakeRetroAchievements(() => clock);
+  tasklist.list = async () => running;
+  tasklist.getProcessPath = (pid) => (pid === 42 ? exe : '');
+  ra.loadAuth = () => auth;
+  globalThis.fetch = server.fetch;
+  Date.now = () => clock;
+  t.after(() => {
+    watcher.stop();
+    Object.assign(tasklist, { list: originals.list, getProcessPath: originals.getProcessPath });
+    ra.loadAuth = originals.loadAuth;
+    globalThis.fetch = originals.fetch;
+    Date.now = originals.now;
+  });
+  watcher.stop();
+  // The game is in the library already, with one unlock from an earlier evening.
+  server.earn(100);
+  clock += 60 * 60 * 1000;
+  await ra.importLibrary({ auth, delayMs: 0 });
+  const ctx = context();
+  const env = {
+    server,
+    ctx,
+    auth,
+    toasts: () => ctx.sent.map((message) => `${message.appid}:${message.achievementName}`),
+    launch: () => (running = [{ process: 'RecompLauncher.exe', pid: 41 }, { process: 'mgs_snakes.exe', pid: 42 }]),
+    quit: () => (running = []),
+    // Ticks every 4 seconds, as the timer does.
+    wait: async (ms) => {
+      for (let elapsed = 0; elapsed < ms; elapsed += 4000) {
+        clock += 4000;
+        await tick(ctx);
+      }
+    },
+    // A new Watchdog process: nothing kept in memory.
+    restart: () => {
+      watcher.stop();
+      seen.clear();
+    },
+  };
+  await steps(env);
+}
+
+test('an unlock the library imported first (F5) is still announced live, once', async (t) => {
+  await replaySnakes(t, async (env) => {
+    env.launch();
+    await env.wait(60 * 1000);
+    env.server.earn(102);
+    // F5 runs the account import before the next poll: the state file marks the unlock earned.
+    await ra.importLibrary({ auth: env.auth, delayMs: 0 });
+    assert.equal(ra.readState(String(SNAKES_ID))['102'].earned, true);
+    await env.wait(8 * 1000);
+    assert.deepEqual(env.toasts(), ['ra-3535:102']);
+    assert.deepEqual(env.ctx.reported, ['ra-3535:102'], 'the open library is told');
+    env.quit();
+    await env.wait(10 * 60 * 1000);
+    env.restart();
+    await env.wait(60 * 1000);
+    assert.deepEqual(env.toasts(), ['ra-3535:102'], 'never twice, a restarted Watchdog included');
+  });
+});
+
+test('an unlock that reaches the site just after the port closes is announced within seconds', async (t) => {
+  await replaySnakes(t, async (env) => {
+    env.launch();
+    await env.wait(30 * 1000);
+    env.quit();
+    await env.wait(8 * 1000);
+    env.server.earn(102);
+    await env.wait(20 * 1000);
+    assert.deepEqual(env.toasts(), ['ra-3535:102'], 'not five minutes later at the slow poll');
+    assert.equal(ra.readState(String(SNAKES_ID))['102'].earned, true, 'and the library has it');
+  });
+});
+
+test('a restarted Watchdog reaches back to its last answer, not only three minutes', async (t) => {
+  await replaySnakes(t, async (env) => {
+    await env.wait(4 * 1000);
+    await env.wait(30 * 1000);
+    env.server.earn(102);
+    await env.wait(4 * 60 * 1000);
+    assert.deepEqual(env.toasts(), [], 'the slow poll is not due yet');
+    env.restart();
+    await env.wait(4 * 1000);
+    assert.deepEqual(env.toasts(), ['ra-3535:102']);
+  });
+});
+
+test('a hardcore re-earn of an unlock the library already had stays quiet', async (t) => {
+  await replaySnakes(t, async (env) => {
+    env.launch();
+    await env.wait(10 * 1000);
+    env.server.earn(100);
+    await env.wait(30 * 1000);
+    assert.deepEqual(env.toasts(), []);
+  });
+});

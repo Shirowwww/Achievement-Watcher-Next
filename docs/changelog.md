@@ -51,6 +51,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **RetroAchievements unlocks pop up live even when the library got them first.** An unlock that
+  F5 or the background refresh imported before the live check saw it was taken as already shown and
+  never popped up. It now pops up once, including one earned just before the game or emulator
+  closes, and the Watchdog picks up where it left off after a restart instead of only looking three
+  minutes back. This covers PC ports set as a RetroAchievements game's executable in Game Health.
 - **A recompiled port moved to another folder or drive is found again** (Bloodborne and every other
   PS3, PS4 and PS5 port): the game folder its launcher saved is looked up beside the new location,
   a port one level down in a game library is read, and a game whose chosen exe is a port becomes

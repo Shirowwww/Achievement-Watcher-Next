@@ -645,6 +645,7 @@ module.exports = {
   toAppid,
   isRetroAchievementsAppid,
   cacheRoot,
+  writeJson,
   authFile,
   saveAuth,
   loadAuth,

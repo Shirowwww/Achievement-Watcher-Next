@@ -48,12 +48,25 @@ const IDLE_POLL_INTERVAL_MS = 5 * 60 * 1000;
 // emulator was noticed is still announced.
 const LOOKBACK_MINUTES = 3;
 const REJECTED_KEY_PAUSE_MS = 5 * 60 * 1000;
+// Fast polls go on this long after the game closes: an unlock earned in its last seconds can reach
+// the site after the process is gone.
+const CLOSE_GRACE_MS = 30 * 1000;
+// A restarted Watchdog resumes from the last answer it saved, if that is this recent; older than
+// that, the app was closed and the unlocks of that time are an import's, not a popup's.
+const RESUME_MAX_MS = 15 * 60 * 1000;
+const RESUME_SAVE_INTERVAL_MS = 60 * 1000;
+// A state entry this close to the unlock's own time is that same unlock, learned by an import.
+const SAME_UNLOCK_SLACK_S = 60;
+// Announced unlocks are kept longer than the widest window a poll asks for (24 h).
+const ANNOUNCED_KEEP_S = 2 * 24 * 60 * 60;
+const LEDGER_FILE = 'watch.json';
 
 let timer = null;
 let session = null;
 let busy = false;
-// Announced or already known, by "<gameId>:<achievementId>". The state file is the lasting record;
-// this covers the moment between a toast and its write, and a game the cache cannot hold.
+let resumeSavedAt = 0;
+// Looked at in this process, by "<gameId>:<achievementId>:<time>". The ledger file is the lasting
+// record; this covers a ledger that cannot be written.
 const seen = new Set();
 
 // pid -> { exe, integration, raGame }, only for processes the name list does not know. The path and
@@ -141,18 +154,65 @@ async function announce(ctx, unlock, schema, delay) {
 }
 
 /*
-  The unlocks of one game from one answer. What the state file already marks earned is not new: a
-  hardcore re-earn of a softcore unlock, or an import that ran in between. A game played for the first
+  The watcher's own record, apart from the library cache: the unlocks it announced, by
+  "<gameId>:<achievementId>" -> unlock time, and when the API last answered. An import (F5, the
+  background refresh) writes the state file too, so "earned there" never meant "announced".
+*/
+function ledgerFile() {
+  return path.join(ra.cacheRoot(), LEDGER_FILE);
+}
+
+function readLedger() {
+  try {
+    const value = JSON.parse(fs.readFileSync(ledgerFile(), 'utf8'));
+    const announced = value && value.announced && typeof value.announced === 'object' && !Array.isArray(value.announced) ? value.announced : {};
+    return { lastSuccess: Number(value && value.lastSuccess) || 0, announced };
+  } catch {
+    return { lastSuccess: 0, announced: {} };
+  }
+}
+
+function updateLedger(change) {
+  const ledger = readLedger();
+  const next = { ...ledger, ...change, announced: { ...ledger.announced, ...change.announced } };
+  const oldest = Math.floor(Date.now() / 1000) - ANNOUNCED_KEEP_S;
+  next.announced = Object.fromEntries(Object.entries(next.announced).filter(([, time]) => Number(time) >= oldest));
+  try {
+    ra.writeJson(ledgerFile(), next);
+  } catch (err) {
+    debug.warn(`[retroachievements] could not save what was announced: ${err.code || err.message || err}`);
+  }
+}
+
+// Why an unlock from the API is not announced, '' when it is new.
+function knownReason(entry, unlock, announcedTime) {
+  if (announcedTime !== undefined && Number(announcedTime) === unlock.time) return 'already announced';
+  if (!entry || entry.earned !== true) return '';
+  const earnedAt = Number(entry.earned_time) || 0;
+  // The same unlock, written by an import that fetched it before this poll did.
+  if (earnedAt && unlock.time && Math.abs(unlock.time - earnedAt) <= SAME_UNLOCK_SLACK_S) return '';
+  return 'earned earlier (a hardcore re-earn)';
+}
+
+/*
+  The unlocks of one game from one answer. One the ledger holds was announced; one the state file
+  marks earned well before it is a hardcore re-earn of a softcore unlock. A game played for the first
   time is imported on the spot, after the new unlocks are picked out, so the library has it too.
 */
 async function handleGame(ctx, auth, gameId, unlocks, delayStart) {
   const state = ra.readState(gameId);
+  const { announced } = readLedger();
   const fresh = unlocks.filter((unlock) => {
     const key = `${gameId}:${unlock.achievementId}`;
-    const isNew = !seen.has(key) && !(state[unlock.achievementId] && state[unlock.achievementId].earned);
-    seen.add(key);
-    return isNew;
+    const marker = `${key}:${unlock.time}`;
+    if (seen.has(marker)) return false;
+    seen.add(marker);
+    const known = knownReason(state[unlock.achievementId], unlock, announced[key]);
+    if (known) debug.log(`[retroachievements] not announced: ${unlock.gameName} - ${unlock.title}, ${known}`);
+    return !known;
   });
+  // Recorded before the popup: a crash in between loses one popup rather than showing it twice.
+  if (fresh.length) updateLedger({ announced: Object.fromEntries(fresh.map((unlock) => [`${gameId}:${unlock.achievementId}`, unlock.time])) });
 
   let schema = ra.readSchema(gameId);
   // A state file deleted or blanked would otherwise keep only the live unlocks from now on.
@@ -208,6 +268,11 @@ async function poll(ctx, current) {
     return;
   }
   current.lastSuccess = current.lastPoll;
+  // Saved now and then, so a Watchdog restarted (settings reload, app restart) resumes from it.
+  if (current.lastSuccess - resumeSavedAt >= RESUME_SAVE_INTERVAL_MS) {
+    resumeSavedAt = current.lastSuccess;
+    updateLedger({ lastSuccess: current.lastSuccess });
+  }
 
   const byGame = new Map();
   for (const unlock of unlocks) {
@@ -226,7 +291,10 @@ async function tick(ctx) {
     if (!session) {
       const auth = ra.loadAuth();
       if (!auth) return;
-      session = { auth, emulator: '', lastPoll: 0, lastSuccess: 0, pausedUntil: 0 };
+      // A saved answer older than RESUME_MAX_MS falls back to the short first look.
+      const saved = readLedger().lastSuccess;
+      const resumeFrom = saved && saved <= Date.now() && Date.now() - saved < RESUME_MAX_MS ? saved : 0;
+      session = { auth, emulator: '', lastPoll: 0, lastSuccess: resumeFrom, pausedUntil: 0, graceUntil: 0 };
     }
     const current = session;
 
@@ -244,12 +312,13 @@ async function tick(ctx) {
       if (emulator) debug.log(`[retroachievements] ${emulator} is running - polling unlocks for ${current.auth.username}`);
       else {
         debug.log(`[retroachievements] ${closed} closed - back to polling every ${IDLE_POLL_INTERVAL_MS / 60000} min`);
-        // One last look: the unlock earned right before quitting is reported as the emulator closes.
+        // A last look now and a few more: the unlock earned right before quitting may land late.
         current.lastPoll = 0;
+        current.graceUntil = Date.now() + CLOSE_GRACE_MS;
       }
     }
     const now = Date.now();
-    const interval = current.emulator ? POLL_INTERVAL_MS : IDLE_POLL_INTERVAL_MS;
+    const interval = current.emulator || now < current.graceUntil ? POLL_INTERVAL_MS : IDLE_POLL_INTERVAL_MS;
     if (now < current.pausedUntil || now - current.lastPoll < interval) return;
     // Re-read before each request: the account may have been disconnected or switched since.
     const auth = ra.loadAuth();
@@ -280,6 +349,7 @@ module.exports.stop = () => {
   if (timer) clearInterval(timer);
   timer = null;
   session = null;
+  resumeSavedAt = 0;
   probeByPid.clear();
   exeListStamp = '';
 };
