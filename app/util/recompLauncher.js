@@ -211,4 +211,71 @@ function manifestProgram(root) {
   return built || starts.find(isFile) || '';
 }
 
-module.exports = { installFolders, gameProgram, dataFolders, waitedDataFolders, defaultLibrary, installedIn, recordAt, manifestOf, isInstall, MANIFEST };
+// Its Tauri installer records the folder under this uninstall key (InstallLocation, quoted) and
+// defaults to %LOCALAPPDATA%\RecompLauncher; on Linux it ships as a Flatpak, a .deb or an AppImage.
+const UNINSTALL_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/RecompLauncher';
+const PROGRAM = 'recomplauncher';
+
+function windowsPrograms(host) {
+  const folders = ['HKCU', 'HKLM'].map((hive) => asText(host.regValue && host.regValue(hive, UNINSTALL_KEY, 'InstallLocation')).replace(/^"|"$/g, ''));
+  folders.push(hostPath(host, 'LOCALAPPDATA', 'RecompLauncher'), hostPath(host, 'PROGRAMFILES', 'RecompLauncher'));
+  return folders.filter(Boolean).map((dir) => path.join(dir, `${PROGRAM}.exe`));
+}
+
+function linuxPrograms(host) {
+  const home = host.env.USERPROFILE;
+  return [
+    home && path.join(home, '.local', 'bin', PROGRAM),
+    home && path.join(home, '.local', 'share', 'flatpak', 'exports', 'bin', FLATPAK_ID),
+    `/usr/bin/${PROGRAM}`,
+    `/var/lib/flatpak/exports/bin/${FLATPAK_ID}`,
+  ].filter(Boolean);
+}
+
+// The launcher's own program on this machine, '' when it is not found (an AppImage kept anywhere).
+function launcherProgram(where = {}) {
+  for (const host of hostsOf(where)) {
+    const candidates = host.kind === 'native' ? windowsPrograms(host) : host.kind === 'linux' ? linuxPrograms(host) : [];
+    const found = candidates.find(isFile);
+    if (found) return found;
+  }
+  return '';
+}
+
+// The library.json record of the install holding `file`, null when no install of the launcher does.
+function recordHolding(file, where = {}) {
+  const key = folderKey(file, where.platform);
+  for (const folder of dataFolders(where)) {
+    for (const game of Object.values(installedIn(folder))) {
+      if (key.startsWith(folderKey(game.path, where.platform) + path.sep)) return game;
+    }
+  }
+  return null;
+}
+
+/*
+  How Play starts a program the launcher installed: `recomplauncher --play <id>`, as its own
+  shortcuts do, so the game gets the settings and the files the launcher hands it. Null for any other
+  program, or when the launcher itself cannot be found: the program then starts as before.
+*/
+function playCommand(exe, where = {}) {
+  if (!asText(exe)) return null;
+  const game = recordHolding(exe, where);
+  const file = game ? launcherProgram(where) : '';
+  return file ? { file, args: ['--play', game.id], id: game.id } : null;
+}
+
+module.exports = {
+  installFolders,
+  gameProgram,
+  dataFolders,
+  waitedDataFolders,
+  defaultLibrary,
+  installedIn,
+  recordAt,
+  manifestOf,
+  isInstall,
+  launcherProgram,
+  playCommand,
+  MANIFEST,
+};

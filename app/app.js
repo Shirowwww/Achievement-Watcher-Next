@@ -46,6 +46,8 @@ const { splitLaunchArgs } = require(path.join(appPath, 'util/launchArgs.js'));
 const { iconCacheDir: appIconCacheDir } = require(path.join(appPath, 'util/dataLayout.js'));
 const windowsShellLaunch = require(path.join(appPath, 'util/windowsShellLaunch.js'));
 const linuxGameLaunch = require(path.join(appPath, 'util/linuxGameLaunch.js'));
+const recompLauncher = require(path.join(appPath, 'util/recompLauncher.js'));
+const { appHosts } = require(path.join(appPath, 'util/appHosts.js'));
 const { openExternalSafe } = require(path.join(appPath, 'util/externalLink.js'));
 const steamClientLinks = require(path.join(appPath, 'util/steamClientLinks.js'));
 const gameHealthInterfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
@@ -10442,7 +10444,11 @@ var app = {
         reportLaunchFailure((elevated && elevated.error) || (viaShell && viaShell.error) || error);
       };
       try {
-        if (process.platform === 'linux') {
+        // A port RecompLauncher installed starts through the launcher, which hands it its settings;
+        // the exe stays the game's, so playtime and live unlocks still follow its process.
+        const viaRecompLauncher = recompLauncher.playCommand(cfg.exe, { hosts: appHosts() });
+        if (viaRecompLauncher) debug.log(`[${appid}] starting ${cfg.exe} through RecompLauncher (--play ${viaRecompLauncher.id})`);
+        if (process.platform === 'linux' && !viaRecompLauncher) {
           const plan = linuxGameLaunch.planLaunch({ exe: cfg.exe, game: gameRecord });
           if (plan.kind === 'uri') {
             await openLinuxLaunchUri(plan);
@@ -10458,7 +10464,7 @@ var app = {
             return;
           }
         }
-        if (process.platform === 'win32' && ((gameRecord && gameRecord.manual) || windowsShellLaunch.isBatchScript(cfg.exe))) {
+        if (process.platform === 'win32' && !viaRecompLauncher && ((gameRecord && gameRecord.manual) || windowsShellLaunch.isBatchScript(cfg.exe))) {
           // ShellExecute gives GUI/.NET programs a normal Windows launch environment. Ryujinx
           // crashes in Console.Title when started as a detached child with ignored stdio handles.
           const result = await shellLaunch(false);
@@ -10477,11 +10483,14 @@ var app = {
         // them, so spawn() (no shell) re-quoted the token and a game got literal quotes in a path like -savedir "D:\My Games\Save".
         // Game Health's "Play through the ColdClient loader", checked again now: it passes the args on to the exe.
         // Required here: gameHealthPanel.js shares this page's scope and already declares `coldClient`.
-        const loaderWanted = process.platform === 'win32' && !!cfg.loader;
+        const loaderWanted = process.platform === 'win32' && !viaRecompLauncher && !!cfg.loader;
         const viaLoader = loaderWanted ? require(path.join(appPath, 'util/coldClient.js')).launchCommand({ loader: cfg.loader, exe: cfg.exe }) : null;
         if (loaderWanted && !viaLoader) debug.warn(`[${appid}] the ColdClient loader no longer starts ${cfg.exe} - starting the exe itself`);
-        let game = spawn(viaLoader ? viaLoader.file : cfg.exe, splitLaunchArgs(cfg.args, (m) => debug.log(m)), {
-          cwd: viaLoader ? viaLoader.cwd : path.dirname(cfg.exe),
+        const command = viaRecompLauncher
+          ? { file: viaRecompLauncher.file, args: viaRecompLauncher.args, cwd: path.dirname(viaRecompLauncher.file) }
+          : { file: viaLoader ? viaLoader.file : cfg.exe, args: splitLaunchArgs(cfg.args, (m) => debug.log(m)), cwd: viaLoader ? viaLoader.cwd : path.dirname(cfg.exe) };
+        let game = spawn(command.file, command.args, {
+          cwd: command.cwd,
           detached: true,
           stdio: 'ignore',
         });
