@@ -10789,6 +10789,7 @@ var app = {
       // Apply the saved app theme before anything renders (Settings > General > Theme).
       const savedTheme = app.config.general?.theme || 'default';
       document.documentElement.dataset.theme = userThemes.usesInjectedCss(savedTheme) ? 'default' : savedTheme;
+      cornerStyle.apply(document, cornerStyle.isSquare(app.config.general));
       userThemes.applyCss('');
       // The main process keeps the window hidden until this is sent, so the first thing on screen is
       // already the chosen theme. A built-in theme is painted by the attribute above: nothing to wait for.

@@ -252,6 +252,10 @@
           "previewApply": "匯入並套用"
         }
       },
+      "squareCorners": {
+        "name": "直角邊框",
+        "description": "卡片、按鈕、輸入欄和面板使用直角，而非圓角。頭像、圓形按鈕和進度列維持原本的形狀。"
+      },
       "controller": {
         "title": "控制器",
         "enabled": {

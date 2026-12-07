@@ -252,6 +252,10 @@
           "previewApply": "Importera och använd"
         }
       },
+      "squareCorners": {
+        "name": "Skarpa hörn",
+        "description": "Kort, knappar, fält och paneler får skarpa hörn i stället för rundade. Avatarer, runda knappar och förloppsindikatorer behåller sin form."
+      },
       "controller": {
         "title": "Handkontroll",
         "enabled": {

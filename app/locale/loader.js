@@ -318,6 +318,13 @@ function translateUI(lang, locale, template) {
     if (ctl.backend.xinput) $("#option_controllerBackend option[value='xinput']").text(clear(ctl.backend.xinput));
     if (ctl.backend.gameinput) $("#option_controllerBackend option[value='gameinput']").text(clear(ctl.backend.gameinput));
   }
+  // Appearance > Theme card: bound by id, so it shifts no nth-child binding.
+  if (template.settings.general.squareCorners) {
+    $('#square-corners-settings-label').text(clear(template.settings.general.squareCorners.name));
+    $('#square-corners-settings-help').text(clear(template.settings.general.squareCorners.description));
+    $("#option_squareCorners option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_squareCorners option[value='false']").text(clear(template.settings.common.disable));
+  }
   if (template.settings.general.theme) {
     $('#theme-settings-label').text(clear(template.settings.general.theme.name));
     $('#theme-settings-help').text(clear(template.settings.general.theme.description));

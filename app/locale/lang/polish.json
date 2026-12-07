@@ -252,6 +252,10 @@
           "previewApply": "Importuj i zastosuj"
         }
       },
+      "squareCorners": {
+        "name": "Proste narożniki",
+        "description": "Karty, przyciski, pola i panele mają proste narożniki zamiast zaokrąglonych. Awatary, okrągłe przyciski i paski postępu zachowują swój kształt."
+      },
       "controller": {
         "title": "Kontroler",
         "enabled": {

@@ -252,6 +252,10 @@
           "previewApply": "Importar y aplicar"
         }
       },
+      "squareCorners": {
+        "name": "Esquinas rectas",
+        "description": "Las tarjetas, botones, campos y paneles tienen esquinas rectas en lugar de redondeadas. Los avatares, los botones redondos y las barras de progreso conservan su forma."
+      },
       "controller": {
         "title": "Mando",
         "enabled": {

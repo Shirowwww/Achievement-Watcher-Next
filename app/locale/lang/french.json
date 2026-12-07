@@ -236,6 +236,10 @@
           "previewApply": "Importer et appliquer"
         }
       },
+      "squareCorners": {
+        "name": "Coins carrés",
+        "description": "Les cartes, boutons, champs et panneaux ont des coins carrés au lieu d'arrondis. Les avatars, les boutons ronds et les barres de progression gardent leur forme."
+      },
       "controller": {
         "title": "Manette",
         "enabled": {

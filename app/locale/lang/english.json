@@ -252,6 +252,10 @@
           "previewApply": "Import and apply"
         }
       },
+      "squareCorners": {
+        "name": "Square corners",
+        "description": "Cards, buttons, fields and panels get square corners instead of rounded ones. Avatars, round buttons and progress bars keep their shape."
+      },
       "controller": {
         "title": "Controller",
         "enabled": {

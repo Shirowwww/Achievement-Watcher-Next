@@ -252,6 +252,10 @@
           "previewApply": "Importér og anvend"
         }
       },
+      "squareCorners": {
+        "name": "Skarpe hjørner",
+        "description": "Kort, knapper, felter og paneler får skarpe hjørner i stedet for afrundede. Avatarer, runde knapper og fremskridtslinjer beholder deres form."
+      },
       "controller": {
         "title": "Controller",
         "enabled": {

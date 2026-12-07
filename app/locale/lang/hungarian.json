@@ -252,6 +252,10 @@
           "previewApply": "Importálás és alkalmazás"
         }
       },
+      "squareCorners": {
+        "name": "Szögletes sarkok",
+        "description": "A kártyák, gombok, mezők és panelek lekerekített helyett szögletes sarkokat kapnak. Az avatarok, a kerek gombok és a folyamatjelző sávok megtartják alakjukat."
+      },
       "controller": {
         "title": "Kontroller",
         "enabled": {

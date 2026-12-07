@@ -252,6 +252,10 @@
           "previewApply": "가져와서 적용"
         }
       },
+      "squareCorners": {
+        "name": "각진 모서리",
+        "description": "카드, 버튼, 입력란, 패널의 모서리를 둥글게 하지 않고 각지게 표시합니다. 아바타, 둥근 버튼, 진행률 표시줄은 모양이 그대로 유지됩니다."
+      },
       "controller": {
         "title": "컨트롤러",
         "enabled": {

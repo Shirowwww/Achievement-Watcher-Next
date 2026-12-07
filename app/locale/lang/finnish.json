@@ -252,6 +252,10 @@
           "previewApply": "Tuo ja ota käyttöön"
         }
       },
+      "squareCorners": {
+        "name": "Terävät kulmat",
+        "description": "Korteissa, painikkeissa, kentissä ja paneeleissa on terävät kulmat pyöristettyjen sijaan. Avatarit, pyöreät painikkeet ja edistymispalkit säilyttävät muotonsa."
+      },
       "controller": {
         "title": "Ohjain",
         "enabled": {

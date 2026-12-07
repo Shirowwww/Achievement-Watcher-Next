@@ -181,6 +181,10 @@ function normalize(parsed) {
   ) {
     options.general.theme = 'default';
   }
+  // Settings > Appearance: square corners across the main window (util/cornerStyle.js).
+  if (typeof options.general.squareCorners !== 'boolean') {
+    options.general.squareCorners = false;
+  }
 
   // overlay = the in-game achievement overlay (Ctrl+Shift+K). Configs saved under the old
   // buggy default (Ctrl+Shift+O) are migrated back to K here.
@@ -746,6 +750,7 @@ function defaults() {
       keepWindowInMemory: false,
       uninstallContextMenu: true,
       theme: 'default',
+      squareCorners: false,
     },
     overlay: {
       hotkey: DEFAULT_HOTKEY,

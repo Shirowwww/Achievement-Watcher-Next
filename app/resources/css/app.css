@@ -20109,3 +20109,52 @@ html:not([data-platform='linux']) [data-linux-only] {
     backdrop-filter: none;
   }
 }
+
+/* Settings > Appearance > Square corners (util/cornerStyle.js). Every rounded rectangle goes square,
+   through the radius scale and the few corners written out by hand; circles and capsules
+   (avatars, round buttons, dots, pills, bars, switches) keep their shape. */
+:root[data-square-corners] {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+:root[data-square-corners] #main-footer::after {
+  border-radius: 0;
+}
+
+:root[data-square-corners] :is(
+    #game-list .game-box .header,
+    #game-list.view-compact .game-box .header,
+    #game-list.view-portrait-compact ul > li .game-box .header,
+    #game-list.view-list .game-box .header,
+    #game-list.view-details .game-box .header,
+    .aw-cover-preview-card,
+    .aw-cover-preview-art,
+    .onboarding-fine[open] > summary,
+    .game-config-tabs button,
+    #game-config .game-config-tabs,
+    #game-config .game-config-tabs button,
+    #game-config .gh-checks li,
+    .profile-stats-hero,
+    .profile-stats-tile,
+    .profile-stats-trophy,
+    .profile-stats-trophy-card,
+    .profile-stats-table .platform-cell img,
+    .game-overview-score.is-metacritic,
+    #settings .pd-san-look .pd-field,
+    #settings .pd-san-look .pd-group-head,
+    #settings .pd-cv-seg button,
+    #settings .pd-cv-quick,
+    #settings .pd-cv-help-keys kbd,
+    #settings .pd-preview.is-cv-full #pd-status,
+    .aw-color-popover,
+    .aw-color-area,
+    .aw-color-preview,
+    .aw-color-hex,
+    .aw-color-dropper,
+    .capture-viewer-card
+  ) {
+  border-radius: 0;
+}

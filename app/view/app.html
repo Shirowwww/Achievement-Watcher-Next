@@ -4565,6 +4565,19 @@
                     </div>
                     <div class="help" id="theme-settings-help">Color theme of the whole app and the in-game overlay (previews immediately, saved with OK).</div>
                   </li>
+                  <!-- Bound by id in app/locale/loader.js; app.css squares the corners under html[data-square-corners]. -->
+                  <li class="hasHelper">
+                    <div class="left"><i class="far fa-square"></i> <span id="square-corners-settings-label">Square corners</span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" id="option_squareCorners">
+                        <option value="true">Enabled</option>
+                        <option value="false" selected>Disabled</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help" id="square-corners-settings-help">Cards, buttons, fields and panels get square corners instead of rounded ones. Avatars, round buttons and progress bars keep their shape.</div>
+                  </li>
                 </ul>
               </div>
 

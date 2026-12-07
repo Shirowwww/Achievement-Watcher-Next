@@ -252,6 +252,10 @@
           "previewApply": "Importeren en toepassen"
         }
       },
+      "squareCorners": {
+        "name": "Rechte hoeken",
+        "description": "Kaarten, knoppen, velden en panelen krijgen rechte hoeken in plaats van afgeronde. Avatars, ronde knoppen en voortgangsbalken houden hun vorm."
+      },
       "controller": {
         "title": "Controller",
         "enabled": {

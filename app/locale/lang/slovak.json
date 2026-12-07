@@ -252,6 +252,10 @@
           "previewApply": "Importovať a použiť"
         }
       },
+      "squareCorners": {
+        "name": "Hranaté rohy",
+        "description": "Karty, tlačidlá, polia a panely majú hranaté rohy namiesto zaoblených. Avatary, okrúhle tlačidlá a ukazovatele postupu si zachovajú svoj tvar."
+      },
       "controller": {
         "title": "Ovládač",
         "enabled": {

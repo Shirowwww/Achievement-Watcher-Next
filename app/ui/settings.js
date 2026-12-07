@@ -30,6 +30,7 @@ const { renamedSound, tierSound } = require(path.join(appPath, 'util/notificatio
 const interfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
 const updateChannel = require(path.join(appPath, 'util/updateChannel.js'));
 const settingsContainers = require(path.join(appPath, 'util/settingsContainers.js'));
+const cornerStyle = require(path.join(appPath, 'util/cornerStyle.js'));
 const settingsDependencies = require(path.join(appPath, 'util/settingsDependencies.js'));
 const { legacyPresetAlias } = require(path.join(appPath, 'util/notificationPreset.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
@@ -802,6 +803,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_minimizeToTrayOnPlay').val(String(app.config.general.minimizeToTrayOnPlay === true)).change();
       $('#option_keepWindowInMemory').val(String(app.config.general.keepWindowInMemory === true)).change();
       $('#option_uninstallContextMenu').val(String(app.config.general.uninstallContextMenu !== false)).change();
+      $('#option_squareCorners').val(String(cornerStyle.isSquare(app.config.general))).change();
       $('#option_autoUpdate').val(String(app.config.general.autoUpdate === true)).change();
       $('#option_updateChannel').val(updateChannel.normalizeChannel(app.config.general.updateChannel, runningVersion())).change();
       if (!app.config.controller) app.config.controller = {};
@@ -1464,6 +1466,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         self.css('pointer-events', 'initial');
         // Cancel reverts an unsaved theme preview back to the persisted choice.
         applyThemeValue((app.config.general && app.config.general.theme) || 'default');
+        cornerStyle.apply(document, cornerStyle.isSquare(app.config.general));
         // Same for the live library preview: app.config still holds what was saved.
         if (typeof window.applyLibraryChrome === 'function') window.applyLibraryChrome(app.config.achievement);
         // The Custom theme editor saves live; restore the snapshot taken when it opened.
@@ -1551,6 +1554,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.general.autoUpdate = $('#option_autoUpdate').val() === 'true';
       app.config.general.updateChannel = updateChannel.normalizeChannel($('#option_updateChannel').val(), runningVersion());
       app.config.general.theme = $('#option_theme').val() || 'default';
+      app.config.general.squareCorners = $('#option_squareCorners').val() === 'true';
+      cornerStyle.apply(document, app.config.general.squareCorners);
 
       if (!app.config.controller) app.config.controller = {};
       app.config.controller.enabled = $('#option_controllerEnabled').val() === 'true';
@@ -4310,6 +4315,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       else openThemeEditor(value);
       refreshThemeLibraryControls();
       ipcRenderer.send('theme-changed', value);
+    });
+
+    // Previewed at once like the theme; OK keeps it, Cancel puts the saved shape back.
+    $('#option_squareCorners').on('change', function () {
+      cornerStyle.apply(document, $(this).val() === 'true');
     });
 
     // The wheel never steps a setting: it used to over the arrows, and scrolling the panel changed

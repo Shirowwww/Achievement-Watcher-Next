@@ -69,10 +69,11 @@ test('the theme card appears for every theme the app can write out', () => {
 test('the theme card adds no row to a list the locale loader counts', () => {
   // Scoped to the theme picker's own list: Appearance holds other cards now (Library tiles), and
   // each is a SEPARATE .arrow-list, which is the arrangement this test exists to enforce.
+  // Its other rows (Square corners) are bound by id, which the next test checks.
   const themeList = document.querySelector('#option_theme').closest('ul');
   const rows = themeList.querySelectorAll('li');
-  assert.equal(rows.length, 1, 'the theme list is one row: the theme picker');
-  assert.ok(rows[0].querySelector('#option_theme'), 'and that row is the picker');
+  assert.ok(rows[0].querySelector('#option_theme'), 'the theme picker is the first row');
+  for (const row of rows) assert.equal(row.querySelector('#theme-library'), null, 'the theme card is not one of its rows');
   assert.equal(document.querySelector('#theme-library').closest('ul'), null, 'the card must not be inside a bound list');
 });
 
