@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { relocated } = require(path.join(__dirname, '..', 'util', 'movedPath.js'));
 const kyty = require(path.join(__dirname, 'kytyps5.js'));
 
 const SOURCE = 'PS5 Recomp';
@@ -80,7 +81,7 @@ function localPath(base, value) {
   const text = typeof value === 'string' ? value.trim() : '';
   if (!text) return '';
   const host = WINDOWS_ABSOLUTE.test(text) && process.platform !== 'win32' ? hostsFor(base)[0] : null;
-  return path.resolve(base, (host && host.localPath(text)) || text);
+  return relocated(path.resolve(base, (host && host.localPath(text)) || text), base);
 }
 
 function titleIdOf(gameDir) {

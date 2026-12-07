@@ -12,6 +12,7 @@ const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { hostPath, hostsFor, allowedFromConfig, pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
+const { relocated } = require(path.join(__dirname, '..', 'util', 'movedPath.js'));
 const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
 const logs = require(path.join(__dirname, 'ps4RecompLogs.js'));
 const config = require(path.join(__dirname, 'ps4RecompConfig.js'));
@@ -343,7 +344,7 @@ function localDir(root, value) {
   if (!text) return '';
   const host = hostsFor(root)[0];
   const local = WINDOWS_ABSOLUTE.test(text) && process.platform !== 'win32' && host ? host.localPath(text) : '';
-  return path.resolve(root, local || text);
+  return relocated(path.resolve(root, local || text), root);
 }
 
 /*
