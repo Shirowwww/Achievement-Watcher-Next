@@ -172,6 +172,7 @@ const THEME_WAIT_MS = 1500;
 // Number of games currently reported by the monitor.
 let gamesRunning = 0;
 const isGameRunning = () => gamesRunning > 0;
+const GAME_END_PREFETCH_DELAY_MS = 15 * 1000;
 let lastGameEndedAt = 0;
 let updateOfferAnnouncedAt = 0;
 // A completed update waiting for the current game to end.
@@ -962,8 +963,12 @@ function setGameActivity(count) {
     // A game just started: whatever the daemon was holding in memory for its own housekeeping is
     // memory the game could use. Hand it back now rather than waiting for Windows to take it.
     scheduleIdleTrim('game-started');
+    if (filePrefetch) filePrefetch.noteEviction();
     return;
   }
+  // A little after the exit, once the game's memory is free again; skipped if another one started.
+  const prefetchTimer = setTimeout(() => prefetchWindowFiles('game-ended'), GAME_END_PREFETCH_DELAY_MS);
+  if (typeof prefetchTimer.unref === 'function') prefetchTimer.unref();
   // The last game just exited: run the scan held back during play now, instead of waiting out its
   // fifteen-minute tick. Above the isPackaged gate on purpose, that gate is only for update checks.
   bgAutoFixHeldTicks = 0;
@@ -1402,6 +1407,28 @@ function scheduleMainWindowRelease() {
   }, MAIN_WINDOW_IDLE_RELEASE_MS);
   // Never let this timer alone hold the process awake.
   if (typeof mainWindowReleaseTimer.unref === 'function') mainWindowReleaseTimer.unref();
+}
+
+let filePrefetch = null;
+// Below the 5 s a toast click waits for the window before giving up on the game page.
+const MAIN_WINDOW_WARMUP_MAX_MS = 4000;
+let mainWindowWarmup = null;
+let mainWindowWarmed = false;
+// Warms the OS file cache with what the next window, scan host or tray menu reads (#269).
+function prefetchWindowFiles(reason, options) {
+  if (process.platform !== 'win32') return null;
+  try {
+    if (!filePrefetch) {
+      const { createFilePrefetch, prefetchFileList } = require(path.join(__dirname, '..', 'util', 'filePrefetch.js'));
+      const files = prefetchFileList({ execPath: process.execPath, resourcesPath: process.resourcesPath, locale: app.getLocale() });
+      const warmSince = Date.now() - Math.round(process.uptime() * 1000);
+      filePrefetch = createFilePrefetch({ files: () => files, fs: require('original-fs'), isGameRunning, log: (line) => debug.log(line), warmSince });
+    }
+    return filePrefetch.request(reason, options);
+  } catch (err) {
+    debug.log(`[prefetch] ${reason} not started: ${err.message || err}`);
+    return null;
+  }
 }
 let overlayWindow = null;
 let overlayVisible = false;
@@ -2143,6 +2170,8 @@ function getAchievements() {
 */
 let scanHost = null;
 function getScanHost() {
+  // Any call may fork a new host, which reads the whole parser tree from the archive.
+  prefetchWindowFiles('scan-host');
   if (!scanHost) {
     scanHost = require(path.join(__dirname, '../util/scanHost.js')).createScanHost({
       local: getAchievements,
@@ -5119,6 +5148,25 @@ function createMainWindow() {
       if (MainWin.isMinimized()) MainWin.restore();
       if (!MainWin.isVisible()) MainWin.show();
       MainWin.focus();
+      return;
+    }
+    // After a game, the files are read in one sequential pass BEFORE the renderer starts: measured,
+    // the same pass run beside it doubled the wait. Usually a no-op, the game's end warmed them.
+    if (mainWindowWarmup) return;
+    const warming = mainWindowWarmed ? null : prefetchWindowFiles('window-open', { onlyAfterGame: true });
+    if (warming) {
+      const waitStarted = Date.now();
+      const cap = new Promise((resolve) => setTimeout(resolve, MAIN_WINDOW_WARMUP_MAX_MS));
+      mainWindowWarmup = Promise.race([warming, cap]).then(() => {
+        debug.log(`[MainWindow] waited ${Date.now() - waitStarted} ms for the file cache`);
+        mainWindowWarmup = null;
+        mainWindowWarmed = true;
+        try {
+          createMainWindow();
+        } finally {
+          mainWindowWarmed = false;
+        }
+      });
       return;
     }
     // Every opening, reopens after the idle release included; the renderer gets the same number and
@@ -8144,6 +8192,11 @@ function createTray() {
     const openFromTray = () => (trayMenuOffer ? showUpdateOffer() : createMainWindow());
     tray.on('click', openFromTray);
     tray.on('double-click', openFromTray);
+    // The pointer reaches the icon before any click: time enough to start reading from the disk.
+    if (process.platform === 'win32') {
+      tray.on('mouse-enter', () => prefetchWindowFiles('tray-hover'));
+      tray.on('mouse-move', () => prefetchWindowFiles('tray-hover'));
+    }
     debug.log('[tray] created');
     if (process.platform === 'linux') {
       const trayHost = require('../util/linuxTrayHost.js');
