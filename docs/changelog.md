@@ -48,6 +48,14 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A recompiled port moved to another folder or drive is found again** (Bloodborne and every other
+  PS3, PS4 and PS5 port): the game folder its launcher saved is looked up beside the new location,
+  a port one level down in a game library is read, and a game whose chosen exe is a port becomes
+  that port again, unlocks and playtime included.
+- **Ubisoft games cracked by CODEX or EMPRESS are recognised** as Uplay games, added by hand
+  included. On EMPRESS's Uplay R1 releases the Ubisoft achievement fix is no longer applied: it
+  replaced a loader that release needs and the game crashed. Game Health explains it and offers to
+  undo an earlier repair.
 - **RetroAchievements unlocks show live for PC recompilations and ports.** A game with
   RetroAchievements built in (a GameCube recompilation, for example) started from the executable
   set in AW Next is now watched like an emulator, so its unlocks pop within seconds instead of only
