@@ -38,6 +38,15 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **RetroAchievements unlocks show live for PC recompilations and ports.** A game with
+  RetroAchievements built in (a GameCube recompilation, for example) started from the executable
+  set in AW Next is now watched like an emulator, so its unlocks pop within seconds instead of only
+  showing after a manual refresh.
+- **RetroAchievements and PlayStation games with an executable set can be launched.** They get the
+  Play button and "Launch the game" as soon as the executable is chosen, and pointing such a game at
+  its install folder no longer adds a second tile without its achievements.
+- **Clear this game's data now clears everything AW cached for it**, RetroAchievements, PlayStation,
+  Xbox 360 recompilation, icons and rarity included, not only its Steam files.
 - **A damaged achievement cache no longer hides a game for good.** A Steam or GOG schema file cut
   short (crash or power loss mid-write) is now fetched again instead of failing at every scan and
   every unlock, and these files are written in one step so they cannot be left half written.
