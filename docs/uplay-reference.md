@@ -30,7 +30,10 @@ The repair stops unless it can:
 4. prove the exact loader name and x86/x64 architecture the game uses.
 
 An official Ubisoft loader with a similar filename is therefore never replaced, and official Ubisoft
-Connect installs are never selected from a DLL name alone.
+Connect installs are never selected from a DLL name alone. A loader whose content proves nothing
+still counts as a release's when a scene release's own files sit beside it: `CODEX.ini`, `CPY.ini`,
+EMPRESS's `EMPRESS.dll`, `EMPRESS.bin` or `EMP.dll`, or the Ubisoft original kept as `.cdx` or
+`.rne`. `dbdata.dll` is not one of them: official games ship it.
 
 ## Identity resolution
 

@@ -58,6 +58,10 @@ const EMU_SAVE_DIR = 'uplay_emu';
 const EMULATOR_SAVE_LITERALS = Object.freeze(['Goldberg UplayEmu Saves', 'R1 UplayEmu Saves', EMU_SAVE_DIR]);
 // Emulator-only ini keys, whole key names under the R2 [Settings] or R1 [Uplay] section.
 const EMULATOR_SECTION_KEYS = Object.freeze(['savetype', 'savepath', 'tickedid']);
+// Files only a scene release puts beside its Uplay loader (its config or its Denuvo bypass), and the
+// Ubisoft original it kept under CODEX's or RUNE's extension. No official install ships them.
+const SCENE_RELEASE_FILES = Object.freeze(['codex.ini', 'cpy.ini', 'empress.dll', 'empress.bin', 'emp.dll']);
+const RENAMED_LOADER_RE = /^(?:uplay|upc)_r[12]_loader(?:64)?\.(?:cdx|rne)$/;
 
 // Which generation a file belongs to, by its public basename. Returns null for anything else.
 function flavourForDll(file) {
@@ -333,12 +337,20 @@ function readEntries(dir) {
   return dirCache.readdir(dir, { track: false }) || [];
 }
 
+// A Uplay loader with a scene release's own files beside it (CODEX.ini, a .cdx original): the
+// loader's content proves nothing, the release around it does.
+function isSceneLoaderDir(entries) {
+  const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name.toLowerCase());
+  if (!names.some((name) => EMU_DLL_NAMES.includes(name))) return false;
+  return names.some((name) => SCENE_RELEASE_FILES.includes(name) || RENAMED_LOADER_RE.test(name));
+}
+
 // The folder above an exe folder (bin to the game root): its top level and SAVES only, never a walk.
 function parentHasEvidence(root) {
   const parent = path.dirname(root);
   if (parent === root || path.dirname(parent) === parent) return false;
   const entries = readEntries(parent);
-  if (entries.some((entry) => entryIsEvidence(parent, entry))) return true;
+  if (entries.some((entry) => entryIsEvidence(parent, entry)) || isSceneLoaderDir(entries)) return true;
   if (entries.some((entry) => entry.isFile() && EMU_DLL_NAMES.includes(entry.name.toLowerCase()) && loaderIsEmulatorBuild(path.join(parent, entry.name)))) return true;
   const saves = entries.find((entry) => entry.isDirectory() && entry.name.toLowerCase() === UPLAY_GAME_SAVE_SUBDIR);
   return !!saves && readEntries(path.join(parent, saves.name)).some((entry) => entry.isDirectory() && entry.name.toLowerCase() === EMU_SAVE_DIR);
@@ -356,7 +368,7 @@ function hasEmulatorEvidence(gameDir, { maxDepth = 4, maxDirectories = 600 } = {
     const { dir, depth } = queue.shift();
     visited++;
     const entries = readEntries(dir);
-    if (entries.some((entry) => entryIsEvidence(dir, entry))) return true;
+    if (entries.some((entry) => entryIsEvidence(dir, entry)) || isSceneLoaderDir(entries)) return true;
     if (depth >= maxDepth) continue;
     for (const entry of entries) {
       if (entry.isDirectory() && entry.name.toLowerCase() !== BACKUP_DIR_NAME) queue.push({ dir: path.join(dir, entry.name), depth: depth + 1 });

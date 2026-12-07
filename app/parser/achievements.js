@@ -1219,7 +1219,9 @@ function promoteUplayRecord(appid, game, gameDir) {
     if (!uplayR2.looksLikeUplayInstall(gameDir) && !uplayR2.looksLikeUplayInstall(path.dirname(gameDir))) return false;
     const mapping = uplayR2.resolveSteamMapping({ name: game.name, gameDir });
     // The name match must land on THIS game: a fuzzy hit on a different Ubisoft title would attach the wrong product id, and the product id is what every save folder is named after.
-    const catalogued = mapping && String(mapping.steam_appid) === String(appid.appid) ? String(mapping.uplay_id) : '';
+    // A hand-added game is keyed manual-<hash>, so its Steam id is the one it was resolved to.
+    const steamId = /^\d+$/.test(String(appid.appid)) ? String(appid.appid) : String(appid.steamappid || game.steamappid || '');
+    const catalogued = mapping && steamId && String(mapping.steam_appid) === steamId ? String(mapping.uplay_id) : '';
     // What the install itself says - the only answer for a game no shipped table lists, and the
     // better one when they disagree, since the shipped row can be stale or a different regional SKU.
     const declared = uplayR2.readInstalledProductId(gameDir);
