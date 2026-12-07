@@ -124,7 +124,8 @@ and every removal above is skipped when `${isUpdated}` is set; otherwise each up
 
 ## Updates
 
-The app checks the GitHub release feed eight seconds after start, then every hour. A new version is
+The app checks the GitHub release feed in its refresh pass, about a minute after start, then every
+six hours, never while a game runs ([architecture](architecture.md#the-refresh-pass)). A new version is
 announced by a desktop notification (a Windows toast, the desktop's notification on Linux) and the
 title-bar chip, never by a window that opens on its own, so nothing takes the focus from a game or
 another app. An announcement held back by a running game comes back once the game ends. Clicking

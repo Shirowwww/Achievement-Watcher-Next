@@ -128,8 +128,8 @@ emit notifications.
 ### What a scan may cost
 
 The library paints from `cache/library_snapshot` before discovery starts, so the scan is not on the
-path to the first frame. When the stored library may not be reused as it is (older than six hours,
-another version, a folder that moved), it is still shown and usable at once: the scan runs in the
+path to the first frame. When the stored library may not be reused as it is (another version, a
+folder that moved), it is still shown and usable at once: the scan runs in the
 background and its games are merged into the tiles on screen (`app/util/libraryRevalidate.js`).
 Only a snapshot of another format is never shown. Four rules bound its cost:
 
@@ -163,6 +163,37 @@ proven unreachable is not asked again for the rest of the scan (`app/util/networ
 browser fallback included. A cached empty achievement list is checked again off the scan's path,
 and a check that gets no answer backs off; a browser that fails to launch is not tried again for
 a few hours, across restarts (`app/util/browserLaunchMemo.js`).
+
+### The refresh pass
+
+Everything that goes to the network or rescans the whole library on its own runs in one pass
+(`app/util/refreshPass.js`, wired in `startRefreshPass()` in `app/electron/init.js`), so that work
+no longer lands in the middle of a scan or a game:
+
+- **When.** About a minute after start, then every six hours; the time of the last pass is kept in
+  `cache/refresh-pass.json`, so a restart soon after one does not run it again. Never while a game
+  runs: a pass held back, or one overdue after a sleep, catches up shortly after the game ends or
+  when the window opens. Past twelve hours of holding it runs anyway (a process taken for a game).
+- **Steps,** one after the other, each with its own freshness: `updates` (the update check),
+  `accounts` (PlayStation, Xbox, RetroAchievements and EA libraries, two at a time, each behind its
+  own six-hour stamp), `tools` (the GBE Fork build, the Millennium and Playnite extensions, once a
+  day) and `library`. A pass runs only the steps that are due; a failing step is logged, does not
+  stop the others, and is tried again at the next pass. One `[refresh-pass]` line in the log says
+  what ran and how long it took.
+- **The library step** is a full scan that renews expired network caches: with the window open it
+  runs behind the tiles on screen (`awRefreshPassLibrary` in `app/app.js`), with the window
+  released it runs headless and stores the library, and only once the window was used since, so a
+  tray-only user never pays for scans nobody looks at.
+- **Scans read caches.** A scan started on its own (a window opening, a new install, an account
+  import) keeps expired cached network data as it is (`app/util/cacheFreshness.js`): Steam's
+  account library and unlocks, misses and empty lists, Epic, GOG, Ubisoft, Xbox 360 data and
+  PlayStation trophy links. Where
+  nothing is cached it still fetches, so a new game shows with its achievements. The pass's scan,
+  F5 and an explicit recheck renew what expired.
+
+What stays on its own rhythm is local and cheap: the Watchdog's watchers, running-game detection,
+the new-install poll and its folder watch. What the user asks for (F5, a sign-in, "Check for
+updates", a repair) never waits for the pass.
 
 ## Parser expectations
 
