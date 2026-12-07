@@ -1654,9 +1654,14 @@ function steamGroupsCachePath(appid) {
   return path.join(userData, 'steam_cache/steamhunters_groups', `${appid}.json`);
 }
 
+// Written in the background during a scan (one per game, bursts of 0.3 s when synchronous); a read
+// before the write lands takes the pending entry.
+const pendingSteamGroups = new Map();
+
 function loadSteamGroupsCache(appid) {
   try {
-    const raw = JSON.parse(fs.readFileSync(steamGroupsCachePath(appid), 'utf8'));
+    const file = steamGroupsCachePath(appid);
+    const raw = pendingSteamGroups.has(file) ? pendingSteamGroups.get(file) : JSON.parse(fs.readFileSync(file, 'utf8'));
     if (raw && Array.isArray(raw.groups) && raw.fetchedAt && Date.now() - raw.fetchedAt < STEAM_GROUPS_CACHE_TTL_MS) {
       return raw.groups;
     }
@@ -1665,13 +1670,16 @@ function loadSteamGroupsCache(appid) {
 }
 
 function saveSteamGroupsCache(appid, groups) {
-  try {
-    const file = steamGroupsCachePath(appid);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ fetchedAt: Date.now(), groups }));
-  } catch (err) {
-    debug.log(`[${appid}] could not persist the SteamHunters groups cache: ${err.message || err}`);
-  }
+  const file = steamGroupsCachePath(appid);
+  const entry = { fetchedAt: Date.now(), groups };
+  pendingSteamGroups.set(file, entry);
+  fs.promises
+    .mkdir(path.dirname(file), { recursive: true })
+    .then(() => fs.promises.writeFile(file, JSON.stringify(entry)))
+    .catch((err) => debug.log(`[${appid}] could not persist the SteamHunters groups cache: ${err.message || err}`))
+    .finally(() => {
+      if (pendingSteamGroups.get(file) === entry) pendingSteamGroups.delete(file);
+    });
 }
 
 // Fast keyless chain: the official endpoint first, then the SteamCommunity page (same schema, other
