@@ -131,7 +131,9 @@ The library paints from `cache/library_snapshot` before discovery starts, so the
 path to the first frame. When the stored library may not be reused as it is (another version, a
 folder that moved), it is still shown and usable at once: the scan runs in the
 background and its games are merged into the tiles on screen (`app/util/libraryRevalidate.js`).
-Only a snapshot of another format is never shown. Four rules bound its cost:
+A later full scan (F5, a Settings change, an account import, the refresh pass) keeps the tiles
+shown the same way, with scroll, selection, filters and an open game page. Only a snapshot of
+another format is never shown. Four rules bound its cost:
 
 - **Read a folder once per pass.** `app/util/dirCache.js` memoizes directory listings for one
   discovery. The memo is closed afterward, so a repair always sees the real folder.

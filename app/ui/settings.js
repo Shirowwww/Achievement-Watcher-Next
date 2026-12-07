@@ -1694,7 +1694,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           /*
             Rebuild the library only when this OK changed something the library's contents depend on
             (util/libraryRefresh.js), or when a game was un-blacklisted while the panel was open.
-            resetUI() empties the grid, forgets which AppIDs failed to resolve and runs a full scan;
+            resetUI() forgets which AppIDs failed to resolve and runs a full scan behind the tiles shown;
             paying that for a theme colour is what made every OK feel like a reload.
           */
           const after = libraryRefresh.signature({ config: app.config, userDirs: userDirList, libraryDirs: libraryDirList });

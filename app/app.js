@@ -3562,6 +3562,13 @@ function hasOwnShapeCover(image, portrait) {
 
 // All density modes share one tile; only portrait changes orientation, so this also lets the
 // toolbar repaint covers without rescanning the whole library.
+// A rebuilt tile with the same artwork starts from the cover already painted instead of a blank.
+function carryPaintedCover(from, to) {
+  if (!from || !to || !/url\(/i.test(from.style.backgroundImage || '')) return;
+  to.setAttribute('style', from.getAttribute('style') || '');
+  for (const name of ['glow', 'portrait-fallback']) to.classList.toggle(name, from.classList.contains(name));
+}
+
 function scheduleLibraryCover(game, headerEl, portrait) {
   if (!game || !headerEl || !headerEl.length) return;
   const image = game.img || {};
@@ -5685,9 +5692,19 @@ var app = {
     const activeScanScope = scanScope.normalizeScanScope(options && options.scanScope);
     const scanStartedAt = performance.now();
     let firstFreshTileAt = null;
-    // The refresh pass's library step (awRefreshPassLibrary): the page is left as it is and the scan
-    // runs behind the tiles on screen, as a first opening's does, renewing expired caches.
-    const backgroundRefresh = options && options.refreshPass === true && !activeScanScope && self.hasCompletedFirstScan && gameElements.size > 0;
+    /*
+      Any full rescan of a window already showing its library (F5, Settings, an account import, the
+      refresh pass's library step): the page is left as it is, with its tiles, selection, scroll and
+      open game page, and the scan runs behind it and is merged in (#269, util/libraryRevalidate.js).
+    */
+    const backgroundRefresh = libraryRevalidate.keepsShownLibrary({
+      fastStart: !self.hasCompletedFirstScan,
+      scoped: !!activeScanScope,
+      preserveOnFailure: options && options.preserveExistingOnFailure === true,
+      shown: [...gameElements.values()].filter((element) => element.isConnected).length,
+    });
+    // F5 and Settings may follow a language change; the refresh pass never does.
+    const reloadsLocale = !(backgroundRefresh && options && options.refreshPass === true);
 
     // Coalesce overlapping scans so streaming tiles are not duplicated.
     if (self.listLoadInFlight) {
@@ -5738,7 +5755,7 @@ var app = {
     // instead. Set again after the locale loads, since the first call can land before it is there.
     const setLoadingLabel = () => loadingElem.progress.attr('data-label', t('scanning', 'Scanning…', 'Analyse…'));
 
-    if (!backgroundRefresh) {
+    if (reloadsLocale) {
       l10n
         .load(self.config.achievement.lang)
         .then((locale) => {
@@ -6008,8 +6025,10 @@ var app = {
             const existingElement = gameElements.get(appidKey);
             // A rescan mostly hands back the game already on screen. Rebuilding that tile changed
             // nothing visible but re-requested its cover, so an identical one keeps its element.
-            const signature = template + JSON.stringify([game.img || null, game.steamappid || '', game.source || '', portrait]);
-            if (existingElement && existingElement.isConnected && existingIndex >= 0 && tileSignatures.get(appidKey) === signature) {
+            const artworkKey = JSON.stringify([game.img || null, game.steamappid || '', game.source || '', portrait]);
+            const signature = template + artworkKey;
+            const previousSignature = tileSignatures.get(appidKey);
+            if (existingElement && existingElement.isConnected && existingIndex >= 0 && previousSignature === signature) {
               gameList[existingIndex] = game;
               return;
             }
@@ -6018,8 +6037,11 @@ var app = {
             const item = $(template);
             stopParse();
             const stopInsert = perfTrace.start('tile:insert');
-            if (existingElement && existingElement.closest('li')) $(existingElement.closest('li')).replaceWith(item);
-            else replaceSkeletonWith(item);
+            if (existingElement && existingElement.closest('li')) {
+              // Only the text changed (a tile painted before the locale loaded): keep the cover shown.
+              if (previousSignature && previousSignature.endsWith(artworkKey)) carryPaintedCover(existingElement.querySelector('.header'), item.find('.header')[0]);
+              $(existingElement.closest('li')).replaceWith(item);
+            } else replaceSkeletonWith(item);
             stopInsert();
             const headerEl = item.find('.header').first();
             if (existingIndex >= 0) {
@@ -9107,7 +9129,8 @@ var app = {
         $('title-bar')[0].inSettings = false;
         // The typed library search outlives the refresh: the rebuilt tiles are filtered by it again.
         $('#search-bar input[type=search]').trigger('keyup');
-        reopenKeptGamePage();
+        // Behind a background scan the page stays as it is until that scan's data is in.
+        if (!revalidating) reopenKeptGamePage();
       });
 
     /*
@@ -9143,7 +9166,10 @@ var app = {
       requestPsnTrophyLinks(finalList, { keepExpired: scanConfig.fastStart === true });
       learnOwnPlatinums(finalList).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
       ipcRenderer.send('close-puppeteer');
-      return releaseScanGuard();
+      const rescan = releaseScanGuard();
+      // A refresh asked for meanwhile repaints the kept game page when it ends instead.
+      if (!rescan) reopenKeptGamePage();
+      return rescan;
     };
 
     // Merges a background scan's result into the library on screen and stores it.
@@ -9170,6 +9196,8 @@ var app = {
         debug.log(`[library-snapshot] save failed: ${err.message || err}`);
       }
       seedNewGameScanBaseline(list);
+      selectedGames = new Set([...selectedGames].filter((appid) => gameElements.has(appid)));
+      if (selectionAnchor != null && !gameElements.has(String(selectionAnchor))) selectionAnchor = null;
       paintLibrarySelection();
       refreshProfileStats();
       settleLibrary(list);

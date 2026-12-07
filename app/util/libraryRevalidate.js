@@ -3,10 +3,20 @@
 /*
   A stored library the reuse check refuses (util/libraryReuse.js) is still shown and usable at once;
   the scan runs behind it and its result is merged into the tiles on screen (#269). Only a window's
-  first scan does this: later scans (F5, Settings) start from what is already in memory.
+  first scan does this; later ones go through keepsShownLibrary.
 */
 function revalidates({ fastStart, scoped, shown }) {
   return fastStart === true && !scoped && Number(shown) > 0;
+}
+
+/*
+  Whether a rescan keeps the library on screen and merges into it: any full scan after the window's
+  first (F5, Settings, an account import, the refresh pass), including one after Settings changed
+  sources or folders (the scan then removes and adds what changed). A scoped scan and the recheck
+  that falls back to the previous list on failure keep their own path.
+*/
+function keepsShownLibrary({ fastStart, scoped, preserveOnFailure, shown }) {
+  return fastStart !== true && !scoped && !preserveOnFailure && Number(shown) > 0;
 }
 
 /*
@@ -27,4 +37,4 @@ function pruneToScan({ games, elements, kept, removeElement }) {
   return { games: list, index, removed };
 }
 
-module.exports = { revalidates, pruneToScan };
+module.exports = { revalidates, keepsShownLibrary, pruneToScan };

@@ -8,15 +8,44 @@ const { test } = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { revalidates, pruneToScan } = require('../../app/util/libraryRevalidate.js');
+const { revalidates, keepsShownLibrary, pruneToScan } = require('../../app/util/libraryRevalidate.js');
 
 const app = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
+const refreshUi = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'ui', 'refresh.js'), 'utf8');
 
-test("only a window's first scan, over a painted stored library, runs in the background", () => {
+test("a window's first scan over a painted stored library runs in the background", () => {
   assert.equal(revalidates({ fastStart: true, scoped: false, shown: 310 }), true);
-  assert.equal(revalidates({ fastStart: false, scoped: false, shown: 310 }), false, 'F5 and Settings rescans start from memory');
+  assert.equal(revalidates({ fastStart: false, scoped: false, shown: 310 }), false, 'later scans go through keepsShownLibrary');
   assert.equal(revalidates({ fastStart: true, scoped: true, shown: 310 }), false, 'a scoped scan replaces part of the list');
   assert.equal(revalidates({ fastStart: true, scoped: false, shown: 0 }), false, 'nothing stored: the scan is all there is');
+});
+
+test('every full rescan over a library on screen keeps it, sources and folders changed or not', () => {
+  assert.equal(keepsShownLibrary({ fastStart: false, scoped: false, preserveOnFailure: false, shown: 310 }), true);
+  assert.equal(keepsShownLibrary({ fastStart: true, scoped: false, preserveOnFailure: false, shown: 310 }), false, 'the first scan goes through the stored library');
+  assert.equal(keepsShownLibrary({ fastStart: false, scoped: true, preserveOnFailure: false, shown: 310 }), false, 'a scoped retry replaces its own part');
+  assert.equal(keepsShownLibrary({ fastStart: false, scoped: false, preserveOnFailure: true, shown: 310 }), false, 'the recheck keeps its fallback to the previous list');
+  assert.equal(keepsShownLibrary({ fastStart: false, scoped: false, preserveOnFailure: false, shown: 0 }), false, 'nothing on screen to keep');
+});
+
+test('F5, Settings, imports and the refresh pass share one path that keeps the tiles and merges the scan', () => {
+  const reset = refreshUi.slice(refreshUi.indexOf('function resetUI()'));
+  assert.ok(reset.length > 0, 'resetUI was found');
+  assert.doesNotMatch(reset, /#game-list ul'\)\.empty\(\)/, 'the grid is not emptied');
+  assert.doesNotMatch(reset, /#(user-info|sort-box|search-bar)'\)\.css\('opacity', 0\)/, 'the toolbar stays usable');
+  const start = app.slice(app.indexOf('onStart: function (options = {}) {'), app.indexOf('const revalidateKnown = '));
+  assert.ok(start.length > 0, 'onStart was found');
+  assert.match(start, /const backgroundRefresh = libraryRevalidate\.keepsShownLibrary\(\{/, 'one decision for every rescan');
+  assert.doesNotMatch(start, /options\.refreshPass === true && !activeScanScope/, 'no second rule for the refresh pass');
+  assert.match(start, /const reloadsLocale = !\(backgroundRefresh && options && options\.refreshPass === true\);/, 'F5 and Settings still apply a new language');
+  assert.match(start, /if \(!backgroundRefresh\) \{\s*tileSignatures\.clear\(\);[\s\S]*?\$\('#game-list ul'\)\.empty\(\);[\s\S]*?selectedGames = new Set\(\);[\s\S]*?libraryArtwork = createViewportWork\(\);/, 'only a scan that does not keep resets them');
+  assert.match(app, /let revalidating = backgroundRefresh;/);
+  assert.match(app, /^const libraryTileSignatures = new Map\(\);$/m, 'signatures outlive one scan, so unchanged kept tiles stay');
+  const apply = app.slice(app.indexOf('const applyScannedList = '), app.indexOf('const settled = listLoadPromise'));
+  assert.match(apply, /selectedGames = new Set\(\[\.\.\.selectedGames\]\.filter\(\(appid\) => gameElements\.has\(appid\)\)\);/, 'a removed game leaves the selection');
+  const revalidate = app.slice(app.indexOf('const revalidateLibrary = async () => {'), app.indexOf('const applyScannedList = '));
+  assert.match(revalidate, /if \(!rescan\) reopenKeptGamePage\(\);/, 'an open game page is repainted from the scan data');
+  assert.match(app, /if \(!revalidating\) reopenKeptGamePage\(\);/);
 });
 
 test('the scan result removes what it no longer lists and reindexes the rest, updates stay in place', () => {
@@ -59,7 +88,7 @@ test('the stored library is handed to the page before the scan starts, and the s
   const revalidate = app.slice(app.indexOf('const revalidateLibrary = async () => {'), app.indexOf('const applyScannedList = '));
   assert.match(revalidate, /scanHost\.makeList\([\s\S]*?\(game\) => renderGame\(game\)/, 'games stream into the tiles on screen');
   assert.doesNotMatch(revalidate, /setLibraryBusyCursor\(true\)|showLoadingIndicator\(\)|addSkeletonTiles/, 'nothing blocking while it runs');
-  assert.match(revalidate, /return releaseScanGuard\(\);/);
+  assert.match(revalidate, /const rescan = releaseScanGuard\(\);[\s\S]*?return rescan;/);
   // A reused or revalidated library is never rewritten by the first stage; the background scan writes its own.
   assert.match(app, /if \(!activeScanScope && !reuseLibrary && !revalidating\) \{/);
   const apply = app.slice(app.indexOf('const applyScannedList = '), app.indexOf('const settled = listLoadPromise'));

@@ -28,12 +28,12 @@ test('a library refresh keeps the open game page and paints it again when the sc
   const refresh = read('ui/refresh.js');
   const renderer = read('app.js');
   assert.match(refresh, /window\.keepGamePageOpen\(open\)/);
-  // The last step of the load chain, which a background scan (#269) only follows.
-  assert.match(renderer, /reopenKeptGamePage\(\);\s*\}\);[\s\S]{0,6000}?self\.listLoadPromise = settled;/);
+  // The last step of the load chain; behind a background scan (#269), the end of that scan.
+  assert.match(renderer, /if \(!revalidating\) reopenKeptGamePage\(\);\s*\}\);[\s\S]{0,6000}?if \(!rescan\) reopenKeptGamePage\(\);[\s\S]{0,3000}?self\.listLoadPromise = settled;/);
 });
 
 test('a library refresh keeps the typed library search and filters the new tiles by it', () => {
   const renderer = read('app.js');
   assert.doesNotMatch(renderer, /\$\('#search-bar input\[type=search\]'\)\.val\(''\)/, 'a load no longer empties the search');
-  assert.match(renderer, /\$\('#search-bar input\[type=search\]'\)\.trigger\('keyup'\);\s*reopenKeptGamePage\(\);/);
+  assert.match(renderer, /\$\('#search-bar input\[type=search\]'\)\.trigger\('keyup'\);\s*(\/\/[^\n]*\s*)?if \(!revalidating\) reopenKeptGamePage\(\);/);
 });

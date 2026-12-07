@@ -25,12 +25,8 @@ function resetUI() {
   }
   $('#settings').hide();
   $('#game-config').hide();
-  $('#game-list ul').empty();
+  // The library stays on screen and usable: the scan is merged into it (#269, app.onStart).
   $('title-bar')[0].inSettings = false;
-  $('#user-info').css('opacity', 0).css('pointer-events', 'none').prop('inert', true);
-  $('#sort-box').css('opacity', 0).css('pointer-events', 'none').prop('inert', true);
-  $('#search-bar').css('opacity', 0).css('pointer-events', 'none').prop('inert', true);
-  $('#game-list .isEmpty').hide();
   let elem = $('#settingNav li').first();
   $('#settingNav li').removeClass('active');
   elem.addClass('active');
