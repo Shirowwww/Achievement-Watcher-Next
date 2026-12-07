@@ -16,6 +16,28 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ## Unreleased
 
+### Improved
+
+- **Nightly copies move to a newer stable release.** On the Nightly update channel, a stable version
+  published after the last nightly is now offered too, whichever is higher, and the nightlies built
+  on top of it follow. A nightly tag left without its release no longer makes every update check
+  fail.
+
+### Fixed
+
+- **What's new shows the nightly part right after a stable release.** With nothing in the changelog's
+  Unreleased section yet, Settings > What's new used to drop the whole nightly part and show a blank
+  page. It now says there are no nightly changes yet, and no longer lists nightlies of a version that
+  is already stable.
+- **Uncharted ports with a folder per game show up again (#266).** When the Nathan Drake Collection
+  launcher (SuperMedo's port and Mevlock's fork) points each game at its own folder, or keeps its
+  settings beside the port, the three games are now listed with their trophies and unlock dates, and
+  new trophies are notified. zorde23's port of the collection is recognised too.
+- **Y opens the achievements in the Selene Fullscreen theme (Playnite extension 1.3.5).** Once Selene
+  was converted to AW Next, its "Y Achievements" prompt showed on a game's page but the button did
+  nothing, because Selene's add-on opens its list only from Playnite Achievements. Y now opens the AW
+  Next achievements window there.
+
 ## 3.13.0 - 2026-12-06
 
 ### Added
