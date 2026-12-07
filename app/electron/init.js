@@ -8760,11 +8760,13 @@ try {
       debug.log(`[perf][boot] ${bootTimeline()}`);
       // Cap the per-appid icon cache off the startup critical path (LRU by access time, ~1 GiB
       // default; no-op when under cap).
-      setTimeout(() => {
+      setTimeout(async () => {
         try {
           const { pruneIconCache } = require(path.join(__dirname, '../util/iconCache.js'));
-          const r = pruneIconCache(dataLayout.iconCacheRoot(userData));
-          if (r.count > 0)
+          // A game started meanwhile keeps the disk: the cap waits for the next start.
+          const r = isGameRunning() ? { stopped: true } : await pruneIconCache(dataLayout.iconCacheRoot(userData), undefined, { shouldStop: isGameRunning });
+          if (r.stopped) debug.log('[iconCache] prune skipped: a game is running');
+          else if (r.count > 0)
             debug.log(`[iconCache] pruned ${r.count} folder(s), freed ${(r.freed / 1048576).toFixed(0)}MB (was ${(r.before / 1048576).toFixed(0)}MB)`);
         } catch (err) {
           debug.log('[iconCache] prune skipped: ' + (err.message || err));
