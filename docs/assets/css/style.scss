@@ -1185,6 +1185,20 @@ body.aw-guide {
   max-width: 64ch;
 }
 
+/* Screenshots line up with the text's left edge: centred under a narrower text, they look adrift. */
+.markdown-body > div[align="center"]:has(picture, img:not([src*="shields.io"])) {
+  text-align: left;
+}
+
+/* The caption sits right under its screenshot: the line break written for GitHub only adds a gap. */
+.markdown-body > div[align="center"] p:has(> sub) {
+  margin-top: 6px;
+}
+
+.markdown-body > div[align="center"] p:has(> sub) > br:first-child {
+  display: none;
+}
+
 .aw-foot {
   display: flex;
   flex-wrap: wrap;
