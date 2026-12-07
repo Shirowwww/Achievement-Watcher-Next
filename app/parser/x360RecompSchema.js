@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { fillMissingIcons, nodeFetch, marketplaceArtUrl, fetchImage } = require(path.join(__dirname, '..', 'util', 'xboxLiveIcons.js'));
+const cacheFreshness = require(path.join(__dirname, '..', 'util', 'cacheFreshness.js'));
 const xex = require(path.join(__dirname, 'xex.js'));
 const spaReader = require(path.join(__dirname, 'xllnSpa.js'));
 const reblueBonus = require(path.join(__dirname, 'reblueBonus.js'));
@@ -92,7 +93,7 @@ const isNotFound = (err) => Boolean(err && err.status === 404);
 // The title's list from dbox.tools, cached; a stale copy still answers when the site does not.
 async function loadSchema(titleId, fetchImpl = nodeFetch) {
   const cached = readSchemaCache(titleId);
-  if (cached && Date.now() - Number(cached.fetchedAt || 0) < SCHEMA_TTL_MS) return cached;
+  if (cached && cacheFreshness.isFresh(Date.now() - Number(cached.fetchedAt || 0), SCHEMA_TTL_MS)) return cached;
   try {
     const achievements = await fetchJson(`${DBOX_API}/achievements/v1/${titleId}`, fetchImpl);
     if (!Array.isArray(achievements) || achievements.length === 0) throw new Error(`dbox.tools lists no achievements for ${titleId}`);
@@ -404,7 +405,7 @@ function titleSearchNames(folder) {
 // The cached answer for a JSON list of `count` achievements: a title id, null, or undefined when not asked yet.
 function readIdentity(key, count) {
   const cached = readJsonOrNull(state.identityCacheFile(key));
-  if (cached && cached.count === count && (cached.titleId || Date.now() - cached.checkedAt < IDENTIFY_TTL_MS)) return cached.titleId || null;
+  if (cached && cached.count === count && (cached.titleId || cacheFreshness.isFresh(Date.now() - cached.checkedAt, IDENTIFY_TTL_MS))) return cached.titleId || null;
   return undefined;
 }
 

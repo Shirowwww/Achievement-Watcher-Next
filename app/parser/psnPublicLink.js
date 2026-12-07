@@ -9,6 +9,7 @@
 const path = require('path');
 const lib = require('./psnLibrary.js');
 const links = require('./psnTrophyLink.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 const { SITE } = require('../util/links.js');
 
 const INDEX_URL = `${SITE}/data/psn-index.json`;
@@ -38,7 +39,7 @@ const validNames = (value) => Boolean(value) && typeof value === 'object' && !Ar
 async function loadIndex(ctx, now = Date.now()) {
   const cached = lib.readJson(indexFile());
   const usable = cached && cached.version === INDEX_VERSION && validNames(cached.names);
-  if (usable && now - Number(cached.fetchedAt || 0) < INDEX_MAX_AGE_MS) return cached.names;
+  if (usable && cacheFreshness.isFresh(now - Number(cached.fetchedAt || 0), INDEX_MAX_AGE_MS)) return cached.names;
   try {
     const res = await ctx.fetchImpl(INDEX_URL, { signal: AbortSignal.timeout(INDEX_TIMEOUT_MS) });
     const body = res && res.ok ? await res.json() : null;
@@ -157,7 +158,7 @@ async function exophasePlatinumRate(link, name, { exophase = require('./exophase
   const rates = validNames(stored) ? stored : {};
   const known = validNames(rates[listId]) ? rates[listId] : null;
   const age = known ? now - Number(known.at) : Infinity;
-  if (known && age >= 0 && age < (known.percent == null ? EXOPHASE_MISS_MAX_AGE_MS : EXOPHASE_RATE_MAX_AGE_MS)) return known.percent ?? null;
+  if (known && age >= 0 && cacheFreshness.isFresh(age, known.percent == null ? EXOPHASE_MISS_MAX_AGE_MS : EXOPHASE_RATE_MAX_AGE_MS)) return known.percent ?? null;
 
   const console_ = link.service === 'trophy2' ? 'ps5' : 'ps4';
   const state = {};

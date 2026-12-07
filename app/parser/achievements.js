@@ -9,6 +9,7 @@ const appPath = __dirname;
 const { buildAchievementSchemaIndex, findAchievementInSchema } = require('./achievementSchemaIndex.js');
 const { ipcInvoke, ipcSend } = require('../util/ipcInvoke.js');
 const { mapLimit } = require('../util/onboardingDetect.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 const gog = require(path.join(appPath, 'gog.js'));
 const gogOfficial = require(path.join(appPath, 'gogOfficial.js'));
 const gogUniverseLan = require(path.join(appPath, 'gogUniverseLan.js'));
@@ -5689,7 +5690,7 @@ module.exports.reloadGames = async (option, records, onGame = () => {}) => {
   if (list.length === 0) return games;
   const lookup = buildDiscoveryLookup(list);
   // Same bounded pool as makeList: each game streams out as it resolves, the list keeps record order.
-  await inScan(() =>
+  await inScanMode(option, () =>
     gameIndex.withBatch(async () => {
       const loaded = await mapLimit(list, GAME_LOAD_CONCURRENCY, async (record) => {
         const game = await loadListedGame(option, record, list, lookup);
@@ -5702,7 +5703,12 @@ module.exports.reloadGames = async (option, records, onGame = () => {}) => {
   return games;
 };
 
-module.exports.makeList = (option, callbackProgress, onGame) => inScan(() => makeListInScan(option, callbackProgress, onGame));
+// A scan that serves cached data first (fastStart: a window opening, a new install) keeps expired
+// network caches as they are; the refresh pass's scan and an explicit recheck renew them.
+const inScanMode = (option, fn) =>
+  cacheFreshness.run(!!(option && option.fastStart === true && option.forceAchievementRecheck !== true), () => inScan(fn));
+
+module.exports.makeList = (option, callbackProgress, onGame) => inScanMode(option, () => makeListInScan(option, callbackProgress, onGame));
 
 const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
   try {

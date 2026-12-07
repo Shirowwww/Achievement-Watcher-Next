@@ -10,6 +10,7 @@ const path = require('path');
 const lib = require('./psnLibrary.js');
 const catalog = require('./psnCatalog.js');
 const read = require('./psnTrophyLinkRead.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 // A grade never changes once found; a game with no PlayStation release is looked at again later.
 const LINK_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -35,7 +36,7 @@ const readLink = (appid) => read.readLink(appid, lib.cacheRoot());
 function isFresh(appid, locale) {
   const link = readRawLink(appid);
   if (!link || link.locale !== locale || link.version !== LINK_VERSION) return false;
-  return Date.now() - Number(link.checkedAt || 0) < (link.listId ? LINK_MAX_AGE_MS : MISS_MAX_AGE_MS);
+  return cacheFreshness.isFresh(Date.now() - Number(link.checkedAt || 0), link.listId ? LINK_MAX_AGE_MS : MISS_MAX_AGE_MS);
 }
 
 // The newest console first: its list is the one the PC release usually copies.

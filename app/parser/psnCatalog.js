@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const lib = require('./psnLibrary.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 // Public profiles with the most trophy lists; one going private only shrinks the catalog.
 // Measured 2026-10-29 against the catalog of the first three: the last three add about 1,900 lists,
@@ -31,7 +32,7 @@ const STORE_PAUSE_MS = 1000;
 const accountsFile = () => path.join(lib.cacheRoot(), 'public-accounts.json');
 const catalogFile = () => path.join(lib.cacheRoot(), 'catalog.json');
 
-const fresh = (stamp, maxAge) => Date.now() - Number(stamp || 0) < maxAge;
+const fresh = (stamp, maxAge) => Number(stamp) > 0 && cacheFreshness.isFresh(Date.now() - Number(stamp), maxAge);
 
 const { unlessAccessError, apiError } = lib;
 

@@ -33,6 +33,7 @@ const { ipcInvoke, ipcAvailable } = require(path.join(appPath, 'util/ipcInvoke.j
 const steamLanguages = require(path.join(appPath, 'locale/steam.json'));
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 const { realAccountIds } = require('../util/steamUserOptions.js');
 const { iconCacheDir } = require('../util/dataLayout.js');
 const emuSave = require(path.join(appPath, 'parser/emuSave.js'));
@@ -656,8 +657,9 @@ function loadNegativeCache() {
   try {
     const file = negativeCacheFile();
     if (file && fs.existsSync(file)) {
+      // Expired misses are kept too: an automatic scan still honours them, the refresh pass retries.
       for (const [key, at] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')) || {})) {
-        if (Date.now() - Number(at) < NEGATIVE_CACHE_TTL_MS) _negativeCache.set(key, Number(at));
+        if (Number.isFinite(Number(at))) _negativeCache.set(key, Number(at));
       }
     }
   } catch {
@@ -667,17 +669,15 @@ function loadNegativeCache() {
 }
 
 function isKnownUnresolved(appID) {
-  return loadNegativeCache().has(String(appID));
+  const at = loadNegativeCache().get(String(appID));
+  return Number.isFinite(at) && cacheFreshness.isFresh(Date.now() - at, NEGATIVE_CACHE_TTL_MS);
 }
 
 // Read-only query for callers outside this module: when was this appid FIRST confirmed to have no
 // Steam data, or null if it isn't a known miss. Stable across scans (rememberUnresolved only stamps
 // once), unlike Date.now() at read time - the provisional-game builder needs that stability to know
 // how long a confirmed miss has been standing rather than how long ago it was last re-checked.
-module.exports.unresolvedSince = (appID) => {
-  const at = loadNegativeCache().get(String(appID));
-  return Number.isFinite(at) ? at : null;
-};
+module.exports.unresolvedSince = (appID) => (isKnownUnresolved(appID) ? loadNegativeCache().get(String(appID)) : null);
 
 function rememberUnresolved(appID) {
   const cache = loadNegativeCache();
@@ -771,8 +771,9 @@ module.exports.getGameData = async (cfg) => {
     const staleEmpty = (cfg.forceRecheck || !cfg.disableAutoRefresh) && module.exports.isStaleEmptySchema(result) ? result : undefined;
     // Only an explicit recheck waits for the answer; a scan keeps the cached list and the background
     // re-check does everything else this call would (one writer per record).
+    // A scan that keeps expired copies leaves the re-check to the refresh pass's own scan.
     if (staleEmpty && !cfg.forceRecheck && !cfg.emptyRecheckNow) {
-      recheckEmptySchemaInBackground(cfg);
+      if (!cacheFreshness.keepsExpired()) recheckEmptySchemaInBackground(cfg);
       return result;
     }
     if (staleEmpty) result = undefined;
@@ -838,6 +839,8 @@ module.exports.getGameData = async (cfg) => {
         throw `Error trying to load steam data for ${cfg.appID}`;
       }
       needSaving = true;
+      // Expired misses stay on file until a lookup answers (see loadNegativeCache).
+      if (loadNegativeCache().has(String(cfg.appID))) module.exports.forgetUnresolved(cfg.appID);
       // A first answer of "none" is a verdict too: unstamped, the very next scan asked again.
       if (!staleEmpty && result.name && Array.isArray(result.achievement?.list) && result.achievement.list.length === 0 && !result.schemaUnanswered) {
         stampEmptyVerdict(result);
@@ -1031,7 +1034,7 @@ async function readAccountUnlocks(cfg, cacheFile, cachedAt) {
   const account = cfg && cfg.account;
   if (!account || !account.steamid) return null;
   const poisoned = isPoisonedAccountCache(cacheFile, cachedAt);
-  if (cachedAt > 0 && Date.now() - cachedAt < ACCOUNT_UNLOCKS_TTL_MS && !poisoned) return null;
+  if (cachedAt > 0 && cacheFreshness.isFresh(Date.now() - cachedAt, ACCOUNT_UNLOCKS_TTL_MS) && !poisoned) return null;
   if (accountUnlocksCircuit.unavailable()) return null;
 
   let unlocks;

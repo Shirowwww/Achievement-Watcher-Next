@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const gamesInfosDatas = require('../util/gamesInfosDatas.js');
 const { toolCacheDir } = require('../util/toolCaches.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 function numericStatValue(entry) {
   if (entry == null) return null;
@@ -424,7 +425,7 @@ async function officialProgressCount(appid, { cacheDir, fetchImpl = globalThis.f
   if (!/^[0-9]+$/.test(String(appid || ''))) return null;
   const file = cacheDir ? path.join(cacheDir, 'steam_cache', 'progress', `${appid}.official.json`) : null;
   try {
-    if (file && Date.now() - fs.statSync(file).mtimeMs < OFFICIAL_PROGRESS_TTL_MS) {
+    if (file && cacheFreshness.isFresh(Date.now() - fs.statSync(file).mtimeMs, OFFICIAL_PROGRESS_TTL_MS)) {
       const cached = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (Number.isInteger(cached.count)) return cached.count;
     }
@@ -458,7 +459,7 @@ async function attachOfficialCounters(game, appid, { cacheDir, fetchImpl = globa
   const file = cacheDir ? path.join(cacheDir, 'steam_cache', 'progress', `${appid}.counters.json`) : null;
   let counters = null;
   try {
-    if (file && Date.now() - fs.statSync(file).mtimeMs < OFFICIAL_PROGRESS_TTL_MS) counters = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (file && cacheFreshness.isFresh(Date.now() - fs.statSync(file).mtimeMs, OFFICIAL_PROGRESS_TTL_MS)) counters = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
     /* not cached yet */
   }

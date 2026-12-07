@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const cacheFreshness = require('./cacheFreshness.js');
 
 const BASE_URL = 'https://raw.githubusercontent.com/Nemirtingas/games-infos-datas/main';
 // Same as steam.js's negative cache.
@@ -33,7 +34,7 @@ async function defaultGetJson(url) {
 async function readJson(relPath, { cacheDir, getJson = defaultGetJson } = {}) {
   const miss = cacheDir ? path.join(cacheDir, 'steam_cache', 'games-infos-datas', ...relPath.split('/')) + '.miss' : null;
   try {
-    if (miss && Date.now() - fs.statSync(miss).mtimeMs < TTL_MS) return null;
+    if (miss && cacheFreshness.isFresh(Date.now() - fs.statSync(miss).mtimeMs, TTL_MS)) return null;
   } catch {
     /* never missed */
   }

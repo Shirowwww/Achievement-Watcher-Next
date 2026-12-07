@@ -3,6 +3,7 @@
 const path = require('path');
 const steamSchemaFetch = require('../util/steamSchemaFetch.js');
 const steamProto = require('../util/steamProto.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 // The pure half of this module touches neither network nor disk, so it is tested by feeding it sets
 // and checking the decision, the same way addLocallyKnownSteamApps is.
@@ -152,7 +153,7 @@ async function loadLibrary({ cacheFile, steamid = '', fetchLibrary, log = () => 
   try {
     const cached = JSON.parse(await fsp.readFile(cacheFile, 'utf8'));
     const sameAccount = !account || String(cached.steamid || '') === account;
-    if (sameAccount && Number(cached.version) === LIBRARY_CACHE_VERSION && Number(cached.savedAt) + ttlMs > now && Array.isArray(cached.owned)) {
+    if (sameAccount && Number(cached.version) === LIBRARY_CACHE_VERSION && cacheFreshness.isFresh(now - Number(cached.savedAt), ttlMs) && Array.isArray(cached.owned)) {
       return libraryFromPlain(cached);
     }
   } catch {

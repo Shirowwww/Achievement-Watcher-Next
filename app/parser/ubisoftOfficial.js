@@ -31,6 +31,7 @@ const { createNetworkCircuit, isSteamTransportFailure } = require('../util/netwo
 const ubisoftRegistry = require('../util/ubisoftRegistry.js');
 const { ubisoftIconDir } = require('../util/dataLayout.js');
 const { ipcInvoke } = require('../util/ipcInvoke.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 // The self-heal loop awaits one 30s download per broken game. Offline that is 30s each, in a row,
 // so an unreachable CDN is proved once and the rest of the pass skips it.
@@ -792,7 +793,7 @@ module.exports.scan = (options = {}) => {
 */
 function addAccountGames(byProduct, options = {}) {
   if (options.account === false || !cacheRoot) return;
-  ipcInvoke('ubisoft:account-refresh');
+  ipcInvoke('ubisoft:account-refresh', { keepExpired: cacheFreshness.keepsExpired() });
   const library = ubisoftAccount.readLibrary(cacheRoot);
   if (!library) return;
   const archiveOptions = options.achievementsRoot ? { achievementsRoot: options.achievementsRoot } : {};

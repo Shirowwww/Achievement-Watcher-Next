@@ -11,6 +11,7 @@ const request = lazyRequire('request-zero');
 const { createNetworkCircuit, isSteamTransportFailure } = require('../util/networkCircuit.js');
 const { appHosts } = require('../util/appHosts.js');
 const { hostPath } = require('../util/winHosts.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 // Box art costs two sequential 15s lookups per game. Offline that is 30s each, for a library's
 // worth of games, so an unreachable api.gog.com is asked once and then left alone.
@@ -317,7 +318,7 @@ function absoluteUrl(u) {
 async function resolveGogImages(productId) {
   const cacheFile = path.join(cacheRoot || '', 'steam_cache', 'gogOfficial', `${productId}.json`);
   try {
-    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < IMAGES_CACHE_TTL_MS) {
+    if (fs.existsSync(cacheFile) && cacheFreshness.isFresh(Date.now() - fs.statSync(cacheFile).mtimeMs, IMAGES_CACHE_TTL_MS)) {
       const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
       if (cached.layout === IMAGES_CACHE_LAYOUT) return cached;
     }

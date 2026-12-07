@@ -10,6 +10,7 @@ const { appHosts } = require('../util/appHosts.js');
 const { hostPath } = require('../util/winHosts.js');
 const epicIdentity = require('../util/epicIdentity.js');
 const remedyAchievements = require('../util/remedyAchievements.js');
+const cacheFreshness = require('../util/cacheFreshness.js');
 
 // Every Epic call goes through epicFetchJson, so one breaker there covers the whole source: offline,
 // a 15s timeout per schema and per player refresh otherwise repeats for every owned game.
@@ -391,7 +392,7 @@ async function resolveSchema(sandboxId, lang) {
 async function resolveSchemaUncached(sandboxId, locale) {
   const cacheFile = schemaCacheFile(sandboxId, locale);
   try {
-    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < SCHEMA_CACHE_TTL_MS) {
+    if (fs.existsSync(cacheFile) && cacheFreshness.isFresh(Date.now() - fs.statSync(cacheFile).mtimeMs, SCHEMA_CACHE_TTL_MS)) {
       const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
       // A cached "this sandbox has no achievements" answers as null, exactly like the live path, so
       // callers never have to handle an empty schema object and a null differently.
@@ -690,7 +691,7 @@ async function listOwnedGames() {
   } catch {
     /* absent or corrupt - refresh below */
   }
-  const fresh = cached && Date.now() - Number(cached.fetchedAt || 0) < OWNED_CACHE_TTL_MS;
+  const fresh = cached && cacheFreshness.isFresh(Date.now() - Number(cached.fetchedAt || 0), OWNED_CACHE_TTL_MS);
   if (fresh && Array.isArray(cached.games)) return cached.games;
   try {
     return await refreshOwnedLibrary();
@@ -964,7 +965,7 @@ module.exports.getAchievements = async (appid, { forceRecheck = false, lang = 'e
         scan after a night away used to spend forty-five seconds asking about a hundred games one at
         a time. What comes back lands in the cache for the next scan, seconds later.
       */
-      if (known.age >= PLAYER_CACHE_TTL_MS) refreshPlayerStateInBackground(appid, { lang });
+      if (!cacheFreshness.isFresh(known.age, PLAYER_CACHE_TTL_MS)) refreshPlayerStateInBackground(appid, { lang });
       return known.value;
     }
   }
