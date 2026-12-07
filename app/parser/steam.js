@@ -580,10 +580,20 @@ function emptyRecheckInterval(cached, now) {
   return tier ? tier.every : EMPTY_RECHECK_OLD_MS;
 }
 
+// A re-check that got no answer waits 1h, then twice as long after each new failure, up to a day.
+const EMPTY_RECHECK_FAILED_BASE_MS = HOUR_MS;
+
+function failedRecheckBackoff(cached) {
+  const failures = Math.max(1, Math.min(10, Number(cached.emptyRecheckFailures) || 1));
+  return Math.min(DAY_MS, EMPTY_RECHECK_FAILED_BASE_MS * 2 ** (failures - 1));
+}
+
 module.exports.isStaleEmptySchema = (cached, now = Date.now()) => {
   if (!cached || !cached.name) return false;
   const list = cached.achievement && cached.achievement.list;
   if (!Array.isArray(list) || list.length > 0) return false;
+  const failedAt = Number(cached.emptyRecheckFailedAt);
+  if (Number.isFinite(failedAt) && failedAt > 0 && failedAt <= now && now - failedAt < failedRecheckBackoff(cached)) return false;
   const at = Number(cached.emptyCheckedAt);
   return !(Number.isFinite(at) && at > 0 && at <= now && now - at < emptyRecheckInterval(cached, now));
 };
@@ -592,7 +602,45 @@ module.exports.isStaleEmptySchema = (cached, now = Date.now()) => {
 function stampEmptyVerdict(record, now = Date.now()) {
   record.emptyCheckedAt = now;
   if (!(Number(record.emptySince) > 0)) record.emptySince = now;
+  delete record.emptyRecheckFailedAt;
+  delete record.emptyRecheckFailures;
 }
+
+// A re-check that came back with nothing is no verdict, but asking again at every scan is what
+// cost a few seconds per such game on every scan (#269): it backs off instead.
+function stampFailedEmptyRecheck(filePath, record, now = Date.now()) {
+  if (!record || !record.name) return;
+  record.emptyRecheckFailedAt = now;
+  record.emptyRecheckFailures = Math.min(10, (Number(record.emptyRecheckFailures) || 0) + 1);
+  try {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    writeFileAtomicSync(filePath, JSON.stringify(record, null, 2));
+  } catch (err) {
+    debug.log(`[${record.appid}] could not note the failed re-check: ${err.message || err}`);
+  }
+}
+
+/*
+  An empty list already cached is shown as it is and checked again off the scan's path: the
+  re-check asks Steam, the community page and SteamHunters, seconds per game, and a game with no
+  achievements is asked again every few hours for a week (#269). The cache it writes is what the
+  next scan and the Watchdog read. One re-check per game and language at a time.
+*/
+const emptyRechecksInFlight = new Map();
+
+function recheckEmptySchemaInBackground(cfg) {
+  const key = `${cfg.lang}\0${cfg.appID}`;
+  if (emptyRechecksInFlight.has(key)) return;
+  const job = Promise.resolve()
+    .then(() => module.exports.getGameData({ ...cfg, emptyRecheckNow: true }))
+    .catch((err) => debug.log(`[${cfg.appID}] background re-check of an empty list failed: ${err.message || err}`))
+    .finally(() => emptyRechecksInFlight.delete(key));
+  emptyRechecksInFlight.set(key, job);
+}
+
+// For the scan host: background re-checks still writing the cache.
+module.exports.backgroundRechecksPending = () => emptyRechecksInFlight.size > 0;
+module.exports._waitForBackgroundRechecks = () => Promise.all(emptyRechecksInFlight.values());
 
 // Cache definitive Steam misses briefly; never cache a network outage.
 const NEGATIVE_CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000;
@@ -721,6 +769,12 @@ module.exports.getGameData = async (cfg) => {
     // keep the record so a failed re-check can hand it back untouched. Skipped when the user
     // disabled auto-refresh, unless this is an explicit forced recheck.
     const staleEmpty = (cfg.forceRecheck || !cfg.disableAutoRefresh) && module.exports.isStaleEmptySchema(result) ? result : undefined;
+    // Only an explicit recheck waits for the answer; a scan keeps the cached list and the background
+    // re-check does everything else this call would (one writer per record).
+    if (staleEmpty && !cfg.forceRecheck && !cfg.emptyRecheckNow) {
+      recheckEmptySchemaInBackground(cfg);
+      return result;
+    }
     if (staleEmpty) result = undefined;
     if ((!result || !result.name) && isKnownUnresolved(cfg.appID)) {
       debug.log(`[${cfg.appID}] skipped: known to have no Steam data (cached miss)`);
@@ -738,6 +792,7 @@ module.exports.getGameData = async (cfg) => {
         // re-checked game at once. With nothing cached, the original error path is untouched.
         if (!staleEmpty) throw err;
         debug.log(`[${cfg.appID}] empty-schema re-check could not run, keeping the cached entry: ${err.code || err}`);
+        stampFailedEmptyRecheck(filePath, staleEmpty);
         return staleEmpty;
       }
       if (result && result.networkError === true && !staleEmpty) return null;
@@ -751,8 +806,9 @@ module.exports.getGameData = async (cfg) => {
 
       if ((!result || !result.name) && staleEmpty) {
         // The re-check came back empty-handed (offline, rate-limited, store 404). Hand back the
-        // record we already had and leave it unstamped: nothing was verified, so the next scan
-        // is free to try again. Dropping it here would empty the list on every offline scan.
+        // record we already had, unverified, and try again after a backoff. Dropping it here would
+        // empty the list on every offline scan.
+        stampFailedEmptyRecheck(filePath, staleEmpty);
         return staleEmpty;
       }
       /*
@@ -782,8 +838,16 @@ module.exports.getGameData = async (cfg) => {
         throw `Error trying to load steam data for ${cfg.appID}`;
       }
       needSaving = true;
+      // A first answer of "none" is a verdict too: unstamped, the very next scan asked again.
+      if (!staleEmpty && result.name && Array.isArray(result.achievement?.list) && result.achievement.list.length === 0 && !result.schemaUnanswered) {
+        stampEmptyVerdict(result);
+      }
     }
 
+    if (staleEmpty && result && result.schemaUnanswered === true) {
+      stampFailedEmptyRecheck(filePath, staleEmpty);
+      return staleEmpty;
+    }
     if (staleEmpty && Array.isArray(result?.achievement?.list) && result.achievement.list.length === 0) {
       // Verified: this game really has no achievements. Keep the entry we already had - its
       // artwork may have been resolved over several runs - and stamp the check onto it.
@@ -849,7 +913,7 @@ module.exports.getGameData = async (cfg) => {
         // networkError and metadataUnanswered describe THIS lookup, not the game. A name recovered
         // from another source can make a record with either flag worth keeping, and writing them
         // would carry a transient outage into the cache for as long as the schema lives.
-        const { networkError: _networkError, metadataUnanswered: _metadataUnanswered, ...record } = result;
+        const { networkError: _networkError, metadataUnanswered: _metadataUnanswered, schemaUnanswered: _schemaUnanswered, ...record } = result;
         writeFileAtomicSync(filePath, JSON.stringify(record, null, 2));
       } else {
         debug.log(`[${cfg.appID}] not caching a schema with no name - the next scan will retry the lookup`);
@@ -1479,6 +1543,10 @@ async function getSteamDataFromSRV(appID, lang) {
     // cache is about the name, so it needs to know whether anything answered about the product -
     // a rate-limited metadata call with a working schema call is still "no verdict on the title".
     ...(result.networkError === true ? { metadataUnanswered: true } : {}),
+    // The same for the list: an empty one is "none" only when the schema chain answered.
+    ...(!steamhunters || steamhunters.networkError === true || steamhunters.source === 'none' || !Array.isArray(steamhunters.achievements)
+      ? { schemaUnanswered: true }
+      : {}),
   };
 }
 

@@ -163,7 +163,7 @@ test('a transient outage flag never reaches the schema on disk', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'steam.js'), 'utf8');
   const write = source.slice(source.indexOf('if (needSaving) {'), source.indexOf('not caching a schema with no name'));
 
-  assert.match(write, /const \{ networkError: _networkError, metadataUnanswered: _metadataUnanswered, \.\.\.record \} = result;/);
+  assert.match(write, /const \{ networkError: _networkError, metadataUnanswered: _metadataUnanswered, schemaUnanswered: _schemaUnanswered, \.\.\.record \} = result;/);
   assert.match(write, /writeFileAtomicSync\(filePath, JSON\.stringify\(record, null, 2\)\)/);
   assert.doesNotMatch(write, /JSON\.stringify\(result/, 'the raw result must not be the thing written');
 });

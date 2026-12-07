@@ -26,6 +26,7 @@ Module._load = function patchedLoad(request, parent, isMain) {
         invoke: async (channel, arg) => {
           if (channel !== 'get-steam-data') return null;
           host.calls.push(arg.type);
+          if (host.hold) await host.hold;
           if (arg.type === 'common') return { name: 'Warhammer 40,000: Dawn of War IV', header: 'h', background: 'b', portrait: 'p', icon: 'i' };
           if (arg.type === 'steamhunters') return { achievements: host.achievements };
           return null;
@@ -110,9 +111,13 @@ test('release day: the stale empty schema is re-fetched and the 43 achievements 
   const { read } = setup({ emptyCheckedAt: Date.now() - 2 * DAY });
   host.achievements = achievementsOnRelease();
 
-  const game = await steam.getGameData({ appID: APPID, lang: 'english' });
+  // The scan is handed the cached entry at once and the re-check runs beside it (#269).
+  const shown = await steam.getGameData({ appID: APPID, lang: 'english' });
+  assert.equal(shown.achievement.list.length, 0);
+  await steam._waitForBackgroundRechecks();
 
-  assert.equal(game.achievement.list.length, 43);
+  const game = await steam.getGameData({ appID: APPID, lang: 'english' });
+  assert.equal(game.achievement.list.length, 43, 'the next scan shows what the re-check found');
   const onDisk = read();
   assert.equal(onDisk.achievement.list.length, 43);
   assert.equal(onDisk.achievement.total, 43);
@@ -126,6 +131,7 @@ test('still nothing on Steam: the verdict is kept, dated, and not asked again wi
 
   const first = await steam.getGameData({ appID: APPID, lang: 'english' });
   assert.equal(first.achievement.list.length, 0);
+  await steam._waitForBackgroundRechecks();
   const stamped = read();
   assert.ok(stamped.emptyCheckedAt > Date.now() - 60 * 1000);
   assert.ok(stamped.emptySince > 0, 'the verdict now knows how old it is');
@@ -133,6 +139,64 @@ test('still nothing on Steam: the verdict is kept, dated, and not asked again wi
   host.calls.length = 0;
   await steam.getGameData({ appID: APPID, lang: 'english' });
   assert.equal(host.calls.length, 0, 'a second scan right after must not touch the network');
+});
+
+test('a scan never waits for the re-check of an empty list: the cached entry comes back before Steam answers', async () => {
+  setup({ emptyCheckedAt: Date.now() - 2 * DAY });
+  host.achievements = [];
+  let answer;
+  const gate = new Promise((resolve) => (answer = resolve));
+  host.hold = gate;
+  try {
+    const started = Date.now();
+    const game = await steam.getGameData({ appID: APPID, lang: 'english' });
+    assert.equal(game.name, 'Warhammer 40,000: Dawn of War IV');
+    assert.ok(Date.now() - started < 1000, 'the scan got its entry without waiting for the lookup');
+    assert.equal(steam.backgroundRechecksPending(), true, 'the scan host must not stop while it writes');
+  } finally {
+    answer();
+    host.hold = null;
+  }
+  await steam._waitForBackgroundRechecks();
+  assert.equal(steam.backgroundRechecksPending(), false);
+});
+
+test('a re-check that gets no answer backs off instead of asking again at every scan', async () => {
+  const { read } = setup({ emptyCheckedAt: Date.now() - 2 * DAY, emptySince: Date.now() - 3 * DAY });
+  await offline(async () => {
+    await steam.getGameData({ appID: APPID, lang: 'english' });
+    await steam._waitForBackgroundRechecks();
+  });
+  const failed = read();
+  assert.ok(failed.emptyRecheckFailedAt > Date.now() - 60 * 1000);
+  assert.equal(failed.emptyRecheckFailures, 1);
+  assert.equal(steam.isStaleEmptySchema(failed), false, 'asked again only once the backoff is over');
+  assert.equal(steam.isStaleEmptySchema(failed, failed.emptyRecheckFailedAt + 2 * HOUR), true);
+  // Each new failure doubles the wait, never past a day.
+  const many = { ...failed, emptyRecheckFailures: 9 };
+  assert.equal(steam.isStaleEmptySchema(many, failed.emptyRecheckFailedAt + 23 * HOUR), false);
+  assert.equal(steam.isStaleEmptySchema(many, failed.emptyRecheckFailedAt + 25 * HOUR), true);
+
+  host.calls.length = 0;
+  await steam.getGameData({ appID: APPID, lang: 'english', fastStart: true });
+  await steam._waitForBackgroundRechecks();
+  assert.equal(host.calls.length, 0, 'the next scan inside the backoff asks nothing');
+});
+
+test('a first answer of "no achievements" is stamped, so the next scan does not ask again', async () => {
+  const temp = makeTempDir('aw-first-empty-');
+  fs.mkdirSync(path.join(temp, 'logs'), { recursive: true });
+  steam.initDebug({ isDev: false, userDataPath: temp });
+  host.achievements = [];
+  host.calls.length = 0;
+  const game = await steam.getGameData({ appID: APPID, lang: 'english', fastStart: true });
+  assert.equal(game.achievement.list.length, 0);
+  const onDisk = JSON.parse(fs.readFileSync(path.join(temp, 'steam_cache', 'schema', 'english', `${APPID}.db`), 'utf8'));
+  assert.ok(onDisk.emptyCheckedAt > 0 && onDisk.emptySince > 0);
+  host.calls.length = 0;
+  await steam.getGameData({ appID: APPID, lang: 'english', fastStart: true });
+  await steam._waitForBackgroundRechecks();
+  assert.equal(host.calls.length, 0);
 });
 
 test('a failed official request stamps no empty verdict and keeps a populated cache', async () => {

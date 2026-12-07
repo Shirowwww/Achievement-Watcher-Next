@@ -1056,7 +1056,11 @@ let _uplayLearningInFlight = 0;
 // True while work a scan started is still writing after makeList returned: the scan host is only
 // stopped for being idle once this is false, never in the middle of an emulator setup.
 module.exports.backgroundWorkPending = () =>
-  _emuFixInFlight.size > 0 || _steamDbLaunchInFlight.size > 0 || _uplayLearningInFlight > 0 || ubisoftOfficial.archiveFetchPending();
+  _emuFixInFlight.size > 0 ||
+  _steamDbLaunchInFlight.size > 0 ||
+  _uplayLearningInFlight > 0 ||
+  ubisoftOfficial.archiveFetchPending() ||
+  steam.backgroundRechecksPending();
 
 // A library entry for a game whose metadata lookup failed or timed out. Discovery found real
 // achievement data on disk; the Steam lookup only decorates it, so a failed lookup must never remove

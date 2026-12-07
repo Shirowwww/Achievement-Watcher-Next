@@ -108,14 +108,21 @@ test('an offline re-check keeps the game, even though the lookups throw', async 
   const record = emptyRecord();
   fs.writeFileSync(path.join(schemaDir, '1211630.db'), JSON.stringify(record));
 
-  const game = await offline(() => steam.getGameData({ appID: '1211630', lang: 'english' }));
+  // The re-check runs off the scan's path (#269): wait for it inside the outage too.
+  const game = await offline(async () => {
+    const loaded = await steam.getGameData({ appID: '1211630', lang: 'english' });
+    await steam._waitForBackgroundRechecks();
+    return loaded;
+  });
   assert.ok(game, 'an offline scan must not drop a game it has a cached record for');
   assert.equal(game.name, 'The Jackbox Party Pack 7');
   assert.equal(game.emptyCheckedAt, undefined, 'a failed lookup is not a verification');
 
   // The record on disk must be intact, and no appid may be blacklisted by an outage.
   const onDisk = JSON.parse(fs.readFileSync(path.join(schemaDir, '1211630.db'), 'utf8'));
-  assert.deepEqual(onDisk, record);
+  assert.equal(onDisk.name, record.name);
+  assert.deepEqual(onDisk.achievement, record.achievement);
+  assert.equal(onDisk.emptyCheckedAt, undefined, 'a failed lookup is not a verification');
   const negative = path.join(temp, 'steam_cache', 'unresolved.json');
   const blacklisted = fs.existsSync(negative) ? Object.keys(JSON.parse(fs.readFileSync(negative, 'utf8'))) : [];
   assert.deepEqual(blacklisted, [], 'an outage is not evidence that an appid does not exist');
