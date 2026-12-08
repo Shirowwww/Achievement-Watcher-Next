@@ -191,7 +191,9 @@ function knownReason(entry, unlock, announcedTime) {
   const earnedAt = Number(entry.earned_time) || 0;
   // The same unlock, written by an import that fetched it before this poll did.
   if (earnedAt && unlock.time && Math.abs(unlock.time - earnedAt) <= SAME_UNLOCK_SLACK_S) return '';
-  return 'earned earlier (a hardcore re-earn)';
+  // Earned again in the same mode means it was reset on the site: that is a new unlock.
+  if (unlock.hardcore === true && entry.hardcore !== true) return 'earned earlier (a hardcore re-earn)';
+  return '';
 }
 
 /*

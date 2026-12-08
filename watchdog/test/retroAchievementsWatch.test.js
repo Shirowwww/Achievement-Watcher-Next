@@ -175,7 +175,8 @@ test('an unlock already in the cache is not announced, a new one is, and only on
   ra.writeGame('1', GAME);
   const ctx = context();
 
-  await handleGame(ctx, { username: 'a', apiKey: 'x' }, '1', [unlock('9'), unlock('11', { hardcore: true })], 0);
+  // 9 is the softcore unlock of 2016 earned again in hardcore: known, so quiet.
+  await handleGame(ctx, { username: 'a', apiKey: 'x' }, '1', [unlock('9', { hardcore: true }), unlock('11', { hardcore: true })], 0);
   assert.deepEqual(
     ctx.sent.map((m) => m.achievementName),
     ['11']
@@ -346,6 +347,7 @@ function raDate(seconds) {
 
 function fakeRetroAchievements(clock) {
   const earned = new Map();
+  const hardcore = new Set();
   const answer = (payload) => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => payload });
   const routes = {
     'API_GetUserRecentAchievements.php': (params) => {
@@ -354,7 +356,7 @@ function fakeRetroAchievements(clock) {
         .filter(([, time]) => time >= since)
         .map(([id, time]) => {
           const row = SNAKES_ACHIEVEMENTS.find((entry) => entry.ID === id);
-          return { Date: raDate(time), HardcoreMode: 0, AchievementID: id, Title: row.Title, Description: '', BadgeName: String(id), Points: 5, GameTitle: 'Metal Gear Solid: The Twin Snakes', GameIcon: '/Images/088924.png', GameID: SNAKES_ID, ConsoleName: 'GameCube' };
+          return { Date: raDate(time), HardcoreMode: hardcore.has(id) ? 1 : 0, AchievementID: id, Title: row.Title, Description: '', BadgeName: String(id), Points: 5, GameTitle: 'Metal Gear Solid: The Twin Snakes', GameIcon: '/Images/088924.png', GameID: SNAKES_ID, ConsoleName: 'GameCube' };
         });
     },
     'API_GetGameInfoAndUserProgress.php': () => ({
@@ -373,7 +375,16 @@ function fakeRetroAchievements(clock) {
     },
   };
   return {
-    earn: (id) => earned.set(id, Math.floor(clock() / 1000)),
+    earn: (id, mode = {}) => {
+      earned.set(id, Math.floor(clock() / 1000));
+      if (mode.hardcore) hardcore.add(id);
+      else hardcore.delete(id);
+    },
+    // A reset on the site: the unlock is gone until it is earned again.
+    relock: (id) => {
+      earned.delete(id);
+      hardcore.delete(id);
+    },
     fetch: async (url) => {
       const target = new URL(String(url));
       const route = routes[target.pathname.split('/').pop()];
@@ -489,8 +500,22 @@ test('a hardcore re-earn of an unlock the library already had stays quiet', asyn
   await replaySnakes(t, async (env) => {
     env.launch();
     await env.wait(10 * 1000);
-    env.server.earn(100);
+    env.server.earn(100, { hardcore: true });
     await env.wait(30 * 1000);
     assert.deepEqual(env.toasts(), []);
+  });
+});
+
+test('an unlock reset on the site and earned again pops each time', async (t) => {
+  await replaySnakes(t, async (env) => {
+    env.launch();
+    for (let round = 0; round < 3; round += 1) {
+      await env.wait(10 * 1000);
+      env.server.relock(102);
+      await env.wait(10 * 1000);
+      env.server.earn(102);
+      await env.wait(10 * 1000);
+    }
+    assert.deepEqual(env.toasts(), ['ra-3535:102', 'ra-3535:102', 'ra-3535:102']);
   });
 });

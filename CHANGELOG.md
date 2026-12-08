@@ -49,6 +49,7 @@ renamed in 3.9.0 and the history is kept under one file.
   never popped up. It now pops up once, including one earned just before the game or emulator
   closes, and the Watchdog picks up where it left off after a restart instead of only looking three
   minutes back. This covers PC ports set as a RetroAchievements game's executable in Game Health.
+  An achievement reset on the site and earned again pops up again too.
 - **A recompiled port moved to another folder or drive is found again** (Bloodborne and every other
   PS3, PS4 and PS5 port): the game folder its launcher saved is looked up beside the new location,
   a port one level down in a game library is read, and a game whose chosen exe is a port becomes
