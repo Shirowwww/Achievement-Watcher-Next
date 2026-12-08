@@ -61,6 +61,10 @@ renamed in 3.9.0 and the history is kept under one file.
   2500 resources) often reaches the save a few minutes after it is earned, and missed the "% when you
   unlocked it" line under its rate. It now gets the line like any other unlock made while AW runs;
   RetroAchievements and Xbox PC unlocks get it as well (#273).
+- **Progress achievements of Steam games are notified again.** Steam writes its stats file only
+  every few minutes, so an achievement earned by a counter reached it too late to pop. An unlock AW
+  saw locked on its last read of the file, earned since, now pops even when written minutes later;
+  an old unlock found on the first read after AW starts still stays quiet (#273).
 - **Dead Space 2 (MarkerPatch) and Alice: Madness Returns (MadnessPatch) show every unlock the
   Watchdog announced.** The library kept the unlocks of its last scan when the patch's save changed
   while the window was closed, and a game page opened while the library was still refreshing kept

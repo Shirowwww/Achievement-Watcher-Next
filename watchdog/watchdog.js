@@ -153,6 +153,9 @@ gogMapping.setUserDataPath(userDataDir());
 epicMapping.setUserDataPath(userDataDir());
 const rarity = require(sharedAppModulePath('util/rarity.js'));
 const { keepUnlockRate, keepPayloadRate } = require('./util/unlockRateKeeper.js');
+const { createReadMemory, isObservedLateUnlock } = require('./util/lateUnlock.js');
+// Shared by every watched root: a save file's previous read, for unlocks it gets written late.
+const previousSaveReads = createReadMemory();
 const uplayR2 = require(sharedAppModulePath('parser/uplayR2Live.js'));
 const { immediateChildDirOf, deriveAppIdFromDir, nestedAppIds } = require('./util/appidFolder.js');
 const steamClientStats = require('./util/steamClientStats.js');
@@ -1379,6 +1382,14 @@ var app = {
               if ((await steam.recheckForUnknownUnlocks(steamListId, self.options.achievement.lang, game.achievement.list)) > 0)
                 schemaIndex = buildSchemaIndex(game.achievement.list, { includeCrc });
             }
+            // What this file held last time this Watchdog read it, for unlocks written late (#273).
+            const readKey = winHosts.pathKey(name);
+            const previousRead = previousSaveReads.previous(readKey);
+            previousSaveReads.remember(
+              readKey,
+              readAt.unix(),
+              achievements.filter((a) => !a.Achieved).map((a) => (findSchemaAchievement(schemaIndex, a) || {}).name).filter(Boolean)
+            );
             const seedNotifyNames = seedOnly ? seedPreviewNames(preUnlocked, schemaIndex, seedNotifyLimit) : new Set();
             if (seedOnly)
               debug.log(
@@ -1444,10 +1455,14 @@ var app = {
                     // unlock too old to toast is still one the open library has not counted.
                     reportUnlockToApp(game, ach.name, achievements[i].UnlockTime);
                     let elapsedTime = readAt.diff(moment.unix(achievements[i].UnlockTime), 'seconds');
+                    const inTime = elapsedTime >= 0 && elapsedTime <= self.options.notification_advanced.timeTreshold;
+                    const lateButSeen = !inTime && isObservedLateUnlock(previousRead, ach.name, achievements[i].UnlockTime, readAt.unix());
+                    if (lateButSeen) debug.log(`late unlock accepted (written ${elapsedTime}s after): ${ach.displayName}`);
                     const popsNow =
                       seedPreview ||
                       options.disableCheckTimestamp ||
-                      (elapsedTime >= 0 && elapsedTime <= self.options.notification_advanced.timeTreshold) ||
+                      inTime ||
+                      lateButSeen ||
                       (catchUp && unlockedSince(achievements[i].UnlockTime, catchUpSince));
                     // Same one-decimal rounding and rare cutoff as the achievement menu.
                     const { unlockRate, rarityPercent } = unlockRarity(rarityMap.get(ach.name), self.options);
