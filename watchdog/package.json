@@ -26,7 +26,7 @@
     "crc": "^4.3.2",
     "fast-glob": "^3.2.5",
     "humanize-duration": "^3.36.0",
-    "koffi": "3.4.0",
+    "koffi": "3.4.1",
     "moment": "^2.31.0",
     "node-html-parser": "^9.0.7",
     "node-watch": "^0.7.4",
@@ -39,6 +39,6 @@
     "xinput-ffi": "^4.0.2"
   },
   "overrides": {
-    "koffi": "3.4.0"
+    "koffi": "3.4.1"
   }
 }
