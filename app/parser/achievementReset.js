@@ -18,6 +18,8 @@ const x360Recomp = require(path.join(__dirname, 'x360Recomp.js'));
 const extras = require(path.join(__dirname, 'achievementSaveExtras.js'));
 const relockText = require(path.join(__dirname, '..', 'util', 'achievementRelockText.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
+const { SAVE_ROOTS, rowDir } = require(path.join(__dirname, 'emuSaveRoots.js'));
+const { appHosts } = require(path.join(__dirname, '..', 'util', 'appHosts.js'));
 
 // A save folder is a save folder, not a game install: a handful of levels and files is all it holds.
 // The bounds stop a mis-resolved path (a whole library root) from walking a disk.
@@ -138,26 +140,61 @@ function collectAll(resettable, readerFiles) {
   return files;
 }
 
+// Every emulator save root on every host, from the table the library and the Watchdog read.
+function knownSaveRoots() {
+  const roots = [];
+  try {
+    for (const host of appHosts()) {
+      let docs = null;
+      try {
+        docs = host.documents();
+      } catch {
+        docs = null;
+      }
+      for (const row of SAVE_ROOTS) {
+        const dir = rowDir(row, host, docs);
+        if (dir) roots.push(dir);
+      }
+    }
+  } catch {
+    /* no host list: the library check still applies */
+  }
+  return roots;
+}
+
+/*
+  What one game's reset may not reach (targets.foreignScope): every save root, and where each other
+  game of `library` reads its unlocks. A save root taken for one game's folder once cleared them all.
+*/
+function resetScope(game, library = []) {
+  const own = String((game && game.appid) ?? '');
+  const otherPaths = (Array.isArray(library) ? library : [])
+    .filter((other) => other && String(other.appid ?? '') !== own)
+    .flatMap((other) => extras.dataPathsOf(other).map((entry) => entry && entry.path))
+    .filter(Boolean);
+  return { saveRoots: knownSaveRoots(), otherPaths };
+}
+
 /*
   What a reset of this game would do, without doing any of it. The renderer shows this before asking
   for confirmation, so the user approves the actual file list rather than a promise.
 */
 function plan(game, options = {}) {
   const appid = game && game.appid != null ? String(game.appid) : '';
-  const { resettable, blocked } = targets.classifySources(
-    Array.isArray(game && game.dataPaths) && game.dataPaths.length
-      ? game.dataPaths
-      : game && game.dataPath
-        ? [{ source: game.source, path: game.dataPath }]
-        : []
-  );
+  const scope = resetScope(game, options.library);
+  const { resettable, blocked } = targets.classifySources(extras.dataPathsOf(game || {}), scope);
   // An account library (Xbox, RetroAchievements) has no save folder at all, so nothing above
   // could say its unlocks belong to the platform; "nothing to reset yet" was the wrong answer.
   if (resettable.length === 0 && blocked.length === 0 && targets.isOfficialPlatformSource(game && game.source)) {
     blocked.push({ source: String(game.source), path: '', reason: 'official-platform' });
   }
 
-  const readerFiles = extras.extraSaveFiles(game || {});
+  const readerFiles = [];
+  for (const extra of extras.extraSaveFiles(game || {})) {
+    const refused = targets.foreignScope(extra.path, scope);
+    if (refused) blocked.push({ source: String(extra.source || ''), path: extra.path, reason: refused });
+    else readerFiles.push(extra);
+  }
   const files = collectAll(resettable, readerFiles);
   const registry = registryPlan(game, options);
   blocked.push(...registry.blocked);
@@ -477,6 +514,7 @@ module.exports = {
   listBackups,
   listBackupsOutside,
   restore,
+  resetScope,
   backupRoot,
   gameBackupRoot,
   baselineFile,

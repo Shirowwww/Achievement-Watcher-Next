@@ -28,6 +28,7 @@ const ACTION = {
 const path = require('path');
 const { SAVE_ROOTS, SAVE_FILE_NAMES, RAZOR1911_FILE } = require(path.join(__dirname, '..', 'parser', 'emuSaveRoots.js'));
 const { SOURCE_LABEL, purchasedPlatformOf, isLaunchable } = require(path.join(__dirname, 'sourceIdentity.js'));
+const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
 
 const PS3_RECOMP_UNLOCKS = /^npwr\d{5}(?:_\d{2})?\.json$/;
 
@@ -112,9 +113,29 @@ function resetActionFor(fileName, source = '', dir = '') {
   return null;
 }
 
+// True when `inner` is `outer` or lies below it.
+function covers(outer, inner) {
+  if (!outer || !inner) return false;
+  return inner === outer || inner.startsWith(outer.endsWith(path.sep) ? outer : outer + path.sep);
+}
+
+/*
+  Why a path cannot be one game's reset target, or null. A whole drive, a folder that is or holds an
+  emulator's save root, or one that is or holds where another library game reads its unlocks: a
+  walk of any of them clears other games. scope = { saveRoots: [path], otherPaths: [path] }.
+*/
+function foreignScope(target, { saveRoots = [], otherPaths = [] } = {}) {
+  if (!String(target || '').trim()) return null;
+  const key = pathKey(target);
+  if (key === pathKey(path.parse(key).root)) return 'drive-root';
+  if (saveRoots.some((root) => root && covers(key, pathKey(root)))) return 'save-root';
+  if (otherPaths.some((other) => other && covers(key, pathKey(other)))) return 'shared-save';
+  return null;
+}
+
 // Splits resolved achievement folders (util/achievementDataPath.js) into resettable vs blocked,
 // using where unlocks are actually read from rather than guessing from the source label.
-function classifySources(dataPaths = []) {
+function classifySources(dataPaths = [], scope = null) {
   const resettable = [];
   const blocked = [];
   for (const entry of Array.isArray(dataPaths) ? dataPaths : []) {
@@ -125,6 +146,11 @@ function classifySources(dataPaths = []) {
       continue;
     }
     if (isManualSource(source)) continue; // handled by clearing the overrides, not by touching files
+    const refused = scope ? foreignScope(entry.path, scope) : null;
+    if (refused) {
+      blocked.push({ source, path: entry.path, reason: refused });
+      continue;
+    }
     resettable.push({ source, path: entry.path });
   }
   return { resettable, blocked };
@@ -138,4 +164,5 @@ module.exports = {
   isManualSource,
   resetActionFor,
   classifySources,
+  foreignScope,
 };

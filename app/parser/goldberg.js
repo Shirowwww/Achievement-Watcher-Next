@@ -817,7 +817,8 @@ function configuredSaveRoot(steamSettings) {
 
 // The folder a redirected setup actually keeps this game's unlock state in, or null. A relative path
 // resolves against steam_settings' parent. Both the appid-subfolder shape and the bare folder are
-// probed; the one with an achievements.json wins, else the first existing folder.
+// probed; the one with an achievements.json wins, else the appid folder if it exists. A bare folder
+// with no save is not this game's: a redirect to GSE Saves itself holds every game's.
 function resolveLocalSaveDir({ steamSettings, appid } = {}) {
   const root = configuredSaveRoot(steamSettings);
   if (!root) return null;
@@ -829,12 +830,10 @@ function resolveLocalSaveDir({ steamSettings, appid } = {}) {
       /* unreadable candidate - try the next shape */
     }
   }
-  for (const dir of candidates) {
-    try {
-      if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) return dir;
-    } catch {
-      /* not on disk yet */
-    }
+  try {
+    if (fs.existsSync(candidates[0]) && fs.statSync(candidates[0]).isDirectory()) return candidates[0];
+  } catch {
+    /* not on disk yet */
   }
   return null;
 }

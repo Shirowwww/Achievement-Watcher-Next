@@ -2652,6 +2652,13 @@ const RELOCK_FORMAT_NAMES = {
   'pc-port': 'PC Port',
 };
 
+// A save folder other games read too is left out of a reset (achievementResetTargets.foreignScope).
+function logRefusedResetTargets(appid, blocked = []) {
+  for (const entry of blocked) {
+    if (entry.reason !== 'official-platform') debug.log(`[reset] ${appid}: refused ${entry.path} (${entry.reason}), it is not this game's alone`);
+  }
+}
+
 // [message, detail] for a refused relock.
 function relockRefusalText(refusal) {
   switch (refusal.reason) {
@@ -2867,7 +2874,7 @@ async function relockManyAchievements(game, appid, names) {
   const title = t('relock-many-title', 'Re-lock achievements', 'Reverrouiller des succès');
   let relockPlan;
   try {
-    relockPlan = achievementRelock.planMany(game, names, { gameRunning: await isAnyGameRunning() });
+    relockPlan = achievementRelock.planMany(game, names, { gameRunning: await isAnyGameRunning(), library: gameList });
   } catch (err) {
     debug.error(`[relock] planning failed for ${appid} (${names.length} achievements) => ${formatErr(err)}`);
     showRelockFailure(err);
@@ -9899,7 +9906,8 @@ var app = {
       remote.dialog.showMessageBoxSync(win, { type: 'info', title, message, detail });
       return false;
     }
-    const { ready, skipped } = achievementResetMany.planMany(games);
+    const { ready, skipped } = achievementResetMany.planMany(games, { library: gameList });
+    for (const entry of [...ready, ...skipped]) logRefusedResetTargets(entry.game.appid, entry.plan ? entry.plan.blocked : entry.blocked);
     const detail = resetManyConfirmDetail(ready, skipped);
     if (ready.length === 0) {
       remote.dialog.showMessageBoxSync(win, {
@@ -9942,7 +9950,8 @@ var app = {
 
     let resetPlan;
     try {
-      resetPlan = achievementReset.plan(game);
+      resetPlan = achievementReset.plan(game, { library: gameList });
+      logRefusedResetTargets(appid, resetPlan.blocked);
     } catch (err) {
       debug.error(`[reset] planning failed for ${appid} => ${formatErr(err)}`);
       remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
@@ -10088,7 +10097,7 @@ var app = {
     if (Array.isArray(name)) return relockManyAchievements(game, appid, name);
     let relockPlan;
     try {
-      relockPlan = achievementRelock.plan(game, name, { gameRunning: await isAnyGameRunning() });
+      relockPlan = achievementRelock.plan(game, name, { gameRunning: await isAnyGameRunning(), library: gameList });
     } catch (err) {
       debug.error(`[relock] planning failed for ${appid}/${name} => ${formatErr(err)}`);
       showRelockFailure(err);
@@ -10150,7 +10159,8 @@ var app = {
 
     let resetPlan = null;
     try {
-      resetPlan = achievementReset.plan(game);
+      resetPlan = achievementReset.plan(game, { library: gameList });
+      logRefusedResetTargets(appid, resetPlan.blocked);
     } catch (err) {
       debug.log(`[forget] no achievement reset plan for ${appid} => ${formatErr(err)}`);
     }

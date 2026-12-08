@@ -51,6 +51,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Resetting or clearing one game no longer touches other games' achievements.** A GBE game
+  whose `local_save_path` pointed at the `GSE Saves` folder itself, and that had not saved yet, was
+  read from that whole folder, so "Reset achievements" or "Clear this game's data" on it cleared
+  every game saved there (its backup could put them all back). The game now reads its own folder
+  below it, and a reset or relock refuses, and logs, any folder that is a save root or that another
+  library game reads from.
 - **An achievement reset can always be undone, even once the game has left the library.** A game
   removed or uninstalled after a reset, or one AW only found through the file the reset cleared (a
   recompiled Xbox 360 game, say), had its backup on disk with no way back. Settings > General >

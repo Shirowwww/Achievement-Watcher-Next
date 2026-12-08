@@ -365,13 +365,16 @@ function finishPlan(base, game, ctx, resettable, registry) {
   Plans a relock without writing anything. `gameRunning` must be false: an emulator writes its
   unlocks back from memory on exit.
 */
-function plan(game, achievement, { gameRunning = null, platform = process.platform, registry = null } = {}) {
+function plan(game, achievement, { gameRunning = null, platform = process.platform, registry = null, library = [] } = {}) {
   const record = game || {};
   const ctx = contextFor(record, achievement);
   const base = { appid: String(record.appid ?? ''), name: record.name || '', source: record.source || '', achievement: ctx.name, refusal: null, edits: [], registry: [], stat: null, statUnknown: false, manual: null };
   const refuse = (reason, detail = {}) => ({ ...base, refusal: { reason, ...detail } });
-  const { resettable, blocked } = targets.classifySources(extras.dataPathsOf(record));
+  const { resettable, blocked } = targets.classifySources(extras.dataPathsOf(record), reset.resetScope(record, library));
   if (!ctx.name) return refuse('nothing');
+  // A folder other games read too is never edited for this one (achievementResetTargets.foreignScope).
+  const foreign = blocked.find((entry) => entry.reason !== 'official-platform');
+  if (foreign) return refuse('uncertain', { file: foreign.path, message: `shared with other games (${foreign.reason})` });
   if (blocked.length > 0 || targets.isOfficialPlatformSource(record.source)) return refuse('official');
   if (gameRunning !== false) return refuse(gameRunning ? 'running' : 'running-unknown');
   // A port on a shadPS4 fork shares the PS4 port label but keeps a trophy XML, which is edited like the emulator's.
