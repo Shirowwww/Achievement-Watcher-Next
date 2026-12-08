@@ -56,11 +56,16 @@ function unlockRarity(percent, options) {
 /*
   The notify a live unlock goes through (console and launcher watchers, Xbox PC): the open library
   is told first, the game's PlayStation trophy is attached, the souvenir settings are filled in and
-  the 100% popup follows the unlock that completes the game.
+  the 100% popup follows the unlock that completes the game. `keepRate` records its rate at unlock.
 */
-function createUnlockNotify(notify, { getOptions, report }) {
+function createUnlockNotify(notify, { getOptions, report, keepRate }) {
   const completionNotify = withCompletionPopup(withSouvenir(notify, getOptions), getOptions);
-  return withLibraryReport((payload, opts) => completionNotify(psnTrophyLink.withLinkedTrophy(getOptions(), payload), opts), report);
+  const reported = withLibraryReport((payload, opts) => completionNotify(psnTrophyLink.withLinkedTrophy(getOptions(), payload), opts), report);
+  if (typeof keepRate !== 'function') return reported;
+  return (payload, opts) => {
+    keepRate(payload);
+    return reported(payload, opts);
+  };
 }
 
 module.exports = { notifyOptions, unlockRarity, createUnlockNotify };

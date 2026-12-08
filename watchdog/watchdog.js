@@ -152,7 +152,7 @@ const epicMapping = require(sharedAppModulePath('parser/epic.js'));
 gogMapping.setUserDataPath(userDataDir());
 epicMapping.setUserDataPath(userDataDir());
 const rarity = require(sharedAppModulePath('util/rarity.js'));
-const unlockRarityStore = require(sharedAppModulePath('util/unlockRarity.js'));
+const { keepUnlockRate, keepPayloadRate } = require('./util/unlockRateKeeper.js');
 const uplayR2 = require(sharedAppModulePath('parser/uplayR2Live.js'));
 const { immediateChildDirOf, deriveAppIdFromDir, nestedAppIds } = require('./util/appidFolder.js');
 const steamClientStats = require('./util/steamClientStats.js');
@@ -342,7 +342,7 @@ let playtimeMonitorEmitter = null;
 let playtimeIndexReloadQueued = false;
 let xboxPollState = null;
 // The same notify as the live watchers below: souvenir, library report, linked trophy, 100% popup.
-const xboxNotify = createUnlockNotify(notify, { getOptions: () => app.options, report: reportUnlockToApp });
+const xboxNotify = createUnlockNotify(notify, { getOptions: () => app.options, report: reportUnlockToApp, keepRate: keepWatcherRate });
 
 function xboxTitleOf(game) {
   return xboxTitleForGame(game, {
@@ -697,13 +697,9 @@ function loadRarityMap(game, appID) {
   return game.__rarityLoad;
 }
 
-// The rate an achievement had when it was earned, for the game page (#208). Never blocks the popup.
-function keepUnlockRate(game, name, rate, unlockTime) {
-  try {
-    unlockRarityStore.recordUnlockRarity({ appid: game.appid, source: game.source, name, percent: rate, at: unlockTime, root: userDataDir() });
-  } catch (err) {
-    debug.warn(`[rarity] could not keep the unlock rate of ${name}: ${err && err.message ? err.message : err}`);
-  }
+// The rate a live watcher's unlock had, for the game page (#208). Never blocks the popup.
+function keepWatcherRate(payload) {
+  keepPayloadRate(payload, { warn: (message) => debug.warn(message) });
 }
 
 // Asks the app to resolve this game's square logo now that it's running. The monitor never fetches
@@ -1055,7 +1051,7 @@ var app = {
         same try/catch is how a fix ends up in only one of them. A watcher that cannot start is a
         degraded monitor, not a dead one, so its failure is recorded and the rest still run.
       */
-      const watcherNotify = createUnlockNotify(notify, { getOptions: () => self.options, report: reportUnlockToApp });
+      const watcherNotify = createUnlockNotify(notify, { getOptions: () => self.options, report: reportUnlockToApp, keepRate: keepWatcherRate });
       for (const entry of CONSOLE_WATCHERS) {
         try {
           await entry.watcher.start({
@@ -1448,12 +1444,19 @@ var app = {
                     // unlock too old to toast is still one the open library has not counted.
                     reportUnlockToApp(game, ach.name, achievements[i].UnlockTime);
                     let elapsedTime = readAt.diff(moment.unix(achievements[i].UnlockTime), 'seconds');
-                    if (
+                    const popsNow =
                       seedPreview ||
                       options.disableCheckTimestamp ||
                       (elapsedTime >= 0 && elapsedTime <= self.options.notification_advanced.timeTreshold) ||
-                      (catchUp && unlockedSince(achievements[i].UnlockTime, catchUpSince))
-                    ) {
+                      (catchUp && unlockedSince(achievements[i].UnlockTime, catchUpSince));
+                    // Same one-decimal rounding and rare cutoff as the achievement menu.
+                    const { unlockRate, rarityPercent } = unlockRarity(rarityMap.get(ach.name), self.options);
+                    // Before the popup gates: a counter unlock that reaches the save late keeps its rate (#273).
+                    keepUnlockRate(
+                      { appid: game.appid, source: game.source, name: ach.name, rate: unlockRate, unlockTime: achievements[i].UnlockTime },
+                      { live: popsNow, warn: (message) => debug.warn(message) }
+                    );
+                    if (popsNow) {
                       debug.log('Unlocked:' + ach.displayName);
 
                       // Guards against duplicate toasts: a node-watch double-fire or a double-write
@@ -1501,10 +1504,7 @@ var app = {
                         debug.error(`Action failed: ${err}`);
                       }
 
-                      // Use the same one-decimal rounding and rare cutoff as the achievement menu,
-                      // then forward the percentage so overlay presets can apply the matching tier.
-                      const { unlockRate, rarityPercent } = unlockRarity(rarityMap.get(ach.name), self.options);
-                      keepUnlockRate(game, ach.name, unlockRate, achievements[i].UnlockTime);
+                      // The percentage goes along so overlay presets can apply the matching tier.
                       const isRare = rarityPercent !== null;
                       const rarityLabel = notifyStrings.interpolate(
                         notifyStrings.forLang(self.options.achievement.lang).rare,
