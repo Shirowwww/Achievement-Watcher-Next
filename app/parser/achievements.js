@@ -1086,6 +1086,24 @@ function portInstallRoot(data) {
   return data && data.type === recompPorts.TYPE && data.root ? data.root : '';
 }
 
+/*
+  Folders the right-click menu may open that no reset, relock or crack replace may touch, so they stay
+  out of dataPaths: a RetroAchievements game's cache folder, and RecompLauncher's achievements store,
+  which every one of its games shares.
+*/
+function menuOnlyDataFolders(record) {
+  const data = (record && record.data) || {};
+  if (data.type === 'retroAchievements') {
+    const ra = require(path.join(appPath, 'retroAchievements.js'));
+    const id = ra.normalizeGameId(record.appid);
+    return id ? [{ source: ra.SOURCE, path: path.join(ra.cacheRoot(), id) }] : [];
+  }
+  if (data.type === recompAchievements.TYPE && data.dataDir) {
+    return [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }];
+  }
+  return [];
+}
+
 // Install proof the discovery record carries without any exe detection.
 function recordClaimsInstall(appid) {
   const data = (appid && appid.data) || {};
@@ -4416,6 +4434,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       }
     }
     if (perSource.length > 0) game.dataPaths = perSource;
+    const menuFolders = (Array.isArray(appid._sources) && appid._sources.length > 0 ? appid._sources : [appid]).flatMap(menuOnlyDataFolders);
+    if (menuFolders.length > 0) game.extraDataFolders = menuFolders;
     let resolvedEmu = null;
     let resolvedExe = null;
     let resolvedExeConfident = false;
@@ -5873,6 +5893,7 @@ module.exports._internal = {
   remapBareObjectiveKeys,
   resolveLocalGameName,
   achievementDataFiles,
+  menuOnlyDataFolders,
   scanInputFiles,
   buildDiscoveryLookup,
   getDiscoverySources,

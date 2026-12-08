@@ -8535,7 +8535,11 @@ var app = {
           // A merged card can have several sources. Keep each real source available in one
           // submenu instead of silently picking a fallback or filling the parent menu with paths.
           const seenDataPaths = new Set();
-          const dataPaths = (gameForDir?.dataPaths?.length ? gameForDir.dataPaths : [{ source: '', path: gameForDir?.dataPath }]).filter(
+          // extraDataFolders: shown here only, never a reset or crack-replace target (parser/achievements.js).
+          const dataPaths = [
+            ...(gameForDir?.dataPaths?.length ? gameForDir.dataPaths : [{ source: '', path: gameForDir?.dataPath }]),
+            ...(gameForDir?.extraDataFolders || []),
+          ].filter(
             (entry) => {
               if (!entry.path || seenDataPaths.has(entry.path) || !fs.existsSync(entry.path)) return false;
               seenDataPaths.add(entry.path);

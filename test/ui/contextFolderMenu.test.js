@@ -12,7 +12,8 @@ test('the game context Folders menu keeps only common locations in compact subme
   const folderSection = source.slice(start, end);
 
   assert.ok(start >= 0 && end > start, 'the folder-menu section must be identifiable');
-  assert.match(folderSection, /const dataPaths = \(gameForDir\?\.dataPaths\?\.length/);
+  assert.match(folderSection, /const dataPaths = \[\s*\.\.\.\(gameForDir\?\.dataPaths\?\.length/);
+  assert.match(folderSection, /\.\.\.\(gameForDir\?\.extraDataFolders \|\| \[\]\)/);
   assert.match(folderSection, /label: t\('achievement-data-folders'/);
   assert.match(folderSection, /submenu: dataMenu/);
   assert.match(folderSection, /copy-achievement-data-path/);

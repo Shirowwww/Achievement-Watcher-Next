@@ -18,6 +18,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Open the data folder of RetroAchievements and RecompLauncher games.** Right-click a game, then
+  Folders > Achievement data: a RetroAchievements game shows the folder AW keeps for it, and a
+  RecompLauncher game shows the launcher's achievements folder. They only open from the menu and are
+  never a reset target.
 - **Keep the window in memory (Settings > General).** Off by default. When on, the main window is
   no longer released after five minutes hidden, so reopening it is instant, at the cost of the
   memory its page keeps.
