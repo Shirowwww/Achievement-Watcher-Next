@@ -351,24 +351,25 @@ function zeroRegistry(keys, registry, dir, manifest, errors) {
   return true;
 }
 
-// Newest first: the restore a user wants is almost always the reset they just did.
-function listBackups(appid) {
-  const root = gameBackupRoot(appid);
-  let entries = [];
+function subfolders(dir) {
   try {
-    entries = fs.readdirSync(root, { withFileTypes: true });
+    return fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory());
   } catch {
     return [];
   }
+}
+
+// The restorable backups in one game's folder, unsorted; `appid` is what restore() is called with.
+function backupsIn(root, appid) {
   const backups = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
+  for (const entry of subfolders(root)) {
     try {
       const manifest = JSON.parse(fs.readFileSync(path.join(root, entry.name, 'manifest.json'), 'utf8'));
       // A rolled-back run changed nothing: restoring it could only take newer progress away.
       if (manifest.rolledBack) continue;
       backups.push({
         id: entry.name,
+        appid: manifest.appid != null && manifest.appid !== '' ? String(manifest.appid) : String(appid),
         at: manifest.at || '',
         name: manifest.name || '',
         files: Array.isArray(manifest.files) ? manifest.files.length : 0,
@@ -379,7 +380,27 @@ function listBackups(appid) {
       /* a directory without a readable manifest is not a restorable backup */
     }
   }
-  return backups.sort((left, right) => String(right.id).localeCompare(String(left.id)));
+  return backups;
+}
+
+const newestFirst = (left, right) => String(right.id).localeCompare(String(left.id));
+
+// Newest first: the restore a user wants is almost always the reset they just did.
+function listBackups(appid) {
+  return backupsIn(gameBackupRoot(appid), appid).sort(newestFirst);
+}
+
+/*
+  Backups of games the library does not list (removed, uninstalled, or found only through the save a
+  reset cleared): their game menu is gone, so Settings offers them. Newest first.
+*/
+function listBackupsOutside(libraryAppids = []) {
+  const listed = new Set(libraryAppids.map(String));
+  return subfolders(backupRoot())
+    .flatMap((folder) => backupsIn(path.join(backupRoot(), folder.name), folder.name))
+    // The folder name is a filesystem-safe copy of the appid, so restore() must land on this folder.
+    .filter((backup) => !listed.has(backup.appid) && path.resolve(gameBackupRoot(backup.appid)) === path.dirname(path.resolve(backup.path)))
+    .sort(newestFirst);
 }
 
 /*
@@ -454,6 +475,7 @@ module.exports = {
   plan,
   run,
   listBackups,
+  listBackupsOutside,
   restore,
   backupRoot,
   gameBackupRoot,

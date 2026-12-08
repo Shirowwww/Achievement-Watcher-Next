@@ -4991,7 +4991,53 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // Deliberately not awaited: the rows are already on screen from local data, and the callers
       // that await this render (opening Settings, restoring a game) must not sit on the network.
       resolveMissingBlacklistNames(unresolved).catch((err) => debug.log(err));
+      renderOrphanAchievementBackups();
     }
+
+    // Reset backups of games the library no longer lists: their game menu is gone, so the undo lives here.
+    function orphanAchievementBackups() {
+      const libraryIds = typeof gameList !== 'undefined' && Array.isArray(gameList) ? gameList.filter(Boolean).map((game) => String(game.appid)) : [];
+      // An empty list is a library still loading (a refresh clears it first): every backup would look orphaned.
+      if (libraryIds.length === 0) return [];
+      try {
+        return require(path.join(appPath, 'parser/achievementReset.js')).listBackupsOutside(libraryIds);
+      } catch (err) {
+        debug.log(`[reset] could not list achievement backups => ${err}`);
+        return [];
+      }
+    }
+
+    function renderOrphanAchievementBackups() {
+      const button = $('#orphan-ach-restore');
+      button.find('span').text(t('reset-ach-restore-menu', 'Restore an achievement backup', 'Restaurer une sauvegarde de succès'));
+      button.prop('hidden', orphanAchievementBackups().length === 0);
+    }
+
+    $('#orphan-ach-restore').on('click keydown', function (event) {
+      if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      const intlFormat = require(path.join(appPath, 'util/intlFormat.js'));
+      const lang = typeof uiLang === 'function' ? uiLang() : undefined;
+      const menu = new remote.Menu();
+      // Newest first, capped like the game menu: an undo, not an archive browser.
+      for (const backup of orphanAchievementBackups().slice(0, 15)) {
+        const files = t('reset-ach-backup-files', '{count} file(s)', '{count} fichier(s)', { count: backup.files });
+        menu.append(
+          new remote.MenuItem({
+            label: `${backup.name || backup.appid} - ${intlFormat.formatDateTime(backup.at, lang) || backup.id} - ${files}`,
+            async click() {
+              try {
+                await app.restoreAchievementsAction(backup.appid, backup.id);
+              } catch (err) {
+                debug.log(err);
+              }
+              renderOrphanAchievementBackups();
+            },
+          })
+        );
+      }
+      if (menu.items.length) menu.popup({ window: remote.getCurrentWindow() });
+    });
 
     async function resolveMissingBlacklistNames(pendingRows) {
       for (const pending of pendingRows) {
