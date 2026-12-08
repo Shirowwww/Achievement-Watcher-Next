@@ -5435,6 +5435,10 @@ function createMainWindow() {
     });
     MainWin.webContents.on('did-finish-load', () => sendMainWindowVisibility(MainWin.isVisible()));
     MainWin.webContents.once('did-finish-load', () => openingTimeline.mark('page loaded'));
+    // A Back button some mice (and Linux) deliver only as a window command; ui/game.js drops the echo.
+    MainWin.on('app-command', (event, command) => {
+      if (command === 'browser-backward' && !MainWin.webContents.isDestroyed()) MainWin.webContents.send('mouse-back');
+    });
 
 
     if (manifest.config.debug) {

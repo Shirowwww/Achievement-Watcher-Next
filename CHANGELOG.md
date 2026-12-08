@@ -11,6 +11,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **The way back stays in reach on a long achievement list.** Scrolling down a game's list pins its
+  button row (counters, Steps, Reset, Overview or All Games) at the top of the page, and the mouse
+  Back button goes back one step, from the list to the overview, then to the library (#272).
 - **Open the data folder of RetroAchievements and RecompLauncher games.** Right-click a game, then
   Folders > Achievement data: a RetroAchievements game shows the folder AW keeps for it, and a
   RecompLauncher game shows the launcher's achievements folder. They only open from the menu and are

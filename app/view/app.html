@@ -129,26 +129,29 @@
               </div>
               <img class="source-icon" hidden alt="" />
             </div>
-            <div class="stats">
-              <div class="counter" data-count="0" data-max="0" data-percent="0"><i class="fas fa-trophy"></i></div>
+            <!-- Pinned at the top of the page once scrolled past (ui/gameHeaderPin.js). -->
+            <div class="game-actions">
+              <div class="stats">
+                <div class="counter" data-count="0" data-max="0" data-percent="0"><i class="fas fa-trophy"></i></div>
+              </div>
+              <div class="trophy">
+                <ol>
+                  <li class="platinum"><i class="fas fa-trophy"></i> <span>0</span></li>
+                  <li class="gold"><i class="fas fa-trophy"></i> <span>0</span></li>
+                  <li class="silver"><i class="fas fa-trophy"></i> <span>0</span></li>
+                  <li class="bronze"><i class="fas fa-trophy"></i> <span>0</span></li>
+                </ol>
+              </div>
+              <div class="playtime"><i class="fas fa-stopwatch"></i> <span></span></div>
+              <div class="lastplayed"><i class="fas fa-calendar-alt"></i> <span></span></div>
+              <div class="raPoints" hidden><i class="fas fa-star" aria-hidden="true"></i> <span></span></div>
+              <div class="raStatus" hidden><i class="fas fa-trophy" aria-hidden="true"></i> <span></span></div>
+              <div class="achievementSteps btn" id="btn-achievement-steps" role="button" tabindex="0" aria-haspopup="menu"><i class="fas fa-tasks"></i> <span></span></div>
+              <div class="platinumOnly btn" id="btn-platinum-only" role="button" tabindex="0" aria-pressed="false" hidden><i class="fas fa-trophy"></i> <span></span></div>
+              <div class="resetAchievements btn danger" id="btn-reset-achievements" role="button" tabindex="0"><i class="fas fa-undo"></i> <span></span></div>
+              <div class="backButton btn" id="btn-overview" role="button" tabindex="0"></div>
+              <div class="backButton btn" id="btn-previous" role="button" tabindex="0"></div>
             </div>
-            <div class="trophy">
-              <ol>
-                <li class="platinum"><i class="fas fa-trophy"></i> <span>0</span></li>
-                <li class="gold"><i class="fas fa-trophy"></i> <span>0</span></li>
-                <li class="silver"><i class="fas fa-trophy"></i> <span>0</span></li>
-                <li class="bronze"><i class="fas fa-trophy"></i> <span>0</span></li>
-              </ol>
-            </div>
-            <div class="playtime"><i class="fas fa-stopwatch"></i> <span></span></div>
-            <div class="lastplayed"><i class="fas fa-calendar-alt"></i> <span></span></div>
-            <div class="raPoints" hidden><i class="fas fa-star" aria-hidden="true"></i> <span></span></div>
-            <div class="raStatus" hidden><i class="fas fa-trophy" aria-hidden="true"></i> <span></span></div>
-            <div class="achievementSteps btn" id="btn-achievement-steps" role="button" tabindex="0" aria-haspopup="menu"><i class="fas fa-tasks"></i> <span></span></div>
-            <div class="platinumOnly btn" id="btn-platinum-only" role="button" tabindex="0" aria-pressed="false" hidden><i class="fas fa-trophy"></i> <span></span></div>
-            <div class="resetAchievements btn danger" id="btn-reset-achievements" role="button" tabindex="0"><i class="fas fa-undo"></i> <span></span></div>
-            <div class="backButton btn" id="btn-overview" role="button" tabindex="0"></div>
-            <div class="backButton btn" id="btn-previous" role="button" tabindex="0"></div>
           </div>
 
           <div id="game-overview" class="game-overview"></div>
@@ -5953,6 +5956,7 @@
     <script src="../ui/collections.js" type="text/javascript"></script>
     <script src="../ui/captureViewer.js" type="text/javascript"></script>
     <script src="../ui/gameOverview.js" type="text/javascript"></script>
+    <script src="../ui/gameHeaderPin.js" type="text/javascript"></script>
     <script src="../ui/game.js" type="text/javascript"></script>
     <script src="../ui/refresh.js" type="text/javascript"></script>
     <script src="../util/controllerLabels.js" type="text/javascript"></script>

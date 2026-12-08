@@ -268,17 +268,31 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
     window.applyAchievementSearch = applyAchievementSearch;
     $('#achievement-search-input').on('input', applyAchievementSearch);
 
-    // Mouse side-button navigation (app-wide): Back (4) closes Settings first - it overlays
-    // everything - then the game detail view; Forward (5) reopens the game closed with Back.
+    // Mouse side-button navigation (app-wide): Back closes Settings first - it overlays everything -
+    // then goes back one level of the game page, through the page's own buttons (util/mouseBack.js).
+    const mouseBack = require(require('path').join(require('@electron/remote').app.getAppPath(), 'util/mouseBack.js'));
+    const MOUSE_BACK_DIALOGS = '.aw-prompt-overlay, #game-config, #profile-stats, #manual-game, #theme-preview, .simple-modal, .capture-viewer:not(.is-closing), .aw-color-popover:not(.is-closing)';
+    const MOUSE_BACK_BUTTONS = { settings: '#btn-settings-cancel', overview: '#btn-overview', library: '#btn-previous' };
+    let lastMouseBack = null;
+    const goBackOneStep = (source) => {
+      const now = Date.now();
+      if (mouseBack.isEchoOfLastPress(lastMouseBack, source, now)) return;
+      lastMouseBack = { source, at: now };
+      const action = mouseBack.mouseBackAction({
+        onboardingOpen: $('#onboarding').is(':visible'),
+        dialogOpen: $(MOUSE_BACK_DIALOGS).filter(':visible').length > 0,
+        settingsOpen: $('#settings').is(':visible'),
+        // Still fading out after the last Back: a second press must not leave it twice.
+        gamePageOpen: $('#achievement').is(':visible') && !$('#achievement').hasClass('is-leaving'),
+        overviewButtonShown: $('#btn-overview').is(':visible'),
+      });
+      if (action) $(MOUSE_BACK_BUTTONS[action]).trigger('click');
+    };
+    require('electron').ipcRenderer.on('mouse-back', () => goBackOneStep('app-command'));
     $(document).mouseup(function (e) {
       if ($('#onboarding').is(':visible')) return;
       if (e.which === 4) {
-        if ($('#settings').is(':visible')) {
-          $('#btn-settings-cancel').trigger('click');
-        } else if ($('#achievement').is(':visible')) {
-          // One level at a time: the achievements list goes back to the overview first.
-          $($('#btn-overview').is(':visible') ? '#btn-overview' : '#btn-previous').trigger('click');
-        }
+        goBackOneStep('mouse');
       } else if (e.which === 5) {
         const box = window.__awMouseNavGameBox;
         if (!$('#achievement').is(':visible') && !$('#settings').is(':visible') && box && document.contains(box)) {

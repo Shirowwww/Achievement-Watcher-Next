@@ -3000,10 +3000,58 @@ body.is-resizing #game-list {
   filter: grayscale(1);
 }
 
-#achievement .wrapper > .header .backButton {
+/* The header pins its action row at the top of the page (ui/gameHeaderPin.js sets the lift, the
+   height above the row). Without the lift `top` is invalid, so the header simply scrolls. */
+#achievement .wrapper > .header {
+  position: sticky;
+  top: var(--game-header-lift);
+  z-index: 3;
+}
+
+#achievement .wrapper > .header .game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+#achievement .wrapper > .header .game-actions > * {
+  margin-left: 0;
+}
+
+/* The way back closes the row on its right, where it stays once the row is pinned. */
+#achievement .wrapper > .header .game-actions > .backButton {
+  margin-left: auto;
+}
+
+/* Pinned, the row gets the page's own tint behind it, full width, with a blur and a short shade
+   under its hairline; at rest the header shows nothing of it. */
+#achievement .wrapper > .header::before {
+  content: '';
   position: absolute;
-  top: 25px;
-  right: 0;
+  z-index: -1;
+  /* Edge to edge of the page, short of its 11px scrollbar, so nothing overflows sideways. */
+  inset: 0 calc(50% - 50vw + 5.5px);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg-base) 74%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 16%, transparent);
+  box-shadow: 0 10px 14px -12px rgba(0, 0, 0, calc(0.55 * var(--shadow-scale)));
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+#achievement .wrapper > .header.is-pinned::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  #achievement .wrapper > .header::before {
+    background: color-mix(in srgb, var(--bg-base) 96%, var(--text));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 #achievement .wrapper > .header .backButton::before {
