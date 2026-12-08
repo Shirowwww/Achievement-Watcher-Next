@@ -61,9 +61,10 @@ const CONSOLES = {
   psp: 'PSP',
 };
 
-// The ported console: the list's, else the one the install's manifest asks a dump of.
+// The ported console: the one the install's manifest asks a dump of, else the list's code. A list
+// can carry a copied code (xcx-recomp's native list says x360), the dump the player owns cannot.
 const consoleNamed = (code) => (Object.hasOwn(CONSOLES, code) ? CONSOLES[code] : '');
-const consoleOf = (list, root) => consoleNamed(text(list && list.console).toLowerCase()) || (root ? recompLauncher.manifestConsole(root) : '');
+const consoleOf = (list, root) => (root ? recompLauncher.manifestConsole(root) : '') || consoleNamed(text(list && list.console).toLowerCase());
 
 let debug = { log() {}, warn() {}, error() {} };
 

@@ -82,4 +82,4 @@ function groupOf(key, localeText) {
 
 const platformImgOf = (key) => (PLATFORMS[key] ? PLATFORMS[key].img : '');
 
-module.exports = { PLATFORM_CHOICES, isPlatformChoice, normalizePlatformChoice, platformChoiceOf, platformGroupOf, platformImgOf };
+module.exports = { MANUAL_CONSOLES, PLATFORM_CHOICES, isPlatformChoice, normalizePlatformChoice, platformChoiceOf, platformGroupOf, platformImgOf };

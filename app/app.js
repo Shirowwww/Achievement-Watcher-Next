@@ -4220,7 +4220,12 @@ function ownershipBadgeFor(game) {
 function recompPortLabel(game) {
   if (!game || !sourceIdentity.isRecompSource(game.source)) return '';
   const label = t('manual-game-check-recomp', 'Recompiled game', 'Jeu recompilé');
-  const consoleName = String(game.console || '').trim();
+  let consoleName = String(game.console || '').trim();
+  // A platform the player picked wins over a console of another maker, as it does for the logo.
+  const choice = platformChoiceFor(game);
+  if (choice && platformGroups.MANUAL_CONSOLES.has(choice) && sourceIdentity.portConsoleFamily(consoleName) !== choice) {
+    consoleName = platformGroups.platformGroupOf('', '', { override: choice }).label;
+  }
   return consoleName ? `${label} - ${consoleName}` : label;
 }
 

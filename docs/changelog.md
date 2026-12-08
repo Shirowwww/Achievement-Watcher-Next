@@ -51,6 +51,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **An achievement reset can always be undone, even once the game has left the library.** A game
+  removed or uninstalled after a reset, or one AW only found through the file the reset cleared (a
+  recompiled Xbox 360 game, say), had its backup on disk with no way back. Settings > General >
+  Removed games now shows "Restore an achievement backup" while such a backup exists. A game still in
+  the library keeps restoring from its own menu, as before.
 - **RetroAchievements unlocks pop up live even when the library got them first.** An unlock that
   F5 or the background refresh imported before the live check saw it was taken as already shown and
   never popped up. It now pops up once, including one earned just before the game or emulator
@@ -81,6 +86,9 @@ renamed in 3.9.0 and the history is kept under one file.
   RecompLauncher tracks, such as Xenoblade Chronicles X, now names its console even when its
   achievement list does not, from the game files its setup asks for. Every recompiled port also
   gets the recompiled game mark instead of the health dot of an emulated game.
+- **A Switch port no longer reads "Xbox 360".** Xenoblade Chronicles X in RecompLauncher showed
+  the Xbox 360 console when its achievement list carried that code. The game files its setup asks
+  for now decide the console first, and a platform you pick for a port also names it in the tooltip.
 - **Games installed by RecompLauncher start through it**, so they keep RecompLauncher's settings,
   while playtime and live unlocks still follow the game's own process.
 - **F5 checks RetroAchievements too** when an account is connected, so changes made on the site

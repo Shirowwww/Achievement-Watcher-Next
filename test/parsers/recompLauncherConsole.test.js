@@ -64,6 +64,37 @@ test("the list's switch code names the console too", async () => {
   assert.equal(record.data.console, 'Nintendo Switch');
 });
 
+test('a list carrying another console code does not override the dump the manifest asks for', async () => {
+  const { launcher } = xcxLauncher();
+  launcher.list('xcx-recomp', { format: 1, game: 'xcx-recomp', source: 'native', console: 'x360', achievements: [{ id: 5, points: 10, type: 'progression' }] });
+
+  const [record] = recomp.scan(launcher.where);
+  const game = await recomp.getGameData(record.data);
+
+  assert.equal(record.data.console, 'Nintendo Switch');
+  assert.equal(game.console, 'Nintendo Switch');
+});
+
+test('a list naming a console is kept when the manifest names none', () => {
+  const launcher = makeLauncher(makeTempDir('aw-recomp-list-console-'));
+  launcher.install('isoport', 'Iso Port', { manifest: { inputs: [{ id: 'base', formats: [{ type: 'file', extensions: ['iso'] }] }] } });
+  launcher.list('isoport', { format: 1, game: 'isoport', source: 'native', console: 'x360', achievements: [{ id: 1, points: 10, type: 'progression' }] });
+  launcher.store.native.isoport = [{ id: 1, title: 'One', description: '' }];
+  launcher.saveStore();
+
+  const [record] = recomp.scan(launcher.where);
+
+  assert.equal(record.data.console, 'Xbox 360');
+});
+
+test('a platform the player picked names the tooltip console too', () => {
+  const source = rendererSource();
+  const label = source.slice(source.indexOf('function recompPortLabel('), source.indexOf('function statusBadgeFor('));
+
+  assert.match(label, /platformChoiceFor\(game\)/);
+  assert.match(label, /portConsoleFamily\(consoleName\) !== choice/);
+});
+
 test('an installed port with no list and no unlock yet still names its console', () => {
   const launcher = makeLauncher(makeTempDir('aw-recomp-xcx-bare-'));
   launcher.install('xcx-recomp', 'XCX Recomp', { manifest: { inputs: XCX_INPUTS } });
