@@ -410,10 +410,11 @@
     $(window).on('resize.collectionMenu', () => closeFilterMenu());
   }
 
-  // The "Collections" submenu of a game's context menu: one checkbox per collection.
-  function gameMenuItem(appid) {
-    const key = collections.normalizeGameKey(appid);
-    if (!key) return null;
+  // The "Collections" submenu of a game's context menu, or of a selection: one checkbox per
+  // collection, ticked when every game is in it.
+  function gameMenuItem(appids) {
+    const keys = (Array.isArray(appids) ? appids : [appids]).map(collections.normalizeGameKey).filter(Boolean);
+    if (!keys.length) return null;
     reload();
     const { Menu, MenuItem } = remote();
     const submenu = new Menu();
@@ -423,10 +424,10 @@
           type: 'checkbox',
           label: collection.name,
           icon: menuIcon(collection),
-          checked: collection.games.includes(key),
+          checked: keys.every((k) => collection.games.includes(k)),
           click(item) {
             try {
-              state = item.checked ? store.addGames(collection.id, key) : store.removeGames(collection.id, key);
+              state = item.checked ? store.addGames(collection.id, keys) : store.removeGames(collection.id, keys);
               applyFilter();
             } catch (err) {
               report(err);
@@ -443,7 +444,7 @@
           const made = await createFromPrompt();
           if (!made) return;
           try {
-            state = store.addGames(made.id, key);
+            state = store.addGames(made.id, keys);
             applyFilter();
           } catch (err) {
             report(err);

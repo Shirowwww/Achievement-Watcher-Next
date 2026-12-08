@@ -31,6 +31,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Square corners (Settings > Appearance).** Off by default. For anyone who prefers the older flat
   look: cards, tiles, buttons, fields, menus and dialogs of the main window lose their rounded
   corners, while avatars, round buttons and progress bars keep their shape.
+- **Add several games to a collection at once.** Ctrl+click or Shift+click games in the library,
+  then right-click one of them > Collections: ticking a collection adds the whole selection, and
+  unticking it takes them all out.
 
 ### Improved
 

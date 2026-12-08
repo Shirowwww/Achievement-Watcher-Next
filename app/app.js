@@ -2803,6 +2803,11 @@ function popupSelectionMenu(appids) {
     return img.isEmpty() ? img : img.resize({ width: 16, height: 16, quality: 'best' });
   };
   const menu = new Menu();
+  const collectionsItem = window.awCollections ? window.awCollections.gameMenuItem(appids) : null;
+  if (collectionsItem) {
+    menu.append(collectionsItem);
+    menu.append(new MenuItem({ type: 'separator' }));
+  }
   menu.append(
     new MenuItem({
       icon: menuIcon('cross.png'),
