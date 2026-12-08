@@ -54,6 +54,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **No more blur when hovering a game or an achievement.** Library tiles, achievement icons and
+  gallery pictures no longer zoom on hover, which drew them soft for a moment; the lift, gloss and
+  lean stay (#271).
 - **Dead Space 2 (MarkerPatch) and Alice: Madness Returns (MadnessPatch) show every unlock the
   Watchdog announced.** The library kept the unlocks of its last scan when the patch's save changed
   while the window was closed, and a game page opened while the library was still refreshing kept

@@ -147,7 +147,7 @@ test('hovering repaints no tile: the deeper shadow and the accent edge are layer
   }
 });
 
-test('a portrait tile keeps its hover growth while it leans', async (t) => {
+test('a portrait tile leans on hover without zooming (#271)', async (t) => {
   const page = await open(t);
   if (!page) return;
   try {
@@ -156,12 +156,13 @@ test('a portrait tile keeps its hover growth while it leans', async (t) => {
     await page.mouse.move(box.left + box.width / 2, box.top + box.height / 2);
     await page.mouse.move(box.left + box.width * 0.6, box.top + box.height * 0.4, { steps: 3 });
     await settle(page);
-    const grown = await page.evaluate(() => {
+    const hovered = await page.evaluate(() => {
       const node = document.querySelector('#game-list .game-box');
       return { tilting: node.classList.contains('is-tilting'), ratio: node.getBoundingClientRect().width / node.offsetWidth };
     });
-    assert.equal(grown.tilting, true);
-    assert.ok(grown.ratio > 1.03, `the portrait tile must stay grown (x${grown.ratio})`);
+    assert.equal(hovered.tilting, true);
+    // A zoomed tile is drawn soft until its transition ends.
+    assert.ok(hovered.ratio < 1.03, `the portrait tile must not zoom (x${hovered.ratio})`);
   } finally {
     await page.close();
   }

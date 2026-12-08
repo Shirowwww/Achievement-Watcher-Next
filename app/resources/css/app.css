@@ -2283,10 +2283,6 @@ body.is-resizing #game-list {
   --tile-hover-scale: 1;
 }
 
-#game-list.view-portrait > ul {
-  --tile-hover-scale: 1.05;
-}
-
 #game-list.view-list > ul,
 #game-list.view-details > ul {
   --tile-hover-lift: -2px;
@@ -2548,9 +2544,9 @@ body.is-resizing #game-list {
   background-position: center !important;
 }
 
+/* No zoom here: a scaled layer is drawn soft until its transition ends (#271). */
 #game-list ul > li .game-box:hover .header {
   filter: saturate(1.08) brightness(1.05);
-  transform: scale(1.015);
 }
 
 #game-list .game-box .info {
@@ -3137,15 +3133,12 @@ body.is-resizing #game-list {
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
-/* Gentle per-row feedback: the row lightens and its icon lifts slightly (reusing the .box transform
-   transition), helping the eye track a row across to its time / global-% on the right. */
+/* Gentle per-row feedback: the row lightens and shifts, helping the eye track a row across to its
+   time / global-% on the right. */
 #achievement .achievement-list ul > li:hover {
   background: color-mix(in srgb, var(--surface-sunken) 94%, transparent);
   border-color: color-mix(in srgb, var(--border) 22%, transparent);
   transform: translateX(2px);
-}
-#achievement .achievement-list ul > li:hover .box {
-  transform: scale(1.06);
 }
 
 #achievement .achievement-list ul > li.highlight {
@@ -7424,7 +7417,7 @@ body.is-resizing #game-list {
   transition: transform 0.22s ease;
 }
 #game-list.view-portrait ul > li .game-box:hover {
-  transform: translateY(-4px) scale(1.05);
+  transform: translateY(-4px);
 }
 #game-list.view-portrait ul > li .game-box .header {
   height: var(--library-cover-height);
@@ -15431,10 +15424,6 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   transition: transform var(--dur-base) var(--ease-out);
 }
 
-/* The card under the pointer comes forward a little in its frame. */
-.pg-tile:not(:disabled):hover .pg-picture img {
-  transform: scale(1.04);
-}
 
 /* Waiting for its picture: a soft sweep, so the gallery reads as loading rather than empty. */
 .pg-picture.is-loading {
