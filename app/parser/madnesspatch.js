@@ -166,6 +166,12 @@ function listProfiles(roots = checkpointRoots()) {
   return profiles.sort((left, right) => right.mtimeMs - left.mtimeMs || left.profile.localeCompare(right.profile));
 }
 
+// What the unlock state is read from, for the library's reuse check: each profile's file, and the
+// checkpoint folders themselves, whose time moves when a new profile folder appears.
+function stateFiles(roots = checkpointRoots()) {
+  return [...[].concat(roots), ...listProfiles(roots).map((entry) => entry.file)];
+}
+
 // Walk `dir` and the folders below it, breadth first, within the bounds below - the folder the user
 // adds in Settings -> Folders can be the game itself or a whole games library. There is only one
 // title here, so the first match wins.
@@ -342,6 +348,7 @@ module.exports.parseUnlockFlag = parseUnlockFlag;
 module.exports.achievementSupportEnabled = achievementSupportEnabled;
 module.exports.checkpointRoots = checkpointRoots;
 module.exports.listProfiles = listProfiles;
+module.exports.stateFiles = stateFiles;
 module.exports.readProfileState = readProfileState;
 module.exports.iconDirFor = iconDirFor;
 module.exports.decodeTextBuffer = decodeTextBuffer;

@@ -61,6 +61,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Dead Space 2 (MarkerPatch) and Alice: Madness Returns (MadnessPatch) show every unlock the
+  Watchdog announced.** The library kept the unlocks of its last scan when the patch's save changed
+  while the window was closed, and a game page opened while the library was still refreshing kept
+  showing the old list until it was opened again.
+
 - **Resetting or clearing one game no longer touches other games' achievements.** A GBE game
   whose `local_save_path` pointed at the `GSE Saves` folder itself, and that had not saved yet, was
   read from that whole folder, so "Reset achievements" or "Clear this game's data" on it cleared

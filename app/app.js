@@ -9239,6 +9239,8 @@ var app = {
       requestPsnTrophyLinks(finalList, { keepExpired: scanConfig.fastStart === true });
       learnOwnPlatinums(finalList).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
       ipcRenderer.send('close-puppeteer');
+      // A page opened from the stored library while this scan ran still shows the stored data.
+      if (gamePageToKeep === null && $('#achievement').is(':visible')) keepGamePageOpen($('#achievement .wrapper > .header').attr('data-appid'));
       const rescan = releaseScanGuard();
       // A refresh asked for meanwhile repaints the kept game page when it ends instead.
       if (!rescan) reopenKeptGamePage();

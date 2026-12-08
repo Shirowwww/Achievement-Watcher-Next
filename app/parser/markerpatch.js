@@ -143,6 +143,12 @@ function stateFilePath() {
   return firstExisting(stateFilePaths());
 }
 
+// The unlock state sits outside the install, so the library's reuse check has to look at it too:
+// every host's settings.txt, a missing one included, since the game may create it later.
+function stateFiles() {
+  return stateFilePaths();
+}
+
 function readState(stateFile) {
   const target = String(stateFile || '');
   if (!target || !isFile(target)) return null;
@@ -320,6 +326,7 @@ module.exports.parseSettingsFlag = parseSettingsFlag;
 module.exports.achievementSupportEnabled = achievementSupportEnabled;
 module.exports.stateFilePath = stateFilePath;
 module.exports.stateFilePaths = stateFilePaths;
+module.exports.stateFiles = stateFiles;
 module.exports.readState = readState;
 module.exports.iconDirFor = iconDirFor;
 module.exports.decodeTextBuffer = decodeTextBuffer;

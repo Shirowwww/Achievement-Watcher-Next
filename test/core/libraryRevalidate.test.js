@@ -45,6 +45,11 @@ test('F5, Settings, imports and the refresh pass share one path that keeps the t
   assert.match(apply, /selectedGames = new Set\(\[\.\.\.selectedGames\]\.filter\(\(appid\) => gameElements\.has\(appid\)\)\);/, 'a removed game leaves the selection');
   const revalidate = app.slice(app.indexOf('const revalidateLibrary = async () => {'), app.indexOf('const applyScannedList = '));
   assert.match(revalidate, /if \(!rescan\) reopenKeptGamePage\(\);/, 'an open game page is repainted from the scan data');
+  assert.match(
+    revalidate,
+    /if \(gamePageToKeep === null && \$\('#achievement'\)\.is\(':visible'\)\) keepGamePageOpen\(/,
+    'including a page opened from the stored library while the scan ran'
+  );
   assert.match(app, /if \(!revalidating\) reopenKeptGamePage\(\);/);
 });
 

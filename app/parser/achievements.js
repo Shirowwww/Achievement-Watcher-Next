@@ -4144,8 +4144,9 @@ const SOURCE_READERS = {
   },
   kytyps5: { ...sameModule(kytyps5), fullArtFallback: true },
   xlln: { ...sameModule(xlln), fullArtFallback: true },
-  markerpatch: sameModule(markerpatch),
-  madnesspatch: sameModule(madnesspatch),
+  // `stateFiles`: where the unlocks live when it is not the record's own path (the reuse check reads them).
+  markerpatch: { ...sameModule(markerpatch), stateFiles: () => markerpatch.stateFiles() },
+  madnesspatch: { ...sameModule(madnesspatch), stateFiles: () => madnesspatch.stateFiles() },
   // A recompiled port names its entry in recompPorts.js; Link's Awakening DX HD has none.
   pcports: {
     schema: (appid, { lang }) => (appid.data.port ? recompPorts.getGameData(appid.data) : pcports.getGameData(appid.data, lang)),
@@ -5457,8 +5458,15 @@ function achievementDataFiles(appidList) {
     const records = Array.isArray(entry && entry._sources) && entry._sources.length > 0 ? entry._sources : [entry];
     for (const record of records) {
       const data = (record && record.data) || {};
-      const dataPath = resolveAchievementDataPath(data);
-      if (dataPath) files.push(dataPath);
+      files.push(...achievementDataPaths(data));
+      const reader = Object.hasOwn(SOURCE_READERS, data.type) ? SOURCE_READERS[data.type] : null;
+      if (reader && typeof reader.stateFiles === 'function') {
+        try {
+          files.push(...reader.stateFiles(record));
+        } catch (err) {
+          if (debug) debug.log(`[${record.appid}] unlock state files not listed for the reuse check => ${err}`);
+        }
+      }
       const steamUser = data.userID && (data.userID.user || data.userID);
       const appid = (record && record.appid) || (entry && entry.appid);
       if (data.type === 'steamAPI' && data.cachePath && steamUser && appid)
