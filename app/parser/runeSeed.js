@@ -11,6 +11,8 @@ const fs = require('fs');
 const path = require('path');
 const { editTextBuffer } = require(path.join(__dirname, '..', 'util', 'achievementRelockText.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
+const emuSave = require(path.join(__dirname, 'emuSave.js'));
+const { entryState } = require(path.join(__dirname, 'saveState.js'));
 
 const RUNE_SAVE_DIR = /[\\/]steam[\\/]rune[\\/]\d+[\\/]?$/i;
 const INDEX_SECTION = 'steamachievements';
@@ -87,21 +89,66 @@ function seedText(text, names) {
   return { text: lines.join(eol), added };
 }
 
-// How many achievements the list names: 0 for RUNE's empty start, or a folder with no file yet.
-function listedCount(dir) {
+// The list decoded as seed() decodes it (a BOM or UTF-16 reads the same), or null with no file.
+function readListText(dir) {
   let buffer;
   try {
     buffer = fs.readFileSync(listFile(dir));
   } catch {
-    return fs.existsSync(dir) ? 0 : null;
+    return null;
   }
-  // Decoded as seed() decodes it, so a BOM or UTF-16 counts the same sections.
   let text = '';
   editTextBuffer(buffer, (decoded) => {
     text = decoded;
     return { text: decoded, changed: false };
   });
+  return text;
+}
+
+// How many achievements the list names: 0 for RUNE's empty start, or a folder with no file yet.
+function listedCount(dir) {
+  const text = readListText(dir);
+  if (text == null) return fs.existsSync(dir) ? 0 : null;
   return blocksOf(text.split(/\r?\n/)).filter((block) => block.name && !isIndex(block)).length;
+}
+
+/*
+  Names the list holds that the schema spells only in another case. RUNE matches names exactly, so a
+  game asking for "Lumiere" where Steam says LUMIERE gets a stray section and the real one stays locked.
+*/
+function caseMismatchesInText(text, names) {
+  const schema = (Array.isArray(names) ? names : []).map((name) => String(name == null ? '' : name).trim()).filter(Boolean);
+  const exact = new Set(schema);
+  const folded = new Set(schema.map((name) => name.toUpperCase()));
+  const blocks = blocksOf(String(text == null ? '' : text).split(/\r?\n/));
+  const sections = blocks.filter((block) => block.name && !isIndex(block)).map((block) => block.name);
+  const indexed = blocks
+    .filter(isIndex)
+    .flatMap((block) => block.lines.slice(1).map((line) => INDEX_ENTRY_RE.exec(line)))
+    .filter(Boolean)
+    .map((match) => match[1]);
+  return [...new Set([...sections, ...indexed])].filter((name) => !exact.has(name) && folded.has(name.toUpperCase()));
+}
+
+// The same read from a RUNE save folder, any host's: an absent or unreadable list has none.
+function caseMismatches(dir, names) {
+  const text = readListText(dir);
+  return text == null ? [] : caseMismatchesInText(text, names);
+}
+
+// The unlocks RUNE recorded, read as the library reads them: [{ name, unlockTime }], time in seconds.
+function unlocksIn(dir) {
+  const file = listFile(dir);
+  let entries;
+  try {
+    entries = emuSave.decodeSaveEntries(emuSave.parseSaveFile(file, fs.readFileSync(file)));
+  } catch {
+    return [];
+  }
+  return Object.entries(entries || {})
+    .map(([key, entry]) => entryState(key, entry, 'Rune'))
+    .filter((item) => item.state.Achieved)
+    .map((item) => ({ name: String(item.name), unlockTime: Number(item.state.UnlockTime) || 0 }));
 }
 
 /*
@@ -127,4 +174,4 @@ function seed({ dir, names } = {}) {
   return { file, added };
 }
 
-module.exports = { isRuneSaveDir, listFile, seedText, listedCount, seed };
+module.exports = { isRuneSaveDir, listFile, seedText, listedCount, caseMismatchesInText, caseMismatches, unlocksIn, seed };

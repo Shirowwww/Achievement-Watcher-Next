@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const crackLoaderDetect = require('./crackLoaderDetect.js');
+const runtimeSaveSeed = require('./runtimeSaveSeed.js');
 const { unlinkForce, removeTreeForce, writeFileAtomicSync } = require('./replaceFile.js');
 
 const SWITCH_RECORD = '.aw-next-switch.json';
@@ -82,9 +83,10 @@ function readRecord(target) {
     const record = JSON.parse(fs.readFileSync(path.join(target, SWITCH_RECORD), 'utf8'));
     const created = Array.isArray(record.created) ? record.created.filter((entry) => typeof entry === 'string') : [];
     const saved = record.saved && typeof record.saved === 'object' ? record.saved : {};
-    return { created, saved };
+    const seeds = Array.isArray(record.seeds) ? record.seeds.filter((entry) => typeof entry === 'string') : [];
+    return { created, saved, seeds };
   } catch {
-    return { created: [], saved: {} };
+    return { created: [], saved: {}, seeds: [] };
   }
 }
 
@@ -114,8 +116,9 @@ const sameBytes = (a, b) => {
   }
 };
 
-// After the switch: the record of what it added and of what it rewrote, kept across switches.
-function finish({ dirs, target, before, saved }) {
+// After the switch: the record of what it added and rewrote, kept across switches. `seeds` are the
+// save files it created outside the game folder, by full path.
+function finish({ dirs, target, before, saved, seeds = [] }) {
   const base = path.dirname(target);
   const after = footprint(dirs, target);
   const created = [...after]
@@ -125,7 +128,9 @@ function finish({ dirs, target, before, saved }) {
   const previous = readRecord(target);
   // An earlier switch not undone yet: its originals are the release's, so they win.
   const record = { created: [...new Set([...previous.created, ...created])], saved: { ...rewritten, ...previous.saved } };
-  if (record.created.length === 0 && Object.keys(record.saved).length === 0) return record;
+  const allSeeds = [...new Set([...previous.seeds, ...seeds.filter(Boolean).map((file) => path.resolve(file))])];
+  if (allSeeds.length > 0) record.seeds = allSeeds;
+  if (record.created.length === 0 && Object.keys(record.saved).length === 0 && allSeeds.length === 0) return record;
   fs.mkdirSync(target, { recursive: true });
   fs.writeFileSync(path.join(target, SWITCH_RECORD), `${JSON.stringify(record, null, 2)}\n`);
   return record;
@@ -138,7 +143,7 @@ function undoRecorded(dir) {
   const target = path.join(dir, 'steam_settings');
   const recordFile = path.join(target, SWITCH_RECORD);
   if (!fs.existsSync(recordFile)) return { restored: [], removed: [] };
-  const { created, saved } = readRecord(target);
+  const { created, saved, seeds } = readRecord(target);
   const restored = [];
   for (const [file, copy] of Object.entries(saved)) {
     const from = path.resolve(dir, copy);
@@ -148,6 +153,8 @@ function undoRecorded(dir) {
   }
   const entries = created.map((entry) => ({ entry, full: path.resolve(dir, entry) }));
   const removed = entries.filter(({ entry, full }) => !entry.endsWith('/') && !/\.bak$/i.test(entry) && fs.existsSync(full) && unlinkForce(full)).map(({ full }) => full);
+  // A seeded save the emulator has written to since is the player's now, and stays.
+  removed.push(...seeds.filter((file) => runtimeSaveSeed.forget(file)));
   if (!unlinkForce(recordFile)) throw new Error(`could not remove ${recordFile}`);
   // Deepest first. A backup the switch made goes whole; any other folder only once empty.
   const folders = entries.filter((item) => item.entry.endsWith('/')).sort((a, b) => b.full.length - a.full.length);

@@ -910,15 +910,30 @@ function runtimeMaxProgress(achievement) {
   return Number.isFinite(value) && value > 0 ? value : 1;
 }
 
-function buildRuntimeAchievementsState({ schema, steamSettings } = {}) {
+// The earliest time per upper-cased name: another crack may have spelled a name in its own case.
+function earnedTimes(earned) {
+  const times = new Map();
+  for (const entry of Array.isArray(earned) ? earned : []) {
+    if (!entry || entry.name == null) continue;
+    const key = String(entry.name).toUpperCase();
+    const time = Math.max(0, Math.floor(Number(entry.unlockTime) || 0));
+    if (!times.has(key) || (time > 0 && (times.get(key) === 0 || time < times.get(key)))) times.set(key, time);
+  }
+  return times;
+}
+
+// `earned`: [{ name, unlockTime }] in seconds, unlocks another crack recorded, carried over as earned.
+function buildRuntimeAchievementsState({ schema, steamSettings, earned = [] } = {}) {
   const state = {};
+  const times = earnedTimes(earned);
   for (const achievement of schemaAchievementsForRuntime({ schema, steamSettings })) {
     if (!achievement || achievement.name == null) continue;
     const name = String(achievement.name);
     if (!name) continue;
+    const carried = times.has(name.toUpperCase());
     state[name] = {
-      earned: false,
-      earned_time: 0,
+      earned: carried,
+      earned_time: carried ? times.get(name.toUpperCase()) : 0,
       max_progress: runtimeMaxProgress(achievement),
       progress: 0,
     };
@@ -955,13 +970,14 @@ function runtimeSaveFolders({ steamSettings, appid, types = ['gbe'] } = {}) {
     .map((entry) => path.join(entry.root, String(appid)));
 }
 
-function seedRuntimeSave({ appid, schema, steamSettings, savesRoots = null, types = ['gbe'] } = {}) {
-  const summary = { appid: appid != null ? String(appid) : null, entries: 0, roots: [], created: [], skipped: [] };
+function seedRuntimeSave({ appid, schema, steamSettings, savesRoots = null, types = ['gbe'], earned = [] } = {}) {
+  const summary = { appid: appid != null ? String(appid) : null, entries: 0, carried: 0, roots: [], created: [], skipped: [] };
   // The emulator saves under a Steam appid; a hand-added game's library id (manual-...) is not one.
   if (!/^[0-9]+$/.test(summary.appid || '')) return summary;
 
-  const state = buildRuntimeAchievementsState({ schema, steamSettings });
+  const state = buildRuntimeAchievementsState({ schema, steamSettings, earned });
   summary.entries = Object.keys(state).length;
+  summary.carried = Object.values(state).filter((entry) => entry.earned).length;
   if (summary.entries === 0) return summary;
 
   const wantedTypes = new Set((Array.isArray(types) ? types : [types]).filter(Boolean));
@@ -985,36 +1001,17 @@ function seedRuntimeSave({ appid, schema, steamSettings, savesRoots = null, type
     fs.writeFileSync(file, JSON.stringify(state, null, 2));
     // Recorded, so a later diagnosis can say "AW Next wrote this, the emulator has not" instead of
     // reporting the placeholder as evidence the setup works.
-    runtimeSaveSeed.record(file, { appid: summary.appid, entries: summary.entries });
+    // A carried unlock is still AW's writing, not the emulator's: the marker keeps saying so.
+    runtimeSaveSeed.record(file, { appid: summary.appid, entries: summary.entries, ...(summary.carried > 0 ? { carried: summary.carried } : {}) });
     summary.created.push({ type, file });
   }
   return summary;
 }
 
-/*
-  The placeholders an earlier seed left in the standard roots of a setup that saves elsewhere. Only a
-  file still byte for byte what AW wrote goes, with the folders it created when they are left empty:
-  anything the emulator touched is a save. Returns the files removed.
-*/
+// The placeholders an earlier seed left in the standard roots of a setup that saves elsewhere.
 function forgetMisplacedSeeds({ appid, steamSettings, savesRoots = writableSavesRoots(steamSettings, appid) } = {}) {
-  const removed = [];
-  if (appid == null || !configuredSaveRoot(steamSettings)) return removed;
-  for (const { root } of savesRoots || []) {
-    const folder = path.join(root, String(appid));
-    const file = path.join(folder, 'achievements.json');
-    if (!runtimeSaveSeed.isUntouchedSeed(file)) continue;
-    fs.rmSync(file, { force: true });
-    runtimeSaveSeed.clear(file);
-    for (const dir of [path.join(folder, 'stats'), folder]) {
-      try {
-        fs.rmdirSync(dir);
-      } catch {
-        /* not empty or already gone: what is left there is not ours to remove */
-      }
-    }
-    removed.push(file);
-  }
-  return removed;
+  if (appid == null || !configuredSaveRoot(steamSettings)) return [];
+  return (savesRoots || []).map(({ root }) => path.join(root, String(appid), 'achievements.json')).filter((file) => runtimeSaveSeed.forget(file));
 }
 
 /*

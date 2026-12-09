@@ -14,6 +14,11 @@ const test = require('node:test');
 
 const runeSeed = require('../../app/parser/runeSeed.js');
 const emuSave = require('../../app/parser/emuSave.js');
+const { saveState } = require('../../app/parser/saveState.js');
+const { buildAchievementSchemaIndex, findAchievementInSchema } = require('../../app/parser/achievementSchemaIndex.js');
+const { buildSchemaIndex, findSchemaAchievement } = require('../../watchdog/util/achievementIndex.js');
+const monitor = require('../../watchdog/monitor.js');
+const { SCHEMA_NAMES, runeIni } = require('../helpers/runeCaseMismatch.js');
 
 const EMPTY = '[SteamAchievements]\r\nCount=0\r\n';
 
@@ -99,6 +104,44 @@ test('only a Steam\\RUNE\\<appid> folder is a RUNE save', () => {
   assert.equal(runeSeed.isRuneSaveDir('/home/u/.wine/drive_c/users/Public/Documents/Steam/RUNE/3287520/'), true);
   assert.equal(runeSeed.isRuneSaveDir('C:\\Users\\Public\\Documents\\Steam\\CODEX\\3287520'), false);
   assert.equal(runeSeed.isRuneSaveDir('C:\\Users\\Public\\Documents\\Steam\\RUNE'), false);
+});
+
+test('a name the game spelled in another case than Steam is found, in its sections and its index', () => {
+  assert.deepEqual(runeSeed.caseMismatchesInText(runeIni(), SCHEMA_NAMES), ['Lumiere']);
+  const indexOnly = '[LUMIERE]\nAchieved=0\n[SteamAchievements]\n00000=LUMIERE\n00001=Break\nCount=2\n';
+  assert.deepEqual(runeSeed.caseMismatchesInText(indexOnly, ['LUMIERE', 'BREAK']), ['Break'], 'an index entry alone counts too');
+});
+
+test('a list with Steam names only, an empty one, or names unknown to the schema has no mismatch', () => {
+  assert.deepEqual(runeSeed.caseMismatchesInText(runeIni({ stray: false }), SCHEMA_NAMES), []);
+  assert.deepEqual(runeSeed.caseMismatchesInText(EMPTY, SCHEMA_NAMES), []);
+  assert.deepEqual(runeSeed.caseMismatchesInText('', SCHEMA_NAMES), []);
+  assert.deepEqual(runeSeed.caseMismatchesInText('[Other]\nAchieved=1\n', SCHEMA_NAMES), [], 'not a schema name in any case');
+  assert.deepEqual(runeSeed.caseMismatchesInText(runeIni(), []), [], 'no schema, nothing to compare');
+});
+
+test('the folder read finds the mismatch in any RUNE folder, and none when there is no file', () => {
+  const dir = runeDir('1903340');
+  assert.deepEqual(runeSeed.caseMismatches(dir, SCHEMA_NAMES), []);
+  assert.deepEqual(runeSeed.caseMismatches(path.join(dir, 'missing'), SCHEMA_NAMES), []);
+  fs.writeFileSync(path.join(dir, 'achievements.ini'), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(runeIni(), 'utf16le')]));
+  assert.deepEqual(runeSeed.caseMismatches(dir, SCHEMA_NAMES), ['Lumiere'], 'decoded as the seed reads it');
+});
+
+test('the stray entry reads as the Steam achievement it stands for, with no phantom and no double count', async () => {
+  const dir = runeDir('1903340');
+  const file = path.join(dir, 'achievements.ini');
+  fs.writeFileSync(file, runeIni());
+  const schema = SCHEMA_NAMES.map((name) => ({ name }));
+  const appIndex = buildAchievementSchemaIndex(schema);
+  const items = saveState(await emuSave.readSaveFile(file), { source: 'Rune' });
+  assert.ok(items.every((item) => findAchievementInSchema(appIndex, item.entry, item.key)), 'every entry maps onto the schema');
+  const unlocked = new Set(items.filter((item) => item.state.Achieved).map((item) => findAchievementInSchema(appIndex, item.entry, item.key).name));
+  assert.deepEqual([...unlocked].sort(), ['LUMIERE', 'LUMIERE_MIME']);
+  const watchdogIndex = buildSchemaIndex(schema);
+  const parsed = await monitor.parse(file, { source: 'Rune' });
+  const notified = new Set(parsed.filter((entry) => entry.Achieved).map((entry) => findSchemaAchievement(watchdogIndex, entry).name));
+  assert.deepEqual([...notified].sort(), ['LUMIERE', 'LUMIERE_MIME'], 'the Watchdog reads the same two unlocks');
 });
 
 test('a folder that is not a RUNE save is refused', () => {

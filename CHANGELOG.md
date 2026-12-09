@@ -33,6 +33,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **RUNE games that spell their achievements differently from Steam.** Some games ask for an
+  achievement with other upper and lower case than Steam's name, and RUNE only knows the exact name,
+  so most unlocks are never recorded. Game Health now spots it and offers to switch to the supported
+  emulator, which ignores case, even if a few achievements did unlock. The ones RUNE recorded are
+  carried into the new save, so nothing earned is lost.
 - **Locked achievements stand out in the one-list view.** When a game's page shows unlocked and
   locked achievements together, locked rows are dimmed and come back to full brightness on hover.
 - **The library shows at once, even when it needs a new scan (#269).** When the stored library is

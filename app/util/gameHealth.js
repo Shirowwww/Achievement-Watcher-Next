@@ -540,13 +540,19 @@ function emulatorCheck(rawSignals) {
     const loader = coldClientFindings(signals, goldberg);
     // RUNE's list still empty after play (#246): some games read it before unlocking and stop there.
     const emptyList = idle && !!signals.runeSave && signals.runeSave.listed === 0 && num(signals.achievements && signals.achievements.total) > 0;
-    return check('emulator', oldSave || stalled || replacedBy || offline || emptyList || loader.warn ? LEVEL.WARN : LEVEL.INFO, {
+    // The game spells some names in another case than Steam and RUNE matches them exactly, so those
+    // unlocks never reach the real entry, whatever else unlocked. GBE Fork ignores the case.
+    const caseNames = signals.runeSave && Array.isArray(signals.runeSave.caseMismatches) ? signals.runeSave.caseMismatches : [];
+    const caseMismatch = caseNames.length > 0;
+    const caseSwitch = caseMismatch && signals.crackLoader.replaceable === true && signals.ubisoftSteam !== true;
+    return check('emulator', oldSave || stalled || replacedBy || offline || emptyList || caseMismatch || loader.warn ? LEVEL.WARN : LEVEL.INFO, {
       params: {
         servedBy: signals.crackLoader.name,
         ...(replacedBy ? { replacedBy } : {}),
         ...(idle ? { idle: true } : {}),
         ...(stalled ? { stalled: true, canSwitch } : {}),
         ...(emptyList ? { emptyList: true } : {}),
+        ...(caseMismatch ? { caseMismatch: caseNames.slice(), caseSwitch } : {}),
         ...(oldSave ? { oldSave: true } : {}),
         ...(offline ? { offline: true } : {}),
         ...loader.params,
@@ -554,7 +560,7 @@ function emulatorCheck(rawSignals) {
       actions: [
         ...(offline ? [ACTION.SET_ONLINE] : []),
         ...(emptyList ? [ACTION.SEED_RUNE_LIST] : []),
-        ...(canSwitch ? [ACTION.SWITCH_RUNTIME] : []),
+        ...(canSwitch || caseSwitch ? [ACTION.SWITCH_RUNTIME] : []),
         ...loader.actions,
       ],
     });
@@ -930,6 +936,8 @@ function explain(state, checks, signals) {
   // A named cause for "nothing recorded" with its own one-click fix; before REFramework ran it is only a note.
   const reframework = emulator && emulator.params && emulator.params.reframework;
   if (reframework === 'missing' || reframework === 'stale') return { reason: 'reframework-hides-settings', params: emulator.params };
+  // Named before the empty list and "records nothing": unlocks already seen do not clear it.
+  if (emulator && emulator.params && emulator.params.caseMismatch) return { reason: 'rune-case-mismatch', params: emulator.params };
   // Before "records nothing": a named cause with a fix that keeps the crack.
   if (emulator && emulator.params && emulator.params.emptyList) return { reason: 'rune-empty-list', params: emulator.params };
   if (emulator && emulator.params && emulator.params.stalled) return { reason: 'crack-records-nothing', params: emulator.params };

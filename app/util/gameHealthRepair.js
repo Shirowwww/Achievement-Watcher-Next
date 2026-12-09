@@ -341,6 +341,7 @@ async function switchToSupportedRuntime({
   dlls,
   legacyDlc = null,
   sideline = () => [],
+  carriedUnlocks = [],
   log,
 } = {}) {
   if (!/^[0-9]+$/.test(String(appid || ''))) throw new Error('switchToSupportedRuntime: GBE needs a Steam appid, none is known for this game');
@@ -363,8 +364,11 @@ async function switchToSupportedRuntime({
   if (!fs.existsSync(path.join(target, 'steam_appid.txt'))) goldberg.writeSteamAppId({ steamSettings: target, appid });
   // No icon download here: that is network, and a missing icon is offered by the rewrite later.
   const written = await gbeSchemaFiles.rewrite({ steamSettings: target, schema, emulator: 'gbe', reference });
-  runtimeSwitchUndo.finish(before);
-  return { ...summary, steamSettings: target, sidelined, schema: written.schema };
+  // The old crack's unlocks (`carriedUnlocks`: [{ name, unlockTime }]) start GBE's save, so the game
+  // sees them as earned. Only into a save GBE does not have yet: an existing one is never rewritten.
+  const seeded = Array.isArray(carriedUnlocks) && carriedUnlocks.length > 0 ? goldberg.seedRuntimeSave({ appid, schema, steamSettings: target, types: ['gbe'], earned: carriedUnlocks }) : null;
+  runtimeSwitchUndo.finish({ ...before, seeds: seeded ? seeded.created.map((entry) => entry.file) : [] });
+  return { ...summary, steamSettings: target, sidelined, schema: written.schema, ...(seeded ? { seeded } : {}) };
 }
 
 /*

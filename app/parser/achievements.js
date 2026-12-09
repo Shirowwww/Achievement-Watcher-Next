@@ -205,6 +205,17 @@ function withoutUnearnedArchived(achievement) {
 }
 
 /*
+  One entry of the first save a game is read from, onto its schema achievement. The same save can name
+  it twice in two cases (RUNE: "Lumiere" beside LUMIERE): a locked twin, before or after, never takes
+  the unlock back. `earned` holds the achievements this save already unlocked.
+*/
+function applyOwnSourceEntry(achievement, parsed, earned) {
+  if (!parsed.Achieved && earned.has(achievement)) return;
+  Object.assign(achievement, parsed);
+  if (parsed.Achieved) earned.add(achievement);
+}
+
+/*
   An achievement Steam no longer lists (parser/steam.js marks it removed) leaves the list and every
   count, earned or not; it travels apart in `removed`, which the page shows greyed below the others.
 */
@@ -5237,6 +5248,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     for (let appid of appids) {
       if (isDuplicate && !option.achievement.mergeDuplicate) continue;
       let appliedFromThisSource = false;
+      // Achievements this save already unlocked under one spelling (RUNE: "Lumiere" beside LUMIERE).
+      const earnedInThisSource = new Set();
 
       let root = {};
       try {
@@ -5352,7 +5365,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
               }
             }
           } else {
-            Object.assign(achievement, parsed);
+            applyOwnSourceEntry(achievement, parsed, earnedInThisSource);
           }
           appliedFromThisSource = true;
         } catch (err) {
@@ -5891,6 +5904,7 @@ module.exports._internal = {
   normalizeSaveEntry,
   withoutUnearnedArchived,
   withoutRemoved,
+  applyOwnSourceEntry,
   removeInertGoldbergSettings,
   emulatorReadsSettings,
   holdsClaimedInstall,

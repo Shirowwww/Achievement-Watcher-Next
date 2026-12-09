@@ -430,10 +430,12 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     emulated,
     achievementsCheckedAt,
     saveSources,
-    // RUNE's list, read so an empty one after play can be named (#246).
+    // RUNE's list, read so an empty one after play (#246) or names in another case can be named.
     runeSave: (() => {
       const dir = runeSaveDirOf(game);
-      return dir ? { dir, listed: runeSeed.listedCount(dir) } : null;
+      if (!dir) return null;
+      const names = ((game.achievement && game.achievement.list) || []).map((entry) => entry && entry.name).filter(Boolean);
+      return { dir, listed: runeSeed.listedCount(dir), caseMismatches: runeSeed.caseMismatches(dir, names) };
     })(),
     // DLC settings are offered only when Settings lets AW Next manage DLC.
     manageDlc: !!(app.config && app.config.emulator && app.config.emulator.manageDlc === true),
@@ -674,6 +676,18 @@ function gameHealthExplanationText(report) {
         "Ce jeu a tourné avec {servedBy}, mais son achievements.ini ne liste encore aucun succès. Certains jeux vérifient cette liste avant de débloquer quoi que ce soit et s'arrêtent quand elle est vide : rien n'est jamais enregistré. AW Next peut la remplir avec tous les succès verrouillés : le crack reste tel quel, et le fichier actuel est conservé.",
         p
       );
+    case 'rune-case-mismatch':
+      return p.caseSwitch
+        ? t(
+            'gh-why-rune-case-mismatch',
+            'This game names its achievements a little differently from Steam (upper and lower case), and RUNE only recognises the exact Steam names, so most of them will never be recorded. The supported emulator ignores that difference: AW Next can install it over RUNE, and the current file is kept.',
+            "Ce jeu nomme ses succès un peu autrement que Steam (majuscules et minuscules), et RUNE ne reconnaît que les noms exacts de Steam : la plupart ne seront jamais enregistrés. L'émulateur pris en charge ignore cette différence : AW Next peut l'installer par-dessus RUNE, et le fichier actuel est conservé."
+          )
+        : t(
+            'gh-why-rune-case-mismatch-fixed',
+            'This game names its achievements a little differently from Steam (upper and lower case), and RUNE only recognises the exact Steam names, so most of them will never be recorded. RUNE cannot be replaced from here: setting the game up with the Goldberg Steam emulator (gbe_fork), which ignores that difference, fixes it.',
+            "Ce jeu nomme ses succès un peu autrement que Steam (majuscules et minuscules), et RUNE ne reconnaît que les noms exacts de Steam : la plupart ne seront jamais enregistrés. RUNE ne peut pas être remplacé d'ici : configurer le jeu avec l'émulateur Steam Goldberg (gbe_fork), qui ignore cette différence, règle le problème."
+          );
     case 'reframework-hides-settings':
       return t(
         'gh-why-reframework-hides-settings',
@@ -997,6 +1011,7 @@ function gameHealthCheckValue(entry, simple) {
         if (p.topics && p.topics.length) return [servedBy, ...p.topics.map(gameHealthIssueTopicLabel)].join(' · ');
         if (p.viaLoader) return `${servedBy} · ${t('gh-value-coldclient-via-loader', 'Play starts it through its loader', 'Jouer le lance par son loader')}`;
         if (p.replacedBy) return `${servedBy} · ${t('gh-value-runtime-replaced', 'steam_api.dll replaced by {replacedBy}', 'steam_api.dll remplacé par {replacedBy}', { replacedBy: p.replacedBy })}`;
+        if (p.caseMismatch) return `${servedBy} · ${t('gh-value-rune-case-mismatch', 'achievement names differ from Steam in case', 'noms de succès différents de Steam par la casse')}`;
         if (p.emptyList) return `${servedBy} · ${t('gh-value-rune-empty-list', 'its achievement list is empty', 'sa liste de succès est vide')}`;
         if (p.oldSave) return `${servedBy} · ${t('gh-value-old-goldberg-save', 'the only save found is an old Goldberg one it never writes', 'la seule sauvegarde trouvée est une ancienne sauvegarde Goldberg qu’il n’écrit jamais')}`;
         return p.idle ? `${servedBy} · ${t('gh-value-none-yet', 'nothing recorded yet', 'rien d’enregistré pour l’instant')}` : servedBy;
@@ -2403,8 +2418,12 @@ async function runGameHealthAction(appid, action, button) {
       });
       setGameHealthProgress({ phase: 'runtime' });
     }
+    // RUNE's unlocks go into the save GBE starts from, which the journal then watches as well.
+    const runeDir = switching ? runeSaveDirOf(game) : '';
+    const carriedUnlocks = runeDir ? runeSeed.unlocksIn(runeDir) : [];
+    const saveFolders = carriedUnlocks.length > 0 ? goldberg.runtimeSaveFolders({ steamSettings: switchSettings, appid: ghWritableAppid(appid, game) }) : [];
     try {
-      const roots = repairJournal.gbeRoots({ runtimeDirs: [game.gameDir, ...plan.dirs], settingsDirs: [switchSettings] });
+      const roots = repairJournal.gbeRoots({ runtimeDirs: [game.gameDir, ...plan.dirs], settingsDirs: [switchSettings], saveFolders });
       summary = await journaledRepair(appid, action, roots, () => {
         if (switching) {
           return gameHealthRepair.switchToSupportedRuntime({
@@ -2417,6 +2436,7 @@ async function runGameHealthAction(appid, action, button) {
             reference,
             dlls,
             legacyDlc,
+            carriedUnlocks,
             log: debug,
             sideline: () => {
               sidelined = crackLoaderDetect.disableLoaderMarkers([game.gameDir, ...plan.dirs]);
@@ -2439,6 +2459,13 @@ async function runGameHealthAction(appid, action, button) {
       });
     } finally {
       setGameHealthProgress(null);
+    }
+    if (summary && summary.seeded) {
+      const files = summary.seeded.created.map((entry) => entry.file).join(', ');
+      const outcome = files
+        ? `${summary.seeded.carried} carried into the new GBE save ${files}`
+        : `none carried, GBE already has a save (${summary.seeded.skipped.map((entry) => entry.file).join(', ') || 'no save folder'})`;
+      debug.log(`[health] ${appid} ${carriedUnlocks.length} RUNE unlock(s) read, ${outcome}`);
     }
     remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: 'info',

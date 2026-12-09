@@ -89,4 +89,23 @@ function clear(saveFile) {
   }
 }
 
-module.exports = { MARKER_NAME, markerFile, fingerprint, record, read, isUntouchedSeed, clear };
+/*
+  Removes a seeded save only while it is byte for byte what AW wrote, with the folders it created
+  when they are left empty: anything the emulator touched is a save. True when it went.
+*/
+function forget(saveFile) {
+  if (!isUntouchedSeed(saveFile)) return false;
+  const folder = path.dirname(saveFile);
+  fs.rmSync(saveFile, { force: true });
+  clear(saveFile);
+  for (const dir of [path.join(folder, 'stats'), folder]) {
+    try {
+      fs.rmdirSync(dir);
+    } catch {
+      /* not empty or already gone: what is left there is not ours to remove */
+    }
+  }
+  return true;
+}
+
+module.exports = { MARKER_NAME, markerFile, fingerprint, record, read, isUntouchedSeed, clear, forget };

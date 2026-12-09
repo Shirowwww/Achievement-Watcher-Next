@@ -207,3 +207,23 @@ test('bare digit remap leaves a save alone once any key is not a bare number', (
   const mixed = { 1: { earned: true }, POP_TLC_2: { earned: true } };
   assert.equal(remapBareObjectiveKeys(mixed, schema, 2751000), mixed, 'already-prefixed saves are the normal Steam-reader path');
 });
+
+// RUNE names one achievement twice when the game spells it in another case ("Lumiere" beside LUMIERE).
+test('an unlock in one spelling wins over a locked twin in the same save, in either order', () => {
+  const { applyOwnSourceEntry } = achievements._internal;
+  const unlocked = { Achieved: true, CurProgress: 0, UnlockTime: 1765200000 };
+  const locked = { Achieved: false, CurProgress: 0, UnlockTime: 0 };
+  for (const order of [
+    [locked, unlocked],
+    [unlocked, locked],
+  ]) {
+    const achievement = { name: 'LUMIERE', Achieved: false };
+    const earned = new Set();
+    for (const parsed of order) applyOwnSourceEntry(achievement, { ...parsed }, earned);
+    assert.equal(achievement.Achieved, true);
+    assert.equal(achievement.UnlockTime, 1765200000);
+  }
+  const single = { name: 'BREAK', Achieved: false };
+  applyOwnSourceEntry(single, { ...locked, CurProgress: 3 }, new Set());
+  assert.equal(single.CurProgress, 3, 'a lone locked entry still applies as before');
+});
