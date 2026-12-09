@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const unrealLayout = require('./unrealLayout.js');
+const electronLayout = require('./electronLayout.js');
 const crackLoaderDetect = require('./crackLoaderDetect.js');
 const gbeSchemaFiles = require('../parser/gbeSchema.js');
 const steamApiCallers = require('../parser/steamApiCallers.js');
@@ -46,7 +47,8 @@ function settingsTarget({ current, dllDirs = [], exePath = null, gameDir = '' })
     changed nothing in the game. Resolved from gameDir as well as from the diagnosed dll folders,
     because the engine's copy is still Valve's own until the fix replaces it.
   */
-  const engineDir = dirs.find((dir) => unrealLayout.isSteamworksDllDir(dir)) || unrealLayout.steamworksDllDirs(gameDir)[0];
+  // An Electron game's native Steam module reads the folder beside its own dll the same way.
+  const engineDir = dirs.find((dir) => unrealLayout.isSteamworksDllDir(dir)) || unrealLayout.steamworksDllDirs(gameDir)[0] || electronLayout.nativeModuleDllDirs(gameDir)[0];
   if (engineDir) return sameDir(engineDir, currentParent) ? current : path.join(engineDir, 'steam_settings');
   if (dirs.length === 0) return current;
   if (currentParent && dirs.some((dir) => sameDir(dir, currentParent))) return current;

@@ -14,6 +14,7 @@ const coldClient = require(path.join(__dirname, '..', 'util', 'coldClient.js'));
 const winHosts = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const unrealLayout = require(path.join(__dirname, '..', 'util', 'unrealLayout.js'));
 const unityLayout = require(path.join(__dirname, '..', 'util', 'unityLayout.js'));
+const electronLayout = require(path.join(__dirname, '..', 'util', 'electronLayout.js'));
 const { isSharedSaveRoot } = require(path.join(__dirname, 'saveRoots.js'));
 const runtimeSaveSeed = require(path.join(__dirname, '..', 'util', 'runtimeSaveSeed.js'));
 const { parseIni, stringifyIni, getIniSection, readIniSectionValues, upsertIniSection, upsertIniKeys, sanitizeIniValue, INI_TRUE } = require(path.join(__dirname, '..', 'util', 'emuIni.js'));
@@ -163,8 +164,17 @@ function steamApiImportedBy(exe) {
   setup is left alone. Returns the Plugins folders at fault, empty when none is.
 */
 function unityPluginsNotEmulated(gameDir, sideLoaded) {
+  return firstLoadedNotEmulated(gameDir, sideLoaded, unityLayout.pluginDllDirs(gameDir));
+}
+
+// The same for an Electron or NW.js game: its native Steam module loads the dll beside it.
+function nativeModulesNotEmulated(gameDir, sideLoaded) {
+  return firstLoadedNotEmulated(gameDir, sideLoaded, electronLayout.nativeModuleDllDirs(gameDir));
+}
+
+function firstLoadedNotEmulated(gameDir, sideLoaded, dirs) {
   if (sideLoaded || crackLoaderDetect.proxyLoadedRuntime(gameDir)) return [];
-  const runtimes = loadedRuntimes(unityLayout.pluginDllDirs(gameDir));
+  const runtimes = loadedRuntimes(dirs);
   return runtimes.length > 0 && runtimes.every((entry) => !entry.emulated) ? runtimes.map((entry) => entry.dir) : [];
 }
 
@@ -527,7 +537,8 @@ function detectEmulator(gameDir) {
     the dll countable, replaceable and backupable; without it a GBE fix validated perfectly while
     the process kept loading an untouched dll. See util/unrealLayout.js.
   */
-  for (const dllPath of unrealLayout.steamworksDlls(gameDir)) {
+  // An Electron or NW.js game's native Steam module loads its dll four to six levels down the same way.
+  for (const dllPath of [...unrealLayout.steamworksDlls(gameDir), ...electronLayout.nativeModuleDlls(gameDir)]) {
     // A packaged build always ships Valve's own dll there, so presence alone proves nothing: only an
     // emulator dll, or one with a steam_settings beside it, is evidence of a setup. Counting the
     // stock SDK copy would report every legitimately installed Unreal game as emulated.
@@ -1273,6 +1284,7 @@ function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesR
   // Only when NO served folder has a real runtime: one good dll is enough for the setup to work.
   const allInert = !loaderSettings && inertDirs.length > 0 && inertDirs.length === servedRuntimes.length;
   const unityInert = allInert || loaderSettings ? [] : unityPluginsNotEmulated(gameDir, runsBesideSettings);
+  const moduleInert = allInert || loaderSettings || unityInert.length > 0 ? [] : nativeModulesNotEmulated(gameDir, runsBesideSettings);
   if (allInert) {
     // VOICES38 needs the Valve dll it ships: no runtime is ever swapped in there.
     const keptBy = inertDirs.map(crackLoaderDetect.steamApiKeptBy).find(Boolean) || '';
@@ -1294,6 +1306,14 @@ function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesR
       'RUNTIME_DLL_NOT_EMULATOR',
       `This Unity game loads the steam_api dll in ${unityInert.join(', ')}, which is not a Goldberg/GBE runtime${report.loader ? ` (${report.loader})` : ''}, so the emulator elsewhere in the folder is never loaded and nothing is saved.`,
       { dllDirs: unityInert, loader: report.loader || '' }
+    );
+  } else if (moduleInert.length > 0) {
+    report.foreignRuntimeDirs = [...inertDirs, ...moduleInert];
+    add(
+      'error',
+      'RUNTIME_DLL_NOT_EMULATOR',
+      `This Electron game's Steam module loads the steam_api dll in ${moduleInert.join(', ')}, which is not a Goldberg/GBE runtime${report.loader ? ` (${report.loader})` : ''}, so the emulator elsewhere in the folder is never loaded and nothing is saved.`,
+      { dllDirs: moduleInert, loader: report.loader || '' }
     );
   }
 

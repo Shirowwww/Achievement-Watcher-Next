@@ -10,6 +10,7 @@ const crackLoaderDetect = require('./crackLoaderDetect.js');
 // Through the listing memo: inside one open scope (a right-click) the three walks below read each folder once.
 const dirCache = require('./dirCache.js');
 const unrealLayout = require('./unrealLayout.js');
+const electronLayout = require('./electronLayout.js');
 const exeDetect = require('../parser/exeDetect.js');
 const launcherDetect = require('../parser/launcherDetect.js');
 const uplayR2Loader = require('../parser/uplayR2Loader.js');
@@ -26,6 +27,8 @@ function hasSteamApiDll(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) return false;
   // A packaged Unreal build keeps its dll six levels down, past the depth this walk stops at.
   if (unrealLayout.steamworksDlls(gameDir).length > 0) return true;
+  // So does an Electron game's native Steam module (resources/app/.../native_modules/lib).
+  if (electronLayout.nativeModuleDlls(gameDir).length > 0) return true;
   const queue = [{ dir: path.resolve(gameDir), depth: 0 }];
   let visited = 0;
   while (queue.length && visited < maxDirectories) {
@@ -69,8 +72,9 @@ function findExistingFix(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
       if (depth < maxDepth) queue.push({ dir: path.join(dir, entry.name), depth: depth + 1 });
     }
   }
-  // Same blind spot as above: a packaged Unreal build's own setup sits beside the engine's dll.
-  for (const dir of unrealLayout.steamworksDllDirs(gameDir)) {
+  // Same blind spot as above: a packaged Unreal build's own setup sits beside the engine's dll, an
+  // Electron game's beside its native Steam module.
+  for (const dir of [...unrealLayout.steamworksDllDirs(gameDir), ...electronLayout.nativeModuleDllDirs(gameDir)]) {
     const settings = path.join(dir, 'steam_settings');
     if (fs.existsSync(settings)) return { kind: 'steam-settings', name: 'GBE / Goldberg', path: settings };
   }

@@ -44,6 +44,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **The emulator fix works on Electron and NW.js games** (Vampire Survivors and others built on
+  greenworks or steamworks.js). These games load the Steam file from their native module's folder,
+  deep inside `resources\app`, which AW never looked at: Game Health said no emulator was set up and
+  the fix wrote the file where the game never reads it. Both now find and use that folder.
 - **RUNE games that spell their achievements differently from Steam.** Some games ask for an
   achievement with other upper and lower case than Steam's name, and RUNE only knows the exact name,
   so most unlocks are never recorded. Game Health now spots it and offers to switch to the supported

@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const unrealLayout = require('./unrealLayout.js');
 const unityLayout = require('./unityLayout.js');
+const electronLayout = require('./electronLayout.js');
 const pe = require('./pe.js');
 const dirCache = require('./dirCache.js');
 const { pathKey } = require('./winHosts.js');
@@ -388,8 +389,8 @@ function restoreSwitchedLoader(dirs) {
   Enhanced Edition). RUNE's steamclient layout and a ColdClient folder of its own follow below.
 */
 
-// The folders an engine loads steam_api from instead of the exe's: Unreal's Steamworks, and the Unity
-// Plugins folders that do hold a steam_api dll (any other file there is the game's own, not a crack).
+// The folders an engine loads steam_api from instead of the exe's: Unreal's Steamworks, the Unity
+// Plugins folders that do hold a steam_api dll, and an Electron or NW.js game's native Steam module.
 function engineDllDirs(gameDir) {
   const unity = unityLayout.pluginDllDirs(gameDir).filter((dir) => {
     try {
@@ -398,7 +399,7 @@ function engineDllDirs(gameDir) {
       return false;
     }
   });
-  return [...unrealLayout.steamworksDllDirs(gameDir), ...unity];
+  return [...unrealLayout.steamworksDllDirs(gameDir), ...unity, ...electronLayout.nativeModuleDllDirs(gameDir)];
 }
 
 // RUNE's steamclient builds keep Valve's steam_api and run from Steam\steamclient64.dll with their
