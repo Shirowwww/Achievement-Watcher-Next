@@ -3753,7 +3753,7 @@
                                 <span data-lang="field.bg"></span>
                                 <input type="color" id="pd-bg" value="#16181d" />
                               </label>
-                              <label class="pd-field" data-key="bg2" data-shown-for="bgMode:gradient">
+                              <label class="pd-field" data-key="bg2" data-shown-for="bgMode:gradient,artwork,image">
                                 <span data-lang="field.bg2"></span>
                                 <input type="color" id="pd-bg2" value="#2b3550" />
                               </label>
@@ -3775,6 +3775,14 @@
                               <label class="pd-field" data-key="opacity">
                                 <span><span data-lang="field.opacity"></span> <b class="pd-value" id="pd-val-opacity"></b></span>
                                 <input type="range" id="pd-opacity" min="20" max="100" step="1" value="100" data-percent="1" />
+                              </label>
+                              <label class="pd-field" data-key="bgOpacity">
+                                <span><span data-lang="field.bgOpacity"></span> <b class="pd-value" id="pd-val-bgOpacity"></b></span>
+                                <input type="range" id="pd-bgOpacity" min="0" max="100" step="1" value="100" data-percent="1" />
+                              </label>
+                              <label class="pd-field" data-key="artworkGradient" data-shown-for="bgMode:artwork,image">
+                                <span><span data-lang="field.artworkGradient"></span> <b class="pd-value" id="pd-val-artworkGradient"></b></span>
+                                <input type="range" id="pd-artworkGradient" min="0" max="100" step="5" value="0" />
                               </label>
                             </div>
                             <button type="button" class="pd-more" data-advanced="1"><i class="fas fa-sliders-h"></i> <span data-lang="advanced"></span></button>

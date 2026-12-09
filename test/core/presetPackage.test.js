@@ -707,6 +707,21 @@ test('a preset that brings its own sound keeps pointing at the file that arrived
   assert.equal(customPreset.presetSound(path.join(dirs.presets, 'Shared Preset')), 'fanfare (2).wav');
 });
 
+test('a package from before background opacity and the picture gradient loads with neither', (t) => {
+  const dirs = makeWorkspace(t);
+  const file = writeZip(path.join(dirs.out, 'older.awpreset'), {
+    'manifest.json': manifest({ options: { bgMode: 'image', bgImage: 'icon.png', accent: '#00ff88' } }),
+    'preset/index.html': INDEX_HTML,
+    'preset/icon.png': Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'),
+  });
+  const res = presetPackage.installPackage({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: APP_VERSION });
+  assert.equal(res.ok, true, res.error);
+  const stored = JSON.parse(fs.readFileSync(path.join(dirs.presets, 'Shared Preset', 'aw-preset.json'), 'utf8'));
+  assert.equal(stored.bgOpacity, 1, 'an older package must keep an opaque background');
+  assert.equal(stored.artworkGradient, 0, 'an older package must not grow a gradient');
+  assert.equal(stored.accent, '#00ff88');
+});
+
 test('a sound named in a manifest cannot become a path out of the sounds folder', (t) => {
   const dirs = makeWorkspace(t);
   const file = writeZip(path.join(dirs.out, 'evil-sound.awpreset'), {

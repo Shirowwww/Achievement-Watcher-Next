@@ -1451,15 +1451,43 @@ function rootVariables(values, assetUrl) {
   */
   lines.push('  --bg: var(--bg-base);');
   // The pattern's ink: the text colour, at the strength the design asked for.
-  lines.push('  --pattern-ink: color-mix(in srgb, var(--text) calc(var(--pattern-opacity) * 100%), transparent);');
+  const textureShare = seeThrough(values) ? ` * ${values.bgOpacity}` : '';
+  lines.push(`  --pattern-ink: color-mix(in srgb, var(--text) calc(var(--pattern-opacity)${textureShare} * 100%), transparent);`);
   return lines;
 }
+
+const isPicture = (values) => values.bgMode === 'artwork' || values.bgMode === 'image';
+const seeThrough = (values) => values.bgOpacity < 1;
+const percentOf = (factor) => `${Number((factor * 100).toFixed(2))}%`;
+// A colour at a share of its own alpha; a full share writes the colour untouched.
+const faded = (color, share) => (share < 1 ? `color-mix(in srgb, ${color} ${percentOf(share)}, transparent)` : color);
 
 // The card's background, from the four modes the designer offers. Both picture modes paint their
 // image in a layer below the text (see below) and keep a flat colour behind it.
 function backgroundRule(values) {
-  if (values.bgMode === 'gradient') return '  background: linear-gradient(var(--bg-angle), var(--bg) 0%, var(--bg2) 100%);';
-  return '  background: var(--bg);';
+  const share = values.bgOpacity;
+  if (values.bgMode === 'gradient') return `  background: linear-gradient(var(--bg-angle), ${faded('var(--bg)', share)} 0%, ${faded('var(--bg2)', share)} 100%);`;
+  // A see-through picture card paints its colour inside the picture layer, faded as one with it.
+  if (isPicture(values) && seeThrough(values)) return '  background: transparent;';
+  return `  background: ${faded('var(--bg)', share)};`;
+}
+
+/*
+  The picture layer. Opaque, it is the picture dimmed over the card's colour, as it always was. See-
+  through, the colour joins the layer as a veil of the same strength over the picture, which mixes to
+  the same thing, and the whole layer fades at once so its parts never add up to more than asked.
+*/
+function pictureLayerRule(values, card) {
+  const source = values.bgMode === 'artwork' ? 'var(--artwork)' : 'var(--bg-image)';
+  const tint = values.artworkGradient / 100;
+  const images = [source];
+  if (tint > 0) images.unshift(`linear-gradient(var(--bg-angle), ${faded('var(--bg)', tint)}, ${faded('var(--bg2)', tint)})`);
+  let paint = `background-image: ${images.join(', ')}; background-size: cover; background-position: center ${values.artworkPosition}; filter: blur(var(--artwork-blur)); opacity: calc(1 - var(--artwork-dim));`;
+  if (seeThrough(values)) {
+    images.unshift('linear-gradient(color-mix(in srgb, var(--bg) calc(var(--artwork-dim) * 100%), transparent), color-mix(in srgb, var(--bg) calc(var(--artwork-dim) * 100%), transparent))');
+    paint = `background-color: var(--bg); background-image: ${images.join(', ')}; background-size: cover; background-position: center ${values.artworkPosition}; filter: blur(var(--artwork-blur)); opacity: ${values.bgOpacity};`;
+  }
+  return `${card}::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; ${paint} }`;
 }
 
 // Accent bar and border. The border is written first so a bar on one edge overrides it there.
@@ -1676,15 +1704,10 @@ function buildCustomPresetCss(options, { assetUrl, editing = false, entrances = 
     css.push('.ach.state-rare, .ach.state-platinum { --bg: color-mix(in srgb, var(--accent) calc(var(--state-tint) * 100%), var(--bg-base)); }');
   }
 
-  if (picture) {
-    // A layer rather than a background-image on the card: the picture can be dimmed and blurred
-    // without touching the text drawn on top of it. `--artwork` is the game's, set by the engine on
-    // every payload; `--bg-image` is the preset's own and is fixed at generation time.
-    const source = artwork ? 'var(--artwork)' : 'var(--bg-image)';
-    css.push(
-      `${card}::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background-image: ${source}; background-size: cover; background-position: center ${values.artworkPosition}; filter: blur(var(--artwork-blur)); opacity: calc(1 - var(--artwork-dim)); }`
-    );
-  }
+  // A layer rather than a background-image on the card: the picture can be dimmed and blurred
+  // without touching the text drawn on top of it. `--artwork` is the game's, set by the engine on
+  // every payload; `--bg-image` is the preset's own and is fixed at generation time.
+  if (picture) css.push(pictureLayerRule(values, card));
 
   if (logo) {
     css.push(logoLayerRule(values, assetUrl, pattern, card));

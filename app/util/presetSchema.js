@@ -165,7 +165,7 @@ const PRESET_PROPERTIES = [
   // colours & background
   { key: 'bgMode', type: 'select', def: 'solid', values: ['solid', 'gradient', 'artwork', 'image'], group: 'color' },
   { key: 'bg', type: 'color', def: '#16181d', group: 'color', css: '--bg-base' },
-  { key: 'bg2', type: 'color', def: '#2b3550', group: 'color', css: '--bg2', shownFor: { bgMode: ['gradient'] } },
+  { key: 'bg2', type: 'color', def: '#2b3550', group: 'color', css: '--bg2', shownFor: { bgMode: ['gradient', 'artwork', 'image'] } },
   { key: 'bgAngle', type: 'number', def: 135, min: 0, max: 360, step: 5, group: 'color', advanced: true, css: '--bg-angle', unit: 'deg' },
   /*
     A picture of the preset's own, rather than the game's. A bare filename: the file is copied into
@@ -200,6 +200,13 @@ const PRESET_PROPERTIES = [
   { key: 'text', type: 'color', def: '#ffffff', group: 'color', css: '--text' },
   { key: 'accent', type: 'color', def: '#4aa3ff', group: 'color', css: '--accent-base' },
   { key: 'opacity', type: 'number', def: 1, min: 0.2, max: 1, step: 0.01, group: 'color', css: '--opacity', percent: true },
+  /*
+    See-through background (colour, gradient, picture and texture) under text, icon, bar and borders
+    that stay opaque. No `css` on purpose: at 100% the stylesheet stays byte for byte what it was.
+  */
+  { key: 'bgOpacity', type: 'number', def: 1, min: 0, max: 1, step: 0.01, group: 'color', percent: true },
+  // A tint over the picture from the gradient's colours and angle; 0 draws nothing.
+  { key: 'artworkGradient', type: 'number', def: 0, min: 0, max: 100, step: 5, group: 'color', scale: 100, shownFor: { bgMode: ['artwork', 'image'] } },
 
   // icon
   { key: 'iconSize', type: 'number', def: 64, min: 24, max: 110, step: 1, group: 'icon', css: '--icon-size', unit: 'px' },

@@ -41,6 +41,8 @@ const FULL = {
   text: '#eeeeee',
   accent: '#00ff88',
   opacity: 0.6,
+  bgOpacity: 0.5,
+  artworkGradient: 40,
   iconSize: 90,
   iconRadius: 50,
   iconBorder: 3,
@@ -329,6 +331,80 @@ test('the artwork background is only built when a preset actually paints one', (
   assert.match(artwork, /opacity: calc\(1 - var\(--artwork-dim\)\)/);
   // The engine publishes the payload's image under that variable, for any preset that wants it.
   assert.match(generator.PRESET_ENGINE, /setProperty\('--artwork'/);
+});
+
+const cardRule = (css) => css.match(/^\.ach \{\n([\s\S]*?)\n\}/m)[1];
+const pictureRule = (css) => css.split('\n').find((line) => line.startsWith('.ach::before'));
+
+test('background opacity and the picture gradient leave an existing design exactly as it was', () => {
+  const designs = [{}, { bgMode: 'gradient' }, { bgMode: 'artwork', artworkDim: 30 }, { bgMode: 'image', bgImage: 'back.png', bgPattern: 'dots' }];
+  for (const design of designs) {
+    const css = buildCustomPresetCss(design);
+    assert.equal(css, buildCustomPresetCss({ ...design, bgOpacity: 1, artworkGradient: 0 }), 'the defaults must be the absent keys');
+    assert.doesNotMatch(css, /color-mix\(in srgb, var\(--bg2?\) [\d.]+%, transparent\)/, `${JSON.stringify(design)} fades its background at 100%`);
+    assert.doesNotMatch(css, /--bg-opacity|background-color: var\(--bg\)/);
+  }
+  assert.match(cardRule(buildCustomPresetCss({})), /^ {2}background: var\(--bg\);$/m);
+  assert.match(cardRule(buildCustomPresetCss({ bgMode: 'gradient' })), /^ {2}background: linear-gradient\(var\(--bg-angle\), var\(--bg\) 0%, var\(--bg2\) 100%\);$/m);
+  assert.equal(
+    pictureRule(buildCustomPresetCss({ bgMode: 'artwork' })),
+    ".ach::before { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background-image: var(--artwork); background-size: cover; background-position: center center; filter: blur(var(--artwork-blur)); opacity: calc(1 - var(--artwork-dim)); }"
+  );
+  assert.match(buildCustomPresetCss({ bgPattern: 'grid' }), /--pattern-ink: color-mix\(in srgb, var\(--text\) calc\(var\(--pattern-opacity\) \* 100%\), transparent\);/);
+});
+
+test('background opacity fades only the background, never the text, icon, bar or border', () => {
+  const solid = buildCustomPresetCss({ bgOpacity: 0.6, borderWidth: 2 });
+  assert.match(cardRule(solid), /^ {2}background: color-mix\(in srgb, var\(--bg\) 60%, transparent\);$/m);
+  assert.match(cardRule(solid), /border: var\(--border-width\) solid var\(--border-color\);/, 'the border keeps its own colour');
+  assert.doesNotMatch(cardRule(solid), /opacity: (?!0;)/, 'the card itself must not fade');
+  // The whole card still fades only by the card opacity, in every keyframe.
+  for (const name of ['aw_in', 'aw_hold', 'aw_out']) {
+    assert.match(solid, new RegExp(`@keyframes ${name} \\{[^\\n]*opacity: var\\(--opacity\\)`), `${name} lost the card opacity`);
+  }
+  assert.doesNotMatch(solid, /\.ach \.(?:title|detail|icon|progress_line|progress_meter) \{[^}]*opacity: 0\.6/);
+
+  const gradient = cardRule(buildCustomPresetCss({ bgMode: 'gradient', bgOpacity: 0.25 }));
+  assert.match(gradient, /linear-gradient\(var\(--bg-angle\), color-mix\(in srgb, var\(--bg\) 25%, transparent\) 0%, color-mix\(in srgb, var\(--bg2\) 25%, transparent\) 100%\)/);
+
+  // A picture card paints its colour inside the picture layer, which fades as one piece.
+  const picture = buildCustomPresetCss({ bgMode: 'image', bgImage: 'back.png', bgOpacity: 0.6 });
+  assert.match(cardRule(picture), /^ {2}background: transparent;$/m);
+  const layer = pictureRule(picture);
+  assert.match(layer, /background-color: var\(--bg\);/);
+  assert.match(layer, /background-image: linear-gradient\(color-mix\(in srgb, var\(--bg\) calc\(var\(--artwork-dim\) \* 100%\), transparent\)[^;]*\), var\(--bg-image\);/);
+  assert.match(layer, /opacity: 0\.6; \}$/);
+
+  // The texture fades with the background it sits on.
+  assert.match(buildCustomPresetCss({ bgPattern: 'dots', bgOpacity: 0.5 }), /--pattern-ink: color-mix\(in srgb, var\(--text\) calc\(var\(--pattern-opacity\) \* 0\.5 \* 100%\), transparent\);/);
+});
+
+test('a picture can carry a gradient of the card colours, at its own strength', () => {
+  for (const bgMode of ['image', 'artwork']) {
+    const layer = pictureRule(buildCustomPresetCss({ bgMode, bgImage: 'back.png', artworkGradient: 40 }));
+    const source = bgMode === 'artwork' ? 'var\\(--artwork\\)' : 'var\\(--bg-image\\)';
+    assert.match(
+      layer,
+      new RegExp(`background-image: linear-gradient\\(var\\(--bg-angle\\), color-mix\\(in srgb, var\\(--bg\\) 40%, transparent\\), color-mix\\(in srgb, var\\(--bg2\\) 40%, transparent\\)\\), ${source};`),
+      `${bgMode}: the gradient must sit over the picture`
+    );
+  }
+  // At full strength the colours are written as they are; with no picture there is no layer to tint.
+  assert.match(pictureRule(buildCustomPresetCss({ bgMode: 'image', artworkGradient: 100 })), /linear-gradient\(var\(--bg-angle\), var\(--bg\), var\(--bg2\)\)/);
+  assert.doesNotMatch(buildCustomPresetCss({ bgMode: 'solid', artworkGradient: 60 }), /\.ach::before/);
+  // With a see-through background the gradient sits under the dimming veil and over the picture.
+  const both = pictureRule(buildCustomPresetCss({ bgMode: 'image', artworkGradient: 40, bgOpacity: 0.5 }));
+  assert.match(both, /background-image: linear-gradient\(color-mix[^;]*, linear-gradient\(var\(--bg-angle\)[^;]*, var\(--bg-image\);/);
+});
+
+test('the two background settings are clamped like every other number', () => {
+  assert.equal(customPresetNumbers({}).bgOpacity, 1);
+  assert.equal(customPresetNumbers({}).artworkGradient, 0);
+  assert.equal(customPresetNumbers({ bgOpacity: -3, artworkGradient: 400 }).bgOpacity, 0);
+  assert.equal(customPresetNumbers({ bgOpacity: 'x', artworkGradient: 400 }).artworkGradient, 100);
+  assert.equal(customPresetNumbers({ bgOpacity: 'x' }).bgOpacity, 1);
+  assert.equal(customPresetNumbers({ bgOpacity: 0.123, artworkGradient: 37 }).bgOpacity, 0.12);
+  assert.equal(customPresetNumbers({ artworkGradient: 37 }).artworkGradient, 35);
 });
 
 test('the host window is sized from the design, so a taller or glowing preset is never clipped', () => {

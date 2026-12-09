@@ -11,6 +11,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Background opacity and a gradient over the picture in the preset editor.** Background opacity
+  makes only the card's background see-through, while text, icon and progress bar stay sharp (the
+  existing Opacity still fades the whole card). With a picture background, Gradient over the picture
+  tints it with the card's two colours and gradient angle. Existing presets look exactly the same.
 - **The way back stays in reach on a long achievement list.** Scrolling down a game's list pins its
   button row (counters, Steps, Reset, Overview or All Games) at the top of the page, and the mouse
   Back button goes back one step, from the list to the overview, then to the library (#272).

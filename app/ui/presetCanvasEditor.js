@@ -44,7 +44,7 @@ const { CANVAS_EDIT_ROOM, CANVAS_PART_SELECTORS, CANVAS_STYLE_SELECTORS, canvasI
 
 // The designer controls that shape the card itself, shown alone while the card is selected.
 const CARD_KEYS = [
-  'width', 'minHeight', 'padX', 'padY', 'bgMode', 'bg', 'bg2', 'bgImage', 'opacity', 'artworkDim', 'bgAngle', 'artworkBlur',
+  'width', 'minHeight', 'padX', 'padY', 'bgMode', 'bg', 'bg2', 'bgImage', 'opacity', 'bgOpacity', 'artworkGradient', 'artworkDim', 'bgAngle', 'artworkBlur',
   'artworkPosition', 'bgPattern', 'bgPatternOpacity', 'radius', 'accentBar', 'accentBarSize', 'borderWidth', 'borderColor', 'shadow', 'glow',
   'glowAnim', 'animIn', 'animOut', 'duration', 'entryDistance', 'animInMs', 'animOutMs', 'easing', 'easingOut',
 ];

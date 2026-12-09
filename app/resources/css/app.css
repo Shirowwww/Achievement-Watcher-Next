@@ -15742,6 +15742,11 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   font-size: 0.82em;
 }
 
+/* A label that wraps to two lines must not push its control below the row's other controls. */
+#settings .pd-field > :last-child {
+  margin-top: auto;
+}
+
 #settings .pd-field > span {
   display: flex;
   align-items: baseline;
