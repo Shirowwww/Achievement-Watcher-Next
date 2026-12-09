@@ -19344,6 +19344,8 @@ html:not([data-platform='linux']) [data-linux-only] {
 
 .game-overview {
   --overview-hero-h: 440px;
+  /* Hero layers stop this short of its edge: mid-slide, the clipped edge row is painted unmasked. */
+  --overview-seam: 4px;
   padding-bottom: 40px;
 }
 .game-overview-hero {
@@ -19360,7 +19362,7 @@ html:not([data-platform='linux']) [data-linux-only] {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--overview-seam));
   object-fit: cover;
   opacity: 0;
   transition: opacity 400ms ease;
@@ -19402,7 +19404,7 @@ html:not([data-platform='linux']) [data-linux-only] {
 .game-overview-hero::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--overview-seam);
   pointer-events: none;
   /* Darkest behind the title, then fading out with the picture, so the banner melts into the page
      backdrop below instead of ending on a line. */

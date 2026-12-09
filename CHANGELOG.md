@@ -37,6 +37,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **No more line flashing across a game's page as it opens.** For a few frames while the page slid
+  into place, the bottom row of the banner or trailer showed through unfaded.
 - **Achievement clips film the game's monitor when the game starts through a launcher.** Some
   games (Clair Obscur: Expedition 33 and other Unreal games) start a small launcher that opens the
   real game as a second program. The clip only looked for the launcher's window, found none and
