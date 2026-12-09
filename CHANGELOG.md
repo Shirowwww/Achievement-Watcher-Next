@@ -37,6 +37,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Achievement clips film the game's monitor when the game starts through a launcher.** Some
+  games (Clair Obscur: Expedition 33 and other Unreal games) start a small launcher that opens the
+  real game as a second program. The clip only looked for the launcher's window, found none and
+  filmed the main monitor; it now follows the game's window, on whichever monitor it is.
 - **The emulator fix works on Electron and NW.js games** (Vampire Survivors and others built on
   greenworks or steamworks.js). These games load the Steam file from their native module's folder,
   deep inside `resources\app`, which AW never looked at: Game Health said no emulator was set up and

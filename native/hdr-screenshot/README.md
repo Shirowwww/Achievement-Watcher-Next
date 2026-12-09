@@ -5,7 +5,9 @@ Windows executable, and Linux takes its screenshots another way (see
 [docs/linux.md](../../docs/linux.md)). It captures the monitor showing the game with Windows Graphics
 Capture and writes an ordinary PNG: tone-mapped to SDR sRGB from `R16G16B16A16_FLOAT` when HDR is
 active, the plain `R8G8B8A8` frame otherwise. The monitor is chosen with `--pid <n>` (the game's
-largest visible window), then the window in front, then the primary display. The helper replaced
+largest visible window, or the largest one of a process it started when it shows none itself, as a
+launcher stub does), then the window in front, then the primary display. The clip helper finds the
+game window the same way. The helper replaced
 `screenshot-desktop`, whose Windows path compiled a C# screen grabber with `csc.exe` into `%TEMP%` and
 ran it, which antivirus behaviour engines report as a screen-capture tool.
 

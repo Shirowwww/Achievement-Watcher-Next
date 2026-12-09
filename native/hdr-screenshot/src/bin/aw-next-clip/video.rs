@@ -95,9 +95,14 @@ fn variant_bool(value: bool) -> VARIANT {
     variant
 }
 
-// The monitor showing the game's largest window, or the primary one while it has none.
+// The monitor showing the game's largest window, or the primary one while it has none. Not the
+// foreground one: it changes with every Alt+Tab, and each change would restart the capture.
 fn game_monitor(pid: u32) -> HMONITOR {
     window::game_monitor(pid).unwrap_or_else(window::primary_monitor)
+}
+
+fn monitor_of(window: HWND) -> HMONITOR {
+    unsafe { MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY) }
 }
 
 // How the captured picture is placed in the clip.
@@ -996,7 +1001,7 @@ impl Session {
             if config.capture == CaptureMode::Game && window.is_none() {
                 log("the game shows no window yet, recording its monitor");
             }
-            let monitor = game_monitor(config.pid);
+            let monitor = window.map_or_else(|| game_monitor(config.pid), monitor_of);
             let (adapter, output) = output_for(monitor)?;
             let adapter_desc = adapter.GetDesc1()?;
             let output_desc = output.GetDesc()?;
@@ -1214,17 +1219,20 @@ impl Session {
     // followed there without one), showed its first window or a new main one, or the followed
     // display changed its rate.
     fn outdated(&self, config: &Config) -> Option<&'static str> {
+        // Searched once: without its own window the game's process list is read for each search.
+        let largest = window::game_window(config.pid);
         // A minimised window still counts on the monitor it was restored from.
-        let monitor = match self.window {
-            Some(hwnd) if window::still_shown(hwnd) => unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTOPRIMARY) },
-            _ => game_monitor(config.pid),
+        let monitor = match (self.window, largest) {
+            (Some(hwnd), _) if window::still_shown(hwnd) => monitor_of(hwnd),
+            (_, Some(hwnd)) => monitor_of(hwnd),
+            _ => window::primary_monitor(),
         };
         if self.framing != Framing::Window && monitor != self.monitor {
             return Some("the game moved to another monitor");
         }
         if config.capture == CaptureMode::Game {
             let followed_shown = self.window.is_some_and(window::still_shown);
-            if window_switch(self.window, window::game_window(config.pid), followed_shown) {
+            if window_switch(self.window, largest, followed_shown) {
                 return Some("the game showed another window");
             }
         }

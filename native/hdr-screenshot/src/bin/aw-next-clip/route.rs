@@ -11,9 +11,10 @@ use windows::Win32::Foundation::*;
 use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::StructuredStorage::PropVariantToStringAlloc;
 use windows::Win32::System::Com::*;
-use windows::Win32::System::Diagnostics::ToolHelp::*;
 use windows::Win32::UI::Shell::PropertiesSystem::IPropertyStore;
 use windows::core::*;
+
+use aw_next_hdr_screenshot::process::{in_tree, parents};
 
 use crate::log;
 
@@ -62,22 +63,6 @@ pub fn is_pad(instance: &str, adapter: &str) -> bool {
     let adapter = adapter.to_lowercase();
     // An Xbox pad with a headset plugged in is also a "Wireless Controller", and its sound is wanted.
     SONY_PADS.iter().any(|id| instance.contains(id)) || (!adapter.contains("xbox") && PAD_NAMES.iter().any(|name| adapter.contains(name)))
-}
-
-// Process loopback follows the target's children, so a session belongs to the game when walking
-// up its parents reaches the game. The depth cap stops a loop made by a reused process id.
-pub fn in_tree(pid: u32, root: u32, parents: &HashMap<u32, u32>) -> bool {
-    let mut current = pid;
-    for _ in 0..64 {
-        if current == root {
-            return true;
-        }
-        match parents.get(&current) {
-            Some(&parent) if parent != 0 && parent != current => current = parent,
-            _ => return false,
-        }
-    }
-    false
 }
 
 // Windows averages a wider layout down to a stereo capture (a stereo game on a 7.1 headset reads
@@ -195,23 +180,8 @@ pub fn mix_mask(device: &IMMDevice) -> u32 {
     }
 }
 
-fn parents() -> HashMap<u32, u32> {
-    let mut parents = HashMap::new();
-    unsafe {
-        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return parents };
-        let mut entry = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
-        let mut more = Process32FirstW(snapshot, &mut entry).is_ok();
-        while more {
-            parents.insert(entry.th32ProcessID, entry.th32ParentProcessID);
-            more = Process32NextW(snapshot, &mut entry).is_ok();
-        }
-        let _ = CloseHandle(snapshot);
-    }
-    parents
-}
-
-// The process list, which costs about 12 ms, read only for a session the game did not open itself
-// and kept a while: a game rarely starts new children.
+// The process list, read only for a session the game did not open itself and kept a while: a game
+// rarely starts new children. Process loopback follows those children, so their sessions count.
 #[derive(Default)]
 struct Tree {
     parents: HashMap<u32, u32>,
@@ -462,21 +432,6 @@ mod tests {
         assert!(!is_pad(r"{1}.USB\VID_045E&PID_0B12&MI_00\x", "Xbox Wireless Controller"));
         assert!(!is_pad("", "Xbox Controller"));
         assert!(!is_pad("", ""));
-    }
-
-    #[test]
-    fn a_child_of_the_game_belongs_to_it_and_a_stranger_does_not() {
-        let parents = HashMap::from([(30, 20), (20, 10), (10, 4), (50, 4)]);
-        assert!(in_tree(10, 10, &parents));
-        assert!(in_tree(30, 10, &parents));
-        assert!(!in_tree(50, 10, &parents));
-        assert!(!in_tree(99, 10, &parents));
-    }
-
-    #[test]
-    fn a_parent_loop_from_reused_ids_ends() {
-        let parents = HashMap::from([(1, 2), (2, 1)]);
-        assert!(!in_tree(1, 10, &parents));
     }
 
     #[test]
