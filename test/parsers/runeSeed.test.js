@@ -106,28 +106,6 @@ test('only a Steam\\RUNE\\<appid> folder is a RUNE save', () => {
   assert.equal(runeSeed.isRuneSaveDir('C:\\Users\\Public\\Documents\\Steam\\RUNE'), false);
 });
 
-test('a name the game spelled in another case than Steam is found, in its sections and its index', () => {
-  assert.deepEqual(runeSeed.caseMismatchesInText(runeIni(), SCHEMA_NAMES), ['Lumiere']);
-  const indexOnly = '[LUMIERE]\nAchieved=0\n[SteamAchievements]\n00000=LUMIERE\n00001=Break\nCount=2\n';
-  assert.deepEqual(runeSeed.caseMismatchesInText(indexOnly, ['LUMIERE', 'BREAK']), ['Break'], 'an index entry alone counts too');
-});
-
-test('a list with Steam names only, an empty one, or names unknown to the schema has no mismatch', () => {
-  assert.deepEqual(runeSeed.caseMismatchesInText(runeIni({ stray: false }), SCHEMA_NAMES), []);
-  assert.deepEqual(runeSeed.caseMismatchesInText(EMPTY, SCHEMA_NAMES), []);
-  assert.deepEqual(runeSeed.caseMismatchesInText('', SCHEMA_NAMES), []);
-  assert.deepEqual(runeSeed.caseMismatchesInText('[Other]\nAchieved=1\n', SCHEMA_NAMES), [], 'not a schema name in any case');
-  assert.deepEqual(runeSeed.caseMismatchesInText(runeIni(), []), [], 'no schema, nothing to compare');
-});
-
-test('the folder read finds the mismatch in any RUNE folder, and none when there is no file', () => {
-  const dir = runeDir('1903340');
-  assert.deepEqual(runeSeed.caseMismatches(dir, SCHEMA_NAMES), []);
-  assert.deepEqual(runeSeed.caseMismatches(path.join(dir, 'missing'), SCHEMA_NAMES), []);
-  fs.writeFileSync(path.join(dir, 'achievements.ini'), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(runeIni(), 'utf16le')]));
-  assert.deepEqual(runeSeed.caseMismatches(dir, SCHEMA_NAMES), ['Lumiere'], 'decoded as the seed reads it');
-});
-
 test('the stray entry reads as the Steam achievement it stands for, with no phantom and no double count', async () => {
   const dir = runeDir('1903340');
   const file = path.join(dir, 'achievements.ini');

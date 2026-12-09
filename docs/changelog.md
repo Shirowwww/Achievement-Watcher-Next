@@ -48,11 +48,9 @@ renamed in 3.9.0 and the history is kept under one file.
   greenworks or steamworks.js). These games load the Steam file from their native module's folder,
   deep inside `resources\app`, which AW never looked at: Game Health said no emulator was set up and
   the fix wrote the file where the game never reads it. Both now find and use that folder.
-- **RUNE games that spell their achievements differently from Steam.** Some games ask for an
-  achievement with other upper and lower case than Steam's name, and RUNE only knows the exact name,
-  so most unlocks are never recorded. Game Health now spots it and offers to switch to the supported
-  emulator, which ignores case, even if a few achievements did unlock. The ones RUNE recorded are
-  carried into the new save, so nothing earned is lost.
+- **Switching a RUNE game to the supported emulator keeps what you earned.** The achievements RUNE
+  already recorded are carried into the new emulator save, so they stay unlocked after the switch,
+  and undoing the switch removes that save again while the emulator has not written to it.
 - **Locked achievements stand out in the one-list view.** When a game's page shows unlocked and
   locked achievements together, locked rows are dimmed and come back to full brightness on hover.
 - **The library shows at once, even when it needs a new scan (#269).** When the stored library is

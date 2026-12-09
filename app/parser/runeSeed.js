@@ -112,30 +112,6 @@ function listedCount(dir) {
   return blocksOf(text.split(/\r?\n/)).filter((block) => block.name && !isIndex(block)).length;
 }
 
-/*
-  Names the list holds that the schema spells only in another case. RUNE matches names exactly, so a
-  game asking for "Lumiere" where Steam says LUMIERE gets a stray section and the real one stays locked.
-*/
-function caseMismatchesInText(text, names) {
-  const schema = (Array.isArray(names) ? names : []).map((name) => String(name == null ? '' : name).trim()).filter(Boolean);
-  const exact = new Set(schema);
-  const folded = new Set(schema.map((name) => name.toUpperCase()));
-  const blocks = blocksOf(String(text == null ? '' : text).split(/\r?\n/));
-  const sections = blocks.filter((block) => block.name && !isIndex(block)).map((block) => block.name);
-  const indexed = blocks
-    .filter(isIndex)
-    .flatMap((block) => block.lines.slice(1).map((line) => INDEX_ENTRY_RE.exec(line)))
-    .filter(Boolean)
-    .map((match) => match[1]);
-  return [...new Set([...sections, ...indexed])].filter((name) => !exact.has(name) && folded.has(name.toUpperCase()));
-}
-
-// The same read from a RUNE save folder, any host's: an absent or unreadable list has none.
-function caseMismatches(dir, names) {
-  const text = readListText(dir);
-  return text == null ? [] : caseMismatchesInText(text, names);
-}
-
 // The unlocks RUNE recorded, read as the library reads them: [{ name, unlockTime }], time in seconds.
 function unlocksIn(dir) {
   const file = listFile(dir);
@@ -174,4 +150,4 @@ function seed({ dir, names } = {}) {
   return { file, added };
 }
 
-module.exports = { isRuneSaveDir, listFile, seedText, listedCount, caseMismatchesInText, caseMismatches, unlocksIn, seed };
+module.exports = { isRuneSaveDir, listFile, seedText, listedCount, unlocksIn, seed };
