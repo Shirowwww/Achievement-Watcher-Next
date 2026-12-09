@@ -488,6 +488,45 @@ test('shapes, icons and pictures can be mirrored, texts cannot', () => {
   assert.doesNotMatch(css, /\[data-i="[34]"\] \{[^}]*scale:/);
 });
 
+test('a drop shadow can fall in a direction and by a distance, and a glow has neither', () => {
+  const canvas = schema.normalizeCanvas({
+    items: [
+      { kind: 'text', text: 'a', shadow: 9 },
+      { kind: 'text', text: 'b', shadow: 9, shadowAngle: 180 },
+      { kind: 'text', text: 'c', shadow: 9, shadowAngle: 135, shadowDistance: 4 },
+      { kind: 'text', text: 'd', shadow: 9, shadowAngle: 999, shadowDistance: 99 },
+      { kind: 'text', text: 'e', shadow: 9, shadowAngle: 'x', shadowDistance: '5' },
+      { kind: 'shape', shadow: 12, shadowStyle: 'glow', shadowAngle: 90, shadowDistance: 6 },
+      { kind: 'text', text: 'f', shadow: 70, shadowAngle: 270 },
+      { kind: 'text', text: 'g', shadow: 70, shadowStyle: 'glow' },
+      { kind: 'text', text: 'h', shadowAngle: 90, shadowDistance: 6 },
+    ],
+  });
+  const [old, straight, aimed, wild, junk, glow, strong, strongGlow, none] = canvas.items;
+  for (const item of [old, straight]) assert.ok(!('shadowAngle' in item) && !('shadowDistance' in item), 'the default direction is not stored');
+  assert.deepEqual([aimed.shadowAngle, aimed.shadowDistance], [135, 4]);
+  assert.deepEqual([wild.shadowAngle, wild.shadowDistance], [360, 30]);
+  assert.ok(!('shadowAngle' in junk) && !('shadowDistance' in junk), 'what is not a number is dropped');
+  assert.ok(!('shadowAngle' in glow) && !('shadowDistance' in glow), 'a glow has no direction');
+  assert.equal(strong.shadow, 70, 'a drop shadow goes past the old limit');
+  assert.equal(strongGlow.shadow, 40, 'a glow keeps the old limit');
+  assert.ok(!('shadowAngle' in none) && !('shadowDistance' in none), 'no shadow keeps nothing of it');
+  assert.deepEqual(schema.normalizeCanvas(canvas), canvas, 'a stored layout is its own normal form');
+
+  const css = generator.canvasCss(canvas);
+  assert.match(css, /\[data-i="0"\] \{[^}]*filter: drop-shadow\(0 3px 9px rgba\(0, 0, 0, 0\.55\)\);/, 'an old item renders as it did');
+  assert.match(css, /\[data-i="1"\] \{[^}]*filter: drop-shadow\(0 3px 9px rgba\(0, 0, 0, 0\.55\)\);/);
+  assert.match(css, /\[data-i="2"\] \{[^}]*filter: drop-shadow\(2\.83px 2\.83px 9px rgba\(0, 0, 0, 0\.55\)\);/);
+  assert.match(css, /\[data-i="6"\] \{[^}]*filter: drop-shadow\(-23px 0px 40px rgba\(0, 0, 0, 0\.55\)\) drop-shadow\(-23px 0px 30px rgba\(0, 0, 0, 0\.55\)\);/);
+});
+
+test('a card line takes the shadow direction too', () => {
+  const style = schema.normalizeCanvas({ style: { title: { shadow: 8, shadowAngle: 90, shadowDistance: 5 }, detail: { shadow: 8, shadowStyle: 'glow', shadowAngle: 90 } } }).style;
+  assert.deepEqual([style.title.shadowAngle, style.title.shadowDistance], [90, 5]);
+  assert.ok(!('shadowAngle' in style.detail));
+  assert.match(generator.canvasCss(schema.normalizeCanvas({ style: { title: { shadow: 8, shadowAngle: 90, shadowDistance: 5 } } })), /filter: drop-shadow\(5px 0px 8px rgba\(0, 0, 0, 0\.55\)\) !important;/);
+});
+
 test('a shadow can take a colour or become a glow, and texts can have one too', () => {
   const canvas = schema.normalizeCanvas({
     items: [

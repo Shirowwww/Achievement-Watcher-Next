@@ -505,6 +505,11 @@ const CANVAS_MOTION_PARTS = ['icon', 'game', 'rarity', 'title', 'detail', 'progr
 const CANVAS_PART_TEXT_ENTRANCES = { game: ['type'], title: ['type'], detail: ['type'], rarity: ['count'], progress: ['count'] };
 const CANVAS_MAX_WORD = 24;
 
+// How far a shadow goes: a glow keeps its old limit, a drop shadow doubles it.
+const CANVAS_GLOW_MAX = 40;
+const CANVAS_SHADOW_MAX = 80;
+const CANVAS_SHADOW_ANGLE = 180;
+const CANVAS_SHADOW_DISTANCE_MAX = 30;
 const canvasNumber = (value, min, max, fallback, digits = 1) => {
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
@@ -589,7 +594,7 @@ function normalizeCanvasItem(source) {
     const fontFile = typeof source.fontFile === 'string' ? source.fontFile.trim() : '';
     item.fontFile = FONT_NAME_RE.test(fontFile) ? fontFile : '';
     // Older texts have no shadow, so one is stored only once it is set.
-    const shadow = canvasNumber(source.shadow, 0, 40, 0, 0);
+    const shadow = canvasNumber(source.shadow, 0, CANVAS_SHADOW_MAX, 0, 0);
     if (shadow) {
       item.shadow = shadow;
       normalizeCanvasShadow(item, source);
@@ -706,9 +711,20 @@ function normalizeShapeSettings(item, source, shape) {
   }
 }
 
-// A plain black drop shadow is the default, so only another colour or a glow is stored.
+/*
+  A plain black drop shadow falling straight down is the default, so only another colour, a glow, a
+  direction or a distance is stored. A glow has no direction and stops at its old size; a drop
+  shadow reaches further, where a second layer adds the density one cannot.
+*/
 function normalizeCanvasShadow(item, source) {
-  if (source.shadowStyle === 'glow') item.shadowStyle = 'glow';
+  if (source.shadowStyle === 'glow') {
+    item.shadowStyle = 'glow';
+    item.shadow = Math.min(item.shadow, CANVAS_GLOW_MAX);
+  } else {
+    const angle = canvasNumber(source.shadowAngle, 0, 360, CANVAS_SHADOW_ANGLE, 0);
+    if (angle !== CANVAS_SHADOW_ANGLE) item.shadowAngle = angle;
+    if (typeof source.shadowDistance === 'number') item.shadowDistance = canvasNumber(source.shadowDistance, 0, CANVAS_SHADOW_DISTANCE_MAX, 0, 0);
+  }
   const color = source.shadowColor === 'accent' ? 'accent' : canvasColor(source.shadowColor, '#000000');
   if (color !== '#000000') item.shadowColor = color;
 }
@@ -772,7 +788,7 @@ function normalizeCanvasPaint(item, source, fallbackMode) {
   item.fillMode = CANVAS_FILLS.includes(source.fillMode) ? source.fillMode : fallbackMode;
   item.fill2 = canvasColor(source.fill2, '#4aa3ff');
   item.angle = canvasNumber(source.angle, 0, 360, 135, 0);
-  item.shadow = canvasNumber(source.shadow, 0, 40, 0, 0);
+  item.shadow = canvasNumber(source.shadow, 0, CANVAS_SHADOW_MAX, 0, 0);
   // Its look is kept only while there is a shadow to draw, as for a text.
   if (item.shadow) normalizeCanvasShadow(item, source);
   item.blur = canvasNumber(source.blur, 0, 20, 0);
@@ -811,7 +827,7 @@ function normalizeLineLook(part, style, source) {
   }
   const opacity = canvasNumber(source.o, 0, 1, 1, 2);
   if (opacity < 1) style.o = opacity;
-  const shadow = canvasNumber(source.shadow, 0, 40, 0, 0);
+  const shadow = canvasNumber(source.shadow, 0, CANVAS_SHADOW_MAX, 0, 0);
   if (shadow) {
     style.shadow = shadow;
     normalizeCanvasShadow(style, source);
@@ -1104,6 +1120,10 @@ module.exports = {
   CANVAS_STYLED_PARTS,
   CANVAS_WORDED_PARTS,
   CANVAS_PROGRESS_HEIGHT,
+  CANVAS_GLOW_MAX,
+  CANVAS_SHADOW_MAX,
+  CANVAS_SHADOW_ANGLE,
+  CANVAS_SHADOW_DISTANCE_MAX,
   CANVAS_DECOR_PARTS,
   CANVAS_LAYER_PARTS,
   canvasOrder,

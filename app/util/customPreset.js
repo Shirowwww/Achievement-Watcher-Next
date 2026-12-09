@@ -793,13 +793,30 @@ function canvasMotionCss(variants, parts = {}) {
   return [`@media (prefers-reduced-motion: no-preference) {\n${[...keyframes, ...marks, ...rules].join('\n')}\n}`];
 }
 
+/*
+  A drop shadow with no direction or distance set is the one every older layout has, written as it
+  always was. Past 40 the blur stops growing and a tighter second layer adds the density.
+*/
+function dropShadowFilters(item, color) {
+  const size = item.shadow;
+  const blur = Math.min(size, 40);
+  if (item.shadowAngle == null && item.shadowDistance == null && size <= 40) return [`drop-shadow(0 ${Math.round(size / 3)}px ${blur}px ${color})`];
+  const turn = ((item.shadowAngle ?? 180) * Math.PI) / 180;
+  const distance = item.shadowDistance ?? Math.round(size / 3);
+  const x = Number((Math.sin(turn) * distance).toFixed(2));
+  const y = Number((-Math.cos(turn) * distance).toFixed(2));
+  const layers = [`drop-shadow(${x}px ${y}px ${blur}px ${color})`];
+  if (size > 40) layers.push(`drop-shadow(${x}px ${y}px ${size - 40}px ${color})`);
+  return layers;
+}
+
 // A plain shadow falls down and to the back; a glow spreads evenly in its colour, twice for strength.
 function itemFilters(item) {
   const filters = [];
   if (item.shadow) {
     const color = item.shadowColor === 'accent' ? 'var(--accent)' : item.shadowColor || 'rgba(0, 0, 0, 0.55)';
     if (item.shadowStyle === 'glow') filters.push(`drop-shadow(0 0 ${Math.round(item.shadow / 2)}px ${color})`, `drop-shadow(0 0 ${item.shadow}px ${color})`);
-    else filters.push(`drop-shadow(0 ${Math.round(item.shadow / 3)}px ${item.shadow}px ${color})`);
+    else filters.push(...dropShadowFilters(item, color));
   }
   if (item.blur) filters.push(`blur(${item.blur}px)`);
   return filters;
@@ -1286,7 +1303,7 @@ function canvasItemBounds(item) {
   const rad = (item.r * Math.PI) / 180;
   const halfW = (Math.abs(item.w * Math.cos(rad)) + Math.abs(h * Math.sin(rad))) / 2;
   const halfH = (Math.abs(item.w * Math.sin(rad)) + Math.abs(h * Math.cos(rad))) / 2;
-  const spread = item.kind === 'shape' || item.kind === 'icon' ? item.shadow + item.blur + (item.stroke || 0) : 0;
+  const spread = item.kind === 'shape' || item.kind === 'icon' ? item.shadow + (item.shadowDistance || 0) + item.blur + (item.stroke || 0) : 0;
   const cx = item.x + item.w / 2;
   const cy = item.y + h / 2;
   return { left: cx - halfW - spread, right: cx + halfW + spread, top: cy - halfH - spread, bottom: cy + halfH + spread };

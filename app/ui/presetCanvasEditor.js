@@ -17,8 +17,12 @@ const {
   CANVAS_MAX_ITEMS,
   CANVAS_MOTION_PARTS,
   CANVAS_POLYGON_SHAPES,
+  CANVAS_GLOW_MAX,
   CANVAS_PROGRESS_HEIGHT,
   CANVAS_PROGRESS_WIDTH,
+  CANVAS_SHADOW_ANGLE,
+  CANVAS_SHADOW_DISTANCE_MAX,
+  CANVAS_SHADOW_MAX,
   CANVAS_SHAPE_SETTINGS,
   CANVAS_SHAPES,
   CANVAS_STATES,
@@ -1815,9 +1819,17 @@ function createCanvasEditor(options) {
       item.shadow = 0;
       delete item.shadowStyle;
       delete item.shadowColor;
+      delete item.shadowAngle;
+      delete item.shadowDistance;
       return;
     }
     setOrDrop(item, 'shadowStyle', kind, 'drop');
+    // A glow has no direction, and stops at the size it always had.
+    if (kind === 'glow') {
+      delete item.shadowAngle;
+      delete item.shadowDistance;
+      item.shadow = Math.min(item.shadow || 0, CANVAS_GLOW_MAX);
+    }
     if (!item.shadow) item.shadow = SHADOW_START[kind];
     if (kind === 'glow' && !item.shadowColor) item.shadowColor = 'accent';
   }
@@ -1830,9 +1842,17 @@ function createCanvasEditor(options) {
     const choices = ['none', 'drop', 'glow'].map((name) => [name, label(`shadow.${name}`)]);
     rows.push(propRow('prop.shadow', selectControl(choices, kind, (value) => setShadow(item, value), { rebuild: true })));
     if (!item.shadow) return rows;
-    const size = rebuildAcrossZero(numberControl(item.shadow, 0, 40, 1, (v) => (item.shadow = v)), () => item.shadow || 0);
+    const isGlow = kind === 'glow';
+    const size = rebuildAcrossZero(numberControl(item.shadow, 0, isGlow ? CANVAS_GLOW_MAX : CANVAS_SHADOW_MAX, 1, (v) => (item.shadow = v)), () => item.shadow || 0);
     const color = colorChoice(item.shadowColor || 'black', [['black', 'shadow.black'], ['accent', 'fill.state']], (value) => setOrDrop(item, 'shadowColor', value, 'black'));
-    rows.push(propRow('prop.shadowSize', size), propRow('prop.shadowColor', color));
+    rows.push(propRow('prop.shadowSize', size));
+    if (!isGlow) {
+      // Straight down by a third of the size is what a shadow has always done, until one is set.
+      const angle = numberControl(item.shadowAngle ?? CANVAS_SHADOW_ANGLE, 0, 360, 15, (v) => setOrDrop(item, 'shadowAngle', v, CANVAS_SHADOW_ANGLE));
+      const distance = numberControl(item.shadowDistance ?? Math.round(item.shadow / 3), 0, CANVAS_SHADOW_DISTANCE_MAX, 1, (v) => (item.shadowDistance = v));
+      rows.push(propRow('prop.shadowAngle', angle), propRow('prop.shadowDistance', distance));
+    }
+    rows.push(propRow('prop.shadowColor', color));
     return rows;
   }
 

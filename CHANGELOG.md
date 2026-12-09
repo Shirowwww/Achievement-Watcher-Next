@@ -13,8 +13,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 - **Text shadow direction and distance in the preset editor, and a stronger shadow.** Shadow
   direction and Shadow distance point the text shadow anywhere, and Text shadow now goes up to 200%
-  for a darker, wider shadow that no longer gets cut off at the edge of the text. Existing presets
-  look exactly the same.
+  for a darker, wider shadow that no longer gets cut off at the edge of the text. The visual editor
+  has the same direction and distance for the drop shadow of a text, shape, icon or line, and a
+  stronger maximum size. Existing presets look exactly the same.
 - **Background opacity and a gradient over the picture in the preset editor.** Background opacity
   makes only the card's background see-through, while text, icon and progress bar stay sharp (the
   existing Opacity still fades the whole card). With a picture background, Gradient over the picture

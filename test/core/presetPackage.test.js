@@ -736,6 +736,21 @@ test('a package from before the text shadow direction loads with the old straigh
   assert.equal(stored.textShadowDistance, 1);
 });
 
+test('a canvas text shadow direction survives a package, and an older canvas gains none', (t) => {
+  const dirs = makeWorkspace(t);
+  const canvas = { items: [{ kind: 'text', text: 'a', shadow: 9, shadowAngle: 135, shadowDistance: 4 }, { kind: 'text', text: 'b', shadow: 9 }] };
+  const file = writeZip(path.join(dirs.out, 'canvas-shadow.awpreset'), {
+    'manifest.json': manifest({ options: { canvas } }),
+    'preset/index.html': INDEX_HTML,
+  });
+  const res = presetPackage.installPackage({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: APP_VERSION });
+  assert.equal(res.ok, true, res.error);
+  const stored = JSON.parse(fs.readFileSync(path.join(dirs.presets, 'Shared Preset', 'aw-preset.json'), 'utf8'));
+  const [aimed, plain] = stored.canvas.items;
+  assert.deepEqual([aimed.shadowAngle, aimed.shadowDistance], [135, 4]);
+  assert.ok(!('shadowAngle' in plain) && !('shadowDistance' in plain));
+});
+
 test('a sound named in a manifest cannot become a path out of the sounds folder', (t) => {
   const dirs = makeWorkspace(t);
   const file = writeZip(path.join(dirs.out, 'evil-sound.awpreset'), {
