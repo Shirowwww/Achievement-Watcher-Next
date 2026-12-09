@@ -7283,6 +7283,14 @@ body.is-resizing #game-list {
 #unlock.one-list .achievement[data-achieved='0'] .stats .time {
   display: none;
 }
+/* Mixed in with unlocked rows, a locked row needs more than its icon to read as locked. */
+#unlock.one-list .achievement[data-achieved='0'] {
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+#unlock.one-list .achievement[data-achieved='0']:hover {
+  opacity: 1;
+}
 
 /* The overlay's filter pills, drawn like the sort buttons of the lists below. */
 #achievement-filters {

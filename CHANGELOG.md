@@ -33,6 +33,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Locked achievements stand out in the one-list view.** When a game's page shows unlocked and
+  locked achievements together, locked rows are dimmed and come back to full brightness on hover.
 - **The library shows at once, even when it needs a new scan (#269).** When the stored library is
   too old or something changed on disk, it is still shown and usable straight away, Settings
   included; the scan runs behind it and adds, removes or updates games in place without closing an
