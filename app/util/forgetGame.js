@@ -48,6 +48,10 @@ const PER_APPID_FILES = [
   ['steamdb_covers', '.json'],
   ['steamdb_launch', '.json'],
   ['rarity', '.json'],
+  ['dlc', '.json'],
+  ['steamgriddb_ids', '.json'],
+  [path.join('psn', 'links'), '.json'],
+  [path.join('games-infos-datas', 'steam'), ''],
 ];
 
 // Account and port sources keep a game under the id the source itself uses, not the library id.

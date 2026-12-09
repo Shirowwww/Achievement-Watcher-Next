@@ -36,6 +36,26 @@ test('every cache of the game goes, and nothing of another game', (t) => {
   assert.ok(fs.existsSync(path.join(cache, 'icon', '860510', 'b.jpg')));
 });
 
+test('the looked-up details of the game go too: DLC list, cover id, PSN link, stats data', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-forget-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cache = path.join(root, 'steam_cache');
+  const mine = [
+    path.join(cache, 'dlc', '1903340.json'),
+    path.join(cache, 'steamgriddb_ids', '1903340.json'),
+    path.join(cache, 'psn', 'links', '1903340.json'),
+    path.join(cache, 'games-infos-datas', 'steam', '1903340', 'stats.json'),
+  ];
+  for (const file of mine) write(file);
+  write(path.join(cache, 'dlc', '860510.json'));
+  write(path.join(cache, 'games-infos-datas', 'steam', '860510', 'stats.json'));
+
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['1903340'] }));
+  for (const file of mine) assert.ok(!fs.existsSync(file), `${file} is cleared`);
+  assert.ok(fs.existsSync(path.join(cache, 'dlc', '860510.json')), 'another game is untouched');
+  assert.ok(fs.existsSync(path.join(cache, 'games-infos-datas', 'steam', '860510', 'stats.json')));
+});
+
 test('a RetroAchievements game loses its cached list and unlocks, another RA game keeps its own', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-forget-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

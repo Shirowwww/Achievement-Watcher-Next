@@ -42,6 +42,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Clear this game's data also clears its looked-up details**: the DLC list, the SteamGridDB cover
+  id, the PlayStation trophy link and the stats data, so they are fetched fresh too. Achievement
+  backups and the undo of an emulator fix are still kept.
 - **No more line flashing across a game's page as it opens.** For a few frames while the page slid
   into place, the bottom row of the banner or trailer showed through unfaded.
 - **Achievement clips film the game's monitor when the game starts through a launcher.** Some
