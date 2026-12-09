@@ -1109,6 +1109,8 @@
             "stateTint": "Durum tonu",
             "text": "Metin",
             "textShadow": "Metin gölgesi",
+            "textShadowAngle": "Gölge yönü",
+            "textShadowDistance": "Gölge mesafesi",
             "textStroke": "Metin konturu",
             "textStrokeColor": "Kontur rengi",
             "titleCase": "Başlık yazımı",

@@ -1109,6 +1109,8 @@
             "stateTint": "Tilan sävy",
             "text": "Teksti",
             "textShadow": "Tekstin varjo",
+            "textShadowAngle": "Varjon suunta",
+            "textShadowDistance": "Varjon etäisyys",
             "textStroke": "Tekstin ääriviiva",
             "textStrokeColor": "Ääriviivan väri",
             "titleCase": "Otsikon kirjainkoko",

@@ -72,6 +72,8 @@ const FULL = {
   showGameName: true,
   descriptionLines: 3,
   textShadow: 45,
+  textShadowAngle: 45,
+  textShadowDistance: 5,
   iconGlow: 70,
   titleColorMode: 'custom',
   titleColor: '#ff00ff',
@@ -405,6 +407,47 @@ test('the two background settings are clamped like every other number', () => {
   assert.equal(customPresetNumbers({ bgOpacity: 'x' }).bgOpacity, 1);
   assert.equal(customPresetNumbers({ bgOpacity: 0.123, artworkGradient: 37 }).bgOpacity, 0.12);
   assert.equal(customPresetNumbers({ artworkGradient: 37 }).artworkGradient, 35);
+});
+
+const shadowOf = (design) => cardRule(buildCustomPresetCss(design)).match(/^ {2}text-shadow: (.*);$/m)[1];
+
+test('the text shadow keeps its old rule at the defaults, whatever the strength up to 100%', () => {
+  const old = '0 1px calc(var(--text-shadow) * 6px) rgba(0, 0, 0, var(--text-shadow))';
+  for (const design of [{}, { textShadow: 45 }, { textShadow: 100 }, { textShadowAngle: 180, textShadowDistance: 1 }]) {
+    assert.equal(shadowOf(design), old, JSON.stringify(design));
+  }
+});
+
+test('the text shadow falls where the angle says, as far as the distance says', () => {
+  assert.match(shadowOf({ textShadow: 60, textShadowAngle: 135, textShadowDistance: 4 }), /^2\.83px 2\.83px calc\(var\(--text-shadow\) \* 6px\) rgba\(0, 0, 0, var\(--text-shadow\)\)$/);
+  assert.match(shadowOf({ textShadow: 60, textShadowAngle: 270, textShadowDistance: 3 }), /^-3px 0px /);
+  assert.match(shadowOf({ textShadow: 60, textShadowAngle: 0, textShadowDistance: 3 }), /^0px -3px /);
+  assert.match(shadowOf({ textShadow: 60, textShadowAngle: 180, textShadowDistance: 0 }), /^0px 0px /);
+});
+
+test('past 100% the text shadow gets wider and denser with a second layer', () => {
+  const strong = shadowOf({ textShadow: 160, textShadowAngle: 90, textShadowDistance: 2 });
+  assert.equal(strong, '2px 0px calc(var(--text-shadow) * 6px) rgba(0, 0, 0, var(--text-shadow)), 2px 0px calc(calc(var(--text-shadow) - 1) * 6px) rgba(0, 0, 0, calc(var(--text-shadow) - 1))');
+  assert.equal(customPresetNumbers({ textShadow: 400 }).textShadow, 200);
+});
+
+test('a shadow past the old reach gets room inside the clipping lines, an old one changes nothing', () => {
+  const room = (design) => buildCustomPresetCss(design).split('\n').filter((line) => /^\.ach \.text_wrap(?:,|:has)/.test(line) || line.startsWith('.ach .detail { padding-bottom'));
+  assert.deepEqual(room({ textShadow: 100 }), [], 'the old straight drop keeps its stylesheet');
+  assert.deepEqual(room({ textShadow: 0, textShadowAngle: 90, textShadowDistance: 8 }), [], 'no shadow, no room');
+  const [pad, scrolling] = room({ textShadow: 100, textShadowAngle: 135, textShadowDistance: 4 });
+  assert.equal(pad, '.ach .text_wrap, .ach .title, .ach .detail, .ach .game { padding: 10px; margin: -10px; }');
+  assert.match(scrolling, /^\.ach \.text_wrap:has\(\.marquee\) \{ padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; \}$/);
+  assert.equal(room({ textShadow: 200, textShadowDistance: 12 })[0].match(/padding: (\d+)px/)[1], '24');
+  assert.equal(room({ textShadow: 100, textShadowDistance: 4, descriptionLines: 2 }).length, 3, 'a clamped description gets no room below');
+});
+
+test('the text shadow direction and distance are clamped like every other number', () => {
+  assert.equal(customPresetNumbers({}).textShadowAngle, 180);
+  assert.equal(customPresetNumbers({}).textShadowDistance, 1);
+  assert.equal(customPresetNumbers({ textShadowAngle: 999, textShadowDistance: 99 }).textShadowAngle, 360);
+  assert.equal(customPresetNumbers({ textShadowAngle: 'x', textShadowDistance: -4 }).textShadowAngle, 180);
+  assert.equal(customPresetNumbers({ textShadowDistance: -4 }).textShadowDistance, 0);
 });
 
 test('the host window is sized from the design, so a taller or glowing preset is never clipped', () => {

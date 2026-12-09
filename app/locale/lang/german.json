@@ -1109,6 +1109,8 @@
             "stateTint": "Zustandsfärbung",
             "text": "Text",
             "textShadow": "Textschatten",
+            "textShadowAngle": "Schattenrichtung",
+            "textShadowDistance": "Schattenabstand",
             "textStroke": "Textkontur",
             "textStrokeColor": "Konturfarbe",
             "titleCase": "Titel-Schreibweise",

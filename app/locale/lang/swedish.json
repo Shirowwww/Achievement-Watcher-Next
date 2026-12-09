@@ -1109,6 +1109,8 @@
             "stateTint": "Statuston",
             "text": "Text",
             "textShadow": "Textskugga",
+            "textShadowAngle": "Skuggans riktning",
+            "textShadowDistance": "Skuggans avstånd",
             "textStroke": "Textkontur",
             "textStrokeColor": "Konturfärg",
             "titleCase": "Versaler i titeln",

@@ -1109,6 +1109,8 @@
             "stateTint": "Απόχρωση κατάστασης",
             "text": "Κείμενο",
             "textShadow": "Σκιά κειμένου",
+            "textShadowAngle": "Κατεύθυνση σκιάς",
+            "textShadowDistance": "Απόσταση σκιάς",
             "textStroke": "Περίγραμμα κειμένου",
             "textStrokeColor": "Χρώμα περιγράμματος",
             "titleCase": "Πεζά/κεφαλαία τίτλου",

@@ -153,7 +153,12 @@ const PRESET_PROPERTIES = [
   { key: 'titleCase', type: 'select', def: 'none', values: ['none', 'uppercase'], group: 'text', advanced: true, css: '--title-case' },
   { key: 'letterSpacing', type: 'number', def: 0, min: -1, max: 4, step: 0.5, group: 'text', advanced: true, css: '--letter-spacing', unit: 'px' },
   // Text needs its own contrast once it sits on artwork rather than on a flat colour.
-  { key: 'textShadow', type: 'number', def: 0, min: 0, max: 100, step: 5, group: 'text', advanced: true, css: '--text-shadow', scale: 100 },
+  // Above 100% the shadow gets wider and a second, denser layer is added (see textShadowRule).
+  { key: 'textShadow', type: 'number', def: 0, min: 0, max: 200, step: 5, group: 'text', advanced: true, css: '--text-shadow', scale: 100 },
+  // Where the shadow falls, like a gradient angle (0 up, 90 right, 180 down, 270 left), and how far.
+  // No `css` on purpose: the defaults are today's 1px drop and the stylesheet stays what it was.
+  { key: 'textShadowAngle', type: 'number', def: 180, min: 0, max: 360, step: 15, group: 'text', advanced: true, unit: 'deg' },
+  { key: 'textShadowDistance', type: 'number', def: 1, min: 0, max: 12, step: 1, group: 'text', advanced: true, unit: 'px' },
   /*
     An outline drawn around every glyph, which is the other way to stay readable over artwork: a
     shadow softens the edge, a stroke draws one. Zero is the default and costs nothing, so a preset

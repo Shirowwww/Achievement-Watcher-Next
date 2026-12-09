@@ -1109,6 +1109,8 @@
             "stateTint": "โทนสีตามสถานะ",
             "text": "ข้อความ",
             "textShadow": "เงาข้อความ",
+            "textShadowAngle": "ทิศทางเงา",
+            "textShadowDistance": "ระยะเงา",
             "textStroke": "เส้นขอบข้อความ",
             "textStrokeColor": "สีเส้นขอบ",
             "titleCase": "ตัวพิมพ์ของหัวข้อ",

@@ -1109,6 +1109,8 @@
             "stateTint": "Rona status",
             "text": "Teks",
             "textShadow": "Bayangan teks",
+            "textShadowAngle": "Arah bayangan",
+            "textShadowDistance": "Jarak bayangan",
             "textStroke": "Garis luar teks",
             "textStrokeColor": "Warna garis luar",
             "titleCase": "Kapitalisasi judul",

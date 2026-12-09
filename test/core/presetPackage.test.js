@@ -722,6 +722,20 @@ test('a package from before background opacity and the picture gradient loads wi
   assert.equal(stored.accent, '#00ff88');
 });
 
+test('a package from before the text shadow direction loads with the old straight drop', (t) => {
+  const dirs = makeWorkspace(t);
+  const file = writeZip(path.join(dirs.out, 'older-shadow.awpreset'), {
+    'manifest.json': manifest({ options: { textShadow: 40, accent: '#00ff88' } }),
+    'preset/index.html': INDEX_HTML,
+  });
+  const res = presetPackage.installPackage({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: APP_VERSION });
+  assert.equal(res.ok, true, res.error);
+  const stored = JSON.parse(fs.readFileSync(path.join(dirs.presets, 'Shared Preset', 'aw-preset.json'), 'utf8'));
+  assert.equal(stored.textShadow, 40);
+  assert.equal(stored.textShadowAngle, 180, 'an older package must keep the shadow falling down');
+  assert.equal(stored.textShadowDistance, 1);
+});
+
 test('a sound named in a manifest cannot become a path out of the sounds folder', (t) => {
   const dirs = makeWorkspace(t);
   const file = writeZip(path.join(dirs.out, 'evil-sound.awpreset'), {

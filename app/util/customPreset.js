@@ -1462,6 +1462,42 @@ const percentOf = (factor) => `${Number((factor * 100).toFixed(2))}%`;
 // A colour at a share of its own alpha; a full share writes the colour untouched.
 const faded = (color, share) => (share < 1 ? `color-mix(in srgb, ${color} ${percentOf(share)}, transparent)` : color);
 
+/*
+  The text shadow. At the defaults (straight down by 1px, strength up to 100%) this is the rule every
+  older preset has, byte for byte. Past 100% a second layer adds the density the alpha cannot.
+*/
+const hasOldTextShadow = (values) => values.textShadowAngle === 180 && values.textShadowDistance === 1 && values.textShadow <= 100;
+
+/*
+  Every line clips its own overflow (ellipsis, marquee), and with it any shadow that falls past the
+  glyphs. A shadow beyond the old reach gets room as padding cancelled by an equal negative margin, so
+  line positions, widths and truncation stay as they were. Old shadows keep their old rules.
+*/
+function textShadowRoomRules(values) {
+  if (hasOldTextShadow(values) || values.textShadow === 0) return [];
+  const room = Math.ceil(values.textShadowDistance + (6 * values.textShadow) / 100);
+  const rules = [`.ach .text_wrap, .ach .title, .ach .detail, .ach .game { padding: ${room}px; margin: -${room}px; }`];
+  // A scrolling line is cut at the column's old edges, so its text never shows in the room.
+  rules.push('.ach .text_wrap:has(.marquee) { padding-left: 0; padding-right: 0; margin-left: 0; margin-right: 0; }');
+  // A clamped description keeps its hidden lines just below the last one: room there would show them.
+  if (values.descriptionLines > 1) rules.push('.ach .detail { padding-bottom: 0; margin-bottom: 0; }');
+  return rules;
+}
+
+function textShadowRule(values) {
+  const strength = 'var(--text-shadow)';
+  const layer = (amount, x, y) => `${x}px ${y}px calc(${amount} * 6px) rgba(0, 0, 0, ${amount})`;
+  if (hasOldTextShadow(values)) {
+    return `  text-shadow: 0 1px calc(${strength} * 6px) rgba(0, 0, 0, ${strength});`;
+  }
+  const turn = (values.textShadowAngle * Math.PI) / 180;
+  const x = Number((Math.sin(turn) * values.textShadowDistance).toFixed(2));
+  const y = Number((-Math.cos(turn) * values.textShadowDistance).toFixed(2));
+  const layers = [layer(strength, x, y)];
+  if (values.textShadow > 100) layers.push(layer(`calc(${strength} - 1)`, x, y));
+  return `  text-shadow: ${layers.join(', ')};`;
+}
+
 // The card's background, from the four modes the designer offers. Both picture modes paint their
 // image in a layer below the text (see below) and keep a flat colour behind it.
 function backgroundRule(values) {
@@ -1677,7 +1713,7 @@ function buildCustomPresetCss(options, { assetUrl, editing = false, entrances = 
     '  font-family: var(--font); font-size: var(--font-size); letter-spacing: var(--letter-spacing);',
     // One shadow behind every line, so text stays readable once it sits on artwork instead of a flat
     // colour. Costs nothing at 0, which is the default.
-    '  text-shadow: 0 1px calc(var(--text-shadow) * 6px) rgba(0, 0, 0, var(--text-shadow));',
+    textShadowRule(values),
     // Zero-width by default, so the declaration is always present and costs nothing until asked for.
     '  -webkit-text-stroke: var(--text-stroke) var(--text-stroke-color);',
     '  opacity: 0;',
@@ -1743,6 +1779,7 @@ function buildCustomPresetCss(options, { assetUrl, editing = false, entrances = 
     '.ach .meta[hidden] { display: none; }',
     `.ach .game { display: ${values.showGameName ? 'block' : 'none'}; min-width: 0; overflow: hidden; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; text-overflow: ellipsis; }`,
     '.ach .game[hidden] { display: none; }',
+    ...textShadowRoomRules(values),
     `.ach .rarity { display: ${values.showRarity ? 'block' : 'none'}; flex: 0 0 auto; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); font-weight: 700; }`,
     '.ach .rarity[hidden] { display: none; }',
     // The padlock a hidden achievement's title wears, drawn in the title's own colour.

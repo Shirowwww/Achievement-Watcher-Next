@@ -1109,6 +1109,8 @@
             "stateTint": "狀態色調",
             "text": "文字",
             "textShadow": "文字陰影",
+            "textShadowAngle": "陰影方向",
+            "textShadowDistance": "陰影距離",
             "textStroke": "文字外框",
             "textStrokeColor": "外框顏色",
             "titleCase": "標題大小寫",

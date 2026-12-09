@@ -1109,6 +1109,8 @@
             "stateTint": "State tint",
             "text": "Text",
             "textShadow": "Text shadow",
+            "textShadowAngle": "Shadow direction",
+            "textShadowDistance": "Shadow distance",
             "textStroke": "Text outline",
             "textStrokeColor": "Outline colour",
             "titleCase": "Title case",

@@ -1109,6 +1109,8 @@
             "stateTint": "Odtieň stavu",
             "text": "Text",
             "textShadow": "Tieň textu",
+            "textShadowAngle": "Smer tieňa",
+            "textShadowDistance": "Vzdialenosť tieňa",
             "textStroke": "Obrys textu",
             "textStrokeColor": "Farba obrysu",
             "titleCase": "Veľkosť písmen názvu",

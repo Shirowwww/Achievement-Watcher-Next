@@ -1109,6 +1109,8 @@
             "stateTint": "Sắc thái trạng thái",
             "text": "Chữ",
             "textShadow": "Bóng chữ",
+            "textShadowAngle": "Hướng bóng đổ",
+            "textShadowDistance": "Khoảng cách bóng đổ",
             "textStroke": "Nét viền chữ",
             "textStrokeColor": "Màu nét viền",
             "titleCase": "Kiểu chữ tiêu đề",

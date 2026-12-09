@@ -1109,6 +1109,8 @@
             "stateTint": "Tom do estado",
             "text": "Texto",
             "textShadow": "Sombra do texto",
+            "textShadowAngle": "Direção da sombra",
+            "textShadowDistance": "Distância da sombra",
             "textStroke": "Contorno do texto",
             "textStrokeColor": "Cor do contorno",
             "titleCase": "Maiúsculas do título",

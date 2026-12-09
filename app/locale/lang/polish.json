@@ -1109,6 +1109,8 @@
             "stateTint": "Odcień stanu",
             "text": "Tekst",
             "textShadow": "Cień tekstu",
+            "textShadowAngle": "Kierunek cienia",
+            "textShadowDistance": "Odległość cienia",
             "textStroke": "Obrys tekstu",
             "textStrokeColor": "Kolor obrysu",
             "titleCase": "Wielkość liter tytułu",

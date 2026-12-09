@@ -1109,6 +1109,8 @@
             "stateTint": "状態の色合い",
             "text": "テキスト",
             "textShadow": "文字の影",
+            "textShadowAngle": "影の向き",
+            "textShadowDistance": "影の距離",
             "textStroke": "文字の縁取り",
             "textStrokeColor": "縁取りの色",
             "titleCase": "タイトルの大文字",

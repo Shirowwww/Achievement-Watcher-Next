@@ -1109,6 +1109,8 @@
             "stateTint": "상태 색조",
             "text": "글자",
             "textShadow": "글자 그림자",
+            "textShadowAngle": "그림자 방향",
+            "textShadowDistance": "그림자 거리",
             "textStroke": "글자 외곽선",
             "textStrokeColor": "외곽선 색",
             "titleCase": "제목 대소문자",

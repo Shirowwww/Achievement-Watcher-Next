@@ -1109,6 +1109,8 @@
             "stateTint": "Toestandstint",
             "text": "Tekst",
             "textShadow": "Tekstschaduw",
+            "textShadowAngle": "Richting van de schaduw",
+            "textShadowDistance": "Afstand van de schaduw",
             "textStroke": "Tekstomlijning",
             "textStrokeColor": "Kleur omlijning",
             "titleCase": "Schrijfwijze titel",

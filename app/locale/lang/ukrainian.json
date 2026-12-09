@@ -1109,6 +1109,8 @@
             "stateTint": "Відтінок стану",
             "text": "Текст",
             "textShadow": "Тінь тексту",
+            "textShadowAngle": "Напрямок тіні",
+            "textShadowDistance": "Відстань тіні",
             "textStroke": "Обведення тексту",
             "textStrokeColor": "Колір обведення",
             "titleCase": "Регістр заголовка",

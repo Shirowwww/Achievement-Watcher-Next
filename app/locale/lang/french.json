@@ -1109,6 +1109,8 @@
             "stateTint": "Teinte d’état",
             "text": "Texte",
             "textShadow": "Ombre du texte",
+            "textShadowAngle": "Direction de l'ombre",
+            "textShadowDistance": "Distance de l'ombre",
             "textStroke": "Contour du texte",
             "textStrokeColor": "Couleur du contour",
             "titleCase": "Casse du titre",

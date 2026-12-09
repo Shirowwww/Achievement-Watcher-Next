@@ -1109,6 +1109,8 @@
             "stateTint": "Állapotárnyalat",
             "text": "Szöveg",
             "textShadow": "Szöveg árnyéka",
+            "textShadowAngle": "Árnyék iránya",
+            "textShadowDistance": "Árnyék távolsága",
             "textStroke": "Szöveg körvonala",
             "textStrokeColor": "Körvonal színe",
             "titleCase": "Cím kis-nagybetű",
