@@ -11,6 +11,8 @@ const os = require('os');
 const readline = require('readline');
 const { execFileSync } = require('child_process');
 const { fixedFps } = require(sharedAppModulePath('util/clipProfile.js'));
+const { joinedClipPath } = require(sharedAppModulePath('util/captureIndex.js'));
+const captureLinks = require('./captureLinks.js');
 
 const BINARY = 'gpu-screen-recorder';
 const FLATPAK_ID = 'com.dec05eba.gpu_screen_recorder';
@@ -85,7 +87,7 @@ function copyFile(from, to) {
   `separate`, that unlock still gets a file of its own: a copy of the same replay, as two replays
   asked for close together could not both be saved.
 */
-function createRecorder({ child, afterMs, log, separate = false, kill = (pid, signal) => process.kill(pid, signal) }) {
+function createRecorder({ child, afterMs, log, separate = false, kill = (pid, signal) => process.kill(pid, signal), relink = captureLinks.relink }) {
   const waiting = [];
   let pending = null;
 
@@ -93,13 +95,16 @@ function createRecorder({ child, afterMs, log, separate = false, kill = (pid, si
     const saved = line.trim();
     const group = waiting.shift();
     if (!saved || !group) return;
+    // A replay that other unlocks joined lands straight under all their names.
+    const target = group.joined.length ? joinedClipPath(group.target, group.joined) : group.target;
     try {
-      moveFile(saved, group.target);
-      log.log(`[clip] saved ${group.target}`);
+      moveFile(saved, target);
+      log.log(`[clip] saved ${target}`);
     } catch (err) {
-      log.warn(`[clip] could not move ${saved} to ${group.target}: ${err.message || err}`);
+      log.warn(`[clip] could not move ${saved} to ${target}: ${err.message || err}`);
       return;
     }
+    if (target !== group.target) relink(group.target, target);
     for (const copy of group.copies) {
       try {
         copyFile(group.target, copy);
@@ -117,9 +122,10 @@ function createRecorder({ child, afterMs, log, separate = false, kill = (pid, si
     }
     if (pending) {
       log.log(`[clip] unlock joined the clip ${pending.target}`);
+      pending.joined.push(target);
       return pending.target;
     }
-    const group = { target, copies: [] };
+    const group = { target, copies: [], joined: [] };
     pending = group;
     const timer = setTimeout(() => {
       pending = null;

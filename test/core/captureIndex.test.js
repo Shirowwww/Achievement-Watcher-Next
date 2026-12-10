@@ -151,3 +151,24 @@ test('a file the index gives to one achievement is not handed to another by its 
 
   assert.deepEqual(Object.keys(found), ['REAL']);
 });
+
+test('a clip several unlocks joined is named after all of them, the date and folder kept', () => {
+  const dir = path.join(os.tmpdir(), 'Videos', 'Splatoon');
+  const at = (name) => path.join(dir, `${name} - 2026-12-10 21-00-05.mp4`);
+  const none = () => false;
+
+  assert.equal(captureIndex.joinedClipPath(at('Time to Spill Some Ink'), [at('Overcharge')], { exists: none }), at('Time to Spill Some Ink + Overcharge'));
+  assert.equal(captureIndex.joinedClipPath(at('A'), [at('B'), path.join(dir, 'C - 2026-12-10 21-00-06 (2).mp4')], { exists: none }), at('A + B + C'));
+  assert.equal(captureIndex.joinedClipPath(at('A'), [], { exists: none }), at('A'));
+});
+
+test('names that do not fit end as (+N), and a name already taken gets (2)', () => {
+  const dir = path.join(os.tmpdir(), 'Videos', 'Game');
+  const at = (name) => path.join(dir, `${name} - 2026-12-10 21-00-05.mp4`);
+  const long = (letter) => letter.repeat(40);
+  const joined = captureIndex.joinedClipPath(at(long('a')), [at(long('b')), at(long('c')), at(long('d'))], { exists: () => false });
+  assert.equal(joined, at(`${long('a')} + ${long('b')} (+2)`));
+
+  const taken = new Set([at('A + B')]);
+  assert.equal(captureIndex.joinedClipPath(at('A'), [at('B')], { exists: (file) => taken.has(file) }), path.join(dir, 'A + B - 2026-12-10 21-00-05 (2).mp4'));
+});

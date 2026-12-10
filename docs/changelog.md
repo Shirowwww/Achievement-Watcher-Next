@@ -53,6 +53,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **A video clip that holds several achievements is named after all of them.** With Unlocks close
+  together on One clip, achievements unlocked together share one video, and its file name now lists
+  each of them ("Time to Spill Some Ink + Overcharge"), not just the first. A very long list ends with
+  "(+2)" for the names that do not fit. Each achievement's clip link follows the new name.
 - **The Played sort places games AW never saw running by their last unlock**, so a game played
   before AW was installed no longer drops to the end of the list
   ([#275](https://github.com/Shirowwww/Achievement-Watcher-Next/issues/275)).

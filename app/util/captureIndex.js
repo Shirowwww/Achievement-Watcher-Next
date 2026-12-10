@@ -41,6 +41,42 @@ const SOUVENIR_NAME = /^(.+) - (\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})-(\d{2})(?
 const DATED_FIRST_NAME = /^\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2} - (.+?)(?: \(\d+\))?$/;
 const achievementOfFile = (base) => (SOUVENIR_NAME.exec(base) || DATED_FIRST_NAME.exec(base) || [])[1];
 
+// " - <date>" ending a souvenir name, with the " (2)" a second file in that second gets.
+const DATE_TAIL = / - (\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2})(?: \(\d+\))?$/;
+// The names of a joined clip get the cap one name has; MAX_PATH bounds the whole path on Windows.
+const JOINED_NAMES_MAX = 100;
+const PATH_MAX = 259;
+const COLLISION_ROOM = ' (999)'.length;
+
+// The sanitised achievement name a souvenir path was built from.
+function souvenirLabel(file) {
+  const base = path.basename(String(file), path.extname(String(file)));
+  const match = DATE_TAIL.exec(base);
+  return match ? base.slice(0, match.index) : base;
+}
+
+/*
+  The name of a clip that holds several unlocks: "<first> + <second> - <date>.mp4", from the paths
+  each unlock asked for. Names that do not fit end as " (+N)"; a name already taken gets " (2)".
+*/
+function joinedClipPath(file, others = [], { exists = fs.existsSync } = {}) {
+  const ext = path.extname(file);
+  const dir = path.dirname(file);
+  const match = DATE_TAIL.exec(path.basename(file, ext));
+  const tail = match ? ` - ${match[1]}` : '';
+  const labels = [souvenirLabel(file), ...others.map(souvenirLabel)];
+  const room = Math.min(JOINED_NAMES_MAX, PATH_MAX - (dir.length + 1 + tail.length + ext.length + COLLISION_ROOM));
+  let stem = '';
+  for (let kept = labels.length; kept >= 1; kept--) {
+    const rest = labels.length - kept;
+    stem = labels.slice(0, kept).join(' + ') + (rest ? ` (+${rest})` : '');
+    if (stem.length <= room) break;
+  }
+  let target = path.join(dir, `${stem}${tail}${ext}`);
+  for (let n = 2; exists(target) && n < 1000; n++) target = path.join(dir, `${stem}${tail} (${n})${ext}`);
+  return target;
+}
+
 const indexPath = (userData) => path.join(userData, ...INDEX_FILE.split('/'));
 const emptyIndex = () => ({ version: INDEX_VERSION, games: {} });
 // Windows folders ignore case; Linux ones do not.
@@ -207,4 +243,4 @@ async function findCaptures({ index, appid, gameTitles = [], titles = {}, dirs =
   return found;
 }
 
-module.exports = { INDEX_FILE, KINDS, sanitizeName, readIndex, record, relink, findCaptures, kindOf };
+module.exports = { INDEX_FILE, KINDS, sanitizeName, readIndex, record, relink, findCaptures, kindOf, joinedClipPath };

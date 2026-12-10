@@ -38,7 +38,7 @@ function clusterCount(file) {
   return count;
 }
 
-function recorderAt(t, settings) {
+function recorderAt(t, settings, extra = {}) {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'] });
   const windows = [];
   class BrowserWindow {
@@ -54,7 +54,7 @@ function recorderAt(t, settings) {
   }
   const session = { fromPartition: () => ({ setDisplayMediaRequestHandler: () => {} }) };
   const screen = { getPrimaryDisplay: () => ({ size: { width: 1920, height: 1080 }, scaleFactor: 1 }) };
-  const recorder = createClipRecorder({ BrowserWindow, session, desktopCapturer: {}, screen, preload: 'p.js', page: 'p.html', log: () => {} });
+  const recorder = createClipRecorder({ BrowserWindow, session, desktopCapturer: {}, screen, preload: 'p.js', page: 'p.html', log: () => {}, ...extra });
   recorder.start(settings, { getAppMetrics: () => [] });
   const contents = windows[0].webContents;
   contents.emit('ipc-message', {}, 'clip-recorder:started', 'test');
@@ -111,5 +111,20 @@ test('by default a close unlock joins the clip being recorded', (t) => {
   const first = path.join(dir, 'Game', 'First.webm');
   recorder.trigger(first);
   assert.equal(recorder.trigger(path.join(dir, 'Game', 'Second.webm')), first);
+  recorder.stop();
+});
+
+test('a software clip close unlocks joined is written under all their names, and the Watchdog told', (t) => {
+  const dir = tempDir(t);
+  const renamed = [];
+  const { recorder, playTo } = recorderAt(t, { clip: true, clipSeconds: 10, clipBefore: 5 }, { onRenamed: (from, to) => renamed.push([from, to]) });
+  playTo(10000);
+  const at = (name) => path.join(dir, 'Game', `${name} - 2026-12-10 21-00-05.webm`);
+  recorder.trigger(at('Ink'));
+  recorder.trigger(at('Overcharge'));
+  recorder.trigger(at('Turf'));
+  playTo(16000);
+  assert.ok(fs.existsSync(at('Ink + Overcharge + Turf')) && !fs.existsSync(at('Ink')));
+  assert.deepEqual(renamed, [[at('Ink'), at('Ink + Overcharge + Turf')]]);
   recorder.stop();
 });

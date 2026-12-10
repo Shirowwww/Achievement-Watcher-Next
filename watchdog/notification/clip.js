@@ -95,6 +95,9 @@ function handleLine(line, recorder) {
   }
   // Each write ends with exactly one of saved, saved-partial or error write-failed.
   if (kind === 'saved' || kind === 'saved-partial' || line.startsWith('error write-failed')) recorder.writing = null;
+  if (kind === 'saved') nameAfterJoined(recorder, line.slice('saved '.length));
+  // "saved-partial <frames>/<of> <path>"
+  if (kind === 'saved-partial') nameAfterJoined(recorder, line.slice('saved-partial '.length).replace(/^\S+ /, ''));
   if (kind === 'stats') {
     recorder.lastStats = line;
     if (now - recorder.statsLoggedAt >= STATS_LOG_MS) {
@@ -108,7 +111,10 @@ function handleLine(line, recorder) {
     // "merged <joined>\t<requested>"; a tab cannot be part of a path.
     const [joined, requested] = line.slice(7).split('\t');
     debug.log(`[clip] unlock joined the clip ${joined}`);
-    if (requested) captureLinks.relink(requested, joined);
+    if (requested) {
+      captureLinks.relink(requested, joined);
+      recorder.joins.set(joined, [...(recorder.joins.get(joined) || []), requested]);
+    }
   }
   else if (kind === 'fallback') debug.warn(`[clip] ${line}`);
   else if (kind === 'error') {
@@ -117,6 +123,14 @@ function handleLine(line, recorder) {
       state.unsupportedKey = recorder.key;
     }
   } else debug.log(`[clip] ${line.startsWith('log ') ? line.slice(4) : line}`);
+}
+
+// A clip other unlocks joined takes all their names once written, never while it is a .part.
+function nameAfterJoined(recorder, file) {
+  const others = recorder.joins.get(file);
+  if (!others) return;
+  recorder.joins.delete(file);
+  void captureLinks.renameJoined(file, others);
 }
 
 function sendToApp(message, send) {
@@ -192,7 +206,10 @@ function onExit(recorder, child, code) {
   clearInterval(recorder.watcher);
   // Gone in the middle of a write: nothing will finish that file, so it is settled now.
   if (recorder.writing) {
-    void clipParts(recorder).settlePart(`${recorder.writing.file}${clipPart.PART}`);
+    const file = recorder.writing.file;
+    void Promise.resolve(clipParts(recorder).settlePart(`${file}${clipPart.PART}`)).then((outcome) => {
+      if (outcome === 'renamed') nameAfterJoined(recorder, file);
+    });
     recorder.writing = null;
   }
   const hung = recorder.hung;
@@ -342,7 +359,7 @@ function sync(souvenir, game, deps = {}) {
     state.unsupportedKey = plan.key;
     return null;
   }
-  state.recorder = { ...plan, pid, deps, restarts: 0, child: null, stopping: false, timer: null, watcher: null, hung: false, signs: 0, lastSign: 0, lastStats: '', statsLoggedAt: -Infinity };
+  state.recorder = { ...plan, pid, deps, restarts: 0, child: null, stopping: false, timer: null, watcher: null, hung: false, joins: new Map(), signs: 0, lastSign: 0, lastStats: '', statsLoggedAt: -Infinity };
   if (plan.engine === 'software') {
     sendToApp({ action: 'start', settings: plan.clip }, deps.send);
     debug.log(`[clip] software recorder asked of the app for pid ${pid}`);

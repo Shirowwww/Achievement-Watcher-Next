@@ -125,7 +125,8 @@ test('on Linux an unlock saves the replay half a clip later, renamed into the cl
   fs.writeFileSync(saved, 'video');
   spawner.children[0].stdout.write(saved + '\n');
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(fs.readFileSync(file, 'utf8'), 'video');
+  const joined = path.join(path.dirname(file), path.basename(file).replace(/^First Blood - /, 'First Blood + Second - '));
+  assert.equal(fs.readFileSync(joined, 'utf8'), 'video', 'named after both unlocks');
   assert.equal(fs.existsSync(saved), false);
 
   clip.stop();
@@ -485,4 +486,119 @@ test('a GPU without a hardware encoder is not retried until the settings change'
 
   clip.sync({ ...enabled, clipCodec: 'h264', clipFps: 30 }, game, deps(spawner));
   assert.equal(spawner.children.length, 2);
+});
+
+// A throwaway user data folder holding the capture index, and a clip folder beside it.
+function joinedSetup(t) {
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-clip-joined-'));
+  const previous = process.env.AW_USER_DATA;
+  process.env.AW_USER_DATA = userData;
+  const { resetCache } = require('../util/userData.js');
+  resetCache();
+  t.after(() => {
+    if (previous === undefined) delete process.env.AW_USER_DATA;
+    else process.env.AW_USER_DATA = previous;
+    resetCache();
+    fs.rmSync(userData, { recursive: true, force: true });
+  });
+  const captureIndex = require('../../app/util/captureIndex.js');
+  const folder = path.join(userData, 'Clips', 'Splatoon');
+  fs.mkdirSync(folder, { recursive: true });
+  const at = (name) => path.join(folder, `${name} - 2026-12-10 21-00-05.mp4`);
+  const linked = (name) => captureIndex.readIndex(userData).games['440'][name][0].file;
+  const remember = (name) => captureIndex.record(userData, { appid: '440', name, kind: 'clip', file: at(name) });
+  return { at, linked, remember };
+}
+
+async function until(check) {
+  for (let i = 0; i < 100 && !check(); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+}
+
+// Replays what aw-next-clip.exe prints when unlocks join one clip: merged lines, then the write.
+async function replayJoin(t, names) {
+  const { at, linked, remember } = joinedSetup(t);
+  names.forEach(remember);
+  const spawner = fakeSpawner();
+  clip.sync(enabled, game, deps(spawner));
+  const child = spawner.children[0];
+  const [first, ...others] = names;
+  for (const other of others) await say(child, `merged ${at(first)}\t${at(other)}`);
+  await say(child, `writing ${at(first)}`);
+  assert.equal(fs.existsSync(at(names.join(' + '))), false, 'nothing is renamed while the clip is written');
+  fs.writeFileSync(at(first), 'mp4');
+  await say(child, `saved ${at(first)}`);
+  // The file is on disk a moment before its links move: wait for the links.
+  await until(() => linked(first) === at(names.join(' + ')));
+  return { at, linked };
+}
+
+test('two unlocks in one clip: the file is named after both, and both point at it', async (t) => {
+  const { at, linked } = await replayJoin(t, ['Time to Spill Some Ink', 'Overcharge']);
+  const final = at('Time to Spill Some Ink + Overcharge');
+  assert.equal(fs.readFileSync(final, 'utf8'), 'mp4');
+  assert.equal(fs.existsSync(at('Time to Spill Some Ink')), false);
+  assert.equal(linked('Time to Spill Some Ink'), final);
+  assert.equal(linked('Overcharge'), final);
+});
+
+test('three unlocks in one clip: the file is named after all three', async (t) => {
+  const { at, linked } = await replayJoin(t, ['A', 'B', 'C']);
+  for (const name of ['A', 'B', 'C']) assert.equal(linked(name), at('A + B + C'));
+});
+
+test('a clip cut short and kept is named after its unlocks too', async (t) => {
+  const { at, linked, remember } = joinedSetup(t);
+  remember('A');
+  remember('B');
+  const spawner = fakeSpawner();
+  clip.sync(enabled, game, deps(spawner));
+  await say(spawner.children[0], `merged ${at('A')}\t${at('B')}`);
+  fs.writeFileSync(at('A'), 'mp4');
+  await say(spawner.children[0], `saved-partial 120/600 ${at('A')}`);
+  await until(() => linked('B') === at('A + B'));
+  assert.equal(fs.readFileSync(at('A + B'), 'utf8'), 'mp4');
+  assert.equal(linked('B'), at('A + B'));
+});
+
+test('with one clip per achievement, each clip keeps its own name', async (t) => {
+  const { at, linked, remember } = joinedSetup(t);
+  remember('A');
+  remember('B');
+  const spawner = fakeSpawner();
+  clip.sync({ ...enabled, clipCombine: 'separate' }, game, deps(spawner));
+  const child = spawner.children[0];
+  for (const name of ['A', 'B']) {
+    fs.writeFileSync(at(name), 'mp4');
+    await say(child, `saved ${at(name)}`);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.deepEqual(fs.readdirSync(path.dirname(at('A'))).sort(), [path.basename(at('A')), path.basename(at('B'))]);
+  assert.equal(linked('A'), at('A'));
+  assert.equal(linked('B'), at('B'));
+});
+
+test('on Linux a replay several unlocks joined is saved under all their names, links following', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { linked } = joinedSetup(t);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-clip-gsr-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const spawner = fakeSpawner();
+  clip.sync(enabled, game, linuxDeps(spawner));
+  const links = require('../notification/captureLinks.js');
+  const first = clip.trigger({ game: 'Some Game', achievement: 'Ink', dir });
+  links.remember({ appid: '440', achievementName: 'Ink' }, 'clip', first);
+  const second = clip.trigger({ game: 'Some Game', achievement: 'Overcharge', dir });
+  links.remember({ appid: '440', achievementName: 'Overcharge' }, 'clip', second);
+  assert.equal(second, first);
+  t.mock.timers.tick(10000);
+
+  const saved = path.join(dir, 'Replay.mp4');
+  fs.writeFileSync(saved, 'video');
+  spawner.children[0].stdout.write(saved + '\n');
+  await new Promise((resolve) => setImmediate(resolve));
+  const final = path.join(path.dirname(first), path.basename(first).replace(/^Ink - /, 'Ink + Overcharge - '));
+  assert.equal(fs.readFileSync(final, 'utf8'), 'video');
+  assert.equal(fs.existsSync(first), false);
+  assert.equal(linked('Ink'), final);
+  assert.equal(linked('Overcharge'), final);
 });

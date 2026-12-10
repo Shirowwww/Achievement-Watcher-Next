@@ -47,6 +47,8 @@ function createSouvenirService({ electron, userData, log, reply = () => {} }) {
     page: path.join(__dirname, '..', 'view', 'clipRecorder.html'),
     log,
     onCost: (cost) => fs.promises.writeFile(costFile, JSON.stringify(cost)).catch((err) => log(`[clip] cost not saved: ${err.message}`)),
+    // The clip was named after every unlock it holds: the Watchdog moves their links to that name.
+    onRenamed: (requested, joined) => reply({ clipJoined: { requested, joined } }),
   });
   const takeScreenshot = createScreenshotTaker({ desktopCapturer, screen, log, grabFrame: () => recorder.grabFrame() });
 

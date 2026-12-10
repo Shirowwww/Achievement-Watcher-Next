@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { createWebmRing } = require('../util/webmRing.js');
 const { fixedFps, normalize, split } = require('../util/clipProfile.js');
+const { joinedClipPath } = require('../util/captureIndex.js');
 
 /*
   The software clip recorder for Linux, chosen in Settings when gpu-screen-recorder is not wanted or
@@ -37,7 +38,7 @@ function recordingPlan(clip, screenHeight) {
   };
 }
 
-function createClipRecorder({ BrowserWindow, session, desktopCapturer, screen, preload, page, log, onCost = () => {} }) {
+function createClipRecorder({ BrowserWindow, session, desktopCapturer, screen, preload, page, log, onCost = () => {}, onRenamed = () => {} }) {
   let window = null;
   let ring = null;
   let clip = null;
@@ -69,12 +70,14 @@ function createClipRecorder({ BrowserWindow, session, desktopCapturer, screen, p
     cpu = { total: 0, samples: 0, timer: null };
   }
 
-  function writeClip(target, fromMs, toMs) {
-    const data = ring && ring.cut(fromMs, toMs);
+  // A clip other unlocks joined is written under all their names, and the Watchdog told.
+  function writeClip(job) {
+    const data = ring && ring.cut(job.fromMs, job.toMs);
     if (!data) {
-      log(`[clip] nothing recorded for ${target}`);
+      log(`[clip] nothing recorded for ${job.target}`);
       return;
     }
+    const target = job.joined.length ? joinedClipPath(job.target, job.joined) : job.target;
     try {
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target + '.tmp', data);
@@ -82,7 +85,9 @@ function createClipRecorder({ BrowserWindow, session, desktopCapturer, screen, p
       log(`[clip] saved ${target}`);
     } catch (err) {
       log(`[clip] could not write ${target}: ${err.message || err}`);
+      return;
     }
+    if (target !== job.target) onRenamed(job.target, target);
   }
 
   // Waits until the recorder has delivered the seconds after the unlock, then writes the clip.
@@ -93,7 +98,7 @@ function createClipRecorder({ BrowserWindow, session, desktopCapturer, screen, p
       return;
     }
     pending = pending.filter((other) => other !== job);
-    writeClip(job.target, job.fromMs, job.toMs);
+    writeClip(job);
   }
 
   const frames = new Map();
@@ -127,11 +132,12 @@ function createClipRecorder({ BrowserWindow, session, desktopCapturer, screen, p
     }
     if (pending.length && clip.clipCombine !== 'separate') {
       log(`[clip] unlock joined the clip ${pending[0].target}`);
+      pending[0].joined.push(target);
       return pending[0].target;
     }
     const { beforeMs, afterMs } = split(clip);
     const at = streamNow();
-    const job = { target, fromMs: at - beforeMs, toMs: at + afterMs, deadline: Date.now() + afterMs + DELIVERY_SLACK_MS, timer: null };
+    const job = { target, joined: [], fromMs: at - beforeMs, toMs: at + afterMs, deadline: Date.now() + afterMs + DELIVERY_SLACK_MS, timer: null };
     pending = [...pending, job];
     job.timer = setTimeout(() => finishPending(job), afterMs);
     return target;
@@ -176,7 +182,7 @@ function createClipRecorder({ BrowserWindow, session, desktopCapturer, screen, p
     pending = [];
     for (const job of waiting) {
       clearTimeout(job.timer);
-      writeClip(job.target, job.fromMs, job.toMs);
+      writeClip(job);
     }
     if (window && !window.isDestroyed()) window.destroy();
     if (window) reportCost();
