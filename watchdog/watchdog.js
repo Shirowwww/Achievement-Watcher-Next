@@ -234,6 +234,7 @@ const {
   buildSchemaIndex,
   findSchemaAchievement,
   buildPreviousAchievementIndex,
+  foldOntoSchema,
   seedPreviewNames,
   requiredCount,
   requiredUnlockedCount,
@@ -1368,10 +1369,6 @@ var app = {
             // folder that appeared during this very session is a live first run, however many
             // achievements its first write happens to carry, and must notify every one of them. Past
             // a handful it is a save copied in rather than played, so it seeds like any other.
-            const preUnlocked = achievements.filter((a) => a.Achieved);
-            const liveFirstRun = isNewAppidFolder && preUnlocked.length <= NEW_FOLDER_NOTIFY_MAX;
-            const seedOnly = (!Array.isArray(cache) || cache.length === 0) && preUnlocked.length > 1 && !liveFirstRun;
-            const seedNotifyLimit = 3;
             const includeCrc = achievements.some((achievement) => achievement && achievement.crc);
             const previousIndex = buildPreviousAchievementIndex(cache);
             let schemaIndex = buildSchemaIndex(game.achievement.list, { includeCrc });
@@ -1382,6 +1379,11 @@ var app = {
               if ((await steam.recheckForUnknownUnlocks(steamListId, self.options.achievement.lang, game.achievement.list)) > 0)
                 schemaIndex = buildSchemaIndex(game.achievement.list, { includeCrc });
             }
+            achievements = foldOntoSchema(achievements, schemaIndex);
+            const preUnlocked = achievements.filter((a) => a.Achieved);
+            const liveFirstRun = isNewAppidFolder && preUnlocked.length <= NEW_FOLDER_NOTIFY_MAX;
+            const seedOnly = (!Array.isArray(cache) || cache.length === 0) && preUnlocked.length > 1 && !liveFirstRun;
+            const seedNotifyLimit = 3;
             // What this file held last time this Watchdog read it, for unlocks written late (#273).
             const readKey = winHosts.pathKey(name);
             const previousRead = previousSaveReads.previous(readKey);
@@ -1432,7 +1434,7 @@ var app = {
                     delete achievements[i].crc;
                   }
 
-                  let previous = previousIndex.byName.get(ach.name) || {
+                  let previous = previousIndex.get(ach.name) || {
                     Achieved: false,
                     CurProgress: 0,
                     MaxProgress: 0,
@@ -1635,7 +1637,7 @@ var app = {
               platinumNowUnlocked >= platinumTotal &&
               self.options.notification.platinum !== false &&
               // Its own platinum achievement popped as the platinum, now or on an earlier read.
-              !(platinumLikeShown || [platinumLike, platinumTwin].some((name) => name && previousIndex.byName.get(name)?.Achieved))
+              !(platinumLikeShown || [platinumLike, platinumTwin].some((name) => name && previousIndex.get(name)?.Achieved))
             ) {
               debug.log(`Platinum (100%): ${game.name}`);
               const wdStrings = notifyStrings.forLang(self.options.achievement.lang);

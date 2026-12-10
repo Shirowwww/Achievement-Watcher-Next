@@ -68,12 +68,13 @@ test('schema index skips the unused CRC table on normal save formats', () => {
   assert.equal(index.crcEntries.length, 0);
 });
 
-test('previous-state index preserves the first duplicate', () => {
+test('previous-state index keeps the first duplicate unless a later one is unlocked', () => {
   const first = { name: 'A', Achieved: 0 };
   const later = { name: 'A', Achieved: 1 };
-  const index = buildPreviousAchievementIndex([first, later, { name: 'B', Achieved: 1 }]);
+  const last = { name: 'a', Achieved: 1 };
+  const index = buildPreviousAchievementIndex([first, later, last, { name: 'B', Achieved: 1 }]);
 
-  assert.strictEqual(index.byName.get('A'), first);
+  assert.strictEqual(index.get('A'), later);
 });
 
 // TF2 archived four Replay achievements in October 2026: 100% must not wait for them.

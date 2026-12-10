@@ -91,6 +91,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **An achievement no longer pops again with every later unlock** when the game's save holds it
+  twice under two spellings, as some RUNE games do. It now notifies once, and the next unlocks of
+  the session read it as already earned.
 - **No more blur when hovering a game or an achievement.** Library tiles, achievement icons and
   gallery pictures no longer zoom on hover, which drew them soft for a moment; the lift, gloss and
   lean stay (#271).

@@ -4,7 +4,9 @@
 const crc = require('./lazyRequire.js').lazyRequire('crc');
 
 function normalizeName(value) {
-  return String(value == null ? '' : value).toUpperCase();
+  return String(value == null ? '' : value)
+    .trim()
+    .toUpperCase();
 }
 
 // Building these indexes once per scan avoids walking the whole schema and prior cache per
@@ -35,16 +37,55 @@ function findSchemaAchievement(index, parsedAchievement) {
   return index.byName.get(normalizeName(parsedAchievement.name));
 }
 
+// Of two save entries for one achievement, the one to keep: unlocked first, then its earliest time.
+function preferredTwin(kept, other) {
+  if (Boolean(other.Achieved) !== Boolean(kept.Achieved)) return other.Achieved ? other : kept;
+  if (kept.Achieved) {
+    const a = Number(kept.UnlockTime) || 0;
+    const b = Number(other.UnlockTime) || 0;
+    return b > 0 && (a === 0 || b < a) ? other : kept;
+  }
+  return (Number(other.CurProgress) || 0) > (Number(kept.CurProgress) || 0) ? other : kept;
+}
+
+/*
+  One entry per schema achievement, under its schema name. A save can hold one achievement in two
+  spellings (RUNE keeps [LUMIERE] locked beside the [Lumiere] the game asked for), and the locked
+  twin made the other read as a fresh unlock on every read. Entries the schema lacks stay as they are.
+*/
+function foldOntoSchema(entries, schemaIndex) {
+  const folded = [];
+  const slotOf = new Map();
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const schema = entry && findSchemaAchievement(schemaIndex, entry);
+    if (!schema) {
+      folded.push(entry);
+      continue;
+    }
+    const named = { ...entry, name: schema.name };
+    delete named.crc;
+    const key = normalizeName(schema.name);
+    if (slotOf.has(key)) folded[slotOf.get(key)] = preferredTwin(folded[slotOf.get(key)], named);
+    else {
+      slotOf.set(key, folded.length);
+      folded.push(named);
+    }
+  }
+  return folded;
+}
+
+// Matched like the schema is; a baseline saved before the fold may still hold both spellings.
 function buildPreviousAchievementIndex(entries) {
   const byName = new Map();
 
   for (const achievement of Array.isArray(entries) ? entries : []) {
     if (!achievement) continue;
-    // Array.find returned the first duplicate, so keep the first map entry as well.
-    if (!byName.has(achievement.name)) byName.set(achievement.name, achievement);
+    const key = normalizeName(achievement.name);
+    const kept = byName.get(key);
+    if (!kept || (achievement.Achieved && !kept.Achieved)) byName.set(key, achievement);
   }
 
-  return { byName };
+  return { byName, get: (name) => byName.get(normalizeName(name)) };
 }
 
 // The schema names (upper-cased) of the `limit` most recent unlocks. A crc-keyed record (SmartSteamEmu)
@@ -99,7 +140,7 @@ function platinumLastOrder(entries, schemaIndex, lastNames) {
 function newUnknownUnlocks(entries, schemaIndex, previousIndex) {
   return (Array.isArray(entries) ? entries : []).filter((entry) => {
     if (!entry || !entry.Achieved || findSchemaAchievement(schemaIndex, entry)) return false;
-    const previous = previousIndex.byName.get(entry.name);
+    const previous = previousIndex.get(entry.name);
     return !(previous && previous.Achieved);
   });
 }
@@ -108,6 +149,7 @@ module.exports = {
   buildSchemaIndex,
   findSchemaAchievement,
   buildPreviousAchievementIndex,
+  foldOntoSchema,
   seedPreviewNames,
   requiredCount,
   requiredUnlockedCount,
