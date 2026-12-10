@@ -95,6 +95,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **RPCS3 trophies notify again after a reset or on a game played for the first time.** The
+  Watchdog only watched the trophy sets it found complete when it started, so a game whose trophy
+  file came back after Reset, or appeared on first play, stayed silent until the next restart. It
+  now watches each RPCS3 trophy folder whole, every copy when several installs are saved. A portable
+  shadPS4 in a saved folder is watched live too, as the library already read it.
 - **An achievement no longer pops again with every later unlock** when the game's save holds it
   twice under two spellings, as some RUNE games do. It now notifies once, and the next unlocks of
   the session read it as already earned.

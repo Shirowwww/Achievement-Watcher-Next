@@ -75,4 +75,19 @@ test('read takes the unlocks of a 0.19 set from its per-user copy only', () => {
   assert.strictEqual(byId[1].achieved, false, 'the schema file no longer holds the state');
 });
 
+// The library reads a portable shadPS4 in a saved folder; the Watchdog only looked in %APPDATA%.
+test('discover finds a portable install in a saved folder', () => {
+  const portable = makeTempDir('aw-shadportable-');
+  const trophyDir = path.join(portable, 'user', 'trophy', 'NPWR77777_00');
+  fs.mkdirSync(path.join(trophyDir, 'Xml'), { recursive: true });
+  fs.writeFileSync(path.join(trophyDir, 'Xml', 'TROP.XML'), XML, 'utf8');
+  const statePath = path.join(portable, 'user', 'home', '1000', 'trophy', 'NPWR77777_00.xml');
+  fs.mkdirSync(path.dirname(statePath), { recursive: true });
+  fs.writeFileSync(statePath, XML, 'utf8');
+
+  const target = shadps4Watch._internal.discover([], [portable]).find((entry) => entry.appid === 'NPWR77777_00');
+  assert.ok(target, 'the portable set is watched');
+  assert.strictEqual(target.statePath, statePath);
+});
+
 console.log(`\n${passed} passed`);

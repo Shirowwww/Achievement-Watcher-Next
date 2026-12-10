@@ -121,11 +121,12 @@ function portTargets(folders) {
 }
 
 // Discover ShadPS4 trophy sets under %APPDATA%/shadPS4 (trophy, game_data and their user/ forms) of every host:
-// the Windows build in a Wine prefix, or the Linux build's own data folder, native or Flatpak; then the ports' own.
-function discover(portFolders = kit.portWatchFolders()) {
+// the Windows build in a Wine prefix, or the Linux build's own data folder, native or Flatpak; then a
+// portable install in the saved folders, which the library reads too; then the ports' own.
+function discover(portFolders = kit.portWatchFolders(), savedFolders = kit.watchedFolders()) {
   const targets = [];
   const seen = new Set();
-  const dataDirs = [...new Set([...hostPaths('APPDATA', 'shadPS4'), ...xdgAppDirs('shadps4')])];
+  const dataDirs = [...new Set([...hostPaths('APPDATA', 'shadPS4'), ...xdgAppDirs('shadps4'), ...savedFolders])];
   const userRoots = [...dataDirs, ...dataDirs.map((dir) => path.join(dir, 'user'))];
   const roots = userRoots.map((dir) => path.join(dir, 'game_data'));
 
@@ -237,7 +238,10 @@ module.exports.start = async (ctx) => {
     debug.warn(`[shadps4] discovery failed: ${err}`);
     return;
   }
-  if (targets.length === 0) return;
+  if (targets.length === 0) {
+    debug.log('[shadps4] no trophy set found - nothing to watch');
+    return;
+  }
 
   for (const target of targets) {
     // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.

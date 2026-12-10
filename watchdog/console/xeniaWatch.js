@@ -179,7 +179,10 @@ module.exports.start = async (ctx) => {
     debug.warn(`[xenia] discovery failed: ${err}`);
     return;
   }
-  if (targets.length === 0) return;
+  if (targets.length === 0) {
+    debug.log('[xenia] no achievement file found in the saved folders - nothing to watch');
+    return;
+  }
 
   for (const target of targets) {
     // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.

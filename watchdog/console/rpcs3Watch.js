@@ -17,6 +17,7 @@ const { trophyGradeOf, platinumFields } = require(sharedAppModulePath('parser/tr
 const { xdgAppDirs } = require(sharedAppModulePath('util/xdgAppDirs.js'));
 const { decodeXmlEntities: decodeXml } = require(sharedAppModulePath('util/xmlText.js'));
 const layout = require(sharedAppModulePath('parser/rpcs3Layout.js'));
+const { pathKey } = require(sharedAppModulePath('util/winHosts.js'));
 const { readUserData } = require(sharedAppModulePath('parser/rpcs3.js'));
 
 const USER_FILE = 'TROPUSR.DAT';
@@ -66,40 +67,50 @@ function read(trophyDir) {
   return { name: schema.title, list };
 }
 
-// Discover trophy sets under the user's saved folders (cfg/userdir.db - the same list the app
-// scans) and the configuration folder of the Linux build (~/.config/rpcs3, or its Flatpak copy).
-// The app's own layout reader finds dev_hdd0 in each, so an install, a configuration folder or a
-// relocated virtual disk is watched whether or not rpcs3.exe sits beside it.
-function discover(configFile = kit.userDirFile(), nativeRoots = xdgAppDirs('rpcs3')) {
-  const targets = [];
+// The trophy folders (<dev_hdd0>/home/<user>/trophy) under the user's saved folders (cfg/userdir.db,
+// the list the app scans) and the Linux build's configuration folder, each listed once. The app's
+// own layout reader finds them, so the Watchdog sees every install the library reads.
+function discoverRoots(configFile = kit.userDirFile(), nativeRoots = xdgAppDirs('rpcs3')) {
+  const roots = [];
   const seen = new Set();
-
-  // No saved folders yet: the Linux build's own folder is still watched.
   for (const dir of [...kit.watchedFolders(configFile), ...nativeRoots]) {
     for (const root of layout.trophyRoots(dir)) {
-      let games;
-      try {
-        games = fs.readdirSync(root.path, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-      } catch {
-        continue;
-      }
-      for (const game of games) {
-        if (seen.has(game.toLowerCase())) continue;
-        const trophyDir = path.join(root.path, game);
-        if (!fs.existsSync(path.join(trophyDir, USER_FILE)) || !fs.existsSync(path.join(trophyDir, SCHEMA_FILE))) continue;
-        targets.push({ appid: game, trophyDir });
-        seen.add(game.toLowerCase());
-      }
+      if (seen.has(pathKey(root.path))) continue;
+      seen.add(pathKey(root.path));
+      roots.push(root.path);
     }
   }
-  return targets;
+  return roots;
+}
+
+// The trophy sets of one trophy folder that can be read now: TROPUSR.DAT is missing until RPCS3
+// first registers the game, and again after a reset until the game runs.
+function setsIn(root) {
+  let games;
+  try {
+    games = fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  } catch {
+    return [];
+  }
+  return games
+    .map((game) => ({ appid: game, trophyDir: path.join(root, game) }))
+    .filter((t) => fs.existsSync(path.join(t.trophyDir, USER_FILE)) && fs.existsSync(path.join(t.trophyDir, SCHEMA_FILE)));
+}
+
+// Every readable set, every copy of a game included: a second install must not hide the one played.
+function discover(configFile = kit.userDirFile(), nativeRoots = xdgAppDirs('rpcs3')) {
+  return discoverRoots(configFile, nativeRoots).flatMap(setsIn);
 }
 
 const baseline = createBaselineCache({ prefix: 'rpcs3', tag: 'rpcs3', debug });
 const cacheLoad = (key) => baseline.load(key);
 const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
 
-async function handleChange(target, ctx) {
+/*
+  A set known at start with no baseline is recorded silently, so an old profile does not toast. A set
+  RPCS3 created while the Watchdog ran is new from its first unlock, unless a whole save was copied in.
+*/
+async function handleChange(target, ctx, knownAtStart = new Set()) {
   try {
     await waitForFileStable(path.join(target.trophyDir, USER_FILE));
 
@@ -109,15 +120,14 @@ async function handleChange(target, ctx) {
 
     const achievedNow = data.list.filter((t) => t.achieved);
     const cache = cacheLoad(target.appid);
-    const isFirstObservation = !cache || !Array.isArray(cache.unlocked);
+    const hasBaseline = !!(cache && Array.isArray(cache.unlocked));
+    const prev = new Set(hasBaseline ? cache.unlocked.map(String) : []);
+    const fresh = achievedNow.filter((t) => !prev.has(String(t.id)));
+    const copiedIn = !hasBaseline && fresh.length > kit.COPIED_IN_UNLOCKS;
 
-    // First observation: record the baseline silently so a pre-existing profile full of earned
-    // trophies doesn't toast on startup. Only real unlocks afterwards notify.
-    if (!isFirstObservation) {
-      const prev = new Set(cache.unlocked);
+    if ((hasBaseline || !knownAtStart.has(pathKey(target.trophyDir))) && !copiedIn) {
       let delay = 0;
-      for (const t of achievedNow) {
-        if (prev.has(t.id)) continue;
+      for (const t of fresh) {
         debug.log(`[rpcs3] Unlocked: ${gameName} - ${t.displayName}`);
         await ctx.notify(
           {
@@ -152,16 +162,21 @@ module.exports.start = async (ctx) => {
 
   if (!kit.canStart(ctx, 'rpcs3')) return;
 
-  let targets;
+  let roots;
   try {
-    targets = discover();
+    roots = discoverRoots();
   } catch (err) {
     debug.warn(`[rpcs3] discovery failed: ${err}`);
     return;
   }
-  if (targets.length === 0) return;
+  if (roots.length === 0) {
+    debug.log(`[rpcs3] no trophy folder found in ${kit.watchedFolders().length} saved folder(s) - nothing to watch`);
+    return;
+  }
 
-  for (const target of targets) {
+  const knownAtStart = new Set();
+  for (const target of roots.flatMap(setsIn)) {
+    knownAtStart.add(pathKey(target.trophyDir));
     // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
     if (!cacheLoad(target.appid)) {
       try {
@@ -170,12 +185,19 @@ module.exports.start = async (ctx) => {
         debug.warn(`[rpcs3] baseline seed failed for ${target.appid}: ${err}`);
       }
     }
-    const w = watchers.open(target.trophyDir, { recursive: false }, (evt, name) => {
+  }
+
+  // The whole trophy folder, so a set created or rewritten after start is seen too.
+  for (const root of roots) {
+    const w = watchers.open(root, { recursive: true }, (evt, name) => {
       if (evt !== 'update') return;
       if (String(path.basename(name || '')).toUpperCase() !== USER_FILE) return;
-      changes.run(target.appid, () => handleChange(target, ctx));
+      const trophyDir = path.dirname(name);
+      if (!fs.existsSync(path.join(trophyDir, SCHEMA_FILE))) return;
+      const target = { appid: path.basename(trophyDir), trophyDir };
+      changes.run(pathKey(trophyDir), () => handleChange(target, ctx, knownAtStart));
     });
-    if (w) debug.log(`[rpcs3] watching trophies for ${target.appid}`);
+    if (w) debug.log(`[rpcs3] watching trophies under '${root}' (${setsIn(root).length} set(s))`);
   }
 };
 
@@ -185,4 +207,4 @@ module.exports.stop = () => {
 };
 
 // Exposed for unit testing the pure readers.
-module.exports._internal = { read, discover };
+module.exports._internal = { read, discover, discoverRoots, handleChange };
