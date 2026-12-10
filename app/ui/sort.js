@@ -120,7 +120,8 @@ function snapshotGameSortValues(li, options) {
     let gameBox;
     if (options.played || options.time || !options.alpha) {
       gameBox = row.find('.game-box');
-      if (options.played) value.played = gameBox.data('lastplayed');
+      // A game AW never saw running (played before install, #275) falls back to its last unlock.
+      if (options.played) value.played = Number(gameBox.data('lastplayed')) || Number(gameBox.data('time')) || 0;
       if (options.time) value.time = gameBox.data('time');
       if (!options.alpha) value.appid = gameBox.data('appid');
     }

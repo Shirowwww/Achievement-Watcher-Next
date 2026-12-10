@@ -42,6 +42,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **The Played sort places games AW never saw running by their last unlock**, so a game played
+  before AW was installed no longer drops to the end of the list
+  ([#275](https://github.com/Shirowwww/Achievement-Watcher-Next/issues/275)).
 - **Clear this game's data also clears its looked-up details**: the DLC list, the SteamGridDB cover
   id, the PlayStation trophy link and the stats data, so they are fetched fresh too. Achievement
   backups and the undo of an emulator fix are still kept.

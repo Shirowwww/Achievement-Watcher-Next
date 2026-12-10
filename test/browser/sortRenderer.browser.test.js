@@ -125,6 +125,33 @@ test('game sort breaks ties by name so a series stays together', { concurrency: 
   });
 });
 
+// #275: a game AW never saw running (played before AW was installed) sorts by its last unlock.
+test('played sort falls back to the last unlock when a game has no recorded session', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-sort-played-harness-'));
+    const harness = path.join(harnessDir, 'sort-played.html');
+    fs.writeFileSync(harness, buildHarness());
+
+    try {
+      const page = await context.newPage();
+      await page.goto(pathToFileURL(harness).href);
+      const result = await page.evaluate(() => {
+        window.sortFixture = [
+          { id: 'old', appid: 1, installed: 1, title: 'Old session', lastplayed: 100, time: 90, percent: 10 },
+          { id: 'never', appid: 2, installed: 1, title: 'Never seen', lastplayed: 0, time: 200, percent: 10 },
+          { id: 'none', appid: 3, installed: 1, title: 'Nothing at all', lastplayed: 0, time: 0, percent: 0 },
+          { id: 'recent', appid: 4, installed: 1, title: 'Recent session', lastplayed: 300, time: 50, percent: 10 },
+        ];
+        return window.runSortFixture({ played: true, direction: 'desc' });
+      });
+
+      assert.deepEqual(result, ['recent', 'never', 'old', 'none']);
+    } finally {
+      fs.rmSync(harnessDir, { recursive: true, force: true });
+    }
+  });
+});
+
 // #56: a sort title set by the user replaces the shown name in every name comparison.
 test('game sort reads the sort title when a game has one', { concurrency: 1, timeout: 180000 }, async (t) => {
   await inContext(t, async (context) => {
