@@ -103,6 +103,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **An achievement no longer pops again with every later unlock** when the game's save holds it
   twice under two spellings, as some RUNE games do. It now notifies once, and the next unlocks of
   the session read it as already earned.
+- **A Ubisoft game on Steam with the Uplay fix notifies again when its card was added by hand.**
+  Its save numbers achievements 1, 2, 3 where Steam names them otherwise, and that translation was
+  only made for a card found by the scan: every unlock was dropped, and the list stayed stale until
+  the game was added again.
 - **No more blur when hovering a game or an achievement.** Library tiles, achievement icons and
   gallery pictures no longer zoom on hover, which drew them soft for a moment; the lift, gloss and
   lean stay (#271).

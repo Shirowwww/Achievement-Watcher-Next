@@ -1349,7 +1349,9 @@ var app = {
           if (options.steamClient) readAt.add(await steamClock.offsetSeconds(), 'seconds');
           // A repaired setup redirects into GSE Saves, watched without the uplayR2 flag, so the ids
           // have to be re-keyed there too or a Ubisoft unlock is dropped as ACH_NOT_FOUND_IN_SCHEMA.
-          if (options.uplayR2 || uplayR2.isUplayR2SteamAppId(appID)) {
+          // A card added by hand leaves no row under the Steam appid: the save's own bare ids decide, as in the library.
+          const bareIds = achievements.map((achievement) => achievement && achievement.name);
+          if (options.uplayR2 || uplayR2.isUplayR2SteamAppId(appID) || uplayR2.isBareObjectiveSave(bareIds, appID)) {
             const remapped = uplayR2.remapObjectiveIds(achievements, game.achievement && game.achievement.list, {
               objectiveIds: uplayR2.objectiveMapFor(appID),
             });

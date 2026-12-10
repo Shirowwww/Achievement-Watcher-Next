@@ -56,7 +56,7 @@ const goldberg = require(path.join(appPath, 'goldberg.js'));
 const appidOverride = require(path.join(appPath, 'appidOverride.js'));
 const schemaLanguage = require(path.join(appPath, 'schemaLanguage.js'));
 const uplayR2 = require(path.join(appPath, 'uplayR2.js'));
-const uplaySteamTable = require(path.join(appPath, 'uplaySteamTable.js'));
+const uplayR2Live = require(path.join(appPath, 'uplayR2Live.js'));
 const uplayR2Installer = require(path.join(appPath, 'uplayR2Installer.js'));
 const uplayCatalogue = require(path.join(appPath, 'uplayCatalogue.js'));
 const { steamCdnImages } = require('../util/steamCdn.js');
@@ -1388,9 +1388,7 @@ function removeInertGoldbergSettings(steamSettings, appidLabel, loaderName) {
 // sit at 0% forever over a save it already has on disk. Only for a Steam appid the Ubisoft table
 // knows: plenty of ordinary Steam games also name achievements <prefix><digits>.
 function remapBareObjectiveKeys(fromFile, achievementList, steamAppid) {
-  if (uplaySteamTable.siblingsFor(steamAppid).length === 0) return fromFile;
-  const keys = Object.keys(fromFile || {});
-  if (keys.length === 0 || !keys.every((key) => /^\d+$/.test(key))) return fromFile;
+  if (!uplayR2Live.isBareObjectiveSave(Object.keys(fromFile || {}), steamAppid)) return fromFile;
   const convention = uplayR2.derivePrefixedIds(achievementList);
   if (!convention) return fromFile; // no single shared prefix - not this game's convention, leave it alone
   const apiNames = (achievementList || []).map((a) => a && a.name).filter(Boolean);
@@ -3847,7 +3845,8 @@ async function readSaveFolderUnlocks(appid, { game, helpers }) {
   if (appid.data.uplayR2) fromFile = { ...fromFile, ...readUplayR2Save(appid, game) };
   // Same redirect, but the loader was not detected this scan - bare digit keys against a
   // single-prefixed schema still translate on their own (see remapBareObjectiveKeys).
-  else fromFile = remapBareObjectiveKeys(fromFile, game.achievement && game.achievement.list, appid.appid);
+  // A folder a hand-added card took over is keyed manual-<hash>; its Steam id is in steamappid.
+  else fromFile = remapBareObjectiveKeys(fromFile, game.achievement && game.achievement.list, /^\d+$/.test(String(appid.appid)) ? appid.appid : appid.steamappid);
   // An empty file is a 0% game, not an error - warn instead of throwing.
   if (fromFile.constructor === Object && Object.entries(fromFile).length === 0) warnEmptyAchievementFileOnce(appid.appid, appid.data.path);
   return fromFile;

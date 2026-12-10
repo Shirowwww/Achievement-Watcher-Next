@@ -228,8 +228,37 @@ function isUplayR2SteamAppId(appid, { files = gameIndexFiles() } = {}) {
   return !!(found && String(found.uplayId || ''));
 }
 
+// Does an index row say this Steam release is a Ubisoft product? A hand-added card is keyed
+// manual-<hash> and keeps the Steam appid in `steamappid`, so the by-appid lookup misses it.
+function indexedUplaySteamRelease(steamAppid, files) {
+  for (const file of files) {
+    try {
+      const list = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (Array.isArray(list) && list.some((game) => game && String(game.steamappid || '') === steamAppid && String(game.uplayId || ''))) return true;
+    } catch {
+      /* game index files are optional */
+    }
+  }
+  return false;
+}
+
+/*
+  A save holding only bare objective ids ("1".."67"), under a Steam appid that is a Ubisoft release:
+  what a Uplay R1/R2 loader redirected into GSE Saves\<steamAppid> writes. The library and the Watchdog
+  both remap on this answer, so a card added by hand (no 582160 row in the index) still reads and
+  notifies. Any non-digit key is a Steam emulator save and is never reinterpreted.
+*/
+function isBareObjectiveSave(keys, steamAppid, { files = gameIndexFiles(), siblingLookup = siblingUplayIdsFor } = {}) {
+  const appid = String(steamAppid || '');
+  const list = Array.isArray(keys) ? keys.map((key) => String(key == null ? '' : key)) : [];
+  if (!/^\d+$/.test(appid) || list.length === 0 || !list.every((key) => /^\d+$/.test(key))) return false;
+  if (siblingLookup(appid).length > 0) return true;
+  return indexedUplaySteamRelease(appid, files);
+}
+
 module.exports = {
   OBJECTIVE_MAP_FILE,
+  isBareObjectiveSave,
   derivePrefixedIds,
   objectiveResolver,
   remapObjectiveIds,
