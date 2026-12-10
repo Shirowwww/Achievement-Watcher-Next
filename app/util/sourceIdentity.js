@@ -79,6 +79,7 @@ const SOURCE_ROWS = {
   ubisoft: { ...UBISOFT, rarity: 'library-seeded' },
   markerpatch: { ...STEAM, emulatorData: true },
   madnesspatch: { ...STEAM, emulatorData: true },
+  protoachievements: { ...STEAM, emulatorData: true },
   ...Object.fromEntries(
     [
       'achievement watcher : watchdog', 'ali213', 'catherine', 'codex', 'creamapi', 'empress', 'gbe fork', 'ff7 (2013)',

@@ -104,6 +104,7 @@ const x360ProfileWatch = require('./console/x360ProfileWatch.js');
 const xllnWatch = require('./console/xllnWatch.js');
 const markerpatchWatch = require('./console/markerpatchWatch.js');
 const madnesspatchWatch = require('./console/madnesspatchWatch.js');
+const protoachievementsWatch = require('./console/protoachievementsWatch.js');
 const pcportsWatch = require('./console/pcportsWatch.js');
 const recompPortsWatch = require('./console/recompPortsWatch.js');
 const x360RecompWatch = require('./console/x360RecompWatch.js');
@@ -262,6 +263,7 @@ const NEW_FOLDER_NOTIFY_MAX = 10;
     xlln     Games for Windows LIVE profile state, through XLiveLessNess
     markerpatch   Dead Space 2's settings.txt bitflag, through MarkerPatch
     madnesspatch  Alice: Madness Returns' per-profile Achievements.txt bitflag, through MadnessPatch
+    protoachievements  Prototype's ProtoAchievementsDisplay.ini in the game folder, through ProtoAchievements
     pcports  PC ports with their own unlock file (Link's Awakening DX HD)
     recompports  recompiled ports with their own unlock file (Dusklight, Ghostship, DKR-R...)
     x360recomp  Xbox 360 games recompiled for PC, their own unlock lists
@@ -284,6 +286,7 @@ const CONSOLE_WATCHERS = [
   { name: 'xlln', watcher: xllnWatch },
   { name: 'markerpatch', watcher: markerpatchWatch },
   { name: 'madnesspatch', watcher: madnesspatchWatch },
+  { name: 'protoachievements', watcher: protoachievementsWatch },
   { name: 'pcports', watcher: pcportsWatch },
   { name: 'recompports', watcher: recompPortsWatch },
   { name: 'x360recomp', watcher: x360RecompWatch },

@@ -52,6 +52,7 @@ const FOLDER_TYPES = {
   xlln: { kind: 'patch', name: 'XLiveLessNess', platform: 'PC' },
   markerpatch: { kind: 'patch', name: 'MarkerPatch', platform: 'PC' },
   madnesspatch: { kind: 'patch', name: 'MadnessPatch', platform: 'PC' },
+  protoachievements: { kind: 'patch', name: 'ProtoAchievements', platform: 'PC' },
   socialclub: { kind: 'steam-emulator', name: 'Goldberg SocialClub', platform: 'PC' },
 };
 

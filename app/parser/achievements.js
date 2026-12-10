@@ -38,6 +38,7 @@ const ff7 = require(path.join(appPath, 'ff7.js'));
 const xlln = require(path.join(appPath, 'xlln.js'));
 const markerpatch = require(path.join(appPath, 'markerpatch.js'));
 const madnesspatch = require(path.join(appPath, 'madnesspatch.js'));
+const protoachievements = require(path.join(appPath, 'protoachievements.js'));
 const pcports = require(path.join(appPath, 'pcports.js'));
 const recompPorts = require(path.join(appPath, 'recompPorts.js'));
 const x360Recomp = require(path.join(appPath, 'x360Recomp.js'));
@@ -171,6 +172,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   kytyps5.initDebug({ isDev, userDataPath });
   markerpatch.initDebug({ isDev, userDataPath, listDirectory });
   madnesspatch.initDebug({ isDev, userDataPath, listDirectory });
+  protoachievements.initDebug({ isDev, userDataPath, listDirectory });
   pcports.initDebug({ isDev, userDataPath, listDirectory });
   recompPorts.initDebug({ isDev, userDataPath, listDirectory });
   x360Recomp.initDebug({ isDev, userDataPath });
@@ -2818,6 +2820,8 @@ async function claimFolder(dir, source, kytyOptions) {
   if (scanned.length === 0 && source.xlln) scanned = xlln.scan(dir);
   if (scanned.length === 0 && source.markerpatch) scanned = markerpatch.scan(dir);
   if (scanned.length === 0 && source.madnesspatch) scanned = madnesspatch.scan(dir);
+  // Prototype's ProtoAchievements follows the game-fix switch it is listed under.
+  if (scanned.length === 0 && source.markerpatch) scanned = protoachievements.scan(dir);
   if (scanned.length === 0 && source.pcports) scanned = pcports.scan(dir);
   if (scanned.length === 0 && source.pcports) scanned = recompPorts.scan(dir);
   if (scanned.length > 0) {
@@ -3089,6 +3093,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     for (const [enabled, reader] of [
       [source.markerpatch, markerpatch],
       [source.madnesspatch, madnesspatch],
+      [source.markerpatch, protoachievements],
     ]) {
       if (!enabled || data.some((g) => g.appid === reader.APPID)) continue;
       try {
@@ -4158,6 +4163,7 @@ const SOURCE_READERS = {
   // `stateFiles`: where the unlocks live when it is not the record's own path (the reuse check reads them).
   markerpatch: { ...sameModule(markerpatch), stateFiles: () => markerpatch.stateFiles() },
   madnesspatch: { ...sameModule(madnesspatch), stateFiles: () => madnesspatch.stateFiles() },
+  protoachievements: { ...sameModule(protoachievements), stateFiles: (record) => protoachievements.stateFiles(record && record.data) },
   // A recompiled port names its entry in recompPorts.js; Link's Awakening DX HD has none.
   pcports: {
     schema: (appid, { lang }) => (appid.data.port ? recompPorts.getGameData(appid.data) : pcports.getGameData(appid.data, lang)),

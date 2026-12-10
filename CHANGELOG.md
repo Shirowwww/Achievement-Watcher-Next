@@ -11,6 +11,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Prototype with the ProtoAchievements mod.** The mod's achievements show up in the library with
+  their names, descriptions, pictures and unlock dates, and new unlocks are notified live. A Steam
+  copy is found on its own, and a game folder added in Settings works too. It follows the Game fixes
+  and ports switch (#276).
 - **Text shadow direction and distance in the preset editor, and a stronger shadow.** Shadow
   direction and Shadow distance point the text shadow anywhere, and Text shadow now goes up to 200%
   for a darker, wider shadow that no longer gets cut off at the edge of the text. The visual editor

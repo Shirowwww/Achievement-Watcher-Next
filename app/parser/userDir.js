@@ -418,8 +418,8 @@ module.exports.find = async () => {
 };
 
 // The files an achievement mod or a recompiled game is recognised by, at most four levels down.
-const OWN_LAYOUT_FILES = [/(^|\/)MarkerPatch\.ini$/i, /(^|\/)MadnessPatch\.ini$/i, /(^|\/)SaveData\/Achievements\.json$/i, /(^|\/)achievements\/[^/]+\.toml$/i, /(^|\/)LADXHD\.exe$/i, /(^|\/)Link.s Awakening DX HD\.exe$/i];
-const OWN_LAYOUT_GLOBS = ['**/MarkerPatch.ini', '**/MadnessPatch.ini', '**/SaveData/Achievements.json', '**/achievements/*.toml', '**/LADXHD.exe', '**/Link?s Awakening DX HD.exe'];
+const OWN_LAYOUT_FILES = [/(^|\/)MarkerPatch\.ini$/i, /(^|\/)MadnessPatch\.ini$/i, /(^|\/)ProtoAchievementsDisplay\.ini$/i,/(^|\/)SaveData\/Achievements\.json$/i, /(^|\/)achievements\/[^/]+\.toml$/i, /(^|\/)LADXHD\.exe$/i, /(^|\/)Link.s Awakening DX HD\.exe$/i];
+const OWN_LAYOUT_GLOBS = ['**/MarkerPatch.ini', '**/MadnessPatch.ini', '**/ProtoAchievementsDisplay.ini','**/SaveData/Achievements.json', '**/achievements/*.toml', '**/LADXHD.exe', '**/Link?s Awakening DX HD.exe'];
 // Emulator binaries and in-folder configs are looked for three levels down at most.
 const NAMED_FILE_DEPTH = 3;
 
@@ -543,7 +543,7 @@ module.exports.findEntries = async ({ onFound = null } = {}) => {
     if (game) addDetected(game.gameRoot || folder, 'Recompiled port');
   }
   // A patched Steam copy: Steam's own record says where it is.
-  for (const reader of [require('./markerpatch.js'), require('./madnesspatch.js')]) {
+  for (const reader of [require('./markerpatch.js'), require('./madnesspatch.js'), require('./protoachievements.js')]) {
     for (const root of reader.knownInstallRoots()) {
       if (reader.discover(root)) addDetected(root, 'Achievement mod in a Steam game');
     }
@@ -585,6 +585,10 @@ function ownLayoutGames(dir) {
   ask(() => {
     const found = require('./madnesspatch.js').discover(dir);
     if (found) games.push({ code: 'madnesspatch', gameRoot: madnessGameRoot(found.root), dataPath: found.root });
+  });
+  ask(() => {
+    const found = require('./protoachievements.js').discover(dir);
+    if (found) games.push({ code: 'protoachievements', gameRoot: found.root, dataPath: found.root });
   });
   ask(() => {
     const found = require('./pcports.js').detect(dir);
