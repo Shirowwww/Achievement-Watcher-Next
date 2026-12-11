@@ -17,7 +17,7 @@ const PORT_SOURCES = Object.freeze({
   x360recomp: ['xbox 360 recomp'],
   // A profile copied off a console follows the Xenia switch.
   xenia: ['xenia emulator', 'xbox 360 profile'],
-  markerpatch: ['markerpatch', 'madnesspatch', 'pc port', 'recomplauncher', 'protoachievements'],
+  markerpatch: ['markerpatch', 'madnesspatch', 'pc port', 'recomplauncher', 'protoachievements', 'meritline'],
 });
 
 function gameSources(game) {

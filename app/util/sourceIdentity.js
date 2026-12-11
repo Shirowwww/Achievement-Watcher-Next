@@ -80,6 +80,8 @@ const SOURCE_ROWS = {
   markerpatch: { ...STEAM, emulatorData: true },
   madnesspatch: { ...STEAM, emulatorData: true },
   protoachievements: { ...STEAM, emulatorData: true },
+  // GTA VI's Xbox build run by an unofficial PC runtime, with the Meritline mod.
+  meritline: { ...XBOX_CONSOLE, emulatorData: true },
   ...Object.fromEntries(
     [
       'achievement watcher : watchdog', 'ali213', 'catherine', 'codex', 'creamapi', 'empress', 'gbe fork', 'ff7 (2013)',

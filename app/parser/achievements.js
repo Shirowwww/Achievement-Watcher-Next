@@ -39,6 +39,7 @@ const xlln = require(path.join(appPath, 'xlln.js'));
 const markerpatch = require(path.join(appPath, 'markerpatch.js'));
 const madnesspatch = require(path.join(appPath, 'madnesspatch.js'));
 const protoachievements = require(path.join(appPath, 'protoachievements.js'));
+const meritline = require(path.join(appPath, 'meritline.js'));
 const pcports = require(path.join(appPath, 'pcports.js'));
 const recompPorts = require(path.join(appPath, 'recompPorts.js'));
 const x360Recomp = require(path.join(appPath, 'x360Recomp.js'));
@@ -173,6 +174,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   markerpatch.initDebug({ isDev, userDataPath, listDirectory });
   madnesspatch.initDebug({ isDev, userDataPath, listDirectory });
   protoachievements.initDebug({ isDev, userDataPath, listDirectory });
+  meritline.initDebug({ isDev, userDataPath });
   pcports.initDebug({ isDev, userDataPath, listDirectory });
   recompPorts.initDebug({ isDev, userDataPath, listDirectory });
   x360Recomp.initDebug({ isDev, userDataPath });
@@ -1114,6 +1116,7 @@ function menuOnlyDataFolders(record) {
   if (data.type === recompAchievements.TYPE && data.dataDir) {
     return [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }];
   }
+  if (data.type === meritline.TYPE && data.dataDir) return [{ source: meritline.SOURCE, path: data.dataDir }];
   return [];
 }
 
@@ -3106,6 +3109,19 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     }
   }
 
+  // Meritline keeps its progress in %LOCALAPPDATA%, whatever folder the runtime sits in.
+  if (!scope && source.markerpatch && !data.some((g) => g.appid === meritline.APPID)) {
+    try {
+      const found = meritline.scan();
+      if (found.length > 0) {
+        data = data.concat(found);
+        debug.log('-> Meritline data added');
+      }
+    } catch (err) {
+      debug.log(err);
+    }
+  }
+
   // RecompLauncher's own achievements, for the recomps no reader above reads from their own files.
   if (!scope && source.pcports) {
     try {
@@ -4163,6 +4179,7 @@ const SOURCE_READERS = {
   markerpatch: { ...sameModule(markerpatch), stateFiles: () => markerpatch.stateFiles() },
   madnesspatch: { ...sameModule(madnesspatch), stateFiles: () => madnesspatch.stateFiles() },
   protoachievements: { ...sameModule(protoachievements), stateFiles: (record) => protoachievements.stateFiles(record && record.data) },
+  [meritline.TYPE]: { ...sameModule(meritline), stateFiles: () => meritline.stateFiles() },
   // A recompiled port names its entry in recompPorts.js; Link's Awakening DX HD has none.
   pcports: {
     schema: (appid, { lang }) => (appid.data.port ? recompPorts.getGameData(appid.data) : pcports.getGameData(appid.data, lang)),

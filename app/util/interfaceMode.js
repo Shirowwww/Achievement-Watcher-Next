@@ -56,7 +56,7 @@ const OPTIONAL_SOURCES = {
   socialClub: ['Goldberg SocialClub'],
   xlln: ['XLiveLessNess'],
   // One row drives the three game fixes (MadnessPatch and PC Ports follow it), so it answers for all three.
-  markerpatch: ['MarkerPatch', 'MadnessPatch', 'PC Port', 'ProtoAchievements'],
+  markerpatch: ['MarkerPatch', 'MadnessPatch', 'PC Port', 'ProtoAchievements', 'Meritline'],
   importCache: ['Achievement Watcher : Watchdog'],
 };
 

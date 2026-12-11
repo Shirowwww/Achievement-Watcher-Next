@@ -1,0 +1,164 @@
+'use strict';
+
+/*
+  The Meritline watcher reads through the app's parser, so what is checked here is the wiring: what
+  progress.txt holds at start says nothing, the mod's next write (a rename over the file, as
+  Meritline does it) is announced once with its time and gamerscore, an unreadable write changes
+  nothing, and a progress folder that appears after the start is picked up.
+*/
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-meritlinewatch-'));
+const saved = Object.fromEntries(['AW_USER_DATA', 'LOCALAPPDATA', 'HOME', 'XDG_DATA_HOME', 'WINEPREFIX'].map((name) => [name, process.env[name]]));
+process.env.AW_USER_DATA = path.join(temp, 'userData');
+process.env.LOCALAPPDATA = path.join(temp, 'Local');
+process.env.HOME = path.join(temp, 'home');
+for (const name of ['XDG_DATA_HOME', 'WINEPREFIX']) delete process.env[name];
+
+const meritlineWatch = require(path.join(__dirname, '..', 'console', 'meritlineWatch.js'));
+const meritline = require(path.join(__dirname, '..', '..', 'app', 'parser', 'meritline.js'));
+
+const { handleChange, seedBaseline } = meritlineWatch._internal;
+const FIXTURE = fs.readFileSync(path.join(__dirname, '..', '..', 'test', 'fixtures', 'meritline', 'progress.txt'), 'utf8');
+const file = meritline.stateFiles()[0];
+const dir = path.dirname(file);
+
+test.after(() => {
+  meritlineWatch.stop();
+  for (const [name, value] of Object.entries(saved)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+  fs.rmSync(temp, { recursive: true, force: true });
+});
+
+function context(sources = {}) {
+  const sent = [];
+  const options = [];
+  return {
+    sent,
+    options: {
+      achievement: { lang: 'english' },
+      achievement_source: sources,
+      notification: { notify: true, rumble: false },
+      notification_transport: { mode: 'toast', websocket: false, winRT: true, balloon: false },
+      notification_toast: { customToastAudio: '0', groupToast: false },
+    },
+    toastOptions: options,
+    notify: async (payload, toast) => {
+      sent.push(payload);
+      options.push(toast);
+    },
+  };
+}
+
+// As Meritline saves: progress.tmp written whole, then renamed over progress.txt.
+function save(text) {
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = path.join(dir, 'progress.tmp');
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+}
+
+function scene({ progress = FIXTURE } = {}) {
+  meritlineWatch.stop();
+  fs.rmSync(process.env.AW_USER_DATA, { recursive: true, force: true });
+  fs.rmSync(path.join(process.env.LOCALAPPDATA, 'victory'), { recursive: true, force: true });
+  fs.mkdirSync(process.env.LOCALAPPDATA, { recursive: true });
+  if (progress !== null) save(progress);
+}
+
+async function waitFor(condition, ms = 8000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end && !condition()) await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
+// No network in tests: every picture download fails, so a notification goes without one.
+const realFetch = global.fetch;
+test.beforeEach(() => {
+  global.fetch = async () => {
+    throw new Error('offline');
+  };
+});
+test.afterEach(() => {
+  global.fetch = realFetch;
+});
+
+test('started with progress on disk it stays silent, then announces the next unlock once', async () => {
+  scene();
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal(ctx.sent.length, 0, 'ids 1 and 2 were unlocked before the start');
+
+    save(`${FIXTURE.replace('14 74 0', '14 100 1765409999')}`);
+    await waitFor(() => ctx.sent.length > 0);
+    assert.equal(ctx.sent.length, 1);
+    const [payload] = ctx.sent;
+    assert.equal(payload.achievementName, '14');
+    assert.equal(payload.achievementDisplayName, 'Stunt enthusiasts');
+    assert.equal(payload.gameDisplayName, 'Grand Theft Auto VI');
+    assert.equal(payload.source, 'Meritline');
+    assert.equal(payload.appid, 'meritline-gta6');
+    assert.equal(payload.time, 1765409999);
+    assert.deepEqual({ unlocked: payload.completion.unlocked, total: payload.completion.total }, { unlocked: 3, total: 54 });
+  } finally {
+    meritlineWatch.stop();
+  }
+});
+
+test('progress alone announces nothing, an unreadable write nothing, the next unlock only itself', async () => {
+  scene();
+  const ctx = context({ markerpatch: true });
+  seedBaseline(file);
+  save(FIXTURE.replace('34 12 0', '34 60 0'));
+  await handleChange(file, ctx);
+  assert.equal(ctx.sent.length, 0, 'a counter moving is not an unlock');
+
+  fs.writeFileSync(file, 'garbage');
+  await handleChange(file, ctx);
+  assert.equal(ctx.sent.length, 0);
+
+  save(`${FIXTURE}43 100 1765410000\n`);
+  await handleChange(file, ctx);
+  await handleChange(file, ctx);
+  assert.deepEqual(
+    ctx.sent.map((sent) => sent.achievementName),
+    ['43']
+  );
+  assert.equal(ctx.toastOptions[0].toast.attribution, '5 G', 'the gamerscore from the mod catalog');
+});
+
+test('a progress folder that appears after the start is watched: its first unlock is announced', async () => {
+  scene({ progress: null });
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  try {
+    save('# id percent unlocked_unix\n');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    assert.equal(ctx.sent.length, 0, 'an empty progress file has nothing to announce');
+    save('# id percent unlocked_unix\n1 100 1765400000\n');
+    await waitFor(() => ctx.sent.length > 0);
+    assert.deepEqual(
+      ctx.sent.map((sent) => sent.achievementName),
+      ['1']
+    );
+  } finally {
+    meritlineWatch.stop();
+  }
+});
+
+test('the game-fix switch off starts nothing', async () => {
+  scene();
+  const ctx = context({ markerpatch: false });
+  await meritlineWatch.start(ctx);
+  save(`${FIXTURE}43 100 1765410000\n`);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  meritlineWatch.stop();
+  assert.equal(ctx.sent.length, 0);
+});
