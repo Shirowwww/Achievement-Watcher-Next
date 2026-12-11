@@ -271,7 +271,8 @@ caches beside it, read only and offline; a recomp a console reader above reads f
 that reader, and an install its `library.json` records with no list at all shows as a game without
 achievements), XLiveLessNess (Games for Windows LIVE), FINAL FANTASY VII (2013) and GTA VI's Meritline mod
 (`meritline.js`: `%LOCALAPPDATA%\victory\Achievements\progress.txt`, one `<id> <percent> <unix>` line per
-achievement, the list bundled from the mod's catalogs). Some platforms have both a legacy mapped-save parser and
+achievement, the list bundled from the mod's catalogs; its play time is any `larp.exe` on a host where the mod's
+`victory\Achievements` folder exists, matched in `watchdog/playtime/monitor.js`). Some platforms have both a legacy mapped-save parser and
 a newer official or local one.
 
 ## Important components

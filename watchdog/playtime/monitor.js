@@ -16,6 +16,7 @@ const { createEmulatorSessions } = require('./emulatorSessions.js');
 const { userDataDir } = require('../util/userData.js');
 const { configuredExecutable, appidForExecutable } = require(sharedAppModulePath('parser/exeList.js'));
 const { isLaunchBootstrapper } = require(sharedAppModulePath('util/launchBootstrappers.js'));
+const meritline = require(sharedAppModulePath('parser/meritline.js'));
 const { gameIndexFile, gameIndexCatalogueFile, optionsFile } = require(sharedAppModulePath('util/dataLayout.js'));
 const { writeFileAtomicSync } = require(sharedAppModulePath('util/replaceFile.js'));
 const watchdogSettings = require('../settings.js');
@@ -41,6 +42,8 @@ let gameIndexByBinary;
 let disabledOfficialSteamAppids = new Set();
 // Whether official Steam games are a source: a game Steam launched that the index does not know is one.
 let officialSteamTracked = false;
+// Whether the game-fix switch Meritline follows is on (it defaults on).
+let meritlineTracked = true;
 let appidByDirCache;
 // The directory -> appid memo is capped and evicts in insertion order, since a long-running daemon
 // sees unbounded process directories; losing an entry just costs one extra glob scan.
@@ -373,6 +376,41 @@ function findGameForInterpreterChild(process, filepath, list = gameIndex) {
 }
 
 /*
+  GTA VI under the LARP runtime: larp.exe on a host where Meritline keeps its folder. Its install is
+  known nowhere, and a portable runtime often lives in a muted folder (Downloads).
+*/
+function findMeritlineRuntime(process, filepath, list = gameIndex, tracked = meritlineTracked) {
+  if (!tracked || !meritline.runsMeritline(process, filepath)) return null;
+  const row = (Array.isArray(list) ? list : []).find((game) => game && normalizeAppid(game.appid) === meritline.APPID);
+  return row || { appid: meritline.APPID, name: meritline.TITLE, binary: meritline.RUNTIME_EXE, source: meritline.SOURCE };
+}
+
+// The GTA VI session of a larp.exe already running at startup, which no index row names by itself.
+function seedMeritlineSessions(processes, playing, { resolvePath = tasklist.getProcessPath, list = gameIndex, tracked = meritlineTracked, now = Date.now() } = {}) {
+  if ((playing || []).some((game) => normalizeAppid(game.appid) === meritline.APPID)) return [];
+  const pids = [];
+  let game = null;
+  let exePath = '';
+  for (const proc of Array.isArray(processes) ? processes : []) {
+    const name = proc && (proc.process || proc.name);
+    if (String(name || '').toLowerCase() !== meritline.RUNTIME_EXE) continue;
+    let filepath = proc.filepath || '';
+    try {
+      filepath = filepath || resolvePath(Number(proc.pid)) || '';
+    } catch {
+      filepath = '';
+    }
+    const found = findMeritlineRuntime(name, filepath, list, tracked);
+    if (!found) continue;
+    game = game || found;
+    exePath = exePath || filepath;
+    pids.push(Number(proc.pid));
+  }
+  if (!game) return [];
+  return [Object.assign({}, game, { pids: new Set(pids), timer: new Timer(), exePath, gameDir: exePath ? path.dirname(exePath) : '', launchAppid: '', seeded: true, startedAt: now })];
+}
+
+/*
   The executable the user configured for a game (cfg/exeList.db) names that game even when the index
   watches another binary or none (#193). A launcher is left out: it hands over to the game, which the
   index already follows, and a session opened on it would end when it exits.
@@ -584,6 +622,10 @@ async function init() {
     nowPlaying.push(playing);
     debug.log(`[Process trail] tracking already-running ${playing.name}(${playing.appid}) pid=${[...playing.pids].join(',')}`);
   }
+  for (const playing of seedMeritlineSessions(snapshot, nowPlaying)) {
+    nowPlaying.push(playing);
+    debug.log(`[Process trail] tracking already-running ${playing.name}(${playing.appid}) pid=${[...playing.pids].join(',')}`);
+  }
 
   const processMonitor = createPollingProcessMonitor({
     list: tasklist.list,
@@ -607,7 +649,7 @@ async function init() {
     // A spawned interpreter never matches by binary name; a known game's install folder is a
     // stronger signal than the generic mute-by-path filter below, so it is tried first and is never
     // muted by it (a bundled JRE regularly sits under Program Files, one of the muted roots).
-    let game = games.length === 0 ? findGameForInterpreterChild(process, filepath) || findGameForConfiguredExe(filepath) : null;
+    let game = findMeritlineRuntime(process, filepath) || (games.length === 0 ? findGameForInterpreterChild(process, filepath) || findGameForConfiguredExe(filepath) : null);
     // The appid Steam (or umu) launched this process for; always '' on Windows.
     const launchAppid = tasklist.getLaunchAppid(pid);
 
@@ -820,6 +862,7 @@ async function getGameIndex() {
   const options = await loadWatchdogOptions();
   const sourceFiltered = filterGamesByAchievementSources(merged, options);
   officialSteamTracked = tracksOfficialSteam(options);
+  meritlineTracked = !(options && options.achievement_source && options.achievement_source.markerpatch === false);
   const kept = new Set(sourceFiltered);
   disabledOfficialSteamAppids = new Set(
     merged.filter((game) => isOfficialSteamLibraryGame(game) && !kept.has(game)).map((game) => normalizeAppid(game.appid))
@@ -849,6 +892,8 @@ module.exports = {
   // matching in the creation handler above.
   isInterpreterProcess,
   isSteamClientProcess,
+  findMeritlineRuntime,
+  seedMeritlineSessions,
   findGameForInterpreterChild,
   findGameForConfiguredExe,
   shouldMuteBinary,

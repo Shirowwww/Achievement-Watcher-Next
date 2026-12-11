@@ -20,9 +20,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 - **GTA VI with the Meritline mod.** The 54 achievements Meritline tracks show up in the library with
   their names and descriptions in your language when Meritline has it, their pictures, gamerscore,
-  unlock dates and the progress of the ones under way, and new unlocks are notified live. Nothing to
-  add in Settings: the progress Meritline keeps is found on its own, in Wine and Proton prefixes too.
-  It follows the Game fixes and ports switch.
+  unlock dates and the progress of the ones under way, and new unlocks are notified live. Play time
+  is counted while the LARP runtime runs with Meritline, wherever the runtime or the mod is installed. Nothing
+  to add in Settings: the progress Meritline keeps is found on its own, in Wine and Proton prefixes
+  too. It follows the Game fixes and ports switch.
 - **Prototype with the ProtoAchievements mod.** The mod's achievements show up in the library with
   their names, descriptions, pictures and unlock dates, and new unlocks are notified live. A Steam
   copy is found on its own, and a game folder added in Settings works too. It follows the Game fixes

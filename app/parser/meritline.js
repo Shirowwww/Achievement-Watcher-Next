@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
-const { hostPaths } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { hostPath, hostPaths, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
 
 const SOURCE = 'Meritline';
@@ -28,6 +28,8 @@ const PICTURES = { id: TYPE, icons: { from: 'files', url: SCHEMA.icons } };
 // Meritline's 14 catalogs; Latin American Spanish reads the Spanish one.
 const LANGUAGE_ALIASES = { latam: 'spanish' };
 const MAX_STATE_BYTES = 64 * 1024;
+// The LARP runtime's own program: src/input_lock.rs hooks only a host of this name.
+const RUNTIME_EXE = 'larp.exe';
 const ROW = /^(\d+)\s+(\d+)\s+(\d+)$/;
 
 let _dataRoot = '';
@@ -115,6 +117,17 @@ function readProgress(file) {
   }
 }
 
+/*
+  Whether a process is GTA VI with Meritline: named larp.exe, on a host where Meritline's folder
+  exists. The mod creates it with achievements.log as soon as it loads, wherever it was installed
+  from; the host is the prefix `exePath` sits in when that can be told, else any.
+*/
+function runsMeritline(processName, exePath, hosts) {
+  if (String(processName || '').toLowerCase() !== RUNTIME_EXE) return false;
+  // Resolved only for larp.exe: every process start on the machine goes through the name check above.
+  return (hosts || hostsFor(exePath)).some((host) => fsProbe.isDirectory(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR) || ''));
+}
+
 function scan() {
   const file = stateFile();
   if (!file || readProgress(file) === null) return [];
@@ -187,6 +200,9 @@ module.exports = {
   TYPE,
   APPID,
   STATE_FILE,
+  TITLE: SCHEMA.title,
+  RUNTIME_EXE,
+  runsMeritline,
   setDataRoot,
   initDebug,
   stateFiles,
