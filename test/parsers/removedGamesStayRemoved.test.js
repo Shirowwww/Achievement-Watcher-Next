@@ -208,3 +208,35 @@ test('lifting a removed row own id hands its other ids to the next row', async (
     fs.rmSync(userData, { recursive: true, force: true });
   }
 });
+
+test('a scan records the removed ids it left out, and a restore is then seen by the reuse check', async () => {
+  const libraryReuse = require('../../app/util/libraryReuse.js');
+  const userData = freshUserData('aw-removed-fingerprint-');
+  const previousUserData = process.env.AW_USER_DATA;
+  process.env.AW_USER_DATA = userData;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-removed-fp-root-'));
+  const gameDir = path.join(root, 'Real Game');
+  fs.mkdirSync(path.join(gameDir, 'steam_settings'), { recursive: true });
+  fs.writeFileSync(path.join(gameDir, 'RealGame.exe'), peBytes(1024));
+  try {
+    achievements.initDebug({ isDev: false, userDataPath: userData });
+    await libraryDirs.save([{ path: root, origin: 'manual', enabled: true }]);
+    const option = { achievement_source: { steamEmu: true }, steam: { main: null }, achievement: { lang: 'english' } };
+    await blacklist.add('777777', 'Hidden Game');
+    await achievements.detectInstalledAppids(option);
+    await achievements.makeList(option, () => {}, () => {});
+    const fingerprint = achievements.getScanFingerprint();
+    assert.ok(fingerprint.removed.includes('777777'), 'the scan did not record what it left out');
+
+    const stored = { games: [{ appid: '1' }], fingerprint, appVersion: '1', savedAt: Date.now() };
+    const context = { now: Date.now(), appVersion: '1', inputsUnchanged: () => true };
+    assert.strictEqual(await libraryReuse.refuseReason(stored, {}, { ...context, removedNow: await blacklist.get() }), '');
+    await blacklist.remove('777777');
+    assert.strictEqual(await libraryReuse.refuseReason(stored, {}, { ...context, removedNow: await blacklist.get() }), 'a removed game was restored');
+  } finally {
+    if (previousUserData == null) delete process.env.AW_USER_DATA;
+    else process.env.AW_USER_DATA = previousUserData;
+    fs.rmSync(userData, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -42,9 +42,19 @@ async function refuseReason(entry, options = {}, context = {}) {
   // it from still costs a full scan.
   if (entry.games.some((game) => owesRetry(game, context.now) && !game.retry)) return 'the last scan left entries undescribed';
   if (entry.games.some(isListedEmulator)) return 'a console emulator was listed as a game';
+  if (restoredSince(entry.fingerprint, context.removedNow)) return 'a removed game was restored';
   if (typeof context.inputsUnchanged !== 'function' || !(await context.inputsUnchanged(entry.fingerprint)))
     return 'a game folder or unlock file changed';
   return '';
+}
+
+// The scan stores the removed ids it left out (fingerprint.removed). One no longer removed was left
+// out of the stored library and no file on disk says so: only a real scan brings it back.
+// A removal added since needs no scan, readEntry hides it.
+function restoredSince(fingerprint, removedNow) {
+  if (!fingerprint || !Array.isArray(fingerprint.removed) || !Array.isArray(removedNow)) return false;
+  const now = new Set(removedNow.map(String));
+  return fingerprint.removed.some((id) => !now.has(String(id)));
 }
 
 // An unnamed install called after a console emulator, stored before the scan learned to skip it.

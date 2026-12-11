@@ -1660,12 +1660,22 @@ function forgetDiscoveryCache() {
   }
 }
 
+function removedIdsNow() {
+  try {
+    return blacklist.getSync();
+  } catch (err) {
+    debug.log(`[library] removed games not read: ${err.message || err}`);
+    return null;
+  }
+}
+
 // Empty string when the stored library may be served in place of a full scan, otherwise why it may
 // not - see util/libraryReuse.js. The file sweep runs in the scan host, so the answer is a promise.
 function libraryReuseRefusal(entry, options) {
   return libraryReuse.refuseReason(entry, options, {
     now: Date.now(),
     appVersion: runningVersion(),
+    removedNow: removedIdsNow(),
     inputsUnchanged: (fingerprint) => scanHost.scanInputsUnchanged(fingerprint),
   });
 }

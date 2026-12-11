@@ -124,3 +124,17 @@ test('the filesystem sweep runs last, after every cheaper reason to refuse', asy
   await reason(entry(), {}, context);
   assert.equal(swept, 1);
 });
+
+test('a library stored while a game was removed is rescanned once that game is restored', async () => {
+  const stored = entry({ fingerprint: { dirs: [['C:/games', 1]], files: [], removed: ['480', '1245620'] } });
+  assert.equal(await reason(stored, {}, { removedNow: ['480'] }), 'a removed game was restored');
+  assert.equal(await reason(stored, {}, { removedNow: [] }), 'a removed game was restored');
+});
+
+test('a game removed since the library was stored needs no scan, and nor does an unchanged list', async () => {
+  const stored = entry({ fingerprint: { dirs: [['C:/games', 1]], files: [], removed: ['480'] } });
+  assert.equal(await reason(stored, {}, { removedNow: ['480', '1245620'] }), '');
+  assert.equal(await reason(stored, {}, { removedNow: [480] }), '');
+  assert.equal(await reason(entry(), {}, { removedNow: [] }), '');
+  assert.equal(await reason(stored, {}, {}), '');
+});

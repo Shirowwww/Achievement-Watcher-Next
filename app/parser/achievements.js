@@ -5886,6 +5886,8 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
           dirs: dirFingerprint.copy(_discoverFingerprint),
           // The per-game language choice changes what a game shows without touching any of its files.
           files: scanFingerprint.captureFiles(scanInputFiles(appidList, option.achievement_source)),
+          // The ids left out as removed: restoring one changes no file, so this is how a stored library knows.
+          removed: (await blacklist.get()).map(String),
         }
       : null;
     // Every appid discovery found, rendered or not. Stored with the library so a reused one gives

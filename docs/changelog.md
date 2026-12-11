@@ -105,6 +105,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A restored game comes back in the library.** The library saved at the last opening is served
+  again when no game folder or save file moved, and restoring a removed game moves none: the saved
+  library, built without it, kept being shown. Restoring a game now makes the next opening scan for
+  real, so the game is back and stays after reopening the app.
 - **A toast click no longer pulls the window over a running game.** Activating a toast (or a Linux
   notification) while a game runs now prepares the game page without taking the focus, so the game
   keeps its input; the page is ready when you switch to it. With no game running, nothing changes.
