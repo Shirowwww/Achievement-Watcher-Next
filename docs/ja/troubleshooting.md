@@ -70,7 +70,7 @@ Steam 以外のゲームとして Steam に追加したゲームには、ショ�
 
 実績を一切記録しないクラックがあります。1 時間遊んでも何も記録されないと Game Health がそれを伝え、代わりに対応エミュレーターをインストールでき、後で元に戻すこともできます。
 
-RUNE の場合、よくある原因は空の `achievements.ini` です。一部のゲームは、何かを解除する前にそのリストを読み込みます。そのとき Game Health が **実績リストを補完** を提案し、クラックはそのまま残ります。
+RUNE の場合、よくある原因はすべての実績が載っていない `achievements.ini` です。RUNE はリストに載っている実績しか記録せず、一部のゲームは何かを解除する前にそのリストを読み込みます。**新しく検出されたゲームを自動修正** がオンなら、ゲームが動いていないときにスキャンが足りない実績を追加します。オフなら Game Health が **実績リストを補完** を提案し、クラックはそのまま残ります。
 
 ### Halo: Campaign Evolved と The Crew Motorfest はオフラインで何も記録しない {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
 

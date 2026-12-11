@@ -105,6 +105,13 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **RUNE games record every achievement, not only the ones with a counter.** RUNE saves an
+  achievement only when its `achievements.ini` already names it, and on some games that list holds
+  just the achievements tracked by a stat, or nothing at all, so the others never got recorded even
+  when the game showed them unlocked (#278). The scan now adds the missing ones to the list, locked,
+  for every RUNE game, keeping what is there and only while no game runs. It follows the
+  Automatically fix newly detected games switch, and Game Health offers the same fix for a list
+  that is only partly filled, not just an empty one.
 - **RPCS3 trophies notify again after a reset or on a game played for the first time.** The
   Watchdog only watched the trophy sets it found complete when it started, so a game whose trophy
   file came back after Reset, or appeared on first play, stayed silent until the next restart. It

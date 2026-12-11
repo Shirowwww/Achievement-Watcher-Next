@@ -70,7 +70,7 @@ Un gioco aggiunto a Steam come gioco non Steam ha bisogno di un `steam_appid.txt
 
 Alcuni crack non registrano mai gli obiettivi. Dopo un'ora di gioco senza nulla di registrato, Game Health lo dice e può installare al suo posto l'emulatore supportato, e annullarlo in seguito.
 
-Con RUNE, la causa abituale è un `achievements.ini` vuoto: alcuni giochi leggono quell'elenco prima di sbloccare qualsiasi cosa. Game Health propone allora **Compila l'elenco degli obiettivi**, che mantiene il crack.
+Con RUNE, la causa abituale è un `achievements.ini` che non nomina tutti gli obiettivi: RUNE registra solo quelli che il suo elenco nomina, e alcuni giochi leggono quell'elenco prima di sbloccare qualsiasi cosa. Con **Correggi automaticamente i nuovi giochi rilevati** attivo, la scansione aggiunge quelli mancanti quando nessun gioco è in esecuzione; altrimenti Game Health propone **Compila l'elenco degli obiettivi**, che mantiene il crack.
 
 ### Halo: Campaign Evolved e The Crew Motorfest non registrano nulla offline {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
 

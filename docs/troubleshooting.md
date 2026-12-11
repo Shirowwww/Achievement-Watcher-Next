@@ -85,8 +85,10 @@ Some cracks never record achievements. After an hour of play with
 nothing recorded, Game Health says so and can install the supported emulator instead, and undo it
 later.
 
-With RUNE, the usual cause is an empty `achievements.ini`: some games read that list before
-unlocking anything. Game Health then offers **Fill in the achievement list**, which keeps the crack.
+With RUNE, the usual cause is an `achievements.ini` that does not name every achievement: RUNE records only
+the ones its list names, and some games read that list before unlocking anything. With **Automatically
+fix newly detected games** on, the scan adds the missing ones while no game runs; otherwise Game Health
+offers **Fill in the achievement list**, which keeps the crack.
 
 ### Halo: Campaign Evolved and The Crew Motorfest record nothing offline
 

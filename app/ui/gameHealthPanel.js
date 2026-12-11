@@ -430,10 +430,11 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     emulated,
     achievementsCheckedAt,
     saveSources,
-    // RUNE's list, read so an empty one after play can be named (#246).
+    // RUNE's list, read so an empty (#246) or partial (#278) one can be named.
     runeSave: (() => {
       const dir = runeSaveDirOf(game);
-      return dir ? { dir, listed: runeSeed.listedCount(dir) } : null;
+      const names = ((game.achievement && game.achievement.list) || []).map((entry) => entry && entry.name).filter(Boolean);
+      return dir ? { dir, listed: runeSeed.listedCount(dir), missing: runeSeed.missingNames(dir, names).length } : null;
     })(),
     // DLC settings are offered only when Settings lets AW Next manage DLC.
     manageDlc: !!(app.config && app.config.emulator && app.config.emulator.manageDlc === true),
@@ -668,6 +669,14 @@ function gameHealthExplanationText(report) {
     case 'crack-keeps-no-record':
       return t('gh-why-crack-keeps-no-record', '{servedBy} runs this game but never writes down an achievement, so nothing on this PC can show one. To track them, set the game up with the Goldberg Steam emulator (gbe_fork).', "{servedBy} fait tourner ce jeu mais n'enregistre jamais un succès, donc rien sur ce PC ne peut en montrer. Pour les suivre, configure le jeu avec l'émulateur Steam Goldberg (gbe_fork).", p);
     case 'rune-empty-list':
+      if (p.partialList) {
+        return t(
+          'gh-why-rune-partial-list',
+          "This game has run with {servedBy}, but its achievements.ini lists only some of its achievements ({missing} missing). RUNE records an achievement only when that list names it, so the missing ones are never saved, even when the game shows them unlocked. AW Next can add them, locked: the crack stays as it is, and the current file is kept.",
+          "Ce jeu a tourné avec {servedBy}, mais son achievements.ini ne liste qu'une partie de ses succès ({missing} manquants). RUNE n'enregistre un succès que si cette liste le nomme : les manquants ne sont jamais sauvegardés, même quand le jeu les montre débloqués. AW Next peut les ajouter, verrouillés : le crack reste tel quel, et le fichier actuel est conservé.",
+          p
+        );
+      }
       return t(
         'gh-why-rune-empty-list',
         'This game has run with {servedBy}, but its achievements.ini still lists no achievement. Some games check that list before unlocking anything and stop when it is empty, so nothing is ever recorded. AW Next can fill it in with every achievement locked: the crack stays as it is, and the current file is kept.',
@@ -997,6 +1006,7 @@ function gameHealthCheckValue(entry, simple) {
         if (p.topics && p.topics.length) return [servedBy, ...p.topics.map(gameHealthIssueTopicLabel)].join(' · ');
         if (p.viaLoader) return `${servedBy} · ${t('gh-value-coldclient-via-loader', 'Play starts it through its loader', 'Jouer le lance par son loader')}`;
         if (p.replacedBy) return `${servedBy} · ${t('gh-value-runtime-replaced', 'steam_api.dll replaced by {replacedBy}', 'steam_api.dll remplacé par {replacedBy}', { replacedBy: p.replacedBy })}`;
+        if (p.partialList) return `${servedBy} · ${t('gh-value-rune-partial-list', 'its achievement list is incomplete', 'sa liste de succès est incomplète')}`;
         if (p.emptyList) return `${servedBy} · ${t('gh-value-rune-empty-list', 'its achievement list is empty', 'sa liste de succès est vide')}`;
         if (p.oldSave) return `${servedBy} · ${t('gh-value-old-goldberg-save', 'the only save found is an old Goldberg one it never writes', 'la seule sauvegarde trouvée est une ancienne sauvegarde Goldberg qu’il n’écrit jamais')}`;
         return p.idle ? `${servedBy} · ${t('gh-value-none-yet', 'nothing recorded yet', 'rien d’enregistré pour l’instant')}` : servedBy;
@@ -1595,9 +1605,9 @@ function runeSaveDirOf(game) {
 }
 
 /*
-  SEED_RUNE_LIST (#246): RUNE's achievements.ini filled with every achievement, locked. Offered here
-  only, never by the Repair action or a scan: it has to run while the game is closed (RUNE rewrites
-  the file on exit), and only this panel can tell the list is still empty after play.
+  SEED_RUNE_LIST (#246, #278): RUNE's achievements.ini filled with every achievement, locked, while
+  the game is closed (RUNE rewrites the file on exit). The scan does the same under the automatic
+  fix setting (achievements.js seedRuneLists); this button is for when that is off.
 */
 async function seedRuneList(appid, game) {
   const dir = runeSaveDirOf(game);

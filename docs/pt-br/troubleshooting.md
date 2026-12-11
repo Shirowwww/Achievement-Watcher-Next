@@ -70,7 +70,7 @@ Um jogo adicionado à Steam como jogo não Steam precisa de um `steam_appid.txt`
 
 Alguns cracks nunca registram conquistas. Depois de uma hora de jogo sem nada registrado, o Game Health avisa e pode instalar o emulador suportado no lugar, e desfazer isso depois.
 
-Com o RUNE, a causa habitual é um `achievements.ini` vazio: alguns jogos leem essa lista antes de desbloquear qualquer coisa. O Game Health então oferece **Preencher a lista de conquistas**, que mantém o crack.
+Com o RUNE, a causa habitual é um `achievements.ini` que não cita todas as conquistas: o RUNE só registra as que a lista dele cita, e alguns jogos leem essa lista antes de desbloquear qualquer coisa. Com **Corrigir automaticamente os jogos recém-detectados** ligado, a verificação adiciona as que faltam enquanto nenhum jogo está rodando; senão o Game Health oferece **Preencher a lista de conquistas**, que mantém o crack.
 
 ### Halo: Campaign Evolved e The Crew Motorfest não registram nada offline {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
 

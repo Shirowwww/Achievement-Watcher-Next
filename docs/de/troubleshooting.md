@@ -70,7 +70,7 @@ Ein Spiel, das als Nicht-Steam-Spiel zu Steam hinzugefügt wurde, braucht eine `
 
 Manche Cracks speichern nie Erfolge. Nach einer Stunde Spielzeit ohne Eintrag sagt Game Health das und kann stattdessen den unterstützten Emulator installieren und das später rückgängig machen.
 
-Bei RUNE ist die übliche Ursache eine leere `achievements.ini`: Manche Spiele lesen diese Liste, bevor sie etwas freischalten. Game Health bietet dann **Erfolgsliste ausfüllen** an, wobei der Crack bleibt.
+Bei RUNE ist die übliche Ursache eine `achievements.ini`, die nicht jeden Erfolg nennt: RUNE zeichnet nur die auf, die seine Liste nennt, und manche Spiele lesen diese Liste, bevor sie etwas freischalten. Mit **Neu erkannte Spiele automatisch reparieren** ergänzt der Scan die fehlenden, solange kein Spiel läuft; sonst bietet Game Health **Erfolgsliste ausfüllen** an, wobei der Crack bleibt.
 
 ### Halo: Campaign Evolved und The Crew Motorfest speichern offline nichts {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
 

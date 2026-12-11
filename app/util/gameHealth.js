@@ -538,8 +538,11 @@ function emulatorCheck(rawSignals) {
     // cause as EMULATOR_OFFLINE, fixed by changing that one line rather than by any repair.
     const offline = signals.crackLoader.offline === true && num(signals.achievements && signals.achievements.unlocked) === 0;
     const loader = coldClientFindings(signals, goldberg);
-    // RUNE's list still empty after play (#246): some games read it before unlocking and stop there.
-    const emptyList = idle && !!signals.runeSave && signals.runeSave.listed === 0 && num(signals.achievements && signals.achievements.total) > 0;
+    // RUNE records only what its list names: empty after play (#246), or holding only the stat ones (#278).
+    const runeSave = signals.runeSave;
+    const hasSchema = num(signals.achievements && signals.achievements.total) > 0;
+    const partialList = !!runeSave && hasSchema && num(runeSave.listed) > 0 && num(runeSave.missing) > 0;
+    const emptyList = partialList || (idle && !!runeSave && runeSave.listed === 0 && hasSchema);
     return check('emulator', oldSave || stalled || replacedBy || offline || emptyList || loader.warn ? LEVEL.WARN : LEVEL.INFO, {
       params: {
         servedBy: signals.crackLoader.name,
@@ -547,6 +550,7 @@ function emulatorCheck(rawSignals) {
         ...(idle ? { idle: true } : {}),
         ...(stalled ? { stalled: true, canSwitch } : {}),
         ...(emptyList ? { emptyList: true } : {}),
+        ...(partialList ? { partialList: true, missing: num(runeSave.missing) } : {}),
         ...(oldSave ? { oldSave: true } : {}),
         ...(offline ? { offline: true } : {}),
         ...loader.params,

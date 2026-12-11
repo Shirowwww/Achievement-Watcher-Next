@@ -7,7 +7,7 @@ const path = require('path');
 const fs = require('fs');
 const appPath = __dirname;
 const { buildAchievementSchemaIndex, findAchievementInSchema } = require('./achievementSchemaIndex.js');
-const { ipcInvoke, ipcSend } = require('../util/ipcInvoke.js');
+const { ipcInvoke, ipcCall, ipcSend } = require('../util/ipcInvoke.js');
 const { mapLimit } = require('../util/onboardingDetect.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const gog = require(path.join(appPath, 'gog.js'));
@@ -79,6 +79,7 @@ const gbeInstaller = require(path.join(appPath, 'gbeInstaller.js'));
 const pe = require(path.join(appPath, '..', 'util', 'pe.js'));
 const { elfArch, isElf } = require(path.join(appPath, '..', 'util', 'elf.js'));
 const crackLoaderDetect = require(path.join(appPath, '..', 'util', 'crackLoaderDetect.js'));
+const runeSeed = require(path.join(appPath, 'runeSeed.js'));
 const unrealLayout = require(path.join(appPath, '..', 'util', 'unrealLayout.js'));
 const emulatorFixEligibility = require(path.join(appPath, '..', 'util', 'emulatorFixEligibility.js'));
 const emulatorSourceOverride = require(path.join(appPath, 'emulatorSourceOverride.js'));
@@ -1381,6 +1382,27 @@ function removeInertGoldbergSettings(steamSettings, appidLabel, loaderName) {
     debug.log(`[${appidLabel}] could not remove the inert steam_settings folder => ${err}`);
     return false;
   }
+}
+
+/*
+  RUNE records only an achievement its achievements.ini already names (#246, #278): every schema
+  name goes in, locked, under the automatic-fix setting. Never CODEX or GBE (isRuneSaveDir).
+*/
+async function seedRuneLists(appid, game, option) {
+  if (!option.emulator || option.emulator.autoApplyNewGames === false) return;
+  const steamAppid = String(appid.steamappid || appid.appid);
+  const dirs = (game.dataPaths || []).map((entry) => entry && entry.path).filter((dir) => runeSeed.isRuneSaveDir(dir) && path.basename(dir) === steamAppid);
+  const list = (game.achievement && Array.isArray(game.achievement.list) && game.achievement.list) || [];
+  // The title-only Steam fallback has no API names to give.
+  const titlesOnly = list.every((entry) => entry && entry.name === entry.displayName) && list.some((entry) => /\s/.test(String(entry.name)));
+  if (dirs.length === 0 || list.length === 0 || titlesOnly) return;
+  await runeSeed.seedMissing({
+    dirs,
+    names: list.map((entry) => entry && entry.name).filter(Boolean),
+    gameRunning: () => ipcCall('game-activity:running'),
+    record: (dir, file, work) => recordRepair(appid.appid, 'automatic-rune-list', repairJournal.gbeRoots({ files: [file] }), work),
+    log: (line) => debug.log(`[${appid.appid}] ${line}`),
+  });
 }
 
 // A Uplay R2 redirect can land bare Ubisoft objective ids ("1", "2", ...) inside what otherwise
@@ -4585,6 +4607,11 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     if (foreignCrackLoader && appid.data && appid.data.steamSettings && option.emulator && option.emulator.autoApplyNewGames !== false) {
       removeInertGoldbergSettings(appid.data.steamSettings, appid.appid, foreignCrackLoader.name);
     }
+    try {
+      await seedRuneLists(appid, game, option);
+    } catch (err) {
+      debug.log(`[${appid.appid}] RUNE list seed failed => ${err}`);
+    }
 
     /*
       Runtime GSE configs: DLC ownership, the modern GBE switches, and the account identity. These
@@ -5928,6 +5955,7 @@ module.exports._internal = {
   withoutRemoved,
   applyOwnSourceEntry,
   removeInertGoldbergSettings,
+  seedRuneLists,
   emulatorReadsSettings,
   holdsClaimedInstall,
   writeRuntimeConfigs,

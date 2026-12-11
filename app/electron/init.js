@@ -2201,6 +2201,11 @@ function getScanHost() {
       isDev: app.isDev || false,
       secret: () => appSecret(),
       log: (line) => debug.log(line),
+      // Only the running-game check reaches here: the scan's RUNE seed waits on it (runeSeed.js).
+      invoke: async (channel) => {
+        if (channel === 'game-activity:running') return anyGameRunning();
+        throw new Error(`IPC channel ${channel} is unreachable from the scan host`);
+      },
       idleMs: 60 * 1000,
       // The 15-minute tick's folder check then starts no process of its own.
       checkFoldersWithoutHost: true,
@@ -3473,10 +3478,11 @@ ipcMain.handle('watchdog-relock-achievement', (event, request) => {
 
 // Any detected game blocks a relock: the Watchdog reports how many run, not which. Without a
 // connected Watchdog the count says nothing, so the answer is unknown (null), which refuses too.
-ipcMain.handle('game-activity:running', () => {
+function anyGameRunning() {
   if (!monitorProc || monitorProc.exitCode !== null || monitorProc.killed || !monitorProc.connected) return null;
   return isGameRunning();
-});
+}
+ipcMain.handle('game-activity:running', () => anyGameRunning());
 
 ipcMain.handle('watchdog-reload-playtime-index', () => {
   if (!monitorProc || monitorProc.exitCode !== null || monitorProc.killed || !monitorProc.connected) return false;

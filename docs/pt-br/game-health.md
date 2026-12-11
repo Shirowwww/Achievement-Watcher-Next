@@ -63,7 +63,7 @@ devolve cada arquivo.
 | **Instalar o arquivo do emulador** | Baixa o emulador compatível para a pasta do jogo e guarda o arquivo substituído como `.bak`. |
 | **Mudar para o emulador compatível** | Para um jogo cujo crack não registrou nada: instala o emulador compatível no lugar e o configura, para jogar na hora. Precisa do AppID Steam do jogo. |
 | **Desfazer a troca de emulador** | Devolve os arquivos próprios do jogo depois de um dos dois reparos acima. |
-| **Preencher a lista de conquistas** | Para um jogo RUNE cujo `achievements.ini` continua sem listar nada depois de jogar: adiciona todas as conquistas, bloqueadas, e mantém o que já existe. O crack fica como está. Feche o jogo antes, pois o RUNE reescreve o arquivo ao sair. |
+| **Preencher a lista de conquistas** | Para um jogo RUNE cujo `achievements.ini` não tem todas as conquistas (vazio, ou só as que o RUNE conheceu por uma estatística): adiciona as que faltam, bloqueadas, e mantém o que já existe. O crack fica como está. Feche o jogo antes, pois o RUNE reescreve o arquivo ao sair. Com **Corrigir automaticamente os jogos recém-detectados** ligado, a verificação faz isso sozinha enquanto nenhum jogo está rodando. |
 | **Desfazer o último reparo** | Devolve os arquivos da última mudança que o AW Next fez na pasta do jogo. Se um arquivo estiver em uso (muitas vezes porque o jogo está aberto), nada muda e dá para tentar de novo. |
 | **Corrigir o arquivo de identificação do jogo** | Reescreve `steam_appid.txt` com o AppID certo, sugerindo o que o AW Next encontrou, e guarda o arquivo anterior. |
 | **Buscar contadores de progresso** | Pergunta ao Steam qual contador move cada conquista. Não escreve nada na pasta do jogo. |

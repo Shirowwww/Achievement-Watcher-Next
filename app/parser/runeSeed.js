@@ -105,11 +105,66 @@ function readListText(dir) {
   return text;
 }
 
+const listedNames = (text) =>
+  blocksOf(String(text || '').split(/\r?\n/))
+    .filter((block) => block.name && !isIndex(block))
+    .map((block) => block.name);
+
 // How many achievements the list names: 0 for RUNE's empty start, or a folder with no file yet.
 function listedCount(dir) {
   const text = readListText(dir);
   if (text == null) return fs.existsSync(dir) ? 0 : null;
-  return blocksOf(text.split(/\r?\n/)).filter((block) => block.name && !isIndex(block)).length;
+  return listedNames(text).length;
+}
+
+// The schema names the list lacks, read without writing: [] once every name is there.
+function missingNames(dir, names) {
+  return seedText(readListText(dir) || '', names).added;
+}
+
+/*
+  A list that names achievements, none of them in the schema, is spelled another way than this
+  schema (a title-only fallback, another game's): seeding it would only add strangers.
+*/
+function schemaFits(dir, names) {
+  const listed = listedNames(readListText(dir));
+  if (listed.length === 0) return true;
+  const known = new Set((Array.isArray(names) ? names : []).map((name) => String(name).toUpperCase()));
+  return listed.some((name) => known.has(name.toUpperCase()));
+}
+
+/*
+  The scan's own seed (#278): RUNE also lists only what it learnt through a stat, so a partial
+  list loses every other unlock as surely as an empty one. Writes only while no game runs.
+  `gameRunning` answers true, false or null (unknown); `record` journals the write.
+*/
+async function seedMissing({ dirs = [], names = [], gameRunning, record = (dir, file, work) => work(), log = () => {} } = {}) {
+  const seeded = [];
+  let running;
+  for (const dir of new Set(dirs.filter(Boolean))) {
+    if (!isRuneSaveDir(dir) || !fs.existsSync(dir)) continue;
+    const missing = missingNames(dir, names);
+    if (missing.length === 0) continue;
+    if (!schemaFits(dir, names)) {
+      log(`RUNE list in ${dir} shares no name with the schema - left alone`);
+      continue;
+    }
+    if (running === undefined) {
+      try {
+        running = typeof gameRunning === 'function' ? await gameRunning() : null;
+      } catch {
+        running = null;
+      }
+    }
+    if (running !== false) {
+      log(`RUNE list in ${dir} misses ${missing.length} achievement(s) - left alone, ${running ? 'a game is running' : 'AW cannot tell whether a game is running'}`);
+      continue;
+    }
+    const result = await record(dir, listFile(dir), () => seed({ dir, names }));
+    log(`seeded RUNE list with ${result.added.length} locked achievement(s) in ${result.file}`);
+    seeded.push(result);
+  }
+  return seeded;
 }
 
 // The unlocks RUNE recorded, read as the library reads them: [{ name, unlockTime }], time in seconds.
@@ -150,4 +205,4 @@ function seed({ dir, names } = {}) {
   return { file, added };
 }
 
-module.exports = { isRuneSaveDir, listFile, seedText, listedCount, unlocksIn, seed };
+module.exports = { isRuneSaveDir, listFile, seedText, listedCount, missingNames, unlocksIn, seed, seedMissing };

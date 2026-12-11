@@ -62,7 +62,7 @@ nie uda się w połowie, przywraca każdy plik.
 | **Zainstaluj plik emulatora** | Pobiera obsługiwany emulator do folderu gry i zostawia zastąpiony plik jako `.bak`. |
 | **Przełącz na obsługiwany emulator** | Dla gry, której crack nic nie zapisał: instaluje w jego miejsce obsługiwany emulator i go konfiguruje, żeby od razu dało się grać. Wymaga AppID Steam gry. |
 | **Cofnij zmianę emulatora** | Przywraca własne pliki gry po jednej z dwóch napraw powyżej. |
-| **Uzupełnij listę osiągnięć** | Dla gry RUNE, której `achievements.ini` po grze nadal nic nie zawiera: dodaje wszystkie osiągnięcia, zablokowane, i zachowuje to, co już jest. Crack zostaje bez zmian. Najpierw zamknij grę, bo RUNE przepisuje plik przy zamykaniu. |
+| **Uzupełnij listę osiągnięć** | Dla gry RUNE, której `achievements.ini` brakuje osiągnięć (jest pusty albo zawiera tylko te, które RUNE poznał przez statystykę): dodaje brakujące, zablokowane, i zachowuje to, co już jest. Crack zostaje bez zmian. Najpierw zamknij grę, bo RUNE przepisuje plik przy zamykaniu. Przy włączonym **Automatycznie naprawiaj nowo wykryte gry** skanowanie robi to samo, gdy żadna gra nie działa. |
 | **Cofnij ostatnią naprawę** | Przywraca pliki ostatniej zmiany AW Next w folderze gry. Jeśli plik jest w użyciu (często bo gra działa), nic się nie zmienia i można spróbować ponownie. |
 | **Popraw plik identyfikatora gry** | Przepisuje `steam_appid.txt` z właściwym AppID, proponując dopasowanie AW Next, i zostawia stary plik. |
 | **Pobierz liczniki postępu** | Pyta Steam, który licznik napędza każde osiągnięcie. Nic nie zapisuje w folderze gry. |

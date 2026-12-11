@@ -70,7 +70,7 @@ description: "游戏缺失、进度错误、通知不出现、游戏时长，以
 
 有些破解从不记录成就。玩了一个小时仍没有任何记录时，Game Health 会提示，并可以改为安装受支持的模拟器，之后也能撤销。
 
-对于 RUNE，常见原因是 `achievements.ini` 为空：有些游戏在解锁任何内容之前会读取该列表。此时 Game Health 会提供 **填写成就列表**，并保留破解。
+对于 RUNE，常见原因是 `achievements.ini` 没有列出全部成就：RUNE 只记录其列表中列出的成就，而有些游戏在解锁任何内容之前会读取该列表。开启 **自动修复新检测到的游戏** 时，扫描会在没有游戏运行时补上缺少的成就；否则 Game Health 会提供 **填写成就列表**，并保留破解。
 
 ### Halo: Campaign Evolved 和 The Crew Motorfest 离线时什么都不记录 {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
 

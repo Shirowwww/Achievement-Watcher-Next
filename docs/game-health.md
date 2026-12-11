@@ -58,7 +58,7 @@ halfway puts every file back.
 | **Install the emulator file** | Downloads the supported emulator into the game folder and keeps the replaced file as `.bak`. |
 | **Switch to the supported emulator** | For a game whose crack recorded nothing: installs the supported emulator in its place and sets it up, so the game can be played right away. Needs the game's Steam AppID. |
 | **Undo the emulator switch** | Puts the game's own files back after one of the two repairs above. |
-| **Fill in the achievement list** | For a RUNE game whose `achievements.ini` still lists nothing after play: adds every achievement, locked, and keeps what is already there. The crack stays as it is. Close the game first, since RUNE rewrites the file when it exits. |
+| **Fill in the achievement list** | For a RUNE game whose `achievements.ini` misses achievements (empty, or holding only the ones RUNE learnt through a stat): adds the missing ones, locked, and keeps what is already there. The crack stays as it is. Close the game first, since RUNE rewrites the file when it exits. With **Automatically fix newly detected games** on, the scan does this by itself while no game runs. |
 | **Undo the last repair** | Puts back the files of the last change AW Next made in the game folder. If a file is in use (often because the game runs), nothing changes and you can try again. |
 | **Correct the game ID file** | Rewrites `steam_appid.txt` with the right AppID, suggesting AW Next's match, and keeps the old file. |
 | **Fetch progress counters** | Asks Steam which counter drives each achievement. Writes nothing in the game folder. |

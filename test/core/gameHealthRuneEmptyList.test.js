@@ -50,9 +50,20 @@ test('the empty list outranks the hour-long "records nothing" sentence on a dete
   assert.ok(row.actions.includes(gameHealth.ACTION.SWITCH_RUNTIME), 'the switch stays available as the heavier option');
 });
 
+test('#278: a list holding only some names is named and offered the seed, unlocks or not', () => {
+  const signals = signalsFor({ achievements: { total: 55, unlocked: 8 }, runeSave: { dir: RUNE_SAVE, listed: 10, missing: 45 } });
+  const row = emulatorRow(signals);
+  assert.equal(row.level, gameHealth.LEVEL.WARN);
+  assert.equal(row.params.partialList, true);
+  assert.equal(row.params.missing, 45);
+  assert.ok(row.actions.includes(gameHealth.ACTION.SEED_RUNE_LIST));
+  assert.equal(gameHealth.deriveHealth(signals).reason, 'rune-empty-list');
+});
+
 test('a seeded list, an unlock already seen, or a game never played is left alone', () => {
   for (const signals of [
     signalsFor({ runeSave: { dir: RUNE_SAVE, listed: 38 } }),
+    signalsFor({ runeSave: { dir: RUNE_SAVE, listed: 38, missing: 0 }, achievements: { total: 38, unlocked: 5 } }),
     signalsFor({ achievements: { total: 38, unlocked: 2 } }),
     signalsFor({ playtime: { total: 0, lastPlayed: 0 } }),
     signalsFor({ runeSave: null }),

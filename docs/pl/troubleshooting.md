@@ -70,7 +70,7 @@ Gra dodana do Steam jako gra spoza Steam potrzebuje pliku `steam_appid.txt` w fo
 
 Niektóre cracki nigdy nie zapisują osiągnięć. Po godzinie gry bez żadnego wpisu Game Health to zgłasza i może zainstalować w zamian obsługiwany emulator, a później to cofnąć.
 
-W przypadku RUNE zwykłą przyczyną jest pusty `achievements.ini`: niektóre gry czytają tę listę, zanim cokolwiek odblokują. Game Health proponuje wtedy **Uzupełnij listę osiągnięć**, co zachowuje crack.
+W przypadku RUNE zwykłą przyczyną jest `achievements.ini`, który nie wymienia wszystkich osiągnięć: RUNE zapisuje tylko te, które wymienia jego lista, a niektóre gry czytają tę listę, zanim cokolwiek odblokują. Przy włączonym **Automatycznie naprawiaj nowo wykryte gry** skanowanie dodaje brakujące, gdy żadna gra nie działa; w przeciwnym razie Game Health proponuje **Uzupełnij listę osiągnięć**, co zachowuje crack.
 
 ### Halo: Campaign Evolved i The Crew Motorfest nic nie zapisują offline {#halo-campaign-evolved-and-the-crew-motorfest-record-nothing-offline}
 
