@@ -3067,10 +3067,7 @@ function desktopNotifier() {
   if (!cachedDesktopNotifier) {
     cachedDesktopNotifier = require('./desktopNotification.js').createDesktopNotifier({
       Notification,
-      onClick: (target) => {
-        createMainWindow();
-        openGameFromLaunchArgs(target);
-      },
+      onClick: (target) => openMainWindowForNotification(target),
       log: (message) => debug.log(message),
     });
   }
@@ -5264,6 +5261,16 @@ async function showMainRendererLostDialog(reason) {
   else if (!result.canceled) debug.log(`[MainWindow] log export after a lost window failed: ${result.error}`);
 }
 
+// Set by a toast or notification click while a game runs: the next window show leaves the game's
+// focus alone. Cleared once the window has been shown.
+let mainWindowShowInactive = false;
+const mainWindowSurface = require('./mainWindowSurface.js');
+function openMainWindowForNotification(target) {
+  mainWindowShowInactive = mainWindowSurface.stayQuiet({ fromNotification: !!target, gameRunning: isGameRunning() });
+  createMainWindow();
+  openGameFromLaunchArgs(target);
+}
+
 function createMainWindow() {
   try {
     // A window whose page died draws nothing: showing it again would show nothing. Start over.
@@ -5276,12 +5283,9 @@ function createMainWindow() {
     }
     if (MainWin && MainWin.isDestroyed()) MainWin = null;
     if (MainWin) {
-      if (MainWin.isMinimized()) MainWin.restore();
-      if (!MainWin.isVisible()) {
-        MainWin.show();
-        if (refreshPass) refreshPass.noteWindowOpened();
-      }
-      MainWin.focus();
+      const inactive = mainWindowShowInactive;
+      mainWindowShowInactive = false;
+      if (mainWindowSurface.surface(MainWin, { inactive }) && refreshPass) refreshPass.noteWindowOpened();
       return;
     }
     // After a game, the files are read in one sequential pass BEFORE the renderer starts: measured,
@@ -5588,8 +5592,13 @@ function createMainWindow() {
         `[MainWindow] showing (${reason}) - window ready in ${Date.now() - windowCreateStartedAt}ms, process up ${process.uptime().toFixed(1)}s`
       );
       fitMainWindowInWorkArea();
-      MainWin.show();
-      MainWin.focus();
+      const inactive = mainWindowShowInactive;
+      mainWindowShowInactive = false;
+      if (inactive) MainWin.showInactive();
+      else {
+        MainWin.show();
+        MainWin.focus();
+      }
       logWindowGeometry('shown');
       // Report monitor status to the renderer's connection indicator; no auto-launch here, the daemon
       // already supervises it. Stored + cleared on window close so repeated open/close never leaks intervals.
@@ -8740,6 +8749,7 @@ try {
       const startupToast = parseToastActivation(process.argv);
       if (startupToast) startupArgs.hidden = false; // clicking a toast must surface the window
       try {
+        mainWindowShowInactive = mainWindowSurface.stayQuiet({ fromNotification: !!startupToast, gameRunning: isGameRunning() });
         parseArgs(startupArgs); // opens the window unless launched with --hidden
         openGameFromLaunchArgs(startupToast || startupArgs); // toast activation on a cold start
       } catch (err) {
@@ -8821,12 +8831,13 @@ try {
         offerFakeUpdate(String(args['fake-update'])).catch((err) => debug.log(`[updater] fake offer failed: ${err.message || err}`));
         return;
       }
-      if ((args['wintype'] || 'main') === 'main') createMainWindow();
-      else parseArgs(args);
-
       // A toast click re-launches the exe with the achievement-watcher:// URI: surface the window
       // and open the game page even when a first instance was already running.
-      openGameFromLaunchArgs(parseToastActivation(argv) || args);
+      const toast = parseToastActivation(argv);
+      mainWindowShowInactive = mainWindowSurface.stayQuiet({ fromNotification: !!toast, gameRunning: isGameRunning() });
+      if ((args['wintype'] || 'main') === 'main') createMainWindow();
+      else parseArgs(args);
+      openGameFromLaunchArgs(toast || args);
     })
     .on('before-quit', function () {
       // Resident tray daemon: the monitor is our supervised child, so terminate it on a real quit

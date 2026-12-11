@@ -105,6 +105,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A toast click no longer pulls the window over a running game.** Activating a toast (or a Linux
+  notification) while a game runs now prepares the game page without taking the focus, so the game
+  keeps its input; the page is ready when you switch to it. With no game running, nothing changes.
 - **RUNE games record every achievement, not only the ones with a counter.** RUNE saves an
   achievement only when its `achievements.ini` already names it, and on some games that list holds
   just the achievements tracked by a stat, or nothing at all, so the others never got recorded even
