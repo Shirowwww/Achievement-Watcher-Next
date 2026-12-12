@@ -98,6 +98,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **inFAMOUS 2's PC port shows up with its trophies (#280).** Ports that save their unlocks in
+  gamedata/trophies and also write an RPCS3-style copy of the trophy set (with a TROPUSR.DAT) next
+  to it were not listed at all. Add the port's folder (or its game folder): the 52 trophies appear
+  with their names and pictures, unlocks are read from the port's own file, notified live, and can
+  be relocked from the library.
 - **A restored game comes back in the library.** The library saved at the last opening is served
   again when no game folder or save file moved, and restoring a removed game moves none: the saved
   library, built without it, kept being shown. Restoring a game now makes the next opening scan for

@@ -13,6 +13,9 @@
   nexus/data/dev_hdd0). Such a set is read on its own, without the disc; an RPCS3 set holds
   TROPUSR.DAT and is left to the RPCS3 reader. The same set can sit beside the unlock file, as
   <gamedata>/trophies/<NPWR>_NN next to <NPWR>.json (God of War: Ascension recomp, #263).
+  A port that keeps both (inFAMOUS 2, #280: <port>/game/gamedata/trophies/<NPWR>.json and a copy in
+  gamedata/dev_hdd0/home/<user>/trophy/<NPWR>_00 with a TROPUSR.DAT) is read from the JSON: its
+  runtime treats the JSON as the source and rewrites that RPCS3-style folder from it.
 
   A port RecompLauncher installs (recomplauncher.json naming PS3 discs) is found by
   ps3RecompLauncher.js. Its runtime fork names the unlock file after the whole set and stores PS3
@@ -64,6 +67,8 @@ const INSTALLED_UNLOCKS = 'trophies.txt';
 const INSTALLED_FILE = /^(?:TROP(?:_\d{2})?\.SFM|ICON0\.PNG|TROP\d{3,4}\.PNG)$/i;
 const MAX_INSTALLED_FILES = 512;
 const MAX_CHILD_FOLDERS = 64;
+// A launcher port keeps its runtime's working folder (gamedata, disc) in <port>/game.
+const PORT_GAME_DIR = 'game';
 
 let debug = { log() {}, warn() {}, error() {} };
 // The scan's shared directory listing (achievements.js); the Watchdog reads the folders directly.
@@ -136,26 +141,37 @@ function hasPortEvidence(root) {
 }
 
 // A set as RACiT installs it: the console's TROPCONF.SFM and TROP.SFM, never RPCS3's TROPUSR.DAT.
-const isInstalledSet = (dir) => isRegularFile(path.join(dir, 'TROPCONF.SFM')) && isRegularFile(path.join(dir, 'TROP.SFM')) && !fs.existsSync(path.join(dir, 'TROPUSR.DAT'));
+const isConsoleSet = (dir) => isRegularFile(path.join(dir, 'TROPCONF.SFM')) && isRegularFile(path.join(dir, 'TROP.SFM'));
+const hasUserData = (dir) => fs.existsSync(path.join(dir, 'TROPUSR.DAT'));
+const isInstalledSet = (dir) => isConsoleSet(dir) && !hasUserData(dir);
 
-// Sets beside the runtime's unlock files in <gamedata>/trophies; the unlock file is the runtime's JSON.
-function gamedataSets(root) {
-  const dir = trophiesDir(root, launchContract(root));
-  const entries = readDirectory(dir);
-  // Lower-case name -> the name on disk, so a case-sensitive file system gets the file that exists.
-  const jsonNames = new Map(entries.filter((entry) => entry.isFile() && PROGRESS_NAME.test(entry.name)).map((entry) => [entry.name.toLowerCase(), entry.name]));
-  return entries
-    .filter((entry) => entry.isDirectory() && SET_ID.test(entry.name) && isInstalledSet(path.join(dir, entry.name)))
-    .slice(0, MAX_SETS)
-    .map((entry) => {
-      const shared = `${entry.name.slice(0, 9)}.json`;
-      const whole = `${entry.name}.json`;
-      const progress = jsonNames.get(shared.toLowerCase()) || jsonNames.get(whole.toLowerCase()) || shared;
-      return { npcommid: entry.name, dir: path.join(dir, entry.name), base: root, progressFile: path.join(dir, progress) };
-    });
+// The trophies folders a runtime may have written: the port's own and, in a launcher port, its game/ folder.
+function runtimeTrophyDirs(root) {
+  const inner = path.join(root, PORT_GAME_DIR);
+  const own = trophiesDir(root, launchContract(root));
+  return isRealDirectory(inner) ? [own, trophiesDir(inner, null)] : [own];
 }
 
-function installedSetsIn(hdd, base) {
+// Sets beside the runtime's unlock files in <gamedata>/trophies, and its RPCS3-style copy in <gamedata>/dev_hdd0.
+function gamedataSets(root) {
+  const ported = hasPortEvidence(root) || launcher.isPort(root);
+  return runtimeTrophyDirs(root).flatMap((dir) => {
+    const entries = readDirectory(dir);
+    // Lower-case name -> the name on disk, so a case-sensitive file system gets the file that exists.
+    const jsonNames = new Map(entries.filter((entry) => entry.isFile() && PROGRESS_NAME.test(entry.name)).map((entry) => [entry.name.toLowerCase(), entry.name]));
+    const jsonOf = (set) => jsonNames.get(`${set.slice(0, 9)}.json`.toLowerCase()) || jsonNames.get(`${set}.json`.toLowerCase());
+    const withProgress = (set) => ({ ...set, progressFile: path.join(dir, jsonOf(set.npcommid) || `${set.npcommid.slice(0, 9)}.json`) });
+    const beside = entries
+      .filter((entry) => entry.isDirectory() && SET_ID.test(entry.name) && isInstalledSet(path.join(dir, entry.name)))
+      .slice(0, MAX_SETS)
+      .map((entry) => withProgress({ npcommid: entry.name, dir: path.join(dir, entry.name), base: root }));
+    // A TROPUSR.DAT there is the runtime's own copy when its JSON exists (or the port is known), not an RPCS3 set.
+    const copied = installedSetsIn(path.join(path.dirname(dir), 'dev_hdd0'), root, (set) => isConsoleSet(set) && (!hasUserData(set) || ported || !!jsonOf(path.basename(set))));
+    return beside.concat(copied.map(withProgress));
+  });
+}
+
+function installedSetsIn(hdd, base, accepts = isInstalledSet) {
   const sets = [];
   for (const user of readDirectory(path.join(hdd, 'home'))) {
     if (!user.isDirectory() || !/^\d+$/.test(user.name)) continue;
@@ -163,7 +179,7 @@ function installedSetsIn(hdd, base) {
     for (const set of readDirectory(trophyRoot)) {
       if (sets.length >= MAX_SETS) return sets;
       const dir = path.join(trophyRoot, set.name);
-      if (set.isDirectory() && SET_ID.test(set.name) && isInstalledSet(dir)) sets.push({ npcommid: set.name, dir, base });
+      if (set.isDirectory() && SET_ID.test(set.name) && accepts(dir)) sets.push({ npcommid: set.name, dir, base });
     }
   }
   return sets;
@@ -290,8 +306,7 @@ function trophiesDir(root, launch) {
 // One game per installed set; the disc the launcher unpacked into <base>/game only lends its title and art.
 function installedGames(root) {
   return installedSets(root).map((set) => {
-    const disc = path.join(set.base, 'game', 'PS3_GAME');
-    const gameRoot = isGameRoot(disc) ? disc : '';
+    const gameRoot = [path.join(set.base, PORT_GAME_DIR, 'PS3_GAME'), path.join(set.base, PORT_GAME_DIR, 'disc', 'PS3_GAME')].find(isGameRoot) || '';
     const sfo = gameRoot ? formats.readSfo(formats.readBounded(path.join(gameRoot, 'PARAM.SFO'), formats.MAX_SMALL_BYTES)) : {};
     const titleId = TITLE_ID.test(sfo.TITLE_ID || '') ? sfo.TITLE_ID : '';
     return {
@@ -311,8 +326,11 @@ function installedGames(root) {
 
 // The games of the port at `root` (one per trophy set), [] when `root` is not one.
 function detect(root) {
-  if (launcher.isPort(root)) return launcher.games(root, { readDirectory, localPath, debug });
   const installed = installedGames(root);
+  if (launcher.isPort(root)) {
+    const launched = launcher.games(root, { readDirectory, localPath, debug });
+    return launched.concat(installed.filter((game) => !launched.some((known) => known.appid === game.appid)));
+  }
   if (!hasPortEvidence(root)) return installed;
   const ported = declaredGames(root);
   const known = new Set(ported.map((game) => game.appid));

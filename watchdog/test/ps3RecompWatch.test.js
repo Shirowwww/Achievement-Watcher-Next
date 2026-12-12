@@ -195,6 +195,25 @@ test('a set beside its unlock json (God of War: Ascension, #263) is watched, a n
   }
 });
 
+test("a port's game/gamedata JSON beside its RPCS3-style copy (inFAMOUS 2, #280) is watched, a new unlock announced", async () => {
+  const root = path.join(temp, 'infamous', 'port');
+  const { trophies } = fixture.makeGamedataCopy(path.join(root, 'game', 'gamedata'), { unlocks: [[1, 1797090920]] });
+  const json = path.join(trophies, 'NPWR00104.json');
+  writeDb([root]);
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fixture.writeUnlocks(json, [{ id: 1, timestamp: 1797090920 }, { id: 2, timestamp: 1797091000 }]);
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
+    assert.equal(ctx.sent.length, 1, 'the unlock present at start is not replayed');
+    assert.equal(ctx.sent[0].achievementDisplayName, 'Secret Ending');
+    assert.equal(ctx.sent[0].time, 1797091000);
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('the source switched off watches nothing', async () => {
   const ctx = context();
   ctx.options.achievement_source.ps3recomp = false;

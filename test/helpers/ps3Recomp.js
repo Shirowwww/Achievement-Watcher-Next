@@ -114,6 +114,24 @@ function makeInstalledSet(base, { npcommid = NPCOMMID, title = TITLE, unlocks = 
   return dir;
 }
 
+/*
+  inFAMOUS 2 port (#280): the runtime's <gamedata>/trophies/<NPWR>.json beside its RPCS3-style copy,
+  <gamedata>/dev_hdd0/home/00000001/trophy/<set> with a TROPUSR.DAT. `gamedata` is that folder; the
+  set is built like an installed one, then moved. Returns { trophies, dir }.
+*/
+function makeGamedataCopy(gamedata, { npcommid = NPCOMMID, title = TITLE, unlocks = null } = {}) {
+  const stage = fs.mkdtempSync(path.join(require('os').tmpdir(), 'aw-ps3stage-'));
+  const staged = makeInstalledSet(stage, { npcommid, title });
+  const dir = path.join(gamedata, 'dev_hdd0', 'home', '00000001', 'trophy', npcommid);
+  fs.mkdirSync(path.dirname(dir), { recursive: true });
+  fs.renameSync(staged, dir);
+  fs.rmSync(stage, { recursive: true, force: true });
+  write(path.join(dir, 'TROPUSR.DAT'), Buffer.from('818f54ad000100000000000200000000', 'hex'));
+  const trophies = path.join(gamedata, 'trophies');
+  if (unlocks) writeUnlocks(path.join(trophies, `${npcommid.slice(0, 9)}.json`), unlocks.map(([id, timestamp]) => ({ id, timestamp })));
+  return { trophies, dir };
+}
+
 function writeInstalledUnlocks(dir, unlocks, title = TITLE) {
   const lines = unlocks.map(([id, time]) => `${id} ${time} ${(TROPHIES.find((t) => Number(t.id) === id) || { en: ['?'] }).en[0]}`);
   write(path.join(dir, 'trophies.txt'), `# RACiT trophies: ${title} (${NPCOMMID})\n# <trophy id> <unlocked at, unix seconds UTC> <name>\n${lines.map((line) => line + '\n').join('')}`);
@@ -161,4 +179,4 @@ function writeTicks(file, rows) {
   write(file, `{\n  "trophies": [${rows.map(([id, unix]) => `\n    { "id": ${id}, "tick": ${tickOf(unix)} }`).join(',')}\n  ]\n}\n`);
 }
 
-module.exports = { NPCOMMID, TITLE_ID, TITLE, TROPHIES, write, sfm, buildTrp, trophyFiles, makeGame, makePort, writeUnlocks, makeInstalledSet, writeInstalledUnlocks, makeLauncherPort, writeTicks, tickOf, png: ps4.png };
+module.exports = { NPCOMMID, TITLE_ID, TITLE, TROPHIES, write, sfm, buildTrp, trophyFiles, makeGame, makePort, writeUnlocks, makeInstalledSet, makeGamedataCopy, writeInstalledUnlocks, makeLauncherPort, writeTicks, tickOf, png: ps4.png };
