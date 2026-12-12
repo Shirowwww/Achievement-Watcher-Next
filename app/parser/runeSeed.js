@@ -47,46 +47,50 @@ function blocksOf(lines) {
 const isIndex = (block) => !!block.name && block.name.toLowerCase() === INDEX_SECTION;
 
 /*
-  Adds a locked section for each name the file lacks and rebuilds the index. Existing sections are
-  kept byte for byte, an unlock included; a file that already lists every name comes back unchanged.
+  Adds a locked section for each name the file lacks and rebuilds the index in schema order: a game
+  can ask RUNE for achievement N by position, and RUNE answers with entry N of this index (#278).
+  Existing sections are kept byte for byte, an unlock included. Names the schema lacks follow it;
+  an empty name is dropped from the index. A file already in that shape comes back unchanged.
 */
 function seedText(text, names) {
   const source = String(text == null ? '' : text);
   const eol = source.includes('\r\n') || !source.includes('\n') ? '\r\n' : '\n';
   const blocks = blocksOf(source.split(/\r?\n/));
   const kept = blocks.filter((block) => !isIndex(block));
-  const present = new Set(kept.filter((block) => block.name).map((block) => block.name.toUpperCase()));
-  const added = [];
-  for (const name of Array.isArray(names) ? names : []) {
-    const value = String(name == null ? '' : name).trim();
-    // A line break or a bracket would cut the ini into other sections.
-    if (!value || /[\r\n[\]]/.test(value) || present.has(value.toUpperCase())) continue;
-    present.add(value.toUpperCase());
-    added.push(value);
-  }
-  if (added.length === 0) return { text: source, added };
-
   const sectionNames = kept.filter((block) => block.name).map((block) => block.name);
+  // RUNE matches names exactly: an existing section keeps its own spelling in the index.
+  const spelling = new Map(sectionNames.map((name) => [name.toUpperCase(), name]));
   const indexed = blocks
     .filter(isIndex)
     .flatMap((block) => block.lines.slice(1).map((line) => INDEX_ENTRY_RE.exec(line)))
     .filter(Boolean)
     .map((match) => match[1]);
+  const added = [];
   const order = [];
   const seen = new Set();
-  const hasSection = (entry) => sectionNames.some((other) => other.toUpperCase() === entry.toUpperCase());
-  for (const entry of [...indexed.filter(hasSection), ...sectionNames, ...added]) {
-    if (seen.has(entry.toUpperCase())) continue;
+  const place = (entry) => {
+    if (!entry || seen.has(entry.toUpperCase())) return;
     seen.add(entry.toUpperCase());
     order.push(entry);
+  };
+  for (const name of Array.isArray(names) ? names : []) {
+    const value = String(name == null ? '' : name).trim();
+    // A line break or a bracket would cut the ini into other sections.
+    if (!value || /[\r\n[\]]/.test(value)) continue;
+    const key = value.toUpperCase();
+    if (!spelling.has(key) && !seen.has(key)) added.push(value);
+    place(spelling.get(key) || value);
   }
+  for (const entry of [...indexed.filter((listed) => spelling.has(listed.toUpperCase())), ...sectionNames]) place(entry);
+  const reindexed = order.length !== indexed.length || order.some((entry, index) => entry !== indexed[index]);
+  if (added.length === 0 && !reindexed) return { text: source, added, reindexed: false };
 
   const lines = kept.flatMap((block) => block.lines);
   while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
   if (lines.length > 0) lines.push('');
   for (const name of added) lines.push(`[${name}]`, 'Achieved=0', 'CurProgress=0', 'MaxProgress=0', 'UnlockTime=0', '');
   lines.push('[SteamAchievements]', ...order.map((name, index) => `${String(index).padStart(5, '0')}=${name}`), `Count=${order.length}`, '');
-  return { text: lines.join(eol), added };
+  return { text: lines.join(eol), added, reindexed };
 }
 
 // The list decoded as seed() decodes it (a BOM or UTF-16 reads the same), or null with no file.
@@ -143,8 +147,9 @@ async function seedMissing({ dirs = [], names = [], gameRunning, record = (dir, 
   let running;
   for (const dir of new Set(dirs.filter(Boolean))) {
     if (!isRuneSaveDir(dir) || !fs.existsSync(dir)) continue;
-    const missing = missingNames(dir, names);
-    if (missing.length === 0) continue;
+    const planned = seedText(readListText(dir) || '', names);
+    const missing = planned.added;
+    if (missing.length === 0 && !planned.reindexed) continue;
     if (!schemaFits(dir, names)) {
       log(`RUNE list in ${dir} shares no name with the schema - left alone`);
       continue;
@@ -157,11 +162,11 @@ async function seedMissing({ dirs = [], names = [], gameRunning, record = (dir, 
       }
     }
     if (running !== false) {
-      log(`RUNE list in ${dir} misses ${missing.length} achievement(s) - left alone, ${running ? 'a game is running' : 'AW cannot tell whether a game is running'}`);
+      log(`RUNE list in ${dir} misses ${missing.length} achievement(s)${planned.reindexed ? ', index out of schema order' : ''} - left alone, ${running ? 'a game is running' : 'AW cannot tell whether a game is running'}`);
       continue;
     }
     const result = await record(dir, listFile(dir), () => seed({ dir, names }));
-    log(`seeded RUNE list with ${result.added.length} locked achievement(s) in ${result.file}`);
+    log(`seeded RUNE list with ${result.added.length} locked achievement(s)${result.reindexed ? ', index put in schema order,' : ''} in ${result.file}`);
     seeded.push(result);
   }
   return seeded;
@@ -195,14 +200,13 @@ function seed({ dir, names } = {}) {
   } catch (err) {
     if (err.code !== 'ENOENT') throw err;
   }
-  let added = [];
+  let result = { added: [], reindexed: false };
   const edited = editTextBuffer(buffer, (text) => {
-    const result = seedText(text, names);
-    added = result.added;
-    return { text: result.text, changed: result.added.length > 0 };
+    result = seedText(text, names);
+    return { text: result.text, changed: result.added.length > 0 || result.reindexed };
   });
   if (edited.changed) writeFileAtomicSync(file, edited.buffer);
-  return { file, added };
+  return { file, added: result.added, reindexed: result.reindexed };
 }
 
 module.exports = { isRuneSaveDir, listFile, seedText, listedCount, missingNames, unlocksIn, seed, seedMissing };

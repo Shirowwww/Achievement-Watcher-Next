@@ -181,3 +181,70 @@ test('seedMissing asks whether a game runs only when something is missing, and l
   assert.equal(seeded[0].added.length, 45);
   assert.equal(lines.filter((line) => line.startsWith('seeded RUNE list')).length, 1);
 });
+
+/*
+  RUNE answers "achievement N" with entry N of its index, and Death Stranding 2 asks by position:
+  after the earlier fill, its early trophies were saved under the names at positions 17, 19, 21...
+  MISINDEXED is that list after one session; recordedFor() is the name RUNE saves for position N.
+*/
+const MISINDEXED = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'rune', 'gh-278-misindexed.ini'), 'utf8').replace(/\n/g, '\r\n');
+const indexOf = (text) => [...text.slice(text.indexOf('[SteamAchievements]')).matchAll(/^\d{5}=(.*?)\r?$/gm)].map((match) => match[1]);
+const recordedFor = (text, position) => indexOf(text)[position];
+// The file without its index; the index moves to the end, so blank-line runs are folded.
+const outsideIndex = (text) =>
+  text
+    .replace(/\[SteamAchievements\][\s\S]*?Count=\d+\r\n/, '')
+    .replace(/(\r\n){3,}/g, '\r\n\r\n')
+    .replace(/(\r\n)+$/, '');
+
+test('#278: the replay shows the earlier fill named the wrong trophies', () => {
+  for (const [position, saved] of [[17, 'trophy_007'], [19, 'trophy_009'], [21, 'trophy_011'], [23, 'trophy_013'], [26, 'trophy_016'], [27, 'trophy_017'], [31, 'trophy_023'], [40, 'trophy_035']]) {
+    assert.equal(recordedFor(MISINDEXED, position), saved);
+    assert.notEqual(saved, SCHEMA[position]);
+  }
+});
+
+test('#278: the seeded index puts every name at its schema position, so position N records trophy N', async () => {
+  runningAnswer = false;
+  const dir = saveDir();
+  const file = withList(dir, REAL_FILE);
+  await seedRuneLists(appidFor(), gameFor(dir), ON);
+  const text = fs.readFileSync(file, 'utf8');
+  assert.deepEqual(indexOf(text), SCHEMA, 'no empty entry, no stat trophy pulled to the front');
+  SCHEMA.forEach((name, position) => assert.equal(recordedFor(text, position), name));
+});
+
+test('#278: a list the earlier fill left out of order is re-indexed by the scan, every section untouched', async () => {
+  const dir = saveDir();
+  const file = withList(dir, MISINDEXED);
+  const lines = [];
+  const seeded = await runeSeed.seedMissing({ dirs: [dir], names: SCHEMA, gameRunning: async () => false, log: (line) => lines.push(line) });
+  assert.equal(seeded.length, 1);
+  assert.deepEqual(seeded[0].added, []);
+  assert.equal(seeded[0].reindexed, true);
+  assert.match(lines.join('\n'), /index put in schema order/);
+  const text = fs.readFileSync(file, 'utf8');
+  assert.deepEqual(indexOf(text), SCHEMA);
+  assert.equal(outsideIndex(text), outsideIndex(MISINDEXED), 'no unlock changed: re-locking the wrong ones is the player\'s call');
+  assert.equal(runeSeed.seedText(text, SCHEMA).reindexed, false, 'a second pass changes nothing');
+});
+
+test('#278: the re-index waits while a game runs', async () => {
+  runningAnswer = true;
+  const dir = saveDir();
+  const file = withList(dir, MISINDEXED);
+  await seedRuneLists(appidFor(), gameFor(dir), ON);
+  assert.equal(fs.readFileSync(file, 'utf8'), MISINDEXED);
+  runningAnswer = false;
+});
+
+test('#278: the Game Health seed re-indexes the same list and keeps its unlocks', () => {
+  const dir = saveDir();
+  const file = withList(dir, MISINDEXED);
+  const pristine = saveDir();
+  withList(pristine, MISINDEXED);
+  const result = runeSeed.seed({ dir, names: SCHEMA });
+  assert.equal(result.reindexed, true);
+  assert.deepEqual(indexOf(fs.readFileSync(file, 'utf8')), SCHEMA);
+  assert.deepEqual(runeSeed.unlocksIn(dir), runeSeed.unlocksIn(pristine));
+});

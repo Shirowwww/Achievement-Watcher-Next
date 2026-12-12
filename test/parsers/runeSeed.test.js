@@ -40,13 +40,22 @@ test('an empty RUNE list gets one locked section per API name and an index that 
   );
 });
 
-test('sections RUNE already wrote are kept as they are, and the index lists them first', () => {
+test('sections RUNE already wrote are kept as they are, and the index follows the schema order', () => {
   const unlocked = '[01_URAKAZE]\nAchieved=1\nCurProgress=0\nMaxProgress=0\nUnlockTime=1764600000\n\n[SteamAchievements]\n00000=01_URAKAZE\nCount=1\n';
-  const { text, added } = runeSeed.seedText(unlocked, ['00_ALL_MASTER', '01_urakaze', '02_HAYABUSA']);
+  const { text, added, reindexed } = runeSeed.seedText(unlocked, ['00_ALL_MASTER', '01_urakaze', '02_HAYABUSA']);
   assert.deepEqual(added, ['00_ALL_MASTER', '02_HAYABUSA'], 'an API name already there in another case is the same achievement');
+  assert.equal(reindexed, true);
   assert.ok(text.startsWith('[01_URAKAZE]\nAchieved=1\nCurProgress=0\nMaxProgress=0\nUnlockTime=1764600000\n'), 'the unlock RUNE wrote must survive');
-  assert.ok(text.endsWith('[SteamAchievements]\n00000=01_URAKAZE\n00001=00_ALL_MASTER\n00002=02_HAYABUSA\nCount=3\n'));
+  assert.ok(text.endsWith('[SteamAchievements]\n00000=00_ALL_MASTER\n00001=01_URAKAZE\n00002=02_HAYABUSA\nCount=3\n'), 'entry N is schema entry N, in the spelling RUNE wrote');
   assert.equal(text.match(/\[SteamAchievements\]/g).length, 1);
+});
+
+test('names the schema lacks follow it in the index, and an empty name leaves it', () => {
+  const odd = '[]\nAchieved=1\n\n[EXTRA]\nAchieved=1\n\n[B]\nAchieved=0\n\n[SteamAchievements]\n00000=EXTRA\n00001=B\n00002=\nCount=3\n';
+  const { text, added } = runeSeed.seedText(odd, ['A', 'B']);
+  assert.deepEqual(added, ['A']);
+  assert.ok(text.startsWith('[]\nAchieved=1\n\n[EXTRA]\nAchieved=1\n'), 'the [] block stays as it was');
+  assert.ok(text.endsWith('[SteamAchievements]\n00000=A\n00001=B\n00002=EXTRA\nCount=3\n'));
 });
 
 test('a list that is already complete is left byte for byte', () => {

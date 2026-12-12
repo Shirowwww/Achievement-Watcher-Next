@@ -124,6 +124,13 @@ renamed in 3.9.0 and the history is kept under one file.
   for every RUNE game, keeping what is there and only while no game runs. It follows the
   Automatically fix newly detected games switch, and Game Health offers the same fix for a list
   that is only partly filled, not just an empty one.
+- **RUNE achievements are saved under the right name after the list is filled in.** Some games, like
+  Death Stranding 2, ask RUNE for "achievement number 12" rather than by name, and RUNE answers
+  with the 12th name of its list. The earlier fill kept the achievements already listed at the top,
+  so every later unlock was saved under another achievement's name (#278). The list now follows the
+  game's own order, and a list filled the old way is put back in order by the next scan while no
+  game runs, under the same switch. Achievements already saved under
+  the wrong name are left as they are: re-lock the ones you have not earned from the game's page.
 - **RPCS3 trophies notify again after a reset or on a game played for the first time.** The
   Watchdog only watched the trophy sets it found complete when it started, so a game whose trophy
   file came back after Reset, or appeared on first play, stayed silent until the next restart. It
