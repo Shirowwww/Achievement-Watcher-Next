@@ -17,6 +17,8 @@ const help = require('../../app/ui/help.js');
 
 test('Help describes the same default hotkey and bindings the settings apply', () => {
   assert.equal(help.DEFAULT_HOTKEY, settings.DEFAULT_HOTKEY);
+  assert.equal(help.DEFAULT_INTERACT_HOTKEY, settings.DEFAULT_INTERACT_HOTKEY);
+  assert.equal(help.DEFAULT_KEYBOARD_HOTKEY, settings.DEFAULT_KEYBOARD_HOTKEY);
   assert.equal(help.DEFAULT_TOGGLE, settings.DEFAULT_CONTROLLER_BINDINGS.toggleBinding);
   assert.equal(help.DEFAULT_UI_MODE, settings.DEFAULT_CONTROLLER_BINDINGS.uiModeBinding);
   assert.equal(help.DEFAULT_MOVE, settings.DEFAULT_CONTROLLER_BINDINGS.controlModeBinding);

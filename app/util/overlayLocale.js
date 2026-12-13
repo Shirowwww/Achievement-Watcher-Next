@@ -16,10 +16,37 @@ const CAPTURE_KEYS = {
   captureFolder: 'capture-viewer-folder',
 };
 
+// The achievement menu and its date card say what the main window's menu and date prompt say.
+const ACTION_KEYS = [
+  'cancel',
+  'ok',
+  'ach-group-base',
+  'ach-unlock-date-menu',
+  'ach-picked-clear-manual',
+  'ach-picked-clear-manual-one',
+  'ach-picked-relock',
+  'ach-picked-relock-one',
+  'unlock-date-title',
+  'unlock-date-count',
+  'datetime-date',
+  'datetime-time',
+  'datetime-now',
+  'datetime-local-hint',
+  'datetime-invalid',
+  'datetime-dst-gap',
+  'datetime-future',
+  'relock-ach-running',
+  'relock-ach-running-detail',
+  'relock-ach-running-unknown',
+];
+
 function captureStrings(dialogs) {
   const out = {};
   for (const [key, dialogKey] of Object.entries(CAPTURE_KEYS)) {
     if (dialogs && typeof dialogs[dialogKey] === 'string' && dialogs[dialogKey]) out[key] = dialogs[dialogKey];
+  }
+  for (const key of ACTION_KEYS) {
+    if (dialogs && typeof dialogs[key] === 'string' && dialogs[key]) out[key] = dialogs[key];
   }
   return out;
 }
@@ -51,6 +78,7 @@ function loadOverlayLocale({ localeDir, lang } = {}) {
         steps: data && data.dialogs && data.dialogs['steps-toggle'],
         pin: data && data.dialogs && data.dialogs['ach-pin-menu'],
         unpin: data && data.dialogs && data.dialogs['ach-unpin-menu'],
+        manualUnlock: data && data.contextMenu && data.contextMenu.manualUnlock,
       },
       captureStrings(data && data.dialogs),
       data && data.overlay

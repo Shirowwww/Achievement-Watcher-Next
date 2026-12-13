@@ -110,7 +110,8 @@ test('Help facts stay aligned with the current implementation', () => {
   assert.match(settingsDefaults, /LEFT_SHOULDER\+RIGHT_SHOULDER/);
   assert.match(mainProcess, /CommandOrControl\+Alt\+Shift\+Up/);
   assert.match(mainProcess, /CommandOrControl\+Alt\+Shift\+5/);
-  assert.match(mainProcess, /CommandOrControl\+Alt\+Shift\+C/);
+  // Click-through is now a setting whose default the help names.
+  assert.match(settingsDefaults, /DEFAULT_INTERACT_HOTKEY = 'Ctrl\+Alt\+Shift\+C'/);
   assert.match(steamParser, /DESC_RECHECK_MS = 3 \* 24 \* 60 \* 60 \* 1000/);
   assert.match(userThemes, /path\.join\(String\(userDataPath \|\| ''\), 'themes'\)/);
 

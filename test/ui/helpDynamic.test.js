@@ -104,3 +104,12 @@ test('the overlay and shortcut text show the real hotkey instead of the default'
     'Öffne es mit dem Overlay-Hotkey (Ctrl+Alt+O) oder Guide.'
   );
 });
+
+test('the overlay shortcut help shows the click-through and keyboard shortcuts the user chose', () => {
+  const values = { ...xbox, interact: 'Ctrl+Alt+P', keyboard: 'Alt+F9' };
+  const text = 'Ctrl+Alt+Shift+Arrows move it; Ctrl+Alt+Shift+C toggles click-through. Ctrl+Alt+Shift+F gives it the keyboard.';
+  assert.equal(help.formatHelpText(text, values, 'shortcuts'), 'Ctrl+Alt+Shift+Arrows move it; Ctrl+Alt+P toggles click-through. Alt+F9 gives it the keyboard.');
+  assert.equal(help.formatHelpText('Ctrl+Alt+Shift+Flèches', values, 'shortcuts'), 'Ctrl+Alt+Shift+Flèches', 'a word starting with F is no shortcut');
+  const english = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'locale', 'lang', 'english.json'), 'utf8'));
+  assert.ok(english.settings.help.shortcuts.some((line) => line.includes('Ctrl+Alt+Shift+F ')), 'the keyboard shortcut is explained');
+});

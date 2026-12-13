@@ -137,3 +137,18 @@ test('normalizeBackendPreference clamps to the known set', () => {
   assert.equal(normalizeBackendPreference('whatever'), 'auto');
   assert.equal(normalizeBackendPreference(''), 'auto');
 });
+
+test('a Sony touchpad click can toggle the overlay, never drive its modes', () => {
+  assert.ok(XINPUT_BUTTONS.TOUCHPAD_CLICK > 0);
+  const others = Object.entries(XINPUT_BUTTONS).filter(([name]) => name !== 'TOUCHPAD_CLICK');
+  assert.ok(others.every(([, mask]) => (mask & XINPUT_BUTTONS.TOUCHPAD_CLICK) === 0), 'its bit is its own');
+  assert.deepEqual(normalizeControllerBinding('TOUCHPAD_CLICK', { allowSingle: true }), ['TOUCHPAD_CLICK']);
+  assert.equal(matchesControllerBinding({ buttons: XINPUT_BUTTONS.TOUCHPAD_CLICK, systemButtons: 0 }, 'TOUCHPAD_CLICK'), true);
+  assert.equal(matchesControllerBinding({ buttons: XINPUT_BUTTONS.A, systemButtons: 0 }, 'TOUCHPAD_CLICK'), false);
+  assert.ok(controllerLabels.TOGGLE_ALLOWED.includes('TOUCHPAD_CLICK'));
+  assert.ok(!controllerLabels.MODE_ALLOWED.includes('TOUCHPAD_CLICK'));
+  assert.deepEqual(controllerLabels.normalizeControllerBinding('TOUCHPAD_CLICK', { allowedButtons: controllerLabels.TOGGLE_ALLOWED }), ['TOUCHPAD_CLICK']);
+  assert.equal(controllerLabels.normalizeControllerBinding('TOUCHPAD_CLICK', { allowedButtons: controllerLabels.MODE_ALLOWED }), null);
+  assert.equal(controllerLabels.buttonLabel('playstation', 'TOUCHPAD_CLICK', [], 'french'), 'Pavé tactile');
+  assert.equal(controllerLabels.buttonLabel('playstation', 'TOUCHPAD_CLICK', [], 'english'), 'Touchpad');
+});

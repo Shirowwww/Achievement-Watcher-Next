@@ -34,6 +34,15 @@ test('an upper-case letter with no key of its own falls back to its lower case',
   assert.equal(toAccelerator('Ctrl + Ù', { vkForChar: (char) => french[char] ?? null }), 'Control+`');
 });
 
+test('a mapped character registers on every system, an unmapped one asks Linux users to record again', () => {
+  const french = { ù: 0xc0 };
+  const vkForChar = (char) => french[char] ?? null;
+  assert.equal(toAccelerator('Ctrl + Ù', { vkForChar, platform: 'linux' }), 'Control+`');
+  assert.equal(toAccelerator('Ctrl + Ù', { vkForChar, platform: 'win32' }), 'Control+`');
+  assert.throws(() => toAccelerator('Ctrl + Ù', { vkForChar: () => null, platform: 'linux' }), /Linux cannot register/);
+  assert.throws(() => toAccelerator('Ctrl + Ù', { vkForChar: () => null, platform: 'win32' }), /Unsupported hotkey key/);
+});
+
 test('Windows itself says which key types a character', { skip: process.platform !== 'win32' }, () => {
   const { vkForChar } = require('../../app/util/keyboardLayout.js');
   assert.equal(vkForChar('k'), 0x4b);

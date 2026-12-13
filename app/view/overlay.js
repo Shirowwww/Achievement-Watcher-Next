@@ -91,6 +91,10 @@
     captureUnavailable: 'This file can no longer be opened.',
     captureFolder: 'Show in folder',
   };
+  // The achievement menu (overlayActions.js) and the held-controller walk (overlayNavigation.js),
+  // made once the page is wired; absent when a test page leaves those scripts out.
+  let overlayActions = null;
+  let overlayNavigation = null;
   // Screenshots and clips of the game shown, by achievement name; filled once the overlay opens.
   let captures = {};
   let capturesRequest = 0;
@@ -138,17 +142,48 @@
       : button;
   }
 
+  // The connected pad's set of pictures (util/controllerIcons.js); a name when there is none.
+  function controllerLayout() {
+    const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+    return window.ControllerLabels ? window.ControllerLabels.resolveControllerLayout(controllerConfig.layout, gamepads) : 'xbox';
+  }
+
+  function buttonBadge(button, label) {
+    if (window.ControllerIcons) return window.ControllerIcons.badge(document, button, { layout: controllerLayout(), label: label || controllerButtonLabel(button) });
+    const key = document.createElement('span');
+    key.className = 'gamepad-key';
+    key.textContent = label || controllerButtonLabel(button);
+    return key;
+  }
+
   function appendBinding(parent, binding) {
     const wrap = document.createElement('span');
     wrap.className = 'binding';
     binding.forEach((button, index) => {
       if (index > 0) wrap.appendChild(document.createTextNode(' + '));
-      const key = document.createElement('span');
-      key.className = 'gamepad-key';
-      key.textContent = controllerButtonLabel(button);
-      wrap.appendChild(key);
+      wrap.appendChild(buttonBadge(button));
     });
     parent.appendChild(wrap);
+  }
+
+  // What the held control mode's buttons do, shown while it is held.
+  const NAV_HINT_BUTTONS = { navigate: ['DPAD', 'D-pad'], select: ['A'], menu: ['X'], back: ['B'], move: ['LEFT_STICK', 'LS'], scroll: ['RIGHT_STICK', 'RS'] };
+  function updateNavHint() {
+    const hint = $('overlay-nav-hint');
+    if (!hint) return;
+    hint.textContent = '';
+    const template = overlayStrings.navHint || '{navigate} Navigate · {select} Select · {menu} Menu · {back} Back · {move} Move · {scroll} Scroll';
+    for (const command of String(template).split(' · ')) {
+      const item = document.createElement('span');
+      item.className = 'overlay-nav-hint-item';
+      for (const part of command.split(/(\{\w+\})/)) {
+        const key = part.startsWith('{') ? part.slice(1, -1) : '';
+        const button = NAV_HINT_BUTTONS[key];
+        if (button) item.appendChild(buttonBadge(button[0], button[1] || controllerButtonLabel(button[0])));
+        else if (part.trim()) item.appendChild(document.createTextNode(part.trim()));
+      }
+      hint.appendChild(item);
+    }
   }
 
   function updateControllerHint() {
@@ -165,6 +200,7 @@
       hint.appendChild(document.createTextNode(`${label}: `));
       appendBinding(hint, binding);
     });
+    updateNavHint();
   }
   const DEFAULT_SETTINGS = {
     accent: '#4aa3ff',
@@ -691,7 +727,12 @@
     empty.classList.remove('visible');
 
     const seen = new Set();
-    sorted.forEach((achievement) => {
+    groupedRows(sorted, isPinned).forEach((entry) => {
+      if (entry.head) {
+        container.appendChild(groupHead(entry.head));
+        return;
+      }
+      const achievement = entry.achievement;
       if (!achievement.name || seen.has(achievement.name)) return;
       seen.add(achievement.name);
 
@@ -742,11 +783,13 @@
             openCaptures(achievement, button.getAttribute('data-capture'));
           });
         });
-        // Right-click opens the screenshot, or the clip when there is no screenshot.
-        row.addEventListener('contextmenu', (event) => {
-          event.preventDefault();
-          openCaptures(achievement, capturesOf(achievement, 'screenshot').length ? 'screenshot' : 'clip');
-        });
+        // Right-click opens the screenshot, or the clip, unless the achievement menu (overlayActions.js) does.
+        if (!overlayActions) {
+          row.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+            openCaptures(achievement, capturesOf(achievement, 'screenshot').length ? 'screenshot' : 'clip');
+          });
+        }
       }
 
       if (masked) {
@@ -776,7 +819,76 @@
         })
         .catch(placeholder);
     });
+    if (overlayActions) overlayActions.refresh();
   }
+
+  /*
+    A game with DLC achievements gets a heading per group, base game first, as in the main window;
+    pinned rows stay above them all. A folded group keeps its heading and hides its rows. The folds
+    are the main window's (util/foldState.js, its single-list key), in the storage both pages share.
+  */
+  const FOLD_LIST = 'onelist';
+  const foldKeyOf = (group) => window.FoldState.groupKey(String(currentGame.appid), FOLD_LIST, group);
+  const foldedGroups = () => {
+    try {
+      return window.FoldState.parse(localStorage.getItem(window.FoldState.STORAGE_KEY));
+    } catch {
+      return new Set();
+    }
+  };
+
+  function groupedRows(sorted, isPinned) {
+    const plain = sorted.map((achievement) => ({ achievement }));
+    if (!window.AchievementGroups || !window.FoldState || !currentGame) return plain;
+    const all = currentGame.achievements || (currentGame.achievement && currentGame.achievement.list) || [];
+    const groups = window.AchievementGroups.achievementGroups(all);
+    if (!window.AchievementGroups.hasDlc(groups)) return plain;
+    const folded = foldedGroups();
+    const keyOf = (achievement) => String((achievement && achievement.category) || '').trim();
+    const out = sorted.filter(isPinned).map((achievement) => ({ achievement }));
+    for (const group of groups) {
+      const members = sorted.filter((achievement) => !isPinned(achievement) && keyOf(achievement) === group.key);
+      if (!members.length) continue;
+      const isFolded = folded.has(foldKeyOf(group.key));
+      out.push({ head: { ...group, folded: isFolded } });
+      if (!isFolded) out.push(...members.map((achievement) => ({ achievement })));
+    }
+    return out;
+  }
+
+  function groupHead(group) {
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'overlay-group-head' + (group.folded ? ' is-folded' : '');
+    head.dataset.group = group.key;
+    head.setAttribute('aria-expanded', String(!group.folded));
+    const name = group.key || overlayStrings['ach-group-base'] || 'Base game';
+    head.innerHTML =
+      '<svg class="overlay-group-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      `<span class="overlay-group-name" title="${ui.escapeHtml(name)}">${ui.escapeHtml(name)}</span>` +
+      `<span class="overlay-group-count">${group.unlocked} / ${group.total}</span>`;
+    head.addEventListener('click', () => toggleGroup(group.key));
+    return head;
+  }
+
+  function toggleGroup(key) {
+    if (!currentGame || !window.FoldState) return;
+    const folded = foldedGroups();
+    const id = foldKeyOf(key);
+    if (folded.has(id)) folded.delete(id);
+    else folded.add(id);
+    try {
+      localStorage.setItem(window.FoldState.STORAGE_KEY, window.FoldState.serialize(folded));
+    } catch {
+      /* a locked profile: the fold lasts until the next draw */
+    }
+    renderRows();
+  }
+
+  // A fold made in the main window shows here too.
+  window.addEventListener('storage', (event) => {
+    if (window.FoldState && event.key === window.FoldState.STORAGE_KEY && currentGame) renderRows();
+  });
 
   function revealDescription(row, achievement) {
     revealedDescriptions.add(achievement.name);
@@ -805,8 +917,9 @@
   $('overlay-close').addEventListener('click', closeOverlay);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      // Escape unwinds one layer at a time - the options panel, then the search - and closes
-      // the overlay only once there is nothing left to dismiss.
+      // Escape unwinds one layer at a time - the achievement menu or its picks, the options panel,
+      // then the search - and closes the overlay only once there is nothing left to dismiss.
+      if (overlayActions && overlayActions.dismiss()) return;
       if ($('overlay-settings').classList.contains('open')) toggleSettings(false);
       else if (query) {
         query = '';
@@ -1050,6 +1163,7 @@
     if (window.__overlayGamepad && window.__overlayGamepad.resetForReopen) {
       window.__overlayGamepad.resetForReopen();
     }
+    if (overlayActions) overlayActions.reset();
     loadTableData(game);
   });
 
@@ -1082,6 +1196,7 @@
     const SELECTOR = [
       '.filter-pill',
       '.sort-btn',
+      '.overlay-group-head',
       '.overlay-row',
       '.overlay-pin',
       '.overlay-capture-btn',
@@ -1407,8 +1522,10 @@
         const x = pressed(gamepad, BUTTON.X);
         const y = pressed(gamepad, BUTTON.Y);
 
-        // The UI navigation mode is a rising-edge combo.
-        const uiCombo = !controllerConfig.nativeModeToggles && pressedCombo(gamepad, controllerConfig.bindings.ui);
+        // The UI navigation mode is a rising-edge combo. In the held control mode X opens the
+        // achievement menu, so LB + X there is not the combo.
+        const controlHeld = Boolean(overlayNavigation && overlayNavigation.isActive());
+        const uiCombo = !controlHeld && !controllerConfig.nativeModeToggles && pressedCombo(gamepad, controllerConfig.bindings.ui);
         if (uiCombo) {
           comboReleaseAt.ui = 0;
           if (!comboLatches.ui) {
@@ -1426,8 +1543,11 @@
           comboReleaseAt.ui = 0;
         }
 
-        // UI mode: navigate the overlay; the right stick scrolls the list.
-        if (controllerModes.ui) {
+        // UI mode: navigate the overlay; the right stick scrolls the list. The held control mode
+        // walks it instead (overlayNavigation.js), so the same d-pad press is not read twice.
+        if (controlHeld) {
+          if (active) clearFocus();
+        } else if (controllerModes.ui) {
           const up = dpadUp || axisY < 0;
           const down = dpadDown || axisY > 0;
           const left = dpadLeft || axisX < 0;
@@ -1475,6 +1595,67 @@
     updateModeBadge();
     schedulePoll();
   })();
+
+  // The achievement menu, the held-controller walk and the edge handles, when their scripts are here.
+  const overlayText = (key, fallback) => (typeof overlayStrings[key] === 'string' && overlayStrings[key]) || fallback;
+  if (window.OverlayActions && window.api.setManualUnlock) {
+    overlayActions = window.OverlayActions.create({
+      list: $('overlayRows'),
+      api: window.api,
+      say: overlayText,
+      getGame: () => currentGame,
+      capturesOf,
+      openCaptures,
+      // The main process sends back each achievement's state after the change; the rows follow.
+      onChanged: (appid, states) => {
+        if (!currentGame || String(currentGame.appid) !== appid) return;
+        const byName = new Map(states.map((state) => [state.name, state]));
+        const list = currentGame.achievements || (currentGame.achievement && currentGame.achievement.list) || [];
+        for (const achievement of list) {
+          const state = achievement && byName.get(String(achievement.name));
+          if (!state) continue;
+          achievement.Achieved = state.Achieved;
+          achievement.UnlockTime = state.UnlockTime;
+          if (state.manual) achievement.manual = true;
+          else delete achievement.manual;
+          if (state.manualForced) achievement.manualForced = true;
+          else delete achievement.manualForced;
+        }
+        renderRows();
+      },
+    });
+  }
+  if (window.OverlayNavigation && overlayActions && window.api.onControllerNavigation) {
+    overlayNavigation = window.OverlayNavigation.create({
+      list: $('overlayRows'),
+      actions: overlayActions,
+      settings: $('overlay-settings'),
+      closeSettings: () => toggleSettings(false),
+    });
+    window.api.onControllerNavigation((command) => overlayNavigation.handle(command));
+    window.api.onControlMode((state) => {
+      const on = Boolean(state && state.active);
+      overlayNavigation.setActive(on);
+      $('overlay-nav-hint').hidden = !on;
+      if (on) updateNavHint();
+    });
+    window.api.onOverlayVisibility((visible) => {
+      if (visible !== true) {
+        overlayNavigation.setActive(false);
+        $('overlay-nav-hint').hidden = true;
+      }
+    });
+  }
+  if (window.OverlayResize && window.api.startOverlayResize) {
+    window.OverlayResize.attach({ container: $('overlayPanel'), api: window.api, getScale: () => settings.zoom });
+  }
+  // The keyboard shortcut gave the overlay the keys: the search is what they are for.
+  if (window.api.onKeyboard) {
+    window.api.onKeyboard((state) => {
+      if (state && state.focused) $('overlay-search').focus();
+      else if (document.activeElement) document.activeElement.blur();
+    });
+  }
 
   applySettings();
   applyOverlayStrings();

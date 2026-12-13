@@ -14,6 +14,8 @@ const ENTRY_TTL_MS = 60000;
 const DEFAULT_TIMEOUT_MS = 3000;
 // Popups are shown one at a time, so a queued one can paint several seconds after its request.
 const PAINT_TIMEOUT_MS = 20000;
+// whenPainted's answer when the app says the popup never painted its text.
+const PAINT_FAILED = 'failed:';
 
 let sequence = 0;
 const pending = new Map();
@@ -101,7 +103,9 @@ function whenPainted(id, timeoutMs = PAINT_TIMEOUT_MS) {
       if (result.stage !== 'painted' && !noPopup) return;
       clearTimeout(timer);
       unsubscribe();
-      resolve(noPopup ? 'no-popup' : result.reason || 'painted');
+      // A popup that never painted its text: no souvenir of it (PAINT_FAILED prefix).
+      if (!noPopup && result.ok === false) resolve(`${PAINT_FAILED}${result.reason || 'not-painted'}`);
+      else resolve(noPopup ? 'no-popup' : result.reason || 'painted');
     });
   });
 }
@@ -113,4 +117,4 @@ function _reset() {
   sequence = 0;
 }
 
-module.exports = { nextId, track, wait, report, onResult, whenPainted, RESULT, DEFAULT_TIMEOUT_MS, _reset };
+module.exports = { nextId, track, wait, report, onResult, whenPainted, RESULT, DEFAULT_TIMEOUT_MS, PAINT_FAILED, _reset };

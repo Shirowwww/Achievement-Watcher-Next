@@ -24,12 +24,13 @@ const CONTROLLER_BUTTON_ORDER = [
   'DPAD_RIGHT',
 ];
 
-const CONTROLLER_BUTTONS = new Set(CONTROLLER_BUTTON_ORDER);
+const CONTROLLER_BUTTONS = new Set([...CONTROLLER_BUTTON_ORDER, 'TOUCHPAD_CLICK']);
 
 // A shortcut is one to three buttons. Toggle can use the system Guide button;
 // the renderer-driven modes stay on buttons the browser Gamepad API reports
 // reliably (GUIDE is intentionally excluded there).
-const TOGGLE_ALLOWED = [...CONTROLLER_BUTTON_ORDER];
+// The Sony touchpad click reaches the Watchdog only (raw HID, hidraw), never the Gamepad API: toggle only.
+const TOGGLE_ALLOWED = [...CONTROLLER_BUTTON_ORDER, 'TOUCHPAD_CLICK'];
 const MODE_ALLOWED = [
   'BACK',
   'START',
@@ -84,6 +85,7 @@ const BUTTON_LABELS = {
     DPAD_DOWN: 'Down',
     DPAD_LEFT: 'Left',
     DPAD_RIGHT: 'Right',
+    TOUCHPAD_CLICK: 'Touchpad',
   },
   playstation: {
     BACK: 'Share',
@@ -101,6 +103,7 @@ const BUTTON_LABELS = {
     DPAD_DOWN: 'Down',
     DPAD_LEFT: 'Left',
     DPAD_RIGHT: 'Right',
+    TOUCHPAD_CLICK: 'Touchpad',
   },
   switch: {
     BACK: '−',
@@ -118,6 +121,7 @@ const BUTTON_LABELS = {
     DPAD_DOWN: 'Down',
     DPAD_LEFT: 'Left',
     DPAD_RIGHT: 'Right',
+    TOUCHPAD_CLICK: 'Touchpad',
   },
 };
 
@@ -497,6 +501,7 @@ const LOCALE_ALIASES = {
 // applied to every layout (Xbox, PlayStation and Switch).
 const LOCALIZED_COMMON_LABELS = {
   french: {
+    TOUCHPAD_CLICK: 'Pavé tactile',
     DPAD_UP: 'Haut',
     DPAD_DOWN: 'Bas',
     DPAD_LEFT: 'Gauche',
@@ -509,6 +514,7 @@ const LOCALIZED_COMMON_LABELS = {
     DPAD_RIGHT: 'Rechts',
   },
   spanish: {
+    TOUCHPAD_CLICK: 'Panel táctil',
     DPAD_UP: 'Arriba',
     DPAD_DOWN: 'Abajo',
     DPAD_LEFT: 'Izquierda',

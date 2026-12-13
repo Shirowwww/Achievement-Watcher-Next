@@ -41,6 +41,16 @@ const NAMED_KEYS = new Map([
   ['delete', 'Delete'],
   ['+', 'Plus'],
   ['=', 'Plus'],
+  ['numdec', 'numdec'],
+  ['numpaddecimal', 'numdec'],
+  ['numadd', 'numadd'],
+  ['numpadadd', 'numadd'],
+  ['numsub', 'numsub'],
+  ['numpadsubtract', 'numsub'],
+  ['nummult', 'nummult'],
+  ['numpadmultiply', 'nummult'],
+  ['numdiv', 'numdiv'],
+  ['numpaddivide', 'numdiv'],
 ]);
 
 const PUNCTUATION = new Set([',', '-', '.', '/', '`', '[', '\\', ']', "'"]);
@@ -71,6 +81,8 @@ function acceleratorKeyFor(value, vkForChar) {
   const key = String(value || '').trim();
   const lower = key.toLowerCase();
   if (NAMED_KEYS.has(lower)) return NAMED_KEYS.get(lower);
+  const digit = /^num(?:pad)?([0-9])$/.exec(lower);
+  if (digit) return `num${digit[1]}`;
   if (PUNCTUATION.has(key)) return key;
   if (/^[a-z0-9]$/i.test(key)) return key.toUpperCase();
   const fn = /^f([1-9]|1\d|2[0-4])$/i.exec(key);
@@ -80,7 +92,10 @@ function acceleratorKeyFor(value, vkForChar) {
   return vk == null ? null : nameOfVk(vk);
 }
 
-function toAccelerator(value, { vkForChar } = {}) {
+// Electron throws on a non-ASCII accelerator on Linux, and no Windows layout table is there to map it.
+const NON_ASCII = /[^\x20-\x7e]/;
+
+function toAccelerator(value, { vkForChar, platform = process.platform } = {}) {
   const parts = String(value || '')
     .split('+')
     .map((part) => part.trim())
@@ -98,6 +113,10 @@ function toAccelerator(value, { vkForChar } = {}) {
     }
     if (key !== null) throw new Error(`Hotkey must contain exactly one non-modifier key: ${value}`);
     key = acceleratorKeyFor(part, vkForChar);
+    // A layout table may still map the character; only an unmapped one is Linux's to refuse.
+    if (key === null && platform === 'linux' && NON_ASCII.test(part)) {
+      throw new Error(`Hotkey has a key Linux cannot register, record it again: ${value}`);
+    }
     if (key === null) throw new Error(`Unsupported hotkey key: ${part}`);
   }
 
@@ -105,4 +124,69 @@ function toAccelerator(value, { vkForChar } = {}) {
   return [...modifiers, key].join('+');
 }
 
-module.exports = { toAccelerator };
+// With NumLock off a numpad key sends its navigation key instead (Windows reports VK_UP for
+// numpad 8), so a numpad shortcut also listens to that one. Only with a modifier, as a bare arrow
+// would fire on every press; Linux grabs the key itself whatever NumLock says.
+const NUMPAD_NAVIGATION = {
+  num0: 'Insert',
+  num1: 'End',
+  num2: 'Down',
+  num3: 'PageDown',
+  num4: 'Left',
+  num6: 'Right',
+  num7: 'Home',
+  num8: 'Up',
+  num9: 'PageUp',
+  numdec: 'Delete',
+};
+
+function acceleratorAliases(accelerator, { platform = process.platform } = {}) {
+  if (platform !== 'win32') return [];
+  const parts = String(accelerator || '').split('+');
+  const key = parts.pop();
+  const alias = NUMPAD_NAVIGATION[key];
+  return alias && parts.length > 0 ? [[...parts, alias].join('+')] : [];
+}
+
+// Electron's names for the keys a US layout prints, from KeyboardEvent.code.
+const CODE_KEYS = {
+  Minus: '-',
+  Equal: '=',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Backslash: '\\',
+  Semicolon: ';',
+  Quote: "'",
+  Backquote: '`',
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+};
+const NUMPAD_CODES = { NumpadDecimal: 'NumDec', NumpadAdd: 'NumAdd', NumpadSubtract: 'NumSub', NumpadMultiply: 'NumMult', NumpadDivide: 'NumDiv' };
+
+/*
+  The name Settings stores for a key pressed while a shortcut is recorded. A numpad key is named by
+  its position, so NumLock off does not record it as an arrow. On Linux a character another layout
+  prints is named by its physical key instead, since Electron cannot register it; null when that
+  key has no name Electron knows.
+*/
+function recordedKeyName(event, { platform = process.platform } = {}) {
+  const key = String((event && event.key) || '');
+  const code = String((event && event.code) || '');
+  const numpad = /^Numpad([0-9])$/.exec(code);
+  if (numpad) return `Num${numpad[1]}`;
+  if (NUMPAD_CODES[code]) return NUMPAD_CODES[code];
+  if (key === ' ') return 'Space';
+  if (key === 'Control') return 'Ctrl';
+  if (key === 'Meta') return 'Cmd';
+  if (platform === 'linux' && NON_ASCII.test(key)) {
+    const letter = /^Key([A-Z])$/.exec(code);
+    if (letter) return letter[1];
+    const digit = /^Digit([0-9])$/.exec(code);
+    if (digit) return digit[1];
+    return CODE_KEYS[code] || null;
+  }
+  return key.length === 1 ? key.toUpperCase() : key;
+}
+
+module.exports = { toAccelerator, acceleratorAliases, recordedKeyName };

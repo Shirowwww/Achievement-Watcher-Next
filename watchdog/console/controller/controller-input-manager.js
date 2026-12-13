@@ -127,6 +127,8 @@ const XINPUT_BUTTONS = {
   RIGHT_THUMB: 0x0080,
   LEFT_SHOULDER: 0x0100,
   RIGHT_SHOULDER: 0x0200,
+  // Not an XInput bit (0x0400 is free in XInputGetState): a Sony pad's touchpad click, read over raw HID or hidraw.
+  TOUCHPAD_CLICK: 0x0400,
   A: 0x1000,
   B: 0x2000,
   X: 0x4000,
@@ -194,6 +196,7 @@ const CONTROLLER_BUTTON_MASKS = {
   DPAD_DOWN: XINPUT_BUTTONS.DPAD_DOWN,
   DPAD_LEFT: XINPUT_BUTTONS.DPAD_LEFT,
   DPAD_RIGHT: XINPUT_BUTTONS.DPAD_RIGHT,
+  TOUCHPAD_CLICK: XINPUT_BUTTONS.TOUCHPAD_CLICK,
 };
 const CONTROLLER_BINDING_BUTTON_NAMES = new Set([
   ...Object.keys(CONTROLLER_BUTTON_MASKS),
@@ -216,6 +219,7 @@ const CONTROLLER_BUTTON_ORDER = [
   "DPAD_DOWN",
   "DPAD_LEFT",
   "DPAD_RIGHT",
+  "TOUCHPAD_CLICK",
 ];
 
 // Three buttons on purpose: Back+Start alone is easy to hit by accident during play, so the
@@ -888,6 +892,24 @@ function isSonyRawHidSnapshot(rawSnapshot) {
   return profileId.startsWith("sony-") || Number(rawSnapshot.vid) === 0x054c;
 }
 
+// A raw Sony report must not replace another controller's buttons; a missing id is not a mismatch.
+function matchesRawHidDevice(rawSnapshot, deviceInfo) {
+  if (!rawSnapshot) return false;
+  if (!deviceInfo) return true;
+  return [["vid", "vendorId"], ["pid", "productId"]].every(([rawKey, infoKey]) =>
+    !Number(rawSnapshot[rawKey]) || !Number(deviceInfo[infoKey]) ||
+    Number(rawSnapshot[rawKey]) === Number(deviceInfo[infoKey]));
+}
+
+function withoutBindingButtons(buttons, binding) {
+  let masked = Number(buttons) >>> 0;
+  for (const name of Array.isArray(binding) ? binding : []) {
+    const mask = CONTROLLER_BUTTON_MASKS[name];
+    if (Number.isFinite(mask)) masked = (masked & ~mask) >>> 0;
+  }
+  return masked;
+}
+
 function mergeSonyRawHidStandardState(baseState, rawHidState, options = {}) {
   if (!baseState) return rawHidState || null;
   if (!rawHidState) return baseState;
@@ -960,8 +982,8 @@ function mergeSonyRawHidStandardState(baseState, rawHidState, options = {}) {
       Number(baseState.packetNumber || 0),
       Number(rawHidState.packetNumber || 0),
     ),
-    buttons:
-      (Number(baseState.buttons || 0) | Number(rawHidState.buttons || 0)) >>> 0,
+    // The decoded report is the full digital state: ORing the slower transport resurrects released buttons.
+    buttons: Number(rawHidState.buttons || 0) >>> 0,
     systemButtons:
       (Number(baseState.systemButtons || 0) |
         Number(rawHidState.systemButtons || 0)) >>>
@@ -2234,6 +2256,7 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
     if (deviceOut[0]) updateLockedDevice(deviceOut[0]);
     const devicePtr = deviceOut[0] || lockedDevice;
     const deviceKey = getPointerKey(devicePtr);
+    if (!matchesRawHidDevice(rawHidSnapshot, getGameInputDeviceInfoSummary(devicePtr))) rawHidSnapshot = null;
     const rawHidFallbackState = createRawHidGamepadState(
       rawHidSnapshot,
       deviceKey,
@@ -2277,7 +2300,9 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
         return {
           ...rawHidFallbackState,
           buttons:
-            (Number(rawHidFallbackState.buttons) | controllerButtons) >>> 0,
+            (isSonyRawHidSnapshot(rawHidSnapshot)
+              ? Number(rawHidFallbackState.buttons)
+              : Number(rawHidFallbackState.buttons) | controllerButtons) >>> 0,
           systemButtons:
             (Number(rawHidFallbackState.systemButtons) | systemButtons) >>> 0,
           deviceKey: deviceKey || rawHidFallbackState.deviceKey,
@@ -2367,10 +2392,10 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
       }
 
       if (!isHRESULTSuccess(attempt.hr) || !attempt.reading) {
-        const syntheticState =
-          createSyntheticSystemButtonState(
-            getSystemButtonSnapshot(lockedDeviceKey),
-          ) || createRawHidGamepadState(rawHidSnapshot, lockedDeviceKey);
+        // A guide-only state would drop held buttons for a frame when a full Sony report is there.
+        const rawState = createRawHidGamepadState(rawHidSnapshot, lockedDeviceKey);
+        const guideState = createSyntheticSystemButtonState(getSystemButtonSnapshot(lockedDeviceKey));
+        const syntheticState = isSonyRawHidSnapshot(rawHidSnapshot) ? rawState || guideState : guideState || rawState;
         if (syntheticState) {
           lastLoggedError = null;
           return [syntheticState];
@@ -3248,8 +3273,20 @@ function createControllerInputManager(options = {}) {
     const slot = slots[controlMode.userIndex];
     if (!slot || !slot.connected || !slot.current) return;
 
-    const previousButtons = slot.previousButtons;
-    const buttons = slot.current.buttons;
+    // The chord that holds the mode open is not input: a custom one with Y or the d-pad would snap or nudge.
+    const chord = normalizedControlModeBinding(
+      getOverlayControlModeBinding?.() || DEFAULT_OVERLAY_CONTROLLER_CONTROL_MODE_BINDING,
+    );
+    const previousButtons = withoutBindingButtons(slot.previousButtons, chord);
+    const buttons = withoutBindingButtons(slot.current.buttons, chord);
+
+    // A selects, X opens the achievement menu, B steps back; the d-pad below walks the overlay.
+    for (const [button, action] of [["A", "overlay.activate"], ["X", "overlay.context"], ["B", "overlay.back"]]) {
+      const mask = XINPUT_BUTTONS[button];
+      if (hasButtons(buttons, mask) && !hasButtons(previousButtons, mask)) {
+        emitAction(action, { userIndex: controlMode.userIndex });
+      }
+    }
 
     const snapPressed = hasButtons(buttons, XINPUT_BUTTONS.Y);
     const snapPressedBefore = hasButtons(previousButtons, XINPUT_BUTTONS.Y);
@@ -3286,7 +3323,7 @@ function createControllerInputManager(options = {}) {
     }
 
     emitDpadRepeat(
-      "overlay.nudge",
+      "overlay.navigate",
       "up",
       previousButtons,
       buttons,
@@ -3294,7 +3331,7 @@ function createControllerInputManager(options = {}) {
       now,
     );
     emitDpadRepeat(
-      "overlay.nudge",
+      "overlay.navigate",
       "down",
       previousButtons,
       buttons,
@@ -3302,7 +3339,7 @@ function createControllerInputManager(options = {}) {
       now,
     );
     emitDpadRepeat(
-      "overlay.nudge",
+      "overlay.navigate",
       "left",
       previousButtons,
       buttons,
@@ -3310,7 +3347,7 @@ function createControllerInputManager(options = {}) {
       now,
     );
     emitDpadRepeat(
-      "overlay.nudge",
+      "overlay.navigate",
       "right",
       previousButtons,
       buttons,
@@ -3684,7 +3721,9 @@ module.exports = {
   matchesNormalizedBinding,
   createNormalizedBindingCache,
   isSonyRawHidSnapshot,
+  matchesRawHidDevice,
   mergeSonyRawHidStandardState,
+  withoutBindingButtons,
   normalizeControllerButtonName,
   DEFAULT_OVERLAY_CONTROLLER_TOGGLE_BINDING,
   DEFAULT_OVERLAY_CONTROLLER_CONTROL_MODE_BINDING,

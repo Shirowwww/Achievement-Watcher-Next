@@ -40,4 +40,26 @@ contextBridge.exposeInMainWorld('api', {
   onPins: (callback) => ipcRenderer.on('overlay-pins', (event, data) => callback(data)),
   setPinned: (appid, name, pinned) =>
     ipcRenderer.invoke('achievement-pin-set', { appid: String(appid), name: String(name), pinned: pinned === true }),
+
+  // The achievement menu: manual unlocks with a date (at, unix seconds), and a re-lock.
+  setManualUnlock: ({ appid, names, action, at } = {}) =>
+    ipcRenderer.invoke('overlay-manual-unlock', {
+      appid: String(appid),
+      names: Array.isArray(names) ? names.map(String) : [],
+      action: String(action),
+      ...(Number.isSafeInteger(at) ? { at } : {}),
+    }),
+  relockAchievements: ({ appid, names } = {}) =>
+    ipcRenderer.invoke('overlay-relock', { appid: String(appid), names: Array.isArray(names) ? names.map(String) : [] }),
+
+  // Resizing from the edges: the main process reads the cursor, the page says when.
+  startOverlayResize: (direction, scale) => ipcRenderer.invoke('overlay-resize-start', String(direction), Number(scale)),
+  moveOverlayResize: (token) => ipcRenderer.send('overlay-resize-move', token),
+  endOverlayResize: (token) => ipcRenderer.send('overlay-resize-end', token),
+  onOverlayResizeEnded: (callback) => ipcRenderer.on('overlay-resize-ended', (event, data) => callback(data)),
+
+  // The held controller mode and what its d-pad, A, X and B ask for; the keyboard shortcut.
+  onControlMode: (callback) => ipcRenderer.on('overlay-control-mode', (event, data) => callback(data)),
+  onControllerNavigation: (callback) => ipcRenderer.on('overlay-controller-navigation', (event, data) => callback(data)),
+  onKeyboard: (callback) => ipcRenderer.on('overlay-keyboard', (event, data) => callback(data)),
 });
