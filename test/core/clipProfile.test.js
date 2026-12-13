@@ -24,8 +24,15 @@ test('settings saved as text are read by value, and anything unknown falls back'
     clipEngine: 'gpu',
     clipCapture: 'game',
     clipCombine: 'join',
+    clipReplay: 'off',
+    clipReplayDelete: false,
+    clipReplayHistory: false,
     clipDir: '',
   });
+  assert.equal(profile.normalize({ clipReplay: 'nvidia' }).clipReplay, 'nvidia');
+  assert.equal(profile.normalize({ clipReplay: 'obs' }).clipReplay, 'off');
+  assert.equal(profile.normalize({ clipReplayDelete: 'true', clipReplayHistory: 'true' }).clipReplayDelete, true);
+  assert.deepEqual(profile.recorderArgs({ clipReplay: 'amd', clipReplayDelete: true }), profile.recorderArgs({}), 'the recorder arguments never change for them');
   assert.equal(profile.normalize({ clipEngine: 'software' }).clipEngine, 'software');
   assert.equal(profile.normalize({ clipEngine: 'obs' }).clipEngine, 'gpu');
   assert.equal(profile.normalize({ clipDir: '  D:\\Clips ' }).clipDir, 'D:\\Clips');

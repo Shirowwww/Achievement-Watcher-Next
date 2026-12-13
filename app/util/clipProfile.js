@@ -17,6 +17,8 @@ const ENGINES = ['gpu', 'software'];
 const CAPTURES = ['game', 'screen'];
 // Unlocks close together: one clip holding them all, or a clip for each.
 const COMBINE = ['join', 'separate'];
+// Windows only: AW's own recorder, or the GPU driver's Instant Replay cut without re-encoding.
+const REPLAYS = ['off', 'nvidia', 'amd'];
 
 // Mirrors bitrate() in native/hdr-screenshot/src/bin/aw-next-clip/video.rs, which decides the real
 // rate from the size it actually records at.
@@ -54,6 +56,10 @@ function normalize(souvenir = {}) {
     clipEngine: pick(souvenir.clipEngine, ENGINES, 'gpu'),
     clipCapture: pick(souvenir.clipCapture, CAPTURES, 'game'),
     clipCombine: pick(souvenir.clipCombine, COMBINE, 'join'),
+    clipReplay: pick(souvenir.clipReplay, REPLAYS, 'off'),
+    // Both off by default: the driver's own files are kept, and each save serves its own unlocks.
+    clipReplayDelete: souvenir.clipReplayDelete === true || souvenir.clipReplayDelete === 'true',
+    clipReplayHistory: souvenir.clipReplayHistory === true || souvenir.clipReplayHistory === 'true',
     // Empty means Videos\Achievement Watcher Next.
     clipDir: typeof souvenir.clipDir === 'string' ? souvenir.clipDir.trim() : '',
   };
@@ -106,4 +112,4 @@ function estimateMegabytes(souvenir = {}, screen = { width: 1920, height: 1080 }
   return ((bits + AUDIO_BITS) * clip.clipSeconds) / 8 / 1e6;
 }
 
-module.exports = { SECONDS, CODECS, RESOLUTIONS, FRAME_RATES, QUALITIES, AUDIO, ENGINES, CAPTURES, COMBINE, normalize, split, recorderArgs, estimateMegabytes, fixedFps };
+module.exports = { SECONDS, CODECS, RESOLUTIONS, FRAME_RATES, QUALITIES, AUDIO, ENGINES, CAPTURES, COMBINE, REPLAYS, normalize, split, recorderArgs, estimateMegabytes, fixedFps };

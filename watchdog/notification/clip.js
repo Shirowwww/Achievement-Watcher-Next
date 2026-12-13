@@ -16,6 +16,7 @@ const { normalize, split, recorderArgs } = require(sharedAppModulePath('util/cli
 const { captureDir } = require(sharedAppModulePath('util/dataLayout.js'));
 const { souvenirPath } = require('./souvenir.js');
 const gsrClip = require('./gsrClip.js');
+const portalToken = require(sharedAppModulePath('util/portalToken.js'));
 const clipPart = require('./clipPart.js');
 const captureLinks = require('./captureLinks.js');
 
@@ -43,6 +44,8 @@ const UNSUPPORTED_EXITS = [2, 3, 4];
 // Exit code of aw-next-clip.exe once it asked Windows for the GPU that drives the screen, which only
 // a new process gets: started again at once, one time per game.
 const GPU_MOVED_EXIT = 5;
+// A gpu-screen-recorder exit this soon after its start is a portal that would not share the screen.
+const PORTAL_FAILURE_MS = 20000;
 
 const state = {
   recorder: null,
@@ -158,6 +161,8 @@ function launch(recorder) {
     os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL);
   } catch {}
   if (recorder.engine === 'gpu-screen-recorder') {
+    reportGpu(recorder.deps);
+    recorder.launchedAt = clockOf(recorder)();
     recorder.replay = gsrClip.createRecorder({ child, afterMs: recorder.afterMs, separate: recorder.separate, log: debug, kill: recorder.deps.kill });
   } else {
     readline.createInterface({ input: child.stdout }).on('line', (line) => handleLine(line, recorder));
@@ -200,6 +205,17 @@ function superviseRecorder(recorder, child) {
   if (typeof recorder.watcher.unref === 'function') recorder.watcher.unref();
 }
 
+/*
+  gpu-screen-recorder that dies right after starting on Wayland could not open the screen through the
+  portal: a saved permission the desktop no longer honours is dropped, so the next start asks once
+  rather than failing on it at every restart.
+*/
+function forgetRefusedPortalToken(recorder, code) {
+  if (recorder.engine !== 'gpu-screen-recorder' || !recorder.tokenFile || code === 0) return;
+  if (clockOf(recorder)() - (recorder.launchedAt || 0) > PORTAL_FAILURE_MS) return;
+  if (portalToken.forget(recorder.tokenFile)) debug.warn('[clip] the desktop refused the saved screen-sharing permission; it is asked again at the next start');
+}
+
 function onExit(recorder, child, code) {
   if (recorder.child !== child) return;
   recorder.child = null;
@@ -216,6 +232,7 @@ function onExit(recorder, child, code) {
   recorder.hung = false;
   if (recorder.lastStats) debug.log(`[clip] last report: ${recorder.lastStats}`);
   if (recorder.stopping || state.unsupportedKey === recorder.key) return;
+  forgetRefusedPortalToken(recorder, code);
   if (!hung && UNSUPPORTED_EXITS.includes(code) && recorder.engine === 'aw-next-clip') {
     debug.warn(`[clip] recorder cannot run here (exit ${code}); not restarted until the settings change`);
     state.unsupportedKey = recorder.key;
@@ -273,6 +290,10 @@ function stop() {
     sendToApp({ action: 'stop' }, recorder.deps.send);
     return;
   }
+  if (recorder.engine === 'driver-replay') {
+    void recorder.replay.stop();
+    return;
+  }
   const child = recorder.child;
   if (!child) return;
   if (recorder.engine === 'gpu-screen-recorder') {
@@ -304,6 +325,7 @@ function stop() {
 function shutdown() {
   const recorder = state.recorder;
   const child = recorder && recorder.child;
+  if (recorder && recorder.engine === 'driver-replay') recorder.replay.cancel();
   stop();
   // stop() would hold the SIGINT while an unlock waits for its replay, but this process is gone
   // within seconds, so the wait could never end: the signal goes now.
@@ -315,8 +337,38 @@ function shutdown() {
 }
 
 function windowsRecorder(souvenir, pid, deps) {
+  const clip = normalize(souvenir);
+  if (clip.clipReplay !== 'off') {
+    const { beforeMs, afterMs } = split(clip);
+    const key = `driver-replay ${clip.clipReplay} ${beforeMs} ${afterMs} ${clip.clipReplayDelete} ${clip.clipReplayHistory} ${clipFolder(clip.clipDir)}`;
+    return { engine: 'driver-replay', key, command: deps.helper === undefined ? resolveHelper() : deps.helper, args: [], ext: '.mp4', clip, beforeMs, afterMs };
+  }
   const args = recorderArgs(souvenir, pid);
   return { engine: 'aw-next-clip', key: args.join(' '), command: deps.helper === undefined ? resolveHelper() : deps.helper, args, ext: '.mp4' };
+}
+
+// The screen-sharing permission kept beside options.ini; `deps.profileDir` is the user data folder.
+function portalTokenFile(deps) {
+  if (deps.profileDir) return portalToken.tokenPath(deps.profileDir);
+  try {
+    return portalToken.prepare(require('../util/userData.js').userDataDir());
+  } catch (err) {
+    debug.warn(`[clip] no place for the screen-sharing token: ${err.message || err}`);
+    return path.join(os.tmpdir(), portalToken.TOKEN_NAME);
+  }
+}
+
+// Which GPU may encode, said once per Watchdog run: the first thing to know when clips fail.
+let gpuReported = false;
+function reportGpu(deps) {
+  if (gpuReported) return;
+  gpuReported = true;
+  try {
+    const { detectGpus, describeGpus } = require(sharedAppModulePath('util/linuxGpu.js'));
+    debug.log(`[clip] GPU: ${describeGpus((deps.detectGpus || detectGpus)())}`);
+  } catch (err) {
+    debug.warn(`[clip] GPU not identified: ${err.message || err}`);
+  }
 }
 
 // Null when the chosen engine cannot run here; the reason is logged once per settings change.
@@ -330,12 +382,28 @@ function linuxRecorder(souvenir, deps) {
   if (!found) return { engine: 'none', key: 'gpu-screen-recorder missing' };
   const env = deps.env || process.env;
   const wayland = env.XDG_SESSION_TYPE === 'wayland';
-  const tokenFile = path.join(deps.profileDir || os.homedir(), '.aw-next-gsr-portal-token');
+  const tokenFile = wayland ? portalTokenFile(deps) : '';
   const args = [...found.prefix, ...gsrClip.replayArgs(clip, { outDir: deps.replayDir || gsrClip.replayDir(), tokenFile, wayland })];
   const separate = clip.clipCombine === 'separate';
   // The key holds the choice too, so changing it restarts the recorder with it.
   const key = [found.command, ...args, clip.clipCombine].join(' ');
-  return { engine: 'gpu-screen-recorder', key, command: found.command, args, ext: '.mp4', afterMs, separate };
+  return { engine: 'gpu-screen-recorder', key, command: found.command, args, ext: '.mp4', afterMs, separate, tokenFile };
+}
+
+// The driver keeps recording on its own; this only asks it for saves and cuts them.
+function driverReplay(plan, deps) {
+  const { DriverReplay } = deps.DriverReplay ? deps : require('./driverReplay.js');
+  return new DriverReplay({
+    provider: plan.clip.clipReplay,
+    before: plan.beforeMs,
+    after: plan.afterMs,
+    deleteOriginal: plan.clip.clipReplayDelete,
+    keepHistory: plan.clip.clipReplayHistory,
+    // AW's own clips may sit inside the driver's folder: they are never taken for its replays.
+    exclude: [clipFolder(plan.clip.clipDir)],
+    helper: plan.command,
+    log: (text) => debug.log(`[clip] ${text}`),
+  });
 }
 
 // Brings the recorder in line with the settings and the game being played: started, restarted
@@ -363,6 +431,9 @@ function sync(souvenir, game, deps = {}) {
   if (plan.engine === 'software') {
     sendToApp({ action: 'start', settings: plan.clip }, deps.send);
     debug.log(`[clip] software recorder asked of the app for pid ${pid}`);
+  } else if (plan.engine === 'driver-replay') {
+    state.recorder.replay = driverReplay(plan, deps);
+    debug.log(`[clip] clips cut from ${plan.clip.clipReplay === 'nvidia' ? 'NVIDIA' : 'AMD'} Instant Replay for pid ${pid}`);
   } else {
     launch(state.recorder);
   }
@@ -374,12 +445,13 @@ function sync(souvenir, game, deps = {}) {
 // Called when an unlock is shown: the clip is centred on this moment.
 function trigger({ game, achievement, dir } = {}) {
   const recorder = state.recorder;
-  if (!recorder || (recorder.engine !== 'software' && !recorder.child)) return null;
+  if (!recorder || (!['software', 'driver-replay'].includes(recorder.engine) && !recorder.child)) return null;
   try {
     // Every recorder creates the folder when it writes the clip, so a capture without frames leaves none.
     const file = souvenirPath({ game, achievement, dir: clipFolder(dir) }, recorder.ext, { create: false });
     if (recorder.engine === 'software') return sendToApp({ action: 'trigger', file }, recorder.deps.send) ? file : null;
     if (recorder.engine === 'gpu-screen-recorder') return recorder.replay.save(file);
+    if (recorder.engine === 'driver-replay') return recorder.replay.enqueue(file) ? file : null;
     recorder.child.stdin.write(`clip 0 ${file}\n`);
     return file;
   } catch (err) {
@@ -388,4 +460,10 @@ function trigger({ game, achievement, dir } = {}) {
   }
 }
 
-module.exports = { sync, stop, shutdown, trigger, defaultDir, restartDelay };
+// Whether an unlock now would be clipped: the toaster then waits for the popup's paint to trigger it.
+function isRecording() {
+  const recorder = state.recorder;
+  return !!recorder && (['software', 'gpu-screen-recorder', 'driver-replay'].includes(recorder.engine) || !!recorder.child);
+}
+
+module.exports = { sync, stop, shutdown, trigger, isRecording, defaultDir, restartDelay };

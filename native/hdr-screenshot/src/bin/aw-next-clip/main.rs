@@ -8,6 +8,7 @@ mod mux;
 mod priority;
 mod ring;
 mod route;
+mod trim;
 mod video;
 
 use std::io::{BufRead, Write};
@@ -303,6 +304,10 @@ fn heartbeat(shared: &Shared, started: Instant) {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // One-shot commands on a GPU driver's replay file; they record nothing.
+    if matches!(args.first().map(String::as_str), Some("--probe" | "--trim")) {
+        std::process::exit(trim::run(&args));
+    }
     let config = match parse_args(&args) {
         Ok(config) => Arc::new(config),
         Err(detail) => {

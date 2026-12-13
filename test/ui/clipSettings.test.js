@@ -102,6 +102,22 @@ test('every clip label is translated and every control is saved', () => {
   }
 });
 
+test('the driver replay rows come last, on Windows only, off by default, bound and saved', () => {
+  const list = htmlParser.parse(html).querySelector('#options-notify-clip');
+  const rows = list.childNodes.filter((node) => node.tagName === 'LI');
+  const ids = ['option_clipReplay', 'option_clipReplayDelete', 'option_clipReplayHistory'];
+  assert.deepEqual(rows.slice(-3).map((row) => row.querySelector('select').getAttribute('id')), ids, 'appended after every older row');
+  for (const row of rows.slice(-3)) assert.ok(row.hasAttribute('data-windows-only'));
+  assert.deepEqual(values(list, 'option_clipReplay'), ['off', 'nvidia', 'amd']);
+  for (const id of ids) assert.equal(list.querySelector(`#${id} option[selected]`).getAttribute('value'), id === 'option_clipReplay' ? 'off' : 'false');
+  for (const id of ['clipReplay', 'clipReplayDelete', 'clipReplayHistory']) {
+    assert.match(loader, new RegExp(`row\\('#lbl-${id}', '${id}', '${id}Desc'\\)`));
+    assert.match(settingsUi, new RegExp(`${id}: \\$\\('#option_${id}'\\)\\.val\\(\\)`), `${id} is saved`);
+  }
+  const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');
+  assert.match(css, /#options-notify-clip:not\(\[data-clip-engine='replay'\]\) > li\[data-clip-replay-only\]/, 'delete and history show only with a driver replay');
+});
+
 test('clip settings default to off and are stored by value', async (t) => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-clip-settings-'));
   t.after(() => fs.rmSync(userData, { recursive: true, force: true }));

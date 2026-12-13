@@ -101,6 +101,14 @@ fn video_type(blob_bytes: &[u8]) -> Result<VideoType, String> {
     }
 }
 
+// Whether samples of the second type can follow those of the first in one track.
+pub fn same_video(first: &[u8], second: &[u8]) -> bool {
+    match (video_type(first), video_type(second)) {
+        (Ok(a), Ok(b)) => a.codec == b.codec && (a.width, a.height) == (b.width, b.height) && a.header == b.header,
+        _ => false,
+    }
+}
+
 // The AAC encoder's MF_MT_USER_DATA is the tail of HEAACWAVEINFO (12 bytes) and then the
 // AudioSpecificConfig; without it, an AAC-LC one is built from the rate and channels. A real one is
 // 2 to 5 bytes, and mp4.rs writes the esds lengths on one byte.
@@ -259,7 +267,7 @@ pub fn write(path: &str, clip: &Clip, video_type_blob: &[u8], audio_type_blob: O
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use windows::core::{HSTRING, Interface, w};
 
@@ -322,7 +330,7 @@ mod tests {
     // readable, not decodable: the reader hands samples over still compressed.
     const AV1_HEADER: [u8; 17] = [0x0a, 0x0f, 0, 0, 0, 0x4e, 0xab, 0xbf, 0xc3, 0x7e, 0, 0x10, 0xcc, 0x80, 0x80, 0x80, 0x82];
 
-    fn av1_clip(seconds: i64) -> (Clip, Vec<u8>, Vec<u8>) {
+    pub fn av1_clip(seconds: i64) -> (Clip, Vec<u8>, Vec<u8>) {
         let video_type = type_blob(|t| unsafe {
             t.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video).unwrap();
             t.SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_AV1).unwrap();

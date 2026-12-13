@@ -60,7 +60,9 @@ test('the Watchdog keeps the recorder in step with games and settings, and unloc
   assert.equal(watchdogSource.match(/forwardGameActivity\(\);\n\s+syncClipRecorder\(\);/g).length, 3);
   // ...and after every settings reload.
   assert.match(watchdogSource, /debug\.log\('Options loaded'\);\n\s+syncClipRecorder\(\);/);
-  assert.match(toasterSource, /!message\.silent && !message\.progress\) \{\n\s+const clipFile = require\('\.\/clip\.js'\)\.trigger\(/);
+  // An unlock reaches it, at the popup's paint when one is coming (notificationDelivery.test.js).
+  assert.match(toasterSource, /!message\.silent && !message\.progress\) \{\n\s+const cutClip = \(reason\) => \{[\s\S]*?const clipFile = require\('\.\/clip\.js'\)\.trigger\(/);
+  assert.match(toasterSource, /if \(paintReady && wantsClip\) paintReady\.then\(cutClip, \(\) => cutClip\(''\)\);\n\s+else cutClip\(''\);/);
   // ...and the clip it asked for is tied to the achievement.
   assert.match(toasterSource, /captureLinks\.remember\(message, 'clip', clipFile\)/);
 });
@@ -104,7 +106,33 @@ test('on Linux gpu-screen-recorder keeps the replay buffer, through the portal o
   clip.sync(enabled, game, linuxDeps(spawner, { env: { XDG_SESSION_TYPE: 'wayland' } }));
   const wayland = spawner.children[1].args;
   assert.equal(wayland[wayland.indexOf('-w') + 1], 'portal');
-  assert.equal(wayland[wayland.indexOf('-portal-session-token-filepath') + 1], path.join('/home/me/.config/aw', '.aw-next-gsr-portal-token'));
+  assert.equal(wayland[wayland.indexOf('-portal-session-token-filepath') + 1], path.join('/home/me/.config/aw', 'cfg', 'portal-restore-token'));
+});
+
+test('on Wayland a recorder the portal turns away at once drops the saved permission, a later exit does not', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-token-'));
+  const token = path.join(dir, 'cfg', 'portal-restore-token');
+  fs.mkdirSync(path.dirname(token), { recursive: true });
+  let clock = 1000;
+  const spawner = fakeSpawner();
+  const d = linuxDeps(spawner, { env: { XDG_SESSION_TYPE: 'wayland' }, profileDir: dir, now: () => clock, detectGpus: () => [{ node: 'renderD128', vendor: 'amd', pciId: '1002:73bf', driver: 'amdgpu', name: '' }] });
+  try {
+    fs.writeFileSync(token, 'old-token');
+    clip.sync(enabled, game, d);
+    clock += 3000;
+    spawner.children[0].emit('exit', 1);
+    assert.equal(fs.existsSync(token), false, 'a refused token is dropped');
+
+    fs.writeFileSync(token, 'fresh-token');
+    clip.stop();
+    clip.sync(enabled, game, d);
+    clock += 60000;
+    spawner.children.at(-1).emit('exit', 1);
+    assert.equal(fs.readFileSync(token, 'utf8'), 'fresh-token', 'a recorder that ran a while was not refused by the portal');
+  } finally {
+    clip.stop();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('on Linux an unlock saves the replay half a clip later, renamed into the clip folder', async (t) => {
