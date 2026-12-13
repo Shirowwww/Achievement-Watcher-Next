@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Flet dubletter",
-        "description": "Saml det samme spil fra flere kilder i ét felt."
+        "description": "Samler det samme spil fra forskellige butikker i ét felt, matchet på titlen. Gemte spil fra ét spil kombineres altid."
       },
       "timeMerge": {
         "name": "Dato, der beholdes for flettede spil",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Registrerer automatisk spilletid for fundne spil.",
     "autoFixHint": "Anvender den relevante GBE Fork- eller Uplay R1/R2-reparation på nyfundne emulerede spil.",
     "hiddenHint": "Viser navne og beskrivelser på skjulte præstationer, før du låser dem op.",
-    "mergeHint": "Samler det samme spil fra flere kilder i ét felt.",
+    "mergeHint": "Samler det samme spil fra forskellige butikker i ét felt, matchet på titlen. Gemte spil fra ét spil kombineres altid.",
     "none": "Ingen",
     "installed": "Installerede",
     "owned": "Ejede",

@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Zlúčiť duplicity",
-        "description": "Zlúčiť tú istú hru nájdenú vo viacerých zdrojoch do jednej dlaždice."
+        "description": "Spojí rovnakú hru z rôznych obchodov do jednej dlaždice podľa jej názvu. Uložené pozície jednej hry sa vždy zlúčia."
       },
       "timeMerge": {
         "name": "Dátum ponechaný pri zlúčených hrách",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Automaticky sleduje čas prehrávania zistených hier.",
     "autoFixHint": "Aplikuje zodpovedajúcu opravu GBE Fork alebo Uplay R1/R2 na novo zistené emulované hry.",
     "hiddenHint": "Odhalí skryté názvy a popisy úspechov skôr, ako ich odomknete.",
-    "mergeHint": "Kombinuje rovnakú hru, ktorá sa nachádza v niekoľkých zdrojoch, do jednej dlaždice.",
+    "mergeHint": "Spojí rovnakú hru z rôznych obchodov do jednej dlaždice podľa jej názvu. Uložené pozície jednej hry sa vždy zlúčia.",
     "none": "Žiadne",
     "installed": "Nainštalované",
     "owned": "Vlastnené",

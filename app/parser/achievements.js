@@ -4454,7 +4454,6 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       game.system = 'uplay';
     }
     game.source = appid.source;
-    if (!option.achievement.mergeDuplicate && appid.source) game.source = appid.source;
     const dataType = appid.data && appid.data.type;
 
     // Surface the auto-discovered install folder on the game object itself so the renderer
@@ -5304,7 +5303,6 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     }
 
     for (let appid of appids) {
-      if (isDuplicate && !option.achievement.mergeDuplicate) continue;
       let appliedFromThisSource = false;
       // Achievements this save already unlocked under one spelling (RUNE: "Lumiere" beside LUMIERE).
       const earnedInThisSource = new Set();

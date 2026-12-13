@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Duplicaten samenvoegen",
-        "description": "Combineer dezelfde game uit meerdere bronnen tot één tegel."
+        "description": "Voegt hetzelfde spel uit verschillende winkels samen in één tegel, herkend aan de titel. Opslagbestanden van één spel worden altijd samengevoegd."
       },
       "timeMerge": {
         "name": "Bewaarde datum bij samengevoegde games",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Houdt de speeltijd van gedetecteerde games automatisch bij.",
     "autoFixHint": "Past de bijbehorende GBE Fork- of Uplay R1/R2-reparatie toe op nieuw gedetecteerde geëmuleerde games.",
     "hiddenHint": "Toont de namen en beschrijvingen van verborgen prestaties voordat je ze ontgrendelt.",
-    "mergeHint": "Combineert dezelfde game uit meerdere bronnen tot één tegel.",
+    "mergeHint": "Voegt hetzelfde spel uit verschillende winkels samen in één tegel, herkend aan de titel. Opslagbestanden van één spel worden altijd samengevoegd.",
     "none": "Geen",
     "installed": "Geïnstalleerd",
     "owned": "In bezit",

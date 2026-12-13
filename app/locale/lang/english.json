@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Merge Duplicates",
-        "description": "Combine the same game found in several sources into a single tile."
+        "description": "Combine the same game from different stores into a single tile, matched by its title. Saves of one game are always combined."
       },
       "timeMerge": {
         "name": "Date kept for merged games",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Automatically tracks playtime for detected games.",
     "autoFixHint": "Applies the matching GBE Fork or Uplay R1/R2 repair to newly detected emulated games.",
     "hiddenHint": "Reveals hidden achievement names and descriptions before you unlock them.",
-    "mergeHint": "Combines the same game found in several sources into a single tile.",
+    "mergeHint": "Combine the same game from different stores into a single tile, matched by its title. Saves of one game are always combined.",
     "none": "None",
     "installed": "Installed",
     "owned": "Owned",

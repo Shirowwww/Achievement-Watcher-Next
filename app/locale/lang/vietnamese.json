@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Gộp trùng lặp",
-        "description": "Gộp cùng một trò chơi tìm thấy ở nhiều nguồn thành một thẻ duy nhất."
+        "description": "Gộp cùng một game từ các cửa hàng khác nhau thành một ô, khớp theo tên game. Các bản lưu của một game luôn được gộp lại."
       },
       "timeMerge": {
         "name": "Ngày được giữ cho game đã gộp",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Tự động ghi lại thời gian chơi cho các trò chơi đã phát hiện.",
     "autoFixHint": "Áp dụng bản sửa GBE Fork hoặc Uplay R1/R2 tương ứng cho những trò chơi giả lập vừa được phát hiện.",
     "hiddenHint": "Hiện tên và mô tả của thành tựu ẩn trước khi bạn mở khóa chúng.",
-    "mergeHint": "Gộp cùng một trò chơi tìm thấy ở nhiều nguồn thành một thẻ duy nhất.",
+    "mergeHint": "Gộp cùng một game từ các cửa hàng khác nhau thành một ô, khớp theo tên game. Các bản lưu của một game luôn được gộp lại.",
     "none": "Không",
     "installed": "Đã cài đặt",
     "owned": "Đang sở hữu",

@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Yinelenenleri birleştir",
-        "description": "Birden çok kaynakta bulunan aynı oyunu tek bir karoda birleştir."
+        "description": "Farklı mağazalardaki aynı oyunu adına göre tek bir karoda birleştirir. Bir oyunun kayıtları her zaman birleştirilir."
       },
       "timeMerge": {
         "name": "Birleştirilen oyunlar için tutulan tarih",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Algılanan oyunların oynatma süresini otomatik olarak izler.",
     "autoFixHint": "Yeni algılanan emüle oyunlara uygun GBE Fork veya Uplay R1/R2 onarımını uygular.",
     "hiddenHint": "Kilidini açmadan önce gizli başarı adlarını ve açıklamalarını ortaya çıkarır.",
-    "mergeHint": "Çeşitli kaynaklarda bulunan aynı oyunu tek bir karoda birleştirir.",
+    "mergeHint": "Farklı mağazalardaki aynı oyunu adına göre tek bir karoda birleştirir. Bir oyunun kayıtları her zaman birleştirilir.",
     "none": "Hiçbiri",
     "installed": "Yüklendi",
     "owned": "Sahip olunan",

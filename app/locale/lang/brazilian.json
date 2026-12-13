@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Mesclar duplicados",
-        "description": "Mescla o mesmo jogo encontrado em várias fontes em um único bloco."
+        "description": "Combina em um só bloco o mesmo jogo de lojas diferentes, reconhecido pelo título. Os saves de um mesmo jogo são sempre combinados."
       },
       "timeMerge": {
         "name": "Data mantida para jogos mesclados",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Rastreia automaticamente o tempo de jogo dos jogos detectados.",
     "autoFixHint": "Aplica o reparo GBE Fork ou Uplay R1/R2 adequado aos novos jogos emulados detectados.",
     "hiddenHint": "Revela nomes e descrições de conquistas ocultas antes de você desbloqueá-las.",
-    "mergeHint": "Combina o mesmo jogo encontrado em diversas fontes em um único bloco.",
+    "mergeHint": "Combina em um só bloco o mesmo jogo de lojas diferentes, reconhecido pelo título. Os saves de um mesmo jogo são sempre combinados.",
     "none": "Nenhum",
     "installed": "Instalado",
     "owned": "Possuído",

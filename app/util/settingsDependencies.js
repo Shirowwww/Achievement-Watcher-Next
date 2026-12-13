@@ -37,8 +37,6 @@ const on = (value) => String(value) === 'true';
   select (as strings, exactly what `$(select).val()` returns).
 */
 const RULES = [
-  // Merging is what the timestamp rule resolves.
-  { controls: ['option_timeMergeRecentFirst'], live: (v) => on(v.option_mergeDuplicate) },
   // The milestone step throttles progress notifications, which must be on to be throttled.
   { controls: ['option_progressStep', 'option_overlaySoundProgress'], live: (v) => v.option_notifyOnProgress !== 'false' },
   // The transport mode decides which kind of notification exists at all.

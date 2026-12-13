@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "合并重复项",
-        "description": "将在多个来源中找到的同一游戏合并为单个卡片。"
+        "description": "将不同商店中的同一款游戏按标题合并为一个磁贴。同一款游戏的存档始终会合并。"
       },
       "timeMerge": {
         "name": "合并游戏保留的日期",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "自动跟踪检测到的游戏的游戏时间。",
     "autoFixHint": "对新检测到的模拟游戏应用匹配的 GBE Fork 或 Uplay R1/R2 修复。",
     "hiddenHint": "在解锁之前显示隐藏的成就名称和描述。",
-    "mergeHint": "将多个来源中找到的相同游戏合并到一个图块中。",
+    "mergeHint": "将不同商店中的同一款游戏按标题合并为一个磁贴。同一款游戏的存档始终会合并。",
     "none": "无",
     "installed": "已安装",
     "owned": "拥有",

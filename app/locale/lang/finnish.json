@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Yhdistä kaksoiskappaleet",
-        "description": "Yhdistä useasta lähteestä löytynyt sama peli yhdeksi ruuduksi."
+        "description": "Yhdistää saman pelin eri kaupoista yhdeksi ruuduksi nimen perusteella. Yhden pelin tallennukset yhdistetään aina."
       },
       "timeMerge": {
         "name": "Yhdistetyille peleille säilytettävä päiväys",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Seuraa löydettyjen pelien peliaikaa automaattisesti.",
     "autoFixHint": "Ottaa sopivan GBE Fork- tai Uplay R1/R2 -korjauksen käyttöön uusissa löydetyissä emuloiduissa peleissä.",
     "hiddenHint": "Paljastaa piilotettujen saavutusten nimet ja kuvaukset jo ennen niiden avaamista.",
-    "mergeHint": "Yhdistää useasta lähteestä löytyneen saman pelin yhdeksi ruuduksi.",
+    "mergeHint": "Yhdistää saman pelin eri kaupoista yhdeksi ruuduksi nimen perusteella. Yhden pelin tallennukset yhdistetään aina.",
     "none": "Ei mitään",
     "installed": "Asennetut",
     "owned": "Omistetut",

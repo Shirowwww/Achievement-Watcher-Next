@@ -17,7 +17,7 @@
   Under `achievement`. Each one changes the rows themselves, not how they are painted:
     lang                  the schema is fetched and cached per language
     showHidden            decides whether hidden achievements are read into the list
-    mergeDuplicate        one card per game, or one per source
+    mergeDuplicate        whether one game from different stores folds into one tile
     timeMergeRecentFirst  which unlock time survives a merge
     hideZero              filters games out of the grid as it is built
 

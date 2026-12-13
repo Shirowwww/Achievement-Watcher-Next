@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Slå sammen duplikater",
-        "description": "Slå sammen det samme spillet fra flere kilder til én rute."
+        "description": "Slår sammen det samme spillet fra ulike butikker til én rute, matchet på tittelen. Lagringer av ett spill kombineres alltid."
       },
       "timeMerge": {
         "name": "Dato som beholdes for sammenslåtte spill",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Sporer spilletid automatisk for spill som blir oppdaget.",
     "autoFixHint": "Bruker den passende GBE Fork- eller Uplay R1/R2-reparasjonen på nyoppdagede emulerte spill.",
     "hiddenHint": "Viser navn og beskrivelse på skjulte prestasjoner før du låser dem opp.",
-    "mergeHint": "Slår sammen det samme spillet fra flere kilder til én rute.",
+    "mergeHint": "Slår sammen det samme spillet fra ulike butikker til én rute, matchet på tittelen. Lagringer av ett spill kombineres alltid.",
     "none": "Ingen",
     "installed": "Installerte",
     "owned": "Eide",

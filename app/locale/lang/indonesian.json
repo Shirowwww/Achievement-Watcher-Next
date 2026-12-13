@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Gabungkan Duplikat",
-        "description": "Gabungkan game yang sama dari beberapa sumber menjadi satu kartu."
+        "description": "Menggabungkan game yang sama dari toko berbeda menjadi satu kartu, dicocokkan lewat judulnya. Data simpan satu game selalu digabungkan."
       },
       "timeMerge": {
         "name": "Tanggal yang dipertahankan untuk game yang digabung",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Melacak waktu bermain game yang terdeteksi secara otomatis.",
     "autoFixHint": "Menerapkan perbaikan GBE Fork atau Uplay R1/R2 yang sesuai pada game emulasi yang baru terdeteksi.",
     "hiddenHint": "Menampilkan nama dan deskripsi pencapaian tersembunyi sebelum Anda membukanya.",
-    "mergeHint": "Menggabungkan game yang sama dari beberapa sumber menjadi satu kartu.",
+    "mergeHint": "Menggabungkan game yang sama dari toko berbeda menjadi satu kartu, dicocokkan lewat judulnya. Data simpan satu game selalu digabungkan.",
     "none": "Tidak ada",
     "installed": "Terpasang",
     "owned": "Dimiliki",

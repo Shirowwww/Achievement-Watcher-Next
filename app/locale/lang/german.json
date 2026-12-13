@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Duplikate zusammenführen",
-        "description": "Dasselbe Spiel aus mehreren Quellen zu einer einzigen Kachel zusammenführen."
+        "description": "Fasst dasselbe Spiel aus verschiedenen Stores anhand seines Titels in einer Kachel zusammen. Spielstände eines Spiels werden immer zusammengeführt."
       },
       "timeMerge": {
         "name": "Beibehaltenes Datum bei zusammengeführten Spielen",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Verfolgt automatisch die Spielzeit für erkannte Spiele.",
     "autoFixHint": "Wendet die passende GBE-Fork- oder Uplay-R1/R2-Reparatur auf neu erkannte emulierte Spiele an.",
     "hiddenHint": "Zeigt versteckte Erfolgsnamen und Beschreibungen an, bevor du sie freischaltest.",
-    "mergeHint": "Kombiniert dasselbe Spiel aus mehreren Quellen in einer einzigen Kachel.",
+    "mergeHint": "Fasst dasselbe Spiel aus verschiedenen Stores anhand seines Titels in einer Kachel zusammen. Spielstände eines Spiels werden immer zusammengeführt.",
     "none": "Keine",
     "installed": "Installiert",
     "owned": "Im Besitz",

@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Slå ihop dubbletter",
-        "description": "Slå ihop samma spel från flera källor till en enda ruta."
+        "description": "Slår ihop samma spel från olika butiker till en ruta, matchat på titeln. Sparfiler för ett spel kombineras alltid."
       },
       "timeMerge": {
         "name": "Datum som behålls för sammanslagna spel",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Räknar automatiskt speltiden för upptäckta spel.",
     "autoFixHint": "Tillämpar den passande reparationen för GBE Fork eller Uplay R1/R2 på nyupptäckta emulerade spel.",
     "hiddenHint": "Visar namn och beskrivningar för dolda prestationer innan du låser upp dem.",
-    "mergeHint": "Slår ihop samma spel från flera källor till en enda ruta.",
+    "mergeHint": "Slår ihop samma spel från olika butiker till en ruta, matchat på titeln. Sparfiler för ett spel kombineras alltid.",
     "none": "Inga",
     "installed": "Installerade",
     "owned": "Ägda",

@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Scal duplikaty",
-        "description": "Scala tę samą grę znalezioną w wielu źródłach w jeden kafelek."
+        "description": "Łączy tę samą grę z różnych sklepów w jeden kafelek, dopasowany po tytule. Zapisy jednej gry są zawsze łączone."
       },
       "timeMerge": {
         "name": "Data zachowywana dla scalonych gier",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Automatycznie śledzi czas odtwarzania wykrytych gier.",
     "autoFixHint": "Stosuje odpowiednią naprawę GBE Fork lub Uplay R1/R2 do nowo wykrytych gier emulowanych.",
     "hiddenHint": "Ujawnia ukryte nazwy i opisy osiągnięć, zanim je odblokujesz.",
-    "mergeHint": "Łączy tę samą grę z kilku źródeł w jednym kafelku.",
+    "mergeHint": "Łączy tę samą grę z różnych sklepów w jeden kafelek, dopasowany po tytule. Zapisy jednej gry są zawsze łączone.",
     "none": "Żadne",
     "installed": "Zainstalowany",
     "owned": "Posiadany",

@@ -175,6 +175,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Turning off Merge Duplicates no longer hides unlocks.** A game saved in several places showed
+  only the first save's achievements when the setting was off. Every save of a game is now always
+  read; the setting only decides whether the same game from two stores shares one tile.
 - **inFAMOUS 2's PC port shows up with its trophies (#280).** Ports that save their unlocks in
   gamedata/trophies and also write an RPCS3-style copy of the trophy set (with a TROPUSR.DAT) next
   to it were not listed at all. Add the port's folder (or its game folder): the 52 trophies appear

@@ -172,7 +172,7 @@
       },
       "mergeDuplicates": {
         "name": "Fusionner les doublons",
-        "description": "Regroupe un même jeu trouvé dans plusieurs sources en une seule vignette."
+        "description": "Regroupe en une seule vignette un même jeu venu de boutiques différentes, reconnu par son titre. Les sauvegardes d'un même jeu sont toujours réunies."
       },
       "timeMerge": {
         "name": "Date gardée pour les doublons",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Suit automatiquement le temps de jeu pour les jeux détectés.",
     "autoFixHint": "Applique la réparation GBE Fork ou Uplay R1/R2 adaptée aux nouveaux jeux émulés détectés.",
     "hiddenHint": "Révèle les noms et descriptions cachés des succès avant de les débloquer.",
-    "mergeHint": "Combine le même jeu trouvé dans plusieurs sources en une seule tuile.",
+    "mergeHint": "Regroupe en une seule vignette un même jeu venu de boutiques différentes, reconnu par son titre. Les sauvegardes d'un même jeu sont toujours réunies.",
     "none": "Aucun",
     "installed": "Installé",
     "owned": "Possédé",

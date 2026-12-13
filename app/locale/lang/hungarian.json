@@ -196,7 +196,7 @@
       },
       "mergeDuplicates": {
         "name": "Duplikátumok egyesítése",
-        "description": "A több forrásban megtalált azonos játék egyesítése egyetlen csempévé."
+        "description": "Egyetlen csempére vonja össze ugyanazt a játékot a különböző boltokból, a címe alapján. Egy játék mentései mindig egyesítve vannak."
       },
       "timeMerge": {
         "name": "Egyesített játékoknál megtartott dátum",
@@ -2078,7 +2078,7 @@
     "playtimeHint": "Automatikusan követi az észlelt játékok lejátszási idejét.",
     "autoFixHint": "Alkalmazza a megfelelő GBE Fork vagy Uplay R1/R2 javítást az újonnan észlelt emulált játékokra.",
     "hiddenHint": "Felfedi a rejtett jutalmak neveit és leírásait, mielőtt feloldaná őket.",
-    "mergeHint": "Ugyanazt a játékot, amely több forrásból is megtalálható, egyetlen lapkává egyesíti.",
+    "mergeHint": "Egyetlen csempére vonja össze ugyanazt a játékot a különböző boltokból, a címe alapján. Egy játék mentései mindig egyesítve vannak.",
     "none": "Egyik sem",
     "installed": "Telepítve",
     "owned": "Tulajdonolt",

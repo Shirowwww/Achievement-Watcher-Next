@@ -61,7 +61,7 @@ test('each parent switch dims its dependents', () => {
   };
   const off = (key, value) => deps.inactiveControls({ ...live, [key]: value });
 
-  assert.ok(off('option_mergeDuplicate', 'false').has('option_timeMergeRecentFirst'));
+  assert.ok(!off('option_mergeDuplicate', 'false').has('option_timeMergeRecentFirst'), 'saves of one game always merge, so the time rule always applies');
   assert.ok(off('option_notifyOnProgress', 'false').has('option_progressStep'));
   assert.ok(off('option_souvenirScreenshot', 'false').has('option_souvenirHdr'));
   assert.ok(off('option_controllerEnabled', 'false').has('option_controllerToggle1'));
