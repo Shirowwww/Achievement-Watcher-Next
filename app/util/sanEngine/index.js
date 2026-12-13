@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const engine = require('./engine.js');
+const sanRuntime = require('./runtime.js');
 const sanTheme = require('../sanTheme.js');
 const { escapeHtml } = require('../escapeHtml.js');
 const { PRESET_PACKAGE_FILE, canvasCss, canvasMarkup } = require('../customPreset.js');
@@ -17,7 +18,7 @@ const { normalizeOptions, normalizeCanvas, canvasFiles, canvasFonts } = require(
 
 // Raised whenever a change here, in engine.js, host.js, base.css or a layout must reach presets
 // that are already installed.
-const ENGINE_VERSION = 10;
+const ENGINE_VERSION = 11;
 
 const THEME_BLOCK_ID = 'aw-san-theme';
 const ENGINE_META = 'aw-san-engine';
@@ -28,7 +29,9 @@ const CANVAS_BLOCK_ID = 'aw-san-canvas';
 // The designer's live page: its own stylesheet for the items it draws over the card.
 const PREVIEW_STYLE_ID = 'aw-preview-css';
 // What the live page loads from the app, in this order: the stand-in for the popup's bridge first.
-const PREVIEW_SCRIPTS = ['preview.js', 'engine.js', 'host.js'];
+const PREVIEW_SCRIPTS = ['preview.js', 'engine.js', 'runtimeView.js', 'host.js'];
+// What a preset page runs, inlined in this order.
+const PAGE_SCRIPTS = ['engine.js', 'runtimeView.js', 'host.js'];
 
 function read(relative) {
   return fs.readFileSync(path.join(__dirname, relative), 'utf8');
@@ -65,16 +68,34 @@ const GLOW_ROOM = 25;
 
 function windowSize(theme) {
   const states = customisationsOf(theme);
+  const runtime = theme && theme.sanRuntime;
   let width = 0;
   let height = 0;
   for (const customisation of states.length ? states : [{}]) {
-    const layout = engine.LAYOUTS[engine.layoutOf(customisation.preset)];
+    const id = engine.layoutOf(customisation.preset);
+    // A custom runtime gives its card its own size, and room to paint around it (laurels, glow).
+    const own = runtime && runtime.preset === id ? runtime : null;
+    const layout = (own && own.dimensions) || engine.LAYOUTS[id];
     const scale = engine.scaleOf(customisation);
-    const room = customisation.glow ? 2 * GLOW_ROOM : 0;
+    const room = 2 * Math.max(customisation.glow ? GLOW_ROOM : 0, own ? Number(own.paintPadding) || 0 : 0);
     width = Math.max(width, Math.ceil((layout.width + room) * scale));
     height = Math.max(height, Math.ceil((layout.height + room) * scale));
   }
   return { width, height };
+}
+
+// The runtime stylesheet a preset folder holds for its theme, checked and adapted, or ''.
+function runtimeCssOf(dir, theme) {
+  const runtime = theme && theme.sanRuntime;
+  const match = runtime && /^assets\/([^/\\]+\.css)$/i.exec(String(runtime.styles || ''));
+  if (!match) return '';
+  try {
+    const file = path.join(dir, 'assets', match[1]);
+    if (fs.statSync(file).size > sanRuntime.LIMITS.stylesBytes) return '';
+    return sanRuntime.runtimeCss(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return '';
+  }
 }
 
 // JSON that can sit inside a <script> element without ever closing it (the block is parsed, never
@@ -104,12 +125,24 @@ function fontsUsedBy(css) {
   `preview` ({ base, scripts }) builds the designer's live page instead: a <base> at the preset's
   folder, the scripts loaded from the app, and an empty stylesheet the designer fills.
 */
-function buildPresetFiles(theme, { name = '', preview = null } = {}) {
+function buildPresetFiles(rawTheme, { name = '', preview = null, runtimeCss = '' } = {}) {
+  // A runtime whose stylesheet is not there or was refused is dropped: the stock card draws.
+  const runtime = rawTheme && rawTheme.sanRuntime && runtimeCss ? rawTheme.sanRuntime : null;
+  let theme = rawTheme;
+  if (rawTheme && rawTheme.sanRuntime && !runtime) {
+    const { sanRuntime: _dropped, ...rest } = rawTheme;
+    theme = rest;
+  }
   const layouts = layoutsOf(theme);
   const size = windowSize(theme);
   const base = read('base.css');
   const layoutCss = {};
-  for (const id of layouts) layoutCss[id] = readOptional(`layouts/${id}.css`);
+  for (const id of layouts) {
+    layoutCss[id] =
+      runtime && runtime.preset === id
+        ? `/* The "${id}" card as the theme's own SAN custom runtime restyles it, see app/util/sanEngine/runtime.js. */\n${runtimeCss.trim()}\n`
+        : readOptional(`layouts/${id}.css`);
+  }
   const faces = fontsUsedBy([base, ...Object.values(layoutCss)].join('\n'));
   const longest = Math.max(...customisationsOf(theme).map((customisation) => Number(customisation.displaytime) || 0), 10);
 
@@ -123,7 +156,7 @@ function buildPresetFiles(theme, { name = '', preview = null } = {}) {
 
   const scripts = preview
     ? preview.scripts.map((src) => `<script src="${escapeHtml(src)}"></script>`)
-    : [`<script>\n${read('engine.js').trim()}\n</script>`, `<script>\n${read('host.js').trim()}\n</script>`];
+    : PAGE_SCRIPTS.map((file) => `<script>\n${read(file).trim()}\n</script>`);
   const html = [
     '<!DOCTYPE html>',
     '<html lang="en"><head>',
@@ -182,7 +215,7 @@ function engineVersionOf(html) {
   pictures, fonts and the JSON block are the data; everything written here can be regenerated.
 */
 function writePresetFiles(dir, theme, { name = '' } = {}) {
-  const built = buildPresetFiles(theme, { name });
+  const built = buildPresetFiles(theme, { name, runtimeCss: runtimeCssOf(dir, theme) });
   for (const file of fs.readdirSync(dir)) {
     if (/^layout-[a-z0-9]+\.css$/.test(file) && !Object.prototype.hasOwnProperty.call(built.files, file)) fs.rmSync(path.join(dir, file), { force: true });
   }
@@ -242,6 +275,8 @@ function cleanEmbeddedTheme(dir, theme) {
   };
   const canvas = canvasOf(theme);
   if (canvas) cleaned.awCanvas = canvas;
+  const runtime = sanRuntime.cleanRuntime(theme.sanRuntime, (file) => fs.existsSync(path.join(dir, 'assets', file)));
+  if (runtime) cleaned.sanRuntime = runtime;
   return withAwSettings(cleaned, theme, clean);
 }
 
@@ -451,7 +486,7 @@ function previewPage(dir) {
   const clean = cleanEmbeddedTheme(dir, theme);
   const scripts = PREVIEW_SCRIPTS.map((file) => pathToFileURL(path.join(__dirname, file)).href);
   const base = pathToFileURL(dir).href.replace(/\/?$/, '/');
-  const built = buildPresetFiles(clean, { name: path.basename(dir), preview: { base, scripts } });
+  const built = buildPresetFiles(clean, { name: path.basename(dir), preview: { base, scripts }, runtimeCss: runtimeCssOf(dir, clean) });
   return { html: built.files['index.html'], width: built.size.width, height: built.size.height, theme: clean };
 }
 

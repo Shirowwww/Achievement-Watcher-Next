@@ -616,3 +616,10 @@ body {
     overflow: clip;
     overflow-clip-margin: 25px;
 }
+
+/* A custom runtime holds the card still while its fonts load (runtimeView.js). */
+body[data-san-preparing] *,
+body[data-san-preparing] *::before,
+body[data-san-preparing] *::after {
+    animation-play-state: paused !important;
+}

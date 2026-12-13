@@ -364,13 +364,15 @@
     return { slots: slots, alldetails: all };
   }
 
-  // The " (12.3%)" SAN appends to a line, or '' when its setting says not to.
+  // The " (12.3%)" SAN appends to a line, or '' when its setting says not to. `dash` is the Xbox
+  // Series X runtime's " - 12.3%" for a rare unlock.
   function percentSuffix(customisation, ctx) {
     if ((customisation && customisation.percentbadge) || !knownRate(ctx.percent)) return '';
     const show = ctx.showpercent || 'rareonly';
     const type = ctx.type;
     const shown = ((type === 'main' || type === 'semi') && show === 'all') || (type === 'rare' && show !== 'off');
-    return shown ? '(' + percentValue(ctx.percent) + '%)' : '';
+    if (!shown) return '';
+    return ctx.dash && type === 'rare' ? '- ' + percentValue(ctx.percent) + '%' : '(' + percentValue(ctx.percent) + '%)';
   }
 
   // ---- the page ----------------------------------------------------------------------------------
@@ -473,7 +475,7 @@
     const placed = slotContents(c, {
       lines: lines,
       hidden: info.hidden,
-      percentText: percentSuffix(c, { type: type, percent: info.percent, showpercent: opts.showpercent }),
+      percentText: percentSuffix(c, { type: type, percent: info.percent, showpercent: opts.showpercent, dash: opts.percentDash === true }),
     });
     body.toggleAttribute('alldetails', placed.alldetails);
     for (const slot of TEXT_SLOTS) {

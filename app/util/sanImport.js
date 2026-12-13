@@ -11,6 +11,7 @@ const path = require('path');
 const AdmZip = require('adm-zip');
 const sanTheme = require('./sanTheme.js');
 const sanEngine = require('./sanEngine/index.js');
+const sanRuntime = require('./sanEngine/runtime.js');
 const engine = require('./sanEngine/engine.js');
 const { sanitizePresetName, PRESET_PACKAGE_FILE } = require('./customPreset.js');
 const { fontKind } = require('./presetSchema.js');
@@ -107,6 +108,7 @@ function readThemeZip(file) {
   const files = new Map();
   const folders = new Map();
   const rejected = [];
+  const runtimeFiles = new Map();
   let manifestEntry = null;
   let total = 0;
 
@@ -126,6 +128,11 @@ function readThemeZip(file) {
     }
     const clean = safePackagePath(raw);
     if (!clean || clean !== raw) return fail('unsafe-path', { path: raw });
+    if (sanRuntime.isRuntimeEntry(clean)) {
+      // Kept aside for the custom runtime, which checks each file itself before anything is written.
+      runtimeFiles.set(clean, { name: clean.slice(clean.lastIndexOf('/') + 1), size: entry.header.size, read: () => entry.getData() });
+      continue;
+    }
     const parts = clean.split('/');
     const name = parts[parts.length - 1];
     if (parts[0] !== SAN_ASSETS_DIR || parts.length > 3 || !isCarriedFile(name)) {
@@ -146,7 +153,7 @@ function readThemeZip(file) {
   if (!manifestEntry) return fail('missing-theme-manifest');
   const parsed = parseUserTheme(manifestEntry.getData().toString('utf8'));
   if (!parsed.ok) return parsed;
-  return { ok: true, theme: parsed.theme, files, folders, rejected, source: 'package' };
+  return { ok: true, theme: parsed.theme, files, folders, rejected, runtimeFiles, source: 'package' };
 }
 
 // The usertheme.json inside a theme SAN already unpacked: read strictly below the folder picked.
@@ -477,6 +484,50 @@ function presetNameFor(label) {
 }
 
 /*
+  The files of a theme's custom runtime (sanEngine/runtime.js inspect()) as preset assets, and the
+  block the theme keeps for them; null when there is none to install. Anything that is not ready is
+  reported with the codes the import summary already shows, and the stock card draws instead.
+*/
+function runtimeToInstall(inspected, written, report) {
+  if (!inspected || inspected.status === 'standard') return null;
+  report.runtime = { status: inspected.status, error: inspected.error || '' };
+  const refuse = (code) => {
+    report.assets.push({ name: sanRuntime.MANIFEST, code });
+    return null;
+  };
+  if (inspected.status === 'missing') return refuse('asset-missing');
+  if (inspected.status !== 'ready') return inspected.status === 'invalid' ? refuse('asset-rejected') : null;
+  const runtime = inspected.runtime;
+  const taken = new Set(written.map((file) => file.name.toLowerCase()));
+  const files = [];
+  const add = (key, record) => {
+    const fileName = `san-runtime-${key}${path.extname(record.name).toLowerCase()}`;
+    const data = record.read();
+    if (taken.has(fileName.toLowerCase()) || data.length > sanRuntime.LIMITS.assetBytes) return '';
+    if (sanTheme.extensionOf(fileName) === '.svg' && !sanTheme.isSafeSvg(data)) return '';
+    files.push({ name: fileName, data });
+    return `${PRESET_ASSETS_DIR}/${fileName}`;
+  };
+  const styles = add('styles', runtime.styles);
+  if (!styles) {
+    report.runtime = { status: 'invalid', error: 'stylesheet refused' };
+    return refuse('asset-rejected');
+  }
+  const assets = {};
+  for (const [key, record] of Object.entries(runtime.assets)) {
+    const value = add(key, record);
+    if (!value) {
+      report.runtime = { status: 'invalid', error: 'asset refused' };
+      return refuse('asset-rejected');
+    }
+    assets[key] = value;
+  }
+  report.runtime.adapter = runtime.adapter;
+  const block = { preset: runtime.preset, adapter: runtime.adapter, styles, assets, dimensions: runtime.dimensions, paintPadding: runtime.paintPadding };
+  return { files, block };
+}
+
+/*
   Installs one preset from up to four SAN themes (`themes`: type -> raw customisation). Missing
   types fall back to `main` at render time, as SAN's "sync theme" does. Mirrors installPackage():
   staging folder, one rename, `duplicate` decides what an existing name means.
@@ -489,6 +540,7 @@ function installPreset({
   lookupFile,
   lookupFolder,
   rejected = [],
+  runtime = null,
   presetsDir,
   soundsDir,
   appVersion = '',
@@ -544,6 +596,7 @@ function installPreset({
   if (!cleanTypes.main) return fail('invalid-theme');
   for (const entry of collector.rejected) report.assets.push(entry);
   report.layouts = sanEngine.layoutsOf({ types: cleanTypes });
+  const runtimeFiles = runtimeToInstall(runtime, collector.written, report);
 
   const staging = fs.mkdtempSync(path.join(presetsDir, '.awsan-'));
   const stagedPreset = path.join(staging, 'preset');
@@ -559,6 +612,7 @@ function installPreset({
       fs.writeFileSync(target, file.data);
       report.assets.push({ name: file.name, kind: 'file', code: 'installed' });
     }
+    for (const file of runtimeFiles ? runtimeFiles.files : []) fs.writeFileSync(path.join(stagedPreset, PRESET_ASSETS_DIR, file.name), file.data);
 
     const sounds = {};
     for (const type of Object.keys(cleanTypes)) {
@@ -573,6 +627,7 @@ function installPreset({
       showpercent: settings.showpercent,
       notify1line: settings.notify1line === true,
       types: cleanTypes,
+      ...(runtimeFiles ? { sanRuntime: runtimeFiles.block } : {}),
     };
     sanEngine.writePresetFiles(stagedPreset, theme, { name });
 
@@ -647,6 +702,13 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
     return read.files.get(base.toLowerCase()) || (sanImagesDir && base ? diskRecord(path.join(sanImagesDir, base)) : null);
   };
   const lookupFolder = (value) => read.folders.get(sanTheme.baseName(value).toLowerCase()) || [];
+  const runtimeFiles = read.runtimeFiles || new Map();
+  const runtime = sanRuntime.inspect({
+    theme,
+    manifest: runtimeFiles.get(sanRuntime.MANIFEST) || null,
+    files: runtimeFiles,
+    lookupFile: (value) => read.files.get(sanTheme.baseName(value).toLowerCase()) || null,
+  });
   const out = installPreset({
     name: themeLabel(theme),
     themes: { main: theme.customisation },
@@ -655,6 +717,7 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
     lookupFile,
     lookupFolder,
     rejected: read.rejected,
+    runtime,
     presetsDir,
     soundsDir,
     appVersion,

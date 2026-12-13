@@ -162,11 +162,14 @@
     var tier = engine.pictureTier(Object.assign({ thresholds: theme.thresholds, fixed: theme.tierPictures }, unlock));
     var layout = engine.layoutOf(customisation.preset);
     var template = document.getElementById('aw-san-layout-' + layout);
+    // A runtime the theme brought restyles its own base card only.
+    var runtime = theme.sanRuntime && theme.sanRuntime.preset === layout ? theme.sanRuntime : null;
     var strings = data.fallback || {};
     return layoutCss(layout).then(function () {
       // A newer card was asked for while this layout loaded: that one is drawn instead.
       if (shown !== shownCount) return;
       useLayoutCss(layout);
+      if (window.AWSanRuntime) window.AWSanRuntime.reset();
       reset();
       var result = engine.render({
         layoutHtml: template ? template.innerHTML : '',
@@ -198,17 +201,26 @@
         },
         url: assetUrl,
         lockIcon: LOCK_ICON,
+        percentDash: Boolean(runtime && runtime.adapter === 'xbox-series-x-v1'),
         onEnd: closeThis,
       });
       drawCanvas(data);
-      // The designer's live page stops the card here, before it is painted.
-      if (window.api && window.api.notificationDrawn) window.api.notificationDrawn();
-      // The page closes itself after the card has played; this is only the net under it.
-      clearTimeout(closeTimer);
-      closeTimer = setTimeout(closeThis, (Number(customisation.displaytime) || 10) * 1000 + 4000);
-      return engine.whenImagesSettle(result.images, 3000).then(function () {
-        if (window.api && window.api.notificationRenderReady) window.api.notificationRenderReady();
+      if (!runtime || !window.AWSanRuntime) return drawn(result, customisation, closeThis);
+      var pos = CORNERS[data.position] || customisation.pos || '';
+      return window.AWSanRuntime.apply(runtime, { type: type, platinum: type === 'plat', pos: pos, url: assetUrl }).then(function () {
+        if (shown === shownCount) return drawn(result, customisation, closeThis);
       });
+    });
+  }
+
+  // The card is in the page: the designer may stop it here, the popup waits for its pictures.
+  function drawn(result, customisation, closeThis) {
+    if (window.api && window.api.notificationDrawn) window.api.notificationDrawn();
+    // The page closes itself after the card has played; this is only the net under it.
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(closeThis, (Number(customisation.displaytime) || 10) * 1000 + 4000);
+    return engine.whenImagesSettle(result.images, 3000).then(function () {
+      if (window.api && window.api.notificationRenderReady) window.api.notificationRenderReady();
     });
   }
 

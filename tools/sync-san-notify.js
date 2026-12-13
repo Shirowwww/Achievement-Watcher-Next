@@ -8,16 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// SAN's window is the card plus 25px of glow room on each side, and its viewport units measure that
-// window; base.css defines --sanvw and --sanvh as one hundredth of it.
-const CARD_UNITS = {
-  vw: 'var(--sanvw)',
-  vh: 'var(--sanvh)',
-  vmax: 'max(var(--sanvw), var(--sanvh))',
-  vmin: 'min(var(--sanvw), var(--sanvh))',
-};
-const toCardUnits = (css) =>
-  css.replace(/(-?\d*\.?\d+)(vmax|vmin|vw|vh)\b/g, (m, value, unit) => `calc(${value} * ${CARD_UNITS[unit]})`);
+const { toCardUnits, withoutFontFaces } = require('../app/util/sanEngine/cardCss.js');
 
 if (require.main !== module) {
   module.exports = { toCardUnits };
@@ -45,9 +36,6 @@ const asciiOnly = (name, text) => {
   if (bad) throw new Error(`${name}: non-ASCII character U+${bad[0].charCodeAt(0).toString(16)}`);
   return text;
 };
-
-// AW Next ships these faces in fonts.css (WOFF2), so the per-card @font-face rules go.
-const withoutFontFaces = (css) => css.replace(/@font-face\s*\{[^}]*\}\s*/g, '');
 
 for (const id of LAYOUT_IDS) {
   const html = read(notify, 'presets', id, 'index.html').replace(/\s+src="\.\.\/img\/achicon\.png"/g, '');

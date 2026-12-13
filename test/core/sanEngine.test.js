@@ -342,7 +342,7 @@ test('the designer previews a preset with a page rebuilt from its theme, loading
   assert.doesNotMatch(page.html, /window\.evil/);
   assert.match(page.html, new RegExp(`<base href="${require('node:url').pathToFileURL(dir).href}/" />`), 'the stylesheets and pictures are the folder\'s own');
   const scripts = [...page.html.matchAll(/<script src="([^"]+)"/gi)].map((match) => path.basename(new URL(match[1]).pathname));
-  assert.deepEqual(scripts, ['preview.js', 'engine.js', 'host.js'], 'the stand-in for the popup bridge comes first');
+  assert.deepEqual(scripts, ['preview.js', 'engine.js', 'runtimeView.js', 'host.js'],'the stand-in for the popup bridge comes first');
   assert.doesNotMatch(page.html, /AWSanEngine = factory/, 'the engine is loaded, not inlined');
   // The designer draws the items itself, in a stylesheet of its own.
   assert.match(page.html, /<style id="aw-preview-css"><\/style>/);
@@ -358,9 +358,9 @@ test('the theme block cannot close its own script element, whatever a label says
   const theme = sampleTheme({ main: { preset: 'default', customtextdesc: '</script><script>alert(1)</script>' } });
   theme.label = '</title><script>alert(2)</script>';
   const html = sanEngine.buildPresetFiles(theme, { name: 'x' }).files['index.html'];
-  assert.equal((html.match(/<\/script/gi) || []).length, 3, 'the JSON block, the engine and the host, nothing else');
-  // The engine and host are inlined as they are, so they must not hold anything that ends a script.
-  for (const file of ['engine.js', 'host.js']) assert.doesNotMatch(fs.readFileSync(path.join(engineDir, file), 'utf8'), /<\/script|<!--/i, file);
+  assert.equal((html.match(/<\/script/gi) || []).length, 4, 'the JSON block, the engine, the runtime view and the host, nothing else');
+  // The page scripts are inlined as they are, so they must not hold anything that ends a script.
+  for (const file of ['engine.js', 'runtimeView.js', 'host.js']) assert.doesNotMatch(fs.readFileSync(path.join(engineDir, file), 'utf8'), /<\/script|<!--/i, file);
   assert.deepEqual(sanEngine.readEmbeddedTheme(html), theme);
   assert.equal(sanEngine.readEmbeddedTheme('<html></html>'), null);
   assert.equal(sanEngine.readEmbeddedTheme('<script type="application/json" id="aw-san-theme">{"no":"types"}</script>'), null);

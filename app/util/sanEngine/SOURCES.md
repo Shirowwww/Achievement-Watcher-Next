@@ -33,6 +33,26 @@ page, so it looks the same as in SAN. Its author allowed AW Next to reuse SAN's 
   window fits the largest card at its scale. Checked side by side against SAN 1.9.47's own page, every
   card at 100% and 150%: the same within text antialiasing.
 
+## Custom runtimes
+
+A `.san` may carry a `san-runtime.json` and its files in `customfiles/`: a stylesheet that replaces
+its base card's, and the laurels of the Xbox Series X adapter. This support is ported from
+PSerban93/Achievements (MIT), commit `78956b6`: `runtime.js` from `utils/san-custom-runtime.js`,
+`runtimeView.js` from `utils/san-custom-runtime-view.js`, and `compat/xbox-series-x/` (the patched
+Xbox One stylesheet and the two laurel GIFs, first line rewritten, LF endings) from
+`assets/san-runtime/notify/compat/xbox-series-x/`. The bundled adapter is used for the original
+Xbox Series X theme, recognised by the SHA-256 of its logo, or a theme marked
+`achievementsCompatibility`. On the way in:
+
+- The manifest, its paths and numbers are checked as upstream does; a stylesheet must also hold no
+  import, escape or URL other than a fragment, a data URI or one of SAN's own pictures, which are
+  inlined as for the bundled cards. A refused runtime leaves the stock card.
+- The files are copied into the preset's `assets/`, and the theme block keeps a `sanRuntime` entry;
+  the stylesheet gets the same `@font-face` removal and card units as the bundled cards
+  (`cardCss.js`) when the preset is built.
+- The window holds the runtime's card size plus its paint room on each side; the plate is held still
+  (`data-san-preparing`) until the fonts are in, then fitted to its text and kept to its screen edge.
+
 `node tools/sync-san-notify.js <SteamAchievementNotifier checkout>` makes the copy again, for a newer
 SAN; `engine.js` and `host.js` are then checked against its `src/notify/base.ts` by hand, and
 `ENGINE_VERSION` in `index.js` is raised so installed presets are rebuilt.
