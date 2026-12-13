@@ -20562,7 +20562,7 @@ html:not([data-platform='linux']) [data-linux-only] {
   opacity: 0.45;
   cursor: default;
 }
-#settings .auto-backup-row[hidden] {
+#settings .arrow-list li.auto-backup-row[hidden] {
   display: none;
 }
 

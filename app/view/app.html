@@ -1279,7 +1279,7 @@
                     <div id="profile-backup-result" class="diag-line"></div>
                   </li>
                   <!-- Automatic backups: saved through IPC as they change (ui/profileBackup.js), not by the footer Save. -->
-                  <li class="auto-backup-row">
+                  <li class="auto-backup-row hasHelper">
                     <div class="left"><i class="fas fa-calendar-alt"></i> <span id="auto-backup-frequency-label">Automatic backups</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -1292,7 +1292,7 @@
                       <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
                     </div>
                   </li>
-                  <li class="auto-backup-row" data-auto-backup="weekly" hidden>
+                  <li class="auto-backup-row hasHelper" data-auto-backup="weekly" hidden>
                     <div class="left"><i class="fas fa-calendar-day"></i> <span id="auto-backup-weekday-label">Day</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
@@ -1300,11 +1300,11 @@
                       <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
                     </div>
                   </li>
-                  <li class="auto-backup-row" data-auto-backup="interval" hidden>
+                  <li class="auto-backup-row hasHelper" data-auto-backup="interval" hidden>
                     <div class="left"><i class="fas fa-redo"></i> <label for="auto-backup-hours" id="auto-backup-hours-label">Every (hours)</label></div>
                     <div class="right input-right"><input type="number" id="auto-backup-hours" min="1" max="168" step="1" inputmode="numeric" /></div>
                   </li>
-                  <li class="auto-backup-row" data-auto-backup="on" hidden>
+                  <li class="auto-backup-row hasHelper" data-auto-backup="on" hidden>
                     <div class="left"><i class="far fa-clock"></i> <label for="auto-backup-time" id="auto-backup-time-label">Time</label></div>
                     <div class="right input-right"><input type="time" id="auto-backup-time" /></div>
                   </li>
@@ -1315,11 +1315,11 @@
                     </div>
                     <div class="help auto-backup-folder-path" id="auto-backup-folder-path"></div>
                   </li>
-                  <li class="auto-backup-row" data-auto-backup="on" hidden>
+                  <li class="auto-backup-row hasHelper" data-auto-backup="on" hidden>
                     <div class="left"><i class="fas fa-layer-group"></i> <label for="auto-backup-keep" id="auto-backup-keep-label">Backups kept</label></div>
                     <div class="right input-right"><input type="number" id="auto-backup-keep" min="1" max="365" step="1" inputmode="numeric" /></div>
                   </li>
-                  <li class="auto-backup-row" data-auto-backup="on" hidden>
+                  <li class="auto-backup-row hasHelper" data-auto-backup="on" hidden>
                     <div class="left"><i class="fas fa-gamepad"></i> <span id="auto-backup-postpone-label">Wait while a game runs</span></div>
                     <div class="right">
                       <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
