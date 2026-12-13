@@ -1,0 +1,74 @@
+/*
+  Notices from AW's bridge, checked before Steam is asked to show them. Pure: no Decky import, so
+  the app's test suite loads this file as it is.
+*/
+
+export const STALE_MS = 15000;
+export const MAX_SEEN = 512;
+const IMAGE = /^(?:data:image\/(?:png|jpeg|gif|webp);base64,|https:\/\/)/;
+
+export type NoticeKind = "achievement" | "progress" | "playtime" | "platinum";
+
+export interface Notice {
+  id: string;
+  kind: NoticeKind;
+  title: string;
+  body: string;
+  game: string;
+  icon: string;
+  progress: { percent: number; label: string } | null;
+  rarity: number | null;
+  platinum: boolean;
+  steamSound: boolean;
+  duration: number;
+  eventAt: number;
+}
+
+export interface ToastContent {
+  title: string;
+  lines: string[];
+  meta: string;
+  icon: string | null;
+  progress: number | null;
+  platinum: boolean;
+  playSound: boolean;
+  duration: number;
+}
+
+// Ids already shown, oldest first; one Steam toast per notice even if the backend sends it twice.
+export function createSeen(): Map<string, number> {
+  return new Map<string, number>();
+}
+
+export function acceptNotice(seen: Map<string, number>, raw: unknown, now: number): Notice | null {
+  if (!raw || typeof raw !== "object") return null;
+  const notice = raw as Notice;
+  if (typeof notice.id !== "string" || !notice.id || typeof notice.title !== "string") return null;
+  if (!Number.isFinite(notice.eventAt) || now - notice.eventAt > STALE_MS) return null;
+  if (seen.has(notice.id)) return null;
+  seen.set(notice.id, now);
+  while (seen.size > MAX_SEEN) seen.delete(seen.keys().next().value as string);
+  return notice;
+}
+
+function rarityText(rarity: number | null): string {
+  if (rarity === null || !Number.isFinite(rarity)) return "";
+  return `${rarity.toLocaleString(undefined, { maximumFractionDigits: rarity < 1 ? 2 : 1 })}%`;
+}
+
+export function toastContent(notice: Notice): ToastContent {
+  const lines = String(notice.body || "").split("\n").filter(Boolean);
+  if (notice.progress && notice.progress.label) lines.push(notice.progress.label);
+  const meta = [notice.game, rarityText(notice.rarity)].filter(Boolean).join(" · ");
+  const percent = notice.progress ? Number(notice.progress.percent) : NaN;
+  return {
+    title: notice.title,
+    lines,
+    meta: lines.includes(notice.game) ? rarityText(notice.rarity) : meta,
+    icon: typeof notice.icon === "string" && IMAGE.test(notice.icon) ? notice.icon : null,
+    progress: Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) : null,
+    platinum: notice.platinum === true,
+    playSound: notice.steamSound === true,
+    duration: Math.max(1000, Math.min(60000, Number(notice.duration) || 5000)),
+  };
+}

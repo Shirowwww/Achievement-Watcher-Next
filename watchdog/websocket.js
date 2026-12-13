@@ -128,6 +128,9 @@ module.exports = (option = {}) => {
     client.ip = req.connection.remoteAddress;
     client.decky = isDeckyRequest(req.url);
     debug.log(`[${client.id}](${client.ip}) client connected`);
+    if (client.decky) {
+      debug.warn(`[${client.id}] a Decky plugin connected over the websocket feed: deprecated, kept for one release - update the plugin to use the bridge`);
+    }
 
     //heartbeat
     client.isAlive = true;
@@ -162,7 +165,8 @@ module.exports = (option = {}) => {
   }, options.timeout);
 };
 
-// The Decky plugin (decky/) connects as ?client=decky and shows each notification as a Steam toast.
+// A Decky plugin before the bridge (watchdog/decky/) connects as ?client=decky and shows each
+// notification as a Steam toast.
 function isDeckyRequest(url) {
   return new URL(url || '/', 'http://localhost').searchParams.get('client') === 'decky';
 }
@@ -232,7 +236,11 @@ module.exports.noteForSteamBridge = (message) => {
   }
 };
 
-module.exports.broadcast = (message) => {
+// The Decky panel reads the same library as the Steam bridge, unlocks since the scan included.
+module.exports.steamBridge = () => bridge;
+
+// `skipDecky`: the plugin already got this one over its bridge, and an old copy must not show it twice.
+module.exports.broadcast = (message, { skipDecky = false } = {}) => {
   try {
     // Artwork that lives on this machine has to be allow-listed before the browser source can ask
     // for it; a card announced now may only be painted a moment later.
@@ -242,6 +250,7 @@ module.exports.broadcast = (message) => {
       let json = JSON.stringify(message);
 
       WebSocket.clients.forEach((client) => {
+        if (skipDecky && client.decky) return;
         try {
           debug.log(`WS[${client.id}] Sending notification`);
           client.send(json);

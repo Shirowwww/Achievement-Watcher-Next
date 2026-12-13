@@ -311,15 +311,35 @@ function createBridge({ userData, iconBase, auth = null } = {}) {
   const icons = createIconRegistry(iconBase);
   const live = new Map();
 
+  function library() {
+    const data = snapshot();
+    if (!data || !Array.isArray(data.games)) return null;
+    return { entries: describeGames(data, index(), exeList()), savedAt: Number(data.savedAt) || 0 };
+  }
+
   function answer(request) {
     const reply = { cmd: COMMAND, id: echoId(request && request.id), bridge: VERSION };
     const wanted = cleanRequest(request);
     if (!wanted) return { ...reply, found: false, error: 'nothing-to-match' };
-    const library = snapshot();
-    if (!library || !Array.isArray(library.games)) return { ...reply, found: false };
-    const entry = findGame(describeGames(library, index(), exeList()), wanted);
+    const known = library();
+    if (!known) return { ...reply, found: false };
+    const entry = findGame(known.entries, wanted);
     if (!entry) return { ...reply, found: false };
-    return { ...reply, found: true, game: publicGame(entry, live.get(entry.id), Number(library.savedAt) || 0, icons) };
+    return { ...reply, found: true, game: publicGame(entry, live.get(entry.id), known.savedAt, icons) };
+  }
+
+  // The Decky panel's reads, behind its authenticated bridge: every game, and one by id or by what Steam runs.
+  function games() {
+    const known = library();
+    return known ? known.entries.map((entry) => ({ id: entry.id, name: entry.game.displayName || entry.game.name || entry.id })) : [];
+  }
+
+  function game({ id = '', request = null } = {}, iconResolver = icons) {
+    const known = library();
+    if (!known) return null;
+    const wanted = id ? null : cleanRequest(request);
+    const entry = id ? known.entries.find((item) => item.id === String(id)) : wanted && findGame(known.entries, wanted);
+    return entry ? publicGame(entry, live.get(entry.id), known.savedAt, iconResolver) : null;
   }
 
   // Unlocks and progress the feed announced; Settings' test buttons (test: true) are rehearsals.
@@ -351,7 +371,7 @@ function createBridge({ userData, iconBase, auth = null } = {}) {
     return true;
   }
 
-  return { answer, noteNotification, handleHttp };
+  return { answer, games, game, noteNotification, handleHttp };
 }
 
 module.exports = { createBridge, COMMAND, VERSION };

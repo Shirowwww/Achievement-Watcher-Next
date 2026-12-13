@@ -39,6 +39,13 @@ jobs:
         working-directory: app
         run: npm run build:linux
 
+      # Not a release asset here: the check that the plugin's ZIP holds what Decky loads.
+      - name: Build and check the Decky plugin ZIP
+        working-directory: app
+        run: |
+          npm run build:decky
+          node build/build-decky.js --verify dist/aw-next-decky.zip
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-appimage
