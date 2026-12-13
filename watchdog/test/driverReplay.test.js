@@ -13,7 +13,8 @@ const { DriverReplay, trimArgs, nativeProbe, nativeTrim } = require('../notifica
 const clip = require('../notification/clip.js');
 
 function tempDir(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-driver-replay-'));
+  // The watcher hands back real paths: a runner's temp folder can be an 8.3 short name (RUNNER~1).
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'aw-driver-replay-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
