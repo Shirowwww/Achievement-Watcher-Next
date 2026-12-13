@@ -90,6 +90,27 @@ test('preset, position, sound and scale all expose a global fallback', () => {
   assert.match(panelSettings, /gameNotificationPreset\.normalizeSettings\(settings\)/);
 });
 
+test('the game panel has an on/off choice for its notifications, saved with the others', () => {
+  const shown = document.querySelector('#game-notification-shown');
+  assert.ok(shown, 'the panel carries the toggle');
+  assert.deepEqual(
+    shown.querySelectorAll('option').map((option) => option.getAttribute('value')),
+    ['on', 'off']
+  );
+  const panelSettings = functionBody(appSource, 'function gameNotificationSettingsFromPanel()');
+  assert.match(panelSettings, /muted: \$\('#game-notification-shown'\)\.val\(\) === 'off'/);
+  assert.match(panelSettings, /muted: settings\.muted \}/, 'muted is always named, so turning it back on is saved');
+  const apply = functionBody(appSource, 'function applyGameNotificationPanelSettings(value)');
+  assert.match(apply, /#game-notification-shown'\)\.val\(settings\.muted \? 'off' : 'on'\)/);
+  assert.match(apply, /showGameNotificationDetails\(!settings\.muted\)/, 'the other choices fold away while notifications are off');
+  const details = document.querySelector('#game-notification-details');
+  assert.ok(details && details.querySelector('#game-notification-preset') && details.querySelector('#game-notification-tests'), 'preset, placement, sound, scale and tests fold together');
+  assert.ok(!details.querySelector('#game-notification-shown'), 'the toggle itself stays visible');
+  const show = functionBody(appSource, 'function showGameNotificationDetails(shown)');
+  assert.match(show, /toggleClass\('is-muted', !shown\)/);
+  assert.match(show, /prop\('inert', !shown\)/, 'folded controls leave the tab order');
+});
+
 test('the per-game section exposes the same five notification tests', () => {
   const buttons = document.querySelectorAll('#game-notification-tests [data-notification-kind]');
   assert.deepEqual(
@@ -174,4 +195,22 @@ test('live unlocks resolve the per-game override from memory', () => {
   assert.match(initSource, /if \(out\.ok\) invalidateNotificationPresetFolders\(\)/, 'preset imports invalidate the folder index');
   assert.match(initSource, /gamePreset\.renamePreset\(from, to\)/, 'renames keep per-game choices attached');
   assert.match(initSource, /gamePreset\.removePreset\(safe\)/, 'deletions clear stale per-game choices');
+});
+
+test('Game settings carries a checkbox that turns this game notifications off through the main process store', () => {
+  const start = appSource.indexOf("t('game-notifications-toggle'");
+  assert.ok(start >= 0, 'the Game settings submenu names the entry from the locale');
+  const item = appSource.slice(appSource.lastIndexOf('gameSettingsMenu.append(', start), appSource.indexOf('\n          );', start));
+  assert.match(item, /type: 'checkbox'/);
+  assert.match(item, /checked: gameNotificationPreset\.notificationsEnabled\(appid\)/, 'checked means notifications on');
+  assert.match(item, /ipcRenderer\.invoke\('game-preset:notifications', \{ appid: String\(appid\), enabled: menuItem\.checked \}\)/);
+  assert.match(appSource, /gameNotificationPreset\.setUserDataPath\(getUserDataPath\(\)\);/, 'the renderer reads the same cfg/gamePreset.json');
+  assert.match(appSource, /gameNotificationPreset\.invalidate\(\);\s*\n\s*gameSettingsMenu\.append\(/, 'the menu reads the file fresh each time it opens');
+
+  // Both the tile right-click and the gear on the game page open the same menu.
+  assert.match(appSource, /settings: \(\) => box\.trigger\('contextmenu'\)/);
+
+  // The main process holds the in-memory copy the panel saves through, so it is the one that writes.
+  const handler = initSource.slice(initSource.indexOf("ipcMain.handle('game-preset:notifications'"));
+  assert.match(handler.slice(0, 300), /gamePreset\.setNotificationsEnabled\(request\.appid, request\.enabled !== false\)/);
 });

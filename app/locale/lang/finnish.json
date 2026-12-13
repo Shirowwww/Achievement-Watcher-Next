@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Saavutukset ja peliaika",
     "schema-language-menu": "Saavutusten kieli",
     "schema-language-global": "Sama kuin sovelluksessa ({language})",
+    "game-notifications-toggle": "Näytä ilmoitukset",
     "forget-game-menu": "Tyhjennä pelin tiedot…",
     "forget-game-confirm-title": "Tyhjennetäänkö pelin {game} tiedot?",
     "forget-game-confirm-message": "AW Next nollaa kaiken, mitä se säilyttää tästä pelistä. Seuraava tarkistus löytää sen uudelleen uutena pelinä.",

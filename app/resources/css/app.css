@@ -6658,12 +6658,46 @@ body.is-resizing #game-list {
   font-family: var(--font-body);
 }
 
+/* With the game's notifications off, the rest folds away: the grid row eases from its content to 0. */
+.game-notification-details {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--dur-slow) var(--ease-out),
+    opacity var(--dur-slow) var(--ease-out),
+    margin-top var(--dur-slow) var(--ease-out);
+}
+
+.game-notification-details-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: clip;
+  /* Room for the focus rings, which a plain clip would cut. */
+  overflow-clip-margin: 4px;
+}
+
+.game-notifications.is-muted .game-notification-details {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-notification-details {
+    transition: none;
+  }
+}
+
 .game-notification-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
+.game-notification-shown-field,
 .game-notification-preset-field {
   grid-column: 1 / -1;
 }

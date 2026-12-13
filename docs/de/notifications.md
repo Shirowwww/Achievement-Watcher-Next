@@ -133,6 +133,7 @@ Die Overlay-Liste hat eigene Tastenkürzel (siehe die [Overlay-Anleitung](overla
 - Was Sie nicht ändern, folgt der allgemeinen Einstellung.
 - Die Testschaltflächen dort zeigen dieses Spiel mit seinem Bild, ohne Ihren Fortschritt zu berühren.
 - Ein Rechtsklick auf ein Spiel und **Fortschrittsbenachrichtigungen stummschalten** bringt seine Fortschritts-Popups zum Schweigen und behält seine Freischaltungen.
+- Für ein Spiel, das eigene Erfolgs-Popups zeigt, klicken Sie es mit der rechten Maustaste an und entfernen den Haken bei **Spieleinstellungen > Benachrichtigungen anzeigen**. AW Next verfolgt es weiter, zeigt dafür aber kein Popup und keine Systembenachrichtigung mehr, auch nicht für die Spielzeit. Screenshots, Clips und die OBS-Browserquelle folgen seinen Freischaltungen weiterhin.
 
 ### Seltene Erfolge {#rare-achievements}
 

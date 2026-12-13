@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Teljesítmények és játékidő",
     "schema-language-menu": "Teljesítmények nyelve",
     "schema-language-global": "Ugyanaz, mint az alkalmazásé ({language})",
+    "game-notifications-toggle": "Értesítések megjelenítése",
     "forget-game-menu": "A játék adatainak törlése…",
     "forget-game-confirm-title": "{game} adatainak törlése?",
     "forget-game-confirm-message": "Az AW Next mindent alaphelyzetbe állít, amit erről a játékról tárol. A következő keresés új játékként találja meg újra.",

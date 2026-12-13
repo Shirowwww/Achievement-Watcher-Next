@@ -133,6 +133,7 @@ Apri il pannello strumenti di un gioco e scegli **Notifiche** per dargli preset,
 - Ciò che non tocchi segue l'impostazione generale.
 - I pulsanti di prova lì mostrano quel gioco con la sua immagine senza toccare i tuoi progressi.
 - Fai clic destro su un gioco e scegli **Silenzia le notifiche di progresso** per zittire i suoi popup di avanzamento mantenendo gli sblocchi.
+- Per un gioco che mostra già i propri popup degli obiettivi, fai clic destro su di esso e togli la spunta a **Impostazioni di gioco > Mostra le notifiche**. AW Next continua a seguirlo ma non mostra più popup né notifiche di sistema per quel gioco, tempo di gioco compreso. Screenshot, clip e la sorgente browser di OBS seguono ancora i suoi sblocchi.
 
 ### Obiettivi rari {#rare-achievements}
 

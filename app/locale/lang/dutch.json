@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Prestaties en speeltijd",
     "schema-language-menu": "Taal van prestaties",
     "schema-language-global": "Zelfde als de app ({language})",
+    "game-notifications-toggle": "Meldingen tonen",
     "forget-game-menu": "Gegevens van deze game wissen…",
     "forget-game-confirm-title": "Gegevens van {game} wissen?",
     "forget-game-confirm-message": "AW Next wist alles wat het over deze game bewaart. Bij de volgende scan wordt hij weer als nieuwe game gevonden.",

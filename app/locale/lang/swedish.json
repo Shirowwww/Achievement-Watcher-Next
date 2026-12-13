@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Prestationer och speltid",
     "schema-language-menu": "Språk för prestationer",
     "schema-language-global": "Samma som appen ({language})",
+    "game-notifications-toggle": "Visa aviseringar",
     "forget-game-menu": "Rensa det här spelets data…",
     "forget-game-confirm-title": "Rensa data för {game}?",
     "forget-game-confirm-message": "AW Next återställer allt det sparar om det här spelet. Nästa genomsökning hittar det igen som ett nytt spel.",

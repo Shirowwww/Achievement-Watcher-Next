@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Başarımlar ve oynama süresi",
     "schema-language-menu": "Başarım dili",
     "schema-language-global": "Uygulamayla aynı ({language})",
+    "game-notifications-toggle": "Bildirimleri göster",
     "forget-game-menu": "Bu oyunun verilerini temizle…",
     "forget-game-confirm-title": "{game} verileri temizlensin mi?",
     "forget-game-confirm-message": "AW Next bu oyun hakkında sakladığı her şeyi sıfırlar. Sonraki tarama onu yeni bir oyun olarak yeniden bulur.",

@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "成就與遊玩時數",
     "schema-language-menu": "成就語言",
     "schema-language-global": "與應用程式相同（{language}）",
+    "game-notifications-toggle": "顯示通知",
     "forget-game-menu": "清除這款遊戲的資料…",
     "forget-game-confirm-title": "要清除 {game} 的資料嗎？",
     "forget-game-confirm-message": "AW Next 會重設它為這款遊戲保存的所有內容。下次掃描時會將它視為新遊戲重新找到。",

@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Prestasjoner og spilletid",
     "schema-language-menu": "Språk for prestasjoner",
     "schema-language-global": "Samme som appen ({language})",
+    "game-notifications-toggle": "Vis varsler",
     "forget-game-menu": "Rydd dataene for dette spillet…",
     "forget-game-confirm-title": "Rydde dataene for {game}?",
     "forget-game-confirm-message": "AW Next nullstiller alt det lagrer om dette spillet. Neste skanning finner det igjen som et nytt spill.",

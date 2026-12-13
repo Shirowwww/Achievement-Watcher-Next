@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Úspěchy a doba hraní",
     "schema-language-menu": "Jazyk úspěchů",
     "schema-language-global": "Stejný jako aplikace ({language})",
+    "game-notifications-toggle": "Zobrazovat oznámení",
     "forget-game-menu": "Vymazat údaje o hře…",
     "forget-game-confirm-title": "Vymazat údaje o hře {game}?",
     "forget-game-confirm-message": "AW Next vymaže vše, co o této hře uchovává. Příští prohledání ji najde znovu jako novou hru.",

@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "도전 과제 및 플레이 시간",
     "schema-language-menu": "도전 과제 언어",
     "schema-language-global": "앱과 동일 ({language})",
+    "game-notifications-toggle": "알림 표시",
     "forget-game-menu": "이 게임 데이터 지우기…",
     "forget-game-confirm-title": "{game}의 데이터를 지우시겠습니까?",
     "forget-game-confirm-message": "AW Next가 이 게임에 대해 보관한 모든 것을 초기화합니다. 다음 스캔에서 새 게임으로 다시 찾습니다.",

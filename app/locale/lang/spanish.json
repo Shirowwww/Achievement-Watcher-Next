@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Logros y tiempo de juego",
     "schema-language-menu": "Idioma de los logros",
     "schema-language-global": "El mismo que la aplicación ({language})",
+    "game-notifications-toggle": "Mostrar notificaciones",
     "forget-game-menu": "Borrar los datos de este juego…",
     "forget-game-confirm-title": "¿Borrar los datos de {game}?",
     "forget-game-confirm-message": "AW Next restablece todo lo que guarda sobre este juego. El próximo análisis lo volverá a encontrar como un juego nuevo.",

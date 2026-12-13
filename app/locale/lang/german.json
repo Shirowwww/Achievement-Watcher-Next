@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Erfolge und Spielzeit",
     "schema-language-menu": "Sprache der Erfolge",
     "schema-language-global": "Wie die App ({language})",
+    "game-notifications-toggle": "Benachrichtigungen anzeigen",
     "forget-game-menu": "Daten dieses Spiels löschen…",
     "forget-game-confirm-title": "Daten von {game} löschen?",
     "forget-game-confirm-message": "AW Next setzt alles zurück, was es über dieses Spiel speichert. Beim nächsten Scan wird es wieder als neues Spiel erkannt.",

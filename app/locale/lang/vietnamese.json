@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Thành tựu và thời gian chơi",
     "schema-language-menu": "Ngôn ngữ thành tựu",
     "schema-language-global": "Giống ứng dụng ({language})",
+    "game-notifications-toggle": "Hiện thông báo",
     "forget-game-menu": "Xóa sạch dữ liệu của trò chơi này…",
     "forget-game-confirm-title": "Xóa sạch dữ liệu của {game}?",
     "forget-game-confirm-message": "AW Next đặt lại mọi thứ nó lưu về trò chơi này. Lần quét tiếp theo sẽ tìm thấy nó như một trò chơi mới.",

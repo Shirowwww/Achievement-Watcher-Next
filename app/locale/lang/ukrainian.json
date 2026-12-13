@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Досягнення та час гри",
     "schema-language-menu": "Мова досягнень",
     "schema-language-global": "Як у застосунку ({language})",
+    "game-notifications-toggle": "Показувати сповіщення",
     "forget-game-menu": "Очистити дані гри…",
     "forget-game-confirm-title": "Очистити дані {game}?",
     "forget-game-confirm-message": "AW Next скидає все, що зберігає про цю гру. Наступне сканування знайде її знову як нову гру.",

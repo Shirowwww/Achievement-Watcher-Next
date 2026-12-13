@@ -133,6 +133,7 @@ Ouvrez le panneau d'outils d'un jeu et choisissez **Notification** pour lui donn
 - Ce que vous ne touchez pas suit le réglage général.
 - Les boutons de test y prévisualisent ce jeu avec son image, sans toucher à votre progression.
 - Faites un clic droit sur un jeu et choisissez **Couper les notifications de progression** pour faire taire ses popups de progression tout en gardant ses déblocages.
+- Pour un jeu qui affiche déjà ses propres popups de succès, faites un clic droit dessus et décochez **Réglages du jeu > Afficher les notifications**. AW Next le suit toujours mais n'affiche plus aucune popup ni notification système pour lui, temps de jeu compris. Les captures, les clips et la source navigateur OBS suivent toujours ses déblocages.
 
 ### Succès rares {#rare-achievements}
 

@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Præstationer og spilletid",
     "schema-language-menu": "Sprog for præstationer",
     "schema-language-global": "Samme som appen ({language})",
+    "game-notifications-toggle": "Vis notifikationer",
     "forget-game-menu": "Ryd dette spils data…",
     "forget-game-confirm-title": "Ryd data for {game}?",
     "forget-game-confirm-message": "AW Next nulstiller alt, hvad det gemmer om dette spil. Den næste scanning finder det igen som et nyt spil.",

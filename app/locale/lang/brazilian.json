@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Conquistas e tempo de jogo",
     "schema-language-menu": "Idioma das conquistas",
     "schema-language-global": "Igual ao aplicativo ({language})",
+    "game-notifications-toggle": "Mostrar notificações",
     "forget-game-menu": "Limpar os dados deste jogo…",
     "forget-game-confirm-title": "Limpar os dados de {game}?",
     "forget-game-confirm-message": "O AW Next redefine tudo o que guarda sobre este jogo. A próxima verificação vai encontrá-lo de novo como um jogo novo.",

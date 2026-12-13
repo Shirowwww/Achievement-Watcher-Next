@@ -54,6 +54,7 @@ const gameHealthInterfaceMode = require(path.join(appPath, 'util/interfaceMode.j
 // oxlint-disable-next-line no-unused-vars -- read by ui/gameHealthPanel.js through the renderer's shared global scope.
 const notificationPreset = require(path.join(appPath, 'util/notificationPreset.js'));
 const gameNotificationPreset = require(path.join(appPath, 'util/gamePreset.js'));
+gameNotificationPreset.setUserDataPath(getUserDataPath());
 
 // DOM id for an achievement row icon, built once here so the row markup and the icon preload
 // pass stay byte-identical.
@@ -7424,6 +7425,19 @@ var app = {
               },
             })
           );
+          // For a game that draws its own achievement popups. Still tracked; only AW's notifications stop.
+          gameNotificationPreset.invalidate();
+          gameSettingsMenu.append(
+            new MenuItem({
+              type: 'checkbox',
+              label: t('game-notifications-toggle', 'Show notifications', 'Afficher les notifications'),
+              checked: gameNotificationPreset.notificationsEnabled(appid),
+              async click(menuItem) {
+                const result = await ipcRenderer.invoke('game-preset:notifications', { appid: String(appid), enabled: menuItem.checked }).catch((err) => ({ ok: false, err }));
+                if (!result || !result.ok) debug.log(`[game-preset] could not turn notifications ${menuItem.checked ? 'on' : 'off'} for ${appid} => ${formatErr(result && result.err)}`);
+              },
+            })
+          );
           // Issue #90: one game in another language than the rest of the library.
           if (!isManualGame) {
             const currentLanguage = schemaLanguage.get(appid);
@@ -10861,6 +10875,8 @@ var app = {
       const reposition = $('#game-notification-reposition');
       const appid = String(root.attr('data-appid') || '');
       if (!appid || root.attr('data-loaded') !== 'true') return;
+      // Folds at once rather than after the save comes back.
+      if (this.id === 'game-notification-shown') showGameNotificationDetails(this.value !== 'off');
       let previous = {};
       try {
         previous = JSON.parse(root.attr('data-saved-settings') || '{}');

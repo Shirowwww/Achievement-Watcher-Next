@@ -2,7 +2,8 @@
 
 /*
   Per-game notification overrides: a small JSON map next to options.ini (<userData>/cfg/gamePreset.json),
-  storing only the fields that differ from the global settings. Parsed once and held in memory, since
+  storing only the fields that differ from the global settings; `muted: true` turns every AW
+  notification off for that game (the Watchdog re-reads it, watchdog/util/gameSound.js). Parsed once and held in memory, since
   an unlock must not pay a disk read for a setting almost no game has. The first version stored
   appid -> preset-name strings; read() still accepts that shape and normalizes it to { preset }.
 */
@@ -74,6 +75,8 @@ function normalizeSettings(value) {
   const scale = Number(source.scale);
   if (SCALES.includes(scale)) out.scale = scale;
 
+  if (source.muted === true) out.muted = true;
+
   return out;
 }
 
@@ -127,12 +130,15 @@ function persist(map) {
   else if (fs.existsSync(file())) fs.rmSync(file());
 }
 
-// Replace every override for one game. Missing/blank fields inherit their global value.
+// Replace every override for one game. Missing/blank fields inherit their global value; `muted` is
+// kept unless named, since the game panel that saves the others knows nothing of it.
 function setSettings(appid, value) {
   if (appid == null || appid === '') return false;
   const map = read();
   const key = String(appid);
   const settings = normalizeSettings(value);
+  const namesMuted = Boolean(value) && typeof value === 'object' && 'muted' in value;
+  if (!namesMuted && map.get(key)?.muted) settings.muted = true;
   if (isEmpty(settings)) map.delete(key);
   else map.set(key, settings);
 
@@ -152,6 +158,14 @@ function set(appid, presetName) {
   if (preset) settings.preset = preset;
   else delete settings.preset;
   return setSettings(appid, settings);
+}
+
+function notificationsEnabled(appid) {
+  return getSettings(appid).muted !== true;
+}
+
+function setNotificationsEnabled(appid, enabled) {
+  return setSettings(appid, { ...getSettings(appid), muted: !enabled });
 }
 
 // Keep per-game choices attached when a user preset is renamed in the preset designer.
@@ -216,6 +230,8 @@ module.exports = {
   all,
   set,
   setSettings,
+  notificationsEnabled,
+  setNotificationsEnabled,
   renamePreset,
   removePreset,
   invalidate,

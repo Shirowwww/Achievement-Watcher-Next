@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Επιτεύγματα και χρόνος παιχνιδιού",
     "schema-language-menu": "Γλώσσα επιτευγμάτων",
     "schema-language-global": "Ίδια με την εφαρμογή ({language})",
+    "game-notifications-toggle": "Εμφάνιση ειδοποιήσεων",
     "forget-game-menu": "Εκκαθάριση δεδομένων αυτού του παιχνιδιού…",
     "forget-game-confirm-title": "Να εκκαθαριστούν τα δεδομένα του {game};",
     "forget-game-confirm-message": "Το AW Next επαναφέρει όλα όσα κρατά για αυτό το παιχνίδι. Η επόμενη σάρωση θα το βρει ξανά ως νέο παιχνίδι.",

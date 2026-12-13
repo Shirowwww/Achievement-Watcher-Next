@@ -311,12 +311,17 @@ module.exports = async (message, option = {}) => {
     const mode = transportPolicy.normalizeMode(option.transport && option.transport.mode);
     const signals = await collectSignals(mode, message.appid);
     const route = routeOf(message);
-    const plan = transportPolicy.planDelivery({
+    const planned = transportPolicy.planDelivery({
       mode,
       websocket: option.transport && option.transport.websocket,
       signals,
       route,
     });
+    // Notifications off for this game (Game settings): nothing shows, rings or rumbles on the player's
+    // screen; the feed (OBS, Steam bridge) and the souvenirs carry on, they draw nothing in game.
+    const muted = gameSound.notificationsMuted(message.appid);
+    const plan = muted ? { ...planned, overlay: false, toast: false, decky: false, fallbackToToast: false, fallbackToOverlay: false } : planned;
+    if (muted) debug.log(`[notify] notifications are off for ${message.appid}, ${message.notificationType || (message.progress ? 'progress' : 'achievement')} not shown`);
     if (route !== 'auto') debug.log(`[notify] Linux route ${route} - ${plan.reason}`);
     // A toast may still have to be built after the overlay reports a definite failure, so everything
     // its payload needs is prepared whenever one is possible - not only when one is planned.
@@ -354,7 +359,7 @@ module.exports = async (message, option = {}) => {
     if (options.notify) {
       if (plan.websocket) {
         debug.log('Websocket broadcast');
-        broadcast(feedEvent, { skipDecky: plan.decky === true });
+        broadcast(feedEvent, { skipDecky: plan.decky === true || muted });
       }
 
       // Spawn the styled overlay; the main process handles it when already running.
@@ -553,7 +558,7 @@ module.exports = async (message, option = {}) => {
 
       // What actually delivered, for this game. Playtime fires as the game closes, when nothing is
       // covering the screen any more, so it would teach the wrong lesson about in-game delivery.
-      if (message.notificationType !== 'playtime') {
+      if (message.notificationType !== 'playtime' && !muted) {
         transportMemory.remember(message.appid, {
           transport: plan.overlay && plan.toast ? 'both' : deliverToast ? 'toast' : 'overlay',
           reason: plan.reason,
@@ -561,7 +566,7 @@ module.exports = async (message, option = {}) => {
         });
       }
 
-      if (options.rumble) {
+      if (options.rumble && !muted) {
         const xinput = process.platform === 'win32' ? await loadXinput() : require('../util/evdevRumble.js');
         if (xinput) {
           // A queued toast rumbles when its turn comes; with no toast there is no queue to wait for.

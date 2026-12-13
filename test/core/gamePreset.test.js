@@ -184,3 +184,49 @@ test('a corrupt per-game preset file is kept aside before the next save replaces
   const kept = fs.readdirSync(path.dirname(file)).filter((name) => name.startsWith('gamePreset.json.corrupt-'));
   assert.equal(kept.length, 1);
 });
+
+test('notifications turned off for one game persist beside its other overrides and leave other games alone', (t) => {
+  const userData = tempUserData(t);
+  gamePreset.setSettings('10', { preset: 'Arcade', sound: gamePreset.SOUND_NONE });
+  assert.equal(gamePreset.notificationsEnabled('10'), true);
+
+  assert.equal(gamePreset.setNotificationsEnabled('10', false), true);
+  assert.equal(gamePreset.setNotificationsEnabled('uplay-55', false), true);
+  gamePreset.invalidate();
+  assert.equal(gamePreset.notificationsEnabled('10'), false);
+  assert.equal(gamePreset.notificationsEnabled('uplay-55'), false);
+  assert.equal(gamePreset.notificationsEnabled('20'), true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(userData, 'cfg', 'gamePreset.json'), 'utf8')), {
+    10: { preset: 'Arcade', sound: gamePreset.SOUND_NONE, muted: true },
+    'uplay-55': { muted: true },
+  });
+
+  assert.equal(gamePreset.setNotificationsEnabled('10', true), true);
+  assert.equal(gamePreset.setNotificationsEnabled('uplay-55', true), true);
+  gamePreset.invalidate();
+  assert.equal(gamePreset.notificationsEnabled('10'), true);
+  assert.deepEqual(gamePreset.all(), { 10: { preset: 'Arcade', sound: gamePreset.SOUND_NONE } });
+});
+
+test('saving the game panel keeps notifications off, and only a true flag counts as off', (t) => {
+  tempUserData(t);
+  gamePreset.setNotificationsEnabled('10', false);
+  assert.equal(gamePreset.setSettings('10', { preset: 'Glass', position: 'top-left' }), true);
+  gamePreset.invalidate();
+  assert.deepEqual(gamePreset.getSettings('10'), { preset: 'Glass', position: 'top-left', muted: true });
+  assert.equal(gamePreset.set('10', ''), true);
+  assert.equal(gamePreset.notificationsEnabled('10'), false);
+
+  assert.equal(gamePreset.setSettings('20', { muted: 'yes' }), true);
+  assert.equal(gamePreset.notificationsEnabled('20'), true);
+  assert.equal(gamePreset.notificationsEnabled(''), true);
+});
+
+test('the game panel turns notifications back on by naming muted: false', (t) => {
+  tempUserData(t);
+  gamePreset.setNotificationsEnabled('10', false);
+  assert.equal(gamePreset.setSettings('10', { preset: 'Glass', muted: false }), true);
+  gamePreset.invalidate();
+  assert.equal(gamePreset.notificationsEnabled('10'), true);
+  assert.deepEqual(gamePreset.getSettings('10'), { preset: 'Glass' });
+});

@@ -58,3 +58,18 @@ test('a missing or corrupt store means every game uses the global sound', () => 
   writeStore('{ not json');
   assert.equal(gameSound.soundFor('480'), '');
 });
+
+test('a game whose notifications the app turned off is seen as muted, and a change shows without a restart', async () => {
+  writeStore({ 480: { muted: true, sound: 'Xbox Classic.wav' }, 'ps3recomp-NPUB30001': { muted: true }, 620: { preset: 'Steam' } });
+  assert.equal(gameSound.notificationsMuted('480'), true);
+  assert.equal(gameSound.notificationsMuted(480), true);
+  assert.equal(gameSound.notificationsMuted('ps3recomp-NPUB30001'), true);
+  assert.equal(gameSound.notificationsMuted('620'), false);
+  assert.equal(gameSound.notificationsMuted(''), false);
+  assert.equal(gameSound.notificationsMuted(undefined), false);
+
+  writeStore({ 620: { muted: true } });
+  gameSound._reset();
+  assert.equal(gameSound.notificationsMuted('480'), false);
+  assert.equal(gameSound.notificationsMuted('620'), true);
+});

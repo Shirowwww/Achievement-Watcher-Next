@@ -6410,6 +6410,9 @@ ipcMain.handle('game-preset:set', (event, request = {}) => {
   const saved = ok ? gamePreset.getSettings(request.appid) : {};
   return { ok, settings: saved, preset: saved.preset || '' };
 });
+ipcMain.handle('game-preset:notifications', (event, request = {}) => ({
+  ok: gamePreset.setNotificationsEnabled(request.appid, request.enabled !== false),
+}));
 
 /* Preset folders change only when the designer/importer changes them or a settings panel asks for
    a fresh list; index them once between events so resolving a live unlock costs map lookups only. */

@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "成就与游戏时长",
     "schema-language-menu": "成就语言",
     "schema-language-global": "与应用相同（{language}）",
+    "game-notifications-toggle": "显示通知",
     "forget-game-menu": "清除此游戏的数据…",
     "forget-game-confirm-title": "清除 {game} 的数据？",
     "forget-game-confirm-message": "AW Next 会重置它为此游戏保存的所有内容。下次扫描时会将其作为新游戏重新发现。",

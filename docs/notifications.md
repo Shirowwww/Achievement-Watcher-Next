@@ -158,6 +158,9 @@ sound or scale.
 - The test buttons there preview that game with its artwork without touching your progress.
 - Right-click a game and choose **Mute progress notifications** to silence its progress popups while
   keeping its unlocks.
+- For a game that shows its own achievement popups, right-click it and untick **Game settings > Show
+  notifications**. AW Next still tracks it but shows no popup or system notification for it,
+  playtime included. Screenshots, clips and the OBS browser source still follow its unlocks.
 
 ### Rare achievements
 

@@ -11,6 +11,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Notifications off for one game.** Right-click a game (or use the gear on its page) and untick
+  Game settings > Show notifications when the game already shows its own achievement popups; the
+  same choice sits at the top of the game panel's Notification tab. The
+  game is still tracked, unlocks, progress and playtime included; only AW Next's popups, system
+  notifications and their sounds stop for it. Screenshot and clip souvenirs and the OBS browser
+  source keep working.
 - **Last session length.** A game's page now shows how long you played it the last time, under
   Last played, in the units the library uses for playtime. It is kept on Windows and Linux, travels
   with profile backups, and is cleared when the game's playtime is reset.

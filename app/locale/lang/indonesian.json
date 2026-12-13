@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Pencapaian dan waktu bermain",
     "schema-language-menu": "Bahasa pencapaian",
     "schema-language-global": "Sama dengan aplikasi ({language})",
+    "game-notifications-toggle": "Tampilkan notifikasi",
     "forget-game-menu": "Bersihkan data game ini…",
     "forget-game-confirm-title": "Bersihkan data {game}?",
     "forget-game-confirm-message": "AW Next mengatur ulang semua yang disimpannya tentang game ini. Pemindaian berikutnya akan menemukannya lagi sebagai game baru.",

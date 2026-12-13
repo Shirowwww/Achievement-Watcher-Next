@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Proezas e tempo de jogo",
     "schema-language-menu": "Idioma das proezas",
     "schema-language-global": "Igual à aplicação ({language})",
+    "game-notifications-toggle": "Mostrar notificações",
     "forget-game-menu": "Limpar os dados deste jogo…",
     "forget-game-confirm-title": "Limpar os dados de {game}?",
     "forget-game-confirm-message": "O AW Next repõe tudo o que guarda sobre este jogo. A próxima análise volta a encontrá-lo como um jogo novo.",

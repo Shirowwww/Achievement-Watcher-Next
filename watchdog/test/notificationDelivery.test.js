@@ -55,7 +55,7 @@ function fullscreenKindOf(fullscreen) {
   return fullscreen;
 }
 
-function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = false, gameDisplay = null, sounds = null, gameSound = '', suppressed = false, urgent = false, showToast = null, prefetch = async (url) => url, decky = null, recording = false } = {}) {
+function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = false, gameDisplay = null, sounds = null, gameSound = '', suppressed = false, urgent = false, showToast = null, prefetch = async (url) => url, decky = null, recording = false, mutedGames = [], logs = null } = {}) {
   const calls = { overlays: [], toasts: [], balloons: [], broadcasts: [], shots: [], bridge: [], links: [], decky: [] };
 
   const stubs = {
@@ -82,9 +82,9 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
       }
     ),
     '../util/presetLocator.js': { sourcePlatform: require('../util/presetLocator.js').sourcePlatform },
-    '../util/gameSound.js': { soundFor: () => gameSound },
+    '../util/gameSound.js': { soundFor: () => gameSound, notificationsMuted: (appid) => mutedGames.includes(String(appid)) },
     '../websocket.js': {
-      broadcast: (payload) => calls.broadcasts.push(payload),
+      broadcast: (payload, broadcastOptions) => calls.broadcasts.push({ ...payload, skippedDecky: Boolean(broadcastOptions && broadcastOptions.skipDecky) }),
       isDeckyListening: () => false,
       noteForSteamBridge: (payload) => calls.bridge.push(payload),
     },
@@ -103,7 +103,7 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
     // The real registry, with a wait short enough that the "no answer at all" case does not make the
     // suite sit through the production timeout.
     './overlayAck.js': { ...overlayAck, wait: (id) => overlayAck.wait(id, 50) },
-    '../util/log.js': { log: () => {}, warn: () => {}, error: () => {} },
+    '../util/log.js': { log: (line) => logs && logs.push(line), warn: () => {}, error: () => {} },
     '../util/regodit.js': require('../util/regodit.js'),
     './spawnOverlay.js': {
       SpawnOverlayNotification: (args) => {
@@ -714,4 +714,54 @@ test('a paint report for another popup does not release this one', async () => {
   overlayAck.report(mine, { stage: 'rendered', ok: true, reason: 'shown' });
   setTimeout(() => overlayAck.report(mine, { stage: 'painted', ok: true, reason: 'no-signal:limit' }), 20);
   assert.equal(await waiting, 'no-signal:limit');
+});
+
+/*
+  Notifications turned off for one game (Game settings): its popups, toasts and their sounds stop,
+  whatever the kind, while every other game keeps them. The feed for OBS, the Steam bridge and the
+  souvenirs carry on, since they show nothing on the player's screen.
+*/
+test('a game with notifications off gets no popup or toast of any kind, while another game still does', async () => {
+  const logs = [];
+  const { notify, calls } = loadToaster({ mutedGames: ['480', 'uplay-55'], logs });
+  for (const mode of ['auto', 'overlay', 'toast', 'both']) {
+    await notify(unlock(), options(mode));
+    await notify(unlock({ notificationType: 'progress', progress: { current: 3, max: 10 } }), options(mode));
+    await notify(unlock({ notificationType: 'platinum', realPlatinum: true }), options(mode));
+    await notify(unlock({ notificationType: 'playtime', silent: true }), options(mode));
+    await notify(unlock({ appid: 'uplay-55' }), options(mode));
+  }
+  assert.deepEqual([calls.overlays.length, calls.toasts.length, calls.balloons.length], [0, 0, 0]);
+  assert.equal(logs.filter((line) => /notifications are off for 480/.test(line)).length, 16, 'one line per skipped notification');
+  assert.ok(logs.some((line) => /notifications are off for uplay-55, achievement not shown/.test(line)));
+  assert.equal(transportMemory.entryForGame('480'), null, 'nothing was delivered, so nothing is learnt');
+
+  await notify(unlock({ appid: '620' }), options('both'));
+  await notify(unlock({ appid: '620', notificationType: 'progress', progress: { current: 3, max: 10 } }), options('toast'));
+  await notify(unlock({ appid: '620', notificationType: 'playtime', silent: true }), options('toast'));
+  assert.equal(calls.overlays.length, 1);
+  assert.equal(calls.toasts.length, 3);
+});
+
+test('a game with notifications off still reaches the OBS feed and the Steam bridge, never a Steam toast', async () => {
+  const { notify, calls } = loadToaster({ mutedGames: ['480'] });
+  await notify(unlock(), options('auto', { transport: { mode: 'auto', websocket: true } }));
+  assert.equal(calls.bridge.length, 1);
+  assert.equal(calls.broadcasts.length, 1, 'the stream overlay still shows it');
+  assert.equal(calls.broadcasts[0].skippedDecky, true, 'the Decky plugin would draw it in game');
+
+  await inGameMode(async () => {
+    const deck = loadToaster({ mutedGames: ['480'], decky: { accepts: true } });
+    await deck.notify(unlock(), options('auto', { transport: { mode: 'auto', websocket: true } }));
+    assert.deepEqual([deck.calls.decky.length, deck.calls.overlays.length, deck.calls.toasts.length], [0, 0, 0]);
+  });
+});
+
+test('a game with notifications off still gets its screenshot souvenir', async () => {
+  const { notify, calls } = loadToaster({ mutedGames: ['480'] });
+  await notify(unlock(), options('overlay', SHOT));
+  await sleep(1000);
+  assert.equal(calls.overlays.length, 0);
+  assert.equal(calls.shots.length, 1);
+  assert.deepEqual(calls.links.map((link) => link.kind).sort(), ['clip', 'screenshot']);
 });

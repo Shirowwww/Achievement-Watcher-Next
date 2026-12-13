@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "Succès et temps de jeu",
     "schema-language-menu": "Langue des succès",
     "schema-language-global": "Comme l’application ({language})",
+    "game-notifications-toggle": "Afficher les notifications",
     "forget-game-menu": "Effacer les infos du jeu…",
     "forget-game-confirm-title": "Effacer les infos de {game} ?",
     "forget-game-confirm-message": "AW Next efface tout ce qu’il conserve sur ce jeu. Le prochain scan le retrouvera comme un nouveau jeu.",

@@ -5536,6 +5536,15 @@
 
             <section class="content" data-view="notifications">
               <div id="game-notifications" class="game-notifications">
+                <label class="game-notification-field game-notification-shown-field" for="game-notification-shown">
+                  <span id="game-notification-shown-label"></span>
+                  <select id="game-notification-shown" autocomplete="off" disabled>
+                    <option value="on"></option>
+                    <option value="off"></option>
+                  </select>
+                </label>
+                <div id="game-notification-details" class="game-notification-details">
+                <div class="game-notification-details-inner">
                 <div class="game-notification-fields">
                   <label class="game-notification-field game-notification-preset-field" for="game-notification-preset">
                     <span id="game-notification-preset-label"></span>
@@ -5578,6 +5587,8 @@
                     <button type="button" class="btn" data-notification-kind="playtime"><i class="fas fa-stopwatch" aria-hidden="true"></i> <span></span></button>
                     <button type="button" class="btn" data-notification-kind="platinum"><i class="fas fa-medal" aria-hidden="true"></i> <span></span></button>
                   </div>
+                </div>
+                </div>
                 </div>
               </div>
             </section>

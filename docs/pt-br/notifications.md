@@ -133,6 +133,7 @@ Abra o painel de ferramentas de um jogo e escolha **Notificação** para dar a e
 - O que você não mexer segue a configuração geral.
 - Os botões de teste ali mostram esse jogo com a imagem dele sem mexer no seu progresso.
 - Clique com o botão direito num jogo e escolha **Silenciar notificações de progresso** para calar os popups de progresso dele sem perder os desbloqueios.
+- Para um jogo que já mostra os próprios popups de conquistas, clique com o botão direito nele e desmarque **Configurações do jogo > Mostrar notificações**. O AW Next continua acompanhando o jogo, mas não mostra mais popup nem notificação do sistema para ele, tempo de jogo incluído. Capturas, clipes e a fonte de navegador do OBS continuam seguindo os desbloqueios.
 
 ### Conquistas raras {#rare-achievements}
 

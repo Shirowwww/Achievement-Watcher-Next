@@ -46,6 +46,9 @@ function applyGameConfigTabLabels() {
   const pickLabel = t('choose-the-game-executable', 'Choose the game executable', "Choisir l'exécutable du jeu");
   $('#game-config .edit').attr({ title: pickLabel, 'aria-label': pickLabel });
   $('#game-config .unlink').attr('title', t('game-config-unlink', 'Unlink executable', "Dissocier l'exécutable"));
+  $('#game-notification-shown-label').text(localeText('dialogs.game-notifications-toggle'));
+  $('#game-notification-shown option[value="on"]').text(localeText('onboarding.enabled'));
+  $('#game-notification-shown option[value="off"]').text(localeText('onboarding.disabled'));
   $('#game-notification-preset-label').text(localeText('dialogs.game-notification-preset-title'));
   $('#game-notification-use-global').text(localeText('dialogs.game-notification-use-global'));
   $('#game-notification-position-label').text(localeText('settings.notification.option.overlayPosition'));
@@ -78,13 +81,21 @@ function gameNotificationSettingsFromPanel() {
     position: $('#game-notification-position').val() || '',
     sound: $('#game-notification-sound').val() || '',
     scale: $('#game-notification-scale').val() || '',
+    muted: $('#game-notification-shown').val() === 'off',
   };
   if (settings.position === 'custom') {
     try {
       settings.customPosition = JSON.parse(root.attr('data-custom-position') || 'null');
     } catch {}
   }
-  return gameNotificationPreset.normalizeSettings(settings);
+  // `muted` is always named: left out, a save keeps the stored value and "on" could never be chosen again.
+  return { ...gameNotificationPreset.normalizeSettings(settings), muted: settings.muted };
+}
+
+// The other choices only matter while the game's notifications are on: folded away and out of the tab order otherwise.
+function showGameNotificationDetails(shown) {
+  $('#game-notifications').toggleClass('is-muted', !shown);
+  $('#game-notification-details').prop('inert', !shown);
 }
 
 function applyGameNotificationPanelSettings(value) {
@@ -93,6 +104,8 @@ function applyGameNotificationPanelSettings(value) {
     'data-custom-position',
     settings.customPosition ? JSON.stringify(settings.customPosition) : ''
   );
+  $('#game-notification-shown').val(settings.muted ? 'off' : 'on');
+  showGameNotificationDetails(!settings.muted);
   $('#game-notification-preset').val(settings.preset || '');
   $('#game-notification-position').val(settings.position || '');
   $('#game-notification-sound').val(settings.sound || '');

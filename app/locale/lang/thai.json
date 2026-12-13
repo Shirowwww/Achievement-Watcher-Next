@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "ความสำเร็จและเวลาเล่น",
     "schema-language-menu": "ภาษาของความสำเร็จ",
     "schema-language-global": "เหมือนกับแอป ({language})",
+    "game-notifications-toggle": "แสดงการแจ้งเตือน",
     "forget-game-menu": "ล้างข้อมูลเกมนี้…",
     "forget-game-confirm-title": "ล้างข้อมูลของ {game} หรือไม่?",
     "forget-game-confirm-message": "AW Next จะรีเซ็ตทุกอย่างที่เก็บไว้เกี่ยวกับเกมนี้ การสแกนครั้งถัดไปจะพบเกมนี้อีกครั้งเป็นเกมใหม่",

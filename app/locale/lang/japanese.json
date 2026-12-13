@@ -3149,6 +3149,7 @@
     "ctx-group-progress": "実績とプレイ時間",
     "schema-language-menu": "実績の言語",
     "schema-language-global": "アプリと同じ ({language})",
+    "game-notifications-toggle": "通知を表示",
     "forget-game-menu": "このゲームのデータを消去…",
     "forget-game-confirm-title": "{game} のデータを消去しますか？",
     "forget-game-confirm-message": "AW Next はこのゲームについて保持しているすべてをリセットします。次回のスキャンで新しいゲームとして再検出されます。",

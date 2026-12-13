@@ -133,6 +133,7 @@ Otwórz panel narzędzi gry i wybierz **Powiadomienia**, aby dać jej własny pr
 - To, czego nie zmienisz, podąża za ustawieniem ogólnym.
 - Przyciski testowe w tym miejscu pokazują tę grę z jej obrazem bez ruszania twojego postępu.
 - Kliknij grę prawym przyciskiem i wybierz **Wycisz powiadomienia o postępie**, aby wyciszyć jej okienka postępu, zachowując odblokowania.
+- Dla gry, która sama pokazuje okienka osiągnięć, kliknij ją prawym przyciskiem i odznacz **Ustawienia gry > Pokazuj powiadomienia**. AW Next dalej ją śledzi, ale nie pokazuje dla niej żadnego okienka ani powiadomienia systemowego, także o czasie gry. Zrzuty ekranu, klipy i źródło przeglądarki OBS nadal reagują na jej odblokowania.
 
 ### Rzadkie osiągnięcia {#rare-achievements}
 
