@@ -7,7 +7,8 @@ const { writeFileAtomicSync } = require(path.join(__dirname, 'replaceFile.js'));
 /*
   Playtime counters where there is no Windows registry: `cfg/playtime.json` in the profile, one
   `{ total, last }` per appid (seconds, unix seconds), the same pair the registry key holds, plus
-  `first`, when the first session ever recorded began. Both the app and the Watchdog write it, so
+  `first`, when the first session ever recorded began, and `session`, how long the last one lasted
+  (seconds; missing when unknown). Both the app and the Watchdog write it, so
   every change re-reads the file and replaces it whole.
 */
 
@@ -44,25 +45,36 @@ function readFirst(file, appid) {
   return counter((readAll(file)[String(appid)] || {}).first);
 }
 
-const withFirst = (first) => (counter(first) ? { first: counter(first) } : {});
+// How long the last session lasted: 0 for a game played before this was kept, or reset since.
+function readSession(file, appid) {
+  return counter((readAll(file)[String(appid)] || {}).session);
+}
 
-// `first` is not a counter to set: what is stored stays, unless the caller gives one.
-function write(file, appid, { total, last, first }) {
+const withFirst = (first) => (counter(first) ? { first: counter(first) } : {});
+const withSession = (session) => (counter(session) ? { session: counter(session) } : {});
+
+// `first` and `session` are not counters to set: what is stored stays, unless the caller gives one.
+function write(file, appid, { total, last, first, session }) {
   const all = readAll(file);
-  const kept = first === undefined ? (all[String(appid)] || {}).first : first;
-  const next = { ...all, [String(appid)]: { total: counter(total), last: counter(last), ...withFirst(kept) } };
+  const stored = all[String(appid)] || {};
+  const kept = first === undefined ? stored.first : first;
+  const length = session === undefined ? stored.session : session;
+  const next = { ...all, [String(appid)]: { total: counter(total), last: counter(last), ...withFirst(kept), ...withSession(length) } };
   fs.mkdirSync(path.dirname(file), { recursive: true });
   writeFileAtomicSync(file, JSON.stringify(next, null, 2));
 }
 
 // `last`: the last played date the user set for the running session, kept instead of now.
-function addSession(file, appid, seconds, now = Date.now(), last = 0) {
+// `session`: how long the running session has lasted so far; 0 leaves the stored one alone.
+function addSession(file, appid, seconds, now = Date.now(), last = 0, session = 0) {
   const current = read(file, appid);
   const played = Number.isFinite(Number(seconds)) ? Math.max(0, Math.floor(Number(seconds))) : 0;
   const at = Math.floor(now / 1000);
   // Only a game with nothing recorded yet is being launched for the first time.
   const first = current.total === 0 && current.last === 0 && !readFirst(file, appid) ? Math.max(0, at - played) : undefined;
-  write(file, appid, { total: current.total + played, last: counter(last) || at, first });
+  const total = current.total + played;
+  const length = counter(session) ? Math.min(counter(session), counter(total)) : undefined;
+  write(file, appid, { total, last: counter(last) || at, first, session: length });
 }
 
 // The last played date alone: the total and the first launch stay as stored.
@@ -72,11 +84,18 @@ function setLast(file, appid, last) {
 }
 
 function list(file) {
-  return Object.keys(readAll(file)).map((appid) => ({ appid, ...read(file, appid), ...withFirst(readFirst(file, appid)) }));
+  return Object.keys(readAll(file)).map((appid) => ({ appid, ...read(file, appid), ...withFirst(readFirst(file, appid)), ...withSession(readSession(file, appid)) }));
 }
 
 // The first launch of two machines is the earlier one; 0 is "not recorded" on that side.
 const earlierFirst = (a, b) => (counter(a) && counter(b) ? Math.min(counter(a), counter(b)) : counter(a) || counter(b));
+
+// The last session belongs to the side that played last; on a tie the known one is kept.
+const newerSession = (current, row) => {
+  if (counter(row.last) > counter(current.last)) return counter(row.session);
+  if (counter(row.last) < counter(current.last)) return counter(current.session);
+  return counter(current.session) || counter(row.session);
+};
 
 // Larger value wins, so a restored backup can never turn a counter back.
 function mergeMax(file, rows) {
@@ -87,6 +106,7 @@ function mergeMax(file, rows) {
       total: Math.max(counter(current.total), counter(row.total)),
       last: Math.max(counter(current.last), counter(row.last)),
       ...withFirst(earlierFirst(current.first, row.first)),
+      ...withSession(newerSession(current, row)),
     };
   }
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -94,4 +114,4 @@ function mergeMax(file, rows) {
   return rows.length;
 }
 
-module.exports = { playtimeFile, PLAYTIME_RELATIVE, read, readFirst, write, addSession, setLast, list, mergeMax, earlierFirst };
+module.exports = { playtimeFile, PLAYTIME_RELATIVE, read, readFirst, readSession, write, addSession, setLast, list, mergeMax, earlierFirst, newerSession };

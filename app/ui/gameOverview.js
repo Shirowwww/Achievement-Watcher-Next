@@ -273,8 +273,14 @@
     const time = state.playtime;
     if (!time || !formatPlaytime || !formatDay) return [];
     const day = (at) => (at > 0 ? formatDay(at) : '');
+    const formatSession = state.host.formatSession || formatPlaytime;
     const since = time.first > 0 ? [t('game-page-first-launch', 'First launch', 'Premier lancement'), day(time.first)] : [t('game-page-first-achievement', 'First achievement', 'Premier succès'), day(time.firstUnlock)];
-    return [[t('game-page-played', 'Played', 'Joué'), formatPlaytime(time.played)], since, [t('game-page-last-played', 'Last played', 'Dernière session'), day(time.last)]].filter(([, value]) => value);
+    return [
+      [t('game-page-played', 'Played', 'Joué'), formatPlaytime(time.played)],
+      since,
+      [t('game-page-last-played', 'Last played', 'Dernière session'), day(time.last)],
+      [t('game-page-last-session', 'Last session', 'Durée de la dernière session'), time.session > 0 ? formatSession(time.session) : ''],
+    ].filter(([, value]) => value);
   }
 
   // HowLongToBeat's three times, each opening the game's page there. Long games read in hours alone.

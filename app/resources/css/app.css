@@ -20034,10 +20034,12 @@ html:not([data-platform='linux']) [data-linux-only] {
   border-radius: var(--radius-md);
   background: var(--bg-panel-translucent);
 }
+/* A pair too wide for the panel puts the value on its own line, rather than halving both words. */
 .game-overview-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: 2px 16px;
   padding: 11px 14px;
   border-top: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
   color: var(--text);
@@ -20070,6 +20072,7 @@ html:not([data-platform='linux']) [data-linux-only] {
   }
 }
 .game-overview-row > :last-child {
+  margin-left: auto;
   text-align: right;
 }
 .game-overview-row-label {

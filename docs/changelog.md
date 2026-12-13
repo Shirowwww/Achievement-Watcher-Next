@@ -18,6 +18,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Last session length.** A game's page now shows how long you played it the last time, under
+  Last played, in the units the library uses for playtime. It is kept on Windows and Linux, travels
+  with profile backups, and is cleared when the game's playtime is reset.
 - **GTA VI with the Meritline mod.** The 54 achievements Meritline tracks show up in the library with
   their names and descriptions in your language when Meritline has it, their pictures, gamerscore,
   unlock dates and the progress of the ones under way, and new unlocks are notified live. Play time

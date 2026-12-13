@@ -57,8 +57,10 @@ function validatePlaytime(list) {
   return list.map((row) => {
     const ok = row && /^[A-Za-z0-9._-]{1,80}$/.test(String(row.appid)) && isCount(row.total, 0xffffffff) && isCount(row.last, 0xffffffff);
     // `first` (the first launch) is in backups made since it is recorded, and only for games that have one.
-    if (!ok || (row.first !== undefined && !isCount(row.first, 0xffffffff))) throw new BackupError('corrupt', 'bad playtime entry');
-    return { appid: String(row.appid), total: row.total, last: row.last, ...(row.first ? { first: row.first } : {}) };
+    // `session` (the last session's length) likewise, since it is recorded.
+    const optional = ok && ['first', 'session'].every((name) => row[name] === undefined || isCount(row[name], 0xffffffff));
+    if (!optional) throw new BackupError('corrupt', 'bad playtime entry');
+    return { appid: String(row.appid), total: row.total, last: row.last, ...(row.first ? { first: row.first } : {}), ...(row.session ? { session: row.session } : {}) };
   });
 }
 

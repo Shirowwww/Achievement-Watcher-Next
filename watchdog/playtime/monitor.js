@@ -530,10 +530,11 @@ function pinLastPlayed(playing, appid, at) {
   return true;
 }
 
-function saveSessionProgress(game) {
+// Each save also stores the session's length so far, so a crash still leaves the last session known.
+function saveSessionProgress(game, track = TimeTrack) {
   const seconds = game.timer.checkpoint();
   if (seconds <= 0) return Promise.resolve();
-  return TimeTrack(game.appid, seconds, { lastPlayed: game.lastPlayedPin || 0 }).catch((err) => {
+  return track(game.appid, seconds, { lastPlayed: game.lastPlayedPin || 0, session: game.timer.saved }).catch((err) => {
     debug.error(err);
   });
 }
@@ -547,7 +548,7 @@ async function init() {
   // Expose startup sessions without replaying launch notifications.
   emitter.getActiveGames = () => snapshotActiveGames(nowPlaying);
   // Saves what the running sessions played since the last save; also called on the way out.
-  emitter.saveActiveSessions = () => Promise.all(nowPlaying.map(saveSessionProgress));
+  emitter.saveActiveSessions = () => Promise.all(nowPlaying.map((game) => saveSessionProgress(game)));
   setInterval(emitter.saveActiveSessions, PLAYTIME_SAVE_INTERVAL_MS).unref();
   // The user set "Last played" while the game runs: the session keeps that date instead of now.
   emitter.pinLastPlayed = (appid, at) => pinLastPlayed(nowPlaying, appid, at);
@@ -886,6 +887,7 @@ async function getGameIndex() {
 
 module.exports = {
   init,
+  saveSessionProgress,
   isMutedByPath,
   longProcessPath,
   mutedDirs: filter.mute.dir,

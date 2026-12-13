@@ -5598,7 +5598,13 @@ function gamePagePlaytime(game) {
   const counters = PlaytimeTracking.readSync(game.appid);
   const list = game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list : [];
   const unlocks = list.map((achievement) => (achievement && achievement.Achieved ? Number(achievement.UnlockTime) || 0 : 0)).filter((at) => at > 0);
-  return { played: counters.playtime, last: counters.lastplayed, first: PlaytimeTracking.firstLaunch(game.appid), firstUnlock: unlocks.length ? Math.min(...unlocks) : 0 };
+  return {
+    played: counters.playtime,
+    last: counters.lastplayed,
+    session: PlaytimeTracking.lastSession(game.appid),
+    first: PlaytimeTracking.firstLaunch(game.appid),
+    firstUnlock: unlocks.length ? Math.min(...unlocks) : 0,
+  };
 }
 
 function showGameOverview(box, game) {
@@ -5652,6 +5658,8 @@ function showGameOverview(box, game) {
       loadTimeToBeat: (year) => ipcRenderer.invoke('get-time-to-beat', { game: detailsRequest, year }),
       playtime: () => gamePagePlaytime(game),
       formatPlaytime,
+      // The last session follows Settings' playtime units, like the library tiles.
+      formatSession: libraryPlaytime,
       formatDay: (unixSeconds) => intlFormat.formatDate(unixSeconds * 1000, uiLang(), { dateStyle: 'medium' }),
       loadSouvenirs: () => souvenirsOf(game.appid),
       // The overview's icon joins the list header's: same picture, same right-click menu.

@@ -8,11 +8,13 @@ const { userDataDir } = require('../util/userData.js');
 const { PLAYTIME_REGISTRY_ROOT } = require(sharedAppModulePath('util/dataLayout.js'));
 
 // `lastPlayed`: a date the user set while this session runs (unix seconds); written instead of now.
-module.exports = async (appID, time, { lastPlayed = 0 } = {}) => {
+// `session`: how long the running session has lasted so far (seconds); 0 leaves the stored one.
+module.exports = async (appID, time, { lastPlayed = 0, session = 0 } = {}) => {
   const pinned = Number.isSafeInteger(lastPlayed) && lastPlayed > 0 && lastPlayed <= 0xffffffff ? lastPlayed : 0;
+  const length = Number.isSafeInteger(session) && session > 0 ? session : 0;
   if (process.platform !== 'win32') {
     const playtimeFile = require(sharedAppModulePath('util/playtimeFile.js'));
-    playtimeFile.addSession(playtimeFile.playtimeFile(userDataDir()), appID, time, Date.now(), pinned);
+    playtimeFile.addSession(playtimeFile.playtimeFile(userDataDir()), appID, time, Date.now(), pinned, length);
     return;
   }
   const regedit = await loadRegedit();
@@ -29,6 +31,8 @@ module.exports = async (appID, time, { lastPlayed = 0 } = {}) => {
   // The game page shows the first launch. Only a game with nothing recorded yet is having it now.
   const known = ['last', 'first'].some((name) => (+regedit.regQueryIntegerValue('HKCU', key, name) || 0) > 0);
   if (current === 0 && !known) regedit.regWriteDwordValue('HKCU', key, 'first', Math.max(0, now - played));
-  regedit.regWriteDwordValue('HKCU', key, 'total', Math.min(current + played, 0xffffffff));
+  const total = Math.min(current + played, 0xffffffff);
+  regedit.regWriteDwordValue('HKCU', key, 'total', total);
   regedit.regWriteDwordValue('HKCU', key, 'last', pinned || now);
+  if (length) regedit.regWriteDwordValue('HKCU', key, 'session', Math.min(length, total));
 };

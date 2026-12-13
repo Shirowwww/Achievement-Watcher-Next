@@ -20,14 +20,16 @@ function readCounters(appID) {
   return readRegistryIntegers('HKCU', PLAYTIME_KEY + appID, ['total', 'last']);
 }
 
-async function writeCounters(appID, total, last) {
+// `session` undefined keeps the last session's length as stored; 0 clears it.
+async function writeCounters(appID, total, last, session) {
   if (!useRegistry()) {
-    playtimeFile.write(playtimeFile.playtimeFile(userDataDir()), appID, { total, last });
+    playtimeFile.write(playtimeFile.playtimeFile(userDataDir()), appID, { total, last, session });
     return;
   }
   const path = `${PLAYTIME_KEY}${appID}`;
   await writeRegistryDword('HKCU', path, 'total', total);
   await writeRegistryDword('HKCU', path, 'last', last);
+  if (session !== undefined) await writeRegistryDword('HKCU', path, 'session', session);
 }
 
 module.exports = async (appID) => {
@@ -60,15 +62,26 @@ module.exports.firstLaunch = (appID) => {
   }
 };
 
-module.exports.reset = async (appID) => {
-  await writeCounters(appID, 0, 0);
+// How long the last session lasted (seconds), 0 when unknown. Written by watchdog/playtime/track.js.
+module.exports.lastSession = (appID) => {
+  try {
+    if (!useRegistry()) return playtimeFile.readSession(playtimeFile.playtimeFile(userDataDir()), appID);
+    return +readRegistryInteger('HKCU', PLAYTIME_KEY + appID, 'session') || 0;
+  } catch {
+    return 0;
+  }
 };
 
-// A total typed by the user; the last session date is kept.
+module.exports.reset = async (appID) => {
+  await writeCounters(appID, 0, 0, 0);
+};
+
+// A total typed by the user; the last session date and length are kept, unless the session would
+// then be longer than the whole playtime.
 module.exports.setTotal = async (appID, seconds) => {
   const { last } = readCounters(appID);
   const total = Math.min(Math.max(0, Math.floor(Number(seconds) || 0)), 0xffffffff); // a DWORD
-  await writeCounters(appID, total, +last || 0);
+  await writeCounters(appID, total, +last || 0, module.exports.lastSession(appID) > total ? 0 : undefined);
 };
 
 /*
