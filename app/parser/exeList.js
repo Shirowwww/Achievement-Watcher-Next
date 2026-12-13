@@ -2,6 +2,7 @@
 
 const path = require('path');
 const { isPlaceholderClaim, pickBestClaim } = require('../util/claimCollision.js');
+const sourceIdentity = require('../util/sourceIdentity.js');
 const { knownUserDataDir, userDataDir } = require('../util/userDataPath.js');
 const { createIndexedGameLookup } = require('../util/indexedGameLookup.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
@@ -84,15 +85,16 @@ function pathKey(value, platform = process.platform) {
 // The reverse lookup, rebuilt only when the file changes: asked once per unmatched new process.
 const reverseLookups = new Map();
 
-function appidForExecutable(filepath, { file = exeListFile(userDataDir()) } = {}) {
+// Every appid an exe path was set for, in list order: an account game shares its port's tile's exe.
+function appidsForExecutable(filepath, { file = exeListFile(userDataDir()) } = {}) {
   const key = pathKey(filepath);
-  if (!key) return '';
+  if (!key) return [];
   let stamp;
   try {
     const stat = fs.statSync(file);
     stamp = `${stat.size}:${stat.mtimeMs}`;
   } catch {
-    return '';
+    return [];
   }
   let cached = reverseLookups.get(file);
   if (!cached || cached.stamp !== stamp) {
@@ -100,19 +102,26 @@ function appidForExecutable(filepath, { file = exeListFile(userDataDir()) } = {}
     try {
       const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
       for (const row of Array.isArray(rows) ? rows : []) {
-        if (row && row.exe && row.appid != null && !byPath.has(pathKey(row.exe))) byPath.set(pathKey(row.exe), String(row.appid));
+        if (!row || !row.exe || row.appid == null) continue;
+        const rowKey = pathKey(row.exe);
+        byPath.set(rowKey, (byPath.get(rowKey) || []).concat(String(row.appid)));
       }
     } catch {
-      return '';
+      return [];
     }
     cached = { stamp, byPath };
     reverseLookups.set(file, cached);
   }
-  return cached.byPath.get(key) || '';
+  return cached.byPath.get(key) || [];
+}
+
+function appidForExecutable(filepath, options) {
+  return appidsForExecutable(filepath, options)[0] || '';
 }
 
 module.exports.configuredExecutable = configuredExecutable;
 module.exports.appidForExecutable = appidForExecutable;
+module.exports.appidsForExecutable = appidsForExecutable;
 module.exports.firstExistingExecutable = firstExistingExecutable;
 
 async function getCurrentList() {
@@ -257,6 +266,12 @@ module.exports.reconcile = async (games) => {
     const list = readListSync();
 
     const byAppid = new Map((games || []).map((g) => [String(g.appid), g]));
+    // An account-only game (RetroAchievements, PSN, an Xbox profile) has no install to detect: its exe
+    // is the port the user set, often another tile's own, so it never competes for that exe or folder.
+    const accountOnly = (e) => {
+      const g = byAppid.get(String(e.appid));
+      return !!g && !sourceIdentity.isLaunchable(g.source);
+    };
 
     // 0) Ensure every known install has a launch entry (the launch panel pre-fills these on every
     // scan). Only games with an install folder or an authoritative launcher exe participate, so the
@@ -288,7 +303,7 @@ module.exports.reconcile = async (games) => {
       .filter((g) => g.gameDir && !isPlaceholderClaim(g.appid, g.source))
       .map((g) => ({ dir: path.resolve(g.gameDir).toLowerCase(), appid: String(g.appid) }));
     for (const e of list) {
-      if (!e.exe) continue;
+      if (!e.exe || accountOnly(e)) continue;
       const exeLower = path.resolve(e.exe).toLowerCase();
       const owner = claimed.find((c) => exeLower === c.dir || exeLower.startsWith(c.dir + path.sep));
       if (owner && owner.appid !== String(e.appid)) {
@@ -297,10 +312,19 @@ module.exports.reconcile = async (games) => {
       }
     }
 
+    // 1c) An unidentified folder tile hands an account game's exe over, so the next scan folds it in.
+    const accountExes = new Set(list.filter((e) => e.exe && accountOnly(e)).map((e) => e.exe.toLowerCase()));
+    for (const e of list) {
+      if (!e.exe || !accountExes.has(e.exe.toLowerCase()) || accountOnly(e)) continue;
+      if (!isPlaceholderClaim(e.appid, (byAppid.get(String(e.appid)) || {}).source)) continue;
+      e.exe = '';
+      changed++;
+    }
+
     // 2) Resolve collisions - group by lowercased exe path.
     const groups = new Map();
     for (const e of list) {
-      if (!e.exe) continue;
+      if (!e.exe || accountOnly(e)) continue;
       const key = e.exe.toLowerCase();
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(e);
@@ -323,7 +347,7 @@ module.exports.reconcile = async (games) => {
     // executables across different appids. Keep the entry whose game name best matches its exe.
     const folderGroups = new Map();
     for (const e of list) {
-      if (!e.exe) continue;
+      if (!e.exe || accountOnly(e)) continue;
       const g = byAppid.get(String(e.appid));
       if (!g || !g.gameDir) continue;
       const dirKey = path.resolve(g.gameDir).toLowerCase();
@@ -369,10 +393,10 @@ module.exports.reconcile = async (games) => {
       changed++;
     }
 
-    const taken = new Set(list.filter((e) => e.exe).map((e) => e.exe.toLowerCase()));
+    const taken = new Set(list.filter((e) => e.exe && !accountOnly(e)).map((e) => e.exe.toLowerCase()));
     const takenGameDirs = new Set();
     for (const e of list) {
-      if (!e.exe) continue;
+      if (!e.exe || accountOnly(e)) continue;
       const g = byAppid.get(String(e.appid));
       if (!g || !g.gameDir) continue;
       const dirKey = path.resolve(g.gameDir).toLowerCase();
@@ -383,12 +407,14 @@ module.exports.reconcile = async (games) => {
       if (e.exe) continue;
       const g = byAppid.get(String(e.appid));
       if (!g) continue;
+      // A folder tile never takes back the exe an account game holds (step 1c).
+      const blocked = isPlaceholderClaim(g.appid, g.source) ? new Set([...taken, ...accountExes]) : taken;
       if (
         g.exe &&
         g.exeConfident &&
         fs.existsSync(g.exe) &&
         !exeDetect.isKnownNonGameExe(path.basename(g.exe)) &&
-        !taken.has(g.exe.toLowerCase())
+        !blocked.has(g.exe.toLowerCase())
       ) {
         e.exe = g.exe;
         taken.add(g.exe.toLowerCase());
@@ -400,8 +426,8 @@ module.exports.reconcile = async (games) => {
       const gameDirKey = path.resolve(g.gameDir).toLowerCase();
       if (takenGameDirs.has(gameDirKey)) continue;
       const emu = goldberg.detectEmulator(g.gameDir);
-      const res = exeDetect.detectConfident(g.gameDir, g.name, { dllPaths: emu.dll, taken, takenGameDirs, ...exeHintsFor(g) });
-      if (res && !taken.has(res.full.toLowerCase())) {
+      const res = exeDetect.detectConfident(g.gameDir, g.name, { dllPaths: emu.dll, taken: blocked, takenGameDirs, ...exeHintsFor(g) });
+      if (res && !blocked.has(res.full.toLowerCase())) {
         e.exe = res.full;
         taken.add(res.full.toLowerCase());
         takenGameDirs.add(gameDirKey);

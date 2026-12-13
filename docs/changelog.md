@@ -188,6 +188,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The executable set for a RetroAchievements game stays set after a refresh.** When the PC port
+  you picked also had its own tile (a RecompLauncher port, for example), the next scan cleared the
+  path, so the game showed as not installed again. This covers PlayStation and Xbox profile games too.
 - **Turning off Merge Duplicates no longer hides unlocks.** A game saved in several places showed
   only the first save's achievements when the setting was off. Every save of a game is now always
   read; the setting only decides whether the same game from two stores shares one tile.

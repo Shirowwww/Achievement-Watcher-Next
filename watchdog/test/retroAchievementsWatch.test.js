@@ -119,7 +119,7 @@ async function runTicks(t, steps) {
   const ctx = context();
   const env = {
     exe,
-    configure: (appid) => fs.writeFileSync(path.join(dir, 'cfg', 'exeList.db'), JSON.stringify([{ appid, exe, args: '' }])),
+    configure: (...appids) => fs.writeFileSync(path.join(dir, 'cfg', 'exeList.db'), JSON.stringify(appids.map((appid) => ({ appid, exe, args: '' })))),
     run: (list) => (running = list),
     advance: (ms) => (clock += ms),
     tick: () => tick(ctx),
@@ -140,6 +140,17 @@ test('the executable configured for a RetroAchievements game switches to fast po
     env.advance(10 * 1000);
     await env.tick();
     assert.equal(env.polls(), 3, 'and polled every few seconds while it runs');
+  });
+});
+
+test('a port whose own tile is listed first still polls fast for the RetroAchievements game sharing its exe', async (t) => {
+  await runTicks(t, async (env) => {
+    env.configure('recomplauncher-primerecomp', 'ra-3154');
+    await env.tick();
+    env.run([{ process: 'MGSTTS.exe', pid: 42 }]);
+    env.advance(10 * 1000);
+    await env.tick();
+    assert.equal(env.polls(), 2);
   });
 });
 

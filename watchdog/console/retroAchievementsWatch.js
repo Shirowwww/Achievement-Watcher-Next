@@ -103,7 +103,7 @@ function earnsRetroAchievements(entry) {
   if (known.integration) return true;
   if (known.raGame === undefined) {
     const file = exeList.exeListFile(ra.getUserDataPath());
-    known.raGame = !!exeListStamp && !!known.exe && ra.isRetroAchievementsAppid(exeList.appidForExecutable(known.exe, { file }));
+    known.raGame = !!exeListStamp && !!known.exe && exeList.appidsForExecutable(known.exe, { file }).some((appid) => ra.isRetroAchievementsAppid(appid));
   }
   return known.raGame;
 }

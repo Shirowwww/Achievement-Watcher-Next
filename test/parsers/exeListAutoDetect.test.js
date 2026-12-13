@@ -163,3 +163,51 @@ test('a placeholder tile over the same install never takes the executable set fo
   list = await exeList.list();
   assert.strictEqual(list.find((e) => e.appid === account.appid).exe, exe);
 });
+
+/*
+  The same account game against a real record of the port's install (RecompLauncher's own tile of
+  the game): whichever comes first, and whether that tile has the executable too, the path the user
+  set for the account game survives the scan, and the port's tile keeps its own.
+*/
+for (const order of ['port first', 'account first']) {
+  for (const portHasExe of [false, true]) {
+    for (const accountSource of ['RetroAchievements', 'PlayStation Network', 'Xbox 360 Profile']) {
+      test(`an account game keeps its executable over a port tile of the same install (${accountSource}, ${order}, port exe ${portHasExe})`, async () => {
+        const dir = tmpGame('primerecomp');
+        const exe = path.join(dir, 'primerecomp.exe');
+        writeBytes(exe);
+        const port = { appid: 'recomplauncher-primerecomp', name: 'Prime Recomp', source: 'RecompLauncher', gameDir: dir };
+        const account = { appid: 'ra-3154', name: 'Metroid Prime (GameCube)', source: accountSource, gameDir: dir };
+        const rows = [
+          { appid: port.appid, exe: portHasExe ? exe : '', args: '' },
+          { appid: account.appid, exe, args: '' },
+        ];
+        const games = order === 'port first' ? [port, account] : [account, port];
+        await exeList.save(order === 'port first' ? rows : rows.toReversed());
+
+        await exeList.reconcile(games);
+        let list = await exeList.list();
+        assert.strictEqual(list.find((e) => e.appid === account.appid).exe, exe, 'the account game keeps the path the user set');
+        if (portHasExe) assert.strictEqual(list.find((e) => e.appid === port.appid).exe, exe, 'the port tile keeps its own');
+
+        // A second scan, with the account game's folder now known from that path: still there.
+        await exeList.reconcile(games);
+        list = await exeList.list();
+        assert.strictEqual(list.find((e) => e.appid === account.appid).exe, exe);
+      });
+    }
+  }
+}
+
+test('an account game with no folder of its own keeps an executable set inside a port tile', async () => {
+  const dir = tmpGame('mgs-snakes');
+  const exe = path.join(dir, 'mgs_snakes.exe');
+  writeBytes(exe);
+  const port = { appid: 'recomplauncher-mgs-snakes', name: 'Twin Snakes Recomp', source: 'RecompLauncher', gameDir: dir };
+  const account = { appid: 'ra-3535', name: 'Metal Gear Solid: The Twin Snakes (GameCube)', source: 'RetroAchievements' };
+  await exeList.save([{ appid: account.appid, exe, args: '' }]);
+
+  await exeList.reconcile([port, account]);
+  const list = await exeList.list();
+  assert.strictEqual(list.find((e) => e.appid === account.appid).exe, exe);
+});
