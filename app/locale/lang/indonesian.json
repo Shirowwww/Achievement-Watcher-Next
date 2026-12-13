@@ -161,6 +161,14 @@
         "description": "Tekan pintasan ini saat game berjalan untuk menampilkan overlay pencapaian dalam game. Klik ikon pensil untuk mengubahnya, atau ikon mata untuk melihat pratinjau overlay tanpa menjalankan game.",
         "preview": "Pratinjau overlay"
       },
+      "interactHotkey": {
+        "name": "Pintasan mouse overlay",
+        "description": "Saat overlay terbuka, pintasan ini meneruskan klik Anda ke game, dan menekannya lagi mengembalikannya ke overlay."
+      },
+      "keyboardHotkey": {
+        "name": "Pintasan keyboard overlay",
+        "description": "Saat overlay terbuka, pintasan ini memberinya keyboard untuk mencari atau memakai menunya, dan menekannya lagi mengembalikan keyboard ke game."
+      },
       "scale": "Skala Notifikasi",
       "duration": "Durasi animasi"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Judul game dalam bahasa saya",
         "description": "Menampilkan setiap game dengan judul yang diberikan Steam dalam bahasa pencapaian Anda, jika Steam memilikinya. Judul bahasa Inggris tetap menjadi cadangan, dan nama yang Anda atur sendiri selalu diutamakan."
+      },
+      "extraLanguages": {
+        "name": "Bahasa pencapaian tambahan",
+        "description": "Nama bahasa Steam dipisahkan koma, misalnya: french, german. Teks pencapaian juga disimpan dalam bahasa ini, selain bahasa Inggris dan bahasa antarmuka.",
+        "invalid": "Bukan nama bahasa Steam: {names}"
       },
       "startup": {
         "name": "Jalankan saat startup",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Pengiriman di Linux",
         "common": "Dasar",
         "toast": "Notifikasi Windows",
         "transport": "Integrasi",
@@ -650,6 +664,20 @@
       },
       "testHint": "Setiap tombol menampilkan contoh notifikasi dengan pengaturan Anda saat ini.",
       "option": {
+        "linuxRoute": {
+          "description": "Cara setiap jenis notifikasi sampai kepada Anda di Linux. Otomatis mengikuti mode di atas dan memakai notifikasi Steam di Mode Game saat plugin Decky terpasang.",
+          "main": "Pencapaian terbuka",
+          "rare": "Pencapaian langka",
+          "platinum": "Selesai 100%",
+          "progress": "Kemajuan",
+          "playtime": "Waktu bermain",
+          "value": {
+            "auto": "Otomatis",
+            "popup": "Popup animasi",
+            "decky": "Notifikasi Steam (Decky)",
+            "system": "Notifikasi sistem"
+          }
+        },
         "transportMode": {
           "name": "Transport notifikasi",
           "description": "Pilih satu sistem notifikasi yang aktif",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Suara untuk pop-up progres. “Sama seperti pembukaan” mempertahankan suara di atas, “Tidak ada” membisukannya sementara pembukaan tetap bersuara.",
         "overlayVolume": "Volume",
         "overlayVolumeDesc": "Kekerasan suara notifikasi - pop-up overlay dalam game dapat dikuatkan hingga 200%, suara notifikasi Windows kustom dibatasi 100%",
+        "overlayVolumeRare": "Volume langka",
+        "overlayVolumePlatinum": "Volume platinum",
+        "overlayVolumeProgress": "Volume progres",
+        "overlayVolumeKindDesc": "Kerasnya jenis notifikasi ini; secara bawaan mengikuti volume utama",
+        "overlayVolumeMain": "Utama",
         "overlayDuration": "Durasi",
         "overlayDurationDesc": "Berapa lama pop-up overlay dalam game bertahan di layar. Auto membiarkan preset yang menentukan; sebuah nilai membatasi waktu tampilnya.",
         "overlayDurationAuto": "Auto",
@@ -1330,7 +1363,11 @@
             "empty": "Anda belum punya preset sendiri. Buat satu di perancang dan preset itu akan muncul di sini.",
             "search": "Cari preset",
             "noMatch": "Tidak ada preset yang cocok.",
-            "states": "Tampilkan kartu sebagai"
+            "states": "Tampilkan kartu sebagai",
+            "all": "Semua",
+            "favorites": "Favorit",
+            "favorite": "Favorit",
+            "noFavorites": "Belum ada favorit: beri bintang pada preset agar tersimpan di sini."
           }
         },
         "souvenirTitle": "Tangkapan layar suvenir",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Satu klip menyimpan pencapaian yang dibuka berselang beberapa detik dalam satu video. Satu per pencapaian menyimpan video untuk masing-masing, dengan nama pencapaiannya.",
         "clipCombineJoin": "Satu klip",
         "clipCombineSeparate": "Satu per pencapaian",
+        "clipReplay": "Perekam",
+        "clipReplayDesc": "AW Next merekam game sendiri. Dengan NVIDIA atau AMD Instant Replay, driver grafis yang merekam: setelah setiap pencapaian ia menyimpan buffernya, dan momen itu dipotong dari file tersebut tanpa encode ulang. Untuk AMD, AW Next menekan pintasan simpan Instant Replay Anda. Aktifkan dulu Instant Replay dan perekaman desktop di aplikasi NVIDIA atau AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Hapus replay driver",
+        "clipReplayDeleteDesc": "Setelah klip dipotong, hapus file replay yang disimpan driver untuknya. Hanya file itu yang tersentuh, dan hanya jika tidak ada yang mengubahnya sementara itu.",
+        "clipReplayHistory": "Gabungkan simpanan berdekatan",
+        "clipReplayHistoryDesc": "Menyimpan setiap replay hingga 145 detik, agar pencapaian yang dekat dengan sebelumnya bisa dipotong dari kedua simpanan. Paling banyak 32 file atau 16 GB.",
         "clipEngine": "Perekam",
         "clipEngineDesc": "gpu-screen-recorder merekam dengan kartu grafis hampir tanpa beban. Perekam perangkat lunak berjalan di PC mana pun, tetapi melakukan encoding dengan prosesor, menyimpan file WebM, dan merekam suara seluruh PC.",
         "clipEngineSoftware": "Perangkat lunak (memakai prosesor)",
@@ -1635,13 +1679,17 @@
         "description": "Emulator Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE melalui XLiveLessNess"
+        "description": "Games for Windows LIVE melalui XLiveLessNess atau xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Game emulator dari akun RetroAchievements Anda. Hubungkan di Pengaturan > Akun; pembukaan baru diumumkan selama emulator berjalan."
       },
       "psnLibrary": {
         "description": "Game dan piala dari akun PlayStation Anda. Hubungkan di Pengaturan > Akun; pustaka mengikutinya dengan sendirinya."
+      },
+      "pocketpsn": {
+        "name": "Gunakan PocketPSN jika Exophase tidak punya daftar piala",
+        "description": "Daftar piala PlayStation dan kelangkaan platinum diambil dari Exophase lebih dulu. Jika tidak ada apa pun untuk sebuah game, AW Next mencarinya di PocketPSN."
       },
       "markerpatch": {
         "name": "Perbaikan dan port game",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (bawaan): buka atau tutup overlay dalam game. Ubah di Pengaturan > Umum.",
         "Ctrl+Alt+Shift+Panah memindahkan overlay; Ctrl+Alt+Shift+1-5 menempelkannya ke posisi preset; Ctrl+Alt+Shift+C mengaktifkan atau menonaktifkan klik tembus.",
+        "Ctrl+Alt+Shift+F memberikan keyboard ke overlay, untuk mencari atau memakai menunya; tekan lagi untuk mengembalikan keyboard ke game.",
         "Di overlay, / memfokuskan pencarian dan Esc menghapusnya. Di desainer preset, Ctrl+Z dan Ctrl+Y membatalkan dan mengulangi.",
         "Ctrl+F memfokuskan pencarian Pengaturan dan Esc menghapusnya. F5 menyegarkan perpustakaan."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Prefix Wine/Proton",
+    "addPrefixHint": "folder yang berisi drive_c",
+    "prefixInvalid": "Folder ini bukan prefix Wine. Pilih folder yang berisi drive_c dan user.reg.",
+    "prefixAdded": "Prefix ditambahkan: {path}. Pencarian dijalankan lagi dengannya.",
     "settingsLabel": "Panduan awal",
     "settingsButton": "Buka panduan",
     "settingsHelp": "Buka kembali panduan penyiapan untuk profil, folder, sumber, dan notifikasi.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Kendali overlay",
     "controllerHint": "Buka: Back + Start + LB · Kendali overlay: LB + X · Pindah/gulir: LB + RB",
     "controllerOpen": "Buka",
-    "controllerMove": "Pindah/gulir"
+    "controllerMove": "Pindah/gulir",
+    "navHint": "{navigate} Navigasi · {select} Pilih · {menu} Menu · {back} Kembali · {move} Pindah · {scroll} Gulir",
+    "actionFailed": "Pencapaian ini tidak dapat diubah.",
+    "continueInWindow": "Lanjutkan di jendela AW Next."
   },
   "dialogs": {
     "find-step-folders": "Mencari folder game",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Atur ulang pencapaian {count} game…",
     "remove-many-menu": "Hapus {count} game dari AW Next",
     "selection-clear": "Hapus pilihan",
+    "selection-count": "{count} dipilih",
+    "selection-hide": "Sembunyikan",
     "reset-many-confirm-title": "Atur ulang pencapaian game-game ini?",
     "reset-many-confirm-message": "Semua pencapaian dari {count} game kembali terkunci, sehingga dapat dibuka lagi.",
     "reset-many-detail-games": "Setiap game ini dicadangkan, lalu diatur ulang:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Notifikasi berfungsi",
     "gh-check-counters": "Penghitung progres",
     "gh-check-nemirtingas": "Emulator Epic",
+    "gh-check-readiness": "File emulator",
+    "gh-simple-readiness-problem": "File emulator perlu diperiksa",
+    "gh-readiness-exe-outside": "Program game yang dipilih tidak berada di folder yang diperiksa AW Next ({dir}), jadi file emulator di sana bukan yang dimuat game. Temukan game itu lagi.",
+    "gh-readiness-dll-damaged": "{file} di {dir} kosong atau bukan pustaka Windows (unduhan atau antivirus mungkin merusaknya), sehingga emulator tidak pernah berjalan.",
+    "gh-readiness-dll-bitness": "{file} di {dir} adalah file {found}-bit, tetapi namanya menyebut {wanted}-bit, sehingga game tidak dapat memuatnya dan emulator tidak pernah berjalan.",
+    "gh-readiness-dll-other-arch": "Game ini {bits}-bit dan memuat {wanted}, tetapi {dir} hanya berisi {file}, versi {otherBits}-bit, sehingga emulator tidak dimuat.",
+    "gh-readiness-dll-not-beside-exe": "Game ini memuat {wanted} dari {dir}, dan file itu tidak ada di sana, sehingga emulator tidak dimuat.",
+    "gh-readiness-account-missing": "Nama akun yang diatur AW Next untuk emulator tidak ada di pengaturannya. Lengkapi pengaturan emulator untuk menuliskannya lagi.",
     "gh-simple-counters-ok": "Penghitung tersedia",
     "gh-simple-counters-missing": "Penghitung belum tersedia",
     "gh-simple-counters-none": "Game ini tidak punya penghitung progres",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Akan disimpan sebagai preset baru, “{name}”; ubah Nama untuk memberinya nama lain.",
     "preset-layer-start-hidden": "“{start}” disembunyikan saat Anda mengkustomisasi preset. Pilih “{none}” untuk memunculkannya kembali.",
     "preset-play-popup": "Preset ini menggambar kartunya dengan kodenya sendiri, jadi diputar di popup sungguhan, di layar.",
-    "preset-play-reduced": "Windows diatur untuk menampilkan lebih sedikit animasi, jadi pratinjau tetap diam. Aktifkan kembali “Efek animasi” di pengaturan Windows untuk melihatnya."
+    "preset-play-reduced": "Windows diatur untuk menampilkan lebih sedikit animasi, jadi pratinjau tetap diam. Aktifkan kembali “Efek animasi” di pengaturan Windows untuk melihatnya.",
+    "auto-backup-title": "Cadangan otomatis",
+    "auto-backup-off": "Mati",
+    "auto-backup-daily": "Setiap hari",
+    "auto-backup-weekly": "Setiap minggu",
+    "auto-backup-interval": "Setiap beberapa jam",
+    "auto-backup-weekday": "Hari",
+    "auto-backup-every": "Setiap (jam)",
+    "auto-backup-time": "Waktu",
+    "auto-backup-folder": "Folder",
+    "auto-backup-folder-none": "Belum ada folder dipilih",
+    "auto-backup-choose": "Pilih…",
+    "auto-backup-keep": "Cadangan yang disimpan",
+    "auto-backup-postpone": "Tunggu saat game berjalan",
+    "auto-backup-now": "Cadangkan sekarang",
+    "auto-backup-last": "Cadangan terakhir: {date}",
+    "auto-backup-last-failed": "Cadangan terakhir gagal ({date}): {error}",
+    "auto-backup-never": "Belum ada cadangan otomatis.",
+    "auto-backup-need-folder": "Pilih folder terlebih dahulu.",
+    "auto-backup-waiting-game": "Menunggu game ditutup.",
+    "auto-backup-next": "Berikutnya: {date}",
+    "auto-backup-error-folder": "Folder cadangan tidak dapat dijangkau.",
+    "ach-unlock-date-menu": "Ubah tanggal terbuka…",
+    "ach-unlock-at-menu": "Tandai terbuka pada…",
+    "ach-picked-unlock-at-one": "Tandai 1 terbuka pada…",
+    "ach-picked-unlock-at": "Tandai {count} terbuka pada…",
+    "unlock-date-title": "Tanggal terbuka",
+    "unlock-date-count": "{count} pencapaian",
+    "datetime-date": "Tanggal",
+    "datetime-time": "Waktu",
+    "datetime-now": "Sekarang",
+    "datetime-local-hint": "Waktu lokal Anda.",
+    "datetime-invalid": "Ini bukan tanggal dan waktu yang valid.",
+    "datetime-dst-gap": "Waktu ini tidak ada pada hari itu: jam dimajukan.",
+    "datetime-future": "Pilih waktu yang bukan di masa depan.",
+    "edit-last-played": "Ubah terakhir dimainkan…",
+    "edit-last-played-hint": "Total waktu bermain tetap sama.",
+    "edit-last-played-failed": "Tidak dapat menyimpan tanggal terakhir dimainkan.",
+    "profile-stats-filter-all": "Semua platform",
+    "profile-stats-filter-label": "Platform",
+    "profile-stats-psn-grades": "Trofi PlayStation yang diraih",
+    "duration-short-days": "{count} hr",
+    "duration-short-hours": "{count} j",
+    "duration-short-minutes": "{count} mnt",
+    "duration-short-seconds": "{count} dtk"
   },
   "watchdog": {
     "rare": "Langka {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Ini adalah notifikasi uji dari AW Next.",
     "playedFor": "Anda bermain selama {duration}",
     "trackingPlaytime": "Melacak waktu bermain",
-    "playtime": "Waktu Bermain"
+    "playtime": "Waktu Bermain",
+    "deckyOpenApp": "Buka AW Next",
+    "deckyShowOverlay": "Tampilkan overlay",
+    "deckyRefresh": "Muat ulang",
+    "deckySearch": "Cari pencapaian",
+    "deckyGame": "Game",
+    "deckyCurrentGame": "Game saat ini",
+    "deckyAll": "Semua",
+    "deckyLocked": "Terkunci",
+    "deckyUnlocked": "Terbuka",
+    "deckyPinned": "Disematkan",
+    "deckyPin": "Sematkan",
+    "deckyUnpin": "Lepas sematan",
+    "deckyPrevious": "Sebelumnya",
+    "deckyNext": "Berikutnya",
+    "deckyLoading": "Memuat...",
+    "deckyEmpty": "Tidak ada pencapaian yang cocok.",
+    "deckyNoGame": "Tidak ada game yang berjalan. Pilih salah satu di atas."
   },
   "platform": {
     "linux": {

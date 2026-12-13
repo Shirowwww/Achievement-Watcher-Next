@@ -55,9 +55,25 @@ function calculateLibraryStats(games, { installedOnly = false, isStarted = defau
   here because the renderer already classifies sources for the tile badges, and two answers to
   "which platform is this" is how a game ends up counted under a badge it does not carry.
 */
-function calculateDetailedLibraryStats(games, { installedOnly = false, groupOf = null, isStarted = defaultIsStarted } = {}) {
+/*
+  `platform` narrows every figure to one group key; `platforms` still lists every group with a
+  tracked game, so the filter keeps offering the others. An unknown key matches nothing.
+*/
+function calculateDetailedLibraryStats(games, { installedOnly = false, groupOf = null, isStarted = defaultIsStarted, platform = '' } = {}) {
   const all = (Array.isArray(games) ? games : []).filter(Boolean);
-  const visible = installedOnly ? all.filter(isInstalled) : all;
+  const installed = installedOnly ? all.filter(isInstalled) : all;
+  const groupInfo = (game) => {
+    const group = (typeof groupOf === 'function' && groupOf(game)) || null;
+    const key = String((group && group.key) || game.source || 'unknown');
+    return { key, label: String((group && group.label) || key) };
+  };
+  const platforms = new Map();
+  for (const game of installed) {
+    if (!game.achievement || Number(game.achievement.total) <= 0) continue;
+    const info = groupInfo(game);
+    if (!platforms.has(info.key)) platforms.set(info.key, info);
+  }
+  const visible = platform ? installed.filter((game) => groupInfo(game).key === String(platform)) : installed;
   const tracked = visible.filter((game) => game.achievement && Number(game.achievement.total) > 0);
 
   const stats = {
@@ -67,6 +83,7 @@ function calculateDetailedLibraryStats(games, { installedOnly = false, groupOf =
     completion: { overall: 0, average: 0, started: 0 },
     playtime: { seconds: 0, games: 0 },
     groups: [],
+    platforms: [...platforms.values()].sort((a, b) => a.label.localeCompare(b.label) || a.key.localeCompare(b.key)),
   };
 
   const groups = new Map();
@@ -74,22 +91,20 @@ function calculateDetailedLibraryStats(games, { installedOnly = false, groupOf =
   for (const game of tracked) {
     const total = Number(game.achievement.total) || 0;
     const unlocked = Math.min(total, Number.parseInt(game.achievement.unlocked, 10) || 0);
+    const state = unlocked >= total ? 'perfect' : unlocked > 0 ? 'inProgress' : 'notStarted';
     stats.achievements.unlocked += unlocked;
     stats.achievements.total += total;
-    if (unlocked >= total) stats.games.perfect += 1;
-    else if (unlocked > 0) stats.games.inProgress += 1;
-    else stats.games.notStarted += 1;
+    stats.games[state] += 1;
 
-    const group = (typeof groupOf === 'function' && groupOf(game)) || null;
-    const key = String((group && group.key) || game.source || 'unknown');
+    const { key, label } = groupInfo(game);
     if (!groups.has(key)) {
-      groups.set(key, { key, label: String((group && group.label) || key), games: 0, perfect: 0, unlocked: 0, total: 0, completion: 0 });
+      groups.set(key, { key, label, games: 0, perfect: 0, inProgress: 0, notStarted: 0, unlocked: 0, total: 0, completion: 0 });
     }
     const bucket = groups.get(key);
     bucket.games += 1;
     bucket.unlocked += unlocked;
     bucket.total += total;
-    if (unlocked >= total) bucket.perfect += 1;
+    bucket[state] += 1;
   }
 
   // Playtime is only counted where it is known: a library where nothing has been launched through
@@ -115,4 +130,16 @@ function calculateDetailedLibraryStats(games, { installedOnly = false, groupOf =
   return stats;
 }
 
-module.exports = { calculateLibraryStats, calculateDetailedLibraryStats, isInstalled };
+const GROUP_SORT_KEYS = Object.freeze(['label', 'games', 'perfect', 'unlocked', 'completion']);
+
+// The platform table in the order of one column; ties fall back to the name, then the key.
+function sortGroups(groups, key = 'games', ascending = false) {
+  const column = GROUP_SORT_KEYS.includes(key) ? key : 'games';
+  const byName = (a, b) => a.label.localeCompare(b.label) || a.key.localeCompare(b.key);
+  return [...(Array.isArray(groups) ? groups : [])].sort((a, b) => {
+    const diff = column === 'label' ? byName(a, b) : a[column] - b[column];
+    return (ascending ? diff : -diff) || byName(a, b);
+  });
+}
+
+module.exports = { calculateLibraryStats, calculateDetailedLibraryStats, sortGroups, GROUP_SORT_KEYS, isInstalled };

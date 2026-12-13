@@ -9,6 +9,7 @@ const settingsFs = require('fs');
 const appPath = remote.app.getAppPath();
 const { escapeHtml } = require(path.join(appPath, 'util/escapeHtml.js'));
 const settingsToolCaches = require(path.join(appPath, 'util/toolCaches.js'));
+const achievementLanguages = require(path.join(appPath, 'util/achievementLanguages.js'));
 const userThemes = require(path.join(appPath, 'util/userThemes.js'));
 const themeLayers = require(path.join(appPath, 'util/themeLayers.js'));
 const themeMock = require(path.join(appPath, 'util/themeMock.js'));
@@ -19,6 +20,7 @@ const emulatorFixEligibility = require(path.join(appPath, 'util/emulatorFixEligi
 const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
 const { focusTrapTarget } = require(path.join(appPath, 'util/panelFocus.js'));
 const { t } = require(path.join(appPath, 'locale/t.js'));
+const { recordedKeyName: recordedHotkeyName } = require(path.join(appPath, 'util/hotkeyAccelerator.js'));
 // Renamed from the module's own name: the main window loads app.js and every ui/*.js as classic
 // scripts sharing one global scope, and app.js already declares `libraryChrome` (see
 // test/integration/rendererScope.test.js).
@@ -26,7 +28,7 @@ const settingsLibraryChrome = require(path.join(appPath, 'util/libraryChrome.js'
 const settingsSteamId64 = require(path.join(appPath, 'util/steamId64.js'));
 const settingsRarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const libraryRefresh = require(path.join(appPath, 'util/libraryRefresh.js'));
-const { renamedSound, tierSound } = require(path.join(appPath, 'util/notificationSounds.js'));
+const { renamedSound, tierSound, profileVolume, TIER_VOLUME_KEYS, EMULATOR_VOLUME_KEYS } = require(path.join(appPath, 'util/notificationSounds.js'));
 const interfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
 const updateChannel = require(path.join(appPath, 'util/updateChannel.js'));
 const settingsContainers = require(path.join(appPath, 'util/settingsContainers.js'));
@@ -132,6 +134,26 @@ const EMULATOR_SOUND_SELECTS = {
   '#option_overlaySoundKytyps5': 'notificationSoundKytyps5',
 };
 const PICKED_SOUND_SELECTS = [TIER_SOUND_SELECTS, ...Object.keys(EMULATOR_SOUND_SELECTS)].join(', ');
+// Each per-kind volume select by the options.ini key it writes; '' plays at the main volume.
+const VOLUME_SELECTS = Object.fromEntries(
+  [...Object.values(TIER_VOLUME_KEYS), ...Object.values(EMULATOR_VOLUME_KEYS)].map((key) => [`#option_overlay${key.slice('notification'.length)}`, key])
+);
+
+// A value saved by hand (37) gets its own entry rather than silently reading as another one.
+function showVolumeChoice(id, value) {
+  const select = $(id);
+  const wanted = value === '' || value == null ? '' : String(value);
+  if (wanted && !select.find(`option[value="${wanted}"]`).length) select.append($('<option>').attr('value', wanted).text(`${wanted}%`));
+  select.val(wanted).change();
+}
+
+// The per-kind volumes a test popup plays at: the rows once Settings is filled, the saved ones before.
+function previewVolumes(cfgOverlay) {
+  if (!settingsReady) return cfgOverlay;
+  const out = {};
+  for (const [id, key] of Object.entries(VOLUME_SELECTS)) out[key] = $(id).length ? String($(id).val() || '') : cfgOverlay[key];
+  return out;
+}
 
 /*
   The library half of a log export: counts for the whole library, and a read-only Game Health report
@@ -200,6 +222,8 @@ function deepActiveElement() {
   return element;
 }
 let keysDown = new Set();
+// The shortcut field being recorded: the overlay hotkey, or one of the overlay's own two.
+let hotkeyTarget = '#hotkey';
 let keys = '';
 let holdingKeysCheck = null;
 // Notifications tab auto-saves on every change once the form is populated; this guard prevents
@@ -439,11 +463,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     }
 
     function normalizeKey(e) {
-      const key = e.key;
-      if (key === ' ') return 'Space';
-      if (key === 'Control') return 'Ctrl';
-      if (key === 'Meta') return 'Cmd';
-      return key.length === 1 ? key.toUpperCase() : key;
+      return recordedHotkeyName(e);
     }
 
     function updateEmulatorUi() {
@@ -630,6 +650,15 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       }
     }
 
+    function showUnknownAchievementLanguages() {
+      const line = $('#achievement-languages-invalid');
+      const { unknown } = achievementLanguages.parseLanguageList($('#option_achievementLanguages').val());
+      const template = line.attr('data-template') || 'Not a Steam language name: {names}';
+      line.text(unknown.length ? template.replace('{names}', unknown.join(', ')) : '').prop('hidden', unknown.length === 0);
+      $('#option_achievementLanguages').attr('aria-invalid', String(unknown.length > 0));
+    }
+    $('#option_achievementLanguages').on('input', showUnknownAchievementLanguages);
+
     function splitControllerBinding(value) {
       return String(value || '').split('+').map((part) => part.trim().toUpperCase()).filter(Boolean);
     }
@@ -795,6 +824,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         }
       }
       fillLibraryChromeUi();
+      $('#option_achievementLanguages').val(String(app.config.achievement.languages || ''));
+      showUnknownAchievementLanguages();
       if (!app.config.general) app.config.general = {};
       $('#option_startWithWindows').val(String(app.config.general.startWithWindows !== false)).change();
       $('#option_disableHardwareAccel').val(String(app.config.general.disableHardwareAccel === true)).change();
@@ -866,6 +897,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       syncRarityThresholdsChoice();
 
       $('#hotkey').text(app.config.overlay.hotkey);
+      $('#hotkey-interact').text(app.config.overlay.interactHotkey);
+      $('#hotkey-keyboard').text(app.config.overlay.keyboardHotkey);
 
       for (let option in app.config.notification) {
         if ($(`#option_${option} option[value="${app.config.notification[option]}"]`).length > 0) {
@@ -889,6 +922,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // overlay.notification*. The preset dropdown is filled from the bundled preset library.
       const cfgOverlay = app.config.overlay || {};
       $('#option_notifMode').val(app.config.notification_transport.mode || 'auto').change();
+      // Linux: one delivery route per notification profile (util/notificationRoute.js).
+      const routes = app.config.notification_route || {};
+      $('#options-notify-routes select[data-route-profile]').each(function () {
+        $(this).val(routes[this.dataset.routeProfile] || 'auto').change();
+      });
       $('#option_overlayPosition').val(cfgOverlay.notificationPosition || 'center-bottom').change();
       $('#option_overlayScale').val(String(cfgOverlay.notificationScale || 1)).change();
       $('#option_overlayOpacity').val(String(cfgOverlay.notificationOpacity || 100)).change();
@@ -896,6 +934,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_overlayProgressPosition').val(cfgOverlay.notificationProgressPosition || '').change();
       $('#option_overlayProgressScale').val(String(cfgOverlay.notificationProgressScale || '')).change();
       $('#option_overlayVolume').val(String(cfgOverlay.notificationVolume != null ? cfgOverlay.notificationVolume : 100)).change();
+      for (const [id, key] of Object.entries(VOLUME_SELECTS)) showVolumeChoice(id, cfgOverlay[key]);
       $('#option_overlayDuration').val(String(cfgOverlay.notificationDuration || 'auto')).change();
       const cfgSouvenir = app.config.souvenir || {};
       $('#option_souvenirScreenshot').val(String(cfgSouvenir.screenshot === true)).change();
@@ -915,6 +954,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_clipMic').val(String(cfgClip.clipMic)).change();
       $('#option_clipCapture').val(cfgClip.clipCapture === 'screen' ? 'screen' : 'game').change();
       $('#option_clipCombine').val(cfgClip.clipCombine).change();
+      $('#option_clipReplay').val(cfgClip.clipReplay).change();
+      $('#option_clipReplayDelete').val(String(cfgClip.clipReplayDelete)).change();
+      $('#option_clipReplayHistory').val(String(cfgClip.clipReplayHistory)).change();
       if (process.platform === 'linux') {
         $('#option_clipEngine').val(cfgClip.clipEngine).change();
         showClipEngineStatus();
@@ -1039,10 +1081,12 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     window.addEventListener('keydown', (e) => {
       if (!listeningHotkey) return;
-      keysDown.add(normalizeKey(e));
-      keys = Array.from(keysDown).join(' + ');
-      $('#hotkey').text(keys);
       e.preventDefault();
+      const name = normalizeKey(e);
+      if (!name) return;
+      keysDown.add(name);
+      keys = Array.from(keysDown).join(' + ');
+      $(hotkeyTarget).text(keys);
     });
 
     window.addEventListener('keyup', (e) => {
@@ -1054,7 +1098,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       holdingKeysCheck = setTimeout(() => {
         if (keysDown.size > 0) {
           keys = Array.from(keysDown).join(' + ');
-          $('#hotkey').text(keys);
+          $(hotkeyTarget).text(keys);
         }
       }, 250);
       if (keysDown.size === 0) {
@@ -1063,9 +1107,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       }
     });
 
-    $('#btn-hotkey-edit').click(function () {
+    $('#btn-hotkey-edit, .hotkey-edit').click(function () {
+      hotkeyTarget = this.id === 'btn-hotkey-edit' ? '#hotkey' : `#${this.getAttribute('data-hotkey-target')}`;
       listeningHotkey = true;
-      $('#hotkey').text('...');
+      $(hotkeyTarget).text('...');
     });
 
     // Preview the real overlay for the selected or first game.
@@ -1499,6 +1544,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const previousLayout = app.config.achievement.libraryLayout;
 
       app.config.overlay.hotkey = $('#hotkey').text();
+      app.config.overlay.interactHotkey = $('#hotkey-interact').text();
+      app.config.overlay.keyboardHotkey = $('#hotkey-keyboard').text();
       $(settingsContainers.rightsOf(settingsContainers.GENERAL))
         .children('select')
         .each(function () {
@@ -1530,6 +1577,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // re-request their covers if the orientation changed) instead of rebuilding the library.
       if (typeof window.applyLibraryView === 'function') window.applyLibraryView(app.config.achievement.libraryLayout, previousLayout);
       Object.assign(app.config.achievement, readLibraryChromeUi());
+      // Names it cannot read are dropped; the field already said which ones.
+      app.config.achievement.languages = achievementLanguages.parseLanguageList($('#option_achievementLanguages').val()).value;
       // Read on the next game opened (app.js, showGameOverview); the tiles' top-left button follows it now.
       app.config.achievement.libraryGamePage = $('#option_libraryGamePage').val() !== 'false';
       if (typeof window.paintTileEntryButtons === 'function') window.paintTileEntryButtons();
@@ -5454,7 +5503,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           position: placement.position,
           scale: placement.scale,
           edgeGap: notificationPlacement.normalizeEdgeGap(settingsReady ? $('#option_overlayEdgeGap').val() : cfgOverlay.notificationEdgeGap),
-          volume: globalVolume,
+          volume: profileVolume(previewVolumes(cfgOverlay), { notificationType, rarityPercent: rarePct }, globalVolume),
           durationMs: durSec > 0 ? durSec * 1000 : undefined,
           // The primary icon. A preview has no per-achievement art, so a game-scoped one shows the
           // game's icon rather than the generic placeholder badge.
@@ -5896,6 +5945,13 @@ function readNotificationSettings() {
 
   // Overlay (in-game) notification - enable in notification_transport, look in overlay.notification*.
   app.config.notification_transport.mode = $('#option_notifMode').val() || 'auto';
+  if (process.platform === 'linux') {
+    const routes = { ...app.config.notification_route };
+    $('#options-notify-routes select[data-route-profile]').each(function () {
+      routes[this.dataset.routeProfile] = $(this).val() || 'auto';
+    });
+    app.config.notification_route = routes;
+  }
   if (!app.config.overlay) app.config.overlay = {};
   app.config.overlay.notificationPreset = $('#option_overlayPreset').val() || 'AW Next';
   app.config.overlay.notificationPresetXenia = $('#option_overlayPresetXenia').val() || '';
@@ -5924,6 +5980,9 @@ function readNotificationSettings() {
   }
   const volRaw = parseInt($('#option_overlayVolume').val(), 10);
   app.config.overlay.notificationVolume = Number.isFinite(volRaw) ? volRaw : 100;
+  for (const [id, key] of Object.entries(VOLUME_SELECTS)) {
+    if ($(id).length) app.config.overlay[key] = String($(id).val() || '');
+  }
   const durRaw = $('#option_overlayDuration').val();
   app.config.overlay.notificationDuration = durRaw === 'auto' || !durRaw ? 'auto' : parseInt(durRaw, 10) || 'auto';
 
@@ -5947,6 +6006,9 @@ function readClipSettings() {
     clipMic: $('#option_clipMic').val(),
     clipCapture: $('#option_clipCapture').val(),
     clipCombine: $('#option_clipCombine').val(),
+    clipReplay: $('#option_clipReplay').val(),
+    clipReplayDelete: $('#option_clipReplayDelete').val(),
+    clipReplayHistory: $('#option_clipReplayHistory').val(),
     // Linux only; elsewhere the row is gone and the setting keeps its saved value.
     clipEngine: $('#option_clipEngine').length ? $('#option_clipEngine').val() : app.config.souvenir && app.config.souvenir.clipEngine,
     // Set by the folder picker, not by a control.
@@ -5961,7 +6023,9 @@ function updateClipReadouts() {
   $('#options-notify-clip').toggleClass('clip-off', !clip.clip);
   // Each Linux recorder ignores one control (see app.css); gpu-screen-recorder records the whole screen.
   const linuxEngine = process.platform === 'linux' ? clip.clipEngine : null;
-  $('#options-notify-clip').attr('data-clip-engine', linuxEngine);
+  // Windows: the driver's Instant Replay replaces AW's recorder and its encoding rows (see app.css).
+  const windowsEngine = process.platform === 'win32' && clip.clipReplay !== 'off' ? 'replay' : null;
+  $('#options-notify-clip').attr('data-clip-engine', linuxEngine || windowsEngine);
   const recorded = linuxEngine === 'gpu' ? { ...clip, clipResolution: 'native' } : clip;
   $('#clipSeconds-value').text(localeText('settings.notification.option.clipSecondsValue', { seconds: clip.clipSeconds }) || `${clip.clipSeconds} s`);
   // The part before the unlock can never outgrow the clip: its slider ends at the clip length.

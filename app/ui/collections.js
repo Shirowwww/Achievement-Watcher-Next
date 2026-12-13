@@ -157,11 +157,29 @@
     button.empty().append(url ? $('<img class="collection-image" alt="">').attr('src', url) : glyph);
   }
 
+  // "All games > <collection>" over the grid while a collection filters it; the first part clears it.
+  function paintCrumb() {
+    const crumb = document.getElementById('collection-crumb');
+    if (!crumb) return;
+    const active = activeView();
+    crumb.hidden = !active;
+    if (!active) return;
+    crumb.setAttribute('aria-label', t('collections', 'Collections', 'Collections'));
+    crumb.style.setProperty('--collection-color', active.color || '');
+    crumb.querySelector('#collection-crumb-all span').textContent = t('collection-all', 'All games', 'Tous les jeux');
+    const name = crumb.querySelector('#collection-crumb-name');
+    name.textContent = active.name;
+    name.title = active.name;
+  }
+
   // Stats and the empty state follow the visible tiles, as they do for the installed-only filter.
   function applyFilter({ animateStats = false } = {}) {
     const list = document.querySelector('#game-list ul');
     if (list) collectionFilter.applyToList(list, activeMembers(), activeExcluded());
     paintButton();
+    paintCrumb();
+    // app.js's selection bar counts the picked tiles still shown; read when called, as app.js loads later.
+    if (typeof paintSelectionBar === 'function') paintSelectionBar();
     updateInstalledEmptyState();
     window.refreshProfileStats?.({ animate: animateStats });
     window.refreshProfileStatsPanel?.();
@@ -472,6 +490,21 @@
         }
       },
     });
+  }
+
+  // The selection bar's "Hide": the games go to the Hidden view, where "Show again" brings them back.
+  function hideMany(appids) {
+    const keys = (Array.isArray(appids) ? appids : [appids]).map(collections.normalizeGameKey).filter(Boolean);
+    if (!keys.length) return false;
+    reload();
+    try {
+      state = store.hideGames(keys);
+      applyFilter();
+      return true;
+    } catch (err) {
+      report(err);
+      return false;
+    }
   }
 
   function field(labelText) {
@@ -831,7 +864,7 @@
     if (collection) openForm(collection);
   }
 
-  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, refresh, activeId };
+  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId };
 
   $(function () {
     reload();
@@ -841,6 +874,7 @@
       event.preventDefault();
       openFilterMenu(event);
     });
+    $('#collection-crumb-all').on('click', () => setActive(''));
     applyFilter();
   });
 })(window.jQuery, window, document);

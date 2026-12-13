@@ -161,6 +161,14 @@
         "description": "Naciśnij ten skrót, gdy gra jest uruchomiona, aby pokazać nakładkę osiągnięć w grze. Kliknij ołówek, aby go zmienić, lub oko, aby zobaczyć podgląd nakładki bez uruchamiania gry.",
         "preview": "Podgląd nakładki"
       },
+      "interactHotkey": {
+        "name": "Skrót myszy nakładki",
+        "description": "Gdy nakładka jest otwarta, ten skrót przepuszcza kliknięcia do gry, a po kolejnym naciśnięciu oddaje je nakładce."
+      },
+      "keyboardHotkey": {
+        "name": "Skrót klawiatury nakładki",
+        "description": "Gdy nakładka jest otwarta, ten skrót daje jej klawiaturę do wyszukiwania i obsługi menu, a po kolejnym naciśnięciu oddaje klawiaturę grze."
+      },
       "scale": "Rozmiar powiadomienia",
       "duration": "Czas trwania animacji"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Tytuły gier w moim języku",
         "description": "Wyświetla każdą grę pod tytułem, który Steam podaje w języku twoich osiągnięć, jeśli Steam go ma. Tytuł angielski pozostaje rozwiązaniem zapasowym, a nazwa ustawiona przez ciebie zawsze ma pierwszeństwo."
+      },
+      "extraLanguages": {
+        "name": "Dodatkowe języki osiągnięć",
+        "description": "Nazwy języków Steam oddzielone przecinkami, na przykład: french, german. Teksty osiągnięć są zachowywane także w tych językach, obok angielskiego i języka interfejsu.",
+        "invalid": "To nie jest nazwa języka Steam: {names}"
       },
       "startup": {
         "name": "Uruchamiaj przy starcie",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Dostarczanie w Linuksie",
         "common": "Podstawy",
         "toast": "Powiadomienie systemu Windows",
         "transport": "Integracje",
@@ -650,6 +664,20 @@
       },
       "testHint": "Każdy przycisk pokazuje przykładowe powiadomienie z Twoimi bieżącymi ustawieniami.",
       "option": {
+        "linuxRoute": {
+          "description": "Jak każdy rodzaj powiadomienia dociera do Ciebie w Linuksie. Automatycznie działa według trybu powyżej i w trybie gry używa powiadomienia Steam, gdy zainstalowana jest wtyczka Decky.",
+          "main": "Odblokowania",
+          "rare": "Rzadkie odblokowania",
+          "platinum": "Ukończenie w 100%",
+          "progress": "Postęp",
+          "playtime": "Czas gry",
+          "value": {
+            "auto": "Automatycznie",
+            "popup": "Animowane okno",
+            "decky": "Powiadomienie Steam (Decky)",
+            "system": "Powiadomienie systemowe"
+          }
+        },
         "transportMode": {
           "name": "Transport powiadomień",
           "description": "Wybierz jeden aktywny system powiadomień",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Dźwięk wyskakujących powiadomień o postępie. Opcja „Taki sam jak odblokowania” zachowuje dźwięk powyżej, opcja „Brak” je wycisza, a odblokowania zachowują swój dźwięk.",
         "overlayVolume": "Głośność",
         "overlayVolumeDesc": "Głośność dźwięków powiadomień - okna overlay można wzmocnić do 200%, a niestandardowe dźwięki toast są ograniczone do 100%.",
+        "overlayVolumeRare": "Głośność rzadkich",
+        "overlayVolumePlatinum": "Głośność platyny",
+        "overlayVolumeProgress": "Głośność postępu",
+        "overlayVolumeKindDesc": "Głośność tego rodzaju powiadomień; domyślnie podąża za główną głośnością",
+        "overlayVolumeMain": "Główna",
         "overlayDuration": "Czas trwania",
         "overlayDurationDesc": "Jak długo wyskakująca nakładka pozostaje na ekranie. Auto pozwala ustawieniu zdecydować; wartość ogranicza czas na ekranie.",
         "overlayDurationAuto": "Automatycznie",
@@ -1330,7 +1363,11 @@
             "empty": "Nie masz jeszcze własnych presetów. Utwórz jeden w kreatorze, a pojawi się tutaj.",
             "search": "Szukaj presetów",
             "noMatch": "Żaden preset nie pasuje.",
-            "states": "Pokaż karty jako"
+            "states": "Pokaż karty jako",
+            "all": "Wszystkie",
+            "favorites": "Ulubione",
+            "favorite": "Ulubiony",
+            "noFavorites": "Brak ulubionych: oznacz preset gwiazdką, aby trzymać go tutaj."
           }
         },
         "souvenirTitle": "Zrzut pamiątkowy",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Jeden klip zachowuje osiągnięcia odblokowane w odstępie kilku sekund w jednym wideo. Jeden na osiągnięcie zapisuje wideo dla każdego z nich, nazwane jego nazwą.",
         "clipCombineJoin": "Jeden klip",
         "clipCombineSeparate": "Jeden na osiągnięcie",
+        "clipReplay": "Nagrywanie",
+        "clipReplayDesc": "AW Next sam nagrywa grę. Z NVIDIA lub AMD Instant Replay nagrywa sterownik karty graficznej: po każdym osiągnięciu zapisuje swój bufor, a moment osiągnięcia jest wycinany z tego pliku bez ponownego kodowania. W przypadku AMD AW Next naciska Twój skrót zapisu Instant Replay. Najpierw włącz Instant Replay i przechwytywanie pulpitu w aplikacji NVIDIA lub AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Usuń powtórkę sterownika",
+        "clipReplayDeleteDesc": "Po wycięciu klipu usuwa plik powtórki, który sterownik dla niego zapisał. Dotyczy to tylko tego pliku i tylko wtedy, gdy nic go w międzyczasie nie zmieniło.",
+        "clipReplayHistory": "Łącz bliskie zapisy",
+        "clipReplayHistoryDesc": "Przechowuje każdą powtórkę do 145 sekund, aby osiągnięcie bliskie poprzedniemu można było wyciąć z obu zapisów. Najwyżej 32 pliki lub 16 GB.",
         "clipEngine": "Rejestrator",
         "clipEngineDesc": "gpu-screen-recorder nagrywa za pomocą karty graficznej, obciążając system niemal wcale. Rejestrator programowy działa na każdym komputerze, ale koduje procesorem, zapisuje pliki WebM i nagrywa dźwięk z całego komputera.",
         "clipEngineSoftware": "Programowy (używa procesora)",
@@ -1635,13 +1679,17 @@
         "description": "Emulator Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE przez XLiveLessNess"
+        "description": "Games for Windows LIVE przez XLiveLessNess lub xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Gry z emulatorów z Twojego konta RetroAchievements. Połącz je w Ustawienia > Konta; nowe odblokowania są ogłaszane, gdy działa emulator."
       },
       "psnLibrary": {
         "description": "Gry i trofea z Twojego konta PlayStation. Połącz je w Ustawienia > Konta; biblioteka podąża za nim sama."
+      },
+      "pocketpsn": {
+        "name": "Używaj PocketPSN, gdy Exophase nie ma listy trofeów",
+        "description": "Listy trofeów PlayStation i rzadkość platyny pochodzą najpierw z Exophase. Gdy nie ma tam nic dla gry, AW Next szuka w PocketPSN."
       },
       "markerpatch": {
         "name": "Poprawki i porty gier",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (domyślnie): włącza lub wyłącza nakładkę w grze. Zmień go w Ustawienia > Ogólne.",
         "Ctrl+Alt+Shift+strzałki przesuwają nakładkę; Ctrl+Alt+Shift+1-5 przyciąga ją do ustalonej pozycji; Ctrl+Alt+Shift+C włącza lub wyłącza przeklikiwanie.",
+        "Ctrl+Alt+Shift+F przekazuje klawiaturę nakładce, aby wyszukiwać lub używać jej menu; naciśnij ponownie, aby oddać klawiaturę grze.",
         "W nakładce / przechodzi do wyszukiwania, a Esc je czyści. W projektancie ustawień Ctrl+Z i Ctrl+Y cofają i ponawiają.",
         "Ctrl+F przechodzi do wyszukiwania w Ustawieniach, a Esc je czyści. F5 odświeża bibliotekę."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Prefiks Wine/Proton",
+    "addPrefixHint": "folder zawierający drive_c",
+    "prefixInvalid": "Ten folder nie jest prefiksem Wine. Wybierz ten, który zawiera drive_c i user.reg.",
+    "prefixAdded": "Dodano prefiks: {path}. Wyszukiwanie uruchomiono ponownie z jego użyciem.",
     "settingsLabel": "Przewodnik pierwszego uruchomienia",
     "settingsButton": "Otwórz przewodnik",
     "settingsHelp": "Otwórz ponownie przewodnik konfiguracji dla profilu, folderów, źródeł i powiadomień.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Sterowanie interfejsem",
     "controllerHint": "Otwórz: Back + Start + LB · Sterowanie interfejsem: LB + X · Przesuwanie i przewijanie: LB + RB",
     "controllerOpen": "Otwórz",
-    "controllerMove": "Przesuń/przewiń"
+    "controllerMove": "Przesuń/przewiń",
+    "navHint": "{navigate} Nawiguj · {select} Wybierz · {menu} Menu · {back} Wstecz · {move} Przesuń · {scroll} Przewiń",
+    "actionFailed": "Nie udało się zmienić tego osiągnięcia.",
+    "continueInWindow": "Kontynuuj w oknie AW Next."
   },
   "dialogs": {
     "find-step-folders": "Szukanie folderów z grami",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Zresetuj osiągnięcia {count} gier…",
     "remove-many-menu": "Usuń {count} gier z AW Next",
     "selection-clear": "Wyczyść zaznaczenie",
+    "selection-count": "Zaznaczono: {count}",
+    "selection-hide": "Ukryj",
     "reset-many-confirm-title": "Zresetować osiągnięcia tych gier?",
     "reset-many-confirm-message": "Wszystkie osiągnięcia {count} gier wracają do stanu zablokowanego, aby można było odblokować je ponownie.",
     "reset-many-detail-games": "Każda z tych gier zostanie zarchiwizowana, a potem zresetowana:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Powiadomienia działają",
     "gh-check-counters": "Liczniki postępu",
     "gh-check-nemirtingas": "Emulator Epic",
+    "gh-check-readiness": "Pliki emulatora",
+    "gh-simple-readiness-problem": "Pliki emulatora wymagają uwagi",
+    "gh-readiness-exe-outside": "Wybrany program gry nie znajduje się w folderze sprawdzanym przez AW Next ({dir}), więc znajdujące się tam pliki emulatora nie są tymi, które gra ładuje. Wskaż grę ponownie.",
+    "gh-readiness-dll-damaged": "Plik {file} w {dir} jest pusty lub nie jest biblioteką Windows (mógł go uszkodzić pobieranie albo antywirus), więc emulator nigdy się nie uruchamia.",
+    "gh-readiness-dll-bitness": "Plik {file} w {dir} jest {found}-bitowy, choć jego nazwa wskazuje na wersję {wanted}-bitową, więc gra nie może go załadować i emulator nigdy się nie uruchamia.",
+    "gh-readiness-dll-other-arch": "Ta gra jest {bits}-bitowa i ładuje {wanted}, ale w {dir} jest tylko {file}, wersja {otherBits}-bitowa, więc emulator nie jest ładowany.",
+    "gh-readiness-dll-not-beside-exe": "Ta gra ładuje {wanted} z {dir}, a tego pliku tam brakuje, więc emulator nie jest ładowany.",
+    "gh-readiness-account-missing": "W ustawieniach emulatora brakuje nazwy konta, którą AW Next dla niego konfiguruje. Uzupełnij ustawienia emulatora, aby zapisać ją ponownie.",
     "gh-simple-counters-ok": "Liczniki dostępne",
     "gh-simple-counters-missing": "Liczniki jeszcze niedostępne",
     "gh-simple-counters-none": "Ta gra nie ma liczników postępu",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Zostanie zapisany jako nowy preset „{name}”; zmień Nazwę, aby nazwać go inaczej.",
     "preset-layer-start-hidden": "„{start}” jest ukryte, gdy dostosowujesz preset. Wybierz „{none}”, aby je przywrócić.",
     "preset-play-popup": "To ustawienie rysuje swoją kartę własnym kodem, więc odtwarza się w prawdziwym oknie podręcznym na ekranie.",
-    "preset-play-reduced": "System Windows jest ustawiony tak, aby pokazywać mniej animacji, więc podgląd pozostaje nieruchomy. Aby je zobaczyć, włącz ponownie „Efekty animacji” w ustawieniach systemu Windows."
+    "preset-play-reduced": "System Windows jest ustawiony tak, aby pokazywać mniej animacji, więc podgląd pozostaje nieruchomy. Aby je zobaczyć, włącz ponownie „Efekty animacji” w ustawieniach systemu Windows.",
+    "auto-backup-title": "Automatyczne kopie zapasowe",
+    "auto-backup-off": "Wyłączone",
+    "auto-backup-daily": "Codziennie",
+    "auto-backup-weekly": "Co tydzień",
+    "auto-backup-interval": "Co kilka godzin",
+    "auto-backup-weekday": "Dzień",
+    "auto-backup-every": "Co (godzin)",
+    "auto-backup-time": "Godzina",
+    "auto-backup-folder": "Folder",
+    "auto-backup-folder-none": "Nie wybrano folderu",
+    "auto-backup-choose": "Wybierz…",
+    "auto-backup-keep": "Zachowywane kopie",
+    "auto-backup-postpone": "Czekaj, gdy działa gra",
+    "auto-backup-now": "Utwórz kopię teraz",
+    "auto-backup-last": "Ostatnia kopia: {date}",
+    "auto-backup-last-failed": "Ostatnia kopia nie powiodła się ({date}): {error}",
+    "auto-backup-never": "Brak automatycznych kopii.",
+    "auto-backup-need-folder": "Najpierw wybierz folder.",
+    "auto-backup-waiting-game": "Oczekiwanie na zamknięcie gry.",
+    "auto-backup-next": "Następna: {date}",
+    "auto-backup-error-folder": "Folder kopii zapasowych jest niedostępny.",
+    "ach-unlock-date-menu": "Zmień datę odblokowania…",
+    "ach-unlock-at-menu": "Oznacz jako odblokowane w dniu…",
+    "ach-picked-unlock-at-one": "Oznacz 1 jako odblokowane w dniu…",
+    "ach-picked-unlock-at": "Oznacz {count} jako odblokowane w dniu…",
+    "unlock-date-title": "Data odblokowania",
+    "unlock-date-count": "Osiągnięcia: {count}",
+    "datetime-date": "Data",
+    "datetime-time": "Godzina",
+    "datetime-now": "Teraz",
+    "datetime-local-hint": "Twój czas lokalny.",
+    "datetime-invalid": "To nie jest poprawna data i godzina.",
+    "datetime-dst-gap": "Ta godzina nie istnieje tego dnia: zegary przestawiono do przodu.",
+    "datetime-future": "Wybierz moment, który nie jest w przyszłości.",
+    "edit-last-played": "Edytuj ostatnią grę…",
+    "edit-last-played-hint": "Łączny czas gry pozostaje bez zmian.",
+    "edit-last-played-failed": "Nie udało się zapisać daty ostatniej gry.",
+    "profile-stats-filter-all": "Wszystkie platformy",
+    "profile-stats-filter-label": "Platforma",
+    "profile-stats-psn-grades": "Zdobyte trofea PlayStation",
+    "duration-short-days": "{count} d",
+    "duration-short-hours": "{count} godz.",
+    "duration-short-minutes": "{count} min",
+    "duration-short-seconds": "{count} s"
   },
   "watchdog": {
     "rare": "Rzadkie {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "To jest testowe powiadomienie od AW Next.",
     "playedFor": "Grałeś przez {duration}",
     "trackingPlaytime": "Śledzenie czasu gry",
-    "playtime": "Czas gry"
+    "playtime": "Czas gry",
+    "deckyOpenApp": "Otwórz AW Next",
+    "deckyShowOverlay": "Pokaż nakładkę",
+    "deckyRefresh": "Odśwież",
+    "deckySearch": "Szukaj osiągnięć",
+    "deckyGame": "Gra",
+    "deckyCurrentGame": "Bieżąca gra",
+    "deckyAll": "Wszystkie",
+    "deckyLocked": "Zablokowane",
+    "deckyUnlocked": "Odblokowane",
+    "deckyPinned": "Przypięte",
+    "deckyPin": "Przypnij",
+    "deckyUnpin": "Odepnij",
+    "deckyPrevious": "Poprzednia",
+    "deckyNext": "Następna",
+    "deckyLoading": "Wczytywanie...",
+    "deckyEmpty": "Żadne osiągnięcie nie pasuje.",
+    "deckyNoGame": "Żadna gra nie jest uruchomiona. Wybierz jedną powyżej."
   },
   "platform": {
     "linux": {

@@ -67,7 +67,8 @@ function applyToGame(game, map, appid, source) {
         achievement.manualForced = true;
         changed++;
       }
-      if (!achievement.UnlockTime && Number(entry.earned_time) > 0) {
+      // An unlock that exists only through the override shows its date, even after the date changed.
+      if ((achievement.manualForced || !achievement.UnlockTime) && Number(entry.earned_time) > 0) {
         achievement.UnlockTime = Number(entry.earned_time);
       } else if (!achievement.UnlockTime) {
         achievement.UnlockTime = Number(entry.earned_time) || Math.floor(Date.now() / 1000);
@@ -95,21 +96,40 @@ function applyToGame(game, map, appid, source) {
   return changed;
 }
 
-// Mark (or clear) a single manual unlock. Returns { map, changed } so callers can persist.
-function update(map, appid, source, name, action, now = Math.floor(Date.now() / 1000)) {
+// A chosen unlock date: whole unix seconds, after 1970 and not ahead of this clock (a minute of slack).
+const CLOCK_SLACK_SECONDS = 60;
+function validUnlockTime(at, nowSeconds = Math.floor(Date.now() / 1000)) {
+  return Number.isSafeInteger(at) && at > 0 && at <= nowSeconds + CLOCK_SLACK_SECONDS;
+}
+
+/*
+  Mark (or clear) a single manual unlock. Returns { map, changed } so callers can persist. `at` is
+  the date the user picked (unix seconds): it dates a new unlock and re-dates an existing manual one.
+  Without it a new unlock is dated now and an existing one keeps its date. An invalid `at` changes nothing.
+*/
+function update(map, appid, source, name, action, at) {
   const key = gameKey(appid, source);
   const entries = getEntriesForGame(map, appid, source);
   const normalizedName = String(name == null ? '' : name);
   if (!normalizedName) return { map, changed: false };
+  const chosen = at !== undefined && at !== null;
+  if (chosen && !validUnlockTime(at)) return { map, changed: false };
 
   let changed = false;
   if (action === 'mark-unlocked') {
-    if (!entries[normalizedName]) {
-      entries[normalizedName] = { earned_time: Number(now) || Math.floor(Date.now() / 1000), manual: true };
+    const existing = entries[normalizedName];
+    if (!existing) {
+      entries[normalizedName] = { earned_time: chosen ? at : Math.floor(Date.now() / 1000), manual: true };
       changed = true;
-    } else if (!entries[normalizedName].manual) {
-      entries[normalizedName].manual = true;
-      changed = true;
+    } else {
+      if (!existing.manual) {
+        existing.manual = true;
+        changed = true;
+      }
+      if (chosen && Number(existing.earned_time) !== at) {
+        existing.earned_time = at;
+        changed = true;
+      }
     }
   } else if (action === 'clear-manual') {
     if (entries[normalizedName] && entries[normalizedName].manual) {
@@ -147,11 +167,11 @@ function loadAndApplyToGame(game, appid, source) {
 }
 
 // Convenience for the renderer: mark/clear + persist + return the updated map.
-function saveUpdate(appid, source, name, action) {
+function saveUpdate(appid, source, name, action, at) {
   const file = sidecarFile();
   if (!file) return { map: {}, changed: false };
   const map = readMap(file);
-  const result = update(map, appid, source, name, action);
+  const result = update(map, appid, source, name, action, at);
   if (result.changed) writeMap(file, result.map);
   return result;
 }
@@ -164,6 +184,7 @@ module.exports = {
   writeMap,
   applyToGame,
   update,
+  validUnlockTime,
   clearGame,
   loadAndApplyToGame,
   saveUpdate,

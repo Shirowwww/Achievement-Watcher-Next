@@ -161,6 +161,14 @@
         "description": "กดปุ่มลัดนี้ขณะที่เกมกำลังทำงานเพื่อแสดงโอเวอร์เลย์ความสำเร็จในเกม คลิกไอคอนดินสอเพื่อเปลี่ยนปุ่มลัด หรือไอคอนดวงตาเพื่อดูตัวอย่างโอเวอร์เลย์โดยไม่ต้องเปิดเกม",
         "preview": "ดูตัวอย่างโอเวอร์เลย์"
       },
+      "interactHotkey": {
+        "name": "ปุ่มลัดเมาส์ของโอเวอร์เลย์",
+        "description": "ขณะเปิดโอเวอร์เลย์ ปุ่มลัดนี้จะปล่อยให้การคลิกผ่านไปยังเกม และกดอีกครั้งเพื่อคืนการคลิกให้โอเวอร์เลย์"
+      },
+      "keyboardHotkey": {
+        "name": "ปุ่มลัดคีย์บอร์ดของโอเวอร์เลย์",
+        "description": "ขณะเปิดโอเวอร์เลย์ ปุ่มลัดนี้จะให้คีย์บอร์ดแก่โอเวอร์เลย์เพื่อค้นหาหรือใช้เมนู และกดอีกครั้งเพื่อคืนคีย์บอร์ดให้เกม"
+      },
       "scale": "ขนาดการแจ้งเตือน",
       "duration": "ระยะเวลาแอนิเมชัน"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "ชื่อเกมในภาษาของฉัน",
         "description": "แสดงแต่ละเกมด้วยชื่อที่ Steam ตั้งไว้ตามภาษาของความสำเร็จของคุณ หากมี ชื่อภาษาอังกฤษยังคงเป็นตัวสำรอง และชื่อที่คุณตั้งเองจะมาก่อนเสมอ"
+      },
+      "extraLanguages": {
+        "name": "ภาษาความสำเร็จเพิ่มเติม",
+        "description": "ชื่อภาษาของ Steam คั่นด้วยจุลภาค เช่น french, german ข้อความความสำเร็จจะถูกเก็บในภาษาเหล่านี้ด้วย นอกเหนือจากภาษาอังกฤษและภาษาของอินเทอร์เฟซ",
+        "invalid": "ไม่ใช่ชื่อภาษาของ Steam: {names}"
       },
       "startup": {
         "name": "เรียกใช้เมื่อเริ่มต้นระบบ",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "การส่งบน Linux",
         "common": "พื้นฐาน",
         "toast": "การแจ้งเตือนของ Windows",
         "transport": "การเชื่อมต่อ",
@@ -650,6 +664,20 @@
       },
       "testHint": "แต่ละปุ่มจะแสดงการแจ้งเตือนตัวอย่างด้วยการตั้งค่าปัจจุบันของคุณ",
       "option": {
+        "linuxRoute": {
+          "description": "วิธีที่การแจ้งเตือนแต่ละแบบมาถึงคุณบน Linux โหมดอัตโนมัติจะทำตามโหมดด้านบน และใช้การแจ้งเตือนของ Steam ในโหมดเกมเมื่อติดตั้งปลั๊กอิน Decky ไว้",
+          "main": "การปลดล็อก",
+          "rare": "การปลดล็อกที่หายาก",
+          "platinum": "สำเร็จ 100%",
+          "progress": "ความคืบหน้า",
+          "playtime": "เวลาเล่น",
+          "value": {
+            "auto": "อัตโนมัติ",
+            "popup": "ป๊อปอัปแบบเคลื่อนไหว",
+            "decky": "การแจ้งเตือนของ Steam (Decky)",
+            "system": "การแจ้งเตือนของระบบ"
+          }
+        },
         "transportMode": {
           "name": "การส่งการแจ้งเตือน",
           "description": "เลือกระบบการแจ้งเตือนที่ใช้งานเพียงระบบเดียว",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "เสียงของป็อปอัปความคืบหน้า ตัวเลือก “เหมือนการปลดล็อก” จะใช้เสียงด้านบน ส่วน “ไม่มี” จะปิดเสียงเฉพาะความคืบหน้าโดยการปลดล็อกยังมีเสียงอยู่",
         "overlayVolume": "ระดับเสียง",
         "overlayVolumeDesc": "ระดับเสียงการแจ้งเตือน - ป๊อปอัป overlay เพิ่มเสียงได้สูงสุด 200% ส่วนเสียง toast แบบกำหนดเองจำกัดที่ 100%",
+        "overlayVolumeRare": "ระดับเสียงหายาก",
+        "overlayVolumePlatinum": "ระดับเสียงแพลทินัม",
+        "overlayVolumeProgress": "ระดับเสียงความคืบหน้า",
+        "overlayVolumeKindDesc": "ความดังของการแจ้งเตือนประเภทนี้ ค่าเริ่มต้นจะตามระดับเสียงหลัก",
+        "overlayVolumeMain": "หลัก",
         "overlayDuration": "ระยะเวลา",
         "overlayDurationDesc": "ระยะเวลาที่ป็อปอัปโอเวอร์เลย์ในเกมอยู่บนหน้าจอ Auto ให้พรีเซ็ตเป็นผู้ตัดสิน; การตั้งค่าจะจำกัดเวลาบนหน้าจอ",
         "overlayDurationAuto": "อัตโนมัติ",
@@ -1330,7 +1363,11 @@
             "empty": "คุณยังไม่มีพรีเซ็ตของตัวเอง สร้างในตัวออกแบบ แล้วพรีเซ็ตนั้นจะแสดงที่นี่",
             "search": "ค้นหาพรีเซ็ต",
             "noMatch": "ไม่มีพรีเซ็ตที่ตรงกัน",
-            "states": "แสดงการ์ดเป็น"
+            "states": "แสดงการ์ดเป็น",
+            "all": "ทั้งหมด",
+            "favorites": "รายการโปรด",
+            "favorite": "รายการโปรด",
+            "noFavorites": "ยังไม่มีรายการโปรด: กดดาวที่พรีเซ็ตเพื่อเก็บไว้ที่นี่"
           }
         },
         "souvenirTitle": "ภาพหน้าจอที่ระลึก",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "คลิปเดียวเก็บความสำเร็จที่ปลดล็อกห่างกันไม่กี่วินาทีไว้ในวิดีโอเดียว หนึ่งต่อความสำเร็จจะบันทึกวิดีโอแยกสำหรับแต่ละรายการ โดยตั้งชื่อตามความสำเร็จนั้น",
         "clipCombineJoin": "คลิปเดียว",
         "clipCombineSeparate": "หนึ่งต่อความสำเร็จ",
+        "clipReplay": "ตัวบันทึก",
+        "clipReplayDesc": "AW Next บันทึกเกมเอง เมื่อใช้ NVIDIA หรือ AMD Instant Replay ไดรเวอร์กราฟิกจะเป็นผู้บันทึกแทน หลังปลดล็อกแต่ละครั้งจะบันทึกบัฟเฟอร์ แล้วตัดช่วงนั้นออกจากไฟล์โดยไม่เข้ารหัสใหม่ สำหรับ AMD นั้น AW Next จะกดปุ่มลัดบันทึก Instant Replay ของคุณ เปิด Instant Replay และการจับภาพเดสก์ท็อปในแอป NVIDIA หรือ AMD Software ก่อน",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "ลบรีเพลย์ของไดรเวอร์",
+        "clipReplayDeleteDesc": "เมื่อตัดคลิปเสร็จ จะลบไฟล์รีเพลย์ที่ไดรเวอร์บันทึกไว้สำหรับคลิปนั้น แตะต้องเฉพาะไฟล์นั้น และเฉพาะเมื่อไม่มีสิ่งใดแก้ไขไฟล์ระหว่างนั้น",
+        "clipReplayHistory": "เชื่อมการบันทึกที่ใกล้กัน",
+        "clipReplayHistoryDesc": "เก็บรีเพลย์แต่ละไฟล์ไว้ได้นานถึง 145 วินาที เพื่อให้การปลดล็อกที่ใกล้กับครั้งก่อนตัดข้ามการบันทึกทั้งสองได้ สูงสุด 32 ไฟล์หรือ 16 GB",
         "clipEngine": "ตัวบันทึก",
         "clipEngineDesc": "gpu-screen-recorder บันทึกด้วยการ์ดจอโดยแทบไม่เปลืองทรัพยากร ตัวบันทึกแบบซอฟต์แวร์ใช้ได้กับทุกพีซี แต่เข้ารหัสด้วยโปรเซสเซอร์ บันทึกเป็นไฟล์ WebM และบันทึกเสียงของทั้งพีซี",
         "clipEngineSoftware": "ซอฟต์แวร์ (ใช้โปรเซสเซอร์)",
@@ -1635,13 +1679,17 @@
         "description": "โปรแกรมจำลอง Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE ผ่าน XLiveLessNess"
+        "description": "Games for Windows LIVE ผ่าน XLiveLessNess หรือ xlive-steamworks"
       },
       "retroAchievements": {
         "description": "เกมอีมูเลเตอร์จากบัญชี RetroAchievements ของคุณ เชื่อมต่อใน การตั้งค่า > บัญชี ความสำเร็จใหม่จะถูกประกาศขณะที่อีมูเลเตอร์ทำงาน"
       },
       "psnLibrary": {
         "description": "เกมและถ้วยรางวัลจากบัญชี PlayStation ของคุณ เชื่อมต่อใน การตั้งค่า > บัญชี คลังเกมจะตามบัญชีเอง"
+      },
+      "pocketpsn": {
+        "name": "ใช้ PocketPSN เมื่อ Exophase ไม่มีรายการถ้วยรางวัล",
+        "description": "รายการถ้วยรางวัล PlayStation และความหายากของแพลทินัมจะมาจาก Exophase ก่อน หากไม่มีข้อมูลของเกมนั้น AW Next จะค้นหาใน PocketPSN"
       },
       "markerpatch": {
         "name": "ตัวแก้ไขและพอร์ตเกม",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (ค่าเริ่มต้น): สลับโอเวอร์เลย์ในเกม เปลี่ยนได้ใน การตั้งค่า > ทั่วไป",
         "Ctrl+Alt+Shift+ปุ่มลูกศร ย้ายโอเวอร์เลย์ Ctrl+Alt+Shift+1-5 ยึดไว้ที่ตำแหน่งที่กำหนดไว้ Ctrl+Alt+Shift+C สลับการคลิกทะลุ",
+        "Ctrl+Alt+Shift+F ให้คีย์บอร์ดกับโอเวอร์เลย์ เพื่อค้นหาหรือใช้เมนู กดอีกครั้งเพื่อคืนคีย์บอร์ดให้เกม",
         "ในโอเวอร์เลย์ / โฟกัสช่องค้นหาและ Esc ล้างช่องค้นหา ในตัวออกแบบพรีเซ็ต Ctrl+Z และ Ctrl+Y ใช้เลิกทำและทำซ้ำ",
         "Ctrl+F โฟกัสช่องค้นหาของการตั้งค่า และ Esc ล้างช่องค้นหา F5 รีเฟรชคลังเกม"
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Prefix ของ Wine/Proton",
+    "addPrefixHint": "โฟลเดอร์ที่มี drive_c",
+    "prefixInvalid": "โฟลเดอร์นี้ไม่ใช่ prefix ของ Wine เลือกโฟลเดอร์ที่มี drive_c และ user.reg",
+    "prefixAdded": "เพิ่ม prefix แล้ว: {path} ค้นหาใหม่อีกครั้งพร้อมกับ prefix นี้แล้ว",
     "settingsLabel": "คู่มือการเริ่มใช้งานครั้งแรก",
     "settingsButton": "เปิดคู่มือ",
     "settingsHelp": "เปิดคู่มือการตั้งค่าอีกครั้งสำหรับโปรไฟล์ โฟลเดอร์ แหล่งที่มา และการแจ้งเตือน",
@@ -2111,7 +2164,10 @@
     "controllerUi": "ควบคุมอินเทอร์เฟซ",
     "controllerHint": "เปิด: Back + Start + LB · ควบคุมอินเทอร์เฟซ: LB + X · ย้ายและเลื่อน: LB + RB",
     "controllerOpen": "เปิด",
-    "controllerMove": "ย้าย/เลื่อน"
+    "controllerMove": "ย้าย/เลื่อน",
+    "navHint": "{navigate} นำทาง · {select} เลือก · {menu} เมนู · {back} ย้อนกลับ · {move} ย้าย · {scroll} เลื่อน",
+    "actionFailed": "ไม่สามารถเปลี่ยนความสำเร็จนี้ได้",
+    "continueInWindow": "ทำต่อในหน้าต่าง AW Next"
   },
   "dialogs": {
     "find-step-folders": "กำลังค้นหาโฟลเดอร์เกม",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "รีเซ็ตความสำเร็จของ {count} เกม…",
     "remove-many-menu": "นำ {count} เกมออกจาก AW Next",
     "selection-clear": "ล้างการเลือก",
+    "selection-count": "เลือกแล้ว {count}",
+    "selection-hide": "ซ่อน",
     "reset-many-confirm-title": "รีเซ็ตความสำเร็จของเกมเหล่านี้หรือไม่?",
     "reset-many-confirm-message": "ความสำเร็จทั้งหมดของ {count} เกมจะกลับไปเป็นล็อก เพื่อให้ปลดล็อกได้อีกครั้ง",
     "reset-many-detail-games": "เกมเหล่านี้จะถูกสำรองไว้ทีละเกม แล้วจึงรีเซ็ต:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "การแจ้งเตือนทำงานปกติ",
     "gh-check-counters": "ตัวนับความคืบหน้า",
     "gh-check-nemirtingas": "อีมูเลเตอร์ Epic",
+    "gh-check-readiness": "ไฟล์ของอีมูเลเตอร์",
+    "gh-simple-readiness-problem": "ไฟล์ของอีมูเลเตอร์ต้องตรวจสอบ",
+    "gh-readiness-exe-outside": "โปรแกรมเกมที่เลือกไม่ได้อยู่ในโฟลเดอร์ที่ AW Next ตรวจสอบ ({dir}) ไฟล์อีมูเลเตอร์ในโฟลเดอร์นั้นจึงไม่ใช่ไฟล์ที่เกมโหลด โปรดระบุตำแหน่งเกมอีกครั้ง",
+    "gh-readiness-dll-damaged": "{file} ใน {dir} ว่างเปล่าหรือไม่ใช่ไลบรารี Windows (การดาวน์โหลดหรือโปรแกรมป้องกันไวรัสอาจทำให้เสียหาย) อีมูเลเตอร์จึงไม่เริ่มทำงานเลย",
+    "gh-readiness-dll-bitness": "{file} ใน {dir} เป็นไฟล์ {found} บิต แต่ชื่อระบุว่า {wanted} บิต เกมจึงโหลดไม่ได้ และอีมูเลเตอร์ไม่เริ่มทำงานเลย",
+    "gh-readiness-dll-other-arch": "เกมนี้เป็น {bits} บิตและโหลด {wanted} แต่ใน {dir} มีเพียง {file} ซึ่งเป็นรุ่น {otherBits} บิต อีมูเลเตอร์จึงไม่ถูกโหลด",
+    "gh-readiness-dll-not-beside-exe": "เกมนี้โหลด {wanted} จาก {dir} แต่ไม่มีไฟล์นี้อยู่ที่นั่น อีมูเลเตอร์จึงไม่ถูกโหลด",
+    "gh-readiness-account-missing": "ชื่อบัญชีที่ AW Next ตั้งให้อีมูเลเตอร์หายไปจากการตั้งค่า โปรดเติมการตั้งค่าอีมูเลเตอร์ให้ครบเพื่อเขียนใหม่อีกครั้ง",
     "gh-simple-counters-ok": "มีตัวนับให้ใช้งาน",
     "gh-simple-counters-missing": "ยังไม่มีตัวนับให้ใช้งาน",
     "gh-simple-counters-none": "เกมนี้ไม่มีตัวนับความคืบหน้า",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "จะบันทึกเป็นพรีเซ็ตใหม่ชื่อ “{name}” หากต้องการตั้งชื่ออื่น ให้เปลี่ยนชื่อ",
     "preset-layer-start-hidden": "“{start}” จะถูกซ่อนขณะที่คุณปรับแต่งพรีเซ็ต เลือก “{none}” เพื่อให้กลับมา",
     "preset-play-popup": "พรีเซ็ตนี้วาดการ์ดด้วยโค้ดของตัวเอง จึงเล่นในป๊อปอัปจริงบนหน้าจอ",
-    "preset-play-reduced": "Windows ถูกตั้งค่าให้แสดงภาพเคลื่อนไหวน้อยลง ตัวอย่างจึงหยุดนิ่ง เปิด “เอฟเฟ็กต์ภาพเคลื่อนไหว” ในการตั้งค่า Windows อีกครั้งเพื่อดู"
+    "preset-play-reduced": "Windows ถูกตั้งค่าให้แสดงภาพเคลื่อนไหวน้อยลง ตัวอย่างจึงหยุดนิ่ง เปิด “เอฟเฟ็กต์ภาพเคลื่อนไหว” ในการตั้งค่า Windows อีกครั้งเพื่อดู",
+    "auto-backup-title": "สำรองข้อมูลอัตโนมัติ",
+    "auto-backup-off": "ปิด",
+    "auto-backup-daily": "ทุกวัน",
+    "auto-backup-weekly": "ทุกสัปดาห์",
+    "auto-backup-interval": "ทุกๆ ไม่กี่ชั่วโมง",
+    "auto-backup-weekday": "วัน",
+    "auto-backup-every": "ทุก (ชั่วโมง)",
+    "auto-backup-time": "เวลา",
+    "auto-backup-folder": "โฟลเดอร์",
+    "auto-backup-folder-none": "ยังไม่ได้เลือกโฟลเดอร์",
+    "auto-backup-choose": "เลือก…",
+    "auto-backup-keep": "จำนวนที่เก็บไว้",
+    "auto-backup-postpone": "รอขณะที่เกมทำงานอยู่",
+    "auto-backup-now": "สำรองข้อมูลตอนนี้",
+    "auto-backup-last": "สำรองล่าสุด: {date}",
+    "auto-backup-last-failed": "การสำรองล่าสุดล้มเหลว ({date}): {error}",
+    "auto-backup-never": "ยังไม่มีการสำรองอัตโนมัติ",
+    "auto-backup-need-folder": "เลือกโฟลเดอร์ก่อน",
+    "auto-backup-waiting-game": "กำลังรอให้เกมปิด",
+    "auto-backup-next": "ครั้งถัดไป: {date}",
+    "auto-backup-error-folder": "ไม่สามารถเข้าถึงโฟลเดอร์สำรองข้อมูลได้",
+    "ach-unlock-date-menu": "เปลี่ยนวันที่ปลดล็อก…",
+    "ach-unlock-at-menu": "ทำเครื่องหมายว่าปลดล็อกเมื่อ…",
+    "ach-picked-unlock-at-one": "ทำเครื่องหมาย 1 รายการว่าปลดล็อกเมื่อ…",
+    "ach-picked-unlock-at": "ทำเครื่องหมาย {count} รายการว่าปลดล็อกเมื่อ…",
+    "unlock-date-title": "วันที่ปลดล็อก",
+    "unlock-date-count": "{count} ความสำเร็จ",
+    "datetime-date": "วันที่",
+    "datetime-time": "เวลา",
+    "datetime-now": "ตอนนี้",
+    "datetime-local-hint": "เวลาท้องถิ่นของคุณ",
+    "datetime-invalid": "วันที่และเวลานี้ไม่ถูกต้อง",
+    "datetime-dst-gap": "เวลานี้ไม่มีอยู่ในวันนั้น: นาฬิกาถูกปรับไปข้างหน้า",
+    "datetime-future": "เลือกช่วงเวลาที่ไม่ได้อยู่ในอนาคต",
+    "edit-last-played": "แก้ไขเล่นล่าสุด…",
+    "edit-last-played-hint": "เวลาเล่นทั้งหมดยังคงเดิม",
+    "edit-last-played-failed": "ไม่สามารถบันทึกวันที่เล่นล่าสุดได้",
+    "profile-stats-filter-all": "ทุกแพลตฟอร์ม",
+    "profile-stats-filter-label": "แพลตฟอร์ม",
+    "profile-stats-psn-grades": "ถ้วยรางวัล PlayStation ที่ได้รับ",
+    "duration-short-days": "{count} วัน",
+    "duration-short-hours": "{count} ชม.",
+    "duration-short-minutes": "{count} นาที",
+    "duration-short-seconds": "{count} วิ"
   },
   "watchdog": {
     "rare": "หายาก {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "นี่คือการแจ้งเตือนทดสอบจาก AW Next",
     "playedFor": "คุณเล่นไป {duration}",
     "trackingPlaytime": "กำลังติดตามเวลาการเล่น",
-    "playtime": "เวลาเล่น"
+    "playtime": "เวลาเล่น",
+    "deckyOpenApp": "เปิด AW Next",
+    "deckyShowOverlay": "แสดงโอเวอร์เลย์",
+    "deckyRefresh": "รีเฟรช",
+    "deckySearch": "ค้นหาความสำเร็จ",
+    "deckyGame": "เกม",
+    "deckyCurrentGame": "เกมปัจจุบัน",
+    "deckyAll": "ทั้งหมด",
+    "deckyLocked": "ล็อกอยู่",
+    "deckyUnlocked": "ปลดล็อกแล้ว",
+    "deckyPinned": "ปักหมุดแล้ว",
+    "deckyPin": "ปักหมุด",
+    "deckyUnpin": "เลิกปักหมุด",
+    "deckyPrevious": "ก่อนหน้า",
+    "deckyNext": "ถัดไป",
+    "deckyLoading": "กำลังโหลด...",
+    "deckyEmpty": "ไม่มีความสำเร็จที่ตรงกัน",
+    "deckyNoGame": "ไม่มีเกมที่กำลังเล่น เลือกเกมจากด้านบน"
   },
   "platform": {
     "linux": {

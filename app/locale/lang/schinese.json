@@ -161,6 +161,14 @@
         "description": "在游戏运行时按下此快捷键即可显示游戏内成就叠加层。点击铅笔图标可更改快捷键，点击眼睛图标可在不启动游戏的情况下预览叠加层。",
         "preview": "预览叠加层"
       },
+      "interactHotkey": {
+        "name": "叠加层鼠标快捷键",
+        "description": "叠加层打开时，此快捷键让点击穿透到游戏，再按一次则交还给叠加层。"
+      },
+      "keyboardHotkey": {
+        "name": "叠加层键盘快捷键",
+        "description": "叠加层打开时，此快捷键把键盘交给它用于搜索或菜单，再按一次则把键盘交还给游戏。"
+      },
       "scale": "通知大小",
       "duration": "动画时长"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "以我的语言显示游戏名称",
         "description": "当 Steam 提供了与你的成就语言一致的标题时，用该标题显示每个游戏。英文标题仍作为备用，你自己设置的名称始终优先。"
+      },
+      "extraLanguages": {
+        "name": "额外的成就语言",
+        "description": "用逗号分隔的 Steam 语言名称，例如：french, german。除英语和界面语言外，成就文本也会以这些语言保存。",
+        "invalid": "不是 Steam 语言名称：{names}"
       },
       "startup": {
         "name": "随系统启动",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Linux 上的通知方式",
         "common": "基础",
         "toast": "Windows 通知",
         "transport": "集成",
@@ -650,6 +664,20 @@
       },
       "testHint": "每个按钮都会用你当前的设置显示一条示例通知。",
       "option": {
+        "linuxRoute": {
+          "description": "每类通知在 Linux 上如何送达。自动会遵循上方的模式，并在安装了 Decky 插件时于游戏模式中使用 Steam 通知。",
+          "main": "成就解锁",
+          "rare": "稀有成就解锁",
+          "platinum": "100% 完成",
+          "progress": "进度",
+          "playtime": "游戏时长",
+          "value": {
+            "auto": "自动",
+            "popup": "动画弹窗",
+            "decky": "Steam 通知（Decky）",
+            "system": "系统通知"
+          }
+        },
         "transportMode": {
           "name": "通知传输",
           "description": "选择一个有效的通知系统",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "进度弹窗的声音。选择“与解锁相同”将沿用上方的声音，选择“无”则只让进度静音，解锁声音不变。",
         "overlayVolume": "音量",
         "overlayVolumeDesc": "通知声音音量 - 叠加弹窗最高可增强到 200%，自定义 Windows 通知声音上限为 100%。",
+        "overlayVolumeRare": "稀有音量",
+        "overlayVolumePlatinum": "白金音量",
+        "overlayVolumeProgress": "进度音量",
+        "overlayVolumeKindDesc": "此类通知的音量；保持默认时跟随主音量",
+        "overlayVolumeMain": "主音量",
         "overlayDuration": "持续时间",
         "overlayDurationDesc": "游戏内叠加层弹窗在屏幕上停留的时长。Auto 由预设决定；设置数值则限制屏幕停留时间。",
         "overlayDurationAuto": "自动",
@@ -1330,7 +1363,11 @@
             "empty": "您还没有自己的预设。在设计器中创建一个，它就会显示在这里。",
             "search": "搜索预设",
             "noMatch": "没有匹配的预设。",
-            "states": "卡片显示为"
+            "states": "卡片显示为",
+            "all": "全部",
+            "favorites": "收藏",
+            "favorite": "收藏",
+            "noFavorites": "还没有收藏：给预设加星标即可保存在这里。"
           }
         },
         "souvenirTitle": "纪念截图",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "单个剪辑会把相隔几秒解锁的成就保存在同一个视频中。每个成就一个会为每个成就保存一个以其命名的视频。",
         "clipCombineJoin": "单个剪辑",
         "clipCombineSeparate": "每个成就一个",
+        "clipReplay": "录制方式",
+        "clipReplayDesc": "AW Next 会自行录制游戏。选择 NVIDIA 或 AMD 即时重放后，改由显卡驱动录制：每次解锁成就后让它保存缓冲区，再从该文件中无需重新编码地剪出那一刻。使用 AMD 时，AW Next 会按下你的即时重放保存快捷键。请先在 NVIDIA App 或 AMD Software 中开启即时重放和桌面捕获。",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "删除驱动的重放文件",
+        "clipReplayDeleteDesc": "剪辑完成后，删除驱动为它保存的重放文件。只处理这一个文件，且仅在期间未被改动时才删除。",
+        "clipReplayHistory": "衔接相近的保存",
+        "clipReplayHistoryDesc": "每段重放最多保留 145 秒，使与上一个成就相近的成就可以跨两次保存剪辑。最多 32 个文件或 16 GB。",
         "clipEngine": "录制器",
         "clipEngineDesc": "gpu-screen-recorder 使用显卡录制，几乎不占用资源。软件录制器可在任何电脑上运行，但使用处理器编码，保存为 WebM 文件，并录制整台电脑的声音。",
         "clipEngineSoftware": "软件（使用处理器）",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360 模拟器"
       },
       "xlln": {
-        "description": "通过 XLiveLessNess 运行的 Games for Windows LIVE"
+        "description": "通过 XLiveLessNess 或 xlive-steamworks 运行的 Games for Windows LIVE"
       },
       "retroAchievements": {
         "description": "来自你的 RetroAchievements 账号的模拟器游戏。请在 设置 > 账号 中连接；模拟器运行期间会通知新的解锁。"
       },
       "psnLibrary": {
         "description": "来自你的 PlayStation 账号的游戏和奖杯。请在 设置 > 账号 中连接；游戏库会自动跟随账号。"
+      },
+      "pocketpsn": {
+        "name": "Exophase 没有奖杯列表时使用 PocketPSN",
+        "description": "PlayStation 奖杯列表和白金稀有度优先来自 Exophase。如果某个游戏在那里没有数据，AW Next 会去 PocketPSN 查找。"
       },
       "markerpatch": {
         "name": "游戏修复与移植",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K（默认）：切换游戏内叠加层。可在 设置 > 常规 中更改。",
         "Ctrl+Alt+Shift+方向键移动叠加层；Ctrl+Alt+Shift+1-5 将它吸附到预设位置；Ctrl+Alt+Shift+C 切换点击穿透。",
+        "Ctrl+Alt+Shift+F 将键盘交给覆盖层，用于搜索或使用其菜单；再按一次把键盘还给游戏。",
         "在叠加层中，/ 聚焦搜索，Esc 清除搜索。在预设设计器中，Ctrl+Z 和 Ctrl+Y 用于撤销和重做。",
         "Ctrl+F 聚焦设置中的搜索，Esc 清除搜索。F5 刷新游戏库。"
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton 前缀",
+    "addPrefixHint": "包含 drive_c 的文件夹",
+    "prefixInvalid": "此文件夹不是 Wine 前缀。请选择包含 drive_c 和 user.reg 的文件夹。",
+    "prefixAdded": "已添加前缀：{path}。已带上它重新搜索。",
     "settingsLabel": "首次运行向导",
     "settingsButton": "打开向导",
     "settingsHelp": "重新打开设置指南，了解个人资料、文件夹、来源和通知。",
@@ -2111,7 +2164,10 @@
     "controllerUi": "覆盖层控制",
     "controllerHint": "打开：Back + Start + LB · 界面控制：LB + X · 移动与滚动：LB + RB",
     "controllerOpen": "打开",
-    "controllerMove": "移动/滚动"
+    "controllerMove": "移动/滚动",
+    "navHint": "{navigate} 导航 · {select} 选择 · {menu} 菜单 · {back} 返回 · {move} 移动 · {scroll} 滚动",
+    "actionFailed": "无法更改此成就。",
+    "continueInWindow": "请在 AW Next 窗口中继续。"
   },
   "dialogs": {
     "find-step-folders": "正在查找游戏文件夹",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "重置 {count} 个游戏的成就…",
     "remove-many-menu": "从 AW Next 中移除 {count} 个游戏",
     "selection-clear": "清除选择",
+    "selection-count": "已选择 {count} 个",
+    "selection-hide": "隐藏",
     "reset-many-confirm-title": "重置这些游戏的成就吗？",
     "reset-many-confirm-message": "{count} 个游戏的所有成就都会回到未解锁状态，让它们可以重新解锁。",
     "reset-many-detail-games": "这些游戏会先逐个备份，然后重置：",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "通知正常工作",
     "gh-check-counters": "进度计数器",
     "gh-check-nemirtingas": "Epic 模拟器",
+    "gh-check-readiness": "模拟器文件",
+    "gh-simple-readiness-problem": "模拟器文件需要检查",
+    "gh-readiness-exe-outside": "所选的游戏程序不在 AW Next 检查的文件夹（{dir}）内，因此那里的模拟器文件并不是游戏加载的文件。请重新定位游戏。",
+    "gh-readiness-dll-damaged": "{dir} 中的 {file} 为空或不是 Windows 库（可能被下载或杀毒软件损坏），因此模拟器永远不会启动。",
+    "gh-readiness-dll-bitness": "{dir} 中的 {file} 是 {found} 位文件，但名称表明应为 {wanted} 位，游戏无法加载它，模拟器永远不会启动。",
+    "gh-readiness-dll-other-arch": "此游戏为 {bits} 位并加载 {wanted}，但 {dir} 中只有 {otherBits} 位版本的 {file}，因此不会加载模拟器。",
+    "gh-readiness-dll-not-beside-exe": "此游戏从 {dir} 加载 {wanted}，但那里缺少该文件，因此不会加载模拟器。",
+    "gh-readiness-account-missing": "AW Next 为模拟器设置的账户名在其设置中缺失。请补全模拟器设置以重新写入。",
     "gh-simple-counters-ok": "计数器可用",
     "gh-simple-counters-missing": "计数器尚不可用",
     "gh-simple-counters-none": "这款游戏没有进度计数器",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "将保存为新预设“{name}”；如需换个名字，请修改名称。",
     "preset-layer-start-hidden": "自定义预设时会隐藏“{start}”。选择“{none}”即可恢复。",
     "preset-play-popup": "此预设使用自带的代码绘制卡片，因此会在屏幕上的真实弹窗中播放。",
-    "preset-play-reduced": "Windows 已设置为显示较少的动画，因此预览保持静止。要查看动画，请在 Windows 设置中重新打开“动画效果”。"
+    "preset-play-reduced": "Windows 已设置为显示较少的动画，因此预览保持静止。要查看动画，请在 Windows 设置中重新打开“动画效果”。",
+    "auto-backup-title": "自动备份",
+    "auto-backup-off": "关闭",
+    "auto-backup-daily": "每天",
+    "auto-backup-weekly": "每周",
+    "auto-backup-interval": "每隔几小时",
+    "auto-backup-weekday": "星期",
+    "auto-backup-every": "间隔（小时）",
+    "auto-backup-time": "时间",
+    "auto-backup-folder": "文件夹",
+    "auto-backup-folder-none": "未选择文件夹",
+    "auto-backup-choose": "选择…",
+    "auto-backup-keep": "保留的备份数",
+    "auto-backup-postpone": "游戏运行时等待",
+    "auto-backup-now": "立即备份",
+    "auto-backup-last": "上次备份：{date}",
+    "auto-backup-last-failed": "上次备份失败（{date}）：{error}",
+    "auto-backup-never": "尚无自动备份。",
+    "auto-backup-need-folder": "请先选择文件夹。",
+    "auto-backup-waiting-game": "正在等待游戏关闭。",
+    "auto-backup-next": "下次：{date}",
+    "auto-backup-error-folder": "无法访问备份文件夹。",
+    "ach-unlock-date-menu": "更改解锁日期…",
+    "ach-unlock-at-menu": "标记为解锁于…",
+    "ach-picked-unlock-at-one": "将 1 项标记为解锁于…",
+    "ach-picked-unlock-at": "将 {count} 项标记为解锁于…",
+    "unlock-date-title": "解锁日期",
+    "unlock-date-count": "{count} 个成就",
+    "datetime-date": "日期",
+    "datetime-time": "时间",
+    "datetime-now": "现在",
+    "datetime-local-hint": "你的本地时间。",
+    "datetime-invalid": "这不是有效的日期和时间。",
+    "datetime-dst-gap": "这一天不存在此时间：时钟已向前拨。",
+    "datetime-future": "请选择不在未来的时间。",
+    "edit-last-played": "编辑最后游玩…",
+    "edit-last-played-hint": "总游戏时长保持不变。",
+    "edit-last-played-failed": "无法保存最后游玩日期。",
+    "profile-stats-filter-all": "所有平台",
+    "profile-stats-filter-label": "平台",
+    "profile-stats-psn-grades": "已获得的 PlayStation 奖杯",
+    "duration-short-days": "{count}天",
+    "duration-short-hours": "{count}小时",
+    "duration-short-minutes": "{count}分",
+    "duration-short-seconds": "{count}秒"
   },
   "watchdog": {
     "rare": "稀有 {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "这是来自 AW Next 的测试通知。",
     "playedFor": "你游玩了 {duration}",
     "trackingPlaytime": "正在跟踪游戏时间",
-    "playtime": "游戏时间"
+    "playtime": "游戏时间",
+    "deckyOpenApp": "打开 AW Next",
+    "deckyShowOverlay": "显示叠加层",
+    "deckyRefresh": "刷新",
+    "deckySearch": "搜索成就",
+    "deckyGame": "游戏",
+    "deckyCurrentGame": "当前游戏",
+    "deckyAll": "全部",
+    "deckyLocked": "已锁定",
+    "deckyUnlocked": "已解锁",
+    "deckyPinned": "已置顶",
+    "deckyPin": "置顶",
+    "deckyUnpin": "取消置顶",
+    "deckyPrevious": "上一页",
+    "deckyNext": "下一页",
+    "deckyLoading": "正在加载...",
+    "deckyEmpty": "没有匹配的成就。",
+    "deckyNoGame": "没有正在运行的游戏。请在上方选择一个。"
   },
   "platform": {
     "linux": {

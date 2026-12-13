@@ -27,6 +27,8 @@ const DEFAULT_TOGGLE = 'BACK+START+LEFT_SHOULDER';
 const DEFAULT_UI_MODE = 'LEFT_SHOULDER+X';
 const DEFAULT_MOVE = 'LEFT_SHOULDER+RIGHT_SHOULDER';
 const DEFAULT_HOTKEY = 'Ctrl+Shift+K';
+const DEFAULT_INTERACT_HOTKEY = 'Ctrl+Alt+Shift+C';
+const DEFAULT_KEYBOARD_HOTKEY = 'Ctrl+Alt+Shift+F';
 
 const TOKEN = (name) => `\u0001${name}\u0001`;
 const TOKEN_RE = /\u0001([a-z0-9]+)\u0001/g;
@@ -93,6 +95,11 @@ function dynamicValues($) {
   const hotkeyEl = $('#hotkey');
   let hotkey = hotkeyEl.length ? hotkeyEl.text().trim() : '';
   if (!hotkey || hotkey === '...') hotkey = String((appConfig.overlay && appConfig.overlay.hotkey) || DEFAULT_HOTKEY);
+  // The click-through and keyboard shortcuts as Settings > General holds them (recording shows "...").
+  const chosenHotkey = (selector, key, fallback) => {
+    const shown = $(selector).length ? $(selector).text().trim() : '';
+    return shown && shown !== '...' ? shown : String((appConfig.overlay && appConfig.overlay[key]) || fallback);
+  };
 
   const toggleBinding =
     readBinding($, '#option_controllerToggle1', '#option_controllerToggle2', '#option_controllerToggle3', controller.toggleBinding || DEFAULT_TOGGLE) ||
@@ -109,6 +116,8 @@ function dynamicValues($) {
 
   return {
     hotkey,
+    interact: chosenHotkey('#hotkey-interact', 'interactHotkey', DEFAULT_INTERACT_HOTKEY),
+    keyboard: chosenHotkey('#hotkey-keyboard', 'keyboardHotkey', DEFAULT_KEYBOARD_HOTKEY),
     toggle: binding(toggleBinding),
     ui: binding(uiBinding),
     move: binding(moveBinding),
@@ -143,6 +152,9 @@ function localizeHelpText(text, values, kind) {
   // Some translations put the equivalent of "by default" before the shortcut.
   out = out.replace(/\([^)]*Ctrl\+Shift\+K[^)]*\)/g, `(${TOKEN('hotkey')})`);
   out = out.replace(/Ctrl\+Shift\+K/g, TOKEN('hotkey'));
+  // The translations write the two overlay shortcuts by their defaults.
+  out = out.replace(/Ctrl\+Alt\+Shift\+C\b/g, TOKEN('interact'));
+  out = out.replace(/Ctrl\+Alt\+Shift\+F\b/g, TOKEN('keyboard'));
   return out;
 }
 
@@ -435,6 +447,8 @@ const helpApi = {
   DEFAULT_UI_MODE,
   DEFAULT_MOVE,
   DEFAULT_HOTKEY,
+  DEFAULT_INTERACT_HOTKEY,
+  DEFAULT_KEYBOARD_HOTKEY,
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = helpApi;

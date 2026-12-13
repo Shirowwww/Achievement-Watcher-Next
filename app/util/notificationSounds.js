@@ -111,6 +111,45 @@ function chooseSound(
   return '';
 }
 
+/*
+  The volume of one notification, in percent (0-200): the rare/100%/progress volume, then the
+  emulator's, then the main one. '' anywhere means "follow the next one", so a settings file without
+  these keys plays every notification at the main volume, as before.
+*/
+const TIER_VOLUME_KEYS = { rare: 'notificationVolumeRare', platinum: 'notificationVolumePlatinum', progress: 'notificationVolumeProgress' };
+const EMULATOR_VOLUME_KEYS = {
+  xenia: 'notificationVolumeXenia',
+  rpcs3: 'notificationVolumeRpcs3',
+  shadps4: 'notificationVolumeShadps4',
+  kytyps5: 'notificationVolumeKytyps5',
+};
+const PROFILE_VOLUME_KEYS = [...Object.values(TIER_VOLUME_KEYS), ...Object.values(EMULATOR_VOLUME_KEYS)];
+
+// A percent between 0 and 200, or '' for "same as the next one".
+function normalizeProfileVolume(value) {
+  if (value === '' || value == null || typeof value === 'boolean') return '';
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(0, Math.min(200, Math.round(n))) : '';
+}
+
+function tierOf({ notificationType = '', rarityPercent = null } = {}) {
+  const type = String(notificationType || '').toLowerCase();
+  if (type === 'platinum' || type === 'progress') return type;
+  if (type === 'playtime') return '';
+  return rarityPercent != null && rarityPercent !== '' && Number.isFinite(Number(rarityPercent)) ? 'rare' : '';
+}
+
+function profileVolume(overlay, { notificationType = '', rarityPercent = null, platform = '' } = {}, mainVolume = (overlay || {}).notificationVolume) {
+  const ov = overlay || {};
+  const tier = tierOf({ notificationType, rarityPercent });
+  for (const key of [TIER_VOLUME_KEYS[tier], EMULATOR_VOLUME_KEYS[String(platform || '')]]) {
+    const value = key ? normalizeProfileVolume(ov[key]) : '';
+    if (value !== '') return value;
+  }
+  const main = Number(mainVolume);
+  return Number.isFinite(main) ? Math.max(0, Math.min(200, main)) : 100;
+}
+
 // Playback volume between 0 and 1, the middle when the value is unusable.
 function clampVolume(volume) {
   const n = Number(volume);
@@ -130,4 +169,9 @@ module.exports = {
   emulatorSound,
   chooseSound,
   clampVolume,
+  TIER_VOLUME_KEYS,
+  EMULATOR_VOLUME_KEYS,
+  PROFILE_VOLUME_KEYS,
+  normalizeProfileVolume,
+  profileVolume,
 };

@@ -161,6 +161,14 @@
         "description": "Paina tätä pikanäppäintä pelin ollessa käynnissä, niin pelinsisäinen saavutuspeittokuva tulee näkyviin. Vaihda se kynäkuvakkeesta tai esikatsele peittokuvaa silmäkuvakkeesta ilman pelin käynnistämistä.",
         "preview": "Esikatsele peittokuvaa"
       },
+      "interactHotkey": {
+        "name": "Peittokuvan hiiren pikanäppäin",
+        "description": "Kun peittokuva on auki, tämä pikanäppäin päästää napsautuksesi peliin ja seuraavalla painalluksella palauttaa ne peittokuvalle."
+      },
+      "keyboardHotkey": {
+        "name": "Peittokuvan näppäimistön pikanäppäin",
+        "description": "Kun peittokuva on auki, tämä pikanäppäin antaa sille näppäimistön hakua ja valikoita varten ja seuraavalla painalluksella palauttaa näppäimistön peliin."
+      },
       "scale": "Ilmoituksen koko",
       "duration": "Animaation kesto"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Pelien nimet omalla kielelläni",
         "description": "Näyttää jokaisen pelin sillä nimellä, jonka Steam antaa sille saavutustesi kielellä, jos Steamillä on sellainen. Englanninkielinen nimi säilyy varavaihtoehtona, ja itse antamasi nimi on aina etusijalla."
+      },
+      "extraLanguages": {
+        "name": "Saavutusten lisäkielet",
+        "description": "Steamin kielinimet pilkuilla erotettuina, esimerkiksi: french, german. Saavutusten tekstit säilytetään myös näillä kielillä englannin ja käyttöliittymän kielen lisäksi.",
+        "invalid": "Ei Steamin kielinimi: {names}"
       },
       "startup": {
         "name": "Käynnistä Windowsin mukana",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Toimitus Linuxissa",
         "common": "Perusasiat",
         "toast": "Windows-ilmoitus",
         "transport": "Integraatiot",
@@ -650,6 +664,20 @@
       },
       "testHint": "Jokainen painike näyttää esimerkki-ilmoituksen nykyisillä asetuksillasi.",
       "option": {
+        "linuxRoute": {
+          "description": "Miten kukin ilmoitustyyppi tavoittaa sinut Linuxissa. Automaattinen noudattaa yllä olevaa tilaa ja käyttää pelitilassa Steamin ilmoitusta, kun Decky-laajennus on asennettu.",
+          "main": "Avaukset",
+          "rare": "Harvinaiset avaukset",
+          "platinum": "100 % valmis",
+          "progress": "Edistyminen",
+          "playtime": "Peliaika",
+          "value": {
+            "auto": "Automaattinen",
+            "popup": "Animoitu ponnahdusikkuna",
+            "decky": "Steamin ilmoitus (Decky)",
+            "system": "Järjestelmäilmoitus"
+          }
+        },
         "transportMode": {
           "name": "Ilmoitusten välitystapa",
           "description": "Valitse yksi käytössä oleva ilmoitusjärjestelmä",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Ääni edistymisen ponnahdusilmoituksille. “Sama kuin avauksilla” säilyttää yllä olevan äänen, “Ei mitään” mykistää ne, mutta avaukset pitävät äänensä.",
         "overlayVolume": "Äänenvoimakkuus",
         "overlayVolumeDesc": "Ilmoitusäänten voimakkuus - pelinsisäisiä ponnahdusilmoituksia voi vahvistaa 200 %:iin asti, omat Windows-ilmoitusäänet enintään 100 %:iin",
+        "overlayVolumeRare": "Harvinaisten äänenvoimakkuus",
+        "overlayVolumePlatinum": "Platinan äänenvoimakkuus",
+        "overlayVolumeProgress": "Edistymisen äänenvoimakkuus",
+        "overlayVolumeKindDesc": "Tämän ilmoitustyypin äänenvoimakkuus; oletuksena se seuraa pääänenvoimakkuutta",
+        "overlayVolumeMain": "Pää",
         "overlayDuration": "Kesto",
         "overlayDurationDesc": "Kuinka kauan pelinsisäinen ponnahdusilmoitus pysyy näytöllä. Automaattinen antaa esiasetuksen päättää; arvo rajaa näyttöajan.",
         "overlayDurationAuto": "Automaattinen",
@@ -1330,7 +1363,11 @@
             "empty": "Sinulla ei ole vielä omia esiasetuksia. Tee sellainen suunnittelunäkymässä, niin se ilmestyy tähän.",
             "search": "Hae esiasetuksia",
             "noMatch": "Mikään esiasetus ei täsmää.",
-            "states": "Näytä kortit muodossa"
+            "states": "Näytä kortit muodossa",
+            "all": "Kaikki",
+            "favorites": "Suosikit",
+            "favorite": "Suosikki",
+            "noFavorites": "Ei vielä suosikkeja: merkitse esiasetus tähdellä, niin se pysyy täällä."
           }
         },
         "souvenirTitle": "Muistokuvakaappaus",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Yksi klippi sisältää muutaman sekunnin välein avatut saavutukset yhdessä videossa. Yksi per saavutus tallentaa jokaiselle oman videon, joka nimetään sen mukaan.",
         "clipCombineJoin": "Yksi klippi",
         "clipCombineSeparate": "Yksi per saavutus",
+        "clipReplay": "Tallennin",
+        "clipReplayDesc": "AW Next tallentaa pelin itse. NVIDIA- tai AMD Instant Replaylla tallentaa sen sijaan näytönohjaimen ajuri: jokaisen saavutuksen jälkeen se tallentaa puskurinsa, ja hetki leikataan tiedostosta ilman uudelleenkoodausta. AMD:llä AW Next painaa Instant Replayn tallennuksen pikanäppäintäsi. Ota ensin Instant Replay ja työpöydän kaappaus käyttöön NVIDIA-sovelluksessa tai AMD Softwaressa.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Poista ajurin replay",
+        "clipReplayDeleteDesc": "Kun klippi on leikattu, poistaa replay-tiedoston, jonka ajuri tallensi sitä varten. Vain kyseiseen tiedostoon kosketaan, ja vain jos mikään ei ole muuttanut sitä sillä välin.",
+        "clipReplayHistory": "Yhdistä lähekkäiset tallennukset",
+        "clipReplayHistoryDesc": "Säilyttää jokaisen replayn enintään 145 sekuntia, jotta aiemman lähellä oleva saavutus voidaan leikata kummastakin tallennuksesta. Enintään 32 tiedostoa tai 16 Gt.",
         "clipEngine": "Tallennin",
         "clipEngineDesc": "gpu-screen-recorder tallentaa näytönohjaimella lähes ilman kuormaa. Ohjelmistotallennin toimii millä tahansa tietokoneella, mutta koodaa prosessorilla, tallentaa WebM-tiedostoja ja tallentaa koko tietokoneen äänen.",
         "clipEngineSoftware": "Ohjelmisto (käyttää prosessoria)",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360 -emulaattori"
       },
       "xlln": {
-        "description": "Games for Windows LIVE XLiveLessNessin kautta"
+        "description": "Games for Windows LIVE XLiveLessNessin tai xlive-steamworksin kautta"
       },
       "retroAchievements": {
         "description": "RetroAchievements-tilisi emulaattoripelit. Yhdistä tili kohdassa Asetukset > Tilit; uudet avaukset ilmoitetaan, kun emulaattori on käynnissä."
       },
       "psnLibrary": {
         "description": "PlayStation-tilisi pelit ja pokaalit. Yhdistä tili kohdassa Asetukset > Tilit; kirjasto seuraa tiliä itsestään."
+      },
+      "pocketpsn": {
+        "name": "Käytä PocketPSN:ää, kun Exophasella ei ole pokaalilistaa",
+        "description": "PlayStation-pokaalilistat ja platinan harvinaisuus haetaan ensin Exophasesta. Kun sillä ei ole pelille mitään, AW Next katsoo PocketPSN:stä."
       },
       "markerpatch": {
         "name": "Pelikorjaukset ja portit",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (oletus): näyttää tai piilottaa pelinsisäisen peittokuvan. Muuta kohdassa Asetukset > Yleiset.",
         "Ctrl+Alt+Shift+nuolinäppäimet siirtävät peittokuvaa; Ctrl+Alt+Shift+1-5 kiinnittää sen esiasetettuun sijaintiin; Ctrl+Alt+Shift+C kytkee läpiklikkauksen päälle tai pois.",
+        "Ctrl+Alt+Shift+F antaa näppäimistön overlaylle hakua tai valikoita varten; paina uudelleen palauttaaksesi näppäimistön pelille.",
         "Peittokuvassa / siirtää kohdistuksen hakuun ja Esc tyhjentää sen. Esiasetusten suunnittelijassa Ctrl+Z ja Ctrl+Y kumoavat ja tekevät uudelleen.",
         "Ctrl+F siirtää kohdistuksen asetusten hakuun ja Esc tyhjentää sen. F5 päivittää kirjaston."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton-etuliitekansio",
+    "addPrefixHint": "kansio, jossa on drive_c",
+    "prefixInvalid": "Tämä kansio ei ole Wine-etuliitekansio. Valitse kansio, jossa on drive_c ja user.reg.",
+    "prefixAdded": "Etuliitekansio lisätty: {path}. Haku suoritettiin uudelleen sen kanssa.",
     "settingsLabel": "Käyttöönotto-opas",
     "settingsButton": "Avaa opas",
     "settingsHelp": "Avaa uudelleen opas, joka käy läpi profiilin, kansiot, lähteet ja ilmoitukset.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Peittokuvan hallinta",
     "controllerHint": "Avaus: Back + Start + LB · Peittokuvan hallinta: LB + X · Siirto ja vieritys: LB + RB",
     "controllerOpen": "Avaa",
-    "controllerMove": "Siirrä tai vieritä"
+    "controllerMove": "Siirrä tai vieritä",
+    "navHint": "{navigate} Siirry · {select} Valitse · {menu} Valikko · {back} Takaisin · {move} Siirrä · {scroll} Vieritä",
+    "actionFailed": "Tätä saavutusta ei voitu muuttaa.",
+    "continueInWindow": "Jatka AW Nextin ikkunassa."
   },
   "dialogs": {
     "find-step-folders": "Etsitään pelikansioita",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Nollaa {count} pelin saavutukset…",
     "remove-many-menu": "Poista {count} peliä AW Nextistä",
     "selection-clear": "Tyhjennä valinta",
+    "selection-count": "{count} valittu",
+    "selection-hide": "Piilota",
     "reset-many-confirm-title": "Nollataanko näiden pelien saavutukset?",
     "reset-many-confirm-message": "Kaikki {count} pelin saavutukset palautuvat lukituiksi, jotta ne voi avata uudelleen.",
     "reset-many-detail-games": "Kustakin näistä peleistä tehdään varmuuskopio, minkä jälkeen ne nollataan:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Ilmoitukset toimivat",
     "gh-check-counters": "Edistymislaskurit",
     "gh-check-nemirtingas": "Epic-emulaattori",
+    "gh-check-readiness": "Emulaattorin tiedostot",
+    "gh-simple-readiness-problem": "Emulaattorin tiedostot vaativat huomiota",
+    "gh-readiness-exe-outside": "Valittu pelin ohjelma ei ole kansiossa, jota AW Next tarkistaa ({dir}), joten sen emulaattoritiedostot eivät ole niitä, jotka peli lataa. Etsi peli uudelleen.",
+    "gh-readiness-dll-damaged": "{file} kansiossa {dir} on tyhjä tai ei ole Windows-kirjasto (lataus tai virustorjunta on voinut vioittaa sen), joten emulaattori ei käynnisty koskaan.",
+    "gh-readiness-dll-bitness": "{file} kansiossa {dir} on {found}-bittinen tiedosto, mutta sen nimi viittaa {wanted}-bittiseen, joten peli ei voi ladata sitä eikä emulaattori käynnisty koskaan.",
+    "gh-readiness-dll-other-arch": "Tämä peli on {bits}-bittinen ja lataa tiedoston {wanted}, mutta kansiossa {dir} on vain {file}, eli {otherBits}-bittinen versio, joten emulaattoria ei ladata.",
+    "gh-readiness-dll-not-beside-exe": "Tämä peli lataa tiedoston {wanted} kansiosta {dir}, ja se puuttuu sieltä, joten emulaattoria ei ladata.",
+    "gh-readiness-account-missing": "Tilin nimi, jonka AW Next asettaa emulaattorille, puuttuu sen asetuksista. Täydennä emulaattorin asetukset kirjoittaaksesi sen uudelleen.",
     "gh-simple-counters-ok": "Laskurit saatavilla",
     "gh-simple-counters-missing": "Laskurit eivät ole vielä saatavilla",
     "gh-simple-counters-none": "Tässä pelissä ei ole edistymislaskureita",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Se tallennetaan uutena esiasetuksena ”{name}”; vaihda Nimi, jos haluat antaa sille toisen nimen.",
     "preset-layer-start-hidden": "”{start}” on piilossa, kun mukautat esiasetusta. Valitse ”{none}” saadaksesi sen takaisin.",
     "preset-play-popup": "Tämä esiasetus piirtää korttinsa omalla koodillaan, joten se toistetaan oikeassa ponnahdusikkunassa näytöllä.",
-    "preset-play-reduced": "Windows on asetettu näyttämään vähemmän animaatioita, joten esikatselu pysyy paikallaan. Ota ”Animaatiotehosteet” takaisin käyttöön Windowsin asetuksista nähdäksesi ne."
+    "preset-play-reduced": "Windows on asetettu näyttämään vähemmän animaatioita, joten esikatselu pysyy paikallaan. Ota ”Animaatiotehosteet” takaisin käyttöön Windowsin asetuksista nähdäksesi ne.",
+    "auto-backup-title": "Automaattiset varmuuskopiot",
+    "auto-backup-off": "Pois",
+    "auto-backup-daily": "Joka päivä",
+    "auto-backup-weekly": "Joka viikko",
+    "auto-backup-interval": "Muutaman tunnin välein",
+    "auto-backup-weekday": "Päivä",
+    "auto-backup-every": "Välein (tuntia)",
+    "auto-backup-time": "Kellonaika",
+    "auto-backup-folder": "Kansio",
+    "auto-backup-folder-none": "Kansiota ei ole valittu",
+    "auto-backup-choose": "Valitse…",
+    "auto-backup-keep": "Säilytettävät kopiot",
+    "auto-backup-postpone": "Odota, kun peli on käynnissä",
+    "auto-backup-now": "Varmuuskopioi nyt",
+    "auto-backup-last": "Viimeisin kopio: {date}",
+    "auto-backup-last-failed": "Viimeisin kopio epäonnistui ({date}): {error}",
+    "auto-backup-never": "Ei vielä automaattisia kopioita.",
+    "auto-backup-need-folder": "Valitse ensin kansio.",
+    "auto-backup-waiting-game": "Odotetaan pelin sulkeutumista.",
+    "auto-backup-next": "Seuraava: {date}",
+    "auto-backup-error-folder": "Varmuuskopiokansioon ei saada yhteyttä.",
+    "ach-unlock-date-menu": "Muuta avauspäivää…",
+    "ach-unlock-at-menu": "Merkitse avatuksi ajankohtana…",
+    "ach-picked-unlock-at-one": "Merkitse 1 avatuksi ajankohtana…",
+    "ach-picked-unlock-at": "Merkitse {count} avatuksi ajankohtana…",
+    "unlock-date-title": "Avauspäivä",
+    "unlock-date-count": "{count} saavutusta",
+    "datetime-date": "Päivämäärä",
+    "datetime-time": "Kellonaika",
+    "datetime-now": "Nyt",
+    "datetime-local-hint": "Paikallinen aikasi.",
+    "datetime-invalid": "Tämä ei ole kelvollinen päivämäärä ja aika.",
+    "datetime-dst-gap": "Tätä kellonaikaa ei ole sinä päivänä: kelloja siirrettiin eteenpäin.",
+    "datetime-future": "Valitse hetki, joka ei ole tulevaisuudessa.",
+    "edit-last-played": "Muokkaa viimeksi pelattua…",
+    "edit-last-played-hint": "Kokonaispeliaika pysyy ennallaan.",
+    "edit-last-played-failed": "Viimeksi pelattu -päivää ei voitu tallentaa.",
+    "profile-stats-filter-all": "Kaikki alustat",
+    "profile-stats-filter-label": "Alusta",
+    "profile-stats-psn-grades": "Ansaitut PlayStation-pokaalit",
+    "duration-short-days": "{count} pv",
+    "duration-short-hours": "{count} t",
+    "duration-short-minutes": "{count} min",
+    "duration-short-seconds": "{count} s"
   },
   "watchdog": {
     "rare": "Harvinainen {percent} %",
@@ -3621,7 +3731,24 @@
     "testDescription": "Tämä on AW Nextin lähettämä testi-ilmoitus.",
     "playedFor": "Pelasit {duration}",
     "trackingPlaytime": "Seurataan peliaikaa",
-    "playtime": "Peliaika"
+    "playtime": "Peliaika",
+    "deckyOpenApp": "Avaa AW Next",
+    "deckyShowOverlay": "Näytä peittokuva",
+    "deckyRefresh": "Päivitä",
+    "deckySearch": "Hae saavutuksia",
+    "deckyGame": "Peli",
+    "deckyCurrentGame": "Nykyinen peli",
+    "deckyAll": "Kaikki",
+    "deckyLocked": "Lukitut",
+    "deckyUnlocked": "Avatut",
+    "deckyPinned": "Kiinnitetyt",
+    "deckyPin": "Kiinnitä",
+    "deckyUnpin": "Poista kiinnitys",
+    "deckyPrevious": "Edellinen",
+    "deckyNext": "Seuraava",
+    "deckyLoading": "Ladataan...",
+    "deckyEmpty": "Mikään saavutus ei vastaa hakua.",
+    "deckyNoGame": "Mikään peli ei ole käynnissä. Valitse peli yltä."
   },
   "platform": {
     "linux": {

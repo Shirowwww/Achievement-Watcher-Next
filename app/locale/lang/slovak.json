@@ -161,6 +161,14 @@
         "description": "Stlačte túto skratku, keď je hra spustená, na zobrazenie overlayu úspechov v hre. Kliknutím na ceruzku ju zmeníte, kliknutím na oko zobrazíte náhľad overlayu bez spustenia hry.",
         "preview": "Náhľad overlayu"
       },
+      "interactHotkey": {
+        "name": "Skratka myši pre overlay",
+        "description": "Keď je overlay otvorený, táto skratka prepúšťa kliknutia do hry a ďalším stlačením ich vráti overlayu."
+      },
+      "keyboardHotkey": {
+        "name": "Skratka klávesnice pre overlay",
+        "description": "Keď je overlay otvorený, táto skratka mu dá klávesnicu na hľadanie a jeho ponuky a ďalším stlačením ju vráti hre."
+      },
       "scale": "Veľkosť upozornenia",
       "duration": "Dĺžka animácie"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Názvy hier v mojom jazyku",
         "description": "Zobrazí každú hru pod názvom, ktorý jej Steam priradzuje v jazyku tvojich úspechov, ak ho Steam má. Anglický názov zostáva záložným a názov, ktorý si nastavíš sám, má vždy prednosť."
+      },
+      "extraLanguages": {
+        "name": "Ďalšie jazyky úspechov",
+        "description": "Názvy jazykov Steamu oddelené čiarkami, napríklad: french, german. Texty úspechov sa uchovávajú aj v týchto jazykoch, popri angličtine a jazyku rozhrania.",
+        "invalid": "Nie je to názov jazyka Steamu: {names}"
       },
       "startup": {
         "name": "Spustiť pri štarte",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Doručovanie v Linuxe",
         "common": "Základy",
         "toast": "Oznámenie Windows",
         "transport": "Integrácie",
@@ -650,6 +664,20 @@
       },
       "testHint": "Každé tlačidlo zobrazí ukážkové oznámenie s vaším aktuálnym nastavením.",
       "option": {
+        "linuxRoute": {
+          "description": "Ako sa k vám v Linuxe dostane každý druh oznámenia. Automaticky sa riadi režimom vyššie a v hernom režime použije oznámenie Steamu, keď je nainštalovaný doplnok Decky.",
+          "main": "Odomknutia",
+          "rare": "Vzácne odomknutia",
+          "platinum": "Dokončené na 100 %",
+          "progress": "Postup",
+          "playtime": "Herný čas",
+          "value": {
+            "auto": "Automaticky",
+            "popup": "Animované okno",
+            "decky": "Oznámenie Steamu (Decky)",
+            "system": "Systémové oznámenie"
+          }
+        },
         "transportMode": {
           "name": "Prenos upozornení",
           "description": "Vyberte jeden aktívny systém upozornení",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Zvuk vyskakovacích okien postupu. „Rovnaké ako odomknutia“ ponechá zvuk vyššie, „Žiadny“ ich stlmí, zatiaľ čo odomknutia si zvuk ponechajú.",
         "overlayVolume": "Hlasitosť",
         "overlayVolumeDesc": "Hlasitosť zvukov oznámení - okná overlay možno zosilniť až na 200 %, vlastné zvuky toastov sú obmedzené na 100 %.",
+        "overlayVolumeRare": "Hlasitosť vzácnych",
+        "overlayVolumePlatinum": "Hlasitosť platiny",
+        "overlayVolumeProgress": "Hlasitosť postupu",
+        "overlayVolumeKindDesc": "Hlasitosť tohto druhu oznámenia; v predvolenom stave sleduje hlavnú hlasitosť",
+        "overlayVolumeMain": "Hlavná",
         "overlayDuration": "Trvanie",
         "overlayDurationDesc": "Ako dlho vyskakovací overlay zostane na obrazovke. Auto nechá rozhodnúť predvoľbu; hodnota obmedzí čas na obrazovke.",
         "overlayDurationAuto": "Automaticky",
@@ -1330,7 +1363,11 @@
             "empty": "Zatiaľ nemáte žiadne vlastné predvoľby. Vytvorte jednu v návrhári a zobrazí sa tu.",
             "search": "Hľadať predvoľby",
             "noMatch": "Žiadna predvoľba nezodpovedá.",
-            "states": "Zobraziť karty ako"
+            "states": "Zobraziť karty ako",
+            "all": "Všetko",
+            "favorites": "Obľúbené",
+            "favorite": "Obľúbený",
+            "noFavorites": "Zatiaľ žiadne obľúbené: označte preset hviezdičkou a zostane tu."
           }
         },
         "souvenirTitle": "Spomienkový snímok",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Jeden klip uchová úspechy odomknuté s odstupom niekoľkých sekúnd v jednom videu. Jeden na úspech uloží video pre každý, pomenované podľa neho.",
         "clipCombineJoin": "Jeden klip",
         "clipCombineSeparate": "Jeden na úspech",
+        "clipReplay": "Nahrávanie",
+        "clipReplayDesc": "AW Next nahráva hru sám. S NVIDIA alebo AMD Instant Replay nahráva namiesto neho grafický ovládač: po každom úspechu uloží svoju vyrovnávaciu pamäť a okamih úspechu sa z tohto súboru vystrihne bez prekódovania. Pri AMD AW Next stlačí vašu skratku na uloženie Instant Replay. Najprv zapnite Instant Replay a záznam pracovnej plochy v aplikácii NVIDIA alebo AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Odstrániť záznam ovládača",
+        "clipReplayDeleteDesc": "Po vystrihnutí klipu odstráni súbor záznamu, ktorý preň ovládač uložil. Týka sa len tohto súboru a len ak ho medzitým nič nezmenilo.",
+        "clipReplayHistory": "Spájať blízke uloženia",
+        "clipReplayHistoryDesc": "Uchová každý záznam až 145 sekúnd, aby sa úspech blízko predchádzajúceho dal vystrihnúť cez obe uloženia. Najviac 32 súborov alebo 16 GB.",
         "clipEngine": "Nahrávač",
         "clipEngineDesc": "gpu-screen-recorder nahráva pomocou grafickej karty takmer bez záťaže. Softvérový nahrávač funguje na každom počítači, ale kóduje procesorom, ukladá súbory WebM a nahráva zvuk celého počítača.",
         "clipEngineSoftware": "Softvérový (používa procesor)",
@@ -1635,13 +1679,17 @@
         "description": "Emulátor Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE cez XLiveLessNess"
+        "description": "Games for Windows LIVE cez XLiveLessNess alebo xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Hry z emulátorov z vášho účtu RetroAchievements. Pripojte ho v Nastavenia > Účty; nové odomknutia sa oznamujú, kým beží emulátor."
       },
       "psnLibrary": {
         "description": "Hry a trofeje z vášho účtu PlayStation. Pripojte ho v Nastavenia > Účty; knižnica ho sleduje sama."
+      },
+      "pocketpsn": {
+        "name": "Použiť PocketPSN, keď Exophase nemá zoznam trofejí",
+        "description": "Zoznamy trofejí PlayStation a vzácnosť platiny sa berú najprv z Exophase. Keď pre hru nič nemá, AW Next sa pozrie na PocketPSN."
       },
       "markerpatch": {
         "name": "Opravy a porty hier",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (predvolené): prepína overlay v hre. Zmeníte ho v Nastavenia > Všeobecné.",
         "Ctrl+Alt+Shift+šípky presúvajú overlay; Ctrl+Alt+Shift+1-5 ho prichytí na prednastavenú pozíciu; Ctrl+Alt+Shift+C prepína prekliknutie.",
+        "Ctrl+Alt+Shift+F odovzdá klávesnicu prekrytiu, na hľadanie alebo jeho ponuky; ďalším stlačením vrátite klávesnicu hre.",
         "V overlayi / prejde na vyhľadávanie a Esc ho vymaže. V návrháre predvolieb Ctrl+Z a Ctrl+Y vracajú späť a opakujú.",
         "Ctrl+F prejde na vyhľadávanie v Nastaveniach a Esc ho vymaže. F5 obnoví knižnicu."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Prefix Wine/Proton",
+    "addPrefixHint": "priečinok, ktorý obsahuje drive_c",
+    "prefixInvalid": "Tento priečinok nie je prefix Wine. Vyberte ten, ktorý obsahuje drive_c a user.reg.",
+    "prefixAdded": "Prefix pridaný: {path}. Hľadanie prebehlo znova aj s ním.",
     "settingsLabel": "Sprievodca prvým spustením",
     "settingsButton": "Otvoriť sprievodcu",
     "settingsHelp": "Znovu otvorte sprievodcu nastavením pre profil, priečinky, zdroje a oznámenia.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Ovládanie rozhrania",
     "controllerHint": "Otvoriť: Back + Start + LB · Ovládanie rozhrania: LB + X · Pohyb a rolovanie: LB + RB",
     "controllerOpen": "Otvoriť",
-    "controllerMove": "Pohyb/rolovanie"
+    "controllerMove": "Pohyb/rolovanie",
+    "navHint": "{navigate} Pohyb · {select} Vybrať · {menu} Ponuka · {back} Späť · {move} Presunúť · {scroll} Rolovať",
+    "actionFailed": "Tento úspech sa nepodarilo zmeniť.",
+    "continueInWindow": "Pokračujte v okne AW Next."
   },
   "dialogs": {
     "find-step-folders": "Hľadanie priečinkov hier",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Resetovať úspechy {count} hier…",
     "remove-many-menu": "Odstrániť {count} hier z AW Next",
     "selection-clear": "Zrušiť výber",
+    "selection-count": "Vybraté: {count}",
+    "selection-hide": "Skryť",
     "reset-many-confirm-title": "Resetovať úspechy týchto hier?",
     "reset-many-confirm-message": "Všetky úspechy {count} hier sa vrátia na zamknuté, aby ich bolo možné znova odomknúť.",
     "reset-many-detail-games": "Každá z týchto hier sa zálohuje a potom resetuje:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Oznámenia fungujú",
     "gh-check-counters": "Počítadlá postupu",
     "gh-check-nemirtingas": "Emulátor Epic",
+    "gh-check-readiness": "Súbory emulátora",
+    "gh-simple-readiness-problem": "Súbory emulátora vyžadujú pozornosť",
+    "gh-readiness-exe-outside": "Vybraný program hry nie je v priečinku, ktorý AW Next kontroluje ({dir}), takže súbory emulátora v ňom nie sú tie, ktoré hra načítava. Nájdite hru znova.",
+    "gh-readiness-dll-damaged": "{file} v priečinku {dir} je prázdny alebo to nie je knižnica Windows (mohlo ju poškodiť sťahovanie alebo antivírus), takže sa emulátor nikdy nespustí.",
+    "gh-readiness-dll-bitness": "{file} v priečinku {dir} je {found}-bitový súbor, ale jeho názov uvádza {wanted} bitov, takže ho hra nemôže načítať a emulátor sa nikdy nespustí.",
+    "gh-readiness-dll-other-arch": "Táto hra je {bits}-bitová a načítava {wanted}, ale priečinok {dir} obsahuje iba {file}, teda {otherBits}-bitovú verziu, takže sa emulátor nenačíta.",
+    "gh-readiness-dll-not-beside-exe": "Táto hra načítava {wanted} z priečinka {dir} a tento súbor tam chýba, takže sa emulátor nenačíta.",
+    "gh-readiness-account-missing": "V nastaveniach emulátora chýba názov účtu, ktorý preň AW Next nastavuje. Dokončite nastavenia emulátora, aby sa zapísal znova.",
     "gh-simple-counters-ok": "Počítadlá dostupné",
     "gh-simple-counters-missing": "Počítadlá zatiaľ nie sú dostupné",
     "gh-simple-counters-none": "Táto hra nemá počítadlá postupu",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Uloží sa ako nová predvoľba „{name}“; ak ju chcete pomenovať inak, zmeňte Názov.",
     "preset-layer-start-hidden": "„{start}“ je skryté, kým predvoľbu upravujete. Zvoľte „{none}“ a znova sa zobrazí.",
     "preset-play-popup": "Táto predvoľba kreslí kartu vlastným kódom, a preto sa prehrá v skutočnom vyskakovacom okne na obrazovke.",
-    "preset-play-reduced": "Windows je nastavený tak, aby zobrazoval menej animácií, takže náhľad zostáva nehybný. Ak ich chcete vidieť, znova zapnite „Efekty animácie“ v nastaveniach Windowsu."
+    "preset-play-reduced": "Windows je nastavený tak, aby zobrazoval menej animácií, takže náhľad zostáva nehybný. Ak ich chcete vidieť, znova zapnite „Efekty animácie“ v nastaveniach Windowsu.",
+    "auto-backup-title": "Automatické zálohy",
+    "auto-backup-off": "Vypnuté",
+    "auto-backup-daily": "Každý deň",
+    "auto-backup-weekly": "Každý týždeň",
+    "auto-backup-interval": "Každých pár hodín",
+    "auto-backup-weekday": "Deň",
+    "auto-backup-every": "Každých (hodín)",
+    "auto-backup-time": "Čas",
+    "auto-backup-folder": "Priečinok",
+    "auto-backup-folder-none": "Nie je vybraný žiadny priečinok",
+    "auto-backup-choose": "Vybrať…",
+    "auto-backup-keep": "Uchovávané zálohy",
+    "auto-backup-postpone": "Čakať, kým beží hra",
+    "auto-backup-now": "Zálohovať teraz",
+    "auto-backup-last": "Posledná záloha: {date}",
+    "auto-backup-last-failed": "Posledná záloha zlyhala ({date}): {error}",
+    "auto-backup-never": "Zatiaľ žiadna automatická záloha.",
+    "auto-backup-need-folder": "Najprv vyberte priečinok.",
+    "auto-backup-waiting-game": "Čaká sa na zatvorenie hry.",
+    "auto-backup-next": "Ďalšia: {date}",
+    "auto-backup-error-folder": "Priečinok so zálohami nie je dostupný.",
+    "ach-unlock-date-menu": "Zmeniť dátum odomknutia…",
+    "ach-unlock-at-menu": "Označiť ako odomknuté dňa…",
+    "ach-picked-unlock-at-one": "Označiť 1 ako odomknutý dňa…",
+    "ach-picked-unlock-at": "Označiť {count} ako odomknuté dňa…",
+    "unlock-date-title": "Dátum odomknutia",
+    "unlock-date-count": "Úspechy: {count}",
+    "datetime-date": "Dátum",
+    "datetime-time": "Čas",
+    "datetime-now": "Teraz",
+    "datetime-local-hint": "Váš miestny čas.",
+    "datetime-invalid": "Toto nie je platný dátum a čas.",
+    "datetime-dst-gap": "Tento čas v ten deň neexistuje: hodiny sa posunuli dopredu.",
+    "datetime-future": "Vyberte okamih, ktorý nie je v budúcnosti.",
+    "edit-last-played": "Upraviť naposledy hrané…",
+    "edit-last-played-hint": "Celkový čas hrania sa nezmení.",
+    "edit-last-played-failed": "Dátum posledného hrania sa nepodarilo uložiť.",
+    "profile-stats-filter-all": "Všetky platformy",
+    "profile-stats-filter-label": "Platforma",
+    "profile-stats-psn-grades": "Získané trofeje PlayStation",
+    "duration-short-days": "{count} d",
+    "duration-short-hours": "{count} h",
+    "duration-short-minutes": "{count} min",
+    "duration-short-seconds": "{count} s"
   },
   "watchdog": {
     "rare": "Vzácny {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Toto je testovacie upozornenie z AW Next.",
     "playedFor": "Hral si {duration}",
     "trackingPlaytime": "Sledovanie herného času",
-    "playtime": "Herný čas"
+    "playtime": "Herný čas",
+    "deckyOpenApp": "Otvoriť AW Next",
+    "deckyShowOverlay": "Zobraziť overlay",
+    "deckyRefresh": "Obnoviť",
+    "deckySearch": "Hľadať úspechy",
+    "deckyGame": "Hra",
+    "deckyCurrentGame": "Aktuálna hra",
+    "deckyAll": "Všetko",
+    "deckyLocked": "Zamknuté",
+    "deckyUnlocked": "Odomknuté",
+    "deckyPinned": "Pripnuté",
+    "deckyPin": "Pripnúť",
+    "deckyUnpin": "Odopnúť",
+    "deckyPrevious": "Predchádzajúca",
+    "deckyNext": "Ďalšia",
+    "deckyLoading": "Načítava sa...",
+    "deckyEmpty": "Žiadny úspech nezodpovedá.",
+    "deckyNoGame": "Nebeží žiadna hra. Vyberte jednu vyššie."
   },
   "platform": {
     "linux": {

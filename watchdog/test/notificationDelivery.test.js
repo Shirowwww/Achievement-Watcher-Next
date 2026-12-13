@@ -42,6 +42,7 @@ const ECHO_SOUNDS = {
 // The app's real rule for which sound plays, over the stubs' files.
 const appSounds = require(path.join(__dirname, '..', '..', 'app', 'util', 'notificationSounds.js'));
 const withChoice = (stub) => ({
+  profileVolume: appSounds.profileVolume,
   ...stub,
   chooseSound: (choice) => appSounds.chooseSound(choice, { resolve: stub.resolveSoundFile, pickRandom: stub.pickRandomSound }),
 });
@@ -54,8 +55,8 @@ function fullscreenKindOf(fullscreen) {
   return fullscreen;
 }
 
-function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = false, gameDisplay = null, sounds = null, gameSound = '', suppressed = false, urgent = false, showToast = null, prefetch = async (url) => url } = {}) {
-  const calls = { overlays: [], toasts: [], balloons: [], broadcasts: [], shots: [], bridge: [], links: [] };
+function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = false, gameDisplay = null, sounds = null, gameSound = '', suppressed = false, urgent = false, showToast = null, prefetch = async (url) => url, decky = null, recording = false } = {}) {
+  const calls = { overlays: [], toasts: [], balloons: [], broadcasts: [], shots: [], bridge: [], links: [], decky: [] };
 
   const stubs = {
     path,
@@ -118,9 +119,23 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
         return `C:\\Shots\\${request.achievement}.png`;
       },
     },
-    './clip.js': { trigger: (request) => `C:\\Clips\\${request.achievement}.mp4` },
+    './clip.js': { trigger: (request) => `C:\\Clips\\${request.achievement}.mp4`, isRecording: () => recording },
     './captureLinks.js': { remember: (message, kind, file) => calls.links.push({ name: message.achievementName, kind, file }) },
     '../util/manualUnlocks.js': require(path.join(__dirname, '..', 'util', 'manualUnlocks.js')),
+    // No Decky plugin holds a lease off Steam's Game Mode.
+    '../decky/index.js': decky
+      ? {
+          isReady: () => true,
+          iconFor: (value) => value,
+          deliver: (notice, handlers) => {
+            calls.decky.push({ notice, handlers });
+            return decky.accepts;
+          },
+        }
+      : { isReady: () => false, iconFor: () => '', deliver: () => false },
+    '../decky/notice.js': require('../decky/notice.js'),
+    '../util/soundPlayer.js': { play: async () => {} },
+    '../util/notificationVolume.js': require('../util/notificationVolume.js'),
   };
 
   const module = { exports: {} };
@@ -200,6 +215,42 @@ test('an achievement already unlocked by hand is not announced again when the ga
     fs.rmSync(sidecar, { force: true });
   }
 });
+
+// Steam's Game Mode with the Decky plugin holding its lease (watchdog/decky/).
+async function inGameMode(run) {
+  const previous = process.env.AW_GAMESCOPE;
+  process.env.AW_GAMESCOPE = '1';
+  try {
+    await run();
+  } finally {
+    if (previous === undefined) delete process.env.AW_GAMESCOPE;
+    else process.env.AW_GAMESCOPE = previous;
+  }
+}
+
+test('in Game Mode the Decky plugin gets the notification and no popup opens beside it', () =>
+  inGameMode(async () => {
+    const { notify, calls } = loadToaster({ decky: { accepts: true } });
+    await notify(unlock({ rarityPercent: 4.2 }), options('auto', { transport: { mode: 'auto', websocket: true } }));
+    assert.equal(calls.decky.length, 1);
+    assert.equal(calls.decky[0].notice.rarity, 4.2);
+    assert.deepEqual(calls.decky[0].handlers.target, { appid: '480', achievement: 'ACH_WIN' });
+    assert.equal(calls.overlays.length, 0, 'the popup waits for a definite failure');
+    assert.equal(calls.toasts.length, 0);
+    assert.equal(calls.broadcasts.length, 1, 'other feed clients still hear of it');
+
+    calls.decky[0].handlers.fallback('never collected');
+    assert.equal(calls.overlays.length, 1, 'the popup stands in when Steam showed nothing');
+    assert.ok(calls.overlays[0].includes('--displayName=First blood'));
+  }));
+
+test('in Game Mode a lease lost before the hand-off goes straight to the popup', () =>
+  inGameMode(async () => {
+    const { notify, calls } = loadToaster({ decky: { accepts: false } });
+    await notify(unlock(), options('auto'));
+    assert.equal(calls.decky.length, 1);
+    assert.equal(calls.overlays.length, 1);
+  }));
 
 test('Automatic sends one overlay and no toast when the app confirms it rendered', async () => {
   const { notify, calls } = loadToaster();
@@ -448,6 +499,15 @@ test('a game sound still wins over its emulator sound', async () => {
 });
 
 // The progress sound belongs to the kind of popup, so it wins over a game's own unlock sound.
+test('a rare unlock plays its toast sound at the rare volume, a plain one at the main volume', async () => {
+  const overlay = { notificationVolumeRare: 40, notificationVolumeXenia: 150 };
+  const { notify, calls } = loadToaster({ overlayHost: 'none' });
+  await notify(unlock({ rarityPercent: 2.5 }), options('toast', { overlay }));
+  await notify(unlock({ achievementName: 'ACH_TWO' }), options('toast', { overlay }));
+  await notify(unlock({ achievementName: 'ACH_THREE', source: 'Xenia' }), options('toast', { overlay }));
+  assert.deepEqual(calls.toasts.map(([, toastOptions]) => toastOptions.toast.volume), [40, 100, 150]);
+});
+
 const TIER_SOUNDS = { ...ECHO_SOUNDS, tierSound: require(path.join(__dirname, '..', 'util', 'notificationSound.js')).tierSound };
 const progressEvent = () => unlock({ progress: { current: 3, max: 10 } });
 
@@ -580,6 +640,33 @@ test('the screenshot and the clip taken for an unlock are tied to that achieveme
       [message.achievementName, 'screenshot'],
     ]
   );
+});
+
+test('with a recorder running, the clip is cut once the popup is painted, not when it is asked for', async () => {
+  const { notify, calls } = loadToaster({ recording: true });
+  await notify(unlock(), options('overlay', { souvenir: { screenshot: false } }));
+  assert.ok(calls.overlays[0].includes('--paintReport=1'), 'a clip alone asks for the paint report');
+  await sleep(50);
+  assert.deepEqual(calls.links, [], 'no clip before the popup is painted');
+  overlayAck.report(requestId(calls.overlays[0]), { stage: 'painted', ok: true, reason: 'preset:settled' });
+  await sleep(10);
+  assert.deepEqual(calls.links.map((link) => link.kind), ['clip']);
+});
+
+test('a popup that never painted gets no screenshot, but its unlock is still clipped', async () => {
+  const { notify, calls } = loadToaster({ recording: true });
+  await notify(unlock(), options('overlay', SHOT));
+  overlayAck.report(requestId(calls.overlays[0]), { stage: 'painted', ok: false, reason: 'timeout' });
+  await sleep(20);
+  assert.equal(calls.shots.length, 0, 'an empty screen is no souvenir');
+  assert.deepEqual(calls.links.map((link) => link.kind), ['clip']);
+});
+
+test('the paint report says when the popup never painted', async () => {
+  const id = overlayAck.track(overlayAck.nextId());
+  const waiting = overlayAck.whenPainted(id, 500);
+  overlayAck.report(id, { stage: 'painted', ok: false, reason: 'no-signal:not-visible' });
+  assert.equal(await waiting, `${overlayAck.PAINT_FAILED}no-signal:not-visible`);
 });
 
 // Both plans its toast and authorizes no fallback, so the id here exists for the souvenir alone.

@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { calculateLibraryStats, calculateDetailedLibraryStats, isInstalled } = require('../../app/util/libraryStats.js');
+const { calculateLibraryStats, calculateDetailedLibraryStats, sortGroups, isInstalled } = require('../../app/util/libraryStats.js');
 
 const games = [
   { appid: 1, installed: true, achievement: { unlocked: 5, total: 10 } },
@@ -110,4 +110,37 @@ test('an empty library reports zeroes instead of dividing by nothing', () => {
   assert.equal(stats.completion.overall, 0);
   assert.equal(stats.completion.average, 0);
   assert.deepEqual(stats.groups, []);
+});
+
+const bySource = (game) => ({ key: game.source.toLowerCase(), label: game.source });
+
+test('each platform row counts its perfect, in progress and not started games', () => {
+  const stats = calculateDetailedLibraryStats(detailedGames, { groupOf: bySource });
+  const steam = stats.groups.find((group) => group.key === 'steam');
+  assert.deepEqual([steam.perfect, steam.inProgress, steam.notStarted], [1, 1, 0]);
+  const gog = stats.groups.find((group) => group.key === 'gog galaxy');
+  assert.deepEqual([gog.perfect, gog.inProgress, gog.notStarted], [0, 0, 1]);
+});
+
+test('a platform filter narrows every figure but keeps every platform on offer', () => {
+  const stats = calculateDetailedLibraryStats(detailedGames, { groupOf: bySource, platform: 'steam' });
+  assert.deepEqual(stats.library, { total: 3, tracked: 2, untracked: 1, installed: 2 });
+  assert.deepEqual(stats.games, { perfect: 1, inProgress: 1, notStarted: 0 });
+  assert.deepEqual(stats.achievements, { unlocked: 15, total: 20, locked: 5 });
+  assert.deepEqual(stats.groups.map((group) => group.key), ['steam']);
+  assert.deepEqual(stats.platforms.map((p) => p.key), ['gog galaxy', 'steam', 'xenia emulator']);
+
+  const none = calculateDetailedLibraryStats(detailedGames, { groupOf: bySource, platform: 'nothing-like-this' });
+  assert.equal(none.library.tracked, 0);
+  assert.equal(none.completion.overall, 0);
+  assert.equal(none.platforms.length, 3);
+});
+
+test('the platform table sorts by any column, both ways, with the name breaking ties', () => {
+  const { groups } = calculateDetailedLibraryStats(detailedGames, { groupOf: bySource });
+  assert.deepEqual(sortGroups(groups, 'label', true).map((g) => g.key), ['gog galaxy', 'steam', 'xenia emulator']);
+  assert.deepEqual(sortGroups(groups, 'completion', false).map((g) => g.key), ['xenia emulator', 'steam', 'gog galaxy']);
+  assert.deepEqual(sortGroups(groups, 'games', true).map((g) => g.key), ['gog galaxy', 'xenia emulator', 'steam']);
+  assert.deepEqual(sortGroups(groups, 'nonsense').map((g) => g.key), sortGroups(groups, 'games').map((g) => g.key));
+  assert.deepEqual(sortGroups(null), []);
 });

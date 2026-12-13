@@ -627,7 +627,8 @@ function emulatorCheck(rawSignals) {
   };
 
   const errors = issuesAtLevel(goldberg, 'error');
-  const warnings = issuesAtLevel(goldberg, 'warning');
+  // The readiness row owns a missing account name in a setup AW Next wrote: not said twice.
+  const warnings = issuesAtLevel(goldberg, 'warning').filter((issue) => !(ownsAccountFinding(goldberg) && ACCOUNT_CODES.has(issue.code)));
   // Each finding gets the button that changes exactly its file: the schema rewrite, the settings
   // step, or the one offline= line.
   const actionsFor = (issues) => [
@@ -660,6 +661,40 @@ function emulatorCheck(rawSignals) {
     return check('emulator', LEVEL.INFO, { params: { emulator: goldberg.emulator || 'none', ...appidParams }, actions: withAppidFix([]) });
   }
   return check('emulator', LEVEL.OK, { params: { emulator: goldberg.emulator || 'none' } });
+}
+
+/*
+  Readiness of a Steam emulator setup AW Next manages (checks taken from Achievement Enabler): the game
+  program inside the checked folder, the steam_api dll it loads present, whole and of its bitness
+  (util/emulatorReadiness.js), and the account name AW Next's own setup wrote. Absent for any game
+  without an emulator on disk, for a loader or the Steam client serving the game, and for a clean setup.
+*/
+const READINESS_ACTIONS = {
+  'exe-outside': [ACTION.CHOOSE_EXE],
+  'dll-damaged': [ACTION.INSTALL_RUNTIME],
+  'dll-bitness': [ACTION.INSTALL_RUNTIME],
+  'account-missing': [ACTION.WRITE_CONFIG],
+};
+const READINESS_WARN_ONLY = new Set(['exe-outside', 'account-missing']);
+const ACCOUNT_CODES = new Set(['NO_USER_CONFIG', 'BAD_USER_CONFIG']);
+
+// AW Next wrote this setup, so its missing account name is a defect and not an optional note.
+function ownsAccountFinding(goldberg) {
+  return !!(goldberg && goldberg.awManaged === true);
+}
+
+function readinessCheck(signals) {
+  const goldberg = signals.goldberg;
+  if (!signals.emulated || !goldberg || hasNoAchievements(signals) || signals.steamClientServed || signals.officialPlatform) return null;
+  if ((goldberg.issues || []).some((issue) => issue && issue.code === 'SAVE_WITHOUT_EMULATOR')) return null;
+  if (!goldberg.steamSettings && !hasGoldbergRuntime(goldberg)) return null;
+  const findings = Array.isArray(signals.readiness) ? signals.readiness.filter((entry) => entry && entry.code) : [];
+  if (ownsAccountFinding(goldberg) && (goldberg.issues || []).some((issue) => issue && ACCOUNT_CODES.has(issue.code))) findings.push({ code: 'account-missing' });
+  if (findings.length === 0) return null;
+  const actions = [];
+  for (const finding of findings) for (const action of READINESS_ACTIONS[finding.code] || []) if (!actions.includes(action)) actions.push(action);
+  const level = findings.every((finding) => READINESS_WARN_ONLY.has(finding.code)) ? LEVEL.WARN : LEVEL.FAIL;
+  return check('readiness', level, { params: { findings }, actions });
 }
 
 function uplayCheck(signals) {
@@ -872,6 +907,7 @@ function buildChecks(signals) {
     achievementDataCheck(signals),
     nemirtingasCheck(signals),
     emulatorCheck(signals),
+    readinessCheck(signals),
     uplayCheck(signals),
     progressCheck(signals),
     countersCheck(signals),
@@ -918,6 +954,9 @@ function explain(state, checks, signals) {
     const canInstall = emulator.actions.includes(ACTION.INSTALL_RUNTIME);
     return { reason: canInstall ? 'emulator-runtime-missing' : 'emulator-missing', params: emulator.params };
   }
+  // The emulator is there but its files cannot work: before any sentence about data or progress.
+  const readiness = byId(checks, 'readiness');
+  if (readiness && (readiness.level === LEVEL.FAIL || readiness.level === LEVEL.WARN)) return { reason: 'emulator-files', params: readiness.params };
   if (uplay && uplay.level === LEVEL.FAIL) return { reason: 'uplay-broken', params: uplay.params };
   if (data && data.level === LEVEL.FAIL) return { reason: 'achievement-data-incomplete', params: data.params };
   const nemirtingas = byId(checks, 'nemirtingas');
@@ -1036,6 +1075,7 @@ function buildTechnical(signals) {
           issues: (uplay.issues || []).map((issue) => ({ level: issue.level, code: issue.code, message: issue.message })),
         }
       : null,
+    readiness: Array.isArray(signals.readiness) ? signals.readiness : [],
     coldClient: signals.crackLoader && signals.crackLoader.coldClient ? { ...signals.crackLoader.coldClient } : null,
     tracking: signals.tracking || { indexed: false, binary: '' },
     counters: signals.counters || null,

@@ -154,7 +154,7 @@ ipcMain.handle('get-steam-user-list', async () => {
 
 ipcMain.handle('fetch-icon', async (event, url, appid) => {
   try {
-    return iconResultToFileUrl(await useSteamParser().fetchIcon(url, appid));
+    return iconResultToFileUrl(await useSteamParser().fetchIcon(url, appid), { versioned: true });
   } catch {
     return null;
   }

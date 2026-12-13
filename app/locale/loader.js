@@ -240,12 +240,23 @@ function translateUI(lang, locale, template) {
   selector.find('li:nth-child(7) .left span').text(clear(template.settings.overlay.hotkey.name));
   selector.find('li:nth-child(7) .help').text(clear(template.settings.overlay.hotkey.description));
   selector.find('#btn-hotkey-preview').attr('title', clear(template.settings.overlay.hotkey.preview));
+  for (const [id, entry] of [['interact', template.settings.overlay.interactHotkey], ['keyboard', template.settings.overlay.keyboardHotkey]]) {
+    if (!entry) continue;
+    $(`#hotkey-${id}-label`).text(clear(entry.name));
+    $(`#hotkey-${id}-help`).text(clear(entry.description));
+  }
   if (template.settings.general.localizedTitles) {
     const localizedTitles = $('#option_localizedGameTitles').closest('li');
     localizedTitles.find('.left span').text(clear(template.settings.general.localizedTitles.name));
     localizedTitles.find('.help').text(clear(template.settings.general.localizedTitles.description));
     localizedTitles.find("select option[value='true']").text(clear(template.settings.common.enable));
     localizedTitles.find("select option[value='false']").text(clear(template.settings.common.disable));
+  }
+  const extraLanguages = template.settings.general.extraLanguages;
+  if (extraLanguages) {
+    $('#achievement-languages-label').text(clear(extraLanguages.name));
+    $('#achievement-languages-help').text(clear(extraLanguages.description));
+    $('#achievement-languages-invalid').attr('data-template', clear(extraLanguages.invalid));
   }
   if (template.settings.general.startup) {
     const startup = $('#option_startWithWindows').closest('li');
@@ -746,6 +757,15 @@ function translateUI(lang, locale, template) {
     $('#lbl-overlayPresetRpcs3').text(clear(opt.emuRowPs3));
     $('#lbl-overlayPresetShadps4').text(clear(opt.emuRowPs4));
     $('#lbl-overlayPresetKytyps5').text(clear(opt.emuRowPs5));
+    // Linux delivery routes, one per profile; the emulator rows share their labels with the card above.
+    const route = opt.linuxRoute;
+    if (route) {
+      $('#notify-routes-title').text(clear(titles.linuxRoutes || ''));
+      $('#notify-routes-desc').text(clear(route.description));
+      const labels = { main: route.main, rare: route.rare, platinum: route.platinum, xenia: opt.emuRowXbox360, rpcs3: opt.emuRowPs3, shadps4: opt.emuRowPs4, kytyps5: opt.emuRowPs5, progress: route.progress, playtime: route.playtime };
+      for (const [profile, label] of Object.entries(labels)) $(`#lbl-route-${profile}`).text(clear(label));
+      for (const value of ['auto', 'popup', 'decky', 'system']) $(`#options-notify-routes option[value='${value}']`).text(clear(route.value[value]));
+    }
   }
   $('#lbl-notifMode').text(clear(template.settings.notification.option.mode.name));
   $("#option_notifMode option[value='auto']").text(clear(template.settings.notification.option.mode.value.auto));
@@ -799,6 +819,17 @@ function translateUI(lang, locale, template) {
     clear(template.settings.notification.option.progressSameAsUnlocks)
   );
   $('#lbl-overlayVolume').text(clear(template.settings.notification.option.overlayVolume));
+  // Per-kind volumes: '' follows the Volume row; the narrow emulator column names it in one word.
+  {
+    const opt = template.settings.notification.option;
+    for (const kind of ['Rare', 'Platinum', 'Progress']) {
+      $(`#lbl-overlayVolume${kind}`).text(clear(opt[`overlayVolume${kind}`]));
+      $(`#lbl-overlayVolume${kind}`).closest('li').find('.help').text(clear(opt.overlayVolumeKindDesc));
+    }
+    $(".tier-volume option[value='']").text(clear(opt.progressSameAsUnlocks));
+    $(".emulator-volume option[value='']").text(clear(opt.overlayVolumeMain));
+    $('#lbl-emuVolumeColumn').text(clear(opt.overlayVolume));
+  }
   // The OBS browser source row, last in the same list and bound the same way.
   $('#lbl-obsSource').text(clear(template.settings.notification.option.obsSource.name));
   // Both wordings live on the element: the button swaps to the second one for a moment after a
@@ -877,6 +908,14 @@ function translateUI(lang, locale, template) {
     row('#lbl-clipCombine', 'clipCombine', 'clipCombineDesc');
     $("#option_clipCombine option[value='join']").text(clear(opt.clipCombineJoin));
     $("#option_clipCombine option[value='separate']").text(clear(opt.clipCombineSeparate));
+    row('#lbl-clipReplay', 'clipReplay', 'clipReplayDesc');
+    $("#option_clipReplay option[value='off']").text(clear(opt.clipReplayOff));
+    row('#lbl-clipReplayDelete', 'clipReplayDelete', 'clipReplayDeleteDesc');
+    row('#lbl-clipReplayHistory', 'clipReplayHistory', 'clipReplayHistoryDesc');
+    for (const id of ['#option_clipReplayDelete', '#option_clipReplayHistory']) {
+      $(`${id} option[value='true']`).text(clear(template.settings.common.enable));
+      $(`${id} option[value='false']`).text(clear(template.settings.common.disable));
+    }
     $('#lbl-clipEngine').text(clear(opt.clipEngine));
     $('#clip-engine-desc').text(clear(opt.clipEngineDesc));
     $("#option_clipEngine option[value='software']").text(clear(opt.clipEngineSoftware));
@@ -1012,7 +1051,7 @@ function translateUI(lang, locale, template) {
   $('#ports-options-intro').text(clear(ports.intro));
   // Every on/off Sources row is bound by id: rows move between the cards, so a position means
   // nothing here. A row whose name is a brand keeps it in app.html and has no `name` key.
-  for (const key of ['steamEmu', 'greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'xlln', 'socialClub', 'markerpatch', 'madnesspatch', 'pcports', 'importCache', 'ubisoftOfficial', 'rockstarOfficial', 'psnLibrary', 'rpcs3', 'shadps4', 'kytyps5', 'ps5recomp', 'ps4recomp', 'ps3recomp', 'x360recomp', 'xenia', 'retroAchievements']) {
+  for (const key of ['steamEmu', 'greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'xlln', 'socialClub', 'markerpatch', 'madnesspatch', 'pcports', 'importCache', 'ubisoftOfficial', 'rockstarOfficial', 'psnLibrary', 'rpcs3', 'shadps4', 'kytyps5', 'ps5recomp', 'ps4recomp', 'ps3recomp', 'x360recomp', 'xenia', 'retroAchievements', 'pocketpsn']) {
     const source = template.settings.source[key];
     if (source && source.name) $(`#source-name-${key}`).text(clear(source.name));
     if (source && source.description) $(`#source-help-${key}`).text(clear(source.description));

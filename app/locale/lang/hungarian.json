@@ -161,6 +161,14 @@
         "description": "Nyomd meg ezt a gyorsbillentyűt, amíg fut egy játék, hogy megjelenítsd a játékon belüli teljesítmény-overlayt. Kattints a ceruzára a módosításhoz, vagy a szemre az overlay előnézetéhez játék indítása nélkül.",
         "preview": "Overlay előnézete"
       },
+      "interactHotkey": {
+        "name": "Az overlay egérgyorsbillentyűje",
+        "description": "Amíg az overlay nyitva van, ez a gyorsbillentyű átengedi a kattintásaidat a játéknak, újabb lenyomásra pedig visszaadja őket az overlaynek."
+      },
+      "keyboardHotkey": {
+        "name": "Az overlay billentyűzet-gyorsbillentyűje",
+        "description": "Amíg az overlay nyitva van, ez a gyorsbillentyű neki adja a billentyűzetet a kereséshez és a menüihez, újabb lenyomásra pedig visszaadja a játéknak."
+      },
       "scale": "Értesítés mérete",
       "duration": "Animáció időtartama"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Játékcímek az én nyelvemen",
         "description": "Minden játékot azon a címen jelenít meg, amelyet a Steam az eredményeid nyelvén ad neki, ha van ilyen. Az angol cím marad a tartalék, és a saját magad által megadott név mindig elsőbbséget élvez."
+      },
+      "extraLanguages": {
+        "name": "További teljesítménynyelvek",
+        "description": "Steam-nyelvnevek vesszővel elválasztva, például: french, german. A teljesítmények szövegei ezeken a nyelveken is megmaradnak, az angol és a felület nyelve mellett.",
+        "invalid": "Nem Steam-nyelvnév: {names}"
       },
       "startup": {
         "name": "Indítás a rendszerrel",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Kézbesítés Linuxon",
         "common": "Alapok",
         "toast": "Windows-értesítés",
         "transport": "Integrációk",
@@ -650,6 +664,20 @@
       },
       "testHint": "Minden gomb egy mintaértesítést mutat a jelenlegi beállításaiddal.",
       "option": {
+        "linuxRoute": {
+          "description": "Hogyan jutnak el hozzád az egyes értesítéstípusok Linuxon. Az Automatikus a fenti módot követi, és Játék módban a Steam-értesítést használja, ha a Decky bővítmény telepítve van.",
+          "main": "Feloldások",
+          "rare": "Ritka feloldások",
+          "platinum": "100%-os teljesítés",
+          "progress": "Előrehaladás",
+          "playtime": "Játékidő",
+          "value": {
+            "auto": "Automatikus",
+            "popup": "Animált felugró ablak",
+            "decky": "Steam-értesítés (Decky)",
+            "system": "Rendszerértesítés"
+          }
+        },
         "transportMode": {
           "name": "Értesítések átvitele",
           "description": "Válassz egyetlen aktív értesítési rendszert",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Hang a haladási felugró ablakokhoz. Az „Ugyanaz, mint a feloldások” beállítás megtartja a fenti hangot, a „Nincs” elnémítja őket, a feloldások hangja megmarad.",
         "overlayVolume": "Hangerő",
         "overlayVolumeDesc": "Az értesítési hangok hangereje - az overlay felugró ablakai 200%-ig erősíthetők, az egyéni toast hangok legfeljebb 100%-osak.",
+        "overlayVolumeRare": "Ritka hangerő",
+        "overlayVolumePlatinum": "Platina hangerő",
+        "overlayVolumeProgress": "Haladás hangerő",
+        "overlayVolumeKindDesc": "Ennek az értesítéstípusnak a hangereje; alapértelmezésben a fő hangerőt követi",
+        "overlayVolumeMain": "Fő",
         "overlayDuration": "Időtartam",
         "overlayDurationDesc": "Meddig marad a felugró overlay a képernyőn. Az Auto az előbeállításra bízza; egy érték korlátozza a képernyőn töltött időt.",
         "overlayDurationAuto": "Automatikus",
@@ -1330,7 +1363,11 @@
             "empty": "Még nincs saját előbeállításod. Készíts egyet a tervezőben, és itt meg fog jelenni.",
             "search": "Előbeállítások keresése",
             "noMatch": "Nincs egyező előbeállítás.",
-            "states": "Kártyák megjelenítése így"
+            "states": "Kártyák megjelenítése így",
+            "all": "Mind",
+            "favorites": "Kedvencek",
+            "favorite": "Kedvenc",
+            "noFavorites": "Még nincs kedvenc: jelölj meg egy presetet csillaggal, hogy itt maradjon."
           }
         },
         "souvenirTitle": "Emlék képernyőkép",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Egy klip egyetlen videóban őrzi meg a néhány másodpercen belül feloldott teljesítményeket. Teljesítményenként egy külön videót ment mindegyikhez, a teljesítmény nevével.",
         "clipCombineJoin": "Egy klip",
         "clipCombineSeparate": "Teljesítményenként egy",
+        "clipReplay": "Felvevő",
+        "clipReplayDesc": "Az AW Next maga rögzíti a játékot. NVIDIA vagy AMD Instant Replay esetén a grafikus illesztőprogram rögzít: minden teljesítmény után elmenti a pufferét, és a pillanatot újrakódolás nélkül vágja ki ebből a fájlból. AMD esetén az AW Next megnyomja az Instant Replay mentésének billentyűparancsát. Előbb kapcsold be az Instant Replayt és az asztal rögzítését az NVIDIA alkalmazásban vagy az AMD Software-ben.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Az illesztőprogram visszajátszásának törlése",
+        "clipReplayDeleteDesc": "Miután a klip kivágása kész, törli a fájlt, amelyet az illesztőprogram ehhez mentett. Csak ezt a fájlt érinti, és csak ha közben semmi nem módosította.",
+        "clipReplayHistory": "Közeli mentések összekapcsolása",
+        "clipReplayHistoryDesc": "Minden visszajátszást legfeljebb 145 másodpercig megtart, hogy egy korábbihoz közeli teljesítmény mindkét mentésből kivágható legyen. Legfeljebb 32 fájl vagy 16 GB.",
         "clipEngine": "Rögzítő",
         "clipEngineDesc": "A gpu-screen-recorder a videokártyával rögzít, szinte semmilyen terhelés nélkül. A szoftveres rögzítő bármilyen számítógépen működik, de a processzorral kódol, WebM-fájlokat ment, és a teljes számítógép hangját rögzíti.",
         "clipEngineSoftware": "Szoftveres (a processzort használja)",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360 emulátor"
       },
       "xlln": {
-        "description": "Games for Windows LIVE az XLiveLessNess segítségével"
+        "description": "Games for Windows LIVE az XLiveLessNess vagy az xlive-steamworks segítségével"
       },
       "retroAchievements": {
         "description": "Emulátoros játékok a RetroAchievements-fiókodból. Csatlakoztasd a Beállítások > Fiókok alatt; az új feloldásokat bejelenti, amíg fut egy emulátor."
       },
       "psnLibrary": {
         "description": "A PlayStation-fiókodból származó játékok és trófeák. Csatlakoztasd a Beállítások > Fiókok alatt; a könyvtár magától követi."
+      },
+      "pocketpsn": {
+        "name": "PocketPSN használata, ha az Exophase-nek nincs trófealistája",
+        "description": "A PlayStation-trófealisták és a platina ritkasága először az Exophase-ről jönnek. Ha egy játékhoz nincs semmije, az AW Next a PocketPSN-en néz utána."
       },
       "markerpatch": {
         "name": "Játékjavítások és portok",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (alapértelmezett): a játékon belüli overlay be- vagy kikapcsolása. Módosítható a Beállítások > Általános alatt.",
         "A Ctrl+Alt+Shift+nyilak mozgatják az overlayt; a Ctrl+Alt+Shift+1-5 egy előre beállított pozícióba illeszti; a Ctrl+Alt+Shift+C a kattintás-átengedést kapcsolja.",
+        "A Ctrl+Alt+Shift+F átadja a billentyűzetet az overlaynek kereséshez vagy a menüihez; nyomd meg újra, hogy visszaadd a játéknak.",
         "Az overlayben a / a keresésre fókuszál, az Esc törli. Az előbeállítás-tervezőben a Ctrl+Z és a Ctrl+Y visszavon és újra végrehajt.",
         "A Ctrl+F a Beállítások keresésére fókuszál, az Esc törli. Az F5 frissíti a könyvtárat."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton prefix",
+    "addPrefixHint": "a drive_c mappát tartalmazó mappa",
+    "prefixInvalid": "Ez a mappa nem Wine prefix. Azt válaszd, amelyik tartalmazza a drive_c mappát és a user.reg fájlt.",
+    "prefixAdded": "Prefix hozzáadva: {path}. A keresés újra lefutott vele.",
     "settingsLabel": "Első indítási útmutató",
     "settingsButton": "Útmutató megnyitása",
     "settingsHelp": "Nyissa meg újra a beállítási útmutatót a profilhoz, mappákhoz, forrásokhoz és értesítésekhez.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Felületvezérlés",
     "controllerHint": "Megnyitás: Back + Start + LB · Felületvezérlés: LB + X · Mozgatás és görgetés: LB + RB",
     "controllerOpen": "Megnyitás",
-    "controllerMove": "Mozgatás/görgetés"
+    "controllerMove": "Mozgatás/görgetés",
+    "navHint": "{navigate} Navigálás · {select} Kijelölés · {menu} Menü · {back} Vissza · {move} Mozgatás · {scroll} Görgetés",
+    "actionFailed": "Ezt a teljesítményt nem sikerült módosítani.",
+    "continueInWindow": "Folytasd az AW Next ablakában."
   },
   "dialogs": {
     "find-step-folders": "Játékmappák keresése",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "{count} játék teljesítményeinek visszaállítása…",
     "remove-many-menu": "{count} játék eltávolítása az AW Nextből",
     "selection-clear": "Kijelölés törlése",
+    "selection-count": "{count} kijelölve",
+    "selection-hide": "Elrejtés",
     "reset-many-confirm-title": "Visszaállítod ezeknek a játékoknak a teljesítményeit?",
     "reset-many-confirm-message": "{count} játék összes teljesítménye újra zárolt lesz, hogy ismét feloldhatók legyenek.",
     "reset-many-detail-games": "Mindegyik játékról mentés készül, majd visszaállítjuk őket:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Az értesítések működnek",
     "gh-check-counters": "Haladászámlálók",
     "gh-check-nemirtingas": "Epic-emulátor",
+    "gh-check-readiness": "Emulátorfájlok",
+    "gh-simple-readiness-problem": "Az emulátorfájlok figyelmet igényelnek",
+    "gh-readiness-exe-outside": "A kiválasztott játékprogram nem az AW Next által ellenőrzött mappában van ({dir}), ezért az ottani emulátorfájlok nem azok, amelyeket a játék betölt. Jelöld ki újra a játékot.",
+    "gh-readiness-dll-damaged": "A(z) {file} a(z) {dir} mappában üres vagy nem Windows-könyvtár (egy letöltés vagy egy vírusirtó megsérthette), ezért az emulátor soha nem indul el.",
+    "gh-readiness-dll-bitness": "A(z) {file} a(z) {dir} mappában {found} bites fájl, de a neve {wanted} bitesre utal, ezért a játék nem tudja betölteni, és az emulátor soha nem indul el.",
+    "gh-readiness-dll-other-arch": "Ez a játék {bits} bites, és a(z) {wanted} fájlt tölti be, de a(z) {dir} mappában csak a(z) {file} van, a {otherBits} bites változat, ezért az emulátor nem töltődik be.",
+    "gh-readiness-dll-not-beside-exe": "Ez a játék a(z) {wanted} fájlt tölti be a(z) {dir} mappából, de ott hiányzik, ezért az emulátor nem töltődik be.",
+    "gh-readiness-account-missing": "Az emulátor beállításaiból hiányzik a fióknév, amelyet az AW Next beállít neki. Egészítsd ki az emulátor beállításait, hogy újra beírja.",
     "gh-simple-counters-ok": "Számlálók elérhetők",
     "gh-simple-counters-missing": "A számlálók még nem érhetők el",
     "gh-simple-counters-none": "Ennek a játéknak nincsenek haladászámlálói",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Új előbeállításként lesz mentve: „{name}”; a Név módosításával más néven mentheted.",
     "preset-layer-start-hidden": "A(z) „{start}” rejtve marad, amíg előbeállítást szabsz testre. Válaszd a(z) „{none}” lehetőséget, hogy visszakapd.",
     "preset-play-popup": "Ez az előbeállítás saját kóddal rajzolja ki a kártyáját, ezért valódi felugró ablakban játszódik le, a képernyőn.",
-    "preset-play-reduced": "A Windows kevesebb animációt jelenít meg, ezért az előnézet mozdulatlan marad. A megjelenítésükhöz kapcsold vissza az „Animációs effektusok” beállítást a Windows beállításaiban."
+    "preset-play-reduced": "A Windows kevesebb animációt jelenít meg, ezért az előnézet mozdulatlan marad. A megjelenítésükhöz kapcsold vissza az „Animációs effektusok” beállítást a Windows beállításaiban.",
+    "auto-backup-title": "Automatikus mentések",
+    "auto-backup-off": "Ki",
+    "auto-backup-daily": "Minden nap",
+    "auto-backup-weekly": "Minden héten",
+    "auto-backup-interval": "Néhány óránként",
+    "auto-backup-weekday": "Nap",
+    "auto-backup-every": "Óránként (órák)",
+    "auto-backup-time": "Időpont",
+    "auto-backup-folder": "Mappa",
+    "auto-backup-folder-none": "Nincs mappa kiválasztva",
+    "auto-backup-choose": "Kiválasztás…",
+    "auto-backup-keep": "Megőrzött mentések",
+    "auto-backup-postpone": "Várjon, amíg egy játék fut",
+    "auto-backup-now": "Mentés most",
+    "auto-backup-last": "Utolsó mentés: {date}",
+    "auto-backup-last-failed": "Az utolsó mentés nem sikerült ({date}): {error}",
+    "auto-backup-never": "Még nincs automatikus mentés.",
+    "auto-backup-need-folder": "Előbb válassz mappát.",
+    "auto-backup-waiting-game": "Várakozás a játék bezárására.",
+    "auto-backup-next": "Következő: {date}",
+    "auto-backup-error-folder": "A mentési mappa nem érhető el.",
+    "ach-unlock-date-menu": "Feloldási dátum módosítása…",
+    "ach-unlock-at-menu": "Feloldottnak jelölés ezen a napon…",
+    "ach-picked-unlock-at-one": "1 feloldottnak jelölése ezen a napon…",
+    "ach-picked-unlock-at": "{count} feloldottnak jelölése ezen a napon…",
+    "unlock-date-title": "Feloldás dátuma",
+    "unlock-date-count": "{count} teljesítmény",
+    "datetime-date": "Dátum",
+    "datetime-time": "Időpont",
+    "datetime-now": "Most",
+    "datetime-local-hint": "A helyi időd.",
+    "datetime-invalid": "Ez nem érvényes dátum és időpont.",
+    "datetime-dst-gap": "Ez az időpont aznap nem létezik: az órákat előreállították.",
+    "datetime-future": "Válassz olyan időpontot, amely nem a jövőben van.",
+    "edit-last-played": "Utoljára játszva szerkesztése…",
+    "edit-last-played-hint": "A teljes játékidő nem változik.",
+    "edit-last-played-failed": "Az utolsó játék dátumát nem sikerült menteni.",
+    "profile-stats-filter-all": "Minden platform",
+    "profile-stats-filter-label": "Platform",
+    "profile-stats-psn-grades": "Megszerzett PlayStation trófeák",
+    "duration-short-days": "{count} n",
+    "duration-short-hours": "{count} ó",
+    "duration-short-minutes": "{count} p",
+    "duration-short-seconds": "{count} mp"
   },
   "watchdog": {
     "rare": "Ritka {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Ez egy tesztértesítés az AW Nexttől.",
     "playedFor": "{duration} játszottál",
     "trackingPlaytime": "Játékidő követése",
-    "playtime": "Játékidő"
+    "playtime": "Játékidő",
+    "deckyOpenApp": "AW Next megnyitása",
+    "deckyShowOverlay": "Overlay megjelenítése",
+    "deckyRefresh": "Frissítés",
+    "deckySearch": "Teljesítmények keresése",
+    "deckyGame": "Játék",
+    "deckyCurrentGame": "Jelenlegi játék",
+    "deckyAll": "Mind",
+    "deckyLocked": "Zárolt",
+    "deckyUnlocked": "Feloldott",
+    "deckyPinned": "Rögzített",
+    "deckyPin": "Rögzítés",
+    "deckyUnpin": "Rögzítés feloldása",
+    "deckyPrevious": "Előző",
+    "deckyNext": "Következő",
+    "deckyLoading": "Betöltés...",
+    "deckyEmpty": "Egy teljesítmény sem egyezik.",
+    "deckyNoGame": "Nem fut játék. Válassz egyet fent."
   },
   "platform": {
     "linux": {

@@ -174,10 +174,10 @@ const backgroundStore = require(path.join(appPath, 'util/backgroundStore.js'));
 const localIcons = require(path.join(appPath, 'util/localIcons.js'));
 const uninstall = require(path.join(appPath, 'util/uninstall.js'));
 const apiCheckBypass = require(path.join(appPath, 'parser/apiCheckBypass.js'));
-const { calculateLibraryStats, calculateDetailedLibraryStats } = require(path.join(appPath, 'util/libraryStats.js'));
+const { calculateLibraryStats, calculateDetailedLibraryStats, sortGroups } = require(path.join(appPath, 'util/libraryStats.js'));
 const rarityCache = require(path.join(appPath, 'util/rarity.js'));
 const { resolveGameRarityContext } = rarityCache;
-const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt } = require(path.join(appPath, 'util/trophyStats.js'));
+const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
@@ -837,8 +837,10 @@ async function paintLinkedPlatinumRate(game) {
     percent = await sonyPlatinumRate(link, platinum);
     // Kept on disk a week by the parser, so a page opened again does not reach Exophase.
     if (percent === null) {
-      source = 'exophase';
-      percent = await require(path.join(appPath, 'parser/psnPublicLink.js')).exophasePlatinumRate(link, gameTitleOf(game));
+      const publicLink = require(path.join(appPath, 'parser/psnPublicLink.js'));
+      percent = await publicLink.exophasePlatinumRate(link, gameTitleOf(game));
+      // PocketPSN shows Sony's own rate, so that one keeps the PlayStation logo under its name.
+      source = percent === null ? 'exophase' : publicLink.platinumRateSource(link);
     }
     // The game's own rates may have landed meanwhile; they win.
     const derived = derivedLinkedPlatinumRate(game, link);
@@ -851,6 +853,7 @@ async function paintLinkedPlatinumRate(game) {
   const community = $('#achievement .achievement.psn-platinum .stats .community');
   community.find('.data').attr('data-percent', percent).text(`${trophyLabels().platinum} · ${text}`);
   if (source === 'exophase') community.attr('title', 'Exophase').find('i').attr('class', 'fas fa-trophy');
+  else if (source === 'pocketpsn') community.attr('title', 'PocketPSN');
   else if (source === 'derived') {
     const rowIcon = $('#achievement .achievement:not(.psn-platinum) .stats .community i').first().attr('class');
     community.removeAttr('title');
@@ -882,8 +885,8 @@ function requestPsnTrophyLinks(list, { keepExpired = false } = {}) {
 
 ipcRenderer.on('psn:links-changed', () => psnTrophyLinks.clear());
 
-function trophyStatsFor(installedOnly) {
-  return calculateTrophyStats(libraryScopeGames(), {
+function trophyStatsFor(installedOnly, games = libraryScopeGames()) {
+  return calculateTrophyStats(games, {
     installedOnly,
     isStarted: hasBeenLaunched,
     rarityOf: trophyRarityOf,
@@ -938,9 +941,57 @@ function renderProfileTrophies(installedOnly) {
   scheduleTrophyRarityPrefetch();
 }
 
-function renderProfileStatsTrophies(installedOnly, animate = false) {
+const GRADE_TIERS = ['platinum', 'gold', 'silver', 'bronze'];
+
+// One grade-coloured trophy per tier with "earned/total"; `earnedOnly` shows the earned count alone.
+function gradeChipsHtml(breakdown, { earnedOnly = false } = {}) {
+  const labels = trophyLabels();
+  return GRADE_TIERS.filter((tier) => breakdown[tier].total > 0)
+    .map((tier) => {
+      const { earned, total } = breakdown[tier];
+      const value = earnedOnly ? formatCount(earned) : `${formatCount(earned)}/${formatCount(total)}`;
+      const label = `${labels[tier]}: ${value}`;
+      return `<span class="grade-chip trophy-${tier}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"><i class="fas fa-trophy" aria-hidden="true"></i><b>${escapeHtml(value)}</b></span>`;
+    })
+    .join('');
+}
+
+// The PlayStation grades earned across the panel's games; hidden when none of them has grades.
+function renderPsnGrades(games, installedOnly) {
+  const line = $('#profile-stats-psn-grades');
+  const sum = sumGradeBreakdowns(games, { installedOnly, trophyTypeOf: linkedTrophyType });
+  line.prop('hidden', !sum);
+  if (!sum) return;
+  $('#profile-stats-psn-grades-label').text(t('profile-stats-psn-grades', 'PlayStation trophies earned', 'Trophées PlayStation obtenus'));
+  line.find('.grades').html(gradeChipsHtml(sum, { earnedOnly: true }));
+}
+
+/*
+  The game page header's trophy counter: earned of total per grade, for every game whose trophies
+  carry PlayStation grades, its own or those of the PlayStation release it is linked to.
+*/
+function renderGameGradeBreakdown(game) {
+  const counter = $('#achievement .wrapper > .header .trophy');
+  const breakdown = game ? gradeBreakdown(game, linkedTrophyType) : null;
+  counter.toggleClass('has-grades', !!breakdown);
+  if (!breakdown) return;
+  const labels = trophyLabels();
+  for (const tier of GRADE_TIERS) {
+    const { earned, total } = breakdown[tier];
+    const value = `${formatCount(earned)}/${formatCount(total)}`;
+    counter
+      .find(`li.${tier}`)
+      .prop('hidden', total === 0)
+      .attr({ title: `${labels[tier]}: ${value}`, 'aria-label': `${labels[tier]}: ${value}` })
+      .find('span')
+      .text(value);
+  }
+}
+
+function renderProfileStatsTrophies(installedOnly, animate = false, games = libraryScopeGames()) {
   const section = $('#profile-stats-trophies');
-  const stats = trophyStatsFor(installedOnly);
+  const stats = trophyStatsFor(installedOnly, games);
+  renderPsnGrades(games, installedOnly);
   const labels = trophyLabels();
   const unlocked = Math.max(1, stats.gold + stats.silver + stats.bronze + stats.common);
   const shareText = (count) =>
@@ -1297,12 +1348,54 @@ function showProfileStatsPlaytime(seconds, played) {
   // Averaged over the games that were actually played, not over the whole library: a library full of
   // never-launched games would otherwise report an average of a few minutes and mean nothing.
   const average = played > 0 ? Math.round(seconds / played) : 0;
-  $('#profile-stats-playtime-value').text(seconds > 0 ? libraryPlaytime(seconds) : localeText('neverPlayed'));
-  $('#profile-stats-playtime-average-value').text(average > 0 ? libraryPlaytime(average) : localeText('neverPlayed'));
+  // Hours and minutes in the compact form, so a large total still fits the narrow tile.
+  const compact = (value) =>
+    intlFormat.formatCompactDuration(value, uiLang(), { units: value < 60 ? ['seconds'] : ['hours', 'minutes'], templates: compactDurationTemplates() });
+  $('#profile-stats-playtime-value').text(seconds > 0 ? compact(seconds) : localeText('neverPlayed'));
+  $('#profile-stats-playtime-average-value').text(average > 0 ? compact(average) : localeText('neverPlayed'));
 }
 
 // What each platform row showed last, so a scope switch counts its figures and slides its bar.
 let profileStatsGroupsShown = new Map();
+// The panel's platform filter ('' is every platform) and the platform table's sort column.
+let profileStatsPlatform = '';
+let profileStatsSort = { key: 'games', ascending: false };
+
+// A row's games split into perfect, in progress and not started, in the colours of the split above.
+function profileStatsStateBar(group) {
+  const games = Math.max(1, group.games);
+  const parts = [
+    ['is-perfect', group.perfect, localeText('perfectGame')],
+    ['is-progress', group.inProgress, t('profile-stats-in-progress', 'In progress', 'En cours')],
+    ['is-untouched', group.notStarted, t('profile-stats-not-started', 'Not started', 'Non commencés')],
+  ];
+  const title = parts.map(([, count, label]) => `${label}: ${countText(count)}`).join(', ');
+  const segments = parts.map(([cls, count]) => `<i class="${cls}" style="width:${(100 * count) / games}%"></i>`).join('');
+  return `<span class="state-bar" role="img" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}">${segments}</span>`;
+}
+
+// The filter lists every platform with a tracked game; a platform that left the library falls back to all.
+function syncProfileStatsPlatformFilter(platforms) {
+  if (profileStatsPlatform && !platforms.some((p) => p.key === profileStatsPlatform)) profileStatsPlatform = '';
+  const select = $('#profile-stats-platform');
+  const options = [{ key: '', label: t('profile-stats-filter-all', 'All platforms', 'Toutes les plateformes') }, ...platforms];
+  select.html(options.map((p) => `<option value="${escapeHtml(p.key)}">${escapeHtml(p.label)}</option>`).join(''));
+  select.val(profileStatsPlatform).attr('aria-label', t('profile-stats-filter-label', 'Platform', 'Plateforme'));
+  select.prop('hidden', platforms.length < 2 && !profileStatsPlatform);
+}
+
+function paintProfileStatsSort() {
+  $('#profile-stats .profile-stats-table th[data-sort]').each(function () {
+    const active = this.getAttribute('data-sort') === profileStatsSort.key;
+    this.setAttribute('aria-sort', active ? (profileStatsSort.ascending ? 'ascending' : 'descending') : 'none');
+  });
+}
+
+// A click on the column already sorted flips it; another column starts with its natural order.
+function sortProfileStatsBy(key) {
+  profileStatsSort = profileStatsSort.key === key ? { key, ascending: !profileStatsSort.ascending } : { key, ascending: key === 'label' };
+  window.refreshProfileStatsPanel?.();
+}
 
 function renderProfileStatsGroups(groups, animate) {
   const rows = groups
@@ -1310,7 +1403,7 @@ function renderProfileStatsGroups(groups, animate) {
       const icon = profileStatsIconFor(group.key);
       return `<tr>
         <td><span class="platform-cell">${icon ? `<img src="${escapeHtml(icon)}" alt="" />` : ''}${escapeHtml(group.label)}</span></td>
-        <td class="is-games"></td>
+        <td><span class="games-cell"><b class="is-games"></b>${profileStatsStateBar(group)}</span></td>
         <td class="is-perfect"></td>
         <td class="is-unlocked"></td>
         <td><span class="completion-cell"><span><i></i></span><b></b></span></td>
@@ -1346,8 +1439,16 @@ function renderProfileStatsGroups(groups, animate) {
 function renderProfileStatsPanel({ animate = false } = {}) {
   const installedOnly = installedOnlyEnabled();
   const scoped = libraryScopeGames();
-  const games = installedOnly ? scoped.filter((game) => game && game.installed) : scoped.slice();
-  const stats = calculateDetailedLibraryStats(games, { installedOnly, groupOf: profileStatsGroupOf, isStarted: hasBeenLaunched });
+  const installedGames = installedOnly ? scoped.filter((game) => game && game.installed) : scoped.slice();
+  const options = { installedOnly, groupOf: profileStatsGroupOf, isStarted: hasBeenLaunched };
+  let stats = calculateDetailedLibraryStats(installedGames, { ...options, platform: profileStatsPlatform });
+  // A platform that left the library (installed-only switched on) is dropped by the filter: count all again.
+  if (profileStatsPlatform && !stats.platforms.some((p) => p.key === profileStatsPlatform)) {
+    profileStatsPlatform = '';
+    stats = calculateDetailedLibraryStats(installedGames, options);
+  }
+  syncProfileStatsPlatformFilter(stats.platforms);
+  const games = profileStatsPlatform ? installedGames.filter((game) => game && profileStatsGroupOf(game).key === profileStatsPlatform) : installedGames;
   const overall = Math.round(stats.completion.overall);
 
   // The library toolbar's installed-only filter, operable from here as well.
@@ -1375,12 +1476,13 @@ function renderProfileStatsPanel({ animate = false } = {}) {
   $('#profile-stats-playtime-average-value, #profile-stats-playtime-value').text(localeText('loading'));
   setTimeout(() => fillProfileStatsPlaytime(games), 0);
 
-  renderProfileStatsGroups(stats.groups, animate);
+  renderProfileStatsGroups(sortGroups(stats.groups, profileStatsSort.key, profileStatsSort.ascending), animate);
+  paintProfileStatsSort();
   $('#profile-stats .profile-stats-table-wrap').toggle(stats.groups.length > 0);
   $('#profile-stats-empty').prop('hidden', stats.groups.length > 0);
 
   try {
-    renderProfileStatsTrophies(installedOnly, animate);
+    renderProfileStatsTrophies(installedOnly, animate, games);
   } catch (err) {
     debug.warn(`[trophies] could not build the panel section: ${err && err.message ? err.message : err}`);
   }
@@ -1403,7 +1505,8 @@ function applyProfileStatsLabels() {
   $('#profile-stats-average-label').text(t('profile-stats-average', 'Average per game', 'Moyenne par jeu'));
   $('#profile-stats-playtime-average-label').text(t('profile-stats-playtime-average', 'Average playtime', 'Temps de jeu moyen'));
   $('#profile-stats-playtime-label').text(t('profile-stats-playtime', 'Tracked playtime', 'Temps de jeu suivi'));
-  $('#profile-stats-platforms-label, #profile-stats-col-platform').text(t('profile-stats-platforms', 'By platform', 'Par plateforme'));
+  $('#profile-stats-platforms-label').text(t('profile-stats-platforms', 'By platform', 'Par plateforme'));
+  $('#profile-stats-col-platform').text(t('profile-stats-filter-label', 'Platform', 'Plateforme'));
   $('#profile-stats-col-games').text(t('profile-stats-games', 'Games', 'Jeux'));
   // Not localeText('completionRate'): that label is the average of per-game percentages (the profile
   // header's third number), while this column is unlocked over total for the platform, the same
@@ -2274,6 +2377,15 @@ function playtimeUnitOf(field) {
   return field.slice(0, -1);
 }
 
+function compactDurationTemplates() {
+  return {
+    days: t('duration-short-days', '{count}d', '{count} j'),
+    hours: t('duration-short-hours', '{count}h', '{count} h'),
+    minutes: t('duration-short-minutes', '{count}m', '{count} min'),
+    seconds: t('duration-short-seconds', '{count}s', '{count} s'),
+  };
+}
+
 // The "before -> after" line under the fields, in their units; the difference is shown once there is one.
 function playtimeDiffLine(units) {
   const line = document.createElement('div');
@@ -2282,9 +2394,8 @@ function playtimeDiffLine(units) {
   line.innerHTML =
     '<i class="fas fa-stopwatch" aria-hidden="true"></i><span class="was"></span><i class="fas fa-arrow-right arrow" aria-hidden="true"></i><span class="now"></span><span class="delta"></span>';
   const [was, now, delta] = ['.was', '.now', '.delta'].map((selector) => line.querySelector(selector));
-  // The short form ("4 h 40 min") keeps before, after and the difference on one line.
-  const short = (seconds) => intlFormat.formatDuration(seconds, uiLang(), { units, style: 'short' }) || formatPlaytime(seconds, { units });
-  const shortDuration = (seconds) => short(seconds) || `0 ${intlFormat.unitName(playtimeUnitOf(units[units.length - 1]), uiLang())}`;
+  // The compact form ("4h 40m", unit marks from the locale) keeps before, after and the difference on one line.
+  const short = (seconds) => intlFormat.formatCompactDuration(seconds, uiLang(), { units, templates: compactDurationTemplates() });
   const paint = (original, seconds) => {
     line.classList.toggle('is-invalid', seconds === null);
     if (seconds === null) {
@@ -2295,8 +2406,8 @@ function playtimeDiffLine(units) {
     const change = seconds - original;
     line.classList.toggle('is-changed', change !== 0);
     line.classList.toggle('is-down', change < 0);
-    was.textContent = shortDuration(original);
-    now.textContent = shortDuration(seconds);
+    was.textContent = short(original);
+    now.textContent = short(seconds);
     delta.textContent = change ? `${change > 0 ? '+' : '-'}${short(Math.abs(change))}` : '';
   };
   return { line, paint };
@@ -2436,6 +2547,57 @@ function editPlaytimeMenuItem(appid, game) {
     label: t('edit-playtime', 'Edit playtime…', 'Modifier le temps de jeu…'),
     click() {
       editPlaytime(appid, game ? gameTitleOf(game) : String(appid)).catch((err) => debug.error(err));
+    },
+  });
+}
+
+// "Edit last played…": the date alone, the total stays. A running session is told to keep it.
+async function editLastPlayed(appid, game) {
+  const stored = Number(PlaytimeTracking.readSync(appid).lastplayed) || 0;
+  const at = await window.DateTimePrompt.open({
+    glyph: 'fa-gamepad',
+    title: t('edit-last-played', 'Edit last played…', 'Modifier la dernière partie…').replace(/\s*(?:…|\.\.\.)$/, ''),
+    subtitle: game ? gameTitleOf(game) : String(appid),
+    game,
+    appid,
+    initialMs: stored > 0 ? stored * 1000 : Date.now(),
+    hint: t('edit-last-played-hint', 'Total playtime stays as it is.', 'Le temps de jeu total ne change pas.'),
+  });
+  if (!at) return;
+  try {
+    await PlaytimeTracking.setLastPlayed(appid, at);
+  } catch (err) {
+    remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+      type: 'error',
+      title: t('unexpected-error', 'Unexpected Error', 'Erreur inattendue'),
+      message: t('edit-last-played-failed', 'Could not save the last played date.', 'Impossible d’enregistrer la date de dernière partie.'),
+      detail: `${err}`,
+    });
+    return;
+  }
+  ipcRenderer.invoke('watchdog-pin-last-played', { appid: String(appid), at }).catch(() => {});
+  paintLastPlayed(appid, at);
+}
+
+function paintLastPlayed(appid, seconds) {
+  const box = $(gameElements.get(String(appid)) || []);
+  if (box.length) {
+    box.attr('data-lastplayed', seconds).data('lastplayed', seconds);
+    const cell = box.find('.library-last-played').removeClass('is-empty');
+    cell.children(':not(i)').remove();
+    cell.append(libraryRelativeTime(seconds));
+  }
+  if (String($('#achievement .wrapper > .header').attr('data-appid')) === String(appid)) {
+    $('#achievement .wrapper > .header .lastplayed span').text(intlFormat.formatDate(seconds, uiLang()));
+    $('#achievement .wrapper > .header .lastplayed').css('display', 'inline-block');
+  }
+}
+
+function editLastPlayedMenuItem(appid, game) {
+  return new remote.MenuItem({
+    label: t('edit-last-played', 'Edit last played…', 'Modifier la dernière partie…'),
+    click() {
+      editLastPlayed(appid, game).catch((err) => debug.error(err));
     },
   });
 }
@@ -2743,7 +2905,41 @@ function paintLibrarySelection() {
   $('#game-list .game-box').each(function () {
     this.classList.toggle('is-selected', selectedGames.has(String(this.getAttribute('data-appid'))));
   });
+  paintSelectionBar();
 }
+
+// The bar under the grid while tiles are picked: how many, add them to a collection, hide them, or let go.
+function paintSelectionBar() {
+  const bar = document.getElementById('library-selection-bar');
+  if (!bar) return;
+  const summary = librarySelection.selectionSummary(selectedGames, visibleTileIds());
+  bar.hidden = summary.count === 0;
+  if (bar.hidden) return;
+  bar.setAttribute('aria-label', t('selection-count', '{count} selected', '{count} sélectionné(s)', { count: summary.count }));
+  $('#library-selection-count').text(t('selection-count', '{count} selected', '{count} sélectionné(s)', { count: summary.count }));
+  $('#library-selection-collections span').text(t('collections', 'Collections', 'Collections'));
+  $('#library-selection-hide span').text(t('selection-hide', 'Hide', 'Masquer'));
+  $('#library-selection-hide').attr('title', t('game-hide', 'Hide from view', 'Masquer de l’affichage'));
+  const clear = t('selection-clear', 'Clear selection', 'Effacer la sélection');
+  $('#library-selection-clear').attr({ title: clear, 'aria-label': clear });
+}
+
+function selectedVisibleGames() {
+  return librarySelection.visibleSelection(selectedGames, visibleTileIds());
+}
+
+$(function () {
+  $('#library-selection-clear').on('click', clearLibrarySelection);
+  $('#library-selection-hide').on('click', () => {
+    if (window.awCollections && window.awCollections.hideMany(selectedVisibleGames())) clearLibrarySelection();
+  });
+  $('#library-selection-collections').on('click', function () {
+    const item = window.awCollections ? window.awCollections.gameMenuItem(selectedVisibleGames()) : null;
+    if (!item || !item.submenu) return;
+    const box = this.getBoundingClientRect();
+    item.submenu.popup({ window: remote.getCurrentWindow(), x: Math.round(box.left), y: Math.round(box.top) });
+  });
+});
 
 function clearLibrarySelection() {
   selectionAnchor = null;
@@ -5221,6 +5417,25 @@ ipcRenderer.on('achievement-pins-changed', (event, appid) => {
   paintAchievementPins(achievementPins.pinsForGame(String(appid)));
 });
 
+// A manual unlock set or cleared in the overlay: the open game view is drawn again, a closed one
+// only takes the new counts (drawing it would open it).
+ipcRenderer.on('overlay-manual-unlock-changed', (event, appid) => {
+  const game = gameList.find((entry) => entry && String(entry.appid) === String(appid));
+  if (!game) return;
+  manualUnlock.loadAndApplyToGame(game, game.appid, game.source);
+  if (String($('#achievement .wrapper > .header').attr('data-appid')) === String(appid)) repaintGameView(appid);
+  else refreshLibraryProgressFor(appid, gameList);
+});
+
+// A re-lock asked from the overlay runs here: this window plans it against the whole library and asks first.
+ipcRenderer.on('overlay-relock-request', (event, request) => {
+  const appid = request && String(request.appid);
+  const names = request && Array.isArray(request.names) ? request.names.map(String) : [];
+  const game = gameList.find((entry) => entry && String(entry.appid) === appid);
+  if (!game || names.length === 0) return;
+  relockManyAchievements(game, appid, names).catch((err) => debug.warn(`[relock] overlay request failed: ${formatErr(err)}`));
+});
+
 // The achievement row to scroll to and flash on the next render of its game view, from a toast's
 // activation URI. Consumed exactly once, or every later game view would hunt for a stale row.
 let pendingAchievementFocus = null;
@@ -5925,6 +6140,7 @@ var app = {
       $('#game-list .isEmpty').removeClass('is-filtered').hide();
       selectedGames = new Set();
       selectionAnchor = null;
+      paintSelectionBar();
       clearSkeletonTiles();
       gameElements.clear();
       libraryArtwork.disconnect();
@@ -7259,6 +7475,7 @@ var app = {
           // to sit in the PC emulator block, which left PlayStation and other console games with no way to fix it.
           playtimeItems.push(
             editPlaytimeMenuItem(appid, ctxGame),
+            editLastPlayedMenuItem(appid, ctxGame),
             new MenuItem({
               label: $('#game-list').attr('data-ctx-resetplaytime') || '',
               async click() {
@@ -9393,20 +9610,7 @@ var app = {
         .attr('data-max', counterMax)
         .attr('data-percent', percentFromProgress(unlockedCount, counterMax));
 
-      if (game.system === 'playstation') {
-        $('#achievement .wrapper > .header[data-system="playstation"] .trophy li.platinum span').text(
-          game.achievement.list.filter((ach) => ach.Achieved && ach.type === 'P').length
-        );
-        $('#achievement .wrapper > .header[data-system="playstation"] .trophy li.gold span').text(
-          game.achievement.list.filter((ach) => ach.Achieved && ach.type === 'G').length
-        );
-        $('#achievement .wrapper > .header[data-system="playstation"] .trophy li.silver span').text(
-          game.achievement.list.filter((ach) => ach.Achieved && ach.type === 'S').length
-        );
-        $('#achievement .wrapper > .header[data-system="playstation"] .trophy li.bronze span').text(
-          game.achievement.list.filter((ach) => ach.Achieved && ach.type === 'B').length
-        );
-      }
+      renderGameGradeBreakdown(game);
 
       $('#achievement .wrapper > .header .playtime').hide();
       $('#achievement .wrapper > .header .lastplayed').hide();
@@ -9766,9 +9970,9 @@ var app = {
   },
   // Mark/clear a manually-unlocked achievement (right-click on an achievement row) and re-render
   // the current game view so counters/lists reflect the override immediately.
-  manualUnlockAction: async function (appid, source, name, action) {
+  manualUnlockAction: async function (appid, source, name, action, at) {
     try {
-      const result = manualUnlock.saveUpdate(appid, source, name, action);
+      const result = manualUnlock.saveUpdate(appid, source, name, action, at);
       if (!result.changed) return result;
       const box = $('#game-list .game-box')
         .filter(function () {
@@ -9788,14 +9992,14 @@ var app = {
     }
   },
   // The same override for every row picked in the game view, saved together and repainted once.
-  manualUnlockManyAction: async function (appid, source, names, action) {
+  manualUnlockManyAction: async function (appid, source, names, action, at) {
     let changed = false;
     try {
       const file = manualUnlock.sidecarFile();
       if (!file) return { changed: false };
       let map = manualUnlock.readMap(file);
       for (const name of names || []) {
-        const result = manualUnlock.update(map, appid, source, name, action);
+        const result = manualUnlock.update(map, appid, source, name, action, at);
         map = result.map;
         changed = changed || result.changed;
       }
@@ -10372,7 +10576,9 @@ var app = {
       const taken = await takenExePaths(appid);
       let detected = game && game.exe && game.exeConfident && fs.existsSync(game.exe) ? game.exe : autodetectGameExe(game, taken);
       if (detected) {
-        cfg.exe = (await exeList.fillIfUnchanged({ appid: cfg.appid, exe: detected }, cfg.exe)) || detected;
+        const launchArgs = game && game.launchArgs && detected === game.exe ? game.launchArgs : undefined;
+        cfg.exe = (await exeList.fillIfUnchanged({ appid: cfg.appid, exe: detected, args: launchArgs }, cfg.exe)) || detected;
+        if (launchArgs && cfg.exe === detected && !cfg.args) cfg.args = launchArgs;
       } else {
         choice = await chooseAmongExeCandidates(game, taken);
         if (!choice) return;
@@ -10586,7 +10792,9 @@ var app = {
       let detected =
         game && game.exe && game.exeConfident && fs.existsSync(game.exe) ? game.exe : autodetectGameExe(game, await takenExePaths(appid));
       if (detected) {
-        cfg.exe = (await exeList.fillIfUnchanged({ appid: cfg.appid, exe: detected }, cfg.exe)) || detected;
+        const launchArgs = game && game.launchArgs && detected === game.exe ? game.launchArgs : undefined;
+        cfg.exe = (await exeList.fillIfUnchanged({ appid: cfg.appid, exe: detected, args: launchArgs }, cfg.exe)) || detected;
+        if (launchArgs && cfg.exe === detected && !cfg.args) cfg.args = launchArgs;
       }
     }
     renderGameHealth(appid);
@@ -10863,6 +11071,13 @@ var app = {
       });
       $('#profile-trophies').on('click', () => openProfileStats({ section: 'profile-stats-trophies' }));
       $('#profile-stats-scope').on('click', () => window.toggleInstalledOnly?.());
+      $('#profile-stats-platform').on('change', function () {
+        profileStatsPlatform = String(this.value || '');
+        window.refreshProfileStatsPanel?.();
+      });
+      $('#profile-stats .profile-stats-table').on('click', '.profile-stats-sort', function () {
+        sortProfileStatsBy($(this).closest('th').attr('data-sort'));
+      });
       $('#profile-stats-all-open').on('click', showAllAchievements);
       $('#profile-stats-back').on('click', hideAllAchievements);
       $('#profile-stats')

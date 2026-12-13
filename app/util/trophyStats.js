@@ -160,4 +160,38 @@ function listUnlockedByRarity(games, { installedOnly = false, isStarted = defaul
   });
 }
 
-module.exports = { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, startedGames, defaultIsStarted, RAREST_COUNT };
+const GRADE_TIERS = { P: 'platinum', G: 'gold', S: 'silver', B: 'bronze' };
+const emptyBreakdown = () => ({ platinum: { earned: 0, total: 0 }, gold: { earned: 0, total: 0 }, silver: { earned: 0, total: 0 }, bronze: { earned: 0, total: 0 } });
+
+// A game's trophies by PlayStation grade (earned of total), or null when none carries a grade.
+function gradeBreakdown(game, trophyTypeOf = null) {
+  const list = Array.isArray(game?.achievement?.list) ? game.achievement.list : [];
+  const out = emptyBreakdown();
+  let graded = false;
+  for (const achievement of list) {
+    const tier = GRADE_TIERS[nativeTypeOf(game, achievement, trophyTypeOf)];
+    if (!tier) continue;
+    graded = true;
+    out[tier].total += 1;
+    if (isAchieved(achievement)) out[tier].earned += 1;
+  }
+  return graded ? out : null;
+}
+
+// The same, added up over the games that have grades; null when no game has any.
+function sumGradeBreakdowns(games, { installedOnly = false, trophyTypeOf = null } = {}) {
+  const out = { games: 0, ...emptyBreakdown() };
+  for (const game of Array.isArray(games) ? games : []) {
+    if (!game || (installedOnly && !isInstalled(game))) continue;
+    const one = gradeBreakdown(game, trophyTypeOf);
+    if (!one) continue;
+    out.games += 1;
+    for (const tier of Object.values(GRADE_TIERS)) {
+      out[tier].earned += one[tier].earned;
+      out[tier].total += one[tier].total;
+    }
+  }
+  return out.games ? out : null;
+}
+
+module.exports = { gradeBreakdown, sumGradeBreakdowns, calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, startedGames, defaultIsStarted, RAREST_COUNT };

@@ -161,6 +161,14 @@
         "description": "Trykk denne hurtigtasten mens et spill kjører for å vise prestasjonsoverlayet i spillet. Klikk på blyanten for å endre den, eller på øyet for å forhåndsvise overlayet uten å starte et spill.",
         "preview": "Forhåndsvis overlayet"
       },
+      "interactHotkey": {
+        "name": "Musesnarvei for overlayet",
+        "description": "Mens overlayet er åpent, slipper denne snarveien klikkene dine gjennom til spillet og gir dem tilbake til overlayet ved neste trykk."
+      },
+      "keyboardHotkey": {
+        "name": "Tastatursnarvei for overlayet",
+        "description": "Mens overlayet er åpent, gir denne snarveien det tastaturet for å søke eller bruke menyene og gir tastaturet tilbake til spillet ved neste trykk."
+      },
       "scale": "Varselstørrelse",
       "duration": "Animasjonslengde"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Spilltitler på mitt språk",
         "description": "Viser hvert spill under tittelen Steam gir det på språket for prestasjonene dine, når Steam har en. Den engelske tittelen er fortsatt reserven, og et navn du setter selv går alltid foran."
+      },
+      "extraLanguages": {
+        "name": "Ekstra språk for prestasjoner",
+        "description": "Steam-språknavn skilt med komma, for eksempel: french, german. Prestasjonstekster lagres også på disse språkene, i tillegg til engelsk og grensesnittets språk.",
+        "invalid": "Ikke et Steam-språknavn: {names}"
       },
       "startup": {
         "name": "Start ved oppstart",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Levering på Linux",
         "common": "Grunnleggende",
         "toast": "Windows-varsel",
         "transport": "Integrasjoner",
@@ -650,6 +664,20 @@
       },
       "testHint": "Hver knapp viser et eksempelvarsel med dine gjeldende innstillinger.",
       "option": {
+        "linuxRoute": {
+          "description": "Hvordan hver type varsel når deg på Linux. Automatisk følger modusen over og bruker Steam-varselet i spillmodus når Decky-programtillegget er installert.",
+          "main": "Opplåsinger",
+          "rare": "Sjeldne opplåsinger",
+          "platinum": "100 % fullført",
+          "progress": "Fremdrift",
+          "playtime": "Spilletid",
+          "value": {
+            "auto": "Automatisk",
+            "popup": "Animert popup",
+            "decky": "Steam-varsel (Decky)",
+            "system": "Systemvarsel"
+          }
+        },
         "transportMode": {
           "name": "Levering av varsler",
           "description": "Velg ett aktivt varslingssystem",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Lyd for popup-vinduene for fremgang. «Samme som opplåsinger» beholder lyden ovenfor, «Ingen» gjør dem lydløse mens opplåsinger beholder lyden sin.",
         "overlayVolume": "Volum",
         "overlayVolumeDesc": "Lydstyrken på varsellyder - popup-vinduer i spilloverlayet kan skrus opp til 200 %, egne toast-lyder stopper på 100 %",
+        "overlayVolumeRare": "Volum for sjeldne",
+        "overlayVolumePlatinum": "Volum for platina",
+        "overlayVolumeProgress": "Volum for fremgang",
+        "overlayVolumeKindDesc": "Volum for denne typen varsel; som standard følger det hovedvolumet",
+        "overlayVolumeMain": "Hoved",
         "overlayDuration": "Varighet",
         "overlayDurationDesc": "Hvor lenge popup-vinduet i spilloverlayet blir stående på skjermen. Auto lar presetet bestemme; en verdi setter en øvre grense for visningstiden.",
         "overlayDurationAuto": "Auto",
@@ -1330,7 +1363,11 @@
             "empty": "Du har ingen egne presets ennå. Lag en i designeren, så dukker den opp her.",
             "search": "Søk i presets",
             "noMatch": "Ingen presets samsvarer.",
-            "states": "Vis kort som"
+            "states": "Vis kort som",
+            "all": "Alle",
+            "favorites": "Favoritter",
+            "favorite": "Favoritt",
+            "noFavorites": "Ingen favoritter ennå: gi et preset en stjerne for å beholde det her."
           }
         },
         "souvenirTitle": "Suvenirbilde",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Ett klipp samler prestasjoner som låses opp med få sekunders mellomrom i én video. Ett per prestasjon lagrer én video for hver, oppkalt etter den.",
         "clipCombineJoin": "Ett klipp",
         "clipCombineSeparate": "Ett per prestasjon",
+        "clipReplay": "Opptaker",
+        "clipReplayDesc": "AW Next tar opp spillet selv. Med NVIDIA eller AMD Instant Replay tar grafikkdriveren opp i stedet: etter hver prestasjon lagrer den bufferen sin, og øyeblikket klippes ut av filen uten omkoding. For AMD trykker AW Next på snarveien din for å lagre Instant Replay. Slå først på Instant Replay og skrivebordsopptak i NVIDIA-appen eller AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Slett driverens replay",
+        "clipReplayDeleteDesc": "Når klippet er laget, slettes replay-filen driveren lagret for det. Bare den filen berøres, og bare hvis ingenting har endret den i mellomtiden.",
+        "clipReplayHistory": "Koble sammen nære lagringer",
+        "clipReplayHistoryDesc": "Beholder hver replay i opptil 145 sekunder, slik at en prestasjon nær en tidligere kan klippes over begge lagringene. Høyst 32 filer eller 16 GB.",
         "clipEngine": "Opptaker",
         "clipEngineDesc": "gpu-screen-recorder tar opp med grafikkortet og koster nesten ingenting. Programvareopptakeren fungerer på alle PC-er, men koder med prosessoren, lagrer WebM-filer og tar opp lyden fra hele PC-en.",
         "clipEngineSoftware": "Programvare (bruker prosessoren)",
@@ -1635,13 +1679,17 @@
         "description": "Emulator for Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE via XLiveLessNess"
+        "description": "Games for Windows LIVE via XLiveLessNess eller xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Emulatorspill fra RetroAchievements-kontoen din. Koble den til under Innstillinger > Kontoer; nye opplåsinger varsles mens en emulator kjører."
       },
       "psnLibrary": {
         "description": "Spill og troféer fra PlayStation-kontoen din. Koble den til under Innstillinger > Kontoer; biblioteket følger den av seg selv."
+      },
+      "pocketpsn": {
+        "name": "Bruk PocketPSN når Exophase ikke har en troféliste",
+        "description": "PlayStation-trofélister og platinaens sjeldenhet hentes først fra Exophase. Når den ikke har noe for et spill, ser AW Next på PocketPSN."
       },
       "markerpatch": {
         "name": "Spillrettelser og portinger",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (standard): slår overlayet i spill av og på. Endre det under Innstillinger > Generelt.",
         "Ctrl+Alt+Shift+piltaster flytter overlayet; Ctrl+Alt+Shift+1-5 setter det i en fast plassering; Ctrl+Alt+Shift+C slår gjennomklikking av og på.",
+        "Ctrl+Alt+Shift+F gir overlayet tastaturet, for å søke eller bruke menyene; trykk igjen for å gi tastaturet tilbake til spillet.",
         "I overlayet hopper / til søket og Esc tømmer det. I presetbyggeren angrer og gjør Ctrl+Z og Ctrl+Y om.",
         "Ctrl+F hopper til søket i Innstillinger og Esc tømmer det. F5 oppdaterer biblioteket."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton-prefiks",
+    "addPrefixHint": "mappen som inneholder drive_c",
+    "prefixInvalid": "Denne mappen er ikke et Wine-prefiks. Velg den som inneholder drive_c og user.reg.",
+    "prefixAdded": "Prefiks lagt til: {path}. Søket ble kjørt på nytt med det.",
     "settingsLabel": "Veiviser for førstegangsoppsett",
     "settingsButton": "Åpne veiviseren",
     "settingsHelp": "Åpne oppsettsveiviseren for profil, mapper, kilder og varsler på nytt.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Styring av overlayet",
     "controllerHint": "Åpne: Back + Start + LB · Styring av overlayet: LB + X · Flytt/rull: LB + RB",
     "controllerOpen": "Åpne",
-    "controllerMove": "Flytt/rull"
+    "controllerMove": "Flytt/rull",
+    "navHint": "{navigate} Naviger · {select} Velg · {menu} Meny · {back} Tilbake · {move} Flytt · {scroll} Rull",
+    "actionFailed": "Denne prestasjonen kunne ikke endres.",
+    "continueInWindow": "Fortsett i AW Next-vinduet."
   },
   "dialogs": {
     "find-step-folders": "Leter etter spillmapper",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Nullstill prestasjoner for {count} spill…",
     "remove-many-menu": "Fjern {count} spill fra AW Next",
     "selection-clear": "Fjern utvalget",
+    "selection-count": "{count} valgt",
+    "selection-hide": "Skjul",
     "reset-many-confirm-title": "Vil du nullstille prestasjonene i disse spillene?",
     "reset-many-confirm-message": "Alle prestasjonene i {count} spill settes tilbake til låst, slik at de kan låses opp på nytt.",
     "reset-many-detail-games": "Det tas sikkerhetskopi av hvert av disse spillene, og så nullstilles de:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Varslene virker",
     "gh-check-counters": "Fremgangstellere",
     "gh-check-nemirtingas": "Epic-emulator",
+    "gh-check-readiness": "Emulatorfiler",
+    "gh-simple-readiness-problem": "Emulatorfilene trenger oppmerksomhet",
+    "gh-readiness-exe-outside": "Det valgte spillprogrammet ligger ikke i mappen AW Next kontrollerer ({dir}), så emulatorfilene der er ikke de spillet laster. Finn spillet på nytt.",
+    "gh-readiness-dll-damaged": "{file} i {dir} er tom eller er ikke et Windows-bibliotek (en nedlasting eller et antivirusprogram kan ha skadet den), så emulatoren starter aldri.",
+    "gh-readiness-dll-bitness": "{file} i {dir} er en {found}-bits fil, men navnet sier {wanted} bit, så spillet kan ikke laste den og emulatoren starter aldri.",
+    "gh-readiness-dll-other-arch": "Dette spillet er {bits}-bit og laster {wanted}, men {dir} inneholder bare {file}, {otherBits}-bit-versjonen, så emulatoren lastes ikke.",
+    "gh-readiness-dll-not-beside-exe": "Dette spillet laster {wanted} fra {dir}, og den filen mangler der, så emulatoren lastes ikke.",
+    "gh-readiness-account-missing": "Kontonavnet AW Next setter opp for emulatoren, mangler i innstillingene. Fullfør emulatorinnstillingene for å skrive det på nytt.",
     "gh-simple-counters-ok": "Tellere tilgjengelige",
     "gh-simple-counters-missing": "Tellere ikke tilgjengelige ennå",
     "gh-simple-counters-none": "Dette spillet har ingen fremgangstellere",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Det lagres som et nytt preset, «{name}»; endre Navn for å kalle det noe annet.",
     "preset-layer-start-hidden": "«{start}» er skjult mens du tilpasser et preset. Velg «{none}» for å få det tilbake.",
     "preset-play-popup": "Denne presetten tegner kortet sitt med egen kode, så den spilles av i en ekte popup på skjermen.",
-    "preset-play-reduced": "Windows er satt til å vise færre animasjoner, så forhåndsvisningen står stille. Slå på «Animasjonseffekter» igjen i Windows-innstillingene for å se dem."
+    "preset-play-reduced": "Windows er satt til å vise færre animasjoner, så forhåndsvisningen står stille. Slå på «Animasjonseffekter» igjen i Windows-innstillingene for å se dem.",
+    "auto-backup-title": "Automatiske sikkerhetskopier",
+    "auto-backup-off": "Av",
+    "auto-backup-daily": "Hver dag",
+    "auto-backup-weekly": "Hver uke",
+    "auto-backup-interval": "Med noen timers mellomrom",
+    "auto-backup-weekday": "Dag",
+    "auto-backup-every": "Hver (timer)",
+    "auto-backup-time": "Tidspunkt",
+    "auto-backup-folder": "Mappe",
+    "auto-backup-folder-none": "Ingen mappe valgt",
+    "auto-backup-choose": "Velg…",
+    "auto-backup-keep": "Lagrede kopier",
+    "auto-backup-postpone": "Vent mens et spill kjører",
+    "auto-backup-now": "Sikkerhetskopier nå",
+    "auto-backup-last": "Siste kopi: {date}",
+    "auto-backup-last-failed": "Siste kopi mislyktes ({date}): {error}",
+    "auto-backup-never": "Ingen automatisk kopi ennå.",
+    "auto-backup-need-folder": "Velg en mappe først.",
+    "auto-backup-waiting-game": "Venter på at spillet lukkes.",
+    "auto-backup-next": "Neste: {date}",
+    "auto-backup-error-folder": "Mappen for sikkerhetskopier kan ikke nås.",
+    "ach-unlock-date-menu": "Endre opplåsingsdato…",
+    "ach-unlock-at-menu": "Merk som låst opp den…",
+    "ach-picked-unlock-at-one": "Merk 1 som låst opp den…",
+    "ach-picked-unlock-at": "Merk {count} som låst opp den…",
+    "unlock-date-title": "Opplåsingsdato",
+    "unlock-date-count": "{count} prestasjoner",
+    "datetime-date": "Dato",
+    "datetime-time": "Tidspunkt",
+    "datetime-now": "Nå",
+    "datetime-local-hint": "Din lokale tid.",
+    "datetime-invalid": "Dette er ikke en gyldig dato og tid.",
+    "datetime-dst-gap": "Dette tidspunktet finnes ikke den dagen: klokkene ble stilt fram.",
+    "datetime-future": "Velg et tidspunkt som ikke er i fremtiden.",
+    "edit-last-played": "Rediger sist spilt…",
+    "edit-last-played-hint": "Total spilletid forblir uendret.",
+    "edit-last-played-failed": "Kunne ikke lagre datoen for sist spilt.",
+    "profile-stats-filter-all": "Alle plattformer",
+    "profile-stats-filter-label": "Plattform",
+    "profile-stats-psn-grades": "Opptjente PlayStation-troféer",
+    "duration-short-days": "{count} d",
+    "duration-short-hours": "{count} t",
+    "duration-short-minutes": "{count} min",
+    "duration-short-seconds": "{count} s"
   },
   "watchdog": {
     "rare": "Sjelden {percent} %",
@@ -3621,7 +3731,24 @@
     "testDescription": "Dette er et testvarsel fra AW Next.",
     "playedFor": "Du spilte i {duration}",
     "trackingPlaytime": "Sporer spilletid",
-    "playtime": "Spilletid"
+    "playtime": "Spilletid",
+    "deckyOpenApp": "Åpne AW Next",
+    "deckyShowOverlay": "Vis overlay",
+    "deckyRefresh": "Oppdater",
+    "deckySearch": "Søk i prestasjoner",
+    "deckyGame": "Spill",
+    "deckyCurrentGame": "Nåværende spill",
+    "deckyAll": "Alle",
+    "deckyLocked": "Låste",
+    "deckyUnlocked": "Låst opp",
+    "deckyPinned": "Festede",
+    "deckyPin": "Fest",
+    "deckyUnpin": "Løsne",
+    "deckyPrevious": "Forrige",
+    "deckyNext": "Neste",
+    "deckyLoading": "Laster inn...",
+    "deckyEmpty": "Ingen prestasjon passer.",
+    "deckyNoGame": "Ingen spill kjører. Velg ett ovenfor."
   },
   "platform": {
     "linux": {

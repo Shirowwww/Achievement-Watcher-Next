@@ -161,6 +161,14 @@
         "description": "Tryck på den här snabbtangenten medan ett spel körs för att visa overlayen med prestationer i spelet. Klicka på pennan för att ändra den, eller på ögat för att förhandsgranska overlayen utan att starta ett spel.",
         "preview": "Förhandsgranska overlayen"
       },
+      "interactHotkey": {
+        "name": "Muskortkommando för overlayen",
+        "description": "Medan overlayen är öppen släpper det här kortkommandot igenom dina klick till spelet och ger dem tillbaka till overlayen vid nästa tryck."
+      },
+      "keyboardHotkey": {
+        "name": "Tangentbordskortkommando för overlayen",
+        "description": "Medan overlayen är öppen ger det här kortkommandot den tangentbordet för att söka eller använda dess menyer och ger tangentbordet tillbaka till spelet vid nästa tryck."
+      },
       "scale": "Aviseringsstorlek",
       "duration": "Animeringslängd"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Speltitlar på mitt språk",
         "description": "Visar varje spel under den titel som Steam ger det på språket för dina prestationer, när Steam har en. Den engelska titeln är fortfarande reserven, och ett namn du anger själv gäller alltid först."
+      },
+      "extraLanguages": {
+        "name": "Extra språk för prestationer",
+        "description": "Steam-språknamn åtskilda med kommatecken, till exempel: french, german. Prestationstexter sparas även på dessa språk, utöver engelska och gränssnittets språk.",
+        "invalid": "Inte ett Steam-språknamn: {names}"
       },
       "startup": {
         "name": "Starta vid systemstart",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Leverans på Linux",
         "common": "Grunder",
         "toast": "Windows-avisering",
         "transport": "Integrationer",
@@ -650,6 +664,20 @@
       },
       "testHint": "Varje knapp visar en exempelavisering med dina nuvarande inställningar.",
       "option": {
+        "linuxRoute": {
+          "description": "Hur varje sorts avisering når dig på Linux. Automatiskt följer läget ovan och använder Steam-aviseringen i spelläget när Decky-tillägget är installerat.",
+          "main": "Upplåsningar",
+          "rare": "Sällsynta upplåsningar",
+          "platinum": "100 % klart",
+          "progress": "Framsteg",
+          "playtime": "Speltid",
+          "value": {
+            "auto": "Automatiskt",
+            "popup": "Animerad popup",
+            "decky": "Steam-avisering (Decky)",
+            "system": "Systemavisering"
+          }
+        },
         "transportMode": {
           "name": "Leveranssätt för aviseringar",
           "description": "Välj ett enda aktivt aviseringssystem",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Ljud för popuperna för framsteg. “Samma som upplåsningar” behåller ljudet ovan, “Inget” tystar dem medan upplåsningar behåller sitt ljud.",
         "overlayVolume": "Volym",
         "overlayVolumeDesc": "Ljudstyrka för aviseringsljud - popupar i overlayen kan höjas upp till 200 %, egna ljud för Windows-aviseringar stannar på 100 %",
+        "overlayVolumeRare": "Volym för sällsynta",
+        "overlayVolumePlatinum": "Volym för platina",
+        "overlayVolumeProgress": "Volym för framsteg",
+        "overlayVolumeKindDesc": "Volym för den här typen av avisering; som standard följer den huvudvolymen",
+        "overlayVolumeMain": "Huvud",
         "overlayDuration": "Varaktighet",
         "overlayDurationDesc": "Hur länge popupen i overlayen ligger kvar på skärmen. Auto låter förinställningen bestämma; ett värde sätter en gräns för tiden på skärmen.",
         "overlayDurationAuto": "Auto",
@@ -1330,7 +1363,11 @@
             "empty": "Du har inga egna förinställningar än. Skapa en i formgivaren så visas den här.",
             "search": "Sök förinställningar",
             "noMatch": "Ingen förinställning matchar.",
-            "states": "Visa kort som"
+            "states": "Visa kort som",
+            "all": "Alla",
+            "favorites": "Favoriter",
+            "favorite": "Favorit",
+            "noFavorites": "Inga favoriter än: stjärnmärk ett preset för att spara det här."
           }
         },
         "souvenirTitle": "Souvenirskärmbild",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Ett klipp samlar prestationer som låses upp med några sekunders mellanrum i en enda video. Ett per prestation sparar en video för varje, uppkallad efter den.",
         "clipCombineJoin": "Ett klipp",
         "clipCombineSeparate": "Ett per prestation",
+        "clipReplay": "Inspelare",
+        "clipReplayDesc": "AW Next spelar in spelet själv. Med NVIDIA eller AMD Instant Replay spelar grafikdrivrutinen in i stället: efter varje prestation sparar den sin buffert, och ögonblicket klipps ut ur filen utan omkodning. För AMD trycker AW Next på ditt kortkommando för att spara Instant Replay. Slå först på Instant Replay och skrivbordsinspelning i NVIDIA-appen eller AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Radera drivrutinens replay",
+        "clipReplayDeleteDesc": "När klippet är klippt raderas replay-filen som drivrutinen sparade för det. Bara den filen berörs, och bara om inget har ändrat den under tiden.",
+        "clipReplayHistory": "Koppla ihop närliggande sparningar",
+        "clipReplayHistoryDesc": "Behåller varje replay i upp till 145 sekunder, så att en prestation nära en tidigare kan klippas över båda sparningarna. Högst 32 filer eller 16 GB.",
         "clipEngine": "Inspelare",
         "clipEngineDesc": "gpu-screen-recorder spelar in med grafikkortet och kostar nästan ingenting. Programvaruinspelaren fungerar på alla datorer, men kodar med processorn, sparar WebM-filer och spelar in ljudet från hela datorn.",
         "clipEngineSoftware": "Programvara (använder processorn)",
@@ -1635,13 +1679,17 @@
         "description": "Emulator för Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE via XLiveLessNess"
+        "description": "Games for Windows LIVE via XLiveLessNess eller xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Emulatorspel från ditt RetroAchievements-konto. Anslut det under Inställningar > Konton; nya upplåsningar aviseras medan en emulator körs."
       },
       "psnLibrary": {
         "description": "Spel och troféer från ditt PlayStation-konto. Anslut det under Inställningar > Konton; biblioteket följer det av sig självt."
+      },
+      "pocketpsn": {
+        "name": "Använd PocketPSN när Exophase saknar trofélista",
+        "description": "PlayStation-trofélistor och platinans sällsynthet hämtas först från Exophase. När den inte har något för ett spel tittar AW Next på PocketPSN."
       },
       "markerpatch": {
         "name": "Spelfixar och portningar",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (standard): slå på och av overlayen i spelet. Ändra det under Inställningar > Allmänt.",
         "Ctrl+Alt+Shift+piltangenterna flyttar overlayen; Ctrl+Alt+Shift+1-5 snäpper den till en förinställd position; Ctrl+Alt+Shift+C slår på och av klick-igenom.",
+        "Ctrl+Alt+Shift+F ger overlayen tangentbordet, för att söka eller använda dess menyer; tryck igen för att ge tangentbordet tillbaka till spelet.",
         "I overlayen fokuserar / sökningen och Esc rensar den. I förinställningsdesignern ångrar och gör Ctrl+Z och Ctrl+Y om.",
         "Ctrl+F fokuserar sökningen i Inställningar och Esc rensar den. F5 uppdaterar biblioteket."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton-prefix",
+    "addPrefixHint": "mappen som innehåller drive_c",
+    "prefixInvalid": "Den här mappen är inte ett Wine-prefix. Välj den som innehåller drive_c och user.reg.",
+    "prefixAdded": "Prefix tillagt: {path}. Sökningen kördes igen med det.",
     "settingsLabel": "Guide vid första start",
     "settingsButton": "Öppna guiden",
     "settingsHelp": "Öppna installationsguiden för profil, mappar, källor och aviseringar igen.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Styrning av overlayen",
     "controllerHint": "Öppna: Back + Start + LB · Styr overlayen: LB + X · Flytta/rulla: LB + RB",
     "controllerOpen": "Öppna",
-    "controllerMove": "Flytta/rulla"
+    "controllerMove": "Flytta/rulla",
+    "navHint": "{navigate} Navigera · {select} Välj · {menu} Meny · {back} Tillbaka · {move} Flytta · {scroll} Rulla",
+    "actionFailed": "Den här prestationen kunde inte ändras.",
+    "continueInWindow": "Fortsätt i AW Next-fönstret."
   },
   "dialogs": {
     "find-step-folders": "Letar efter spelmappar",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Nollställ prestationer för {count} spel…",
     "remove-many-menu": "Ta bort {count} spel från AW Next",
     "selection-clear": "Rensa markeringen",
+    "selection-count": "{count} valda",
+    "selection-hide": "Dölj",
     "reset-many-confirm-title": "Vill du nollställa prestationerna i de här spelen?",
     "reset-many-confirm-message": "Alla prestationer i {count} spel blir låsta igen, så att de kan låsas upp på nytt.",
     "reset-many-detail-games": "Av vart och ett av de här spelen tas en säkerhetskopia, sedan nollställs de:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Aviseringarna fungerar",
     "gh-check-counters": "Framstegsräknare",
     "gh-check-nemirtingas": "Epic-emulator",
+    "gh-check-readiness": "Emulatorfiler",
+    "gh-simple-readiness-problem": "Emulatorfilerna behöver ses över",
+    "gh-readiness-exe-outside": "Det valda spelprogrammet ligger inte i mappen som AW Next kontrollerar ({dir}), så emulatorfilerna där är inte de som spelet läser in. Leta upp spelet igen.",
+    "gh-readiness-dll-damaged": "{file} i {dir} är tom eller inte ett Windows-bibliotek (en nedladdning eller ett antivirusprogram kan ha skadat den), så emulatorn startar aldrig.",
+    "gh-readiness-dll-bitness": "{file} i {dir} är en {found}-bitarsfil, men namnet anger {wanted} bitar, så spelet kan inte läsa in den och emulatorn startar aldrig.",
+    "gh-readiness-dll-other-arch": "Det här spelet är {bits}-bitars och läser in {wanted}, men {dir} innehåller bara {file}, {otherBits}-bitarsversionen, så emulatorn läses inte in.",
+    "gh-readiness-dll-not-beside-exe": "Det här spelet läser in {wanted} från {dir}, och den filen saknas där, så emulatorn läses inte in.",
+    "gh-readiness-account-missing": "Kontonamnet som AW Next ställer in för emulatorn saknas i dess inställningar. Komplettera emulatorinställningarna för att skriva det igen.",
     "gh-simple-counters-ok": "Räknare tillgängliga",
     "gh-simple-counters-missing": "Räknare inte tillgängliga än",
     "gh-simple-counters-none": "Det här spelet har inga framstegsräknare",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Den sparas som en ny förinställning, ”{name}”; ändra Namn för att kalla den något annat.",
     "preset-layer-start-hidden": "”{start}” är dolt medan du anpassar en förinställning. Välj ”{none}” för att få tillbaka det.",
     "preset-play-popup": "Den här förinställningen ritar sitt kort med egen kod, så den spelas upp i en riktig popup på skärmen.",
-    "preset-play-reduced": "Windows är inställt på att visa färre animeringar, så förhandsvisningen står still. Slå på ”Animeringseffekter” igen i Windows-inställningarna för att se dem."
+    "preset-play-reduced": "Windows är inställt på att visa färre animeringar, så förhandsvisningen står still. Slå på ”Animeringseffekter” igen i Windows-inställningarna för att se dem.",
+    "auto-backup-title": "Automatiska säkerhetskopior",
+    "auto-backup-off": "Av",
+    "auto-backup-daily": "Varje dag",
+    "auto-backup-weekly": "Varje vecka",
+    "auto-backup-interval": "Med några timmars mellanrum",
+    "auto-backup-weekday": "Dag",
+    "auto-backup-every": "Var (timme)",
+    "auto-backup-time": "Tid",
+    "auto-backup-folder": "Mapp",
+    "auto-backup-folder-none": "Ingen mapp vald",
+    "auto-backup-choose": "Välj…",
+    "auto-backup-keep": "Sparade kopior",
+    "auto-backup-postpone": "Vänta medan ett spel körs",
+    "auto-backup-now": "Säkerhetskopiera nu",
+    "auto-backup-last": "Senaste kopia: {date}",
+    "auto-backup-last-failed": "Senaste kopian misslyckades ({date}): {error}",
+    "auto-backup-never": "Ingen automatisk kopia än.",
+    "auto-backup-need-folder": "Välj en mapp först.",
+    "auto-backup-waiting-game": "Väntar på att spelet stängs.",
+    "auto-backup-next": "Nästa: {date}",
+    "auto-backup-error-folder": "Det går inte att nå mappen för säkerhetskopior.",
+    "ach-unlock-date-menu": "Ändra upplåsningsdatum…",
+    "ach-unlock-at-menu": "Markera som upplåst den…",
+    "ach-picked-unlock-at-one": "Markera 1 som upplåst den…",
+    "ach-picked-unlock-at": "Markera {count} som upplåsta den…",
+    "unlock-date-title": "Upplåsningsdatum",
+    "unlock-date-count": "{count} prestationer",
+    "datetime-date": "Datum",
+    "datetime-time": "Tid",
+    "datetime-now": "Nu",
+    "datetime-local-hint": "Din lokala tid.",
+    "datetime-invalid": "Det här är inte ett giltigt datum och klockslag.",
+    "datetime-dst-gap": "Den här tiden finns inte den dagen: klockan ställdes fram.",
+    "datetime-future": "Välj en tidpunkt som inte ligger i framtiden.",
+    "edit-last-played": "Redigera senast spelad…",
+    "edit-last-played-hint": "Den totala speltiden ändras inte.",
+    "edit-last-played-failed": "Det gick inte att spara datumet för senast spelad.",
+    "profile-stats-filter-all": "Alla plattformar",
+    "profile-stats-filter-label": "Plattform",
+    "profile-stats-psn-grades": "Intjänade PlayStation-troféer",
+    "duration-short-days": "{count} d",
+    "duration-short-hours": "{count} h",
+    "duration-short-minutes": "{count} min",
+    "duration-short-seconds": "{count} s"
   },
   "watchdog": {
     "rare": "Sällsynt {percent} %",
@@ -3621,7 +3731,24 @@
     "testDescription": "Det här är en testavisering från AW Next.",
     "playedFor": "Du spelade i {duration}",
     "trackingPlaytime": "Räknar speltid",
-    "playtime": "Speltid"
+    "playtime": "Speltid",
+    "deckyOpenApp": "Öppna AW Next",
+    "deckyShowOverlay": "Visa overlay",
+    "deckyRefresh": "Uppdatera",
+    "deckySearch": "Sök prestationer",
+    "deckyGame": "Spel",
+    "deckyCurrentGame": "Aktuellt spel",
+    "deckyAll": "Alla",
+    "deckyLocked": "Låsta",
+    "deckyUnlocked": "Upplåsta",
+    "deckyPinned": "Fästa",
+    "deckyPin": "Fäst",
+    "deckyUnpin": "Lossa",
+    "deckyPrevious": "Föregående",
+    "deckyNext": "Nästa",
+    "deckyLoading": "Läser in...",
+    "deckyEmpty": "Ingen prestation matchar.",
+    "deckyNoGame": "Inget spel körs. Välj ett ovan."
   },
   "platform": {
     "linux": {

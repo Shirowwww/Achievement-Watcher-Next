@@ -77,9 +77,10 @@
         const sFadeOut = Math.round(tFadeOut * timelineScale);
         const sMargin = Math.round(marginEnd * timelineScale);
 
+        // The slide runs with the opening (both start at sIconIn), so it takes no time of its own.
         let hold =
           TOTAL -
-          (sIconIn + sSlideL + sOpen + sClose + sSlideBk + sFadeOut + sMargin);
+          (sIconIn + sOpen + sClose + sSlideBk + sFadeOut + sMargin);
         if (hold < 0) hold = 0;
 
         const dOpen = sIconIn + 0;

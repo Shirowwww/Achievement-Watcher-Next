@@ -192,6 +192,26 @@
     return formatter ? formatter.format(shown) : null;
   }
 
+  /*
+    A compact duration ("4h 40m") whose unit marks come from the locale files ({count}h, {count} Std.),
+    because Intl's narrow style mixes forms within one language ("4h, 40 Min."). Leading zero units
+    are dropped; a zero total still shows its smallest unit.
+  */
+  const COMPACT_FALLBACK = { days: '{count}d', hours: '{count}h', minutes: '{count}m', seconds: '{count}s' };
+  function formatCompactDuration(totalSeconds, lang, { units = ['hours', 'minutes'], templates = {} } = {}) {
+    const parts = splitDuration(totalSeconds, units);
+    const known = units.filter((unit) => COMPACT_FALLBACK[unit]);
+    if (known.length === 0) return '';
+    const firstShown = known.findIndex((unit) => parts[unit] > 0);
+    const shown = firstShown === -1 ? [known[known.length - 1]] : known.slice(firstShown);
+    return shown
+      .map((unit) => {
+        const template = typeof templates[unit] === 'string' && templates[unit].includes('{count}') ? templates[unit] : COMPACT_FALLBACK[unit];
+        return template.replace('{count}', formatNumber(parts[unit] || 0, lang));
+      })
+      .join(' ');
+  }
+
   // A time unit's plural name ("days", "jours") for a field label, from the runtime's own locale
   // data, so the playtime dialog needs no translated strings of its own.
   function unitName(unit, lang) {
@@ -224,6 +244,7 @@
     formatDateTime,
     formatRelativeTime,
     formatDuration,
+    formatCompactDuration,
     unitName,
     formatList,
   };

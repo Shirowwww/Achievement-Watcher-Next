@@ -5,9 +5,27 @@ const { test } = require('node:test');
 
 const {
   isSonyRawHidSnapshot,
+  matchesRawHidDevice,
   mergeSonyRawHidStandardState,
+  withoutBindingButtons,
   XINPUT_BUTTONS,
 } = require('../../watchdog/console/controller/controller-input-manager.js');
+
+test('a raw Sony report only stands in for the controller it came from', () => {
+  const ds4 = { vid: 0x054c, pid: 0x09cc };
+  assert.equal(matchesRawHidDevice(ds4, { vendorId: 0x054c, productId: 0x09cc }), true);
+  assert.equal(matchesRawHidDevice(ds4, { vendorId: 0x045e, productId: 0x0b12 }), false, 'an Xbox pad keeps its own buttons');
+  assert.equal(matchesRawHidDevice(ds4, null), true, 'no device info: keep the fallback');
+  assert.equal(matchesRawHidDevice({ vid: 0x054c }, { vendorId: 0x054c, productId: 0x0ce6 }), true, 'a missing id is not a mismatch');
+  assert.equal(matchesRawHidDevice(null, { vendorId: 0x054c }), false);
+});
+
+test('buttons held as part of the Control Mode chord never act inside the mode', () => {
+  const held = XINPUT_BUTTONS.LEFT_SHOULDER | XINPUT_BUTTONS.Y | XINPUT_BUTTONS.DPAD_UP | XINPUT_BUTTONS.A;
+  assert.equal(withoutBindingButtons(held, ['LEFT_SHOULDER', 'Y']), XINPUT_BUTTONS.DPAD_UP | XINPUT_BUTTONS.A);
+  assert.equal(withoutBindingButtons(held, ['GUIDE', 'DPAD_UP']), held & ~XINPUT_BUTTONS.DPAD_UP);
+  assert.equal(withoutBindingButtons(held, []), held);
+});
 
 test('isSonyRawHidSnapshot identifies a DualShock/DualSense by profile id or Sony vendor id', () => {
   assert.equal(isSonyRawHidSnapshot({ profileId: 'sony-ds4' }), true);
@@ -21,7 +39,7 @@ test('isSonyRawHidSnapshot identifies a DualShock/DualSense by profile id or Son
   assert.equal(isSonyRawHidSnapshot(undefined), false);
 });
 
-test('mergeSonyRawHidStandardState ORs buttons/systemButtons and keeps the larger packet number', () => {
+test('mergeSonyRawHidStandardState takes buttons from the full Sony report, ORs systemButtons, keeps the larger packet', () => {
   const base = {
     packetNumber: 5,
     buttons: XINPUT_BUTTONS.A,
@@ -48,7 +66,8 @@ test('mergeSonyRawHidStandardState ORs buttons/systemButtons and keeps the large
   };
   const merged = mergeSonyRawHidStandardState(base, rawHid, { profileId: 'sony-ds4' });
   assert.equal(merged.packetNumber, 9);
-  assert.equal(merged.buttons, (XINPUT_BUTTONS.A | XINPUT_BUTTONS.B) >>> 0);
+  // A released on the raw report but still held on the slower transport must not come back.
+  assert.equal(merged.buttons, XINPUT_BUTTONS.B);
   assert.equal(merged.systemButtons, 0x1);
   assert.equal(merged.deviceKey, 'xinput:0', 'base device key wins when present');
 });

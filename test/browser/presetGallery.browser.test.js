@@ -146,3 +146,58 @@ test('warm asks for every picture at once, and a stand-in gives way to the own p
     await closeBrowser(browser, userDataDir);
   }
 });
+
+test('the gallery sorts presets into tabs and keeps the starred ones as favorites', { concurrency: 1, timeout: 120000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser();
+  if (!browser) {
+    t.skip(skipReason(failures));
+    return;
+  }
+  const harness = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gallery-')), 'harness.html');
+  fs.writeFileSync(harness, buildHarness());
+  try {
+    const page = await browser.newPage();
+    await page.goto('file://' + harness.replace(/\\/g, '/'));
+    await page.evaluate(() => localStorage.removeItem('aw.presetFavorites'));
+    const shown = () =>
+      page.evaluate(() => ({
+        tiles: [...document.querySelectorAll('.pg-tile')].filter((tile) => !tile.closest('[hidden]')).map((tile) => tile.dataset.name),
+        choices: [...document.querySelectorAll('.pg-choice')].filter((c) => !c.closest('[hidden]')).length,
+        empty: [...document.querySelectorAll('.pg-empty')].filter((p) => !p.hidden).map((p) => p.textContent),
+        count: document.querySelector('.pg-fav-count').textContent,
+      }));
+
+    await page.click('#preset');
+    const tabs = await page.$$eval('.pg-tab', (buttons) => buttons.map((b) => b.dataset.tab));
+    assert.deepStrictEqual(tabs, ['all', '0', '1', 'fav']);
+
+    await page.click('.pg-tab[data-tab="1"]');
+    assert.deepStrictEqual(await shown(), { tiles: ['AW Next'], choices: 0, empty: [], count: '0' });
+
+    await page.click('.pg-tab[data-tab="fav"]');
+    assert.deepStrictEqual(await shown(), { tiles: [], choices: 0, empty: ['noFavorites'], count: '0' });
+
+    await page.click('.pg-tab[data-tab="all"]');
+    await page.hover('.pg-tile[data-name="Mine"]');
+    await page.click('.pg-fav[data-name="Mine"]');
+    assert.strictEqual(await page.$eval('.pg-fav[data-name="Mine"]', (b) => b.getAttribute('aria-pressed')), 'true');
+    assert.strictEqual(await page.evaluate(() => window.gallery.isOpen()), true, 'a star does not pick the preset');
+    assert.deepStrictEqual(await page.evaluate(() => window.changes), []);
+
+    await page.click('.pg-tab[data-tab="fav"]');
+    assert.deepStrictEqual(await shown(), { tiles: ['Mine'], choices: 0, empty: [], count: '1' });
+
+    // Another gallery of the same window (another menu) reads the same favorites.
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      const other = module.exports.createPresetGallery({ label: (key) => key, snapshot: () => Promise.resolve(null) });
+      other.show({ groups: [{ title: 'all', names: ['Mine', 'AW Next'] }], current: 'Mine', onPick: () => {} });
+      window.other = other;
+    });
+    assert.deepStrictEqual(await page.evaluate(() => window.other.favorites()), ['Mine']);
+    await page.click('.pg-tab[data-tab="fav"]');
+    assert.deepStrictEqual(await shown(), { tiles: ['Mine'], choices: 0, empty: [], count: '1' });
+  } finally {
+    await closeBrowser(browser, userDataDir);
+  }
+});

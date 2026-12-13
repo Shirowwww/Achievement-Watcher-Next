@@ -12,6 +12,7 @@ const { ipcMain, dialog, app } = require('electron');
 const { BackupError, readManifest } = require('../util/profileArchive.js');
 const { exportProfile } = require('../util/profileBackup.js');
 const { stageRestore, discardStaged, takeRestoreResult } = require('../util/profileRestore.js');
+const { createAutoProfileBackup } = require('../util/autoProfileBackup.js');
 
 const EXTENSION = 'awbackup';
 
@@ -20,7 +21,7 @@ function failure(err) {
   return { ok: false, error: 'failed', message: err && err.message ? err.message : String(err) };
 }
 
-function register({ getWindow, t, debug, setQuitting }) {
+function register({ getWindow, t, debug, setQuitting, isGameRunning = () => false }) {
   const userDataDir = app.getPath('userData');
   let inspectedFile = '';
   let busy = false;
@@ -100,6 +101,53 @@ function register({ getWindow, t, debug, setQuitting }) {
   });
 
   ipcMain.handle('profile-backup:take-result', () => takeRestoreResult(userDataDir));
+
+  const lock = {
+    acquire: () => (busy ? false : (busy = true)),
+    release: () => {
+      busy = false;
+    },
+  };
+  registerSchedule({ getWindow, t, debug, isGameRunning, userDataDir, lock });
+}
+
+// Settings > Advanced > Profile backup > Automatic backups; the runner lives in this resident process.
+function registerSchedule({ getWindow, t, debug, isGameRunning, userDataDir, lock }) {
+  const toWindow = (channel, payload) => {
+    const win = getWindow();
+    if (win && !win.webContents.isDestroyed()) win.webContents.send(channel, payload);
+  };
+  const runner = createAutoProfileBackup({
+    userDataDir,
+    exportProfile,
+    isGameRunning,
+    lock,
+    appVersion: app.getVersion(),
+    home: app.getPath('home'),
+    log: (line) => debug.log(line),
+    onProgress: (payload) => toWindow('profile-backup:schedule-progress', { percent: payload.percent }),
+    onChange: () => toWindow('profile-backup:schedule-status', runner.status()),
+  });
+
+  ipcMain.handle('profile-backup:schedule-get', () => runner.status());
+  ipcMain.handle('profile-backup:schedule-set', (event, patch) => {
+    try {
+      return runner.setConfig(patch);
+    } catch (err) {
+      debug.log(`[auto-backup] schedule not saved => ${err && err.message ? err.message : err}`);
+      return failure(err);
+    }
+  });
+  ipcMain.handle('profile-backup:schedule-pick-folder', async () => {
+    const picked = await dialog.showOpenDialog(getWindow(), {
+      title: t('auto-backup-folder', 'Folder', 'Dossier'),
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (picked.canceled || !picked.filePaths.length) return { ok: false, canceled: true };
+    return runner.setConfig({ folder: picked.filePaths[0] });
+  });
+  ipcMain.handle('profile-backup:schedule-run-now', () => runner.runNow());
+  runner.start();
 }
 
 module.exports = { register };

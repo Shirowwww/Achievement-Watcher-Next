@@ -150,3 +150,37 @@ test('a corrupt manual-unlock file is kept aside, not overwritten by the next ma
   assert.equal(kept.length, 1);
   assert.match(fs.readFileSync(path.join(path.dirname(file), kept[0]), 'utf8'), /ach_a/);
 });
+
+test('a chosen date dates a new manual unlock and re-dates an existing one', () => {
+  const game = makeGame([{ name: 'ach_a', Achieved: false }]);
+  let { map } = manualUnlock.update({}, '123', 'steamEmu', 'ach_a', 'mark-unlocked', 1700000000);
+  manualUnlock.applyToGame(game, map, '123', 'steamEmu');
+  assert.equal(game.achievement.list[0].UnlockTime, 1700000000);
+
+  const redated = manualUnlock.update(map, '123', 'steamEmu', 'ach_a', 'mark-unlocked', 1600000000);
+  assert.equal(redated.changed, true);
+  manualUnlock.applyToGame(game, redated.map, '123', 'steamEmu');
+  assert.equal(game.achievement.list[0].UnlockTime, 1600000000, 'the game object already rendered shows the new date');
+
+  // Without a chosen date an existing manual unlock keeps its date.
+  const again = manualUnlock.update(redated.map, '123', 'steamEmu', 'ach_a', 'mark-unlocked');
+  assert.equal(again.changed, false);
+  assert.equal(again.map['123::steamEmu'].ach_a.earned_time, 1600000000);
+});
+
+test('a manual date never overrides the date the real save recorded', () => {
+  const game = makeGame([{ name: 'ach_a', Achieved: true, UnlockTime: 1500000000 }]);
+  const { map } = manualUnlock.update({}, '123', 'steamEmu', 'ach_a', 'mark-unlocked', 1700000000);
+  manualUnlock.applyToGame(game, map, '123', 'steamEmu');
+  assert.equal(game.achievement.list[0].UnlockTime, 1500000000);
+});
+
+test('invalid unlock dates are refused and change nothing', () => {
+  const future = Math.floor(Date.now() / 1000) + 3600;
+  for (const at of [future, 0, -5, 1.5, NaN, '1700000000']) {
+    const result = manualUnlock.update({}, '123', 'steamEmu', 'ach_a', 'mark-unlocked', at);
+    assert.equal(result.changed, false, `refused ${String(at)}`);
+    assert.deepEqual(result.map, {});
+  }
+  assert.equal(manualUnlock.validUnlockTime(Math.floor(Date.now() / 1000)), true);
+});

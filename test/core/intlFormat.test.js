@@ -124,3 +124,25 @@ test('the overlay reuses the same tables instead of keeping its own', () => {
   const overlayAt = overlayHtml.indexOf('../util/overlayUi.js');
   assert.ok(intlAt > 0 && intlAt < overlayAt, 'intlFormat.js must be loaded before overlayUi.js');
 });
+
+test('compact durations use the locale templates and drop leading zero units', () => {
+  const de = { hours: '{count} Std.', minutes: '{count} Min.', seconds: '{count} Sek.' };
+  assert.equal(intlFormat.formatCompactDuration(4 * 3600 + 40 * 60, 'german', { templates: de }), '4 Std. 40 Min.');
+  assert.equal(intlFormat.formatCompactDuration(40 * 60, 'english'), '40m');
+  assert.equal(intlFormat.formatCompactDuration(1234 * 3600, 'english', { units: ['hours'] }), '1,234h', 'numbers are grouped the locale way');
+  assert.equal(intlFormat.formatCompactDuration(3661, 'english', { units: ['hours', 'minutes', 'seconds'] }), '1h 1m 1s');
+  assert.equal(intlFormat.formatCompactDuration(0, 'english'), '0m', 'zero still reads as a duration');
+  assert.equal(intlFormat.formatCompactDuration(-50, 'english'), '0m');
+  assert.equal(intlFormat.formatCompactDuration(90061, 'english', { units: ['days', 'hours', 'minutes'] }), '1d 1h 1m');
+  assert.equal(intlFormat.formatCompactDuration(600, 'english', { templates: { minutes: 'broken' } }), '10m', 'a template without {count} is not trusted');
+  assert.equal(intlFormat.formatCompactDuration(600, 'english', { units: ['weeks'] }), '');
+});
+
+test('every locale writes the four compact duration units with their count', () => {
+  for (const file of fs.readdirSync(langDir).filter((name) => name.endsWith('.json'))) {
+    const dialogs = JSON.parse(fs.readFileSync(path.join(langDir, file), 'utf8')).dialogs;
+    for (const unit of ['days', 'hours', 'minutes', 'seconds']) {
+      assert.ok(String(dialogs[`duration-short-${unit}`] || '').includes('{count}'), `${file} duration-short-${unit}`);
+    }
+  }
+});

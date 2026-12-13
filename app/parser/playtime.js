@@ -71,6 +71,25 @@ module.exports.setTotal = async (appID, seconds) => {
   await writeCounters(appID, total, +last || 0);
 };
 
+/*
+  A last played date typed by the user (unix seconds); the total is left alone. Refused when it is
+  not a whole positive number, is ahead of this clock (a minute of slack) or does not fit a DWORD.
+*/
+const LAST_PLAYED_SLACK_SECONDS = 60;
+function validLastPlayed(seconds, nowSeconds = Math.floor(Date.now() / 1000)) {
+  return Number.isSafeInteger(seconds) && seconds > 0 && seconds <= Math.min(nowSeconds + LAST_PLAYED_SLACK_SECONDS, 0xffffffff);
+}
+module.exports.validLastPlayed = validLastPlayed;
+
+module.exports.setLastPlayed = async (appID, seconds) => {
+  if (!validLastPlayed(seconds)) throw new RangeError(`invalid last played date: ${seconds}`);
+  if (!useRegistry()) {
+    playtimeFile.setLast(playtimeFile.playtimeFile(userDataDir()), appID, seconds);
+    return;
+  }
+  await writeRegistryDword('HKCU', `${PLAYTIME_KEY}${appID}`, 'last', seconds);
+};
+
 // Neither Steam nor the local counter is authoritative (Steam sees other machines, AW sees
 // non-Steam play), so each field keeps its larger value; null means nothing to write.
 function mergeSteamPlaytime(local, steam) {

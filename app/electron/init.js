@@ -19,11 +19,15 @@ bootMark('electron');
 // session hands this start over to a copy running through XWayland.
 const linuxSession = require('../util/linuxSession.js');
 const startedWithoutDisplay = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
+// Linux only: <userData>/startup-session.log says how this start went, before any logger exists.
+const startupJournal = linuxSession.createStartupJournal();
+if (process.platform === 'linux') startupJournal('platform:session:start', linuxSession.sessionFacts());
 if (!linuxSession.adoptSteamDisplay()) {
+  startupJournal('platform:session:no-display', {});
   console.error('[display] no display to run on and no Steam client to take one from');
   process.exit(1);
 }
-if (linuxSession.restartThroughXWayland()) process.exit(0);
+if (linuxSession.restartThroughXWayland({ report: startupJournal })) process.exit(0);
 
 const path = require('path');
 // Before anything is started: every child, and what it starts in turn, inherits this folder.
@@ -43,7 +47,10 @@ const { isAppFileUrl } = require('../util/externalLink.js');
 const { createNetworkCircuit, isSteamTransportFailure } = require('../util/networkCircuit.js');
 const { createRequestGate, isThrottleStatus } = require('../util/httpThrottle.js');
 const sgdbAssetCache = require('../util/sgdbAssetCache.js');
-const { toAccelerator } = require('../util/hotkeyAccelerator.js');
+const { toAccelerator, acceleratorAliases } = require('../util/hotkeyAccelerator.js');
+const { createOverlayResizer } = require('./overlayResize.js');
+const linuxOverlay = require('../util/linuxOverlayWindow.js');
+const { createOverlayAchievementActions } = require('./overlayAchievementActions.js');
 app.setName('Achievement Watcher');
 // Keep 3.x data separate from the legacy folder; --user-data-dir still overrides it for tests.
 const cliUserDataDir = (() => {
@@ -2841,6 +2848,8 @@ require('./profileBackupIpc.js').register({
   setQuitting: () => {
     app.isQuiting = true;
   },
+  // A scheduled backup due while a game runs waits for it to close (Settings can turn this off).
+  isGameRunning: () => isGameRunning(),
 });
 
 // Manual update checks reuse the automatic prompt and notification flow.
@@ -3033,6 +3042,7 @@ function handleMonitorMessage(msg) {
     else if (msg && msg.desktopNotification) desktopNotifier().show(msg.desktopNotification);
     else if (msg && msg.windowsToast) showMonitorToast(msg.windowsToast);
     else if (msg && msg.playSound) toastSoundPlayer().play(msg.playSound);
+    else if (msg && msg.deckyCommand) handleDeckyCommand(msg.deckyCommand);
     else if (msg && (msg.souvenirCapture || msg.clipRecorder) && process.platform === 'linux') linuxSouvenirs().handle(msg);
   } catch (err) {
     debug.log(`[monitor] message handling failed: ${err.message || err}`);
@@ -3061,6 +3071,16 @@ function linuxSouvenirs() {
 
 // Settings > Souvenirs on Linux: is gpu-screen-recorder there, and what did software clips cost.
 ipcMain.handle('souvenir:linux-status', () => (process.platform === 'linux' ? linuxSouvenirs().status() : null));
+
+let cachedWindowDiagnostics = null;
+// Linux: where the compositor really put a window, beside where AW asked (util/linuxWindowDiagnostics.js).
+function linuxWindowDiagnostics() {
+  if (!cachedWindowDiagnostics) {
+    const facts = linuxSession.sessionFacts();
+    cachedWindowDiagnostics = require('../util/linuxWindowDiagnostics.js').createWindowDiagnostics({ log: (message) => debug.log(message), session: () => facts });
+  }
+  return cachedWindowDiagnostics;
+}
 
 let cachedDesktopNotifier = null;
 function desktopNotifier() {
@@ -3480,6 +3500,21 @@ function anyGameRunning() {
   return isGameRunning();
 }
 ipcMain.handle('game-activity:running', () => anyGameRunning());
+
+// "Last played" edited in the library: a running session of that game must not stamp now over it.
+ipcMain.handle('watchdog-pin-last-played', (event, request) => {
+  const appid = request && request.appid;
+  const at = Number(request && request.at);
+  if (!appid || !Number.isSafeInteger(at) || at <= 0) return false;
+  if (!monitorProc || monitorProc.exitCode !== null || monitorProc.killed || !monitorProc.connected) return false;
+  try {
+    monitorProc.send({ pinLastPlayed: { appid: String(appid), at } });
+    return true;
+  } catch (err) {
+    debug.log(`[monitor] last played pin request failed: ${err.message}`);
+    return false;
+  }
+});
 
 ipcMain.handle('watchdog-reload-playtime-index', () => {
   if (!monitorProc || monitorProc.exitCode !== null || monitorProc.killed || !monitorProc.connected) return false;
@@ -5729,6 +5764,8 @@ function savedInGameOverlayBounds() {
 }
 let overlayClickThrough = false;
 let overlayAppid = null;
+// The game the overlay shows, as sent to it: its menu's changes are checked against this one.
+let overlayGame = null;
 function persistInGameBounds() {
   if (overlayWindow && !overlayWindow.isDestroyed()) writeOverlayBounds({ inGame: overlayWindow.getBounds() });
 }
@@ -5758,6 +5795,32 @@ function toggleOverlayClickThrough() {
   if (!overlayVisible || !overlayWindow || overlayWindow.isDestroyed()) return;
   overlayClickThrough = !overlayClickThrough;
   overlayWindow.setIgnoreMouseEvents(overlayClickThrough, { forward: true });
+  // Linux: a click-through overlay must never hold the game's focus; interactive again, it may.
+  if (process.platform === 'linux') {
+    if (overlayClickThrough) linuxOverlay.keepFromFocus(overlayWindow);
+    else overlayWindow.setFocusable(true);
+  }
+}
+
+// Linux (KDE under X11): puts the overlay back where AW asked after KWin re-places it on map.
+let overlayPlacement = null;
+function overlayPlacementKeeper() {
+  if (!overlayPlacement) overlayPlacement = linuxOverlay.createPlacementKeeper({ log: (line) => debug.log(line) });
+  return overlayPlacement;
+}
+function reconcileOverlayPlacement(bounds, reason) {
+  if (process.platform === 'linux' && overlayWindow && !overlayWindow.isDestroyed()) overlayPlacementKeeper().reconcile(overlayWindow, bounds, reason);
+}
+// The keyboard shortcut gives the overlay the keys (to search or use its menus), then hands them back.
+function toggleOverlayKeyboard() {
+  if (!overlayVisible || !overlayWindow || overlayWindow.isDestroyed()) return;
+  if (overlayWindow.isFocused()) {
+    overlayWindow.blur();
+    overlayWindow.webContents.send('overlay-keyboard', { focused: false });
+    return;
+  }
+  overlayWindow.focus();
+  overlayWindow.webContents.send('overlay-keyboard', { focused: true });
 }
 
 // Controller-driven overlay control: the Watchdog forwards { overlayControl: { action, payload } }
@@ -5818,6 +5881,14 @@ function handleOverlayControl(action, payload = {}) {
       return;
     case 'control-mode':
       setOverlayControlMode(payload.active === true);
+      if (overlayVisible) overlayWindow.webContents.send('overlay-control-mode', { active: payload.active === true });
+      return;
+    // Held control mode: the d-pad walks the list and menus, A, X and B act on what it reached.
+    case 'navigate':
+    case 'activate':
+    case 'context':
+    case 'back':
+      if (overlayVisible) overlayWindow.webContents.send('overlay-controller-navigation', { action, direction: payload.direction });
       return;
     case 'ui-mode-toggle':
       if (overlayVisible) {
@@ -5831,7 +5902,20 @@ function handleOverlayControl(action, payload = {}) {
       return;
   }
 }
-const OVERLAY_SHORTCUT_KEYS = ['Up', 'Down', 'Left', 'Right', '1', '2', '3', '4', '5', 'C'];
+const OVERLAY_SHORTCUT_KEYS = ['Up', 'Down', 'Left', 'Right', '1', '2', '3', '4', '5'];
+// The two shortcuts Settings lets the user choose, registered while the overlay is open.
+let overlayChosenAccelerators = [];
+function chosenOverlayAccelerators(value, fallback) {
+  for (const candidate of [value, fallback]) {
+    try {
+      const accelerator = toAccelerator(candidate, { vkForChar: keyboardVkForChar() });
+      return [accelerator, ...acceleratorAliases(accelerator)];
+    } catch (err) {
+      debug.log(`[overlay-shortcut] ${err.message || err}`);
+    }
+  }
+  return [];
+}
 function registerOverlayShortcuts() {
   const reg = (accel, fn) => {
     try {
@@ -5840,6 +5924,19 @@ function registerOverlayShortcuts() {
       debug.log('[overlay-shortcut] register failed ' + accel + ': ' + (e.message || e));
     }
   };
+  const overlayOptions = (configJS && configJS.overlay) || {};
+  const settingsDefaults = require('../settings.js');
+  overlayChosenAccelerators = [];
+  for (const [value, fallback, action] of [
+    [overlayOptions.interactHotkey, settingsDefaults.DEFAULT_INTERACT_HOTKEY, toggleOverlayClickThrough],
+    [overlayOptions.keyboardHotkey, settingsDefaults.DEFAULT_KEYBOARD_HOTKEY, toggleOverlayKeyboard],
+  ]) {
+    for (const accelerator of chosenOverlayAccelerators(value, fallback)) {
+      if (overlayChosenAccelerators.includes(accelerator)) continue;
+      overlayChosenAccelerators.push(accelerator);
+      reg(accelerator, action);
+    }
+  }
   reg('CommandOrControl+Alt+Shift+Up', () => nudgeOverlay(0, -20));
   reg('CommandOrControl+Alt+Shift+Down', () => nudgeOverlay(0, 20));
   reg('CommandOrControl+Alt+Shift+Left', () => nudgeOverlay(-20, 0));
@@ -5849,14 +5946,14 @@ function registerOverlayShortcuts() {
   reg('CommandOrControl+Alt+Shift+3', () => snapOverlay(3));
   reg('CommandOrControl+Alt+Shift+4', () => snapOverlay(4));
   reg('CommandOrControl+Alt+Shift+5', () => snapOverlay(5));
-  reg('CommandOrControl+Alt+Shift+C', () => toggleOverlayClickThrough());
 }
 function unregisterOverlayShortcuts() {
-  for (const k of OVERLAY_SHORTCUT_KEYS) {
+  for (const accelerator of [...OVERLAY_SHORTCUT_KEYS.map((k) => 'CommandOrControl+Alt+Shift+' + k), ...overlayChosenAccelerators]) {
     try {
-      globalShortcut.unregister('CommandOrControl+Alt+Shift+' + k);
+      globalShortcut.unregister(accelerator);
     } catch {}
   }
+  overlayChosenAccelerators = [];
 }
 
 // Held here, not the Watchdog: Electron registers global shortcuts for free (the Watchdog would
@@ -5883,13 +5980,14 @@ function registerOverlayHotkey(value) {
   }
   if (accelerator === overlayHotkeyAccelerator && globalShortcut.isRegistered(accelerator)) return;
   unregisterOverlayHotkey();
+  const onPress = () => {
+    const now = Date.now();
+    if (now - overlayHotkeyPressedAt < OVERLAY_HOTKEY_REPEAT_MS) return;
+    overlayHotkeyPressedAt = now;
+    notifyMonitorOverlayHotkey();
+  };
   try {
-    const ok = globalShortcut.register(accelerator, () => {
-      const now = Date.now();
-      if (now - overlayHotkeyPressedAt < OVERLAY_HOTKEY_REPEAT_MS) return;
-      overlayHotkeyPressedAt = now;
-      notifyMonitorOverlayHotkey();
-    });
+    const ok = globalShortcut.register(accelerator, onPress);
     if (!ok) {
       debug.log(`[hotkey] ${accelerator} is already registered by another application`);
       return;
@@ -5898,15 +5996,28 @@ function registerOverlayHotkey(value) {
     debug.log(`[hotkey] Registered ${accelerator}`);
   } catch (err) {
     debug.log(`[hotkey] could not register ${accelerator}: ${err.message || err}`);
+    return;
+  }
+  for (const alias of acceleratorAliases(accelerator)) {
+    try {
+      if (globalShortcut.register(alias, onPress)) overlayHotkeyAliases.push(alias);
+    } catch (err) {
+      debug.log(`[hotkey] could not register ${alias}: ${err.message || err}`);
+    }
   }
 }
 
+// The NumLock-off twins of a numpad hotkey (util/hotkeyAccelerator.js acceleratorAliases).
+let overlayHotkeyAliases = [];
 function unregisterOverlayHotkey() {
   if (!overlayHotkeyAccelerator) return;
-  try {
-    globalShortcut.unregister(overlayHotkeyAccelerator);
-  } catch {}
+  for (const accelerator of [overlayHotkeyAccelerator, ...overlayHotkeyAliases]) {
+    try {
+      globalShortcut.unregister(accelerator);
+    } catch {}
+  }
   overlayHotkeyAccelerator = null;
+  overlayHotkeyAliases = [];
 }
 
 // When the overlay hotkey is pressed with no game running, the Watchdog sends
@@ -6063,6 +6174,9 @@ async function createOverlayWindow(info) {
     attachOverlayLocalIcons(info.game);
     if (info.game) info.game.steps = achievementStepsStore().stepsForGame(info.game.appid);
     if (info.game) info.game.pins = achievementPinsStore().pinsForGame(String(info.game.appid));
+    // Manual unlocks show here as in the main window, and the overlay's menu changes them on this copy.
+    if (info.game) manualUnlockStore().loadAndApplyToGame(info.game, info.game.appid, info.game.source);
+    overlayGame = info.game || null;
 
     // On X11 a window created unfocusable is override-redirect: the window manager cannot put a
     // focused full-screen game above it, so it shows over the game without taking the focus. The
@@ -6080,7 +6194,10 @@ async function createOverlayWindow(info) {
       overlayAppid = String(info.appid);
       overlayClickThrough = false;
       const savedInGame = savedInGameOverlayBounds();
-      if (savedInGame) overlayWindow.setBounds(savedInGame);
+      if (savedInGame) {
+        overlayWindow.setBounds(savedInGame);
+        reconcileOverlayPlacement(savedInGame, 'saved bounds');
+      }
       showOverlayAfterLoad(info);
       return;
     }
@@ -6134,6 +6251,12 @@ async function createOverlayWindow(info) {
       });
     }
 
+    if (process.platform === 'linux') {
+      const requested = overlayWindow.getBounds();
+      overlayPlacementKeeper().attach(overlayWindow, requested);
+      linuxWindowDiagnostics().track(overlayWindow, { kind: 'overlay', requested, interactive: () => !overlayClickThrough });
+    }
+
     overlayWindow.webContents.userAgent = manifest.config['user-agent'];
     overlayWindow.managed = managedOverlay;
     gamescope().showAboveGame(overlayWindow);
@@ -6147,7 +6270,10 @@ async function createOverlayWindow(info) {
 
     // Restore the user's last overlay position/size (from drag, nudge or snap), if any.
     const savedInGame = savedInGameOverlayBounds();
-    if (savedInGame) overlayWindow.setBounds(savedInGame);
+    if (savedInGame) {
+      overlayWindow.setBounds(savedInGame);
+      reconcileOverlayPlacement(savedInGame, 'saved bounds');
+    }
     overlayClickThrough = false; // each open starts interactive (drag/scroll), not click-through
 
     // Load the bundled overlay (same policy as the main window): a userData copy can be stale and
@@ -6898,6 +7024,7 @@ function createNotificationWindow(data = {}) {
     }
     notif.webContents.send('show-notification', notificationPagePayload(data));
     notif.showInactive();
+    if (process.platform === 'linux') linuxWindowDiagnostics().track(notif, { kind: 'notification popup', requested: lockedCustomBounds || { x, y, width: w, height: h }, display: { workArea } });
     notificationArtwork.applyLateIcon(notif, data.iconPath, data.lateIcon).then((count) => {
       if (count) debug.log(`[overlay-notif] the achievement icon arrived after the popup: ${count} picture(s) replaced`);
     });
@@ -7119,7 +7246,10 @@ function processNotificationQueue() {
       require('./notificationPaint.js').watchPaint({
         win,
         ipcMain,
-        report: (reason) => reportNotificationOutcome(data.notifyId, 'painted', true, reason),
+        report: (reason, ok) => {
+          if (!ok) debug.log(`[overlay-notif] popup never painted its text (${reason}): no souvenir of it`);
+          reportNotificationOutcome(data.notifyId, 'painted', ok, reason);
+        },
       });
     }
   }
@@ -7254,6 +7384,95 @@ ipcMain.handle('achievement-pin-set', (event, { appid, name, pinned } = {}) => {
   if (result.changed && MainWin && !MainWin.isDestroyed()) MainWin.webContents.send('achievement-pins-changed', appid);
   return { changed: result.changed, pins: result.pins };
 });
+
+function manualUnlockStore() {
+  const store = require(path.join(__dirname, '../parser/manualUnlock.js'));
+  store.setUserDataPath(userData);
+  return store;
+}
+
+const senderIsOverlay = (event) => Boolean(overlayWindow) && !overlayWindow.isDestroyed() && event.sender === overlayWindow.webContents;
+
+// The overlay's menu: manual unlocks with a date, their removal, and a re-lock handed to the window.
+const overlayAchievementActions = createOverlayAchievementActions({
+  manualUnlock: manualUnlockStore(),
+  getGame: () => overlayGame,
+  isGameRunning: () => anyGameRunning(),
+  notifyMainWindow: (appid) => {
+    if (MainWin && !MainWin.isDestroyed()) MainWin.webContents.send('overlay-manual-unlock-changed', appid);
+  },
+  forwardRelock: (appid, names) => {
+    if (!MainWin || MainWin.isDestroyed()) {
+      openMainWindowForNotification({ appid });
+      return false;
+    }
+    createMainWindow();
+    MainWin.webContents.send('overlay-relock-request', { appid, names });
+    return true;
+  },
+  log: (line) => debug.log(line),
+});
+
+ipcMain.handle('overlay-manual-unlock', (event, request) => {
+  if (!senderIsOverlay(event) || !request || typeof request !== 'object') return { changed: false };
+  try {
+    return overlayAchievementActions.setManualState(request);
+  } catch (err) {
+    debug.log(`[overlay] manual unlock failed: ${err && err.message ? err.message : err}`);
+    return { changed: false, failed: true };
+  }
+});
+
+ipcMain.handle('overlay-relock', (event, request) => {
+  if (!senderIsOverlay(event) || !request || typeof request !== 'object') return { refusal: 'invalid' };
+  return overlayAchievementActions.relock(request);
+});
+
+// Edge and corner resizing of the frameless overlay (electron/overlayResize.js).
+const overlayResizer = createOverlayResizer({
+  getWindow: () => overlayWindow,
+  // Read on use: the screen module only works once the app is ready.
+  screen: {
+    getCursorScreenPoint: () => require('electron').screen.getCursorScreenPoint(),
+    getDisplayMatching: (bounds) => require('electron').screen.getDisplayMatching(bounds),
+  },
+  tracker:
+    process.platform === 'win32'
+      ? require('../util/overlayResizePointer.js').createTracker({
+          getWindow: () => overlayWindow,
+          getCursor: () => require('electron').screen.getCursorScreenPoint(),
+          load: () => require('../util/overlayResizePointer.js').buttonReader(path.join(watchdogDir(), 'node_modules', 'koffi')),
+          onMove: (token) => overlayResizer.move(token),
+          onEnd: (token) => overlayResizer.end(token),
+          log: (line) => debug.log(line),
+        })
+      : null,
+  onEnd: (token) => {
+    persistInGameBounds();
+    if (overlayWindow && !overlayWindow.isDestroyed()) reconcileOverlayPlacement(overlayWindow.getBounds(), 'resize');
+    if (overlayWindow && !overlayWindow.isDestroyed()) overlayWindow.webContents.send('overlay-resize-ended', { token });
+  },
+});
+
+ipcMain.handle('overlay-resize-start', (event, direction, scale) => (senderIsOverlay(event) && typeof direction === 'string' ? overlayResizer.begin(direction, scale) : null));
+ipcMain.on('overlay-resize-move', (event, token) => {
+  if (senderIsOverlay(event)) overlayResizer.move(token);
+});
+ipcMain.on('overlay-resize-end', (event, token) => {
+  if (senderIsOverlay(event)) overlayResizer.end(token);
+});
+
+// The Decky plugin, through the Watchdog's bridge: open the window (on a game), or pin from Steam.
+function handleDeckyCommand(command) {
+  const appid = typeof command.appid === 'string' && command.appid.length <= 64 ? command.appid : '';
+  if (command.action === 'open') {
+    openMainWindowForNotification(appid ? { appid, achievement: typeof command.achievement === 'string' ? command.achievement : '' } : null);
+    return;
+  }
+  if (command.action !== 'pin' || !appid || typeof command.name !== 'string' || typeof command.pinned !== 'boolean') return;
+  const result = achievementPinsStore().setPinned(appid, command.name, command.pinned);
+  if (result.changed && MainWin && !MainWin.isDestroyed()) MainWin.webContents.send('achievement-pins-changed', appid);
+}
 
 function normalizeNotificationProgress(args) {
   const max = Number(args.progressMax);
@@ -7640,7 +7859,7 @@ async function enqueueNotificationFromArgs(args) {
     customPosition: placement.customPosition,
     customAnchor: placement.anchor,
     gameDisplayAt: args.gameDisplayAt != null ? String(args.gameDisplayAt) : '',
-    volume: Number.isFinite(Number(ov.notificationVolume)) ? Number(ov.notificationVolume) : 100,
+    volume: notificationSounds.profileVolume(ov, { notificationType, rarityPercent: args.rarityPercent, platform: sourcePlatform(args.source) }),
     opacity: Number(ov.notificationOpacity) || 100,
     edgeGap: notificationPlacement.normalizeEdgeGap(ov.notificationEdgeGap),
     durationMs: durSec > 0 ? durSec * 1000 : undefined,
@@ -8212,11 +8431,18 @@ function installLinuxDesktopEntry() {
       iconSource: path.join(__dirname, '../resources/icon/icon.png'),
       args: process.defaultApp ? [app.getAppPath()] : [],
     })
-    .then((r) => debug.log(`[desktop-entry] ${r.file}${r.changed ? ' written' : ' up to date'}, ${TOAST_PROTOCOL}:// handler ${r.handler ? 'set' : `not set (${r.detail})`}`))
+    .then((r) =>
+      debug.log(
+        r.managedBy
+          ? `[desktop-entry] ${r.detail}${r.changed ? `, the old ${r.file} removed` : ''}`
+          : `[desktop-entry] ${r.file}${r.changed ? ' written' : ' up to date'}, ${TOAST_PROTOCOL}:// handler ${r.handler ? 'set' : `not set (${r.detail})`}`
+      )
+    )
     .catch((err) => debug.log(`[desktop-entry] failed: ${err.message || err}`));
   try {
     const link = require('../util/linuxCommandLink.js').refresh();
     if (link.foreign) debug.log(`[desktop-entry] ${link.file} is not a link, left alone`);
+    else if (link.removed) debug.log(`[desktop-entry] ${link.file} removed: DroidDeck starts the app`);
     else if (link.changed) debug.log(`[desktop-entry] ${link.file} now points to ${process.env.APPIMAGE}`);
   } catch (err) {
     debug.log(`[desktop-entry] command link failed: ${err.message || err}`);

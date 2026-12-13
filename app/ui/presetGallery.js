@@ -6,13 +6,37 @@
   for the designer, a few at a time and only for the tiles in view. The main process keeps them on
   disk per preset version, and Settings draws the missing ones ahead (warm), so the gallery opens
   with its pictures; forget() drops a stale one from this session. Every card can be shown in one
-  of the designer's states (a plain unlock, a rare one, 100%, progress), and filtered by name.
+  of the designer's states (a plain unlock, a rare one, 100%, progress), and filtered by name, by
+  section (a tab each) or to the presets starred as favorites.
 */
 
 const SNAPSHOTS_AT_ONCE = 3;
 // Tiles this far below the fold are asked for before they scroll in.
 const AHEAD_PX = 240;
 const DEFAULT_STATE = 'normal';
+// Favorites are names, kept in the window's storage: every menu of the main window and Settings reads the same list.
+const FAVORITES_KEY = 'aw.presetFavorites';
+const MAX_FAVORITES = 500;
+
+function storedFavorites() {
+  return {
+    read() {
+      try {
+        const list = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+        return Array.isArray(list) ? list.filter((name) => typeof name === 'string' && name).slice(0, MAX_FAVORITES) : [];
+      } catch {
+        return [];
+      }
+    },
+    write(list) {
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(list.slice(0, MAX_FAVORITES)));
+      } catch {
+        /* the star still holds for this session */
+      }
+    },
+  };
+}
 
 const { el } = require('./domEl.js');
 
@@ -34,14 +58,17 @@ const folded = (text) =>
  * @param {(key: string) => string} options.label  a word of the gallery's, by its key
  * @param {(name: string, state: string) => Promise<{image: string}|null>} options.snapshot  a picture of that preset
  * @param {() => Array<{key: string, label: string}>} [options.states]  the states a card can be shown in
+ * @param {{read: () => string[], write: (names: string[]) => void}} [options.favorites]  where the stars are kept
  */
-function createPresetGallery({ label, snapshot, states = () => [] }) {
+function createPresetGallery({ label, snapshot, states = () => [], favorites = storedFavorites() }) {
   const pictures = new Map();
   // The pictures already arrived, drawn straight away rather than queued behind the others.
   const ready = new Map();
   let open = null;
-  // The state chosen last, kept for the next opening.
+  // The state and the tab chosen last, kept for the next opening.
   let shownState = DEFAULT_STATE;
+  let shownTab = 'all';
+  let starred = new Set(favorites.read());
   const keyOf = (name, state) => `${state}\n${name}`;
 
   /*
@@ -135,6 +162,40 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
     }
   }
 
+  function setStar(star, on) {
+    star.classList.toggle('is-on', on);
+    star.setAttribute('aria-pressed', String(on));
+    const glyph = el('i', on ? 'fas fa-star' : 'far fa-star');
+    glyph.setAttribute('aria-hidden', 'true');
+    star.replaceChildren(glyph);
+  }
+
+  // Puts the card in a cell with a star over its picture: a button beside the card's, never inside it.
+  function cellFor(tile, session) {
+    const cell = el('div', 'pg-cell');
+    tile.replaceWith(cell);
+    cell.append(tile);
+    if (tile.disabled) return cell;
+    const name = tile.dataset.name;
+    const star = el('button', 'pg-fav');
+    star.type = 'button';
+    star.dataset.name = name;
+    star.title = label('favorite');
+    star.setAttribute('aria-label', `${label('favorite')}: ${name}`);
+    setStar(star, starred.has(name));
+    star.addEventListener('click', () => {
+      starred = new Set(favorites.read());
+      if (starred.has(name)) starred.delete(name);
+      else starred.add(name);
+      favorites.write([...starred]);
+      setStar(star, starred.has(name));
+      if (session.tab === 'fav') applyFilter(session, session.query);
+      paintTabs(session);
+    });
+    cell.append(star);
+    return cell;
+  }
+
   function tileFor(name, current, pick, disabled) {
     const tile = el('button', name === current ? 'pg-tile is-on' : 'pg-tile');
     tile.type = 'button';
@@ -170,26 +231,75 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
       return;
     }
     if (event.key !== 'Tab') return;
-    const stops = [...open.backdrop.querySelectorAll('button:not(:disabled), input')].filter((node) => node.offsetParent !== null);
+    const stops = [...open.backdrop.querySelectorAll('button:not(:disabled), input')].filter((node) => node.offsetParent !== null && !node.closest('[hidden]'));
     const at = stops.indexOf(document.activeElement);
     const next = event.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : (at + 1) % stops.length;
     event.preventDefault();
     stops[next].focus();
   }
 
-  // Hides the cards whose name does not match, then any section left empty.
-  function applyFilter(session, query) {
+  // Hides the cards outside the tab or whose name does not match, then any section left empty.
+  function applyFilter(session, query = '') {
+    session.query = query;
     const wanted = folded(query).trim();
+    const tab = session.tab;
     let shown = 0;
     for (const tile of session.tiles) {
-      const match = !wanted || folded(tile.dataset.name).includes(wanted);
+      const inTab = tab === 'all' || (tab === 'fav' ? !tile.disabled && starred.has(tile.dataset.name) : tile.dataset.group === tab);
+      const match = inTab && (!wanted || folded(tile.dataset.name).includes(wanted));
       tile.hidden = !match;
+      tile.parentElement.hidden = !match;
       if (match) shown += 1;
     }
     for (const section of session.body.querySelectorAll('.pg-group')) {
-      section.hidden = ![...section.querySelectorAll('.pg-tile')].some((tile) => !tile.hidden);
+      const visible = [...section.querySelectorAll('.pg-tile')].filter((tile) => !tile.hidden).length;
+      section.hidden = visible === 0;
+      const count = section.querySelector('.pg-group-title > .pg-group-count');
+      if (count) count.textContent = String(visible);
     }
+    const choices = session.body.querySelector('.pg-choices');
+    if (choices) choices.hidden = tab !== 'all';
+    session.noFavorites.hidden = tab !== 'fav' || shown > 0 || !!wanted;
     session.noMatch.hidden = shown > 0 || !wanted;
+  }
+
+  // All, one tab per section that has cards, then Favorites with its count.
+  function tabBar(session, groups) {
+    const bar = el('div', 'pg-tabs');
+    bar.setAttribute('role', 'tablist');
+    const tabs = [{ key: 'all', title: label('all') }];
+    groups.forEach((group, index) => {
+      if (group.names.length && group.title) tabs.push({ key: String(index), title: group.title });
+    });
+    tabs.push({ key: 'fav', title: label('favorites'), icon: 'fa-star' });
+    for (const tab of tabs) {
+      const button = el('button', 'pg-tab');
+      button.type = 'button';
+      button.dataset.tab = tab.key;
+      button.setAttribute('role', 'tab');
+      if (tab.icon) button.append(icon(tab.icon));
+      button.append(el('span', '', tab.title));
+      if (tab.key === 'fav') button.append(el('span', 'pg-group-count pg-fav-count', ''));
+      button.addEventListener('click', () => {
+        session.tab = tab.key;
+        shownTab = tab.key;
+        paintTabs(session);
+        applyFilter(session, session.query);
+        session.body.scrollTop = 0;
+      });
+      bar.append(button);
+    }
+    return bar;
+  }
+
+  function paintTabs(session) {
+    for (const button of session.tabs.querySelectorAll('.pg-tab')) {
+      const on = button.dataset.tab === session.tab;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-selected', String(on));
+    }
+    const count = session.tiles.filter((tile) => !tile.disabled && starred.has(tile.dataset.name)).length;
+    session.tabs.querySelector('.pg-fav-count').textContent = String(count);
   }
 
   // The bar above the cards: the title, the search, the state the cards are shown in, and Close.
@@ -262,6 +372,7 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
       onPick(name);
     };
     const tiles = [];
+    starred = new Set(favorites.read());
     if (choices.length) {
       const row = el('div', 'pg-choices');
       for (const choice of choices) {
@@ -285,6 +396,7 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
       const grid = el('div', 'pg-grid');
       for (const name of group.names) {
         const tile = tileFor(name, current, pick, group.disabled);
+        tile.dataset.group = String(groups.indexOf(group));
         tile.style.setProperty('--i', String(tiles.length));
         tiles.push(tile);
         grid.append(tile);
@@ -295,10 +407,20 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
     if (!tiles.some((tile) => !tile.disabled) && !choices.length) body.prepend(el('p', 'pg-empty', label('empty')));
     const noMatch = el('p', 'pg-empty', label('noMatch'));
     noMatch.hidden = true;
-    body.append(noMatch);
+    const noFavorites = el('p', 'pg-empty', label('noFavorites'));
+    noFavorites.hidden = true;
+    body.append(noMatch, noFavorites);
     const known = states().some((choice) => choice.key === shownState);
-    const session = { backdrop, opener, body, tiles, noMatch, watcher: null, state: known ? shownState : DEFAULT_STATE };
-    dialog.append(heading(session, shut), body);
+    const session = { backdrop, opener, body, tiles, noMatch, noFavorites, watcher: null, state: known ? shownState : DEFAULT_STATE, tab: 'all', query: '' };
+    session.tabs = tabBar(session, groups);
+    // The last tab, unless it no longer exists here or the preset in use is outside it.
+    const lastTab = session.tabs.querySelector(`[data-tab="${shownTab}"]`) ? shownTab : 'all';
+    const currentTile = tiles.find((tile) => tile.dataset.name === current);
+    session.tab = lastTab === 'all' || !currentTile || (lastTab === 'fav' ? starred.has(current) : currentTile.dataset.group === lastTab) ? lastTab : 'all';
+    for (const tile of tiles) cellFor(tile, session);
+    dialog.append(heading(session, shut), session.tabs, body);
+    paintTabs(session);
+    applyFilter(session, '');
     backdrop.append(dialog);
     backdrop.addEventListener('mousedown', (event) => {
       if (event.target === backdrop) close();
@@ -306,7 +428,7 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
     document.body.append(backdrop);
     document.addEventListener('keydown', onKey, true);
     open = session;
-    const pickable = [...body.querySelectorAll('.pg-choice'), ...tiles.filter((tile) => !tile.disabled)];
+    const pickable = [...body.querySelectorAll('.pg-choice'), ...tiles.filter((tile) => !tile.disabled)].filter((node) => !node.closest('[hidden]'));
     const focused = pickable.find((tile) => tile.dataset.name === current) || pickable[0] || shut;
     focused.focus();
     focused.scrollIntoView({ block: 'nearest' });
@@ -378,6 +500,7 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
     attach,
     close,
     warm,
+    favorites: () => [...new Set(favorites.read())],
     // A preset saved again is drawn again, in every state.
     forget: (name) => {
       // Deleting the entry being visited is safe in a Map's own iteration.
@@ -388,4 +511,4 @@ function createPresetGallery({ label, snapshot, states = () => [] }) {
   };
 }
 
-module.exports = { createPresetGallery };
+module.exports = { createPresetGallery, FAVORITES_KEY };

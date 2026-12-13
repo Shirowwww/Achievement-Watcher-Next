@@ -161,6 +161,14 @@
         "description": "Nhấn phím tắt này khi trò chơi đang chạy để hiện lớp phủ thành tựu trong trò chơi. Nhấn biểu tượng bút chì để đổi phím, hoặc biểu tượng con mắt để xem thử lớp phủ mà không cần mở trò chơi.",
         "preview": "Xem thử lớp phủ"
       },
+      "interactHotkey": {
+        "name": "Phím tắt chuột của lớp phủ",
+        "description": "Khi lớp phủ đang mở, phím tắt này cho cú nhấp chuột đi qua tới trò chơi, nhấn lần nữa để trả lại cho lớp phủ."
+      },
+      "keyboardHotkey": {
+        "name": "Phím tắt bàn phím của lớp phủ",
+        "description": "Khi lớp phủ đang mở, phím tắt này trao bàn phím cho nó để tìm kiếm hoặc dùng menu, nhấn lần nữa để trả bàn phím lại cho trò chơi."
+      },
       "scale": "Cỡ thông báo",
       "duration": "Thời lượng hiệu ứng"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Tên game theo ngôn ngữ của tôi",
         "description": "Hiển thị mỗi game với tên mà Steam đặt theo ngôn ngữ thành tích của bạn, khi Steam có. Tên tiếng Anh vẫn là phương án dự phòng, và tên do bạn tự đặt luôn được ưu tiên."
+      },
+      "extraLanguages": {
+        "name": "Ngôn ngữ thành tựu bổ sung",
+        "description": "Tên ngôn ngữ Steam phân tách bằng dấu phẩy, ví dụ: french, german. Văn bản thành tựu cũng được giữ bằng các ngôn ngữ này, bên cạnh tiếng Anh và ngôn ngữ giao diện.",
+        "invalid": "Không phải tên ngôn ngữ Steam: {names}"
       },
       "startup": {
         "name": "Khởi chạy cùng máy",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Cách gửi trên Linux",
         "common": "Cơ bản",
         "toast": "Thông báo Windows",
         "transport": "Tích hợp",
@@ -650,6 +664,20 @@
       },
       "testHint": "Mỗi nút hiện một thông báo mẫu với cài đặt hiện tại của bạn.",
       "option": {
+        "linuxRoute": {
+          "description": "Cách từng loại thông báo đến với bạn trên Linux. Tự động làm theo chế độ ở trên và dùng thông báo Steam trong Chế độ chơi game khi đã cài plugin Decky.",
+          "main": "Mở khóa",
+          "rare": "Mở khóa hiếm",
+          "platinum": "Hoàn thành 100%",
+          "progress": "Tiến độ",
+          "playtime": "Thời gian chơi",
+          "value": {
+            "auto": "Tự động",
+            "popup": "Cửa sổ bật lên động",
+            "decky": "Thông báo Steam (Decky)",
+            "system": "Thông báo hệ thống"
+          }
+        },
         "transportMode": {
           "name": "Cách gửi thông báo",
           "description": "Chọn một hệ thống thông báo duy nhất đang hoạt động",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Âm thanh cho các khung thông báo tiến độ. “Giống mở khóa” giữ nguyên âm thanh ở trên, “Không” tắt tiếng chúng trong khi mở khóa vẫn giữ âm thanh.",
         "overlayVolume": "Âm lượng",
         "overlayVolumeDesc": "Độ lớn của âm thanh thông báo - khung lớp phủ trong trò chơi có thể tăng tới 200%, còn âm thanh thông báo Windows tùy chỉnh tối đa 100%",
+        "overlayVolumeRare": "Âm lượng hiếm",
+        "overlayVolumePlatinum": "Âm lượng bạch kim",
+        "overlayVolumeProgress": "Âm lượng tiến độ",
+        "overlayVolumeKindDesc": "Âm lượng của loại thông báo này; mặc định theo âm lượng chính",
+        "overlayVolumeMain": "Chính",
         "overlayDuration": "Thời lượng",
         "overlayDurationDesc": "Khung thông báo lớp phủ trong trò chơi ở lại trên màn hình bao lâu. Tự động để mẫu tự quyết định; một giá trị cụ thể sẽ giới hạn thời gian hiển thị.",
         "overlayDurationAuto": "Tự động",
@@ -1330,7 +1363,11 @@
             "empty": "Bạn chưa có mẫu riêng nào. Hãy tạo một mẫu trong trình thiết kế và nó sẽ hiện ở đây.",
             "search": "Tìm mẫu",
             "noMatch": "Không có mẫu nào khớp.",
-            "states": "Hiển thị thẻ dưới dạng"
+            "states": "Hiển thị thẻ dưới dạng",
+            "all": "Tất cả",
+            "favorites": "Yêu thích",
+            "favorite": "Yêu thích",
+            "noFavorites": "Chưa có mục yêu thích: gắn sao cho một preset để giữ nó ở đây."
           }
         },
         "souvenirTitle": "Ảnh kỷ niệm",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Một đoạn video giữ các thành tựu mở khóa cách nhau vài giây trong một video duy nhất. Mỗi thành tựu một đoạn lưu một video riêng cho từng thành tựu, đặt tên theo thành tựu đó.",
         "clipCombineJoin": "Một đoạn video",
         "clipCombineSeparate": "Mỗi thành tựu một đoạn",
+        "clipReplay": "Trình ghi",
+        "clipReplayDesc": "AW Next tự ghi lại trò chơi. Với NVIDIA hoặc AMD Instant Replay, trình điều khiển đồ họa sẽ ghi thay: sau mỗi thành tựu nó lưu bộ đệm, và khoảnh khắc được cắt ra từ tệp đó mà không mã hóa lại. Với AMD, AW Next nhấn phím tắt lưu Instant Replay của bạn. Hãy bật Instant Replay và ghi màn hình desktop trong ứng dụng NVIDIA hoặc AMD Software trước.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Xóa bản replay của trình điều khiển",
+        "clipReplayDeleteDesc": "Khi clip đã được cắt, xóa tệp replay mà trình điều khiển đã lưu cho nó. Chỉ tệp đó bị động đến, và chỉ khi không có gì thay đổi nó trong lúc đó.",
+        "clipReplayHistory": "Nối các lần lưu gần nhau",
+        "clipReplayHistoryDesc": "Giữ mỗi replay tối đa 145 giây để một thành tựu gần thành tựu trước có thể được cắt qua cả hai lần lưu. Tối đa 32 tệp hoặc 16 GB.",
         "clipEngine": "Trình quay",
         "clipEngineDesc": "gpu-screen-recorder quay bằng card đồ họa với chi phí gần như bằng không. Trình quay phần mềm chạy được trên mọi máy tính nhưng mã hóa bằng bộ xử lý, lưu tệp WebM và ghi âm thanh của toàn bộ máy tính.",
         "clipEngineSoftware": "Phần mềm (dùng bộ xử lý)",
@@ -1635,13 +1679,17 @@
         "description": "Trình giả lập Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE thông qua XLiveLessNess"
+        "description": "Games for Windows LIVE thông qua XLiveLessNess hoặc xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Game giả lập từ tài khoản RetroAchievements của bạn. Kết nối trong Cài đặt > Tài khoản; thành tựu mới được thông báo khi trình giả lập đang chạy."
       },
       "psnLibrary": {
         "description": "Các trò chơi và cúp từ tài khoản PlayStation của bạn. Kết nối trong Cài đặt > Tài khoản; thư viện tự theo tài khoản."
+      },
+      "pocketpsn": {
+        "name": "Dùng PocketPSN khi Exophase không có danh sách cúp",
+        "description": "Danh sách cúp PlayStation và độ hiếm của cúp bạch kim được lấy từ Exophase trước. Khi không có gì cho một game, AW Next sẽ tìm trên PocketPSN."
       },
       "markerpatch": {
         "name": "Bản sửa lỗi và bản port game",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (mặc định): bật hoặc tắt lớp phủ trong trò chơi. Đổi nó trong Cài đặt > Chung.",
         "Ctrl+Alt+Shift+phím mũi tên di chuyển lớp phủ; Ctrl+Alt+Shift+1-5 gắn nó vào một vị trí định sẵn; Ctrl+Alt+Shift+C bật hoặc tắt chế độ nhấp xuyên qua.",
+        "Ctrl+Alt+Shift+F trao bàn phím cho overlay để tìm kiếm hoặc dùng menu; nhấn lại để trả bàn phím cho game.",
         "Trong lớp phủ, / chuyển đến ô tìm kiếm và Esc xóa nó. Trong trình thiết kế mẫu, Ctrl+Z và Ctrl+Y hoàn tác và làm lại.",
         "Ctrl+F chuyển đến ô tìm kiếm của Cài đặt và Esc xóa nó. F5 làm mới thư viện."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Prefix Wine/Proton",
+    "addPrefixHint": "thư mục chứa drive_c",
+    "prefixInvalid": "Thư mục này không phải prefix Wine. Hãy chọn thư mục chứa drive_c và user.reg.",
+    "prefixAdded": "Đã thêm prefix: {path}. Đã tìm kiếm lại cùng với nó.",
     "settingsLabel": "Hướng dẫn lần đầu",
     "settingsButton": "Mở hướng dẫn",
     "settingsHelp": "Mở lại hướng dẫn thiết lập hồ sơ, thư mục, nguồn và thông báo.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Điều khiển lớp phủ",
     "controllerHint": "Mở: Back + Start + LB · Điều khiển lớp phủ: LB + X · Di chuyển/cuộn: LB + RB",
     "controllerOpen": "Mở",
-    "controllerMove": "Di chuyển/cuộn"
+    "controllerMove": "Di chuyển/cuộn",
+    "navHint": "{navigate} Điều hướng · {select} Chọn · {menu} Menu · {back} Quay lại · {move} Di chuyển · {scroll} Cuộn",
+    "actionFailed": "Không thể thay đổi thành tựu này.",
+    "continueInWindow": "Hãy tiếp tục trong cửa sổ AW Next."
   },
   "dialogs": {
     "find-step-folders": "Đang tìm thư mục trò chơi",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Đặt lại thành tựu của {count} trò chơi…",
     "remove-many-menu": "Gỡ {count} trò chơi khỏi AW Next",
     "selection-clear": "Bỏ chọn",
+    "selection-count": "Đã chọn {count}",
+    "selection-hide": "Ẩn",
     "reset-many-confirm-title": "Đặt lại thành tựu của các trò chơi này?",
     "reset-many-confirm-message": "Mọi thành tựu của {count} trò chơi sẽ trở về trạng thái chưa mở khóa, để có thể mở khóa lại.",
     "reset-many-detail-games": "Mỗi trò chơi này sẽ được sao lưu, rồi đặt lại:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Thông báo đang hoạt động",
     "gh-check-counters": "Bộ đếm tiến độ",
     "gh-check-nemirtingas": "Giả lập Epic",
+    "gh-check-readiness": "Tệp của trình giả lập",
+    "gh-simple-readiness-problem": "Các tệp của trình giả lập cần được kiểm tra",
+    "gh-readiness-exe-outside": "Chương trình game đã chọn không nằm trong thư mục AW Next kiểm tra ({dir}), nên các tệp trình giả lập ở đó không phải những tệp game nạp. Hãy xác định lại vị trí game.",
+    "gh-readiness-dll-damaged": "{file} trong {dir} trống hoặc không phải thư viện Windows (có thể do tải về hoặc phần mềm diệt virus làm hỏng), nên trình giả lập không bao giờ khởi động.",
+    "gh-readiness-dll-bitness": "{file} trong {dir} là tệp {found} bit, nhưng tên của nó cho thấy {wanted} bit, nên game không thể nạp nó và trình giả lập không bao giờ khởi động.",
+    "gh-readiness-dll-other-arch": "Game này là {bits} bit và nạp {wanted}, nhưng {dir} chỉ có {file}, bản {otherBits} bit, nên trình giả lập không được nạp.",
+    "gh-readiness-dll-not-beside-exe": "Game này nạp {wanted} từ {dir}, và tệp đó không có ở đó, nên trình giả lập không được nạp.",
+    "gh-readiness-account-missing": "Tên tài khoản mà AW Next thiết lập cho trình giả lập bị thiếu trong cài đặt của nó. Hãy hoàn thiện cài đặt trình giả lập để ghi lại.",
     "gh-simple-counters-ok": "Có bộ đếm",
     "gh-simple-counters-missing": "Chưa có bộ đếm",
     "gh-simple-counters-none": "Trò chơi này không có bộ đếm tiến độ",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Mẫu sẽ được lưu thành một mẫu mới, “{name}”; hãy đổi Tên để đặt tên khác.",
     "preset-layer-start-hidden": "“{start}” bị ẩn khi bạn tùy chỉnh một mẫu. Chọn “{none}” để hiện lại.",
     "preset-play-popup": "Mẫu này vẽ thẻ bằng mã riêng, nên nó được phát trong một popup thật trên màn hình.",
-    "preset-play-reduced": "Windows đang được đặt để hiển thị ít hiệu ứng động hơn nên bản xem thử đứng yên. Hãy bật lại “Hiệu ứng hoạt ảnh” trong cài đặt Windows để xem."
+    "preset-play-reduced": "Windows đang được đặt để hiển thị ít hiệu ứng động hơn nên bản xem thử đứng yên. Hãy bật lại “Hiệu ứng hoạt ảnh” trong cài đặt Windows để xem.",
+    "auto-backup-title": "Sao lưu tự động",
+    "auto-backup-off": "Tắt",
+    "auto-backup-daily": "Hằng ngày",
+    "auto-backup-weekly": "Hằng tuần",
+    "auto-backup-interval": "Vài giờ một lần",
+    "auto-backup-weekday": "Ngày",
+    "auto-backup-every": "Mỗi (giờ)",
+    "auto-backup-time": "Giờ",
+    "auto-backup-folder": "Thư mục",
+    "auto-backup-folder-none": "Chưa chọn thư mục",
+    "auto-backup-choose": "Chọn…",
+    "auto-backup-keep": "Số bản giữ lại",
+    "auto-backup-postpone": "Chờ khi có game đang chạy",
+    "auto-backup-now": "Sao lưu ngay",
+    "auto-backup-last": "Bản sao lưu gần nhất: {date}",
+    "auto-backup-last-failed": "Lần sao lưu gần nhất thất bại ({date}): {error}",
+    "auto-backup-never": "Chưa có bản sao lưu tự động nào.",
+    "auto-backup-need-folder": "Hãy chọn thư mục trước.",
+    "auto-backup-waiting-game": "Đang chờ game đóng.",
+    "auto-backup-next": "Lần tới: {date}",
+    "auto-backup-error-folder": "Không thể truy cập thư mục sao lưu.",
+    "ach-unlock-date-menu": "Đổi ngày mở khóa…",
+    "ach-unlock-at-menu": "Đánh dấu đã mở khóa vào…",
+    "ach-picked-unlock-at-one": "Đánh dấu 1 mục đã mở khóa vào…",
+    "ach-picked-unlock-at": "Đánh dấu {count} mục đã mở khóa vào…",
+    "unlock-date-title": "Ngày mở khóa",
+    "unlock-date-count": "{count} thành tựu",
+    "datetime-date": "Ngày",
+    "datetime-time": "Giờ",
+    "datetime-now": "Bây giờ",
+    "datetime-local-hint": "Giờ địa phương của bạn.",
+    "datetime-invalid": "Ngày giờ này không hợp lệ.",
+    "datetime-dst-gap": "Giờ này không tồn tại vào ngày đó: đồng hồ đã được chỉnh sớm lên.",
+    "datetime-future": "Hãy chọn một thời điểm không nằm trong tương lai.",
+    "edit-last-played": "Sửa lần chơi gần nhất…",
+    "edit-last-played-hint": "Tổng thời gian chơi giữ nguyên.",
+    "edit-last-played-failed": "Không thể lưu ngày chơi gần nhất.",
+    "profile-stats-filter-all": "Tất cả nền tảng",
+    "profile-stats-filter-label": "Nền tảng",
+    "profile-stats-psn-grades": "Cúp PlayStation đã đạt",
+    "duration-short-days": "{count} ngày",
+    "duration-short-hours": "{count} giờ",
+    "duration-short-minutes": "{count} phút",
+    "duration-short-seconds": "{count} giây"
   },
   "watchdog": {
     "rare": "Hiếm {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Đây là một thông báo thử từ AW Next.",
     "playedFor": "Bạn đã chơi {duration}",
     "trackingPlaytime": "Đang theo dõi thời gian chơi",
-    "playtime": "Thời gian chơi"
+    "playtime": "Thời gian chơi",
+    "deckyOpenApp": "Mở AW Next",
+    "deckyShowOverlay": "Hiện lớp phủ",
+    "deckyRefresh": "Làm mới",
+    "deckySearch": "Tìm thành tựu",
+    "deckyGame": "Trò chơi",
+    "deckyCurrentGame": "Trò chơi hiện tại",
+    "deckyAll": "Tất cả",
+    "deckyLocked": "Chưa mở khóa",
+    "deckyUnlocked": "Đã mở khóa",
+    "deckyPinned": "Đã ghim",
+    "deckyPin": "Ghim",
+    "deckyUnpin": "Bỏ ghim",
+    "deckyPrevious": "Trước",
+    "deckyNext": "Tiếp",
+    "deckyLoading": "Đang tải...",
+    "deckyEmpty": "Không có thành tựu nào khớp.",
+    "deckyNoGame": "Không có trò chơi nào đang chạy. Hãy chọn một trò chơi ở trên."
   },
   "platform": {
     "linux": {

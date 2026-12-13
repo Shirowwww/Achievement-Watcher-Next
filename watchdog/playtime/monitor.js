@@ -520,10 +520,20 @@ const PLAYTIME_SAVE_INTERVAL_MS = 60_000;
 // How often a running console emulator's log is read for the game it boots.
 const EMULATOR_POLL_MS = 10_000;
 
+// Returns whether a running session of that game took the date.
+function pinLastPlayed(playing, appid, at) {
+  const seconds = Number(at);
+  if (!Number.isSafeInteger(seconds) || seconds <= 0) return false;
+  const game = playing.find((g) => normalizeAppid(g.appid) === normalizeAppid(appid));
+  if (!game) return false;
+  game.lastPlayedPin = seconds;
+  return true;
+}
+
 function saveSessionProgress(game) {
   const seconds = game.timer.checkpoint();
   if (seconds <= 0) return Promise.resolve();
-  return TimeTrack(game.appid, seconds).catch((err) => {
+  return TimeTrack(game.appid, seconds, { lastPlayed: game.lastPlayedPin || 0 }).catch((err) => {
     debug.error(err);
   });
 }
@@ -539,6 +549,8 @@ async function init() {
   // Saves what the running sessions played since the last save; also called on the way out.
   emitter.saveActiveSessions = () => Promise.all(nowPlaying.map(saveSessionProgress));
   setInterval(emitter.saveActiveSessions, PLAYTIME_SAVE_INTERVAL_MS).unref();
+  // The user set "Last played" while the game runs: the session keeps that date instead of now.
+  emitter.pinLastPlayed = (appid, at) => pinLastPlayed(nowPlaying, appid, at);
 
   function endSession(game) {
     debug.log(`Stop playing ${game.name}(${game.appid})`);
@@ -902,4 +914,5 @@ module.exports = {
   nestedMarkerFitsExe,
   // Exported for the test suite: it writes the user's own index, which it may only ever extend.
   addToGameIndex,
+  pinLastPlayed,
 };

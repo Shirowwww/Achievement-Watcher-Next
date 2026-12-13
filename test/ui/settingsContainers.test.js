@@ -81,7 +81,7 @@ const MOVED_SOURCE = {
   'options-source': ['option_steamEmu', 'option_greenLuma', 'option_lumaPlay', 'option_runeUplay', 'option_gog', 'option_epic', 'option_xlln', 'option_socialClub'],
   // The game fixes and ports moved with the consoles to the Consoles & ports page (#226).
   'options-source-ports': ['option_markerpatch', 'option_madnesspatch', 'option_pcports'],
-  'options-source-stores': ['option_legitSteam', 'option_ubisoftOfficial', 'option_gogOfficial', 'option_epicOfficial', 'option_ea', 'option_rockstarOfficial', 'option_xboxPc', 'option_psnLibrary'],
+  'options-source-stores': ['option_legitSteam', 'option_ubisoftOfficial', 'option_gogOfficial', 'option_epicOfficial', 'option_ea', 'option_rockstarOfficial', 'option_xboxPc', 'option_psnLibrary', 'option_pocketpsn'],
   'options-source-consoles': ['option_rpcs3', 'option_shadps4', 'option_kytyps5', 'option_xenia', 'option_retroAchievements'],
   // Recompiled ports have a card of their own, apart from the emulators.
   'options-source-recomp': ['option_ps5recomp', 'option_ps4recomp', 'option_ps3recomp', 'option_x360recomp'],
@@ -117,8 +117,8 @@ test('General selects the sweep skips are saved explicitly by id', () => {
 test('the General head list keeps the seven rows the loader binds by nth-child', () => {
   const head = root.querySelector('#options-ui');
   const rows = head.querySelectorAll('li');
-  const ids = rows.map((li) => (li.querySelector('select') || li.querySelector('#hotkey') || {}).getAttribute?.('id'));
+  const ids = rows.map((li) => (li.querySelector('select') || li.querySelector('#hotkey') || li.querySelector('.hotkey-value') || li.querySelector('input') || {}).getAttribute?.('id'));
   assert.deepEqual(ids.slice(0, 7), ['option_lang', 'option_libraryLayout', 'option_showHidden', 'option_mergeDuplicate', 'option_timeMergeRecentFirst', 'option_hideZero', 'hotkey']);
   // Rows after them are bound by the id of their control, so they must have one.
-  assert.deepEqual(ids.slice(7), ['option_localizedGameTitles']);
+  assert.deepEqual(ids.slice(7), ['option_localizedGameTitles', 'hotkey-interact', 'hotkey-keyboard', 'option_achievementLanguages']);
 });

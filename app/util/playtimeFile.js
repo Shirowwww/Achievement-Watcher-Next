@@ -55,13 +55,20 @@ function write(file, appid, { total, last, first }) {
   writeFileAtomicSync(file, JSON.stringify(next, null, 2));
 }
 
-function addSession(file, appid, seconds, now = Date.now()) {
+// `last`: the last played date the user set for the running session, kept instead of now.
+function addSession(file, appid, seconds, now = Date.now(), last = 0) {
   const current = read(file, appid);
   const played = Number.isFinite(Number(seconds)) ? Math.max(0, Math.floor(Number(seconds))) : 0;
   const at = Math.floor(now / 1000);
   // Only a game with nothing recorded yet is being launched for the first time.
   const first = current.total === 0 && current.last === 0 && !readFirst(file, appid) ? Math.max(0, at - played) : undefined;
-  write(file, appid, { total: current.total + played, last: at, first });
+  write(file, appid, { total: current.total + played, last: counter(last) || at, first });
+}
+
+// The last played date alone: the total and the first launch stay as stored.
+function setLast(file, appid, last) {
+  const current = read(file, appid);
+  write(file, appid, { total: current.total, last });
 }
 
 function list(file) {
@@ -87,4 +94,4 @@ function mergeMax(file, rows) {
   return rows.length;
 }
 
-module.exports = { playtimeFile, PLAYTIME_RELATIVE, read, readFirst, write, addSession, list, mergeMax, earlierFirst };
+module.exports = { playtimeFile, PLAYTIME_RELATIVE, read, readFirst, write, addSession, setLast, list, mergeMax, earlierFirst };

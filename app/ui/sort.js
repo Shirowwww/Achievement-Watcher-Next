@@ -218,6 +218,21 @@ function setFolded(key, folded) {
 }
 window.awFoldState = { has: (key) => foldedGroups.has(key), set: setFolded, listKey: (id) => (foldState.listKey ? foldState.listKey(id) : `list|${id}`) };
 
+// The overlay folds the same groups in the same storage: its change repaints the open list here.
+window.addEventListener('storage', (event) => {
+  if (!foldState.STORAGE_KEY || event.key !== foldState.STORAGE_KEY) return;
+  const next = foldState.parse(event.newValue);
+  foldedGroups.clear();
+  for (const key of next) foldedGroups.add(key);
+  $('#achievement .achievement-list').each(function () {
+    const root = $(this);
+    root.children('ul').children('li.ach-group-head').each(function () {
+      const head = $(this);
+      paintFold(root, head, foldedGroups.has(foldKey(root, head.attr('data-group'))));
+    });
+  });
+});
+
 // A group is named by its DLC name, not its position, so a list that reorders keeps its folds.
 function foldKey(root, at) {
   const head = (window.achievementGroupHeads || [])[Number(at)];

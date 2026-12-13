@@ -21,6 +21,7 @@ const { createHealthIgnoreStore } = require(path.join(appPath, 'util/healthIgnor
 const { isOfficialPlatformSource } = require(path.join(appPath, 'util/achievementResetTargets.js'));
 const nemirtingasEpic = require(path.join(appPath, 'util/nemirtingasEpic.js'));
 const coldClient = require(path.join(appPath, 'util/coldClient.js'));
+const emulatorReadiness = require(path.join(appPath, 'util/emulatorReadiness.js'));
 // The schema-only rewrite, the separate settings step and the definitions they compare with (#194, #196).
 const ghSchemaFiles = require(path.join(appPath, 'parser/gbeSchema.js'));
 const ghSettingsStep = require(path.join(appPath, 'parser/gbeSettingsStep.js'));
@@ -332,6 +333,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
   // Only diagnose a Goldberg/GBE setup when one is actually there: a steam_settings folder or a
   // replaced steam_api dll on disk, or a save already being read out of GSE/Goldberg.
   let goldbergReport = null;
+  let readiness = [];
   let emulated = false;
   // ColdClient is GBE underneath: its own steam_settings is diagnosed, the game stays loader-served.
   const coldClientServed = !!foreignLoader && foreignLoader.name === 'ColdClient';
@@ -371,7 +373,21 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
           dllDirs: [...(report.engineDllDirs || []), ...(report.dllDirs || [])],
           cacheDir: healthToolCaches.toolCacheDir(getUserDataPath(), 'gbeFork'),
         });
-        goldbergReport = { ...report, dllCount: emu.dll.length, runtimeDlls, setupAt: emulatorSetupAt(gameHealth.setupFiles(emu.dll, report.proxiedRuntimes)) };
+        goldbergReport = {
+          ...report,
+          dllCount: emu.dll.length,
+          runtimeDlls,
+          setupAt: emulatorSetupAt(gameHealth.setupFiles(emu.dll, report.proxiedRuntimes)),
+          // AW Next wrote this setup: what it should have written is then a defect when absent.
+          awManaged: awManagedConfig.inspect(report.steamSettings).managed,
+        };
+        readiness = emulatorReadiness.inspect({
+          gameDir,
+          exe: exeExists ? exe : '',
+          dllDirs: [...(report.dllDirs || []), ...(report.engineDllDirs || [])],
+          layoutDirs: crackLoaderDetect.engineDllDirs(gameDir),
+          proxied: (report.proxiedRuntimes || []).length > 0,
+        });
       }
     } catch (err) {
       debug.log(`[health] goldberg diagnose failed for ${appid} => ${formatErr(err)}`);
@@ -439,6 +455,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     // DLC settings are offered only when Settings lets AW Next manage DLC.
     manageDlc: !!(app.config && app.config.emulator && app.config.emulator.manageDlc === true),
     goldberg: goldbergReport,
+    readiness,
     uplay: uplayReport,
     // Which crack loader is already serving this game, if any: it decides whether a Uplay setup in
     // the same folder is broken or simply unused.
@@ -564,6 +581,8 @@ function gameHealthExplanationText(report) {
       );
     case 'no-achievement-data':
       return t('gh-why-no-achievement-data', 'No achievement list could be found for this game, so there is nothing to track yet. Games with no achievements at all are normal here.', "Aucune liste de succès n'a été trouvée pour ce jeu, il n'y a donc rien à suivre. C'est normal pour un jeu sans succès.");
+    case 'emulator-files':
+      return gameHealthReadinessText((p.findings || [])[0]);
     case 'emulator-missing':
       return t('gh-why-emulator-missing', 'This game needs a Steam emulator to record achievements, and none is set up in its folder. Use the emulator fix from the game’s right-click menu to set one up.', "Ce jeu a besoin d'un émulateur Steam pour enregistrer les succès, et aucun n'est installé dans son dossier. Utilise le fix émulateur du menu clic droit du jeu.");
     case 'emulator-runtime-missing':
@@ -712,7 +731,29 @@ function gameHealthExplanationText(report) {
   }
 }
 
+// One finding of the emulator-files row, said as a sentence: the row value and the reason are the same words.
+function gameHealthReadinessText(finding) {
+  const f = finding || {};
+  switch (f.code) {
+    case 'exe-outside':
+      return t('gh-readiness-exe-outside', 'The chosen game program is not inside the folder AW Next checks ({dir}), so the emulator files there are not the ones the game loads. Locate the game again.', 'Le programme choisi pour le jeu n’est pas dans le dossier vérifié par AW Next ({dir}) : les fichiers d’émulateur de ce dossier ne sont donc pas ceux que le jeu charge. Localise à nouveau le jeu.', f);
+    case 'dll-damaged':
+      return t('gh-readiness-dll-damaged', '{file} in {dir} is empty or is not a Windows library (a download or an antivirus may have damaged it), so the emulator never starts.', '{file} dans {dir} est vide ou n’est pas une bibliothèque Windows (un téléchargement ou un antivirus l’a peut-être abîmé) : l’émulateur ne démarre jamais.', f);
+    case 'dll-bitness':
+      return t('gh-readiness-dll-bitness', '{file} in {dir} is a {found}-bit file but its name says {wanted}-bit, so the game cannot load it and the emulator never starts.', '{file} dans {dir} est un fichier {found} bits alors que son nom indique {wanted} bits : le jeu ne peut pas le charger et l’émulateur ne démarre jamais.', f);
+    case 'dll-other-arch':
+      return t('gh-readiness-dll-other-arch', 'This game is {bits}-bit and loads {wanted}, but {dir} only holds {file}, the {otherBits}-bit one, so the emulator is not loaded.', 'Ce jeu est en {bits} bits et charge {wanted}, mais {dir} ne contient que {file}, la version {otherBits} bits : l’émulateur n’est pas chargé.', f);
+    case 'dll-not-beside-exe':
+      return t('gh-readiness-dll-not-beside-exe', 'This game loads {wanted} from {dir}, and that file is missing there, so the emulator is not loaded.', 'Ce jeu charge {wanted} depuis {dir}, et ce fichier y est absent : l’émulateur n’est pas chargé.', f);
+    case 'account-missing':
+      return t('gh-readiness-account-missing', 'The account name AW Next sets up for the emulator is missing from its settings. Complete the emulator settings to write it again.', 'Le nom de compte qu’AW Next configure pour l’émulateur est absent de ses réglages. Complète les réglages de l’émulateur pour le réécrire.');
+    default:
+      return t('gh-simple-readiness-problem', 'Emulator files need attention', 'Les fichiers de l’émulateur sont à vérifier');
+  }
+}
+
 function gameHealthCheckLabel(id, simple) {
+  if (id === 'readiness') return t('gh-check-readiness', 'Emulator files', 'Fichiers de l’émulateur');
   if (simple) {
     switch (id) {
       case 'install':
@@ -807,6 +848,8 @@ function gameHealthSimpleCheckValue(entry) {
       return entry.level === gameHealth.LEVEL.FAIL
         ? t('gh-simple-emulator-missing', 'Achievement support is missing', 'Prise en charge des succès absente')
         : t('gh-simple-emulator-partial', 'Achievement support needs attention', 'Prise en charge des succès à vérifier');
+    case 'readiness':
+      return t('gh-simple-readiness-problem', 'Emulator files need attention', 'Les fichiers de l’émulateur sont à vérifier');
     case 'progress':
       if (ok) return t('gh-simple-progress-ok', 'Achievement progress found', 'Progression des succès trouvée');
       // A save file exists but nothing is earned in it yet. gameHealth.js only sets `type` on that
@@ -1037,6 +1080,10 @@ function gameHealthCheckValue(entry, simple) {
       const ticket =
         p.ticket === 'pending' ? t('gh-ticket-pending', 'Offline achievements on - launch the game once', 'Succès hors connexion activés, lance le jeu une fois') : '';
       return [mapping, problems, ticket].filter(Boolean).join(' · ') || gameHealthIssueTopicLabel('mapping');
+    }
+    case 'readiness': {
+      const findings = p.findings || [];
+      return gameHealthReadinessText(findings[0]) + (findings.length > 1 ? ` (+${findings.length - 1})` : '');
     }
     case 'progress':
       if (p.unlocked) return t('gh-value-unlocked', '{unlocked} unlocked', '{unlocked} débloqué(s)', p);

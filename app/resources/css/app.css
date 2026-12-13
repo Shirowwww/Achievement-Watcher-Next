@@ -2076,6 +2076,133 @@ body.is-resizing #game-list {
   display: none;
 }
 
+/* "All games > Collection" over the grid while a collection filters it, aligned with the panel. */
+#collection-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: var(--library-panel-width);
+  min-width: 0;
+  margin: 0 auto 8px;
+  font-size: var(--fs-sm);
+}
+
+#collection-crumb[hidden],
+#home > #library-selection-bar[hidden] {
+  display: none;
+}
+
+.library-crumb-all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.library-crumb-all:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+.library-crumb-all:focus-visible,
+.library-selection-bar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.library-crumb-sep {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.library-crumb-name {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 8px;
+  border-left: 3px solid var(--collection-color, var(--accent));
+  color: var(--text);
+  font-size: var(--fs-md, 15px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Floats over the bottom of the grid, so picking tiles never moves them. */
+#home > #library-selection-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 48px);
+  padding: 6px 6px 6px 16px;
+  border: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-panel) 94%, black);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%);
+  animation: aw-selection-in var(--dur-base, 0.2s) var(--ease-out) backwards;
+}
+
+.library-selection-count {
+  flex: none;
+  margin-right: 6px;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.library-selection-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.library-selection-bar button:hover {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.library-selection-bar .library-selection-clear {
+  width: 34px;
+  padding: 0;
+  justify-content: center;
+}
+
+@keyframes aw-selection-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home > #library-selection-bar {
+    animation: none;
+  }
+}
+
 #game-list .isEmpty,
 #game-list .loading {
   position: absolute;
@@ -5045,6 +5172,11 @@ body.is-resizing #game-list {
 /* Linux: gpu-screen-recorder takes the format, the software recorder the resolution (VP8 only). */
 #options-notify-clip[data-clip-engine='gpu'] > li[data-clip-engine-only='software'],
 #options-notify-clip[data-clip-engine='software'] > li[data-clip-engine-only='gpu'] {
+  display: none;
+}
+/* Windows: the driver's replay has its own encoding, so AW's encoding rows go; its own rows show only with it. */
+#options-notify-clip:not([data-clip-engine='replay']) > li[data-clip-replay-only],
+#options-notify-clip[data-clip-engine='replay'] > li:has(#option_clipCodec, #option_clipResolution, #option_clipFps, #option_clipQuality, #option_clipAudio, #option_clipMic, #option_clipCapture, #option_clipCombine, #clip-estimate) {
   display: none;
 }
 /* A read-only value across the whole control column, such as the clip size estimate. */
@@ -10766,6 +10898,41 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   background: var(--accent-soft);
 }
 
+/* The overlay's interaction and keyboard shortcuts: the same field, with an edit button only. */
+#settings .hotkey-value {
+  padding-left: 10px;
+  min-width: 0;
+  overflow-x: clip;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  color: var(--text);
+  font-family: var(--font-strong);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+#settings .hotkey-control:has(> .hotkey-value) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#settings .hotkey-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+#settings .hotkey-edit:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
 #settings .arrow-list li .right.action-right {
   display: flex;
   justify-content: flex-end;
@@ -10925,6 +11092,37 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   color: var(--text-muted);
   font-family: var(--font-strong);
   font-size: var(--fs-xs);
+}
+#settings .emu-pick.emu-pick-volume,
+#settings .emu-pick-caption.emu-pick-volume {
+  width: 124px;
+}
+/* Three picks leave a narrow pane no room for the emulator's name: the picks go under it instead. */
+#settings #options-notify-emulators {
+  container-type: inline-size;
+}
+@container (max-width: 600px) {
+  #settings #options-notify-emulators > li.emu-notify-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  #settings #options-notify-emulators > li.emu-notify-row > .left {
+    flex: 1 0 100%;
+  }
+  #settings #options-notify-emulators .emu-picks {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  #settings #options-notify-emulators .emu-pick,
+  #settings #options-notify-emulators .emu-pick-caption {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  #settings #options-notify-emulators .emu-pick.emu-pick-volume,
+  #settings #options-notify-emulators .emu-pick-caption.emu-pick-volume {
+    flex: 0 0 124px;
+  }
 }
 #settings #options-notify-emulators > li.emu-notify-row {
   align-items: center;
@@ -15131,7 +15329,7 @@ body.pd-cv-open #settings .content {
 
 .pg-dialog {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   width: min(1120px, 100%);
   /* Against the window, not the grid track: a percentage let a long gallery run off the bottom. */
   max-height: min(800px, calc(100vh - 48px));
@@ -15335,6 +15533,102 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 .pg-empty {
   margin: 0;
   color: var(--text-muted);
+}
+
+/* A tab or a search hides cards and rows that set their own display. */
+.pg-dialog [hidden] {
+  display: none !important;
+}
+
+/* All, one tab per section, Favorites: an underline under the chosen one, like the designer's tabs. */
+.pg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--set-divider);
+}
+
+.pg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.pg-tab:hover {
+  color: var(--text);
+}
+
+.pg-tab.is-on {
+  border-bottom-color: var(--accent);
+  color: var(--set-title);
+}
+
+.pg-tab:focus-visible,
+.pg-fav:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pg-tab .fa-star {
+  color: #f5c542;
+}
+
+/* The star sits over the card's picture, in its top right corner. */
+.pg-cell {
+  position: relative;
+  min-width: 0;
+}
+
+.pg-cell > .pg-tile {
+  width: 100%;
+  height: 100%;
+}
+
+.pg-fav {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.pg-cell:hover .pg-fav,
+.pg-fav:focus-visible,
+.pg-fav.is-on {
+  opacity: 1;
+}
+
+.pg-fav:hover {
+  transform: scale(1.08);
+}
+
+.pg-fav.is-on {
+  color: #f5c542;
 }
 
 .pg-group-title {
@@ -20209,4 +20503,247 @@ html:not([data-platform='linux']) [data-linux-only] {
     .capture-viewer-card
   ) {
   border-radius: 0;
+}
+
+/* Settings > Advanced > Profile backup > Automatic backups: number and time fields in a value cell. */
+#settings .arrow-list li .right.input-right {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+}
+#settings .arrow-list li .right.input-right:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+#settings .arrow-list li .right.input-right input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
+  font: 700 var(--fs-md) var(--font-strong);
+  font-variant-numeric: tabular-nums;
+  color-scheme: inherit;
+}
+/* Settings > General > Extra achievement languages: a list of names, not a number. */
+#settings .arrow-list li .right.input-right #option_achievementLanguages {
+  font-variant-numeric: normal;
+}
+#settings .arrow-list li .right.input-right #option_achievementLanguages::placeholder {
+  font-weight: 400;
+  opacity: 0.55;
+}
+#settings .arrow-list li .right.input-right:has(#option_achievementLanguages[aria-invalid='true']) {
+  border-color: color-mix(in srgb, var(--warning) 70%, transparent);
+}
+/* Its own grid row: every help text of a row sits in row 2, where it would cover the description. */
+#settings .arrow-list li .achievement-languages-invalid {
+  grid-row: 3;
+  margin-top: 4px;
+  color: var(--warning);
+}
+#settings .achievement-languages-invalid[hidden] {
+  display: none;
+}
+#settings .auto-backup-folder-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+}
+#settings .auto-backup-folder-path.is-empty {
+  font-style: italic;
+}
+#settings #auto-backup-now.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#settings .auto-backup-row[hidden] {
+  display: none;
+}
+
+/* The date and time dialog (ui/dateTimePrompt.js): unlock dates and "Last played". */
+.aw-datetime-editor {
+  width: min(440px, calc(100vw - 48px));
+}
+.aw-datetime-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.aw-datetime-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.aw-datetime-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--set-hairline);
+  border-radius: var(--radius-md);
+  outline: none;
+  color: var(--text);
+  background: var(--surface-sunken);
+  font: var(--fs-md) var(--font-body);
+  font-variant-numeric: tabular-nums;
+  color-scheme: inherit;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.aw-datetime-input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.aw-datetime-editor.is-invalid .aw-datetime-input {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.aw-datetime-note,
+.aw-datetime-error {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.aw-datetime-note {
+  color: var(--text-muted);
+}
+.aw-datetime-error {
+  color: color-mix(in srgb, var(--danger) 80%, var(--text));
+}
+.aw-datetime-error[hidden] {
+  display: none;
+}
+
+/* Library stats: the platform filter beside the installed-only chip, sortable columns, state bars. */
+#profile-stats .header > .profile-stats-platform {
+  max-width: 180px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--control-border) 45%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  background: color-mix(in srgb, var(--control-bg) 55%, transparent);
+  font: var(--fs-sm) var(--font-body);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#profile-stats .header > .profile-stats-platform[hidden] {
+  display: none;
+}
+#profile-stats .header > .profile-stats-platform:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.profile-stats-table .profile-stats-sort {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.profile-stats-table th[aria-sort='ascending'] .profile-stats-sort,
+.profile-stats-table th[aria-sort='descending'] .profile-stats-sort {
+  color: var(--text);
+}
+.profile-stats-table th[aria-sort='ascending'] .profile-stats-sort::after,
+.profile-stats-table th[aria-sort='descending'] .profile-stats-sort::after {
+  margin-left: 5px;
+  font: 900 0.8em 'Font Awesome 5 Free';
+  content: '\f0d8';
+}
+.profile-stats-table th[aria-sort='descending'] .profile-stats-sort::after {
+  content: '\f0d7';
+}
+.profile-stats-table .profile-stats-sort:hover {
+  color: var(--text);
+}
+.profile-stats-table .profile-stats-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.profile-stats-table .games-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.profile-stats-table .games-cell b {
+  order: 2;
+  min-width: 2ch;
+  font-weight: inherit;
+  text-align: right;
+}
+.profile-stats-table .state-bar {
+  display: flex;
+  width: 46px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--border) 26%, transparent);
+}
+.profile-stats-table .state-bar i {
+  height: 100%;
+}
+.profile-stats-table .state-bar .is-perfect {
+  background: var(--accent);
+}
+.profile-stats-table .state-bar .is-progress {
+  background: color-mix(in srgb, var(--accent) 45%, var(--text-muted));
+}
+.profile-stats-table .state-bar .is-untouched {
+  background: transparent;
+}
+.profile-stats-psn-grades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.profile-stats-psn-grades[hidden] {
+  display: none;
+}
+.profile-stats-psn-grades .grades {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.grade-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.grade-chip b {
+  font-weight: 600;
+}
+.grade-chip.trophy-platinum i {
+  color: var(--trophy-platinum);
+}
+.grade-chip.trophy-gold i {
+  color: var(--trophy-gold);
+}
+.grade-chip.trophy-silver i {
+  color: var(--trophy-silver);
+}
+.grade-chip.trophy-bronze i {
+  color: var(--trophy-bronze);
+}
+
+/* Game page header: the trophy counter shows for any game whose trophies carry PlayStation grades. */
+#achievement .wrapper > .header .trophy.has-grades {
+  display: inline-block;
+}
+#achievement .wrapper > .header[data-system='playstation'] .trophy:not(.has-grades) {
+  display: none;
+}
+#achievement .wrapper > .header .trophy li[hidden] {
+  display: none;
 }

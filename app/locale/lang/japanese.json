@@ -161,6 +161,14 @@
         "description": "ゲームの実行中にこのホットキーを押すと、ゲーム内実績オーバーレイが表示されます。鉛筆アイコンで変更、目のアイコンでゲームを起動せずにオーバーレイをプレビューできます。",
         "preview": "オーバーレイをプレビュー"
       },
+      "interactHotkey": {
+        "name": "オーバーレイのマウス切り替えキー",
+        "description": "オーバーレイを開いている間、このキーでクリックをゲームに通し、もう一度押すとオーバーレイに戻します。"
+      },
+      "keyboardHotkey": {
+        "name": "オーバーレイのキーボード切り替えキー",
+        "description": "オーバーレイを開いている間、このキーで検索やメニューのためにキーボードをオーバーレイに渡し、もう一度押すとゲームに戻します。"
+      },
       "scale": "通知のサイズ",
       "duration": "アニメーション時間"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "ゲーム名を自分の言語で表示",
         "description": "Steam に実績の言語でのタイトルがある場合は、そのタイトルで各ゲームを表示します。英語のタイトルは代わりとして残り、自分で設定した名前が常に優先されます。"
+      },
+      "extraLanguages": {
+        "name": "実績の追加言語",
+        "description": "Steam の言語名をカンマ区切りで入力します（例: french, german）。英語とインターフェースの言語に加えて、これらの言語でも実績のテキストを保持します。",
+        "invalid": "Steam の言語名ではありません: {names}"
       },
       "startup": {
         "name": "起動時に開始",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Linux での通知方法",
         "common": "基本",
         "toast": "Windows 通知",
         "transport": "連携",
@@ -650,6 +664,20 @@
       },
       "testHint": "各ボタンは、現在の設定でサンプル通知を表示します。",
       "option": {
+        "linuxRoute": {
+          "description": "Linux で各種の通知をどう届けるか。自動は上のモードに従い、Decky プラグインが入っていればゲームモードでは Steam の通知を使います。",
+          "main": "実績解除",
+          "rare": "レア実績の解除",
+          "platinum": "100% 達成",
+          "progress": "進捗",
+          "playtime": "プレイ時間",
+          "value": {
+            "auto": "自動",
+            "popup": "アニメーション付きポップアップ",
+            "decky": "Steam の通知 (Decky)",
+            "system": "システム通知"
+          }
+        },
         "transportMode": {
           "name": "通知のトランスポート",
           "description": "アクティブな通知システムを 1 つ選択します",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "進捗ポップアップのサウンド。「解除と同じ」を選ぶと上のサウンドが使われ、「なし」を選ぶと解除のサウンドはそのままで進捗だけ無音になります。",
         "overlayVolume": "音量",
         "overlayVolumeDesc": "通知音の音量 - ゲーム内オーバーレイのポップアップは最大200%まで増幅でき、カスタムトースト音は100%が上限です。",
+        "overlayVolumeRare": "レア実績の音量",
+        "overlayVolumePlatinum": "プラチナの音量",
+        "overlayVolumeProgress": "進捗の音量",
+        "overlayVolumeKindDesc": "この種類の通知の音量。既定ではメインの音量に従います",
+        "overlayVolumeMain": "メイン",
         "overlayDuration": "表示時間",
         "overlayDurationDesc": "ゲーム内オーバーレイのポップアップが画面に表示される時間。Auto はプリセットに任せ、値を指定すると表示時間を制限します。",
         "overlayDurationAuto": "自動",
@@ -1330,7 +1363,11 @@
             "empty": "自分のプリセットはまだありません。デザイナーで作成すると、ここに表示されます。",
             "search": "プリセットを検索",
             "noMatch": "一致するプリセットはありません。",
-            "states": "カードの表示形式"
+            "states": "カードの表示形式",
+            "all": "すべて",
+            "favorites": "お気に入り",
+            "favorite": "お気に入り",
+            "noFavorites": "お気に入りはまだありません。プリセットに星を付けるとここに残ります。"
           }
         },
         "souvenirTitle": "記念スクリーンショット",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "1つのクリップは、数秒以内に解除された実績を1本のビデオにまとめます。実績ごとに1つは、それぞれの実績名を付けたビデオを個別に保存します。",
         "clipCombineJoin": "1つのクリップ",
         "clipCombineSeparate": "実績ごとに1つ",
+        "clipReplay": "録画方法",
+        "clipReplayDesc": "AW Next は自分でゲームを録画します。NVIDIA または AMD のインスタントリプレイを選ぶと、グラフィックドライバーが録画します。実績の解除ごとにバッファーを保存させ、その瞬間を再エンコードせずにファイルから切り出します。AMD では AW Next がインスタントリプレイ保存のショートカットを押します。先に NVIDIA アプリまたは AMD Software でインスタントリプレイとデスクトップキャプチャーを有効にしてください。",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "ドライバーのリプレイを削除",
+        "clipReplayDeleteDesc": "クリップを切り出した後、ドライバーがそのために保存したリプレイファイルを削除します。対象はそのファイルだけで、その間に変更されていない場合に限ります。",
+        "clipReplayHistory": "近い保存をつなぐ",
+        "clipReplayHistoryDesc": "各リプレイを最大 145 秒保持し、直前の実績に近い実績を両方の保存にまたがって切り出せるようにします。最大 32 ファイルまたは 16 GB。",
         "clipEngine": "レコーダー",
         "clipEngineDesc": "gpu-screen-recorder はグラフィックカードで録画するため、負荷はほとんどかかりません。ソフトウェアレコーダーはどの PC でも動作しますが、プロセッサでエンコードし、WebM ファイルとして保存し、PC 全体の音声を録音します。",
         "clipEngineSoftware": "ソフトウェア（プロセッサを使用）",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360 エミュレーター"
       },
       "xlln": {
-        "description": "XLiveLessNess 経由の Games for Windows LIVE"
+        "description": "XLiveLessNess または xlive-steamworks 経由の Games for Windows LIVE"
       },
       "retroAchievements": {
         "description": "RetroAchievements アカウントのエミュレーターゲームです。［設定］>［アカウント］で接続してください。エミュレーターの実行中は、新しい解除が通知されます。"
       },
       "psnLibrary": {
         "description": "PlayStation アカウントのゲームとトロフィーです。［設定］>［アカウント］で接続してください。ライブラリはアカウントに自動で追従します。"
+      },
+      "pocketpsn": {
+        "name": "Exophase にトロフィーリストがないときは PocketPSN を使う",
+        "description": "PlayStation のトロフィーリストとプラチナのレア度は、まず Exophase から取得します。ゲームの情報がない場合、AW Next は PocketPSN を確認します。"
       },
       "markerpatch": {
         "name": "ゲーム修正と移植",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K（既定）：ゲーム内オーバーレイを切り替えます。［設定］>［一般］で変更できます。",
         "Ctrl+Alt+Shift+矢印キーでオーバーレイを移動し、Ctrl+Alt+Shift+1-5 でプリセットの位置に固定し、Ctrl+Alt+Shift+C でクリックスルーを切り替えます。",
+        "Ctrl+Alt+Shift+F でオーバーレイにキーボードを渡し、検索やメニューを使えます。もう一度押すとキーボードをゲームに戻します。",
         "オーバーレイでは、/ で検索にフォーカスし、Esc でクリアします。プリセットデザイナーでは、Ctrl+Z で元に戻し、Ctrl+Y でやり直します。",
         "Ctrl+F で［設定］の検索にフォーカスし、Esc でクリアします。F5 でライブラリを更新します。"
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton のプレフィックス",
+    "addPrefixHint": "drive_c を含むフォルダー",
+    "prefixInvalid": "このフォルダーは Wine のプレフィックスではありません。drive_c と user.reg を含むフォルダーを選んでください。",
+    "prefixAdded": "プレフィックスを追加しました: {path}。これを含めて再検索しました。",
     "settingsLabel": "初回起動ガイド",
     "settingsButton": "ガイドを開く",
     "settingsHelp": "プロフィール、フォルダー、ソース、通知のセットアップガイドを再度開きます。",
@@ -2111,7 +2164,10 @@
     "controllerUi": "オーバーレイ操作",
     "controllerHint": "開く: Back + Start + LB · オーバーレイ操作: LB + X · 移動とスクロール: LB + RB",
     "controllerOpen": "開く",
-    "controllerMove": "移動/スクロール"
+    "controllerMove": "移動/スクロール",
+    "navHint": "{navigate} 移動 · {select} 選択 · {menu} メニュー · {back} 戻る · {move} 位置 · {scroll} スクロール",
+    "actionFailed": "この実績を変更できませんでした。",
+    "continueInWindow": "AW Next のウィンドウで続けてください。"
   },
   "dialogs": {
     "find-step-folders": "ゲームのフォルダーを探しています",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "{count} 個のゲームの実績をリセット…",
     "remove-many-menu": "{count} 個のゲームを AW Next から削除",
     "selection-clear": "選択を解除",
+    "selection-count": "{count} 件選択",
+    "selection-hide": "非表示",
     "reset-many-confirm-title": "これらのゲームの実績をリセットしますか？",
     "reset-many-confirm-message": "{count} 個のゲームのすべての実績が未解除に戻り、再び解除できるようになります。",
     "reset-many-detail-games": "次のゲームはそれぞれバックアップしてからリセットします:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "通知は正常に動作しています",
     "gh-check-counters": "進捗カウンター",
     "gh-check-nemirtingas": "Epicエミュレーター",
+    "gh-check-readiness": "エミュレーターのファイル",
+    "gh-simple-readiness-problem": "エミュレーターのファイルの確認が必要です",
+    "gh-readiness-exe-outside": "選択したゲームのプログラムが、AW Next が確認しているフォルダー ({dir}) の中にありません。そのため、そこにあるエミュレーターのファイルはゲームが読み込むものではありません。ゲームを選び直してください。",
+    "gh-readiness-dll-damaged": "{dir} の {file} が空か、Windows のライブラリではありません (ダウンロードやウイルス対策ソフトが壊した可能性があります)。そのため、エミュレーターは起動しません。",
+    "gh-readiness-dll-bitness": "{dir} の {file} は {found} ビットのファイルですが、名前は {wanted} ビットを示しています。ゲームはこれを読み込めず、エミュレーターは起動しません。",
+    "gh-readiness-dll-other-arch": "このゲームは {bits} ビットで {wanted} を読み込みますが、{dir} には {otherBits} ビット版の {file} しかないため、エミュレーターは読み込まれません。",
+    "gh-readiness-dll-not-beside-exe": "このゲームは {dir} から {wanted} を読み込みますが、そこにファイルがないため、エミュレーターは読み込まれません。",
+    "gh-readiness-account-missing": "AW Next がエミュレーター用に設定するアカウント名が、設定にありません。エミュレーターの設定を補完すると、もう一度書き込まれます。",
     "gh-simple-counters-ok": "カウンターが利用可能",
     "gh-simple-counters-missing": "カウンターはまだ利用できません",
     "gh-simple-counters-none": "このゲームには進捗カウンターがありません",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "新しいプリセット「{name}」として保存されます。別の名前にするには名前を変更してください。",
     "preset-layer-start-hidden": "プリセットをカスタマイズしている間、「{start}」は非表示になります。元に戻すには「{none}」を選んでください。",
     "preset-play-popup": "このプリセットは独自のコードでカードを描画するため、画面上の実際のポップアップで再生されます。",
-    "preset-play-reduced": "Windows がアニメーションを減らす設定になっているため、プレビューは静止したままです。表示するには、Windows の設定で「アニメーション効果」をオンに戻してください。"
+    "preset-play-reduced": "Windows がアニメーションを減らす設定になっているため、プレビューは静止したままです。表示するには、Windows の設定で「アニメーション効果」をオンに戻してください。",
+    "auto-backup-title": "自動バックアップ",
+    "auto-backup-off": "オフ",
+    "auto-backup-daily": "毎日",
+    "auto-backup-weekly": "毎週",
+    "auto-backup-interval": "数時間ごと",
+    "auto-backup-weekday": "曜日",
+    "auto-backup-every": "間隔（時間）",
+    "auto-backup-time": "時刻",
+    "auto-backup-folder": "フォルダー",
+    "auto-backup-folder-none": "フォルダー未選択",
+    "auto-backup-choose": "選択…",
+    "auto-backup-keep": "保持するバックアップ数",
+    "auto-backup-postpone": "ゲーム実行中は待機",
+    "auto-backup-now": "今すぐバックアップ",
+    "auto-backup-last": "前回のバックアップ: {date}",
+    "auto-backup-last-failed": "前回のバックアップに失敗しました（{date}）: {error}",
+    "auto-backup-never": "自動バックアップはまだありません。",
+    "auto-backup-need-folder": "先にフォルダーを選択してください。",
+    "auto-backup-waiting-game": "ゲームの終了を待っています。",
+    "auto-backup-next": "次回: {date}",
+    "auto-backup-error-folder": "バックアップフォルダーにアクセスできません。",
+    "ach-unlock-date-menu": "解除日時を変更…",
+    "ach-unlock-at-menu": "解除日時を指定して解除済みにする…",
+    "ach-picked-unlock-at-one": "1 件を日時指定で解除済みにする…",
+    "ach-picked-unlock-at": "{count} 件を日時指定で解除済みにする…",
+    "unlock-date-title": "解除日時",
+    "unlock-date-count": "実績 {count} 件",
+    "datetime-date": "日付",
+    "datetime-time": "時刻",
+    "datetime-now": "現在",
+    "datetime-local-hint": "ローカル時刻です。",
+    "datetime-invalid": "有効な日時ではありません。",
+    "datetime-dst-gap": "その日のこの時刻は存在しません（時計が進められました）。",
+    "datetime-future": "未来ではない日時を選んでください。",
+    "edit-last-played": "最終プレイを編集…",
+    "edit-last-played-hint": "合計プレイ時間は変わりません。",
+    "edit-last-played-failed": "最終プレイ日時を保存できませんでした。",
+    "profile-stats-filter-all": "すべてのプラットフォーム",
+    "profile-stats-filter-label": "プラットフォーム",
+    "profile-stats-psn-grades": "獲得した PlayStation トロフィー",
+    "duration-short-days": "{count}日",
+    "duration-short-hours": "{count}時間",
+    "duration-short-minutes": "{count}分",
+    "duration-short-seconds": "{count}秒"
   },
   "watchdog": {
     "rare": "レア {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "これは AW Next からのテスト通知です。",
     "playedFor": "{duration}プレイしました",
     "trackingPlaytime": "プレイ時間を記録中",
-    "playtime": "プレイ時間"
+    "playtime": "プレイ時間",
+    "deckyOpenApp": "AW Next を開く",
+    "deckyShowOverlay": "オーバーレイを表示",
+    "deckyRefresh": "更新",
+    "deckySearch": "実績を検索",
+    "deckyGame": "ゲーム",
+    "deckyCurrentGame": "現在のゲーム",
+    "deckyAll": "すべて",
+    "deckyLocked": "ロック中",
+    "deckyUnlocked": "解除済み",
+    "deckyPinned": "固定中",
+    "deckyPin": "固定",
+    "deckyUnpin": "固定を解除",
+    "deckyPrevious": "前へ",
+    "deckyNext": "次へ",
+    "deckyLoading": "読み込み中...",
+    "deckyEmpty": "一致する実績はありません。",
+    "deckyNoGame": "実行中のゲームはありません。上から選んでください。"
   },
   "platform": {
     "linux": {

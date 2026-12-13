@@ -161,6 +161,14 @@
         "description": "Pressione este atalho enquanto um jogo estiver em execução para mostrar o overlay de conquistas no jogo. Clique no lápis para alterá-lo, ou no olho para pré-visualizar o overlay sem precisar iniciar um jogo.",
         "preview": "Pré-visualizar o overlay"
       },
+      "interactHotkey": {
+        "name": "Atalho de mouse do overlay",
+        "description": "Com o overlay aberto, este atalho deixa seus cliques passarem para o jogo e, ao pressionar de novo, devolve-os ao overlay."
+      },
+      "keyboardHotkey": {
+        "name": "Atalho de teclado do overlay",
+        "description": "Com o overlay aberto, este atalho dá a ele o teclado para pesquisar ou usar seus menus e, ao pressionar de novo, devolve o teclado ao jogo."
+      },
       "scale": "Tamanho da notificação",
       "duration": "Duração da animação"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Títulos dos jogos no meu idioma",
         "description": "Mostra cada jogo com o título que a Steam dá a ele no idioma das suas conquistas, quando a Steam tem um. O título em inglês continua como alternativa, e um nome que você mesmo definir sempre tem prioridade."
+      },
+      "extraLanguages": {
+        "name": "Idiomas extras das conquistas",
+        "description": "Nomes de idiomas da Steam separados por vírgulas, por exemplo: french, german. Os textos das conquistas também são guardados nesses idiomas, além do inglês e do idioma da interface.",
+        "invalid": "Não é um nome de idioma da Steam: {names}"
       },
       "startup": {
         "name": "Iniciar com o sistema",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Entrega no Linux",
         "common": "Básico",
         "toast": "Notificação do Windows",
         "transport": "Integrações",
@@ -650,6 +664,20 @@
       },
       "testHint": "Cada botão mostra uma notificação de exemplo com suas configurações atuais.",
       "option": {
+        "linuxRoute": {
+          "description": "Como cada tipo de notificação chega até você no Linux. Automático segue o modo acima e usa a notificação da Steam no modo Jogo quando o plugin Decky está instalado.",
+          "main": "Desbloqueios",
+          "rare": "Desbloqueios raros",
+          "platinum": "100% concluído",
+          "progress": "Progresso",
+          "playtime": "Tempo de jogo",
+          "value": {
+            "auto": "Automático",
+            "popup": "Pop-up animado",
+            "decky": "Notificação da Steam (Decky)",
+            "system": "Notificação do sistema"
+          }
+        },
         "transportMode": {
           "name": "Transporte das notificações",
           "description": "Escolha um único sistema de notificação ativo",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Som dos popups de progresso. “Igual aos desbloqueios” mantém o som acima, “Nenhum” os silencia sem silenciar os desbloqueios.",
         "overlayVolume": "Volume",
         "overlayVolumeDesc": "Volume dos sons de notificação - os pop-ups do overlay no jogo podem ser amplificados até 200%; os sons personalizados do toast são limitados a 100%.",
+        "overlayVolumeRare": "Volume das raras",
+        "overlayVolumePlatinum": "Volume da platina",
+        "overlayVolumeProgress": "Volume do progresso",
+        "overlayVolumeKindDesc": "Volume deste tipo de notificação; no padrão ele segue o volume principal",
+        "overlayVolumeMain": "Principal",
         "overlayDuration": "Duração",
         "overlayDurationDesc": "Por quanto tempo o popup overlay no jogo permanece na tela. Auto deixa a predefinição decidir; um valor limita o tempo na tela.",
         "overlayDurationAuto": "Automático",
@@ -1330,7 +1363,11 @@
             "empty": "Você ainda não tem predefinições próprias. Crie uma no editor e ela aparecerá aqui.",
             "search": "Pesquisar predefinições",
             "noMatch": "Nenhuma predefinição corresponde.",
-            "states": "Mostrar cartões como"
+            "states": "Mostrar cartões como",
+            "all": "Todos",
+            "favorites": "Favoritos",
+            "favorite": "Favorito",
+            "noFavorites": "Ainda não há favoritos: marque um preset com a estrela para guardá-lo aqui."
           }
         },
         "souvenirTitle": "Captura de recordação",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Um clipe mantém as conquistas desbloqueadas com poucos segundos de diferença em um único vídeo. Um por conquista salva um vídeo para cada uma, com o nome dela.",
         "clipCombineJoin": "Um clipe",
         "clipCombineSeparate": "Um por conquista",
+        "clipReplay": "Gravador",
+        "clipReplayDesc": "O AW Next grava o jogo sozinho. Com o NVIDIA ou AMD Instant Replay, quem grava é o driver gráfico: depois de cada conquista ele salva seu buffer, e o momento da conquista é recortado desse arquivo sem recodificação. Na AMD, o AW Next pressiona seu atalho de salvar o Instant Replay. Ative antes o Instant Replay e a captura da área de trabalho no app da NVIDIA ou no AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Apagar o replay do driver",
+        "clipReplayDeleteDesc": "Depois que o clipe é recortado, apaga o arquivo de replay que o driver salvou para ele. Só esse arquivo é afetado, e só se nada o alterou nesse meio-tempo.",
+        "clipReplayHistory": "Juntar salvamentos próximos",
+        "clipReplayHistoryDesc": "Mantém cada replay por até 145 segundos, para que uma conquista próxima de outra possa ser recortada entre os dois salvamentos. No máximo 32 arquivos ou 16 GB.",
         "clipEngine": "Gravador",
         "clipEngineDesc": "O gpu-screen-recorder grava com a placa de vídeo com custo quase nulo. O gravador por software funciona em qualquer PC, mas codifica com o processador, salva arquivos WebM e grava o som de todo o PC.",
         "clipEngineSoftware": "Software (usa o processador)",
@@ -1635,13 +1679,17 @@
         "description": "Emulador de Xbox 360"
       },
       "xlln": {
-        "description": "Games for Windows LIVE, via XLiveLessNess"
+        "description": "Games for Windows LIVE, via XLiveLessNess ou xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Jogos de emuladores da sua conta RetroAchievements. Conecte-a em Configurações > Contas; os novos desbloqueios são anunciados enquanto um emulador estiver em execução."
       },
       "psnLibrary": {
         "description": "Jogos e troféus da sua conta PlayStation. Conecte-a em Configurações > Contas; a biblioteca a acompanha sozinha."
+      },
+      "pocketpsn": {
+        "name": "Usar o PocketPSN quando o Exophase não tiver lista de troféus",
+        "description": "As listas de troféus do PlayStation e a raridade da platina vêm primeiro do Exophase. Quando ele não tem nada para um jogo, o AW Next procura no PocketPSN."
       },
       "markerpatch": {
         "name": "Correções e ports de jogos",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (padrão): mostra ou oculta o overlay no jogo. Altere em Configurações > Geral.",
         "Ctrl+Alt+Shift+setas movem o overlay; Ctrl+Alt+Shift+1-5 o encaixam em uma posição predefinida; Ctrl+Alt+Shift+C alterna o clique através.",
+        "Ctrl+Alt+Shift+F dá o teclado ao overlay, para pesquisar ou usar os menus dele; pressione de novo para devolver o teclado ao jogo.",
         "No overlay, / foca a busca e Esc a limpa. No designer de predefinições, Ctrl+Z e Ctrl+Y desfazem e refazem.",
         "Ctrl+F foca a busca das Configurações e Esc a limpa. F5 atualiza a biblioteca."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Prefixo Wine/Proton",
+    "addPrefixHint": "a pasta que contém drive_c",
+    "prefixInvalid": "Esta pasta não é um prefixo Wine. Escolha a que contém drive_c e user.reg.",
+    "prefixAdded": "Prefixo adicionado: {path}. A busca foi refeita com ele.",
     "settingsLabel": "Guia da primeira execução",
     "settingsButton": "Abrir o guia",
     "settingsHelp": "Reabra o guia de configuração para perfil, pastas, fontes e notificações.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Controle do overlay",
     "controllerHint": "Abrir: Back + Start + LB · Controle da interface: LB + X · Mover e rolar: LB + RB",
     "controllerOpen": "Abrir",
-    "controllerMove": "Mover/rolar"
+    "controllerMove": "Mover/rolar",
+    "navHint": "{navigate} Navegar · {select} Selecionar · {menu} Menu · {back} Voltar · {move} Mover · {scroll} Rolar",
+    "actionFailed": "Não foi possível alterar esta conquista.",
+    "continueInWindow": "Continue na janela do AW Next."
   },
   "dialogs": {
     "find-step-folders": "Procurando pastas de jogos",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Redefinir as conquistas de {count} jogos…",
     "remove-many-menu": "Remover {count} jogos do AW Next",
     "selection-clear": "Limpar seleção",
+    "selection-count": "{count} selecionados",
+    "selection-hide": "Ocultar",
     "reset-many-confirm-title": "Redefinir as conquistas destes jogos?",
     "reset-many-confirm-message": "Todas as conquistas de {count} jogo(s) voltam a ficar bloqueadas, para que possam ser desbloqueadas de novo.",
     "reset-many-detail-games": "Cada um destes jogos recebe um backup e depois é redefinido:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Notificações funcionando",
     "gh-check-counters": "Contadores de progresso",
     "gh-check-nemirtingas": "Emulador Epic",
+    "gh-check-readiness": "Arquivos do emulador",
+    "gh-simple-readiness-problem": "Os arquivos do emulador precisam de atenção",
+    "gh-readiness-exe-outside": "O programa escolhido para o jogo não está dentro da pasta que o AW Next verifica ({dir}), então os arquivos do emulador dessa pasta não são os que o jogo carrega. Localize o jogo novamente.",
+    "gh-readiness-dll-damaged": "{file} em {dir} está vazio ou não é uma biblioteca do Windows (um download ou um antivírus pode tê-lo danificado), então o emulador nunca inicia.",
+    "gh-readiness-dll-bitness": "{file} em {dir} é um arquivo de {found} bits, mas o nome indica {wanted} bits, então o jogo não consegue carregá-lo e o emulador nunca inicia.",
+    "gh-readiness-dll-other-arch": "Este jogo é de {bits} bits e carrega {wanted}, mas {dir} só tem {file}, a versão de {otherBits} bits, então o emulador não é carregado.",
+    "gh-readiness-dll-not-beside-exe": "Este jogo carrega {wanted} de {dir}, e esse arquivo está faltando lá, então o emulador não é carregado.",
+    "gh-readiness-account-missing": "O nome de conta que o AW Next configura para o emulador está faltando nas configurações dele. Complete as configurações do emulador para gravá-lo de novo.",
     "gh-simple-counters-ok": "Contadores disponíveis",
     "gh-simple-counters-missing": "Contadores ainda não disponíveis",
     "gh-simple-counters-none": "Este jogo não tem contadores de progresso",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Ela será salva como uma nova predefinição, “{name}”; altere o Nome para chamá-la de outra coisa.",
     "preset-layer-start-hidden": "“{start}” fica oculto enquanto você personaliza uma predefinição. Escolha “{none}” para recuperá-lo.",
     "preset-play-popup": "Esta predefinição desenha o cartão com código próprio, então ela é reproduzida em um popup de verdade, na tela.",
-    "preset-play-reduced": "O Windows está configurado para mostrar menos animações, então a pré-visualização fica parada. Ative novamente “Efeitos de animação” nas configurações do Windows para vê-las."
+    "preset-play-reduced": "O Windows está configurado para mostrar menos animações, então a pré-visualização fica parada. Ative novamente “Efeitos de animação” nas configurações do Windows para vê-las.",
+    "auto-backup-title": "Backups automáticos",
+    "auto-backup-off": "Desativados",
+    "auto-backup-daily": "Todos os dias",
+    "auto-backup-weekly": "Toda semana",
+    "auto-backup-interval": "A cada poucas horas",
+    "auto-backup-weekday": "Dia",
+    "auto-backup-every": "A cada (horas)",
+    "auto-backup-time": "Horário",
+    "auto-backup-folder": "Pasta",
+    "auto-backup-folder-none": "Nenhuma pasta escolhida",
+    "auto-backup-choose": "Escolher…",
+    "auto-backup-keep": "Backups mantidos",
+    "auto-backup-postpone": "Esperar enquanto um jogo está aberto",
+    "auto-backup-now": "Fazer backup agora",
+    "auto-backup-last": "Último backup: {date}",
+    "auto-backup-last-failed": "O último backup falhou ({date}): {error}",
+    "auto-backup-never": "Ainda não há backups automáticos.",
+    "auto-backup-need-folder": "Escolha uma pasta primeiro.",
+    "auto-backup-waiting-game": "Aguardando o jogo fechar.",
+    "auto-backup-next": "Próximo: {date}",
+    "auto-backup-error-folder": "Não é possível acessar a pasta de backup.",
+    "ach-unlock-date-menu": "Alterar data de desbloqueio…",
+    "ach-unlock-at-menu": "Marcar como desbloqueada em…",
+    "ach-picked-unlock-at-one": "Marcar 1 como desbloqueada em…",
+    "ach-picked-unlock-at": "Marcar {count} como desbloqueadas em…",
+    "unlock-date-title": "Data de desbloqueio",
+    "unlock-date-count": "{count} conquistas",
+    "datetime-date": "Data",
+    "datetime-time": "Horário",
+    "datetime-now": "Agora",
+    "datetime-local-hint": "Seu horário local.",
+    "datetime-invalid": "Esta não é uma data e hora válidas.",
+    "datetime-dst-gap": "Esse horário não existe nesse dia: os relógios foram adiantados.",
+    "datetime-future": "Escolha um momento que não esteja no futuro.",
+    "edit-last-played": "Editar última jogatina…",
+    "edit-last-played-hint": "O tempo de jogo total não muda.",
+    "edit-last-played-failed": "Não foi possível salvar a data da última jogatina.",
+    "profile-stats-filter-all": "Todas as plataformas",
+    "profile-stats-filter-label": "Plataforma",
+    "profile-stats-psn-grades": "Troféus PlayStation obtidos",
+    "duration-short-days": "{count} d",
+    "duration-short-hours": "{count} h",
+    "duration-short-minutes": "{count} min",
+    "duration-short-seconds": "{count} s"
   },
   "watchdog": {
     "rare": "Raro {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Esta é uma notificação de teste do AW Next.",
     "playedFor": "Você jogou por {duration}",
     "trackingPlaytime": "Registrando o tempo de jogo",
-    "playtime": "Tempo de jogo"
+    "playtime": "Tempo de jogo",
+    "deckyOpenApp": "Abrir o AW Next",
+    "deckyShowOverlay": "Mostrar o overlay",
+    "deckyRefresh": "Atualizar",
+    "deckySearch": "Pesquisar conquistas",
+    "deckyGame": "Jogo",
+    "deckyCurrentGame": "Jogo atual",
+    "deckyAll": "Todas",
+    "deckyLocked": "Bloqueadas",
+    "deckyUnlocked": "Desbloqueadas",
+    "deckyPinned": "Fixadas",
+    "deckyPin": "Fixar",
+    "deckyUnpin": "Desafixar",
+    "deckyPrevious": "Anterior",
+    "deckyNext": "Próximo",
+    "deckyLoading": "Carregando...",
+    "deckyEmpty": "Nenhuma conquista corresponde.",
+    "deckyNoGame": "Nenhum jogo em execução. Escolha um acima."
   },
   "platform": {
     "linux": {

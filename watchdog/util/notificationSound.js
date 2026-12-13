@@ -65,5 +65,6 @@ module.exports = {
   NO_SOUND: sounds.NO_SOUND,
   tierSound: sounds.tierSound,
   emulatorSound: sounds.emulatorSound,
+  profileVolume: sounds.profileVolume,
   chooseSound: (choice) => sounds.chooseSound(choice, { resolve: resolveSoundFile, pickRandom: pickRandomSound }),
 };

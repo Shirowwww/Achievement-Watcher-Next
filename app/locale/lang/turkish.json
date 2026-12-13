@@ -161,6 +161,14 @@
         "description": "Bir oyun çalışırken bu kısayola basarak oyun içi başarım overlay’ini gösterebilirsin. Değiştirmek için kalem simgesine, oyun başlatmadan overlay’i önizlemek için göz simgesine tıkla.",
         "preview": "Overlay’i önizle"
       },
+      "interactHotkey": {
+        "name": "Yer paylaşımı fare kısayolu",
+        "description": "Yer paylaşımı açıkken bu kısayol tıklamalarınızı oyuna geçirir, bir daha basınca yer paylaşımına geri verir."
+      },
+      "keyboardHotkey": {
+        "name": "Yer paylaşımı klavye kısayolu",
+        "description": "Yer paylaşımı açıkken bu kısayol arama ve menüleri için klavyeyi ona verir, bir daha basınca klavyeyi oyuna geri verir."
+      },
       "scale": "Bildirim boyutu",
       "duration": "Animasyon süresi"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Oyun adları kendi dilimde",
         "description": "Steam'in başarımlarının dilinde verdiği bir ad varsa, her oyunu o adla gösterir. İngilizce ad yedek olarak kalır ve kendi belirlediğin ad her zaman önceliklidir."
+      },
+      "extraLanguages": {
+        "name": "Ek başarım dilleri",
+        "description": "Virgülle ayrılmış Steam dil adları, örneğin: french, german. Başarım metinleri İngilizce ve arayüz dilinin yanında bu dillerde de saklanır.",
+        "invalid": "Bir Steam dil adı değil: {names}"
       },
       "startup": {
         "name": "Başlangıçta çalıştır",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Linux'ta iletim",
         "common": "Temel",
         "toast": "Windows bildirimi",
         "transport": "Entegrasyonlar",
@@ -650,6 +664,20 @@
       },
       "testHint": "Her düğme, geçerli ayarlarınızla örnek bir bildirim gösterir.",
       "option": {
+        "linuxRoute": {
+          "description": "Her bildirim türünün Linux'ta size nasıl ulaştığı. Otomatik, yukarıdaki modu izler ve Decky eklentisi kuruluysa Oyun Modu'nda Steam bildirimini kullanır.",
+          "main": "Kilit açmalar",
+          "rare": "Nadir kilit açmalar",
+          "platinum": "%100 tamamlama",
+          "progress": "İlerleme",
+          "playtime": "Oynama süresi",
+          "value": {
+            "auto": "Otomatik",
+            "popup": "Animasyonlu açılır pencere",
+            "decky": "Steam bildirimi (Decky)",
+            "system": "Sistem bildirimi"
+          }
+        },
         "transportMode": {
           "name": "Bildirim taşıması",
           "description": "Tek bir etkin bildirim sistemi seç",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "İlerleme açılır pencerelerinin sesi. “Kilit açmalarla aynı” yukarıdaki sesi korur, “Yok” kilit açmaların sesine dokunmadan onları sessize alır.",
         "overlayVolume": "Ses düzeyi",
         "overlayVolumeDesc": "Bildirim seslerinin düzeyi - overlay açılır pencereleri %200’e kadar yükseltilebilir, özel toast sesleri %100 ile sınırlıdır.",
+        "overlayVolumeRare": "Nadir ses düzeyi",
+        "overlayVolumePlatinum": "Platin ses düzeyi",
+        "overlayVolumeProgress": "İlerleme ses düzeyi",
+        "overlayVolumeKindDesc": "Bu bildirim türünün ses düzeyi; varsayılanda ana ses düzeyini izler",
+        "overlayVolumeMain": "Ana",
         "overlayDuration": "Süre",
         "overlayDurationDesc": "Oyun içi yer paylaşımı açılır penceresinin ekranda ne kadar kalacağı. Auto ön ayarın karar vermesini sağlar; bir değer ekranda kalma süresini sınırlar.",
         "overlayDurationAuto": "Otomatik",
@@ -1330,7 +1363,11 @@
             "empty": "Henüz kendinize ait ön ayarınız yok. Tasarımcıda bir tane oluşturun, burada görünsün.",
             "search": "Ön ayarlarda ara",
             "noMatch": "Hiçbir ön ayar eşleşmiyor.",
-            "states": "Kartları şu şekilde göster"
+            "states": "Kartları şu şekilde göster",
+            "all": "Tümü",
+            "favorites": "Favoriler",
+            "favorite": "Favori",
+            "noFavorites": "Henüz favori yok: burada tutmak için bir hazır ayara yıldız verin."
           }
         },
         "souvenirTitle": "Anı ekran görüntüsü",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Tek klip, birkaç saniye arayla açılan başarımları tek bir videoda toplar. Başarım başına bir seçeneği her başarım için adını taşıyan ayrı bir video kaydeder.",
         "clipCombineJoin": "Tek klip",
         "clipCombineSeparate": "Başarım başına bir",
+        "clipReplay": "Kaydedici",
+        "clipReplayDesc": "AW Next oyunu kendisi kaydeder. NVIDIA veya AMD Instant Replay ile kaydı ekran kartı sürücüsü yapar: her başarımdan sonra arabelleğini kaydeder ve an bu dosyadan yeniden kodlamadan kesilir. AMD'de AW Next, Instant Replay kaydetme kısayolunuza basar. Önce NVIDIA uygulamasında veya AMD Software'de Instant Replay'i ve masaüstü yakalamayı açın.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Sürücünün tekrarını sil",
+        "clipReplayDeleteDesc": "Klip kesildikten sonra sürücünün onun için kaydettiği tekrar dosyasını siler. Yalnızca o dosyaya dokunulur ve yalnızca bu arada hiçbir şey onu değiştirmediyse.",
+        "clipReplayHistory": "Yakın kayıtları birleştir",
+        "clipReplayHistoryDesc": "Her tekrarı 145 saniyeye kadar tutar; böylece öncekine yakın bir başarım iki kayıt üzerinden kesilebilir. En fazla 32 dosya veya 16 GB.",
         "clipEngine": "Kaydedici",
         "clipEngineDesc": "gpu-screen-recorder ekran kartıyla neredeyse hiç yük bindirmeden kayıt yapar. Yazılım kaydedici her bilgisayarda çalışır, ancak işlemciyle kodlar, WebM dosyaları kaydeder ve tüm bilgisayarın sesini kaydeder.",
         "clipEngineSoftware": "Yazılım (işlemciyi kullanır)",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360 öykünücüsü"
       },
       "xlln": {
-        "description": "XLiveLessNess üzerinden Games for Windows LIVE"
+        "description": "XLiveLessNess veya xlive-steamworks üzerinden Games for Windows LIVE"
       },
       "retroAchievements": {
         "description": "RetroAchievements hesabınızdaki emülatör oyunları. Hesabı Ayarlar > Hesaplar içinde bağlayın; yeni kilit açmalar bir emülatör çalışırken duyurulur."
       },
       "psnLibrary": {
         "description": "PlayStation hesabınızdaki oyunlar ve kupalar. Hesabı Ayarlar > Hesaplar içinde bağlayın; kütüphane hesabı kendiliğinden izler."
+      },
+      "pocketpsn": {
+        "name": "Exophase'te kupa listesi yoksa PocketPSN'i kullan",
+        "description": "PlayStation kupa listeleri ve platinin nadirliği önce Exophase'ten gelir. Bir oyun için hiçbir şey yoksa AW Next PocketPSN'e bakar."
       },
       "markerpatch": {
         "name": "Oyun düzeltmeleri ve portlar",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (varsayılan): oyun içi overlay’i açar ve kapatır. Ayarlar > Genel içinde değiştirin.",
         "Ctrl+Alt+Shift+ok tuşları overlay’i taşır; Ctrl+Alt+Shift+1-5 onu hazır bir konuma oturtur; Ctrl+Alt+Shift+C tıklamanın içinden geçmeyi açar ve kapatır.",
+        "Ctrl+Alt+Shift+F klavyeyi arama yapmak veya menülerini kullanmak için kaplamaya verir; klavyeyi oyuna geri vermek için tekrar basın.",
         "Overlay içinde / aramaya odaklanır ve Esc onu temizler. Ön ayar tasarımcısında Ctrl+Z ve Ctrl+Y geri alır ve yineler.",
         "Ctrl+F Ayarlar aramasına odaklanır ve Esc onu temizler. F5 kütüphaneyi yeniler."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton ön eki",
+    "addPrefixHint": "drive_c'yi içeren klasör",
+    "prefixInvalid": "Bu klasör bir Wine ön eki değil. drive_c ve user.reg içeren klasörü seçin.",
+    "prefixAdded": "Ön ek eklendi: {path}. Arama onunla yeniden yapıldı.",
     "settingsLabel": "İlk çalıştırma kılavuzu",
     "settingsButton": "Kılavuzu aç",
     "settingsHelp": "Profil, klasörler, kaynaklar ve bildirimler için kurulum rehberini yeniden açın.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Arayüz kontrolü",
     "controllerHint": "Aç: Back + Start + LB · Arayüz kontrolü: LB + X · Taşı ve kaydır: LB + RB",
     "controllerOpen": "Aç",
-    "controllerMove": "Taşı/kaydır"
+    "controllerMove": "Taşı/kaydır",
+    "navHint": "{navigate} Gezin · {select} Seç · {menu} Menü · {back} Geri · {move} Taşı · {scroll} Kaydır",
+    "actionFailed": "Bu başarım değiştirilemedi.",
+    "continueInWindow": "AW Next penceresinde devam edin."
   },
   "dialogs": {
     "find-step-folders": "Oyun klasörleri aranıyor",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "{count} oyunun başarımlarını sıfırla…",
     "remove-many-menu": "{count} oyunu AW Next’ten kaldır",
     "selection-clear": "Seçimi temizle",
+    "selection-count": "{count} seçildi",
+    "selection-hide": "Gizle",
     "reset-many-confirm-title": "Bu oyunların başarımları sıfırlansın mı?",
     "reset-many-confirm-message": "{count} oyunun tüm başarımları yeniden kilitli hale gelir, böylece tekrar açılabilirler.",
     "reset-many-detail-games": "Bu oyunların her biri yedeklenir, ardından sıfırlanır:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Bildirimler çalışıyor",
     "gh-check-counters": "İlerleme sayaçları",
     "gh-check-nemirtingas": "Epic emülatörü",
+    "gh-check-readiness": "Emülatör dosyaları",
+    "gh-simple-readiness-problem": "Emülatör dosyaları dikkat gerektiriyor",
+    "gh-readiness-exe-outside": "Seçilen oyun programı AW Next’in denetlediği klasörün ({dir}) içinde değil, bu yüzden oradaki emülatör dosyaları oyunun yüklediği dosyalar değil. Oyunu yeniden seçin.",
+    "gh-readiness-dll-damaged": "{dir} içindeki {file} boş veya bir Windows kitaplığı değil (bir indirme ya da antivirüs bozmuş olabilir), bu yüzden emülatör hiç başlamaz.",
+    "gh-readiness-dll-bitness": "{dir} içindeki {file} {found} bitlik bir dosya, ama adı {wanted} bit diyor; oyun onu yükleyemez ve emülatör hiç başlamaz.",
+    "gh-readiness-dll-other-arch": "Bu oyun {bits} bitlik ve {wanted} dosyasını yüklüyor, ama {dir} içinde yalnızca {otherBits} bitlik sürüm olan {file} var, bu yüzden emülatör yüklenmez.",
+    "gh-readiness-dll-not-beside-exe": "Bu oyun {wanted} dosyasını {dir} içinden yüklüyor ve bu dosya orada yok, bu yüzden emülatör yüklenmez.",
+    "gh-readiness-account-missing": "AW Next’in emülatör için ayarladığı hesap adı, emülatörün ayarlarında eksik. Yeniden yazmak için emülatör ayarlarını tamamlayın.",
     "gh-simple-counters-ok": "Sayıçlar mevcut",
     "gh-simple-counters-missing": "Sayıçlar henüz mevcut değil",
     "gh-simple-counters-none": "Bu oyunun ilerleme sayacı yok",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Yeni bir ön ayar olarak “{name}” adıyla kaydedilecek; başka bir ad vermek için Adı değiştirin.",
     "preset-layer-start-hidden": "Bir ön ayarı özelleştirirken “{start}” gizlenir. Geri getirmek için “{none}” seçin.",
     "preset-play-popup": "Bu ön ayar kartını kendi koduyla çizer, bu yüzden ekranda gerçek bir açılır pencerede oynatılır.",
-    "preset-play-reduced": "Windows daha az animasyon gösterecek şekilde ayarlı, bu yüzden önizleme durağan kalır. Görmek için Windows ayarlarında “Animasyon efektleri”ni yeniden açın."
+    "preset-play-reduced": "Windows daha az animasyon gösterecek şekilde ayarlı, bu yüzden önizleme durağan kalır. Görmek için Windows ayarlarında “Animasyon efektleri”ni yeniden açın.",
+    "auto-backup-title": "Otomatik yedekler",
+    "auto-backup-off": "Kapalı",
+    "auto-backup-daily": "Her gün",
+    "auto-backup-weekly": "Her hafta",
+    "auto-backup-interval": "Birkaç saatte bir",
+    "auto-backup-weekday": "Gün",
+    "auto-backup-every": "Her (saat)",
+    "auto-backup-time": "Saat",
+    "auto-backup-folder": "Klasör",
+    "auto-backup-folder-none": "Klasör seçilmedi",
+    "auto-backup-choose": "Seç…",
+    "auto-backup-keep": "Saklanan yedekler",
+    "auto-backup-postpone": "Bir oyun çalışırken bekle",
+    "auto-backup-now": "Şimdi yedekle",
+    "auto-backup-last": "Son yedek: {date}",
+    "auto-backup-last-failed": "Son yedek başarısız oldu ({date}): {error}",
+    "auto-backup-never": "Henüz otomatik yedek yok.",
+    "auto-backup-need-folder": "Önce bir klasör seç.",
+    "auto-backup-waiting-game": "Oyunun kapanması bekleniyor.",
+    "auto-backup-next": "Sonraki: {date}",
+    "auto-backup-error-folder": "Yedek klasörüne ulaşılamıyor.",
+    "ach-unlock-date-menu": "Kilit açma tarihini değiştir…",
+    "ach-unlock-at-menu": "Şu tarihte açıldı olarak işaretle…",
+    "ach-picked-unlock-at-one": "1 tanesini şu tarihte açıldı olarak işaretle…",
+    "ach-picked-unlock-at": "{count} tanesini şu tarihte açıldı olarak işaretle…",
+    "unlock-date-title": "Kilit açma tarihi",
+    "unlock-date-count": "{count} başarım",
+    "datetime-date": "Tarih",
+    "datetime-time": "Saat",
+    "datetime-now": "Şimdi",
+    "datetime-local-hint": "Yerel saatin.",
+    "datetime-invalid": "Bu geçerli bir tarih ve saat değil.",
+    "datetime-dst-gap": "Bu saat o gün yok: saatler ileri alındı.",
+    "datetime-future": "Gelecekte olmayan bir an seç.",
+    "edit-last-played": "Son oynanmayı düzenle…",
+    "edit-last-played-hint": "Toplam oynama süresi değişmez.",
+    "edit-last-played-failed": "Son oynanma tarihi kaydedilemedi.",
+    "profile-stats-filter-all": "Tüm platformlar",
+    "profile-stats-filter-label": "Platform",
+    "profile-stats-psn-grades": "Kazanılan PlayStation kupaları",
+    "duration-short-days": "{count} g",
+    "duration-short-hours": "{count} sa",
+    "duration-short-minutes": "{count} dk",
+    "duration-short-seconds": "{count} sn"
   },
   "watchdog": {
     "rare": "Nadir {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Bu, AW Next’ten bir test bildirimidir.",
     "playedFor": "{duration} oynadınız",
     "trackingPlaytime": "Oyun süresi izleniyor",
-    "playtime": "Oyun süresi"
+    "playtime": "Oyun süresi",
+    "deckyOpenApp": "AW Next'i aç",
+    "deckyShowOverlay": "Overlay'i göster",
+    "deckyRefresh": "Yenile",
+    "deckySearch": "Başarımlarda ara",
+    "deckyGame": "Oyun",
+    "deckyCurrentGame": "Geçerli oyun",
+    "deckyAll": "Tümü",
+    "deckyLocked": "Kilitli",
+    "deckyUnlocked": "Açılmış",
+    "deckyPinned": "Sabitlenmiş",
+    "deckyPin": "Sabitle",
+    "deckyUnpin": "Sabitlemeyi kaldır",
+    "deckyPrevious": "Önceki",
+    "deckyNext": "Sonraki",
+    "deckyLoading": "Yükleniyor...",
+    "deckyEmpty": "Eşleşen başarım yok.",
+    "deckyNoGame": "Çalışan oyun yok. Yukarıdan birini seçin."
   },
   "platform": {
     "linux": {

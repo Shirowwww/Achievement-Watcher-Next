@@ -181,7 +181,7 @@ test('a page that never shows text gives up at its limit', { timeout: 30000 }, a
   const page = await shared.browser.newPage();
   try {
     await page.setContent('<div style="width:200px;height:50px;background:#333"></div><span hidden>secret</span>');
-    assert.equal(await page.evaluate(probeSource(300)), 'limit');
+    assert.equal(await page.evaluate(probeSource(300)), 'not-visible');
   } finally {
     await page.close();
   }

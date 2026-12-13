@@ -161,6 +161,14 @@
         "description": "Press this hotkey while a game is running to show the in-game achievements overlay. Click the pencil to change it, or the eye to preview the overlay without launching a game.",
         "preview": "Preview the overlay"
       },
+      "interactHotkey": {
+        "name": "Overlay mouse shortcut",
+        "description": "While the overlay is open, this shortcut lets your clicks through to the game, and again brings them back to the overlay."
+      },
+      "keyboardHotkey": {
+        "name": "Overlay keyboard shortcut",
+        "description": "While the overlay is open, this shortcut gives it the keyboard to search or use its menus, and again hands the keyboard back to the game."
+      },
       "scale": "Notification Scale",
       "duration": "Animation duration"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Game titles in my language",
         "description": "Show each game under the title Steam gives it in your achievement language, when Steam has one. The English title stays the fallback, and a name you set yourself always wins."
+      },
+      "extraLanguages": {
+        "name": "Extra achievement languages",
+        "description": "Steam language names separated by commas, for example: french, german. Achievement texts are also kept in these languages, beside English and the interface language.",
+        "invalid": "Not a Steam language name: {names}"
       },
       "startup": {
         "name": "Launch at startup",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Delivery on Linux",
         "common": "Basics",
         "toast": "Windows notification",
         "transport": "Integrations",
@@ -650,6 +664,20 @@
       },
       "testHint": "Each button shows a sample notification with your current settings.",
       "option": {
+        "linuxRoute": {
+          "description": "How each kind of notification reaches you on Linux. Automatic follows the mode above, and uses the Steam toast in Game Mode when the Decky plugin is installed.",
+          "main": "Unlocks",
+          "rare": "Rare unlocks",
+          "platinum": "100% completion",
+          "progress": "Progress",
+          "playtime": "Playtime",
+          "value": {
+            "auto": "Automatic",
+            "popup": "Animated popup",
+            "decky": "Steam toast (Decky)",
+            "system": "System notification"
+          }
+        },
         "transportMode": {
           "name": "Notification transport",
           "description": "Choose a single active notification system",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Sound for progress popups. “Same as unlocks” keeps the sound above, “None” mutes them while unlocks keep their sound.",
         "overlayVolume": "Volume",
         "overlayVolumeDesc": "Loudness of notification sounds - in-game overlay popups can be boosted up to 200%, custom toast sounds cap at 100%",
+        "overlayVolumeRare": "Rare volume",
+        "overlayVolumePlatinum": "Platinum volume",
+        "overlayVolumeProgress": "Progress volume",
+        "overlayVolumeKindDesc": "Loudness of this kind of notification; left on its default it follows the main volume",
+        "overlayVolumeMain": "Main",
         "overlayDuration": "Duration",
         "overlayDurationDesc": "How long the in-game overlay popup stays on screen. Auto lets the preset decide; a value caps the on-screen time.",
         "overlayDurationAuto": "Auto",
@@ -1330,7 +1363,11 @@
             "empty": "You have no presets of your own yet. Make one in the designer and it shows up here.",
             "search": "Search presets",
             "noMatch": "No preset matches.",
-            "states": "Show cards as"
+            "states": "Show cards as",
+            "all": "All",
+            "favorites": "Favorites",
+            "favorite": "Favorite",
+            "noFavorites": "No favorites yet: star a preset to keep it here."
           }
         },
         "souvenirTitle": "Souvenir screenshot",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "One clip keeps achievements unlocked a few seconds apart in a single video. One per achievement saves a video for each, named after it.",
         "clipCombineJoin": "One clip",
         "clipCombineSeparate": "One per achievement",
+        "clipReplay": "Recorder",
+        "clipReplayDesc": "AW Next records the game itself. With NVIDIA or AMD Instant Replay, the graphics driver records instead: after each unlock it saves its buffer, and the unlock is cut out of that file without re-encoding. For AMD, AW Next presses your Save Instant Replay shortcut. Turn on Instant Replay and desktop capture in the NVIDIA App or AMD Software first.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Delete the driver's replay",
+        "clipReplayDeleteDesc": "Once the clip is cut, deletes the replay file the driver saved for it. Only that file is touched, and only if nothing changed it in the meantime.",
+        "clipReplayHistory": "Join nearby saves",
+        "clipReplayHistoryDesc": "Keeps each replay for up to 145 seconds, so an unlock close to an earlier one can be cut across both saves. Holds at most 32 files or 16 GB.",
         "clipEngine": "Recorder",
         "clipEngineDesc": "gpu-screen-recorder records with the graphics card at almost no cost. The software recorder works on any PC but encodes on the processor, saves WebM files and records the whole PC's sound.",
         "clipEngineSoftware": "Software (uses the processor)",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360 emulator"
       },
       "xlln": {
-        "description": "Games for Windows LIVE, through XLiveLessNess"
+        "description": "Games for Windows LIVE, through XLiveLessNess or xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Emulator games from your RetroAchievements account. Connect it in Settings > Accounts; new unlocks are announced while an emulator is running."
       },
       "psnLibrary": {
         "description": "Games and trophies from your PlayStation account. Connect it in Settings > Accounts; the library follows it on its own."
+      },
+      "pocketpsn": {
+        "name": "Use PocketPSN when Exophase has no trophy list",
+        "description": "PlayStation trophy lists and the platinum rarity come from Exophase first. When it has nothing for a game, AW Next looks on PocketPSN."
       },
       "markerpatch": {
         "name": "Game fixes and ports",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (default): toggle the in-game overlay. Change it in Settings > General.",
         "Ctrl+Alt+Shift+Arrows move the overlay; Ctrl+Alt+Shift+1-5 snap it to a preset position; Ctrl+Alt+Shift+C toggles click-through.",
+        "Ctrl+Alt+Shift+F gives the overlay the keyboard, to search or use its menus; press it again to hand the keyboard back to the game.",
         "In the overlay, / focuses the search and Esc clears it. In the preset designer, Ctrl+Z and Ctrl+Y undo and redo.",
         "Ctrl+F focuses the Settings search and Esc clears it. F5 refreshes the library."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton prefix",
+    "addPrefixHint": "the folder that holds drive_c",
+    "prefixInvalid": "This folder is not a Wine prefix. Pick the one that holds drive_c and user.reg.",
+    "prefixAdded": "Prefix added: {path}. The search ran again with it.",
     "settingsLabel": "First-run guide",
     "settingsButton": "Open guide",
     "settingsHelp": "Reopen the setup guide for profile, folders, sources, and notifications.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Overlay control",
     "controllerHint": "Open: Back + Start + LB · Overlay control: LB + X · Move/scroll: LB + RB",
     "controllerOpen": "Open",
-    "controllerMove": "Move/scroll"
+    "controllerMove": "Move/scroll",
+    "navHint": "{navigate} Navigate · {select} Select · {menu} Menu · {back} Back · {move} Move · {scroll} Scroll",
+    "actionFailed": "This achievement could not be changed.",
+    "continueInWindow": "Continue in the AW Next window."
   },
   "dialogs": {
     "find-step-folders": "Looking for game folders",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Reset achievements of {count} games…",
     "remove-many-menu": "Remove {count} games from AW Next",
     "selection-clear": "Clear selection",
+    "selection-count": "{count} selected",
+    "selection-hide": "Hide",
     "reset-many-confirm-title": "Reset the achievements of these games?",
     "reset-many-confirm-message": "Every achievement of {count} game(s) goes back to locked, so they can be unlocked again.",
     "reset-many-detail-games": "Each of these games is backed up, then reset:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Notifications working",
     "gh-check-counters": "Progress counters",
     "gh-check-nemirtingas": "Epic emulator",
+    "gh-check-readiness": "Emulator files",
+    "gh-simple-readiness-problem": "Emulator files need attention",
+    "gh-readiness-exe-outside": "The chosen game program is not inside the folder AW Next checks ({dir}), so the emulator files there are not the ones the game loads. Locate the game again.",
+    "gh-readiness-dll-damaged": "{file} in {dir} is empty or is not a Windows library (a download or an antivirus may have damaged it), so the emulator never starts.",
+    "gh-readiness-dll-bitness": "{file} in {dir} is a {found}-bit file but its name says {wanted}-bit, so the game cannot load it and the emulator never starts.",
+    "gh-readiness-dll-other-arch": "This game is {bits}-bit and loads {wanted}, but {dir} only holds {file}, the {otherBits}-bit one, so the emulator is not loaded.",
+    "gh-readiness-dll-not-beside-exe": "This game loads {wanted} from {dir}, and that file is missing there, so the emulator is not loaded.",
+    "gh-readiness-account-missing": "The account name AW Next sets up for the emulator is missing from its settings. Complete the emulator settings to write it again.",
     "gh-simple-counters-ok": "Counters available",
     "gh-simple-counters-missing": "Counters not available yet",
     "gh-simple-counters-none": "This game has no progress counters",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "It will be saved as a new preset, \"{name}\"; change the Name to call it something else.",
     "preset-layer-start-hidden": "\"{start}\" is hidden while you customize a preset. Choose \"{none}\" to get it back.",
     "preset-play-popup": "This preset draws its card with code of its own, so it plays in a real popup, on screen.",
-    "preset-play-reduced": "Windows is set to show fewer animations, so the preview stays still. Turn \"Animation effects\" back on in Windows settings to see them."
+    "preset-play-reduced": "Windows is set to show fewer animations, so the preview stays still. Turn \"Animation effects\" back on in Windows settings to see them.",
+    "auto-backup-title": "Automatic backups",
+    "auto-backup-off": "Off",
+    "auto-backup-daily": "Every day",
+    "auto-backup-weekly": "Every week",
+    "auto-backup-interval": "Every few hours",
+    "auto-backup-weekday": "Day",
+    "auto-backup-every": "Every (hours)",
+    "auto-backup-time": "Time",
+    "auto-backup-folder": "Folder",
+    "auto-backup-folder-none": "No folder chosen",
+    "auto-backup-choose": "Choose…",
+    "auto-backup-keep": "Backups kept",
+    "auto-backup-postpone": "Wait while a game runs",
+    "auto-backup-now": "Back up now",
+    "auto-backup-last": "Last backup: {date}",
+    "auto-backup-last-failed": "Last backup failed ({date}): {error}",
+    "auto-backup-never": "No automatic backup yet.",
+    "auto-backup-need-folder": "Choose a folder first.",
+    "auto-backup-waiting-game": "Waiting for the game to close.",
+    "auto-backup-next": "Next: {date}",
+    "auto-backup-error-folder": "The backup folder cannot be reached.",
+    "ach-unlock-date-menu": "Change unlock date…",
+    "ach-unlock-at-menu": "Mark as unlocked on…",
+    "ach-picked-unlock-at-one": "Mark 1 as unlocked on…",
+    "ach-picked-unlock-at": "Mark {count} as unlocked on…",
+    "unlock-date-title": "Unlock date",
+    "unlock-date-count": "{count} achievements",
+    "datetime-date": "Date",
+    "datetime-time": "Time",
+    "datetime-now": "Now",
+    "datetime-local-hint": "Your local time.",
+    "datetime-invalid": "This is not a valid date and time.",
+    "datetime-dst-gap": "This time does not exist on that day: the clocks went forward.",
+    "datetime-future": "Pick a moment that is not in the future.",
+    "edit-last-played": "Edit last played…",
+    "edit-last-played-hint": "Total playtime stays as it is.",
+    "edit-last-played-failed": "Could not save the last played date.",
+    "profile-stats-filter-all": "All platforms",
+    "profile-stats-filter-label": "Platform",
+    "profile-stats-psn-grades": "PlayStation trophies earned",
+    "duration-short-days": "{count}d",
+    "duration-short-hours": "{count}h",
+    "duration-short-minutes": "{count}m",
+    "duration-short-seconds": "{count}s"
   },
   "watchdog": {
     "rare": "Rare {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "This is a test notification from AW Next.",
     "playedFor": "You played for {duration}",
     "trackingPlaytime": "Tracking playtime",
-    "playtime": "Playtime"
+    "playtime": "Playtime",
+    "deckyOpenApp": "Open AW Next",
+    "deckyShowOverlay": "Show overlay",
+    "deckyRefresh": "Refresh",
+    "deckySearch": "Search achievements",
+    "deckyGame": "Game",
+    "deckyCurrentGame": "Current game",
+    "deckyAll": "All",
+    "deckyLocked": "Locked",
+    "deckyUnlocked": "Unlocked",
+    "deckyPinned": "Pinned",
+    "deckyPin": "Pin",
+    "deckyUnpin": "Unpin",
+    "deckyPrevious": "Previous",
+    "deckyNext": "Next",
+    "deckyLoading": "Loading...",
+    "deckyEmpty": "No achievement matches.",
+    "deckyNoGame": "No game is running. Pick one above."
   },
   "platform": {
     "linux": {

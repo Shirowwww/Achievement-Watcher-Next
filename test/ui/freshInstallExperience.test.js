@@ -25,7 +25,12 @@ test('the look-and-alerts step keeps its seven non-source choices', () => {
 test('onboarding exposes every source switch from Settings', () => {
   const html = fs.readFileSync(path.join(root, 'app', 'view', 'app.html'), 'utf8');
   const settingsBlock = (html.match(/<ul id="options-source[^"]*" class="source-list">[\s\S]*?<\/ul>/g) || []).join('\n');
-  const settingsSources = [...settingsBlock.matchAll(/id="option_([^"]+)"/g)].map((match) => match[1]).sort();
+  // Data options (util/dataOptions.js) sit among the sources but add no games: onboarding skips them.
+  const dataOptions = Object.keys(require('../../app/util/dataOptions.js').DEFAULTS);
+  const settingsSources = [...settingsBlock.matchAll(/id="option_([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((key) => !dataOptions.includes(`achievement_source.${key}`))
+    .sort();
   const onboardingSources = [...html.matchAll(/id="onboard-src-([^"-]+)"/g)].map((match) => match[1]).sort();
 
   assert.ok(settingsSources.length > 9, 'the test must cover the complete current source list');

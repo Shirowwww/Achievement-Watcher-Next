@@ -56,6 +56,7 @@ const RULES = [
   { path: NOTIFICATION_HEALTH_FILE, include: false, why: 'delivery health of this machine' },
   { path: USER_DIR_FILE, include: false, why: 'emulator save folders found on this machine, rediscovered by a scan' },
   { path: 'cfg/steamdb.json', include: false, why: 'name cache' },
+  { path: 'cfg/profileBackupState.json', include: false, why: 'automatic backup runs of this machine and the archives it may delete' },
   { path: PLAYTIME_RELATIVE, include: false, why: 'playtime counters without a registry, carried in the manifest and merged with max()' },
 
   // Excluded because it is regenerated.

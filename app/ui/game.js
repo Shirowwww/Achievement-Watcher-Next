@@ -332,6 +332,35 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       if (event.key === 'Escape' && pickedRows().length) clearPicks();
     });
 
+    // Asks for an unlock date, then marks (or re-dates) the named achievements with it.
+    const askUnlockDate = async (appid, source, names, title) => {
+      const remote = require('@electron/remote');
+      const path = require('path');
+      const { t } = require(path.join(remote.app.getAppPath(), 'locale/t.js'));
+      const manualUnlock = require(path.join(remote.app.getAppPath(), 'parser/manualUnlock.js'));
+      let initialMs = Date.now();
+      try {
+        const file = manualUnlock.sidecarFile();
+        const entry = file && (manualUnlock.readMap(file)[manualUnlock.gameKey(appid, source)] || {})[names[0]];
+        if (entry && Number(entry.earned_time) > 0) initialMs = Number(entry.earned_time) * 1000;
+      } catch {
+        /* no sidecar yet: start from now */
+      }
+      // The band paints the game's cover from its tile; the record itself is not needed here.
+      const at = await window.DateTimePrompt?.open({
+        glyph: 'fa-trophy',
+        title: t('unlock-date-title', 'Unlock date', 'Date de déblocage'),
+        subtitle: names.length === 1 ? title : t('unlock-date-count', '{count} achievements', '{count} succès', { count: names.length }),
+        game: null,
+        appid,
+        initialMs,
+      });
+      if (!at) return { changed: false };
+      return names.length === 1
+        ? window.app?.manualUnlockAction?.(appid, source, names[0], 'mark-unlocked', at)
+        : window.app?.manualUnlockManyAction?.(appid, source, names, 'mark-unlocked', at);
+    };
+
     const pickedMenu = (rows, appid, source) => {
       const remote = require('@electron/remote');
       const { t } = require(require('path').join(remote.app.getAppPath(), 'locale/t.js'));
@@ -349,6 +378,17 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
               ? t('ach-picked-unlock-one', 'Mark 1 as unlocked', 'Marquer 1 comme débloqué')
               : t('ach-picked-unlock', 'Mark {count} as unlocked', 'Marquer {count} comme débloqués', { count: locked.length }),
           click: () => done(window.app?.manualUnlockManyAction?.(appid, source, locked, 'mark-unlocked')),
+        });
+      }
+      // One date for every picked row that is locked or manually unlocked: new ones are dated, manual ones re-dated.
+      const datable = [...locked, ...manual];
+      if (datable.length) {
+        items.push({
+          label:
+            datable.length === 1
+              ? t('ach-picked-unlock-at-one', 'Mark 1 as unlocked on…', 'Marquer 1 comme débloqué le…')
+              : t('ach-picked-unlock-at', 'Mark {count} as unlocked on…', 'Marquer {count} comme débloqués le…', { count: datable.length }),
+          click: () => done(askUnlockDate(appid, source, datable, '')),
         });
       }
       if (manual.length) {
@@ -439,15 +479,29 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
         });
       }
       if (manual) {
-        items.push({
-          label: $('#game-list').attr('data-ctx-clearmanualunlock') || '',
-          click: () => window.app?.manualUnlockAction?.(appid, source, name, 'clear-manual'),
-        });
+        const { t } = require(require('path').join(remote.app.getAppPath(), 'locale/t.js'));
+        items.push(
+          {
+            label: t('ach-unlock-date-menu', 'Change unlock date…', 'Changer la date de déblocage…'),
+            click: () => askUnlockDate(appid, source, [name], row.find('.content .title').first().text().trim()),
+          },
+          {
+            label: $('#game-list').attr('data-ctx-clearmanualunlock') || '',
+            click: () => window.app?.manualUnlockAction?.(appid, source, name, 'clear-manual'),
+          }
+        );
       } else if (!achieved) {
-        items.push({
-          label: $('#game-list').attr('data-ctx-manualunlock') || '',
-          click: () => window.app?.manualUnlockAction?.(appid, source, name, 'mark-unlocked'),
-        });
+        const { t } = require(require('path').join(remote.app.getAppPath(), 'locale/t.js'));
+        items.push(
+          {
+            label: $('#game-list').attr('data-ctx-manualunlock') || '',
+            click: () => window.app?.manualUnlockAction?.(appid, source, name, 'mark-unlocked'),
+          },
+          {
+            label: t('ach-unlock-at-menu', 'Mark as unlocked on…', 'Marquer comme débloqué le…'),
+            click: () => askUnlockDate(appid, source, [name], row.find('.content .title').first().text().trim()),
+          }
+        );
       } else {
         const { t } = require(require('path').join(remote.app.getAppPath(), 'locale/t.js'));
         items.push({

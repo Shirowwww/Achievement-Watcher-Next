@@ -349,6 +349,39 @@ let runningAppid;
 let overlayOpened = false;
 // The playtime monitor instance once init() resolves; used to reload the game index on request.
 let playtimeMonitorEmitter = null;
+const playtimePopups = require('./playtime/popupGate.js').createPlaytimePopupGate({ log: (line) => debug.log(line) });
+
+// `playedSeconds` is null for a launch. The text is localized here: the monitor emits raw seconds.
+function showPlaytimePopup(game, playedSeconds) {
+  if (!app.options.notification?.playtime) return;
+  const wdStrings = notifyStrings.forLang(app.options.achievement.lang);
+  const hdLang = notifyStrings.humanizeLocale(app.options.achievement.lang);
+  let description;
+  if (playedSeconds != null) {
+    const humanized =
+      playedSeconds < 60
+        ? humanizeDuration(playedSeconds * 1000, { language: hdLang, units: ['s'], round: true })
+        : humanizeDuration(playedSeconds * 1000, { language: hdLang, units: ['h', 'm'], round: true });
+    description = notifyStrings.interpolate(wdStrings.playedFor, { duration: humanized });
+  } else {
+    description = wdStrings.trackingPlaytime;
+  }
+  const artwork = resolvePlaytimeArtwork(game);
+  notify(
+    {
+      notificationType: 'playtime',
+      appid: game.appid,
+      gameDisplayName: game.name,
+      achievementDisplayName: game.name || wdStrings.playtime,
+      achievementDescription: description,
+      icon: artwork.icon,
+      gameIcon: artwork.gameIcon,
+      image: artwork.image,
+      silent: true, // playtime overlay notifications never play a sound
+    },
+    notifyOptions(app.options, { toastId: app.toastID, attribution: 'AW Next', imageIntegration: '1', sound: false, rumble: false })
+  );
+}
 let playtimeIndexReloadQueued = false;
 let xboxPollState = null;
 // The same notify as the live watchers below: souvenir, library report, linked trophy, 100% popup.
@@ -639,6 +672,32 @@ function toggleOverlayForRunningGame(fromController = false) {
   overlayControllerService?.notifyOverlayPresentationChanged(overlayOpened, 'overlay-toggled');
 }
 
+// Steam's Game Mode: the Decky plugin's bridge (watchdog/decky/), Linux only.
+function startDeckyBridge() {
+  if (process.platform !== 'linux') return;
+  try {
+    require('./decky/index.js').start({
+      steamBridge: websocket.steamBridge,
+      userData: userDataDir(),
+      runningAppid: () => runningAppid || null,
+      language: () => (app.options && app.options.achievement && app.options.achievement.lang) || 'english',
+      openOverlay: (appid) => {
+        SpawnOverlayNotification([`--wintype=overlay`, `--appid=${appid || overlayTarget.appidFor(runningAppid)}`, '--description=open']);
+        overlayOpened = true;
+        overlayControllerService?.notifyOverlayPresentationChanged(true, 'overlay-toggled');
+      },
+      send: (message) => {
+        if (typeof process.send !== 'function' || !process.connected) return false;
+        process.send(message);
+        return true;
+      },
+      log: (message) => debug.log(message),
+    });
+  } catch (err) {
+    debug.error(`[decky] ${err.message || err}`);
+  }
+}
+
 // Native controller input is polled here; window operations are forwarded to the main process.
 let overlayControllerService = null;
 
@@ -758,6 +817,10 @@ function handleControllerAction(type, payload = {}) {
     case 'overlay.scroll-page':
     case 'overlay.nudge':
     case 'overlay.snap-cycle':
+    case 'overlay.navigate':
+    case 'overlay.activate':
+    case 'overlay.context':
+    case 'overlay.back':
       forwardOverlayControl(action.replace('overlay.', ''), payload);
       return;
     default:
@@ -848,6 +911,12 @@ process.on('message', (msg) => {
       .relock(appid, msg.relockAchievement.names)
       .then((count) => debug.log(`[relock] ${count} achievement(s) relocked in the baseline of ${appid}`))
       .catch((err) => debug.warn(`[relock] could not relock the baseline of ${appid}: ${err.message || err}`));
+    return;
+  }
+  // The user set a game's "Last played": a session of it running now keeps that date when it saves.
+  if (msg.pinLastPlayed && msg.pinLastPlayed.appid) {
+    const pinned = playtimeMonitorEmitter?.pinLastPlayed?.(String(msg.pinLastPlayed.appid), msg.pinLastPlayed.at) === true;
+    if (pinned) debug.log(`[Playtime] last played of ${msg.pinLastPlayed.appid} set by the user for the running session`);
     return;
   }
   // The app holds the overlay shortcut; this is the press coming back.
@@ -997,6 +1066,7 @@ var app = {
       // Windows toasts resolve their sound from the same overlay settings as the in-game
       // overlay (Sound / Random Sound / Volume); refresh on every settings reload too.
       notify.setOverlayOptions(self.options.overlay || {});
+      notify.setRouteOptions(self.options.notification_route || null);
       notify.setTitleOptions({
         // On by default: only an explicit false in options.ini turns translated titles off.
         localized: self.options.achievement?.localizedGameTitles !== false,
@@ -1176,6 +1246,7 @@ var app = {
     // notify every achievement at once; the second is what boot-seed below must stay silent for. A
     // root that appeared after startup holds only new folders, so its snapshot stays empty.
     const preexistingChildren = new Set();
+    const watchedSinceUnix = Math.floor((catchUpSince || Date.now()) / 1000);
     if (!catchUpSince) {
       try {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1400,7 +1471,7 @@ var app = {
               readAt.unix(),
               achievements.filter((a) => !a.Achieved).map((a) => (findSchemaAchievement(schemaIndex, a) || {}).name).filter(Boolean)
             );
-            const seedNotifyNames = seedOnly ? seedPreviewNames(preUnlocked, schemaIndex, seedNotifyLimit) : new Set();
+            const seedNotifyNames = seedOnly ? seedPreviewNames(preUnlocked, schemaIndex, seedNotifyLimit, { since: watchedSinceUnix }) : new Set();
             if (seedOnly)
               debug.log(
                 `Boot-seed: first observation of ${appID} (${preUnlocked.length} pre-unlocked) > notifying latest ${seedNotifyNames.size}, then seeding baseline`
@@ -1810,40 +1881,8 @@ var app = {
           }
           forwardGameActivity();
           syncClipRecorder();
-          if (app.options.notification.playtime) {
-            // Localize the playtime text here (the monitor stays language-agnostic and emits raw seconds).
-            const wdStrings = notifyStrings.forLang(app.options.achievement.lang);
-            const hdLang = notifyStrings.humanizeLocale(app.options.achievement.lang);
-            let description;
-            if (isExit) {
-              const humanized =
-                playedSeconds < 60
-                  ? humanizeDuration(playedSeconds * 1000, { language: hdLang, units: ['s'], round: true })
-                  : humanizeDuration(playedSeconds * 1000, {
-                      language: hdLang,
-                      units: ['h', 'm'],
-                      round: true,
-                    });
-              description = notifyStrings.interpolate(wdStrings.playedFor, { duration: humanized });
-            } else {
-              description = wdStrings.trackingPlaytime;
-            }
-            const artwork = resolvePlaytimeArtwork(game);
-            notify(
-              {
-                notificationType: 'playtime',
-                appid: game.appid,
-                gameDisplayName: game.name,
-                achievementDisplayName: game.name || wdStrings.playtime,
-                achievementDescription: description,
-                icon: artwork.icon,
-                gameIcon: artwork.gameIcon,
-                image: artwork.image,
-                silent: true, // playtime overlay notifications never play a sound
-              },
-              notifyOptions(app.options, { toastId: app.toastID, attribution: 'AW Next', imageIntegration: '1', sound: false, rumble: false })
-            );
-          }
+          // Tracking above starts at once; the popup waits for startup (options may not be loaded yet).
+          playtimePopups.offer({ appid: game.appid, exit: isExit, show: () => showPlaytimePopup(game, isExit ? playedSeconds : null) });
         });
 
         // Sync games already running when the monitor starts without fake launch notifications.
@@ -1865,15 +1904,19 @@ var app = {
 
     await playtimeMonitorReady;
 
-    app.start().catch((err) => {
-      debug.log(err);
-    });
+    app
+      .start()
+      .catch((err) => {
+        debug.log(err);
+      })
+      .finally(() => playtimePopups.release());
 
     try {
       websocket();
     } catch (err) {
       debug.error(err);
     }
+    startDeckyBridge();
   } catch (err) {
     debug.error(err);
     process.exit();

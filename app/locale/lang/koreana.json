@@ -161,6 +161,14 @@
         "description": "게임이 실행 중일 때 이 단축키를 누르면 게임 내 도전 과제 오버레이가 나타납니다. 연필 아이콘을 클릭해 단축키를 바꾸거나, 눈 아이콘을 클릭해 게임을 실행하지 않고 오버레이를 미리 볼 수 있습니다.",
         "preview": "오버레이 미리 보기"
       },
+      "interactHotkey": {
+        "name": "오버레이 마우스 단축키",
+        "description": "오버레이가 열려 있는 동안 이 단축키는 클릭을 게임으로 통과시키고, 다시 누르면 오버레이로 되돌립니다."
+      },
+      "keyboardHotkey": {
+        "name": "오버레이 키보드 단축키",
+        "description": "오버레이가 열려 있는 동안 이 단축키는 검색이나 메뉴 사용을 위해 키보드를 오버레이에 넘기고, 다시 누르면 게임에 되돌려 줍니다."
+      },
       "scale": "알림 크기",
       "duration": "애니메이션 지속 시간"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "내 언어로 게임 제목 표시",
         "description": "Steam에 업적 언어의 제목이 있으면 그 제목으로 각 게임을 표시합니다. 영어 제목은 대체용으로 남고, 직접 지정한 이름이 항상 우선합니다."
+      },
+      "extraLanguages": {
+        "name": "도전 과제 추가 언어",
+        "description": "쉼표로 구분한 Steam 언어 이름입니다. 예: french, german. 영어와 인터페이스 언어 외에 이 언어로도 도전 과제 텍스트를 보관합니다.",
+        "invalid": "Steam 언어 이름이 아닙니다: {names}"
       },
       "startup": {
         "name": "시작할 때 실행",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Linux 알림 전달 방식",
         "common": "기본",
         "toast": "Windows 알림",
         "transport": "연동",
@@ -650,6 +664,20 @@
       },
       "testHint": "각 버튼은 현재 설정으로 샘플 알림을 표시합니다.",
       "option": {
+        "linuxRoute": {
+          "description": "Linux에서 알림 종류별로 전달되는 방식입니다. 자동은 위의 모드를 따르며, Decky 플러그인이 설치되어 있으면 게임 모드에서 Steam 알림을 사용합니다.",
+          "main": "도전 과제 달성",
+          "rare": "희귀 도전 과제 달성",
+          "platinum": "100% 완료",
+          "progress": "진행 상황",
+          "playtime": "플레이 시간",
+          "value": {
+            "auto": "자동",
+            "popup": "애니메이션 팝업",
+            "decky": "Steam 알림(Decky)",
+            "system": "시스템 알림"
+          }
+        },
         "transportMode": {
           "name": "알림 전달 방식",
           "description": "사용할 알림 시스템을 하나만 고르세요",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "진행도 팝업의 소리입니다. \"해제와 동일\"을(를) 선택하면 위의 소리가 유지되고, \"없음\"을(를) 선택하면 해제 소리는 그대로 두고 진행도만 무음이 됩니다.",
         "overlayVolume": "음량",
         "overlayVolumeDesc": "알림 소리의 크기입니다. 게임 내 오버레이 팝업은 최대 200%까지 키울 수 있고, 사용자 지정 Windows 알림 소리는 100%가 한계입니다",
+        "overlayVolumeRare": "희귀 음량",
+        "overlayVolumePlatinum": "플래티넘 음량",
+        "overlayVolumeProgress": "진행도 음량",
+        "overlayVolumeKindDesc": "이 종류 알림의 음량입니다. 기본값이면 기본 음량을 따릅니다",
+        "overlayVolumeMain": "기본",
         "overlayDuration": "표시 시간",
         "overlayDurationDesc": "게임 내 오버레이 팝업이 화면에 머무는 시간입니다. 자동은 프리셋에 맡기고, 값을 지정하면 그 시간을 넘지 않습니다.",
         "overlayDurationAuto": "자동",
@@ -1330,7 +1363,11 @@
             "empty": "아직 내 프리셋이 없습니다. 디자이너에서 만들면 여기에 표시됩니다.",
             "search": "프리셋 검색",
             "noMatch": "일치하는 프리셋이 없습니다.",
-            "states": "카드 표시 방식"
+            "states": "카드 표시 방식",
+            "all": "전체",
+            "favorites": "즐겨찾기",
+            "favorite": "즐겨찾기",
+            "noFavorites": "아직 즐겨찾기가 없습니다. 프리셋에 별표를 하면 여기에 보관됩니다."
           }
         },
         "souvenirTitle": "기념 스크린샷",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "하나의 클립은 몇 초 간격으로 달성한 도전 과제를 하나의 비디오에 담습니다. 도전 과제별 하나는 각 도전 과제의 이름을 붙인 비디오를 따로 저장합니다.",
         "clipCombineJoin": "하나의 클립",
         "clipCombineSeparate": "도전 과제별 하나",
+        "clipReplay": "녹화 방식",
+        "clipReplayDesc": "AW Next가 직접 게임을 녹화합니다. NVIDIA 또는 AMD 인스턴트 리플레이를 사용하면 그래픽 드라이버가 대신 녹화합니다. 도전 과제를 달성할 때마다 버퍼를 저장하고, 그 순간을 재인코딩 없이 파일에서 잘라냅니다. AMD에서는 AW Next가 인스턴트 리플레이 저장 단축키를 누릅니다. 먼저 NVIDIA 앱 또는 AMD Software에서 인스턴트 리플레이와 데스크톱 캡처를 켜세요.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "드라이버 리플레이 삭제",
+        "clipReplayDeleteDesc": "클립을 잘라낸 뒤 드라이버가 그 클립을 위해 저장한 리플레이 파일을 삭제합니다. 그 파일만 대상이며, 그 사이에 변경되지 않은 경우에만 삭제합니다.",
+        "clipReplayHistory": "가까운 저장 잇기",
+        "clipReplayHistoryDesc": "각 리플레이를 최대 145초 동안 보관해, 이전 도전 과제와 가까운 도전 과제를 두 저장에 걸쳐 잘라낼 수 있게 합니다. 최대 32개 파일 또는 16GB.",
         "clipEngine": "녹화기",
         "clipEngineDesc": "gpu-screen-recorder는 그래픽 카드로 녹화하므로 부담이 거의 없습니다. 소프트웨어 녹화기는 어떤 PC에서나 작동하지만 프로세서로 인코딩하고, WebM 파일로 저장하며, PC 전체의 소리를 녹음합니다.",
         "clipEngineSoftware": "소프트웨어(프로세서 사용)",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360 에뮬레이터"
       },
       "xlln": {
-        "description": "XLiveLessNess를 통한 Games for Windows LIVE"
+        "description": "XLiveLessNess 또는 xlive-steamworks를 통한 Games for Windows LIVE"
       },
       "retroAchievements": {
         "description": "RetroAchievements 계정의 에뮬레이터 게임입니다. 설정 > 계정에서 연결하세요. 에뮬레이터가 실행되는 동안 새로 달성한 항목이 알림으로 표시됩니다."
       },
       "psnLibrary": {
         "description": "PlayStation 계정의 게임과 트로피입니다. 설정 > 계정에서 연결하세요. 라이브러리는 계정을 저절로 따라갑니다."
+      },
+      "pocketpsn": {
+        "name": "Exophase에 트로피 목록이 없으면 PocketPSN 사용",
+        "description": "PlayStation 트로피 목록과 플래티넘 희귀도는 먼저 Exophase에서 가져옵니다. 게임 정보가 없으면 AW Next가 PocketPSN에서 찾습니다."
       },
       "markerpatch": {
         "name": "게임 수정 및 이식",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K(기본값): 게임 내 오버레이를 켜고 끕니다. 설정 > 일반에서 바꿀 수 있습니다.",
         "Ctrl+Alt+Shift+방향키는 오버레이를 옮기고, Ctrl+Alt+Shift+1-5는 미리 정한 위치에 맞추고, Ctrl+Alt+Shift+C는 클릭 통과를 전환합니다.",
+        "Ctrl+Alt+Shift+F 를 누르면 오버레이가 키보드를 받아 검색하거나 메뉴를 쓸 수 있습니다. 다시 누르면 키보드를 게임에 돌려줍니다.",
         "오버레이에서는 /로 검색에 포커스를 두고 Esc로 지웁니다. 프리셋 디자이너에서는 Ctrl+Z와 Ctrl+Y로 실행 취소와 다시 실행을 합니다.",
         "Ctrl+F는 설정 검색에 포커스를 두고 Esc는 지웁니다. F5는 라이브러리를 새로 고칩니다."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton 프리픽스",
+    "addPrefixHint": "drive_c가 들어 있는 폴더",
+    "prefixInvalid": "이 폴더는 Wine 프리픽스가 아닙니다. drive_c와 user.reg가 들어 있는 폴더를 선택하세요.",
+    "prefixAdded": "프리픽스를 추가했습니다: {path}. 이 프리픽스를 포함해 다시 검색했습니다.",
     "settingsLabel": "첫 실행 안내",
     "settingsButton": "안내 열기",
     "settingsHelp": "프로필, 폴더, 소스, 알림을 설정하는 안내를 다시 엽니다.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "오버레이 조작",
     "controllerHint": "열기: 보기 + 메뉴 + LB · 오버레이 조작: LB + X · 이동/스크롤: LB + RB",
     "controllerOpen": "열기",
-    "controllerMove": "이동/스크롤"
+    "controllerMove": "이동/스크롤",
+    "navHint": "{navigate} 탐색 · {select} 선택 · {menu} 메뉴 · {back} 뒤로 · {move} 이동 · {scroll} 스크롤",
+    "actionFailed": "이 도전 과제를 변경할 수 없습니다.",
+    "continueInWindow": "AW Next 창에서 계속하세요."
   },
   "dialogs": {
     "find-step-folders": "게임 폴더를 찾는 중",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "{count}개 게임의 도전 과제 초기화…",
     "remove-many-menu": "{count}개 게임을 AW Next에서 제거",
     "selection-clear": "선택 해제",
+    "selection-count": "{count}개 선택됨",
+    "selection-hide": "숨기기",
     "reset-many-confirm-title": "이 게임들의 도전 과제를 초기화할까요?",
     "reset-many-confirm-message": "{count}개 게임의 모든 도전 과제가 미달성 상태로 돌아가므로 다시 달성할 수 있습니다.",
     "reset-many-detail-games": "다음 게임은 각각 백업한 뒤 초기화합니다:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "알림이 정상 작동합니다",
     "gh-check-counters": "진행 카운터",
     "gh-check-nemirtingas": "Epic 에뮬레이터",
+    "gh-check-readiness": "에뮬레이터 파일",
+    "gh-simple-readiness-problem": "에뮬레이터 파일을 확인해야 합니다",
+    "gh-readiness-exe-outside": "선택한 게임 프로그램이 AW Next가 확인하는 폴더({dir}) 안에 없으므로, 그곳의 에뮬레이터 파일은 게임이 불러오는 파일이 아닙니다. 게임 위치를 다시 지정하세요.",
+    "gh-readiness-dll-damaged": "{dir}의 {file}이(가) 비어 있거나 Windows 라이브러리가 아닙니다(다운로드나 백신이 손상시켰을 수 있습니다). 그래서 에뮬레이터가 시작되지 않습니다.",
+    "gh-readiness-dll-bitness": "{dir}의 {file}은(는) {found}비트 파일이지만 이름은 {wanted}비트를 가리킵니다. 게임이 이 파일을 불러올 수 없어 에뮬레이터가 시작되지 않습니다.",
+    "gh-readiness-dll-other-arch": "이 게임은 {bits}비트이며 {wanted}을(를) 불러오지만, {dir}에는 {otherBits}비트 버전인 {file}만 있어 에뮬레이터가 불러와지지 않습니다.",
+    "gh-readiness-dll-not-beside-exe": "이 게임은 {dir}에서 {wanted}을(를) 불러오는데 그곳에 해당 파일이 없어 에뮬레이터가 불러와지지 않습니다.",
+    "gh-readiness-account-missing": "AW Next가 에뮬레이터용으로 설정하는 계정 이름이 설정에 없습니다. 에뮬레이터 설정을 보완하면 다시 기록됩니다.",
     "gh-simple-counters-ok": "카운터 사용 가능",
     "gh-simple-counters-missing": "카운터를 아직 사용할 수 없음",
     "gh-simple-counters-none": "이 게임에는 진행 카운터가 없습니다",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "새 프리셋 “{name}”(으)로 저장됩니다. 다른 이름으로 하려면 이름을 변경하세요.",
     "preset-layer-start-hidden": "프리셋을 사용자 지정하는 동안 “{start}”은(는) 숨겨집니다. 다시 표시하려면 “{none}”을(를) 선택하세요.",
     "preset-play-popup": "이 프리셋은 자체 코드로 카드를 그리므로 화면의 실제 팝업에서 재생됩니다.",
-    "preset-play-reduced": "Windows에서 애니메이션을 줄이도록 설정되어 있어 미리 보기가 멈춰 있습니다. 보려면 Windows 설정에서 “애니메이션 효과”를 다시 켜세요."
+    "preset-play-reduced": "Windows에서 애니메이션을 줄이도록 설정되어 있어 미리 보기가 멈춰 있습니다. 보려면 Windows 설정에서 “애니메이션 효과”를 다시 켜세요.",
+    "auto-backup-title": "자동 백업",
+    "auto-backup-off": "끄기",
+    "auto-backup-daily": "매일",
+    "auto-backup-weekly": "매주",
+    "auto-backup-interval": "몇 시간마다",
+    "auto-backup-weekday": "요일",
+    "auto-backup-every": "간격(시간)",
+    "auto-backup-time": "시각",
+    "auto-backup-folder": "폴더",
+    "auto-backup-folder-none": "선택한 폴더 없음",
+    "auto-backup-choose": "선택…",
+    "auto-backup-keep": "보관할 백업 수",
+    "auto-backup-postpone": "게임 실행 중에는 대기",
+    "auto-backup-now": "지금 백업",
+    "auto-backup-last": "마지막 백업: {date}",
+    "auto-backup-last-failed": "마지막 백업 실패({date}): {error}",
+    "auto-backup-never": "아직 자동 백업이 없습니다.",
+    "auto-backup-need-folder": "먼저 폴더를 선택하세요.",
+    "auto-backup-waiting-game": "게임이 종료되기를 기다리는 중입니다.",
+    "auto-backup-next": "다음: {date}",
+    "auto-backup-error-folder": "백업 폴더에 접근할 수 없습니다.",
+    "ach-unlock-date-menu": "달성 날짜 변경…",
+    "ach-unlock-at-menu": "날짜를 지정해 달성으로 표시…",
+    "ach-picked-unlock-at-one": "1개를 날짜를 지정해 달성으로 표시…",
+    "ach-picked-unlock-at": "{count}개를 날짜를 지정해 달성으로 표시…",
+    "unlock-date-title": "달성 날짜",
+    "unlock-date-count": "도전 과제 {count}개",
+    "datetime-date": "날짜",
+    "datetime-time": "시각",
+    "datetime-now": "지금",
+    "datetime-local-hint": "현지 시각입니다.",
+    "datetime-invalid": "올바른 날짜와 시각이 아닙니다.",
+    "datetime-dst-gap": "그날에는 이 시각이 없습니다: 시계가 앞당겨졌습니다.",
+    "datetime-future": "미래가 아닌 시점을 선택하세요.",
+    "edit-last-played": "마지막 플레이 편집…",
+    "edit-last-played-hint": "총 플레이 시간은 그대로입니다.",
+    "edit-last-played-failed": "마지막 플레이 날짜를 저장할 수 없습니다.",
+    "profile-stats-filter-all": "모든 플랫폼",
+    "profile-stats-filter-label": "플랫폼",
+    "profile-stats-psn-grades": "획득한 PlayStation 트로피",
+    "duration-short-days": "{count}일",
+    "duration-short-hours": "{count}시간",
+    "duration-short-minutes": "{count}분",
+    "duration-short-seconds": "{count}초"
   },
   "watchdog": {
     "rare": "희귀 {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "AW Next에서 보낸 테스트 알림입니다.",
     "playedFor": "{duration} 플레이했습니다",
     "trackingPlaytime": "플레이 시간 기록 중",
-    "playtime": "플레이 시간"
+    "playtime": "플레이 시간",
+    "deckyOpenApp": "AW Next 열기",
+    "deckyShowOverlay": "오버레이 표시",
+    "deckyRefresh": "새로 고침",
+    "deckySearch": "도전 과제 검색",
+    "deckyGame": "게임",
+    "deckyCurrentGame": "현재 게임",
+    "deckyAll": "전체",
+    "deckyLocked": "미달성",
+    "deckyUnlocked": "달성",
+    "deckyPinned": "고정됨",
+    "deckyPin": "고정",
+    "deckyUnpin": "고정 해제",
+    "deckyPrevious": "이전",
+    "deckyNext": "다음",
+    "deckyLoading": "불러오는 중...",
+    "deckyEmpty": "일치하는 도전 과제가 없습니다.",
+    "deckyNoGame": "실행 중인 게임이 없습니다. 위에서 하나를 고르세요."
   },
   "platform": {
     "linux": {

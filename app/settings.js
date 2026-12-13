@@ -18,9 +18,13 @@ const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
 const { isSteamId64 } = require(path.join(appPath, 'util/steamId64.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
+const notificationRoute = require(path.join(appPath, 'util/notificationRoute.js'));
+const notificationSounds = require(path.join(appPath, 'util/notificationSounds.js'));
 
 const PROGRESS_STEPS = [0, 10, 25, 50];
 const DEFAULT_HOTKEY = 'Ctrl+Shift+K';
+const DEFAULT_INTERACT_HOTKEY = 'Ctrl+Alt+Shift+C';
+const DEFAULT_KEYBOARD_HOTKEY = 'Ctrl+Alt+Shift+F';
 const DEFAULT_CONTROLLER_BINDINGS = Object.freeze({
   toggleBinding: 'BACK+START+LEFT_SHOULDER',
   uiModeBinding: 'LEFT_SHOULDER+X',
@@ -193,6 +197,13 @@ function normalize(parsed) {
   } else if (options.overlay.hotkey === 'Ctrl+Shift+O') {
     options.overlay.hotkey = DEFAULT_HOTKEY;
   }
+  // While the overlay is open: one shortcut lets clicks through to the game, one gives it the keyboard.
+  if (typeof options.overlay.interactHotkey !== 'string' || !options.overlay.interactHotkey.trim()) {
+    options.overlay.interactHotkey = DEFAULT_INTERACT_HOTKEY;
+  }
+  if (typeof options.overlay.keyboardHotkey !== 'string' || !options.overlay.keyboardHotkey.trim()) {
+    options.overlay.keyboardHotkey = DEFAULT_KEYBOARD_HOTKEY;
+  }
   // Overlay notification preset. A saved name that no longer matches one is NOT rewritten here:
   // resolvePresetFolder() remaps a removed bundled preset only after checking for a user preset.
   if (typeof options.overlay.notificationPreset !== 'string') {
@@ -245,6 +256,8 @@ function normalize(parsed) {
   ]) {
     if (typeof options.overlay[key] !== 'string') options.overlay[key] = '';
   }
+  // Per-kind volumes: '' plays at the main volume below.
+  for (const key of notificationSounds.PROFILE_VOLUME_KEYS) options.overlay[key] = notificationSounds.normalizeProfileVolume(options.overlay[key]);
   // Randomize the overlay notification sound from the merged bundled+user sound list.
   if (typeof options.overlay.randomSound !== 'boolean') {
     options.overlay.randomSound = false;
@@ -353,6 +366,10 @@ function normalize(parsed) {
   if (typeof options.achievement.localizedGameTitles !== 'boolean') {
     options.achievement.localizedGameTitles = true;
   }
+  // Extra achievement languages, Steam api names (util/achievementLanguages.js filters them).
+  if (typeof options.achievement.languages !== 'string') {
+    options.achievement.languages = '';
+  }
   // Trophy showcase under the profile name (Settings > General). On by default.
   if (typeof options.achievement.showTrophies !== 'boolean') {
     options.achievement.showTrophies = true;
@@ -457,6 +474,10 @@ function normalize(parsed) {
 
   if (typeof options.achievement_source.psnLibrary !== 'boolean') {
     options.achievement_source.psnLibrary = true;
+  }
+
+  if (typeof options.achievement_source.pocketpsn !== 'boolean') {
+    options.achievement_source.pocketpsn = true;
   }
 
   if (typeof options.achievement_source.markerpatch !== 'boolean') {
@@ -675,6 +696,9 @@ function normalize(parsed) {
   }
   delete options.notification_transport.overlay;
 
+  // Linux only: the delivery route of each notification profile (util/notificationRoute.js).
+  if (process.platform === 'linux') options.notification_route = notificationRoute.normalizeRoutes(options.notification_route);
+
   if (isNaN(options.notification_advanced.timeTreshold)) {
     options.notification_advanced.timeTreshold = 10;
   }
@@ -754,6 +778,8 @@ function defaults() {
     },
     overlay: {
       hotkey: DEFAULT_HOTKEY,
+      interactHotkey: DEFAULT_INTERACT_HOTKEY,
+      keyboardHotkey: DEFAULT_KEYBOARD_HOTKEY,
       notificationPreset: 'AW Next',
       notificationPresetXenia: '',
       notificationPresetRpcs3: '',
@@ -800,6 +826,7 @@ function defaults() {
       timeMergeRecentFirst: false,
       hideZero: false,
       localizedGameTitles: true,
+      languages: '',
       showTrophies: true,
       rarityMode: 'rare',
       trophyGoldBelow: 20,
@@ -829,6 +856,7 @@ function defaults() {
       xlln: true,
       retroAchievements: true,
       psnLibrary: true,
+      pocketpsn: true,
       markerpatch: true,
       madnesspatch: true,
       pcports: true,
@@ -934,6 +962,8 @@ module.exports.normalize = normalize;
 module.exports.defaults = defaults;
 module.exports.PROGRESS_STEPS = PROGRESS_STEPS;
 module.exports.DEFAULT_HOTKEY = DEFAULT_HOTKEY;
+module.exports.DEFAULT_INTERACT_HOTKEY = DEFAULT_INTERACT_HOTKEY;
+module.exports.DEFAULT_KEYBOARD_HOTKEY = DEFAULT_KEYBOARD_HOTKEY;
 module.exports.DEFAULT_CONTROLLER_BINDINGS = DEFAULT_CONTROLLER_BINDINGS;
 
 module.exports.load = () => {

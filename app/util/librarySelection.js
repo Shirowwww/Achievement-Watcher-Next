@@ -37,4 +37,10 @@ function isSelectionClick(event) {
   return !!event && !!(event.ctrlKey || event.metaKey || event.shiftKey);
 }
 
-module.exports = { select, visibleSelection, isSelectionClick };
+// What the selection bar says and acts on: the picked tiles still shown, and how many are not.
+function selectionSummary(current, order) {
+  const visible = visibleSelection(current, order);
+  return { ids: visible, count: visible.length, hiddenCount: Math.max(0, (current ? current.size || current.length || 0 : 0) - visible.length) };
+}
+
+module.exports = { select, visibleSelection, isSelectionClick, selectionSummary };

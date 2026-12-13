@@ -20,6 +20,10 @@ const overlayAck = require('./overlayAck.js');
 const { SpawnOverlayNotification } = require('./spawnOverlay.js');
 const captureLinks = require('./captureLinks.js');
 const { isManuallyUnlocked } = require('../util/manualUnlocks.js');
+const deckyService = require('../decky/index.js');
+const { buildNotice } = require('../decky/notice.js');
+const soundPlayer = require('../util/soundPlayer.js');
+const { mediaPlayerVolume } = require('../util/notificationVolume.js');
 
 // Long enough for a Windows toast to slide in before the screenshot is taken.
 const SOUVENIR_TOAST_DELAY_MS = 800;
@@ -60,6 +64,7 @@ async function collectSignals(mode, appid) {
     remembered: null,
     toastHidden: process.env.AW_GAMESCOPE === '1',
     deckyListening: isDeckyListening(),
+    deckyReady: deckyService.isReady(),
   };
   if (signals.toastHidden || mode === 'overlay' || signals.overlayHost !== 'ipc') return signals;
   signals.fullscreen = await fullscreenKind().catch(() => null);
@@ -107,6 +112,18 @@ const loadXinput = () =>
 let defaultOverlay = null;
 function setOverlayOptions(overlay) {
   defaultOverlay = overlay || null;
+}
+
+// Linux delivery routes per notification profile; null keeps every notification on `auto`.
+let deliveryRoutes = null;
+function setRouteOptions(routes) {
+  deliveryRoutes = routes || null;
+}
+
+function routeOf(message) {
+  if (process.platform !== 'linux' || !deliveryRoutes) return 'auto';
+  const { sharedAppModulePath } = require('../util/sharedAppModule.js');
+  return require(sharedAppModulePath('util/notificationRoute.js')).routeFor(message, deliveryRoutes);
 }
 
 // The game is announced under the title the library shows (a rename, a translated title). Loaded
@@ -167,6 +184,19 @@ function chooseToastSound(message, overlay) {
   });
 }
 
+// The volume of the kind of notification this is (rare, 100%, progress, emulator), else the main one.
+function toastVolume(message, overlay, mainVolume) {
+  return notificationSound.profileVolume(
+    overlay,
+    {
+      notificationType: message.progress ? 'progress' : message.notificationType,
+      rarityPercent: message.rarityPercent,
+      platform: sourcePlatform(message.source),
+    },
+    mainVolume
+  );
+}
+
 /*
   Additive only: every field the feed has always carried keeps its name and meaning, since
   third-party clients are written against it. What is new is what a client needs to paint a
@@ -195,6 +225,67 @@ function feedPayload(message) {
   return notification;
 }
 
+function overlayArgsFor(message) {
+  const progress = normalizeProgress(message.progress);
+  const notificationType = message.notificationType || (progress ? 'progress' : 'achievement');
+  const overlayArgs = [
+    '--wintype=notification',
+    `--appid=${message.appid || ''}`,
+    `--notificationType=${notificationType}`,
+    `--gameDisplayName=${message.gameDisplayName || ''}`,
+    `--displayName=${message.achievementDisplayName || ''}`,
+    `--description=${message.achievementDescription || ''}`,
+    `--icon=${message.icon || ''}`,
+  ];
+  if (message.gameIcon) overlayArgs.push(`--gameIcon=${message.gameIcon}`);
+  if (message.image) overlayArgs.push(`--image=${message.image}`);
+  if (message.source) overlayArgs.push(`--source=${message.source}`);
+  if (progress) {
+    overlayArgs.push(`--progressCurrent=${progress.current}`);
+    overlayArgs.push(`--progressMax=${progress.max}`);
+    overlayArgs.push(`--progressPercent=${progress.percent}`);
+  }
+  if (message.rarityPercent != null && message.rarityPercent !== '' && Number.isFinite(Number(message.rarityPercent))) {
+    overlayArgs.push(`--rarityPercent=${Number(message.rarityPercent)}`);
+  }
+  if (message.unlockRate != null && message.unlockRate !== '' && Number.isFinite(Number(message.unlockRate))) {
+    overlayArgs.push(`--unlockRate=${Number(message.unlockRate)}`);
+  }
+  // Not `--hidden`: the app already reads that as "start without a window".
+  if (message.hidden === true) overlayArgs.push('--achievementHidden=1');
+  // A PlayStation trophy's own grade, which the popup paints instead of a tier from a rate.
+  if (/^(?:platinum|gold|silver|bronze)$/.test(String(message.trophyGrade || ''))) overlayArgs.push(`--trophyGrade=${message.trophyGrade}`);
+  // The game's real PlayStation platinum: an imported SAN theme then shows it, not its own 100% card.
+  if (message.realPlatinum === true) overlayArgs.push('--realPlatinum=1');
+  // Some notifications (e.g. playtime) must never play the overlay sound.
+  if (message.silent) overlayArgs.push('--silent=1');
+  // With several displays the popup goes to the game's, not to the one under the cursor.
+  const gameDisplay = gameDisplayCenter();
+  if (gameDisplay) overlayArgs.push(`--gameDisplayAt=${gameDisplay.x},${gameDisplay.y}`);
+  return overlayArgs;
+}
+
+// Hands the notification to the Decky plugin; AW's popup shows instead when the plugin shows nothing.
+function deliverThroughDecky(message, options, plan) {
+  const { notice, soundFile, target } = buildNotice(message, options, deckyService.iconFor);
+  const fallback = plan.fallbackToOverlay
+    ? (reason) => {
+        debug.warn(`Steam toast not shown (${reason || 'no lease'}) > AW's own popup instead`);
+        try {
+          SpawnOverlayNotification(overlayArgsFor(message));
+        } catch (err) {
+          debug.error(err);
+        }
+      }
+    : null;
+  const onSubmitted = soundFile
+    ? () => soundPlayer.play(soundFile, { volume: mediaPlayerVolume(options.toast.volume) }).catch((err) => debug.log(`Error playing the Steam toast sound: ${err}`))
+    : null;
+  if (deckyService.deliver(notice, { target, fallback, onSubmitted })) return 'delivered';
+  if (fallback) fallback('');
+  return fallback ? 'fallback' : 'failed';
+}
+
 module.exports = async (message, option = {}) => {
   // Read from the registry at most once per notification: the breakthrough toast and the rumble both need it.
   let durationRead = null;
@@ -219,14 +310,17 @@ module.exports = async (message, option = {}) => {
     // single byte is sent, so no later step can add a second notification for the same event.
     const mode = transportPolicy.normalizeMode(option.transport && option.transport.mode);
     const signals = await collectSignals(mode, message.appid);
+    const route = routeOf(message);
     const plan = transportPolicy.planDelivery({
       mode,
       websocket: option.transport && option.transport.websocket,
       signals,
+      route,
     });
+    if (route !== 'auto') debug.log(`[notify] Linux route ${route} - ${plan.reason}`);
     // A toast may still have to be built after the overlay reports a definite failure, so everything
     // its payload needs is prepared whenever one is possible - not only when one is planned.
-    const toastPossible = plan.toast || plan.fallbackToToast;
+    const toastPossible = plan.toast || plan.fallbackToToast || plan.decky === true;
 
     const options = {
       notify: option.notify != null ? option.notify : true,
@@ -249,7 +343,9 @@ module.exports = async (message, option = {}) => {
       souvenir: option.souvenir || null,
     };
 
-    options.toast.soundFile = chooseToastSound(message, option.overlay || defaultOverlay || {});
+    const soundOverlay = option.overlay || defaultOverlay || {};
+    options.toast.soundFile = chooseToastSound(message, soundOverlay);
+    options.toast.volume = toastVolume(message, soundOverlay, options.toast.volume);
 
     // Steam plugins read unlocks from the bridge whether or not this one is shown or broadcast.
     const feedEvent = feedPayload(message);
@@ -258,63 +354,30 @@ module.exports = async (message, option = {}) => {
     if (options.notify) {
       if (plan.websocket) {
         debug.log('Websocket broadcast');
-        broadcast(feedEvent);
+        broadcast(feedEvent, { skipDecky: plan.decky === true });
       }
 
       // Spawn the styled overlay; the main process handles it when already running.
       let overlayAckId = null;
       // Souvenir screenshot: achievement unlocks only, never progress or playtime.
       const wantsShot = !!(options.souvenir && options.souvenir.screenshot && !message.silent && !message.progress);
+      // A clip is cut around the moment the popup is painted, when a recorder is running.
+      const wantsClip = !!(options.souvenir && !message.silent && !message.progress && require('./clip.js').isRecording());
       let trackedId = null;
       let paintReady = null;
       if (plan.overlay) {
         debug.log(`Overlay notification (spawn) - ${plan.reason}`);
         try {
-          const progress = normalizeProgress(message.progress);
-          const notificationType = message.notificationType || (progress ? 'progress' : 'achievement');
-          const overlayArgs = [
-            '--wintype=notification',
-            `--appid=${message.appid || ''}`,
-            `--notificationType=${notificationType}`,
-            `--gameDisplayName=${message.gameDisplayName || ''}`,
-            `--displayName=${message.achievementDisplayName || ''}`,
-            `--description=${message.achievementDescription || ''}`,
-            `--icon=${message.icon || ''}`,
-          ];
-          if (message.gameIcon) overlayArgs.push(`--gameIcon=${message.gameIcon}`);
-          if (message.image) overlayArgs.push(`--image=${message.image}`);
-          if (message.source) overlayArgs.push(`--source=${message.source}`);
-          if (progress) {
-            overlayArgs.push(`--progressCurrent=${progress.current}`);
-            overlayArgs.push(`--progressMax=${progress.max}`);
-            overlayArgs.push(`--progressPercent=${progress.percent}`);
-          }
-          if (message.rarityPercent != null && message.rarityPercent !== '' && Number.isFinite(Number(message.rarityPercent))) {
-            overlayArgs.push(`--rarityPercent=${Number(message.rarityPercent)}`);
-          }
-          if (message.unlockRate != null && message.unlockRate !== '' && Number.isFinite(Number(message.unlockRate))) {
-            overlayArgs.push(`--unlockRate=${Number(message.unlockRate)}`);
-          }
-          // Not `--hidden`: the app already reads that as "start without a window".
-          if (message.hidden === true) overlayArgs.push('--achievementHidden=1');
-          // A PlayStation trophy's own grade, which the popup paints instead of a tier from a rate.
-          if (/^(?:platinum|gold|silver|bronze)$/.test(String(message.trophyGrade || ''))) overlayArgs.push(`--trophyGrade=${message.trophyGrade}`);
-          // The game's real PlayStation platinum: an imported SAN theme then shows it, not its own 100% card.
-          if (message.realPlatinum === true) overlayArgs.push('--realPlatinum=1');
-          // Some notifications (e.g. playtime) must never play the overlay sound.
-          if (message.silent) overlayArgs.push('--silent=1');
-          // With several displays the popup goes to the game's, not to the one under the cursor.
-          const gameDisplay = gameDisplayCenter();
-          if (gameDisplay) overlayArgs.push(`--gameDisplayAt=${gameDisplay.x},${gameDisplay.y}`);
+          const overlayArgs = overlayArgsFor(message);
           // Ask for reports only when they can come back (the app renders it over IPC), and only when
           // something uses them: a toast fallback, or a souvenir timed on the popup. The fallback
           // below acts on overlayAckId alone, so a souvenir id never authorizes a second notification.
-          if (signals.overlayHost === 'ipc' && (plan.fallbackToToast || wantsShot)) {
+          if (signals.overlayHost === 'ipc' && (plan.fallbackToToast || wantsShot || wantsClip)) {
             trackedId = overlayAck.nextId();
             overlayAck.track(trackedId, { appid: message.appid });
             overlayArgs.push(`--notifyId=${trackedId}`);
             if (plan.fallbackToToast) overlayAckId = trackedId;
-            if (wantsShot) {
+            if (wantsShot || wantsClip) {
               overlayArgs.push('--paintReport=1');
               paintReady = overlayAck.whenPainted(trackedId);
             }
@@ -335,6 +398,10 @@ module.exports = async (message, option = {}) => {
         const ready = paintReady ? paintReady.then((reason) => (reason === 'no-popup' ? toastHeadStart(reason) : reason)) : toastHeadStart('');
         ready
           .then((reason) => {
+            if (String(reason).startsWith(overlayAck.PAINT_FAILED)) {
+              debug.log(`[souvenir] the popup never painted (${reason}), no screenshot`);
+              return '';
+            }
             if (reason) debug.log(`[souvenir] popup ready (${reason}), taking the screenshot`);
             return require('./souvenir.js').capture({
               game: message.gameDisplayName,
@@ -343,19 +410,24 @@ module.exports = async (message, option = {}) => {
               hdr: options.souvenir.hdr,
             });
           })
-          .then((file) => captureLinks.remember(message, 'screenshot', file))
+          .then((file) => file && captureLinks.remember(message, 'screenshot', file))
           .catch(() => {});
       }
 
-      // Video souvenir: the clip is centred on this moment, so the toast or overlay popup that is
-      // appearing now sits in the middle of it.
+      // Video souvenir, centred on the moment the popup is painted (or now, for a toast). A popup
+      // that never painted still had its unlock: the clip is cut then, its moment inside the clip.
       if (options.souvenir && !message.silent && !message.progress) {
-        const clipFile = require('./clip.js').trigger({
-          game: message.gameDisplayName,
-          achievement: message.achievementDisplayName,
-          dir: options.souvenir.clipDir,
-        });
-        captureLinks.remember(message, 'clip', clipFile);
+        const cutClip = (reason) => {
+          if (reason) debug.log(`[clip] popup ${String(reason).startsWith(overlayAck.PAINT_FAILED) ? 'failed' : 'ready'} (${reason}), cutting the clip`);
+          const clipFile = require('./clip.js').trigger({
+            game: message.gameDisplayName,
+            achievement: message.achievementDisplayName,
+            dir: options.souvenir.clipDir,
+          });
+          captureLinks.remember(message, 'clip', clipFile);
+        };
+        if (paintReady && wantsClip) paintReady.then(cutClip, () => cutClip(''));
+        else cutClip('');
       }
 
       if (options.prefetch) {
@@ -407,6 +479,10 @@ module.exports = async (message, option = {}) => {
       // An overlay this process cannot get a report about (no IPC channel) is recorded as such
       // rather than as a success it has no way of knowing about.
       let outcome = plan.overlay && !plan.toast && !overlayAckId ? 'unknown' : 'delivered';
+      if (plan.decky) {
+        debug.log(`Steam toast through the Decky plugin - ${plan.reason}`);
+        outcome = deliverThroughDecky(message, options, plan);
+      }
       if (!deliverToast && overlayAckId) {
         const ack = await overlayAck.wait(overlayAckId);
         if (ack === overlayAck.RESULT.REJECTED) {
@@ -507,3 +583,4 @@ module.exports = async (message, option = {}) => {
 
 module.exports.setOverlayOptions = setOverlayOptions;
 module.exports.setTitleOptions = setTitleOptions;
+module.exports.setRouteOptions = setRouteOptions;

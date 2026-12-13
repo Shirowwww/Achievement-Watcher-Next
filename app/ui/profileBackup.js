@@ -48,6 +48,143 @@
       .join(', ');
   }
 
+  const AUTO_ERROR_KEYS = { ...ERROR_KEYS, 'folder-missing': 'auto-backup-error-folder' };
+  const autoError = (code) => (AUTO_ERROR_KEYS[code] ? t(AUTO_ERROR_KEYS[code], AUTO_ERROR_KEYS[code]) : String(code || 'unknown'));
+  const lang = () => String((window.app && window.app.config && window.app.config.achievement && window.app.config.achievement.lang) || 'english');
+  const when = (at) => require(path.join(remote.app.getAppPath(), 'util/intlFormat.js')).formatDateTime(at, lang());
+
+  // The status line under "Back up now": what ran last and what comes next.
+  function autoStatusText(status) {
+    if (status.running) return '';
+    const parts = [];
+    const last = status.lastRun;
+    if (last && last.ok) parts.push(t('auto-backup-last', 'Last backup: {date}', undefined, { date: when(last.at) }));
+    else if (last) parts.push(t('auto-backup-last-failed', 'Last backup failed ({date}): {error}', undefined, { date: when(last.at), error: autoError(last.error) }));
+    else if (status.config.frequency !== 'off') parts.push(t('auto-backup-never', 'No automatic backup yet.'));
+    if (status.config.frequency !== 'off' && !status.config.folder) parts.push(t('auto-backup-need-folder', 'Choose a folder first.'));
+    else if (status.postponed) parts.push(t('auto-backup-waiting-game', 'Waiting for the game to close.'));
+    else if (status.nextRun) parts.push(t('auto-backup-next', 'Next: {date}', undefined, { date: when(status.nextRun) }));
+    return parts.join(' · ');
+  }
+
+  function weekdayNames() {
+    const intl = require(path.join(remote.app.getAppPath(), 'util/intlFormat.js'));
+    // 2023-01-01 was a Sunday, so day n of that week is weekday n.
+    return [0, 1, 2, 3, 4, 5, 6].map((day) => intl.formatDate(new Date(2023, 0, 1 + day), lang(), { weekday: 'long' }));
+  }
+
+  function wireAutomaticBackups() {
+    const card = $('#auto-backup-frequency').closest('ul');
+    if (!card.length) return;
+    const status = $('#auto-backup-status');
+    const say = (text) => status.text(text || '');
+    let shown = null;
+
+    function paintLabels() {
+      const { localeText } = require(path.join(remote.app.getAppPath(), 'locale/t.js'));
+      $('#auto-backup-frequency-label').text(t('auto-backup-title', 'Automatic backups'));
+      const names = { off: t('auto-backup-off', 'Off'), daily: t('auto-backup-daily', 'Every day'), weekly: t('auto-backup-weekly', 'Every week'), interval: t('auto-backup-interval', 'Every few hours') };
+      for (const [value, text] of Object.entries(names)) $(`#auto-backup-frequency option[value="${value}"]`).text(text);
+      $('#auto-backup-weekday-label').text(t('auto-backup-weekday', 'Day'));
+      const weekday = $('#auto-backup-weekday');
+      const picked = weekday.val();
+      weekday.html(weekdayNames().map((name, day) => `<option value="${day}">${$('<i>').text(name).html()}</option>`).join(''));
+      if (picked !== null) weekday.val(picked);
+      $('#auto-backup-hours-label').text(t('auto-backup-every', 'Every (hours)'));
+      $('#auto-backup-time-label').text(t('auto-backup-time', 'Time'));
+      $('#auto-backup-folder-label').text(t('auto-backup-folder', 'Folder'));
+      $('#auto-backup-choose span').text(t('auto-backup-choose', 'Choose…'));
+      $('#auto-backup-keep-label').text(t('auto-backup-keep', 'Backups kept'));
+      $('#auto-backup-postpone-label').text(t('auto-backup-postpone', 'Wait while a game runs'));
+      $('#auto-backup-postpone option[value="true"]').text(localeText('settings.common.enable') || 'Enabled');
+      $('#auto-backup-postpone option[value="false"]').text(localeText('settings.common.disable') || 'Disabled');
+      $('#auto-backup-now span').text(t('auto-backup-now', 'Back up now'));
+      if (shown) paint(shown, { keepMessage: true });
+    }
+
+    // A locale reload repaints the state line only while it still shows the state, never a result.
+    let stateText = '';
+    function paint(next, { keepMessage = false } = {}) {
+      shown = next;
+      const cfg = next.config;
+      const on = cfg.frequency !== 'off';
+      $('#auto-backup-frequency').val(cfg.frequency);
+      $('#auto-backup-weekday').val(String(cfg.weekday));
+      $('#auto-backup-hours').val(cfg.intervalHours);
+      $('#auto-backup-time').val(cfg.time);
+      $('#auto-backup-keep').val(cfg.keep);
+      $('#auto-backup-postpone').val(String(cfg.postponeWhilePlaying));
+      $('#auto-backup-folder-path')
+        .text(cfg.folder || t('auto-backup-folder-none', 'No folder chosen'))
+        .attr('title', cfg.folder || '')
+        .toggleClass('is-empty', !cfg.folder);
+      card.find('[data-auto-backup="on"]').prop('hidden', !on);
+      card.find('[data-auto-backup="weekly"]').prop('hidden', cfg.frequency !== 'weekly');
+      card.find('[data-auto-backup="interval"]').prop('hidden', cfg.frequency !== 'interval');
+      $('#auto-backup-now').toggleClass('is-disabled', !cfg.folder || next.running).attr('aria-disabled', String(!cfg.folder || next.running));
+      if (next.running || (keepMessage && status.text() !== stateText)) return;
+      stateText = autoStatusText(next);
+      say(stateText);
+    }
+
+    async function save(patch) {
+      const res = await ipcRenderer.invoke('profile-backup:schedule-set', patch);
+      if (res && res.status) paint(res.status);
+      if (res && !res.ok && !res.canceled) say(autoError(res.error));
+    }
+
+    // Own events: these controls save themselves, so the footer must not call them unsaved.
+    card.find('[data-auto-backup], .auto-backup-row').on('change input', (event) => event.stopPropagation());
+    $('#auto-backup-frequency').on('change', function () {
+      save({ frequency: this.value });
+    });
+    $('#auto-backup-weekday').on('change', function () {
+      save({ weekday: Number(this.value) });
+    });
+    $('#auto-backup-postpone').on('change', function () {
+      save({ postponeWhilePlaying: this.value === 'true' });
+    });
+    // Typed numbers and times are saved once the field is left, then shown back as stored.
+    $('#auto-backup-hours').on('change', function () {
+      save({ intervalHours: this.value });
+    });
+    $('#auto-backup-keep').on('change', function () {
+      save({ keep: this.value });
+    });
+    $('#auto-backup-time').on('change', function () {
+      if (this.value) save({ time: this.value.slice(0, 5) });
+    });
+    const activate = (selector, action) =>
+      $(selector).on('click keydown', (event) => {
+        if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        action();
+      });
+    activate('#auto-backup-choose', async () => {
+      const res = await ipcRenderer.invoke('profile-backup:schedule-pick-folder');
+      if (res && res.status) paint(res.status);
+      if (res && !res.ok && !res.canceled) say(autoError(res.error));
+    });
+    activate('#auto-backup-now', async () => {
+      if ($('#auto-backup-now').hasClass('is-disabled')) return;
+      say(t('profile-backup-exporting', 'Exporting profile… {percent}%').replace('{percent}', '0'));
+      const res = await ipcRenderer.invoke('profile-backup:schedule-run-now');
+      if (res && res.ok) say(t('profile-backup-export-done', 'Profile saved to {path} ({count} files, {size}).', undefined, { path: res.path, count: res.count, size: formatBytes(res.bytes) }));
+      else if (res) say(t('profile-backup-export-failed', 'Could not export the profile: {error}', undefined, { error: autoError(res.error) }));
+    });
+
+    ipcRenderer.on('profile-backup:schedule-status', (event, next) => paint(next));
+    ipcRenderer.on('profile-backup:schedule-progress', (event, payload) => {
+      if (shown && shown.running) say(t('profile-backup-exporting', 'Exporting profile… {percent}%').replace('{percent}', String(payload.percent)));
+    });
+    document.addEventListener('locale-labels-changed', paintLabels);
+    paintLabels();
+    ipcRenderer
+      .invoke('profile-backup:schedule-get')
+      .then(paint)
+      .catch(() => {});
+  }
+
   $(function () {
     const result = $('#profile-backup-result');
     const buttons = $('#profile-export, #profile-restore');
@@ -122,6 +259,8 @@
         buttons.addClass('busy');
       })
     );
+
+    wireAutomaticBackups();
 
     // Shown once, by the first window that opens after the restart that applied (or undid) a restore.
     ipcRenderer

@@ -161,6 +161,14 @@
         "description": "Drücke dieses Tastenkürzel, während ein Spiel läuft, um das In-Game-Overlay der Erfolge anzuzeigen. Klicke auf den Stift, um es zu ändern, oder auf das Auge, um das Overlay ohne laufendes Spiel als Vorschau anzuzeigen.",
         "preview": "Overlay-Vorschau anzeigen"
       },
+      "interactHotkey": {
+        "name": "Maus-Tastenkürzel des Overlays",
+        "description": "Solange das Overlay offen ist, lässt dieses Kürzel deine Klicks zum Spiel durch und gibt sie beim nächsten Druck dem Overlay zurück."
+      },
+      "keyboardHotkey": {
+        "name": "Tastatur-Tastenkürzel des Overlays",
+        "description": "Solange das Overlay offen ist, gibt dieses Kürzel ihm die Tastatur zum Suchen und für seine Menüs und gibt sie beim nächsten Druck dem Spiel zurück."
+      },
       "scale": "Benachrichtigungsgröße",
       "duration": "Animationsdauer"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Spieletitel in meiner Sprache",
         "description": "Zeigt jedes Spiel unter dem Titel an, den Steam in der Sprache deiner Erfolge dafür hat, sofern Steam einen kennt. Der englische Titel bleibt der Ersatz, und ein selbst vergebener Name hat immer Vorrang."
+      },
+      "extraLanguages": {
+        "name": "Zusätzliche Erfolgssprachen",
+        "description": "Steam-Sprachnamen, durch Kommas getrennt, zum Beispiel: french, german. Erfolgstexte werden auch in diesen Sprachen behalten, neben Englisch und der Sprache der Oberfläche.",
+        "invalid": "Kein Steam-Sprachname: {names}"
       },
       "startup": {
         "name": "Beim Start ausführen",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Zustellung unter Linux",
         "common": "Grundlagen",
         "toast": "Windows-Benachrichtigung",
         "transport": "Integrationen",
@@ -650,6 +664,20 @@
       },
       "testHint": "Jede Schaltfläche zeigt eine Beispielbenachrichtigung mit deinen aktuellen Einstellungen.",
       "option": {
+        "linuxRoute": {
+          "description": "Wie jede Art von Benachrichtigung dich unter Linux erreicht. Automatisch folgt dem Modus oben und nutzt im Spielmodus die Steam-Benachrichtigung, wenn das Decky-Plugin installiert ist.",
+          "main": "Freischaltungen",
+          "rare": "Seltene Freischaltungen",
+          "platinum": "100 % abgeschlossen",
+          "progress": "Fortschritt",
+          "playtime": "Spielzeit",
+          "value": {
+            "auto": "Automatisch",
+            "popup": "Animiertes Popup",
+            "decky": "Steam-Benachrichtigung (Decky)",
+            "system": "Systembenachrichtigung"
+          }
+        },
         "transportMode": {
           "name": "Benachrichtigungs-Transport",
           "description": "Wähle ein einziges aktives Benachrichtigungssystem",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Ton für die Fortschritts-Popups. „Wie Freischaltungen“ behält den Ton oben bei, „Keiner“ schaltet sie stumm, während Freischaltungen ihren Ton behalten.",
         "overlayVolume": "Lautstärke",
         "overlayVolumeDesc": "Lautstärke der Benachrichtigungstöne - In-Game-Overlay-Pop-ups können bis 200 % verstärkt werden, benutzerdefinierte Toast-Töne sind auf 100 % begrenzt.",
+        "overlayVolumeRare": "Lautstärke für seltene",
+        "overlayVolumePlatinum": "Lautstärke für Platin",
+        "overlayVolumeProgress": "Lautstärke für Fortschritt",
+        "overlayVolumeKindDesc": "Lautstärke dieser Benachrichtigungsart; auf dem Standard folgt sie der Hauptlautstärke",
+        "overlayVolumeMain": "Haupt",
         "overlayDuration": "Dauer",
         "overlayDurationDesc": "Wie lange das In-Game-Overlay-Popup auf dem Bildschirm bleibt. Auto lässt die Vorlage entscheiden; ein Wert begrenzt die Anzeigezeit.",
         "overlayDurationAuto": "Automatisch",
@@ -1330,7 +1363,11 @@
             "empty": "Du hast noch keine eigenen Presets. Erstelle eines im Designer, dann erscheint es hier.",
             "search": "Presets suchen",
             "noMatch": "Kein Preset passt.",
-            "states": "Karten anzeigen als"
+            "states": "Karten anzeigen als",
+            "all": "Alle",
+            "favorites": "Favoriten",
+            "favorite": "Favorit",
+            "noFavorites": "Noch keine Favoriten: Markiere ein Preset mit dem Stern, um es hier zu behalten."
           }
         },
         "souvenirTitle": "Souvenir-Screenshot",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Ein Clip hält Erfolge, die wenige Sekunden nacheinander freigeschaltet werden, in einem einzigen Video fest. Einer pro Erfolg speichert für jeden ein Video, das nach ihm benannt ist.",
         "clipCombineJoin": "Ein Clip",
         "clipCombineSeparate": "Einer pro Erfolg",
+        "clipReplay": "Aufnahme",
+        "clipReplayDesc": "AW Next nimmt das Spiel selbst auf. Mit NVIDIA oder AMD Instant Replay nimmt stattdessen der Grafiktreiber auf: Nach jedem Erfolg speichert er seinen Puffer, und der Moment des Erfolgs wird ohne Neukodierung aus dieser Datei geschnitten. Bei AMD drückt AW Next dein Tastenkürzel zum Speichern von Instant Replay. Aktiviere zuerst Instant Replay und die Desktopaufnahme in der NVIDIA App oder AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Replay des Treibers löschen",
+        "clipReplayDeleteDesc": "Sobald der Clip geschnitten ist, wird die Replay-Datei gelöscht, die der Treiber dafür gespeichert hat. Nur diese Datei ist betroffen, und nur wenn sie sich inzwischen nicht verändert hat.",
+        "clipReplayHistory": "Nahe Speicherungen verbinden",
+        "clipReplayHistoryDesc": "Behält jedes Replay bis zu 145 Sekunden, damit ein Erfolg kurz nach einem früheren über beide Speicherungen geschnitten werden kann. Höchstens 32 Dateien oder 16 GB.",
         "clipEngine": "Aufnahmeprogramm",
         "clipEngineDesc": "gpu-screen-recorder nimmt mit der Grafikkarte auf und verursacht dabei fast keine Last. Das Software-Aufnahmeprogramm läuft auf jedem PC, kodiert aber mit dem Prozessor, speichert WebM-Dateien und nimmt den Ton des gesamten PCs auf.",
         "clipEngineSoftware": "Software (nutzt den Prozessor)",
@@ -1635,13 +1679,17 @@
         "description": "Xbox-360-Emulator"
       },
       "xlln": {
-        "description": "Games for Windows LIVE über XLiveLessNess"
+        "description": "Games for Windows LIVE über XLiveLessNess oder xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Emulator-Spiele aus deinem RetroAchievements-Konto. Verbinde es unter Einstellungen > Konten; neue Freischaltungen werden gemeldet, solange ein Emulator läuft."
       },
       "psnLibrary": {
         "description": "Spiele und Trophäen aus deinem PlayStation-Konto. Verbinde es unter Einstellungen > Konten; die Bibliothek folgt ihm von selbst."
+      },
+      "pocketpsn": {
+        "name": "PocketPSN nutzen, wenn Exophase keine Trophäenliste hat",
+        "description": "PlayStation-Trophäenlisten und die Seltenheit der Platin kommen zuerst von Exophase. Hat es für ein Spiel nichts, sieht AW Next bei PocketPSN nach."
       },
       "markerpatch": {
         "name": "Spiel-Fixes und Ports",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (Standard): In-Game-Overlay ein-/ausblenden. Änderbar unter Einstellungen > Allgemein.",
         "Ctrl+Alt+Shift+Pfeiltasten verschieben das Overlay; Ctrl+Alt+Shift+1-5 rastet es an einer voreingestellten Position ein; Ctrl+Alt+Shift+C schaltet Durchklicken um.",
+        "Ctrl+Alt+Shift+F gibt dem Overlay die Tastatur, um zu suchen oder seine Menüs zu nutzen; erneut drücken gibt die Tastatur dem Spiel zurück.",
         "Im Overlay fokussiert / die Suche und Esc leert sie. Im Vorlagen-Designer machen Ctrl+Z und Ctrl+Y rückgängig und wiederholen.",
         "Ctrl+F fokussiert die Einstellungssuche und Esc leert sie. F5 aktualisiert die Bibliothek."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton-Präfix",
+    "addPrefixHint": "der Ordner mit drive_c",
+    "prefixInvalid": "Dieser Ordner ist kein Wine-Präfix. Wähle den Ordner, der drive_c und user.reg enthält.",
+    "prefixAdded": "Präfix hinzugefügt: {path}. Die Suche wurde damit erneut ausgeführt.",
     "settingsLabel": "Erststart-Assistent",
     "settingsButton": "Assistent öffnen",
     "settingsHelp": "Öffne den Einrichtungsassistenten erneut für Profil, Ordner, Quellen und Benachrichtigungen.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Overlay-Steuerung",
     "controllerHint": "Öffnen: Back + Start + LB · Overlay-Steuerung: LB + X · Bewegen & scrollen: LB + RB",
     "controllerOpen": "Öffnen",
-    "controllerMove": "Bewegen/scrollen"
+    "controllerMove": "Bewegen/scrollen",
+    "navHint": "{navigate} Navigieren · {select} Auswählen · {menu} Menü · {back} Zurück · {move} Bewegen · {scroll} Scrollen",
+    "actionFailed": "Dieser Erfolg konnte nicht geändert werden.",
+    "continueInWindow": "Mach im Fenster von AW Next weiter."
   },
   "dialogs": {
     "find-step-folders": "Spielordner werden gesucht",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Erfolge von {count} Spielen zurücksetzen…",
     "remove-many-menu": "{count} Spiele aus AW Next entfernen",
     "selection-clear": "Auswahl aufheben",
+    "selection-count": "{count} ausgewählt",
+    "selection-hide": "Ausblenden",
     "reset-many-confirm-title": "Erfolge dieser Spiele zurücksetzen?",
     "reset-many-confirm-message": "Alle Erfolge von {count} Spiel(en) werden wieder gesperrt, damit sie erneut freigeschaltet werden können.",
     "reset-many-detail-games": "Von jedem dieser Spiele wird eine Sicherung erstellt, dann werden sie zurückgesetzt:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Benachrichtigungen funktionieren",
     "gh-check-counters": "Fortschrittszähler",
     "gh-check-nemirtingas": "Epic-Emulator",
+    "gh-check-readiness": "Emulator-Dateien",
+    "gh-simple-readiness-problem": "Die Emulator-Dateien brauchen Aufmerksamkeit",
+    "gh-readiness-exe-outside": "Das gewählte Spielprogramm liegt nicht im Ordner, den AW Next prüft ({dir}); die Emulator-Dateien dort sind also nicht die, die das Spiel lädt. Wähle das Spiel erneut aus.",
+    "gh-readiness-dll-damaged": "{file} in {dir} ist leer oder keine Windows-Bibliothek (ein Download oder ein Virenscanner hat sie vielleicht beschädigt), daher startet der Emulator nie.",
+    "gh-readiness-dll-bitness": "{file} in {dir} ist eine {found}-Bit-Datei, obwohl ihr Name {wanted} Bit angibt; das Spiel kann sie nicht laden und der Emulator startet nie.",
+    "gh-readiness-dll-other-arch": "Dieses Spiel ist {bits}-Bit und lädt {wanted}, aber {dir} enthält nur {file}, die {otherBits}-Bit-Version; der Emulator wird nicht geladen.",
+    "gh-readiness-dll-not-beside-exe": "Dieses Spiel lädt {wanted} aus {dir}, und diese Datei fehlt dort; der Emulator wird nicht geladen.",
+    "gh-readiness-account-missing": "Der Kontoname, den AW Next für den Emulator einrichtet, fehlt in dessen Einstellungen. Vervollständige die Emulator-Einstellungen, um ihn neu zu schreiben.",
     "gh-simple-counters-ok": "Zähler verfügbar",
     "gh-simple-counters-missing": "Zähler noch nicht verfügbar",
     "gh-simple-counters-none": "Dieses Spiel hat keine Fortschrittszähler",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Es wird als neues Preset „{name}“ gespeichert; ändere den Namen, um es anders zu nennen.",
     "preset-layer-start-hidden": "„{start}“ ist ausgeblendet, solange du ein Preset anpasst. Wähle „{none}“, um es zurückzubekommen.",
     "preset-play-popup": "Diese Vorlage zeichnet ihre Karte mit eigenem Code, deshalb wird sie in einem echten Popup auf dem Bildschirm abgespielt.",
-    "preset-play-reduced": "Windows ist so eingestellt, dass weniger Animationen angezeigt werden, deshalb bleibt die Vorschau still. Aktiviere „Animationseffekte“ in den Windows-Einstellungen wieder, um sie zu sehen."
+    "preset-play-reduced": "Windows ist so eingestellt, dass weniger Animationen angezeigt werden, deshalb bleibt die Vorschau still. Aktiviere „Animationseffekte“ in den Windows-Einstellungen wieder, um sie zu sehen.",
+    "auto-backup-title": "Automatische Sicherungen",
+    "auto-backup-off": "Aus",
+    "auto-backup-daily": "Täglich",
+    "auto-backup-weekly": "Wöchentlich",
+    "auto-backup-interval": "Alle paar Stunden",
+    "auto-backup-weekday": "Tag",
+    "auto-backup-every": "Alle (Stunden)",
+    "auto-backup-time": "Uhrzeit",
+    "auto-backup-folder": "Ordner",
+    "auto-backup-folder-none": "Kein Ordner gewählt",
+    "auto-backup-choose": "Wählen…",
+    "auto-backup-keep": "Behaltene Sicherungen",
+    "auto-backup-postpone": "Warten, solange ein Spiel läuft",
+    "auto-backup-now": "Jetzt sichern",
+    "auto-backup-last": "Letzte Sicherung: {date}",
+    "auto-backup-last-failed": "Letzte Sicherung fehlgeschlagen ({date}): {error}",
+    "auto-backup-never": "Noch keine automatische Sicherung.",
+    "auto-backup-need-folder": "Wähle zuerst einen Ordner.",
+    "auto-backup-waiting-game": "Wartet, bis das Spiel beendet ist.",
+    "auto-backup-next": "Nächste: {date}",
+    "auto-backup-error-folder": "Der Sicherungsordner ist nicht erreichbar.",
+    "ach-unlock-date-menu": "Freischaltdatum ändern…",
+    "ach-unlock-at-menu": "Als freigeschaltet markieren am…",
+    "ach-picked-unlock-at-one": "1 als freigeschaltet markieren am…",
+    "ach-picked-unlock-at": "{count} als freigeschaltet markieren am…",
+    "unlock-date-title": "Freischaltdatum",
+    "unlock-date-count": "{count} Erfolge",
+    "datetime-date": "Datum",
+    "datetime-time": "Uhrzeit",
+    "datetime-now": "Jetzt",
+    "datetime-local-hint": "Deine Ortszeit.",
+    "datetime-invalid": "Das ist kein gültiges Datum mit Uhrzeit.",
+    "datetime-dst-gap": "Diese Uhrzeit gibt es an dem Tag nicht: Die Uhren wurden vorgestellt.",
+    "datetime-future": "Wähle einen Zeitpunkt, der nicht in der Zukunft liegt.",
+    "edit-last-played": "Zuletzt gespielt bearbeiten…",
+    "edit-last-played-hint": "Die Gesamtspielzeit bleibt unverändert.",
+    "edit-last-played-failed": "Das Datum „Zuletzt gespielt“ konnte nicht gespeichert werden.",
+    "profile-stats-filter-all": "Alle Plattformen",
+    "profile-stats-filter-label": "Plattform",
+    "profile-stats-psn-grades": "Erhaltene PlayStation-Trophäen",
+    "duration-short-days": "{count} T.",
+    "duration-short-hours": "{count} Std.",
+    "duration-short-minutes": "{count} Min.",
+    "duration-short-seconds": "{count} Sek."
   },
   "watchdog": {
     "rare": "Selten {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Dies ist eine Testbenachrichtigung von AW Next.",
     "playedFor": "Du hast {duration} gespielt",
     "trackingPlaytime": "Spielzeit wird erfasst",
-    "playtime": "Spielzeit"
+    "playtime": "Spielzeit",
+    "deckyOpenApp": "AW Next öffnen",
+    "deckyShowOverlay": "Overlay anzeigen",
+    "deckyRefresh": "Aktualisieren",
+    "deckySearch": "Erfolge durchsuchen",
+    "deckyGame": "Spiel",
+    "deckyCurrentGame": "Aktuelles Spiel",
+    "deckyAll": "Alle",
+    "deckyLocked": "Gesperrt",
+    "deckyUnlocked": "Freigeschaltet",
+    "deckyPinned": "Angeheftet",
+    "deckyPin": "Anheften",
+    "deckyUnpin": "Anheften aufheben",
+    "deckyPrevious": "Zurück",
+    "deckyNext": "Weiter",
+    "deckyLoading": "Wird geladen...",
+    "deckyEmpty": "Kein Erfolg passt.",
+    "deckyNoGame": "Kein Spiel läuft. Wähle oben eines aus."
   },
   "platform": {
     "linux": {

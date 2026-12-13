@@ -231,6 +231,8 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     $('#onboard-smart-find-hint').text(t.smartFindHint);
     $('#onboard-add-save-dir-hint').text(t.addSaveHint);
     $('#onboard-add-library-dir-hint').text(t.addLibraryHint);
+    $('#onboard-add-prefix span').text(t.addPrefix);
+    $('#onboard-add-prefix-hint').text(t.addPrefixHint);
     $('#onboard-add-folder-more span').text(t.addFolder);
     $('#onboard-save-list-title').text(t.saveList);
     $('#onboard-library-list-title').text(t.libraryList);
@@ -1105,6 +1107,27 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     }
   }
 
+  // Linux: a Wine or Proton prefix the discovery missed. Once saved, the search runs again with it.
+  async function pickWinePrefix() {
+    if (smartFindRunning) return;
+    try {
+      const dialog = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), { properties: ['openDirectory', 'showHiddenFiles'] });
+      if (!dialog.filePaths || dialog.filePaths.length === 0) return;
+      const result = require(path.join(appPath, 'util/manualPrefixes.js')).add(dialog.filePaths[0]);
+      if (!result.ok) {
+        setFolderStatus(text().prefixInvalid, 'error');
+        return;
+      }
+      debug.log(`onboarding: Wine prefix ${result.path} ${result.added ? 'added' : 'already listed'}`);
+      folderScanCache.clear();
+      await smartFindDirs();
+      setFolderStatus(fill(text().prefixAdded, { path: result.path }), 'success');
+    } catch (err) {
+      setFolderStatus(`${err}`, 'error');
+      debug.log(err);
+    }
+  }
+
   function showStep(nextStep) {
     // Leaving the first step forward needs both answers. Going back is always allowed, so the
     // guide can be re-read without being trapped here.
@@ -1370,6 +1393,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     $('#onboard-add-save-dir').on('click', pickSaveDir);
     $('#onboard-smart-find').on('click', smartFindDirs);
     $('#onboard-add-library-dir').on('click', pickLibraryDir);
+    $('#onboard-add-prefix').on('click', pickWinePrefix);
     $('#onboard-avatar-pick').on('click', async () => {
       try {
         const dialog = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {

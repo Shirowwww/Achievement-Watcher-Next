@@ -161,6 +161,14 @@
         "description": "Druk op deze sneltoets terwijl een game draait om de in-game prestatie-overlay te tonen. Klik op het potlood om hem te wijzigen, of op het oog om de overlay te bekijken zonder een game te starten.",
         "preview": "Overlay bekijken"
       },
+      "interactHotkey": {
+        "name": "Muissneltoets van de overlay",
+        "description": "Terwijl de overlay open is, laat deze sneltoets je klikken door naar de game, en geeft ze bij de volgende druk terug aan de overlay."
+      },
+      "keyboardHotkey": {
+        "name": "Toetsenbordsneltoets van de overlay",
+        "description": "Terwijl de overlay open is, geeft deze sneltoets hem het toetsenbord om te zoeken of zijn menu's te gebruiken, en geeft het bij de volgende druk terug aan de game."
+      },
       "scale": "Schaal van de melding",
       "duration": "Duur van de animatie"
     },
@@ -205,6 +213,11 @@
       "localizedTitles": {
         "name": "Speltitels in mijn taal",
         "description": "Toont elk spel onder de titel die Steam eraan geeft in de taal van je prestaties, als Steam er een heeft. De Engelse titel blijft de terugval, en een naam die je zelf instelt gaat altijd voor."
+      },
+      "extraLanguages": {
+        "name": "Extra talen voor prestaties",
+        "description": "Steam-taalnamen gescheiden door komma's, bijvoorbeeld: french, german. Prestatieteksten worden ook in deze talen bewaard, naast Engels en de taal van de interface.",
+        "invalid": "Geen Steam-taalnaam: {names}"
       },
       "startup": {
         "name": "Starten met Windows",
@@ -622,6 +635,7 @@
     },
     "notification": {
       "title": {
+        "linuxRoutes": "Bezorging op Linux",
         "common": "Basis",
         "toast": "Windows-melding",
         "transport": "Integraties",
@@ -650,6 +664,20 @@
       },
       "testHint": "Elke knop toont een voorbeeldmelding met je huidige instellingen.",
       "option": {
+        "linuxRoute": {
+          "description": "Hoe elk soort melding je op Linux bereikt. Automatisch volgt de modus hierboven en gebruikt in de gamemodus de Steam-melding als de Decky-plugin is geïnstalleerd.",
+          "main": "Ontgrendelingen",
+          "rare": "Zeldzame ontgrendelingen",
+          "platinum": "100% voltooid",
+          "progress": "Voortgang",
+          "playtime": "Speeltijd",
+          "value": {
+            "auto": "Automatisch",
+            "popup": "Geanimeerde pop-up",
+            "decky": "Steam-melding (Decky)",
+            "system": "Systeemmelding"
+          }
+        },
         "transportMode": {
           "name": "Meldingskanaal",
           "description": "Kies één actief meldingssysteem",
@@ -740,6 +768,11 @@
         "overlaySoundProgressDesc": "Geluid voor de voortgangspop-ups. “Zelfde als ontgrendelingen” behoudt het geluid hierboven, “Geen” maakt ze stil terwijl ontgrendelingen hun geluid houden.",
         "overlayVolume": "Volume",
         "overlayVolumeDesc": "Luidheid van de meldingsgeluiden - pop-ups van de in-game overlay kunnen tot 200% versterkt worden, eigen geluiden bij Windows-meldingen gaan tot 100%",
+        "overlayVolumeRare": "Volume zeldzaam",
+        "overlayVolumePlatinum": "Volume platina",
+        "overlayVolumeProgress": "Volume voortgang",
+        "overlayVolumeKindDesc": "Volume van dit soort melding; standaard volgt het het hoofdvolume",
+        "overlayVolumeMain": "Hoofd",
         "overlayDuration": "Duur",
         "overlayDurationDesc": "Hoe lang de pop-up van de in-game overlay in beeld blijft. Auto laat de preset beslissen; een waarde begrenst de tijd in beeld.",
         "overlayDurationAuto": "Auto",
@@ -1330,7 +1363,11 @@
             "empty": "Je hebt nog geen eigen presets. Maak er een in de ontwerper en hij verschijnt hier.",
             "search": "Presets zoeken",
             "noMatch": "Geen preset komt overeen.",
-            "states": "Kaarten tonen als"
+            "states": "Kaarten tonen als",
+            "all": "Alle",
+            "favorites": "Favorieten",
+            "favorite": "Favoriet",
+            "noFavorites": "Nog geen favorieten: geef een preset een ster om hem hier te bewaren."
           }
         },
         "souvenirTitle": "Souvenirscreenshot",
@@ -1378,6 +1415,13 @@
         "clipCombineDesc": "Eén clip bewaart prestaties die enkele seconden na elkaar zijn ontgrendeld in één video. Eén per prestatie slaat voor elke prestatie een video op, met de naam ervan.",
         "clipCombineJoin": "Eén clip",
         "clipCombineSeparate": "Eén per prestatie",
+        "clipReplay": "Opname",
+        "clipReplayDesc": "AW Next neemt het spel zelf op. Met NVIDIA of AMD Instant Replay neemt het grafische stuurprogramma op: na elke prestatie slaat het zijn buffer op en wordt het moment eruit geknipt zonder opnieuw te coderen. Bij AMD drukt AW Next je sneltoets om Instant Replay op te slaan. Zet eerst Instant Replay en bureaubladopname aan in de NVIDIA App of AMD Software.",
+        "clipReplayOff": "AW Next",
+        "clipReplayDelete": "Replay van het stuurprogramma verwijderen",
+        "clipReplayDeleteDesc": "Zodra de clip geknipt is, wordt het replaybestand verwijderd dat het stuurprogramma ervoor opsloeg. Alleen dat bestand, en alleen als niets het intussen heeft gewijzigd.",
+        "clipReplayHistory": "Opslagen dicht bij elkaar koppelen",
+        "clipReplayHistoryDesc": "Bewaart elke replay tot 145 seconden, zodat een prestatie kort na een eerdere over beide opslagen geknipt kan worden. Hooguit 32 bestanden of 16 GB.",
         "clipEngine": "Opnameprogramma",
         "clipEngineDesc": "gpu-screen-recorder neemt op met de videokaart en kost bijna niets. Het softwarematige opnameprogramma werkt op elke pc, maar codeert met de processor, slaat WebM-bestanden op en neemt het geluid van de hele pc op.",
         "clipEngineSoftware": "Software (gebruikt de processor)",
@@ -1635,13 +1679,17 @@
         "description": "Xbox 360-emulator"
       },
       "xlln": {
-        "description": "Games for Windows LIVE via XLiveLessNess"
+        "description": "Games for Windows LIVE via XLiveLessNess of xlive-steamworks"
       },
       "retroAchievements": {
         "description": "Emulatorgames van je RetroAchievements-account. Verbind het bij Instellingen > Accounts; nieuwe ontgrendelingen worden gemeld zolang een emulator draait."
       },
       "psnLibrary": {
         "description": "Games en trofeeën van je PlayStation-account. Koppel het bij Instellingen > Accounts; de bibliotheek volgt het vanzelf."
+      },
+      "pocketpsn": {
+        "name": "PocketPSN gebruiken als Exophase geen trofeeënlijst heeft",
+        "description": "PlayStation-trofeeënlijsten en de zeldzaamheid van de platina komen eerst van Exophase. Heeft die niets voor een game, dan kijkt AW Next op PocketPSN."
       },
       "markerpatch": {
         "name": "Gamefixes en ports",
@@ -1809,6 +1857,7 @@
       "shortcuts": [
         "Ctrl+Shift+K (standaard): de in-game overlay tonen of verbergen. Wijzig dit bij Instellingen > Algemeen.",
         "Ctrl+Alt+Shift+pijltjestoetsen verplaatsen de overlay; Ctrl+Alt+Shift+1-5 zet hem op een vaste positie; Ctrl+Alt+Shift+C schakelt doorklikken in of uit.",
+        "Ctrl+Alt+Shift+F geeft de overlay het toetsenbord, om te zoeken of de menu's te gebruiken; druk nogmaals om het toetsenbord terug te geven aan het spel.",
         "In de overlay geeft / de zoekopdracht focus en wist Esc hem. In de presetontwerper maken Ctrl+Z en Ctrl+Y ongedaan en opnieuw.",
         "Ctrl+F geeft de zoekopdracht van Instellingen focus en Esc wist hem. F5 vernieuwt de bibliotheek."
       ],
@@ -1928,6 +1977,10 @@
     }
   },
   "onboarding": {
+    "addPrefix": "Wine/Proton-prefix",
+    "addPrefixHint": "de map met drive_c",
+    "prefixInvalid": "Deze map is geen Wine-prefix. Kies de map met drive_c en user.reg.",
+    "prefixAdded": "Prefix toegevoegd: {path}. De zoekactie is er opnieuw mee uitgevoerd.",
     "settingsLabel": "Startgids",
     "settingsButton": "Gids openen",
     "settingsHelp": "Open de installatiegids voor profiel, mappen, bronnen en meldingen opnieuw.",
@@ -2111,7 +2164,10 @@
     "controllerUi": "Overlaybediening",
     "controllerHint": "Openen: Back + Start + LB · Overlaybediening: LB + X · Verplaatsen/scrollen: LB + RB",
     "controllerOpen": "Openen",
-    "controllerMove": "Verplaatsen/scrollen"
+    "controllerMove": "Verplaatsen/scrollen",
+    "navHint": "{navigate} Navigeren · {select} Kiezen · {menu} Menu · {back} Terug · {move} Verplaatsen · {scroll} Scrollen",
+    "actionFailed": "Deze prestatie kon niet worden gewijzigd.",
+    "continueInWindow": "Ga verder in het venster van AW Next."
   },
   "dialogs": {
     "find-step-folders": "Spelmappen zoeken",
@@ -3108,6 +3164,8 @@
     "reset-many-menu": "Prestaties van {count} games resetten…",
     "remove-many-menu": "{count} games verwijderen uit AW Next",
     "selection-clear": "Selectie wissen",
+    "selection-count": "{count} geselecteerd",
+    "selection-hide": "Verbergen",
     "reset-many-confirm-title": "De prestaties van deze games resetten?",
     "reset-many-confirm-message": "Elke prestatie van {count} game(s) gaat terug naar vergrendeld, zodat ze opnieuw ontgrendeld kunnen worden.",
     "reset-many-detail-games": "Van elk van deze games wordt een back-up gemaakt, daarna worden ze gereset:",
@@ -3401,6 +3459,14 @@
     "gh-simple-notifications-ok": "Meldingen werken",
     "gh-check-counters": "Voortgangstellers",
     "gh-check-nemirtingas": "Epic-emulator",
+    "gh-check-readiness": "Emulatorbestanden",
+    "gh-simple-readiness-problem": "De emulatorbestanden hebben aandacht nodig",
+    "gh-readiness-exe-outside": "Het gekozen spelprogramma staat niet in de map die AW Next controleert ({dir}), dus de emulatorbestanden daar zijn niet die het spel laadt. Zoek het spel opnieuw.",
+    "gh-readiness-dll-damaged": "{file} in {dir} is leeg of geen Windows-bibliotheek (een download of een antivirusprogramma kan het beschadigd hebben), dus de emulator start nooit.",
+    "gh-readiness-dll-bitness": "{file} in {dir} is een {found}-bitsbestand, maar de naam zegt {wanted}-bits, dus het spel kan het niet laden en de emulator start nooit.",
+    "gh-readiness-dll-other-arch": "Dit spel is {bits}-bits en laadt {wanted}, maar {dir} bevat alleen {file}, de {otherBits}-bitsversie, dus de emulator wordt niet geladen.",
+    "gh-readiness-dll-not-beside-exe": "Dit spel laadt {wanted} uit {dir}, en dat bestand ontbreekt daar, dus de emulator wordt niet geladen.",
+    "gh-readiness-account-missing": "De accountnaam die AW Next voor de emulator instelt, ontbreekt in de instellingen ervan. Vul de emulatorinstellingen aan om hem opnieuw te schrijven.",
     "gh-simple-counters-ok": "Tellers beschikbaar",
     "gh-simple-counters-missing": "Tellers nog niet beschikbaar",
     "gh-simple-counters-none": "Deze game heeft geen voortgangstellers",
@@ -3600,7 +3666,51 @@
     "preset-layer-named": "Hij wordt opgeslagen als een nieuwe preset, “{name}”; wijzig de Naam om hem anders te noemen.",
     "preset-layer-start-hidden": "“{start}” is verborgen terwijl je een preset aanpast. Kies “{none}” om het terug te krijgen.",
     "preset-play-popup": "Deze preset tekent zijn kaart met eigen code, dus hij wordt afgespeeld in een echte popup op het scherm.",
-    "preset-play-reduced": "Windows is ingesteld om minder animaties te tonen, dus het voorbeeld blijft stilstaan. Zet “Animatie-effecten” weer aan in de Windows-instellingen om ze te zien."
+    "preset-play-reduced": "Windows is ingesteld om minder animaties te tonen, dus het voorbeeld blijft stilstaan. Zet “Animatie-effecten” weer aan in de Windows-instellingen om ze te zien.",
+    "auto-backup-title": "Automatische back-ups",
+    "auto-backup-off": "Uit",
+    "auto-backup-daily": "Elke dag",
+    "auto-backup-weekly": "Elke week",
+    "auto-backup-interval": "Om de paar uur",
+    "auto-backup-weekday": "Dag",
+    "auto-backup-every": "Elke (uur)",
+    "auto-backup-time": "Tijd",
+    "auto-backup-folder": "Map",
+    "auto-backup-folder-none": "Geen map gekozen",
+    "auto-backup-choose": "Kiezen…",
+    "auto-backup-keep": "Bewaarde back-ups",
+    "auto-backup-postpone": "Wachten zolang een game draait",
+    "auto-backup-now": "Nu back-up maken",
+    "auto-backup-last": "Laatste back-up: {date}",
+    "auto-backup-last-failed": "Laatste back-up mislukt ({date}): {error}",
+    "auto-backup-never": "Nog geen automatische back-up.",
+    "auto-backup-need-folder": "Kies eerst een map.",
+    "auto-backup-waiting-game": "Wachten tot de game sluit.",
+    "auto-backup-next": "Volgende: {date}",
+    "auto-backup-error-folder": "De back-upmap is niet bereikbaar.",
+    "ach-unlock-date-menu": "Ontgrendeldatum wijzigen…",
+    "ach-unlock-at-menu": "Markeren als ontgrendeld op…",
+    "ach-picked-unlock-at-one": "1 markeren als ontgrendeld op…",
+    "ach-picked-unlock-at": "{count} markeren als ontgrendeld op…",
+    "unlock-date-title": "Ontgrendeldatum",
+    "unlock-date-count": "{count} prestaties",
+    "datetime-date": "Datum",
+    "datetime-time": "Tijd",
+    "datetime-now": "Nu",
+    "datetime-local-hint": "Je lokale tijd.",
+    "datetime-invalid": "Dit is geen geldige datum en tijd.",
+    "datetime-dst-gap": "Deze tijd bestaat niet op die dag: de klok is vooruitgezet.",
+    "datetime-future": "Kies een moment dat niet in de toekomst ligt.",
+    "edit-last-played": "Laatst gespeeld bewerken…",
+    "edit-last-played-hint": "De totale speeltijd blijft gelijk.",
+    "edit-last-played-failed": "De datum van laatst gespeeld kon niet worden opgeslagen.",
+    "profile-stats-filter-all": "Alle platforms",
+    "profile-stats-filter-label": "Platform",
+    "profile-stats-psn-grades": "Behaalde PlayStation-trofeeën",
+    "duration-short-days": "{count} d",
+    "duration-short-hours": "{count} u",
+    "duration-short-minutes": "{count} min",
+    "duration-short-seconds": "{count} s"
   },
   "watchdog": {
     "rare": "Zeldzaam {percent}%",
@@ -3621,7 +3731,24 @@
     "testDescription": "Dit is een testmelding van AW Next.",
     "playedFor": "Je hebt {duration} gespeeld",
     "trackingPlaytime": "Speeltijd bijhouden",
-    "playtime": "Speeltijd"
+    "playtime": "Speeltijd",
+    "deckyOpenApp": "AW Next openen",
+    "deckyShowOverlay": "Overlay tonen",
+    "deckyRefresh": "Vernieuwen",
+    "deckySearch": "Prestaties zoeken",
+    "deckyGame": "Game",
+    "deckyCurrentGame": "Huidige game",
+    "deckyAll": "Alle",
+    "deckyLocked": "Vergrendeld",
+    "deckyUnlocked": "Ontgrendeld",
+    "deckyPinned": "Vastgezet",
+    "deckyPin": "Vastzetten",
+    "deckyUnpin": "Losmaken",
+    "deckyPrevious": "Vorige",
+    "deckyNext": "Volgende",
+    "deckyLoading": "Laden...",
+    "deckyEmpty": "Geen prestatie komt overeen.",
+    "deckyNoGame": "Er draait geen game. Kies er hierboven een."
   },
   "platform": {
     "linux": {
