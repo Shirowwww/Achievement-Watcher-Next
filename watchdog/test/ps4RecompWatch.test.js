@@ -346,3 +346,51 @@ test('a port moved into a game library container, or known by its picked launche
     fs.rmSync(path.join(process.env.APPDATA, 'bbport-launcher'), { recursive: true, force: true });
   }
 });
+
+// EVAC creates user-data/<game>/<profile>/... with the first unlock of a profile.
+test('an EVAC PS4 game is followed until its first unlocks.bin record, its Xbox neighbour ignored', async () => {
+  const root = fixture.makeEvacCollection(path.join(temp, 'evac', 'EVAC'), { games: [{ id: 'kz2', backend: 'ps4', name: 'Killzone' }, { id: 'halo3', backend: 'xbox360' }] });
+  writeDb([root]);
+  const groups = discover(userDirDb);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].records[0].data.port, 'evac');
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const file = fixture.evacUnlockFile(root, 'kz2', 'default');
+    fixture.write(file, fixture.evacUnlocks([[1, 1792644204]]));
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the first record written after start is announced');
+    assert.deepEqual(ctx.sent.map((p) => [p.achievementDisplayName, p.time]), [['Hunter', 1792644204]]);
+
+    fs.writeFileSync(file, fixture.evacUnlocks([[1, 1792644204], [2, 1792645166]]));
+    assert.ok(await waitFor(() => ctx.sent.length > 1), 'the next record is announced too');
+    assert.equal(ctx.sent[1].achievementDisplayName, 'Yharnam Sunrise');
+  } finally {
+    watcher.stop();
+  }
+});
+
+// Lantern Engine marks a trophy recovered from an old save "own-save": imported, never announced.
+test('a Lantern own-save row and its platinum stay silent, a row earned in play is announced', async () => {
+  const root = path.join(temp, 'lantern', 'Lantern');
+  const game = fixture.makeGameDump(path.join(temp, 'lantern', 'CUSA03173'), { titleId: 'CUSA03173' });
+  fixture.makeLanternPackage(root, { appData: process.env.APPDATA, settings: { game_dir: game } });
+  try {
+    const log = fixture.write(path.join(root, 'user', 'trophies.log'), '');
+    const [group] = discover(writeDb([root]));
+    const [record] = group.records;
+    const ctx = context();
+    seedBaseline(record);
+
+    fs.appendFileSync(log, '1 1700000100 own-save\n0 1700000100\n');
+    await handleChange(record, ctx);
+    assert.equal(ctx.sent.length, 0, 'a recovered trophy is not a new unlock');
+
+    fs.appendFileSync(log, '2 1700000500 unlocked\n');
+    await handleChange(record, ctx);
+    assert.deepEqual(ctx.sent.map((p) => [p.achievementDisplayName, p.time]), [['Yharnam Sunrise', 1700000500]]);
+  } finally {
+    fs.rmSync(path.join(process.env.APPDATA, 'Lantern Engine'), { recursive: true, force: true });
+  }
+});

@@ -21,7 +21,7 @@ const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const { completionOf } = require('../util/completionPopup.js');
 const kit = require('./watcherKit.js');
-const { watchedFolders } = kit;
+const { watchedFolders, isDirectory } = kit;
 
 const xlln = require(sharedAppModulePath('parser/xlln.js'));
 
@@ -58,6 +58,7 @@ function discover(configFile = kit.userDirFile()) {
   storage root, and the first unlock arrives as a change there.
 */
 function watchRootFor(game) {
+  if (game.bridge) return isDirectory(game.storageDir) ? game.storageDir : '';
   for (const root of xlln.storageRoots(game.gameDir)) {
     const candidates = [path.join(root, 'profile', 'title', game.titleId), path.join(root, 'profile', 'title'), path.join(root, 'profile'), root];
     for (const candidate of candidates) {
@@ -119,7 +120,7 @@ async function handleChange(game, stateFile, ctx) {
           const icon = iconPathOf(described);
           await ctx.notify(
             {
-              source: 'XLiveLessNess',
+              source: xlln.sourceOf(game),
               appid: xlln.toAppid(game.titleId),
               gameDisplayName: gameName,
               achievementName: String(entry.id),
@@ -184,22 +185,24 @@ function attach(game, ctx) {
   if (root) {
     const watcher = watchers.open(root, { recursive: true }, (evt, name) => {
       if (evt !== 'update') return;
-      if (String(path.basename(name || '')).toLowerCase() !== xlln.STATE_FILE) return;
-      // The storage root can hold several titles; only this one's own tree is ours.
-      if (!String(name || '').toUpperCase().includes(`${path.sep}${game.titleId}${path.sep}`)) return;
+      if (String(path.basename(name || '')).toLowerCase() !== xlln.stateFileName(game)) return;
+      // The storage root can hold several titles; only this one's own tree is ours. The bridge's is the game's own.
+      if (!game.bridge && !String(name || '').toUpperCase().includes(`${path.sep}${game.titleId}${path.sep}`)) return;
       changes.run(game.titleId, () => handleChange(game, name, ctx));
     });
     if (watcher) debug.log(`[xlln] watching achievements for ${game.titleId} under '${root}'`);
     return;
   }
 
-  const pending = watchers.open(game.gameDir, { recursive: false }, () => {
+  // A bridge storage folder set outside the game appears in its own parent.
+  const parent = game.bridge && isDirectory(path.dirname(game.storageDir)) ? path.dirname(game.storageDir) : game.gameDir;
+  const pending = watchers.open(parent, { recursive: false }, () => {
     if (!watchRootFor(game)) return; // still nothing: some other file in the game folder moved
     watchers.close(pending);
     attach(game, ctx);
     changes.run(game.titleId, () => handleChange(game, '', ctx));
   });
-  if (pending) debug.log(`[xlln] ${game.titleId} has no profile folder yet - waiting for one in '${game.gameDir}'`);
+  if (pending) debug.log(`[xlln] ${game.titleId} has no profile folder yet - waiting for one in '${parent}'`);
 }
 
 module.exports.stop = () => {

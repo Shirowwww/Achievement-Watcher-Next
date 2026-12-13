@@ -11,6 +11,7 @@ const lib = require('./psnLibrary.js');
 const links = require('./psnTrophyLink.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const { SITE } = require('../util/links.js');
+const { selectPlatinum, imageHasher } = require('../util/platinumSelection.js');
 
 const INDEX_URL = `${SITE}/data/psn-index.json`;
 const INDEX_VERSION = 1;
@@ -151,7 +152,54 @@ function rememberPlatinumRate(listId, record) {
   lib.writeJson(platinumRatesFile(), { ...(validNames(stored) ? stored : {}), [listId]: record });
 }
 
-async function exophasePlatinumRate(link, name, { exophase = require('./exophase.js'), now = Date.now() } = {}) {
+const validRate = (value) => value !== null && value !== undefined && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 100;
+
+// The verified Exophase lists of `candidates`, each with the candidate that found it.
+async function loadExophaseLists(exophase, candidates, achievements, state) {
+  const lists = [];
+  for (const candidate of candidates.slice(0, EXOPHASE_PAGES_PER_GAME)) {
+    const page = await exophase.fetchExophaseAchievementsMultiLang({ slug: candidate.slug, platform: candidate.exophasePlatform, baseUrl: candidate.baseUrl, langKeys: ['english'] }).catch(() => {
+      state.failed = true;
+      return null;
+    });
+    const items = (page && page.items) || [];
+    if (items.length && (!achievements.length || exophase.exophasePageAgrees(achievements, items))) lists.push({ url: page.baseUrl || candidate.baseUrl || candidate.slug, items, candidate });
+  }
+  return lists;
+}
+
+/*
+  The platinum of the game's PocketPSN list (parser/pocketpsn.js), pinned to the link's own NPWR id
+  when it has one; Sony's rate, which that site shows.
+*/
+async function pocketPlatinumRate(link, name, achievements, { pocketpsn, exophase, fetchImpl }) {
+  if (!pocketpsn.enabled()) return { percent: null };
+  const npwr = lib.normalizeListId(link.listId);
+  const found = await pocketpsn.findTrophyList({
+    title: lib.cleanTitleName(name),
+    platform: link.service === 'trophy2' ? 'ps5' : String(link.platform || '').toLowerCase() || 'ps4',
+    npwr,
+    agrees: achievements.length ? (awards) => exophase.exophasePageAgrees(achievements, awards) : null,
+    fetchImpl,
+  });
+  const choice = found ? await selectPlatinum([{ url: found.url, items: found.awards }], { achievements }) : null;
+  if (choice && choice.noPlatinum) return { percent: null, noPlatinum: true, rateSource: 'pocketpsn' };
+  const percent = choice && choice.platinum ? choice.platinum.rarityPct : null;
+  return validRate(percent) ? { percent: Number(percent), rateSource: 'pocketpsn', pocketUrl: found.url } : { percent: null };
+}
+
+// Which site gave the remembered platinum rate of a list: 'pocketpsn' or 'exophase'.
+function platinumRateSource(link) {
+  const stored = lib.readJson(platinumRatesFile());
+  const record = validNames(stored) && validNames(stored[String((link && link.listId) || '')]) ? stored[String(link.listId)] : null;
+  return record && record.rateSource === 'pocketpsn' ? 'pocketpsn' : 'exophase';
+}
+
+/*
+  `achievements`, the game's own list, lets a page be checked against it and settles a tie between
+  regional lists (util/platinumSelection.js). A list set with no platinum at all is remembered as such.
+*/
+async function exophasePlatinumRate(link, name, { exophase = require('./exophase.js'), pocketpsn = require('./pocketpsn.js'), achievements = [], fetchImpl = fetch, now = Date.now() } = {}) {
   const listId = String((link && link.listId) || '');
   if (!listId) return null;
   const stored = lib.readJson(platinumRatesFile());
@@ -161,6 +209,7 @@ async function exophasePlatinumRate(link, name, { exophase = require('./exophase
   if (known && age >= 0 && cacheFreshness.isFresh(age, known.percent == null ? EXOPHASE_MISS_MAX_AGE_MS : EXOPHASE_RATE_MAX_AGE_MS)) return known.percent ?? null;
 
   const console_ = link.service === 'trophy2' ? 'ps5' : 'ps4';
+  const own = Array.isArray(achievements) ? achievements : [];
   const state = {};
   const remembered = known && known.slug ? [{ slug: known.slug, exophasePlatform: known.exophasePlatform, baseUrl: known.baseUrl }] : [];
   // The page found last time, then (only when it no longer answers) a search by name.
@@ -168,22 +217,35 @@ async function exophasePlatinumRate(link, name, { exophase = require('./exophase
     listId.startsWith('exophase:')
       ? [{ slug: listId.slice('exophase:'.length), exophasePlatform: console_ }]
       : (await exophaseCandidates(exophase, name, state)).exact.sort((a, b) => Number(b.exophasePlatform === console_) - Number(a.exophasePlatform === console_));
+  let noPlatinum = false;
   for (const candidates of [remembered, null]) {
-    for (const candidate of candidates || (await searched())) {
-      const page = await exophase.fetchExophaseAchievementsMultiLang({ slug: candidate.slug, platform: candidate.exophasePlatform, baseUrl: candidate.baseUrl, langKeys: ['english'] }).catch(() => {
-        state.failed = true;
-        return null;
-      });
-      const platinum = ((page && page.items) || []).find((item) => item && item.grade === 'P');
-      const percent = platinum && platinum.rarityPct != null ? Number(platinum.rarityPct) : NaN;
-      if (Number.isFinite(percent) && percent >= 0 && percent <= 100) {
+    const all = candidates || (await searched());
+    // The link's own console first: a PS5 list's rate is not the PS4 one's.
+    const sameConsole = all.filter((candidate) => candidate.exophasePlatform === console_);
+    for (const group of [sameConsole, all.filter((candidate) => !sameConsole.includes(candidate))]) {
+      const lists = await loadExophaseLists(exophase, group, own, state);
+      const choice = await selectPlatinum(lists, { achievements: own, hashImage: imageHasher(fetchImpl) });
+      if (choice && choice.platinum && validRate(choice.platinum.rarityPct)) {
+        const { candidate } = choice.list;
+        const percent = Number(choice.platinum.rarityPct);
         rememberPlatinumRate(listId, { at: now, percent, slug: candidate.slug, exophasePlatform: candidate.exophasePlatform, baseUrl: candidate.baseUrl });
         return percent;
       }
+      noPlatinum = noPlatinum || Boolean(choice && choice.noPlatinum);
     }
   }
-  // An unreachable Exophase is no answer: only a page that says nothing is remembered as a miss.
-  if (!state.failed) rememberPlatinumRate(listId, { at: now, percent: null });
+  const pocket = await pocketPlatinumRate(link, name, own, { pocketpsn, exophase, fetchImpl }).catch(() => {
+    state.failed = true;
+    return { percent: null };
+  });
+  if (validRate(pocket.percent)) {
+    rememberPlatinumRate(listId, { at: now, percent: pocket.percent, rateSource: pocket.rateSource, pocketUrl: pocket.pocketUrl });
+    return pocket.percent;
+  }
+  // An unreachable or blocked Exophase is no answer: the last known rate stays, and only a page
+  // that says nothing is remembered as a miss.
+  if (state.failed) return known ? (known.percent ?? null) : null;
+  rememberPlatinumRate(listId, { at: now, percent: null, ...(noPlatinum || pocket.noPlatinum ? { noPlatinum: true } : {}) });
   return null;
 }
 
@@ -192,7 +254,48 @@ async function exophasePlatinumRate(link, name, { exophase = require('./exophase
   name without the subtitle. Returns the link, or null when nothing matched or the game waits for
   budget or a reachable host (then nothing is written).
 */
-async function linkGame(ctx, game, { englishCtx = null, english = null, names = {}, budget, exophase, lang = 'english' }) {
+// A PocketPSN list in the shape of Sony's trophies, its groups numbered as Sony does.
+function pocketDefinitions(found, awards, langKey) {
+  const groupId = (index) => (index === 0 ? 'default' : String(index).padStart(3, '0'));
+  const trophies = awards.map((item) => ({
+    trophyId: item.trophyId,
+    trophyType: item.type,
+    trophyName: item.titles[langKey] || item.titles.english,
+    trophyDetail: item.descriptions[langKey] || item.descriptions.english,
+    trophyIconUrl: item.icon_url,
+    trophyGroupId: groupId(item.group),
+  }));
+  return { definitions: { trophies }, groups: { trophyGroups: found.list.groups.map((group, index) => ({ trophyGroupId: groupId(index), trophyGroupName: group.title })) } };
+}
+
+/*
+  The game's list on PocketPSN when Exophase had none: the PS5 list first, as for Exophase. Its id is
+  the real NPWR one, so a PlayStation account connected later reads the same link.
+*/
+async function pocketCandidate(game, { pocketpsn, lang, english, state, fetchImpl }) {
+  if (!pocketpsn.enabled()) return null;
+  for (const platform of ['ps5', 'ps4', 'ps3']) {
+    let found = null;
+    try {
+      found = await pocketpsn.findTrophyList({ title: lib.cleanTitleName(game.name), platform, fetchImpl });
+    } catch {
+      state.failed = true;
+      return null;
+    }
+    if (!found) continue;
+    const awards = await pocketpsn.withLanguage(found, lang, fetchImpl);
+    const candidate = { id: found.npwr, platform: platform.toUpperCase(), service: platform === 'ps5' ? 'trophy2' : 'trophy' };
+    const load = () => ({
+      definitions: async () => pocketDefinitions(found, awards, lang),
+      english: lang === 'english' ? null : async () => pocketDefinitions(found, found.awards, 'english').definitions,
+    });
+    const best = await links.bestCandidate(game, [candidate], load, english);
+    if (best) return best;
+  }
+  return null;
+}
+
+async function linkGame(ctx, game, { englishCtx = null, english = null, names = {}, budget, exophase, pocketpsn = require('./pocketpsn.js'), lang = 'english' }) {
   const state = { failed: false };
   const exact = listsInIndex(names, game.name);
   const short = links.withoutSubtitle(game.name);
@@ -215,6 +318,7 @@ async function linkGame(ctx, game, { englishCtx = null, english = null, names = 
     const pages = await exophaseCandidates(exophase, game.name, state);
     const load = exophaseLoader(exophase, lang, state);
     best = (await links.bestCandidate(game, pages.exact, load, english)) || (await links.bestCandidate(game, pages.loose, load, english, links.LOOSE_MATCH));
+    if (!best) best = await pocketCandidate(game, { pocketpsn, lang, english, state, fetchImpl: ctx.fetchImpl });
   }
   if (!best && state.failed) return null;
   return links.saveLink(game.appid, best, ctx.locale);
@@ -253,4 +357,4 @@ async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase 
   return linked;
 }
 
-module.exports = { INDEX_URL, loadIndex, listsInIndex, exophaseTrophies, exophasePlatinumRate, linkGame, linkGames, ARCHIVE_LISTS_PER_PASS, EXOPHASE_LOOKUPS_PER_PASS, EXOPHASE_LOOKUPS_PER_DAY };
+module.exports = { INDEX_URL, loadIndex, listsInIndex, exophaseTrophies, exophasePlatinumRate, platinumRateSource, linkGame, linkGames, ARCHIVE_LISTS_PER_PASS, EXOPHASE_LOOKUPS_PER_PASS, EXOPHASE_LOOKUPS_PER_DAY };

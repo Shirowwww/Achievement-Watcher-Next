@@ -13,6 +13,7 @@ const ports = require(path.join(__dirname, 'x360Ports.js'));
 const launcher = require(path.join(__dirname, 'x360Launcher.js'));
 const state = require(path.join(__dirname, 'x360RecompState.js'));
 const formats = require(path.join(__dirname, 'x360RecompFormats.js'));
+const collections = require(path.join(__dirname, 'x360RecompCollections.js'));
 
 const { debug, readDirectory } = state;
 
@@ -238,6 +239,12 @@ function discover(root) {
     const { dir, depth, folder } = queue.shift();
     visited += 1;
     const entries = readDirectory(dir);
+    // A collection launcher's folder is read by its own rules and never walked further.
+    const collection = collections.targetsAt(dir, entries, depth === 0, cachedTitleId);
+    if (collection) {
+      found.push(...collection);
+      continue;
+    }
     found.push(...portTargetsIn(dir, entries, depth, folder, root));
     for (const entry of entries) {
       const lists = entryTargets(dir, entry, root, folder);

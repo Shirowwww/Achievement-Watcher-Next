@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { isDirectory } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { allowedFromConfig, expandKnownVariables } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { readSettledJson } = require(path.join(__dirname, '..', 'util', 'settledJson.js'));
 
 const UNLEASHED_FLATPAK = 'io.github.hedge_dev.unleashedrecomp';
 const MARATHON_FLATPAK = 'io.github.sonicnext_dev.marathonrecomp';
@@ -566,14 +567,12 @@ function launcherHomes(ctx) {
   return [...new Set(homes)].filter((home) => isDirectory(home));
 }
 
+// The launcher saves this file while it runs: one caught mid-save is read again (util/settledJson.js).
 function readDataRoot(file) {
-  try {
-    const advanced = JSON.parse(readSmallText(file, MAX_CONFIG_BYTES) || '{}').advanced;
-    const value = advanced && advanced.data_root;
-    return typeof value === 'string' && !value.includes('\0') ? value.trim() : '';
-  } catch {
-    return '';
-  }
+  const settings = readSettledJson(file, { maxBytes: MAX_CONFIG_BYTES });
+  const advanced = settings && typeof settings === 'object' ? settings.advanced : null;
+  const value = advanced && advanced.data_root;
+  return typeof value === 'string' && !value.includes('\0') ? value.trim() : '';
 }
 
 function recordTarget(choice, install) {

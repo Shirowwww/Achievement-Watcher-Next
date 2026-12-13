@@ -18,6 +18,21 @@ const { hostPath, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHo
 const RUNTIME_DLL = 'xlive.dll';
 const STORAGE_DIR = 'XLiveLessNess';
 const STATE_FILE = 'achievements.dat';
+
+/*
+  xlive-steamworks, a bridge replacing xlive.dll with Steam's: xlive_steamworks.json beside it names
+  the title (title.title_id) and the storage folder (storage.local_dir, xlive-storage by default),
+  where <storage>/[<xuid>/]xlive/achievements.bin holds "XLSA" then 12-byte records (u32 id, u64
+  unix seconds). The list is the executable's SPAFILE, as for XLiveLessNess.
+*/
+const BRIDGE = 'xlive-steamworks';
+const BRIDGE_CONFIG = 'xlive_steamworks.json';
+const BRIDGE_STORAGE = 'xlive-storage';
+const BRIDGE_STATE_FILE = 'achievements.bin';
+const BRIDGE_MAGIC = 0x41534c58;
+const BRIDGE_RECORD_SIZE = 12;
+const XUID_DIR = /^\d{1,10}$/;
+const MAX_UNIX_SECONDS = 253402300800n;
 const RECORD_SIZE = 16;
 const MAX_STATE_BYTES = 1024 * 1024;
 const FILETIME_UNIX_EPOCH_MS = 11644473600000n;
@@ -147,12 +162,86 @@ function formatTitleId(value) {
   return value.toString(16).toUpperCase().padStart(8, '0');
 }
 
-// One folder, inspected: it is an XLiveLessNess install when the runtime sits beside an executable
-// whose .cfg names a title, and that executable really carries the achievement list the id claims.
+// A title id as JSON may give it: a number, or a decimal or 0x string; null when not a u32 above 0.
+function bridgeTitle(value) {
+  if (typeof value === 'string' && !/^(?:\d+|0x[0-9a-f]+)$/i.test(value)) return null;
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 && number <= 0xffffffff ? number : null;
+}
+
+// storage.local_dir as a local folder: relative to the game, a Windows path through the game's host.
+function bridgeStorage(directory, configured) {
+  const value = typeof configured === 'string' && configured.trim() ? configured.trim() : BRIDGE_STORAGE;
+  if (/[\0\r\n]/.test(value)) return '';
+  if (process.platform === 'win32') return path.resolve(directory, value);
+  if (/^[a-z]:[\\/]/i.test(value)) {
+    const host = hostsFor(directory)[0];
+    return (host && host.localPath(value)) || '';
+  }
+  if (value.startsWith('\\')) return '';
+  return path.resolve(directory, value.replace(/\\/g, '/'));
+}
+
+function readBridgeConfig(file) {
+  try {
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || stat.size > MAX_STATE_BYTES) return null;
+    const value = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+// The bridge's install: its JSON names a title one of the executables beside it carries the list of.
+function inspectBridge(directory, byLowerName) {
+  const configPath = path.join(directory, byLowerName.get(BRIDGE_CONFIG));
+  const settings = readBridgeConfig(configPath);
+  const title = settings && bridgeTitle(settings.title && settings.title.title_id);
+  if (!title) {
+    debug.log(`[xlln] '${configPath}' names no valid title.title_id - ignored`);
+    return null;
+  }
+  if (settings.achievements && settings.achievements.local_fallback === false) {
+    debug.log(`[xlln] '${configPath}' keeps no local achievements (local_fallback off) - ignored`);
+    return null;
+  }
+  const storageDir = bridgeStorage(directory, settings.storage && settings.storage.local_dir);
+  if (!storageDir) return null;
+  const titleId = formatTitleId(title);
+  for (const [lower, name] of byLowerName) {
+    if (!lower.endsWith('.exe')) continue;
+    const exePath = path.join(directory, name);
+    const parsed = loadSpa(exePath);
+    // A list without a title cannot prove this executable belongs to the JSON.
+    if (!parsed || parsed.achievements.length === 0 || formatTitleId(parsed.titleId) !== titleId) continue;
+    return {
+      titleId,
+      titleVersion: '',
+      gameDir: path.resolve(directory),
+      exe: exePath,
+      config: configPath,
+      name: spa.titleName(parsed) || path.basename(name, path.extname(name)),
+      total: parsed.achievements.length,
+      bridge: BRIDGE,
+      storageDir,
+    };
+  }
+  debug.log(`[xlln] no executable in '${directory}' carries the list of title ${titleId}`);
+  return null;
+}
+
+/*
+  One folder, inspected: it is an XLiveLessNess install when the runtime sits beside an executable
+  whose .cfg names a title, and that executable really carries the achievement list the id claims.
+  The xlive-steamworks bridge is told apart by its JSON.
+*/
 function inspect(directory) {
   const entries = readDirectory(directory);
   const byLowerName = new Map(entries.filter((entry) => entry.isFile()).map((entry) => [entry.name.toLowerCase(), entry.name]));
   if (!byLowerName.has(RUNTIME_DLL)) return null;
+  if (byLowerName.has(BRIDGE_CONFIG)) return inspectBridge(directory, byLowerName);
 
   for (const [lower, name] of byLowerName) {
     if (!lower.endsWith('.exe.cfg')) continue;
@@ -240,8 +329,28 @@ function storageRoots(gameDir) {
   return roots;
 }
 
+function statedFile(file, profile) {
+  try {
+    const stat = fs.lstatSync(file);
+    return stat.isFile() && !stat.isSymbolicLink() ? { file, profile, mtimeMs: stat.mtimeMs, size: stat.size } : null;
+  } catch {
+    return null;
+  }
+}
+
+// The bridge's offline state (<storage>/xlive) and each signed-in profile's (<storage>/<xuid>/xlive).
+function bridgeStateFiles(storageDir) {
+  if (!storageDir) return [];
+  const found = [statedFile(path.join(storageDir, 'xlive', BRIDGE_STATE_FILE), 'offline')];
+  for (const entry of readDirectory(storageDir)) {
+    if (entry.isDirectory() && XUID_DIR.test(entry.name) && Number(entry.name) <= 0xffffffff) found.push(statedFile(path.join(storageDir, entry.name, 'xlive', BRIDGE_STATE_FILE), entry.name));
+  }
+  return found.filter(Boolean).sort((left, right) => right.mtimeMs - left.mtimeMs || left.file.localeCompare(right.file));
+}
+
 // Every profile's state file for one title, newest first.
-function stateFiles({ gameDir, titleId } = {}) {
+function stateFiles({ gameDir, titleId, bridge, storageDir } = {}) {
+  if (bridge === BRIDGE) return bridgeStateFiles(storageDir);
   const id = String(titleId || '').trim().toUpperCase();
   if (!TITLE_ID_RE.test(id)) return [];
 
@@ -294,11 +403,33 @@ function parseState(buffer) {
   return unlocked;
 }
 
+/*
+  The bridge's achievements.bin as { id -> unix seconds }, or null - never a partial answer - when it
+  is not "XLSA" and whole records, as while it is being written.
+*/
+function parseBridgeState(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length > MAX_STATE_BYTES) return null;
+  if (buffer.length < 4 || (buffer.length - 4) % BRIDGE_RECORD_SIZE !== 0 || buffer.readUInt32LE(0) !== BRIDGE_MAGIC) return null;
+  const unlocked = new Map();
+  for (let at = 4; at < buffer.length; at += BRIDGE_RECORD_SIZE) {
+    const id = buffer.readUInt32LE(at);
+    const seconds = buffer.readBigUInt64LE(at + 4);
+    const time = seconds > 0n && seconds < MAX_UNIX_SECONDS ? Number(seconds) : 0;
+    const previous = unlocked.get(id);
+    if (previous === undefined || previous === 0 || (time > 0 && time < previous)) unlocked.set(id, time);
+  }
+  return unlocked;
+}
+
 // The library id of a title. The watcher notifies under the same id, so the game's own
 // notification settings and its Game Health delivery record apply to its unlocks.
 function toAppid(titleId) {
   return `xlln-${titleId}`;
 }
+
+// The library and notification label: the runtime the game really uses.
+const sourceOf = (game) => (game && game.bridge === BRIDGE ? BRIDGE : 'XLiveLessNess');
+const stateFileName = (game) => (game && game.bridge === BRIDGE ? BRIDGE_STATE_FILE : STATE_FILE);
 
 function scan(dir) {
   const games = [];
@@ -306,13 +437,14 @@ function scan(dir) {
     debug.log(`[xlln] ${game.name} (title ${game.titleId}, ${game.total} achievements) in '${game.gameDir}'`);
     games.push({
       appid: toAppid(game.titleId),
-      source: 'XLiveLessNess',
+      source: sourceOf(game),
       data: {
         type: 'xlln',
         titleId: game.titleId,
         gameDir: game.gameDir,
         exe: game.exe,
         path: game.gameDir,
+        ...(game.bridge ? { bridge: game.bridge, storageDir: game.storageDir } : {}),
       },
     });
   }
@@ -484,15 +616,16 @@ function getAchievements(data) {
   const info = data && typeof data === 'object' ? data : {};
   const merged = new Map();
 
+  const decode = info.bridge === BRIDGE ? parseBridgeState : parseState;
   for (const entry of stateFiles(info)) {
     let unlocked;
     try {
-      unlocked = parseState(fs.readFileSync(entry.file));
+      unlocked = decode(fs.readFileSync(entry.file));
     } catch {
       unlocked = null;
     }
     if (!unlocked) {
-      debug.log(`[xlln] '${entry.file}' is ${entry.size} bytes, not a whole number of ${RECORD_SIZE}-byte records - left unread`);
+      debug.log(`[xlln] '${entry.file}' (${entry.size} bytes) is not a whole state file - left unread`);
       continue;
     }
     for (const [id, time] of unlocked) {
@@ -516,6 +649,10 @@ module.exports.stateFiles = stateFiles;
 module.exports.listDlcSpaFiles = listDlcSpaFiles;
 module.exports.DLC_LIMITS = DLC_LIMITS;
 module.exports.parseState = parseState;
+module.exports.parseBridgeState = parseBridgeState;
+module.exports.sourceOf = sourceOf;
+module.exports.stateFileName = stateFileName;
+module.exports.BRIDGE = BRIDGE;
 module.exports.parseTitleConfig = parseTitleConfig;
 module.exports.decodeConfig = decodeConfig;
 module.exports.filetimeToUnixSeconds = filetimeToUnixSeconds;

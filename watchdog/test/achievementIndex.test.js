@@ -122,3 +122,18 @@ test('seed preview names the latest unlocks by their schema name, CRC records in
 
   assert.deepEqual([...seedPreviewNames(unlocked, index, 2)], ['BETA', 'GAMMA']);
 });
+
+// A save that sat empty when watching started and then got four unlocks in one write: all four are
+// new, while a full save first read after startup still surfaces only its latest few.
+test('a first read previews every unlock stamped after watching started, and only the latest few before', () => {
+  const index = buildSchemaIndex([{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }, { name: 'E' }]);
+  const fresh = ['A', 'B', 'C', 'D'].map((name, i) => ({ name, Achieved: true, UnlockTime: 2000 + i }));
+  assert.deepEqual([...seedPreviewNames(fresh, index, 3, { since: 1500 })].sort(), ['A', 'B', 'C', 'D']);
+
+  const old = ['A', 'B', 'C', 'D', 'E'].map((name, i) => ({ name, Achieved: true, UnlockTime: 100 + i }));
+  assert.deepEqual([...seedPreviewNames(old, index, 3, { since: 1500 })].sort(), ['C', 'D', 'E']);
+
+  // No time in the save: nothing proves when it was unlocked, so the cap holds.
+  const timeless = ['A', 'B', 'C', 'D'].map((name) => ({ name, Achieved: true, UnlockTime: 0 }));
+  assert.equal(seedPreviewNames(timeless, index, 3, { since: 1500 }).size, 3);
+});

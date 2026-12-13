@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
-const { hostPath, hostPaths, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { hostPath, listHosts, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
 
 const SOURCE = 'Meritline';
@@ -52,9 +52,80 @@ function initDebug({ isDev, userDataPath }) {
   });
 }
 
-// progress.txt on every host (each Wine or Proton prefix on Linux), a missing one included.
+// AmericasLauncher's runner ids: the config field naming the runner's folder, and its default under LOCALAPPDATA.
+const RUNNERS = {
+  'cnf:community': ['CnfCommunityFolder', 'CNF-Larp-Community'],
+  cnf: ['CnfFolder', 'CNF-Larp'],
+  'cnf:official': ['CnfFolder', 'CNF-Larp'],
+  'cnf:amd': ['CnfAmdFolder', 'CNF-Larp-AMD'],
+  revictory: ['ReVIctoryFolder', 'victory'],
+};
+const LAUNCHER_DIR = 'AmericasLauncher';
+const ENV_NAME = 'VICTORY_ACH_DIR';
+const PS1_LITERAL = /^\s*\$env:VICTORY_ACH_DIR\s*=\s*(['"])([^'"$`]+)\1\s*$/i;
+const PS1_JOINED = /^\s*\$env:VICTORY_ACH_DIR\s*=\s*Join-Path\s+\$here\s+(['"])([^'"$`]+)\1\s*$/i;
+
+function readJson(file) {
+  const text = fsProbe.readStrictText(file, MAX_STATE_BYTES);
+  try {
+    const value = text === null ? null : JSON.parse(text.replace(/^﻿/, ''));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+const localOn = (host, value) => {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  return /^[a-zA-Z]:[\\/]/.test(text) && process.platform !== 'win32' ? host.localPath(text) || '' : text;
+};
+
+/*
+  The progress folder AmericasLauncher's runner gives Meritline through VICTORY_ACH_DIR: its
+  launch-options.json Env, overridden by the last literal assignment in the runner's bin/launch.ps1.
+  '' when the launcher is not set up on this host or names none.
+*/
+function launcherStateDir(host) {
+  const home = hostPath(host, 'LOCALAPPDATA', LAUNCHER_DIR);
+  const config = home && readJson(path.join(home, 'config.json'));
+  if (!config) return '';
+  const id = String(config.OneClickRunnerId || config.SelectedRunnerId || '').toLowerCase();
+  if (!Object.hasOwn(RUNNERS, id)) return '';
+  const [field, folder] = RUNNERS[id];
+  const runnerRoot = localOn(host, config[field]) || hostPath(host, 'LOCALAPPDATA', folder);
+  const options = readJson(path.join(home, 'launch-options.json'));
+  const env = options && options[id] && typeof options[id].Env === 'object' ? options[id].Env || {} : {};
+  const key = Object.keys(env).find((name) => name.toUpperCase() === ENV_NAME);
+  let value = key ? localOn(host, env[key]) : '';
+  const script = fsProbe.readStrictText(path.join(runnerRoot, 'bin', 'launch.ps1'), MAX_STATE_BYTES);
+  const assignment = (script || '').split(/\r?\n/).findLast((line) => /^\s*\$env:VICTORY_ACH_DIR\s*=/i.test(line));
+  if (assignment) {
+    const literal = PS1_LITERAL.exec(assignment);
+    const joined = PS1_JOINED.exec(assignment);
+    // $here is the folder of launch.ps1 itself.
+    if (literal) value = localOn(host, literal[2]);
+    else if (joined) value = path.join(runnerRoot, 'bin', joined[2]);
+    else debug.warn(`[meritline] '${runnerRoot}' sets ${ENV_NAME} with an expression that cannot be read`);
+  }
+  return value ? path.resolve(runnerRoot, value) : '';
+}
+
+// progress.txt on every host (each Wine or Proton prefix on Linux), a missing one included; a folder the launcher names first.
 function stateFiles() {
-  return hostPaths('LOCALAPPDATA', ...STATE_DIR, STATE_FILE);
+  const files = [];
+  for (const host of listHosts()) {
+    let moved = '';
+    try {
+      moved = launcherStateDir(host);
+    } catch (err) {
+      debug.warn(`[meritline] AmericasLauncher settings not read: ${err.message || err}`);
+    }
+    if (moved) files.push(path.join(moved, STATE_FILE));
+    const own = hostPath(host, 'LOCALAPPDATA', ...STATE_DIR, STATE_FILE);
+    if (own) files.push(own);
+  }
+  return [...new Set(files)];
 }
 
 // The progress file written last, or '' when no host has one: the runtime runs in one host at a time.
@@ -125,7 +196,7 @@ function readProgress(file) {
 function runsMeritline(processName, exePath, hosts) {
   if (String(processName || '').toLowerCase() !== RUNTIME_EXE) return false;
   // Resolved only for larp.exe: every process start on the machine goes through the name check above.
-  return (hosts || hostsFor(exePath)).some((host) => fsProbe.isDirectory(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR) || ''));
+  return (hosts || hostsFor(exePath)).some((host) => fsProbe.isDirectory(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR) || '') || fsProbe.isDirectory(launcherStateDir(host)));
 }
 
 function scan() {

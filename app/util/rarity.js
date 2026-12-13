@@ -203,6 +203,36 @@ async function fetchExophaseByTitles(platform, options) {
 const searchKey = (title) => String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 /*
+  A PlayStation list Exophase has no page for, or cannot be reached for, is asked of PocketPSN
+  (parser/pocketpsn.js), whose rates are Sony's own. Exophase's error stands when PocketPSN has none.
+*/
+async function withPocketPsnFallback(platform, options, viaExophase) {
+  const pocketpsn = require(path.join(__dirname, '../parser/pocketpsn.js'));
+  const console_ = pocketpsn.normalizePlatform(platform);
+  if (!console_ || !pocketpsn.enabled()) return viaExophase();
+  let exophaseError = null;
+  try {
+    const entries = await viaExophase();
+    if (entries.length > 0) return entries;
+  } catch (err) {
+    exophaseError = err;
+  }
+  const exophase = require(path.join(__dirname, '../parser/exophase.js'));
+  const achievements = englishForRarity(options.achievements);
+  const titles = [...new Set([options.gameName, ...(Array.isArray(options.gameNames) ? options.gameNames : [])].filter(Boolean))];
+  for (const title of titles) {
+    try {
+      const found = await pocketpsn.findTrophyList({ title, platform: console_, agrees: (awards) => exophase.exophasePageAgrees(achievements, awards), fetchImpl: options.fetchImpl || fetch });
+      if (found) return exophase.matchExophaseRarityToAchievements(achievements, found.awards);
+    } catch (err) {
+      exophaseError = exophaseError || err;
+    }
+  }
+  if (exophaseError) throw exophaseError;
+  return [];
+}
+
+/*
   Sony's own rates, when a PlayStation account is connected and the list is on it; [] otherwise, so
   the caller goes on to Exophase. `officialTrophyRates` is the caller's way to ask the main process,
   which holds the token; a rate for a trophy the game does not list is dropped.
@@ -225,7 +255,7 @@ function fetchForSource(appid, source, options) {
     // Emulator rarity comes from Exophase (global unlock % per trophy/achievement). It needs the
     // game name for slug lookup and the schema list to map awards back to achievement ids.
     if (!options.gameName || !Array.isArray(options.achievements)) return Promise.resolve([]);
-    return fetchExophaseByTitles(platform, options);
+    return withPocketPsnFallback(platform, options, () => fetchExophaseByTitles(platform, options));
   }
   if (source === 'epic') return fetchEpicRarityByArtifactId(appid, options);
   if (source === 'gog') return fetchGogGlobalAchievementPercentages(appid, options);

@@ -250,7 +250,34 @@ function writeDlcPack(storageRoot, titleId, pack, content) {
   return file;
 }
 
+/*
+  An xlive-steamworks install: the bridge's xlive.dll, xlive_steamworks.json naming the title (and
+  `storage` as storage.local_dir when given) and the executable with its SPAFILE.
+*/
+function makeBridgeFolder(parent, name, { titleId = SAMPLE_TITLE_ID, storage, spaBuffer = null, settings = null } = {}) {
+  const dir = path.join(parent, name);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'xlive.dll'), 'MZ');
+  fs.writeFileSync(path.join(dir, 'game.exe'), peWith(spaBuffer || sampleSpa(SAMPLE_TITLE_ID)));
+  const json = settings || { title: { title_id: titleId }, ...(storage ? { storage: { local_dir: storage } } : {}) };
+  fs.writeFileSync(path.join(dir, 'xlive_steamworks.json'), JSON.stringify(json));
+  return dir;
+}
+
+// The bridge's achievements.bin: "XLSA", then (u32 id, u64 unix seconds) per unlock.
+function bridgeState(records) {
+  const out = Buffer.alloc(4 + records.length * 12);
+  out.writeUInt32LE(0x41534c58, 0);
+  records.forEach(([id, seconds], index) => {
+    out.writeUInt32LE(id, 4 + index * 12);
+    out.writeBigUInt64LE(BigInt(seconds), 8 + index * 12);
+  });
+  return out;
+}
+
 module.exports = {
+  makeBridgeFolder,
+  bridgeState,
   dlcSpa,
   writeDlcPack,
   PNG,

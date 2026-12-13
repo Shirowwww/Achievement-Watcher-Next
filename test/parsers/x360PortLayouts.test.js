@@ -581,6 +581,10 @@ test('Forza Horizon ReImagined is found in its launcher folder outside any libra
   assert.equal(game.data.file, path.join(moved, 'achievements', '4D5309C9.toml'));
   assert.equal(game.data.pending, true);
 
+  // Caught mid-save, the settings keep naming the moved folder; still broken later, they name none.
   write(config, '{ not json');
+  assert.equal(only(x360.scanLauncherHomes(), 'x360-4D5309C9')[0].data.file, path.join(moved, 'achievements', '4D5309C9.toml'));
+  const past = new Date(Date.now() - 5 * 60 * 1000);
+  fs.utimesSync(config, past, past);
   assert.deepEqual(x360.scanLauncherHomes(), []);
 });

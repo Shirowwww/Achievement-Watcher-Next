@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
-const { pathToFileURL } = require('node:url');
+const { pathToFileURL, fileURLToPath } = require('node:url');
 const { iconResultToFileUrl } = require(path.join(__dirname, '..', '..', 'app', 'util', 'iconUrl.js'));
 
 test('a cached local file becomes a file:// URL', () => {
@@ -43,5 +43,24 @@ test('a local path that no longer exists is a miss', () => {
 test('nullish and non-string input never throw', () => {
   for (const value of [null, undefined, '', 0, 42, {}, []]) {
     assert.equal(iconResultToFileUrl(value), null);
+  }
+});
+
+test('a versioned URL changes when the cached file is replaced in place, and still names the file', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-iconurl-version-'));
+  try {
+    const file = path.join(dir, 'header.jpg');
+    fs.writeFileSync(file, 'old');
+    fs.utimesSync(file, new Date(1000000), new Date(1000000));
+    const before = iconResultToFileUrl(file, { versioned: true });
+    fs.writeFileSync(file, 'redownloaded');
+    fs.utimesSync(file, new Date(2000000), new Date(2000000));
+    const after = iconResultToFileUrl(file, { versioned: true });
+    assert.notEqual(after, before, 'a redownload must not reuse the URL the page already painted');
+    assert.equal(iconResultToFileUrl(file, { versioned: true }), after, 'an unchanged file keeps its URL');
+    assert.equal(fileURLToPath(after), file);
+    assert.equal(iconResultToFileUrl(file), pathToFileURL(file).href, 'unversioned callers are unchanged');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

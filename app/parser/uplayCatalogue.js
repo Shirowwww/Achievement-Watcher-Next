@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const { lazyRequire } = require('../util/lazyRequire.js');
 const request = lazyRequire('request-zero');
-const { createNetworkCircuit, isSteamTransportFailure } = require(path.join(__dirname, '..', 'util', 'networkCircuit.js'));
+const { createNetworkCircuit, isSteamTransportFailure, withDeadline } = require(path.join(__dirname, '..', 'util', 'networkCircuit.js'));
 
 let cacheRoot = null;
 let debug = { log() {}, warn() {}, error() {} };
@@ -67,6 +67,7 @@ const REFRESH_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_PRODUCT_ID = 10_000_000;
 const MAX_NAME_LENGTH = 200;
 const REQUEST_TIMEOUT_MS = 20000;
+const REQUEST_DEADLINE_MS = 45000;
 
 // One breaker for both hosts: they are asked together and a machine that cannot reach one is almost
 // always offline for the other too.
@@ -132,7 +133,7 @@ async function fetchVault() {
   for (const storefront of VAULT_STOREFRONTS) {
     let rows;
     try {
-      rows = await request.getJson(`${VAULT_URL}${storefront}`, { timeout: REQUEST_TIMEOUT_MS });
+      rows = await withDeadline(request.getJson(`${VAULT_URL}${storefront}`, { timeout: REQUEST_TIMEOUT_MS }), REQUEST_DEADLINE_MS, 'request ran out of time');
     } catch (err) {
       circuit.recordFailure(err);
       debug.log(`[uplay-catalogue] Ubisoft catalogue (${storefront}) unavailable => ${err.code || err}`);
@@ -179,7 +180,7 @@ async function fetchCommunity() {
   const merged = new Map();
   for (const url of COMMUNITY_URLS) {
     try {
-      const res = await request(url, { timeout: REQUEST_TIMEOUT_MS });
+      const res = await withDeadline(request(url, { timeout: REQUEST_TIMEOUT_MS }), REQUEST_DEADLINE_MS, 'request ran out of time');
       circuit.recordSuccess();
       for (const [id, entry] of parseCommunityList(res && res.body)) merged.set(id, entry);
     } catch (err) {
@@ -248,4 +249,4 @@ module.exports.spaceIdFor = (uplayId) => {
 module.exports.size = () => Object.keys(load().products).length;
 module.exports.fetchedAt = () => load().fetchedAt;
 
-module.exports._internal = { parseCommunityList, validId, cleanName, emptyStore, VAULT_URL, COMMUNITY_URLS, REFRESH_AFTER_MS };
+module.exports._internal = { parseCommunityList, validId, cleanName, emptyStore, VAULT_URL, COMMUNITY_URLS, REFRESH_AFTER_MS, REQUEST_DEADLINE_MS };

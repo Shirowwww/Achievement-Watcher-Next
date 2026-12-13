@@ -150,6 +150,18 @@ function logFilesDisabled() {
   return Boolean(process.env.NODE_TEST_CONTEXT || process.env.AW_DISABLE_LOG_FILES);
 }
 
+/*
+  A failed request (request-zero rejects with a plain object, axios keeps its config) holds headers,
+  cookies and the Authorization it sent: log what failed, never the objects. The query is dropped too.
+*/
+function httpFailureLine(event) {
+  if (!['headers', 'config', 'request', 'response'].some((key) => key in event)) return null;
+  const status = event.response?.status ?? event.status ?? event.code;
+  const url = String(event.url || event.config?.url || '').split('?')[0];
+  const what = [status, event.message].filter((value) => value != null && value !== '').join(' ');
+  return `HTTP request failed: ${what || 'no reason given'}${url ? ` (${url})` : ''}`;
+}
+
 class Logger {
   constructor(options = {}) {
     this.consoleEnabled = Boolean(options.console);
@@ -163,7 +175,12 @@ class Logger {
 
   log(event, level = 'info') {
     const normalizedLevel = ['info', 'warn', 'error'].includes(level) ? level : 'info';
-    const output = event instanceof Error ? event.stack || event.message : typeof event === 'object' ? util.inspect(event, { depth: null }) : String(event);
+    const output =
+      event instanceof Error
+        ? event.stack || event.message
+        : event && typeof event === 'object'
+          ? httpFailureLine(event) || util.inspect(event, { depth: null })
+          : String(event);
     const timestamp = new Date().toISOString();
     if (this.consoleEnabled) console[normalizedLevel === 'info' ? 'log' : normalizedLevel](`[${timestamp}] ${output}`);
     if (this.sink) writeLine(this.sink, `[${timestamp} ${normalizedLevel.toUpperCase()}] ${output}\n`);

@@ -153,6 +153,31 @@ test('a progress folder that appears after the start is watched: its first unloc
   }
 });
 
+test('a progress folder AmericasLauncher moves with VICTORY_ACH_DIR is watched and announced', async () => {
+  scene({ progress: null });
+  const home = path.join(process.env.LOCALAPPDATA, 'AmericasLauncher');
+  const moved = path.join(temp, 'Moved Progress');
+  const movedFile = path.join(moved, 'progress.txt');
+  fs.mkdirSync(home, { recursive: true });
+  fs.writeFileSync(path.join(home, 'config.json'), JSON.stringify({ SelectedRunnerId: 'revictory' }));
+  fs.writeFileSync(path.join(home, 'launch-options.json'), JSON.stringify({ revictory: { Env: { VICTORY_ACH_DIR: moved } } }));
+  fs.mkdirSync(moved, { recursive: true });
+  fs.writeFileSync(movedFile, FIXTURE);
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.writeFileSync(path.join(moved, 'progress.tmp'), `${FIXTURE}43 100 1765410000\n`);
+    fs.renameSync(path.join(moved, 'progress.tmp'), movedFile);
+    await waitFor(() => ctx.sent.length > 0);
+    assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), ['43']);
+  } finally {
+    meritlineWatch.stop();
+    fs.rmSync(home, { recursive: true, force: true });
+    fs.rmSync(moved, { recursive: true, force: true });
+  }
+});
+
 test('the game-fix switch off starts nothing', async () => {
   scene();
   const ctx = context({ markerpatch: false });

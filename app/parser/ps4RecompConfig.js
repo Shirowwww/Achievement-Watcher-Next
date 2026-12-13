@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
+const { readSettledJson } = require(path.join(__dirname, '..', 'util', 'settledJson.js'));
 
 const MAX_SOURCE_BYTES = 256 * 1024;
 const MAX_LISTED = 64;
@@ -77,13 +78,15 @@ const keyFileOf = (file) => KEY_FILES.find((name) => name === path.basename(file
 
 // A launcher's JSON or INI settings as one flat object, {} when unreadable.
 function readConfig(file) {
-  const text = isFile(file) ? readText(file) : '';
-  if (!text) return {};
+  // A JSON being saved reads empty or cut short for a moment: read again, never taken as no settings.
+  const json = /\.json$/i.test(file);
+  const text = !json && isFile(file) ? readText(file) : '';
+  if (!json && !text) return {};
   const keyFile = keyFileOf(file);
   if (keyFile) return { [keyFile.slice(0, -'.txt'.length)]: text.split(/\r?\n/).map((line) => line.trim()).find(Boolean) || '' };
-  if (!/\.json$/i.test(file)) return parseIni(text);
+  if (!json) return parseIni(text);
   try {
-    const parsed = JSON.parse(text);
+    const parsed = isFile(file) ? readSettledJson(file, { maxBytes: formats.MAX_SMALL_BYTES }) : null;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
     const values = {};
     for (const [key, value] of Object.entries(parsed)) {

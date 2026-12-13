@@ -94,7 +94,10 @@ test('every source is asked for only when it is switched on', () => {
     return parser.slice(from, end > from ? end : undefined);
   };
   const discovery = ['discoverInScope', 'claimFolder', 'scanWatchedFolder'].map(body).join('\n');
+  // A data option (util/dataOptions.js) changes where lists come from, not what is scanned.
+  const dataOptions = Object.keys(require('../../app/util/dataOptions.js').DEFAULTS);
   for (const key of Object.keys(appSettings.defaults().achievement_source)) {
+    if (dataOptions.includes(`achievement_source.${key}`)) continue;
     // The three-state sources read as a level, the rest as a switch; either way the block that
     // scans them sits behind its own setting.
     const gate = new RegExp(`source\\.${key}\\b\\s*(?:>\\s*0)?[\\s)]`);

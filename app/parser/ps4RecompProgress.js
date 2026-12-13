@@ -34,7 +34,7 @@ const DEFAULT_SESSION_LOGS = 8;
 const SESSION_LOG = /^(?:last_run|game|(?:launcher-)?run[-_].+|[\w.-]*\d{4}[-_]?\d{2}[-_]?\d{2}[-_][\w.-]+)\.log$/i;
 const SESSION_FOLDER = /^\d{4}[-_]\d{2}[-_]\d{2}[-_][\w.-]+$/;
 const SERVER_LOG = /^server[-_]/i;
-const LOG_NAMES = /^(?:trophies\.log|last_run\.log|unlocked\.txt|trophy\d{2}\.txt|trophies\.dat|trophies\.json|trophies\.txt|trophies\.pending|.+\.log)$/i;
+const LOG_NAMES = /^(?:trophies\.log|last_run\.log|unlocked\.txt|trophy\d{2}\.txt|trophies\.dat|trophies\.json|trophies\.txt|trophies\.pending|unlocks\.bin|.+\.log)$/i;
 
 function listing(dir) {
   try {

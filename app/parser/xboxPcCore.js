@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseUnlockTimeSeconds } = require('../util/unlockTime.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { retryAfterToMs } = require('../util/networkCircuit.js');
 
 const XBOX_PC_CLIENT_ID =
   String(process.env.XBOX_PC_CLIENT_ID || '').trim() || '388ea51c-0b25-4029-aae2-17df49d23905';
@@ -215,15 +216,6 @@ function buildXboxAuthorizationHeader(auth) {
   const token = String(auth.xstsToken || '').trim();
   if (!uhs || !token) throw new Error('xbox-pc-xsts-required');
   return `XBL3.0 x=${uhs};${token}`;
-}
-
-// Retry-After is either a number of seconds or an HTTP date; 0 when absent or unreadable.
-function retryAfterToMs(value, now = Date.now()) {
-  const text = String(value ?? '').trim();
-  if (!text) return 0;
-  if (/^\d+$/.test(text)) return Number(text) * 1000;
-  const at = Date.parse(text);
-  return Number.isFinite(at) ? Math.max(0, at - now) : 0;
 }
 
 async function xboxServiceGet(baseUrl, endpoint, options = {}) {

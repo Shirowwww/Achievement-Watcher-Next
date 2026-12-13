@@ -15,6 +15,8 @@ const MAX_LOG_BYTES = 256 * 1024 * 1024;
 const CHUNK_BYTES = 4 * 1024 * 1024;
 const MAX_UNIX_S = 4102444800;
 const TROPHY_LINE = /^\s*(\d{1,4})\s+(\d{1,13})\s*$/;
+// Lantern Engine tags its rows: "unlocked" when earned in play, "own-save" when recovered from an old save.
+const TAGGED_TROPHY_LINE = /^\s*(\d{1,4})\s+(\d{1,13})\s+(unlocked|own-save)(?:\s+\S+)?\s*$/;
 const RUNTIME_UNLOCK = /(?:Runtime|Trophies): trophy (\d{1,4}) (?:\(platinum\) )?unlocked\b/;
 // "=== <port> <version>: <title> (uc2) ===" heads each session of zorde23's Uncharted port.
 const CONTEXT_LINE = /\b(?:Preparing |Switching to |The game started |Runtime: SystemService: load executable )|^Output: |^=== .*\(uc[123]\) ===\s*$/;
@@ -35,7 +37,7 @@ const UNSTABLE = { lines: [], missing: false, unstable: true };
   that shrank, or whose first bytes changed, is a new one and is read again from its start.
 */
 const tails = new Map();
-const relevant = (line) => TROPHY_LINE.test(line) || RUNTIME_UNLOCK.test(line) || (CONTEXT_LINE.test(line) && COLLECTIONS.some((port) => gameFromText(line, port) !== ''));
+const relevant = (line) => TROPHY_LINE.test(line) || TAGGED_TROPHY_LINE.test(line) || RUNTIME_UNLOCK.test(line) || (CONTEXT_LINE.test(line) && COLLECTIONS.some((port) => gameFromText(line, port) !== ''));
 
 // null when the file ended before `end`: it shrank while it was read.
 function readRange(fd, start, end) {
@@ -135,12 +137,21 @@ function unixSeconds(raw) {
   return value > 0 && value < MAX_UNIX_S ? value : 0;
 }
 
-// [{ id, time }] from trophies.log.
-function parseTrophiesLog(lines) {
+/*
+  [{ id, time }] from trophies.log. With `tagged` (Lantern's log), tagged rows count too, and an
+  own-save row is `silent`, as is the untagged platinum the engine appends right after it at the same time.
+*/
+function parseTrophiesLog(lines, { tagged = false } = {}) {
   const unlocks = [];
+  let last = null;
   for (const line of lines) {
-    const match = TROPHY_LINE.exec(line);
-    if (match) unlocks.push({ id: String(Number(match[1])), time: unixSeconds(match[2]), game: '' });
+    const match = TROPHY_LINE.exec(line) || (tagged ? TAGGED_TROPHY_LINE.exec(line) : null);
+    if (!match) continue;
+    const id = String(Number(match[1]));
+    const time = unixSeconds(match[2]);
+    const silent = tagged && (match[3] === 'own-save' || (id === '0' && !match[3] && !!last && last.silent && last.time === time));
+    unlocks.push({ id, time, game: '', ...(silent ? { silent: true } : {}) });
+    last = { time, silent };
   }
   return unlocks;
 }

@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+const { readSettledJson } = require(path.join(__dirname, '..', 'util', 'settledJson.js'));
 const { hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const { relocated } = require(path.join(__dirname, '..', 'util', 'movedPath.js'));
 const kyty = require(path.join(__dirname, 'kytyps5.js'));
@@ -163,7 +164,8 @@ function launcherOf(root) {
   for (const config of Array.isArray(manifest.config) ? manifest.config : []) {
     if (!config || config.format !== 'json' || typeof config.game_path !== 'string') continue;
     for (const file of places(config.file)) {
-      const settings = readJson(file);
+      // The launcher rewrites its settings while running: a half-saved copy is read again.
+      const settings = readSettledJson(file);
       if (settings && typeof settings[config.game_path] === 'string') dumps.push(localPath(root, settings[config.game_path]));
     }
   }

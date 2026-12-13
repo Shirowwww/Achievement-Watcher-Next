@@ -363,3 +363,20 @@ test('an XEXRecomp game is found in a user folder and a record appended to its f
   assert.equal(sent.length, 3);
 });
 
+
+test('a COGBox game is watched in each profile folder, and a profile not made yet from the game folder', () => {
+  const root = path.join(temp, 'Collections', 'COGBox');
+  write(path.join(root, 'CogBox.exe'), Buffer.concat([Buffer.from('MZ'), Buffer.alloc(62)]));
+  write(path.join(root, 'Gears2', 'port-tu6', 'gow2.exe'), Buffer.concat([Buffer.from('MZ'), Buffer.alloc(62)]));
+  write(path.join(root, 'Gears2', 'user-p2', 'achievements', '4D53082D.toml'), toml([1]));
+  const config = write(path.join(temp, 'userdir-cogbox.db'), JSON.stringify([{ path: path.join(temp, 'Collections'), enabled: true }]));
+
+  const [target] = discover(config, []);
+  assert.equal(target.appid, 'x360-4D53082D');
+  const specs = watcher._internal.watchSpecs(target);
+  assert.deepEqual(specs.map((spec) => spec.waitingFor || spec.dir).sort(), [
+    path.join(root, 'Gears2', 'user', 'achievements'),
+    path.join(root, 'Gears2', 'user-p2', 'achievements'),
+  ].sort());
+  assert.equal(specs.find((spec) => spec.waitingFor).dir, path.join(root, 'Gears2'));
+});

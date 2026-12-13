@@ -105,7 +105,9 @@ async function handleChange(record, ctx, attempt = 0) {
       return;
     }
     const previous = baselines.get(record.appid) || new Set();
-    const fresh = [...read.unlocked].filter(([id]) => !previous.has(id));
+    // A trophy the port recovered from an old save is imported, never announced (Lantern's own-save rows).
+    const silent = read.silent instanceof Set ? read.silent : new Set();
+    const fresh = [...read.unlocked].filter(([id]) => !previous.has(id) && !silent.has(id));
     const copiedIn = previous.size === 0 && fresh.length > kit.COPIED_IN_UNLOCKS;
     if (fresh.length > 0 && !copiedIn && !(await announce(record, fresh, ctx))) return;
     baselines.set(record.appid, new Set(read.unlocked.keys()));

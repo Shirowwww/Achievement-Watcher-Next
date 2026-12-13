@@ -318,3 +318,16 @@ test('a link pass reads its files without holding the main process, with the sam
   assert.deepEqual(syncReads, []);
   assert.deepEqual(links.readLink('106').trophies, first.trophies);
 });
+
+test('a known platinum rate survives a blocked or unreachable Exophase once it is due for a refresh', async () => {
+  const link = { listId: 'NPWR55555_00', service: 'trophy2' };
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.UTC(2026, 9, 29);
+  const exo = fakeExophase();
+  exo.fetchExophaseAchievementsMultiLang = async () => ({ items: [{ ...exoItems[0], rarityPct: 10.54 }] });
+  assert.equal(await pub.exophasePlatinumRate(link, 'ELDEN RING', { exophase: exo, now }), 10.54);
+
+  const blocked = Object.assign(new Error('Exophase answered 429'), { code: 'exophase-paused' });
+  const down = { searchExophaseTrophyLists: async () => Promise.reject(blocked), fetchExophaseAchievementsMultiLang: async () => Promise.reject(blocked) };
+  assert.equal(await pub.exophasePlatinumRate(link, 'ELDEN RING', { exophase: down, now: now + 8 * day }), 10.54);
+});

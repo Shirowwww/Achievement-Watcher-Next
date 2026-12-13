@@ -170,6 +170,34 @@ test("the library's discovery lists GTA VI from the progress file alone, behind 
   assert.ok(!(await achievements.detectRegistryAppids(option({ markerpatch: false }))).includes(meritline.APPID));
 });
 
+// AmericasLauncher passes VICTORY_ACH_DIR to the runner: launch-options.json, then the runner's launch.ps1.
+test('the progress folder AmericasLauncher gives the mod through VICTORY_ACH_DIR is read first', () => {
+  const local = process.env.LOCALAPPDATA;
+  const home = path.join(local, 'AmericasLauncher');
+  const runner = path.join(envRoot, 'Runners', 'CNF');
+  const moved = path.join(envRoot, 'Moved Progress');
+  try {
+    write(path.join(home, 'config.json'), JSON.stringify({ SelectedRunnerId: 'cnf', CnfFolder: runner }));
+    write(path.join(home, 'launch-options.json'), JSON.stringify({ cnf: { Env: { victory_ach_dir: moved } } }));
+    assert.equal(meritline.stateFiles()[0], path.join(moved, 'progress.txt'));
+    fs.rmSync(path.dirname(hostFile()), { recursive: true, force: true });
+    write(path.join(moved, 'progress.txt'), FIXTURE);
+    assert.equal(meritline.scan()[0].data.stateFile, path.join(moved, 'progress.txt'));
+
+    write(path.join(runner, 'bin', 'launch.ps1'), "$here = Split-Path -Parent $MyInvocation.MyCommand.Path\n$env:VICTORY_ACH_DIR = Join-Path $here 'ach'\n");
+    assert.equal(meritline.stateFiles()[0], path.join(runner, 'bin', 'ach', 'progress.txt'), 'the runner script wins over the launcher options');
+    write(path.join(runner, 'bin', 'launch.ps1'), '$env:VICTORY_ACH_DIR = "$env:TEMP\\x"\n');
+    assert.equal(meritline.stateFiles()[0], path.join(moved, 'progress.txt'), 'an expression is not guessed');
+
+    write(path.join(home, 'config.json'), JSON.stringify({ SelectedRunnerId: 'unknown-runner' }));
+    assert.equal(meritline.stateFiles()[0], path.join(local, 'victory', 'Achievements', 'progress.txt'), 'an unknown runner keeps the default folder');
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+    fs.rmSync(moved, { recursive: true, force: true });
+    fs.rmSync(runner, { recursive: true, force: true });
+  }
+});
+
 test('Meritline progress inside a Wine prefix is found on that host', LINUX_ONLY, () =>
   withWinePrefix(({ localAppData, write: put }) => {
     const file = put(path.join(localAppData, 'victory', 'Achievements', 'progress.txt'), FIXTURE);

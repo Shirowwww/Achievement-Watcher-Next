@@ -18,7 +18,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   });
 };
 
-const { createNetworkCircuit, isSteamTransportFailure } = require('../util/networkCircuit.js');
+const { createNetworkCircuit, isSteamTransportFailure, retryAfterToMs } = require('../util/networkCircuit.js');
 
 const BASE_EXOPHASE_URL = 'https://www.exophase.com/game/';
 const DEFAULT_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121 Safari/537.36';
@@ -44,6 +44,38 @@ const EXOPHASE_PLATFORM_MAP = {
   deliberately NOT counted - that is an answer, and the browser fallback exists to handle it.
 */
 const circuit = createNetworkCircuit({ failureLimit: 2, cooldownMs: 10 * 60 * 1000, shouldCount: isSteamTransportFailure });
+
+// A 429, or a 403 the browser could not pass either, means "wait": every request waits it out.
+const pauseGate = createNetworkCircuit({ shouldCount: () => false });
+const PAUSE_DEFAULT_MS = { 403: 5 * 60 * 1000, 429: 60 * 1000 };
+let pauseStatus = 0;
+
+function headerOf(headers, name) {
+  if (!headers) return '';
+  return typeof headers.get === 'function' ? headers.get(name) : headers[name];
+}
+
+function pausedError() {
+  const retryAfterMs = pauseGate.remainingMs();
+  const error = new Error(`Exophase answered ${pauseStatus}; asked again in ${Math.ceil(retryAfterMs / 1000)}s`);
+  return Object.assign(error, { code: 'exophase-paused', status: pauseStatus, retryAfterMs });
+}
+
+// True when the answer was a "wait", which then pauses every Exophase request.
+function pauseOnRefusal(status, headers) {
+  const code = Number(status);
+  if (!PAUSE_DEFAULT_MS[code]) return false;
+  const ms = retryAfterToMs(headerOf(headers, 'retry-after')) || PAUSE_DEFAULT_MS[code];
+  pauseStatus = code;
+  pauseGate.pause(ms);
+  debug.warn(`exophase: answered ${code}, every Exophase request waits ${Math.round(ms / 1000)}s; known rarity and platinum rates are kept`);
+  return true;
+}
+
+function assertExophaseReachable() {
+  if (pauseGate.unavailable()) throw pausedError();
+  if (circuit.unavailable()) throw new Error('Exophase is unreachable; not retried for the rest of the cooldown');
+}
 
 const TROPHY_PLATFORMS = new Set(['ps3', 'ps4', 'ps5']);
 const EXOPHASE_RARITY_SOURCE = 'exophase';
@@ -94,8 +126,20 @@ function mapExophasePlatform(platform) {
   return EXOPHASE_PLATFORM_MAP[key] || key;
 }
 
+/*
+  A title as Exophase's catalogue searches it: its search treats typographic apostrophes ("Assassin’s",
+  "Assassinʼs") apart from the ASCII one, so they are made one before searching or building a slug.
+*/
+function cleanExophaseTitle(value) {
+  return String(value || '')
+    .replace(/[‘’ʼ＇]/g, "'")
+    .replace(/[™®©]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function buildExophaseSlug(input) {
-  const raw = String(input || '')
+  const raw = cleanExophaseTitle(input)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -129,7 +173,7 @@ function slugify(input) {
 }
 
 function buildExophaseSlugVariants(input) {
-  const rawBase = String(input || '').trim();
+  const rawBase = cleanExophaseTitle(input);
   const cleaned = rawBase
     .replace(/\b(trophies?|trophy)\b/gi, ' ')
     .replace(/\s+/g, ' ')
@@ -147,6 +191,8 @@ function buildExophaseSlugVariants(input) {
   const noApos = lower.replace(/['’]/g, '');
   variants.add(slugify(noApos));
   variants.add(slugify(replaceRomanNumerals(noApos)));
+  // Some addresses leave out the "and" (or "&") the page title keeps; only the address drops it.
+  variants.add(slugify(noApos.replace(/\band\b|&/g, ' ')));
 
   return Array.from(variants).filter(Boolean);
 }
@@ -331,9 +377,9 @@ function extractGameTitleFromHtml(html) {
   return cleanText(h ? h.text : '');
 }
 
-async function loadPageStatic(url) {
+async function loadPageStatic(url, requestImpl = request) {
   try {
-    const { code, body } = await request(url, {
+    const { code, body } = await requestImpl(url, {
       timeout: STATIC_TIMEOUT_MS,
       maxRedirect: 5,
       headers: {
@@ -415,7 +461,7 @@ async function loadPageBrowser(page, url) {
   const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: BROWSER_WAIT_MS });
   await page.waitForSelector('[class*=award-detail]', { timeout: 15000 }).catch(() => {});
   const html = await page.content();
-  return { html, status: resp ? resp.status() : 0 };
+  return { html, status: resp ? resp.status() : 0, headers: resp ? resp.headers() : null };
 }
 
 // Download an achievement icon to disk (for emulator schema enrichment, where the schema must be
@@ -434,11 +480,47 @@ async function downloadExophaseIcon(iconUrl, outPath) {
   }
 }
 
+/*
+  Pages read in the last two minutes, shared by every lookup: the DLC, rarity and platinum lookups of
+  one game ask for the same pages within seconds. A missing page (404) is kept 30 s; a block, a
+  failure or an oversized page never is.
+*/
+const PAGE_CACHE_MS = 2 * 60 * 1000;
+const MISSING_PAGE_CACHE_MS = 30 * 1000;
+const PAGE_CACHE_BYTES = 12 * 1024 * 1024;
+const PAGE_CACHE_ENTRIES = 96;
+const pageCache = new Map();
+
+function cachedPage(url) {
+  const entry = pageCache.get(url);
+  if (!entry) return null;
+  pageCache.delete(url);
+  if (entry.until <= Date.now()) return null;
+  pageCache.set(url, entry);
+  return { html: entry.html, status: entry.status };
+}
+
+function keepPage(url, page) {
+  const status = Number(page && page.status);
+  const html = String((page && page.html) || '');
+  const missing = status === 404;
+  if (!missing && (status !== 200 || !html || looksBlocked(html, status))) return;
+  if (Buffer.byteLength(html) > PAGE_CACHE_BYTES) return;
+  pageCache.delete(url);
+  pageCache.set(url, { html, status, bytes: Buffer.byteLength(html), until: Date.now() + (missing ? MISSING_PAGE_CACHE_MS : PAGE_CACHE_MS) });
+  let total = [...pageCache.values()].reduce((sum, entry) => sum + entry.bytes, 0);
+  for (const [key, entry] of pageCache) {
+    if (pageCache.size <= PAGE_CACHE_ENTRIES && total <= PAGE_CACHE_BYTES) break;
+    pageCache.delete(key);
+    total -= entry.bytes;
+  }
+}
+
 // Fetch achievement data in one or more languages and return a normalized list.
 async function fetchExophaseAchievementsMultiLang(options = {}) {
   const platform = mapExophasePlatform(options.platform || '');
   if (!platform) throw new Error('Missing platform for Exophase');
-  if (circuit.unavailable()) throw new Error('Exophase is unreachable; not retried for the rest of the cooldown');
+  assertExophaseReachable();
 
   const slugCandidates =
     Array.isArray(options.slugCandidates) && options.slugCandidates.length
@@ -458,12 +540,22 @@ async function fetchExophaseAchievementsMultiLang(options = {}) {
   // Static request first; on a block (Cloudflare/403) switch this whole fetch session over to the
   // stealth browser. `null` html with an ok status means "page loaded but no awards" (bad slug).
   const loadPage = async (url) => {
+    const kept = cachedPage(url);
+    if (kept) return kept;
+    assertExophaseReachable();
+    const page = await loadFreshPage(url);
+    keepPage(url, page);
+    return page;
+  };
+  const loadFreshPage = async (url) => {
     if (!useBrowser) {
       try {
-        const { html, status } = await loadPageStatic(url);
+        const { html, status } = await loadPageStatic(url, options.requestImpl);
         if (!looksBlocked(html, status)) return { html, status };
         debug.log(`exophase: static fetch blocked (${status}) - switching to stealth browser`);
       } catch (err) {
+        // A rate limit is not a Cloudflare challenge: the browser would only be refused too.
+        if (err && Number(err.code) === 429 && pauseOnRefusal(429, err.headers)) throw pausedError();
         debug.log(`exophase: static fetch failed (${err.code || err.message || err}) - switching to stealth browser`);
         // Only an unreachable host counts: a block is an answer, and the browser is the reply to it.
         if (circuit.recordFailure(err)) {
@@ -477,7 +569,9 @@ async function fetchExophaseAchievementsMultiLang(options = {}) {
       browser = await launchBrowser();
       browserPage = await newBrowserPage(browser);
     }
-    return loadPageBrowser(browserPage, url);
+    const page = await loadPageBrowser(browserPage, url);
+    if (pauseOnRefusal(page.status, page.headers)) throw pausedError();
+    return page;
   };
 
   try {
@@ -510,6 +604,7 @@ async function fetchExophaseAchievementsMultiLang(options = {}) {
           }
         } catch (err) {
           firstErr = firstErr || err;
+          if (err && err.code === 'exophase-paused') throw err;
         }
       }
     }
@@ -756,14 +851,20 @@ function matchByTrophyOrder(achievements, items) {
 // High-level emulator rarity fetch: tries every slug candidate, then matches awards to the schema.
 const EXOPHASE_SEARCH_URL = 'https://api.exophase.com/public/archive/platform/';
 
+async function searchRequest(requestImpl, url) {
+  try {
+    return await requestImpl(url, { timeout: STATIC_TIMEOUT_MS, headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json' } });
+  } catch (err) {
+    if (err && pauseOnRefusal(err.code, err.headers)) throw pausedError();
+    throw err;
+  }
+}
+
 // [{ title, slug }] for a name, from Exophase's archive search; the slug is the page's own.
 async function searchExophaseTitles(query, platform) {
   const platformKey = mapExophasePlatform(platform);
-  if (!platformKey || !String(query || '').trim() || circuit.unavailable()) return [];
-  const { body } = await request(`${EXOPHASE_SEARCH_URL}${platformKey}?q=${encodeURIComponent(query)}`, {
-    timeout: STATIC_TIMEOUT_MS,
-    headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json' },
-  });
+  if (!platformKey || !String(query || '').trim() || circuit.unavailable() || pauseGate.unavailable()) return [];
+  const { body } = await searchRequest(request, `${EXOPHASE_SEARCH_URL}${platformKey}?q=${encodeURIComponent(cleanExophaseTitle(query))}`);
   const parsed = typeof body === 'string' ? JSON.parse(body) : body;
   const list = (parsed && parsed.games && Array.isArray(parsed.games.list) && parsed.games.list) || [];
   const suffix = `-${platformKey}/achievements/`;
@@ -785,12 +886,9 @@ const TROPHY_PAGE_RE = /^https:\/\/www\.exophase\.com\/game\/([a-z0-9-]+)\/troph
 */
 async function searchExophaseTrophyLists(query, { requestImpl = request } = {}) {
   // An unreachable host is a failure, not an empty answer: the caller would record "no list" for days.
-  if (circuit.unavailable()) throw new Error('Exophase is unreachable; not retried for the rest of the cooldown');
+  assertExophaseReachable();
   if (!String(query || '').trim()) return [];
-  const { body } = await requestImpl(`${EXOPHASE_SEARCH_URL}psn?q=${encodeURIComponent(query)}`, {
-    timeout: STATIC_TIMEOUT_MS,
-    headers: { 'User-Agent': DEFAULT_UA, Accept: 'application/json' },
-  });
+  const { body } = await searchRequest(requestImpl, `${EXOPHASE_SEARCH_URL}psn?q=${encodeURIComponent(cleanExophaseTitle(query))}`);
   const parsed = typeof body === 'string' ? JSON.parse(body) : body;
   const list = (parsed && parsed.games && Array.isArray(parsed.games.list) && parsed.games.list) || [];
   return list
@@ -801,6 +899,107 @@ async function searchExophaseTrophyLists(query, { requestImpl = request } = {}) 
       return page && platform ? { title: String(game.title || ''), slug: page[1], platform, baseUrl: page[0] } : null;
     })
     .filter(Boolean);
+}
+
+const EXOPHASE_CATALOG_URL = 'https://api.exophase.com/public/archive/games';
+const CATALOG_CANDIDATES = 3;
+
+function catalogTitleKey(value) {
+  return cleanExophaseTitle(value)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/'/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/^the\s+|\s+the$/g, '');
+}
+
+/*
+  2 when a catalogue title is the requested one, 1 when it is the same but for roman numerals or
+  most of its words (an edition left out), 0 otherwise. A rank-1 page needs the game's own
+  achievements to agree with it before it is used.
+*/
+function catalogTitleRank(requested, candidate) {
+  const wanted = catalogTitleKey(requested);
+  if (!wanted) return 0;
+  const titles = String(candidate || '').split(/\s*[|｜]\s*/).map(catalogTitleKey);
+  if (titles.includes(wanted)) return 2;
+  const numbers = (text) => replaceRomanNumerals(text);
+  if (titles.some((title) => numbers(title) === numbers(wanted))) return 1;
+  const words = wanted.split(' ');
+  const close = titles.some((title) => {
+    const theirs = new Set(title.split(' '));
+    const overlap = words.filter((word) => theirs.has(word)).length;
+    return overlap >= 2 && (overlap === Math.min(words.length, theirs.size) || overlap / Math.max(words.length, theirs.size) >= 0.75);
+  });
+  return words.length >= 2 && close ? 1 : 0;
+}
+
+// The award page of a catalogue entry, only on Exophase's own host and of the platform's kind.
+function catalogAwardsUrl(value, platform) {
+  try {
+    const url = new URL(value);
+    const kind = TROPHY_PLATFORMS.has(platform) ? 'trophies' : 'achievements';
+    const match = url.pathname.match(/^\/game\/([\w%.-]+)\/(trophies|achievements)\/$/i);
+    if (url.protocol !== 'https:' || url.hostname !== 'www.exophase.com' || url.port || url.search || url.hash || !match || match[2] !== kind) return '';
+    return url.toString();
+  } catch {
+    return '';
+  }
+}
+
+// [{ title, baseUrl, rank }] of catalogue entries on `platform`, filed under the title, with awards.
+function rankCatalogCandidates(games, title, platform) {
+  const environment = TROPHY_PLATFORMS.has(platform) ? 'psn' : platform.startsWith('xbox') ? 'xbox' : platform;
+  const seen = new Set();
+  return (Array.isArray(games) ? games : [])
+    .flatMap((game) => {
+      if (!game || game.environment_slug !== environment || !Array.isArray(game.platforms)) return [];
+      if (!game.platforms.some((entry) => entry && entry.slug === platform)) return [];
+      const rank = catalogTitleRank(title, game.title);
+      const baseUrl = catalogAwardsUrl(game.endpoint_awards, platform);
+      if (!rank || !baseUrl || seen.has(baseUrl) || !(Number(game.total_awards) > 0)) return [];
+      seen.add(baseUrl);
+      return [{ title: String(game.title), baseUrl, rank }];
+    })
+    .sort((a, b) => b.rank - a.rank);
+}
+
+// Catalogue candidates for a title; never an identity by itself: the page is checked after.
+async function searchExophaseCatalog(title, platform, { requestImpl = request } = {}) {
+  const platformKey = mapExophasePlatform(platform);
+  const query = cleanExophaseTitle(title);
+  if (!platformKey || !query) return [];
+  assertExophaseReachable();
+  const { body } = await searchRequest(requestImpl, `${EXOPHASE_CATALOG_URL}?q=${encodeURIComponent(query)}&sort=updated`);
+  const parsed = typeof body === 'string' ? JSON.parse(body) : body;
+  if (!parsed || parsed.success === false) return [];
+  const list = (parsed.games && Array.isArray(parsed.games.list) && parsed.games.list) || [];
+  return rankCatalogCandidates(list, query, platformKey);
+}
+
+// Whether a list holds titles to compare by; without them only an exact title can name its page.
+const hasComparableTitles = (achievements) =>
+  (Array.isArray(achievements) ? achievements : []).some((ach) => {
+    const title = normalizeExophaseMatchText(getSchemaLocalizedTextForRarity(ach && ach.displayName));
+    return title && !PLACEHOLDER_TITLE_RE.test(title);
+  });
+
+/*
+  The catalogue's pages for the title, after the guessed addresses: an exact title with agreeing
+  awards, or a close one whose awards the game's own titles confirm.
+*/
+async function catalogRarityPage(gameName, platformKey, achievements, deadline, requestImpl) {
+  const candidates = (await searchExophaseCatalog(gameName, platformKey, { requestImpl })).slice(0, CATALOG_CANDIDATES);
+  for (const candidate of candidates) {
+    if (Date.now() >= deadline) break;
+    const result = await fetchExophaseAchievementsMultiLang({ baseUrl: candidate.baseUrl, platform: platformKey, langKeys: ['english'], langMap: EXOPHASE_LANG_MAP, deadline, requestImpl });
+    if (!result || !result.items || !result.items.length || !exophasePageAgrees(achievements, result.items)) continue;
+    if (candidate.rank === 2 || hasComparableTitles(achievements)) return result;
+  }
+  return null;
 }
 
 // Rarity from one known page slug rather than slugs guessed from a name.
@@ -814,7 +1013,7 @@ async function fetchExophaseRarityBySlug({ slug, platform, achievements = [] } =
   return matchExophaseRarityToAchievements(achievements, exo.items);
 }
 
-async function fetchExophaseRarity({ gameName = '', platform = 'rpcs3', achievements = [] } = {}) {
+async function fetchExophaseRarity({ gameName = '', platform = 'rpcs3', achievements = [], requestImpl = request } = {}) {
   const platformKey = mapExophasePlatform(platform);
   if (!platformKey) return [];
   const slugCandidates = buildExophaseRaritySlugCandidates(gameName, platform);
@@ -831,6 +1030,7 @@ async function fetchExophaseRarity({ gameName = '', platform = 'rpcs3', achievem
         langKeys: ['english'],
         langMap: EXOPHASE_LANG_MAP,
         deadline,
+        requestImpl,
       });
       if (result && result.items && result.items.length && exophasePageAgrees(achievements, result.items)) {
         exo = result;
@@ -843,6 +1043,12 @@ async function fetchExophaseRarity({ gameName = '', platform = 'rpcs3', achievem
     } catch (err) {
       firstErr = firstErr || err;
     }
+  }
+  if (!exo && Date.now() < deadline) {
+    exo = await catalogRarityPage(gameName, platformKey, achievements, deadline, requestImpl).catch((err) => {
+      firstErr = firstErr || err;
+      return null;
+    });
   }
   if (!exo) throw firstErr || new Error('No working Exophase URL');
   return matchExophaseRarityToAchievements(achievements, exo.items);
@@ -857,6 +1063,12 @@ module.exports.buildExophaseSlugVariants = buildExophaseSlugVariants;
 module.exports.extractAchievementsFromHtml = extractAchievementsFromHtml;
 module.exports.pageListsPlatform = pageListsPlatform;
 module.exports.fetchExophaseAchievementsMultiLang = fetchExophaseAchievementsMultiLang;
+module.exports.resetExophasePause = () => pauseGate.reset();
+module.exports.resetExophasePageCache = () => pageCache.clear();
+module.exports.cleanExophaseTitle = cleanExophaseTitle;
+module.exports.catalogTitleRank = catalogTitleRank;
+module.exports.rankCatalogCandidates = rankCatalogCandidates;
+module.exports.searchExophaseCatalog = searchExophaseCatalog;
 module.exports.downloadExophaseIcon = downloadExophaseIcon;
 module.exports.normalizeExophaseRarityPct = normalizeExophaseRarityPct;
 module.exports.buildExophaseRaritySlugCandidates = buildExophaseRaritySlugCandidates;

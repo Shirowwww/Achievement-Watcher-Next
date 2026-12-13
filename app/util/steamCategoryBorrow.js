@@ -25,31 +25,54 @@ function apiKey(value) {
     .toLowerCase();
 }
 
-// Steam entries by api name and by title; a title two entries share points at neither.
-function indexSteamList(steamList) {
-  const byApi = new Map();
-  const byTitle = new Map();
-  for (const entry of steamList) {
-    if (!entry) continue;
-    const api = apiKey(entry.name);
-    if (api && !byApi.has(api)) byApi.set(api, entry);
-    const title = titleKey(entry.displayName);
-    if (title) byTitle.set(title, byTitle.has(title) ? null : entry);
+// Entries by a key; a key two entries share points at neither.
+function uniqueBy(entries, key) {
+  const index = new Map();
+  entries.forEach((entry, at) => {
+    const value = entry ? key(entry, at) : '';
+    if (value) index.set(value, index.has(value) ? -1 : at);
+  });
+  return index;
+}
+
+/*
+  Rounds from the strongest evidence down (api name, title with its text, title alone, then the
+  English title when Steam's list is in another language), each pairing an entry once on both sides.
+*/
+function pairEntries(list, steamList, englishSteamList) {
+  const english = new Map((englishSteamList || []).filter(Boolean).map((entry) => [apiKey(entry.name), entry]));
+  const englishOf = (entry) => english.get(apiKey(entry.name)) || {};
+  const rounds = [
+    [(entry) => apiKey(entry.name), (entry) => apiKey(entry.name)],
+    [(entry) => titleKey(entry.displayName) && `${titleKey(entry.displayName)}|${titleKey(entry.description)}`, (entry) => titleKey(entry.displayName) && `${titleKey(entry.displayName)}|${titleKey(entry.description)}`],
+    [(entry) => titleKey(entry.displayName), (entry) => titleKey(entry.displayName)],
+    [(entry) => titleKey(entry.displayName), (entry) => titleKey(englishOf(entry).displayName)],
+  ];
+  const matches = list.map(() => null);
+  const used = new Set();
+  for (const [localKey, steamKey] of rounds) {
+    const theirs = uniqueBy(steamList, steamKey);
+    uniqueBy(list, localKey).forEach((at, value) => {
+      const other = theirs.get(value);
+      if (at < 0 || other === undefined || other < 0 || matches[at] || used.has(other)) return;
+      matches[at] = steamList[other];
+      used.add(other);
+    });
   }
-  return { byApi, byTitle };
+  return matches;
 }
 
 /**
- * @param {Array<{name?: string, displayName?: string, category?: string}>} list the store's achievements
- * @param {Array<{name?: string, displayName?: string, category?: string}>} steamList the same game's Steam schema
+ * @param {Array<{name?: string, displayName?: string, description?: string, category?: string}>} list the store's achievements
+ * @param {Array<{name?: string, displayName?: string, description?: string, category?: string}>} steamList the same game's Steam schema
+ * @param {{ englishSteamList?: object[] }} [options] Steam's English list, when `steamList` is in another language
  * @returns {Array<object>|null} a new list with the borrowed labels, or null when nothing can be borrowed safely
  */
-function borrowCategories(list, steamList) {
+function borrowCategories(list, steamList, { englishSteamList = null } = {}) {
   if (!Array.isArray(list) || list.length === 0 || !Array.isArray(steamList) || steamList.length === 0) return null;
   if (!steamList.some((entry) => entry && entry.category)) return null;
 
-  const { byApi, byTitle } = indexSteamList(steamList);
-  const matches = list.map((entry) => (entry ? byApi.get(apiKey(entry.name)) || byTitle.get(titleKey(entry.displayName)) || null : null));
+  const matches = pairEntries(list, steamList, englishSteamList);
   const shared = matches.filter(Boolean).length;
   if (shared < list.length * MIN_SHARED) return null;
   if (!matches.some((match, index) => match && match.category && !(list[index] && list[index].category))) return null;

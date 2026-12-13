@@ -18,6 +18,7 @@ const state = require(path.join(__dirname, 'x360RecompState.js'));
 const formats = require(path.join(__dirname, 'x360RecompFormats.js'));
 const { readXexIndex } = require(path.join(__dirname, 'x360RecompDiscovery.js'));
 const { ownTitleFor } = require(path.join(__dirname, 'x360Ports.js'));
+const collections = require(path.join(__dirname, 'x360RecompCollections.js'));
 
 const { debug, writeAtomic, iconDirFor, appidOf } = state;
 
@@ -574,7 +575,55 @@ async function addDboxToSpaList(titleId, spa, list, lang, fetchImpl) {
   return 0;
 }
 
+// The Xbox 360 dashboard language ids a COGBox catalogue names, as AW's language names.
+const XBOX_LANGUAGE_BY_ID = Object.freeze({ 1: 'english', 2: 'japanese', 3: 'german', 4: 'french', 5: 'spanish', 6: 'italian', 7: 'koreana', 8: 'tchinese', 9: 'portuguese', 10: 'schinese', 11: 'polish', 12: 'russian' });
+
+/*
+  COGBox's exported catalogue is the game's own list in the language it ran in, with its icons. In
+  another language, dbox.tools' exact translation replaces the texts when it has one.
+*/
+async function catalogGameData(info, lang, fetchImpl) {
+  const titleId = String(info.titleId || '').toUpperCase();
+  const catalog = collections.readCatalog(info.catalog, titleId);
+  if (!catalog) return null;
+  const catalogLang = XBOX_LANGUAGE_BY_ID[catalog.language] || '';
+  const list = catalog.achievements.map((entry) => {
+    const icon = collections.catalogIcon(info.catalog, entry.id);
+    const english = catalogLang === 'english';
+    return {
+      name: String(entry.id),
+      displayName: entry.label.trim(),
+      description: (entry.description || entry.unachieved).trim(),
+      hidden: isSecret(entry.flags) ? 1 : 0,
+      gamerscore: entry.gamerscore,
+      icon: icon ? fileUrl(icon) : '',
+      icongray: icon ? fileUrl(icon) : '',
+      ...(english ? { rarityName: entry.label.trim(), rarityDescription: (entry.description || entry.unachieved).trim() } : {}),
+    };
+  });
+  if (!(catalogLang === 'english' && lang === 'english')) {
+    try {
+      const schema = await loadSchema(titleId, fetchImpl);
+      const english = new Map(listFromDbox(schema, 'english').map((entry) => [entry.name, entry]));
+      const translated = catalogLang === lang ? new Map() : new Map(listFromDbox(schema, lang, { exact: true }).map((entry) => [entry.name, entry]));
+      for (const entry of list) {
+        const other = translated.get(entry.name);
+        if (other) Object.assign(entry, { displayName: other.displayName, description: other.description || entry.description });
+        const base = english.get(entry.name);
+        if (base && !entry.rarityName) Object.assign(entry, { rarityName: base.rarityName, rarityDescription: base.rarityDescription });
+      }
+    } catch {
+      /* offline: the catalogue's own texts stand */
+    }
+  }
+  return finish(info, titleId, catalog.title, [], list, fetchImpl, Date.now());
+}
+
 async function titleGameData(info, lang, fetchImpl, spaWaitMs = SPA_WAIT_MS) {
+  if (info.catalog) {
+    const fromCatalog = await catalogGameData(info, lang, fetchImpl);
+    if (fromCatalog) return fromCatalog;
+  }
   const titleId = String(info.titleId || '').toUpperCase();
   // Another host than dbox.tools: its pictures need not wait for that site's answers.
   const art = marketplaceArt(titleId, fetchImpl).catch(() => ({ img: {}, owed: 1 }));

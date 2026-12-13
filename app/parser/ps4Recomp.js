@@ -13,11 +13,14 @@ const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { hostPath, hostsFor, allowedFromConfig, pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { relocated } = require(path.join(__dirname, '..', 'util', 'movedPath.js'));
+const { readSettledJson } = require(path.join(__dirname, '..', 'util', 'settledJson.js'));
 const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
 const logs = require(path.join(__dirname, 'ps4RecompLogs.js'));
 const config = require(path.join(__dirname, 'ps4RecompConfig.js'));
 const packages = require(path.join(__dirname, 'ps4RecompPackages.js'));
 const progress = require(path.join(__dirname, 'ps4RecompProgress.js'));
+const lantern = require(path.join(__dirname, 'ps4RecompLantern.js'));
+const evac = require(path.join(__dirname, 'ps4RecompEvac.js'));
 const { compiledLauncherStrings } = require(path.join(__dirname, 'ps4RecompPyInstaller.js'));
 const schema = require(path.join(__dirname, 'ps4RecompSchema.js'));
 const { trophySets, trophyKey, recoveredNpcommid } = schema;
@@ -82,6 +85,9 @@ const RECASTED_PORT = { port: 'recasted', launcher: 'recasted-launcher.exe', set
 */
 const REHOOKED_DIR = '_rehooked_';
 const REHOOKED_PORT = { port: 'rehooked', launcher: 'gow3.exe', settings: '', env: '', marker: '', rehooked: true };
+
+// An EVAC collection (ps4RecompEvac.js): several games, each with its own dump and user folder.
+const EVAC_PORT = { port: 'evac', launcher: '', settings: '', env: '', marker: '', evac: true };
 
 // `env` is the prefix of the runner's <PREFIX>_GAME_DIR / _DATA_DIR / _USER_DIR variables.
 const PORTS = [
@@ -271,7 +277,8 @@ function launcherOnlyPort(root) {
 // The port a folder holding run.py is: by its own files, then its launcher's name, then the runner.
 function identifyPort(root) {
   if (!isRealDirectory(root)) return null;
-  const runtime = runtimePort(root) || recastedPort(root) || rehookedPort(root);
+  if (evac.context(root)) return EVAC_PORT;
+  const runtime = lantern.identify(root) || runtimePort(root) || recastedPort(root) || rehookedPort(root);
   if (runtime) return runtime;
   if (!isRegularFile(path.join(root, RUNNER))) return launcherOnlyPort(root) || nativePort(root);
   const script = readText(path.join(root, RUNNER), MAX_SCRIPT_BYTES);
@@ -289,13 +296,10 @@ function identifyPort(root) {
   return genericPort(root, script);
 }
 
+// A launcher's settings; one caught mid-save is read again (util/settledJson.js).
 function readSettings(file) {
-  try {
-    const value = JSON.parse(readText(file, formats.MAX_SMALL_BYTES));
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
-  } catch {
-    return null;
-  }
+  const value = readSettledJson(file, { maxBytes: formats.MAX_SMALL_BYTES });
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
 }
 
 function launcherSettingsFiles(root, port) {
@@ -566,7 +570,17 @@ function gameTargets(install, dirs, identity, sets) {
   if (!id) return [];
   const platinum = port.recasted ? { impliedPlatinum: RECASTED_PLATINUM } : {};
   const idLists = port.rehooked ? { idLists: true } : {};
+  if (port.lantern) return [lanternTarget({ appid: appidOf(id), ...base, game: '', title: identity.title, slot, npcommid, exe })];
   return [{ appid: appidOf(id), ...base, game: '', title: identity.title, slot, npcommid, exe, logs: RUNNER_LOGS.slice(), ...platinum, ...idLists }];
+}
+
+/*
+  Lantern's trophies.log in the selected player profile is its whole record: no session logs, no
+  other profile's. Its GUI launcher starts the game itself only with --play.
+*/
+function lanternTarget(target) {
+  const play = target.exe && path.basename(target.exe).toLowerCase() !== 'bloodborne.exe' ? { launchArgs: '--play' } : {};
+  return { ...target, logs: [TROPHIES_LOG], progressDirs: [target.userDir], sessionDirs: [], logFiles: [], ...play };
 }
 
 // One game per trophies.tsv the port wrote: its title folder is the user folder watched.
@@ -658,6 +672,7 @@ function packagedDirs(install) {
 function installDirs(install) {
   if (install.port === LIST_PORT) return { gameDir: '', dataDir: install.root, userDir: '' };
   if (install.port.runtime) return runtimeDirs(install.root, install.port.runtime);
+  if (install.port.lantern) return lantern.dirs(install.root, { resolve: configResolver(install.root), settingsFiles: (folder) => hostSettingsFiles(install.root, folder) });
   if (install.port.packaged) return packagedDirs(install);
   if (install.port.native) return nativeDirs(install.root);
   if (install.port.recasted) return recastedDirs(install.root);
@@ -675,11 +690,35 @@ function installDirs(install) {
   return { ...dirs, gameDir, settingsFile: settings.file };
 }
 
+/*
+  The PS4 games of an EVAC collection, one per catalogue entry with a readable dump. Its launcher
+  starts one game with --game <id>; the unlocks of every profile of that game are read.
+*/
+function evacTargets(install) {
+  const { root } = install;
+  return evac.ps4Games(root, configResolver(root)).flatMap((entry) => {
+    const sets = trophySets(entry.gameDir, root);
+    const identity = schema.dumpIdentity(entry.gameDir);
+    const slot = sets.has(0) ? 0 : sets.size === 1 ? [...sets.keys()][0] : null;
+    if (slot === null || !identity.titleId) {
+      debug.log(`[ps4recomp] EVAC '${entry.id}' in '${root}': no trophy list or title id in '${entry.gameDir}'`);
+      return [];
+    }
+    const npcommid = identity.bindings.get(slot) || '';
+    const base = { port: EVAC_PORT.port, installRoot: root, dumpDir: entry.gameDir, dataDir: root, userDir: entry.userBase };
+    return [{ appid: appidOf(npcommid || identity.titleId), ...base, game: '', title: identity.title || entry.name, slot, npcommid, exe: entry.launcher, exeAuthoritative: true, launchArgs: `--game ${entry.id}`, logs: [], evacId: entry.id, titleId: identity.titleId, sessionDirs: [entry.userBase] }];
+  });
+}
+
 // Every game of every port at or below `dir` whose trophy list can be read: its own, else its original dump's.
 function discover(dir) {
   const games = [];
   for (const install of findInstallations(dir)) {
     try {
+      if (install.port.evac) {
+        games.push(...evacTargets(install));
+        continue;
+      }
       const dirs = installDirs(install);
       const targets = listTargets(install, dirs);
       if (targets.length > 0) {
@@ -791,20 +830,25 @@ function npUnlockLogs(info) {
 function logUnlocks(info, file, lines) {
   const name = path.basename(file).toLowerCase();
   if (NP_UNLOCK_LOG.test(name)) return logs.parseTrophiesLog(lines);
+  if (info.port === 'lantern' && name === TROPHIES_LOG) return logs.parseTrophiesLog(lines, { tagged: true });
   const parsed = isRunLog(name) || !LOG_FILES.includes(name) ? logs.parseLastRunLog(lines, { port: info.port, initial: initialGame(info) }) : logs.parseLog(name, lines);
   return parsed.filter((unlock) => !info.game || unlock.game === info.game);
 }
 
-// { unlocked, unstable } of the given log files.
+// { unlocked, unstable, silent } of the given log files; `silent` holds the ids no log shows earned in play.
 function readLogFiles(info, files) {
   const unlocked = new Map();
+  const quiet = new Set();
+  const played = new Set();
   let unstable = false;
   for (const file of new Set(files.map(String))) {
     const read = logs.readLog(file);
     if (read.unstable) unstable = true;
-    progress.mergeInto(unlocked, logUnlocks(info, file, read.lines));
+    const found = logUnlocks(info, file, read.lines);
+    for (const unlock of found) (unlock.silent ? quiet : played).add(unlock.id);
+    progress.mergeInto(unlocked, found);
   }
-  return { unlocked, unstable };
+  return { unlocked, unstable, silent: new Set([...quiet].filter((id) => !played.has(id))) };
 }
 
 /*
@@ -814,7 +858,8 @@ function readLogFiles(info, files) {
 */
 function readUnlocks(data) {
   const info = data && typeof data === 'object' ? data : {};
-  if (!info.userDir) return { unlocked: new Map(), unstable: false };
+  if (!info.userDir) return { unlocked: new Map(), unstable: false, silent: new Set() };
+  if (info.port === EVAC_PORT.port) return readEvacUnlocks(info);
   const names = logNames(info);
   const inLogDir = (list) => list.map((name) => path.join(String(info.logDir || info.userDir), name));
   const runLogs = inLogDir(names.filter(isRunLog));
@@ -823,7 +868,7 @@ function readUnlocks(data) {
     const own = readLogFiles(info, [...inLogDir(names.filter((name) => !isRunLog(name))), ...npUnlockLogs(info)]);
     const session = readLogFiles(info, sessionFiles);
     const read = progress.mergeInto(own.unlocked, toEntries(session.unlocked));
-    return { unlocked: info.appid ? rememberUnlocks(info.appid, read) : read, unstable: own.unstable || session.unstable };
+    return { unlocked: info.appid ? rememberUnlocks(info.appid, read) : read, unstable: own.unstable || session.unstable, silent: own.silent };
   }
   const saved = progress.readProgress(info);
   if (saved.rejected.length > 0) debug.log(`[ps4recomp] ${info.appid}: ignored progress files of another game: ${saved.rejected.join(', ')}`);
@@ -840,7 +885,24 @@ function readUnlocks(data) {
   const remembered = journaled ? rememberUnlocks(info.appid, session.unlocked) : session.unlocked;
   const current = saved.stateTime ? new Map([...remembered].filter(([id, time]) => session.unlocked.has(id) || time * 1000 > saved.stateTime)) : remembered;
   progress.mergeInto(own.unlocked, toEntries(current));
-  return { unlocked: withImpliedPlatinum(own.unlocked, info.impliedPlatinum), unstable: own.unstable || session.unstable || saved.unstable };
+  return { unlocked: withImpliedPlatinum(own.unlocked, info.impliedPlatinum), unstable: own.unstable || session.unstable || saved.unstable, silent: own.silent };
+}
+
+// The unlocks of every profile of an EVAC game; a file that does not decode is being written: unstable.
+function readEvacUnlocks(info) {
+  const unlocked = new Map();
+  let unstable = false;
+  for (const file of evac.unlockFiles(String(info.userDir), info.titleId, info.slot)) {
+    if (!isRegularFile(file)) continue;
+    const buffer = formats.readBounded(file, formats.MAX_SMALL_BYTES);
+    const read = buffer ? evac.decode(buffer) : null;
+    if (!read) {
+      unstable = true;
+      continue;
+    }
+    progress.mergeInto(unlocked, toEntries(read));
+  }
+  return { unlocked, unstable, silent: new Set() };
 }
 
 // A platinum the runtime never records, earned with trophies 1..after, dated by the last of them.

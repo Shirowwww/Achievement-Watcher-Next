@@ -256,7 +256,56 @@ function makeTrophyList(userDir, { titleId = TSV_TITLE_ID, unlocked } = {}) {
   return titleDir;
 }
 
+/*
+  A Lantern Engine package (the Bloodborne recompilation): package.json naming the engine, the
+  runtime in engine/out and its launcher. `settings` goes to <appData>/Lantern Engine/settings.json.
+*/
+function makeLanternPackage(root, { appData, settings, gameDirTxt, key = TEST_KEY } = {}) {
+  write(path.join(root, 'package.json'), JSON.stringify({ name: 'lantern-engine', engine: 'lantern', version: '1.4.0' }));
+  write(path.join(root, 'engine', 'out', 'bb-probe.exe'), 'MZ');
+  write(path.join(root, 'engine', 'out', 'bb-start.exe'), 'MZ');
+  write(path.join(root, 'Lantern Engine.exe'), 'MZ');
+  if (gameDirTxt) write(path.join(root, 'engine', 'out', 'game_dir.txt'), `${gameDirTxt}\n`);
+  if (key) write(path.join(root, 'trophy.key'), `${key}\n`);
+  if (settings) settingsFile(appData, 'Lantern Engine', settings);
+  return root;
+}
+
+/*
+  An EVAC collection: the launcher, games/catalogue.json listing `games` ({ id, backend, name }),
+  and for each PS4 one a dump in game-data/<id>. `key` goes beside the launcher.
+*/
+function makeEvacCollection(root, { games, key = TEST_KEY } = {}) {
+  write(path.join(root, 'EVAC PC LABEL.exe'), 'MZ');
+  const entries = games.map((game) => ({ id: game.id, name: game.name || game.id, backend: game.backend, integrated: true, dataDirectory: `game-data/${game.id}`, executable: `runtime/${game.backend}/${game.id}.exe` }));
+  write(path.join(root, 'games', 'catalogue.json'), JSON.stringify({ format: 1, runtimeContract: 1, games: entries }));
+  for (const game of games.filter((entry) => entry.backend === 'ps4')) makeGameDump(path.join(root, 'game-data', game.id), { titleId: game.titleId || TITLE_ID, title: game.name || game.id, sets: [{ slot: 0, npcommid: game.npcommid || NPCOMMID, title: game.name || game.id }] });
+  if (key) write(path.join(root, 'trophy.key'), `${key}\n`);
+  return root;
+}
+
+// EVAC's unlocks.bin: one 64-byte record per unlock, numbered from 1 and sealed by a CRC32.
+function evacUnlocks(unlocks) {
+  return Buffer.concat(
+    unlocks.map(([id, unixSeconds], index) => {
+      const record = Buffer.alloc(64);
+      record.write('KTTRP001', 0, 'ascii');
+      record.writeUInt32LE(id, 40);
+      record.writeBigUInt64LE(BigInt(unixSeconds) * 1000000n, 48);
+      record.writeUInt32LE(index + 1, 56);
+      record.writeUInt32LE(zlib.crc32(record.subarray(0, 60)) >>> 0, 60);
+      return record;
+    })
+  );
+}
+
+const evacUnlockFile = (root, id, profile = 'default', titleId = TITLE_ID, slot = 0) => path.join(root, 'user-data', id, profile, 'profiles', '1000', titleId, 'trophy', `service-${slot}`, 'unlocks.bin');
+
 module.exports = {
+  makeEvacCollection,
+  evacUnlocks,
+  evacUnlockFile,
+  makeLanternPackage,
   TSV_TITLE_ID,
   makeTrophyList,
   TEST_KEY,

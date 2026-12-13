@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { retryAfterToMs } = require('../util/networkCircuit.js');
 
 const SOURCE = 'RetroAchievements';
 const DATA_TYPE = 'retroAchievements';
@@ -173,8 +174,7 @@ function sleep(ms) {
 }
 
 function retryAfterMs(res) {
-  const seconds = Number(res.headers && res.headers.get && res.headers.get('retry-after'));
-  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0;
+  return retryAfterToMs(res.headers && res.headers.get && res.headers.get('retry-after'));
 }
 
 /*

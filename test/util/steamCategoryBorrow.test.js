@@ -85,3 +85,36 @@ test('a title two Steam achievements share is never used to match', () => {
   ];
   assert.strictEqual(borrowCategories(store, twins), null, 'only the ambiguous title carries a label, so there is nothing safe to borrow');
 });
+
+test('an English store list borrows from a translated Steam list through Steam English titles', () => {
+  const french = [
+    { name: 'ACH_STORY_1', displayName: 'Dans le feu' },
+    { name: 'ACH_STORY_2', displayName: 'La longue route' },
+    { name: 'ACH_STORY_3', displayName: 'Retour' },
+    { name: 'ACH_DLC_1', displayName: 'Sang et vin', category: 'Blood and Wine' },
+    { name: 'ACH_DLC_2', displayName: 'Coeurs de pierre', category: 'Hearts of Stone' },
+  ];
+  const store = steamList.map((entry, at) => ({ name: String(200 + at), displayName: entry.displayName }));
+  assert.strictEqual(borrowCategories(store, french), null, 'no title in common');
+  const result = borrowCategories(store, french, { englishSteamList: steamList });
+  assert.strictEqual(result.find((entry) => entry.displayName === 'Hearts of Stone').category, 'Hearts of Stone');
+});
+
+test('two store entries sharing a title are told apart by their text, each Steam entry used once', () => {
+  const steam = [
+    { name: 'S1', displayName: 'Veteran', description: 'Win on hard' },
+    { name: 'S2', displayName: 'Veteran', description: 'Win the expansion on hard', category: 'Expansion' },
+    { name: 'S3', displayName: 'Three' },
+    { name: 'S4', displayName: 'Four' },
+    { name: 'S5', displayName: 'Five' },
+  ];
+  const store = [
+    { name: '1', displayName: 'Veteran', description: 'Win on hard' },
+    { name: '2', displayName: 'Veteran', description: 'Win the expansion on hard' },
+    { name: '3', displayName: 'Three' },
+    { name: '4', displayName: 'Four' },
+    { name: '5', displayName: 'Five' },
+  ];
+  const result = borrowCategories(store, steam);
+  assert.deepStrictEqual(result.map((entry) => entry.category), [undefined, 'Expansion', undefined, undefined, undefined]);
+});

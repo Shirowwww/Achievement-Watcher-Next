@@ -3926,7 +3926,13 @@ async function borrowSteamCategories(game, appid, option) {
       disableAutoRefresh: option.achievement.disableAutoRefresh === true,
     });
     const bare = list.map((entry) => (genericDlcLabel(entry) ? { ...entry, category: undefined } : entry));
-    const borrowed = steamCategoryBorrow.borrowCategories(bare, steamGame && steamGame.achievement && steamGame.achievement.list);
+    const steamList = steamGame && steamGame.achievement && steamGame.achievement.list;
+    let borrowed = steamCategoryBorrow.borrowCategories(bare, steamList);
+    // A store list left in English while Steam's is translated is matched on Steam's English titles.
+    if (!borrowed && option.achievement.lang !== 'english' && Array.isArray(steamList) && steamList.some((entry) => entry && entry.category)) {
+      const englishGame = await steam.getGameData({ appID: sid, lang: 'english', fastStart: option.fastStart === true, disableAutoRefresh: option.achievement.disableAutoRefresh === true });
+      borrowed = steamCategoryBorrow.borrowCategories(bare, steamList, { englishSteamList: englishGame && englishGame.achievement && englishGame.achievement.list });
+    }
     if (!borrowed) return;
     // An achievement Steam leaves unlabelled keeps the store's own "DLC".
     game.achievement.list = borrowed.map((entry, index) => (entry && !entry.category && genericDlcLabel(list[index]) ? list[index] : entry));
@@ -5246,6 +5252,9 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     if (resolvedExe && resolvedExeConfident) {
       game.exe = resolvedExe.full;
       game.exeConfident = true;
+      // A collection launcher starts one of its games by arguments (EVAC's --game <id>).
+      const launchArgs = appid.data && typeof appid.data.launchArgs === 'string' ? appid.data.launchArgs : '';
+      if (launchArgs && appid.data.exe && path.resolve(appid.data.exe) === path.resolve(game.exe)) game.launchArgs = launchArgs;
     }
 
     // Goldberg SocialClub has no install folder (its data lives in %APPDATA%), but the Watchdog

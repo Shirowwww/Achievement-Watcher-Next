@@ -33,6 +33,7 @@ const { ipcInvoke, ipcAvailable } = require(path.join(appPath, 'util/ipcInvoke.j
 const steamLanguages = require(path.join(appPath, 'locale/steam.json'));
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const achievementLanguages = require('../util/achievementLanguages.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const { realAccountIds } = require('../util/steamUserOptions.js');
 const { iconCacheDir } = require('../util/dataLayout.js');
@@ -753,6 +754,22 @@ function recheckSteamList(cfg, list, fetchSchema, force) {
   });
 }
 
+// A translated list about to replace one on disk keeps the texts a fetch handed back in English.
+function keepTranslationsOnSave(record, filePath, englishPath) {
+  const listOf = (file) => {
+    try {
+      const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+      return saved && saved.achievement && Array.isArray(saved.achievement.list) ? saved.achievement.list : null;
+    } catch {
+      return null;
+    }
+  };
+  if (!record.achievement || !Array.isArray(record.achievement.list)) return;
+  const saved = listOf(filePath);
+  const english = saved && listOf(englishPath);
+  if (english) record.achievement.list = achievementLanguages.keepSavedTranslations(record.achievement.list, saved, english);
+}
+
 module.exports.getGameData = async (cfg) => {
   if (!steamLanguages.some((language) => language.api === cfg.lang)) {
     throw 'Unsupported API language code';
@@ -917,6 +934,7 @@ module.exports.getGameData = async (cfg) => {
         // from another source can make a record with either flag worth keeping, and writing them
         // would carry a transient outage into the cache for as long as the schema lives.
         const { networkError: _networkError, metadataUnanswered: _metadataUnanswered, schemaUnanswered: _schemaUnanswered, ...record } = result;
+        if (cfg.lang !== 'english') keepTranslationsOnSave(record, filePath, path.join(cacheRoot, 'steam_cache/schema', 'english', `${cfg.appID}.db`));
         writeFileAtomicSync(filePath, JSON.stringify(record, null, 2));
       } else {
         debug.log(`[${cfg.appID}] not caching a schema with no name - the next scan will retry the lookup`);

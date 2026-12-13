@@ -38,6 +38,13 @@ function createNetworkCircuit({ failureLimit = 2, cooldownMs = 5 * 60 * 1000, sh
       skipUntil = now() + cooldownMs;
       return true;
     },
+    // A host that answered "wait" (429, a block) is skipped for that long, whatever the count.
+    pause(ms) {
+      skipUntil = Math.max(skipUntil, now() + Math.max(0, Number(ms) || 0));
+    },
+    remainingMs() {
+      return Math.max(0, skipUntil - now());
+    },
     recordSuccess() {
       failures = 0;
       skipUntil = 0;
@@ -49,4 +56,22 @@ function createNetworkCircuit({ failureLimit = 2, cooldownMs = 5 * 60 * 1000, sh
   };
 }
 
-module.exports = { createNetworkCircuit, isSteamTransportFailure };
+// Retry-After is either a number of seconds or an HTTP date; 0 when absent or unreadable.
+function retryAfterToMs(value, now = Date.now()) {
+  const text = String(value ?? '').trim();
+  if (!text) return 0;
+  if (/^\d+$/.test(text)) return Number(text) * 1000;
+  const at = Date.parse(text);
+  return Number.isFinite(at) ? Math.max(0, at - now) : 0;
+}
+
+// A socket-inactivity timeout does not bound DNS, TLS or a trickling body: this bounds the whole call.
+function withDeadline(promise, ms, message) {
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error(message), { code: 'ETIMEDOUT' })), ms);
+  });
+  return Promise.race([promise, expired]).finally(() => clearTimeout(timer));
+}
+
+module.exports = { createNetworkCircuit, isSteamTransportFailure, retryAfterToMs, withDeadline };

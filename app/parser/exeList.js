@@ -203,6 +203,7 @@ module.exports.fillIfUnchanged = async (app, previous = '') => {
   try {
     const entry = updateEntry(app.appid, (current) => {
       if (current.exe && current.exe !== previous) return false;
+      if (current.exe !== app.exe && typeof app.args === 'string') current.args = app.args;
       current.exe = app.exe;
       if (current.args == null) current.args = '';
     });

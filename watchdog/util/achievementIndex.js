@@ -90,14 +90,13 @@ function buildPreviousAchievementIndex(entries) {
 
 // The schema names (upper-cased) of the `limit` most recent unlocks. A crc-keyed record (SmartSteamEmu)
 // is named by its index until the schema resolves it, so it is resolved here first.
-function seedPreviewNames(unlocked, schemaIndex, limit) {
-  return new Set(
-    unlocked
-      .slice()
-      .sort((a, b) => Number(b.UnlockTime || 0) - Number(a.UnlockTime || 0))
-      .slice(0, limit)
-      .map((a) => normalizeName((findSchemaAchievement(schemaIndex, a) || a).name))
-  );
+// An unlock the save stamps at or after `since` (unix seconds) was earned while watching, so it is
+// never cut by the limit: a save empty at startup may receive several unlocks in one write.
+function seedPreviewNames(unlocked, schemaIndex, limit, { since = 0 } = {}) {
+  const nameOf = (a) => normalizeName((findSchemaAchievement(schemaIndex, a) || a).name);
+  const byTime = unlocked.slice().sort((a, b) => Number(b.UnlockTime || 0) - Number(a.UnlockTime || 0));
+  const fresh = since > 0 ? byTime.filter((a) => Number(a.UnlockTime) >= since) : [];
+  return new Set([...byTime.slice(0, limit), ...fresh].map(nameOf));
 }
 
 /*

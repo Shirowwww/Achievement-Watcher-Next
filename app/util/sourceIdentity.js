@@ -50,6 +50,8 @@ const SOURCE_ROWS = {
   // A profile copied off a modded console: no PC executable, and nothing a reset may write back.
   'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false },
   xlivelessness: { ...XBOX_CONSOLE, emulatorData: true },
+  // GFWL games on the xlive-steamworks bridge, read like XLiveLessNess ones (parser/xlln.js).
+  'xlive-steamworks': { ...XBOX_CONSOLE, emulatorData: true },
   [SOURCE_LABEL.XBOX_PC.toLowerCase()]: { family: 'xbox', icon: 'xbox.svg', purchased: 'xbox', rarity: 'cache-only' },
   // Short spellings the Watchdog and older index entries carry; they only name the platform.
   rpcs3: { platform: 'rpcs3' },
