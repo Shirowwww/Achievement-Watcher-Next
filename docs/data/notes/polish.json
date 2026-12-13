@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Biblioteka otwiera się od razu i odświeża się w tle, nakładkę w grze można zmieniać w rozmiarze i obsługiwać kontrolerem, profile same tworzą kopie zapasowe według harmonogramu, a w grze, która pokazuje własne wyskakujące okna osiągnięć, można wyłączyć te z AW Next."
+    },
+    {
+      "kind": "heading",
+      "text": "Najważniejsze"
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteka pokazuje się od razu, nawet gdy potrzebne jest nowe skanowanie (#269). Odświeżanie w tle odbywa się razem w jednym przebiegu, gry bez osiągnięć nie spowalniają już każdego skanowania, a ponowne otwarcie AW po długiej grze jest dużo szybsze."
+    },
+    {
+      "kind": "item",
+      "text": "Powiadomienia wyłączone dla jednej gry. Kliknij grę prawym przyciskiem > Ustawienia gry > Pokazuj powiadomienia albo użyj przełącznika na górze karty Powiadomienia. Gra nadal jest śledzona."
+    },
+    {
+      "kind": "item",
+      "text": "Lepsza nakładka w grze. Zmieniaj jej rozmiar za krawędzie i nadaj jej własne powiększenie, wybieraj osiągnięcia i działaj na nich, poruszaj się po niej krzyżakiem, gdy trzymasz LB+RB, i zmień jej dwa skróty w Ustawienia > Ogólne."
+    },
+    {
+      "kind": "item",
+      "text": "Automatyczne kopie zapasowe profilu w Ustawienia > Kopia zapasowa profilu: codziennie, co tydzień lub co kilka godzin, do wybranego folderu."
+    },
+    {
+      "kind": "item",
+      "text": "Długość ostatniej sesji na stronie gry, a datę Ostatnia gra można edytować z menu prawego przycisku."
+    },
+    {
+      "kind": "item",
+      "text": "Klipy z natychmiastowego powtórzenia NVIDIA lub AMD (Windows), klip z kilkoma osiągnięciami nazwany od wszystkich z nich oraz głośność dla każdego rodzaju powiadomień."
+    },
+    {
+      "kind": "item",
+      "text": "Wtyczka Steam Deck: panel Quick Access z osiągnięciami bieżącej gry."
+    },
+    {
+      "kind": "heading",
+      "text": "Także nowe"
+    },
+    {
+      "kind": "item",
+      "text": "Więcej gier znajduje się samo: GTA VI z modem Meritline, Prototype z ProtoAchievements, rekompilacje Xbox 360 oparte na XEXRecomp, gry LanternEngine i inne. PocketPSN uzupełnia listy trofeów PlayStation, gdy Exophase ich nie ma."
+    },
+    {
+      "kind": "item",
+      "text": "Edytor presetów: kierunek i odległość cienia tekstu, krycie tła i gradient na obrazie, a do tego ulubione i karty w galerii presetów."
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteka: dodawanie wielu gier do kolekcji naraz, statystyki dla każdej platformy, kwadratowe rogi jako opcja i opcja trzymania okna w pamięci."
+    },
+    {
+      "kind": "item",
+      "text": "Poprawki: wersja PC inFAMOUS 2 (#280) i porty Uncharted z osobnym folderem dla każdej gry (#266) znów się pokazują, gry RUNE zapisują każde osiągnięcie, odblokowania z RetroAchievements pojawiają się na żywo, a ustawiony dla nich plik exe zostaje, gry Ubisoftu złamane przez CODEX lub EMPRESS są rozpoznawane, wyłączenie Scal duplikaty nie ukrywa już odblokowań, a kliknięcie powiadomienia nie ściąga już okna nad działającą grę."
+    },
+    {
+      "kind": "text",
+      "text": "Pełną listę znajdziesz w pełnym dzienniku zmian."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

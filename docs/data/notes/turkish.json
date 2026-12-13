@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Kitaplık anında açılır ve arkada yenilenir, oyun içi kaplama yeniden boyutlandırılabilir ve kumandayla yönetilebilir, profiller zamanlamaya göre kendilerini yedekler ve kendi başarım açılır pencerelerini gösteren bir oyunda AW Next'inkiler kapatılabilir."
+    },
+    {
+      "kind": "heading",
+      "text": "Öne çıkanlar"
+    },
+    {
+      "kind": "item",
+      "text": "Kitaplık yeni bir tarama gerektirse bile anında görünür (#269). Arka plandaki yenilemeler tek turda birlikte çalışır, başarımsız oyunlar artık her taramayı yavaşlatmaz ve uzun bir oyundan sonra AW'yi yeniden açmak çok daha hızlıdır."
+    },
+    {
+      "kind": "item",
+      "text": "Tek bir oyun için bildirimler kapatıldı. Bir oyuna sağ tıklayın > Oyun ayarları > Bildirimleri göster ya da Bildirim sekmesinin üstündeki anahtarı kullanın. Oyun yine de izlenir."
+    },
+    {
+      "kind": "item",
+      "text": "Daha iyi bir oyun içi kaplama. Kenarlarından yeniden boyutlandırın ve ona kendi yakınlaştırmasını verin, başarımları seçip üzerlerinde işlem yapın, LB+RB basılıyken yön tuşlarıyla içinde gezinin ve iki kısayolunu Ayarlar > Genel bölümünden değiştirin."
+    },
+    {
+      "kind": "item",
+      "text": "Ayarlar > Profil yedeği bölümünde otomatik profil yedekleri: günlük, haftalık veya birkaç saatte bir, seçtiğiniz bir klasöre."
+    },
+    {
+      "kind": "item",
+      "text": "Bir oyunun sayfasında son oturum süresi gösterilir ve Son oynama tarihi sağ tık menüsünden düzenlenebilir."
+    },
+    {
+      "kind": "item",
+      "text": "NVIDIA veya AMD anlık tekrarından klipler (Windows), birden fazla başarım içeren klip hepsinin adıyla adlandırılır ve her bildirim türü için ayrı ses düzeyi."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck eklentisi: geçerli oyunun başarımlarını gösteren bir Quick Access paneli."
+    },
+    {
+      "kind": "heading",
+      "text": "Ayrıca yeni"
+    },
+    {
+      "kind": "item",
+      "text": "Daha fazla oyun kendiliğinden bulunuyor: Meritline modlu GTA VI, ProtoAchievements'lı Prototype, XEXRecomp üzerine kurulu Xbox 360 yeniden derlemeleri, LanternEngine oyunları ve daha fazlası. Exophase'te PlayStation kupa listesi yoksa PocketPSN doldurur."
+    },
+    {
+      "kind": "item",
+      "text": "Ön ayar düzenleyici: metin gölgesinin yönü ve uzaklığı, arka plan opaklığı ve resmin üzerinde bir renk geçişi, ayrıca ön ayar galerisinde favoriler ve sekmeler."
+    },
+    {
+      "kind": "item",
+      "text": "Kitaplık: birden fazla oyunu aynı anda bir koleksiyona ekleme, platform başına istatistikler, seçenek olarak köşeli kenarlar ve pencereyi bellekte tutma seçeneği."
+    },
+    {
+      "kind": "item",
+      "text": "Düzeltmeler: inFAMOUS 2'nin PC portu (#280) ve oyun başına bir klasörlü Uncharted portları (#266) yeniden görünüyor, RUNE oyunları her başarımı kaydediyor, RetroAchievements kilit açmaları canlı görünüyor ve onlar için ayarlanan exe ayarlı kalıyor, CODEX veya EMPRESS tarafından kırılan Ubisoft oyunları tanınıyor, Yinelenenleri birleştir kapatılınca artık kilit açmaları gizlenmiyor ve bir bildirime tıklamak artık pencereyi çalışan bir oyunun üstüne çekmiyor."
+    },
+    {
+      "kind": "text",
+      "text": "Tam liste için tam değişiklik günlüğüne bakın."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

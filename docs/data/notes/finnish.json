@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Kirjasto aukeaa heti ja päivittyy taustalla, pelinaikaista peittokuvaa voi venyttää ja ohjata ohjaimella, profiilit varmuuskopioivat itsensä aikataulun mukaan, ja pelissä, joka näyttää omat saavutusilmoituksensa, AW Nextin ilmoitukset voi poistaa käytöstä."
+    },
+    {
+      "kind": "heading",
+      "text": "Kohokohdat"
+    },
+    {
+      "kind": "item",
+      "text": "Kirjasto näkyy heti, vaikka se tarvitsisi uuden skannauksen (#269). Taustapäivitykset ajetaan yhdessä kierroksessa, saavutuksettomat pelit eivät enää hidasta jokaista skannausta, ja AW:n avaaminen uudelleen pitkän pelisession jälkeen on paljon nopeampaa."
+    },
+    {
+      "kind": "item",
+      "text": "Ilmoitukset pois yhdeltä pelillä. Napsauta peliä hiiren kakkospainikkeella > Pelin asetukset > Näytä ilmoitukset tai käytä kytkintä Ilmoitukset-välilehden yläreunassa. Peliä seurataan silti."
+    },
+    {
+      "kind": "item",
+      "text": "Parempi pelinaikainen peittokuva. Muuta kokoa reunoista ja anna sille oma zoomaus, valitse saavutuksia ja toimi niillä, liiku siinä suuntanäppäimillä LB+RB pohjassa ja vaihda sen kaksi pikanäppäintä kohdassa Asetukset > Yleiset."
+    },
+    {
+      "kind": "item",
+      "text": "Automaattiset profiilin varmuuskopiot kohdassa Asetukset > Profiilin varmuuskopio: päivittäin, viikoittain tai muutaman tunnin välein valitsemaasi kansioon."
+    },
+    {
+      "kind": "item",
+      "text": "Viimeisen session pituus pelin sivulla, ja Viimeksi pelattu -päivää voi muokata hiiren kakkospainikkeen valikosta."
+    },
+    {
+      "kind": "item",
+      "text": "Leikkeet NVIDIAn tai AMD:n välittömästä uusinnasta (Windows), usean saavutuksen leike nimetään kaikkien niiden mukaan, ja äänenvoimakkuus jokaiselle ilmoitustyypille."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck -lisäosa: Quick Access -paneeli, jossa on nykyisen pelin saavutukset."
+    },
+    {
+      "kind": "heading",
+      "text": "Myös uutta"
+    },
+    {
+      "kind": "item",
+      "text": "Lisää pelejä löytyy itsestään: GTA VI Meritline-modilla, Prototype ProtoAchievementsin kanssa, XEXRecompiin perustuvat Xbox 360 -uudelleenkäännökset, LanternEngine-pelit ja muut. PocketPSN täydentää PlayStationin pokaalilistat, kun Exophasella ei ole niitä."
+    },
+    {
+      "kind": "item",
+      "text": "Esiasetusten muokkain: tekstin varjon suunta ja etäisyys, taustan peittävyys ja liukuväri kuvan päälle sekä suosikit ja välilehdet esiasetusgalleriassa."
+    },
+    {
+      "kind": "item",
+      "text": "Kirjasto: useiden pelien lisääminen kokoelmaan kerralla, tilastot alustoittain, kulmikkaat kulmat valinnaisena ja asetus ikkunan pitämiseen muistissa."
+    },
+    {
+      "kind": "item",
+      "text": "Korjaukset: inFAMOUS 2:n PC-versio (#280) ja Uncharted-portit pelikohtaisella kansiolla (#266) näkyvät taas, RUNE-pelit tallentavat jokaisen saavutuksen, RetroAchievementsin avaukset ilmestyvät livenä ja niille asetettu exe pysyy asetettuna, CODEXin tai EMPRESSin murtamat Ubisoft-pelit tunnistetaan, Yhdistä kaksoiskappaleet -asetuksen poistaminen ei enää piilota avauksia, eikä ilmoitusta napsauttaminen enää vedä ikkunaa käynnissä olevan pelin päälle."
+    },
+    {
+      "kind": "text",
+      "text": "Koko muutosloki sisältää täydellisen luettelon."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "La bibliothèque s'ouvre tout de suite et se rafraîchit derrière, l'overlay en jeu peut être redimensionné et piloté à la manette, les profils se sauvegardent tout seuls selon un horaire, et un jeu qui affiche ses propres pop-ups de succès peut avoir ceux d'AW Next désactivés."
+    },
+    {
+      "kind": "heading",
+      "text": "Points forts"
+    },
+    {
+      "kind": "item",
+      "text": "La bibliothèque s'affiche tout de suite, même quand elle a besoin d'une nouvelle analyse (#269). Les rafraîchissements en arrière-plan se font ensemble en une seule passe, les jeux sans succès ne ralentissent plus chaque analyse, et rouvrir AW après une longue partie est bien plus rapide."
+    },
+    {
+      "kind": "item",
+      "text": "Notifications coupées pour un seul jeu. Clic droit sur un jeu > Réglages du jeu > Afficher les notifications, ou utilise l'interrupteur en haut de son onglet Notification. Le jeu reste suivi."
+    },
+    {
+      "kind": "item",
+      "text": "Un meilleur overlay en jeu. Redimensionne-le par les bords et donne-lui son propre zoom, choisis des succès et agis dessus, déplace-toi dedans avec la croix directionnelle tant que LB+RB est maintenu, et change ses deux raccourcis dans Paramètres > Général."
+    },
+    {
+      "kind": "item",
+      "text": "Sauvegardes automatiques du profil dans Paramètres > Sauvegarde du profil : chaque jour, chaque semaine ou toutes les quelques heures, vers un dossier de ton choix."
+    },
+    {
+      "kind": "item",
+      "text": "Durée de la dernière session sur la page d'un jeu, et la date de Dernière session peut être modifiée depuis le menu du clic droit."
+    },
+    {
+      "kind": "item",
+      "text": "Clips depuis le replay instantané NVIDIA ou AMD (Windows), un clip avec plusieurs succès nommé d'après tous ces succès, et un volume par type de notification."
+    },
+    {
+      "kind": "item",
+      "text": "Plugin Steam Deck : un panneau Quick Access avec les succès du jeu en cours."
+    },
+    {
+      "kind": "heading",
+      "text": "Autres nouveautés"
+    },
+    {
+      "kind": "item",
+      "text": "Plus de jeux trouvés tout seuls : GTA VI avec le mod Meritline, Prototype avec ProtoAchievements, les recompilations Xbox 360 basées sur XEXRecomp, les jeux LanternEngine et d'autres. PocketPSN complète les listes de trophées PlayStation quand Exophase n'en a pas."
+    },
+    {
+      "kind": "item",
+      "text": "Éditeur de préréglages : direction et distance de l'ombre du texte, opacité de l'arrière-plan et dégradé sur l'image, plus des favoris et des onglets dans la galerie de préréglages."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliothèque : ajouter plusieurs jeux à une collection d'un coup, statistiques par plateforme, coins carrés en option, et une option pour garder la fenêtre en mémoire."
+    },
+    {
+      "kind": "item",
+      "text": "Correctifs : le portage PC d'inFAMOUS 2 (#280) et les portages d'Uncharted avec un dossier par jeu (#266) réapparaissent, les jeux RUNE enregistrent tous les succès, les déblocages RetroAchievements s'affichent en direct et l'exe défini pour eux reste défini, les jeux Ubisoft crackés par CODEX ou EMPRESS sont reconnus, désactiver Fusionner les doublons ne cache plus de déblocages, et un clic sur une notification ne ramène plus la fenêtre devant un jeu en cours."
+    },
+    {
+      "kind": "text",
+      "text": "Consulte le journal des modifications complet pour la liste complète."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

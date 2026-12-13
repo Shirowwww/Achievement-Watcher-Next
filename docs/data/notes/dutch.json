@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "De bibliotheek opent meteen en ververst op de achtergrond, de overlay in de game kan van grootte veranderen en met een controller worden bediend, profielen maken zelf back-ups volgens een schema, en bij een game die zijn eigen prestatiepop-ups toont kunnen die van AW Next worden uitgezet."
+    },
+    {
+      "kind": "heading",
+      "text": "Hoogtepunten"
+    },
+    {
+      "kind": "item",
+      "text": "De bibliotheek verschijnt meteen, ook als er een nieuwe scan nodig is (#269). Verversingen op de achtergrond lopen samen in één ronde, games zonder prestaties vertragen niet langer elke scan, en AW heropenen na een lange game gaat veel sneller."
+    },
+    {
+      "kind": "item",
+      "text": "Meldingen uit voor één game. Klik met de rechtermuisknop op een game > Game-instellingen > Meldingen tonen, of gebruik de schakelaar bovenaan het tabblad Meldingen. De game wordt nog steeds bijgehouden."
+    },
+    {
+      "kind": "item",
+      "text": "Een betere overlay in de game. Pas het formaat aan via de randen en geef hem een eigen zoom, kies prestaties en doe er iets mee, navigeer met het d-pad terwijl LB+RB wordt ingedrukt en wijzig de twee sneltoetsen in Instellingen > Algemeen."
+    },
+    {
+      "kind": "item",
+      "text": "Automatische profielback-ups in Instellingen > Profielback-up: dagelijks, wekelijks of om de paar uur, naar een map die je kiest."
+    },
+    {
+      "kind": "item",
+      "text": "Duur van de laatste sessie op de pagina van een game, en de datum Laatst gespeeld kan worden aangepast via het rechtermuisknopmenu."
+    },
+    {
+      "kind": "item",
+      "text": "Clips van de instant replay van NVIDIA of AMD (Windows), een clip met meerdere prestaties genoemd naar alle prestaties, en een volume per soort melding."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck-plugin: een Quick Access-paneel met de prestaties van de huidige game."
+    },
+    {
+      "kind": "heading",
+      "text": "Ook nieuw"
+    },
+    {
+      "kind": "item",
+      "text": "Meer games worden vanzelf gevonden: GTA VI met de Meritline-mod, Prototype met ProtoAchievements, Xbox 360-hercompilaties gebouwd op XEXRecomp, LanternEngine-games en meer. PocketPSN vult PlayStation-trofeeënlijsten aan als Exophase er geen heeft."
+    },
+    {
+      "kind": "item",
+      "text": "Preseteditor: richting en afstand van de tekstschaduw, dekking van de achtergrond en een verloop over de afbeelding, plus favorieten en tabbladen in de presetgalerij."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliotheek: meerdere games tegelijk aan een collectie toevoegen, statistieken per platform, vierkante hoeken als optie en een optie om het venster in het geheugen te houden."
+    },
+    {
+      "kind": "item",
+      "text": "Oplossingen: de pc-port van inFAMOUS 2 (#280) en Uncharted-ports met een map per game (#266) verschijnen weer, RUNE-games leggen elke prestatie vast, RetroAchievements-ontgrendelingen verschijnen live en de exe die je ervoor instelt blijft ingesteld, Ubisoft-games gecrackt door CODEX of EMPRESS worden herkend, Duplicaten samenvoegen uitzetten verbergt geen ontgrendelingen meer, en een klik op een melding trekt het venster niet meer over een draaiende game."
+    },
+    {
+      "kind": "text",
+      "text": "Zie de volledige changelog voor de volledige lijst."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

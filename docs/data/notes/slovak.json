@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Knižnica sa otvorí okamžite a obnoví sa na pozadí, prekrytie v hre možno meniť na veľkosť a ovládať ovládačom, profily sa zálohujú samy podľa plánu a hre, ktorá zobrazuje vlastné vyskakovacie okná úspechov, možno upozornenia AW Next vypnúť."
+    },
+    {
+      "kind": "heading",
+      "text": "Hlavné novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Knižnica sa zobrazí okamžite, aj keď potrebuje nové skenovanie (#269). Obnovy na pozadí bežia spolu v jednom prechode, hry bez úspechov už nespomaľujú každé skenovanie a opätovné otvorenie AW po dlhej hre je oveľa rýchlejšie."
+    },
+    {
+      "kind": "item",
+      "text": "Upozornenia vypnuté pre jednu hru. Kliknite na hru pravým tlačidlom > Nastavenia hry > Zobrazovať oznámenia, alebo použite prepínač na vrchu karty Upozornenia. Hra sa stále sleduje."
+    },
+    {
+      "kind": "item",
+      "text": "Lepšie prekrytie v hre. Meňte jeho veľkosť za okraje a dajte mu vlastné priblíženie, vyberajte úspechy a pracujte s nimi, pohybujte sa v ňom krížovým ovládačom pri držaní LB+RB a obe skratky zmeňte v Nastavenia > Všeobecné."
+    },
+    {
+      "kind": "item",
+      "text": "Automatické zálohy profilu v Nastavenia > Záloha profilu: denne, týždenne alebo každých pár hodín do priečinka, ktorý si zvolíte."
+    },
+    {
+      "kind": "item",
+      "text": "Dĺžka poslednej relácie na stránke hry a dátum Naposledy hrané sa dá upraviť v ponuke po kliknutí pravým tlačidlom."
+    },
+    {
+      "kind": "item",
+      "text": "Klipy z okamžitého prehrania NVIDIA alebo AMD (Windows), klip s viacerými úspechmi pomenovaný podľa všetkých z nich a hlasitosť pre každý druh upozornenia."
+    },
+    {
+      "kind": "item",
+      "text": "Plugin pre Steam Deck: panel Quick Access s úspechmi aktuálnej hry."
+    },
+    {
+      "kind": "heading",
+      "text": "Ďalšie novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Viac hier sa nájde samo: GTA VI s modom Meritline, Prototype s ProtoAchievements, rekompilácie hier pre Xbox 360 postavené na XEXRecomp, hry s LanternEngine a ďalšie. PocketPSN doplní zoznamy trofejí PlayStation, keď ich Exophase nemá."
+    },
+    {
+      "kind": "item",
+      "text": "Editor predvolieb: smer a vzdialenosť tieňa textu, nepriehľadnosť pozadia a prechod cez obrázok, k tomu obľúbené a karty v galérii predvolieb."
+    },
+    {
+      "kind": "item",
+      "text": "Knižnica: pridanie viacerých hier do kolekcie naraz, štatistiky podľa platformy, hranaté rohy ako voľba a voľba na udržanie okna v pamäti."
+    },
+    {
+      "kind": "item",
+      "text": "Opravy: PC verzia inFAMOUS 2 (#280) a porty Uncharted s priečinkom pre každú hru (#266) sa zase zobrazujú, hry RUNE zaznamenajú každý úspech, odomknutia z RetroAchievements sa zobrazujú naživo a nastavený exe zostáva nastavený, hry Ubisoftu s crackom od CODEX alebo EMPRESS sa rozpoznajú, vypnutie Zlúčiť duplicity už neskrýva odomknutia a kliknutie na upozornenie už neprenesie okno nad bežiacu hru."
+    },
+    {
+      "kind": "text",
+      "text": "Úplný zoznam nájdete v úplnom zozname zmien."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

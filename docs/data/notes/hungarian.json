@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "A könyvtár azonnal megnyílik és a háttérben frissül, a játékon belüli overlay átméretezhető és kontrollerrel vezérelhető, a profilok ütemezve maguktól mentik magukat, és az a játék, amely saját eredményértesítéseket mutat, az AW Next sajátjait kikapcsolhatja."
+    },
+    {
+      "kind": "heading",
+      "text": "Fő újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "A könyvtár azonnal megjelenik, akkor is, ha új beolvasásra van szüksége (#269). A háttérfrissítések együtt, egy menetben futnak, az eredmények nélküli játékok már nem lassítanak minden beolvasást, és az AW újranyitása egy hosszú játék után sokkal gyorsabb."
+    },
+    {
+      "kind": "item",
+      "text": "Értesítések kikapcsolása egy játéknál. Kattints jobb gombbal egy játékra > Játék beállításai > Értesítések megjelenítése, vagy használd a kapcsolót az Értesítés fül tetején. A játékot továbbra is követi."
+    },
+    {
+      "kind": "item",
+      "text": "Jobb játékon belüli overlay. Méretezd át a szélein, adj neki külön nagyítást, válassz eredményeket és kezeld őket, mozogj benne az iránygombbal, amíg az LB+RB le van nyomva, és változtasd meg a két gyorsbillentyűjét a Beállítások > Általános oldalon."
+    },
+    {
+      "kind": "item",
+      "text": "Automatikus profilmentés a Beállítások > Profilmentés oldalon: naponta, hetente vagy néhány óránként, egy általad választott mappába."
+    },
+    {
+      "kind": "item",
+      "text": "Az utolsó munkamenet hossza a játék oldalán, az Utoljára játszva dátum pedig szerkeszthető a jobb gombos menüből."
+    },
+    {
+      "kind": "item",
+      "text": "Klipek az NVIDIA vagy az AMD azonnali visszajátszásából (Windows), a több eredményt tartalmazó klip az összes nevét viseli, és hangerő minden értesítéstípushoz."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck bővítmény: Quick Access panel az aktuális játék eredményeivel."
+    },
+    {
+      "kind": "heading",
+      "text": "További újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "Több játékot talál meg magától: GTA VI a Meritline modddal, Prototype a ProtoAchievementsszel, XEXRecompra épülő Xbox 360 újrafordítások, LanternEngine játékok és más. A PocketPSN kiegészíti a PlayStation trófealistákat, ha az Exophase-nak nincs."
+    },
+    {
+      "kind": "item",
+      "text": "Előbeállítás-szerkesztő: a szövegárnyék iránya és távolsága, a háttér átlátszatlansága és a képre kerülő színátmenet, valamint kedvencek és fülek az előbeállítás-galériában."
+    },
+    {
+      "kind": "item",
+      "text": "Könyvtár: több játék hozzáadása egyszerre egy gyűjteményhez, platformonkénti statisztika, szögletes sarkok opcióként, és egy beállítás az ablak memóriában tartására."
+    },
+    {
+      "kind": "item",
+      "text": "Javítások: az inFAMOUS 2 PC-s portja (#280) és a játékonként külön mappás Uncharted portok (#266) újra megjelennek, a RUNE játékok minden eredményt rögzítenek, a RetroAchievements feloldások élőben jelennek meg és a nekik beállított exe megmarad, a CODEX vagy EMPRESS által feltört Ubisoft játékokat felismeri, a Duplikátumok egyesítése kikapcsolása már nem rejt el feloldásokat, és az értesítésre kattintás már nem húzza egy futó játék elé az ablakot."
+    },
+    {
+      "kind": "text",
+      "text": "A teljes listát a teljes változásnaplóban találod."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

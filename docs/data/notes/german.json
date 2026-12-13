@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Die Bibliothek öffnet sich sofort und aktualisiert sich im Hintergrund, das Overlay im Spiel lässt sich in der Größe ändern und mit einem Controller bedienen, Profile sichern sich nach Zeitplan selbst, und bei einem Spiel, das eigene Erfolgs-Popups zeigt, lassen sich die von AW Next abschalten."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Die Bibliothek erscheint sofort, auch wenn ein neuer Scan nötig ist (#269). Hintergrundaktualisierungen laufen gemeinsam in einem Durchgang, Spiele ohne Erfolge bremsen nicht mehr jeden Scan, und AW nach einem langen Spiel erneut zu öffnen ist viel schneller."
+    },
+    {
+      "kind": "item",
+      "text": "Benachrichtigungen für ein einzelnes Spiel aus. Rechtsklick auf ein Spiel > Spieleinstellungen > Benachrichtigungen anzeigen, oder nutze den Schalter oben im Tab Benachrichtigung. Das Spiel wird weiterhin verfolgt."
+    },
+    {
+      "kind": "item",
+      "text": "Ein besseres Overlay im Spiel. Ändere die Größe an den Rändern und gib ihm einen eigenen Zoom, wähle Erfolge aus und führe Aktionen damit aus, bewege dich mit dem Steuerkreuz darin, solange LB+RB gehalten wird, und ändere seine zwei Tastenkürzel unter Einstellungen > Allgemein."
+    },
+    {
+      "kind": "item",
+      "text": "Automatische Profilsicherungen unter Einstellungen > Profilsicherung: täglich, wöchentlich oder alle paar Stunden in einen Ordner deiner Wahl."
+    },
+    {
+      "kind": "item",
+      "text": "Dauer der letzten Sitzung auf der Seite eines Spiels, und das Datum Zuletzt gespielt lässt sich im Rechtsklick-Menü bearbeiten."
+    },
+    {
+      "kind": "item",
+      "text": "Clips aus dem Instant Replay von NVIDIA oder AMD (Windows), ein Clip mit mehreren Erfolgen, der nach allen benannt wird, und eine Lautstärke pro Art von Benachrichtigung."
+    },
+    {
+      "kind": "item",
+      "text": "Steam-Deck-Plugin: ein Quick-Access-Panel mit den Erfolgen des aktuellen Spiels."
+    },
+    {
+      "kind": "heading",
+      "text": "Außerdem neu"
+    },
+    {
+      "kind": "item",
+      "text": "Mehr Spiele werden von selbst gefunden: GTA VI mit der Meritline-Mod, Prototype mit ProtoAchievements, Xbox-360-Rekompilierungen auf Basis von XEXRecomp, LanternEngine-Spiele und mehr. PocketPSN füllt PlayStation-Trophäenlisten auf, wenn Exophase keine hat."
+    },
+    {
+      "kind": "item",
+      "text": "Preset-Editor: Richtung und Abstand des Textschattens, Hintergrunddeckkraft und ein Farbverlauf über dem Bild, dazu Favoriten und Tabs in der Preset-Galerie."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliothek: mehrere Spiele auf einmal zu einer Sammlung hinzufügen, Statistiken pro Plattform, eckige Ecken als Option und eine Option, das Fenster im Speicher zu halten."
+    },
+    {
+      "kind": "item",
+      "text": "Korrekturen: der PC-Port von inFAMOUS 2 (#280) und Uncharted-Ports mit einem Ordner pro Spiel (#266) erscheinen wieder, RUNE-Spiele erfassen jeden Erfolg, RetroAchievements-Freischaltungen erscheinen live und die dafür gesetzte exe bleibt gesetzt, Ubisoft-Spiele, die von CODEX oder EMPRESS gecrackt wurden, werden erkannt, das Abschalten von Duplikate zusammenführen verbirgt keine Freischaltungen mehr, und ein Klick auf einen Toast zieht das Fenster nicht mehr über ein laufendes Spiel."
+    },
+    {
+      "kind": "text",
+      "text": "Die vollständige Liste findest du im vollständigen Changelog."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

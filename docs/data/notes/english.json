@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "The library opens at once and refreshes behind it, the in-game overlay can be resized and driven with a controller, profiles back themselves up on a schedule, and a game that shows its own achievement popups can have AW Next's turned off."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "The library shows at once, even when it needs a new scan (#269). Background refreshes run together in one pass, games without achievements no longer slow every scan, and reopening AW after a long game is much faster."
+    },
+    {
+      "kind": "item",
+      "text": "Notifications off for one game. Right-click a game > Game settings > Show notifications, or use the switch at the top of its Notification tab. The game is still tracked."
+    },
+    {
+      "kind": "item",
+      "text": "A better in-game overlay. Resize it from its edges and give it its own zoom, pick achievements and act on them, move through it with the d-pad while LB+RB is held, and change its two shortcuts in Settings > General."
+    },
+    {
+      "kind": "item",
+      "text": "Automatic profile backups in Settings > Profile backup: daily, weekly or every few hours, to a folder you choose."
+    },
+    {
+      "kind": "item",
+      "text": "Last session length on a game's page, and the Last played date can be edited from the right-click menu."
+    },
+    {
+      "kind": "item",
+      "text": "Clips from the NVIDIA or AMD instant replay (Windows), a clip with several achievements named after all of them, and a volume per kind of notification."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck plugin: a Quick Access panel with the current game's achievements."
+    },
+    {
+      "kind": "heading",
+      "text": "Also new"
+    },
+    {
+      "kind": "item",
+      "text": "More games found on their own: GTA VI with the Meritline mod, Prototype with ProtoAchievements, Xbox 360 recompilations built on XEXRecomp, LanternEngine games and more. PocketPSN fills in PlayStation trophy lists when Exophase has none."
+    },
+    {
+      "kind": "item",
+      "text": "Preset editor: text shadow direction and distance, background opacity and a gradient over the picture, plus favorites and tabs in the preset gallery."
+    },
+    {
+      "kind": "item",
+      "text": "Library: add several games to a collection at once, stats per platform, square corners as an option, and an option to keep the window in memory."
+    },
+    {
+      "kind": "item",
+      "text": "Fixes: inFAMOUS 2's PC port (#280) and Uncharted ports with a folder per game (#266) show up again, RUNE games record every achievement, RetroAchievements unlocks pop up live and the exe you set for them stays set, Ubisoft games cracked by CODEX or EMPRESS are recognised, turning off Merge Duplicates no longer hides unlocks, and a toast click no longer pulls the window over a running game."
+    },
+    {
+      "kind": "text",
+      "text": "See the full changelog for the complete list."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

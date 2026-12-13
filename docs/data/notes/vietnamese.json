@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Thư viện mở ngay và làm mới ở phía sau, lớp phủ trong game có thể đổi kích thước và điều khiển bằng tay cầm, hồ sơ tự sao lưu theo lịch, và game tự hiện cửa sổ bật lên thành tích riêng có thể tắt cửa sổ của AW Next."
+    },
+    {
+      "kind": "heading",
+      "text": "Điểm nổi bật"
+    },
+    {
+      "kind": "item",
+      "text": "Thư viện hiện ngay, kể cả khi cần quét lại (#269). Các lần làm mới nền chạy cùng nhau trong một lượt, game không có thành tích không còn làm chậm mỗi lần quét, và mở lại AW sau một ván game dài nhanh hơn nhiều."
+    },
+    {
+      "kind": "item",
+      "text": "Tắt thông báo cho một game. Nhấp chuột phải vào game > Cài đặt trò chơi > Hiện thông báo, hoặc dùng công tắc ở đầu tab Thông báo. Game vẫn được theo dõi."
+    },
+    {
+      "kind": "item",
+      "text": "Lớp phủ trong game tốt hơn. Đổi kích thước từ các cạnh và cho nó mức thu phóng riêng, chọn thành tích và thao tác với chúng, di chuyển trong đó bằng d-pad khi giữ LB+RB, và đổi hai phím tắt của nó trong Cài đặt > Chung."
+    },
+    {
+      "kind": "item",
+      "text": "Sao lưu hồ sơ tự động trong Cài đặt > Sao lưu hồ sơ: hằng ngày, hằng tuần hoặc vài giờ một lần, vào thư mục bạn chọn."
+    },
+    {
+      "kind": "item",
+      "text": "Thời lượng phiên gần nhất trên trang của game, và ngày Lần chơi cuối có thể chỉnh từ menu chuột phải."
+    },
+    {
+      "kind": "item",
+      "text": "Clip từ phát lại tức thì của NVIDIA hoặc AMD (Windows), clip có nhiều thành tích được đặt tên theo tất cả, và âm lượng riêng cho từng loại thông báo."
+    },
+    {
+      "kind": "item",
+      "text": "Plugin Steam Deck: bảng Quick Access với các thành tích của game hiện tại."
+    },
+    {
+      "kind": "heading",
+      "text": "Cũng mới"
+    },
+    {
+      "kind": "item",
+      "text": "Nhiều game được tự tìm thấy hơn: GTA VI với mod Meritline, Prototype với ProtoAchievements, các bản biên dịch lại Xbox 360 dựa trên XEXRecomp, game LanternEngine và nhiều hơn nữa. PocketPSN bổ sung danh sách cúp PlayStation khi Exophase không có."
+    },
+    {
+      "kind": "item",
+      "text": "Trình chỉnh sửa preset: hướng và khoảng cách của bóng chữ, độ mờ nền và dải chuyển màu phủ lên ảnh, cùng mục yêu thích và các tab trong thư viện preset."
+    },
+    {
+      "kind": "item",
+      "text": "Thư viện: thêm nhiều game vào một bộ sưu tập cùng lúc, thống kê theo nền tảng, góc vuông như một tùy chọn, và tùy chọn giữ cửa sổ trong bộ nhớ."
+    },
+    {
+      "kind": "item",
+      "text": "Sửa lỗi: bản PC của inFAMOUS 2 (#280) và các bản port Uncharted có một thư mục cho mỗi game (#266) hiện lại, game RUNE ghi nhận mọi thành tích, các lần mở khóa của RetroAchievements hiện trực tiếp và exe bạn đặt cho chúng được giữ nguyên, game Ubisoft bị CODEX hoặc EMPRESS crack được nhận diện, tắt Gộp trùng lặp không còn ẩn các lần mở khóa, và nhấp vào thông báo không còn kéo cửa sổ lên trên game đang chạy."
+    },
+    {
+      "kind": "text",
+      "text": "Xem changelog đầy đủ để biết danh sách đầy đủ."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

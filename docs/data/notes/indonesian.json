@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Pustaka terbuka seketika dan menyegarkan diri di belakang, overlay dalam game bisa diubah ukurannya dan dikendalikan dengan controller, profil mencadangkan dirinya sendiri sesuai jadwal, dan game yang menampilkan popup pencapaiannya sendiri bisa dimatikan popup AW Next-nya."
+    },
+    {
+      "kind": "heading",
+      "text": "Sorotan"
+    },
+    {
+      "kind": "item",
+      "text": "Pustaka tampil seketika, bahkan saat butuh pemindaian baru (#269). Penyegaran latar belakang berjalan bersamaan dalam satu putaran, game tanpa pencapaian tidak lagi memperlambat setiap pemindaian, dan membuka kembali AW setelah game yang lama jauh lebih cepat."
+    },
+    {
+      "kind": "item",
+      "text": "Notifikasi dimatikan untuk satu game. Klik kanan game > Pengaturan game > Tampilkan notifikasi, atau gunakan sakelar di bagian atas tab Notifikasi. Game tetap dilacak."
+    },
+    {
+      "kind": "item",
+      "text": "Overlay dalam game yang lebih baik. Ubah ukurannya dari tepi dan beri zoom sendiri, pilih pencapaian dan lakukan aksi padanya, bergerak di dalamnya dengan d-pad selagi LB+RB ditahan, dan ubah dua pintasannya di Pengaturan > Umum."
+    },
+    {
+      "kind": "item",
+      "text": "Cadangan profil otomatis di Pengaturan > Cadangan profil: harian, mingguan, atau setiap beberapa jam, ke folder yang Anda pilih."
+    },
+    {
+      "kind": "item",
+      "text": "Durasi sesi terakhir di halaman game, dan tanggal Terakhir dimainkan bisa diedit dari menu klik kanan."
+    },
+    {
+      "kind": "item",
+      "text": "Klip dari instant replay NVIDIA atau AMD (Windows), klip dengan beberapa pencapaian diberi nama sesuai semuanya, dan volume untuk setiap jenis notifikasi."
+    },
+    {
+      "kind": "item",
+      "text": "Plugin Steam Deck: panel Quick Access dengan pencapaian game saat ini."
+    },
+    {
+      "kind": "heading",
+      "text": "Juga baru"
+    },
+    {
+      "kind": "item",
+      "text": "Lebih banyak game ditemukan sendiri: GTA VI dengan mod Meritline, Prototype dengan ProtoAchievements, rekompilasi Xbox 360 berbasis XEXRecomp, game LanternEngine dan lainnya. PocketPSN melengkapi daftar trofi PlayStation saat Exophase tidak punya."
+    },
+    {
+      "kind": "item",
+      "text": "Editor preset: arah dan jarak bayangan teks, opasitas latar belakang dan gradasi di atas gambar, serta favorit dan tab di galeri preset."
+    },
+    {
+      "kind": "item",
+      "text": "Pustaka: tambahkan beberapa game ke koleksi sekaligus, statistik per platform, sudut persegi sebagai opsi, dan opsi untuk menjaga jendela tetap di memori."
+    },
+    {
+      "kind": "item",
+      "text": "Perbaikan: port PC inFAMOUS 2 (#280) dan port Uncharted dengan satu folder per game (#266) muncul lagi, game RUNE mencatat setiap pencapaian, unlock RetroAchievements muncul langsung dan exe yang Anda atur untuknya tetap tersimpan, game Ubisoft yang di-crack oleh CODEX atau EMPRESS dikenali, mematikan Gabungkan Duplikat tidak lagi menyembunyikan unlock, dan klik pada toast tidak lagi menarik jendela ke atas game yang sedang berjalan."
+    },
+    {
+      "kind": "text",
+      "text": "Lihat changelog lengkap untuk daftar selengkapnya."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

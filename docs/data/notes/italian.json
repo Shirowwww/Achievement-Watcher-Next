@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "La libreria si apre subito e si aggiorna in secondo piano, l'overlay in gioco può essere ridimensionato e controllato con un controller, i profili si salvano da soli secondo una pianificazione, e un gioco che mostra i propri popup di obiettivi può avere quelli di AW Next disattivati."
+    },
+    {
+      "kind": "heading",
+      "text": "In evidenza"
+    },
+    {
+      "kind": "item",
+      "text": "La libreria compare subito, anche quando serve una nuova scansione (#269). Gli aggiornamenti in secondo piano girano insieme in un solo passaggio, i giochi senza obiettivi non rallentano più ogni scansione, e riaprire AW dopo una lunga partita è molto più veloce."
+    },
+    {
+      "kind": "item",
+      "text": "Notifiche disattivate per un solo gioco. Clic destro su un gioco > Impostazioni di gioco > Mostra le notifiche, oppure usa l'interruttore in cima alla sua scheda Notifiche. Il gioco resta comunque monitorato."
+    },
+    {
+      "kind": "item",
+      "text": "Un overlay in gioco migliore. Ridimensionalo dai bordi e dagli uno zoom tutto suo, scegli gli obiettivi e agisci su di essi, muoviti al suo interno con il d-pad mentre LB+RB è premuto e cambia le sue due scorciatoie in Impostazioni > Generale."
+    },
+    {
+      "kind": "item",
+      "text": "Backup automatici del profilo in Impostazioni > Backup del profilo: ogni giorno, ogni settimana o ogni poche ore, in una cartella a tua scelta."
+    },
+    {
+      "kind": "item",
+      "text": "Durata dell'ultima sessione nella pagina di un gioco, e la data di Ultima sessione si può modificare dal menu del clic destro."
+    },
+    {
+      "kind": "item",
+      "text": "Clip dal replay istantaneo di NVIDIA o AMD (Windows), una clip con più obiettivi che prende il nome da tutti loro e un volume per ogni tipo di notifica."
+    },
+    {
+      "kind": "item",
+      "text": "Plugin per Steam Deck: un pannello Quick Access con gli obiettivi del gioco in corso."
+    },
+    {
+      "kind": "heading",
+      "text": "Altre novità"
+    },
+    {
+      "kind": "item",
+      "text": "Più giochi trovati da soli: GTA VI con la mod Meritline, Prototype con ProtoAchievements, ricompilazioni Xbox 360 basate su XEXRecomp, giochi LanternEngine e altri. PocketPSN completa gli elenchi di trofei PlayStation quando Exophase non ne ha."
+    },
+    {
+      "kind": "item",
+      "text": "Editor dei preset: direzione e distanza dell'ombra del testo, opacità dello sfondo e un gradiente sopra l'immagine, più preferiti e schede nella galleria dei preset."
+    },
+    {
+      "kind": "item",
+      "text": "Libreria: aggiungere più giochi a una collezione in una volta, statistiche per piattaforma, angoli squadrati come opzione e un'opzione per tenere la finestra in memoria."
+    },
+    {
+      "kind": "item",
+      "text": "Correzioni: il port PC di inFAMOUS 2 (#280) e i port di Uncharted con una cartella per gioco (#266) tornano a comparire, i giochi RUNE registrano ogni obiettivo, gli sblocchi di RetroAchievements appaiono in diretta e l'exe impostato per loro resta impostato, i giochi Ubisoft crackati da CODEX o EMPRESS vengono riconosciuti, disattivare Unisci duplicati non nasconde più gli sblocchi, e un clic su una notifica non porta più la finestra davanti a un gioco in esecuzione."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta il changelog completo per l'elenco completo."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

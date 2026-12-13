@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "Biblioteket öppnas direkt och uppdateras i bakgrunden, överlägget i spelet kan ändras i storlek och styras med handkontroll, profiler säkerhetskopierar sig själva enligt schema, och ett spel som visar egna prestationspopuppar kan få AW Nexts avstängda."
+    },
+    {
+      "kind": "heading",
+      "text": "Höjdpunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteket visas direkt, även när det behöver en ny genomsökning (#269). Bakgrundsuppdateringar körs tillsammans i en omgång, spel utan prestationer gör inte längre varje genomsökning långsam, och det går mycket snabbare att öppna AW igen efter ett långt spelpass."
+    },
+    {
+      "kind": "item",
+      "text": "Aviseringar av för ett spel. Högerklicka på ett spel > Spelets inställningar > Visa aviseringar, eller använd reglaget överst på fliken Aviseringar. Spelet spåras fortfarande."
+    },
+    {
+      "kind": "item",
+      "text": "Ett bättre överlägg i spelet. Ändra storlek från kanterna och ge det en egen zoom, välj prestationer och agera på dem, rör dig i det med riktningsknapparna medan LB+RB hålls nedtryckt och ändra dess två genvägar i Inställningar > Allmänt."
+    },
+    {
+      "kind": "item",
+      "text": "Automatiska profilbackuper i Inställningar > Profilbackup: dagligen, varje vecka eller med några timmars mellanrum, till en mapp du väljer."
+    },
+    {
+      "kind": "item",
+      "text": "Längden på senaste sessionen på ett spels sida, och datumet Senast spelad kan redigeras från högerklicksmenyn."
+    },
+    {
+      "kind": "item",
+      "text": "Klipp från NVIDIAs eller AMD:s instant replay (Windows), ett klipp med flera prestationer får namn efter dem alla och en volym för varje typ av avisering."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck-tillägg: en Quick Access-panel med det aktuella spelets prestationer."
+    },
+    {
+      "kind": "heading",
+      "text": "Även nytt"
+    },
+    {
+      "kind": "item",
+      "text": "Fler spel hittas av sig själva: GTA VI med Meritline-modden, Prototype med ProtoAchievements, Xbox 360-omkompileringar byggda på XEXRecomp, LanternEngine-spel och mer. PocketPSN fyller i PlayStations trofélistor när Exophase inte har några."
+    },
+    {
+      "kind": "item",
+      "text": "Förinställningsredigerare: riktning och avstånd för textskugga, bakgrundens opacitet och en toning över bilden, plus favoriter och flikar i förinställningsgalleriet."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliotek: lägg till flera spel i en samling på en gång, statistik per plattform, fyrkantiga hörn som alternativ och ett alternativ för att behålla fönstret i minnet."
+    },
+    {
+      "kind": "item",
+      "text": "Rättelser: PC-versionen av inFAMOUS 2 (#280) och Uncharted-portar med en mapp per spel (#266) syns igen, RUNE-spel registrerar varje prestation, upplåsningar från RetroAchievements visas live och den exe du ställer in för dem ligger kvar, Ubisoft-spel crackade av CODEX eller EMPRESS känns igen, att stänga av Slå ihop dubbletter döljer inte längre upplåsningar, och ett klick på en avisering drar inte längre fönstret över ett spel som körs."
+    },
+    {
+      "kind": "text",
+      "text": "Se hela ändringsloggen för den fullständiga listan."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",

@@ -14,7 +14,7 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
-## Unreleased
+## 3.13.1 - 2026-12-13
 
 ### Added
 
@@ -189,8 +189,9 @@ renamed in 3.9.0 and the history is kept under one file.
 ### Fixed
 
 - **The executable set for a RetroAchievements game stays set after a refresh.** When the PC port
-  you picked also had its own tile (a RecompLauncher port, for example), the next scan cleared the
-  path, so the game showed as not installed again. This covers PlayStation and Xbox profile games too.
+  you picked had its own tile (a RecompLauncher port, or a folder AW found on its own), the next scan
+  cleared the path and the game showed as not installed again. PlayStation and Xbox profile games
+  keep theirs too.
 - **Turning off Merge Duplicates no longer hides unlocks.** A game saved in several places showed
   only the first save's achievements when the setting was off. Every save of a game is now always
   read; the setting only decides whether the same game from two stores shares one tile.
@@ -283,8 +284,6 @@ renamed in 3.9.0 and the history is kept under one file.
 - **RetroAchievements relocks reach zero.** Relocking a game's last unlock on the site now clears it
   in AW Next too, and a cached game file that was emptied, deleted or damaged is fetched again on
   its own instead of stalling until its data is cleared.
-- **The exe set on a RetroAchievements game stays set** when a folder tile for the same game sits
-  in the library: the folder tile folds into the game instead of taking the exe back after a refresh.
 - **Recompiled ports of Switch games, and of any console, show as recompiled ports.** A port
   RecompLauncher tracks, such as Xenoblade Chronicles X, now names its console even when its
   achievement list does not, from the game files its setup asks for. Every recompiled port also

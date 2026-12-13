@@ -1,4 +1,66 @@
 {
+  "3.13.1": [
+    {
+      "kind": "text",
+      "text": "A biblioteca abre de imediato e atualiza-se por trás, o overlay no jogo pode ser redimensionado e controlado com um comando, os perfis fazem cópia de segurança sozinhos segundo um horário, e num jogo que mostra os seus próprios pop-ups de conquistas podem desativar-se os do AW Next."
+    },
+    {
+      "kind": "heading",
+      "text": "Destaques"
+    },
+    {
+      "kind": "item",
+      "text": "A biblioteca aparece de imediato, mesmo quando precisa de uma nova análise (#269). As atualizações em segundo plano correm juntas numa só passagem, os jogos sem conquistas já não tornam cada análise lenta, e reabrir o AW depois de um jogo longo é muito mais rápido."
+    },
+    {
+      "kind": "item",
+      "text": "Notificações desativadas para um só jogo. Clica com o botão direito num jogo > Definições do jogo > Mostrar notificações, ou usa o interruptor no topo do separador Notificação. O jogo continua a ser acompanhado."
+    },
+    {
+      "kind": "item",
+      "text": "Um melhor overlay no jogo. Redimensiona-o pelas margens e dá-lhe o seu próprio zoom, escolhe conquistas e age sobre elas, move-te nele com o direcional enquanto LB+RB estiver premido e altera os dois atalhos em Definições > Geral."
+    },
+    {
+      "kind": "item",
+      "text": "Cópias de segurança automáticas do perfil em Definições > Cópia de segurança do perfil: diárias, semanais ou de poucas em poucas horas, para uma pasta à tua escolha."
+    },
+    {
+      "kind": "item",
+      "text": "Duração da última sessão na página de um jogo, e a data de Última sessão pode ser editada no menu do botão direito."
+    },
+    {
+      "kind": "item",
+      "text": "Clipes do replay instantâneo da NVIDIA ou da AMD (Windows), um clipe com várias conquistas com o nome de todas elas, e um volume para cada tipo de notificação."
+    },
+    {
+      "kind": "item",
+      "text": "Plugin para Steam Deck: um painel Quick Access com as conquistas do jogo atual."
+    },
+    {
+      "kind": "heading",
+      "text": "Também novo"
+    },
+    {
+      "kind": "item",
+      "text": "Mais jogos encontrados sozinhos: GTA VI com o mod Meritline, Prototype com ProtoAchievements, recompilações de Xbox 360 baseadas em XEXRecomp, jogos LanternEngine e mais. O PocketPSN completa as listas de troféus da PlayStation quando a Exophase não tem nenhuma."
+    },
+    {
+      "kind": "item",
+      "text": "Editor de predefinições: direção e distância da sombra do texto, opacidade do fundo e um gradiente sobre a imagem, além de favoritos e separadores na galeria de predefinições."
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteca: adicionar vários jogos a uma coleção de uma vez, estatísticas por plataforma, cantos quadrados como opção e uma opção para manter a janela em memória."
+    },
+    {
+      "kind": "item",
+      "text": "Correções: a versão para PC de inFAMOUS 2 (#280) e as versões de Uncharted com uma pasta por jogo (#266) voltam a aparecer, os jogos RUNE registam todas as conquistas, os desbloqueios do RetroAchievements aparecem em direto e o exe definido para eles mantém-se, os jogos Ubisoft crackados por CODEX ou EMPRESS são reconhecidos, desativar Unir duplicados já não esconde desbloqueios, e um clique numa notificação já não puxa a janela para cima de um jogo em execução."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta o changelog completo para a lista completa."
+    }
+  ],
   "3.13.0": [
     {
       "kind": "text",
