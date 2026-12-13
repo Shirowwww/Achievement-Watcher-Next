@@ -26,7 +26,7 @@ test('a key of another layout is registered by the physical key Windows maps it 
   assert.equal(toAccelerator('Alt + Ñ', { vkForChar }), 'Alt+`');
   assert.equal(toAccelerator('Alt + Ç', { vkForChar }), 'Alt+/');
   assert.throws(() => toAccelerator('Ctrl + <', { vkForChar }), /Unsupported hotkey key/);
-  assert.throws(() => toAccelerator('Ctrl + º'), /Unsupported hotkey key/);
+  assert.throws(() => toAccelerator('Ctrl + º', { platform: 'win32' }), /Unsupported hotkey key/);
 });
 
 test('an upper-case letter with no key of its own falls back to its lower case', () => {

@@ -56,6 +56,17 @@ AW Next 用 Windows 通知（toast）、游戏上方的弹窗（叠加层）或�
 - 不用的话就关掉。
 - 同一地址还提供 [OBS 浏览器源](#show-unlocks-on-stream-obs)。
 
+### Linux 上的通知方式 {#delivery-on-linux}
+
+在 Linux 上，**Linux 上的通知方式** 决定每类通知如何送达：解锁、稀有解锁、100% 完成、各模拟器、进度和游戏时间。
+
+| 选项 | 效果 |
+|---|---|
+| **自动**（默认） | 跟随上面的模式；安装了 Decky 插件时，在游戏模式中使用 Steam 通知。 |
+| **动画弹窗** | AW Next 自己的弹窗。 |
+| **Steam 通知（Decky）** | 通过 [Decky 插件](#the-decky-plugin) 显示的 Steam 自带通知。 |
+| **系统通知** | 桌面的通知。 |
+
 ## Windows 高优先级通知 {#priority-windows-notifications}
 
 全屏游戏和 Windows 的自动规则可能会开启 **勿扰模式**，隐藏普通通知。**高优先级通知** 让解锁通知通过。
@@ -84,12 +95,12 @@ Steam 会为它启动的游戏显示自己的弹窗，因此 AW Next 默认对�
 - **稀有成就声音**、**100%完成声音** 和 **进度声音**（高级模式）给这些弹窗单独的声音，选 **无** 则静音。
 - 在游戏自己的面板中为它选的声音仍然优先，但设为静音的游戏保持静音。
 - 分享来的预设可以自带声音，会替换这里选的声音。参见[分享预设](presets.md#share-a-preset)。
-- 弹窗音量范围为 0% 到 200%。Windows 通知按系统音量播放。
+- 弹窗音量范围为 0% 到 200%。**稀有音量**、**白金音量** 和 **进度音量**（高级模式）为这些弹窗单独设置音量；保持默认时跟随主音量。Windows 通知按系统音量播放。
 - 显示时长跟随预设，或使用你设定的固定时间。游戏时长通知没有声音。
 
 ### 模拟器与 recomp {#emulators-and-recomp}
 
-**模拟器与 recomp** 为每台主机设置自己的预设和声音：
+**模拟器与 recomp** 为每台主机设置自己的预设、声音和音量：
 
 - **Xbox 360: Xenia, recomp, profiles**
 - **PlayStation 3: RPCS3, recomp**
@@ -232,7 +243,18 @@ Steam 不会为非 Steam 快捷方式显示成就。两个附加组件可以弥�
 - `unlockedAt` 以 Unix 秒为单位。`rarity` 和 `progress`（`{ "current": 6, "max": 50 }`）只在已知时出现。保存在这台电脑上的图标以 `http://127.0.0.1:8082/bridge/icon/...` 地址的形式提供。
 - 当推送中的解锁在 `appID` 中带有游戏的 `id` 时，再查询一次即可刷新。
 - 只有 Steam 自己的页面（`https://steamloopback.host`）和本地程序可以连接；网站会被拒绝。设置了 websocket 密码时必须提供密码。
-- 不要以 `?client=decky` 连接：这会告诉 AW Next 由 Steam 显示通知，AW Next 就会关闭自己的弹窗。
+- 不要以 `?client=decky` 连接：这个名字留给 0.1.0 及更早的 Decky 插件，它告诉 AW Next 通知由 Steam 显示。
+
+## Decky 插件 {#the-decky-plugin}
+
+在 Linux 上，Decky 插件会在游戏模式中把 AW Next 的通知显示为 Steam 通知，并以 AW Next 的语言添加一个列出你成就的快速访问面板。它通过本地桥接与 AW Next 通信，从不经过网络。
+
+- AW Next 在你的运行时文件夹（`$XDG_RUNTIME_DIR`）中的套接字旁写入 `aw-next-decky/bridge.json`。两者只有你的用户可读，文件中保存着 AW Next 每次运行时新建的令牌。
+- 插件会回报每条通知的状态：已交给 Steam、已显示、已点击或失败。
+- 如果 2.5 秒内通知没有交给 Steam，或插件报告失败，AW Next 会改为显示自己的弹窗。同一条通知绝不会出现两次。
+- 读取本地广播的 0.1.0 及更早版本插件暂时仍可使用。请更新插件。
+
+插件的 [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md) 说明了如何构建和安装。
 
 ## 截图纪念 {#screenshot-souvenirs}
 
@@ -241,6 +263,7 @@ Steam 不会为非 Steam 快捷方式显示成就。两个附加组件可以弥�
 - 文件为 `<folder>\<game>\<achievement> - <date>.png`。
 - 文件夹默认为 `Pictures\Achievement Watcher Next`，也可以另选；**打开文件夹** 会打开它。
 - 多显示器时截取游戏所在的显示器。
+- 截图会在弹窗文字绘制完成并停止移动后拍摄。15 秒内什么都没画出的弹窗不会截图，但它的剪辑仍会保存。
 
 **HDR 截图**（高级模式，Windows）设为 **自动**：当游戏所在屏幕开启了 Windows HDR 时，会转换颜色，避免图片发白。转换失败时会改拍普通截图，所以不会丢失任何内容。
 
@@ -272,6 +295,9 @@ Steam 不会为非 Steam 快捷方式显示成就。两个附加组件可以弥�
 | 声音 | 仅游戏，或整台电脑 | 仅游戏 |
 | 录制范围 | 游戏窗口，或整个屏幕 | 游戏窗口 |
 | 相近的解锁 | 全部合成一个剪辑，或每个成就一个 | 一个剪辑 |
+| 录制方式（Windows） | AW Next、NVIDIA Instant Replay 或 AMD Instant Replay | AW Next |
+| 删除驱动的重放文件 | 已启用 或 已禁用 | 已禁用 |
+| 衔接相近的保存 | 已启用 或 已禁用 | 已禁用 |
 
 ### 须知 {#good-to-know}
 
@@ -281,6 +307,7 @@ Steam 不会为非 Steam 快捷方式显示成就。两个附加组件可以弥�
 - **仅游戏** 不录语音聊天和音乐。做不到时会录整台电脑的声音。
 - 开启 Windows HDR 时，剪辑会得到与截图相同的颜色校正。
 - 录制程序无响应时，AW Next 会重启它，同一游戏失败五次后放弃。
+- 选择 **NVIDIA 或 AMD Instant Replay** 时，由显卡驱动负责录制。每次解锁后它会保存重放，AW Next 不重新编码，直接从该文件中剪出解锁片段；对于 AMD，AW Next 会按下你设置的保存 Instant Replay 快捷键。请先在 NVIDIA App 或 AMD Software 中开启 Instant Replay 和桌面捕获。**删除驱动的重放文件** 只删除为该剪辑保存的文件，并且只在它未被改动时删除。**衔接相近的保存** 会把每段重放保留最多 145 秒（最多 32 个文件或 16 GB），让靠近上一次解锁的解锁可以跨两次保存剪出。
 
 ## 再次查看纪念 {#seeing-a-souvenir-again}
 

@@ -173,6 +173,8 @@ El botón redondo junto al porcentaje de compleción, en la cabecera del perfil,
 - **Trofeos** cuenta un platino por cada juego terminado y clasifica tus demás logros por rareza (consulta el [modo trofeos](notifications.md#trophy-mode)).
 - **Juegos platino** lista lo que terminaste y cuándo.
 - **Logros más raros** lista los más difíciles que tienes.
+- **Trofeos de PlayStation obtenidos** cuenta los trofeos de platino, oro, plata y bronce de tus juegos de PlayStation y de los juegos vinculados a una lista de PlayStation.
+- La lista **Plataforma** de arriba, visible cuando la biblioteca tiene más de una, limita todas las cifras a una plataforma.
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="El número de trofeos por categoría, los juegos platino y los logros más raros" loading="lazy" decoding="async"></picture><br>

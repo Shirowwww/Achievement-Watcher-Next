@@ -38,6 +38,7 @@ get their achievements from the publisher's servers. Their panel says so.
 | **Game identity** | Which game was it matched to? (Advanced mode) | **Correct the game ID file** or **Set AppID manually** |
 | **Achievement data** | Is the achievement list there, complete and up to date? | **Rewrite the achievement data** |
 | **Emulator setup** | Does a game that needs a Steam emulator have one, and which one? For a Ubisoft game, is the Uplay loader working? | **Install the emulator file**, **Switch to the supported emulator**, **Fill in the achievement list**, **Complete the emulator settings** or **Repair Ubisoft achievement support** |
+| **Emulator files** | Shown only when something is wrong with a Steam emulator setup. Is the program you chose inside the folder AW Next checks? Is the `steam_api.dll` or `steam_api64.dll` the game loads there, not empty, and of the game's bitness (32 or 64)? Is the account name AW Next wrote still in the emulator settings? | **Locate the game**, **Install the emulator file** or **Complete the emulator settings** |
 | **Progress** | Has any unlock or save been found yet? | Play the game and unlock something |
 | **Progress counters** | For games that count toward an achievement (CODEX/RUNE style), are the counters known? | **Fetch progress counters** |
 | **Game launch detection** | Does AW Next notice when the game starts? | **Watch this game** |
@@ -82,6 +83,10 @@ halfway puts every file back.
 | *The emulator file that reads it is missing* | **Install the emulator file**. |
 | *The achievement list doesn't match what the game will look for* | **Rewrite the achievement data**. This usually follows a repack update. |
 | *ColdClient serves this game, but…* | `ColdClientLoader.ini` points at a missing file or another game. Fix that file; AW Next only reads it. Then **Play through the ColdClient loader** makes Play start the loader. |
+| *The chosen game program is not inside the folder AW Next checks* | You probably picked the wrong folder. **Locate the game** again from the folder that holds the game program. |
+| *steam_api64.dll is empty, damaged, or the wrong bitness* | An antivirus or a bad download may have damaged the file. **Install the emulator file** replaces it and keeps the old one as `.bak`. |
+| *This game loads steam_api64.dll but only the 32-bit one (or none) is in its folder* | The emulator file is of the wrong bitness or in the wrong folder. AW Next offers no button here: copy the right file beside the game program, or use **Switch to the supported emulator** if offered. |
+| *The account name AW Next sets up is missing* | **Complete the emulator settings** writes it again. Shown only for a setup AW Next wrote itself. |
 | *The Epic emulator still has the sample AppId* | Put the game's Epic id in `NemirtingasEpicEmu.json`. |
 | *No achievement progress has been found yet* | Normal before you play. Launch the game and unlock something. |
 | *AW Next isn't watching this game while it runs* | **Watch this game**. |

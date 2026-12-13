@@ -173,6 +173,8 @@ Okrągły przycisk obok wskaźnika ukończenia w nagłówku profilu otwiera **St
 - **Trofea** liczy platynę za każdą ukończoną grę i ocenia twoje pozostałe osiągnięcia według rzadkości (zobacz [tryb trofeów](notifications.md#trophy-mode)).
 - **Gry z platyną** pokazuje, co ukończyłeś i kiedy.
 - **Najrzadsze osiągnięcia** pokazuje najtrudniejsze, jakie masz.
+- **Zdobyte trofea PlayStation** liczy trofea platynowe, złote, srebrne i brązowe twoich gier PlayStation oraz gier powiązanych z listą PlayStation.
+- Lista **Platforma** u góry, widoczna gdy biblioteka ma więcej niż jedną, zawęża wszystkie liczby do jednej platformy.
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Liczba trofeów według stopnia, gry z platyną i najrzadsze osiągnięcia" loading="lazy" decoding="async"></picture><br>

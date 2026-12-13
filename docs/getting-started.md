@@ -198,6 +198,10 @@ beside it folds the profile header into one line.
   [trophy mode](notifications.md#trophy-mode)).
 - **Platinum games** lists what you finished and when.
 - **Rarest achievements** lists the hardest ones you hold.
+- **PlayStation trophies earned** counts the platinum, gold, silver and bronze trophies of your
+  PlayStation games and of the games linked to a PlayStation list.
+- The **Platform** list at the top, shown when the library has more than one, limits every figure to
+  one platform.
 
 <div align="center">
 <picture><source srcset="assets/shot/stats-trophies-800.webp 800w, assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="screenshot/stats-trophies.png" width="800" height="513" alt="The trophy counts by grade, the platinum games and the rarest achievements" loading="lazy" decoding="async"></picture><br>

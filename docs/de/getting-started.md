@@ -173,6 +173,8 @@ Die runde Schaltfläche neben der Abschlussquote im Profilkopf öffnet die **Bib
 - **Trophäen** zählt ein Platin für jedes abgeschlossene Spiel und stuft deine übrigen Erfolge nach Seltenheit ein (siehe [Trophäenmodus](notifications.md#trophy-mode)).
 - **Platin-Spiele** listet, was du abgeschlossen hast und wann.
 - **Seltenste Erfolge** listet die schwersten, die du besitzt.
+- **Erhaltene PlayStation-Trophäen** zählt die Platin-, Gold-, Silber- und Bronzetrophäen deiner PlayStation-Spiele und der Spiele, die mit einer PlayStation-Liste verknüpft sind.
+- Die Liste **Plattform** oben, sichtbar wenn die Bibliothek mehr als eine hat, beschränkt alle Zahlen auf eine Plattform.
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Die Trophäenzahlen nach Stufe, die Platin-Spiele und die seltensten Erfolge" loading="lazy" decoding="async"></picture><br>

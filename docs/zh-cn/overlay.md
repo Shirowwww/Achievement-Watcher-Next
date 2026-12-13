@@ -66,7 +66,10 @@ description: "用 Ctrl+Shift+K 打开的游戏内成就列表：搜索、筛选�
 
 - `Ctrl+Alt+Shift+方向键` - 移动叠加层。
 - `Ctrl+Alt+Shift+1` … `5` - 放到固定位置。
-- `Ctrl+Alt+Shift+C` - 让点击穿透到游戏。
+- `Ctrl+Alt+Shift+C` - 让点击穿透到游戏；再按一次收回。
+- `Ctrl+Alt+Shift+F` - 把键盘交给叠加层，用于搜索或菜单；再按一次把键盘还给游戏。
+
+后两个可在 **设置 > 常规** 的 **叠加层鼠标快捷键** 和 **叠加层键盘快捷键** 中更改。
 
 ## 说明 {#notes}
 

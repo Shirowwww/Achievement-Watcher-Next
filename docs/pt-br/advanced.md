@@ -53,6 +53,8 @@ novo. Logins nunca são salvos: entre de novo em **Configurações > Contas** de
 perfil…** confere o arquivo inteiro e o aplica na próxima inicialização. Se a restauração falhar, tudo
 volta como estava.
 
+**Backups automáticos** grava o mesmo arquivo seguindo uma agenda: todo dia, toda semana ou a cada poucas horas, no horário que você escolher, numa pasta escolhida por você. **Backups mantidos** (7 por padrão) apaga os arquivos automáticos mais antigos, nunca um que você mesmo exportou. **Esperar enquanto um jogo está aberto** segura o backup até o jogo fechar, e **Fazer backup agora** faz um na hora. A linha abaixo diz quando foi o último e quando será o próximo.
+
 ## Redefinir as conquistas de um jogo {#reset-a-games-achievements}
 
 **Redefinir as conquistas…**, na página do jogo ou no menu do clique direito, bloqueia de novo todas
@@ -136,7 +138,7 @@ do jogo** no Estado do jogo faz o mesmo pelo painel.
 
 Uma conquista que nenhuma fonte vê (conseguida antes de instalar o AW Next, ou nunca salva por um
 emulador) pode ser marcada com **Marcar como desbloqueado manualmente** no menu do clique direito.
-**Cancelar desbloqueio manual** desfaz. Uma redefinição também a apaga.
+**Cancelar desbloqueio manual** desfaz. Uma redefinição também a apaga. **Marcar como desbloqueada em…** pede a data e a hora antes, e **Alterar data de desbloqueio…** corrige depois.
 
 ## Etapas em uma conquista {#steps-under-an-achievement}
 

@@ -43,6 +43,7 @@ The Crew Motorfest reciben sus logros de los servidores del editor. Su panel lo 
 | **Identidad del juego** | ¿Con qué juego se emparejó? (modo Avanzado) | **Corregir el archivo de identificación del juego** o **Definir el AppID manualmente** |
 | **Datos de logros** | ¿Está la lista de logros, completa y al día? | **Reescribir los datos de logros** |
 | **Configuración del emulador** | ¿Un juego que necesita un emulador de Steam tiene uno, y cuál? En un juego de Ubisoft, ¿funciona el loader Uplay? | **Instalar el archivo del emulador**, **Cambiar al emulador compatible**, **Rellenar la lista de logros**, **Completar los ajustes del emulador** o **Reparar los logros de Ubisoft** |
+| **Archivos del emulador** | Solo aparece cuando algo falla en una configuración de emulador de Steam. ¿Está el programa elegido dentro de la carpeta que AW Next comprueba? ¿El `steam_api.dll` o `steam_api64.dll` que carga el juego está ahí, no vacío y de la arquitectura del juego (32 o 64 bits)? ¿Sigue en los ajustes del emulador el nombre de cuenta que escribió AW Next? | **Localizar el juego**, **Instalar el archivo del emulador** o **Completar los ajustes del emulador** |
 | **Progreso** | ¿Se ha encontrado ya algún desbloqueo o partida? | Jugar y desbloquear algo |
 | **Contadores de progreso** | En juegos que cuentan hacia un logro (estilo CODEX/RUNE), ¿se conocen los contadores? | **Obtener contadores de progreso** |
 | **Detección del inicio** | ¿Nota AW Next cuando el juego arranca? | **Vigilar este juego** |
@@ -87,6 +88,10 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 | *Falta el archivo de emulador que la lee* | **Instalar el archivo del emulador**. |
 | *La lista de logros no coincide con lo que buscará el juego* | **Reescribir los datos de logros**. Suele pasar tras actualizar un repack. |
 | *ColdClient sirve este juego, pero…* | `ColdClientLoader.ini` apunta a un archivo que falta o a otro juego. Corrige ese archivo; AW Next solo lo lee. Después, **Iniciar mediante el loader ColdClient** hace que Jugar arranque el loader. |
+| *El programa del juego elegido no está dentro de la carpeta que AW Next comprueba* | Probablemente elegiste la carpeta equivocada. Vuelve a usar **Localizar el juego** desde la carpeta que contiene el programa del juego. |
+| *steam_api64.dll está vacío, dañado o es de la arquitectura equivocada* | Un antivirus o una mala descarga pueden haber dañado el archivo. **Instalar el archivo del emulador** lo sustituye y guarda el anterior como `.bak`. |
+| *Este juego carga steam_api64.dll, pero en su carpeta solo hay el de 32 bits (o ninguno)* | El archivo del emulador es de la arquitectura equivocada o está en otra carpeta. AW Next no ofrece ningún botón aquí: copia el archivo correcto junto al programa del juego, o usa **Cambiar al emulador compatible** si se ofrece. |
+| *Falta el nombre de cuenta que AW Next configura* | **Completar los ajustes del emulador** lo vuelve a escribir. Solo aparece en una configuración que AW Next escribió él mismo. |
 | *El emulador de Epic aún tiene el AppId de ejemplo* | Pon el id de Epic del juego en `NemirtingasEpicEmu.json`. |
 | *Aún no se ha encontrado progreso* | Normal antes de jugar. Abre el juego y desbloquea algo. |
 | *AW Next no vigila este juego mientras se ejecuta* | **Vigilar este juego**. |

@@ -82,7 +82,10 @@ opciones también funcionan con el teclado.
 
 - `Ctrl+Alt+Mayús+Flechas` - mover el overlay.
 - `Ctrl+Alt+Mayús+1` … `5` - llevarlo a una posición fija.
-- `Ctrl+Alt+Mayús+C` - dejar pasar los clics al juego.
+- `Ctrl+Alt+Mayús+C` - dejar pasar los clics al juego; púlsalo otra vez para recuperarlos.
+- `Ctrl+Alt+Mayús+F` - darle el teclado para buscar o usar sus menús; púlsalo otra vez para devolver el teclado al juego.
+
+**Atajo de ratón del overlay** y **Atajo de teclado del overlay** en **Ajustes > General** cambian los dos últimos.
 
 ## Notas {#notes}
 

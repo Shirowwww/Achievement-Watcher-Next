@@ -49,6 +49,8 @@ AppImage 会在询问你之后，从与 Windows 版相同的发布版本自动�
 flatpak permission-remove screenshot screenshot
 ```
 
+使用 gpu-screen-recorder 时，第一次录制剪辑会询问要共享哪个屏幕。这个选择会被记住，之后的剪辑不再询问；在不提供截图权限的桌面上，截图也会使用它。
+
 ## 叠加层快捷键 {#overlay-shortcut}
 
 当 Wine 或 Proton 游戏处于焦点时，`Ctrl+Shift+K` 会打开叠加层。在 Wayland 下，AW Next 看不到在 **原生 Wayland 窗口** 中按下的键 (Wayland 模式的 Linux 游戏，或 Proton 的 Wayland 驱动)。对于这些游戏，请在桌面的键盘设置中创建一个运行此命令的快捷键，把 `you` 换成你的用户名 (请写完整路径，GNOME 不识别 `~`)：

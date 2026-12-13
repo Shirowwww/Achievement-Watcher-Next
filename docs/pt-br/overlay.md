@@ -81,7 +81,10 @@ opções também funcionam pelo teclado.
 
 - `Ctrl+Alt+Shift+Setas` - mover o overlay.
 - `Ctrl+Alt+Shift+1` … `5` - colocá-lo em uma posição fixa.
-- `Ctrl+Alt+Shift+C` - deixar os cliques passarem para o jogo.
+- `Ctrl+Alt+Shift+C` - deixar os cliques passarem para o jogo; aperte de novo para trazê-los de volta.
+- `Ctrl+Alt+Shift+F` - dar o teclado a ele para buscar ou usar os menus; aperte de novo para devolver o teclado ao jogo.
+
+**Atalho de mouse do overlay** e **Atalho de teclado do overlay** em **Configurações > Geral** mudam os dois últimos.
 
 ## Observações {#notes}
 

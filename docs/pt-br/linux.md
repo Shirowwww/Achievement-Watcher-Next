@@ -49,6 +49,8 @@ No Wayland, na primeira captura o desktop pergunta se os apps podem fazer captur
 flatpak permission-remove screenshot screenshot
 ```
 
+Com o gpu-screen-recorder, o primeiro clipe pergunta qual tela compartilhar. A escolha é lembrada, então os clipes seguintes não perguntam de novo, e as capturas também a usam numa área de trabalho que não oferece permissão de captura de tela.
+
 ## Atalho do overlay {#overlay-shortcut}
 
 `Ctrl+Shift+K` abre o overlay quando um jogo do Wine ou do Proton está em foco. No Wayland, o AW Next não vê as teclas apertadas em uma **janela Wayland nativa** (um jogo de Linux em modo Wayland, ou o driver Wayland do Proton). Para esses jogos, crie nas configurações de teclado do seu desktop um atalho que rode este comando, trocando `you` pelo seu nome de usuário (escreva o caminho completo, o GNOME não entende `~`):

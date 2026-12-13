@@ -173,6 +173,8 @@ Linux の場合 (x64、ベータ):
 - **トロフィー** はクリアしたゲームごとにプラチナを数え、ほかの実績をレア度で分類します ([トロフィーモード](notifications.md#trophy-mode)を参照)。
 - **プラチナ達成ゲーム** はクリアしたゲームと日付を表示します。
 - **最もレアな実績** は持っている中で最も難しいものを表示します。
+- **獲得した PlayStation トロフィー** は、PlayStation のゲームと PlayStation のリストに結び付いたゲームのプラチナ、ゴールド、シルバー、ブロンズのトロフィーを数えます。
+- 上の **プラットフォーム** の一覧 (ライブラリに複数あるときに表示) で、すべての数値を一つのプラットフォームに絞れます。
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="グレード別のトロフィー数、プラチナ達成ゲーム、最もレアな実績" loading="lazy" decoding="async"></picture><br>

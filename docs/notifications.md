@@ -59,6 +59,18 @@ PC, such as stream overlays.
 - Turn it off if you do not use it.
 - The same address serves the [OBS browser source](#show-unlocks-on-stream-obs).
 
+### Delivery on Linux
+
+On Linux, **Delivery on Linux** sets how each kind of notification arrives: unlocks, rare unlocks,
+100% completion, each emulator, progress and playtime.
+
+| Choice | What you get |
+|---|---|
+| **Automatic** (default) | Follows the mode above, and uses the Steam toast in Game Mode when the Decky plugin is installed. |
+| **Animated popup** | AW Next's own popup. |
+| **Steam toast (Decky)** | Steam's own notification, through the [Decky plugin](#the-decky-plugin). |
+| **System notification** | The desktop's notification. |
+
 ## Priority Windows notifications
 
 Full-screen games and Windows' automatic rules can turn on **Do Not Disturb**, which hides ordinary
@@ -98,12 +110,14 @@ popup is.
   silent.
 - A shared preset can carry its own sound, which replaces the one chosen here. See
   [Share a preset](presets.md#share-a-preset).
-- Volume goes from 0% to 200% for the popup. Windows notifications play at the system volume.
+- Volume goes from 0% to 200% for the popup. **Rare volume**, **Platinum volume** and **Progress
+  volume** (Advanced mode) set those popups apart; left on their default, they follow the main volume.
+  Windows notifications play at the system volume.
 - Duration follows the preset or a fixed time you set. Playtime notifications are silent.
 
 ### Emulators and recomp
 
-**Emulators and recomp** gives each console its own preset and sound:
+**Emulators and recomp** gives each console its own preset, sound and volume:
 
 - **Xbox 360: Xenia, recomp, profiles**
 - **PlayStation 3: RPCS3, recomp**
@@ -275,8 +289,25 @@ answers "not found" when a step fits several games. The reply:
 - When an unlock on the feed carries the game's `id` in `appID`, ask again to refresh.
 - Only Steam's own pages (`https://steamloopback.host`) and native programs may connect; websites are
   refused. A websocket password, when set, is required.
-- Do not connect as `?client=decky`: that tells AW Next that Steam shows the notifications, and AW
-  Next then keeps its own popup off.
+- Do not connect as `?client=decky`: that name is kept for Decky plugins up to 0.1.0, and tells AW
+  Next that Steam shows the notifications.
+
+## The Decky plugin
+
+On Linux, the Decky plugin shows AW Next's notifications as Steam notifications in Game Mode, and
+adds a Quick Access panel with your achievements, in AW Next's language. It talks to AW Next through
+a local bridge, never the network.
+
+- AW Next writes `aw-next-decky/bridge.json` beside a socket in your runtime folder
+  (`$XDG_RUNTIME_DIR`). Both are readable by your user only, and the file holds a token made for each
+  run of AW Next.
+- The plugin reports each notification back: handed to Steam, shown, clicked or failed.
+- If Steam was not handed the notification within 2.5 seconds, or the plugin says it failed, AW Next
+  shows its own popup instead. A notification is never shown twice.
+- Plugins up to 0.1.0, which read the local broadcast, still work for now. Update the plugin.
+
+The plugin's [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md)
+explains how to build and install it.
 
 ## Screenshot souvenirs
 
@@ -286,6 +317,8 @@ achievement pops, popup included.
 - The file is `<folder>\<game>\<achievement> - <date>.png`.
 - The folder is `Pictures\Achievement Watcher Next` unless you pick another; **Open folder** opens it.
 - With several monitors, it captures the one the game is on.
+- The picture is taken once the popup's text is drawn and has stopped moving. A popup that draws
+  nothing within 15 seconds gets no screenshot; its clip is still saved.
 
 **HDR screenshots** (Advanced mode, Windows) is set to **Automatic**: when Windows HDR is on for the
 game's screen, the colours are converted so the picture does not look washed out. If that fails, a
@@ -323,6 +356,9 @@ Most rows show in Advanced mode only. The size shown under them is the most one 
 | Sound | Game only, or the whole PC | Game only |
 | Recorded area | The game's window, or the whole screen | Game window |
 | Unlocks close together | One clip for all of them, or one per achievement | One clip |
+| Recorder (Windows) | AW Next, NVIDIA Instant Replay or AMD Instant Replay | AW Next |
+| Delete the driver's replay | Enabled or Disabled | Disabled |
+| Join nearby saves | Enabled or Disabled | Disabled |
 
 ### Good to know
 
@@ -339,6 +375,12 @@ Most rows show in Advanced mode only. The size shown under them is the most one 
 - **Game only** leaves out voice chat and music. When that is not possible, the whole PC is recorded.
 - With Windows HDR on, clips get the same colour correction as screenshots.
 - If the recorder stops answering, AW Next restarts it, and gives up on that game after five tries.
+- **NVIDIA or AMD Instant Replay** lets the graphics driver record instead. After each unlock it saves
+  its replay, and the unlock is cut out of that file without re-encoding; for AMD, AW Next presses your
+  Save Instant Replay shortcut. Turn on Instant Replay and desktop capture in the NVIDIA App or AMD
+  Software first. **Delete the driver's replay** then removes only the file saved for that clip, and
+  only if nothing changed it. **Join nearby saves** keeps each replay up to 145 seconds (32 files or
+  16 GB at most), so an unlock close to an earlier one is cut across both.
 
 ## Seeing a souvenir again
 

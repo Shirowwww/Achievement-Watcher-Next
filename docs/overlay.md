@@ -74,7 +74,11 @@ work with the keyboard too.
 
 - `Ctrl+Alt+Shift+Arrows` - move the overlay.
 - `Ctrl+Alt+Shift+1` … `5` - snap it to a set position.
-- `Ctrl+Alt+Shift+C` - let clicks go through it to the game.
+- `Ctrl+Alt+Shift+C` - let clicks go through it to the game; press it again to bring them back.
+- `Ctrl+Alt+Shift+F` - give it the keyboard to search or use its menus; press it again to hand the
+  keyboard back to the game.
+
+**Overlay mouse shortcut** and **Overlay keyboard shortcut** in **Settings > General** change the last two.
 
 ## Notes
 

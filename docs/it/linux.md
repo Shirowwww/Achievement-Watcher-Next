@@ -49,6 +49,8 @@ Su Wayland, al primo screenshot il desktop chiede se le app possono fare screens
 flatpak permission-remove screenshot screenshot
 ```
 
+Con gpu-screen-recorder, il primo clip chiede quale schermo condividere. La scelta viene ricordata, quindi i clip successivi non chiedono più, e anche gli screenshot la usano su un desktop che non offre il permesso per gli screenshot.
+
 ## Scorciatoia dell'overlay {#overlay-shortcut}
 
 `Ctrl+Shift+K` apre l'overlay quando un gioco Wine o Proton ha il focus. Su Wayland, AW Next non vede i tasti premuti in una **finestra Wayland nativa** (un gioco Linux in modalità Wayland, o il driver Wayland di Proton). Per quei giochi, crea nelle impostazioni della tastiera del tuo desktop una scorciatoia che esegue questo comando, sostituendo `you` con il tuo nome utente (scrivi il percorso completo, GNOME non capisce `~`):

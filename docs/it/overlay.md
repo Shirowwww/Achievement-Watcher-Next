@@ -82,7 +82,10 @@ funzionano anche da tastiera.
 
 - `Ctrl+Alt+Shift+Frecce` - spostare l'overlay.
 - `Ctrl+Alt+Shift+1` … `5` - portarlo in una posizione fissa.
-- `Ctrl+Alt+Shift+C` - far passare i clic fino al gioco.
+- `Ctrl+Alt+Shift+C` - far passare i clic fino al gioco; premilo di nuovo per riaverli.
+- `Ctrl+Alt+Shift+F` - dargli la tastiera per cercare o usare i suoi menu; premilo di nuovo per restituire la tastiera al gioco.
+
+**Scorciatoia mouse dell'overlay** e **Scorciatoia tastiera dell'overlay** in **Impostazioni > Generale** cambiano le ultime due.
 
 ## Note {#notes}
 

@@ -83,7 +83,10 @@ l'apparence d'origine. Les options marchent aussi au clavier.
 
 - `Ctrl+Alt+Maj+Flèches` - déplacer l'overlay.
 - `Ctrl+Alt+Maj+1` … `5` - le placer à une position prédéfinie.
-- `Ctrl+Alt+Maj+C` - laisser passer les clics jusqu'au jeu.
+- `Ctrl+Alt+Maj+C` - laisser passer les clics jusqu'au jeu ; appuyez de nouveau pour les reprendre.
+- `Ctrl+Alt+Maj+F` - lui donner le clavier pour chercher ou utiliser ses menus ; appuyez de nouveau pour rendre le clavier au jeu.
+
+**Raccourci souris de l'overlay** et **Raccourci clavier de l'overlay** dans **Paramètres > Général** changent les deux derniers.
 
 ## Remarques {#notes}
 

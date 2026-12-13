@@ -53,6 +53,8 @@ Neuinstallation oder einen neuen PC. Anmeldungen werden nie gespeichert: Melden 
 **Einstellungen > Konten** wieder an. **Profil wiederherstellen…** prüft die ganze Datei und wendet sie
 beim nächsten Start an. Schlägt die Wiederherstellung fehl, wird alles zurückgesetzt.
 
+**Automatische Sicherungen** schreibt dieselbe Datei nach Zeitplan: jeden Tag, jede Woche oder alle paar Stunden, zur gewählten Uhrzeit, in einen Ordner deiner Wahl. **Behaltene Sicherungen** (standardmäßig 7) löscht die ältesten automatischen Dateien, nie eine, die du selbst exportiert hast. **Warten, solange ein Spiel läuft** hält eine Sicherung zurück, bis das Spiel geschlossen ist, und **Jetzt sichern** erstellt sofort eine. Die Zeile darunter sagt, wann die letzte lief und wann die nächste fällig ist.
+
 ## Die Erfolge eines Spiels zurücksetzen {#reset-a-games-achievements}
 
 **Erfolge zurücksetzen…**, auf der Seite des Spiels oder in seinem Rechtsklickmenü, sperrt jeden Erfolg
@@ -138,7 +140,7 @@ korrigieren** in Game Health tut dasselbe aus dem Panel heraus.
 
 Einen Erfolg, den keine Quelle sieht (vor der Einrichtung von AW Next geholt oder von einem Emulator
 nie gespeichert), markieren Sie mit **Als manuell freigeschaltet markieren** im Rechtsklickmenü.
-**Manuelle Freischaltung aufheben** macht es rückgängig. Ein Zurücksetzen löscht es ebenfalls.
+**Manuelle Freischaltung aufheben** macht es rückgängig. Ein Zurücksetzen löscht es ebenfalls. **Als freigeschaltet markieren am…** fragt zuerst nach Datum und Uhrzeit, und **Freischaltdatum ändern…** korrigiert es später.
 
 ## Schritte unter einem Erfolg {#steps-under-an-achievement}
 

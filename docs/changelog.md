@@ -57,6 +57,60 @@ renamed in 3.9.0 and the history is kept under one file.
   then right-click one of them > Collections: ticking a collection adds the whole selection, and
   unticking it takes them all out.
 
+- **More game ports and launchers are found on their own.** LanternEngine games (trophies.log,
+  with saves restored by the game kept quiet), Games for Windows LIVE titles run through
+  xlive-steamworks, and the PS4, Xbox 360 and COGBox games of EVAC and COGBox launchers, each with
+  its own launch arguments. Meritline also follows a progress folder moved with VICTORY_ACH_DIR.
+- **PocketPSN as a backup for PlayStation trophy lists and rates.** When Exophase has no list or
+  fails, AW asks PocketPSN, and only uses its list when the console, the title and the trophies
+  match the game. The Use PocketPSN switch in Settings turns it off.
+- **Automatic profile backups (Settings > Profile backup).** Daily, weekly or every few hours, to a
+  folder you choose, keeping the number of archives you set. A backup waits while a game runs, and
+  Back up now still works at any time.
+- **Pick the date of a manual unlock.** Mark as manually unlocked and Change unlock date ask for a
+  date and time, for one achievement or a whole selection, in the main window and in the overlay.
+  A future date or a time that does not exist (the hour skipped at a clock change) is refused.
+- **Edit a game's Last played date** from its right-click menu. Total play time stays the same,
+  and the new date holds even while the game is running.
+- **Library stats per platform.** The stats dialog has a platform filter, a table you can sort by
+  games, perfect games, unlocks or completion, and the PlayStation trophies earned per grade. A
+  game's page shows its platinum, gold, silver and bronze counts too.
+- **Notification volume per kind.** Rare, platinum, progress and each emulator can have their own
+  volume; left empty, they follow the main volume as before.
+- **Favorites and tabs in the preset gallery**, shared by every preset menu.
+- **Collections show where you are.** The library shows "All games > collection" while a collection
+  is open, and a bar sums up a multi-selection with Collections, Hide and Clear.
+- **Resize the in-game overlay from its edges and corners**, and give it its own zoom.
+- **Act on achievements from the overlay.** Click, Ctrl+click or Shift+click to pick them, then
+  right-click to mark them as manually unlocked, change their date or clear a manual unlock.
+  DLC groups can be folded there too, and the fold matches the main window.
+- **Controller navigation in the overlay.** While LB+RB is held, the d-pad moves through filters,
+  groups, achievements and menus, A selects, X opens the menu and B goes back. Button hints show
+  Xbox or PlayStation glyphs to match the pad.
+- **Two overlay shortcuts you can change** in Settings > General: one for mouse use (click-through,
+  Ctrl+Alt+Shift+C by default) and one for keyboard use (Ctrl+Alt+Shift+F).
+- **Emulator file checks in Game Health.** A new row warns when the game's exe is outside the
+  checked folder, when steam_api is empty, damaged or the wrong bitness, when the DLL the exe needs
+  is missing beside it, or when the account name AW wrote is gone. Games without an emulator are
+  never flagged.
+- **Clips from the NVIDIA or AMD instant replay (Windows).** The new Recorder setting for clips can hand
+  the recording to NVIDIA Instant Replay or AMD ReLive: AW saves the replay and cuts the unlock
+  moment out of it without re-encoding. Deleting the driver's file afterwards and joining nearby
+  saves are separate switches, both off.
+- **Steam Achievement Notifier themes with a custom runtime.** A `.san` file that carries its own
+  stylesheet and laurels imports and draws with them, including the Xbox Series X theme.
+- **Extra achievement languages (Settings > General)**: Steam translations you add there are kept
+  even when a later download comes back in English only.
+- **Linux: choose how each kind of notification is delivered**: animated popup, Steam toast on the
+  Deck or system notification. Automatic keeps the current behaviour.
+- **Linux: system notifications open the game when clicked**, through notify-send.
+- **Linux: the screen sharing choice is remembered** for clips and screenshots, so the portal stops
+  asking each time.
+- **Linux: add a Wine or Proton prefix by hand** from the first-run guide.
+- **Steam Deck plugin: a Quick Access panel** with the current game's achievements (unlocked and
+  locked, search, filter, pins) and buttons to open AW or its overlay, in the app's language. Toasts
+  now show rarity, platinum, progress and play time, and a click opens the game in AW.
+
 ### Improved
 
 - **A video clip that holds several achievements is named after all of them.** With Unlocks close
@@ -102,6 +156,26 @@ renamed in 3.9.0 and the history is kept under one file.
   published after the last nightly is now offered too, whichever is higher, and the nightlies built
   on top of it follow. A nightly tag left without its release no longer makes every update check
   fail.
+
+- **Exophase lookups are steadier.** Pages are shared between the DLC and platinum lookups,
+  curly apostrophes no longer break a search, a pause asked by the site is respected, and the
+  platinum is picked from the right regional list.
+- **Recompilation launchers caught mid-save are read again** instead of losing their games for a
+  scan.
+- **Play time popups wait for AW to finish starting**, while the session is counted from the start.
+- **Screenshots and clips wait for the popup to be on screen.** The souvenir is taken once the
+  popup's text is really painted, and a popup that never shows gets no screenshot.
+- **Steam Deck plugin: a private local connection to AW.** The plugin talks to AW through a socket
+  only your user can open, AW shows its own popup if the Deck does not take the toast within 2.5
+  seconds, and stale or repeated toasts are dropped. Older plugins still work.
+- **Linux: DualShock 4 and DualSense touchpad clicks are read**, also behind Steam Input, and can
+  toggle the overlay.
+- **Linux: the overlay stays where you put it under KDE** and no longer takes focus in click-through
+  mode.
+- **Linux: launch links are checked before they open**, and a failure from xdg-open is logged.
+- **Linux: a startup journal** (`startup-session.log`) is written before the other logs, to explain
+  a start that goes wrong.
+- **Linux: no desktop entry or command link is made under DroidDeck**, and old ones are removed.
 
 ### Fixed
 
@@ -237,6 +311,19 @@ renamed in 3.9.0 and the history is kept under one file.
   was converted to AW Next, its "Y Achievements" prompt showed on a game's page but the button did
   nothing, because Selene's add-on opens its list only from Playnite Achievements. Y now opens the AW
   Next achievements window there.
+
+- **A save filled with several achievements at once notifies them all**, not only the first three.
+- **PlayStation pads on Linux**: Triangle and Square were swapped.
+- **Controller shortcuts no longer fire inside Control Mode**, and a chord no longer misreads a
+  Sony pad's raw report.
+- **A banner downloaded again shows right away** instead of the old cached picture.
+- **The Ubisoft catalogue can no longer hang a scan**: it now gives up after 45 seconds.
+- **A failed web request is logged on one line**, without headers or sign-in data.
+- **Linux: play time kept counting after one failed read of the process list**, instead of
+  stopping for good.
+- **Linux: shortcuts with a key from another layout** (Ù, numpad keys with NumLock off) are
+  recorded by their physical key instead of failing.
+- **Onyx preset**: its slide no longer eats into the time it stays on screen.
 
 ### Performance
 

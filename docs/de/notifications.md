@@ -56,6 +56,17 @@ Das Panel [Game Health](game-health.md) eines Spiels hat eine Zeile Benachrichti
 - Schalten Sie sie aus, wenn Sie sie nicht nutzen.
 - Dieselbe Adresse bedient die [OBS-Browserquelle](#show-unlocks-on-stream-obs).
 
+### Zustellung unter Linux {#delivery-on-linux}
+
+Unter Linux legt **Zustellung unter Linux** fest, wie jede Art von Benachrichtigung ankommt: Freischaltungen, seltene Freischaltungen, 100 % Abschluss, jeder Emulator, Fortschritt und Spielzeit.
+
+| Auswahl | Was du bekommst |
+|---|---|
+| **Automatisch** (Standard) | Folgt dem Modus oben und nutzt im Spielmodus die Steam-Benachrichtigung, wenn das Decky-Plugin installiert ist. |
+| **Animiertes Popup** | Das eigene Popup von AW Next. |
+| **Steam-Benachrichtigung (Decky)** | Die eigene Benachrichtigung von Steam, über das [Decky-Plugin](#the-decky-plugin). |
+| **Systembenachrichtigung** | Die Benachrichtigung des Desktops. |
+
 ## Windows-Prioritätsbenachrichtigungen {#priority-windows-notifications}
 
 Vollbildspiele und automatische Windows-Regeln können **Nicht stören** einschalten, was normale Benachrichtigungen versteckt. **Prioritätsbenachrichtigungen** lässt Freischaltungen durch.
@@ -84,12 +95,12 @@ Das Aussehen des Popups ist ein **Preset**: zehn liegen der App bei, und Sie kö
 - **Ton für seltene Erfolge**, **Ton für 100 % Abschluss** und **Ton für Fortschritt** (Modus Erweitert) geben diesen Popups einen eigenen Ton, oder **Keine** für Stille.
 - Ein Ton, der für ein Spiel in dessen eigenem Panel gewählt ist, hat Vorrang, nur bleibt ein stumm gestelltes Spiel stumm.
 - Ein geteiltes Preset kann einen eigenen Ton mitbringen, der den hier gewählten ersetzt. Siehe [Ein Preset teilen](presets.md#share-a-preset).
-- Die Lautstärke reicht beim Popup von 0 % bis 200 %. Windows-Benachrichtigungen spielen in der Systemlautstärke.
+- Die Lautstärke reicht beim Popup von 0 % bis 200 %. **Lautstärke für seltene**, **Lautstärke für Platin** und **Lautstärke für Fortschritt** (Erweiterter Modus) geben diesen Popups eine eigene Lautstärke; auf dem Standardwert folgen sie der Hauptlautstärke. Windows-Benachrichtigungen spielen in der Systemlautstärke.
 - Die Dauer folgt dem Preset oder einer festen Zeit. Spielzeit-Benachrichtigungen sind stumm.
 
 ### Emulatoren und Recomp {#emulators-and-recomp}
 
-**Emulatoren und Recomp** gibt jeder Konsole ein eigenes Preset und einen eigenen Ton:
+**Emulatoren und Recomp** gibt jeder Konsole ein eigenes Preset, einen eigenen Ton und eine eigene Lautstärke:
 
 - **Xbox 360: Xenia, recomp, profiles**
 - **PlayStation 3: RPCS3, recomp**
@@ -232,7 +243,18 @@ Jedes Feld außer `cmd` ist optional. AW Next versucht die exe, einen Spielordne
 - `unlockedAt` ist in Unix-Sekunden. `rarity` und `progress` (`{ "current": 6, "max": 50 }`) gibt es nur, wenn sie bekannt sind. Ein auf diesem PC gespeichertes Symbol kommt als Adresse `http://127.0.0.1:8082/bridge/icon/...`.
 - Trägt eine Freischaltung im Feed die `id` des Spiels in `appID`, fragen Sie erneut, um zu aktualisieren.
 - Nur Steams eigene Seiten (`https://steamloopback.host`) und native Programme dürfen sich verbinden; Websites werden abgewiesen. Ein gesetztes Websocket-Passwort ist Pflicht.
-- Verbinden Sie sich nicht als `?client=decky`: Das sagt AW Next, dass Steam die Benachrichtigungen zeigt, und AW Next schaltet dann sein eigenes Popup ab.
+- Verbinde dich nicht als `?client=decky`: Dieser Name bleibt Decky-Plugins bis 0.1.0 vorbehalten und sagt AW Next, dass Steam die Benachrichtigungen zeigt.
+
+## Das Decky-Plugin {#the-decky-plugin}
+
+Unter Linux zeigt das Decky-Plugin die Benachrichtigungen von AW Next im Spielmodus als Steam-Benachrichtigungen und fügt ein Schnellzugriffsmenü mit deinen Erfolgen hinzu, in der Sprache von AW Next. Es spricht mit AW Next über eine lokale Brücke, nie über das Netzwerk.
+
+- AW Next schreibt `aw-next-decky/bridge.json` neben einen Socket in deinem Laufzeitordner (`$XDG_RUNTIME_DIR`). Beide sind nur für deinen Benutzer lesbar, und die Datei enthält ein Token, das für jeden Start von AW Next neu erzeugt wird.
+- Das Plugin meldet jede Benachrichtigung zurück: an Steam übergeben, angezeigt, angeklickt oder fehlgeschlagen.
+- Wurde Steam die Benachrichtigung nicht innerhalb von 2,5 Sekunden übergeben, oder meldet das Plugin einen Fehler, zeigt AW Next stattdessen sein eigenes Popup. Eine Benachrichtigung erscheint nie zweimal.
+- Plugins bis 0.1.0, die die lokale Übertragung lesen, funktionieren vorerst weiter. Aktualisiere das Plugin.
+
+Die [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md) des Plugins erklärt, wie man es baut und installiert.
 
 ## Screenshot-Erinnerungen {#screenshot-souvenirs}
 
@@ -241,6 +263,7 @@ Jedes Feld außer `cmd` ist optional. AW Next versucht die exe, einen Spielordne
 - Die Datei heißt `<folder>\<game>\<achievement> - <date>.png`.
 - Der Ordner ist `Pictures\Achievement Watcher Next`, sofern Sie keinen anderen wählen; **Ordner öffnen** öffnet ihn.
 - Bei mehreren Monitoren wird der des Spiels aufgenommen.
+- Das Bild wird aufgenommen, sobald der Text des Popups gezeichnet ist und sich nicht mehr bewegt. Ein Popup, das innerhalb von 15 Sekunden nichts zeichnet, bekommt keinen Screenshot; sein Clip wird trotzdem gespeichert.
 
 **HDR-Screenshots** (Modus Erweitert, Windows) steht auf **Automatisch**: Ist Windows-HDR auf dem Bildschirm des Spiels aktiv, werden die Farben umgerechnet, damit das Bild nicht ausgewaschen wirkt. Scheitert das, wird ein normaler Screenshot gemacht, es geht also nichts verloren.
 
@@ -272,6 +295,9 @@ Die meisten Zeilen erscheinen nur im Modus Erweitert. Die darunter angegebene Gr
 | Ton | Nur das Spiel oder der ganze PC | Nur Spiel |
 | Aufnahmebereich | Das Spielfenster oder der ganze Bildschirm | Spielfenster |
 | Kurz nacheinander freigeschaltet | Ein Clip für alle oder einer pro Erfolg | Ein Clip |
+| Aufnahme (Windows) | AW Next, NVIDIA Instant Replay oder AMD Instant Replay | AW Next |
+| Replay des Treibers löschen | Aktiviert oder Deaktiviert | Deaktiviert |
+| Nahe Speicherungen verbinden | Aktiviert oder Deaktiviert | Deaktiviert |
 
 ### Gut zu wissen {#good-to-know}
 
@@ -281,6 +307,7 @@ Die meisten Zeilen erscheinen nur im Modus Erweitert. Die darunter angegebene Gr
 - **Nur Spiel** lässt Sprachchat und Musik weg. Geht das nicht, wird der ganze PC aufgenommen.
 - Mit Windows-HDR bekommen Clips dieselbe Farbkorrektur wie Screenshots.
 - Antwortet der Recorder nicht mehr, startet AW Next ihn neu und gibt für dieses Spiel nach fünf Versuchen auf.
+- Mit **NVIDIA oder AMD Instant Replay** nimmt stattdessen der Grafiktreiber auf. Nach jeder Freischaltung speichert er sein Replay, und die Freischaltung wird ohne Neukodierung aus dieser Datei geschnitten; bei AMD drückt AW Next dein Tastenkürzel zum Speichern von Instant Replay. Schalte vorher Instant Replay und die Desktop-Aufnahme in der NVIDIA App oder in AMD Software ein. **Replay des Treibers löschen** entfernt dann nur die für diesen Clip gespeicherte Datei, und nur, wenn sie inzwischen nicht verändert wurde. **Nahe Speicherungen verbinden** behält jedes Replay bis zu 145 Sekunden (höchstens 32 Dateien oder 16 GB), damit eine Freischaltung kurz nach einer früheren über beide Speicherungen geschnitten werden kann.
 
 ## Eine Erinnerung wieder ansehen {#seeing-a-souvenir-again}
 

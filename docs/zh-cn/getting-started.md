@@ -173,6 +173,8 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 - **奖杯** 为每个完成的游戏计一个白金，并按稀有度给其他成就分级 (参阅[奖杯模式](notifications.md#trophy-mode))。
 - **白金游戏** 列出你完成的游戏和时间。
 - **最稀有的成就** 列出你拥有的最难成就。
+- **已获得的 PlayStation 奖杯** 统计你的 PlayStation 游戏以及关联到 PlayStation 列表的游戏的白金、金、银、铜奖杯。
+- 顶部的 **平台** 列表（库中有多个平台时显示）可把所有数字限定在一个平台。
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="按等级统计的奖杯数、白金游戏和最稀有的成就" loading="lazy" decoding="async"></picture><br>

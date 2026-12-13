@@ -63,7 +63,7 @@ test('NVIDIA settings come from the overlay files, desktop capture from its API 
   assert.equal(off.enabled, false, 'the running overlay says replay is off');
 });
 
-test('the NVIDIA API save proves its file only by a single path in its own answer', async () => {
+test('the NVIDIA API save proves its file only by a single path in its own answer', { skip: process.platform !== 'win32' && 'Windows-only' }, async () => {
   const answers = [];
   const fetchImpl = async (url, options) => {
     const body = JSON.parse(options.body);

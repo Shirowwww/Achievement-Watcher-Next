@@ -53,6 +53,8 @@ accessi non vengono mai salvati: accedi di nuovo in **Impostazioni > Account** d
 profilo…** controlla tutto il file e lo applica all'avvio successivo. Se il ripristino fallisce, tutto
 torna com'era.
 
+**Backup automatici** scrive lo stesso file secondo un programma: ogni giorno, ogni settimana o ogni poche ore, all'ora che scegli, in una cartella a tua scelta. **Backup conservati** (7 di base) elimina i file automatici più vecchi, mai uno che hai esportato tu. **Attendi mentre un gioco è in esecuzione** rimanda un backup finché il gioco non si chiude, e **Esegui backup ora** ne fa uno subito. La riga sotto dice quando è stato fatto l'ultimo e quando è previsto il prossimo.
+
 ## Reimpostare gli obiettivi di un gioco {#reset-a-games-achievements}
 
 **Reimposta i successi…**, nella pagina del gioco o nel suo menu del clic destro, riblocca ogni
@@ -136,7 +138,7 @@ identificativo del gioco** in Stato dei giochi fa lo stesso dal pannello.
 
 Un obiettivo che nessuna sorgente vede (ottenuto prima di installare AW Next, o mai salvato da un
 emulatore) si segna con **Segna come sbloccato manualmente** nel suo menu del clic destro. **Annulla
-sblocco manuale** lo annulla. Anche una reimpostazione lo cancella.
+sblocco manuale** lo annulla. Anche una reimpostazione lo cancella. **Segna come sbloccato il…** chiede prima data e ora, e **Cambia data di sblocco…** la corregge in seguito.
 
 ## Passaggi sotto un obiettivo {#steps-under-an-achievement}
 

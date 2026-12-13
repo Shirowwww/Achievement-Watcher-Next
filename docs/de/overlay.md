@@ -83,7 +83,10 @@ wieder her. Die Optionen funktionieren auch mit der Tastatur.
 
 - `Strg+Alt+Umschalt+Pfeiltasten` - das Overlay verschieben.
 - `Strg+Alt+Umschalt+1` … `5` - es an eine feste Position setzen.
-- `Strg+Alt+Umschalt+C` - Klicks zum Spiel durchlassen.
+- `Strg+Alt+Umschalt+C` - Klicks zum Spiel durchlassen; noch einmal drücken holt sie zurück.
+- `Strg+Alt+Umschalt+F` - ihm die Tastatur geben, um zu suchen oder seine Menüs zu nutzen; noch einmal drücken gibt die Tastatur dem Spiel zurück.
+
+**Maus-Tastenkürzel des Overlays** und **Tastatur-Tastenkürzel des Overlays** in **Einstellungen > Allgemein** ändern die letzten beiden.
 
 ## Hinweise {#notes}
 

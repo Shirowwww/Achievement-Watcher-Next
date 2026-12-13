@@ -42,6 +42,7 @@ The Crew Motorfest dostają osiągnięcia z serwerów wydawcy. Ich panel to mów
 | **Tożsamość gry** | Z jaką grą ją dopasowano? (tryb Zaawansowany) | **Popraw plik identyfikatora gry** lub **Ustaw AppID ręcznie** |
 | **Dane osiągnięć** | Czy lista osiągnięć jest, pełna i aktualna? | **Zapisz dane osiągnięć ponownie** |
 | **Konfiguracja emulatora** | Czy gra, która potrzebuje emulatora Steam, ma go, i jaki? W grze Ubisoft: czy działa loader Uplay? | **Zainstaluj plik emulatora**, **Przełącz na obsługiwany emulator**, **Uzupełnij listę osiągnięć**, **Uzupełnij ustawienia emulatora** lub **Napraw obsługę osiągnięć Ubisoft** |
+| **Pliki emulatora** | Pokazywane tylko wtedy, gdy coś jest nie tak z konfiguracją emulatora Steam. Czy wybrany program leży w folderze, który sprawdza AW Next? Czy `steam_api.dll` lub `steam_api64.dll`, które ładuje gra, jest na miejscu, niepuste i w odpowiedniej architekturze (32 lub 64 bity)? Czy nazwa konta zapisana przez AW Next nadal jest w ustawieniach emulatora? | **Znajdź grę**, **Zainstaluj plik emulatora** lub **Uzupełnij ustawienia emulatora** |
 | **Postęp** | Czy znaleziono już jakieś odblokowanie lub zapis? | Zagraj i coś odblokuj |
 | **Liczniki postępu** | W grach, które liczą do osiągnięcia (styl CODEX/RUNE), czy liczniki są znane? | **Pobierz liczniki postępu** |
 | **Wykrywanie uruchomienia** | Czy AW Next zauważa start gry? | **Obserwuj tę grę** |
@@ -86,6 +87,10 @@ nie uda się w połowie, przywraca każdy plik.
 | *Brakuje pliku emulatora, który ją czyta* | **Zainstaluj plik emulatora**. |
 | *Lista osiągnięć nie zgadza się z tym, czego gra będzie szukać* | **Zapisz dane osiągnięć ponownie**. Zwykle po aktualizacji repacka. |
 | *ColdClient obsługuje tę grę, ale…* | `ColdClientLoader.ini` wskazuje brakujący plik lub inną grę. Popraw ten plik; AW Next tylko go czyta. Potem **Uruchom przez loader ColdClient** sprawia, że Graj uruchamia loader. |
+| *Wybrany program gry nie leży w folderze, który sprawdza AW Next* | Prawdopodobnie wybrano zły folder. Użyj ponownie **Znajdź grę**, zaczynając od folderu z programem gry. |
+| *steam_api64.dll jest pusty, uszkodzony lub ma złą architekturę* | Antywirus albo nieudane pobranie mogły uszkodzić plik. **Zainstaluj plik emulatora** zastępuje go i zachowuje stary jako `.bak`. |
+| *Ta gra ładuje steam_api64.dll, ale w jej folderze jest tylko wersja 32-bitowa (albo żadna)* | Plik emulatora ma złą architekturę albo leży w złym miejscu. AW Next nie ma tu żadnego przycisku: skopiuj właściwy plik obok programu gry albo użyj **Przełącz na obsługiwany emulator**, jeśli jest dostępne. |
+| *Brakuje nazwy konta, którą ustawia AW Next* | **Uzupełnij ustawienia emulatora** zapisuje ją ponownie. Pokazywane tylko dla konfiguracji zapisanej przez samo AW Next. |
 | *Emulator Epic ma nadal przykładowe AppId* | Wpisz identyfikator Epic gry w `NemirtingasEpicEmu.json`. |
 | *Nie znaleziono jeszcze postępu* | Normalne przed grą. Uruchom grę i coś odblokuj. |
 | *AW Next nie obserwuje tej gry, gdy działa* | **Obserwuj tę grę**. |

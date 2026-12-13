@@ -173,6 +173,8 @@ Le bouton rond à côté du taux de complétion, dans l'en-tête du profil, ouvr
 - **Trophées** compte un platine pour chaque jeu terminé et classe vos autres succès par rareté (voir le [mode trophées](notifications.md#trophy-mode)).
 - **Jeux platine** liste ce que vous avez terminé et quand.
 - **Succès les plus rares** liste les plus difficiles que vous possédez.
+- **Trophées PlayStation obtenus** compte les trophées platine, or, argent et bronze de vos jeux PlayStation et des jeux liés à une liste PlayStation.
+- La liste **Plateforme** en haut, affichée quand la bibliothèque en compte plus d'une, limite tous les chiffres à une plateforme.
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Le nombre de trophées par rang, les jeux platine et les succès les plus rares" loading="lazy" decoding="async"></picture><br>

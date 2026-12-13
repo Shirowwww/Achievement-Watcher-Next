@@ -46,6 +46,12 @@ restore points and playtime in one `.awbackup` file, for a reinstall or a new PC
 saved: sign in again in **Settings > Accounts** afterwards. **Restore profile…** checks the whole file,
 then applies it at the next start. If the restore fails, everything is put back.
 
+**Automatic backups** writes the same file on a schedule: every day, every week or every few hours,
+at the time you pick, into a folder you choose. **Backups kept** (7 by default) deletes the oldest
+automatic files, never one you exported yourself. **Wait while a game runs** holds a backup until the
+game closes, and **Back up now** makes one at once. The line below says when the last one ran and
+when the next one is due.
+
 ## Reset a game's achievements
 
 **Reset achievements…**, on the game's page or in its right-click menu, sets every achievement back to
@@ -125,8 +131,9 @@ same from the panel.
 ## Mark an achievement as unlocked
 
 An achievement no source can see (earned before you set AW Next up, or never saved by an emulator)
-can be marked with **Mark as manually unlocked** in its right-click menu. **Clear manual unlock**
-undoes it. A reset clears it too.
+can be marked with **Mark as manually unlocked** in its right-click menu. **Mark as unlocked on…**
+asks for the date and time first, and **Change unlock date…** corrects it later. **Clear manual
+unlock** undoes it. A reset clears it too.
 
 ## Steps under an achievement
 

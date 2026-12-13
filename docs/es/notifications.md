@@ -56,6 +56,17 @@ El panel [Game Health](game-health.md) de un juego tiene una fila Notificaciones
 - Desactívala si no la usas.
 - La misma dirección sirve la [fuente de navegador de OBS](#show-unlocks-on-stream-obs).
 
+### Entrega en Linux {#delivery-on-linux}
+
+En Linux, **Entrega en Linux** define cómo llega cada tipo de notificación: desbloqueos, desbloqueos raros, 100 % completado, cada emulador, progreso y tiempo de juego.
+
+| Opción | Lo que obtienes |
+|---|---|
+| **Automático** (predeterminado) | Sigue el modo de arriba y usa la notificación de Steam en el modo Juego cuando el plugin de Decky está instalado. |
+| **Ventana emergente animada** | El popup propio de AW Next. |
+| **Notificación de Steam (Decky)** | La notificación propia de Steam, a través del [plugin de Decky](#the-decky-plugin). |
+| **Notificación del sistema** | La notificación del escritorio. |
+
 ## Notificaciones prioritarias de Windows {#priority-windows-notifications}
 
 Los juegos a pantalla completa y las reglas automáticas de Windows pueden activar **No molestar**, que oculta las notificaciones normales. **Notificaciones prioritarias** deja pasar los desbloqueos.
@@ -84,12 +95,12 @@ El aspecto del popup es un **preset**: la app trae diez y puedes crear y compart
 - **Sonido de logro raro**, **Sonido de completado al 100%** y **Sonido del progreso** (modo Avanzado) dan a esos popups su propio sonido, o **Ninguno** para silencio.
 - Un sonido elegido para un juego en su propio panel manda, salvo que un juego en silencio sigue en silencio.
 - Un preset compartido puede traer su propio sonido, que sustituye al elegido aquí. Consulta [Compartir un preset](presets.md#share-a-preset).
-- El volumen del popup va de 0 % a 200 %. Las notificaciones de Windows suenan al volumen del sistema.
+- El volumen del popup va de 0 % a 200 %. **Volumen de raros**, **Volumen de platino** y **Volumen de progreso** (modo Avanzado) dan a esos popups su propio volumen; con su valor predeterminado siguen el volumen principal. Las notificaciones de Windows suenan al volumen del sistema.
 - La duración sigue al preset o a un tiempo fijo que elijas. Las notificaciones de tiempo de juego no tienen sonido.
 
 ### Emuladores y recomp {#emulators-and-recomp}
 
-**Emuladores y recomp** da a cada consola su propio preset y sonido:
+**Emuladores y recomp** da a cada consola su propio preset, sonido y volumen:
 
 - **Xbox 360: Xenia, recomp, profiles**
 - **PlayStation 3: RPCS3, recomp**
@@ -232,7 +243,18 @@ Todos los campos salvo `cmd` son opcionales. AW Next prueba el exe, una carpeta 
 - `unlockedAt` va en segundos Unix. `rarity` y `progress` (`{ "current": 6, "max": 50 }`) solo aparecen si se conocen. Un icono guardado en este PC llega como una dirección `http://127.0.0.1:8082/bridge/icon/...`.
 - Cuando un desbloqueo del flujo lleva el `id` del juego en `appID`, vuelve a preguntar para actualizar.
 - Solo las páginas de Steam (`https://steamloopback.host`) y los programas nativos pueden conectarse; las webs se rechazan. Si hay una contraseña de websocket, se exige.
-- No te conectes como `?client=decky`: eso le dice a AW Next que Steam muestra las notificaciones, y AW Next desactiva su propio popup.
+- No te conectes como `?client=decky`: ese nombre se reserva a los plugins de Decky hasta la 0.1.0 y le dice a AW Next que Steam muestra las notificaciones.
+
+## El plugin de Decky {#the-decky-plugin}
+
+En Linux, el plugin de Decky muestra las notificaciones de AW Next como notificaciones de Steam en el modo Juego, y añade un panel de acceso rápido con tus logros, en el idioma de AW Next. Habla con AW Next mediante un puente local, nunca por la red.
+
+- AW Next escribe `aw-next-decky/bridge.json` junto a un socket en tu carpeta de ejecución (`$XDG_RUNTIME_DIR`). Solo tu usuario puede leer ambos, y el archivo contiene un token creado para cada ejecución de AW Next.
+- El plugin informa de cada notificación: entregada a Steam, mostrada, pulsada o fallida.
+- Si Steam no recibió la notificación en 2,5 segundos, o el plugin dice que falló, AW Next muestra su propio popup en su lugar. Una notificación nunca se muestra dos veces.
+- Los plugins hasta la 0.1.0, que leen la difusión local, siguen funcionando por ahora. Actualiza el plugin.
+
+El [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/decky/README.md) del plugin explica cómo compilarlo e instalarlo.
 
 ## Capturas de recuerdo {#screenshot-souvenirs}
 
@@ -241,6 +263,7 @@ Todos los campos salvo `cmd` son opcionales. AW Next prueba el exe, una carpeta 
 - El archivo es `<folder>\<game>\<achievement> - <date>.png`.
 - La carpeta es `Pictures\Achievement Watcher Next` salvo que elijas otra; **Abrir carpeta** la abre.
 - Con varios monitores, se captura el del juego.
+- La imagen se toma cuando el texto del popup está dibujado y ha dejado de moverse. Un popup que no dibuja nada en 15 segundos no tiene captura; su clip se guarda igualmente.
 
 **Capturas HDR** (modo Avanzado, Windows) está en **Automático**: cuando el HDR de Windows está activo en la pantalla del juego, los colores se convierten para que la imagen no se vea lavada. Si eso falla, se hace una captura normal, así que no se pierde nada.
 
@@ -272,6 +295,9 @@ La mayoría de las filas solo aparecen en modo Avanzado. El tamaño indicado deb
 | Sonido | Solo el juego, o todo el PC | Solo el juego |
 | Zona grabada | La ventana del juego, o la pantalla completa | Ventana del juego |
 | Desbloqueos cercanos | Un clip para todos, o uno por logro | Un clip |
+| Grabador (Windows) | AW Next, NVIDIA Instant Replay o AMD Instant Replay | AW Next |
+| Eliminar la repetición del controlador | Activado o Desactivado | Desactivado |
+| Unir guardados cercanos | Activado o Desactivado | Desactivado |
 
 ### Conviene saber {#good-to-know}
 
@@ -281,6 +307,7 @@ La mayoría de las filas solo aparecen en modo Avanzado. El tamaño indicado deb
 - **Solo el juego** deja fuera el chat de voz y la música. Si no es posible, se graba todo el PC.
 - Con el HDR de Windows activo, los clips reciben la misma corrección de color que las capturas.
 - Si el grabador deja de responder, AW Next lo reinicia, y se rinde con ese juego tras cinco intentos.
+- Con **NVIDIA o AMD Instant Replay** graba el controlador gráfico. Tras cada desbloqueo guarda su repetición, y el desbloqueo se recorta de ese archivo sin volver a codificar; con AMD, AW Next pulsa tu atajo para guardar Instant Replay. Activa antes Instant Replay y la captura de escritorio en la NVIDIA App o en AMD Software. **Eliminar la repetición del controlador** borra entonces solo el archivo guardado para ese clip, y solo si nada lo cambió. **Unir guardados cercanos** conserva cada repetición hasta 145 segundos (32 archivos o 16 GB como máximo), para que un desbloqueo cercano a otro anterior se recorte entre ambos.
 
 ## Volver a ver un recuerdo {#seeing-a-souvenir-again}
 

@@ -49,6 +49,8 @@ Wayland では、最初のスクリーンショットでデスクトップがア
 flatpak permission-remove screenshot screenshot
 ```
 
+gpu-screen-recorder では、最初のクリップで共有する画面を尋ねられます。選んだ画面は記憶されるので、以降のクリップでは尋ねられません。スクリーンショットの許可がないデスクトップでは、スクリーンショットもこの選択を使います。
+
 ## オーバーレイのショートカット {#overlay-shortcut}
 
 `Ctrl+Shift+K` は、Wine や Proton のゲームにフォーカスがあるときにオーバーレイを開きます。Wayland では、AW Next は **ネイティブの Wayland ウィンドウ** (Wayland モードの Linux ゲームや Proton の Wayland ドライバー) で押されたキーを認識できません。そのようなゲームでは、デスクトップのキーボード設定でこのコマンドを実行するショートカットを作ります。`you` は自分のユーザー名に置き換え、パスは完全に書いてください (GNOME は `~` を解釈しません)。

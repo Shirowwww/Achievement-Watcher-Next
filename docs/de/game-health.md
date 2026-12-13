@@ -45,6 +45,7 @@ The Crew Motorfest bekommen ihre Erfolge von den Servern des Publishers. Ihr Pan
 | **Spielidentität** | Welchem Spiel wurde es zugeordnet? (Modus Erweitert) | **Spiel-ID-Datei korrigieren** oder **AppID manuell festlegen** |
 | **Erfolgsdaten** | Ist die Erfolgsliste da, vollständig und aktuell? | **Erfolgsdaten neu schreiben** |
 | **Emulator-Einrichtung** | Hat ein Spiel, das einen Steam-Emulator braucht, einen, und welchen? Funktioniert bei einem Ubisoft-Spiel der Uplay-Loader? | **Emulator-Datei installieren**, **Zum unterstützten Emulator wechseln**, **Erfolgsliste ausfüllen**, **Emulator-Einstellungen vervollständigen** oder **Ubisoft-Erfolge reparieren** |
+| **Emulator-Dateien** | Wird nur angezeigt, wenn bei einer Steam-Emulator-Einrichtung etwas nicht stimmt. Liegt das gewählte Programm im Ordner, den AW Next prüft? Ist die `steam_api.dll` oder `steam_api64.dll`, die das Spiel lädt, dort vorhanden, nicht leer und von passender Bitbreite (32 oder 64)? Steht der von AW Next geschriebene Kontoname noch in den Emulator-Einstellungen? | **Spiel suchen**, **Emulator-Datei installieren** oder **Emulator-Einstellungen vervollständigen** |
 | **Fortschritt** | Wurde schon eine Freischaltung oder ein Spielstand gefunden? | Spielen und etwas freischalten |
 | **Fortschrittszähler** | Sind bei Spielen, die auf einen Erfolg hinzählen (CODEX/RUNE-Art), die Zähler bekannt? | **Fortschrittszähler abrufen** |
 | **Starterkennung** | Bemerkt AW Next, wenn das Spiel startet? | **Dieses Spiel überwachen** |
@@ -89,6 +90,10 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 | *Die Emulator-Datei, die sie liest, fehlt* | **Emulator-Datei installieren**. |
 | *Die Erfolgsliste passt nicht zu dem, was das Spiel suchen wird* | **Erfolgsdaten neu schreiben**. Das folgt meist auf ein Repack-Update. |
 | *ColdClient bedient dieses Spiel, aber…* | `ColdClientLoader.ini` zeigt auf eine fehlende Datei oder ein anderes Spiel. Korrigieren Sie diese Datei; AW Next liest sie nur. Danach lässt **Über den ColdClient-Loader starten** Spielen den Loader starten. |
+| *Das gewählte Spielprogramm liegt nicht im Ordner, den AW Next prüft* | Wahrscheinlich wurde der falsche Ordner gewählt. Wählen Sie **Spiel suchen** erneut, ausgehend vom Ordner mit dem Spielprogramm. |
+| *steam_api64.dll ist leer, beschädigt oder hat die falsche Bitbreite* | Ein Virenscanner oder ein fehlerhafter Download kann die Datei beschädigt haben. **Emulator-Datei installieren** ersetzt sie und behält die alte als `.bak`. |
+| *Dieses Spiel lädt steam_api64.dll, aber in seinem Ordner liegt nur die 32-Bit-Datei (oder keine)* | Die Emulator-Datei hat die falsche Bitbreite oder liegt am falschen Ort. AW Next bietet hier keine Schaltfläche an: Kopieren Sie die richtige Datei neben das Spielprogramm, oder nutzen Sie **Zum unterstützten Emulator wechseln**, wenn angeboten. |
+| *Der Kontoname, den AW Next einrichtet, fehlt* | **Emulator-Einstellungen vervollständigen** schreibt ihn erneut. Wird nur bei einer Einrichtung angezeigt, die AW Next selbst geschrieben hat. |
 | *Der Epic-Emulator hat noch die Beispiel-AppId* | Tragen Sie die Epic-ID des Spiels in `NemirtingasEpicEmu.json` ein. |
 | *Noch kein Erfolgsfortschritt gefunden* | Normal, bevor Sie gespielt haben. Starten Sie das Spiel und schalten Sie etwas frei. |
 | *AW Next überwacht dieses Spiel nicht, während es läuft* | **Dieses Spiel überwachen**. |

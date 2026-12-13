@@ -67,6 +67,10 @@ again:
 flatpak permission-remove screenshot screenshot
 ```
 
+With gpu-screen-recorder, the first clip asks which screen to share. The choice is remembered, so
+later clips do not ask again, and screenshots use it too on a desktop that offers no screenshot
+permission.
+
 ## Overlay shortcut
 
 `Ctrl+Shift+K` opens the overlay while a Wine or Proton game has focus. Under Wayland, AW Next cannot

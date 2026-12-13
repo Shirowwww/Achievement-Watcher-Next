@@ -49,6 +49,8 @@ W Wayland przy pierwszym zrzucie środowisko pyta, czy aplikacje mogą robić zr
 flatpak permission-remove screenshot screenshot
 ```
 
+Z gpu-screen-recorder pierwszy klip pyta, który ekran udostępnić. Wybór jest zapamiętywany, więc kolejne klipy już nie pytają, a zrzuty ekranu też z niego korzystają na pulpicie, który nie daje uprawnienia do zrzutów.
+
 ## Skrót nakładki {#overlay-shortcut}
 
 `Ctrl+Shift+K` otwiera nakładkę, gdy gra z Wine lub Proton jest aktywna. W Wayland AW Next nie widzi klawiszy wciśniętych w **natywnym oknie Wayland** (gra linuksowa w trybie Wayland albo sterownik Wayland w Protonie). Dla takich gier utwórz w ustawieniach klawiatury swojego środowiska skrót uruchamiający to polecenie, zastępując `you` swoją nazwą użytkownika (wpisz pełną ścieżkę, GNOME nie rozumie `~`):

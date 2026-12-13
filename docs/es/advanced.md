@@ -53,6 +53,8 @@ PC nuevo. Las sesiones nunca se guardan: vuelve a iniciar sesión en **Ajustes >
 **Restaurar perfil…** comprueba todo el archivo y lo aplica en el siguiente inicio. Si la restauración
 falla, todo vuelve a como estaba.
 
+**Copias automáticas** escribe el mismo archivo según un horario: cada día, cada semana o cada pocas horas, a la hora que elijas, en una carpeta que tú escoges. **Copias conservadas** (7 por defecto) borra los archivos automáticos más antiguos, nunca uno que exportaste tú. **Esperar mientras haya un juego abierto** retrasa la copia hasta que el juego se cierra, y **Hacer copia ahora** crea una al momento. La línea de debajo dice cuándo se hizo la última y cuándo toca la siguiente.
+
 ## Restablecer los logros de un juego {#reset-a-games-achievements}
 
 **Restablecer los logros…**, en la página del juego o en su menú del clic derecho, vuelve a bloquear
@@ -137,7 +139,7 @@ identificación del juego** en Game Health hace lo mismo desde el panel.
 
 Un logro que ninguna fuente ve (conseguido antes de instalar AW Next, o que un emulador nunca guardó)
 se puede marcar con **Marcar como desbloqueado manualmente** en su menú del clic derecho. **Anular
-desbloqueo manual** lo deshace. Un restablecimiento también lo borra.
+desbloqueo manual** lo deshace. Un restablecimiento también lo borra. **Marcar como desbloqueado el…** pide antes la fecha y la hora, y **Cambiar la fecha de desbloqueo…** la corrige después.
 
 ## Pasos dentro de un logro {#steps-under-an-achievement}
 

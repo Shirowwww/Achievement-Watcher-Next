@@ -173,6 +173,8 @@ O botão redondo ao lado da taxa de conclusão, no cabeçalho do perfil, abre as
 - **Troféus** conta uma platina para cada jogo concluído e classifica suas outras conquistas por raridade (veja o [modo troféus](notifications.md#trophy-mode)).
 - **Jogos platina** lista o que você concluiu e quando.
 - **Conquistas mais raras** lista as mais difíceis que você tem.
+- **Troféus PlayStation obtidos** conta os troféus de platina, ouro, prata e bronze dos seus jogos de PlayStation e dos jogos ligados a uma lista de PlayStation.
+- A lista **Plataforma** no topo, mostrada quando a biblioteca tem mais de uma, limita todos os números a uma plataforma.
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="A contagem de troféus por nível, os jogos platina e as conquistas mais raras" loading="lazy" decoding="async"></picture><br>

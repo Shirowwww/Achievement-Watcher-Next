@@ -173,6 +173,8 @@ Il pulsante rotondo accanto alla percentuale di completamento, nell'intestazione
 - **Trofei** conta un platino per ogni gioco finito e classifica gli altri obiettivi per rarità (vedi la [modalità trofei](notifications.md#trophy-mode)).
 - **Giochi platino** elenca cosa hai finito e quando.
 - **Obiettivi più rari** elenca i più difficili che possiedi.
+- **Trofei PlayStation ottenuti** conta i trofei di platino, oro, argento e bronzo dei tuoi giochi PlayStation e dei giochi collegati a un elenco PlayStation.
+- L'elenco **Piattaforma** in alto, visibile quando la libreria ne ha più di una, limita tutti i numeri a una piattaforma.
 
 <div align="center">
 <picture><source srcset="../assets/shot/stats-trophies-800.webp 800w, ../assets/shot/stats-trophies.webp 1228w" sizes="(max-width: 700px) 100vw, 800px"><img src="../screenshot/stats-trophies.png" width="800" height="513" alt="Il numero di trofei per grado, i giochi platino e gli obiettivi più rari" loading="lazy" decoding="async"></picture><br>

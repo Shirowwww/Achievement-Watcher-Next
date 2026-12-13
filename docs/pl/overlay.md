@@ -81,7 +81,10 @@ działają też z klawiatury.
 
 - `Ctrl+Alt+Shift+strzałki` - przesuwa nakładkę.
 - `Ctrl+Alt+Shift+1` … `5` - ustawia ją w stałej pozycji.
-- `Ctrl+Alt+Shift+C` - przepuszcza kliknięcia do gry.
+- `Ctrl+Alt+Shift+C` - przepuszcza kliknięcia do gry; naciśnij ponownie, aby je odzyskać.
+- `Ctrl+Alt+Shift+F` - oddaje jej klawiaturę do wyszukiwania i menu; naciśnij ponownie, aby oddać klawiaturę grze.
+
+**Skrót myszy nakładki** i **Skrót klawiatury nakładki** w **Ustawienia > Ogólne** zmieniają dwa ostatnie.
 
 ## Uwagi {#notes}
 
