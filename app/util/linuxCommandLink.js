@@ -3,6 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { isDroidDeckExecutable } = require('./linuxDesktopEntry.js');
 
 /*
   A command that survives updates, for desktop shortcuts such as `--toggle-overlay`: the AppImage's
@@ -27,8 +28,17 @@ function currentTarget(file) {
   }
 }
 
-function refresh({ env = process.env, home } = {}) {
+// Under DroidDeck the app only starts through DroidDeck's own launcher: a link of ours into its copy goes.
+function retireDroidDeckLink(file) {
+  const { target } = currentTarget(file);
+  if (!isDroidDeckExecutable(target)) return { file, changed: false, managedBy: 'droiddeck' };
+  fs.rmSync(file, { force: true });
+  return { file, changed: true, removed: true, managedBy: 'droiddeck' };
+}
+
+function refresh({ env = process.env, home, execPath = process.execPath } = {}) {
   const appImage = env.APPIMAGE;
+  if (isDroidDeckExecutable(appImage || execPath)) return retireDroidDeckLink(linkFile({ home }));
   if (!appImage) return { file: null, changed: false };
   const file = linkFile({ home });
   const { target, foreign } = currentTarget(file);

@@ -92,6 +92,8 @@ function listSync() {
     }
     if (cached.name) rows.push({ process: cached.name, pid });
   }
+  // This process is always in /proc: an empty read failed, and published it would end every session.
+  if (rows.length === 0) throw new Error('No readable process in /proc');
   for (const pid of known.keys()) if (!live.has(pid)) known.delete(pid);
   return rows;
 }

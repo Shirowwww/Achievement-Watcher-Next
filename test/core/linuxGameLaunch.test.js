@@ -117,3 +117,55 @@ test('a launcher link goes through xdg-open, and a missing handler is reported, 
 test('a launcher xdg-open keeps in the foreground counts as started instead of being waited for', async () => {
   await openUri('steam://rungameid/400', { start: fakeXdgOpen(null), settleMs: 20 });
 });
+
+test('only the launch links AW builds reach xdg-open', async () => {
+  const { isLaunchUri } = require('../../app/util/linuxGameLaunch.js');
+  for (const ok of [
+    'steam://rungameid/400',
+    'lutris:rungame/portal-2',
+    'lutris:rungame/half%20life',
+    'heroic://launch/legendary/Quail',
+    'heroic://launch/gog/1207658924',
+    'heroic://launch/nile/amzn1.adg.product.x',
+    'heroic://launch/Quail',
+    'heroic://launch?appName=Quail&runner=legendary',
+  ]) {
+    assert.equal(isLaunchUri(ok), true, ok);
+  }
+  for (const bad of [
+    '',
+    'file:///home/me/evil.desktop',
+    'steam://rungameid/400 --flag',
+    'steam://rungameid/40a',
+    'steam://run/400',
+    'lutris:rungame/a/b',
+    'lutris:rungame/a%0Ab',
+    'heroic://launch/epic/Quail',
+    'heroic://launch?appName=Quail&runner=nile',
+    'heroic://launch?appName=Quail&runner=gog&exec=x',
+    'heroic://launch?appName=a&appName=b&runner=gog',
+    'https://example.com',
+  ]) {
+    assert.equal(isLaunchUri(bad), false, bad);
+  }
+  const calls = [];
+  await assert.rejects(openUri('file:///etc/passwd', { start: fakeXdgOpen(0, calls) }), /not a game launch link/);
+  assert.deepEqual(calls, [], 'nothing was started');
+});
+
+test("xdg-open's own error message is reported, trimmed", async () => {
+  const start = () => {
+    const child = new EventEmitter();
+    child.stderr = new EventEmitter();
+    child.unref = () => {};
+    setImmediate(() => {
+      child.stderr.emit('data', 'x'.repeat(5000));
+      child.stderr.emit('data', '\ngio: Operation not supported\n');
+      child.emit('exit', 1);
+    });
+    return child;
+  };
+  const err = await openUri('steam://rungameid/400', { start }).catch((e) => e);
+  assert.match(err.message, /gio: Operation not supported$/);
+  assert.ok(err.message.length <= 2048);
+});

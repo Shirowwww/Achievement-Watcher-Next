@@ -21,7 +21,9 @@ async function list() {
   if (!nativeBroken) {
     try {
       return snapshot.listSync();
-    } catch {
+    } catch (err) {
+      // /proc has no fallback: a failed read is this poll's error, and the next read may work.
+      if (process.platform !== 'win32') throw err;
       nativeBroken = true;
     }
   }
@@ -44,7 +46,8 @@ async function isProcessRunning(target, ...rest) {
       }
       const name = String(target || '').toLowerCase();
       return name !== '' && processes.some((entry) => entry.process.toLowerCase() === name);
-    } catch {
+    } catch (err) {
+      if (process.platform !== 'win32') throw err;
       nativeBroken = true;
     }
   }

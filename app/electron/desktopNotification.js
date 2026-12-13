@@ -55,7 +55,18 @@ async function busHasNotificationService(run = execFile) {
   }
 }
 
-function createDesktopNotifier({ Notification, onClick = () => {}, log = () => {}, platform = process.platform, hasService = busHasNotificationService, now = Date.now }) {
+/*
+  On Linux the host's notify-send shows them, out of the AppImage's library stack, with Electron's
+  Notification kept for a system without it (notifySend.js).
+*/
+function linuxNotificationClass(Notification, log, spawnProcess) {
+  const { DESKTOP_FILE } = require('../util/linuxDesktopEntry.js');
+  const options = { Notification, log, desktopEntry: DESKTOP_FILE.replace(/\.desktop$/, '') };
+  return require('./notifySend.js').createNotifySendClass(spawnProcess ? { ...options, spawnProcess } : options);
+}
+
+function createDesktopNotifier({ Notification: ElectronNotification, onClick = () => {}, log = () => {}, platform = process.platform, hasService = busHasNotificationService, now = Date.now, spawnProcess = null }) {
+  const Notification = platform === 'linux' && ElectronNotification ? linuxNotificationClass(ElectronNotification, log, spawnProcess) : ElectronNotification;
   // Kept referenced until closed: a garbage-collected Notification loses its click handler.
   const live = new Set();
   // The notification shown under each key: one subject, one notification (#255).

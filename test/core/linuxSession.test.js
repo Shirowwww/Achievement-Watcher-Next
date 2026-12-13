@@ -95,3 +95,81 @@ test('without Steam running, or a Steam without a display, there is nothing to r
   assert.equal(adopt({}, { steamPid: () => 0 }), false);
   assert.equal(adopt({}, { environOf: () => 'HOME=/home/deck' }), false);
 });
+
+const session = require('../../app/util/linuxSession.js');
+
+test('the XWayland relaunch is written to the startup journal with its method', () => {
+  const lines = [];
+  const report = (stage, fields) => lines.push([stage, fields]);
+  const started = [];
+  const start = (file, args) => (started.push([file, ...args]), { pid: 77, on() {}, unref() {} });
+  const options = { platform: 'linux', env: { ...wayland, APPIMAGE: '/a.AppImage' }, argv: ['/m/aw'], execPath: '/m/aw', xServerUp: () => true, report, start };
+  assert.equal(session.restartThroughXWayland({ ...options, canRun: () => true }), true);
+  assert.deepEqual(started, [['/m/aw', X11_SWITCH]]);
+  assert.equal(lines[0][0], 'platform:session:x11-relaunch');
+  assert.equal(lines[0][1].method, 'appimage-mounted-binary');
+  assert.equal(lines[0][1].pid, 77);
+
+  assert.equal(session.restartThroughXWayland({ ...options, canRun: () => false }), false, 'a binary that cannot start keeps this process');
+  assert.equal(lines[1][0], 'platform:session:x11-relaunch-failed');
+  assert.equal(started.length, 1);
+});
+
+test('the startup journal sits in the profile folder, is capped, and stays off Windows', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  assert.equal(session.startupJournalFile({ env: { XDG_CONFIG_HOME: '/c' }, argv: ['aw'], home: '/h' }), path.join('/c', 'Achievement Watcher Next', 'startup-session.log'));
+  assert.equal(session.startupJournalFile({ env: {}, argv: ['aw', '--user-data-dir=/p'], home: '/h' }), path.join('/p', 'startup-session.log'));
+  assert.equal(session.startupJournalFile({ env: {}, argv: ['aw', '--user-data-dir', '/q'], home: '/h' }), path.join('/q', 'startup-session.log'));
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-journal-'));
+  try {
+    const file = path.join(dir, 'sub', 'startup-session.log');
+    const report = session.createStartupJournal({ platform: 'linux', file, now: () => new Date(0) });
+    report('platform:session:start', { display: true });
+    report('platform:session:x11-relaunch', { method: 'electron-binary' });
+    const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /^1970-01-01T00:00:00\.000Z pid \d+ platform:session:start \{"display":true\}$/);
+    fs.writeFileSync(file, 'x'.repeat(300 * 1024));
+    report('platform:session:start', {});
+    assert.ok(fs.statSync(file).size < 1024, 'a full journal starts over');
+    const windows = session.createStartupJournal({ platform: 'win32', file: path.join(dir, 'win.log') });
+    windows('platform:session:start', {});
+    assert.equal(fs.existsSync(path.join(dir, 'win.log')), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  assert.equal(session.noNewPrivileges(() => 'Name:\taw\nNoNewPrivs:\t1\n'), '1');
+  assert.equal(session.noNewPrivileges(() => ''), null);
+  const facts = session.sessionFacts({ env: { XDG_SESSION_TYPE: 'wayland', DISPLAY: ':0', HOME: '/secret' }, argv: ['aw', X11_SWITCH] });
+  assert.equal(facts.ozonePlatform, 'x11');
+  assert.equal(facts.relaunchedForX11, true);
+  assert.equal(JSON.stringify(facts).includes('/secret'), false, 'no environment value is written');
+});
+
+test('a popup the compositor moved is logged with both boxes, a focus it took too', (t) => {
+  const { EventEmitter } = require('node:events');
+  const { createWindowDiagnostics } = require('../../app/util/linuxWindowDiagnostics.js');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const logs = [];
+  const diagnostics = createWindowDiagnostics({ log: (m) => logs.push(m), session: () => ({ sessionType: 'wayland', ozonePlatform: 'x11' }), platform: 'linux' });
+  const win = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
+    isVisible: () => false,
+    isFocused: () => false,
+    getBounds: () => ({ x: 40, y: 0, width: 300, height: 100 }),
+  });
+  diagnostics.track(win, { kind: 'popup', requested: { x: 0, y: 0, width: 300, height: 100 } });
+  diagnostics.track(win, { kind: 'popup', requested: { x: 0, y: 0, width: 300, height: 100 } });
+  win.emit('show');
+  t.mock.timers.tick(200);
+  assert.equal(logs.length, 1, 'tracked once');
+  assert.match(logs[0], /moved by the compositor/);
+  win.emit('focus');
+  assert.match(logs[1], /took the keyboard focus/);
+  const off = createWindowDiagnostics({ log: (m) => logs.push(m), platform: 'win32' });
+  off.track(Object.assign(new EventEmitter(), { isVisible: () => true }), { kind: 'popup', requested: {} });
+  assert.equal(logs.length, 2, 'nothing on Windows');
+});

@@ -77,6 +77,54 @@ test('on Wayland the Screenshot portal takes the shot, and the screen-sharing di
   assert.match(logs.at(-1), /ScreenCast portal/);
 });
 
+test('without a Screenshot portal, the screen-sharing session saved by the recorder shoots before Chromium asks', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-shot-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const asked = [];
+  const logs = [];
+  let restoredWorks = true;
+  const take = createScreenshotTaker({
+    desktopCapturer: { getSources: async () => (asked.push('chromium'), [{ thumbnail: image(png(1600, 900)) }]) },
+    screen,
+    log: (m) => logs.push(m),
+    wayland: true,
+    takePortalShot: async () => {
+      throw new Error('no Screenshot portal');
+    },
+    restoredShot: async () => {
+      if (!restoredWorks) throw new Error('gpu-screen-recorder could not take the screenshot');
+      return png(1920, 1080);
+    },
+  });
+  assert.ok(await take({ file: path.join(dir, 'a.png') }));
+  assert.deepEqual(asked, []);
+  assert.match(logs.at(-1), /restored session/);
+  restoredWorks = false;
+  assert.ok(await take({ file: path.join(dir, 'b.png') }));
+  assert.deepEqual(asked, ['chromium']);
+});
+
+test('gpu-screen-recorder shoots through the portal with the shared token and leaves no file behind', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gsrshot-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const { createGsrScreenshot } = require(path.join(root, 'electron', 'gsrScreenshot.js'));
+  let seen = null;
+  const shoot = createGsrScreenshot({
+    command: 'gpu-screen-recorder',
+    tokenFile: '/cfg/portal-restore-token',
+    tmpDir: dir,
+    run: (command, args, options, done) => {
+      seen = args;
+      fs.writeFileSync(args[args.indexOf('-o') + 1], png(800, 600));
+      done(null, '', '');
+    },
+  });
+  assert.ok((await shoot()).equals(png(800, 600)));
+  assert.deepEqual(seen.slice(0, 6), ['-w', 'portal', '-restore-portal-session', 'yes', '-portal-session-token-filepath', '/cfg/portal-restore-token']);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.deepEqual(fs.readdirSync(dir), []);
+});
+
 test('screenshots the user refused, or has not answered yet, are not asked for again through the screen-sharing dialog', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-shot-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

@@ -51,7 +51,20 @@ function createScreenshotTaker({
   wayland = process.env.XDG_SESSION_TYPE === 'wayland',
   takePortalShot = portalScreenshot,
   grabFrame = async () => null,
+  restoredShot = null,
 }) {
+  // The screen-sharing portal: the session the user already allowed when it can be restored.
+  async function screenCastPng() {
+    if (restoredShot) {
+      try {
+        return { data: await restoredShot(), via: 'ScreenCast portal, restored session' };
+      } catch (err) {
+        log(`[souvenir] ${err.message || err}; asking through Chromium`);
+      }
+    }
+    return { data: await capturerPng({ desktopCapturer, screen }), via: 'ScreenCast portal' };
+  }
+
   async function capture() {
     const frame = await grabFrame();
     if (frame) return { data: frame, via: 'clip recorder stream' };
@@ -62,7 +75,7 @@ function createScreenshotTaker({
       // Asked or refused: the screen-sharing dialog would only ask the same thing again.
       if (err.refused || err.unanswered) throw err;
       log(`[souvenir] Screenshot portal: ${err.message || err}; trying the screen-sharing portal`);
-      return { data: await capturerPng({ desktopCapturer, screen }), via: 'ScreenCast portal' };
+      return screenCastPng();
     }
   }
 

@@ -183,7 +183,8 @@ function plainWinePrefixes(ctx) {
   return [ctx.env.WINEPREFIX, path.join(ctx.home, '.wine')].filter(Boolean).map((dir) => ({ path: dir, kind: 'wine' }));
 }
 
-function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [] } = {}) {
+// `manual` is the list the user added in the first-run guide (manualPrefixes.js).
+function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], manual = () => require('./manualPrefixes.js').list() } = {}) {
   const ctx = { env, home };
   const candidates = [
     ...plainWinePrefixes(ctx),
@@ -191,7 +192,7 @@ function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [] }
     ...lutrisPrefixes(ctx),
     ...heroicPrefixes(ctx),
     ...bottlesPrefixes(ctx),
-    ...extra.map((dir) => ({ path: dir, kind: 'manual' })),
+    ...[...extra, ...manual()].map((dir) => ({ path: dir, kind: 'manual' })),
   ];
   const seen = new Set();
   const prefixes = [];

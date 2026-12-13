@@ -65,12 +65,46 @@ function run(command, args) {
   });
 }
 
+// DroidDeck (Android handhelds) unpacks each AppImage under this folder and owns its menu entry and launch.
+const DROIDDECK_APP = /^\/opt\/appimages\/user\/[^/]+\/app\/[^/]+$/;
+
+function isDroidDeckExecutable(file) {
+  return DROIDDECK_APP.test(String(file || ''));
+}
+
+// The program an entry written by AW starts: the first quoted word of its Exec line.
+function entryTarget(content) {
+  const match = /^Exec="((?:[^"\\]|\\.)*)"/m.exec(content);
+  return match ? match[1].replace(/\\(["\\])/g, '$1') : '';
+}
+
+/*
+  Under DroidDeck, an entry an older AW wrote that starts the DroidDeck copy is removed, and nothing
+  new is written: DroidDeck's own entry sets up the environment the app needs there.
+*/
+function retireUnderDroidDeck(file) {
+  let content = '';
+  try {
+    content = fs.readFileSync(file, 'utf8');
+  } catch {
+    return false;
+  }
+  const ours = content.includes('\nName=Achievement Watcher Next\n') && content.includes('\nStartupWMClass=achievement-watcher\n');
+  if (!ours || !isDroidDeckExecutable(entryTarget(content))) return false;
+  fs.rmSync(file, { force: true });
+  return true;
+}
+
 /*
   Writes the entry and the icon, then asks xdg-mime to route the scheme to it. Resolves to what
   happened, for the log; a desktop without xdg-utils still gets the menu entry.
 */
 async function install({ protocol, iconSource, args = [], execPath = process.execPath, ctx = {}, exec = run } = {}) {
   const file = applicationFile(ctx);
+  if (isDroidDeckExecutable((ctx.env || process.env).APPIMAGE || execPath)) {
+    const removed = retireUnderDroidDeck(file);
+    return { file, changed: removed, handler: false, detail: 'DroidDeck manages the menu entry', managedBy: 'droiddeck' };
+  }
   const changed = writeIfChanged(file, applicationEntry({ command: launchCommand({ env: ctx.env || process.env, execPath, args }), protocol }));
   if (iconSource) {
     try {
@@ -84,4 +118,4 @@ async function install({ protocol, iconSource, args = [], execPath = process.exe
   return { file, changed, handler: mime.ok, detail: mime.output };
 }
 
-module.exports = { DESKTOP_FILE, applicationFile, iconFile, applicationEntry, install };
+module.exports = { DESKTOP_FILE, applicationFile, iconFile, applicationEntry, install, isDroidDeckExecutable };

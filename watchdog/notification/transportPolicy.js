@@ -25,6 +25,9 @@ const REASON = {
   REMEMBERED_TOAST: 'remembered-toast',
   GAME_MODE: 'game-mode',
   STEAM_TOAST: 'steam-toast',
+  ROUTE_POPUP: 'route-popup',
+  ROUTE_SYSTEM: 'route-system',
+  ROUTE_DECKY_MISSING: 'route-decky-missing',
 };
 
 // Game states (queryUserNotificationState FULLSCREEN_KIND) where Windows holds back an ordinary
@@ -51,11 +54,31 @@ function isOverlayCoolingDown(now = Date.now()) {
   return overlayFailedAt > 0 && now - overlayFailedAt < OVERLAY_COOLDOWN_MS;
 }
 
+/*
+  A Linux delivery route other than `auto` (util/notificationRoute.js), or null to plan as before.
+  Each route gives exactly one notification: the Steam toast with AW's popup only on its definite
+  failure, the popup with the system notification only on the popup's definite failure.
+*/
+function planRoute(route, plan, signals) {
+  if (route === 'decky') {
+    if (signals.deckyReady === true) return { ...plan, decky: true, fallbackToOverlay: signals.overlayHost === 'ipc', reason: REASON.STEAM_TOAST };
+    if (signals.deckyListening === true) return { ...plan, websocket: true, reason: REASON.STEAM_TOAST };
+    if (signals.overlayHost === 'ipc') return { ...plan, overlay: true, reason: REASON.ROUTE_DECKY_MISSING };
+    return { ...plan, toast: true, reason: REASON.ROUTE_DECKY_MISSING };
+  }
+  if (route === 'popup' && signals.overlayHost === 'ipc') {
+    return { ...plan, overlay: true, fallbackToToast: signals.toastHidden !== true, reason: REASON.ROUTE_POPUP };
+  }
+  // Game Mode shows no system notification: the choice falls back to what Automatic does there.
+  if (route === 'system' && signals.toastHidden !== true) return { ...plan, toast: true, reason: REASON.ROUTE_SYSTEM };
+  return null;
+}
+
 // `websocket` is the user's broadcast setting, independent of the display transport - external
 // clients keep receiving unlocks whichever popup the user sees. `fallbackToToast` authorizes ONE
 // toast, and only when the overlay reports a definite failure, so a fallback can never race the
 // primary transport into a duplicate. `breakthrough` asks for a toast Windows shows over a game.
-function planDelivery({ mode, websocket = false, signals = {}, now = Date.now() } = {}) {
+function planDelivery({ mode, websocket = false, signals = {}, now = Date.now(), route = 'auto' } = {}) {
   const chosen = normalizeMode(mode);
   const broadcast = websocket === true || chosen !== 'toast';
   const plan = {
@@ -67,8 +90,15 @@ function planDelivery({ mode, websocket = false, signals = {}, now = Date.now() 
     reason: REASON.OVERLAY,
   };
 
+  const routed = planRoute(route, plan, signals);
+  if (routed) return routed;
+
   // Steam's Game Mode displays no system notification at all. The Decky plugin's Steam toast is
-  // always drawn there; otherwise the overlay is the only popup there is.
+  // always drawn there; otherwise the overlay is the only popup there is. Over the bridge the
+  // plugin reports what it did, so the popup can stand in when it shows nothing.
+  if (signals.toastHidden === true && signals.deckyReady === true) {
+    return { ...plan, decky: true, fallbackToOverlay: signals.overlayHost === 'ipc', reason: REASON.STEAM_TOAST };
+  }
   if (signals.toastHidden === true && signals.deckyListening === true) return { ...plan, websocket: true, reason: REASON.STEAM_TOAST };
   if (signals.toastHidden === true && signals.overlayHost === 'ipc') return { ...plan, overlay: true, reason: REASON.GAME_MODE };
 

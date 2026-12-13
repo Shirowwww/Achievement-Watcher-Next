@@ -63,15 +63,99 @@ function xwaylandRelaunch({
   return { execPath, args: [...args, X11_SWITCH] };
 }
 
-// Starts the XWayland copy and reports whether this process should exit now, before it does any work.
-function restartThroughXWayland(options) {
+/*
+  Starts the XWayland copy and reports whether this process should exit now, before it does any work.
+  A binary that cannot be started (a stale AppImage mount) keeps this process running on Wayland
+  rather than leaving the user with nothing. `report` writes to the startup journal.
+*/
+function restartThroughXWayland({ report = () => {}, start = spawn, canRun = isExecutable, ...options } = {}) {
   const command = xwaylandRelaunch(options);
   if (!command) return false;
-  const child = spawn(command.execPath, command.args, { detached: true, stdio: 'inherit' });
-  // A failed spawn (a stale AppImage path) must not become an uncaught exception at startup.
+  const env = options.env || process.env;
+  const method = env.APPIMAGE ? 'appimage-mounted-binary' : 'electron-binary';
+  if (!canRun(command.execPath)) {
+    report('platform:session:x11-relaunch-failed', { method, error: `${command.execPath} cannot be started` });
+    return false;
+  }
+  let child;
+  try {
+    child = start(command.execPath, command.args, { detached: true, stdio: 'inherit' });
+  } catch (err) {
+    report('platform:session:x11-relaunch-failed', { method, error: err.message });
+    return false;
+  }
+  // A failed spawn must not become an uncaught exception at startup.
   child.on('error', (err) => console.warn(`[linuxSession] XWayland relaunch failed: ${err.message}`));
   child.unref();
+  report('platform:session:x11-relaunch', { method, pid: child.pid || null, noNewPrivileges: noNewPrivileges() });
   return true;
+}
+
+function isExecutable(file) {
+  try {
+    require('fs').accessSync(file, require('fs').constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// NoNewPrivs from /proc/self/status: set, it keeps an AppImage's FUSE mount from starting a copy.
+function noNewPrivileges(read = () => require('fs').readFileSync('/proc/self/status', 'utf8')) {
+  try {
+    const match = /(?:^|\n)NoNewPrivs:\s*(\d+)/.exec(read());
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+const JOURNAL_NAME = 'startup-session.log';
+const JOURNAL_MAX_BYTES = 256 * 1024;
+
+// The user data folder before Electron is loaded: --user-data-dir, else the XDG config folder.
+function startupJournalFile({ env = process.env, argv = process.argv, home = require('os').homedir() } = {}) {
+  const path = require('path');
+  const { APP_DATA_DIR_NAME } = require('./userDataPath.js');
+  const at = argv.findIndex((arg) => arg === '--user-data-dir' || arg.startsWith('--user-data-dir='));
+  const chosen = at < 0 ? '' : argv[at].includes('=') ? argv[at].slice(argv[at].indexOf('=') + 1) : argv[at + 1] || '';
+  const root = chosen || path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), APP_DATA_DIR_NAME);
+  return path.join(root, JOURNAL_NAME);
+}
+
+/*
+  A few lines about how the session started, written before the logger exists (it would only start
+  after a relaunch has already happened). Linux only; a journal that cannot be written is skipped.
+*/
+function createStartupJournal({ platform = process.platform, file = null, io = require('fs'), now = () => new Date() } = {}) {
+  if (platform !== 'linux') return () => {};
+  const target = file || startupJournalFile();
+  return function report(stage, fields = {}) {
+    const line = `${now().toISOString()} pid ${process.pid} ${stage} ${JSON.stringify(fields)}\n`;
+    try {
+      io.mkdirSync(require('path').dirname(target), { recursive: true });
+      if (io.existsSync(target) && io.statSync(target).size > JOURNAL_MAX_BYTES) io.writeFileSync(target, line);
+      else io.appendFileSync(target, line);
+    } catch {
+      /* the session still starts */
+    }
+  };
+}
+
+// What decides where the windows can go, without any value of the environment beyond its presence.
+function sessionFacts({ env = process.env, argv = process.argv } = {}) {
+  const ozone = argv.find((arg) => arg.startsWith('--ozone-platform'));
+  return {
+    sessionType: env.XDG_SESSION_TYPE || null,
+    desktop: env.XDG_CURRENT_DESKTOP || null,
+    display: Boolean(env.DISPLAY),
+    waylandDisplay: Boolean(env.WAYLAND_DISPLAY),
+    ozonePlatform: ozone ? ozone.split('=')[1] || 'set' : 'automatic',
+    relaunchedForX11: argv.includes(X11_SWITCH),
+    appImage: Boolean(env.APPIMAGE),
+    gamescope: env.XDG_CURRENT_DESKTOP === 'gamescope' || Boolean(env.GAMESCOPE_WAYLAND_DISPLAY),
+    noNewPrivileges: noNewPrivileges(),
+  };
 }
 
 function readEnviron(pid) {
@@ -112,4 +196,14 @@ function adoptSteamDisplay({
   return true;
 }
 
-module.exports = { xwaylandRelaunch, xServerListening, restartThroughXWayland, adoptSteamDisplay, X11_SWITCH };
+module.exports = {
+  xwaylandRelaunch,
+  xServerListening,
+  restartThroughXWayland,
+  adoptSteamDisplay,
+  createStartupJournal,
+  startupJournalFile,
+  sessionFacts,
+  noNewPrivileges,
+  X11_SWITCH,
+};

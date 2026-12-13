@@ -79,9 +79,14 @@ class FakeNotification extends EventEmitter {
 }
 FakeNotification.created = [];
 
+// A system without notify-send: Electron's Notification shows it, as before notify-send was used.
+const noNotifySend = () => {
+  throw Object.assign(new Error('spawn notify-send ENOENT'), { code: 'ENOENT' });
+};
+
 test('the app shows it with a local icon only, and a click opens the game', async () => {
   const opened = [];
-  const notifier = createDesktopNotifier({ Notification: FakeNotification, onClick: (target) => opened.push(target), hasService: async () => true, platform: 'linux' });
+  const notifier = createDesktopNotifier({ Notification: FakeNotification, onClick: (target) => opened.push(target), hasService: async () => true, platform: 'linux', spawnProcess: noNotifySend });
   assert.equal(await notifier.show({ title: 'T', body: 'B', icon: 'https://cdn/x.jpg', urgent: true, appid: '400', achievement: 'A' }), true);
   const [shown] = FakeNotification.created;
   assert.equal(shown.shown, true);
@@ -106,6 +111,7 @@ test('without a notification service nothing is shown, and the bus is asked agai
   const notifier = createDesktopNotifier({
     Notification: FakeNotification,
     platform: 'linux',
+    spawnProcess: noNotifySend,
     now: () => clock,
     log: (m) => logs.push(m),
     hasService: async () => {

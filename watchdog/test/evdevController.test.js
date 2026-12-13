@@ -151,3 +151,30 @@ test('the backend polls every pad through the ioctls and drops one that stops an
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('a Sony pad read natively keeps Square as X and Triangle as Y; xpad and Steam Input keep their codes', () => {
+  const backendFor = (id) => {
+    const bench = fakeSysfs([['event7', PAD_KEYS, '0', id]]);
+    const ioctl = (fd, request, buffer) => {
+      if (request === evdev.EVIOCGKEY) keysDown(0x133).copy(buffer);
+      return 0;
+    };
+    const logger = { info: () => {}, warn: () => {} };
+    const options = { buttonMasks: masks, guideMask: GUIDE, sysInput: bench.sys, devInput: bench.dev, ioctl };
+    return { bench, backend: evdev.createEvdevPollingBackend(logger, options) };
+  };
+  const cases = [
+    [{ vendor: '054c', product: '0ce6' }, XINPUT_BUTTONS.Y],
+    [{ vendor: '045e', product: '028e' }, XINPUT_BUTTONS.X],
+    [{ vendor: '28de', product: '11ff' }, XINPUT_BUTTONS.X],
+  ];
+  for (const [id, expected] of cases) {
+    const { bench, backend } = backendFor(id);
+    try {
+      assert.equal(backend.poll()[0].buttons, expected, `${id.vendor}:${id.product}`);
+    } finally {
+      backend.shutdown();
+      fs.rmSync(bench.root, { recursive: true, force: true });
+    }
+  }
+});

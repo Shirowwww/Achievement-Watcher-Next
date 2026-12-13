@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasCapabilityBit, loadIoctl } = require('../../util/evdevRumble.js');
+const { createTouchpadReader, isSonyPad } = require('./sonyTouchpad.js');
 
 /*
   Linux controller input, read from each pad's event device. Like XInput it is a snapshot per poll:
@@ -36,6 +37,10 @@ const BUTTON_CODES = [
   [0x222, 'DPAD_LEFT'],
   [0x223, 'DPAD_RIGHT'],
 ];
+// hid-sony and hid-playstation follow the kernel's gamepad layout: 0x133 is Triangle, 0x134 Square.
+const SONY_FACE = { X: 'Y', Y: 'X' };
+const SONY_BUTTON_CODES = BUTTON_CODES.map(([code, name]) => [code, SONY_FACE[name] || name]);
+const SONY_VENDOR = '054c';
 const ABS = { X: 0x00, Y: 0x01, Z: 0x02, RX: 0x03, RY: 0x04, RZ: 0x05, HAT0X: 0x10, HAT0Y: 0x11 };
 
 const KEY_BYTES = 96; // (KEY_MAX + 1) / 8
@@ -71,9 +76,9 @@ function hatButtons(axes, masks) {
 }
 
 // Raw state in XInput's shape; evdev's Y axes grow downwards, XInput's upwards.
-function stateFromReadings(keys, axes, { buttonMasks, guideMask, deviceKey }) {
+function stateFromReadings(keys, axes, { buttonMasks, guideMask, deviceKey, sonyLayout = false }) {
   let buttons = hatButtons(axes, buttonMasks);
-  for (const [code, name] of BUTTON_CODES) {
+  for (const [code, name] of sonyLayout ? SONY_BUTTON_CODES : BUTTON_CODES) {
     if (isKeyDown(keys, code)) buttons |= buttonMasks[name];
   }
   return {
@@ -89,13 +94,16 @@ function stateFromReadings(keys, axes, { buttonMasks, guideMask, deviceKey }) {
   };
 }
 
-function isSteamVirtualPad(sysInput, name) {
-  const read = (field) => fs.readFileSync(path.join(sysInput, name, 'device', 'id', field), 'utf8').trim();
+function readId(sysInput, name, field) {
   try {
-    return read('vendor') === STEAM_VIRTUAL_PAD.vendor && read('product') === STEAM_VIRTUAL_PAD.product;
+    return fs.readFileSync(path.join(sysInput, name, 'device', 'id', field), 'utf8').trim().toLowerCase();
   } catch {
-    return false;
+    return '';
   }
+}
+
+function isSteamVirtualPad(sysInput, name) {
+  return readId(sysInput, name, 'vendor') === STEAM_VIRTUAL_PAD.vendor && readId(sysInput, name, 'product') === STEAM_VIRTUAL_PAD.product;
 }
 
 /*
@@ -104,6 +112,33 @@ function isSteamVirtualPad(sysInput, name) {
   only the virtual pads then sees each press once, wherever it comes from.
 */
 function listPads(sysInput = SYS_INPUT) {
+  const pads = gamepadDevices(sysInput);
+  const virtual = pads.filter((pad) => isSteamVirtualPad(sysInput, pad.name));
+  return (virtual.length ? virtual : pads).sort((a, b) => Number(a.name.slice(5)) - Number(b.name.slice(5))).slice(0, MAX_PADS);
+}
+
+// The HID device behind an event device: its hidraw node sits under the same parent.
+function hidParentOf(sysInput, name) {
+  try {
+    return fs.realpathSync(path.join(sysInput, name, 'device', 'device'));
+  } catch {
+    return '';
+  }
+}
+
+/*
+  Physical DualShock 4 and DualSense pads, even while Steam Input hides them behind its virtual pad:
+  their touchpad click is read from their own hidraw node (sonyTouchpad.js).
+*/
+function listSonyPads(sysInput = SYS_INPUT) {
+  return gamepadDevices(sysInput)
+    .map((pad) => ({ name: pad.name, vendor: readId(sysInput, pad.name, 'vendor'), product: readId(sysInput, pad.name, 'product') }))
+    .filter((pad) => isSonyPad(pad.vendor, pad.product))
+    .map((pad) => ({ ...pad, hidParent: hidParentOf(sysInput, pad.name) }))
+    .filter((pad) => pad.hidParent);
+}
+
+function gamepadDevices(sysInput) {
   let names = [];
   try {
     names = fs.readdirSync(sysInput).filter((name) => /^event\d+$/.test(name));
@@ -121,8 +156,7 @@ function listPads(sysInput = SYS_INPUT) {
       continue;
     }
   }
-  const virtual = pads.filter((pad) => isSteamVirtualPad(sysInput, pad.name));
-  return (virtual.length ? virtual : pads).sort((a, b) => Number(a.name.slice(5)) - Number(b.name.slice(5))).slice(0, MAX_PADS);
+  return pads;
 }
 
 function createEvdevPollingBackend(logger, options = {}) {
@@ -130,9 +164,26 @@ function createEvdevPollingBackend(logger, options = {}) {
   const sysInput = options.sysInput || SYS_INPUT;
   const devInput = options.devInput || DEV_INPUT;
   const ioctl = options.ioctl || loadIoctl();
+  const touchpad = options.touchpadReader || createTouchpadReader({ logger });
   const opened = new Map();
   const refused = new Set();
+  let sonyPads = [];
   let scannedAt = 0;
+
+  /*
+    The click of a Sony pad's touchpad: its own, or, behind Steam Input, the one physical Sony pad's
+    for the one virtual pad (two of either would be a guess). TOUCHPAD_CLICK joins the buttons when
+    the caller has a mask for it.
+  */
+  function withTouchpad(state, pad) {
+    let source = null;
+    if (pad.sony) source = sonyPads.find((sony) => sony.name === pad.name) || null;
+    else if (pad.steamVirtual && sonyPads.length === 1 && [...opened.values()].filter((other) => other.steamVirtual).length === 1) source = sonyPads[0];
+    const pressed = source ? touchpad.snapshot(source) : null;
+    if (pressed === null) return state;
+    const mask = buttonMasks.TOUCHPAD_CLICK || 0;
+    return { ...state, touchpad: pressed, buttons: pressed && mask ? (state.buttons | mask) >>> 0 : state.buttons };
+  }
 
   function close(name) {
     try {
@@ -144,6 +195,7 @@ function createEvdevPollingBackend(logger, options = {}) {
   function rescan() {
     scannedAt = Date.now();
     const pads = listPads(sysInput);
+    sonyPads = listSonyPads(sysInput);
     const present = new Set(pads.map((pad) => pad.name));
     for (const name of opened.keys()) {
       if (!present.has(name)) close(name);
@@ -151,7 +203,9 @@ function createEvdevPollingBackend(logger, options = {}) {
     for (const pad of pads) {
       if (opened.has(pad.name)) continue;
       try {
-        opened.set(pad.name, { fd: fs.openSync(path.join(devInput, pad.name), 'r'), axes: pad.axes });
+        const sonyLayout = readId(sysInput, pad.name, 'vendor') === SONY_VENDOR;
+        const flags = { sony: sonyPads.some((sony) => sony.name === pad.name), steamVirtual: isSteamVirtualPad(sysInput, pad.name) };
+        opened.set(pad.name, { fd: fs.openSync(path.join(devInput, pad.name), 'r'), axes: pad.axes, sonyLayout, ...flags });
         refused.delete(pad.name);
         logger.info('controller:evdev:opened', { device: pad.name });
       } catch (err) {
@@ -163,7 +217,7 @@ function createEvdevPollingBackend(logger, options = {}) {
     }
   }
 
-  function read(name, { fd, axes }) {
+  function read(name, { fd, axes, sonyLayout }) {
     const keys = Buffer.alloc(KEY_BYTES);
     if (ioctl(fd, EVIOCGKEY, keys) < 0) throw new Error(`EVIOCGKEY refused by ${name}`);
     const values = new Map();
@@ -172,7 +226,7 @@ function createEvdevPollingBackend(logger, options = {}) {
       if (ioctl(fd, eviocgabs(axis), info) < 0) throw new Error(`EVIOCGABS refused by ${name}`);
       values.set(axis, { value: info.readInt32LE(0), min: info.readInt32LE(4), max: info.readInt32LE(8) });
     }
-    return stateFromReadings(keys, values, { buttonMasks, guideMask, deviceKey: `evdev:${name}` });
+    return stateFromReadings(keys, values, { buttonMasks, guideMask, deviceKey: `evdev:${name}`, sonyLayout });
   }
 
   return {
@@ -182,7 +236,7 @@ function createEvdevPollingBackend(logger, options = {}) {
       const states = [];
       for (const [name, pad] of opened) {
         try {
-          states.push(read(name, pad));
+          states.push(withTouchpad(read(name, pad), pad));
         } catch (err) {
           logger.warn('controller:evdev:read-failed', { device: name, error: err.message || String(err) });
           close(name);
@@ -192,8 +246,9 @@ function createEvdevPollingBackend(logger, options = {}) {
     },
     shutdown() {
       for (const name of opened.keys()) close(name);
+      touchpad.dispose();
     },
   };
 }
 
-module.exports = { createEvdevPollingBackend, listPads, stateFromReadings, EVIOCGKEY, eviocgabs, ABS };
+module.exports = { createEvdevPollingBackend, listPads, listSonyPads, stateFromReadings, EVIOCGKEY, eviocgabs, ABS };

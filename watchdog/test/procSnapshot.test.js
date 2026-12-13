@@ -137,3 +137,27 @@ test('tasklist.isProcessRunning answers by process name and by pid', LINUX_ONLY,
   assert.equal(await tasklist.isProcessRunning('aw-no-such-binary'), false);
   assert.equal(await tasklist.isProcessRunning(''), false);
 });
+
+// /proc always holds this process, so an empty read is a failed one (EMFILE, a busy system).
+// Published as empty, it would read as every game having exited and end their playtime.
+test('a /proc read that yields no process is an error, never an empty snapshot', (t) => {
+  const fs = require('fs');
+  const snapshot = require('../util/procSnapshot.js');
+  t.mock.method(fs, 'readdirSync', () => ['1', '42', 'self']);
+  t.mock.method(fs, 'readFileSync', () => {
+    throw Object.assign(new Error('too many open files'), { code: 'EMFILE' });
+  });
+  assert.throws(() => snapshot.listSync(), /no readable process/i);
+});
+
+test('one failed /proc read does not stop process listing for the rest of the session', LINUX_ONLY, async (t) => {
+  const fs = require('fs');
+  const { tasklist } = load();
+  const readdir = t.mock.method(fs, 'readdirSync', () => {
+    throw Object.assign(new Error('too many open files'), { code: 'EMFILE' });
+  });
+  await assert.rejects(tasklist.list());
+  readdir.mock.restore();
+  const rows = await tasklist.list();
+  assert.ok(rows.some((entry) => entry.pid === process.pid));
+});

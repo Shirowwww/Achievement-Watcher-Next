@@ -35,6 +35,18 @@ function findGsr({ env = process.env, flatpakApps = ['/var/lib/flatpak/app', pat
   return flatpakApps.some((dir) => fs.existsSync(path.join(dir, GSR_FLATPAK))) ? 'flatpak' : null;
 }
 
+// gpu-screen-recorder on PATH shoots through the screen-sharing session the clip recorder saved.
+function restoredScreenCast(userData, { env = process.env } = {}) {
+  if (env.XDG_SESSION_TYPE !== 'wayland' || !onPath(GSR, env)) return null;
+  const { prepare } = require('../util/portalToken.js');
+  const { createGsrScreenshot } = require('./gsrScreenshot.js');
+  try {
+    return createGsrScreenshot({ command: GSR, tokenFile: prepare(userData) });
+  } catch {
+    return null;
+  }
+}
+
 function createSouvenirService({ electron, userData, log, reply = () => {} }) {
   const { app, BrowserWindow, session, desktopCapturer, screen } = electron;
   const costFile = path.join(userData, COST_FILE);
@@ -50,7 +62,7 @@ function createSouvenirService({ electron, userData, log, reply = () => {} }) {
     // The clip was named after every unlock it holds: the Watchdog moves their links to that name.
     onRenamed: (requested, joined) => reply({ clipJoined: { requested, joined } }),
   });
-  const takeScreenshot = createScreenshotTaker({ desktopCapturer, screen, log, grabFrame: () => recorder.grabFrame() });
+  const takeScreenshot = createScreenshotTaker({ desktopCapturer, screen, log, grabFrame: () => recorder.grabFrame(), restoredShot: restoredScreenCast(userData) });
 
   function handle(msg) {
     if (msg.souvenirCapture) {

@@ -46,3 +46,17 @@ test('outside an AppImage nothing is written', (t) => {
   assert.deepEqual(commandLink.refresh({ env: {}, home }), { file: null, changed: false });
   assert.equal(fs.existsSync(path.join(home, '.local')), false);
 });
+
+test('under DroidDeck no link is made, and an old one into its copy is removed', linuxOnly, (t) => {
+  const home = tempHome(t);
+  const file = commandLink.linkFile({ home });
+  const droidDeck = '/opt/appimages/user/aw/app/achievement-watcher';
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.symlinkSync(droidDeck, file);
+  assert.equal(commandLink.refresh({ env: {}, home, execPath: droidDeck }).removed, true);
+  assert.equal(fs.existsSync(path.dirname(file)) && fs.readdirSync(path.dirname(file)).length, 0);
+
+  fs.symlinkSync('/apps/Other.AppImage', file);
+  assert.equal(commandLink.refresh({ env: {}, home, execPath: droidDeck }).changed, false, "someone else's link stays");
+  assert.equal(fs.readlinkSync(file), '/apps/Other.AppImage');
+});

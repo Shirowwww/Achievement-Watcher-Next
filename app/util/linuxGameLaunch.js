@@ -80,6 +80,45 @@ function planLaunch({ exe, game } = {}, { env = process.env, home = os.homedir()
   return { kind: isWindowsProgram(exe) ? 'open' : 'spawn' };
 }
 
+function decodedClean(segment) {
+  try {
+    return !/[\0\r\n]/.test(decodeURIComponent(segment));
+  } catch {
+    return false;
+  }
+}
+
+/*
+  Only the launch links planLaunch() builds reach xdg-open: a Steam appid, a Lutris slug, a Heroic
+  game by runner (or by prefix, the older form), or Heroic's query form with a known runner. A path,
+  a file:// link or a second argument hidden in the text is refused before anything starts.
+*/
+function isLaunchUri(url) {
+  const uri = String(url == null ? '' : url);
+  if (!uri || uri.length > 2048 || /[\s\0]/.test(uri)) return false;
+  if (/^steam:\/\/rungameid\/[0-9]+$/.test(uri)) return true;
+  const segment = /^(?:lutris:rungame\/|heroic:\/\/launch\/(?:(?:legendary|gog|nile|sideload)\/)?)([^/?#]+)$/.exec(uri);
+  if (segment) return decodedClean(segment[1]);
+  try {
+    const parsed = new URL(uri);
+    const keys = [...parsed.searchParams.keys()];
+    return (
+      parsed.protocol === 'heroic:' &&
+      parsed.hostname === 'launch' &&
+      ['', '/'].includes(parsed.pathname) &&
+      !parsed.username && !parsed.password && !parsed.port && !parsed.hash &&
+      ['legendary', 'gog'].includes(parsed.searchParams.get('runner')) &&
+      parsed.searchParams.getAll('runner').length === 1 &&
+      parsed.searchParams.getAll('appName').length === 1 &&
+      Boolean(parsed.searchParams.get('appName')) &&
+      keys.every((key) => key === 'appName' || key === 'runner') &&
+      !/[\0\r\n]/.test(parsed.searchParams.get('appName'))
+    );
+  } catch {
+    return false;
+  }
+}
+
 /*
   Hands a launcher URI to the desktop through xdg-open. Electron's shell.openExternal goes through the
   OpenURI portal first and reports success even where no portal answers, so a click could do nothing
@@ -88,10 +127,11 @@ function planLaunch({ exe, game } = {}, { env = process.env, home = os.homedir()
   taken rather than being waited for.
 */
 function openUri(url, { start = spawn, settleMs = 5000 } = {}) {
+  if (!isLaunchUri(url)) return Promise.reject(new Error(`not a game launch link: ${JSON.stringify(String(url).slice(0, 200))}`));
   return new Promise((resolve, reject) => {
     const child = start('xdg-open', [url], { detached: true, stdio: ['ignore', 'ignore', 'pipe'] });
     let stderr = '';
-    child.stderr.on('data', (chunk) => (stderr += chunk));
+    child.stderr.on('data', (chunk) => (stderr = (stderr + chunk).slice(-2048)));
     const settled = setTimeout(() => {
       child.unref();
       resolve();
@@ -109,4 +149,4 @@ function openUri(url, { start = spawn, settleMs = 5000 } = {}) {
   });
 }
 
-module.exports = { planLaunch, isWindowsProgram, openUri };
+module.exports = { planLaunch, isWindowsProgram, openUri, isLaunchUri };

@@ -18,6 +18,32 @@ test('the entry hands the link to AW and declares the scheme', () => {
   assert.match(text, /^StartupWMClass=achievement-watcher$/m);
 });
 
+test('under DroidDeck no entry is written, and an old one starting its copy is removed', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-droiddeck-'));
+  const droidDeck = '/opt/appimages/user/aw/app/achievement-watcher';
+  const calls = [];
+  const exec = async (command, args) => (calls.push([command, ...args]), { ok: true, output: '' });
+  try {
+    const ctx = { env: {}, home };
+    const file = desktopEntry.applicationFile(ctx);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, desktopEntry.applicationEntry({ command: `"${droidDeck}"`, protocol: 'achievement-watcher' }));
+    const result = await desktopEntry.install({ protocol: 'achievement-watcher', execPath: droidDeck, ctx, exec });
+    assert.equal(result.managedBy, 'droiddeck');
+    assert.equal(result.changed, true);
+    assert.equal(fs.existsSync(file), false);
+    assert.deepEqual(calls, [], 'xdg-mime is left alone');
+
+    const foreign = '[Desktop Entry]\nName=Achievement Watcher Next\nExec="/opt/appimages/user/aw/app/achievement-watcher"\n';
+    fs.writeFileSync(file, foreign);
+    assert.equal((await desktopEntry.install({ protocol: 'achievement-watcher', execPath: droidDeck, ctx, exec })).changed, false);
+    assert.equal(fs.readFileSync(file, 'utf8'), foreign, 'an entry AW did not write stays');
+    assert.equal(desktopEntry.isDroidDeckExecutable('/opt/appimages/user/aw/app/sub/achievement-watcher'), false);
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test('installing writes the entry and the icon once, then routes the scheme with xdg-mime', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-desktop-'));
   const calls = [];
