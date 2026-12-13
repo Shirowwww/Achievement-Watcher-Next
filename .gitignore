@@ -70,3 +70,5 @@ playnite/obj/
 playnite/build/
 playnite/Tests/bin/
 playnite/Tests/obj/
+__pycache__/
+*.pyc
