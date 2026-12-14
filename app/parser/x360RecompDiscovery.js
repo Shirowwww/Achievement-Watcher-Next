@@ -167,13 +167,19 @@ function contentTitleId(hddDir) {
   return titles.size === 1 ? [...titles][0] : '';
 }
 
+// The folders XEXRecomp's boot makes in its data folder, long before the first unlock writes achievements.bin.
+const isXexRecompData = (hddDir) => ['hdd', 'cache0'].every((name) => ports.childPath(hddDir, name, true, readDirectory));
+
 /*
   XEXRecomp keeps <exe folder>\hdd\achievements.bin and names no title in it: the title comes from
-  the game's assets\default.xex, else the save folders the runtime made, else its log.
+  the game's assets\default.xex, else the save folders the runtime made, else its log. Before the
+  first unlock the file is awaited where the runtime will write it.
 */
 function xexRecompTarget(gameDir, hddDir) {
-  const file = ports.childPath(hddDir, 'achievements.bin', false, readDirectory);
-  if (!file || !exesIn(gameDir).length) return [];
+  const found = ports.childPath(hddDir, 'achievements.bin', false, readDirectory);
+  if (!exesIn(gameDir).length || (!found && !isXexRecompData(hddDir))) return [];
+  const file = found || path.join(hddDir, 'achievements.bin');
+  const awaited = found ? {} : { pending: true, pendingRoot: gameDir };
   const assets = ports.childPath(gameDir, 'assets', true, readDirectory);
   const xexFile = assets ? ports.childPath(assets, 'default.xex', false, readDirectory) : '';
   const xexTitle = xexFile ? cachedTitleId(xexFile) : '';
@@ -182,7 +188,7 @@ function xexRecompTarget(gameDir, hddDir) {
     debug.log(`[x360recomp] '${file}' is not listed: no default.xex, save folder or log names its title`);
     return [];
   }
-  return [{ format: 'xexrecomp', titleId, file, gameDir, folder: path.basename(gameDir), ...(xexTitle ? { xex: xexFile } : {}) }];
+  return [{ format: 'xexrecomp', titleId, file, gameDir, folder: path.basename(gameDir), ...(xexTitle ? { xex: xexFile } : {}), ...awaited }];
 }
 
 // The lists one folder entry stands for: a default.xex, a profile's JSON, an achievements or SaveData

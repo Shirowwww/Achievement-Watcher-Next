@@ -363,6 +363,38 @@ test('an XEXRecomp game is found in a user folder and a record appended to its f
   assert.equal(sent.length, 3);
 });
 
+test('an XEXRecomp game booted before its first unlock is watched, and the file it then creates toasts', async (t) => {
+  const titleId = '4E4D07FC';
+  const game = path.join(temp, 'XexBooted', 'tekken6-xexrecomp');
+  write(path.join(game, 'tekken6.exe'), 'MZ');
+  for (const folder of ['hdd', 'cache0', 'cache1']) fs.mkdirSync(path.join(game, 'hdd', folder), { recursive: true });
+  write(path.join(game, 'hdd', 'hdd', 'Content', 'E000000000000001', titleId, '00000001', 'Save', 'game.dat'), 'save');
+  const config = write(path.join(temp, 'xex-booted.db'), JSON.stringify([{ path: path.join(temp, 'XexBooted'), enabled: true }]));
+  cacheTitle(titleId, [1, 2, 3]);
+  t.after(() => watcher.stop());
+
+  const [record] = discover(config, []);
+  assert.equal(record.appid, `x360-${titleId}`);
+  assert.equal(record.data.pending, true);
+  const sent = [];
+  await watcher._internal.rediscover(ctxFor(sent), () => [record], { full: true });
+  assert.equal(watchSpec(record).dir, path.join(game, 'hdd'), 'its data folder is watched for the file');
+  assert.equal(sent.length, 0);
+
+  const now = Math.floor(Date.now() / 1000);
+  write(record.data.file, xexRecords([[2, now]]));
+  for (let waited = 0; sent.length === 0 && waited < 10000; waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(sent.map((event) => [event.achievementDisplayName, event.time]), [['Name 2', now]], 'the first unlock toasts live');
+});
+
+test('a list created after startup toasts its recent unlocks, not the old ones', async () => {
+  const titleId = '4E4D07FD';
+  const file = write(path.join(temp, 'LateList', 'hdd', 'achievements.bin'), xexRecords([[1, 1600000000], [3, Math.floor(Date.now() / 1000) - 30]]));
+  cacheTitle(titleId, [1, 2, 3]);
+  const sent = [];
+  await handleChange({ appid: `x360-${titleId}`, data: { type: 'x360recomp', format: 'xexrecomp', titleId, file, folder: 'LateList' } }, file, ctxFor(sent));
+  assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Name 3']);
+});
 
 test('a COGBox game is watched in each profile folder, and a profile not made yet from the game folder', () => {
   const root = path.join(temp, 'Collections', 'COGBox');

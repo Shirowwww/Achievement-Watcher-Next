@@ -152,3 +152,76 @@ test('a relock drops the record of that id and nothing else, and can be undone',
   assert.deepEqual(achievementReset.restore(`x360-${SAINTS_ROW}`, result.backupId).errors, []);
   assert.deepEqual(fs.readFileSync(file), original);
 });
+
+// Tekken 6's layout before its first unlock: the boot made hdd\hdd, cache0 and cache1, not achievements.bin.
+const TEKKEN_6 = '4E4D07FC';
+function bootedInstall(root, { name = 'tekken6-xexrecomp', saves = true, boot = true } = {}) {
+  const game = path.join(root, name);
+  write(path.join(game, 'tekken6.exe'), 'MZ');
+  write(path.join(game, 'logs', 'tekken6_001.log'), 'files: game: is assets\n');
+  if (boot) for (const folder of ['hdd', 'cache0', 'cache1']) fs.mkdirSync(path.join(game, 'hdd', folder), { recursive: true });
+  if (saves) write(path.join(game, 'hdd', 'hdd', 'Content', 'E000000000000001', TEKKEN_6, '00000001', 'Save', 'game.dat'), 'save');
+  return game;
+}
+
+// The title's list as dbox.tools gave it, cached so no test reaches the network.
+function cacheSchema(titleId, ids) {
+  const cache = path.join(dataRoot, 'steam_cache', 'x360recomp');
+  write(path.join(cache, `${titleId}.json`), JSON.stringify({
+    fetchedAt: Date.now(),
+    name: 'Tekken 6',
+    achievements: ids.map((id) => ({ achievement_id: id, gamerscore: 10, localizations: [{ locale: { identifier: 'en_US' }, name: `Name ${id}`, description: 'd' }] })),
+  }));
+  write(path.join(cache, `title-${titleId}.json`), JSON.stringify({ name: 'Tekken 6', marketName: '' }));
+  for (const id of ids) write(path.join(dataRoot, 'icon_cache', 'x360recomp', titleId, `${id}.png`), 'png');
+  for (const file of ['boxartlg.jpg', 'background.jpg', 'tile.png']) write(path.join(dataRoot, 'icon_cache', 'x360recomp', titleId, 'art', file), 'img');
+}
+
+test('a booted install is listed with its whole list and nothing unlocked, then reads its first unlock', async (t) => {
+  const root = tempDir(t);
+  const game = bootedInstall(path.join(root, 'games'));
+  const file = path.join(game, 'hdd', 'achievements.bin');
+  cacheSchema(TEKKEN_6, [1, 2, 3]);
+
+  const [record] = x360.scan(path.join(root, 'games'));
+  assert.equal(record.appid, `x360-${TEKKEN_6}`);
+  assert.equal(record.data.format, 'xexrecomp');
+  assert.equal(record.data.pending, true);
+  assert.equal(record.data.path, file, 'the file the runtime will write is recorded');
+  assert.equal(record.data.exe, path.join(game, 'tekken6.exe'));
+  assert.deepEqual(x360.getAchievements(record.data), []);
+  const schema = await x360.getGameData(record.data, 'english');
+  assert.deepEqual(schema.achievement.list.map((entry) => String(entry.name)), ['1', '2', '3']);
+
+  write(file, records([[2, UNLOCKED_AT]]));
+  const [after] = x360.scan(path.join(root, 'games'));
+  assert.equal(after.data.pending, undefined);
+  assert.deepEqual(x360.getAchievements(after.data), [{ id: '2', achieved: true, earned_time: UNLOCKED_AT }]);
+});
+
+test('a booted install without saves is named by its assets/default.xex', (t) => {
+  const root = tempDir(t);
+  const game = bootedInstall(path.join(root, 'games'), { saves: false });
+  const xexFile = write(path.join(game, 'assets', 'default.xex'), buildXex({ spa: Buffer.alloc(32), titleId: 0x4e4d07fc }));
+
+  const [record] = x360.scan(path.join(root, 'games'));
+  assert.equal(record.appid, `x360-${TEKKEN_6}`);
+  assert.equal(record.data.pending, true);
+  assert.equal(record.data.xex, xexFile);
+  assert.equal(portFinder.portFolderOf('tekken6-xexrecomp/assets/default.xex'), 'tekken6-xexrecomp', 'Smart Find reaches it before any unlock');
+});
+
+test('without achievements.bin, an hdd folder the runtime did not boot, or nothing naming the title, is not a game', (t) => {
+  const root = tempDir(t);
+  bootedInstall(path.join(root, 'Unnamed'), { saves: false });
+  const other = bootedInstall(path.join(root, 'NotBooted'), { boot: false, saves: false });
+  write(path.join(other, 'hdd', 'settings.cfg'), 'x');
+  write(path.join(other, 'assets', 'default.xex'), buildXex({ spa: Buffer.alloc(32), titleId: 0x4e4d07fc }));
+  const loose = path.join(root, 'Loose');
+  for (const folder of ['cache0', 'cache1']) fs.mkdirSync(path.join(loose, 'hdd', folder), { recursive: true });
+  write(path.join(loose, 'hdd', 'hdd', 'Content', 'E000000000000001', TEKKEN_6, '00000001', 'x'), 'x');
+
+  assert.deepEqual(x360.scan(path.join(root, 'Unnamed')), []);
+  assert.deepEqual(x360.scan(path.join(root, 'NotBooted')), []);
+  assert.deepEqual(x360.scan(loose), [], 'no exe beside it');
+});

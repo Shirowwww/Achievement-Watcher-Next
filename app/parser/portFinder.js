@@ -28,6 +28,7 @@ const FILES = [
   ['**/app0/eboot.bin', /(^|\/)app0\/eboot\.bin$/i, 1], // an AnyPS5 port runs beside its game's app0
   ['**/_trophy/*_*.txt', /(^|\/)_trophy\/\d+_\d+\.txt$/i, 1], // and saves its unlocks in _trophy
   ['**/hdd/achievements.bin', /(^|\/)hdd\/achievements\.bin$/i, 1], // an Xbox 360 game on the XEXRecomp runtime
+  ['**/assets/default.xex', /(^|\/)assets\/default\.xex$/i, 1], // the same before its first unlock
 ];
 // Programs: Windows, AppImage and bare Linux binaries, kept only when a port table names them.
 const PROGRAM_GLOBS = ['**/*.{exe,appimage,x86_64,arm64}', '**/!(*.*)'];

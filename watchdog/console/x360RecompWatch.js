@@ -214,8 +214,13 @@ async function handleChange(record, changedFile, ctx) {
     if (changedFile) await waitForFileStable(changedFile);
     if (await settledGoneList(record, changedFile)) return;
     const unlocked = x360.getAchievements(record.data);
-    const cache = cacheLoad(record.appid);
-    // First observation: record the baseline silently so a back-catalogue does not toast on launch.
+    let cache = cacheLoad(record.appid);
+    // A list created after startup (a first unlock) has no baseline: its recent unlocks are news.
+    if (!cache) {
+      seedBaseline(record, { keepRecent: true });
+      cache = cacheLoad(record.appid);
+    }
+    // A baseline that could not be saved only gets recorded: nothing toasts without one.
     if (cache && Array.isArray(cache.unlocked)) {
       const previous = new Set(cache.unlocked.map(String));
       const fresh = unlocked.filter((entry) => !previous.has(String(entry.id)));
