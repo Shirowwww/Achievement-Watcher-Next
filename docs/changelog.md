@@ -30,6 +30,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Count every game in the profile header.** A new setting in Settings > Appearance > Profile makes
   the game count under your name include games without achievements, such as older Steam games.
   Completed games and the average still count only games with achievements. Off by default.
+- **SteamFix (FreeTP.Org) games.** Games running SteamFix64.dll now show the achievements it
+  records in `FreeTP\UserData\Achievements.ini` inside the game folder, with their unlock times, and
+  new unlocks pop up as they happen. AW Next also leaves SteamFix in place instead of offering the
+  emulator fix over it.
 
 ### Improved
 
