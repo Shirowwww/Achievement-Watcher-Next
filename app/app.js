@@ -447,7 +447,8 @@ function libraryScopeGames() {
 
 function refreshProfileStats({ animate = false } = {}) {
   const installedOnly = installedOnlyEnabled();
-  renderProfileStats(calculateLibraryStats(libraryScopeGames(), { installedOnly, isStarted: hasBeenLaunched }), { animate });
+  const countAllGames = app.config?.achievement?.profileCountAllGames === true;
+  renderProfileStats(calculateLibraryStats(libraryScopeGames(), { installedOnly, isStarted: hasBeenLaunched, countAllGames }), { animate });
   renderProfileTrophies(installedOnly);
 }
 

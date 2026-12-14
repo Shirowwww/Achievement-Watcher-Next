@@ -441,6 +441,10 @@
           "description": "Chế độ gọn đặt ảnh đại diện, tên và thống kê của bạn trên một hàng, để thư viện hiển thị được nhiều hơn. Mũi tên trên biểu ngữ cũng chuyển đổi cài đặt này.",
           "full": "Đầy đủ",
           "compact": "Gọn"
+        },
+        "countAll": {
+          "name": "Đếm mọi trò chơi",
+          "description": "Số trò chơi dưới tên bạn cũng tính cả các trò chơi không có thành tựu, như các trò chơi Steam cũ. Trò chơi đã hoàn thành và mức trung bình vẫn chỉ tính các trò chơi có thành tựu."
         }
       }
     },

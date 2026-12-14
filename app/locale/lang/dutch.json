@@ -441,6 +441,10 @@
           "description": "Compact zet je avatar, naam en statistieken op één regel, zodat er meer van de bibliotheek past. De pijl in de banner schakelt deze instelling ook om.",
           "full": "Volledig",
           "compact": "Compact"
+        },
+        "countAll": {
+          "name": "Alle games tellen",
+          "description": "Het aantal games onder je naam telt ook games zonder prestaties mee, zoals oudere Steam-games. Voltooide games en het gemiddelde tellen nog steeds alleen games met prestaties."
         }
       }
     },

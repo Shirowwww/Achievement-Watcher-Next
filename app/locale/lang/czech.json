@@ -441,6 +441,10 @@
           "description": "Kompaktní režim umístí tvůj avatar, jméno a statistiky na jeden řádek, takže se vejde víc knihovny. Šipka v banneru toto nastavení také přepíná.",
           "full": "Plný",
           "compact": "Kompaktní"
+        },
+        "countAll": {
+          "name": "Počítat všechny hry",
+          "description": "Počet her pod tvým jménem zahrnuje i hry bez úspěchů, například starší hry ze Steamu. Dokončené hry a průměr dál počítají jen hry s úspěchy."
         }
       }
     },

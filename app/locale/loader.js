@@ -473,6 +473,12 @@ function translateUI(lang, locale, template) {
     $("#option_profileCompact option[value='false']").text(clear(band.compact.full));
     $("#option_profileCompact option[value='true']").text(clear(band.compact.compact));
   }
+  if (band && band.countAll) {
+    $('#profile-count-all-label').text(clear(band.countAll.name));
+    $('#profile-count-all-help').text(clear(band.countAll.description));
+    $("#option_profileCountAllGames option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_profileCountAllGames option[value='false']").text(clear(template.settings.common.disable));
+  }
   $('#general-options-title').text(clear(template.settings.general.sectionTitle));
   $('#general-app-title').text(clear(template.settings.general.appSectionTitle));
   $('#general-trophies-title').text(clear(template.settings.general.trophySectionTitle));

@@ -417,6 +417,10 @@
           "description": "Le mode compact place ton avatar, ton nom et tes statistiques sur une seule ligne, pour voir plus de jeux. La flèche de la bannière bascule aussi ce réglage.",
           "full": "Complet",
           "compact": "Compact"
+        },
+        "countAll": {
+          "name": "Compter tous les jeux",
+          "description": "Le nombre de jeux sous ton nom compte aussi les jeux sans succès, comme les vieux jeux Steam. Les jeux terminés et la moyenne ne comptent toujours que les jeux avec succès."
         }
       }
     },

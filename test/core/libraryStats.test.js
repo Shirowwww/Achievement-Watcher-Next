@@ -44,6 +44,31 @@ test('achievement-less games never affect completed, unlocked, total or average 
   assert.deepEqual(withAchievementlessGames, baseline);
 });
 
+test('counting every game widens the game count only, within the installed-only scope', () => {
+  const library = [
+    ...games,
+    { appid: 220, name: 'Half-Life 2', source: 'Steam', installed: false, playtime: 7200, achievement: { unlocked: 0, total: 0, list: [] } },
+    { appid: 'manual-local', manual: true, installed: true },
+    null,
+  ];
+  const tracked = calculateLibraryStats(library);
+  const all = calculateLibraryStats(library, { countAllGames: true });
+  assert.equal(tracked.total, 2);
+  assert.equal(all.total, 6, 'every game in scope, with or without achievements');
+  assert.deepEqual({ ...all, total: tracked.total }, tracked, 'unlocked, completed, started and average are unchanged');
+
+  const installed = calculateLibraryStats(library, { installedOnly: true, countAllGames: true });
+  assert.equal(installed.total, 4, 'the installed-only filter still applies');
+  assert.equal(installed.completed, 0);
+  assert.equal(installed.average, 50);
+});
+
+test('counting every game is off by default and an empty library still counts zero', () => {
+  assert.equal(calculateLibraryStats([{ appid: 7, installed: true }]).total, 0);
+  assert.equal(calculateLibraryStats([], { countAllGames: true }).total, 0);
+  assert.equal(calculateLibraryStats(null, { countAllGames: true }).total, 0);
+});
+
 test('empty and invalid libraries produce a stable zero summary', () => {
   const empty = { totalUnlocked: 0, completed: 0, total: 0, started: 0, average: 0 };
   assert.deepEqual(calculateLibraryStats([]), empty);

@@ -441,6 +441,10 @@
           "description": "Kompakt zeigt Avatar, Namen und Statistiken in einer Zeile, damit mehr von der Bibliothek Platz hat. Der Pfeil im Banner schaltet diese Einstellung ebenfalls um.",
           "full": "Vollständig",
           "compact": "Kompakt"
+        },
+        "countAll": {
+          "name": "Alle Spiele zählen",
+          "description": "Die Spielezahl unter deinem Namen zählt auch Spiele ohne Erfolge mit, etwa ältere Steam-Spiele. Abgeschlossene Spiele und der Durchschnitt zählen weiterhin nur Spiele mit Erfolgen."
         }
       }
     },

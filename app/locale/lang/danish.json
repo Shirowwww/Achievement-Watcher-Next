@@ -441,6 +441,10 @@
           "description": "Kompakt placerer din avatar, dit navn og dine statistikker på én linje, så mere af biblioteket kan vises. Pilen i banneret skifter også denne indstilling.",
           "full": "Fuld",
           "compact": "Kompakt"
+        },
+        "countAll": {
+          "name": "Tæl alle spil",
+          "description": "Antallet af spil under dit navn tæller også spil uden præstationer med, som ældre Steam-spil. Fuldførte spil og gennemsnittet tæller stadig kun spil med præstationer."
         }
       }
     },

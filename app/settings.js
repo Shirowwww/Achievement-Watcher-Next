@@ -350,6 +350,7 @@ function normalize(parsed) {
   }
 
   if (typeof options.achievement.profileCompact !== 'boolean') options.achievement.profileCompact = false;
+  if (typeof options.achievement.profileCountAllGames !== 'boolean') options.achievement.profileCountAllGames = false;
 
   if (typeof options.achievement.mergeDuplicate !== 'boolean') {
     options.achievement.mergeDuplicate = true;
@@ -811,6 +812,7 @@ function defaults() {
       libraryShowProgress: true,
       libraryShowEmptyProgress: false,
       profileCompact: false, // issue #123: the profile band folded into one row
+      profileCountAllGames: false, // issue #292: the header's game count includes games without achievements
       libraryShowSource: true,
       libraryShowHealth: true,
       libraryPlaytimeUnits: 'auto', // 'hours' keeps a long playtime in hours, never days

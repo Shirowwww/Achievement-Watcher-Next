@@ -441,6 +441,10 @@
           "description": "Ringkas menempatkan avatar, nama, dan statistikmu dalam satu baris, sehingga lebih banyak pustaka yang muat. Panah di spanduk juga mengganti pengaturan ini.",
           "full": "Penuh",
           "compact": "Ringkas"
+        },
+        "countAll": {
+          "name": "Hitung semua game",
+          "description": "Jumlah game di bawah namamu juga menghitung game tanpa pencapaian, seperti game Steam lama. Game yang tamat dan rata-rata tetap hanya menghitung game dengan pencapaian."
         }
       }
     },

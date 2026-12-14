@@ -441,6 +441,10 @@
           "description": "La modalità compatta mette avatar, nome e statistiche su una sola riga, così nella libreria entrano più giochi. Anche la freccia del banner cambia questa impostazione.",
           "full": "Completo",
           "compact": "Compatto"
+        },
+        "countAll": {
+          "name": "Conta tutti i giochi",
+          "description": "Il numero di giochi sotto il tuo nome include anche i giochi senza obiettivi, come i vecchi giochi Steam. I giochi completati e la media contano sempre solo i giochi con obiettivi."
         }
       }
     },

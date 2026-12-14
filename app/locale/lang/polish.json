@@ -441,6 +441,10 @@
           "description": "Tryb kompaktowy umieszcza awatar, nazwę i statystyki w jednym wierszu, dzięki czemu mieści się więcej biblioteki. Strzałka w banerze też przełącza to ustawienie.",
           "full": "Pełny",
           "compact": "Kompaktowy"
+        },
+        "countAll": {
+          "name": "Licz wszystkie gry",
+          "description": "Liczba gier pod twoją nazwą obejmuje też gry bez osiągnięć, na przykład starsze gry ze Steam. Ukończone gry i średnia nadal liczą tylko gry z osiągnięciami."
         }
       }
     },

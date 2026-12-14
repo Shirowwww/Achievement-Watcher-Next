@@ -441,6 +441,10 @@
           "description": "Kompakt, avatarını, adını ve istatistiklerini tek satıra koyar; böylece kitaplıktan daha fazlası sığar. Başlıktaki ok da bu ayarı değiştirir.",
           "full": "Tam",
           "compact": "Kompakt"
+        },
+        "countAll": {
+          "name": "Tüm oyunları say",
+          "description": "Adının altındaki oyun sayısı, eski Steam oyunları gibi başarımı olmayan oyunları da sayar. Tamamlanan oyunlar ve ortalama yine yalnızca başarımı olan oyunları sayar."
         }
       }
     },

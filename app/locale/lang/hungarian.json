@@ -441,6 +441,10 @@
           "description": "A kompakt mód az avatarodat, a nevedet és a statisztikáidat egy sorba teszi, így több játék fér el a könyvtárból. A szalag nyila is átkapcsolja ezt a beállítást.",
           "full": "Teljes",
           "compact": "Kompakt"
+        },
+        "countAll": {
+          "name": "Minden játék számolása",
+          "description": "A neved alatti játékszám a teljesítmények nélküli játékokat is beleszámolja, például a régebbi Steam-játékokat. A teljesített játékok és az átlag továbbra is csak a teljesítményekkel rendelkező játékokat számolja."
         }
       }
     },

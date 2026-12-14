@@ -441,6 +441,10 @@
           "description": "O modo compacto põe seu avatar, nome e estatísticas em uma só linha, para caber mais da biblioteca. A seta do banner também alterna esta opção.",
           "full": "Completo",
           "compact": "Compacto"
+        },
+        "countAll": {
+          "name": "Contar todos os jogos",
+          "description": "O número de jogos abaixo do seu nome também inclui jogos sem conquistas, como jogos antigos da Steam. Os jogos completos e a média continuam contando só jogos com conquistas."
         }
       }
     },

@@ -441,6 +441,10 @@
           "description": "Kompakti sijoittaa avatarisi, nimesi ja tilastosi yhdelle riville, jotta kirjastoa mahtuu näkyviin enemmän. Bannerin nuoli vaihtaa myös tätä asetusta.",
           "full": "Täysi",
           "compact": "Kompakti"
+        },
+        "countAll": {
+          "name": "Laske kaikki pelit",
+          "description": "Nimesi alla oleva pelimäärä laskee mukaan myös pelit ilman saavutuksia, kuten vanhemmat Steam-pelit. Läpäistyt pelit ja keskiarvo laskevat edelleen vain pelit, joissa on saavutuksia."
         }
       }
     },

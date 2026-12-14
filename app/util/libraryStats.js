@@ -18,14 +18,14 @@ function averageProgress(games) {
 
 // The average completion only weighs games the player has started (see trophyStats.js): a game
 // never launched is not a 0% the player earned.
-function calculateLibraryStats(games, { installedOnly = false, isStarted = defaultIsStarted } = {}) {
+// `countAllGames` only widens the game count to every game in scope (#292); the other figures still
+// describe games with achievements.
+function calculateLibraryStats(games, { installedOnly = false, isStarted = defaultIsStarted, countAllGames = false } = {}) {
+  const inScope = (Array.isArray(games) ? games : []).filter((game) => game && (!installedOnly || isInstalled(game)));
   // A game with no achievement schema still belongs in the library and can track playtime, but it
   // has no meaningful completion percentage. Excluding it from every achievement-stat denominator
   // avoids turning 0/0 into either a completed game or an artificial 0% entry in the average.
-  const visibleGames = (Array.isArray(games) ? games : []).filter((game) => {
-    if (!game || !game.achievement || (installedOnly && !isInstalled(game))) return false;
-    return Number(game.achievement.total) > 0;
-  });
+  const visibleGames = inScope.filter((game) => game.achievement && Number(game.achievement.total) > 0);
 
   const totalUnlocked = visibleGames.reduce(
     (sum, game) => sum + (Number.parseInt(game.achievement.unlocked, 10) || 0),
@@ -40,7 +40,7 @@ function calculateLibraryStats(games, { installedOnly = false, isStarted = defau
   return {
     totalUnlocked,
     completed,
-    total: visibleGames.length,
+    total: countAllGames ? inScope.length : visibleGames.length,
     started: started.length,
     average: averageProgress(started),
   };

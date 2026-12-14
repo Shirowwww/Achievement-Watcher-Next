@@ -441,6 +441,10 @@
           "description": "Compact puts your avatar, name and stats on one row, so more of the library fits. The arrow in the banner switches it too.",
           "full": "Full",
           "compact": "Compact"
+        },
+        "countAll": {
+          "name": "Count every game",
+          "description": "The game count under your name also includes games without achievements, like older Steam games. Completed games and the average still count only games with achievements."
         }
       }
     },
