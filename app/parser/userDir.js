@@ -219,6 +219,26 @@ function ali213SaveDir(dir, { predict = false } = {}) {
   return savePath ? { appid, path: savePath, source: 'ALI213' } : null;
 }
 
+const STEAMFIX_DLL = /^steamfix(32|64)?\.dll$/i;
+
+/*
+  Where FreeTP.Org's SteamFix (SteamFix64.dll) keeps a game's Achievements.ini: FreeTP\UserData in the
+  game folder, one section per unlocked achievement. Named before the first unlock when the dll is
+  there. Returns { path, source: 'SteamFix' }, or null.
+*/
+function steamFixSaveDir(dir) {
+  if (!dir) return null;
+  const savePath = path.join(dir, 'FreeTP', 'UserData');
+  if (isDirectory(savePath)) return { path: savePath, source: 'SteamFix' };
+  let names = [];
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return null;
+  }
+  return names.some((name) => STEAMFIX_DLL.test(name)) ? { path: savePath, source: 'SteamFix' } : null;
+}
+
 // A portable release whose emulator config is missing, renamed or never shipped still keeps the save
 // tree next to the game; this walks the known portable layouts and takes the appid from whichever
 // folder actually holds a readable unlock file.
@@ -1018,6 +1038,7 @@ function withCanonicalAppid(record) {
 module.exports.findSceneSaveDir = findSceneSaveDir;
 module.exports.sceneSaveFallback = sceneSaveFallback;
 module.exports.ali213SaveDir = ali213SaveDir;
+module.exports.steamFixSaveDir = steamFixSaveDir;
 // Exposed for the same reason, for a release that carries no emulator config to anchor on.
 module.exports.collectPortableSceneSaves = collectPortableSceneSaves;
 module.exports.collectPortableSceneSavesBelow = collectPortableSceneSavesBelow;

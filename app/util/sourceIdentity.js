@@ -88,7 +88,7 @@ const SOURCE_ROWS = {
     [
       'achievement watcher : watchdog', 'ali213', 'catherine', 'codex', 'creamapi', 'empress', 'gbe fork', 'ff7 (2013)',
       'goldberg', 'goldberg steamemu', 'goldberg (empress)', 'greenluma', 'hoodlum', 'manual', 'onlinefix', 'razor1911',
-      'reloaded - 3dm', 'rld!', 'rune', 'skidrow', 'smartsteamemu', 'steam', 'steam-emulator', 'tenoke', 'unconfigured',
+      'reloaded - 3dm', 'rld!', 'rune', 'skidrow', 'smartsteamemu', 'steam', 'steam-emulator', 'steamfix', 'tenoke', 'unconfigured',
       'universelan',
     ].map((label) => [label, STEAM])
   ),

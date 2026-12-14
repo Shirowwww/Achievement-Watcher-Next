@@ -208,6 +208,7 @@ function normalizeSaveEntry(entry, source) {
       fields.HaveAchievedTime ||
       fields.HaveHaveAchievedTime ||
       fields.Time ||
+      fields.time ||
       fields.earned_time ||
       fields.unlock_time ||
       fields.timestamp ||
@@ -218,7 +219,7 @@ function normalizeSaveEntry(entry, source) {
   const current = Number(parsed.CurProgress);
   const goal = Number(parsed.MaxProgress);
   if (!parsed.Achieved && goal > 0 && current > 0 && current >= goal) parsed.Achieved = true;
-  // RLD! writes no flag, only times (a locked entry has Time=0); an explicit Unlocked=false wins.
+  // RLD! and SteamFix write no flag, only times (a locked entry has Time=0); an explicit Unlocked=false wins.
   if (!parsed.Achieved && !hasExplicitState && Number(parsed.UnlockTime) > 0) parsed.Achieved = true;
   // Legacy GOG/Epic emulator saves list only unlocked achievements, with no flag.
   if ((source === 'gog' || source === 'epic') && !hasExplicitState) parsed.Achieved = true;

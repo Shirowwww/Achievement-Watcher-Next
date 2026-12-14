@@ -8,6 +8,7 @@ const fs = require(sharedAppModulePath('util/fsAsync.js'));
 const { canonicalSteamAppid } = require(sharedAppModulePath('util/steamAppid.js'));
 const debug = require('./util/log.js');
 const { signatureWatchEntries } = require('./util/rootCascade.js');
+const { deriveAppIdFromDir } = require('./util/appidFolder.js');
 const { SOCIALCLUB_ACHIEVEMENT_FILES, isUnderSocialClubRoot } = require(sharedAppModulePath('parser/socialclubNames.js'));
 // The library's own save decoder and root table, so a format or a folder is described once.
 const { readSaveFile } = require(sharedAppModulePath('parser/emuSave.js'));
@@ -188,6 +189,7 @@ const SCENE_WATCH = {
   Rune: { file: CODEX_WATCH.file, statsSibling: true },
   Codex: { file: CODEX_WATCH.file, statsSibling: true },
   TENOKE: { file: ['user_stats.ini'] },
+  SteamFix: { file: ['Achievements.ini'] },
 };
 
 /*
@@ -196,11 +198,16 @@ const SCENE_WATCH = {
   recursive root already covers, or a saved folder's own, is left to that root.
 */
 function sceneSaveRoots(redirectedSaves, roots) {
-  const recursive = roots.filter((entry) => entry.options && entry.options.recursive).map((entry) => winHosts.pathKey(entry.dir));
-  const covered = (dir) => recursive.some((root) => dir === root || dir.startsWith(root + path.sep));
+  const recursive = roots.filter((entry) => entry.options && entry.options.recursive).map((entry) => ({ key: winHosts.pathKey(entry.dir), appid: entry.options.appid }));
+  // A root only covers a folder it would read under the same appid: a game folder added in Settings names none for FreeTP\UserData.
+  const covered = (scene) => {
+    const dir = winHosts.pathKey(scene.dir);
+    const appid = String(scene.appid);
+    return recursive.some((root) => (dir === root.key || dir.startsWith(root.key + path.sep)) && String(root.appid || deriveAppIdFromDir(scene.dir)) === appid);
+  };
   return redirectedSaves
     .filter((value) => value && typeof value === 'object' && typeof value.dir === 'string' && path.isAbsolute(value.dir) && value.appid)
-    .filter((scene) => !covered(winHosts.pathKey(scene.dir)))
+    .filter((scene) => !covered(scene))
     .map((scene) => {
       const { file, ...extra } = SCENE_WATCH[scene.source] || { file: SAVE_FILE_NAMES };
       return saveWatch(scene.dir, String(scene.appid), [...file], extra);

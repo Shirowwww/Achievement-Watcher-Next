@@ -119,6 +119,19 @@ function tenokeSaveWeight(dir) {
 // ALI213's Achievements.Bin, so its folder beside the game can take over from an empty one (#247).
 function ali213SaveWeight(dir) {
   const file = path.join(String(dir || ''), 'Achievements.Bin');
+  if (!fs.existsSync(file)) return steamFixSaveWeight(dir);
+  try {
+    const entries = emuSave.decodeSaveEntries(emuSave.parseSaveFile(file, fs.readFileSync(file)));
+    return Object.values(entries).filter((entry) => emuSave.normalizeSaveEntry(entry).Achieved).length;
+  } catch {
+    return 0;
+  }
+}
+
+// SteamFix's FreeTP\UserData\Achievements.ini, anchored on that folder so no other Achievements.ini changes weight.
+function steamFixSaveWeight(dir) {
+  if (!/[\\/]FreeTP[\\/]UserData[\\/]?$/i.test(String(dir || ''))) return -1;
+  const file = path.join(String(dir), 'Achievements.ini');
   if (!fs.existsSync(file)) return -1;
   try {
     const entries = emuSave.decodeSaveEntries(emuSave.parseSaveFile(file, fs.readFileSync(file)));

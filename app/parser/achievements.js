@@ -2464,9 +2464,15 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
       try {
         // Also before the first save: the folder GSE Saves would name instead is one the game never writes.
         const redirected = goldberg.redirectedSaveDir({ steamSettings, appid });
+        const steamFix = g.gameDir ? userDir.steamFixSaveDir(g.gameDir) : null;
         if (redirected) {
           savePath = redirected;
           debug.log(`[goldberg-scan] ${appid} reads its saves from the configured local_save_path: ${redirected}`);
+        } else if (steamFix) {
+          savePath = steamFix.path;
+          saveSource = steamFix.source;
+          sceneByGameDir.set(g.gameDir, { dir: path.resolve(steamFix.path), appid, source: steamFix.source });
+          debug.log(`[goldberg-scan] ${appid} is a SteamFix install; saves read from ${steamFix.path}`);
         } else if ((g.emulator === 'none' || g.loader) && g.gameDir) {
           // g.loader: a loader-served folder that keeps Valve's steam_api dll (RUNE's steamclient builds).
           // The scan also reaches non-Goldberg installs: a CODEX/RUNE release (steam_emu.ini) never
@@ -3574,6 +3580,8 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
       // Resolve unconfigured entries before concurrent game loading so installed detection sees gameDir.
       let added = 0,
         merged = 0;
+      // SteamFix folders of installs named by their title, handed to the Watchdog like the scan's scene saves.
+      const steamFixScenes = new Map();
       for (const u of unconfigured) {
         if (u.data && u.data.runeEpic && u.data.epicAppName) {
           try {
@@ -3679,11 +3687,17 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
         } catch {
           /* no match - keep as unconfigured */
         }
+        const steamFix = resolved ? userDir.steamFixSaveDir(u.data.gameDir) : null;
+        if (steamFix) steamFixScenes.set(u.data.gameDir, { dir: path.resolve(steamFix.path), appid: String(resolved.appid), source: steamFix.source });
         if (real) {
           if (real.data) {
             if (!real.data.gameDir) real.data.gameDir = u.data.gameDir;
             if (!real.data.exe) real.data.exe = u.data.exe;
             if (u.data.hasSteamApiDll) real.data.hasSteamApiDll = true;
+            if (steamFix && real.data.type === 'file' && steam.goldbergSaveWins(steamFix.path, real.data.path)) {
+              real.data.path = steamFix.path;
+              real.source = steamFix.source;
+            }
           }
           merged++;
           debug.log(`[unconfigured-scan] matched "${u.name}" (${resolved.matchedName}) to existing appid ${resolved.appid}`);
@@ -3693,15 +3707,15 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
           // architecture-matching GSE DLL, not require the file it is responsible for creating.
           data.push({
             appid: String(resolved.appid),
-            source: 'GBE Fork',
+            source: steamFix ? steamFix.source : 'GBE Fork',
             data: {
               type: 'file',
-              path: goldbergSaveFolder('gbe', resolved.appid, u.data.gameDir),
+              path: steamFix ? steamFix.path : goldbergSaveFolder('gbe', resolved.appid, u.data.gameDir),
               steamSettings: path.join(u.data.gameDir, 'steam_settings'),
               gameDir: u.data.gameDir,
               exe: u.data.exe,
               hasSteamApiDll: !!u.data.hasSteamApiDll,
-              needsSchema: true,
+              needsSchema: !steamFix,
             },
           });
           merged++;
@@ -3711,6 +3725,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
           added++;
         }
       }
+      if (steamFixScenes.size > 0) recordSceneSaves(steamFixScenes);
       if (added + merged > 0) {
         debug.log(`[unconfigured-scan] surfaced ${added} install(s) without an appid, merged ${merged} into already-known appid(s)`);
       }

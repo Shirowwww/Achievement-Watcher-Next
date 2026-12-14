@@ -70,6 +70,8 @@ const KNOWN_CRACK_LOADERS = [
   { name: 'TENOKE', markers: ['tenoke.ini'], replaceable: true, saveDirs: ['SteamData'] },
   { name: 'ALI213', markers: ['ali213.ini'], replaceable: true },
   { name: 'SmartSteamEmu', markers: ['smartsteamemu.ini'], replaceable: false },
+  // FreeTP.Org's online fix: its own dll beside steam_api, unlocks in FreeTP\UserData (userDir.steamFixSaveDir).
+  { name: 'SteamFix', markers: ['steamfix64.dll', 'steamfix32.dll', 'steamfix.dll'], replaceable: false },
   { name: 'UniverseLAN', markers: ['universelan.ini'], replaceable: false },
   /*
     steam_api64.rne is RUNE's copy of the Valve dll its runtime replaced. Some releases ship it with no
