@@ -15,6 +15,9 @@ renamed in 3.9.0 and the history is kept under one file.
   lists every game with its tracked time and last session. Sort by name, playtime or last played,
   search by name, and click a game to open it. The list follows the panel's platform and
   installed-only filters and always adds up to the total.
+- **Count every game in the profile header.** A new setting in Settings > Appearance > Profile makes
+  the game count under your name include games without achievements, such as older Steam games.
+  Completed games and the average still count only games with achievements. Off by default.
 
 ### Improved
 
