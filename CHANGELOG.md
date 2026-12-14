@@ -18,6 +18,12 @@ renamed in 3.9.0 and the history is kept under one file.
   library, notifications, the overlay, the Steam plugin and the Decky panel. Pictures are fetched
   once in the background and kept, so offline play works as before.
 
+### Fixed
+
+- **XEXRecomp games before their first unlock.** An Xbox 360 game on the XEXRecomp runtime (Tekken 6,
+  Saints Row...) only showed up once its first achievement was earned. A game launched at least once
+  now shows with its full list right away, and its first unlock is notified live.
+
 ## 3.13.1 - 2026-12-13
 
 ### Added
