@@ -1,0 +1,40 @@
+/* A stand-in for a theme package's own card: the shapes its real ones use. */
+@font-face {
+    font-family: "Glow Sans";
+    src: url("../../../fonts/glow_font.ttf");
+    font-weight: 100 900;
+}
+
+@font-face {
+    font-family: "Glow Mono";
+    src: url("../../../fonts/missing_mono.ttf");
+}
+
+@property --glow-orbit {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.wrapper#achcont {
+    width: calc(400px * var(--scale));
+    height: calc(80px * var(--scale));
+    background: var(--primarycolor) url("../../../img/glow_bg.png") center / cover;
+    font-family: "Glow Sans", sans-serif;
+}
+
+.glow-frame {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--raritycolor1, #888);
+    filter: url(#glow-filter);
+}
+
+#logo {
+    background: var(--gamelogo) center / contain no-repeat;
+    width: var(--notch-logo-w, 50%);
+}
+
+body[nogamelogo] #logo {
+    display: none;
+}

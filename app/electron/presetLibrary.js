@@ -26,6 +26,7 @@ const presetSchema = require('../util/presetSchema.js');
 const { PREVIEW_PRESET_NAME } = require('../util/notificationPreset.js');
 const { gameIndexFile, iconCacheDir } = require('../util/dataLayout.js');
 const sanImport = lazyRequire(path.join(__dirname, '../util/sanImport.js'));
+const sanPackage = lazyRequire(path.join(__dirname, '../util/sanPackage.js'));
 const sanEngine = lazyRequire(path.join(__dirname, '../util/sanEngine/index.js'));
 const RarityTiers = require('../util/rarityTiers.js');
 const presetAssets = presetSchema;
@@ -247,10 +248,18 @@ ipcMain.handle('import-san-theme', async (event, opts = {}) => {
         title: t('import-san-title', 'Import a Steam Achievement Notifier theme', 'Importer un theme Steam Achievement Notifier'),
         properties: ['openFile', 'dontAddToRecent'],
         // A .san file, the plain zip it is, or the usertheme.json inside a theme SAN already imported.
-        filters: [{ name: t('san-theme', 'Steam Achievement Notifier theme', 'Theme Steam Achievement Notifier'), extensions: ['san', 'zip', 'json'] }],
+        // A card's index.html stands for the theme package it was unpacked from.
+        filters: [{ name: t('san-theme', 'Steam Achievement Notifier theme', 'Theme Steam Achievement Notifier'), extensions: ['san', 'zip', 'json', 'html'] }],
       });
       if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
       file = res.filePaths[0];
+    }
+
+    // A package of several themes with cards of their own: the designer asks which to import.
+    if (sanPackage.isLayoutPackage(file)) {
+      const listed = sanPackage.listPackage(file);
+      debug.log(`[san-import] package ${path.basename(file)}: ${listed.ok ? listed.groups.length + ' themes, ' + listed.scripts + ' scripts left unread' : listed.error}`);
+      return listed.ok ? { ok: false, package: true, file, groups: listed.groups, scripts: listed.scripts } : { ...listed, file };
     }
 
     const out = sanImport.installSanTheme({
@@ -271,6 +280,37 @@ ipcMain.handle('import-san-theme', async (event, opts = {}) => {
     return { ...out, file };
   } catch (err) {
     debug.log('[san-import] failed: ' + (err.message || err));
+    return { ok: false, error: String(err.message || err) };
+  }
+});
+
+// The themes picked from a package (`groups`: the ids the first step listed), one preset each.
+ipcMain.handle('import-san-package', async (event, opts = {}) => {
+  try {
+    const file = typeof opts.file === 'string' ? opts.file : '';
+    const groups = Array.isArray(opts.groups) ? opts.groups.filter((id) => typeof id === 'string').slice(0, 64) : [];
+    if (!file || !groups.length) return { ok: false, error: 'nothing-to-import' };
+    const out = sanPackage.installPackage({
+      file,
+      groups,
+      presetsDir: usersPresetsDir(),
+      soundsDir: userSoundsDir(),
+      appVersion: app.getVersion(),
+      reservedNames: [PREVIEW_PRESET_NAME],
+      takenNames: bundledPresetNames(),
+    });
+    if (out.installed && out.installed.length) invalidateNotificationPresetFolders();
+    for (const one of out.installed || []) logSanImport(path.basename(file), one);
+    for (const miss of out.failed || []) debug.log(`[san-import] ${path.basename(file)}: "${miss.name}" ${miss.error}`);
+    return {
+      ok: out.ok,
+      error: out.error,
+      installed: (out.installed || []).map((one) => ({ name: one.name, report: one.report })),
+      failed: out.failed || [],
+      scripts: out.scripts || 0,
+    };
+  } catch (err) {
+    debug.log('[san-import] package import failed: ' + (err.message || err));
     return { ok: false, error: String(err.message || err) };
   }
 });

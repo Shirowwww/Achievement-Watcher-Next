@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} d",
     "duration-short-hours": "{count} godz.",
     "duration-short-minutes": "{count} min",
-    "duration-short-seconds": "{count} s"
+    "duration-short-seconds": "{count} s",
+    "import-san-drawn-own": "Narysowano kartą {cards} dołączoną do motywu.",
+    "import-san-package-done": "Dodane presety ({count}): {names}",
+    "import-san-package-import": "Importuj",
+    "import-san-package-intro": "Ten plik zawiera {count} motywów. Każdy wybrany stanie się osobnym presetem.",
+    "import-san-package-none": "Ten plik nie zawiera żadnego motywu, który AW Next może zaimportować.",
+    "import-san-package-own-card": "Własna karta: {card}",
+    "import-san-package-san-card": "Karta SAN: {card}",
+    "import-san-package-scripts": "Skrypty z tego pliku ({count}) nie zostały uruchomione. AW Next sam rysuje karty.",
+    "import-san-package-title": "Wybierz motywy do zaimportowania"
   },
   "watchdog": {
     "rare": "Rzadkie {percent}%",

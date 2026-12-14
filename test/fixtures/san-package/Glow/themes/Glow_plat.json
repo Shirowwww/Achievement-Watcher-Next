@@ -1,0 +1,18 @@
+{
+  "id": 3,
+  "label": "GLOW",
+  "enabled": true,
+  "userthemedir": "Glow_Plat_plat",
+  "version": "1.9.48",
+  "customisation": {
+    "preset": "glow",
+    "displaytime": 6,
+    "scale": 100,
+    "bgstyle": "solid",
+    "primarycolor": "#180820",
+    "usecustomtext": true,
+    "customtexttitle": "Absolute Perfection",
+    "customtextdesc": "Completed all {total} achievements"
+  },
+  "set": { "customisation": { "preset": "glow" } }
+}

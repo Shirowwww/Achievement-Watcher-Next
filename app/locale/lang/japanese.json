@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count}日",
     "duration-short-hours": "{count}時間",
     "duration-short-minutes": "{count}分",
-    "duration-short-seconds": "{count}秒"
+    "duration-short-seconds": "{count}秒",
+    "import-san-drawn-own": "テーマに付属の {cards} カードで描画しています。",
+    "import-san-package-done": "{count} 件のプリセットを追加しました: {names}",
+    "import-san-package-import": "インポート",
+    "import-san-package-intro": "このファイルには {count} 個のテーマがあります。選んだテーマはそれぞれ個別のプリセットになります。",
+    "import-san-package-none": "このファイルには AW Next がインポートできるテーマがありません。",
+    "import-san-package-own-card": "独自のカード: {card}",
+    "import-san-package-san-card": "SAN のカード: {card}",
+    "import-san-package-scripts": "このファイルのスクリプト {count} 件は実行していません。カードは AW Next が自分で描画します。",
+    "import-san-package-title": "インポートするテーマを選択"
   },
   "watchdog": {
     "rare": "レア {percent}%",

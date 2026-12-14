@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} n",
     "duration-short-hours": "{count} ó",
     "duration-short-minutes": "{count} p",
-    "duration-short-seconds": "{count} mp"
+    "duration-short-seconds": "{count} mp",
+    "import-san-drawn-own": "A témával érkezett {cards} kártyával rajzolva.",
+    "import-san-package-done": "{count} preset hozzáadva: {names}",
+    "import-san-package-import": "Importálás",
+    "import-san-package-intro": "Ez a fájl {count} témát tartalmaz. Minden kiválasztott téma külön preset lesz.",
+    "import-san-package-none": "Ez a fájl nem tartalmaz olyan témát, amelyet az AW Next importálni tud.",
+    "import-san-package-own-card": "Saját kártya: {card}",
+    "import-san-package-san-card": "SAN-kártya: {card}",
+    "import-san-package-scripts": "A fájlban lévő {count} szkript nem futott le. Az AW Next maga rajzolja a kártyákat.",
+    "import-san-package-title": "Válaszd ki az importálandó témákat"
   },
   "watchdog": {
     "rare": "Ritka {percent}%",

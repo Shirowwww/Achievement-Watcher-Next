@@ -9,6 +9,8 @@
 const path = require('path');
 const { LAYOUT_IDS, PART_ELEMENTS } = require('./sanEngine/engine.js');
 
+// The id a card brought by a theme package may have: it names a file and a CSS selector.
+const CUSTOM_CARD_RE = /^[a-z][a-z0-9]{0,31}$/;
 const CORNERS = ['topleft', 'topcenter', 'topright', 'bottomleft', 'bottomcenter', 'bottomright'];
 const TEXT_ELEMENTS = ['unlockmsg', 'title', 'desc'];
 
@@ -235,9 +237,11 @@ function baseName(value) {
   the file a path-valued key names (copying it as a side effect) or '' when it is not available;
   it is the only way a path survives. Returns the clean object and what happened to each key.
 */
-function cleanCustomisation(raw, { resolveAsset } = {}) {
+function cleanCustomisation(raw, { resolveAsset, layouts = [] } = {}) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const resolve = typeof resolveAsset === 'function' ? resolveAsset : () => '';
+  // The cards the theme brought in its own package (sanEngine/packageLayout.js) are cards too.
+  const cards = Array.isArray(layouts) ? layouts.filter((id) => CUSTOM_CARD_RE.test(String(id))) : [];
   const out = {};
   const report = { kept: [], unknown: [], dropped: [], missing: [] };
 
@@ -257,7 +261,7 @@ function cleanCustomisation(raw, { resolveAsset } = {}) {
       report.unknown.push(key);
       continue;
     }
-    const cleaned = cleanValue(key, value, spec, resolve, report);
+    const cleaned = cleanValue(key, value, spec, resolve, report, cards);
     if (cleaned === undefined) {
       report.dropped.push(key);
       continue;
@@ -268,7 +272,7 @@ function cleanCustomisation(raw, { resolveAsset } = {}) {
   return { customisation: out, report };
 }
 
-function cleanValue(key, value, spec, resolve, report) {
+function cleanValue(key, value, spec, resolve, report, cards) {
   switch (spec.kind) {
     case 'bool':
       return typeof value === 'boolean' ? value : undefined;
@@ -282,7 +286,7 @@ function cleanValue(key, value, spec, resolve, report) {
     case 'text':
       return cleanText(value, spec.max);
     case 'enum':
-      return spec.values.includes(value) ? value : undefined;
+      return spec.values.includes(value) || (key === 'preset' && cards.includes(value)) ? value : undefined;
     case 'asset': {
       if (!value) return '';
       const name = resolve(spec.accept, value, key);
@@ -298,7 +302,7 @@ function cleanValue(key, value, spec, resolve, report) {
       return { x: cleanNumber(value.x, { min: -100000, max: 100000 }) || 0, y: cleanNumber(value.y, { min: -100000, max: 100000 }) || 0 };
     }
     case 'icons':
-      return cleanIcons(value, resolve, report);
+      return cleanIcons(value, resolve, report, cards);
     case 'parts':
       return cleanParts(value);
   }
@@ -308,11 +312,11 @@ function cleanValue(key, value, spec, resolve, report) {
   `customicons` maps each base card to its logo and decoration: a path, three paths (bronze, silver,
   gold) or nothing. SAN exports the card in use (plus `plat`) and blanks the others.
 */
-function cleanIcons(value, resolve, report) {
+function cleanIcons(value, resolve, report, cards = []) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const out = {};
   for (const card of Object.keys(value)) {
-    if (!LAYOUT_IDS.includes(card) && card !== 'plat' && card !== 'os') continue;
+    if (!LAYOUT_IDS.includes(card) && !cards.includes(card) && card !== 'plat' && card !== 'os') continue;
     const entry = value[card];
     if (typeof entry === 'string') {
       // `plat` is a single picture (the completion ribbon), not a logo/decoration pair.
@@ -367,6 +371,7 @@ module.exports = {
   SAN_INTERNAL,
   SAN_MOVABLE,
   PART_SHIFT,
+  CUSTOM_CARD_RE,
   cleanCustomisation,
   baseName,
   assetAccepts,

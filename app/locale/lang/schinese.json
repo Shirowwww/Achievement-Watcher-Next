@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count}天",
     "duration-short-hours": "{count}小时",
     "duration-short-minutes": "{count}分",
-    "duration-short-seconds": "{count}秒"
+    "duration-short-seconds": "{count}秒",
+    "import-san-drawn-own": "使用主题自带的 {cards} 卡片绘制。",
+    "import-san-package-done": "已添加 {count} 个预设：{names}",
+    "import-san-package-import": "导入",
+    "import-san-package-intro": "此文件包含 {count} 个主题。你选择的每个主题都会成为单独的预设。",
+    "import-san-package-none": "此文件中没有 AW Next 可导入的主题。",
+    "import-san-package-own-card": "自带卡片：{card}",
+    "import-san-package-san-card": "SAN 卡片：{card}",
+    "import-san-package-scripts": "此文件中的 {count} 个脚本未被运行。卡片由 AW Next 自行绘制。",
+    "import-san-package-title": "选择要导入的主题"
   },
   "watchdog": {
     "rare": "稀有 {percent}%",

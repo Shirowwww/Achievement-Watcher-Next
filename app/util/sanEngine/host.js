@@ -160,33 +160,39 @@
     var type = picked.type;
     var customisation = picked.customisation;
     var tier = engine.pictureTier(Object.assign({ thresholds: theme.thresholds, fixed: theme.tierPictures }, unlock));
-    var layout = engine.layoutOf(customisation.preset);
+    var layouts = theme.sanLayouts || null;
+    var layout = engine.layoutOf(customisation.preset, layouts);
     var template = document.getElementById('aw-san-layout-' + layout);
+    // A card the theme's package brought (packageLayout.js), with the Xbox Series X adapter if it has it.
+    var brought = layouts && Object.prototype.hasOwnProperty.call(layouts, layout) ? layouts[layout] : null;
     // A runtime the theme brought restyles its own base card only.
-    var runtime = theme.sanRuntime && theme.sanRuntime.preset === layout ? theme.sanRuntime : null;
+    var runtime = brought ? broughtRuntime(brought) : theme.sanRuntime && theme.sanRuntime.preset === layout ? theme.sanRuntime : null;
     var strings = data.fallback || {};
     return layoutCss(layout).then(function () {
       // A newer card was asked for while this layout loaded: that one is drawn instead.
       if (shown !== shownCount) return;
       useLayoutCss(layout);
       if (window.AWSanRuntime) window.AWSanRuntime.reset();
+      if (window.AWSanLayout) window.AWSanLayout.reset();
       reset();
+      var info = {
+        type: type,
+        title: data.displayName,
+        desc: data.description,
+        icon: fileUrl(data.iconPath || data.icon),
+        gameIcon: fileUrl(data.gameIconPath),
+        gameLogo: fileUrl(data.gameIconPath),
+        gameArt: fileUrl(data.imagePath || data.headerPath),
+        gameName: data.gameName,
+        percent: rate,
+        hidden: data.hidden === true,
+        realPlatinum: data.realPlatinum === true,
+      };
       var result = engine.render({
+        layouts: layouts,
         layoutHtml: template ? template.innerHTML : '',
         customisation: customisation,
-        info: {
-          type: type,
-          title: data.displayName,
-          desc: data.description,
-          icon: fileUrl(data.iconPath || data.icon),
-          gameIcon: fileUrl(data.gameIconPath),
-          gameLogo: fileUrl(data.gameIconPath),
-          gameArt: fileUrl(data.imagePath || data.headerPath),
-          gameName: data.gameName,
-          percent: rate,
-          hidden: data.hidden === true,
-          realPlatinum: data.realPlatinum === true,
-        },
+        info: info,
         thresholds: theme.thresholds,
         tier: tier,
         showpercent: theme.showpercent,
@@ -204,6 +210,18 @@
         percentDash: Boolean(runtime && runtime.adapter === 'xbox-series-x-v1'),
         onEnd: closeThis,
       });
+      if (brought && window.AWSanLayout) {
+        var icon = document.getElementById('achicon');
+        window.AWSanLayout.apply({
+          layout: layout,
+          customisation: customisation,
+          type: type,
+          tier: tier,
+          gameLogo: info.gameLogo,
+          gameArt: info.gameArt,
+          icon: (icon && icon.getAttribute('src')) || '',
+        });
+      }
       drawCanvas(data);
       if (!runtime || !window.AWSanRuntime) return drawn(result, customisation, closeThis);
       var pos = CORNERS[data.position] || customisation.pos || '';
@@ -211,6 +229,17 @@
         if (shown === shownCount) return drawn(result, customisation, closeThis);
       });
     });
+  }
+
+  // A brought card with the Xbox Series X adapter draws as that runtime does; any other draws alone.
+  function broughtRuntime(entry) {
+    if (!entry.adapter) return null;
+    return {
+      adapter: entry.adapter,
+      assets: entry.assets || {},
+      dimensions: { width: entry.width, height: entry.height, offset: entry.offset },
+      paintPadding: entry.paintPadding || 0,
+    };
   }
 
   // The card is in the page: the designer may stop it here, the popup waits for its pictures.

@@ -541,6 +541,7 @@ function installPreset({
   lookupFolder,
   rejected = [],
   runtime = null,
+  layouts = null,
   presetsDir,
   soundsDir,
   appVersion = '',
@@ -578,10 +579,12 @@ function installPreset({
   const report = { types: [], kept: 0, unknown: [], missing: [], assets: [...rejected], layouts: [], label: text(origin.name), sanVersion: text(origin.version) };
 
   const collector = assetCollector((value, kind) => lookupFile(value, kind));
+  // Cards the theme's package brought (sanPackage.js): `block` is the theme's `sanLayouts`.
+  const cards = Object.keys((layouts && layouts.block) || {});
   const cleanTypes = {};
   for (const type of engine.TYPES) {
     if (!themes[type]) continue;
-    const cleaned = sanTheme.cleanCustomisation(themes[type], { resolveAsset: collector.resolve });
+    const cleaned = sanTheme.cleanCustomisation(themes[type], { resolveAsset: collector.resolve, layouts: cards });
     cleanTypes[type] = cleaned.customisation;
     report.types.push(type);
     report.kept += cleaned.report.kept.length;
@@ -595,7 +598,7 @@ function installPreset({
   if (!cleanTypes.main) cleanTypes.main = cleanTypes[report.types[0]];
   if (!cleanTypes.main) return fail('invalid-theme');
   for (const entry of collector.rejected) report.assets.push(entry);
-  report.layouts = sanEngine.layoutsOf({ types: cleanTypes });
+  report.layouts = sanEngine.layoutsOf({ types: cleanTypes, sanLayouts: cards.length ? layouts.block : null });
   const runtimeFiles = runtimeToInstall(runtime, collector.written, report);
 
   const staging = fs.mkdtempSync(path.join(presetsDir, '.awsan-'));
@@ -613,6 +616,11 @@ function installPreset({
       report.assets.push({ name: file.name, kind: 'file', code: 'installed' });
     }
     for (const file of runtimeFiles ? runtimeFiles.files : []) fs.writeFileSync(path.join(stagedPreset, PRESET_ASSETS_DIR, file.name), file.data);
+    for (const file of layouts ? layouts.files : []) {
+      const target = path.join(stagedPreset, PRESET_ASSETS_DIR, file.name);
+      if (!isInside(stagedPreset, target)) throw new Error('unsafe-path');
+      fs.writeFileSync(target, file.data);
+    }
 
     const sounds = {};
     for (const type of Object.keys(cleanTypes)) {
@@ -628,6 +636,7 @@ function installPreset({
       notify1line: settings.notify1line === true,
       types: cleanTypes,
       ...(runtimeFiles ? { sanRuntime: runtimeFiles.block } : {}),
+      ...(cards.length ? { sanLayouts: layouts.block } : {}),
     };
     sanEngine.writePresetFiles(stagedPreset, theme, { name });
 
@@ -697,9 +706,16 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
   if (!read.ok) return read;
   const theme = read.theme;
   const suffix = SAN_TYPE_SUFFIX.exec(text(theme.userthemedir));
+  // A theme from a package whose card an earlier import of that package brought (sanPackage.js).
+  const card = text(theme.customisation.preset).trim().toLowerCase();
+  const borrowed = engine.LAYOUT_IDS.includes(card) ? null : require('./sanPackage.js').borrowedLayout(presetsDir, card);
   const lookupFile = (value) => {
     const base = sanTheme.baseName(value);
-    return read.files.get(base.toLowerCase()) || (sanImagesDir && base ? diskRecord(path.join(sanImagesDir, base)) : null);
+    return (
+      read.files.get(base.toLowerCase()) ||
+      (borrowed && borrowed.lookupFile(value)) ||
+      (sanImagesDir && base ? diskRecord(path.join(sanImagesDir, base)) : null)
+    );
   };
   const lookupFolder = (value) => read.folders.get(sanTheme.baseName(value).toLowerCase()) || [];
   const runtimeFiles = read.runtimeFiles || new Map();
@@ -718,6 +734,7 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
     lookupFolder,
     rejected: read.rejected,
     runtime,
+    layouts: borrowed ? borrowed.layouts : null,
     presetsDir,
     soundsDir,
     appVersion,
@@ -726,6 +743,7 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
     takenNames,
   });
   if (out.ok) out.report.notifyType = suffix ? suffix[1] : '';
+  if (out.ok && borrowed) Object.assign(out.report, { borrowedFrom: borrowed.from, brought: Object.keys(borrowed.layouts.block) });
   else if (out.error === 'duplicate') out.report = { label: themeLabel(theme) };
   return out;
 }
@@ -768,6 +786,13 @@ module.exports = {
   SAN_ORIGIN_APP,
   SAN_ORIGIN_FORMAT,
   SAN_LIMITS,
+  SAN_DEFAULT_SETTINGS,
+  SAN_TYPE_SUFFIX,
+  parseUserTheme,
+  isCarriedFile,
+  safeFileName,
+  diskRecord,
+  installPreset,
   readSanTheme,
   findSanConfig,
   findSanImages,

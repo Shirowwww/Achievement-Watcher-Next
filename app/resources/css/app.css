@@ -8598,6 +8598,61 @@ body.is-resizing #game-list {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* The themes of a SAN theme package to import (ui/sanPackagePicker.js). */
+.aw-prompt.aw-san-package {
+  width: min(480px, calc(100vw - 48px));
+}
+.aw-san-package .aw-prompt-description {
+  margin: 0;
+}
+.aw-san-package-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(46vh, 340px);
+  overflow-y: auto;
+  margin: 0 -8px;
+}
+.aw-san-package-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.aw-san-package-row:hover,
+.aw-san-package-row:focus-within {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.aw-san-package-row input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.aw-san-package-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.aw-san-package-name {
+  overflow: hidden;
+  color: var(--text);
+  font: var(--fs-md) / 1.3 var(--font-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aw-san-package-detail {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .aw-chip {
   display: inline-flex;
   align-items: center;

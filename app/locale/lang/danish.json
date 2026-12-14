@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} d",
     "duration-short-hours": "{count} t",
     "duration-short-minutes": "{count} min",
-    "duration-short-seconds": "{count} s"
+    "duration-short-seconds": "{count} s",
+    "import-san-drawn-own": "Tegnet med {cards}-kortet, der fulgte med temaet.",
+    "import-san-package-done": "{count} preset(s) tilføjet: {names}",
+    "import-san-package-import": "Importér",
+    "import-san-package-intro": "Denne fil indeholder {count} temaer. Hvert tema, du vælger, bliver sit eget preset.",
+    "import-san-package-none": "Denne fil indeholder intet tema, som AW Next kan importere.",
+    "import-san-package-own-card": "Eget kort: {card}",
+    "import-san-package-san-card": "SAN-kort: {card}",
+    "import-san-package-scripts": "{count} script(s) i denne fil blev ikke kørt. AW Next tegner selv kortene.",
+    "import-san-package-title": "Vælg de temaer, der skal importeres"
   },
   "watchdog": {
     "rare": "Sjælden {percent} %",

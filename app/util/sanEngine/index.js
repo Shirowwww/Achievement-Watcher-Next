@@ -11,6 +11,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const engine = require('./engine.js');
 const sanRuntime = require('./runtime.js');
+const packageLayout = require('./packageLayout.js');
 const sanTheme = require('../sanTheme.js');
 const { escapeHtml } = require('../escapeHtml.js');
 const { PRESET_PACKAGE_FILE, canvasCss, canvasMarkup } = require('../customPreset.js');
@@ -18,7 +19,7 @@ const { normalizeOptions, normalizeCanvas, canvasFiles, canvasFonts } = require(
 
 // Raised whenever a change here, in engine.js, host.js, base.css or a layout must reach presets
 // that are already installed.
-const ENGINE_VERSION = 11;
+const ENGINE_VERSION = 12;
 
 const THEME_BLOCK_ID = 'aw-san-theme';
 const ENGINE_META = 'aw-san-engine';
@@ -29,9 +30,9 @@ const CANVAS_BLOCK_ID = 'aw-san-canvas';
 // The designer's live page: its own stylesheet for the items it draws over the card.
 const PREVIEW_STYLE_ID = 'aw-preview-css';
 // What the live page loads from the app, in this order: the stand-in for the popup's bridge first.
-const PREVIEW_SCRIPTS = ['preview.js', 'engine.js', 'runtimeView.js', 'host.js'];
+const PREVIEW_SCRIPTS = ['preview.js', 'engine.js', 'runtimeView.js', 'layoutView.js', 'host.js'];
 // What a preset page runs, inlined in this order.
-const PAGE_SCRIPTS = ['engine.js', 'runtimeView.js', 'host.js'];
+const PAGE_SCRIPTS = ['engine.js', 'runtimeView.js', 'layoutView.js', 'host.js'];
 
 function read(relative) {
   return fs.readFileSync(path.join(__dirname, relative), 'utf8');
@@ -52,9 +53,14 @@ function customisationsOf(theme) {
   return [...engine.TYPES.map((type) => types[type]), ...engine.AW_STATES.map((state) => states[state])].filter(Boolean);
 }
 
+// The cards a theme brought in its own package, by id (packageLayout.js), or null.
+function ownLayouts(theme) {
+  return (theme && theme.sanLayouts) || null;
+}
+
 // The base cards a theme draws with, one per look it carries.
 function layoutsOf(theme) {
-  const ids = new Set(customisationsOf(theme).map((customisation) => engine.layoutOf(customisation.preset)));
+  const ids = new Set(customisationsOf(theme).map((customisation) => engine.layoutOf(customisation.preset, ownLayouts(theme))));
   if (!ids.size) ids.add(engine.layoutOf(''));
   return [...ids];
 }
@@ -72,10 +78,11 @@ function windowSize(theme) {
   let width = 0;
   let height = 0;
   for (const customisation of states.length ? states : [{}]) {
-    const id = engine.layoutOf(customisation.preset);
-    // A custom runtime gives its card its own size, and room to paint around it (laurels, glow).
-    const own = runtime && runtime.preset === id ? runtime : null;
-    const layout = (own && own.dimensions) || engine.LAYOUTS[id];
+    const id = engine.layoutOf(customisation.preset, ownLayouts(theme));
+    // A custom runtime or a brought card gives its card its own size, and room to paint around it.
+    const brought = ownLayouts(theme) && ownLayouts(theme)[id];
+    const own = brought || (runtime && runtime.preset === id ? runtime : null);
+    const layout = (own && own.dimensions) || engine.layoutSpec(id, ownLayouts(theme));
     const scale = engine.scaleOf(customisation);
     const room = 2 * Math.max(customisation.glow ? GLOW_ROOM : 0, own ? Number(own.paintPadding) || 0 : 0);
     width = Math.max(width, Math.ceil((layout.width + room) * scale));
@@ -96,6 +103,16 @@ function runtimeCssOf(dir, theme) {
   } catch {
     return '';
   }
+}
+
+// The theme without the brought cards whose files could not be read or were refused.
+function withReadableLayouts(theme, layoutFiles) {
+  const layouts = ownLayouts(theme);
+  if (!layouts) return theme;
+  const kept = {};
+  for (const id of Object.keys(layouts)) if (layoutFiles[id]) kept[id] = layouts[id];
+  const { sanLayouts: _all, ...rest } = theme;
+  return Object.keys(kept).length ? { ...rest, sanLayouts: kept } : rest;
 }
 
 // JSON that can sit inside a <script> element without ever closing it (the block is parsed, never
@@ -125,7 +142,7 @@ function fontsUsedBy(css) {
   `preview` ({ base, scripts }) builds the designer's live page instead: a <base> at the preset's
   folder, the scripts loaded from the app, and an empty stylesheet the designer fills.
 */
-function buildPresetFiles(rawTheme, { name = '', preview = null, runtimeCss = '' } = {}) {
+function buildPresetFiles(rawTheme, { name = '', preview = null, runtimeCss = '', layoutFiles = {} } = {}) {
   // A runtime whose stylesheet is not there or was refused is dropped: the stock card draws.
   const runtime = rawTheme && rawTheme.sanRuntime && runtimeCss ? rawTheme.sanRuntime : null;
   let theme = rawTheme;
@@ -133,21 +150,22 @@ function buildPresetFiles(rawTheme, { name = '', preview = null, runtimeCss = ''
     const { sanRuntime: _dropped, ...rest } = rawTheme;
     theme = rest;
   }
+  theme = withReadableLayouts(theme, layoutFiles);
   const layouts = layoutsOf(theme);
   const size = windowSize(theme);
   const base = read('base.css');
   const layoutCss = {};
+  const brought = ownLayouts(theme) || {};
   for (const id of layouts) {
-    layoutCss[id] =
-      runtime && runtime.preset === id
-        ? `/* The "${id}" card as the theme's own SAN custom runtime restyles it, see app/util/sanEngine/runtime.js. */\n${runtimeCss.trim()}\n`
-        : readOptional(`layouts/${id}.css`);
+    if (brought[id]) layoutCss[id] = `/* The "${id}" card the theme's package brought, see app/util/sanEngine/packageLayout.js. */\n${layoutFiles[id].css.trim()}\n`;
+    else if (runtime && runtime.preset === id) layoutCss[id] = `/* The "${id}" card as the theme's own SAN custom runtime restyles it, see app/util/sanEngine/runtime.js. */\n${runtimeCss.trim()}\n`;
+    else layoutCss[id] = readOptional(`layouts/${id}.css`);
   }
   const faces = fontsUsedBy([base, ...Object.values(layoutCss)].join('\n'));
   const longest = Math.max(...customisationsOf(theme).map((customisation) => Number(customisation.displaytime) || 0), 10);
 
   const templates = layouts
-    .map((id) => `<template id="aw-san-layout-${id}">\n${readOptional(`layouts/${id}.html`).trim()}\n</template>`)
+    .map((id) => `<template id="aw-san-layout-${id}">\n${(brought[id] ? layoutFiles[id].html : readOptional(`layouts/${id}.html`)).trim()}\n</template>`)
     .join('\n');
   // host.js puts the items into the card once it is drawn; their files sit in the preset's canvas/.
   const canvas = canvasOf(theme);
@@ -215,7 +233,7 @@ function engineVersionOf(html) {
   pictures, fonts and the JSON block are the data; everything written here can be regenerated.
 */
 function writePresetFiles(dir, theme, { name = '' } = {}) {
-  const built = buildPresetFiles(theme, { name, runtimeCss: runtimeCssOf(dir, theme) });
+  const built = buildPresetFiles(theme, { name, runtimeCss: runtimeCssOf(dir, theme), layoutFiles: packageLayout.readLayoutFiles(dir, theme) });
   for (const file of fs.readdirSync(dir)) {
     if (/^layout-[a-z0-9]+\.css$/.test(file) && !Object.prototype.hasOwnProperty.call(built.files, file)) fs.rmSync(path.join(dir, file), { force: true });
   }
@@ -257,7 +275,9 @@ function cleanEmbeddedTheme(dir, theme) {
     const match = /^assets\/([^/\\]+)$/.exec(String(value || ''));
     return match && sanTheme.assetAccepts(kind, match[1]) && fs.existsSync(path.join(dir, 'assets', match[1])) ? match[0] : '';
   };
-  const clean = (customisation) => sanTheme.cleanCustomisation(customisation, { resolveAsset }).customisation;
+  const layouts = packageLayout.cleanLayouts(theme.sanLayouts, (file) => fs.existsSync(path.join(dir, 'assets', file)));
+  const cards = Object.keys(layouts || {});
+  const clean = (customisation) => sanTheme.cleanCustomisation(customisation, { resolveAsset, layouts: cards }).customisation;
   const types = {};
   for (const type of engine.TYPES) {
     if (theme.types[type]) types[type] = clean(theme.types[type]);
@@ -277,6 +297,7 @@ function cleanEmbeddedTheme(dir, theme) {
   if (canvas) cleaned.awCanvas = canvas;
   const runtime = sanRuntime.cleanRuntime(theme.sanRuntime, (file) => fs.existsSync(path.join(dir, 'assets', file)));
   if (runtime) cleaned.sanRuntime = runtime;
+  if (layouts) cleaned.sanLayouts = layouts;
   return withAwSettings(cleaned, theme, clean);
 }
 
@@ -399,7 +420,7 @@ function updateAwSettings(dir, { tierPictures, states = {}, mode = 'rare' } = {}
 */
 function drawsPerTier(theme) {
   return customisationsOf(theme).some((c) => {
-    const layout = engine.layoutOf(c.preset);
+    const layout = engine.layoutOf(c.preset, ownLayouts(theme));
     const icons = (c.customicons && c.customicons[layout]) || {};
     return (
       Array.isArray(icons.logo) ||
@@ -470,6 +491,8 @@ function lookOf(dir) {
   for (const type of types) values[type] = pickLookKeys(theme.types[type]);
   const fields = {};
   for (const key of LOOK_KEYS) fields[key] = sanTheme.SAN_FIELDS[key];
+  const cards = Object.keys(ownLayouts(theme) || {}).filter((id) => !fields.preset.values.includes(id));
+  if (cards.length) fields.preset = { ...fields.preset, values: [...fields.preset.values, ...cards] };
   const manifest = readJson(path.join(dir, PRESET_PACKAGE_FILE)) || {};
   return { types, values, fields, edited: Boolean(manifest[ORIGINAL_KEY]), canvas: canvasOf(theme) || normalizeCanvas(null) };
 }
@@ -486,7 +509,12 @@ function previewPage(dir) {
   const clean = cleanEmbeddedTheme(dir, theme);
   const scripts = PREVIEW_SCRIPTS.map((file) => pathToFileURL(path.join(__dirname, file)).href);
   const base = pathToFileURL(dir).href.replace(/\/?$/, '/');
-  const built = buildPresetFiles(clean, { name: path.basename(dir), preview: { base, scripts }, runtimeCss: runtimeCssOf(dir, clean) });
+  const built = buildPresetFiles(clean, {
+    name: path.basename(dir),
+    preview: { base, scripts },
+    runtimeCss: runtimeCssOf(dir, clean),
+    layoutFiles: packageLayout.readLayoutFiles(dir, clean),
+  });
   return { html: built.files['index.html'], width: built.size.width, height: built.size.height, theme: clean };
 }
 
@@ -522,7 +550,7 @@ function updateLook(dir, { type, changes = {} } = {}) {
   const theme = readTheme(dir);
   if (!theme) return { ok: false, error: 'not-san' };
   if (!engine.TYPES.includes(type) || !theme.types[type]) return { ok: false, error: 'no-such-look' };
-  const clean = sanTheme.cleanCustomisation(pickLookKeys(changes)).customisation;
+  const clean = sanTheme.cleanCustomisation(pickLookKeys(changes), { layouts: Object.keys(ownLayouts(theme) || {}) }).customisation;
   const manifestFile = path.join(dir, PRESET_PACKAGE_FILE);
   const manifest = readJson(manifestFile) || {};
   if (!manifest[ORIGINAL_KEY]) fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, [ORIGINAL_KEY]: theme.types }, null, 2), 'utf8');

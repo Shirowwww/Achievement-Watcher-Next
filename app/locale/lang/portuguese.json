@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} d",
     "duration-short-hours": "{count} h",
     "duration-short-minutes": "{count} min",
-    "duration-short-seconds": "{count} s"
+    "duration-short-seconds": "{count} s",
+    "import-san-drawn-own": "Desenhado com o cartão {cards} que veio com o tema.",
+    "import-san-package-done": "{count} preset(s) adicionado(s): {names}",
+    "import-san-package-import": "Importar",
+    "import-san-package-intro": "Este ficheiro contém {count} temas. Cada um que escolher passa a ser um preset próprio.",
+    "import-san-package-none": "Este ficheiro não contém nenhum tema que o AW Next consiga importar.",
+    "import-san-package-own-card": "Cartão próprio: {card}",
+    "import-san-package-san-card": "Cartão do SAN: {card}",
+    "import-san-package-scripts": "{count} script(s) deste ficheiro não foram executados. O AW Next desenha os cartões sozinho.",
+    "import-san-package-title": "Escolha os temas a importar"
   },
   "watchdog": {
     "rare": "Raro {percent}%",

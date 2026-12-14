@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} ημ.",
     "duration-short-hours": "{count} ώ.",
     "duration-short-minutes": "{count} λ.",
-    "duration-short-seconds": "{count} δ."
+    "duration-short-seconds": "{count} δ.",
+    "import-san-drawn-own": "Σχεδιάστηκε με την κάρτα {cards} που ήρθε με το θέμα.",
+    "import-san-package-done": "Προστέθηκαν {count} προρυθμίσεις: {names}",
+    "import-san-package-import": "Εισαγωγή",
+    "import-san-package-intro": "Αυτό το αρχείο περιέχει {count} θέματα. Κάθε θέμα που επιλέγετε γίνεται ξεχωριστή προρύθμιση.",
+    "import-san-package-none": "Αυτό το αρχείο δεν περιέχει θέμα που μπορεί να εισαγάγει το AW Next.",
+    "import-san-package-own-card": "Δική του κάρτα: {card}",
+    "import-san-package-san-card": "Κάρτα του SAN: {card}",
+    "import-san-package-scripts": "Τα σενάρια του αρχείου ({count}) δεν εκτελέστηκαν. Το AW Next σχεδιάζει μόνο του τις κάρτες.",
+    "import-san-package-title": "Επιλέξτε τα θέματα για εισαγωγή"
   },
   "watchdog": {
     "rare": "Σπάνιο {percent}%",

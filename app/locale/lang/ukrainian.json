@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} д",
     "duration-short-hours": "{count} год",
     "duration-short-minutes": "{count} хв",
-    "duration-short-seconds": "{count} с"
+    "duration-short-seconds": "{count} с",
+    "import-san-drawn-own": "Намальовано карткою {cards}, що йшла з темою.",
+    "import-san-package-done": "Додано пресетів: {count} ({names})",
+    "import-san-package-import": "Імпортувати",
+    "import-san-package-intro": "У цьому файлі {count} тем. Кожна вибрана тема стане окремим пресетом.",
+    "import-san-package-none": "У цьому файлі немає теми, яку AW Next може імпортувати.",
+    "import-san-package-own-card": "Власна картка: {card}",
+    "import-san-package-san-card": "Картка SAN: {card}",
+    "import-san-package-scripts": "Скрипти з цього файлу ({count}) не запускалися. AW Next малює картки сам.",
+    "import-san-package-title": "Виберіть теми для імпорту"
   },
   "watchdog": {
     "rare": "Рідкісне {percent}%",

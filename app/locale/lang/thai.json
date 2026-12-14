@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} วัน",
     "duration-short-hours": "{count} ชม.",
     "duration-short-minutes": "{count} นาที",
-    "duration-short-seconds": "{count} วิ"
+    "duration-short-seconds": "{count} วิ",
+    "import-san-drawn-own": "วาดด้วยการ์ด {cards} ที่มากับธีม",
+    "import-san-package-done": "เพิ่มพรีเซ็ตแล้ว {count} รายการ: {names}",
+    "import-san-package-import": "นำเข้า",
+    "import-san-package-intro": "ไฟล์นี้มี {count} ธีม แต่ละธีมที่เลือกจะกลายเป็นพรีเซ็ตแยกกัน",
+    "import-san-package-none": "ไฟล์นี้ไม่มีธีมที่ AW Next นำเข้าได้",
+    "import-san-package-own-card": "การ์ดของตัวเอง: {card}",
+    "import-san-package-san-card": "การ์ดของ SAN: {card}",
+    "import-san-package-scripts": "สคริปต์ {count} รายการในไฟล์นี้ไม่ได้ถูกเรียกใช้ AW Next วาดการ์ดเอง",
+    "import-san-package-title": "เลือกธีมที่จะนำเข้า"
   },
   "watchdog": {
     "rare": "หายาก {percent}%",

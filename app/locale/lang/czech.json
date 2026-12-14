@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} d",
     "duration-short-hours": "{count} h",
     "duration-short-minutes": "{count} min",
-    "duration-short-seconds": "{count} s"
+    "duration-short-seconds": "{count} s",
+    "import-san-drawn-own": "Vykresleno kartou {cards}, která přišla s motivem.",
+    "import-san-package-done": "Přidané presety ({count}): {names}",
+    "import-san-package-import": "Importovat",
+    "import-san-package-intro": "Tento soubor obsahuje {count} motivů. Každý vybraný se stane samostatným presetem.",
+    "import-san-package-none": "Tento soubor neobsahuje žádný motiv, který by AW Next uměl importovat.",
+    "import-san-package-own-card": "Vlastní karta: {card}",
+    "import-san-package-san-card": "Karta SAN: {card}",
+    "import-san-package-scripts": "Skripty v tomto souboru ({count}) nebyly spuštěny. AW Next kreslí karty sám.",
+    "import-san-package-title": "Vyberte motivy k importu"
   },
   "watchdog": {
     "rare": "Vzácný {percent}%",

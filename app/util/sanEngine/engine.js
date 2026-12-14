@@ -49,8 +49,29 @@
     bottomright: ['80%', '90%'],
   };
 
-  function layoutOf(id) {
+  // `custom` maps the ids of the cards a theme brought in its own package (index.js `sanLayouts`).
+  function hasCustom(custom, id) {
+    return Boolean(custom && typeof id === 'string' && Object.prototype.hasOwnProperty.call(custom, id) && custom[id]);
+  }
+
+  function layoutOf(id, custom) {
+    if (hasCustom(custom, id)) return id;
     return Object.prototype.hasOwnProperty.call(LAYOUTS, id) ? id : FALLBACK_LAYOUT;
+  }
+
+  /*
+    What a card is: a brought card keeps the switches of SAN's card of the same name (its page code
+    keys them on the name), with its own size.
+  */
+  function layoutSpec(id, custom) {
+    const base = LAYOUTS[id] || (hasCustom(custom, id) ? {} : LAYOUTS[FALLBACK_LAYOUT]);
+    if (!hasCustom(custom, id)) return base;
+    const own = custom[id];
+    return Object.assign({}, base, {
+      width: num(own.width, base.width || LAYOUTS[FALLBACK_LAYOUT].width),
+      height: num(own.height, base.height || LAYOUTS[FALLBACK_LAYOUT].height),
+      offset: num(own.offset, base.offset != null ? base.offset : 20),
+    });
   }
 
   // Number(null) and Number('') are 0, which would read a missing setting as a real zero.
@@ -176,16 +197,48 @@
     // A real PlayStation platinum keeps its own name and description; a plain 100% gets SAN's lines.
     const sanCompletion = platinum && !info.realPlatinum;
     const game = String(info.gameName || '').trim() || s.gameTitle || '';
+    const title = (sanCompletion && s.gameComplete) || String(info.title || '');
+    const desc = (sanCompletion && s.gameCompleteDesc) || String(info.desc || '');
+    const vars = textVariables(info, { game: game, title: title, desc: desc, platinum: platinum });
     const custom = (slot) => {
       if (!c.usecustomtext) return '';
       if (c['usegametitle' + slot]) return game;
-      return String(c['customtext' + slot] || '');
+      const raw = String(c['customtext' + slot] || '');
+      if (!/\{\w+\}/.test(raw)) return raw;
+      // An empty variable must not leave a double space behind ("all {total} achievements").
+      return raw
+        .replace(/\{(\w+)\}/g, (match, key) => (Object.prototype.hasOwnProperty.call(vars, key) ? vars[key] : match))
+        .replace(/ {2,}/g, ' ')
+        .trim();
     };
     return {
       unlockmsg: custom('unlockmsg') || (platinum ? s.congrats : s.unlocked) || '',
-      title: custom('title') || (sanCompletion && s.gameComplete) || String(info.title || ''),
-      desc: custom('desc') || (sanCompletion && s.gameCompleteDesc) || String(info.desc || ''),
+      title: custom('title') || title,
+      desc: custom('desc') || desc,
     };
+  }
+
+  /*
+    Newer SAN's custom text variables ({game}, {percent}...). AW Next has no unlocked/total count
+    for the game, so {total} reads empty and {totalpercent} only knows a completion's 100%.
+  */
+  function textVariables(info, lines) {
+    return {
+      game: lines.game,
+      title: lines.title,
+      desc: lines.desc,
+      progresslbl: '',
+      percent: lines.platinum ? '100%' : knownRate(info.percent) ? percentValue(info.percent) + '%' : '',
+      emulator: '',
+      total: '',
+      totalpercent: lines.platinum ? '100%' : '',
+    };
+  }
+
+  // A theme that prints the rate through {percent} has it already: SAN's own suffix would repeat it.
+  function printsPercent(customisation) {
+    const c = customisation || {};
+    return Boolean(c.usecustomtext) && ['unlockmsg', 'title', 'desc'].some((slot) => /\{percent\}/.test(String(c['customtext' + slot] || '')));
   }
 
   // The percentage as SAN prints it: one decimal, never below 0.1.
@@ -213,7 +266,7 @@
     const thresholds = ctx.thresholds || {};
     const tier = ctx.tier || tierOf(percent, thresholds);
     const scale = num(c.scale, 100) / 100;
-    const layout = layoutOf(c.preset);
+    const spec = layoutSpec(layoutOf(c.preset, ctx.layouts), ctx.layouts);
     const props = {};
     const set = (name, value) => {
       props['--' + name] = value;
@@ -257,7 +310,7 @@
     set('decorationdisplaytype', 'block');
 
     set('gs', c.usepercent ? percent.toFixed(1) : String(100 - Math.round(percent / 5) * 5));
-    set('unit', c.usepercent ? '%' : LAYOUTS[layout].unit || '');
+    set('unit', c.usepercent ? '%' : spec.unit || '');
     set('raritycolor', byTier('#a05526', '#828282', '#b4904a'));
     set('hiddenicon', c.hiddenicon ? cssUrl(c.hiddenicon) : ctx.lockIcon ? cssUrl(ctx.lockIcon) : 'none');
     set('glow', c.glow ? 'drop-shadow(' + (num(c.glowx, 0) * scale) / 10 + 'px ' + (num(c.glowy, 0) * scale) / 10 + 'px var(--glowsize) var(--glowcolor))' : 'none');
@@ -306,7 +359,7 @@
 
     // A theme that hides its decoration hides the slot too, except on the card whose layout is built
     // around it.
-    if (!num(c.decorationpos, 0) && !LAYOUTS[layout].keepDecoration) {
+    if (!num(c.decorationpos, 0) && !spec.keepDecoration) {
       set('decoration', 'none');
       set('decorationdisplaytype', 'none');
     }
@@ -320,7 +373,7 @@
   */
   function bodyAttributes(customisation, ctx) {
     const c = customisation || {};
-    const layout = LAYOUTS[layoutOf(c.preset)];
+    const layout = layoutSpec(layoutOf(c.preset, ctx.layouts), ctx.layouts);
     const attrs = [ctx.type || 'main'];
     if (!c.iconanim) attrs.push('noiconanim');
     if (ctx.notify1line) attrs.push('notify1line');
@@ -342,7 +395,7 @@
     const lines = ctx.lines || {};
     const elems = (Array.isArray(c.elems) ? c.elems : TEXT_SLOTS).filter((elem) => elem !== null && TEXT_SLOTS.includes(elem));
     const all = elems.length === 3;
-    const shift = LAYOUTS[layoutOf(c.preset)].partial && !all ? 1 : 0;
+    const shift = layoutSpec(layoutOf(c.preset, ctx.layouts), ctx.layouts).partial && !all ? 1 : 0;
     const placements = { unlockmsg: [1, 0], title: [2 - shift, 1 - shift], desc: [3 - shift, 2 - shift] };
     const at = (key, pos) => num(c[key + 'pos'], 0) !== 0 && num(c[key + 'pos'], 0) === pos;
     const slots = {};
@@ -367,7 +420,7 @@
   // The " (12.3%)" SAN appends to a line, or '' when its setting says not to. `dash` is the Xbox
   // Series X runtime's " - 12.3%" for a rare unlock.
   function percentSuffix(customisation, ctx) {
-    if ((customisation && customisation.percentbadge) || !knownRate(ctx.percent)) return '';
+    if ((customisation && customisation.percentbadge) || !knownRate(ctx.percent) || printsPercent(customisation)) return '';
     const show = ctx.showpercent || 'rareonly';
     const type = ctx.type;
     const shown = ((type === 'main' || type === 'semi') && show === 'all') || (type === 'rare' && show !== 'off');
@@ -420,7 +473,9 @@
     const body = doc.body;
     const html = doc.documentElement;
     const c = Object.assign({}, opts.customisation || {});
-    c.preset = layoutOf(c.preset);
+    const custom = opts.layouts || null;
+    c.preset = layoutOf(c.preset, custom);
+    const spec = layoutSpec(c.preset, custom);
     // The state's own scale zooms the card, as SAN's window does; the host's page zoom (AW Next's
     // size setting) comes on top. The properties below are then computed at the design size.
     const zoom = scaleOf(c);
@@ -432,7 +487,7 @@
     const info = opts.info || {};
     const type = TYPES.includes(info.type) ? info.type : 'main';
 
-    for (const name of bodyAttributes(c, { type: type, notify1line: opts.notify1line, pos: opts.pos })) body.setAttribute(name, '');
+    for (const name of bodyAttributes(c, { type: type, notify1line: opts.notify1line, pos: opts.pos, layouts: custom })) body.setAttribute(name, '');
 
     const mount = doc.getElementById('aw-san-card') || body;
     mount.insertAdjacentHTML('beforeend', opts.layoutHtml || '');
@@ -440,9 +495,9 @@
     // getAttribute answers null for a missing attribute, and Number(null) is 0, not "absent".
     const attr = (name, fallback) => (meta && meta.hasAttribute(name) ? num(meta.getAttribute(name), fallback) : fallback);
     const dims = {
-      width: attr('width', LAYOUTS[c.preset].width),
-      height: attr('height', LAYOUTS[c.preset].height),
-      offset: attr('offset', LAYOUTS[c.preset].offset != null ? LAYOUTS[c.preset].offset : 20),
+      width: attr('width', spec.width),
+      height: attr('height', spec.height),
+      offset: attr('offset', spec.offset != null ? spec.offset : 20),
     };
     html.style.setProperty('--notifywidth', dims.width + 'px');
     html.style.setProperty('--notifyheight', dims.height + 'px');
@@ -473,6 +528,7 @@
 
     const lines = textLines(c, Object.assign({}, info, { type: type }), opts.strings);
     const placed = slotContents(c, {
+      layouts: custom,
       lines: lines,
       hidden: info.hidden,
       percentText: percentSuffix(c, { type: type, percent: info.percent, showpercent: opts.showpercent, dash: opts.percentDash === true }),
@@ -489,6 +545,7 @@
     else if (c.bgstyle === 'gameart') background = info.gameArt || '';
 
     const props = computeProperties(c, {
+      layouts: custom,
       url: url,
       percent: scoreRate(info.percent),
       tier: PICTURE_TIERS.indexOf(opts.tier) !== -1 ? opts.tier : STATE_TIER[type],
@@ -499,7 +556,7 @@
     });
 
     // Score cards print the gamerscore from attributes, on a dedicated wrapper or their text lines.
-    if (LAYOUTS[c.preset].score || doc.getElementById('xpwrapper')) {
+    if (spec.score || doc.getElementById('xpwrapper')) {
       const wrapper = doc.getElementById('xpwrapper');
       const targets = wrapper ? [wrapper] : [doc.getElementById('title'), doc.getElementById('desc')];
       if (targets.every(Boolean)) {
@@ -577,6 +634,7 @@
     PART_ELEMENTS: PART_ELEMENTS,
     placeParts: placeParts,
     layoutOf: layoutOf,
+    layoutSpec: layoutSpec,
     scaleOf: scaleOf,
     notifyType: notifyType,
     stateOf: stateOf,

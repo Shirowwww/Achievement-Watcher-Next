@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count}天",
     "duration-short-hours": "{count}小時",
     "duration-short-minutes": "{count}分",
-    "duration-short-seconds": "{count}秒"
+    "duration-short-seconds": "{count}秒",
+    "import-san-drawn-own": "使用主題附帶的 {cards} 卡片繪製。",
+    "import-san-package-done": "已新增 {count} 個預設集：{names}",
+    "import-san-package-import": "匯入",
+    "import-san-package-intro": "此檔案包含 {count} 個主題。你選擇的每個主題都會成為獨立的預設集。",
+    "import-san-package-none": "此檔案中沒有 AW Next 可匯入的主題。",
+    "import-san-package-own-card": "自帶卡片：{card}",
+    "import-san-package-san-card": "SAN 卡片：{card}",
+    "import-san-package-scripts": "此檔案中的 {count} 個指令碼未被執行。卡片由 AW Next 自行繪製。",
+    "import-san-package-title": "選擇要匯入的主題"
   },
   "watchdog": {
     "rare": "稀有 {percent}%",

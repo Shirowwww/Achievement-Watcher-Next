@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} hr",
     "duration-short-hours": "{count} j",
     "duration-short-minutes": "{count} mnt",
-    "duration-short-seconds": "{count} dtk"
+    "duration-short-seconds": "{count} dtk",
+    "import-san-drawn-own": "Digambar dengan kartu {cards} yang disertakan tema.",
+    "import-san-package-done": "{count} preset ditambahkan: {names}",
+    "import-san-package-import": "Impor",
+    "import-san-package-intro": "File ini berisi {count} tema. Setiap tema yang dipilih menjadi preset tersendiri.",
+    "import-san-package-none": "File ini tidak berisi tema yang dapat diimpor AW Next.",
+    "import-san-package-own-card": "Kartu sendiri: {card}",
+    "import-san-package-san-card": "Kartu SAN: {card}",
+    "import-san-package-scripts": "{count} skrip dalam file ini tidak dijalankan. AW Next menggambar kartunya sendiri.",
+    "import-san-package-title": "Pilih tema yang akan diimpor"
   },
   "watchdog": {
     "rare": "Langka {percent}%",

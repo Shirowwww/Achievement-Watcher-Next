@@ -1086,6 +1086,7 @@ module.exports = {
   MAX_LOGO_BYTES,
   FONT_NAME_RE,
   fontKind,
+  imageKind,
   checkFont,
   checkLogo,
   fontMime,

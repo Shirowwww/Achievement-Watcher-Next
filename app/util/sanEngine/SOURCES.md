@@ -56,3 +56,27 @@ Xbox Series X theme, recognised by the SHA-256 of its logo, or a theme marked
 `node tools/sync-san-notify.js <SteamAchievementNotifier checkout>` makes the copy again, for a newer
 SAN; `engine.js` and `host.js` are then checked against its `src/notify/base.ts` by hand, and
 `ENGINE_VERSION` in `index.js` is raised so installed presets are rebuilt.
+
+## Theme packages with cards of their own
+
+Some community packages for SAN ship a patcher with whole new cards: per module, `themes/*.san`,
+`presets/<id>/index.html` and `styles.css`, shared pictures, fonts and sounds, and PowerShell that
+patches SAN's `base.html` and asar. AW Next reads the themes, the cards and the files they name
+(`../sanPackage.js`) and never reads the scripts. Nothing of a package's code is copied here:
+
+- `packageLayout.js` rebuilds the card markup from an allowlist (no script, handler, style or
+  source; ids that are not the page's own) and checks the stylesheet like a custom runtime's, with
+  `@property` syntax and the preset's own font and picture files allowed. Both are checked again
+  each time the preset is built. A `@font-face` whose file the package lacks is dropped, so AW Next's
+  face of that family draws.
+- `layoutView.js` gives those cards what the packages' patched page gave them, rewritten from its
+  documented behaviour (TBHB patcher 1.1, `patch_core.ps1`): the rarity palettes, `--gamelogo` and
+  `nogamelogo`, the logo box from its aspect, `tier`, the glow attributes, and, when the picture can
+  be read, the transparent-icon attributes and colours from the icon and the game art.
+- A card id the package brings is a card of that preset only (`sanLayouts`); with a built-in id it
+  keeps that card's switches. The original Xbox Series X theme keeps its runtime above.
+- `engine.js` fills newer SAN's custom text variables (`resolvevars` in `src/app/sanhelper.ts`):
+  `{game}`, `{title}`, `{desc}`, `{percent}`; `{total}` and `{totalpercent}` only know a
+  completion, since AW Next has no unlocked/total count for a game.
+- Not carried: the PS5 card's `expand.js` (an expanded card with global shortcuts and window
+  resizing), and the PS_Trophy module, which fetches trophy pictures through a third-party proxy.

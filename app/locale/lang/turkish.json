@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} g",
     "duration-short-hours": "{count} sa",
     "duration-short-minutes": "{count} dk",
-    "duration-short-seconds": "{count} sn"
+    "duration-short-seconds": "{count} sn",
+    "import-san-drawn-own": "Temayla gelen {cards} kartıyla çizildi.",
+    "import-san-package-done": "{count} preset eklendi: {names}",
+    "import-san-package-import": "İçe aktar",
+    "import-san-package-intro": "Bu dosyada {count} tema var. Seçtiğiniz her tema ayrı bir preset olur.",
+    "import-san-package-none": "Bu dosyada AW Next’in içe aktarabileceği bir tema yok.",
+    "import-san-package-own-card": "Kendi kartı: {card}",
+    "import-san-package-san-card": "SAN kartı: {card}",
+    "import-san-package-scripts": "Bu dosyadaki {count} betik çalıştırılmadı. AW Next kartları kendisi çizer.",
+    "import-san-package-title": "İçe aktarılacak temaları seçin"
   },
   "watchdog": {
     "rare": "Nadir {percent}%",

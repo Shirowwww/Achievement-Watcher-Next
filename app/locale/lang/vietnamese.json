@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} ngày",
     "duration-short-hours": "{count} giờ",
     "duration-short-minutes": "{count} phút",
-    "duration-short-seconds": "{count} giây"
+    "duration-short-seconds": "{count} giây",
+    "import-san-drawn-own": "Được vẽ bằng thẻ {cards} đi kèm chủ đề.",
+    "import-san-package-done": "Đã thêm {count} mẫu: {names}",
+    "import-san-package-import": "Nhập",
+    "import-san-package-intro": "Tệp này có {count} chủ đề. Mỗi chủ đề bạn chọn sẽ thành một mẫu riêng.",
+    "import-san-package-none": "Tệp này không có chủ đề nào AW Next nhập được.",
+    "import-san-package-own-card": "Thẻ riêng: {card}",
+    "import-san-package-san-card": "Thẻ của SAN: {card}",
+    "import-san-package-scripts": "{count} tập lệnh trong tệp này không được chạy. AW Next tự vẽ các thẻ.",
+    "import-san-package-title": "Chọn chủ đề để nhập"
   },
   "watchdog": {
     "rare": "Hiếm {percent}%",

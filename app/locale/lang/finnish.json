@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count} pv",
     "duration-short-hours": "{count} t",
     "duration-short-minutes": "{count} min",
-    "duration-short-seconds": "{count} s"
+    "duration-short-seconds": "{count} s",
+    "import-san-drawn-own": "Piirretty teeman mukana tulleella {cards}-kortilla.",
+    "import-san-package-done": "{count} esiasetus(ta) lisätty: {names}",
+    "import-san-package-import": "Tuo",
+    "import-san-package-intro": "Tässä tiedostossa on {count} teemaa. Jokaisesta valitsemastasi teemasta tulee oma esiasetuksensa.",
+    "import-san-package-none": "Tässä tiedostossa ei ole teemaa, jonka AW Next voi tuoda.",
+    "import-san-package-own-card": "Oma kortti: {card}",
+    "import-san-package-san-card": "SAN-kortti: {card}",
+    "import-san-package-scripts": "Tämän tiedoston skriptejä ({count}) ei ajettu. AW Next piirtää kortit itse.",
+    "import-san-package-title": "Valitse tuotavat teemat"
   },
   "watchdog": {
     "rare": "Harvinainen {percent} %",

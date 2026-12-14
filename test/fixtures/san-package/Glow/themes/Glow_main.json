@@ -1,0 +1,19 @@
+{
+  "id": 1,
+  "label": "GLOW",
+  "enabled": true,
+  "userthemedir": "Glow_Main_main",
+  "version": "1.9.48",
+  "customisation": {
+    "preset": "glow",
+    "displaytime": 6,
+    "scale": 100,
+    "bgstyle": "solid",
+    "primarycolor": "#101820",
+    "glowopacity": 60,
+    "iconzoom": 110,
+    "customicons": {
+      "glow": { "logo": "../../customfiles/img/glow_bg.png", "decoration": "../../customfiles/img/glow_bg.png" }
+    }
+  }
+}

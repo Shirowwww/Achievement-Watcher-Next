@@ -255,6 +255,8 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
   }
 
   function enumText(key, one) {
+    // A card a theme package brought is named by its own id, a name that is not translated.
+    if (key === 'preset' && !Object.prototype.hasOwnProperty.call(LAYOUT_NAMES, one) && /^[a-z][a-z0-9]*$/.test(one)) return one.charAt(0).toUpperCase() + one.slice(1);
     if (key === 'preset') return LAYOUT_NAMES[one] || label('value.default');
     return label(`value.${key}.${one}`);
   }

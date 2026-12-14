@@ -1,0 +1,19 @@
+{
+  "id": 2,
+  "label": "GLOW",
+  "enabled": true,
+  "userthemedir": "Glow_Rare_rare",
+  "version": "1.9.48",
+  "customisation": {
+    "preset": "glow",
+    "displaytime": 6,
+    "scale": 100,
+    "bgstyle": "solid",
+    "primarycolor": "#201810",
+    "usecustomtext": true,
+    "customtextunlockmsg": "Rare unlock - {percent}",
+    "customicons": {
+      "glow": { "logo": "../../customfiles/img/glow_bg.png" }
+    }
+  }
+}

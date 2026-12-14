@@ -2587,7 +2587,11 @@ function createPresetDesigner({
   function sanReportDetail(report) {
     if (!report) return '';
     const lines = [t('import-san-carried', '{count} settings carried over.', '{count} réglages repris.', { count: report.kept || 0 })];
-    const cards = (report.layouts || []).join(', ');
+    const brought = report.brought || [];
+    const cards = (report.layouts || []).filter((id) => !brought.includes(id)).join(', ');
+    if (brought.length) {
+      lines.push(t('import-san-drawn-own', 'Drawn with the {cards} card that came with the theme.', 'Dessiné avec la carte {cards} fournie avec le thème.', { cards: brought.join(', ') }));
+    }
     if (cards) {
       lines.push(
         t(
@@ -2848,6 +2852,11 @@ function createPresetDesigner({
     self.css('pointer-events', 'none');
     try {
       let res = await ipcRenderer.invoke('import-san-theme', {});
+      if (res && res.package) {
+        await importSanPackage(res);
+        self.css('pointer-events', 'initial');
+        return;
+      }
       // Same two-step as an .awpreset import: a name clash changes nothing until the user picks.
       if (res && !res.ok && res.error === 'duplicate') {
         const choice = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
@@ -2889,8 +2898,11 @@ function createPresetDesigner({
         });
       } else if (!res || !res.canceled) {
         const error = String((res && res.error) || '');
-        const invalid = t('import-san-invalid', 'This file is not a Steam Achievement Notifier theme.', 'Ce fichier n’est pas un thème Steam Achievement Notifier.');
-        setPresetStatus(error ? `${invalid} (${error})` : invalid, 'error');
+        const invalid =
+          error === 'no-theme-in-package'
+            ? t('import-san-package-none', 'This file holds no theme AW Next can import.', 'Ce fichier ne contient aucun thème qu’AW Next peut importer.')
+            : t('import-san-invalid', 'This file is not a Steam Achievement Notifier theme.', 'Ce fichier n’est pas un thème Steam Achievement Notifier.');
+        setPresetStatus(error && error !== 'no-theme-in-package' ? `${invalid} (${error})` : invalid, 'error');
       }
     } catch (err) {
       debug.log(err);
@@ -2898,6 +2910,33 @@ function createPresetDesigner({
     }
     self.css('pointer-events', 'initial');
   });
+
+  // A package of several themes with cards of their own: the user picks, each becomes a preset.
+  async function importSanPackage(listed) {
+    const picker = require(path.join(appPath, 'ui/sanPackagePicker.js'));
+    const groups = await picker.pickSanThemes({ groups: listed.groups, scripts: listed.scripts, fileName: path.basename(listed.file) });
+    if (!groups || !groups.length) return setPresetStatus('');
+    const res = await ipcRenderer.invoke('import-san-package', { file: listed.file, groups });
+    const installed = (res && res.installed) || [];
+    if (!installed.length) {
+      const invalid = t('import-san-invalid', 'This file is not a Steam Achievement Notifier theme.', 'Ce fichier n’est pas un thème Steam Achievement Notifier.');
+      return setPresetStatus(res && res.error ? `${invalid} (${res.error})` : invalid, 'error');
+    }
+    await showImportedSanPreset(installed[0].name);
+    const names = installed.map((one) => one.name).join(', ');
+    const lines = [t('import-san-package-done', '{count} preset(s) added: {names}', '{count} preset(s) ajouté(s) : {names}', { count: installed.length, names })];
+    if (res.failed && res.failed.length) {
+      lines.push(t('import-san-setup-failed', 'Not imported: {names}', 'Non importés : {names}', { names: res.failed.map((one) => `${one.name || '?'} (${one.error})`).join(', ') }));
+    }
+    lines.push('', sanReportDetail(installed[0].report));
+    remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+      type: 'info',
+      title: t('import-san-report-title', 'Theme imported', 'Thème importé'),
+      message: names,
+      detail: lines.join('\n'),
+      noLink: true,
+    });
+  }
 
   // SAN's own settings on this PC: no file to pick, and a second run refreshes the same presets.
   $('#btn-import-san-setup').click(async function () {

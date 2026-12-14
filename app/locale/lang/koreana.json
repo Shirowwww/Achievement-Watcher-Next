@@ -3717,7 +3717,16 @@
     "duration-short-days": "{count}일",
     "duration-short-hours": "{count}시간",
     "duration-short-minutes": "{count}분",
-    "duration-short-seconds": "{count}초"
+    "duration-short-seconds": "{count}초",
+    "import-san-drawn-own": "테마와 함께 온 {cards} 카드로 그립니다.",
+    "import-san-package-done": "프리셋 {count}개를 추가했습니다: {names}",
+    "import-san-package-import": "가져오기",
+    "import-san-package-intro": "이 파일에는 테마가 {count}개 있습니다. 선택한 테마는 각각 별도의 프리셋이 됩니다.",
+    "import-san-package-none": "이 파일에는 AW Next가 가져올 수 있는 테마가 없습니다.",
+    "import-san-package-own-card": "자체 카드: {card}",
+    "import-san-package-san-card": "SAN 카드: {card}",
+    "import-san-package-scripts": "이 파일의 스크립트 {count}개는 실행하지 않았습니다. 카드는 AW Next가 직접 그립니다.",
+    "import-san-package-title": "가져올 테마 선택"
   },
   "watchdog": {
     "rare": "희귀 {percent}%",
