@@ -41,8 +41,9 @@ renamed in 3.9.0 and the history is kept under one file.
   now fetched in the background, gently: Exophase is asked a few seconds apart, the run stops when
   it refuses, and a game it does not list is not asked again for a week.
 - **Xbox 360 recompilations before their first unlock.** An Xbox 360 game on the XEXRecomp or ReXGlue
-  runtime (Tekken 6, Saints Row, Rock Band...) only showed up once its first achievement was earned. A game launched at least once
-  now shows with its full list right away, and its first unlock is notified live.
+  runtime (Tekken 6, Saints Row, Rock Band, Army of Two: The 40th Day...) only showed up once its
+  first achievement was earned. A game launched at least once now shows with its full list right
+  away, named from the catalog the game writes when it has one, and its first unlock is notified live.
 
 ## 3.13.1 - 2026-12-13
 
