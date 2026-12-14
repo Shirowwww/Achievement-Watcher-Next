@@ -7,6 +7,17 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
+## Unreleased
+
+### Improved
+
+- **Pictures for RecompLauncher achievements.** Achievements from RecompLauncher's own lists used to
+  all show the same blank picture. Each now shows the picture its list's maker uploaded, else the
+  original console trophy matched by name (PlayStation and Xbox 360 games, each game of a
+  collection such as Uncharted's U1, U2 and U3 on its own), else the game's icon. It shows in the
+  library, notifications, the overlay, the Steam plugin and the Decky panel. Pictures are fetched
+  once in the background and kept, so offline play works as before.
+
 ## 3.13.1 - 2026-12-13
 
 ### Added
