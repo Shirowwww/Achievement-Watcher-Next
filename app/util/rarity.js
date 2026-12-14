@@ -446,10 +446,16 @@ async function getRarityEntries(appid, source = 'steam', options = {}) {
       writeRarityCache(appid, entries, official.length > 0 ? 'psn' : source);
       return entries;
     }
-  } catch {
-    /* network failed - fall through to stale cache below */
+  } catch (err) {
+    // The background prefetch tells a failed lookup from a list the source does not have.
+    if (typeof options.onFetchError === 'function') options.onFetchError(err);
   }
   return cached ? cached.entries : [];
+}
+
+// 'paused' or 'unreachable' while Exophase must not be asked, '' otherwise.
+function exophaseUnavailableReason() {
+  return require(path.join(__dirname, '../parser/exophase.js')).exophaseUnavailableReason();
 }
 
 /*
@@ -495,4 +501,5 @@ module.exports = {
   getRarityEntries,
   getSteamBridgeRarity,
   resolveGameRarityContext,
+  exophaseUnavailableReason,
 };

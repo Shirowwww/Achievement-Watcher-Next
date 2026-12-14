@@ -178,6 +178,7 @@ const apiCheckBypass = require(path.join(appPath, 'parser/apiCheckBypass.js'));
 const { calculateLibraryStats, calculateDetailedLibraryStats, sortGroups } = require(path.join(appPath, 'util/libraryStats.js'));
 const { playtimeEntryOf, playtimeTotals, sortPlaytimeList, filterPlaytimeList, nextPlaytimeSort } = require(path.join(appPath, 'util/playtimeList.js'));
 const rarityCache = require(path.join(appPath, 'util/rarity.js'));
+const rarityPrefetch = require(path.join(appPath, 'util/rarityPrefetch.js'));
 const { resolveGameRarityContext } = rarityCache;
 const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
@@ -521,11 +522,11 @@ window.forgetTrophyRates = (cacheId) => {
 /*
   A game that was never opened has no rates on disk, so every unlock in it would count as bronze.
   Games with an unlock and no sidecar get theirs fetched once per session, one at a time and well
-  after startup: the same request the game view makes when it opens.
+  after startup: the same request, into the same sidecar, as the game view makes when it opens.
 */
 const TROPHY_PREFETCH_DELAY_MS = 8000;
-const TROPHY_PREFETCH_GAP_MS = 750;
 const trophyPrefetchTried = new Set();
+const exophaseMisses = rarityPrefetch.createExophaseMissStore();
 let trophyPrefetchTimer = null;
 let trophyPrefetchRunning = false;
 
@@ -535,42 +536,45 @@ function scheduleTrophyRarityPrefetch() {
   trophyPrefetchTimer = setTimeout(prefetchTrophyRarity, TROPHY_PREFETCH_DELAY_MS);
 }
 
+// Same options as the game view (ui/game.js getGlobalStat), so both fill one sidecar the same way.
+async function fetchTrophyRates(game, context) {
+  if (context.kind === 'steam-bridge') return { entries: await rarityCache.getSteamBridgeRarity(context.cacheId, context.steamAppId, context.names) };
+  let error = null;
+  const source = context.kind === 'steam' ? 'steam' : context.source;
+  const options = { gameName: game.name, achievements: game.achievement.list, onFetchError: (err) => (error = err) };
+  if (context.kind === 'emulator') {
+    options.gameNames = game.rarityTitles;
+    options.npCommId = game.npCommId;
+    options.officialTrophyRates = (list) => ipcRenderer.invoke('psn:trophy-rates', list);
+  }
+  const entries = await rarityCache.getRarityEntries(context.cacheId, source, options);
+  return { entries, error };
+}
+
 async function prefetchTrophyRarity() {
   trophyPrefetchRunning = true;
-  let fetched = 0;
+  let summary = null;
   try {
-    for (const game of gameList.slice()) {
-      if (!game || !game.achievement || !Array.isArray(game.achievement.list)) continue;
-      if (!game.achievement.list.some((a) => a && (a.Achieved === true || a.Achieved == 1))) continue;
-      const context = trophyRarityContext(game);
-      if (!context || context.kind === 'xbox' || context.kind === 'emulator') continue;
-      if (trophyPrefetchTried.has(context.cacheId)) continue;
-      trophyPrefetchTried.add(context.cacheId);
-      if (rarityCache.readRarityCache(context.cacheId)) continue;
-
-      let entries = [];
-      try {
-        entries =
-          context.kind === 'steam-bridge'
-            ? await rarityCache.getSteamBridgeRarity(context.cacheId, context.steamAppId, context.names)
-            : await rarityCache.getRarityEntries(context.appid, context.kind === 'steam' ? 'steam' : context.source, {
-                gameName: game.name,
-                achievements: game.achievement.list,
-              });
-      } catch {
-        entries = [];
-      }
-      if (entries.length > 0) {
-        trophyRates.delete(context.cacheId);
-        fetched += 1;
-      }
-      await new Promise((resolve) => setTimeout(resolve, TROPHY_PREFETCH_GAP_MS));
-    }
+    summary = await rarityPrefetch.prefetchRarity(gameList.slice(), {
+      contextOf: trophyRarityContext,
+      hasSidecar: (cacheId) => Boolean(rarityCache.readRarityCache(cacheId)),
+      tried: trophyPrefetchTried,
+      misses: exophaseMisses,
+      fetchRates: fetchTrophyRates,
+      exophaseUnavailable: rarityCache.exophaseUnavailableReason,
+      wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    });
+  } catch (err) {
+    debug.log(`[trophies] rate prefetch stopped: ${err.message || err}`);
   } finally {
     trophyPrefetchRunning = false;
   }
-  if (fetched > 0) {
-    debug.log(`[trophies] fetched global rates for ${fetched} game(s)`);
+  if (!summary) return;
+  const exophaseLine = rarityPrefetch.exophaseSummaryLine(summary);
+  if (exophaseLine) debug.log(exophaseLine);
+  if (summary.fetchedIds.length > 0) {
+    for (const cacheId of summary.fetchedIds) trophyRates.delete(cacheId);
+    debug.log(`[trophies] fetched global rates for ${summary.fetchedIds.length} game(s)`);
     refreshProfileStats();
   }
 }

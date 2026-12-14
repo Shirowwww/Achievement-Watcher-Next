@@ -1087,6 +1087,7 @@ module.exports.extractAchievementsFromHtml = extractAchievementsFromHtml;
 module.exports.pageListsPlatform = pageListsPlatform;
 module.exports.fetchExophaseAchievementsMultiLang = fetchExophaseAchievementsMultiLang;
 module.exports.resetExophasePause = () => pauseGate.reset();
+module.exports.exophaseUnavailableReason = () => (pauseGate.unavailable() ? 'paused' : circuit.unavailable() ? 'unreachable' : '');
 module.exports.resetExophasePageCache = () => pageCache.clear();
 module.exports.cleanExophaseTitle = cleanExophaseTitle;
 module.exports.catalogTitleRank = catalogTitleRank;
