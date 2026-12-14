@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Kaikki alustat",
     "profile-stats-filter-label": "Alusta",
     "profile-stats-psn-grades": "Ansaitut PlayStation-pokaalit",
+    "profile-stats-playtime-empty": "Peliaikaa ei ole vielä seurattu.",
     "duration-short-days": "{count} pv",
     "duration-short-hours": "{count} t",
     "duration-short-minutes": "{count} min",

@@ -18150,6 +18150,129 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   color: var(--trophy-gold);
 }
 
+/* The playtime tile opens the per-game list: a button that keeps the tile's look, with a chevron. */
+button.profile-stats-tile {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+button.profile-stats-tile:hover {
+  border-color: color-mix(in srgb, var(--trophy-gold) 45%, transparent);
+}
+
+button.profile-stats-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button.profile-stats-tile b {
+  grid-column: 1 / 3;
+}
+
+.profile-stats-tile > i.is-go {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  align-self: center;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+button.profile-stats-tile:hover > i.is-go {
+  color: var(--text);
+  transform: translateX(2px);
+}
+
+/* Keeps the panel's height while the list is empty or filtered down, instead of collapsing under the header. */
+.profile-stats-playtime-view {
+  min-height: min(360px, 60vh);
+}
+
+/* Drawn like the header's platform filter beside it. */
+#profile-stats .profile-stats-playtime-filter {
+  justify-self: start;
+  box-sizing: border-box;
+  width: min(320px, 100%);
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--control-border) 70%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  background: color-mix(in srgb, var(--control-bg) 70%, transparent);
+  font: var(--fs-sm) var(--font-body);
+}
+
+#profile-stats .profile-stats-playtime-filter::placeholder {
+  color: var(--text-muted);
+}
+
+#profile-stats .profile-stats-playtime-filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#profile-stats .profile-stats-playtime-filter[hidden] {
+  display: none;
+}
+
+/* Fixed layout, so a long name is cut in its own column instead of pushing the times out. */
+.profile-stats-playtime-table {
+  table-layout: fixed;
+}
+
+.profile-stats-table.profile-stats-playtime-table th:first-child {
+  width: auto;
+}
+
+.profile-stats-table.profile-stats-playtime-table th:nth-child(n + 2) {
+  width: 11em;
+}
+
+.profile-stats-playtime-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-stats-playtime-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.profile-stats-playtime-table tbody tr:hover {
+  background: color-mix(in srgb, var(--surface-elevated) 55%, transparent);
+}
+
+.profile-stats-playtime-table .playtime-game {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow-x: hidden;
+  border: 0;
+  color: var(--text);
+  background: none;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.profile-stats-playtime-table .playtime-game:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.profile-stats-tile:hover > i.is-go {
+    transform: none;
+  }
+}
+
 /* A duration reads as "12 days, 4 hours": at the counter size it would wrap in a quarter-width tile. */
 #profile-stats-playtime-average-value {
   font-size: var(--fs-lg);

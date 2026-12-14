@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "すべてのプラットフォーム",
     "profile-stats-filter-label": "プラットフォーム",
     "profile-stats-psn-grades": "獲得した PlayStation トロフィー",
+    "profile-stats-playtime-empty": "記録されたプレイ時間はまだありません。",
     "duration-short-days": "{count}日",
     "duration-short-hours": "{count}時間",
     "duration-short-minutes": "{count}分",

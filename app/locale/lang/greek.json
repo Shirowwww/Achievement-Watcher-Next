@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Όλες οι πλατφόρμες",
     "profile-stats-filter-label": "Πλατφόρμα",
     "profile-stats-psn-grades": "Τρόπαια PlayStation που κερδίσατε",
+    "profile-stats-playtime-empty": "Δεν έχει καταγραφεί ακόμη χρόνος παιχνιδιού.",
     "duration-short-days": "{count} ημ.",
     "duration-short-hours": "{count} ώ.",
     "duration-short-minutes": "{count} λ.",

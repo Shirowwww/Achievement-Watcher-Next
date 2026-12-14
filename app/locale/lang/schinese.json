@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "所有平台",
     "profile-stats-filter-label": "平台",
     "profile-stats-psn-grades": "已获得的 PlayStation 奖杯",
+    "profile-stats-playtime-empty": "尚未记录游戏时长。",
     "duration-short-days": "{count}天",
     "duration-short-hours": "{count}小时",
     "duration-short-minutes": "{count}分",

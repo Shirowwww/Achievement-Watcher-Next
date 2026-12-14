@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Tüm platformlar",
     "profile-stats-filter-label": "Platform",
     "profile-stats-psn-grades": "Kazanılan PlayStation kupaları",
+    "profile-stats-playtime-empty": "Henüz kaydedilmiş oynama süresi yok.",
     "duration-short-days": "{count} g",
     "duration-short-hours": "{count} sa",
     "duration-short-minutes": "{count} dk",

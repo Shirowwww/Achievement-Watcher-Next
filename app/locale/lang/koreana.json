@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "모든 플랫폼",
     "profile-stats-filter-label": "플랫폼",
     "profile-stats-psn-grades": "획득한 PlayStation 트로피",
+    "profile-stats-playtime-empty": "아직 기록된 플레이 시간이 없습니다.",
     "duration-short-days": "{count}일",
     "duration-short-hours": "{count}시간",
     "duration-short-minutes": "{count}분",

@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Tutte le piattaforme",
     "profile-stats-filter-label": "Piattaforma",
     "profile-stats-psn-grades": "Trofei PlayStation ottenuti",
+    "profile-stats-playtime-empty": "Nessun tempo di gioco registrato finora.",
     "duration-short-days": "{count} g",
     "duration-short-hours": "{count} h",
     "duration-short-minutes": "{count} min",

@@ -176,6 +176,7 @@ const localIcons = require(path.join(appPath, 'util/localIcons.js'));
 const uninstall = require(path.join(appPath, 'util/uninstall.js'));
 const apiCheckBypass = require(path.join(appPath, 'parser/apiCheckBypass.js'));
 const { calculateLibraryStats, calculateDetailedLibraryStats, sortGroups } = require(path.join(appPath, 'util/libraryStats.js'));
+const { playtimeEntryOf, playtimeTotals, sortPlaytimeList, filterPlaytimeList, nextPlaytimeSort } = require(path.join(appPath, 'util/playtimeList.js'));
 const rarityCache = require(path.join(appPath, 'util/rarity.js'));
 const { resolveGameRarityContext } = rarityCache;
 const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
@@ -1318,42 +1319,113 @@ function profileStatsIconFor(key) {
 */
 const PLAYTIME_SLICE_MS = 5;
 let profileStatsPlaytimeRun = 0;
+// The per-game rows behind the playtime tile, built by the same pass as its total; null while it runs.
+let profileStatsPlaytimeEntries = null;
+let playtimeListSort = { key: 'playtime', ascending: false };
 
 function fillProfileStatsPlaytime(games) {
   const run = ++profileStatsPlaytimeRun;
-  let seconds = 0;
-  let played = 0;
+  const entries = [];
+  const readOptions = { readPlaytime: (appid) => PlaytimeTracking.readSync(appid), titleOf: gameTitleOf };
   let index = 0;
+  profileStatsPlaytimeEntries = null;
+  if (playtimeListOpen()) renderPlaytimeList();
   const step = () => {
     // A newer render took over, or the panel was closed again meanwhile.
     if (run !== profileStatsPlaytimeRun || $('#profile-stats').attr('aria-hidden') !== 'false') return;
     const until = performance.now() + PLAYTIME_SLICE_MS;
     for (; index < games.length && performance.now() < until; index++) {
-      let playtime = 0;
-      try {
-        playtime = Number(PlaytimeTracking.readSync(games[index].appid).playtime) || 0;
-      } catch {
-        playtime = 0;
-      }
-      if (playtime <= 0) continue;
-      seconds += playtime;
-      played += 1;
+      const entry = playtimeEntryOf(games[index], readOptions);
+      if (entry) entries.push(entry);
     }
-    if (index < games.length) setTimeout(step, 0);
-    else showProfileStatsPlaytime(seconds, played);
+    if (index < games.length) {
+      setTimeout(step, 0);
+      return;
+    }
+    profileStatsPlaytimeEntries = entries;
+    const { seconds, played } = playtimeTotals(entries);
+    showProfileStatsPlaytime(seconds, played);
+    if (playtimeListOpen()) renderPlaytimeList();
   };
   step();
+}
+
+// Hours and minutes in the compact form, so a large total still fits the narrow tile.
+function compactPlaytime(value) {
+  return intlFormat.formatCompactDuration(value, uiLang(), { units: value < 60 ? ['seconds'] : ['hours', 'minutes'], templates: compactDurationTemplates() });
 }
 
 function showProfileStatsPlaytime(seconds, played) {
   // Averaged over the games that were actually played, not over the whole library: a library full of
   // never-launched games would otherwise report an average of a few minutes and mean nothing.
   const average = played > 0 ? Math.round(seconds / played) : 0;
-  // Hours and minutes in the compact form, so a large total still fits the narrow tile.
-  const compact = (value) =>
-    intlFormat.formatCompactDuration(value, uiLang(), { units: value < 60 ? ['seconds'] : ['hours', 'minutes'], templates: compactDurationTemplates() });
-  $('#profile-stats-playtime-value').text(seconds > 0 ? compact(seconds) : localeText('neverPlayed'));
-  $('#profile-stats-playtime-average-value').text(average > 0 ? compact(average) : localeText('neverPlayed'));
+  $('#profile-stats-playtime-value').text(seconds > 0 ? compactPlaytime(seconds) : localeText('neverPlayed'));
+  $('#profile-stats-playtime-average-value').text(average > 0 ? compactPlaytime(average) : localeText('neverPlayed'));
+}
+
+function playtimeListOpen() {
+  return !$('#profile-stats-playtime-view').prop('hidden');
+}
+
+// Times follow the library's playtime format setting, like the tiles; the name scrolls on hover (textMarquee.js).
+function playtimeListRow(entry) {
+  const name = escapeHtml(entry.name);
+  const last = entry.lastPlayed > 0 ? intlFormat.formatDate(entry.lastPlayed, uiLang()) : '';
+  return `<tr data-appid="${escapeHtml(entry.appid)}"><td><button type="button" class="playtime-game" title="${name}">${name}</button></td><td>${escapeHtml(
+    libraryPlaytime(entry.seconds)
+  )}</td><td>${escapeHtml(last)}</td></tr>`;
+}
+
+function renderPlaytimeList() {
+  const view = $('#profile-stats-playtime-view');
+  const entries = profileStatsPlaytimeEntries;
+  const filter = $('#profile-stats-playtime-filter');
+  const shown = entries ? sortPlaytimeList(filterPlaytimeList(entries, filter.val()), playtimeListSort.key, playtimeListSort.ascending) : [];
+  view.find('tbody').html(shown.map(playtimeListRow).join(''));
+  view.find('th[data-sort]').each(function () {
+    const active = this.getAttribute('data-sort') === playtimeListSort.key;
+    this.setAttribute('aria-sort', active ? (playtimeListSort.ascending ? 'ascending' : 'descending') : 'none');
+  });
+  const totals = playtimeTotals(shown);
+  $('#profile-stats-playtime-count').text(
+    shown.length > 0 ? `${formatCount(shown.length)} ${t('profile-stats-games', 'Games', 'Jeux')} · ${compactPlaytime(totals.seconds)}` : ''
+  );
+  let empty = '';
+  if (entries === null) empty = localeText('loading');
+  else if (entries.length === 0) empty = t('profile-stats-playtime-empty', 'No playtime tracked yet.', 'Aucun temps de jeu suivi pour le moment.');
+  else if (shown.length === 0) empty = t('library-filter-none', 'No game matches these filters.', 'Aucun jeu ne correspond à ces filtres.');
+  filter.prop('hidden', !entries || entries.length === 0);
+  view.find('.profile-stats-table-wrap').toggle(shown.length > 0);
+  $('#profile-stats-playtime-empty').text(empty).prop('hidden', !empty);
+}
+
+function showPlaytimeList() {
+  $('#profile-stats .profile-stats-body').css('display', 'none');
+  $('#profile-stats-playtime-view').prop('hidden', false).scrollTop(0);
+  $('#profile-stats-glyph').css('display', 'none');
+  $('#profile-stats-back').prop('hidden', false);
+  try {
+    renderPlaytimeList();
+  } catch (err) {
+    debug.warn(`[profile-stats] could not list the playtime: ${err && err.message ? err.message : err}`);
+  }
+  setTimeout(() => $('#profile-stats-back').trigger('focus'), 0);
+}
+
+function hidePlaytimeList({ restoreFocus = false } = {}) {
+  if (!playtimeListOpen()) return;
+  $('#profile-stats-playtime-view').prop('hidden', true).find('tbody').empty();
+  $('#profile-stats-playtime-filter').val('');
+  $('#profile-stats .profile-stats-body').css('display', '');
+  $('#profile-stats-back').prop('hidden', true);
+  $('#profile-stats-glyph').css('display', '');
+  if (restoreFocus) $('#profile-stats-playtime-open').trigger('focus');
+}
+
+// The back button and Escape leave whichever list replaced the panel body.
+function leaveProfileStatsList() {
+  if (playtimeListOpen()) hidePlaytimeList({ restoreFocus: true });
+  else hideAllAchievements();
 }
 
 // What each platform row showed last, so a scope switch counts its figures and slides its bar.
@@ -1386,7 +1458,7 @@ function syncProfileStatsPlatformFilter(platforms) {
 }
 
 function paintProfileStatsSort() {
-  $('#profile-stats .profile-stats-table th[data-sort]').each(function () {
+  $('#profile-stats .profile-stats-platforms .profile-stats-table th[data-sort]').each(function () {
     const active = this.getAttribute('data-sort') === profileStatsSort.key;
     this.setAttribute('aria-sort', active ? (profileStatsSort.ascending ? 'ascending' : 'descending') : 'none');
   });
@@ -1411,7 +1483,7 @@ function renderProfileStatsGroups(groups, animate) {
       </tr>`;
     })
     .join('');
-  const body = $('#profile-stats .profile-stats-table tbody').html(rows);
+  const body = $('#profile-stats .profile-stats-platforms .profile-stats-table tbody').html(rows);
   const shown = new Map();
   body.children('tr').each(function (index) {
     const group = groups[index];
@@ -1479,7 +1551,7 @@ function renderProfileStatsPanel({ animate = false } = {}) {
 
   renderProfileStatsGroups(sortGroups(stats.groups, profileStatsSort.key, profileStatsSort.ascending), animate);
   paintProfileStatsSort();
-  $('#profile-stats .profile-stats-table-wrap').toggle(stats.groups.length > 0);
+  $('#profile-stats .profile-stats-platforms .profile-stats-table-wrap').toggle(stats.groups.length > 0);
   $('#profile-stats-empty').prop('hidden', stats.groups.length > 0);
 
   try {
@@ -1505,7 +1577,11 @@ function applyProfileStatsLabels() {
   $('#profile-stats-tracked-label, #profile-stats-split-label').text(t('profile-stats-tracked', 'Games with achievements', 'Jeux avec succès'));
   $('#profile-stats-average-label').text(t('profile-stats-average', 'Average per game', 'Moyenne par jeu'));
   $('#profile-stats-playtime-average-label').text(t('profile-stats-playtime-average', 'Average playtime', 'Temps de jeu moyen'));
-  $('#profile-stats-playtime-label').text(t('profile-stats-playtime', 'Tracked playtime', 'Temps de jeu suivi'));
+  $('#profile-stats-playtime-label, #profile-stats-playtime-title, #profile-stats-playtime-col-playtime').text(t('profile-stats-playtime', 'Tracked playtime', 'Temps de jeu suivi'));
+  $('#profile-stats-playtime-col-name').text(t('profile-stats-games', 'Games', 'Jeux'));
+  $('#profile-stats-playtime-col-last').text(localeText('sort.tooltip.played'));
+  const searchLabel = t('search-games', 'Search games…', 'Rechercher un jeu…');
+  $('#profile-stats-playtime-filter').attr({ placeholder: searchLabel, 'aria-label': searchLabel });
   $('#profile-stats-platforms-label').text(t('profile-stats-platforms', 'By platform', 'Par plateforme'));
   $('#profile-stats-col-platform').text(t('profile-stats-filter-label', 'Platform', 'Plateforme'));
   $('#profile-stats-col-games').text(t('profile-stats-games', 'Games', 'Jeux'));
@@ -1546,6 +1622,7 @@ window.refreshProfileStatsPanel = () => {
 
 function closeProfileStats() {
   hideAllAchievements();
+  hidePlaytimeList();
   $('#profile-stats').attr('aria-hidden', 'true').hide();
   if (profileStatsOpener && profileStatsOpener.isConnected) profileStatsOpener.focus({ preventScroll: true });
   profileStatsOpener = null;
@@ -11099,11 +11176,21 @@ var app = {
         profileStatsPlatform = String(this.value || '');
         window.refreshProfileStatsPanel?.();
       });
-      $('#profile-stats .profile-stats-table').on('click', '.profile-stats-sort', function () {
+      $('#profile-stats .profile-stats-platforms .profile-stats-table').on('click', '.profile-stats-sort', function () {
         sortProfileStatsBy($(this).closest('th').attr('data-sort'));
       });
       $('#profile-stats-all-open').on('click', showAllAchievements);
-      $('#profile-stats-back').on('click', hideAllAchievements);
+      $('#profile-stats-playtime-open').on('click', showPlaytimeList);
+      $('#profile-stats-back').on('click', leaveProfileStatsList);
+      $('#profile-stats-playtime-filter').on('input', renderPlaytimeList);
+      $('#profile-stats .profile-stats-playtime-table').on('click', '.profile-stats-sort', function () {
+        playtimeListSort = nextPlaytimeSort(playtimeListSort, $(this).closest('th').attr('data-sort'));
+        renderPlaytimeList();
+      });
+      // The name is a button for the keyboard; a click anywhere on the row opens the game the same way.
+      $('#profile-stats-playtime-view').on('click', 'tr[data-appid]', function () {
+        openTrophyRow(this);
+      });
       $('#profile-stats')
         // Hovered with the mouse or selected with the pad or the keyboard, a row scrolls its long names.
         .on('mouseenter focusin', '.profile-stats-trophy-list li, #profile-stats-all-list li', function () {
@@ -11124,7 +11211,7 @@ var app = {
       $(document).on('keydown.profile-stats', (event) => {
         if (event.key === 'Escape' && $('#profile-stats').attr('aria-hidden') === 'false') {
           // Escape steps back out of the full list first, like its back button.
-          if (allAchievementsOpen()) hideAllAchievements();
+          if (allAchievementsOpen() || playtimeListOpen()) leaveProfileStatsList();
           else closeProfileStats();
         }
       });

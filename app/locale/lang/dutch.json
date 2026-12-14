@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Alle platforms",
     "profile-stats-filter-label": "Platform",
     "profile-stats-psn-grades": "Behaalde PlayStation-trofeeën",
+    "profile-stats-playtime-empty": "Nog geen speeltijd bijgehouden.",
     "duration-short-days": "{count} d",
     "duration-short-hours": "{count} u",
     "duration-short-minutes": "{count} min",

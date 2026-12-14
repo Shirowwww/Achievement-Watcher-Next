@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Všechny platformy",
     "profile-stats-filter-label": "Platforma",
     "profile-stats-psn-grades": "Získané trofeje PlayStation",
+    "profile-stats-playtime-empty": "Zatím není sledována žádná doba hraní.",
     "duration-short-days": "{count} d",
     "duration-short-hours": "{count} h",
     "duration-short-minutes": "{count} min",

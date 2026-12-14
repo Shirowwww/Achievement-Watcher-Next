@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Semua platform",
     "profile-stats-filter-label": "Platform",
     "profile-stats-psn-grades": "Trofi PlayStation yang diraih",
+    "profile-stats-playtime-empty": "Belum ada waktu bermain yang tercatat.",
     "duration-short-days": "{count} hr",
     "duration-short-hours": "{count} j",
     "duration-short-minutes": "{count} mnt",

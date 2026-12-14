@@ -5687,7 +5687,8 @@
               <div class="profile-stats-tile"><i class="fas fa-gamepad" aria-hidden="true"></i><b id="profile-stats-tracked-value">0</b><span id="profile-stats-tracked-label"></span></div>
               <div class="profile-stats-tile"><i class="fas fa-percent" aria-hidden="true"></i><b id="profile-stats-average-value">0%</b><span id="profile-stats-average-label"></span></div>
               <div class="profile-stats-tile"><i class="far fa-clock" aria-hidden="true"></i><b id="profile-stats-playtime-average-value">0</b><span id="profile-stats-playtime-average-label"></span></div>
-              <div class="profile-stats-tile is-wide"><i class="fas fa-hourglass-half" aria-hidden="true"></i><b id="profile-stats-playtime-value">0</b><span id="profile-stats-playtime-label"></span></div>
+              <!-- Opens the per-game list in place of the body, like the rarest card's "All achievements". -->
+              <button type="button" class="profile-stats-tile is-wide" id="profile-stats-playtime-open"><i class="fas fa-hourglass-half" aria-hidden="true"></i><b id="profile-stats-playtime-value">0</b><span id="profile-stats-playtime-label"></span><i class="fas fa-chevron-right is-go" aria-hidden="true"></i></button>
             </section>
 
             <section class="profile-stats-trophies" id="profile-stats-trophies">
@@ -5764,6 +5765,28 @@
               <small id="profile-stats-all-count"></small>
             </div>
             <ul id="profile-stats-all-list"></ul>
+          </div>
+
+          <!-- Every game with tracked playtime, in the panel's scope and platform: opened from the playtime tile. -->
+          <div class="profile-stats-all profile-stats-playtime-view" id="profile-stats-playtime-view" hidden>
+            <div class="profile-stats-all-head">
+              <h3 id="profile-stats-playtime-title"></h3>
+              <small id="profile-stats-playtime-count"></small>
+            </div>
+            <input type="search" id="profile-stats-playtime-filter" class="profile-stats-playtime-filter" autocomplete="off" spellcheck="false" />
+            <div class="profile-stats-table-wrap">
+              <table class="profile-stats-table profile-stats-playtime-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-sort="name"><button type="button" class="profile-stats-sort" id="profile-stats-playtime-col-name"></button></th>
+                    <th scope="col" data-sort="playtime"><button type="button" class="profile-stats-sort" id="profile-stats-playtime-col-playtime"></button></th>
+                    <th scope="col" data-sort="lastPlayed"><button type="button" class="profile-stats-sort" id="profile-stats-playtime-col-last"></button></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="profile-stats-empty" id="profile-stats-playtime-empty" hidden></p>
           </div>
         </div>
       </section>

@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Minden platform",
     "profile-stats-filter-label": "Platform",
     "profile-stats-psn-grades": "Megszerzett PlayStation trófeák",
+    "profile-stats-playtime-empty": "Még nincs nyomon követett játékidő.",
     "duration-short-days": "{count} n",
     "duration-short-hours": "{count} ó",
     "duration-short-minutes": "{count} p",

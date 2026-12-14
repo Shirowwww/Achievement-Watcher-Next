@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Усі платформи",
     "profile-stats-filter-label": "Платформа",
     "profile-stats-psn-grades": "Отримані трофеї PlayStation",
+    "profile-stats-playtime-empty": "Час гри ще не відстежувався.",
     "duration-short-days": "{count} д",
     "duration-short-hours": "{count} год",
     "duration-short-minutes": "{count} хв",

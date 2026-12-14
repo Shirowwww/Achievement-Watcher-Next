@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "ทุกแพลตฟอร์ม",
     "profile-stats-filter-label": "แพลตฟอร์ม",
     "profile-stats-psn-grades": "ถ้วยรางวัล PlayStation ที่ได้รับ",
+    "profile-stats-playtime-empty": "ยังไม่มีเวลาเล่นที่บันทึกไว้",
     "duration-short-days": "{count} วัน",
     "duration-short-hours": "{count} ชม.",
     "duration-short-minutes": "{count} นาที",

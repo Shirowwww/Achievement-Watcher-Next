@@ -3709,6 +3709,7 @@
     "profile-stats-filter-all": "Alle platforme",
     "profile-stats-filter-label": "Platform",
     "profile-stats-psn-grades": "Optjente PlayStation-trofæer",
+    "profile-stats-playtime-empty": "Ingen spilletid registreret endnu.",
     "duration-short-days": "{count} d",
     "duration-short-hours": "{count} t",
     "duration-short-minutes": "{count} min",
