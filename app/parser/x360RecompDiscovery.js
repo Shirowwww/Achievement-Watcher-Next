@@ -14,6 +14,7 @@ const launcher = require(path.join(__dirname, 'x360Launcher.js'));
 const state = require(path.join(__dirname, 'x360RecompState.js'));
 const formats = require(path.join(__dirname, 'x360RecompFormats.js'));
 const collections = require(path.join(__dirname, 'x360RecompCollections.js'));
+const launcherCatalog = require(path.join(__dirname, 'x360RecompLauncherCatalog.js'));
 
 const { debug, readDirectory } = state;
 
@@ -61,7 +62,26 @@ function inspectAchievementsDir(dir) {
   return found;
 }
 
-const exesIn = (dir) => readDirectory(dir).filter((entry) => entry.isFile() && /\.exe$/i.test(entry.name));
+/*
+  A ReXGlue game's Documents folder before any list exists: its launcher catalog and one title folder.
+  The title's lists found in the same folder get the catalog; without one, the unlock file is awaited.
+*/
+function catalogTargets(dir, root, folder, lists) {
+  const catalogTsv = launcherCatalog.catalogFileIn(dir, readDirectory);
+  const titleId = catalogTsv && launcherCatalog.titleIdIn(dir, readDirectory);
+  if (!titleId) return [];
+  let listed = false;
+  for (const target of lists) {
+    if (target.titleId !== titleId || !LIST_FORMATS.has(target.format)) continue;
+    target.catalogTsv = catalogTsv;
+    listed = true;
+  }
+  if (listed) return [];
+  const gameDir = gameRootOf(dir, root);
+  return [{ format: 'toml', titleId, file: path.join(dir, 'achievements', `${titleId}.toml`), pending: true, pendingRoot: dir, catalogTsv, gameDir, folder: gameDir ? path.basename(gameDir) : folder }];
+}
+
+const exesIn =(dir) => readDirectory(dir).filter((entry) => entry.isFile() && /\.exe$/i.test(entry.name));
 
 // The folder directly under the watched `root` that `dir` lies in; `dir` itself when it is the root or outside it.
 function topFolderOf(dir, root) {
@@ -261,6 +281,7 @@ function discover(root) {
       continue;
     }
     found.push(...portTargetsIn(dir, entries, depth, folder, root));
+    const listsFrom = found.length;
     for (const entry of entries) {
       const lists = entryTargets(dir, entry, root, folder);
       found.push(...lists);
@@ -271,6 +292,7 @@ function discover(root) {
         queue.push({ dir: path.join(dir, entry.name), depth: depth + 1, folder: depth === 0 ? entry.name : folder });
       }
     }
+    found.push(...catalogTargets(dir, root, folder, found.slice(listsFrom)));
   }
   if (queue.length) debug.warn(`[x360recomp] '${root}' holds more than ${MAX_DIRECTORIES} folders: the rest of it is not searched`);
   return adoptRoot(found, root);
@@ -603,14 +625,14 @@ function scanLauncherHomes() {
   return games;
 }
 
-// ReXGlue's default: Documents\<game>\achievements. Only folders holding one are walked.
+// ReXGlue's default: Documents\<game>\achievements, or its launcher catalog before then. Only those folders are walked.
 function scanDocuments(roots) {
   const games = roots ? [] : [...scanNativeSaves(), ...scanLauncherHomes()];
   const seen = new Set(games.map((record) => record.appid));
   for (const root of roots || documentsRoots()) {
     for (const entry of readDirectory(root)) {
       const gameDir = path.join(root, entry.name);
-      if (!entry.isDirectory() || !ports.isDirectory(path.join(gameDir, 'achievements'))) continue;
+      if (!entry.isDirectory() || !(ports.isDirectory(path.join(gameDir, 'achievements')) || launcherCatalog.catalogFileIn(gameDir, readDirectory))) continue;
       // Documents holds every game's folder, never one game's install.
       for (const record of scanFolder(gameDir, false)) {
         if (seen.has(record.appid)) continue;

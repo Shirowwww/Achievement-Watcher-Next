@@ -422,6 +422,45 @@ test('a ReXGlue game with only its .info is watched, and the unlock file it then
   assert.ok(watcher._internal.LIST_PATH_RE.test(path.join(achievements, `${titleId}.info`)), 'a new .info wakes discovery');
 });
 
+test('a ReXGlue game with only its launcher catalog is watched, and its first unlock toasts once with the catalog name', async (t) => {
+  const titleId = '454108D8';
+  const docs = path.join(temp, 'RexCatalogDocs');
+  const game = path.join(docs, 'ao40recomp');
+  const row = (...cells) => cells.join('\t');
+  write(
+    path.join(game, 'cache', 'achievements', 'catalog.tsv'),
+    [
+      '# Army of Two: The 40th Day achievements, written by the game for a launcher',
+      row('A', '8', '5', '5', '14', '1'),
+      row('A', '21', '0', '5', '37', '0'),
+      row('T', '8', 'en', 'Fancy Meeting You Here', 'Invite a friend', 'Continue playing to unlock this secret achievement.'),
+      row('T', '21', 'en', 'Heavy Hitter', 'Finish a chapter', ''),
+    ].join('\n')
+  );
+  write(path.join(game, titleId, 'profile', 'User', '63E83FFD'), 'blob');
+  cacheArt(titleId);
+  t.after(() => watcher.stop());
+
+  const [record] = discover(write(path.join(temp, 'rex-catalog-none.db'), '[]'), [docs]);
+  assert.equal(record.appid, `x360-${titleId}`);
+  assert.equal(record.data.pending, true);
+  const sent = [];
+  await watcher._internal.rediscover(ctxFor(sent), () => [record], { full: true });
+  const [waiting] = watcher._internal.watchSpecs(record);
+  assert.deepEqual([waiting.dir, waiting.waitingFor], [game, path.join(game, 'achievements')], 'the game folder is watched for the achievements folder to appear');
+  assert.equal(sent.length, 0);
+
+  const now = Math.floor(Date.now() / 1000);
+  write(path.join(game, 'achievements', `${titleId}.toml`), `[unlocked.8]\nfiletime = ${(BigInt(now) + 11644473600n) * 10000000n}\n`);
+  // The Documents pass that sees the new file replaces the waiting entry, as the periodic one does.
+  await watcher._internal.rediscover(ctxFor(sent), () => discover(write(path.join(temp, 'rex-catalog-none.db'), '[]'), [docs]));
+  for (let waited = 0; sent.length === 0 && waited < 10000; waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Fancy Meeting You Here']);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  assert.equal(sent.length, 1, 'no duplicate');
+  assert.ok(watcher._internal.LIST_PATH_RE.test(path.join(game, 'cache', 'achievements', 'catalog.tsv')), 'a new catalog wakes discovery');
+});
+
 test('an unlock file that already holds old unlocks on first sight toasts none of them', async () => {
   const titleId = '45410831';
   const file = write(path.join(temp, 'RexOld', 'achievements', `${titleId}.toml`),`[unlocked.1]\nfiletime = ${FILETIME}\n`);

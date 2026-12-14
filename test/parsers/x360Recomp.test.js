@@ -818,3 +818,64 @@ test('a ReXGlue folder holding only its .info is listed with no unlock, then rea
   assert.deepEqual(x360.getAchievements(after.data).map((entry) => entry.id), ['7']);
   assert.equal(x360.mergeRecords([fromDocuments], [after]).records[0].data.pending, undefined);
 });
+
+// The catalog a ReXGlue game writes for a launcher, as Army of Two: The 40th Day wrote it (shortened).
+const launcherCatalogText = [
+  '# Army of Two: The 40th Day achievements, written by the game for a launcher',
+  ['A', '8', '5', '5', '14', '1'],
+  ['A', '21', '0', '5', '37', '0'],
+  ['T', '8', 'en', 'Fancy Meeting You Here', 'Versus: Invite a friend before joining a lobby', 'Continue playing to unlock this secret achievement.'],
+  ['T', '8', 'fr', 'Quelle rencontre', 'Versus : invitez un ami', 'Continuez a jouer pour debloquer ce succes secret.'],
+  ['T', '21', 'en', 'Heavy Hitter', 'Finish a chapter with the heavy gun', ''],
+]
+  .map((row) => (Array.isArray(row) ? row.join('\t') : row))
+  .join('\n');
+
+function launcherLayout(docs, { titleFolders = ['454108D8'] } = {}) {
+  const game = path.join(docs, 'ao40recomp');
+  write(path.join(game, 'cache', 'achievements', 'catalog.tsv'), launcherCatalogText);
+  write(path.join(game, 'cache', 'achievements', 'icons', 'keep.txt'), '');
+  write(path.join(game, 'B13EBABEBABEBABE', 'keep.txt'), '');
+  for (const id of titleFolders) write(path.join(game, id, 'profile', 'User', '63E83FFD'), 'blob');
+  return game;
+}
+
+test('a ReXGlue folder holding only its launcher catalog is listed, with its names, until the unlock file arrives', async (t) => {
+  const docs = path.join(tempDir(t), 'Documents');
+  const game = launcherLayout(docs);
+
+  const [record] = x360.scanDocuments([docs]);
+  assert.equal(record.appid, 'x360-454108D8');
+  assert.equal(record.data.pending, true);
+  assert.equal(record.data.file, path.join(game, 'achievements', '454108D8.toml'));
+  assert.deepEqual(x360.getAchievements(record.data), []);
+
+  const { fetchImpl } = fakeFetch([]);
+  const english = await x360.getGameData(record.data, 'english', { fetchImpl });
+  assert.equal(english.name, 'Army of Two: The 40th Day');
+  assert.equal(english.achievement.total, 2);
+  assert.deepEqual(
+    english.achievement.list.map((a) => [a.name, a.displayName, a.hidden, a.gamerscore]),
+    [
+      ['8', 'Fancy Meeting You Here', 1, 5],
+      ['21', 'Heavy Hitter', 0, 5],
+    ]
+  );
+  const french = await x360.getGameData(record.data, 'french', { fetchImpl });
+  assert.deepEqual(french.achievement.list.map((a) => a.displayName), ['Quelle rencontre', 'Heavy Hitter'], 'English where a language is missing');
+
+  write(path.join(game, 'achievements', '454108D8.toml'), rexToml([8]));
+  const [after] = x360.scanDocuments([docs]);
+  assert.equal(after.data.pending, undefined);
+  assert.equal(after.data.catalogTsv, record.data.catalogTsv, 'the list keeps its catalog');
+  assert.deepEqual(x360.getAchievements(after.data).map((entry) => entry.id), ['8']);
+  assert.equal(x360.mergeRecords([record], [after]).records[0].data.pending, undefined);
+});
+
+test('a launcher catalog without exactly one title folder lists nothing', (t) => {
+  for (const titleFolders of [[], ['454108D8', '454108D9']]) {
+    const docs = path.join(tempDir(t), 'Documents');
+    launcherLayout(docs, { titleFolders });
+    assert.deepEqual(x360.scanDocuments([docs]), [], `title folders: ${titleFolders.join(',') || 'none'}`);
+  }
+});

@@ -19,6 +19,7 @@ const formats = require(path.join(__dirname, 'x360RecompFormats.js'));
 const { readXexIndex } = require(path.join(__dirname, 'x360RecompDiscovery.js'));
 const { ownTitleFor } = require(path.join(__dirname, 'x360Ports.js'));
 const collections = require(path.join(__dirname, 'x360RecompCollections.js'));
+const launcherCatalog = require(path.join(__dirname, 'x360RecompLauncherCatalog.js'));
 
 const { debug, writeAtomic, iconDirFor, appidOf } = state;
 
@@ -619,9 +620,36 @@ async function catalogGameData(info, lang, fetchImpl) {
   return finish(info, titleId, catalog.title, [], list, fetchImpl, Date.now());
 }
 
+// The catalog a ReXGlue game writes for a launcher: its names, texts and secrets; pictures stay with the existing chain.
+async function launcherCatalogGameData(info, lang, fetchImpl) {
+  const catalog = launcherCatalog.readLauncherCatalog(info.catalogTsv);
+  if (!catalog) return null;
+  const titleId = String(info.titleId || '').toUpperCase();
+  const list = catalog.achievements.map((entry) => {
+    const text = launcherCatalog.textIn(entry, lang);
+    const english = launcherCatalog.textIn(entry, 'english');
+    return {
+      name: String(entry.id),
+      displayName: text.name || String(entry.id),
+      description: text.description || text.locked,
+      hidden: entry.secret ? 1 : 0,
+      gamerscore: entry.gamerscore,
+      icon: '',
+      icongray: '',
+      rarityName: english.name,
+      rarityDescription: english.description || english.locked,
+    };
+  });
+  return finish(info, titleId, catalog.title, [], list, fetchImpl, Date.now());
+}
+
 async function titleGameData(info, lang, fetchImpl, spaWaitMs = SPA_WAIT_MS) {
   if (info.catalog) {
     const fromCatalog = await catalogGameData(info, lang, fetchImpl);
+    if (fromCatalog) return fromCatalog;
+  }
+  if (info.catalogTsv) {
+    const fromCatalog = await launcherCatalogGameData(info, lang, fetchImpl);
     if (fromCatalog) return fromCatalog;
   }
   const titleId = String(info.titleId || '').toUpperCase();

@@ -43,9 +43,9 @@ const NEW_LIST_SETTLE_MS = 3000;
 const LIST_GONE_MS = 1500;
 const RECENT_UNLOCK_S = 15 * 60;
 // The lists themselves (achievements\<TITLEID>.toml and the <TITLEID>.info that announces it, a TSV profile, the JSON, ACH-DATA, per-profile
-// lists, XEXRecomp's hdd\achievements.bin) and the files whose arrival names a port's folders: reNut's
+// lists, XEXRecomp's hdd\achievements.bin, ReXGlue's cache\achievements\catalog.tsv) and the files whose arrival names a port's folders: reNut's
 // renut.cfg, Lost Odyssey's game-path.txt and friends. Anything else in an achievements folder is never read.
-const LIST_PATH_RE = /[\\/]achievements(?:[\\/][0-9a-f]{8}(?:\.toml|\.info(?:\.toml)?|[\\/][^\\/]+\.tsv)?)?$|[\\/]savedata[\\/]achievements\.json$|[\\/]save[\\/](?:ach-data|sonicnextachievementdata\.bin)$|[\\/]profiles?[\\/](?:[^\\/]+[\\/])?achievements\.(?:ini|json)$|[\\/]hdd[\\/]achievements\.bin$|[\\/](?:renut\.cfg|game-path\.txt|saves\.path|gow2\.toml|gow2_game_path\.txt)$/i;
+const LIST_PATH_RE = /[\\/]achievements(?:[\\/][0-9a-f]{8}(?:\.toml|\.info(?:\.toml)?|[\\/][^\\/]+\.tsv)?)?$|[\\/]savedata[\\/]achievements\.json$|[\\/]save[\\/](?:ach-data|sonicnextachievementdata\.bin)$|[\\/]profiles?[\\/](?:[^\\/]+[\\/])?achievements\.(?:ini|json)$|[\\/]hdd[\\/]achievements\.bin$|[\\/]cache[\\/]achievements[\\/]catalog\.tsv$|[\\/](?:renut\.cfg|game-path\.txt|saves\.path|gow2\.toml|gow2_game_path\.txt)$/i;
 
 const watchers = kit.createWatcherList('x360recomp', debug);
 let lifecycle = 0; // bumped by stop(), so an in-flight rediscover() can tell it was cancelled
