@@ -396,6 +396,41 @@ test('a list created after startup toasts its recent unlocks, not the old ones',
   assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Name 3']);
 });
 
+test('a ReXGlue game with only its .info is watched, and the unlock file it then writes toasts once', async (t) => {
+  const titleId = '45410830';
+  const docs = path.join(temp, 'RexDocs');
+  const achievements = path.join(docs, 'rockband1', 'achievements');
+  write(path.join(achievements, `${titleId}.info`), '[achievement.1]\n');
+  write(path.join(achievements, titleId, '1.png'), 'png');
+  cacheTitle(titleId, [1, 2, 3]);
+  t.after(() => watcher.stop());
+
+  const [record] = discover(write(path.join(temp, 'rex-none.db'), '[]'), [docs]);
+  assert.equal(record.appid, `x360-${titleId}`);
+  assert.equal(record.data.pending, true);
+  const sent = [];
+  await watcher._internal.rediscover(ctxFor(sent), () => [record], { full: true });
+  assert.equal(watchSpec(record).dir, achievements, 'its folder is watched for the unlock file');
+  assert.equal(sent.length, 0, 'a game with no unlock toasts nothing');
+
+  const now = Math.floor(Date.now() / 1000);
+  write(path.join(achievements, `${titleId}.toml`), `[unlocked.2]\nfiletime = ${(BigInt(now) + 11644473600n) * 10000000n}\n`);
+  for (let waited = 0; sent.length === 0 && waited < 10000; waited += 100) await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(sent.map((event) => event.achievementDisplayName), ['Name 2']);
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  assert.equal(sent.length, 1, 'no duplicate');
+  assert.ok(watcher._internal.LIST_PATH_RE.test(path.join(achievements, `${titleId}.info`)), 'a new .info wakes discovery');
+});
+
+test('an unlock file that already holds old unlocks on first sight toasts none of them', async () => {
+  const titleId = '45410831';
+  const file = write(path.join(temp, 'RexOld', 'achievements', `${titleId}.toml`),`[unlocked.1]\nfiletime = ${FILETIME}\n`);
+  cacheTitle(titleId, [1, 2]);
+  const sent = [];
+  await handleChange({ appid: `x360-${titleId}`, data: { type: 'x360recomp', format: 'toml', titleId, file, folder: 'RexOld' } }, file, ctxFor(sent));
+  assert.equal(sent.length, 0);
+});
+
 test('a COGBox game is watched in each profile folder, and a profile not made yet from the game folder', () => {
   const root = path.join(temp, 'Collections', 'COGBox');
   write(path.join(root, 'CogBox.exe'), Buffer.concat([Buffer.from('MZ'), Buffer.alloc(62)]));

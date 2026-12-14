@@ -791,3 +791,30 @@ test('the recompilation source follows its own switch, and Xenia until it has on
   assert.equal(x360.isEnabled({}), true);
   assert.equal(x360.isEnabled(null), true);
 });
+
+test('a ReXGlue folder holding only its .info is listed with no unlock, then reads its unlock list', (t) => {
+  const root = tempDir(t);
+  const titleId = '45410829';
+  const docs = path.join(root, 'Documents');
+  const achievements = path.join(docs, 'rockband1', 'achievements');
+  write(path.join(achievements, `${titleId}.info`), '[achievement.1]\ntitle = "Name"\n');
+  write(path.join(achievements, titleId, '1.png'), 'png');
+  write(path.join(root, 'Games', 'rock-band-recomp', 'rockband1.exe'), 'MZ');
+  // Windows Explorer shows `<id>.info` as a TOML file: the runtime may name it <id>.info.toml.
+  write(path.join(root, 'Games', 'rock-band-recomp', 'achievements', `${titleId}.info.toml`), '[achievement.1]\n');
+
+  const [fromDocuments] = x360.scanDocuments([docs]);
+  assert.equal(fromDocuments.appid, `x360-${titleId}`);
+  assert.equal(fromDocuments.data.pending, true);
+  assert.equal(fromDocuments.data.file, path.join(achievements, `${titleId}.toml`));
+  assert.deepEqual(x360.getAchievements(fromDocuments.data), [], 'nothing unlocked yet');
+  const [fromGame] = x360.scan(path.join(root, 'Games'));
+  assert.equal(fromGame.appid, `x360-${titleId}`);
+  assert.equal(fromGame.data.pending, true);
+
+  write(path.join(achievements, `${titleId}.toml`), rexToml([7]));
+  const [after] = x360.scanDocuments([docs]);
+  assert.equal(after.data.pending, undefined, 'the list exists: no longer awaited');
+  assert.deepEqual(x360.getAchievements(after.data).map((entry) => entry.id), ['7']);
+  assert.equal(x360.mergeRecords([fromDocuments], [after]).records[0].data.pending, undefined);
+});

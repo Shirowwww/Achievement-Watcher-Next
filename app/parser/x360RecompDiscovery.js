@@ -18,6 +18,8 @@ const collections = require(path.join(__dirname, 'x360RecompCollections.js'));
 const { debug, readDirectory } = state;
 
 const TOML_FILE_RE = /^([0-9A-F]{8})\.toml$/i;
+// The achievement definitions newer ReXGlue builds write at first launch, long before any unlock.
+const INFO_FILE_RE = /^([0-9A-F]{8})\.info(?:\.toml)?$/i;
 const MAX_DEPTH = 4;
 const MAX_DIRECTORIES = 3000;
 const SKIP_DIRECTORIES = new Set(['$recycle.bin', 'system volume information', 'windows', 'node_modules', '.git', 'appdata', 'programdata']);
@@ -35,19 +37,26 @@ const MAX_CACHED_TITLE_IDS = 1000;
 const DEPTH_AROUND = 3;
 const MAX_DIRECTORIES_AROUND = 200;
 
-// The unlock lists inside one `achievements` folder.
+// The unlock lists inside one `achievements` folder; a title with only its .info awaits its first unlock.
 function inspectAchievementsDir(dir) {
   const found = [];
+  const infos = new Set();
   for (const entry of readDirectory(dir)) {
     const toml = entry.isFile() && TOML_FILE_RE.exec(entry.name);
+    const info = entry.isFile() && INFO_FILE_RE.exec(entry.name);
     if (toml) {
       found.push({ format: 'toml', titleId: toml[1].toUpperCase(), file: path.join(dir, entry.name) });
+    } else if (info) {
+      infos.add(info[1].toUpperCase());
     } else if (entry.isDirectory() && state.TITLE_ID_RE.test(entry.name)) {
       const tsvDir = path.join(dir, entry.name);
       if (readDirectory(tsvDir).some((file) => file.isFile() && /\.tsv$/i.test(file.name) && formats.isUnlockTsv(path.join(tsvDir, file.name)))) {
         found.push({ format: 'tsv', titleId: entry.name.toUpperCase(), dir: tsvDir });
       }
     }
+  }
+  for (const titleId of infos) {
+    if (!found.some((target) => target.titleId === titleId)) found.push({ format: 'toml', titleId, file: path.join(dir, `${titleId}.toml`), pending: true });
   }
   return found;
 }
