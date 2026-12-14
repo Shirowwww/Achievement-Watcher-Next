@@ -1092,6 +1092,7 @@ module.exports.backgroundWorkPending = () =>
   _steamDbLaunchInFlight.size > 0 ||
   _uplayLearningInFlight > 0 ||
   ubisoftOfficial.archiveFetchPending() ||
+  recompAchievements.artPending() ||
   steam.backgroundRechecksPending();
 
 // A library entry for a game whose metadata lookup failed or timed out. Discovery found real
@@ -4223,7 +4224,17 @@ const SOURCE_READERS = {
   ps4recomp: { ...sameModule(ps4Recomp), fullArtFallback: true },
   ps3recomp: { ...sameModule(ps3Recomp), fullArtFallback: true },
   ps5recomp: { ...sameModule(ps5Recomp), fullArtFallback: true },
-  [recompAchievements.TYPE]: { ...sameModule(recompAchievements), fullArtFallback: true },
+  // The pictures are fetched after the game is read, never awaited: they show from the next read on.
+  [recompAchievements.TYPE]: {
+    ...sameModule(recompAchievements),
+    schema: async (appid) => {
+      const game = await recompAchievements.getGameData(appid.data);
+      recompAchievements.refreshArt(appid.data);
+      return game;
+    },
+    stateFiles: (record) => [recompAchievements.artFile(record && record.data)].filter(Boolean),
+    fullArtFallback: true,
+  },
   socialclub: {
     schema: (appid, { lang, option }) => socialclub.getGameData(appid, lang, option),
     unlocks: (appid) => socialclub.getAchievements(appid),

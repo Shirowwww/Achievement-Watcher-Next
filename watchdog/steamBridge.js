@@ -38,6 +38,7 @@ const IMAGE_TYPES = {
   '.webp': 'image/webp',
   '.bmp': 'image/bmp',
   '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml',
 };
 
 function text(value, max) {
@@ -297,7 +298,13 @@ function authorized(req, auth) {
 }
 
 function sendIcon(req, res, file) {
-  res.writeHead(200, { 'content-type': IMAGE_TYPES[path.extname(file).toLowerCase()], 'cache-control': 'max-age=3600', 'x-content-type-options': 'nosniff' });
+  // An SVG opened on its own runs nothing and reaches nothing from the bridge's origin.
+  res.writeHead(200, {
+    'content-type': IMAGE_TYPES[path.extname(file).toLowerCase()],
+    'cache-control': 'max-age=3600',
+    'x-content-type-options': 'nosniff',
+    'content-security-policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox",
+  });
   if (req.method === 'HEAD') return res.end();
   fs.createReadStream(file)
     .on('error', () => res.destroy())

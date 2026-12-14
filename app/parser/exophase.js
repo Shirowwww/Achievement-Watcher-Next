@@ -980,6 +980,29 @@ async function searchExophaseCatalog(title, platform, { requestImpl = request } 
   return rankCatalogCandidates(list, query, platformKey);
 }
 
+/*
+  [{ title, baseUrl, platform }] of every catalogue entry with awards on one of `platforms`, in the
+  catalogue's order and unranked: the caller proves a page by matching its awards.
+*/
+async function searchExophaseCatalogGames(query, platforms, { requestImpl = request } = {}) {
+  const wanted = (Array.isArray(platforms) ? platforms : [platforms]).map(mapExophasePlatform).filter(Boolean);
+  const text = cleanExophaseTitle(query);
+  if (wanted.length === 0 || !text) return [];
+  assertExophaseReachable();
+  const { body } = await searchRequest(requestImpl, `${EXOPHASE_CATALOG_URL}?q=${encodeURIComponent(text)}&sort=updated`);
+  const parsed = typeof body === 'string' ? JSON.parse(body) : body;
+  const list = (parsed && parsed.games && Array.isArray(parsed.games.list) && parsed.games.list) || [];
+  const seen = new Set();
+  return list.flatMap((game) => {
+    const slugs = game && Array.isArray(game.platforms) ? game.platforms.map((entry) => entry && entry.slug) : [];
+    const platform = wanted.find((key) => slugs.includes(key));
+    const baseUrl = platform ? catalogAwardsUrl(game.endpoint_awards, platform) : '';
+    if (!baseUrl || seen.has(baseUrl) || !(Number(game.total_awards) > 0)) return [];
+    seen.add(baseUrl);
+    return [{ title: String(game.title || ''), baseUrl, platform }];
+  });
+}
+
 // Whether a list holds titles to compare by; without them only an exact title can name its page.
 const hasComparableTitles = (achievements) =>
   (Array.isArray(achievements) ? achievements : []).some((ach) => {
@@ -1069,6 +1092,8 @@ module.exports.cleanExophaseTitle = cleanExophaseTitle;
 module.exports.catalogTitleRank = catalogTitleRank;
 module.exports.rankCatalogCandidates = rankCatalogCandidates;
 module.exports.searchExophaseCatalog = searchExophaseCatalog;
+module.exports.searchExophaseCatalogGames = searchExophaseCatalogGames;
+module.exports.normalizeExophaseMatchText = normalizeExophaseMatchText;
 module.exports.downloadExophaseIcon = downloadExophaseIcon;
 module.exports.normalizeExophaseRarityPct = normalizeExophaseRarityPct;
 module.exports.buildExophaseRaritySlugCandidates = buildExophaseRaritySlugCandidates;

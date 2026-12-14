@@ -8,12 +8,13 @@
                                        native: { <game>: [{ id, title, description, gamerscore }] }, alias, mine }
     achievements/lists/<game>.json     the website's list, kept for offline play (format 1, docs/SPEC.md
                                        of elripalda/RecompAchievements): { game, console, source, achievements:
-                                       [{ id, title, description, points, type }] }
+                                       [{ id, title, description, points, type, icon }] }
     achievements/dev-lists/<game>.json a developer's list, which wins over the website's
 
   <game> is the launcher's id: an install's key in library.json, "<recomp>--<game>" for one game of a
-  recomp holding several, or a listing's id that store.alias gives to a copy the player added. Lists
-  carry no pictures (every achievement shows the same star in format 1). Synchronous and
+  recomp holding several, or a listing's id that store.alias gives to a copy the player added. An
+  achievement's `icon` is a built-in name the launcher draws or a picture uploaded to its website;
+  the pictures AW shows come from recompAchievementArt.js's cache. Reading is synchronous and
   dependency-free past node, so the Watchdog loads it through sharedAppModule.
 */
 
@@ -22,6 +23,7 @@ const path = require('path');
 const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLauncher.js'));
 const { pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const sourceIdentity = require(path.join(__dirname, '..', 'util', 'sourceIdentity.js'));
+const art = require(path.join(__dirname, 'recompAchievementArt.js'));
 
 const SOURCE = 'RecompLauncher';
 const TYPE = 'recomplauncher';
@@ -73,6 +75,7 @@ function initDebug({ isDev, userDataPath }) {
     console: isDev || false,
     file: path.join(userDataPath, 'logs/parser.log'),
   });
+  art.setLogger(debug);
 }
 
 function readJson(file, maxBytes) {
@@ -141,7 +144,8 @@ function effectiveEntries(list, names) {
     const name = own.length > 0 ? named.find((entry) => numberOf(entry.id) === nativeId) : null;
     const title = text(row.title) || (name ? text(name.title) : '');
     const description = text(row.description) || (name ? text(name.description) : '');
-    if (!entries.some((entry) => entry.id === id)) entries.push({ id, title: title || `Achievement ${id}`, description });
+    const icon = own.length > 0 ? text(row.icon) : '';
+    if (!entries.some((entry) => entry.id === id)) entries.push({ id, title: title || `Achievement ${id}`, description, icon });
   }
   return entries;
 }
@@ -325,24 +329,58 @@ function getAchievements(data) {
   return [...readUnlocks(data, { account: true })].map(([id, earned_time]) => ({ id: String(id), achieved: true, earned_time }));
 }
 
+// The list a record reads and its entries: { list, entries }.
+function entriesOf(info) {
+  const store = info.dataDir ? readStore(info.dataDir) : null;
+  const list = readList(info.dataDir || '', info.game);
+  return { list, entries: effectiveEntries(list, store ? store.native[info.game] : null) };
+}
+
+// The list's console code ('ps3'), else the code of the console name the record carries.
+function consoleCodeOf(list, info) {
+  const own = text(list && list.console).toLowerCase();
+  if (Object.hasOwn(CONSOLES, own)) return own;
+  return Object.keys(CONSOLES).find((code) => CONSOLES[code] === info.console) || '';
+}
+
+// Each achievement shows its cached picture, else the game's icon: the bridge and popups have no fallback of their own.
 async function getGameData(data) {
   const info = isObject(data) ? data : {};
-  const store = info.dataDir ? readStore(info.dataDir) : null;
-  const entries = effectiveEntries(readList(info.dataDir || '', info.game), store ? store.native[info.game] : null);
+  const { entries } = entriesOf(info);
+  const pictures = art.picturesFor(String(info.game || ''));
+  const img = { header: '', icon: pictures.gameIcon };
   // An installed port without a list shows as a game with no achievements, not as a broken one.
   if (entries.length === 0 && info.installRoot) {
-    return { name: info.name || info.game, appid: appidOf(String(info.game || '')), console: info.console || '', img: { header: '', icon: '' }, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
+    return { name: info.name || info.game, appid: appidOf(String(info.game || '')), console: info.console || '', img, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
   }
   if (entries.length === 0) throw new Error(`RecompLauncher: no achievement list for '${info.game}'`);
-  const list = entries.map((entry) => ({ name: String(entry.id), displayName: entry.title, description: entry.description, hidden: 0, icon: '', icongray: '' }));
+  const list = entries.map((entry) => {
+    const icon = pictures.byId.get(String(entry.id)) || pictures.gameIcon;
+    return { name: String(entry.id), displayName: entry.title, description: entry.description, hidden: 0, icon, icongray: icon };
+  });
   return {
     name: info.name || info.game,
     appid: appidOf(String(info.game || '')),
     console: info.console || '',
-    img: { header: '', icon: '' },
+    img,
     achievement: { total: list.length, list },
   };
 }
+
+/*
+  Starts fetching the pictures of a record's achievements into the cache, in the background: the
+  next read of the game shows them. Resolves to whether the cache changed; never rejects.
+*/
+function refreshArt(data, options = {}) {
+  const info = isObject(data) ? data : {};
+  if (!info.game) return Promise.resolve(false);
+  const { list, entries } = entriesOf(info);
+  if (entries.length === 0 && !info.installRoot) return Promise.resolve(false);
+  return art.refresh({ game: String(info.game), dataDir: info.dataDir, name: info.name, consoleCode: consoleCodeOf(list, info) }, entries, options);
+}
+
+// The file a record's pictures are listed in, '' when it has no game id.
+const artFile = (data) => (isObject(data) && data.game ? art.artFile(String(data.game)) : '');
 
 // A change in the folder that can hold new unlocks: store.json, or the temporary file renamed over it.
 const isStoreName = (name) => /^store\.json(?:\.tmp)?$/i.test(path.basename(String(name || '')));
@@ -360,5 +398,9 @@ module.exports = {
   withoutNativeDuplicates,
   isStoreName,
   storeFile,
+  refreshArt,
+  artFile,
+  artPending: art.pending,
+  setDataRoot: art.setDataRoot,
   _internal: { effectiveEntries, installOf, readList, readStore, safeId },
 };

@@ -175,6 +175,96 @@ test('an install with no list is a game of its own, and an unlock saved before i
   assert.deepEqual(ctx.sent.map((payload) => payload.achievementDisplayName), ['Castle Crasher']);
 });
 
+test("an unlock carries the picture the app cached, and the Steam bridge hands it out", async (t) => {
+  const recomp = require(path.join(__dirname, '..', '..', 'app', 'parser', 'recompAchievements.js'));
+  const art = require(path.join(__dirname, '..', '..', 'app', 'parser', 'recompAchievementArt.js'));
+  const artFixture = require(path.join(__dirname, '..', '..', 'test', 'helpers', 'recompArt.js'));
+  const { createBridge } = require('../steamBridge.js');
+  const launcher = useLauncher('pictures');
+  launcher.install(artFixture.COLLECTION, 'UCMR: Uncharted Multiplayer Resurrected');
+  launcher.list(artFixture.COLLECTION, artFixture.collectionList());
+  launcher.saveStore();
+  const ctx = context();
+  watcher.stop();
+  seedBaselines(launcher.dataDir, {});
+
+  // The app's scan fills the cache; the Watchdog only reads it.
+  art.setNetwork(artFixture.fakeNetwork().network);
+  t.after(() => art.setNetwork(artFixture.fakeNetwork({ offline: true }).network));
+  const [record] = discover(launcher.dataDir, {});
+  assert.equal(await recomp.refreshArt(record.data), true);
+  art.setNetwork(artFixture.fakeNetwork({ offline: true }).network);
+
+  launcher.store.unlocks.push(unlock(artFixture.COLLECTION, 201, 1765000000), unlock(artFixture.COLLECTION, 204, 1765000100));
+  launcher.saveStore();
+  await handleChange(launcher.dataDir, ctx);
+  assert.deepEqual(ctx.sent.map((payload) => payload.achievementDisplayName), ['U2: First Treasure', 'U2: Made Up Thing']);
+  const [treasure, madeUp] = ctx.sent;
+  assert.deepEqual(fs.readFileSync(treasure.icon), artFixture.pngFor(artFixture.trophy('u2', 2)), 'the second game\'s own trophy');
+  assert.deepEqual(fs.readFileSync(treasure.gameIcon), artFixture.pngFor(artFixture.GAME_ICON_URL));
+  assert.equal(madeUp.icon, treasure.gameIcon, 'no trophy: the game icon');
+
+  // The library snapshot the app writes holds the game as the parser reads it.
+  const game = { ...(await recomp.getGameData(record.data)), appid: record.appid };
+  const userData = path.join(temp, 'bridge-userData');
+  fs.mkdirSync(path.join(userData, 'cache', 'library_snapshot'), { recursive: true });
+  fs.mkdirSync(path.join(userData, 'cfg'), { recursive: true });
+  fs.writeFileSync(path.join(userData, 'cache', 'library_snapshot', 'library.json'), JSON.stringify({ format: 2, savedAt: Date.now(), games: [game] }));
+  fs.writeFileSync(path.join(userData, 'cfg', 'gameIndex.json'), '[]');
+  fs.writeFileSync(path.join(userData, 'cfg', 'exeList.db'), '[]');
+  const bridge = createBridge({ userData, iconBase: () => 'http://127.0.0.1:8082' });
+  const shown = bridge.answer({ cmd: 'bridge-game', id: 'r1', name: 'UCMR: Uncharted Multiplayer Resurrected' });
+  assert.equal(shown.found, true);
+  const byId = Object.fromEntries(shown.game.achievements.map((entry) => [entry.id, entry]));
+  assert.match(byId['201'].icon, /^http:\/\/127\.0\.0\.1:8082\/bridge\/icon\/[0-9a-f]{24}$/, 'a local picture crosses as a bridge url');
+  assert.notEqual(byId['201'].icon, byId['204'].icon);
+
+  const served = await fromBridge(t, bridge, byId['201'].icon);
+  assert.equal(served.status, 200);
+  assert.equal(served.headers.get('content-type'), 'image/png');
+  assert.deepEqual(Buffer.from(await served.arrayBuffer()), artFixture.pngFor(artFixture.trophy('u2', 2)));
+});
+
+// One request to the bridge's own http handler, as the Millennium plugin makes it.
+async function fromBridge(t, bridge, iconUrl) {
+  const http = require('node:http');
+  const server = http.createServer((req, res) => {
+    if (!bridge.handleHttp(req, res)) res.writeHead(404).end();
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  return fetch(`http://127.0.0.1:${server.address().port}${new URL(iconUrl).pathname}`);
+}
+
+test('an uploaded SVG picture is served by the bridge with nothing it could run', async (t) => {
+  const { createBridge } = require('../steamBridge.js');
+  const artFixture = require(path.join(__dirname, '..', '..', 'test', 'helpers', 'recompArt.js'));
+  const userData = path.join(temp, 'svg-userData');
+  const picture = path.join(userData, 'icon_cache', 'recomplauncher', 'g', 'ach-0123456789abcdef.svg');
+  fs.mkdirSync(path.dirname(picture), { recursive: true });
+  fs.writeFileSync(picture, artFixture.SVG);
+  fs.mkdirSync(path.join(userData, 'cache', 'library_snapshot'), { recursive: true });
+  fs.mkdirSync(path.join(userData, 'cfg'), { recursive: true });
+  const list = [{ name: '1', displayName: 'One', description: '', hidden: 0, icon: `file:///${picture.replace(/\\/g, '/')}`, icongray: '' }];
+  fs.writeFileSync(path.join(userData, 'cache', 'library_snapshot', 'library.json'), JSON.stringify({ format: 2, savedAt: Date.now(), games: [{ appid: 'recomplauncher-g', name: 'Gee Game', img: {}, achievement: { total: 1, list } }] }));
+  fs.writeFileSync(path.join(userData, 'cfg', 'gameIndex.json'), '[]');
+  fs.writeFileSync(path.join(userData, 'cfg', 'exeList.db'), '[]');
+  const bridge = createBridge({ userData, iconBase: () => 'http://127.0.0.1:8082' });
+  const icon = bridge.answer({ cmd: 'bridge-game', id: 'r1', name: 'Gee Game' }).game.achievements[0].icon;
+  assert.match(icon, /\/bridge\/icon\/[0-9a-f]{24}$/);
+
+  const answer = await fromBridge(t, bridge, icon);
+  assert.equal(answer.status, 200);
+  assert.equal(answer.headers.get('content-type'), 'image/svg+xml');
+  assert.match(answer.headers.get('content-security-policy'), /default-src 'none'.*sandbox/);
+  assert.equal(await answer.text(), artFixture.SVG);
+
+  // The Decky panel gets the same picture inline, Steam's UI reading no local file.
+  const { createThumbnails } = require('../decky/thumbnails.js');
+  const inline = createThumbnails().iconFor(list[0].icon);
+  assert.equal(inline, `data:image/svg+xml;base64,${Buffer.from(artFixture.SVG).toString('base64')}`);
+});
+
 test('the source switched off watches nothing', async () => {
   const launcher = useLauncher('off');
   launcher.install('supermarioworldrecomp', 'Super Mario World Recomp');

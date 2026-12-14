@@ -9,7 +9,7 @@ const { fileURLToPath } = require('url');
   This process has no image library: a file is sent as it is, if it is small enough.
 */
 
-const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp' };
+const TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const MAX_FILE_BYTES = 192 * 1024;
 const MAX_ENTRIES = 256;
 

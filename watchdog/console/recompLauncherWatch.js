@@ -12,6 +12,7 @@ const path = require('path');
 const moment = require('moment');
 const debug = require('../util/log.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
+const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const kit = require('./watcherKit.js');
 const { isDirectory } = kit;
@@ -24,6 +25,9 @@ const ps3 = require(sharedAppModulePath('parser/ps3Recomp.js'));
 const ps4 = require(sharedAppModulePath('parser/ps4Recomp.js'));
 const ps5 = require(sharedAppModulePath('parser/ps5Recomp.js'));
 const recompPorts = require(sharedAppModulePath('parser/recompPorts.js'));
+
+// The pictures the app cached; the Watchdog only reads them, it never fetches.
+recomp.setDataRoot(userDataDir());
 
 // The data folder itself, then the folder it is created in.
 const MAX_PARENT_LEVELS = 2;
@@ -91,6 +95,8 @@ function payloadFor(record, schema, described, time, delay) {
     achievementName: String(described.name),
     achievementDisplayName: described.displayName,
     achievementDescription: described.description,
+    icon: kit.existingIcon(described),
+    ...kit.gameArt(schema),
     time: time || moment().unix(),
     delay,
   };
