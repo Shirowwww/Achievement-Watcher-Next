@@ -52,6 +52,8 @@ renamed in 3.9.0 and the history is kept under one file.
   leave its folders in the Windows Temp folder, up to several GB over time. Leftovers are now
   cleared shortly after start and between reads, a browser still open when the app quits is closed
   and its folder removed, and each folder keeps no cache, so it stays small.
+- **Tiles line up with "No achievements" hidden.** Hiding that label made the game's cover taller
+  than its neighbours'; the row now keeps its space, so covers and names stay aligned.
 - **Playtime units on a game's page.** "Hours only" in Settings now applies to the total played on a
   game's page too, not just the library and the last session.
 - **Rarity for console games in the trophy summary.** Games from the Xbox 360 profile, Xenia,
