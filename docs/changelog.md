@@ -61,6 +61,8 @@ renamed in 3.9.0 and the history is kept under one file.
   leave its folders in the Windows Temp folder, up to several GB over time. Leftovers are now
   cleared shortly after start and between reads, a browser still open when the app quits is closed
   and its folder removed, and each folder keeps no cache, so it stays small.
+- **Hidden count in the collections menu.** Its number now sits in the same column as the
+  collections' counts above it.
 - **Scrollbar jumping back in Settings.** Dragging a scrollbar all the way down could make the page
   jump back to the top and bounce between the two. Holding the mouse button now keeps it where you
   drag it.
