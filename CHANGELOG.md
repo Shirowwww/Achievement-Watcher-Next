@@ -11,6 +11,15 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **A tighter compact profile.** With the profile folded, the name, the three counts and the library
+  toolbar share one row, and the Watchdog status in the title bar becomes a coloured dot with its
+  details on hover. The full profile looks as before.
+- **Sort menu.** The four sort buttons are now one button that opens a menu: pick a criterion, flip
+  its direction, or choose "No sort".
+- **Reorder collections.** Drag a collection by its handle in the collections menu, or use Alt+Up and
+  Alt+Down. Every list of collections follows the new order.
+- **Hide the collection path.** A new setting next to the compact profile one hides the "All games >
+  collection" line above the library.
 - **Playtime per game in Library stats.** Clicking "Tracked playtime" in the Library stats panel now
   lists every game with its tracked time and last session. Sort by name, playtime or last played,
   search by name, and click a game to open it. The list follows the panel's platform and
@@ -45,6 +54,12 @@ renamed in 3.9.0 and the history is kept under one file.
   leave its folders in the Windows Temp folder, up to several GB over time. Leftovers are now
   cleared shortly after start and between reads, a browser still open when the app quits is closed
   and its folder removed, and each folder keeps no cache, so it stays small.
+- **Scrollbar jumping back in Settings.** Dragging a scrollbar all the way down could make the page
+  jump back to the top and bounce between the two. Holding the mouse button now keeps it where you
+  drag it.
+- **Default blue flash with another theme.** With a dark theme such as OLED Black, the window showed
+  the default blue for a moment when it opened or came back from the taskbar. It now opens in the
+  theme's own colour.
 - **Tiles line up with "No achievements" hidden.** Hiding that label made the game's cover taller
   than its neighbours'; the row now keeps its space, so covers and names stay aligned.
 - **Playtime units on a game's page.** "Hours only" in Settings now applies to the total played on a
