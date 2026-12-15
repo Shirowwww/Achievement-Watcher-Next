@@ -319,6 +319,9 @@
         onEdit();
       });
       row.append(edit);
+    } else if (count != null) {
+      // Keeps the count in the same column as the rows that have an edit button.
+      row.append('<span class="collection-menu-edit is-spacer" aria-hidden="true"></span>');
     }
     row.append('<i class="fas fa-check select-menu-tick" aria-hidden="true"></i>');
     row.on('click', () => {

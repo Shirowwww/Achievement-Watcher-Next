@@ -1623,6 +1623,9 @@ body.is-resizing #game-list {
 .collection-menu-row:focus-visible .collection-menu-edit {
   opacity: 1;
 }
+.collection-menu-edit.is-spacer {
+  pointer-events: none;
+}
 .collection-menu-edit:hover {
   color: var(--text);
   background: color-mix(in srgb, var(--text) 12%, transparent);
