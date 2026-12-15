@@ -1101,28 +1101,10 @@ body.is-resizing #game-list {
   cursor: pointer;
 }
 
-/* Steam confirmed the game has no achievements and Settings leaves its bar out (issue #123). List and
-   Details keep the empty slot, so their columns stay aligned... */
+/* Steam confirmed the game has no achievements and Settings leaves its bar out (issue #123). Hidden,
+   not removed, in every layout: the slot keeps its height so every cover lines up with its neighbours. */
 #game-list.hide-tile-empty-progress .progressBar.is-none {
   visibility: hidden;
-}
-
-/* ...while a grid tile hands the slot to its artwork and still matches its neighbours' height. */
-#game-list.hide-tile-empty-progress:not(.view-list):not(.view-details) ul > li:has(.progressBar.is-none) {
-  display: flex;
-}
-
-#game-list.hide-tile-empty-progress:not(.view-list):not(.view-details) .game-box:has(.progressBar.is-none) {
-  display: flex;
-  flex-direction: column;
-}
-
-#game-list.hide-tile-empty-progress:not(.view-list):not(.view-details) .game-box:has(.progressBar.is-none) .header {
-  flex: 1 0 auto;
-}
-
-#game-list.hide-tile-empty-progress:not(.view-list):not(.view-details) .progressBar.is-none {
-  display: none;
 }
 
 .simple-modal {

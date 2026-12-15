@@ -3,7 +3,7 @@
 /*
   Issue #123: a game Steam confirmed has no achievements (Final Fantasy XIV) showed a big "No
   achievements" bar under its portrait. Settings can now leave that bar out (hide-tile-empty-progress),
-  keeping its space so the grid stays even, while a list that is merely empty (schema not found yet)
+  keeping its space in every layout so each cover lines up, while a list that is merely empty (schema not found yet)
   keeps its label either way.
 */
 
@@ -71,14 +71,14 @@ async function layout(view) {
 }
 
 for (const view of ['portrait', 'portrait-compact', 'default', 'compact']) {
-  test(`${view}: a game with no achievements gives its bar's space to its artwork`, async (t) => {
+  test(`${view}: a game with no achievements keeps its bar's space, so its artwork matches`, async (t) => {
     if (!shared || !shared.browser) return t.skip(skipReason(shared ? shared.failures : []));
     const read = await layout(view);
     assert.equal(read.byDefault, true, 'the label stays until Settings leaves it out');
     assert.equal(read.none, false, 'no bar and no label once it is left out');
     assert.equal(read.unknown, true, 'an unconfirmed empty list still says so');
     assert.ok(Math.abs(read.cards[0] - read.cards[1]) < 1, `the card keeps its neighbours' height (${read.cards.join(', ')})`);
-    assert.ok(read.artwork[1] > read.artwork[0] + 3, `the artwork takes the freed space (${read.artwork.join(', ')})`);
+    assert.ok(Math.abs(read.artwork[0] - read.artwork[1]) < 1, `the artwork keeps its size (${read.artwork.join(', ')})`);
   });
 }
 
