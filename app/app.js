@@ -5741,7 +5741,7 @@ function showGameOverview(box, game) {
       loadTimeToBeat: (year) => ipcRenderer.invoke('get-time-to-beat', { game: detailsRequest, year }),
       playtime: () => gamePagePlaytime(game),
       formatPlaytime,
-      // The last session follows Settings' playtime units, like the library tiles.
+      // The total played and the last session follow Settings' playtime units, like the library tiles.
       formatSession: libraryPlaytime,
       formatDay: (unixSeconds) => intlFormat.formatDate(unixSeconds * 1000, uiLang(), { dateStyle: 'medium' }),
       loadSouvenirs: () => souvenirsOf(game.appid),

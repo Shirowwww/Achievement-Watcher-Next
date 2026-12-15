@@ -263,7 +263,8 @@ test('the overview shows the store page, keeps store text as text and drops what
     assert.deepEqual(times.asked, [2019]);
     assert.equal(times.opened, 'external:https://howlongtobeat.com/game/7');
 
-    // The last session's length joins the rows when it is known, written by the host's own formatter.
+    // The last session's length joins the rows when it is known; it and the total use the host's
+    // playtime-units formatter, so "hours only" in Settings holds on the game page too.
     const session = await page.evaluate(async () => {
       window.GameOverview.reset();
       const root = document.getElementById('root');
@@ -276,7 +277,7 @@ test('the overview shows the store page, keeps store text as text and drops what
       window.GameOverview.show(root, window.game({ appid: '601' }), host);
       return [...root.querySelectorAll('.game-overview-aside .game-overview-row')].map((row) => [...row.children].map((cell) => cell.textContent).join(' '));
     });
-    assert.deepEqual(session, ['Played 2 h', 'First launch day 1700000000', 'Last played day 1800000000', 'Last session 80 min']);
+    assert.deepEqual(session, ['Played 120 min', 'First launch day 1700000000', 'Last played day 1800000000', 'Last session 80 min']);
 
     // The game's icon sits by its name for the host to paint and give its menu; the top of the page
     // shows the host's banner art, else the store background, never an empty band.
