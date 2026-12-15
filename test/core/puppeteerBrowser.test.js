@@ -149,7 +149,7 @@ test('sweepStaleProfiles removes only old folders of its own, one pass each', as
   assert.deepEqual(calls, [[path.join('T', `${pb.PROFILE_PREFIX}old`), { attempts: 1 }]]);
 });
 
-test('the sweep also clears dead stealth-plugin profiles, never a live or unmarked one', async () => {
+test('the sweep also clears dead stealth-plugin profiles, never an unmarked, fresh or unreadable-lock one', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-sweep-'));
   const old = (Date.now() - pb.STALE_PROFILE_MS - 60000) / 1000;
   const make = (name, files, ageSeconds = old) => {
@@ -161,19 +161,164 @@ test('the sweep also clears dead stealth-plugin profiles, never a live or unmark
   };
   try {
     const dead = make('puppeteer_dev_profile-Jhn6ns', ['DevToolsActivePort', 'Local State']);
-    const live = make('puppeteer_dev_profile-XoVC1f', ['DevToolsActivePort', 'lockfile']);
     const liveLinux = make('puppeteer_dev_profile-Ab12Cd', ['DevToolsActivePort', 'SingletonLock']);
     const unmarked = make('puppeteer_dev_profile-9R1Lbr', ['Local State']);
     const fresh = make('puppeteer_dev_profile-NewOne', ['DevToolsActivePort'], Date.now() / 1000);
     const otherName = make('puppeteer_dev_profile-longer-name', ['DevToolsActivePort']);
-    const ownLive = make(`${pb.PROFILE_PREFIX}Live01`, ['lockfile']);
     const removed = await pb.sweepStaleProfiles({ root });
     assert.equal(removed, 1);
     assert.equal(fs.existsSync(dead), false);
-    for (const kept of [live, liveLinux, unmarked, fresh, otherName, ownLive]) assert.ok(fs.existsSync(kept), `${path.basename(kept)} must stay`);
+    for (const kept of [liveLinux, unmarked, fresh, otherName]) assert.ok(fs.existsSync(kept), `${path.basename(kept)} must stay`);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('several stale profiles with a leftover lockfile and no live browser are all removed (#295)', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-sweep-'));
+  const ageSeconds = (Date.now() - pb.STALE_PROFILE_MS - 60000) / 1000;
+  const make = (name, seconds) => {
+    const dir = path.join(root, name);
+    fs.mkdirSync(path.join(dir, 'Default', 'Cache'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'lockfile'), '');
+    fs.writeFileSync(path.join(dir, 'Default', 'Cache', 'data_0'), 'x');
+    fs.utimesSync(dir, seconds, seconds);
+    return dir;
+  };
+  try {
+    const stale = ['A1b2C3', 'D4e5F6', 'G7h8I9', 'J0k1L2', 'M3n4O5', 'P6q7R8'].map((id) => make(`${pb.PROFILE_PREFIX}${id}`, ageSeconds));
+    const starting = make(`${pb.PROFILE_PREFIX}Fresh1`, Date.now() / 1000);
+    assert.equal(await pb.sweepStaleProfiles({ root }), stale.length);
+    for (const dir of stale) assert.equal(fs.existsSync(dir), false, `${path.basename(dir)} must go`);
+    assert.ok(fs.existsSync(starting), 'a folder of a browser still starting stays');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the sweep keeps a profile its browser still holds and takes the others', async () => {
+  const now = Date.now();
+  const removed = [];
+  const count = await pb.sweepStaleProfiles({
+    root: 'T',
+    now,
+    readdir: async () => [`${pb.PROFILE_PREFIX}live`, `${pb.PROFILE_PREFIX}dead`],
+    stat: async () => ({ isDirectory: () => true, mtimeMs: now - pb.STALE_PROFILE_MS - 1 }),
+    held: async (dir) => path.basename(dir).endsWith('live'),
+    remove: async (dir) => {
+      removed.push(path.basename(dir));
+      return true;
+    },
+  });
+  assert.equal(count, 1);
+  assert.deepEqual(removed, [`${pb.PROFILE_PREFIX}dead`]);
+});
+
+test('heldByBrowser tells a running browser from a leftover lock', async () => {
+  const sharing = async () => {
+    throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+  };
+  const missing = async () => {
+    throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+  };
+  const openable = async () => ({ close: async () => {} });
+  const gone = () => {
+    throw Object.assign(new Error('ESRCH'), { code: 'ESRCH' });
+  };
+  const alive = () => true;
+  const denied = () => {
+    throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+  };
+  const link = (target) => async () => target;
+  const notALink = async () => {
+    throw Object.assign(new Error('EINVAL'), { code: 'EINVAL' });
+  };
+  const check = (ops) => pb.heldByBrowser('T', { open: missing, readlink: missing, kill: alive, ...ops });
+
+  assert.equal(await check({ open: sharing }), true, 'Windows: lockfile still open in a browser');
+  assert.equal(await check({ open: openable }), false, 'Windows: lockfile left by a killed browser');
+  assert.equal(await check({}), false, 'no lock at all');
+  assert.equal(await check({ readlink: link('host-4242') }), true, 'Linux: its pid runs');
+  assert.equal(await check({ readlink: link('host-4242'), kill: gone }), false, 'Linux: its pid is gone');
+  assert.equal(await check({ readlink: link('host-4242'), kill: denied }), true, 'Linux: its pid runs under another user');
+  assert.equal(await check({ readlink: link('garbled') }), true, 'an unreadable lock errs on the safe side');
+  assert.equal(await check({ readlink: notALink }), true, 'a lock that is not a link errs on the safe side');
+});
+
+test('every browser launch gets the caller options plus the cache caps', async () => {
+  const { browser } = fakeBrowser();
+  let launchedWith = null;
+  await pb.launchWithProfile(
+    {
+      launch: async (options) => {
+        launchedWith = options;
+        return browser;
+      },
+    },
+    { args: ['--no-first-run'] },
+    { root: 'T', mkdtemp: async (prefix) => `${prefix}C1`, remove: async () => true }
+  );
+  assert.deepEqual(launchedWith.args, ['--no-first-run', ...pb.CACHE_ARGS]);
+  assert.ok(pb.CACHE_ARGS.some((arg) => arg.startsWith('--disk-cache-size=')));
+  pb.disposeBrowsersSync({ rmSync: () => {}, pause: () => {} });
+});
+
+test('quitting kills a running browser and removes its profile without waiting', async () => {
+  const { browser, proc } = fakeBrowser();
+  const killed = [];
+  proc.kill = (signal) => killed.push(signal);
+  await pb.launchWithProfile(
+    { launch: async () => browser },
+    {},
+    { root: 'T', mkdtemp: async (prefix) => `${prefix}Q1`, remove: async () => true }
+  );
+  const removed = [];
+  const rmSync = (dir) => removed.push(dir);
+  pb.disposeBrowsersSync({ rmSync, pause: () => {} });
+  assert.deepEqual(killed, ['SIGKILL']);
+  assert.deepEqual(removed, [path.join('T', `${pb.PROFILE_PREFIX}Q1`)]);
+  pb.disposeBrowsersSync({ rmSync, pause: () => {} });
+  assert.equal(removed.length, 1, 'a browser is disposed of once');
+});
+
+test('quitting retries a busy profile a few times, then leaves it to the sweep without throwing', async () => {
+  const { browser } = fakeBrowser();
+  await pb.launchWithProfile(
+    { launch: async () => browser },
+    {},
+    { root: 'T', mkdtemp: async (prefix) => `${prefix}Q2`, remove: async () => true }
+  );
+  let passes = 0;
+  let pauses = 0;
+  pb.disposeBrowsersSync({
+    rmSync: () => {
+      passes += 1;
+      throw busy();
+    },
+    pause: () => {
+      pauses += 1;
+    },
+  });
+  assert.equal(passes, 3);
+  assert.equal(pauses, 2);
+});
+
+test('the background sweep runs at most once per interval, at every launch or startup', async () => {
+  const start = Date.now() + 1e12;
+  let sweeps = 0;
+  const sweep = async () => {
+    sweeps += 1;
+    return 2;
+  };
+  const logged = [];
+  const log = (line) => logged.push(line);
+  pb.sweepProfilesInBackground({ now: start, sweep, log });
+  pb.sweepProfilesInBackground({ now: start + 1000, sweep, log });
+  assert.equal(sweeps, 1);
+  pb.sweepProfilesInBackground({ now: start + 11 * 60 * 1000, sweep, log });
+  assert.equal(sweeps, 2);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(logged[0], /removed 2 browser profile/);
 });
 
 test('a close waits for the scrapes handed a slot while it drains, within its deadline', async () => {

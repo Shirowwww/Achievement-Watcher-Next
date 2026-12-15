@@ -13,9 +13,14 @@ const PROFILE_PREFIX = 'aw-next-browser-';
 const REMOVE_ATTEMPTS = 4;
 const REMOVE_RETRY_MS = 500;
 const EXIT_WAIT_MS = 10000;
-// A browser closes after a minute idle, so a profile this old belongs to no live browser, even one
-// of a second instance (a dev build next to the installed app).
-const STALE_PROFILE_MS = 24 * 60 * 60 * 1000;
+// A browser being started has no lock yet (a second instance, a dev build next to the installed
+// app): a folder younger than this is left alone. After it, the lock itself says who is alive.
+const STALE_PROFILE_MS = 10 * 60 * 1000;
+const SWEEP_EVERY_MS = 10 * 60 * 1000;
+const QUIT_REMOVE_PASSES = 3;
+const QUIT_REMOVE_RETRY_MS = 150;
+// Chrome keeps hundreds of MB of cache per profile (#295); a profile lives minutes, so none is kept.
+const CACHE_ARGS = ['--disk-cache-size=1', '--media-cache-size=1', '--disable-gpu-shader-disk-cache', '--v8-cache-options=none'];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -78,20 +83,45 @@ function waitForExit(proc, ms = EXIT_WAIT_MS) {
  * or crashed). `launch` is puppeteer.launch; the plugin then never creates or deletes a profile.
  */
 async function launchWithProfile(puppeteer, options, { root = os.tmpdir(), mkdtemp = fs.promises.mkdtemp, remove = removeProfileDir, log = () => {} } = {}) {
-  sweepOnce(root, log);
+  sweepProfilesInBackground({ root, log });
   const dir = await mkdtemp(path.join(root, PROFILE_PREFIX));
   let browser;
   try {
-    browser = await puppeteer.launch({ ...options, userDataDir: dir });
+    browser = await puppeteer.launch({ ...options, args: [...(options.args || []), ...CACHE_ARGS], userDataDir: dir });
   } catch (err) {
     await remove(dir);
     throw err;
   }
+  liveProfiles.set(dir, browser);
   browser.once('disconnected', async () => {
     await waitForExit(browser.process());
-    if (!(await remove(dir))) log(`browser profile left behind, removed at a later start: ${dir}`);
+    if (!(await remove(dir))) log(`browser profile left behind, removed at a later sweep: ${dir}`);
+    liveProfiles.delete(dir);
   });
   return browser;
+}
+
+const liveProfiles = new Map();
+
+/**
+ * For the app's quit, which cannot wait: kills every browser still running and removes its profile,
+ * synchronously. A folder still held after a few passes is left to the next sweep.
+ */
+function disposeBrowsersSync({ rmSync = fs.rmSync, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) } = {}) {
+  for (const [dir, browser] of liveProfiles) {
+    liveProfiles.delete(dir);
+    try {
+      browser.process()?.kill('SIGKILL');
+    } catch {}
+    for (let pass = 1; pass <= QUIT_REMOVE_PASSES; pass += 1) {
+      try {
+        rmSync(dir, { recursive: true, force: true, maxRetries: 0 });
+        break;
+      } catch {
+        if (pass < QUIT_REMOVE_PASSES) pause(QUIT_REMOVE_RETRY_MS);
+      }
+    }
+  }
 }
 
 const exists = (file) =>
@@ -100,19 +130,41 @@ const exists = (file) =>
     () => false
   );
 
-// Chrome holds `lockfile` (Windows) or `SingletonLock` (Linux) while it runs; one left by a crash
-// keeps the folder too, which errs on the safe side.
-async function heldByBrowser(dir) {
-  return (await exists(path.join(dir, 'lockfile'))) || (await exists(path.join(dir, 'SingletonLock')));
+const pidAlive = (pid, kill) => {
+  try {
+    kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code !== 'ESRCH';
+  }
+};
+
+/*
+  Windows: a running Chrome keeps `lockfile` open without sharing writes (measured: EBUSY), so a
+  write-open fails while it lives and works on a leftover. Linux and macOS: SingletonLock is a symlink
+  to "host-pid", read for its pid. Anything unreadable counts as held, which errs on the safe side.
+*/
+async function heldByBrowser(dir, { open = fs.promises.open, readlink = fs.promises.readlink, kill = process.kill } = {}) {
+  try {
+    await (await open(path.join(dir, 'lockfile'), 'r+')).close();
+  } catch (err) {
+    if (err.code === 'EBUSY') return true;
+  }
+  try {
+    const pid = Number(/-(\d+)$/.exec(await readlink(path.join(dir, 'SingletonLock')))?.[1]);
+    return pid > 0 ? pidAlive(pid, kill) : true;
+  } catch (err) {
+    return err.code !== 'ENOENT';
+  }
 }
 
 /**
- * Removes the profile folders an earlier session could not (one pass each), older than a day and
- * held by no browser. A stealth-plugin name also needs DevToolsActivePort, which only a browser
+ * Removes the profile folders an earlier session could not (one pass each), older than a few
+ * minutes and held by no browser. A stealth-plugin name also needs DevToolsActivePort, which only a browser
  * started for automation writes: a folder without it is left alone.
  * @returns {Promise<number>} how many were removed
  */
-async function sweepStaleProfiles({ root = os.tmpdir(), now = Date.now(), readdir = fs.promises.readdir, stat = fs.promises.stat, remove = removeProfileDir } = {}) {
+async function sweepStaleProfiles({ root = os.tmpdir(), now = Date.now(), readdir = fs.promises.readdir, stat = fs.promises.stat, remove = removeProfileDir, held = heldByBrowser } = {}) {
   let names;
   try {
     names = await readdir(root);
@@ -127,7 +179,7 @@ async function sweepStaleProfiles({ root = os.tmpdir(), now = Date.now(), readdi
     try {
       const info = await stat(dir);
       if (!info.isDirectory() || now - info.mtimeMs < STALE_PROFILE_MS) continue;
-      if (await heldByBrowser(dir)) continue;
+      if (await held(dir)) continue;
       if (legacy && !(await exists(path.join(dir, 'DevToolsActivePort')))) continue;
     } catch {
       continue;
@@ -137,12 +189,12 @@ async function sweepStaleProfiles({ root = os.tmpdir(), now = Date.now(), readdi
   return removed;
 }
 
-// The first launch of a session sweeps, in the background: nothing is added to the app's start.
-let swept = false;
-function sweepOnce(root, log) {
-  if (swept) return;
-  swept = true;
-  sweepStaleProfiles({ root })
+// Swept at every launch and once after the app starts, at most every few minutes, never awaited.
+let lastSweepAt = 0;
+function sweepProfilesInBackground({ root = os.tmpdir(), log = () => {}, now = Date.now(), sweep = sweepStaleProfiles } = {}) {
+  if (now - lastSweepAt < SWEEP_EVERY_MS) return;
+  lastSweepAt = now;
+  sweep({ root })
     .then((count) => count && log(`removed ${count} browser profile(s) left by an earlier session`))
     .catch(() => {});
 }
@@ -211,4 +263,8 @@ module.exports = {
   waitForExit,
   launchWithProfile,
   sweepStaleProfiles,
+  heldByBrowser,
+  sweepProfilesInBackground,
+  disposeBrowsersSync,
+  CACHE_ARGS,
 };

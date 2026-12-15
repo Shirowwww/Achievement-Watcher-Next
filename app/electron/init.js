@@ -9029,6 +9029,8 @@ try {
           debug.log('[iconCache] prune skipped: ' + (err.message || err));
         }
       }, 15000);
+      // Browser profiles an earlier session left in %TEMP%, even when no scrape runs this session (#295).
+      setTimeout(() => require('../util/puppeteerBrowser.js').sweepProfilesInBackground({ log: (line) => debug.log(`puppeteer: ${line}`) }), 20000);
       setTimeout(() => {
         require(path.join(__dirname, '../util/storeHousekeeping.js'))
           .tidyUserDataStores(userData, { log: debug, nativeImage })
@@ -9085,6 +9087,10 @@ try {
         } catch {}
         monitorProc = null;
       }
+      // A browser still open at quit (tray, update relaunch) would leave its profile in %TEMP% for good.
+      try {
+        require('../util/puppeteerBrowser.js').disposeBrowsersSync();
+      } catch {}
     });
   }
 } catch (err) {
