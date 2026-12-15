@@ -327,6 +327,10 @@
         "name": "Trofea na profilu",
         "description": "Pokazuje trofea platynowe, złote, srebrne i brązowe pod twoim imieniem. Platyna to gra ukończona w 100%; pozostałe klasyfikują twoje osiągnięcia według liczby graczy, którzy je zdobyli."
       },
+      "unlockRate": {
+        "name": "Odsetek w chwili odblokowania",
+        "description": "Na stronie gry odblokowane osiągnięcie pokazuje też, ilu graczy je miało w dniu, w którym je odblokowałeś."
+      },
       "rarityDisplay": {
         "name": "Odznaki rzadkości",
         "description": "Tylko rzadkie osiągnięcia: złoto, srebro lub brąz dla najrzadszych, nic dla reszty. Wszystkie: każde osiągnięcie dostaje odznakę według odsetka odblokowań, a ukończona gra dostaje platynę, jak trofea PlayStation.",

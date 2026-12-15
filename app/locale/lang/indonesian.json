@@ -327,6 +327,10 @@
         "name": "Trofi pada profil",
         "description": "Menampilkan trofi platinum, emas, perak, dan perunggu di bawah nama Anda. Platinum adalah game yang mencapai 100%; sisanya mengurutkan pencapaian Anda berdasarkan jumlah pemain yang meraihnya."
       },
+      "unlockRate": {
+        "name": "Persentase saat dibuka",
+        "description": "Di halaman game, pencapaian yang sudah terbuka juga menampilkan berapa banyak pemain yang memilikinya pada hari Anda membukanya."
+      },
       "rarityDisplay": {
         "name": "Lencana kelangkaan",
         "description": "Hanya pencapaian langka: emas, perak, atau perunggu untuk yang paling langka, tidak ada untuk sisanya. Semua: setiap pencapaian mendapat lencana menurut tingkat pembukaannya, dan game yang tamat mendapat platinum, seperti piala PlayStation.",

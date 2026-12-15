@@ -327,6 +327,10 @@
         "name": "Trofei sul profilo",
         "description": "Mostra i trofei platino, oro, argento e bronzo sotto il tuo nome. Il platino è un gioco al 100%; gli altri classificano i tuoi obiettivi in base a quanti giocatori li hanno sbloccati."
       },
+      "unlockRate": {
+        "name": "Percentuale allo sblocco",
+        "description": "Nella pagina di un gioco, un obiettivo sbloccato mostra anche quanti giocatori lo avevano il giorno in cui lo hai sbloccato."
+      },
       "rarityDisplay": {
         "name": "Badge di rarità",
         "description": "Solo obiettivi rari: oro, argento o bronzo per i più rari, niente per gli altri. Tutti: ogni obiettivo riceve un badge in base alla percentuale di sblocco e un gioco completato riceve il platino, come i trofei PlayStation.",

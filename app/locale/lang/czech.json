@@ -327,6 +327,10 @@
         "name": "Trofeje v profilu",
         "description": "Zobrazuje platinové, zlaté, stříbrné a bronzové trofeje pod vaším jménem. Platina je hra dokončená na 100 %; ostatní řadí vaše úspěchy podle toho, kolik hráčů je odemklo."
       },
+      "unlockRate": {
+        "name": "Podíl při odemčení",
+        "description": "Na stránce hry u odemčeného úspěchu zobrazí i to, kolik hráčů ho mělo v den, kdy jste ho odemkli."
+      },
       "rarityDisplay": {
         "name": "Odznaky vzácnosti",
         "description": "Jen vzácné úspěchy: zlato, stříbro nebo bronz pro nejvzácnější, ostatní nic. Všechny: každý úspěch dostane odznak podle míry odemčení a dokončená hra dostane platinu jako trofeje PlayStation.",

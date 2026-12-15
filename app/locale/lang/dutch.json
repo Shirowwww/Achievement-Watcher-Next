@@ -327,6 +327,10 @@
         "name": "Trofeeën op het profiel",
         "description": "Toont platina-, goud-, zilver- en bronzen trofeeën onder je naam. Platina is een game op 100%; de andere rangschikken je prestaties op basis van hoeveel spelers ze hebben ontgrendeld."
       },
+      "unlockRate": {
+        "name": "Percentage toen je het ontgrendelde",
+        "description": "Op de pagina van een game toont een ontgrendelde prestatie ook hoeveel spelers hem hadden op de dag dat je hem ontgrendelde."
+      },
       "rarityDisplay": {
         "name": "Zeldzaamheidsbadges",
         "description": "Alleen zeldzame prestaties: goud, zilver of brons voor de zeldzaamste, niets voor de rest. Alle: elke prestatie krijgt een badge naar het ontgrendelpercentage, en een uitgespeelde game krijgt platina, zoals PlayStation-trofeeën.",

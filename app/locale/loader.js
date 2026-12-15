@@ -386,6 +386,12 @@ function translateUI(lang, locale, template) {
     $("#option_showTrophies option[value='true']").text(clear(template.settings.common.enable));
     $("#option_showTrophies option[value='false']").text(clear(template.settings.common.disable));
   }
+  if (template.settings.general.unlockRate) {
+    $('#unlock-rate-settings-label').text(clear(template.settings.general.unlockRate.name));
+    $('#unlock-rate-settings-help').text(clear(template.settings.general.unlockRate.description));
+    $("#option_showUnlockRate option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_showUnlockRate option[value='false']").text(clear(template.settings.common.disable));
+  }
   if (template.settings.general.rarityDisplay) {
     const rarity = template.settings.general.rarityDisplay;
     $('#rarity-mode-settings-label').text(clear(rarity.name));

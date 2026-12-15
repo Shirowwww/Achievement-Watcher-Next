@@ -303,6 +303,10 @@
         "name": "Trophées sur le profil",
         "description": "Affiche les trophées platine, or, argent et bronze sous ton nom. Le platine est un jeu à 100 % ; les autres classent tes succès selon le nombre de joueurs qui les ont débloqués."
       },
+      "unlockRate": {
+        "name": "Taux au moment du déblocage",
+        "description": "Sur la page d'un jeu, un succès débloqué affiche aussi combien de joueurs l'avaient le jour où tu l'as débloqué."
+      },
       "rarityDisplay": {
         "name": "Badges de rareté",
         "description": "Seulement les succès rares : or, argent ou bronze pour les plus rares, rien pour les autres. Tous : chaque succès reçoit un badge selon son taux de déblocage, et un jeu terminé reçoit le platine, comme les trophées PlayStation.",

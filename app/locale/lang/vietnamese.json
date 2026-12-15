@@ -327,6 +327,10 @@
         "name": "Cúp trên hồ sơ",
         "description": "Hiển thị cúp bạch kim, vàng, bạc và đồng dưới tên của bạn. Bạch kim là trò chơi đạt 100%; các cúp còn lại xếp hạng thành tựu của bạn theo số người chơi đã mở khóa chúng."
       },
+      "unlockRate": {
+        "name": "Tỷ lệ khi bạn mở khóa",
+        "description": "Trên trang của một game, thành tựu đã mở khóa cũng hiện số người chơi đã có nó vào ngày bạn mở khóa."
+      },
       "rarityDisplay": {
         "name": "Huy hiệu độ hiếm",
         "description": "Chỉ thành tựu hiếm: vàng, bạc hoặc đồng cho những cái hiếm nhất, còn lại không có gì. Tất cả: mỗi thành tựu nhận một huy hiệu theo tỷ lệ mở khóa, và game đã hoàn thành nhận bạch kim, như cúp PlayStation.",

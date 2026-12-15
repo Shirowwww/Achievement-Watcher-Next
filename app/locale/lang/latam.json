@@ -327,6 +327,10 @@
         "name": "Trofeos en el perfil",
         "description": "Muestra los trofeos platino, oro, plata y bronce debajo de tu nombre. El platino es un juego al 100%; los demás clasifican tus logros según cuántos jugadores los desbloquearon."
       },
+      "unlockRate": {
+        "name": "Porcentaje al desbloquearlo",
+        "description": "En la página de un juego, un logro desbloqueado también muestra cuántos jugadores lo tenían el día en que lo desbloqueaste."
+      },
       "rarityDisplay": {
         "name": "Insignias de rareza",
         "description": "Solo logros raros: oro, plata o bronce para los más raros, nada para el resto. Todos: cada logro recibe una insignia según su tasa de desbloqueo, y un juego terminado recibe el platino, como los trofeos de PlayStation.",

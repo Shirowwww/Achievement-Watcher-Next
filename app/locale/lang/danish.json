@@ -327,6 +327,10 @@
         "name": "Trofæer på profilen",
         "description": "Viser platin-, guld-, sølv- og bronzetrofæer under dit navn. Platin er et spil på 100%; de andre rangerer dine præstationer efter, hvor mange spillere der har låst dem op."
       },
+      "unlockRate": {
+        "name": "Andel da du låste den op",
+        "description": "På et spils side viser en oplåst præstation også, hvor mange spillere der havde den på dagen, du låste den op."
+      },
       "rarityDisplay": {
         "name": "Sjældenhedsmærker",
         "description": "Kun sjældne præstationer: guld, sølv eller bronze til de sjældneste, intet til resten. Alle: hver præstation får et mærke efter oplåsningsandel, og et gennemført spil får platin, som PlayStation-trofæer.",

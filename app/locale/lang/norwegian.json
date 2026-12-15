@@ -327,6 +327,10 @@
         "name": "Trofeer på profilen",
         "description": "Viser platina-, gull-, sølv- og bronsetrofeer under navnet ditt. Platina er et spill fullført til 100%; de andre rangerer prestasjonene dine etter hvor mange spillere som har låst dem opp."
       },
+      "unlockRate": {
+        "name": "Andel da du låste den opp",
+        "description": "På et spills side viser en opplåst prestasjon også hvor mange spillere som hadde den dagen du låste den opp."
+      },
       "rarityDisplay": {
         "name": "Sjeldenhetsmerker",
         "description": "Bare sjeldne prestasjoner: gull, sølv eller bronse til de sjeldneste, ingenting til resten. Alle: hver prestasjon får et merke etter opplåsingsandel, og et fullført spill får platina, som PlayStation-troféer.",

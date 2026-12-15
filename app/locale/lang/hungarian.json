@@ -327,6 +327,10 @@
         "name": "Trófeák a profilon",
         "description": "Platina, arany, ezüst és bronz trófeákat jelenít meg a neved alatt. A platina egy 100%-ra teljesített játék; a többi a teljesítményeidet aszerint rangsorolja, hány játékos oldotta fel őket."
       },
+      "unlockRate": {
+        "name": "Arány a feloldáskor",
+        "description": "A játék oldalán a feloldott teljesítmény azt is megmutatja, hány játékosnak volt meg azon a napon, amikor te feloldottad."
+      },
       "rarityDisplay": {
         "name": "Ritkasági jelvények",
         "description": "Csak a ritka teljesítmények: arany, ezüst vagy bronz a legritkábbaknak, a többinek semmi. Mind: minden teljesítmény jelvényt kap a feloldási arány szerint, a befejezett játék pedig platinát, mint a PlayStation trófeái.",

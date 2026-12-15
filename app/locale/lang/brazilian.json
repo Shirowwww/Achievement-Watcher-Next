@@ -327,6 +327,10 @@
         "name": "Troféus no perfil",
         "description": "Mostra os troféus platina, ouro, prata e bronze abaixo do seu nome. A platina é um jogo a 100%; os demais classificam suas conquistas de acordo com quantos jogadores as desbloquearam."
       },
+      "unlockRate": {
+        "name": "Taxa ao desbloquear",
+        "description": "Na página de um jogo, uma conquista desbloqueada também mostra quantos jogadores a tinham no dia em que você a desbloqueou."
+      },
       "rarityDisplay": {
         "name": "Selos de raridade",
         "description": "Apenas conquistas raras: ouro, prata ou bronze para as mais raras, nada para as demais. Todas: cada conquista recebe um selo conforme a taxa de desbloqueio, e um jogo concluído recebe a platina, como os troféus da PlayStation.",

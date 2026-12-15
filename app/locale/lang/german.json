@@ -327,6 +327,10 @@
         "name": "Trophäen im Profil",
         "description": "Zeigt Platin-, Gold-, Silber- und Bronze-Trophäen unter deinem Namen. Platin ist ein Spiel mit 100 %; die anderen ordnen deine Erfolge danach ein, wie viele Spieler sie freigeschaltet haben."
       },
+      "unlockRate": {
+        "name": "Quote bei der Freischaltung",
+        "description": "Auf der Seite eines Spiels zeigt ein freigeschalteter Erfolg auch, wie viele Spieler ihn an dem Tag hatten, an dem du ihn freigeschaltet hast."
+      },
       "rarityDisplay": {
         "name": "Seltenheitsabzeichen",
         "description": "Nur seltene Erfolge: Gold, Silber oder Bronze für die seltensten, nichts für den Rest. Alle: Jeder Erfolg erhält je nach Freischaltquote ein Abzeichen, und ein abgeschlossenes Spiel erhält Platin, wie die PlayStation-Trophäen.",

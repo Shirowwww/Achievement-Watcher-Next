@@ -327,6 +327,10 @@
         "name": "Troféus no perfil",
         "description": "Mostra os troféus platina, ouro, prata e bronze sob o seu nome. A platina é um jogo a 100%; os restantes classificam as suas proezas consoante o número de jogadores que as desbloquearam."
       },
+      "unlockRate": {
+        "name": "Taxa ao desbloquear",
+        "description": "Na página de um jogo, uma proeza desbloqueada mostra também quantos jogadores a tinham no dia em que a desbloqueou."
+      },
       "rarityDisplay": {
         "name": "Distintivos de raridade",
         "description": "Apenas proezas raras: ouro, prata ou bronze para as mais raras, nada para as restantes. Todas: cada proeza recebe um distintivo conforme a taxa de desbloqueio, e um jogo concluído recebe a platina, como os troféus da PlayStation.",

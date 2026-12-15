@@ -142,6 +142,7 @@ function applyRarity(entries) {
 // records it from the moment it sees the unlock, so older unlocks simply show nothing here.
 // `appid` may list the library id and the rarity id: they differ for a manual entry (#248).
 function showUnlockRates(appid) {
+  if (window.app?.config?.achievement?.showUnlockRate === false) return;
   const template = String($('#achievement .achievements').data('lang-globalStatAtUnlock') || '');
   let rates;
   try {

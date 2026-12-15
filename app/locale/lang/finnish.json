@@ -327,6 +327,10 @@
         "name": "Pokaalit profiilissa",
         "description": "Näyttää platina-, kulta-, hopea- ja pronssipokaalit nimesi alla. Platina on peli, joka on suoritettu 100-prosenttisesti; muut järjestävät saavutuksesi sen mukaan, kuinka moni pelaaja on avannut ne."
       },
+      "unlockRate": {
+        "name": "Osuus kun avasit sen",
+        "description": "Pelin sivulla avattu saavutus näyttää myös, kuinka moni pelaaja oli avannut sen sinä päivänä, kun avasit sen."
+      },
       "rarityDisplay": {
         "name": "Harvinaisuusmerkit",
         "description": "Vain harvinaiset saavutukset: kulta, hopea tai pronssi harvinaisimmille, ei mitään muille. Kaikki: jokainen saavutus saa merkin avaamisosuuden mukaan, ja läpäisty peli saa platinan kuten PlayStationin pokaalit.",
