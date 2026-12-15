@@ -48,6 +48,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Browser folders piling up in Temp.** The hidden browser AW Next uses to read some web pages could
+  leave its folders in the Windows Temp folder, up to several GB over time. Leftovers are now
+  cleared shortly after start and between reads, a browser still open when the app quits is closed
+  and its folder removed, and each folder keeps no cache, so it stays small.
+- **Playtime units on a game's page.** "Hours only" in Settings now applies to the total played on a
+  game's page too, not just the library and the last session.
 - **Rarity for console games in the trophy summary.** Games from the Xbox 360 profile, Xenia,
   RPCS3, ShadPS4 and other console sources only got their unlock rates once their page was opened,
   so the profile and Library stats counted most of their achievements as common. Their rates are
