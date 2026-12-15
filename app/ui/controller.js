@@ -115,7 +115,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       'textarea:not([disabled])',
       '[role="button"]',
       '#game-list .game-box',
-      '#sort-box .sort',
       '#sort-box .installed-filter',
       '#home .btn',
       '#achievement .achievement-list > ul > li:not(.ach-group-head)',

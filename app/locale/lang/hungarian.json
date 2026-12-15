@@ -16,6 +16,9 @@
   "refreshLibrary": "Könyvtár frissítése (F5)",
   "sort": {
     "oneList": "Egy lista",
+    "menu": "Rendezés",
+    "none": "Nincs rendezés",
+    "reverse": "Sorrend megfordítása",
     "tooltip": {
       "alpha": "Név: A → Z",
       "percent": "Haladás",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Minden játék számolása",
           "description": "A neved alatti játékszám a teljesítmények nélküli játékokat is beleszámolja, például a régebbi Steam-játékokat. A teljesített játékok és az átlag továbbra is csak a teljesítményekkel rendelkező játékokat számolja."
+        },
+        "collectionPath": {
+          "name": "Gyűjtemény útvonalának mutatása",
+          "description": "Megmutatja a(z) „Minden játék > gyűjtemény” útvonalat a könyvtár fölött, amíg egy gyűjtemény nyitva van."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Fiók csatlakoztatása",
     "collections": "Gyűjtemények",
     "collection-all": "Minden játék",
+    "collection-drag": "Húzd az átrendezéshez",
     "collection-hidden": "Rejtett",
     "game-hide": "Elrejtés a nézetből",
     "game-unhide": "Megjelenítés újra",

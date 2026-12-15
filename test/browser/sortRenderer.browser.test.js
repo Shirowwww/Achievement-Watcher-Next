@@ -15,13 +15,13 @@ function buildHarness() {
   const sortScript = fs.readFileSync(path.join(appDir, 'ui', 'sort.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   const jquery = fs.readFileSync(path.join(appDir, 'ui', 'lib', 'jquery-3.7.1.min.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   // sort.js orders and filters rows with the overlay's helpers, a page global outside the app.
-  const helpers = ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js']
+  const helpers = ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/librarySortState.js']
     .map((file) => `<script>${fs.readFileSync(path.join(appDir, file), 'utf8').replace(/<\/script/gi, '<\\/script')}</script>`)
     .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     #games.installed-only li:has(.game-box[data-installed='0']) { display: none; }
   </style></head><body>
-    <div id="sort-box"><button class="sort alpha"></button><button class="sort percentage"></button><button class="sort time"></button><button class="sort played"></button><button class="installed-filter"></button></div>
+    <div id="sort-box"><button class="installed-filter"></button><button type="button" id="sort-menu-button" aria-haspopup="menu" aria-expanded="false"><i class="sort-menu-icon"></i><i class="sort-menu-dir"></i></button></div>
     <div id="game-list"><ul id="games"></ul><div class="isEmpty"></div></div>
     <div id="achievement-filters"><button type="button" class="filter-pill active" data-filter="all" aria-pressed="true"></button><button type="button" class="filter-pill" data-filter="unlocked" aria-pressed="false"></button><button type="button" class="filter-pill" data-filter="locked" aria-pressed="false"></button><button type="button" class="filter-pill" data-filter="progress" aria-pressed="false"></button></div>
     <div id="unlock" class="achievement-list"><div class="header"><span class="title"><i class="fas fa-unlock"></i> <span></span></span><span class="sort-ach"><button type="button" class="one-list-toggle" aria-pressed="false"></button><div class="percentage sort" role="button"></div><div class="time sort" role="button"></div></span></div><ul><li><div class="achievement" data-index="0"><div class="stats"><span class="time" data-time="1"></span></div></div></li></ul></div>
@@ -176,6 +176,86 @@ test('game sort reads the sort title when a game has one', { concurrency: 1, tim
 
       assert.deepEqual(result.alphaAscending, ['valheim', 'witcher', 'zelda']);
       assert.deepEqual(result.percentTie, ['valheim', 'witcher', 'zelda']);
+    } finally {
+      fs.rmSync(harnessDir, { recursive: true, force: true });
+    }
+  });
+});
+
+// The library's four sort buttons became one menu button: a row picks, the checked row or its
+// button flips, "No sort" clears, and the keyboard drives it like a menu.
+test('the library sort menu picks, flips and clears from the keyboard and the pointer', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-sort-menu-harness-'));
+    const harness = path.join(harnessDir, 'sort-menu.html');
+    fs.writeFileSync(harness, buildHarness());
+
+    try {
+      const page = await context.newPage();
+      await page.goto(pathToFileURL(harness).href);
+      await page.evaluate(() => {
+        localStorage.clear();
+        window.runSortFixture({ alpha: true, direction: 'asc' });
+        window.sortOptions();
+      });
+      const snapshot = () =>
+        page.evaluate(() => {
+          const button = document.querySelector('#sort-menu-button');
+          const panel = document.querySelector('.sort-menu:not(.is-closing)');
+          return {
+            expanded: button.getAttribute('aria-expanded'),
+            open: !!panel,
+            role: panel ? panel.getAttribute('role') : null,
+            focus: document.activeElement === button ? 'button' : document.activeElement.getAttribute('data-mode'),
+            checked: panel ? [...panel.querySelectorAll('[role="menuitemradio"][aria-checked="true"]')].map((row) => row.dataset.mode) : [],
+            stored: [localStorage.sortBy, localStorage.sortDirection || null],
+            name: button.getAttribute('aria-label'),
+            reversed: button.classList.contains('direction-reversed'),
+          };
+        });
+      // The library fades out, is sorted, then fades back in: wait for the end, not for a fixed time.
+      const settle = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await page.waitForFunction(() => !$('#games').is(':animated') && !document.querySelector('.sort-menu.is-closing'), { timeout: 20000 });
+      };
+
+      await page.focus('#sort-menu-button');
+      await page.keyboard.press('Enter');
+      const opened = await snapshot();
+      await page.keyboard.press('ArrowDown');
+      const moved = await snapshot();
+      await page.keyboard.press('Enter');
+      await settle();
+      const picked = await snapshot();
+      const order = await page.evaluate(() => $('#games > li').map(function () { return this.dataset.id; }).get());
+
+      await page.keyboard.press('ArrowDown');
+      await page.click('.sort-menu-reverse');
+      await settle();
+      const flipped = await snapshot();
+      await page.keyboard.press('Escape');
+      const escaped = await snapshot();
+
+      await page.click('#sort-menu-button');
+      await page.click('.sort-menu-row[data-mode="none"]');
+      await settle();
+      const cleared = await snapshot();
+
+      assert.deepEqual(
+        { ...opened, name: undefined },
+        { expanded: 'true', open: true, role: 'menu', focus: 'alpha', checked: ['alpha'], stored: ['alpha', null], name: undefined, reversed: false },
+        'Enter opens the menu on the checked row'
+      );
+      assert.equal(moved.focus, 'percent', 'the arrows move between rows');
+      assert.deepEqual(picked.stored, ['percent', 'desc'], 'a new criterion starts in its own direction');
+      assert.deepEqual([picked.open, picked.expanded, picked.focus], [false, 'false', 'button'], 'a pick closes and gives focus back');
+      assert.match(picked.name, /Progression : élevée → faible/);
+      assert.deepEqual(order, ['b', 'c', 'a', 'd'], 'the library is sorted by it');
+      assert.deepEqual(flipped.stored, ['percent', 'asc'], 'the reverse button flips the checked criterion');
+      assert.deepEqual([flipped.open, flipped.checked, flipped.reversed], [true, ['percent'], true], 'and leaves the menu open');
+      assert.deepEqual([escaped.open, escaped.expanded, escaped.focus], [false, 'false', 'button'], 'Escape closes and returns focus');
+      assert.deepEqual(cleared.stored, ['none', null], '"No sort" clears the sort');
+      assert.match(cleared.name, /Sans tri/);
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });
     }

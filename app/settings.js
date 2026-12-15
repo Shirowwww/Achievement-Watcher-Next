@@ -352,6 +352,7 @@ function normalize(parsed) {
   if (typeof options.achievement.profileCompact !== 'boolean') options.achievement.profileCompact = false;
   if (typeof options.achievement.profileCountAllGames !== 'boolean') options.achievement.profileCountAllGames = false;
   if (typeof options.achievement.showUnlockRate !== 'boolean') options.achievement.showUnlockRate = true;
+  if (typeof options.achievement.showCollectionPath !== 'boolean') options.achievement.showCollectionPath = true;
 
   if (typeof options.achievement.mergeDuplicate !== 'boolean') {
     options.achievement.mergeDuplicate = true;
@@ -815,6 +816,7 @@ function defaults() {
       profileCompact: false, // issue #123: the profile band folded into one row
       profileCountAllGames: false, // issue #292: the header's game count includes games without achievements
       showUnlockRate: true, // issue #294: the "when you unlocked it" line on a game's page
+      showCollectionPath: true, // "All games > collection" above the library while a collection is open
       libraryShowSource: true,
       libraryShowHealth: true,
       libraryPlaytimeUnits: 'auto', // 'hours' keeps a long playtime in hours, never days

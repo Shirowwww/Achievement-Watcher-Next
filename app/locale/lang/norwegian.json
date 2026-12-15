@@ -16,6 +16,9 @@
   "refreshLibrary": "Oppdater biblioteket (F5)",
   "sort": {
     "oneList": "Én liste",
+    "menu": "Sorter",
+    "none": "Ingen sortering",
+    "reverse": "Snu rekkefølgen",
     "tooltip": {
       "alpha": "Navn: A → Å",
       "percent": "Fremgang",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Tell alle spill",
           "description": "Antall spill under navnet ditt tar også med spill uten prestasjoner, som eldre Steam-spill. Fullførte spill og gjennomsnittet teller fortsatt bare spill med prestasjoner."
+        },
+        "collectionPath": {
+          "name": "Vis samlingens sti",
+          "description": "Viser \"Alle spill > samling\" over biblioteket mens en samling er åpen."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Koble til kontoen",
     "collections": "Samlinger",
     "collection-all": "Alle spill",
+    "collection-drag": "Dra for å endre rekkefølge",
     "collection-hidden": "Skjulte",
     "game-hide": "Skjul fra visning",
     "game-unhide": "Vis igjen",

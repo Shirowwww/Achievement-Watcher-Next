@@ -16,6 +16,9 @@
   "refreshLibrary": "刷新游戏库 (F5)",
   "sort": {
     "oneList": "合并列表",
+    "menu": "排序",
+    "none": "不排序",
+    "reverse": "反转顺序",
     "tooltip": {
       "alpha": "名称: A → Z",
       "percent": "进度",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "统计所有游戏",
           "description": "你名字下方的游戏数量也会计入没有成就的游戏，例如较老的 Steam 游戏。已完成的游戏和平均值仍只统计有成就的游戏。"
+        },
+        "collectionPath": {
+          "name": "显示收藏集路径",
+          "description": "打开收藏集时，在游戏库上方显示“所有游戏 > 收藏集”。"
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "连接账号",
     "collections": "收藏集",
     "collection-all": "所有游戏",
+    "collection-drag": "拖动以重新排序",
     "collection-hidden": "已隐藏",
     "game-hide": "从显示中隐藏",
     "game-unhide": "重新显示",

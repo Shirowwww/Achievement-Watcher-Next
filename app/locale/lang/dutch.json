@@ -16,6 +16,9 @@
   "refreshLibrary": "Bibliotheek vernieuwen (F5)",
   "sort": {
     "oneList": "Eén lijst",
+    "menu": "Sorteren",
+    "none": "Niet sorteren",
+    "reverse": "Volgorde omkeren",
     "tooltip": {
       "alpha": "Naam: A → Z",
       "percent": "Voortgang",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Alle games tellen",
           "description": "Het aantal games onder je naam telt ook games zonder prestaties mee, zoals oudere Steam-games. Voltooide games en het gemiddelde tellen nog steeds alleen games met prestaties."
+        },
+        "collectionPath": {
+          "name": "Collectiepad tonen",
+          "description": "Toont \"Alle games > collectie\" boven de bibliotheek zolang een collectie open is."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Account koppelen",
     "collections": "Collecties",
     "collection-all": "Alle games",
+    "collection-drag": "Sleep om te herschikken",
     "collection-hidden": "Verborgen",
     "game-hide": "Uit de weergave verbergen",
     "game-unhide": "Weer tonen",

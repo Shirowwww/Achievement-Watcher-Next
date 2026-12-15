@@ -16,6 +16,9 @@
   "refreshLibrary": "ライブラリを更新 (F5)",
   "sort": {
     "oneList": "1つのリスト",
+    "menu": "並べ替え",
+    "none": "並べ替えなし",
+    "reverse": "順序を反転",
     "tooltip": {
       "alpha": "名前: A → Z",
       "percent": "進捗",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "すべてのゲームを数える",
           "description": "名前の下のゲーム数に、古い Steam ゲームなど実績のないゲームも含めます。コンプリートしたゲームと平均は、引き続き実績のあるゲームだけを数えます。"
+        },
+        "collectionPath": {
+          "name": "コレクションのパスを表示",
+          "description": "コレクションを開いている間、ライブラリの上に「すべてのゲーム > コレクション」を表示します。"
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "アカウントを接続",
     "collections": "コレクション",
     "collection-all": "すべてのゲーム",
+    "collection-drag": "ドラッグして並べ替え",
     "collection-hidden": "非表示",
     "game-hide": "表示から隠す",
     "game-unhide": "再表示する",

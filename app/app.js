@@ -414,11 +414,12 @@ function renderProfileStats(stats, { animate = false } = {}) {
   // second number becomes the plain game count.
   const trophies = trophiesEnabled();
   const values = [String(stats.totalUnlocked), trophies ? String(stats.total) : `${stats.completed}/${stats.total}`, String(stats.average)];
-  $('#profile-completion-average').attr('title', completionScopeText(stats.started));
+  $('#profile-completion-average').attr('data-scope', completionScopeText(stats.started));
   const nodes = profileStatsElements();
   const gamesLabel = nodes.stats.find('li:nth-child(2) span:eq(1)')[0];
   const gamesText = localeText(trophies ? 'profileChips.games' : 'profileChips.perfectGames');
   if (gamesLabel && gamesText && gamesLabel.textContent !== gamesText) gamesLabel.textContent = gamesText;
+  nameCompactChips();
   let changed = false;
   nodes.data.each(function (index) {
     // Compared with where the number is going, not with the one shown mid-roll.
@@ -2046,6 +2047,9 @@ function applyProfileCompact(compact) {
     profileRefoldTimer = setTimeout(() => band.removeClass('is-refolding'), PROFILE_REFOLD_MS);
   }
   refreshProfileBandLabels();
+  nameCompactChips();
+  // The title bar's shadow root cannot see #home: it shows the Watchdog as a dot alone in compact.
+  document.querySelector('title-bar')?.toggleAttribute('compact', compact);
   $('#profile-compact-toggle')
     .attr('aria-pressed', String(compact))
     .find('i')
@@ -2067,7 +2071,22 @@ function refreshProfileBandLabels() {
   $('#profile-compact-toggle').attr({ title: foldLabel, 'aria-label': foldLabel });
 }
 
+// Compact pills show icon and number; their word stays readable to a screen reader (app.css) and moves
+// into the tooltip. The third pill keeps its explanation of the average under the word.
+function nameCompactChips() {
+  const compact = $('#home').hasClass('profile-compact');
+  $('#user-info .stats li').each(function (index) {
+    const word = $(this).children('span:not(.data)').text().trim();
+    if (index === 2) {
+      const scope = this.dataset.scope || '';
+      this.setAttribute('title', compact && word ? `${word}\n${scope}` : scope);
+    } else if (compact && word) this.setAttribute('title', word);
+    else this.removeAttribute('title');
+  });
+}
+
 document.addEventListener('locale-labels-changed', refreshProfileBandLabels);
+document.addEventListener('locale-labels-changed', nameCompactChips);
 
 /*
   Switch the library view on the tiles that are already there. Portrait and landscape use different
@@ -5266,6 +5285,12 @@ function renderWatchdogStatus(state) {
   watchdogStatus.classList.add(view.dot);
   watchdogStatus.classList.toggle('status-pulse', view.pulse);
   setWatchdogStatus(shadow.querySelector('.status-text'), view.label, view.detail);
+  // The compact title bar shows the dot alone; these name it and fill its tooltip (titleBar.js).
+  const chip = shadow.querySelector('.status-chip');
+  if (chip) {
+    Object.assign(chip.dataset, { label: view.label, detail: view.detail });
+    chip.setAttribute('aria-label', `${view.label}. ${view.detail}`);
+  }
   setStartWatchdogButton(shadow.querySelector('#start-watchdog'), view.button);
   shownWatchdogStatus = { state, dot: watchdogStatus };
 }
@@ -11143,7 +11168,10 @@ var app = {
       userThemes.applyCss('');
       // The main process keeps the window hidden until this is sent, so the first thing on screen is
       // already the chosen theme. A built-in theme is painted by the attribute above: nothing to wait for.
-      const themeReady = () => ipcRenderer.send('theme-applied');
+      const themeReady = () => {
+        reportThemeBackground();
+        ipcRenderer.send('theme-applied');
+      };
       if (!userThemes.usesInjectedCss(savedTheme)) themeReady();
       ipcRenderer
         .invoke('get-theme-payload')

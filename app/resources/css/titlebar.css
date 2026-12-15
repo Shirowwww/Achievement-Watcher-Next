@@ -205,6 +205,65 @@ ul#window-controls {
   }
 }
 
+/* Its box is the dot's own until the compact profile gives it a hit area and a tooltip. */
+.status-chip {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Compact profile: the dot alone, drawn like a tile's health dot; its words go to the tooltip. */
+:host([compact]) #watchdog-status .status-text {
+  display: none;
+}
+
+:host([compact]) .sf-indicator {
+  padding-left: 4px;
+}
+
+:host([compact]) .status-chip {
+  place-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  cursor: help;
+  -webkit-app-region: no-drag;
+  transition: background-color 0.12s ease;
+}
+
+:host([compact]) .status-chip:hover,
+:host([compact]) .status-chip:focus-visible {
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+:host([compact]) .status-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+:host([compact]) .status-dot {
+  width: 8px;
+  height: 8px;
+  border: 2px solid color-mix(in srgb, var(--surface-sunken) 78%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+  transition: transform 0.12s ease;
+}
+
+:host([compact]) .status-chip:hover .status-dot {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host([compact]) .status-chip,
+  :host([compact]) .status-dot {
+    transition: none;
+  }
+
+  :host([compact]) .status-chip:hover .status-dot {
+    transform: none;
+  }
+}
+
 /* Update chip. Shares the Watchdog row rather than floating over it: the title bar is 30px tall and
    an absolutely positioned badge here would sit on top of the window controls at narrow widths. It
    is present in the markup from the first paint but hidden until the updater has something to say,

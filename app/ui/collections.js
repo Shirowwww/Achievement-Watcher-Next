@@ -162,8 +162,9 @@
     const crumb = document.getElementById('collection-crumb');
     if (!crumb) return;
     const active = activeView();
-    crumb.hidden = !active;
-    if (!active) return;
+    // Settings > Appearance can leave the path out; the toolbar button still names the collection.
+    crumb.hidden = !active || window.app?.config?.achievement?.showCollectionPath === false;
+    if (crumb.hidden) return;
     crumb.setAttribute('aria-label', t('collections', 'Collections', 'Collections'));
     crumb.style.setProperty('--collection-color', active.color || '');
     crumb.querySelector('#collection-crumb-all span').textContent = t('collection-all', 'All games', 'Tous les jeux');
@@ -296,10 +297,18 @@
     return marker.append($('<i class="fas"></i>').addClass('fa-' + (collection.icon || DEFAULT_BUTTON_ICON)));
   }
 
-  function menuRow({ label, count, marker, selected, onPick, onEdit }) {
+  function menuRow({ label, count, marker, selected, onPick, onEdit, reorderId }) {
     const row = $('<div class="select-menu-option collection-menu-row" role="menuitemradio" tabindex="-1"></div>')
       .attr('aria-checked', String(!!selected))
       .toggleClass('is-selected', !!selected);
+    if (reorderId) {
+      row.attr({ 'data-collection-id': reorderId, 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown' });
+      // Pointer only: the keyboard moves a focused row with Alt and the arrows.
+      const grip = $('<span class="collection-menu-grip" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>');
+      grip.attr('title', t('collection-drag', 'Drag to reorder', 'Glisser pour réordonner'));
+      grip.on('pointerdown', (event) => startRowDrag(event, row[0])).on('click', (event) => event.stopPropagation());
+      row.append(grip);
+    }
     row.append(marker, $('<span class="select-menu-label"></span>').text(label).attr('title', label));
     if (count != null) row.append($('<span class="collection-menu-count"></span>').text(count));
     if (onEdit) {
@@ -317,6 +326,67 @@
       onPick();
     });
     return row;
+  }
+
+  function reorderRows() {
+    return filterMenu ? filterMenu.panel.find('.collection-menu-row[data-collection-id]').toArray() : [];
+  }
+
+  // Saved first, then the row moves among its neighbours: the menu is not rebuilt under the pointer.
+  function moveRow(row, toIndex) {
+    const rows = reorderRows();
+    if (toIndex < 0 || toIndex >= rows.length || rows.indexOf(row) === toIndex) return false;
+    try {
+      state = store.move(row.getAttribute('data-collection-id'), toIndex);
+    } catch (err) {
+      report(err);
+      return false;
+    }
+    const others = rows.filter((other) => other !== row);
+    if (toIndex >= others.length) others[others.length - 1].after(row);
+    else others[toIndex].before(row);
+    return true;
+  }
+
+  /*
+    The grabbed row follows the pointer with no easing while the rows it passes slide one row over
+    (150 ms in app.css), opening the place it lands in. Moves go by whole rows: they share a height.
+  */
+  function startRowDrag(event, row) {
+    if (event.button !== 0 || !filterMenu) return;
+    event.preventDefault();
+    const grip = event.currentTarget;
+    const rows = reorderRows();
+    const from = rows.indexOf(row);
+    const pitch = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : row.offsetHeight;
+    const startY = event.clientY;
+    const panel = filterMenu.panel.addClass('is-reordering');
+    let target = from;
+    grip.setPointerCapture(event.pointerId);
+    row.classList.add('is-lifted');
+    const onMove = (move) => {
+      const offset = Math.max(-from * pitch, Math.min((rows.length - 1 - from) * pitch, move.clientY - startY));
+      target = from + Math.round(offset / pitch);
+      row.style.transform = `translate(4px, ${offset}px)`;
+      rows.forEach((other, index) => {
+        if (other === row) return;
+        const shift = index > from && index <= target ? -pitch : index < from && index >= target ? pitch : 0;
+        other.style.transform = shift ? `translateY(${shift}px)` : '';
+      });
+    };
+    const onEnd = (end) => {
+      grip.removeEventListener('pointermove', onMove);
+      grip.removeEventListener('pointerup', onEnd);
+      grip.removeEventListener('pointercancel', onEnd);
+      rows.forEach((other) => (other.style.transform = ''));
+      row.classList.remove('is-lifted');
+      panel.removeClass('is-reordering');
+      // A cancelled gesture puts the row back where it was.
+      if (end.type === 'pointerup') moveRow(row, target);
+    };
+    grip.addEventListener('pointermove', onMove);
+    grip.addEventListener('pointerup', onEnd);
+    grip.addEventListener('pointercancel', onEnd);
   }
 
   function moveMenuFocus(step) {
@@ -353,7 +423,7 @@
     reload();
     const current = activeId();
     const button = $('#sort-box .collection-filter').attr('aria-expanded', 'true');
-    const panel = $('<div class="select-menu collection-menu" role="menu"></div>').attr('aria-label', t('collections', 'Collections', 'Collections'));
+    const panel = $('<div class="select-menu collection-menu" role="menu"></div>').addClass('toolbar-menu').attr('aria-label', t('collections', 'Collections', 'Collections'));
     const allMarker = $('<span class="collection-menu-marker is-all" aria-hidden="true"><i class="fas fa-layer-group"></i></span>');
     panel.append(menuRow({ label: t('collection-all', 'All games', 'Tous les jeux'), marker: allMarker, selected: !current, onPick: () => setActive('') }));
     const installedOnly = installedOnlyEnabled();
@@ -366,6 +436,7 @@
           selected: collection.id === current,
           onPick: () => setActive(collection.id),
           onEdit: () => openEditor(collection.id),
+          reorderId: collection.id,
         })
       );
     }
@@ -413,10 +484,14 @@
       if (!$(e.target).closest('.collection-menu, #sort-box .collection-filter').length) closeFilterMenu();
     });
     $(document).on('keydown.collectionMenu', (e) => {
+      const focused = document.activeElement;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         closeFilterMenu({ focus: true });
+      } else if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && focused && focused.hasAttribute('data-collection-id')) {
+        e.preventDefault();
+        if (moveRow(focused, reorderRows().indexOf(focused) + (e.key === 'ArrowDown' ? 1 : -1))) focused.focus();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         moveMenuFocus(e.key === 'ArrowDown' ? 1 : -1);
@@ -864,7 +939,7 @@
     if (collection) openForm(collection);
   }
 
-  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId };
+  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb };
 
   $(function () {
     reload();
@@ -872,6 +947,8 @@
     button.on('click', openFilterMenu).on('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
+      // The menu's document listener, added during this event, would take this Enter as a pick.
+      event.stopPropagation();
       openFilterMenu(event);
     });
     $('#collection-crumb-all').on('click', () => setActive(''));

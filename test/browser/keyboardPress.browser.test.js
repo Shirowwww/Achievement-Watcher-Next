@@ -12,10 +12,6 @@ const { openStaticApp, appDir } = require('../helpers/staticApp');
 
 const CONTROLS = [
   '#sort-box .installed-filter',
-  '#sort-box .sort.alpha',
-  '#sort-box .sort.percentage',
-  '#sort-box .sort.time',
-  '#sort-box .sort.played',
   '#empty-open-folders',
   '#btn-previous',
   '#btn-scrollup',
@@ -43,7 +39,7 @@ test('div-based controls take Enter and Space like buttons', async (t) => {
 
     // Until the library has loaded, the toolbar is invisible and must not be a Tab stop either.
     const whileLoading = await page.evaluate(() => {
-      const sort = document.querySelector('#sort-box .sort.alpha');
+      const sort = document.querySelector('#sort-menu-button');
       sort.focus();
       return { focused: document.activeElement === sort, inert: ['#sort-box', '#search-bar', '#user-info'].map((s) => document.querySelector(s).inert) };
     });

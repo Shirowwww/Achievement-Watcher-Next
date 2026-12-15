@@ -12,6 +12,12 @@ const settingsToolCaches = require(path.join(appPath, 'util/toolCaches.js'));
 const achievementLanguages = require(path.join(appPath, 'util/achievementLanguages.js'));
 const userThemes = require(path.join(appPath, 'util/userThemes.js'));
 const themeLayers = require(path.join(appPath, 'util/themeLayers.js'));
+const windowBackground = require(path.join(appPath, 'util/windowBackground.js'));
+
+// Tells the main process the colour the page now paints, so the window's own background follows it.
+function reportThemeBackground() {
+  ipcRenderer.send('theme-background', windowBackground.measure(document));
+}
 const themeMock = require(path.join(appPath, 'util/themeMock.js'));
 const themeFonts = require(path.join(appPath, 'util/themeFonts.js'));
 const { steamUserOptions } = require(path.join(appPath, 'util/steamUserOptions.js'));
@@ -338,7 +344,8 @@ function applyThemeValue(value) {
       const css = [payload && payload.appCss ? payload.appCss : '', payload && payload.userCss ? payload.userCss : ''].join('\n');
       userThemes.applyCss(css);
     })
-    .catch(() => userThemes.applyCss(''));
+    .catch(() => userThemes.applyCss(''))
+    .finally(() => reportThemeBackground());
 }
 
 // A theme picked by hand crossfades instead of snapping. The fade waits for the injected CSS, so a
@@ -1522,6 +1529,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             .invoke('save-custom-theme', { theme: customThemeSnapshot })
             .then((payload) => {
               if (payload && payload.appCss) userThemes.applyCss(payload.appCss);
+              reportThemeBackground();
               ipcRenderer.send('theme-changed', 'custom');
             })
             .catch((err) => debug.log(`custom theme restore failed: ${err}`));
@@ -1590,6 +1598,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.achievement.profileCompact = $('#option_profileCompact').val() === 'true';
       if (typeof window.applyProfileCompact === 'function') window.applyProfileCompact(app.config.achievement.profileCompact);
       app.config.achievement.profileCountAllGames = $('#option_profileCountAllGames').val() === 'true';
+      app.config.achievement.showCollectionPath = $('#option_showCollectionPath').val() !== 'false';
+      window.awCollections?.paintCrumb();
       // Translated titles are painted, not scanned: switching them on or off needs no rescan.
       if (typeof window.refreshGameTitles === 'function') window.refreshGameTitles();
       // Shows or hides the trophy row right away (Settings > General).
@@ -3742,6 +3752,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           const channel = editingValue === 'custom' ? 'save-custom-theme' : 'preview-theme-model';
           const payload = await ipcRenderer.invoke(channel, editingValue === 'custom' ? { theme: draft } : draft);
           if (payload && payload.appCss) userThemes.applyCss(payload.appCss);
+          if (editingValue === 'custom') reportThemeBackground();
           if (payload && payload.customTheme && customThemeDraft) {
             // Keep the generated blur paths without re-rendering (avoids losing focus mid-drag).
             for (const id of CUSTOM_IMAGE_LAYERS) {
@@ -4492,7 +4503,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const settings = document.getElementById('settings');
       if (!settings || settings.dataset.hoverAfterScroll) return;
       settings.dataset.hoverAfterScroll = '1';
-      settings.addEventListener('mousemove', (event) => (pointer = { x: event.clientX, y: event.clientY }), { passive: true });
+      // A held button means a drag (a scrollbar thumb, a selection): a buttonless move sent then would
+      // end it or snap the thumb back to where the drag began, so no refresh until the next free move.
+      settings.addEventListener('mousemove', (event) => (pointer = event.buttons ? null : { x: event.clientX, y: event.clientY }), { passive: true });
+      settings.addEventListener('mousedown', () => (pointer = null), { passive: true });
+      settings.addEventListener('mouseup', (event) => (pointer = { x: event.clientX, y: event.clientY }), { passive: true });
       settings.addEventListener('mouseleave', () => (pointer = null), { passive: true });
       settings.addEventListener(
         'scroll',

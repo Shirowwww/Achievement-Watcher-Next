@@ -16,6 +16,9 @@
   "refreshLibrary": "Uppdatera biblioteket (F5)",
   "sort": {
     "oneList": "En lista",
+    "menu": "Sortera",
+    "none": "Ingen sortering",
+    "reverse": "Vänd ordningen",
     "tooltip": {
       "alpha": "Namn: A → Ö",
       "percent": "Framsteg",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Räkna alla spel",
           "description": "Antalet spel under ditt namn räknar även spel utan prestationer, som äldre Steam-spel. Klarade spel och genomsnittet räknar fortfarande bara spel med prestationer."
+        },
+        "collectionPath": {
+          "name": "Visa samlingens sökväg",
+          "description": "Visar \"Alla spel > samling\" ovanför biblioteket medan en samling är öppen."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Anslut kontot",
     "collections": "Samlingar",
     "collection-all": "Alla spel",
+    "collection-drag": "Dra för att ändra ordning",
     "collection-hidden": "Dolda",
     "game-hide": "Dölj från vyn",
     "game-unhide": "Visa igen",

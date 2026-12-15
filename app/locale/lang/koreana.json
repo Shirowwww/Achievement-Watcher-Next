@@ -16,6 +16,9 @@
   "refreshLibrary": "라이브러리 새로 고침 (F5)",
   "sort": {
     "oneList": "하나의 목록",
+    "menu": "정렬",
+    "none": "정렬 안 함",
+    "reverse": "순서 뒤집기",
     "tooltip": {
       "alpha": "이름: A → Z",
       "percent": "진행도",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "모든 게임 세기",
           "description": "이름 아래의 게임 수에 오래된 Steam 게임처럼 도전 과제가 없는 게임도 포함합니다. 완료한 게임과 평균은 계속 도전 과제가 있는 게임만 셉니다."
+        },
+        "collectionPath": {
+          "name": "컬렉션 경로 표시",
+          "description": "컬렉션이 열려 있는 동안 라이브러리 위에 \"모든 게임 > 컬렉션\"을 표시합니다."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "계정 연결",
     "collections": "컬렉션",
     "collection-all": "모든 게임",
+    "collection-drag": "끌어서 순서 바꾸기",
     "collection-hidden": "숨김",
     "game-hide": "화면에서 숨기기",
     "game-unhide": "다시 표시",

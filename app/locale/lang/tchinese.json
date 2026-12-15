@@ -16,6 +16,9 @@
   "refreshLibrary": "重新整理收藏庫 (F5)",
   "sort": {
     "oneList": "合併清單",
+    "menu": "排序",
+    "none": "不排序",
+    "reverse": "反轉順序",
     "tooltip": {
       "alpha": "名稱：A → Z",
       "percent": "進度",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "計算所有遊戲",
           "description": "你名稱下方的遊戲數量也會計入沒有成就的遊戲，例如較舊的 Steam 遊戲。已完成的遊戲與平均值仍只計算有成就的遊戲。"
+        },
+        "collectionPath": {
+          "name": "顯示收藏集路徑",
+          "description": "開啟收藏集時，在遊戲庫上方顯示「所有遊戲 > 收藏集」。"
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "連結帳號",
     "collections": "收藏集",
     "collection-all": "所有遊戲",
+    "collection-drag": "拖曳以重新排序",
     "collection-hidden": "已隱藏",
     "game-hide": "從顯示中隱藏",
     "game-unhide": "重新顯示",

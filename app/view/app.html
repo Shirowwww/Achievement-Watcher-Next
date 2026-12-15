@@ -88,12 +88,10 @@
           <div id="sort-box" inert>
             <div class="collection-filter" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
             <div class="installed-filter" role="button" tabindex="0"><i class="fas fa-hdd"></i></div>
-            <div class="sort-group">
-              <div class="alpha sort" role="button" tabindex="0" title="Nom : A → Z"><i class="fas fa-font"></i><i class="fas fa-arrow-up sort-direction"></i></div>
-              <div class="percentage sort" role="button" tabindex="0" title="Progression"><i class="fas fa-percent"></i><i class="fas fa-arrow-up sort-direction"></i></div>
-              <div class="time sort" role="button" tabindex="0" title="Date du succès"><i class="far fa-clock"></i><i class="fas fa-arrow-up sort-direction"></i></div>
-              <div class="played sort" role="button" tabindex="0" title="Dernière partie"><i class="fas fa-gamepad"></i><i class="fas fa-arrow-up sort-direction"></i></div>
-            </div>
+            <!-- The four criteria live in its menu (ui/sort.js), which also names it. -->
+            <button type="button" id="sort-menu-button" class="sort-menu-button" aria-haspopup="menu" aria-expanded="false">
+              <i class="sort-menu-icon fas fa-font" aria-hidden="true"></i><i class="fas fa-arrow-up sort-menu-dir" aria-hidden="true"></i><i class="fas fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+            </button>
           </div>
         </div>
 
@@ -5080,6 +5078,18 @@
                       <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
                     </div>
                     <div class="help" id="profile-count-all-help">The game count under your name also includes games without achievements, like older Steam games. Completed games and the average still count only games with achievements.</div>
+                  </li>
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-layer-group"></i> <span id="collection-path-label">Show the collection path</span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" id="option_showCollectionPath">
+                        <option value="true" selected>Enabled</option>
+                        <option value="false">Disabled</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help" id="collection-path-help">Shows "All games &gt; collection" above the library while a collection is open.</div>
                   </li>
                 </ul>
               </div>

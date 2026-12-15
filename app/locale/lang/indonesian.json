@@ -16,6 +16,9 @@
   "refreshLibrary": "Segarkan perpustakaan (F5)",
   "sort": {
     "oneList": "Satu daftar",
+    "menu": "Urutkan",
+    "none": "Tanpa urutan",
+    "reverse": "Balik urutan",
     "tooltip": {
       "alpha": "Nama: A → Z",
       "percent": "Progres",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Hitung semua game",
           "description": "Jumlah game di bawah namamu juga menghitung game tanpa pencapaian, seperti game Steam lama. Game yang tamat dan rata-rata tetap hanya menghitung game dengan pencapaian."
+        },
+        "collectionPath": {
+          "name": "Tampilkan jalur koleksi",
+          "description": "Menampilkan \"Semua game > koleksi\" di atas pustaka selama sebuah koleksi terbuka."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Hubungkan akun",
     "collections": "Koleksi",
     "collection-all": "Semua game",
+    "collection-drag": "Seret untuk mengurutkan ulang",
     "collection-hidden": "Tersembunyi",
     "game-hide": "Sembunyikan dari tampilan",
     "game-unhide": "Tampilkan lagi",

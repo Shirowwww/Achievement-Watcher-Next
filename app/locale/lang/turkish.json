@@ -16,6 +16,9 @@
   "refreshLibrary": "Kütüphaneyi yenile (F5)",
   "sort": {
     "oneList": "Tek liste",
+    "menu": "Sırala",
+    "none": "Sıralama yok",
+    "reverse": "Sırayı tersine çevir",
     "tooltip": {
       "alpha": "Ad: A → Z",
       "percent": "İlerleme",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Tüm oyunları say",
           "description": "Adının altındaki oyun sayısı, eski Steam oyunları gibi başarımı olmayan oyunları da sayar. Tamamlanan oyunlar ve ortalama yine yalnızca başarımı olan oyunları sayar."
+        },
+        "collectionPath": {
+          "name": "Koleksiyon yolunu göster",
+          "description": "Bir koleksiyon açıkken kitaplığın üstünde \"Tüm oyunlar > koleksiyon\" yolunu gösterir."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Hesabı bağla",
     "collections": "Koleksiyonlar",
     "collection-all": "Tüm oyunlar",
+    "collection-drag": "Yeniden sıralamak için sürükle",
     "collection-hidden": "Gizli",
     "game-hide": "Görünümden gizle",
     "game-unhide": "Yeniden göster",

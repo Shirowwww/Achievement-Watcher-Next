@@ -16,6 +16,9 @@
   "refreshLibrary": "Atualizar a biblioteca (F5)",
   "sort": {
     "oneList": "Lista única",
+    "menu": "Ordenar",
+    "none": "Sem ordenação",
+    "reverse": "Inverter a ordem",
     "tooltip": {
       "alpha": "Nome: A → Z",
       "percent": "Progresso",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Contar todos os jogos",
           "description": "O número de jogos sob o teu nome inclui também jogos sem proezas, como jogos antigos do Steam. Os jogos concluídos e a média continuam a contar apenas jogos com proezas."
+        },
+        "collectionPath": {
+          "name": "Mostrar o caminho da coleção",
+          "description": "Mostra \"Todos os jogos > coleção\" por cima da biblioteca enquanto uma coleção está aberta."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Ligar a conta",
     "collections": "Coleções",
     "collection-all": "Todos os jogos",
+    "collection-drag": "Arrasta para reordenar",
     "collection-hidden": "Ocultos",
     "game-hide": "Ocultar da visualização",
     "game-unhide": "Mostrar novamente",

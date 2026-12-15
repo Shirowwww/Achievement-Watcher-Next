@@ -16,6 +16,9 @@
   "refreshLibrary": "Obnoviť knižnicu (F5)",
   "sort": {
     "oneList": "Jeden zoznam",
+    "menu": "Zoradiť",
+    "none": "Bez zoradenia",
+    "reverse": "Obrátiť poradie",
     "tooltip": {
       "alpha": "Názov: A → Z",
       "percent": "Postup",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Počítať všetky hry",
           "description": "Počet hier pod tvojím menom zahŕňa aj hry bez úspechov, napríklad staršie hry zo Steamu. Dokončené hry a priemer naďalej počítajú len hry s úspechmi."
+        },
+        "collectionPath": {
+          "name": "Zobraziť cestu ku kolekcii",
+          "description": "Zobrazuje „Všetky hry > kolekcia“ nad knižnicou, keď je otvorená kolekcia."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Pripojiť účet",
     "collections": "Kolekcie",
     "collection-all": "Všetky hry",
+    "collection-drag": "Presunutím zmeníte poradie",
     "collection-hidden": "Skryté",
     "game-hide": "Skryť zo zobrazenia",
     "game-unhide": "Znova zobraziť",

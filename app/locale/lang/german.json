@@ -16,6 +16,9 @@
   "refreshLibrary": "Bibliothek aktualisieren (F5)",
   "sort": {
     "oneList": "Eine Liste",
+    "menu": "Sortieren",
+    "none": "Keine Sortierung",
+    "reverse": "Reihenfolge umkehren",
     "tooltip": {
       "alpha": "Name: A → Z",
       "percent": "Fortschritt",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Alle Spiele zählen",
           "description": "Die Spielezahl unter deinem Namen zählt auch Spiele ohne Erfolge mit, etwa ältere Steam-Spiele. Abgeschlossene Spiele und der Durchschnitt zählen weiterhin nur Spiele mit Erfolgen."
+        },
+        "collectionPath": {
+          "name": "Sammlungspfad anzeigen",
+          "description": "Zeigt „Alle Spiele > Sammlung“ über der Bibliothek, solange eine Sammlung geöffnet ist."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Konto verbinden",
     "collections": "Sammlungen",
     "collection-all": "Alle Spiele",
+    "collection-drag": "Zum Umsortieren ziehen",
     "collection-hidden": "Ausgeblendet",
     "game-hide": "Aus der Ansicht ausblenden",
     "game-unhide": "Wieder anzeigen",

@@ -48,6 +48,9 @@ const SORT_LABEL_FALLBACK = {
     rarity: { asc: 'Rareté : plus rare → plus commun', desc: 'Rareté : plus commun → plus rare' },
   },
   action: { reverse: 'cliquer pour inverser', clear: 'cliquer pour enlever le tri' },
+  menu: 'Trier',
+  none: 'Sans tri',
+  reverse: 'Inverser le sens',
 };
 
 function sortLabels() {
@@ -104,12 +107,46 @@ function paintSortButton(button, mode, direction, defaultDir = defaultSortDirect
     .attr('aria-pressed', 'true');
 }
 
+// Without require (the sort test page has none) the state comes from the script tag of the same file.
+const librarySort = (() => {
+  try {
+    return require('../util/librarySortState.js');
+  } catch {
+    return window.LibrarySortState;
+  }
+})();
+
+const SORT_ICONS = { alpha: 'fas fa-font', percent: 'fas fa-percent', time: 'far fa-clock', played: 'fas fa-gamepad', none: 'fas fa-sort' };
+
+function librarySortState() {
+  const mode = activeSortMode();
+  return librarySort.normalize({ mode, direction: mode === 'none' ? null : activeSortDirection(mode) });
+}
+
+function sortMenuText(key) {
+  return sortLabels()[key] || SORT_LABEL_FALLBACK[key];
+}
+
+// The checked row and the button say the direction; the other rows name their criterion only.
+function sortStateLabel(state) {
+  if (state.mode === 'none') return sortMenuText('none');
+  const labels = sortLabels().label || SORT_LABEL_FALLBACK.label;
+  return (labels[state.mode] || SORT_LABEL_FALLBACK.label[state.mode])[state.direction];
+}
+
+function paintLibrarySortButton(state = librarySortState()) {
+  const button = $('#sort-menu-button');
+  if (!button.length) return;
+  button.find('.sort-menu-icon').attr('class', 'sort-menu-icon ' + SORT_ICONS[state.mode]);
+  button.toggleClass('is-unsorted', state.mode === 'none').toggleClass('direction-reversed', librarySort.isReversed(state));
+  const name = sortMenuText('menu') + ': ' + sortStateLabel(state);
+  button.attr({ title: name, 'aria-label': name });
+}
+
 function sortOptions() {
-  let mode = activeSortMode();
-  let direction = activeSortDirection(mode);
-  $('#sort-box .sort').removeClass('active direction-default direction-reversed').attr('aria-pressed', 'false');
-  if (mode !== 'none') paintSortButton($('#sort-box .sort.' + (mode === 'percent' ? 'percentage' : mode)), mode, direction);
-  return { alpha: mode === 'alpha', percent: mode === 'percent', time: mode === 'time', played: mode === 'played', direction };
+  const state = librarySortState();
+  paintLibrarySortButton(state);
+  return librarySort.sortOptions(state);
 }
 
 function snapshotGameSortValues(li, options) {
@@ -562,6 +599,120 @@ window.applyStaleFilter = applyStaleFilter;
 window.hideStaleEnabled = hideStaleEnabled;
 window.setHideStale = setHideStale;
 
+function applyLibrarySort(state) {
+  localStorage.sortBy = state.mode;
+  if (state.mode === 'none') localStorage.removeItem('sortDirection');
+  else localStorage.sortDirection = state.direction;
+  paintLibrarySortButton(state);
+  const gamelist = $('#game-list ul');
+  gamelist.fadeOut(() => {
+    sort(gamelist, librarySort.sortOptions(state));
+    gamelist.fadeIn();
+  });
+}
+
+/*
+  The sort menu, drawn like the collections menu (ui/collections.js). A row picks its criterion, the
+  checked row flips it, "No sort" clears it. A timer ends the closing animation: a hidden window
+  fires no transitionend.
+*/
+const SORT_MENU_CLOSE_MS = 110;
+let sortMenu = null;
+
+function closeSortMenu({ focus = false } = {}) {
+  if (!sortMenu) return;
+  const { panel, button } = sortMenu;
+  sortMenu = null;
+  button.attr('aria-expanded', 'false');
+  panel.removeClass('is-open').addClass('is-closing');
+  setTimeout(() => panel.remove(), SORT_MENU_CLOSE_MS);
+  $(document).off('.sortMenu');
+  $(window).off('.sortMenu');
+  if (focus) button.trigger('focus');
+}
+
+function sortMenuRow(mode, state) {
+  const checked = state.mode === mode;
+  const label = checked ? sortStateLabel(state) : mode === 'none' ? sortMenuText('none') : (sortLabels().tooltip || SORT_LABEL_FALLBACK.tooltip)[mode];
+  const row = $('<div class="select-menu-option sort-menu-row" role="menuitemradio" tabindex="-1"></div>')
+    .attr({ 'aria-checked': String(checked), 'data-mode': mode })
+    .toggleClass('is-selected', checked);
+  const marker = $('<span class="collection-menu-marker is-all" aria-hidden="true"></span>').append($('<i></i>').addClass(SORT_ICONS[mode]));
+  row.append(marker, $('<span class="select-menu-label"></span>').text(label).attr('title', label));
+  // A pointer shortcut for what Enter on the checked row does, so it stays out of the arrow-key order.
+  if (checked && mode !== 'none') {
+    const reverse = sortMenuText('reverse');
+    row.append(
+      $('<button type="button" class="sort-menu-reverse" tabindex="-1"><i class="fas fa-exchange-alt fa-rotate-90" aria-hidden="true"></i></button>').attr({ title: reverse, 'aria-label': reverse })
+    );
+  }
+  return row.append('<i class="fas fa-check select-menu-tick" aria-hidden="true"></i>');
+}
+
+function fillSortMenu(panel, state) {
+  const focused = $(document.activeElement).closest('.sort-menu-row').attr('data-mode');
+  panel.empty();
+  for (const mode of librarySort.MODES) panel.append(sortMenuRow(mode, state));
+  panel.append('<div class="collection-menu-separator" role="separator"></div>', sortMenuRow('none', state));
+  if (focused) panel.find(`.sort-menu-row[data-mode="${focused}"]`).addClass('is-active').trigger('focus');
+}
+
+function moveSortMenuFocus(step, to) {
+  const rows = sortMenu.panel.find('.sort-menu-row').toArray();
+  const at = rows.indexOf(document.activeElement);
+  let next = to === 'first' ? 0 : to === 'last' ? rows.length - 1 : (at + step + rows.length) % rows.length;
+  if (at < 0 && !to) next = Math.max(0, rows.findIndex((row) => row.getAttribute('aria-checked') === 'true'));
+  rows.forEach((row, index) => row.classList.toggle('is-active', index === next));
+  rows[next].focus();
+}
+
+function sortMenuKeydown(event) {
+  const keys = { ArrowDown: [1], ArrowUp: [-1], Home: [0, 'first'], End: [0, 'last'] };
+  if (event.key === 'Escape' || event.key === 'Tab') {
+    // Tab goes on from the button, as it would from any closed menu button.
+    if (event.key === 'Escape') event.preventDefault();
+    closeSortMenu({ focus: true });
+  } else if (keys[event.key]) {
+    event.preventDefault();
+    moveSortMenuFocus(...keys[event.key]);
+  } else if ((event.key === 'Enter' || event.key === ' ') && $(document.activeElement).is('.sort-menu-row')) {
+    event.preventDefault();
+    $(document.activeElement).trigger('click');
+  }
+}
+
+function openSortMenu({ keyboard = false } = {}) {
+  if (sortMenu) return closeSortMenu({ focus: true });
+  const button = $('#sort-menu-button').attr('aria-expanded', 'true');
+  const panel = $('<div class="select-menu sort-menu toolbar-menu" role="menu"></div>').attr('aria-label', sortMenuText('menu'));
+  fillSortMenu(panel, librarySortState());
+  panel.on('click', '.sort-menu-reverse', (event) => {
+    event.stopPropagation();
+    const state = librarySort.flip(librarySortState());
+    applyLibrarySort(state);
+    fillSortMenu(panel, state);
+  });
+  panel.on('click', '.sort-menu-row', function () {
+    closeSortMenu({ focus: true });
+    applyLibrarySort(librarySort.choose(librarySortState(), this.getAttribute('data-mode')));
+  });
+  // Right-aligned under the button, which closes the toolbar's row.
+  $(document.body).append(panel);
+  const rect = button[0].getBoundingClientRect();
+  panel.css({ top: Math.round(rect.bottom + 6), left: Math.max(8, Math.round(rect.right - panel.outerWidth())) });
+  // A layout before is-open, so the opening transition starts from the closed state.
+  void panel[0].offsetWidth;
+  panel.addClass('is-open');
+  sortMenu = { panel, button };
+  if (keyboard) moveSortMenuFocus(0);
+
+  $(document).on('mousedown.sortMenu', (event) => {
+    if (!$(event.target).closest('.sort-menu, #sort-menu-button').length) closeSortMenu();
+  });
+  $(document).on('keydown.sortMenu', sortMenuKeydown);
+  $(window).on('resize.sortMenu', () => closeSortMenu());
+}
+
 (function ($) {
   $(function () {
     applyInstalledFilter();
@@ -578,41 +729,16 @@ window.setHideStale = setHideStale;
       });
     });
 
-    $('#sort-box .sort').click(function () {
-      let self = $(this);
-      $('#sort-box .sort').css('pointer-events', 'none');
-
-      let gamelist = $('#game-list ul');
-      const clickedMode = modeForButton(self);
-      const currentMode = activeSortMode();
-      const currentDirection = activeSortDirection(currentMode);
-      let mode = clickedMode;
-      let direction = defaultSortDirection(clickedMode);
-      if (clickedMode === currentMode) {
-        if (currentDirection === defaultSortDirection(clickedMode)) direction = oppositeDirection(currentDirection);
-        else mode = 'none';
-      }
-      localStorage.sortBy = mode;
-      if (mode === 'none') localStorage.removeItem('sortDirection');
-      else localStorage.sortDirection = direction;
-
-      gamelist.fadeOut(() => {
-        $('#sort-box .sort').removeClass('active direction-default direction-reversed').attr('aria-pressed', 'false');
-        if (mode !== 'none') paintSortButton(self, mode, direction);
-
-        sort(gamelist, {
-          alpha: mode === 'alpha',
-          percent: mode === 'percent',
-          time: mode === 'time',
-          played: mode === 'played',
-          direction,
-        });
-
-        gamelist.fadeIn(() => {
-          $('#sort-box .sort').css('pointer-events', 'initial');
-        });
+    $('#sort-menu-button')
+      .on('click', (event) => openSortMenu({ keyboard: event.detail === 0 }))
+      .on('keydown', (event) => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        event.preventDefault();
+        if (sortMenu) return;
+        // The document listener the menu adds would take this same key and step past the checked row.
+        event.stopPropagation();
+        openSortMenu({ keyboard: true });
       });
-    });
 
     $('#achievement-filters .filter-pill').on('click', function () {
       setAchievementFilter(this.dataset.filter);

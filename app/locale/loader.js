@@ -95,12 +95,7 @@ function translateUI(lang, locale, template) {
     // Dynamic sort labels for sort.js. Not named `sortLabels`: that is a global function in
     // sort.js sharing this window slot, and reusing it would overwrite that function.
     window.sortLabelStrings = template.sort;
-    if (template.sort.tooltip) {
-      $('#sort-box .sort.alpha').attr('title', clear(template.sort.tooltip.alpha));
-      $('#sort-box .sort.percentage').attr('title', clear(template.sort.tooltip.percent));
-      $('#sort-box .sort.time').attr('title', clear(template.sort.tooltip.time));
-      $('#sort-box .sort.played').attr('title', clear(template.sort.tooltip.played));
-    }
+    if (typeof window.paintLibrarySortButton === 'function') window.paintLibrarySortButton();
   }
   selector = $('#game-list');
   selector.find('.loading .title').text(clear(template.loading));
@@ -484,6 +479,12 @@ function translateUI(lang, locale, template) {
     $('#profile-count-all-help').text(clear(band.countAll.description));
     $("#option_profileCountAllGames option[value='true']").text(clear(template.settings.common.enable));
     $("#option_profileCountAllGames option[value='false']").text(clear(template.settings.common.disable));
+  }
+  if (band && band.collectionPath) {
+    $('#collection-path-label').text(clear(band.collectionPath.name));
+    $('#collection-path-help').text(clear(band.collectionPath.description));
+    $("#option_showCollectionPath option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_showCollectionPath option[value='false']").text(clear(template.settings.common.disable));
   }
   $('#general-options-title').text(clear(template.settings.general.sectionTitle));
   $('#general-app-title').text(clear(template.settings.general.appSectionTitle));

@@ -203,3 +203,35 @@ test('a custom image is validated, copied into cfg, and removed with its collect
   store.remove(collection.id);
   assert.deepEqual(fs.readdirSync(store.imageDir), []);
 });
+
+test('a collection moves to a new place, the others keep their order, nothing is mutated', () => {
+  let state = collections.emptyState();
+  const ids = ['11111111-2222-3333-4444-000000000001', '11111111-2222-3333-4444-000000000002', '11111111-2222-3333-4444-000000000003'];
+  for (const [index, id] of ids.entries()) state = collections.createCollection(state, { id, name: `C${index + 1}` }).state;
+  const order = (next) => next.collections.map((c) => c.name);
+  assert.deepEqual(order(collections.moveCollection(state, ids[2], 0)), ['C3', 'C1', 'C2']);
+  assert.deepEqual(order(collections.moveCollection(state, ids[0], 2)), ['C2', 'C3', 'C1']);
+  assert.deepEqual(order(collections.moveCollection(state, ids[0], 99)), ['C2', 'C3', 'C1'], 'past the end lands last');
+  assert.deepEqual(order(collections.moveCollection(state, ids[1], -5)), ['C2', 'C1', 'C3'], 'before the start lands first');
+  assert.equal(collections.moveCollection(state, 'nope', 0), state, 'an unknown id changes nothing');
+  assert.equal(collections.moveCollection(state, ids[1], 1), state, 'the same place changes nothing');
+  assert.deepEqual(order(state), ['C1', 'C2', 'C3']);
+});
+
+test('the new order is saved, and every list reading the file gets it', (t) => {
+  const dir = tempDir(t);
+  const store = createCollectionStore(dir);
+  const made = ['Backlog', 'Co-op', 'Done'].map((name) => store.create({ name }).collection);
+  store.addGames(made[1].id, ['10']);
+  store.move(made[2].id, 0);
+  const reread = createCollectionStore(dir).read();
+  assert.deepEqual(reread.collections.map((c) => c.name), ['Done', 'Backlog', 'Co-op']);
+  assert.deepEqual(reread.collections[2].games, ['10'], 'a move keeps the games');
+});
+
+test('every list of collections follows the stored order', () => {
+  const ui = fs.readFileSync(path.join(appDir, 'ui', 'collections.js'), 'utf8');
+  // The toolbar menu and a game's (or a selection's) Collections submenu walk the stored list as is.
+  assert.equal((ui.match(/for \(const collection of state\.collections\)/g) || []).length, 2);
+  assert.doesNotMatch(ui, /state\.collections\.(?:slice\(\)\.)?sort\(/, 'no list sorts its own copy');
+});

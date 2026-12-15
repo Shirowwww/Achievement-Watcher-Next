@@ -1015,6 +1015,7 @@ const ipc = require(path.join(__dirname, 'ipc.js'));
 const notificationSounds = require(path.join(__dirname, '../util/notificationSounds.js'));
 const userThemes = require(path.join(__dirname, '../util/userThemes.js'));
 const themeLayers = require(path.join(__dirname, '../util/themeLayers.js'));
+const windowBackground = require(path.join(__dirname, '../util/windowBackground.js'));
 const themePackage = lazyRequire(path.join(__dirname, '../util/themePackage.js'));
 const overlayLocale = require(path.join(__dirname, '../util/overlayLocale.js'));
 const rarityTiers = require(path.join(__dirname, '../util/rarityTiers.js'));
@@ -5258,6 +5259,34 @@ function writeMainWindowState(state) {
   }
 }
 
+// The colour the main window paints behind everything: the last one the renderer measured, else the
+// configured theme's own.
+function themedWindowBackground() {
+  const saved = windowBackground.readSaved(userData);
+  if (saved) return saved;
+  try {
+    return windowBackground.fromPayload(currentThemePayload());
+  } catch {
+    return windowBackground.DEFAULT_BACKGROUND;
+  }
+}
+
+let earlyBackgroundKey = null;
+let themeBackgroundReported = false;
+// Sent by the renderer once a theme is on the page, at open and on every later change; the window
+// follows live so a restore from the taskbar shows it too.
+ipcMain.on('theme-background', (event, color) => {
+  if (!MainWin || MainWin.isDestroyed() || event.sender !== MainWin.webContents) return;
+  const kept = windowBackground.save(userData, color);
+  if (!kept) return;
+  MainWin.setBackgroundColor(kept);
+  themeBackgroundReported = true;
+  if (earlyBackgroundKey !== null) {
+    MainWin.webContents.removeInsertedCSS(earlyBackgroundKey).catch(() => {});
+    earlyBackgroundKey = null;
+  }
+});
+
 let lastMainRendererReloadAt = 0;
 
 function watchMainRenderer(win) {
@@ -5358,6 +5387,9 @@ function createMainWindow() {
     // previous window resolved, starting with its icon path.
     let options = { ...manifest.config.window };
     options.show = false;
+    // The manifest colour is the default blue: a themed window would flash it on open and on restore.
+    const windowBackgroundColor = themedWindowBackground();
+    options.backgroundColor = windowBackgroundColor;
     options.webPreferences = {
       devTools: manifest.config.debug || false,
       // Full contextIsolation is a separate migration (renderer relies on nodeIntegration for
@@ -5457,6 +5489,20 @@ function createMainWindow() {
     getRemoteMain().enable(MainWin.webContents);
     watchMainRenderer(MainWin);
     notifyWatchdogOfAppPid();
+
+    // Before the renderer applies the theme, the page itself would paint the default blue.
+    earlyBackgroundKey = null;
+    themeBackgroundReported = false;
+    MainWin.webContents.on('dom-ready', () => {
+      if (earlyBackgroundKey !== null || themeBackgroundReported) return;
+      MainWin.webContents
+        .insertCSS(windowBackground.earlyCss(windowBackgroundColor))
+        .then((key) => {
+          if (themeBackgroundReported) MainWin?.webContents.removeInsertedCSS(key).catch(() => {});
+          else earlyBackgroundKey = key;
+        })
+        .catch(() => {});
+    });
 
     // A download started while tray-only has no taskbar button to draw on; opening the window
     // creates one, so hand it the progress already running (renderer re-syncs via get-update-status).

@@ -16,6 +16,9 @@
   "refreshLibrary": "Refresh the library (F5)",
   "sort": {
     "oneList": "One list",
+    "menu": "Sort",
+    "none": "No sort",
+    "reverse": "Reverse the order",
     "tooltip": {
       "alpha": "Name: A → Z",
       "percent": "Progress",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Count every game",
           "description": "The game count under your name also includes games without achievements, like older Steam games. Completed games and the average still count only games with achievements."
+        },
+        "collectionPath": {
+          "name": "Show the collection path",
+          "description": "Shows \"All games > collection\" above the library while a collection is open."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Connect the account",
     "collections": "Collections",
     "collection-all": "All games",
+    "collection-drag": "Drag to reorder",
     "collection-hidden": "Hidden",
     "game-hide": "Hide from view",
     "game-unhide": "Show again",

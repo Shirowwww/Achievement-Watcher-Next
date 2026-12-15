@@ -126,6 +126,16 @@ function removeCollection(state, id) {
   return { ...state, collections: state.collections.filter((collection) => collection.id !== id) };
 }
 
+// The file's order is the order every list shows: the toolbar menu, a game's menu, the selection bar.
+function moveCollection(state, id, toIndex) {
+  const from = state.collections.findIndex((collection) => collection.id === id);
+  const to = Number.isInteger(toIndex) ? Math.max(0, Math.min(state.collections.length - 1, toIndex)) : from;
+  if (from < 0 || from === to) return state;
+  const list = state.collections.filter((collection) => collection.id !== id);
+  list.splice(to, 0, state.collections[from]);
+  return { ...state, collections: list };
+}
+
 function addGames(state, id, keys) {
   const current = collectionById(state, id);
   if (!current) return state;
@@ -200,6 +210,7 @@ module.exports = {
   createCollection,
   updateCollection,
   removeCollection,
+  moveCollection,
   addGames,
   removeGames,
   hideGames,

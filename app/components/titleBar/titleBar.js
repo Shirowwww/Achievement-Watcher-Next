@@ -10,7 +10,7 @@ const template = `
     <link rel="stylesheet" href="../resources/css/titlebar.css" type="text/css" />
 
     <div class="sf-indicator">
-    <ul id="watchdog-status" class="sf-indicator"><span class="status-dot status-orange status-pulse"></span><span class="status-text"></span> <span id="start-watchdog"></span><span id="update-status" hidden><i class="fas fa-arrow-alt-circle-down" aria-hidden="true"></i><span class="update-text"></span><span class="update-track"><span class="update-fill"></span></span><span id="update-cancel" role="button" tabindex="0"><i class="fas fa-times" aria-hidden="true"></i></span></span></ul>
+    <ul id="watchdog-status" class="sf-indicator"><span class="status-chip"><span class="status-dot status-orange status-pulse"></span></span><span class="status-text"></span> <span id="start-watchdog"></span><span id="update-status" hidden><i class="fas fa-arrow-alt-circle-down" aria-hidden="true"></i><span class="update-text"></span><span class="update-track"><span class="update-fill"></span></span><span id="update-cancel" role="button" tabindex="0"><i class="fas fa-times" aria-hidden="true"></i></span></span></ul>
     </div>
     <ul id="window-controls">
       <li id="btn-close" role="button" tabindex="0"><i class="fas fa-times"></i></li>
@@ -74,6 +74,43 @@ export default class titleBar extends HTMLElement {
       event.preventDefault();
       ipcRenderer.invoke('open-update-window').catch(() => {});
     };
+    // Compact profile: the status words leave the bar for this tooltip, shown on hover and focus.
+    this.statusChip = this.shadowRoot.querySelector('.status-chip');
+    this.onStatusShow = () => this.showStatusTip();
+    this.onStatusHide = (event) => {
+      if (event.type !== 'keydown' || event.key === 'Escape') this.hideStatusTip();
+    };
+  }
+
+  // Drawn in the page, not the shadow root: #watchdog-status clips to the 30px bar.
+  showStatusTip() {
+    if (!this.hasAttribute('compact') || !this.statusChip.dataset.label) return;
+    clearTimeout(this.statusTipTimer);
+    let tip = this.statusTip;
+    if (!tip || !tip.isConnected) {
+      tip = this.statusTip = document.createElement('div');
+      tip.className = 'status-tip';
+      tip.setAttribute('role', 'tooltip');
+      tip.append(document.createElement('strong'), document.createElement('span'));
+      document.body.append(tip);
+    }
+    tip.classList.remove('is-closing');
+    tip.firstChild.textContent = this.statusChip.dataset.label;
+    tip.lastChild.textContent = this.statusChip.dataset.detail || '';
+    const rect = this.statusChip.getBoundingClientRect();
+    tip.style.top = `${Math.round(rect.bottom + 6)}px`;
+    tip.style.left = `${Math.round(rect.left + 4)}px`;
+    void tip.offsetWidth;
+    tip.classList.add('is-open');
+  }
+
+  hideStatusTip() {
+    const tip = this.statusTip;
+    if (!tip || !tip.classList.contains('is-open')) return;
+    tip.classList.remove('is-open');
+    tip.classList.add('is-closing');
+    // A timer rather than transitionend, which a hidden window may never send.
+    this.statusTipTimer = setTimeout(() => tip.remove(), 100);
   }
 
   /* Life Cycle */
@@ -90,6 +127,8 @@ export default class titleBar extends HTMLElement {
     this.updateCancelBtn.addEventListener('keydown', this.onCancelUpdate);
     this.updateChip.addEventListener('click', this.onOpenUpdate);
     this.updateChip.addEventListener('keydown', this.onOpenUpdate);
+    for (const type of ['mouseenter', 'focus']) this.statusChip.addEventListener(type, this.onStatusShow);
+    for (const type of ['mouseleave', 'blur', 'keydown']) this.statusChip.addEventListener(type, this.onStatusHide);
 
     const defaults = [ipcRenderer.invoke('win-isMinimizable'), ipcRenderer.invoke('win-isMaximizable')];
     Promise.allSettled(defaults).then(([isMinimizable, isMaximizable]) => {
@@ -112,12 +151,15 @@ export default class titleBar extends HTMLElement {
     this.updateCancelBtn.removeEventListener('keydown', this.onCancelUpdate);
     this.updateChip.removeEventListener('click', this.onOpenUpdate);
     this.updateChip.removeEventListener('keydown', this.onOpenUpdate);
+    for (const type of ['mouseenter', 'focus']) this.statusChip.removeEventListener(type, this.onStatusShow);
+    for (const type of ['mouseleave', 'blur', 'keydown']) this.statusChip.removeEventListener(type, this.onStatusHide);
+    this.hideStatusTip();
   }
 
   /* Update */
 
   static get observedAttributes() {
-    return ['maximizable', 'minimizable', 'insettings'];
+    return ['maximizable', 'minimizable', 'insettings', 'compact'];
   }
 
   attributeChangedCallback() {
@@ -138,6 +180,16 @@ export default class titleBar extends HTMLElement {
     this.watchdogBtn.style.pointerEvents = disabled ? 'none' : 'initial';
     // Out of the tab order while Settings covers the window, so Tab does not land behind it.
     for (const button of [this.settingsBtn, this.refreshBtn]) button.tabIndex = disabled ? -1 : 0;
+    // A focusable, named dot only while it stands alone; with its words beside it, it is decoration.
+    const compact = this.hasAttribute('compact');
+    if (compact) {
+      this.statusChip.tabIndex = 0;
+      this.statusChip.setAttribute('role', 'img');
+    } else {
+      this.statusChip.removeAttribute('tabindex');
+      this.statusChip.removeAttribute('role');
+      this.hideStatusTip();
+    }
   }
 
   /* Getter/Setter */

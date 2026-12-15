@@ -16,6 +16,9 @@
   "refreshLibrary": "Päivitä kirjasto (F5)",
   "sort": {
     "oneList": "Yksi luettelo",
+    "menu": "Lajittele",
+    "none": "Ei lajittelua",
+    "reverse": "Käännä järjestys",
     "tooltip": {
       "alpha": "Nimi: A → Z",
       "percent": "Edistyminen",
@@ -449,6 +452,10 @@
         "countAll": {
           "name": "Laske kaikki pelit",
           "description": "Nimesi alla oleva pelimäärä laskee mukaan myös pelit ilman saavutuksia, kuten vanhemmat Steam-pelit. Läpäistyt pelit ja keskiarvo laskevat edelleen vain pelit, joissa on saavutuksia."
+        },
+        "collectionPath": {
+          "name": "Näytä kokoelman polku",
+          "description": "Näyttää \"Kaikki pelit > kokoelma\" kirjaston yläpuolella, kun kokoelma on auki."
         }
       }
     },
@@ -2187,6 +2194,7 @@
     "account-connect-link": "Yhdistä tili",
     "collections": "Kokoelmat",
     "collection-all": "Kaikki pelit",
+    "collection-drag": "Järjestä vetämällä",
     "collection-hidden": "Piilotetut",
     "game-hide": "Piilota näkymästä",
     "game-unhide": "Näytä uudelleen",

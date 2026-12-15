@@ -33,12 +33,12 @@ test('the choice survives a save and a reload', async () => {
   assert.equal(settings.load().achievement.profileCountAllGames, true);
 });
 
-test('the row is the last one of the Profile card, shown in Simple mode, off until chosen', () => {
+test('the row follows the banner row in the Profile card, shown in Simple mode, off until chosen', () => {
   const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
   const start = html.indexOf('<div id="profile-band"');
   const card = html.slice(start, html.indexOf('</ul>', start));
   const rows = card.split('<li').slice(1);
-  assert.equal(rows.length, 2, 'the banner row, then this one');
+  assert.equal(rows.length, 3, 'the banner row, this one, then the collection path');
   assert.ok(rows[0].includes('id="option_profileCompact"'), 'the existing row keeps its place');
   assert.ok(rows[1].includes('id="option_profileCountAllGames"'));
   assert.ok(!rows[1].includes('data-advanced'), 'not an Advanced-only row');

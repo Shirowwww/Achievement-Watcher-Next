@@ -137,6 +137,7 @@ function createCollectionStore(userDataPath) {
     setImage,
     clearImage,
     imagePath,
+    move: (id, toIndex) => mutate((current) => collections.moveCollection(current, id, toIndex)),
     addGames: (id, keys) => mutate((current) => collections.addGames(current, id, keys)),
     removeGames: (id, keys) => mutate((current) => collections.removeGames(current, id, keys)),
     hideGames: (keys) => mutate((current) => collections.hideGames(current, keys)),

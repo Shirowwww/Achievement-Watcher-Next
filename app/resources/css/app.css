@@ -1640,55 +1640,154 @@ body.is-resizing #game-list {
   font-weight: 600;
 }
 
-/* Sort: a three-state segmented control - normal, reversed, then cleared. */
-#sort-box .sort-group {
+/* Sort: one button naming the criterion and its direction; the four criteria are in its menu. */
+#sort-box .sort-menu-button {
   display: flex;
   align-items: center;
+  gap: 6px;
   box-sizing: border-box;
   height: var(--toolbar-h);
-  gap: 3px;
-  padding: 3px;
-  border-radius: var(--radius-sm);
+  padding: 0 10px 0 11px;
   border: 1px solid;
-}
-#sort-box .sort {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 26px;
-  padding: 0 15px;
   border-radius: var(--radius-sm);
+  color: var(--text);
   font-size: var(--fs-base);
   cursor: pointer;
-  color: var(--text-muted);
-  position: relative;
-  transition: background 0.15s ease, color 0.15s ease;
 }
-#sort-box .sort:hover {
-  color: var(--text);
-}
-#sort-box .sort.active {
-  color: var(--text);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent) 42%, transparent),
-    color-mix(in srgb, var(--accent) 26%, transparent)
-  );
-  box-shadow: 0 2px 6px rgba(0, 0, 0, calc(0.25 * var(--shadow-scale)));
-}
-
-/* Icons sit centred; the selected one steps aside for its direction arrow. */
-#sort-box .sort > i:first-child {
-  width: 1.25em;
-  text-align: center;
+#sort-box .sort-menu-button .sort-menu-dir {
+  font-size: var(--fs-2xs);
+  color: color-mix(in srgb, var(--text) 82%, transparent);
   transition: transform 0.18s var(--ease-out);
 }
-#sort-box .sort.active > i:first-child {
-  transform: translateX(-5px);
+#sort-box .sort-menu-button.direction-reversed .sort-menu-dir {
+  transform: rotate(180deg);
 }
+#sort-box .sort-menu-button.is-unsorted {
+  color: var(--text-muted);
+}
+#sort-box .sort-menu-button.is-unsorted .sort-menu-dir {
+  display: none;
+}
+#sort-box .sort-menu-button .dropdown-arrow {
+  margin-left: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-3xs);
+}
+#sort-box .sort-menu-button[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+#sort-box .sort-menu-button:active {
+  transform: scale(0.94);
+}
+#sort-box .sort-menu-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sort-menu {
+  min-width: 250px;
+  max-width: 340px;
+}
+.sort-menu .select-menu-option {
+  gap: 10px;
+}
+.sort-menu .select-menu-option:hover,
+.sort-menu .select-menu-option:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.sort-menu-reverse {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
+}
+.sort-menu-reverse:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+/* The toolbar's menus: 180 ms in, 4 px of travel from under their button, leaving quicker. */
+.select-menu.toolbar-menu {
+  transform: translateY(-4px);
+  transform-origin: top right;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.select-menu.toolbar-menu.is-open {
+  transform: none;
+}
+.select-menu.toolbar-menu.is-closing {
+  transition:
+    opacity 100ms ease-out,
+    transform 100ms ease-out;
+}
+
+/* Reordering collections: the rows a dragged one passes slide over to open its place; it follows
+   the pointer with no easing, lifted above them. */
+.collection-menu-grip {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 12px;
+  height: 24px;
+  margin: 0 -4px 0 -6px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  opacity: 0.55;
+  cursor: grab;
+  touch-action: none;
+}
+.collection-menu-row:hover .collection-menu-grip,
+.collection-menu-row:focus-visible .collection-menu-grip {
+  opacity: 1;
+}
+.collection-menu.is-reordering .collection-menu-row {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.collection-menu.is-reordering .collection-menu-row.is-lifted {
+  position: relative;
+  z-index: 2;
+  transition: none;
+  cursor: grabbing;
+  background:
+    linear-gradient(var(--surface-elevated), var(--surface-elevated)),
+    var(--bg-base);
+  box-shadow: var(--shadow-card);
+}
+.collection-menu-row.is-lifted .collection-menu-grip {
+  opacity: 1;
+  cursor: grabbing;
+}
+.collection-menu-row.is-lifted .collection-menu-edit {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #sort-box .sort > i:first-child {
+  #sort-box .sort-menu-button,
+  #sort-box .sort-menu-button .sort-menu-dir,
+  .select-menu.toolbar-menu,
+  .select-menu.toolbar-menu.is-closing,
+  .collection-menu.is-reordering .collection-menu-row {
     transition: none;
+  }
+  .select-menu.toolbar-menu,
+  #sort-box .sort-menu-button:active {
+    transform: none;
   }
 }
 
@@ -10175,7 +10274,7 @@ body {
 /* The library toolbar: every control the same height, surface and hover, left group and right. */
 #sort-box .installed-filter,
 #sort-box .collection-filter,
-#sort-box .sort-group,
+#sort-box .sort-menu-button,
 #search-bar .library-layout-control,
 #search-bar .library-add-button,
 #search-bar input[type='search'] {
@@ -10187,6 +10286,7 @@ body {
 /* The search field keeps its own transition: it also animates its width when it opens. */
 #sort-box .installed-filter,
 #sort-box .collection-filter,
+#sort-box .sort-menu-button,
 #search-bar .library-layout-control,
 #search-bar .library-add-button {
   transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease, background-color var(--dur-fast) ease,
@@ -10195,6 +10295,7 @@ body {
 
 #sort-box .installed-filter:hover,
 #sort-box .collection-filter:hover,
+#sort-box .sort-menu-button:hover,
 #search-bar .library-layout-control:hover,
 #search-bar .library-add-button:hover,
 #search-bar .library-add-button:focus-visible,
@@ -18463,14 +18564,182 @@ button.profile-stats-tile:hover > i.is-go {
 }
 
 #home.profile-compact #user-info .info .stats li {
-  padding: 3px 8px;
-  font-size: var(--fs-xs);
+  padding: 3px 9px;
+  font-size: var(--fs-sm);
   white-space: nowrap;
 }
 
 #home.profile-compact #user-info .info .profile-trophies,
 #home.profile-compact #user-info .info .completion-dist {
   display: none;
+}
+
+/* Compact, one row at every width: the profile on the left, then the whole toolbar. Both control
+   groups dissolve into the header grid, so each control takes its place by order, not by markup. */
+#home.profile-compact #home-header {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: none;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  column-gap: 8px;
+  row-gap: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+#home.profile-compact #search-bar,
+#home.profile-compact #sort-box {
+  display: contents;
+}
+
+/* Opacity does not reach through display: contents; the controls follow their group's fade-in. */
+#home.profile-compact #search-bar > *,
+#home.profile-compact #sort-box > * {
+  opacity: inherit;
+}
+
+#home.profile-compact #user-info {
+  grid-area: auto;
+  max-width: none;
+  margin: 0 8px 0 0;
+  padding: 0;
+  justify-content: flex-start;
+}
+
+#home.profile-compact #search-bar .wrapper {
+  order: 1;
+}
+#home.profile-compact #add-game-manually {
+  order: 2;
+}
+#home.profile-compact #sort-box .collection-filter {
+  order: 3;
+}
+#home.profile-compact #sort-box .installed-filter {
+  order: 4;
+}
+#home.profile-compact #search-bar .library-layout-control {
+  order: 5;
+  width: 54px;
+}
+#home.profile-compact #sort-box .sort-menu-button {
+  order: 6;
+}
+
+/* The view picker shows its icon alone; the select keeps its name. A zero font size, not only a
+   transparent one, so textMarquee never finds a cut value to scroll. */
+#home.profile-compact #library-layout-select {
+  padding: 0;
+  color: transparent;
+  font-size: 0;
+}
+#home.profile-compact .library-layout-control > i:first-child {
+  left: 11px;
+}
+
+/* The name gives way first when the row runs short. */
+#home.profile-compact #user-info .info .name {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* A narrow window tightens the row rather than cutting a pill or sliding the toolbar over it. */
+@media (max-width: 900px) {
+  #home.profile-compact #home-header {
+    column-gap: 6px;
+  }
+  #home.profile-compact #user-info > user-avatar {
+    margin-right: 8px;
+  }
+  #home.profile-compact #user-info .info {
+    gap: 8px;
+  }
+  #home.profile-compact #user-info .info .stats {
+    gap: 4px;
+  }
+  #home.profile-compact #user-info .info .stats li {
+    padding: 3px 7px;
+  }
+  #home.profile-compact #search-bar input[type='search']:focus,
+  #home.profile-compact #search-bar input[type='search'].has {
+    width: 60px;
+  }
+}
+
+/* The pills keep icon and number; the word stays for screen readers and goes to the tooltip (app.js). */
+#home.profile-compact #user-info .info .stats li > span:not(.data) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The Watchdog status of the compact title bar (components/titleBar): the dropdown panel's surface. */
+.status-tip {
+  position: fixed;
+  z-index: 100000;
+  display: grid;
+  gap: 2px;
+  max-width: 320px;
+  box-sizing: border-box;
+  padding: 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, var(--accent) 15%);
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--surface-elevated), var(--surface-elevated)),
+    var(--bg-base);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, calc(0.3 * var(--shadow-scale)));
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.status-tip.is-open {
+  opacity: 1;
+  transform: none;
+}
+.status-tip.is-closing {
+  transition:
+    opacity 90ms ease-out,
+    transform 90ms ease-out;
+}
+.status-tip strong {
+  font-family: var(--font-strong);
+  font-weight: 400;
+}
+.status-tip span:empty {
+  display: none;
+}
+.status-tip span {
+  color: var(--text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-tip,
+  .status-tip.is-closing {
+    transform: none;
+    transition: none;
+  }
+}
+
+#home.profile-compact #collection-crumb {
+  margin-bottom: 4px;
+}
+#home.profile-compact #collection-crumb .library-crumb-all {
+  min-height: 24px;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+}
+#home.profile-compact #collection-crumb .library-crumb-name {
+  font-size: var(--fs-sm);
 }
 
 /* Stats panel section */
