@@ -131,7 +131,7 @@ L'elenco dell'overlay ha le sue scorciatoie da tastiera (vedi la [guida all'over
 
 Con **Notifiche del tempo di gioco** attivo, un popup annuncia l'avvio di un gioco e, alla chiusura, quanto hai giocato.
 
-- **Preimpostazione del tempo di gioco** sceglie la preimpostazione che li disegna. **Come gli sblocchi** mantiene preimpostazione e posizione degli sblocchi. Un'altra preimpostazione vale per ogni gioco, anche per uno con una preimpostazione propria, nella posizione che le dà **Posizione per preimpostazione**, se ne ha una.
+- **Preimpostazione all'avvio del gioco** e **Preimpostazione a fine sessione** scelgono la preimpostazione che disegna ciascun popup, così i due possono avere un aspetto diverso. **Come gli sblocchi** mantiene preimpostazione e posizione degli sblocchi. Un'altra preimpostazione vale per ogni gioco, anche per uno con una preimpostazione propria, nella posizione che le dà **Posizione per preimpostazione**, se ne ha una.
 - **Avvio del gioco** e **Fine sessione** accettano un titolo e un testo tuoi: `{game}` è il nome del gioco, `{duration}` quanto hai giocato. Un campo lasciato vuoto mantiene il testo abituale. Il popup e le notifiche di sistema mostrano le stesse parole.
 - In **Preset notifiche**, **Inizio partita** e **Fine partita** sopra l'anteprima mostrano come una preimpostazione li disegna.
 

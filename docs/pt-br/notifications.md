@@ -131,7 +131,7 @@ A lista do overlay tem atalhos de teclado próprios (veja o [guia do overlay](ov
 
 Com **Notificações de tempo de jogo** ativado, um popup avisa quando um jogo começa e, ao fechá-lo, quanto tempo você jogou.
 
-- **Predefinição do tempo de jogo** escolhe a predefinição que os desenha. **Igual aos desbloqueios** mantém a predefinição e a posição dos desbloqueios. Outra predefinição é usada em todos os jogos, até nos que têm predefinição própria, na posição que **Posição por predefinição** der a ela, se houver.
+- **Predefinição do início do jogo** e **Predefinição do fim da sessão** escolhem a predefinição que desenha cada popup, então os dois podem ter visuais diferentes. **Igual aos desbloqueios** mantém a predefinição e a posição dos desbloqueios. Outra predefinição é usada em todos os jogos, até nos que têm predefinição própria, na posição que **Posição por predefinição** der a ela, se houver.
 - **Início do jogo** e **Fim da sessão** aceitam seu próprio título e texto: `{game}` é o nome do jogo, `{duration}` quanto tempo você jogou. Um campo vazio mantém o texto de sempre. O popup e as notificações do sistema mostram as mesmas palavras.
 - Em **Presets de notificação**, **Início da partida** e **Fim da partida** acima da prévia mostram como uma predefinição os desenha.
 

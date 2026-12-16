@@ -131,7 +131,7 @@ Lista nakładki ma własne skróty klawiszowe (zobacz [przewodnik po nakładce](
 
 Gdy **Powiadomienia o czasie gry** są włączone, okienko informuje o uruchomieniu gry, a po jej zamknięciu o tym, ile grałeś.
 
-- **Ustawienie czasu gry** wybiera ustawienie, które je rysuje. **Taki sam jak odblokowania** zachowuje ustawienie i pozycję odblokowań. Inne ustawienie działa dla każdej gry, także tej z własnym ustawieniem, w pozycji nadanej przez **Pozycja dla każdego ustawienia**, jeśli ją ma.
+- **Ustawienie przy uruchomieniu gry** i **Ustawienie na koniec sesji** wybierają ustawienie, które rysuje każde okienko, więc oba mogą wyglądać inaczej. **Taki sam jak odblokowania** zachowuje ustawienie i pozycję odblokowań. Inne ustawienie działa dla każdej gry, także tej z własnym ustawieniem, w pozycji nadanej przez **Pozycja dla każdego ustawienia**, jeśli ją ma.
 - **Uruchomienie gry** i **Koniec sesji** przyjmują własny tytuł i tekst: `{game}` to nazwa gry, `{duration}` czas gry. Puste pole zostawia zwykły tekst. Okienko i powiadomienia systemowe pokazują te same słowa.
 - W **Presety powiadomień** przyciski **Początek gry** i **Koniec gry** nad podglądem pokazują, jak dane ustawienie je rysuje.
 

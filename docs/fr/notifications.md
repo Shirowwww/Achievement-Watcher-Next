@@ -131,7 +131,7 @@ La liste de l'overlay a ses propres raccourcis clavier (voir le [guide de l'over
 
 Avec **Notifications de temps de jeu** activé, un popup annonce le lancement d'un jeu, puis le temps joué quand il se ferme.
 
-- **Preset du temps de jeu** choisit le preset qui les dessine. **Comme les succès** garde le preset et la position des succès. Un autre preset sert pour tous les jeux, même ceux qui ont leur propre preset, à la position que lui donne **Position par preset**, s'il en a une.
+- **Preset au lancement du jeu** et **Preset en fin de session** choisissent le preset de chaque popup : les deux peuvent donc avoir un look différent. **Comme les succès** garde le preset et la position des succès. Un autre preset sert pour tous les jeux, même ceux qui ont leur propre preset, à la position que lui donne **Position par preset**, s'il en a une.
 - **Lancement du jeu** et **Fin de session** acceptent ton propre titre et ton propre texte : `{game}` est le nom du jeu, `{duration}` le temps joué. Une case laissée vide garde le texte habituel. Les mêmes mots s'affichent dans le popup et dans les notifications du système.
 - Dans **Presets de notification**, **Début de partie** et **Fin de partie** au-dessus de l'aperçu montrent comment un preset les dessine.
 

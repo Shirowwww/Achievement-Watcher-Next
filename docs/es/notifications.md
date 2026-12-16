@@ -131,7 +131,7 @@ La lista del overlay tiene sus propios atajos de teclado (consulta la [guía del
 
 Con **Notificaciones de tiempo de juego** activado, un popup avisa cuando un juego empieza y, al cerrarlo, cuánto tiempo jugaste.
 
-- **Preajuste del tiempo de juego** elige el preajuste que los dibuja. **Igual que los desbloqueos** mantiene el preajuste y la posición de los desbloqueos. Otro preajuste se usa para todos los juegos, incluso los que tienen su propio preajuste, en la posición que le da **Posición por preajuste**, si tiene una.
+- **Preajuste al iniciar el juego** y **Preajuste al final de la sesión** eligen el preajuste que dibuja cada popup, así los dos pueden verse distintos. **Igual que los desbloqueos** mantiene el preajuste y la posición de los desbloqueos. Otro preajuste se usa para todos los juegos, incluso los que tienen su propio preajuste, en la posición que le da **Posición por preajuste**, si tiene una.
 - **Inicio del juego** y **Fin de la sesión** aceptan tu propio título y texto: `{game}` es el nombre del juego, `{duration}` el tiempo jugado. Un campo vacío mantiene el texto habitual. El popup y las notificaciones del sistema muestran las mismas palabras.
 - En **Presets de notificación**, **Inicio de partida** y **Fin de partida** sobre la vista previa muestran cómo los dibuja un preajuste.
 
