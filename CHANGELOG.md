@@ -42,6 +42,10 @@ renamed in 3.9.0 and the history is kept under one file.
   preset its own position, Custom spot included, and its own distance from the edge, so your
   emulator presets no longer have to share the main one's corner. Presets you leave on "Same as
   main" keep the Notification tab's position, and a position set for one game still wins.
+- **Your own playtime popups.** Settings > Notification > Playtime picks a preset for the game launch
+  and end of session popups, and lets you write their title and text with `{game}` and `{duration}`.
+  The same words show in the popup and in system notifications, and the preset designer previews
+  both popups. Left on "Same as unlocks" with empty boxes, nothing changes.
 
 ### Improved
 
