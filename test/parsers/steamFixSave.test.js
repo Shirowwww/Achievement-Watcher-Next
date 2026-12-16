@@ -96,7 +96,7 @@ test('a SteamFix folder with unlocks outweighs an empty folder, and no other Ach
 });
 
 // The same sandbox as ali213InstalledSave.test.js: no real profile folder is read.
-async function scanInstall(t) {
+async function scanInstall(t, { exeListAppid = '', nameResolves = true } = {}) {
   const envRoot = makeTempDir('aw-steamfix-env-');
   const root = makeTempDir('aw-steamfix-root-');
   const names = ['USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'PUBLIC', 'PROGRAMDATA', 'HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'WINEPREFIX'];
@@ -115,7 +115,7 @@ async function scanInstall(t) {
     }
   });
   // The reporter's games carry no appid file: the title names them.
-  t.mock.method(steam, 'findAppidByName', async (name) => (/machine party/i.test(name) ? '4108000' : null));
+  t.mock.method(steam, 'findAppidByName', async (name) => (nameResolves && /machine party/i.test(name) ? '4108000' : null));
   const gameDir = path.join(root, 'Machine Party');
   const save = path.join(gameDir, 'FreeTP', 'UserData');
   fs.mkdirSync(save, { recursive: true });
@@ -124,13 +124,16 @@ async function scanInstall(t) {
   fs.writeFileSync(path.join(gameDir, 'Machine Party.exe'), peBytes(4096));
   fs.writeFileSync(path.join(save, 'Achievements.ini'), MACHINE_PARTY_INI);
   await libraryDirs.save([root]);
+  // The playtime exe mapping the Watchdog wrote for the game, under its real Steam appid.
+  const exeList = require('../../app/parser/exeList.js');
+  await exeList.save(exeListAppid ? [{ appid: exeListAppid, exe: path.join(gameDir, 'Machine Party.exe'), args: '' }] : []);
   const option = { achievement_source: { steamEmu: true }, steam: { main: null } };
 
   const found = await achievements.detectInstalledAppids(option);
   const kept = await lastDiscovery.read(lastDiscovery.fileIn(process.env.AW_USER_DATA), await achievements.discoveryKey(option));
   const record = (kept || []).find((entry) => String(entry.appid) === '4108000');
   const sources = record && Array.isArray(record._sources) ? record._sources : record ? [record] : [];
-  return { found, save, sources };
+  return { found, save, sources, kept: kept || [], gameDir };
 }
 
 test('the library scan reads a SteamFix game from FreeTP\\UserData and tells the Watchdog', async (t) => {
@@ -149,4 +152,43 @@ test('the library scan reads a SteamFix game from FreeTP\\UserData and tells the
     scenes.filter((scene) => path.resolve(scene.dir) === path.resolve(save)),
     [{ dir: path.resolve(save), appid: '4108000', source: 'SteamFix' }]
   );
+});
+
+const MACHINE_PARTY = '4108000';
+const shownTwice = (kept) => kept.filter((entry) => String(entry.appid) === MACHINE_PARTY || /machine party/i.test(String(entry.name || '')));
+
+test('an exeList row with the real appid no longer hides a SteamFix folder', async (t) => {
+  const { found, save, sources, kept } = await scanInstall(t, { exeListAppid: MACHINE_PARTY });
+
+  assert.ok(found.includes(MACHINE_PARTY), `the install is discovered (got: ${found.join(', ')})`);
+  const read = sources.find((entry) => entry.data && path.resolve(entry.data.path) === path.resolve(save));
+  assert.ok(read, 'the SteamFix save is read');
+  assert.equal(read.source, 'SteamFix');
+  assert.equal(shownTwice(kept).length, 1, 'one record, never an Unconfigured twin');
+});
+
+test('exeList names the game even when its title matches no Steam app', async (t) => {
+  const { found, save, sources, kept } = await scanInstall(t, { exeListAppid: MACHINE_PARTY, nameResolves: false });
+
+  assert.ok(found.includes(MACHINE_PARTY), `the install is discovered (got: ${found.join(', ')})`);
+  assert.ok(sources.some((entry) => entry.data && path.resolve(entry.data.path) === path.resolve(save)));
+  assert.ok(!kept.some((entry) => entry.source === 'Unconfigured'));
+});
+
+test('without an exeList row the SteamFix scan is unchanged', async (t) => {
+  const { found, sources } = await scanInstall(t);
+  assert.ok(found.includes(MACHINE_PARTY));
+  assert.equal(sources.filter((entry) => entry.source === 'SteamFix').length, 1);
+});
+
+test('an exeList claim still hides a folder that holds no SteamFix evidence', async (t) => {
+  const { gameDir } = await scanInstall(t, { exeListAppid: '999999' });
+  const exe = path.join(gameDir, 'Machine Party.exe');
+  const scan = () => achievements._internal.scanUnconfiguredInstalls([exe], null, [{ exe, appid: '999999' }]);
+  const back = await scan();
+  assert.equal(back.length, 1, 'with SteamFix evidence the folder comes back carrying its exeList appid');
+  assert.equal(back[0].data.exeListAppid, '999999');
+  fs.rmSync(path.join(gameDir, 'FreeTP'), { recursive: true, force: true });
+  fs.rmSync(path.join(gameDir, 'SteamFix64.dll'));
+  assert.deepEqual(await scan(), []);
 });

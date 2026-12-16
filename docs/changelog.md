@@ -57,6 +57,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **SteamFix games missing from the library.** A SteamFix game that the playtime list already knew
+  under its Steam id was skipped by the scan and never appeared. It now shows with its unlocks,
+  named from that id, and still only once.
 - **Browser folders piling up in Temp.** The hidden browser AW Next uses to read some web pages could
   leave its folders in the Windows Temp folder, up to several GB over time. Leftovers are now
   cleared shortly after start and between reads, a browser still open when the app quits is closed

@@ -2610,7 +2610,15 @@ function claimedInstallExes({ exeEntries = [], manualEntries = [] } = {}) {
   return [...new Set([...fromExeList, ...fromManual])];
 }
 
-async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScope) {
+// The Steam appid each exeList row gives its exe, for the installs whose save folder the library
+// finds no other way (see scanUnconfiguredInstalls).
+function exeListSteamAppids(exeEntries = []) {
+  return exeEntries
+    .filter((e) => e && e.exe && /^[0-9]+$/.test(String(e.appid)))
+    .map((e) => ({ exe: e.exe, appid: String(e.appid) }));
+}
+
+async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScope, steamAppids = []) {
   const out = [];
   // Folders that already host a game configured under a real appid (from exeList): never surface them
   // again as "unconfigured", or the same game shows twice (e.g. LEGO Batman).
@@ -2620,6 +2628,17 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
   const isLinkedSubtree = (dir) => {
     const d = path.resolve(dir).toLowerCase();
     return linked.some((p) => p === d || p.startsWith(d + path.sep));
+  };
+  // A SteamFix folder keeps its unlocks in the game folder and has no appid file, so this scan is the
+  // only way the library finds it: exeList claiming the folder must hand over its appid, not hide it.
+  const exeListAppidOf = (dir) => {
+    if (!userDir.steamFixSaveDir(dir)) return '';
+    const d = path.resolve(dir).toLowerCase();
+    const row = steamAppids.find((e) => {
+      const p = path.resolve(String(e.exe)).toLowerCase();
+      return p === d || p.startsWith(d + path.sep);
+    });
+    return row ? row.appid : '';
   };
   const readEntries = (dir) => dirCache.readdir(dir);
   const desktopSet = new Set(desktopRoots().map((p) => p.toLowerCase()));
@@ -2652,7 +2671,9 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     if (launcherDetect.isOfficialLauncherInstall(dir)) return; // legit launcher game - never "Unconfigured"
     // A PS4 port with trophies is listed by its own source; one without its game yet is not a game.
     if (ps4Recomp.isPortFolder(dir) || ps3Recomp.isPortFolder(dir) || ps5Recomp.isPortFolder(dir)) return;
-    if (isLinkedSubtree(dir)) return; // this folder already hosts a real-appid game (avoid duplicate)
+    // A folder already hosting a real-appid game is not listed again, unless that appid is all that finds its saves.
+    const exeListAppid = isLinkedSubtree(dir) ? exeListAppidOf(dir) : '';
+    if (isLinkedSubtree(dir) && !exeListAppid) return;
     // A launcher above an install the appid scan already found (MW4's cod.exe over its GBE sp26
     // folder) is that same game, not a second one to name-match.
     if (holdsClaimedInstall(dir)) return;
@@ -2691,6 +2712,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
         hasSteamApiDll: hasDll(entries || []) || emu.dll.length > 0,
         steamSettings: emu.steamSettings || null,
         productName: productName || '',
+        ...(exeListAppid ? { exeListAppid } : {}),
         ...(port ? { knownPort: port.key, platform: port.console } : {}),
         ...(launcherDetect.hasRuneEpicMarker(entries || [])
           ? {
@@ -3575,7 +3597,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
         /* no manual games yet */
       }
       const linkedExes = claimedInstallExes({ exeEntries, manualEntries });
-      const unconfigured = await scanUnconfiguredInstalls(linkedExes, scope);
+      const unconfigured = await scanUnconfiguredInstalls(linkedExes, scope, exeListSteamAppids(exeEntries));
       mark('unconfiguredScan');
       // Resolve unconfigured entries before concurrent game loading so installed detection sees gameDir.
       let added = 0,
@@ -3682,7 +3704,8 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
         const hasLocalSteamEvidence = !!(u.data && (u.data.hasSteamApiDll || u.data.steamSettings));
         try {
-          if (hasLocalSteamEvidence) resolved = await resolveUnconfiguredSteamAppid(u);
+          if (u.data && u.data.exeListAppid) resolved = { appid: u.data.exeListAppid, matchedName: 'exeList' };
+          else if (hasLocalSteamEvidence) resolved = await resolveUnconfiguredSteamAppid(u);
           if (resolved) real = data.find((g) => String(g.appid) === String(resolved.appid));
         } catch {
           /* no match - keep as unconfigured */
