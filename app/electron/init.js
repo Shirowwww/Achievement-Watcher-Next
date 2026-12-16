@@ -6437,7 +6437,7 @@ function openGameFromLaunchArgs(args) {
 
 // Overlay notification (optional transport): spawns a frameless click-through window rendering a
 // preset via window.api. Resolves presets from the bundled library, falling back to the default.
-const { DEFAULT_PRESET, PREVIEW_PRESET_NAME, presetPriority, resolveAvailablePresetName, sourcePlatform } = require(path.join(__dirname, '../util/notificationPreset.js'));
+const { DEFAULT_PRESET, PREVIEW_PRESET_NAME, isPlaytimePreset, presetPriority, resolveAvailablePresetName, sourcePlatform } = require(path.join(__dirname, '../util/notificationPreset.js'));
 const gamePreset = require(path.join(__dirname, '../util/gamePreset.js'));
 const notificationPlacement = require(path.join(__dirname, '../util/notificationPlacement.js'));
 const notificationDisplay = require(path.join(__dirname, '../util/notificationDisplay.js'));
@@ -6816,10 +6816,19 @@ function warmPresetInsets(overlayConfig) {
   const ov = overlayConfig || {};
   const resolved = resolveNotificationPreset([String(ov.notificationPreset || DEFAULT_PRESET), DEFAULT_PRESET]);
   if (!resolved.folder) return;
-  const layer = notificationPresetLayers.get(resolved.name) || null;
   const own = notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, resolved.name);
-  const positions = new Set([ov.notificationPosition || 'center-bottom', ov.notificationProgressPosition, own && own.position].filter(Boolean));
-  for (const position of positions) {
+  warmPresetAt(resolved, [ov.notificationPosition || 'center-bottom', ov.notificationProgressPosition, own && own.position]);
+  // The preset picked for playtime, where its popups go: its own placement, else the general one.
+  if (!ov.notificationPresetPlaytime) return;
+  const playtime = resolveNotificationPreset([String(ov.notificationPresetPlaytime)]);
+  if (!playtime.folder || playtime.folder === resolved.folder) return;
+  const playtimeOwn = notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, playtime.name);
+  warmPresetAt(playtime, [(playtimeOwn && playtimeOwn.position) || ov.notificationPosition || 'center-bottom']);
+}
+
+function warmPresetAt(resolved, wanted) {
+  const layer = notificationPresetLayers.get(resolved.name) || null;
+  for (const position of new Set(wanted.filter(Boolean))) {
     if (position === 'custom' || presetInsets.get(resolved.folder, layer, position)) continue;
     presetInsets.measureLater(resolved.folder, layer, position);
   }
@@ -7824,8 +7833,10 @@ async function enqueueNotificationFromArgs(args) {
       rpcs3: ov.notificationPresetRpcs3 || '',
       shadps4: ov.notificationPresetShadps4 || '',
       kytyps5: ov.notificationPresetKytyps5 || '',
+      playtime: ov.notificationPresetPlaytime || '',
     },
     source: args.source || '',
+    kind: notificationType,
   });
 
   /*
@@ -7894,6 +7905,8 @@ async function enqueueNotificationFromArgs(args) {
   const placementRequest = {
     kind: notificationType,
     game: gameSettings,
+    // Playtime painted by the preset picked for it, not by the unlock one it fell back to.
+    playtimePreset: notificationType === 'playtime' && isPlaytimePreset(preset, ov.notificationPresetPlaytime),
     // The painting preset's own position and gap, when Settings > Notification presets gave it one.
     preset: notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, preset),
     global: {

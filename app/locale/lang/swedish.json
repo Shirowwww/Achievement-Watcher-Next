@@ -662,6 +662,7 @@
         "overlayProgress": "Framsteg",
         "overlaySounds": "Ljud",
         "overlayEmulators": "Emulatorer och recomp",
+        "overlayPlaytime": "Speltid",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Var popuperna för framsteg visas (framstegens +1-steg).",
         "overlayProgressScale": "Storlek på framsteg",
         "overlayProgressScaleDesc": "Storlek på popuperna för räknarframsteg, till exempel mindre än upplåsningar.",
+        "playtimePopups": {
+          "preset": "Förinställning för speltid",
+          "presetDesc": "Samma som upplåsningar behåller upplåsningarnas förinställning och position. En annan förinställning används för alla spel, på sin egen position om Aviseringsförinställningar ger den en.",
+          "launch": "Spelstart",
+          "end": "Sessionens slut",
+          "titleField": "Rubrik",
+          "textField": "Text",
+          "help": "Lämna en ruta tom för standardtexten. {game} är spelets namn, {duration} hur länge du spelade."
+        },
         "progressSameAsUnlocks": "Samma som upplåsningar",
         "overlaySound": "Ljud",
         "overlaySoundDesc": "Ljud som spelas när popupen i overlayen visas",
@@ -1209,6 +1219,8 @@
             "rare": "Sällsynt",
             "scale": "Storlek",
             "screen": "Skärm",
+            "playtimeEnd": "Speltid slut",
+            "playtimeLaunch": "Speltid start",
             "silver": "Silver"
           },
           "previewOnScreen": "Förhandsvisa",

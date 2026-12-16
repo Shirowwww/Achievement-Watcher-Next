@@ -7,6 +7,8 @@ const {
   resolvePreset,
   resolveAvailablePreset,
   legacyPresetAlias,
+  presetPriority,
+  isPlaytimePreset,
   DEFAULT_PRESET,
 } = require('../../app/util/notificationPreset.js');
 
@@ -137,4 +139,24 @@ test('legacyPresetAlias only answers for names that were removed', () => {
   // Inherited Object members must not read as aliases.
   assert.equal(legacyPresetAlias('constructor'), '');
   assert.equal(legacyPresetAlias('toString'), '');
+});
+
+// Playtime is not an unlock state, so it may have a preset of its own, first for every game.
+test('a preset picked for playtime paints playtime first, and nothing else', () => {
+  const withPlaytime = { ...presets, game: 'Game pick', playtime: 'Minimal' };
+  assert.deepEqual(presetPriority({ presets: withPlaytime, source: 'RPCS3 Emulator', kind: 'playtime' }), ['Minimal', 'Game pick', 'RPCS3', 'Default']);
+  assert.deepEqual(presetPriority({ presets: withPlaytime, source: 'RPCS3 Emulator', kind: 'achievement' }), ['Game pick', 'RPCS3', 'Default']);
+  assert.deepEqual(presetPriority({ presets: withPlaytime, source: 'RPCS3 Emulator' }), ['Game pick', 'RPCS3', 'Default']);
+  // "Same as unlocks" ('') keeps today's order for playtime.
+  assert.deepEqual(presetPriority({ presets: { ...withPlaytime, playtime: '' }, kind: 'playtime' }), ['Game pick', 'Default']);
+  // A playtime preset since deleted falls back to the unlock order.
+  assert.equal(resolveAvailablePreset({ presets: withPlaytime, kind: 'playtime' }, (name) => name !== 'Minimal'), 'Game pick');
+});
+
+test('only the preset picked for playtime, or what its old name became, counts as its own', () => {
+  assert.equal(isPlaytimePreset('Glass', 'Glass'), true);
+  assert.equal(isPlaytimePreset('Glass', 'Clean'), true);
+  assert.equal(isPlaytimePreset('AW Next', 'Glass'), false);
+  assert.equal(isPlaytimePreset('AW Next', ''), false);
+  assert.equal(isPlaytimePreset('', 'Glass'), false);
 });

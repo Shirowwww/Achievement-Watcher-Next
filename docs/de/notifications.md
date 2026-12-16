@@ -127,6 +127,14 @@ Fortschritts-Popups melden, dass ein Zähler vorrückt (50 Gegner besiegen, 100 
 
 Die Overlay-Liste hat eigene Tastenkürzel (siehe die [Overlay-Anleitung](overlay.md#keyboard-shortcuts-overlay-open)) und lässt sich mit dem Gamepad steuern (siehe die [Controller-Anleitung](controller.md)).
 
+### Spielzeit-Popups {#playtime-popups}
+
+Ist **Spielzeit-Benachrichtigungen** an, meldet ein Popup den Start eines Spiels und beim Beenden, wie lange du gespielt hast.
+
+- **Spielzeit-Vorlage** wählt die Vorlage, die sie zeichnet. **Wie Freischaltungen** behält Vorlage und Position der Freischaltungen. Eine andere Vorlage gilt für jedes Spiel, auch für eines mit eigener Vorlage, an der Position, die **Position je Vorlage** ihr gibt, falls vorhanden.
+- **Spielstart** und **Sitzungsende** nehmen deinen eigenen Titel und Text: `{game}` ist der Name des Spiels, `{duration}` die gespielte Zeit. Ein leeres Feld behält den üblichen Text. Popup und Systembenachrichtigung zeigen dieselben Worte.
+- In **Benachrichtigungs-Presets** zeigen **Spielzeit Start** und **Spielzeit Ende** über der Vorschau, wie eine Vorlage sie zeichnet.
+
 ## Verhalten pro Spiel {#per-game-behavior}
 
 Öffnen Sie das Werkzeug-Panel eines Spiels und wählen Sie **Benachrichtigung**, um ihm eigenes Preset, eigene Position, eigenen Ton oder eigene Größe zu geben.

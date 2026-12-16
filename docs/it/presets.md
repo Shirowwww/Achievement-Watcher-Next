@@ -82,9 +82,9 @@ L'anteprima è il vero popup, e resta in alto mentre i controlli scorrono.
 | Controllo | Cosa mostra |
 | --- | --- |
 | **Scheda** | Il popup alla sua dimensione. |
-| **Confronta** | I quattro stati affiancati. |
+| **Confronta** | Tutti gli stati affiancati, compresi i due popup del tempo di gioco. |
 | **Schermo** | Il popup su uno schermo finto (da 720p a 4K), alla sua vera dimensione e nella sua posizione. Lì si cambiano **Posizione** e **Scala**. |
-| **Normale / Raro / 100% / Avanzamento** | Quale stato mostrare. |
+| **Normale / Raro / 100% / Avanzamento** | Quale stato mostrare. **Inizio partita** e **Fine partita** mostrano i popup del tempo di gioco, con le tue parole se ne hai scritte (Impostazioni > Notifiche > Tempo di gioco). |
 | **Riproduci** | Riproduce una volta entrata, permanenza e uscita del popup. |
 | **Sfondo** | Su cosa poggia il popup: niente, una scena scura, una chiara o un'immagine della tua libreria. |
 

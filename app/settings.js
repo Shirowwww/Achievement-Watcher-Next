@@ -20,6 +20,7 @@ const notificationPlacement = require(path.join(appPath, 'util/notificationPlace
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const notificationRoute = require(path.join(appPath, 'util/notificationRoute.js'));
 const notificationSounds = require(path.join(appPath, 'util/notificationSounds.js'));
+const playtimeText = require(path.join(appPath, 'util/playtimeText.js'));
 
 const PROGRESS_STEPS = [0, 10, 25, 50];
 const DEFAULT_HOTKEY = 'Ctrl+Shift+K';
@@ -222,6 +223,10 @@ function normalize(parsed) {
   }
   if (typeof options.overlay.notificationPresetKytyps5 !== 'string') {
     options.overlay.notificationPresetKytyps5 = '';
+  }
+  // Playtime popups: '' paints them with the unlock preset.
+  if (typeof options.overlay.notificationPresetPlaytime !== 'string') {
+    options.overlay.notificationPresetPlaytime = '';
   }
   if (typeof options.overlay.notificationPosition !== 'string') {
     options.overlay.notificationPosition = 'center-bottom';
@@ -645,6 +650,8 @@ function normalize(parsed) {
     // Enable playtime on a new profile without changing the preference of upgraded profiles.
     options.notification.playtime = options.general.onboardingCompleted !== true;
   }
+  // The user's own words for the playtime popups ('' = the localized default).
+  playtimeText.normalizePlaytimeTexts(options.notification);
 
   if (typeof options.notification.platinum !== 'boolean') {
     options.notification.platinum = true;
@@ -790,6 +797,7 @@ function defaults() {
       notificationPresetRpcs3: '',
       notificationPresetShadps4: '',
       notificationPresetKytyps5: '',
+      notificationPresetPlaytime: '',
       notificationPosition: 'center-bottom',
       notificationScale: 1,
       notificationOpacity: 100, // percent, 30-100
@@ -917,6 +925,10 @@ function defaults() {
       notifyOnProgress: true,
       progressStep: 0,
       playtime: true,
+      playtimeLaunchTitle: '',
+      playtimeLaunchText: '',
+      playtimeEndTitle: '',
+      playtimeEndText: '',
       platinum: true,
       platinumScope: 'base', // 'all' makes the platinum wait for the DLC too
       steamClient: false,
@@ -1049,6 +1061,7 @@ module.exports.save = (config, { keepMainOwnedKeys = true } = {}) => {
       if (options.overlay) {
         options.overlay.notificationPresetPlacement = notificationPlacement.normalizePresetPlacements(options.overlay.notificationPresetPlacement);
       }
+      if (options.notification) playtimeText.normalizePlaytimeTexts(options.notification);
 
     } catch (err) {
       return reject(err);

@@ -662,6 +662,7 @@
         "overlayProgress": "Fremgang",
         "overlaySounds": "Lyder",
         "overlayEmulators": "Emulatorer og recomp",
+        "overlayPlaytime": "Spilletid",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Hvor popup-vinduene for fremgang vises (fremgangstrinnene på +1).",
         "overlayProgressScale": "Størrelse på fremgang",
         "overlayProgressScaleDesc": "Størrelsen på popup-vinduene for tellerfremgang, for eksempel mindre enn opplåsinger.",
+        "playtimePopups": {
+          "preset": "Preset for spilletid",
+          "presetDesc": "Samme som opplåsinger beholder preset og posisjon fra opplåsingene. Et annet preset brukes for alle spill, på sin egen posisjon hvis Varselpresets gir det en.",
+          "launch": "Spillstart",
+          "end": "Slutt på økten",
+          "titleField": "Tittel",
+          "textField": "Tekst",
+          "help": "La et felt stå tomt for standardteksten. {game} er navnet på spillet, {duration} hvor lenge du spilte."
+        },
         "progressSameAsUnlocks": "Samme som opplåsinger",
         "overlaySound": "Lyd",
         "overlaySoundDesc": "Lyden som spilles når popup-vinduet i spilloverlayet vises",
@@ -1209,6 +1219,8 @@
             "rare": "Sjelden",
             "scale": "Størrelse",
             "screen": "Skjerm",
+            "playtimeEnd": "Spilletid slutt",
+            "playtimeLaunch": "Spilletid start",
             "silver": "Sølv"
           },
           "previewOnScreen": "Forhåndsvis",

@@ -359,6 +359,12 @@ test('a test fired from a game previews that game, not the built-in sample', () 
   const [playtime] = notificationTest.testMessageAndOptions('playtime', options, game);
   assert.strictEqual(playtime.achievementDisplayName, 'Cyberpunk 2077');
   assert.strictEqual(playtime.icon, game.icon);
+  assert.strictEqual(playtime.achievementDescription, 'You played for 42 minutes');
+  // The Windows test shows the end-of-session words the user wrote, like a real session end.
+  const worded = { ...options, notification: { playtimeEndTitle: 'GG {game}', playtimeEndText: 'Session: {duration}' } };
+  const [ownWords] = notificationTest.testMessageAndOptions('playtime', worded, game);
+  assert.strictEqual(ownWords.achievementDisplayName, 'GG Cyberpunk 2077');
+  assert.strictEqual(ownWords.achievementDescription, 'Session: 42 minutes');
 
   // A partial payload still resolves: only the supplied fields override the sample.
   const [partial] = notificationTest.testMessageAndOptions('toast', options, { name: 'Undertale' });

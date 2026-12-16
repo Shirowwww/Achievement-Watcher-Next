@@ -84,9 +84,9 @@ Die Vorschau ist das echte Popup und bleibt oben, während die Regler scrollen.
 | Element | Was es zeigt |
 | --- | --- |
 | **Karte** | Das Popup in seiner eigenen Größe. |
-| **Vergleich** | Die vier Zustände nebeneinander. |
+| **Vergleich** | Alle Zustände nebeneinander, die beiden Spielzeit-Popups eingeschlossen. |
 | **Bildschirm** | Das Popup auf einem Schein-Bildschirm (720p bis 4K), in echter Größe und an seiner Position. **Position** und **Größe** lassen sich dort ändern. |
-| **Normal / Selten / 100 % / Fortschritt** | Welcher Zustand gezeigt wird. |
+| **Normal / Selten / 100 % / Fortschritt** | Welcher Zustand gezeigt wird. **Spielzeit Start** und **Spielzeit Ende** zeigen die Spielzeit-Popups, mit deinen eigenen Worten, falls du welche geschrieben hast (Einstellungen > Benachrichtigung > Spielzeit). |
 | **Abspielen** | Spielt Eingang, Halten und Ausgang des Popups einmal ab. |
 | **Hintergrund** | Worauf das Popup liegt: nichts, eine dunkle Szene, eine helle oder ein Bild aus Ihrer Bibliothek. |
 

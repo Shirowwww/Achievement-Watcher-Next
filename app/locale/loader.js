@@ -770,6 +770,22 @@ function translateUI(lang, locale, template) {
     $('#lbl-overlayPresetRpcs3').text(clear(opt.emuRowPs3));
     $('#lbl-overlayPresetShadps4').text(clear(opt.emuRowPs4));
     $('#lbl-overlayPresetKytyps5').text(clear(opt.emuRowPs5));
+    // The playtime card. Its empty boxes show the default words, which the Watchdog's strings hold.
+    const playtime = opt.playtimePopups;
+    if (playtime) {
+      $('#overlay-playtime-title').text(clear(titles.overlayPlaytime || ''));
+      $('#lbl-overlayPresetPlaytime').text(clear(playtime.preset));
+      $('#lbl-overlayPresetPlaytime').closest('li').find('.help').text(clear(playtime.presetDesc));
+      $('#option_overlayPresetPlaytime').attr('data-lang-same', clear(opt.progressSameAsUnlocks));
+      $("#option_overlayPresetPlaytime option[value='']").text(clear(opt.progressSameAsUnlocks));
+      $('#lbl-playtimeLaunch').text(clear(playtime.launch));
+      $('#lbl-playtimeEnd').text(clear(playtime.end));
+      $('#option_playtimeLaunchTitle, #option_playtimeEndTitle').attr('aria-label', clear(playtime.titleField));
+      $('#option_playtimeLaunchText, #option_playtimeEndText').attr('aria-label', clear(playtime.textField));
+      $('#option_playtimeLaunchText').attr('placeholder', clear((template.watchdog && template.watchdog.trackingPlaytime) || ''));
+      $('#option_playtimeEndText').attr('placeholder', clear((template.watchdog && template.watchdog.playedFor) || ''));
+      $('#playtime-text-help').text(clear(playtime.help));
+    }
     // Linux delivery routes, one per profile; the emulator rows share their labels with the card above.
     const route = opt.linuxRoute;
     if (route) {

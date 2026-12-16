@@ -662,6 +662,7 @@
         "overlayProgress": "Postup",
         "overlaySounds": "Zvuky",
         "overlayEmulators": "Emulátory a recomp",
+        "overlayPlaytime": "Herní čas",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Kde se zobrazují vyskakovací okna postupu (kroky postupu +1).",
         "overlayProgressScale": "Velikost postupu",
         "overlayProgressScaleDesc": "Velikost vyskakovacích oken postupu počítadel, například menší než u odemknutí.",
+        "playtimePopups": {
+          "preset": "Předvolba herního času",
+          "presetDesc": "Stejné jako odemknutí ponechá předvolbu a pozici odemknutí. Jiná předvolba platí pro všechny hry, na vlastní pozici, pokud jí ji Předvolby oznámení dají.",
+          "launch": "Spuštění hry",
+          "end": "Konec relace",
+          "titleField": "Nadpis",
+          "textField": "Text",
+          "help": "Prázdné pole použije výchozí text. {game} je název hry, {duration} doba hraní."
+        },
         "progressSameAsUnlocks": "Stejné jako odemknutí",
         "overlaySound": "Zvuk",
         "overlaySoundDesc": "Zvuk přehraný při zobrazení vyskakovacího overlaye",
@@ -1209,6 +1219,8 @@
             "rare": "Vzácné",
             "scale": "Měřítko",
             "screen": "Obrazovka",
+            "playtimeEnd": "Konec hraní",
+            "playtimeLaunch": "Začátek hraní",
             "silver": "Stříbro"
           },
           "previewOnScreen": "Náhled",

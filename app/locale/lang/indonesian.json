@@ -662,6 +662,7 @@
         "overlayProgress": "Progres",
         "overlaySounds": "Suara",
         "overlayEmulators": "Emulator dan recomp",
+        "overlayPlaytime": "Waktu bermain",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Tempat pop-up progres muncul (langkah progres +1).",
         "overlayProgressScale": "Skala progres",
         "overlayProgressScaleDesc": "Ukuran pop-up progres penghitung, misalnya lebih kecil daripada pembukaan.",
+        "playtimePopups": {
+          "preset": "Preset waktu bermain",
+          "presetDesc": "Sama seperti pembukaan memakai preset dan posisi pembukaan. Preset lain dipakai untuk semua game, di posisinya sendiri jika Preset notifikasi memberinya posisi.",
+          "launch": "Game dimulai",
+          "end": "Akhir sesi",
+          "titleField": "Judul",
+          "textField": "Teks",
+          "help": "Biarkan kotak kosong untuk teks bawaan. {game} adalah nama game, {duration} lama kamu bermain."
+        },
         "progressSameAsUnlocks": "Sama seperti pembukaan",
         "overlaySound": "Suara",
         "overlaySoundDesc": "Suara yang diputar saat pop-up overlay dalam game muncul",
@@ -1209,6 +1219,8 @@
             "rare": "Langka",
             "scale": "Skala",
             "screen": "Layar",
+            "playtimeEnd": "Selesai bermain",
+            "playtimeLaunch": "Mulai bermain",
             "silver": "Perak"
           },
           "previewOnScreen": "Pratinjau",

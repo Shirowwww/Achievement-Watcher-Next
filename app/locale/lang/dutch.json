@@ -662,6 +662,7 @@
         "overlayProgress": "Voortgang",
         "overlaySounds": "Geluiden",
         "overlayEmulators": "Emulators en recomp",
+        "overlayPlaytime": "Speeltijd",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Waar de voortgangspop-ups verschijnen (de +1-stappen van de voortgang).",
         "overlayProgressScale": "Schaal van voortgang",
         "overlayProgressScaleDesc": "Grootte van voortgangspop-ups van tellers, bijvoorbeeld kleiner dan bij ontgrendelingen.",
+        "playtimePopups": {
+          "preset": "Speeltijdpreset",
+          "presetDesc": "Zelfde als ontgrendelingen houdt de preset en positie van ontgrendelingen. Een andere preset geldt voor elk spel, op zijn eigen positie als Meldingspresets er een geeft.",
+          "launch": "Start van het spel",
+          "end": "Einde van de sessie",
+          "titleField": "Titel",
+          "textField": "Tekst",
+          "help": "Laat een vak leeg voor de standaardtekst. {game} is de naam van het spel, {duration} hoelang je speelde."
+        },
         "progressSameAsUnlocks": "Zelfde als ontgrendelingen",
         "overlaySound": "Geluid",
         "overlaySoundDesc": "Geluid dat klinkt wanneer de pop-up van de in-game overlay verschijnt",
@@ -1209,6 +1219,8 @@
             "rare": "Zeldzaam",
             "scale": "Schaal",
             "screen": "Scherm",
+            "playtimeEnd": "Speeltijd einde",
+            "playtimeLaunch": "Speeltijd begin",
             "silver": "Zilver"
           },
           "previewOnScreen": "Voorbeeld",

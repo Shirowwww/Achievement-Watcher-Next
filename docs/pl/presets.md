@@ -65,9 +65,9 @@ Podgląd to prawdziwe okienko i zostaje u góry, gdy kontrolki się przewijają.
 | Kontrolka | Co pokazuje |
 | --- | --- |
 | **Karta** | Okienko w jego własnym rozmiarze. |
-| **Porównaj** | Cztery stany obok siebie. |
+| **Porównaj** | Wszystkie stany obok siebie, razem z dwoma okienkami czasu gry. |
 | **Ekran** | Okienko na udawanym ekranie (od 720p do 4K), w prawdziwym rozmiarze i położeniu. Tam można zmienić **Położenie** i **Skalę**. |
-| **Normalny / Rzadkie / 100% / Postęp** | Który stan pokazać. |
+| **Normalny / Rzadkie / 100% / Postęp** | Który stan pokazać. **Początek gry** i **Koniec gry** pokazują okienka czasu gry, z twoimi słowami, jeśli je wpisałeś (Ustawienia > Powiadomienia > Czas gry). |
 | **Odtwórz** | Odtwarza raz wejście, pokaz i wyjście okienka. |
 | **Tło** | Na czym leży okienko: nic, ciemna scena, jasna albo obraz z twojej biblioteki. |
 

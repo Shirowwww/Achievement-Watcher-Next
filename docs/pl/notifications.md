@@ -127,6 +127,14 @@ Okienka postępu ogłaszają licznik, który idzie naprzód (pokonaj 50 wrogów,
 
 Lista nakładki ma własne skróty klawiszowe (zobacz [przewodnik po nakładce](overlay.md#keyboard-shortcuts-overlay-open)) i można nią sterować gamepadem (zobacz [przewodnik po kontrolerze](controller.md)).
 
+### Okienka czasu gry {#playtime-popups}
+
+Gdy **Powiadomienia o czasie gry** są włączone, okienko informuje o uruchomieniu gry, a po jej zamknięciu o tym, ile grałeś.
+
+- **Ustawienie czasu gry** wybiera ustawienie, które je rysuje. **Taki sam jak odblokowania** zachowuje ustawienie i pozycję odblokowań. Inne ustawienie działa dla każdej gry, także tej z własnym ustawieniem, w pozycji nadanej przez **Pozycja dla każdego ustawienia**, jeśli ją ma.
+- **Uruchomienie gry** i **Koniec sesji** przyjmują własny tytuł i tekst: `{game}` to nazwa gry, `{duration}` czas gry. Puste pole zostawia zwykły tekst. Okienko i powiadomienia systemowe pokazują te same słowa.
+- W **Presety powiadomień** przyciski **Początek gry** i **Koniec gry** nad podglądem pokazują, jak dane ustawienie je rysuje.
+
 ## Zachowanie dla gry {#per-game-behavior}
 
 Otwórz panel narzędzi gry i wybierz **Powiadomienia**, aby dać jej własny preset, położenie, dźwięk lub skalę.

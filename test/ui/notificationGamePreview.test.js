@@ -72,7 +72,8 @@ test('the preview names the game somewhere the overlay actually renders', () => 
   // `displayName` carries the achievement title on this path, so a real unlock never prints the
   // game name: the description is the only slot a preview can use to say which game it is.
   assert.match(body, /texts\[kindName\]\.description = game\.name/, 'the game must be named in a rendered slot');
-  assert.match(body, /texts\.playtime\.displayName = game\.name/, 'playtime keeps the game in its title');
+  // Playtime names the game in its title, as a live one does, unless the user wrote their own words.
+  assert.match(body, /playtime: playtimeSample\(playtimePhase, \(game && game\.name\) \|\|/, 'playtime keeps the game in its title');
   // The dead field must not come back.
   assert.doesNotMatch(body, /gameDisplayName:/, 'gameDisplayName is not read on the renderer path');
 });

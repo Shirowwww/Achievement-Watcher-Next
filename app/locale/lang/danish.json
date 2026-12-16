@@ -662,6 +662,7 @@
         "overlayProgress": "Fremskridt",
         "overlaySounds": "Lyde",
         "overlayEmulators": "Emulatorer og recomp",
+        "overlayPlaytime": "Spilletid",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Hvor pop op-vinduerne med fremskridt vises (fremskridtstrinene på +1).",
         "overlayProgressScale": "Størrelse på fremskridt",
         "overlayProgressScaleDesc": "Størrelsen på pop op-vinduer med fremskridt for tællere, for eksempel mindre end oplåsninger.",
+        "playtimePopups": {
+          "preset": "Preset til spilletid",
+          "presetDesc": "Samme som oplåsninger beholder oplåsningernes preset og position. Et andet preset bruges til alle spil, på sin egen position, hvis Notifikationspresets giver det en.",
+          "launch": "Spilstart",
+          "end": "Sessionens slutning",
+          "titleField": "Titel",
+          "textField": "Tekst",
+          "help": "Lad et felt stå tomt for standardteksten. {game} er spillets navn, {duration} hvor længe du spillede."
+        },
         "progressSameAsUnlocks": "Samme som oplåsninger",
         "overlaySound": "Lyd",
         "overlaySoundDesc": "Lyd, der afspilles, når pop op-vinduet i overlayet vises",
@@ -1209,6 +1219,8 @@
             "rare": "Sjælden",
             "scale": "Størrelse",
             "screen": "Skærm",
+            "playtimeEnd": "Spilletid slut",
+            "playtimeLaunch": "Spilletid start",
             "silver": "Sølv"
           },
           "previewOnScreen": "Forhåndsvis",

@@ -662,6 +662,7 @@
         "overlayProgress": "进度",
         "overlaySounds": "音效",
         "overlayEmulators": "模拟器与 recomp",
+        "overlayPlaytime": "游戏时间",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "进度弹窗（进度的 +1 步骤）出现的位置。",
         "overlayProgressScale": "进度大小",
         "overlayProgressScaleDesc": "计数器进度弹窗的大小，例如比解锁弹窗更小。",
+        "playtimePopups": {
+          "preset": "游戏时间预设",
+          "presetDesc": "“与解锁相同”沿用解锁的预设和位置。选择其他预设则用于所有游戏，若在通知预设中为它设置了位置，则显示在该位置。",
+          "launch": "游戏启动",
+          "end": "会话结束",
+          "titleField": "标题",
+          "textField": "文本",
+          "help": "留空则使用默认文本。{game} 为游戏名称，{duration} 为游玩时长。"
+        },
         "progressSameAsUnlocks": "与解锁相同",
         "overlaySound": "声音",
         "overlaySoundDesc": "游戏内叠加层弹窗出现时播放的声音",
@@ -1209,6 +1219,8 @@
             "rare": "稀有",
             "scale": "缩放",
             "screen": "屏幕",
+            "playtimeEnd": "游戏时间结束",
+            "playtimeLaunch": "游戏时间开始",
             "silver": "银"
           },
           "previewOnScreen": "预览",

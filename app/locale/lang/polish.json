@@ -662,6 +662,7 @@
         "overlayProgress": "Postęp",
         "overlaySounds": "Dźwięki",
         "overlayEmulators": "Emulatory i recomp",
+        "overlayPlaytime": "Czas gry",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Gdzie pojawiają się wyskakujące powiadomienia o postępie (kroki postępu +1).",
         "overlayProgressScale": "Rozmiar postępu",
         "overlayProgressScaleDesc": "Rozmiar wyskakujących powiadomień o postępie liczników, na przykład mniejszy niż odblokowań.",
+        "playtimePopups": {
+          "preset": "Ustawienie czasu gry",
+          "presetDesc": "Taki sam jak odblokowania zachowuje ustawienie i pozycję odblokowań. Inne ustawienie działa dla każdej gry, we własnej pozycji, jeśli Presety powiadomień ją nadają.",
+          "launch": "Uruchomienie gry",
+          "end": "Koniec sesji",
+          "titleField": "Tytuł",
+          "textField": "Tekst",
+          "help": "Puste pole oznacza domyślny tekst. {game} to nazwa gry, {duration} czas gry."
+        },
         "progressSameAsUnlocks": "Taki sam jak odblokowania",
         "overlaySound": "Dźwięk",
         "overlaySoundDesc": "Dźwięk odtwarzany, gdy pojawia się wyskakująca nakładka",
@@ -1209,6 +1219,8 @@
             "rare": "Rzadkie",
             "scale": "Skala",
             "screen": "Ekran",
+            "playtimeEnd": "Koniec gry",
+            "playtimeLaunch": "Początek gry",
             "silver": "Srebro"
           },
           "previewOnScreen": "Podgląd",

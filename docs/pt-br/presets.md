@@ -82,9 +82,9 @@ A prévia é o popup de verdade, e fica no topo enquanto os controles rolam.
 | Controle | O que mostra |
 | --- | --- |
 | **Cartão** | O popup no próprio tamanho. |
-| **Comparar** | Os quatro estados lado a lado. |
+| **Comparar** | Todos os estados lado a lado, incluindo os dois popups de tempo de jogo. |
 | **Tela** | O popup numa tela simulada (de 720p a 4K), no tamanho e na posição reais. Ali se mudam **Posição** e **Escala**. |
-| **Normal / Rara / 100% / Progresso** | Qual estado mostrar. |
+| **Normal / Rara / 100% / Progresso** | Qual estado mostrar. **Início da partida** e **Fim da partida** mostram os popups de tempo de jogo, com suas próprias palavras se você escreveu alguma (Configurações > Notificação > Tempo de jogo). |
 | **Reproduzir** | Toca uma vez a entrada, a permanência e a saída do popup. |
 | **Fundo** | Sobre o que o popup aparece: nada, uma cena escura, uma clara ou uma imagem da sua biblioteca. |
 

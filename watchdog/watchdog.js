@@ -142,6 +142,7 @@ const saveRedirects = require(sharedAppModulePath('util/saveRedirects.js'));
 const shortcutSaveIds = require(sharedAppModulePath('util/shortcutSaveIds.js'));
 const xboxPc = require(sharedAppModulePath('parser/xboxPcCore.js'));
 const progressMute = require(sharedAppModulePath('parser/progressMute.js'));
+const playtimeText = require(sharedAppModulePath('util/playtimeText.js'));
 progressMute.setUserDataPath(userDataDir());
 const { configuredExecutable } = require(sharedAppModulePath('parser/exeList.js'));
 const { findProgressSchema } = require(sharedAppModulePath('parser/statProgress.js'));
@@ -357,12 +358,13 @@ function showPlaytimePopup(game, playedSeconds) {
   const wdStrings = notifyStrings.forLang(app.options.achievement.lang);
   const hdLang = notifyStrings.humanizeLocale(app.options.achievement.lang);
   let description;
+  let duration = '';
   if (playedSeconds != null) {
-    const humanized =
+    duration =
       playedSeconds < 60
         ? humanizeDuration(playedSeconds * 1000, { language: hdLang, units: ['s'], round: true })
         : humanizeDuration(playedSeconds * 1000, { language: hdLang, units: ['h', 'm'], round: true });
-    description = notifyStrings.interpolate(wdStrings.playedFor, { duration: humanized });
+    description = notifyStrings.interpolate(wdStrings.playedFor, { duration });
   } else {
     description = wdStrings.trackingPlaytime;
   }
@@ -378,6 +380,8 @@ function showPlaytimePopup(game, playedSeconds) {
       gameIcon: artwork.gameIcon,
       image: artwork.image,
       silent: true, // playtime overlay notifications never play a sound
+      // The user's own words, filled in by toaster.js once the game's shown title is known.
+      playtimeText: { phase: playedSeconds != null ? 'end' : 'launch', duration, texts: playtimeText.playtimeTextsOf(app.options.notification) },
     },
     notifyOptions(app.options, { toastId: app.toastID, attribution: 'AW Next', imageIntegration: '1', sound: false, rumble: false })
   );

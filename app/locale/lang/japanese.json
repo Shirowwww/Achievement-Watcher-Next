@@ -662,6 +662,7 @@
         "overlayProgress": "進捗",
         "overlaySounds": "サウンド",
         "overlayEmulators": "エミュレーターと recomp",
+        "overlayPlaytime": "プレイ時間",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "進捗ポップアップ（進捗の+1ステップ）を表示する場所です。",
         "overlayProgressScale": "進捗のサイズ",
         "overlayProgressScaleDesc": "カウンターの進捗ポップアップのサイズです。たとえば解除より小さくできます。",
+        "playtimePopups": {
+          "preset": "プレイ時間のプリセット",
+          "presetDesc": "「解除と同じ」は実績解除のプリセットと位置を使います。別のプリセットはすべてのゲームに使われ、通知プリセットで位置が設定されていればその位置に表示されます。",
+          "launch": "ゲーム起動時",
+          "end": "セッション終了時",
+          "titleField": "タイトル",
+          "textField": "テキスト",
+          "help": "空欄にすると既定の文が表示されます。{game} はゲーム名、{duration} はプレイした時間です。"
+        },
         "progressSameAsUnlocks": "解除と同じ",
         "overlaySound": "サウンド",
         "overlaySoundDesc": "ゲーム内オーバーレイのポップアップ表示時に再生されるサウンド",
@@ -1209,6 +1219,8 @@
             "rare": "レア",
             "scale": "拡大率",
             "screen": "画面",
+            "playtimeEnd": "プレイ終了",
+            "playtimeLaunch": "プレイ開始",
             "silver": "シルバー"
           },
           "previewOnScreen": "プレビュー",

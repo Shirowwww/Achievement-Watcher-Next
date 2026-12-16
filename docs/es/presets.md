@@ -82,9 +82,9 @@ La vista previa es el popup real, y se queda arriba mientras los controles se de
 | Control | Qué muestra |
 | --- | --- |
 | **Tarjeta** | El popup a su tamaño real. |
-| **Comparar** | Los cuatro estados uno al lado de otro. |
+| **Comparar** | Todos los estados uno al lado de otro, incluidos los dos popups de tiempo de juego. |
 | **Pantalla** | El popup en una pantalla simulada (de 720p a 4K), a su tamaño real y en su posición. Ahí se cambian **Posición** y **Escala**. |
-| **Normal / Raro / 100 % / Progreso** | Qué estado mostrar. |
+| **Normal / Raro / 100 % / Progreso** | Qué estado mostrar. **Inicio de partida** y **Fin de partida** muestran los popups de tiempo de juego, con tus propias palabras si escribiste alguna (Ajustes > Notificación > Tiempo de juego). |
 | **Reproducir** | Reproduce una vez la entrada, la espera y la salida del popup. |
 | **Fondo** | Sobre qué se ve el popup: nada, una escena oscura, una clara o una imagen de tu biblioteca. |
 

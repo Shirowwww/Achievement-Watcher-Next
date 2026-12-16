@@ -152,6 +152,14 @@ The overlay list has its own keyboard shortcuts (see the
 [Overlay guide](overlay.md#keyboard-shortcuts-overlay-open)) and can be driven with a gamepad (see the
 [Controller guide](controller.md)).
 
+### Playtime popups
+
+With **Playtime notifications** on, a popup says when a game starts and how long you played when it closes.
+
+- **Playtime preset** picks the preset that draws them. **Same as unlocks** keeps the unlock preset and position. Another preset is used for every game, even one with a preset of its own, at the position **Position per preset** gives it, if any.
+- **Game launch** and **End of session** take your own title and text: `{game}` is the game's name, `{duration}` how long you played. A box left empty keeps the usual text. The same words show in the popup and in system notifications.
+- In **Notification presets**, **Playtime start** and **Playtime end** above the preview show how a preset draws them.
+
 ## Per-game behavior
 
 Open a game's tools panel and choose **Notification** to give that game its own preset, position,

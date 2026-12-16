@@ -2,10 +2,11 @@
 
 /*
   Overlay notification preset resolution. Priority: per-game override > platform preset
-  (Xenia/RPCS3/ShadPS4) > main preset. Deliberately no per-type preset: a rare unlock or 100%
+  (Xenia/RPCS3/ShadPS4) > main preset. No per-type preset for unlocks: a rare unlock or 100%
   completion is a STATE every preset paints itself (`state-rare`/`tier-*`/`state-platinum`), so a
   second preset for them would be a second way to express the same thing - one that could disagree
-  with itself.
+  with itself. Playtime is not an unlock state, so it may have a preset of its own, which then
+  comes first for every game, as a separate progress position does.
 */
 
 const { emulatorPlatformOf } = require('./sourceIdentity.js');
@@ -86,14 +87,22 @@ const sourcePlatform = emulatorPlatformOf;
   first that does, so a per-game override naming a preset that was since deleted or renamed falls
   back to the platform/global choice instead of jumping straight to the default.
 */
-function presetPriority({ presets = {}, source = '' } = {}) {
+function presetPriority({ presets = {}, source = '', kind = '' } = {}) {
   const platform = sourcePlatform(source);
   return [
+    String(kind || '').toLowerCase() === 'playtime' ? presets.playtime || '' : '',
     // One game, chosen in its own panel: more specific than anything else, so it wins.
     presets.game || '',
     platform ? presets[platform] || '' : '',
     presets.main || DEFAULT_PRESET,
   ].filter(Boolean);
+}
+
+// Whether the preset that paints a popup is the one picked for playtime (or what its old name became).
+function isPlaytimePreset(resolvedName, pickedName) {
+  const picked = String(pickedName == null ? '' : pickedName).trim();
+  if (!picked || !resolvedName) return false;
+  return resolvedName === picked || legacyPresetAlias(picked) === resolvedName;
 }
 
 function resolvePreset(args) {
@@ -125,6 +134,7 @@ module.exports = {
   legacyPresetAlias,
   sourcePlatform,
   presetPriority,
+  isPlaytimePreset,
   resolvePreset,
   resolveAvailablePresetName,
   resolveAvailablePreset,

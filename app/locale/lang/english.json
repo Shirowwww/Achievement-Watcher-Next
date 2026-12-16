@@ -662,6 +662,7 @@
         "overlayProgress": "Progress",
         "overlaySounds": "Sounds",
         "overlayEmulators": "Emulators and recomp",
+        "overlayPlaytime": "Playtime",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Where progress popups appear (the +1 progress steps).",
         "overlayProgressScale": "Progress scale",
         "overlayProgressScaleDesc": "Size of counter progress popups, for example smaller than unlocks.",
+        "playtimePopups": {
+          "preset": "Playtime preset",
+          "presetDesc": "Same as unlocks keeps the unlock preset and position. Another preset is used for every game, at its own position when Notification presets gives it one.",
+          "launch": "Game launch",
+          "end": "End of session",
+          "titleField": "Title",
+          "textField": "Text",
+          "help": "Leave a box empty for the default text. {game} is the game’s name, {duration} how long you played."
+        },
         "progressSameAsUnlocks": "Same as unlocks",
         "overlaySound": "Sound",
         "overlaySoundDesc": "Sound played when the in-game overlay popup appears",
@@ -1209,6 +1219,8 @@
             "rare": "Rare",
             "scale": "Scale",
             "screen": "Screen",
+            "playtimeEnd": "Playtime end",
+            "playtimeLaunch": "Playtime start",
             "silver": "Silver"
           },
           "previewOnScreen": "Preview",

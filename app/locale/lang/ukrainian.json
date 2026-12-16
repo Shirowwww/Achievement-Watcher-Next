@@ -662,6 +662,7 @@
         "overlayProgress": "Прогрес",
         "overlaySounds": "Звуки",
         "overlayEmulators": "Емулятори та recomp",
+        "overlayPlaytime": "Час гри",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Де з’являються спливаючі вікна прогресу (кроки прогресу +1).",
         "overlayProgressScale": "Розмір прогресу",
         "overlayProgressScaleDesc": "Розмір спливаючих вікон прогресу лічильників, наприклад менший, ніж у розблокувань.",
+        "playtimePopups": {
+          "preset": "Пресет часу гри",
+          "presetDesc": "«Як розблокування» залишає пресет і позицію розблокувань. Інший пресет застосовується до всіх ігор, на власній позиції, якщо її задано в розділі «Пресети сповіщень».",
+          "launch": "Запуск гри",
+          "end": "Кінець сеансу",
+          "titleField": "Заголовок",
+          "textField": "Текст",
+          "help": "Порожнє поле показує текст за замовчуванням. {game} - назва гри, {duration} - скільки ви грали."
+        },
         "progressSameAsUnlocks": "Як розблокування",
         "overlaySound": "Звук",
         "overlaySoundDesc": "Звук, що відтворюється при появі спливаючого оверлея",
@@ -1209,6 +1219,8 @@
             "rare": "Рідкісне",
             "scale": "Масштаб",
             "screen": "Екран",
+            "playtimeEnd": "Кінець гри",
+            "playtimeLaunch": "Початок гри",
             "silver": "Срібло"
           },
           "previewOnScreen": "Попередній перегляд",

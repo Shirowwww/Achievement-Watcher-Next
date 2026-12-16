@@ -662,6 +662,7 @@
         "overlayProgress": "İlerleme",
         "overlaySounds": "Sesler",
         "overlayEmulators": "Emülatörler ve recomp",
+        "overlayPlaytime": "Oyun süresi",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "İlerleme açılır pencerelerinin göründüğü yer (ilerlemedeki +1 adımları).",
         "overlayProgressScale": "İlerleme boyutu",
         "overlayProgressScaleDesc": "Sayaç ilerlemesi açılır pencerelerinin boyutu, örneğin kilit açmalardan daha küçük.",
+        "playtimePopups": {
+          "preset": "Oyun süresi ön ayarı",
+          "presetDesc": "Kilit açmalarla aynı, kilit açmaların ön ayarını ve konumunu korur. Başka bir ön ayar her oyun için kullanılır; Bildirim ön ayarları ona bir konum verdiyse kendi konumunda gösterilir.",
+          "launch": "Oyun başlangıcı",
+          "end": "Oturum sonu",
+          "titleField": "Başlık",
+          "textField": "Metin",
+          "help": "Varsayılan metin için kutuyu boş bırak. {game} oyunun adı, {duration} ne kadar oynadığın."
+        },
         "progressSameAsUnlocks": "Kilit açmalarla aynı",
         "overlaySound": "Ses",
         "overlaySoundDesc": "Oyun içi yer paylaşımı açılır penceresi göründüğünde çalınan ses",
@@ -1209,6 +1219,8 @@
             "rare": "Nadir",
             "scale": "Ölçek",
             "screen": "Ekran",
+            "playtimeEnd": "Oyun süresi sonu",
+            "playtimeLaunch": "Oyun süresi başlangıcı",
             "silver": "Gümüş"
           },
           "previewOnScreen": "Önizleme",

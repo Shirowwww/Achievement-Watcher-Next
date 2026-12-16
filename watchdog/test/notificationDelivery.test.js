@@ -136,11 +136,14 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
     '../decky/notice.js': require('../decky/notice.js'),
     '../util/soundPlayer.js': { play: async () => {} },
     '../util/notificationVolume.js': require('../util/notificationVolume.js'),
+    // App modules come by absolute path (playtime words); the game title store finds no profile here.
+    '../util/sharedAppModule.js': require('../util/sharedAppModule.js'),
   };
 
   const module = { exports: {} };
   new Function('require', 'module', 'exports', 'process', '__dirname', TOASTER)(
     (request) => {
+      if (path.isAbsolute(request) && /[\\/]app[\\/]util[\\/]playtimeText\.js$/.test(request)) return require(request);
       if (!(request in stubs)) throw new Error(`Unexpected module request: ${request}`);
       return stubs[request];
     },
@@ -445,6 +448,41 @@ test('playtime notifications are not what the per-game memory learns from', asyn
   const { notify } = loadToaster();
   await notify(unlock({ notificationType: 'playtime', silent: true }), options('auto'));
   assert.equal(transportMemory.entryForGame('480'), null);
+});
+
+/*
+  The user's own words for a playtime popup are filled in once, here, so the popup, the toast and
+  the feed carry the same text. They stay plain text: every place that shows them sets text.
+*/
+test('custom playtime words reach the popup, the toast and the feed alike', async () => {
+  const { notify, calls } = loadToaster();
+  const texts = { endTitle: '<b>{game}</b> over', endText: '{duration} well spent' };
+  await notify(
+    unlock({ notificationType: 'playtime', silent: true, achievementDisplayName: 'Spacewar', achievementDescription: 'You played for 5 minutes', playtimeText: { phase: 'end', duration: '5 minutes', texts } }),
+    options('both', { transport: { mode: 'both', websocket: true } })
+  );
+  const args = calls.overlays[0];
+  assert.ok(args.includes('--displayName=<b>Spacewar</b> over'));
+  assert.ok(args.includes('--description=5 minutes well spent'));
+  assert.equal(calls.toasts[0][0].achievementDisplayName, '<b>Spacewar</b> over');
+  assert.equal(calls.toasts[0][0].achievementDescription, '5 minutes well spent');
+  assert.equal(calls.broadcasts[0].displayName, '<b>Spacewar</b> over');
+  assert.equal(calls.broadcasts[0].description, '5 minutes well spent');
+  assert.equal('playtimeText' in calls.toasts[0][0], false);
+  // Still silent, and never a souvenir.
+  assert.ok(args.includes('--silent=1'));
+  assert.equal(calls.shots.length, 0);
+});
+
+test('playtime without words of its own keeps the game title and the default line', async () => {
+  const { notify, calls } = loadToaster();
+  await notify(
+    unlock({ notificationType: 'playtime', silent: true, achievementDisplayName: 'Spacewar', achievementDescription: 'Tracking playtime', playtimeText: { phase: 'launch', duration: '', texts: { launchTitle: '', launchText: '' } } }),
+    options('overlay')
+  );
+  const args = calls.overlays[0];
+  assert.ok(args.includes('--displayName=Spacewar'));
+  assert.ok(args.includes('--description=Tracking playtime'));
 });
 
 // The overlay popup already plays the game's own sound; a Windows notification for the same game

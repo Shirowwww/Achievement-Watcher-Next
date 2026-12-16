@@ -662,6 +662,7 @@
         "overlayProgress": "ความคืบหน้า",
         "overlaySounds": "เสียง",
         "overlayEmulators": "อีมูเลเตอร์และ recomp",
+        "overlayPlaytime": "เวลาเล่น",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "ตำแหน่งที่ป็อปอัปความคืบหน้า (ขั้น +1 ของความคืบหน้า) แสดงขึ้น",
         "overlayProgressScale": "ขนาดความคืบหน้า",
         "overlayProgressScaleDesc": "ขนาดของป็อปอัปความคืบหน้าของตัวนับ เช่น เล็กกว่าการปลดล็อก",
+        "playtimePopups": {
+          "preset": "พรีเซ็ตเวลาเล่น",
+          "presetDesc": "เหมือนการปลดล็อกจะใช้พรีเซ็ตและตำแหน่งเดียวกับการปลดล็อก พรีเซ็ตอื่นจะใช้กับทุกเกม ที่ตำแหน่งของตัวเองหากตั้งไว้ในพรีเซตการแจ้งเตือน",
+          "launch": "เริ่มเกม",
+          "end": "จบเซสชัน",
+          "titleField": "หัวเรื่อง",
+          "textField": "ข้อความ",
+          "help": "เว้นช่องว่างไว้เพื่อใช้ข้อความเริ่มต้น {game} คือชื่อเกม {duration} คือเวลาที่คุณเล่น"
+        },
         "progressSameAsUnlocks": "เหมือนการปลดล็อก",
         "overlaySound": "เสียง",
         "overlaySoundDesc": "เสียงที่เล่นเมื่อป็อปอัปโอเวอร์เลย์ในเกมปรากฏ",
@@ -1209,6 +1219,8 @@
             "rare": "หายาก",
             "scale": "สเกล",
             "screen": "หน้าจอ",
+            "playtimeEnd": "จบเวลาเล่น",
+            "playtimeLaunch": "เริ่มเวลาเล่น",
             "silver": "เงิน"
           },
           "previewOnScreen": "ดูตัวอย่าง",

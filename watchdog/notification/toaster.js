@@ -168,6 +168,34 @@ function applyGameTitle(message, option) {
   }
 }
 
+/*
+  The playtime popup's title and line, the user's own texts filled in with the title shown above, so
+  the popup, the toast and the Linux notification all say the same. Empty texts keep the defaults.
+*/
+function applyPlaytimeText(message) {
+  const custom = message.playtimeText;
+  delete message.playtimeText;
+  const game = message.gameDisplayName || message.achievementDisplayName || '';
+  if (message.gameDisplayName) message.achievementDisplayName = message.gameDisplayName;
+  if (!custom || typeof custom !== 'object') return;
+  try {
+    const { sharedAppModulePath } = require('../util/sharedAppModule.js');
+    const { resolvePlaytimeText } = require(sharedAppModulePath('util/playtimeText.js'));
+    const words = resolvePlaytimeText({
+      phase: custom.phase,
+      texts: custom.texts,
+      game,
+      duration: custom.duration,
+      defaultTitle: message.achievementDisplayName,
+      defaultText: message.achievementDescription,
+    });
+    message.achievementDisplayName = words.title;
+    message.achievementDescription = words.text;
+  } catch (err) {
+    debug.warn(`[notify] playtime texts unavailable, defaults kept: ${err.message || err}`);
+  }
+}
+
 // The overlay popup picks its sound with the same rule (enqueueNotificationFromArgs in the app).
 function chooseToastSound(message, overlay) {
   return notificationSound.chooseSound({
@@ -300,10 +328,8 @@ module.exports = async (message, option = {}) => {
     applyGameTitle(message, option);
     applyCustomGameIcon(message);
     applyLibraryArt(message);
-    // Playtime uses the game title, not an achievement label.
-    if (message.notificationType === 'playtime' && message.gameDisplayName) {
-      message.achievementDisplayName = message.gameDisplayName;
-    }
+    // Playtime uses the game title, not an achievement label, unless the user wrote their own words.
+    if (message.notificationType === 'playtime') applyPlaytimeText(message);
 
     // One decision per notification, taken here and nowhere else. Every caller passes the configured
     // mode; which transports run, and whether a fallback is even permitted, is settled before a

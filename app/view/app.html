@@ -2668,6 +2668,38 @@
                   </ul>
                 </div>
 
+                <!-- Playtime popups: their own preset ('' = the unlock one) and the user's own words
+                     ('' = the localized default, util/playtimeText.js). Bound and read by id. -->
+                <div class="arrow-list notify-card">
+                  <div class="title"><span id="overlay-playtime-title"></span></div>
+                  <ul id="options-notify-playtime">
+                    <li class="hasHelper">
+                      <div class="left"><i class="fas fa-stopwatch"></i> <span id="lbl-overlayPresetPlaytime"></span></div>
+                      <div class="right">
+                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                        <select autocomplete="off" class="dropdown" id="option_overlayPresetPlaytime"></select>
+                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                      </div>
+                      <div class="help"></div>
+                    </li>
+                    <li class="playtime-text-row">
+                      <div class="left"><i class="fas fa-play"></i> <span id="lbl-playtimeLaunch"></span></div>
+                      <div class="playtime-text-fields">
+                        <input type="text" id="option_playtimeLaunchTitle" maxlength="120" autocomplete="off" spellcheck="false" placeholder="{game}" aria-describedby="playtime-text-help" />
+                        <input type="text" id="option_playtimeLaunchText" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="playtime-text-help" />
+                      </div>
+                    </li>
+                    <li class="playtime-text-row">
+                      <div class="left"><i class="fas fa-flag-checkered"></i> <span id="lbl-playtimeEnd"></span></div>
+                      <div class="playtime-text-fields">
+                        <input type="text" id="option_playtimeEndTitle" maxlength="120" autocomplete="off" spellcheck="false" placeholder="{game}" aria-describedby="playtime-text-help" />
+                        <input type="text" id="option_playtimeEndText" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="playtime-text-help" />
+                      </div>
+                    </li>
+                    <li class="playtime-text-help"><p class="help" id="playtime-text-help"></p></li>
+                  </ul>
+                </div>
+
                 <div class="arrow-list notify-card">
                   <div class="title"><span id="overlay-sounds-title"></span></div>
                   <ul id="options-notify-sounds">
@@ -3463,13 +3495,19 @@
                             <button type="button" data-view="compare" data-lang="preview.compare"></button>
                             <button type="button" data-view="screen" data-lang="preview.screen"></button>
                           </div>
-                          <div class="pd-seg" id="pd-state">
-                            <button type="button" class="is-on" data-state="normal" data-lang="preview.normal"></button>
-                            <button type="button" data-state="bronze" data-lang="preview.bronze"></button>
-                            <button type="button" data-state="silver" data-lang="preview.silver"></button>
-                            <button type="button" data-state="gold" data-lang="preview.gold"></button>
-                            <button type="button" data-state="completion" data-lang="preview.completion"></button>
-                            <button type="button" data-state="progress" data-lang="preview.progress"></button>
+                          <div class="pd-states" id="pd-state">
+                            <div class="pd-seg">
+                              <button type="button" class="is-on" data-state="normal" data-lang="preview.normal"></button>
+                              <button type="button" data-state="bronze" data-lang="preview.bronze"></button>
+                              <button type="button" data-state="silver" data-lang="preview.silver"></button>
+                              <button type="button" data-state="gold" data-lang="preview.gold"></button>
+                              <button type="button" data-state="completion" data-lang="preview.completion"></button>
+                              <button type="button" data-state="progress" data-lang="preview.progress"></button>
+                            </div>
+                            <div class="pd-seg">
+                              <button type="button" data-state="playtime-launch" data-lang="preview.playtimeLaunch"></button>
+                              <button type="button" data-state="playtime-end" data-lang="preview.playtimeEnd"></button>
+                            </div>
                           </div>
                           <button type="button" id="pd-play" class="inline-action-btn secondary"><i class="fas fa-play"></i> <span data-lang="preview.play"></span></button>
                         </div>
@@ -3762,6 +3800,14 @@
                             <!-- Progress is a state the preset draws too, so it gets a comparison row. -->
                             <div class="pd-compare-row" data-state="progress">
                               <span class="pd-compare-label" data-lang="preview.progress"></span>
+                              <div class="pd-compare-frame"></div>
+                            </div>
+                            <div class="pd-compare-row" data-state="playtime-launch">
+                              <span class="pd-compare-label" data-lang="preview.playtimeLaunch"></span>
+                              <div class="pd-compare-frame"></div>
+                            </div>
+                            <div class="pd-compare-row" data-state="playtime-end">
+                              <span class="pd-compare-label" data-lang="preview.playtimeEnd"></span>
                               <div class="pd-compare-frame"></div>
                             </div>
                           </div>

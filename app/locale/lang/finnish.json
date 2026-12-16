@@ -662,6 +662,7 @@
         "overlayProgress": "Edistyminen",
         "overlaySounds": "Äänet",
         "overlayEmulators": "Emulaattorit ja recomp",
+        "overlayPlaytime": "Peliaika",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Missä edistymisen ponnahdusilmoitukset näkyvät (edistymisen +1-askeleet).",
         "overlayProgressScale": "Edistymisen koko",
         "overlayProgressScaleDesc": "Laskurien edistymisen ponnahdusilmoitusten koko, esimerkiksi avauksia pienempi.",
+        "playtimePopups": {
+          "preset": "Peliajan esiasetus",
+          "presetDesc": "Sama kuin avauksilla pitää avausten esiasetuksen ja sijainnin. Muu esiasetus koskee kaikkia pelejä, omassa sijainnissaan, jos Ilmoitusten esiasetukset antaa sille sellaisen.",
+          "launch": "Pelin käynnistys",
+          "end": "Istunnon loppu",
+          "titleField": "Otsikko",
+          "textField": "Teksti",
+          "help": "Tyhjä kenttä näyttää oletustekstin. {game} on pelin nimi, {duration} pelattu aika."
+        },
         "progressSameAsUnlocks": "Sama kuin avauksilla",
         "overlaySound": "Ääni",
         "overlaySoundDesc": "Ääni, joka soitetaan pelinsisäisen ponnahdusilmoituksen tullessa näkyviin",
@@ -1209,6 +1219,8 @@
             "rare": "Harvinainen",
             "scale": "Koko",
             "screen": "Näyttö",
+            "playtimeEnd": "Peliaika päättyy",
+            "playtimeLaunch": "Peliaika alkaa",
             "silver": "Hopea"
           },
           "previewOnScreen": "Esikatselu",

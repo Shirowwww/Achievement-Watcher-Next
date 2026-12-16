@@ -77,9 +77,9 @@ The preview is the real popup, and it stays at the top while the controls scroll
 | Control | What it shows |
 | --- | --- |
 | **Card** | The popup at its own size. |
-| **Compare** | The four states side by side. |
+| **Compare** | Every state side by side, the two playtime popups included. |
 | **Screen** | The popup on a mock screen (720p to 4K), at its true size and in its set position. **Position** and **Scale** can be changed there. |
-| **Normal / Rare / 100% / Progress** | Which state to show. |
+| **Normal / Rare / 100% / Progress** | Which state to show. **Playtime start** and **Playtime end** show the playtime popups, in your own words if you wrote some (Settings > Notification > Playtime). |
 | **Play** | Plays the popup's entry, hold and exit once. |
 | **Backdrop** | What the popup sits on: nothing, a dark scene, a bright one, or artwork from your library. |
 

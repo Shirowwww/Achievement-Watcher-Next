@@ -165,21 +165,26 @@ function anchorPatch(bounds, anchor, point) {
   return { presets: { ...presets, [preset]: point } };
 }
 
+const isPlaytime = (kind) => String(kind || '').toLowerCase() === 'playtime';
+
 // Achievement popups (rare and 100% states included) and progress following them take a preset's
-// own placement; playtime keeps the general one.
-function presetPlacementApplies(kind, preset) {
-  return Boolean(preset && preset.position) && String(kind || '').toLowerCase() !== 'playtime';
+// own placement. Playtime takes it only from the preset picked for playtime (`playtimePreset`);
+// painted by the unlock preset ("Same as unlocks"), it keeps the general placement.
+function presetPlacementApplies(kind, preset, playtimePreset = false) {
+  return Boolean(preset && preset.position) && (!isPlaytime(kind) || playtimePreset === true);
 }
 
 /*
   Order for a popup: the game's own panel, then the painting preset's own placement, then the
-  Notification tab. `preset` is { name, position } from presetPlacementOf, or nothing.
+  Notification tab. `preset` is { name, position } from presetPlacementOf, or nothing. A preset
+  picked for playtime places it before the game's panel, as a separate progress position does.
 */
-function resolvePlacement({ kind, game, preset, global } = {}) {
+function resolvePlacement({ kind, game, preset, global, playtimePreset = false } = {}) {
   const own = game || {};
   const settings = global || {};
-  const gamePosition = own.position || '';
-  const presetPosition = !gamePosition && presetPlacementApplies(kind, preset) ? preset.position : '';
+  const playtimeOwn = isPlaytime(kind) && presetPlacementApplies(kind, preset, playtimePreset);
+  const gamePosition = playtimeOwn ? '' : own.position || '';
+  const presetPosition = !gamePosition && presetPlacementApplies(kind, preset, playtimePreset) ? preset.position : '';
   let position = gamePosition || presetPosition || settings.position || DEFAULT_POSITION;
   let customPosition = gamePosition === 'custom' ? own.customPosition || null : null;
   let scale = positiveScale(own.scale) || positiveScale(settings.scale) || 1;
@@ -198,10 +203,10 @@ function resolvePlacement({ kind, game, preset, global } = {}) {
 }
 
 // The edge gap that goes with resolvePlacement: the preset's own when its placement is set, else the general one.
-function resolveEdgeGap({ kind, preset, global } = {}) {
+function resolveEdgeGap({ kind, preset, global, playtimePreset = false } = {}) {
   const settings = global || {};
   const separatedProgress = String(kind || '').toLowerCase() === 'progress' && normalizeProgressPosition(settings.progressPosition);
-  if (!separatedProgress && presetPlacementApplies(kind, preset)) return normalizeEdgeGap(preset.edgeGap);
+  if (!separatedProgress && presetPlacementApplies(kind, preset, playtimePreset)) return normalizeEdgeGap(preset.edgeGap);
   return normalizeEdgeGap(settings.edgeGap);
 }
 

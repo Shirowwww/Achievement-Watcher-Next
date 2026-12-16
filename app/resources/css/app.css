@@ -10766,6 +10766,7 @@ body {
    Windows toast: settings.js drives max-height from each row's real height to 0 (and
    back), so the animation matches whatever the localized labels/help make the row. */
 #settings #options-notify-overlay > li,
+#settings #options-notify-playtime > li:first-child,
 #settings .notify-card {
   overflow: hidden;
   transition:
@@ -10784,6 +10785,7 @@ body {
 }
 
 #settings #options-notify-overlay > li.overlay-setting-collapsed,
+#settings #options-notify-playtime > li.overlay-setting-collapsed,
 #settings .notify-card.overlay-setting-collapsed {
   max-height: 0 !important;
   min-height: 0 !important;
@@ -11317,6 +11319,76 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 }
 #settings .emu-pick.is-inactive {
   opacity: 0.42;
+}
+
+/*
+  Playtime card: under the preset row, one line per popup with its title and text boxes side by
+  side, then one help line for both. A narrow pane puts the boxes under the popup's name.
+*/
+#settings #options-notify-playtime {
+  container-type: inline-size;
+}
+#settings #options-notify-playtime > li {
+  margin: 0;
+}
+#settings #options-notify-playtime > li.playtime-text-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 2.6fr);
+  align-items: center;
+  column-gap: 12px;
+}
+#settings #options-notify-playtime .playtime-text-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px;
+}
+#settings #options-notify-playtime .playtime-text-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--set-control-border);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  background: var(--set-control-bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color-scheme: inherit;
+  transition: border-color 0.15s ease;
+}
+#settings #options-notify-playtime .playtime-text-fields input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+#settings #options-notify-playtime li:hover .playtime-text-fields input {
+  border-color: var(--set-hairline);
+}
+#settings #options-notify-playtime .playtime-text-fields input:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+#settings #options-notify-playtime > li.playtime-text-help {
+  min-height: 0;
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+#settings #options-notify-playtime > li.playtime-text-help:hover {
+  background: transparent;
+}
+/* Under the labels' text, past their icons, like the help of the row above. */
+#settings #options-notify-playtime .playtime-text-help .help {
+  margin: 0 0 0 28px;
+  line-height: 1.35;
+}
+@container (max-width: 520px) {
+  #settings #options-notify-playtime > li.playtime-text-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  #settings #options-notify-playtime .playtime-text-fields {
+    padding-left: 28px;
+  }
 }
 #settings .emu-pick.is-inactive .right {
   pointer-events: none;
@@ -13312,6 +13384,17 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 700;
+}
+
+/* The unlock states, then the two playtime popups as a group of their own, which goes to the next
+   line as one in a narrow pane rather than squeezing every label. */
+#settings #pd-state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#settings #pd-state button {
+  white-space: nowrap;
 }
 
 #settings #pd-play {

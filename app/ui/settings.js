@@ -42,6 +42,7 @@ const cornerStyle = require(path.join(appPath, 'util/cornerStyle.js'));
 const settingsDependencies = require(path.join(appPath, 'util/settingsDependencies.js'));
 const { legacyPresetAlias } = require(path.join(appPath, 'util/notificationPreset.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
+const settingsPlaytimeText = require(path.join(appPath, 'util/playtimeText.js'));
 const { describeFolderDiagnosis } = require(path.join(appPath, 'util/folderDiagnosis.js'));
 const clipProfile = require(path.join(appPath, 'util/clipProfile.js'));
 const { prefixFolder } = require(path.join(appPath, 'util/prefixFolder.js'));
@@ -943,6 +944,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_overlayVolume').val(String(cfgOverlay.notificationVolume != null ? cfgOverlay.notificationVolume : 100)).change();
       for (const [id, key] of Object.entries(VOLUME_SELECTS)) showVolumeChoice(id, cfgOverlay[key]);
       $('#option_overlayDuration').val(String(cfgOverlay.notificationDuration || 'auto')).change();
+      const cfgPlaytimeTexts = settingsPlaytimeText.playtimeTextsOf(app.config.notification);
+      for (const [name, key] of Object.entries(settingsPlaytimeText.PLAYTIME_TEXT_KEYS)) $('#option_' + key).val(cfgPlaytimeTexts[name]);
       const cfgSouvenir = app.config.souvenir || {};
       $('#option_souvenirScreenshot').val(String(cfgSouvenir.screenshot === true)).change();
       $('#option_souvenirHdr').val(cfgSouvenir.hdr === 'off' ? 'off' : 'auto').change();
@@ -999,6 +1002,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             ['#option_overlayPresetRpcs3', cfgOverlay.notificationPresetRpcs3 || ''],
             ['#option_overlayPresetShadps4', cfgOverlay.notificationPresetShadps4 || ''],
             ['#option_overlayPresetKytyps5', cfgOverlay.notificationPresetKytyps5 || ''],
+            ['#option_overlayPresetPlaytime', cfgOverlay.notificationPresetPlaytime || ''],
           ]) {
             const typeSel = $(id);
             typeSel.empty();
@@ -5177,6 +5181,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     $("#settings .box section.content[data-view='notification']").on('change', 'select, #option_overlayVolume', autosaveNotifications);
     $("#settings .box section.content[data-view='captures']").on('change', 'select', autosaveNotifications);
     $('#option_overlayEdgeGap').on('change', autosaveNotifications);
+    $('#options-notify-playtime').on('change', 'input', autosaveNotifications);
 
     /*
       Distance from the edge: the label follows the slider, and a test popup on screen follows it too
@@ -5247,7 +5252,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const mode = $('#option_notifMode').val() || 'auto';
       const visible = mode !== 'toast';
       // Only what a popup looks like folds away: the Sounds and Emulators cards serve toasts too.
-      $('#options-notify-overlay > li:not(:first-child)').each(function () {
+      // The playtime card stays (its words go to toasts too); only its preset row folds.
+      $('#options-notify-overlay > li:not(:first-child), #options-notify-playtime > li:first-child').each(function () {
         animateOverlaySettingCollapse(this, visible);
       });
       $('#options-notify-progress, #options-notify-obs').each(function () {
@@ -5382,9 +5388,34 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       return Math.round((tier.min + Math.random() * (tier.max - tier.min)) * 10) / 10;
     }
     // Build a notification test payload using the current overlay settings.
-    function overlayTestData(kind, notificationOverrides, label, game, rarePercent) {
-      // One preset renders every kind of notification: a rare unlock and a 100% completion are
-      // states the preset itself paints, not separate presets to pick.
+    // The preset picked for playtime popups, '' for the unlock one; the controls once they are filled.
+    function playtimePresetChoice(cfgOverlay) {
+      return String((settingsReady ? $('#option_overlayPresetPlaytime').val() : cfgOverlay.notificationPresetPlaytime) || '');
+    }
+    /*
+      A playtime popup as it would read now: the words typed in the playtime card (or saved), the
+      default ones where a box is empty. The end of a 42-minute session, or the launch.
+    */
+    const PLAYTIME_SAMPLE_SECONDS = 42 * 60;
+    function playtimeSample(phase, game) {
+      const texts = {};
+      for (const [name, key] of Object.entries(settingsPlaytimeText.PLAYTIME_TEXT_KEYS)) {
+        texts[name] = settingsReady ? $('#option_' + key).val() : ((app.config && app.config.notification) || {})[key];
+      }
+      const lang = (app.config && app.config.achievement && app.config.achievement.lang) || 'english';
+      const duration = require(path.join(appPath, 'util/intlFormat.js')).formatDuration(PLAYTIME_SAMPLE_SECONDS, lang) || '42 min';
+      const defaultText =
+        phase === 'end'
+          ? t('test-playtime-desc', 'You played for 42 minutes', 'Vous avez joué pendant 42 minutes')
+          : localeText('watchdog.trackingPlaytime') || 'Tracking playtime';
+      const words = settingsPlaytimeText.resolvePlaytimeText({ phase, texts, game, duration, defaultTitle: game, defaultText });
+      return { displayName: words.title, description: words.text };
+    }
+    function overlayTestData(requestedKind, notificationOverrides, label, game, rarePercent) {
+      // One preset renders every kind of unlock: a rare unlock and a 100% completion are states the
+      // preset itself paints. Playtime may have a preset of its own; 'playtime-launch' is its first popup.
+      const playtimePhase = requestedKind === 'playtime-launch' ? 'launch' : 'end';
+      const kind = requestedKind === 'playtime-launch' ? 'playtime' : requestedKind;
       const overrides =
         typeof notificationOverrides === 'string'
           ? { preset: notificationOverrides }
@@ -5424,7 +5455,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
               : 100
         )
       );
-      const preset = overrides.preset || globalPreset;
+      // A preset named outright (the designer's Preview) is shown as it is; otherwise playtime takes
+      // the one picked for it before the game's own, as a live popup does.
+      const pickedPlaytime = kind === 'playtime' ? playtimePresetChoice(cfgOverlay) : '';
+      const namedPreset = typeof notificationOverrides === 'string' ? notificationOverrides : '';
+      const preset = namedPreset || pickedPlaytime || overrides.preset || globalPreset;
       const presetLabel = label || preset;
       const soundChoice = Object.prototype.hasOwnProperty.call(overrides, 'sound')
         ? overrides.sound
@@ -5449,6 +5484,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // Same resolution as a live popup, so a progress preview lands where real progress would.
       const placementRequest = {
         kind: notificationType,
+        playtimePreset: Boolean(pickedPlaytime) && preset === pickedPlaytime,
         game: {
           position: overrides.position,
           scale: overrides.scale,
@@ -5477,10 +5513,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           displayName: t('test-progress-name', 'Progress', 'Progression'),
           description: t('test-progress-desc', '3 / 10', '3 / 10'),
         },
-        playtime: {
-          displayName: t('test-playtime-name', 'Hollow Knight', 'Hollow Knight'),
-          description: t('test-playtime-desc', 'You played for 42 minutes', 'Vous avez joué pendant 42 minutes'),
-        },
+        playtime: playtimeSample(playtimePhase, (game && game.name) || t('test-playtime-name', 'Hollow Knight', 'Hollow Knight')),
         platinum: {
           displayName: t('test-platinum-name', 'Platinum!', 'Trophée Platine'),
           description: t('test-platinum-desc', '100% completed', '100 % complété'),
@@ -5493,7 +5526,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // the game in the description is the only way a preview can say which game it is.
       const gameIcon = (game && game.icon) || path.join(appPath, 'resources/icon/icon.png');
       if (game && game.name) {
-        texts.playtime.displayName = game.name;
         for (const kindName of ['toast', 'rare', 'progress', 'platinum']) texts[kindName].description = game.name;
       }
       return Object.assign(
@@ -5918,6 +5950,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       registerLocaleRefresh,
       resolveSoundFile,
       overlayTestData,
+      playtimeSample,
       previewSoundAtVolume,
       updatePresetTabVisibility,
       presetPlacement,
@@ -5992,6 +6025,9 @@ function readNotificationSettings() {
   app.config.overlay.notificationPresetRpcs3 = $('#option_overlayPresetRpcs3').val() || '';
   app.config.overlay.notificationPresetShadps4 = $('#option_overlayPresetShadps4').val() || '';
   app.config.overlay.notificationPresetKytyps5 = $('#option_overlayPresetKytyps5').val() || '';
+  app.config.overlay.notificationPresetPlaytime = $('#option_overlayPresetPlaytime').val() || '';
+  if (!app.config.notification) app.config.notification = {};
+  for (const key of Object.values(settingsPlaytimeText.PLAYTIME_TEXT_KEYS)) app.config.notification[key] = settingsPlaytimeText.normalizePlaytimeText($('#option_' + key).val());
   app.config.overlay.notificationPosition = $('#option_overlayPosition').val() || 'center-bottom';
   app.config.overlay.notificationScale = parseFloat($('#option_overlayScale').val()) || 1;
   app.config.overlay.notificationOpacity = parseInt($('#option_overlayOpacity').val(), 10) || 100;

@@ -35,16 +35,36 @@ test('a preset without its own placement leaves the general position and gap', (
   assert.equal(placement.resolveEdgeGap(request), 8);
 });
 
-test('playtime keeps the general placement, progress follows unlocks unless it has its own', () => {
+test('playtime painted by the unlock preset keeps the general placement, progress follows unlocks unless it has its own', () => {
   const playtime = { kind: 'playtime', game: {}, preset: xboxTopLeft, global };
   assert.equal(placement.resolvePlacement(playtime).position, 'bottom-right');
   assert.equal(placement.resolveEdgeGap(playtime), 8);
+  const inGamePanel = { ...playtime, game: { position: 'center-top' } };
+  assert.equal(placement.resolvePlacement(inGamePanel).position, 'center-top');
   const progress = { kind: 'progress', game: {}, preset: xboxTopLeft, global };
   assert.equal(placement.resolvePlacement(progress).position, 'top-left');
   assert.equal(placement.resolveEdgeGap(progress), 20);
   const separated = { ...progress, global: { ...global, progressPosition: 'middle-left' } };
   assert.equal(placement.resolvePlacement(separated).position, 'middle-left');
   assert.equal(placement.resolveEdgeGap(separated), 8);
+});
+
+/*
+  A preset picked for playtime brings its own placement to playtime popups, for every game, as a
+  separate progress position does; without a placement of its own it changes nothing.
+*/
+test('playtime painted by its own preset takes that preset placement, before the game panel', () => {
+  const own = { kind: 'playtime', game: { position: 'center-top', scale: 1.5 }, preset: xboxTopLeft, global, playtimePreset: true };
+  assert.deepEqual(placement.resolvePlacement(own), { position: 'top-left', scale: 1.5, customPosition: null, anchor: 'notif' });
+  assert.equal(placement.resolveEdgeGap(own), 20);
+  const custom = { ...own, game: { position: 'custom', customPosition: { x: 5, y: 6 } }, preset: { name: 'Xbox', position: 'custom', edgeGap: 0 } };
+  assert.deepEqual(placement.resolvePlacement(custom), { position: 'custom', scale: 1, customPosition: null, anchor: 'preset:Xbox' });
+  const unplaced = { ...own, preset: null };
+  assert.equal(placement.resolvePlacement(unplaced).position, 'center-top');
+  assert.equal(placement.resolveEdgeGap(unplaced), 8);
+  // The flag means nothing for unlocks and progress: their order is unchanged.
+  const achievement = { kind: 'achievement', game: { position: 'center-top' }, preset: xboxTopLeft, global, playtimePreset: true };
+  assert.equal(placement.resolvePlacement(achievement).position, 'center-top');
 });
 
 test('a preset placed Custom uses its own dragged spot, then the general one until it is dragged', () => {

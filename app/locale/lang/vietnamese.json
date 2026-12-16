@@ -662,6 +662,7 @@
         "overlayProgress": "Tiến độ",
         "overlaySounds": "Âm thanh",
         "overlayEmulators": "Trình giả lập và recomp",
+        "overlayPlaytime": "Thời gian chơi",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Nơi các khung thông báo tiến độ (các bước +1 của tiến độ) xuất hiện.",
         "overlayProgressScale": "Cỡ tiến độ",
         "overlayProgressScaleDesc": "Kích thước khung thông báo tiến độ của bộ đếm, ví dụ nhỏ hơn khung mở khóa.",
+        "playtimePopups": {
+          "preset": "Mẫu cho thời gian chơi",
+          "presetDesc": "Giống mở khóa giữ nguyên mẫu và vị trí của thông báo mở khóa. Mẫu khác được dùng cho mọi trò chơi, ở vị trí riêng nếu Mẫu thông báo đặt cho nó.",
+          "launch": "Khởi động trò chơi",
+          "end": "Kết thúc phiên",
+          "titleField": "Tiêu đề",
+          "textField": "Nội dung",
+          "help": "Để trống một ô để dùng nội dung mặc định. {game} là tên trò chơi, {duration} là thời gian bạn đã chơi."
+        },
         "progressSameAsUnlocks": "Giống mở khóa",
         "overlaySound": "Âm thanh",
         "overlaySoundDesc": "Âm thanh phát khi khung thông báo lớp phủ trong trò chơi xuất hiện",
@@ -1209,6 +1219,8 @@
             "rare": "Hiếm",
             "scale": "Cỡ",
             "screen": "Màn hình",
+            "playtimeEnd": "Kết thúc chơi",
+            "playtimeLaunch": "Bắt đầu chơi",
             "silver": "Bạc"
           },
           "previewOnScreen": "Xem thử",

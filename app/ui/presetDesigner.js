@@ -28,6 +28,7 @@ function createPresetDesigner({
   registerLocaleRefresh,
   resolveSoundFile,
   overlayTestData,
+  playtimeSample,
   previewSoundAtVolume,
   updatePresetTabVisibility,
   presetPlacement,
@@ -117,6 +118,8 @@ function createPresetDesigner({
   // Sample payloads matching createNotificationWindow(); artwork/icon are inlined as data URIs
   // since the preview frame is a srcdoc document where file:// images aren't reliably loadable.
   let previewState = 'normal';
+  // The two playtime popups. The preset paints them in its normal look; only words and picture differ.
+  const PLAYTIME_STATES = ['playtime-launch', 'playtime-end'];
   // One sample rarity per tier, inside that tier's band for the saved grading: the popup and the
   // main process grade it again, so a fixed rate showed gold for every tier in trophy mode.
   function rarePreviewRate(state) {
@@ -281,6 +284,13 @@ function createPresetDesigner({
         isPlatinum: true,
       });
     }
+    // Playtime: the game's artwork as its picture and the words of the playtime card, as a live one.
+    if (PLAYTIME_STATES.includes(state)) {
+      return Object.assign(base, playtimeSample(state === 'playtime-end' ? 'end' : 'launch', base.gameName), {
+        iconPath: artwork || previewIcon,
+        notificationType: 'playtime',
+      });
+    }
     if (state === 'progress') {
       return Object.assign(base, {
         displayName: t('test-progress-name', 'Progress', 'Progression'),
@@ -419,7 +429,7 @@ function createPresetDesigner({
   const sanEngineCore = require(path.join(appPath, 'util/sanEngine/engine.js'));
   const sanEngineFiles = require(path.join(appPath, 'util/sanEngine/index.js'));
   const sanThemeSchema = require(path.join(appPath, 'util/sanTheme.js'));
-  const SAN_LIVE_STATES = ['normal', 'bronze', 'silver', 'gold', 'completion', 'progress'];
+  const SAN_LIVE_STATES = ['normal', 'bronze', 'silver', 'gold', 'completion', 'progress', 'playtime-launch', 'playtime-end'];
   let sanLive = null;
   let sanLivePages = 0;
   // The payload each drawn card was given, for the words of the items drawn over it.
@@ -598,7 +608,7 @@ function createPresetDesigner({
     },
     // Every state the designer's preview has, named as it names them.
     states: () =>
-      ['normal', 'bronze', 'silver', 'gold', 'completion', 'progress'].map((key) => ({ key, label: $(`#pd-state button[data-state="${key}"]`).text().trim() || key })),
+      ['normal', 'bronze', 'silver', 'gold', 'completion', 'progress', ...PLAYTIME_STATES].map((key) => ({ key, label: $(`#pd-state button[data-state="${key}"]`).text().trim() || key })),
   });
   // Opening Settings draws the pictures not kept yet, before the gallery is opened.
   // Asked for, not read from the menu: on the first opening the menu is still being filled.
@@ -622,6 +632,7 @@ function createPresetDesigner({
     '#option_overlayPresetRpcs3',
     '#option_overlayPresetShadps4',
     '#option_overlayPresetKytyps5',
+    '#option_overlayPresetPlaytime',
     '#game-notification-preset',
     '#onboard-notification-preset',
   ].forEach((selector) => presetGallery.attach(document.querySelector(selector), { groups: mineThenBundled }));
@@ -1610,7 +1621,7 @@ function createPresetDesigner({
     $('#pd-state button').removeClass('is-on');
     $(this).addClass('is-on');
     // Every state but normal has its colours in a group that starts collapsed, so asking for one opens it.
-    if (previewState !== 'normal') {
+    if (previewState !== 'normal' && !PLAYTIME_STATES.includes(previewState)) {
       $("#options-notify-designer .pd-group[data-group='state']").addClass('is-open');
     }
     showStateFields();
@@ -1769,6 +1780,7 @@ function createPresetDesigner({
     '#option_overlayPresetRpcs3',
     '#option_overlayPresetShadps4',
     '#option_overlayPresetKytyps5',
+    '#option_overlayPresetPlaytime',
   ];
   async function refreshOverlayPresetMenu(preferred) {
     const presets = (await ipcRenderer.invoke('list-presets')) || [];
@@ -2385,7 +2397,8 @@ function createPresetDesigner({
       // it must preview by name rather than by building a scratch preset from the (unrelated) controls.
       const loaded = String($('#pd-load').val() || '');
       const rarePercent = rarePreviewRate(previewState);
-      const kind = previewState === 'completion' ? 'platinum' : previewState === 'normal' ? 'toast' : rarePercent ? 'rare' : previewState;
+      // The end of a session is the playtime popup; its launch is asked for by name.
+      const kind = previewState === 'completion' ? 'platinum' : previewState === 'normal' ? 'toast' : rarePercent ? 'rare' : previewState === 'playtime-end' ? 'playtime' : previewState;
       if (loaded && !isEditablePreset(loaded) && !layerMode) {
         setPresetStatus('');
         ipcRenderer.send('spawn-overlay-notification', overlayTestData(kind, loaded, loaded, undefined, rarePercent));

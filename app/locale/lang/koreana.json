@@ -662,6 +662,7 @@
         "overlayProgress": "진행도",
         "overlaySounds": "소리",
         "overlayEmulators": "에뮬레이터 및 recomp",
+        "overlayPlaytime": "플레이 시간",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "진행도 팝업(진행도 +1 단계)이 나타나는 위치입니다.",
         "overlayProgressScale": "진행도 크기",
         "overlayProgressScaleDesc": "카운터 진행도 팝업의 크기입니다. 예를 들어 해제 팝업보다 작게 할 수 있습니다.",
+        "playtimePopups": {
+          "preset": "플레이 시간 프리셋",
+          "presetDesc": "'해제와 동일'은 해제 알림의 프리셋과 위치를 그대로 씁니다. 다른 프리셋은 모든 게임에 쓰이며, 알림 프리셋에서 위치를 정해 두었다면 그 위치에 표시됩니다.",
+          "launch": "게임 실행",
+          "end": "세션 종료",
+          "titleField": "제목",
+          "textField": "내용",
+          "help": "비워 두면 기본 문구가 표시됩니다. {game}은 게임 이름, {duration}은 플레이한 시간입니다."
+        },
         "progressSameAsUnlocks": "해제와 동일",
         "overlaySound": "소리",
         "overlaySoundDesc": "게임 내 오버레이 팝업이 나타날 때 재생할 소리",
@@ -1209,6 +1219,8 @@
             "rare": "희귀",
             "scale": "크기",
             "screen": "화면",
+            "playtimeEnd": "플레이 종료",
+            "playtimeLaunch": "플레이 시작",
             "silver": "실버"
           },
           "previewOnScreen": "미리 보기",

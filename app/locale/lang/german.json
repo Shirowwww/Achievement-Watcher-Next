@@ -662,6 +662,7 @@
         "overlayProgress": "Fortschritt",
         "overlaySounds": "Töne",
         "overlayEmulators": "Emulatoren und Recomp",
+        "overlayPlaytime": "Spielzeit",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Wo die Fortschritts-Popups erscheinen (die +1-Schritte beim Fortschritt).",
         "overlayProgressScale": "Fortschrittsgröße",
         "overlayProgressScaleDesc": "Größe der Popups für den Zählerfortschritt, zum Beispiel kleiner als bei Freischaltungen.",
+        "playtimePopups": {
+          "preset": "Spielzeit-Vorlage",
+          "presetDesc": "Wie Freischaltungen behält Vorlage und Position der Freischaltungen. Eine andere Vorlage gilt für jedes Spiel, an ihrer eigenen Position, wenn Benachrichtigungs-Presets ihr eine gibt.",
+          "launch": "Spielstart",
+          "end": "Sitzungsende",
+          "titleField": "Titel",
+          "textField": "Text",
+          "help": "Ein leeres Feld zeigt den Standardtext. {game} ist der Name des Spiels, {duration} die gespielte Zeit."
+        },
         "progressSameAsUnlocks": "Wie Freischaltungen",
         "overlaySound": "Ton",
         "overlaySoundDesc": "Ton, der beim Erscheinen des In-Game-Overlay-Popups abgespielt wird",
@@ -1209,6 +1219,8 @@
             "rare": "Selten",
             "scale": "Größe",
             "screen": "Bildschirm",
+            "playtimeEnd": "Spielzeit Ende",
+            "playtimeLaunch": "Spielzeit Start",
             "silver": "Silber"
           },
           "previewOnScreen": "Vorschau",

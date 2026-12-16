@@ -84,9 +84,9 @@ L'aperçu est la vraie popup, et il reste en haut pendant que les contrôles dé
 | Contrôle | Ce qu'il montre |
 | --- | --- |
 | **Carte** | La popup à sa taille réelle. |
-| **Comparer** | Les quatre états côte à côte. |
+| **Comparer** | Tous les états côte à côte, avec les deux popups de temps de jeu. |
 | **Écran** | La popup sur un faux écran (de 720p à 4K), à sa vraie taille et à sa position. **Position** et **Échelle** s'y modifient. |
-| **Normal / Rare / 100 % / Progression** | L'état à afficher. |
+| **Normal / Rare / 100 % / Progression** | L'état à afficher. **Début de partie** et **Fin de partie** montrent les popups de temps de jeu, avec tes propres mots si tu en as écrit (Paramètres > Notification > Temps de jeu). |
 | **Lire** | Joue une fois l'entrée, la tenue et la sortie de la popup. |
 | **Arrière-plan** | Ce sur quoi la popup est posée : rien, une scène sombre, une claire, ou une image de votre bibliothèque. |
 

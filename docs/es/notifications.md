@@ -127,6 +127,14 @@ Los popups de progreso anuncian un contador que avanza (matar 50 enemigos, recor
 
 La lista del overlay tiene sus propios atajos de teclado (consulta la [guía del overlay](overlay.md#keyboard-shortcuts-overlay-open)) y se puede manejar con mando (consulta la [guía del mando](controller.md)).
 
+### Popups de tiempo de juego {#playtime-popups}
+
+Con **Notificaciones de tiempo de juego** activado, un popup avisa cuando un juego empieza y, al cerrarlo, cuánto tiempo jugaste.
+
+- **Preajuste del tiempo de juego** elige el preajuste que los dibuja. **Igual que los desbloqueos** mantiene el preajuste y la posición de los desbloqueos. Otro preajuste se usa para todos los juegos, incluso los que tienen su propio preajuste, en la posición que le da **Posición por preajuste**, si tiene una.
+- **Inicio del juego** y **Fin de la sesión** aceptan tu propio título y texto: `{game}` es el nombre del juego, `{duration}` el tiempo jugado. Un campo vacío mantiene el texto habitual. El popup y las notificaciones del sistema muestran las mismas palabras.
+- En **Presets de notificación**, **Inicio de partida** y **Fin de partida** sobre la vista previa muestran cómo los dibuja un preajuste.
+
 ## Comportamiento por juego {#per-game-behavior}
 
 Abre el panel de herramientas de un juego y elige **Notificación** para darle su propio preset, posición, sonido o tamaño.

@@ -662,6 +662,7 @@
         "overlayProgress": "Folyamat",
         "overlaySounds": "Hangok",
         "overlayEmulators": "Emulátorok és recomp",
+        "overlayPlaytime": "Játékidő",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Hol jelennek meg a haladási felugró ablakok (a haladás +1 lépései).",
         "overlayProgressScale": "Haladás mérete",
         "overlayProgressScaleDesc": "A számlálók haladási felugró ablakainak mérete, például kisebb, mint a feloldásoké.",
+        "playtimePopups": {
+          "preset": "Játékidő előbeállítása",
+          "presetDesc": "Az „Ugyanaz, mint a feloldások” a feloldások előbeállítását és helyét tartja meg. Más előbeállítás minden játékra érvényes, a saját helyén, ha az Értesítési előbeállítások ad neki egyet.",
+          "launch": "Játék indítása",
+          "end": "Munkamenet vége",
+          "titleField": "Cím",
+          "textField": "Szöveg",
+          "help": "Üresen hagyott mező esetén az alapértelmezett szöveg jelenik meg. A {game} a játék neve, a {duration} a játékkal töltött idő."
+        },
         "progressSameAsUnlocks": "Ugyanaz, mint a feloldások",
         "overlaySound": "Hang",
         "overlaySoundDesc": "A felugró overlay megjelenésekor lejátszott hang",
@@ -1209,6 +1219,8 @@
             "rare": "Ritka",
             "scale": "Méret",
             "screen": "Képernyő",
+            "playtimeEnd": "Játékidő vége",
+            "playtimeLaunch": "Játékidő kezdete",
             "silver": "Ezüst"
           },
           "previewOnScreen": "Előnézet",

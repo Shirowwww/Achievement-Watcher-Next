@@ -11,6 +11,7 @@ const { mediaPlayerVolume } = require('./util/notificationVolume.js');
 const { buildToastNotification } = require('./notification/transport/toast.js');
 const notificationSound = require('./util/notificationSound.js');
 const notifyStrings = require('./util/notifyStrings.js');
+const humanizeDuration = require('humanize-duration');
 
 // Load the optional rumble dependency only when needed: XInput on Windows, kernel force feedback elsewhere.
 let xinputPromise = null;
@@ -20,9 +21,11 @@ const loadRumble = () => (process.platform === 'win32' ? loadXinput() : Promise.
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
 const { optionsFile } = require(sharedAppModulePath('util/dataLayout.js'));
 const cfg_file = optionsFile(require('./util/userData.js').userDataDir());
+const playtimeText = require(sharedAppModulePath('util/playtimeText.js'));
 
 const TEST_APPID = 367520;
 const TEST_GAME = 'Hollow Knight';
+const TEST_PLAYTIME_SECONDS = 42 * 60;
 // Use square artwork for the Windows app-logo slot.
 const TEST_ACHIEVEMENT_ICON = 'https://shared.fastly.steamstatic.com/community_assets/images/apps/367520/6d15e62c48ba57d23e72b8f24fb775a44223cb8f.jpg';
 const TEST_GAME_ICON = 'https://shared.fastly.steamstatic.com/community_assets/images/apps/367520/f6ab055c2366237200b1a31cccbd6cf81e436d72.jpg';
@@ -136,20 +139,31 @@ function testMessageAndOptions(kind, options, game = null) {
         },
         { toast: baseToast },
       ];
-    case 'playtime':
+    case 'playtime': {
       baseToast.customAudio = '0';
       baseToast.attribution = 'AW Next';
+      // The end-of-session popup of a 42-minute session, in the user's own words when they wrote some.
+      const duration = humanizeDuration(TEST_PLAYTIME_SECONDS * 1000, { language: notifyStrings.humanizeLocale(options.achievement.lang), units: ['h', 'm'], round: true });
+      const words = playtimeText.resolvePlaytimeText({
+        phase: 'end',
+        texts: playtimeText.playtimeTextsOf(options.notification),
+        game: target.name,
+        duration,
+        defaultTitle: target.name,
+        defaultText: notifyStrings.interpolate(strings.playedFor, { duration }),
+      });
       return [
         {
           ...common,
           notificationType: 'playtime',
-          achievementDisplayName: target.name,
-          achievementDescription: '0h 42m',
+          achievementDisplayName: words.title,
+          achievementDescription: words.text,
           icon: target.gameIcon,
           silent: true,
         },
         { toast: baseToast },
       ];
+    }
     case 'platinum':
       baseToast.attribution = `${target.name} · ${strings.platinumTitle}`;
       return [

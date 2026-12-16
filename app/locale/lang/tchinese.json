@@ -662,6 +662,7 @@
         "overlayProgress": "進度",
         "overlaySounds": "音效",
         "overlayEmulators": "模擬器與 recomp",
+        "overlayPlaytime": "遊玩時數",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "進度彈出通知（進度的 +1 步驟）出現的位置。",
         "overlayProgressScale": "進度縮放比例",
         "overlayProgressScaleDesc": "計數器進度彈出通知的大小，例如比解鎖通知更小。",
+        "playtimePopups": {
+          "preset": "遊玩時數預設集",
+          "presetDesc": "「與解鎖相同」沿用解鎖的預設集與位置。選擇其他預設集則套用於所有遊戲，若在通知預設集中為它設定了位置，則顯示於該位置。",
+          "launch": "遊戲啟動",
+          "end": "工作階段結束",
+          "titleField": "標題",
+          "textField": "文字",
+          "help": "留空即使用預設文字。{game} 為遊戲名稱，{duration} 為遊玩時間。"
+        },
         "progressSameAsUnlocks": "與解鎖相同",
         "overlaySound": "音效",
         "overlaySoundDesc": "遊戲內嵌介面彈出通知時播放的音效",
@@ -1209,6 +1219,8 @@
             "rare": "稀有",
             "scale": "縮放比例",
             "screen": "螢幕",
+            "playtimeEnd": "遊玩結束",
+            "playtimeLaunch": "遊玩開始",
             "silver": "銀"
           },
           "previewOnScreen": "預覽",

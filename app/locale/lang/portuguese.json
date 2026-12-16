@@ -662,6 +662,7 @@
         "overlayProgress": "Progresso",
         "overlaySounds": "Sons",
         "overlayEmulators": "Emuladores e recomp",
+        "overlayPlaytime": "Tempo de jogo",
         "overlayObs": "OBS"
       },
       "info": {
@@ -768,6 +769,15 @@
         "overlayProgressPositionDesc": "Onde aparecem os popups de progresso (os +1 de progresso).",
         "overlayProgressScale": "Tamanho do progresso",
         "overlayProgressScaleDesc": "Tamanho dos popups de progresso dos contadores, por exemplo mais pequenos do que os desbloqueios.",
+        "playtimePopups": {
+          "preset": "Predefinição do tempo de jogo",
+          "presetDesc": "Igual aos desbloqueios mantém a predefinição e a posição dos desbloqueios. Outra predefinição é usada em todos os jogos, na sua própria posição se Presets de notificação lhe der uma.",
+          "launch": "Início do jogo",
+          "end": "Fim da sessão",
+          "titleField": "Título",
+          "textField": "Texto",
+          "help": "Deixa um campo vazio para o texto predefinido. {game} é o nome do jogo, {duration} o tempo jogado."
+        },
         "progressSameAsUnlocks": "Igual aos desbloqueios",
         "overlaySound": "Som",
         "overlaySoundDesc": "Som reproduzido quando o popup overlay no jogo aparece",
@@ -1209,6 +1219,8 @@
             "rare": "Raro",
             "scale": "Escala",
             "screen": "Ecrã",
+            "playtimeEnd": "Fim da partida",
+            "playtimeLaunch": "Início da partida",
             "silver": "Prata"
           },
           "previewOnScreen": "Pré-visualizar",
