@@ -22,6 +22,7 @@ const crypto = require('crypto');
 */
 const HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MISS_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+const NON_LATIN_LETTER = /(?!\p{Script=Latin})\p{L}/u;
 
 function assetKey(name, platform, gameId) {
   return crypto
@@ -47,6 +48,8 @@ function readCached(userDataDir, name, platform, gameId) {
     if (cached && cached.notFound === true) return age < MISS_TTL_MS ? null : undefined;
     // A console game's artwork picked before the console's launch year counted is asked once more.
     if (consoleLaunchYear(platform) && !(cached && cached.byLaunchYear)) return undefined;
+    // So is a hit for a title in another script, matched when only its Latin letters counted (#266).
+    if (NON_LATIN_LETTER.test(String(name || '')) && !(cached && cached.allScripts)) return undefined;
     if (cached && typeof cached === 'object' && age < HIT_TTL_MS) return cached;
   } catch {
     /* absent or corrupt - ask again */

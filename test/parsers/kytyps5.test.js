@@ -196,6 +196,7 @@ test('the trophy list comes from the package, in the chosen language, with Engli
 
   const french = await kyty.getGameData(game.data, 'french');
   assert.equal(french.name, 'ASTRO PLAYROOM FR', 'the title follows the language too');
+  assert.deepEqual(french.artTitles, ["ASTRO's PLAYROOM"], 'covers are still searched under the English title (#266)');
   assert.equal(french.achievement.list[1].displayName, 'Premiers pas');
   assert.equal(french.achievement.list[1].rarityName, 'First Steps', 'Exophase matches English titles');
 

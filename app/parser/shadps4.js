@@ -309,16 +309,19 @@ const ENGLISH_FILES = ['trop_01.xml', 'trop_18.xml', 'trop.xml'];
 
 /*
   Exophase lists trophies in English, so a list read in another language carries the English text
-  beside it, by trophy id. Empty when the list already is the English one or no English file exists.
+  beside it, by trophy id, and its English title for the cover search. Empty when the list already is
+  the English one or no English file exists.
 */
 async function englishTrophies(xmlDir, files, baseFile) {
+  const none = { trophies: new Map(), title: '' };
   const englishFile = ENGLISH_FILES.map((name) => files.find((f) => f.toLowerCase() === name)).find(Boolean);
-  if (!englishFile || englishFile === baseFile) return new Map();
+  if (!englishFile || englishFile === baseFile) return none;
   try {
     const english = await readXml(path.join(xmlDir, englishFile));
-    return new Map(asArray(english.trophy).map((trophy) => [String((trophy['$'] || {}).id), { name: trophy.name || '', detail: trophy.detail || '' }]));
+    const trophies = new Map(asArray(english.trophy).map((trophy) => [String((trophy['$'] || {}).id), { name: trophy.name || '', detail: trophy.detail || '' }]));
+    return { trophies, title: typeof english['title-name'] === 'string' ? english['title-name'].trim() : '' };
   } catch {
-    return new Map();
+    return none;
   }
 }
 
@@ -338,7 +341,7 @@ module.exports.getGameData = async (dir, lang) => {
 
   const schema = await readXml(path.join(xmlDir, baseFile));
   const trophies = asArray(schema.trophy);
-  const english = await englishTrophies(xmlDir, files, baseFile);
+  const { trophies: english, title: englishTitle } = await englishTrophies(xmlDir, files, baseFile);
   // .../game_data/<CUSA>/TrophyFiles/<set> before 0.19, .../trophy/<NPWR> since.
   const gameId = path.basename(path.dirname(dir)).toLowerCase() === 'trophyfiles' ? path.basename(path.dirname(path.dirname(dir))) : path.basename(dir);
 
@@ -371,6 +374,7 @@ module.exports.getGameData = async (dir, lang) => {
     system: 'playstation',
     // The trophy list's id, which Sony's trophy API knows the game by.
     npCommId: /^NPWR\d{5}_\d{2}$/.test(String(schema.npcommid || '')) ? schema.npcommid : undefined,
+    artTitles: [englishTitle].filter(Boolean),
     img: { header, headerStandIn: true },
     achievement: {
       total: list.length,

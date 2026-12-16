@@ -179,6 +179,45 @@ test('a sequel numbered differently and an accent are the same name', () => {
   assert.equal(pickSteamGridDbGame([{ id: 9, name: 'Ghostrunner' }], 'Ghostrunner 2'), null);
 });
 
+test('a title in another script is never cut down to its Latin words (#266)', () => {
+  const { pickSteamGridDbGame, steamGridDbNameVariants } = editionHelpers();
+  const found = [
+    { id: 1, name: 'Uncharted Waters' },
+    { id: 2, name: "Uncharted: Drake's Fortune" },
+    { id: 3, name: 'Uncharted 2: Among Thieves' },
+  ];
+  // The Russian dump's title kept only "Uncharted", which "Uncharted Waters" carried with one word more.
+  for (const name of ['Uncharted: Судьба Дрейка Обновленная версия', 'Uncharted 2: Среди воров Обновленная версия']) {
+    assert.equal(pickSteamGridDbGame(found, name), null, name);
+    assert.equal(pickSteamGridDbGame(found, name, { relaxed: true }), null, `${name}, relaxed`);
+  }
+  assert.equal(pickSteamGridDbGame([{ id: 4, name: 'Судьба Дрейка' }], 'Судьба Дрейка')?.id, 4, 'the same name in Cyrillic still matches');
+  // The English title the port knows the game by finds it once its edition tag is dropped.
+  const english = steamGridDbNameVariants("Uncharted: Drake's Fortune Remastered").map((variant) => pickSteamGridDbGame(found, variant)).find(Boolean);
+  assert.equal(english?.id, 2);
+});
+
+test('a cached cover matched for a non-Latin title under the old rule is asked again (#266)', () => {
+  const cache = require(path.join(__dirname, '..', '..', 'app', 'util', 'sgdbAssetCache.js'));
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'aw-sgdb-scripts-'));
+  try {
+    const store = (name, value) => {
+      const file = cache.cacheFile(dir, name, 'playstation', 'ps4recomp-NPWR09798_00');
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(value));
+    };
+    const russian = 'Uncharted: Судьба Дрейка Обновленная версия';
+    store(russian, { title: 'Uncharted Waters', portrait: 'https://example.invalid/wrong.png' });
+    assert.equal(cache.readCached(dir, russian, 'playstation', 'ps4recomp-NPWR09798_00'), undefined);
+    store(russian, { title: 'Uncharted', portrait: 'https://example.invalid/new.png', allScripts: true });
+    assert.equal(cache.readCached(dir, russian, 'playstation', 'ps4recomp-NPWR09798_00').title, 'Uncharted');
+    store('Pâquerette', { title: 'Pâquerette', portrait: 'https://example.invalid/latin.png' });
+    assert.equal(cache.readCached(dir, 'Pâquerette', 'playstation', 'ps4recomp-NPWR09798_00').title, 'Pâquerette', 'a Latin title keeps its answer');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('of two games with one name, a console list takes the one released after the console came out (#160)', () => {
   const { pickSteamGridDbGame } = editionHelpers();
   const year = (y) => Date.UTC(y, 5, 1) / 1000;

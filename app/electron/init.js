@@ -2535,6 +2535,7 @@ async function resolveImagesForGame(arg) {
       landscape: landscape?.url,
       logo: logo?.url,
       ...(launchYear ? { byLaunchYear: true } : {}),
+      allScripts: true,
     };
     try {
       fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
@@ -4341,7 +4342,8 @@ function steamGridDbTokens(value) {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    // Every script's letters count: a title read in Russian kept only "Uncharted" and matched "Uncharted Waters" (#266).
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .split(/\s+/)
     .filter(Boolean)

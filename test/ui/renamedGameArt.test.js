@@ -26,7 +26,8 @@ test('a library cover is asked under the rename first, then the game name', () =
   const first = recover.indexOf('askGrid(searchTitle)');
   const fallback = recover.indexOf("askGrid(game.name || '')");
   assert.ok(first !== -1 && fallback > first, 'the rename first, the own name after');
-  assert.match(slice('function artSearchTitle', '\n}\n'), /gameTitle\.customTitle\(game\) \|\| \(game && game\.name\)/);
+  // Between the two, the English title of a list read in the player's language (#266).
+  assert.match(slice('function artSearchTitle', '\n}\n'), /gameTitle\.customTitle\(game\) \|\| english \|\| \(game && game\.name\)/);
 });
 
 test('a rename searches a name-searched game art once, and a sort title never does', () => {

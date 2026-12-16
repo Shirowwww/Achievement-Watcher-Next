@@ -253,6 +253,31 @@ test('an Uncharted game in a folder of its own is announced from its NP id log',
   }
 });
 
+// #266 again: a copy of the port in each game's folder, listed first, must not take the game from the copy played.
+test('an Uncharted unlock is announced from the copy played when copies of the port are listed first', async () => {
+  const base = path.join(temp, 'copies', 'Games');
+  const u1 = fixture.makeGameDump(path.join(base, 'Uncharted - Drakes Fortune', 'Game'), { titleId: 'CUSA02320', title: 'Uncharted 1', sets: [{ slot: 1, npcommid: 'NPWR09798_00', title: 'Uncharted 1' }] });
+  const copy = fixture.makePort(path.join(base, 'Uncharted - Drakes Fortune', 'Launcher'), 'uncharted');
+  const root = fixture.makePort(path.join(base, 'uncharted-windows'), 'uncharted');
+  fixture.settingsFile(process.env.APPDATA, 'uncharted-launcher', { game_dir_u1: u1 });
+  const log = fixture.write(path.join(root, 'user', 'trophy', 'NPWR09798_00.log'), '5 1796340921\n');
+  writeDb([copy, root]);
+  const [group] = discover(userDirDb);
+  assert.equal(group.records[0].data.installRoot, root, 'the copy whose log holds the unlocks');
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.appendFileSync(log, '1 1796344173\n');
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
+    assert.equal(ctx.sent.length, 1);
+    assert.equal(ctx.sent[0].appid, 'ps4recomp-NPWR09798_00');
+  } finally {
+    watcher.stop();
+    fs.rmSync(path.join(process.env.APPDATA, 'uncharted-launcher'), { recursive: true, force: true });
+  }
+});
+
 // HayatoG's launchers start a new out/logs/run-<date>.log per session.
 test('a new session log of a native port is announced, the old ones stay silent', async () => {
   const root = path.join(temp, 'tlg', 'port');

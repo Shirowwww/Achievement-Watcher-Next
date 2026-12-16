@@ -152,6 +152,8 @@ function makeGpdBuffer({ strings = ['Test Ach', 'Shown once earned', 'Shown befo
     const game = await shadps4.getGameData(trophyDir, 'french');
     const [platinum] = game.achievement.list;
     assert.deepStrictEqual([platinum.displayName, platinum.rarityName, platinum.rarityDescription], ['Platine', 'Platinum', 'Get all']);
+    assert.strictEqual(game.name, 'Mon jeu PS4');
+    assert.deepStrictEqual(game.artTitles, ['My PS4 Game'], 'covers are still searched under the English title (#266)');
   });
 
   await test('shadps4.getAchievements reads unlockstate + timestamp from the XML', async () => {

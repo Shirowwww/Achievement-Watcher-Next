@@ -3786,9 +3786,11 @@ async function downloadLibraryCover(url, cacheAppid) {
   }
 }
 
-// The name SteamGridDB is asked under: the title the user gave the game first (util/gameTitle.js).
+// The name SteamGridDB is asked under: the title the user gave the game first (util/gameTitle.js),
+// then the English title of a list read in the player's language (#266).
 function artSearchTitle(game) {
-  return gameTitle.customTitle(game) || (game && game.name) || '';
+  const english = game && Array.isArray(game.artTitles) ? game.artTitles.find((title) => typeof title === 'string' && title.trim()) : '';
+  return gameTitle.customTitle(game) || english || (game && game.name) || '';
 }
 
 async function recoverLibraryCover(game, orientation, { force = false } = {}) {

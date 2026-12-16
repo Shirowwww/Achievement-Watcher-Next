@@ -202,6 +202,7 @@ function gameDataOf(info, container, lang, iconDirFor, artFor) {
   const local = documents.get(String(lang || '').toLowerCase()) || base;
   // A list written in another language has no English text for the rarity lookups.
   const english = documents.get('english') || (base.language && base.language !== 'english' ? null : base);
+  const englishTitles = [...new Set([cleanTitle(english && english.title), info.title].filter(Boolean))];
   const iconDir = iconDirFor(info.appid);
   try {
     fs.mkdirSync(iconDir, { recursive: true });
@@ -221,7 +222,9 @@ function gameDataOf(info, container, lang, iconDirFor, artFor) {
     system: 'playstation',
     npCommId: info.npcommid || undefined,
     img,
-    rarityTitles: [...new Set([cleanTitle(english && english.title), info.title].filter(Boolean))],
+    rarityTitles: englishTitles,
+    // Covers are searched in English too: the list's own title may be in the player's language (#266).
+    artTitles: englishTitles.slice(),
     achievement: { total: list.length, list },
   };
 }

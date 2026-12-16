@@ -76,7 +76,7 @@ async function bandHeroArt(game, appid) {
   const steam = await steamHeroBackground(game).catch(() => null);
   if (steam) return steam;
   const images = await ipcRenderer
-    .invoke('get-images-for-game', { name: game.name || '', platform: game.platform || 'PC', gameId: String(game.steamappid || appid) })
+    .invoke('get-images-for-game', { name: artSearchTitle(game), platform: game.platform || 'PC', gameId: String(game.steamappid || appid) })
     .catch((err) => {
       debug.warn(`[dialog] SteamGridDB hero lookup failed => ${err}`);
       return null;
@@ -556,7 +556,7 @@ function openCoverPicker(game, appid, coverCacheAppid) {
     // Two lookups on purpose: instant sources (Steam CDN, SteamGridDB) paint the gallery fast, while
     // the SteamDB scrape (browser launch) appends tiles later instead of holding the dialog open.
     const fastOptions = ipcRenderer.invoke('get-cover-options', {
-      name: game.name,
+      name: artSearchTitle(game),
       orientation: pickerOrientation,
       // Only a real Steam release should hit the CDN probe - a non-Steam numeric id (GOG/Xbox)
       // would just 404 on every asset path.
@@ -852,7 +852,7 @@ function openIconPicker(game, appid, iconCacheAppid, exePath) {
       // The host cuts the game's own Steam artwork into squares before it gets here; offering raw
       // tokens filled the gallery with library covers instead (a 2:3 grid or 2:1 header isn't an icon).
       const options = await ipcRenderer.invoke('get-icon-options', {
-        name: game.name || '',
+        name: artSearchTitle(game),
         steamAppid,
         // Same id every other artwork lookup for this game uses, so a Steam-appid-less game still
         // caches its executable icon under its own folder.

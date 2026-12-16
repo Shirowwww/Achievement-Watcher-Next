@@ -778,10 +778,13 @@ async function getGameData(data, lang = 'english') {
   }
   if (list.length === 0) throw new Error(`KytyPS5: the trophy packages of ${info.titleId} list no trophy`);
 
+  const param = readParam(listDir);
   return {
-    name: localizedTitle(readParam(listDir), locale) || packageTitle || String(info.titleId || ''),
+    name: localizedTitle(param, locale) || packageTitle || String(info.titleId || ''),
     appid: String(info.titleId || ''),
     system: 'playstation',
+    // Covers are searched in English: the name may be in the player's language (#266).
+    artTitles: [localizedTitle(param, ENGLISH_LOCALES[0])].filter(Boolean),
     img: art,
     achievement: { total: list.length, list },
   };

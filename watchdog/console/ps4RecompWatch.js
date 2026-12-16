@@ -35,16 +35,17 @@ const changes = createChangeCoalescer();
 
 // One record per game across the user's folders and the ports in game libraries, grouped by the user folder their logs are in.
 function discover(configFile = kit.userDirFile()) {
-  const records = new Map();
+  const scanned = [];
   for (const dir of kit.portWatchFolders(configFile)) {
     try {
-      for (const record of ps4.scan(dir)) if (!records.has(record.appid)) records.set(record.appid, record);
+      scanned.push(...ps4.scan(dir));
     } catch (err) {
       debug.warn(`[ps4recomp] discovery failed under "${dir}": ${err}`);
     }
   }
+  // Copies of one port in several folders are one game, as in the library (#266).
   const groups = new Map();
-  for (const record of records.values()) {
+  for (const record of ps4.oneRecordPerGame(scanned)) {
     const key = pathKey(record.data.userDir);
     if (!groups.has(key)) groups.set(key, { userDir: record.data.userDir, records: [] });
     groups.get(key).records.push(record);
@@ -159,6 +160,8 @@ function foldersOf(group) {
         add(path.join(dir, 'trophy', data.npcommid));
       }
     }
+    // The <NP id>.log another copy of the port keeps.
+    for (const dir of listed(data.npLogDirs)) if (data.npcommid) add(path.join(String(dir), 'trophy'));
     for (const entry of listed(data.sessionDirs)) add(typeof entry === 'string' ? entry : entry && entry.dir, true);
     for (const file of listed(data.logFiles)) add(path.dirname(String(file)));
   }

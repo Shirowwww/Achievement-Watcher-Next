@@ -2896,6 +2896,21 @@ async function claimFolder(dir, source, kytyOptions) {
 }
 
 /*
+  The games of the watched folders added to `data` in Settings order, the first folder winning a
+  duplicate port; a PS4 port copied into several folders is one game, the copy played last (#266).
+*/
+function mergeWatchedFolders(data, folderGames) {
+  const PORT_TYPES = ['ps3recomp', 'ps5recomp'];
+  let merged = data;
+  for (const games of folderGames) {
+    const others = games.filter((g) => g.data?.type !== ps4Recomp.TYPE);
+    merged = merged.concat(others.filter((g) => !PORT_TYPES.includes(g.data?.type) || !merged.some((known) => known.appid === g.appid)));
+  }
+  const ps4Games = ps4Recomp.oneRecordPerGame(folderGames.flat());
+  return merged.concat(ps4Games.filter((g) => !merged.some((known) => known.appid === g.appid)));
+}
+
+/*
   What one watched folder holds for the library, with the same readers in the same order. A folder
   no reader claims is an appid-named save root (GSE Saves and its kind), read with the default roots.
 */
@@ -3053,11 +3068,8 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     }
     // The folders are walked a few at a time, then merged in Settings order: the first one wins a duplicate.
     const scannedFolders = await mapLimit(userDirs, WATCHED_FOLDER_CONCURRENCY, (dir) => scanWatchedFolder(dir.path, source, kytyOptions));
-    for (const [index, dir] of userDirs.entries()) {
-      const { games, appidRoot } = scannedFolders[index];
-      if (appidRoot) additionalSearch.push(dir.path);
-      data = data.concat(games.filter((g) => !['ps4recomp', 'ps3recomp', 'ps5recomp'].includes(g.data?.type) || !data.some((known) => known.appid === g.appid)));
-    }
+    for (const [index, dir] of userDirs.entries()) if (scannedFolders[index].appidRoot) additionalSearch.push(dir.path);
+    data = mergeWatchedFolders(data, scannedFolders.map(({ games }) => games));
     const libraryPorts = walkFolders ? entriesNotIn(data, await libraryPortGames(source, configuredDirs.map((dir) => dir.path), scope)) : [];
     if (libraryPorts.length > 0) debug.log(`-> recompiled ports in game libraries added (${libraryPorts.length})`);
     data = data.concat(libraryPorts);
@@ -4028,11 +4040,11 @@ function manualSystemOf(platform) {
   no catalogue knows gets fixed), then its own, so a personal title that finds nothing costs no art.
   `identity` is { appid, source, system }, what gameTitle keys a rename on.
 */
-function artSearchNames(identity, name) {
+// The user's name for the game first, then the English titles a source knows it by, then its own (#266).
+function artSearchNames(identity, name, englishTitles = []) {
   gameTitle.setUserDataPath(_userDataPath || userDataDir());
-  const custom = gameTitle.customTitle(identity);
-  const own = String(name || '').trim();
-  return custom && custom.toLowerCase() !== own.toLowerCase() ? [custom, own].filter(Boolean) : [own];
+  const titles = [gameTitle.customTitle(identity), ...(Array.isArray(englishTitles) ? englishTitles : []), name].map((title) => String(title || '').trim());
+  return [...new Map(titles.filter(Boolean).map((title) => [title.toLowerCase(), title])).values()];
 }
 
 function seedKnownPortPlaytime(appid, name) {
@@ -4449,7 +4461,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
           tile's icons, and the scan waited for each one.
         */
         const platform = sgdbAssetCache.artPlatform(appid, game);
-        const names = artSearchNames({ appid: appid.appid, source: game.source || appid.source, system: game.system }, game.name);
+        const names = artSearchNames({ appid: appid.appid, source: game.source || appid.source, system: game.system }, game.name, game.artTitles);
         const fallback =
           (await firstArtAnswer(names, async (name) => {
             const cached = sgdbAssetCache.readCached(_userDataPath || userDataDir(), name, platform, appid.appid);
@@ -6043,4 +6055,5 @@ module.exports._internal = {
   scanUnconfiguredInstalls,
   artSearchNames,
   seedKnownPortPlaytime,
+  mergeWatchedFolders,
 };

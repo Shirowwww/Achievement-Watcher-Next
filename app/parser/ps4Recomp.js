@@ -742,22 +742,49 @@ function discover(dir) {
 // When its unlock records last changed: the logs a target reads, in its user, log and port folders.
 function lastPlayed(target) {
   const dirs = [target.userDir, target.logDir, target.installRoot, ...listed(target.progressDirs)].filter(Boolean);
-  return Math.max(0, ...dirs.flatMap((dir) => [...LOG_FILES, progress.ID_LIST].map((name) => progress.modified(path.join(dir, name)))));
+  const files = [...dirs.flatMap((dir) => [...LOG_FILES, progress.ID_LIST].map((name) => path.join(dir, name))), ...npUnlockLogs(target)];
+  return Math.max(0, ...files.map((file) => progress.modified(file)));
 }
 
-// Two copies of one port (an older version kept beside the new one, #226) are one game: the copy played last.
-function playedCopies(games) {
+/*
+  Copies of one port are one game (an older version kept beside the new one #226, a copy in each
+  game's folder #266): the copy played last, still reading the <NP id>.log any other copy kept.
+*/
+function playedCopies(items, targetOf = (item) => item, rebuild = (item, target) => target) {
   const kept = new Map();
-  for (const game of games) {
-    const other = kept.get(game.appid);
-    if (other && lastPlayed(other) >= lastPlayed(game)) {
+  const logDirs = new Map();
+  for (const item of items) {
+    const game = targetOf(item);
+    logDirs.set(game.appid, [...(logDirs.get(game.appid) || []), ...npLogDirsOf(game)]);
+    const other = kept.get(game.appid) && targetOf(kept.get(game.appid));
+    if (other && !playedLater(game, other)) {
       debug.log(`[ps4recomp] ${game.appid}: '${game.installRoot}' is another copy of '${other.installRoot}', played earlier`);
       continue;
     }
     if (other) debug.log(`[ps4recomp] ${game.appid}: '${other.installRoot}' is another copy of '${game.installRoot}', played earlier`);
-    kept.set(game.appid, game);
+    kept.set(game.appid, item);
   }
-  return games.filter((game) => kept.get(game.appid) === game);
+  return items.filter((item) => kept.get(targetOf(item).appid) === item).map((item) => rebuild(item, withNpLogDirs(targetOf(item), logDirs.get(targetOf(item).appid))));
+}
+
+// Of two copies never played, the one with a user folder is the one in use.
+function playedLater(game, other) {
+  const [mine, theirs] = [lastPlayed(game), lastPlayed(other)];
+  return mine !== theirs ? mine > theirs : isRealDirectory(String(game.userDir || '')) && !isRealDirectory(String(other.userDir || ''));
+}
+
+const npLogDirsOf = (target) => [...listed(target.progressDirs), ...listed(target.npLogDirs)].filter(Boolean).map(String);
+
+function withNpLogDirs(target, dirs) {
+  const own = new Set(listed(target.progressDirs).map((dir) => pathKey(String(dir))));
+  const others = [...new Map(dirs.filter((dir) => !own.has(pathKey(dir))).map((dir) => [pathKey(dir), dir])).values()];
+  return others.length > 0 ? { ...target, npLogDirs: others } : target;
+}
+
+// The PS4 port records of several folders as one per game (see playedCopies); the app and the Watchdog both merge with it.
+function oneRecordPerGame(records) {
+  const list = listed(records).filter((record) => record && record.data && record.data.type === TYPE);
+  return playedCopies(list, (record) => record.data, (record, data) => (data === record.data ? record : { ...record, data }));
 }
 
 function scan(dir) {
@@ -823,7 +850,7 @@ const NP_UNLOCK_LOG = /^npwr\d{5}_\d{2}\.log$/;
 function npUnlockLogs(info) {
   const npcommid = /^NPWR\d{5}_\d{2}$/.test(String(info.npcommid || '')) ? info.npcommid : '';
   if (!npcommid) return [];
-  return [...new Set(listed(info.progressDirs).filter(Boolean).map(String))].map((dir) => path.join(dir, 'trophy', `${npcommid}.log`));
+  return [...new Set(npLogDirsOf(info))].map((dir) => path.join(dir, 'trophy', `${npcommid}.log`));
 }
 
 // The unlocks of one log, of this record's game when the log is a collection's.
@@ -930,6 +957,7 @@ module.exports.LOG_FILES = LOG_FILES;
 module.exports.findInstallations = findInstallations;
 module.exports.discover = discover;
 module.exports.scan = scan;
+module.exports.oneRecordPerGame = oneRecordPerGame;
 module.exports.readUnlocks = readUnlocks;
 module.exports.getAchievements = getAchievements;
 module.exports.getGameData = getGameData;

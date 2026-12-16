@@ -160,15 +160,17 @@ function buildSfo(values) {
   return out;
 }
 
-function trophyFiles({ title, npcommid, encrypted = true, keyHex = TEST_KEY, icons = true } = {}) {
+// `localTitle`: the game's title in the French list, as a translated dump names it.
+function trophyFiles({ title, npcommid, encrypted = true, keyHex = TEST_KEY, icons = true, localTitle = title } = {}) {
   const english = trophyXml({ title, npcommid });
+  const french = trophyXml({ title: localTitle, npcommid, language: 'fr' });
   const files = {};
   if (encrypted) {
     files['TROP.ESFM'] = encryptEsfm(english, npcommid, keyHex);
-    files['TROP_02.ESFM'] = encryptEsfm(trophyXml({ title, npcommid, language: 'fr' }), npcommid, keyHex);
+    files['TROP_02.ESFM'] = encryptEsfm(french, npcommid, keyHex);
   } else {
     files['TROP.SFM'] = english;
-    files['TROP_02.SFM'] = trophyXml({ title, npcommid, language: 'fr' });
+    files['TROP_02.SFM'] = french;
   }
   if (icons) {
     files['ICON0.PNG'] = png(4, 4);
