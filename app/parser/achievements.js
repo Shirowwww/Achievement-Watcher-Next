@@ -3226,7 +3226,9 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   // A recompiled game's folder is claimed, or the unconfigured scan lists it a second time as an
   // executable with no achievements.
   for (const g of data) {
-    if (g.data && g.data.type === meritline.TYPE && g.data.gameDir) _claimedDirs.add(path.resolve(g.data.gameDir).toLowerCase());
+    if (g.data && g.data.type === meritline.TYPE) {
+      for (const dir of [g.data.gameDir, ...(Array.isArray(g.data.claimedDirs) ? g.data.claimedDirs : [])]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
+    }
     if (g.data && g.data.type === recompAchievements.TYPE && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
     if (g.data && g.data.type === 'x360recomp' && g.data.gameDir) _claimedDirs.add(path.resolve(g.data.gameDir).toLowerCase());
     if (g.data && g.data.type === 'shadps4' && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());

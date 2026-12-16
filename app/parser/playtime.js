@@ -1,7 +1,10 @@
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
 const { readRegistryInteger, readRegistryIntegers, writeRegistryDword } = require('../util/reg');
 const playtimeFile = require('../util/playtimeFile.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const { userDataDir } = require('../util/userDataPath.js');
 const { PLAYTIME_REGISTRY_ROOT } = require('../util/dataLayout.js');
 
@@ -92,25 +95,68 @@ module.exports.carriedPlaytime = carriedPlaytime;
 
 const countersOf = (appID) => ({ ...readCounters(appID), first: module.exports.firstLaunch(appID), session: module.exports.lastSession(appID) });
 
+// The moves already made, by source appid: { to, state: 'pending' | 'applied', target: counters }.
+const CARRIED_RELATIVE = ['cfg', 'playtimeCarried.json'];
+const carriedFile = () => path.join(userDataDir(), ...CARRIED_RELATIVE);
+const CLEARED = { total: 0, last: 0, first: 0, session: 0 };
+
+// ENOENT is no move yet; anything else is thrown, so an unreadable note never lets a move run twice.
+function readCarried(file) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return {};
+    throw err;
+  }
+}
+
+function noteCarried(file, from, entry) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  writeFileAtomicSync(file, JSON.stringify({ ...readCarried(file), [from]: entry }, null, 2));
+}
+
+async function writeAll(appID, { total, last, first, session }) {
+  if (!useRegistry()) {
+    playtimeFile.write(playtimeFile.playtimeFile(userDataDir()), appID, { total, last, first, session });
+    return;
+  }
+  await writeCounters(appID, total, last, session);
+  await writeRegistryDword('HKCU', `${PLAYTIME_KEY}${appID}`, 'first', first);
+}
+
 /*
-  Moves the playtime of one appid onto another, for a game that changed card. The source is cleared
-  only once the target holds the sum, so a second call finds nothing left to add. Whether it moved.
+  Moves the playtime of one appid onto another, for a game that changed card, exactly once. The sum
+  is noted before it is written and marked applied after, so a later call never adds it again: it
+  only finishes a target write or a source clear that failed. Time written to the source after the
+  move (a session still running then) is cleared, never added twice. Whether the target was written.
 */
 module.exports.carryOver = async (fromAppID, toAppID) => {
-  if (String(fromAppID) === String(toAppID)) return false;
-  const carried = carriedPlaytime(countersOf(fromAppID), countersOf(toAppID));
-  if (!carried) return false;
-  if (!useRegistry()) {
-    const file = playtimeFile.playtimeFile(userDataDir());
-    playtimeFile.write(file, toAppID, carried);
-    playtimeFile.write(file, fromAppID, { total: 0, last: 0, first: 0, session: 0 });
-    return true;
+  const from = String(fromAppID);
+  const to = String(toAppID);
+  if (from === to) return false;
+  const file = carriedFile();
+  const noted = readCarried(file)[from];
+  let entry = noted && noted.to === to && noted.target ? noted : null;
+  let wrote = false;
+  if (!entry) {
+    const target = carriedPlaytime(countersOf(from), countersOf(to));
+    if (!target) return false;
+    entry = { to, state: 'pending', target };
+    noteCarried(file, from, entry);
   }
-  await writeCounters(toAppID, carried.total, carried.last, carried.session);
-  if (carried.first) await writeRegistryDword('HKCU', `${PLAYTIME_KEY}${toAppID}`, 'first', carried.first);
-  await writeCounters(fromAppID, 0, 0, 0);
-  await writeRegistryDword('HKCU', `${PLAYTIME_KEY}${fromAppID}`, 'first', 0);
-  return true;
+  if (entry.state !== 'applied') {
+    // Counters only grow: a target already at the sum took the write before a failure.
+    if (countersOf(to).total < entry.target.total) {
+      await writeAll(to, entry.target);
+      wrote = true;
+    }
+    entry = { ...entry, state: 'applied' };
+    noteCarried(file, from, entry);
+  }
+  const left = countersOf(from);
+  if (left.total > 0 || left.last > 0) await writeAll(from, CLEARED);
+  return wrote;
 };
 
 module.exports.reset = async (appID) => {

@@ -71,6 +71,15 @@ test.after(() => {
   fs.rmSync(temp, { recursive: true, force: true });
 });
 
+// Meritline's DLL as AW tells it apart: the variable every build reads, among other bytes.
+const MERITLINE_DLL = Buffer.concat([Buffer.from('MZ'), Buffer.alloc(2048), Buffer.from('VICTORY_ACH_DIR'), Buffer.alloc(32)]);
+
+function meritlineDll(target) {
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, MERITLINE_DLL);
+  return target;
+}
+
 function file(target) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, 'MZ');
@@ -111,9 +120,11 @@ test('a fork of the runtime under another name is GTA VI with Meritline in its m
   const exe = file(path.join(temp, 'RecompLauncher', 'vodka', 'vodka.exe'));
   assert.equal(monitor.findMeritlineRuntime('vodka.exe', exe, [], true), null, 'no mod beside it');
   file(path.join(temp, 'RecompLauncher', 'vodka', 'mods', 'Achievements.dll'));
+  assert.equal(monitor.findMeritlineRuntime('vodka.exe', exe, [], true), null, 'another mod of that name');
+  meritlineDll(path.join(temp, 'RecompLauncher', 'vodka', 'mods', 'Achievements.dll'));
   assert.equal(monitor.findMeritlineRuntime('vodka.exe', exe, [], true).appid, 'meritline-gta6');
   const binned = file(path.join(temp, 'Fork', 'bin', 'fork.exe'));
-  file(path.join(temp, 'Fork', 'mods', 'Achievements.dll'));
+  meritlineDll(path.join(temp, 'Fork', 'mods', 'Achievements.dll'));
   assert.equal(meritline.runsGta6('fork.exe', binned), true, 'the mods folder above a bin folder');
   assert.equal(meritline.runsGta6('vodka.exe', ''), false, 'no path, no mod to see');
   modFolder(false);
@@ -192,7 +203,7 @@ test('a larp.exe started with Meritline accrues playtime to GTA VI; larp64.exe d
 test('vodka.exe started with Meritline in its mods folder accrues playtime to GTA VI', async () => {
   modFolder(true);
   const exe = file(path.join(temp, 'Launcher', 'vodka', 'vodka.exe'));
-  file(path.join(temp, 'Launcher', 'vodka', 'mods', 'Achievements.dll'));
+  meritlineDll(path.join(temp, 'Launcher', 'vodka', 'mods', 'Achievements.dll'));
   tracked.length = 0;
   running.add(300);
   poller.emit('creation', ['vodka.exe', 300, exe]);
@@ -213,6 +224,6 @@ test('under Wine, the prefix the runtime runs in is the one that must hold the f
     assert.equal(meritline.runsGta6('ocean.exe', path.join(path.dirname(path.dirname(shaders)), 'ocean.exe')), true, 'a runtime by its folder, inside the prefix');
     const fork = write(path.join(driveC, 'Games', 'vodka', 'vodka.exe'), 'MZ');
     assert.equal(meritline.runsGta6('vodka.exe', fork), false);
-    write(path.join(driveC, 'Games', 'vodka', 'mods', 'Achievements.dll'), 'MZ');
+    write(path.join(driveC, 'Games', 'vodka', 'mods', 'Achievements.dll'), MERITLINE_DLL);
     assert.equal(meritline.runsGta6('vodka.exe', fork), true);
   }));

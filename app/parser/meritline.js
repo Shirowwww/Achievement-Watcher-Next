@@ -35,6 +35,12 @@ const MAX_STATE_BYTES = 64 * 1024;
 const RUNTIME_EXE = 'larp.exe';
 // Where the mod's README installs it: the runtime's mods folder.
 const MOD_FILE = ['mods', 'Achievements.dll'];
+// A text every Meritline build carries (1.0.0 to 1.5.0 read this variable); another mod of that name does not.
+const MOD_MARKER = Buffer.from('VICTORY_ACH_DIR');
+// Meritline 1.5.0's DLL weighs 28 MB, sounds and fonts included.
+const MAX_MOD_BYTES = 96 * 1024 * 1024;
+const MOD_CHUNK = 1024 * 1024;
+const MAX_MOD_VERDICTS = 64;
 /*
   A LARP-family runtime needs its compiled replacement shaders beside its program, one
   "<16 hex>.<stage>.dxil" each (VODKA's apps/larp/build.rs and scripts/build-release.ps1).
@@ -204,7 +210,54 @@ function readProgress(file) {
   }
 }
 
-const modIn = (dir) => fsProbe.isFile(path.join(dir, ...MOD_FILE));
+// Whether `file` holds the marker, read in chunks that keep the last bytes of the one before.
+function holdsMarker(file, size) {
+  const keep = MOD_MARKER.length - 1;
+  const buffer = Buffer.alloc(MOD_CHUNK + keep);
+  const fd = fs.openSync(file, 'r');
+  try {
+    let kept = 0;
+    for (let offset = 0; offset < size; offset += MOD_CHUNK) {
+      const read = fs.readSync(fd, buffer, kept, MOD_CHUNK, offset);
+      if (read <= 0) return false;
+      const filled = kept + read;
+      if (buffer.subarray(0, filled).includes(MOD_MARKER)) return true;
+      kept = Math.min(keep, filled);
+      buffer.copy(buffer, 0, filled - kept, filled);
+    }
+    return false;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// Read again only when the file changes: a process start from that folder asks every time.
+const modVerdicts = new Map();
+
+// Whether `file` is Meritline's DLL, not another mod named Achievements.dll.
+function isMeritlineDll(file) {
+  let stat;
+  try {
+    stat = fs.statSync(file);
+  } catch {
+    return false;
+  }
+  if (!stat.isFile() || stat.size > MAX_MOD_BYTES) return false;
+  const stamp = `${stat.size}:${stat.mtimeMs}`;
+  const known = modVerdicts.get(file);
+  if (known && known.stamp === stamp) return known.value;
+  let value = false;
+  try {
+    value = holdsMarker(file, stat.size);
+  } catch (err) {
+    debug.warn(`[meritline] '${file}' not read: ${err.message || err}`);
+  }
+  if (modVerdicts.size >= MAX_MOD_VERDICTS) modVerdicts.clear();
+  modVerdicts.set(file, { stamp, value });
+  return value;
+}
+
+const modIn = (dir) => isMeritlineDll(path.join(dir, ...MOD_FILE));
 
 // The folders of a runtime's program: its own, and the one above when it sits in bin (Larp\bin\larp.exe).
 function runtimeDirs(exePath) {
@@ -306,9 +359,11 @@ function foldRuntimeRecords(records, isRuntime, { create = false } = {}) {
   if (runtimes.length === 0) return { records: list, folded: [] };
   const own = list.find((entry) => entry && entry.appid === APPID) || (create ? record({}) : null);
   if (!own) return { records: list.map((entry) => (runtimes.includes(entry) ? titled(entry) : entry)), folded: [] };
-  const install = runtimes.map((entry) => entry.data.installRoot).filter(Boolean).sort()[0];
+  const roots = runtimes.map((entry) => entry.data.installRoot).filter(Boolean).sort();
   const data = own.data || {};
-  const merged = install && !data.gameDir ? { ...own, data: { ...data, gameDir: install, trustedInstalled: true } } : own;
+  const claimed = [...new Set([...(data.claimedDirs || []), ...roots])];
+  const installed = roots.length > 0 && !data.gameDir ? { gameDir: roots[0], trustedInstalled: true } : {};
+  const merged = roots.length > 0 ? { ...own, data: { ...data, ...installed, claimedDirs: claimed } } : own;
   const kept = list.filter((entry) => !runtimes.includes(entry)).map((entry) => (entry === own ? merged : entry));
   return { records: kept.includes(merged) ? kept : [...kept, merged], folded: runtimes.map((entry) => entry.appid) };
 }
@@ -324,7 +379,7 @@ function scan(hosts) {
   if (!progress && !program) return [];
   if (progress) debug.log(`[meritline] progress found in '${file}'`);
   if (program) debug.log(`[meritline] GTA VI runtime found: '${program}'`);
-  const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true } : {};
+  const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true, claimedDirs: runtimeDirs(program) } : {};
   return [record({ ...(progress ? { stateFile: file, dataDir: path.dirname(file) } : {}), ...install })];
 }
 

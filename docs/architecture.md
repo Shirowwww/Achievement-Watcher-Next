@@ -274,8 +274,9 @@ achievements), XLiveLessNess (Games for Windows LIVE), FINAL FANTASY VII (2013) 
 achievement, the list bundled from the mod's catalogs). That card is GTA VI itself, with or without the mod: a
 LARP-family runtime is told by its folder (compiled shaders in `shader-replace` beside the program), found where
 AmericasLauncher's runners and VODKA's installer put it, and a RecompLauncher port its cached store list names as
-GTA VI folds into the card; its play time is any such runtime, or `larp.exe` or a program with the mod in its `mods`
-folder on a host where the mod's `victory\Achievements` folder exists, matched in `watchdog/playtime/monitor.js`. Some platforms have both a legacy mapped-save parser and
+GTA VI folds into the card, its playtime moved once (`cfg/playtimeCarried.json`); its play time is any such runtime,
+or `larp.exe` or a program with Meritline's DLL (told by its content) in its `mods` folder on a host where the mod's
+`victory\Achievements` folder exists, matched in `watchdog/playtime/monitor.js`. Some platforms have both a legacy mapped-save parser and
 a newer official or local one.
 
 ## Important components

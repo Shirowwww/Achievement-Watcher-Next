@@ -34,7 +34,6 @@ Module._load = originalLoad;
 const gameIndex = require('../../app/parser/gameIndex.js');
 const meritline = require('../../app/parser/meritline.js');
 const playtime = require('../../app/parser/playtime.js');
-const playtimeFile = require('../../app/util/playtimeFile.js');
 const recomp = require('../../app/parser/recompAchievements.js');
 const recompLauncher = require('../../app/util/recompLauncher.js');
 
@@ -43,10 +42,12 @@ meritline.setDataRoot(process.env.AW_USER_DATA);
 
 const PROGRESS = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'meritline', 'progress.txt'), 'utf8');
 const TITLE = 'Grand Theft Auto VI';
+// Meritline's DLL as AW tells it apart: the variable every build reads, among other bytes.
+const MERITLINE_DLL = Buffer.concat([Buffer.from('MZ'), Buffer.alloc(4096), Buffer.from('VICTORY_ACH_DIR'), Buffer.alloc(64)]);
 
 function write(file, content = '') {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+  fs.writeFileSync(file, typeof content === 'string' || Buffer.isBuffer(content) ? content : JSON.stringify(content));
   return file;
 }
 
@@ -66,7 +67,7 @@ const progressFile = () => meritline.stateFiles()[0];
 function layout({ mod = true, progress = true, catalog = true } = {}) {
   fs.rmSync(envRoot, { recursive: true, force: true });
   write(path.join(vodka, 'vodka.exe'), 'MZ');
-  if (mod) write(path.join(vodka, 'mods', 'Achievements.dll'), 'MZ');
+  if (mod) write(path.join(vodka, 'mods', 'Achievements.dll'), MERITLINE_DLL);
   const zelda = path.join(library, 'zelda64recomp');
   write(path.join(zelda, 'zelda64recomp.exe'), 'MZ');
   const record = (id, name, root, exe) => ({ id, name, repo: `dev/${id}`, tag: 'v1.0.0', path: root, exe, files: [] });
@@ -127,6 +128,7 @@ test('the fold is the same whichever source the scan lists first', async () => {
   for (const folded of [forward, backward]) {
     assert.equal(folded[meritline.APPID].data.gameDir, vodka, 'the GTA VI card knows its install');
     assert.equal(folded[meritline.APPID].data.trustedInstalled, true);
+    assert.deepEqual(folded[meritline.APPID].data.claimedDirs, [vodka], 'its folder stays claimed from the unconfigured scan');
     assert.equal(folded['recomplauncher-zelda64recomp'].data.name, 'Zelda 64: Recompiled');
   }
 });
@@ -220,6 +222,7 @@ test('AmericasLauncher runners: the GTA VI card from the runtime alone, Meritlin
       assert.equal(record.appid, meritline.APPID, `${runner}, progress ${progress}`);
       assert.equal(record.data.exe, exe);
       assert.equal(record.data.gameDir, path.dirname(exe));
+      assert.deepEqual(record.data.claimedDirs, [path.dirname(exe), local(folder)], 'bin and the runner folder above it');
       assert.equal(Boolean(record.data.stateFile), progress);
       assert.ok((await discovered()).includes(meritline.APPID));
     }
@@ -270,31 +273,25 @@ test('an AmericasLauncher runner inside a Wine prefix gives the GTA VI card on t
     assert.equal(record.data.stateFile, '');
   }));
 
-test('the playtime moves once: summed onto GTA VI, cleared at the old card', () => {
-  assert.equal(playtime.carriedPlaytime({ total: 0, last: 0 }, { total: 50, last: 9 }), null);
-  assert.deepEqual(playtime.carriedPlaytime({ total: 6240, last: 1765900000, first: 1765880000, session: 15 }, { total: 600, last: 1765800000, first: 1765700000, session: 300 }), {
-    total: 6840,
-    last: 1765900000,
-    first: 1765700000,
-    session: 15,
-  });
-  assert.deepEqual(playtime.carriedPlaytime({ total: 60, last: 10, first: 0, session: 60 }, { total: 0, last: 0, first: 0, session: 0 }), { total: 60, last: 10, first: 0, session: 60 });
+test('another port with a mod named Achievements.dll keeps its card, index row and playtime', async () => {
+  layout({ catalog: false, mod: false });
+  carried.length = 0;
+  write(path.join(vodka, 'mods', 'Achievements.dll'), Buffer.concat([Buffer.from('MZ'), Buffer.alloc(8192, 7)]));
+  gameIndex.upsert({ appid: 'recomplauncher-vodka', name: 'VODKA', binary: 'vodka.exe', exePath: path.join(vodka, 'vodka.exe'), source: 'RecompLauncher' });
+  const records = [...meritline.scan(), ...recomp.scan()];
+  for (const order of [records, records.toReversed()]) {
+    const folded = byAppid(await achievements._internal.foldGta6Runtimes(order, { create: true }));
+    assert.equal(folded['recomplauncher-vodka'].data.name, 'VODKA');
+  }
+  assert.ok((await discovered()).includes('recomplauncher-vodka'));
+  assert.deepEqual(carried, []);
+  assert.equal(gameIndex.get('recomplauncher-vodka').binary, 'vodka.exe');
 });
 
-test('the playtime carry-over writes the playtime file once (Linux store)', async (t) => {
-  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
-  Object.defineProperty(process, 'platform', { value: 'linux' });
-  t.after(() => Object.defineProperty(process, 'platform', platform));
-  // A fresh copy: the one the scan uses has carryOver replaced above.
-  delete require.cache[require.resolve('../../app/parser/playtime.js')];
-  const fresh = require('../../app/parser/playtime.js');
-  const file = playtimeFile.playtimeFile(process.env.AW_USER_DATA);
-  playtimeFile.write(file, 'recomplauncher-vodka', { total: 6240, last: 1765900000, first: 1765880000, session: 15 });
-  playtimeFile.write(file, meritline.APPID, { total: 120, last: 1765000000, first: 1764000000 });
-  assert.equal(await fresh.carryOver('recomplauncher-vodka', meritline.APPID), true);
-  assert.equal(await fresh.carryOver('recomplauncher-vodka', meritline.APPID), false, 'nothing left the second time');
-  assert.deepEqual(playtimeFile.read(file, meritline.APPID), { total: 6360, last: 1765900000 });
-  assert.equal(playtimeFile.readFirst(file, meritline.APPID), 1764000000);
-  assert.equal(playtimeFile.readSession(file, meritline.APPID), 15);
-  assert.deepEqual(playtimeFile.read(file, 'recomplauncher-vodka'), { total: 0, last: 0 });
+test("Meritline's marker is found across the reader's chunk boundary", () => {
+  layout({ progress: false, catalog: false, mod: false });
+  const exe = path.join(envRoot, 'Edge', 'game.exe');
+  const chunk = 1024 * 1024;
+  write(path.join(envRoot, 'Edge', 'mods', 'Achievements.dll'), Buffer.concat([Buffer.alloc(chunk - 6), Buffer.from('VICTORY_ACH_DIR'), Buffer.alloc(10)]));
+  assert.equal(meritline.holdsMod(exe), true);
 });
