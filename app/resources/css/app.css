@@ -10778,6 +10778,11 @@ body {
     background 0.16s ease;
 }
 
+/* The grid display of a described row beats the browser's own `[hidden]`. */
+#settings #options-preset-placement > li[hidden] {
+  display: none;
+}
+
 #settings #options-notify-overlay > li.overlay-setting-collapsed,
 #settings .notify-card.overlay-setting-collapsed {
   max-height: 0 !important;

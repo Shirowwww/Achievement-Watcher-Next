@@ -1229,6 +1229,11 @@
             "title": "Mulai dari",
             "open": "Buka preset"
           },
+          "placement": {
+            "title": "Posisi per preset",
+            "preset": "Preset",
+            "help": "Tempat pop-up preset ini muncul dan seberapa jauh dari tepi layar. Posisi yang dipilih untuk satu game tetap diutamakan."
+          },
           "title": "Preset notifikasi",
           "undo": "Urungkan",
           "update": "Perbarui preset",

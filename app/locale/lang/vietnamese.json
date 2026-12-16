@@ -1229,6 +1229,11 @@
             "title": "Bắt đầu từ",
             "open": "Mở một mẫu"
           },
+          "placement": {
+            "title": "Vị trí theo từng mẫu",
+            "preset": "Mẫu",
+            "help": "Nơi khung thông báo của mẫu này xuất hiện và cách mép màn hình bao xa. Vị trí chọn riêng cho một trò chơi vẫn được ưu tiên."
+          },
           "title": "Mẫu thông báo",
           "undo": "Hoàn tác",
           "update": "Cập nhật mẫu",

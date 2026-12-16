@@ -42,6 +42,6 @@ test('Windows repositioning persists on move and real custom popups keep exact b
   assert.match(init, /notif\.on\('move',[\s\S]*?getBounds\(\)[\s\S]*?setBounds\(lockedCustomBounds, false\)/);
   assert.doesNotMatch(init, /notif\.on\('moved'/);
   assert.match(init, /const gameAppid = String\(data\.repositionGameAppid \|\| ''\)/);
-  assert.match(init, /if \(!gameAppid\) \{[\s\S]*?writeOverlayBounds\(\{ \[data\.repositionAnchor === 'progressNotif' \? 'progressNotif' : 'notif'\]: customPosition \}\)/);
+  assert.match(init, /if \(!gameAppid\) \{[\s\S]*?writeOverlayBounds\(notificationPlacement\.anchorPatch\(readOverlayBounds\(\), data\.repositionAnchor, customPosition\)\)/);
   assert.match(init, /settings\.customPosition = customPosition[\s\S]*?gamePreset\.setSettings\(gameAppid, settings\)/);
 });

@@ -1229,6 +1229,11 @@
             "title": "Ausgangspunkt",
             "open": "Ein Preset öffnen"
           },
+          "placement": {
+            "title": "Position je Vorlage",
+            "preset": "Vorlage",
+            "help": "Wo die Popups dieser Vorlage erscheinen und wie weit vom Bildschirmrand. Eine für ein einzelnes Spiel gewählte Position hat weiterhin Vorrang."
+          },
           "title": "Benachrichtigungs-Presets",
           "undo": "Rückgängig",
           "update": "Vorlage aktualisieren",

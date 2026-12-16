@@ -1229,6 +1229,11 @@
             "title": "Beginnen met",
             "open": "Een preset openen"
           },
+          "placement": {
+            "title": "Positie per preset",
+            "preset": "Preset",
+            "help": "Waar de pop-ups van deze preset verschijnen en hoe ver van de schermrand. Een positie die voor één game is gekozen, gaat nog steeds voor."
+          },
           "title": "Meldingspresets",
           "undo": "Ongedaan maken",
           "update": "Preset bijwerken",

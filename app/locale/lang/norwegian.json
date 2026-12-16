@@ -1229,6 +1229,11 @@
             "title": "Start fra",
             "open": "Åpne et preset"
           },
+          "placement": {
+            "title": "Plassering per preset",
+            "preset": "Preset",
+            "help": "Hvor popup-vinduene til dette presetet vises, og hvor langt fra skjermkanten. En plassering valgt for ett spill går fortsatt foran."
+          },
           "title": "Varselpresets",
           "undo": "Angre",
           "update": "Oppdater presetet",

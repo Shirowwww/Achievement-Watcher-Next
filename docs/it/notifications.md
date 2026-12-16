@@ -115,6 +115,7 @@ Scegli un angolo, un bordo o il centro. La posizione si misura su tutto lo scher
 
 - **Riposiziona il popup** ti permette di trascinarlo ovunque. Quel posto personalizzato resta com'è, e torna in vista se il suo monitor non c'è più.
 - **Dimensione** ridimensiona tutto il popup.
+- **Posizione per preimpostazione**, nella scheda **Preset notifiche**, dà a una preimpostazione la sua posizione e la sua distanza dal bordo, così la preimpostazione di un emulatore può stare in un altro angolo. **Come il principale** segue le impostazioni qui sopra, e una posizione scelta nel pannello di un gioco ha comunque la precedenza.
 - Con più schermi, il popup compare sullo schermo del gioco a cui stai giocando. Le notifiche di Windows compaiono sempre sullo schermo principale.
 
 ### Popup di avanzamento {#progress-popups}

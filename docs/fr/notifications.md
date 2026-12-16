@@ -115,6 +115,7 @@ Choisissez un coin, un bord ou le centre. La position se mesure par rapport à t
 
 - **Repositionner le popup** permet de la faire glisser n'importe où. Cette place personnalisée est gardée telle quelle, et ramenée à l'écran si son moniteur a disparu.
 - **Échelle** redimensionne toute la popup.
+- **Position par preset**, dans l'onglet **Presets de notification**, donne à un preset sa propre position et sa propre distance au bord, pour qu'un preset d'émulateur se place dans un autre coin. **Comme le principal** suit les réglages ci-dessus, et une position choisie dans le panneau d'un jeu reste prioritaire.
 - Avec plusieurs écrans, la popup s'affiche sur l'écran du jeu auquel vous jouez. Les notifications Windows s'affichent toujours sur l'écran principal.
 
 ### Popups de progression {#progress-popups}

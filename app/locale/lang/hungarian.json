@@ -1229,6 +1229,11 @@
             "title": "Kiindulás",
             "open": "Előbeállítás megnyitása"
           },
+          "placement": {
+            "title": "Pozíció előbeállításonként",
+            "preset": "Előbeállítás",
+            "help": "Hol jelennek meg ennek az előbeállításnak a felugró ablakai, és milyen távol a képernyő szélétől. Az egy játékhoz választott pozíció továbbra is elsőbbséget élvez."
+          },
           "title": "Értesítési előbeállítások",
           "undo": "Visszavonás",
           "update": "Előbeállítás frissítése",

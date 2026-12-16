@@ -115,6 +115,7 @@ Escolha um canto, uma borda ou o centro. A posição é medida sobre a tela inte
 
 - **Reposicionar o popup** deixa você arrastá-lo para qualquer lugar. Esse lugar fica guardado como você deixou, e volta para a tela se o monitor dele sumiu.
 - **Tamanho** muda a escala do popup inteiro.
+- **Posição por predefinição**, na aba **Presets de notificação**, dá a uma predefinição sua própria posição e distância da borda, para que a predefinição de um emulador fique em outro canto. **Igual à principal** segue as configurações acima, e uma posição escolhida no painel de um jogo continua tendo prioridade.
 - Com várias telas, o popup aparece na tela do jogo que você está jogando. As notificações do Windows sempre aparecem na tela principal.
 
 ### Popups de progresso {#progress-popups}

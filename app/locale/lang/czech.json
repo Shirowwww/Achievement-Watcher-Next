@@ -1229,6 +1229,11 @@
             "title": "Začít od",
             "open": "Otevřít předvolbu"
           },
+          "placement": {
+            "title": "Pozice podle předvolby",
+            "preset": "Předvolba",
+            "help": "Kde se zobrazují vyskakovací okna této předvolby a jak daleko od okraje obrazovky. Pozice zvolená pro jednu hru má stále přednost."
+          },
           "title": "Předvolby oznámení",
           "undo": "Zpět",
           "update": "Aktualizovat předvolbu",

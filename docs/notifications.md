@@ -134,6 +134,9 @@ at the bottom sits on the screen's edge, not above the taskbar.
 - **Reposition** lets you drag the popup anywhere. That custom spot is kept as you left it, and is
   brought back into view if its monitor is gone.
 - **Scale** resizes the whole popup.
+- **Position per preset**, in the **Notification presets** tab, gives one preset its own position
+  and distance from the edge, so an emulator's preset can sit in another corner. **Same as main**
+  follows the settings above, and a position set in a game's own panel still comes first.
 - With several screens, the popup shows on the screen of the game you are playing. Windows
   notifications always show on the main screen.
 

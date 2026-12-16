@@ -241,6 +241,8 @@ function normalize(parsed) {
   );
   options.overlay.notificationProgressScale = notificationPlacement.normalizeProgressScale(options.overlay.notificationProgressScale);
   options.overlay.notificationEdgeGap = notificationPlacement.normalizeEdgeGap(options.overlay.notificationEdgeGap);
+  // One JSON value keyed by preset name ('' = every preset follows the general placement).
+  options.overlay.notificationPresetPlacement = notificationPlacement.normalizePresetPlacements(options.overlay.notificationPresetPlacement);
   if (typeof options.overlay.notificationSound !== 'string') {
     options.overlay.notificationSound = '';
   }
@@ -794,6 +796,7 @@ function defaults() {
       notificationProgressPosition: '',
       notificationProgressScale: '',
       notificationEdgeGap: 0, // px between an edge-anchored card and the screen edge
+      notificationPresetPlacement: '', // per-preset position and edge gap, JSON keyed by preset name
       notificationSound: '',
       notificationSoundRare: '',
       notificationSoundPlatinum: '',
@@ -1042,6 +1045,10 @@ module.exports.save = (config, { keepMainOwnedKeys = true } = {}) => {
 
       if (!options.steam) options.steam = {};
       delete options.steam.apiKey;
+      // Held as text everywhere: an object here would become one ini section per preset name.
+      if (options.overlay) {
+        options.overlay.notificationPresetPlacement = notificationPlacement.normalizePresetPlacements(options.overlay.notificationPresetPlacement);
+      }
 
     } catch (err) {
       return reject(err);

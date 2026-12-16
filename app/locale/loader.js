@@ -1012,8 +1012,11 @@ function translateUI(lang, locale, template) {
     $(`#option_overlayProgressPosition option[value='${this.value}']`).text($(this).text());
   });
   if (template.settings.notification.option.reposition) {
-    $('#btn-overlay-reposition, #btn-overlay-progress-reposition').attr('title', clear(template.settings.notification.option.reposition));
+    $('#btn-overlay-reposition, #btn-overlay-progress-reposition, #btn-pp-reposition').attr('title', clear(template.settings.notification.option.reposition));
   }
+  // A preset's own placement (Notification presets tab) borrows the Notification tab's wording.
+  $('#lbl-pp-position').text(clear(template.settings.notification.option.overlayPosition));
+  $('#lbl-pp-gap').text(clear(template.settings.notification.option.overlayEdgeGap));
   $('#btn-overlay-center-x').attr('title', clear(template.settings.notification.option.centerHorizontally));
   $('#btn-overlay-center-y').attr('title', clear(template.settings.notification.option.centerVertically));
   $('#option_overlaySound').attr('data-lang-none', clear(template.settings.notification.option.soundNone));

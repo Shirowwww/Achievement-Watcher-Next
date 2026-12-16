@@ -115,6 +115,7 @@ Wählen Sie eine Ecke, einen Rand oder die Mitte. Die Position wird am ganzen Bi
 
 - **Popup neu positionieren** lässt Sie es beliebig hinziehen. Dieser eigene Platz bleibt genau so und wird zurück ins Bild geholt, wenn sein Monitor fehlt.
 - **Größe** skaliert das ganze Popup.
+- **Position je Vorlage** im Tab **Benachrichtigungs-Presets** gibt einer Vorlage ihre eigene Position und ihren eigenen Abstand zum Rand, damit die Vorlage eines Emulators in einer anderen Ecke stehen kann. **Wie Haupt-Preset** folgt den Einstellungen oben, und eine im eigenen Bereich eines Spiels gewählte Position hat weiterhin Vorrang.
 - Bei mehreren Bildschirmen erscheint das Popup auf dem Bildschirm des Spiels, das Sie spielen. Windows-Benachrichtigungen erscheinen immer auf dem Hauptbildschirm.
 
 ### Fortschritts-Popups {#progress-popups}

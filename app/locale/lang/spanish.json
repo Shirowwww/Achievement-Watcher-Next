@@ -1229,6 +1229,11 @@
             "title": "Partir de",
             "open": "Abrir un preset"
           },
+          "placement": {
+            "title": "Posición por preajuste",
+            "preset": "Preajuste",
+            "help": "Dónde aparecen los popups de este preajuste y a qué distancia del borde de la pantalla. Una posición elegida para un juego sigue teniendo prioridad."
+          },
           "title": "Presets de notificación",
           "undo": "Deshacer",
           "update": "Actualizar preajuste",

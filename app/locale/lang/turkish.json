@@ -1229,6 +1229,11 @@
             "title": "Şununla başla",
             "open": "Ön ayar aç"
           },
+          "placement": {
+            "title": "Ön ayar başına konum",
+            "preset": "Ön ayar",
+            "help": "Bu ön ayarın açılır pencerelerinin nerede göründüğü ve ekran kenarına ne kadar uzak olduğu. Tek bir oyun için seçilen konum yine önceliklidir."
+          },
           "title": "Bildirim ön ayarları",
           "undo": "Geri al",
           "update": "Ön ayarı güncelle",

@@ -1229,6 +1229,11 @@
             "title": "Start from",
             "open": "Open a preset"
           },
+          "placement": {
+            "title": "Position per preset",
+            "preset": "Preset",
+            "help": "Where this preset's popups appear and how far from the screen edge. A position picked for one game still comes first."
+          },
           "title": "Notification presets",
           "undo": "Undo",
           "update": "Update preset",

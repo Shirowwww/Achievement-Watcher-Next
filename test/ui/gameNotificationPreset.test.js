@@ -163,7 +163,7 @@ test('custom placement reuses the draggable witness and stays scoped to its game
   assert.match(initSource, /gamePreset\.setSettings\(gameAppid, settings\)/, 'dragging writes the per-game store');
   assert.match(
     initSource,
-    /writeOverlayBounds\(\{ \[data\.repositionAnchor === 'progressNotif' \? 'progressNotif' : 'notif'\]: customPosition \}\)/,
+    /writeOverlayBounds\(notificationPlacement\.anchorPatch\(readOverlayBounds\(\), data\.repositionAnchor, customPosition\)\)/,
     'the same witness still supports global placement'
   );
   assert.match(initSource, /customPosition: placement\.customPosition/, 'live unlocks carry the cached game anchor');
@@ -185,7 +185,7 @@ test('live unlocks resolve the per-game override from memory', () => {
   const enqueue = functionBody(initSource, 'async function enqueueNotificationFromArgs(args)');
   assert.match(enqueue, /const gameSettings = gamePreset\.getSettings\(args\.appid\)/);
   assert.match(enqueue, /game: gameSettings\.preset/);
-  assert.match(enqueue, /game: gameSettings,\s*global: \{\s*position: ov\.notificationPosition,\s*scale: ov\.notificationScale,/);
+  assert.match(enqueue, /game: gameSettings,[\s\S]*?global: \{\s*position: ov\.notificationPosition,\s*scale: ov\.notificationScale,/);
   assert.match(enqueue, /position: placement\.position,\s*scale: placement\.scale,/);
   assert.match(enqueue, /gameSound: gameSettings\.sound/);
 

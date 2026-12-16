@@ -1229,6 +1229,11 @@
             "title": "Utgå från",
             "open": "Öppna en förinställning"
           },
+          "placement": {
+            "title": "Position per förinställning",
+            "preset": "Förinställning",
+            "help": "Var den här förinställningens popuper visas och hur långt från skärmkanten. En position som valts för ett enskilt spel går fortfarande före."
+          },
           "title": "Aviseringsförinställningar",
           "undo": "Ångra",
           "update": "Uppdatera förinställningen",

@@ -6817,7 +6817,8 @@ function warmPresetInsets(overlayConfig) {
   const resolved = resolveNotificationPreset([String(ov.notificationPreset || DEFAULT_PRESET), DEFAULT_PRESET]);
   if (!resolved.folder) return;
   const layer = notificationPresetLayers.get(resolved.name) || null;
-  const positions = new Set([ov.notificationPosition || 'center-bottom', ov.notificationProgressPosition].filter(Boolean));
+  const own = notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, resolved.name);
+  const positions = new Set([ov.notificationPosition || 'center-bottom', ov.notificationProgressPosition, own && own.position].filter(Boolean));
   for (const position of positions) {
     if (position === 'custom' || presetInsets.get(resolved.folder, layer, position)) continue;
     presetInsets.measureLater(resolved.folder, layer, position);
@@ -7148,7 +7149,7 @@ function createNotificationWindow(data = {}) {
       const customPosition = { x: bounds.x, y: bounds.y };
       const gameAppid = String(data.repositionGameAppid || '');
       if (!gameAppid) {
-        writeOverlayBounds({ [data.repositionAnchor === 'progressNotif' ? 'progressNotif' : 'notif']: customPosition });
+        writeOverlayBounds(notificationPlacement.anchorPatch(readOverlayBounds(), data.repositionAnchor, customPosition));
         return;
       }
       const settings = gamePreset.getSettings(gameAppid);
@@ -7890,16 +7891,20 @@ async function enqueueNotificationFromArgs(args) {
     t('achievement-unlocked', 'Achievement Unlocked', 'Succès débloqué');
 
   const durSec = ov.notificationDuration === 'auto' || ov.notificationDuration == null ? 0 : Number(ov.notificationDuration) || 0;
-  const placement = notificationPlacement.resolvePlacement({
+  const placementRequest = {
     kind: notificationType,
     game: gameSettings,
+    // The painting preset's own position and gap, when Settings > Notification presets gave it one.
+    preset: notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, preset),
     global: {
       position: ov.notificationPosition,
       scale: ov.notificationScale,
       progressPosition: ov.notificationProgressPosition,
       progressScale: ov.notificationProgressScale,
+      edgeGap: ov.notificationEdgeGap,
     },
-  });
+  };
+  const placement = notificationPlacement.resolvePlacement(placementRequest);
   enqueueNotification({
     appid: args.appid == null ? '' : String(args.appid),
     notifyId,
@@ -7912,7 +7917,7 @@ async function enqueueNotificationFromArgs(args) {
     gameDisplayAt: args.gameDisplayAt != null ? String(args.gameDisplayAt) : '',
     volume: notificationSounds.profileVolume(ov, { notificationType, rarityPercent: args.rarityPercent, platform: sourcePlatform(args.source) }),
     opacity: Number(ov.notificationOpacity) || 100,
-    edgeGap: notificationPlacement.normalizeEdgeGap(ov.notificationEdgeGap),
+    edgeGap: notificationPlacement.resolveEdgeGap(placementRequest),
     durationMs: durSec > 0 ? durSec * 1000 : undefined,
     // Playtime notifications pass the game name in both fields. Keeping the dedicated game-name
     // fallback prevents a lost/empty displayName argument from becoming "Achievement Unlocked".
@@ -8256,6 +8261,20 @@ ipcMain.handle('preview-layered-preset', async (event, request = {}) => {
   }
 });
 
+// A preset's dragged Custom spot follows a rename or a copy and goes with a delete (`to` = '').
+function movePresetAnchor(from, to, options) {
+  const presets = notificationPlacement.movePresetAnchor(readOverlayBounds(), from, to, options);
+  if (presets) writeOverlayBounds({ presets });
+}
+
+ipcMain.handle('copy-preset-anchor', (event, request = {}) => {
+  const from = sanitizePresetName(request.from);
+  const to = sanitizePresetName(request.to);
+  if (!from || !to || from === to) return false;
+  movePresetAnchor(from, to, { copy: true });
+  return true;
+});
+
 /*
   Delete a preset the app installed. Deliberately narrow: the folder must sit directly under
   "Users Presets" AND carry one of the app's own markers, so a bundled preset (or anything a user
@@ -8271,6 +8290,7 @@ ipcMain.handle('delete-custom-preset', async (event, name) => {
     if (!managedPresetMarker(safe)) return { ok: false, error: 'not-generated-here' };
     fs.rmSync(dir, { recursive: true, force: true });
     gamePreset.removePreset(safe);
+    movePresetAnchor(safe, '');
     invalidateNotificationPresetFolders();
     debug.log('[custom-preset] deleted ' + dir);
     return { ok: true, name: safe };
@@ -8305,6 +8325,7 @@ ipcMain.handle('rename-custom-preset', async (event, request = {}) => {
     if (fs.existsSync(target) && target.toLowerCase() !== source.toLowerCase()) return { ok: false, error: 'name-taken' };
     fs.renameSync(source, target);
     gamePreset.renamePreset(from, to);
+    movePresetAnchor(from, to);
     invalidateNotificationPresetFolders();
     debug.log('[custom-preset] renamed ' + source + ' -> ' + target);
     return { ok: true, name: to, from };

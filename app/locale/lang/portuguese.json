@@ -1229,6 +1229,11 @@
             "title": "Começar por",
             "open": "Abrir uma predefinição"
           },
+          "placement": {
+            "title": "Posição por predefinição",
+            "preset": "Predefinição",
+            "help": "Onde aparecem os popups desta predefinição e a que distância da margem do ecrã. Uma posição escolhida para um jogo continua a ter prioridade."
+          },
           "title": "Presets de notificação",
           "undo": "Anular",
           "update": "Atualizar predefinição",

@@ -1229,6 +1229,11 @@
             "title": "Start fra",
             "open": "Åbn et preset"
           },
+          "placement": {
+            "title": "Placering pr. preset",
+            "preset": "Preset",
+            "help": "Hvor dette presets pop op-vinduer vises, og hvor langt fra skærmkanten. En placering valgt for ét spil har stadig forrang."
+          },
           "title": "Notifikationspresets",
           "undo": "Fortryd",
           "update": "Opdater preset",

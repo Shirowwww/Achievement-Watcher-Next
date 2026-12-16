@@ -115,6 +115,7 @@ Elige una esquina, un borde o el centro. La posición se mide sobre toda la pant
 
 - **Reposiciona el popup** te deja arrastrarlo a cualquier sitio. Ese lugar se guarda tal cual y vuelve a la vista si su monitor ya no está.
 - **Tamaño** cambia la escala de todo el popup.
+- **Posición por preajuste**, en la pestaña **Presets de notificación**, da a un preajuste su propia posición y distancia al borde, para que el preajuste de un emulador pueda ir en otra esquina. **Igual que el principal** sigue los ajustes de arriba, y una posición elegida en el panel propio de un juego sigue teniendo prioridad.
 - Con varias pantallas, el popup aparece en la pantalla del juego al que juegas. Las notificaciones de Windows siempre salen en la pantalla principal.
 
 ### Popups de progreso {#progress-popups}

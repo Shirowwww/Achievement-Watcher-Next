@@ -115,6 +115,7 @@ Wybierz róg, krawędź albo środek. Położenie mierzy się względem całego 
 
 - **Zmień położenie wyskakującego okna** pozwala przeciągnąć je w dowolne miejsce. To miejsce jest zapisywane dokładnie i wraca na ekran, jeśli jego monitora już nie ma.
 - **Rozmiar** skaluje całe okienko.
+- **Pozycja dla każdego ustawienia** na karcie **Presety powiadomień** daje jednemu ustawieniu własną pozycję i odległość od krawędzi, dzięki czemu ustawienie emulatora może stać w innym rogu. **Taki sam jak główny** korzysta z ustawień powyżej, a pozycja wybrana w panelu gry nadal ma pierwszeństwo.
 - Przy kilku ekranach okienko pojawia się na ekranie gry, w którą grasz. Powiadomienia Windows zawsze pojawiają się na ekranie głównym.
 
 ### Okienka postępu {#progress-popups}

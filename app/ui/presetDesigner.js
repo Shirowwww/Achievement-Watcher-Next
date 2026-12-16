@@ -30,6 +30,7 @@ function createPresetDesigner({
   overlayTestData,
   previewSoundAtVolume,
   updatePresetTabVisibility,
+  presetPlacement,
 }) {
   // The preview is the REAL preset (same markup, engine and stylesheet the notification window
   // loads) rendered in an iframe, so it cannot drift from what an unlock actually looks like.
@@ -1663,8 +1664,7 @@ function createPresetDesigner({
     );
   }
 
-  // Mirrors the Notifications tab's position setting rather than adding a second one: a preset
-  // does not own where notifications appear.
+  // Mirrors the Notifications tab's general position; a preset's own one is the row under the designer.
   function refreshPresetAnchors() {
     const scale = String($('#option_overlayScale').val() || '1');
     if ($('#pd-scale').val() !== scale) $('#pd-scale').val(scale);
@@ -1825,6 +1825,7 @@ function createPresetDesigner({
         await refreshOverlayPresetMenu(wasMain ? res.name : undefined);
         for (const id of followed) $(id).val(res.name).change();
         await refreshGeneratedPresetList(res.name);
+        await presetPlacement.renamed(from, res.name);
         $('#pd-name').val(res.name);
         updateCreateButtonMode();
         presetGallery.forget(res.name);
@@ -1862,6 +1863,7 @@ function createPresetDesigner({
         await refreshOverlayPresetMenu();
         $('#pd-name').val('');
         await refreshGeneratedPresetList('');
+        await presetPlacement.removed(name);
         presetGallery.forget(name);
         setPresetStatus(`${$('#pd-status').attr('data-deleted') || ''} ${name}`.trim(), 'ok');
       } else {
@@ -2275,6 +2277,7 @@ function createPresetDesigner({
 
   // Riffs on a preset without overwriting it: keeps the design, frees the name, and clears the
   // picker so the next Create adds a preset instead of replacing the one it was based on.
+  let duplicatedFrom = '';
   $('#btn-duplicate-preset').click(function () {
     const source = ($('#pd-name').val() || '').trim() || String($('#pd-load').val() || '');
     if (!source) {
@@ -2285,6 +2288,8 @@ function createPresetDesigner({
     for (let index = 2; index < 100 && managedPresetNames().some((name) => name.toLowerCase() === candidate.toLowerCase()); index += 1) {
       candidate = `${source} (${index + 1})`;
     }
+    // The copy, once created, starts with the original's own position.
+    duplicatedFrom = String($('#pd-load').val() || '') || (layerMode ? layerMode.base : '');
     $('#pd-load').val('');
     $('#pd-name').val(candidate.slice(0, 48));
     updateCreateButtonMode();
@@ -2297,6 +2302,9 @@ function createPresetDesigner({
   async function loadPresetIntoBuilder(name) {
     const opts = await ipcRenderer.invoke('read-custom-preset', name);
     if (!opts) return 'failed';
+    duplicatedFrom = '';
+    // The position row below the designer follows the preset being edited.
+    presetPlacement.refresh(name).catch((err) => debug.log(err));
     // A gallery preset on the shared card is customised as a bundled one is, saved under a new name.
     if (opts.editable === false && opts.base) {
       presetSnapshot = null;
@@ -2430,6 +2438,9 @@ function createPresetDesigner({
         // Refresh the preset dropdown and select the new preset (autosave persists the choice).
         await refreshOverlayPresetMenu(res.name);
         await refreshGeneratedPresetList(res.name);
+        if (duplicatedFrom && !res.replaced) await presetPlacement.copied(duplicatedFrom, res.name);
+        else await presetPlacement.refresh(res.name);
+        duplicatedFrom = '';
         const done = res.replaced ? status.attr('data-updated') : status.attr('data-ok');
         setPresetStatus(`${done || ''} ${res.name}`.trim(), 'ok');
       } else if (res && res.error === 'name-taken') {

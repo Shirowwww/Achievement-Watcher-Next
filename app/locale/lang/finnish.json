@@ -1229,6 +1229,11 @@
             "title": "Aloita pohjasta",
             "open": "Avaa esiasetus"
           },
+          "placement": {
+            "title": "Sijainti esiasetuksittain",
+            "preset": "Esiasetus",
+            "help": "Missä tämän esiasetuksen ponnahdusilmoitukset näkyvät ja kuinka kaukana näytön reunasta. Yhdelle pelille valittu sijainti menee silti edelle."
+          },
           "title": "Ilmoitusten esiasetukset",
           "undo": "Kumoa",
           "update": "Päivitä esiasetus",

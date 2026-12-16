@@ -1229,6 +1229,11 @@
             "title": "Parti da",
             "open": "Apri un preset"
           },
+          "placement": {
+            "title": "Posizione per preimpostazione",
+            "preset": "Preimpostazione",
+            "help": "Dove compaiono i popup di questa preimpostazione e a che distanza dal bordo dello schermo. Una posizione scelta per un singolo gioco ha comunque la precedenza."
+          },
           "title": "Preset notifiche",
           "undo": "Annulla",
           "update": "Aggiorna preimpostazione",

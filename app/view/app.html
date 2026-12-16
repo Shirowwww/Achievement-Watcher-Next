@@ -4531,6 +4531,43 @@
                   </li>
                 </ul>
               </div>
+
+              <!-- Where one preset's popups go: '' follows the Notification tab. Driven by
+                   ui/presetPlacementPanel.js; the labels it shares with that tab are set by the loader. -->
+              <div class="arrow-list notify-card" id="pp-card">
+                <div class="title"><span data-lang="placement.title"></span></div>
+                <ul id="options-preset-placement">
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-palette"></i> <span data-lang="placement.preset"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="pp-preset"></select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help" data-lang="placement.help"></div>
+                  </li>
+                  <li class="hasHelper">
+                    <div class="left">
+                      <i class="fas fa-arrows-alt"></i> <span id="lbl-pp-position"></span>
+                      <button type="button" id="btn-pp-reposition" class="inline-action-btn"><i class="fas fa-crosshairs"></i></button>
+                    </div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="pp-position"></select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+                  <li class="hasHelper" id="pp-gap-row" hidden>
+                    <div class="left"><i class="fas fa-border-style"></i> <span id="lbl-pp-gap"></span></div>
+                    <div class="right volume-slider">
+                      <input type="range" id="pp-gap" min="0" max="64" step="1" value="0" />
+                      <span id="pp-gap-value" class="volume-value">0 px</span>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+                </ul>
+              </div>
             </section>
 
             <section class="content active" data-view="general">

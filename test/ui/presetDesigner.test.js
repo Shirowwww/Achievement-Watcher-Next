@@ -568,9 +568,13 @@ test('choosing a preset stays with the notification settings, with a way through
 });
 
 test('the starting points are a row of the designer card, not a card of their own', () => {
-  // One card, read top to bottom: start from something, then shape it.
+  // One designer card, read top to bottom: start from something, then shape it. The only other card
+  // is where each preset's popups go, which is not part of the design a preset file carries.
   const tab = document.querySelector("#settings .container > section.content[data-view='presets']");
-  assert.equal(tab.querySelectorAll('.arrow-list').length, 1, 'the Presets tab should be one card');
+  const cards = [...tab.querySelectorAll('.arrow-list')];
+  assert.equal(cards.length, 2, 'the Presets tab should be the designer card and the placement card');
+  assert.ok(cards[0].querySelector('#options-notify-designer'), 'the designer card comes first');
+  assert.equal(cards[1].id, 'pp-card');
   const rows = tab.querySelectorAll('#options-notify-designer > li');
   assert.equal(rows.length, 2);
   assert.equal(rows[0].getAttribute('id'), 'pd-templates-row', 'the starting points must come first');

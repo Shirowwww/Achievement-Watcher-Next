@@ -1229,6 +1229,11 @@
             "title": "Zacznij od",
             "open": "Otwórz preset"
           },
+          "placement": {
+            "title": "Pozycja dla każdego ustawienia",
+            "preset": "Ustawienie",
+            "help": "Gdzie pojawiają się wyskakujące okna tego ustawienia i jak daleko od krawędzi ekranu. Pozycja wybrana dla jednej gry nadal ma pierwszeństwo."
+          },
           "title": "Presety powiadomień",
           "undo": "Cofnij",
           "update": "Zaktualizuj ustawienie",

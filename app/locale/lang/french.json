@@ -1229,6 +1229,11 @@
             "title": "Partir de",
             "open": "Ouvrir un preset"
           },
+          "placement": {
+            "title": "Position par preset",
+            "preset": "Preset",
+            "help": "Où s’affichent les popups de ce preset, et à quelle distance du bord de l’écran. Une position choisie pour un jeu reste prioritaire."
+          },
           "title": "Presets de notification",
           "undo": "Annuler",
           "update": "Mettre à jour le preset",

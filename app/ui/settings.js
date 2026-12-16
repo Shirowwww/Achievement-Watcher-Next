@@ -5447,20 +5447,23 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           );
       const sound = soundForPreview(soundChoice);
       // Same resolution as a live popup, so a progress preview lands where real progress would.
-      const placement = notificationPlacement.resolvePlacement({
+      const placementRequest = {
         kind: notificationType,
         game: {
           position: overrides.position,
           scale: overrides.scale,
           customPosition: gameScoped ? overrides.customPosition : null,
         },
+        preset: notificationPlacement.presetPlacementOf(cfgOverlay.notificationPresetPlacement, preset),
         global: {
           position: globalPosition,
           scale: globalScale,
           progressPosition: settingsReady ? $('#option_overlayProgressPosition').val() : cfgOverlay.notificationProgressPosition,
           progressScale: settingsReady ? $('#option_overlayProgressScale').val() : cfgOverlay.notificationProgressScale,
+          edgeGap: settingsReady ? $('#option_overlayEdgeGap').val() : cfgOverlay.notificationEdgeGap,
         },
-      });
+      };
+      const placement = notificationPlacement.resolvePlacement(placementRequest);
       const texts = {
         toast: {
           displayName: t('test-toast-name', 'Achievement Unlocked', 'Succès débloqué'),
@@ -5520,7 +5523,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           rarityPercent: rarePct,
           position: placement.position,
           scale: placement.scale,
-          edgeGap: notificationPlacement.normalizeEdgeGap(settingsReady ? $('#option_overlayEdgeGap').val() : cfgOverlay.notificationEdgeGap),
+          edgeGap: notificationPlacement.resolveEdgeGap(placementRequest),
           volume: profileVolume(previewVolumes(cfgOverlay), { notificationType, rarityPercent: rarePct }, globalVolume),
           durationMs: durSec > 0 ? durSec * 1000 : undefined,
           // The primary icon. A preview has no per-achievement art, so a game-scoped one shows the
@@ -5767,7 +5770,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const data = overlayTestData(progress ? 'progress' : 'toast', notificationOverrides, null, game);
       data.position = 'custom';
       data.reposition = true;
-      data.customAnchor = progress ? anchor : 'notif';
+      data.customAnchor = progress || notificationPlacement.presetAnchorName(anchor) ? anchor : 'notif';
       data.repositionAnchor = data.customAnchor;
       data.repositionGameAppid = progress ? '' : String(gameAppid || '');
       data.gamePositionAppid = data.repositionGameAppid;
@@ -5778,6 +5781,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     window.repositionAchievementWatcherNotification = function (notificationOverrides, game, gameAppid) {
       spawnNotificationReposition(notificationOverrides, game, gameAppid);
     };
+    // Settings > Notification presets: drags one preset's own Custom spot, shown through that preset.
+    function spawnPresetReposition(presetName) {
+      spawnNotificationReposition(presetName, null, '', notificationPlacement.presetAnchor(presetName));
+    }
     $('#btn-overlay-reposition').click(function () {
       spawnNotificationReposition();
       // Make sure the dropdown reflects that custom positioning is now in use.
@@ -5894,6 +5901,14 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
     });
 
+    const presetPlacement = require(path.join(appPath, 'ui/presetPlacementPanel.js')).createPresetPlacementPanel({
+      $,
+      app,
+      debug,
+      autosave: autosaveNotifications,
+      overlayTestData,
+      spawnPresetReposition,
+    });
     require(path.join(appPath, 'ui/presetDesigner.js')).createPresetDesigner({
       $,
       app,
@@ -5905,6 +5920,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       overlayTestData,
       previewSoundAtVolume,
       updatePresetTabVisibility,
+      presetPlacement,
     });
 
     $('#option_mergeDuplicate')
