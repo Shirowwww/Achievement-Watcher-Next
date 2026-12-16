@@ -68,6 +68,7 @@ function scene({ progress = FIXTURE } = {}) {
   meritlineWatch.stop();
   fs.rmSync(process.env.AW_USER_DATA, { recursive: true, force: true });
   fs.rmSync(path.join(process.env.LOCALAPPDATA, 'victory'), { recursive: true, force: true });
+  fs.rmSync(path.join(process.env.LOCALAPPDATA, 'darner'), { recursive: true, force: true });
   fs.mkdirSync(process.env.LOCALAPPDATA, { recursive: true });
   if (progress !== null) save(progress);
 }
@@ -175,6 +176,28 @@ test('a progress folder AmericasLauncher moves with VICTORY_ACH_DIR is watched a
     meritlineWatch.stop();
     fs.rmSync(home, { recursive: true, force: true });
     fs.rmSync(moved, { recursive: true, force: true });
+  }
+});
+
+test("Darner's own progress store, made after the start, is watched and announced", async () => {
+  scene({ progress: null });
+  const store = path.join(process.env.LOCALAPPDATA, 'darner', 'Achievements');
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.mkdirSync(store, { recursive: true });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    fs.writeFileSync(path.join(store, 'progress.tmp'), '# id percent unlocked_unix\n43 100 1765410000\n');
+    fs.renameSync(path.join(store, 'progress.tmp'), path.join(store, 'progress.txt'));
+    await waitFor(() => ctx.sent.length > 0);
+    assert.deepEqual(
+      ctx.sent.map((sent) => sent.achievementName),
+      ['43']
+    );
+    assert.equal(ctx.sent[0].appid, 'meritline-gta6');
+  } finally {
+    meritlineWatch.stop();
   }
 });
 

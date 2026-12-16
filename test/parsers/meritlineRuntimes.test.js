@@ -295,3 +295,56 @@ test("Meritline's marker is found across the reader's chunk boundary", () => {
   write(path.join(envRoot, 'Edge', 'mods', 'Achievements.dll'), Buffer.concat([Buffer.alloc(chunk - 6), Buffer.from('VICTORY_ACH_DIR'), Buffer.alloc(10)]));
   assert.equal(meritline.holdsMod(exe), true);
 });
+
+/*
+  Meritline 1.5 keeps the progress of a runtime it does not know by name in LOCALAPPDATA\<exe stem>\
+  Achievements (Darner's from its first start); the newest progress file still wins.
+*/
+const own = (stem) => local(stem, 'Achievements', 'progress.txt');
+const aged = (file, seconds) => fs.utimesSync(file, new Date(Date.now() - seconds * 1000), new Date(Date.now() - seconds * 1000));
+
+test("darner.exe's own progress store gives the GTA VI card its achievements", async () => {
+  layout({ progress: false, catalog: false, mod: false });
+  const file = write(own('darner'), PROGRESS);
+  const [record] = meritline.scan();
+  assert.equal(record.appid, meritline.APPID);
+  assert.equal(path.resolve(record.data.stateFile), file);
+  const unlocked = meritline.getAchievements(record.data).filter((entry) => entry.achieved);
+  assert.ok(unlocked.length > 0, 'its unlocks are read');
+  assert.equal((await meritline.getGameData(record.data)).name, TITLE);
+});
+
+test('the shared victory folder still wins when its progress is newer', () => {
+  layout({ catalog: false, mod: false });
+  aged(write(own('darner'), PROGRESS), 600);
+  assert.equal(path.resolve(meritline.scan()[0].data.stateFile), path.resolve(progressFile()));
+  aged(progressFile(), 1200);
+  assert.equal(path.resolve(meritline.scan()[0].data.stateFile), own('darner'));
+});
+
+test('a GTA VI port of another name is read from its own store; its program sets the name', () => {
+  layout({ progress: false, mod: false });
+  const root = path.join(library, 'sixmoon');
+  write(path.join(root, 'SixMoon.exe'), 'MZ');
+  const saved = JSON.parse(fs.readFileSync(path.join(dataDir, 'library.json'), 'utf8'));
+  saved.installed.sixmoon = { id: 'sixmoon', name: 'sixmoon', repo: 'dev/sixmoon', tag: 'v1', path: root, exe: 'SixMoon.exe', files: [] };
+  write(path.join(dataDir, 'library.json'), saved);
+  const file = write(own('sixmoon'), PROGRESS);
+  write(own('zelda64recomp'), PROGRESS);
+  assert.ok(!meritline.stateFiles({ ports: true }).map((entry) => path.resolve(entry)).includes(own('zelda64recomp')), 'not a GTA VI port');
+  assert.equal(path.resolve(meritline.scan()[0].data.stateFile), file);
+});
+
+test('the store of the program the index watches for GTA VI is read; vodka and larp share victory', () => {
+  layout({ progress: false, catalog: false, mod: false });
+  gameIndex.upsert({ appid: meritline.APPID, name: TITLE, binary: 'gta6-x64.exe', exePath: path.join(envRoot, 'Other', 'gta6-x64.exe'), source: 'Meritline' });
+  const files = meritline.stateFiles().map((entry) => path.resolve(entry));
+  assert.ok(files.includes(own('gta6-x64')));
+  assert.ok(!files.includes(own('vodka')) && !files.includes(own('larp')));
+});
+
+test("a Darner store inside a Wine prefix is read on that host", LINUX_ONLY, () =>
+  withWinePrefix(({ localAppData, write: put }) => {
+    const file = put(path.join(localAppData, 'darner', 'Achievements', 'progress.txt'), PROGRESS);
+    assert.equal(meritline.scan()[0].data.stateFile, file);
+  }));

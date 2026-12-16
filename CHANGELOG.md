@@ -62,7 +62,9 @@ renamed in 3.9.0 and the history is kept under one file.
   game of its own, with the details and playtime of an unrelated 2017 game named Vodka. GTA VI ports
   from RecompLauncher (VODKA, larp, sixmoon, Ocean Drive), AmericasLauncher's runners and VODKA's
   installer now all show as the Grand Theft Auto VI card, with or without Meritline, and their
-  playtime counts there, including the time already recorded on the old card.
+  playtime counts there, including the time already recorded on the old card. Meritline's progress
+  is also read, and its unlocks notified, from the folder Meritline 1.5 gives a runtime of another
+  name, such as Darner.
 - **The executable you pick no longer flips back.** An executable chosen by hand for a game now
   survives a refresh, a restart and the background check, even when several games of one collection
   (the Uncharted port, say) share a folder or a launcher. Unlink still returns the game to automatic.

@@ -3,9 +3,9 @@
 /*
   Notifies on GTA VI unlocks recorded by the Meritline mod, read by the app's own parser
   (app/parser/meritline.js) so the library and the notifications agree. The mod renames a fresh
-  progress.txt into %LOCALAPPDATA%\victory\Achievements on every change: what it holds at start is a
-  silent baseline, a folder that does not exist yet is waited for, and a file first seen full was
-  copied in.
+  progress.txt into %LOCALAPPDATA%\victory\Achievements, or a runtime's own <exe stem>\Achievements, on
+  every change: what it holds at start is a silent baseline, a folder that does not exist yet is
+  waited for, and a file first seen full was copied in.
 */
 
 const path = require('path');
@@ -135,7 +135,7 @@ module.exports.start = async (ctx) => {
   module.exports.stop();
   if (!kit.canStart(ctx, 'markerpatch')) return;
   seedBaseline();
-  // One progress file per host (each Wine or Proton prefix on Linux); the mod writes the one it runs in.
+  // The progress files of every host (each Wine or Proton prefix on Linux); the mod writes the one it runs in.
   for (const file of meritline.stateFiles()) attach(file, ctx);
 };
 

@@ -53,6 +53,14 @@ const NOT_RUNTIME = /launcher|setup|unins/i;
 const VODKA_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/VODKA';
 const VODKA_DIR = 'VODKA';
 const ROW = /^(\d+)\s+(\d+)\s+(\d+)$/;
+/*
+  Meritline 1.5 (src/storage.rs) gives a runtime it does not know by name a store of its own,
+  LOCALAPPDATA\<exe stem>\Achievements, once that store holds anything; Darner's from its first start.
+  These names, and any that is not a plain one, share the victory folder.
+*/
+const SHARED_STEMS = new Set(['larp', 'vodka', 'victory']);
+const SAFE_STEM = /^[A-Za-z0-9_-]{1,64}$/;
+const OWN_STORE_STEMS = ['darner'];
 
 let _dataRoot = '';
 let debug = { log() {}, warn() {}, error() {} };
@@ -133,10 +141,60 @@ function launcherStateDir(host) {
   return value ? path.resolve(runnerRoot, value) : '';
 }
 
-// progress.txt on every host (each Wine or Proton prefix on Linux), a missing one included; a folder the launcher names first.
-function stateFiles() {
+// The store name Meritline gives a runtime program: its lower-case stem, '' when it shares the victory folder.
+function ownStoreStem(program) {
+  const file = path.basename(String(program || '').replace(/\\/g, '/'));
+  const stem = file.slice(0, file.length - path.extname(file).length).toLowerCase();
+  return SAFE_STEM.test(stem) && !SHARED_STEMS.has(stem) ? stem : '';
+}
+
+// The program the library's index watches for GTA VI, '' when it has none.
+function indexedProgram() {
+  const rows = (() => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(dataRoot(), 'cfg', 'gameIndex.json'), 'utf8'));
+    } catch {
+      return [];
+    }
+  })();
+  const row = Array.isArray(rows) ? rows.find((entry) => entry && String(entry.appid) === APPID) : null;
+  return row ? String(row.exePath || row.binary || '') : '';
+}
+
+// The GTA VI programs of RecompLauncher's installs: its store list names the game they recreate.
+function portPrograms(hosts) {
+  const programs = [];
+  for (const folder of recompLauncher.dataFolders({ hosts })) {
+    for (const game of Object.values(recompLauncher.installedIn(folder))) {
+      if (isTitle(recompLauncher.portedGame(folder, game.id))) programs.push(recompLauncher.gameProgram(game.path, { hosts }) || game.exe);
+    }
+  }
+  return programs;
+}
+
+/*
+  The store names of the runtimes AW knows: those launchers recorded, the one the index watches, and
+  with `ports` RecompLauncher's GTA VI ports (its store list is large: the app reads it, not the Watchdog).
+*/
+function ownStoreStems(hosts, ports) {
+  const programs = [...runtimePrograms(hosts), indexedProgram(), ...(ports ? portPrograms(hosts) : [])];
+  return [...new Set([...OWN_STORE_STEMS, ...programs.map(ownStoreStem)].filter(Boolean))].sort();
+}
+
+/*
+  progress.txt on every host (each Wine or Proton prefix on Linux), a missing one included: a folder
+  the launcher names first, the shared victory folder, then the stores of runtimes of their own.
+*/
+function stateFiles({ hosts, ports = false } = {}) {
   const files = [];
-  for (const host of listHosts()) {
+  const all = hosts || listHosts();
+  let stems = OWN_STORE_STEMS;
+  try {
+    stems = ownStoreStems(all, ports);
+  } catch (err) {
+    debug.warn(`[meritline] GTA VI runtimes not listed: ${err.message || err}`);
+  }
+  for (const host of all) {
     let moved = '';
     try {
       moved = launcherStateDir(host);
@@ -146,8 +204,9 @@ function stateFiles() {
     if (moved) files.push(path.join(moved, STATE_FILE));
     const own = hostPath(host, 'LOCALAPPDATA', ...STATE_DIR, STATE_FILE);
     if (own) files.push(own);
+    for (const stem of stems) files.push(hostPath(host, 'LOCALAPPDATA', stem, 'Achievements', STATE_FILE));
   }
-  return [...new Set(files)];
+  return [...new Set(files.filter(Boolean))];
 }
 
 // The progress file written last, or '' when no host has one: the runtime runs in one host at a time.
@@ -279,7 +338,12 @@ function isRuntimeFolder(dir) {
 // Whether `exePath` is a LARP-family runtime by its folder: its shaders beside it, and not the launcher or installer beside them.
 const isRuntimeProgram = (exePath) => !NOT_RUNTIME.test(path.basename(String(exePath || ''))) && runtimeDirs(exePath).some(isRuntimeFolder);
 
-const meritlineOn = (host) => fsProbe.isDirectory(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR) || '') || fsProbe.isDirectory(launcherStateDir(host));
+// Whether the mod has run on `host`: its shared folder, the launcher's, or the store of `exePath`'s own name.
+function meritlineOn(host, exePath) {
+  const stem = ownStoreStem(exePath);
+  const own = stem ? hostPath(host, 'LOCALAPPDATA', stem, 'Achievements') : '';
+  return fsProbe.isDirectory(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR) || '') || fsProbe.isDirectory(launcherStateDir(host)) || Boolean(own && fsProbe.isDirectory(own));
+}
 
 /*
   Whether a process is GTA VI: a LARP-family runtime by its folder, whoever installed it; else, on a
@@ -290,7 +354,7 @@ function runsGta6(processName, exePath, hosts) {
   // A stat or two for any other program: every process start on the machine comes through here.
   if (isRuntimeProgram(exePath)) return true;
   if (String(processName || '').toLowerCase() !== RUNTIME_EXE && !holdsMod(exePath)) return false;
-  return (hosts || hostsFor(exePath)).some(meritlineOn);
+  return (hosts || hostsFor(exePath)).some((host) => meritlineOn(host, exePath));
 }
 
 // The runtime's program in `dir`: larp.exe, else the one other program beside its shaders; '' when none.
@@ -373,7 +437,7 @@ function foldRuntimeRecords(records, isRuntime, { create = false } = {}) {
   the playtime seed then watches. `hosts` can read the registry (the app's own).
 */
 function scan(hosts) {
-  const file = stateFile();
+  const file = stateFile(stateFiles({ hosts, ports: true }));
   const progress = Boolean(file) && readProgress(file) !== null;
   const [program] = runtimePrograms(hosts || listHosts());
   if (!progress && !program) return [];
