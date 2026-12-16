@@ -57,6 +57,14 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **PS4 port unlocks missing with copies of the port.** With a copy of a port in several watched
+  folders (the Uncharted port in each game's folder, say), the library read the first copy listed,
+  often one never played, and showed 0 unlocks. It now reads the copy you play, counts the unlocks
+  any copy recorded, and new ones pop up again.
+- **Wrong or missing covers for console games with a translated title.** A trophy list read in
+  Russian or another non-Latin language was searched by its Latin words only, so Uncharted: Drake's
+  Fortune got the cover of Uncharted Waters. PS4, PS3 and PS5 ports, ShadPS4 and Kyty now search
+  covers under the game's English title, and a title is never cut down to part of its words.
 - **SteamFix games missing from the library.** A SteamFix game that the playtime list already knew
   under its Steam id was skipped by the scan and never appeared. It now shows with its unlocks,
   named from that id, and still only once.
