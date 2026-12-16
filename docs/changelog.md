@@ -45,6 +45,10 @@ renamed in 3.9.0 and the history is kept under one file.
   records in `FreeTP\UserData\Achievements.ini` inside the game folder, with their unlock times, and
   new unlocks pop up as they happen. AW Next also leaves SteamFix in place instead of offering the
   emulator fix over it.
+- **A position for each preset.** Settings > Notification presets > Position per preset gives one
+  preset its own position, Custom spot included, and its own distance from the edge, so your
+  emulator presets no longer have to share the main one's corner. Presets you leave on "Same as
+  main" keep the Notification tab's position, and a position set for one game still wins.
 
 ### Improved
 
