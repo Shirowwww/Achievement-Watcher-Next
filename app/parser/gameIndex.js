@@ -36,6 +36,7 @@ function normalizePath(value) {
 }
 
 let cachedExePaths = null;
+let cachedPicked = new Set();
 let cachedExeSignature = '';
 
 // The launch executable per appid (cfg/exeList.db): what the library resolved, or the user picked.
@@ -49,15 +50,19 @@ function configuredExePaths() {
   }
   if (cachedExePaths && signature === cachedExeSignature) return cachedExePaths;
   const byAppid = new Map();
+  const picked = new Set();
   try {
     const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
     for (const row of Array.isArray(rows) ? rows : []) {
-      if (row && row.exe) byAppid.set(String(row.appid), String(row.exe));
+      if (!row || !row.exe) continue;
+      byAppid.set(String(row.appid), String(row.exe));
+      if (row.picked) picked.add(String(row.appid));
     }
   } catch {
     /* absent or unreadable: no launch paths known */
   }
   cachedExePaths = byAppid;
+  cachedPicked = picked;
   cachedExeSignature = signature;
   return byAppid;
 }
@@ -157,6 +162,13 @@ module.exports.get = (appid) => {
 
 // The executable cfg/exeList.db records for this appid, or ''.
 module.exports.configuredExe = (appid) => configuredExePaths().get(String(appid)) || '';
+
+// True when the user chose that executable themselves (cfg/exeList.db `picked`), not a detection.
+function isPickedExe(appid) {
+  configuredExePaths();
+  return cachedPicked.has(String(appid));
+}
+module.exports.isPickedExe = isPickedExe;
 
 // The index is durable user state, unlike the schema/name caches. Library reconstruction uses this
 // title while fresh metadata is unavailable, so a cache clear or offline restart does not briefly
@@ -295,6 +307,11 @@ module.exports.reconcile = (games) => {
       groups.get(key).push(e);
     }
     const nameOf = (e) => nameByAppid.get(String(e.appid)) || e.name || '';
+    // Games whose exe the user chose all keep it, however many share it; otherwise the best name match.
+    const keepersOf = (entries, base) => {
+      const chosen = entries.filter((e) => isPickedExe(e.appid));
+      return chosen.length > 0 ? chosen : [pickBestClaim(entries, base, nameOf, exeDetect.nameSimilarity)];
+    };
     for (const [, entries] of groups) {
       if (entries.length < 2) continue;
       const base = String(entries[0].binary).replace(/\.exe$/i, '');
@@ -321,14 +338,16 @@ module.exports.reconcile = (games) => {
         for (const e of unplaced) losers.add(e);
         for (const same of byFolder.values()) {
           if (same.length < 2) continue;
-          const best = pickBestClaim(same, base, nameOf, exeDetect.nameSimilarity);
-          for (const e of same) if (e !== best) losers.add(e);
+          const keepers = keepersOf(same, base);
+          for (const e of same) if (!keepers.includes(e)) losers.add(e);
         }
       } else {
-        const best = pickBestClaim(contenders, base, nameOf, exeDetect.nameSimilarity);
-        for (const e of contenders) if (e !== best) losers.add(e);
+        const keepers = keepersOf(contenders, base);
+        for (const e of contenders) if (!keepers.includes(e)) losers.add(e);
       }
     }
+    // The user's own choice never goes through here, even when its game is missing from this scan.
+    for (const e of losers) if (isPickedExe(e.appid)) losers.delete(e);
     if (losers.size === 0) return 0;
     for (const e of losers) {
       e.binary = '';
@@ -357,8 +376,14 @@ module.exports.binaryClaimedByBetterMatch = (appid, name, binary, exePath = '') 
     const mine = normalizePath(exePath);
     const exeDetect = require(path.join(__dirname, 'exeDetect.js'));
     const base = String(binary).replace(/\.exe$/i, '');
+    // A game whose exe the user chose is never turned away; one that did not choose never takes it from them.
+    if (isPickedExe(appid)) return false;
     // Any rival that would keep the binary is enough to refuse the claim.
     return rivals.some((rival) => {
+      if (isPickedExe(rival.appid)) {
+        const held = installPathOf(rival, exeByAppid);
+        return !mine || !held || mine === held;
+      }
       /*
         A synthetic "local-…" row is what an earlier scan wrote when it could not identify the folder
         at all. Once the same install resolves to a real Steam AppID, that placeholder is the same

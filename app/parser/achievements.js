@@ -4048,7 +4048,9 @@ function artSearchNames(identity, name, englishTitles = []) {
 }
 
 function seedKnownPortPlaytime(appid, name) {
-  const exePath = String(appid.data.exe);
+  // The exe the user chose for this game stays what is watched, not the port's own.
+  const chosen = gameIndex.isPickedExe(appid.appid) ? gameIndex.configuredExe(appid.appid) : '';
+  const exePath = chosen || String(appid.data.exe);
   const binary = path.basename(exePath);
   try {
     const claimable = !gameIndex.binaryClaimedByBetterMatch(appid.appid, name, binary, exePath);

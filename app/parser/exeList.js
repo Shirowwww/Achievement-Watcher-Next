@@ -195,6 +195,10 @@ module.exports.add = async (app) => {
     // user is allowed to choose any exe. Auto-detection avoids duplicates by passing `taken` to
     // exeDetect, and reconcile() repairs duplicates left over from corrupt/old data at scan time.
     updateEntry(app.appid, (entry) => {
+      // `picked` is the user's own choice: reconcile() and the scan leave it alone. An exe set any
+      // other way, or cleared (Unlink), is automatic again.
+      if (app.picked === true && app.exe) entry.picked = true;
+      else if (entry.exe !== app.exe || !app.exe) delete entry.picked;
       entry.exe = app.exe;
       entry.args = app.args;
     });
@@ -213,6 +217,7 @@ module.exports.fillIfUnchanged = async (app, previous = '') => {
     const entry = updateEntry(app.appid, (current) => {
       if (current.exe && current.exe !== previous) return false;
       if (current.exe !== app.exe && typeof app.args === 'string') current.args = app.args;
+      if (current.exe !== app.exe) delete current.picked;
       current.exe = app.exe;
       if (current.args == null) current.args = '';
     });
@@ -252,6 +257,13 @@ module.exports.remove = async (appid) => {
   }
 };
 
+// Games the user set to a contested exe all keep it and automatic ones give way. False when none was set by hand.
+function clearUnpickedAmong(entries) {
+  if (!entries.some((e) => e.picked)) return false;
+  for (const e of entries) if (!e.picked) e.exe = '';
+  return true;
+}
+
 /*
   Reconcile the stored launch list against the installed games: drop dead exe paths, resolve one-exe-
   shared-by-many collisions by name match, and re-detect empty entries from a known gameDir (respecting
@@ -287,7 +299,7 @@ module.exports.reconcile = async (games) => {
 
     // 1) Drop dead exe paths.
     for (const e of list) {
-      if (e.exe && e.exe !== '' && !fs.existsSync(e.exe)) {
+      if (e.exe && e.exe !== '' && !e.picked && !fs.existsSync(e.exe)) {
         e.exe = '';
         changed++;
       }
@@ -302,11 +314,12 @@ module.exports.reconcile = async (games) => {
     const claimed = (games || [])
       .filter((g) => g.gameDir && !isPlaceholderClaim(g.appid, g.source))
       .map((g) => ({ dir: path.resolve(g.gameDir).toLowerCase(), appid: String(g.appid) }));
+    // Games of one collection share a folder: the exe belongs to each of them, not to the first listed.
     for (const e of list) {
-      if (!e.exe || accountOnly(e)) continue;
+      if (!e.exe || e.picked || accountOnly(e)) continue;
       const exeLower = path.resolve(e.exe).toLowerCase();
-      const owner = claimed.find((c) => exeLower === c.dir || exeLower.startsWith(c.dir + path.sep));
-      if (owner && owner.appid !== String(e.appid)) {
+      const owners = claimed.filter((c) => exeLower === c.dir || exeLower.startsWith(c.dir + path.sep));
+      if (owners.length > 0 && !owners.some((c) => c.appid === String(e.appid))) {
         e.exe = '';
         changed++;
       }
@@ -315,7 +328,7 @@ module.exports.reconcile = async (games) => {
     // 1c) An unidentified folder tile hands an account game's exe over, so the next scan folds it in.
     const accountExes = new Set(list.filter((e) => e.exe && accountOnly(e)).map((e) => e.exe.toLowerCase()));
     for (const e of list) {
-      if (!e.exe || !accountExes.has(e.exe.toLowerCase()) || accountOnly(e)) continue;
+      if (!e.exe || e.picked || !accountExes.has(e.exe.toLowerCase()) || accountOnly(e)) continue;
       if (!isPlaceholderClaim(e.appid, (byAppid.get(String(e.appid)) || {}).source)) continue;
       e.exe = '';
       changed++;
@@ -331,6 +344,10 @@ module.exports.reconcile = async (games) => {
     }
     for (const [, entries] of groups) {
       if (entries.length < 2) continue;
+      if (clearUnpickedAmong(entries)) {
+        changed += entries.filter((e) => !e.picked).length;
+        continue;
+      }
       const base = path.basename(entries[0].exe).replace(/\.exe$/i, '');
       // Same rule as gameIndex.reconcile, including the penalty that stops an unidentified
       // "local-..." placeholder from winning a tie against the game that now has a real AppID.
@@ -356,7 +373,9 @@ module.exports.reconcile = async (games) => {
       if (!folderGroups.has(dirKey)) folderGroups.set(dirKey, []);
       folderGroups.get(dirKey).push(e);
     }
-    for (const [, entries] of folderGroups) {
+    for (const [, folderEntries] of folderGroups) {
+      // The rule is about automatic assignments: a game the user set by hand neither competes nor loses.
+      const entries = folderEntries.filter((e) => !e.picked);
       if (entries.length < 2) continue;
       let best = entries[0];
       let bestScore = -1;
@@ -384,7 +403,7 @@ module.exports.reconcile = async (games) => {
     // renamed: drop it so the fill below redetects. A missing exe with no live gameDir is kept, the
     // drive may just be unplugged.
     for (const e of list) {
-      if (!e.exe || fs.existsSync(e.exe)) continue;
+      if (!e.exe || e.picked || fs.existsSync(e.exe)) continue;
       const g = byAppid.get(String(e.appid));
       if (!g || !g.gameDir || !fs.existsSync(g.gameDir)) continue;
       const dirKey = path.resolve(g.gameDir).toLowerCase();

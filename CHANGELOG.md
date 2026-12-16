@@ -50,6 +50,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The executable you pick no longer flips back.** An executable chosen by hand for a game now
+  survives a refresh, a restart and the background check, even when several games of one collection
+  (the Uncharted port, say) share a folder or a launcher. Unlink still returns the game to automatic.
 - **PS4 port unlocks missing with copies of the port.** With a copy of a port in several watched
   folders (the Uncharted port in each game's folder, say), the library read the first copy listed,
   often one never played, and showed 0 unlocks. It now reads the copy you play, counts the unlocks

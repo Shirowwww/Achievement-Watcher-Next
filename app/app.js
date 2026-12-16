@@ -6034,6 +6034,7 @@ async function pickGameExecutable(appid) {
   if (!filePath) return '';
 
   cfg.exe = filePath;
+  cfg.picked = true;
   await exeList.add(cfg);
   $('#game-config').find('.constant').text(filePath).attr('title', filePath);
 
@@ -10715,6 +10716,7 @@ var app = {
         if (!choice) return;
         if (choice !== 'browse') {
           cfg.exe = choice;
+          cfg.picked = true;
           await exeList.add(cfg);
         }
       }
@@ -10739,6 +10741,7 @@ var app = {
         const filePath = dialog.filePaths[0];
         if (!fs.existsSync(filePath)) return;
         cfg.exe = filePath;
+        cfg.picked = true;
         await exeList.add(cfg);
       }
     }
@@ -10951,6 +10954,8 @@ var app = {
     let cfg = await exeList.get(appid);
     let exeLbl = $('#game-config').find('.constant');
     let argsInput = $('#launch-args');
+    // Only a path the user changed here is theirs; the field also shows what a scan filled in.
+    if (exeLbl.text() !== cfg.exe) cfg.picked = true;
     cfg.exe = exeLbl.text();
     cfg.args = argsInput.val() === undefined ? '' : argsInput.val();
     await exeList.add(cfg);
@@ -11568,7 +11573,7 @@ var app = {
           platform: $('#manual-game-platform').val() || 'PC',
           storeAppId: $('#manual-game-appid').val().trim(),
         });
-        await exeList.add({ appid: entry.id, exe: entry.exe, args: '' });
+        await exeList.add({ appid: entry.id, exe: entry.exe, args: '', picked: true });
         gameIndex.upsert({ appid: entry.id, name: entry.title, binary: path.basename(entry.exe), exePath: entry.exe, source: 'Manual', steamappid: entry.storeAppId });
         closeManualGame();
         app.onStart();

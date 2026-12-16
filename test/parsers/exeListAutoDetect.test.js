@@ -211,3 +211,51 @@ test('an account game with no folder of its own keeps an executable set inside a
   const list = await exeList.list();
   assert.strictEqual(list.find((e) => e.appid === account.appid).exe, exe);
 });
+
+test('three games of one collection keep the exe the user picked through every reconcile', async () => {
+  const dir = tmpGame('collection');
+  const launcher = path.join(dir, 'Uncharted.exe');
+  const chosen = path.join(dir, 'Uncharted4.exe');
+  writeBytes(launcher);
+  writeBytes(chosen);
+  const library = ['09798', '09799', '09801'].map((id) => ({ appid: `ps4recomp-NPWR${id}_00`, name: `Uncharted ${id}`, gameDir: dir, exe: launcher, exeConfident: true }));
+  const third = library[2].appid;
+  for (const g of library) await exeList.remove(g.appid);
+
+  await exeList.reconcile(library);
+  await exeList.add({ appid: third, exe: chosen, args: '', picked: true });
+  for (let scan = 0; scan < 3; scan++) await exeList.reconcile(library);
+
+  const rows = await exeList.list();
+  assert.equal(rows.find((r) => r.appid === third).exe, chosen, 'the picked exe survives each rescan');
+  assert.equal(rows.find((r) => r.appid === third).picked, true);
+  assert.equal(rows.filter((r) => r.appid !== third && r.exe === chosen).length, 0);
+});
+
+test('an exe two games are set to by hand stays on both, and unlinking makes the game automatic again', async () => {
+  const dir = tmpGame('shared-pick');
+  const exe = path.join(dir, 'Shared.exe');
+  writeBytes(exe);
+  const library = [
+    { appid: 'pick-a', name: 'Shared', gameDir: dir },
+    { appid: 'pick-b', name: 'Other Name', gameDir: dir },
+  ];
+  await exeList.add({ appid: 'pick-a', exe, args: '', picked: true });
+  await exeList.add({ appid: 'pick-b', exe, args: '', picked: true });
+  await exeList.reconcile(library);
+  let rows = await exeList.list();
+  assert.equal(rows.find((r) => r.appid === 'pick-a').exe, exe);
+  assert.equal(rows.find((r) => r.appid === 'pick-b').exe, exe);
+
+  await exeList.add({ appid: 'pick-b', exe: '', args: '' });
+  rows = await exeList.list();
+  assert.equal(rows.find((r) => r.appid === 'pick-b').picked, undefined, 'unlink drops the mark');
+});
+
+test('a picked exe on a drive that is not there right now is kept', async () => {
+  const gone = path.join(tmpGame('unplugged'), 'Missing.exe');
+  await exeList.add({ appid: 'pick-gone', exe: gone, args: '', picked: true });
+  await exeList.reconcile([{ appid: 'pick-gone', name: 'Gone Game' }]);
+  const rows = await exeList.list();
+  assert.equal(rows.find((r) => r.appid === 'pick-gone').exe, gone);
+});

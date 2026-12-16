@@ -312,3 +312,25 @@ test('a write that dies half way leaves the index as it was, with no temporary b
   assert.equal(fs.readFileSync(file, 'utf8'), before, 'the previous index is untouched');
   assert.deepEqual(fs.readdirSync(path.dirname(file)).filter((name) => name.endsWith('.tmp')), []);
 });
+
+test('games sharing one launcher keep the exe the user picked, through a scan seed and a reconcile', () => {
+  const dir = 'D:\\Games\\Uncharted';
+  const file = path.join(userData, 'cfg', 'exeList.db');
+  fs.writeFileSync(file, JSON.stringify([{ appid: 'ps4-b', exe: `${dir}\\Uncharted.exe`, args: '', picked: true }]));
+  const later = new Date(Date.now() + 9000);
+  fs.utimesSync(file, later, later);
+  const ids = ['ps4-a', 'ps4-b', 'ps4-c'];
+  for (const appid of ids) gameIndex.remove(appid);
+  for (const appid of ids) gameIndex.upsert({ appid, name: `Uncharted ${appid}`, binary: 'Uncharted.exe', exePath: `${dir}\\Uncharted.exe`, source: 'Unconfigured' });
+
+  assert.equal(gameIndex.isPickedExe('ps4-b'), true);
+  assert.equal(gameIndex.isPickedExe('ps4-a'), false);
+  assert.equal(gameIndex.binaryClaimedByBetterMatch('ps4-b', 'Uncharted 3', 'Uncharted.exe', `${dir}\\Uncharted.exe`), false, 'the picked game is never turned away');
+  assert.equal(gameIndex.binaryClaimedByBetterMatch('ps4-c', 'Uncharted', 'Uncharted.exe', `${dir}\\Uncharted.exe`), true, 'an automatic game does not take it from the picked one');
+
+  gameIndex.reconcile(ids.map((appid) => ({ appid, name: `Uncharted ${appid}` })));
+  const rows = readRows();
+  assert.equal(rows.find((r) => r.appid === 'ps4-b').binary, 'Uncharted.exe', 'the picked game keeps its binary');
+  assert.equal(rows.find((r) => r.appid === 'ps4-b').exePath, `${dir}\\Uncharted.exe`);
+  fs.rmSync(file, { force: true });
+});
