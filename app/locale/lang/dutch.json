@@ -770,7 +770,8 @@
         "overlayProgressScale": "Schaal van voortgang",
         "overlayProgressScaleDesc": "Grootte van voortgangspop-ups van tellers, bijvoorbeeld kleiner dan bij ontgrendelingen.",
         "playtimePopups": {
-          "preset": "Speeltijdpreset",
+          "presetLaunch": "Preset bij start van het spel",
+          "presetEnd": "Preset bij einde van de sessie",
           "presetDesc": "Zelfde als ontgrendelingen houdt de preset en positie van ontgrendelingen. Een andere preset geldt voor elk spel, op zijn eigen positie als Meldingspresets er een geeft.",
           "launch": "Start van het spel",
           "end": "Einde van de sessie",

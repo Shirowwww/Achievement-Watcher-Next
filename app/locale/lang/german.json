@@ -770,7 +770,8 @@
         "overlayProgressScale": "Fortschrittsgröße",
         "overlayProgressScaleDesc": "Größe der Popups für den Zählerfortschritt, zum Beispiel kleiner als bei Freischaltungen.",
         "playtimePopups": {
-          "preset": "Spielzeit-Vorlage",
+          "presetLaunch": "Vorlage beim Spielstart",
+          "presetEnd": "Vorlage am Sitzungsende",
           "presetDesc": "Wie Freischaltungen behält Vorlage und Position der Freischaltungen. Eine andere Vorlage gilt für jedes Spiel, an ihrer eigenen Position, wenn Benachrichtigungs-Presets ihr eine gibt.",
           "launch": "Spielstart",
           "end": "Sitzungsende",

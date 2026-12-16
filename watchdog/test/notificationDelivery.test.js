@@ -474,6 +474,25 @@ test('custom playtime words reach the popup, the toast and the feed alike', asyn
   assert.equal(calls.shots.length, 0);
 });
 
+// The app paints each playtime popup with that popup's own preset, so the overlay request says which one it is.
+test('a playtime popup tells the app whether it is the launch or the end of a session', async () => {
+  for (const phase of ['launch', 'end']) {
+    const { notify, calls } = loadToaster();
+    await notify(
+      unlock({ notificationType: 'playtime', silent: true, achievementDisplayName: 'Spacewar', achievementDescription: 'x', playtimeText: { phase, duration: '', texts: {} } }),
+      options('overlay')
+    );
+    const phases = calls.overlays[0].filter((arg) => arg.startsWith('--playtimePhase='));
+    assert.deepEqual(phases, [`--playtimePhase=${phase}`]);
+  }
+  // Nothing else carries it, and a phase the app does not know is not passed on.
+  const { notify, calls } = loadToaster();
+  await notify(unlock({ playtimePhase: 'end' }), options('overlay'));
+  await notify(unlock({ notificationType: 'playtime', silent: true, playtimeText: { phase: 'middle', texts: {} } }), options('overlay'));
+  assert.equal(calls.overlays.length, 2);
+  for (const args of calls.overlays) assert.equal(args.some((arg) => arg.startsWith('--playtimePhase=')), false);
+});
+
 test('playtime without words of its own keeps the game title and the default line', async () => {
   const { notify, calls } = loadToaster();
   await notify(

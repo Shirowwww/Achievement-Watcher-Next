@@ -6437,7 +6437,7 @@ function openGameFromLaunchArgs(args) {
 
 // Overlay notification (optional transport): spawns a frameless click-through window rendering a
 // preset via window.api. Resolves presets from the bundled library, falling back to the default.
-const { DEFAULT_PRESET, PREVIEW_PRESET_NAME, isPlaytimePreset, presetPriority, resolveAvailablePresetName, sourcePlatform } = require(path.join(__dirname, '../util/notificationPreset.js'));
+const { DEFAULT_PRESET, PREVIEW_PRESET_NAME, isPlaytimePreset, playtimePresetFor, presetPriority, resolveAvailablePresetName, sourcePlatform } = require(path.join(__dirname, '../util/notificationPreset.js'));
 const gamePreset = require(path.join(__dirname, '../util/gamePreset.js'));
 const notificationPlacement = require(path.join(__dirname, '../util/notificationPlacement.js'));
 const notificationDisplay = require(path.join(__dirname, '../util/notificationDisplay.js'));
@@ -6818,12 +6818,14 @@ function warmPresetInsets(overlayConfig) {
   if (!resolved.folder) return;
   const own = notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, resolved.name);
   warmPresetAt(resolved, [ov.notificationPosition || 'center-bottom', ov.notificationProgressPosition, own && own.position]);
-  // The preset picked for playtime, where its popups go: its own placement, else the general one.
-  if (!ov.notificationPresetPlaytime) return;
-  const playtime = resolveNotificationPreset([String(ov.notificationPresetPlaytime)]);
-  if (!playtime.folder || playtime.folder === resolved.folder) return;
-  const playtimeOwn = notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, playtime.name);
-  warmPresetAt(playtime, [(playtimeOwn && playtimeOwn.position) || ov.notificationPosition || 'center-bottom']);
+  // The presets picked for the playtime popups, where they go: their own placement, else the general one.
+  for (const picked of new Set([playtimePresetFor(ov, 'launch'), playtimePresetFor(ov, 'end')])) {
+    if (!picked) continue;
+    const playtime = resolveNotificationPreset([picked]);
+    if (!playtime.folder || playtime.folder === resolved.folder) continue;
+    const playtimeOwn = notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, playtime.name);
+    warmPresetAt(playtime, [(playtimeOwn && playtimeOwn.position) || ov.notificationPosition || 'center-bottom']);
+  }
 }
 
 function warmPresetAt(resolved, wanted) {
@@ -7822,6 +7824,8 @@ async function enqueueNotificationFromArgs(args) {
 
   const progress = normalizeNotificationProgress(args);
   const notificationType = String(args.notificationType || (progress ? 'progress' : '') || '').toLowerCase();
+  // The preset picked for this playtime popup (launch or end of session), '' for the unlock one.
+  const pickedPlaytime = notificationType === 'playtime' ? playtimePresetFor(ov, args.playtimePhase) : '';
   // Per-emulator preset overrides ('' = main preset): the source lets Xenia/RPCS3/ShadPS4/Kyty
   // notifications use their own preset. Rare and 100% are states the chosen preset paints itself.
   const candidates = presetPriority({
@@ -7833,7 +7837,7 @@ async function enqueueNotificationFromArgs(args) {
       rpcs3: ov.notificationPresetRpcs3 || '',
       shadps4: ov.notificationPresetShadps4 || '',
       kytyps5: ov.notificationPresetKytyps5 || '',
-      playtime: ov.notificationPresetPlaytime || '',
+      playtime: pickedPlaytime,
     },
     source: args.source || '',
     kind: notificationType,
@@ -7906,7 +7910,7 @@ async function enqueueNotificationFromArgs(args) {
     kind: notificationType,
     game: gameSettings,
     // Playtime painted by the preset picked for it, not by the unlock one it fell back to.
-    playtimePreset: notificationType === 'playtime' && isPlaytimePreset(preset, ov.notificationPresetPlaytime),
+    playtimePreset: notificationType === 'playtime' && isPlaytimePreset(preset, pickedPlaytime),
     // The painting preset's own position and gap, when Settings > Notification presets gave it one.
     preset: notificationPlacement.presetPlacementOf(ov.notificationPresetPlacement, preset),
     global: {

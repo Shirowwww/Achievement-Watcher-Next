@@ -770,7 +770,8 @@
         "overlayProgressScale": "Cỡ tiến độ",
         "overlayProgressScaleDesc": "Kích thước khung thông báo tiến độ của bộ đếm, ví dụ nhỏ hơn khung mở khóa.",
         "playtimePopups": {
-          "preset": "Mẫu cho thời gian chơi",
+          "presetLaunch": "Mẫu khi khởi động trò chơi",
+          "presetEnd": "Mẫu khi kết thúc phiên",
           "presetDesc": "Giống mở khóa giữ nguyên mẫu và vị trí của thông báo mở khóa. Mẫu khác được dùng cho mọi trò chơi, ở vị trí riêng nếu Mẫu thông báo đặt cho nó.",
           "launch": "Khởi động trò chơi",
           "end": "Kết thúc phiên",

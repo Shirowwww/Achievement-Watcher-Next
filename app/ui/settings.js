@@ -41,6 +41,7 @@ const settingsContainers = require(path.join(appPath, 'util/settingsContainers.j
 const cornerStyle = require(path.join(appPath, 'util/cornerStyle.js'));
 const settingsDependencies = require(path.join(appPath, 'util/settingsDependencies.js'));
 const { legacyPresetAlias } = require(path.join(appPath, 'util/notificationPreset.js'));
+const { playtimePresetFor, playtimePresetValues } = require(path.join(appPath, 'util/notificationPreset.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const settingsPlaytimeText = require(path.join(appPath, 'util/playtimeText.js'));
 const { describeFolderDiagnosis } = require(path.join(appPath, 'util/folderDiagnosis.js'));
@@ -1002,7 +1003,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             ['#option_overlayPresetRpcs3', cfgOverlay.notificationPresetRpcs3 || ''],
             ['#option_overlayPresetShadps4', cfgOverlay.notificationPresetShadps4 || ''],
             ['#option_overlayPresetKytyps5', cfgOverlay.notificationPresetKytyps5 || ''],
-            ['#option_overlayPresetPlaytime', cfgOverlay.notificationPresetPlaytime || ''],
+            // Each playtime popup shows the preset it uses: its own, else the one both share.
+            ['#option_overlayPresetPlaytimeLaunch', playtimePresetFor(cfgOverlay, 'launch')],
+            ['#option_overlayPresetPlaytimeEnd', playtimePresetFor(cfgOverlay, 'end')],
           ]) {
             const typeSel = $(id);
             typeSel.empty();
@@ -5252,8 +5255,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const mode = $('#option_notifMode').val() || 'auto';
       const visible = mode !== 'toast';
       // Only what a popup looks like folds away: the Sounds and Emulators cards serve toasts too.
-      // The playtime card stays (its words go to toasts too); only its preset row folds.
-      $('#options-notify-overlay > li:not(:first-child), #options-notify-playtime > li:first-child').each(function () {
+      // The playtime card stays (its words go to toasts too); only its preset rows fold.
+      $('#options-notify-overlay > li:not(:first-child), #options-notify-playtime > li.playtime-preset-row').each(function () {
         animateOverlaySettingCollapse(this, visible);
       });
       $('#options-notify-progress, #options-notify-obs').each(function () {
@@ -5388,9 +5391,10 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       return Math.round((tier.min + Math.random() * (tier.max - tier.min)) * 10) / 10;
     }
     // Build a notification test payload using the current overlay settings.
-    // The preset picked for playtime popups, '' for the unlock one; the controls once they are filled.
-    function playtimePresetChoice(cfgOverlay) {
-      return String((settingsReady ? $('#option_overlayPresetPlaytime').val() : cfgOverlay.notificationPresetPlaytime) || '');
+    // The preset picked for one playtime popup, '' for the unlock one; the controls once they are filled.
+    function playtimePresetChoice(cfgOverlay, phase) {
+      if (!settingsReady) return playtimePresetFor(cfgOverlay, phase);
+      return String($(phase === 'launch' ? '#option_overlayPresetPlaytimeLaunch' : '#option_overlayPresetPlaytimeEnd').val() || '');
     }
     /*
       A playtime popup as it would read now: the words typed in the playtime card (or saved), the
@@ -5457,7 +5461,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       );
       // A preset named outright (the designer's Preview) is shown as it is; otherwise playtime takes
       // the one picked for it before the game's own, as a live popup does.
-      const pickedPlaytime = kind === 'playtime' ? playtimePresetChoice(cfgOverlay) : '';
+      const pickedPlaytime = kind === 'playtime' ? playtimePresetChoice(cfgOverlay, playtimePhase) : '';
       const namedPreset = typeof notificationOverrides === 'string' ? notificationOverrides : '';
       const preset = namedPreset || pickedPlaytime || overrides.preset || globalPreset;
       const presetLabel = label || preset;
@@ -6025,7 +6029,7 @@ function readNotificationSettings() {
   app.config.overlay.notificationPresetRpcs3 = $('#option_overlayPresetRpcs3').val() || '';
   app.config.overlay.notificationPresetShadps4 = $('#option_overlayPresetShadps4').val() || '';
   app.config.overlay.notificationPresetKytyps5 = $('#option_overlayPresetKytyps5').val() || '';
-  app.config.overlay.notificationPresetPlaytime = $('#option_overlayPresetPlaytime').val() || '';
+  Object.assign(app.config.overlay, playtimePresetValues($('#option_overlayPresetPlaytimeLaunch').val(), $('#option_overlayPresetPlaytimeEnd').val()));
   if (!app.config.notification) app.config.notification = {};
   for (const key of Object.values(settingsPlaytimeText.PLAYTIME_TEXT_KEYS)) app.config.notification[key] = settingsPlaytimeText.normalizePlaytimeText($('#option_' + key).val());
   app.config.overlay.notificationPosition = $('#option_overlayPosition').val() || 'center-bottom';

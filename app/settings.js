@@ -21,6 +21,7 @@ const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const notificationRoute = require(path.join(appPath, 'util/notificationRoute.js'));
 const notificationSounds = require(path.join(appPath, 'util/notificationSounds.js'));
 const playtimeText = require(path.join(appPath, 'util/playtimeText.js'));
+const { PLAYTIME_PRESET_KEYS } = require(path.join(appPath, 'util/notificationPreset.js'));
 
 const PROGRESS_STEPS = [0, 10, 25, 50];
 const DEFAULT_HOTKEY = 'Ctrl+Shift+K';
@@ -227,6 +228,10 @@ function normalize(parsed) {
   // Playtime popups: '' paints them with the unlock preset.
   if (typeof options.overlay.notificationPresetPlaytime !== 'string') {
     options.overlay.notificationPresetPlaytime = '';
+  }
+  // Each playtime popup's own preset: '' takes the one above.
+  for (const key of Object.values(PLAYTIME_PRESET_KEYS)) {
+    if (typeof options.overlay[key] !== 'string') options.overlay[key] = '';
   }
   if (typeof options.overlay.notificationPosition !== 'string') {
     options.overlay.notificationPosition = 'center-bottom';
@@ -798,6 +803,8 @@ function defaults() {
       notificationPresetShadps4: '',
       notificationPresetKytyps5: '',
       notificationPresetPlaytime: '',
+      notificationPresetPlaytimeLaunch: '',
+      notificationPresetPlaytimeEnd: '',
       notificationPosition: 'center-bottom',
       notificationScale: 1,
       notificationOpacity: 100, // percent, 30-100

@@ -774,10 +774,11 @@ function translateUI(lang, locale, template) {
     const playtime = opt.playtimePopups;
     if (playtime) {
       $('#overlay-playtime-title').text(clear(titles.overlayPlaytime || ''));
-      $('#lbl-overlayPresetPlaytime').text(clear(playtime.preset));
-      $('#lbl-overlayPresetPlaytime').closest('li').find('.help').text(clear(playtime.presetDesc));
-      $('#option_overlayPresetPlaytime').attr('data-lang-same', clear(opt.progressSameAsUnlocks));
-      $("#option_overlayPresetPlaytime option[value='']").text(clear(opt.progressSameAsUnlocks));
+      $('#lbl-overlayPresetPlaytimeLaunch').text(clear(playtime.presetLaunch));
+      $('#lbl-overlayPresetPlaytimeEnd').text(clear(playtime.presetEnd));
+      $('#lbl-overlayPresetPlaytimeEnd').closest('li').find('.help').text(clear(playtime.presetDesc));
+      $('#option_overlayPresetPlaytimeLaunch, #option_overlayPresetPlaytimeEnd').attr('data-lang-same', clear(opt.progressSameAsUnlocks));
+      $("#option_overlayPresetPlaytimeLaunch option[value=''], #option_overlayPresetPlaytimeEnd option[value='']").text(clear(opt.progressSameAsUnlocks));
       $('#lbl-playtimeLaunch').text(clear(playtime.launch));
       $('#lbl-playtimeEnd').text(clear(playtime.end));
       $('#option_playtimeLaunchTitle, #option_playtimeEndTitle').attr('aria-label', clear(playtime.titleField));

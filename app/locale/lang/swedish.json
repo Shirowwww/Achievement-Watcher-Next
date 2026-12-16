@@ -770,7 +770,8 @@
         "overlayProgressScale": "Storlek på framsteg",
         "overlayProgressScaleDesc": "Storlek på popuperna för räknarframsteg, till exempel mindre än upplåsningar.",
         "playtimePopups": {
-          "preset": "Förinställning för speltid",
+          "presetLaunch": "Förinställning vid spelstart",
+          "presetEnd": "Förinställning vid sessionens slut",
           "presetDesc": "Samma som upplåsningar behåller upplåsningarnas förinställning och position. En annan förinställning används för alla spel, på sin egen position om Aviseringsförinställningar ger den en.",
           "launch": "Spelstart",
           "end": "Sessionens slut",

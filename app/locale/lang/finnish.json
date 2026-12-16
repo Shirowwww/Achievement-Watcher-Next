@@ -770,7 +770,8 @@
         "overlayProgressScale": "Edistymisen koko",
         "overlayProgressScaleDesc": "Laskurien edistymisen ponnahdusilmoitusten koko, esimerkiksi avauksia pienempi.",
         "playtimePopups": {
-          "preset": "Peliajan esiasetus",
+          "presetLaunch": "Pelin käynnistyksen esiasetus",
+          "presetEnd": "Istunnon lopun esiasetus",
           "presetDesc": "Sama kuin avauksilla pitää avausten esiasetuksen ja sijainnin. Muu esiasetus koskee kaikkia pelejä, omassa sijainnissaan, jos Ilmoitusten esiasetukset antaa sille sellaisen.",
           "launch": "Pelin käynnistys",
           "end": "Istunnon loppu",

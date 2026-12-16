@@ -770,7 +770,8 @@
         "overlayProgressScale": "進度縮放比例",
         "overlayProgressScaleDesc": "計數器進度彈出通知的大小，例如比解鎖通知更小。",
         "playtimePopups": {
-          "preset": "遊玩時數預設集",
+          "presetLaunch": "遊戲啟動預設集",
+          "presetEnd": "工作階段結束預設集",
           "presetDesc": "「與解鎖相同」沿用解鎖的預設集與位置。選擇其他預設集則套用於所有遊戲，若在通知預設集中為它設定了位置，則顯示於該位置。",
           "launch": "遊戲啟動",
           "end": "工作階段結束",

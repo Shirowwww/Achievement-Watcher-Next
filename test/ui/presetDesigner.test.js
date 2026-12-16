@@ -545,8 +545,9 @@ test('choosing a preset stays with the notification settings, with a way through
   const chosen = tab.querySelectorAll('select[id^="option_overlayPreset"]').map((node) => node.getAttribute('id'));
   assert.deepEqual(chosen, [
     'option_overlayPreset',
-    // Playtime's own preset, in the playtime card between the display and emulator cards.
-    'option_overlayPresetPlaytime',
+    // The playtime popups' own presets, in the playtime card between the display and emulator cards.
+    'option_overlayPresetPlaytimeLaunch',
+    'option_overlayPresetPlaytimeEnd',
     'option_overlayPresetXenia',
     'option_overlayPresetRpcs3',
     'option_overlayPresetShadps4',

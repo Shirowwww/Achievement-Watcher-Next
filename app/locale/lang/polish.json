@@ -770,7 +770,8 @@
         "overlayProgressScale": "Rozmiar postępu",
         "overlayProgressScaleDesc": "Rozmiar wyskakujących powiadomień o postępie liczników, na przykład mniejszy niż odblokowań.",
         "playtimePopups": {
-          "preset": "Ustawienie czasu gry",
+          "presetLaunch": "Ustawienie przy uruchomieniu gry",
+          "presetEnd": "Ustawienie na koniec sesji",
           "presetDesc": "Taki sam jak odblokowania zachowuje ustawienie i pozycję odblokowań. Inne ustawienie działa dla każdej gry, we własnej pozycji, jeśli Presety powiadomień ją nadają.",
           "launch": "Uruchomienie gry",
           "end": "Koniec sesji",

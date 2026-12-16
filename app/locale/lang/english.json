@@ -770,7 +770,8 @@
         "overlayProgressScale": "Progress scale",
         "overlayProgressScaleDesc": "Size of counter progress popups, for example smaller than unlocks.",
         "playtimePopups": {
-          "preset": "Playtime preset",
+          "presetLaunch": "Game launch preset",
+          "presetEnd": "End of session preset",
           "presetDesc": "Same as unlocks keeps the unlock preset and position. Another preset is used for every game, at its own position when Notification presets gives it one.",
           "launch": "Game launch",
           "end": "End of session",

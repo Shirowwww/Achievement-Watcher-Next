@@ -5,8 +5,8 @@
   (Xenia/RPCS3/ShadPS4) > main preset. No per-type preset for unlocks: a rare unlock or 100%
   completion is a STATE every preset paints itself (`state-rare`/`tier-*`/`state-platinum`), so a
   second preset for them would be a second way to express the same thing - one that could disagree
-  with itself. Playtime is not an unlock state, so it may have a preset of its own, which then
-  comes first for every game, as a separate progress position does.
+  with itself. Playtime is not an unlock state, so its popups may have a preset of their own (one
+  for both, or one each for the launch and the end), which then comes first for every game.
 */
 
 const { emulatorPlatformOf } = require('./sourceIdentity.js');
@@ -105,6 +105,44 @@ function isPlaytimePreset(resolvedName, pickedName) {
   return resolvedName === picked || legacyPresetAlias(picked) === resolvedName;
 }
 
+// The two playtime popups, and the [overlay] key of each one's own preset ('' = the shared one).
+const PLAYTIME_PRESET_KEYS = Object.freeze({
+  launch: 'notificationPresetPlaytimeLaunch',
+  end: 'notificationPresetPlaytimeEnd',
+});
+
+function playtimePhaseOf(value) {
+  const phase = String(value == null ? '' : value).toLowerCase();
+  return Object.hasOwn(PLAYTIME_PRESET_KEYS, phase) ? phase : '';
+}
+
+/*
+  The preset picked for one playtime popup: its own, else the one both share, else '' (the unlock
+  preset). An unknown phase takes the shared one, as every popup did before they were told apart.
+*/
+function playtimePresetFor(overlay, phase) {
+  const ov = overlay && typeof overlay === 'object' ? overlay : {};
+  const key = PLAYTIME_PRESET_KEYS[playtimePhaseOf(phase)];
+  const own = key && typeof ov[key] === 'string' ? ov[key].trim() : '';
+  const shared = typeof ov.notificationPresetPlaytime === 'string' ? ov.notificationPresetPlaytime.trim() : '';
+  return own || shared;
+}
+
+/*
+  What Settings saves from its two menus: one shared preset while both popups use the same, else
+  each its own with nothing shared, so a popup left on "Same as unlocks" stays on the unlock preset.
+*/
+function playtimePresetValues(launch, end) {
+  const launchName = String(launch == null ? '' : launch).trim();
+  const endName = String(end == null ? '' : end).trim();
+  const same = launchName === endName;
+  return {
+    notificationPresetPlaytime: same ? launchName : '',
+    [PLAYTIME_PRESET_KEYS.launch]: same ? '' : launchName,
+    [PLAYTIME_PRESET_KEYS.end]: same ? '' : endName,
+  };
+}
+
 function resolvePreset(args) {
   return presetPriority(args)[0] || DEFAULT_PRESET;
 }
@@ -135,6 +173,10 @@ module.exports = {
   sourcePlatform,
   presetPriority,
   isPlaytimePreset,
+  PLAYTIME_PRESET_KEYS,
+  playtimePhaseOf,
+  playtimePresetFor,
+  playtimePresetValues,
   resolvePreset,
   resolveAvailablePresetName,
   resolveAvailablePreset,

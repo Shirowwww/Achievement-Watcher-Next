@@ -770,7 +770,8 @@
         "overlayProgressScale": "Veľkosť postupu",
         "overlayProgressScaleDesc": "Veľkosť vyskakovacích okien postupu počítadiel, napríklad menšia ako pri odomknutiach.",
         "playtimePopups": {
-          "preset": "Predvoľba herného času",
+          "presetLaunch": "Predvoľba spustenia hry",
+          "presetEnd": "Predvoľba konca relácie",
           "presetDesc": "Rovnaké ako odomknutia ponechá predvoľbu a pozíciu odomknutí. Iná predvoľba platí pre všetky hry, na vlastnej pozícii, ak jej ju Predvoľby upozornení dajú.",
           "launch": "Spustenie hry",
           "end": "Koniec relácie",

@@ -10766,7 +10766,7 @@ body {
    Windows toast: settings.js drives max-height from each row's real height to 0 (and
    back), so the animation matches whatever the localized labels/help make the row. */
 #settings #options-notify-overlay > li,
-#settings #options-notify-playtime > li:first-child,
+#settings #options-notify-playtime > li.playtime-preset-row,
 #settings .notify-card {
   overflow: hidden;
   transition:
@@ -11322,7 +11322,7 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 }
 
 /*
-  Playtime card: under the preset row, one line per popup with its title and text boxes side by
+  Playtime card: under the two preset rows, one line per popup with its title and text boxes side by
   side, then one help line for both. A narrow pane puts the boxes under the popup's name.
 */
 #settings #options-notify-playtime {

@@ -770,7 +770,8 @@
         "overlayProgressScale": "进度大小",
         "overlayProgressScaleDesc": "计数器进度弹窗的大小，例如比解锁弹窗更小。",
         "playtimePopups": {
-          "preset": "游戏时间预设",
+          "presetLaunch": "游戏启动预设",
+          "presetEnd": "会话结束预设",
           "presetDesc": "“与解锁相同”沿用解锁的预设和位置。选择其他预设则用于所有游戏，若在通知预设中为它设置了位置，则显示在该位置。",
           "launch": "游戏启动",
           "end": "会话结束",

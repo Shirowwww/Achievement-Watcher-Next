@@ -54,10 +54,14 @@ test('options.ini starts with empty texts and no playtime preset, and cleans wha
   const fresh = settings.normalize({});
   for (const key of Object.values(playtimeText.PLAYTIME_TEXT_KEYS)) assert.equal(fresh.notification[key], '');
   assert.equal(fresh.overlay.notificationPresetPlaytime, '');
+  assert.equal(fresh.overlay.notificationPresetPlaytimeLaunch, '');
+  assert.equal(fresh.overlay.notificationPresetPlaytimeEnd, '');
   const read = settings.normalize({
     notification: { playtimeLaunchTitle: 'Go {game}\nnow', playtimeEndText: true, playtimeEndTitle: { a: 1 } },
-    overlay: { notificationPresetPlaytime: 7 },
+    overlay: { notificationPresetPlaytime: 7, notificationPresetPlaytimeLaunch: { a: 1 }, notificationPresetPlaytimeEnd: 'Glass' },
   });
+  assert.equal(read.overlay.notificationPresetPlaytimeLaunch, '');
+  assert.equal(read.overlay.notificationPresetPlaytimeEnd, 'Glass');
   assert.equal(read.notification.playtimeLaunchTitle, 'Go {game} now');
   assert.equal(read.notification.playtimeEndText, 'true');
   assert.equal(read.notification.playtimeEndTitle, '');

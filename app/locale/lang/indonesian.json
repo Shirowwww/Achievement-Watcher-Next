@@ -770,7 +770,8 @@
         "overlayProgressScale": "Skala progres",
         "overlayProgressScaleDesc": "Ukuran pop-up progres penghitung, misalnya lebih kecil daripada pembukaan.",
         "playtimePopups": {
-          "preset": "Preset waktu bermain",
+          "presetLaunch": "Preset saat game dimulai",
+          "presetEnd": "Preset di akhir sesi",
           "presetDesc": "Sama seperti pembukaan memakai preset dan posisi pembukaan. Preset lain dipakai untuk semua game, di posisinya sendiri jika Preset notifikasi memberinya posisi.",
           "launch": "Game dimulai",
           "end": "Akhir sesi",

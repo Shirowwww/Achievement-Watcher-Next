@@ -17,6 +17,7 @@ const CANONICAL_WINDOW_ARGS = [
   'notificationType',
   'notifyId',
   'paintReport',
+  'playtimePhase',
   'progressCurrent',
   'progressMax',
   'progressPercent',

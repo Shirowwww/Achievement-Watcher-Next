@@ -770,7 +770,8 @@
         "overlayProgressScale": "Størrelse på fremgang",
         "overlayProgressScaleDesc": "Størrelsen på popup-vinduene for tellerfremgang, for eksempel mindre enn opplåsinger.",
         "playtimePopups": {
-          "preset": "Preset for spilletid",
+          "presetLaunch": "Preset ved spillstart",
+          "presetEnd": "Preset ved slutten av økten",
           "presetDesc": "Samme som opplåsinger beholder preset og posisjon fra opplåsingene. Et annet preset brukes for alle spill, på sin egen posisjon hvis Varselpresets gir det en.",
           "launch": "Spillstart",
           "end": "Slutt på økten",

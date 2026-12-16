@@ -9,8 +9,12 @@ const {
   legacyPresetAlias,
   presetPriority,
   isPlaytimePreset,
+  playtimePhaseOf,
+  playtimePresetFor,
+  playtimePresetValues,
   DEFAULT_PRESET,
 } = require('../../app/util/notificationPreset.js');
+const placement = require('../../app/util/notificationPlacement.js');
 
 const presets = {
   main: 'Default',
@@ -159,4 +163,68 @@ test('only the preset picked for playtime, or what its old name became, counts a
   assert.equal(isPlaytimePreset('AW Next', 'Glass'), false);
   assert.equal(isPlaytimePreset('AW Next', ''), false);
   assert.equal(isPlaytimePreset('', 'Glass'), false);
+});
+
+/*
+  Each playtime popup may have its own preset; the one both share stays their default, so an
+  options.ini from before the split paints both popups exactly as it did.
+*/
+test('a playtime popup takes its own preset, else the shared one, else the unlock one', () => {
+  const shared = { notificationPresetPlaytime: 'Glass' };
+  for (const phase of ['launch', 'end', '', 'bogus', undefined]) assert.equal(playtimePresetFor(shared, phase), 'Glass');
+  const split = { notificationPresetPlaytime: 'Glass', notificationPresetPlaytimeLaunch: 'Minimal', notificationPresetPlaytimeEnd: '' };
+  assert.equal(playtimePresetFor(split, 'launch'), 'Minimal');
+  assert.equal(playtimePresetFor(split, 'end'), 'Glass');
+  assert.equal(playtimePresetFor(split, 'END'), 'Glass');
+  // An unknown popup (no phase) keeps the shared preset, as every playtime popup did before.
+  assert.equal(playtimePresetFor(split, ''), 'Glass');
+  for (const empty of [{}, null, undefined, { notificationPresetPlaytime: 7, notificationPresetPlaytimeLaunch: ['x'] }]) {
+    assert.equal(playtimePresetFor(empty, 'launch'), '');
+  }
+  assert.equal(playtimePhaseOf('Launch'), 'launch');
+  assert.equal(playtimePhaseOf('constructor'), '');
+  assert.equal(playtimePhaseOf(null), '');
+});
+
+test('the two Settings menus save one shared preset when they agree, else one each', () => {
+  const empty = { notificationPresetPlaytime: '', notificationPresetPlaytimeLaunch: '', notificationPresetPlaytimeEnd: '' };
+  assert.deepEqual(playtimePresetValues('', ''), empty);
+  assert.deepEqual(playtimePresetValues(null, undefined), empty);
+  assert.deepEqual(playtimePresetValues('Glass', 'Glass'), { ...empty, notificationPresetPlaytime: 'Glass' });
+  assert.deepEqual(playtimePresetValues('Glass', 'Minimal'), { ...empty, notificationPresetPlaytimeLaunch: 'Glass', notificationPresetPlaytimeEnd: 'Minimal' });
+  // One popup back on "Same as unlocks" while the other keeps a preset: nothing shared to fall back on.
+  const oneOnly = playtimePresetValues('', 'Minimal');
+  assert.equal(playtimePresetFor(oneOnly, 'launch'), '');
+  assert.equal(playtimePresetFor(oneOnly, 'end'), 'Minimal');
+  // What is saved reads back as what the menus showed.
+  for (const [launch, end] of [['', ''], ['A', 'A'], ['A', 'B'], ['A', ''], ['', 'B']]) {
+    const saved = playtimePresetValues(launch, end);
+    assert.deepEqual([playtimePresetFor(saved, 'launch'), playtimePresetFor(saved, 'end')], [launch, end]);
+  }
+});
+
+// The order the app's main process follows for a live playtime popup (enqueueNotificationFromArgs).
+function livePlaytime(overlay, phase, game = {}, placements = {}) {
+  const picked = playtimePresetFor(overlay, phase);
+  const preset = resolveAvailablePreset({ presets: { game: game.preset, main: 'AW Next', playtime: picked }, kind: 'playtime' }, (name) => name !== 'Deleted');
+  const request = {
+    kind: 'playtime',
+    game,
+    playtimePreset: isPlaytimePreset(preset, picked),
+    preset: placements[preset] ? { name: preset, ...placements[preset] } : null,
+    global: { position: 'bottom-right', scale: 1, edgeGap: 8 },
+  };
+  return { preset, position: placement.resolvePlacement(request).position, edgeGap: placement.resolveEdgeGap(request) };
+}
+
+test('each playtime popup is painted and placed by its own preset, before the game panel', () => {
+  const placements = { Glass: { position: 'top-left', edgeGap: 20 }, Minimal: { position: 'center-top', edgeGap: 4 } };
+  const game = { preset: 'Game pick', position: 'bottom-left' };
+  const overlay = { notificationPresetPlaytime: 'Glass', notificationPresetPlaytimeLaunch: 'Minimal', notificationPresetPlaytimeEnd: '' };
+  assert.deepEqual(livePlaytime(overlay, 'launch', game, placements), { preset: 'Minimal', position: 'center-top', edgeGap: 4 });
+  assert.deepEqual(livePlaytime(overlay, 'end', game, placements), { preset: 'Glass', position: 'top-left', edgeGap: 20 });
+  // Nothing picked: the game panel's preset and position, as before playtime had presets.
+  assert.deepEqual(livePlaytime({}, 'launch', game, placements), { preset: 'Game pick', position: 'bottom-left', edgeGap: 8 });
+  // A picked preset since deleted falls back to the unlock order and the game's position.
+  assert.deepEqual(livePlaytime({ notificationPresetPlaytimeEnd: 'Deleted' }, 'end', game, placements), { preset: 'Game pick', position: 'bottom-left', edgeGap: 8 });
 });

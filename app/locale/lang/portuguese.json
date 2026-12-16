@@ -770,7 +770,8 @@
         "overlayProgressScale": "Tamanho do progresso",
         "overlayProgressScaleDesc": "Tamanho dos popups de progresso dos contadores, por exemplo mais pequenos do que os desbloqueios.",
         "playtimePopups": {
-          "preset": "Predefinição do tempo de jogo",
+          "presetLaunch": "Predefinição do início do jogo",
+          "presetEnd": "Predefinição do fim da sessão",
           "presetDesc": "Igual aos desbloqueios mantém a predefinição e a posição dos desbloqueios. Outra predefinição é usada em todos os jogos, na sua própria posição se Presets de notificação lhe der uma.",
           "launch": "Início do jogo",
           "end": "Fim da sessão",

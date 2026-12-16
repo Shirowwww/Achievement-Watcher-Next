@@ -178,6 +178,8 @@ function applyPlaytimeText(message) {
   const game = message.gameDisplayName || message.achievementDisplayName || '';
   if (message.gameDisplayName) message.achievementDisplayName = message.gameDisplayName;
   if (!custom || typeof custom !== 'object') return;
+  // Which popup this is, so the app paints it with that popup's own preset.
+  if (custom.phase === 'launch' || custom.phase === 'end') message.playtimePhase = custom.phase;
   try {
     const { sharedAppModulePath } = require('../util/sharedAppModule.js');
     const { resolvePlaytimeText } = require(sharedAppModulePath('util/playtimeText.js'));
@@ -268,6 +270,7 @@ function overlayArgsFor(message) {
   if (message.gameIcon) overlayArgs.push(`--gameIcon=${message.gameIcon}`);
   if (message.image) overlayArgs.push(`--image=${message.image}`);
   if (message.source) overlayArgs.push(`--source=${message.source}`);
+  if (notificationType === 'playtime' && message.playtimePhase) overlayArgs.push(`--playtimePhase=${message.playtimePhase}`);
   if (progress) {
     overlayArgs.push(`--progressCurrent=${progress.current}`);
     overlayArgs.push(`--progressMax=${progress.max}`);

@@ -770,7 +770,8 @@
         "overlayProgressScale": "Échelle de la progression",
         "overlayProgressScaleDesc": "Taille des fenêtres de progression des compteurs, par exemple plus petites que celles des déblocages.",
         "playtimePopups": {
-          "preset": "Preset du temps de jeu",
+          "presetLaunch": "Preset au lancement du jeu",
+          "presetEnd": "Preset en fin de session",
           "presetDesc": "Comme les succès garde le preset et la position des succès. Un autre preset sert pour tous les jeux, à sa propre position si Presets de notification lui en donne une.",
           "launch": "Lancement du jeu",
           "end": "Fin de session",

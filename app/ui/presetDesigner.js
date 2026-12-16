@@ -632,7 +632,8 @@ function createPresetDesigner({
     '#option_overlayPresetRpcs3',
     '#option_overlayPresetShadps4',
     '#option_overlayPresetKytyps5',
-    '#option_overlayPresetPlaytime',
+    '#option_overlayPresetPlaytimeLaunch',
+    '#option_overlayPresetPlaytimeEnd',
     '#game-notification-preset',
     '#onboard-notification-preset',
   ].forEach((selector) => presetGallery.attach(document.querySelector(selector), { groups: mineThenBundled }));
@@ -1780,7 +1781,8 @@ function createPresetDesigner({
     '#option_overlayPresetRpcs3',
     '#option_overlayPresetShadps4',
     '#option_overlayPresetKytyps5',
-    '#option_overlayPresetPlaytime',
+    '#option_overlayPresetPlaytimeLaunch',
+    '#option_overlayPresetPlaytimeEnd',
   ];
   async function refreshOverlayPresetMenu(preferred) {
     const presets = (await ipcRenderer.invoke('list-presets')) || [];

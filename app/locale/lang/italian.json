@@ -770,7 +770,8 @@
         "overlayProgressScale": "Dimensione avanzamento",
         "overlayProgressScaleDesc": "Dimensione dei popup di avanzamento dei contatori, ad esempio più piccoli degli sblocchi.",
         "playtimePopups": {
-          "preset": "Preimpostazione del tempo di gioco",
+          "presetLaunch": "Preimpostazione all'avvio del gioco",
+          "presetEnd": "Preimpostazione a fine sessione",
           "presetDesc": "Come gli sblocchi mantiene preimpostazione e posizione degli sblocchi. Un'altra preimpostazione vale per ogni gioco, nella sua posizione se Preset notifiche gliene assegna una.",
           "launch": "Avvio del gioco",
           "end": "Fine sessione",

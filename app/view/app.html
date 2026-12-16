@@ -2668,16 +2668,25 @@
                   </ul>
                 </div>
 
-                <!-- Playtime popups: their own preset ('' = the unlock one) and the user's own words
-                     ('' = the localized default, util/playtimeText.js). Bound and read by id. -->
+                <!-- Playtime popups: a preset each ('' = the unlock one, notificationPreset.js
+                     playtimePresetValues) and the user's own words ('' = the localized default,
+                     util/playtimeText.js). Bound and read by id. -->
                 <div class="arrow-list notify-card">
                   <div class="title"><span id="overlay-playtime-title"></span></div>
                   <ul id="options-notify-playtime">
-                    <li class="hasHelper">
-                      <div class="left"><i class="fas fa-stopwatch"></i> <span id="lbl-overlayPresetPlaytime"></span></div>
+                    <li class="playtime-preset-row">
+                      <div class="left"><i class="fas fa-play"></i> <span id="lbl-overlayPresetPlaytimeLaunch"></span></div>
                       <div class="right">
                         <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
-                        <select autocomplete="off" class="dropdown" id="option_overlayPresetPlaytime"></select>
+                        <select autocomplete="off" class="dropdown" id="option_overlayPresetPlaytimeLaunch"></select>
+                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                      </div>
+                    </li>
+                    <li class="hasHelper playtime-preset-row">
+                      <div class="left"><i class="fas fa-flag-checkered"></i> <span id="lbl-overlayPresetPlaytimeEnd"></span></div>
+                      <div class="right">
+                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                        <select autocomplete="off" class="dropdown" id="option_overlayPresetPlaytimeEnd"></select>
                         <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
                       </div>
                       <div class="help"></div>
