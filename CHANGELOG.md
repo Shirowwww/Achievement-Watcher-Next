@@ -58,6 +58,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **No emulator fix for mods, ports and runtimes.** Meritline (GTA VI), RecompLauncher, PC ports,
+  MarkerPatch, MadnessPatch and ProtoAchievements keep their own state file, but the right-click menu
+  offered the Steam emulator fix for them and Game health probed their folder for a crack. They now
+  get neither.
 - **One Grand Theft Auto VI card for every PC runtime.** RecompLauncher's VODKA port showed as a
   game of its own, with the details and playtime of an unrelated 2017 game named Vodka. GTA VI ports
   from RecompLauncher (VODKA, larp, sixmoon, Ocean Drive), AmericasLauncher's runners and VODKA's

@@ -34,7 +34,9 @@ const STEAM = { family: 'steam' };
   emulatorData (artwork and rarity come from the emulator's own data, keyed on the game's appid),
   rarity ('cache-only': never asked of Steam; 'library-seeded': the Watchdog only reads the sidecar),
   brand (console logo on the header icon), launchable (false: an account list, no PC executable),
-  recomp (a fan-made PC port of a console game: summed up under its own platform, not the console's).
+  recomp (a fan-made PC port of a console game: summed up under its own platform, not the console's),
+  ownRuntime (unlocks come from the mod, port or runtime's own state file: no Steam emulator or crack is
+  involved, so Game health never diagnoses or offers one).
 */
 const SOURCE_ROWS = {
   'rpcs3 emulator': { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true },
@@ -71,19 +73,19 @@ const SOURCE_ROWS = {
   ea: { family: 'ea', icon: 'ea.svg', purchased: 'ea', rarity: 'cache-only' },
   'anadius (ea)': { family: 'ea', icon: 'ea.svg' },
   retroachievements: { family: 'retroachievements', icon: 'retroachievements.svg', rarity: 'cache-only', launchable: false },
-  [SOURCE_LABEL.PC_PORT]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, recomp: true },
+  [SOURCE_LABEL.PC_PORT]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, recomp: true, ownRuntime: true },
   // RecompLauncher's own achievements: the ported console is on the game, as for a PC Port.
-  [SOURCE_LABEL.RECOMP_LAUNCHER]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', recomp: true },
+  [SOURCE_LABEL.RECOMP_LAUNCHER]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', recomp: true, ownRuntime: true },
   'ubisoft connect': { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only' },
   uplay: { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only' },
   lumaplay: { ...UBISOFT, rarity: 'cache-only' },
   'rune uplay': { ...UBISOFT, rarity: 'cache-only' },
   ubisoft: { ...UBISOFT, rarity: 'library-seeded' },
-  markerpatch: { ...STEAM, emulatorData: true },
-  madnesspatch: { ...STEAM, emulatorData: true },
-  protoachievements: { ...STEAM, emulatorData: true },
+  markerpatch: { ...STEAM, emulatorData: true, ownRuntime: true },
+  madnesspatch: { ...STEAM, emulatorData: true, ownRuntime: true },
+  protoachievements: { ...STEAM, emulatorData: true, ownRuntime: true },
   // GTA VI's Xbox build run by an unofficial PC runtime, with the Meritline mod.
-  meritline: { ...XBOX_CONSOLE, emulatorData: true },
+  meritline: { ...XBOX_CONSOLE, emulatorData: true, ownRuntime: true },
   ...Object.fromEntries(
     [
       'achievement watcher : watchdog', 'ali213', 'catherine', 'codex', 'creamapi', 'empress', 'gbe fork', 'ff7 (2013)',
@@ -163,6 +165,7 @@ const isLaunchable = (label) => rowOf(label).launchable !== false;
 // An account-only game still starts from the executable the user set for it (a PC port of a ROM).
 const canLaunchGame = (label, configuredExe) => isLaunchable(label) || !!configuredExe;
 const isRecompSource = (label) => rowOf(label).recomp === true;
+const hasOwnRuntime = (label) => rowOf(label).ownRuntime === true;
 
 module.exports = {
   SOURCE_LABEL,
@@ -183,4 +186,5 @@ module.exports = {
   isLaunchable,
   canLaunchGame,
   isRecompSource,
+  hasOwnRuntime,
 };

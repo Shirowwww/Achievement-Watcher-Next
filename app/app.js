@@ -6850,6 +6850,8 @@ var app = {
           // Console-emulator records do not use Steam/Ubisoft tools; Uplay is the exception.
           const rawSystem = self.data('system');
           const isConsoleSystem = !!rawSystem && rawSystem !== 'uplay';
+          // A mod, port or runtime with its own state file has no Steam emulator to set up either.
+          const hasNoEmulatorTools = isConsoleSystem || sourceIdentity.hasOwnRuntime(gameSource);
           // Manual per-game override (right-click -> Emulator source) forces GBE Fork or Uplay R1/R2
           // when the on-disk heuristic (isUbisoftGame) guesses wrong. `null` means no override, keep automatic detection.
           const emulatorSourceForced = emulatorSourceOverride.get(appid);
@@ -7415,7 +7417,7 @@ var app = {
           // that trips the on-disk heuristic the wrong way. Hidden for legit Steam/GOG/Epic and console records, where neither fix applies.
           // Simple leaves both overrides out, like the emulator submenu they steer, but keeps one that
           // is already set so it can still be seen and undone.
-          if (!isConsoleSystem && !isLegitSteamOwned && !isNativeLauncher && (!simpleMenu || emulatorSourceForced !== null)) {
+          if (!hasNoEmulatorTools && !isLegitSteamOwned && !isNativeLauncher && (!simpleMenu || emulatorSourceForced !== null)) {
             const emulatorSourceMenu = new Menu();
             const emulatorSourceOptions = [
               { value: null, labelKey: 'emulator-source-auto', labelEn: 'Automatic (detected)', labelFr: 'Automatique (détecté)' },
@@ -7446,7 +7448,7 @@ var app = {
           // Manual per-game appid, for a folder whose name matches more than one Steam release: the
           // automatic name-based match (fuzzyAppid.js) cannot tell them apart, and picks one only
           // once, when steam_appid.txt does not exist yet - this is the only way to correct it.
-          if (!isConsoleSystem && !isLegitSteamOwned && !isNativeLauncher && ctxGame?.gameDir) {
+          if (!hasNoEmulatorTools && !isLegitSteamOwned && !isNativeLauncher && ctxGame?.gameDir) {
             const currentAppidOverride = appidOverride.get(ctxGame.gameDir);
             if (!simpleMenu) identityItems.push(
               new MenuItem({
@@ -7732,7 +7734,7 @@ var app = {
           // Native-platform records skip Steam-emulator tools; Ubisoft and explicit PC games are
           // exceptions (opt-in only, excluded from bulk config). Gated on isConsoleSystem, not
           // isUbisoftSource, so a forced override still opens this block.
-          if (!isConsoleSystem) {
+          if (!hasNoEmulatorTools) {
             if (!isUbisoftSource) {
             if (app.config.notification_advanced.iconPrefetch) {
               if (!isManualGame) emulatorMenu.append(

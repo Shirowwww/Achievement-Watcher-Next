@@ -312,12 +312,14 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
   }
   const source = String(game.source || '');
   const system = String(game.system || '');
+  // A mod, port or runtime with its own state file: no emulator or crack here to diagnose.
+  const ownRuntime = sourceIdentity.hasOwnRuntime(source);
 
   const forced = emulatorSourceOverride.get(appid);
   // Walks the game folder, so asked once: a big install (a port's romfs) took a quarter second a walk.
-  const usesUplayLayer = uplayR2.isUplayR2Game(game, appid);
+  const usesUplayLayer = !ownRuntime && uplayR2.isUplayR2Game(game, appid);
   // A hand-added game says nothing about Uplay in its source; a Uplay crack in its folder does.
-  const isUbisoft = forced === 'ubisoft' ? true : forced === 'steam' ? false : uplayR2.isUbisoftGame(game, appid) || usesUplayLayer;
+  const isUbisoft = ownRuntime ? false : forced === 'ubisoft' ? true : forced === 'steam' ? false : uplayR2.isUbisoftGame(game, appid) || usesUplayLayer;
   // Console records read their unlocks from their own emulator's trophy/achievement store.
   const isConsole = !!system && system !== 'uplay';
   const writableAppid = ghWritableAppid(appid, game);
@@ -341,7 +343,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
   // page's shared scope): those walks are most of this report's disk reads, and they used to stall
   // the window right after every scan. The panel the user opens still reads here.
   const probe = readOnly && gameDirExists ? await scanHost.probeGameFolder(gameDir, cfg.args) : null;
-  const foreignLoader = gameDirExists ? fromProbe(probe && probe.crackLoader, () => crackLoaderDetect.detectWorkingCrackLoader(gameDir)) : null;
+  const foreignLoader = gameDirExists && !ownRuntime ? fromProbe(probe && probe.crackLoader, () => crackLoaderDetect.detectWorkingCrackLoader(gameDir)) : null;
 
   // Only diagnose a Goldberg/GBE setup when one is actually there: a steam_settings folder or a
   // replaced steam_api dll on disk, or a save already being read out of GSE/Goldberg.
@@ -350,7 +352,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
   let emulated = false;
   // ColdClient is GBE underneath: its own steam_settings is diagnosed, the game stays loader-served.
   const coldClientServed = !!foreignLoader && foreignLoader.name === 'ColdClient';
-  if (!isConsole && !isUbisoft && (!foreignLoader || coldClientServed) && gameDirExists) {
+  if (!isConsole && !ownRuntime && !isUbisoft && (!foreignLoader || coldClientServed) && gameDirExists) {
     try {
       const emu = fromProbe(probe && probe.emulator, () => goldberg.detectEmulator(gameDir));
       /*
@@ -444,7 +446,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     noAchievementRecord: game.noAchievementRecord || '',
     isUbisoft,
     // A Uplay layer in the folder: the GBE fix never rewrites such a folder, so Health must not offer it.
-    ubisoftSteam: !isUbisoft && forced !== 'steam' && gameDirExists && uplayR2.detectEmulator(gameDir).type !== 'none',
+    ubisoftSteam: !ownRuntime && !isUbisoft && forced !== 'steam' && gameDirExists && uplayR2.detectEmulator(gameDir).type !== 'none',
     installed: !!game.installed,
     gameDir,
     gameDirExists,
@@ -485,14 +487,14 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
         }
       : null,
     // A folder set up with the Nemirtingas Epic emulator, and what it still needs before it saves (#112).
-    nemirtingasEpic: gameDirExists ? fromProbe(probe && probe.nemirtingasEpic, () => safeNemirtingasDiagnose(gameDir, cfg.args)) : null,
+    nemirtingasEpic: gameDirExists && !ownRuntime ? fromProbe(probe && probe.nemirtingasEpic, () => safeNemirtingasDiagnose(gameDir, cfg.args)) : null,
     // Console emulators (RPCS3/ShadPS4/Xenia) and the official platform libraries are followed by
     // their own watchers, not by the process monitor, so a missing gameIndex entry means nothing
     // for them and must not be reported as a fault.
     // A recompiled Xbox 360 game is a native PC program, and its play time comes from the process.
     officialPlatform: isOfficialPlatformSource(source),
     steamClientServed: steamClientRecords(source, appid),
-    spacewar: gameDirExists && crackLoaderDetect.runsAsSpacewar([gameDir, exe ? path.dirname(exe) : '']),
+    spacewar: gameDirExists && !ownRuntime && crackLoaderDetect.runsAsSpacewar([gameDir, exe ? path.dirname(exe) : '']),
     processTracking: (!isConsole || source === 'Xbox 360 Recomp') && !isOfficialPlatformSource(source),
     tracking: { indexed: !!indexEntry, binary: (indexEntry && indexEntry.binary) || '' },
     notifications: {

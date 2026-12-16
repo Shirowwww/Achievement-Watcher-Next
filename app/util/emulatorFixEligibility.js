@@ -13,6 +13,7 @@ const unrealLayout = require('./unrealLayout.js');
 const electronLayout = require('./electronLayout.js');
 const exeDetect = require('../parser/exeDetect.js');
 const launcherDetect = require('../parser/launcherDetect.js');
+const sourceIdentity = require('./sourceIdentity.js');
 const uplayR2Loader = require('../parser/uplayR2Loader.js');
 
 const ALLOWED_SYSTEMS = new Set(['', 'pc', 'windows', 'steam']);
@@ -106,6 +107,8 @@ function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft =
   // still applies before the write action is offered.
   if ((isManualEntry && !allowManual) || NON_GBE_SOURCES.test(normalizedSource)) return { eligible: false, reason: 'unsupported-source' };
   const crackSource = replaceCrack && REPLACEABLE_CRACK_SOURCES.test(normalizedSource) && !NEVER_REPLACED_SOURCES.test(normalizedSource);
+  // A mod, port or runtime that writes its own state file has no Steam emulator to set up.
+  if (sourceIdentity.hasOwnRuntime(normalizedSource)) return { eligible: false, reason: 'own-runtime' };
   if (OWN_EMULATOR_SOURCES.test(normalizedSource) && !crackSource) return { eligible: false, reason: 'existing-source-fix' };
   if (!ALLOWED_SYSTEMS.has(normalizedSystem)) return { eligible: false, reason: 'unsupported-platform' };
   if (isUbisoft || normalizedSystem === 'uplay') return { eligible: false, reason: 'ubisoft' };
