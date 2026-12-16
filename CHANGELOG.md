@@ -59,6 +59,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The Grand Theft Auto VI card is shown as the port it is.** Run through Meritline or a LARP-family
+  runtime, it wore the green health dot of a cracked game. It now gets the grey "i" badge of the
+  other ports ("Recompiled game - Xbox") and sits under the recompiled ports in the platform filter.
+  It keeps its Xbox icon.
 - **No emulator fix for mods, ports and runtimes.** Meritline (GTA VI), RecompLauncher, PC ports,
   MarkerPatch, MadnessPatch and ProtoAchievements keep their own state file, but the right-click menu
   offered the Steam emulator fix for them and Game health probed their folder for a crack. They now

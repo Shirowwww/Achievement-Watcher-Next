@@ -4542,7 +4542,8 @@ function ownershipBadgeFor(game) {
 function recompPortLabel(game) {
   if (!game || !sourceIdentity.isRecompSource(game.source)) return '';
   const label = t('manual-game-check-recomp', 'Recompiled game', 'Jeu recompilé');
-  let consoleName = String(game.console || '').trim();
+  // A source with no console on the record (GTA VI's Xbox build) names its console maker.
+  let consoleName = String(game.console || '').trim() || (sourceIdentity.consoleBrandOf(game.source) === 'xbox' ? 'Xbox' : '');
   // A platform the player picked wins over a console of another maker, as it does for the logo.
   const choice = platformChoiceFor(game);
   if (choice && platformGroups.MANUAL_CONSOLES.has(choice) && sourceIdentity.portConsoleFamily(consoleName) !== choice) {

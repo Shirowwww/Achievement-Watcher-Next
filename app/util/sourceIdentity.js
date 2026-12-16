@@ -16,6 +16,7 @@ const SOURCE_LABEL = Object.freeze({
   X360_RECOMP: 'xbox 360 recomp',
   PC_PORT: 'pc port',
   RECOMP_LAUNCHER: 'recomplauncher',
+  MERITLINE: 'meritline',
   // Exact case: the Xbox PC code compares it as written, the table below lowercases it.
   XBOX_PC: 'Xbox PC',
   ROCKSTAR: 'Rockstar Games',
@@ -84,8 +85,8 @@ const SOURCE_ROWS = {
   markerpatch: { ...STEAM, emulatorData: true, ownRuntime: true },
   madnesspatch: { ...STEAM, emulatorData: true, ownRuntime: true },
   protoachievements: { ...STEAM, emulatorData: true, ownRuntime: true },
-  // GTA VI's Xbox build run by an unofficial PC runtime, with the Meritline mod.
-  meritline: { ...XBOX_CONSOLE, emulatorData: true, ownRuntime: true },
+  // GTA VI's Xbox build run by an unofficial PC runtime, with the Meritline mod: a port like the others.
+  [SOURCE_LABEL.MERITLINE]: { ...XBOX_CONSOLE, emulatorData: true, ownRuntime: true, recomp: true },
   ...Object.fromEntries(
     [
       'achievement watcher : watchdog', 'ali213', 'catherine', 'codex', 'creamapi', 'empress', 'gbe fork', 'ff7 (2013)',

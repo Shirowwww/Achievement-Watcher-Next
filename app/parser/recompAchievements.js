@@ -303,6 +303,8 @@ function withoutNativeDuplicates(records, known) {
   for (const record of Array.isArray(known) ? known : []) {
     const data = (record && record.data) || {};
     // A port read with an emulator's format (a shadPS4 fork) names its own install too.
+    // The GTA VI card carries a RecompLauncher port's folder after the fold: it must not drop that port first.
+    if (String(record && record.source).toLowerCase() === sourceIdentity.SOURCE_LABEL.MERITLINE) continue;
     if (data.type === TYPE || !(sourceIdentity.isRecompSource(record && record.source) || data.installRoot)) continue;
     for (const dir of [data.gameDir, data.installRoot, data.root]) if (typeof dir === 'string' && dir) roots.push(pathKey(dir));
   }
