@@ -376,11 +376,11 @@ function findGameForInterpreterChild(process, filepath, list = gameIndex) {
 }
 
 /*
-  GTA VI under the LARP runtime: larp.exe on a host where Meritline keeps its folder. Its install is
-  known nowhere, and a portable runtime often lives in a muted folder (Downloads).
+  GTA VI under a LARP-family runtime, told by its folder or by Meritline (meritline.runsGta6). Its
+  install is often known nowhere, or in a muted folder (Downloads).
 */
 function findMeritlineRuntime(process, filepath, list = gameIndex, tracked = meritlineTracked) {
-  if (!tracked || !meritline.runsMeritline(process, filepath)) return null;
+  if (!tracked || !meritline.runsGta6(process, filepath)) return null;
   const row = (Array.isArray(list) ? list : []).find((game) => game && normalizeAppid(game.appid) === meritline.APPID);
   return row || { appid: meritline.APPID, name: meritline.TITLE, binary: meritline.RUNTIME_EXE, source: meritline.SOURCE };
 }

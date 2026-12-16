@@ -4,7 +4,10 @@
   GTA VI with the Meritline mod runs as larp.exe, the LARP runtime, from a folder no record names, and
   launchers install the mod in different places (mods\, bin\plugins\dlls\). A larp.exe is that game
   when Meritline's folder, %LOCALAPPDATA%\victory\Achievements, exists on its host: the mod creates it
-  as it loads. The runtimes below live in the temp folder, which the monitor mutes for other games.
+  as it loads. A fork under another name (RecompLauncher's VODKA runs vodka.exe) is, with the mod in
+  its mods folder. Any LARP-family runtime is GTA VI by its folder alone, Meritline or not: its
+  compiled replacement shaders sit beside it in shader-replace. The runtimes below live in the temp
+  folder, which the monitor mutes for other games.
 */
 
 const test = require('node:test');
@@ -84,7 +87,7 @@ test('larp.exe is GTA VI while Meritline keeps its folder, wherever the runtime 
   modFolder(true);
   const binned = file(path.join(temp, 'Ignition', 'bin', 'larp.exe'));
   for (const exe of [binned, file(path.join(temp, 'Portable', 'LARP.EXE')), '']) {
-    assert.equal(meritline.runsMeritline(path.basename(exe) || 'larp.exe', exe), true, exe || 'unreadable path');
+    assert.equal(meritline.runsGta6(path.basename(exe) || 'larp.exe', exe), true, exe || 'unreadable path');
   }
   const game = monitor.findMeritlineRuntime('larp.exe', binned, [], true);
   assert.deepEqual(game, { appid: 'meritline-gta6', name: 'Grand Theft Auto VI', binary: 'larp.exe', source: 'Meritline' });
@@ -101,6 +104,40 @@ test('no other program is taken for it: no Meritline folder, another name, or th
   assert.equal(monitor.findMeritlineRuntime('larp64.exe', other, [], true), null);
   assert.equal(monitor.findMeritlineRuntime('notepad.exe', exe, [], true), null);
   assert.equal(monitor.findMeritlineRuntime('larp.exe', exe, [], false), null, 'the game-fix switch off');
+});
+
+test('a fork of the runtime under another name is GTA VI with Meritline in its mods folder', () => {
+  modFolder(true);
+  const exe = file(path.join(temp, 'RecompLauncher', 'vodka', 'vodka.exe'));
+  assert.equal(monitor.findMeritlineRuntime('vodka.exe', exe, [], true), null, 'no mod beside it');
+  file(path.join(temp, 'RecompLauncher', 'vodka', 'mods', 'Achievements.dll'));
+  assert.equal(monitor.findMeritlineRuntime('vodka.exe', exe, [], true).appid, 'meritline-gta6');
+  const binned = file(path.join(temp, 'Fork', 'bin', 'fork.exe'));
+  file(path.join(temp, 'Fork', 'mods', 'Achievements.dll'));
+  assert.equal(meritline.runsGta6('fork.exe', binned), true, 'the mods folder above a bin folder');
+  assert.equal(meritline.runsGta6('vodka.exe', ''), false, 'no path, no mod to see');
+  modFolder(false);
+  assert.equal(monitor.findMeritlineRuntime('vodka.exe', exe, [], true), null, 'the mod never loaded on this host');
+});
+
+// A LARP-family runtime folder: the program and its compiled replacement shaders.
+function runtimeFolder(dir, program) {
+  file(path.join(dir, 'shader-replace', '0123456789abcdef.compute.dxil'));
+  return file(path.join(dir, program));
+}
+
+test('a LARP-family runtime is GTA VI by its shaders, without Meritline; its launcher is not', () => {
+  modFolder(false);
+  const vodka = runtimeFolder(path.join(temp, 'Hand', 'VODKA'), 'vodka.exe');
+  const launcher = file(path.join(temp, 'Hand', 'VODKA', 'vodka-launcher.exe'));
+  const larp = runtimeFolder(path.join(temp, 'Hand', 'Larp', 'bin'), 'larp.exe');
+  assert.equal(monitor.findMeritlineRuntime('vodka.exe', vodka, [], true).appid, 'meritline-gta6');
+  assert.equal(monitor.findMeritlineRuntime('larp.exe', larp, [], true).appid, 'meritline-gta6');
+  assert.equal(monitor.findMeritlineRuntime('vodka-launcher.exe', launcher, [], true), null);
+  const stray = file(path.join(temp, 'Hand', 'Other', 'game.exe'));
+  file(path.join(temp, 'Hand', 'Other', 'shader-replace', 'notes.txt'));
+  assert.equal(monitor.findMeritlineRuntime('game.exe', stray, [], true), null, 'a shader-replace folder without its shaders');
+  assert.equal(monitor.findMeritlineRuntime('vodka.exe', vodka, [], false), null, 'the game-fix switch off');
 });
 
 test('a larp.exe already running when the Watchdog starts is one GTA VI session', () => {
@@ -152,10 +189,30 @@ test('a larp.exe started with Meritline accrues playtime to GTA VI; larp64.exe d
   assert.ok(tracked[0].seconds >= 1, `${tracked[0].seconds}s played`);
 });
 
+test('vodka.exe started with Meritline in its mods folder accrues playtime to GTA VI', async () => {
+  modFolder(true);
+  const exe = file(path.join(temp, 'Launcher', 'vodka', 'vodka.exe'));
+  file(path.join(temp, 'Launcher', 'vodka', 'mods', 'Achievements.dll'));
+  tracked.length = 0;
+  running.add(300);
+  poller.emit('creation', ['vodka.exe', 300, exe]);
+  await new Promise((resolve) => setTimeout(resolve, 1300));
+  running.delete(300);
+  poller.emit('deletion', ['vodka.exe', 300]);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.deepEqual(tracked.map((entry) => entry.appid), ['meritline-gta6']);
+});
+
 test('under Wine, the prefix the runtime runs in is the one that must hold the folder', LINUX_ONLY, () =>
   withWinePrefix(({ driveC, localAppData, write }) => {
     const exe = write(path.join(driveC, 'Games', 'LARP', 'bin', 'larp.exe'), 'MZ');
-    assert.equal(meritline.runsMeritline('larp.exe', exe), false);
+    assert.equal(meritline.runsGta6('larp.exe', exe), false);
     write(path.join(localAppData, 'victory', 'Achievements', 'achievements.log'), '');
-    assert.equal(meritline.runsMeritline('larp.exe', exe), true);
+    assert.equal(meritline.runsGta6('larp.exe', exe), true);
+    const shaders = write(path.join(driveC, 'Games', 'Ocean', 'shader-replace', '0123456789abcdef.mesh.dxil'), 'DXBC');
+    assert.equal(meritline.runsGta6('ocean.exe', path.join(path.dirname(path.dirname(shaders)), 'ocean.exe')), true, 'a runtime by its folder, inside the prefix');
+    const fork = write(path.join(driveC, 'Games', 'vodka', 'vodka.exe'), 'MZ');
+    assert.equal(meritline.runsGta6('vodka.exe', fork), false);
+    write(path.join(driveC, 'Games', 'vodka', 'mods', 'Achievements.dll'), 'MZ');
+    assert.equal(meritline.runsGta6('vodka.exe', fork), true);
   }));

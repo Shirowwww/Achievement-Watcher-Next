@@ -1,8 +1,10 @@
 'use strict';
 
 /*
-  Grand Theft Auto VI with the Meritline mod (github.com/iamdopamine/Meritline), a DLL an unofficial
-  PC runtime loads from its mods folder. The mod keeps its progress in
+  Grand Theft Auto VI on PC: the Xbox Series build run by a LARP-family runtime (LARP's larp.exe,
+  its forks such as VODKA), with the Meritline mod (github.com/iamdopamine/Meritline) as its
+  achievements, a DLL the runtime loads from its mods folder. The card stands for the game whether
+  or not the mod is installed. The mod keeps its progress in
   %LOCALAPPDATA%\victory\Achievements\progress.txt (src/state.rs): a "# id percent unlocked_unix"
   header, then one "<id> <percent> <unix seconds>" line per achievement it has seen, ids 1 to 54, a
   time of 0 while locked. It writes progress.tmp then renames it over progress.txt. The list is the
@@ -15,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { hostPath, listHosts, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLauncher.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
 
 const SOURCE = 'Meritline';
@@ -28,8 +31,21 @@ const PICTURES = { id: TYPE, icons: { from: 'files', url: SCHEMA.icons } };
 // Meritline's 14 catalogs; Latin American Spanish reads the Spanish one.
 const LANGUAGE_ALIASES = { latam: 'spanish' };
 const MAX_STATE_BYTES = 64 * 1024;
-// The LARP runtime's own program: src/input_lock.rs hooks only a host of this name.
+// The LARP runtime's own program; its forks (VODKA) run under other names.
 const RUNTIME_EXE = 'larp.exe';
+// Where the mod's README installs it: the runtime's mods folder.
+const MOD_FILE = ['mods', 'Achievements.dll'];
+/*
+  A LARP-family runtime needs its compiled replacement shaders beside its program, one
+  "<16 hex>.<stage>.dxil" each (VODKA's apps/larp/build.rs and scripts/build-release.ps1).
+*/
+const SHADER_DIR = 'shader-replace';
+const SHADER_FILE = /^[0-9a-f]{16}\.(?:compute|pixel|vertex|mesh)\.dxil$/i;
+// The other programs a runtime folder ships, which nothing in the folder tells apart from the runtime.
+const NOT_RUNTIME = /launcher|setup|unins/i;
+// VODKA's installer (scripts/vodka-setup.nsi): its uninstall key, else its default folder.
+const VODKA_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/VODKA';
+const VODKA_DIR = 'VODKA';
 const ROW = /^(\d+)\s+(\d+)\s+(\d+)$/;
 
 let _dataRoot = '';
@@ -188,22 +204,128 @@ function readProgress(file) {
   }
 }
 
-/*
-  Whether a process is GTA VI with Meritline: named larp.exe, on a host where Meritline's folder
-  exists. The mod creates it with achievements.log as soon as it loads, wherever it was installed
-  from; the host is the prefix `exePath` sits in when that can be told, else any.
-*/
-function runsMeritline(processName, exePath, hosts) {
-  if (String(processName || '').toLowerCase() !== RUNTIME_EXE) return false;
-  // Resolved only for larp.exe: every process start on the machine goes through the name check above.
-  return (hosts || hostsFor(exePath)).some((host) => fsProbe.isDirectory(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR) || '') || fsProbe.isDirectory(launcherStateDir(host)));
+const modIn = (dir) => fsProbe.isFile(path.join(dir, ...MOD_FILE));
+
+// The folders of a runtime's program: its own, and the one above when it sits in bin (Larp\bin\larp.exe).
+function runtimeDirs(exePath) {
+  const file = String(exePath || '');
+  if (!file || !path.isAbsolute(file)) return [];
+  const dir = path.dirname(file);
+  return path.basename(dir).toLowerCase() === 'bin' ? [dir, path.dirname(dir)] : [dir];
 }
 
-function scan() {
+// Whether Meritline sits in the mods folder of the runtime `exePath` belongs to.
+const holdsMod = (exePath) => runtimeDirs(exePath).some(modIn);
+
+// Whether `dir` holds a LARP-family runtime's replacement shaders.
+function isRuntimeFolder(dir) {
+  const shaders = path.join(String(dir || ''), SHADER_DIR);
+  return fsProbe.isDirectory(shaders) && fsProbe.readDirectory(shaders).some((entry) => entry.isFile() && SHADER_FILE.test(entry.name));
+}
+
+// Whether `exePath` is a LARP-family runtime by its folder: its shaders beside it, and not the launcher or installer beside them.
+const isRuntimeProgram = (exePath) => !NOT_RUNTIME.test(path.basename(String(exePath || ''))) && runtimeDirs(exePath).some(isRuntimeFolder);
+
+const meritlineOn = (host) => fsProbe.isDirectory(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR) || '') || fsProbe.isDirectory(launcherStateDir(host));
+
+/*
+  Whether a process is GTA VI: a LARP-family runtime by its folder, whoever installed it; else, on a
+  host where Meritline's folder exists (the mod creates it as it loads), larp.exe or a program with
+  the mod in its mods folder. The host is the prefix `exePath` sits in when that can be told.
+*/
+function runsGta6(processName, exePath, hosts) {
+  // A stat or two for any other program: every process start on the machine comes through here.
+  if (isRuntimeProgram(exePath)) return true;
+  if (String(processName || '').toLowerCase() !== RUNTIME_EXE && !holdsMod(exePath)) return false;
+  return (hosts || hostsFor(exePath)).some(meritlineOn);
+}
+
+// The runtime's program in `dir`: larp.exe, else the one other program beside its shaders; '' when none.
+function runtimeProgramIn(dir) {
+  if (!isRuntimeFolder(dir)) return '';
+  const programs = fsProbe
+    .readDirectory(dir)
+    .filter((entry) => entry.isFile() && /\.exe$/i.test(entry.name) && !NOT_RUNTIME.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  const chosen = programs.find((name) => name.toLowerCase() === RUNTIME_EXE) || (programs.length === 1 ? programs[0] : '');
+  return chosen ? path.join(dir, chosen) : '';
+}
+
+/*
+  The runtime folders launchers record on a host: AmericasLauncher's runners (their configured or
+  default folders) and VODKA's installer. Only one holding a runtime counts.
+*/
+function recordedRuntimeRoots(host) {
+  const home = hostPath(host, 'LOCALAPPDATA', LAUNCHER_DIR);
+  const config = (home && readJson(path.join(home, 'config.json'))) || {};
+  const roots = Object.values(RUNNERS).map(([field, folder]) => localOn(host, config[field]) || hostPath(host, 'LOCALAPPDATA', folder));
+  const vodka = String((host.regValue && host.regValue('HKCU', VODKA_KEY, 'InstallLocation')) || '').replace(/^"|"$/g, '');
+  roots.push(vodka ? localOn(host, vodka) : '', hostPath(host, 'LOCALAPPDATA', VODKA_DIR));
+  return [...new Set(roots.filter(Boolean))];
+}
+
+// The GTA VI runtime programs launchers recorded on `hosts`, sorted.
+function runtimePrograms(hosts = listHosts()) {
+  const found = new Set();
+  for (const host of hosts) {
+    for (const root of recordedRuntimeRoots(host)) {
+      const program = runtimeProgramIn(root) || runtimeProgramIn(path.join(root, 'bin'));
+      if (program) found.add(program);
+    }
+  }
+  return [...found].sort();
+}
+
+const isTitle = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase() === SCHEMA.title.toLowerCase();
+
+/*
+  Whether a RecompLauncher install is a GTA VI runtime: the launcher's records say the port recreates
+  that game, or, with `modCounts`, Meritline sits in the mods folder of the program it starts.
+*/
+function isRuntimeInstall({ dataDir, game, installRoot } = {}, { modCounts = false } = {}) {
+  if (isTitle(recompLauncher.portedGame(dataDir, game))) return true;
+  if (!modCounts || !installRoot) return false;
+  const program = recompLauncher.gameProgram(installRoot);
+  return program ? holdsMod(program) : modIn(installRoot);
+}
+
+const titled = (record) => ({ ...record, data: { ...record.data, name: SCHEMA.title } });
+
+const record = (data) => ({ appid: APPID, source: 'Meritline', data: { type: TYPE, stateFile: '', dataDir: '', ...data } });
+
+/*
+  A launcher's card for a GTA VI runtime (RecompLauncher's VODKA) is this game. This card takes it
+  over with its install folder, and is made for it when `create` and there is none yet; otherwise it
+  stays, titled as the game rather than the runtime. Any order of `records` gives the same list.
+  { records, folded: the appids taken over }.
+*/
+function foldRuntimeRecords(records, isRuntime, { create = false } = {}) {
+  const list = Array.isArray(records) ? records : [];
+  const runtimes = list.filter((entry) => entry && entry.data && entry.appid !== APPID && isRuntime(entry));
+  if (runtimes.length === 0) return { records: list, folded: [] };
+  const own = list.find((entry) => entry && entry.appid === APPID) || (create ? record({}) : null);
+  if (!own) return { records: list.map((entry) => (runtimes.includes(entry) ? titled(entry) : entry)), folded: [] };
+  const install = runtimes.map((entry) => entry.data.installRoot).filter(Boolean).sort()[0];
+  const data = own.data || {};
+  const merged = install && !data.gameDir ? { ...own, data: { ...data, gameDir: install, trustedInstalled: true } } : own;
+  const kept = list.filter((entry) => !runtimes.includes(entry)).map((entry) => (entry === own ? merged : entry));
+  return { records: kept.includes(merged) ? kept : [...kept, merged], folded: runtimes.map((entry) => entry.appid) };
+}
+
+/*
+  The GTA VI card: from Meritline's progress, or from a runtime a launcher installed, whose program
+  the playtime seed then watches. `hosts` can read the registry (the app's own).
+*/
+function scan(hosts) {
   const file = stateFile();
-  if (!file || readProgress(file) === null) return [];
-  debug.log(`[meritline] progress found in '${file}'`);
-  return [{ appid: APPID, source: 'Meritline', data: { type: TYPE, stateFile: file, dataDir: path.dirname(file) } }];
+  const progress = Boolean(file) && readProgress(file) !== null;
+  const [program] = runtimePrograms(hosts || listHosts());
+  if (!progress && !program) return [];
+  if (progress) debug.log(`[meritline] progress found in '${file}'`);
+  if (program) debug.log(`[meritline] GTA VI runtime found: '${program}'`);
+  const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true } : {};
+  return [record({ ...(progress ? { stateFile: file, dataDir: path.dirname(file) } : {}), ...install })];
 }
 
 const fileOf = (data) => (data && typeof data === 'object' && data.stateFile && fs.existsSync(data.stateFile) ? data.stateFile : stateFile());
@@ -232,8 +354,10 @@ function textFor(lang) {
   return SCHEMA.text[wanted] || SCHEMA.text.english;
 }
 
-// The bundled list in the app's language, its pictures brought into the cache first.
+// The bundled list in the app's language, its pictures brought into the cache first. A runtime
+// without the mod shows the game with no achievements, as nothing records them.
 async function getGameData(data, lang = 'english') {
+  if (!fileOf(data)) return { name: SCHEMA.title, appid: APPID, img: {}, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
   let picturesOwed = 0;
   try {
     picturesOwed = await art.ensurePictures(PICTURES, {}, SCHEMA, dataRoot());
@@ -273,7 +397,13 @@ module.exports = {
   STATE_FILE,
   TITLE: SCHEMA.title,
   RUNTIME_EXE,
-  runsMeritline,
+  runsGta6,
+  holdsMod,
+  isRuntimeProgram,
+  runtimePrograms,
+  isTitle,
+  isRuntimeInstall,
+  foldRuntimeRecords,
   setDataRoot,
   initDebug,
   stateFiles,

@@ -72,6 +72,47 @@ module.exports.lastSession = (appID) => {
   }
 };
 
+/*
+  The counters of `from` added to those of `to`: totals summed, the latest date and its session kept,
+  the earliest first launch. null when `from` has nothing to give.
+*/
+function carriedPlaytime(from, to) {
+  const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
+  if (count(from.total) === 0 && count(from.last) === 0) return null;
+  const firsts = [count(from.first), count(to.first)].filter(Boolean);
+  const newer = count(from.last) > count(to.last) ? from : to;
+  return {
+    total: Math.min(count(from.total) + count(to.total), 0xffffffff),
+    last: Math.max(count(from.last), count(to.last)),
+    first: firsts.length > 0 ? Math.min(...firsts) : 0,
+    session: count(newer.session),
+  };
+}
+module.exports.carriedPlaytime = carriedPlaytime;
+
+const countersOf = (appID) => ({ ...readCounters(appID), first: module.exports.firstLaunch(appID), session: module.exports.lastSession(appID) });
+
+/*
+  Moves the playtime of one appid onto another, for a game that changed card. The source is cleared
+  only once the target holds the sum, so a second call finds nothing left to add. Whether it moved.
+*/
+module.exports.carryOver = async (fromAppID, toAppID) => {
+  if (String(fromAppID) === String(toAppID)) return false;
+  const carried = carriedPlaytime(countersOf(fromAppID), countersOf(toAppID));
+  if (!carried) return false;
+  if (!useRegistry()) {
+    const file = playtimeFile.playtimeFile(userDataDir());
+    playtimeFile.write(file, toAppID, carried);
+    playtimeFile.write(file, fromAppID, { total: 0, last: 0, first: 0, session: 0 });
+    return true;
+  }
+  await writeCounters(toAppID, carried.total, carried.last, carried.session);
+  if (carried.first) await writeRegistryDword('HKCU', `${PLAYTIME_KEY}${toAppID}`, 'first', carried.first);
+  await writeCounters(fromAppID, 0, 0, 0);
+  await writeRegistryDword('HKCU', `${PLAYTIME_KEY}${fromAppID}`, 'first', 0);
+  return true;
+};
+
 module.exports.reset = async (appID) => {
   await writeCounters(appID, 0, 0, 0);
 };

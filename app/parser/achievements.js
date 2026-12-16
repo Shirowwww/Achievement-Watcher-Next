@@ -65,6 +65,7 @@ const { pickTrackedExe } = require('../util/launchBootstrappers.js');
 const { consoleEmulatorFor, consoleEmulatorFamily } = require('../util/manualGameDetect.js');
 const steamCategoryBorrow = require('../util/steamCategoryBorrow.js');
 const { hostPaths, pathKey, withHostsMemo } = require('../util/winHosts.js');
+const { appHosts } = require('../util/appHosts.js');
 
 // A whole scan shares one crack-loader answer per folder and one Wine/Proton host list (#244).
 const inScan = (fn) => crackLoaderDetect.withScanMemo(() => withHostsMemo(fn));
@@ -2005,6 +2006,28 @@ async function getFolderIndex() {
   return _folderIndexPromise;
 }
 
+/*
+  RecompLauncher's card for a GTA VI port (VODKA, sixmoon...) is GTA VI, not a game named after the
+  port for the store matchers to mistake. The GTA VI card takes it over, with its install, playtime
+  and index row, made for it when `create`; otherwise it stays, titled as the game. A port with a
+  list of its own stays.
+*/
+async function foldGta6Runtimes(data, { create = false } = {}) {
+  const modCounts = data.some((g) => g.appid === meritline.APPID && g.data && g.data.stateFile);
+  const isRuntime = (g) => g.data.type === recompAchievements.TYPE && !recompAchievements.listsAchievements(g.data) && meritline.isRuntimeInstall(g.data, { modCounts });
+  const { records, folded } = meritline.foldRuntimeRecords(data, isRuntime, { create });
+  for (const appid of folded) {
+    debug.log(`[meritline] ${appid} is a GTA VI runtime: shown as ${meritline.APPID}`);
+    try {
+      if (await require('./playtime.js').carryOver(appid, meritline.APPID)) debug.log(`[meritline] playtime of ${appid} carried over to ${meritline.APPID}`);
+      gameIndex.remove(appid);
+    } catch (err) {
+      debug.log(`[meritline] playtime of ${appid} not carried over: ${err.message || err}`);
+    }
+  }
+  return records;
+}
+
 // The entries of `found` whose source and appid are not in `data` yet, each once: the same game can
 // sit in two Wine prefixes.
 function entriesNotIn(data, found) {
@@ -3172,10 +3195,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     }
   }
 
-  // Meritline keeps its progress in %LOCALAPPDATA%, whatever folder the runtime sits in.
+  // GTA VI: Meritline's progress in %LOCALAPPDATA%, whatever folder the runtime sits in, or a runtime a launcher installed.
   if (!scope && source.markerpatch && !data.some((g) => g.appid === meritline.APPID)) {
     try {
-      const found = meritline.scan();
+      const found = meritline.scan(appHosts());
       if (found.length > 0) {
         data = data.concat(found);
         debug.log('-> Meritline data added');
@@ -3198,9 +3221,12 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     }
   }
 
+  if (!scope) data = await foldGta6Runtimes(data, { create: Boolean(source.markerpatch) });
+
   // A recompiled game's folder is claimed, or the unconfigured scan lists it a second time as an
   // executable with no achievements.
   for (const g of data) {
+    if (g.data && g.data.type === meritline.TYPE && g.data.gameDir) _claimedDirs.add(path.resolve(g.data.gameDir).toLowerCase());
     if (g.data && g.data.type === recompAchievements.TYPE && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
     if (g.data && g.data.type === 'x360recomp' && g.data.gameDir) _claimedDirs.add(path.resolve(g.data.gameDir).toLowerCase());
     if (g.data && g.data.type === 'shadps4' && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
@@ -6045,6 +6071,7 @@ module.exports._internal = {
   addSteamStatsForEmptyOnlineFix,
   addSteamStatsForLuaGames,
   mergeCrossSourceDuplicates,
+  foldGta6Runtimes,
   copyDiscoveryList,
   isOfficialLauncherInstall: (dir) => launcherDetect.isOfficialLauncherInstall(dir),
   dropSteamOwnedRecords,

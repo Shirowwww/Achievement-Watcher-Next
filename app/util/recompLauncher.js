@@ -9,7 +9,9 @@
   node, so the Watchdog can load it through sharedAppModule.
 
   Layout, from the launcher's docs/FAQ.md and src-tauri/src/library.rs:
-  - its data folder holds library.json: { installed: { <id>: { path, name, exe, files, ... } }, settings: { library_dir, library_dirs } }
+  - its data folder holds library.json: { installed: { <id>: { path, name, game, exe, files, ... } }, settings: { library_dir, library_dirs } },
+    `game` set only for a folder the player added, and cache/pc-catalog.json, the store's list: { apps: [{ id, game }],
+    titles: [{ name, pc: [<id>] }], apps_min: [{ apps }] } (catalog.rs list_file), which names the game every listed port recreates
   - exe is relative to the install and may be null; many releases ship no recomplauncher.json at all
   - games default to C:\Recomp Library (~/Games/Recomp Library on Linux), one folder per game
   - the manifest's start.program lists programs inside the release, tried in order
@@ -29,6 +31,9 @@ const DATA_DIR = 'recompdata';
 const MAX_JSON_BYTES = 8 * 1024 * 1024;
 // library.json lists every file of every install: six ports already weigh 1.5 MB.
 const MAX_LIBRARY_BYTES = 64 * 1024 * 1024;
+const CATALOG_FILE = path.join('cache', 'pc-catalog.json');
+// The store's list of nearly 3000 ports weighed 15 MB in December 2026.
+const MAX_CATALOG_BYTES = 96 * 1024 * 1024;
 const MAX_INSTALLS = 2000;
 
 function readJson(file, maxBytes = MAX_JSON_BYTES) {
@@ -97,31 +102,48 @@ function slimLibrary(parsed) {
   const libraryDirs = [settings.library_dir, ...(Array.isArray(settings.library_dirs) ? settings.library_dirs : [])].map(asText).filter(Boolean);
   const installed = {};
   for (const [id, game] of Object.entries(isObject(parsed.installed) ? parsed.installed : {}).slice(0, MAX_INSTALLS)) {
-    if (isObject(game) && asText(game.path)) installed[id] = { id, path: asText(game.path), name: asText(game.name), exe: asText(game.exe) };
+    if (isObject(game) && asText(game.path)) installed[id] = { id, path: asText(game.path), name: asText(game.name), game: asText(game.game), exe: asText(game.exe) };
   }
   return { libraryDirs, installed };
 }
 
-// Parsed again only when the file changes: the playtime seed asks once per game of every scan.
-const parsedLibraries = new Map();
+// id -> the game a port recreates, from the store's list: its own `game`, else the title listing it.
+function slimCatalog(parsed) {
+  const games = new Map();
+  const list = (value) => (Array.isArray(value) ? value : []);
+  // apps_min holds more listings, in groups: [{ min, apps: [...] }].
+  const apps = [...list(parsed.apps), ...list(parsed.apps_min).flatMap((group) => (isObject(group) ? list(group.apps) : []))];
+  for (const app of apps) {
+    if (isObject(app) && asText(app.id) && asText(app.game)) games.set(asText(app.id), asText(app.game));
+  }
+  for (const title of Array.isArray(parsed.titles) ? parsed.titles : []) {
+    if (!isObject(title) || !asText(title.name) || !Array.isArray(title.pc)) continue;
+    for (const id of title.pc.map(asText)) if (id && !games.has(id)) games.set(id, asText(title.name));
+  }
+  return games;
+}
 
-function libraryIn(folder) {
-  const file = path.join(folder, LIBRARY_FILE);
+// Parsed again only when the file changes: the playtime seed asks once per game of every scan.
+const parsedFiles = new Map();
+
+function readSlim(file, maxBytes, slim) {
   let stamp;
   try {
     const stat = fs.statSync(file);
     stamp = `${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}`;
   } catch {
-    parsedLibraries.delete(file);
+    parsedFiles.delete(file);
     return null;
   }
-  const cached = parsedLibraries.get(file);
-  if (cached && cached.stamp === stamp) return cached.library;
-  const parsed = readJson(file, MAX_LIBRARY_BYTES);
-  const library = parsed ? slimLibrary(parsed) : null;
-  parsedLibraries.set(file, { stamp, library });
-  return library;
+  const cached = parsedFiles.get(file);
+  if (cached && cached.stamp === stamp) return cached.value;
+  const parsed = readJson(file, maxBytes);
+  const value = parsed ? slim(parsed) : null;
+  parsedFiles.set(file, { stamp, value });
+  return value;
 }
+
+const libraryIn = (folder) => readSlim(path.join(folder, LIBRARY_FILE), MAX_LIBRARY_BYTES, slimLibrary);
 
 const folderKey = (dir, platform = process.platform) => (platform === 'win32' ? path.resolve(dir).toLowerCase() : path.resolve(dir));
 
@@ -157,6 +179,20 @@ function installFolders(where = {}) {
 function installedIn(folder) {
   const library = libraryIn(folder);
   return library ? library.installed : {};
+}
+
+/*
+  The game a port of one data folder recreates ("Grand Theft Auto VI" for the VODKA runtime): its
+  library.json record's own, else the store's list the launcher keeps; '' when neither names one.
+*/
+function portedGame(folder, id) {
+  const key = asText(id);
+  if (!folder || !key) return '';
+  const installed = installedIn(folder);
+  const own = Object.hasOwn(installed, key) ? installed[key].game : '';
+  if (own) return own;
+  const catalog = readSlim(path.join(folder, CATALOG_FILE), MAX_CATALOG_BYTES, slimCatalog);
+  return (catalog && catalog.get(key)) || '';
 }
 
 // The library.json record of the install in `root`, null when the launcher records none there.
@@ -304,6 +340,7 @@ module.exports = {
   waitedDataFolders,
   defaultLibrary,
   installedIn,
+  portedGame,
   recordAt,
   manifestOf,
   manifestConsole,

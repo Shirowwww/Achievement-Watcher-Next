@@ -336,6 +336,9 @@ function entriesOf(info) {
   return { list, entries: effectiveEntries(list, store ? store.native[info.game] : null) };
 }
 
+// Whether a record has achievements of the launcher's own, a list or names its runtime sent.
+const listsAchievements = (data) => entriesOf(isObject(data) ? data : {}).entries.length > 0;
+
 // The list's console code ('ps3'), else the code of the console name the record carries.
 function consoleCodeOf(list, info) {
   const own = text(list && list.console).toLowerCase();
@@ -393,6 +396,7 @@ module.exports = {
   scan,
   gamesIn,
   readUnlocks,
+  listsAchievements,
   getAchievements,
   getGameData,
   withoutNativeDuplicates,
