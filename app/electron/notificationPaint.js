@@ -130,9 +130,15 @@ function probeSource(limitMs = SETTLE_LIMIT_MS, visibleLimitMs = limitMs) {
   return `(${settleProbe.toString()})(${limit}, ${visible}, ${PAINTED_CHECKS})`;
 }
 
+// A string literal safe inside injected script: JSON plus the characters JSON leaves raw.
+const SCRIPT_UNSAFE = { '<': '\\u003C', '>': '\\u003E', '/': '\\u002F', '\u2028': '\\u2028', '\u2029': '\\u2029' };
+function scriptString(value) {
+  return JSON.stringify(String(value)).replace(/[<>/\u2028\u2029]/g, (char) => SCRIPT_UNSAFE[char]);
+}
+
 // The probe tagged with the attempt it belongs to, so a reloaded page cannot answer for the one before.
 function tokenProbeSource(token, limitMs, visibleLimitMs) {
-  return `${probeSource(limitMs, visibleLimitMs)}.then((state) => ({ token: ${JSON.stringify(String(token))}, state }))`;
+  return `${probeSource(limitMs, visibleLimitMs)}.then((state) => ({ token: ${scriptString(token)}, state }))`;
 }
 
 const PAINTED_STATES = new Set(['settled', 'moving']);
