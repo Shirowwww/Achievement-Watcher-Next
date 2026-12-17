@@ -242,6 +242,29 @@ export function toSteamQueries(game: BridgeGame | null | undefined, appid: numbe
   };
 }
 
+// The schema's key is "schema_v2" since the 2026-12 client and "schema" before; same shape, both fed.
+const SCHEMA_KINDS = ['schema_v2', 'schema'];
+const PERCENTAGES = 'globalpercentages';
+const USER = 'user_achievements';
+
+/** Steam's React Query keys for one game: ["achievements", appid, kind, steamid?], each with its result. */
+export function steamQueryEntries(appid: number, queries: SteamQueries): [unknown[], unknown][] {
+  return [
+    ...SCHEMA_KINDS.map((kind): [unknown[], unknown] => [['achievements', appid, kind], queries.schema]),
+    [['achievements', appid, PERCENTAGES], queries.percentages],
+    [['achievements', appid, USER, queries.user.steamid], queries.user],
+  ];
+}
+
+/** Which of our results a query key asks for, or undefined when it is not one Steam reads from us. */
+export function queryResultFor(key: unknown[], queries: SteamQueries): unknown {
+  const [, , kind, steamid] = key;
+  if (SCHEMA_KINDS.includes(kind as string)) return queries.schema;
+  if (kind === PERCENTAGES) return queries.percentages;
+  if (kind === USER && steamid === queries.user.steamid) return queries.user;
+  return undefined;
+}
+
 /** One entry of Steam's achievement progress cache (the play bar), as Steam writes it for an owned game. */
 export function toProgressEntry(achievements: SteamAppAchievements, appid: number, nowSeconds: number): ProgressEntry {
   const { nAchieved: unlocked, nTotal: total } = achievements;

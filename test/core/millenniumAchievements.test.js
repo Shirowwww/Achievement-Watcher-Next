@@ -8,7 +8,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { toSteamAchievements, toSteamQueries, toProgressEntry, readFeedMessage, toUnsigned, isShortcutAppId } = require('../../millennium/frontend/achievements.ts');
+const { toSteamAchievements, toSteamQueries, toProgressEntry, readFeedMessage, toUnsigned, isShortcutAppId, steamQueryEntries, queryResultFor } = require('../../millennium/frontend/achievements.ts');
 const { keepsSeparateLists } = require('../../millennium/frontend/cartridges.ts');
 
 const BADGE = 'data:image/svg+xml,badge';
@@ -112,6 +112,21 @@ test('a finished game marks its set completed at the last unlock, and no achieve
   const queries = toSteamQueries(game([achievement('A', { unlocked: true, unlockedAt: 10 }), achievement('B', { unlocked: true, unlockedAt: 20 })]), 3858889198, '1', BADGE);
   assert.deepEqual(queries.user.groups[0], { groupid: 0, is_achievable: true, completed_achievements: 2, is_completed: true, time_completed: 20 });
   assert.equal(toSteamQueries(game([]), 3858889198, '1', BADGE), null);
+});
+
+test('the schema is fed under schema_v2 (Steam 2026-12) and schema (before), and each key reads back its result', () => {
+  const queries = toSteamQueries(game([achievement('A', { unlocked: true, unlockedAt: 1 })]), 3858889198, '765', BADGE);
+  const entries = steamQueryEntries(3858889198, queries);
+
+  assert.deepEqual(entries.map(([key]) => key), [
+    ['achievements', 3858889198, 'schema_v2'],
+    ['achievements', 3858889198, 'schema'],
+    ['achievements', 3858889198, 'globalpercentages'],
+    ['achievements', 3858889198, 'user_achievements', '765'],
+  ]);
+  for (const [key, data] of entries) assert.equal(queryResultFor(key, queries), data);
+  assert.equal(queryResultFor(['achievements', 3858889198, 'user_achievements', 'someone else'], queries), undefined);
+  assert.equal(queryResultFor(['achievements', 3858889198, 'local_user_achievements', '765'], queries), undefined);
 });
 
 test('the play bar entry carries the counts Steam computes for an owned game', () => {

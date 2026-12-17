@@ -6,64 +6,11 @@
   original on any error, and only answers for the shortcuts this plugin serves.
 */
 
-import { isShortcutAppId, toProgressEntry, toUnsigned, type SteamAchievementItem, type SteamAppAchievements, type SteamQueries } from './achievements';
+import { isShortcutAppId, queryResultFor, steamQueryEntries, toProgressEntry, toUnsigned, type SteamAchievementItem, type SteamAppAchievements, type SteamQueries } from './achievements';
+import { findExport, isClassWith, isStoreWith, storeParts } from './steamLookup';
 
 type Log = (line: string) => void;
 type Lookup = (appid: number) => SteamAppAchievements | undefined;
-
-interface WebpackRequire {
-  (id: string): unknown;
-  m: Record<string, unknown>;
-}
-
-let cachedRequire: WebpackRequire | undefined;
-
-// Steam hands its webpack require to any chunk that asks: the documented runtime contract.
-function steamRequire(): WebpackRequire | undefined {
-  if (cachedRequire) return cachedRequire;
-  const chunks = Reflect.get(globalThis, 'webpackChunksteamui') as unknown[] | undefined;
-  if (!Array.isArray(chunks)) return undefined;
-  const key = `__awnext_probe_${Date.now()}`;
-  chunks.push([[key], { [key]: (_m: unknown, _e: unknown, r: WebpackRequire) => (cachedRequire = r) }, (r: WebpackRequire & { s?: string }) => r((r.s = key))]);
-  return cachedRequire;
-}
-
-function prototypeHas(proto: object | null | undefined, methods: string[]): boolean {
-  if (!proto) return false;
-  try {
-    const names = Object.getOwnPropertyNames(proto);
-    return methods.every((name) => names.includes(name));
-  } catch {
-    return false;
-  }
-}
-
-// By signature (prototype method names survive minification), never by module id, which moves between Steam builds.
-function findExport(test: (value: unknown) => boolean): unknown {
-  const req = steamRequire();
-  if (!req) return undefined;
-  for (const id of Object.keys(req.m)) {
-    let module: unknown;
-    try {
-      module = req(id);
-    } catch {
-      continue;
-    }
-    if (!module || (typeof module !== 'object' && typeof module !== 'function')) continue;
-    for (const key of Object.keys(module as object)) {
-      try {
-        const value = (module as Record<string, unknown>)[key];
-        if (test(value)) return value;
-      } catch {
-        /* a getter that throws outside its context */
-      }
-    }
-  }
-  return undefined;
-}
-
-const isClassWith = (methods: string[]) => (value: unknown) => typeof value === 'function' && prototypeHas((value as { prototype?: object }).prototype, methods);
-const isStoreWith = (methods: string[]) => (value: unknown) => !!value && typeof value === 'object' && prototypeHas(Object.getPrototypeOf(value), methods);
 
 // Wraps `name` so a throw or a rejection inside the hook gives Steam's own answer instead.
 function failOpen(target: Record<string, any>, name: string, original: (...args: any[]) => any, log: Log): void {
@@ -156,8 +103,11 @@ function keyed(list: SteamAchievementItem[]): Record<string, SteamAchievementIte
   return Object.fromEntries(list.map((item) => [item.strID, item]));
 }
 
-function fullStore(): Record<string, any> | undefined {
-  return findExport(isStoreWith(['GetMyAchievements', 'GetGlobalAchievements', 'LoadMyAchievements'])) as Record<string, any> | undefined;
+const FULL_STORE_METHODS = ['GetMyAchievements', 'GetGlobalAchievements', 'LoadMyAchievements'];
+
+// The instance where a module exports it, else its class (Steam 2026-12 keeps the instance private).
+function fullStore(): ReturnType<typeof storeParts> {
+  return storeParts(findExport(isStoreWith(FULL_STORE_METHODS)) ?? findExport(isClassWith(FULL_STORE_METHODS)));
 }
 
 let resolvedFullStore: Record<string, any> | undefined;
@@ -177,6 +127,7 @@ function wrapFullStoreMethod(proto: Record<string, any>, name: string, lookup: L
   const original = proto[name];
   if (typeof original !== 'function') return;
   proto[name] = function (this: any, appId: number, ...rest: any[]) {
+    if (!resolvedFullStore && this?.m_mapMyAchievements) resolvedFullStore = this;
     const id = toUnsigned(appId);
     const ours = id !== undefined && isShortcutAppId(id) ? lookup(id) : undefined;
     return ours && id !== undefined ? answer.call(this, id, ours, [appId, ...rest]) : original.call(this, appId, ...rest);
@@ -186,9 +137,10 @@ function wrapFullStoreMethod(proto: Record<string, any>, name: string, lookup: L
 
 /** The full achievements store behind "View all" and Big Picture. */
 export function hookFullStore(lookup: Lookup, log: Log): boolean {
-  resolvedFullStore = fullStore();
-  const proto = resolvedFullStore && Object.getPrototypeOf(resolvedFullStore);
-  if (!proto) return false;
+  const parts = fullStore();
+  if (!parts) return false;
+  const { proto } = parts;
+  resolvedFullStore = parts.instance;
   const loadMy = proto.LoadMyAchievements;
   const getMy = proto.GetMyAchievements;
   const getGlobal = proto.GetGlobalAchievements;
@@ -232,10 +184,6 @@ const NEVER_STALE_MS = 10 * 365 * 24 * 60 * 60 * 1000;
 // React Query keeps a structurally shared copy, never the object handed to it, so ours is told
 // apart by this field; comparing identity put the result back forever.
 const MARK = 'awNext';
-// The third part of Steam's achievement query keys, written once for the feed and the listener.
-const SCHEMA = 'schema';
-const PERCENTAGES = 'globalpercentages';
-const USER = 'user_achievements';
 const queryData = new Map<number, SteamQueries>();
 let queryClient: QueryClientLike | undefined;
 
@@ -250,17 +198,12 @@ export function currentSteamId(): string {
   return String((Reflect.get(globalThis, 'App') as { m_CurrentUser?: { strSteamID?: unknown } } | undefined)?.m_CurrentUser?.strSteamID ?? '');
 }
 
-// ["achievements", appid, "schema" | "globalpercentages" | "user_achievements", steamid]
 function oursFor(query: QueryLike): unknown {
-  const [area, rawAppid, kind, steamid] = query.queryKey;
+  const [area, rawAppid] = query.queryKey;
   if (area !== 'achievements') return undefined;
   const appid = toUnsigned(rawAppid);
   const data = appid === undefined ? undefined : queryData.get(appid);
-  if (!data) return undefined;
-  if (kind === SCHEMA) return data.schema;
-  if (kind === PERCENTAGES) return data.percentages;
-  if (kind === USER && steamid === data.user.steamid) return data.user;
-  return undefined;
+  return data && queryResultFor(query.queryKey, data);
 }
 
 function putBack(query: QueryLike | undefined): void {
@@ -288,9 +231,7 @@ function feedQueries(appid: number, queries: SteamQueries): void {
   const client = queryClient;
   if (!client) return;
   const updatedAt = Date.now() + NEVER_STALE_MS;
-  client.setQueryData(['achievements', appid, SCHEMA], ours.schema, { updatedAt });
-  client.setQueryData(['achievements', appid, PERCENTAGES], ours.percentages, { updatedAt });
-  client.setQueryData(['achievements', appid, USER, ours.user.steamid], ours.user, { updatedAt });
+  for (const [key, data] of steamQueryEntries(appid, ours)) client.setQueryData(key, data, { updatedAt });
 }
 
 /** A shortcut AW Next no longer knows: Steam fetches its own (empty) results again. */

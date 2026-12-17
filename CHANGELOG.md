@@ -59,6 +59,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Achievements are back on Steam's library pages after the December 2026 Steam update.** That
+  Steam client loads its interface in a new way and renamed the query that holds a game's
+  achievement list, so the Millennium plugin found nothing to fill. Plugin 0.1.5 finds Steam's parts
+  through Millennium itself and works with both the new and the older Steam clients; the app updates
+  an installed plugin on its own.
 - **The Grand Theft Auto VI card is shown as the port it is.** Run through Meritline or a LARP-family
   runtime, it wore the green health dot of a cracked game. It now gets the grey "i" badge of the
   other ports ("Recompiled game - Xbox") and sits under the recompiled ports in the platform filter.

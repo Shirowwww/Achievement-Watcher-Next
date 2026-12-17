@@ -1,9 +1,10 @@
-import { callable, definePlugin } from '@steambrew/client';
+import { callable, definePlugin, findModuleExport } from '@steambrew/client';
 import { toSteamAchievements, toSteamQueries, toUnsigned, type BridgeGame, type SteamAppAchievements } from './achievements';
 import { keepsSeparateLists, pushToCartridges, waitForCartridges } from './cartridges';
 import { createFeed, type Feed } from './feed';
 import { loadShortcuts, questionFor, shortcutIds, waitForLibrary } from './shortcuts';
 import { currentSteamId, hookAppDetails, hookFullStore, hookQueries, patchSections, publish, withdraw } from './steamStores';
+import { setModuleRegistry } from './steamLookup';
 
 /*
   Achievement Watcher Next's achievements on Steam's own page for each non-Steam shortcut it knows.
@@ -54,6 +55,7 @@ async function readEnvironment(): Promise<Environment> {
 }
 
 function standaloneSink(): Sink {
+  setModuleRegistry(findModuleExport);
   const lookup = (appid: number) => served.get(appid);
   const ready = [patchSections((appid) => served.has(appid), log), hookAppDetails(lookup, log), hookFullStore(lookup, log), hookQueries(log)];
   log(`drawing in Steam's own sections (sections ${ready[0]}, page ${ready[1]}, full list ${ready[2]}, queries ${ready[3]})`);
