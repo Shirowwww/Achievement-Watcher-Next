@@ -137,6 +137,7 @@ achievementPins.setUserDataPath(getUserDataPath());
 const manualGames = require(path.join(appPath, 'parser/manualGames.js'));
 manualGames.setUserDataPath(getUserDataPath());
 const exeDetect = require(path.join(appPath, 'parser/exeDetect.js'));
+const installState = require(path.join(appPath, 'parser/installState.js'));
 const exeHints = require(path.join(appPath, 'parser/exeHints.js'));
 const exeDiskSearch = require(path.join(appPath, 'parser/exeDiskSearch.js'));
 const gameIndex = require(path.join(appPath, 'parser/gameIndex.js'));
@@ -6570,15 +6571,13 @@ var app = {
             window.awFindExecutablesAfterScan = false;
             findAllGameExecutables().catch((err) => debug.log(err));
           }
-          // exeList signal for "installed only": a live configured launch exe counts as installed
-          // even if discovery found no folder. reconcile just dropped dead paths, so any exe here exists on disk.
+          // exeList signal for "installed only": a configured launch exe on disk counts as installed even
+          // if discovery found no folder. Known non-game executables (R.exe from SPSS) never do.
           try {
-            const entries = await exeList.list();
-            // Known non-game executables (R.exe from SPSS, browser/office tools) must never count as
-            // install proof: a stale configured exe pointing at one used to mark uninstalled games as installed.
-            const withExe = new Set(
-              entries.filter((e) => e.exe && !exeDetect.isKnownNonGameExe(path.basename(e.exe))).map((e) => String(e.appid))
-            );
+            const withExe = installState.appidsWithLaunchExe(await exeList.list(), {
+              exists: fs.existsSync,
+              isNonGameExe: (exe) => exeDetect.isKnownNonGameExe(path.basename(exe)),
+            });
             const upgraded = gameList.filter((game) => !game.installed && withExe.has(String(game.appid)));
             for (const game of upgraded) game.installed = true;
             for (const box of document.querySelectorAll('#game-list .game-box[data-installed="0"]')) {

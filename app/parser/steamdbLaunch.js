@@ -3,6 +3,7 @@
 // Parse and rank SteamDB launch options for Windows executable detection.
 
 const htmlParser = require('node-html-parser');
+const { isLaunchBootstrapper } = require('../util/launchBootstrappers.js');
 
 function normalizeText(value) {
   return String(value || '')
@@ -82,6 +83,17 @@ function bestProcessName(options = []) {
   return path.win32.basename(String(best.executable).replace(/\//g, '\\'));
 }
 
+/*
+  The process the playtime monitor should watch, from launch metadata (fresh or cached): the first
+  declared name that is not a bootstrapper. Steam declares start_protected_game.exe for an Easy
+  Anti-Cheat game, which exits once the game runs (#193); '' when every name is one.
+*/
+function trackedProcessName(meta) {
+  if (!meta) return '';
+  const names = [meta.best_process_name, ...String(meta.process_name || '').split(';')].map((name) => String(name || '').trim());
+  return names.find((name) => name && !isLaunchBootstrapper(name)) || '';
+}
+
 function toLaunchMetadata(appid, options = []) {
   const best = pickBestLaunchOption(options);
   if (!best?.executable) return null;
@@ -148,6 +160,7 @@ module.exports = {
   getCandidateLaunchOptions,
   collectProcessNames,
   bestProcessName,
+  trackedProcessName,
   toLaunchMetadata,
   parseLaunchOptionsFromHtml,
   launchMetadataFromHtml,

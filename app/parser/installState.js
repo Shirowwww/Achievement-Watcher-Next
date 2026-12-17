@@ -24,4 +24,13 @@ function isInstalled({ dataType, hasResolvedExe, hasExeListExe, trustedInstalled
   return !!hasResolvedExe || !!hasExeListExe;
 }
 
-module.exports = { isInstalled };
+/*
+  The games cfg/exeList.db proves installed: an exe set for them that is on disk now. A picked exe
+  stays in the list while its drive is away, so presence is checked here, never assumed.
+*/
+function appidsWithLaunchExe(entries, { exists, isNonGameExe = () => false }) {
+  const live = (Array.isArray(entries) ? entries : []).filter((e) => e && e.exe && !isNonGameExe(e.exe) && exists(e.exe));
+  return new Set(live.map((e) => String(e.appid)));
+}
+
+module.exports = { isInstalled, appidsWithLaunchExe };

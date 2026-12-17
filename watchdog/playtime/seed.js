@@ -2,6 +2,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { sharedAppModulePath } = require('../util/sharedAppModule.js');
+const { isAntiCheatBootstrapper } = require(sharedAppModulePath('util/launchBootstrappers.js'));
 
 // Seed already-running games so their playtime is recorded on exit.
 
@@ -91,6 +93,12 @@ const SHARED_BINARIES = new Set([
   'setup.exe', 'install.exe', 'launch.exe',
 ]);
 
+// Every Easy Anti-Cheat game starts through the same start_protected_game.exe, so those are shared too.
+function isSharedBinary(file) {
+  const name = file.slice(file.lastIndexOf('/') + 1);
+  return SHARED_BINARIES.has(name) || isAntiCheatBootstrapper(name);
+}
+
 // Loose local echo of exeDetect.js's nameSimilarity(), kept separate rather than pulling the
 // app-side exe-detection module into this long-running daemon for one heuristic.
 function normalizeForSimilarity(value) {
@@ -145,7 +153,7 @@ function relatedNames(name, folder) {
 function claimsProcess(game, filepath, { exePathFor = null, exists = fs.existsSync, shared = false } = {}) {
   const file = normalizePath(filepath);
   if (!game || !file.includes('/')) return true;
-  if (!shared && !SHARED_BINARIES.has(file.slice(file.lastIndexOf('/') + 1))) return true;
+  if (!shared && !isSharedBinary(file)) return true;
   const known = [game.exePath, typeof exePathFor === 'function' ? exePathFor(game.appid) : ''].filter((exe) => exe && exists(exe));
   return known.length === 0 || known.some((exe) => sameInstall(exe, file));
 }
@@ -158,7 +166,7 @@ function claimsProcess(game, filepath, { exePathFor = null, exists = fs.existsSy
 function hasLocalEvidence(game, filepath, { exePathFor = null, installDirFor = null, shared = false } = {}) {
   const file = normalizePath(filepath);
   if (!game || !file.includes('/')) return true;
-  if (!shared && !SHARED_BINARIES.has(file.slice(file.lastIndexOf('/') + 1))) return true;
+  if (!shared && !isSharedBinary(file)) return true;
   // A recorded exe, even one that is gone, keeps the name match: a hand-added game may have moved.
   if (game.exePath || (typeof exePathFor === 'function' && exePathFor(game.appid))) return true;
   const installDir = typeof installDirFor === 'function' ? normalizePath(installDirFor(game)) : '';

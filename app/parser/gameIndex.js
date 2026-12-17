@@ -10,6 +10,7 @@
 
 const path = require('path');
 const { pickBestClaim, isPlaceholderClaim } = require('../util/claimCollision.js');
+const { isLaunchBootstrapper } = require('../util/launchBootstrappers.js');
 const { knownUserDataDir } = require('../util/userDataPath.js');
 const { gameIndexFile } = require('../util/dataLayout.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
@@ -267,6 +268,12 @@ module.exports.remove = (appid) => {
   }
 };
 
+function isStrayBootstrapper(entry, exeByAppid) {
+  if (!entry || entry.exePath || entry.source === 'Manual' || !isLaunchBootstrapper(entry.binary)) return false;
+  const configured = exeByAppid.get(String(entry.appid)) || '';
+  return path.basename(configured).toLowerCase() !== String(entry.binary).toLowerCase();
+}
+
 /*
   Several appids claiming one binary filename. Evidence settles it before names do: a row whose game
   is not in the library any more is a stale guess and loses to one that is; rows found in different
@@ -295,10 +302,13 @@ module.exports.reconcile = (games) => {
     const refused = (binary) => exeDetect.EXE_EXCLUDE.some((rule) => rule.test(binary)) || exeDetect.isKnownNonGameExe(binary);
     // A row that is the console emulator itself ("Ryujinx" on Ryujinx.exe); a game bundling one keeps its own name.
     const isEmulatorRow = (e) => !!consoleEmulatorFor(e.binary) && !!consoleEmulatorFor(e.name);
+    // A bootstrapper only launch metadata named (no path, not the exe set for the game) times another
+    // game whenever any Easy Anti-Cheat game starts, and seconds of this one (#193): seeds before the rule.
+    const strays = new Set(list.filter((e) => isStrayBootstrapper(e, exeByAppid)));
     const groups = new Map();
     for (const e of list) {
       const key = String(e.binary || '').toLowerCase();
-      if (!key) continue;
+      if (!key || strays.has(e)) continue;
       if (!picked(e) && (refused(path.basename(String(e.binary))) || isEmulatorRow(e))) {
         losers.add(e);
         continue;
@@ -348,6 +358,7 @@ module.exports.reconcile = (games) => {
     }
     // The user's own choice never goes through here, even when its game is missing from this scan.
     for (const e of losers) if (isPickedExe(e.appid)) losers.delete(e);
+    for (const e of strays) losers.add(e);
     if (losers.size === 0) return 0;
     for (const e of losers) {
       e.binary = '';

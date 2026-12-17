@@ -61,7 +61,7 @@ const uplayR2Live = require(path.join(appPath, 'uplayR2Live.js'));
 const uplayR2Installer = require(path.join(appPath, 'uplayR2Installer.js'));
 const uplayCatalogue = require(path.join(appPath, 'uplayCatalogue.js'));
 const { steamCdnImages } = require('../util/steamCdn.js');
-const { pickTrackedExe } = require('../util/launchBootstrappers.js');
+const { isLaunchBootstrapper, pickTrackedExe } = require('../util/launchBootstrappers.js');
 const { consoleEmulatorFor, consoleEmulatorFamily } = require('../util/manualGameDetect.js');
 const steamCategoryBorrow = require('../util/steamCategoryBorrow.js');
 const { hostPaths, pathKey, withHostsMemo } = require('../util/winHosts.js');
@@ -1212,12 +1212,15 @@ function buildProvisionalGame(appid, lang) {
 // decorates the watchdog's gameIndex, so it must never be awaited by a game load.
 function seedPlaytimeFromSteamDb(appid, apply) {
   const id = String(appid || '');
-  if (!id || _steamDbLaunchInFlight.has(id)) return;
+  if (!id || _steamDbLaunchInFlight.has(id)) return Promise.resolve();
   _steamDbLaunchInFlight.add(id);
-  (async () => {
+  return (async () => {
     try {
       const meta = await ipcInvoke('get-steamdb-launch', id);
-      if (meta && meta.best_process_name) apply(meta.best_process_name);
+      // Required here: the parser behind it is only needed once a lookup answered.
+      const binary = meta ? require('./steamdbLaunch.js').trackedProcessName(meta) : '';
+      if (binary) apply(binary);
+      else if (meta) debug.log(`[${id}] SteamDB launch fallback: only launch bootstrappers declared, nothing seeded`);
     } catch (err) {
       debug.log(`[${id}] SteamDB launch fallback failed: ${err.message || err}`);
     } finally {
@@ -5282,8 +5285,10 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         const configured = configuredPath && /\.exe$/i.test(configuredPath) && fs.existsSync(configuredPath) ? configuredPath : '';
         // What the index already watches counts as an earlier detection: a scan that finds nothing
         // must not hand the watch from the game back to a configured launcher.
+        // A bootstrapper named by launch metadata alone (no path) was never seen running as this game.
         const indexed = gameIndex.get(appid.appid);
-        const known = indexed ? indexed.exePath || indexed.binary || '' : '';
+        const strayBootstrapper = !!indexed && !indexed.exePath && isLaunchBootstrapper(indexed.binary);
+        const known = indexed && !strayBootstrapper ? indexed.exePath || indexed.binary || '' : '';
         // 1) On-disk detection, when the install folder is known. This is also the "really
         //    installed" proof used by the "show installed only" toggle, so only a real executable
         //    found here may set hasResolvedExe.
@@ -6062,6 +6067,7 @@ module.exports._internal = {
   declaredEmulatorAppid,
   promoteUplayRecord,
   buildProvisionalGame,
+  seedPlaytimeFromSteamDb,
   remapBareObjectiveKeys,
   resolveLocalGameName,
   achievementDataFiles,

@@ -69,6 +69,14 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **A game moved off your drives leaves "Show installed games only".** When its folder and the
+  executable you picked for it were both gone, a refresh still counted it as installed. The picked
+  executable is still remembered, and the game counts as installed again once it is back.
+- **Playtime no longer follows Easy Anti-Cheat's starter.** For a game AW Next knows only by its
+  saves, the executable taken from Steam's launch list could be `start_protected_game.exe`, which
+  closes once the game runs: playtime counted a few seconds, and any other Easy Anti-Cheat game could
+  start a session for it. Anti-cheat starters and launchers are now skipped there, and entries already
+  saved that way are cleared on the next scan.
 - **Installed Steam games without achievements stay in the library.** When Steam's local app
   catalogue could not be read, an installed game with no achievements, such as Final Fantasy XIV
   Online, left the library. Its Steam install now keeps it there, with Steam's own tools and
