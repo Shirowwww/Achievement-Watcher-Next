@@ -991,6 +991,22 @@ body.is-resizing #game-list {
   margin-left: 0.3em;
 }
 
+/* Until the library has delivered (app.js markLibraryDelivered), a count would read 0 as if the games
+   were gone: each chip keeps its icon and shows a placeholder bar, like the skeleton tiles. */
+#home.library-pending #user-info .info .stats li {
+  color: transparent;
+}
+#home.library-pending #user-info .info .stats li > .data {
+  display: inline-block;
+  min-width: 2.4em;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+/* And no empty state at all: the placeholders already say the library is on its way. */
+#home.library-pending #game-list .isEmpty {
+  display: none !important;
+}
+
 #user-info .info .stats.is-updating .data {
   display: inline-block;
   animation: profile-stat-refresh 0.2s var(--ease-out);

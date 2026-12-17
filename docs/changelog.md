@@ -76,6 +76,13 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Your theme from the first frame.** Opening AW Next, from the start menu or the tray, no longer
+  shows the default blue for a moment before your theme, nor switches it over piece by piece. Every
+  theme counts: built-in, custom, imported or your own CSS.
+- **No "No game matches these filters." while the library loads.** With a collection or another
+  filter on, opening AW Next could show that message and 0 games before the library appeared, as if
+  your games were gone. The library now shows its loading tiles until it is there, and the counts in
+  the header wait for it too. The message still appears when your filters really hide every game.
 - **Achievement icons show again on Steam's game page with the December 2026 Steam client.** That
   client builds each icon's address itself from a Steam file name, which turned the full addresses
   AW Next hands it into empty squares, unlocked achievements included. The Millennium plugin 0.1.7

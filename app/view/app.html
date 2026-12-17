@@ -17,12 +17,14 @@
     <link rel="stylesheet" href="../resources/css/captureViewer.css" type="text/css" />
 
     <link rel="stylesheet" href="../locale/override.css" type="text/css" />
+    <!-- Last in <head>: the saved theme's rules must come after app.css, and before the body paints. -->
+    <script src="../ui/earlyTheme.js" type="text/javascript"></script>
   </head>
   <body>
     <title-bar></title-bar>
 
     <main id="main">
-      <section id="home">
+      <section id="home" class="library-pending">
         <!-- The hovered game's cover behind the library (ui/libraryDepth.js): two layers that take turns. -->
         <div id="library-ambient" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
         <!-- Profile and library controls share one grid row, not absolute overlays on the profile

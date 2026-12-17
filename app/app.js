@@ -2817,6 +2817,12 @@ function clearSkeletonTiles() {
   $('#game-list ul li:has(.game-box.skeleton)').remove();
 }
 
+// The library has delivered (stored list painted, scan finished or failed): from here on the header
+// counters and the empty states speak for it. Until then app.css shows it as loading.
+function markLibraryDelivered() {
+  $('#home').removeClass('library-pending');
+}
+
 // Repaint one tile and the header counters from the current in-memory list.
 function refreshLibraryProgressFor(appid, games) {
   const list = Array.isArray(games) ? games : [];
@@ -6208,6 +6214,8 @@ var app = {
     };
 
     if (!backgroundRefresh) {
+      // The list is about to be rebuilt: its counters read 0 until it is back, so they wait for it.
+      $('#home').addClass('library-pending');
       renderProfileStats(calculateLibraryStats([]));
 
       // Keep the profile summary in sync with the streamed list and active installed-only filter.
@@ -6487,6 +6495,8 @@ var app = {
       refreshProfileStats();
       const knownPainted = gameElements.size;
       if (knownPainted > 0) {
+        markLibraryDelivered();
+        updateInstalledEmptyState();
         sort($('#game-list ul'), sortOptions());
         windowTimeline.mark('first paint');
         if (isDev)
@@ -6535,6 +6545,8 @@ var app = {
     // and the executable list. Run for the list shown first, then again for a background scan's.
     const settleLibrary = (list) => {
       clearSkeletonTiles();
+      markLibraryDelivered();
+      updateInstalledEmptyState();
       sort($('#game-list ul'), sortOptions());
       refreshHealthDots();
       refreshLocalizedTitles(list).catch((err) => debug.log(`[titles] ${err.message || err}`));
@@ -6719,6 +6731,7 @@ var app = {
         if (list.length == 0) {
           debug.log('No game found !');
           clearSkeletonTiles();
+          markLibraryDelivered();
           $('#game-list .isEmpty').show();
           return;
         }
@@ -9549,6 +9562,7 @@ var app = {
         $('#main-footer').addClass('done');
         setLibraryBusyCursor(false);
         clearSkeletonTiles();
+        markLibraryDelivered();
         $('#game-list .isEmpty').show();
         remote.dialog.showMessageBoxSync({
           type: 'error',
@@ -11175,7 +11189,8 @@ var app = {
       const savedTheme = app.config.general?.theme || 'default';
       document.documentElement.dataset.theme = userThemes.usesInjectedCss(savedTheme) ? 'default' : savedTheme;
       cornerStyle.apply(document, cornerStyle.isSquare(app.config.general));
-      userThemes.applyCss('');
+      // ui/earlyTheme.js already injected this theme's CSS from <head>; it stays until the payload
+      // below replaces it, so a custom theme never drops back to the default colours in between.
       // The main process keeps the window hidden until this is sent, so the first thing on screen is
       // already the chosen theme. A built-in theme is painted by the attribute above: nothing to wait for.
       const themeReady = () => {
@@ -11184,7 +11199,7 @@ var app = {
       };
       if (!userThemes.usesInjectedCss(savedTheme)) themeReady();
       ipcRenderer
-        .invoke('get-theme-payload')
+        .invoke('get-theme-payload', savedTheme)
         .then((payload) => {
           if (!payload) return;
           const css = [payload.appCss || '', payload.userCss || ''].join('\n');

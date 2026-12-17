@@ -541,19 +541,42 @@ function installedOnlyEnabled() {
   return localStorage.showInstalledOnly === 'true';
 }
 
-// Games exist but a filter hides them all: say so, rather than offering to look for games.
+// Same two ways in as librarySort above.
+const libraryEmptyState = (() => {
+  try {
+    return require('../util/libraryEmptyState.js');
+  } catch {
+    return window.LibraryEmptyState;
+  }
+})();
+
+// Games exist but a filter hides them all: say so, rather than offering to look for games. Never
+// while the library is still loading (util/libraryEmptyState.js).
 function updateInstalledEmptyState() {
   const ul = $('#game-list ul');
   const box = $('#game-list .isEmpty');
-  if (ul.children('li').length === 0) {
-    box.removeClass('is-filtered'); // nothing loaded yet - resetUI() owns the empty state
+  const items = ul.children('li');
+  const placeholders = items.filter(':has(> .game-box.skeleton)');
+  const tiles = items.not(placeholders);
+  const state = libraryEmptyState.filteredEmptyState({
+    pending: $('#home').hasClass('library-pending'),
+    placeholders: placeholders.length,
+    tiles: tiles.length,
+    visible: tiles.filter(function () {
+      return $(this).css('display') !== 'none';
+    }).length,
+  });
+  if (state === 'loading') {
+    box.removeClass('is-filtered').hide();
     return;
   }
-  const visible = ul.children('li').filter(function () {
-    return $(this).css('display') !== 'none';
-  }).length;
-  box.toggle(visible === 0).toggleClass('is-filtered', visible === 0);
-  if (visible === 0 && !box.children('.empty-filtered').length) {
+  if (state === 'none') {
+    box.removeClass('is-filtered'); // nothing loaded - the scan owns the "no games" state
+    return;
+  }
+  const filtered = state === 'filtered';
+  box.toggle(filtered).toggleClass('is-filtered', filtered);
+  if (filtered && !box.children('.empty-filtered').length) {
     const { t } = require('../locale/t.js');
     box.append($('<p class="empty-filtered" role="status"></p>').text(t('library-filter-none', 'No game matches these filters.', 'Aucun jeu ne correspond à ces filtres.')));
   }

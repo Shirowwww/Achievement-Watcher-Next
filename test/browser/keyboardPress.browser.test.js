@@ -46,6 +46,7 @@ test('div-based controls take Enter and Space like buttons', async (t) => {
     assert.deepEqual(whileLoading, { focused: false, inert: [true, true, true] });
     // What app.js does once the library is shown.
     await page.evaluate(() => {
+      document.getElementById('home').classList.remove('library-pending');
       for (const sort of document.querySelectorAll('#achievement .sort-ach .sort')) sort.classList.add('show');
       for (const element of document.querySelectorAll('#sort-box, #search-bar, #user-info')) {
         element.inert = false;

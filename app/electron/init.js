@@ -1016,6 +1016,7 @@ const notificationSounds = require(path.join(__dirname, '../util/notificationSou
 const userThemes = require(path.join(__dirname, '../util/userThemes.js'));
 const themeLayers = require(path.join(__dirname, '../util/themeLayers.js'));
 const windowBackground = require(path.join(__dirname, '../util/windowBackground.js'));
+const themeBoot = require(path.join(__dirname, '../util/themeBoot.js'));
 const themePackage = lazyRequire(path.join(__dirname, '../util/themePackage.js'));
 const overlayLocale = require(path.join(__dirname, '../util/overlayLocale.js'));
 const rarityTiers = require(path.join(__dirname, '../util/rarityTiers.js'));
@@ -5272,6 +5273,22 @@ function themedWindowBackground() {
     return windowBackground.DEFAULT_BACKGROUND;
   }
 }
+
+// Asked synchronously from the page's <head> (ui/earlyTheme.js). options.ini is read afresh, like the
+// renderer's own settings.load(); any failure answers null and app.js applies the theme as before.
+ipcMain.on('get-boot-theme-sync', (event) => {
+  try {
+    const parsed = require('../util/ini').parse(fs.readFileSync(dataLayout.optionsFile(userData), 'utf8'));
+    const general = (parsed && parsed.general) || {};
+    const builtins = Object.keys(themeLayers.BUILTIN_COLORS);
+    const name = themeBoot.themeName(general, builtins);
+    const payload = userThemes.usesInjectedCss(name) ? currentThemePayload(name) : null;
+    event.returnValue = themeBoot.bootTheme(general, payload, builtins);
+  } catch (err) {
+    debug.log(`[theme] early theme unavailable: ${err && err.message ? err.message : err}`);
+    event.returnValue = null;
+  }
+});
 
 let earlyBackgroundKey = null;
 let themeBackgroundReported = false;

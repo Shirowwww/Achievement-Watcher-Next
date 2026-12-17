@@ -9,7 +9,8 @@
 const HIDDEN_CLASS = 'search-hidden';
 
 function matches(li, filter) {
-  if (!filter) return true;
+  // A loading placeholder is not a game: it stays until the scan replaces it.
+  if (!filter || li.querySelector('.game-box.skeleton')) return true;
   const box = li.querySelector('.game-box');
   const title = li.querySelector('.game-box .info .title');
   const name = title ? String(title.textContent || '').toUpperCase() : '';

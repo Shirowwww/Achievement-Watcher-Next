@@ -13,11 +13,16 @@ function tileKey(li) {
   return box ? String(box.getAttribute('data-appid') || '') : '';
 }
 
+function isPlaceholder(li) {
+  return Boolean(li.querySelector('.game-box.skeleton'));
+}
+
 // `members` is a Set of tile keys, or null for "no collection selected"; `excluded` the hidden games
 // the view leaves out, or null. Returns whether the tile stays.
 function applyToTile(li, members, excluded = null) {
   const key = tileKey(li);
-  const show = (!members || members.has(key)) && !(excluded && excluded.has(key));
+  // A loading placeholder stands for games still to come, whichever collection they belong to.
+  const show = isPlaceholder(li) || ((!members || members.has(key)) && !(excluded && excluded.has(key)));
   li.classList.toggle(HIDDEN_CLASS, !show);
   return show;
 }
@@ -30,4 +35,4 @@ function applyToList(list, members, excluded = null) {
   return shown;
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { HIDDEN_CLASS, tileKey, applyToTile, applyToList };
+if (typeof module !== 'undefined' && module.exports) module.exports = { HIDDEN_CLASS, tileKey, isPlaceholder, applyToTile, applyToList };

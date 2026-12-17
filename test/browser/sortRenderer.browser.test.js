@@ -15,7 +15,7 @@ function buildHarness() {
   const sortScript = fs.readFileSync(path.join(appDir, 'ui', 'sort.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   const jquery = fs.readFileSync(path.join(appDir, 'ui', 'lib', 'jquery-3.7.1.min.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   // sort.js orders and filters rows with the overlay's helpers, a page global outside the app.
-  const helpers = ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/librarySortState.js']
+  const helpers = ['util/intlFormat.js', 'util/rarityTiers.js', 'util/overlayUi.js', 'util/librarySortState.js', 'util/libraryEmptyState.js']
     .map((file) => `<script>${fs.readFileSync(path.join(appDir, file), 'utf8').replace(/<\/script/gi, '<\\/script')}</script>`)
     .join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
