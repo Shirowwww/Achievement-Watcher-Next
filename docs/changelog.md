@@ -54,6 +54,11 @@ renamed in 3.9.0 and the history is kept under one file.
   you write their title and text with `{game}` and `{duration}`. The same words show in the popup
   and in system notifications, and the preset designer previews both popups. Left on "Same as
   unlocks" with empty boxes, nothing changes.
+- **God of War Collection PC (#297).** God of War and God of War II from this PS3 port each get
+  their own card, with the trophies they saved in `userdata/trophies`, unlock dates and new-trophy
+  popups. The trophy names and icons come from the game copy the port was set up with, folder or
+  `.iso`. Relock and reset touch only the game you picked, and the port's `gow2.exe` is no longer
+  taken for Gears of War 2.
 
 ### Improved
 
