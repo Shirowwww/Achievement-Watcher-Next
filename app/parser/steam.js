@@ -246,6 +246,9 @@ async function scanAppidRoots(roots) {
 }
 module.exports.scanAppidRoots = scanAppidRoots;
 
+// Steam's own runtimes install like games; without the catalogue their name is all that tells them apart.
+const STEAM_TOOL_NAME = /^(proton\b|steam linux runtime|steamworks common redistributables|steamvr\b)/i;
+
 // Widen the legit-Steam list from "played" to "owned or installed", without letting the noise in.
 // `userID` is carried over from stats entries since the achievement reader is keyed by it.
 async function addLocallyKnownSteamApps(
@@ -260,20 +263,27 @@ async function addLocallyKnownSteamApps(
   }
 ) {
   const appInfo = require('./steamAppInfo.js');
-  const catalogue = appInfo.load(steamPath);
-  if (!catalogue || catalogue.size === 0) return list;
+  const loaded = appInfo.load(steamPath);
+  const hasCatalogue = Boolean(loaded) && loaded.size > 0;
+  const catalogue = hasCatalogue ? loaded : new Map();
 
   const owners = [...new Set(stats.map((entry) => String(entry.userID)))];
   if (owners.length === 0) return list;
+  if (!hasCatalogue) debug.log('[steam] no readable Steam catalogue (appcache/appinfo.vdf): only install manifests add games');
 
   const known = new Set(list.map((entry) => String(entry.appID)));
   const candidates = new Map(); // appid -> is it on disk right now?
+  const installNames = new Map();
   try {
-    for (const appid of (await readInstalls()).keys()) candidates.set(String(appid), true);
+    for (const [appid, local] of await readInstalls()) {
+      candidates.set(String(appid), true);
+      installNames.set(String(appid), String((local && local.name) || ''));
+    }
   } catch {
     /* no readable steamapps folder - the registry pass below may still find something */
   }
-  if (listingType == 2) {
+  // Without the catalogue an owned-only appid could be anything, DLC included.
+  if (listingType == 2 && hasCatalogue) {
     for (const appid of readOwnedRegistry() || []) {
       if (/^\d+$/.test(String(appid)) && !candidates.has(String(appid))) candidates.set(String(appid), false);
     }
@@ -287,9 +297,10 @@ async function addLocallyKnownSteamApps(
     // An app the client has never catalogued is not evidence of a game - except when there is an
     // install manifest for it, because that folder IS the game sitting on this disk. Owned-only
     // entries get no such benefit: that list is where DLC and tooling would come in unchecked.
-    const allowed = entry ? appInfo.LIBRARY_TYPES.has(entry.type) : installed;
+    const steamTool = !hasCatalogue && STEAM_TOOL_NAME.test(installNames.get(appid) || '');
+    const allowed = entry ? appInfo.LIBRARY_TYPES.has(entry.type) : installed && !steamTool;
     if (!allowed) {
-      const reason = entry ? entry.type : 'unknown';
+      const reason = entry ? entry.type : steamTool ? 'Steam tool' : 'unknown';
       rejected.set(reason, (rejected.get(reason) || 0) + 1);
       continue;
     }
@@ -297,7 +308,8 @@ async function addLocallyKnownSteamApps(
   }
   if (added.length || rejected.size) {
     const skipped = [...rejected.entries()].map(([type, count]) => `${count} ${type}`).join(', ');
-    debug.log(`[steam] ${added.length} owned/installed game(s) added from the local Steam catalogue${skipped ? ` (skipped ${skipped})` : ''}`);
+    const from = hasCatalogue ? 'the local Steam catalogue' : 'Steam install manifests';
+    debug.log(`[steam] ${added.length} owned/installed game(s) added from ${from}${skipped ? ` (skipped ${skipped})` : ''}`);
   }
   return list.concat(added);
 }

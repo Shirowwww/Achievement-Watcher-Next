@@ -112,9 +112,38 @@ test('an install manifest is its own evidence, even for an appid the catalogue h
   );
 });
 
-test('with no readable catalogue the source falls back to exactly its old behaviour', async () => {
+test('with no readable catalogue only install manifests widen the list', async () => {
   const list = await discovered({ installs: ['1671210'], registry: ['578080'], catalogue: new Map() });
-  assert.deepEqual(list.map((entry) => String(entry.appID)), [PLAYED], 'no filter available means no widening, never an unfiltered dump');
+  assert.deepEqual(
+    list.map((entry) => String(entry.appID)),
+    [PLAYED, '1671210'],
+    'an installed game with no stats file still shows; an owned-only appid could be DLC, so it waits for the catalogue'
+  );
+});
+
+test('with no readable catalogue Steam runtimes stay out by name', async () => {
+  const root = scratch();
+  const realLoad = appInfo.load;
+  appInfo.load = () => null;
+  try {
+    const installs = new Map([
+      ['1493710', { name: 'Proton Experimental', gameDir: 'C:/games/proton' }],
+      ['1628350', { name: 'Steam Linux Runtime 3.0 (sniper)', gameDir: 'C:/games/slr' }],
+      ['228980', { name: 'Steamworks Common Redistributables', gameDir: 'C:/games/redist' }],
+      ['39210', { name: 'FINAL FANTASY XIV Online', gameDir: 'C:/games/ffxiv' }],
+    ]);
+    const list = await steam._internal.addLocallyKnownSteamApps([{ userID: '11111111', appID: PLAYED }], {
+      steamPath: root,
+      listingType: 1,
+      stats: [{ userID: '11111111', appID: PLAYED }],
+      readInstalls: async () => installs,
+      readOwnedRegistry: () => [],
+    });
+    assert.deepEqual(list.map((entry) => String(entry.appID)), [PLAYED, '39210']);
+  } finally {
+    appInfo.load = realLoad;
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('a discovered game with no stats file reads back as nothing unlocked, not as an error', async () => {

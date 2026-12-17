@@ -76,6 +76,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Installed Steam games without achievements stay in the library.** When Steam's local app
+  catalogue could not be read, an installed game with no achievements, such as Final Fantasy XIV
+  Online, left the library. Its Steam install now keeps it there, with Steam's own tools and
+  runtimes still left out.
 - **Your theme from the first frame.** Opening AW Next, from the start menu or the tray, no longer
   shows the default blue for a moment before your theme, nor switches it over piece by piece. Every
   theme counts: built-in, custom, imported or your own CSS.
