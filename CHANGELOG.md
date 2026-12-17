@@ -61,6 +61,11 @@ renamed in 3.9.0 and the history is kept under one file.
   collection such as Uncharted's U1, U2 and U3 on its own), else the game's icon. It shows in the
   library, notifications, the overlay, the Steam plugin and the Decky panel. Pictures are fetched
   once in the background and kept, so offline play works as before.
+- **Xbox account on Linux (#296).** Settings > Accounts now offers the Xbox account on Linux too, and
+  Settings > Sources the Xbox PC source, so your Xbox PC library imports with its unlocks and rarity
+  from Xbox Network and refreshes on its own like on Windows. Linux offers Owned and Owned + consoles;
+  Installed lists what the Xbox app installed, so it stays on Windows. First-run setup offers Xbox on
+  Linux again.
 
 ### Fixed
 

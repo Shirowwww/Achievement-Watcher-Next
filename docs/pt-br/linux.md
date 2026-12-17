@@ -91,6 +91,7 @@ O AW Next criptografa seus logins com o chaveiro do desktop (GNOME Keyring ou KD
 - **Steam**: é encontrada venha ela da sua distribuição, do Flathub ou do Snap, com as bibliotecas em outros discos e o prefixo do Proton de cada jogo. O AW Next só mostra o próprio popup para jogos da Steam com **Configurações > Notificação > Jogos do cliente Steam** ligado.
 - **Lutris** e **Bottles**: os jogos deles são listados com o prefixo.
 - **Heroic**: os jogos da Epic instalados pelo Heroic contam como jogos da Epic.
+- **Xbox**: conecte sua conta Xbox em **Configurações > Contas** para importar sua biblioteca do Xbox PC com as conquistas desbloqueadas e a raridade delas, lidas da Xbox Network. A fonte **Xbox PC** oferece **Na biblioteca** e **Na biblioteca + consoles**; **Instalados** lista o que o app Xbox instalou, por isso só existe no Windows.
 - **Wine puro**: o prefixo `~/.wine` e qualquer pasta de prefixo que você adicionar.
 - **Jogos nativos do Linux** com Goldberg ou GBE Fork são lidos das pastas de save do Linux.
 - **Emuladores**: RPCS3, shadPS4, RetroArch e Xenia são encontrados nas pastas do Linux, incluindo as versões do Flathub do RPCS3 e do shadPS4.

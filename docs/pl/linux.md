@@ -91,6 +91,7 @@ AW Next szyfruje twoje logowania za pomocą pęku kluczy środowiska (GNOME Keyr
 - **Steam**: znajdowany niezależnie od tego, czy pochodzi z dystrybucji, Flathuba czy Snapa, razem z bibliotekami na innych dyskach i prefiksem Protona każdej gry. AW Next pokazuje własne okienko dla gier Steam dopiero po włączeniu **Ustawienia > Powiadomienia > Gry klienta Steam**.
 - **Lutris** i **Bottles**: ich gry są wypisywane wraz z prefiksem.
 - **Heroic**: gry Epic zainstalowane przez Heroic liczą się jako gry Epic.
+- **Xbox**: połącz konto Xbox w **Ustawienia > Konta**, aby zaimportować bibliotekę Xbox PC z odblokowanymi osiągnięciami i ich rzadkością, pobranymi z Xbox Network. Źródło **Xbox PC** oferuje **Posiadane** i **Posiadane + konsole**; **Zainstalowane** pokazuje to, co zainstalowała aplikacja Xbox, więc jest dostępne tylko w Windows.
 - **Zwykłe Wine**: prefiks `~/.wine` i każdy dodany przez ciebie folder prefiksu.
 - **Natywne gry linuksowe** z Goldberg lub GBE Fork są odczytywane z ich linuksowych folderów zapisów.
 - **Emulatory**: RPCS3, shadPS4, RetroArch i Xenia są znajdowane w swoich folderach linuksowych, także wersje RPCS3 i shadPS4 z Flathuba.

@@ -91,6 +91,7 @@ AW Next verschlüsselt deine Anmeldungen mit dem Schlüsselbund deines Desktops 
 - **Steam**: wird gefunden, egal ob es aus deiner Distribution, von Flathub oder als Snap kommt, mit seinen Bibliotheken auf anderen Laufwerken und dem Proton-Präfix jedes Spiels. Sein eigenes Popup zeigt AW Next für Steam-Spiele erst, wenn **Einstellungen > Benachrichtigung > Spiele des Steam-Clients** eingeschaltet ist.
 - **Lutris** und **Bottles**: ihre Spiele werden mit ihrem Präfix aufgeführt.
 - **Heroic**: über Heroic installierte Epic-Spiele zählen als Epic-Spiele.
+- **Xbox**: Verbinde dein Xbox-Konto unter **Einstellungen > Konten**, um deine Xbox-PC-Bibliothek mit Freischaltungen und Seltenheit aus Xbox Network zu importieren. Die Quelle **Xbox PC** bietet **Im Besitz** und **Im Besitz + Konsolen**; **Installiert** listet, was die Xbox-App installiert hat, und gibt es daher nur unter Windows.
 - **Reines Wine**: das Präfix `~/.wine` und jeder Präfix-Ordner, den du hinzufügst.
 - **Native Linux-Spiele** mit Goldberg oder GBE Fork werden aus ihren Linux-Speicherordnern gelesen.
 - **Emulatoren**: RPCS3, shadPS4, RetroArch und Xenia werden in ihren Linux-Ordnern gefunden, bei RPCS3 und shadPS4 auch die Flathub-Versionen.

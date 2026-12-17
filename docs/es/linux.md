@@ -91,6 +91,7 @@ AW Next cifra tus inicios de sesión con el depósito de claves de tu escritorio
 - **Steam**: se encuentra venga de tu distribución, de Flathub o de Snap, con sus bibliotecas en otros discos y el prefijo de Proton de cada juego. AW Next solo muestra su propia ventana para los juegos de Steam si **Ajustes > Notificación > Juegos del cliente de Steam** está activado.
 - **Lutris** y **Bottles**: sus juegos aparecen con su prefijo.
 - **Heroic**: los juegos de Epic instalados con Heroic cuentan como juegos de Epic.
+- **Xbox**: conecta tu cuenta de Xbox en **Ajustes > Cuentas** para importar tu biblioteca de Xbox PC con sus logros desbloqueados y su rareza, leídos de Xbox Network. La fuente **Xbox PC** ofrece **En propiedad** y **En propiedad + consolas**; **Instalados** muestra lo que instaló la aplicación Xbox, así que solo existe en Windows.
 - **Wine a secas**: el prefijo `~/.wine` y cualquier carpeta de prefijo que añadas.
 - Los **juegos nativos de Linux** con Goldberg o GBE Fork se leen desde sus carpetas de partidas de Linux.
 - **Emuladores**: RPCS3, shadPS4, RetroArch y Xenia se encuentran en sus carpetas de Linux, incluidas las versiones de Flathub de RPCS3 y shadPS4.

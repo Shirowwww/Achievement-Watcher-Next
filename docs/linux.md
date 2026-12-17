@@ -121,6 +121,9 @@ at the next start.
   **Settings > Notification > Steam client games** is on.
 - **Lutris** and **Bottles**: their games are listed with their prefix.
 - **Heroic**: Epic games installed through Heroic count as Epic games.
+- **Xbox**: connect your Xbox account in **Settings > Accounts** to import your Xbox PC library
+  with its unlocks and rarity, read from Xbox Network. The **Xbox PC** source offers **Owned** and
+  **Owned + consoles**; **Installed** lists what the Xbox app installed, so it is Windows-only.
 - **Plain Wine**: the `~/.wine` prefix and any prefix folder you add.
 - **Native Linux games** with Goldberg or GBE Fork are read from their Linux save folders.
 - **Emulators**: RPCS3, shadPS4, RetroArch and Xenia are found in their Linux folders, Flathub

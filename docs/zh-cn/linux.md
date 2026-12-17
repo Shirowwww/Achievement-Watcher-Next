@@ -91,6 +91,7 @@ AW Next 使用桌面的密钥环 (GNOME Keyring 或 KDE Wallet) 加密你的登�
 - **Steam**：无论来自发行版、Flathub 还是 Snap 都能找到，同时找到其他磁盘上的库和每个游戏的 Proton 前缀。只有开启 **设置 > 通知 > Steam 客户端游戏** 后，AW Next 才会为 Steam 游戏显示自己的弹窗。
 - **Lutris** 和 **Bottles**：它们的游戏会连同前缀一起列出。
 - **Heroic**：通过 Heroic 安装的 Epic 游戏算作 Epic 游戏。
+- **Xbox**：在 **设置 > 账号** 中连接你的 Xbox 账号，即可从 Xbox Network 导入 Xbox PC 游戏库及其解锁情况和稀有度。**Xbox PC** 来源提供 **拥有** 和 **拥有 + 主机**；**已安装** 列出的是 Xbox 应用安装的游戏，因此仅限 Windows。
 - **纯 Wine**：`~/.wine` 前缀以及你添加的任何前缀文件夹。
 - 使用 Goldberg 或 GBE Fork 的 **Linux 原生游戏** 会从其 Linux 存档文件夹读取。
 - **模拟器**：RPCS3、shadPS4、RetroArch 和 Xenia 会在它们的 Linux 文件夹中找到，包括 RPCS3 和 shadPS4 的 Flathub 版本。
