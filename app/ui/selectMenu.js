@@ -38,12 +38,22 @@
     );
   }
 
+  // An option app.css hides on this system (data-windows-only / data-linux-only) stays out of the panel too.
+  function shownHere(option) {
+    const platform = document.documentElement.getAttribute('data-platform');
+    if (!platform) return true;
+    if (platform !== 'win32' && option.hasAttribute('data-windows-only')) return false;
+    if (platform !== 'linux' && option.hasAttribute('data-linux-only')) return false;
+    return true;
+  }
+
   function optionsOf(select) {
     return [...select.options].map((option, index) => ({
+      hidden: !shownHere(option),
       index,
       label: (option.textContent || option.value || '').trim(),
       value: option.value,
-      disabled: option.disabled || (option.parentElement && option.parentElement.tagName === 'OPTGROUP' && option.parentElement.disabled),
+      disabled: !shownHere(option) || option.disabled || (option.parentElement && option.parentElement.tagName === 'OPTGROUP' && option.parentElement.disabled),
       group: option.parentElement && option.parentElement.tagName === 'OPTGROUP' ? option.parentElement.label : '',
       more: option.hasAttribute('data-more'),
       folded: false,
@@ -233,6 +243,7 @@
       }
       lastGroup = item.group;
 
+      if (item.hidden) continue;
       const row = document.createElement('div');
       row.className = 'select-menu-option';
       row.setAttribute('role', 'option');

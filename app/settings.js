@@ -576,6 +576,10 @@ function normalize(parsed) {
   if (options.achievement_source.xboxPc != 0 && options.achievement_source.xboxPc != 1 && options.achievement_source.xboxPc != 2 && options.achievement_source.xboxPc != 3) {
     options.achievement_source.xboxPc = 2;
   }
+  // Installed means the Xbox app's games on this PC, which only Windows has: elsewhere it shows the account's.
+  if (process.platform !== 'win32' && options.achievement_source.xboxPc == 1) {
+    options.achievement_source.xboxPc = 2;
+  }
 
   if (typeof options.achievement_source.importCache !== 'boolean') {
     options.achievement_source.importCache = true;

@@ -25,7 +25,6 @@ test('settings that only act on Windows are marked Windows-only', () => {
     'option_clipMic', // only aw-next-clip.exe mixes the microphone in
     'option_controllerSendEscape', // keybd_event, user32
     'option_controllerBackend', // XInput or GameInput
-    'option_xboxPc',
   ];
   for (const id of windowsOnly) assert.ok(rowOf(id).hasAttribute('data-windows-only'), id);
 });
@@ -35,6 +34,19 @@ test('settings that work on both systems are not marked', () => {
     const row = rowOf(id);
     assert.ok(!row.hasAttribute('data-windows-only') && !row.hasAttribute('data-linux-only'), id);
   }
+});
+
+test('the Xbox account and its library are offered on both systems, Installed on Windows only', () => {
+  // Sign-in and import go through Xbox Network; only the installed-games scan needs the Xbox app.
+  for (const id of ['option_xboxPc', 'onboard-src-xboxPc']) {
+    const control = root.querySelector(`#${id}`);
+    assert.ok(!control.closest('li, label').hasAttribute('data-windows-only'), id);
+    const installed = control.querySelector("option[value='1']");
+    assert.ok(installed.hasAttribute('data-windows-only'), `${id} Installed`);
+    for (const value of ['0', '2']) assert.ok(!control.querySelector(`option[value='${value}']`).hasAttribute('data-windows-only'), `${id} ${value}`);
+  }
+  assert.ok(!root.querySelector('#xbox-connect').hasAttribute('data-windows-only'), 'account card');
+  assert.ok(!root.querySelector(".onboarding-account-row[data-account='xbox']").hasAttribute('data-windows-only'), 'first-run row');
 });
 
 test('the Folders tab lists the native Linux emulator folders on Linux only', () => {

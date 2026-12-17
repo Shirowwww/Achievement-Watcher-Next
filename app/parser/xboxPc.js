@@ -192,6 +192,8 @@ function parseGamingRootMarker(markerPath) {
 
 function listXboxGamesRoots() {
   const roots = [];
+  // Drive letters and .GamingRoot markers exist only where the Xbox app installs games.
+  if (process.platform !== 'win32') return roots;
   const seen = new Set();
   const addRoot = (candidate) => {
     const resolved = String(candidate || '').trim();

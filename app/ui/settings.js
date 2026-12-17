@@ -26,6 +26,7 @@ const emulatorFixEligibility = require(path.join(appPath, 'util/emulatorFixEligi
 const { panelToClose } = require(path.join(appPath, 'util/panelEscape.js'));
 const { focusTrapTarget } = require(path.join(appPath, 'util/panelFocus.js'));
 const { t } = require(path.join(appPath, 'locale/t.js'));
+const { steppedIndex } = require(path.join(appPath, 'util/selectStep.js'));
 const { recordedKeyName: recordedHotkeyName } = require(path.join(appPath, 'util/hotkeyAccelerator.js'));
 // Renamed from the module's own name: the main window loads app.js and every ui/*.js as classic
 // scripts sharing one global scope, and app.js already declares `libraryChrome` (see
@@ -1807,8 +1808,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     $('#settings .arrow-list .next').click(function () {
       let sel = $(this).parent('.right').find('select')[0];
-      let i = sel.selectedIndex;
-      sel.options[++i % sel.options.length].selected = true;
+      sel.options[steppedIndex(sel.options, sel.selectedIndex, 1)].selected = true;
 
       if ('createEvent' in document) {
         let evt = document.createEvent('HTMLEvents');
@@ -1823,11 +1823,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     $('#settings .arrow-list .previous').click(function () {
       let sel = $(this).parent('.right').find('select')[0];
-      let i = sel.selectedIndex;
-      if (i <= 0) {
-        i = sel.options.length;
-      }
-      sel.options[--i % sel.options.length].selected = true;
+      sel.options[steppedIndex(sel.options, sel.selectedIndex, -1)].selected = true;
 
       if ('createEvent' in document) {
         let evt = document.createEvent('HTMLEvents');

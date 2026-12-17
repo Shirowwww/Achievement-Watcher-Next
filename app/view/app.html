@@ -1621,7 +1621,7 @@
                     <div class="help" id="source-help-rockstarOfficial"></div>
                   </li>
 
-                  <li class="hasHelper official-source" data-windows-only>
+                  <li class="hasHelper official-source">
                     <div class="left"><i class="fab fa-xbox"></i> <span id="source-name-xboxPc"></span><i class="fas fa-shield-alt source-official-badge" aria-hidden="true"></i></div>
                     <div class="right">
                       <div class="previous">
@@ -1629,7 +1629,7 @@
                       </div>
                       <select autocomplete="off" class="dropdown" id="option_xboxPc">
                         <option value="0"></option>
-                        <option value="1"></option>
+                        <option value="1" data-windows-only></option>
                         <option value="2" selected></option>
                         <option value="3"></option>
                       </select>
@@ -1830,7 +1830,7 @@
               </div>
 
               <!-- Xbox PC account (Game Pass / Microsoft Store). Connect + Import mirror the Epic card. -->
-              <div id="xbox-connect" class="settings-card" data-windows-only>
+              <div id="xbox-connect" class="settings-card">
                 <div class="emulator-login-heading">
                   <div class="title"><i class="fab fa-xbox"></i> <span id="xbox-connect-title">Xbox PC account</span></div>
                   <span class="emulator-warning is-success" id="xbox-connect-badge" style="display:none"><i class="fas fa-check-circle"></i> <span id="xbox-connect-badge-label">Connected</span></span>
@@ -6082,7 +6082,7 @@
                       </span>
                       <button type="button" id="onboard-steam-connect" class="onboarding-test-button"><span></span></button>
                     </div>
-                    <div class="onboarding-account-row" data-account="xbox" data-windows-only>
+                    <div class="onboarding-account-row" data-account="xbox">
                       <span class="onboarding-account-logo"><i class="fab fa-xbox" aria-hidden="true"></i></span>
                       <span class="onboarding-account-text">
                         <strong>Xbox</strong>
@@ -6158,11 +6158,11 @@
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-legitSteam-hint"></small>
                     </label>
-                    <label class="onboarding-source-row" data-windows-only>
+                    <label class="onboarding-source-row">
                       <span class="onboarding-source-name"><i class="fab fa-xbox" aria-hidden="true"></i> Xbox PC</span>
                       <select id="onboard-src-xboxPc">
                         <option value="0"></option>
-                        <option value="1"></option>
+                        <option value="1" data-windows-only></option>
                         <option value="2"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-xboxPc-hint"></small>

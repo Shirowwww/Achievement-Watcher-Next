@@ -94,7 +94,7 @@ function importXboxLibrary(onProgress) {
 }
 
 async function refreshXboxInBackground() {
-  if (process.platform !== 'win32' || Number(getConfig()?.achievement_source?.xboxPc) === 0) return;
+  if (Number(getConfig()?.achievement_source?.xboxPc) === 0) return;
   const xboxPc = require(path.join(__dirname, '../parser/xboxPc.js'));
   xboxPc.setUserDataPath(userData);
   const stamp = xboxStampName();
