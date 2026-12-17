@@ -66,6 +66,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Locked achievements look locked on Steam's game page.** Many sources have no grey icon of their own,
+  so a locked achievement showed its full-colour icon and looked unlocked. The Millennium plugin 0.1.6
+  now greys those icons; an icon that already has a grey version is left as it is.
 - **Achievements are back on Steam's library pages after the December 2026 Steam update.** That
   Steam client loads its interface in a new way and renamed the query that holds a game's
   achievement list, so the Millennium plugin found nothing to fill. Plugin 0.1.5 finds Steam's parts

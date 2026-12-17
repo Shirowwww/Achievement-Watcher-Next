@@ -9,6 +9,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { toSteamAchievements, toSteamQueries, toProgressEntry, readFeedMessage, toUnsigned, isShortcutAppId, steamQueryEntries, queryResultFor } = require('../../millennium/frontend/achievements.ts');
+const { injectLockedStyle, injectInOpenDocuments, LOCKED_MARKER: STYLE_MARKER, LOCKED_STYLE_ID } = require('../../millennium/frontend/lockedIcon.ts');
+const { LOCKED_MARKER, lockedIcon } = require('../../millennium/frontend/achievements.ts');
 const { keepsSeparateLists } = require('../../millennium/frontend/cartridges.ts');
 
 const BADGE = 'data:image/svg+xml,badge';
@@ -96,7 +98,7 @@ test('since Steam 2026-11-11 the page reads three query results, built here from
     min_progress: 0,
     max_progress: 50,
   });
-  assert.equal(group.achievements[2].icon_unachieved, 'https://cdn/SECRET.jpg', 'no grey picture: the colour one');
+  assert.equal(group.achievements[2].icon_unachieved, 'https://cdn/SECRET.jpg#aw-next-locked', 'no grey picture: the colour one, marked to be greyed');
 
   // Only known rarities: Steam counts a missing one as unknown, a 0 as the rarest.
   assert.deepEqual(queries.percentages, { percentages: { 1: 12.5 } });
@@ -158,4 +160,75 @@ test('the feed carries bridge answers and unlocks; rehearsals and anything else 
   assert.equal(readFeedMessage(JSON.stringify({ appID: 'x', achievement: 'A', test: true })), null);
   assert.equal(readFeedMessage(JSON.stringify({ appID: 'x', notificationType: 'playtime' })), null);
   assert.equal(readFeedMessage('not json'), null);
+});
+
+test('a locked icon with no grey one of its own is marked to be greyed, a real grey icon is left alone', () => {
+  const steam = toSteamAchievements(
+    game([
+      achievement('NOGREY', { iconLocked: '' }),
+      achievement('SAME', { iconLocked: 'https://cdn/SAME.jpg' }),
+      achievement('REAL'),
+      achievement('DONE', { unlocked: true, unlockedAt: 1, iconLocked: '' }),
+    ]),
+    BADGE
+  );
+  const image = (id) => [...steam.vecUnachieved, ...steam.vecAchieved].find((a) => a.strID === id).strImage;
+
+  assert.equal(image('NOGREY'), `https://cdn/NOGREY.jpg${LOCKED_MARKER}`);
+  assert.equal(image('SAME'), `https://cdn/SAME.jpg${LOCKED_MARKER}`);
+  assert.equal(image('REAL'), 'https://cdn/REAL_gray.jpg');
+  assert.equal(image('DONE'), 'https://cdn/DONE.jpg');
+  assert.equal(STYLE_MARKER, LOCKED_MARKER);
+});
+
+test('the marker never lands on a stand-in, a data picture of another kind or a URL with a fragment', () => {
+  assert.equal(lockedIcon('', ''), '');
+  assert.equal(lockedIcon('data:image/svg+xml,badge', ''), 'data:image/svg+xml,badge');
+  assert.equal(lockedIcon('https://cdn/a.jpg#x', ''), 'https://cdn/a.jpg#x');
+  assert.equal(lockedIcon('data:image/png;base64,AAA', ''), `data:image/png;base64,AAA${LOCKED_MARKER}`);
+});
+
+test('the schema query marks the colour icon of a locked achievement without a grey one only', () => {
+  const queries = toSteamQueries(game([achievement('A', { iconLocked: '' }), achievement('B')]), 1, '7656', BADGE);
+  const [a, b] = queries.schema.groups[0].achievements;
+  assert.equal(a.icon_achieved, 'https://cdn/A.jpg');
+  assert.equal(a.icon_unachieved, `https://cdn/A.jpg${LOCKED_MARKER}`);
+  assert.equal(b.icon_unachieved, 'https://cdn/B_gray.jpg');
+});
+
+function fakeDocument() {
+  const head = { children: [], appendChild(node) { this.children.push(node); } };
+  return {
+    head,
+    createElement: () => ({}),
+    getElementById: (id) => head.children.find((node) => node.id === id) ?? null,
+  };
+}
+
+test('the grey-out rule is added once per document, however often it is asked', () => {
+  const doc = fakeDocument();
+  assert.equal(injectLockedStyle(doc), true);
+  assert.equal(injectLockedStyle(doc), false);
+  assert.equal(doc.head.children.length, 1);
+  assert.equal(doc.head.children[0].id, LOCKED_STYLE_ID);
+  assert.match(doc.head.children[0].textContent, /img\[src\$="#aw-next-locked"\]\{filter:grayscale\(1\) brightness\(\.58\)!important;\}/);
+  assert.equal(injectLockedStyle(null), false);
+  assert.equal(injectLockedStyle({}), false);
+});
+
+test('every open Steam window gets the rule: the main document and the popups Steam keeps', () => {
+  const main = fakeDocument();
+  const library = fakeDocument();
+  const bigPicture = fakeDocument();
+  const saved = { document: globalThis.document, manager: globalThis.g_PopupManager };
+  globalThis.document = main;
+  globalThis.g_PopupManager = { m_mapPopups: new Map([['library', { m_popup: { document: library } }], ['bp', { window: { document: bigPicture } }], ['gone', null]]) };
+  try {
+    injectInOpenDocuments();
+    injectInOpenDocuments();
+  } finally {
+    globalThis.document = saved.document;
+    globalThis.g_PopupManager = saved.manager;
+  }
+  for (const doc of [main, library, bigPicture]) assert.equal(doc.head.children.length, 1);
 });

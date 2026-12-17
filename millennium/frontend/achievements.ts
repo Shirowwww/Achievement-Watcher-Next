@@ -117,6 +117,17 @@ export interface ProgressEntry {
 
 export type FeedMessage = { kind: 'reply'; id: unknown; reply: BridgeReply } | { kind: 'unlock'; gameId: string };
 
+// The fragment lockedIcon.ts's style rule greys; the rule lives there, away from this Steam-free file.
+export const LOCKED_MARKER = '#aw-next-locked';
+const REAL_IMAGE = /^(https?:\/\/|blob:|data:image\/(?:png|jpeg|jpg|webp|gif);)/i;
+
+/** The icon Steam shows for a locked achievement: the grey one when there is a distinct one, else the colour one, marked to be greyed. */
+export function lockedIcon(colour: string, grey: string): string {
+  if (grey && grey !== colour) return grey;
+  const picture = grey || colour;
+  return typeof picture === 'string' && REAL_IMAGE.test(picture) && !picture.includes('#') ? picture + LOCKED_MARKER : picture;
+}
+
 const NON_STEAM_APPID_MIN = 0x80000000;
 const HIGHLIGHTS = 5;
 
@@ -133,7 +144,7 @@ export function isShortcutAppId(raw: unknown): boolean {
 }
 
 function toItem(achievement: BridgeAchievement, fallbackIcon: string): SteamAchievementItem {
-  const picture = achievement.unlocked ? achievement.icon : achievement.iconLocked || achievement.icon;
+  const picture = achievement.unlocked ? achievement.icon : lockedIcon(achievement.icon, achievement.iconLocked);
   const item: SteamAchievementItem = {
     strID: achievement.id,
     strName: achievement.name,
@@ -205,7 +216,7 @@ export function toSteamQueries(game: BridgeGame | null | undefined, appid: numbe
       hidden: achievement.hidden,
       archived: false,
       icon_achieved: colour,
-      icon_unachieved: achievement.iconLocked || colour,
+      icon_unachieved: lockedIcon(colour, achievement.iconLocked),
       groupid: BASE_SET,
     };
     const counting = !achievement.unlocked && achievement.progress;

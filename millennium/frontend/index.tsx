@@ -4,6 +4,7 @@ import { keepsSeparateLists, pushToCartridges, waitForCartridges } from './cartr
 import { createFeed, type Feed } from './feed';
 import { loadShortcuts, questionFor, shortcutIds, waitForLibrary } from './shortcuts';
 import { currentSteamId, hookAppDetails, hookFullStore, hookQueries, patchSections, publish, withdraw } from './steamStores';
+import { injectInOpenDocuments, watchDocuments } from './lockedIcon';
 import { setModuleRegistry } from './steamLookup';
 
 /*
@@ -56,6 +57,7 @@ async function readEnvironment(): Promise<Environment> {
 
 function standaloneSink(): Sink {
   setModuleRegistry(findModuleExport);
+  watchDocuments(log);
   const lookup = (appid: number) => served.get(appid);
   const ready = [patchSections((appid) => served.has(appid), log), hookAppDetails(lookup, log), hookFullStore(lookup, log), hookQueries(log)];
   log(`drawing in Steam's own sections (sections ${ready[0]}, page ${ready[1]}, full list ${ready[2]}, queries ${ready[3]})`);
@@ -66,6 +68,7 @@ function standaloneSink(): Sink {
       return false;
     }
     served.set(appid, steam);
+    injectInOpenDocuments();
     publish(appid, steam, toSteamQueries(game, appid, currentSteamId(), BADGE), log);
     return true;
   };
