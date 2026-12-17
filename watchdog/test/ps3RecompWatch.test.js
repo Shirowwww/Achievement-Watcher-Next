@@ -214,6 +214,38 @@ test("a port's game/gamedata JSON beside its RPCS3-style copy (inFAMOUS 2, #280)
   }
 });
 
+test("a collection port's userdata/trophies/<set>.txt (God of War Collection PC, #297) is watched per game, a new line announced", async () => {
+  const library = path.join(temp, 'gowc');
+  const discPath = path.join(library, 'discs', 'GoWC');
+  fixture.makeCollectionDisc(discPath);
+  const reporter = path.join(__dirname, '..', '..', 'test', 'fixtures', 'ps3recomp-gowc');
+  const read = (set) => fs.readFileSync(path.join(reporter, `${set}.txt`));
+  const root = path.join(library, 'GoWC');
+  const trophies = fixture.makeUserdataPort(root, { disc: discPath, files: { 'NPWR00950_00.txt': read('NPWR00950_00'), 'NPWR00951_00.txt': read('NPWR00951_00') } });
+  writeDb([library]);
+  const records = discover();
+  assert.equal(records.length, 2);
+  assert.deepEqual(foldersOf(records).map((folder) => folder.dir), [trophies], 'one watch serves both games');
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    // As the port saves: beside the file, then renamed over it.
+    const file = path.join(trophies, 'NPWR00951_00.txt');
+    fs.writeFileSync(`${file}.new`, Buffer.concat([read('NPWR00951_00'), Buffer.from('12 1797490000\n')]));
+    fs.renameSync(`${file}.new`, file);
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal(ctx.sent.length, 1, 'neither game replays what it held at start');
+    assert.equal(ctx.sent[0].appid, 'ps3recomp-NPWR00951_00');
+    assert.equal(ctx.sent[0].gameDisplayName, 'God of War II');
+    assert.equal(ctx.sent[0].achievementDisplayName, 'Trophy 12');
+    assert.equal(ctx.sent[0].time, 1797490000);
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('the source switched off watches nothing', async () => {
   const ctx = context();
   ctx.options.achievement_source.ps3recomp = false;

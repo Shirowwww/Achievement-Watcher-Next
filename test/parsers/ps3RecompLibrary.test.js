@@ -38,6 +38,19 @@ test('a watched folder holding a PS3Recomp port previews it under its own source
   assert.deepEqual(await achievements.previewWatchedFolder(library, { ps3recomp: false }), [], 'the source switched off reads nothing');
 });
 
+test('a collection port holding two games previews two cards, one per trophy set, and its gow2.exe is no Gears of War 2 (#297)', async () => {
+  const library = makeTempDir('aw-ps3recomp-gowc-');
+  const discPath = path.join(library, 'discs', 'GoWC');
+  fixture.makeCollectionDisc(discPath);
+  const unlocks = (set, line) => [`${set}.txt`, `# God of War Collection PC: unlocked (trophy id, unix time)\n${line}\n`];
+  fixture.makeUserdataPort(path.join(library, 'GoWC'), { disc: discPath, files: Object.fromEntries([unlocks('NPWR00950_00', '18 1797484239'), unlocks('NPWR00951_00', '9 1797487871')]) });
+  const games = await achievements.previewWatchedFolder(library, { ps3recomp: true });
+  assert.deepEqual(games.map((g) => [g.appid, g.source]).sort(), [
+    ['ps3recomp-NPWR00950_00', 'PS3 Recomp'],
+    ['ps3recomp-NPWR00951_00', 'PS3 Recomp'],
+  ]);
+});
+
 test('PS3 Recomp rarity asks Sony for the NP id under the PS3 trophy service first', async () => {
   const rarity = require('../../app/util/rarity.js');
   const asked = [];

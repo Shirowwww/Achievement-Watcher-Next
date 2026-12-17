@@ -179,4 +179,72 @@ function writeTicks(file, rows) {
   write(file, `{\n  "trophies": [${rows.map(([id, unix]) => `\n    { "id": ${id}, "tick": ${tickOf(unix)} }`).join(',')}\n  ]\n}\n`);
 }
 
-module.exports = { NPCOMMID, TITLE_ID, TITLE, TROPHIES, write, sfm, buildTrp, trophyFiles, makeGame, makePort, writeUnlocks, makeInstalledSet, makeGamedataCopy, writeInstalledUnlocks, makeLauncherPort, writeTicks, tickOf, png: ps4.png };
+/*
+  God of War Collection PC's layout (#297): gow1.exe and gow2.exe, gowc.ini naming the disc copy, and
+  userdata/trophies/<set>.txt, one per game. The disc is a collection holding one set per game; its
+  lists are synthetic, titled the way the real sets are ("God of War® Trophies").
+*/
+const COLLECTION_ID = 'BCUS98229';
+const COLLECTION_SETS = [
+  { set: 'NPWR00950_00', title: 'God of War® Trophies', count: 36 },
+  { set: 'NPWR00951_00', title: 'God of War® II Trophies', count: 35 },
+];
+const collectionTrophies = (count) =>
+  Array.from({ length: count }, (_, id) => ({ id: String(id).padStart(3, '0'), ttype: id === 0 ? 'P' : 'B', hidden: 'no', en: [`Trophy ${id}`, `Earn trophy ${id}`] }));
+
+function collectionTrp({ set, title, count }) {
+  const trophies = collectionTrophies(count);
+  return buildTrp({ 'TROPCONF.SFM': sfm({ npcommid: set, title, trophies }), 'TROP.SFM': sfm({ npcommid: set, title, trophies }), 'ICON0.PNG': ps4.png(4, 4), 'TROP000.PNG': ps4.png() });
+}
+
+// The collection disc as a PS3_GAME folder in `discDir`, or as the decrypted image `discDir` names (.iso).
+function makeCollectionDisc(discDir) {
+  const sfo = ps4.buildSfo({ TITLE: 'God of War® Collection', TITLE_ID: COLLECTION_ID });
+  if (/\.iso$/i.test(discDir)) {
+    const { buildIso } = require(path.join(__dirname, 'iso9660.js'));
+    const files = { 'PS3_DISC.SFB': 'sfb', 'PS3_GAME/PARAM.SFO': sfo, 'PS3_GAME/USRDIR/EBOOT.BIN': 'elf' };
+    for (const set of COLLECTION_SETS) files[`PS3_GAME/TROPDIR/${set.set}/TROPHY.TRP`] = collectionTrp(set);
+    write(discDir, buildIso(files));
+    return discDir;
+  }
+  const gameRoot = path.join(discDir, 'PS3_GAME');
+  write(path.join(gameRoot, 'PARAM.SFO'), sfo);
+  for (const set of COLLECTION_SETS) write(path.join(gameRoot, 'TROPDIR', set.set, 'TROPHY.TRP'), collectionTrp(set));
+  write(path.join(gameRoot, 'USRDIR', 'EBOOT.BIN'), 'elf');
+  return gameRoot;
+}
+
+// The port with `files` (name -> content) in userdata/trophies and, when `disc` is given, gowc.ini's disc= line.
+function makeUserdataPort(root, { disc = '', files = {} } = {}) {
+  for (const exe of ['gamesel.exe', 'gow1.exe', 'gow2.exe']) write(path.join(root, exe), 'MZ');
+  if (disc) write(path.join(root, 'gowc.ini'), `[gowc]\ndisc=${disc}\nupdates=off\n`);
+  fs.mkdirSync(path.join(root, 'userdata', 'dev_hdd0', 'home', '00000001', 'savedata', `${COLLECTION_ID}_GOW1`), { recursive: true });
+  const trophies = path.join(root, 'userdata', 'trophies');
+  fs.mkdirSync(trophies, { recursive: true });
+  for (const [name, content] of Object.entries(files)) write(path.join(trophies, name), content);
+  return trophies;
+}
+
+module.exports = {
+  NPCOMMID,
+  TITLE_ID,
+  TITLE,
+  TROPHIES,
+  write,
+  sfm,
+  buildTrp,
+  trophyFiles,
+  makeGame,
+  makePort,
+  writeUnlocks,
+  makeInstalledSet,
+  makeGamedataCopy,
+  writeInstalledUnlocks,
+  makeLauncherPort,
+  writeTicks,
+  tickOf,
+  png: ps4.png,
+  COLLECTION_SETS,
+  makeCollectionDisc,
+  makeUserdataPort,
+};

@@ -30,7 +30,7 @@ const { SAVE_ROOTS, SAVE_FILE_NAMES, RAZOR1911_FILE } = require(path.join(__dirn
 const { SOURCE_LABEL, purchasedPlatformOf, isLaunchable } = require(path.join(__dirname, 'sourceIdentity.js'));
 const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
 
-const PS3_RECOMP_UNLOCKS = /^npwr\d{5}(?:_\d{2})?\.json$/;
+const PS3_RECOMP_UNLOCKS = /^npwr\d{5}(?:_\d{2})?\.json$|^npwr\d{5}_\d{2}\.txt$/;
 
 /*
   Emulator save files: the names the Watchdog watches, from the same table. SocialClub's are left

@@ -20,6 +20,10 @@
   A port RecompLauncher installs (recomplauncher.json naming PS3 discs) is found by
   ps3RecompLauncher.js. Its runtime fork names the unlock file after the whole set and stores PS3
   RTC ticks (microseconds since year 1) in "tick" rows, where upstream writes unix "timestamp"s.
+
+  A port may keep its unlocks as text in <port>/userdata/trophies/<NPWRnnnnn_NN>.txt, one file per
+  set, "<id> <unix seconds>" lines under a '#' title, the lists staying on the disc copy its .ini
+  names (disc= or game=). One port can hold several games: God of War Collection PC (#297).
 */
 
 const fs = require('fs');
@@ -64,6 +68,8 @@ const MAX_INSTALL_DIRECTORIES = 400;
 const MAX_CACHED_LISTS = 64;
 
 const INSTALLED_UNLOCKS = 'trophies.txt';
+const USERDATA_TROPHIES = ['userdata', 'trophies'];
+const USERDATA_UNLOCKS = /^NPWR\d{5}_\d{2}\.txt$/i;
 const INSTALLED_FILE = /^(?:TROP(?:_\d{2})?\.SFM|ICON0\.PNG|TROP\d{3,4}\.PNG)$/i;
 const MAX_INSTALLED_FILES = 512;
 const MAX_CHILD_FOLDERS = 64;
@@ -125,6 +131,8 @@ function readText(file) {
 function localPath(base, value) {
   const text = String(value || '').trim();
   if (!text) return '';
+  // Wine's Z: drive is the Linux root, where a native port reads the path its Proton launcher wrote.
+  if (process.platform !== 'win32' && /^[zZ]:[\\/]/.test(text)) return relocated(path.resolve('/', text.slice(2).replace(/\\/g, '/')), base);
   const host = WINDOWS_ABSOLUTE.test(text) && process.platform !== 'win32' ? hostsFor(base)[0] : null;
   return relocated(path.resolve(base, (host && host.localPath(text)) || text), base);
 }
@@ -202,7 +210,46 @@ function installedSets(root) {
   return all.concat(beside.filter((set) => !all.some((known) => known.npcommid === set.npcommid)));
 }
 
-const hasEvidence = (root) => hasPortEvidence(root) || launcher.isPort(root) || installedSets(root).length > 0;
+const userdataUnlockFiles = (root) => readDirectory(path.join(root, ...USERDATA_TROPHIES)).filter((entry) => entry.isFile() && USERDATA_UNLOCKS.test(entry.name));
+
+// The disc copies a userdata port may play: those its .ini files name, else one straight beside it.
+function userdataDiscs(root) {
+  const ctx = { readDirectory, localPath, debug };
+  const named = launcher.gamePaths(root, ctx, ['disc', 'game']);
+  const beside = readDirectory(root)
+    .filter((entry) => (entry.isFile() && /\.iso$/i.test(entry.name)) || (entry.isDirectory() && !USERDATA_TROPHIES.includes(entry.name.toLowerCase())))
+    .slice(0, MAX_CHILD_FOLDERS)
+    .map((entry) => path.join(root, entry.name));
+  return (named.length > 0 ? named : [root, ...beside]).map((dir) => launcher.discAt(dir, ctx)).filter(Boolean);
+}
+
+// One game per set of the first disc holding a set the port saved unlocks for, each read from its own file.
+function userdataGames(root) {
+  const files = userdataUnlockFiles(root);
+  if (files.length === 0) return [];
+  const dir = path.join(root, ...USERDATA_TROPHIES);
+  const onDisk = new Map(files.map((entry) => [entry.name.toUpperCase(), entry.name]));
+  for (const disc of userdataDiscs(root)) {
+    const listed = disc
+      .sets()
+      .filter((set) => SET_ID.test(set))
+      .slice(0, MAX_SETS)
+      .map((set) => ({ set, list: disc.trophy(set) }))
+      .filter((entry) => entry.list);
+    if (!listed.some(({ set }) => onDisk.has(`${set}.TXT`))) continue;
+    const sfo = formats.readSfo(disc.sfo()) || {};
+    const titleId = TITLE_ID.test(sfo.TITLE_ID || '') ? sfo.TITLE_ID : '';
+    return listed.map(({ set, list }) => {
+      const progressFile = path.join(dir, onDisk.get(`${set}.TXT`) || `${set}.txt`);
+      // The sets share one folder: a reset or relock of one game touches its own file only.
+      return { appid: `ps3recomp-${set}`, installRoot: root, gameRoot: disc.gameRoot, titleId, title: sfo.TITLE || titleId, npcommid: set, ...list, exe: '', trophiesDir: dir, progressFile, savePath: progressFile };
+    });
+  }
+  debug.log(`[ps3recomp] '${root}': unlocks in userdata/trophies but no disc copy holding their sets`);
+  return [];
+}
+
+const hasEvidence = (root) => hasPortEvidence(root) || launcher.isPort(root) || installedSets(root).length > 0 || userdataUnlockFiles(root).length > 0;
 
 // The binary a repository build leaves in build/ or build/Release/, when there is exactly one.
 function builtBinary(root) {
@@ -326,6 +373,11 @@ function installedGames(root) {
 
 // The games of the port at `root` (one per trophy set), [] when `root` is not one.
 function detect(root) {
+  const found = layoutGames(root);
+  return found.concat(userdataGames(root).filter((game) => !found.some((known) => known.appid === game.appid)));
+}
+
+function layoutGames(root) {
   const installed = installedGames(root);
   if (launcher.isPort(root)) {
     const launched = launcher.games(root, { readDirectory, localPath, debug });
@@ -389,7 +441,7 @@ function scan(dir) {
   return discover(dir).map((target) => ({
     appid: target.appid,
     source: SOURCE,
-    data: { type: TYPE, ...target, gameDir: target.installRoot, path: target.trophiesDir, trustedInstalled: true },
+    data: { type: TYPE, ...target, gameDir: target.installRoot, path: target.savePath || target.trophiesDir, trustedInstalled: true },
   }));
 }
 
@@ -453,6 +505,7 @@ function readUnlocks(data) {
   const info = data && typeof data === 'object' ? data : {};
   const none = { unlocked: new Map(), unstable: false };
   if (info.trophyDir) return readInstalledUnlocks(info);
+  if (USERDATA_UNLOCKS.test(path.basename(String(info.progressFile || '')))) return readTextUnlocks(info.progressFile, trophyIds(info.trophyFile, readContainer, info.trophyEntry || ''));
   if (!info.progressFile || !PROGRESS_NAME.test(path.basename(String(info.progressFile)))) return none;
   return readJsonUnlocks(info.progressFile, trophyIds(info.trophyFile, readContainer, info.trophyEntry || ''));
 }
@@ -487,17 +540,20 @@ function unixRow(row) {
 // One "<id> <unix seconds> <name>" line per unlock under '#' comment lines, as RACiT's state_load() reads it.
 const INSTALLED_ROW = /^(\d{1,4})(?:[ \t]+(\d{1,12}))?(?:[ \t]|$)/;
 
-// trophies.txt is rewritten whole and every line ends in a newline: an empty or cut file is one being written.
 function readInstalledUnlocks(info) {
-  const none = { unlocked: new Map(), unstable: false };
   const name = path.basename(String(info.progressFile || ''));
-  if (name !== INSTALLED_UNLOCKS && !PROGRESS_NAME.test(name)) return none;
+  if (name !== INSTALLED_UNLOCKS && !PROGRESS_NAME.test(name)) return { unlocked: new Map(), unstable: false };
   const ids = trophyIds(path.join(info.trophyDir, 'TROP.SFM'), (file) => readInstalledContainer(path.dirname(file), /^TROP\.SFM$/i));
-  if (name !== INSTALLED_UNLOCKS) return readJsonUnlocks(info.progressFile, ids);
-  if (!ids || !fs.existsSync(info.progressFile)) return none;
-  const raw = formats.readBounded(info.progressFile, MAX_PROGRESS_BYTES);
+  return name === INSTALLED_UNLOCKS ? readTextUnlocks(info.progressFile, ids) : readJsonUnlocks(info.progressFile, ids);
+}
+
+// A text unlock file is rewritten whole and every line ends in a newline: an empty or cut file is one being written.
+function readTextUnlocks(file, ids) {
+  const none = { unlocked: new Map(), unstable: false };
+  if (!ids || !fs.existsSync(file)) return none;
+  const raw = formats.readBounded(file, MAX_PROGRESS_BYTES);
   if (!raw) {
-    debug.warn(`[ps3recomp] '${info.progressFile}' is not a regular file under ${MAX_PROGRESS_BYTES} bytes, ignored`);
+    debug.warn(`[ps3recomp] '${file}' is not a regular file under ${MAX_PROGRESS_BYTES} bytes, ignored`);
     return none;
   }
   const text = raw.toString('utf8');
@@ -575,7 +631,7 @@ module.exports.getGameData = getGameData;
 module.exports.iconDirFor = iconDirFor;
 module.exports.isProgressName = (name) => {
   const base = path.basename(String(name || ''));
-  return PROGRESS_NAME.test(base) || base.toLowerCase() === INSTALLED_UNLOCKS;
+  return PROGRESS_NAME.test(base) || USERDATA_UNLOCKS.test(base) || base.toLowerCase() === INSTALLED_UNLOCKS;
 };
 // A port is listed by this source; one without its game yet is not a game for the unconfigured scan.
 module.exports.isPortFolder = (dir) => hasEvidence(String(dir || ''));

@@ -480,6 +480,11 @@ function portTarget(target) {
     debug.warn(`[x360recomp] '${target.dir}' is not listed: ${resolved.skip}`);
     return null;
   }
+  // A program name a PS3 port uses too (gow2.exe, God of War Collection PC #297) is that port's without an Xbox 360 disc.
+  if (!target.hollow && !resolved.xex && require(path.join(__dirname, 'ps3Recomp.js')).isPortFolder(target.dir)) {
+    debug.log(`[x360recomp] '${target.dir}' is a PS3 port, not ${resolved.port}`);
+    return null;
+  }
   return { ...resolved, gameDir: target.dir, exe: resolved.exe || target.exe, folder: target.folder };
 }
 

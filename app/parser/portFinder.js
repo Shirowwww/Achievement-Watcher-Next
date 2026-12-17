@@ -23,6 +23,7 @@ const FILES = [
   ['**/user/trophies/*/trophies.tsv', /(^|\/)user\/trophies\/[^/]+\/trophies\.tsv$/i, 3],
   ['**/installer/launch.txt', /(^|\/)installer\/launch\.txt$/i, 1], // PS3Recomp
   ['**/ps3recomp.toml', /(^|\/)ps3recomp\.toml$/i, 0],
+  ['**/userdata/trophies/NPWR*_*.txt', /(^|\/)userdata\/trophies\/NPWR\d{5}_\d{2}\.txt$/i, 2], // a PS3 port's text unlocks
   ['**/RaCACiT Launcher.exe', /(^|\/)RaCACiT Launcher\.exe$/i, 0], // RACiT, its sets in data/dev_hdd0
   ['**/recomplauncher.json', /(^|\/)recomplauncher\.json$/i, 0], // a RecompLauncher port; its reader checks the console
   ['**/app0/eboot.bin', /(^|\/)app0\/eboot\.bin$/i, 1], // an AnyPS5 port runs beside its game's app0
@@ -59,7 +60,7 @@ function portFolders(root, relatives) {
 }
 
 // Folders inside a port that point at it from one level down: out/boot-linked.bin, tools/probe_*.py...
-const PORT_SUBFOLDERS = new Set(['out', 'tools', 'launcher', 'installer', 'app0', '_trophy', 'hdd']);
+const PORT_SUBFOLDERS = new Set(['out', 'tools', 'launcher', 'installer', 'app0', '_trophy', 'hdd', 'userdata']);
 
 // Whether one listing of a folder's top looks like a port's, for its reader to confirm.
 function looksLikePort(entries) {

@@ -183,8 +183,9 @@ function trophyEntry(trophy, local, english, icon) {
   };
 }
 
+// A set's title-name may be the list's name, "<Game> Trophies", as psnLibrary.cleanTitleName knows.
 function cleanTitle(text) {
-  return String(text || '').replace(/[™®©]/g, '').replace(/\s+/g, ' ').trim();
+  return String(text || '').replace(/[™®©]/g, '').replace(/\s+/g, ' ').trim().replace(/\s+(?:trophies|trophy set)$/i, '');
 }
 
 // The library's game data of a record; `iconDirFor(appid)` is where its trophy icons are written.

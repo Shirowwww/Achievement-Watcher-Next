@@ -12,7 +12,7 @@ const path = require('path');
 const recompLauncher = require(path.join(__dirname, 'recompLauncher.js'));
 const quiver = require(path.join(__dirname, '..', 'parser', 'quiver.js'));
 const portFinder = require(path.join(__dirname, '..', 'parser', 'portFinder.js'));
-const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
+const { pathKey, hostPaths } = require(path.join(__dirname, 'winHosts.js'));
 const { knownUserDataDir } = require(path.join(__dirname, 'userDataPath.js'));
 
 // Library entries known only by an executable: a folder with no appid, or a game added by hand.
@@ -47,11 +47,15 @@ function chosenPortFolders(userData = knownUserDataDir()) {
   return exes.map((exe) => path.dirname(exe)).filter((dir) => portFinder.looksLikePort(listing(dir)));
 }
 
+// Ports a launcher installs at a fixed place in the user's data: God of War Collection PC's on Linux.
+const DATA_INSTALLS = [['gowc-pc', 'game']];
+const dataInstallFolders = () => DATA_INSTALLS.flatMap((parts) => hostPaths('LOCALAPPDATA', ...parts)).filter((dir) => listing(dir) !== null);
+
 // `near`: folders AW already watches, the only places a portable Quiver is looked for.
 function installFolders({ near = [], userData } = {}) {
   const seen = new Set();
   const folders = [];
-  const launched = [...recompLauncher.installFolders(), ...quiver.installedFolders(undefined, { near }).map((install) => install.dir)];
+  const launched = [...recompLauncher.installFolders(), ...quiver.installedFolders(undefined, { near }).map((install) => install.dir), ...dataInstallFolders()];
   for (const dir of [...launched, ...chosenPortFolders(userData)]) {
     const key = pathKey(dir);
     if (seen.has(key)) continue;

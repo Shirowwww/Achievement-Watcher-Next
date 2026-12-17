@@ -68,16 +68,17 @@ function manifestOf(root) {
 const isPort = (root) => manifestOf(root) !== null;
 const dataDirOf = (root) => (isRealDirectory(path.join(root, DATA_DIR)) ? path.join(root, DATA_DIR) : root);
 
-// The game= paths of the port's own .ini files in {data}, as the port would open them.
-function gamePaths(data, ctx) {
+// The game= (or `keys`=) paths of the port's own .ini files in {data}, as the port would open them.
+function gamePaths(data, ctx, keys = ['game']) {
+  const line = new RegExp(`^\\s*(?:${keys.join('|')})\\s*=\\s*(.+?)\\s*$`, 'i');
   const found = new Map();
   const files = ctx
     .readDirectory(data)
     .filter((entry) => entry.isFile() && /\.ini$/i.test(entry.name))
     .slice(0, MAX_INI_FILES);
   for (const entry of files) {
-    for (const line of textOf(formats.readBounded(path.join(data, entry.name), MAX_INI_BYTES)).split(/\r?\n/)) {
-      const match = /^\s*game\s*=\s*(.+?)\s*$/.exec(line);
+    for (const text of textOf(formats.readBounded(path.join(data, entry.name), MAX_INI_BYTES)).split(/\r?\n/)) {
+      const match = line.exec(text);
       if (match) found.set(match[1], ctx.localPath(data, match[1]));
     }
   }
@@ -156,4 +157,4 @@ function games(root, ctx) {
     }));
 }
 
-module.exports = { games, isPort, MANIFEST };
+module.exports = { games, isPort, gamePaths, discAt, MANIFEST };

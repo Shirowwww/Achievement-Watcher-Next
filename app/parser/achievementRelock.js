@@ -65,7 +65,7 @@ function x360Format(name) {
 function formatFor(fileName, source = '') {
   const name = String(fileName || '').toLowerCase();
   if (String(source).trim().toLowerCase() === X360_SOURCE) return x360Format(name);
-  if (String(source).trim().toLowerCase() === PS3_SOURCE) return /^npwr\d{5}(?:_\d{2})?\.json$/.test(name) ? 'ps3recomp-json' : name === 'trophies.txt' ? 'ps3recomp-txt' : null;
+  if (String(source).trim().toLowerCase() === PS3_SOURCE) return /^npwr\d{5}(?:_\d{2})?\.json$/.test(name) ? 'ps3recomp-json' : name === 'trophies.txt' || /^npwr\d{5}_\d{2}\.txt$/.test(name) ? 'ps3recomp-txt' : null;
   if (REFUSED_FILES[name]) return `refuse:${REFUSED_FILES[name]}`;
   if (name === 'stats.json') return 'stats-json';
   if (INI_FILES.has(name)) return 'ini';
@@ -103,7 +103,8 @@ const EDITORS = {
   // XEXRecomp's records are XLLN's shape: 16 bytes opening on a u32 LE id.
   'x360-xexrecomp': (ctx) => eachId(ctx.x360Ids, binary.relockXlln),
   'ps3recomp-json': (ctx) => ctx.number != null && viaUtf8((source) => lazy('ps3Recomp.js').relockUnlocks(source, ctx.number)),
-  'ps3recomp-txt': (ctx) => ctx.number != null && viaUtf8((source) => lazy('ps3Recomp.js').relockInstalledUnlocks(source, ctx.number)),
+  // Byte for byte: a port may write its '#' title line in Latin-1 (God of War Collection PC's "War\xae").
+  'ps3recomp-txt': (ctx) => ctx.number != null && viaText((source) => lazy('ps3Recomp.js').relockInstalledUnlocks(source, ctx.number)),
   xlln: (ctx) => ctx.number != null && ((buffer) => binary.relockXlln(buffer, ctx.number)),
   ff7: (ctx) => ctx.ff7Bit != null && ((buffer) => binary.relockBit(buffer, ctx.ff7Bit)),
   'rune-uplay': (ctx) => viaText((source) => text.relockKeyValues(source, ctx.name)),
