@@ -179,7 +179,7 @@ function getIgnoredAppids() {
 }
 
 // Steam sells non-game apps (DSX, Lossless Scaling, SteamVR, etc.) that would inflate playtime if
-// tracked as one; appinfo.vdf's common.type is Steam's own local, offline verdict for excluding them.
+// tracked as one; the local catalogue's common.type is Steam's own offline verdict for excluding them.
 const steamCatalogue = { path: '', resolved: false };
 const nonGameVerdicts = new Map();
 
@@ -200,7 +200,7 @@ async function resolveSteamCataloguePath() {
   steamCatalogue.resolved = true;
   try {
     for (const value of await steamClientCandidates()) {
-      if (value && fs.existsSync(path.join(value, 'appcache', 'appinfo.vdf'))) {
+      if (value && require(sharedAppModulePath('parser/steamAppInfo.js')).hasCatalogue(value)) {
         steamCatalogue.path = value;
         break;
       }
@@ -213,7 +213,7 @@ async function resolveSteamCataloguePath() {
 }
 
 /*
-  Judges every appid not judged yet from one parse of appinfo.vdf, then lets the parse go. Parsing
+  Judges every appid not judged yet from one parse of the catalogue, then lets the parse go. Parsing
   per appid cost ~30 ms each, and a game index holds hundreds to tens of thousands of rows: a
   27,606-row legacy catalogue kept the monitor's event loop blocked for about 17 minutes (#137).
 */

@@ -269,7 +269,7 @@ async function addLocallyKnownSteamApps(
 
   const owners = [...new Set(stats.map((entry) => String(entry.userID)))];
   if (owners.length === 0) return list;
-  if (!hasCatalogue) debug.log('[steam] no readable Steam catalogue (appcache/appinfo.vdf): only install manifests add games');
+  if (!hasCatalogue) debug.log('[steam] no readable Steam catalogue (appcache/appinfo.vdf or appcache/appinfo/): only install manifests add games');
 
   const known = new Set(list.map((entry) => String(entry.appID)));
   const candidates = new Map(); // appid -> is it on disk right now?

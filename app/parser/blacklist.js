@@ -28,10 +28,10 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
 
 /*
   DLC, demos and tools are filtered at discovery from Steam's own local catalogue
-  (parser/steamAppInfo.js reads appcache/appinfo.vdf), which is offline, keyless and complete. This
-  list is now only the handful of Steam utility appids plus whatever the user hid by hand; the
-  remote bogus list it used to merge lived on a host that no longer resolves, and asking for it cost
-  a failed lookup on every discovery.
+  (parser/steamAppInfo.js reads appcache/appinfo.vdf or its v42 shards), which is offline, keyless
+  and complete. This list is now only the handful of Steam utility appids plus whatever the user
+  hid by hand; the remote bogus list it used to merge lived on a host that no longer resolves, and
+  asking for it cost a failed lookup on every discovery.
 */
 function excludedIds() {
   let exclude = [

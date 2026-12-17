@@ -1,7 +1,8 @@
 'use strict';
 
-// Steam's local app catalogue (appcache/appinfo.vdf): answers "is this appid a game" fully offline,
-// since GetAppList/the store can be rate-limited. Binary KV, magic 0x07564427/28/29; v29 adds a string table.
+// Steam's local app catalogue: answers "is this appid a game" fully offline, since GetAppList/the store
+// can be rate-limited. appcache/appinfo.vdf (magic 0x07564427/28/29), or since Nov 2026 (v42) 256
+// shard files appcache/appinfo/appinfo_XX.vdf, each with its own string table.
 
 const fs = require('fs');
 const path = require('path');
@@ -16,6 +17,15 @@ module.exports.initDebug = ({ logger }) => {
 const MAGIC_V27 = 0x07564427;
 const MAGIC_V28 = 0x07564428;
 const MAGIC_V29 = 0x07564429;
+const MAGIC_V42 = 0x0756442a;
+
+// v42 shard: header, index, string table, data. Layout: github.com/ValveResourceFormat/SteamAppInfo
+const SHARD_HEADER_SIZE = 44;
+const SHARD_ENTRY_FIXED_SIZE = 16; // appid, data offset, data size, size of the rest of the entry
+const SHARD_DATA_SHA1_SIZE = 20; // each data entry starts with the sha1 of its binary KV
+const SHARD_FILE = /^appinfo_[0-9a-f]{2}\.vdf$/i;
+// Validating the shards costs 256 stats (~4 ms), and callers look appids up one by one.
+const SHARD_RECHECK_MS = 2000;
 
 /*
   The binary KV reader below looks like the one in parser/steamOfficial.js, but the two read
@@ -112,8 +122,48 @@ function summarize(appid, kv) {
   return summary;
 }
 
+function readShardStrings(buf, start, end, count) {
+  if (count > end - start) throw new Error(`string table announces ${count} entries, more than the shard holds`);
+  const table = Array.from({ length: count });
+  let off = start;
+  for (let i = 0; i < count; i++) {
+    const read = readCString(buf, off);
+    if (read.next > end) throw new Error('string table runs past its declared size');
+    table[i] = read.value;
+    off = read.next;
+  }
+  return table;
+}
+
+function parseAppInfoShard(buf) {
+  if (buf.length < SHARD_HEADER_SIZE) throw new Error('appinfo shard shorter than its header');
+  const field = (index) => buf.readUInt32LE(index * 4);
+  const [appCount, indexSize, stringCount, stringSize, dataSize] = [field(4), field(5), field(6), field(7), field(8)];
+  const stringStart = SHARD_HEADER_SIZE + indexSize;
+  const dataStart = stringStart + stringSize;
+  const dataEnd = dataStart + dataSize;
+  if (dataEnd > buf.length) throw new Error('appinfo shard sections run past the end of the file');
+  const table = readShardStrings(buf, stringStart, dataStart, stringCount);
+  const byAppid = new Map();
+  let off = SHARD_HEADER_SIZE;
+  for (let i = 0; i < appCount && off + SHARD_ENTRY_FIXED_SIZE <= stringStart; i++) {
+    const appid = buf.readUInt32LE(off);
+    const start = dataStart + buf.readUInt32LE(off + 4);
+    const end = Math.min(start + buf.readUInt32LE(off + 8), dataEnd);
+    off += SHARD_ENTRY_FIXED_SIZE + buf.readUInt32LE(off + 12);
+    try {
+      const summary = summarize(appid, parseNode(buf, start + SHARD_DATA_SHA1_SIZE, table, end).obj);
+      if (summary) byAppid.set(summary.appid, summary);
+    } catch {
+      // One unreadable record must not cost the rest of the shard.
+    }
+  }
+  return byAppid;
+}
+
 function parseAppInfo(buf) {
   const magic = buf.readUInt32LE(0);
+  if (magic === MAGIC_V42) return parseAppInfoShard(buf);
   if (magic !== MAGIC_V27 && magic !== MAGIC_V28 && magic !== MAGIC_V29) {
     throw new Error(`unknown appinfo magic 0x${magic.toString(16)}`);
   }
@@ -148,13 +198,75 @@ function parseAppInfo(buf) {
 // Re-read only when Steam has rewritten the file; the ~4 MB parse is otherwise once per session.
 let cache = { file: '', mtimeMs: 0, size: 0, byAppid: null };
 
+// The shard files present, or null when there are none. Throws only if one vanishes mid-listing.
+function listShards(dir) {
+  let names;
+  try {
+    names = fs.readdirSync(dir).filter((name) => SHARD_FILE.test(name));
+  } catch {
+    return null;
+  }
+  if (names.length === 0) return null;
+  return names.sort().map((name) => {
+    const file = path.join(dir, name);
+    const { mtimeMs, size } = fs.statSync(file);
+    return { file, mtimeMs, size };
+  });
+}
+
+function readShards(shards) {
+  const byAppid = new Map();
+  const failures = [];
+  let locked = false;
+  for (const shard of shards) {
+    try {
+      for (const [appid, summary] of parseAppInfo(fs.readFileSync(shard.file))) byAppid.set(appid, summary);
+    } catch (err) {
+      failures.push(`${path.basename(shard.file)}: ${err.message || err}`);
+      if (err.code) locked = true; // a read error, not a bad format: worth another try
+    }
+  }
+  return { byAppid, failures, locked };
+}
+
+function loadShards(dir) {
+  const now = Date.now();
+  if (cache.byAppid && cache.file === dir && now - cache.checkedAt < SHARD_RECHECK_MS) return cache.byAppid;
+  let shards;
+  try {
+    shards = listShards(dir);
+  } catch {
+    return null; // Steam is rewriting the folder; the next call reads it
+  }
+  if (!shards) return null;
+  const mtimeMs = Math.max(...shards.map((shard) => shard.mtimeMs));
+  const size = shards.reduce((sum, shard) => sum + shard.size, 0);
+  const fresh = { file: dir, mtimeMs, size, count: shards.length, checkedAt: now };
+  if (cache.byAppid && cache.file === dir && cache.mtimeMs === mtimeMs && cache.size === size && cache.count === shards.length) {
+    cache = { ...fresh, byAppid: cache.byAppid };
+    return cache.byAppid;
+  }
+  const { byAppid, failures, locked } = readShards(shards);
+  // A shard Steam held open must not stay missing until it next rewrites it.
+  cache = { ...fresh, ...(locked ? { mtimeMs: -1 } : {}), byAppid };
+  if (failures.length === shards.length) {
+    debug.log(`[steam-appinfo] could not read the local Steam app cache: ${failures[0]}`);
+  } else {
+    const unreadable = failures.length > 0 ? `, ${failures.length} unreadable (${failures[0]})` : '';
+    debug.log(`[steam-appinfo] read ${byAppid.size} app record(s) from ${shards.length} local Steam cache shard(s)${unreadable} in ${Date.now() - now}ms`);
+  }
+  return byAppid;
+}
+
+// The single appinfo.vdf when present (Steam deletes it once it has written the shards), else the shards.
 function load(steamPath) {
-  const file = path.join(String(steamPath || ''), 'appcache', 'appinfo.vdf');
+  const appcache = path.join(String(steamPath || ''), 'appcache');
+  const file = path.join(appcache, 'appinfo.vdf');
   let stat;
   try {
     stat = fs.statSync(file);
   } catch {
-    return null;
+    return loadShards(path.join(appcache, 'appinfo'));
   }
   if (cache.byAppid && cache.file === file && cache.mtimeMs === stat.mtimeMs && cache.size === stat.size) return cache.byAppid;
   try {
@@ -179,6 +291,17 @@ module.exports.releaseCache = () => {
 
 module.exports.load = load;
 module.exports.parseAppInfo = parseAppInfo;
+
+// Whether this Steam folder holds a catalogue in either layout, without parsing it.
+module.exports.hasCatalogue = (steamPath) => {
+  const appcache = path.join(String(steamPath || ''), 'appcache');
+  if (fs.existsSync(path.join(appcache, 'appinfo.vdf'))) return true;
+  try {
+    return fs.readdirSync(path.join(appcache, 'appinfo')).some((name) => SHARD_FILE.test(name));
+  } catch {
+    return false;
+  }
+};
 
 module.exports.lookup = (steamPath, appid) => {
   const byAppid = load(steamPath);

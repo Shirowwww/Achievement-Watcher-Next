@@ -45,7 +45,9 @@ test('judging a whole game index reads the Steam catalogue once', async (t) => {
   const fs = require('fs');
   const path = require('path');
   const appInfo = require('../../app/parser/steamAppInfo.js');
-  const catalogue = path.join(steamPath, 'appcache', 'appinfo.vdf').toLowerCase();
+  // The single appinfo.vdf, or the 256 v42 shards under appcache/appinfo/: each file read once.
+  const appcache = path.join(steamPath, 'appcache').toLowerCase();
+  const isCatalogueFile = (file) => /[\\/]appinfo(\.vdf|[\\/]appinfo_[0-9a-f]{2}\.vdf)$/.test(file) && file.startsWith(appcache);
 
   // Appids no other test here has judged, so none is cached yet: games, tools, unknown ids.
   const appids = ['570', '730', '228980', '1070560', '1493710', '888888881', '888888882', 'ab12cd34ef56ab12cd34ef56ab12cd34'];
@@ -54,9 +56,10 @@ test('judging a whole game index reads the Steam catalogue once', async (t) => {
   appInfo.releaseCache();
 
   const realRead = fs.readFileSync;
-  let reads = 0;
+  const reads = new Map();
   fs.readFileSync = function (file, ...rest) {
-    if (String(file).toLowerCase() === catalogue) reads++;
+    const key = String(file).toLowerCase();
+    if (isCatalogueFile(key)) reads.set(key, (reads.get(key) || 0) + 1);
     return realRead.call(this, file, ...rest);
   };
   try {
@@ -65,7 +68,8 @@ test('judging a whole game index reads the Steam catalogue once', async (t) => {
   } finally {
     fs.readFileSync = realRead;
   }
-  assert.equal(reads, 1, 'the catalogue must be parsed once for the whole list, not once per appid');
+  assert.ok(reads.size > 0, 'the catalogue must have been read');
+  assert.ok([...reads.values()].every((count) => count === 1), 'the catalogue must be parsed once for the whole list, not once per appid');
   assert.ok([...expected.values()].some(Boolean), 'the list must hold at least one non-game for the check to mean anything');
 });
 

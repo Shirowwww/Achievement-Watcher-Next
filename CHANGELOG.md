@@ -73,6 +73,10 @@ renamed in 3.9.0 and the history is kept under one file.
   catalogue could not be read, an installed game with no achievements, such as Final Fantasy XIV
   Online, left the library. Its Steam install now keeps it there, with Steam's own tools and
   runtimes still left out.
+- **Steam's app catalogue is read again on the December 2026 Steam client.** That client splits its
+  local catalogue into 256 small files, which AW Next did not know, so owned Steam games that were
+  never installed were missing in "owned" mode and the Watchdog could count Steam tools such as
+  Proton as games in playtime. Both layouts are read now.
 - **Your theme from the first frame.** Opening AW Next, from the start menu or the tray, no longer
   shows the default blue for a moment before your theme, nor switches it over piece by piece. Every
   theme counts: built-in, custom, imported or your own CSS.
