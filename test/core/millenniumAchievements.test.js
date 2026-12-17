@@ -12,6 +12,7 @@ const { toSteamAchievements, toSteamQueries, toProgressEntry, readFeedMessage, t
 const { injectLockedStyle, injectInOpenDocuments, LOCKED_MARKER: STYLE_MARKER, LOCKED_STYLE_ID } = require('../../millennium/frontend/lockedIcon.ts');
 const { LOCKED_MARKER, lockedIcon } = require('../../millennium/frontend/achievements.ts');
 const { keepsSeparateLists } = require('../../millennium/frontend/cartridges.ts');
+const { passOwnIcons, isOwnIconUrl } = require('../../millennium/frontend/iconUrls.ts');
 
 const BADGE = 'data:image/svg+xml,badge';
 
@@ -231,4 +232,59 @@ test('every open Steam window gets the rule: the main document and the popups St
     globalThis.g_PopupManager = saved.manager;
   }
   for (const doc of [main, library, bigPicture]) assert.equal(doc.head.children.length, 1);
+});
+
+// The 2026-12 client's urlStore: the query keeps the icon's file name, the builder makes the URL when drawing.
+class NewClientUrlStore {
+  BuildCachedAchievementIconURL(appid, file) {
+    return `https://shared.cdn/community_assets/images/apps/${appid}/${file}`;
+  }
+}
+
+function drawnIcons(store, queries) {
+  const appid = queries.schema.appid | 0; // Steam's CEF hands a shortcut id signed
+  return queries.schema.groups[0].achievements.map((a) => [store.BuildCachedAchievementIconURL(appid, a.icon_achieved), store.BuildCachedAchievementIconURL(appid, a.icon_unachieved)]);
+}
+
+test('on the 2026-12 client, a shortcut icon built from a whole URL came out blank', () => {
+  const queries = toSteamQueries(game([achievement('A', { unlocked: true, unlockedAt: 5 }), achievement('B', { iconLocked: '' })]), 0x9c4b2a11, '7656', BADGE);
+
+  const [[unlocked]] = drawnIcons(new NewClientUrlStore(), queries);
+
+  assert.equal(unlocked, `https://shared.cdn/community_assets/images/apps/${0x9c4b2a11 | 0}/https://cdn/A.jpg`);
+});
+
+test('the icon builder hands a shortcut its own URLs back, the locked marker and badge included', () => {
+  const store = new NewClientUrlStore();
+  const queries = toSteamQueries(game([achievement('A', { unlocked: true, unlockedAt: 5 }), achievement('B', { iconLocked: '' }), achievement('C', { icon: '', iconLocked: '' })]), 0x9c4b2a11, '7656', BADGE);
+
+  assert.equal(passOwnIcons(store), 1);
+
+  assert.deepEqual(drawnIcons(store, queries), [
+    ['https://cdn/A.jpg', 'https://cdn/A_gray.jpg'],
+    ['https://cdn/B.jpg', `https://cdn/B.jpg${LOCKED_MARKER}`],
+    [BADGE, BADGE],
+  ]);
+});
+
+test("Steam games and file names keep Steam's own icon builder, and wrapping twice wraps once", () => {
+  const store = new NewClientUrlStore();
+  passOwnIcons(store);
+  const once = store.BuildCachedAchievementIconURL;
+
+  assert.equal(passOwnIcons(store), 1);
+  assert.equal(store.BuildCachedAchievementIconURL, once);
+  assert.equal(store.BuildCachedAchievementIconURL(570, 'https://cdn/x.jpg'), 'https://shared.cdn/community_assets/images/apps/570/https://cdn/x.jpg');
+  assert.equal(store.BuildCachedAchievementIconURL(0x9c4b2a11, 'abc123.jpg'), `https://shared.cdn/community_assets/images/apps/${0x9c4b2a11}/abc123.jpg`);
+  assert.equal(isOwnIconUrl('2621123089', 'blob:x'), true);
+  assert.equal(isOwnIconUrl(-1, 'abc.jpg'), false);
+});
+
+test('a client without the icon builder, or no urlStore at all, is left as it is', () => {
+  const oldClient = { ResolveURL: () => 'x' };
+
+  assert.equal(passOwnIcons(oldClient), 0);
+  assert.deepEqual(Object.keys(oldClient), ['ResolveURL']);
+  assert.equal(passOwnIcons(undefined), 0);
+  assert.equal(passOwnIcons(Object.freeze(new NewClientUrlStore())), 0);
 });

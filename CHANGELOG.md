@@ -59,6 +59,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Achievement icons show again on Steam's game page with the December 2026 Steam client.** That
+  client builds each icon's address itself from a Steam file name, which turned the full addresses
+  AW Next hands it into empty squares, unlocked achievements included. The Millennium plugin 0.1.7
+  gives Steam the icons as they are for non-Steam games and leaves Steam's own games alone.
 - **Locked achievements look locked on Steam's game page.** Many sources have no grey icon of their own,
   so a locked achievement showed its full-colour icon and looked unlocked. The Millennium plugin 0.1.6
   now greys those icons; an icon that already has a grey version is left as it is.

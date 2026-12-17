@@ -5,6 +5,7 @@ import { createFeed, type Feed } from './feed';
 import { loadShortcuts, questionFor, shortcutIds, waitForLibrary } from './shortcuts';
 import { currentSteamId, hookAppDetails, hookFullStore, hookQueries, patchSections, publish, withdraw } from './steamStores';
 import { injectInOpenDocuments, watchDocuments } from './lockedIcon';
+import { passOwnIconsInSteam } from './iconUrls';
 import { setModuleRegistry } from './steamLookup';
 
 /*
@@ -60,7 +61,8 @@ function standaloneSink(): Sink {
   watchDocuments(log);
   const lookup = (appid: number) => served.get(appid);
   const ready = [patchSections((appid) => served.has(appid), log), hookAppDetails(lookup, log), hookFullStore(lookup, log), hookQueries(log)];
-  log(`drawing in Steam's own sections (sections ${ready[0]}, page ${ready[1]}, full list ${ready[2]}, queries ${ready[3]})`);
+  const iconBuilders = passOwnIconsInSteam();
+  log(`drawing in Steam's own sections (sections ${ready[0]}, page ${ready[1]}, full list ${ready[2]}, queries ${ready[3]}, icon builders ${iconBuilders})`);
   return async (appid, game) => {
     const steam = toSteamAchievements(game, BADGE);
     if (!steam) {
@@ -68,6 +70,7 @@ function standaloneSink(): Sink {
       return false;
     }
     served.set(appid, steam);
+    passOwnIconsInSteam();
     injectInOpenDocuments();
     publish(appid, steam, toSteamQueries(game, appid, currentSteamId(), BADGE), log);
     return true;
