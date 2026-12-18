@@ -1,12 +1,13 @@
 'use strict';
 
 /*
-  The steps gallery seen from the app: the sets shared for one game, and the text of one of them.
-  Runs in the main process, only when the user opens Browse shared steps; nothing here polls.
+  The steps gallery seen from the app: the sets shared for one game, the text of one of them, and
+  sending the game's own. Runs in the main process, only on Browse or Publish; nothing here polls.
   The gallery service answers first; when it cannot be reached, the listing published with the site
   stands in, so a stopped service only costs the newest sets.
 */
 
+const semver = require('semver');
 const links = require('./links.js');
 const { APPID_RE, GALLERY_LIMITS, readStepsPackage, setsForGame } = require('./stepsPackage.js');
 
@@ -14,6 +15,14 @@ const SERVICE = links.community.galleryService;
 const SITE_DIR = `${links.SITE}/gallery/steps/`;
 const EXTENSION = '.steps.json';
 const TIMEOUT_MS = 8000;
+const SUBMIT_TIMEOUT_MS = 30000;
+const MAX_ANSWER_BYTES = 64 * 1024;
+const REASON_LENGTH = 300;
+// What the service keeps of each field a sender types (server: store NAME_MAX, build.js LIMITS).
+const SUBMIT_LIMITS = Object.freeze({ name: 80, description: 200, by: 60 });
+const KNOWN_STATUSES = new Set(['pending', 'published', 'rejected']);
+// The first stable release whose website carries the steps gallery page; GitHub Pages builds from main only.
+const PAGE_SINCE = '3.13.2';
 const MAX_LISTING_BYTES = 4 * 1024 * 1024;
 const MAX_SETS = 100;
 const MAX_NAMES = 4;
@@ -124,4 +133,65 @@ async function fetchSet(request, { fetchImpl = globalThis.fetch, timeoutMs = TIM
   return read.ok ? { ok: true, text: read.text } : { ok: false, error: 'refused' };
 }
 
-module.exports = { listSets, fetchSet, gameQuery };
+async function answerOf(response) {
+  try {
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.length > MAX_ANSWER_BYTES) return null;
+    const answer = JSON.parse(buffer.toString('utf8'));
+    return answer && typeof answer === 'object' ? answer : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sends the game's steps to the gallery's moderation queue. The body is the set written out again by
+ * the gallery's own reader, the address is fixed here, and the typed fields are clipped as the service would.
+ * @param {{ text: string, name?: string, description?: string, by?: string }} request
+ * @returns {Promise<{ ok: true, status: 'sent' | 'pending' | 'published' | 'rejected' } | { ok: false, error: 'busy' | 'refused' | 'offline', message?: string }>}
+ */
+async function submitSet(request, { fetchImpl = globalThis.fetch, timeoutMs = SUBMIT_TIMEOUT_MS } = {}) {
+  const source = request && typeof request === 'object' ? request : {};
+  const read = readStepsPackage(typeof source.text === 'string' ? source.text : null);
+  if (!read.ok) return { ok: false, error: 'refused', message: read.error };
+  const url = new URL('/api/steps', SERVICE);
+  for (const [key, max] of Object.entries(SUBMIT_LIMITS)) {
+    const value = textOf(source[key], max);
+    if (value) url.searchParams.set(key, value);
+  }
+  let response;
+  try {
+    response = await fetchImpl(url.href, {
+      method: 'POST',
+      body: read.text,
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+  const answer = await answerOf(response);
+  if (response.status === 429) return { ok: false, error: 'busy' };
+  if (!response.ok) {
+    // A proxy's own error page is not the gallery speaking: only its JSON carries a reason.
+    const reason = answer && textOf(answer.error, REASON_LENGTH);
+    return reason ? { ok: false, error: 'refused', message: reason } : { ok: false, error: 'offline' };
+  }
+  const status = answer && answer.status;
+  if (response.status === 202 && status === 'pending') return { ok: true, status: 'sent' };
+  if (response.status === 200 && KNOWN_STATUSES.has(status)) return { ok: true, status };
+  return { ok: false, error: 'offline' };
+}
+
+/**
+ * Whether the website this build links to already has the steps gallery page.
+ * @param {string} version the running version
+ * @returns {boolean}
+ */
+function pageOnline(version) {
+  const valid = semver.valid(String(version || '').trim());
+  return Boolean(valid) && semver.gte(valid, PAGE_SINCE);
+}
+
+module.exports = { listSets, fetchSet, submitSet, pageOnline, gameQuery, SUBMIT_LIMITS };

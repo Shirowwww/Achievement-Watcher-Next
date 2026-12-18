@@ -2908,9 +2908,10 @@ ipcMain.handle('whats-new:load', (_event, request = {}) =>
   }),
 );
 
-// Steps > Browse shared steps: the gallery is read here, only on that click, and every argument is re-checked in stepsGallery.js.
+// Steps > Browse and Share: the gallery is reached from here, only on those clicks, and every argument is re-checked in stepsGallery.js.
 ipcMain.handle('steps-gallery:list', (_event, request) => require(path.join(__dirname, '../util/stepsGallery.js')).listSets(request));
 ipcMain.handle('steps-gallery:fetch', (_event, request) => require(path.join(__dirname, '../util/stepsGallery.js')).fetchSet(request));
+ipcMain.handle('steps-gallery:submit', (_event, request) => require(path.join(__dirname, '../util/stepsGallery.js')).submitSet(request));
 
 // Stop a download in flight. Answers whether there was one, so the UI can drop a Cancel button that
 // raced the download finishing instead of leaving it there doing nothing.

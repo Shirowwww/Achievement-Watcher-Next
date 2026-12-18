@@ -10266,16 +10266,27 @@ var app = {
       return null;
     }
   },
-  // Saves the steps like Export, then opens the gallery page that sends that file.
+  // Sends the game's steps to the gallery from a short form; offline, the dialog offers Export instead.
   shareAchievementSteps: async function () {
-    const saved = await app.exportAchievementSteps();
-    if (!saved) return;
-    remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
-      type: 'info',
-      message: t('steps-share-saved', 'Steps saved. The gallery page opens next: choose this file there to send it.', 'Étapes enregistrées. La page de la galerie va s’ouvrir : choisis ce fichier pour les envoyer.'),
-      detail: saved,
+    const game = gameOnScreen();
+    if (!game) return;
+    const file = achievementSteps.sidecarFile();
+    const payload = achievementSteps.exportGame(file ? achievementSteps.readMap(file) : {}, game);
+    if (!payload) {
+      remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), { type: 'info', message: t('steps-export-none', 'This game has no steps to export yet.', "Ce jeu n'a encore aucune étape à exporter.") });
+      return;
+    }
+    const text = JSON.stringify(payload, null, 2);
+    const read = require(path.join(appPath, 'util/stepsPackage.js')).readStepsPackage(text);
+    const picker = require(path.join(appPath, 'ui/stepsGalleryPicker.js'));
+    await picker.shareSteps({
+      gameName: gameTitleOf(game),
+      counts: read.ok ? { achievements: read.achievements, steps: read.steps } : null,
+      problem: read.ok ? '' : read.error,
+      limits: require(path.join(appPath, 'util/stepsGallery.js')).SUBMIT_LIMITS,
+      submit: (fields) => ipcRenderer.invoke('steps-gallery:submit', { ...fields, text }),
+      saveFile: () => app.exportAchievementSteps(),
     });
-    openExternalSafe(remote.shell, `${links.stepsGallery}#send`);
   },
   // Lists the gallery's sets for the game on screen and imports the one picked, like a file.
   browseSharedSteps: async function () {
@@ -10301,7 +10312,7 @@ var app = {
         return outcome.message;
       },
       share: () => app.shareAchievementSteps(),
-      openGallery: () => openExternalSafe(remote.shell, links.stepsGallery),
+      openGallery: require(path.join(appPath, 'util/stepsGallery.js')).pageOnline(remote.app.getVersion()) ? () => openExternalSafe(remote.shell, links.stepsGallery) : null,
     });
   },
   // Adds the steps of a shared file to the game on screen; the steps already there keep their ticks.

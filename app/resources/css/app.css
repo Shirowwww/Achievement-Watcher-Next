@@ -8833,6 +8833,79 @@ body.is-resizing #game-list {
 .aw-steps-gallery .aw-steps-gallery-open {
   margin-right: auto;
 }
+/* Steps > Share these steps (the same module). */
+.aw-prompt.aw-steps-share {
+  width: min(480px, calc(100vw - 48px));
+}
+.aw-steps-share .aw-prompt-description {
+  margin: 0;
+}
+.aw-steps-share-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-size: var(--fs-sm);
+}
+.aw-steps-share-summary > i {
+  color: var(--accent);
+}
+.aw-steps-share-field {
+  display: grid;
+  gap: 6px;
+}
+.aw-steps-share-label {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.aw-steps-share-field .aw-prompt-input:disabled {
+  opacity: 0.6;
+}
+.aw-steps-share-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  --tone: var(--accent);
+}
+.aw-steps-share-result.is-good {
+  --tone: var(--success);
+}
+.aw-steps-share-result.is-bad {
+  --tone: var(--danger);
+}
+.aw-steps-share-result > i {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--tone);
+  font-size: var(--fs-lg);
+}
+.aw-steps-share-result-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.aw-steps-share-message,
+.aw-steps-share-reason {
+  margin: 0;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.aw-steps-share-message {
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.aw-steps-share-reason {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
 .aw-chip {
   display: inline-flex;
   align-items: center;
