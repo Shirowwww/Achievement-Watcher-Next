@@ -31,6 +31,7 @@ const PAGES = [
 ];
 const SCRIPTS = [path.join(root, 'docs', 'assets', 'js', 'site.js'), path.join(root, 'docs', 'assets', 'js', 'gallery.js'),
   path.join(root, 'docs', 'assets', 'js', 'steps-gallery.js'),
+  path.join(root, 'docs', 'assets', 'js', 'steps-upload.js'),
 ];
 
 // Inline tags a translated value may reuse; anything else in the source is flattened to its text so

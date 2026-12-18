@@ -12,16 +12,20 @@ const path = require('node:path');
 const { test } = require('node:test');
 const root = path.join(__dirname, '..', '..');
 const { parse } = require(path.join(root, 'app', 'node_modules', 'node-html-parser'));
-const { collect, serialize, COMMUNITY, INDEX, EXTENSION } = require(path.join(root, 'tools', 'gallery', 'build-steps.js'));
-const { readStepsPackage } = require(path.join(root, 'app', 'util', 'stepsPackage.js'));
+const { collect, serialize, gameFiles, COMMUNITY, INDEX, GAMES, EXTENSION } = require(path.join(root, 'tools', 'gallery', 'build-steps.js'));
+const { readStepsPackage, IMAGE_HOSTS } = require(path.join(root, 'app', 'util', 'stepsPackage.js'));
 
 const PAGE = path.join(root, 'docs', 'gallery', 'steps', 'index.html');
 const SCRIPT = path.join(root, 'docs', 'assets', 'js', 'steps-gallery.js');
+const UPLOAD_SCRIPT = path.join(root, 'docs', 'assets', 'js', 'steps-upload.js');
 
 test('the committed listing is what the folder produces', () => {
-  const { records, problems } = collect();
+  const { records, sets, problems } = collect();
   assert.deepEqual(problems, []);
-  assert.equal(fs.readFileSync(INDEX, 'utf8'), serialize(records), 'run: node tools/gallery/build-steps.js');
+  assert.equal(fs.readFileSync(INDEX, 'utf8'), serialize(records, sets), 'run: node tools/gallery/build-steps.js');
+  for (const [name, text] of gameFiles(records, sets).files) {
+    assert.equal(fs.readFileSync(path.join(GAMES, name), 'utf8'), text, `games/${name}: run node tools/gallery/build-steps.js`);
+  }
 });
 
 test('every listed set is one the app would import', () => {
@@ -64,7 +68,24 @@ test('the page reaches the service only through its data attribute, and falls ba
 });
 
 // Every word on a card or in the reader was typed by a stranger: it is set as text, never as markup.
-test('the steps page script never writes markup', () => {
+test('the steps page scripts never write markup', () => {
+  for (const file of [SCRIPT, UPLOAD_SCRIPT]) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write/, path.basename(file));
+  }
+});
+
+// A picture shows on the page only from a host the app's reader keeps: the two lists are one.
+test('the page trusts the same picture hosts as the app reader', () => {
   const script = fs.readFileSync(SCRIPT, 'utf8');
-  assert.doesNotMatch(script, /\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write/);
+  const block = /var IMAGE_HOSTS = \[([^\]]*)\]/.exec(script);
+  assert.ok(block, 'steps-gallery.js lists its picture hosts');
+  const hosts = [...block[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(hosts, [...IMAGE_HOSTS]);
+});
+
+// The import link names a set by its slug: no address from the page reaches the app.
+test('the import link carries only a checked slug and an achievement id', () => {
+  const script = fs.readFileSync(SCRIPT, 'utf8');
+  assert.match(script, /APP_SCHEME \+ 'steps\/' \+ version\.slug \+ '\/' \+ encodeURIComponent\(version\.achievement\)/);
+  assert.match(script, /if \(SLUG_RE\.test\(version\.slug\)\) \{\s*var importLink/);
 });

@@ -1,0 +1,1505 @@
+/*
+  The steps gallery page, on top of site.css and gallery.css: the games grid, one game's page with
+  its achievements, and the upload dialog. Every colour, radius, font and easing is a site token.
+*/
+
+:root {
+  --cover-gap: 22px;
+  --row-icon: 64px;
+  --open: 220ms;
+}
+
+/* --- page head ------------------------------------------------------------------------------- */
+
+.sg-intro {
+  padding-block: clamp(40px, 5vw, 72px) 0;
+}
+
+.sg-intro h1 {
+  margin: 0 0 10px;
+}
+
+.sg-intro .lead {
+  margin: 0;
+  max-width: 64ch;
+}
+
+.sg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 28px 0 22px;
+}
+
+.sg-toolbar .field {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.sg-toolbar .sg-sort {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sg-count {
+  margin: -6px 0 22px;
+}
+
+.sg-count b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- games grid ------------------------------------------------------------------------------ */
+
+.cover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 30px var(--cover-gap);
+}
+
+.cover-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+main a.cover-card:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cover-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel-2);
+  box-shadow: var(--shadow-sm);
+  transition: transform 200ms var(--ease), box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.cover-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-card:hover .cover-art,
+.cover-card:focus-visible .cover-art {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.cover-card:focus-visible {
+  outline: none;
+}
+
+.cover-card:focus-visible .cover-art {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cover-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  font-stretch: 106%;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cover-meta {
+  margin: -6px 0 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The "+" card: same footprint as a cover, drawn as an outline so it never competes with the art. */
+.cover-add {
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.cover-add .cover-art {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 18px;
+  border: 1.5px dashed var(--border-strong);
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.cover-add:hover .cover-art {
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: none;
+  background: var(--accent-soft);
+}
+
+.plus-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--accent);
+  transition: background-color var(--fast) ease;
+}
+
+.plus-mark svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.cover-add:hover .plus-mark {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cover-add[disabled] {
+  cursor: not-allowed;
+}
+
+.cover-add[disabled] .cover-art {
+  opacity: 0.55;
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--muted);
+}
+
+.cover-add[disabled] .plus-mark {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* Loading: covers' outlines, so nothing moves when the real ones arrive. */
+.cover-skeleton .cover-art {
+  background: linear-gradient(110deg, var(--panel) 30%, var(--panel-2) 50%, var(--panel) 70%) 0 0 / 220% 100%;
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+  box-shadow: none;
+}
+
+.bone {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+
+/* --- notices --------------------------------------------------------------------------------- */
+
+.sg-notice {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--gold) 8%, var(--panel));
+}
+
+.sg-notice svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--gold);
+}
+
+.sg-notice p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.sg-notice b {
+  display: block;
+}
+
+/* --- game page: hero ------------------------------------------------------------------------- */
+
+.game-hero {
+  position: relative;
+  height: clamp(200px, 25vw, 360px);
+  background: var(--panel-2) center 30% / cover no-repeat;
+}
+
+/* A plain fade to the page colour so the title reads over any art: no tint of its own. */
+.game-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 10%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, var(--bg) 100%);
+}
+
+.game-back {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  left: 0;
+  right: 0;
+}
+
+.game-back .btn-small {
+  gap: 8px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.game-back .btn-small svg {
+  width: 16px;
+  height: 16px;
+}
+
+.game-back .btn-small:hover svg {
+  transform: none;
+}
+
+.game-head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  grid-template-areas: 'cover title' 'cover stats' 'cover actions';
+  grid-template-rows: 1fr auto auto;
+  align-items: end;
+  column-gap: 28px;
+  margin-top: -150px;
+}
+
+.gh-cover {
+  grid-area: cover;
+}
+
+.gh-title {
+  grid-area: title;
+}
+
+.gh-stats {
+  grid-area: stats;
+}
+
+.gh-actions {
+  grid-area: actions;
+}
+
+.game-head .cover-art {
+  box-shadow: var(--shadow-md);
+}
+
+.game-head h1 {
+  margin: 0 0 6px;
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  line-height: 1.05;
+}
+
+.game-sub {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.game-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.game-stats b {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+}
+
+.game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn svg.plus {
+  width: 18px;
+  height: 18px;
+}
+
+.btn:hover svg.plus {
+  transform: none;
+}
+
+/* --- game page: body ------------------------------------------------------------------------- */
+
+.game-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 40px;
+  align-items: start;
+  margin-top: 44px;
+}
+
+.ach-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ach-toolbar .field {
+  flex: 1 1 220px;
+  max-width: none;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.segmented button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented button span {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.ach-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One achievement: the row the app draws, larger, and the place its steps open. */
+.ach {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  transition: border-color var(--fast) ease, background-color var(--fast) ease, box-shadow var(--fast) ease;
+}
+
+.ach-row {
+  display: grid;
+  grid-template-columns: var(--row-icon) minmax(0, 1fr) 122px 206px;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 14px 16px 14px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.ach-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ach-icon {
+  width: var(--row-icon);
+  height: var(--row-icon);
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  object-fit: cover;
+  background: var(--panel-2);
+}
+
+.ach-text {
+  min-width: 0;
+}
+
+.ach-name {
+  display: block;
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  font-stretch: 106%;
+  line-height: 1.3;
+}
+
+.ach-desc {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.ach-rarity {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  min-width: 118px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-rarity b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ach-rarity.is-rare b {
+  color: var(--gold);
+}
+
+.rarity-bar {
+  display: block;
+  width: 96px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.rarity-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--muted);
+}
+
+.ach-rarity.is-rare .rarity-bar i {
+  background: var(--gold-fill);
+}
+
+.ach-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ach-steps .count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-steps .count svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: var(--accent);
+}
+
+.ach-steps .versions {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.chev {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted);
+  transition: transform var(--open) var(--ease), color var(--fast) ease, background-color var(--fast) ease;
+}
+
+.chev svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.ach:hover {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--panel) 70%, var(--panel-2));
+}
+
+.ach:hover .chev {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ach.is-open {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+
+.ach.is-open .chev {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+/* An achievement nobody wrote steps for: listed for the picture of the game, quieter, not a button. */
+.ach.is-bare .ach-row {
+  cursor: default;
+}
+
+.ach.is-bare .ach-icon {
+  filter: grayscale(0.6);
+  opacity: 0.7;
+}
+
+.ach.is-bare .ach-name {
+  color: var(--muted);
+}
+
+.ach.is-bare:hover {
+  border-color: var(--border);
+  background: var(--panel);
+}
+
+.ach-none {
+  min-width: 168px;
+  text-align: right;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* The open part: grid rows from 0fr to 1fr, so it slides without measuring heights. */
+.ach-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--open) var(--ease);
+}
+
+.ach.is-open .ach-body {
+  grid-template-rows: 1fr;
+}
+
+.ach-body > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ach-inner {
+  margin: 0 16px 18px calc(14px + var(--row-icon) + 18px);
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.versions-label {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.version-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.version-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--fast) ease, background-color var(--fast) ease;
+}
+
+.version-tab span {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.version-tab:hover {
+  border-color: var(--border-strong);
+}
+
+.version-tab[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.version-meta {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.version-meta b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.step-list {
+  counter-reset: step;
+  display: grid;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  max-width: 76ch;
+}
+
+.step-list li {
+  position: relative;
+  padding-left: 42px;
+  min-height: 28px;
+  line-height: 1.55;
+}
+
+.step-list li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-stretch: 112%;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.version-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.version-actions .btn {
+  min-height: 42px;
+  padding: 0 16px;
+  gap: 8px;
+}
+
+.version-actions .btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.version-actions .hint {
+  flex: 1 1 100%;
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* --- game page: side column ------------------------------------------------------------------ */
+
+.files {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  gap: 12px;
+}
+
+.files h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.files > p {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.file-card {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.file-card .who {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.file-card .who span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.file-card .what {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.file-card .facts {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.file-card .btn {
+  justify-self: start;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+}
+
+/* --- upload dialog --------------------------------------------------------------------------- */
+
+.up-dialog {
+  width: min(780px, 94vw);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.up-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.up-dialog::backdrop {
+  background: rgba(4, 7, 14, 0.72);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .up-dialog[open] {
+    animation: dialog-in 200ms var(--ease);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+.up-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.up-head.no-thumb {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.up-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.up-head p {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.up-head .thumb {
+  width: 40px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+}
+
+.up-head .lightbox-close {
+  position: static;
+}
+
+.up-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  gap: 20px;
+  padding: 20px 22px;
+}
+
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 36px 24px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--muted);
+}
+
+.drop svg.file {
+  width: 38px;
+  height: 38px;
+  fill: var(--muted);
+  margin-bottom: 4px;
+}
+
+.drop b {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.drop p {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 0.92rem;
+}
+
+.drop .btn {
+  margin-top: 6px;
+}
+
+.up-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+
+.up-steps li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.up-steps li b {
+  display: block;
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.up-steps li::before {
+  counter-increment: s;
+  content: counter(s);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.file-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  font-size: 0.92rem;
+}
+
+.file-line svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--good);
+  flex: none;
+}
+
+.file-line .name {
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-line .size {
+  white-space: nowrap;
+}
+
+.file-line .btn-quiet {
+  white-space: nowrap;
+}
+
+.file-line .size {
+  color: var(--muted);
+}
+
+.file-line .btn-quiet {
+  margin-left: auto;
+  min-height: 32px;
+}
+
+.preview-game {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.preview-game img {
+  width: 84px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.preview-game h3 {
+  margin: 0 0 2px;
+  font-size: 1.2rem;
+}
+
+.preview-game p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.badge.is-quiet {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.up-section h4 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.up-section h4 span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.mini-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.mini-list li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 10px;
+  font-size: 0.92rem;
+}
+
+.mini-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.mini-list img {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+}
+
+.mini-list .n {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-list .more {
+  display: block;
+  padding: 10px 14px;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.mini-list .is-new {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.up-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.up-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.up-fields .field-block:nth-child(2) {
+  grid-column: 1 / -1;
+  order: 3;
+}
+
+.up-head h2:focus {
+  outline: none;
+}
+
+.up-fields .field-block input:not(:placeholder-shown) {
+  color: var(--ink);
+}
+
+.up-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-2);
+}
+
+.up-foot p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.up-error {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, #ff8f8f 45%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #ff8f8f 8%, var(--panel));
+}
+
+.up-error svg {
+  width: 20px;
+  height: 20px;
+  fill: #ff8f8f;
+  margin-top: 2px;
+}
+
+.up-error p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.up-error p + p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.up-foot .btn[disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* --- what a file may lack ------------------------------------------------------------------- */
+
+/* A version 1 file brings no pictures: the game's name on a plain card, a quiet square for an icon. */
+.cover-blank {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+  font-weight: 700;
+  font-stretch: 106%;
+  color: var(--muted);
+  background: linear-gradient(var(--panel-2), var(--panel-2));
+}
+
+.ach-icon-blank,
+.mini-icon-blank {
+  display: block;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.mini-icon-blank {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+}
+
+.game-hero.is-blank {
+  height: clamp(120px, 12vw, 180px);
+}
+
+.cover-spacer {
+  visibility: hidden;
+}
+
+[data-up-preview]:not([hidden]) {
+  display: grid;
+  gap: 20px;
+}
+
+[data-up-file-icon] {
+  display: inline-flex;
+}
+
+.cover-add b {
+  display: block;
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+
+.mini-list button.more {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.drop[data-drop] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.up-body .small.bad {
+  color: #b3261e;
+}
+
+:root[data-theme='dark'] .up-body .small.bad {
+  color: #ff8f8f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .up-body .small.bad {
+    color: #ff8f8f;
+  }
+}
+
+.up-body .small.good {
+  color: var(--good);
+}
+
+.up-body > p:empty {
+  display: none;
+}
+
+/* --- small screens --------------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .game-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .files {
+    position: static;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+
+  .files h2,
+  .files > p {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .ach-row {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .ach-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .ach-rarity,
+  .ach-steps,
+  .ach-none {
+    display: none;
+  }
+
+  .ach-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .ach-mobile-meta b {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .ach-steps {
+    min-width: 0;
+  }
+
+  .ach-steps .count {
+    padding: 5px 9px;
+  }
+
+  .ach-mobile-meta {
+    display: block !important;
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .ach-row .chev {
+    display: none;
+  }
+
+  .ach-inner {
+    margin: 0 12px 14px;
+  }
+
+  .version-actions .hint {
+    text-align: left;
+  }
+
+  .up-fields,
+  .up-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .up-head,
+  .up-body,
+  .up-foot {
+    padding-inline: 16px;
+  }
+
+  .up-foot .btn,
+  .up-foot .btn-quiet {
+    flex: 1 1 0;
+    min-height: 48px;
+  }
+
+  .file-line .size {
+    display: none;
+  }
+
+  .up-foot p {
+    flex-basis: 100%;
+  }
+}
+
+.ach-mobile-meta {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .cover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+
+  .sg-toolbar .sg-sort {
+    margin-left: 0;
+  }
+
+  .game-hero {
+    height: 180px;
+  }
+
+  .game-head {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 16px;
+    margin-top: -84px;
+    align-items: end;
+  }
+
+  .game-head h1 {
+    font-size: 1.7rem;
+  }
+
+  .game-head {
+    grid-template-areas: 'cover title' 'stats stats' 'actions actions';
+    grid-template-rows: auto auto auto;
+  }
+
+  .gh-stats {
+    margin-top: 20px;
+  }
+
+  .gh-updated,
+  .gh-open,
+  .va-import {
+    display: none;
+  }
+
+  .version-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -12px;
+    padding: 0 12px 4px;
+    scrollbar-width: none;
+  }
+
+  .version-tab {
+    flex: none;
+  }
+
+  .version-actions .btn-ghost {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .game-stats {
+    margin-bottom: 16px;
+  }
+
+  .game-sub {
+    margin-bottom: 0;
+  }
+
+  .game-stats {
+    gap: 6px 18px;
+    font-size: 0.88rem;
+  }
+
+  .game-stats b {
+    font-size: 1.02rem;
+  }
+
+  .game-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .game-body {
+    margin-top: 28px;
+  }
+
+  .ach-toolbar .segmented {
+    width: 100%;
+  }
+
+  .ach-toolbar .segmented button {
+    flex: 1;
+  }
+
+  .up-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-art,
+  .ach-body,
+  .chev {
+    transition: none;
+  }
+
+  .cover-card:hover .cover-art {
+    transform: none;
+  }
+
+  .cover-skeleton .cover-art {
+    animation: none;
+  }
+}
