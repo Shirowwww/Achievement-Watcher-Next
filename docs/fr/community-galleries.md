@@ -131,6 +131,9 @@ La [galerie d'étapes](../gallery/steps/) réunit les étapes que d'autres joueu
 succès d'un jeu. Dans AW Next, ouvrez le jeu, puis **Étapes > Parcourir les étapes partagées** pour
 voir les jeux d'étapes de ce jeu et en importer un ; **Étapes > Partager ces étapes** envoie les
 vôtres depuis l'app, avec un nom, une description et un crédit.
+Sur la page, ouvrez un jeu pour lire les étapes de chaque auteur sous ses succès ; **Importer dans
+AW Next** ouvre l'app, qui récupère elle-même ce jeu d'étapes dans la galerie et demande avant
+d'ajouter quoi que ce soit.
 
 Un jeu d'étapes est du texte brut : aucune image n'est faite et rien ne s'y exécute. Il passe par le
 même lecteur que **Importer des étapes**, 512 Ko au plus, compte dans les mêmes cinq envois par heure,

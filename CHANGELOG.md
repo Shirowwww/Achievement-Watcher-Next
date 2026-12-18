@@ -64,7 +64,11 @@ renamed in 3.9.0 and the history is kept under one file.
   app: give it a name, a line of description and a credit if you like, then Publish. Each set is
   read by a maintainer before it is listed on the new
   [steps gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/) page, and the
-  app only contacts the gallery when you browse or publish.
+  app only contacts the gallery when you browse or publish. The page lists games by their cover;
+  open one to see every achievement with its icon, rarity and each author's steps, then **Import in
+  AW Next** to add one achievement's steps: the app fetches them itself and asks before importing.
+  Steps files saved by the app now also carry the game's cover and each achievement's description,
+  icon and rarity.
 - **Publish presets and themes from the app.** **Publish to the gallery…** sits next to Export in
   Settings > Notification presets and in Settings > Appearance > Theme files. It sends the file
   Export would save, checked first by the app's own reader, with a name, a line of description and a

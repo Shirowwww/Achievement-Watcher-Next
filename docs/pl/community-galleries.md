@@ -121,6 +121,8 @@ poczekać, spróbuj później. Nie trzeba niczego instalować.
 gry. W AW Next otwórz grę, potem **Kroki > Przeglądaj udostępnione kroki**, żeby zobaczyć zestawy dla
 tej gry i zaimportować jeden; **Kroki > Udostępnij te kroki** wysyła twoje prosto z aplikacji, z nazwą,
 opisem i autorem.
+Na stronie otwórz grę, żeby przeczytać kroki każdego autora pod jej osiągnięciami; **Importuj w AW
+Next** otwiera aplikację, która sama pobiera ten zestaw z galerii i pyta, zanim cokolwiek doda.
 
 Zestaw to zwykły tekst: nie powstaje żaden obraz i nic w nim się nie uruchamia. Przechodzi przez ten
 sam czytnik co **Importuj kroki**, najwyżej 512 KB, liczy się do tych samych pięciu zgłoszeń na godzinę

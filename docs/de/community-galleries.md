@@ -130,6 +130,9 @@ Die [Schritte-Galerie](../gallery/steps/) sammelt Schritte, die andere Spieler u
 Spiels geschrieben haben. Öffnen Sie in AW Next das Spiel, dann **Schritte > Geteilte Schritte
 durchsuchen**, um die Listen für dieses Spiel zu sehen und eine zu importieren; **Schritte > Diese
 Schritte teilen** sendet Ihre direkt aus der App, mit Name, Beschreibung und Namensnennung.
+Öffnen Sie auf der Seite ein Spiel, um die Schritte jedes Autors unter seinen Erfolgen zu lesen;
+**In AW Next importieren** öffnet die App, die diese Liste selbst aus der Galerie lädt und vor dem
+Hinzufügen nachfragt.
 
 Eine Schrittliste ist reiner Text: Es wird kein Bild erstellt und nichts darin läuft. Sie geht durch
 denselben Leser wie **Schritte importieren**, höchstens 512 KB, zählt zu denselben fünf Einsendungen

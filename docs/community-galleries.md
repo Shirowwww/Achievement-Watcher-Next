@@ -117,6 +117,8 @@ wait, so try again later. There is nothing to install for it.
 The [steps gallery](gallery/steps/) holds steps other players wrote under the achievements of one
 game. In AW Next, open the game, then **Steps > Browse shared steps** to see the sets for that game
 and import one; **Steps > Share these steps** sends yours from the app, with a name, a description and a credit.
+On the page, open a game to read each author's steps under its achievements; **Import in AW Next**
+opens the app, which fetches that set from the gallery itself and asks before adding anything.
 
 A set is plain text, so no picture is made and nothing in it runs. It goes through the same reader as
 **Import steps**, 512 KB at most, counts in the same five submissions an hour, and waits for a

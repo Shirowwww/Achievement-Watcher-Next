@@ -125,6 +125,8 @@ A [galeria de etapas](../gallery/steps/) reúne etapas que outros jogadores escr
 de um jogo. No AW Next, abra o jogo, depois **Etapas > Explorar etapas compartilhadas** para ver as
 listas desse jogo e importar uma; **Etapas > Compartilhar estas etapas** envia as suas direto do app, com
 nome, descrição e créditos.
+Na página, abra um jogo para ler as etapas de cada autor nas conquistas; **Importar no AW Next**
+abre o app, que baixa essa lista da galeria por conta própria e pergunta antes de adicionar algo.
 
 Uma lista é texto puro: nenhuma imagem é feita e nada nela roda. Ela passa pelo mesmo leitor de
 **Importar etapas**, no máximo 512 KB, conta nos mesmos cinco envios por hora e espera um mantenedor
