@@ -29,13 +29,16 @@ const R2_SHA = Object.freeze({
   x64: 'fb93763842016cfa992f5f17f96209213c943248e0f00b9bbc2edeb0f83e7105',
 });
 const R1_SHA = Object.freeze({
-  x86: '017f1cbe2a4f43e264e5f8d65594e6c7c337b7527c777f0333a9251f01ecf8a0',
-  x64: '8a558dfa333e3c9aa265a0a5c65616747116a47efc447696019bb56facbf7545',
+  x86: '1059ce7feafd288d1df31280caa4c344dffc76e9147c9f29b216cb0222a38551',
+  x64: '0a4098b474911356468696e9fd4a817642e39c82fd39975627ed639c2f84e838',
 });
 // Earlier bundled R1 builds: a cache still holding one is refreshed, never kept as a custom loader.
 const R1_SUPERSEDED_SHA = Object.freeze([
+  // 08-19-2026 build as published, then with the six added exports
   '912ceb30ccb667f8fab8f5131db95b012010f0e35a035137f97440721d9a4743',
   '2baa49dcc090276aafb84847844f502978bfc043a0a02ed453226f12a9d30d15',
+  '017f1cbe2a4f43e264e5f8d65594e6c7c337b7527c777f0333a9251f01ecf8a0',
+  '8a558dfa333e3c9aa265a0a5c65616747116a47efc447696019bb56facbf7545',
 ]);
 const PACKAGES = Object.freeze({
   r2: Object.freeze({
@@ -55,8 +58,8 @@ const PACKAGES = Object.freeze({
   r1: Object.freeze({
     id: 'r1',
     dir: path.join(__dirname, '..', 'resources', 'uplayR1'),
-    archive: 'UplayR1-08-19-2026.7z',
-    archiveSha256: 'a7cc1c6225d213df367d6e96f80efe0f641105134e624ea83e0d90142831d62e',
+    archive: 'UplayR1-10-10-2026.7z',
+    archiveSha256: '2b58ac5732ff8acdd52b70afde0001e92a5f4b57f308069069d8023a681ebc43',
     cacheName: 'uplayR1',
     superseded: R1_SUPERSEDED_SHA,
     sha256: Object.freeze({

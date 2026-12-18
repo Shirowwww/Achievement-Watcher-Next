@@ -125,3 +125,14 @@ test('the loaders shipped now are not mistaken for a superseded build', () => {
   }
   assert.equal(installer.isSupersededBundledLoader(path.join(R1_DIR, 'missing.dll'), 'r1'), false);
 });
+
+test('the bundled R1 loaders are the 10-10-2026 emulator build', () => {
+  const installer = require('../../app/parser/uplayR2Installer.js');
+  const r1 = installer.packageFor('r1');
+  assert.equal(r1.archive, 'UplayR1-10-10-2026.7z');
+  assert.ok(fs.existsSync(path.join(R1_DIR, r1.archive)));
+  for (const name of Object.keys(LOADERS)) {
+    // FriendsPartyInit is the ini key that build added (read with a default of 0).
+    assert.ok(fs.readFileSync(path.join(R1_DIR, name)).includes(Buffer.from('\0FriendsPartyInit\0')), name);
+  }
+});
