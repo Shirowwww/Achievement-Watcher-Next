@@ -37,13 +37,18 @@ const signalsFor = (crackLoader) => ({
 
 const uplayRow = (signals) => gameHealth.deriveHealth(signals).checks.find((c) => c.id === 'uplay');
 
+// The emulator row already names the crack; a Uplay row saying the same is dropped (see the last test).
+const servedRows = (signals) => gameHealth.deriveHealth(signals).checks.filter((c) => c.params && c.params.servedBy);
+const offersAny = (signals, action) => gameHealth.deriveHealth(signals).checks.some((c) => (c.actions || []).includes(action));
+
 test('a game another emulator already serves is not offered a Uplay repair', () => {
-  const served = uplayRow(signalsFor({ name: 'ALI213' }));
-  assert.ok(served, 'the row must still be shown, so the user can see what is going on');
-  assert.deepEqual(served.actions, [], 'offering the fix here replaces a working setup with another');
-  assert.equal(served.level, gameHealth.LEVEL.INFO, 'an unused layer is not a fault');
-  assert.equal(served.params.servedBy, 'ALI213', 'and the row has to name what is serving the game');
-  assert.equal(served.blocking, false);
+  const signals = signalsFor({ name: 'ALI213' });
+  const served = servedRows(signals);
+  assert.equal(served.length, 1, 'a row must still name what is serving the game, once');
+  assert.equal(served[0].params.servedBy, 'ALI213');
+  assert.equal(served[0].level, gameHealth.LEVEL.INFO, 'an unused layer is not a fault');
+  assert.equal(served[0].blocking, false);
+  assert.equal(offersAny(signals, gameHealth.ACTION.REPAIR_UPLAY), false, 'offering the fix here replaces a working setup with another');
 });
 
 test('with no other emulator in the folder the repair is still offered', () => {
@@ -86,11 +91,13 @@ test('the offer never rides along with an unrelated repair', () => {
 });
 
 test('a game another emulator serves is offered neither', () => {
-  const row = uplayRow({
+  const signals = {
     ...ticketSignals([{ level: 'warning', code: 'NO_SESSION_TICKET', message: 'no achievement call at all' }]),
     crackLoader: { name: 'ALI213' },
-  });
-  assert.deepEqual(row.actions, [], 'its achievements come from somewhere else entirely');
+  };
+  for (const action of [gameHealth.ACTION.REPAIR_UPLAY, gameHealth.ACTION.REPAIR_UPLAY_TICKET]) {
+    assert.equal(offersAny(signals, action), false, 'its achievements come from somewhere else entirely');
+  }
 });
 
 /*
@@ -127,4 +134,21 @@ test('a ticket waiting on the next launch says so on the row', () => {
 
   const clean = uplayRow(ticketSignals([{ level: 'warning', code: 'NO_SESSION_TICKET', message: 'never asked' }]));
   assert.equal(clean.params.ticket, undefined, 'a setting that is off has no state to describe');
+});
+
+// A Ubisoft game a Steam-side crack serves: the emulator row names it, the Uplay row said the same under
+// the same "Emulator setup" title, so Game Health showed two identical cards (Far Cry 4, 3DM layout).
+test('a crack named by the emulator row is not named again by the Uplay row', () => {
+  const signals = {
+    ...signalsFor({ name: 'CODEX / RUNE / scene emulator', replaceable: true }),
+    appid: 298110,
+    name: 'Far Cry 4',
+    achievements: { total: 57, unlocked: 0 },
+    playtime: { total: 1661 },
+  };
+  const checks = gameHealth.deriveHealth(signals).checks;
+  const emulator = checks.find((c) => c.id === 'emulator');
+  assert.equal(emulator.params.servedBy, 'CODEX / RUNE / scene emulator');
+  assert.equal(checks.find((c) => c.id === 'uplay'), undefined);
+  assert.equal(checks.filter((c) => c.params && c.params.servedBy === 'CODEX / RUNE / scene emulator').length, 1);
 });

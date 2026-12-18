@@ -899,16 +899,25 @@ function nemirtingasCheck(signals) {
   return check('nemirtingas', report.overlay ? LEVEL.INFO : LEVEL.OK, { params });
 }
 
+// The Uplay row that only names the loader serving the game repeats the emulator row naming the same
+// one: both are titled "Emulator setup", so the panel showed two identical cards.
+function repeatsEmulatorRow(uplay, emulator) {
+  const servedBy = uplay && uplay.params && uplay.params.servedBy;
+  return !!servedBy && !!emulator && !!emulator.params && emulator.params.servedBy === servedBy;
+}
+
 function buildChecks(signals) {
+  const emulator = emulatorCheck(signals);
+  const uplay = uplayCheck(signals);
   return [
     installCheck(signals),
     executableCheck(signals),
     identityCheck(signals),
     achievementDataCheck(signals),
     nemirtingasCheck(signals),
-    emulatorCheck(signals),
+    emulator,
     readinessCheck(signals),
-    uplayCheck(signals),
+    repeatsEmulatorRow(uplay, emulator) ? null : uplay,
     progressCheck(signals),
     countersCheck(signals),
     trackingCheck(signals),

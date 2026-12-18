@@ -105,7 +105,7 @@ test('a CODEX R1 release is Uplay evidence, the official files it shares with Ub
 });
 
 test('every scene file counts beside a Uplay loader, in any case, and never without one', () => {
-  const markers = ['CODEX.ini', 'codex.INI', 'CPY.ini', 'EMPRESS.dll', 'EMPRESS.bin', 'EMP.dll', 'uplay_r1_loader64.cdx', 'upc_r2_loader64.rne', 'UPLAY_R1_LOADER.CDX'];
+  const markers = ['CODEX.ini', 'codex.INI', 'CPY.ini', 'EMPRESS.dll', 'EMPRESS.bin', 'EMP.dll', 'uplay_r1_loader64.cdx', 'upc_r2_loader64.rne', 'UPLAY_R1_LOADER.CDX', 'uplay_r1_loader64.3dm', 'uplay_r1_loader64.ubi'];
   for (const marker of markers) {
     const withLoader = folder('with');
     write(path.join(withLoader, R1_LOADER), fakePe('UPLAY_Start'));
@@ -126,6 +126,25 @@ test('every scene file counts beside a Uplay loader, in any case, and never with
   write(path.join(backupOnly, R1_LOADER), fakePe('UPLAY_Start'));
   write(path.join(backupOnly, 'uplay_r1_loader64.dll.bak'), fakePe('UPLAY_Start'));
   assert.equal(uplayR2.hasEmulatorEvidence(backupOnly), false, 'an ordinary backup copy proves nothing');
+});
+
+// Far Cry 4 under 3DM: an R1 loader in bin, the Ubisoft original kept twice (.3dm, .ubi), 3DM's save folder.
+function farCry4ThreeDm() {
+  const dir = folder('Far-Cry-4');
+  const bin = path.join(dir, 'bin');
+  write(path.join(bin, 'FarCry4.exe'), fakePe('FC64.dll'));
+  write(path.join(bin, 'FC64.dll'), fakePe('UPLAY_ACH_EarnAchievement UPLAY_ACH_GetAchievements'));
+  write(path.join(bin, R1_LOADER), fakePe('UPLAY_Start the release loader'));
+  write(path.join(bin, 'uplay_r1_loader64.3dm'), fakePe('UPLAY_Start the Ubisoft original'));
+  write(path.join(bin, 'uplay_r1_loader64.ubi'), fakePe('UPLAY_Start the Ubisoft original'));
+  fs.mkdirSync(path.join(bin, 'save3dmgames'), { recursive: true });
+  return dir;
+}
+
+test('a 3DM R1 release is Uplay evidence from its game root', () => {
+  const farCry4 = farCry4ThreeDm();
+  assert.equal(uplayR2.hasEmulatorEvidence(farCry4), true);
+  assert.equal(uplayR2.hasEmulatorEvidence(path.join(farCry4, 'bin')), true);
 });
 
 test('a hand-added CODEX Origins is promoted to a Uplay record through the Steam id it resolved to', () => {

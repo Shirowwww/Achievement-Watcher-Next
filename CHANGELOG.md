@@ -69,6 +69,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **One "Emulator setup" card for a Ubisoft game a crack serves.** When a scene crack served a
+  Ubisoft game, Game Health showed two identical "Emulator setup" cards naming it. It now shows one.
+- **3DM Ubisoft releases count as cracked.** A Uplay loader with the Ubisoft original kept beside it
+  as `.3dm` or `.ubi` is now recognised as a scene release, like the CODEX and RUNE ones.
 - **Achievement toasts in Steam's Game Mode show the description.** The Decky plugin titled them
   "Achievement unlocked" and Steam's toast cut the body after the achievement's name. The name is
   now the title and the description the body, like Steam's own toast.

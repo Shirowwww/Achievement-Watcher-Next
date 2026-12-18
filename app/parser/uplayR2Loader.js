@@ -59,9 +59,10 @@ const EMULATOR_SAVE_LITERALS = Object.freeze(['Goldberg UplayEmu Saves', 'R1 Upl
 // Emulator-only ini keys, whole key names under the R2 [Settings] or R1 [Uplay] section.
 const EMULATOR_SECTION_KEYS = Object.freeze(['savetype', 'savepath', 'tickedid']);
 // Files only a scene release puts beside its Uplay loader (its config or its Denuvo bypass), and the
-// Ubisoft original it kept under CODEX's or RUNE's extension. No official install ships them.
+// Ubisoft original it kept under CODEX's, RUNE's or 3DM's extension (3DM also keeps one as .ubi).
+// No official install ships them.
 const SCENE_RELEASE_FILES = Object.freeze(['codex.ini', 'cpy.ini', 'empress.dll', 'empress.bin', 'emp.dll']);
-const RENAMED_LOADER_RE = /^(?:uplay|upc)_r[12]_loader(?:64)?\.(?:cdx|rne)$/;
+const RENAMED_LOADER_RE = /^(?:uplay|upc)_r[12]_loader(?:64)?\.(?:cdx|rne|3dm|ubi)$/;
 
 // Which generation a file belongs to, by its public basename. Returns null for anything else.
 function flavourForDll(file) {
