@@ -54,3 +54,24 @@ test('a Uplay R2 game is reported like any emulated game', () => {
   assert.equal(dotState(blackFlag), STATE.READY);
   assert.equal(needsFullReport(blackFlag), true);
 });
+
+test('the Needs attention view takes the orange and red dots, by the same rule as the dot', () => {
+  const { needsAttention, isAttentionState } = require(path.join(__dirname, '..', '..', 'app', 'util', 'gameHealth.js'));
+  // Ready: the scan's answer, then a full report that agrees.
+  assert.equal(needsAttention(crackedGame()), false);
+  assert.equal(needsAttention(crackedGame(), STATE.READY), false);
+  // Attention and not tracking, from the scan or from the Game health report.
+  assert.equal(needsAttention(crackedGame({ unconfigured: true })), true);
+  assert.equal(needsAttention(crackedGame({ hasSteamApiDll: false })), true);
+  assert.equal(needsAttention(crackedGame(), STATE.ATTENTION), true);
+  assert.equal(needsAttention(crackedGame(), STATE.NOT_TRACKING), true);
+  // A repair the report confirms takes the game out.
+  assert.equal(needsAttention(crackedGame({ hasSteamApiDll: false }), STATE.READY), false);
+  // Playtime only is a choice, not a problem.
+  assert.equal(isAttentionState(STATE.PLAYTIME_ONLY), false);
+  assert.equal(needsAttention(crackedGame(), STATE.PLAYTIME_ONLY), false);
+  // Nothing to judge on this PC: no dot, so never listed.
+  assert.equal(needsAttention(crackedGame({ installed: false }), STATE.NOT_TRACKING), false);
+  assert.equal(needsAttention(crackedGame({ achievement: { total: 0, none: true } })), false);
+  assert.equal(needsAttention(null), false);
+});

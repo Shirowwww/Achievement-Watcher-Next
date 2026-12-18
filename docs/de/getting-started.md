@@ -110,6 +110,8 @@ Der Wähler zwischen der Suche und der Schaltfläche `+` bietet sechs Ansichten:
 
 Die Sammlungs-Schaltfläche neben dem Filter für installierte Spiele öffnet ein Menü, das die Bibliothek eingrenzt: eine Sammlung, eine Fortschrittsstufe oder eine Plattform.
 
+Haben einige Spiele einen orangen oder roten Statuspunkt, bietet das Menü außerdem **Zu prüfen** an. Dort stehen nur diese Spiele, sodass du bei jedem den [Spielzustand](game-health.md) öffnen und es reparieren kannst. Der Eintrag verschwindet, sobald alle Spiele repariert sind.
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Das Filtermenü der Bibliothek: Alle Spiele, eine Sammlung Favoriten, Neue Sammlung, dann die Fortschrittsfilter (Nicht begonnen, In Bearbeitung, Fast fertig, 100 %, 100 % Basisspiel) und die Plattformfilter" loading="lazy" decoding="async"></picture><br>
 <sub>Das Filtermenü: Sammlungen, Fortschritt und Plattform</sub>

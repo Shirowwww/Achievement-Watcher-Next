@@ -125,6 +125,10 @@ covers, a compact version of each, a list, and a details table with playtime and
 The collections button next to the installed-only toggle opens a menu that narrows the library: one
 collection, a progress level or a platform.
 
+When some games have an orange or red health dot, the menu also offers **Needs attention**. It
+lists only those games, so you can open [Game Health](game-health.md) on each one and repair it. The
+entry goes away once every game is fixed.
+
 <div align="center">
 <picture><source srcset="assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="screenshot/library-filter-menu.png" width="420" height="491" alt="The library filter menu: All games, a Favourites collection, New collection, then Progress filters (Not started, In progress, Almost done, 100%, 100% base game) and Platform filters" loading="lazy" decoding="async"></picture><br>
 <sub>The filter menu: collections, progress and platform</sub>

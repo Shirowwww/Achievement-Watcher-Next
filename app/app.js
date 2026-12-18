@@ -4632,6 +4632,14 @@ function statusBadgeFor(game) {
   return dot ? { kind: 'health', ...dot } : { kind: 'none', state: '', label: '' };
 }
 
+// Whether the Needs attention view lists this game: its dot is shown, orange or red. One verdict for
+// the dot, the view and Game health, whose report replaces the scan's guess (rememberGameHealthState).
+// oxlint-disable-next-line no-unused-vars -- read by ui/collections.js through the renderer's shared global scope.
+function gameNeedsAttention(game) {
+  const status = statusBadgeFor(game);
+  return status.kind === 'health' && gameHealth.isAttentionState(status.state);
+}
+
 function statusBadgeHtml(game) {
   const status = statusBadgeFor(game);
   if (status.kind === 'none') return '';
@@ -4736,6 +4744,7 @@ function repaintStatusBadge(game) {
   // Removed and re-added rather than replaced: a game that had no mark gains one once installed.
   meta.children('.health-badge, .ownership-badge').remove();
   meta.prepend(statusBadgeHtml(game));
+  window.awCollections?.healthChanged(game);
   if (String($('#achievement .wrapper > .header').attr('data-appid')) === appid) paintHeaderStatusBadge(game);
 }
 
@@ -6582,7 +6591,7 @@ var app = {
             }
             gameElements.set(appidKey, item.find('.game-box')[0]);
             window.awLibrarySearch?.applyToTile(item[0]);
-            window.awCollections?.applyToTile(item[0]);
+            window.awCollections?.applyToTile(item[0], game);
             if (!deferStats) {
               const now = performance.now();
               if (now - lastProfileStatsAt >= PROFILE_STATS_MIN_INTERVAL_MS) {
@@ -6654,6 +6663,7 @@ var app = {
       markLibraryDelivered();
       updateInstalledEmptyState();
       sort($('#game-list ul'), sortOptions());
+      window.awCollections?.settle();
       refreshHealthDots();
       refreshLocalizedTitles(list).catch((err) => debug.log(`[titles] ${err.message || err}`));
 

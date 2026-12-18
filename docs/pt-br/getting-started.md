@@ -110,6 +110,8 @@ O seletor entre a busca e o botão `+` oferece seis visualizações: cartões gr
 
 O botão de coleções, ao lado do filtro de jogos instalados, abre um menu que reduz a biblioteca: uma coleção, um nível de progresso ou uma plataforma.
 
+Quando alguns jogos têm um ponto de estado laranja ou vermelho, o menu também oferece **Requer atenção**. Ele mostra só esses jogos, para você abrir o [Estado do jogo](game-health.md) de cada um e consertá-lo. A entrada some quando todos os jogos estão corrigidos.
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="O menu de filtro da biblioteca: Todos os jogos, uma coleção Favoritos, Nova coleção, depois os filtros de progresso (Não iniciado, Em andamento, Quase pronto, 100%, 100% jogo base) e os filtros de plataforma" loading="lazy" decoding="async"></picture><br>
 <sub>O menu de filtro: coleções, progresso e plataforma</sub>

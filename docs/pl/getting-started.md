@@ -110,6 +110,8 @@ Przełącznik między wyszukiwaniem a przyciskiem `+` oferuje sześć widoków: 
 
 Przycisk kolekcji obok przełącznika zainstalowanych gier otwiera menu, które zawęża bibliotekę: jedna kolekcja, poziom postępu albo platforma.
 
+Gdy niektóre gry mają pomarańczową lub czerwoną kropkę stanu, menu pokazuje też **Wymaga uwagi**. Wyświetla tylko te gry, więc możesz otworzyć [Stan gry](game-health.md) każdej z nich i ją naprawić. Pozycja znika, gdy wszystkie gry są naprawione.
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Menu filtra biblioteki: Wszystkie gry, kolekcja Ulubione, Nowa kolekcja, potem filtry Postęp (Nierozpoczęte, W trakcie, Prawie ukończone, 100%, 100% gry podstawowej) i filtry Platforma" loading="lazy" decoding="async"></picture><br>
 <sub>Menu filtra: kolekcje, postęp i platforma</sub>

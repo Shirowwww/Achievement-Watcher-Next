@@ -69,6 +69,19 @@ function normalizeCollection(raw) {
 const HIDDEN_ID = 'hidden';
 
 /*
+  The games whose health dot is orange or red. Its members are never stored: the renderer derives
+  them from the health verdict and passes them in as `state.attention` (a Set or an array of keys).
+*/
+const ATTENTION_ID = 'attention';
+
+function attentionKeys(state) {
+  const keys = state && state.attention;
+  // Not instanceof: the renderer's Set may come from another realm (a vm in the tests).
+  if (keys && typeof keys.has === 'function') return keys;
+  return new Set(Array.isArray(keys) ? keys : []);
+}
+
+/*
   `hidden` holds the games kept out of sight: out of All games and every collection, listed only in
   the Hidden view. Unlike the blacklist they are still scanned and still notify; a user who keeps
   the blacklist for tools asked for this.
@@ -164,6 +177,7 @@ function isHidden(state, key) {
 
 function memberKeys(state, id) {
   if (id === HIDDEN_ID) return new Set(state.hidden || []);
+  if (id === ATTENTION_ID) return attentionKeys(state);
   const current = collectionById(state, id);
   return current ? new Set(current.games) : null;
 }
@@ -184,9 +198,17 @@ function filterGames(games, state, id) {
 
 // What the menu shows next to a collection: the games the library would list for it right now.
 function countGames(games, state, id, { installedOnly = false } = {}) {
-  if (id !== HIDDEN_ID && !collectionById(state, id)) return 0;
+  if (id !== HIDDEN_ID && id !== ATTENTION_ID && !collectionById(state, id)) return 0;
   const listed = filterGames(games, state, id);
   return installedOnly ? listed.filter((game) => game.installed).length : listed.length;
+}
+
+// Whether the Needs attention view has a game to list: one that is not hidden. Only the keys, so the
+// renderer can ask it for each streamed tile without walking the library.
+function hasAttentionGames(state) {
+  const hidden = new Set(state.hidden || []);
+  for (const key of attentionKeys(state)) if (!hidden.has(key)) return true;
+  return false;
 }
 
 module.exports = {
@@ -200,6 +222,7 @@ module.exports = {
   DEFAULT_ICON,
   IMAGE_FILE_PATTERN,
   HIDDEN_ID,
+  ATTENTION_ID,
   normalizeName,
   normalizeColor,
   normalizeIcon,
@@ -220,4 +243,5 @@ module.exports = {
   excludedKeys,
   filterGames,
   countGames,
+  hasAttentionGames,
 };

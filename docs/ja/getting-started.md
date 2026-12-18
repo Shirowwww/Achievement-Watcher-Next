@@ -110,6 +110,8 @@ Linux の場合 (x64、ベータ):
 
 インストール済みの切り替えの横にあるコレクションボタンでメニューを開くと、ライブラリを絞り込めます: コレクション一つ、進捗のレベル、プラットフォーム。
 
+状態ドットがオレンジや赤のゲームがあると、メニューに **要確認** も表示されます。そのゲームだけが並ぶので、一つずつ [ゲームの状態](game-health.md) を開いて修復できます。すべて直ると、この項目は消えます。
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="ライブラリのフィルターメニュー: すべてのゲーム、お気に入りコレクション、新しいコレクション、続いて進捗のフィルター (未開始、進行中、もう少し、100%、ベースゲーム 100%) とプラットフォームのフィルター" loading="lazy" decoding="async"></picture><br>
 <sub>フィルターメニュー: コレクション、進捗、プラットフォーム</sub>

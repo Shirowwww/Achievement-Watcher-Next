@@ -99,6 +99,6 @@ test('clearing the search text shows every tile again', async (t) => {
 test('the tile insertion point in app.js applies the search before the collection filter', () => {
   const source = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
   const search = source.indexOf('window.awLibrarySearch?.applyToTile(item[0])');
-  const collections = source.indexOf('window.awCollections?.applyToTile(item[0])');
+  const collections = source.indexOf('window.awCollections?.applyToTile(item[0], game)');
   assert.ok(search > 0 && collections > search);
 });

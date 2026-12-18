@@ -235,3 +235,24 @@ test('every list of collections follows the stored order', () => {
   assert.equal((ui.match(/for \(const collection of state\.collections\)/g) || []).length, 2);
   assert.doesNotMatch(ui, /state\.collections\.(?:slice\(\)\.)?sort\(/, 'no list sorts its own copy');
 });
+
+test('the Needs attention view lists its derived members, never the hidden games', () => {
+  const games = [{ appid: 10 }, { appid: 'gog-11' }, { appid: 12 }];
+  const state = { ...collections.emptyState(), attention: new Set(['10', 'gog-11']) };
+  assert.deepEqual(collections.filterGames(games, state, collections.ATTENTION_ID).map((game) => String(game.appid)), ['10', 'gog-11']);
+  assert.equal(collections.countGames(games, state, collections.ATTENTION_ID), 2);
+  const hiddenOne = collections.hideGames(state, 'gog-11');
+  assert.deepEqual(collections.filterGames(games, hiddenOne, collections.ATTENTION_ID).map((game) => String(game.appid)), ['10']);
+  // Derived, so a stored file never carries it.
+  assert.equal('attention' in collections.normalizeState({ ...state, attention: ['10'] }), false);
+});
+
+test('the Needs attention entry exists only while a game that is not hidden needs it', () => {
+  const none = { ...collections.emptyState(), attention: new Set() };
+  assert.equal(collections.hasAttentionGames(none), false);
+  assert.equal(collections.hasAttentionGames(collections.emptyState()), false);
+  const one = { ...none, attention: ['10'] };
+  assert.equal(collections.hasAttentionGames(one), true);
+  assert.equal(collections.hasAttentionGames(collections.hideGames(one, '10')), false);
+  assert.equal(collections.hasAttentionGames({ ...one, attention: ['10', '12'], hidden: ['10'] }), true);
+});

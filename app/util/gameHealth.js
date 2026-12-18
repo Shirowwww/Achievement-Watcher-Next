@@ -1204,6 +1204,16 @@ function needsFullReport(game) {
   return !(record.achievement && record.achievement.none) && !isConsoleRecord(record) && !!record.installed;
 }
 
+// Orange or red: the states the library's "Needs attention" view lists. Playtime only is a choice.
+function isAttentionState(state) {
+  return state === STATE.ATTENTION || state === STATE.NOT_TRACKING;
+}
+
+// Whether the game's dot asks for a look, by the same rule as the dot itself (dotState).
+function needsAttention(game, reported) {
+  return isAttentionState(dotState(game, reported));
+}
+
 // The files whose dates say when the emulator was put in place. A release that loads GBE's
 // steamclient through version.dll leaves Valve's steam_api untouched, so that one alone dated
 // every such setup to the game's release and flagged it before it was ever played (#167).
@@ -1225,6 +1235,8 @@ module.exports = {
   scannedState,
   dotState,
   needsFullReport,
+  isAttentionState,
+  needsAttention,
   STATE,
   LEVEL,
   ACTION,

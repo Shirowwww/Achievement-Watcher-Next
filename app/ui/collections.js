@@ -35,14 +35,48 @@
     return state;
   }
 
-  function activeId() {
-    let id = '';
+  /*
+    The keys of the games whose health dot is orange or red, by app.js's gameNeedsAttention (read when
+    called: this file loads first). Rebuilt with the whole filter, kept up to date one game at a time
+    as tiles stream in and as health reports land, so a big library is never walked per tile.
+  */
+  let attention = null;
+  const needsAttention = (game) => !!game && typeof gameNeedsAttention === 'function' && gameNeedsAttention(game);
+
+  function attentionKeys() {
+    if (!attention) attention = new Set(gameList.filter(needsAttention).map((game) => String(game.appid)));
+    return attention;
+  }
+
+  // Returns whether the game's membership changed.
+  function noteAttention(game) {
+    if (!attention || !game) return false;
+    const key = String(game.appid);
+    const needs = needsAttention(game);
+    if (needs === attention.has(key)) return false;
+    if (needs) attention.add(key);
+    else attention.delete(key);
+    return true;
+  }
+
+  // The stored state plus the derived Needs attention members, for the util/collections.js rules.
+  function viewState() {
+    return { ...state, attention: attentionKeys() };
+  }
+
+  function storedId() {
     try {
-      id = localStorage.getItem(FILTER_KEY) || '';
+      return localStorage.getItem(FILTER_KEY) || '';
     } catch {
-      /* no storage: no remembered filter */
+      return '';
     }
+  }
+
+  function activeId() {
+    const id = storedId();
     if (id === collections.HIDDEN_ID) return state.hidden.length ? id : '';
+    // Like Hidden, the view lasts while it has a game: the last one repaired brings back All games.
+    if (id === collections.ATTENTION_ID) return collections.hasAttentionGames(viewState()) ? id : '';
     return collections.collectionById(state, id) ? id : '';
   }
 
@@ -51,9 +85,16 @@
     return { id: collections.HIDDEN_ID, name: t('collection-hidden', 'Hidden', 'Masqués'), color: '#a4b0be', icon: 'eye-slash', image: '' };
   }
 
+  // The Needs attention view, in the colour of the dot it gathers.
+  function attentionView() {
+    return { id: collections.ATTENTION_ID, name: t('collection-attention', 'Needs attention', 'À vérifier'), color: 'var(--warning)', icon: 'tools', image: '' };
+  }
+
   function activeView() {
     const id = activeId();
-    return id === collections.HIDDEN_ID ? hiddenView() : collections.collectionById(state, id);
+    if (id === collections.HIDDEN_ID) return hiddenView();
+    if (id === collections.ATTENTION_ID) return attentionView();
+    return collections.collectionById(state, id);
   }
 
   function setActive(id) {
@@ -67,7 +108,7 @@
   }
 
   function activeMembers() {
-    return collections.memberKeys(state, activeId());
+    return collections.memberKeys(viewState(), activeId());
   }
 
   // The progress and platform filters, remembered like the collection: { progress, platform }.
@@ -175,6 +216,7 @@
 
   // Stats and the empty state follow the visible tiles, as they do for the installed-only filter.
   function applyFilter({ animateStats = false } = {}) {
+    attention = null;
     const list = document.querySelector('#game-list ul');
     if (list) collectionFilter.applyToList(list, activeMembers(), activeExcluded());
     paintButton();
@@ -188,19 +230,49 @@
 
   // Called for each tile as it is built, since tiles stream in after the filter was applied.
   // Only this tile's game is tested: a scan streams hundreds of tiles in a row.
-  function applyToTile(li) {
+  function applyToTile(li, tileGame = null) {
     if (!li) return;
-    const hidden = collections.excludedKeys(state, activeId());
-    const filters = activeFilters();
     const key = collectionFilter.tileKey(li);
-    const game = filtering(filters) ? gameList.find((entry) => entry && String(entry.appid) === key) : null;
-    const excluded = game && !keptByFilters(game, filters) ? new Set([...(hidden || []), key]) : hidden;
+    const filters = activeFilters();
+    const game = tileGame || (filtering(filters) ? gameList.find((entry) => entry && String(entry.appid) === key) : null);
+    noteAttention(game);
+    const hidden = collections.excludedKeys(state, activeId());
+    const excluded = game && filtering(filters) && !keptByFilters(game, filters) ? new Set([...(hidden || []), key]) : hidden;
     collectionFilter.applyToTile(li, activeMembers(), excluded);
+  }
+
+  /*
+    A health report changed a game's dot. Only a change of membership costs anything, and only the
+    open Needs attention view repaints, once for a burst of reports. The menu counts on opening.
+  */
+  const ATTENTION_REPAINT_MS = 250;
+  let attentionRepaint = null;
+  function healthChanged(game) {
+    if (!noteAttention(game) || storedId() !== collections.ATTENTION_ID || attentionRepaint) return;
+    attentionRepaint = setTimeout(() => {
+      attentionRepaint = null;
+      repaintAttentionView();
+    }, ATTENTION_REPAINT_MS);
+  }
+
+  // Once its last game is repaired the view is forgotten, so a later problem never opens the library
+  // filtered by surprise.
+  function repaintAttentionView() {
+    attention = null;
+    if (collections.hasAttentionGames(viewState())) applyFilter();
+    else setActive('');
+  }
+
+  // A finished scan: the open Needs attention view is laid out again from the whole library, the
+  // tiles that streamed in before its first member included. Otherwise only the members are relearnt.
+  function settle() {
+    if (storedId() === collections.ATTENTION_ID) repaintAttentionView();
+    else attention = null;
   }
 
   // All games too: the hidden games stay out of its stats.
   function scopeGames(games) {
-    const scoped = collections.filterGames(games, state, activeId());
+    const scoped = collections.filterGames(games, viewState(), activeId());
     const filters = activeFilters();
     return filtering(filters) ? scoped.filter((game) => game && keptByFilters(game, filters)) : scoped;
   }
@@ -440,6 +512,19 @@
           onPick: () => setActive(collection.id),
           onEdit: () => openEditor(collection.id),
           reorderId: collection.id,
+        })
+      );
+    }
+    // Shown only while a game needs it: an empty view would be a view of nothing.
+    if (collections.hasAttentionGames(viewState())) {
+      const view = attentionView();
+      panel.append(
+        menuRow({
+          label: view.name,
+          count: collections.countGames(gameList, viewState(), view.id, { installedOnly }),
+          marker: menuMarker(view),
+          selected: current === view.id,
+          onPick: () => setActive(view.id),
         })
       );
     }
@@ -942,7 +1027,7 @@
     if (collection) openForm(collection);
   }
 
-  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb };
+  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb, healthChanged, settle };
 
   $(function () {
     reload();

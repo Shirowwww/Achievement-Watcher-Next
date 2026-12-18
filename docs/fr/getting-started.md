@@ -110,6 +110,8 @@ Le sélecteur entre la recherche et le bouton `+` propose six vues : grandes car
 
 Le bouton des collections, à côté du filtre des jeux installés, ouvre un menu qui réduit la bibliothèque : une collection, un niveau de progression ou une plateforme.
 
+Quand des jeux ont un point d'état orange ou rouge, le menu propose aussi **À vérifier**. Il n'affiche que ces jeux, pour ouvrir l'[État des jeux](game-health.md) de chacun et le réparer. L'entrée disparaît une fois tous les jeux réparés.
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Le menu de filtre de la bibliothèque : Tous les jeux, une collection Favoris, Nouvelle collection, puis les filtres de progression (Pas commencé, En cours, Presque fini, 100 %, 100 % jeu de base) et les filtres de plateforme" loading="lazy" decoding="async"></picture><br>
 <sub>Le menu de filtre : collections, progression et plateforme</sub>

@@ -25,6 +25,10 @@ renamed in 3.9.0 and the history is kept under one file.
   its direction, or choose "No sort".
 - **Reorder collections.** Drag a collection by its handle in the collections menu, or use Alt+Up and
   Alt+Down. Every list of collections follows the new order.
+- **Needs attention view.** When some games have an orange or red health dot, the collections menu
+  offers "Needs attention", which lists only those games so a big library can be checked and
+  repaired one game at a time. A repaired game leaves the list, and the entry goes away once nothing
+  is left to fix.
 - **Hide the collection path.** A new setting next to the compact profile one hides the "All games >
   collection" line above the library.
 - **Playtime per game in Library stats.** Clicking "Tracked playtime" in the Library stats panel now

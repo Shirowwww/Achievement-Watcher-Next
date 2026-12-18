@@ -110,6 +110,8 @@ Il selettore tra la ricerca e il pulsante `+` offre sei viste: schede grandi, co
 
 Il pulsante delle raccolte, accanto al filtro dei giochi installati, apre un menu che restringe la libreria: una raccolta, un livello di avanzamento o una piattaforma.
 
+Quando alcuni giochi hanno un punto di stato arancione o rosso, il menu offre anche **Da verificare**. Mostra solo quei giochi, così puoi aprire lo [Stato dei giochi](game-health.md) di ciascuno e ripararlo. La voce sparisce quando tutti i giochi sono sistemati.
+
 <div align="center">
 <picture><source srcset="../assets/shot/library-filter-menu.webp 675w" sizes="(max-width: 700px) 100vw, 420px"><img src="../screenshot/library-filter-menu.png" width="420" height="491" alt="Il menu del filtro della libreria: Tutti i giochi, una raccolta Preferiti, Nuova raccolta, poi i filtri di avanzamento (Non iniziato, In corso, Quasi finito, 100%, 100% gioco base) e i filtri di piattaforma" loading="lazy" decoding="async"></picture><br>
 <sub>Il menu del filtro: raccolte, avanzamento e piattaforma</sub>
