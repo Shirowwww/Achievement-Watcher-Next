@@ -38,7 +38,7 @@ function gameQuery(request) {
 }
 
 async function readBody(url, maxBytes, { fetchImpl, timeoutMs }) {
-  const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: 'application/json' } });
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs), redirect: 'error', headers: { accept: 'application/json' } });
   if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
   if (Number(response.headers.get('content-length')) > maxBytes) throw new Error('answer too large');
   const buffer = Buffer.from(await response.arrayBuffer());

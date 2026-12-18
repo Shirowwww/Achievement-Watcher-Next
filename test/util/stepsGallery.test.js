@@ -183,3 +183,15 @@ test('the gallery page is linked only from builds whose website carries it', () 
   assert.equal(pageOnline(''), false);
   assert.equal(pageOnline(undefined), false);
 });
+
+test('reading the gallery refuses redirects, like sending to it', async () => {
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    seen.push(init && init.redirect);
+    throw new Error('stop');
+  };
+  await fetchSet({ slug: 'by-id', source: 'service' }, { fetchImpl });
+  await listSets({ appid: '480', name: 'Spacewar' }, { fetchImpl }).catch(() => {});
+  assert.ok(seen.length >= 2);
+  assert.ok(seen.every((value) => value === 'error'));
+});
