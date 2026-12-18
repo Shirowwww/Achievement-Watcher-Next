@@ -41,6 +41,7 @@
     as tiles stream in and as health reports land, so a big library is never walked per tile.
   */
   let attention = null;
+  let settled = false;
   const needsAttention = (game) => !!game && typeof gameNeedsAttention === 'function' && gameNeedsAttention(game);
 
   function attentionKeys() {
@@ -75,8 +76,9 @@
   function activeId() {
     const id = storedId();
     if (id === collections.HIDDEN_ID) return state.hidden.length ? id : '';
-    // Like Hidden, the view lasts while it has a game: the last one repaired brings back All games.
-    if (id === collections.ATTENTION_ID) return collections.hasAttentionGames(viewState()) ? id : '';
+    // Until the first scan settles the view stays on, so a remembered choice never flashes the whole
+    // library; then, like Hidden, it lasts while it has a game.
+    if (id === collections.ATTENTION_ID) return !settled || collections.hasAttentionGames(viewState()) ? id : '';
     return collections.collectionById(state, id) ? id : '';
   }
 
@@ -263,11 +265,12 @@
     else setActive('');
   }
 
-  // A finished scan: the open Needs attention view is laid out again from the whole library, the
-  // tiles that streamed in before its first member included. Otherwise only the members are relearnt.
+  // A finished scan lays the view out again from the whole library. The choice is kept even when the
+  // scan finds nothing yet: the background health reports may still find a game, and reopen it.
   function settle() {
-    if (storedId() === collections.ATTENTION_ID) repaintAttentionView();
-    else attention = null;
+    settled = true;
+    attention = null;
+    if (storedId() === collections.ATTENTION_ID) applyFilter();
   }
 
   // All games too: the hidden games stay out of its stats.

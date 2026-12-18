@@ -67,13 +67,13 @@ const library = () => [{ appid: '10' }, { appid: '11' }, { appid: '12' }];
 test('the view keeps only the games that need attention, and is not there when none does', () => {
   const healthy = load({ games: library(), broken: new Set() });
   healthy.storage.set('collectionFilter', collections.ATTENTION_ID);
-  healthy.api.refresh();
+  healthy.api.settle();
   assert.equal(healthy.api.activeId(), '', 'no game to list: the library stays whole');
   assert.deepEqual(healthy.shown(), ['10', '11', '12']);
 
   const one = load({ games: library(), broken: new Set(['11']) });
   one.storage.set('collectionFilter', collections.ATTENTION_ID);
-  one.api.refresh();
+  one.api.settle();
   assert.equal(one.api.activeId(), collections.ATTENTION_ID);
   assert.deepEqual(one.shown(), ['11']);
 });
@@ -109,4 +109,29 @@ test('a streamed or rescanned tile is judged on its own game as it arrives', () 
   const tile = fakeTile('11');
   view.api.applyToTile(tile, games[1]);
   assert.equal(tile.classList.contains('collection-hidden'), false);
+});
+
+test('a remembered view keeps the streaming library filtered until the first scan settles', () => {
+  const broken = new Set();
+  const view = load({ games: library(), broken });
+  view.storage.set('collectionFilter', collections.ATTENTION_ID);
+  // Tiles arrive before any game is known to need attention: none of them flashes on screen.
+  const tile = fakeTile('10');
+  view.api.applyToTile(tile, library()[0]);
+  assert.equal(view.api.activeId(), collections.ATTENTION_ID);
+  assert.equal(tile.classList.contains('collection-hidden'), true);
+});
+
+test('a scan that finds nothing yet keeps the remembered choice, and a later report opens the view', async () => {
+  const broken = new Set();
+  const view = load({ games: library(), broken });
+  view.storage.set('collectionFilter', collections.ATTENTION_ID);
+  view.api.settle();
+  assert.deepEqual(view.shown(), ['10', '11', '12']);
+  assert.equal(view.storage.get('collectionFilter'), collections.ATTENTION_ID, 'only a repair forgets the choice');
+
+  broken.add('11');
+  view.api.healthChanged({ appid: '11' });
+  await new Promise((resolve) => setTimeout(resolve, REPAINT_WAIT_MS));
+  assert.deepEqual(view.shown(), ['11']);
 });
