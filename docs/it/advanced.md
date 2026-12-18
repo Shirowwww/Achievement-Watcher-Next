@@ -149,7 +149,7 @@ l'overlay li mostra. **Passaggi** nell'intestazione del gioco esporta l'elenco p
 importa uno.
 **Sfoglia passaggi condivisi**, nello stesso menu, elenca gli elenchi che altri giocatori hanno
 inviato alla [galleria dei passaggi](../gallery/steps/) per questo gioco e importa quello che scegli;
-**Condividi questi passaggi** salva i tuoi e apre quella pagina per inviarli.
+**Condividi questi passaggi** vi invia i tuoi dall'app, con un nome, una descrizione e i crediti.
 
 ## Strumenti per emulatori e riparazioni {#emulator-and-repair-tools}
 

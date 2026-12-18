@@ -151,7 +151,7 @@ du jeu. L'overlay les affiche aussi. **Étapes** dans l'en-tête du jeu exporte 
 partager, ou en importe une.
 **Parcourir les étapes partagées**, dans le même menu, liste les jeux d'étapes envoyés par d'autres
 joueurs à la [galerie d'étapes](../gallery/steps/) pour ce jeu et importe celui que vous choisissez ;
-**Partager ces étapes** enregistre les vôtres et ouvre cette page pour les envoyer.
+**Partager ces étapes** y envoie les vôtres depuis l'app, avec un nom, une description et un crédit.
 
 ## Outils d'émulateur et de réparation {#emulator-and-repair-tools}
 

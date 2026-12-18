@@ -120,7 +120,7 @@ l'invio deve aspettare, riprova più tardi. Non c'è nulla da installare.
 La [galleria dei passaggi](../gallery/steps/) raccoglie i passaggi che altri giocatori hanno scritto
 sotto gli obiettivi di un gioco. In AW Next apri il gioco, poi **Passaggi > Sfoglia passaggi
 condivisi** per vedere gli elenchi di quel gioco e importarne uno; **Passaggi > Condividi questi
-passaggi** salva i tuoi e apre la pagina della galleria per inviarli.
+passaggi** invia i tuoi dall'app, con un nome, una descrizione e i crediti.
 
 Un elenco è testo semplice: non viene creata nessuna immagine e niente al suo interno viene eseguito.
 Passa dallo stesso lettore di **Importa passaggi**, al massimo 512 KB, conta negli stessi cinque invii

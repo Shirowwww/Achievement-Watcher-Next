@@ -149,7 +149,7 @@ overlay também as mostra. **Etapas** no cabeçalho do jogo exporta a lista para
 importa uma.
 **Explorar etapas compartilhadas**, no mesmo menu, lista as listas que outros jogadores enviaram à
 [galeria de etapas](../gallery/steps/) para este jogo e importa a que você escolher; **Compartilhar
-estas etapas** salva as suas e abre essa página para enviá-las.
+estas etapas** envia as suas para lá direto do app, com nome, descrição e créditos.
 
 ## Ferramentas de emulador e reparo {#emulator-and-repair-tools}
 

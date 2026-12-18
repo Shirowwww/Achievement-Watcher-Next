@@ -67,10 +67,11 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Steps gallery.** Steps you wrote under a game's achievements can now be shared with everyone,
   and other players' steps imported in two clicks. In a game, **Steps > Browse shared steps** lists
   the sets sent for that game (the same game under another source is found by its name) and imports
-  the one you pick; your own steps and ticks stay. **Steps > Share these steps** saves your file and
-  opens the new [steps gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/)
-  page to send it. Each set is read by a maintainer before it is listed, and the app only contacts
-  the gallery when you open that menu.
+  the one you pick; your own steps and ticks stay. **Steps > Share these steps** sends yours from the
+  app: give it a name, a line of description and a credit if you like, then Publish. Each set is
+  read by a maintainer before it is listed on the new
+  [steps gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/) page, and the
+  app only contacts the gallery when you browse or publish.
 
 ### Improved
 

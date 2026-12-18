@@ -151,7 +151,7 @@ Erfolgs; die Freischaltung kommt weiter vom Spiel. Das Overlay zeigt sie auch. *
 Kopfzeile des Spiels exportiert die Liste zum Teilen oder importiert eine.
 **Geteilte Schritte durchsuchen** im selben Menü listet die Schrittlisten, die andere Spieler für
 dieses Spiel an die [Schritte-Galerie](../gallery/steps/) geschickt haben, und importiert die gewählte;
-**Diese Schritte teilen** speichert Ihre und öffnet diese Seite zum Einsenden.
+**Diese Schritte teilen** sendet Ihre direkt aus der App dorthin, mit Name, Beschreibung und Namensnennung.
 
 ## Emulator- und Reparaturwerkzeuge {#emulator-and-repair-tools}
 

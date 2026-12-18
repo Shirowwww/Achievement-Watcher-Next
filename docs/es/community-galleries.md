@@ -121,8 +121,8 @@ tiene que esperar, inténtalo más tarde. No hay nada que instalar.
 
 La [galería de pasos](../gallery/steps/) reúne pasos que otros jugadores escribieron bajo los logros de
 un juego. En AW Next, abre el juego, luego **Pasos > Explorar pasos compartidos** para ver las listas
-de ese juego e importar una; **Pasos > Compartir estos pasos** guarda los tuyos y abre la página de la
-galería para enviarlos.
+de ese juego e importar una; **Pasos > Compartir estos pasos** envía los tuyos desde la app, con un
+nombre, una descripción y créditos.
 
 Una lista es texto plano: no se hace ninguna imagen y nada en ella se ejecuta. Pasa por el mismo
 lector que **Importar pasos**, 512 KB como máximo, cuenta en los mismos cinco envíos por hora y espera

@@ -115,8 +115,8 @@ poczekać, spróbuj później. Nie trzeba niczego instalować.
 
 [Galeria kroków](../gallery/steps/) zbiera kroki, które inni gracze napisali pod osiągnięciami jednej
 gry. W AW Next otwórz grę, potem **Kroki > Przeglądaj udostępnione kroki**, żeby zobaczyć zestawy dla
-tej gry i zaimportować jeden; **Kroki > Udostępnij te kroki** zapisuje twoje i otwiera stronę galerii,
-żeby je wysłać.
+tej gry i zaimportować jeden; **Kroki > Udostępnij te kroki** wysyła twoje prosto z aplikacji, z nazwą,
+opisem i autorem.
 
 Zestaw to zwykły tekst: nie powstaje żaden obraz i nic w nim się nie uruchamia. Przechodzi przez ten
 sam czytnik co **Importuj kroki**, najwyżej 512 KB, liczy się do tych samych pięciu zgłoszeń na godzinę

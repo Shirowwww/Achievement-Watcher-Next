@@ -124,7 +124,7 @@ Einschicken muss warten, versuchen Sie es später. Es gibt nichts zu installiere
 Die [Schritte-Galerie](../gallery/steps/) sammelt Schritte, die andere Spieler unter die Erfolge eines
 Spiels geschrieben haben. Öffnen Sie in AW Next das Spiel, dann **Schritte > Geteilte Schritte
 durchsuchen**, um die Listen für dieses Spiel zu sehen und eine zu importieren; **Schritte > Diese
-Schritte teilen** speichert Ihre und öffnet die Galerieseite zum Einsenden.
+Schritte teilen** sendet Ihre direkt aus der App, mit Name, Beschreibung und Namensnennung.
 
 Eine Schrittliste ist reiner Text: Es wird kein Bild erstellt und nichts darin läuft. Sie geht durch
 denselben Leser wie **Schritte importieren**, höchstens 512 KB, zählt zu denselben fünf Einsendungen

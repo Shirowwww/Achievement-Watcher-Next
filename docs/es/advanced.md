@@ -149,7 +149,7 @@ solo llenan la barra del logro; el desbloqueo sigue viniendo del juego. El overl
 muestra. **Pasos** en la cabecera del juego exporta la lista para compartirla, o importa una.
 **Explorar pasos compartidos**, en el mismo menú, lista las listas que otros jugadores enviaron a la
 [galería de pasos](../gallery/steps/) para este juego e importa la que elijas; **Compartir estos
-pasos** guarda los tuyos y abre esa página para enviarlos.
+pasos** envía los tuyos desde la app, con un nombre, una descripción y créditos.
 
 ## Herramientas de emulador y reparación {#emulator-and-repair-tools}
 

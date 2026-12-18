@@ -142,8 +142,8 @@ or right-click it and choose **Add steps**, then type a step and press Enter. Th
 achievement's bar; the unlock still comes from the game. The overlay shows them too. **Steps** in the
 game's header exports the list to share it, or imports one.
 **Browse shared steps** in the same menu lists the sets other players sent to the
-[steps gallery](gallery/steps/) for this game and imports the one you pick; **Share these steps** saves
-yours and opens that page to send it.
+[steps gallery](gallery/steps/) for this game and imports the one you pick; **Share these steps** sends
+yours there from the app, with a name, a description and a credit.
 
 ## Emulator and repair tools
 

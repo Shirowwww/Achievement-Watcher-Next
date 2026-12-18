@@ -144,8 +144,8 @@ Długie osiągnięcie można podzielić na kroki, które sam piszesz i zaznaczas
 Enter. Kroki tylko wypełniają pasek osiągnięcia; odblokowanie nadal przychodzi z gry. Nakładka też je
 pokazuje. **Kroki** w nagłówku gry eksportuje listę do udostępnienia albo importuje inną.
 **Przeglądaj udostępnione kroki** w tym samym menu pokazuje zestawy, które inni gracze wysłali do
-[galerii kroków](../gallery/steps/) dla tej gry, i importuje wybrany; **Udostępnij te kroki** zapisuje
-twoje i otwiera tę stronę, żeby je wysłać.
+[galerii kroków](../gallery/steps/) dla tej gry, i importuje wybrany; **Udostępnij te kroki** wysyła
+tam twoje prosto z aplikacji, z nazwą, opisem i autorem.
 
 ## Narzędzia emulatorów i napraw {#emulator-and-repair-tools}
 
