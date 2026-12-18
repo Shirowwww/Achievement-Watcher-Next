@@ -74,6 +74,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **No Steam emulator switch for a Ubisoft game.** When a Ubisoft game sold on Steam, like Far Cry 4
+  by RELOADED, had run an hour with its Steam crack and recorded nothing, Game Health offered "Switch
+  to the supported emulator". That puts the Steam emulator in the crack's place, and it records
+  nothing either, since the game hands its achievements to Ubisoft Connect. Game Health now says so
+  and points to the Ubisoft achievement fix instead.
+
 - **One "Emulator setup" card for a Ubisoft game a crack serves.** When a scene crack served a
   Ubisoft game, Game Health showed two identical "Emulator setup" cards naming it. It now shows one.
 - **3DM Ubisoft releases count as cracked.** A Uplay loader with the Ubisoft original kept beside it

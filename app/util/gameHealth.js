@@ -370,6 +370,12 @@ function readsOnlyForeignGoldbergSaves(signals) {
   return saves.every((entry) => entry && GOLDBERG_SAVE_PATH.test(String(entry.path || '')));
 }
 
+// A Ubisoft game, or a Uplay layer beside the Steam one: its unlocks go to Ubisoft Connect, so no
+// Steam-side runtime, the crack's or GBE Fork, ever records one.
+function hasUbisoftLayer(signals) {
+  return signals.isUbisoft === true || signals.ubisoftSteam === true;
+}
+
 // A save on disk that is not a Goldberg one: the loader serving the game writes its own record.
 function writesOwnSave(signals) {
   const saves = Array.isArray(signals.saveSources) ? signals.saveSources : [];
@@ -490,10 +496,11 @@ function emulatorCheck(rawSignals) {
   */
   if (signals.noAchievementRecord && !signals.emulated && !signals.goldberg) {
     const located = !!(signals.gameDir && signals.gameDirExists);
+    const ubisoft = hasUbisoftLayer(signals);
     return check('emulator', LEVEL.FAIL, {
       blocking: true,
-      params: { servedBy: String(signals.noAchievementRecord), noRecord: true },
-      actions: located ? [ACTION.SWITCH_RUNTIME] : [],
+      params: { servedBy: String(signals.noAchievementRecord), noRecord: true, ...(ubisoft ? { ubisoftRuntime: true } : {}) },
+      actions: located && !ubisoft ? [ACTION.SWITCH_RUNTIME] : [],
     });
   }
   const offlineServedBy = serverAwardedOffline(signals);
@@ -528,7 +535,9 @@ function emulatorCheck(rawSignals) {
     // ...and only where that runtime IS the steam_api dll: see crackLoaderDetect's `replaceable`.
     // A crack whose own save folder exists does report: a short session with no unlock is not a
     // reason to replace it (RELOADED on D4, 18 seconds in). Only the hour above still is.
-    const canSwitch = idle && signals.crackLoader.replaceable === true && (stalled || !writesOwnSave(signals));
+    // Never on a Ubisoft game: GBE in the crack's place would record nothing either (FC4 RELOADED).
+    const ubisoft = hasUbisoftLayer(signals);
+    const canSwitch = idle && !ubisoft && signals.crackLoader.replaceable === true && (stalled || !writesOwnSave(signals));
     // Every save read is a Goldberg one, which this loader never writes: left by another copy of
     // the game, so the card shows that copy's unlocks and none of this one's.
     const oldSave = readsOnlyForeignGoldbergSaves(signals);
@@ -549,6 +558,7 @@ function emulatorCheck(rawSignals) {
         ...(replacedBy ? { replacedBy } : {}),
         ...(idle ? { idle: true } : {}),
         ...(stalled ? { stalled: true, canSwitch } : {}),
+        ...(stalled && ubisoft ? { ubisoftRuntime: true } : {}),
         ...(emptyList ? { emptyList: true } : {}),
         ...(partialList ? { partialList: true, missing: num(runeSave.missing) } : {}),
         ...(oldSave ? { oldSave: true } : {}),
@@ -949,7 +959,10 @@ function explain(state, checks, signals) {
   // Nothing below can change it: the game never hands its unlocks to the emulator at all.
   if (emulator && emulator.params && emulator.params.serverAwarded) return { reason: 'server-awarded', params: emulator.params };
   if (emulator && emulator.params && emulator.params.spacewar) return { reason: 'spacewar', params: emulator.params };
-  if (emulator && emulator.params && emulator.params.noRecord) return { reason: 'crack-keeps-no-record', params: emulator.params };
+  // A Ubisoft game is pointed at the Ubisoft fix, never at the Steam emulator those sentences name.
+  if (emulator && emulator.params && emulator.params.noRecord) {
+    return { reason: emulator.params.ubisoftRuntime ? 'emulator-runtime-ubisoft' : 'crack-keeps-no-record', params: emulator.params };
+  }
   if (data && data.level === LEVEL.FAIL && data.blocking) return { reason: 'no-achievement-data', params: data.params };
   // Before "the emulator is missing": it is there, the game just never loads it.
   if (emulator && emulator.params && emulator.params.stillServedBy) return { reason: 'switch-not-loaded', params: emulator.params };
@@ -984,7 +997,9 @@ function explain(state, checks, signals) {
   if (reframework === 'missing' || reframework === 'stale') return { reason: 'reframework-hides-settings', params: emulator.params };
   // Before "records nothing": a named cause with a fix that keeps the crack.
   if (emulator && emulator.params && emulator.params.emptyList) return { reason: 'rune-empty-list', params: emulator.params };
-  if (emulator && emulator.params && emulator.params.stalled) return { reason: 'crack-records-nothing', params: emulator.params };
+  if (emulator && emulator.params && emulator.params.stalled) {
+    return { reason: emulator.params.ubisoftRuntime ? 'emulator-runtime-ubisoft' : 'crack-records-nothing', params: emulator.params };
+  }
   // The signature case: everything needed is present, nothing has been recorded yet. Say where the
   // fault is likely to be, because "no notifications appeared" is the usual misread.
   if (progress && progress.level === LEVEL.WARN) return { reason: 'no-progress-yet', params: progress.params };
