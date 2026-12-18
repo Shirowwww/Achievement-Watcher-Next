@@ -2151,6 +2151,17 @@ function importStepsText(game, text) {
   }
 }
 
+// The rarity painted on the open game's rows, by achievement name, for the steps file.
+function shownRarity() {
+  const rarity = {};
+  $('#achievement .achievement[data-name]:not(.psn-platinum)').each((index, el) => {
+    const shown = $(el).find('.stats .community .data').attr('data-percent');
+    const percent = shown ? Number(shown) : NaN;
+    if (Number.isFinite(percent)) rarity[String(el.dataset.name)] = percent;
+  });
+  return rarity;
+}
+
 function gameTitleOf(game) {
   return (game && (game.displayName || game.name)) || String((game && game.appid) || '');
 }
@@ -5662,6 +5673,66 @@ function openGameFromLibrary(appid, achievement) {
 ipcRenderer.on('open-game', (event, { appid, achievement } = {}) => {
   if (!appid) return;
   openGameFromLibrary(appid, achievement);
+});
+
+const STEPS_LINK_LIBRARY_WAIT_MS = 60000;
+
+// A cold start delivers the link before the library has loaded: wait for it, within reason.
+async function libraryReady() {
+  const started = Date.now();
+  while (gameList.length === 0 && Date.now() - started < STEPS_LINK_LIBRARY_WAIT_MS) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return gameList;
+}
+
+async function fetchLinkedSteps(slug) {
+  const service = await ipcRenderer.invoke('steps-gallery:fetch', { slug, source: 'service' });
+  if (service && (service.ok || service.error === 'refused')) return service;
+  return ipcRenderer.invoke('steps-gallery:fetch', { slug, source: 'site' });
+}
+
+/*
+  "Import in AW Next" on the steps gallery page: the set named by the link, fetched by the app from
+  the gallery's own address, shown, and imported through importStepsText only once the user agrees.
+*/
+async function importStepsFromLink({ slug, achievement } = {}) {
+  const win = remote.getCurrentWindow();
+  const warn = (message) => remote.dialog.showMessageBoxSync(win, { type: 'warning', message });
+  const answer = await fetchLinkedSteps(slug);
+  if (!answer || !answer.ok) {
+    return warn(
+      answer && answer.error === 'refused'
+        ? t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.")
+        : t('steps-gallery-fetch-failed', 'These steps could not be downloaded. Try again later.', "Ces étapes n'ont pas pu être téléchargées. Réessaie plus tard.")
+    );
+  }
+  const plan = require(path.join(appPath, 'util/stepsLink.js')).planLinkImport({ text: answer.text, achievement, games: await libraryReady() });
+  if (!plan.ok) {
+    if (plan.error === 'no-game') return warn(t('steps-link-no-game', '{game} is not in your library, so these steps have nowhere to go.', "{game} n'est pas dans ta bibliothèque, ces étapes n'ont donc nulle part où aller.", { game: plan.gameName }));
+    if (plan.error === 'no-achievement') return warn(t('steps-link-no-achievement', 'These steps no longer cover that achievement.', 'Ces étapes ne couvrent plus ce succès.'));
+    return warn(t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next."));
+  }
+  const counts = t('steps-gallery-counts', '{achievements} achievement(s), {steps} step(s)', '{achievements} succès, {steps} étape(s)', { achievements: plan.achievements, steps: plan.steps });
+  const names = plan.names.join('\n') + (plan.more ? `\n+ ${plan.more}` : '');
+  const choice = remote.dialog.showMessageBoxSync(win, {
+    type: 'question',
+    buttons: [t('steps-gallery-import', 'Import', 'Importer'), t('cancel', 'Cancel', 'Annuler')],
+    defaultId: 0,
+    cancelId: 1,
+    noLink: true,
+    message: t('steps-link-title', 'Import these steps into {game}?', 'Importer ces étapes dans {game} ?', { game: gameTitleOf(plan.game) }),
+    detail: `${t('steps-link-detail', '{counts}, from the steps gallery. Steps you already have keep their ticks; the new ones come unticked.', "{counts}, depuis la galerie d'étapes. Les étapes que tu as déjà gardent leurs coches ; les nouvelles arrivent décochées.", { counts })}\n\n${names}`,
+  });
+  if (choice !== 0) return;
+  openGameFromLibrary(plan.game.appid);
+  const outcome = importStepsText(plan.game, plan.text);
+  remote.dialog.showMessageBoxSync(win, { type: outcome.ok ? 'info' : 'warning', message: outcome.message });
+}
+
+ipcRenderer.on('steps-gallery:import-link', (event, link) => {
+  if (!link || typeof link.slug !== 'string') return;
+  importStepsFromLink(link).catch((err) => debug.warn(`[steps] gallery link failed: ${err && err.stack ? err.stack : err}`));
 });
 
 /*
@@ -10246,7 +10317,7 @@ var app = {
     const game = gameOnScreen();
     if (!game) return null;
     const file = achievementSteps.sidecarFile();
-    const payload = achievementSteps.exportGame(file ? achievementSteps.readMap(file) : {}, game);
+    const payload = achievementSteps.exportGame(file ? achievementSteps.readMap(file) : {}, game, { rarity: shownRarity() });
     const win = remote.getCurrentWindow();
     if (!payload) {
       remote.dialog.showMessageBoxSync(win, { type: 'info', message: t('steps-export-none', 'This game has no steps to export yet.', "Ce jeu n'a encore aucune étape à exporter.") });
@@ -10271,7 +10342,7 @@ var app = {
     const game = gameOnScreen();
     if (!game) return;
     const file = achievementSteps.sidecarFile();
-    const payload = achievementSteps.exportGame(file ? achievementSteps.readMap(file) : {}, game);
+    const payload = achievementSteps.exportGame(file ? achievementSteps.readMap(file) : {}, game, { rarity: shownRarity() });
     if (!payload) {
       remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), { type: 'info', message: t('steps-export-none', 'This game has no steps to export yet.', "Ce jeu n'a encore aucune étape à exporter.") });
       return;

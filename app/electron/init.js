@@ -6457,6 +6457,24 @@ function openGameFromLaunchArgs(args) {
   tryOpen();
 }
 
+// "Import in AW Next" on the steps gallery page: the link names a published set, never an address.
+const { parseStepsLink } = require(path.join(__dirname, '../util/stepsLink.js'));
+
+// Same wait as a toast click: the window may still be opening, or only just loading its page.
+function importStepsFromLink(link) {
+  if (!link) return;
+  const tryOpen = (attempt = 0) => {
+    if (MainWin && !MainWin.isDestroyed()) {
+      const send = () => MainWin.webContents.send('steps-gallery:import-link', { slug: link.slug, achievement: link.achievement });
+      if (MainWin.webContents.isLoading()) MainWin.webContents.once('did-finish-load', send);
+      else setTimeout(send, 300);
+      return;
+    }
+    if (attempt < 20) setTimeout(() => tryOpen(attempt + 1), 250);
+  };
+  tryOpen();
+}
+
 // Overlay notification (optional transport): spawns a frameless click-through window rendering a
 // preset via window.api. Resolves presets from the bundled library, falling back to the default.
 const { DEFAULT_PRESET, PREVIEW_PRESET_NAME, isPlaytimePreset, playtimePresetFor, presetPriority, resolveAvailablePresetName, sourcePlatform } = require(path.join(__dirname, '../util/notificationPreset.js'));
@@ -9084,11 +9102,13 @@ try {
       if (autoInstalled.startHidden) startupArgs.hidden = true;
       if (safeMode) startupArgs.hidden = false;
       const startupToast = parseToastActivation(process.argv);
-      if (startupToast) startupArgs.hidden = false; // clicking a toast must surface the window
+      const startupSteps = parseStepsLink(process.argv);
+      if (startupToast || startupSteps) startupArgs.hidden = false; // a toast or a gallery link must surface the window
       try {
         mainWindowShowInactive = mainWindowSurface.stayQuiet({ fromNotification: !!startupToast, gameRunning: isGameRunning() });
         parseArgs(startupArgs); // opens the window unless launched with --hidden
         openGameFromLaunchArgs(startupToast || startupArgs); // toast activation on a cold start
+        importStepsFromLink(startupSteps);
       } catch (err) {
         debug.log('[startup] opening the window failed: ' + (err.message || err));
       }
@@ -9177,6 +9197,7 @@ try {
       if ((args['wintype'] || 'main') === 'main') createMainWindow();
       else parseArgs(args);
       openGameFromLaunchArgs(toast || args);
+      importStepsFromLink(parseStepsLink(argv));
     })
     .on('before-quit', function () {
       // Resident tray daemon: the monitor is our supervised child, so terminate it on a real quit

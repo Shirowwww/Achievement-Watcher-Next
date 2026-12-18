@@ -144,4 +144,4 @@ function pageOnline(version) {
   return Boolean(valid) && semver.gte(valid, PAGE_SINCE);
 }
 
-module.exports = { listSets, fetchSet, submitSet, pageOnline, gameQuery, SUBMIT_LIMITS };
+module.exports = { listSets, fetchSet, submitSet, pageOnline, gameQuery, SUBMIT_LIMITS, SLUG_RE };
