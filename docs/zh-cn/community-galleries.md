@@ -95,6 +95,14 @@ description: "使用他人制作的通知预设或主题，或把你自己的作
 
 库的服务器没有响应。已收录的内容仍可下载，只有提交需要等待，请稍后再试。无需安装任何东西。
 
+## 成就步骤 {#achievement-steps}
+
+[步骤库](../gallery/steps/)收集了其他玩家为某个游戏的成就编写的步骤。在 AW Next 中打开游戏，然后选择
+**步骤 > 浏览共享步骤** 查看该游戏的步骤并导入一套；**步骤 > 分享这些步骤** 会保存你的步骤并打开图库页面以便发送。
+
+步骤是纯文本，因此不会生成图片，其中也没有任何内容会运行。它与 **导入步骤** 使用同一个读取器，最大 512 KB，
+计入同样的每小时五次提交，并像其他内容一样等待维护者审核。
+
 ## Steam Achievement Notifier 的主题 {#themes-from-steam-achievement-notifier}
 
 这里不收录 SAN 主题。人们直接互相传递 `.san` 文件，SAN 没有可以链接的列表，而且主题属于制作它们的人。
@@ -106,6 +114,6 @@ AW Next 可以读取你的主题：**设置 > 通知预设 > 导入 SAN 主题**
 
 <div align="center">
 
-[← 文档](README.md) · [预设库](../gallery/) · [主题库](../gallery/themes/) · [项目主页](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← 文档](README.md) · [预设库](../gallery/) · [主题库](../gallery/themes/) · [步骤库](../gallery/steps/) · [项目主页](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

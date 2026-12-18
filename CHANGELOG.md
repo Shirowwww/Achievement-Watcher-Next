@@ -57,6 +57,13 @@ renamed in 3.9.0 and the history is kept under one file.
   progress bar, the rarity and the progress bar shown or hidden, and how long the toast stays (2 to
   30 seconds). Steam keeps the toast's size, place and animation; the defaults look as before.
   Needs Decky plugin 0.3.0.
+- **Steps gallery.** Steps you wrote under a game's achievements can now be shared with everyone,
+  and other players' steps imported in two clicks. In a game, **Steps > Browse shared steps** lists
+  the sets sent for that game (the same game under another source is found by its name) and imports
+  the one you pick; your own steps and ticks stay. **Steps > Share these steps** saves your file and
+  opens the new [steps gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/)
+  page to send it. Each set is read by a maintainer before it is listed, and the app only contacts
+  the gallery when you open that menu.
 
 ### Improved
 

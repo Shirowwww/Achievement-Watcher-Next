@@ -149,6 +149,9 @@ der Maus darüber und öffnen Sie **Schritte**, oder klicken Sie rechts und wäh
 hinzufügen**, dann tippen Sie einen Schritt und drücken Enter. Die Schritte füllen nur den Balken des
 Erfolgs; die Freischaltung kommt weiter vom Spiel. Das Overlay zeigt sie auch. **Schritte** in der
 Kopfzeile des Spiels exportiert die Liste zum Teilen oder importiert eine.
+**Geteilte Schritte durchsuchen** im selben Menü listet die Schrittlisten, die andere Spieler für
+dieses Spiel an die [Schritte-Galerie](../gallery/steps/) geschickt haben, und importiert die gewählte;
+**Diese Schritte teilen** speichert Ihre und öffnet diese Seite zum Einsenden.
 
 ## Emulator- und Reparaturwerkzeuge {#emulator-and-repair-tools}
 

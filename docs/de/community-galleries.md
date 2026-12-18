@@ -119,6 +119,17 @@ nennen Sie die Karte.
 Der Galerie-Server antwortet nicht. Alles Gelistete lässt sich weiter herunterladen; nur das
 Einschicken muss warten, versuchen Sie es später. Es gibt nichts zu installieren.
 
+## Schritte für Erfolge {#achievement-steps}
+
+Die [Schritte-Galerie](../gallery/steps/) sammelt Schritte, die andere Spieler unter die Erfolge eines
+Spiels geschrieben haben. Öffnen Sie in AW Next das Spiel, dann **Schritte > Geteilte Schritte
+durchsuchen**, um die Listen für dieses Spiel zu sehen und eine zu importieren; **Schritte > Diese
+Schritte teilen** speichert Ihre und öffnet die Galerieseite zum Einsenden.
+
+Eine Schrittliste ist reiner Text: Es wird kein Bild erstellt und nichts darin läuft. Sie geht durch
+denselben Leser wie **Schritte importieren**, höchstens 512 KB, zählt zu denselben fünf Einsendungen
+pro Stunde und wartet wie alles andere auf einen Maintainer.
+
 ## Designs aus Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
 
 SAN-Designs werden hier nicht gelistet. Leute tauschen `.san`-Dateien direkt untereinander, SAN bietet
@@ -134,6 +145,6 @@ exportieren Sie dieses Preset und schicken Sie es ein wie jedes andere.
 
 <div align="center">
 
-[← Dokumentation](README.md) · [Preset-Galerie](../gallery/) · [Design-Galerie](../gallery/themes/) · [Projektseite](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Dokumentation](README.md) · [Preset-Galerie](../gallery/) · [Design-Galerie](../gallery/themes/) · [Schritte-Galerie](../gallery/steps/) · [Projektseite](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

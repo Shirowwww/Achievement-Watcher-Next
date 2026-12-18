@@ -147,6 +147,9 @@ abra **Etapas**, ou clique com o botão direito e escolha **Adicionar etapas**, 
 e aperte Enter. As etapas só preenchem a barra da conquista; o desbloqueio continua vindo do jogo. O
 overlay também as mostra. **Etapas** no cabeçalho do jogo exporta a lista para compartilhar, ou
 importa uma.
+**Explorar etapas compartilhadas**, no mesmo menu, lista as listas que outros jogadores enviaram à
+[galeria de etapas](../gallery/steps/) para este jogo e importa a que você escolher; **Compartilhar
+estas etapas** salva as suas e abre essa página para enviá-las.
 
 ## Ferramentas de emulador e reparo {#emulator-and-repair-tools}
 

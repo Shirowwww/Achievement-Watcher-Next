@@ -108,6 +108,16 @@ card it is.
 The gallery server is not answering. Everything listed can still be downloaded; only sending has to
 wait, so try again later. There is nothing to install for it.
 
+## Achievement steps
+
+The [steps gallery](gallery/steps/) holds steps other players wrote under the achievements of one
+game. In AW Next, open the game, then **Steps > Browse shared steps** to see the sets for that game
+and import one; **Steps > Share these steps** saves yours and opens the gallery page to send it.
+
+A set is plain text, so no picture is made and nothing in it runs. It goes through the same reader as
+**Import steps**, 512 KB at most, counts in the same five submissions an hour, and waits for a
+maintainer like the rest.
+
 ## Themes from Steam Achievement Notifier
 
 SAN themes are not listed here. People share `.san` files with each other directly, SAN offers no
@@ -122,6 +132,6 @@ work, export that preset and send it like any other.
 
 <div align="center">
 
-[← Documentation](README.md) · [Preset gallery](gallery/) · [Theme gallery](gallery/themes/) · [Project home](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Documentation](README.md) · [Preset gallery](gallery/) · [Theme gallery](gallery/themes/) · [Steps gallery](gallery/steps/) · [Project home](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

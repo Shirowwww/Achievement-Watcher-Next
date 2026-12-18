@@ -147,6 +147,9 @@ Un logro largo se puede dividir en pasos que escribes y marcas tú. Pasa el rat�
 **Pasos**, o haz clic derecho y elige **Añadir pasos**, luego escribe un paso y pulsa Intro. Los pasos
 solo llenan la barra del logro; el desbloqueo sigue viniendo del juego. El overlay también los
 muestra. **Pasos** en la cabecera del juego exporta la lista para compartirla, o importa una.
+**Explorar pasos compartidos**, en el mismo menú, lista las listas que otros jugadores enviaron a la
+[galería de pasos](../gallery/steps/) para este juego e importa la que elijas; **Compartir estos
+pasos** guarda los tuyos y abre esa página para enviarlos.
 
 ## Herramientas de emulador y reparación {#emulator-and-repair-tools}
 

@@ -111,6 +111,17 @@ o którą kartę chodzi.
 Serwer galerii nie odpowiada. Wszystko, co jest w galerii, nadal można pobrać; tylko wysyłanie musi
 poczekać, spróbuj później. Nie trzeba niczego instalować.
 
+## Kroki osiągnięć {#achievement-steps}
+
+[Galeria kroków](../gallery/steps/) zbiera kroki, które inni gracze napisali pod osiągnięciami jednej
+gry. W AW Next otwórz grę, potem **Kroki > Przeglądaj udostępnione kroki**, żeby zobaczyć zestawy dla
+tej gry i zaimportować jeden; **Kroki > Udostępnij te kroki** zapisuje twoje i otwiera stronę galerii,
+żeby je wysłać.
+
+Zestaw to zwykły tekst: nie powstaje żaden obraz i nic w nim się nie uruchamia. Przechodzi przez ten
+sam czytnik co **Importuj kroki**, najwyżej 512 KB, liczy się do tych samych pięciu zgłoszeń na godzinę
+i czeka na opiekuna jak reszta.
+
 ## Motywy ze Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
 
 Motywy SAN nie są tu publikowane. Ludzie przekazują sobie pliki `.san` bezpośrednio, SAN nie ma listy,
@@ -125,6 +136,6 @@ wyeksportuj ten preset i wyślij go jak każdy inny.
 
 <div align="center">
 
-[← Dokumentacja](README.md) · [Galeria presetów](../gallery/) · [Galeria motywów](../gallery/themes/) · [Strona projektu](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Dokumentacja](README.md) · [Galeria presetów](../gallery/) · [Galeria motywów](../gallery/themes/) · [Galeria kroków](../gallery/steps/) · [Strona projektu](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

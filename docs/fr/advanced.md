@@ -149,6 +149,9 @@ Un long succès peut être découpé en étapes que vous écrivez et cochez vous
 appuyez sur Entrée. Les étapes remplissent seulement la barre du succès ; le déblocage vient toujours
 du jeu. L'overlay les affiche aussi. **Étapes** dans l'en-tête du jeu exporte la liste pour la
 partager, ou en importe une.
+**Parcourir les étapes partagées**, dans le même menu, liste les jeux d'étapes envoyés par d'autres
+joueurs à la [galerie d'étapes](../gallery/steps/) pour ce jeu et importe celui que vous choisissez ;
+**Partager ces étapes** enregistre les vôtres et ouvre cette page pour les envoyer.
 
 ## Outils d'émulateur et de réparation {#emulator-and-repair-tools}
 

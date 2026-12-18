@@ -115,6 +115,17 @@ quale scheda.
 Il server della galleria non risponde. Tutto ciò che è pubblicato si può ancora scaricare; solo
 l'invio deve aspettare, riprova più tardi. Non c'è nulla da installare.
 
+## Passaggi degli obiettivi {#achievement-steps}
+
+La [galleria dei passaggi](../gallery/steps/) raccoglie i passaggi che altri giocatori hanno scritto
+sotto gli obiettivi di un gioco. In AW Next apri il gioco, poi **Passaggi > Sfoglia passaggi
+condivisi** per vedere gli elenchi di quel gioco e importarne uno; **Passaggi > Condividi questi
+passaggi** salva i tuoi e apre la pagina della galleria per inviarli.
+
+Un elenco è testo semplice: non viene creata nessuna immagine e niente al suo interno viene eseguito.
+Passa dallo stesso lettore di **Importa passaggi**, al massimo 512 KB, conta negli stessi cinque invii
+all'ora e attende un maintainer come il resto.
+
 ## Temi di Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
 
 I temi SAN non vengono pubblicati qui. Le persone si passano i file `.san` direttamente, SAN non offre
@@ -129,6 +140,6 @@ esporta quel preset e invialo come qualsiasi altro.
 
 <div align="center">
 
-[← Documentazione](README.md) · [Galleria dei preset](../gallery/) · [Galleria dei temi](../gallery/themes/) · [Pagina del progetto](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Documentazione](README.md) · [Galleria dei preset](../gallery/) · [Galleria dei temi](../gallery/themes/) · [Galleria dei passaggi](../gallery/steps/) · [Pagina del progetto](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

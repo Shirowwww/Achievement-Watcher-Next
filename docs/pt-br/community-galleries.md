@@ -115,6 +115,17 @@ cartão anterior. Para remover uma entrada,
 O servidor da galeria não está respondendo. Tudo o que foi publicado continua disponível para baixar;
 só o envio precisa esperar, tente mais tarde. Não há nada para instalar.
 
+## Etapas de conquistas {#achievement-steps}
+
+A [galeria de etapas](../gallery/steps/) reúne etapas que outros jogadores escreveram nas conquistas
+de um jogo. No AW Next, abra o jogo, depois **Etapas > Explorar etapas compartilhadas** para ver as
+listas desse jogo e importar uma; **Etapas > Compartilhar estas etapas** salva as suas e abre a página
+da galeria para enviá-las.
+
+Uma lista é texto puro: nenhuma imagem é feita e nada nela roda. Ela passa pelo mesmo leitor de
+**Importar etapas**, no máximo 512 KB, conta nos mesmos cinco envios por hora e espera um mantenedor
+como o resto.
+
 ## Temas do Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
 
 Temas do SAN não são publicados aqui. As pessoas trocam os arquivos `.san` diretamente, o SAN não
@@ -129,6 +140,6 @@ seu, exporte esse preset e envie como qualquer outro.
 
 <div align="center">
 
-[← Documentação](README.md) · [Galeria de presets](../gallery/) · [Galeria de temas](../gallery/themes/) · [Página do projeto](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Documentação](README.md) · [Galeria de presets](../gallery/) · [Galeria de temas](../gallery/themes/) · [Galeria de etapas](../gallery/steps/) · [Página do projeto](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

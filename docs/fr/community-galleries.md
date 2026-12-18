@@ -119,6 +119,17 @@ indiquant de quelle carte il s'agit.
 Le serveur de la galerie ne répond pas. Tout ce qui est publié reste téléchargeable ; seul l'envoi doit
 attendre, réessayez plus tard. Il n'y a rien à installer.
 
+## Étapes de succès {#achievement-steps}
+
+La [galerie d'étapes](../gallery/steps/) réunit les étapes que d'autres joueurs ont écrites sous les
+succès d'un jeu. Dans AW Next, ouvrez le jeu, puis **Étapes > Parcourir les étapes partagées** pour
+voir les jeux d'étapes de ce jeu et en importer un ; **Étapes > Partager ces étapes** enregistre les
+vôtres et ouvre la page de la galerie pour les envoyer.
+
+Un jeu d'étapes est du texte brut : aucune image n'est faite et rien ne s'y exécute. Il passe par le
+même lecteur que **Importer des étapes**, 512 Ko au plus, compte dans les mêmes cinq envois par heure,
+et attend un mainteneur comme le reste.
+
 ## Thèmes de Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
 
 Les thèmes SAN ne sont pas publiés ici. Les gens s'échangent les fichiers `.san` directement, SAN
@@ -133,6 +144,6 @@ S'il s'agit de votre propre travail, exportez ce preset et envoyez-le comme n'im
 
 <div align="center">
 
-[← Documentation](README.md) · [Galerie de presets](../gallery/) · [Galerie de thèmes](../gallery/themes/) · [Page du projet](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Documentation](README.md) · [Galerie de presets](../gallery/) · [Galerie de thèmes](../gallery/themes/) · [Galerie d'étapes](../gallery/steps/) · [Page du projet](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

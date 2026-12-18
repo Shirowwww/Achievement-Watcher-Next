@@ -117,6 +117,17 @@ tarjeta es.
 El servidor de la galería no responde. Todo lo publicado se puede seguir descargando; solo el envío
 tiene que esperar, inténtalo más tarde. No hay nada que instalar.
 
+## Pasos de logros {#achievement-steps}
+
+La [galería de pasos](../gallery/steps/) reúne pasos que otros jugadores escribieron bajo los logros de
+un juego. En AW Next, abre el juego, luego **Pasos > Explorar pasos compartidos** para ver las listas
+de ese juego e importar una; **Pasos > Compartir estos pasos** guarda los tuyos y abre la página de la
+galería para enviarlos.
+
+Una lista es texto plano: no se hace ninguna imagen y nada en ella se ejecuta. Pasa por el mismo
+lector que **Importar pasos**, 512 KB como máximo, cuenta en los mismos cinco envíos por hora y espera
+a un mantenedor como el resto.
+
 ## Temas de Steam Achievement Notifier {#themes-from-steam-achievement-notifier}
 
 Los temas de SAN no se publican aquí. La gente se pasa los archivos `.san` directamente, SAN no ofrece
@@ -131,6 +142,6 @@ es trabajo tuyo, exporta ese preset y envíalo como cualquier otro.
 
 <div align="center">
 
-[← Documentación](README.md) · [Galería de presets](../gallery/) · [Galería de temas](../gallery/themes/) · [Página del proyecto](https://github.com/Shirowwww/Achievement-Watcher-Next)
+[← Documentación](README.md) · [Galería de presets](../gallery/) · [Galería de temas](../gallery/themes/) · [Galería de pasos](../gallery/steps/) · [Página del proyecto](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>

@@ -147,6 +147,9 @@ Un obiettivo lungo si può dividere in passaggi che scrivi e spunti tu. Passaci 
 Invio. I passaggi riempiono solo la barra dell'obiettivo; lo sblocco viene sempre dal gioco. Anche
 l'overlay li mostra. **Passaggi** nell'intestazione del gioco esporta l'elenco per condividerlo, o ne
 importa uno.
+**Sfoglia passaggi condivisi**, nello stesso menu, elenca gli elenchi che altri giocatori hanno
+inviato alla [galleria dei passaggi](../gallery/steps/) per questo gioco e importa quello che scegli;
+**Condividi questi passaggi** salva i tuoi e apre quella pagina per inviarli.
 
 ## Strumenti per emulatori e riparazioni {#emulator-and-repair-tools}
 
