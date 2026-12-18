@@ -96,9 +96,12 @@ test("a game's steps are exported as a list to share, without the ticks", () => 
   const payload = steps.exportGame(map, game);
 
   assert.equal(payload.format, steps.FILE_FORMAT);
-  assert.equal(payload.version, 1);
-  assert.deepEqual(payload.game, { name: 'DARK SOULS: REMASTERED', appid: '570940' });
-  assert.deepEqual(payload.achievements, [{ name: 'ACH_10', displayName: "Knight's Honor", steps: ['Chaos Blade', 'Golem Axe'] }]);
+  assert.equal(payload.version, 2);
+  assert.deepEqual(payload.game, { name: 'DARK SOULS: REMASTERED', appid: '570940', achievementCount: 2 });
+  assert.deepEqual(payload.achievements, [
+    { name: 'ACH_10', displayName: "Knight's Honor", steps: ['Chaos Blade', 'Golem Axe'] },
+    { name: 'ACH_11', displayName: 'Wisdom of a Sage', steps: [] },
+  ]);
   assert.equal(steps.exportGame({}, game), null, 'nothing to export');
 });
 

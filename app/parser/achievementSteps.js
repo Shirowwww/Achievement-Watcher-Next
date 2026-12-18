@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
-const { FILE_FORMAT, FILE_VERSION, MAX_TEXT_LENGTH, MAX_STEPS, MAX_FILE_BYTES, cleanText, parseImportText } = require('../util/stepsPackage.js');
+const { FILE_FORMAT, FILE_VERSION, MAX_TEXT_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_STEPS, MAX_FILE_BYTES, cleanText, imageUrl, rarityOf, parseImportText } = require('../util/stepsPackage.js');
 
 let userDataPath = null;
 
@@ -104,22 +104,44 @@ function achievementsOf(game) {
   return game && game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list.filter((a) => a && a.name != null) : [];
 }
 
-// The steps of one game as a list to share: texts only, the ticks are the player's own.
-function exportGame(map, game) {
-  const achievements = achievementsOf(game)
-    .map((achievement) => ({
-      name: String(achievement.name),
-      displayName: cleanText(achievement.displayName) || String(achievement.name),
-      steps: stepsOf(map, game.appid, achievement.name).map((step) => step.text),
-    }))
-    .filter((entry) => entry.steps.length > 0);
-  if (achievements.length === 0) return null;
-  return {
-    format: FILE_FORMAT,
-    version: FILE_VERSION,
-    game: { name: cleanText(game.name), appid: String(game.appid) },
-    achievements,
-  };
+// What a page shows about one achievement besides its steps: only fields that hold something.
+function achievementFacts(achievement, rarity) {
+  const facts = {};
+  const description = cleanText(achievement.description).slice(0, MAX_DESCRIPTION_LENGTH);
+  const icon = imageUrl(achievement.icon);
+  const percent = rarityOf(rarity);
+  if (description) facts.description = description;
+  if (icon) facts.icon = icon;
+  if (percent !== null) facts.rarity = percent;
+  return facts;
+}
+
+function gameFacts(game, count) {
+  const img = game.img && typeof game.img === 'object' ? game.img : {};
+  const facts = { name: cleanText(game.name), appid: String(game.appid) };
+  const cover = imageUrl(img.portrait);
+  const hero = imageUrl(img.background) || imageUrl(img.header);
+  if (cover) facts.cover = cover;
+  if (hero) facts.hero = hero;
+  if (count > 0) facts.achievementCount = count;
+  return facts;
+}
+
+/*
+  The steps of one game as a list to share: texts only, the ticks are the player's own. Every
+  achievement of the game is listed, those without steps with an empty list, so a gallery page can
+  show the whole game. `rarity` maps an achievement name to its share of players, when known.
+*/
+function exportGame(map, game, { rarity = {} } = {}) {
+  const list = achievementsOf(game);
+  const achievements = list.map((achievement) => ({
+    name: String(achievement.name),
+    displayName: cleanText(achievement.displayName) || String(achievement.name),
+    ...achievementFacts(achievement, rarity && rarity[String(achievement.name)]),
+    steps: stepsOf(map, game.appid, achievement.name).map((step) => step.text),
+  }));
+  if (!achievements.some((entry) => entry.steps.length > 0)) return null;
+  return { format: FILE_FORMAT, version: FILE_VERSION, game: gameFacts(game, list.length), achievements };
 }
 
 const refused = (message, code) => Object.assign(new Error(message), { code });

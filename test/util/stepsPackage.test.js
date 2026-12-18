@@ -32,7 +32,7 @@ test('what the app exports is what the gallery accepts, written out again from t
 
   const result = read(exported);
   assert.equal(result.ok, true, result.error);
-  assert.deepEqual(result.game, { name: 'DARK SOULS: REMASTERED', appid: '570940' });
+  assert.deepEqual(result.game, { name: 'DARK SOULS: REMASTERED', appid: '570940', achievementCount: 1 });
   assert.equal(result.achievements, 1);
   assert.equal(result.steps, 2);
   assert.deepEqual(JSON.parse(result.text), result.set);
@@ -62,7 +62,14 @@ test('text from a stranger is cleaned, deduplicated and bounded', () => {
   assert.equal(result.game.name.length, pkg.GALLERY_LIMITS.gameName);
   assert.ok(result.game.name.startsWith('Dark Souls x'));
   assert.equal(result.game.appid, '570940', 'a numeric id is kept as text');
-  assert.equal(result.achievements, 1, 'an entry with no name or no step is dropped');
+  assert.equal(result.achievements, 1, 'an entry with no name is dropped, one with no step does not count');
+  assert.deepEqual(
+    result.set.achievements.map((item) => [item.name, item.steps.length]),
+    [
+      ['ACH_10', 2],
+      ['ACH_11', 0],
+    ]
+  );
   const [entry] = result.set.achievements;
   assert.deepEqual(entry.steps.slice(0, 1), ['Chaos Blade']);
   assert.equal(entry.steps.length, 2, 'the same step twice is kept once');
@@ -114,4 +121,109 @@ test('a set belongs to a game by its id first, then by its title under another s
   );
   assert.deepEqual(pkg.setsForGame(listing, { appid: '', names: [] }), []);
   assert.equal(pkg.gameKey('Pokémon: Légendes'), pkg.gameKey('pokemon legendes'));
+});
+
+const STEAM_ICON = 'https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/367520/a.jpg';
+const STEAM_COVER = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_600x900.jpg?t=1';
+
+test('a version 2 file keeps pictures, descriptions and rarity, and the achievements without steps', () => {
+  const result = read(
+    file({
+      version: 2,
+      game: { name: 'Hollow Knight', appid: '367520', cover: STEAM_COVER, hero: 'https://steamcdn-a.akamaihd.net/steam/apps/367520/library_hero.jpg', achievementCount: 63 },
+      achievements: [
+        { name: 'GRUBS', displayName: 'Metamorphosis', description: 'Rescue all of the imprisoned grubs', icon: STEAM_ICON, rarity: 25.94, steps: ['Crossroads: 5'] },
+        { name: 'BARE', displayName: 'Bare', description: 'Not covered yet', icon: STEAM_ICON, rarity: '3.21', steps: [] },
+      ],
+    })
+  );
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.set.version, 2);
+  assert.equal(result.game.cover, STEAM_COVER);
+  assert.equal(result.game.achievementCount, 63);
+  assert.equal(result.achievements, 1, 'only achievements with steps are counted');
+  assert.deepEqual(result.set.achievements[0], {
+    name: 'GRUBS',
+    displayName: 'Metamorphosis',
+    description: 'Rescue all of the imprisoned grubs',
+    icon: STEAM_ICON,
+    rarity: 25.9,
+    steps: ['Crossroads: 5'],
+  });
+  assert.equal(result.set.achievements[1].rarity, 3.2);
+  assert.deepEqual(read(result.text).set, result.set, 'the stored text reads back the same');
+});
+
+test('a picture address is kept only on a known image host over plain https', () => {
+  const refusedUrls = [
+    'http://cdn.cloudflare.steamstatic.com/a.jpg',
+    'https://evil.example/a.jpg',
+    'https://cdn.cloudflare.steamstatic.com.evil.example/a.jpg',
+    'https://user:pw@cdn.cloudflare.steamstatic.com/a.jpg',
+    'https://cdn.cloudflare.steamstatic.com:8443/a.jpg',
+    'javascript:alert(1)',
+    'data:image/png;base64,AAAA',
+    '//cdn.cloudflare.steamstatic.com/a.jpg',
+    `https://cdn.cloudflare.steamstatic.com/${'a'.repeat(400)}.jpg`,
+    'https://127.0.0.1/a.jpg',
+    42,
+    { href: STEAM_ICON },
+  ];
+  for (const url of refusedUrls) assert.equal(pkg.imageUrl(url), '', String(url).slice(0, 60));
+  assert.equal(pkg.imageUrl(`${STEAM_ICON}#x"onerror=1`), STEAM_ICON, 'a fragment is dropped');
+  assert.equal(pkg.imageUrl('https://images.gog-statics.com/abc.jpg'), 'https://images.gog-statics.com/abc.jpg');
+  assert.equal(pkg.imageUrl('https://cdn.cloudflare.steamstatic.com/a b".jpg'), 'https://cdn.cloudflare.steamstatic.com/a%20b%22.jpg', 'a quote never survives');
+
+  const result = read(file({ version: 2, game: { name: 'G', appid: '1', cover: 'https://evil.example/c.jpg', achievementCount: -4 }, achievements: [{ name: 'A', icon: 'http://x/y.png', rarity: 140, description: 7, steps: ['s'] }] }));
+  assert.deepEqual(result.game, { name: 'G', appid: '1' }, 'a refused address leaves no field behind');
+  assert.deepEqual(result.set.achievements[0], { name: 'A', displayName: 'A', steps: ['s'] });
+});
+
+test('descriptions and counts are bounded', () => {
+  const result = read(file({ version: 2, game: { name: 'G', appid: '1', achievementCount: 1e9 }, achievements: [{ name: 'A', description: `a\n${'d'.repeat(900)}`, steps: ['s'] }] }));
+  assert.equal(result.game.achievementCount, undefined);
+  assert.equal(result.set.achievements[0].description.length, pkg.MAX_DESCRIPTION_LENGTH);
+  assert.ok(!/\n/.test(result.set.achievements[0].description));
+  const many = Array.from({ length: pkg.GALLERY_LIMITS.achievements + 1 }, (_, i) => ({ name: `A${i}`, steps: i ? [] : ['s'] }));
+  assert.match(read(file({ version: 2, achievements: many })).error, /at most/);
+});
+
+test('a version 1 file is still read, and an unknown version is not', () => {
+  const v1 = read(file());
+  assert.equal(v1.ok, true);
+  assert.equal(v1.set.version, 2, 'stored as the current version');
+  assert.equal(v1.set.game.cover, undefined);
+  assert.equal(read(file({ version: 3 })).ok, false);
+  assert.equal(steps.parseImportText(JSON.stringify(file())).achievements.length, 1);
+});
+
+test('a set cut down to one achievement is still a set the app imports', () => {
+  const { set } = read(file({ achievements: [{ name: 'A', steps: ['one'] }, { name: 'B', steps: ['two'] }, { name: 'C', steps: [] }] }));
+  const single = pkg.singleAchievement(set, 'B');
+  assert.deepEqual(single.achievements.map((entry) => entry.name), ['B']);
+  assert.equal(read(JSON.stringify(single)).ok, true);
+  assert.equal(pkg.singleAchievement(set, 'C'), null, 'no steps, nothing to hand out');
+  assert.equal(pkg.singleAchievement(set, 'missing'), null);
+});
+
+test('the app exports every achievement with its picture, description and rarity', () => {
+  const game = {
+    appid: '367520',
+    name: 'Hollow Knight',
+    img: { portrait: STEAM_COVER, background: 'file:///C:/cache/bg.jpg', header: 'https://cdn.akamai.steamstatic.com/steam/apps/367520/header.jpg' },
+    achievement: {
+      list: [
+        { name: 'GRUBS', displayName: 'Metamorphosis', description: 'Rescue all of the imprisoned grubs', icon: STEAM_ICON },
+        { name: 'BARE', displayName: 'Bare', description: '', icon: 'C:\\cache\\icon.png' },
+      ],
+    },
+  };
+  const map = steps.applyEdit({}, game.appid, 'GRUBS', { op: 'add', text: 'Crossroads: 5' }).map;
+  const exported = steps.exportGame(map, game, { rarity: { GRUBS: 25.94 } });
+  assert.equal(exported.version, 2);
+  assert.deepEqual(exported.game, { name: 'Hollow Knight', appid: '367520', cover: STEAM_COVER, hero: game.img.header, achievementCount: 2 });
+  assert.deepEqual(exported.achievements[1], { name: 'BARE', displayName: 'Bare', steps: [] }, 'a local path is never exported');
+  assert.equal(exported.achievements[0].rarity, 25.9);
+  assert.equal(steps.exportGame({}, game), null, 'no steps at all, nothing to share');
+  assert.equal(read(JSON.stringify(exported)).ok, true);
 });

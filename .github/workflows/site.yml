@@ -135,12 +135,12 @@ jobs:
       # repository's own identity rule is about commits people write.
       - name: Commit it if it changed
         run: |
-          if git diff --quiet -- docs/gallery/index.json docs/gallery/themes/index.json docs/gallery/steps/index.json; then
+          if [ -z "$(git status --porcelain -- docs/gallery/index.json docs/gallery/themes/index.json docs/gallery/steps/index.json docs/gallery/steps/games)" ]; then
             echo "The listings were already up to date."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/gallery/index.json docs/gallery/themes/index.json docs/gallery/steps/index.json
+          git add -A -- docs/gallery/index.json docs/gallery/themes/index.json docs/gallery/steps/index.json docs/gallery/steps/games
           git commit -m 'chore: rebuild the gallery listings'
           git push
