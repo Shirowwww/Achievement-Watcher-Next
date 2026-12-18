@@ -8,11 +8,15 @@ Two galleries, one set of rules.
 | [Theme gallery](gallery/themes/) | `.awtheme` | The rest of the app: window, title bar, library, achievement lists, settings and overlay |
 
 To use one, download the file, then use **Settings > Notification presets > Import** or
-**Settings > Appearance > Import**. This page is about sending your own.
+**Settings > Appearance > Import**. **Preset gallery** in the first and **Theme gallery** in the
+second open these pages from the app. This page is about sending your own.
 
 ## Sending one
 
-Nothing leaves your browser until you press **Publish**.
+From the app, **Publish to the gallery…** beside Export sends the file Export would save, once the
+app has checked it with the gallery's own reader: fill in the name, description and credit, then
+press **Publish**. A built-in theme has to be saved under your own name first. From the website,
+nothing leaves your browser until you press **Publish**:
 
 1. **Export it**: **Settings > Notification presets > Export** for a preset, **Settings > Appearance >
    Export** for a theme. The file already carries its name, description, version and tags.

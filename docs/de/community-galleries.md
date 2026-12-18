@@ -13,12 +13,17 @@ Zwei Galerien, dieselben Regeln.
 | [Design-Galerie](../gallery/themes/) | `.awtheme` | Der Rest der App: Fenster, Titelleiste, Bibliothek, Erfolgslisten, Einstellungen und Overlay |
 
 Um eines zu nutzen, laden Sie die Datei herunter und verwenden **Einstellungen >
-Benachrichtigungs-Presets > Importieren** oder **Einstellungen > Darstellung > Importieren**. Diese
+Benachrichtigungs-Presets > Importieren** oder **Einstellungen > Darstellung > Importieren**.
+**Preset-Galerie** im ersten und **Design-Galerie** im zweiten öffnen diese Seiten aus der App. Diese
 Seite erklärt, wie Sie Ihr eigenes einschicken.
 
 ## Eines einschicken {#sending-one}
 
-Nichts verlässt Ihren Browser, bevor Sie **Veröffentlichen** drücken.
+Aus der App schickt **In der Galerie veröffentlichen…** neben Exportieren die Datei ein, die Exportieren
+speichern würde, sobald die App sie mit dem Leser der Galerie geprüft hat: Name, Beschreibung und
+Namensnennung ausfüllen, dann **Veröffentlichen** drücken. Ein eingebautes Design muss zuerst unter
+einem eigenen Namen gespeichert werden. Von der Website aus verlässt nichts Ihren Browser, bevor Sie
+**Veröffentlichen** drücken:
 
 1. **Exportieren**: **Einstellungen > Benachrichtigungs-Presets > Exportieren** für ein Preset,
    **Einstellungen > Darstellung > Exportieren** für ein Design. Die Datei trägt schon Namen,

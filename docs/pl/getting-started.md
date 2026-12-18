@@ -202,7 +202,7 @@ Aby udostępniać motywy:
 - **Importuj motyw…** pokazuje podgląd przed instalacją. **Usuń motyw** go usuwa.
 - Plik motywu zawiera tylko kolory i obrazy, więc nie może niczego uruchomić.
 
-Motywy innych osób są w [galerii motywów](../gallery/themes/), a jak udostępnić własny, wyjaśniają [Galerie społeczności](community-galleries.md).
+Motywy innych osób są w [galerii motywów](../gallery/themes/) (**Galeria motywów** ją otwiera), a **Opublikuj w galerii…** wysyła własny; zasady opisują [Galerie społeczności](community-galleries.md).
 
 ## Znajdowanie gier i zapisów {#find-games-and-saves}
 

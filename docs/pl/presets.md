@@ -154,7 +154,7 @@ Plik motywu pochodzi z cudzego PC, więc przechodzi te same kontrole co `.awpres
 
 **Eksportuj** i **Importuj** na karcie **Presety powiadomień** przenoszą preset jako jeden plik `.awpreset`, z jego obrazami, czcionkami i dźwiękiem.
 
-[Galeria presetów](../gallery/) zbiera takie pliki: pobierz jeden i zaimportuj albo wyślij własny. Czym musi być zgłoszenie, opisują [Galerie społeczności](community-galleries.md).
+[Galeria presetów](../gallery/) zbiera takie pliki: **Galeria presetów** ją otwiera, a **Opublikuj w galerii…** wysyła własny z aplikacji. Czym musi być zgłoszenie, opisują [Galerie społeczności](community-galleries.md).
 
 **Eksportuj** zapisuje to, co pokazuje karta, pod nazwą z pola **Nazwa**, nawet jeśli jeszcze go nie utworzyłeś. Nic z twojego PC nie idzie razem z nim: żadna ścieżka, nazwa konta ani ustawienie.
 

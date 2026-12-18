@@ -65,6 +65,13 @@ renamed in 3.9.0 and the history is kept under one file.
   read by a maintainer before it is listed on the new
   [steps gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/) page, and the
   app only contacts the gallery when you browse or publish.
+- **Publish presets and themes from the app.** **Publish to the gallery…** sits next to Export in
+  Settings > Notification presets and in Settings > Appearance > Theme files. It sends the file
+  Export would save, checked first by the app's own reader, with a name, a line of description and a
+  credit. A maintainer looks at it before it is listed, and when the gallery cannot be reached the
+  dialog offers to save the file instead. Built-in themes still need a name of your own first.
+  **Preset gallery** and **Theme gallery** open the community galleries, and the preset picker has a
+  button for it too. The app only contacts the gallery when you press Publish.
 
 ### Improved
 

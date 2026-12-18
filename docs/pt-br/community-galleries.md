@@ -13,11 +13,15 @@ Duas galerias, as mesmas regras.
 | [Galeria de temas](../gallery/themes/) | `.awtheme` | O resto do app: janela, barra de título, biblioteca, listas de conquistas, configurações e overlay |
 
 Para usar um, baixe o arquivo e use **Configurações > Presets de notificação > Importar** ou
-**Configurações > Aparência > Importar**. Esta página explica como enviar o seu.
+**Configurações > Aparência > Importar**. **Galeria de predefinições** no primeiro e **Galeria de
+temas** no segundo abrem estas páginas pelo app. Esta página explica como enviar o seu.
 
 ## Enviar um {#sending-one}
 
-Nada sai do seu navegador até você apertar **Publicar**.
+Pelo app, **Publicar na galeria…** ao lado de Exportar envia o arquivo que Exportar salvaria, depois
+que o app o confere com o próprio leitor da galeria: preencha o nome, a descrição e o crédito e
+aperte **Publicar**. Um tema integrado precisa ser salvo antes com um nome seu. Pelo site, nada sai
+do seu navegador até você apertar **Publicar**:
 
 1. **Exporte**: **Configurações > Presets de notificação > Exportar** para um preset,
    **Configurações > Aparência > Exportar** para um tema. O arquivo já traz nome, descrição, versão

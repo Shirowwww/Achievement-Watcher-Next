@@ -198,8 +198,8 @@ von Größengrenzen, und ein gescheiterter Import lässt Ihre Presets unberührt
 **Exportieren** und **Importieren** im Tab **Benachrichtigungs-Presets** bewegen ein Preset als eine
 `.awpreset`-Datei, mit seinen Bildern, Schriften und seinem Ton.
 
-Die [Preset-Galerie](../gallery/) sammelt diese Dateien: Laden Sie eine herunter und importieren Sie
-sie, oder schicken Sie Ihre ein. Was eine Einsendung sein muss, steht in
+Die [Preset-Galerie](../gallery/) sammelt diese Dateien: **Preset-Galerie** öffnet sie, und **In der
+Galerie veröffentlichen…** schickt Ihre aus der App ein. Was eine Einsendung sein muss, steht in
 [Die Community-Galerien](community-galleries.md).
 
 **Exportieren** speichert, was die Karte zeigt, unter dem Namen im Feld **Name**, auch wenn Sie es

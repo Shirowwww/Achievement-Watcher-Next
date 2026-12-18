@@ -185,8 +185,9 @@ leaves your presets untouched.
 **Export** and **Import**, in the **Notification presets** tab, move a preset as one `.awpreset`
 file, with its images, fonts and sound.
 
-The [preset gallery](gallery/) collects these files: download one and import it, or send yours. What a
-submission must be is in [The community galleries](community-galleries.md).
+The [preset gallery](gallery/) collects these files: **Preset gallery** opens it, and **Publish to
+the gallery…** sends yours from the app. What a submission must be is in
+[The community galleries](community-galleries.md).
 
 **Export** saves what the card shows, under the name in the **Name** field, even if you have not
 created it yet. Nothing from your PC goes with it: no path, no account name, no setting of yours.

@@ -202,7 +202,7 @@ Per condividere i temi:
 - **Importa tema…** mostra un'anteprima prima di installarne uno. **Elimina tema** lo rimuove.
 - Un file di tema contiene solo colori e immagini, quindi non può eseguire nulla.
 
-I temi degli altri sono nella [galleria dei temi](../gallery/themes/), e come condividere il tuo è spiegato in [Gallerie della community](community-galleries.md).
+I temi degli altri sono nella [galleria dei temi](../gallery/themes/) (**Galleria dei temi** la apre), e **Pubblica nella galleria…** invia il tuo; le regole sono in [Gallerie della community](community-galleries.md).
 
 ## Trovare giochi e salvataggi {#find-games-and-saves}
 

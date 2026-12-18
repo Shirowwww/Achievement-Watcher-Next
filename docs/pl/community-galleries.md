@@ -13,11 +13,15 @@ Dwie galerie, te same zasady.
 | [Galeria motywów](../gallery/themes/) | `.awtheme` | Reszta aplikacji: okno, pasek tytułu, biblioteka, listy osiągnięć, ustawienia i nakładka |
 
 Aby z jakiegoś skorzystać, pobierz plik i użyj **Ustawienia > Presety powiadomień > Importuj** albo
-**Ustawienia > Wygląd > Importuj**. Ta strona wyjaśnia, jak wysłać własny.
+**Ustawienia > Wygląd > Importuj**. **Galeria presetów** w pierwszym i **Galeria motywów** w drugim
+otwierają te strony z aplikacji. Ta strona wyjaśnia, jak wysłać własny.
 
 ## Wysyłanie {#sending-one}
 
-Nic nie opuszcza przeglądarki, dopóki nie naciśniesz **Opublikuj**.
+Z aplikacji **Opublikuj w galerii…** obok Eksportuj wysyła plik, który zapisałby Eksportuj, gdy
+aplikacja sprawdzi go czytnikiem samej galerii: wypełnij nazwę, opis i autora, potem naciśnij
+**Opublikuj**. Wbudowany motyw trzeba najpierw zapisać pod własną nazwą. Ze strony nic nie opuszcza
+przeglądarki, dopóki nie naciśniesz **Opublikuj**:
 
 1. **Wyeksportuj go**: **Ustawienia > Presety powiadomień > Eksportuj** dla presetu, **Ustawienia >
    Wygląd > Eksportuj** dla motywu. Plik ma już nazwę, opis, wersję i etykiety.

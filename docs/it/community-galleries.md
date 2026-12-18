@@ -13,11 +13,15 @@ Due gallerie, le stesse regole.
 | [Galleria dei temi](../gallery/themes/) | `.awtheme` | Il resto dell'app: finestra, barra del titolo, libreria, elenchi degli obiettivi, impostazioni e overlay |
 
 Per usarne uno, scarica il file, poi usa **Impostazioni > Preset notifiche > Importa** o
-**Impostazioni > Aspetto > Importa**. Questa pagina spiega come inviare il tuo.
+**Impostazioni > Aspetto > Importa**. **Galleria dei preset** nel primo e **Galleria dei temi** nel
+secondo aprono queste pagine dall'app. Questa pagina spiega come inviare il tuo.
 
 ## Inviarne uno {#sending-one}
 
-Nulla lascia il tuo browser finché non premi **Pubblica**.
+Dall'app, **Pubblica nella galleria…** accanto a Esporta invia il file che Esporta salverebbe, dopo
+che l'app lo ha controllato con il lettore stesso della galleria: compila nome, descrizione e
+crediti, poi premi **Pubblica**. Un tema integrato va prima salvato con un nome tuo. Dal sito, nulla
+lascia il tuo browser finché non premi **Pubblica**:
 
 1. **Esportalo**: **Impostazioni > Preset notifiche > Esporta** per un preset, **Impostazioni >
    Aspetto > Esporta** per un tema. Il file porta già nome, descrizione, versione ed etichette.

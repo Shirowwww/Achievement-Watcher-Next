@@ -195,8 +195,8 @@ limites de taille, et un import raté laisse vos presets intacts.
 **Exporter** et **Importer**, dans l'onglet **Presets de notification**, déplacent un preset sous la
 forme d'un seul fichier `.awpreset`, avec ses images, polices et son.
 
-La [galerie de presets](../gallery/) réunit ces fichiers : téléchargez-en un et importez-le, ou
-envoyez le vôtre. Ce que doit être un envoi est expliqué dans
+La [galerie de presets](../gallery/) réunit ces fichiers : **Galerie de presets** l'ouvre, et
+**Publier dans la galerie…** envoie le vôtre depuis l'application. Ce que doit être un envoi est expliqué dans
 [Les galeries communautaires](community-galleries.md).
 
 **Exporter** enregistre ce que montre la carte, sous le nom du champ **Nom**, même si vous ne l'avez

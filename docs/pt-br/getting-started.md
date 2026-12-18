@@ -202,7 +202,7 @@ Para compartilhar temas:
 - **Importar tema…** mostra uma prévia antes de instalar um. **Excluir tema** o remove.
 - Um arquivo de tema só contém cores e imagens, então não pode executar nada.
 
-Os temas de outras pessoas estão na [galeria de temas](../gallery/themes/), e como compartilhar o seu está explicado em [Galerias da comunidade](community-galleries.md).
+Os temas de outras pessoas estão na [galeria de temas](../gallery/themes/) (**Galeria de temas** a abre), e **Publicar na galeria…** envia o seu; as regras estão em [Galerias da comunidade](community-galleries.md).
 
 ## Encontrar jogos e saves {#find-games-and-saves}
 

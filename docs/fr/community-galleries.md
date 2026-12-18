@@ -13,11 +13,17 @@ Deux galeries, les mêmes règles.
 | [Galerie de thèmes](../gallery/themes/) | `.awtheme` | Le reste de l'application : fenêtre, barre de titre, bibliothèque, listes de succès, paramètres et overlay |
 
 Pour en utiliser un, téléchargez le fichier, puis passez par **Paramètres > Presets de notification >
-Importer** ou **Paramètres > Apparence > Importer**. Cette page explique comment envoyer le vôtre.
+Importer** ou **Paramètres > Apparence > Importer**. **Galerie de presets** dans le premier et
+**Galerie de thèmes** dans le second ouvrent ces pages depuis l'application. Cette page explique
+comment envoyer le vôtre.
 
 ## En envoyer un {#sending-one}
 
-Rien ne quitte votre navigateur avant que vous appuyiez sur **Publier**.
+Depuis l'application, **Publier dans la galerie…** à côté d'Exporter envoie le fichier qu'Exporter
+enregistrerait, une fois vérifié par le lecteur de la galerie elle-même : remplissez le nom, la
+description et le crédit, puis appuyez sur **Publier**. Un thème intégré doit d'abord être enregistré
+sous votre propre nom. Depuis le site, rien ne quitte votre navigateur avant que vous appuyiez sur
+**Publier** :
 
 1. **Exportez-le** : **Paramètres > Presets de notification > Exporter** pour un preset,
    **Paramètres > Apparence > Exporter** pour un thème. Le fichier porte déjà son nom, sa

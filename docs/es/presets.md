@@ -193,7 +193,8 @@ tamaño, y una importación fallida deja tus presets intactos.
 **Exportar** e **Importar**, en la pestaña **Presets de notificación**, mueven un preset como un único
 archivo `.awpreset`, con sus imágenes, fuentes y sonido.
 
-La [galería de presets](../gallery/) reúne estos archivos: descarga uno e impórtalo, o envía el tuyo.
+La [galería de presets](../gallery/) reúne estos archivos: **Galería de presets** la abre, y
+**Publicar en la galería…** envía el tuyo desde la app.
 Lo que debe ser un envío está en [Las galerías de la comunidad](community-galleries.md).
 
 **Exportar** guarda lo que muestra la tarjeta, con el nombre del campo **Nombre**, aunque aún no lo

@@ -202,7 +202,7 @@ Pour partager des thèmes :
 - **Importer un thème…** montre un aperçu avant d'en installer un. **Supprimer le thème** le retire.
 - Un fichier de thème ne contient que des couleurs et des images, il ne peut donc rien exécuter.
 
-Les thèmes des autres sont dans la [galerie de thèmes](../gallery/themes/), et le partage du vôtre est expliqué dans [Galeries communautaires](community-galleries.md).
+Les thèmes des autres sont dans la [galerie de thèmes](../gallery/themes/) (**Galerie de thèmes** l'ouvre), et **Publier dans la galerie…** envoie le vôtre ; les règles sont dans [Galeries communautaires](community-galleries.md).
 
 ## Trouver les jeux et les sauvegardes {#find-games-and-saves}
 

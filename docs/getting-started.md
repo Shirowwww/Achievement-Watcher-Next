@@ -232,8 +232,8 @@ To share themes:
 - **Import theme…** shows a preview before installing one. **Delete theme** removes it.
 - A theme file holds only colours and pictures, so it cannot run anything.
 
-Themes made by others are in the [theme gallery](gallery/themes/), and sharing yours is explained in
-[Community galleries](community-galleries.md).
+Themes made by others are in the [theme gallery](gallery/themes/) (**Theme gallery** opens it), and
+**Publish to the gallery…** sends yours; the rules are in [Community galleries](community-galleries.md).
 
 ## Find games and saves
 

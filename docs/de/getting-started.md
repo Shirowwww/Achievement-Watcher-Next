@@ -202,7 +202,7 @@ Um Designs zu teilen:
 - **Design importieren…** zeigt vor der Installation eine Vorschau. **Design löschen** entfernt es.
 - Eine Design-Datei enthält nur Farben und Bilder und kann deshalb nichts ausführen.
 
-Designs von anderen findest du in der [Design-Galerie](../gallery/themes/), und wie du deines teilst, steht in [Community-Galerien](community-galleries.md).
+Designs von anderen findest du in der [Design-Galerie](../gallery/themes/) (**Design-Galerie** öffnet sie), und **In der Galerie veröffentlichen…** schickt deines ein; die Regeln stehen in [Community-Galerien](community-galleries.md).
 
 ## Spiele und Spielstände finden {#find-games-and-saves}
 

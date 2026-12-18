@@ -192,7 +192,8 @@ un'importazione fallita lascia intatti i tuoi preset.
 **Esporta** e **Importa**, nella scheda **Preset notifiche**, spostano un preset come un unico file
 `.awpreset`, con le sue immagini, i caratteri e il suono.
 
-La [galleria dei preset](../gallery/) raccoglie questi file: scaricane uno e importalo, o invia il tuo.
+La [galleria dei preset](../gallery/) raccoglie questi file: **Galleria dei preset** la apre, e
+**Pubblica nella galleria…** invia il tuo dall'app.
 Cosa deve essere un invio è spiegato in [Le gallerie della community](community-galleries.md).
 
 **Esporta** salva ciò che mostra la scheda, con il nome del campo **Nome**, anche se non l'hai ancora

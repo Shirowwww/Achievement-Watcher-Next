@@ -202,7 +202,7 @@ AW Next 可在 Windows 10、11 和 Linux (x64) 上运行。在 Linux 上，请�
 - **导入主题…** 会在安装前显示预览。**删除主题** 将其移除。
 - 主题文件只包含颜色和图片，因此无法运行任何东西。
 
-其他人的主题在[主题画廊](../gallery/themes/)中，分享你的主题的方法见[社区画廊](community-galleries.md)。
+其他人的主题在[主题画廊](../gallery/themes/)中（**主题图库** 可以打开它），**发布到图库…** 可以提交你的主题；规则见[社区画廊](community-galleries.md)。
 
 ## 查找游戏和存档 {#find-games-and-saves}
 
