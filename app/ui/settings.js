@@ -4058,7 +4058,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // Export itself refuses a built-in and explains why.
       const shown = userThemes.parseValue(value) === null;
       $('#theme-library').toggle(shown);
-      $('#btn-export-theme').prop('disabled', !shown);
+      $('#btn-export-theme, #btn-publish-theme').prop('disabled', !shown);
       $('#btn-delete-theme').prop('hidden', !imported);
       // Only on the way out: the picker settles asynchronously after an import, so clearing on
       // every call would wipe the message the import had just written.
@@ -4103,25 +4103,28 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       return error ? `${invalid} (${error})` : invalid;
     }
 
-    $('#btn-export-theme').on('click', async function () {
+    // What Export and Publish package, or null when an unnamed Custom theme stops them: that is
+    // caught here (not just in the main process) so focus lands on the field that fixes it.
+    function themeExportRequest() {
       const value = String($('#option_theme').val() || 'default');
-      const self = $(this);
-      // An unnamed Custom theme is stopped here (not just in the file dialog) so focus lands on the
-      // field that fixes it.
       if (value === 'custom' && !refreshThemeNameState()) {
         setThemeLibraryStatus(themeErrorText({ error: 'theme-name-required' }), 'error');
         $('#theme-customizer-name').trigger('focus');
-        return;
+        return null;
       }
+      const known = installedTheme(value);
+      // An imported theme keeps its own name through a re-export; anything else uses the editor
+      // field, falling back to the picker's row label for a built-in.
+      return { value, name: known ? known.name : themeNameFromDom() || selectedThemeLabel() };
+    }
+
+    $('#btn-export-theme').on('click', async function () {
+      const self = $(this);
+      const request = themeExportRequest();
+      if (!request) return;
       self.css('pointer-events', 'none');
       try {
-        const known = installedTheme(value);
-        const res = await ipcRenderer.invoke('export-theme', {
-          value,
-          // An imported theme keeps its own name through a re-export; anything else uses the editor
-          // field, falling back to the picker's row label for a built-in.
-          name: known ? known.name : themeNameFromDom() || selectedThemeLabel(),
-        });
+        const res = await ipcRenderer.invoke('export-theme', request);
         if (res && res.ok) {
           setThemeLibraryStatus(t('export-theme-done', 'Theme exported: {name}', 'Theme exporté : {name}', { name: res.name }), 'ok');
         } else if (!res || !res.canceled) {
@@ -4132,6 +4135,58 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         setThemeLibraryStatus(themeErrorText({ error: String(err) }), 'error');
       }
       self.css('pointer-events', 'initial');
+    });
+
+    $('#btn-open-theme-gallery').on('click', () => {
+      const { openExternalSafe } = require(path.join(appPath, 'util/externalLink.js'));
+      openExternalSafe(remote.shell, require(path.join(appPath, 'util/links.js')).themeGallery);
+    });
+
+    // Publish to the gallery: the package Export would write, built, checked and sent by the main
+    // process. What Export refuses (a built-in under its own name, a stylesheet) is refused the same way.
+    $('#btn-publish-theme').on('click', async function () {
+      const self = $(this);
+      const request = themeExportRequest();
+      if (!request) return;
+      self.prop('disabled', true);
+      try {
+        const ready = await ipcRenderer.invoke('theme-gallery:prepare', request);
+        if (!ready || !ready.ok) {
+          setThemeLibraryStatus(themeErrorText(ready), 'error');
+          return;
+        }
+        setThemeLibraryStatus('');
+        const dialog = require(path.join(appPath, 'ui/galleryShareDialog.js'));
+        const texts = dialog.publishTexts();
+        const summary = ready.summary;
+        const images = summary ? summary.images : 0;
+        await dialog.shareDialog({
+          title: t('theme-publish-title', 'Publish this theme', 'Publier ce thème'),
+          subtitle: ready.name,
+          icon: 'fas fa-cloud-upload-alt',
+          intro: texts.intro,
+          summary: summary
+            ? {
+                icon: 'fas fa-palette',
+                swatches: summary.swatches,
+                text: images
+                  ? t('gallery-publish-images', '{count} image(s)', '{count} image(s)', { count: images })
+                  : t('gallery-publish-colours', 'Colours only', 'Couleurs seules'),
+              }
+            : null,
+          prefill: { name: ready.name, description: ready.description, by: ready.author },
+          limits: require(path.join(appPath, 'util/gallerySubmit.js')).SUBMIT_LIMITS,
+          texts,
+          refusal: ready.problem ? ready.problem : null,
+          submit: (fields) => ipcRenderer.invoke('theme-gallery:submit', { ...fields, package: request }),
+          saveFile: () => $('#btn-export-theme').trigger('click'),
+        });
+      } catch (err) {
+        debug.log(err);
+        setThemeLibraryStatus(themeErrorText({ error: String(err) }), 'error');
+      } finally {
+        self.prop('disabled', userThemes.parseValue(String($('#option_theme').val() || 'default')) !== null);
+      }
     });
 
     // `pendingThemeFile` is the package the preview frame is showing; installed only on confirm,

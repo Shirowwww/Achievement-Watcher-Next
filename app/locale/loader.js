@@ -350,6 +350,8 @@ function translateUI(lang, locale, template) {
       $('#theme-library-desc').text(clear(library.description));
       $('#btn-import-theme span').text(clear(library.import));
       $('#btn-export-theme span').text(clear(library.export));
+      $('#btn-publish-theme span').text(clear(library.publish));
+      $('#btn-open-theme-gallery span').text(clear(library.gallery));
       $('#btn-delete-theme span').text(clear(library.delete));
       $('#theme-preview-title').text(clear(library.previewTitle));
       $('#theme-preview-cancel span').text(clear(library.previewCancel));

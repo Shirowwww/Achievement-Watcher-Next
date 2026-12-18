@@ -14,7 +14,9 @@ const { sharedBrowser } = require('../helpers/chromium');
 
 const appDir = path.join(__dirname, '..', '..', 'app');
 const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8').replace(/<\/style/gi, '<\\/style');
-const source = fs.readFileSync(path.join(appDir, 'ui', 'stepsGalleryPicker.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+const readScript = (name) => fs.readFileSync(path.join(appDir, 'ui', name), 'utf8').replace(/<\/script/gi, '<\\/script');
+const dialogSource = readScript('galleryShareDialog.js');
+const source = readScript('stepsGalleryPicker.js');
 const dialogs = require(path.join(appDir, 'locale', 'lang', 'english.json')).dialogs;
 const { SUBMIT_LIMITS } = require(path.join(appDir, 'util', 'stepsGallery.js'));
 
@@ -22,10 +24,14 @@ const harness = `<!doctype html><html><head><meta charset="utf-8"><style>${css}<
 <script>
   const DIALOGS = ${JSON.stringify(dialogs).replace(/</g, '\\u003c')};
   const t = (key, en, fr, vars) => String(DIALOGS[key] || en).replace(/\\{(\\w+)\\}/g, (m, k) => (vars && k in vars ? vars[k] : m));
+  const shared = { exports: {} };
+  (function (require, module) {
+    ${dialogSource}
+  })(() => ({ t }), shared);
   const module = { exports: {} };
   (function (require, module) {
     ${source}
-  })(() => ({ t }), module);
+  })((id) => (id.includes('galleryShareDialog') ? shared.exports : { t }), module);
   window.steps = module.exports;
   window.LIMITS = ${JSON.stringify(SUBMIT_LIMITS)};
 </script>
@@ -71,8 +77,8 @@ test('the form is prefilled with the game, bounded like the service, and needs a
     await share(page);
 
     assert.equal(await text(page, '.aw-band-title'), dialogs['steps-share-title']);
-    assert.equal(await text(page, '.aw-steps-share-summary'), '2 achievement(s), 7 step(s)');
-    const inputs = await page.$$eval('.aw-steps-share-field input', (list) => list.map((input) => ({ value: input.value, max: input.maxLength })));
+    assert.equal(await text(page, '.aw-gallery-share-summary'), '2 achievement(s), 7 step(s)');
+    const inputs = await page.$$eval('.aw-gallery-share-field input', (list) => list.map((input) => ({ value: input.value, max: input.maxLength })));
     assert.deepEqual(inputs, [
       { value: "Knight's Honor", max: SUBMIT_LIMITS.name },
       { value: '', max: SUBMIT_LIMITS.description },
@@ -98,7 +104,7 @@ test('publishing sends the typed fields, holds the dialog while sending, then sa
   inContext(t, async (context) => {
     const page = await open(context);
     await share(page);
-    await page.focus('.aw-steps-share-field:nth-of-type(2) input');
+    await page.focus('.aw-gallery-share-field:nth-of-type(2) input');
     await page.keyboard.type('  Every weapon  ');
     await page.click('.aw-prompt-actions .primary');
 
@@ -107,14 +113,14 @@ test('publishing sends the typed fields, holds the dialog while sending, then sa
       { text: 'Cancel', disabled: true },
       { text: dialogs['steps-share-sending'], disabled: true },
     ]);
-    assert.equal(await page.$$eval('.aw-steps-share-field input:disabled', (list) => list.length), 3);
+    assert.equal(await page.$$eval('.aw-gallery-share-field input:disabled', (list) => list.length), 3);
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => window.result), 'open', 'Escape does not close while sending');
 
     await page.evaluate(() => window.release({ ok: true, status: 'sent' }));
-    await page.waitForSelector('.aw-steps-share-result');
-    assert.equal(await text(page, '.aw-steps-share-message'), dialogs['steps-share-sent']);
-    assert.equal(await page.$eval('.aw-steps-share-result', (el) => el.className), 'aw-steps-share-result is-good');
+    await page.waitForSelector('.aw-gallery-share-result');
+    assert.equal(await text(page, '.aw-gallery-share-message'), dialogs['steps-share-sent']);
+    assert.equal(await page.$eval('.aw-gallery-share-result', (el) => el.className), 'aw-gallery-share-result is-good');
     assert.deepEqual(await publish(page), [{ text: 'Close', disabled: false }]);
     await page.click('.aw-prompt-actions button');
     await page.waitForFunction(() => window.result !== 'open');
@@ -135,10 +141,10 @@ test('each answer of the gallery reads as its own state', (t) =>
       await share(page);
       await page.click('.aw-prompt-actions .primary');
       await page.evaluate((value) => window.release(value), answer);
-      await page.waitForSelector('.aw-steps-share-result');
-      assert.equal(await text(page, '.aw-steps-share-message'), dialogs[key], key);
-      assert.ok((await page.$eval('.aw-steps-share-result', (el) => el.className)).includes(tone), key);
-      assert.equal(await page.$eval('.aw-steps-share-result-text', (el) => (el.querySelector('.aw-steps-share-reason') || {}).textContent || ''), reason, key);
+      await page.waitForSelector('.aw-gallery-share-result');
+      assert.equal(await text(page, '.aw-gallery-share-message'), dialogs[key], key);
+      assert.ok((await page.$eval('.aw-gallery-share-result', (el) => el.className)).includes(tone), key);
+      assert.equal(await page.$eval('.aw-gallery-share-result-text', (el) => (el.querySelector('.aw-gallery-share-reason') || {}).textContent || ''), reason, key);
       assert.deepEqual(await publish(page), [{ text: 'Close', disabled: false }], key);
       await page.close();
     }
@@ -150,9 +156,9 @@ test('offline, or when the submit itself fails, the dialog offers to save the fi
     await share(page);
     await page.click('.aw-prompt-actions .primary');
     await page.evaluate(() => window.release(Promise.reject(new Error('ipc gone'))));
-    await page.waitForSelector('.aw-steps-share-result');
+    await page.waitForSelector('.aw-gallery-share-result');
 
-    assert.equal(await text(page, '.aw-steps-share-message'), dialogs['steps-share-offline']);
+    assert.equal(await text(page, '.aw-gallery-share-message'), dialogs['steps-share-offline']);
     assert.deepEqual(await publish(page), [
       { text: 'Close', disabled: false },
       { text: dialogs['steps-share-save'], disabled: false },
@@ -167,9 +173,9 @@ test('steps the gallery would refuse open straight on the reason, with nothing t
     const page = await open(context);
     await share(page, { counts: null, problem: 'The file does not carry a usable game id.' });
 
-    assert.equal(await page.$('.aw-steps-share-field'), null);
-    assert.equal(await text(page, '.aw-steps-share-message'), dialogs['steps-share-refused']);
-    assert.equal(await text(page, '.aw-steps-share-reason'), 'The file does not carry a usable game id.');
+    assert.equal(await page.$('.aw-gallery-share-field'), null);
+    assert.equal(await text(page, '.aw-gallery-share-message'), dialogs['steps-share-refused']);
+    assert.equal(await text(page, '.aw-gallery-share-reason'), 'The file does not carry a usable game id.');
     assert.deepEqual(await publish(page), [{ text: 'Close', disabled: false }]);
   }));
 

@@ -8833,14 +8833,14 @@ body.is-resizing #game-list {
 .aw-steps-gallery .aw-steps-gallery-open {
   margin-right: auto;
 }
-/* Steps > Share these steps (the same module). */
-.aw-prompt.aw-steps-share {
+/* Publish to the gallery: steps, presets and themes (ui/galleryShareDialog.js). */
+.aw-prompt.aw-gallery-share {
   width: min(480px, calc(100vw - 48px));
 }
-.aw-steps-share .aw-prompt-description {
+.aw-gallery-share .aw-prompt-description {
   margin: 0;
 }
-.aw-steps-share-summary {
+.aw-gallery-share-summary {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -8851,21 +8851,31 @@ body.is-resizing #game-list {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   font-size: var(--fs-sm);
 }
-.aw-steps-share-summary > i {
+.aw-gallery-share-summary > i {
   color: var(--accent);
 }
-.aw-steps-share-field {
+.aw-gallery-share-swatches {
+  display: inline-flex;
+  gap: 3px;
+}
+.aw-gallery-share-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+}
+.aw-gallery-share-field {
   display: grid;
   gap: 6px;
 }
-.aw-steps-share-label {
+.aw-gallery-share-label {
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
-.aw-steps-share-field .aw-prompt-input:disabled {
+.aw-gallery-share-field .aw-prompt-input:disabled {
   opacity: 0.6;
 }
-.aw-steps-share-result {
+.aw-gallery-share-result {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -8875,34 +8885,34 @@ body.is-resizing #game-list {
   background: color-mix(in srgb, var(--tone) 10%, transparent);
   --tone: var(--accent);
 }
-.aw-steps-share-result.is-good {
+.aw-gallery-share-result.is-good {
   --tone: var(--success);
 }
-.aw-steps-share-result.is-bad {
+.aw-gallery-share-result.is-bad {
   --tone: var(--danger);
 }
-.aw-steps-share-result > i {
+.aw-gallery-share-result > i {
   flex: none;
   margin-top: 0.15em;
   color: var(--tone);
   font-size: var(--fs-lg);
 }
-.aw-steps-share-result-text {
+.aw-gallery-share-result-text {
   display: grid;
   gap: 6px;
   min-width: 0;
 }
-.aw-steps-share-message,
-.aw-steps-share-reason {
+.aw-gallery-share-message,
+.aw-gallery-share-reason {
   margin: 0;
   line-height: 1.42;
   overflow-wrap: anywhere;
 }
-.aw-steps-share-message {
+.aw-gallery-share-message {
   color: var(--text);
   font-size: var(--fs-sm);
 }
-.aw-steps-share-reason {
+.aw-gallery-share-reason {
   color: var(--text-muted);
   font-size: var(--fs-xs);
 }
@@ -16733,11 +16743,12 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   still should not, because then the file actions would sit level with the primary one and read
   as its equals. One arrangement at every size is also one arrangement to get right.
 */
-/* One line: the Import/Export pair; the SAN imports are entries of the Import menu. */
+/* Two lines: the Import/Export pair, then the gallery pair; the SAN imports are entries of the Import menu. */
 #settings .pd-actions-files {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
   /*
     A full-width basis is what puts it on its own line, so nothing may clamp it here: a max-width
     on a flex item is applied to the hypothetical size the browser breaks lines by, so capping the
@@ -16757,7 +16768,7 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  width: min(100%, 420px);
+  width: min(100%, 520px);
 }
 
 #settings #options-notify-designer .pd-file-pair .inline-action-btn {

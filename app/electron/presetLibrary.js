@@ -85,86 +85,95 @@ module.exports = { register };
   package matching what the user is looking at instead of some other preset that happened to be
   selected elsewhere.
 */
+// What Export would write for a request, without a file dialog: `{ ok, name, write(destination) }`.
+function presetExportPlan(request) {
+  const asked = typeof request === 'string' ? { name: request } : request || {};
+  const safe = sanitizePresetName(asked.name);
+  if (!safe || safe === PREVIEW_PRESET_NAME) return { ok: false, error: 'invalid-name' };
+  // A layer has no page of its own to package: it only exists on top of this install's bundled one.
+  if (fs.existsSync(path.join(usersPresetsDir(), safe, presetLayer.LAYER_FILE))) return { ok: false, error: 'layered-not-exportable' };
+  const draft = asked.options && typeof asked.options === 'object' ? customPresetNumbers(asked.options) : null;
+  // The builder's scratch folder is a real preset folder, so a draft exports through exactly the
+  // same path as a saved one; the package is named `safe`, never the reserved scratch name.
+  const presetDir = draft ? writeCustomPreset(PREVIEW_PRESET_NAME, draft) : findPresetFolder(safe);
+  if (!presetDir) return { ok: false, error: 'preset-not-found' };
+  return { ok: true, name: safe, write: (destination) => writePresetPackage({ presetDir, safe, draft, destination }) };
+}
+
+function writePresetPackage({ presetDir, safe, draft, destination }) {
+  // The builder options, when the preset came from the builder; a hand-authored preset exports
+  // without them and simply stays uneditable on the other side, exactly as it is here.
+  let options = draft;
+  if (!options) {
+    try {
+      options = JSON.parse(fs.readFileSync(path.join(presetDir, PRESET_OPTIONS_FILE), 'utf8'));
+    } catch {}
+  }
+
+  /*
+    Metadata from the manifest of a preset that was itself imported, so passing one on keeps its
+    description and credit. Credit is opt-in and only ever comes from the preset's own files:
+    nothing about the machine or the Windows account is stamped into a package the user shares.
+  */
+  let meta = {};
+  let previous = {};
+  try {
+    previous = JSON.parse(fs.readFileSync(path.join(presetDir, presetPackage.PRESET_PACKAGE_FILE), 'utf8')) || {};
+    // Origin and an imported SAN theme's per-state sounds survive a re-share, like the credit.
+    meta = {
+      author: previous.author,
+      description: previous.description,
+      version: previous.version,
+      tags: previous.tags,
+      origin: previous.origin,
+      sanSounds: previous.sanSounds,
+      sanThresholds: previous.sanThresholds,
+    };
+  } catch {}
+  if (!meta.author && options && typeof options.author === 'string') meta.author = options.author;
+
+  /*
+    The sound the preset asks for, falling back to the one currently selected so a preset with no
+    opinion still records what it was designed against. It travels with the package only when the
+    user imported it: a bundled sound is already on every install, so naming it in the manifest is
+    enough and avoids redistributing it.
+  */
+  const ownSound = options ? options.sound : previous.sound;
+  const soundName = String(ownSound || (getConfig()?.overlay?.notificationSound) || '');
+  const userSound = soundName ? path.join(userSoundsDir(), soundName) : '';
+  const sound = soundName ? { name: soundName, file: fs.existsSync(userSound) ? userSound : '' } : null;
+  const extraSounds = [];
+  for (const entry of Object.values(previous.sanSounds || {})) {
+    for (const name of (entry && Array.isArray(entry.files) ? entry.files : []).filter((file) => typeof file === 'string')) {
+      const file = path.join(userSoundsDir(), path.basename(name));
+      if (fs.existsSync(file)) extraSounds.push({ name: path.basename(name), file });
+    }
+  }
+
+  return presetPackage.exportPreset({
+    presetDir,
+    name: safe,
+    destination,
+    options,
+    meta,
+    sound,
+    extraSounds,
+    appVersion: app.getVersion(),
+  });
+}
+
 ipcMain.handle('export-preset', async (event, request) => {
   try {
-    const asked = typeof request === 'string' ? { name: request } : request || {};
-    const safe = sanitizePresetName(asked.name);
-    if (!safe || safe === PREVIEW_PRESET_NAME) return { ok: false, error: 'invalid-name' };
-    // A layer has no page of its own to package: it only exists on top of this install's bundled one.
-    if (fs.existsSync(path.join(usersPresetsDir(), safe, presetLayer.LAYER_FILE))) return { ok: false, error: 'layered-not-exportable' };
-    const draft = asked.options && typeof asked.options === 'object' ? customPresetNumbers(asked.options) : null;
-    // The builder's scratch folder is a real preset folder, so a draft exports through exactly the
-    // same path as a saved one; the package is named `safe`, never the reserved scratch name.
-    const presetDir = draft ? writeCustomPreset(PREVIEW_PRESET_NAME, draft) : findPresetFolder(safe);
-    if (!presetDir) return { ok: false, error: 'preset-not-found' };
-
+    const plan = presetExportPlan(request);
+    if (!plan.ok) return plan;
     const res = await dialog.showSaveDialog({
       title: t('export-preset-title', 'Export preset', 'Exporter le preset'),
-      defaultPath: safe + presetPackage.PRESET_PACKAGE_EXTENSION,
+      defaultPath: plan.name + presetPackage.PRESET_PACKAGE_EXTENSION,
       filters: [{ name: t('preset-package', 'AW preset package', 'Paquet de preset AW'), extensions: ['awpreset'] }],
     });
     if (res.canceled || !res.filePath) return { ok: false, canceled: true };
-
-    // The builder options, when the preset came from the builder; a hand-authored preset exports
-    // without them and simply stays uneditable on the other side, exactly as it is here.
-    let options = draft;
-    if (!options) {
-      try {
-        options = JSON.parse(fs.readFileSync(path.join(presetDir, PRESET_OPTIONS_FILE), 'utf8'));
-      } catch {}
-    }
-
-    /*
-      Metadata from the manifest of a preset that was itself imported, so passing one on keeps its
-      description and credit. Credit is opt-in and only ever comes from the preset's own files:
-      nothing about the machine or the Windows account is stamped into a package the user shares.
-    */
-    let meta = {};
-    let previous = {};
-    try {
-      previous = JSON.parse(fs.readFileSync(path.join(presetDir, presetPackage.PRESET_PACKAGE_FILE), 'utf8')) || {};
-      // Origin and an imported SAN theme's per-state sounds survive a re-share, like the credit.
-      meta = {
-        author: previous.author,
-        description: previous.description,
-        version: previous.version,
-        tags: previous.tags,
-        origin: previous.origin,
-        sanSounds: previous.sanSounds,
-        sanThresholds: previous.sanThresholds,
-      };
-    } catch {}
-    if (!meta.author && options && typeof options.author === 'string') meta.author = options.author;
-
-    /*
-      The sound the preset asks for, falling back to the one currently selected so a preset with no
-      opinion still records what it was designed against. It travels with the package only when the
-      user imported it: a bundled sound is already on every install, so naming it in the manifest is
-      enough and avoids redistributing it.
-    */
-    const ownSound = options ? options.sound : previous.sound;
-    const soundName = String(ownSound || (getConfig()?.overlay?.notificationSound) || '');
-    const userSound = soundName ? path.join(userSoundsDir(), soundName) : '';
-    const sound = soundName ? { name: soundName, file: fs.existsSync(userSound) ? userSound : '' } : null;
-    const extraSounds = [];
-    for (const entry of Object.values(previous.sanSounds || {})) {
-      for (const name of (entry && Array.isArray(entry.files) ? entry.files : []).filter((file) => typeof file === 'string')) {
-        const file = path.join(userSoundsDir(), path.basename(name));
-        if (fs.existsSync(file)) extraSounds.push({ name: path.basename(name), file });
-      }
-    }
-
-    const out = presetPackage.exportPreset({
-      presetDir,
-      name: safe,
-      destination: res.filePath,
-      options,
-      meta,
-      sound,
-      extraSounds,
-      appVersion: app.getVersion(),
-    });
-    debug.log(`[preset-package] export ${safe}: ` + (out.ok ? out.file : out.error));
+    const out = plan.write(res.filePath);
+    debug.log(`[preset-package] export ${plan.name}: ` + (out.ok ? out.file : out.error));
     return out;
   } catch (err) {
     debug.log('[preset-package] export failed: ' + (err.message || err));
@@ -793,60 +802,96 @@ function themeModelFor(value) {
   Nothing about this machine travels: util/themePackage.js copies each layer image in under a name
   built from the layer, and the manifest carries only what the user typed plus the app version.
 */
+// What Export would write for a request, without a file dialog: `{ ok, name, write(destination) }`.
+function themeExportPlan(request) {
+  const asked = typeof request === 'string' ? { value: request } : request || {};
+  const value = String(asked.value || (getConfig()?.general?.theme) || 'default');
+  const model = themeModelFor(value);
+  if (!model) {
+    return { ok: false, error: userThemes.parseValue(value) ? 'css-theme-not-exportable' : 'theme-not-found' };
+  }
+
+  /*
+    The theme's own name comes first, and the caller's fallback second: the Custom theme is called
+    what the user typed into the editor, an imported one keeps the name it travelled under, and a
+    built-in is named after its row in the picker. A custom theme with no name is not exported at
+    all - the file would be called "Custom", which is every custom theme anyone has ever made.
+  */
+  const suggested = themePackage.sanitizeThemeName(model.name || asked.name || value.replace(/^pack:/i, ''));
+  if (!suggested) return { ok: false, error: value === 'custom' ? 'theme-name-required' : 'invalid-name' };
+  /*
+    A theme may not travel under a name the picker already means something else by. It matters
+    most for a built-in exported as itself: the file would install as "Nord" on somebody else's
+    machine and shadow the Nord they already have. Renaming it is also the moment it stops being
+    the built-in and becomes the exporter's own theme, which is what the manifest then says.
+  */
+  if (!userThemes.parsePackValue(value) && takenThemeNames().some((name) => name.toLowerCase() === suggested.toLowerCase())) {
+    return { ok: false, error: 'reserved-name', name: suggested };
+  }
+
+  const meta = { ...model.meta };
+  for (const field of ['author', 'description', 'version']) {
+    if (typeof asked[field] === 'string' && asked[field].trim()) meta[field] = asked[field];
+  }
+  if (Array.isArray(asked.tags) && asked.tags.length) meta.tags = asked.tags;
+  const write = (destination) =>
+    themePackage.exportTheme({ theme: model.theme, name: suggested, destination, meta, base: model.base, appVersion: app.getVersion() });
+  return { ok: true, name: suggested, write };
+}
+
 ipcMain.handle('export-theme', async (event, request) => {
   try {
-    const asked = typeof request === 'string' ? { value: request } : request || {};
-    const value = String(asked.value || (getConfig()?.general?.theme) || 'default');
-    const model = themeModelFor(value);
-    if (!model) {
-      return { ok: false, error: userThemes.parseValue(value) ? 'css-theme-not-exportable' : 'theme-not-found' };
-    }
-
-    /*
-      The theme's own name comes first, and the caller's fallback second: the Custom theme is called
-      what the user typed into the editor, an imported one keeps the name it travelled under, and a
-      built-in is named after its row in the picker. A custom theme with no name is not exported at
-      all - the file would be called "Custom", which is every custom theme anyone has ever made.
-    */
-    const suggested = themePackage.sanitizeThemeName(model.name || asked.name || value.replace(/^pack:/i, ''));
-    if (!suggested) return { ok: false, error: value === 'custom' ? 'theme-name-required' : 'invalid-name' };
-    /*
-      A theme may not travel under a name the picker already means something else by. It matters
-      most for a built-in exported as itself: the file would install as "Nord" on somebody else's
-      machine and shadow the Nord they already have. Renaming it is also the moment it stops being
-      the built-in and becomes the exporter's own theme, which is what the manifest then says.
-    */
-    if (!userThemes.parsePackValue(value) && takenThemeNames().some((name) => name.toLowerCase() === suggested.toLowerCase())) {
-      return { ok: false, error: 'reserved-name', name: suggested };
-    }
+    const plan = themeExportPlan(request);
+    if (!plan.ok) return plan;
     const res = await dialog.showSaveDialog({
       title: t('export-theme-title', 'Export theme', 'Exporter le theme'),
-      defaultPath: suggested + themePackage.THEME_PACKAGE_EXTENSION,
+      defaultPath: plan.name + themePackage.THEME_PACKAGE_EXTENSION,
       filters: [{ name: t('theme-package', 'AW theme package', 'Paquet de theme AW'), extensions: ['awtheme'] }],
     });
     if (res.canceled || !res.filePath) return { ok: false, canceled: true };
-
-    const meta = { ...model.meta };
-    for (const field of ['author', 'description', 'version']) {
-      if (typeof asked[field] === 'string' && asked[field].trim()) meta[field] = asked[field];
-    }
-    if (Array.isArray(asked.tags) && asked.tags.length) meta.tags = asked.tags;
-
-    const out = themePackage.exportTheme({
-      theme: model.theme,
-      name: suggested,
-      destination: res.filePath,
-      meta,
-      base: model.base,
-      appVersion: app.getVersion(),
-    });
-    debug.log(`[theme-package] export ${suggested}: ` + (out.ok ? out.file : out.error));
+    const out = plan.write(res.filePath);
+    debug.log(`[theme-package] export ${plan.name}: ` + (out.ok ? out.file : out.error));
     return out;
   } catch (err) {
     debug.log('[theme-package] export failed: ' + (err.message || err));
     return { ok: false, error: String(err.message || err) };
   }
 });
+
+/*
+  Publish to the gallery: the package Export would write, built and read back here and sent from
+  here (util/galleryPublish.js), only on the user's click. The renderer never gives an address.
+*/
+const galleryPublish = lazyRequire(path.join(__dirname, '../util/galleryPublish.js'));
+function galleryPrepare(kind, planFor) {
+  return async (_event, request) => {
+    try {
+      return await galleryPublish.preparePackage(kind, planFor(request), { appVersion: app.getVersion() });
+    } catch (err) {
+      debug.log(`[gallery] ${kind} prepare failed: ` + (err.message || err));
+      return { ok: false, error: String(err.message || err) };
+    }
+  };
+}
+
+function gallerySubmit(kind, planFor) {
+  return async (_event, request) => {
+    const asked = request && typeof request === 'object' ? request : {};
+    try {
+      const answer = await galleryPublish.publishPackage(kind, planFor(asked.package), asked, { appVersion: app.getVersion() });
+      debug.log(`[gallery] ${kind} submit: ` + (answer.ok ? answer.status : answer.error));
+      return answer;
+    } catch (err) {
+      debug.log(`[gallery] ${kind} submit failed: ` + (err.message || err));
+      return { ok: false, error: 'refused', message: String(err.message || err) };
+    }
+  };
+}
+
+ipcMain.handle('preset-gallery:prepare', galleryPrepare('preset', presetExportPlan));
+ipcMain.handle('preset-gallery:submit', gallerySubmit('preset', presetExportPlan));
+ipcMain.handle('theme-gallery:prepare', galleryPrepare('theme', themeExportPlan));
+ipcMain.handle('theme-gallery:submit', gallerySubmit('theme', themeExportPlan));
 
 /*
   What a package would install, without installing it.

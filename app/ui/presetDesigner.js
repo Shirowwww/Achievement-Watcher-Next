@@ -609,6 +609,7 @@ function createPresetDesigner({
     // Every state the designer's preview has, named as it names them.
     states: () =>
       ['normal', 'bronze', 'silver', 'gold', 'completion', 'progress', ...PLAYTIME_STATES].map((key) => ({ key, label: $(`#pd-state button[data-state="${key}"]`).text().trim() || key })),
+    openOnline: () => openPresetGalleryPage(),
   });
   // Opening Settings draws the pictures not kept yet, before the gallery is opened.
   // Asked for, not read from the menu: on the first opening the menu is still being filled.
@@ -1999,7 +2000,7 @@ function createPresetDesigner({
     });
     layerBackground().prop('disabled', true);
     if (['artwork', 'image'].includes(String($('#pd-bgMode').val()))) $('#pd-bgMode').val('solid');
-    $('#btn-export-preset').prop('disabled', true);
+    $('#btn-export-preset, #btn-publish-preset').prop('disabled', true);
     $('#pd-layer-base').val(base.name);
     $('#pd-layer-note')
       .text(
@@ -2036,7 +2037,7 @@ function createPresetDesigner({
     while (layerRevealedBlocks.length) layerRevealedBlocks.pop().hidden = true;
     pdRoot.find('.pd-controls .pd-group').removeClass('pd-layer-skip').filter('.pd-layer-opened').removeClass('is-open pd-layer-opened');
     layerBackground().prop('disabled', false);
-    $('#btn-export-preset').prop('disabled', false);
+    $('#btn-export-preset, #btn-publish-preset').prop('disabled', false);
     $('#pd-layer-note').prop('hidden', true).text('');
     if (clearPicker) $('#pd-layer-base').val('');
   }
@@ -2492,16 +2493,18 @@ function createPresetDesigner({
     return error ? `${invalid} (${error})` : invalid;
   }
 
-  // Exports what the preview is showing, under the Name field; an imported preset exports from
-  // disk instead, since its look lives in files the controls cannot describe.
-  $('#btn-export-preset').click(async function () {
+  // What Export and Publish package: an imported preset as it stands on disk, since its look lives
+  // in files the controls cannot describe; anything the designer can read from the controls, so an
+  // unsaved draft packages what is on screen.
+  function presetExportRequest() {
     const loaded = String($('#pd-load').val() || '');
-    // An imported preset is exported as it stands; anything the designer can read is exported from
-    // the controls, so an unsaved draft packages what is on screen.
-    const request =
-      loaded && !isEditablePreset(loaded)
-        ? { name: loaded }
-        : { name: ($('#pd-name').val() || '').trim() || loaded, options: readPresetOptions() };
+    return loaded && !isEditablePreset(loaded)
+      ? { name: loaded }
+      : { name: ($('#pd-name').val() || '').trim() || loaded, options: readPresetOptions() };
+  }
+
+  $('#btn-export-preset').click(async function () {
+    const request = presetExportRequest();
     if (!request.name) {
       setPresetStatus($('#pd-status').attr('data-err') || '', 'error');
       return;
@@ -2517,6 +2520,53 @@ function createPresetDesigner({
       setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
     }
     self.css('pointer-events', 'initial');
+  });
+
+  function openPresetGalleryPage() {
+    const { openExternalSafe } = require(path.join(appPath, 'util/externalLink.js'));
+    openExternalSafe(remote.shell, require(path.join(appPath, 'util/links.js')).presetGallery);
+  }
+  $('#btn-open-preset-gallery').on('click', openPresetGalleryPage);
+
+  // Publish to the gallery: the package Export would write, built, checked and sent by the main
+  // process. What Export refuses (a layer, no name) is refused here the same way, in the status line.
+  $('#btn-publish-preset').on('click', async function () {
+    const request = presetExportRequest();
+    if (!request.name) {
+      setPresetStatus($('#pd-status').attr('data-err') || '', 'error');
+      return;
+    }
+    const self = $(this);
+    self.prop('disabled', true);
+    try {
+      const ready = await ipcRenderer.invoke('preset-gallery:prepare', request);
+      if (!ready || !ready.ok) {
+        setPresetStatus((($('#pd-status').attr('data-fail') || '') + (ready && ready.error ? ': ' + ready.error : '')).trim(), 'error');
+        return;
+      }
+      setPresetStatus('');
+      const files = ready.summary ? ready.summary.files : 0;
+      const dialog = require(path.join(appPath, 'ui/galleryShareDialog.js'));
+      const texts = dialog.publishTexts();
+      await dialog.shareDialog({
+        title: t('preset-publish-title', 'Publish this preset', 'Publier ce preset'),
+        subtitle: ready.name,
+        icon: 'fas fa-cloud-upload-alt',
+        intro: texts.intro,
+        summary: ready.summary ? { icon: 'fas fa-file-archive', text: t('gallery-publish-files', '{count} file(s) in the package', '{count} fichier(s) dans le paquet', { count: files }) } : null,
+        prefill: { name: ready.name, description: ready.description, by: ready.author },
+        limits: require(path.join(appPath, 'util/gallerySubmit.js')).SUBMIT_LIMITS,
+        texts,
+        refusal: ready.problem ? ready.problem : null,
+        submit: (fields) => ipcRenderer.invoke('preset-gallery:submit', { ...fields, package: request }),
+        saveFile: () => $('#btn-export-preset').trigger('click'),
+      });
+    } catch (err) {
+      debug.log(err);
+      setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');
+    } finally {
+      self.prop('disabled', Boolean(layerMode));
+    }
   });
 
   // A timer ends the Import menu's closing animation: a hidden window never fires transitionend.

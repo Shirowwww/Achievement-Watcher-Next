@@ -105,7 +105,7 @@ test('the whole report reaches the log, not just the outcome', () => {
 });
 
 test('exporting a SAN preset carries its origin, its cut-offs and every state sound', () => {
-  const exporter = block(main, /ipcMain\.handle\('export-preset'[\s\S]*?\n\}\);/, 'the export handler');
+  const exporter = block(main, /function presetExportPlan\([\s\S]*?ipcMain\.handle\('export-preset'[\s\S]*?\n\}\);/, 'the export handler');
   for (const field of ['origin: previous.origin', 'sanSounds: previous.sanSounds', 'sanThresholds: previous.sanThresholds']) {
     assert.ok(exporter.includes(field), `the export drops ${field}`);
   }

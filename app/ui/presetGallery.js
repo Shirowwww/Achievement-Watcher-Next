@@ -59,8 +59,9 @@ const folded = (text) =>
  * @param {(name: string, state: string) => Promise<{image: string}|null>} options.snapshot  a picture of that preset
  * @param {() => Array<{key: string, label: string}>} [options.states]  the states a card can be shown in
  * @param {{read: () => string[], write: (names: string[]) => void}} [options.favorites]  where the stars are kept
+ * @param {() => void} [options.openOnline]  opens the community gallery; adds its button beside Close
  */
-function createPresetGallery({ label, snapshot, states = () => [], favorites = storedFavorites() }) {
+function createPresetGallery({ label, snapshot, states = () => [], favorites = storedFavorites(), openOnline = null }) {
   const pictures = new Map();
   // The pictures already arrived, drawn straight away rather than queued behind the others.
   const ready = new Map();
@@ -339,6 +340,15 @@ function createPresetGallery({ label, snapshot, states = () => [], favorites = s
         seg.append(button);
       }
       head.append(seg);
+    }
+    if (typeof openOnline === 'function') {
+      const online = el('button', 'pg-close pg-online');
+      online.type = 'button';
+      online.setAttribute('aria-label', label('online'));
+      online.title = label('online');
+      online.append(icon('fa-external-link-alt'));
+      online.addEventListener('click', () => openOnline());
+      head.append(online);
     }
     head.append(shut);
     return head;

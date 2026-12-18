@@ -179,7 +179,7 @@ test('export refuses the one theme that has no model to write', () => {
   // silent no-op. The button is not offered for one either, since the whole card is absent.
   assert.match(main, /css-theme-not-exportable/);
   assert.match(settings, /'export-theme-css-unsupported'/);
-  assert.match(settings, /\$\('#btn-export-theme'\)\.prop\('disabled', !shown\)/, 'the button follows the card');
+  assert.match(settings, /\$\('#btn-export-theme, #btn-publish-theme'\)\.prop\('disabled', !shown\)/, 'the buttons follow the card');
 });
 
 /*
@@ -191,8 +191,9 @@ test('export refuses the one theme that has no model to write', () => {
 */
 test('a built-in is refused under its own name, and told why', () => {
   // The main process checks the resolved name against everything the picker already means.
-  const block = main.slice(main.indexOf("ipcMain.handle('export-theme'"));
-  const body = block.slice(0, block.indexOf('\n});'));
+  // The plan Export and Publish share, through the end of the Export handler.
+  const block = main.slice(main.indexOf('function themeExportPlan('));
+  const body = block.slice(0, block.indexOf('\n});', block.indexOf("ipcMain.handle('export-theme'")));
   assert.match(body, /takenThemeNames\(\)\.some\(/, 'the export must check the reserved names');
   assert.match(body, /error: 'reserved-name'/);
   // An imported theme keeps its own name through a re-export, so it is exempt from the check.
@@ -473,4 +474,16 @@ test('a slow theme load cannot paint over the theme selected after it', () => {
   for (const write of ['customThemeSnapshot =', 'editingBase =', 'renderCustomThemeLayers(']) {
     assert.ok(body.indexOf(write) > guard, `${write} runs before the staleness check`);
   }
+});
+
+test('Publish to the gallery goes through the same plan as Export, so it refuses what Export refuses', () => {
+  assert.match(main, /ipcMain\.handle\('theme-gallery:prepare', galleryPrepare\('theme', themeExportPlan\)\)/);
+  assert.match(main, /ipcMain\.handle\('theme-gallery:submit', gallerySubmit\('theme', themeExportPlan\)\)/);
+  assert.match(main, /ipcMain\.handle\('preset-gallery:prepare', galleryPrepare\('preset', presetExportPlan\)\)/);
+  assert.match(main, /ipcMain\.handle\('preset-gallery:submit', gallerySubmit\('preset', presetExportPlan\)\)/);
+  // The renderer sends the request Export would send, and shows a refusal the way Export does.
+  const publish = settings.slice(settings.indexOf("$('#btn-publish-theme').on('click'"));
+  const body = publish.slice(0, publish.indexOf('\n    });'));
+  assert.match(body, /const request = themeExportRequest\(\);/);
+  assert.match(body, /setThemeLibraryStatus\(themeErrorText\(ready\), 'error'\)/);
 });

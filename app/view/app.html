@@ -3549,6 +3549,7 @@
                         <span data-pg="favorites" data-lang="gallery.favorites"></span>
                         <span data-pg="favorite" data-lang="gallery.favorite"></span>
                         <span data-pg="noFavorites" data-lang="gallery.noFavorites"></span>
+                        <span data-pg="online" data-lang="gallery.online"></span>
                       </span>
                       <label class="pd-file"><span data-lang="name"></span><input type="text" id="pd-name" maxlength="48" /></label>
                       <!-- A layer: a bundled preset plus a few overrides, instead of a design from scratch. -->
@@ -4644,6 +4645,11 @@
                           </div>
                           <button type="button" id="btn-export-preset" class="inline-action-btn secondary"><i class="fas fa-file-export"></i> <span data-lang="exportLabel"></span></button>
                         </div>
+                        <!-- The community gallery: send this preset there, or open it on the website. -->
+                        <div class="pd-file-pair pd-gallery-pair">
+                          <button type="button" id="btn-publish-preset" class="inline-action-btn secondary"><i class="fas fa-cloud-upload-alt"></i> <span data-lang="publishLabel"></span></button>
+                          <button type="button" id="btn-open-preset-gallery" class="inline-action-btn secondary"><i class="fas fa-external-link-alt"></i> <span data-lang="galleryLabel"></span></button>
+                        </div>
                       </div>
                       <span id="pd-status" role="status" aria-live="polite"></span>
                     </div>
@@ -5458,6 +5464,12 @@
                   </button>
                   <button type="button" id="btn-export-theme" class="inline-action-btn secondary">
                     <i class="fas fa-file-export"></i> <span>Export theme…</span>
+                  </button>
+                  <button type="button" id="btn-publish-theme" class="inline-action-btn secondary">
+                    <i class="fas fa-cloud-upload-alt"></i> <span>Publish to the gallery…</span>
+                  </button>
+                  <button type="button" id="btn-open-theme-gallery" class="inline-action-btn secondary">
+                    <i class="fas fa-external-link-alt"></i> <span>Theme gallery</span>
                   </button>
                   <button type="button" id="btn-delete-theme" class="inline-action-btn secondary" hidden>
                     <i class="fas fa-trash"></i> <span>Delete theme</span>

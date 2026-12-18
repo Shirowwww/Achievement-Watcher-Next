@@ -50,7 +50,8 @@ test('every string the two buttons show is bound from the locale', () => {
 
 test('Export writes the design on screen, never some other preset', () => {
   const designerJs = read('ui', 'presetDesigner.js');
-  const handler = /\$\('#btn-export-preset'\)\.click\([\s\S]*?\n  \}\);/.exec(designerJs);
+  // The request is built once for Export and Publish, then the Export click sends it.
+  const handler = /function presetExportRequest\(\)[\s\S]*?\$\('#btn-export-preset'\)\.click\([\s\S]*?\n  \}\);/.exec(designerJs);
   assert.ok(handler, 'the export handler is gone');
 
   // Export must use the builder's current design, not the active notification preset, or the
@@ -64,7 +65,8 @@ test('Export writes the design on screen, never some other preset', () => {
 
 test('the main process can export an unsaved builder design', () => {
   const init = mainProcessSource();
-  const handler = /ipcMain\.handle\('export-preset'[\s\S]*?\n\}\);/.exec(init);
+  // The plan (what Export and Publish both write) and the handler around it.
+  const handler = /function presetExportPlan\([\s\S]*?ipcMain\.handle\('export-preset'[\s\S]*?\n\}\);/.exec(init);
   assert.ok(handler, 'the export handler is gone');
   // A draft is generated into the scratch folder and exported through the same path as a saved one.
   assert.match(handler[0], /const draft = asked\.options && typeof asked\.options === 'object' \? customPresetNumbers\(asked\.options\) : null;/);
@@ -237,7 +239,8 @@ test('an import cannot silently shadow a bundled preset', () => {
 
 test('export resolves the named preset exactly, never the Default fallback', () => {
   const init = mainProcessSource();
-  const handler = /ipcMain\.handle\('export-preset'[\s\S]*?\n\}\);/.exec(init);
+  // The plan (what Export and Publish both write) and the handler around it.
+  const handler = /function presetExportPlan\([\s\S]*?ipcMain\.handle\('export-preset'[\s\S]*?\n\}\);/.exec(init);
   assert.ok(handler, 'the export handler is gone');
   assert.match(handler[0], /findPresetFolder\(safe\)/);
   assert.doesNotMatch(handler[0], /resolvePresetFolder/, 'resolvePresetFolder falls back to Default and would export the wrong preset');
