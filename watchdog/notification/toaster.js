@@ -120,6 +120,12 @@ function setRouteOptions(routes) {
   deliveryRoutes = routes || null;
 }
 
+// Linux: the look of the Decky plugin's Steam toasts (`[notification_decky]`); null keeps today's.
+let deckyLook = null;
+function setDeckyToastOptions(section) {
+  deckyLook = section || null;
+}
+
 function routeOf(message) {
   if (process.platform !== 'linux' || !deliveryRoutes) return 'auto';
   const { sharedAppModulePath } = require('../util/sharedAppModule.js');
@@ -298,7 +304,7 @@ function overlayArgsFor(message) {
 
 // Hands the notification to the Decky plugin; AW's popup shows instead when the plugin shows nothing.
 function deliverThroughDecky(message, options, plan) {
-  const { notice, soundFile, target } = buildNotice(message, options, deckyService.iconFor);
+  const { notice, soundFile, target } = buildNotice(message, options, deckyService.iconFor, deckyLook);
   const fallback = plan.fallbackToOverlay
     ? (reason) => {
         debug.warn(`Steam toast not shown (${reason || 'no lease'}) > AW's own popup instead`);
@@ -618,3 +624,4 @@ module.exports = async (message, option = {}) => {
 module.exports.setOverlayOptions = setOverlayOptions;
 module.exports.setTitleOptions = setTitleOptions;
 module.exports.setRouteOptions = setRouteOptions;
+module.exports.setDeckyToastOptions = setDeckyToastOptions;

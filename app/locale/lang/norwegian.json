@@ -680,6 +680,10 @@
       },
       "testHint": "Hver knapp viser et eksempelvarsel med dine gjeldende innstillinger.",
       "option": {
+        "deckyToast": {
+          "description": "Hvordan Steam-varslene fra Decky-tillegget ser ut i spillmodus. Steam bestemmer størrelse, plassering og animasjon; en farge legger til en kant til venstre og farger fremdriftslinjen.",
+          "accentDefault": "Standard"
+        },
         "linuxRoute": {
           "description": "Hvordan hver type varsel når deg på Linux. Automatisk følger modusen over og bruker Steam-varselet i spillmodus når Decky-programtillegget er installert.",
           "main": "Opplåsinger",

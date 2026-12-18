@@ -680,6 +680,10 @@
       },
       "testHint": "Hver knap viser en eksempelnotifikation med dine nuværende indstillinger.",
       "option": {
+        "deckyToast": {
+          "description": "Sådan ser Steam-notifikationerne fra Decky-pluginnet ud i spiltilstand. Steam bestemmer størrelse, placering og animation; en farve tilføjer en kant til venstre og farver statuslinjen.",
+          "accentDefault": "Standard"
+        },
         "linuxRoute": {
           "description": "Hvordan hver slags notifikation når frem til dig på Linux. Automatisk følger tilstanden ovenfor og bruger Steam-notifikationen i spiltilstand, når Decky-pluginet er installeret.",
           "main": "Oplåsninger",

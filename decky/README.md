@@ -11,6 +11,9 @@ AW must be running (its Linux AppImage). The plugin changes nothing in your achi
 
 - Unlocks, progress, playtime and platinum, worded in AW's language, with the rarity, a platinum
   accent, a progress bar and the achievement icon (local icons included).
+- Their look is set in AW: Settings > Notification > Steam toast (Decky) picks an accent colour,
+  hides the rarity or the progress bar, and sets how long they stay. Steam keeps their size, place
+  and animation.
 - AW's mute rules apply: a muted or silent notification makes no sound, and a sound you chose in
   AW is played by AW instead of Steam's.
 - Selecting the notification opens AW on that game.

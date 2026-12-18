@@ -680,6 +680,10 @@
       },
       "testHint": "Každé tlačítko zobrazí ukázkové oznámení s vaším aktuálním nastavením.",
       "option": {
+        "deckyToast": {
+          "description": "Vzhled oznámení Steamu z pluginu Decky v herním režimu. Velikost, umístění a animaci určuje Steam; barva přidá okraj vlevo a obarví ukazatel průběhu.",
+          "accentDefault": "Výchozí"
+        },
         "linuxRoute": {
           "description": "Jak se k vám v Linuxu dostane každý druh oznámení. Automaticky se řídí režimem výše a v herním režimu použije oznámení Steamu, když je nainstalovaný plugin Decky.",
           "main": "Odemčení",

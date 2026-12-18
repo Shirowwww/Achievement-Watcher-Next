@@ -6,6 +6,7 @@
 export const STALE_MS = 15000;
 export const MAX_SEEN = 512;
 const IMAGE = /^(?:data:image\/(?:png|jpeg|gif|webp);base64,|https:\/\/)/;
+const COLOUR = /^#[0-9a-f]{6}$/i;
 
 export type NoticeKind = "achievement" | "progress" | "playtime" | "platinum";
 
@@ -22,6 +23,10 @@ export interface Notice {
   steamSound: boolean;
   duration: number;
   eventAt: number;
+  // Sent by AW from its Decky toast settings; an older AW sends none and the defaults apply.
+  accent?: string;
+  showRarity?: boolean;
+  showProgress?: boolean;
 }
 
 export interface ToastContent {
@@ -31,6 +36,7 @@ export interface ToastContent {
   icon: string | null;
   progress: number | null;
   platinum: boolean;
+  accent: string | null;
   playSound: boolean;
   duration: number;
 }
@@ -59,15 +65,17 @@ function rarityText(rarity: number | null): string {
 export function toastContent(notice: Notice): ToastContent {
   const lines = String(notice.body || "").split("\n").filter(Boolean);
   if (notice.progress && notice.progress.label) lines.push(notice.progress.label);
-  const meta = [notice.game, rarityText(notice.rarity)].filter(Boolean).join(" · ");
-  const percent = notice.progress ? Number(notice.progress.percent) : NaN;
+  const rarity = notice.showRarity === false ? "" : rarityText(notice.rarity);
+  const meta = [notice.game, rarity].filter(Boolean).join(" · ");
+  const percent = notice.progress && notice.showProgress !== false ? Number(notice.progress.percent) : NaN;
   return {
     title: notice.title,
     lines,
-    meta: lines.includes(notice.game) ? rarityText(notice.rarity) : meta,
+    meta: lines.includes(notice.game) ? rarity : meta,
     icon: typeof notice.icon === "string" && IMAGE.test(notice.icon) ? notice.icon : null,
     progress: Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) : null,
     platinum: notice.platinum === true,
+    accent: typeof notice.accent === "string" && COLOUR.test(notice.accent) ? notice.accent : null,
     playSound: notice.steamSound === true,
     duration: Math.max(1000, Math.min(60000, Number(notice.duration) || 5000)),
   };

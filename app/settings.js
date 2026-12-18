@@ -19,6 +19,7 @@ const { isSteamId64 } = require(path.join(appPath, 'util/steamId64.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const notificationRoute = require(path.join(appPath, 'util/notificationRoute.js'));
+const deckyToast = require(path.join(appPath, 'util/deckyToast.js'));
 const notificationSounds = require(path.join(appPath, 'util/notificationSounds.js'));
 const playtimeText = require(path.join(appPath, 'util/playtimeText.js'));
 const { PLAYTIME_PRESET_KEYS } = require(path.join(appPath, 'util/notificationPreset.js'));
@@ -719,6 +720,8 @@ function normalize(parsed) {
 
   // Linux only: the delivery route of each notification profile (util/notificationRoute.js).
   if (process.platform === 'linux') options.notification_route = notificationRoute.normalizeRoutes(options.notification_route);
+  // Linux only: the look of the Decky plugin's Steam toasts (util/deckyToast.js).
+  if (process.platform === 'linux') options.notification_decky = deckyToast.normalizeDeckyToast(options.notification_decky);
 
   if (isNaN(options.notification_advanced.timeTreshold)) {
     options.notification_advanced.timeTreshold = 10;

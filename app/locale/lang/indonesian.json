@@ -680,6 +680,10 @@
       },
       "testHint": "Setiap tombol menampilkan contoh notifikasi dengan pengaturan Anda saat ini.",
       "option": {
+        "deckyToast": {
+          "description": "Tampilan notifikasi Steam dari plugin Decky di Mode Game. Ukuran, posisi, dan animasinya ditentukan Steam; sebuah warna menambahkan garis tepi di kiri dan mewarnai bilah progres.",
+          "accentDefault": "Bawaan"
+        },
         "linuxRoute": {
           "description": "Cara setiap jenis notifikasi sampai kepada Anda di Linux. Otomatis mengikuti mode di atas dan memakai notifikasi Steam di Mode Game saat plugin Decky terpasang.",
           "main": "Pencapaian terbuka",

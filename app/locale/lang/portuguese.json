@@ -680,6 +680,10 @@
       },
       "testHint": "Cada botão mostra uma notificação de exemplo com as suas definições atuais.",
       "option": {
+        "deckyToast": {
+          "description": "O aspeto das notificações do Steam do plugin Decky no modo Jogo. O Steam define o tamanho, a posição e a animação; uma cor acrescenta uma margem à esquerda e tinge a barra de progresso.",
+          "accentDefault": "Predefinido"
+        },
         "linuxRoute": {
           "description": "Como cada tipo de notificação chega até si no Linux. Automático segue o modo acima e usa a notificação do Steam no modo Jogo quando o plugin Decky está instalado.",
           "main": "Desbloqueios",

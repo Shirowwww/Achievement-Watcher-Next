@@ -680,6 +680,10 @@
       },
       "testHint": "每个按钮都会用你当前的设置显示一条示例通知。",
       "option": {
+        "deckyToast": {
+          "description": "游戏模式下 Decky 插件显示的 Steam 通知外观。大小、位置和动画由 Steam 决定；选择颜色会在左侧加一条边框，并为进度条着色。",
+          "accentDefault": "默认"
+        },
         "linuxRoute": {
           "description": "每类通知在 Linux 上如何送达。自动会遵循上方的模式，并在安装了 Decky 插件时于游戏模式中使用 Steam 通知。",
           "main": "成就解锁",

@@ -680,6 +680,10 @@
       },
       "testHint": "Elke knop toont een voorbeeldmelding met je huidige instellingen.",
       "option": {
+        "deckyToast": {
+          "description": "Hoe de Steam-meldingen van de Decky-plug-in eruitzien in Gamemodus. Steam bepaalt de grootte, plaats en animatie; een kleur voegt links een rand toe en kleurt de voortgangsbalk.",
+          "accentDefault": "Standaard"
+        },
         "linuxRoute": {
           "description": "Hoe elk soort melding je op Linux bereikt. Automatisch volgt de modus hierboven en gebruikt in de gamemodus de Steam-melding als de Decky-plugin is geïnstalleerd.",
           "main": "Ontgrendelingen",

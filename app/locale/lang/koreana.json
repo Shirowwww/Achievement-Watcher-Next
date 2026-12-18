@@ -680,6 +680,10 @@
       },
       "testHint": "각 버튼은 현재 설정으로 샘플 알림을 표시합니다.",
       "option": {
+        "deckyToast": {
+          "description": "게임 모드에서 Decky 플러그인이 표시하는 Steam 알림의 모양입니다. 크기, 위치, 애니메이션은 Steam이 정합니다. 색상을 고르면 왼쪽에 테두리가 생기고 진행 막대에 색이 입혀집니다.",
+          "accentDefault": "기본값"
+        },
         "linuxRoute": {
           "description": "Linux에서 알림 종류별로 전달되는 방식입니다. 자동은 위의 모드를 따르며, Decky 플러그인이 설치되어 있으면 게임 모드에서 Steam 알림을 사용합니다.",
           "main": "도전 과제 달성",

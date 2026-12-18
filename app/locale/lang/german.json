@@ -680,6 +680,10 @@
       },
       "testHint": "Jede Schaltfläche zeigt eine Beispielbenachrichtigung mit deinen aktuellen Einstellungen.",
       "option": {
+        "deckyToast": {
+          "description": "So sehen die Steam-Benachrichtigungen des Decky-Plugins im Spielmodus aus. Größe, Position und Animation legt Steam fest; eine Farbe fügt links einen Rand hinzu und färbt den Fortschrittsbalken.",
+          "accentDefault": "Standard"
+        },
         "linuxRoute": {
           "description": "Wie jede Art von Benachrichtigung dich unter Linux erreicht. Automatisch folgt dem Modus oben und nutzt im Spielmodus die Steam-Benachrichtigung, wenn das Decky-Plugin installiert ist.",
           "main": "Freischaltungen",

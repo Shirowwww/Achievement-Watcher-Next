@@ -1071,6 +1071,7 @@ var app = {
       // overlay (Sound / Random Sound / Volume); refresh on every settings reload too.
       notify.setOverlayOptions(self.options.overlay || {});
       notify.setRouteOptions(self.options.notification_route || null);
+      notify.setDeckyToastOptions(self.options.notification_decky || null);
       notify.setTitleOptions({
         // On by default: only an explicit false in options.ini turns translated titles off.
         localized: self.options.achievement?.localizedGameTitles !== false,

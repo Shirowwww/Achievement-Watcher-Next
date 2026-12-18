@@ -680,6 +680,10 @@
       },
       "testHint": "Minden gomb egy mintaértesítést mutat a jelenlegi beállításaiddal.",
       "option": {
+        "deckyToast": {
+          "description": "A Decky bővítmény Steam-értesítéseinek megjelenése játék módban. A méretet, a helyet és az animációt a Steam határozza meg; egy szín bal oldali szegélyt ad hozzá, és színezi a folyamatjelzőt.",
+          "accentDefault": "Alapértelmezett"
+        },
         "linuxRoute": {
           "description": "Hogyan jutnak el hozzád az egyes értesítéstípusok Linuxon. Az Automatikus a fenti módot követi, és Játék módban a Steam-értesítést használja, ha a Decky bővítmény telepítve van.",
           "main": "Feloldások",

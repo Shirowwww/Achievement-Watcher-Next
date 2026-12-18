@@ -36,3 +36,16 @@ test('a platinum toast shows its description first, the game going to the meta l
   );
   assert.equal(notice.body.split('\n')[0], 'Every achievement');
 });
+
+test('without Decky toast settings the notice keeps the look the plugin always drew', () => {
+  const { notice } = buildNotice({ appid: '400', gameDisplayName: 'Portal', achievementDisplayName: 'Lab Rat', rarityPercent: 2.5 }, options, iconFor);
+  assert.deepEqual([notice.duration, notice.accent, notice.showRarity, notice.showProgress], [5000, '', true, true]);
+});
+
+test('the Decky toast settings travel inside the notice', () => {
+  const look = { accent: 'gold', rarity: false, progressBar: false, duration: 12 };
+  const { notice } = buildNotice({ appid: '400', gameDisplayName: 'Portal', achievementDisplayName: 'Lab Rat' }, options, iconFor, look);
+  assert.deepEqual([notice.duration, notice.accent, notice.showRarity, notice.showProgress], [12000, '#f1c40f', false, false]);
+  const bounded = buildNotice({ appid: '400' }, options, iconFor, { duration: 900, accent: 'nope' }).notice;
+  assert.deepEqual([bounded.duration, bounded.accent], [60000, '']);
+});

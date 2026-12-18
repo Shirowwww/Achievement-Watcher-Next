@@ -59,6 +59,11 @@ renamed in 3.9.0 and the history is kept under one file.
   popups. The trophy names and icons come from the game copy the port was set up with, folder or
   `.iso`. Relock and reset touch only the game you picked, and the port's `gow2.exe` is no longer
   taken for Gears of War 2.
+- **Steam toast look on Linux (#298).** Settings > Notification has a Steam toast (Decky) card for
+  the toasts the Decky plugin shows in Game Mode: an accent colour for the left border and the
+  progress bar, the rarity and the progress bar shown or hidden, and how long the toast stays (2 to
+  30 seconds). Steam keeps the toast's size, place and animation; the defaults look as before.
+  Needs Decky plugin 0.3.0.
 
 ### Improved
 

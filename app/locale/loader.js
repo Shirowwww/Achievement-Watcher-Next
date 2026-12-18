@@ -796,6 +796,21 @@ function translateUI(lang, locale, template) {
       for (const [profile, label] of Object.entries(labels)) $(`#lbl-route-${profile}`).text(clear(label));
       for (const value of ['auto', 'popup', 'decky', 'system']) $(`#options-notify-routes option[value='${value}']`).text(clear(route.value[value]));
     }
+    // Linux: the Decky toast card, bound by id; its words are shared with the overlay and the routes.
+    const decky = opt.deckyToast;
+    const overlayText = template.overlay || {};
+    if (decky && route) {
+      $('#notify-decky-title').text(clear(route.value.decky));
+      $('#notify-decky-desc').text(clear(decky.description));
+      $('#lbl-deckyAccent').text(clear(overlayText.settingsTheme));
+      $('#lbl-deckyRarity').text(clear(overlayText.settingsShowRarity));
+      $('#lbl-deckyProgressBar').text(clear(overlayText.settingsShowProgress));
+      $('#lbl-deckyDuration').text(clear(opt.overlayDuration));
+      const accents = { default: decky.accentDefault, blue: overlayText.accentSteamBlue, emerald: overlayText.accentEmerald, gold: overlayText.accentGold, magenta: overlayText.accentMagenta, orange: overlayText.accentOrange };
+      for (const [value, label] of Object.entries(accents)) $(`#option_deckyAccent option[value='${value}']`).text(clear(label));
+      $("#option_deckyRarity option[value='true'], #option_deckyProgressBar option[value='true']").text(clear(template.settings.common.show));
+      $("#option_deckyRarity option[value='false'], #option_deckyProgressBar option[value='false']").text(clear(template.settings.common.hide));
+    }
   }
   $('#lbl-notifMode').text(clear(template.settings.notification.option.mode.name));
   $("#option_notifMode option[value='auto']").text(clear(template.settings.notification.option.mode.value.auto));

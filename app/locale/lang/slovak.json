@@ -680,6 +680,10 @@
       },
       "testHint": "Každé tlačidlo zobrazí ukážkové oznámenie s vaším aktuálnym nastavením.",
       "option": {
+        "deckyToast": {
+          "description": "Vzhľad oznámení Steamu z doplnku Decky v hernom režime. Veľkosť, umiestnenie a animáciu určuje Steam; farba pridá okraj vľavo a zafarbí indikátor priebehu.",
+          "accentDefault": "Predvolené"
+        },
         "linuxRoute": {
           "description": "Ako sa k vám v Linuxe dostane každý druh oznámenia. Automaticky sa riadi režimom vyššie a v hernom režime použije oznámenie Steamu, keď je nainštalovaný doplnok Decky.",
           "main": "Odomknutia",

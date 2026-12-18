@@ -680,6 +680,10 @@
       },
       "testHint": "Her düğme, geçerli ayarlarınızla örnek bir bildirim gösterir.",
       "option": {
+        "deckyToast": {
+          "description": "Decky eklentisinin Steam bildirimlerinin Oyun Modu'ndaki görünümü. Boyutlarını, konumlarını ve animasyonlarını Steam belirler; bir renk sola bir kenarlık ekler ve ilerleme çubuğunu boyar.",
+          "accentDefault": "Varsayılan"
+        },
         "linuxRoute": {
           "description": "Her bildirim türünün Linux'ta size nasıl ulaştığı. Otomatik, yukarıdaki modu izler ve Decky eklentisi kuruluysa Oyun Modu'nda Steam bildirimini kullanır.",
           "main": "Kilit açmalar",

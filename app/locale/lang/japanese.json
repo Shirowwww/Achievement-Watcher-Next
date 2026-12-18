@@ -680,6 +680,10 @@
       },
       "testHint": "各ボタンは、現在の設定でサンプル通知を表示します。",
       "option": {
+        "deckyToast": {
+          "description": "ゲームモードで Decky プラグインが表示する Steam 通知の見た目です。サイズ、位置、アニメーションは Steam が決めます。色を選ぶと左側に枠線が付き、進行状況バーにも色が付きます。",
+          "accentDefault": "デフォルト"
+        },
         "linuxRoute": {
           "description": "Linux で各種の通知をどう届けるか。自動は上のモードに従い、Decky プラグインが入っていればゲームモードでは Steam の通知を使います。",
           "main": "実績解除",

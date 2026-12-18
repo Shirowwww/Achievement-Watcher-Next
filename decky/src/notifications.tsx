@@ -7,6 +7,7 @@ const acknowledgement = callable<[session: string, id: string, stage: string], u
 const HEARTBEAT_MS = 2000;
 const RENDER_TRIES = 120;
 const PLATINUM = "#a7d9f5";
+const BAR = "#67baf0";
 
 interface BodyProps {
   id: string;
@@ -34,14 +35,16 @@ function Body({ id, content, rendered }: BodyProps) {
     frame = requestAnimationFrame(check);
     return () => cancelAnimationFrame(frame);
   }, [id]);
+  // Platinum keeps its own colour; a chosen accent marks the other toasts with the same border.
+  const border = content.platinum ? PLATINUM : content.accent;
   return (
-    <div ref={node} style={content.platinum ? { borderLeft: `3px solid ${PLATINUM}`, paddingLeft: 8 } : undefined}>
+    <div ref={node} style={border ? { borderLeft: `3px solid ${border}`, paddingLeft: 8 } : undefined}>
       {content.lines.map((line, index) => (
         <div key={index} style={index === 0 ? undefined : { opacity: 0.85 }}>{line}</div>
       ))}
       {content.progress !== null && (
         <div style={{ height: 3, marginTop: 4, background: "rgba(255,255,255,.15)", borderRadius: 2 }}>
-          <div style={{ width: `${content.progress}%`, height: "100%", background: content.platinum ? PLATINUM : "#67baf0", borderRadius: 2 }} />
+          <div style={{ width: `${content.progress}%`, height: "100%", background: border || BAR, borderRadius: 2 }} />
         </div>
       )}
       {content.meta && <div style={{ opacity: 0.7, fontSize: "0.9em" }}>{content.meta}</div>}

@@ -680,6 +680,10 @@
       },
       "testHint": "Jokainen painike näyttää esimerkki-ilmoituksen nykyisillä asetuksillasi.",
       "option": {
+        "deckyToast": {
+          "description": "Decky-laajennuksen Steam-ilmoitusten ulkoasu pelitilassa. Steam määrää niiden koon, paikan ja animaation; väri lisää reunuksen vasemmalle ja värittää edistymispalkin.",
+          "accentDefault": "Oletus"
+        },
         "linuxRoute": {
           "description": "Miten kukin ilmoitustyyppi tavoittaa sinut Linuxissa. Automaattinen noudattaa yllä olevaa tilaa ja käyttää pelitilassa Steamin ilmoitusta, kun Decky-laajennus on asennettu.",
           "main": "Avaukset",

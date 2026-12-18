@@ -680,6 +680,10 @@
       },
       "testHint": "Each button shows a sample notification with your current settings.",
       "option": {
+        "deckyToast": {
+          "description": "How the Steam toasts from the Decky plugin look in Game Mode. Steam sets their size, place and animation; a colour adds a border on the left and tints the progress bar.",
+          "accentDefault": "Default"
+        },
         "linuxRoute": {
           "description": "How each kind of notification reaches you on Linux. Automatic follows the mode above, and uses the Steam toast in Game Mode when the Decky plugin is installed.",
           "main": "Unlocks",

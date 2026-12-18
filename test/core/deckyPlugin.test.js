@@ -45,6 +45,24 @@ test('the toast shows rarity beside the game, the progress count, and only safe 
   assert.equal(toastContent(notice({ duration: 999999 })).duration, 60000);
 });
 
+test('without the new fields the toast looks as before: no accent, rarity and progress bar shown', () => {
+  const plain = toastContent(notice({ rarity: 2.5, progress: { percent: 40, label: '4/10' } }));
+  assert.equal(plain.accent, null);
+  assert.match(plain.meta, /^Portal · 2[.,]5%$/);
+  assert.equal(plain.progress, 40);
+  assert.equal(plain.duration, 5000);
+});
+
+test('the toast applies the accent, hides rarity or the bar, and keeps the duration bounded', () => {
+  assert.equal(toastContent(notice({ accent: '#f1c40f' })).accent, '#f1c40f');
+  for (const accent of ['gold', '#fff', 'red; background:url(x)', 42]) assert.equal(toastContent(notice({ accent })).accent, null);
+  assert.equal(toastContent(notice({ rarity: 2.5, showRarity: false })).meta, 'Portal');
+  const progress = toastContent(notice({ kind: 'progress', body: 'Portal\nCollect', rarity: 2.5, progress: { percent: 30, label: '3/10' }, showProgress: false, showRarity: false }));
+  assert.deepEqual([progress.progress, progress.lines, progress.meta], [null, ['Portal', 'Collect', '3/10'], '']);
+  assert.equal(toastContent(notice({ duration: 12000 })).duration, 12000);
+  assert.equal(toastContent(notice({ duration: 10 })).duration, 1000);
+});
+
 test('the plugin ZIP holds exactly what Decky loads, under one folder', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-decky-zip-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

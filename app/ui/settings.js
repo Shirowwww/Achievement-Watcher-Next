@@ -34,6 +34,7 @@ const { recordedKeyName: recordedHotkeyName } = require(path.join(appPath, 'util
 const settingsLibraryChrome = require(path.join(appPath, 'util/libraryChrome.js'));
 const settingsSteamId64 = require(path.join(appPath, 'util/steamId64.js'));
 const settingsRarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
+const settingsDeckyToast = require(path.join(appPath, 'util/deckyToast.js'));
 const libraryRefresh = require(path.join(appPath, 'util/libraryRefresh.js'));
 const { renamedSound, tierSound, profileVolume, TIER_VOLUME_KEYS, EMULATOR_VOLUME_KEYS } = require(path.join(appPath, 'util/notificationSounds.js'));
 const interfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
@@ -937,6 +938,14 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#options-notify-routes select[data-route-profile]').each(function () {
         $(this).val(routes[this.dataset.routeProfile] || 'auto').change();
       });
+      // Linux: the Decky plugin's Steam toasts (util/deckyToast.js); a hand-written duration gets its own entry.
+      const deckyLook = settingsDeckyToast.normalizeDeckyToast(app.config.notification_decky);
+      const deckySeconds = String(deckyLook.duration);
+      if (!$(`#option_deckyDuration option[value="${deckySeconds}"]`).length) $('#option_deckyDuration').append($('<option>').val(deckySeconds).text(`${deckySeconds}s`));
+      $('#option_deckyAccent').val(deckyLook.accent).change();
+      $('#option_deckyRarity').val(String(deckyLook.rarity)).change();
+      $('#option_deckyProgressBar').val(String(deckyLook.progressBar)).change();
+      $('#option_deckyDuration').val(deckySeconds).change();
       $('#option_overlayPosition').val(cfgOverlay.notificationPosition || 'center-bottom').change();
       $('#option_overlayScale').val(String(cfgOverlay.notificationScale || 1)).change();
       $('#option_overlayOpacity').val(String(cfgOverlay.notificationOpacity || 100)).change();
@@ -6018,6 +6027,12 @@ function readNotificationSettings() {
       routes[this.dataset.routeProfile] = $(this).val() || 'auto';
     });
     app.config.notification_route = routes;
+    app.config.notification_decky = settingsDeckyToast.normalizeDeckyToast({
+      accent: $('#option_deckyAccent').val(),
+      rarity: $('#option_deckyRarity').val() !== 'false',
+      progressBar: $('#option_deckyProgressBar').val() !== 'false',
+      duration: $('#option_deckyDuration').val(),
+    });
   }
   if (!app.config.overlay) app.config.overlay = {};
   app.config.overlay.notificationPreset = $('#option_overlayPreset').val() || 'AW Next';

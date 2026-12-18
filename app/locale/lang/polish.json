@@ -680,6 +680,10 @@
       },
       "testHint": "Każdy przycisk pokazuje przykładowe powiadomienie z Twoimi bieżącymi ustawieniami.",
       "option": {
+        "deckyToast": {
+          "description": "Wygląd powiadomień Steam z wtyczki Decky w trybie gry. Rozmiar, położenie i animację ustala Steam; kolor dodaje obramowanie po lewej i barwi pasek postępu.",
+          "accentDefault": "Domyślny"
+        },
         "linuxRoute": {
           "description": "Jak każdy rodzaj powiadomienia dociera do Ciebie w Linuksie. Automatycznie działa według trybu powyżej i w trybie gry używa powiadomienia Steam, gdy zainstalowana jest wtyczka Decky.",
           "main": "Odblokowania",

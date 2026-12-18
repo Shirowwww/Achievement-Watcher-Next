@@ -680,6 +680,10 @@
       },
       "testHint": "Mỗi nút hiện một thông báo mẫu với cài đặt hiện tại của bạn.",
       "option": {
+        "deckyToast": {
+          "description": "Giao diện thông báo Steam của plugin Decky trong Chế độ Game. Steam quyết định kích thước, vị trí và hiệu ứng; một màu sẽ thêm viền bên trái và tô thanh tiến trình.",
+          "accentDefault": "Mặc định"
+        },
         "linuxRoute": {
           "description": "Cách từng loại thông báo đến với bạn trên Linux. Tự động làm theo chế độ ở trên và dùng thông báo Steam trong Chế độ chơi game khi đã cài plugin Decky.",
           "main": "Mở khóa",

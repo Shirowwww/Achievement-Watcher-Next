@@ -680,6 +680,10 @@
       },
       "testHint": "Varje knapp visar en exempelavisering med dina nuvarande inställningar.",
       "option": {
+        "deckyToast": {
+          "description": "Hur Steam-aviseringarna från Decky-tillägget ser ut i spelläget. Steam bestämmer storlek, placering och animation; en färg lägger till en kant till vänster och färgar förloppsindikatorn.",
+          "accentDefault": "Standard"
+        },
         "linuxRoute": {
           "description": "Hur varje sorts avisering når dig på Linux. Automatiskt följer läget ovan och använder Steam-aviseringen i spelläget när Decky-tillägget är installerat.",
           "main": "Upplåsningar",

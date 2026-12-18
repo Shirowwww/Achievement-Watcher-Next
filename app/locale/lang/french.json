@@ -680,6 +680,10 @@
       },
       "testHint": "Chaque bouton affiche un exemple de notification avec tes réglages actuels.",
       "option": {
+        "deckyToast": {
+          "description": "L'apparence des notifications Steam du plugin Decky en mode Jeu. Steam fixe leur taille, leur place et leur animation ; une couleur ajoute une bordure à gauche et teinte la barre de progression.",
+          "accentDefault": "Par défaut"
+        },
         "linuxRoute": {
           "description": "Comment chaque type de notification te parvient sous Linux. Automatique suit le mode ci-dessus et utilise la notification Steam en mode Jeu quand le plugin Decky est installé.",
           "main": "Succès",

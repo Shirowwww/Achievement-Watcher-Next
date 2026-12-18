@@ -680,6 +680,10 @@
       },
       "testHint": "每個按鈕都會用你目前的設定顯示一則範例通知。",
       "option": {
+        "deckyToast": {
+          "description": "遊戲模式下 Decky 外掛顯示的 Steam 通知外觀。大小、位置和動畫由 Steam 決定；選擇顏色會在左側加上一條邊框，並為進度列著色。",
+          "accentDefault": "預設"
+        },
         "linuxRoute": {
           "description": "每類通知在 Linux 上如何送達。自動會依照上方的模式，並在安裝了 Decky 外掛程式時於遊戲模式中使用 Steam 通知。",
           "main": "成就解鎖",
