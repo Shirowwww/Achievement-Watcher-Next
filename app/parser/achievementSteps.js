@@ -13,12 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
-const FILE_FORMAT = 'aw-next-achievement-steps';
-const FILE_VERSION = 1;
-const MAX_TEXT_LENGTH = 200;
-const MAX_STEPS = 500;
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
-const CONTROL_CHARS = /[\u0000-\u0008\u000b-\u001f\u007f]/g;
+const { FILE_FORMAT, FILE_VERSION, MAX_TEXT_LENGTH, MAX_STEPS, MAX_FILE_BYTES, cleanText, parseImportText } = require('../util/stepsPackage.js');
 
 let userDataPath = null;
 
@@ -47,12 +42,6 @@ function writeMap(filePath, map) {
   if (!filePath) return;
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   writeFileAtomicSync(filePath, JSON.stringify(map, null, 2));
-}
-
-// One line of plain text: no control characters, line breaks folded, bounded.
-function cleanText(value) {
-  if (typeof value !== 'string') return '';
-  return value.replace(/[\r\n\t]+/g, ' ').replace(CONTROL_CHARS, '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_LENGTH);
 }
 
 const sameText = (a, b) => cleanText(a).toLowerCase() === cleanText(b).toLowerCase();
@@ -134,25 +123,6 @@ function exportGame(map, game) {
 }
 
 const refused = (message, code) => Object.assign(new Error(message), { code });
-
-// A steps file read from disk: checked before anything in it is trusted.
-function parseImportText(text) {
-  if (typeof text !== 'string' || Buffer.byteLength(text, 'utf8') > MAX_FILE_BYTES) throw refused('not a steps file', 'NOT_STEPS_FILE');
-  let payload;
-  try {
-    payload = JSON.parse(text.replace(/^﻿/, ''));
-  } catch {
-    throw refused('not a steps file', 'NOT_STEPS_FILE');
-  }
-  if (!isObject(payload) || payload.format !== FILE_FORMAT || payload.version !== FILE_VERSION || !Array.isArray(payload.achievements))
-    throw refused('not a steps file', 'NOT_STEPS_FILE');
-  const achievements = payload.achievements.filter(isObject).map((entry) => ({
-    name: typeof entry.name === 'string' ? entry.name : '',
-    displayName: cleanText(entry.displayName),
-    steps: (Array.isArray(entry.steps) ? entry.steps : []).map(cleanText).filter(Boolean),
-  }));
-  return { format: FILE_FORMAT, version: FILE_VERSION, achievements };
-}
 
 /*
   Adds a file's steps to a game. An entry is matched by the achievement's id, then by its name,

@@ -1,8 +1,8 @@
 name: Site
 
 # GitHub Pages serves docs/ exactly as it is checked in, so the parts of the site that are generated
-# have to be committed. This validates them on a pull request and rebuilds the preset and theme
-# listings after a merge, so the copy the site falls back to always matches the files beside it.
+# have to be committed. This validates them on a pull request and rebuilds the preset, theme and
+# steps listings after a merge, so the copy the site falls back to always matches the files beside it.
 
 on:
   push:
@@ -15,6 +15,7 @@ on:
       - 'app/util/presetPackage.js'
       - 'app/util/themePackage.js'
       - 'app/util/themeMock.js'
+      - 'app/util/stepsPackage.js'
       - 'app/presets/**'
       - '.github/workflows/site.yml'
   pull_request:
@@ -26,6 +27,7 @@ on:
       - 'app/util/presetPackage.js'
       - 'app/util/themePackage.js'
       - 'app/util/themeMock.js'
+      - 'app/util/stepsPackage.js'
       - 'app/presets/**'
       - '.github/workflows/site.yml'
   workflow_dispatch:
@@ -67,6 +69,9 @@ jobs:
       - name: Validate the theme gallery
         run: node tools/gallery/build-themes.js --check
 
+      - name: Validate the steps gallery
+        run: node tools/gallery/build-steps.js --check
+
       - name: Check the generated site assets
         run: node tools/site/build-assets.js --check
 
@@ -93,7 +98,7 @@ jobs:
 
       - name: Check the pages and the listings
         working-directory: app
-        run: node --test ../test/site/gallery.test.js ../test/site/themeGallery.test.js ../test/site/pages.test.js ../test/site/guides.test.js ../test/site/home.test.js
+        run: node --test ../test/site/gallery.test.js ../test/site/themeGallery.test.js ../test/site/stepsGallery.test.js ../test/site/pages.test.js ../test/site/guides.test.js ../test/site/home.test.js
 
   # Only after a merge, and only over code that is already on main: the listings are rebuilt from
   # the files in the repository and committed, so nobody has to run a command to publish one.
@@ -120,21 +125,22 @@ jobs:
         working-directory: app
         run: npm ci --ignore-scripts
 
-      - name: Rebuild the two listings
+      - name: Rebuild the listings
         run: |
           node tools/gallery/build.js
           node tools/gallery/build-themes.js
+          node tools/gallery/build-steps.js
 
       # The machine commits as the machine: a generated file is not the maintainer's work, and the
       # repository's own identity rule is about commits people write.
       - name: Commit it if it changed
         run: |
-          if git diff --quiet -- docs/gallery/index.json docs/gallery/themes/index.json; then
-            echo "Both listings were already up to date."
+          if git diff --quiet -- docs/gallery/index.json docs/gallery/themes/index.json docs/gallery/steps/index.json; then
+            echo "The listings were already up to date."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs/gallery/index.json docs/gallery/themes/index.json
+          git add docs/gallery/index.json docs/gallery/themes/index.json docs/gallery/steps/index.json
           git commit -m 'chore: rebuild the gallery listings'
           git push
