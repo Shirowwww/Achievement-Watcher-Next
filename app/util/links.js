@@ -120,6 +120,7 @@ const links = {
   website: `${SITE}/`,
   // The gallery is a folder with its own index.html, so it has no .md and is not a DOCS slug.
   presetGallery: `${SITE}/gallery/`,
+  stepsGallery: `${SITE}/gallery/steps/`,
   releases: `${REPO}/releases`,
   download: `${REPO}/releases/latest`,
   issues: `${REPO}/issues`,
@@ -153,6 +154,8 @@ const links = {
     forum: 'https://cs.rin.ru/forum/viewtopic.php?f=20&t=161187',
     // The project's own Discord server: help forum, ideas, presets and release news.
     discord: 'https://discord.gg/DjTMrDsXTh',
+    // The gallery service behind the website's submission forms; the app reads the steps listing from it.
+    galleryService: 'https://aw-gallery.shirow.dedyn.io',
   },
 
   // Other people's projects. Everything else here belongs to this one.

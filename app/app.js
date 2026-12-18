@@ -2117,6 +2117,40 @@ function gameDisplayTitle(game) {
   return gameTitle.displayTitle(game, { localized: achievement.localizedGameTitles === true, lang: achievement.lang });
 }
 
+// The game whose achievements are on screen, or undefined.
+function gameOnScreen() {
+  const appid = $('#achievement .wrapper > .header').attr('data-appid');
+  return gameList.find((g) => g && String(g.appid) === String(appid));
+}
+
+/*
+  Adds a steps file's text to a game: the one import path, for a file and for the gallery alike.
+  { ok, message }, the message being what the user is told either way.
+*/
+function importStepsText(game, text) {
+  try {
+    const payload = achievementSteps.parseImportText(text);
+    const file = achievementSteps.sidecarFile();
+    const result = achievementSteps.importGame(achievementSteps.readMap(file), game, payload);
+    achievementSteps.writeMap(file, result.map);
+    $('#achievement .achievement[data-name]').each((index, el) => repaintAchievementSteps(game, $(el)));
+    ipcRenderer.send('achievement-steps-changed', String(game.appid));
+    return {
+      ok: true,
+      message: t('steps-import-done', '{steps} step(s) added to {achievements} achievement(s).', '{steps} étape(s) ajoutée(s) à {achievements} succès.', {
+        steps: result.added,
+        achievements: result.achievements,
+      }),
+    };
+  } catch (err) {
+    const message =
+      err && err.code === 'NO_MATCH'
+        ? t('steps-import-no-match', 'No achievement of this game is in this file.', "Aucun succès de ce jeu n'est dans ce fichier.")
+        : t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.");
+    return { ok: false, message };
+  }
+}
+
 function gameTitleOf(game) {
   return (game && (game.displayName || game.name)) || String((game && game.appid) || '');
 }
@@ -10209,32 +10243,70 @@ var app = {
   },
   // Saves the game's steps as a file to share: the texts, not the ticks.
   exportAchievementSteps: async function () {
-    const appid = $('#achievement .wrapper > .header').attr('data-appid');
-    const game = gameList.find((g) => g && String(g.appid) === String(appid));
-    if (!game) return;
+    const game = gameOnScreen();
+    if (!game) return null;
     const file = achievementSteps.sidecarFile();
     const payload = achievementSteps.exportGame(file ? achievementSteps.readMap(file) : {}, game);
     const win = remote.getCurrentWindow();
     if (!payload) {
       remote.dialog.showMessageBoxSync(win, { type: 'info', message: t('steps-export-none', 'This game has no steps to export yet.', "Ce jeu n'a encore aucune étape à exporter.") });
-      return;
+      return null;
     }
     const safeName = String(gameTitleOf(game) || game.appid).replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ').trim() || String(game.appid);
     const { canceled, filePath } = await remote.dialog.showSaveDialog(win, {
       defaultPath: `${safeName} - steps.json`,
       filters: [{ name: t('steps-file', 'Achievement steps', 'Étapes de succès'), extensions: ['json'] }],
     });
-    if (canceled || !filePath) return;
+    if (canceled || !filePath) return null;
     try {
       fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf8');
+      return filePath;
     } catch (err) {
       remote.dialog.showMessageBoxSync(win, { type: 'error', message: t('steps-export-failed', 'Could not save the steps file.', "Impossible d'enregistrer le fichier d'étapes."), detail: `${err}` });
+      return null;
     }
+  },
+  // Saves the steps like Export, then opens the gallery page that sends that file.
+  shareAchievementSteps: async function () {
+    const saved = await app.exportAchievementSteps();
+    if (!saved) return;
+    remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+      type: 'info',
+      message: t('steps-share-saved', 'Steps saved. The gallery page opens next: choose this file there to send it.', 'Étapes enregistrées. La page de la galerie va s’ouvrir : choisis ce fichier pour les envoyer.'),
+      detail: saved,
+    });
+    openExternalSafe(remote.shell, `${links.stepsGallery}#send`);
+  },
+  // Lists the gallery's sets for the game on screen and imports the one picked, like a file.
+  browseSharedSteps: async function () {
+    const game = gameOnScreen();
+    if (!game) return;
+    const names = [...new Set([game.name, gameTitleOf(game)].filter((name) => typeof name === 'string' && name.trim()))];
+    const picker = require(path.join(appPath, 'ui/stepsGalleryPicker.js'));
+    await picker.browseSharedSteps({
+      gameName: gameTitleOf(game),
+      list: () => ipcRenderer.invoke('steps-gallery:list', { appid: String(game.appid), names }),
+      importSet: async (entry) => {
+        const answer = await ipcRenderer.invoke('steps-gallery:fetch', { slug: entry.slug, source: entry.source });
+        if (!answer || !answer.ok) {
+          return answer && answer.error === 'refused'
+            ? t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.")
+            : t('steps-gallery-fetch-failed', 'These steps could not be downloaded. Try again later.', "Ces étapes n'ont pas pu être téléchargées. Réessaie plus tard.");
+        }
+        const outcome = importStepsText(game, answer.text);
+        if (outcome.ok) {
+          remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), { type: 'info', message: outcome.message });
+          return true;
+        }
+        return outcome.message;
+      },
+      share: () => app.shareAchievementSteps(),
+      openGallery: () => openExternalSafe(remote.shell, links.stepsGallery),
+    });
   },
   // Adds the steps of a shared file to the game on screen; the steps already there keep their ticks.
   importAchievementSteps: async function () {
-    const appid = $('#achievement .wrapper > .header').attr('data-appid');
-    const game = gameList.find((g) => g && String(g.appid) === String(appid));
+    const game = gameOnScreen();
     if (!game) return;
     const win = remote.getCurrentWindow();
     const { canceled, filePaths } = await remote.dialog.showOpenDialog(win, {
@@ -10242,29 +10314,14 @@ var app = {
       filters: [{ name: t('steps-file', 'Achievement steps', 'Étapes de succès'), extensions: ['json'] }],
     });
     if (canceled || !filePaths || !filePaths[0]) return;
-    const refusedMessage = t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.");
+    let text = null;
     try {
-      if (fs.statSync(filePaths[0]).size > achievementSteps.MAX_FILE_BYTES) throw Object.assign(new Error('too big'), { code: 'NOT_STEPS_FILE' });
-      const payload = achievementSteps.parseImportText(fs.readFileSync(filePaths[0], 'utf8'));
-      const file = achievementSteps.sidecarFile();
-      const result = achievementSteps.importGame(achievementSteps.readMap(file), game, payload);
-      achievementSteps.writeMap(file, result.map);
-      $('#achievement .achievement[data-name]').each((index, el) => repaintAchievementSteps(game, $(el)));
-      ipcRenderer.send('achievement-steps-changed', String(game.appid));
-      remote.dialog.showMessageBoxSync(win, {
-        type: 'info',
-        message: t('steps-import-done', '{steps} step(s) added to {achievements} achievement(s).', '{steps} étape(s) ajoutée(s) à {achievements} succès.', {
-          steps: result.added,
-          achievements: result.achievements,
-        }),
-      });
-    } catch (err) {
-      const message =
-        err && err.code === 'NO_MATCH'
-          ? t('steps-import-no-match', 'No achievement of this game is in this file.', "Aucun succès de ce jeu n'est dans ce fichier.")
-          : refusedMessage;
-      remote.dialog.showMessageBoxSync(win, { type: 'warning', message });
+      if (fs.statSync(filePaths[0]).size <= achievementSteps.MAX_FILE_BYTES) text = fs.readFileSync(filePaths[0], 'utf8');
+    } catch {
+      text = null;
     }
+    const outcome = text === null ? { ok: false, message: t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.") } : importStepsText(game, text);
+    remote.dialog.showMessageBoxSync(win, { type: outcome.ok ? 'info' : 'warning', message: outcome.message });
   },
   // The same reset for several selected games (#192): one confirmation naming every game, and the
   // games whose platform keeps the unlocks are skipped and named. Each game keeps its own backup.

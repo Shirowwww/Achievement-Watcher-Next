@@ -598,6 +598,9 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       remote.Menu.buildFromTemplate([
         { label: t('steps-export', 'Export steps', 'Exporter les étapes'), click: () => window.app?.exportAchievementSteps?.() },
         { label: t('steps-import', 'Import steps', 'Importer des étapes'), click: () => window.app?.importAchievementSteps?.() },
+        { type: 'separator' },
+        { label: t('steps-browse', 'Browse shared steps…', 'Parcourir les étapes partagées…'), click: () => window.app?.browseSharedSteps?.() },
+        { label: t('steps-share', 'Share these steps…', 'Partager ces étapes…'), click: () => window.app?.shareAchievementSteps?.() },
       ]).popup({ window: remote.getCurrentWindow(), x: Math.round(rect.left * zoom), y: Math.round(rect.bottom * zoom) });
     });
 

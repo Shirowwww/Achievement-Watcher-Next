@@ -45,6 +45,9 @@ test('the named destinations are the pages they claim to be', () => {
   assert.equal(links.documentation, 'https://shirowwww.github.io/Achievement-Watcher-Next/README.html');
   assert.equal(links.website, 'https://shirowwww.github.io/Achievement-Watcher-Next/');
   assert.equal(links.presetGallery, 'https://shirowwww.github.io/Achievement-Watcher-Next/gallery/');
+  assert.equal(links.stepsGallery, 'https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/');
+  // The address the website pages carry in data-gallery-api.
+  assert.equal(links.community.galleryService, 'https://aw-gallery.shirow.dedyn.io');
   // Pinned like the rest: the thread id is what makes the link the project's own, and a wrong one
   // would send people to somebody else's topic without anything failing.
   assert.equal(links.community.forum, 'https://cs.rin.ru/forum/viewtopic.php?f=20&t=161187');

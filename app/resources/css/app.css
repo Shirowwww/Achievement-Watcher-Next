@@ -8753,6 +8753,86 @@ body.is-resizing #game-list {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Steps > Browse shared steps (ui/stepsGalleryPicker.js). */
+.aw-prompt.aw-steps-gallery {
+  width: min(560px, calc(100vw - 48px));
+}
+.aw-steps-gallery .aw-prompt-description {
+  margin: 0;
+}
+.aw-steps-gallery-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.aw-steps-gallery .aw-prompt-description.is-loading {
+  color: var(--text-muted);
+}
+.aw-steps-gallery-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-self: stretch;
+  max-height: min(50vh, 380px);
+  overflow-y: auto;
+  margin: 0 -8px;
+}
+.aw-steps-gallery-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.aw-steps-gallery-row:hover,
+.aw-steps-gallery-row:focus-within {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.aw-steps-gallery-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.aw-steps-gallery-name {
+  overflow: hidden;
+  color: var(--text);
+  font: var(--fs-md) / 1.3 var(--font-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aw-steps-gallery-detail,
+.aw-steps-gallery-match,
+.aw-steps-gallery-status {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.aw-steps-gallery-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.aw-steps-gallery-match {
+  font-style: italic;
+}
+.aw-steps-gallery-status:empty {
+  display: none;
+}
+.aw-steps-gallery-status.is-error {
+  color: var(--danger);
+}
+.aw-steps-gallery-import {
+  flex: none;
+}
+.aw-steps-gallery .aw-steps-gallery-open {
+  margin-right: auto;
+}
 .aw-chip {
   display: inline-flex;
   align-items: center;
