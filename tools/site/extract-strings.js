@@ -27,8 +27,11 @@ const PAGES = [
   path.join(root, 'docs', 'index.html'),
   path.join(root, 'docs', 'gallery', 'index.html'),
   path.join(root, 'docs', 'gallery', 'themes', 'index.html'),
+  path.join(root, 'docs', 'gallery', 'steps', 'index.html'),
 ];
-const SCRIPTS = [path.join(root, 'docs', 'assets', 'js', 'site.js'), path.join(root, 'docs', 'assets', 'js', 'gallery.js')];
+const SCRIPTS = [path.join(root, 'docs', 'assets', 'js', 'site.js'), path.join(root, 'docs', 'assets', 'js', 'gallery.js'),
+  path.join(root, 'docs', 'assets', 'js', 'steps-gallery.js'),
+];
 
 // Inline tags a translated value may reuse; anything else in the source is flattened to its text so
 // a translator is never handed a wall of markup to preserve.

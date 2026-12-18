@@ -51,7 +51,7 @@ function publicPages() {
 
   // Each translated language has a copy of the public guides in its own folder.
   const translated = site.languages().flatMap((code) => site.translatedGuides().map((guide) => `${code}/${guide}.html`));
-  return ['', 'gallery/', 'gallery/themes/', ...guides, ...translated];
+  return ['', 'gallery/', 'gallery/themes/', 'gallery/steps/', ...guides, ...translated];
 }
 
 // Author date of the last commit that touched any of the files, as YYYY-MM-DD; null when git has none.

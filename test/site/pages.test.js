@@ -20,6 +20,7 @@ const PAGES = [
   { file: path.join(DOCS, 'index.html'), dir: DOCS },
   { file: path.join(DOCS, 'gallery', 'index.html'), dir: path.join(DOCS, 'gallery') },
   { file: path.join(DOCS, 'gallery', 'themes', 'index.html'), dir: path.join(DOCS, 'gallery', 'themes') },
+  { file: path.join(DOCS, 'gallery', 'steps', 'index.html'), dir: path.join(DOCS, 'gallery', 'steps') },
 ];
 
 function documentOf(page) {
