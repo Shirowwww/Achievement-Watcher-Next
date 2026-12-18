@@ -376,7 +376,9 @@ async function applyUplayR2Repair({ game, gameDir, appid, box = null, interactiv
   const customReplacementRequired = !!cache && cache.customNames.some((name) =>
     emu.dll.some((file) => path.basename(file).toLowerCase() === name && !uplayR2Installer.sameFileBytes(file, cache.files[name]))
   );
-  const loaderMustBeInstalled = emu.dll.length === 0 || !installed.supportsAchievements || !installed.architectureValid || customReplacementRequired;
+  const supersededLoader = emu.dll.some((file) => uplayR2Installer.isSupersededBundledLoader(file, flavour));
+  const loaderMustBeInstalled =
+    emu.dll.length === 0 || !installed.supportsAchievements || !installed.architectureValid || customReplacementRequired || supersededLoader;
   if (loaderMustBeInstalled) {
     cache = cache || (await ensureUplayR2Package({ interactive }));
     if (!cache) return null;

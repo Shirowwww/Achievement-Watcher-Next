@@ -29,9 +29,14 @@ const R2_SHA = Object.freeze({
   x64: 'fb93763842016cfa992f5f17f96209213c943248e0f00b9bbc2edeb0f83e7105',
 });
 const R1_SHA = Object.freeze({
-  x86: '912ceb30ccb667f8fab8f5131db95b012010f0e35a035137f97440721d9a4743',
-  x64: '2baa49dcc090276aafb84847844f502978bfc043a0a02ed453226f12a9d30d15',
+  x86: '017f1cbe2a4f43e264e5f8d65594e6c7c337b7527c777f0333a9251f01ecf8a0',
+  x64: '8a558dfa333e3c9aa265a0a5c65616747116a47efc447696019bb56facbf7545',
 });
+// Earlier bundled R1 builds: a cache still holding one is refreshed, never kept as a custom loader.
+const R1_SUPERSEDED_SHA = Object.freeze([
+  '912ceb30ccb667f8fab8f5131db95b012010f0e35a035137f97440721d9a4743',
+  '2baa49dcc090276aafb84847844f502978bfc043a0a02ed453226f12a9d30d15',
+]);
 const PACKAGES = Object.freeze({
   r2: Object.freeze({
     id: 'r2',
@@ -39,6 +44,7 @@ const PACKAGES = Object.freeze({
     archive: 'GoldbergUplayR2-11-07-2026.7z',
     archiveSha256: '655edfd05ab61c87b35dd24d9e96e2f4263672f9a6651014e52a2b0649155c34',
     cacheName: 'uplayR2',
+    superseded: Object.freeze([]),
     sha256: Object.freeze({
       'uplay_r2_loader.dll': R2_SHA.x86,
       'uplay_r2_loader64.dll': R2_SHA.x64,
@@ -50,8 +56,9 @@ const PACKAGES = Object.freeze({
     id: 'r1',
     dir: path.join(__dirname, '..', 'resources', 'uplayR1'),
     archive: 'UplayR1-08-19-2026.7z',
-    archiveSha256: 'f48c6e18c55939b697f7a4fb4e73c6d7aeca240cf97db9f5f6533622deb9b335',
+    archiveSha256: 'a7cc1c6225d213df367d6e96f80efe0f641105134e624ea83e0d90142831d62e',
     cacheName: 'uplayR1',
+    superseded: R1_SUPERSEDED_SHA,
     sha256: Object.freeze({
       'uplay_r1_loader.dll': R1_SHA.x86,
       'uplay_r1_loader64.dll': R1_SHA.x64,
@@ -348,6 +355,32 @@ async function importPackage({ packagePath, cacheDir, flavour = 'r2', log = noop
   }
 }
 
+function dropSupersededBundledDlls(cacheDir, bundle) {
+  let dropped = false;
+  for (const name of Object.keys(bundle.sha256)) {
+    const file = path.join(cacheDir, name);
+    try {
+      if (fs.existsSync(file) && bundle.superseded.includes(sha256(file))) {
+        fs.unlinkSync(file);
+        dropped = true;
+      }
+    } catch {
+      /* a locked copy stays and is reported as custom, as before */
+    }
+  }
+  return dropped;
+}
+
+// A game still running a loader AW Next itself shipped before gets the current build on repair.
+function isSupersededBundledLoader(file, flavour) {
+  const bundle = packageFor(flavour);
+  try {
+    return bundle.superseded.length > 0 && bundle.superseded.includes(sha256(file));
+  } catch {
+    return false;
+  }
+}
+
 /*
   Normal repairs seed from the plain DLLs shipped with AW Next. They pass the same PE, capability,
   architecture and hash checks as a user-selected loader. A valid custom cache wins unless the user
@@ -394,6 +427,8 @@ async function ensureBundledEmulatorDlls({ cacheDir, flavour = 'r2', packagePath
       source = archive;
     }
   }
+  // Only once a source is known good, so a blocked package never costs the cached copies.
+  if (dropSupersededBundledDlls(cacheDir, bundle)) cache = ensureEmulatorDlls({ cacheDir, flavour: bundle.id });
   let bundledImport = null;
   if (!cache.complete || replaceExisting) {
     bundledImport = await importPackage({
@@ -1074,6 +1109,8 @@ module.exports = {
   quarantineError,
   ensureEmulatorDlls,
   ensureBundledEmulatorDlls,
+  dropSupersededBundledDlls,
+  isSupersededBundledLoader,
   safeArchiveEntry,
   importedLoaderNames,
   planInstall,

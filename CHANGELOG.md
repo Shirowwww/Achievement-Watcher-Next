@@ -93,6 +93,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Six more Uplay functions in the Uplay R1 emulator.** Far Cry 4 closed within seconds after the
+  Ubisoft fix, and the emulator AW Next installs lacked six functions that the crack's own loader
+  provides (platform start, locale, installation error, rich presence). The emulator now has them.
+  Apply the Ubisoft achievement fix again to get the new files.
 - **No Steam emulator switch for a Ubisoft game.** When a Ubisoft game sold on Steam, like Far Cry 4
   by RELOADED, had run an hour with its Steam crack and recorded nothing, Game Health offered "Switch
   to the supported emulator". That puts the Steam emulator in the crack's place, and it records
