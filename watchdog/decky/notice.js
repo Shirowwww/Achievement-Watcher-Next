@@ -20,11 +20,16 @@ function buildNotice(message, options, iconFor) {
   const rarity = Number(message.rarityPercent);
   const icon = kind === 'playtime' ? message.gameIcon || message.icon : message.icon || message.gameIcon;
   const muted = message.silent === true || (options.toast && options.toast.customAudio === '0');
+  // Steam's toast shows one line of body: the Windows "Achievement unlocked" + name + description
+  // wording would cut the description, so the name is the title, as in Steam's own toast.
+  const unlock = kind === 'achievement' && !notification.progress;
+  const title = unlock ? message.achievementDisplayName || notification.title : notification.title;
+  const body = unlock || kind === 'platinum' ? message.achievementDescription : notification.message;
   return {
     notice: {
       kind,
-      title: text(notification.title),
-      body: text(notification.message),
+      title: text(title),
+      body: text(body),
       game: text(message.gameDisplayName),
       icon: iconFor(icon),
       progress: notification.progress ? { percent: notification.progress.value, label: text(notification.progress.status) } : null,
