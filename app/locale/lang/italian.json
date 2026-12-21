@@ -402,6 +402,10 @@
           "name": "Puntino di stato del gioco",
           "description": "Mostra il puntino colorato che avvisa quando un gioco non viene monitorato. Lo Stato dei giochi resta accessibile dal menu con il tasto destro."
         },
+        "showOwnership": {
+          "name": "Indicatore di possesso",
+          "description": "Mostra la piccola icona informativa sui giochi posseduti tramite uno store o un account."
+        },
         "playtime": {
           "name": "Tempo di gioco",
           "description": "Come la libreria scrive un tempo di gioco lungo: in giorni e ore, solo in ore, oppure fino al secondo.",

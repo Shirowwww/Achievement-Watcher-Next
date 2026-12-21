@@ -402,6 +402,10 @@
           "name": "Gamestatuspunt",
           "description": "Toont het gekleurde punt dat waarschuwt wanneer een game niet wordt gevolgd. De gamestatus blijft bereikbaar via het rechtsklikmenu."
         },
+        "showOwnership": {
+          "name": "Eigendomsmarkering",
+          "description": "Toont het kleine infopictogram bij games die je bezit via een winkel of account."
+        },
         "playtime": {
           "name": "Speeltijd",
           "description": "Hoe de bibliotheek een lange speeltijd weergeeft: in dagen en uren, alleen in uren of tot op de seconde.",

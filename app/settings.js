@@ -844,6 +844,7 @@ function defaults() {
       showCollectionPath: true, // "All games > collection" above the library while a collection is open
       libraryShowSource: true,
       libraryShowHealth: true,
+      libraryShowOwnership: true,
       libraryPlaytimeUnits: 'auto', // 'hours' keeps a long playtime in hours, never days
       libraryShowAchievementButton: true,
       libraryShowConfigButton: true,

@@ -402,6 +402,10 @@
           "name": "Game health dot",
           "description": "Show the coloured dot that warns when a game is not being tracked. Game health stays reachable from the right-click menu."
         },
+        "showOwnership": {
+          "name": "Ownership mark",
+          "description": "Show the small info icon on games owned through a store or an account."
+        },
         "playtime": {
           "name": "Playtime",
           "description": "How the library writes a long playtime: in days and hours, in hours only, or down to the second.",

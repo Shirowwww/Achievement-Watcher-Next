@@ -402,6 +402,10 @@
           "name": "Ponto de estado do jogo",
           "description": "Mostra o ponto colorido que avisa quando um jogo não está a ser monitorizado. O Estado do jogo continua acessível a partir do menu do botão direito."
         },
+        "showOwnership": {
+          "name": "Marca de propriedade",
+          "description": "Mostra o pequeno ícone de informação nos jogos que possui através de uma loja ou conta."
+        },
         "playtime": {
           "name": "Tempo de jogo",
           "description": "Como a biblioteca apresenta um tempo de jogo longo: em dias e horas, apenas em horas ou até ao segundo.",

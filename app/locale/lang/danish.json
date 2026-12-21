@@ -402,6 +402,10 @@
           "name": "Spiltilstandsprik",
           "description": "Viser den farvede prik, der advarer, når et spil ikke registreres. Spillets tilstand er stadig tilgængelig fra højrekliksmenuen."
         },
+        "showOwnership": {
+          "name": "Ejerskabsmærke",
+          "description": "Viser det lille infoikon på spil, der ejes via en butik eller en konto."
+        },
         "playtime": {
           "name": "Spilletid",
           "description": "Hvordan biblioteket skriver en lang spilletid: i dage og timer, kun i timer eller helt ned til sekundet.",

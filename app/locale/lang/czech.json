@@ -402,6 +402,10 @@
           "name": "Tečka stavu hry",
           "description": "Zobrazí barevnou tečku, která upozorní, že hra není sledována. Stav hry zůstává dostupný z kontextové nabídky."
         },
+        "showOwnership": {
+          "name": "Značka vlastnictví",
+          "description": "Zobrazí malou informační ikonu u her vlastněných přes obchod nebo účet."
+        },
         "playtime": {
           "name": "Doba hraní",
           "description": "Jak knihovna zapisuje dlouhou dobu hraní: ve dnech a hodinách, jen v hodinách, nebo až na sekundy.",

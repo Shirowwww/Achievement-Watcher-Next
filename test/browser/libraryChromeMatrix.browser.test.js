@@ -34,6 +34,7 @@ const card = (name, percent, barClass = '') => `
         <div class="title">${name}</div>
         <div class="game-meta">
           <span class="health-badge ready"></span>
+          <span class="ownership-badge purchased">i</span>
           <img class="source-icon" alt="Steam">
         </div>
       </div>
@@ -122,6 +123,7 @@ function measure(page, { mode, scale, density, off }) {
         ['libraryShowEmptyProgress', '.progressBar.is-none'],
         ['libraryShowSource', '.source-icon'],
         ['libraryShowHealth', '.health-badge'],
+        ['libraryShowOwnership', '.ownership-badge'],
         ['libraryShowAchievementButton', '.achievement-button'],
         ['libraryShowConfigButton', '.config-button'],
         ['showPlayButton', '.play-button'],

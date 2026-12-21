@@ -27,6 +27,8 @@ const TOGGLES = Object.freeze([
   Object.freeze({ key: 'libraryShowEmptyProgress', hiddenClass: 'hide-tile-empty-progress', shownByDefault: false }),
   Object.freeze({ key: 'libraryShowSource', hiddenClass: 'hide-tile-source' }),
   Object.freeze({ key: 'libraryShowHealth', hiddenClass: 'hide-tile-health' }),
+  // The "i" of a game the store or an account vouches for (#300), apart from the health dot.
+  Object.freeze({ key: 'libraryShowOwnership', hiddenClass: 'hide-tile-ownership' }),
   Object.freeze({ key: 'libraryShowAchievementButton', hiddenClass: 'hide-tile-achievement-button' }),
   Object.freeze({ key: 'libraryShowConfigButton', hiddenClass: 'hide-tile-config-button' }),
   // Older options.ini files call this one showPlayButton, so the key keeps its historical name

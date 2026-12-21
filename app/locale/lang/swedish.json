@@ -402,6 +402,10 @@
           "name": "Hälsoprick för spel",
           "description": "Visar den färgade prick som varnar när ett spel inte spåras. Spelets hälsa går fortfarande att nå via högerklicksmenyn."
         },
+        "showOwnership": {
+          "name": "Ägarmärke",
+          "description": "Visar den lilla infoikonen på spel som ägs via en butik eller ett konto."
+        },
         "playtime": {
           "name": "Speltid",
           "description": "Hur biblioteket skriver en lång speltid: i dagar och timmar, bara i timmar eller ända ner till sekunden.",

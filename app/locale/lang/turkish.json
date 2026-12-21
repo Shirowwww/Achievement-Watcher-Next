@@ -402,6 +402,10 @@
           "name": "Oyun durumu noktası",
           "description": "Bir oyun izlenmediğinde uyaran renkli noktayı gösterir. Oyun durumuna sağ tık menüsünden ulaşılabilir olmaya devam eder."
         },
+        "showOwnership": {
+          "name": "Sahiplik işareti",
+          "description": "Bir mağaza veya hesap üzerinden sahip olunan oyunlarda küçük bilgi simgesini gösterir."
+        },
         "playtime": {
           "name": "Oynama süresi",
           "description": "Kütüphanenin uzun bir oynama süresini nasıl yazacağı: gün ve saat olarak, yalnızca saat olarak ya da saniyesine kadar.",

@@ -402,6 +402,10 @@
           "name": "Punto de estado del juego",
           "description": "Muestra el punto de color que avisa cuando un juego no se está registrando. El Estado del juego sigue disponible desde el menú contextual."
         },
+        "showOwnership": {
+          "name": "Marca de propiedad",
+          "description": "Muestra el pequeño ícono de información en los juegos que tienes a través de una tienda o una cuenta."
+        },
         "playtime": {
           "name": "Tiempo de juego",
           "description": "Cómo la biblioteca escribe un tiempo de juego largo: en días y horas, solo en horas o hasta el segundo.",

@@ -402,6 +402,10 @@
           "name": "Spilltilstandsprikk",
           "description": "Viser den fargede prikken som varsler når et spill ikke blir registrert. Spilltilstand er fortsatt tilgjengelig fra høyreklikkmenyen."
         },
+        "showOwnership": {
+          "name": "Eiermerke",
+          "description": "Viser det lille infoikonet på spill som eies via en butikk eller en konto."
+        },
         "playtime": {
           "name": "Spilletid",
           "description": "Hvordan biblioteket skriver en lang spilletid: i dager og timer, bare i timer eller helt ned til sekundet.",

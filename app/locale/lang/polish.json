@@ -402,6 +402,10 @@
           "name": "Kropka stanu gry",
           "description": "Pokazuje kolorową kropkę, która ostrzega, gdy gra nie jest śledzona. Stan gry pozostaje dostępny w menu kontekstowym."
         },
+        "showOwnership": {
+          "name": "Znacznik własności",
+          "description": "Pokazuje małą ikonę informacji przy grach posiadanych przez sklep lub konto."
+        },
         "playtime": {
           "name": "Czas gry",
           "description": "Jak biblioteka zapisuje długi czas gry: w dniach i godzinach, tylko w godzinach albo co do sekundy.",

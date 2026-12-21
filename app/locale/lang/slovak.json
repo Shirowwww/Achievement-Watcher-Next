@@ -402,6 +402,10 @@
           "name": "Bodka stavu hry",
           "description": "Zobrazí farebnú bodku, ktorá upozorní, že hra nie je sledovaná. Stav hry zostáva dostupný z kontextovej ponuky."
         },
+        "showOwnership": {
+          "name": "Značka vlastníctva",
+          "description": "Zobrazí malú informačnú ikonu pri hrách vlastnených cez obchod alebo účet."
+        },
         "playtime": {
           "name": "Čas hrania",
           "description": "Ako knižnica zapisuje dlhý čas hrania: v dňoch a hodinách, len v hodinách, alebo až na sekundy.",

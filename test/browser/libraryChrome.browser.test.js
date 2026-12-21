@@ -32,6 +32,7 @@ const harness = `<!doctype html><html><head><meta charset="utf-8"><style>${css}<
         <div class="title">Example game</div>
         <div class="game-meta">
           <span class="health-badge ready"></span>
+          <span class="ownership-badge purchased">i</span>
           <img class="source-icon" alt="Steam">
         </div>
       </div>
@@ -123,6 +124,7 @@ function readAfterSettling(page, { mode, scale, gap, hidden }) {
           progress: shown('.progressBar'),
           source: shown('.source-icon'),
           health: shown('.health-badge'),
+          ownership: shown('.ownership-badge'),
           trophy: shown('.achievement-button'),
         });
 
@@ -204,6 +206,7 @@ test('each Show/Hide setting hides its own element and leaves the others alone',
     libraryShowProgress: 'progress',
     libraryShowSource: 'source',
     libraryShowHealth: 'health',
+    libraryShowOwnership: 'ownership',
     libraryShowAchievementButton: 'trophy',
   };
 

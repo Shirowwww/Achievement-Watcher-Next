@@ -422,6 +422,7 @@ function translateUI(lang, locale, template) {
       ['#library-emptyprogress-label', '#library-emptyprogress-help', '#option_libraryShowEmptyProgress', lib.showEmptyProgress],
       ['#library-source-label', '#library-source-help', '#option_libraryShowSource', lib.showSource],
       ['#library-health-label', '#library-health-help', '#option_libraryShowHealth', lib.showHealth],
+      ['#library-ownership-label', '#library-ownership-help', '#option_libraryShowOwnership', lib.showOwnership],
       ['#library-achbutton-label', '#library-achbutton-help', '#option_libraryShowAchievementButton', lib.showAchievementButton],
       ['#library-configbutton-label', '#library-configbutton-help', '#option_libraryShowConfigButton', lib.showConfigButton],
       // The Play button row moved into this card; its strings stay where they always were in the

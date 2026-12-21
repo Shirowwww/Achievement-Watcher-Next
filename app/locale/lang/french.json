@@ -378,6 +378,10 @@
           "name": "Point d’état du jeu",
           "description": "Affiche le point coloré qui avertit quand un jeu n’est pas suivi. L’État des jeux reste accessible depuis le clic droit."
         },
+        "showOwnership": {
+          "name": "Marque de possession",
+          "description": "Affiche la petite icône d’information sur les jeux possédés via une boutique ou un compte."
+        },
         "playtime": {
           "name": "Temps de jeu",
           "description": "Façon dont la bibliothèque écrit un long temps de jeu : en jours et heures, en heures seulement, ou à la seconde près.",

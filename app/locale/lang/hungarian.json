@@ -402,6 +402,10 @@
           "name": "Játék állapotának pontja",
           "description": "Megjeleníti a színes pontot, amely figyelmeztet, ha egy játékot nem követ a rendszer. A Játék állapota továbbra is elérhető a jobb gombos menüből."
         },
+        "showOwnership": {
+          "name": "Tulajdonjel",
+          "description": "Megjeleníti a kis infóikont az áruházon vagy fiókon keresztül birtokolt játékoknál."
+        },
         "playtime": {
           "name": "Játékidő",
           "description": "Hogyan írja a könyvtár a hosszú játékidőt: napokban és órákban, csak órákban, vagy másodperc pontossággal.",

@@ -402,6 +402,10 @@
           "name": "Titik kesehatan game",
           "description": "Menampilkan titik berwarna yang memperingatkan saat sebuah game tidak dilacak. Kesehatan game tetap bisa diakses dari menu klik kanan."
         },
+        "showOwnership": {
+          "name": "Tanda kepemilikan",
+          "description": "Menampilkan ikon info kecil pada game yang dimiliki melalui toko atau akun."
+        },
         "playtime": {
           "name": "Waktu Bermain",
           "description": "Cara perpustakaan menulis waktu bermain yang panjang: dalam hari dan jam, hanya dalam jam, atau hingga detik.",

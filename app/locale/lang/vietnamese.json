@@ -402,6 +402,10 @@
           "name": "Chấm tình trạng trò chơi",
           "description": "Hiện chấm màu cảnh báo khi một trò chơi không được theo dõi. Tình trạng trò chơi vẫn có thể truy cập từ menu chuột phải."
         },
+        "showOwnership": {
+          "name": "Dấu sở hữu",
+          "description": "Hiển thị biểu tượng thông tin nhỏ trên các game sở hữu qua cửa hàng hoặc tài khoản."
+        },
         "playtime": {
           "name": "Thời gian chơi",
           "description": "Cách thư viện viết thời gian chơi dài: theo ngày và giờ, chỉ theo giờ, hoặc chính xác đến giây.",

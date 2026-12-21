@@ -402,6 +402,10 @@
           "name": "Pelin kunnon piste",
           "description": "Näyttää värillisen pisteen, joka varoittaa, kun peliä ei seurata. Pelin kunto on yhä käytettävissä hiiren kakkospainikkeen valikosta."
         },
+        "showOwnership": {
+          "name": "Omistusmerkki",
+          "description": "Näyttää pienen tietokuvakkeen peleissä, jotka omistetaan kaupan tai tilin kautta."
+        },
         "playtime": {
           "name": "Peliaika",
           "description": "Miten kirjasto kirjoittaa pitkän peliajan: päivinä ja tunteina, pelkkinä tunteina tai sekuntien tarkkuudella.",

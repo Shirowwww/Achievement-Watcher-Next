@@ -402,6 +402,10 @@
           "name": "Spielzustandspunkt",
           "description": "Zeigt den farbigen Punkt, der warnt, wenn ein Spiel nicht erfasst wird. Der Spielzustand bleibt über das Rechtsklick-Menü erreichbar."
         },
+        "showOwnership": {
+          "name": "Besitz-Markierung",
+          "description": "Zeigt das kleine Info-Symbol bei Spielen, die über einen Shop oder ein Konto besessen werden."
+        },
         "playtime": {
           "name": "Spielzeit",
           "description": "Wie die Bibliothek eine lange Spielzeit schreibt: in Tagen und Stunden, nur in Stunden oder bis auf die Sekunde.",

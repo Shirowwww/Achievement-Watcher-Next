@@ -2658,6 +2658,10 @@ body.is-resizing #game-list {
   display: none;
 }
 
+#game-list.hide-tile-ownership .game-box .info .ownership-badge {
+  display: none;
+}
+
 #game-list.hide-tile-achievement-button .game-box .achievement-button {
   display: none;
 }
@@ -2677,7 +2681,7 @@ body.is-resizing #game-list {
   margin-bottom: 0;
 }
 
-#game-list.hide-tile-title.hide-tile-progress.hide-tile-source.hide-tile-health:not(.view-list):not(.view-details)
+#game-list.hide-tile-title.hide-tile-progress.hide-tile-source.hide-tile-health.hide-tile-ownership:not(.view-list):not(.view-details)
   .game-box
   .info
   .info-head {
@@ -9774,6 +9778,26 @@ body {
 #game-list .game-box .info .title > span {
   display: inline-block;
   min-width: max-content;
+}
+
+/* With every badge hidden the head row holds only the title (#300): a long one wraps onto two
+   lines, centred in a row that is two lines high on every tile so the grid keeps one height. */
+#game-list.hide-tile-source.hide-tile-health.hide-tile-ownership:not(.hide-tile-title):not(.view-list):not(.view-details) .game-box .info .info-head {
+  min-height: 32px;
+}
+
+#game-list.hide-tile-source.hide-tile-health.hide-tile-ownership:not(.hide-tile-title):not(.view-list):not(.view-details) .game-box .info .title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#game-list.hide-tile-source.hide-tile-health.hide-tile-ownership:not(.hide-tile-title):not(.view-list):not(.view-details) .game-box .info .title > span {
+  display: inline;
+  min-width: 0;
 }
 
 /*
