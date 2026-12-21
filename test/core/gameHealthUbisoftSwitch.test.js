@@ -114,3 +114,41 @@ test('the same crack with no Uplay layer, or a source forced to Steam, keeps the
   const forcedSteam = gameHealth.deriveHealth(signalsFor(releaseFolder(), { ubisoftSteam: false }));
   assert.ok(forcedSteam.actions.includes(gameHealth.ACTION.SWITCH_RUNTIME));
 });
+
+// A GBE setup whose files Game Health would otherwise offer to complete with the Steam emulator dll:
+// an earlier switch can leave steam_settings in a Ubisoft game's folder (Far Cry 4 RELOADED, 18/12).
+function gbeSignals(folder, goldberg, overrides = {}) {
+  return signalsFor(folder, {
+    crackLoader: null,
+    emulated: true,
+    goldberg: { emulator: 'gbe', steamSettings: path.join(folder.bin, 'steam_settings'), dllCount: 0, issues: [], ...goldberg },
+    ...overrides,
+  });
+}
+
+test('a steam_settings folder with no Steam dll is never offered the GBE install on a Ubisoft game', () => {
+  const ubisoft = gameHealth.deriveHealth(gbeSignals(releaseFolder(), {}));
+  assert.ok(!ubisoft.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME));
+  assert.equal(ubisoft.reason, 'emulator-runtime-ubisoft');
+
+  const steamOnly = gameHealth.deriveHealth(gbeSignals(releaseFolder({ uplayLayer: false }), {}));
+  assert.ok(steamOnly.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME), 'a Steam-only crack keeps the install');
+});
+
+test('a damaged or wrong-bitness Steam dll on a Ubisoft game is not answered with the GBE install', () => {
+  const readiness = [{ code: 'dll-damaged' }, { code: 'dll-bitness' }];
+  const ubisoft = gameHealth.deriveHealth(gbeSignals(releaseFolder(), { dllCount: 1 }, { readiness }));
+  assert.ok(ubisoft.checks.some((check) => check.id === 'readiness'), 'the finding is still said');
+  assert.ok(!ubisoft.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME));
+
+  const steamOnly = gameHealth.deriveHealth(gbeSignals(releaseFolder({ uplayLayer: false }), { dllCount: 1 }, { readiness }));
+  assert.ok(steamOnly.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME));
+});
+
+test('an Unreal Steamworks folder left unconfigured is not handed the GBE dll on a Ubisoft game', () => {
+  const issues = [{ level: 'error', code: 'UNREAL_ENGINE_DLL_UNCONFIGURED' }];
+  const ubisoft = gameHealth.deriveHealth(gbeSignals(releaseFolder(), { dllCount: 1, issues }));
+  assert.ok(!ubisoft.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME));
+  const steamOnly = gameHealth.deriveHealth(gbeSignals(releaseFolder({ uplayLayer: false }), { dllCount: 1, issues }));
+  assert.ok(steamOnly.actions.includes(gameHealth.ACTION.INSTALL_RUNTIME));
+});

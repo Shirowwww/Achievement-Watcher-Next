@@ -590,8 +590,10 @@ function emulatorCheck(rawSignals) {
   }
   if (goldberg.steamSettings && dllCount === 0) {
     // The schema is present but no steam_api dll will ever read it. installDlls() repairs exactly
-    // this, backing the replaced file up as .bak.
-    return check('emulator', LEVEL.FAIL, { blocking: true, actions: [ACTION.INSTALL_RUNTIME] });
+    // this, backing the replaced file up as .bak - except on a Ubisoft game, whose unlocks never
+    // reach a Steam dll (a steam_settings folder there is often one an earlier switch left).
+    const ubisoft = hasUbisoftLayer(signals);
+    return check('emulator', LEVEL.FAIL, { blocking: true, params: ubisoft ? { ubisoftRuntime: true } : {}, actions: ubisoft ? [] : [ACTION.INSTALL_RUNTIME] });
   }
   if (!goldberg.steamSettings) return check('emulator', LEVEL.FAIL, { params: { emulator: goldberg.emulator || 'none' }, blocking: true });
 
@@ -615,7 +617,7 @@ function emulatorCheck(rawSignals) {
   const keptBy = (goldberg.issues || []).map((issue) => issue && issue.code === 'RUNTIME_DLL_NOT_EMULATOR' && issue.data && issue.data.keptBy).find(Boolean) || '';
   // A Ubisoft title on Steam hands its unlocks to Ubisoft Connect: a GBE dll over the crack's records nothing.
   const ubisoftRuntime = foreignRuntime && !keptBy && signals.ubisoftSteam === true;
-  const needsRuntime = (engineUnconfigured || foreignRuntime) && !keptBy && !ubisoftRuntime;
+  const needsRuntime = (engineUnconfigured || foreignRuntime) && !keptBy && !hasUbisoftLayer(signals);
   // REFramework hides steam_settings from the emulator: 'missing' or 'stale' loses unlocks now,
   // 'no-storage' is said before its first launch, as a note.
   const reframework = (goldberg.issues || []).find((issue) => issue && issue.code === 'REFRAMEWORK_HIDES_SETTINGS' && issue.data);
@@ -702,7 +704,13 @@ function readinessCheck(signals) {
   if (ownsAccountFinding(goldberg) && (goldberg.issues || []).some((issue) => issue && ACCOUNT_CODES.has(issue.code))) findings.push({ code: 'account-missing' });
   if (findings.length === 0) return null;
   const actions = [];
-  for (const finding of findings) for (const action of READINESS_ACTIONS[finding.code] || []) if (!actions.includes(action)) actions.push(action);
+  // A Ubisoft game is never offered the GBE install, whatever the Steam dll beside it looks like.
+  const ubisoft = hasUbisoftLayer(signals);
+  for (const finding of findings) {
+    for (const action of READINESS_ACTIONS[finding.code] || []) {
+      if (!actions.includes(action) && !(ubisoft && action === ACTION.INSTALL_RUNTIME)) actions.push(action);
+    }
+  }
   const level = findings.every((finding) => READINESS_WARN_ONLY.has(finding.code)) ? LEVEL.WARN : LEVEL.FAIL;
   return check('readiness', level, { params: { findings }, actions });
 }
