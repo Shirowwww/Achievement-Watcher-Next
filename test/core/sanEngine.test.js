@@ -111,9 +111,10 @@ test('the three lines follow the theme custom text, the game title, and the comp
   const info = { title: 'First Blood', desc: 'Win a match', gameName: 'Quake', type: 'main' };
   assert.deepEqual(engine.textLines({}, info, strings), { unlockmsg: 'Unlocked', title: 'First Blood', desc: 'Win a match' });
   assert.equal(engine.textLines({}, { ...info, type: 'plat' }, strings).unlockmsg, 'Bravo');
-  // SAN's completion popup prints its own two lines, not the achievement that finished the game.
+  // A plain 100% names the game it completes, not the achievement that finished it.
   const done = { ...strings, gameComplete: '100% Complete', gameCompleteDesc: 'All unlocked' };
-  assert.deepEqual(engine.textLines({}, { ...info, type: 'plat' }, done), { unlockmsg: 'Bravo', title: '100% Complete', desc: 'All unlocked' });
+  assert.deepEqual(engine.textLines({}, { ...info, type: 'plat' }, done), { unlockmsg: 'Bravo', title: 'Quake', desc: 'All unlocked' });
+  assert.equal(engine.textLines({}, { ...info, type: 'plat', gameName: '' }, done).title, '100% Complete', 'no game name keeps SAN wording');
   assert.equal(engine.textLines({ usecustomtext: true, usegametitledesc: true }, { ...info, type: 'plat' }, done).desc, 'Quake');
   // The game's real PlayStation platinum keeps its own name and description.
   const real = { ...info, type: 'plat', realPlatinum: true, title: 'King', desc: 'Every trophy' };
@@ -124,6 +125,26 @@ test('the three lines follow the theme custom text, the game title, and the comp
   assert.equal(engine.textLines(custom, { ...info, gameName: '' }, strings).title, 'Game', 'no game name falls back to the placeholder');
   // The switch governs everything: custom text left behind by a disabled toggle is not drawn.
   assert.equal(engine.textLines({ customtextunlockmsg: 'GG' }, info, strings).unlockmsg, 'Unlocked');
+});
+
+/*
+  A theme package's 100% look (here the TBHB PS5 one) carries a fixed title and description. SAN
+  shows them on its plain 100% popup, which has no name of its own; a real platinum keeps its own
+  name there, while the heading and any line built from variables or the game title still apply.
+*/
+test('a real platinum keeps its own name over the fixed wording of a 100% look', () => {
+  const strings = { unlocked: 'Unlocked', congrats: 'Bravo', gameTitle: 'Game', gameComplete: '100% Complete', gameCompleteDesc: 'All unlocked' };
+  const ps5Plat = { usecustomtext: true, customtextunlockmsg: 'Trophy earned!', customtexttitle: 'Absolute Perfection', customtextdesc: 'Every single trophy is yours.' };
+  const plain = { title: 'inFamous', desc: 'Platinum unlocked', gameName: 'inFamous', type: 'plat' };
+  const real = { ...plain, realPlatinum: true, title: 'inFamous Platinum Trophy', desc: 'All trophies' };
+
+  assert.deepEqual(engine.textLines(ps5Plat, plain, strings), { unlockmsg: 'Trophy earned!', title: 'Absolute Perfection', desc: 'Every single trophy is yours.' });
+  assert.deepEqual(engine.textLines(ps5Plat, real, strings), { unlockmsg: 'Trophy earned!', title: 'inFamous Platinum Trophy', desc: 'All trophies' });
+  // The Xbox look builds its lines from the game title and variables: those still apply.
+  const xboxPlat = { usecustomtext: true, customtexttitle: '{game}', usegametitletitle: true, customtextdesc: 'You finished {title}' };
+  assert.deepEqual(engine.textLines(xboxPlat, real, strings), { unlockmsg: 'Bravo', title: 'inFamous', desc: 'You finished inFamous Platinum Trophy' });
+  // An ordinary unlock keeps SAN's rule: a fixed custom title replaces the achievement name.
+  assert.equal(engine.textLines({ usecustomtext: true, customtexttitle: 'Fixed' }, { ...plain, type: 'main' }, strings).title, 'Fixed');
 });
 
 // SAN always knows the rate; AW Next often does not (emulators, tests). Read as 0.1%, every such

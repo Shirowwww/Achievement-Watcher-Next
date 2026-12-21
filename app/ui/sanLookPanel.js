@@ -28,7 +28,8 @@ const GROUPS = [
       'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize',
       'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
       'fontoutline', 'fontoutlinecolor', 'fontshadow', 'fontshadowcolor',
-      'usecustomtext', 'customtextunlockmsg', 'customtexttitle', 'customtextdesc',
+      'usecustomtext', 'customtextunlockmsg', 'usegametitleunlockmsg', 'customtexttitle', 'usegametitletitle',
+      'customtextdesc', 'usegametitledesc',
     ],
   },
   { id: 'glow', icon: 'fa-sun', keys: ['glow', 'glowcolor', 'glowsize', 'glowanim', 'glowspeed', 'glowrarity', 'glowcolorbronze', 'glowcolorsilver', 'glowcolorgold'] },
@@ -96,9 +97,13 @@ const SHOWN_IF = {
   descfontcolor: on('usecustomfontcolors'),
   fontoutlinecolor: on('fontoutline'),
   fontshadowcolor: on('fontshadow'),
-  customtextunlockmsg: on('usecustomtext'),
-  customtexttitle: on('usecustomtext'),
-  customtextdesc: on('usecustomtext'),
+  // SAN's switch puts the game's name on that line in place of the text typed for it.
+  customtextunlockmsg: both(on('usecustomtext'), off('usegametitleunlockmsg')),
+  customtexttitle: both(on('usecustomtext'), off('usegametitletitle')),
+  customtextdesc: both(on('usecustomtext'), off('usegametitledesc')),
+  usegametitleunlockmsg: on('usecustomtext'),
+  usegametitletitle: on('usecustomtext'),
+  usegametitledesc: on('usecustomtext'),
   primarycolor: either(background('solid', 'gradient'), card('gfwl', 'xqjan')),
   secondarycolor: either(background('gradient'), both(background('solid'), card('default')), card('xboxone', 'xqjan')),
   tertiarycolor: card('epicgames', 'gfwl', 'ps4', 'ps5', 'xbox360', 'xqjan'),
@@ -573,7 +578,8 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     const head = section.querySelector('.pd-group-head');
     head.setAttribute('aria-expanded', 'true');
     const shown = [...section.querySelectorAll('.pd-field[data-san-key]:not([hidden])')];
-    const own = spot.line ? shown.filter((field) => field.dataset.sanKey.includes(spot.line)) : [];
+    const ownKey = (key) => key.startsWith(spot.line) || key.endsWith(spot.line);
+    const own = spot.line ? shown.filter((field) => ownKey(field.dataset.sanKey)) : [];
     const lines = own.length || !spot.line ? own : shown.filter((field) => EVERY_LINE.includes(field.dataset.sanKey));
     const lit = [...(spot.also ? root.querySelectorAll(spot.also) : []), ...lines];
     for (const node of pointed) node.classList.remove('is-pointed');

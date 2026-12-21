@@ -443,7 +443,7 @@ test('a completion shows the theme 100% picture, a real PlayStation platinum its
 
   const plain = await draw({ fallback });
   assert.equal(plain.icon, RIBBON, 'a plain 100% shows the theme picture');
-  assert.equal(plain.title, '100% Complete');
+  assert.equal(plain.title, 'Sample Game', 'a plain 100% names the game it completes');
   assert.equal(plain.desc, 'All unlocked');
 
   const real = await draw({ fallback, realPlatinum: true, displayName: 'King of the Hill', description: 'Every trophy' });

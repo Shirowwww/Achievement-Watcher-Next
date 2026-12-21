@@ -189,21 +189,26 @@
   /*
     The three lines a popup prints. SAN's "custom text" replaces any of them with a fixed string or
     the game's title; a completion has its own wording. `strings` holds the localized defaults.
+    A real platinum (the game's own trophy) keeps its name and description: SAN's 100% look has no
+    such trophy, so the fixed title and description it carries were written for the plain 100%.
   */
   function textLines(customisation, info, strings) {
     const c = customisation || {};
     const s = strings || {};
     const platinum = info.type === 'plat';
-    // A real PlayStation platinum keeps its own name and description; a plain 100% gets SAN's lines.
-    const sanCompletion = platinum && !info.realPlatinum;
-    const game = String(info.gameName || '').trim() || s.gameTitle || '';
-    const title = (sanCompletion && s.gameComplete) || String(info.title || '');
+    const realPlatinum = platinum && info.realPlatinum === true;
+    const sanCompletion = platinum && !realPlatinum;
+    const gameName = String(info.gameName || '').trim();
+    const game = gameName || s.gameTitle || '';
+    // A plain 100% names the game it completes, as AW Next's own platinum popup does.
+    const title = (sanCompletion && (gameName || s.gameComplete)) || String(info.title || '');
     const desc = (sanCompletion && s.gameCompleteDesc) || String(info.desc || '');
     const vars = textVariables(info, { game: game, title: title, desc: desc, platinum: platinum });
     const custom = (slot) => {
       if (!c.usecustomtext) return '';
       if (c['usegametitle' + slot]) return game;
       const raw = String(c['customtext' + slot] || '');
+      if (realPlatinum && slot !== 'unlockmsg' && !/\{\w+\}/.test(raw)) return '';
       if (!/\{\w+\}/.test(raw)) return raw;
       // An empty variable must not leave a double space behind ("all {total} achievements").
       return raw

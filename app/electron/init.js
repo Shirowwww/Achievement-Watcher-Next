@@ -6932,8 +6932,9 @@ function notificationPagePayload(data) {
     // `headerPath` (Game Cover background). Keep them as aliases of our own fields.
     // A platinum trophy is painted like a completion: it is the PlayStation's own 100%.
     isPlatinum: String(data.notificationType || '').toLowerCase() === 'platinum' || notificationTier.tier === 'platinum',
-    // The game's own PlayStation platinum (name, description, icon), not a plain 100%.
-    realPlatinum: data.realPlatinum === true,
+    // The game's own platinum (name, description, icon), not a plain 100%: a platinum-grade trophy
+    // is one even when the platinum popup is turned off and it comes as an ordinary unlock.
+    realPlatinum: data.realPlatinum === true || rarityTiers.trophyGrade(data.trophyGrade) === 'platinum',
     iconPath: data.iconPath || data.icon || '',
     gameIconPath: data.gameIconPath || data.gameIcon || '',
     imagePath: data.imagePath || data.image || '',

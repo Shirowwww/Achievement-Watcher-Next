@@ -457,6 +457,7 @@ const LOOK_KEYS = [
   'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
   'fontoutline', 'fontoutlinecolor', 'fontshadow', 'fontshadowcolor',
   'usecustomtext', 'customtextunlockmsg', 'customtexttitle', 'customtextdesc',
+  'usegametitleunlockmsg', 'usegametitletitle', 'usegametitledesc',
   'glow', 'glowcolor', 'glowsize', 'glowanim', 'glowspeed', 'glowrarity', 'glowcolorbronze', 'glowcolorsilver', 'glowcolorgold',
   'useoutline', 'outline', 'outlinecolor', 'outlinewidth',
   'iconroundness', 'iconscale', 'usegameicon',
