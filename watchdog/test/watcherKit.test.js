@@ -196,3 +196,20 @@ test('the port watchers follow the ports Quiver installed, in its apps folder or
   assert.ok(folders.includes(path.join(moved, 'Ports', 'PS3', 'Port')), 'the apps folder apps-folder.json names');
   assert.equal(folders.includes(path.join(portable, 'apps', 'Other')), false, 'a portable copy in the Folders is watched through them');
 });
+
+test('writtenThisSession tells an old save from one written since the Watchdog started, folders included', (t) => {
+  const dir = tempDir(t);
+  const save = path.join(dir, 'save', '0', 'data.bin');
+  fs.mkdirSync(path.dirname(save), { recursive: true });
+  fs.writeFileSync(save, 'old');
+  const old = new Date(Date.now() - 90 * 24 * 3600 * 1000);
+  for (const at of [save, path.dirname(save), path.join(dir, 'save')]) fs.utimesSync(at, old, old);
+
+  assert.equal(kit.writtenThisSession([save]), false, 'an old file');
+  assert.equal(kit.writtenThisSession([path.join(dir, 'save')]), false, 'a folder of old files');
+  assert.equal(kit.writtenThisSession([path.join(dir, 'missing'), '']), false, 'nothing there');
+
+  fs.writeFileSync(save, 'new');
+  fs.utimesSync(path.dirname(save), old, old);
+  assert.equal(kit.writtenThisSession([path.join(dir, 'save')]), true, 'a file written now, two levels down');
+});

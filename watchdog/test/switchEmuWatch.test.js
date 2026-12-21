@@ -68,13 +68,24 @@ const sharedList = {
   achievements: Array.from({ length: 12 }, (_, i) => ({ id: `star_${i}`, name: `Star ${i}`, points: 5, rule: { type: 'flag', path: `stars/s${i}`, target: 1 } })),
 };
 
+// Games whose lists reach the app after the Watchdog started: an old save then, a first play.
+const OLD_SAVE = '0100A0009ABC0000';
+const FIRST_PLAY = '0100A000DEF00000';
+const flagList = (titleId, name) => ({
+  title_id: titleId,
+  name,
+  reader: 'json',
+  save_files: ['save.json'],
+  achievements: ['a', 'b', 'c'].map((flag) => ({ id: `flag_${flag}`, name: `Flag ${flag}`, points: 5, rule: { type: 'flag', path: `flags/${flag}`, target: 1 } })),
+});
+
 const root = ryujinx(path.join(process.env.APPDATA, 'Ryujinx'), [{ titleId: HOLLOW, saveId: 1 }]);
 const saveFile = path.join(ryujinxSaveDir(root, 1), 'user1.dat');
 const config = path.join(temp, 'userdir.db');
 fs.writeFileSync(config, '[]');
 
 test.before(async () => {
-  await lists.refresh({ fetchImpl: fakeFetch(publish([hollowList(), manyFlags, lateList, sharedList])) });
+  await lists.refresh({ fetchImpl: fakeFetch(publish([hollowList(), manyFlags, lateList, sharedList, flagList(OLD_SAVE, 'Old Save'), flagList(FIRST_PLAY, 'First Play')])) });
 });
 
 const byId = (calls) => calls.map((c) => c.achievementName);
@@ -222,4 +233,33 @@ test("a second profile's old save with many unlocks is baselined, not announced"
   write(sharedSave(OTHER_USER), stars(12));
   await handleRecord(discover(config).find((r) => r.data.titleId === SHARED), ctx(calls));
   assert.deepEqual(calls, []);
+});
+
+const edenDeviceSave = (titleId) => path.join(process.env.APPDATA, 'eden', 'nand', 'user', 'save', 'device', titleId, '0', 'save.json');
+
+// Dates a save and its folders months back, as on a PC where nothing was played for a while.
+function age(file) {
+  const old = new Date(Date.now() - 90 * 24 * 3600 * 1000);
+  for (let at = file; at !== path.dirname(path.dirname(path.dirname(file))); at = path.dirname(at)) fs.utimesSync(at, old, old);
+}
+
+test('an old save first seen after the Watchdog started is baselined quietly, then its new unlocks are announced', async () => {
+  const file = edenDeviceSave(OLD_SAVE);
+  write(file, JSON.stringify({ flags: { a: 1, b: 1 } }));
+  age(file);
+  const calls = [];
+  await flush([path.dirname(file)], false, ctx(calls));
+  assert.deepEqual(calls, [], 'reading an old save is not play');
+
+  write(file, JSON.stringify({ flags: { a: 1, b: 1, c: 1 } }));
+  await flush([file], false, ctx(calls));
+  assert.deepEqual(byId(calls), ['flag_c']);
+});
+
+test('a game first played while the Watchdog runs, before it was ever seeded, is still announced', async () => {
+  const file = edenDeviceSave(FIRST_PLAY);
+  write(file, JSON.stringify({ flags: { a: 1, b: 1 } }));
+  const calls = [];
+  await flush([file], false, ctx(calls));
+  assert.deepEqual(byId(calls).sort(), ['flag_a', 'flag_b']);
 });

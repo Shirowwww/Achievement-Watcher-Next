@@ -84,7 +84,8 @@ async function handleChange(file, ctx) {
     const cache = baseline.load(TAG);
     const known = cache && Array.isArray(cache.unlocked);
     const previous = new Set(known ? cache.unlocked.map(String) : []);
-    const copiedIn = !known && unlocked.length > kit.COPIED_IN_UNLOCKS;
+    // A file never baselined and not written since the start is an old one, not new play.
+    const copiedIn = !known && (unlocked.length > kit.COPIED_IN_UNLOCKS || !kit.writtenThisSession([file]));
     const fresh = copiedIn ? [] : unlocked.filter((entry) => !previous.has(entry.id));
     if (fresh.length > 0 && !(await announce(fresh, unlocked, ctx))) return;
     baseline.save(

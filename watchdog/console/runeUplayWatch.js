@@ -90,8 +90,9 @@ async function handleChange(file, ctx) {
     const cache = baseline.load(key);
     const isNewSave = !cache || !Array.isArray(cache.unlocked);
 
-    // A save first seen mid-session with that many unlocks was copied in, not earned.
-    if (isNewSave && earned.length > kit.COPIED_IN_UNLOCKS) {
+    // A save first seen mid-session with that many unlocks was copied in, not earned, and one not
+    // written since the start is an old save first seen now.
+    if (isNewSave && (earned.length > kit.COPIED_IN_UNLOCKS || !kit.writtenThisSession([file]))) {
       baseline.save(key, earned);
       return;
     }

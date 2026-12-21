@@ -27,6 +27,12 @@ const COPIED_IN_UNLOCKS = 10;
 // How long a removed unlock file must stay gone to count as a reset, not a delete-then-create.
 const RESET_CONFIRM_MS = 1000;
 const DUPLICATE_UNLOCK_MS = 15000;
+// When this Watchdog began watching, less what a coarse file system may round a write time down by.
+const SESSION_SLACK_MS = 2000;
+const SESSION_START_MS = Date.now() - SESSION_SLACK_MS;
+// How deep and how wide a save folder is looked through for a file written this session.
+const SESSION_SCAN_DEPTH = 6;
+const SESSION_SCAN_ENTRIES = 2000;
 
 const userDirFile = () => userDirEntries.userDirFile(userDataDir());
 
@@ -215,6 +221,29 @@ function awaitSegment(watchers, target, onAppear) {
   return watcher;
 }
 
+/*
+  Whether a file or folder in `paths` was written since the Watchdog started, folders read a few
+  levels down. A save with no baseline that was not is an old one first seen now, not new play:
+  Windows reports a mere read of a file as a change, so the app scanning it is enough to get here.
+*/
+function writtenThisSession(paths, sinceMs = SESSION_START_MS) {
+  let budget = SESSION_SCAN_ENTRIES;
+  const newer = (target, depth) => {
+    if (budget-- <= 0) return false;
+    let stat;
+    try {
+      stat = fs.statSync(target);
+    } catch {
+      return false;
+    }
+    if (stat.mtimeMs >= sinceMs) return true;
+    if (!stat.isDirectory() || depth >= SESSION_SCAN_DEPTH) return false;
+    const entries = listing(target) || [];
+    return entries.some((entry) => newer(path.join(target, entry.name), depth + 1));
+  };
+  return paths.filter(Boolean).some((target) => newer(String(target), 0));
+}
+
 // True when none of `files` exists any more `ms` after a remove event: a reset, not a rewrite.
 async function stillGone(files, ms = RESET_CONFIRM_MS) {
   await new Promise((resolve) => setTimeout(resolve, ms));
@@ -263,5 +292,6 @@ module.exports = {
   nearestExistingParent,
   awaitSegment,
   stillGone,
+  writtenThisSession,
   createRetrier,
 };

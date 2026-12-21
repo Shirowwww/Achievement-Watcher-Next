@@ -129,12 +129,14 @@ async function announce(record, fresh, ctx) {
   Announces what store.json holds now and was not seen. An unlock the game had before the launcher
   connected ("earlier") joins the baseline silently, as the launcher shows no popup for it either.
 */
-async function handleRecord(record, ctx) {
+async function handleRecord(record, dataDir, ctx) {
   const unlocked = recomp.readUnlocks(record.data);
   const live = recomp.readUnlocks(record.data, { live: true });
   const previous = baselines.get(record.appid) || new Set();
   const fresh = [...live].filter(([id]) => !previous.has(id));
-  const copiedIn = previous.size === 0 && fresh.length > kit.COPIED_IN_UNLOCKS;
+  // A game discovered after the start whose store was not written since holds old unlocks only.
+  const unseededOld = !baselines.has(record.appid) && !kit.writtenThisSession([recomp.storeFile(dataDir)]);
+  const copiedIn = (previous.size === 0 && fresh.length > kit.COPIED_IN_UNLOCKS) || unseededOld;
   if (fresh.length > 0 && !copiedIn && !(await announce(record, fresh, ctx))) return;
   baselines.set(record.appid, new Set(unlocked.keys()));
 }
@@ -142,7 +144,7 @@ async function handleRecord(record, ctx) {
 async function handleChange(dataDir, ctx) {
   for (const record of discover(dataDir, ctx.options.achievement_source || {})) {
     try {
-      await handleRecord(record, ctx);
+      await handleRecord(record, dataDir, ctx);
     } catch (err) {
       debug.warn(`[recomplauncher] handleChange failed for ${record.appid}: ${err}`);
     }

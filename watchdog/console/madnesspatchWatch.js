@@ -83,7 +83,8 @@ async function handleChange(profile, file, ctx) {
     const isNewProfile = !cache || !Array.isArray(cache.unlocked);
     // Profiles already on disk were seeded by start(), so one first seen here was created during this
     // session and its first unlocks are live. Past a handful it is a copied-in profile: baseline only.
-    if (isNewProfile && unlocked.length > NEW_PROFILE_NOTIFY_MAX) {
+    // A profile not written since the start was there all along, unseeded: an old one, baselined too.
+    if (isNewProfile && (unlocked.length > NEW_PROFILE_NOTIFY_MAX || !kit.writtenThisSession([file]))) {
       cacheSave(profile, unlocked);
       return;
     }

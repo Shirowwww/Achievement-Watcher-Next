@@ -106,6 +106,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **No popups for old Switch saves.** The first time AW downloaded the Switch achievement lists, it
+  could announce achievements from saves months old as if just earned. Only real new play shows now.
 - **Xbox 360 recompiled games show each achievement's own picture.** Some showed the game's icon or
   a blank because AW guessed the picture from the achievement number; it now uses the game's own
   artwork, then the picture for the real image id.

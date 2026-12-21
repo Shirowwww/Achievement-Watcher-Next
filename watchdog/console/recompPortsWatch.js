@@ -100,8 +100,10 @@ async function handleChange(game, ctx, file, removed = false) {
     const unlocked = ports.earnedIdsFor(game.data);
     if (unlocked === null) return;
     const cache = baseline.load(game.appid);
-    const previous = new Set(cache && Array.isArray(cache.unlocked) ? cache.unlocked.map(String) : []);
-    const copiedIn = previous.size === 0 && unlocked.length > kit.COPIED_IN_UNLOCKS;
+    const hasBaseline = Boolean(cache) && Array.isArray(cache.unlocked);
+    const previous = new Set(hasBaseline ? cache.unlocked.map(String) : []);
+    // A file never baselined and not written since the start is an old one, not new play.
+    const copiedIn = (previous.size === 0 && unlocked.length > kit.COPIED_IN_UNLOCKS) || (!hasBaseline && !kit.writtenThisSession(filesOf(game)));
     const fresh = copiedIn ? [] : unlocked.filter((id) => !previous.has(id));
     if (fresh.length > 0 && !(await announce(game, fresh, ctx, unlocked))) return;
     baseline.save(game.appid, unlocked);

@@ -101,7 +101,8 @@ async function handleChange(game, file, ctx, removed = false) {
     const hasBaseline = !!(cache && Array.isArray(cache.unlocked));
     const previous = new Set(hasBaseline ? cache.unlocked.map(String) : []);
     // An empty baseline, the start or a reset, then a full file at once: a save copied back in.
-    const copiedIn = previous.size === 0 && unlocked.length > kit.COPIED_IN_UNLOCKS;
+    // A file never baselined and not written since the start is an old one: baselined quietly too.
+    const copiedIn = (previous.size === 0 && unlocked.length > kit.COPIED_IN_UNLOCKS) || (!hasBaseline && !kit.writtenThisSession([file]));
     const fresh = copiedIn ? [] : unlocked.filter((id) => !previous.has(id));
     if (fresh.length > 0 && !(await announce(game, fresh, ctx, unlocked))) return;
     cacheSave(unlocked);
