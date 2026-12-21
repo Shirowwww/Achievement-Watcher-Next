@@ -105,12 +105,12 @@ test('makeList admits the provisional entry and no longer silently skips a faile
   // The keep-filter used to require achievements or a verified install, which dropped fifteen owned
   // games (ULTRAKILL, Lethal Company, R.E.P.O., VRChat among others) purely for not having been
   // played yet - owning a game is reason enough to show it. What remains excluded is a watchdog
-  // cache import with no save file and no install folder: nothing on this PC backs the entry at all.
+  // cache import with no save file, no install folder and no unlock of a game AW showed itself.
   assert.match(source, /if \(game && !game\.evidenceless\)/, 'anything a real source found on this PC is kept');
   assert.match(
     source,
-    /game\.evidenceless =\s*\n?\s*dataType === 'cached' && !resolveAchievementDataPath\(appid\.data \|\| \{\}\) && !\(appid\.data && appid\.data\.gameDir\)/,
-    'and only an evidenceless cache import is dropped'
+    /game\.evidenceless =\s*\n?\s*dataType === 'cached' && !resolveAchievementDataPath\(appid\.data \|\| \{\}\) && !\(appid\.data && appid\.data\.gameDir\) && !isRememberedGame\(appid, game\)/,
+    'and only an evidenceless cache import is dropped: no save, no install folder, not a game AW showed with unlocks'
   );
 });
 

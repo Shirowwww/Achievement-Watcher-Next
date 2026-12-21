@@ -1,0 +1,198 @@
+'use strict';
+
+/*
+  "Remember seen unlocks": a game AW saw unlocks for stays in the library once its folder is deleted,
+  with those unlocks and its own list. The reported case is Astro Bot run through RecompLauncher
+  (AstroHybrid, a PS5 port), whose list and unlocks both lived in the deleted folder.
+*/
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const Module = require('node:module');
+const path = require('node:path');
+const { fileURLToPath } = require('node:url');
+const test = require('node:test');
+const { makeTempDir } = require('../helpers/tempDir');
+const ps5Fixture = require('../helpers/ps5Recomp.js');
+
+const temp = makeTempDir('aw-remember-seen-');
+const userData = path.join(temp, 'userData');
+const ENV_KEYS = ['AW_USER_DATA', 'APPDATA', 'LOCALAPPDATA', 'PUBLIC', 'PROGRAMDATA', 'USERPROFILE'];
+const savedEnv = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
+process.env.AW_USER_DATA = userData;
+process.env.APPDATA = path.join(temp, 'AppData');
+process.env.LOCALAPPDATA = path.join(temp, 'LocalAppData');
+process.env.PUBLIC = path.join(temp, 'Public');
+process.env.PROGRAMDATA = path.join(temp, 'ProgramData');
+process.env.USERPROFILE = temp;
+fs.mkdirSync(path.join(userData, 'cfg'), { recursive: true });
+
+const originalLoad = Module._load;
+Module._load = function patchedLoad(request, parent, isMain) {
+  if (request === 'electron') return { ipcRenderer: { sendSync: () => false, invoke: async () => null } };
+  if (request === '@electron/remote' || request.startsWith('@electron/remote/')) return {};
+  return originalLoad.call(this, request, parent, isMain);
+};
+const achievements = require('../../app/parser/achievements.js');
+const libraryDirs = require('../../app/parser/libraryDirs.js');
+const kyty = require('../../app/parser/kytyps5.js');
+const watchdog = require('../../app/parser/watchdog.js');
+const rememberedGames = require('../../app/parser/rememberedGames.js');
+
+achievements.initDebug({ isDev: false, userDataPath: userData });
+kyty.setIconRoot(path.join(userData, 'icon_cache', 'kytyps5'));
+test.after(() => {
+  Module._load = originalLoad;
+  for (const [key, value] of Object.entries(savedEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+});
+
+// Every source off but the PS5 ports and, when asked, the Watchdog cache.
+function optionWith(importCache) {
+  const sources = {};
+  for (const key of ['legitSteam', 'steamEmu', 'greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'xlln', 'socialClub', 'markerpatch', 'pcports', 'ubisoftOfficial', 'gogOfficial', 'epicOfficial', 'rockstarOfficial', 'psnLibrary', 'rpcs3', 'shadps4', 'kytyps5', 'ps4recomp', 'ps3recomp', 'x360recomp', 'xenia', 'retroAchievements', 'xboxPc', 'ea', 'recomplauncher']) {
+    sources[key] = false;
+  }
+  return {
+    achievement: { lang: 'english', showHidden: true, timeMergeRecentFirst: false, mergeDuplicate: true },
+    achievement_source: { ...sources, ps5recomp: true, importCache },
+    steam: { main: null },
+    fastStart: true,
+  };
+}
+
+async function scanLibrary(option) {
+  achievements.forgetInstallScanCache();
+  achievements.forgetDiscoveryCache();
+  const games = await achievements.makeList(option, () => {});
+  return Array.isArray(games) ? games : [];
+}
+
+const unlockedNames = (game) => game.achievement.list.filter((a) => a.Achieved == 1).map((a) => a.name).sort();
+
+async function installAstroBot(name) {
+  const library = makeTempDir(`aw-remember-${name}-library-`);
+  const install = path.join(library, 'Astro Bot');
+  const dumps = makeTempDir(`aw-remember-${name}-dumps-`);
+  ps5Fixture.makeLauncherInstall(install, dumps, { unlocks: { 1: 1793000000, 2: 1793000500 } });
+  await libraryDirs.save([{ path: library, origin: 'manual', enabled: true }]);
+  return { install, dumps };
+}
+
+function removeRemembered() {
+  fs.rmSync(path.join(userData, 'steam_cache'), { recursive: true, force: true });
+}
+
+test('an Astro Bot port whose folder is deleted stays with its unlocks and its own list', async () => {
+  removeRemembered();
+  const option = optionWith(true);
+  const { install, dumps } = await installAstroBot('on');
+
+  const before = (await scanLibrary(option)).find((game) => game.appid === ps5Fixture.APPID);
+  assert.ok(before, 'the installed port is listed');
+  assert.deepEqual(unlockedNames(before), ['1', '2']);
+  assert.equal(rememberedGames.isRecorded(userData, ps5Fixture.APPID), true, 'shown with unlocks, so noted');
+
+  fs.rmSync(install, { recursive: true, force: true });
+  fs.rmSync(dumps, { recursive: true, force: true });
+
+  const after = (await scanLibrary(option)).find((game) => game.appid === ps5Fixture.APPID);
+  assert.ok(after, "the deleted port is still in the library");
+  assert.equal(after.name, before.name);
+  assert.equal(after.achievement.total, before.achievement.total);
+  assert.deepEqual(unlockedNames(after), ['1', '2']);
+  const firstSteps = after.achievement.list.find((a) => a.name === '1');
+  assert.equal(firstSteps.displayName, 'First Steps');
+  assert.equal(firstSteps.description, 'Finish the tutorial');
+  assert.equal(firstSteps.UnlockTime, 1793000000, 'the unlock date is remembered too');
+  assert.equal(firstSteps.icon, before.achievement.list.find((a) => a.name === '1').icon);
+  assert.ok(fs.existsSync(fileURLToPath(firstSteps.icon)), 'the cached trophy picture is kept');
+  assert.equal(after.installed, false);
+});
+
+test('with "Remember seen unlocks" off, a deleted port leaves the library and nothing is kept', async () => {
+  removeRemembered();
+  const option = optionWith(false);
+  const { install, dumps } = await installAstroBot('off');
+
+  assert.ok((await scanLibrary(option)).some((game) => game.appid === ps5Fixture.APPID), 'the installed port is listed');
+  assert.equal(fs.existsSync(watchdog.baselineFile(userData, ps5Fixture.APPID)), false, 'nothing remembered while the setting is off');
+
+  fs.rmSync(install, { recursive: true, force: true });
+  fs.rmSync(dumps, { recursive: true, force: true });
+
+  assert.equal((await scanLibrary(option)).some((game) => game.appid === ps5Fixture.APPID), false);
+});
+
+test('after the update, old cache entries with unlocks do not come back, only games AW shows from now on', async () => {
+  removeRemembered();
+  const appid = 'recomplauncher-old-game';
+  const game = { name: 'Old Game', appid, img: {}, achievement: { list: [{ name: '1', displayName: 'One', Achieved: true, UnlockTime: 5 }] } };
+  // Kept files from before the index existed: a list and unlocks, no index entry.
+  assert.equal(rememberedGames.remember({ userDataPath: userData, lang: 'english', appid, game }), true);
+  fs.writeFileSync(watchdog.baselineFile(userData, '1245620'), JSON.stringify([{ name: 'ACH_ONE', Achieved: true, UnlockTime: 1 }]));
+
+  const games = await scanLibrary(optionWith(true));
+  assert.equal(games.some((g) => g.appid === appid || g.appid === '1245620'), false);
+  assert.equal(rememberedGames.isRecorded(userData, appid), false);
+});
+
+test('a remembered game with no unlock left is a ghost and goes away', async () => {
+  removeRemembered();
+  const appid = 'ps5recomp-PPSA99999';
+  const game = { name: 'Ghost', appid, img: {}, achievement: { list: [{ name: '1', displayName: 'One', Achieved: true, UnlockTime: 5 }] } };
+  assert.equal(rememberedGames.remember({ userDataPath: userData, lang: 'english', appid, game }), true);
+  fs.writeFileSync(watchdog.baselineFile(userData, appid), JSON.stringify([{ name: '1', Achieved: false, UnlockTime: 0 }]));
+  // A Steam game's baseline with nothing unlocked, the uninstalled kind.
+  fs.writeFileSync(watchdog.baselineFile(userData, '480'), JSON.stringify([{ name: 'ACH_WIN', Achieved: false }]));
+
+  const games = await scanLibrary(optionWith(true));
+  assert.equal(games.some((g) => g.appid === appid || g.appid === '480'), false);
+});
+
+test('a Steam emulator game whose save is gone stays with the unlocks the Watchdog saw', async () => {
+  removeRemembered();
+  const schemaDir = path.join(userData, 'steam_cache', 'schema', 'english');
+  fs.mkdirSync(schemaDir, { recursive: true });
+  const list = [
+    { name: 'ACH_ONE', displayName: 'One', description: 'First', hidden: 0, icon: '', icongray: '' },
+    { name: 'ACH_TWO', displayName: 'Two', description: 'Second', hidden: 0, icon: '', icongray: '' },
+  ];
+  fs.writeFileSync(path.join(schemaDir, '1245620.db'), JSON.stringify({ name: 'ELDEN RING', appid: '1245620', img: {}, achievement: { total: 2, list } }));
+  fs.mkdirSync(watchdog.baselineDir(userData), { recursive: true });
+  fs.writeFileSync(watchdog.baselineFile(userData, '1245620'), JSON.stringify([{ name: 'ACH_TWO', Achieved: true, UnlockTime: 1700000000 }]));
+  assert.equal((await scanLibrary(optionWith(true))).some((g) => g.appid === '1245620'), false, 'an old cache entry AW never showed stays out');
+
+  // What a scan that showed the game with its save notes.
+  assert.equal(rememberedGames.record(userData, '1245620'), true);
+  const game = (await scanLibrary(optionWith(true))).find((g) => g.appid === '1245620');
+  assert.ok(game, 'the game is still listed');
+  assert.equal(game.name, 'ELDEN RING');
+  assert.deepEqual(unlockedNames(game), ['ACH_TWO']);
+  assert.equal((await scanLibrary(optionWith(false))).some((g) => g.appid === '1245620'), false, 'and only while the setting is on');
+});
+
+test('the Watchdog cache lists namespaced ids holding an unlock, never an unsafe or empty one', async () => {
+  removeRemembered();
+  const dir = watchdog.baselineDir(userData);
+  fs.mkdirSync(dir, { recursive: true });
+  const unlocked = JSON.stringify([{ name: 'A', Achieved: true, UnlockTime: 1 }]);
+  fs.writeFileSync(path.join(dir, '1245620.db'), unlocked);
+  fs.writeFileSync(path.join(dir, 'recomplauncher-astro-hybrid.db'), unlocked);
+  fs.writeFileSync(path.join(dir, 'nothing-yet.db'), JSON.stringify([{ name: 'A', Achieved: false }]));
+  fs.writeFileSync(path.join(dir, 'broken.db'), '{');
+  fs.writeFileSync(path.join(dir, '1245620.db.123-abcd.tmp'), unlocked);
+  watchdog.setUserDataPath(userData);
+
+  const ids = (await watchdog.scan()).map((record) => record.appid).sort();
+  assert.deepEqual(ids, ['1245620', 'recomplauncher-astro-hybrid']);
+});
+
+test('a Steam id is never written to the schema cache as a remembered game', () => {
+  removeRemembered();
+  const game = { name: 'Steam Game', appid: '1245620', img: {}, achievement: { list: [{ name: 'A', Achieved: true }] } };
+  assert.equal(rememberedGames.remember({ userDataPath: userData, lang: 'english', appid: '1245620', game }), false);
+  assert.equal(rememberedGames.remember({ userDataPath: userData, lang: 'english', appid: '../../cfg/options', game }), false);
+  assert.equal(fs.existsSync(path.join(userData, 'steam_cache')), false);
+});

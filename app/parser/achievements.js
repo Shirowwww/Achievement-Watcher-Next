@@ -53,6 +53,12 @@ const downloadsGames = require(path.join(appPath, 'downloadsGames.js'));
 const launcherDetect = require(path.join(appPath, 'launcherDetect.js'));
 const blacklist = require(path.join(appPath, 'blacklist.js'));
 const watchdog = require(path.join(appPath, 'watchdog.js'));
+const rememberedGames = require(path.join(appPath, 'rememberedGames.js'));
+// The Watchdog cache of this app's data folder: nothing ever pointed it there, so it read nothing.
+const watchdogCache = () => {
+  watchdog.setUserDataPath(_userDataPath || userDataDir());
+  return watchdog;
+};
 const goldberg = require(path.join(appPath, 'goldberg.js'));
 const appidOverride = require(path.join(appPath, 'appidOverride.js'));
 const schemaLanguage = require(path.join(appPath, 'schemaLanguage.js'));
@@ -578,8 +584,8 @@ function describeRecord(record) {
 */
 function recordPrecedence(record) {
   const data = (record && record.data) || {};
-  // A Watchdog cache import with nothing on disk behind it is never rendered (evidenceless), so a
-  // store listing folded into it would vanish with it (#111). It yields to anything.
+  // A Watchdog cache import with nothing on disk behind it is dropped, or kept for its remembered
+  // unlocks only, so a store listing folded into it could vanish with it (#111). It yields to anything.
   if (data.type === 'cached' && !data.gameDir && !data.path && !data.root) return -1;
   if (!OFFICIAL_RECORD_TYPES.has(data.type)) return 3;
   if (data.gameDir || data.exe) return 4;
@@ -3604,7 +3610,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   if (!scope && source.importCache) {
     try {
-      data = data.concat(await watchdog.scan());
+      data = data.concat(await watchdogCache().scan());
     } catch (err) {
       debug.error(err);
     }
@@ -3900,6 +3906,25 @@ module.exports.saveGameToCache = async (info, lang) => {
       steam.saveGameToCache(cfg);
   }
 };
+
+// Sources whose list a later scan gets back from an account or a store, never from a folder that can go.
+const NOT_REMEMBERED_TYPES = new Set([...OFFICIAL_RECORD_TYPES, ...ACCOUNT_LIBRARY_TYPES, 'retroAchievements', 'psnLibrary', 'ea', 'manual', 'cached']);
+
+const isRememberedGame = (appid, game) => game.achievement.unlocked > 0 && rememberedGames.isRecorded(_userDataPath || userDataDir(), appid.appid);
+
+// "Remember seen unlocks": a game shown with unlocks is noted, and one read from its own files keeps its list and unlocks.
+function rememberSeenGame(option, appid, dataType, game) {
+  if (!(option.achievement_source && option.achievement_source.importCache === true)) return;
+  if (!dataType || NOT_REMEMBERED_TYPES.has(dataType) || !(game.achievement.unlocked > 0)) return;
+  const userDataPath = _userDataPath || userDataDir();
+  try {
+    rememberedGames.record(userDataPath, appid.appid);
+    if (!(Object.hasOwn(SOURCE_READERS, dataType) && SOURCE_READERS[dataType].schema)) return;
+    if (rememberedGames.remember({ userDataPath, lang: option.achievement.lang, appid: appid.appid, game })) debug.log(`[${appid.appid}] remembered for when its files are gone`);
+  } catch (err) {
+    debug.log(`[${appid.appid}] could not remember its list and unlocks => ${err}`);
+  }
+}
 
 /*
   Reading one discovery record's unlock state through its SOURCE_READERS entry. `dataType` is the
@@ -4357,7 +4382,7 @@ const SOURCE_READERS = {
           lang: option.achievement.lang,
         }),
   },
-  cached: { unlocks: (appid) => watchdog.getAchievements(appid.appid) },
+  cached: { unlocks: (appid) => watchdogCache().getAchievements(appid.appid) },
   // Xbox Network unlock state comes with the imported schema: asked against the schema being built,
   // it lands on the right achievements even when that schema is a merged Steam game's.
   xboxPc: { schema: readXboxPcSchema, unlocks: (appid, { game }) => accountLibrary('xboxPc.js').unlocksForSchema(appid.appid, game.achievement.list) },
@@ -4365,8 +4390,12 @@ const SOURCE_READERS = {
   psnLibrary: { schema: readPsnSchema, unlocks: readPsnUnlocks, fullArtFallback: true },
 };
 
+// A remembered game's own list, kept under its namespaced id while its files were there.
+const readRememberedSchema = (appid, { lang }) => rememberedGames.readSchema({ userDataPath: _userDataPath || userDataDir(), lang, appid: appid.appid });
+
 function schemaReaderFor(appid) {
   const type = appid.data.type;
+  if (type === 'cached' && rememberedGames.isRememberable(appid.appid)) return readRememberedSchema;
   const own = Object.hasOwn(SOURCE_READERS, type) ? SOURCE_READERS[type].schema : null;
   if (own) return own;
   // A Nemirtingas Epic save is a save-folder record told apart by its label alone.
@@ -5570,11 +5599,11 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     */
     game.achievement.none = game.achievement.list.length === 0 && Number(game.emptyCheckedAt) > 0;
 
-    // Does anything other than a cache entry say this game exists? The filter must not require
-    // achievements or a verified install; only a watchdog cache import with no save and no install
-    // folder (a game seen once on some other machine) has genuinely nothing behind it.
+    // Does anything other than a cache entry say this game exists? A watchdog cache import with no
+    // save and no install folder is kept only for unlocks of a game AW itself showed (rememberedGames).
     game.evidenceless =
-      dataType === 'cached' && !resolveAchievementDataPath(appid.data || {}) && !(appid.data && appid.data.gameDir);
+      dataType === 'cached' && !resolveAchievementDataPath(appid.data || {}) && !(appid.data && appid.data.gameDir) && !isRememberedGame(appid, game);
+    rememberSeenGame(option, appid, dataType, game);
 
     // Mark whether the game has a verified installation for the filter.
     game.installed = installState.isInstalled({
