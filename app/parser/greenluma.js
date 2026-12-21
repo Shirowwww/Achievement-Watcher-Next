@@ -16,14 +16,16 @@ module.exports.scan = async () => {
     for (const k of KEY_LIST) {
       for (const key of host.regSubkeys('HKCU', `SOFTWARE/${k.keyName}/AppID`)) {
         const glAchEnable = parseInt(host.regValue('HKCU', `SOFTWARE/${k.keyName}/AppID/${key}`, 'SkipStatsAndAchievements'));
-        if (glAchEnable !== 0) continue;
+        const achPath = `SOFTWARE/${k.keyName}/AppID/${key}/Achievements`;
+        // A game played before its skip flag was set still holds its unlocks: keep it.
+        if (glAchEnable !== 0 && host.regValueNames('HKCU', achPath).length === 0) continue;
         data.push({
           appid: key,
           source: k.name,
           data: {
             type: 'reg',
             root: 'HKCU',
-            path: `SOFTWARE/${k.keyName}/AppID/${key}/Achievements`,
+            path: achPath,
             host: host.id,
           },
         });
