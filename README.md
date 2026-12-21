@@ -136,15 +136,15 @@ Rockstar Games, console emulators, PC ports of console games and RetroAchievemen
 | Source | What is read |
 |---|---|
 | **Steam** | Local state (private profiles too), achievement sets and DLC tags; optionally your other PCs and Steam Family games |
-| **Steam-compatible saves** | Goldberg, GBE Fork, GreenLuma, LumaPlay, SmartSteamEmu, CreamAPI, Nemirtingas and similar |
-| **GOG Galaxy** | Galaxy databases, legacy saves and UniverseLAN |
+| **Steam-compatible saves** | Goldberg, GBE Fork, GreenLuma, LumaPlay, SmartSteamEmu, CreamAPI, Nemirtingas, SteamFix and similar |
+| **GOG Galaxy** | Galaxy databases, legacy saves and UniverseLAN, and owned games with their unlock dates after an optional sign-in |
 | **Epic Games** | Local installs, and owned games with their official state after an optional sign-in |
 | **Ubisoft Connect** | Native data, legacy Uplay formats, Uplay R1 and R2, and owned games with their unlock dates after an optional sign-in |
 | **EA Desktop** | Achievement events from the local EA Desktop log, and owned games with their unlock dates after an optional sign-in |
 | **Xbox PC** | Game Pass and Store installs, plus owned games and their Xbox Network state |
 | **PlayStation** | Your games and trophies after an optional sign-in, with Sony's own rate on each trophy, or a jailbroken PS3 or PS4 over FTP |
 | **Rockstar Games** | Games from the Rockstar Games Launcher, with their unlocks after an optional sign-in |
-| **Console emulators** | RPCS3, ShadPS4, KytyPS5, Xenia, Xbox 360 profiles copied off a console, plus PS3, PS4, PS5 and Xbox 360 games ported to PC (RecompLauncher, AnyPS5, ReXGlue and similar) |
+| **Console emulators** | RPCS3, ShadPS4, KytyPS5, Xenia, Switch emulators (Ryujinx, Eden, Citron, yuzu and their forks), TrophyNX on a modded Switch, Xbox 360 profiles copied off a console, plus PS3, PS4, PS5 and Xbox 360 games ported to PC (RecompLauncher, AnyPS5, ReXGlue and similar) |
 | **RetroAchievements** | Your emulator games, unlocks (hardcore too), points and rarity, announced live whatever the emulator |
 | **More** | Games for Windows LIVE (XLiveLessNess), Dead Space 2 MarkerPatch, Alice: Madness Returns MadnessPatch and recompiled PC ports |
 

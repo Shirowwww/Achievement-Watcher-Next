@@ -18,268 +18,174 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
-- **A tighter compact profile.** With the profile folded, the name, the three counts and the library
-  toolbar share one row, and the Watchdog status in the title bar becomes a coloured dot with its
-  details on hover. The full profile looks as before.
-- **Sort menu.** The four sort buttons are now one button that opens a menu: pick a criterion, flip
-  its direction, or choose "No sort".
-- **Reorder collections.** Drag a collection by its handle in the collections menu, or use Alt+Up and
-  Alt+Down. Every list of collections follows the new order.
-- **Needs attention view.** When some games have an orange or red health dot, the collections menu
-  offers "Needs attention", which lists only those games so a big library can be checked and
-  repaired one game at a time. A repaired game leaves the list, and the entry goes away once nothing
-  is left to fix.
-- **Hide the collection path.** A new setting next to the compact profile one hides the "All games >
-  collection" line above the library.
-- **Playtime per game in Library stats.** Clicking "Tracked playtime" in the Library stats panel now
-  lists every game with its tracked time and last session. Sort by name, playtime or last played,
-  search by name, and click a game to open it. The list follows the panel's platform and
-  installed-only filters and always adds up to the total.
+- **Steps gallery.** Share the steps you wrote under a game's achievements and import other players'
+  in two clicks: **Steps > Browse shared steps** and **Steps > Share these steps**. A maintainer
+  reads each set before it is listed on the new [steps
+  gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/) page, where **Import
+  in AW Next** adds one achievement's steps. The app only contacts the gallery when you browse or
+  publish.
+- **Publish presets and themes from the app.** **Publish to the gallery…** sits next to Export in
+  Settings > Notification presets and in Settings > Appearance > Theme files, and a maintainer looks
+  at it before it is listed. **Preset gallery** and **Theme gallery** open the community galleries.
+  The app only contacts the gallery when you press Publish.
+- **Nintendo Switch emulators.** Games played on Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu or
+  yuzu now show achievements scored from their saves with TrophyNX's community lists, on Windows and
+  Linux. AW finds the emulators and saves on its own, keeps an unlock even if the save is deleted,
+  and announces it a few seconds after the game saves. Turn it off in Settings > Sources > Switch
+  emulators.
+- **TrophyNX on a modded Switch.** Add the SD card, or a copy of its switch/TrophyNX folder, in
+  Settings > Folders to list every game it tracks with its icon, progress and unlock popups.
+  Settings > Consoles & ports > Import from a Nintendo Switch copies that folder over FTP (sys-ftpd
+  or ftpd) from a Switch on your home network, read only.
+- **Pause and enlarge a popup.** Settings > Notification: a key (Shift+Tab by default) or a
+  controller combo (Guide+B) freezes the popup and shows it as a full card with icon, tier,
+  description, rarity and the game's progress bar; press again to resume. PS5, Xbox, Compact or the
+  popup's own look. Off by default.
+- **GOG account (#299).** Settings > Accounts > GOG account opens GOG's sign-in page, or reuses
+  Heroic's GOG sign-in (read only). With GOG Galaxy set to Owned in Settings > Sources, every game
+  on the account shows with its achievements, unlock dates and rarity, even without GOG Galaxy
+  installed.
 - **Steam Achievement Notifier theme packs.** Packs that bring their own notification cards, such as
   AETHER (TBHB Patcher), now import with their own look: Preset designer > Import > Steam
-  Achievement Notifier theme..., then pick the themes to keep. Each becomes a preset with its card,
-  pictures, sounds and fonts. Nothing in the pack is run: its scripts are skipped, its markup and
-  styles are cleaned, and it cannot load anything from outside.
-- **Count every game in the profile header.** A new setting in Settings > Appearance > Profile makes
-  the game count under your name include games without achievements, such as older Steam games.
-  Completed games and the average still count only games with achievements. Off by default.
+  Achievement Notifier theme..., then pick the themes to keep. Pack scripts are never run, and
+  inline SVG pictures are kept. The platinum shows its real name and a plain 100% popup names the
+  game.
+- **Playtime per game in Library stats.** Clicking "Tracked playtime" in the Library stats panel
+  lists every game with its tracked time and last session. Sort by name, playtime or last played,
+  search by name, and click a game to open it.
+- **Sort menu.** The four sort buttons are now one button that opens a menu: pick a criterion, flip
+  its direction, or choose "No sort".
+- **Reorder collections.** Drag a collection by its handle in the collections menu, or use Alt+Up
+  and Alt+Down. Every list of collections follows the new order.
+- **Needs attention view.** When some games have an orange or red health dot, the collections menu
+  offers "Needs attention", which lists only those games so a big library can be repaired one game
+  at a time.
+- **A tighter compact profile.** With the profile folded, the name, the three counts and the library
+  toolbar share one row, and the Watchdog status becomes a coloured dot. A new setting next to it
+  hides the "All games > collection" line above the library.
+- **Count every game in the profile header.** Settings > Appearance > Profile makes the game count
+  under your name include games without achievements, such as older Steam games. Off by default.
+- **A position for each preset.** Settings > Notification presets > Position per preset gives one
+  preset its own position, Custom spot included, and its own distance from the edge. Presets left on
+  "Same as main" keep the Notification tab's position.
+- **Your own playtime popups.** Settings > Notification > Playtime picks a preset for the game
+  launch popup and another for the end of session one, and lets you write their title and text with
+  `{game}` and `{duration}`. Left on "Same as unlocks" with empty boxes, nothing changes.
+- **SteamFix (FreeTP.Org) games.** Games running SteamFix64.dll show the achievements it records in
+  `FreeTP\UserData\Achievements.ini`, with unlock times and live popups, including games the
+  playtime list already knew by Steam id. AW Next leaves SteamFix in place instead of offering the
+  emulator fix over it.
+- **God of War Collection PC (#297).** God of War and God of War II from this PS3 port each get
+  their own card, with their trophies, unlock dates and new-trophy popups, read from
+  `userdata/trophies`. Relock and reset touch only the game you picked.
+- **Killzone 2 PC (K2XPC) (#307).** PS3 ports that save trophies as text in
+  `userdata/dev_hdd0/home/<user>/trophy` show up with their trophies, unlock dates and
+  notifications.
+- **Steam toast look on Linux (#298).** Settings > Notification has a Steam toast (Decky) card for
+  the toasts the Decky plugin shows in Game Mode: accent colour, rarity and progress bar shown or
+  hidden, and how long the toast stays (2 to 30 seconds). Needs Decky plugin 0.3.0.
 - **Hide the rate at unlock.** Settings > General > Trophies and rarity > Rate when you unlocked it
   turns off the "when you unlocked it" line under an unlocked achievement's rate. On by default.
-- **SteamFix (FreeTP.Org) games.** Games running SteamFix64.dll now show the achievements it
-  records in `FreeTP\UserData\Achievements.ini` inside the game folder, with their unlock times, and
-  new unlocks pop up as they happen. AW Next also leaves SteamFix in place instead of offering the
-  emulator fix over it.
-- **A position for each preset.** Settings > Notification presets > Position per preset gives one
-  preset its own position, Custom spot included, and its own distance from the edge, so your
-  emulator presets no longer have to share the main one's corner. Presets you leave on "Same as
-  main" keep the Notification tab's position, and a position set for one game still wins.
-- **Your own playtime popups.** Settings > Notification > Playtime picks a preset for the game launch
-  popup and another for the end of session one, each shown at that preset's own position, and lets
-  you write their title and text with `{game}` and `{duration}`. The same words show in the popup
-  and in system notifications, and the preset designer previews both popups. Left on "Same as
-  unlocks" with empty boxes, nothing changes.
-- **God of War Collection PC (#297).** God of War and God of War II from this PS3 port each get
-  their own card, with the trophies they saved in `userdata/trophies`, unlock dates and new-trophy
-  popups. The trophy names and icons come from the game copy the port was set up with, folder or
-  `.iso`. Relock and reset touch only the game you picked, and the port's `gow2.exe` is no longer
-  taken for Gears of War 2.
-- **Steam toast look on Linux (#298).** Settings > Notification has a Steam toast (Decky) card for
-  the toasts the Decky plugin shows in Game Mode: an accent colour for the left border and the
-  progress bar, the rarity and the progress bar shown or hidden, and how long the toast stays (2 to
-  30 seconds). Steam keeps the toast's size, place and animation; the defaults look as before.
-  Needs Decky plugin 0.3.0.
-- **Steps gallery.** Steps you wrote under a game's achievements can now be shared with everyone,
-  and other players' steps imported in two clicks. In a game, **Steps > Browse shared steps** lists
-  the sets sent for that game (the same game under another source is found by its name) and imports
-  the one you pick; your own steps and ticks stay. **Steps > Share these steps** sends yours from the
-  app: give it a name, a line of description and a credit if you like, then Publish. Each set is
-  read by a maintainer before it is listed on the new
-  [steps gallery](https://shirowwww.github.io/Achievement-Watcher-Next/gallery/steps/) page, and the
-  app only contacts the gallery when you browse or publish. The page lists games by their cover;
-  open one to see every achievement with its icon, rarity and each author's steps, then **Import in
-  AW Next** to add one achievement's steps: the app fetches them itself and asks before importing.
-  Steps files saved by the app now also carry the game's cover and each achievement's description,
-  icon and rarity.
-- **Publish presets and themes from the app.** **Publish to the gallery…** sits next to Export in
-  Settings > Notification presets and in Settings > Appearance > Theme files. It sends the file
-  Export would save, checked first by the app's own reader, with a name, a line of description and a
-  credit. A maintainer looks at it before it is listed, and when the gallery cannot be reached the
-  dialog offers to save the file instead. Built-in themes still need a name of your own first.
-  **Preset gallery** and **Theme gallery** open the community galleries, and the preset picker has a
-  button for it too. The app only contacts the gallery when you press Publish.
-
-- **GOG account (#299).** Settings > Accounts > GOG account opens GOG's own sign-in page, or reuses
-  Heroic's GOG sign-in (read only), and a browser sign-in is there if the window is blocked. With GOG
-  Galaxy set to Owned in Settings > Sources, every game on the account shows with its achievements,
-  unlock dates and rarity, even without GOG Galaxy installed.
-- **TrophyNX.** Achievements from TrophyNX on a modded Nintendo Switch: add the SD card, or a copy of
-  its switch/TrophyNX folder, in Settings > Folders. The library lists every game it tracks with its
-  icon and progress, and the Watchdog announces unlocks when the card's unlock file changes.
-- **TrophyNX over FTP.** Settings > Consoles & ports > Import from a Nintendo Switch copies the
-  TrophyNX folder from a Switch running an FTP server (sys-ftpd or ftpd) on your home network,
-  without taking the SD card out. It only reads from the console.
-- **Switch emulators.** Switch games played on Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu or yuzu
-  now show up with achievements, scored from their saves with TrophyNX's community lists (downloaded
-  at most once a day and kept for offline use). AW finds the emulators and saves on its own, on
-  Windows and Linux, keeps an unlock even if the save is later deleted, and the Watchdog announces it
-  a few seconds after the game saves. Launch and play-day achievements count each start and session
-  from the first time AW reads the emulator, two people on one PC keep their own unlocks, an
-  emulator installed while AW runs is picked up without a restart, and the library badge names the
-  emulator. Turn it off in Settings > Sources > Switch emulators.
-- **Pause and enlarge a popup.** Settings > Notification: a key (Shift+Tab by default) or a controller
-  combo (Guide+B) freezes the popup on screen and shows it as a full card: icon, trophy tier,
-  description, rarity, the game's progress bar and the keys that resume it. PS5, Xbox, Compact or
-  the popup's own colour, with its size, tint, background and blocks set from Settings, a preview
-  behind the eye button, and a short animation (off with reduced motion). Press again to resume.
-  The PS5 card follows the console's layout, with the game's progress as its icon and share and the
-  popup preset's own logo (such as a SAN theme's PS badge); test popups show a sample progress.
-  Every source the Watchdog follows live fills the progress bar. Off by default.
-- **Ownership mark setting (#300).** Settings > Appearance > Library tiles > Ownership mark hides the
-  small "i" on tiles. With the platform icon, the health dot and the mark all hidden, long game names
-  wrap onto two lines instead of being cut.
+- **Ownership mark setting (#300).** Settings > Appearance > Library tiles > Ownership mark hides
+  the small "i" on tiles. With the platform icon, the health dot and the mark all hidden, long game
+  names wrap onto two lines.
 - **Game name switches in the theme designer**, one per line, as in Steam Achievement Notifier.
-
-- **Killzone 2 PC (K2XPC) (#307).** PS3 ports that save trophies as text in
-  `userdata/dev_hdd0/home/<user>/trophy` now show up with their trophies, unlock dates and
-  notifications, the trophy list read from your own disc copy under "UPDATE AND GAME DATA HERE" or
-  the folder `k2xpc.cfg` names.
 
 ### Improved
 
-- **Pictures for RecompLauncher achievements.** Achievements from RecompLauncher's own lists used to
-  all show the same blank picture. Each now shows the picture its list's maker uploaded, else the
-  original console trophy matched by name (PlayStation and Xbox 360 games, each game of a
-  collection such as Uncharted's U1, U2 and U3 on its own), else the game's icon. It shows in the
-  library, notifications, the overlay, the Steam plugin and the Decky panel. Pictures are fetched
-  once in the background and kept, so offline play works as before.
-- **Xbox account on Linux (#296).** Settings > Accounts now offers the Xbox account on Linux too, and
-  Settings > Sources the Xbox PC source, so your Xbox PC library imports with its unlocks and rarity
-  from Xbox Network and refreshes on its own like on Windows. Linux offers Owned and Owned + consoles;
-  Installed lists what the Xbox app installed, so it stays on Windows. First-run setup offers Xbox on
-  Linux again.
-
+- **Pictures for RecompLauncher achievements.** They used to all show the same blank picture. Each
+  now shows the picture its list's maker uploaded, else the original console trophy matched by name,
+  else the game's icon, in the library, notifications, the overlay, the Steam plugin and the Decky
+  panel.
+- **Xbox account on Linux (#296).** Settings > Accounts offers the Xbox account on Linux, and
+  Settings > Sources the Xbox PC source (Owned and Owned + consoles), so your Xbox PC library
+  imports with its unlocks and rarity and refreshes on its own. First-run setup offers Xbox on Linux
+  again.
 - **One scale for every store.** Settings > Sources lists each store on the same None / Installed /
   Played / Owned scale, as far as it can tell the levels apart, in Settings and in the first-run
   guide. Ubisoft gets GOG's levels, Owned adding the games of the connected Ubisoft account.
-- **Remember seen unlocks** now keeps a game AW showed with unlocks in the library after its folder or
-  save is deleted (recomps such as Astro Bot through RecompLauncher, console emulators, Steam
-  emulator games), with its achievement list. It applies to games shown from this version on.
+- **Remember seen unlocks** now keeps a game AW showed with unlocks in the library after its folder
+  or save is deleted (recomps, console emulators, Steam emulator games), with its achievement list.
+  It applies to games shown from this version on.
 - **Popups use the cover you picked** in the library.
 - **Updates that leave AW closed (#301).** Each step is written to update-guard.log in the logs
   folder, and when AW cannot be started again a message says so and opens the download page.
 
 ### Fixed
 
-- **Steam Libraries list.** Settings > Accounts > Steam Libraries now lists exactly the libraries
-  Steam has; one you switched off no longer stays there after Steam drops it, and a library you
-  moved shows once instead of under each of its old paths.
-- **GreenLuma games with saved unlocks.** A game whose "skip stats and achievements" flag was set
-  after it was played still shows its unlocks instead of vanishing from the library.
-- **Steam Achievement Notifier packs with inline SVG pictures.** A pack's own card, such as AETHER in
-  TBHB Patcher 1.3, was refused on import when its stylesheet drew pictures inline. They are now
-  re-encoded and kept; only a picture holding a script or an outside link is dropped.
-- **Six more Uplay functions in the Uplay R1 emulator.** Far Cry 4 closed within seconds after the
-  Ubisoft fix, and the emulator AW Next installs lacked six functions that the crack's own loader
-  provides (platform start, locale, installation error, rich presence). The emulator now has them,
-  on top of demde's newer 10-10-2026 build, which adds a `FriendsPartyInit` setting for Splinter Cell
-  Blacklist saves and reads environment variables in save paths. Apply the Ubisoft achievement fix
-  again to get the new files.
-- **No Steam emulator switch for a Ubisoft game.** When a Ubisoft game sold on Steam, like Far Cry 4
-  by RELOADED, had run an hour with its Steam crack and recorded nothing, Game Health offered "Switch
-  to the supported emulator". That puts the Steam emulator in the crack's place, and it records
-  nothing either, since the game hands its achievements to Ubisoft Connect. Game Health now says so
-  and points to the Ubisoft achievement fix instead.
-
-- **One "Emulator setup" card for a Ubisoft game a crack serves.** When a scene crack served a
-  Ubisoft game, Game Health showed two identical "Emulator setup" cards naming it. It now shows one.
-- **3DM Ubisoft releases count as cracked.** A Uplay loader with the Ubisoft original kept beside it
-  as `.3dm` or `.ubi` is now recognised as a scene release, like the CODEX and RUNE ones.
-- **Achievement toasts in Steam's Game Mode show the description.** The Decky plugin titled them
-  "Achievement unlocked" and Steam's toast cut the body after the achievement's name. The name is
-  now the title and the description the body, like Steam's own toast.
-- **Game Mode toasts show the rarity and progress details (#298).** A common achievement's toast
-  had no rarity, and a progress toast showed only a generic title. Both now carry the achievement's
-  name, description and unlock rate, like an unlock.
-- **A game moved off your drives leaves "Show installed games only".** When its folder and the
-  executable you picked for it were both gone, a refresh still counted it as installed. The picked
-  executable is still remembered, and the game counts as installed again once it is back.
-- **Playtime no longer follows Easy Anti-Cheat's starter.** For a game AW Next knows only by its
-  saves, the executable taken from Steam's launch list could be `start_protected_game.exe`, which
-  closes once the game runs: playtime counted a few seconds, and any other Easy Anti-Cheat game could
-  start a session for it. Anti-cheat starters and launchers are now skipped there, and entries already
-  saved that way are cleared on the next scan.
-- **Installed Steam games without achievements stay in the library.** When Steam's local app
-  catalogue could not be read, an installed game with no achievements, such as Final Fantasy XIV
-  Online, left the library. Its Steam install now keeps it there, with Steam's own tools and
-  runtimes still left out.
-- **Steam's app catalogue is read again on the December 2026 Steam client.** That client splits its
-  local catalogue into 256 small files, which AW Next did not know, so owned Steam games that were
-  never installed were missing in "owned" mode and the Watchdog could count Steam tools such as
-  Proton as games in playtime. Both layouts are read now.
-- **Your theme from the first frame.** Opening AW Next, from the start menu or the tray, no longer
-  shows the default blue for a moment before your theme, nor switches it over piece by piece. Every
-  theme counts: built-in, custom, imported or your own CSS.
+- **Achievements are back on Steam's pages with the December 2026 Steam client.** The new client
+  renamed the achievement query and builds icon addresses itself, which left library pages empty and
+  icons blank. Millennium plugin 0.1.7 fixes both, greys the locked icons of sources with no grey
+  picture of their own, and the app updates an installed plugin on its own.
+- **Steam's app catalogue is read again on the December 2026 Steam client.** Owned Steam games that
+  were never installed were missing in "owned" mode, and the Watchdog could count Steam tools such
+  as Proton as games in playtime. Both are fixed.
+- **Your theme from the first frame.** Opening AW Next no longer shows the default blue for a moment
+  before your theme, nor switches it over piece by piece. This covers built-in, custom, imported and
+  your own CSS themes, and dark ones such as OLED Black.
 - **No "No game matches these filters." while the library loads.** With a collection or another
-  filter on, opening AW Next could show that message and 0 games before the library appeared, as if
-  your games were gone. The library now shows its loading tiles until it is there, and the counts in
-  the header wait for it too. The message still appears when your filters really hide every game.
-- **Achievement icons show again on Steam's game page with the December 2026 Steam client.** That
-  client builds each icon's address itself from a Steam file name, which turned the full addresses
-  AW Next hands it into empty squares, unlocked achievements included. The Millennium plugin 0.1.7
-  gives Steam the icons as they are for non-Steam games and leaves Steam's own games alone.
-- **Locked achievements look locked on Steam's game page.** Many sources have no grey icon of their own,
-  so a locked achievement showed its full-colour icon and looked unlocked. The Millennium plugin 0.1.6
-  now greys those icons; an icon that already has a grey version is left as it is.
-- **Achievements are back on Steam's library pages after the December 2026 Steam update.** That
-  Steam client loads its interface in a new way and renamed the query that holds a game's
-  achievement list, so the Millennium plugin found nothing to fill. Plugin 0.1.5 finds Steam's parts
-  through Millennium itself and works with both the new and the older Steam clients; the app updates
-  an installed plugin on its own.
-- **The Grand Theft Auto VI card is shown as the port it is.** Run through Meritline or a LARP-family
-  runtime, it wore the green health dot of a cracked game. It now gets the grey "i" badge of the
-  other ports ("Recompiled game - Xbox") and sits under the recompiled ports in the platform filter.
-  It keeps its Xbox icon.
+  filter on, AW Next could show that message and 0 games before the library appeared. It now shows
+  loading tiles until the library is there.
+- **One Grand Theft Auto VI card for every PC runtime.** GTA VI ports from RecompLauncher (VODKA,
+  larp, sixmoon, Ocean Drive) and AmericasLauncher's runners now all show as one card, with or
+  without Meritline, and their playtime counts there. The card is shown as the port it is, with the
+  grey "i" badge, not a cracked game's green health dot. Meritline's progress is also read from a
+  runtime of another name, such as Darner.
 - **No emulator fix for mods, ports and runtimes.** Meritline (GTA VI), RecompLauncher, PC ports,
-  MarkerPatch, MadnessPatch and ProtoAchievements keep their own state file, but the right-click menu
-  offered the Steam emulator fix for them and Game health probed their folder for a crack. They now
-  get neither.
-- **One Grand Theft Auto VI card for every PC runtime.** RecompLauncher's VODKA port showed as a
-  game of its own, with the details and playtime of an unrelated 2017 game named Vodka. GTA VI ports
-  from RecompLauncher (VODKA, larp, sixmoon, Ocean Drive), AmericasLauncher's runners and VODKA's
-  installer now all show as the Grand Theft Auto VI card, with or without Meritline, and their
-  playtime counts there, including the time already recorded on the old card. Meritline's progress
-  is also read, and its unlocks notified, from the folder Meritline 1.5 gives a runtime of another
-  name, such as Darner.
+  MarkerPatch, MadnessPatch and ProtoAchievements no longer get the Steam emulator fix in the
+  right-click menu, and Game health no longer probes their folder for a crack.
+- **Far Cry 4 and other Ubisoft cracks.** A release whose Uplay loader only passes calls on to the
+  crack's own emulator, such as Far Cry 4 RELOADED, no longer gets the Ubisoft fix, which stopped
+  the game from starting. Game Health explains why and offers a button to put the original loader
+  back. Game Health also stops offering the Steam emulator switch to a Ubisoft game, shows one
+  "Emulator setup" card instead of two, and recognises 3DM releases (`.3dm`, `.ubi`) as cracked.
+- **Uplay R1 emulator.** It gains six functions the crack's own loader provides, and demde's newer
+  10-10-2026 build, which adds a `FriendsPartyInit` setting for Splinter Cell Blacklist saves. Apply
+  the Ubisoft achievement fix again to get the new files.
+- **Game Mode toasts show the details (#298).** The Decky plugin now titles a toast with the
+  achievement's name and puts the description in the body, and common achievements and progress
+  toasts carry their rarity and unlock rate, like Steam's own toast.
 - **The executable you pick no longer flips back.** An executable chosen by hand for a game now
   survives a refresh, a restart and the background check, even when several games of one collection
-  (the Uncharted port, say) share a folder or a launcher. Unlink still returns the game to automatic.
-- **PS4 port unlocks missing with copies of the port.** With a copy of a port in several watched
-  folders (the Uncharted port in each game's folder, say), the library read the first copy listed,
-  often one never played, and showed 0 unlocks. It now reads the copy you play, counts the unlocks
-  any copy recorded, and new ones pop up again.
-- **Wrong or missing covers for console games with a translated title.** A trophy list read in
-  Russian or another non-Latin language was searched by its Latin words only, so Uncharted: Drake's
-  Fortune got the cover of Uncharted Waters. PS4, PS3 and PS5 ports, ShadPS4 and Kyty now search
-  covers under the game's English title, and a title is never cut down to part of its words.
-- **SteamFix games missing from the library.** A SteamFix game that the playtime list already knew
-  under its Steam id was skipped by the scan and never appeared. It now shows with its unlocks,
-  named from that id, and still only once.
-- **Browser folders piling up in Temp.** The hidden browser AW Next uses to read some web pages could
-  leave its folders in the Windows Temp folder, up to several GB over time. Leftovers are now
-  cleared shortly after start and between reads, a browser still open when the app quits is closed
-  and its folder removed, and each folder keeps no cache, so it stays small.
-- **Hidden count in the collections menu.** Its number now sits in the same column as the
-  collections' counts above it.
-- **Scrollbar jumping back in Settings.** Dragging a scrollbar all the way down could make the page
-  jump back to the top and bounce between the two. Holding the mouse button now keeps it where you
-  drag it.
-- **Default blue flash with another theme.** With a dark theme such as OLED Black, the window showed
-  the default blue for a moment when it opened or came back from the taskbar. It now opens in the
-  theme's own colour.
-- **Tiles line up with "No achievements" hidden.** Hiding that label made the game's cover taller
-  than its neighbours'; the row now keeps its space, so covers and names stay aligned.
-- **Playtime units on a game's page.** "Hours only" in Settings now applies to the total played on a
-  game's page too, not just the library and the last session.
-- **Rarity for console games in the trophy summary.** Games from the Xbox 360 profile, Xenia,
-  RPCS3, ShadPS4 and other console sources only got their unlock rates once their page was opened,
-  so the profile and Library stats counted most of their achievements as common. Their rates are
-  now fetched in the background, gently: Exophase is asked a few seconds apart, the run stops when
-  it refuses, and a game it does not list is not asked again for a week.
-- **Xbox 360 recompilations before their first unlock.** An Xbox 360 game on the XEXRecomp or ReXGlue
-  runtime (Tekken 6, Saints Row, Rock Band, Army of Two: The 40th Day...) only showed up once its
-  first achievement was earned. A game launched at least once now shows with its full list right
-  away, named from the catalog the game writes when it has one, and its first unlock is notified live.
-
+  (the Uncharted port, say) share a folder. Unlink still returns the game to automatic.
+- **PS4 port unlocks missing with copies of the port.** With a copy in several watched folders, the
+  library read the first copy listed and showed 0 unlocks. It now reads the copy you play, counts
+  the unlocks any copy recorded, and new ones pop up again.
+- **Wrong or missing covers for console games with a translated title.** A title read in Russian or
+  another non-Latin language gave Uncharted: Drake's Fortune the cover of Uncharted Waters. PS4, PS3
+  and PS5 ports, ShadPS4 and Kyty now search covers under the English title.
+- **Xbox 360 recompilations before their first unlock.** A game on the XEXRecomp or ReXGlue runtime
+  (Tekken 6, Saints Row, Rock Band...) only showed up once its first achievement was earned. It now
+  shows with its full list as soon as it has been launched once.
+- **Rarity for console games in the trophy summary.** Xbox 360 profile, Xenia, RPCS3, ShadPS4 and
+  other console games only got their unlock rates once their page was opened, so the profile and
+  Library stats counted most of their achievements as common. Rates are now fetched in the
+  background, gently.
+- **Steam Libraries list.** Settings > Accounts > Steam Libraries now lists exactly the libraries
+  Steam has: a switched-off one no longer lingers, and a moved one shows once.
+- **Installed Steam games without achievements stay in the library.** When Steam's local app
+  catalogue could not be read, a game such as Final Fantasy XIV Online left the library. Its Steam
+  install now keeps it there, with Steam's own tools still left out.
+- **GreenLuma games with saved unlocks.** A game whose "skip stats and achievements" flag was set
+  after it was played still shows its unlocks instead of vanishing.
+- **A game moved off your drives leaves "Show installed games only".** When its folder and the
+  executable you picked were both gone, a refresh still counted it as installed. It counts as
+  installed again once it is back.
+- **Playtime no longer follows Easy Anti-Cheat's starter.** For a game known only by its saves,
+  playtime could follow `start_protected_game.exe`, which closes once the game runs, and count a few
+  seconds. Anti-cheat starters are now skipped, and entries saved that way are cleared on the next
+  scan.
+- **Browser folders piling up in Temp.** The hidden browser AW Next uses to read some web pages
+  could leave folders in the Windows Temp folder, up to several GB over time. They are now cleared
+  after start, between reads and on quit, and stay small.
 - **Platinum souvenirs.** A platinum queued behind other popups now gets its screenshot and clip,
   whatever the theme.
-- **Steam Achievement Notifier themes.** The platinum shows its real name and a plain 100% popup names
-  the game. A theme that uses SAN's custom files (packs such as TBHB) imports with the card and
-  pictures SAN draws it with, instead of a blue card.
-- **Uplay loaders that forward to the crack.** Far Cry 4 RELOADED, and any release whose Uplay loader
-  only passes calls on to the crack's own emulator, no longer gets the Ubisoft fix, which stopped the
-  game from starting. Game Health explains why, and a game an earlier fix broke gets a button to put
-  its original loader back. Game Health also no longer offers the Steam emulator file to a Ubisoft
-  game.
+- **Scrollbar jumping back in Settings.** Dragging a scrollbar all the way down could make the page
+  bounce back to the top. It now stays where you drag it.
+- **Playtime units on a game's page.** "Hours only" in Settings now applies to the total played on a
+  game's page too.
+- **Small layout fixes.** The Hidden count in the collections menu lines up with the other counts,
+  and tiles stay aligned when the "No achievements" label is hidden.
 - **First-run guide.** A store source whose saved level had no entry in the guide's list was turned
   off when the guide was saved.
 
