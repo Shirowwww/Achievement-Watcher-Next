@@ -756,11 +756,42 @@ test('progress and playtime notifications never ask for a paint report or a scre
   assert.equal(calls.shots.length, 0);
 });
 
-test('a popup that never reports painting is photographed after the paint timeout', async () => {
+test('a popup that shows but never reports painting is photographed after the paint timeout', async () => {
   const id = overlayAck.track(overlayAck.nextId());
+  const waiting = overlayAck.whenPainted(id, 60);
+  const shown = Date.now();
+  overlayAck.report(id, { stage: 'rendered', ok: true, reason: 'shown' });
+  assert.equal(await waiting, 'timeout');
+  assert.ok(Date.now() - shown >= 55);
+});
+
+/*
+  The last trophy and the platinum right behind it, shown one at a time (times scaled down: the
+  paint timeout stands for 20 s). The platinum's window opens after the paint timeout has passed
+  since its request, which used to resolve 'timeout' and shoot the screen before it was drawn.
+*/
+test('a popup queued behind another is photographed once it paints, however long it waited', async () => {
+  const PAINT_MS = 100;
+  const trophy = overlayAck.track(overlayAck.nextId());
+  const platinum = overlayAck.track(overlayAck.nextId());
   const started = Date.now();
-  assert.equal(await overlayAck.whenPainted(id, 60), 'timeout');
-  assert.ok(Date.now() - started >= 55);
+  const settled = (id) => overlayAck.whenPainted(id, PAINT_MS, 5000).then((reason) => ({ reason, at: Date.now() - started }));
+  const shots = [settled(trophy), settled(platinum)];
+  const later = (ms, id, stage, reason) => setTimeout(() => overlayAck.report(id, { stage, ok: true, reason }), ms);
+  later(10, trophy, 'rendered', 'shown');
+  later(40, trophy, 'painted', 'preset:settled');
+  later(160, platinum, 'rendered', 'shown');
+  later(200, platinum, 'painted', 'preset:settled');
+
+  const [first, second] = await Promise.all(shots);
+  assert.equal(first.reason, 'preset:settled');
+  assert.equal(second.reason, 'preset:settled', 'the queued popup is not shot before it is drawn');
+  assert.ok(second.at >= 195, `shot at ${second.at} ms, before the popup painted`);
+});
+
+test('a popup whose window never opens gets no souvenir once the queue limit passes', async () => {
+  const id = overlayAck.track(overlayAck.nextId());
+  assert.equal(await overlayAck.whenPainted(id, 20, 60), `${overlayAck.PAINT_FAILED}never-shown`);
 });
 
 test('a paint report for another popup does not release this one', async () => {

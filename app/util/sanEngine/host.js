@@ -223,10 +223,11 @@
         });
       }
       drawCanvas(data);
-      if (!runtime || !window.AWSanRuntime) return drawn(result, customisation, closeThis);
+      var holdMs = Math.max(0, Number(data.durationMs) || 0);
+      if (!runtime || !window.AWSanRuntime) return drawn(result, customisation, closeThis, holdMs);
       var pos = CORNERS[data.position] || customisation.pos || '';
       return window.AWSanRuntime.apply(runtime, { type: type, platinum: type === 'plat', pos: pos, url: assetUrl }).then(function () {
-        if (shown === shownCount) return drawn(result, customisation, closeThis);
+        if (shown === shownCount) return drawn(result, customisation, closeThis, holdMs);
       });
     });
   }
@@ -243,11 +244,12 @@
   }
 
   // The card is in the page: the designer may stop it here, the popup waits for its pictures.
-  function drawn(result, customisation, closeThis) {
+  function drawn(result, customisation, closeThis, holdMs) {
     if (window.api && window.api.notificationDrawn) window.api.notificationDrawn();
-    // The page closes itself after the card has played; this is only the net under it.
+    // The page closes itself after the card has played; this is only the net under it, which also
+    // waits out the user's own duration (the host freezes the card for that long).
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(closeThis, (Number(customisation.displaytime) || 10) * 1000 + 4000);
+    closeTimer = setTimeout(closeThis, (Number(customisation.displaytime) || 10) * 1000 + 4000 + (holdMs || 0));
     return engine.whenImagesSettle(result.images, 3000).then(function () {
       if (window.api && window.api.notificationRenderReady) window.api.notificationRenderReady();
     });

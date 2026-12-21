@@ -7169,26 +7169,13 @@ function createNotificationWindow(data = {}) {
         )
         .catch(() => {});
     }
-    // Custom duration: hold on screen by FREEZING all animations ~3s in for the chosen time, then
-    // resume (an interval catches newly-started ones too). Close is deferred (ipc.js, awFrozenUntil)
-    // so a preset's own self-close can't cut the hold short. 'auto' = no freeze. A scrolling line
-    // (class `marquee`) is left running, or a long description stops halfway through the hold.
+    // Custom duration: the animations are frozen a moment in for the chosen time (notificationHold.js).
+    // Close is deferred (ipc.js, awFrozenUntil) so a preset's own self-close can't cut the hold short.
     const holdMs = Number.isFinite(Number(data.durationMs)) && Number(data.durationMs) > 0 ? Number(data.durationMs) : 0;
     if (holdMs > 0 && !reposition) {
-      const FREEZE_AFTER = 3000;
-      notif.awFrozenUntil = Date.now() + FREEZE_AFTER + holdMs + 1200; // +tail so the exit can finish
-      notif.webContents
-        .executeJavaScript(
-          '(function(){var F=' + FREEZE_AFTER + ',H=' + holdMs + ';' +
-          'function scrolls(a){var el=a.effect&&a.effect.target;return !!(el&&el.classList&&el.classList.contains("marquee"));}' +
-          'function all(){try{return document.getAnimations?document.getAnimations().filter(function(a){return !scrolls(a);}):[];}catch(e){return [];}}' +
-          'setTimeout(function(){' +
-          'all().forEach(function(a){try{a.pause();}catch(e){}});' +
-          'var iv=setInterval(function(){all().forEach(function(a){try{a.pause();}catch(e){}});},100);' +
-          'setTimeout(function(){clearInterval(iv);all().forEach(function(a){try{a.play();}catch(e){}});},H);' +
-          '},F);})();'
-        )
-        .catch(() => {});
+      const notificationHold = require('./notificationHold.js');
+      notif.awFrozenUntil = notificationHold.frozenUntil(holdMs);
+      notif.webContents.executeJavaScript(notificationHold.holdScript(holdMs)).catch(() => {});
     }
   });
 

@@ -12,8 +12,10 @@ const RESULT = { ACCEPTED: 'accepted', REJECTED: 'rejected', UNKNOWN: 'unknown' 
 // stops the map growing over a long session.
 const ENTRY_TTL_MS = 60000;
 const DEFAULT_TIMEOUT_MS = 3000;
-// Popups are shown one at a time, so a queued one can paint several seconds after its request.
+// From the popup's window showing (stage 'rendered') to its text: the app gives up at 15 s itself.
 const PAINT_TIMEOUT_MS = 20000;
+// Popups are shown one at a time, so one can wait behind several others before its window opens.
+const QUEUE_LIMIT_MS = 10 * 60 * 1000;
 // whenPainted's answer when the app says the popup never painted its text.
 const PAINT_FAILED = 'failed:';
 
@@ -87,19 +89,29 @@ function onResult(listener) {
   return () => listeners.delete(listener);
 }
 
-// Resolves once the app says the popup's text is on screen ('painted'), at once when it says no
-// popup will appear, or after timeoutMs, since a souvenir taken late beats one never taken.
-// Subscribe before sending the request: a spawn failure is reported synchronously.
-function whenPainted(id, timeoutMs = PAINT_TIMEOUT_MS) {
+/*
+  Resolves once the app says the popup's text is on screen ('painted'), at once when it says no
+  popup will appear, or timeoutMs after its window showed, since a souvenir taken late beats one
+  never taken. The wait in the queue does not count: a popup behind others (a platinum always comes
+  right after an unlock) used to time out before it was even drawn. A popup whose window never
+  opened within queueLimitMs gets no souvenir. Subscribe before sending the request.
+*/
+function whenPainted(id, timeoutMs = PAINT_TIMEOUT_MS, queueLimitMs = QUEUE_LIMIT_MS) {
   return new Promise((resolve) => {
     let unsubscribe = () => {};
-    const timer = setTimeout(() => {
-      unsubscribe();
-      resolve('timeout');
-    }, timeoutMs);
+    let timer = null;
+    const wait = (ms, answer) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        unsubscribe();
+        resolve(answer);
+      }, ms);
+    };
+    wait(queueLimitMs, `${PAINT_FAILED}never-shown`);
     unsubscribe = onResult((result) => {
       if (result.id !== id) return;
       const noPopup = !result.ok && (result.stage === 'accepted' || result.stage === 'rendered');
+      if (result.stage === 'rendered' && result.ok) return wait(timeoutMs, 'timeout');
       if (result.stage !== 'painted' && !noPopup) return;
       clearTimeout(timer);
       unsubscribe();
@@ -117,4 +129,4 @@ function _reset() {
   sequence = 0;
 }
 
-module.exports = { nextId, track, wait, report, onResult, whenPainted, RESULT, DEFAULT_TIMEOUT_MS, PAINT_FAILED, _reset };
+module.exports = { nextId, track, wait, report, onResult, whenPainted, RESULT, DEFAULT_TIMEOUT_MS, PAINT_TIMEOUT_MS, QUEUE_LIMIT_MS, PAINT_FAILED, _reset };
