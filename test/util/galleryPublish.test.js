@@ -135,7 +135,15 @@ test('an answer too large to be the gallery speaking is not read to its end', as
 });
 
 test('a service that never answers times out as offline', async () => {
-  const hanging = (url, init) => new Promise((resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+  // AbortSignal.timeout does not hold the event loop open, and Node 22 ends a test whose loop drains.
+  const hanging = (url, init) =>
+    new Promise((resolve, reject) => {
+      const alive = setInterval(() => {}, 1000);
+      init.signal.addEventListener('abort', () => {
+        clearInterval(alive);
+        reject(init.signal.reason);
+      });
+    });
   const answer = await submitPackage({ route: '/api/themes', body: Buffer.from('PK'), contentType: 'application/octet-stream' }, { fetchImpl: hanging, timeoutMs: 20 });
 
   assert.deepEqual(answer, { ok: false, error: 'offline' });
