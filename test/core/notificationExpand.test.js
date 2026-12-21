@@ -12,7 +12,8 @@ const { EventEmitter } = require('node:events');
 const path = require('node:path');
 
 const expand = require(path.join(__dirname, '..', '..', 'app', 'electron', 'notificationExpand.js'));
-const { readExpandOptions, normalizeExpandOptions } = require(path.join(__dirname, '..', '..', 'app', 'util', 'notificationExpandOptions.js'));
+const { readExpandOptions, normalizeExpandOptions, sampleGameProgress } = require(path.join(__dirname, '..', '..', 'app', 'util', 'notificationExpandOptions.js'));
+const { CARD_CSS } = require(path.join(__dirname, '..', '..', 'app', 'electron', 'notificationExpandCss.js'));
 
 const AREA = { x: 0, y: 0, width: 1920, height: 1040 };
 
@@ -32,7 +33,7 @@ test('the card shows what the popup was given, pictures as URLs the page can loa
   assert.match(details.icon, /^file:\/\/\//);
   assert.equal(details.gameIcon, 'https://cdn/g.jpg');
   assert.deepEqual([details.game, details.title, details.desc, details.tier, details.grade, details.rarity], ['inFamous', 'King', 'Every trophy', 'gold', 'Gold', '3.2% of players']);
-  assert.deepEqual(details.progress, { unlocked: 12, total: 48, percent: 25, label: 'Game progress', text: '12 / 48 \u00b7 25%' });
+  assert.deepEqual(details.progress, { unlocked: 12, total: 48, percent: 25, label: 'Game progress', count: '12 / 48', share: '25%' });
   assert.deepEqual(details.keys, { key: ['Shift', 'Tab'], pad: ['PS', 'Circle'], or: 'or', before: '', after: 'to resume' });
   assert.equal(expand.cardDetails({ unlockRate: 0 }, {}).rarity, '', 'an unknown rate prints nothing');
   assert.equal(expand.cardDetails({ isPlatinum: true }, {}).tier, 'platinum');
@@ -53,6 +54,39 @@ test('game progress needs whole counts that fit together', () => {
   assert.deepEqual(expand.gameProgressOf('52', '52'), { unlocked: 52, total: 52, percent: 100 });
   for (const [unlocked, total] of [[null, 52], [3, 0], [53, 52], [-1, 5], ['', 5], [2.5, 5]]) assert.equal(expand.gameProgressOf(unlocked, total), null, `${unlocked}/${total}`);
   assert.equal(expand.gameProgressOf(51, 52).percent, 98, 'rounded down, so 100% means every one');
+});
+
+test('the card shows the logo its preset draws, a SAN badge first, and nothing when there is none', () => {
+  assert.equal(expand.presetLogoUrl(["url('file:///C:/Presets/PS5/img/ps5_logo.gif')", '']), 'file:///C:/Presets/PS5/img/ps5_logo.gif');
+  assert.equal(expand.presetLogoUrl(["url('file:///C:/It\\'s/logo.png')"]), "file:///C:/It's/logo.png", 'the escaped quote the SAN engine writes');
+  assert.equal(expand.presetLogoUrl(['""', 'url("file:///C:/layer/logo.png")']), 'file:///C:/layer/logo.png', 'an AW layer logo when the theme has none');
+  assert.equal(expand.presetLogoUrl(['url(data:image/png;base64,AAAA)']), 'data:image/png;base64,AAAA');
+  for (const none of ['', '""', 'none', 'url(javascript:alert(1))', "url('C:/no/scheme.png')", 'url(http://plain/logo.png)']) {
+    assert.equal(expand.presetLogoUrl([none]), '', none);
+  }
+  const script = expand.cardScript(expand.cardDetails({}, {}), expand.cardView());
+  assert.match(script, /getPropertyValue\('--logo'\)/);
+  assert.match(script, /aw-x-logo/);
+});
+
+test('a Settings test popup carries a sample game progress, so the card shows its progress row', () => {
+  assert.deepEqual(sampleGameProgress('toast'), { unlocked: 37, total: 52 });
+  assert.deepEqual(sampleGameProgress('rare'), { unlocked: 37, total: 52 });
+  assert.deepEqual(sampleGameProgress('platinum'), { unlocked: 52, total: 52 });
+  assert.equal(sampleGameProgress('playtime'), null);
+  const sample = sampleGameProgress('toast');
+  const details = expand.cardDetails({ gameUnlocked: sample.unlocked, gameTotal: sample.total }, {});
+  assert.deepEqual([details.progress.count, details.progress.share], ['37 / 52', '71%']);
+});
+
+test('the PS5 card shows the game progress as its icon and share, its preset twin keeps the bar', () => {
+  assert.match(CARD_CSS, /\[data-style='ps5'\] \.aw-x-pcol, \[data-style='ps5'\] \.aw-x-psep \{ display: none; \}/);
+  assert.doesNotMatch(CARD_CSS, /\[data-style='preset'\][^{]*\.aw-x-pcol/);
+  assert.match(CARD_CSS, /:is\(\[data-style='ps5'\], \[data-style='preset'\]\) \.aw-x-logo \{ display: block; \}/, 'the logo shows on the PS5 cards only');
+  const medium = expand.cardFrame(readExpandOptions({}));
+  assert.equal(medium.width, 504, 'medium is about as wide as a SAN PS5 card at its usual scale');
+  const widths = ['s', 'm', 'l'].map((size) => expand.cardFrame(readExpandOptions({ notificationExpandSize: size })).width);
+  assert.deepEqual(widths, [...widths].sort((a, b) => a - b));
 });
 
 test('key chips come from the configured accelerator, combo chips from the pad layout and language', () => {
@@ -176,7 +210,7 @@ test('a press enlarges the popup, a second one puts it back where it was', async
   keys.get('Shift+Tab')();
   await settle();
   assert.equal(win.awExpanded, true);
-  assert.deepEqual(win.getBounds(), { x: 1360, y: 20, width: 540, height: 300 }, 'as wide as the style, as tall as the card measured');
+  assert.deepEqual(win.getBounds(), { x: 1396, y: 20, width: 504, height: 300 }, 'as wide as the style, as tall as the card measured');
   assert.ok(win.scripts.some((code) => code.includes('aw-expand-card')));
 
   expander.toggle();
@@ -237,7 +271,7 @@ test('with motion on, the card shrinks back into the popup before the window doe
 
   expander.toggle();
   assert.ok(win.scripts.some((code) => code.includes("dataset.phase='out'")));
-  assert.equal(win.getBounds().width, 540, 'the window waits for the card');
+  assert.equal(win.getBounds().width, 504, 'the window waits for the card');
   expander.toggle();
   assert.equal(win.awExpanded, true, 'a press while it shrinks does nothing');
   t.mock.timers.tick(expand.COLLAPSE_MS);

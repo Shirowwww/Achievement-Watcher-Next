@@ -5954,6 +5954,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           achievementIconPath: achievementIcon,
           gameIconPath: gameIcon,
           progress: kind === 'progress' ? { current: 3, max: 10, percent: 30 } : null,
+          // The whole game's counts, so Pause and enlarge shows its progress row in a test too.
+          gameProgress: settingsExpandCard.sampleGameProgress(kind),
           // Playtime notifications never play a sound, so its test mirrors that behaviour.
           soundPath: kind === 'playtime' ? '' : resolveSoundFile(tierChoice ? soundForPreview(tierChoice) : sound),
         },
@@ -5971,7 +5973,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       ipcRenderer.send('spawn-overlay-notification', {
         ...data,
         description: t('test-toast-desc', 'Notification test - {preset} preset', 'Test de notification - preset {preset}', { preset: data.preset }),
-        gameProgress: { unlocked: 37, total: 52 },
         expandPreview: settingsExpandCard.read($),
       });
     }

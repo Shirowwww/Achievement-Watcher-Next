@@ -80,4 +80,4 @@ function bind($, { autosave, preview }) {
   $('#btn-expand-preview').on('click', preview);
 }
 
-module.exports = { fill, read, bind, showRows };
+module.exports = { fill, read, bind, showRows, sampleGameProgress: expandOptions.sampleGameProgress };

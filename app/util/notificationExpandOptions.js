@@ -58,6 +58,16 @@ function readExpandOptions(overlay) {
   };
 }
 
+// A Settings test has no game of its own: it shows this sample so the card's progress row can be judged.
+const EXPAND_SAMPLE_PROGRESS = Object.freeze({ unlocked: 37, total: 52 });
+
+// The sample game progress a test popup of this kind carries: a platinum is the full count, playtime none.
+function sampleGameProgress(kind) {
+  if (kind === 'playtime') return null;
+  const { unlocked, total } = EXPAND_SAMPLE_PROGRESS;
+  return kind === 'platinum' ? { unlocked: total, total } : { unlocked, total };
+}
+
 // Writes the bounded values back in options.ini form, leaving other keys alone.
 function normalizeExpandOptions(overlay) {
   const read = readExpandOptions(overlay);
@@ -79,6 +89,8 @@ module.exports = {
   EXPAND_OPACITY,
   EXPAND_STYLE_ACCENTS,
   EXPAND_DEFAULTS,
+  EXPAND_SAMPLE_PROGRESS,
+  sampleGameProgress,
   readExpandOptions,
   normalizeExpandOptions,
 };

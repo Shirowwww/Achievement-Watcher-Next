@@ -31,12 +31,13 @@ const KEY_REPEAT_MS = 250;
 
 // Width and fallback height of each style, in em.
 const STYLE_FRAMES = Object.freeze({
-  ps5: { width: 36, height: 22 },
+  ps5: { width: 36, height: 27 },
   xbox: { width: 36, height: 17 },
   compact: { width: 30, height: 10 },
-  preset: { width: 36, height: 22 },
+  preset: { width: 36, height: 27 },
 });
-const SIZE_FONT_PX = Object.freeze({ s: 13, m: 15, l: 18 });
+// Medium matches the PlayStation 5 card a SAN PS5 theme draws at its usual scale (about 500 px wide).
+const SIZE_FONT_PX = Object.freeze({ s: 12, m: 14, l: 17 });
 // The tallest card, against its width: past it the description is cut.
 const MAX_HEIGHT_RATIO = 1.1;
 const TIERS = ['platinum', 'gold', 'silver', 'bronze'];
@@ -161,7 +162,20 @@ function keysOf(context, has) {
 function progressOf(p, strings, has) {
   const progress = has('progress') ? gameProgressOf(p.gameUnlocked, p.gameTotal) : null;
   if (!progress) return null;
-  return { ...progress, label: String(strings.progress || ''), text: `${progress.unlocked} / ${progress.total} \u00b7 ${progress.percent}%` };
+  return { ...progress, label: String(strings.progress || ''), count: `${progress.unlocked} / ${progress.total}`, share: `${progress.percent}%` };
+}
+
+/*
+  The logo the popup's preset draws, from the CSS it already set: a SAN theme's `--logo` (its
+  console badge, per tier), then an AW layer's logo. Runs in the page too, so it uses nothing outside.
+*/
+function presetLogoUrl(values) {
+  for (const value of Array.isArray(values) ? values : [values]) {
+    const match = /url\(\s*(['"]?)((?:\\.|(?!\1\s*\)).)*)\1\s*\)/.exec(String(value || ''));
+    const src = match ? match[2].replace(/\\(.)/g, '$1').trim() : '';
+    if (/^(file:|https:|data:image\/)/i.test(src)) return src;
+  }
+  return '';
 }
 
 /*
@@ -222,15 +236,18 @@ function awPresetAccent(){
 function awStart(card,r){return 'translate('+r.x+'px,'+r.y+'px) scale('+(r.width/r.fullWidth)+','+(r.height/r.fullHeight)+')';}
 `;
 
-// The head (icon, game, glyph and title, grade) and the description.
+// The head (icon, game, glyph and title, grade, the preset's logo) and the description.
 const PAGE_BUILD_HEAD = `
+var awLogoUrl=${presetLogoUrl.toString()};
+function awPresetLogo(){var layer=document.querySelector('.aw-layer-logo');
+  return awLogoUrl([getComputedStyle(document.documentElement).getPropertyValue('--logo'),layer?getComputedStyle(layer).backgroundImage:'']);}
 function awHead(d,inner){
   var head=awEl('div','aw-x-head');var icon=awPic('aw-x-icon',d.icon);if(icon)head.appendChild(icon);
   var text=awEl('div','aw-x-headtext');
   if(d.game){var g=awEl('div','aw-x-game');var gi=awPic('aw-x-gicon',d.gameIcon);if(gi)g.appendChild(gi);g.appendChild(awEl('span','aw-x-gname',d.game));text.appendChild(g);}
   var row=awEl('div','aw-x-titlerow');var glyph=awEl('span','aw-x-glyph');glyph.setAttribute('aria-hidden','true');row.appendChild(glyph);row.appendChild(awEl('span','aw-x-title',d.title));text.appendChild(row);
   var meta=[d.grade,d.rarity].filter(Boolean).join(' \\u00b7 ');if(meta)text.appendChild(awEl('div','aw-x-meta',meta));
-  head.appendChild(text);inner.appendChild(head);
+  head.appendChild(text);var logo=awPic('aw-x-logo',awPresetLogo());if(logo)head.appendChild(logo);inner.appendChild(head);
   if(d.desc)inner.appendChild(awEl('div','aw-x-desc',d.desc));
 }
 `;
@@ -242,7 +259,8 @@ function awFoot(d,inner){
     var row=awEl('div','aw-x-prow');var pg=awPic('aw-x-pgicon',d.gameIcon);if(pg)row.appendChild(pg);
     var col=awEl('div','aw-x-pcol');if(d.game)col.appendChild(awEl('div','aw-x-pname',d.game));
     var bar=awEl('div','aw-x-bar');var fill=awEl('div','aw-x-fill');fill.style.setProperty('--aw-x-p',String(d.progress.percent/100));bar.appendChild(fill);col.appendChild(bar);
-    row.appendChild(col);row.appendChild(awEl('div','aw-x-pct',d.progress.text));p.appendChild(row);inner.appendChild(p);}
+    var pct=awEl('div','aw-x-pct');pct.appendChild(awEl('span','aw-x-pcount',d.progress.count));pct.appendChild(awEl('span','aw-x-psep',' \\u00b7 '));
+    pct.appendChild(awEl('span','aw-x-pshare',d.progress.share));row.appendChild(col);row.appendChild(pct);p.appendChild(row);inner.appendChild(p);}
   if(d.keys){var k=awEl('div','aw-x-keys');var pill=awEl('div','aw-x-pill');
     if(d.keys.before)pill.appendChild(awEl('span','aw-x-ktext',d.keys.before));
     awChips(pill,d.keys.key);if(d.keys.pad.length){if(d.keys.key.length)pill.appendChild(awEl('span','aw-x-or',d.keys.or));awChips(pill,d.keys.pad);}
@@ -485,6 +503,7 @@ module.exports = {
   expandedBounds,
   popupRect,
   pictureUrl,
+  presetLogoUrl,
   gameProgressOf,
   keyChips,
   padChips,

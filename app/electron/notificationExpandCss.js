@@ -57,7 +57,8 @@ const BASE_CSS = `
 .aw-x-fill { height: 100%; border-radius: inherit; background: var(--aw-x-accent); transform-origin: 0 50%; transform: scaleX(0);
   transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 260ms; }
 .aw-x-card:not([data-phase='pre']) .aw-x-fill { transform: scaleX(var(--aw-x-p)); }
-.aw-x-pct { flex: none; color: #dfe4ea; font-variant-numeric: tabular-nums; }
+.aw-x-pct { flex: none; color: #dfe4ea; font-variant-numeric: tabular-nums; white-space: pre; }
+.aw-x-logo { display: none; flex: none; align-self: center; width: 3.4em; height: 3.4em; object-fit: contain; }
 .aw-x-keys { display: flex; justify-content: center; }
 .aw-x-pill { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.45em; width: 100%;
   box-sizing: border-box; padding: 0.55em 1em; border-radius: 999px; background: #d9dde1; color: #3d4148; font-size: 0.9em; }
@@ -75,13 +76,37 @@ const BASE_CSS = `
 }
 `;
 
-// PlayStation 5 and its preset-coloured twin: the game shows beside its progress when it has one.
+/*
+  PlayStation 5 and its preset-coloured twin, spaced like the console's own card: a wide gap under
+  the icon, light type, the game's progress as its icon and a share (the twin keeps a bar), the
+  preset's logo at the right of the head. The game shows beside its progress when it has one.
+*/
 const PS5_CSS = `
-.aw-x-card[data-style='ps5'] { background-image: linear-gradient(90deg, rgb(255 255 255 / 0.05), transparent 60%); }
+.aw-x-card[data-style='ps5'] { --aw-x-bg: 22 23 27; background-image: linear-gradient(90deg, rgb(255 255 255 / 0.06), transparent 60%); }
 .aw-x-card[data-style='preset'] { --aw-x-bg: 20 22 27;
   background-image: linear-gradient(135deg, color-mix(in srgb, var(--aw-x-accent) 28%, transparent), transparent 62%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aw-x-accent) 35%, transparent); }
 .aw-x-card[data-progress]:is([data-style='ps5'], [data-style='preset']) .aw-x-head .aw-x-game { display: none; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-inner { gap: 1.2em; padding: 1.65em 1.35em 1.45em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-head { gap: 1.75em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-icon { width: 7.1em; height: 7.1em; border-radius: 0.2em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-titlerow { gap: 1.1em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-glyph { width: 1.7em; height: 1.7em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-title { color: #dfe6e8; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-logo { display: block; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-desc { margin-top: 0.75em; font-size: 1.2em; color: #c3ccce; line-height: 1.25; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-progress { gap: 0.75em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-plabel { font-size: 1.1em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-pgicon { width: 3.5em; height: 3.5em; border-radius: 0.15em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-keys { margin-top: 0.9em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-pill { gap: 0.6em; padding: 0.85em 1.2em; background: #c9d1d2; color: #2a2f36; font-size: 1em; }
+:is([data-style='ps5'], [data-style='preset']) .aw-x-chip { font-size: 0.95em; font-weight: 500; letter-spacing: 0.08em; padding: 0.4em 0.85em;
+  border-radius: 0.5em; background: rgb(16 20 27 / 0.1); color: #1d2229; box-shadow: inset 0 0 0 1px rgb(16 20 27 / 0.3), 0 0.12em 0 rgb(16 20 27 / 0.25); }
+[data-style='ps5'] .aw-x-pcol, [data-style='ps5'] .aw-x-psep { display: none; }
+[data-style='ps5'] .aw-x-prow { gap: 1.15em; }
+[data-style='ps5'] .aw-x-pct { display: flex; align-items: baseline; gap: 0.7em; font-size: 1.2em; font-weight: 300; color: #dfe6e8; }
+[data-style='ps5'] .aw-x-pshare { order: -1; }
+[data-style='ps5'] .aw-x-pcount { font-size: 0.8em; color: #8f9aa0; }
 `;
 
 const XBOX_CSS = `
