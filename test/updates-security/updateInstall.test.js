@@ -329,6 +329,7 @@ test('extracted files are moved into place only where a move keeps the right per
   // not read it, so an all-users install keeps electron-builder's copy.
   const move = macroBody('customMoveExtractedFiles');
   assert.match(move, /\$\{If\} \$installMode != "all"[\s\S]*Rename "\$PLUGINSDIR\\7z-out\\\$R7" "\$OUTDIR\\\$R7"/);
+  assert.match(move, /\$installMode != "all"\s+\$\{AndIfNot\} \$\{UAC_IsAdmin\}/, 'an elevated per-user install extracts to a folder only administrators can read');
   assert.match(move, /\$\{AndIfNot\} \$\{FileExists\} "\$OUTDIR\\\$R7"/, 'an entry already in place is left to the copy and its retries');
 });
 

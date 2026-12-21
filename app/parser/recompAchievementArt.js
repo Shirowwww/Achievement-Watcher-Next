@@ -157,6 +157,17 @@ const exophaseIconUrl = (value) =>
 const startsWith = (bytes, signature) => bytes.length >= signature.length && bytes.subarray(0, signature.length).equals(Buffer.from(signature));
 const UNSAFE_SVG = /<script|<foreignobject|\son[a-z]+\s*=|javascript:|<!entity/i;
 
+// Walked by hand: a pattern repeating "any comment" backtracks without end on a crafted file.
+function opensWithSvg(text) {
+  let rest = text.replace(/^<\?xml[^>]*>/i, '').trimStart();
+  while (rest.startsWith('<!--')) {
+    const end = rest.indexOf('-->', 4);
+    if (end < 0) return false;
+    rest = rest.slice(end + 3).trimStart();
+  }
+  return /^<svg[\s>]/i.test(rest);
+}
+
 // The extension a picture's own bytes prove, '' for anything else (an SVG with scripts included).
 function imageKind(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 16 || bytes.length > MAX_IMAGE_BYTES) return '';
@@ -165,7 +176,7 @@ function imageKind(bytes) {
   if (startsWith(bytes, [0x47, 0x49, 0x46, 0x38])) return 'gif';
   if (startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) && bytes.subarray(8, 12).toString('latin1') === 'WEBP') return 'webp';
   const text = bytes.toString('utf8').replace(/^﻿/, '').trimStart();
-  if (/^(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(text) && !UNSAFE_SVG.test(text)) return 'svg';
+  if (opensWithSvg(text) && !UNSAFE_SVG.test(text)) return 'svg';
   return '';
 }
 

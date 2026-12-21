@@ -178,6 +178,8 @@ test('urls and bytes from the website are held to its hosts, https and real pict
   assert.equal(imageKind(fixture.pngFor('x')), 'png');
   assert.equal(imageKind(Buffer.from(fixture.SVG)), 'svg');
   assert.equal(imageKind(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')), '');
+  assert.equal(imageKind(Buffer.from('<?xml version="1.0"?>\n<!-- a --> <!-- b -->\n<svg xmlns="http://www.w3.org/2000/svg"></svg>')), 'svg');
+  assert.equal(imageKind(Buffer.from(`${'<!---->'.repeat(5000)}x`)), '', 'a file of comments answers at once');
   assert.equal(imageKind(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="x()"></svg>')), '');
   assert.equal(imageKind(Buffer.from('<!DOCTYPE html><html>a challenge page</html>')), '');
 });

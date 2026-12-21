@@ -478,10 +478,12 @@ Var unDeleteAppData   ; uninstaller: also delete the user data
 ; top-level entry is a rename that costs nothing. electron-builder's copy that follows then only has
 ; what could not be moved (another volume, a leftover file), with its retry loop intact. An
 ; all-users install keeps the copy: a moved file keeps the ACL of the user's temp folder instead of
-; inheriting Program Files', and other accounts could not read it.
+; inheriting Program Files', and other accounts could not read it. So does an elevated installer,
+; whose temp folder NSIS closes to everyone but administrators: moved from there, AW opened for no one else.
 !macro customMoveExtractedFiles
   !insertmacro customProgressPhase "placing"
   ${If} $installMode != "all"
+  ${AndIfNot} ${UAC_IsAdmin}
     Push $R6
     Push $R7
     FindFirst $R6 $R7 "$PLUGINSDIR\7z-out\*"

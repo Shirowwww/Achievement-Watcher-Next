@@ -14,6 +14,15 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
+## Unreleased
+
+### Fixed
+
+- **Installing or updating as administrator.** When the installer, or AW Next updating itself, ran with
+  administrator rights for a single user, the installed files stayed readable by administrators only
+  and AW Next no longer opened from its shortcut ("Windows cannot access the specified device, path or
+  file"). Running the new installer over such an install repairs it.
+
 ## 3.13.2 - 2026-12-21
 
 ### Added
