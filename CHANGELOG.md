@@ -81,6 +81,21 @@ renamed in 3.9.0 and the history is kept under one file.
   **Preset gallery** and **Theme gallery** open the community galleries, and the preset picker has a
   button for it too. The app only contacts the gallery when you press Publish.
 
+- **GOG account (#299).** Settings > Accounts > GOG account opens GOG's own sign-in page, or reuses
+  Heroic's GOG sign-in (read only), and a browser sign-in is there if the window is blocked. With GOG
+  Galaxy set to Owned in Settings > Sources, every game on the account shows with its achievements,
+  unlock dates and rarity, even without GOG Galaxy installed.
+- **TrophyNX.** Achievements from TrophyNX on a modded Nintendo Switch: add the SD card, or a copy of
+  its switch/TrophyNX folder, in Settings > Folders. The library lists every game it tracks with its
+  icon and progress, and the Watchdog announces unlocks when the card's unlock file changes.
+- **Pause and enlarge a popup.** Settings > Notification: a key (Shift+Tab by default) or a controller
+  combo (Guide+B) freezes the popup on screen and shows it larger with its description. Press again
+  to resume. Off by default.
+- **Ownership mark setting (#300).** Settings > Appearance > Library tiles > Ownership mark hides the
+  small "i" on tiles. With the platform icon, the health dot and the mark all hidden, long game names
+  wrap onto two lines instead of being cut.
+- **Game name switches in the theme designer**, one per line, as in Steam Achievement Notifier.
+
 ### Improved
 
 - **Pictures for RecompLauncher achievements.** Achievements from RecompLauncher's own lists used to
@@ -94,6 +109,16 @@ renamed in 3.9.0 and the history is kept under one file.
   from Xbox Network and refreshes on its own like on Windows. Linux offers Owned and Owned + consoles;
   Installed lists what the Xbox app installed, so it stays on Windows. First-run setup offers Xbox on
   Linux again.
+
+- **One scale for every store.** Settings > Sources lists each store on the same None / Installed /
+  Played / Owned scale, as far as it can tell the levels apart, in Settings and in the first-run
+  guide. Ubisoft gets GOG's levels, Owned adding the games of the connected Ubisoft account.
+- **Remember seen unlocks** now keeps a game AW showed with unlocks in the library after its folder or
+  save is deleted (recomps such as Astro Bot through RecompLauncher, console emulators, Steam
+  emulator games), with its achievement list. It applies to games shown from this version on.
+- **Popups use the cover you picked** in the library.
+- **Updates that leave AW closed (#301).** Each step is written to update-guard.log in the logs
+  folder, and when AW cannot be started again a message says so and opens the download page.
 
 ### Fixed
 
@@ -208,6 +233,19 @@ renamed in 3.9.0 and the history is kept under one file.
   runtime (Tekken 6, Saints Row, Rock Band, Army of Two: The 40th Day...) only showed up once its
   first achievement was earned. A game launched at least once now shows with its full list right
   away, named from the catalog the game writes when it has one, and its first unlock is notified live.
+
+- **Platinum souvenirs.** A platinum queued behind other popups now gets its screenshot and clip,
+  whatever the theme.
+- **Steam Achievement Notifier themes.** The platinum shows its real name and a plain 100% popup names
+  the game. A theme that uses SAN's custom files (packs such as TBHB) imports with the card and
+  pictures SAN draws it with, instead of a blue card.
+- **Uplay loaders that forward to the crack.** Far Cry 4 RELOADED, and any release whose Uplay loader
+  only passes calls on to the crack's own emulator, no longer gets the Ubisoft fix, which stopped the
+  game from starting. Game Health explains why, and a game an earlier fix broke gets a button to put
+  its original loader back. Game Health also no longer offers the Steam emulator file to a Ubisoft
+  game.
+- **First-run guide.** A store source whose saved level had no entry in the guide's list was turned
+  off when the guide was saved.
 
 ## 3.13.1 - 2026-12-13
 
