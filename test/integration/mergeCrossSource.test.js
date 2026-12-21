@@ -175,6 +175,29 @@ test('consolidateDiscoveryList keeps gogOfficial as the tile identity over a Uni
   }
 });
 
+test('consolidateDiscoveryList keeps Galaxy as the tile over the GOG account, and the account over UniverseLAN, any order', () => {
+  const galaxy = { appid: '1207658924', source: 'GOG Galaxy', name: 'UT2004', data: { type: 'gogOfficial', title: 'UT2004', gameplayDbPath: 'C:\\gog\\gameplay.db' } };
+  const account = { appid: '1207658924', source: 'GOG Galaxy', name: 'UT2004', data: { type: 'gogAccount', productId: '1207658924', title: 'UT2004', path: 'C:\\aw\\cache\\gogAccount' } };
+  const universelan = { appid: '1207658924', source: 'gog', data: { type: 'gogUniverseLan', title: 'UT2004', gogAppId: '1207658924', gameDir: 'C:\\Jeux\\UT2004' } };
+  const clone = (record) => JSON.parse(JSON.stringify(record));
+  const orders = (records) => [records, [...records].reverse(), [records[1], records[0], ...records.slice(2)]];
+
+  for (const list of orders([galaxy, account, universelan])) {
+    const result = achievements._internal.consolidateDiscoveryList(list.map(clone));
+    const label = list.map((r) => r.data.type).join(' > ');
+    assert.equal(result.length, 1, `${label}: one tile`);
+    assert.equal(result[0].data.type, 'gogOfficial', `${label}: Galaxy's own record wins`);
+    assert.deepEqual(result[0]._sources.map((s) => s.data.type).sort(), ['gogAccount', 'gogOfficial', 'gogUniverseLan'], `${label}: every source rides along`);
+  }
+  for (const list of [[account, universelan], [universelan, account]]) {
+    const result = achievements._internal.consolidateDiscoveryList(list.map(clone));
+    assert.equal(result[0].data.type, 'gogAccount', 'the account knows more than a UniverseLAN save');
+  }
+  // A record of another store under the same id keeps its place: the GOG ranking is between GOG records only.
+  const other = { appid: '1207658924', source: 'Steam', data: { type: 'steamAPI', userID: '1' } };
+  assert.equal(achievements._internal.consolidateDiscoveryList([other, account].map(clone))[0].data.type, 'steamAPI');
+});
+
 test('official launcher and library-name helpers are exposed for the scanner', () => {
   const os = require('node:os');
   const fs = require('node:fs');
