@@ -144,7 +144,8 @@ renamed in 3.9.0 and the history is kept under one file.
 ### Fixed
 
 - **Steam Libraries list.** Settings > Accounts > Steam Libraries now lists exactly the libraries
-  Steam has; one you switched off no longer stays there after Steam drops it.
+  Steam has; one you switched off no longer stays there after Steam drops it, and a library you
+  moved shows once instead of under each of its old paths.
 - **GreenLuma games with saved unlocks.** A game whose "skip stats and achievements" flag was set
   after it was played still shows its unlocks instead of vanishing from the library.
 - **Steam Achievement Notifier packs with inline SVG pictures.** A pack's own card, such as AETHER in

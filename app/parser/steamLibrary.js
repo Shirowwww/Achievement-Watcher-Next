@@ -13,12 +13,28 @@ function unescapeSteamVdf(value) {
   return String(value || '').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
 }
 
-function parseSteamLibraryFoldersVdf(text) {
-  const roots = [];
-  const re = /^\s*"path"\s+"([^"]+)"/gm;
+/*
+  A library moved to another folder keeps its contentid, and Steam leaves the old path in the file:
+  of the entries sharing one, keep those that exist, or the last verified when none does (unplugged).
+*/
+function parseSteamLibraryFoldersVdf(text, exists = fs.existsSync) {
+  const entries = [];
+  const re = /^\s*"(path|contentid|time_last_update_verified)"\s+"([^"]*)"/gm;
   let m = null;
-  while ((m = re.exec(String(text || '')))) roots.push(unescapeSteamVdf(m[1]));
-  return roots;
+  while ((m = re.exec(String(text || '')))) {
+    if (m[1] === 'path') entries.push({ dir: unescapeSteamVdf(m[2]), id: '', verified: 0 });
+    else if (entries.length && m[1] === 'contentid') entries[entries.length - 1].id = m[2];
+    else if (entries.length) entries[entries.length - 1].verified = Number(m[2]) || 0;
+  }
+  return entries
+    .filter((entry) => {
+      const twins = entries.filter((other) => entry.id && other.id === entry.id);
+      if (twins.length < 2) return true;
+      const present = twins.filter((other) => exists(other.dir));
+      if (present.length) return present.includes(entry);
+      return twins.reduce((best, other) => (other.verified >= best.verified ? other : best)) === entry;
+    })
+    .map((entry) => entry.dir);
 }
 
 function parseSteamAppManifestAcf(text) {
