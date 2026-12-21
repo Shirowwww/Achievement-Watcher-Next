@@ -1678,6 +1678,8 @@ var app = {
                               achievementName: ach.name,
                               achievementDisplayName: ach.displayName,
                               achievementDescription: ach.description,
+                              // Only the rate: a progress popup has no tier, so no rare styling follows.
+                              unlockRate: unlockRarity(rarityMap.get(ach.name), self.options).unlockRate,
                               icon: notificationAchievementIcon(game, ach, false),
                               gameIcon: notificationGameIcon(game),
                               image: steamHeaderImage(game.steamappid || game.appid),

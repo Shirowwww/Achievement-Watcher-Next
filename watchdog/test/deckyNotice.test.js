@@ -49,3 +49,33 @@ test('the Decky toast settings travel inside the notice', () => {
   const bounded = buildNotice({ appid: '400' }, options, iconFor, { duration: 900, accent: 'nope' }).notice;
   assert.deepEqual([bounded.duration, bounded.accent], [60000, '']);
 });
+
+test('an unlock above the rare cut-off still carries its rate as the rarity', () => {
+  const { notice } = buildNotice(
+    { appid: '400', gameDisplayName: 'Portal', achievementDisplayName: 'Lab Rat', rarityPercent: null, unlockRate: 42.5 },
+    options,
+    iconFor,
+    { rarity: true }
+  );
+  assert.deepEqual([notice.rarity, notice.showRarity], [42.5, true]);
+  const rare = buildNotice({ appid: '400', rarityPercent: 2.5, unlockRate: 2.5 }, options, iconFor).notice;
+  assert.equal(rare.rarity, 2.5);
+});
+
+test('a progress notice names the achievement, gives its description, the count, the bar and the rarity', () => {
+  const message = {
+    appid: '400',
+    gameDisplayName: 'Portal',
+    achievementName: 'LAB_RAT',
+    achievementDisplayName: 'Lab Rat',
+    achievementDescription: 'Collect 10 cubes',
+    unlockRate: 18.2,
+    progress: { current: 3, max: 10 },
+  };
+  const { notice } = buildNotice(message, options, iconFor, { progressBar: true, rarity: true });
+  assert.equal(notice.kind, 'progress');
+  assert.equal(notice.title, 'Lab Rat');
+  assert.equal(notice.body, 'Collect 10 cubes');
+  assert.deepEqual(notice.progress, { percent: 30, label: '3/10' });
+  assert.deepEqual([notice.rarity, notice.showRarity, notice.showProgress], [18.2, true, true]);
+});

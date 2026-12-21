@@ -20,14 +20,16 @@ function buildNotice(message, options, iconFor, look) {
   const style = noticeStyle(look);
   const type = String(message.notificationType || (message.progress ? 'progress' : 'achievement')).toLowerCase();
   const kind = KINDS.includes(type) ? type : 'achievement';
-  const rarity = Number(message.rarityPercent);
+  // `rarityPercent` stops at the rare cut-off; `unlockRate` carries every rate.
+  const rarityRaw = message.rarityPercent != null && message.rarityPercent !== '' ? message.rarityPercent : message.unlockRate;
+  const rarity = Number(rarityRaw);
   const icon = kind === 'playtime' ? message.gameIcon || message.icon : message.icon || message.gameIcon;
   const muted = message.silent === true || (options.toast && options.toast.customAudio === '0');
   // Steam's toast shows one line of body: the Windows "Achievement unlocked" + name + description
   // wording would cut the description, so the name is the title, as in Steam's own toast.
-  const unlock = kind === 'achievement' && !notification.progress;
-  const title = unlock ? message.achievementDisplayName || notification.title : notification.title;
-  const body = unlock || kind === 'platinum' ? message.achievementDescription : notification.message;
+  const named = kind === 'achievement' || kind === 'progress';
+  const title = named ? message.achievementDisplayName || notification.title : notification.title;
+  const body = named || kind === 'platinum' ? message.achievementDescription : notification.message;
   return {
     notice: {
       kind,
@@ -36,7 +38,7 @@ function buildNotice(message, options, iconFor, look) {
       game: text(message.gameDisplayName),
       icon: iconFor(icon),
       progress: notification.progress ? { percent: notification.progress.value, label: text(notification.progress.status) } : null,
-      rarity: message.rarityPercent != null && message.rarityPercent !== '' && Number.isFinite(rarity) ? rarity : null,
+      rarity: rarityRaw != null && rarityRaw !== '' && Number.isFinite(rarity) ? rarity : null,
       platinum: kind === 'platinum' || message.realPlatinum === true || message.trophyGrade === 'platinum',
       steamSound: !muted && !soundFile,
       duration: style.duration,
