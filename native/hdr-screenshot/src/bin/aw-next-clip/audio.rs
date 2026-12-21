@@ -4,7 +4,7 @@
 use std::mem::ManuallyDrop;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, mpsc};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::*;
 use windows::Win32::Media::Audio::*;
@@ -28,6 +28,96 @@ const GAP: i64 = SECOND / 50;
 const HOLD: i64 = SECOND / 10;
 // Longest silence encoded in one go after the sound stopped, as for a gap in the loopback.
 const LONGEST_FILL: i64 = 10 * SECOND;
+// Wait between attempts to reopen a lost sound device, and between checks of the default one.
+const REOPEN: Duration = Duration::from_millis(500);
+pub const FOLLOW_EVERY: Duration = Duration::from_secs(1);
+
+// Text for a failed audio call. Windows has no message for the AUDCLNT_E_* codes, which left the
+// log line empty, so the code is always given.
+pub fn describe(error: &Error) -> String {
+    let code = error.code();
+    let known = if code == AUDCLNT_E_DEVICE_INVALIDATED {
+        "the device was unplugged, disabled or changed"
+    } else if code == AUDCLNT_E_SERVICE_NOT_RUNNING {
+        "the Windows audio service is not running"
+    } else if code == AUDCLNT_E_RESOURCES_INVALIDATED {
+        "Windows reset the audio device"
+    } else if code == HRESULT::from_win32(ERROR_NOT_FOUND.0) {
+        "no default audio device"
+    } else {
+        ""
+    };
+    let text = if known.is_empty() { error.message().trim().to_string() } else { known.to_string() };
+    let hex = format!("{:#010x}", code.0 as u32);
+    if text.is_empty() { format!("error {hex}") } else { format!("{text} ({hex})") }
+}
+
+// The default device of one direction, read once a second: an open stream stays on the device it
+// was opened on, so the capture moves when the user picks or plugs in another one.
+pub struct DefaultDevice {
+    devices: IMMDeviceEnumerator,
+    flow: EDataFlow,
+    id: String,
+    checked: Instant,
+}
+
+impl DefaultDevice {
+    pub fn new(devices: &IMMDeviceEnumerator, flow: EDataFlow, device: &IMMDevice) -> Result<Self> {
+        Ok(DefaultDevice { devices: devices.clone(), flow, id: route::device_id(device)?, checked: Instant::now() })
+    }
+
+    pub fn moved(&mut self) -> bool {
+        if self.checked.elapsed() < FOLLOW_EVERY {
+            return false;
+        }
+        self.checked = Instant::now();
+        let current = unsafe { self.devices.GetDefaultAudioEndpoint(self.flow, eConsole) }.ok().and_then(|device| route::device_id(&device).ok());
+        current.is_some_and(|id| id != self.id)
+    }
+}
+
+// Losing the sound and getting it back, logged once per change rather than at every retry.
+#[derive(Default)]
+struct Outage {
+    since: Option<i64>,
+    reason: String,
+}
+
+impl Outage {
+    fn failed(&mut self, at: i64, reason: String) -> Option<String> {
+        let line = (self.since.is_none() || reason != self.reason).then(|| format!("audio unavailable, trying again: {reason}"));
+        self.since.get_or_insert(at);
+        self.reason = reason;
+        line
+    }
+
+    fn opened(&mut self, at: i64, source: &str) -> String {
+        self.reason.clear();
+        match self.since.take() {
+            Some(since) => format!("audio: {source}, back after {} ms", (at - since) / (SECOND / 1000)),
+            None => format!("audio: {source}"),
+        }
+    }
+}
+
+// Where a captured packet goes: after the silence that fills a pause in the stream (the last
+// LONGEST_FILL of it at most, so the sound stays on the video's clock), never before what was
+// encoded. Returns the silence as (start, frames) and the packet's time.
+fn place(next: Option<i64>, captured: i64) -> (Option<(i64, i64)>, i64) {
+    let Some(next) = next else { return (None, captured) };
+    if captured - next <= GAP {
+        return (None, next);
+    }
+    let start = next.max(captured - LONGEST_FILL);
+    let frames = (captured - start) * RATE as i64 / SECOND;
+    (Some((start, frames)), start + frames * SECOND / RATE as i64)
+}
+
+// Why a capture ended: a lost device is reopened, an encoder failure ends the sound.
+enum Lost {
+    Device(Error),
+    Encoder(Error),
+}
 
 // The game's sound and the microphone, laid on one timeline before they are encoded together.
 struct Mixer<'a> {
@@ -74,17 +164,22 @@ fn process_client(pid: u32) -> Result<IAudioClient> {
     }
 }
 
-// An endpoint loopback, mixed down here when the endpoint is wider than stereo.
-fn endpoint_client(id: Option<&str>) -> Result<(IAudioClient, Mix)> {
+// An endpoint loopback, mixed down here when the endpoint is wider than stereo; the default output
+// comes with what follows it.
+fn endpoint_client(id: Option<&str>) -> Result<(IAudioClient, Mix, Option<DefaultDevice>)> {
     unsafe {
         let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
         let device = match id {
             Some(id) => devices.GetDevice(&HSTRING::from(id))?,
             None => devices.GetDefaultAudioEndpoint(eRender, eConsole)?,
         };
+        let follow = match id {
+            Some(_) => None,
+            None => Some(DefaultDevice::new(&devices, eRender, &device)?),
+        };
         let mask = route::mix_mask(&device);
         let mix = if route::folds(mask) { Mix::new(mask, mask, 0) } else { Mix::stereo() };
-        Ok((device.Activate(CLSCTX_ALL, None)?, mix))
+        Ok((device.Activate(CLSCTX_ALL, None)?, mix, follow))
     }
 }
 
@@ -268,22 +363,29 @@ impl Mix {
     }
 }
 
-fn open(config: &Config, route: &Route) -> Result<(IAudioClient, String, Mix)> {
+// An opened capture: the client, what it records, its mix, and the default output it follows.
+struct Opened {
+    client: IAudioClient,
+    source: String,
+    mix: Mix,
+    follow: Option<DefaultDevice>,
+}
+
+fn open(config: &Config, route: &Route) -> Result<Opened> {
+    let whole_pc = || endpoint_client(None).map(|(client, mix, follow)| Opened { client, source: "pc".into(), mix, follow });
     if config.audio != AudioSource::Game || config.pid == 0 {
-        let (client, mix) = endpoint_client(None)?;
-        return Ok((client, "pc".into(), mix));
+        return whole_pc();
     }
     let opened = match route {
         Route::Game => process_client(config.pid).map(|client| (client, Mix::stereo())),
         Route::GameMix { mask, speakers, drop, .. } => process_client(config.pid).map(|client| (client, Mix::new(*mask, *speakers, *drop))),
-        Route::Endpoint { id, .. } => endpoint_client(Some(id)),
+        Route::Endpoint { id, .. } => endpoint_client(Some(id)).map(|(client, mix, _)| (client, mix)),
     };
     match opened {
-        Ok((client, mix)) => Ok((client, route::describe(route), mix)),
+        Ok((client, mix)) => Ok(Opened { client, source: route::describe(route), mix, follow: None }),
         Err(error) => {
-            log(&format!("game audio unavailable ({}), recording the whole PC", error.message()));
-            let (client, mix) = endpoint_client(None)?;
-            Ok((client, "pc".into(), mix))
+            log(&format!("game audio unavailable ({}), recording the whole PC", describe(&error)));
+            whole_pc()
         }
     }
 }
@@ -327,22 +429,23 @@ pub fn start(client: &IAudioClient, mask: u32, loopback: bool) -> Result<IAudioC
     }
 }
 
-// Reads one opened client until the recorder stops or the watch picks another route.
-fn read(reader: &IAudioCaptureClient, mix: &mut Mix, pipeline: &mut Pipeline, shared: &Shared, changed: impl Fn() -> bool) -> Result<()> {
+// Reads one opened client until the recorder stops, the watch picks another route or the default
+// output it follows changes.
+fn read(reader: &IAudioCaptureClient, mix: &mut Mix, pipeline: &mut Pipeline, shared: &Shared, mut changed: impl FnMut() -> bool) -> std::result::Result<(), Lost> {
     unsafe {
         while !shared.stop.load(Ordering::Relaxed) && !changed() {
             std::thread::sleep(Duration::from_millis(10));
-            while reader.GetNextPacketSize()? > 0 {
+            while reader.GetNextPacketSize().map_err(Lost::Device)? > 0 {
                 let mut data = std::ptr::null_mut();
                 let (mut frames, mut flags, mut position) = (0u32, 0u32, 0u64);
-                reader.GetBuffer(&mut data, &mut frames, &mut flags, None, Some(&mut position))?;
+                reader.GetBuffer(&mut data, &mut frames, &mut flags, None, Some(&mut position)).map_err(Lost::Device)?;
                 let bytes = frames as usize * FRAME_BYTES;
                 let pcm = if flags & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32 != 0 || data.is_null() {
                     vec![0; bytes]
                 } else {
                     mix.apply(std::slice::from_raw_parts(data, frames as usize * mix.channels() * 2))
                 };
-                reader.ReleaseBuffer(frames)?;
+                reader.ReleaseBuffer(frames).map_err(Lost::Device)?;
                 if bytes == 0 {
                     continue;
                 }
@@ -351,24 +454,48 @@ fn read(reader: &IAudioCaptureClient, mix: &mut Mix, pipeline: &mut Pipeline, sh
                     mixer.game.push(captured, &mic::samples(&pcm));
                     continue;
                 }
-                let time = match pipeline.next {
-                    Some(next) if captured - next > GAP => {
-                        // Nothing was playing for a while: keep the timeline by encoding the silence.
-                        let missing = ((captured - next).min(10 * SECOND) * RATE as i64 / SECOND) as usize;
-                        pipeline.encode(&vec![0; missing * FRAME_BYTES], next, shared)?;
-                        pipeline.next.unwrap()
-                    }
-                    // Never step back: the encoder and the MP4 need increasing times.
-                    Some(next) => next,
-                    None => captured,
-                };
-                pipeline.encode(&pcm, time, shared)?;
+                // Nothing was playing for a while, or the device was lost: the silence keeps the clock.
+                let (silence, time) = place(pipeline.next, captured);
+                if let Some((start, frames)) = silence {
+                    pipeline.encode(&vec![0; frames as usize * FRAME_BYTES], start, shared).map_err(Lost::Encoder)?;
+                }
+                pipeline.encode(&pcm, time, shared).map_err(Lost::Encoder)?;
             }
             // The microphone keeps the track going while the game is silent and sends nothing.
-            pipeline.pull(now() - HOLD, shared)?;
+            pipeline.pull(now() - HOLD, shared).map_err(Lost::Encoder)?;
         }
         Ok(())
     }
+}
+
+// Opens the route and reads it; the outage, if any, ends once the client runs.
+fn listen(config: &Config, route: &Route, pipeline: &mut Pipeline, shared: &Shared, outage: &mut Outage, mut changed: impl FnMut() -> bool) -> std::result::Result<(), Lost> {
+    let Opened { client, source, mut mix, mut follow } = open(config, route).map_err(Lost::Device)?;
+    let reader = start(&client, mix.mask, true).map_err(Lost::Device)?;
+    let mixed = if mix.gains.is_some() { format!(", channels {:#x} mixed down here", mix.mask) } else { String::new() };
+    log(&outage.opened(now(), &format!("{source}{mixed}")));
+    let mut moved = || {
+        let moved = follow.as_mut().is_some_and(DefaultDevice::moved);
+        if moved {
+            log("default output changed, following it");
+        }
+        moved
+    };
+    let result = read(&reader, &mut mix, pipeline, shared, || changed() || moved());
+    unsafe {
+        let _ = client.Stop();
+    }
+    result
+}
+
+// Waits before reopening a lost device, still encoding the microphone so the track goes on.
+fn pause(pipeline: &mut Pipeline, shared: &Shared) -> Result<()> {
+    let until = Instant::now() + REOPEN;
+    while !shared.stop.load(Ordering::Relaxed) && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(10));
+        pipeline.pull(now() - HOLD, shared)?;
+    }
+    Ok(())
 }
 
 fn capture(config: &Config, shared: &Shared, watch: Option<&Watch>, voice: Option<&Mutex<Timeline>>) -> Result<()> {
@@ -378,17 +505,23 @@ fn capture(config: &Config, shared: &Shared, watch: Option<&Watch>, voice: Optio
         let mixer = voice.map(|mic| Mixer { game: Timeline::new(2), mic, limiter: Limiter::new() });
         let mut pipeline = Pipeline { encoder: aac_encoder()?, next: None, mixer };
         *shared.audio_type.lock().unwrap() = Some(crate::type_blob(&pipeline.encoder.GetOutputCurrentType(0)?)?);
-        // A new route reopens the client; the encoder and its timeline go on over the gap.
+        let mut outage = Outage::default();
+        // A new route or a lost device reopens the client; the encoder and its timeline go on over
+        // the gap, so the video never waits for the sound.
         while !shared.stop.load(Ordering::Relaxed) {
             let seen = watch.map_or(0, |watch| watch.version.load(Ordering::Acquire));
             let route = watch.map_or(Route::Game, Watch::route);
-            let (client, source, mut mix) = open(config, &route)?;
-            let reader = start(&client, mix.mask, true)?;
-            log(&format!("audio: {source}{}", if mix.gains.is_some() { format!(", channels {:#x} mixed down here", mix.mask) } else { String::new() }));
             let changed = || watch.is_some_and(|watch| watch.version.load(Ordering::Acquire) != seen);
-            let result = read(&reader, &mut mix, &mut pipeline, shared, changed);
-            let _ = client.Stop();
-            result?;
+            match listen(config, &route, &mut pipeline, shared, &mut outage, changed) {
+                Ok(()) => {}
+                Err(Lost::Device(error)) => {
+                    if let Some(line) = outage.failed(now(), describe(&error)) {
+                        log(&line);
+                    }
+                    pause(&mut pipeline, shared)?;
+                }
+                Err(Lost::Encoder(error)) => return Err(error),
+            }
         }
         Ok(())
     }
@@ -421,7 +554,7 @@ pub fn run(config: &Config, shared: &Shared) {
             });
         }
         if let Err(error) = capture(config, shared, watch.as_ref(), voice.as_ref()) {
-            log(&format!("audio stopped, clips continue without sound: {}", error.message()));
+            log(&format!("audio stopped, clips continue without sound: {}", describe(&error)));
         }
         done.store(true, Ordering::Relaxed);
     });
@@ -502,6 +635,50 @@ mod tests {
         let frame = pcm(&[1000, 1000, 1000, 0, 1000, 1000, 1000, 1000]);
         let expected = (1000.0f32 * (1.0 + 0.707 + 0.854 + 0.522 + 0.913 + 0.404)).round() as i16;
         assert_eq!(mix.apply(&frame), pcm(&[expected, expected]));
+    }
+
+    #[test]
+    fn a_lost_device_is_named_with_its_code_where_windows_has_no_text() {
+        // The tester's empty "audio stopped" reason: Windows has no message for this code.
+        assert_eq!(Error::from(AUDCLNT_E_DEVICE_INVALIDATED).message().trim(), "");
+        assert_eq!(describe(&Error::from(AUDCLNT_E_DEVICE_INVALIDATED)), "the device was unplugged, disabled or changed (0x88890004)");
+        assert_eq!(describe(&Error::from(HRESULT(0x8889_0099_u32 as i32))), "error 0x88890099");
+        assert_eq!(describe(&Error::new(E_FAIL, "no AAC encoder")), "no AAC encoder (0x80004005)");
+    }
+
+    #[test]
+    fn an_outage_is_logged_when_it_starts_and_changes_then_its_length_on_return() {
+        let mut outage = Outage::default();
+        assert_eq!(outage.opened(0, "pc"), "audio: pc");
+        let lost = outage.failed(SECOND, "gone (0x88890004)".into());
+        assert_eq!(lost.as_deref(), Some("audio unavailable, trying again: gone (0x88890004)"));
+        assert_eq!(outage.failed(SECOND + SECOND / 2, "gone (0x88890004)".into()), None, "a retry failing the same way is quiet");
+        assert!(outage.failed(2 * SECOND, "no default audio device (0x80070490)".into()).is_some());
+        assert_eq!(outage.opened(3 * SECOND + SECOND / 4, "pc"), "audio: pc, back after 2250 ms");
+        // The next loss is a new outage, logged and timed from its own start.
+        assert!(outage.failed(10 * SECOND, "gone (0x88890004)".into()).is_some());
+        assert_eq!(outage.opened(11 * SECOND, "pc"), "audio: pc, back after 1000 ms");
+    }
+
+    #[test]
+    fn sound_after_a_gap_lands_at_its_capture_time_behind_silence() {
+        let ms = SECOND / 1000;
+        assert_eq!(place(None, 5 * SECOND), (None, 5 * SECOND));
+        // A late packet within the tolerance follows on, never steps back.
+        assert_eq!(place(Some(SECOND), SECOND + 5 * ms), (None, SECOND));
+        assert_eq!(place(Some(SECOND), SECOND - 5 * ms), (None, SECOND));
+        assert_eq!(place(Some(0), 300 * ms), (Some((0, 14_400)), 300 * ms));
+    }
+
+    #[test]
+    fn a_long_outage_skips_ahead_instead_of_drifting_behind_the_video() {
+        // 25 s without sound: only the last 10 s are filled, and the sound resumes on time.
+        let (silence, time) = place(Some(0), 25 * SECOND);
+        assert_eq!(silence, Some((15 * SECOND, 10 * RATE as i64)));
+        assert_eq!(time, 25 * SECOND);
+        // Times that do not fall on a frame stay within one frame of the capture time.
+        let (_, time) = place(Some(7), 25 * SECOND + 1234);
+        assert!((25 * SECOND + 1234 - time).abs() < SECOND / RATE as i64);
     }
 
     #[test]

@@ -10,6 +10,7 @@ use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::*;
 use windows::core::*;
 
+use crate::audio::DefaultDevice;
 use crate::ring::SECOND;
 use crate::{log, now};
 
@@ -23,6 +24,7 @@ const KEEP: i64 = 2 * SECOND;
 // The microphone at its recorded level, the level Windows' own settings and boost give it.
 const MIC_GAIN: f32 = 1.0;
 const RETRY: Duration = Duration::from_secs(5);
+const REOPEN: Duration = Duration::from_millis(500);
 const POLL: Duration = Duration::from_millis(10);
 // The limiter holds the mix under -1 dBFS, the margin AAC needs, and lets go over about 200 ms.
 pub const CEILING: f32 = 32767.0 * 0.891;
@@ -162,25 +164,29 @@ fn reason(error: &Error) -> String {
     } else if code == AUDCLNT_E_DEVICE_INVALIDATED {
         "the microphone was unplugged or turned off".into()
     } else {
-        error.message()
+        crate::audio::describe(error)
     }
 }
 
 // Records the default capture device until `stop`, without ever failing the clip: a missing,
-// refused or unplugged microphone is logged once and asked for again every few seconds.
+// refused or unplugged microphone is logged once and asked for again every few seconds, and a
+// new default device is followed.
 pub fn run(timeline: &Mutex<Timeline>, stop: impl Fn() -> bool) {
     let mut last = String::new();
     while !stop() {
         let error = match capture(timeline, &stop, &mut last) {
-            Ok(()) => return,
+            // Stopped, or the default device changed: the loop decides.
+            Ok(()) => continue,
             Err(error) => reason(&error),
         };
+        // A microphone lost while recording (`last` cleared on opening) is asked for again at once.
+        let wait = if last.is_empty() { REOPEN } else { RETRY };
         if error != last {
             log(&format!("microphone left out of clips: {error}"));
             last = error;
         }
         let waited = Instant::now();
-        while !stop() && waited.elapsed() < RETRY {
+        while !stop() && waited.elapsed() < wait {
             std::thread::sleep(Duration::from_millis(100));
         }
     }
@@ -190,18 +196,26 @@ fn capture(timeline: &Mutex<Timeline>, stop: &impl Fn() -> bool, last: &mut Stri
     unsafe {
         let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
         let device = devices.GetDefaultAudioEndpoint(eCapture, eConsole)?;
+        let mut follow = DefaultDevice::new(&devices, eCapture, &device)?;
         let client: IAudioClient = device.Activate(CLSCTX_ALL, None)?;
         // One channel at 48 kHz: Windows converts the device's own format.
         let reader = crate::audio::start(&client, crate::route::CENTRE, false)?;
         log("microphone: default recording device");
         last.clear();
-        let result = read(&reader, timeline, stop);
+        let mut moved = || {
+            let moved = follow.moved();
+            if moved {
+                log("default recording device changed, following it");
+            }
+            moved
+        };
+        let result = read(&reader, timeline, || stop() || moved());
         let _ = client.Stop();
         result
     }
 }
 
-fn read(reader: &IAudioCaptureClient, timeline: &Mutex<Timeline>, stop: &impl Fn() -> bool) -> Result<()> {
+fn read(reader: &IAudioCaptureClient, timeline: &Mutex<Timeline>, mut stop: impl FnMut() -> bool) -> Result<()> {
     unsafe {
         while !stop() {
             std::thread::sleep(POLL);

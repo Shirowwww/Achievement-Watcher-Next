@@ -129,7 +129,7 @@ fn text(store: &IPropertyStore, key: &PROPERTYKEY) -> String {
     }
 }
 
-fn device_id(device: &IMMDevice) -> Result<String> {
+pub fn device_id(device: &IMMDevice) -> Result<String> {
     unsafe {
         let id = device.GetId()?;
         let result = id.to_string().unwrap_or_default();
