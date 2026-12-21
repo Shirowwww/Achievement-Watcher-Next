@@ -123,6 +123,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Achievement toasts in Steam's Game Mode show the description.** The Decky plugin titled them
   "Achievement unlocked" and Steam's toast cut the body after the achievement's name. The name is
   now the title and the description the body, like Steam's own toast.
+- **Game Mode toasts show the rarity and progress details (#298).** A common achievement's toast
+  had no rarity, and a progress toast showed only a generic title. Both now carry the achievement's
+  name, description and unlock rate, like an unlock.
 - **A game moved off your drives leaves "Show installed games only".** When its folder and the
   executable you picked for it were both gone, a refresh still counted it as installed. The picked
   executable is still remembered, and the game counts as installed again once it is back.
