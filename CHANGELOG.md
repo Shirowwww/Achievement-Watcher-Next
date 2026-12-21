@@ -88,9 +88,18 @@ renamed in 3.9.0 and the history is kept under one file.
 - **TrophyNX.** Achievements from TrophyNX on a modded Nintendo Switch: add the SD card, or a copy of
   its switch/TrophyNX folder, in Settings > Folders. The library lists every game it tracks with its
   icon and progress, and the Watchdog announces unlocks when the card's unlock file changes.
+- **Switch emulators.** Switch games played on Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu or yuzu
+  now show up with achievements, scored from their saves with TrophyNX's community lists (downloaded
+  at most once a day and kept for offline use). AW finds the emulators and saves on its own, on
+  Windows and Linux, keeps an unlock even if the save is later deleted, and the Watchdog announces it
+  a few seconds after the game saves. Launch and day-count achievements stay locked for now. Turn it
+  off in Settings > Sources > Switch emulators.
 - **Pause and enlarge a popup.** Settings > Notification: a key (Shift+Tab by default) or a controller
-  combo (Guide+B) freezes the popup on screen and shows it larger with its description. Press again
-  to resume. Off by default.
+  combo (Guide+B) freezes the popup on screen and shows it as a full card: icon, trophy tier,
+  description, rarity, the game's progress bar and the keys that resume it. PS5, Xbox, Compact or
+  the popup's own colour, with its size, tint, background and blocks set from Settings, a preview
+  behind the eye button, and a short animation (off with reduced motion). Press again to resume.
+  Off by default.
 - **Ownership mark setting (#300).** Settings > Appearance > Library tiles > Ownership mark hides the
   small "i" on tiles. With the platform icon, the health dot and the mark all hidden, long game names
   wrap onto two lines instead of being cut.
