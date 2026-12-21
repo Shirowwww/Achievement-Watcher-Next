@@ -39,6 +39,8 @@ description: "Руководства по установке, настройке
 | [Дополнительные инструменты](advanced.md) | Обслуживание, очистка кэшей, сбросы, ручные игры, диагностика |
 | [Настройка Goldberg / GBE](emulator-setup.md) | Проверка или исправление эмулируемой игры Steam |
 | [Настройка Uplay, R1 и R2](uplay-r2.md) | То же для игр Ubisoft |
+| [Popup для GOG, Ubisoft, EA и Xbox](../store-achievement-popups.md) | Всплывающие уведомления для игр из магазинов, кроме Steam, и что нужно каждому |
+| [Расширение для Playnite](../playnite.md) | Достижения в Playnite для каждой игры, которую отслеживает AW Next |
 | [Сравнение](comparison.md) | Чем AW Next отличается от Achievement Watcher 2.x и Achievements |
 | [Галереи сообщества](community-galleries.md) | Пресеты и темы других людей и как поделиться своими |
 

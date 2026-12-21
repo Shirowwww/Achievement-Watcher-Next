@@ -42,7 +42,9 @@ Read in order or jump to what you need. Each page ends with a link to the next o
 | [Advanced tools](advanced.md) | Maintenance, cache clearing, resets, manual games, diagnostics |
 | [Goldberg / GBE setup](emulator-setup.md) | Checking or repairing an emulated Steam game |
 | [Uplay setup, R1 and R2](uplay-r2.md) | The same for Ubisoft games |
-| [Comparison](comparison.md) | How AW Next differs from Achievement Watcher 2.x and Achievements |
+| [GOG, Ubisoft, EA and Xbox popups](store-achievement-popups.md) | Popups for store games other than Steam, and what each store needs |
+| [Playnite extension](playnite.md) | Achievements in Playnite for every game AW Next tracks |
+| [Comparison](comparison.md) | AW Next next to Steam Achievement Notifier, Sentinel, Achievements and Achievement Watcher 2.x |
 | [Community galleries](community-galleries.md) | Presets and themes from other people, and sharing yours |
 
 While the app is open, **Settings > Help** is the quickest reference: it uses your own hotkey,

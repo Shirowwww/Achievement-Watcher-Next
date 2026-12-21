@@ -40,6 +40,8 @@ Leia em ordem ou vá direto ao que precisa. Cada página termina com um link par
 | [Ferramentas avançadas](advanced.md) | Manutenção, limpar caches, redefinições, jogos manuais, diagnóstico |
 | [Configuração do Goldberg / GBE](emulator-setup.md) | Verificar ou reparar um jogo Steam emulado |
 | [Configuração do Uplay, R1 e R2](uplay-r2.md) | O mesmo para jogos da Ubisoft |
+| [Popups de GOG, Ubisoft, EA e Xbox](../store-achievement-popups.md) | Popups para jogos de lojas além da Steam, e o que cada uma precisa |
+| [Extensão do Playnite](../playnite.md) | Conquistas no Playnite para cada jogo que o AW Next acompanha |
 | [Comparação](comparison.md) | Como o AW Next difere do Achievement Watcher 2.x e do Achievements |
 | [Galerias da comunidade](community-galleries.md) | Presets e temas de outras pessoas, e compartilhar os seus |
 

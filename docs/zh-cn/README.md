@@ -39,6 +39,8 @@ description: "Achievement Watcher Next 的安装、配置与故障排除指南�
 | [高级工具](advanced.md) | 维护、清除缓存、重置、手动添加游戏、诊断 |
 | [Goldberg / GBE 设置](emulator-setup.md) | 检查或修复模拟运行的 Steam 游戏 |
 | [Uplay 设置，R1 和 R2](uplay-r2.md) | 适用于 Ubisoft 游戏的同类设置 |
+| [GOG、Ubisoft、EA 和 Xbox 的 popup](../store-achievement-popups.md) | Steam 以外商店游戏的成就 popup，以及每个商店的要求 |
+| [Playnite 扩展](../playnite.md) | 在 Playnite 中查看 AW Next 追踪的每个游戏的成就 |
 | [对比](comparison.md) | AW Next 与 Achievement Watcher 2.x 和 Achievements 的区别 |
 | [社区画廊](community-galleries.md) | 他人的预设和主题，以及分享你自己的 |
 
