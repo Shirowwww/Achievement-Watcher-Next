@@ -113,6 +113,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Xbox 360 recompiled games show each achievement's own picture.** Some showed the game's icon or
+  a blank because AW guessed the picture from the achievement number; it now uses the game's own
+  artwork, then the picture for the real image id.
 - **Achievements are back on Steam's pages with the December 2026 Steam client.** The new client
   renamed the achievement query and builds icon addresses itself, which left library pages empty and
   icons blank. Millennium plugin 0.1.7 fixes both, greys the locked icons of sources with no grey

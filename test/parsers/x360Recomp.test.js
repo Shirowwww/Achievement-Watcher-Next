@@ -29,9 +29,9 @@ function write(file, content) {
 
 const rexToml = (ids) => `# Achievement unlock state - managed by ReXGlue runtime\n\n${ids.map((id) => `[unlocked.${id}]\nfiletime = ${FILETIME}\n`).join('\n')}`;
 
-function dboxEntry(id, { en = `Ach ${id}`, fr = `Succes ${id}`, secret = false } = {}) {
+function dboxEntry(id, { en = `Ach ${id}`, fr = `Succes ${id}`, secret = false, image = id } = {}) {
   const loc = (identifier, name) => ({ locale: { identifier }, name, description: `${name} desc`, locked_description: `${name} locked` });
-  return { title_id: TITLE, achievement_id: id, gamerscore: 10, is_secret: secret, is_revoked: false, localizations: [loc('en_US', en), loc('fr_FR', fr)] };
+  return { title_id: TITLE, achievement_id: id, gamerscore: 10, is_secret: secret, is_revoked: false, ...(image ? { image_id: image } : {}), localizations: [loc('en_US', en), loc('fr_FR', fr)] };
 }
 
 function fakeFetch(achievements, { name = 'Sample Title', fail = false } = {}) {
@@ -206,12 +206,24 @@ test('the schema comes from dbox.tools in the chosen language, with icons only w
   await x360.getGameData({ format: 'toml', titleId: TITLE }, 'german', { fetchImpl: host.fetchImpl });
   assert.equal(host.calls.schema, 1);
 
-  // Ids 46.. do not match images numbered 1..N: no guessed pictures.
-  const offset = fakeFetch([dboxEntry(46), dboxEntry(47)]);
+  // dbox.tools carries no image id here: the number is never taken for one.
+  const offset = fakeFetch([dboxEntry(46, { image: 0 }), dboxEntry(47, { image: 0 })]);
   const shifted = await x360.getGameData({ format: 'tsv', titleId: '415608B2' }, 'english', { fetchImpl: offset.fetchImpl });
   assert.equal(offset.calls.images.length, 0);
   assert.ok(shifted.achievement.list.every((a) => a.icon === ''));
   assert.equal(shifted.achievement.list[0].displayName, 'Ach 46');
+});
+
+test('a picture follows the image id dbox.tools gives, never the achievement number', async (t) => {
+  const root = tempDir(t);
+  x360.setDataRoot(root);
+  t.after(() => x360.setDataRoot(''));
+
+  // Ids 1..N, but every picture is one further (Turtles in Time) or the ids start at 46 (Spider-Man).
+  const host = fakeFetch([dboxEntry(1, { image: 2 }), dboxEntry(2, { image: 3 }), dboxEntry(46, { image: 9 })]);
+  const game = await x360.getGameData({ format: 'toml', titleId: '584109D2' }, 'english', { fetchImpl: host.fetchImpl });
+  assert.deepEqual(host.calls.images.map((url) => url.split('/').pop()).sort(), ['2', '3', '9']);
+  assert.ok(game.achievement.list.every((a) => a.icon.endsWith(`/${{ 1: 2, 2: 3, 46: 9 }[a.name]}.png`)));
 });
 
 test('an unreachable site throws when nothing is cached, and a stale copy answers otherwise', async (t) => {
@@ -276,7 +288,8 @@ test('the game executable is the schema: its languages, its secret flag and its 
   const [record] = x360.scan(path.join(root, 'Games'));
   assert.equal(record.data.xex, path.join(game, 'assets', 'default.xex'));
   // dbox.tools knows a DLC achievement the executable does not.
-  const host = fakeFetch([dboxEntry(1), dboxEntry(2), dboxEntry(3, { fr: 'DLC' })], { name: 'Full Title Name' });
+  // The executable names image 8 for achievement 2 but ships no picture for it; dbox.tools says 9, the executable wins.
+  const host = fakeFetch([dboxEntry(1), dboxEntry(2, { image: 9 }), dboxEntry(3, { fr: 'DLC', image: 5 })], { name: 'Full Title Name' });
   const data = await x360.getGameData(record.data, 'french', { fetchImpl: host.fetchImpl });
 
   assert.equal(data.name, 'Full Title Name');
@@ -291,11 +304,12 @@ test('the game executable is the schema: its languages, its secret flag and its 
     data.achievement.list.map((a) => [a.name, a.displayName, a.hidden, Boolean(a.icon)]),
     [
       ['1', 'Pont', 0, true],
-      ['2', 'Hidden', 1, false],
-      ['3', 'DLC', 0, false],
+      ['2', 'Hidden', 1, true],
+      ['3', 'DLC', 0, true],
     ]
   );
-  assert.equal(host.calls.images.length, 0, 'image ids 7/8 prove ids are not image ids, so the DLC gets no guessed picture');
+  assert.deepEqual(host.calls.images.map((url) => url.split('/').pop()).sort(), ['5', '8'], "its own picture is never asked for; the missing ones come by their real image ids");
+  assert.ok(data.achievement.list[1].icon.endsWith('/8.png') && data.achievement.list[2].icon.endsWith('/5.png'));
 });
 
 test('an extraction that could not run is tried again, one that read the file is not', async (t) => {
@@ -429,7 +443,7 @@ test('a network that cuts dbox.tools late costs one wait per load, not one per r
   const events = [];
   // The connection is reset only after a while, as on the reporter's network.
   const fetchImpl = async (url) => {
-    const host = new URL(url).hostname === 'download.xbox.com' ? 'art' : 'dbox';
+    const host = { 'download.xbox.com': 'art', 'image.xboxlive.com': 'icons' }[new URL(url).hostname] || 'dbox';
     events.push(`${host} asked`);
     await new Promise((resolve) => setTimeout(resolve, 60));
     events.push(`${host} failed`);
