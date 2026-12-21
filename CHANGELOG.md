@@ -96,6 +96,11 @@ renamed in 3.9.0 and the history is kept under one file.
   wrap onto two lines instead of being cut.
 - **Game name switches in the theme designer**, one per line, as in Steam Achievement Notifier.
 
+- **Killzone 2 PC (K2XPC) (#307).** PS3 ports that save trophies as text in
+  `userdata/dev_hdd0/home/<user>/trophy` now show up with their trophies, unlock dates and
+  notifications, the trophy list read from your own disc copy under "UPDATE AND GAME DATA HERE" or
+  the folder `k2xpc.cfg` names.
+
 ### Improved
 
 - **Pictures for RecompLauncher achievements.** Achievements from RecompLauncher's own lists used to
@@ -122,6 +127,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Steam Achievement Notifier packs with inline SVG pictures.** A pack's own card, such as AETHER in
+  TBHB Patcher 1.3, was refused on import when its stylesheet drew pictures inline. They are now
+  re-encoded and kept; only a picture holding a script or an outside link is dropped.
 - **Six more Uplay functions in the Uplay R1 emulator.** Far Cry 4 closed within seconds after the
   Ubisoft fix, and the emulator AW Next installs lacked six functions that the crack's own loader
   provides (platform start, locale, installation error, rich presence). The emulator now has them,
