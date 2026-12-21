@@ -11,6 +11,8 @@ const { userDataDir } = require('./userData.js');
 const { sharedAppModulePath } = require('./sharedAppModule.js');
 const { gameIconsFile } = require(sharedAppModulePath('util/gameIconStore.js'));
 const { iconCacheDir, steamDbCoversFile } = require(sharedAppModulePath('util/dataLayout.js'));
+// The file under cfg/ where app/util/coverStore.js keeps the covers picked in the library.
+const COVERS_FILE = 'covers.db';
 
 function readJson(filePath) {
   try {
@@ -175,11 +177,11 @@ function highResExecutableIcon(appid, options = {}) {
   instead of turning the card's thumbnail into an empty box.
 */
 function customGameIcon(appid, options = {}) {
-  const id = String(appid == null ? '' : appid).trim();
-  if (!id) return null;
-  const root = options.userDataRoot || userDataDir();
-  const map = readJsonCached(gameIconsFile(root));
-  const value = map && typeof map === 'object' ? map[id] : null;
+  return pickedPicture(gameIconsFile(options.userDataRoot || userDataDir()), appid, (value) => value);
+}
+
+// A picked URL that still resolves: a remote picture, or a local file that is still there.
+function resolvedPick(value) {
   if (!value || typeof value !== 'string') return null;
   if (isImageUrl(value)) return value;
   if (!/^file:/i.test(value)) return null;
@@ -189,6 +191,24 @@ function customGameIcon(appid, options = {}) {
   } catch {
     return null;
   }
+}
+
+function pickedPicture(file, appid, valueOf) {
+  const id = String(appid == null ? '' : appid).trim();
+  if (!id) return null;
+  const map = readJsonCached(file);
+  const entry = map && typeof map === 'object' && Object.prototype.hasOwnProperty.call(map, id) ? map[id] : null;
+  return resolvedPick(entry == null ? null : valueOf(entry));
+}
+
+/*
+  The cover the user picked for the game in the library (cfg/covers.db, app/util/coverStore.js): one
+  per tile shape, or one older value for both. A notification's game art is wide, so the wide pick
+  comes first; the tall one is still the user's choice over a guess.
+*/
+function customGameArt(appid, options = {}) {
+  const file = path.join(options.userDataRoot || userDataDir(), 'cfg', COVERS_FILE);
+  return pickedPicture(file, appid, (entry) => (typeof entry === 'string' ? entry : entry && (entry.landscape || entry.portrait)));
 }
 
 function normalizedAppid(appid) {
@@ -237,4 +257,12 @@ function applyCustomGameIcon(message, options = {}) {
   return message;
 }
 
-module.exports = { steamHeaderImage, steamLibraryImage, steamSquareLogo, customGameIcon, applyCustomGameIcon, executableIcon, highResExecutableIcon };
+// The game art of a notification (a SAN theme's background, a preset's or a toast's hero picture).
+function applyCustomCover(message, options = {}) {
+  if (!message) return message;
+  const picked = customGameArt(message.appid, options) || customGameArt(message.steamappid, options);
+  if (picked) message.image = picked;
+  return message;
+}
+
+module.exports = { steamHeaderImage, steamLibraryImage, steamSquareLogo, customGameIcon, applyCustomGameIcon, customGameArt, applyCustomCover, executableIcon, highResExecutableIcon };

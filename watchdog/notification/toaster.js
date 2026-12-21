@@ -12,7 +12,7 @@ const { sourcePlatform } = require('../util/presetLocator.js');
 const { broadcast, isDeckyListening, noteForSteamBridge } = require('../websocket.js');
 const { arePopupsSuppressed, fullscreenKind, FULLSCREEN_KIND } = require('../queryUserNotificationState.js');
 const { gameDisplayCenter } = require('../util/gameDisplay.js');
-const { applyCustomGameIcon } = require('../util/steamArtwork.js');
+const { applyCustomGameIcon, applyCustomCover } = require('../util/steamArtwork.js');
 const { applyLibraryArt } = require('../util/libraryArtwork.js');
 const transportPolicy = require('./transportPolicy.js');
 const transportMemory = require('../util/transportMemory.js');
@@ -336,6 +336,7 @@ module.exports = async (message, option = {}) => {
     }
     applyGameTitle(message, option);
     applyCustomGameIcon(message);
+    applyCustomCover(message);
     applyLibraryArt(message);
     // Playtime uses the game title, not an achievement label, unless the user wrote their own words.
     if (message.notificationType === 'playtime') applyPlaytimeText(message);

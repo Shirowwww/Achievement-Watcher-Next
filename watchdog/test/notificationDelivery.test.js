@@ -95,7 +95,7 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
     },
     '../util/gameDisplay.js': { gameDisplayCenter: () => gameDisplay },
     // No icon picked: the payloads below stay what their callers built (customGameIcon.test.js).
-    '../util/steamArtwork.js': { applyCustomGameIcon: (message) => message },
+    '../util/steamArtwork.js': { applyCustomGameIcon: (message) => message, applyCustomCover: (message) => message },
     // The real lookup, over this suite's own data folder (no library unless a test writes one).
     '../util/libraryArtwork.js': require(path.join(__dirname, '..', 'util', 'libraryArtwork.js')),
     './transportPolicy.js': policy,
