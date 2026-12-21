@@ -287,13 +287,31 @@ function forwardingShimText(shim) {
       );
 }
 
-// Said instead of applying anything; a loader an earlier fix swapped out is offered back.
-async function refuseForwardingShim(shim, gameDir, appid) {
-  const buttons = shim.replaced ? [t('cancel', 'Cancel', 'Annuler'), `${t('restore', 'Restore', 'Restaurer')}…`] : [t('ok', 'OK', 'OK')];
+// ui/uplayProxy.js loads after this script; a page without it offers no proxy.
+function proxyOffered(gameDir) {
+  return typeof uplayProxyCanOffer === 'function' && uplayProxyCanOffer(gameDir);
+}
+
+// Said instead of applying anything; a loader an earlier fix swapped out is offered back, and the
+// achievement proxy, which keeps the release's loader running, is offered when Settings turns it on.
+async function refuseForwardingShim(shim, gameDir, appid, game = null) {
+  const proxy = !shim.replaced && proxyOffered(gameDir);
+  const buttons = shim.replaced
+    ? [t('cancel', 'Cancel', 'Annuler'), `${t('restore', 'Restore', 'Restaurer')}…`]
+    : proxy
+      ? [t('cancel', 'Cancel', 'Annuler'), `${t('gh-action-install-uplay-proxy', 'Set up the achievement proxy', 'Installer le proxy de succès')}…`]
+      : [t('ok', 'OK', 'OK')];
   const choice = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
     type: 'warning',
     title: t('uplay-forwarding-shim-title', 'The Ubisoft fix can’t be used on this game', 'Le correctif Ubisoft ne peut pas être utilisé sur ce jeu'),
-    message: forwardingShimText(shim),
+    message: proxy
+      ? t(
+          'gh-why-uplay-forwarding-shim-proxy',
+          'This release’s Uplay loader ({loader}) only passes every call on to {target}, the crack’s own Ubisoft emulator, so the Ubisoft fix cannot replace it. The achievement proxy can stand in front of it instead: the crack keeps running and every achievement it accepts is copied where AW Next reads it.',
+          'Le loader Uplay de cette release ({loader}) ne fait que transmettre chaque appel à {target}, l’émulateur Ubisoft du crack : le correctif Ubisoft ne peut donc pas le remplacer. Le proxy de succès peut se placer devant lui : le crack continue de tourner et chaque succès qu’il accepte est copié là où AW Next le lit.',
+          { loader: path.basename(shim.loader), target: path.basename(shim.target) }
+        )
+      : forwardingShimText(shim),
     detail: `${shim.loader}\n→ ${shim.target}`,
     buttons,
     defaultId: buttons.length - 1,
@@ -301,6 +319,39 @@ async function refuseForwardingShim(shim, gameDir, appid) {
     noLink: true,
   });
   if (shim.replaced && choice === 1) await restoreUplayR2Backup(gameDir, appid, shim.backup);
+  if (proxy && choice === 1) await runUplayProxyOffer({ game, gameDir, appid });
+}
+
+// The proxy, set up from a refusal dialog: its own failure is reported here, not as the fix's.
+async function runUplayProxyOffer({ game, gameDir, appid }) {
+  try {
+    return await applyUplayProxy({ game, gameDir, appid });
+  } catch (err) {
+    debug.error(`[${appid}] achievement proxy failed => ${formatErr(err)}`);
+    reportUplayProxyFailure(err);
+    return null;
+  }
+}
+
+// A loader whose signature the game checks: no emulator may replace it, but the proxy keeps it.
+async function offerProxyForSignatureCheck({ game, gameDir, appid }) {
+  if (!proxyOffered(gameDir)) return false;
+  const buttons = [t('cancel', 'Cancel', 'Annuler'), `${t('gh-action-install-uplay-proxy', 'Set up the achievement proxy', 'Installer le proxy de succès')}…`];
+  const choice = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'warning',
+    title: t('uplay-forwarding-shim-title', 'The Ubisoft fix can’t be used on this game', 'Le correctif Ubisoft ne peut pas être utilisé sur ce jeu'),
+    message: t(
+      'uplay-signature-proxy-offer',
+      'This game checks the signature of its Uplay loader, so the Ubisoft fix cannot replace it. The achievement proxy keeps the release’s own loader running and may still work; if the game no longer starts, remove the proxy again.',
+      'Ce jeu vérifie la signature de son loader Uplay : le correctif Ubisoft ne peut donc pas le remplacer. Le proxy de succès garde le loader de la release en marche et peut quand même fonctionner ; si le jeu ne démarre plus, retire le proxy.'
+    ),
+    buttons,
+    defaultId: 1,
+    cancelId: 0,
+    noLink: true,
+  });
+  if (choice === 1) await runUplayProxyOffer({ game, gameDir, appid });
+  return true;
 }
 
 // One renderer Uplay R1/R2 repair entry point for the context menu, Game Health, and Fix all. The
@@ -313,7 +364,7 @@ async function applyUplayR2Repair({ game, gameDir, appid, box = null, interactiv
   const shim = uplayR2.forwardingShimState(gameDir);
   if (shim) {
     if (!interactive) throw uplayR2Installer.forwardingShimError(shim);
-    await refuseForwardingShim(shim, gameDir, id);
+    await refuseForwardingShim(shim, gameDir, id, game);
     return null;
   }
   const record = game && typeof game === 'object' ? game : {};
@@ -436,6 +487,7 @@ async function applyUplayR2Repair({ game, gameDir, appid, box = null, interactiv
       installPlan = uplayR2Installer.planInstall({ gameDir, dlls: cache, loaderPaths: emu.dll, exePath: detectedExe, trustedInstall });
     }
     if (installPlan.issues.some((issue) => issue.code === 'LOADER_SIGNATURE_CHECKED')) {
+      if (interactive && (await offerProxyForSignatureCheck({ game, gameDir, appid: id }))) return null;
       throw new Error('This game checks the signature of its Uplay loader and refuses any emulator in its place, so its files were left untouched');
     }
     if (!installPlan.safe) throw new Error(`No safe Uplay R1/R2 loader target: ${installPlan.issues.map((issue) => issue.code).join(', ')}`);

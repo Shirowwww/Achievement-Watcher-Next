@@ -36,6 +36,7 @@ const {
   detectEmulator,
   forwardingShim,
   findForwardingShims,
+  isAchievementProxy,
   inspectLoader,
   inspectInstalledLoaders,
   looksLikeUplayInstall,
@@ -1422,7 +1423,19 @@ function diagnose({ gameDir, appid, name, loaderPaths = null, mapping: suppliedM
     add('error', 'NO_GAME_DIR', `Game folder not found: ${gameDir}`);
     return report;
   }
-  if (forwardingShimFindings(report, Array.isArray(loaderPaths) ? loaderPaths.filter((file) => fs.existsSync(file)) : detectEmulator(gameDir).dll)) {
+  const presentLoaders = Array.isArray(loaderPaths) ? loaderPaths.filter((file) => fs.existsSync(file)) : detectEmulator(gameDir).dll;
+  // The achievement proxy in front of the release's loader: the crack still serves the game, so no
+  // emulator check below applies. Required here, not at the top: uplayProxy.js requires this file.
+  const proxy = require(path.join(__dirname, 'uplayProxy.js')).proxyReport(gameDir, presentLoaders);
+  if (proxy) {
+    report.dll = presentLoaders;
+    report.proxy = proxy;
+    report.mapping = suppliedMapping || resolveSteamMapping({ appid, name, gameDir });
+    report.issues.push(...proxy.issues);
+    report.ok = proxy.issues.length === 0;
+    return report;
+  }
+  if (forwardingShimFindings(report, presentLoaders)) {
     return report;
   }
 
@@ -1930,6 +1943,7 @@ module.exports = {
   detectEmulator,
   forwardingShim,
   findForwardingShims,
+  isAchievementProxy,
   replacedForwardingShim,
   forwardingShimState,
   inspectLoader,

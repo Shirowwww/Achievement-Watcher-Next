@@ -91,7 +91,7 @@ Wayland では、AW Next はネイティブの Wayland ゲームで押された�
 実績を読むだけでは何も変わりません。修復ツール (ゲームの右クリックメニューの **エミュレーターとツール** と、設定のエミュレーター関連のタブ) はゲームフォルダーに書き込みますが、必ずあなたの確認の後で、バックアップを取ります。自動修復は既定でオフです。所有しているゲームにだけ使ってください。データの照会と、接続したアカウント以外に、この PC から出ていくものはありません。[この PC から出ていくもの](README.md#what-leaves-this-pc)を参照してください。
 
 ### ウイルス対策ソフトがファイルを検出または削除した {#my-antivirus-flagged-or-removed-a-file}
-ほぼ確実に Steam エミュレーターか Ubisoft ローダーで、誤検出です。これらのファイルは Steam や Ubisoft Connect の代わりになるもので、まさにウイルス対策ソフトが監視する動作です。書き込まれるのは、修復を実行したとき、Ubisoft のタブを開いたとき、自動修復をオンにしたときだけです。ファイルを許可するか、`%APPDATA%\Achievement Watcher Next\cache` を除外してください。保護を無効にしないでください。[トラブルシューティング → ウイルス対策](troubleshooting.md#antivirus-or-smartscreen-warning)を参照してください。
+ほぼ確実に Steam エミュレーターか Ubisoft ローダーで、誤検出です。これらのファイルは Steam や Ubisoft Connect の代わりになるもので、まさにウイルス対策ソフトが監視する動作です。書き込まれるのは、修復を実行したとき、Ubisoft のタブを開いたとき、自動修復をオンにしたときだけです。自分で設定する Ubisoft の実績プロキシも同じです。ファイルを許可するか、`%APPDATA%\Achievement Watcher Next\cache` を除外してください。保護を無効にしないでください。[トラブルシューティング → ウイルス対策](troubleshooting.md#antivirus-or-smartscreen-warning)を参照してください。
 
 ### Windows SmartScreen がインストーラーについて警告する {#windows-smartscreen-warns-about-the-installer}
 リリースは商用ではなくプロジェクト独自の証明書で署名されているため、SmartScreen が確認を求めることがあります。この証明書をインストールする必要はなく、内蔵のアップデートはこの証明書で署名されたファイルだけをインストールします。ダウンロードは[公式リリースページ](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)からだけにしてください。インストーラーを自分で確認するには、`Get-FileHash <installer> -Algorithm SHA256` を実行して `https://www.virustotal.com/gui/file/<hash>` を開きます。現在のリリースは

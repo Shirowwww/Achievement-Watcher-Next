@@ -91,7 +91,7 @@ AW Next 会记录它的游戏时长，但这台电脑上还没有任何东西记
 读取成就不会更改任何东西。修复工具 (游戏右键菜单中的 **模拟器与工具**，以及设置中与模拟器相关的选项卡) 会写入游戏文件夹，但总是在你确认之后并且先备份；自动修复默认关闭。只对你拥有的游戏使用它们。除了数据查询和你连接的账号，没有任何内容离开这台电脑。参阅[离开这台电脑的内容](README.md#what-leaves-this-pc)。
 
 ### 杀毒软件标记或删除了一个文件 {#my-antivirus-flagged-or-removed-a-file}
-几乎可以肯定是 Steam 模拟器或 Ubisoft 加载器，属于误报：这些文件代替 Steam 或 Ubisoft Connect 工作，而这正是杀毒软件监视的行为。只有当你运行修复、打开 Ubisoft 选项卡或开启自动修复时才会写入它们。请允许该文件，或排除 `%APPDATA%\Achievement Watcher Next\cache`。不要关闭防护。参阅[故障排除 → 杀毒软件](troubleshooting.md#antivirus-or-smartscreen-warning)。
+几乎可以肯定是 Steam 模拟器或 Ubisoft 加载器，属于误报：这些文件代替 Steam 或 Ubisoft Connect 工作，而这正是杀毒软件监视的行为。只有当你运行修复、打开 Ubisoft 选项卡或开启自动修复时才会写入它们。你自己设置的 Ubisoft 成就代理也是同样的情况。请允许该文件，或排除 `%APPDATA%\Achievement Watcher Next\cache`。不要关闭防护。参阅[故障排除 → 杀毒软件](troubleshooting.md#antivirus-or-smartscreen-warning)。
 
 ### Windows SmartScreen 对安装程序发出警告 {#windows-smartscreen-warns-about-the-installer}
 发布版本使用项目自己的证书签名，而不是商业证书，因此 SmartScreen 可能会要求确认。你永远不需要安装这个证书，内置更新也只会安装用它签名的文件。请只从[官方发布页面](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)下载。要自己检查安装程序，请运行 `Get-FileHash <installer> -Algorithm SHA256` 并打开 `https://www.virustotal.com/gui/file/<hash>`。当前版本是

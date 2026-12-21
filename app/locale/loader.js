@@ -567,6 +567,9 @@ function translateUI(lang, locale, template) {
     bindEmuRow('option_uplayLogging', emu.uplay && emu.uplay.logging);
     $("#option_uplayLogging option[value='true']").text(clear(template.settings.common.enable));
     $("#option_uplayLogging option[value='false']").text(clear(template.settings.common.disable));
+    bindEmuRow('option_uplayProxy', emu.uplay && emu.uplay.proxy);
+    $("#option_uplayProxy option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_uplayProxy option[value='false']").text(clear(template.settings.common.disable));
     bindEmuRow('option_autoApplyMode', emu.autoApplyMode);
     bindEmuRow('option_manageDlc', emu.manageDlc);
     bindEmuRow('option_stampIdentity', emu.stampIdentity);
@@ -661,6 +664,7 @@ function translateUI(lang, locale, template) {
             uplayHelp.packageHelp,
             [uplayHelp.import, uplayHelp.restore].filter(Boolean).join(' / '),
             uplayHelp.repairHelp,
+            uplayHelp.proxyHelp,
           ].filter(Boolean)
         : []
     );

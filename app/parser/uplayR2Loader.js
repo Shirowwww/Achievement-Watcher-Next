@@ -134,7 +134,15 @@ function detectEmulator(gameDir) {
   (Far Cry 4). `dir` is where the loader runs, for a copy read out of a backup.
   Returns { loader, target, forwarded, total } or null.
 */
+// AW Next's achievement proxy (app/parser/uplayProxy.js) in a loader's place: it marks itself with this export.
+const ACHIEVEMENT_PROXY_EXPORT = 'UPLAY_PROXY_IsUniversalBridge';
+function isAchievementProxy(file) {
+  return pe.readExportNames(file).includes(ACHIEVEMENT_PROXY_EXPORT);
+}
+
 function forwardingShim(file, dir = path.dirname(file)) {
+  // The proxy forwards to the original it keeps beside it, which is the point of it, not a crack's shim.
+  if (isAchievementProxy(file)) return null;
   const { total, modules } = pe.readExportForwarders(file);
   const [module, forwarded] = Object.entries(modules).sort((a, b) => b[1] - a[1])[0] || [];
   if (!module || forwarded * 2 < total) return null;
@@ -392,7 +400,8 @@ function parentHasEvidence(root) {
 function hasEmulatorEvidence(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) return false;
   // A loader forwarding to a Uplay module beside it is a crack's: Ubisoft's own serves its exports.
-  if (detectEmulator(gameDir).dll.some((file) => loaderIsEmulatorBuild(file) || forwardingShim(file))) return true;
+  // The proxy is only ever installed in front of such a loader.
+  if (detectEmulator(gameDir).dll.some((file) => loaderIsEmulatorBuild(file) || forwardingShim(file) || isAchievementProxy(file))) return true;
 
   const queue = [{ dir: path.resolve(gameDir), depth: 0 }];
   let visited = 0;
@@ -458,6 +467,8 @@ module.exports = {
   detectEmulator,
   forwardingShim,
   findForwardingShims,
+  ACHIEVEMENT_PROXY_EXPORT,
+  isAchievementProxy,
   inspectLoader,
   inspectInstalledLoaders,
   looksLikeUplayInstall,

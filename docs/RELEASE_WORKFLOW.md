@@ -20,7 +20,8 @@ never replace an installer to force an update.
 
 Set the same version in `app/package.json`, `watchdog/package.json` and the root entries of both
 lockfiles, then move the `Unreleased` entries of `CHANGELOG.md` under the dated version and write
-`RELEASE_NOTES.md` (title, highlights, file names). Check the four versions:
+`RELEASE_NOTES.md` (title, highlights, file names; its Install table lists `aw-uplay-proxy.zip`
+as "Downloaded by AW Next when you set up the Ubisoft achievement proxy: nothing to do with it"). Check the four versions:
 
 ```powershell
 node -e "for (const p of ['app/package.json','app/package-lock.json','watchdog/package.json','watchdog/package-lock.json']) console.log(p, require('./' + p).version)"
@@ -147,6 +148,22 @@ Pop-Location
 
 Expected file: `playnite/dist/AwNextAchievements_4ae86d6e-6590-497f-adf9-0d373068627d_<version>.pext`.
 
+### Ubisoft achievement proxy
+
+`aw-uplay-proxy.zip` carries the four proxy DLLs built from `tools/uplay-proxy/` (Mofi's
+Ubisoft_Ach_Hub). The app downloads it from one fixed tag, `PROXY_ZIP_URL` in
+`app/parser/uplayProxy.js`, never from the latest release, and checks each DLL against
+`PROXY_SHA256`. So every release attaches it, built from the release commit:
+
+1. Run the **Uplay proxy build** workflow on the release commit (Actions tab, or
+   `gh workflow run uplay-proxy.yml --ref main`). Its "Check the build matches the pinned hashes"
+   step compares its `SHA256SUMS` with the pins and fails on any difference.
+2. Download the `uplay-proxy` artifact and put `aw-uplay-proxy.zip` in `tools/uplay-proxy/out/`.
+
+A release only changes the pins, and `PROXY_ZIP_URL` with them to its own tag, when the proxy source
+changed. Otherwise it attaches the same zip again, so the tag in the URL keeps holding the bytes the
+pins name. Details in `tools/uplay-proxy/SOURCES.md`.
+
 ## Push, CI and GitHub release
 
 1. Push `main` and wait for `.github/workflows/test.yml` (lint, both suites and the audits on
@@ -164,13 +181,14 @@ gh release create "v$version" `
   "app/dist/latest-linux.yml" `
   "millennium/dist/aw-next-millennium.zip" `
   (Get-Item "playnite/dist/*.pext").FullName `
+  "tools/uplay-proxy/out/aw-uplay-proxy.zip" `
   --repo Shirowwww/Achievement-Watcher-Next `
   --target (git rev-parse HEAD) `
   --title "Achievement Watcher Next $version" `
   --notes-file RELEASE_NOTES.md
 ```
 
-3. Check the release page lists all eight files and that both manifests download. **Every release
+3. Check the release page lists all nine files and that both manifests download. **Every release
    must carry `latest-linux.yml`**, or each installed AppImage reports an error on every update check.
 4. Refresh the version, installer link and VirusTotal hash the site quotes, then commit every file
    `git status` lists as `docs: publish <version> on the site`:

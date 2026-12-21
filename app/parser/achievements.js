@@ -1440,12 +1440,21 @@ async function seedRuneLists(appid, game, option) {
 // them the same way readUplayR2Save does, so a game AW cannot currently redetect as Uplay does not
 // sit at 0% forever over a save it already has on disk. Only for a Steam appid the Ubisoft table
 // knows: plenty of ordinary Steam games also name achievements <prefix><digits>.
-function remapBareObjectiveKeys(fromFile, achievementList, steamAppid) {
-  if (!uplayR2Live.isBareObjectiveSave(Object.keys(fromFile || {}), steamAppid)) return fromFile;
-  const convention = uplayR2.derivePrefixedIds(achievementList);
-  if (!convention) return fromFile; // no single shared prefix - not this game's convention, leave it alone
+// The achievement proxy writes the api-names it was given beside bare ids, so those names may stand
+// among the digits. A schema with no shared prefix maps through the objective table the app recorded.
+function remapBareObjectiveKeys(fromFile, achievementList, steamAppid, { objectiveMap = uplayR2Live.objectiveMapFor } = {}) {
   const apiNames = (achievementList || []).map((a) => a && a.name).filter(Boolean);
-  const mapped = uplayR2.mapSaveToSchemaKeys(fromFile, { prefix: convention.prefix, apiNames, canonical: true });
+  if (!uplayR2Live.isBareObjectiveSave(Object.keys(fromFile || {}), steamAppid, { apiNames, objectiveMap })) return fromFile;
+  const convention = uplayR2.derivePrefixedIds(achievementList);
+  let mapped;
+  if (convention) {
+    mapped = uplayR2.mapSaveToSchemaKeys(fromFile, { prefix: convention.prefix, apiNames, canonical: true });
+  } else {
+    const inSchema = new Set(apiNames.map((name) => String(name)));
+    const objectiveIds = new Map(Object.entries(objectiveMap(steamAppid) || {}).filter(([, name]) => inSchema.has(String(name))).map(([id, name]) => [String(name), id]));
+    if (objectiveIds.size === 0) return fromFile; // no shared prefix and no table - not this game's convention, leave it alone
+    mapped = uplayR2.mapSaveToSchemaKeys(fromFile, { apiNames, objectiveIds });
+  }
   return Object.keys(mapped).length > 0 ? mapped : fromFile;
 }
 

@@ -42,15 +42,17 @@ test('Uplay settings expose repair controls and the diagnostic log, and no emula
   const view = document.querySelector('#settings .content[data-view="uplay"]');
   const selects = view.querySelectorAll('select');
   /*
-    Two, and only two. The repair toggle, and the loader's diagnostic log - the log is the only
+    Three, and only three. The repair toggle, the loader's diagnostic log - the log is the only
     record of which objective a game asked to unlock, which is what Diagnose reads to explain a setup
-    that validates and still records nothing, so it is a switch a user needs. Everything else about
+    that validates and still records nothing, so it is a switch a user needs - and the opt-in for the
+    achievement proxy, which changes game files the fix never touches. Everything else about
     the loader stays out: save paths, key prefixes, INI names and architectures are decisions AW Next
     makes from the install, never questions to put to somebody.
   */
   assert.deepEqual(selects.map((select) => select.getAttribute('id')), [
     'option_autoApplyNewGamesUplay',
     'option_uplayLogging',
+    'option_uplayProxy',
   ]);
   assert.equal(view.querySelector('#uplay-r2-advanced'), null);
   assert.equal(view.querySelector('#options-uplay-ini'), null);
@@ -187,7 +189,7 @@ test('every visible Uplay settings label is locale-bound', () => {
   const required = [
     'title', 'packageLabel', 'packageHelp', 'checking', 'ready', 'attention', 'verify',
     'verifySuccess', 'verifyFailure', 'import', 'restore', 'customReady', 'importSuccess', 'importFailure',
-    'restoreSuccess', 'repair', 'repairHelp', 'noGames', 'repairConfirm',
+    'restoreSuccess', 'repair', 'repairHelp', 'proxyHelp', 'noGames', 'repairConfirm',
     'repairTitle', 'repairConfirmMessage', 'repairing', 'repairResult',
   ];
   for (const file of fs.readdirSync(path.join(appDir, 'locale', 'lang')).filter((name) => name.endsWith('.json'))) {

@@ -41,6 +41,16 @@ Algunos juegos (Avatar: Frontiers of Pandora, por ejemplo) creen que la sesión 
 
 **Abre el juego una vez después de activarlo.** **Desactivar los logros sin conexión** quita la clave. Esto solo afecta a los cargadores R2.
 
+## El proxy de logros {#the-achievement-proxy}
+
+Algunas versiones no admiten la corrección de Ubisoft: una copia RELOADED cuyo cargador Uplay solo pasa cada llamada al crack, un juego que comprueba la firma de su cargador o una configuración que la corrección deja rota. Para esos casos, AW Next puede instalar un proxy de logros, basado en [Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub) de Mofi. El cargador propio del juego sigue funcionando: el proxy se coloca delante y copia cada logro que el juego otorga donde AW Next lo lee.
+
+1. Activa **Ajustes > Ubisoft / Uplay R1/R2 > Proxy de logros**. Viene desactivado.
+2. Abre el panel **Game Health** del juego y elige **Configurar el proxy de logros**. AW Next elige la versión adecuada para el juego y la descarga una sola vez.
+3. Abre el juego y desbloquea un logro.
+
+**Quitar el proxy de logros**, en Game Health o en el menú del juego, devuelve los archivos originales tal cual. Si el juego deja de arrancar con el proxy, quítalo.
+
 ## Los logros siguen al 0 % {#achievements-remain-at-0}
 
 - Vuelve a ejecutar **Diagnosticar configuración de Uplay R1/R2** después de una actualización del juego, porque las actualizaciones suelen deshacer la reparación.

@@ -1,0 +1,71 @@
+name: Uplay proxy build
+
+# Builds the four Ubisoft achievement proxy DLLs from tools/uplay-proxy/src, runs the harness against
+# them and uploads aw-uplay-proxy.zip (the DLLs, SHA256SUMS, LICENSE, README.txt). Nothing is published
+# from here: the maintainer attaches the zip to the app release by hand; the DLL hashes it must match
+# are pinned in app/parser/uplayProxy.js (tools/uplay-proxy/SOURCES.md, "Publishing").
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'tools/uplay-proxy/**'
+      - '.github/workflows/uplay-proxy.yml'
+      - 'app/parser/uplayProxy.js'
+
+permissions:
+  contents: read
+
+jobs:
+  proxy:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-i686-gcc
+            mingw-w64-x86_64-gcc
+
+      - name: Build the DLLs
+        run: bash tools/uplay-proxy/build.sh "$PWD/dist"
+
+      # Two builds of one toolchain must match byte for byte, or a pinned hash means nothing.
+      - name: Check the build is reproducible
+        run: |
+          bash tools/uplay-proxy/build.sh "$PWD/dist-again" > /dev/null
+          (cd dist-again && sha256sum -c ../dist/SHA256SUMS)
+
+      - name: Run the harness
+        run: bash tools/uplay-proxy/test/run.sh "$PWD/dist" "$PWD/harness-run"
+
+      # Node is outside the MSYS2 shell's minimal PATH, so the packing runs in the runner's own bash.
+      - name: Pack the release zip
+        shell: bash
+        run: |
+          node tools/uplay-proxy/pack.js dist
+          node tools/uplay-proxy/pack.js dist-again
+          cmp dist/aw-uplay-proxy.zip dist-again/aw-uplay-proxy.zip
+
+      # The app pins these hashes: a zip it would refuse must never reach a release.
+      - name: Check the build matches the pinned hashes
+        shell: bash
+        run: node tools/uplay-proxy/check-pins.js dist
+
+      - name: Record the toolchain
+        run: pacman -Q mingw-w64-i686-gcc mingw-w64-x86_64-gcc mingw-w64-i686-binutils mingw-w64-x86_64-binutils | tee dist/TOOLCHAIN.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uplay-proxy
+          path: |
+            dist/aw-uplay-proxy.zip
+            dist/TOOLCHAIN.txt
+          if-no-files-found: error

@@ -139,7 +139,7 @@ Rockstar Games, console emulators, PC ports of console games and RetroAchievemen
 | **Steam-compatible saves** | Goldberg, GBE Fork, GreenLuma, LumaPlay, SmartSteamEmu, CreamAPI, Nemirtingas, SteamFix and similar |
 | **GOG Galaxy** | Galaxy databases, legacy saves and UniverseLAN, and owned games with their unlock dates after an optional sign-in |
 | **Epic Games** | Local installs, and owned games with their official state after an optional sign-in |
-| **Ubisoft Connect** | Native data, legacy Uplay formats, Uplay R1 and R2, and owned games with their unlock dates after an optional sign-in |
+| **Ubisoft Connect** | Native data, legacy Uplay formats, Uplay R1 and R2 (with an optional achievement proxy, based on Mofi's Ubisoft_Ach_Hub, for releases the fix cannot change), and owned games with their unlock dates after an optional sign-in |
 | **EA Desktop** | Achievement events from the local EA Desktop log, and owned games with their unlock dates after an optional sign-in |
 | **Xbox PC** | Game Pass and Store installs, plus owned games and their Xbox Network state |
 | **PlayStation** | Your games and trophies after an optional sign-in, with Sony's own rate on each trophy, or a jailbroken PS3 or PS4 over FTP |

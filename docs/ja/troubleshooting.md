@@ -90,6 +90,10 @@ RUNE の場合、よくある原因はすべての実績が載っていない `a
 
 ほかの手順: [Goldberg と GBE Fork の設定](emulator-setup.md#common-problems)、[Goldberg Uplay R2 の設定](uplay-r2.md#achievements-remain-at-0)。
 
+### Ubisoft の修正が RELOADED のゲームを拒否する {#the-ubisoft-fix-refuses-a-reloaded-game}
+
+その Uplay ローダーはすべての呼び出しをクラック自身の Ubisoft エミュレーターに渡すだけなので、置き換えるとゲームが起動しなくなります。そのため修正はそれに触れません。代わりに実績プロキシをオンにして Game Health から設定してください。[実績プロキシ](uplay-r2.md#the-achievement-proxy) を参照してください。
+
 ## 名前、説明、画像がない {#names-descriptions-or-artwork-are-missing}
 
 - AW Next が再試行できるよう、オンラインで更新します。
@@ -173,6 +177,7 @@ Get-FileHash "Achievement.Watcher.Setup.3.13.1.exe" -Algorithm SHA256
 | ゲームのメニューや設定から修復を実行する | そのゲームのフォルダーへ、エミュレーターまたはローダー |
 | **設定 > Ubisoft / Uplay R1/R2** を開く | AW Next のキャッシュへ、同梱のローダー |
 | **新しく検出されたゲームを自動修正** をオンにする | 同じものを、スキャン中に必要な各ゲームへ |
+| Ubisoft のゲームに実績プロキシを設定する | プロキシの DLL。AW Next のキャッシュに一度だけダウンロードし、そのゲームのフォルダーに置きます |
 
 AW Next を起動するだけでは何も書き込まれません。自動修復は既定でオフで、始める前に警告し、Windows Defender の除外を追加する選択肢を示します。
 
@@ -180,7 +185,7 @@ AW Next を起動するだけでは何も書き込まれません。自動修復
 
 ウイルス対策ソフトが示したファイルを許可するか、`%APPDATA%\Achievement Watcher Next\cache` を除外してください。ゲームフォルダーのコピーが何度も消える場合は、そのフォルダーも除外します。Windows Defender は GBE Fork のダウンロードを `Trojan:Win32/Suschil!rfn` と呼ぶことがありますが、同じ誤検出です。
 
-どちらもオープンソースのプロジェクトです。Steam エミュレーターは公式の [GSE Fork リリース](https://github.com/Detanup01/gbe_fork)から取得し、Ubisoft ローダーはリポジトリの `app/resources/uplayR1/` と `app/resources/uplayR2/` にあります。AW Next は修復で使う前に、既知の指紋と照合します。
+どちらもオープンソースのプロジェクトです。Steam エミュレーターは公式の [GSE Fork リリース](https://github.com/Detanup01/gbe_fork)から取得し、Ubisoft ローダーはリポジトリの `app/resources/uplayR1/` と `app/resources/uplayR2/` にあります。AW Next は修復で使う前に、既知の指紋と照合します。 実績プロキシは `tools/uplay-proxy/` (Mofi の Ubisoft_Ach_Hub) からビルドされ、AW Next のリリースに添付され、同じように照合されます。
 
 ### AW Next の実行中にウイルス対策ソフトが反応する {#an-antivirus-reacts-while-aw-next-runs}
 

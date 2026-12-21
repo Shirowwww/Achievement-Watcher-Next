@@ -472,6 +472,8 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     goldberg: goldbergReport,
     readiness,
     uplay: uplayReport,
+    // Whether the achievement proxy can be offered here: Settings turns it on, the loaders can take it.
+    uplayProxy: uplayReport && !uplayReport.proxy ? uplayProxyOfferSignal(gameDir) : null,
     // Which crack loader is already serving this game, if any: it decides whether a Uplay setup in
     // the same folder is broken or simply unused.
     // `replaceable` says whether swapping steam_api for GBE Fork would be a complete change: it
@@ -621,6 +623,20 @@ function gameHealthExplanationText(report) {
     case 'uplay-forwarding-shim':
     case 'uplay-forwarding-shim-replaced':
       return forwardingShimText({ loader: p.loader, target: p.target, replaced: report.reason === 'uplay-forwarding-shim-replaced' });
+    case 'uplay-forwarding-shim-proxy':
+      return t(
+        'gh-why-uplay-forwarding-shim-proxy',
+        'This release’s Uplay loader ({loader}) only passes every call on to {target}, the crack’s own Ubisoft emulator, so the Ubisoft fix cannot replace it. The achievement proxy can stand in front of it instead: the crack keeps running and every achievement it accepts is copied where AW Next reads it.',
+        'Le loader Uplay de cette release ({loader}) ne fait que transmettre chaque appel à {target}, l’émulateur Ubisoft du crack : le correctif Ubisoft ne peut donc pas le remplacer. Le proxy de succès peut se placer devant lui : le crack continue de tourner et chaque succès qu’il accepte est copié là où AW Next le lit.',
+        p
+      );
+    case 'uplay-proxy-broken':
+      return t(
+        'gh-why-uplay-proxy-broken',
+        'The achievement proxy in front of this game’s Uplay loader is incomplete, so nothing is recorded and the game may not start. Remove it with the button below: the original loader is put back.',
+        'Le proxy de succès placé devant le loader Uplay de ce jeu est incomplet : rien n’est enregistré et le jeu peut ne pas démarrer. Retire-le avec le bouton ci-dessous : le loader d’origine est remis.',
+        p
+      );
     case 'uplay-broken':
       return t('gh-why-uplay-broken', 'The Ubisoft emulator setup for this game is incomplete, so unlocks are not being recorded. Use the Uplay R1/R2 repair button below.', "La configuration de l'émulateur Ubisoft de ce jeu est incomplète : les déblocages ne sont pas enregistrés. Utilise le bouton de réparation Uplay R1/R2 ci-dessous.", p);
     case 'achievement-data-incomplete':
@@ -851,7 +867,9 @@ function gameHealthSimpleCheckValue(entry) {
         : t('gh-simple-data-partial', 'Achievement data is incomplete', 'Données de succès incomplètes');
     case 'emulator':
     case 'uplay':
+      if (p.proxy && ok) return t('gh-simple-uplay-proxy', 'Achievements recorded by the achievement proxy', 'Succès enregistrés par le proxy de succès');
       if (p.forwardingShim && p.shimReplaced) return t('gh-simple-uplay-forwarding-shim-replaced', 'The game needs its original Ubisoft loader back', 'Le jeu a besoin de son loader Ubisoft d’origine');
+      if (p.forwardingShim && p.proxyOffered) return t('gh-simple-uplay-proxy-needed', 'Needs the achievement proxy', 'Nécessite le proxy de succès');
       if (p.forwardingShim) return t('gh-simple-uplay-forwarding-shim', 'This release’s own Ubisoft emulator must stay: achievements can’t be tracked', 'L’émulateur Ubisoft de la release doit rester : les succès ne peuvent pas être suivis');
       if (p.noSource) return gameHealthNoSourceLabel();
       if (p.serverAwarded) return t('gh-value-server-awarded', 'achievements awarded online only', 'succès attribués en ligne uniquement');
@@ -1087,7 +1105,9 @@ function gameHealthCheckValue(entry, simple) {
       }
       return gameHealthEmulatorLabel(p.emulator, p.loader);
     case 'uplay': {
-      if (p.forwardingShim) return t('gh-value-uplay-forwarding-shim', '{loader} passes every call on to {target}', '{loader} transmet chaque appel à {target}', p);
+      // Short labels: the row cuts at about 40 characters and the top paragraph already explains.
+      if (p.forwardingShim) return t('gh-value-uplay-forwarding-shim', 'Relay to the crack’s emulator', 'Relais vers l’émulateur du crack');
+      if (p.proxy) return t('gh-value-uplay-proxy', 'Achievement proxy, Steam AppID {steamAppid}', 'Proxy de succès, Steam AppID {steamAppid}', p);
       if (p.servedBy) {
         return t('gh-value-served-by', 'served by {emulator}', 'pris en charge par {emulator}', { emulator: p.servedBy });
       }
@@ -1194,6 +1214,10 @@ function gameHealthActionLabel(action) {
       return t('gh-action-uplay-ticket', 'Enable achievements offline', 'Activer les succès hors connexion');
     case gameHealth.ACTION.RESTORE_UPLAY_LOADER:
       return t('gh-action-restore-uplay-loader', 'Put the original Uplay loader back', 'Remettre le loader Uplay d’origine');
+    case gameHealth.ACTION.INSTALL_UPLAY_PROXY:
+      return t('gh-action-install-uplay-proxy', 'Set up the achievement proxy', 'Installer le proxy de succès');
+    case gameHealth.ACTION.REMOVE_UPLAY_PROXY:
+      return t('gh-action-remove-uplay-proxy', 'Remove the achievement proxy', 'Retirer le proxy de succès');
     case gameHealth.ACTION.REMOVE_UPLAY_TICKET:
       return t('gh-action-uplay-ticket-off', 'Turn offline achievements off', 'Désactiver les succès hors connexion');
     case gameHealth.ACTION.INSTALL_RUNTIME:
@@ -1232,6 +1256,11 @@ function gameHealthActionLabel(action) {
 }
 
 const GAME_HEALTH_ICON = { ok: 'fa-check-circle', warn: 'fa-exclamation-triangle', fail: 'fa-times-circle', info: 'fa-info-circle' };
+// A relay loader with the proxy on offer has a fix one click away: a warning, not a dead end.
+function gameHealthDisplayLevel(entry) {
+  const offered = entry.id === 'uplay' && entry.level === gameHealth.LEVEL.FAIL && entry.params && entry.params.proxyOffered;
+  return offered ? gameHealth.LEVEL.WARN : entry.level;
+}
 const GAME_HEALTH_STATE_ICON = { ready: 'fa-check-circle', attention: 'fa-exclamation-triangle', 'not-tracking': 'fa-times-circle', 'playtime-only': 'fa-clock' };
 
 // A false alarm on a game that works can be dismissed for good, and brought back (#160).
@@ -1274,8 +1303,9 @@ function paintGameHealth(report) {
       // An ignored row still says what it found, under its own muted look.
       const entry = row.ignored ? { ...row, level: row.ignoredLevel } : row;
       const value = gameHealthCheckValue(entry, simple);
-      return `<li data-level="${escapeHtml(entry.level)}" data-check="${escapeHtml(entry.id)}"${row.ignored ? ' data-ignored="1"' : ''}>
-        <i class="fas ${GAME_HEALTH_ICON[entry.level] || GAME_HEALTH_ICON.info}"></i>
+      const level = gameHealthDisplayLevel(entry);
+      return `<li data-level="${escapeHtml(level)}" data-check="${escapeHtml(entry.id)}"${row.ignored ? ' data-ignored="1"' : ''}>
+        <i class="fas ${GAME_HEALTH_ICON[level] || GAME_HEALTH_ICON.info}"></i>
         <span class="gh-check-label">${escapeHtml(gameHealthCheckLabel(entry.id, simple))}</span>
         <span class="gh-check-value" title="${escapeHtml(value)}"><span class="gh-check-text">${escapeHtml(value)}</span></span>
         ${gameHealthIgnoreButton(row)}
@@ -1912,6 +1942,8 @@ const GAME_HEALTH_ACTIONS_NEEDING_RESCAN = new Set([
   gameHealth.ACTION.REPAIR_UPLAY_TICKET,
   gameHealth.ACTION.REMOVE_UPLAY_TICKET,
   gameHealth.ACTION.RESTORE_UPLAY_LOADER,
+  gameHealth.ACTION.INSTALL_UPLAY_PROXY,
+  gameHealth.ACTION.REMOVE_UPLAY_PROXY,
   gameHealth.ACTION.INSTALL_RUNTIME,
   gameHealth.ACTION.SWITCH_RUNTIME,
   gameHealth.ACTION.UNDO_SWITCH_RUNTIME,
@@ -2325,6 +2357,20 @@ async function runGameHealthAction(appid, action, button) {
   if (action === gameHealth.ACTION.RESTORE_UPLAY_LOADER) {
     const shim = game.gameDir ? uplayR2.forwardingShimState(game.gameDir) : null;
     return !!(shim && shim.replaced) && restoreUplayR2Backup(game.gameDir, appid, shim.backup);
+  }
+
+  if (action === gameHealth.ACTION.INSTALL_UPLAY_PROXY || action === gameHealth.ACTION.REMOVE_UPLAY_PROXY) {
+    if (!game.gameDir || !fs.existsSync(game.gameDir)) return false;
+    const installing = action === gameHealth.ACTION.INSTALL_UPLAY_PROXY;
+    try {
+      if (installing) setGameHealthProgress({ phase: 'uplay' });
+      return installing ? !!(await applyUplayProxy({ game, gameDir: game.gameDir, appid })) : await removeUplayProxy({ gameDir: game.gameDir, appid });
+    } catch (err) {
+      setGameHealthProgress(null);
+      debug.error(`[health] achievement proxy ${installing ? 'install' : 'removal'} failed for ${appid} => ${formatErr(err)}`);
+      reportUplayProxyFailure(err);
+      return false;
+    }
   }
 
   if (action === gameHealth.ACTION.REPAIR_DATA) return ghRewriteAchievementSchema(appid, game);

@@ -41,6 +41,16 @@ Alguns jogos (Avatar: Frontiers of Pandora, por exemplo) acham que estão descon
 
 **Abra o jogo uma vez depois de ativar.** **Desativar as conquistas offline** tira a chave. Isso vale só para loaders R2.
 
+## O proxy de conquistas {#the-achievement-proxy}
+
+Algumas versões não aceitam a correção da Ubisoft: uma cópia RELOADED cujo loader Uplay só repassa cada chamada para o crack, um jogo que verifica a assinatura do próprio loader ou uma configuração que a correção deixa quebrada. Nesses casos, o AW Next pode instalar um proxy de conquistas, baseado no [Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub) do Mofi. O loader do próprio jogo continua rodando: o proxy fica na frente dele e copia cada conquista que o jogo concede para onde o AW Next lê.
+
+1. Ative **Configurações > Ubisoft / Uplay R1/R2 > Proxy de conquistas**. Ele vem desativado.
+2. Abra o painel **Game Health** do jogo e escolha **Configurar o proxy de conquistas**. O AW Next escolhe a versão certa para o jogo e baixa uma vez só.
+3. Abra o jogo e desbloqueie uma conquista.
+
+**Remover o proxy de conquistas**, no Game Health ou no menu do jogo, devolve os arquivos originais do jeito que estavam. Se o jogo parar de abrir com o proxy, remova-o.
+
 ## As conquistas continuam em 0% {#achievements-remain-at-0}
 
 - Rode **Diagnosticar configuração do Uplay R1/R2** de novo depois de uma atualização do jogo, porque as atualizações costumam desfazer o reparo.

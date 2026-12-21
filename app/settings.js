@@ -658,6 +658,7 @@ function normalize(parsed) {
   ]);
   if (!uplayLanguages.has(options.emulator.uplayLanguage)) options.emulator.uplayLanguage = 'auto';
   if (typeof options.emulator.uplayLogging !== 'boolean') options.emulator.uplayLogging = true;
+  if (typeof options.emulator.uplayProxy !== 'boolean') options.emulator.uplayProxy = false;
 
   if (typeof options.notification.notify !== 'boolean') {
     options.notification.notify = true;
@@ -963,6 +964,8 @@ function defaults() {
       // On by default: the loader's log is the only record of which objective a game asked to
       // unlock, which Game health needs. It grows fast (17 KB/s measured), so repair() caps the file.
       uplayLogging: true,
+      // Opt-in: the Ubisoft achievement proxy is offered per game only while this is on (uplayProxy.js).
+      uplayProxy: false,
     },
     notification: {
       notify: true,

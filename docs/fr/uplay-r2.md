@@ -41,6 +41,16 @@ Certains jeux (Avatar: Frontiers of Pandora, par exemple) se croient déconnect�
 
 **Lancez le jeu une fois après l'avoir activé.** **Désactiver les succès hors connexion** retire la clé. Cela ne concerne que les loaders R2.
 
+## Le proxy de succès {#the-achievement-proxy}
+
+Certaines releases ne peuvent pas recevoir le correctif Ubisoft : une copie RELOADED dont le loader Uplay ne fait que transmettre chaque appel au crack, un jeu qui vérifie la signature de son loader, ou une configuration que le correctif laisse cassée. Pour ces cas, AW Next peut installer un proxy de succès, basé sur [Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub) de Mofi. Le loader du jeu continue de tourner : le proxy se place devant lui et copie chaque succès que le jeu accorde là où AW Next le lit.
+
+1. Activez **Paramètres > Ubisoft / Uplay R1/R2 > Proxy de succès**. Il est désactivé par défaut.
+2. Ouvrez le panneau **Game Health** du jeu et choisissez **Configurer le proxy de succès**. AW Next choisit la bonne version pour le jeu et la télécharge une seule fois.
+3. Lancez le jeu et débloquez un succès.
+
+**Retirer le proxy de succès**, dans Game Health ou le menu du jeu, remet les fichiers d'origine à l'identique. Si le jeu ne démarre plus avec le proxy, retirez-le.
+
 ## Les succès restent à 0 % {#achievements-remain-at-0}
 
 - Relancez **Diagnostiquer la configuration Uplay R1/R2** après une mise à jour du jeu, car les mises à jour défont souvent la réparation.

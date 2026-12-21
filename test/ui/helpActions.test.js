@@ -124,6 +124,7 @@ test('Help facts stay aligned with the current implementation', () => {
   assert.ok(!emulatorHelp.steam.includes(english.settings.emulator.uplay.packageHelp));
   assert.ok(emulatorHelp.uplay.includes(english.settings.emulator.uplay.packageHelp));
   assert.ok(emulatorHelp.uplay.includes(english.settings.emulator.uplay.repairHelp));
+  assert.ok(emulatorHelp.uplay.includes(english.settings.emulator.uplay.proxyHelp));
   assert.doesNotMatch(JSON.stringify(english.settings.help), /ColdClient|Launch\.bat|launch helpers/i);
   assert.doesNotMatch(html, /option_mode|option_createLaunchBat/);
 });

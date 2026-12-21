@@ -243,16 +243,22 @@ function indexedUplaySteamRelease(steamAppid, files) {
 }
 
 /*
-  A save holding only bare objective ids ("1".."67"), under a Steam appid that is a Ubisoft release:
+  A save holding bare objective ids ("1".."67"), under a Steam appid that is a Ubisoft release:
   what a Uplay R1/R2 loader redirected into GSE Saves\<steamAppid> writes. The library and the Watchdog
   both remap on this answer, so a card added by hand (no 582160 row in the index) still reads and
-  notifies. Any non-digit key is a Steam emulator save and is never reinterpreted.
+  notifies. Any other key is a Steam emulator save and is never reinterpreted, with one exception:
+  the achievement proxy writes the names it was given beside bare ids, so a save whose other keys are
+  all schema `apiNames` passes when the app recorded an objective table for that appid.
 */
-function isBareObjectiveSave(keys, steamAppid, { files = gameIndexFiles(), siblingLookup = siblingUplayIdsFor } = {}) {
+function isBareObjectiveSave(keys, steamAppid, { files = gameIndexFiles(), siblingLookup = siblingUplayIdsFor, apiNames = [], objectiveMap = objectiveMapFor } = {}) {
   const appid = String(steamAppid || '');
   const list = Array.isArray(keys) ? keys.map((key) => String(key == null ? '' : key)) : [];
-  if (!/^\d+$/.test(appid) || list.length === 0 || !list.every((key) => /^\d+$/.test(key))) return false;
-  if (siblingLookup(appid).length > 0) return true;
+  const named = new Set((Array.isArray(apiNames) ? apiNames : []).map((name) => String(name == null ? '' : name).toUpperCase()));
+  const others = list.filter((key) => !/^\d+$/.test(key));
+  if (!/^\d+$/.test(appid) || others.length === list.length) return false;
+  const recorded = Object.keys(objectiveMap(appid) || {}).length > 0;
+  if (others.length > 0) return recorded && others.every((key) => named.has(key.toUpperCase()));
+  if (recorded || siblingLookup(appid).length > 0) return true;
   return indexedUplaySteamRelease(appid, files);
 }
 

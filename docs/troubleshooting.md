@@ -113,6 +113,12 @@ still wrong, report it with `parser.log` and the game's folder name.
 More steps: [Goldberg and GBE Fork setup](emulator-setup.md#common-problems) and
 [Goldberg Uplay R2 setup](uplay-r2.md#achievements-remain-at-0).
 
+### The Ubisoft fix refuses a RELOADED game
+
+Its Uplay loader only passes every call on to the crack's own Ubisoft emulator, so replacing it would
+stop the game from starting, and the fix leaves it alone. Turn on the achievement proxy and set it up
+from Game Health instead: see [the achievement proxy](uplay-r2.md#the-achievement-proxy).
+
 ## Names, descriptions or artwork are missing
 
 - Refresh while online so AW Next can try again.
@@ -222,6 +228,7 @@ These files are written only when:
 | Run a repair, from a game's menu or from Settings | the emulator or loader, into that game's folder |
 | Open **Settings > Ubisoft / Uplay R1/R2** | the bundled loaders, into AW Next's cache |
 | Turn on **Automatically fix newly detected games** | the same, during a scan, for each game that needs it |
+| Set up the achievement proxy on a Ubisoft game | the proxy DLLs, downloaded once into AW Next's cache, then into that game's folder |
 
 Starting AW Next writes none of them. Automatic repair is off by default and warns you before it
 starts, with an option to add a Windows Defender exclusion.
@@ -236,8 +243,9 @@ download `Trojan:Win32/Suschil!rfn`: it is the same false positive.
 
 Both are open-source projects: the Steam emulator comes from the official
 [GSE Fork releases](https://github.com/Detanup01/gbe_fork), and the Ubisoft loaders are in
-`app/resources/uplayR1/` and `app/resources/uplayR2/` in the repository. AW Next checks them against
-known fingerprints before any repair uses them.
+`app/resources/uplayR1/` and `app/resources/uplayR2/` in the repository. The achievement proxy is
+built from `tools/uplay-proxy/` (Mofi's Ubisoft_Ach_Hub) and attached to AW Next's releases. AW Next
+checks all of them against known fingerprints before any repair uses them.
 
 ### An antivirus reacts while AW Next runs
 

@@ -41,6 +41,16 @@ Manche Spiele (zum Beispiel Avatar: Frontiers of Pandora) halten sich für abgem
 
 **Starte das Spiel nach dem Einschalten einmal.** **Erfolge offline abschalten** entfernt den Schlüssel wieder. Das gilt nur für R2-Loader.
 
+## Der Erfolgs-Proxy {#the-achievement-proxy}
+
+Manche Releases vertragen die Ubisoft-Reparatur nicht: eine RELOADED-Kopie, deren Uplay-Loader jeden Aufruf nur an den Crack weiterreicht, ein Spiel, das die Signatur seines Loaders prüft, oder eine Einrichtung, die die Reparatur kaputt zurücklässt. Für diese Fälle kann AW Next einen Erfolgs-Proxy einrichten, der auf Mofis [Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub) beruht. Der eigene Loader des Spiels läuft weiter: Der Proxy steht davor und kopiert jeden Erfolg, den das Spiel vergibt, dorthin, wo AW Next ihn liest.
+
+1. Schalte **Einstellungen > Ubisoft / Uplay R1/R2 > Erfolgs-Proxy** ein. Standardmäßig ist er aus.
+2. Öffne den **Game-Health**-Bereich des Spiels und wähle **Erfolgs-Proxy einrichten**. AW Next wählt die passende Version für das Spiel und lädt sie einmal herunter.
+3. Starte das Spiel und schalte einen Erfolg frei.
+
+**Erfolgs-Proxy entfernen**, in Game Health oder im Menü des Spiels, legt die Originaldateien unverändert zurück. Startet das Spiel mit dem Proxy nicht mehr, entferne ihn.
+
 ## Erfolge bleiben bei 0 % {#achievements-remain-at-0}
 
 - Starte **Uplay-R1/R2-Einrichtung diagnostizieren** nach einem Spiel-Update erneut, denn Updates machen die Reparatur oft rückgängig.

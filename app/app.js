@@ -8818,6 +8818,34 @@ var app = {
                 })
               );
 
+              // The achievement proxy: removable whenever it is in place, offered only while Settings turns it on.
+              {
+                const proxyDir = ctxGame?.gameDir;
+                const proxyInstalled = uplayProxyInstalled(proxyDir);
+                if (proxyInstalled || uplayProxyCanOffer(proxyDir)) {
+                  emulatorMenu.append(
+                    new MenuItem({
+                      icon: menuIcon('file-text.png'),
+                      label: proxyInstalled
+                        ? `${t('gh-action-remove-uplay-proxy', 'Remove the achievement proxy', 'Retirer le proxy de succès')}…`
+                        : `${t('gh-action-install-uplay-proxy', 'Set up the achievement proxy', 'Installer le proxy de succès')}…`,
+                      async click() {
+                        try {
+                          const game = gameList.find((g) => g.appid == appid);
+                          if (proxyInstalled) await removeUplayProxy({ gameDir: proxyDir });
+                          else await applyUplayProxy({ game, gameDir: proxyDir, appid, box: self });
+                        } catch (err) {
+                          debug.error(`[${appid}] achievement proxy failed => ${formatErr(err)}`);
+                          reportUplayProxyFailure(err);
+                        } finally {
+                          clearGameBoxBusy(self);
+                        }
+                      },
+                    })
+                  );
+                }
+              }
+
               emulatorMenu.append(
                 new MenuItem({
                   icon: menuIcon('file-text.png'),

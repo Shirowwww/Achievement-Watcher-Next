@@ -49,6 +49,22 @@ involved and nothing is sent anywhere. It is never added on its own, because it 
 **Launch the game once after turning it on.** **Turn offline achievements off** removes the key.
 This applies to R2 loaders only.
 
+## The achievement proxy
+
+Some releases cannot take the Ubisoft fix: a RELOADED copy whose Uplay loader only passes every call
+on to the crack, a game that checks its loader's signature, or a setup the fix leaves broken. For
+those, AW Next can set up an achievement proxy, based on Mofi's
+[Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub). The game's own loader keeps running:
+the proxy sits in front of it and copies each achievement the game earns to where AW Next reads it.
+
+1. Turn on **Settings > Ubisoft / Uplay R1/R2 > Achievement proxy**. It is off by default.
+2. Open the game's **Game Health** panel and choose **Set up the achievement proxy**. AW Next picks
+   the right version for the game and downloads it once.
+3. Launch the game and unlock an achievement.
+
+**Remove the achievement proxy**, in Game Health or the game's menu, puts the original files back
+exactly. If the game no longer starts with the proxy, remove it.
+
 ## Achievements remain at 0%
 
 - Run **Diagnose Uplay R1/R2 setup** again after a game update, since updates often undo the repair.

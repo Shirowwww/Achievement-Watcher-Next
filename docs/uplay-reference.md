@@ -114,3 +114,20 @@ into an R1 folder is removed.
 [← Documentation](README.md) · [Uplay setup](uplay-r2.md) · [Project home](https://github.com/Shirowwww/Achievement-Watcher-Next)
 
 </div>
+
+## The achievement proxy
+
+Where the fix cannot replace a game's loader (a RELOADED release whose loader only forwards to the
+crack's own module, or a game that checks its loader's signature), Settings > Ubisoft can turn on
+the achievement proxy, based on Mofi's Ubisoft_Ach_Hub (source and changes in
+`tools/uplay-proxy/SOURCES.md`). Game Health and the game's menu then offer it per game.
+
+- It takes the loader's own name and keeps the original beside it as `uplay_r<1|2>_orig<32|64>.dll`;
+  generation and architecture come from that loader's name, exports and PE header.
+- AW Next writes `uplay_ach_map.ini` beside it from the same Steam mapping and objective keying as
+  the fix, so an unmapped game asks "Identify the game" first and is never guessed.
+- Every unlock the original accepts goes to `%APPDATA%\GSE Saves\<steamAppid>\achievements.json`,
+  as the mapped api-name or as the bare objective id, which the library and the Watchdog map
+  through `cfg/uplay-objectives.json`.
+- The DLLs come on demand from one release zip, `aw-uplay-proxy.zip`, each checked against its own SHA-256;
+  removal restores every file it touched byte for byte from `.aw-uplay-proxy-backups`.

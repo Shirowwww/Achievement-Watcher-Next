@@ -25,6 +25,10 @@ const ACTION = {
   REMOVE_UPLAY_TICKET: 'remove-uplay-ticket', // uplayR2.setSessionTicket({enabled:false}) - takes it back
   // uplayR2.restoreConfigBackup() of the snapshot holding the release's forwarding loader (RELOADED).
   RESTORE_UPLAY_LOADER: 'restore-uplay-loader',
+  // uplayProxy.install(): the achievement proxy in front of the release's own loader, which keeps
+  // running. Offered only while Settings turns the proxy on. REMOVE puts the original back.
+  INSTALL_UPLAY_PROXY: 'install-uplay-proxy',
+  REMOVE_UPLAY_PROXY: 'remove-uplay-proxy',
   INSTALL_RUNTIME: 'install-runtime', // gbeInstaller.installDlls() - backs up replaced dlls as .bak
   // Same install, offered over a folder a scene crack already serves: the runtime is there, it just
   // is not one that reads a steam_settings folder. Its own action so the button can say that.
@@ -723,12 +727,28 @@ function forwardingShimParams(uplay) {
   return { forwardingShim: true, shimReplaced: shim.replaced === true, loader: baseName(shim.loader), target: baseName(shim.target) };
 }
 
+// The achievement proxy serving this folder (uplayR2.diagnose sets uplay.proxy): its own row, removable.
+function proxyCheck(uplay) {
+  const proxy = uplay.proxy;
+  const errors = issuesAtLevel(uplay, 'error');
+  const params = { proxy: true, loader: baseName((proxy.loaders || [])[0] || ''), steamAppid: String(proxy.steamAppid || '') };
+  return check('uplay', errors.length > 0 ? LEVEL.FAIL : LEVEL.OK, { params, blocking: errors.length > 0, actions: [ACTION.REMOVE_UPLAY_PROXY] });
+}
+
 function uplayCheck(signals) {
   const uplay = signals.uplay;
   if (!uplay) return null;
-  // The release's loader forwards to its own crack (RELOADED): no fix fits, only its restore if swapped.
+  if (uplay.proxy) return proxyCheck(uplay);
+  // Settings turned the proxy on and the folder's loaders can take it (uplayProxy.planProxy).
+  const offerProxy = !!(signals.uplayProxy && signals.uplayProxy.offer);
+  // The release's loader forwards to its own crack (RELOADED): no fix fits, only its restore if
+  // swapped, or the proxy, which keeps that loader running.
   const shim = forwardingShimParams(uplay);
-  if (shim) return check('uplay', LEVEL.FAIL, { params: shim, blocking: true, actions: shim.shimReplaced ? [ACTION.RESTORE_UPLAY_LOADER] : [] });
+  if (shim) {
+    const proxyOffered = offerProxy && !shim.shimReplaced;
+    const actions = shim.shimReplaced ? [ACTION.RESTORE_UPLAY_LOADER] : proxyOffered ? [ACTION.INSTALL_UPLAY_PROXY] : [];
+    return check('uplay', LEVEL.FAIL, { params: { ...shim, ...(proxyOffered ? { proxyOffered: true } : {}) }, blocking: true, actions });
+  }
   // A Uplay loader in the folder doesn't mean the Uplay layer serves achievements: a crack loader
   // (ALI213, OnlineFix, TENOKE...) may already be doing that, making Uplay unused rather than broken.
   const servedBy = signals.crackLoader && signals.crackLoader.name;
@@ -768,7 +788,9 @@ function uplayCheck(signals) {
   if (errors.length > 0) {
     // NO_STEAM_MAPPING is repairable interactively: the shared transaction tries the automatic
     // resolver first, then the validated manual picker, same recovery path as the context menu.
-    const actions = withTicketFix(errors.some((issue) => REPAIRABLE_UPLAY_CODES.has(issue.code)) ? [ACTION.REPAIR_UPLAY] : []);
+    const repairs = errors.some((issue) => REPAIRABLE_UPLAY_CODES.has(issue.code)) ? [ACTION.REPAIR_UPLAY] : [];
+    // A broken setup the fix cannot or did not mend: the proxy is the other way, beside the repair.
+    const actions = withTicketFix(offerProxy ? [...repairs, ACTION.INSTALL_UPLAY_PROXY] : repairs);
     return check('uplay', LEVEL.FAIL, {
       params: { topics: issueTopics(errors), ...mappingParams, ...ticketParams },
       blocking: !uplay.mapping,
@@ -977,7 +999,8 @@ function explain(state, checks, signals) {
   if (hasNoAchievements(signals)) return { reason: 'no-achievements', params: {} };
   // Before any sentence pointing at a fix: on this release every fix would stop the game starting.
   if (uplay && uplay.params && uplay.params.forwardingShim) {
-    return { reason: uplay.params.shimReplaced ? 'uplay-forwarding-shim-replaced' : 'uplay-forwarding-shim', params: uplay.params };
+    const reason = uplay.params.shimReplaced ? 'uplay-forwarding-shim-replaced' : uplay.params.proxyOffered ? 'uplay-forwarding-shim-proxy' : 'uplay-forwarding-shim';
+    return { reason, params: uplay.params };
   }
   // Nothing below can change it: the game never hands its unlocks to the emulator at all.
   if (emulator && emulator.params && emulator.params.serverAwarded) return { reason: 'server-awarded', params: emulator.params };
@@ -1002,6 +1025,7 @@ function explain(state, checks, signals) {
   // The emulator is there but its files cannot work: before any sentence about data or progress.
   const readiness = byId(checks, 'readiness');
   if (readiness && (readiness.level === LEVEL.FAIL || readiness.level === LEVEL.WARN)) return { reason: 'emulator-files', params: readiness.params };
+  if (uplay && uplay.level === LEVEL.FAIL && uplay.params.proxy) return { reason: 'uplay-proxy-broken', params: uplay.params };
   if (uplay && uplay.level === LEVEL.FAIL) return { reason: 'uplay-broken', params: uplay.params };
   if (data && data.level === LEVEL.FAIL) return { reason: 'achievement-data-incomplete', params: data.params };
   const nemirtingas = byId(checks, 'nemirtingas');
@@ -1116,6 +1140,7 @@ function buildTechnical(signals) {
           dll: uplay.dll || null,
           loader: uplay.loader || null,
           forwardingShim: uplay.forwardingShim || null,
+          proxy: uplay.proxy || null,
           iniFile: uplay.iniFile || '',
           mapping: uplay.mapping || null,
           saveDirs: uplay.saveDirs || [],

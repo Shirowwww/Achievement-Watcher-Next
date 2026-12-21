@@ -1454,7 +1454,9 @@ var app = {
           // have to be re-keyed there too or a Ubisoft unlock is dropped as ACH_NOT_FOUND_IN_SCHEMA.
           // A card added by hand leaves no row under the Steam appid: the save's own bare ids decide, as in the library.
           const bareIds = achievements.map((achievement) => achievement && achievement.name);
-          if (options.uplayR2 || uplayR2.isUplayR2SteamAppId(appID) || uplayR2.isBareObjectiveSave(bareIds, appID)) {
+          // The achievement proxy writes known api-names beside bare ids: those names do not disqualify the save.
+          const schemaNames = ((game.achievement && game.achievement.list) || []).map((entry) => entry && entry.name);
+          if (options.uplayR2 || uplayR2.isUplayR2SteamAppId(appID) || uplayR2.isBareObjectiveSave(bareIds, appID, { apiNames: schemaNames })) {
             const remapped = uplayR2.remapObjectiveIds(achievements, game.achievement && game.achievement.list, {
               objectiveIds: uplayR2.objectiveMapFor(appID),
             });

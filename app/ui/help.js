@@ -308,6 +308,7 @@ function withEmulatorRepairHelp(settingsLocale) {
       uplay.packageHelp,
       [uplay.import, uplay.restore].filter(Boolean).join(' / '),
       uplay.repairHelp,
+      uplay.proxyHelp,
     ].filter(Boolean),
   };
 }

@@ -73,7 +73,7 @@ test('a file change on the redirected save notifies under the Steam api-names', 
   assert.equal(Number(unlocked[0].UnlockTime), 1796849310);
 
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'watchdog.js'), 'utf8');
-  assert.ok(source.includes('uplayR2.isBareObjectiveSave(bareIds, appID)'), 'the Watchdog must take the same gate as the library');
+  assert.ok(source.includes('uplayR2.isBareObjectiveSave(bareIds, appID, { apiNames: schemaNames })'), 'the Watchdog must take the same gate as the library');
 });
 
 test('the hand-added card reads the folder it took over without a re-add', async () => {

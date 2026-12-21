@@ -1,0 +1,387 @@
+'use strict';
+
+/*
+  The Ubisoft achievement proxy (Mofi's Ubisoft_Ach_Hub, built from tools/uplay-proxy): it takes the
+  name of a game's Uplay loader, keeps the original beside it under uplay_r<n>_orig<bits>.dll, forwards
+  every call to it and writes each accepted unlock to GSE Saves\<SteamAppId>. Unlike the Uplay fix,
+  the crack's own loader keeps running. This module plans, installs and removes it, writes its ini and
+  fetches its DLLs; the renderer side is app/ui/uplayProxy.js.
+*/
+
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const pe = require('../util/pe.js');
+const { lazyRequire } = require('../util/lazyRequire.js');
+const { replaceFileSync, removeTreeForce, writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeArchiveEntry } = require('../util/archiveEntry.js');
+const uplayR2 = require('./uplayR2.js');
+
+const request = lazyRequire('request-zero');
+
+// The zip attached to the app release that first shipped these builds: a fixed tag, never
+// releases/latest, so an installed copy always finds the bytes it pins (tools/uplay-proxy/SOURCES.md).
+// The pins are per DLL, from the zip's SHA256SUMS: the zip itself is only a carrier.
+const PROXY_ZIP_URL = 'https://github.com/Shirowwww/Achievement-Watcher-Next/releases/download/v3.13.2/aw-uplay-proxy.zip';
+const PROXY_SHA256 = Object.freeze({
+  'uplay_r1_proxy32.dll': '647bc2bcdb0308f8dd0eb3ee71f9714da4e3b4f2de2062d2cd62d4b6fd20d641',
+  'uplay_r1_proxy64.dll': 'f1c07a36f812d3f3a59b6c3fc3a9e2d8ff1f7769e1146f50a8e88d43819875b4',
+  'uplay_r2_proxy32.dll': '0edad4d0153657abfae4418ca8c259b47b523717a244771ff7a46b141eef0f1b',
+  'uplay_r2_proxy64.dll': '99b4daf6d643ad21d7e275d96f7dbe8b98dccd8a89d3cf85cd827aede96aa082',
+});
+
+const INI_NAME = 'uplay_ach_map.ini';
+const LOG_NAME = 'uplay_ach_debug.log';
+const BACKUP_DIR_NAME = '.aw-uplay-proxy-backups';
+const LOADER_RE = /^(?:uplay|upc)_r([12])_loader(?:64)?\.dll$/i;
+const SHA256_RE = /^[0-9a-f]{64}$/;
+// The proxy writes an api-name into JSON without escaping it, so only plain names go into [Map].
+const SAFE_API_NAME = /^[^"\\\u0000-\u001f=;[\]]+$/;
+
+const noopLog = { log() {}, error() {} };
+
+function proxyError(code, message, extra = {}) {
+  const error = new Error(message);
+  error.code = code;
+  return Object.assign(error, extra);
+}
+
+function originalName(flavour, bits) {
+  return `uplay_${flavour}_orig${bits}.dll`;
+}
+
+function proxyFileName(flavour, bits) {
+  return `uplay_${flavour}_proxy${bits}.dll`;
+}
+
+function isProxy(file) {
+  return uplayR2.isAchievementProxy(file);
+}
+
+function sha256(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+// What the folder's own loader files say: generation from the name, cross-checked with the exports,
+// architecture from the PE header. Nothing is assumed from the game's title or the other loaders.
+function describeLoader(file) {
+  const match = path.basename(file).match(LOADER_RE);
+  if (!match) return { issue: 'NOT_A_LOADER' };
+  const flavour = `r${match[1]}`;
+  const arch = pe.exeArch(file);
+  if (!arch) return { issue: 'LOADER_NOT_PE' };
+  const exports = pe.readExportNames(file);
+  const family = flavour === 'r1' ? 'UPLAY_' : 'UPC_';
+  if (!exports.some((name) => name.startsWith(family))) return { issue: 'LOADER_GENERATION_MISMATCH' };
+  return { flavour, arch, bits: arch === 'x64' ? 64 : 32, exports };
+}
+
+// Each loader the proxy stands in front of: [{ loader, original }], read from the files on disk.
+function installedProxies(gameDir, loaderPaths = null) {
+  if (!gameDir || !fs.existsSync(gameDir)) return [];
+  const loaders = loaderPaths || uplayR2.detectEmulator(gameDir).dll;
+  const found = [];
+  for (const loader of loaders) {
+    if (!fs.existsSync(loader) || !isProxy(loader)) continue;
+    const info = describeLoader(loader);
+    const original = info.issue ? '' : path.join(path.dirname(loader), originalName(info.flavour, info.bits));
+    found.push({ loader, original: original && fs.existsSync(original) ? original : '' });
+  }
+  return found;
+}
+
+function iniSteamAppid(iniFile) {
+  try {
+    const match = fs.readFileSync(iniFile, 'utf8').match(/^[ \t]*SteamAppId[ \t]*=[ \t]*(\d+)[ \t]*$/m);
+    return match ? match[1] : '';
+  } catch {
+    return ''; // no ini: reported as such
+  }
+}
+
+/*
+  What a diagnosis says about a folder the proxy serves, or null when it serves none: the loaders it
+  stands in for, its ini and Steam AppID, and an error when the original or the AppID is missing.
+*/
+function proxyReport(gameDir, loaderPaths = null) {
+  const installed = installedProxies(gameDir, loaderPaths);
+  if (installed.length === 0) return null;
+  const iniFile = path.join(path.dirname(installed[0].loader), INI_NAME);
+  const steamAppid = iniSteamAppid(iniFile);
+  const issues = [];
+  for (const entry of installed.filter((item) => !item.original)) {
+    issues.push({ level: 'error', code: 'PROXY_ORIGINAL_MISSING', message: `${path.basename(entry.loader)} is the achievement proxy, but the original loader it forwards to is gone: the game cannot start. Remove the proxy.` });
+  }
+  if (!steamAppid) issues.push({ level: 'error', code: 'PROXY_NO_STEAM_APPID', message: `${INI_NAME} names no Steam AppID, so the proxy records nothing. Set the proxy up again.` });
+  return { loaders: installed.map((entry) => entry.loader), originals: installed.map((entry) => entry.original).filter(Boolean), iniFile, steamAppid, issues };
+}
+
+/*
+  Where the proxy goes: in front of every Uplay loader the folder holds, under that loader's own name.
+  Refused for a folder with no loader, one the proxy already serves, an official Ubisoft install, or
+  two loaders that would need the same original name.
+*/
+function planProxy({ gameDir, loaderPaths = null, trustedInstall = false } = {}) {
+  if (!gameDir || !fs.existsSync(gameDir)) throw proxyError('NO_GAME_DIR', `Game folder not found: ${gameDir}`);
+  const loaders = (loaderPaths || uplayR2.detectEmulator(gameDir).dll).filter((file) => fs.existsSync(file));
+  const targets = [];
+  const issues = [];
+  if (loaders.length === 0) issues.push({ code: 'NO_LOADER' });
+  if (!trustedInstall && loaders.length > 0 && !uplayR2.hasEmulatorEvidence(gameDir)) issues.push({ code: 'NOT_AN_EMULATED_INSTALL' });
+  for (const loader of loaders) {
+    if (isProxy(loader)) {
+      issues.push({ code: 'PROXY_INSTALLED', file: loader });
+      continue;
+    }
+    const info = describeLoader(loader);
+    if (info.issue) {
+      issues.push({ code: info.issue, file: loader });
+      continue;
+    }
+    const original = path.join(path.dirname(loader), originalName(info.flavour, info.bits));
+    if (targets.some((target) => target.original.toLowerCase() === original.toLowerCase())) {
+      issues.push({ code: 'AMBIGUOUS_LOADERS', file: loader });
+      continue;
+    }
+    if (fs.existsSync(original)) {
+      issues.push({ code: 'ORIGINAL_NAME_TAKEN', file: original });
+      continue;
+    }
+    targets.push({ loader, original, flavour: info.flavour, arch: info.arch, bits: info.bits, proxyFile: proxyFileName(info.flavour, info.bits), exports: info.exports });
+  }
+  return { gameDir: path.resolve(gameDir), targets, issues, safe: targets.length > 0 && issues.length === 0 };
+}
+
+/*
+  Objective id -> Steam api-name for [Map], from the same keying the Uplay fix uses
+  (uplayR2.resolveObjectiveKeying). An id two names share, or a name the proxy could not write
+  safely, is left out: the proxy then writes the bare id, which the readers can still map.
+*/
+function objectiveMap(keying) {
+  const byId = new Map();
+  if (!keying || !keying.objectiveIds) return byId;
+  for (const [name, id] of keying.objectiveIds) {
+    const key = String(Number(id));
+    if (!/^\d+$/.test(key) || !SAFE_API_NAME.test(String(name))) continue;
+    byId.set(key, byId.has(key) ? null : String(name));
+  }
+  for (const [key, name] of byId) if (name === null) byId.delete(key);
+  return byId;
+}
+
+/*
+  uplay_ach_map.ini for a game whose Steam release `mapping` names (uplayR2.resolveGameIdentity, the
+  Uplay fix's own resolution). No mapping is refused, never guessed: the caller offers the picker.
+*/
+function buildIni({ mapping, keying = null } = {}) {
+  const appid = String((mapping && mapping.steam_appid) == null ? '' : mapping.steam_appid).trim();
+  if (!/^\d+$/.test(appid)) throw proxyError('UNRESOLVED_PRODUCT', 'This Ubisoft game has no known Steam release: identify the game first');
+  const map = [...objectiveMap(keying)].sort((a, b) => Number(a[0]) - Number(b[0]));
+  const lines = [
+    '; Written by Achievement Watcher Next for the Ubisoft achievement proxy.',
+    '[Settings]',
+    `SteamAppId=${appid}`,
+    'WriteGSE=1',
+    'WriteGoldberg=0',
+    'WriteCodex=0',
+    'RawUnmappedIds=1',
+    'DebugLog=0',
+    '',
+    '[Map]',
+    ...map.map(([id, name]) => `${id}=${name}`),
+    '',
+  ];
+  return { text: lines.join('\r\n'), steamAppid: appid, mapped: map.length };
+}
+
+function backupRoot(gameDir) {
+  return path.join(path.resolve(gameDir), BACKUP_DIR_NAME);
+}
+
+function newBackupDir(gameDir) {
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  let dir = path.join(backupRoot(gameDir), stamp);
+  for (let n = 2; fs.existsSync(dir); n++) dir = path.join(backupRoot(gameDir), `${stamp}-${n}`);
+  return dir;
+}
+
+// The proxy may only stand in for what the original exports, or the game would fail to start.
+function missingExports(target, proxyFile) {
+  const served = new Set(pe.readExportNames(proxyFile));
+  return target.exports.filter((name) => !served.has(name));
+}
+
+function verifiedDll(dlls, name, pins) {
+  const file = dlls && dlls.files && dlls.files[name];
+  if (!file || !fs.existsSync(file)) throw proxyError('PROXY_DLL_MISSING', `${name} is not available`);
+  if (!SHA256_RE.test(String(pins[name] || ''))) throw proxyError('PROXY_NOT_PUBLISHED', `${name} has no pinned hash yet`);
+  if (sha256(file) !== pins[name]) throw proxyError('PROXY_HASH_MISMATCH', `${name} does not match its pinned hash`);
+  return file;
+}
+
+/*
+  One reversible transaction: the loaders, their original names, the ini and the log are snapshot
+  first (absent files included), then each loader is copied to its original name and replaced by the
+  proxy. Any failure puts the snapshot back. Returns { backupDir, targets }.
+*/
+function install({ plan, dlls, iniText, pins = PROXY_SHA256, log = noopLog } = {}) {
+  if (!plan || !plan.safe) throw proxyError('UNSAFE_PLAN', `No safe proxy target: ${((plan && plan.issues) || []).map((issue) => issue.code).join(', ')}`);
+  const sources = plan.targets.map((target) => verifiedDll(dlls, target.proxyFile, pins));
+  plan.targets.forEach((target, index) => {
+    const missing = missingExports(target, sources[index]);
+    if (missing.length > 0) throw proxyError('PROXY_MISSING_EXPORTS', `${path.basename(target.loader)} exports ${missing.join(', ')}, which the proxy does not`, { missing });
+  });
+  const dirs = [...new Set(plan.targets.map((target) => path.dirname(target.loader)))];
+  const files = [
+    ...plan.targets.flatMap((target) => [target.loader, target.original]),
+    ...dirs.flatMap((dir) => [path.join(dir, INI_NAME), path.join(dir, LOG_NAME)]),
+  ];
+  const backup = uplayR2.createSetupBackup({ gameDir: plan.gameDir, files, backupDir: newBackupDir(plan.gameDir) });
+  try {
+    plan.targets.forEach((target, index) => {
+      fs.copyFileSync(target.loader, target.original);
+      const staged = `${target.loader}.aw-proxy.tmp`;
+      fs.copyFileSync(sources[index], staged);
+      replaceFileSync(staged, target.loader);
+      log.log(`[uplay-proxy] ${path.basename(target.loader)} -> proxy (${target.flavour} ${target.arch}), original kept as ${path.basename(target.original)}`);
+    });
+    for (const dir of dirs) writeFileAtomicSync(path.join(dir, INI_NAME), iniText);
+  } catch (err) {
+    restoreSnapshot(plan.gameDir, backup.backupDir);
+    throw err;
+  }
+  return { backupDir: backup.backupDir, targets: plan.targets };
+}
+
+function restoreSnapshot(gameDir, dir) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(dir, uplayR2.BACKUP_MANIFEST), 'utf8'));
+  return uplayR2.restoreConfigBackup({ dir: gameDir, backup: { name: path.basename(dir), dir, files: manifest.files.map((entry) => entry.path), manifest } });
+}
+
+// The newest snapshot an install took, or null.
+function latestBackup(gameDir) {
+  let names = [];
+  try {
+    names = fs.readdirSync(backupRoot(gameDir), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  } catch {
+    return null;
+  }
+  const dirs = names.toSorted((a, b) => b.localeCompare(a)).map((name) => path.join(backupRoot(gameDir), name));
+  return dirs.find((dir) => fs.existsSync(path.join(dir, uplayR2.BACKUP_MANIFEST))) || null;
+}
+
+/*
+  Puts back exactly what the install found: each original loader byte for byte, and no original
+  name, ini or log left behind. Only while the proxy is still in place, so a game an update gave a
+  new loader since is not handed the old one. Returns the restore summary, or null.
+*/
+function remove({ gameDir, log = noopLog } = {}) {
+  if (installedProxies(gameDir).length === 0) return null;
+  const dir = latestBackup(gameDir);
+  if (!dir) throw proxyError('NO_PROXY_BACKUP', 'The snapshot taken before the proxy was installed is missing');
+  const summary = restoreSnapshot(gameDir, dir);
+  removeTreeForce(dir);
+  try {
+    if (fs.readdirSync(backupRoot(gameDir)).length === 0) fs.rmdirSync(backupRoot(gameDir));
+  } catch {
+    /* the folder is only tidied, never needed */
+  }
+  log.log(`[uplay-proxy] removed from ${gameDir}: ${summary.restored.join(', ')}`);
+  return summary;
+}
+
+function publishedPins(names, url, pins) {
+  if (!url) throw proxyError('PROXY_NOT_PUBLISHED', 'The achievement proxy has not been published yet');
+  for (const name of names) {
+    if (!SHA256_RE.test(String(pins[name] || ''))) throw proxyError('PROXY_NOT_PUBLISHED', `${name} has no pinned hash yet`);
+  }
+}
+
+function cachedFiles(cacheDir, names, pins) {
+  const files = {};
+  for (const name of names) {
+    const cached = path.join(cacheDir, name);
+    if (!fs.existsSync(cached) || sha256(cached) !== pins[name]) return null;
+    files[name] = cached;
+  }
+  return files;
+}
+
+// The release zip only ever carries flat files: any entry with a path refuses the whole archive.
+const FLAT_ENTRY = /^[^\\/:\u0000]+$/;
+
+// The wanted DLLs out of the release zip, each checked against its pin before anything is written.
+function verifiedZipEntries(zipFile, names, pins) {
+  let entries;
+  try {
+    const AdmZip = require('adm-zip'); // loaded only when a zip arrives
+    entries = new AdmZip(zipFile).getEntries();
+  } catch (err) {
+    throw proxyError('PROXY_ARCHIVE_INVALID', `The downloaded proxy archive cannot be read: ${err.message}`);
+  }
+  const byName = new Map();
+  for (const entry of entries) {
+    const name = String(entry.entryName || '');
+    if (!FLAT_ENTRY.test(name) || name === '..' || name === '.' || entry.isDirectory) {
+      throw proxyError('PROXY_ARCHIVE_UNSAFE', `The proxy archive holds an entry outside its root (${name}); it was deleted`);
+    }
+    byName.set(name.toLowerCase(), entry);
+  }
+  return names.map((name) => {
+    const entry = byName.get(name.toLowerCase());
+    if (!entry) throw proxyError('PROXY_DLL_MISSING', `The proxy archive has no ${name}; it was deleted`);
+    const data = entry.getData();
+    if (crypto.createHash('sha256').update(data).digest('hex') !== pins[name]) {
+      throw proxyError('PROXY_HASH_MISMATCH', `${name} in the proxy archive does not match its pinned hash; it was deleted`);
+    }
+    return { name, data };
+  });
+}
+
+/*
+  The DLLs a plan needs, from the cache or from the release zip downloaded once. Every DLL is checked
+  against its pinned SHA-256; on any mismatch, missing file or unsafe entry nothing is kept.
+*/
+async function ensureProxyDlls({ cacheDir, names, url = PROXY_ZIP_URL, pins = PROXY_SHA256, download = (from, dir) => request.download(from, dir), log = noopLog } = {}) {
+  const wanted = [...new Set(names || [])];
+  publishedPins(wanted, url, pins);
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const cached = cachedFiles(cacheDir, wanted, pins);
+  if (cached) return { files: cached };
+  const tmpDir = fs.mkdtempSync(path.join(cacheDir, '.download-'));
+  try {
+    log.log(`[uplay-proxy] downloading ${url}`);
+    const result = await download(url, tmpDir);
+    if (!result || !result.path || !fs.existsSync(result.path)) throw proxyError('PROXY_DOWNLOAD_FAILED', 'The proxy download produced no file');
+    const files = {};
+    for (const { name, data } of verifiedZipEntries(result.path, wanted, pins)) {
+      const written = writeArchiveEntry(fs, path, { name, data, root: cacheDir });
+      if (!written) throw proxyError('PROXY_ARCHIVE_UNSAFE', `${name} could not be written to the cache`);
+      files[name] = written;
+    }
+    return { files };
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+module.exports = {
+  PROXY_ZIP_URL,
+  PROXY_SHA256,
+  INI_NAME,
+  LOG_NAME,
+  BACKUP_DIR_NAME,
+  originalName,
+  proxyFileName,
+  isProxy,
+  describeLoader,
+  installedProxies,
+  proxyReport,
+  planProxy,
+  objectiveMap,
+  buildIni,
+  install,
+  remove,
+  latestBackup,
+  ensureProxyDlls,
+};

@@ -14,6 +14,7 @@ const TOOL_CACHE_DIRS = Object.freeze({
   crackfiles: 'cache/crackfiles',
   apiCheckBypass: 'cache/api_check_bypass',
   uplayR2: 'cache/uplayR2',
+  uplayProxy: 'cache/uplay_proxy',
   gogUniverseLan: 'cache/gog_universelan',
 });
 

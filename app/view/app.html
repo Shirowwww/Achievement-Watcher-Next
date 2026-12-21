@@ -624,6 +624,18 @@
                     </div>
                     <div class="help">Enable only while troubleshooting; it can create loader log files beside the game.</div>
                   </li>
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-random"></i> <span>Achievement proxy</span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" id="option_uplayProxy">
+                        <option value="false" selected>Disabled</option>
+                        <option value="true">Enabled</option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help">Offers, for games the Ubisoft fix cannot change, a proxy that stands in front of the game’s own Uplay loader and copies each achievement it accepts. Based on Mofi’s Ubisoft_Ach_Hub. Set up per game from Game Health or the game’s menu.</div>
+                  </li>
                 </ul>
               </div>
 
@@ -6948,6 +6960,7 @@
     <script src="../ui/profileBackup.js" type="text/javascript"></script>
     <script src="../app.js" type="text/javascript"></script>
     <script src="../ui/uplayRepair.js" type="text/javascript"></script>
+    <script src="../ui/uplayProxy.js" type="text/javascript"></script>
     <script src="../ui/artworkPicker.js" type="text/javascript"></script>
     <script src="../ui/dateTimePrompt.js" type="text/javascript"></script>
     <script src="../ui/gameHealthPanel.js" type="text/javascript"></script>

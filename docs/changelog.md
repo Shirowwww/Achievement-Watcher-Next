@@ -18,6 +18,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Ubisoft achievement proxy.** For Ubisoft releases the Ubisoft fix cannot change, such as RELOADED
+  copies whose Uplay loader only passes calls on to the crack, turn on **Settings > Ubisoft >
+  Achievement proxy**. Game Health then offers **Set up the achievement proxy**: it stands in front of
+  the game's own loader, which keeps running, and copies each achievement the game earns to where AW
+  Next reads it. AW Next picks the right version for the game, and **Remove the achievement proxy**
+  puts the original files back exactly. Based on Mofi's Ubisoft_Ach_Hub.
 - **Steps gallery.** Share the steps you wrote under a game's achievements and import other players'
   in two clicks: **Steps > Browse shared steps** and **Steps > Share these steps**. A maintainer
   reads each set before it is listed on the new [steps

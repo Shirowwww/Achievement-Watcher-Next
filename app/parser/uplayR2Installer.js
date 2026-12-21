@@ -799,6 +799,9 @@ function planInstall({ gameDir, dlls, loaderPaths = [], exePath = '', trustedIns
     const code = shim.replaced ? 'FORWARDING_LOADER_REPLACED' : 'LOADER_FORWARDS_TO_CRACK';
     return { gameDir, targets, issues: [{ code, file: shim.loader, target: shim.target }], safe: false, architectures: [] };
   }
+  // The achievement proxy stands in that loader's place and forwards to the original: remove it first.
+  const proxied = (loaderPaths.length ? loaderPaths : uplayR2.detectEmulator(gameDir).dll).find((file) => uplayR2.isAchievementProxy(file));
+  if (proxied) return { gameDir, targets, issues: [{ code: 'ACHIEVEMENT_PROXY_INSTALLED', file: proxied }], safe: false, architectures: [] };
   // Official Ubisoft games can import the exact same R2 basenames. Executable imports prove where
   // and which architecture a DLL must have, but do not prove that replacing Ubisoft's DLL with an
   // emulator is appropriate. Require Goldberg config/capability evidence or a persisted discovery
@@ -911,6 +914,7 @@ function planInstall({ gameDir, dlls, loaderPaths = [], exePath = '', trustedIns
   const fatal = new Set([
     'LOADER_FORWARDS_TO_CRACK',
     'FORWARDING_LOADER_REPLACED',
+    'ACHIEVEMENT_PROXY_INSTALLED',
     'LOADER_SIGNATURE_CHECKED',
     'PACKAGE_MISSING_LOADER',
     'PACKAGE_INVALID_LOADER',
@@ -1008,6 +1012,11 @@ function repairInstallation({
   if (!gameDir || !fs.existsSync(gameDir)) throw new Error(`repairInstallation: game folder not found: ${gameDir}`);
   const shim = uplayR2.forwardingShimState(gameDir, loaderPaths.length ? loaderPaths : null);
   if (shim) throw forwardingShimError(shim);
+  if ((loaderPaths.length ? loaderPaths : uplayR2.detectEmulator(gameDir).dll).some((file) => uplayR2.isAchievementProxy(file))) {
+    const error = new Error('The Ubisoft achievement proxy serves this game: remove it before applying the Ubisoft fix');
+    error.code = 'ACHIEVEMENT_PROXY_INSTALLED';
+    throw error;
+  }
   const installTargets = installPlan && Array.isArray(installPlan.targets) ? installPlan.targets : [];
   if (installTargets.length > 0 && !installPlan.safe) {
     const codes = (Array.isArray(installPlan.issues) ? installPlan.issues : []).map((issue) => issue.code).join(', ');

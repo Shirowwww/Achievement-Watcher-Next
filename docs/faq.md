@@ -127,9 +127,10 @@ backup; automatic repair is off by default. Use them only with games you own. Ap
 the accounts you connect, nothing leaves this PC. See [What leaves this PC](README.md#what-leaves-this-pc).
 
 ### My antivirus flagged or removed a file
-It is almost certainly the Steam emulator or a Ubisoft loader, and a false positive: these files stand
-in for Steam or Ubisoft Connect, which is what antivirus programs watch for. They are written only when
-you run a repair, open the Ubisoft tab, or turn on automatic repair. Allow the file, or exclude
+It is almost certainly the Steam emulator, a Ubisoft loader or the Ubisoft achievement proxy, and a
+false positive: these files stand in for Steam or Ubisoft Connect, which is what antivirus programs
+watch for. They are written only when you run a repair, set up the proxy, open the Ubisoft tab, or
+turn on automatic repair. Allow the file, or exclude
 `%APPDATA%\Achievement Watcher Next\cache`. Never switch your protection off. See
 [Troubleshooting → Antivirus](troubleshooting.md#antivirus-or-smartscreen-warning).
 

@@ -41,6 +41,16 @@ Alcuni giochi (Avatar: Frontiers of Pandora, per esempio) si credono disconnessi
 
 **Avvia il gioco una volta dopo averla attivata.** **Disattiva gli obiettivi offline** toglie la chiave. Vale solo per i loader R2.
 
+## Il proxy degli obiettivi {#the-achievement-proxy}
+
+Alcune release non accettano la correzione Ubisoft: una copia RELOADED il cui loader Uplay passa ogni chiamata al crack, un gioco che verifica la firma del proprio loader o una configurazione che la correzione lascia rotta. In questi casi AW Next può installare un proxy degli obiettivi, basato su [Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub) di Mofi. Il loader del gioco continua a funzionare: il proxy gli sta davanti e copia ogni obiettivo che il gioco assegna dove AW Next lo legge.
+
+1. Attiva **Impostazioni > Ubisoft / Uplay R1/R2 > Proxy degli obiettivi**. È disattivato di default.
+2. Apri il pannello **Game Health** del gioco e scegli **Configura il proxy degli obiettivi**. AW Next sceglie la versione giusta per il gioco e la scarica una sola volta.
+3. Avvia il gioco e sblocca un obiettivo.
+
+**Rimuovi il proxy degli obiettivi**, in Game Health o nel menu del gioco, rimette i file originali identici. Se il gioco non parte più con il proxy, rimuovilo.
+
 ## Gli obiettivi restano allo 0% {#achievements-remain-at-0}
 
 - Riavvia **Diagnostica configurazione Uplay R1/R2** dopo un aggiornamento del gioco, perché gli aggiornamenti spesso annullano la riparazione.

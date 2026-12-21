@@ -41,6 +41,16 @@ Niektóre gry (na przykład Avatar: Frontiers of Pandora) uważają, że są wyl
 
 **Po włączeniu uruchom grę raz.** **Wyłącz osiągnięcia offline** usuwa klucz. Dotyczy to tylko loaderów R2.
 
+## Proxy osiągnięć {#the-achievement-proxy}
+
+Niektóre wydania nie przyjmują poprawki Ubisoft: kopia RELOADED, której loader Uplay tylko przekazuje każde wywołanie do cracka, gra sprawdzająca podpis swojego loadera albo konfiguracja, którą poprawka zostawia zepsutą. W takich przypadkach AW Next może zainstalować proxy osiągnięć oparte na [Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub) autorstwa Mofiego. Własny loader gry nadal działa: proxy stoi przed nim i kopiuje każde przyznane przez grę osiągnięcie tam, skąd AW Next je odczytuje.
+
+1. Włącz **Ustawienia > Ubisoft / Uplay R1/R2 > Proxy osiągnięć**. Domyślnie jest wyłączone.
+2. Otwórz panel **Game Health** gry i wybierz **Skonfiguruj proxy osiągnięć**. AW Next wybiera właściwą wersję dla gry i pobiera ją jeden raz.
+3. Uruchom grę i odblokuj osiągnięcie.
+
+**Usuń proxy osiągnięć**, w Game Health lub w menu gry, przywraca oryginalne pliki bez zmian. Jeśli gra z proxy przestanie się uruchamiać, usuń je.
+
 ## Osiągnięcia zostają na 0% {#achievements-remain-at-0}
 
 - Po aktualizacji gry uruchom ponownie **Diagnozuj konfigurację Uplay R1/R2**, bo aktualizacje często cofają naprawę.

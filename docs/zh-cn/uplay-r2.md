@@ -41,6 +41,16 @@ AW Next 用 Ubisoft 游戏的 Steam 版本来命名它的成就，大多数游�
 
 **开启后请启动一次游戏。** **关闭离线成就** 会移除该密钥。这只适用于 R2 加载器。
 
+## 成就代理 {#the-achievement-proxy}
+
+有些版本无法使用 Ubisoft 修复：Uplay 加载器只把每个调用转交给破解的 RELOADED 版本、会检查加载器签名的游戏，或者修复后仍然损坏的设置。对于这些情况，AW Next 可以设置一个基于 Mofi 的 [Ubisoft_Ach_Hub](https://github.com/Mofi317/Ubisoft_Ach_Hub) 的成就代理。游戏自带的加载器照常运行：代理位于它前面，把游戏授予的每个成就复制到 AW Next 读取的位置。
+
+1. 开启 **设置 > Ubisoft / Uplay R1/R2 > 成就代理**。默认关闭。
+2. 打开游戏的 **Game Health** 面板，选择 **设置成就代理**。AW Next 会为游戏选择合适的版本，并且只下载一次。
+3. 启动游戏并解锁一个成就。
+
+在 Game Health 或游戏菜单中选择 **移除成就代理**，会原样恢复原始文件。如果装上代理后游戏无法启动，请将其移除。
+
 ## 成就一直是 0% {#achievements-remain-at-0}
 
 - 游戏更新后请重新运行 **诊断 Uplay R1/R2 设置**，因为更新经常会撤销修复。

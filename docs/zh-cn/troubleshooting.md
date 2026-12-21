@@ -90,6 +90,10 @@ description: "游戏缺失、进度错误、通知不出现、游戏时长，以
 
 更多步骤：[Goldberg 和 GBE Fork 设置](emulator-setup.md#common-problems)以及 [Goldberg Uplay R2 设置](uplay-r2.md#achievements-remain-at-0)。
 
+### Ubisoft 修复拒绝 RELOADED 游戏 {#the-ubisoft-fix-refuses-a-reloaded-game}
+
+它的 Uplay 加载器只把每个调用转交给破解自带的 Ubisoft 模拟器，替换它会导致游戏无法启动，所以修复不会动它。请改为开启成就代理，并在 Game Health 中设置：见 [成就代理](uplay-r2.md#the-achievement-proxy)。
+
 ## 缺少名称、描述或图片 {#names-descriptions-or-artwork-are-missing}
 
 - 在联网状态下刷新，让 AW Next 重试。
@@ -173,6 +177,7 @@ Get-FileHash "Achievement.Watcher.Setup.3.13.1.exe" -Algorithm SHA256
 | 从游戏菜单或设置中运行修复 | 把模拟器或加载器写入该游戏的文件夹 |
 | 打开 **设置 > Ubisoft / Uplay R1/R2** | 把自带的加载器写入 AW Next 的缓存 |
 | 开启 **自动修复新检测到的游戏** | 扫描时为每个需要的游戏写入同样的内容 |
+| 为 Ubisoft 游戏设置成就代理 | 代理 DLL，先下载一次到 AW Next 的缓存，再放入该游戏的文件夹 |
 
 启动 AW Next 不会写入其中任何一个。自动修复默认关闭，开始前会提醒你，并提供添加 Windows Defender 排除项的选项。
 
@@ -180,7 +185,7 @@ Get-FileHash "Achievement.Watcher.Setup.3.13.1.exe" -Algorithm SHA256
 
 请允许杀毒软件指出的文件，或排除 `%APPDATA%\Achievement Watcher Next\cache`。如果游戏文件夹中的副本一再被删除，也请排除那个文件夹。Windows Defender 可能把 GBE Fork 的下载称为 `Trojan:Win32/Suschil!rfn`：这是同样的误报。
 
-两者都是开源项目：Steam 模拟器来自官方的 [GSE Fork 发布](https://github.com/Detanup01/gbe_fork)，Ubisoft 加载器位于仓库的 `app/resources/uplayR1/` 和 `app/resources/uplayR2/` 中。在修复使用它们之前，AW Next 会将其与已知的指纹核对。
+两者都是开源项目：Steam 模拟器来自官方的 [GSE Fork 发布](https://github.com/Detanup01/gbe_fork)，Ubisoft 加载器位于仓库的 `app/resources/uplayR1/` 和 `app/resources/uplayR2/` 中。在修复使用它们之前，AW Next 会将其与已知的指纹核对。 成就代理由 `tools/uplay-proxy/` (Mofi 的 Ubisoft_Ach_Hub) 构建，随 AW Next 的版本发布，并以同样方式校验。
 
 ### AW Next 运行时杀毒软件有反应 {#an-antivirus-reacts-while-aw-next-runs}
 

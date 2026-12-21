@@ -28,6 +28,7 @@ const SAFE_CACHE_DIRS = [
   TOOL_CACHE_DIRS.steamless, // downloaded Steamless (atom0s/Steamless)
   TOOL_CACHE_DIRS.crackfiles, // downloaded crackfiles.json (KoriaPolis/CrakFiles)
   TOOL_CACHE_DIRS.apiCheckBypass, // downloaded Steam-API-Check-Bypass proxy dlls
+  TOOL_CACHE_DIRS.uplayProxy, // downloaded Ubisoft achievement proxy dlls (tools/uplay-proxy)
   'cache/library_snapshot', // derived last-complete library used only for fast first paint
   'cache/discovery', // memoized install-folder walks; rebuilt by the next scan
 ];

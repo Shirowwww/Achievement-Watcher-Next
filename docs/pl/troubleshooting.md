@@ -90,6 +90,10 @@ Uruchom nowe skanowanie folderów i sprawdź ikonę źródła. Jeśli nadal jest
 
 Więcej kroków: [Konfiguracja Goldberg i GBE Fork](emulator-setup.md#common-problems) i [Konfiguracja Goldberg Uplay R2](uplay-r2.md#achievements-remain-at-0).
 
+### Poprawka Ubisoft odrzuca grę RELOADED {#the-ubisoft-fix-refuses-a-reloaded-game}
+
+Jej loader Uplay tylko przekazuje każde wywołanie do emulatora Ubisoft samego cracka, więc jego zastąpienie uniemożliwiłoby uruchomienie gry i poprawka go nie rusza. Zamiast tego włącz proxy osiągnięć i skonfiguruj je w Game Health: zobacz [proxy osiągnięć](uplay-r2.md#the-achievement-proxy).
+
 ## Brakuje nazw, opisów lub grafik {#names-descriptions-or-artwork-are-missing}
 
 - Odśwież przy połączeniu z siecią, aby AW Next spróbował ponownie.
@@ -173,6 +177,7 @@ Te pliki są zapisywane tylko wtedy, gdy:
 | Uruchamiasz naprawę, z menu gry lub z Ustawień | emulator lub loader, w folderze tej gry |
 | Otwierasz **Ustawienia > Ubisoft / Uplay R1/R2** | dołączone loadery, w pamięci podręcznej AW Next |
 | Włączasz **Automatycznie naprawiaj nowo wykryte gry** | to samo, podczas skanowania, dla każdej gry, która tego potrzebuje |
+| Konfigurujesz proxy osiągnięć w grze Ubisoft | biblioteki DLL proxy, pobrane raz do pamięci podręcznej AW Next, a potem do folderu tej gry |
 
 Uruchomienie AW Next nie zapisuje żadnego z nich. Automatyczna naprawa jest domyślnie wyłączona i ostrzega przed startem, z możliwością dodania wykluczenia w Windows Defender.
 
@@ -180,7 +185,7 @@ Jeśli plik trafi do kwarantanny, AW Next to zgłasza z przyciskiem dopuszczenia
 
 Dopuść plik wskazany przez antywirus albo wyklucz `%APPDATA%\Achievement Watcher Next\cache`. Jeśli kopia w folderze gry wciąż znika, wyklucz też ten folder. Windows Defender może nazwać pobierany GBE Fork `Trojan:Win32/Suschil!rfn`: to ten sam fałszywy alarm.
 
-Oba są projektami open source: emulator Steam pochodzi z [oficjalnych wydań GSE Fork](https://github.com/Detanup01/gbe_fork), a loadery Ubisoft są w `app/resources/uplayR1/` i `app/resources/uplayR2/` w repozytorium. AW Next porównuje je ze znanymi sumami kontrolnymi, zanim naprawa ich użyje.
+Oba są projektami open source: emulator Steam pochodzi z [oficjalnych wydań GSE Fork](https://github.com/Detanup01/gbe_fork), a loadery Ubisoft są w `app/resources/uplayR1/` i `app/resources/uplayR2/` w repozytorium. AW Next porównuje je ze znanymi sumami kontrolnymi, zanim naprawa ich użyje. Proxy osiągnięć jest budowane z `tools/uplay-proxy/` (Ubisoft_Ach_Hub autorstwa Mofiego), dołączane do wydań AW Next i sprawdzane tak samo.
 
 ### Antywirus reaguje podczas działania AW Next {#an-antivirus-reacts-while-aw-next-runs}
 
