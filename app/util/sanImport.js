@@ -255,6 +255,17 @@ function findSanConfig({ platform = process.platform, env = process.env, home = 
   return found.length ? found[0].file : '';
 }
 
+// SAN's custom files sit beside its settings file.
+function customFilesDirOf(configFile) {
+  return configFile ? path.join(path.dirname(configFile), 'customfiles') : '';
+}
+
+// A file a theme names inside SAN's custom files (`../../customfiles/img/logo.gif`), read from there.
+function customFileRecord(customFilesDir, value) {
+  const match = /(?:^|[\\/])customfiles[\\/](img|fonts|sound)[\\/]([^\\/]+)$/i.exec(text(value));
+  return customFilesDir && match ? diskRecord(path.join(customFilesDir, match[1].toLowerCase(), match[2])) : null;
+}
+
 function percentSetting(value, fallback) {
   const parsed = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
   return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : fallback;
@@ -284,7 +295,8 @@ function readSanConfig(configFile) {
     active[type] = rest;
     for (const theme of Array.isArray(themes) ? themes.slice(0, SAN_LIMITS.savedThemes) : []) {
       if (!theme || typeof theme !== 'object' || !theme.customisation || typeof theme.customisation !== 'object') continue;
-      saved.push({ type, label: text(theme.label).slice(0, 80), enabled: theme.enabled === true, customisation: theme.customisation });
+      const usecustomfiles = typeof theme.usecustomfiles === 'boolean' ? theme.usecustomfiles : raw.usecustomfiles === true;
+      saved.push({ type, label: text(theme.label).slice(0, 80), enabled: theme.enabled === true, usecustomfiles, customisation: theme.customisation });
     }
   }
   if (!Object.keys(active).length) return fail('invalid-config');
@@ -292,6 +304,7 @@ function readSanConfig(configFile) {
     ok: true,
     active,
     saved,
+    usecustomfiles: raw.usecustomfiles === true,
     settings: {
       rarity: percentSetting(raw.rarity, SAN_DEFAULT_SETTINGS.rarity),
       semirarity: percentSetting(raw.semirarity, SAN_DEFAULT_SETTINGS.semirarity),
@@ -701,30 +714,46 @@ function themeLabel(theme) {
   A `.san` (or the usertheme.json of a theme SAN unpacked). It carries one of SAN's four themes; it
   paints every state of the preset, like SAN with "sync theme" on.
 */
-function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplicate = 'fail', reservedNames = [], takenNames = [], sanImagesDir = findSanImages() }) {
+function installSanTheme({
+  file,
+  presetsDir,
+  soundsDir,
+  appVersion = '',
+  duplicate = 'fail',
+  reservedNames = [],
+  takenNames = [],
+  sanImagesDir = findSanImages(),
+  sanCustomFilesDir = customFilesDirOf(findSanConfig()),
+}) {
   const read = readSanTheme(file);
   if (!read.ok) return read;
   const theme = read.theme;
   const suffix = SAN_TYPE_SUFFIX.exec(text(theme.userthemedir));
-  // A theme from a package whose card an earlier import of that package brought (sanPackage.js).
   const card = text(theme.customisation.preset).trim().toLowerCase();
-  const borrowed = engine.LAYOUT_IDS.includes(card) ? null : require('./sanPackage.js').borrowedLayout(presetsDir, card);
+  const sanPackage = require('./sanPackage.js');
+  // The card SAN itself draws this theme with when its custom files are on (a theme pack's).
+  const custom = theme.usecustomfiles === true ? sanPackage.customFilesLayouts(sanCustomFilesDir, [card], read.rejected) : null;
+  // A theme from a package whose card an earlier import of that package brought (sanPackage.js).
+  const borrowed = custom || engine.LAYOUT_IDS.includes(card) ? null : sanPackage.borrowedLayout(presetsDir, card);
   const lookupFile = (value) => {
     const base = sanTheme.baseName(value);
     return (
       read.files.get(base.toLowerCase()) ||
       (borrowed && borrowed.lookupFile(value)) ||
+      customFileRecord(sanCustomFilesDir, value) ||
       (sanImagesDir && base ? diskRecord(path.join(sanImagesDir, base)) : null)
     );
   };
   const lookupFolder = (value) => read.folders.get(sanTheme.baseName(value).toLowerCase()) || [];
   const runtimeFiles = read.runtimeFiles || new Map();
-  const runtime = sanRuntime.inspect({
+  const inspected = sanRuntime.inspect({
     theme,
     manifest: runtimeFiles.get(sanRuntime.MANIFEST) || null,
     files: runtimeFiles,
     lookupFile: (value) => read.files.get(sanTheme.baseName(value).toLowerCase()) || null,
   });
+  // Custom files found on this machine are what the theme asked for: nothing is missing then.
+  const runtime = custom && inspected.status === 'missing' ? null : inspected;
   const out = installPreset({
     name: themeLabel(theme),
     themes: { main: theme.customisation },
@@ -734,7 +763,7 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
     lookupFolder,
     rejected: read.rejected,
     runtime,
-    layouts: borrowed ? borrowed.layouts : null,
+    layouts: custom || (borrowed ? borrowed.layouts : null),
     presetsDir,
     soundsDir,
     appVersion,
@@ -743,6 +772,7 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
     takenNames,
   });
   if (out.ok) out.report.notifyType = suffix ? suffix[1] : '';
+  if (out.ok && custom) out.report.brought = Object.keys(custom.block);
   if (out.ok && borrowed) Object.assign(out.report, { borrowedFrom: borrowed.from, brought: Object.keys(borrowed.layouts.block) });
   else if (out.error === 'duplicate') out.report = { label: themeLabel(theme) };
   return out;
@@ -756,9 +786,16 @@ function installSanTheme({ file, presetsDir, soundsDir, appVersion = '', duplica
 function installSanSetup({ configFile, presetsDir, soundsDir, appVersion = '', duplicate = 'auto', reservedNames = [], takenNames = [] }) {
   const config = readSanConfig(configFile);
   if (!config.ok) return config;
-  const lookupFile = (value) => diskRecord(value);
+  const customDir = customFilesDirOf(configFile);
+  const lookupFile = (value) => diskRecord(value) || customFileRecord(customDir, value);
   const lookupFolder = (value) => diskFolder(value);
   const common = { settings: config.settings, lookupFile, lookupFolder, presetsDir, soundsDir, appVersion, duplicate, reservedNames, takenNames };
+  // SAN draws from its custom files when they are on, where a theme pack's patcher puts its cards.
+  const cardsFor = (themes, on) => {
+    if (!on) return null;
+    const ids = Object.values(themes).map((customisation) => text(customisation && customisation.preset));
+    return require('./sanPackage.js').customFilesLayouts(customDir, ids);
+  };
 
   const installed = [];
   const failed = [];
@@ -768,6 +805,7 @@ function installSanSetup({ configFile, presetsDir, soundsDir, appVersion = '', d
     name: `SAN - ${activeLabel || 'current setup'}`,
     themes: config.active,
     origin: { name: activeLabel || 'Current setup', version: config.version },
+    layouts: cardsFor(config.active, config.usecustomfiles),
   });
   if (setup.ok) installed.push(setup);
   else failed.push({ name: activeLabel, error: setup.error });
@@ -775,7 +813,13 @@ function installSanSetup({ configFile, presetsDir, soundsDir, appVersion = '', d
   for (const entry of config.saved) {
     // The theme in use is already in the setup preset; an untouched default would only add noise.
     if (entry.enabled || /^Default (Main|Semi-Rare|Rare|100%)$/.test(entry.label)) continue;
-    const one = installPreset({ ...common, name: entry.label, themes: { main: entry.customisation }, origin: { name: entry.label, version: config.version } });
+    const one = installPreset({
+      ...common,
+      name: entry.label,
+      themes: { main: entry.customisation },
+      origin: { name: entry.label, version: config.version },
+      layouts: cardsFor({ main: entry.customisation }, entry.usecustomfiles),
+    });
     if (one.ok) installed.push(one);
     else failed.push({ name: entry.label, error: one.error });
   }

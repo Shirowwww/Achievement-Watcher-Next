@@ -19,6 +19,7 @@ const engine = require('./sanEngine/engine.js');
 const packageLayout = require('./sanEngine/packageLayout.js');
 const { fontKind, imageKind } = require('./presetSchema.js');
 const { safePackagePath, isInside } = require('./presetPackage.js');
+const { toCardUnits, withoutFontFaces } = require('./sanEngine/cardCss.js');
 
 const { SAN_LIMITS } = sanImport;
 // A theme inside a package is a few kilobytes of JSON; a few pictures at most.
@@ -472,8 +473,77 @@ function borrowedLayout(presetsDir, id) {
   return { layouts: { block: { [id]: entry }, files }, lookupFile, from: path.basename(dir) };
 }
 
+// ---- SAN's custom files --------------------------------------------------------------------------
+
+const CUSTOM_FILES_LIMIT = 500;
+const CARD_FILE_BYTES = 1024 * 1024;
+
+function cardRecord(file) {
+  try {
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || stat.size > CARD_FILE_BYTES) return null;
+    return { name: path.basename(file), size: stat.size, read: () => fs.readFileSync(file) };
+  } catch {
+    return null;
+  }
+}
+
+// The pictures and fonts a custom card may name, by lower-case basename as in a package.
+function customFilesAssets(customFilesDir) {
+  const files = new Map();
+  for (const folder of ['img', 'fonts']) {
+    let names = [];
+    try {
+      names = fs.readdirSync(path.join(customFilesDir, folder));
+    } catch {
+      continue;
+    }
+    for (const name of names.slice(0, CUSTOM_FILES_LIMIT)) {
+      const record = sanImport.diskRecord(path.join(customFilesDir, folder, name));
+      if (record && !files.has(name.toLowerCase())) files.set(name.toLowerCase(), record);
+    }
+  }
+  return files;
+}
+
+// A card as SAN ships it, so the copy SAN makes of its own cards does not replace AW Next's.
+function sameAsStock(id, css, html) {
+  const flat = (value) => value.replace(/\s+/g, ' ').trim();
+  const cssKey = (value) => flat(toCardUnits(withoutFontFaces(value.replace(/\/\*[\s\S]*?\*\//g, ''))).replace(/url\([^)]*\)/g, 'url()'));
+  const htmlKey = (value) => flat(value.replace(/\s+src="[^"]*"/g, ''));
+  try {
+    const own = (ext) => fs.readFileSync(path.join(__dirname, 'sanEngine', 'layouts', `${id}.${ext}`), 'utf8');
+    return cssKey(own('css')) === cssKey(css) && htmlKey(own('html')) === htmlKey(html);
+  } catch {
+    return false;
+  }
+}
+
+/*
+  The cards SAN draws from its custom files (customfiles/notify/presets/<id>) when they are on,
+  which is where a theme pack's patcher puts its own: built like a package's cards, or null. A card
+  left as SAN ships it stays AW Next's own.
+*/
+function customFilesLayouts(customFilesDir, ids, report = []) {
+  if (!customFilesDir) return null;
+  const layouts = new Map();
+  for (const id of new Set(ids.map((value) => text(value).trim().toLowerCase()))) {
+    if (!packageLayout.LAYOUT_ID_RE.test(id)) continue;
+    const dir = path.join(customFilesDir, 'notify', 'presets', id);
+    const html = cardRecord(path.join(dir, 'index.html'));
+    const css = cardRecord(path.join(dir, 'styles.css'));
+    if (!html || !css || sameAsStock(id, css.read().toString('utf8'), html.read().toString('utf8'))) continue;
+    layouts.set(`\n${id}`, { id, module: '', html, css });
+  }
+  if (!layouts.size) return null;
+  const parsed = { files: customFilesAssets(customFilesDir), layouts };
+  const themes = Object.fromEntries([...layouts.values()].map((entry) => [entry.id, { customisation: { preset: entry.id } }]));
+  return cardsToInstall(parsed, { module: '', themes }, '', report);
+}
+
 module.exports = {
   NESTED_LIMITS,
+  customFilesLayouts,
   isLayoutPackage,
   listPackage,
   installPackage,

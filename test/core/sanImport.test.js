@@ -59,7 +59,7 @@ function fixturePackage(dirs, { manifest = theme(), assets = {} } = {}) {
 }
 
 const install = (dirs, file, extra = {}) =>
-  sanImport.installSanTheme({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: '3.9.2', sanImagesDir: '', ...extra });
+  sanImport.installSanTheme({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: '3.9.2', sanImagesDir: '', sanCustomFilesDir: '', ...extra });
 
 const presetTheme = (dirs, name) => sanEngine.readEmbeddedTheme(fs.readFileSync(path.join(dirs.presets, name, 'index.html'), 'utf8'));
 const presetManifest = (dirs, name) => JSON.parse(fs.readFileSync(path.join(dirs.presets, name, PRESET_PACKAGE_FILE), 'utf8'));
@@ -631,4 +631,83 @@ test('the SAN install is found under its versioned program folder, newest first'
   assert.equal(sanImport.findSanImages({ platform: 'win32', env: { LOCALAPPDATA: dirs.root } }), img('1.9'));
   assert.equal(sanImport.findSanImages({ platform: 'win32', env: { LOCALAPPDATA: path.join(dirs.root, 'none') } }), '');
   assert.equal(sanImport.findSanImages({ platform: 'linux', env: {} }), '');
+});
+
+/*
+  SAN's "custom files": with them on, SAN draws its cards from customfiles/notify/presets/<card>,
+  where a theme pack's patcher writes its own card, and the theme names its pictures there
+  (`../../customfiles/img/...`). Imported without them, a dark card drew with the theme's own blue
+  colours and no logo (a Discord report). A card SAN copied there unchanged stays AW Next's own.
+*/
+function sanCustomFiles(root, { stock = false } = {}) {
+  const dir = path.join(root, 'customfiles');
+  const card = path.join(dir, 'notify', 'presets', 'ps5');
+  fs.mkdirSync(card, { recursive: true });
+  fs.mkdirSync(path.join(dir, 'img'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'img', 'pack_logo.png'), PNG);
+  const own = (ext) => fs.readFileSync(path.join(appRoot, 'util', 'sanEngine', 'layouts', `ps5.${ext}`), 'utf8');
+  const html = stock ? own('html') : '<meta width="300" height="50"><div class="wrapper" id="outerwrapper"><div class="wrapper" id="bg"></div></div>';
+  const css = stock ? own('css') : '.wrapper#bg { background-color: #15161a !important; }';
+  fs.writeFileSync(path.join(card, 'index.html'), html);
+  fs.writeFileSync(path.join(card, 'styles.css'), css);
+  return dir;
+}
+
+function customFilesTheme(dirs) {
+  const manifest = theme();
+  manifest.usecustomfiles = true;
+  manifest.customisation.preset = 'ps5';
+  manifest.customisation.customicons = { ps5: { logo: '../../customfiles/img/pack_logo.png' } };
+  return fixturePackage(dirs, { manifest });
+}
+
+test('a theme using SAN custom files brings the card and pictures SAN draws it with', (t) => {
+  const dirs = workspace(t);
+  const custom = sanCustomFiles(dirs.root);
+
+  const out = install(dirs, customFilesTheme(dirs), { sanCustomFilesDir: custom });
+
+  assert.equal(out.ok, true);
+  assert.deepEqual(out.report.brought, ['ps5']);
+  const kept = presetTheme(dirs, out.name);
+  assert.ok(kept.sanLayouts && kept.sanLayouts.ps5, 'the custom card replaces the stock one');
+  const styles = fs.readFileSync(path.join(dirs.presets, out.name, kept.sanLayouts.ps5.styles), 'utf8');
+  assert.match(styles, /#15161a/);
+  assert.ok(out.report.assets.some((asset) => asset.name === 'pack_logo.png' && asset.code === 'installed'));
+  assert.ok(!out.report.assets.some((asset) => asset.code === 'asset-missing'), 'nothing is reported missing');
+});
+
+test('without SAN custom files on this machine the theme keeps the stock card', (t) => {
+  const dirs = workspace(t);
+
+  const out = install(dirs, customFilesTheme(dirs));
+
+  assert.equal(out.ok, true);
+  assert.equal(presetTheme(dirs, out.name).sanLayouts, undefined);
+});
+
+test('a card SAN copied to its custom files unchanged is not brought', (t) => {
+  const dirs = workspace(t);
+  const custom = sanCustomFiles(dirs.root, { stock: true });
+
+  const out = install(dirs, customFilesTheme(dirs), { sanCustomFilesDir: custom });
+
+  assert.equal(out.ok, true);
+  assert.equal(presetTheme(dirs, out.name).sanLayouts, undefined);
+});
+
+test('SAN settings with custom files on bring their cards, and only then', (t) => {
+  const dirs = workspace(t);
+  sanCustomFiles(dirs.root);
+  const configFile = sanSettings(dirs);
+
+  const off = installSetup(dirs, configFile, { duplicate: 'auto' });
+  const setupOff = off.installed.find((one) => one.name.startsWith('SAN - '));
+  assert.equal(presetTheme(dirs, setupOff.name).sanLayouts, undefined);
+
+  const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
+  fs.writeFileSync(configFile, JSON.stringify({ ...config, usecustomfiles: true }));
+  const on = installSetup(dirs, configFile, { duplicate: 'auto' });
+  const setupOn = on.installed.find((one) => one.name.startsWith('SAN - '));
+  assert.ok(presetTheme(dirs, setupOn.name).sanLayouts.ps5, 'the rare state paints with the custom ps5 card');
 });
