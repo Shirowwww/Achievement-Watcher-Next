@@ -3,7 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const net = require('node:net');
-const { FtpClient, FtpError, isLocalAddress, resolveLocalHost, parsePort } = require('../../app/util/ftpClient.js');
+const { FtpClient, FtpError, parseListing, isLocalAddress, resolveLocalHost, parsePort } = require('../../app/util/ftpClient.js');
 const { startFakeFtp, HANG } = require('../helpers/fakeFtpServer.js');
 
 async function withServer(options, run, clientOptions = {}) {
@@ -30,6 +30,45 @@ test('list returns the names of a directory, whether the server sends paths or n
 test('list falls back to LIST when the server has no NLST', async () => {
   await withServer({ nlst: false, dirs: { '/t': ['NPWR00001_00', 'NPWR00002_00'] } }, async (client) => {
     assert.deepEqual(await client.list('/t'), ['NPWR00001_00', 'NPWR00002_00']);
+  });
+});
+
+test('parseListing reads Unix, DOS and MLSD lines, names with spaces, and full paths', () => {
+  const unix = ['drwxr-xr-x 2 Switch Switch 0 Dec 21 10:00 TrophyNX', '-rw-r--r-- 1 Switch Switch 1234 Jan  1 2026 my save file.json', 'lrwxrwxrwx 1 u g 4 Jan 1 2026 link -> /x', 'drwxr-xr-x 2 root 0 Jan 1 10:00 one owner'];
+  assert.deepEqual(parseListing(unix.join('\r\n')), ['TrophyNX', 'my save file.json', 'link', 'one owner']);
+  const dos = ['12-21-26  10:00AM       <DIR>          Trophy NX', '12-21-2026  01:05PM            1234 a b.json'];
+  assert.deepEqual(parseListing(dos.join('\r\n')), ['Trophy NX', 'a b.json']);
+  const mlsd = ['type=cdir;modify=20261221100000; /switch', 'type=pdir; ..', 'type=dir;size=0; Some Game', 'size=3;type=file; a.txt'];
+  assert.deepEqual(parseListing(mlsd.join('\r\n')), ['Some Game', 'a.txt']);
+  assert.deepEqual(parseListing('/switch/Trophy NX\r\n/switch/b/\r\n.\r\n..\r\n'), ['Trophy NX', 'b']);
+});
+
+test('list reads a DOS-style LIST when the server has no NLST', async () => {
+  await withServer({ nlst: false, listFormat: 'dos', dirs: { '/switch': ['Trophy NX', 'Checkpoint'] } }, async (client) => {
+    assert.deepEqual(await client.list('/switch'), ['Trophy NX', 'Checkpoint']);
+  });
+});
+
+test('list goes on to LIST when NLST answers a path with nothing', async () => {
+  await withServer({ nlstEmpty: true, dirs: { '/switch': ['TrophyNX'] } }, async (client) => {
+    assert.deepEqual(await client.list('/switch'), ['TrophyNX']);
+  });
+});
+
+test('list through CWD gives the right folder from a server that ignores the path it is given', async () => {
+  const dirs = { '/': ['atmosphere', 'switch'], '/switch': ['TrophyNX'] };
+  await withServer({ ignoresPath: true, dirs }, async (client, server) => {
+    assert.deepEqual(await client.list('/switch'), ['atmosphere', 'switch'], 'the path is ignored: this is the root');
+    assert.deepEqual(await client.list('/switch', { viaCwd: true }), ['TrophyNX']);
+    assert.ok(server.log.includes('CWD /switch'));
+  });
+});
+
+test('list of a folder no route can open is a refusal, and an empty folder is just empty', async () => {
+  await withServer({ dirs: { '/empty': [] } }, async (client) => {
+    await rejectsWith(client.list('/nope'), 'ftp-550');
+    assert.deepEqual(await client.list('/empty'), []);
+    assert.equal(client.usable, true);
   });
 });
 

@@ -7,10 +7,30 @@ const net = require('node:net');
   `pasvIp` (never reachable) so a client that trusts the announced address fails. `dirs` maps a
   directory to its names, `files` maps a path to a Buffer, or to HANG to open the transfer and go quiet.
   `accounts` (user to password), when given, refuses any other login with 530.
+  Real servers differ, so a few switches: `listFormat` ('unix', 'dos' or 'mlsd') is what LIST prints,
+  `ignoresPath` makes NLST and LIST list the working directory whatever path they get (as some do),
+  `nlstEmpty` makes NLST with a path answer with nothing, `mlsd` turns MLSD on. CWD is always there.
 */
 const HANG = Symbol('hang');
 
-function startFakeFtp({ files = {}, dirs = {}, nlst = true, pasvIp = '10.255.255.1', epsvOnly = false, accounts = null } = {}) {
+const listLine = (format, name) => {
+  if (format === 'dos') return `12-21-26  10:00AM       <DIR>          ${name}\r\n`;
+  if (format === 'mlsd') return `type=dir;size=0;modify=20261221100000; ${name}\r\n`;
+  return `drwxr-xr-x 2 root root 0 Jan  1 00:00 ${name}\r\n`;
+};
+
+function startFakeFtp({
+  files = {},
+  dirs = {},
+  nlst = true,
+  pasvIp = '10.255.255.1',
+  epsvOnly = false,
+  accounts = null,
+  listFormat = 'unix',
+  ignoresPath = false,
+  nlstEmpty = false,
+  mlsd = false,
+} = {}) {
   const log = [];
   const sockets = new Set();
   const dataServers = new Set();
@@ -45,6 +65,8 @@ function startFakeFtp({ files = {}, dirs = {}, nlst = true, pasvIp = '10.255.255
 
     let buffered = '';
     let user = '';
+    let cwd = '/';
+    const target = (arg) => (arg && !ignoresPath ? arg : cwd);
     say('220 fake ftp ready');
     control.on('data', (chunk) => {
       buffered += chunk.toString('latin1');
@@ -76,12 +98,24 @@ function startFakeFtp({ files = {}, dirs = {}, nlst = true, pasvIp = '10.255.255
             break;
           case 'NLST':
             if (!nlst) say('502 NLST not implemented');
-            else if (!(arg in dirs)) say('550 No such directory');
-            else transfer(Buffer.from(dirs[arg].map((name) => `${arg}/${name}\r\n`).join('')));
+            else if (!(target(arg) in dirs)) say('550 No such directory');
+            else if (nlstEmpty && arg) transfer(Buffer.alloc(0));
+            else transfer(Buffer.from(dirs[target(arg)].map((name) => `${target(arg) === '/' ? '' : target(arg)}/${name}\r\n`).join('')));
             break;
           case 'LIST':
-            if (!(arg in dirs)) say('550 No such directory');
-            else transfer(Buffer.from(dirs[arg].map((name) => `drwxr-xr-x 2 root root 0 Jan  1 00:00 ${name}\r\n`).join('')));
+            if (!(target(arg) in dirs)) say('550 No such directory');
+            else transfer(Buffer.from(dirs[target(arg)].map((name) => listLine(listFormat, name)).join('')));
+            break;
+          case 'MLSD':
+            if (!mlsd) say('500 Unknown command');
+            else if (!(target(arg) in dirs)) say('550 No such directory');
+            else transfer(Buffer.from(dirs[target(arg)].map((name) => listLine('mlsd', name)).join('')));
+            break;
+          case 'CWD':
+            if (arg in dirs) {
+              cwd = arg;
+              say('250 Directory changed');
+            } else say('550 No such directory');
             break;
           case 'RETR':
             if (!(arg in files)) say('550 No such file');

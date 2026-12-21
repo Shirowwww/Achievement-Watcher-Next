@@ -17,7 +17,9 @@ const MAX_LISTING_ENTRIES = 10000;
 const MAX_REPLY_BYTES = 16 * 1024;
 const MAX_HOST_LENGTH = 253;
 const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/i;
-const LIST_LINE_RE = /^[-dlsbcp][rwxsStT-]{9}\s/;
+const UNIX_LINE_RE = /^([-dlsbcp?])[rwxsStT?-]{9}[+@.]?\s+\d+\s+(?:\S+\s+){1,2}\d+\s+(?:[A-Za-z]{3}\s+\d{1,2}\s+(?:\d{1,2}:\d{2}|\d{4})\s+)?(.+)$/;
+const DOS_LINE_RE = /^\d{2}-\d{2}-\d{2,4}\s+\d{1,2}:\d{2}(?:\s?[AP]M)?\s+(?:<[A-Z]+>|\d+)\s+(.+)$/i;
+const MLSD_LINE_RE = /^((?:[A-Za-z.-]+=[^;]*;)+) (.+)$/;
 const ZONE_RE = /^[A-Za-z0-9_.~-]{1,32}$/;
 
 class FtpError extends Error {
@@ -25,6 +27,7 @@ class FtpError extends Error {
     super(detail ? `${code}: ${detail}` : code);
     this.name = 'FtpError';
     this.code = code;
+    this.detail = detail || '';
   }
 }
 
@@ -136,6 +139,8 @@ function collect(socket, maxBytes, timeoutMs) {
     socket.on('close', () => done());
   });
 }
+
+const isRefusal = (err) => err instanceof FtpError && /^ftp-[45]\d\d$/.test(err.code);
 
 const safeArgument = (value) => {
   const text = String(value);
@@ -254,13 +259,13 @@ class FtpClient {
   }
 
   async transfer(verb, argument, maxBytes) {
-    const arg = safeArgument(argument);
+    const arg = argument === undefined ? '' : safeArgument(argument);
     const data = await this.openData();
     const body = collect(data, maxBytes, this.timeoutMs);
     // A refused command ends the data socket, which settles `body`: its result is then unused.
     body.catch(() => {});
     try {
-      const start = await this.command(`${verb} ${arg}`);
+      const start = await this.command(arg ? `${verb} ${arg}` : verb);
       this.expect(start, '1');
       const bytes = await body;
       this.expect(await this.reply(), '2');
@@ -279,16 +284,40 @@ class FtpClient {
     return this.transfer('RETR', remotePath, Math.min(maxBytes, this.maxFileBytes));
   }
 
-  // Names in a directory: NLST first, LIST for a server that has no NLST.
-  async list(dir) {
-    let raw;
-    try {
-      raw = await this.transfer('NLST', dir, MAX_LISTING_BYTES);
-    } catch (err) {
-      if (!(err instanceof FtpError) || !/^ftp-5\d\d$/.test(err.code) || !this.usable) throw err;
-      raw = await this.transfer('LIST', dir, MAX_LISTING_BYTES);
+  async names(verb, dir) {
+    return parseListing((await this.transfer(verb, dir, MAX_LISTING_BYTES)).toString('utf8'));
+  }
+
+  /*
+    Names in a directory. Servers differ: some have no NLST, some ignore the path it is given or
+    answer it with nothing, so a refused or empty answer goes on to LIST, then to CWD and a listing of
+    the working directory (NLST, LIST, MLSD). `viaCwd` starts at the CWD route for a server already
+    known to ignore the path. A path every route refuses is the first refusal, thrown.
+  */
+  async list(dir, { viaCwd = false } = {}) {
+    let refusal = null;
+    const attempt = async (verb, path) => {
+      try {
+        return await this.names(verb, path);
+      } catch (err) {
+        if (!isRefusal(err) || !this.usable) throw err;
+        refusal = refusal || err;
+        return [];
+      }
+    };
+    if (!viaCwd) {
+      for (const verb of ['NLST', 'LIST']) {
+        const names = await attempt(verb, dir);
+        if (names.length) return names;
+      }
     }
-    return parseListing(raw.toString('latin1'));
+    const changed = await this.command(`CWD ${safeArgument(dir)}`);
+    if (!String(changed.code).startsWith('2')) throw refusal || new FtpError(`ftp-${changed.code}`);
+    for (const verb of ['NLST', 'LIST', 'MLSD']) {
+      const names = await attempt(verb);
+      if (names.length) return names;
+    }
+    return [];
   }
 
   async close() {
@@ -301,20 +330,39 @@ class FtpClient {
   }
 }
 
+// The name on one listing line: a bare or full-path name (NLST), a Unix `ls -l`, DOS or MLSD line.
+function nameOfLine(line) {
+  const mlsd = MLSD_LINE_RE.exec(line);
+  if (mlsd) return /(?:^|;)type=[cp]dir;/i.test(mlsd[1]) ? '' : mlsd[2];
+  const dos = DOS_LINE_RE.exec(line);
+  if (dos) return dos[1];
+  const unix = UNIX_LINE_RE.exec(line);
+  if (unix) return unix[1] === 'l' ? unix[2].replace(/\s+->\s.*$/, '') : unix[2];
+  return line.split('/').findLast(Boolean) || '';
+}
+
 function parseListing(text) {
   const names = [];
   for (const rawLine of text.split(/\r?\n/)) {
-    let line = rawLine.trim();
+    const line = rawLine.trim();
     if (!line) continue;
-    if (LIST_LINE_RE.test(line)) line = line.replace(/\s+->\s.*$/, '').split(/\s+/).pop();
-    const name = line.split('/').findLast(Boolean);
-    if (name && !names.includes(name)) names.push(name);
+    const name = nameOfLine(line).split('/').findLast(Boolean);
+    if (name && name !== '.' && name !== '..' && !names.includes(name)) names.push(name);
     if (names.length >= MAX_LISTING_ENTRIES) break;
   }
   return names;
 }
 
 // ---- Session ----------------------------------------------------------------------------------
+
+const MAX_TRACE_LINES = 24;
+const MAX_TRACE_NAMES = 12;
+const MAX_TRACE_NAME_CHARS = 40;
+
+function summarize(names) {
+  const shown = names.slice(0, MAX_TRACE_NAMES).map((name) => name.replace(/[^\x20-\x7e]/g, '?').slice(0, MAX_TRACE_NAME_CHARS));
+  return `[${shown.join(', ')}${names.length > shown.length ? `, +${names.length - shown.length}` : ''}]`;
+}
 
 const isLoginRefused = (err) => err instanceof FtpError && /^ftp-5\d\d$/.test(err.code);
 
@@ -325,6 +373,11 @@ const isLoginRefused = (err) => err instanceof FtpError && /^ftp-5\d\d$/.test(er
 function createSession({ factory, host, port, timeoutMs, logins = [{}] }) {
   let client = null;
   let login = null;
+  let listViaCwd = false;
+  const trace = [];
+  const note = (dir, via, outcome) => {
+    if (trace.length < MAX_TRACE_LINES) trace.push(`${dir}${via ? ' (CWD)' : ''}: ${outcome}`);
+  };
   const open = async (account) => {
     const candidate = factory({ host, port, timeoutMs, ...account });
     try {
@@ -350,14 +403,23 @@ function createSession({ factory, host, port, timeoutMs, logins = [{}] }) {
   };
   return {
     ensure,
-    async list(dir) {
+    // Lists made so far and what came back (names only, cut short), for a report that says what was seen.
+    traceText: () => trace.join(' | '),
+    // From now on every listing goes through CWD: this server ignores the path given to NLST.
+    useCwdListing() {
+      listViaCwd = true;
+    },
+    async list(dir, { viaCwd = listViaCwd } = {}) {
       const live = await ensure();
       try {
-        return await live.list(dir);
+        const names = await live.list(dir, { viaCwd });
+        note(dir, viaCwd, names.length ? summarize(names) : 'empty');
+        return names;
       } catch (err) {
         // A refused path is a folder this console does not have; a timeout or a drop is not.
-        if (err instanceof FtpError && /^ftp-[45]\d\d$/.test(err.code)) return [];
-        throw err;
+        if (!isRefusal(err)) throw err;
+        note(dir, viaCwd, err.code);
+        return [];
       }
     },
     async fetch(remote, maxBytes) {
@@ -383,4 +445,4 @@ async function openSession(options, { defaultPort, logins }) {
   return { session, port };
 }
 
-module.exports = { FtpClient, FtpError, isLocalAddress, resolveLocalHost, parsePort, createSession, openSession, DEFAULT_MAX_FILE_BYTES, DEFAULT_TIMEOUT_MS };
+module.exports = { FtpClient, FtpError, parseListing, isLocalAddress, resolveLocalHost, parsePort, createSession, openSession, DEFAULT_MAX_FILE_BYTES, DEFAULT_TIMEOUT_MS };

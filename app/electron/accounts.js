@@ -1161,7 +1161,7 @@ ipcMain.handle('switch:console-import', async (_event, request = {}) => {
     saveSwitchConsole(asked, result.port);
     return { ok: true, result };
   } catch (err) {
-    debug.log(`[switch-ftp] import failed: ${errorCode(err)}`);
+    debug.log(`[switch-ftp] import failed: ${errorCode(err)}${err && err.detail ? ` after listing ${err.detail}` : ''}`);
     return { ok: false, error: errorCode(err) };
   } finally {
     switchImport = null;

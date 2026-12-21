@@ -50,14 +50,48 @@ function parsesAsObject(bytes) {
   }
 }
 
-// TrophyNX's data folder on the card: its own name first, then the one it had before 0.9.0.
-async function findDataFolder(session) {
-  const names = await session.list(SWITCH_DIR);
+// What a server calls the SD card when its root is a list of storages rather than the card itself.
+const SD_STORAGE = /^(?:\d+\s*:\s*)?(?:sd\s*card|sdmc:?|sd)$/i;
+
+const nothingFound = (session) => new FtpError('ftp-nothing-found', session.traceText());
+
+const dataFolderIn = (base, names) => {
   for (const wanted of trophynx.DATA_DIR_NAMES) {
     const found = childNamed(names, wanted);
-    if (found) return `${SWITCH_DIR}/${found}`;
+    if (found) return `${base}/${found}`;
   }
-  throw new FtpError('ftp-nothing-found');
+  return '';
+};
+
+// A listing of `dir` that holds the folder, else the same listing made through CWD, which a server
+// that ignores the path given to NLST answers rightly: from then on every listing goes that way.
+async function searchIn(session, dir) {
+  const plain = dataFolderIn(dir, await session.list(dir));
+  if (plain) return plain;
+  const viaCwd = dataFolderIn(dir, await session.list(dir, { viaCwd: true }));
+  if (viaCwd) session.useCwdListing();
+  return viaCwd;
+}
+
+/*
+  TrophyNX's data folder on the card: its own name first, then the one it had before 0.9.0. /switch
+  is tried as the SD card root (ftpd, sys-ftpd), then a root that lists storages ("1: SD Card",
+  "sdmc:") and a name in another case.
+*/
+async function findDataFolder(session) {
+  const direct = await searchIn(session, SWITCH_DIR);
+  if (direct) return direct;
+  const top = await session.list('/');
+  const roots = ['', ...top.filter((name) => SD_STORAGE.test(name)).map((name) => `/${name}`)];
+  for (const base of roots) {
+    const switchName = childNamed(base ? await session.list(base) : top, 'switch');
+    if (!switchName || `${base}/${switchName}` === SWITCH_DIR) continue;
+    const found = await searchIn(session, `${base}/${switchName}`);
+    if (found) return found;
+  }
+  const named = await searchIn(session, 'sdmc:/switch');
+  if (named) return named;
+  throw nothingFound(session);
 }
 
 // One remote file into `files` (relative path -> bytes) when it reads as a JSON object; a store
@@ -108,7 +142,7 @@ async function readCard(session, local) {
   const stores = unlocksName ? (await session.list(`${remoteData}/${unlocksName}`)).filter(trophynx.isStoreName).slice(0, MAX_STORES) : [];
   const overlayName = childNamed(names, 'overlay');
   const lists = overlayName ? (await session.list(`${remoteData}/${overlayName}`)).filter((name) => LIST_NAME.test(name)).slice(0, MAX_LISTS) : [];
-  if (stores.length === 0 && lists.length === 0) throw new FtpError('ftp-nothing-found');
+  if (stores.length === 0 && lists.length === 0) throw nothingFound(session);
   for (const name of lists) await fetchJson(session, `${remoteData}/${overlayName}/${name}`, `overlay/${name}`, trophynx.MAX_SNAPSHOT_BYTES, files);
   const titles = [...new Set(lists.map((name) => LIST_NAME.exec(name)[1].toUpperCase()))];
   await fetchPictures(session, remoteData, childNamed(names, 'cache'), titles, local, files);

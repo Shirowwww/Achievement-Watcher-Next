@@ -21,7 +21,7 @@ const freshRoot = () => path.join(temp, `run-${(run += 1)}`, 'consoles', 'switch
 const BOTW = '01007EF00011E000';
 const T0 = 1766300000;
 const DATA = '/switch/TrophyNX';
-const READ_ONLY = new Set(['USER', 'PASS', 'TYPE', 'PASV', 'EPSV', 'NLST', 'LIST', 'RETR', 'QUIT']);
+const READ_ONLY = new Set(['USER', 'PASS', 'TYPE', 'PASV', 'EPSV', 'NLST', 'LIST', 'MLSD', 'CWD', 'RETR', 'QUIT']);
 
 const list = (achievements) =>
   Buffer.from(`${JSON.stringify({ title_id: BOTW, name: 'Breath of the Wild', achievements: achievements.map((a) => ({ points: 10, tier: 'bronze', target: 1, desc: '', ...a })) })}\n`);
@@ -158,6 +158,54 @@ test('a card without TrophyNX is reported, and the folder it had before 0.9.0 is
   const root = freshRoot();
   await withServer(old, (srv) => switchFtp.importFromConsole(options(srv, { root })));
   assert.equal(trophynx.scan(root).length, 1);
+});
+
+// The same card as card() but under another root, and the server settings that go with it.
+function relocated(spec, from, to, extra) {
+  const move = (map) => Object.fromEntries(Object.entries(map).map(([k, v]) => [k === from || k.startsWith(`${from}/`) ? to + k.slice(from.length) : k, v]));
+  return { ...spec, dirs: { ...move(spec.dirs), ...extra.dirs }, files: move(spec.files), ...extra.server };
+}
+
+async function importsOne(spec) {
+  const root = freshRoot();
+  const result = await withServer(spec, (srv) => switchFtp.importFromConsole(options(srv, { root })));
+  assert.equal(result.games, 1);
+  return root;
+}
+
+test('a server whose LIST is DOS-style and has no NLST still gives the folder', async () => {
+  const spec = card({ [`${BOTW}/rise_and_shine`]: T0 });
+  await importsOne({ ...spec, nlst: false, listFormat: 'dos' });
+});
+
+test('a server that answers NLST of a path with nothing still gives the folder', async () => {
+  await importsOne({ ...card({ [`${BOTW}/rise_and_shine`]: T0 }), nlstEmpty: true });
+});
+
+test('a server that ignores the path given to NLST and LIST is read through CWD', async () => {
+  const spec = card({ [`${BOTW}/rise_and_shine`]: T0 });
+  spec.dirs['/'] = ['atmosphere', 'bootloader', 'switch'];
+  const root = await importsOne({ ...spec, ignoresPath: true });
+  assert.equal(snapshotOf(path.join(root, 'TrophyNX'))[`unlocks/${USER}.json`] !== undefined, true);
+});
+
+test('a server whose root lists storages has the card under "1: SD Card"', async () => {
+  const spec = relocated(card({ [`${BOTW}/rise_and_shine`]: T0 }), '/switch', '/1: SD Card/switch', {
+    dirs: { '/': ['1: SD Card', '4: Installed games'], '/1: SD Card': ['atmosphere', 'switch'] },
+    server: { listFormat: 'dos' },
+  });
+  await importsOne(spec);
+});
+
+test('a card where nothing is found says which folders were listed and what they held', async () => {
+  await withServer({ dirs: { '/': ['switch'], '/switch': ['Checkpoint', 'Tesla Menu'] } }, (srv) =>
+    assert.rejects(switchFtp.importFromConsole(options(srv, { root: freshRoot() })), (err) => {
+      assert.equal(err.code, 'ftp-nothing-found');
+      assert.match(err.detail, /\/switch: \[Checkpoint, Tesla Menu\]/);
+      assert.match(err.detail, /\/switch \(CWD\)/);
+      return true;
+    })
+  );
 });
 
 test('a game on a card in Folders and in the FTP copy stays one entry, from the copy written last', () => {
