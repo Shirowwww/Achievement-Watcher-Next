@@ -6911,16 +6911,32 @@ let notificationExpanderInstance = null;
 function notificationExpander() {
   if (notificationExpanderInstance) return notificationExpanderInstance;
   const settingsDefaults = require('../settings.js');
+  const expand = require('./notificationExpand.js');
   const overlayOptions = () => (configJS && configJS.overlay) || {};
-  const hotkey = () => overlayOptions().notificationExpandHotkey || settingsDefaults.DEFAULT_EXPAND_HOTKEY;
-  notificationExpanderInstance = require('./notificationExpand.js').createNotificationExpander({
+  const controller = () => (configJS && configJS.controller) || {};
+  const lang = () => String((configJS && configJS.achievement && configJS.achievement.lang) || 'english');
+  notificationExpanderInstance = expand.createNotificationExpander({
     globalShortcut,
     screen: require('electron').screen,
     toAccelerator: (value) => toAccelerator(value, { vkForChar: keyboardVkForChar() }),
     acceleratorAliases,
     enabled: () => overlayOptions().notificationExpand === true,
-    hotkey,
-    hint: () => String(loadNotificationStrings().expandHint || '{key}').replace('{key}', hotkey()),
+    hotkey: () => overlayOptions().notificationExpandHotkey || settingsDefaults.DEFAULT_EXPAND_HOTKEY,
+    options: () => require('../util/notificationExpandOptions.js').readExpandOptions(overlayOptions()),
+    // The combo works only with controller support on, so the card names it only then.
+    padChips: () => (controller().enabled === true ? expand.padChips(controller().notificationExpandBinding, controller().layout, lang()) : []),
+    strings: () => {
+      const s = loadNotificationStrings();
+      return { hint: s.expandHint, progress: s.expandGameProgress, rarity: s.expandRarity, or: s.expandOr };
+    },
+    reducedMotion: () => {
+      try {
+        const settings = require('electron').systemPreferences.getAnimationSettings();
+        return Boolean(settings && settings.prefersReducedMotion);
+      } catch {
+        return false;
+      }
+    },
     log: (line) => debug.log(line),
   });
   return notificationExpanderInstance;
@@ -6964,6 +6980,9 @@ function notificationPagePayload(data) {
     progressCurrent: data.progress && data.progress.current,
     progressMax: data.progress && data.progress.max,
     progressPercent: data.progress && data.progress.percent,
+    // The whole game's unlocked and total counts when the source knew them, for Pause and enlarge.
+    gameUnlocked: data.gameProgress ? data.gameProgress.unlocked : null,
+    gameTotal: data.gameProgress ? data.gameProgress.total : null,
     position: data.position,
     // Neutral by contract: the host's page zoom already renders the preset at the chosen size, and
     // a preset that scales itself on top of it would shrink or enlarge the artwork twice.
@@ -7151,7 +7170,7 @@ function createNotificationWindow(data = {}) {
     const pagePayload = notificationPagePayload(data);
     notif.webContents.send('show-notification', pagePayload);
     notif.showInactive();
-    if (!reposition) notificationExpander().attach(notif, pagePayload);
+    if (!reposition) notificationExpander().attach(notif, pagePayload, data.test === true ? data.expandPreview : null);
     if (process.platform === 'linux') linuxWindowDiagnostics().track(notif, { kind: 'notification popup', requested: lockedCustomBounds || { x, y, width: w, height: h }, display: { workArea } });
     notificationArtwork.applyLateIcon(notif, data.iconPath, data.lateIcon).then((count) => {
       if (count) debug.log(`[overlay-notif] the achievement icon arrived after the popup: ${count} picture(s) replaced`);
@@ -8010,6 +8029,7 @@ async function enqueueNotificationFromArgs(args) {
     gameIconPath,
     imagePath,
     progress,
+    gameProgress: require('./notificationExpand.js').gameProgressOf(args.gameUnlocked, args.gameTotal),
     soundPath: chosenSound,
   });
 }

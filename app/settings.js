@@ -18,6 +18,7 @@ const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
 const { isSteamId64 } = require(path.join(appPath, 'util/steamId64.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
+const expandOptions = require(path.join(appPath, 'util/notificationExpandOptions.js'));
 const notificationRoute = require(path.join(appPath, 'util/notificationRoute.js'));
 const deckyToast = require(path.join(appPath, 'util/deckyToast.js'));
 const notificationSounds = require(path.join(appPath, 'util/notificationSounds.js'));
@@ -215,6 +216,8 @@ function normalize(parsed) {
   if (typeof options.overlay.notificationExpandHotkey !== 'string' || !options.overlay.notificationExpandHotkey.trim()) {
     options.overlay.notificationExpandHotkey = DEFAULT_EXPAND_HOTKEY;
   }
+  // The enlarged card's look: style, size, colour, opacity, blocks and animation, bounded.
+  Object.assign(options.overlay, expandOptions.normalizeExpandOptions(options.overlay));
   // Overlay notification preset. A saved name that no longer matches one is NOT rewritten here:
   // resolvePresetFolder() remaps a removed bundled preset only after checking for a user preset.
   if (typeof options.overlay.notificationPreset !== 'string') {
@@ -824,6 +827,7 @@ function defaults() {
       keyboardHotkey: DEFAULT_KEYBOARD_HOTKEY,
       notificationExpand: false,
       notificationExpandHotkey: DEFAULT_EXPAND_HOTKEY,
+      ...expandOptions.EXPAND_DEFAULTS,
       notificationPreset: 'AW Next',
       notificationPresetXenia: '',
       notificationPresetRpcs3: '',
