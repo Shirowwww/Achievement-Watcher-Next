@@ -65,7 +65,7 @@ const { adoptSteamDisplay } = require('../../app/util/linuxSession.js');
 
 const steamEnviron = ['HOME=/home/deck', 'DISPLAY=:0', 'XAUTHORITY=/run/user/1000/xauth_x', 'SteamAppId=769'].join('\0');
 const adopt = (env, overrides) =>
-  adoptSteamDisplay({ platform: 'linux', env, steamPid: () => 4242, environOf: () => steamEnviron, exists: () => true, ...overrides });
+  adoptSteamDisplay({ platform: 'linux', env, steamPid: () => 4242, environOf: () => steamEnviron, exists: () => true, asUnit: () => false, ...overrides });
 
 test("without a display AW takes the Steam client's X display and its authority file", () => {
   const env = {};
@@ -77,6 +77,26 @@ test('an authority file that only exists in a Flatpak sandbox is left out', () =
   const env = {};
   adopt(env, { exists: () => false });
   assert.deepEqual(env, { DISPLAY: ':0' });
+});
+
+test('back in Game Mode, the unit leaves the desktop display the user manager kept (#298)', () => {
+  const only = (display) => (asked) => asked === display;
+  const stale = { DISPLAY: ':1', WAYLAND_DISPLAY: 'wayland-0', XAUTHORITY: '/run/user/1000/xauth_desktop' };
+  assert.equal(adopt(stale, { asUnit: () => true, xServerUp: only(':0') }), true);
+  assert.deepEqual([stale.DISPLAY, stale.XAUTHORITY], [':0', '/run/user/1000/xauth_x']);
+
+  // gamescope asks for no authority file: the desktop's must not be sent to it.
+  const open = { DISPLAY: ':1', XAUTHORITY: '/run/user/1000/xauth_desktop' };
+  assert.equal(adopt(open, { asUnit: () => true, xServerUp: only(':0'), environOf: () => 'DISPLAY=:0' }), true);
+  assert.deepEqual(open, { DISPLAY: ':0' });
+});
+
+test('the unit keeps a live desktop display without Steam, and waits when none answers', () => {
+  const desktop = { DISPLAY: ':1' };
+  assert.equal(adopt(desktop, { asUnit: () => true, steamPid: () => 0, xServerUp: () => true }), true);
+  assert.deepEqual(desktop, { DISPLAY: ':1' });
+  assert.equal(adopt({ DISPLAY: ':1' }, { asUnit: () => true, steamPid: () => 0, xServerUp: () => false }), false);
+  assert.equal(adopt({ DISPLAY: ':1' }, { asUnit: () => true, xServerUp: () => false }), false, 'a dying Steam client is no display either');
 });
 
 test('a session that has a display keeps it, and Windows is left alone', () => {

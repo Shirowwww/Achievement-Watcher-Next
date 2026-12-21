@@ -18,7 +18,7 @@ bootMark('electron');
 // First thing on Linux: a start without a display (systemd, Game Mode) borrows Steam's, and a Wayland
 // session hands this start over to a copy running through XWayland.
 const linuxSession = require('../util/linuxSession.js');
-const startedWithoutDisplay = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
+const inheritedDisplay = process.env.DISPLAY;
 // Linux only: <userData>/startup-session.log says how this start went, before any logger exists.
 const startupJournal = linuxSession.createStartupJournal();
 if (process.platform === 'linux') startupJournal('platform:session:start', linuxSession.sessionFacts());
@@ -34,7 +34,7 @@ const path = require('path');
 const leftInstallFolder = require('../util/workingFolder.js').leaveInstallFolder();
 const { app } = require('electron');
 // The GPU process does not see a DISPLAY set this late; without the switch it cannot present a frame.
-if (startedWithoutDisplay) app.commandLine.appendSwitch('display', process.env.DISPLAY);
+if (process.platform === 'linux' && process.env.DISPLAY !== inheritedDisplay) app.commandLine.appendSwitch('display', process.env.DISPLAY);
 const { APP_DATA_DIR_NAME } = require('../util/userDataPath.js');
 const { portableUserDataDir } = require('../util/portableMode.js');
 const { migrateLegacyUserData, migrateAw3UserData, migrateSouvenirFolder, retargetBackupIndex } = require('../util/migrateUserData.js');

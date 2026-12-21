@@ -172,6 +172,8 @@ test('with no unit, or no systemd answer, the update falls back to its own relau
 test('AW knows it runs as the unit from its own cgroup', () => {
   const ours = `0::/user.slice/user-1000.slice/user@1000.service/app.slice/${autostart.UNIT_NAME}`;
   assert.equal(autostart.runsAsUnit({ cgroup: () => `${ours}\n` }), true);
+  // As systemd really writes it (#298).
+  assert.equal(autostart.runsAsUnit({ cgroup: () => `0::/user.slice/user-1000.slice/user@1000.service/app.slice/_${autostart.UNIT_NAME}\n` }), true);
   assert.equal(autostart.runsAsUnit({ cgroup: () => '0::/user.slice/user-1000.slice/session-2.scope\n' }), false);
   assert.equal(autostart.runsAsUnit({ cgroup: () => '0::/user.slice/user-1000.slice/user@1000.service/app.slice/other.service' }), false);
   assert.equal(autostart.runsAsUnit({ cgroup: () => null }), false);

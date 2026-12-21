@@ -31,8 +31,9 @@ export interface Notice {
 
 export interface ToastContent {
   title: string;
-  lines: string[];
-  meta: string;
+  // Steam's two-line toast: the description, then everything short, the game last since the end is cut.
+  description: string;
+  details: string;
   icon: string | null;
   progress: number | null;
   platinum: boolean;
@@ -63,15 +64,15 @@ function rarityText(rarity: number | null): string {
 }
 
 export function toastContent(notice: Notice): ToastContent {
-  const lines = String(notice.body || "").split("\n").filter(Boolean);
-  if (notice.progress && notice.progress.label) lines.push(notice.progress.label);
+  const [description = "", ...rest] = String(notice.body || "").split("\n").filter(Boolean);
+  const count = notice.progress ? notice.progress.label : "";
   const rarity = notice.showRarity === false ? "" : rarityText(notice.rarity);
-  const meta = [notice.game, rarity].filter(Boolean).join(" · ");
+  const game = description === notice.game || rest.includes(notice.game) ? "" : notice.game;
   const percent = notice.progress && notice.showProgress !== false ? Number(notice.progress.percent) : NaN;
   return {
     title: notice.title,
-    lines,
-    meta: lines.includes(notice.game) ? rarity : meta,
+    description,
+    details: [count, rarity, ...rest, game].filter(Boolean).join(" · "),
     icon: typeof notice.icon === "string" && IMAGE.test(notice.icon) ? notice.icon : null,
     progress: Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) : null,
     platinum: notice.platinum === true,

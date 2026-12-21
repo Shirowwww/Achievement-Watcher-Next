@@ -754,11 +754,25 @@ function hostSavesRoots(host) {
   ];
 }
 
-// The roots of the one host a setup writes a game's save in: where this appid already has a save
-// folder, else the first host the game belongs to.
+// The unlocks this appid holds in the standard save folders of one host, or -1 without a save folder.
+function hostSaveWeight(host, appid) {
+  const folders = hostSavesRoots(host)
+    .map(({ root }) => path.join(root, String(appid)))
+    .filter((dir) => fs.existsSync(dir));
+  if (folders.length === 0) return -1;
+  return Math.max(...folders.map((dir) => Object.values(readSaveEntries(path.join(dir, 'achievements.json')) || {}).filter(isEarnedEntry).length));
+}
+
+/*
+  The roots of the one host a setup writes a game's save in: the one where this appid holds the most
+  unlocks, else where it has a save folder, else the first host the game belongs to. A Proton game can
+  leave a locked save in ~/.local/share beside the real one in its prefix (#298).
+*/
 function writableSavesRoots(gameDir, appid) {
-  const hasSave = (host) => appid != null && hostSavesRoots(host).some(({ root }) => fs.existsSync(path.join(root, String(appid))));
-  const host = winHosts.hostFor(gameDir, hasSave);
+  const hosts = winHosts.hostsFor(gameDir);
+  const weights = new Map(appid == null || hosts.length < 2 ? [] : hosts.map((host) => [host.id, hostSaveWeight(host, appid)]));
+  const best = Math.max(-1, ...weights.values());
+  const host = winHosts.hostFor(gameDir, (candidate) => best >= 0 && weights.get(candidate.id) === best);
   return host ? hostSavesRoots(host) : [];
 }
 
@@ -867,8 +881,9 @@ function readSaveEntries(file) {
 
 /*
   `seeded` marks the one case a bare "save found" cannot describe: the locked placeholder AW Next
-  writes when a setup is applied, still untouched. The first location found is the save; a game also
-  started from a Steam shortcut saves under the shortcut's id too, so those folders count (#168).
+  writes when a setup is applied, still untouched. The first location found is the save, unless the
+  same folder of another Wine prefix holds more unlocks (#298); a game also started from a Steam
+  shortcut saves under the shortcut's id too, so those folders count (#168).
 */
 function inspectSaveState(appid, savesRoots = defaultSavesRoots(), localSaveDir = null, { userDataRoot } = {}) {
   const state = { root: null, type: null, file: null, earned: 0, total: 0, exists: false, seeded: false };
@@ -878,13 +893,17 @@ function inspectSaveState(appid, savesRoots = defaultSavesRoots(), localSaveDir 
   for (const { type, root } of savesRoots) locations.push({ type, root, file: path.join(root, String(appid), 'achievements.json') });
   // Left out, the profile the app runs with is read; null reads no shortcut links (tests).
   const withTwins = (dir) => (userDataRoot === undefined ? withShortcutTwins([dir]) : withShortcutTwins([dir], userDataRoot));
+  let found = null;
   for (const own of locations) {
+    if (found && own.type !== found.type) continue;
     const files = withTwins(path.dirname(own.file))
       .map((dir) => path.join(dir, 'achievements.json'))
       .filter((file) => fs.existsSync(file));
-    if (files.length > 0) return summarizeSaves(state, own, files);
+    if (files.length === 0) continue;
+    const summary = summarizeSaves({ ...state }, own, files);
+    if (!found || summary.earned > found.earned) found = summary;
   }
-  return state;
+  return found || state;
 }
 
 function summarizeSaves(state, own, files) {

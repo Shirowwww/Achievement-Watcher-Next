@@ -3682,16 +3682,6 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('switchConsole');
 
-  if (!scope && source.importCache) {
-    try {
-      data = data.concat(await watchdogCache().scan());
-    } catch (err) {
-      debug.error(err);
-    }
-  }
-
-  mark('importCache');
-
   //Installed Goldberg/GBE games never launched yet (no %APPDATA% save folder). Runs last so it can
   //dedupe against every other source by appid.
   if (source.steamEmu && walkFolders) {
@@ -3926,6 +3916,18 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   }
 
   mark('manual');
+
+  // After every other source: a game found by its install must read its own save, never this copy.
+  if (!scope && source.importCache) {
+    try {
+      const found = new Set(data.flatMap((record) => [record.appid, record.steamappid]).filter(Boolean).map(String));
+      data = data.concat((await watchdogCache().scan()).filter((record) => !found.has(String(record.appid))));
+    } catch (err) {
+      debug.error(err);
+    }
+  }
+
+  mark('importCache');
 
   data = await dropSteamOwnedRecords(data, source.legitSteam > 0);
 

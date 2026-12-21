@@ -8,6 +8,18 @@ const HEARTBEAT_MS = 2000;
 const RENDER_TRIES = 120;
 const PLATINUM = "#a7d9f5";
 const BAR = "#67baf0";
+const TOAST = "aw-decky-toast";
+/*
+  Steam's popup is 40px high with one 16px body line, which cut the rarity and the bar (#298). Its own
+  two-line toasts grow to 60px; the popup's area is 80px, so ours does the same, for our toasts only.
+*/
+const CSS = `
+.${TOAST}.DeckyGamepadUIPopupToast{height:auto!important;min-height:40px;max-height:60px}
+.${TOAST}.DeckyGamepadUIPopupToast .${TOAST}-content{flex:1;min-width:0}
+.${TOAST}.DeckyGamepadUIPopupToast .${TOAST}-content>:last-child{height:auto!important;white-space:normal!important}
+.${TOAST}.DeckyGamepadUIPopupToast .${TOAST}-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+.${TOAST}-details{font-size:11px;line-height:14px;opacity:.75}
+`;
 
 interface BodyProps {
   id: string;
@@ -39,15 +51,14 @@ function Body({ id, content, rendered }: BodyProps) {
   const border = content.platinum ? PLATINUM : content.accent;
   return (
     <div ref={node} style={border ? { borderLeft: `3px solid ${border}`, paddingLeft: 8 } : undefined}>
-      {content.lines.map((line, index) => (
-        <div key={index} style={index === 0 ? undefined : { opacity: 0.85 }}>{line}</div>
-      ))}
+      <style>{CSS}</style>
+      {content.description && <div className={`${TOAST}-line`}>{content.description}</div>}
+      {content.details && <div className={`${TOAST}-line ${TOAST}-details`}>{content.details}</div>}
       {content.progress !== null && (
-        <div style={{ height: 3, marginTop: 4, background: "rgba(255,255,255,.15)", borderRadius: 2 }}>
+        <div style={{ height: 3, marginTop: 1, background: "rgba(255,255,255,.15)", borderRadius: 2 }}>
           <div style={{ width: `${content.progress}%`, height: "100%", background: border || BAR, borderRadius: 2 }} />
         </div>
       )}
-      {content.meta && <div style={{ opacity: 0.7, fontSize: "0.9em" }}>{content.meta}</div>}
     </div>
   );
 }
@@ -59,7 +70,9 @@ function show(notice: Notice, ack: (id: string, stage: string) => void) {
     toaster.toast({
       title: content.title,
       body: <Body id={notice.id} content={content} rendered={() => { if (!rendered) { rendered = true; ack(notice.id, "popup-rendered"); } }} />,
-      logo: content.icon ? <img src={content.icon} style={{ width: 48, height: 48, objectFit: "contain" }} /> : undefined,
+      logo: content.icon ? <img src={content.icon} style={{ width: 40, height: 40, objectFit: "contain" }} /> : undefined,
+      className: TOAST,
+      contentClassName: `${TOAST}-content`,
       duration: content.duration,
       expiration: 120000,
       playSound: content.playSound,

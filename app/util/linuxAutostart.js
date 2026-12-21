@@ -129,11 +129,12 @@ function unitCommandFor(appImage, args) {
   return launchCommand({ env: { APPIMAGE: appImage }, args: [...args, X11_SWITCH], quote: quoteUnitArg });
 }
 
-// This process runs as the unit when its cgroup is the unit's own.
+// This process runs as the unit when its cgroup is the unit's own. systemd writes that folder with a
+// leading _, since a name starting with "io." reads as the kernel's io controller.
 function runsAsUnit({ cgroup = () => readText('/proc/self/cgroup') } = {}) {
   return String(cgroup() || '')
     .split('\n')
-    .some((line) => line.endsWith(`/${UNIT_NAME}`));
+    .some((line) => line.endsWith(`/${UNIT_NAME}`) || line.endsWith(`/_${UNIT_NAME}`));
 }
 
 /*

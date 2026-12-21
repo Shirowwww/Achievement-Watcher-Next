@@ -91,7 +91,7 @@ renamed in 3.9.0 and the history is kept under one file.
   notifications.
 - **Steam toast look on Linux (#298).** Settings > Notification has a Steam toast (Decky) card for
   the toasts the Decky plugin shows in Game Mode: accent colour, rarity and progress bar shown or
-  hidden, and how long the toast stays (2 to 30 seconds). Needs Decky plugin 0.3.0.
+  hidden, and how long the toast stays (2 to 30 seconds). Needs Decky plugin 0.4.0.
 - **Hide the rate at unlock.** Settings > General > Trophies and rarity > Rate when you unlocked it
   turns off the "when you unlocked it" line under an unlocked achievement's rate. On by default.
 - **Ownership mark setting (#300).** Settings > Appearance > Library tiles > Ownership mark hides
@@ -129,6 +129,16 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Steam toasts in Game Mode show everything (#298).** The rarity, the progress count and its bar were
+  cut off: the toast now grows to Steam's two-line height, with the description, then the count, the
+  rarity and the game. Needs Decky plugin 0.4.0.
+- **AW Next comes back in Game Mode after Desktop Mode (#298).** It kept the closed desktop's display
+  and never came back up, so the Decky plugin had nothing to talk to. An update installed in Game
+  Mode now restarts AW Next too.
+- **Progress no longer disappears from games started by a Steam shortcut (#298).** Such a game saves
+  under the shortcut's own number, and with "Remember seen unlocks" on AW Next stopped reading that
+  folder. When a Proton game also has an empty save in `~/.local/share`, the one holding the unlocks
+  is now used.
 - **Re-apply emulator fix is offered again for Unreal games in a Steam library.** A game such as
   Borderlands 3, installed by Steam and set up with GBE, was taken for an official Steam copy because
   its replaced DLL sits deep in the engine folder, so the entry was missing from its menu.

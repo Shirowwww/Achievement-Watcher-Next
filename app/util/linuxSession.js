@@ -176,6 +176,8 @@ function environValue(environ, name) {
   its own to the user manager. It takes the X display the running Steam client was given, which is
   gamescope's. Chromium connects only once this file has run, so setting DISPLAY here is enough.
   Returns false when AW has no display to run on, which the unit restarts until Steam is up.
+  Under the unit an inherited DISPLAY proves nothing: the user manager keeps the desktop's after a
+  switch back to Game Mode (#298), so Steam's comes first and the inherited one must still answer.
 */
 function adoptSteamDisplay({
   platform = process.platform,
@@ -183,16 +185,21 @@ function adoptSteamDisplay({
   steamPid = () => require('./steamLinux.js').steamClientPid(),
   environOf = readEnviron,
   exists = (file) => require('fs').existsSync(file),
+  asUnit = () => require('./linuxAutostart.js').runsAsUnit(),
+  xServerUp = xServerListening,
 } = {}) {
-  if (platform !== 'linux' || env.DISPLAY || env.WAYLAND_DISPLAY) return true;
+  if (platform !== 'linux') return true;
+  const unit = asUnit();
+  if (!unit && (env.DISPLAY || env.WAYLAND_DISPLAY)) return true;
   const pid = steamPid();
   const environ = pid ? environOf(pid) : '';
   const display = environValue(environ, 'DISPLAY');
-  if (!display) return false;
+  if (!display || (unit && !xServerUp(display))) return Boolean(unit && env.DISPLAY && xServerUp(env.DISPLAY));
   env.DISPLAY = display;
   const xauthority = environValue(environ, 'XAUTHORITY');
   // A Flatpak client's XAUTHORITY is a path inside its sandbox.
   if (xauthority && exists(xauthority)) env.XAUTHORITY = xauthority;
+  else if (!xauthority) delete env.XAUTHORITY;
   return true;
 }
 

@@ -173,6 +173,44 @@ test('a Steam emulator game whose save is gone stays with the unlocks the Watchd
   assert.equal((await scanLibrary(optionWith(false))).some((g) => g.appid === '1245620'), false, 'and only while the setting is on');
 });
 
+test('a remembered game found by its install still reads its own save and counters (#298)', async () => {
+  removeRemembered();
+  const appid = '1245621';
+  const library = makeTempDir('aw-remember-portable-library-');
+  const settings = path.join(library, 'Portable Game', 'steam_settings');
+  const saves = path.join(library, 'Portable Game', 'saves', appid);
+  fs.mkdirSync(settings, { recursive: true });
+  fs.mkdirSync(saves, { recursive: true });
+  const list = ['ACH_ONE', 'ACH_TWO', 'ACH_COUNT'].map((name) => ({ name, displayName: name, description: '', hidden: 0, icon: '', icongray: '' }));
+  fs.writeFileSync(path.join(settings, 'steam_appid.txt'), appid);
+  fs.writeFileSync(path.join(settings, 'achievements.json'), JSON.stringify(list));
+  fs.writeFileSync(path.join(settings, 'configs.user.ini'), '[user::saves]\nlocal_save_path=./saves\n');
+  fs.writeFileSync(
+    path.join(saves, 'achievements.json'),
+    JSON.stringify({ ACH_ONE: { earned: true, earned_time: 1700000000 }, ACH_TWO: { earned: true, earned_time: 1700000100 }, ACH_COUNT: { earned: false, progress: 3, max_progress: 10 } })
+  );
+  fs.writeFileSync(path.join(library, 'Portable Game', 'steam_api64.dll'), 'x');
+  const schemaDir = path.join(userData, 'steam_cache', 'schema', 'english');
+  fs.mkdirSync(schemaDir, { recursive: true });
+  fs.writeFileSync(path.join(schemaDir, `${appid}.db`), JSON.stringify({ name: 'Portable Game', appid, img: {}, achievement: { total: 3, list } }));
+  await libraryDirs.save([{ path: library, origin: 'manual', enabled: true }]);
+  const option = optionWith(true);
+  option.achievement_source.steamEmu = true;
+
+  const check = async (label) => {
+    const game = (await scanLibrary(option)).find((g) => g.appid === appid);
+    assert.ok(game, `${label}: listed`);
+    assert.deepEqual(unlockedNames(game), ['ACH_ONE', 'ACH_TWO'], label);
+    const counter = game.achievement.list.find((a) => a.name === 'ACH_COUNT');
+    assert.deepEqual([Number(counter.CurProgress), Number(counter.MaxProgress)], [3, 10], label);
+  };
+  await check('first scan');
+  // The Watchdog's older copy: one unlock, no counter.
+  fs.mkdirSync(watchdog.baselineDir(userData), { recursive: true });
+  fs.writeFileSync(watchdog.baselineFile(userData, appid), JSON.stringify([{ name: 'ACH_ONE', Achieved: true, UnlockTime: 1700000000 }]));
+  await check('with a remembered copy');
+});
+
 test('the Watchdog cache lists namespaced ids holding an unlock, never an unsafe or empty one', async () => {
   removeRemembered();
   const dir = watchdog.baselineDir(userData);
