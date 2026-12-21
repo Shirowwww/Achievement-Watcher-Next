@@ -172,3 +172,32 @@ test('completionOf counts what the list knows and keeps each entry', () => {
   assert.equal(completion.total, 2);
   assert.deepEqual(completion.achievements.map((a) => [a.name, a.earned]), [['1', true], ['B', false]]);
 });
+
+test('every live unlock carries the game progress the enlarged popup draws, counted like the platinum', async () => {
+  const { sent, notify } = wrapped();
+  const list = [
+    { name: '1', earned: true },
+    { name: '2', earned: false },
+    { name: 'dlc', earned: true, category: 'dlc' },
+  ];
+  await notify(unlock('G9', { unlocked: 2, total: 3, achievements: list }));
+  assert.deepEqual(sent[0].gameProgress, { unlocked: 1, total: 2 }, 'the base game, as the platinum waits for it');
+  assert.equal('completion' in sent[0], false);
+
+  await notify(unlock('G10', { unlocked: 4, total: 9 }));
+  assert.deepEqual(sent[1].gameProgress, { unlocked: 4, total: 9 }, 'a watcher that only counts');
+
+  await notify(unlock('G11', { unlocked: 1, total: 1 }));
+  assert.deepEqual(
+    sent.slice(2).map((payload) => [payload.notificationType || 'unlock', payload.gameProgress]),
+    [
+      ['unlock', { unlocked: 1, total: 1 }],
+      ['platinum', { unlocked: 1, total: 1 }],
+    ]
+  );
+
+  await notify(unlock('G12', { unlocked: 0, total: 0 }));
+  assert.equal(sent[4].gameProgress, undefined, 'no bar for a game without a list');
+  await notify(unlock('G13', { unlocked: 1, total: 4 }, { gameProgress: { unlocked: 3, total: 5 } }));
+  assert.deepEqual(sent[5].gameProgress, { unlocked: 3, total: 5 }, 'a watcher that tells its own keeps it');
+});

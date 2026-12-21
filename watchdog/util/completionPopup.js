@@ -7,6 +7,8 @@
   the game's own "earn every achievement" one pops as the platinum (util/platinumLike.js), and
   otherwise the platinum popup follows the unlock that completes what the platinum waits for, the
   base game by default (util/platinumScope.js). A game tied to its PlayStation list uses the real one.
+  Each unlock also carries the game's progress for the enlarged popup's bar (`gameProgress`), counted
+  over what the platinum waits for, as watchdog.js counts it for a save-file game.
 */
 
 const notifyStrings = require('./notifyStrings.js');
@@ -42,15 +44,31 @@ function ownPlatinumName(unlock, completion) {
   return list ? platinumLike.platinumNameOf({ appid: unlock.appid, achievement: { list } }) : null;
 }
 
-// Whether this unlock completes what the platinum waits for. A watcher that only counts keeps the whole list.
-function completesPlatinum(options, unlock, completion, link) {
+// The achievements the platinum waits for, or null for a watcher that only counts.
+function requiredOf(options, completion, link) {
   const list = listOf(completion);
-  if (!list) return isComplete(completion);
+  if (!list) return null;
   const inScope = platinumScope.platinumFilter(list, {
     scope: options && options.notification && options.notification.platinumScope,
     categoryOf: (achievement) => achievement.category || psnTrophyLink.linkedGroup(options, link, achievement.name),
   });
-  const required = list.filter((achievement) => !achievement.removed && (!inScope || inScope(achievement)));
+  return list.filter((achievement) => !achievement.removed && (!inScope || inScope(achievement)));
+}
+
+// The game's progress for the enlarged popup, or undefined when the watcher told none.
+function gameProgressOf(options, completion, link) {
+  const required = requiredOf(options, completion, link);
+  const counts = required
+    ? { unlocked: required.filter((achievement) => achievement.earned).length, total: required.length }
+    : { unlocked: Number(completion && completion.unlocked), total: Number(completion && completion.total) };
+  const valid = Number.isInteger(counts.unlocked) && Number.isInteger(counts.total) && counts.total > 0 && counts.unlocked >= 0;
+  return valid ? { unlocked: Math.min(counts.unlocked, counts.total), total: counts.total } : undefined;
+}
+
+// Whether this unlock completes what the platinum waits for. A watcher that only counts keeps the whole list.
+function completesPlatinum(options, unlock, completion, link) {
+  const required = requiredOf(options, completion, link);
+  if (!required) return isComplete(completion);
   // A DLC unlock after the base game was done is no platinum: only one the platinum waited for is.
   const counts = required.some((achievement) => achievement.name === String(unlock.achievementName));
   return required.length > 0 && counts && required.every((achievement) => achievement.earned);
@@ -78,6 +96,7 @@ function platinumPopup(options, unlock) {
     gameIcon: rest.gameIcon,
     image: rest.image,
     time: rest.time,
+    gameProgress: rest.gameProgress && { unlocked: rest.gameProgress.total, total: rest.gameProgress.total },
   };
 }
 
@@ -88,8 +107,9 @@ const withPlatinumAttribution = (opts, gameName, title) =>
 function withCompletionPopup(notify, getOptions) {
   const completed = new Set();
   return async (payload, opts) => {
-    const { completion, ...unlock } = payload || {};
+    const { completion, ...told } = payload || {};
     const options = getOptions();
+    const unlock = told.gameProgress || !completion ? told : { ...told, gameProgress: gameProgressOf(options, completion, psnTrophyLink.readLink(told.appid)) };
     const title = notifyStrings.forLang(options && options.achievement && options.achievement.lang).platinumTitle;
     // The game's own platinum achievement pops as the platinum, in place of a normal popup.
     const own = platinumOn(options) && unlock.notificationType !== 'platinum' ? ownPlatinumName(unlock, completion) : null;
@@ -106,4 +126,4 @@ function withCompletionPopup(notify, getOptions) {
   };
 }
 
-module.exports = { completionOf, platinumPopup, withCompletionPopup };
+module.exports = { completionOf, gameProgressOf, platinumPopup, withCompletionPopup };
