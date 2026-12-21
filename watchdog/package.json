@@ -28,7 +28,7 @@
     "humanize-duration": "^3.36.0",
     "koffi": "3.4.1",
     "moment": "^2.31.0",
-    "node-html-parser": "^9.0.7",
+    "node-html-parser": "^9.0.22",
     "node-watch": "^0.7.4",
     "powerballoon": "^2.0.2",
     "powertoast": "^3.0.0",
