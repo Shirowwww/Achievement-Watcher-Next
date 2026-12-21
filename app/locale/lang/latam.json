@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "Perfil copiado: {count} juegos con logros.",
     "switch-ftp-title": "Importar desde una Nintendo Switch",
     "switch-ftp-desc": "Para una Switch modificada con TrophyNX y un servidor FTP (sys-ftpd o ftpd) en tu red doméstica. Copia la carpeta de TrophyNX por FTP y nunca escribe nada en la consola. El puerto es 5000, salvo que lo hayas cambiado; deja el usuario vacío para un inicio de sesión anónimo.",
-    "switch-ftp-user-label": "Usuario FTP (opcional)",
+    "switch-ftp-user-label": "Usuario FTP",
     "switch-ftp-password-label": "Contraseña FTP",
     "switch-ftp-password-saved": "Guardada: déjala vacía para conservarla",
     "switch-ftp-btn-hint": "copia la carpeta de TrophyNX por FTP",

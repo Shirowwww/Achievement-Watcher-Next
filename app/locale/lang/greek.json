@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "Το προφίλ αντιγράφηκε: {count} παιχνίδια με επιτεύγματα.",
     "switch-ftp-title": "Εισαγωγή από Nintendo Switch",
     "switch-ftp-desc": "Για τροποποιημένο Switch με TrophyNX και διακομιστή FTP (sys-ftpd ή ftpd) στο οικιακό σας δίκτυο. Αντιγράφει τον φάκελο του TrophyNX μέσω FTP και δεν γράφει ποτέ τίποτα στην κονσόλα. Η θύρα είναι 5000, εκτός αν την έχετε αλλάξει· αφήστε τον χρήστη κενό για ανώνυμη σύνδεση.",
-    "switch-ftp-user-label": "Χρήστης FTP (προαιρετικό)",
+    "switch-ftp-user-label": "Χρήστης FTP",
     "switch-ftp-password-label": "Κωδικός FTP",
     "switch-ftp-password-saved": "Αποθηκεύτηκε: αφήστε το κενό για να διατηρηθεί",
     "switch-ftp-btn-hint": "αντιγράφει τον φάκελο TrophyNX μέσω FTP",

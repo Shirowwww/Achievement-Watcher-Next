@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "Đã sao chép hồ sơ: {count} trò chơi có thành tựu.",
     "switch-ftp-title": "Nhập từ Nintendo Switch",
     "switch-ftp-desc": "Dành cho máy Switch đã mod chạy TrophyNX và một máy chủ FTP (sys-ftpd hoặc ftpd) trong mạng gia đình của bạn. Sao chép thư mục của TrophyNX qua FTP và không bao giờ ghi gì vào máy. Cổng là 5000 trừ khi bạn đã đổi; để trống người dùng để đăng nhập ẩn danh.",
-    "switch-ftp-user-label": "Người dùng FTP (tùy chọn)",
+    "switch-ftp-user-label": "Người dùng FTP",
     "switch-ftp-password-label": "Mật khẩu FTP",
     "switch-ftp-password-saved": "Đã lưu: để trống để giữ nguyên",
     "switch-ftp-btn-hint": "sao chép thư mục TrophyNX qua FTP",

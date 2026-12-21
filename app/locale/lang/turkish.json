@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "Profil kopyalandı: başarımlı {count} oyun.",
     "switch-ftp-title": "Nintendo Switch’ten içe aktar",
     "switch-ftp-desc": "Yerel ağında TrophyNX ve bir FTP sunucusu (sys-ftpd veya ftpd) çalıştıran modlu bir Switch için. TrophyNX klasörünü FTP ile kopyalar ve konsola hiçbir şey yazmaz. Bağlantı noktası, değiştirmediysen 5000’dir; anonim giriş için kullanıcıyı boş bırak.",
-    "switch-ftp-user-label": "FTP kullanıcısı (isteğe bağlı)",
+    "switch-ftp-user-label": "FTP kullanıcısı",
     "switch-ftp-password-label": "FTP parolası",
     "switch-ftp-password-saved": "Kaydedildi: korumak için boş bırak",
     "switch-ftp-btn-hint": "TrophyNX klasörünü FTP ile kopyalar",

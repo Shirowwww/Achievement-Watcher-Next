@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "Profil bol skopírovaný: hier s úspechmi: {count}.",
     "switch-ftp-title": "Importovať z Nintendo Switch",
     "switch-ftp-desc": "Pre upravený Switch s TrophyNX a FTP serverom (sys-ftpd alebo ftpd) vo vašej domácej sieti. Priečinok TrophyNX kopíruje cez FTP a do konzoly nikdy nič nezapisuje. Port je 5000, ak ste ho nezmenili; pre anonymné prihlásenie nechajte používateľa prázdneho.",
-    "switch-ftp-user-label": "Používateľ FTP (voliteľné)",
+    "switch-ftp-user-label": "Používateľ FTP",
     "switch-ftp-password-label": "Heslo FTP",
     "switch-ftp-password-saved": "Uložené: nechajte prázdne, aby zostalo",
     "switch-ftp-btn-hint": "kopíruje priečinok TrophyNX cez FTP",

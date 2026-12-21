@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "Profiel gekopieerd: {count} games met prestaties.",
     "switch-ftp-title": "Importeren van een Nintendo Switch",
     "switch-ftp-desc": "Voor een gemodde Switch met TrophyNX en een FTP-server (sys-ftpd of ftpd) op je thuisnetwerk. Kopieert de map van TrophyNX via FTP en schrijft nooit iets naar de console. De poort is 5000, tenzij je die hebt gewijzigd; laat de gebruiker leeg voor een anonieme login.",
-    "switch-ftp-user-label": "FTP-gebruiker (optioneel)",
+    "switch-ftp-user-label": "FTP-gebruiker",
     "switch-ftp-password-label": "FTP-wachtwoord",
     "switch-ftp-password-saved": "Opgeslagen: laat leeg om het te houden",
     "switch-ftp-btn-hint": "kopieert de TrophyNX-map via FTP",

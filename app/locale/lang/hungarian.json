@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "A profil átmásolva: {count} játék teljesítményekkel.",
     "switch-ftp-title": "Importálás Nintendo Switchről",
     "switch-ftp-desc": "Módosított Switchhez, amelyen TrophyNX és FTP-kiszolgáló (sys-ftpd vagy ftpd) fut az otthoni hálózaton. A TrophyNX mappáját FTP-n keresztül másolja, és soha nem ír semmit a konzolra. A port 5000, hacsak nem változtattad meg; névtelen bejelentkezéshez hagyd üresen a felhasználót.",
-    "switch-ftp-user-label": "FTP-felhasználó (nem kötelező)",
+    "switch-ftp-user-label": "FTP-felhasználó",
     "switch-ftp-password-label": "FTP-jelszó",
     "switch-ftp-password-saved": "Mentve: hagyd üresen a megtartásához",
     "switch-ftp-btn-hint": "FTP-n átmásolja a TrophyNX mappát",

@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "已複製設定檔：{count} 個有成就的遊戲。",
     "switch-ftp-title": "從 Nintendo Switch 匯入",
     "switch-ftp-desc": "適用於家用網路中執行 TrophyNX 與 FTP 伺服器（sys-ftpd 或 ftpd）的改機 Switch。透過 FTP 複製 TrophyNX 的資料夾，絕不會對主機寫入任何內容。除非你改過，連接埠為 5000；使用者留空即可匿名登入。",
-    "switch-ftp-user-label": "FTP 使用者（選填）",
+    "switch-ftp-user-label": "FTP 使用者",
     "switch-ftp-password-label": "FTP 密碼",
     "switch-ftp-password-saved": "已儲存：留空即可繼續使用",
     "switch-ftp-btn-hint": "透過 FTP 複製 TrophyNX 資料夾",

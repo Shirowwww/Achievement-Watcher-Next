@@ -3609,7 +3609,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         );
         $('#switch-ftp-host-label').text(t('psn-ftp-host-label', 'Console IP address', 'Adresse IP de la console'));
         $('#switch-ftp-port-label').text(t('psn-ftp-port-label', 'FTP port', 'Port FTP'));
-        $('#switch-ftp-user-label').text(t('switch-ftp-user-label', 'FTP user (optional)', 'Utilisateur FTP (facultatif)'));
+        $('#switch-ftp-user-label').text(t('switch-ftp-user-label', 'FTP user', 'Utilisateur FTP'));
         $('#switch-ftp-password-label').text(t('switch-ftp-password-label', 'FTP password', 'Mot de passe FTP'));
         $('#switch-ftp-btn-label').text(t('x360-ftp-btn-label', 'Import achievements', 'Importer les succès'));
         $('#switch-ftp-btn-hint').text(t('switch-ftp-btn-hint', 'copies the TrophyNX folder over FTP', 'copie le dossier TrophyNX en FTP'));

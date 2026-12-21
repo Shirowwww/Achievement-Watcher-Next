@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "프로필을 복사했습니다: 도전 과제가 있는 게임 {count}개.",
     "switch-ftp-title": "Nintendo Switch에서 가져오기",
     "switch-ftp-desc": "집 네트워크에서 TrophyNX와 FTP 서버(sys-ftpd 또는 ftpd)를 실행하는 개조한 Switch용입니다. FTP로 TrophyNX 폴더를 복사하며 콘솔에는 아무것도 쓰지 않습니다. 포트는 변경하지 않았다면 5000입니다. 익명으로 로그인하려면 사용자를 비워 두세요.",
-    "switch-ftp-user-label": "FTP 사용자(선택)",
+    "switch-ftp-user-label": "FTP 사용자",
     "switch-ftp-password-label": "FTP 비밀번호",
     "switch-ftp-password-saved": "저장됨: 그대로 쓰려면 비워 두세요",
     "switch-ftp-btn-hint": "FTP로 TrophyNX 폴더를 복사합니다",

@@ -2496,7 +2496,7 @@
     "x360-ftp-imported": "Profiili kopioitu: {count} peliä, joissa on saavutuksia.",
     "switch-ftp-title": "Tuo Nintendo Switchistä",
     "switch-ftp-desc": "Muokatulle Switchille, jossa on TrophyNX ja FTP-palvelin (sys-ftpd tai ftpd) kotiverkossasi. Kopioi TrophyNX:n kansion FTP:llä eikä kirjoita konsolille mitään. Portti on 5000, ellet ole muuttanut sitä; jätä käyttäjä tyhjäksi anonyymia kirjautumista varten.",
-    "switch-ftp-user-label": "FTP-käyttäjä (valinnainen)",
+    "switch-ftp-user-label": "FTP-käyttäjä",
     "switch-ftp-password-label": "FTP-salasana",
     "switch-ftp-password-saved": "Tallennettu: jätä tyhjäksi säilyttääksesi sen",
     "switch-ftp-btn-hint": "kopioi TrophyNX-kansion FTP:llä",
