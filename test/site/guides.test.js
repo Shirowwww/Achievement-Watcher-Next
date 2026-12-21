@@ -34,7 +34,12 @@ test('every guide is in the guide list exactly once', () => {
   }
   for (const group of groups) {
     assert.ok(group.title && group.items.length, 'a group needs a title and guides');
-    for (const item of group.items) assert.ok(item.label, `${item.file} has no label`);
+    for (const item of group.items) {
+      assert.ok(item.label, `${item.file} has no label`);
+      // An unquoted comma in a flow mapping cuts the label and adds a stray key.
+      const extra = Object.keys(item).filter((key) => !['file', 'label', 'translated'].includes(key));
+      assert.deepEqual(extra, [], `${item.file}: quote its label, a comma split it`);
+    }
   }
 });
 
