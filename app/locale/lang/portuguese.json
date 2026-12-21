@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Emulador de Xbox 360"
       },
+      "trophynx": {
+        "description": "Conquistas do TrophyNX numa Nintendo Switch modificada: adiciona o cartão SD, ou uma cópia da sua pasta switch/TrophyNX, em Pastas"
+      },
       "xlln": {
         "description": "Games for Windows LIVE através do XLiveLessNess ou do xlive-steamworks"
       },

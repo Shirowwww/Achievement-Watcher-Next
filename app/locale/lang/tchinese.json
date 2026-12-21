@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Xbox 360 模擬器"
       },
+      "trophynx": {
+        "description": "改機 Nintendo Switch 上 TrophyNX 的成就：請在「資料夾」中新增 SD 卡，或其 switch/TrophyNX 資料夾的副本"
+      },
       "xlln": {
         "description": "透過 XLiveLessNess 或 xlive-steamworks 執行的 Games for Windows LIVE"
       },

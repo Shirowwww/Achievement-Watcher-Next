@@ -4203,6 +4203,9 @@ function detectedSourcePresentationFor(game) {
     case 'retroachievements':
       // A brand name, the same in every language.
       return { img: getSourceImg('RetroAchievements'), label: 'RetroAchievements', kind };
+    case 'nintendo':
+      // TrophyNX on a modded Switch, a project name like RetroAchievements; Nintendo shares the ports' logo.
+      return { img: getSourceImg(sourceIdentity.portIconFile('Nintendo Switch')), label: 'TrophyNX', kind };
     default:
       break;
   }

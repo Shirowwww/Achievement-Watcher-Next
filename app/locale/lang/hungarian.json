@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Xbox 360 emulátor"
       },
+      "trophynx": {
+        "description": "TrophyNX-teljesítmények egy módosított Nintendo Switchről: add hozzá az SD-kártyát, vagy a switch/TrophyNX mappájának másolatát, a Mappák részben"
+      },
       "xlln": {
         "description": "Games for Windows LIVE az XLiveLessNess vagy az xlive-steamworks segítségével"
       },

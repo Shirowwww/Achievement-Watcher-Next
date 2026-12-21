@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Xbox 360 에뮬레이터"
       },
+      "trophynx": {
+        "description": "개조한 Nintendo Switch의 TrophyNX 도전 과제: SD 카드 또는 그 안의 switch/TrophyNX 폴더 사본을 폴더 탭에서 추가하세요"
+      },
       "xlln": {
         "description": "XLiveLessNess 또는 xlive-steamworks를 통한 Games for Windows LIVE"
       },

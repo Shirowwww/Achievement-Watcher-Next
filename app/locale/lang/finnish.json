@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Xbox 360 -emulaattori"
       },
+      "trophynx": {
+        "description": "TrophyNX-saavutukset modatusta Nintendo Switchistä: lisää SD-kortti tai kopio sen switch/TrophyNX-kansiosta kohdassa Kansiot"
+      },
       "xlln": {
         "description": "Games for Windows LIVE XLiveLessNessin tai xlive-steamworksin kautta"
       },

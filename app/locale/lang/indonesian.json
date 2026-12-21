@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Emulator Xbox 360"
       },
+      "trophynx": {
+        "description": "Pencapaian dari TrophyNX di Nintendo Switch yang dimodifikasi: tambahkan kartu SD, atau salinan folder switch/TrophyNX-nya, di Folder"
+      },
       "xlln": {
         "description": "Games for Windows LIVE melalui XLiveLessNess atau xlive-steamworks"
       },

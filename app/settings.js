@@ -480,6 +480,10 @@ function normalize(parsed) {
     options.achievement_source.x360recomp = options.achievement_source.xenia !== false;
   }
 
+  if (typeof options.achievement_source.trophynx !== 'boolean') {
+    options.achievement_source.trophynx = true;
+  }
+
   if (typeof options.achievement_source.xlln !== 'boolean') {
     options.achievement_source.xlln = true;
   }
@@ -885,6 +889,7 @@ function defaults() {
       ps5recomp: true,
       x360recomp: true,
       xenia: true,
+      trophynx: true,
       xlln: true,
       retroAchievements: true,
       psnLibrary: true,

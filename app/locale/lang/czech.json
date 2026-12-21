@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Emulátor Xbox 360"
       },
+      "trophynx": {
+        "description": "Úspěchy z TrophyNX na upraveném Nintendu Switch: přidej SD kartu nebo kopii její složky switch/TrophyNX v části Složky"
+      },
       "xlln": {
         "description": "Games for Windows LIVE prostřednictvím XLiveLessNess nebo xlive-steamworks"
       },

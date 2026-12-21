@@ -735,6 +735,14 @@ module.exports.diagnose = async (dirpath) => {
     /* same */
   }
 
+  try {
+    // A Switch SD card with TrophyNX on it, an emulator's SD card folder, or a copy of switch/TrophyNX.
+    const trophynxDirs = require('./trophynx.js').findDataDirs(dirpath);
+    if (trophynxDirs.length > 0) return { accepted: true, code: 'emulator-data', evidence: { ...evidence, emulator: 'trophynx', roots: trophynxDirs } };
+  } catch {
+    /* same */
+  }
+
   // Some GOG/UniverseLAN and repack layouts keep the config below the selected game root
   // (for example <Game>/Engine/Binaries/.../UniverseLAN.ini). Accept that root, then scan()
   // will resolve the real config folder at low depth.

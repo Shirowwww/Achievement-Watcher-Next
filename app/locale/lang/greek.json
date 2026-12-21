@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Εξομοιωτής Xbox 360"
       },
+      "trophynx": {
+        "description": "Επιτεύγματα από το TrophyNX σε τροποποιημένο Nintendo Switch: πρόσθεσε την κάρτα SD, ή ένα αντίγραφο του φακέλου της switch/TrophyNX, στους Φακέλους"
+      },
       "xlln": {
         "description": "Games for Windows LIVE μέσω XLiveLessNess ή xlive-steamworks"
       },

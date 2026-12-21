@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Emulator för Xbox 360"
       },
+      "trophynx": {
+        "description": "Prestationer från TrophyNX på en moddad Nintendo Switch: lägg till SD-kortet, eller en kopia av dess mapp switch/TrophyNX, under Mappar"
+      },
       "xlln": {
         "description": "Games for Windows LIVE via XLiveLessNess eller xlive-steamworks"
       },

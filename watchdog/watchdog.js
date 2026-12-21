@@ -101,6 +101,7 @@ const rpcs3Watch = require('./console/rpcs3Watch.js');
 const kytyps5Watch = require('./console/kytyps5Watch.js');
 const xeniaWatch = require('./console/xeniaWatch.js');
 const x360ProfileWatch = require('./console/x360ProfileWatch.js');
+const trophynxWatch = require('./console/trophynxWatch.js');
 const xllnWatch = require('./console/xllnWatch.js');
 const markerpatchWatch = require('./console/markerpatchWatch.js');
 const madnesspatchWatch = require('./console/madnesspatchWatch.js');
@@ -262,6 +263,7 @@ const NEW_FOLDER_NOTIFY_MAX = 10;
     ea       EA Desktop's rotating verbose log
     xenia    Xbox 360 emulator GPD files under the user's saved folders
     x360profile  Xbox 360 profiles copied off a modded console, read again when copied over
+    trophynx  TrophyNX's unlock stores on a Switch SD card or a copy of it, read again when written
     xlln     Games for Windows LIVE profile state, through XLiveLessNess
     markerpatch   Dead Space 2's settings.txt bitflag, through MarkerPatch
     madnesspatch  Alice: Madness Returns' per-profile Achievements.txt bitflag, through MadnessPatch
@@ -286,6 +288,7 @@ const CONSOLE_WATCHERS = [
   { name: 'ea', watcher: eaWatch },
   { name: 'xenia', watcher: xeniaWatch },
   { name: 'x360profile', watcher: x360ProfileWatch },
+  { name: 'trophynx', watcher: trophynxWatch },
   { name: 'xlln', watcher: xllnWatch },
   { name: 'markerpatch', watcher: markerpatchWatch },
   { name: 'madnesspatch', watcher: madnesspatchWatch },

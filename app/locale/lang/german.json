@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Xbox-360-Emulator"
       },
+      "trophynx": {
+        "description": "Erfolge aus TrophyNX auf einer modifizierten Nintendo Switch: Füge die SD-Karte oder eine Kopie ihres Ordners switch/TrophyNX unter Ordner hinzu"
+      },
       "xlln": {
         "description": "Games for Windows LIVE über XLiveLessNess oder xlive-steamworks"
       },

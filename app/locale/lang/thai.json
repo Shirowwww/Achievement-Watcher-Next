@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "โปรแกรมจำลอง Xbox 360"
       },
+      "trophynx": {
+        "description": "ความสำเร็จจาก TrophyNX บน Nintendo Switch ที่ม็อดแล้ว: เพิ่มการ์ด SD หรือสำเนาโฟลเดอร์ switch/TrophyNX ของการ์ดในแท็บโฟลเดอร์"
+      },
       "xlln": {
         "description": "Games for Windows LIVE ผ่าน XLiveLessNess หรือ xlive-steamworks"
       },

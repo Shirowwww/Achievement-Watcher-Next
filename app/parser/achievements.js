@@ -31,6 +31,7 @@ const shadps4Ports = require(path.join(appPath, 'shadps4Ports.js'));
 const kytyps5 = require(path.join(appPath, 'kytyps5.js'));
 const xenia = require(path.join(appPath, 'xenia.js'));
 const x360Profile = require(path.join(appPath, 'x360Profile.js'));
+const trophynx = require(path.join(appPath, 'trophynx.js'));
 const greenluma = require(path.join(appPath, 'greenluma.js'));
 const userDir = require(path.join(appPath, 'userDir.js'));
 const socialclub = require(path.join(appPath, 'socialclub.js'));
@@ -2899,6 +2900,8 @@ async function claimFolder(dir, source, kytyOptions) {
   if (scanned.length === 0 && source.xenia) scanned = await xenia.scan(dir);
   // A profile copied off a modded Xbox 360 follows the Xenia switch, like the recompiled ports.
   if (scanned.length === 0 && source.xenia) scanned = x360Profile.scan(dir);
+  // An SD card of a Switch running TrophyNX, or a copy of its switch/TrophyNX folder.
+  if (scanned.length === 0 && source.trophynx) scanned = trophynx.scan(dir);
   // Games for Windows LIVE installs running XLiveLessNess. Like the console emulators these are
   // game folders, so they are resolved before the appid-named save scan below.
   if (scanned.length === 0 && source.xlln) scanned = xlln.scan(dir);
@@ -4328,6 +4331,7 @@ const SOURCE_READERS = {
     fullArtFallback: true,
   },
   [x360Profile.TYPE]: { ...sameModule(x360Profile), fullArtFallback: true },
+  [trophynx.TYPE]: { ...sameModule(trophynx), stateFiles: (record) => trophynx.stateFiles(record && record.data), fullArtFallback: true },
   x360recomp: { ...sameModule(x360Recomp), fullArtFallback: true },
   ps4recomp: { ...sameModule(ps4Recomp), fullArtFallback: true },
   ps3recomp: { ...sameModule(ps3Recomp), fullArtFallback: true },

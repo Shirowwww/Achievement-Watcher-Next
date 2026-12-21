@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Trình giả lập Xbox 360"
       },
+      "trophynx": {
+        "description": "Thành tựu từ TrophyNX trên Nintendo Switch đã mod: thêm thẻ SD, hoặc bản sao thư mục switch/TrophyNX của thẻ, trong Thư mục"
+      },
       "xlln": {
         "description": "Games for Windows LIVE thông qua XLiveLessNess hoặc xlive-steamworks"
       },

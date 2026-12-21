@@ -1724,6 +1724,9 @@
       "xenia": {
         "description": "Xbox 360 öykünücüsü"
       },
+      "trophynx": {
+        "description": "Modlu bir Nintendo Switch'teki TrophyNX başarımları: SD kartı ya da switch/TrophyNX klasörünün bir kopyasını Klasörler bölümünden ekle"
+      },
       "xlln": {
         "description": "XLiveLessNess veya xlive-steamworks üzerinden Games for Windows LIVE"
       },
