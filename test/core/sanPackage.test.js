@@ -183,6 +183,20 @@ test('a card markup keeps only plain elements, and a card stylesheet can load no
   }
 });
 
+test('a card inline SVG picture, written raw as browsers accept it, imports re-encoded; a hostile one is blanked', () => {
+  const raw = `a { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><linearGradient id='g'/><rect fill='url(#g)'/></svg>") center; }`;
+  const encoded = `b { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='url(%23g)'/%3E%3C/svg%3E"); }`;
+  const hostile = `c { background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>'); color: red; }`;
+  const adapted = packageLayout.adaptPackageCss(`${raw}\n${encoded}\n${hostile}`, () => '');
+  const css = packageLayout.layoutCss(adapted.css);
+  assert.ok(css, 'the card is kept');
+  assert.doesNotMatch(css, /script|<|'/, 'nothing raw is left in the stylesheet');
+  assert.equal((css.match(/%3Crect%20/g) || []).length, 2, 'both safe pictures keep their SVG');
+  assert.match(css, /fill%3D%27url%28%23g%29%27/, 'the nested url(#g) survives, encoded');
+  assert.match(css, /c \{ background: url\("data:image\/svg\+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww\.w3\.org%2F2000%2Fsvg%27%2F%3E"\); color: red; \}/, 'only the hostile picture is blanked');
+  assert.equal(packageLayout.layoutCss(packageLayout.adaptPackageCss('a { background: url("data:image/svg+xml;base64,<x>"); }', () => '').css), '', 'other data forms stay strict');
+});
+
 test('the brought cards of a theme are checked again whenever the preset is built', (t) => {
   const dirs = workspace(t);
   assert.equal(install(dirs, fixturePackage(dirs)).ok, true);

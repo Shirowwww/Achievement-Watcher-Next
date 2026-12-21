@@ -138,6 +138,32 @@ function baseOf(value) {
   return raw.slice(raw.lastIndexOf('/') + 1);
 }
 
+const SVG_DATA_URL_RE = /url\(\s*(["'])(data:image\/svg\+xml(?!;base64)[,;][\s\S]*?)\1\s*\)/gi;
+const UNSAFE_SVG_RE = /<script|<foreignobject|<!entity|<style|\son[a-z]+\s*=|javascript:|href\s*=\s*["']?(?:https?:|\/\/)/i;
+const BLANK_SVG_URL = 'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2F%3E")';
+
+/*
+  An inline SVG picture, as browsers accept it, is written with raw `<`, quotes and nested
+  `url(#id)` that the strict check below cannot tell from an attack. It is read as the SVG it is,
+  and rewritten percent-encoded (no quote, bracket, space or parenthesis left), which draws the
+  same. An SVG that holds a script, a handler or an outside link is replaced by an empty one:
+  only that picture is lost, not the card.
+*/
+function encodedSvgUrls(css) {
+  return css.replace(SVG_DATA_URL_RE, (whole, quote, uri) => {
+    const body = uri.slice(uri.indexOf(',') + 1);
+    let svg = body;
+    try {
+      svg = decodeURIComponent(body);
+    } catch {
+      /* not percent-encoded: read as is */
+    }
+    if (!/<svg[\s>]/i.test(svg) || UNSAFE_SVG_RE.test(svg)) return BLANK_SVG_URL;
+    const encoded = encodeURIComponent(svg).replace(/[!'()*~]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+    return `url("data:image/svg+xml,${encoded}")`;
+  });
+}
+
 /*
   The stylesheet as the package wrote it, pointed at the preset's own files: a url() whose file the
   package carries becomes `assets/<name>` (`fileFor(basename, 'font' | 'image')` answers the stored
@@ -152,7 +178,7 @@ function adaptPackageCss(text, fileFor) {
     if (name) files.add(name);
     return name ? `assets/${name}` : '';
   };
-  let css = withoutComments(text);
+  let css = encodedSvgUrls(withoutComments(text));
   css = css.replace(/@font-face\s*\{([^}]*)\}\s*/g, (whole, body) => {
     const src = /url\(\s*(['"]?)([^'"()]*)\1\s*\)/i.exec(body);
     const family = /font-family\s*:\s*(["'][\w .-]{1,60}["'])\s*;?/i.exec(body);
