@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Thành tựu từ TrophyNX trên Nintendo Switch đã mod: thêm thẻ SD, hoặc bản sao thư mục switch/TrophyNX của thẻ, trong Thư mục"
       },
+      "switchEmu": {
+        "name": "Trình giả lập Switch",
+        "description": "Trò chơi Switch trên Ryujinx, Eden, Citron, Sudachi, Suyu hoặc yuzu được tự tìm thấy và chấm theo bản lưu bằng danh sách thành tựu của TrophyNX tải từ GitHub. Thành tựu hiện ra khi trò chơi lưu."
+      },
       "xlln": {
         "description": "Games for Windows LIVE thông qua XLiveLessNess hoặc xlive-steamworks"
       },

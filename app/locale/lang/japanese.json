@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "改造した Nintendo Switch の TrophyNX の実績：SD カード、またはその switch/TrophyNX フォルダーのコピーを「フォルダー」で追加します"
       },
+      "switchEmu": {
+        "name": "Switch エミュレーター",
+        "description": "Ryujinx、Eden、Citron、Sudachi、Suyu、yuzu で遊んだ Switch ゲームを自動で見つけ、GitHub から取得した TrophyNX の実績リストでセーブデータを判定します。実績はゲームがセーブしたときに表示されます。"
+      },
       "xlln": {
         "description": "XLiveLessNess または xlive-steamworks 経由の Games for Windows LIVE"
       },

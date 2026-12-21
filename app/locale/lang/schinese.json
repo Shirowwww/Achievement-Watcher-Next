@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "改机 Nintendo Switch 上 TrophyNX 的成就：请在“文件夹”中添加 SD 卡，或其 switch/TrophyNX 文件夹的副本"
       },
+      "switchEmu": {
+        "name": "Switch 模拟器",
+        "description": "自动找到 Ryujinx、Eden、Citron、Sudachi、Suyu 或 yuzu 上的 Switch 游戏，并用从 GitHub 下载的 TrophyNX 成就列表根据存档判定。游戏存档后成就才会出现。"
+      },
       "xlln": {
         "description": "通过 XLiveLessNess 或 xlive-steamworks 运行的 Games for Windows LIVE"
       },

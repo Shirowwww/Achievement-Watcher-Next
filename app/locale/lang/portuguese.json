@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Conquistas do TrophyNX numa Nintendo Switch modificada: adiciona o cartão SD, ou uma cópia da sua pasta switch/TrophyNX, em Pastas"
       },
+      "switchEmu": {
+        "name": "Emuladores de Switch",
+        "description": "Jogos de Switch no Ryujinx, Eden, Citron, Sudachi, Suyu ou yuzu, encontrados automaticamente e avaliados a partir dos seus jogos guardados com as listas de conquistas do TrophyNX, transferidas do GitHub. Uma conquista aparece quando o jogo guarda."
+      },
       "xlln": {
         "description": "Games for Windows LIVE através do XLiveLessNess ou do xlive-steamworks"
       },

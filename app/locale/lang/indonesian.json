@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Pencapaian dari TrophyNX di Nintendo Switch yang dimodifikasi: tambahkan kartu SD, atau salinan folder switch/TrophyNX-nya, di Folder"
       },
+      "switchEmu": {
+        "name": "Emulator Switch",
+        "description": "Game Switch di Ryujinx, Eden, Citron, Sudachi, Suyu, atau yuzu, ditemukan otomatis dan dinilai dari simpanannya dengan daftar pencapaian TrophyNX yang diunduh dari GitHub. Pencapaian muncul saat game menyimpan."
+      },
       "xlln": {
         "description": "Games for Windows LIVE melalui XLiveLessNess atau xlive-steamworks"
       },

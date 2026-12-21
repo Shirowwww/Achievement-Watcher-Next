@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Modlu bir Nintendo Switch'teki TrophyNX başarımları: SD kartı ya da switch/TrophyNX klasörünün bir kopyasını Klasörler bölümünden ekle"
       },
+      "switchEmu": {
+        "name": "Switch emülatörleri",
+        "description": "Ryujinx, Eden, Citron, Sudachi, Suyu veya yuzu üzerindeki Switch oyunları kendiliğinden bulunur ve kayıtlarına göre GitHub'dan indirilen TrophyNX başarım listeleriyle değerlendirilir. Bir başarım, oyun kaydettiğinde görünür."
+      },
       "xlln": {
         "description": "XLiveLessNess veya xlive-steamworks üzerinden Games for Windows LIVE"
       },

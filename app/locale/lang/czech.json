@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Úspěchy z TrophyNX na upraveném Nintendu Switch: přidej SD kartu nebo kopii její složky switch/TrophyNX v části Složky"
       },
+      "switchEmu": {
+        "name": "Emulátory Switch",
+        "description": "Hry pro Switch v Ryujinx, Eden, Citron, Sudachi, Suyu nebo yuzu, nalezené automaticky a hodnocené podle jejich uložených pozic se seznamy úspěchů TrophyNX staženými z GitHubu. Úspěch se objeví, jakmile hra uloží."
+      },
       "xlln": {
         "description": "Games for Windows LIVE prostřednictvím XLiveLessNess nebo xlive-steamworks"
       },

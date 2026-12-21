@@ -744,6 +744,7 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     { key: 'x360recomp', fallback: true },
     { key: 'xenia', fallback: true },
     { key: 'trophynx', fallback: true },
+    { key: 'switchEmu', fallback: true },
     { key: 'xlln', fallback: true },
     { key: 'markerpatch', fallback: true },
     { key: 'madnesspatch', fallback: true },

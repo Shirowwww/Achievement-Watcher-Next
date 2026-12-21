@@ -500,6 +500,10 @@ function normalize(parsed) {
     options.achievement_source.trophynx = true;
   }
 
+  if (typeof options.achievement_source.switchEmu !== 'boolean') {
+    options.achievement_source.switchEmu = true;
+  }
+
   if (typeof options.achievement_source.xlln !== 'boolean') {
     options.achievement_source.xlln = true;
   }
@@ -910,6 +914,7 @@ function defaults() {
       x360recomp: true,
       xenia: true,
       trophynx: true,
+      switchEmu: true,
       xlln: true,
       retroAchievements: true,
       psnLibrary: true,

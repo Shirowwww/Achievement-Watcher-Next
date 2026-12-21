@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "ความสำเร็จจาก TrophyNX บน Nintendo Switch ที่ม็อดแล้ว: เพิ่มการ์ด SD หรือสำเนาโฟลเดอร์ switch/TrophyNX ของการ์ดในแท็บโฟลเดอร์"
       },
+      "switchEmu": {
+        "name": "อีมูเลเตอร์ Switch",
+        "description": "เกม Switch บน Ryujinx, Eden, Citron, Sudachi, Suyu หรือ yuzu ค้นพบให้อัตโนมัติและตัดสินจากเซฟด้วยรายการความสำเร็จของ TrophyNX ที่ดาวน์โหลดจาก GitHub ความสำเร็จจะแสดงเมื่อเกมบันทึก"
+      },
       "xlln": {
         "description": "Games for Windows LIVE ผ่าน XLiveLessNess หรือ xlive-steamworks"
       },

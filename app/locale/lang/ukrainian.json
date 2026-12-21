@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Досягнення TrophyNX на модифікованій Nintendo Switch: додайте SD-картку або копію її папки switch/TrophyNX у вкладці Папки"
       },
+      "switchEmu": {
+        "name": "Емулятори Switch",
+        "description": "Ігри Switch у Ryujinx, Eden, Citron, Sudachi, Suyu або yuzu знаходяться самі й оцінюються за їхніми збереженнями списками досягнень TrophyNX, завантаженими з GitHub. Досягнення з'являється, коли гра зберігається."
+      },
       "xlln": {
         "description": "Games for Windows LIVE через XLiveLessNess або xlive-steamworks"
       },

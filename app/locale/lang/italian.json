@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Obiettivi di TrophyNX su una Nintendo Switch modificata: aggiungi la scheda SD, o una copia della sua cartella switch/TrophyNX, in Cartelle"
       },
+      "switchEmu": {
+        "name": "Emulatori Switch",
+        "description": "Giochi Switch su Ryujinx, Eden, Citron, Sudachi, Suyu o yuzu, trovati da soli e valutati dai loro salvataggi con le liste di obiettivi di TrophyNX, scaricate da GitHub. Un obiettivo appare quando il gioco salva."
+      },
       "xlln": {
         "description": "Games for Windows LIVE tramite XLiveLessNess o xlive-steamworks"
       },

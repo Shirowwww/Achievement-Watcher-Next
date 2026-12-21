@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Achievements from TrophyNX on a modded Nintendo Switch: add the SD card, or a copy of its switch/TrophyNX folder, in Folders"
       },
+      "switchEmu": {
+        "name": "Switch emulators",
+        "description": "Switch games on Ryujinx, Eden, Citron, Sudachi, Suyu or yuzu, found on their own and scored from their saves with TrophyNX's achievement lists, downloaded from GitHub. An achievement appears once the game saves."
+      },
       "xlln": {
         "description": "Games for Windows LIVE, through XLiveLessNess or xlive-steamworks"
       },

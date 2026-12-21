@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "개조한 Nintendo Switch의 TrophyNX 도전 과제: SD 카드 또는 그 안의 switch/TrophyNX 폴더 사본을 폴더 탭에서 추가하세요"
       },
+      "switchEmu": {
+        "name": "Switch 에뮬레이터",
+        "description": "Ryujinx, Eden, Citron, Sudachi, Suyu, yuzu의 Switch 게임을 자동으로 찾아 GitHub에서 받은 TrophyNX 도전 과제 목록으로 저장 데이터를 판정합니다. 도전 과제는 게임이 저장할 때 표시됩니다."
+      },
       "xlln": {
         "description": "XLiveLessNess 또는 xlive-steamworks를 통한 Games for Windows LIVE"
       },

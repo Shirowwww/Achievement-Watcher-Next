@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "TrophyNX-saavutukset modatusta Nintendo Switchistä: lisää SD-kortti tai kopio sen switch/TrophyNX-kansiosta kohdassa Kansiot"
       },
+      "switchEmu": {
+        "name": "Switch-emulaattorit",
+        "description": "Switch-pelit Ryujinxissa, Edenissä, Citronissa, Sudachissa, Suyussa tai yuzussa, löydetään itsestään ja arvioidaan tallennuksista TrophyNX:n saavutuslistoilla, jotka ladataan GitHubista. Saavutus näkyy, kun peli tallentaa."
+      },
       "xlln": {
         "description": "Games for Windows LIVE XLiveLessNessin tai xlive-steamworksin kautta"
       },

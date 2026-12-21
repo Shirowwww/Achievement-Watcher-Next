@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "Præstationer fra TrophyNX på en moddet Nintendo Switch: tilføj SD-kortet, eller en kopi af dets mappe switch/TrophyNX, under Mapper"
       },
+      "switchEmu": {
+        "name": "Switch-emulatorer",
+        "description": "Switch-spil i Ryujinx, Eden, Citron, Sudachi, Suyu eller yuzu, fundet automatisk og bedømt ud fra deres gemte spil med TrophyNX' præstationslister, hentet fra GitHub. En præstation vises, når spillet gemmer."
+      },
       "xlln": {
         "description": "Games for Windows LIVE via XLiveLessNess eller xlive-steamworks"
       },

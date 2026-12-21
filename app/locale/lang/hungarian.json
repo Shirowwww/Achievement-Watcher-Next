@@ -1761,6 +1761,10 @@
       "trophynx": {
         "description": "TrophyNX-teljesítmények egy módosított Nintendo Switchről: add hozzá az SD-kártyát, vagy a switch/TrophyNX mappájának másolatát, a Mappák részben"
       },
+      "switchEmu": {
+        "name": "Switch-emulátorok",
+        "description": "Switch-játékok Ryujinxen, Edenen, Citronon, Sudachin, Suyun vagy yuzun, automatikusan megtalálva és a mentéseik alapján értékelve a TrophyNX GitHubról letöltött teljesítménylistáival. Egy teljesítmény akkor jelenik meg, amikor a játék ment."
+      },
       "xlln": {
         "description": "Games for Windows LIVE az XLiveLessNess vagy az xlive-steamworks segítségével"
       },
