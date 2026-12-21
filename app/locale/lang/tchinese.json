@@ -1635,7 +1635,7 @@
       "title": "遊戲來源",
       "officialPlatforms": {
         "title": "官方平台",
-        "description": "盾牌標示官方啟動器。Steam、Epic 與 Xbox 有三種選擇：無、已安裝（此電腦上的遊戲）或已擁有（已連線帳號的整個遊戲庫）。GOG Galaxy 的選擇是：無、已安裝或已玩過（Galaxy 有遊玩資料的所有遊戲）。其餘的只能開啟或關閉。"
+        "description": "盾牌標示官方啟動器。每個都依同一套等級列出遊戲（僅限它能區分的等級）：無、已安裝（此電腦上的遊戲）、已玩過（也包括它保留遊玩資料的遊戲）和已擁有（已連線帳號的整個遊戲庫）。"
       },
       "legitSteam": {
         "name": "顯示 Steam 遊戲",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "來自 EA 應用程式的遊戲。「已安裝」列出此 PC 上的遊戲；「已擁有」會加入你 EA 帳號中的所有遊戲。"
+        "description": "來自 EA 應用程式的遊戲。 在「帳號」中連結你的帳號後，會加入該帳號擁有的遊戲。"
       },
       "rockstarOfficial": {
         "description": "顯示透過 Rockstar Games Launcher 安裝的遊戲及其成就清單。請在 設定 > 帳號 中連結你的 Rockstar Games 帳號，即可查看你已解鎖的成就。"
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC 遊戲（Game Pass／Microsoft Store）。請在 設定 > 帳號 中連結你的帳號，即可查看解鎖狀態與稀有度；遊戲庫會自動跟隨帳號。「已擁有 + 主機」還會加入你在 Xbox 360、One 或 Series 上玩過的遊戲。",
+        "description": "Xbox PC 遊戲（Game Pass／Microsoft Store）。 在「帳號」中連結你的帳號後，會加入解鎖狀態與稀有度，「已玩過 + 主機」還會加入你的 Xbox 主機遊戲。",
       "value": {
         "none": "無",
         "installed": "已安裝",
         "owned": "已擁有",
-        "consoles": "已擁有 + 主機"
+        "consoles": "已擁有 + 主機",
+        "playedConsoles": "已玩過 + 主機"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "追蹤 Goldberg Social Club 模擬器的成就"
       },
       "ubisoftOfficial": {
-        "description": "Ubisoft Connect 官方用戶端資料"
+        "description": "Ubisoft 官方用戶端資料。 在「帳號」中連結你的帳號後，會加入該帳號擁有的遊戲。"
       },
       "gogOfficial": {
-        "description": "GOG Galaxy 官方用戶端資料。「已安裝」列出此電腦上的遊戲；「已玩過」還會列出已解除安裝但 Galaxy 仍保留遊玩資料的遊戲；「已擁有」會加入在「帳號」中連結的 GOG 帳戶的所有遊戲。",
+        "description": "GOG Galaxy 官方用戶端資料。 在「帳號」中連結你的帳號後，會加入該帳號擁有的遊戲。",
         "value": {
           "none": "無",
           "installed": "已安裝",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "啟動器與來源",
       "sources": [
-        "Steam、Epic Games 和 Xbox PC 在 設定 > 來源 中各有「無」、「已安裝」或「已擁有」三個選項。「已擁有」會列出已連結帳號的整個遊戲庫，不論是否已安裝。",
-        "GOG Galaxy、Epic、Ubisoft Connect、Xbox PC 和 EA Desktop 在 設定 > 來源 中各有自己的開關。EA Desktop 只涵蓋 EA 管理資料夾以外的遊戲。",
+        "設定 > 來源 中的每個商店都使用同一套等級：「無」、「已安裝」、「已玩過」和「已擁有」（僅限它能區分的等級）。「已擁有」會列出已連結帳號的整個遊戲庫，不論是否已安裝。",
+        "「已玩過」也會列出你已解除安裝的遊戲：GOG Galaxy 和 Ubisoft 依據它們在此電腦上保留的遊玩資料，Xbox PC 依據你帳號的紀錄。EA Desktop 只涵蓋 EA 管理資料夾以外的遊戲。",
         "已擁有的 Steam 遊戲，只有在 Steam 的登錄檔確認後才會算是已安裝。",
         "Steam 的解鎖紀錄是從 Steam 儲存在這台電腦上的統計資料讀取的，因此私人個人檔案也能使用。在 設定 > 帳號 中連結帳號是選用的：它會加入在另一台電腦上玩過的遊戲和 Steam Family 遊戲。",
         "設定 > 帳號 彙整了所有登入：Steam、Epic Games、Xbox PC、PlayStation、EA、Rockstar Games、Ubisoft 和 RetroAchievements。每個遊戲庫會自動跟隨其帳號，每 6 小時以及每次啟動後更新；「立即重新整理」會馬上取得。",
@@ -1820,7 +1821,7 @@
         "PlayStation 獎盃會顯示它的等級以及擁有該獎盃的玩家比例。取得率來自 Exophase；在 設定 > 帳號 中連結 PlayStation 帳號，即可取得該帳號上遊戲的 Sony 官方數據。",
         "連結 PlayStation 帳號後，你的 PlayStation 遊戲和獎盃會自動匯入，帳號下方的欄位可新增你未擁有的遊戲。其他商店中同樣登上 PlayStation 的遊戲會顯示其真實的白金，在獎盃模式下還會顯示其真實的等級和 DLC 群組。",
         "透過 LuaTools 或 SteamTools 加入 Steam 的遊戲，會依據 Steam 自己的統計資料顯示成就，與上方的 Steam 設定無關。",
-        "Ubisoft：在 設定 > 帳號 中連結你的帳戶，即可新增它擁有的遊戲（無論是否已安裝）及其成就，前提是 Ubisoft Connect 來源已開啟。AW Next 會開啟 Ubisoft 自己的登入頁面，永遠不會看到你的密碼。"
+        "Ubisoft：在 設定 > 帳號 中連結你的帳戶，並將 Ubisoft 來源設為「已擁有」，即可新增它擁有的遊戲（無論是否已安裝）及其成就。AW Next 會開啟 Ubisoft 自己的登入頁面，永遠不會看到你的密碼。"
       ],
       "notifications": [
         "預設為「自動」：遊戲能顯示時使用遊戲內彈出通知，無法顯示時改用 Windows 通知，絕不會兩者同時出現。",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "EA 匯入失敗：{error}",
     "ea-unreachable": "無法連線到 EA。請稍後再試。",
     "ubisoft-title": "Ubisoft 帳戶",
-    "ubisoft-desc": "選用。新增你的 Ubisoft 帳戶擁有的遊戲，無論是否已安裝在這台電腦上，並附帶其成就。AW Next 會開啟 Ubisoft 自己的登入頁面，永遠不會看到你的密碼。你的工作階段會加密儲存在這台電腦上。",
+    "ubisoft-desc": "選用。新增你的 Ubisoft 帳戶擁有的遊戲，無論是否已安裝在這台電腦上，並附帶其成就。若要顯示它們，請在「來源」中將 Ubisoft 設為「已擁有」。AW Next 會開啟 Ubisoft 自己的登入頁面，永遠不會看到你的密碼。你的工作階段會加密儲存在這台電腦上。",
     "ubisoft-btn-hint": "會開啟 Ubisoft 登入視窗",
     "ubisoft-connect": "連結 Ubisoft 帳戶",
     "ubisoft-connecting": "正在開啟 Ubisoft 登入視窗。關閉視窗即可取消。",

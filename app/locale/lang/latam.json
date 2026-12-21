@@ -1635,7 +1635,7 @@
       "title": "Fuentes de juegos",
       "officialPlatforms": {
         "title": "Plataformas oficiales",
-        "description": "El escudo marca los lanzadores oficiales. Steam, Epic y Xbox ofrecen tres opciones: Ninguno, Instalados (juegos en esta PC) o En propiedad (toda la biblioteca de una cuenta conectada). GOG Galaxy ofrece Ninguno, Instalados o Jugados (todos los juegos de los que Galaxy tiene datos de juego). Los demás se activan o se desactivan."
+        "description": "El escudo marca los lanzadores oficiales. Cada uno muestra sus juegos con la misma escala, en la medida en que distingue los niveles: Ninguno, Instalados (juegos en esta PC), Jugados (también los juegos de los que guarda datos de juego) y En propiedad (toda la biblioteca de una cuenta conectada)."
       },
       "legitSteam": {
         "name": "Mostrar juegos de Steam",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Juegos de la app de EA. Instalados muestra los de esta PC; En propiedad agrega todos los juegos de tu cuenta de EA."
+        "description": "Juegos de la app de EA. Al conectar tu cuenta en Cuentas, se agregan los juegos que posee."
       },
       "rockstarOfficial": {
         "description": "Juegos instalados con el Rockstar Games Launcher, con su lista de logros. Conecta tu cuenta de Rockstar Games en Configuración > Cuentas para ver cuáles desbloqueaste."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Juegos de Xbox PC (Game Pass / Microsoft Store). Conecta tu cuenta en Configuración > Cuentas para ver los desbloqueos y la rareza; la biblioteca la sigue por sí sola. En propiedad + consolas también agrega los juegos que jugaste en una Xbox 360, One o Series.",
+        "description": "Juegos de Xbox PC (Game Pass / Microsoft Store). Al conectar tu cuenta en Cuentas, se agregan los desbloqueos y la rareza, y Jugados + consolas agrega tus juegos de consola Xbox.",
       "value": {
         "none": "Ninguno",
         "installed": "Instalados",
         "owned": "En propiedad",
-        "consoles": "En propiedad + consolas"
+        "consoles": "En propiedad + consolas",
+        "playedConsoles": "Jugados + consolas"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Rastrear logros del emulador Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Datos del cliente oficial de Ubisoft Connect"
+        "description": "Datos del cliente oficial de Ubisoft. Al conectar tu cuenta en Cuentas, se agregan los juegos que posee."
       },
       "gogOfficial": {
-        "description": "Datos del cliente oficial de GOG Galaxy. Instalados muestra los juegos de esta PC; Jugados muestra también los desinstalados de los que Galaxy aún conserva datos de juego; En propiedad agrega todos los juegos de la cuenta de GOG conectada en Cuentas.",
+        "description": "Datos del cliente oficial de GOG Galaxy. Al conectar tu cuenta en Cuentas, se agregan los juegos que posee.",
         "value": {
           "none": "Ninguno",
           "installed": "Instalados",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Lanzadores y fuentes",
       "sources": [
-        "Steam, Epic Games y Xbox PC ofrecen cada uno Ninguno, Instalados o En propiedad en Configuración > Fuente. En propiedad lista toda la biblioteca de una cuenta conectada, instalada o no.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC y EA Desktop tienen cada uno su propio interruptor en Configuración > Fuente. EA Desktop solo cubre los juegos fuera de las carpetas administradas por EA.",
+        "Cada tienda en Configuración > Fuente usa la misma escala: Ninguno, Instalados, Jugados y En propiedad, solo con los niveles que puede distinguir. En propiedad lista toda la biblioteca de una cuenta conectada, instalada o no.",
+        "Jugados lista también los juegos que desinstalaste: en GOG Galaxy y Ubisoft según los datos de juego que guardan en esta PC, en Xbox PC según el historial de tu cuenta. EA Desktop solo cubre los juegos fuera de las carpetas administradas por EA.",
         "Los juegos de Steam en propiedad solo cuentan como instalados cuando el registro de Steam lo confirma.",
         "Los desbloqueos de Steam se leen de las estadísticas que Steam guarda en esta PC, así que un perfil privado funciona. Conectar una cuenta en Configuración > Cuentas es opcional: agrega los juegos jugados en otra PC y los juegos de Steam Family.",
         "Configuración > Cuentas reúne todos los inicios de sesión: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft y RetroAchievements. Cada biblioteca sigue a su cuenta por sí sola, cada 6 horas y después de cada inicio; Actualizar ahora la trae de inmediato.",
@@ -1820,7 +1821,7 @@
         "Los trofeos de PlayStation muestran su grado y el porcentaje de jugadores que los tienen. Los porcentajes vienen de Exophase; conecta una cuenta de PlayStation en Configuración > Cuentas para obtener las cifras propias de Sony de los juegos de esa cuenta.",
         "Con una cuenta de PlayStation conectada, tus juegos y trofeos de PlayStation entran por sí solos, y el campo debajo de la cuenta agrega un juego que no tienes. Un juego de otra tienda que también salió en PlayStation muestra su platino real y, en el modo trofeos, sus grados reales y grupos de DLC.",
         "Los juegos agregados a Steam con LuaTools o SteamTools muestran sus logros a partir de las estadísticas del propio Steam, sin importar el ajuste de Steam de arriba.",
-        "Ubisoft: conecta tu cuenta en Configuración > Cuentas para agregar los juegos que posee, instalados o no, con sus logros, siempre que la fuente Ubisoft Connect esté activada. AW Next abre la propia página de inicio de sesión de Ubisoft y nunca ve tu contraseña."
+        "Ubisoft: conecta tu cuenta en Configuración > Cuentas y pon la fuente Ubisoft en En propiedad para agregar los juegos que posee, instalados o no, con sus logros. AW Next abre la propia página de inicio de sesión de Ubisoft y nunca ve tu contraseña."
       ],
       "notifications": [
         "Automático es el valor predeterminado: la ventana emergente en el juego cuando el juego puede mostrarla, una notificación de Windows cuando no, nunca ambas.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Falló la importación de EA: {error}",
     "ea-unreachable": "No se pudo conectar con EA. Inténtalo de nuevo más tarde.",
     "ubisoft-title": "Cuenta de Ubisoft",
-    "ubisoft-desc": "Opcional. Agrega los juegos que posee tu cuenta de Ubisoft, estén instalados en esta PC o no, con sus logros. AW Next abre la propia página de inicio de sesión de Ubisoft y nunca ve tu contraseña. Tu sesión se guarda cifrada en esta PC.",
+    "ubisoft-desc": "Opcional. Agrega los juegos que posee tu cuenta de Ubisoft, estén instalados en esta PC o no, con sus logros. Configura Ubisoft en En propiedad en Fuente para mostrarlos. AW Next abre la propia página de inicio de sesión de Ubisoft y nunca ve tu contraseña. Tu sesión se guarda cifrada en esta PC.",
     "ubisoft-btn-hint": "abre la ventana de inicio de sesión de Ubisoft",
     "ubisoft-connect": "Conectar cuenta de Ubisoft",
     "ubisoft-connecting": "Abriendo la ventana de inicio de sesión de Ubisoft. Ciérrala para cancelar.",

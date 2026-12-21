@@ -1635,7 +1635,7 @@
       "title": "Zdroje hier",
       "officialPlatforms": {
         "title": "Oficiálne platformy",
-        "description": "Štít označuje oficiálne spúšťače. Steam, Epic a Xbox ponúkajú tri možnosti: Žiadne, Nainštalované (hry v tomto počítači) alebo Vlastnené (celá knižnica pripojeného účtu). GOG Galaxy ponúka Žiadne, Nainštalované alebo Hrané (všetky hry, ku ktorým má Galaxy údaje o hraní). Ostatné sa zapínajú alebo vypínajú."
+        "description": "Štít označuje oficiálne spúšťače. Každý uvádza hry podľa rovnakej stupnice, pokiaľ dané úrovne rozlíši: Žiadne, Nainštalované (hry v tomto počítači), Hrané (aj hry, ku ktorým uchováva údaje o hraní) a Vlastnené (celá knižnica pripojeného účtu)."
       },
       "legitSteam": {
         "name": "Zobraziť hry Steam",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Hry z aplikácie EA. Nainštalované zobrazí tie na tomto počítači; Vlastnené pridá všetky hry tvojho účtu EA."
+        "description": "Hry z aplikácie EA. Po pripojení účtu v časti Účty sa pridajú hry, ktoré vlastní."
       },
       "rockstarOfficial": {
         "description": "Hry nainštalované cez Rockstar Games Launcher so zoznamom úspechov. Pripojte svoj účet Rockstar Games v Nastavenia > Účty, aby ste videli, ktoré ste odomkli."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Hry Xbox PC (Game Pass / Microsoft Store). Pripojte svoj účet v Nastavenia > Účty, aby ste videli odomknutia a vzácnosť; knižnica ho sleduje sama. Vlastnené + konzoly pridá aj hry, ktoré ste hrali na Xboxe 360, One alebo Series.",
+        "description": "Hry Xbox PC (Game Pass / Microsoft Store). Po pripojení účtu v časti Účty sa pridajú odomknutia a vzácnosť a Hrané + konzoly pridá hry z konzoly Xbox.",
       "value": {
         "none": "Žiadne",
         "installed": "Nainštalované",
         "owned": "Vlastnené",
-        "consoles": "Vlastnené + konzoly"
+        "consoles": "Vlastnené + konzoly",
+        "playedConsoles": "Hrané + konzoly"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Sledovať úspechy z emulátora Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Údaje oficiálneho klienta Ubisoft Connect"
+        "description": "Údaje oficiálneho klienta Ubisoft. Po pripojení účtu v časti Účty sa pridajú hry, ktoré vlastní."
       },
       "gogOfficial": {
-        "description": "Údaje oficiálneho klienta GOG Galaxy. Nainštalované uvádza hry v tomto počítači; Hrané uvádza aj tie, ktoré boli odinštalované, ale Galaxy k nim stále uchováva údaje o hraní; Vlastnené pridá všetky hry účtu GOG pripojeného v časti Účty.",
+        "description": "Údaje oficiálneho klienta GOG Galaxy. Po pripojení účtu v časti Účty sa pridajú hry, ktoré vlastní.",
         "value": {
           "none": "Žiadne",
           "installed": "Nainštalované",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Spúšťače a zdroje",
       "sources": [
-        "Steam, Epic Games a Xbox PC majú v Nastavenia > Zdroj možnosti Žiadny, Nainštalované alebo Vlastnené. Vlastnené uvádza celú knižnicu pripojeného účtu, nainštalovanú aj nenainštalovanú.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC a EA Desktop majú v Nastavenia > Zdroj každý vlastný prepínač. EA Desktop pokrýva iba hry mimo priečinkov spravovaných EA.",
+        "Každý obchod v Nastavenia > Zdroj používa rovnakú stupnicu: Žiadne, Nainštalované, Hrané a Vlastnené, len s úrovňami, ktoré vie rozlíšiť. Vlastnené uvádza celú knižnicu pripojeného účtu, nainštalovanú aj nenainštalovanú.",
+        "Hrané uvádza aj hry, ktoré ste odinštalovali: pri GOG Galaxy a Ubisofte podľa údajov o hraní uložených v tomto počítači, pri Xbox PC podľa histórie vášho účtu. EA Desktop pokrýva iba hry mimo priečinkov spravovaných EA.",
         "Vlastnené hry na Steame sa považujú za nainštalované len vtedy, keď to potvrdí register Steamu.",
         "Odomknutia zo Steamu sa čítajú zo štatistík, ktoré Steam uchováva na tomto PC, takže funguje aj súkromný profil. Pripojenie účtu v Nastavenia > Účty je voliteľné: pridáva hry hrané na inom PC a hry zo Steam Family.",
         "Nastavenia > Účty zhromažďuje všetky prihlásenia: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft a RetroAchievements. Každá knižnica sleduje svoj účet sama, každých 6 hodín a po každom spustení; Obnoviť hneď ju načíta okamžite.",
@@ -1820,7 +1821,7 @@
         "Trofeje PlayStation zobrazujú svoj stupeň a podiel hráčov, ktorí ich majú. Miery pochádzajú z Exophase; pripojte účet PlayStation v Nastavenia > Účty a získate vlastné čísla Sony pre hry na tomto účte.",
         "S pripojeným účtom PlayStation sa vaše hry a trofeje PlayStation objavia samy a pole pod účtom pridá hru, ktorú nevlastníte. Hra z iného obchodu, ktorá vyšla aj na PlayStatione, zobrazuje svoju skutočnú platinu a v režime trofejí svoje skutočné stupne a skupiny DLC.",
         "Hry pridané do Steamu cez LuaTools alebo SteamTools zobrazujú úspechy zo štatistík samotného Steamu, nech je nastavenie Steamu vyššie akékoľvek.",
-        "Ubisoft: pripojte svoj účet v Nastavenia > Účty a pridajte hry, ktoré vlastní, nainštalované aj nenainštalované, spolu s ich úspechmi, ak je zapnutý zdroj Ubisoft Connect. AW Next otvorí prihlasovaciu stránku priamo od Ubisoftu a nikdy nevidí vaše heslo."
+        "Ubisoft: pripojte svoj účet v Nastavenia > Účty a nastavte zdroj Ubisoft na Vlastnené, aby ste pridali hry, ktoré vlastní, nainštalované aj nenainštalované, spolu s ich úspechmi. AW Next otvorí prihlasovaciu stránku priamo od Ubisoftu a nikdy nevidí vaše heslo."
       ],
       "notifications": [
         "Automaticky je predvolené: vyskakovacie okno v hre, keď ho hra dokáže zobraziť, a oznámenie Windows, keď nie, nikdy oboje.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Import z EA zlyhal: {error}",
     "ea-unreachable": "S EA sa nepodarilo spojiť. Skúste to neskôr.",
     "ubisoft-title": "Účet Ubisoft",
-    "ubisoft-desc": "Voliteľné. Pridá hry, ktoré vlastní váš účet Ubisoft, nainštalované na tomto PC alebo nie, spolu s ich úspechmi. AW Next otvorí prihlasovaciu stránku priamo od Ubisoftu a nikdy nevidí vaše heslo. Vaša relácia je na tomto PC uložená šifrovane.",
+    "ubisoft-desc": "Voliteľné. Pridá hry, ktoré vlastní váš účet Ubisoft, nainštalované na tomto PC alebo nie, spolu s ich úspechmi. Na ich zobrazenie nastavte Ubisoft v časti Zdroj na Vlastnené. AW Next otvorí prihlasovaciu stránku priamo od Ubisoftu a nikdy nevidí vaše heslo. Vaša relácia je na tomto PC uložená šifrovane.",
     "ubisoft-btn-hint": "otvorí okno prihlásenia Ubisoft",
     "ubisoft-connect": "Pripojiť účet Ubisoft",
     "ubisoft-connecting": "Otvára sa okno prihlásenia Ubisoft. Zatvorením ho zrušíte.",

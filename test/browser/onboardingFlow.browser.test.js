@@ -17,6 +17,7 @@ const REAL_MODULES = {
   'APP/util/interfaceMode.js': read('util', 'interfaceMode.js'),
   'APP/util/onboardingDetect.js': read('util', 'onboardingDetect.js'),
   'APP/util/steamUserOptions.js': read('util', 'steamUserOptions.js'),
+  'APP/util/sourceLevels.js': read('util', 'sourceLevels.js'),
   'APP/locale/t.js': read('locale', 't.js'),
   deepmerge: fs.readFileSync(path.join(appDir, 'node_modules', 'deepmerge', 'dist', 'cjs.js'), 'utf8'),
 };
@@ -228,6 +229,10 @@ test('Finish saves each choice where Settings reads it, then starts the first sc
     assert.equal(saved.notification.playtime, false);
     assert.equal(saved.achievement.showHidden, true);
     assert.equal(saved.achievement_source.legitSteam, 0, 'a source nobody touched keeps its stored value');
+    // The world stores Ubisoft and GOG as old on/off values: they keep listing games, they never read as off.
+    assert.equal(saved.achievement_source.ubisoftOfficial, 3);
+    assert.equal(saved.achievement_source.gogOfficial, 2);
+    assert.equal(saved.achievement_source.xboxPc, 2);
     assert.ok(calls.some((call) => call[0] === 'applyInterfaceMode'));
     assert.equal(await page.$eval('#onboarding', (el) => getComputedStyle(el).display), 'none');
   });

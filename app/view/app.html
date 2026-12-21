@@ -1554,14 +1554,16 @@
                   </li>
 
                   <li class="hasHelper official-source">
-                    <div class="left"><i class="fas fa-store"></i> <span>Ubisoft Connect</span><i class="fas fa-shield-alt source-official-badge" aria-hidden="true"></i></div>
+                    <div class="left"><i class="fas fa-store"></i> <span>Ubisoft</span><i class="fas fa-shield-alt source-official-badge" aria-hidden="true"></i></div>
                     <div class="right">
                       <div class="previous">
                         <span class="arrow"><i class="fas fa-chevron-left"></i></span>
                       </div>
-                      <select autocomplete="off" id="option_ubisoftOfficial">
-                        <option value="true" selected></option>
-                        <option value="false"></option>
+                      <select autocomplete="off" class="dropdown" id="option_ubisoftOfficial">
+                        <option value="0"></option>
+                        <option value="1"></option>
+                        <option value="2"></option>
+                        <option value="3" selected></option>
                       </select>
                       <div class="next">
                         <span class="arrow"><i class="fas fa-chevron-right"></i></span>
@@ -1632,8 +1634,8 @@
                         <span class="arrow"><i class="fas fa-chevron-left"></i></span>
                       </div>
                       <select autocomplete="off" id="option_rockstarOfficial">
-                        <option value="true" selected></option>
                         <option value="false"></option>
+                        <option value="true" selected></option>
                       </select>
                       <div class="next">
                         <span class="arrow"><i class="fas fa-chevron-right"></i></span>
@@ -1668,8 +1670,8 @@
                         <span class="arrow"><i class="fas fa-chevron-left"></i></span>
                       </div>
                       <select autocomplete="off" id="option_psnLibrary">
-                        <option value="true" selected></option>
                         <option value="false"></option>
+                        <option value="true" selected></option>
                       </select>
                       <div class="next">
                         <span class="arrow"><i class="fas fa-chevron-right"></i></span>
@@ -2060,8 +2062,8 @@
                   <span class="emulator-warning is-success" id="ubisoft-connect-badge" style="display:none"><i class="fas fa-check-circle"></i> <span id="ubisoft-connect-badge-label">Connected</span></span>
                 </div>
                 <p id="ubisoft-connect-desc">
-                  Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. AW Next opens
-                  Ubisoft's own sign-in page and never sees your password. Your session is stored encrypted on this PC.
+                  Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. Set Ubisoft to
+                  Owned in Sources to list them. AW Next opens Ubisoft's own sign-in page and never sees your password. Your session is stored encrypted on this PC.
                 </p>
                 <div class="emulator-login-actions">
                   <button type="button" id="ubisoft-connect-btn" class="btn">
@@ -6371,6 +6373,7 @@
                         <option value="0"></option>
                         <option value="1" data-windows-only></option>
                         <option value="2"></option>
+                        <option value="3"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-xboxPc-hint"></small>
                     </label>
@@ -6394,26 +6397,29 @@
                       <small class="onboard-field-hint" id="onboard-src-gogOfficial-hint"></small>
                     </label>
                     <label class="onboarding-source-row">
-                      <span class="onboarding-source-name"><i class="brand-icon brand-ubisoft" aria-hidden="true"></i> Ubisoft Connect</span>
+                      <span class="onboarding-source-name"><i class="brand-icon brand-ubisoft" aria-hidden="true"></i> Ubisoft</span>
                       <select id="onboard-src-ubisoftOfficial">
-                        <option value="true"></option>
-                        <option value="false"></option>
+                        <option value="0"></option>
+                        <option value="1"></option>
+                        <option value="2"></option>
+                        <option value="3"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-ubisoftOfficial-hint"></small>
                     </label>
                     <label class="onboarding-source-row">
                       <span class="onboarding-source-name"><i class="brand-icon brand-ea" aria-hidden="true"></i> EA Desktop</span>
                       <select id="onboard-src-ea">
-                        <option value="true"></option>
-                        <option value="false"></option>
+                        <option value="0"></option>
+                        <option value="1"></option>
+                        <option value="2"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-ea-hint"></small>
                     </label>
                     <label class="onboarding-source-row">
                       <span class="onboarding-source-name"><i class="fas fa-star" aria-hidden="true"></i> Rockstar Games Launcher</span>
                       <select id="onboard-src-rockstarOfficial">
-                        <option value="true"></option>
                         <option value="false"></option>
+                        <option value="true"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-rockstarOfficial-hint"></small>
                     </label>
@@ -6597,8 +6603,8 @@
                     <label class="onboarding-source-row">
                       <span class="onboarding-source-name"><i class="fab fa-playstation" aria-hidden="true"></i> PlayStation Network</span>
                       <select id="onboard-src-psnLibrary">
-                        <option value="true"></option>
                         <option value="false"></option>
+                        <option value="true"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-psnLibrary-hint"></small>
                     </label>

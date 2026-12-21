@@ -100,7 +100,9 @@ test('every source is asked for only when it is switched on', () => {
     if (dataOptions.includes(`achievement_source.${key}`)) continue;
     // The three-state sources read as a level, the rest as a switch; either way the block that
     // scans them sits behind its own setting.
-    const gate = new RegExp(`source\\.${key}\\b\\s*(?:>\\s*0)?[\\s)]`);
+    // A source stored as a level may be read through its helper (ubisoftSourceLevel(source) > 0).
+    const helper = `${key.replace(/Official$/, '')}SourceLevel\\(source\\)\\s*>\\s*0`;
+    const gate = new RegExp(`source\\.${key}\\b\\s*(?:>\\s*0)?[\\s)]|${helper}`);
     assert.match(discovery, gate, `achievement_source.${key} must gate its own scan`);
   }
 });

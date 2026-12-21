@@ -786,6 +786,20 @@ module.exports.scan = (options = {}) => {
   return Array.from(byProduct.values());
 };
 
+// The "Installed" level: only the products the Ubisoft app's registry lists as installed here.
+const keepInstalled = (entries) => entries.filter((entry) => entry && entry.data && entry.data.trustedInstalled === true);
+
+/*
+  The Sources level (util/sourceLevels.js): 1 the installed games, 2 every game this PC holds
+  achievement data for, 3 that plus the connected account's games. The account is only asked at 3.
+*/
+module.exports.scanLevel = (level, options = {}) => {
+  const wanted = Number(level);
+  if (!(wanted > 0)) return [];
+  const entries = module.exports.scan({ ...options, account: wanted === 3 });
+  return wanted === 1 ? keepInstalled(entries) : entries;
+};
+
 /*
   The signed-in Ubisoft account's games (parser/ubisoftAccount.js), read from the cache the main
   process keeps: a product already found here stays one tile and only gains the account's unlocks

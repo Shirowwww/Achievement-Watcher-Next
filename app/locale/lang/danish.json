@@ -1635,7 +1635,7 @@
       "title": "Spilkilder",
       "officialPlatforms": {
         "title": "Officielle platforme",
-        "description": "Skjoldet markerer officielle launchere. Steam, Epic og Xbox har tre valg: Ingen, Installerede (spil på denne pc) eller Ejede (hele biblioteket på en tilsluttet konto). GOG Galaxy har Ingen, Installerede eller Spillede (alle spil, som Galaxy har spildata for). De øvrige er enten til eller fra."
+        "description": "Skjoldet markerer officielle launchere. Hver af dem viser sine spil på samme skala, så vidt den kan skelne niveauerne: Ingen, Installerede (spil på denne pc), Spillede (også spil, den har spildata for) og Ejede (hele biblioteket på en tilsluttet konto)."
       },
       "legitSteam": {
         "name": "Vis Steam-spil",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Spil fra EA-appen. Installerede viser dem på denne PC; Ejede tilføjer alle spil på din EA-konto."
+        "description": "Spil fra EA-appen. Når du tilslutter din konto under Konti, tilføjes de spil, den ejer."
       },
       "rockstarOfficial": {
         "description": "Spil installeret med Rockstar Games Launcher, med deres liste over præstationer. Tilslut din Rockstar Games-konto under Indstillinger > Konti for at se, hvilke du har låst op."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC-spil (Game Pass / Microsoft Store). Tilslut din konto under Indstillinger > Konti for at se oplåsninger og sjældenhed; biblioteket følger den af sig selv. Ejede + konsoller tilføjer også de spil, du har spillet på en Xbox 360, One eller Series.",
+        "description": "Xbox PC-spil (Game Pass / Microsoft Store). Når du tilslutter din konto under Konti, tilføjes oplåsninger og sjældenhed, og Spillede + konsoller tilføjer dine Xbox-konsolspil.",
       "value": {
         "none": "Ingen",
         "installed": "Installerede",
         "owned": "Ejede",
-        "consoles": "Ejede + konsoller"
+        "consoles": "Ejede + konsoller",
+        "playedConsoles": "Spillede + konsoller"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Følg præstationer fra emulatoren Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Officielle data fra Ubisoft Connect-klienten"
+        "description": "Officielle data fra Ubisoft-klienten. Når du tilslutter din konto under Konti, tilføjes de spil, den ejer."
       },
       "gogOfficial": {
-        "description": "Officielle data fra GOG Galaxy-klienten. Installerede viser spillene på denne pc; Spillede viser også dem, der er afinstalleret, men som Galaxy stadig gemmer spildata for; Ejede tilføjer alle spil på den GOG-konto, der er forbundet under Konti.",
+        "description": "Officielle data fra GOG Galaxy-klienten. Når du tilslutter din konto under Konti, tilføjes de spil, den ejer.",
         "value": {
           "none": "Ingen",
           "installed": "Installerede",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Launchere og kilder",
       "sources": [
-        "Steam, Epic Games og Xbox PC tilbyder hver Ingen, Installerede eller Ejede under Indstillinger > Kilder. Ejede viser hele biblioteket på en forbundet konto, installeret eller ej.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC og EA Desktop har hver deres egen kontakt under Indstillinger > Kilder. EA Desktop dækker kun spil uden for EA's styrede mapper.",
+        "Hver butik under Indstillinger > Kilder bruger samme skala: Ingen, Installerede, Spillede og Ejede, kun med de niveauer, den kan skelne. Ejede viser hele biblioteket på en forbundet konto, installeret eller ej.",
+        "Spillede viser også spil, du har afinstalleret: for GOG Galaxy og Ubisoft ud fra de spildata, de gemmer på denne pc, for Xbox PC ud fra din kontos historik. EA Desktop dækker kun spil uden for EA's styrede mapper.",
         "Ejede Steam-spil tæller kun som installerede, når Steams registreringsdatabase bekræfter det.",
         "Steam-oplåsninger læses fra de statistikker, Steam gemmer på denne pc, så en privat profil virker. At forbinde en konto under Indstillinger > Konti er valgfrit: Det tilføjer spil, der er spillet på en anden pc, og Steam Family-spil.",
         "Indstillinger > Konti samler alle logins: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft og RetroAchievements. Hvert bibliotek følger sin konto af sig selv, hver 6. time og efter hver start; Opdatér nu henter det med det samme.",
@@ -1820,7 +1821,7 @@
         "PlayStation-trofæer viser deres grad og andelen af spillere, der har dem. Andelene kommer fra Exophase; forbind en PlayStation-konto under Indstillinger > Konti for at få Sonys egne tal for spillene på den konto.",
         "Med en forbundet PlayStation-konto kommer dine PlayStation-spil og -trofæer ind af sig selv, og feltet under kontoen tilføjer et spil, du ikke ejer. Et spil fra en anden butik, som også er udkommet til PlayStation, viser sin rigtige platin og i trofætilstand sine rigtige grader og DLC-grupper.",
         "Spil, der er føjet til Steam med LuaTools eller SteamTools, viser deres præstationer fra Steams egen statistik, uanset Steam-indstillingen ovenfor.",
-        "Ubisoft: forbind din konto under Indstillinger > Konti for at tilføje de spil, den ejer, installerede eller ej, med deres præstationer, så længe kilden Ubisoft Connect er slået til. AW Next åbner Ubisofts egen loginside og ser aldrig din adgangskode."
+        "Ubisoft: forbind din konto under Indstillinger > Konti, og sæt kilden Ubisoft til Ejede for at tilføje de spil, den ejer, installerede eller ej, med deres præstationer. AW Next åbner Ubisofts egen loginside og ser aldrig din adgangskode."
       ],
       "notifications": [
         "Automatisk er standard: pop-up'en i spillet, når spillet kan vise den, ellers en Windows-notifikation, aldrig begge dele.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "EA-importen mislykkedes: {error}",
     "ea-unreachable": "EA kunne ikke kontaktes. Prøv igen senere.",
     "ubisoft-title": "Ubisoft-konto",
-    "ubisoft-desc": "Valgfrit. Tilføjer de spil, din Ubisoft-konto ejer, uanset om de er installeret på denne pc eller ej, med deres præstationer. AW Next åbner Ubisofts egen loginside og ser aldrig din adgangskode. Din session gemmes krypteret på denne pc.",
+    "ubisoft-desc": "Valgfrit. Tilføjer de spil, din Ubisoft-konto ejer, uanset om de er installeret på denne pc eller ej, med deres præstationer. Sæt Ubisoft til Ejede under Kilder for at vise dem. AW Next åbner Ubisofts egen loginside og ser aldrig din adgangskode. Din session gemmes krypteret på denne pc.",
     "ubisoft-btn-hint": "åbner Ubisofts loginvindue",
     "ubisoft-connect": "Forbind Ubisoft-konto",
     "ubisoft-connecting": "Åbner Ubisofts loginvindue. Luk det for at annullere.",

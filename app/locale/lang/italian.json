@@ -1635,7 +1635,7 @@
       "title": "Sorgenti di gioco",
       "officialPlatforms": {
         "title": "Piattaforme ufficiali",
-        "description": "Lo scudo indica i launcher ufficiali. Steam, Epic e Xbox offrono tre scelte: Nessuno, Installati (giochi su questo PC) o Posseduti (l’intera libreria di un account collegato). GOG Galaxy offre Nessuno, Installati o Giocati (tutti i giochi per cui Galaxy ha dati di gioco). Gli altri sono attivi o disattivati."
+        "description": "Lo scudo indica i launcher ufficiali. Ognuno elenca i suoi giochi sulla stessa scala, per quanto sa distinguere i livelli: Nessuno, Installati (giochi su questo PC), Giocati (anche i giochi per cui conserva dati di gioco) e Posseduti (l’intera libreria di un account collegato)."
       },
       "legitSteam": {
         "name": "Mostra i giochi Steam",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Giochi dell'app EA. Installati elenca quelli presenti su questo PC; Posseduti aggiunge tutti i giochi del tuo account EA."
+        "description": "Giochi dell'app EA. Collegando il tuo account in Account vengono aggiunti i giochi che possiede."
       },
       "rockstarOfficial": {
         "description": "Giochi installati con il Rockstar Games Launcher, con la loro lista di obiettivi. Collega il tuo account Rockstar Games in Impostazioni > Account per vedere quali hai sbloccato."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Giochi Xbox PC (Game Pass / Microsoft Store). Collega il tuo account in Impostazioni > Account per vedere gli sblocchi e la rarità; la libreria lo segue da sola. Posseduti + console aggiunge anche i giochi a cui hai giocato su Xbox 360, One o Series.",
+        "description": "Giochi Xbox PC (Game Pass / Microsoft Store). Collegando il tuo account in Account vengono aggiunti sblocchi e rarità, e Giocati + console aggiunge i tuoi giochi per console Xbox.",
       "value": {
         "none": "Nessuno",
         "installed": "Installati",
         "owned": "Posseduti",
-        "consoles": "Posseduti + console"
+        "consoles": "Posseduti + console",
+        "playedConsoles": "Giocati + console"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Traccia i successi dell’emulatore Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Dati del client ufficiale Ubisoft Connect"
+        "description": "Dati del client ufficiale Ubisoft. Collegando il tuo account in Account vengono aggiunti i giochi che possiede."
       },
       "gogOfficial": {
-        "description": "Dati del client ufficiale GOG Galaxy. Installati elenca i giochi presenti su questo PC; Giocati elenca anche quelli disinstallati per cui Galaxy conserva ancora i dati di gioco; Posseduti aggiunge tutti i giochi dell’account GOG collegato in Account.",
+        "description": "Dati del client ufficiale GOG Galaxy. Collegando il tuo account in Account vengono aggiunti i giochi che possiede.",
         "value": {
           "none": "Nessuno",
           "installed": "Installati",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Launcher e sorgenti",
       "sources": [
-        "Steam, Epic Games e Xbox PC offrono ciascuno Nessuno, Installati o Posseduti in Impostazioni > Sorgente. Posseduti elenca l’intera libreria di un account collegato, installata o no.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC ed EA Desktop hanno ciascuno un proprio interruttore in Impostazioni > Sorgente. EA Desktop copre solo i giochi fuori dalle cartelle gestite da EA.",
+        "Ogni negozio in Impostazioni > Sorgente usa la stessa scala: Nessuno, Installati, Giocati e Posseduti, solo con i livelli che sa distinguere. Posseduti elenca l’intera libreria di un account collegato, installata o no.",
+        "Giocati elenca anche i giochi che hai disinstallato: per GOG Galaxy e Ubisoft dai dati di gioco che conservano su questo PC, per Xbox PC dalla cronologia del tuo account. EA Desktop copre solo i giochi fuori dalle cartelle gestite da EA.",
         "I giochi Steam posseduti contano come installati solo quando il registro di Steam lo conferma.",
         "Gli sblocchi di Steam vengono letti dalle statistiche che Steam conserva su questo PC, quindi un profilo privato funziona. Collegare un account in Impostazioni > Account è facoltativo: aggiunge i giochi giocati su un altro PC e i giochi di Steam Family.",
         "Impostazioni > Account raccoglie tutti gli accessi: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft e RetroAchievements. Ogni libreria segue il proprio account da sola, ogni 6 ore e dopo ogni avvio; Aggiorna ora la recupera subito.",
@@ -1820,7 +1821,7 @@
         "I trofei PlayStation mostrano il loro grado e la percentuale di giocatori che li possiedono. Le percentuali arrivano da Exophase; collega un account PlayStation in Impostazioni > Account per ottenere i dati di Sony per i giochi di quell’account.",
         "Con un account PlayStation collegato, i tuoi giochi e trofei PlayStation arrivano da soli, e il campo sotto l’account aggiunge un gioco che non possiedi. Un gioco di un altro store uscito anche su PlayStation mostra il suo vero platino e, nella modalità trofei, i suoi veri gradi e gruppi di DLC.",
         "I giochi aggiunti a Steam con LuaTools o SteamTools mostrano i loro obiettivi dalle statistiche di Steam stesso, qualunque sia l’impostazione Steam qui sopra.",
-        "Ubisoft: collega il tuo account in Impostazioni > Account per aggiungere i giochi che possiede, installati o meno, con i loro obiettivi, finché la sorgente Ubisoft Connect è attiva. AW Next apre la pagina di accesso di Ubisoft stessa e non vede mai la tua password."
+        "Ubisoft: collega il tuo account in Impostazioni > Account e imposta la sorgente Ubisoft su Posseduti per aggiungere i giochi che possiede, installati o meno, con i loro obiettivi. AW Next apre la pagina di accesso di Ubisoft stessa e non vede mai la tua password."
       ],
       "notifications": [
         "Automatico è l’impostazione predefinita: il popup nel gioco quando il gioco può mostrarlo, una notifica di Windows quando non può, mai entrambi.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Importazione EA non riuscita: {error}",
     "ea-unreachable": "Impossibile raggiungere EA. Riprova più tardi.",
     "ubisoft-title": "Account Ubisoft",
-    "ubisoft-desc": "Facoltativo. Aggiunge i giochi posseduti dal tuo account Ubisoft, installati su questo PC o meno, con i loro obiettivi. AW Next apre la pagina di accesso di Ubisoft stessa e non vede mai la tua password. La tua sessione è memorizzata cifrata su questo PC.",
+    "ubisoft-desc": "Facoltativo. Aggiunge i giochi posseduti dal tuo account Ubisoft, installati su questo PC o meno, con i loro obiettivi. Imposta Ubisoft su Posseduti in Sorgente per elencarli. AW Next apre la pagina di accesso di Ubisoft stessa e non vede mai la tua password. La tua sessione è memorizzata cifrata su questo PC.",
     "ubisoft-btn-hint": "apre la finestra di accesso Ubisoft",
     "ubisoft-connect": "Collega account Ubisoft",
     "ubisoft-connecting": "Apertura finestra di accesso Ubisoft. Chiudila per annullare.",

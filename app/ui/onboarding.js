@@ -7,6 +7,7 @@ const onboardingAvatarStore = require(path.join(appPath, 'util/avatarStore.js'))
 const uiLanguages = require(path.join(appPath, 'locale/uiLanguages.js'));
 const { steamUserOptions: onboardingSteamUserOptions } = require(path.join(appPath, 'util/steamUserOptions.js'));
 const onboardingInterfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
+const onboardingSourceLevels = require(path.join(appPath, 'util/sourceLevels.js'));
 const onboardingFolderDiagnosis = require(path.join(appPath, 'util/folderDiagnosis.js')).describeFolderDiagnosis;
 const onboardingT = require(path.join(appPath, 'locale/t.js')).t;
 const onboardingInterpolate = require(path.join(appPath, 'locale/t.js')).interpolate;
@@ -716,16 +717,16 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     are read straight from the Settings translations rather than duplicated: a brand name needs no
     translation, and every description here is already carried by all 28 locales.
 
-    `tri` marks the three sources that store 0/1/2 (none / installed on this PC / everything the
-    account owns) instead of a boolean.
+    `tri` marks the sources that store a numbered level (util/sourceLevels.js) instead of a boolean;
+    their lists match the Settings ones value for value, so a saved level always shows as itself.
   */
   const SOURCE_ROWS = [
     { key: 'legitSteam', tri: true, fallback: 0 },
     { key: 'xboxPc', tri: true, fallback: 2 },
     { key: 'epicOfficial', tri: true, fallback: 2 },
     { key: 'gogOfficial', tri: true, fallback: 2 },
-    { key: 'ubisoftOfficial', fallback: true },
-    { key: 'ea', fallback: true },
+    { key: 'ubisoftOfficial', tri: true, fallback: 3 },
+    { key: 'ea', tri: true, fallback: 2 },
     { key: 'rockstarOfficial', fallback: true },
     { key: 'steamEmu', fallback: true },
     { key: 'greenLuma', fallback: true },
@@ -754,18 +755,14 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
 
   function translateSourceRows(t) {
     const settingsSource = t.sourceText || {};
-    const values = (settingsSource.legitSteam && settingsSource.legitSteam.value) || {};
+    const levelLabels = onboardingSourceLevels.levelLabels(settingsSource);
     for (const row of SOURCE_ROWS) {
       const entry = settingsSource[row.key] || {};
       $(`#onboard-src-${row.key}-hint`).text(entry.description || '');
-      if (row.tri) {
-        // GOG's widest level is "played", not "owned": it carries its own words.
-        const own = entry.value || {};
-        $(`#onboard-src-${row.key} option[value='0']`).text(own.none || values.none || t.none);
-        $(`#onboard-src-${row.key} option[value='1']`).text(own.installed || values.installed || t.installed);
-        $(`#onboard-src-${row.key} option[value='2']`).text(own.played || values.owned || t.owned);
-        // Only GOG has a fourth level: Galaxy's played games plus the connected account's.
-        if (own.played) $(`#onboard-src-${row.key} option[value='3']`).text(own.owned || values.owned || t.owned);
+      const levels = onboardingSourceLevels.STORE_LEVELS[row.key];
+      if (levels) {
+        // The same scale and words as the store rows in Settings > Sources.
+        for (const [value, level] of levels) $(`#onboard-src-${row.key} option[value='${value}']`).text(levelLabels[level]);
       } else {
         $(`#onboard-src-${row.key} option[value='true']`).text(t.enabled);
         $(`#onboard-src-${row.key} option[value='false']`).text(t.disabled);
@@ -788,8 +785,11 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
     $('#onboard-notification-mode').val(app.config.notification_transport?.mode || 'auto');
     $('#onboard-playtime').val(String(app.config.notification?.playtime ?? true));
     for (const row of SOURCE_ROWS) {
-      const stored = app.config.achievement_source?.[row.key];
-      $(`#onboard-src-${row.key}`).val(String(stored ?? row.fallback));
+      // A value with no option (an old on/off where a level is stored now) would leave the list
+      // empty, and saving an empty list switches the source off: it shows the row's default instead.
+      const select = $(`#onboard-src-${row.key}`);
+      const stored = String(app.config.achievement_source?.[row.key] ?? row.fallback);
+      select.val(select.find(`option[value='${stored}']`).length ? stored : String(row.fallback));
     }
     $('#onboard-auto-fix').val(String(app.config.emulator?.autoApplyNewGames ?? false));
     $('#onboard-hidden').val(String(app.config.achievement?.showHidden ?? false));

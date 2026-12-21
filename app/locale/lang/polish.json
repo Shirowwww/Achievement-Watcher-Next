@@ -1635,7 +1635,7 @@
       "title": "Źródła gier",
       "officialPlatforms": {
         "title": "Oficjalne platformy",
-        "description": "Tarcza oznacza oficjalne launchery. Steam, Epic i Xbox mają trzy opcje: Brak, Zainstalowane (gry na tym komputerze) lub Posiadane (cała biblioteka połączonego konta). GOG Galaxy ma opcje Brak, Zainstalowane lub Zagrane (wszystkie gry, dla których Galaxy ma dane o grze). Pozostałe są włączone lub wyłączone."
+        "description": "Tarcza oznacza oficjalne launchery. Każdy pokazuje swoje gry w tej samej skali, o ile potrafi rozróżnić poziomy: Brak, Zainstalowane (gry na tym komputerze), Zagrane (także gry, dla których przechowuje dane o grze) i Posiadane (cała biblioteka połączonego konta)."
       },
       "legitSteam": {
         "name": "Pokaż gry Steam",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Gry z aplikacji EA. Zainstalowane wyświetla te z tego komputera; Posiadane dodaje wszystkie gry z twojego konta EA."
+        "description": "Gry z aplikacji EA. Połączenie konta w sekcji Konta dodaje gry, które ono posiada."
       },
       "rockstarOfficial": {
         "description": "Gry zainstalowane przez Rockstar Games Launcher wraz z listą osiągnięć. Połącz swoje konto Rockstar Games w Ustawienia > Konta, aby zobaczyć odblokowane osiągnięcia."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Gry Xbox PC (Game Pass / Microsoft Store). Połącz swoje konto w Ustawienia > Konta, aby zobaczyć odblokowania i rzadkość; biblioteka podąża za nim sama. Posiadane + konsole dodaje też gry, w które grano na Xboxie 360, One lub Series.",
+        "description": "Gry Xbox PC (Game Pass / Microsoft Store). Połączenie konta w sekcji Konta dodaje odblokowania i rzadkość, a Zagrane + konsole dodaje gry z konsoli Xbox.",
       "value": {
         "none": "Brak",
         "installed": "Zainstalowane",
         "owned": "Posiadane",
-        "consoles": "Posiadane + konsole"
+        "consoles": "Posiadane + konsole",
+        "playedConsoles": "Zagrane + konsole"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Śledź osiągnięcia z emulatora Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Dane oficjalnego klienta Ubisoft Connect"
+        "description": "Dane oficjalnego klienta Ubisoft. Połączenie konta w sekcji Konta dodaje gry, które ono posiada."
       },
       "gogOfficial": {
-        "description": "Dane oficjalnego klienta GOG Galaxy. Zainstalowane wyświetla gry z tego komputera; Zagrane wyświetla też odinstalowane, dla których Galaxy nadal przechowuje dane o grze; Posiadane dodaje wszystkie gry konta GOG połączonego w sekcji Konta.",
+        "description": "Dane oficjalnego klienta GOG Galaxy. Połączenie konta w sekcji Konta dodaje gry, które ono posiada.",
         "value": {
           "none": "Brak",
           "installed": "Zainstalowane",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Launchery i źródła",
       "sources": [
-        "Steam, Epic Games i Xbox PC mają w Ustawienia > Źródło opcje Brak, Zainstalowane lub Posiadane. Posiadane wyświetla całą bibliotekę połączonego konta, zainstalowaną lub nie.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC i EA Desktop mają własne przełączniki w Ustawienia > Źródło. EA Desktop obejmuje tylko gry spoza folderów zarządzanych przez EA.",
+        "Każdy sklep w Ustawienia > Źródło używa tej samej skali: Brak, Zainstalowane, Zagrane i Posiadane, tylko z poziomami, które potrafi rozróżnić. Posiadane wyświetla całą bibliotekę połączonego konta, zainstalowaną lub nie.",
+        "Zagrane pokazuje też odinstalowane gry: w GOG Galaxy i Ubisoft na podstawie danych o grze zapisanych na tym komputerze, w Xbox PC na podstawie historii konta. EA Desktop obejmuje tylko gry spoza folderów zarządzanych przez EA.",
         "Posiadane gry Steam są uznawane za zainstalowane tylko wtedy, gdy potwierdza to rejestr Steam.",
         "Odblokowania Steam są odczytywane ze statystyk, które Steam trzyma na tym komputerze, więc prywatny profil działa. Połączenie konta w Ustawienia > Konta jest opcjonalne: dodaje gry ogrywane na innym komputerze i gry z Steam Family.",
         "Ustawienia > Konta zbiera wszystkie logowania: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft i RetroAchievements. Każda biblioteka podąża za swoim kontem sama, co 6 godzin i po każdym uruchomieniu; Odśwież teraz pobiera ją od razu.",
@@ -1820,7 +1821,7 @@
         "Trofea PlayStation pokazują swój stopień i odsetek graczy, którzy je mają. Wskaźniki pochodzą z Exophase; połącz konto PlayStation w Ustawienia > Konta, aby uzyskać dane Sony dla gier z tego konta.",
         "Po połączeniu konta PlayStation Twoje gry i trofea PlayStation pojawiają się same, a pole pod kontem dodaje grę, której nie posiadasz. Gra z innego sklepu, która ukazała się też na PlayStation, pokazuje swoją prawdziwą platynę, a w trybie trofeów prawdziwe stopnie i grupy DLC.",
         "Gry dodane do Steam przez LuaTools lub SteamTools pokazują osiągnięcia na podstawie własnych statystyk Steam, niezależnie od ustawienia Steam powyżej.",
-        "Ubisoft: połącz konto w Ustawienia > Konta, aby dodać należące do niego gry, zainstalowane lub nie, wraz z ich osiągnięciami, o ile źródło Ubisoft Connect jest włączone. AW Next otwiera własną stronę logowania Ubisoftu i nigdy nie widzi Twojego hasła."
+        "Ubisoft: połącz konto w Ustawienia > Konta i ustaw źródło Ubisoft na Posiadane, aby dodać należące do niego gry, zainstalowane lub nie, wraz z ich osiągnięciami. AW Next otwiera własną stronę logowania Ubisoftu i nigdy nie widzi Twojego hasła."
       ],
       "notifications": [
         "Tryb Automatycznie jest domyślny: wyskakujące okienko w grze, gdy gra może je pokazać, powiadomienie systemu Windows, gdy nie może, nigdy oba naraz.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Import z EA nie powiódł się: {error}",
     "ea-unreachable": "Nie udało się połączyć z EA. Spróbuj ponownie później.",
     "ubisoft-title": "Konto Ubisoft",
-    "ubisoft-desc": "Opcjonalne. Dodaje gry należące do Twojego konta Ubisoft, zainstalowane na tym komputerze lub nie, wraz z ich osiągnięciami. AW Next otwiera własną stronę logowania Ubisoftu i nigdy nie widzi Twojego hasła. Twoja sesja jest przechowywana na tym komputerze w postaci zaszyfrowanej.",
+    "ubisoft-desc": "Opcjonalne. Dodaje gry należące do Twojego konta Ubisoft, zainstalowane na tym komputerze lub nie, wraz z ich osiągnięciami. Aby je wyświetlić, ustaw Ubisoft w sekcji Źródło na Posiadane. AW Next otwiera własną stronę logowania Ubisoftu i nigdy nie widzi Twojego hasła. Twoja sesja jest przechowywana na tym komputerze w postaci zaszyfrowanej.",
     "ubisoft-btn-hint": "otwiera okno logowania Ubisoft",
     "ubisoft-connect": "Połącz konto Ubisoft",
     "ubisoft-connecting": "Otwieranie okna logowania Ubisoft. Zamknij je, aby anulować.",

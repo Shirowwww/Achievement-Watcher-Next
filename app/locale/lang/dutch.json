@@ -1635,7 +1635,7 @@
       "title": "Gamebronnen",
       "officialPlatforms": {
         "title": "Officiële platformen",
-        "description": "Het schild markeert officiële launchers. Steam, Epic en Xbox bieden drie keuzes: Geen, Geïnstalleerd (games op deze pc) of In bezit (de hele bibliotheek van een verbonden account). GOG Galaxy biedt Geen, Geïnstalleerd of Gespeeld (alle games waarvoor Galaxy speelgegevens heeft). De rest staat aan of uit."
+        "description": "Het schild markeert officiële launchers. Elk toont zijn games op dezelfde schaal, voor zover hij de niveaus kan onderscheiden: Geen, Geïnstalleerd (games op deze pc), Gespeeld (ook de games waarvoor hij speelgegevens bewaart) en In bezit (de hele bibliotheek van een verbonden account)."
       },
       "legitSteam": {
         "name": "Steam-games tonen",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Games uit de EA-app. Geïnstalleerd toont de games op deze PC; In bezit voegt alle games van je EA-account toe."
+        "description": "Games uit de EA-app. Als je je account verbindt bij Accounts, worden de games toegevoegd die je account bezit."
       },
       "rockstarOfficial": {
         "description": "Games die met de Rockstar Games Launcher zijn geïnstalleerd, met hun lijst met prestaties. Verbind je Rockstar Games-account bij Instellingen > Accounts om te zien welke je hebt ontgrendeld."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox-games op de pc (Game Pass / Microsoft Store). Verbind je account bij Instellingen > Accounts om ontgrendelingen en zeldzaamheid te zien; de bibliotheek volgt het vanzelf. In bezit + consoles voegt ook de games toe die je op een Xbox 360, One of Series hebt gespeeld.",
+        "description": "Xbox-games op de pc (Game Pass / Microsoft Store). Als je je account verbindt bij Accounts, komen er ontgrendelingen en zeldzaamheid bij, en Gespeeld + consoles voegt je Xbox-consolegames toe.",
       "value": {
         "none": "Geen",
         "installed": "Geïnstalleerd",
         "owned": "In bezit",
-        "consoles": "In bezit + consoles"
+        "consoles": "In bezit + consoles",
+        "playedConsoles": "Gespeeld + consoles"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Volg prestaties uit de Goldberg Social Club-emulator"
       },
       "ubisoftOfficial": {
-        "description": "Officiële gegevens van de Ubisoft Connect-client"
+        "description": "Officiële gegevens van de Ubisoft-client. Als je je account verbindt bij Accounts, worden de games toegevoegd die je account bezit."
       },
       "gogOfficial": {
-        "description": "Officiële gegevens van de GOG Galaxy-client. Geïnstalleerd toont de games op deze pc; Gespeeld toont ook de games die zijn verwijderd maar waarvan Galaxy nog speelgegevens bewaart; In bezit voegt alle games toe van het GOG-account dat onder Accounts is verbonden.",
+        "description": "Officiële gegevens van de GOG Galaxy-client. Als je je account verbindt bij Accounts, worden de games toegevoegd die je account bezit.",
         "value": {
           "none": "Geen",
           "installed": "Geïnstalleerd",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Launchers en bronnen",
       "sources": [
-        "Steam, Epic Games en Xbox PC bieden elk Geen, Geïnstalleerd of In bezit bij Instellingen > Bronnen. In bezit toont de hele bibliotheek van een gekoppeld account, geïnstalleerd of niet.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC en EA Desktop hebben elk een eigen schakelaar bij Instellingen > Bronnen. EA Desktop dekt alleen games buiten de door EA beheerde mappen.",
+        "Elke winkel bij Instellingen > Bronnen gebruikt dezelfde schaal: Geen, Geïnstalleerd, Gespeeld en In bezit, alleen met de niveaus die hij kan onderscheiden. In bezit toont de hele bibliotheek van een gekoppeld account, geïnstalleerd of niet.",
+        "Gespeeld toont ook games die je hebt verwijderd: bij GOG Galaxy en Ubisoft via de speelgegevens die ze op deze pc bewaren, bij Xbox PC via de geschiedenis van je account. EA Desktop dekt alleen games buiten de door EA beheerde mappen.",
         "Steam-games die je bezit tellen alleen als geïnstalleerd als het Steam-register dat bevestigt.",
         "Steam-ontgrendelingen worden gelezen uit de statistieken die Steam op deze pc bewaart, dus een privéprofiel werkt. Een account koppelen bij Instellingen > Accounts is optioneel: het voegt games toe die op een andere pc zijn gespeeld en Steam Family-games.",
         "Instellingen > Accounts bundelt alle aanmeldingen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft en RetroAchievements. Elke bibliotheek volgt zijn account vanzelf, elke 6 uur en na elke start; Nu vernieuwen haalt hem meteen op.",
@@ -1820,7 +1821,7 @@
         "PlayStation-trofeeën tonen hun graad en het aandeel spelers dat ze heeft. De percentages komen van Exophase; koppel een PlayStation-account bij Instellingen > Accounts om de eigen cijfers van Sony te krijgen voor de games op dat account.",
         "Met een gekoppeld PlayStation-account komen je PlayStation-games en -trofeeën vanzelf binnen, en het veld onder het account voegt een game toe die je niet bezit. Een game uit een andere winkel die ook voor PlayStation is uitgekomen, toont zijn echte platina en in de trofeeënmodus zijn echte graden en DLC-groepen.",
         "Games die met LuaTools of SteamTools aan Steam zijn toegevoegd, tonen hun prestaties uit de eigen statistieken van Steam, welke Steam-instelling hierboven ook staat.",
-        "Ubisoft: verbind je account bij Instellingen > Accounts om de games toe te voegen die het bezit, geïnstalleerd of niet, met hun prestaties, zolang de bron Ubisoft Connect aan staat. AW Next opent de eigen aanmeldpagina van Ubisoft en ziet nooit je wachtwoord."
+        "Ubisoft: verbind je account bij Instellingen > Accounts en zet de bron Ubisoft op In bezit om de games toe te voegen die het bezit, geïnstalleerd of niet, met hun prestaties. AW Next opent de eigen aanmeldpagina van Ubisoft en ziet nooit je wachtwoord."
       ],
       "notifications": [
         "Automatisch is de standaard: de pop-up in de game als de game die kan tonen, een Windows-melding als dat niet kan, nooit allebei.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "De EA-import is mislukt: {error}",
     "ea-unreachable": "EA kon niet worden bereikt. Probeer het later opnieuw.",
     "ubisoft-title": "Ubisoft-account",
-    "ubisoft-desc": "Optioneel. Voegt de games toe die je Ubisoft-account bezit, al dan niet geïnstalleerd op deze pc, met hun prestaties. AW Next opent de eigen aanmeldpagina van Ubisoft en ziet nooit je wachtwoord. Je sessie wordt versleuteld op deze pc bewaard.",
+    "ubisoft-desc": "Optioneel. Voegt de games toe die je Ubisoft-account bezit, al dan niet geïnstalleerd op deze pc, met hun prestaties. Zet Ubisoft onder Bronnen op In bezit om ze te tonen. AW Next opent de eigen aanmeldpagina van Ubisoft en ziet nooit je wachtwoord. Je sessie wordt versleuteld op deze pc bewaard.",
     "ubisoft-btn-hint": "opent het aanmeldvenster van Ubisoft",
     "ubisoft-connect": "Ubisoft-account verbinden",
     "ubisoft-connecting": "Het aanmeldvenster van Ubisoft openen. Sluit het om te annuleren.",

@@ -9,6 +9,7 @@ const ffs = require('../util/fsAsync');
 const { stripTags } = require('../util/stripTags.js');
 const { escapeHtml } = require('../util/escapeHtml.js');
 const { withPlatformText } = require('./platformText.js');
+const sourceLevels = require('../util/sourceLevels.js');
 
 const langDir = path.join(appPath, 'locale/lang');
 const uiLanguages = require(path.join(appPath, 'locale/uiLanguages.js'));
@@ -1110,52 +1111,30 @@ function translateUI(lang, locale, template) {
   $('#ports-options-intro').text(clear(ports.intro));
   // Every on/off Sources row is bound by id: rows move between the cards, so a position means
   // nothing here. A row whose name is a brand keeps it in app.html and has no `name` key.
-  for (const key of ['steamEmu', 'greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'xlln', 'socialClub', 'markerpatch', 'madnesspatch', 'pcports', 'importCache', 'ubisoftOfficial', 'rockstarOfficial', 'psnLibrary', 'rpcs3', 'shadps4', 'kytyps5', 'ps5recomp', 'ps4recomp', 'ps3recomp', 'x360recomp', 'xenia', 'trophynx', 'retroAchievements', 'pocketpsn']) {
+  for (const key of ['steamEmu', 'greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'xlln', 'socialClub', 'markerpatch', 'madnesspatch', 'pcports', 'importCache', 'rockstarOfficial', 'psnLibrary', 'rpcs3', 'shadps4', 'kytyps5', 'ps5recomp', 'ps4recomp', 'ps3recomp', 'x360recomp', 'xenia', 'trophynx', 'retroAchievements', 'pocketpsn']) {
     const source = template.settings.source[key];
     if (source && source.name) $(`#source-name-${key}`).text(clear(source.name));
     if (source && source.description) $(`#source-help-${key}`).text(clear(source.description));
     $(`#option_${key} option[value='true']`).text(clear(template.settings.common.enable));
     $(`#option_${key} option[value='false']`).text(clear(template.settings.common.disable));
   }
-  // Epic offers the same three states as Steam and Xbox rather than an on/off switch, so it is bound
-  // apart from the loop above.
-  if (template.settings.source.epicOfficial) {
-    if (template.settings.source.epicOfficial.description) {
-      $('#source-help-epicOfficial').text(clear(template.settings.source.epicOfficial.description));
-    }
-    $("#option_epicOfficial option[value='0']").text(clear(template.settings.source.epicOfficial.value.none));
-    $("#option_epicOfficial option[value='1']").text(clear(template.settings.source.epicOfficial.value.installed));
-    $("#option_epicOfficial option[value='2']").text(clear(template.settings.source.epicOfficial.value.owned));
-    // EA takes the same three states: off, the games on this PC, every game of the account.
-    const ea = template.settings.source.ea;
-    if (ea && ea.name) $('#source-name-ea').text(clear(ea.name));
-    if (ea && ea.description) $('#source-help-ea').text(clear(ea.description));
-    $("#option_ea option[value='0']").text(clear(template.settings.source.epicOfficial.value.none));
-    $("#option_ea option[value='1']").text(clear(template.settings.source.epicOfficial.value.installed));
-    $("#option_ea option[value='2']").text(clear(template.settings.source.epicOfficial.value.owned));
+  const ea = template.settings.source.ea;
+  if (ea && ea.name) $('#source-name-ea').text(clear(ea.name));
+  if (ea && ea.description) $('#source-help-ea').text(clear(ea.description));
+  for (const key of ['epicOfficial', 'gogOfficial', 'ubisoftOfficial']) {
+    const source = template.settings.source[key];
+    if (source && source.description) $(`#source-help-${key}`).text(clear(source.description));
   }
-  // GOG Galaxy has its own words: "played" is the games Galaxy has play data for, and "owned" adds
-  // everything the GOG account connected in Accounts owns.
-  if (template.settings.source.gogOfficial) {
-    const gogSource = template.settings.source.gogOfficial;
-    if (gogSource.description) $('#source-help-gogOfficial').text(clear(gogSource.description));
-    if (gogSource.value) {
-      $("#option_gogOfficial option[value='0']").text(clear(gogSource.value.none));
-      $("#option_gogOfficial option[value='1']").text(clear(gogSource.value.installed));
-      $("#option_gogOfficial option[value='2']").text(clear(gogSource.value.played));
-      $("#option_gogOfficial option[value='3']").text(clear(gogSource.value.owned));
-    }
-  }
-  // Steam and Xbox PC sit in the official launchers card with the same three states, but their names
-  // come from the locale; each has words of its own so a row never borrows another row's keys.
   for (const key of ['legitSteam', 'xboxPc']) {
     const source = template.settings.source[key];
     $(`#source-name-${key}`).text(clear(source.name));
     $(`#source-help-${key}`).text(clear(source.description));
-    $(`#option_${key} option[value='0']`).text(clear(source.value.none));
-    $(`#option_${key} option[value='1']`).text(clear(source.value.installed));
-    $(`#option_${key} option[value='2']`).text(clear(source.value.owned));
-    if (source.value.consoles) $(`#option_${key} option[value='3']`).text(clear(source.value.consoles));
+  }
+  // Every store row shows the same scale in the same words (util/sourceLevels.js); bound after the
+  // on/off loop above, which would otherwise call Ubisoft's, Rockstar's and PlayStation's levels "Enabled".
+  const levelLabels = sourceLevels.levelLabels(template.settings.source);
+  for (const [key, levels] of Object.entries(sourceLevels.STORE_LEVELS)) {
+    for (const [value, level] of levels) $(`#option_${key} option[value='${value}']`).text(clear(levelLabels[level]));
   }
   $('#advanced-blacklist-title').text(clear(template.settings.advanced.blacklistTitle));
   $('#blacklist_reset span').text(clear(template.settings.advanced.blacklistButton));

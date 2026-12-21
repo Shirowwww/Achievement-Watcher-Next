@@ -1635,7 +1635,7 @@
       "title": "Game sources",
       "officialPlatforms": {
         "title": "Official platforms",
-        "description": "The shield marks official launchers. Steam, Epic and Xbox offer three choices: None, Installed (games on this PC) or Owned (the whole library of a connected account). GOG Galaxy offers None, Installed or Played (every game Galaxy has play data for). The others are on or off."
+        "description": "The shield marks official launchers. Each lists its games on the same scale, as far as it can tell the levels apart: None, Installed (games on this PC), Played (also the games it keeps play data for) and Owned (the whole library of a connected account)."
       },
       "legitSteam": {
         "name": "Display Steam Games",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Games from the EA app. Installed lists the ones on this PC; Owned adds every game of your EA account."
+        "description": "Games from the EA app. Connecting your account in Accounts adds the games it owns."
       },
       "rockstarOfficial": {
         "description": "Games installed with the Rockstar Games Launcher, with their achievement list. Connect your Rockstar Games account in Settings > Accounts to see which ones you unlocked."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC games (Game Pass / Microsoft Store). Connect your account in Settings > Accounts to see unlocks and rarity; the library follows it on its own. Owned + consoles also adds the games you played on an Xbox 360, One or Series.",
+        "description": "Xbox PC games (Game Pass / Microsoft Store). Connecting your account in Accounts adds unlocks and rarity, and Played + consoles your Xbox console games.",
         "value": {
           "none": "None",
           "installed": "Installed",
           "owned": "Owned",
-          "consoles": "Owned + consoles"
+          "consoles": "Owned + consoles",
+          "playedConsoles": "Played + consoles"
         }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Track achievements from the Goldberg Social Club emulator"
       },
       "ubisoftOfficial": {
-        "description": "Official Ubisoft Connect client data"
+        "description": "Official Ubisoft client data. Connecting your account in Accounts adds the games it owns."
       },
       "gogOfficial": {
-        "description": "Official GOG Galaxy client data. Installed lists the games on this PC; Played also lists the ones you uninstalled that Galaxy still keeps play data for; Owned adds every game of the GOG account connected in Accounts.",
+        "description": "Official GOG Galaxy client data. Connecting your account in Accounts adds the games it owns.",
         "value": {
           "none": "None",
           "installed": "Installed",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Launchers & sources",
       "sources": [
-        "Steam, Epic Games and Xbox PC each offer None, Installed or Owned in Settings > Sources. Owned lists the whole library of a connected account, installed or not.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC and EA Desktop each have their own switch in Settings > Sources. EA Desktop only covers games outside EA’s managed folders.",
+        "Every store row in Settings > Sources uses the same scale: None, Installed, Played and Owned, with only the levels that store can tell apart. Owned lists the whole library of a connected account, installed or not.",
+        "Played also lists games you uninstalled: for GOG Galaxy and Ubisoft from the play data they keep on this PC, for Xbox PC from your account’s history. EA Desktop only covers games outside EA’s managed folders.",
         "Owned Steam games count as installed only when Steam’s registry confirms it.",
         "Steam unlocks are read from the stats Steam keeps on this PC, so a private profile works. Connecting an account in Settings > Accounts is optional: it adds games played on another PC and Steam Family games.",
         "Settings > Accounts gathers every sign-in: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft and RetroAchievements. Each library follows its account on its own, every 6 hours and after each start; Refresh now fetches it at once.",
@@ -1820,7 +1821,7 @@
         "PlayStation trophies show their grade and the share of players who have them. The rates come from Exophase; connect a PlayStation account in Settings > Accounts to get Sony's own figures for the games on that account.",
         "With a PlayStation account connected, your PlayStation games and trophies come in on their own, and the field under the account adds a game you do not own. A game from another store that also came out on PlayStation shows its real platinum, and in trophy mode its real grades and DLC groups.",
         "Games added to Steam with LuaTools or SteamTools show their achievements from Steam’s own stats, whatever the Steam setting above.",
-        "Ubisoft: connect your account in Settings > Accounts to add the games it owns, installed or not, with their achievements, as long as the Ubisoft Connect source is on. AW Next opens Ubisoft’s own sign-in page and never sees your password."
+        "Ubisoft: connect your account in Settings > Accounts and set the Ubisoft source to Owned to add the games it owns, installed or not, with their achievements. AW Next opens Ubisoft’s own sign-in page and never sees your password."
       ],
       "notifications": [
         "Automatic is the default: the in-game popup when the game can show it, a Windows notification when it cannot, never both.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "The EA import failed: {error}",
     "ea-unreachable": "EA could not be reached. Try again later.",
     "ubisoft-title": "Ubisoft account",
-    "ubisoft-desc": "Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. AW Next opens Ubisoft’s own sign-in page and never sees your password. Your session is stored encrypted on this PC.",
+    "ubisoft-desc": "Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. Set Ubisoft to Owned in Sources to list them. AW Next opens Ubisoft’s own sign-in page and never sees your password. Your session is stored encrypted on this PC.",
     "ubisoft-btn-hint": "opens the Ubisoft sign-in window",
     "ubisoft-connect": "Connect Ubisoft account",
     "ubisoft-connecting": "Opening the Ubisoft sign-in window. Close it to cancel.",

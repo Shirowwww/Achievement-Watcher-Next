@@ -23,6 +23,7 @@ const deckyToast = require(path.join(appPath, 'util/deckyToast.js'));
 const notificationSounds = require(path.join(appPath, 'util/notificationSounds.js'));
 const playtimeText = require(path.join(appPath, 'util/playtimeText.js'));
 const { PLAYTIME_PRESET_KEYS } = require(path.join(appPath, 'util/notificationPreset.js'));
+const { ubisoftLevel } = require(path.join(appPath, 'util/sourceLevels.js'));
 
 const PROGRESS_STEPS = [0, 10, 25, 50];
 const DEFAULT_HOTKEY = 'Ctrl+Shift+K';
@@ -553,9 +554,8 @@ function normalize(parsed) {
     options.achievement_source.gogOfficial = 2;
   }
 
-  if (typeof options.achievement_source.ubisoftOfficial !== 'boolean') {
-    options.achievement_source.ubisoftOfficial = true;
-  }
+  // A level now, like GOG's: on (the Ubisoft app's games, plus the account's once connected) is Owned.
+  options.achievement_source.ubisoftOfficial = ubisoftLevel(options.achievement_source.ubisoftOfficial);
 
   if (typeof options.achievement_source.epic !== 'boolean') {
     options.achievement_source.epic = true;
@@ -917,7 +917,7 @@ function defaults() {
       runeUplay: true,
       gog: true,
       gogOfficial: 2,
-      ubisoftOfficial: true,
+      ubisoftOfficial: 3,
       epic: true,
       epicOfficial: 2,
       ea: 2,

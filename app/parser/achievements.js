@@ -10,6 +10,7 @@ const { buildAchievementSchemaIndex, findAchievementInSchema } = require('./achi
 const { ipcInvoke, ipcCall, ipcSend } = require('../util/ipcInvoke.js');
 const { mapLimit } = require('../util/onboardingDetect.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const { ubisoftLevel } = require('../util/sourceLevels.js');
 const gog = require(path.join(appPath, 'gog.js'));
 const gogOfficial = require(path.join(appPath, 'gogOfficial.js'));
 const gogAccount = require(path.join(appPath, 'gogAccount.js'));
@@ -992,10 +993,16 @@ async function buildDiscoverCacheKey(option) {
 // them, so they key the discovery cache and join the scan fingerprint.
 const wantsSteamAccountLibrary = (source) => source.legitSteam > 1 && (source.steamAccountOwned || source.steamAccountFamily);
 
+// The Ubisoft level (util/sourceLevels.js) from options that may predate it: the old on is Owned.
+// A source block without the key leaves Ubisoft off, as it always did.
+function ubisoftSourceLevel(source) {
+  return source && source.ubisoftOfficial != null ? ubisoftLevel(source.ubisoftOfficial) : 0;
+}
+
 function accountLibraryFiles(source = {}) {
   const root = _userDataPath || userDataDir();
   const files = [];
-  if (source && source.ubisoftOfficial) files.push(ubisoftAccount.libraryFile(root));
+  if (ubisoftSourceLevel(source) === 3) files.push(ubisoftAccount.libraryFile(root));
   if (source && Number(source.gogOfficial) === 3) files.push(gogAccount.libraryFile(root));
   if (source && wantsSteamAccountLibrary(source)) files.push(path.join(root, 'steam_cache', 'library.json'));
   return files;
@@ -3443,12 +3450,14 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('gogOfficial');
 
-  //Ubisoft Connect official (legit client data - spool unlock state + cached achievements archive)
-  if (!scope && source.ubisoftOfficial) {
+  //Ubisoft official (legit client data - spool unlock state + cached achievements archive)
+  // 1 = installed on this PC, 2 = every game the Ubisoft app keeps achievement data for,
+  // 3 = that plus every game of the Ubisoft account connected in Settings > Accounts.
+  if (!scope && ubisoftSourceLevel(source) > 0) {
     try {
       // A Steam purchase that launches Ubisoft Connect is an owned Steam game, so "don't display
       // official Steam games" has to hide it too, even though its achievement data comes from Ubisoft.
-      const ubisoft = ubisoftOfficial.partitionBySteamFilter(ubisoftOfficial.scan(), source.legitSteam > 0);
+      const ubisoft = ubisoftOfficial.partitionBySteamFilter(ubisoftOfficial.scanLevel(ubisoftSourceLevel(source)), source.legitSteam > 0);
       if (ubisoft.hidden.length > 0) {
         debug.log(`-> ${ubisoft.hidden.length} Ubisoft entrie(s) hidden: Steam purchases, and official Steam games are disabled`);
       }
@@ -5765,7 +5774,7 @@ module.exports.detectInstalledAppids = async (option) => {
 // Started after this pass and never awaited, so a fetched game is new to the next pass, which refreshes the library.
 function fetchUbisoftArchivesAfterPass(source) {
   ubisoftOfficial
-    .fetchMissingArchives({ enabled: !!(source && source.ubisoftOfficial) })
+    .fetchMissingArchives({ enabled: ubisoftSourceLevel(source) > 0 })
     .then((landed) => {
       if (landed === 0) return;
       _discoverCache = null;

@@ -1635,7 +1635,7 @@
       "title": "Pelien lähteet",
       "officialPlatforms": {
         "title": "Viralliset alustat",
-        "description": "Kilpi merkitsee viralliset käynnistysohjelmat. Steamissa, Epicissä ja Xboxissa on kolme vaihtoehtoa: Ei mitään, Asennetut (tämän tietokoneen pelit) tai Omistetut (yhdistetyn tilin koko kirjasto). GOG Galaxyssa on vaihtoehdot Ei mitään, Asennetut tai Pelatut (kaikki pelit, joista Galaxylla on pelitietoja). Muut ovat päällä tai pois."
+        "description": "Kilpi merkitsee viralliset käynnistysohjelmat. Kukin luettelee pelinsä samalla asteikolla sen mukaan, mitä tasoja se pystyy erottamaan: Ei mitään, Asennetut (tämän tietokoneen pelit), Pelatut (myös pelit, joiden pelitietoja se säilyttää) ja Omistetut (yhdistetyn tilin koko kirjasto)."
       },
       "legitSteam": {
         "name": "Näytä Steam-pelit",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "EA-sovelluksen pelit. Asennetut luettelee tämän PC:n pelit; Omistetut lisää kaikki EA-tilisi pelit."
+        "description": "EA-sovelluksen pelit. Kun yhdistät tilisi kohdassa Tilit, sen omistamat pelit lisätään."
       },
       "rockstarOfficial": {
         "description": "Rockstar Games Launcherilla asennetut pelit ja niiden saavutuslistat. Yhdistä Rockstar Games -tilisi kohdassa Asetukset > Tilit nähdäksesi, mitkä olet avannut."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC -pelit (Game Pass ja Microsoft Store). Yhdistä tilisi kohdassa Asetukset > Tilit nähdäksesi avaukset ja harvinaisuuden; kirjasto seuraa tiliä itsestään. Omistetut + konsolit lisää myös pelit, joita olet pelannut Xbox 360:llä, Onella tai Seriesillä.",
+        "description": "Xbox PC -pelit (Game Pass ja Microsoft Store). Kun yhdistät tilisi kohdassa Tilit, mukaan tulevat avaukset ja harvinaisuus, ja Pelatut + konsolit lisää Xbox-konsolipelisi.",
       "value": {
         "none": "Ei mitään",
         "installed": "Asennetut",
         "owned": "Omistetut",
-        "consoles": "Omistetut + konsolit"
+        "consoles": "Omistetut + konsolit",
+        "playedConsoles": "Pelatut + konsolit"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Seuraa Goldbergin Social Club -emulaattorin saavutuksia"
       },
       "ubisoftOfficial": {
-        "description": "Ubisoft Connect -asiakasohjelman viralliset tiedot"
+        "description": "Ubisoft -asiakasohjelman viralliset tiedot. Kun yhdistät tilisi kohdassa Tilit, sen omistamat pelit lisätään."
       },
       "gogOfficial": {
-        "description": "GOG Galaxy -asiakasohjelman viralliset tiedot. Asennetut luettelee tämän tietokoneen pelit; Pelatut luettelee myös poistetut pelit, joiden pelitietoja Galaxy vielä säilyttää; Omistetut lisää kaikki kohdassa Tilit yhdistetyn GOG-tilin pelit.",
+        "description": "GOG Galaxy -asiakasohjelman viralliset tiedot. Kun yhdistät tilisi kohdassa Tilit, sen omistamat pelit lisätään.",
         "value": {
           "none": "Ei mitään",
           "installed": "Asennetut",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Käynnistimet ja lähteet",
       "sources": [
-        "Steam, Epic Games ja Xbox PC tarjoavat kukin vaihtoehdot Ei mitään, Asennetut tai Omistetut kohdassa Asetukset > Lähteet. Omistetut listaa yhdistetyn tilin koko kirjaston, asennettu tai ei.",
-        "GOG Galaxylla, Epicillä, Ubisoft Connectilla, Xbox PC:llä ja EA Desktopilla on kullakin oma kytkimensä kohdassa Asetukset > Lähteet. EA Desktop kattaa vain pelit EA:n hallinnoimien kansioiden ulkopuolelta.",
+        "Jokainen kauppa kohdassa Asetukset > Lähteet käyttää samaa asteikkoa: Ei mitään, Asennetut, Pelatut ja Omistetut, vain ne tasot, jotka se pystyy erottamaan. Omistetut listaa yhdistetyn tilin koko kirjaston, asennettu tai ei.",
+        "Pelatut listaa myös poistamasi pelit: GOG Galaxyssa ja Ubisoftissa niiden tähän tietokoneeseen tallentamien pelitietojen perusteella, Xbox PC:ssä tilisi historian perusteella. EA Desktop kattaa vain pelit EA:n hallinnoimien kansioiden ulkopuolelta.",
         "Omistetut Steam-pelit lasketaan asennetuiksi vain, kun Steamin rekisteri vahvistaa sen.",
         "Steam-avaukset luetaan tilastoista, joita Steam säilyttää tällä koneella, joten yksityinen profiili toimii. Tilin yhdistäminen kohdassa Asetukset > Tilit on valinnaista: se lisää toisella koneella pelatut pelit ja Steam Family -pelit.",
         "Asetukset > Tilit kokoaa kaikki kirjautumiset: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft ja RetroAchievements. Jokainen kirjasto seuraa tiliään itsestään 6 tunnin välein ja jokaisen käynnistyksen jälkeen; Päivitä nyt hakee sen heti.",
@@ -1820,7 +1821,7 @@
         "PlayStation-pokaalit näyttävät luokkansa ja niitä omistavien pelaajien osuuden. Osuudet tulevat Exophasesta; yhdistä PlayStation-tili kohdassa Asetukset > Tilit, niin saat Sonyn omat luvut kyseisen tilin peleille.",
         "Kun PlayStation-tili on yhdistetty, PlayStation-pelisi ja -pokaalisi tulevat mukaan itsestään, ja tilin alla oleva kenttä lisää pelin, jota et omista. Toisesta kaupasta peräisin oleva peli, joka on julkaistu myös PlayStationille, näyttää oikean platinansa ja pokaalitilassa oikeat luokkansa ja DLC-ryhmänsä.",
         "LuaToolsilla tai SteamToolsilla Steamiin lisätyt pelit näyttävät saavutuksensa Steamin omista tilastoista, riippumatta yllä olevasta Steam-asetuksesta.",
-        "Ubisoft: yhdistä tilisi kohdassa Asetukset > Tilit lisätäksesi sen omistamat pelit, asennetut tai ei, saavutuksineen, kunhan Ubisoft Connect -lähde on käytössä. AW Next avaa Ubisoftin oman kirjautumissivun eikä näe salasanaasi koskaan."
+        "Ubisoft: yhdistä tilisi kohdassa Asetukset > Tilit ja aseta Ubisoft-lähteeksi Omistetut lisätäksesi sen omistamat pelit, asennetut tai ei, saavutuksineen. AW Next avaa Ubisoftin oman kirjautumissivun eikä näe salasanaasi koskaan."
       ],
       "notifications": [
         "Automaattinen on oletus: pelinsisäinen ponnahdusikkuna, kun peli osaa näyttää sen, muuten Windows-ilmoitus, ei koskaan molempia.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "EA-tuonti epäonnistui: {error}",
     "ea-unreachable": "EA:han ei saatu yhteyttä. Yritä myöhemmin uudelleen.",
     "ubisoft-title": "Ubisoft-tili",
-    "ubisoft-desc": "Valinnainen. Lisää Ubisoft-tilisi omistamat pelit, asennettuina tälle tietokoneelle tai ei, saavutuksineen. AW Next avaa Ubisoftin oman kirjautumissivun eikä näe salasanaasi koskaan. Istuntosi tallennetaan salattuna tälle tietokoneelle.",
+    "ubisoft-desc": "Valinnainen. Lisää Ubisoft-tilisi omistamat pelit, asennettuina tälle tietokoneelle tai ei, saavutuksineen. Näytä ne asettamalla Ubisoft kohdassa Lähteet tilaan Omistetut. AW Next avaa Ubisoftin oman kirjautumissivun eikä näe salasanaasi koskaan. Istuntosi tallennetaan salattuna tälle tietokoneelle.",
     "ubisoft-btn-hint": "avaa Ubisoftin kirjautumisikkunan",
     "ubisoft-connect": "Yhdistä Ubisoft-tili",
     "ubisoft-connecting": "Avataan Ubisoftin kirjautumisikkunaa. Peruuta sulkemalla se.",

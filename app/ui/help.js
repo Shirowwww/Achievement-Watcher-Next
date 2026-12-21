@@ -205,8 +205,8 @@ function appendChip(container, iconClass, label, value, state) {
   chip.appendTo(container);
 }
 
-// Sources stored as a level (0 off, 1 installed, 2 everything) rather than true/false.
-const LEVEL_SOURCES = new Set(['option_legitSteam', 'option_xboxPc', 'option_epicOfficial', 'option_gogOfficial']);
+// Sources stored as a level (0 off, then installed, played, owned) rather than true/false.
+const LEVEL_SOURCES = new Set(['option_legitSteam', 'option_xboxPc', 'option_epicOfficial', 'option_gogOfficial', 'option_ubisoftOfficial', 'option_ea']);
 
 function sourceIsOn(select) {
   return select.value === 'true' || (LEVEL_SOURCES.has(select.id) && select.value !== '0');

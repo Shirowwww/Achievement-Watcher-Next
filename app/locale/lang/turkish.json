@@ -1635,7 +1635,7 @@
       "title": "Oyun kaynakları",
       "officialPlatforms": {
         "title": "Resmî platformlar",
-        "description": "Kalkan resmî başlatıcıları işaretler. Steam, Epic ve Xbox üç seçenek sunar: Hiçbiri, Yüklü (bu bilgisayardaki oyunlar) veya Sahip olunan (bağlı bir hesabın tüm kitaplığı). GOG Galaxy için seçenekler Hiçbiri, Yüklü veya Oynanan (oyun verisi Galaxy tarafından saklanan tüm oyunlar) şeklindedir. Diğerleri açık ya da kapalıdır."
+        "description": "Kalkan resmî başlatıcıları işaretler. Her biri, ayırt edebildiği ölçüde oyunlarını aynı ölçekte listeler: Hiçbiri, Yüklü (bu bilgisayardaki oyunlar), Oynanan (oyun verisini sakladığı oyunlar da) ve Sahip olunan (bağlı bir hesabın tüm kitaplığı)."
       },
       "legitSteam": {
         "name": "Steam oyunlarını göster",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "EA uygulamasındaki oyunlar. Yüklü bu PC'dekileri listeler; Sahip olunan EA hesabındaki tüm oyunları ekler."
+        "description": "EA uygulamasındaki oyunlar. Hesabınızı Hesaplar bölümünde bağlamak, hesabın sahip olduğu oyunları ekler."
       },
       "rockstarOfficial": {
         "description": "Rockstar Games Launcher ile kurulan oyunlar ve başarım listeleri. Hangilerini açtığınızı görmek için Rockstar Games hesabınızı Ayarlar > Hesaplar içinde bağlayın."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC oyunları (Game Pass / Microsoft Store). Kilit açmaları ve nadirliği görmek için hesabınızı Ayarlar > Hesaplar içinde bağlayın; kütüphane hesabı kendiliğinden izler. Sahip olunan + konsollar, Xbox 360, One veya Series’te oynadığınız oyunları da ekler.",
+        "description": "Xbox PC oyunları (Game Pass / Microsoft Store). Hesabınızı Hesaplar bölümünde bağlamak kilit açmaları ve nadirliği ekler, Oynanan + konsollar ise Xbox konsol oyunlarınızı ekler.",
       "value": {
         "none": "Hiçbiri",
         "installed": "Yüklü",
         "owned": "Sahip olunan",
-        "consoles": "Sahip olunan + konsollar"
+        "consoles": "Sahip olunan + konsollar",
+        "playedConsoles": "Oynanan + konsollar"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Goldberg Social Club emülatöründeki başarımları takip edin"
       },
       "ubisoftOfficial": {
-        "description": "Resmî Ubisoft Connect istemcisi verileri"
+        "description": "Resmî Ubisoft istemcisi verileri. Hesabınızı Hesaplar bölümünde bağlamak, hesabın sahip olduğu oyunları ekler."
       },
       "gogOfficial": {
-        "description": "Resmî GOG Galaxy istemcisi verileri. Yüklü, bu bilgisayardaki oyunları listeler; Oynanan, kaldırılmış olsa bile oyun verileri Galaxy tarafından hâlâ saklanan oyunları da listeler; Sahip olunan, Hesaplar bölümünde bağlanan GOG hesabının tüm oyunlarını ekler.",
+        "description": "Resmî GOG Galaxy istemcisi verileri. Hesabınızı Hesaplar bölümünde bağlamak, hesabın sahip olduğu oyunları ekler.",
         "value": {
           "none": "Hiçbiri",
           "installed": "Yüklü",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Başlatıcılar ve kaynaklar",
       "sources": [
-        "Steam, Epic Games ve Xbox PC’nin her biri Ayarlar > Kaynak içinde Yok, Yüklü veya Sahip olunan seçeneklerini sunar. Sahip olunan, bağlı bir hesabın tüm kütüphanesini yüklü olsun olmasın listeler.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC ve EA Desktop’ın her birinin Ayarlar > Kaynak içinde kendi anahtarı vardır. EA Desktop yalnızca EA’nın yönettiği klasörlerin dışındaki oyunları kapsar.",
+        "Ayarlar > Kaynak içindeki her mağaza aynı ölçeği kullanır: Hiçbiri, Yüklü, Oynanan ve Sahip olunan; yalnızca ayırt edebildiği seviyelerle. Sahip olunan, bağlı bir hesabın tüm kütüphanesini yüklü olsun olmasın listeler.",
+        "Oynanan, kaldırdığınız oyunları da listeler: GOG Galaxy ve Ubisoft için bu bilgisayarda sakladıkları oyun verilerinden, Xbox PC için hesabınızın geçmişinden. EA Desktop yalnızca EA’nın yönettiği klasörlerin dışındaki oyunları kapsar.",
         "Sahip olunan Steam oyunları yalnızca Steam’in kayıt defteri doğruladığında yüklü sayılır.",
         "Steam kilit açmaları, Steam’in bu bilgisayarda tuttuğu istatistiklerden okunur, bu yüzden gizli bir profil de çalışır. Ayarlar > Hesaplar içinde hesap bağlamak isteğe bağlıdır: başka bir bilgisayarda oynanan oyunları ve Steam Family oyunlarını ekler.",
         "Ayarlar > Hesaplar tüm oturum açmaları bir araya getirir: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft ve RetroAchievements. Her kütüphane hesabını kendiliğinden, 6 saatte bir ve her açılıştan sonra izler; Şimdi yenile onu hemen getirir.",
@@ -1820,7 +1821,7 @@
         "PlayStation kupaları derecesini ve onlara sahip oyuncuların oranını gösterir. Oranlar Exophase’ten gelir; o hesaptaki oyunlar için Sony’nin kendi rakamlarını almak üzere Ayarlar > Hesaplar içinde bir PlayStation hesabı bağlayın.",
         "Bir PlayStation hesabı bağlıyken PlayStation oyunlarınız ve kupalarınız kendiliğinden gelir; hesabın altındaki alan ise sahip olmadığınız bir oyunu ekler. PlayStation’da da çıkmış başka bir mağazadaki oyun gerçek platinini, kupa modunda ise gerçek derecelerini ve DLC gruplarını gösterir.",
         "LuaTools veya SteamTools ile Steam’e eklenen oyunlar, yukarıdaki Steam ayarı ne olursa olsun başarımlarını Steam’in kendi istatistiklerinden gösterir.",
-        "Ubisoft: sahip olduğu oyunları, kurulu olsun olmasın, başarımlarıyla birlikte eklemek için hesabınızı Ayarlar > Hesaplar içinde bağlayın; Ubisoft Connect kaynağı açık olmalıdır. AW Next, Ubisoft’un kendi giriş sayfasını açar ve parolanızı asla görmez."
+        "Ubisoft: sahip olduğu oyunları, kurulu olsun olmasın, başarımlarıyla birlikte eklemek için hesabınızı Ayarlar > Hesaplar içinde bağlayın ve Ubisoft kaynağını Sahip olunan olarak ayarlayın. AW Next, Ubisoft’un kendi giriş sayfasını açar ve parolanızı asla görmez."
       ],
       "notifications": [
         "Otomatik varsayılandır: oyun gösterebiliyorsa oyun içi açılır pencere, gösteremiyorsa Windows bildirimi kullanılır, ikisi birden asla gösterilmez.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "EA içe aktarması başarısız oldu: {error}",
     "ea-unreachable": "EA’ya ulaşılamadı. Daha sonra tekrar deneyin.",
     "ubisoft-title": "Ubisoft hesabı",
-    "ubisoft-desc": "İsteğe bağlı. Ubisoft hesabınızın sahip olduğu oyunları, bu bilgisayarda kurulu olsun olmasın, başarımlarıyla birlikte ekler. AW Next, Ubisoft’un kendi giriş sayfasını açar ve parolanızı asla görmez. Oturumunuz bu bilgisayarda şifreli saklanır.",
+    "ubisoft-desc": "İsteğe bağlı. Ubisoft hesabınızın sahip olduğu oyunları, bu bilgisayarda kurulu olsun olmasın, başarımlarıyla birlikte ekler. Görüntülemek için Kaynak bölümünde Ubisoft’u Sahip olunan olarak ayarlayın. AW Next, Ubisoft’un kendi giriş sayfasını açar ve parolanızı asla görmez. Oturumunuz bu bilgisayarda şifreli saklanır.",
     "ubisoft-btn-hint": "Ubisoft giriş penceresini açar",
     "ubisoft-connect": "Ubisoft hesabını bağla",
     "ubisoft-connecting": "Ubisoft giriş penceresi açılıyor. İptal etmek için kapatın.",

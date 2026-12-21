@@ -1635,7 +1635,7 @@
       "title": "게임 소스",
       "officialPlatforms": {
         "title": "공식 플랫폼",
-        "description": "방패는 공식 런처를 표시합니다. Steam, Epic, Xbox는 없음, 설치됨(이 PC의 게임), 보유 중(연결된 계정의 전체 라이브러리)의 세 가지 선택지를 제공합니다. GOG Galaxy는 없음, 설치됨, 플레이함(Galaxy에 플레이 데이터가 있는 모든 게임)을 제공합니다. 나머지는 켜거나 끕니다."
+        "description": "방패는 공식 런처를 표시합니다. 각 런처는 구분할 수 있는 범위에서 같은 단계로 게임을 표시합니다: 없음, 설치됨(이 PC의 게임), 플레이함(플레이 데이터가 남아 있는 게임 포함), 보유 중(연결된 계정의 전체 라이브러리)."
       },
       "legitSteam": {
         "name": "Steam 게임 표시",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "EA 앱의 게임입니다. 설치됨은 이 PC에 있는 게임을, 보유 중은 EA 계정의 모든 게임을 추가합니다."
+        "description": "EA 앱의 게임입니다. 계정에서 연결하면 해당 계정이 보유한 게임이 추가됩니다."
       },
       "rockstarOfficial": {
         "description": "Rockstar Games Launcher로 설치한 게임을 도전 과제 목록과 함께 표시합니다. 설정 > 계정에서 Rockstar Games 계정을 연결하면 해제한 항목을 볼 수 있습니다."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC 게임(Game Pass / Microsoft Store)입니다. 설정 > 계정에서 계정을 연결하면 달성 상태와 희귀도를 볼 수 있으며, 라이브러리는 계정을 저절로 따라갑니다. 보유 중 + 콘솔은 Xbox 360, One, Series에서 플레이한 게임도 추가합니다.",
+        "description": "Xbox PC 게임(Game Pass / Microsoft Store)입니다. 계정에서 연결하면 달성 상태와 희귀도가 추가되고, 플레이함 + 콘솔로 Xbox 콘솔 게임까지 추가됩니다.",
       "value": {
         "none": "없음",
         "installed": "설치됨",
         "owned": "보유 중",
-        "consoles": "보유 중 + 콘솔"
+        "consoles": "보유 중 + 콘솔",
+        "playedConsoles": "플레이함 + 콘솔"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Goldberg Social Club 에뮬레이터의 도전 과제를 추적합니다"
       },
       "ubisoftOfficial": {
-        "description": "공식 Ubisoft Connect 클라이언트 데이터"
+        "description": "공식 Ubisoft 클라이언트 데이터입니다. 계정에서 연결하면 해당 계정이 보유한 게임이 추가됩니다."
       },
       "gogOfficial": {
-        "description": "공식 GOG Galaxy 클라이언트 데이터입니다. 설치됨은 이 PC에 있는 게임을 표시하고, 플레이함은 삭제했더라도 Galaxy에 플레이 데이터가 남아 있는 게임까지 표시하며, 보유 중은 계정에서 연결한 GOG 계정의 모든 게임을 추가합니다.",
+        "description": "공식 GOG Galaxy 클라이언트 데이터입니다. 계정에서 연결하면 해당 계정이 보유한 게임이 추가됩니다.",
         "value": {
           "none": "없음",
           "installed": "설치됨",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "런처 및 소스",
       "sources": [
-        "Steam, Epic Games, Xbox PC는 각각 설정 > 소스에서 없음, 설치됨, 보유 중 중 하나를 고를 수 있습니다. 보유 중은 연결된 계정의 전체 라이브러리를 설치 여부와 관계없이 보여 줍니다.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC, EA Desktop은 각각 설정 > 소스에 전용 스위치가 있습니다. EA Desktop은 EA가 관리하는 폴더 밖의 게임만 대상으로 합니다.",
+        "설정 > 소스의 모든 스토어는 같은 단계를 사용합니다: 없음, 설치됨, 플레이함, 보유 중(구분할 수 있는 단계만). 보유 중은 연결된 계정의 전체 라이브러리를 설치 여부와 관계없이 보여 줍니다.",
+        "플레이함은 삭제한 게임도 표시합니다. GOG Galaxy와 Ubisoft는 이 PC에 남은 플레이 데이터로, Xbox PC는 계정 기록으로 찾습니다. EA Desktop은 EA가 관리하는 폴더 밖의 게임만 대상으로 합니다.",
         "보유한 Steam 게임은 Steam 레지스트리가 확인해 줄 때만 설치된 것으로 간주합니다.",
         "Steam 달성 내역은 이 PC에 Steam이 보관한 통계에서 읽으므로 비공개 프로필에서도 동작합니다. 설정 > 계정에서의 계정 연결은 선택 사항이며, 다른 PC에서 플레이한 게임과 Steam 패밀리 게임이 추가됩니다.",
         "설정 > 계정에 모든 로그인이 모여 있습니다: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft, RetroAchievements. 각 라이브러리는 계정을 따라 6시간마다, 그리고 시작할 때마다 저절로 갱신되며, 지금 새로 고침을 누르면 바로 가져옵니다.",
@@ -1820,7 +1821,7 @@
         "PlayStation 트로피에는 등급과 보유한 플레이어의 비율이 표시됩니다. 달성률은 Exophase에서 가져오며, 설정 > 계정에서 PlayStation 계정을 연결하면 해당 계정의 게임에 대해 Sony 공식 수치를 받을 수 있습니다.",
         "PlayStation 계정을 연결하면 PlayStation 게임과 트로피가 저절로 들어오고, 계정 아래 입력란에서는 보유하지 않은 게임을 추가할 수 있습니다. PlayStation으로도 출시된 다른 스토어의 게임은 실제 플래티넘을 표시하고, 트로피 모드에서는 실제 등급과 DLC 그룹도 표시합니다.",
         "LuaTools나 SteamTools로 Steam에 추가한 게임은 위의 Steam 설정과 관계없이 Steam 자체 통계에서 도전 과제를 보여 줍니다.",
-        "Ubisoft: 설정 > 계정에서 계정을 연결하면 Ubisoft Connect 소스가 켜져 있는 동안 소유한 게임을 설치 여부와 관계없이 도전 과제와 함께 추가합니다. AW Next는 Ubisoft 자체 로그인 페이지를 열며 비밀번호를 절대 보지 않습니다."
+        "Ubisoft: 설정 > 계정에서 계정을 연결하고 Ubisoft 소스를 보유 중으로 설정하면 소유한 게임을 설치 여부와 관계없이 도전 과제와 함께 추가합니다. AW Next는 Ubisoft 자체 로그인 페이지를 열며 비밀번호를 절대 보지 않습니다."
       ],
       "notifications": [
         "자동이 기본값입니다. 게임이 표시할 수 있으면 게임 내 팝업, 표시할 수 없으면 Windows 알림이 뜨며, 둘 다 뜨는 일은 없습니다.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "EA 가져오기에 실패했습니다: {error}",
     "ea-unreachable": "EA에 연결할 수 없습니다. 나중에 다시 시도하세요.",
     "ubisoft-title": "Ubisoft 계정",
-    "ubisoft-desc": "선택 사항입니다. Ubisoft 계정이 소유한 게임을 이 PC에 설치되어 있는지와 관계없이 도전 과제와 함께 추가합니다. AW Next는 Ubisoft 자체 로그인 페이지를 열며 비밀번호를 절대 보지 않습니다. 세션은 암호화되어 이 PC에 저장됩니다.",
+    "ubisoft-desc": "선택 사항입니다. Ubisoft 계정이 소유한 게임을 이 PC에 설치되어 있는지와 관계없이 도전 과제와 함께 추가합니다. 표시하려면 소스에서 Ubisoft를 보유 중으로 설정하세요. AW Next는 Ubisoft 자체 로그인 페이지를 열며 비밀번호를 절대 보지 않습니다. 세션은 암호화되어 이 PC에 저장됩니다.",
     "ubisoft-btn-hint": "Ubisoft 로그인 창을 엽니다",
     "ubisoft-connect": "Ubisoft 계정 연결",
     "ubisoft-connecting": "Ubisoft 로그인 창을 여는 중입니다. 취소하려면 창을 닫으세요.",

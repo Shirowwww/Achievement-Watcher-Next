@@ -1635,7 +1635,7 @@
       "title": "Nguồn trò chơi",
       "officialPlatforms": {
         "title": "Nền tảng chính thức",
-        "description": "Biểu tượng khiên đánh dấu các trình khởi chạy chính thức. Steam, Epic và Xbox có ba lựa chọn: Không, Đã cài đặt (game trên PC này) hoặc Đang sở hữu (toàn bộ thư viện của tài khoản đã kết nối). GOG Galaxy có Không, Đã cài đặt hoặc Đã chơi (mọi game mà Galaxy có dữ liệu chơi). Các nguồn còn lại chỉ bật hoặc tắt."
+        "description": "Biểu tượng khiên đánh dấu các trình khởi chạy chính thức. Mỗi trình hiển thị game theo cùng một thang mức, trong phạm vi phân biệt được: Không, Đã cài đặt (game trên PC này), Đã chơi (cả các game mà nó còn giữ dữ liệu chơi) và Đang sở hữu (toàn bộ thư viện của tài khoản đã kết nối)."
       },
       "legitSteam": {
         "name": "Hiện trò chơi Steam",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Trò chơi từ ứng dụng EA. Đã cài đặt liệt kê các trò chơi trên PC này; Đang sở hữu thêm mọi trò chơi của tài khoản EA."
+        "description": "Game từ ứng dụng EA. Kết nối tài khoản của bạn trong Tài khoản sẽ thêm các game mà tài khoản đó sở hữu."
       },
       "rockstarOfficial": {
         "description": "Các game cài bằng Rockstar Games Launcher, kèm danh sách thành tựu. Kết nối tài khoản Rockstar Games của bạn trong Cài đặt > Tài khoản để xem những thành tựu bạn đã mở khóa."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Game Xbox PC (Game Pass / Microsoft Store). Kết nối tài khoản của bạn trong Cài đặt > Tài khoản để xem trạng thái mở khóa và độ hiếm; thư viện tự theo tài khoản. Đang sở hữu + máy console còn thêm các trò chơi bạn đã chơi trên Xbox 360, One hoặc Series.",
+        "description": "Game Xbox PC (Game Pass / Microsoft Store). Kết nối tài khoản của bạn trong Tài khoản sẽ thêm trạng thái mở khóa và độ hiếm, còn Đã chơi + máy console thêm các game console Xbox của bạn.",
       "value": {
         "none": "Không",
         "installed": "Đã cài đặt",
         "owned": "Đang sở hữu",
-        "consoles": "Đang sở hữu + máy console"
+        "consoles": "Đang sở hữu + máy console",
+        "playedConsoles": "Đã chơi + máy console"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Theo dõi thành tựu từ trình giả lập Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Dữ liệu chính thức của ứng dụng Ubisoft Connect"
+        "description": "Dữ liệu chính thức của ứng dụng Ubisoft. Kết nối tài khoản của bạn trong Tài khoản sẽ thêm các game mà tài khoản đó sở hữu."
       },
       "gogOfficial": {
-        "description": "Dữ liệu chính thức của ứng dụng GOG Galaxy. Đã cài đặt liệt kê các game trên PC này; Đã chơi liệt kê cả những game đã gỡ cài đặt mà Galaxy vẫn giữ dữ liệu chơi; Đang sở hữu thêm mọi game của tài khoản GOG được kết nối trong Tài khoản.",
+        "description": "Dữ liệu chính thức của ứng dụng GOG Galaxy. Kết nối tài khoản của bạn trong Tài khoản sẽ thêm các game mà tài khoản đó sở hữu.",
         "value": {
           "none": "Không",
           "installed": "Đã cài đặt",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Ứng dụng phát hành và nguồn",
       "sources": [
-        "Steam, Epic Games và Xbox PC đều có các lựa chọn Không, Đã cài đặt hoặc Đang sở hữu trong Cài đặt > Nguồn. Đang sở hữu liệt kê toàn bộ thư viện của tài khoản đã kết nối, dù đã cài hay chưa.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC và EA Desktop đều có công tắc riêng trong Cài đặt > Nguồn. EA Desktop chỉ bao gồm các trò chơi nằm ngoài thư mục do EA quản lý.",
+        "Mọi cửa hàng trong Cài đặt > Nguồn đều dùng cùng một thang mức: Không, Đã cài đặt, Đã chơi và Đang sở hữu, chỉ với các mức mà cửa hàng đó phân biệt được. Đang sở hữu liệt kê toàn bộ thư viện của tài khoản đã kết nối, dù đã cài hay chưa.",
+        "Đã chơi còn liệt kê các trò chơi bạn đã gỡ: với GOG Galaxy và Ubisoft dựa vào dữ liệu chơi chúng giữ trên PC này, với Xbox PC dựa vào lịch sử tài khoản của bạn. EA Desktop chỉ bao gồm các trò chơi nằm ngoài thư mục do EA quản lý.",
         "Trò chơi Steam đang sở hữu chỉ được tính là đã cài đặt khi sổ đăng ký của Steam xác nhận điều đó.",
         "Lượt mở khóa Steam được đọc từ số liệu thống kê mà Steam giữ trên máy tính này, nên hồ sơ riêng tư vẫn dùng được. Kết nối tài khoản trong Cài đặt > Tài khoản là tùy chọn: nó thêm các trò chơi đã chơi trên máy tính khác và các trò chơi Steam Family.",
         "Cài đặt > Tài khoản tập hợp mọi lần đăng nhập: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft và RetroAchievements. Mỗi thư viện tự theo tài khoản của nó, mỗi 6 giờ và sau mỗi lần khởi động; Làm mới ngay sẽ lấy về tức thì.",
@@ -1820,7 +1821,7 @@
         "Cúp PlayStation hiển thị hạng của chúng và tỷ lệ người chơi đã có. Tỷ lệ lấy từ Exophase; hãy kết nối tài khoản PlayStation trong Cài đặt > Tài khoản để có số liệu riêng của Sony cho các trò chơi trong tài khoản đó.",
         "Khi đã kết nối tài khoản PlayStation, các trò chơi và cúp PlayStation của bạn tự được đưa vào, còn ô bên dưới tài khoản thêm một trò chơi bạn không sở hữu. Trò chơi từ cửa hàng khác cũng phát hành trên PlayStation sẽ hiển thị bạch kim thật, và ở chế độ cúp là hạng và nhóm DLC thật.",
         "Các trò chơi được thêm vào Steam bằng LuaTools hoặc SteamTools hiển thị thành tựu từ số liệu thống kê của chính Steam, bất kể cài đặt Steam ở trên.",
-        "Ubisoft: kết nối tài khoản của bạn trong Cài đặt > Tài khoản để thêm các trò chơi mà tài khoản sở hữu, đã cài hay chưa, cùng thành tựu, miễn là nguồn Ubisoft Connect đang bật. AW Next mở trang đăng nhập riêng của Ubisoft và không bao giờ thấy mật khẩu của bạn."
+        "Ubisoft: kết nối tài khoản của bạn trong Cài đặt > Tài khoản và đặt nguồn Ubisoft thành Đang sở hữu để thêm các trò chơi mà tài khoản sở hữu, đã cài hay chưa, cùng thành tựu. AW Next mở trang đăng nhập riêng của Ubisoft và không bao giờ thấy mật khẩu của bạn."
       ],
       "notifications": [
         "Tự động là mặc định: cửa sổ bật lên trong trò chơi khi trò chơi hiển thị được, và thông báo Windows khi không, không bao giờ cả hai.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Nhập từ EA thất bại: {error}",
     "ea-unreachable": "Không thể kết nối tới EA. Hãy thử lại sau.",
     "ubisoft-title": "Tài khoản Ubisoft",
-    "ubisoft-desc": "Không bắt buộc. Thêm các game mà tài khoản Ubisoft của bạn sở hữu, dù đã cài trên PC này hay chưa, cùng các thành tựu của chúng. AW Next mở trang đăng nhập riêng của Ubisoft và không bao giờ thấy mật khẩu của bạn. Phiên của bạn được lưu mã hóa trên PC này.",
+    "ubisoft-desc": "Không bắt buộc. Thêm các game mà tài khoản Ubisoft của bạn sở hữu, dù đã cài trên PC này hay chưa, cùng các thành tựu của chúng. Đặt Ubisoft thành Đang sở hữu trong Nguồn để hiển thị chúng. AW Next mở trang đăng nhập riêng của Ubisoft và không bao giờ thấy mật khẩu của bạn. Phiên của bạn được lưu mã hóa trên PC này.",
     "ubisoft-btn-hint": "mở cửa sổ đăng nhập Ubisoft",
     "ubisoft-connect": "Kết nối tài khoản Ubisoft",
     "ubisoft-connecting": "Đang mở cửa sổ đăng nhập Ubisoft. Hãy đóng cửa sổ để hủy.",

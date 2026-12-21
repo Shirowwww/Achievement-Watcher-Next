@@ -1635,7 +1635,7 @@
       "title": "Spelkällor",
       "officialPlatforms": {
         "title": "Officiella plattformar",
-        "description": "Skölden markerar officiella startprogram. Steam, Epic och Xbox har tre val: Inga, Installerade (spel på den här datorn) eller Ägda (hela biblioteket på ett anslutet konto). GOG Galaxy har Inga, Installerade eller Spelade (alla spel som Galaxy har speldata för). De andra är på eller av."
+        "description": "Skölden markerar officiella startprogram. Varje startprogram visar sina spel på samma skala, så långt det kan skilja nivåerna åt: Inga, Installerade (spel på den här datorn), Spelade (även spel som det har speldata för) och Ägda (hela biblioteket på ett anslutet konto)."
       },
       "legitSteam": {
         "name": "Visa Steam-spel",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Spel från EA-appen. Installerade visar de som finns på den här PC:n; Ägda lägger till alla spel på ditt EA-konto."
+        "description": "Spel från EA-appen. När du ansluter ditt konto under Konton läggs spelen det äger till."
       },
       "rockstarOfficial": {
         "description": "Spel installerade med Rockstar Games Launcher, med sina prestationslistor. Anslut ditt Rockstar Games-konto under Inställningar > Konton för att se vilka du har låst upp."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox-spel på PC (Game Pass / Microsoft Store). Anslut ditt konto under Inställningar > Konton för att se upplåsningar och sällsynthet; biblioteket följer det av sig självt. Ägda + konsoler lägger också till spel du har spelat på en Xbox 360, One eller Series.",
+        "description": "Xbox-spel på PC (Game Pass / Microsoft Store). När du ansluter ditt konto under Konton läggs upplåsningar och sällsynthet till, och Spelade + konsoler lägger till dina Xbox-konsolspel.",
       "value": {
         "none": "Inga",
         "installed": "Installerade",
         "owned": "Ägda",
-        "consoles": "Ägda + konsoler"
+        "consoles": "Ägda + konsoler",
+        "playedConsoles": "Spelade + konsoler"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Spåra prestationer från emulatorn Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Officiella data från Ubisoft Connect-klienten"
+        "description": "Officiella data från Ubisoft-klienten. När du ansluter ditt konto under Konton läggs spelen det äger till."
       },
       "gogOfficial": {
-        "description": "Officiella data från GOG Galaxy-klienten. Installerade visar spelen på den här datorn; Spelade visar även avinstallerade spel som Galaxy fortfarande har speldata för; Ägda lägger till alla spel på GOG-kontot som är anslutet under Konton.",
+        "description": "Officiella data från GOG Galaxy-klienten. När du ansluter ditt konto under Konton läggs spelen det äger till.",
         "value": {
           "none": "Inga",
           "installed": "Installerade",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Spelklienter och källor",
       "sources": [
-        "Steam, Epic Games och Xbox PC har var och en Ingen, Installerade eller Ägda under Inställningar > Källor. Ägda listar hela biblioteket för ett anslutet konto, installerat eller inte.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC och EA Desktop har var sin brytare under Inställningar > Källor. EA Desktop täcker bara spel utanför EA:s hanterade mappar.",
+        "Varje butik under Inställningar > Källor använder samma skala: Inga, Installerade, Spelade och Ägda, bara med de nivåer den kan skilja åt. Ägda listar hela biblioteket för ett anslutet konto, installerat eller inte.",
+        "Spelade listar även spel du har avinstallerat: för GOG Galaxy och Ubisoft utifrån speldata de sparar på den här datorn, för Xbox PC utifrån kontots historik. EA Desktop täcker bara spel utanför EA:s hanterade mappar.",
         "Ägda Steam-spel räknas som installerade först när Steams register bekräftar det.",
         "Steam-upplåsningar läses från statistiken som Steam sparar på den här datorn, så en privat profil fungerar. Att ansluta ett konto under Inställningar > Konton är valfritt: det lägger till spel som spelats på en annan dator och Steam Family-spel.",
         "Inställningar > Konton samlar alla inloggningar: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft och RetroAchievements. Varje bibliotek följer sitt konto av sig självt, var 6:e timme och efter varje start; Uppdatera nu hämtar det direkt.",
@@ -1820,7 +1821,7 @@
         "PlayStation-troféer visar sin valör och andelen spelare som har dem. Siffrorna kommer från Exophase; anslut ett PlayStation-konto under Inställningar > Konton för att få Sonys egna siffror för spelen på det kontot.",
         "Med ett anslutet PlayStation-konto kommer dina PlayStation-spel och -troféer in av sig själva, och fältet under kontot lägger till ett spel du inte äger. Ett spel från en annan butik som också har släppts till PlayStation visar sin riktiga platina och i trofeläge sina riktiga valörer och DLC-grupper.",
         "Spel som lagts till i Steam med LuaTools eller SteamTools visar sina prestationer från Steams egen statistik, oavsett Steam-inställningen ovan.",
-        "Ubisoft: anslut ditt konto under Inställningar > Konton för att lägga till de spel det äger, installerade eller inte, med deras prestationer, så länge källan Ubisoft Connect är aktiverad. AW Next öppnar Ubisofts egen inloggningssida och ser aldrig ditt lösenord."
+        "Ubisoft: anslut ditt konto under Inställningar > Konton och ställ källan Ubisoft på Ägda för att lägga till de spel det äger, installerade eller inte, med deras prestationer. AW Next öppnar Ubisofts egen inloggningssida och ser aldrig ditt lösenord."
       ],
       "notifications": [
         "Automatiskt är standard: popup-fönstret i spelet när spelet kan visa det och en Windows-avisering när det inte går, aldrig båda.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "EA-importen misslyckades: {error}",
     "ea-unreachable": "Det gick inte att nå EA. Försök igen senare.",
     "ubisoft-title": "Ubisoft-konto",
-    "ubisoft-desc": "Valfritt. Lägger till de spel som ditt Ubisoft-konto äger, installerade på den här datorn eller inte, med deras prestationer. AW Next öppnar Ubisofts egen inloggningssida och ser aldrig ditt lösenord. Din session lagras krypterad på den här datorn.",
+    "ubisoft-desc": "Valfritt. Lägger till de spel som ditt Ubisoft-konto äger, installerade på den här datorn eller inte, med deras prestationer. Ställ in Ubisoft på Ägda under Källor för att visa dem. AW Next öppnar Ubisofts egen inloggningssida och ser aldrig ditt lösenord. Din session lagras krypterad på den här datorn.",
     "ubisoft-btn-hint": "öppnar inloggningsfönstret för Ubisoft",
     "ubisoft-connect": "Anslut Ubisoft-konto",
     "ubisoft-connecting": "Öppnar inloggningsfönstret för Ubisoft. Stäng det för att avbryta.",

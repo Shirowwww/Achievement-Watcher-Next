@@ -1635,7 +1635,7 @@
       "title": "Játékforrások",
       "officialPlatforms": {
         "title": "Hivatalos platformok",
-        "description": "A pajzs a hivatalos indítókat jelöli. A Steam, az Epic és az Xbox három lehetőséget kínál: Nincs, Telepített (a gépen lévő játékok) vagy Birtokolt (egy csatlakoztatott fiók teljes könyvtára). A GOG Galaxy a Nincs, Telepített vagy Játszott lehetőséget kínálja (minden játék, amelyről a Galaxy játékadatot tárol). A többi be- vagy kikapcsolható."
+        "description": "A pajzs a hivatalos indítókat jelöli. Mindegyik ugyanazon a skálán listázza a játékait, amennyire meg tudja különböztetni a szinteket: Nincs, Telepített (a gépen lévő játékok), Játszott (azok a játékok is, amelyekhez játékadatot őriz) és Birtokolt (egy csatlakoztatott fiók teljes könyvtára)."
       },
       "legitSteam": {
         "name": "Steam játékok megjelenítése",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Az EA alkalmazás játékai. A Telepített az ezen a PC-n lévőket listázza; a Birtokolt hozzáadja az EA-fiókod összes játékát."
+        "description": "Az EA alkalmazás játékai. Ha a Fiókok részen csatlakoztatod a fiókodat, hozzáadódnak a fiók játékai."
       },
       "rockstarOfficial": {
         "description": "A Rockstar Games Launcherrel telepített játékok a teljesítménylistájukkal. Csatlakoztasd a Rockstar Games-fiókodat a Beállítások > Fiókok alatt, hogy lásd, melyeket oldottad fel."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC játékok (Game Pass / Microsoft Store). Csatlakoztasd a fiókodat a Beállítások > Fiókok alatt, hogy lásd a feloldásokat és a ritkaságot; a könyvtár magától követi. A Birtokolt + konzolok azokat a játékokat is hozzáadja, amelyekkel Xbox 360-on, One-on vagy Series-en játszottál.",
+        "description": "Xbox PC játékok (Game Pass / Microsoft Store). Ha a Fiókok részen csatlakoztatod a fiókodat, megjelennek a feloldások és a ritkaság, a Játszott + konzolok pedig az Xbox konzolos játékaidat is hozzáadja.",
       "value": {
         "none": "Nincs",
         "installed": "Telepített",
         "owned": "Birtokolt",
-        "consoles": "Birtokolt + konzolok"
+        "consoles": "Birtokolt + konzolok",
+        "playedConsoles": "Játszott + konzolok"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Goldberg Social Club emulátor teljesítményeinek követése"
       },
       "ubisoftOfficial": {
-        "description": "A hivatalos Ubisoft Connect kliens adatai"
+        "description": "A hivatalos Ubisoft kliens adatai. Ha a Fiókok részen csatlakoztatod a fiókodat, hozzáadódnak a fiók játékai."
       },
       "gogOfficial": {
-        "description": "A hivatalos GOG Galaxy kliens adatai. A Telepített a gépen lévő játékokat listázza; a Játszott azokat is, amelyeket eltávolítottak, de a Galaxy még őriz hozzájuk játékadatokat; a Birtokolt a Fiókok részen csatlakoztatott GOG-fiók összes játékát hozzáadja.",
+        "description": "A hivatalos GOG Galaxy kliens adatai. Ha a Fiókok részen csatlakoztatod a fiókodat, hozzáadódnak a fiók játékai.",
         "value": {
           "none": "Nincs",
           "installed": "Telepített",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Indítók és források",
       "sources": [
-        "A Steam, az Epic Games és az Xbox PC mind a „Nincs”, „Telepített” vagy „Birtokolt” lehetőséget kínálja a Beállítások > Forrás alatt. A „Birtokolt” felsorolja egy csatlakoztatott fiók teljes könyvtárát, telepítve vagy sem.",
-        "A GOG Galaxynek, az Epicnek, az Ubisoft Connectnek, az Xbox PC-nek és az EA Desktopnak saját kapcsolója van a Beállítások > Forrás alatt. Az EA Desktop csak az EA által kezelt mappákon kívüli játékokat fedi le.",
+        "A Beállítások > Forrás alatt minden áruház ugyanazt a skálát használja: „Nincs”, „Telepített”, „Játszott” és „Birtokolt”, csak azokkal a szintekkel, amelyeket meg tud különböztetni. A „Birtokolt” felsorolja egy csatlakoztatott fiók teljes könyvtárát, telepítve vagy sem.",
+        "A „Játszott” az eltávolított játékokat is felsorolja: a GOG Galaxy és az Ubisoft esetén az ezen a gépen őrzött játékadatok alapján, az Xbox PC esetén a fiókod előzményei alapján. Az EA Desktop csak az EA által kezelt mappákon kívüli játékokat fedi le.",
         "A birtokolt Steam-játékok csak akkor számítanak telepítettnek, ha a Steam rendszerleíró adatbázisa megerősíti.",
         "A Steam-feloldásokat a Steam által ezen a számítógépen tárolt statisztikákból olvassa be, így privát profil esetén is működik. A fiók csatlakoztatása a Beállítások > Fiókok alatt opcionális: hozzáadja a másik számítógépen játszott és a Steam Family játékokat.",
         "A Beállítások > Fiókok egy helyre gyűjti az összes bejelentkezést: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft és RetroAchievements. Minden könyvtár magától követi a fiókját, 6 óránként és minden indítás után; a Frissítés most azonnal letölti.",
@@ -1820,7 +1821,7 @@
         "A PlayStation-trófeák megmutatják a fokozatukat és a birtokló játékosok arányát. Az arányok az Exophase-ből származnak; csatlakoztasson PlayStation-fiókot a Beállítások > Fiókok alatt, hogy a fiók játékaihoz a Sony saját adatait kapja.",
         "Csatlakoztatott PlayStation-fiók esetén a PlayStation-játékai és -trófeái maguktól megjelennek, a fiók alatti mező pedig hozzáad egy játékot, amely nincs meg Önnek. A más áruházból származó, PlayStationön is megjelent játék a valódi platináját, trófea módban pedig a valódi fokozatait és DLC-csoportjait mutatja.",
         "A LuaTools vagy SteamTools segítségével a Steamhez adott játékok a Steam saját statisztikáiból mutatják a teljesítményeiket, bármi legyen a fenti Steam-beállítás.",
-        "Ubisoft: csatlakoztasd a fiókodat a Beállítások > Fiókok alatt, hogy hozzáadd a birtokolt játékokat, telepítve vagy sem, a teljesítményeikkel együtt, amíg az Ubisoft Connect forrás be van kapcsolva. Az AW Next magát az Ubisoft bejelentkezési oldalát nyitja meg, és soha nem látja a jelszavadat."
+        "Ubisoft: csatlakoztasd a fiókodat a Beállítások > Fiókok alatt, és állítsd az Ubisoft forrást „Birtokolt” értékre, hogy hozzáadd a birtokolt játékokat, telepítve vagy sem, a teljesítményeikkel együtt. Az AW Next magát az Ubisoft bejelentkezési oldalát nyitja meg, és soha nem látja a jelszavadat."
       ],
       "notifications": [
         "Az „Automatikus” az alapértelmezett: a játékon belüli felugró ablak, ha a játék meg tudja jeleníteni, egy Windows-értesítés, ha nem, soha nem mindkettő.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Az EA-import nem sikerült: {error}",
     "ea-unreachable": "Az EA nem érhető el. Próbáld újra később.",
     "ubisoft-title": "Ubisoft-fiók",
-    "ubisoft-desc": "Opcionális. Hozzáadja az Ubisoft-fiókodhoz tartozó játékokat, akár telepítve vannak ezen a gépen, akár nem, a teljesítményeikkel együtt. Az AW Next magát az Ubisoft bejelentkezési oldalát nyitja meg, és soha nem látja a jelszavadat. A munkameneted titkosítva tárolja ez a gép.",
+    "ubisoft-desc": "Opcionális. Hozzáadja az Ubisoft-fiókodhoz tartozó játékokat, akár telepítve vannak ezen a gépen, akár nem, a teljesítményeikkel együtt. A megjelenítésükhöz állítsd az Ubisoftot a Forrás részen Birtokolt értékre. Az AW Next magát az Ubisoft bejelentkezési oldalát nyitja meg, és soha nem látja a jelszavadat. A munkameneted titkosítva tárolja ez a gép.",
     "ubisoft-btn-hint": "megnyitja az Ubisoft bejelentkezési ablakot",
     "ubisoft-connect": "Ubisoft-fiók csatlakoztatása",
     "ubisoft-connecting": "Az Ubisoft bejelentkezési ablakának megnyitása. Zárd be a megszakításhoz.",

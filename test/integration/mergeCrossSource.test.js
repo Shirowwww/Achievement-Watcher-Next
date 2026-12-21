@@ -198,6 +198,23 @@ test('consolidateDiscoveryList keeps Galaxy as the tile over the GOG account, an
   assert.equal(achievements._internal.consolidateDiscoveryList([other, account].map(clone))[0].data.type, 'steamAPI');
 });
 
+test('consolidateDiscoveryList keeps a Ubisoft game found on this PC and on the account as one tile, either order', () => {
+  // As ubisoftOfficial.js builds them: the local record's path is its spool folder, the account's its cache.
+  const local = { appid: 'uplay-990001', source: 'Ubisoft Connect', data: { type: 'ubisoftOfficial', uplayId: '990001', path: 'C:\\spool\\user-1', spoolFilePath: 'C:\\spool\\user-1\\990001.spool', trustedInstalled: true } };
+  const account = { appid: 'uplay-990001', source: 'Ubisoft Connect', data: { type: 'ubisoftOfficial', uplayId: '990001', path: 'C:\\aw\\cache\\ubisoftAccount', spoolFilePath: null, account: true } };
+  const clone = (record) => JSON.parse(JSON.stringify(record));
+  for (const list of [
+    [local, account],
+    [account, local],
+  ]) {
+    const result = achievements._internal.consolidateDiscoveryList(list.map(clone));
+    assert.equal(result.length, 1);
+    assert.ok(result[0]._sources.some((s) => s.data.spoolFilePath), 'the local spool rides along whatever came first');
+    assert.equal(result[0].data.spoolFilePath, 'C:\\spool\\user-1\\990001.spool', 'and the tile reads it');
+    assert.equal(result[0].data.trustedInstalled, true);
+  }
+});
+
 test('official launcher and library-name helpers are exposed for the scanner', () => {
   const os = require('node:os');
   const fs = require('node:fs');

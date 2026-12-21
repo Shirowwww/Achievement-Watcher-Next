@@ -225,6 +225,36 @@ function spoolRecord(achId, time) {
   return Buffer.concat([Buffer.from([0x0a, payload.length]), payload]);
 }
 
+test('each Sources level lists its own Ubisoft games, the account only at Owned', () => {
+  const dir = userData('levels');
+  ubi.setUserDataPath(dir);
+  // Game A is installed and on the account, B was played here (a spool) and uninstalled, C is only on the account.
+  account.writeLibrary(
+    dir,
+    library([
+      accountGame('990001', 'Game A', [{ id: '1', title: 'One', description: '', icon: '', unlockedAt: 0 }]),
+      accountGame('990003', 'Game C', [{ id: '1', title: 'One', description: '', icon: '', unlockedAt: 0 }]),
+    ])
+  );
+  const { spoolRoot, achievementsRoot } = localFixture();
+  fs.writeFileSync(path.join(achievementsRoot, '990001_abcdef'), 'zip');
+  fs.writeFileSync(path.join(achievementsRoot, '990002_abcdef'), 'zip');
+  fs.writeFileSync(path.join(spoolRoot, 'user-1', '990002.spool'), spoolRecord(1, 1742423507));
+  const gameDir = path.join(spoolRoot, '..', 'Game A');
+  fs.mkdirSync(gameDir);
+  const options = { spoolRoot, achievementsRoot, installs: [{ id: '990001', dir: gameDir }] };
+  const ids = (level) => ubi.scanLevel(level, options).map((entry) => entry.appid).sort();
+
+  assert.deepEqual(ids(0), []);
+  assert.deepEqual(ids('0'), [], 'a level read back from options.ini is a string');
+  assert.deepEqual(ids(1), ['uplay-990001']);
+  assert.deepEqual(ids(2), ['uplay-990001', 'uplay-990002']);
+  assert.deepEqual(ids('3'), ['uplay-990001', 'uplay-990002', 'uplay-990003']);
+  const owned = ubi.scanLevel(3, options);
+  assert.equal(owned.find((entry) => entry.appid === 'uplay-990001').data.account, undefined, 'the game on this PC keeps its local record');
+  assert.equal(owned.find((entry) => entry.appid === 'uplay-990003').data.account, true);
+});
+
 test('an account-only game lists its achievements from the account', async () => {
   const dir = userData('schema-account');
   ubi.setUserDataPath(dir);

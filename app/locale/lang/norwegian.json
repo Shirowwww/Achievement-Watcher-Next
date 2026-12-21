@@ -1635,7 +1635,7 @@
       "title": "Spillkilder",
       "officialPlatforms": {
         "title": "Offisielle plattformer",
-        "description": "Skjoldet markerer offisielle oppstartsprogrammer. Steam, Epic og Xbox har tre valg: Ingen, Installerte (spill på denne PC-en) eller Eide (hele biblioteket til en tilkoblet konto). GOG Galaxy har Ingen, Installerte eller Spilte (alle spill Galaxy har spilldata for). De andre er på eller av."
+        "description": "Skjoldet markerer offisielle oppstartsprogrammer. Hver av dem viser spillene sine på samme skala, så langt den kan skille nivåene: Ingen, Installerte (spill på denne PC-en), Spilte (også spill den har spilldata for) og Eide (hele biblioteket til en tilkoblet konto)."
       },
       "legitSteam": {
         "name": "Vis Steam-spill",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Spill fra EA-appen. Installerte viser de som er på denne PC-en; Eide legger til alle spillene på EA-kontoen din."
+        "description": "Spill fra EA-appen. Når du kobler til kontoen din under Kontoer, legges spillene den eier til."
       },
       "rockstarOfficial": {
         "description": "Spill installert med Rockstar Games Launcher, med listen over prestasjoner. Koble til Rockstar Games-kontoen din under Innstillinger > Kontoer for å se hvilke du har låst opp."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox PC-spill (Game Pass / Microsoft Store). Koble til kontoen din under Innstillinger > Kontoer for å se opplåsinger og sjeldenhet; biblioteket følger den av seg selv. Eide + konsoller legger også til spillene du har spilt på en Xbox 360, One eller Series.",
+        "description": "Xbox PC-spill (Game Pass / Microsoft Store). Når du kobler til kontoen din under Kontoer, legges opplåsinger og sjeldenhet til, og Spilte + konsoller legger til Xbox-konsollspillene dine.",
       "value": {
         "none": "Ingen",
         "installed": "Installerte",
         "owned": "Eide",
-        "consoles": "Eide + konsoller"
+        "consoles": "Eide + konsoller",
+        "playedConsoles": "Spilte + konsoller"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Følg prestasjoner fra emulatoren Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Offisielle data fra Ubisoft Connect-klienten"
+        "description": "Offisielle data fra Ubisoft-klienten. Når du kobler til kontoen din under Kontoer, legges spillene den eier til."
       },
       "gogOfficial": {
-        "description": "Offisielle data fra GOG Galaxy-klienten. Installerte viser spillene på denne PC-en; Spilte viser også de som er avinstallert, men som Galaxy fortsatt har spilldata for; Eide legger til alle spillene på GOG-kontoen som er tilkoblet under Kontoer.",
+        "description": "Offisielle data fra GOG Galaxy-klienten. Når du kobler til kontoen din under Kontoer, legges spillene den eier til.",
         "value": {
           "none": "Ingen",
           "installed": "Installerte",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Klienter og kilder",
       "sources": [
-        "Steam, Epic Games og Xbox PC har hver Ingen, Installerte eller Eide under Innstillinger > Kilder. Eide viser hele biblioteket til en tilkoblet konto, installert eller ikke.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC og EA Desktop har hver sin bryter under Innstillinger > Kilder. EA Desktop dekker bare spill utenfor EAs administrerte mapper.",
+        "Hver butikk under Innstillinger > Kilder bruker samme skala: Ingen, Installerte, Spilte og Eide, bare med nivåene den kan skille. Eide viser hele biblioteket til en tilkoblet konto, installert eller ikke.",
+        "Spilte viser også spill du har avinstallert: for GOG Galaxy og Ubisoft ut fra spilldataene de lagrer på denne PC-en, for Xbox PC ut fra kontoens historikk. EA Desktop dekker bare spill utenfor EAs administrerte mapper.",
         "Eide Steam-spill regnes som installerte bare når Steam-registeret bekrefter det.",
         "Steam-opplåsinger leses fra statistikken Steam lagrer på denne PC-en, så en privat profil fungerer. Å koble til en konto under Innstillinger > Kontoer er valgfritt: det legger til spill spilt på en annen PC og Steam Family-spill.",
         "Innstillinger > Kontoer samler alle innloggingene: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft og RetroAchievements. Hvert bibliotek følger kontoen sin av seg selv, hver 6. time og etter hver oppstart; Oppdater nå henter det med en gang.",
@@ -1820,7 +1821,7 @@
         "PlayStation-troféer viser graden sin og andelen spillere som har dem. Andelene kommer fra Exophase; koble til en PlayStation-konto under Innstillinger > Kontoer for å få Sonys egne tall for spillene på den kontoen.",
         "Med en tilkoblet PlayStation-konto kommer PlayStation-spillene og -troféene dine inn av seg selv, og feltet under kontoen legger til et spill du ikke eier. Et spill fra en annen butikk som også er utgitt til PlayStation, viser sin ekte platina og i trofémodus sine ekte grader og DLC-grupper.",
         "Spill som er lagt til i Steam med LuaTools eller SteamTools, viser prestasjonene sine fra Steams egen statistikk, uansett Steam-innstillingen ovenfor.",
-        "Ubisoft: koble til kontoen din under Innstillinger > Kontoer for å legge til spillene den eier, installert eller ikke, med prestasjonene deres, så lenge kilden Ubisoft Connect er slått på. AW Next åpner Ubisofts egen påloggingsside og ser aldri passordet ditt."
+        "Ubisoft: koble til kontoen din under Innstillinger > Kontoer og sett kilden Ubisoft til Eide for å legge til spillene den eier, installert eller ikke, med prestasjonene deres. AW Next åpner Ubisofts egen påloggingsside og ser aldri passordet ditt."
       ],
       "notifications": [
         "Automatisk er standard: sprettoppvarselet i spillet når spillet kan vise det, et Windows-varsel når det ikke kan, aldri begge.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "EA-importen mislyktes: {error}",
     "ea-unreachable": "Kunne ikke nå EA. Prøv igjen senere.",
     "ubisoft-title": "Ubisoft-konto",
-    "ubisoft-desc": "Valgfritt. Legger til spillene Ubisoft-kontoen din eier, enten de er installert på denne PC-en eller ikke, med prestasjonene deres. AW Next åpner Ubisofts egen påloggingsside og ser aldri passordet ditt. Økten din lagres kryptert på denne PC-en.",
+    "ubisoft-desc": "Valgfritt. Legger til spillene Ubisoft-kontoen din eier, enten de er installert på denne PC-en eller ikke, med prestasjonene deres. Sett Ubisoft til Eide under Kilder for å vise dem. AW Next åpner Ubisofts egen påloggingsside og ser aldri passordet ditt. Økten din lagres kryptert på denne PC-en.",
     "ubisoft-btn-hint": "åpner påloggingsvinduet til Ubisoft",
     "ubisoft-connect": "Koble til Ubisoft-konto",
     "ubisoft-connecting": "Åpner påloggingsvinduet til Ubisoft. Lukk det for å avbryte.",

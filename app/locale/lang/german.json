@@ -1635,7 +1635,7 @@
       "title": "Spielquellen",
       "officialPlatforms": {
         "title": "Offizielle Plattformen",
-        "description": "Das Schild kennzeichnet offizielle Launcher. Steam, Epic und Xbox bieten drei Optionen: Keine, Installiert (Spiele auf diesem PC) oder Im Besitz (die ganze Bibliothek eines verbundenen Kontos). GOG Galaxy bietet Keine, Installiert oder Gespielt (alle Spiele, zu denen Galaxy Spieldaten hat). Die anderen sind ein- oder ausgeschaltet."
+        "description": "Das Schild kennzeichnet offizielle Launcher. Jeder listet seine Spiele auf derselben Skala, soweit er die Stufen unterscheiden kann: Keine, Installiert (Spiele auf diesem PC), Gespielt (auch Spiele, zu denen er Spieldaten speichert) und Im Besitz (die ganze Bibliothek eines verbundenen Kontos)."
       },
       "legitSteam": {
         "name": "Steam-Spiele anzeigen",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Spiele aus der EA-App. Installiert listet die Spiele auf diesem PC auf; Im Besitz fügt alle Spiele deines EA-Kontos hinzu."
+        "description": "Spiele aus der EA-App. Wenn du dein Konto unter Konten verbindest, werden die Spiele hinzugefügt, die es besitzt."
       },
       "rockstarOfficial": {
         "description": "Mit dem Rockstar Games Launcher installierte Spiele samt Erfolgsliste. Verbinde dein Rockstar-Games-Konto unter Einstellungen > Konten, um zu sehen, welche du freigeschaltet hast."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Xbox-PC-Spiele (Game Pass / Microsoft Store). Verbinde dein Konto unter Einstellungen > Konten, um Freischaltungen und Seltenheit zu sehen; die Bibliothek folgt ihm von selbst. Im Besitz + Konsolen nimmt auch die Spiele auf, die du auf einer Xbox 360, One oder Series gespielt hast.",
+        "description": "Xbox-PC-Spiele (Game Pass / Microsoft Store). Wenn du dein Konto unter Konten verbindest, kommen Freischaltungen und Seltenheit dazu, und Gespielt + Konsolen fügt deine Xbox-Konsolenspiele hinzu.",
       "value": {
         "none": "Keine",
         "installed": "Installiert",
         "owned": "Im Besitz",
-        "consoles": "Im Besitz + Konsolen"
+        "consoles": "Im Besitz + Konsolen",
+        "playedConsoles": "Gespielt + Konsolen"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Erfolge aus dem Goldberg-SocialClub-Emulator verfolgen"
       },
       "ubisoftOfficial": {
-        "description": "Daten des offiziellen Ubisoft-Connect-Clients"
+        "description": "Daten des offiziellen Ubisoft-Clients. Wenn du dein Konto unter Konten verbindest, werden die Spiele hinzugefügt, die es besitzt."
       },
       "gogOfficial": {
-        "description": "Daten des offiziellen GOG-Galaxy-Clients. Installiert listet die Spiele auf diesem PC auf; Gespielt enthält zusätzlich deinstallierte Spiele, für die Galaxy noch Spieldaten speichert; Im Besitz fügt alle Spiele des unter Konten verbundenen GOG-Kontos hinzu.",
+        "description": "Daten des offiziellen GOG-Galaxy-Clients. Wenn du dein Konto unter Konten verbindest, werden die Spiele hinzugefügt, die es besitzt.",
         "value": {
           "none": "Keine",
           "installed": "Installiert",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Launcher & Quellen",
       "sources": [
-        "Steam, Epic Games und Xbox PC bieten unter Einstellungen > Quelle jeweils Keine, Installiert oder Im Besitz. Im Besitz listet die gesamte Bibliothek eines verbundenen Kontos auf, installiert oder nicht.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC und EA Desktop haben unter Einstellungen > Quelle jeweils einen eigenen Schalter. EA Desktop deckt nur Spiele außerhalb der von EA verwalteten Ordner ab.",
+        "Jeder Store unter Einstellungen > Quelle nutzt dieselbe Skala: Keine, Installiert, Gespielt und Im Besitz, nur mit den Stufen, die er unterscheiden kann. Im Besitz listet die gesamte Bibliothek eines verbundenen Kontos auf, installiert oder nicht.",
+        "Gespielt listet auch Spiele, die du deinstalliert hast: bei GOG Galaxy und Ubisoft anhand der Spieldaten, die sie auf diesem PC speichern, bei Xbox PC anhand des Verlaufs deines Kontos. EA Desktop deckt nur Spiele außerhalb der von EA verwalteten Ordner ab.",
         "Eigene Steam-Spiele gelten nur dann als installiert, wenn die Steam-Registrierung dies bestätigt.",
         "Steam-Freischaltungen werden aus den Statistiken gelesen, die Steam auf diesem PC speichert, daher funktioniert auch ein privates Profil. Ein Konto unter Einstellungen > Konten zu verbinden ist optional: Es ergänzt auf einem anderen PC gespielte Spiele und Steam-Family-Spiele.",
         "Einstellungen > Konten bündelt alle Anmeldungen: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft und RetroAchievements. Jede Bibliothek folgt ihrem Konto von selbst, alle 6 Stunden und nach jedem Start; Jetzt aktualisieren holt sie sofort.",
@@ -1820,7 +1821,7 @@
         "PlayStation-Trophäen zeigen ihren Grad und den Anteil der Spieler, die sie haben. Die Quoten stammen von Exophase; verbinde unter Einstellungen > Konten ein PlayStation-Konto, um Sonys eigene Zahlen für die Spiele dieses Kontos zu erhalten.",
         "Mit verbundenem PlayStation-Konto kommen deine PlayStation-Spiele und -Trophäen von selbst, und das Feld unter dem Konto fügt ein Spiel hinzu, das du nicht besitzt. Ein Spiel aus einem anderen Shop, das auch für PlayStation erschienen ist, zeigt sein echtes Platin und im Trophäenmodus seine echten Grade und DLC-Gruppen.",
         "Spiele, die mit LuaTools oder SteamTools zu Steam hinzugefügt wurden, zeigen ihre Erfolge aus den eigenen Statistiken von Steam, unabhängig von der Steam-Einstellung oben.",
-        "Ubisoft: Verbinde dein Konto unter Einstellungen > Konten, um die Spiele hinzuzufügen, die es besitzt, installiert oder nicht, samt ihren Erfolgen, solange die Quelle Ubisoft Connect eingeschaltet ist. AW Next öffnet die eigene Anmeldeseite von Ubisoft und sieht dein Passwort nie."
+        "Ubisoft: Verbinde dein Konto unter Einstellungen > Konten und stelle die Quelle Ubisoft auf Im Besitz, um die Spiele hinzuzufügen, die es besitzt, installiert oder nicht, samt ihren Erfolgen. AW Next öffnet die eigene Anmeldeseite von Ubisoft und sieht dein Passwort nie."
       ],
       "notifications": [
         "Automatisch ist die Voreinstellung: das Pop-up im Spiel, wenn das Spiel es zeigen kann, sonst eine Windows-Benachrichtigung, nie beides.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Der EA-Import ist fehlgeschlagen: {error}",
     "ea-unreachable": "EA ist nicht erreichbar. Versuche es später erneut.",
     "ubisoft-title": "Ubisoft-Konto",
-    "ubisoft-desc": "Optional. Fügt die Spiele hinzu, die dein Ubisoft-Konto besitzt, ob auf diesem PC installiert oder nicht, samt ihren Erfolgen. AW Next öffnet die eigene Anmeldeseite von Ubisoft und sieht dein Passwort nie. Deine Sitzung wird auf diesem PC verschlüsselt gespeichert.",
+    "ubisoft-desc": "Optional. Fügt die Spiele hinzu, die dein Ubisoft-Konto besitzt, ob auf diesem PC installiert oder nicht, samt ihren Erfolgen. Stelle Ubisoft unter Quelle auf Im Besitz, um sie anzuzeigen. AW Next öffnet die eigene Anmeldeseite von Ubisoft und sieht dein Passwort nie. Deine Sitzung wird auf diesem PC verschlüsselt gespeichert.",
     "ubisoft-btn-hint": "öffnet das Ubisoft-Anmeldefenster",
     "ubisoft-connect": "Ubisoft-Konto verbinden",
     "ubisoft-connecting": "Das Ubisoft-Anmeldefenster wird geöffnet. Schließe es, um abzubrechen.",

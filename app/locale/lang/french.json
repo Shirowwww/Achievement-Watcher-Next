@@ -1635,7 +1635,7 @@
       "title": "Sources de jeu",
       "officialPlatforms": {
         "title": "Plateformes officielles",
-        "description": "Le bouclier marque les lanceurs officiels. Steam, Epic et Xbox proposent trois choix : Aucun, Installés (les jeux présents sur ce PC) ou Possédés (toute la bibliothèque d'un compte connecté). GOG Galaxy propose Aucun, Installés ou Joués (tous les jeux dont Galaxy a des données de jeu). Les autres s'activent ou se désactivent."
+        "description": "Le bouclier marque les lanceurs officiels. Chacun liste ses jeux sur la même échelle, dans la mesure où il sait distinguer les niveaux : Aucun, Installé(s) (les jeux présents sur ce PC), Joué(s) (aussi les jeux dont il garde des données de jeu) et Possédé(s) (toute la bibliothèque d’un compte connecté)."
       },
       "legitSteam": {
         "name": "Afficher les jeux Steam",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Jeux de l’application EA. Installé(s) liste ceux de ce PC ; Possédé(s) ajoute tous les jeux de ton compte EA."
+        "description": "Jeux de l’application EA. Connecter ton compte dans Comptes ajoute les jeux qu’il possède."
       },
       "rockstarOfficial": {
         "description": "Jeux installés avec le Rockstar Games Launcher, avec leur liste de succès. Connecte ton compte Rockstar Games dans Paramètres > Comptes pour voir ceux que tu as débloqués."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Jeux Xbox PC (Game Pass / Microsoft Store). Connecte ton compte dans Paramètres > Comptes pour voir les succès débloqués et leur rareté ; la bibliothèque le suit toute seule. Possédé(s) + consoles ajoute aussi les jeux auxquels tu as joué sur Xbox 360, One ou Series.",
+        "description": "Jeux Xbox PC (Game Pass / Microsoft Store). Connecter ton compte dans Comptes ajoute les succès débloqués et leur rareté, et Joué(s) + consoles ajoute tes jeux de console Xbox.",
       "value": {
         "none": "Aucun",
         "installed": "Installé(s)",
         "owned": "Possédé(s)",
-        "consoles": "Possédé(s) + consoles"
+        "consoles": "Possédé(s) + consoles",
+        "playedConsoles": "Joué(s) + consoles"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Suivre les succès de l’émulateur Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Données du client officiel Ubisoft Connect"
+        "description": "Données officielles du client Ubisoft. Connecter ton compte dans Comptes ajoute les jeux qu’il possède."
       },
       "gogOfficial": {
-        "description": "Données officielles du client GOG Galaxy. Installés liste les jeux présents sur ce PC ; Joués ajoute ceux que tu as désinstallés et dont Galaxy garde les données de jeu ; Possédés ajoute tous les jeux du compte GOG connecté dans Comptes.",
+        "description": "Données officielles du client GOG Galaxy. Connecter ton compte dans Comptes ajoute les jeux qu’il possède.",
         "value": {
           "none": "Aucun",
           "installed": "Installé(s)",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Lanceurs et sources",
       "sources": [
-        "Steam, Epic Games et Xbox PC proposent chacun Aucun, Installés ou Possédés dans Paramètres > Sources. Possédés liste toute la bibliothèque d’un compte connecté, installée ou non.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC et EA Desktop ont chacun leur interrupteur dans Paramètres > Sources. EA Desktop ne couvre que les jeux situés hors des dossiers gérés par EA.",
+        "Chaque boutique de Paramètres > Sources utilise la même échelle : Aucun, Installés, Joués et Possédés, avec seulement les niveaux qu’elle sait distinguer. Possédés liste toute la bibliothèque d’un compte connecté, installée ou non.",
+        "Joués liste aussi les jeux que tu as désinstallés : pour GOG Galaxy et Ubisoft d’après les données de jeu qu’ils gardent sur ce PC, pour Xbox PC d’après l’historique de ton compte. EA Desktop ne couvre que les jeux situés hors des dossiers gérés par EA.",
         "Les jeux Steam possédés ne comptent comme installés que si le registre Steam le confirme.",
         "Les succès Steam sont lus dans les statistiques que Steam garde sur ce PC : un profil privé fonctionne donc. Connecter un compte dans Paramètres > Comptes est facultatif et ajoute les jeux joués sur un autre PC et ceux du partage familial Steam.",
         "Paramètres > Comptes réunit toutes les connexions : Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft et RetroAchievements. Chaque bibliothèque suit son compte toute seule, toutes les 6 heures et à chaque démarrage ; Actualiser maintenant la récupère tout de suite.",
@@ -1820,7 +1821,7 @@
         "Les trophées PlayStation affichent leur grade et la part de joueurs qui les ont. Les pourcentages viennent d’Exophase ; connecte un compte PlayStation dans Paramètres > Comptes pour avoir ceux de Sony pour les jeux de ce compte.",
         "Avec un compte PlayStation connecté, tes jeux et trophées PlayStation arrivent tout seuls, et le champ sous le compte ajoute un jeu que tu ne possèdes pas. Un jeu d’une autre boutique sorti aussi sur PlayStation affiche son vrai platine, et en mode trophées ses vrais grades et groupes de DLC.",
         "Les jeux ajoutés à Steam avec LuaTools ou SteamTools affichent leurs succès d’après les statistiques propres à Steam, quel que soit le réglage Steam ci-dessus.",
-        "Ubisoft : connecte ton compte dans Paramètres > Comptes pour ajouter les jeux qu’il possède, installés ou non, avec leurs succès, tant que la source Ubisoft Connect est activée. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe."
+        "Ubisoft : connecte ton compte dans Paramètres > Comptes et règle la source Ubisoft sur Possédés pour ajouter les jeux qu’il possède, installés ou non, avec leurs succès. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe."
       ],
       "notifications": [
         "Automatique est le mode par défaut : le popup en jeu quand le jeu peut l’afficher, une notification Windows sinon, jamais les deux.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "L’import EA a échoué : {error}",
     "ea-unreachable": "Impossible de joindre EA. Réessaie plus tard.",
     "ubisoft-title": "Compte Ubisoft",
-    "ubisoft-desc": "Optionnel. Ajoute les jeux de ton compte Ubisoft, installés sur ce PC ou non, avec leurs succès. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.",
+    "ubisoft-desc": "Optionnel. Ajoute les jeux de ton compte Ubisoft, installés sur ce PC ou non, avec leurs succès. Règle Ubisoft sur Possédé(s) dans Sources pour les afficher. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.",
     "ubisoft-btn-hint": "ouvre la fenêtre de connexion Ubisoft",
     "ubisoft-connect": "Connecter le compte Ubisoft",
     "ubisoft-connecting": "Ouverture de la fenêtre de connexion Ubisoft. Ferme-la pour annuler.",

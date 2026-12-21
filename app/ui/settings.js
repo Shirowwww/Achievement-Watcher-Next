@@ -2228,7 +2228,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     })();
 
     // Ubisoft account card: Ubisoft's own sign-in page, the encrypted session and the import live in
-    // the main process (electron/ubisoftAccount.js); the games join the Ubisoft Connect source.
+    // the main process (electron/ubisoftAccount.js); the games join the Ubisoft source at its Owned level.
     (function wireUbisoftConnect() {
       const T = () => ({
         notConnected: t('xbox-not-connected', 'Not connected', 'Non connecté'),
@@ -2256,8 +2256,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         $('#ubisoft-connect-desc').text(
           t(
             'ubisoft-desc',
-            'Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. AW Next opens Ubisoft’s own sign-in page and never sees your password. Your session is stored encrypted on this PC.',
-            'Optionnel. Ajoute les jeux de ton compte Ubisoft, installés sur ce PC ou non, avec leurs succès. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.'
+            'Optional. Adds the games your Ubisoft account owns, installed on this PC or not, with their achievements. Set Ubisoft to Owned in Sources to list them. AW Next opens Ubisoft’s own sign-in page and never sees your password. Your session is stored encrypted on this PC.',
+            'Optionnel. Ajoute les jeux de ton compte Ubisoft, installés sur ce PC ou non, avec leurs succès. Règle Ubisoft sur Possédé(s) dans Sources pour les afficher. AW Next ouvre la page de connexion d’Ubisoft elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.'
           )
         );
         $('#ubisoft-connect-btn-hint').text(t('ubisoft-btn-hint', 'opens the Ubisoft sign-in window', 'ouvre la fenêtre de connexion Ubisoft'));
@@ -4757,7 +4757,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       Accounts tab. It reads the Connected badge of the account card, so the cards stay the one
       place that asks the main process.
     */
-    const SOURCE_ACCOUNTS = { legitSteam: 'steam', epicOfficial: 'epic', gogOfficial: 'gog', ea: 'ea', rockstarOfficial: 'rockstar', xboxPc: 'xbox', psnLibrary: 'psn' };
+    const SOURCE_ACCOUNTS = { legitSteam: 'steam', ubisoftOfficial: 'ubisoft', epicOfficial: 'epic', gogOfficial: 'gog', ea: 'ea', rockstarOfficial: 'rockstar', xboxPc: 'xbox', psnLibrary: 'psn' };
 
     function paintSourceAccountLink(option, account) {
       const row = $(`#option_${option}`).closest('li');

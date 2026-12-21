@@ -1635,7 +1635,7 @@
       "title": "Sumber game",
       "officialPlatforms": {
         "title": "Platform resmi",
-        "description": "Perisai menandai peluncur resmi. Steam, Epic, dan Xbox menawarkan tiga pilihan: Tidak ada, Terpasang (game di PC ini), atau Dimiliki (seluruh pustaka akun yang terhubung). GOG Galaxy menawarkan Tidak ada, Terpasang, atau Dimainkan (semua game yang data permainannya disimpan Galaxy). Yang lain hanya aktif atau nonaktif."
+        "description": "Perisai menandai peluncur resmi. Masing-masing menampilkan game-nya dengan skala yang sama, sejauh ia bisa membedakan tingkatnya: Tidak ada, Terpasang (game di PC ini), Dimainkan (juga game yang data permainannya ia simpan), dan Dimiliki (seluruh pustaka akun yang terhubung)."
       },
       "legitSteam": {
         "name": "Tampilkan Game Steam",
@@ -1664,19 +1664,20 @@
       },
       "ea": {
         "name": "EA Desktop",
-        "description": "Game dari aplikasi EA. Terpasang menampilkan game di PC ini; Dimiliki menambahkan semua game di akun EA."
+        "description": "Game dari aplikasi EA. Menghubungkan akun Anda di Akun menambahkan game yang dimilikinya."
       },
       "rockstarOfficial": {
         "description": "Game yang dipasang dengan Rockstar Games Launcher, beserta daftar pencapaiannya. Hubungkan akun Rockstar Games Anda di Pengaturan > Akun untuk melihat mana yang sudah Anda buka."
       },
       "xboxPc": {
         "name": "Xbox PC",
-        "description": "Game Xbox PC (Game Pass / Microsoft Store). Hubungkan akun Anda di Pengaturan > Akun untuk melihat pembukaan dan kelangkaan; pustaka mengikutinya dengan sendirinya. Dimiliki + konsol juga menambahkan game yang pernah Anda mainkan di Xbox 360, One, atau Series.",
+        "description": "Game Xbox PC (Game Pass / Microsoft Store). Menghubungkan akun Anda di Akun menambahkan pembukaan dan kelangkaan, dan Dimainkan + konsol menambahkan game konsol Xbox Anda.",
       "value": {
         "none": "Tidak ada",
         "installed": "Terpasang",
         "owned": "Dimiliki",
-        "consoles": "Dimiliki + konsol"
+        "consoles": "Dimiliki + konsol",
+        "playedConsoles": "Dimainkan + konsol"
       }
       },
       "importCache": {
@@ -1688,10 +1689,10 @@
         "description": "Lacak pencapaian dari emulator Goldberg Social Club"
       },
       "ubisoftOfficial": {
-        "description": "Data resmi klien Ubisoft Connect"
+        "description": "Data resmi klien Ubisoft. Menghubungkan akun Anda di Akun menambahkan game yang dimilikinya."
       },
       "gogOfficial": {
-        "description": "Data resmi klien GOG Galaxy. Terpasang menampilkan game di PC ini; Dimainkan juga menampilkan game yang sudah dicopot pemasangannya, tetapi data permainannya masih disimpan Galaxy; Dimiliki menambahkan semua game dari akun GOG yang terhubung di Akun.",
+        "description": "Data resmi klien GOG Galaxy. Menghubungkan akun Anda di Akun menambahkan game yang dimilikinya.",
         "value": {
           "none": "Tidak ada",
           "installed": "Terpasang",
@@ -1809,8 +1810,8 @@
       ],
       "sourcesTitle": "Launcher & sumber",
       "sources": [
-        "Steam, Epic Games, dan Xbox PC masing-masing menawarkan Tidak ada, Terpasang, atau Dimiliki di Pengaturan > Sumber. Dimiliki mencantumkan seluruh pustaka akun yang terhubung, terpasang atau tidak.",
-        "GOG Galaxy, Epic, Ubisoft Connect, Xbox PC, dan EA Desktop masing-masing punya sakelar sendiri di Pengaturan > Sumber. EA Desktop hanya mencakup game di luar folder yang dikelola EA.",
+        "Setiap toko di Pengaturan > Sumber memakai skala yang sama: Tidak ada, Terpasang, Dimainkan, dan Dimiliki, hanya dengan tingkat yang bisa dibedakannya. Dimiliki mencantumkan seluruh pustaka akun yang terhubung, terpasang atau tidak.",
+        "Dimainkan juga mencantumkan game yang sudah Anda copot: untuk GOG Galaxy dan Ubisoft dari data permainan yang mereka simpan di PC ini, untuk Xbox PC dari riwayat akun Anda. EA Desktop hanya mencakup game di luar folder yang dikelola EA.",
         "Game Steam yang dimiliki dianggap terpasang hanya jika registri Steam memastikannya.",
         "Pencapaian Steam dibaca dari statistik yang disimpan Steam di PC ini, sehingga profil privat tetap berfungsi. Menghubungkan akun di Pengaturan > Akun bersifat opsional: ia menambahkan game yang dimainkan di PC lain dan game Steam Family.",
         "Pengaturan > Akun mengumpulkan semua login: Steam, Epic Games, Xbox PC, PlayStation, EA, Rockstar Games, Ubisoft, dan RetroAchievements. Setiap pustaka mengikuti akunnya sendiri, setiap 6 jam dan setelah setiap peluncuran; Segarkan sekarang mengambilnya seketika.",
@@ -1820,7 +1821,7 @@
         "Piala PlayStation menampilkan tingkatnya dan persentase pemain yang memilikinya. Persentase berasal dari Exophase; hubungkan akun PlayStation di Pengaturan > Akun untuk mendapatkan angka resmi dari Sony untuk game di akun tersebut.",
         "Dengan akun PlayStation terhubung, game dan piala PlayStation Anda masuk dengan sendirinya, dan kolom di bawah akun menambahkan game yang tidak Anda miliki. Game dari toko lain yang juga rilis di PlayStation menampilkan platinum aslinya, dan dalam mode piala menampilkan tingkat serta grup DLC aslinya.",
         "Game yang ditambahkan ke Steam dengan LuaTools atau SteamTools menampilkan pencapaiannya dari statistik Steam sendiri, apa pun pengaturan Steam di atas.",
-        "Ubisoft: hubungkan akun Anda di Pengaturan > Akun untuk menambahkan game yang dimilikinya, terpasang atau tidak, beserta pencapaiannya, selama sumber Ubisoft Connect aktif. AW Next membuka halaman masuk milik Ubisoft sendiri dan tidak pernah melihat kata sandi Anda."
+        "Ubisoft: hubungkan akun Anda di Pengaturan > Akun dan atur sumber Ubisoft ke Dimiliki untuk menambahkan game yang dimilikinya, terpasang atau tidak, beserta pencapaiannya. AW Next membuka halaman masuk milik Ubisoft sendiri dan tidak pernah melihat kata sandi Anda."
       ],
       "notifications": [
         "Otomatis adalah bawaan: popup dalam game saat game bisa menampilkannya, notifikasi Windows saat tidak bisa, tidak pernah keduanya.",
@@ -2904,7 +2905,7 @@
     "ea-import-failed": "Impor EA gagal: {error}",
     "ea-unreachable": "EA tidak dapat dihubungi. Coba lagi nanti.",
     "ubisoft-title": "Akun Ubisoft",
-    "ubisoft-desc": "Opsional. Menambahkan game yang dimiliki akun Ubisoft Anda, baik terpasang di PC ini maupun tidak, beserta pencapaiannya. AW Next membuka halaman masuk milik Ubisoft sendiri dan tidak pernah melihat kata sandi Anda. Sesi Anda disimpan terenkripsi di PC ini.",
+    "ubisoft-desc": "Opsional. Menambahkan game yang dimiliki akun Ubisoft Anda, baik terpasang di PC ini maupun tidak, beserta pencapaiannya. Atur Ubisoft ke Dimiliki di Sumber untuk menampilkannya. AW Next membuka halaman masuk milik Ubisoft sendiri dan tidak pernah melihat kata sandi Anda. Sesi Anda disimpan terenkripsi di PC ini.",
     "ubisoft-btn-hint": "membuka jendela masuk Ubisoft",
     "ubisoft-connect": "Hubungkan akun Ubisoft",
     "ubisoft-connecting": "Membuka jendela masuk Ubisoft. Tutup untuk membatalkan.",

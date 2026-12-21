@@ -97,11 +97,11 @@ test('id-bound source rows have a help element and a description in every locale
     .filter((item) => item.html.includes('<option value="true"'))
     .map((item) => item.key);
   assert.deepStrictEqual([...looped].sort(), [...toggles].sort(), 'every on/off Sources row is in the id loop, and nothing else');
-  // Epic, Steam and Xbox PC are id-bound too, but apart from the loop: they carry three states
-  // rather than an on/off switch, so their options are named one by one.
-  assert.match(loaderJs, /#source-help-epicOfficial/, 'loader.js must bind the Epic help text by id');
+  // The store rows that take a level (util/sourceLevels.js) are id-bound too, apart from the loop:
+  // their options are named from the shared scale.
+  assert.match(loaderJs, /for \(const key of \['epicOfficial', 'gogOfficial', 'ubisoftOfficial'\]\)/, 'loader.js must bind the Epic, GOG and Ubisoft help texts by id');
   assert.match(loaderJs, /for \(const key of \['legitSteam', 'xboxPc'\]\)/, 'loader.js must bind the Steam and Xbox PC rows by id');
-  const list = [...looped, 'epicOfficial', 'legitSteam', 'xboxPc'];
+  const list = [...looped, 'epicOfficial', 'gogOfficial', 'ubisoftOfficial', 'legitSteam', 'xboxPc'];
 
   const rows = new Map(sourceListItems().map((item) => [item.key, item.html]));
   for (const key of list) {
