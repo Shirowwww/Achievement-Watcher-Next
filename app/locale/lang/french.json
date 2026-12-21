@@ -1682,11 +1682,12 @@
         "description": "Données du client officiel Ubisoft Connect"
       },
       "gogOfficial": {
-        "description": "Données officielles du client GOG Galaxy. Installés liste les jeux présents sur ce PC ; Joués ajoute ceux que tu as désinstallés et dont Galaxy garde les données de jeu.",
+        "description": "Données officielles du client GOG Galaxy. Installés liste les jeux présents sur ce PC ; Joués ajoute ceux que tu as désinstallés et dont Galaxy garde les données de jeu ; Possédés ajoute tous les jeux du compte GOG connecté dans Comptes.",
         "value": {
           "none": "Aucun",
           "installed": "Installé(s)",
-          "played": "Joué(s)"
+          "played": "Joué(s)",
+          "owned": "Possédé(s)"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "L’import Ubisoft a échoué : {error}",
     "ubisoft-unreachable": "Impossible de joindre Ubisoft. Réessaie plus tard.",
     "ubisoft-refresh-hint": "aussi mise à jour par un scan de la bibliothèque, au plus toutes les 6 h",
+    "gog-title": "Compte GOG",
+    "gog-desc": "Optionnel. Ajoute les jeux de ton compte GOG, avec leurs succès, leurs dates de déblocage et leur rareté, sans GOG Galaxy. Règle GOG Galaxy sur Possédé(s) dans Sources pour les afficher. AW Next ouvre la page de connexion de GOG elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.",
+    "gog-btn-hint": "ouvre la fenêtre de connexion GOG",
+    "gog-connect": "Connecter le compte GOG",
+    "gog-connecting": "Ouverture de la fenêtre de connexion GOG. Ferme-la pour annuler.",
+    "gog-connected": "Compte GOG connecté.",
+    "gog-failed": "Échec de la connexion GOG",
+    "gog-disconnected": "Compte GOG déconnecté.",
+    "gog-importing": "Importation de la bibliothèque GOG…",
+    "gog-import-done": "Bibliothèque GOG importée : {games} jeux avec succès sur {owned} possédés.",
+    "gog-import-failed": "L’import GOG a échoué : {error}",
+    "gog-unreachable": "Impossible de joindre GOG. Réessaie plus tard.",
+    "gog-heroic": "Utiliser la connexion GOG de Heroic",
+    "gog-heroic-hint": "Heroic est connecté à GOG ; AW Next ne fait que la lire",
+    "gog-heroic-connected": "Connecté par Heroic : {name}",
     "connected": "Connecté",
     "account-connected-as": "Connecté : {name}",
     "disconnect": "Déconnecter",

@@ -764,6 +764,8 @@ const onboardingDetect = require(path.join(appPath, 'util/onboardingDetect.js'))
         $(`#onboard-src-${row.key} option[value='0']`).text(own.none || values.none || t.none);
         $(`#onboard-src-${row.key} option[value='1']`).text(own.installed || values.installed || t.installed);
         $(`#onboard-src-${row.key} option[value='2']`).text(own.played || values.owned || t.owned);
+        // Only GOG has a fourth level: Galaxy's played games plus the connected account's.
+        if (own.played) $(`#onboard-src-${row.key} option[value='3']`).text(own.owned || values.owned || t.owned);
       } else {
         $(`#onboard-src-${row.key} option[value='true']`).text(t.enabled);
         $(`#onboard-src-${row.key} option[value='false']`).text(t.disabled);

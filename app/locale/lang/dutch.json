@@ -1682,11 +1682,12 @@
         "description": "Officiële gegevens van de Ubisoft Connect-client"
       },
       "gogOfficial": {
-        "description": "Officiële gegevens van de GOG Galaxy-client. Geïnstalleerd toont de games op deze pc; Gespeeld toont ook de games die zijn verwijderd maar waarvan Galaxy nog speelgegevens bewaart.",
+        "description": "Officiële gegevens van de GOG Galaxy-client. Geïnstalleerd toont de games op deze pc; Gespeeld toont ook de games die zijn verwijderd maar waarvan Galaxy nog speelgegevens bewaart; In bezit voegt alle games toe van het GOG-account dat onder Accounts is verbonden.",
         "value": {
           "none": "Geen",
           "installed": "Geïnstalleerd",
-          "played": "Gespeeld"
+          "played": "Gespeeld",
+          "owned": "In bezit"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "De Ubisoft-import is mislukt: {error}",
     "ubisoft-unreachable": "Ubisoft kon niet worden bereikt. Probeer het later opnieuw.",
     "ubisoft-refresh-hint": "ook bijgewerkt door een bibliotheekscan, hooguit elke 6 uur",
+    "gog-title": "GOG-account",
+    "gog-desc": "Optioneel. Voegt de games van je GOG-account toe, met hun prestaties, ontgrendeldata en zeldzaamheid, ook zonder GOG Galaxy. Zet GOG Galaxy onder Bronnen op In bezit om ze te tonen. AW Next opent de eigen aanmeldpagina van GOG en ziet nooit je wachtwoord. Je sessie wordt versleuteld op deze pc bewaard.",
+    "gog-btn-hint": "opent het aanmeldvenster van GOG",
+    "gog-connect": "GOG-account verbinden",
+    "gog-connecting": "Het aanmeldvenster van GOG openen. Sluit het om te annuleren.",
+    "gog-connected": "GOG-account verbonden.",
+    "gog-failed": "Aanmelden bij GOG mislukt",
+    "gog-disconnected": "GOG-account losgekoppeld.",
+    "gog-importing": "GOG-bibliotheek wordt geïmporteerd…",
+    "gog-import-done": "GOG-bibliotheek geïmporteerd: {games} games met prestaties van de {owned} die je bezit.",
+    "gog-import-failed": "De GOG-import is mislukt: {error}",
+    "gog-unreachable": "GOG kon niet worden bereikt. Probeer het later opnieuw.",
+    "gog-heroic": "GOG-aanmelding van Heroic gebruiken",
+    "gog-heroic-hint": "Heroic is aangemeld bij GOG; AW Next leest die alleen",
+    "gog-heroic-connected": "Verbonden via Heroic: {name}",
     "connected": "Verbonden",
     "account-connected-as": "Verbonden: {name}",
     "disconnect": "Loskoppelen",

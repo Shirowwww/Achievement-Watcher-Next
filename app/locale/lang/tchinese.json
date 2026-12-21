@@ -1682,11 +1682,12 @@
         "description": "Ubisoft Connect 官方用戶端資料"
       },
       "gogOfficial": {
-        "description": "GOG Galaxy 官方用戶端資料。「已安裝」列出此電腦上的遊戲；「已玩過」還會列出已解除安裝但 Galaxy 仍保留遊玩資料的遊戲。",
+        "description": "GOG Galaxy 官方用戶端資料。「已安裝」列出此電腦上的遊戲；「已玩過」還會列出已解除安裝但 Galaxy 仍保留遊玩資料的遊戲；「已擁有」會加入在「帳號」中連結的 GOG 帳戶的所有遊戲。",
         "value": {
           "none": "無",
           "installed": "已安裝",
-          "played": "已玩過"
+          "played": "已玩過",
+          "owned": "已擁有"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft 匯入失敗：{error}",
     "ubisoft-unreachable": "無法連線到 Ubisoft。請稍後再試。",
     "ubisoft-refresh-hint": "遊戲庫掃描也會更新，最多每 6 小時一次",
+    "gog-title": "GOG 帳戶",
+    "gog-desc": "選用。新增你的 GOG 帳戶中的遊戲，並附帶其成就、解鎖日期與稀有度，無需 GOG Galaxy。若要顯示它們，請在「來源」中將 GOG Galaxy 設為「已擁有」。AW Next 會開啟 GOG 自己的登入頁面，永遠不會看到你的密碼。你的工作階段會加密儲存在這台電腦上。",
+    "gog-btn-hint": "會開啟 GOG 登入視窗",
+    "gog-connect": "連結 GOG 帳戶",
+    "gog-connecting": "正在開啟 GOG 登入視窗。關閉視窗即可取消。",
+    "gog-connected": "GOG 帳戶已連結。",
+    "gog-failed": "GOG 登入失敗",
+    "gog-disconnected": "已中斷 GOG 帳戶連結。",
+    "gog-importing": "正在匯入 GOG 遊戲庫…",
+    "gog-import-done": "GOG 遊戲庫已匯入：擁有的 {owned} 款遊戲中，有 {games} 款有成就。",
+    "gog-import-failed": "GOG 匯入失敗：{error}",
+    "gog-unreachable": "無法連線到 GOG。請稍後再試。",
+    "gog-heroic": "使用 Heroic 的 GOG 登入",
+    "gog-heroic-hint": "Heroic 已登入 GOG；AW Next 只會讀取它",
+    "gog-heroic-connected": "已透過 Heroic 連結：{name}",
     "connected": "已連結",
     "account-connected-as": "已連結：{name}",
     "disconnect": "中斷連結",

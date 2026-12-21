@@ -1682,11 +1682,12 @@
         "description": "A hivatalos Ubisoft Connect kliens adatai"
       },
       "gogOfficial": {
-        "description": "A hivatalos GOG Galaxy kliens adatai. A Telepített a gépen lévő játékokat listázza; a Játszott azokat is, amelyeket eltávolítottak, de a Galaxy még őriz hozzájuk játékadatokat.",
+        "description": "A hivatalos GOG Galaxy kliens adatai. A Telepített a gépen lévő játékokat listázza; a Játszott azokat is, amelyeket eltávolítottak, de a Galaxy még őriz hozzájuk játékadatokat; a Birtokolt a Fiókok részen csatlakoztatott GOG-fiók összes játékát hozzáadja.",
         "value": {
           "none": "Nincs",
           "installed": "Telepített",
-          "played": "Játszott"
+          "played": "Játszott",
+          "owned": "Birtokolt"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Az Ubisoft-import nem sikerült: {error}",
     "ubisoft-unreachable": "Az Ubisoft nem érhető el. Próbáld újra később.",
     "ubisoft-refresh-hint": "a könyvtárellenőrzés is frissíti, legfeljebb 6 óránként",
+    "gog-title": "GOG-fiók",
+    "gog-desc": "Opcionális. Hozzáadja a GOG-fiókod játékait a teljesítményeikkel, feloldási dátumaikkal és ritkaságukkal, GOG Galaxy nélkül is. A megjelenítésükhöz állítsd a GOG Galaxyt a Forrás részen Birtokolt értékre. Az AW Next magát a GOG bejelentkezési oldalát nyitja meg, és soha nem látja a jelszavadat. A munkameneted titkosítva tárolja ez a gép.",
+    "gog-btn-hint": "megnyitja a GOG bejelentkezési ablakot",
+    "gog-connect": "GOG-fiók csatlakoztatása",
+    "gog-connecting": "A GOG bejelentkezési ablakának megnyitása. Zárd be a megszakításhoz.",
+    "gog-connected": "GOG-fiók csatlakoztatva.",
+    "gog-failed": "A GOG-bejelentkezés nem sikerült",
+    "gog-disconnected": "GOG-fiók lecsatlakoztatva.",
+    "gog-importing": "A GOG-könyvtár importálása…",
+    "gog-import-done": "GOG-könyvtár importálva: {games} játék teljesítményekkel a birtokolt {owned} közül.",
+    "gog-import-failed": "A GOG-import nem sikerült: {error}",
+    "gog-unreachable": "A GOG nem érhető el. Próbáld újra később.",
+    "gog-heroic": "A Heroic GOG-bejelentkezésének használata",
+    "gog-heroic-hint": "a Heroic be van jelentkezve a GOG-ba; az AW Next csak olvassa",
+    "gog-heroic-connected": "Csatlakoztatva a Heroicon keresztül: {name}",
     "connected": "Csatlakoztatva",
     "account-connected-as": "Csatlakoztatva: {name}",
     "disconnect": "Lecsatlakozás",

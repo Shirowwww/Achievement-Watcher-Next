@@ -31,7 +31,7 @@ test('one pass runs the network jobs in order: updates, accounts, tools, then th
 test('no job keeps a timer of its own any more', () => {
   assert.doesNotMatch(initJs, /UPDATE_RECHECK_MS|GBE_UPDATE_POLL_MS|EXTENSION_UPDATE_DELAY_MS|scheduleUpdateCheck\(8000\)/);
   assert.doesNotMatch(initJs, /function scheduleGbeOfficialUpdate|function scheduleExtensionUpdate|storedLibraryExpiring/);
-  for (const rel of ['electron/accounts.js', 'electron/eaAccount.js', 'electron/ubisoftAccount.js']) {
+  for (const rel of ['electron/accounts.js', 'electron/eaAccount.js', 'electron/ubisoftAccount.js', 'electron/gogAccount.js']) {
     const source = read(rel);
     assert.doesNotMatch(source, /setInterval\(tick|setTimeout\(\(\) => \{\s*tick\(\)/, `${rel} schedules its own refresh`);
   }
@@ -69,12 +69,13 @@ test('scans started on their own read caches; the pass, F5 and a recheck renew t
   const renderer = rendererSource();
   assert.match(renderer, /const cacheFirst = fastStart \|\| \(options && options\.cacheFirst === true\);/);
   assert.equal((read('app.js').match(/app\.onStart\(\{ cacheFirst: true \}\)/g) || []).length, 2, 'both new-install paths');
-  assert.equal((read('ui/settings.js').match(/library-changed', \(\) => app\.onStart\(\{ cacheFirst: true \}\)\)/g) || []).length, 5, 'every account import');
+  assert.equal((read('ui/settings.js').match(/library-changed', \(\) => app\.onStart\(\{ cacheFirst: true \}\)\)/g) || []).length, 6, 'every account import');
   const achievements = read('parser/achievements.js');
   assert.match(achievements, /cacheFreshness\.run\(!!\(option && option\.fastStart === true && option\.forceAchievementRecheck !== true\), \(\) => inScan\(fn\)\)/);
   assert.match(achievements, /module\.exports\.makeList = \(option, callbackProgress, onGame\) => inScanMode\(option,/);
   assert.match(achievements, /await inScanMode\(option, \(\) =>/, 'reloadGames too');
   // The main process is told which kind of scan asked.
   assert.match(read('parser/ubisoftOfficial.js'), /ipcInvoke\('ubisoft:account-refresh', \{ keepExpired: cacheFreshness\.keepsExpired\(\) \}\)/);
+  assert.match(read('parser/gogAccount.js'), /ipcInvoke\('gog:account-refresh', \{ keepExpired: cacheFreshness\.keepsExpired\(\) \}\)/);
   assert.match(read('electron/accounts.js'), /\.run\(keepExpired, \(\) => linkPsnGames\(/);
 });

@@ -1682,11 +1682,12 @@
         "description": "Ubisoft Connect 公式クライアントのデータ"
       },
       "gogOfficial": {
-        "description": "GOG Galaxy 公式クライアントのデータ。インストール済みはこの PC にあるゲームを表示し、プレイ済みはアンインストール済みでも Galaxy がプレイデータを保持しているゲームも表示します。",
+        "description": "GOG Galaxy 公式クライアントのデータ。インストール済みはこの PC にあるゲームを表示し、プレイ済みはアンインストール済みでも Galaxy がプレイデータを保持しているゲームも表示し、所有はアカウントで接続した GOG アカウントのすべてのゲームを追加します。",
         "value": {
           "none": "なし",
           "installed": "インストール済み",
-          "played": "プレイ済み"
+          "played": "プレイ済み",
+          "owned": "所有"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft のインポートに失敗しました: {error}",
     "ubisoft-unreachable": "Ubisoft に接続できませんでした。後でもう一度お試しください。",
     "ubisoft-refresh-hint": "ライブラリのスキャンでも更新されます。間隔は最短で 6 時間です",
+    "gog-title": "GOG アカウント",
+    "gog-desc": "任意です。GOG アカウントのゲームを、実績、解除日、レア度とともに、GOG Galaxy がなくても追加します。表示するには、ソースで GOG Galaxy を「所有」に設定してください。AW Next は GOG 自身のサインインページを開き、パスワードを見ることはありません。セッションは暗号化してこの PC に保存されます。",
+    "gog-btn-hint": "GOG のサインインウィンドウを開きます",
+    "gog-connect": "GOG アカウントを接続",
+    "gog-connecting": "GOG のサインインウィンドウを開いています。キャンセルするには閉じてください。",
+    "gog-connected": "GOG アカウントを接続しました。",
+    "gog-failed": "GOG へのサインインに失敗しました",
+    "gog-disconnected": "GOG アカウントを切断しました。",
+    "gog-importing": "GOG ライブラリをインポートしています…",
+    "gog-import-done": "GOG ライブラリをインポートしました: 所有する {owned} 件のうち、実績のあるゲーム {games} 件。",
+    "gog-import-failed": "GOG のインポートに失敗しました: {error}",
+    "gog-unreachable": "GOG に接続できませんでした。後でもう一度お試しください。",
+    "gog-heroic": "Heroic の GOG サインインを使用",
+    "gog-heroic-hint": "Heroic は GOG にサインイン済みです。AW Next は読み取るだけです",
+    "gog-heroic-connected": "Heroic 経由で接続済み：{name}",
     "connected": "接続済み",
     "account-connected-as": "接続済み：{name}",
     "disconnect": "切断",

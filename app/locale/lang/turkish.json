@@ -1682,11 +1682,12 @@
         "description": "Resmî Ubisoft Connect istemcisi verileri"
       },
       "gogOfficial": {
-        "description": "Resmî GOG Galaxy istemcisi verileri. Yüklü, bu bilgisayardaki oyunları listeler; Oynanan, kaldırılmış olsa bile oyun verileri Galaxy tarafından hâlâ saklanan oyunları da listeler.",
+        "description": "Resmî GOG Galaxy istemcisi verileri. Yüklü, bu bilgisayardaki oyunları listeler; Oynanan, kaldırılmış olsa bile oyun verileri Galaxy tarafından hâlâ saklanan oyunları da listeler; Sahip olunan, Hesaplar bölümünde bağlanan GOG hesabının tüm oyunlarını ekler.",
         "value": {
           "none": "Hiçbiri",
           "installed": "Yüklü",
-          "played": "Oynanan"
+          "played": "Oynanan",
+          "owned": "Sahip olunan"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft içe aktarması başarısız oldu: {error}",
     "ubisoft-unreachable": "Ubisoft’a ulaşılamadı. Daha sonra tekrar deneyin.",
     "ubisoft-refresh-hint": "kitaplık taramasıyla da güncellenir, en sık 6 saatte bir",
+    "gog-title": "GOG hesabı",
+    "gog-desc": "İsteğe bağlı. GOG hesabınızdaki oyunları başarımları, açılma tarihleri ve nadirlikleriyle birlikte, GOG Galaxy olmadan da ekler. Görüntülemek için Kaynak bölümünde GOG Galaxy’yi Sahip olunan olarak ayarlayın. AW Next, GOG’un kendi giriş sayfasını açar ve parolanızı asla görmez. Oturumunuz bu bilgisayarda şifreli saklanır.",
+    "gog-btn-hint": "GOG giriş penceresini açar",
+    "gog-connect": "GOG hesabını bağla",
+    "gog-connecting": "GOG giriş penceresi açılıyor. İptal etmek için kapatın.",
+    "gog-connected": "GOG hesabı bağlandı.",
+    "gog-failed": "GOG girişi başarısız",
+    "gog-disconnected": "GOG hesabının bağlantısı kesildi.",
+    "gog-importing": "GOG kitaplığı içe aktarılıyor…",
+    "gog-import-done": "GOG kitaplığı içe aktarıldı: sahip olunan {owned} oyundan başarımlı {games} oyun.",
+    "gog-import-failed": "GOG içe aktarması başarısız oldu: {error}",
+    "gog-unreachable": "GOG’a ulaşılamadı. Daha sonra tekrar deneyin.",
+    "gog-heroic": "Heroic’in GOG girişini kullan",
+    "gog-heroic-hint": "Heroic GOG’a giriş yapmış; AW Next yalnızca okur",
+    "gog-heroic-connected": "Heroic üzerinden bağlandı: {name}",
     "connected": "Bağlandı",
     "account-connected-as": "Bağlandı: {name}",
     "disconnect": "Bağlantıyı kes",

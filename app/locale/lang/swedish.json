@@ -1682,11 +1682,12 @@
         "description": "Officiella data från Ubisoft Connect-klienten"
       },
       "gogOfficial": {
-        "description": "Officiella data från GOG Galaxy-klienten. Installerade visar spelen på den här datorn; Spelade visar även avinstallerade spel som Galaxy fortfarande har speldata för.",
+        "description": "Officiella data från GOG Galaxy-klienten. Installerade visar spelen på den här datorn; Spelade visar även avinstallerade spel som Galaxy fortfarande har speldata för; Ägda lägger till alla spel på GOG-kontot som är anslutet under Konton.",
         "value": {
           "none": "Inga",
           "installed": "Installerade",
-          "played": "Spelade"
+          "played": "Spelade",
+          "owned": "Ägda"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft-importen misslyckades: {error}",
     "ubisoft-unreachable": "Det gick inte att nå Ubisoft. Försök igen senare.",
     "ubisoft-refresh-hint": "uppdateras också av en biblioteksskanning, högst var 6:e timme",
+    "gog-title": "GOG-konto",
+    "gog-desc": "Valfritt. Lägger till spelen på ditt GOG-konto med prestationer, upplåsningsdatum och sällsynthet, även utan GOG Galaxy. Ställ in GOG Galaxy på Ägda under Källor för att visa dem. AW Next öppnar GOGs egen inloggningssida och ser aldrig ditt lösenord. Din session lagras krypterad på den här datorn.",
+    "gog-btn-hint": "öppnar inloggningsfönstret för GOG",
+    "gog-connect": "Anslut GOG-konto",
+    "gog-connecting": "Öppnar inloggningsfönstret för GOG. Stäng det för att avbryta.",
+    "gog-connected": "GOG-kontot är anslutet.",
+    "gog-failed": "Inloggningen på GOG misslyckades",
+    "gog-disconnected": "GOG-kontot är frånkopplat.",
+    "gog-importing": "Importerar GOG-biblioteket…",
+    "gog-import-done": "GOG-biblioteket har importerats: {games} spel med prestationer av {owned} ägda.",
+    "gog-import-failed": "GOG-importen misslyckades: {error}",
+    "gog-unreachable": "Det gick inte att nå GOG. Försök igen senare.",
+    "gog-heroic": "Använd GOG-inloggningen från Heroic",
+    "gog-heroic-hint": "Heroic är inloggat på GOG; AW Next läser den bara",
+    "gog-heroic-connected": "Ansluten via Heroic: {name}",
     "connected": "Ansluten",
     "account-connected-as": "Ansluten: {name}",
     "disconnect": "Koppla från",

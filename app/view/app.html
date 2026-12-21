@@ -1580,6 +1580,7 @@
                         <option value="0"></option>
                         <option value="1"></option>
                         <option value="2" selected></option>
+                        <option value="3"></option>
                       </select>
                       <div class="next">
                         <span class="arrow"><i class="fas fa-chevron-right"></i></span>
@@ -2083,6 +2084,48 @@
                     <span class="emulator-test-copy"><strong id="ubisoft-disconnect-btn-label">Disconnect</strong></span>
                   </button>
                   <span id="ubisoft-connect-status" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <!-- GOG account: GOG's own sign-in page, or Heroic's GOG sign-in read as it is. -->
+              <div id="gog-connect" class="settings-card">
+                <div class="emulator-login-heading">
+                  <div class="title"><i class="brand-icon brand-gog" aria-hidden="true"></i> <span id="gog-connect-title">GOG account</span></div>
+                  <span class="emulator-warning is-success" id="gog-connect-badge" style="display:none"><i class="fas fa-check-circle"></i> <span id="gog-connect-badge-label">Connected</span></span>
+                </div>
+                <p id="gog-connect-desc">
+                  Optional. Adds the games your GOG account owns, with their achievements, unlock dates and rarity, without GOG Galaxy.
+                  Set GOG Galaxy to Owned in Sources to list them. AW Next opens GOG's own sign-in page and never sees your password.
+                  Your session is stored encrypted on this PC.
+                </p>
+                <div class="emulator-login-actions">
+                  <button type="button" id="gog-connect-btn" class="btn">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-in-alt"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="gog-connect-btn-label">Connect GOG account</strong>
+                      <small id="gog-connect-btn-hint">opens the GOG sign-in window</small>
+                    </span>
+                    <i class="fas fa-chevron-right emulator-test-arrow"></i>
+                  </button>
+                  <button type="button" id="gog-heroic-btn" class="btn" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-link"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="gog-heroic-btn-label">Use Heroic's GOG sign-in</strong>
+                      <small id="gog-heroic-btn-hint">Heroic is signed in to GOG; AW Next only reads it</small>
+                    </span>
+                  </button>
+                  <button type="button" id="gog-import-btn" class="btn" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-download"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="gog-import-btn-label">Refresh now</strong>
+                      <small id="gog-import-btn-hint">also updated by a library scan, at most every 6 hours</small>
+                    </span>
+                  </button>
+                  <button type="button" id="gog-disconnect-btn" class="btn secondary is-disconnect" style="display:none">
+                    <span class="emulator-test-icon"><i class="fas fa-sign-out-alt"></i></span>
+                    <span class="emulator-test-copy"><strong id="gog-disconnect-btn-label">Disconnect</strong></span>
+                  </button>
+                  <span id="gog-connect-status" aria-live="polite"></span>
                 </div>
               </div>
 
@@ -6288,6 +6331,7 @@
                         <option value="0"></option>
                         <option value="1"></option>
                         <option value="2"></option>
+                        <option value="3"></option>
                       </select>
                       <small class="onboard-field-hint" id="onboard-src-gogOfficial-hint"></small>
                     </label>

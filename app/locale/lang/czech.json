@@ -1682,11 +1682,12 @@
         "description": "Data oficiálního klienta Ubisoft Connect"
       },
       "gogOfficial": {
-        "description": "Data oficiálního klienta GOG Galaxy. Nainstalované uvádí hry v tomto počítači; Hrané uvádí i ty, které byly odinstalovány, ale k nimž Galaxy stále uchovává data o hraní.",
+        "description": "Data oficiálního klienta GOG Galaxy. Nainstalované uvádí hry v tomto počítači; Hrané uvádí i ty, které byly odinstalovány, ale k nimž Galaxy stále uchovává data o hraní; Vlastněné přidá všechny hry účtu GOG připojeného v části Účty.",
         "value": {
           "none": "Žádné",
           "installed": "Nainstalované",
-          "played": "Hrané"
+          "played": "Hrané",
+          "owned": "Vlastněné"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Import z Ubisoftu se nezdařil: {error}",
     "ubisoft-unreachable": "Ubisoft se nepodařilo kontaktovat. Zkuste to později.",
     "ubisoft-refresh-hint": "aktualizuje se také skenem knihovny, nejvýše každých 6 hodin",
+    "gog-title": "Účet GOG",
+    "gog-desc": "Volitelné. Přidá hry vašeho účtu GOG s jejich úspěchy, daty odemčení a vzácností, i bez GOG Galaxy. Pro jejich zobrazení nastavte GOG Galaxy v části Zdroj na Vlastněné. AW Next otevře přihlašovací stránku přímo od GOG a nikdy nevidí vaše heslo. Vaše relace je na tomto PC uložena šifrovaně.",
+    "gog-btn-hint": "otevře okno přihlášení GOG",
+    "gog-connect": "Připojit účet GOG",
+    "gog-connecting": "Otevírá se okno přihlášení GOG. Zavřením akci zrušíte.",
+    "gog-connected": "Účet GOG připojen.",
+    "gog-failed": "Přihlášení ke GOG se nezdařilo",
+    "gog-disconnected": "Účet GOG odpojen.",
+    "gog-importing": "Importuje se knihovna GOG…",
+    "gog-import-done": "Knihovna GOG importována: {games} her s úspěchy z {owned} vlastněných.",
+    "gog-import-failed": "Import z GOG se nezdařil: {error}",
+    "gog-unreachable": "GOG se nepodařilo kontaktovat. Zkuste to později.",
+    "gog-heroic": "Použít přihlášení GOG z Heroicu",
+    "gog-heroic-hint": "Heroic je přihlášen ke GOG; AW Next ho jen čte",
+    "gog-heroic-connected": "Připojeno přes Heroic: {name}",
     "connected": "Připojeno",
     "account-connected-as": "Připojeno: {name}",
     "disconnect": "Odpojit",

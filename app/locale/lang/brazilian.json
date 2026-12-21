@@ -1682,11 +1682,12 @@
         "description": "Dados do cliente oficial Ubisoft Connect"
       },
       "gogOfficial": {
-        "description": "Dados do cliente oficial GOG Galaxy. Instalados lista os jogos neste PC; Jogados lista também os que foram desinstalados, mas dos quais o Galaxy ainda guarda dados de jogo.",
+        "description": "Dados do cliente oficial GOG Galaxy. Instalados lista os jogos neste PC; Jogados lista também os que foram desinstalados, mas dos quais o Galaxy ainda guarda dados de jogo; Na biblioteca adiciona todos os jogos da conta GOG conectada em Contas.",
         "value": {
           "none": "Nenhum",
           "installed": "Instalados",
-          "played": "Jogados"
+          "played": "Jogados",
+          "owned": "Na biblioteca"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Falha na importação da Ubisoft: {error}",
     "ubisoft-unreachable": "Não foi possível acessar a Ubisoft. Tente novamente mais tarde.",
     "ubisoft-refresh-hint": "também atualizada por uma verificação da biblioteca, no máximo a cada 6 horas",
+    "gog-title": "Conta GOG",
+    "gog-desc": "Opcional. Adiciona os jogos da sua conta GOG, com suas conquistas, datas de desbloqueio e raridade, sem o GOG Galaxy. Defina o GOG Galaxy como Na biblioteca em Fonte para listá-los. O AW Next abre a própria página de login da GOG e nunca vê sua senha. Sua sessão é armazenada criptografada neste PC.",
+    "gog-btn-hint": "abre a janela de login da GOG",
+    "gog-connect": "Conectar conta GOG",
+    "gog-connecting": "Abrindo a janela de login da GOG. Feche-a para cancelar.",
+    "gog-connected": "Conta GOG conectada.",
+    "gog-failed": "Falha no login da GOG",
+    "gog-disconnected": "Conta GOG desconectada.",
+    "gog-importing": "Importando a biblioteca da GOG…",
+    "gog-import-done": "Biblioteca da GOG importada: {games} jogos com conquistas de {owned} possuídos.",
+    "gog-import-failed": "Falha na importação da GOG: {error}",
+    "gog-unreachable": "Não foi possível acessar a GOG. Tente novamente mais tarde.",
+    "gog-heroic": "Usar o login GOG do Heroic",
+    "gog-heroic-hint": "o Heroic está conectado à GOG; o AW Next apenas o lê",
+    "gog-heroic-connected": "Conectado pelo Heroic: {name}",
     "connected": "Conectado",
     "account-connected-as": "Conectado: {name}",
     "disconnect": "Desconectar",

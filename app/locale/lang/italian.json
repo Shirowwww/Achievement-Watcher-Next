@@ -1682,11 +1682,12 @@
         "description": "Dati del client ufficiale Ubisoft Connect"
       },
       "gogOfficial": {
-        "description": "Dati del client ufficiale GOG Galaxy. Installati elenca i giochi presenti su questo PC; Giocati elenca anche quelli disinstallati per cui Galaxy conserva ancora i dati di gioco.",
+        "description": "Dati del client ufficiale GOG Galaxy. Installati elenca i giochi presenti su questo PC; Giocati elenca anche quelli disinstallati per cui Galaxy conserva ancora i dati di gioco; Posseduti aggiunge tutti i giochi dell’account GOG collegato in Account.",
         "value": {
           "none": "Nessuno",
           "installed": "Installati",
-          "played": "Giocati"
+          "played": "Giocati",
+          "owned": "Posseduti"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Importazione Ubisoft non riuscita: {error}",
     "ubisoft-unreachable": "Impossibile raggiungere Ubisoft. Riprova più tardi.",
     "ubisoft-refresh-hint": "aggiornata anche da una scansione della libreria, al massimo ogni 6 ore",
+    "gog-title": "Account GOG",
+    "gog-desc": "Facoltativo. Aggiunge i giochi del tuo account GOG, con i loro obiettivi, le date di sblocco e la rarità, anche senza GOG Galaxy. Imposta GOG Galaxy su Posseduti in Sorgente per elencarli. AW Next apre la pagina di accesso di GOG stessa e non vede mai la tua password. La tua sessione è memorizzata cifrata su questo PC.",
+    "gog-btn-hint": "apre la finestra di accesso GOG",
+    "gog-connect": "Collega account GOG",
+    "gog-connecting": "Apertura finestra di accesso GOG. Chiudila per annullare.",
+    "gog-connected": "Account GOG collegato.",
+    "gog-failed": "Accesso GOG non riuscito",
+    "gog-disconnected": "Account GOG scollegato.",
+    "gog-importing": "Importazione della libreria GOG…",
+    "gog-import-done": "Libreria GOG importata: {games} giochi con obiettivi su {owned} posseduti.",
+    "gog-import-failed": "Importazione GOG non riuscita: {error}",
+    "gog-unreachable": "Impossibile raggiungere GOG. Riprova più tardi.",
+    "gog-heroic": "Usa l’accesso GOG di Heroic",
+    "gog-heroic-hint": "Heroic ha effettuato l’accesso a GOG; AW Next lo legge soltanto",
+    "gog-heroic-connected": "Connesso tramite Heroic: {name}",
     "connected": "Connesso",
     "account-connected-as": "Connesso: {name}",
     "disconnect": "Disconnetti",

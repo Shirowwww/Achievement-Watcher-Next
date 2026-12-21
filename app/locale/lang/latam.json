@@ -1682,11 +1682,12 @@
         "description": "Datos del cliente oficial de Ubisoft Connect"
       },
       "gogOfficial": {
-        "description": "Datos del cliente oficial de GOG Galaxy. Instalados muestra los juegos de esta PC; Jugados muestra también los desinstalados de los que Galaxy aún conserva datos de juego.",
+        "description": "Datos del cliente oficial de GOG Galaxy. Instalados muestra los juegos de esta PC; Jugados muestra también los desinstalados de los que Galaxy aún conserva datos de juego; En propiedad agrega todos los juegos de la cuenta de GOG conectada en Cuentas.",
         "value": {
           "none": "Ninguno",
           "installed": "Instalados",
-          "played": "Jugados"
+          "played": "Jugados",
+          "owned": "En propiedad"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Falló la importación de Ubisoft: {error}",
     "ubisoft-unreachable": "No se pudo conectar con Ubisoft. Inténtalo de nuevo más tarde.",
     "ubisoft-refresh-hint": "también se actualiza con un análisis de la biblioteca, como máximo cada 6 horas",
+    "gog-title": "Cuenta de GOG",
+    "gog-desc": "Opcional. Agrega los juegos de tu cuenta de GOG, con sus logros, fechas de desbloqueo y rareza, incluso sin GOG Galaxy. Configura GOG Galaxy en En propiedad en Fuente para mostrarlos. AW Next abre la propia página de inicio de sesión de GOG y nunca ve tu contraseña. Tu sesión se guarda cifrada en esta PC.",
+    "gog-btn-hint": "abre la ventana de inicio de sesión de GOG",
+    "gog-connect": "Conectar cuenta de GOG",
+    "gog-connecting": "Abriendo la ventana de inicio de sesión de GOG. Ciérrala para cancelar.",
+    "gog-connected": "Cuenta de GOG conectada.",
+    "gog-failed": "Error al iniciar sesión en GOG",
+    "gog-disconnected": "Cuenta de GOG desconectada.",
+    "gog-importing": "Importando la biblioteca de GOG…",
+    "gog-import-done": "Biblioteca de GOG importada: {games} juegos con logros de {owned} que posees.",
+    "gog-import-failed": "Falló la importación de GOG: {error}",
+    "gog-unreachable": "No se pudo conectar con GOG. Inténtalo de nuevo más tarde.",
+    "gog-heroic": "Usar el inicio de sesión de GOG de Heroic",
+    "gog-heroic-hint": "Heroic tiene sesión iniciada en GOG; AW Next solo la lee",
+    "gog-heroic-connected": "Conectado mediante Heroic: {name}",
     "connected": "Conectado",
     "account-connected-as": "Conectado: {name}",
     "disconnect": "Desconectar",

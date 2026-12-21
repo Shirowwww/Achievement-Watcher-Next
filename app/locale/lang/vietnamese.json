@@ -1682,11 +1682,12 @@
         "description": "Dữ liệu chính thức của ứng dụng Ubisoft Connect"
       },
       "gogOfficial": {
-        "description": "Dữ liệu chính thức của ứng dụng GOG Galaxy. Đã cài đặt liệt kê các game trên PC này; Đã chơi liệt kê cả những game đã gỡ cài đặt mà Galaxy vẫn giữ dữ liệu chơi.",
+        "description": "Dữ liệu chính thức của ứng dụng GOG Galaxy. Đã cài đặt liệt kê các game trên PC này; Đã chơi liệt kê cả những game đã gỡ cài đặt mà Galaxy vẫn giữ dữ liệu chơi; Đang sở hữu thêm mọi game của tài khoản GOG được kết nối trong Tài khoản.",
         "value": {
           "none": "Không",
           "installed": "Đã cài đặt",
-          "played": "Đã chơi"
+          "played": "Đã chơi",
+          "owned": "Đang sở hữu"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Nhập từ Ubisoft thất bại: {error}",
     "ubisoft-unreachable": "Không thể kết nối tới Ubisoft. Hãy thử lại sau.",
     "ubisoft-refresh-hint": "cũng được cập nhật bởi lần quét thư viện, tối đa 6 giờ một lần",
+    "gog-title": "Tài khoản GOG",
+    "gog-desc": "Không bắt buộc. Thêm các game trong tài khoản GOG của bạn, cùng thành tựu, ngày mở khóa và độ hiếm, kể cả khi không có GOG Galaxy. Đặt GOG Galaxy thành Đang sở hữu trong Nguồn để hiển thị chúng. AW Next mở trang đăng nhập riêng của GOG và không bao giờ thấy mật khẩu của bạn. Phiên của bạn được lưu mã hóa trên PC này.",
+    "gog-btn-hint": "mở cửa sổ đăng nhập GOG",
+    "gog-connect": "Kết nối tài khoản GOG",
+    "gog-connecting": "Đang mở cửa sổ đăng nhập GOG. Hãy đóng cửa sổ để hủy.",
+    "gog-connected": "Đã kết nối tài khoản GOG.",
+    "gog-failed": "Đăng nhập GOG thất bại",
+    "gog-disconnected": "Đã ngắt kết nối tài khoản GOG.",
+    "gog-importing": "Đang nhập thư viện GOG…",
+    "gog-import-done": "Đã nhập thư viện GOG: {games} trò chơi có thành tựu trong số {owned} trò chơi sở hữu.",
+    "gog-import-failed": "Nhập từ GOG thất bại: {error}",
+    "gog-unreachable": "Không thể kết nối tới GOG. Hãy thử lại sau.",
+    "gog-heroic": "Dùng đăng nhập GOG của Heroic",
+    "gog-heroic-hint": "Heroic đã đăng nhập GOG; AW Next chỉ đọc thông tin đó",
+    "gog-heroic-connected": "Đã kết nối qua Heroic: {name}",
     "connected": "Đã kết nối",
     "account-connected-as": "Đã kết nối: {name}",
     "disconnect": "Ngắt kết nối",

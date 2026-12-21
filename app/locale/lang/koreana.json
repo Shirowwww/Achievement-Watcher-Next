@@ -1682,11 +1682,12 @@
         "description": "공식 Ubisoft Connect 클라이언트 데이터"
       },
       "gogOfficial": {
-        "description": "공식 GOG Galaxy 클라이언트 데이터입니다. 설치됨은 이 PC에 있는 게임을 표시하고, 플레이함은 삭제했더라도 Galaxy에 플레이 데이터가 남아 있는 게임까지 표시합니다.",
+        "description": "공식 GOG Galaxy 클라이언트 데이터입니다. 설치됨은 이 PC에 있는 게임을 표시하고, 플레이함은 삭제했더라도 Galaxy에 플레이 데이터가 남아 있는 게임까지 표시하며, 보유 중은 계정에서 연결한 GOG 계정의 모든 게임을 추가합니다.",
         "value": {
           "none": "없음",
           "installed": "설치됨",
-          "played": "플레이함"
+          "played": "플레이함",
+          "owned": "보유 중"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft 가져오기에 실패했습니다: {error}",
     "ubisoft-unreachable": "Ubisoft에 연결할 수 없습니다. 나중에 다시 시도하세요.",
     "ubisoft-refresh-hint": "라이브러리 검사로도 업데이트되며, 최대 6시간마다 갱신됩니다",
+    "gog-title": "GOG 계정",
+    "gog-desc": "선택 사항입니다. GOG 계정의 게임을 도전 과제, 달성 날짜, 희귀도와 함께 GOG Galaxy 없이도 추가합니다. 표시하려면 소스에서 GOG Galaxy를 보유 중으로 설정하세요. AW Next는 GOG 자체 로그인 페이지를 열며 비밀번호를 절대 보지 않습니다. 세션은 암호화되어 이 PC에 저장됩니다.",
+    "gog-btn-hint": "GOG 로그인 창을 엽니다",
+    "gog-connect": "GOG 계정 연결",
+    "gog-connecting": "GOG 로그인 창을 여는 중입니다. 취소하려면 창을 닫으세요.",
+    "gog-connected": "GOG 계정을 연결했습니다.",
+    "gog-failed": "GOG 로그인 실패",
+    "gog-disconnected": "GOG 계정 연결을 해제했습니다.",
+    "gog-importing": "GOG 라이브러리를 가져오는 중…",
+    "gog-import-done": "GOG 라이브러리를 가져왔습니다: 보유한 {owned}개 중 도전 과제가 있는 게임 {games}개.",
+    "gog-import-failed": "GOG 가져오기에 실패했습니다: {error}",
+    "gog-unreachable": "GOG에 연결할 수 없습니다. 나중에 다시 시도하세요.",
+    "gog-heroic": "Heroic의 GOG 로그인 사용",
+    "gog-heroic-hint": "Heroic이 GOG에 로그인되어 있습니다. AW Next는 읽기만 합니다",
+    "gog-heroic-connected": "Heroic을 통해 연결됨: {name}",
     "connected": "연결됨",
     "account-connected-as": "연결됨: {name}",
     "disconnect": "연결 해제",

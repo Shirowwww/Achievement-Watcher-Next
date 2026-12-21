@@ -1682,11 +1682,12 @@
         "description": "Data resmi klien Ubisoft Connect"
       },
       "gogOfficial": {
-        "description": "Data resmi klien GOG Galaxy. Terpasang menampilkan game di PC ini; Dimainkan juga menampilkan game yang sudah dicopot pemasangannya, tetapi data permainannya masih disimpan Galaxy.",
+        "description": "Data resmi klien GOG Galaxy. Terpasang menampilkan game di PC ini; Dimainkan juga menampilkan game yang sudah dicopot pemasangannya, tetapi data permainannya masih disimpan Galaxy; Dimiliki menambahkan semua game dari akun GOG yang terhubung di Akun.",
         "value": {
           "none": "Tidak ada",
           "installed": "Terpasang",
-          "played": "Dimainkan"
+          "played": "Dimainkan",
+          "owned": "Dimiliki"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Impor Ubisoft gagal: {error}",
     "ubisoft-unreachable": "Ubisoft tidak dapat dihubungi. Coba lagi nanti.",
     "ubisoft-refresh-hint": "juga diperbarui oleh pemindaian pustaka, paling sering setiap 6 jam",
+    "gog-title": "Akun GOG",
+    "gog-desc": "Opsional. Menambahkan game dari akun GOG Anda, beserta pencapaian, tanggal terbuka, dan kelangkaannya, bahkan tanpa GOG Galaxy. Atur GOG Galaxy ke Dimiliki di Sumber untuk menampilkannya. AW Next membuka halaman masuk milik GOG sendiri dan tidak pernah melihat kata sandi Anda. Sesi Anda disimpan terenkripsi di PC ini.",
+    "gog-btn-hint": "membuka jendela masuk GOG",
+    "gog-connect": "Hubungkan akun GOG",
+    "gog-connecting": "Membuka jendela masuk GOG. Tutup untuk membatalkan.",
+    "gog-connected": "Akun GOG terhubung.",
+    "gog-failed": "Masuk ke GOG gagal",
+    "gog-disconnected": "Akun GOG diputus.",
+    "gog-importing": "Mengimpor pustaka GOG…",
+    "gog-import-done": "Pustaka GOG diimpor: {games} game dengan pencapaian dari {owned} yang dimiliki.",
+    "gog-import-failed": "Impor GOG gagal: {error}",
+    "gog-unreachable": "GOG tidak dapat dihubungi. Coba lagi nanti.",
+    "gog-heroic": "Gunakan login GOG dari Heroic",
+    "gog-heroic-hint": "Heroic sudah masuk ke GOG; AW Next hanya membacanya",
+    "gog-heroic-connected": "Terhubung melalui Heroic: {name}",
     "connected": "Terhubung",
     "account-connected-as": "Terhubung: {name}",
     "disconnect": "Putuskan",

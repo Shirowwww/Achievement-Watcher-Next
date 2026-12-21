@@ -1682,11 +1682,12 @@
         "description": "Officielle data fra Ubisoft Connect-klienten"
       },
       "gogOfficial": {
-        "description": "Officielle data fra GOG Galaxy-klienten. Installerede viser spillene på denne pc; Spillede viser også dem, der er afinstalleret, men som Galaxy stadig gemmer spildata for.",
+        "description": "Officielle data fra GOG Galaxy-klienten. Installerede viser spillene på denne pc; Spillede viser også dem, der er afinstalleret, men som Galaxy stadig gemmer spildata for; Ejede tilføjer alle spil på den GOG-konto, der er forbundet under Konti.",
         "value": {
           "none": "Ingen",
           "installed": "Installerede",
-          "played": "Spillede"
+          "played": "Spillede",
+          "owned": "Ejede"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft-importen mislykkedes: {error}",
     "ubisoft-unreachable": "Ubisoft kunne ikke kontaktes. Prøv igen senere.",
     "ubisoft-refresh-hint": "opdateres også af en biblioteksscanning, højst hver 6. time",
+    "gog-title": "GOG-konto",
+    "gog-desc": "Valgfrit. Tilføjer spillene på din GOG-konto med deres præstationer, oplåsningsdatoer og sjældenhed, også uden GOG Galaxy. Sæt GOG Galaxy til Ejede under Kilder for at vise dem. AW Next åbner GOGs egen loginside og ser aldrig din adgangskode. Din session gemmes krypteret på denne pc.",
+    "gog-btn-hint": "åbner GOGs loginvindue",
+    "gog-connect": "Forbind GOG-konto",
+    "gog-connecting": "Åbner GOGs loginvindue. Luk det for at annullere.",
+    "gog-connected": "GOG-kontoen er forbundet.",
+    "gog-failed": "Login til GOG mislykkedes",
+    "gog-disconnected": "Forbindelsen til GOG-kontoen er afbrudt.",
+    "gog-importing": "Importerer GOG-biblioteket…",
+    "gog-import-done": "GOG-biblioteket er importeret: {games} spil med præstationer ud af {owned} ejede.",
+    "gog-import-failed": "GOG-importen mislykkedes: {error}",
+    "gog-unreachable": "GOG kunne ikke kontaktes. Prøv igen senere.",
+    "gog-heroic": "Brug Heroics GOG-login",
+    "gog-heroic-hint": "Heroic er logget ind på GOG; AW Next læser det kun",
+    "gog-heroic-connected": "Forbundet via Heroic: {name}",
     "connected": "Forbundet",
     "account-connected-as": "Forbundet: {name}",
     "disconnect": "Afbryd forbindelsen",

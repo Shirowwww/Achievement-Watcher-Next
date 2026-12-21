@@ -1682,11 +1682,12 @@
         "description": "Ubisoft Connect -asiakasohjelman viralliset tiedot"
       },
       "gogOfficial": {
-        "description": "GOG Galaxy -asiakasohjelman viralliset tiedot. Asennetut luettelee tämän tietokoneen pelit; Pelatut luettelee myös poistetut pelit, joiden pelitietoja Galaxy vielä säilyttää.",
+        "description": "GOG Galaxy -asiakasohjelman viralliset tiedot. Asennetut luettelee tämän tietokoneen pelit; Pelatut luettelee myös poistetut pelit, joiden pelitietoja Galaxy vielä säilyttää; Omistetut lisää kaikki kohdassa Tilit yhdistetyn GOG-tilin pelit.",
         "value": {
           "none": "Ei mitään",
           "installed": "Asennetut",
-          "played": "Pelatut"
+          "played": "Pelatut",
+          "owned": "Omistetut"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft-tuonti epäonnistui: {error}",
     "ubisoft-unreachable": "Ubisoftiin ei saatu yhteyttä. Yritä myöhemmin uudelleen.",
     "ubisoft-refresh-hint": "päivittyy myös kirjastoskannauksessa, enintään 6 tunnin välein",
+    "gog-title": "GOG-tili",
+    "gog-desc": "Valinnainen. Lisää GOG-tilisi pelit saavutuksineen, avauspäivineen ja harvinaisuuksineen, myös ilman GOG Galaxya. Näytä ne asettamalla GOG Galaxy kohdassa Lähteet tilaan Omistetut. AW Next avaa GOGin oman kirjautumissivun eikä näe salasanaasi koskaan. Istuntosi tallennetaan salattuna tälle tietokoneelle.",
+    "gog-btn-hint": "avaa GOGin kirjautumisikkunan",
+    "gog-connect": "Yhdistä GOG-tili",
+    "gog-connecting": "Avataan GOGin kirjautumisikkunaa. Peruuta sulkemalla se.",
+    "gog-connected": "GOG-tili yhdistetty.",
+    "gog-failed": "GOG-kirjautuminen epäonnistui",
+    "gog-disconnected": "GOG-tilin yhteys katkaistu.",
+    "gog-importing": "Tuodaan GOG-kirjastoa…",
+    "gog-import-done": "GOG-kirjasto tuotu: {games} peliä saavutuksilla {owned} omistetusta.",
+    "gog-import-failed": "GOG-tuonti epäonnistui: {error}",
+    "gog-unreachable": "GOGiin ei saatu yhteyttä. Yritä myöhemmin uudelleen.",
+    "gog-heroic": "Käytä Heroicin GOG-kirjautumista",
+    "gog-heroic-hint": "Heroic on kirjautunut GOGiin; AW Next vain lukee sen",
+    "gog-heroic-connected": "Yhdistetty Heroicin kautta: {name}",
     "connected": "Yhdistetty",
     "account-connected-as": "Yhdistetty: {name}",
     "disconnect": "Katkaise yhteys",

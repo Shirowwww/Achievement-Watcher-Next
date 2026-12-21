@@ -1682,11 +1682,12 @@
         "description": "Ubisoft Connect 官方客户端数据"
       },
       "gogOfficial": {
-        "description": "GOG Galaxy 官方客户端数据。“已安装”列出此电脑上的游戏；“已玩过”还会列出已卸载但 Galaxy 仍保留游玩数据的游戏。",
+        "description": "GOG Galaxy 官方客户端数据。“已安装”列出此电脑上的游戏；“已玩过”还会列出已卸载但 Galaxy 仍保留游玩数据的游戏；“拥有”会添加在“账号”中连接的 GOG 账户的所有游戏。",
         "value": {
           "none": "无",
           "installed": "已安装",
-          "played": "已玩过"
+          "played": "已玩过",
+          "owned": "拥有"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft 导入失败：{error}",
     "ubisoft-unreachable": "无法连接到 Ubisoft。请稍后再试。",
     "ubisoft-refresh-hint": "游戏库扫描也会更新，最多每 6 小时一次",
+    "gog-title": "GOG 账户",
+    "gog-desc": "可选。添加你的 GOG 账户中的游戏，附带其成就、解锁日期和稀有度，无需 GOG Galaxy。要显示它们，请在“来源”中将 GOG Galaxy 设为“拥有”。AW Next 会打开 GOG 自己的登录页面，永远不会看到你的密码。会话以加密形式保存在本机。",
+    "gog-btn-hint": "打开 GOG 登录窗口",
+    "gog-connect": "连接 GOG 账户",
+    "gog-connecting": "正在打开 GOG 登录窗口。关闭该窗口即可取消。",
+    "gog-connected": "GOG 账户已连接。",
+    "gog-failed": "GOG 登录失败",
+    "gog-disconnected": "GOG 账户已断开。",
+    "gog-importing": "正在导入 GOG 游戏库…",
+    "gog-import-done": "GOG 游戏库已导入：拥有的 {owned} 款游戏中，有 {games} 款有成就。",
+    "gog-import-failed": "GOG 导入失败：{error}",
+    "gog-unreachable": "无法连接到 GOG。请稍后再试。",
+    "gog-heroic": "使用 Heroic 的 GOG 登录",
+    "gog-heroic-hint": "Heroic 已登录 GOG；AW Next 只读取它",
+    "gog-heroic-connected": "已通过 Heroic 连接：{name}",
     "connected": "已连接",
     "account-connected-as": "已连接：{name}",
     "disconnect": "断开连接",

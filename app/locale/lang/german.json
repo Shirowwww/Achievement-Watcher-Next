@@ -1682,11 +1682,12 @@
         "description": "Daten des offiziellen Ubisoft-Connect-Clients"
       },
       "gogOfficial": {
-        "description": "Daten des offiziellen GOG-Galaxy-Clients. Installiert listet die Spiele auf diesem PC auf; Gespielt enthält zusätzlich deinstallierte Spiele, für die Galaxy noch Spieldaten speichert.",
+        "description": "Daten des offiziellen GOG-Galaxy-Clients. Installiert listet die Spiele auf diesem PC auf; Gespielt enthält zusätzlich deinstallierte Spiele, für die Galaxy noch Spieldaten speichert; Im Besitz fügt alle Spiele des unter Konten verbundenen GOG-Kontos hinzu.",
         "value": {
           "none": "Keine",
           "installed": "Installiert",
-          "played": "Gespielt"
+          "played": "Gespielt",
+          "owned": "Im Besitz"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Der Ubisoft-Import ist fehlgeschlagen: {error}",
     "ubisoft-unreachable": "Ubisoft ist nicht erreichbar. Versuche es später erneut.",
     "ubisoft-refresh-hint": "wird auch von einem Bibliotheksscan aktualisiert, höchstens alle 6 Stunden",
+    "gog-title": "GOG-Konto",
+    "gog-desc": "Optional. Fügt die Spiele deines GOG-Kontos hinzu, samt Erfolgen, Freischaltdaten und Seltenheit, auch ohne GOG Galaxy. Stelle GOG Galaxy unter Quelle auf Im Besitz, um sie anzuzeigen. AW Next öffnet die eigene Anmeldeseite von GOG und sieht dein Passwort nie. Deine Sitzung wird auf diesem PC verschlüsselt gespeichert.",
+    "gog-btn-hint": "öffnet das GOG-Anmeldefenster",
+    "gog-connect": "GOG-Konto verbinden",
+    "gog-connecting": "Das GOG-Anmeldefenster wird geöffnet. Schließe es, um abzubrechen.",
+    "gog-connected": "GOG-Konto verbunden.",
+    "gog-failed": "GOG-Anmeldung fehlgeschlagen",
+    "gog-disconnected": "GOG-Konto getrennt.",
+    "gog-importing": "GOG-Bibliothek wird importiert…",
+    "gog-import-done": "GOG-Bibliothek importiert: {games} von {owned} Spielen im Besitz haben Erfolge.",
+    "gog-import-failed": "Der GOG-Import ist fehlgeschlagen: {error}",
+    "gog-unreachable": "GOG ist nicht erreichbar. Versuche es später erneut.",
+    "gog-heroic": "GOG-Anmeldung von Heroic verwenden",
+    "gog-heroic-hint": "Heroic ist bei GOG angemeldet; AW Next liest sie nur",
+    "gog-heroic-connected": "Über Heroic verbunden: {name}",
     "connected": "Verbunden",
     "account-connected-as": "Verbunden: {name}",
     "disconnect": "Trennen",

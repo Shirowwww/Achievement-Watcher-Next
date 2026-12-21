@@ -2360,6 +2360,155 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       refresh();
     })();
 
+    // GOG account card: GOG's own sign-in page or Heroic's GOG sign-in, the encrypted session and the
+    // import live in the main process (electron/gogAccount.js); the games join the GOG Galaxy source.
+    (function wireGogConnect() {
+      const T = () => ({
+        notConnected: t('xbox-not-connected', 'Not connected', 'Non connecté'),
+        connecting: t('gog-connecting', 'Opening the GOG sign-in window. Close it to cancel.', 'Ouverture de la fenêtre de connexion GOG. Ferme-la pour annuler.'),
+        connected: t('gog-connected', 'GOG account connected.', 'Compte GOG connecté.'),
+        cancelled: t('xbox-cancelled', 'Sign-in cancelled.', 'Connexion annulée.'),
+        failed: t('gog-failed', 'GOG sign-in failed', 'Échec de la connexion GOG'),
+        timeout: t('ubisoft-timeout', 'The sign-in window stayed open too long and was closed.', 'La fenêtre de connexion est restée ouverte trop longtemps et a été fermée.'),
+        noKeyring: t('ubisoft-no-keyring', 'No system keyring could protect the session, so the sign-in was not kept.', 'Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.'),
+        needsReconnect: t('steam-needs-reconnect', 'Session expired, reconnect needed.', 'Session expirée, reconnexion nécessaire.'),
+        disconnected: t('gog-disconnected', 'GOG account disconnected.', 'Compte GOG déconnecté.'),
+        importing: t('gog-importing', 'Importing the GOG library…', 'Importation de la bibliothèque GOG…'),
+        unreachable: t('gog-unreachable', 'GOG could not be reached. Try again later.', 'Impossible de joindre GOG. Réessaie plus tard.'),
+      });
+      const status = $('#gog-connect-status');
+      const badge = $('#gog-connect-badge');
+      const connectBtn = $('#gog-connect-btn');
+      const heroicBtn = $('#gog-heroic-btn');
+      const importBtn = $('#gog-import-btn');
+      const disconnectBtn = $('#gog-disconnect-btn');
+      const setStatus = (text, cls = '') => status.removeClass('success error running').addClass(cls).text(text || '');
+      const busy = (btn, on) => btn.toggleClass('disabled', on).css('pointer-events', on ? 'none' : '');
+      let lastStatus = null;
+
+      registerLocaleRefresh(function applyGogLabels() {
+        $('#gog-connect-title').text(t('gog-title', 'GOG account', 'Compte GOG'));
+        $('#gog-connect-desc').text(
+          t(
+            'gog-desc',
+            'Optional. Adds the games your GOG account owns, with their achievements, unlock dates and rarity, without GOG Galaxy. Set GOG Galaxy to Owned in Sources to list them. AW Next opens GOG’s own sign-in page and never sees your password. Your session is stored encrypted on this PC.',
+            'Optionnel. Ajoute les jeux de ton compte GOG, avec leurs succès, leurs dates de déblocage et leur rareté, sans GOG Galaxy. Règle GOG Galaxy sur Possédés dans Sources pour les afficher. AW Next ouvre la page de connexion de GOG elle-même et ne voit jamais ton mot de passe. Ta session est stockée chiffrée sur ce PC.'
+          )
+        );
+        $('#gog-connect-btn-hint').text(t('gog-btn-hint', 'opens the GOG sign-in window', 'ouvre la fenêtre de connexion GOG'));
+        $('#gog-heroic-btn-label').text(t('gog-heroic', 'Use Heroic’s GOG sign-in', 'Utiliser la connexion GOG de Heroic'));
+        $('#gog-heroic-btn-hint').text(t('gog-heroic-hint', 'Heroic is signed in to GOG; AW Next only reads it', 'Heroic est connecté à GOG ; AW Next ne fait que la lire'));
+        $('#gog-import-btn-label').text(t('account-refresh-now', 'Refresh now', 'Actualiser maintenant'));
+        $('#gog-import-btn-hint').text(t('ubisoft-refresh-hint', 'also updated by a library scan, at most every 6 hours', 'aussi mise à jour par un scan de la bibliothèque, au plus toutes les 6 h'));
+        $('#gog-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
+        $('#gog-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
+        if (lastStatus) repaintAccountState(status, () => paintStatus(lastStatus));
+      });
+
+      async function refresh() {
+        let s = {};
+        try {
+          s = (await ipcRenderer.invoke('gog:status')) || {};
+        } catch {}
+        lastStatus = s;
+        paintStatus(s);
+        status.data('stateText', status.text());
+      }
+
+      function connectedText(s) {
+        if (s.kind !== 'heroic') return accountConnectedAs(s.displayName);
+        return t('gog-heroic-connected', 'Connected through Heroic: {name}', 'Connecté par Heroic : {name}', { name: s.displayName || 'GOG' });
+      }
+
+      function paintStatus(s) {
+        const live = !!s.connected && !s.needsReconnect;
+        badge.toggle(live);
+        importBtn.toggle(live);
+        disconnectBtn.toggle(!!s.connected);
+        heroicBtn.toggle(!!s.heroicFound && !live);
+        $('#gog-connect-btn-label').text(s.connected ? t('xbox-reconnect', 'Reconnect', 'Reconnecter') : t('gog-connect', 'Connect GOG account', 'Connecter le compte GOG'));
+        if (s.connected && s.needsReconnect) setStatus(T().needsReconnect, 'error');
+        else if (s.connected) setStatus(connectedText(s), 'success');
+        else if (!status.hasClass('error')) setStatus(T().notConnected);
+      }
+
+      function errorText(code) {
+        if (code === 'gog-reconnect') return T().needsReconnect;
+        if (code === 'gog-unreachable') return T().unreachable;
+        if (code === 'gog-no-keyring') return T().noKeyring;
+        if (code === 'login-timeout') return T().timeout;
+        if (code === 'window-closed') return T().cancelled;
+        return t('gog-import-failed', 'The GOG import failed: {error}', 'L’import GOG a échoué : {error}', { error: code || '?' });
+      }
+
+      async function runImport() {
+        busy(importBtn, true);
+        setStatus(T().importing, 'running');
+        try {
+          const res = (await ipcRenderer.invoke('gog:import')) || {};
+          if (!res.ok) {
+            setStatus(errorText(res.error), 'error');
+            return;
+          }
+          const r = res.result || {};
+          const done = { games: r.games || 0, owned: r.owned || 0 };
+          setStatus(t('gog-import-done', 'GOG library imported: {games} games with achievements out of {owned} owned.', 'Bibliothèque GOG importée : {games} jeux avec succès sur {owned} possédés.', done), 'success');
+          if (r.changed) app.onStart();
+        } catch (err) {
+          setStatus(errorText(err.message || String(err)), 'error');
+        } finally {
+          busy(importBtn, false);
+          refresh();
+        }
+      }
+
+      // Both ways in end the same: connected, then the library imported once.
+      async function connectWith(channel, btn) {
+        if (btn.hasClass('disabled')) return;
+        busy(btn, true);
+        if (channel === 'gog:login') setStatus(T().connecting, 'running');
+        try {
+          const res = (await ipcRenderer.invoke(channel)) || {};
+          if (res.ok) {
+            setStatus(T().connected, 'success');
+            await refresh();
+            runImport();
+          } else if (['window-closed', 'login-timeout', 'gog-no-keyring'].includes(res.error)) setStatus(errorText(res.error), 'error');
+          else setStatus(`${T().failed}${res.error ? ': ' + res.error : ''}`, 'error');
+        } catch (err) {
+          setStatus(`${T().failed}: ${err.message || err}`, 'error');
+        } finally {
+          busy(btn, false);
+          refresh();
+        }
+      }
+
+      connectBtn.off('click').on('click', () => connectWith('gog:login', connectBtn));
+      heroicBtn.off('click').on('click', () => connectWith('gog:use-heroic', heroicBtn));
+      importBtn.off('click').on('click', function () {
+        if (!importBtn.hasClass('disabled')) runImport();
+      });
+
+      disconnectBtn.off('click').on('click', async function () {
+        try {
+          await ipcRenderer.invoke('gog:logout');
+          setStatus(T().disconnected);
+        } catch (err) {
+          setStatus(`${err.message || err}`, 'error');
+        }
+        refresh();
+      });
+
+      // A scan found the account's library changed, or the account was disconnected.
+      ipcRenderer.on('gog:library-changed', () => app.onStart({ cacheFirst: true }));
+      ipcRenderer.on('gog:import-progress', (_event, p) => {
+        if (p && p.total) setStatus(`${T().importing} ${p.current}/${p.total}`, 'running');
+      });
+
+      window.addEventListener('aw-accounts-changed', refresh);
+      refresh();
+    })();
+
     // Gives AW the real owned/Family library that the ghost-game filter reads. The Valve sign-in
     // window and encrypted session live in the main process (init.js steam:* IPC); no password here.
     (function wireSteamConnect() {
@@ -4539,7 +4688,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       Accounts tab. It reads the Connected badge of the account card, so the cards stay the one
       place that asks the main process.
     */
-    const SOURCE_ACCOUNTS = { legitSteam: 'steam', epicOfficial: 'epic', ea: 'ea', rockstarOfficial: 'rockstar', xboxPc: 'xbox', psnLibrary: 'psn' };
+    const SOURCE_ACCOUNTS = { legitSteam: 'steam', epicOfficial: 'epic', gogOfficial: 'gog', ea: 'ea', rockstarOfficial: 'rockstar', xboxPc: 'xbox', psnLibrary: 'psn' };
 
     function paintSourceAccountLink(option, account) {
       const row = $(`#option_${option}`).closest('li');

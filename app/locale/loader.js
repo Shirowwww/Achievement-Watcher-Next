@@ -1126,8 +1126,8 @@ function translateUI(lang, locale, template) {
     $("#option_ea option[value='1']").text(clear(template.settings.source.epicOfficial.value.installed));
     $("#option_ea option[value='2']").text(clear(template.settings.source.epicOfficial.value.owned));
   }
-  // GOG Galaxy has three states too, but its widest one is the games Galaxy has play data for rather
-  // than everything the account owns, so it keeps words of its own.
+  // GOG Galaxy has its own words: "played" is the games Galaxy has play data for, and "owned" adds
+  // everything the GOG account connected in Accounts owns.
   if (template.settings.source.gogOfficial) {
     const gogSource = template.settings.source.gogOfficial;
     if (gogSource.description) $('#source-help-gogOfficial').text(clear(gogSource.description));
@@ -1135,6 +1135,7 @@ function translateUI(lang, locale, template) {
       $("#option_gogOfficial option[value='0']").text(clear(gogSource.value.none));
       $("#option_gogOfficial option[value='1']").text(clear(gogSource.value.installed));
       $("#option_gogOfficial option[value='2']").text(clear(gogSource.value.played));
+      $("#option_gogOfficial option[value='3']").text(clear(gogSource.value.owned));
     }
   }
   // Steam and Xbox PC sit in the official launchers card with the same three states, but their names

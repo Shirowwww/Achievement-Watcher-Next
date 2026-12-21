@@ -1682,11 +1682,12 @@
         "description": "Official Ubisoft Connect client data"
       },
       "gogOfficial": {
-        "description": "Official GOG Galaxy client data. Installed lists the games on this PC; Played also lists the ones you uninstalled that Galaxy still keeps play data for.",
+        "description": "Official GOG Galaxy client data. Installed lists the games on this PC; Played also lists the ones you uninstalled that Galaxy still keeps play data for; Owned adds every game of the GOG account connected in Accounts.",
         "value": {
           "none": "None",
           "installed": "Installed",
-          "played": "Played"
+          "played": "Played",
+          "owned": "Owned"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "The Ubisoft import failed: {error}",
     "ubisoft-unreachable": "Ubisoft could not be reached. Try again later.",
     "ubisoft-refresh-hint": "also updated by a library scan, at most every 6 hours",
+    "gog-title": "GOG account",
+    "gog-desc": "Optional. Adds the games your GOG account owns, with their achievements, unlock dates and rarity, without GOG Galaxy. Set GOG Galaxy to Owned in Sources to list them. AW Next opens GOG’s own sign-in page and never sees your password. Your session is stored encrypted on this PC.",
+    "gog-btn-hint": "opens the GOG sign-in window",
+    "gog-connect": "Connect GOG account",
+    "gog-connecting": "Opening the GOG sign-in window. Close it to cancel.",
+    "gog-connected": "GOG account connected.",
+    "gog-failed": "GOG sign-in failed",
+    "gog-disconnected": "GOG account disconnected.",
+    "gog-importing": "Importing the GOG library…",
+    "gog-import-done": "GOG library imported: {games} games with achievements out of {owned} owned.",
+    "gog-import-failed": "The GOG import failed: {error}",
+    "gog-unreachable": "GOG could not be reached. Try again later.",
+    "gog-heroic": "Use Heroic’s GOG sign-in",
+    "gog-heroic-hint": "Heroic is signed in to GOG; AW Next only reads it",
+    "gog-heroic-connected": "Connected through Heroic: {name}",
     "connected": "Connected",
     "account-connected-as": "Connected: {name}",
     "disconnect": "Disconnect",

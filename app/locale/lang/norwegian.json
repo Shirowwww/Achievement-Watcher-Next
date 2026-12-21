@@ -1682,11 +1682,12 @@
         "description": "Offisielle data fra Ubisoft Connect-klienten"
       },
       "gogOfficial": {
-        "description": "Offisielle data fra GOG Galaxy-klienten. Installerte viser spillene på denne PC-en; Spilte viser også de som er avinstallert, men som Galaxy fortsatt har spilldata for.",
+        "description": "Offisielle data fra GOG Galaxy-klienten. Installerte viser spillene på denne PC-en; Spilte viser også de som er avinstallert, men som Galaxy fortsatt har spilldata for; Eide legger til alle spillene på GOG-kontoen som er tilkoblet under Kontoer.",
         "value": {
           "none": "Ingen",
           "installed": "Installerte",
-          "played": "Spilte"
+          "played": "Spilte",
+          "owned": "Eide"
         }
       },
       "epicOfficial": {
@@ -2908,6 +2909,21 @@
     "ubisoft-import-failed": "Ubisoft-importen mislyktes: {error}",
     "ubisoft-unreachable": "Kunne ikke nå Ubisoft. Prøv igjen senere.",
     "ubisoft-refresh-hint": "oppdateres også av en bibliotekskanning, høyst hver 6. time",
+    "gog-title": "GOG-konto",
+    "gog-desc": "Valgfritt. Legger til spillene på GOG-kontoen din med prestasjoner, opplåsingsdatoer og sjeldenhet, også uten GOG Galaxy. Sett GOG Galaxy til Eide under Kilder for å vise dem. AW Next åpner GOGs egen påloggingsside og ser aldri passordet ditt. Økten din lagres kryptert på denne PC-en.",
+    "gog-btn-hint": "åpner påloggingsvinduet til GOG",
+    "gog-connect": "Koble til GOG-konto",
+    "gog-connecting": "Åpner påloggingsvinduet til GOG. Lukk det for å avbryte.",
+    "gog-connected": "GOG-kontoen er tilkoblet.",
+    "gog-failed": "Påloggingen til GOG mislyktes",
+    "gog-disconnected": "GOG-kontoen er koblet fra.",
+    "gog-importing": "Importerer GOG-biblioteket…",
+    "gog-import-done": "GOG-biblioteket er importert: {games} spill med prestasjoner av {owned} eide.",
+    "gog-import-failed": "GOG-importen mislyktes: {error}",
+    "gog-unreachable": "Kunne ikke nå GOG. Prøv igjen senere.",
+    "gog-heroic": "Bruk GOG-påloggingen fra Heroic",
+    "gog-heroic-hint": "Heroic er logget på GOG; AW Next bare leser den",
+    "gog-heroic-connected": "Tilkoblet via Heroic: {name}",
     "connected": "Tilkoblet",
     "account-connected-as": "Tilkoblet: {name}",
     "disconnect": "Koble fra",
