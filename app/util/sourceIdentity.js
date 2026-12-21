@@ -124,6 +124,16 @@ function libraryBadgeOf(label) {
   return family === 'steam' ? '' : family;
 }
 
+/*
+  The text of a Nintendo badge: TrophyNX for the console app, else the emulators holding the game's
+  saves ("Ryujinx / Eden"), or '' when none is named so the caller says "Switch emulator".
+*/
+function nintendoBadgeText(label, emulatorNames) {
+  if (rowOf(label) !== SOURCE_ROWS['switch emulator']) return 'TrophyNX';
+  const names = Array.isArray(emulatorNames) ? emulatorNames.filter((name) => typeof name === 'string' && name.trim()) : [];
+  return names.join(' / ');
+}
+
 // The icon file under Source/, or '' for the default Steam one.
 function sourceIconFile(label) {
   return rowOf(label).icon || '';
@@ -176,6 +186,7 @@ module.exports = {
   SOURCE_LABEL,
   isClassifiedSource,
   libraryBadgeOf,
+  nintendoBadgeText,
   sourceIconFile,
   portConsoleFamily,
   portIconFile,

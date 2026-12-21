@@ -4203,9 +4203,11 @@ function detectedSourcePresentationFor(game) {
     case 'retroachievements':
       // A brand name, the same in every language.
       return { img: getSourceImg('RetroAchievements'), label: 'RetroAchievements', kind };
-    case 'nintendo':
-      // TrophyNX on a modded Switch, a project name like RetroAchievements; Nintendo shares the ports' logo.
-      return { img: getSourceImg(sourceIdentity.portIconFile('Nintendo Switch')), label: 'TrophyNX', kind };
+    case 'nintendo': {
+      // TrophyNX (a project name, like RetroAchievements) or the Switch emulator; Nintendo shares the ports' logo.
+      const label = sourceIdentity.nintendoBadgeText(source, game && game.emulatorNames) || t('switch-emulator', 'Switch emulator', 'Émulateur Switch');
+      return { img: getSourceImg(sourceIdentity.portIconFile('Nintendo Switch')), label, kind };
+    }
     default:
       break;
   }
