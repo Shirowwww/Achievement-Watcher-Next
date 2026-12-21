@@ -12,7 +12,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { FtpClient, FtpError, resolveLocalHost, parsePort, DEFAULT_TIMEOUT_MS } = require('../util/ftpClient.js');
+const { FtpError, openSession } = require('../util/ftpClient.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const stfs = require('./stfs.js');
 const x360Profile = require('./x360Profile.js');
@@ -42,59 +42,6 @@ const printable = (value) =>
     .replace(/[\u0000-\u001f\u007f]/g, '')
     .trim()
     .slice(0, MAX_NAME_CHARS);
-
-const isLoginRefused = (err) => err instanceof FtpError && /^ftp-5\d\d$/.test(err.code);
-
-// ---- Session ----------------------------------------------------------------------------------
-
-/*
-  One logical connection, opened again after a transfer that timed out or went over its cap. Each
-  known login is tried in turn on the first connection; the one accepted is reused for the next.
-*/
-function makeSession(factory, address, port, timeoutMs) {
-  let client = null;
-  let login = null;
-  const open = async (account) => {
-    const candidate = factory({ host: address, port, timeoutMs, ...account });
-    try {
-      await candidate.connect();
-      return candidate;
-    } catch (err) {
-      await candidate.close();
-      throw err;
-    }
-  };
-  const ensure = async () => {
-    if (client && client.usable) return client;
-    for (const account of login ? [login] : LOGINS) {
-      try {
-        client = await open(account);
-        login = account;
-        return client;
-      } catch (err) {
-        if (!isLoginRefused(err)) throw err;
-      }
-    }
-    throw new FtpError('ftp-login-refused');
-  };
-  return {
-    ensure,
-    async list(dir) {
-      const live = await ensure();
-      try {
-        return await live.list(dir);
-      } catch (err) {
-        // A refused path is a folder this console does not have; a timeout or a drop is not.
-        if (err instanceof FtpError && /^ftp-[45]\d\d$/.test(err.code)) return [];
-        throw err;
-      }
-    },
-    async fetch(remote, maxBytes) {
-      return (await ensure()).retrieve(remote, maxBytes);
-    },
-    close: async () => (client ? client.close() : undefined),
-  };
-}
 
 // ---- Profiles ---------------------------------------------------------------------------------
 
@@ -159,13 +106,8 @@ function importRootOf(options) {
   an FtpError code the Settings card can word.
 */
 async function withConsole(options, work) {
-  const timeoutMs = options.timeoutMs || DEFAULT_TIMEOUT_MS;
-  const address = await resolveLocalHost(options.host, { allowPublic: options.allowPublic === true, lookup: options.lookup, timeoutMs });
-  const port = parsePort(options.port, DEFAULT_PORT);
-  const factory = options.ftpFactory || ((opts) => new FtpClient(opts));
-  const session = makeSession(factory, address, port, timeoutMs);
+  const { session, port } = await openSession(options, { defaultPort: DEFAULT_PORT, logins: LOGINS });
   try {
-    await session.ensure();
     const profiles = await findProfiles(session);
     if (!profiles.length) throw new FtpError('ftp-nothing-found');
     return await work(session, profiles, port);

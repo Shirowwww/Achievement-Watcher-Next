@@ -314,4 +314,73 @@ function parseListing(text) {
   return names;
 }
 
-module.exports = { FtpClient, FtpError, isLocalAddress, resolveLocalHost, parsePort, DEFAULT_MAX_FILE_BYTES, DEFAULT_TIMEOUT_MS };
+// ---- Session ----------------------------------------------------------------------------------
+
+const isLoginRefused = (err) => err instanceof FtpError && /^ftp-5\d\d$/.test(err.code);
+
+/*
+  One logical connection, opened again after a transfer that timed out or went over its cap. Each
+  login is tried in turn on the first connection ({} is the anonymous one); the one accepted is kept.
+*/
+function createSession({ factory, host, port, timeoutMs, logins = [{}] }) {
+  let client = null;
+  let login = null;
+  const open = async (account) => {
+    const candidate = factory({ host, port, timeoutMs, ...account });
+    try {
+      await candidate.connect();
+      return candidate;
+    } catch (err) {
+      await candidate.close();
+      throw err;
+    }
+  };
+  const ensure = async () => {
+    if (client && client.usable) return client;
+    for (const account of login ? [login] : logins) {
+      try {
+        client = await open(account);
+        login = account;
+        return client;
+      } catch (err) {
+        if (!isLoginRefused(err)) throw err;
+      }
+    }
+    throw new FtpError('ftp-login-refused');
+  };
+  return {
+    ensure,
+    async list(dir) {
+      const live = await ensure();
+      try {
+        return await live.list(dir);
+      } catch (err) {
+        // A refused path is a folder this console does not have; a timeout or a drop is not.
+        if (err instanceof FtpError && /^ftp-[45]\d\d$/.test(err.code)) return [];
+        throw err;
+      }
+    },
+    async fetch(remote, maxBytes) {
+      return (await ensure()).retrieve(remote, maxBytes);
+    },
+    close: async () => (client ? client.close() : undefined),
+  };
+}
+
+// A logged-in session to a console on the home network: `port` empty means `defaultPort`.
+async function openSession(options, { defaultPort, logins }) {
+  const timeoutMs = options.timeoutMs || DEFAULT_TIMEOUT_MS;
+  const host = await resolveLocalHost(options.host, { allowPublic: options.allowPublic === true, lookup: options.lookup, timeoutMs });
+  const port = parsePort(options.port, defaultPort);
+  const factory = options.ftpFactory || ((opts) => new FtpClient(opts));
+  const session = createSession({ factory, host, port, timeoutMs, logins });
+  try {
+    await session.ensure();
+  } catch (err) {
+    await session.close();
+    throw err;
+  }
+  return { session, port };
+}
+
+module.exports = { FtpClient, FtpError, isLocalAddress, resolveLocalHost, parsePort, createSession, openSession, DEFAULT_MAX_FILE_BYTES, DEFAULT_TIMEOUT_MS };
