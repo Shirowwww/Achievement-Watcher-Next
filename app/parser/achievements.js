@@ -3655,6 +3655,24 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('x360Console');
 
+  // TrophyNX's folder copied off a Switch over FTP (trophynxConsoleFtp.js) sits under userData; a
+  // game also on a card in the Folders list stays one entry, read from the copy written last.
+  if (!scope && source.trophynx) {
+    try {
+      const root = trophynx.importedRoot(_userDataPath || userDataDir());
+      // Read through the memo so an import moves the scan fingerprint, as for RetroAchievements.
+      fs.mkdirSync(root, { recursive: true });
+      for (const dataDir of trophynx.findDataDirs(root)) for (const sub of ['', 'unlocks', 'overlay']) dirCache.readdir(path.join(dataDir, sub));
+      const before = data.length;
+      data = trophynx.mergeNewest(data, trophynx.scan(root));
+      if (data.length > before) debug.log(`-> Switch console TrophyNX data added (${data.length - before})`);
+    } catch (err) {
+      debug.log(err);
+    }
+  }
+
+  mark('switchConsole');
+
   if (!scope && source.importCache) {
     try {
       data = data.concat(await watchdogCache().scan());

@@ -1039,6 +1039,46 @@
                   <span id="x360-ftp-status" aria-live="polite"></span>
                 </div>
               </div>
+
+              <!-- Nintendo Switch over FTP: a modded console running TrophyNX and sys-ftpd or ftpd on the home network. -->
+              <div id="switch-ftp" class="settings-card">
+                <div class="emulator-login-heading">
+                  <div class="title"><i class="fas fa-network-wired"></i> <span id="switch-ftp-title">Import from a Nintendo Switch</span></div>
+                </div>
+                <p id="switch-ftp-desc">
+                  For a modded Switch running TrophyNX and an FTP server (sys-ftpd or ftpd) on your home network. Copies TrophyNX's
+                  folder over FTP and never writes anything to the console. The port is 5000 unless you changed it; leave the user
+                  empty for an anonymous login.
+                </p>
+                <div class="psn-ftp-fields">
+                  <label for="switch-ftp-host"><span id="switch-ftp-host-label">Console IP address</span></label>
+                  <div class="psn-add-field">
+                    <input id="switch-ftp-host" type="text" maxlength="253" autocomplete="off" spellcheck="false" placeholder="192.168.1.70" />
+                  </div>
+                  <label for="switch-ftp-port"><span id="switch-ftp-port-label">FTP port</span></label>
+                  <div class="psn-add-field">
+                    <input id="switch-ftp-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="5000" />
+                  </div>
+                  <label for="switch-ftp-user"><span id="switch-ftp-user-label">FTP user (optional)</span></label>
+                  <div class="psn-add-field">
+                    <input id="switch-ftp-user" type="text" maxlength="128" autocomplete="off" spellcheck="false" />
+                  </div>
+                  <label for="switch-ftp-password"><span id="switch-ftp-password-label">FTP password</span></label>
+                  <div class="psn-add-field">
+                    <input id="switch-ftp-password" type="password" maxlength="128" autocomplete="off" spellcheck="false" />
+                  </div>
+                </div>
+                <div class="emulator-login-actions">
+                  <button type="button" id="switch-ftp-btn" class="btn">
+                    <span class="emulator-test-icon"><i class="fas fa-download"></i></span>
+                    <span class="emulator-test-copy">
+                      <strong id="switch-ftp-btn-label">Import achievements</strong>
+                      <small id="switch-ftp-btn-hint">copies the TrophyNX folder over FTP</small>
+                    </span>
+                  </button>
+                  <span id="switch-ftp-status" aria-live="polite"></span>
+                </div>
+              </div>
             </section>
 
             <section class="content" data-view="help">

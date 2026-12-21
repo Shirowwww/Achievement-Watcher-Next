@@ -1102,6 +1102,78 @@ ipcMain.handle('x360:console-import', async (_event, request = {}) => {
 // The console last imported from, for the Settings card to fill its fields with.
 ipcMain.handle('x360:console-saved', () => savedX360Console());
 
+/*
+  TrophyNX's folder copied off a modded Switch over FTP, home-network addresses only. The copy lands
+  in trophynx.importedRoot, which the library and the Watchdog read on their own. The FTP password,
+  when the server needs one, is kept encrypted and never sent back to the page.
+*/
+let switchImport = null;
+const switchFtp = () => require(path.join(__dirname, '../parser/trophynxConsoleFtp.js'));
+const switchRoot = () => require(path.join(__dirname, '../parser/trophynx.js')).importedRoot(userData);
+const switchConsoleFile = () => path.join(userData, 'cfg', 'switchConsole.json');
+
+function savedSwitchConsole() {
+  try {
+    const saved = JSON.parse(require('fs').readFileSync(switchConsoleFile(), 'utf8'));
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+// The saved password for this console and user; '' when none was saved or it cannot be read here.
+function savedSwitchPassword(asked) {
+  const saved = savedSwitchConsole();
+  if (!saved.password || saved.host !== asked.host || saved.user !== asked.user) return '';
+  try {
+    return require(path.join(__dirname, '../util/aes.js')).decrypt(saved.password);
+  } catch (err) {
+    debug.log(`[switch-ftp] saved password not read: ${errorCode(err)}`);
+    return '';
+  }
+}
+
+// The folder was copied: an address that cannot be saved only costs some typing next time.
+function saveSwitchConsole(asked, port) {
+  try {
+    const password = asked.user && asked.password ? require(path.join(__dirname, '../util/aes.js')).encrypt(asked.password) : '';
+    const entry = { host: asked.host, port: String(port), user: asked.user, password, savedAt: Date.now() };
+    require(path.join(__dirname, '../util/replaceFile.js')).writeFileAtomicSync(switchConsoleFile(), JSON.stringify(entry, null, 2));
+  } catch (err) {
+    debug.log(`[switch-ftp] console address not saved: ${errorCode(err)}`);
+  }
+}
+
+const switchRequest = (request = {}) => ({
+  host: String(request.host || '').slice(0, 300),
+  port: String(request.port ?? '').slice(0, 10),
+  user: String(request.user || '').slice(0, 128),
+  password: String(request.password || '').slice(0, 128),
+});
+
+ipcMain.handle('switch:console-import', async (_event, request = {}) => {
+  if (switchImport) return { ok: false, error: 'ftp-busy' };
+  const typed = switchRequest(request);
+  const asked = { ...typed, password: typed.password || (typed.user ? savedSwitchPassword(typed) : '') };
+  try {
+    switchImport = switchFtp().importFromConsole({ ...asked, root: switchRoot() });
+    const result = await switchImport;
+    saveSwitchConsole(asked, result.port);
+    return { ok: true, result };
+  } catch (err) {
+    debug.log(`[switch-ftp] import failed: ${errorCode(err)}`);
+    return { ok: false, error: errorCode(err) };
+  } finally {
+    switchImport = null;
+  }
+});
+
+// The console last imported from, without its password, for the Settings card to fill its fields with.
+ipcMain.handle('switch:console-saved', () => {
+  const { host = '', port = '', user = '', password } = savedSwitchConsole();
+  return { host, port, user, hasPassword: Boolean(password) };
+});
+
 // Never rejects (a rejection would leave the sign-in window open for good) and never logs the NPSSO.
 async function psnSignIn(npsso) {
   const result = await psnAuth()

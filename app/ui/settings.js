@@ -3587,6 +3587,112 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
     })();
 
+    // Nintendo Switch card (Consoles & ports): TrophyNX's folder copied off a modded Switch over FTP.
+    (function () {
+      const status = $('#switch-ftp-status');
+      const button = $('#switch-ftp-btn');
+      const password = $('#switch-ftp-password');
+      const setStatus = (text, cls = '') => status.removeClass('success error running').addClass(cls).text(text || '');
+      const { psnConsoleErrorText } = require(path.join(appPath, 'util/psnMessages.js'));
+      let passwordSaved = false;
+
+      const applyPasswordHint = () => password.attr('placeholder', passwordSaved ? t('switch-ftp-password-saved', 'Saved: leave empty to keep it', 'Enregistré : laisse vide pour le garder') : '');
+
+      registerLocaleRefresh(function applySwitchConsoleLabels() {
+        $('#switch-ftp-title').text(t('switch-ftp-title', 'Import from a Nintendo Switch', 'Importer depuis une Nintendo Switch'));
+        $('#switch-ftp-desc').text(
+          t(
+            'switch-ftp-desc',
+            "For a modded Switch running TrophyNX and an FTP server (sys-ftpd or ftpd) on your home network. Copies TrophyNX's folder over FTP and never writes anything to the console. The port is 5000 unless you changed it; leave the user empty for an anonymous login.",
+            'Pour une Switch modifiée avec TrophyNX et un serveur FTP (sys-ftpd ou ftpd) sur ton réseau local. Copie le dossier de TrophyNX en FTP et n’écrit rien sur la console. Le port est 5000, sauf si tu l’as changé ; laisse l’utilisateur vide pour une connexion anonyme.'
+          )
+        );
+        $('#switch-ftp-host-label').text(t('psn-ftp-host-label', 'Console IP address', 'Adresse IP de la console'));
+        $('#switch-ftp-port-label').text(t('psn-ftp-port-label', 'FTP port', 'Port FTP'));
+        $('#switch-ftp-user-label').text(t('switch-ftp-user-label', 'FTP user (optional)', 'Utilisateur FTP (facultatif)'));
+        $('#switch-ftp-password-label').text(t('switch-ftp-password-label', 'FTP password', 'Mot de passe FTP'));
+        $('#switch-ftp-btn-label').text(t('x360-ftp-btn-label', 'Import achievements', 'Importer les succès'));
+        $('#switch-ftp-btn-hint').text(t('switch-ftp-btn-hint', 'copies the TrophyNX folder over FTP', 'copie le dossier TrophyNX en FTP'));
+        applyPasswordHint();
+      });
+
+      // Codes of parser/trophynxConsoleFtp.js; the connection ones read the same as for a PlayStation.
+      function errorText(code) {
+        switch (code) {
+          case 'ftp-login-refused':
+            return t(
+              'switch-ftp-error-login',
+              'The Switch refused the FTP login. Enter the user and password set in your FTP server’s config.ini.',
+              'La Switch a refusé la connexion FTP. Saisis l’utilisateur et le mot de passe définis dans le config.ini de ton serveur FTP.'
+            );
+          case 'ftp-nothing-found':
+            return t(
+              'switch-ftp-error-nothing',
+              'No TrophyNX folder was found in /switch on the SD card. Open TrophyNX on the Switch once first.',
+              'Aucun dossier TrophyNX trouvé dans /switch sur la carte SD. Ouvre d’abord TrophyNX une fois sur la Switch.'
+            );
+          default:
+            return psnConsoleErrorText(code);
+        }
+      }
+
+      async function runImport() {
+        button.addClass('disabled').css('pointer-events', 'none');
+        setStatus(t('switch-ftp-running', 'Copying the TrophyNX folder from the Switch…', 'Copie du dossier TrophyNX depuis la Switch…'), 'running');
+        try {
+          const request = {
+            host: String($('#switch-ftp-host').val() || '').trim(),
+            port: String($('#switch-ftp-port').val() || '').trim(),
+            user: String($('#switch-ftp-user').val() || '').trim(),
+            password: String(password.val() || ''),
+          };
+          const res = (await ipcRenderer.invoke('switch:console-import', request)) || {};
+          if (!res.ok) {
+            setStatus(errorText(res.error), 'error');
+            return;
+          }
+          const { games, unchanged } = res.result;
+          if (!$('#switch-ftp-port').val()) $('#switch-ftp-port').val(String(res.result.port));
+          if ($('#option_trophynx').val() === 'false') {
+            setStatus(t('switch-ftp-source-off', 'Folder copied. TrophyNX is off in Sources: turn it on to see these games.', 'Dossier copié. TrophyNX est désactivé dans les sources : active-le pour voir ces jeux.'), 'success');
+          } else {
+            setStatus(t('switch-ftp-imported', 'TrophyNX folder copied: {count} games with achievements.', 'Dossier TrophyNX copié : {count} jeux avec des succès.', { count: games }), 'success');
+          }
+          passwordSaved = Boolean(request.user && (request.password || passwordSaved));
+          password.val('');
+          applyPasswordHint();
+          if (!unchanged) app.onStart();
+        } catch (err) {
+          setStatus(errorText(err.message || String(err)), 'error');
+        } finally {
+          button.removeClass('disabled').css('pointer-events', '');
+        }
+      }
+
+      // Another console or user: the saved password is not theirs.
+      $('#switch-ftp-host, #switch-ftp-user').on('change', () => {
+        passwordSaved = false;
+        applyPasswordHint();
+      });
+
+      // The last console imported from fills the card, so an update needs no typing.
+      ipcRenderer
+        .invoke('switch:console-saved')
+        .then((last) => {
+          if (!last || !last.host || $('#switch-ftp-host').val()) return;
+          $('#switch-ftp-host').val(last.host);
+          $('#switch-ftp-port').val(last.port || '');
+          $('#switch-ftp-user').val(last.user || '');
+          passwordSaved = Boolean(last.hasPassword);
+          applyPasswordHint();
+        })
+        .catch((err) => debug.log(`[switch-ftp] saved console not read: ${err.message || err}`));
+
+      button.off('click').on('click', function () {
+        if (!button.hasClass('disabled')) runImport();
+      });
+    })();
+
     // Bind on the controls themselves as well as using a bubbling event above. This keeps the
     // dependency UI reliable for keyboard changes, programmatic population and the arrow buttons.
     $('#options-emulator select, #options-emulator2 select').on('change', updateEmulatorUi);

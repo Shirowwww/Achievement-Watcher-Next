@@ -1,8 +1,9 @@
 'use strict';
 
 /*
-  Watches TrophyNX's unlock stores (app/parser/trophynx.js) in the folders of the folder list: a
-  Switch SD card, a copy of its switch/TrophyNX folder kept in sync, or an emulator's SD card folder.
+  Watches TrophyNX's unlock stores (app/parser/trophynx.js) in the folders of the folder list (a
+  Switch SD card, a copy of its switch/TrophyNX folder kept in sync, or an emulator's SD card folder)
+  and in the copy the app pulls off the Switch over FTP (trophynx.importedDataDir).
   Nothing runs on this PC, so an unlock shows up when the store is written or copied over again:
   what it holds when watching begins is a silent baseline, what appears after is announced once.
 */
@@ -17,6 +18,7 @@ const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const { completionOf } = require('../util/completionPopup.js');
 const { iconPathOf } = require('../util/iconPath.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
+const { userDataDir } = require('../util/userData.js');
 const kit = require('./watcherKit.js');
 
 const trophynx = require(sharedAppModulePath('parser/trophynx.js'));
@@ -29,11 +31,15 @@ const baseline = createBaselineCache({ prefix: TAG, tag: TAG, debug });
 
 // One baseline per card or copy, hashed so no folder name ends up in the cache's file names.
 const baselineKey = (dataDir) => `card_${crypto.createHash('sha1').update(pathKey(path.resolve(dataDir))).digest('hex').slice(0, 16)}`;
+const sameDir = (a, b) => pathKey(path.resolve(a)) === pathKey(path.resolve(b));
 
-// The data folders of the folder list, each once.
-function discover(configFile = kit.userDirFile()) {
+// The data folders being watched: an unlock one of them already holds is not news in another.
+let watched = [];
+
+// The data folders of the folder list, then the FTP copy once it holds one, each once.
+function discover(configFile = kit.userDirFile(), importedRoot = trophynx.importedRoot(userDataDir())) {
   const seen = new Map();
-  for (const dir of kit.watchedFolders(configFile)) {
+  for (const dir of [...kit.watchedFolders(configFile), importedRoot]) {
     for (const dataDir of trophynx.findDataDirs(dir)) seen.set(pathKey(path.resolve(dataDir)), dataDir);
   }
   return [...seen.values()];
@@ -96,6 +102,17 @@ async function announceTitle(dataDir, titleId, fresh, ctx) {
   return true;
 }
 
+// The unlocks the baselines of the other watched copies hold, so a card and its FTP copy announce once.
+function knownElsewhere(dataDir) {
+  const known = new Set();
+  for (const other of watched) {
+    if (sameDir(other, dataDir)) continue;
+    const cache = baseline.load(baselineKey(other));
+    if (cache && Array.isArray(cache.unlocked)) for (const key of cache.unlocked) known.add(String(key));
+  }
+  return known;
+}
+
 // New keys grouped by game, in the order TrophyNX dated them.
 function freshByTitle(unlocked, previous) {
   const byTitle = new Map();
@@ -116,9 +133,11 @@ async function handleChange(dataDir, file, ctx) {
     const key = baselineKey(dataDir);
     const cache = baseline.load(key);
     const known = Boolean(cache) && Array.isArray(cache.unlocked);
-    const previous = new Set(known ? cache.unlocked.map(String) : []);
-    // A card first seen with many unlocks was copied in, not played: baselined, not announced.
-    const copiedIn = !known && unlocked.size > kit.COPIED_IN_UNLOCKS;
+    const previous = new Set([...(known ? cache.unlocked.map(String) : []), ...knownElsewhere(dataDir)]);
+    // A card first seen with many unlocks was copied in, not played, and so is the first FTP copy:
+    // baselined, not announced.
+    const firstImport = !known && sameDir(dataDir, trophynx.importedDataDir(userDataDir()));
+    const copiedIn = firstImport || (!known && unlocked.size > kit.COPIED_IN_UNLOCKS);
     const owed = new Set();
     if (!copiedIn) {
       for (const [titleId, fresh] of freshByTitle(unlocked, previous)) {
@@ -148,7 +167,13 @@ function watchStores(dataDir, dir, ctx) {
 function attach(dataDir, ctx) {
   const target = kit.resolveWatchTarget(trophynx.unlocksDir(dataDir));
   if (target.ready) watchStores(dataDir, target.dir, ctx);
-  else if (target.watchDir) kit.awaitSegment(watchers, target, () => attach(dataDir, ctx));
+  else if (target.watchDir) kit.awaitSegment(watchers, target, () => appeared(dataDir, ctx));
+}
+
+// Stores written with their folder (a first FTP import) landed before it was watched: read them once.
+function appeared(dataDir, ctx) {
+  attach(dataDir, ctx);
+  if (kit.resolveWatchTarget(trophynx.unlocksDir(dataDir)).ready) changes.run(pathKey(path.resolve(dataDir)), () => handleChange(dataDir, '', ctx));
 }
 
 module.exports.start = async (ctx) => {
@@ -169,9 +194,17 @@ module.exports.start = async (ctx) => {
     }
     attach(dataDir, ctx);
   }
+  // Before the first FTP import the copy does not exist yet: it is watched for once it appears.
+  const imported = trophynx.importedDataDir(userDataDir());
+  if (!dataDirs.some((dataDir) => sameDir(dataDir, imported))) {
+    dataDirs.push(imported);
+    attach(imported, ctx);
+  }
+  watched = dataDirs;
 };
 
 module.exports.stop = () => {
+  watched = [];
   changes.clear();
   watchers.closeAll();
 };

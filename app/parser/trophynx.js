@@ -223,6 +223,9 @@ function recordOf(dataDir, titleId) {
   };
 }
 
+// When a data folder was last written: its newest unlock store or list.
+const copyMtime = (dataDir) => newestMtime([...storeFiles(dataDir), ...snapshotFiles(dataDir)]);
+
 /**
  * The games of every TrophyNX folder under `dir`, one record per game that has a list. With two
  * copies of the card (the card and a backup), a game is listed once, from the copy written last.
@@ -231,7 +234,7 @@ function recordOf(dataDir, titleId) {
 function scan(dir) {
   const newest = new Map();
   for (const dataDir of findDataDirs(dir)) {
-    const mtime = newestMtime([...storeFiles(dataDir), ...snapshotFiles(dataDir)]);
+    const mtime = copyMtime(dataDir);
     for (const file of snapshotFiles(dataDir)) {
       const snapshot = readSnapshot(file);
       if (!snapshot || snapshot.list.length === 0) continue;
@@ -243,6 +246,35 @@ function scan(dir) {
 }
 
 const appidOf = (titleId) => `${APPID_PREFIX}${String(titleId).toUpperCase()}`;
+
+/**
+ * `found` added to the library's `records`: a game already there from another copy of the card
+ * stays one entry, read from the copy written last.
+ * @param {object[]} records
+ * @param {object[]} found records of scan()
+ */
+function mergeNewest(records, found) {
+  const out = [...records];
+  const at = new Map(out.map((record, i) => [`${record.source}:${record.appid}`, i]));
+  for (const record of found) {
+    const key = `${record.source}:${record.appid}`;
+    const index = at.get(key);
+    if (index === undefined) {
+      at.set(key, out.length);
+      out.push(record);
+    } else if (out[index].data && out[index].data.type === TYPE && copyMtime(record.data.dataDir) > copyMtime(out[index].data.dataDir)) {
+      out[index] = record;
+    }
+  }
+  return out;
+}
+
+/*
+  Where trophynxConsoleFtp.js keeps the folder it copies off a Switch, as <root>/TrophyNX. The library
+  and the Watchdog read it beside the Folders list, so an import needs no folder added by hand.
+*/
+const importedRoot = (userDataPath) => path.join(userDataPath, 'consoles', 'switch');
+const importedDataDir = (userDataPath) => path.join(importedRoot(userDataPath), 'TrophyNX');
 
 // ---------------------------------------------------------------- pictures
 
@@ -372,7 +404,15 @@ module.exports = {
   TYPE,
   SOURCE,
   APPID_PREFIX,
+  DATA_DIR_NAMES,
+  MAX_STORE_BYTES,
+  MAX_SNAPSHOT_BYTES,
+  MAX_ICON_BYTES: ICON_HEADER_BYTES + MAX_ICON_SIDE * MAX_ICON_SIDE * 4,
   findDataDirs,
+  copyMtime,
+  mergeNewest,
+  importedRoot,
+  importedDataDir,
   storeFiles,
   isStoreName,
   unlocksDir,
