@@ -12,7 +12,7 @@ const winHosts = require('../../app/util/winHosts.js');
 const { deriveAppIdFromDir } = require('../util/appidFolder.js');
 const { saveFileFor } = require('../../app/parser/emuSaveRoots.js');
 
-test('exactly one watcher takes a ProgramData RLD! stats\\achievements.ini, and it reads the unlocks', async (t) => {
+test('exactly one watcher takes a ProgramData RLD! stats\\achievements.ini, and it reads the unlocks', { skip: process.platform !== 'win32' && 'Windows-only' }, async (t) => {
   const roots = winHosts.hostPaths('PROGRAMDATA', 'Steam');
   assert.ok(roots.length > 0);
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-rld-pd-watch-'));

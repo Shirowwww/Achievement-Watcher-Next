@@ -58,13 +58,23 @@ const lateList = {
   achievements: ['a', 'b', 'c'].map((flag) => ({ id: `flag_${flag}`, name: `Flag ${flag}`, points: 5, rule: { type: 'flag', path: `flags/${flag}`, target: 1 } })),
 };
 
+// A game a second profile brings an old save of: many unlocks at once are not new play.
+const SHARED = '0100A00056780000';
+const sharedList = {
+  title_id: SHARED,
+  name: 'Shared Game',
+  reader: 'json',
+  save_files: ['save.json'],
+  achievements: Array.from({ length: 12 }, (_, i) => ({ id: `star_${i}`, name: `Star ${i}`, points: 5, rule: { type: 'flag', path: `stars/s${i}`, target: 1 } })),
+};
+
 const root = ryujinx(path.join(process.env.APPDATA, 'Ryujinx'), [{ titleId: HOLLOW, saveId: 1 }]);
 const saveFile = path.join(ryujinxSaveDir(root, 1), 'user1.dat');
 const config = path.join(temp, 'userdir.db');
 fs.writeFileSync(config, '[]');
 
 test.before(async () => {
-  await lists.refresh({ fetchImpl: fakeFetch(publish([hollowList(), manyFlags, lateList])) });
+  await lists.refresh({ fetchImpl: fakeFetch(publish([hollowList(), manyFlags, lateList, sharedList])) });
 });
 
 const byId = (calls) => calls.map((c) => c.achievementName);
@@ -200,4 +210,16 @@ test("each start Ryujinx writes is a launch, and the fifth one unlocks the launc
     if (launch === 4) assert.deepEqual(calls, [], 'four launches are not five');
   }
   assert.deepEqual(byId(calls), ['t_launch']);
+});
+
+test("a second profile's old save with many unlocks is baselined, not announced", async () => {
+  const sharedSave = (user) => path.join(process.env.APPDATA, 'citron', 'nand', 'user', 'save', '0000000000000000', user, SHARED, 'save.json');
+  const stars = (count) => JSON.stringify({ stars: Object.fromEntries(Array.from({ length: count }, (_, i) => [`s${i}`, 1])) });
+  write(sharedSave(USER), stars(1));
+  seed(discover(config).find((r) => r.data.titleId === SHARED));
+  const calls = [];
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  write(sharedSave(OTHER_USER), stars(12));
+  await handleRecord(discover(config).find((r) => r.data.titleId === SHARED), ctx(calls));
+  assert.deepEqual(calls, []);
 });

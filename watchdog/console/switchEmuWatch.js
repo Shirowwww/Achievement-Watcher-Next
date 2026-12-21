@@ -120,7 +120,9 @@ async function handleRecord(record, ctx) {
     const previous = new Set(known ? cache.unlocked.map(String) : before);
     const fresh = [...state.kept].filter(([id]) => !previous.has(id)).sort((a, b) => a[1] - b[1]);
     // A game first seen with many unlocks is a save copied in, not played: baselined, not announced.
-    if (known || switched || state.kept.size <= kit.COPIED_IN_UNLOCKS) await announce(state, fresh, ctx);
+    // A profile with nothing kept yet is the same case: an old save of its own, not new play.
+    const told = known || (switched && before.length > 0);
+    if (told || state.kept.size <= kit.COPIED_IN_UNLOCKS) await announce(state, fresh, ctx);
     baseline.save(key, [...state.kept.keys()]);
     followedBaseline.set(titleId, key);
   } catch (err) {
