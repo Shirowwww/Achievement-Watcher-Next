@@ -95,7 +95,7 @@ Wayland では、AW Next はネイティブの Wayland ゲームで押された�
 
 ### Windows SmartScreen がインストーラーについて警告する {#windows-smartscreen-warns-about-the-installer}
 リリースは商用ではなくプロジェクト独自の証明書で署名されているため、SmartScreen が確認を求めることがあります。この証明書をインストールする必要はなく、内蔵のアップデートはこの証明書で署名されたファイルだけをインストールします。ダウンロードは[公式リリースページ](https://github.com/Shirowwww/Achievement-Watcher-Next/releases)からだけにしてください。インストーラーを自分で確認するには、`Get-FileHash <installer> -Algorithm SHA256` を実行して `https://www.virustotal.com/gui/file/<hash>` を開きます。現在のリリースは
-[3.13.1](https://www.virustotal.com/gui/file/ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6)
+[3.13.2](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e)
 です。[トラブルシューティング → リリースを自分で確認する](troubleshooting.md#checking-a-release-yourself)を参照してください。
 
 ### Linux でキーリングの確認が出るのはなぜ? {#on-linux-why-does-a-keyring-prompt-appear}

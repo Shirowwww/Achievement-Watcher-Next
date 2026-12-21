@@ -95,7 +95,7 @@ Casi seguro es el emulador de Steam o un cargador de Ubisoft, y un falso positiv
 
 ### Windows SmartScreen avisa sobre el instalador {#windows-smartscreen-warns-about-the-installer}
 Las versiones se firman con el certificado propio del proyecto en lugar de uno comercial, así que SmartScreen puede pedirte confirmación. Nunca necesitas instalar ese certificado, y la actualización integrada solo instala archivos firmados con él. Descarga solo desde la [página oficial de versiones](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). Para comprobar tú un instalador, ejecuta `Get-FileHash <installer> -Algorithm SHA256` y abre `https://www.virustotal.com/gui/file/<hash>`. La versión actual es
-[3.13.1](https://www.virustotal.com/gui/file/ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6).
+[3.13.2](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e).
 Consulta [Solución de problemas → Comprobar una versión por tu cuenta](troubleshooting.md#checking-a-release-yourself).
 
 ### En Linux, ¿por qué aparece una solicitud del depósito de claves? {#on-linux-why-does-a-keyring-prompt-appear}

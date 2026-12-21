@@ -157,12 +157,12 @@ AW Next 跟踪游戏的可执行文件。如果启动的是启动器或名称不
 每个已发布的安装程序都可以在 VirusTotal 上按 SHA-256 查询：
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.13.1.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.13.2.exe" -Algorithm SHA256
 ```
 
 打开 `https://www.virustotal.com/gui/file/<the hash it prints>`。当前版本是
-[3.13.1 安装程序](https://www.virustotal.com/gui/file/ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6)
-(`ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6`)。
+[3.13.2 安装程序](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e)
+(`89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e`)。
 
 包含模拟器文件的版本出现少量检测结果，就是下文所述的误报。重要的是哈希值与发布的文件一致。
 

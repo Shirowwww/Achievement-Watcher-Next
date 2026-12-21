@@ -206,12 +206,12 @@ vendor as a false positive.
 Every published installer can be looked up on VirusTotal by its SHA-256:
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.13.1.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.13.2.exe" -Algorithm SHA256
 ```
 
 Open `https://www.virustotal.com/gui/file/<the hash it prints>`. For the current release that is
-[the 3.13.1 installer](https://www.virustotal.com/gui/file/ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6)
-(`ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6`).
+[the 3.13.2 installer](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e)
+(`89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e`).
 
 A few detections on a build that includes emulator files are the false positive below. What matters
 is that the hash matches the published file.

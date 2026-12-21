@@ -157,12 +157,12 @@ Le release sono firmate con il certificato del progetto (`CN=Shirow`), non con q
 Ogni programma di installazione pubblicato si può cercare su VirusTotal tramite il suo SHA-256:
 
 ```powershell
-Get-FileHash "Achievement.Watcher.Setup.3.13.1.exe" -Algorithm SHA256
+Get-FileHash "Achievement.Watcher.Setup.3.13.2.exe" -Algorithm SHA256
 ```
 
 Apri `https://www.virustotal.com/gui/file/<the hash it prints>`. Per la release attuale è
-[il programma di installazione 3.13.1](https://www.virustotal.com/gui/file/ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6)
-(`ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6`).
+[il programma di installazione 3.13.2](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e)
+(`89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e`).
 
 Qualche rilevamento su una build che contiene file di emulatore è il falso positivo descritto qui sotto. Conta che l'hash corrisponda al file pubblicato.
 

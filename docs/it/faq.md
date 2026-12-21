@@ -95,7 +95,7 @@ Quasi certamente è l'emulatore di Steam o un loader Ubisoft, e un falso positiv
 
 ### Windows SmartScreen avverte sul programma di installazione {#windows-smartscreen-warns-about-the-installer}
 Le release sono firmate con il certificato del progetto invece che con uno commerciale, quindi SmartScreen può chiederti di confermare. Non devi mai installare quel certificato, e l'aggiornamento integrato installa solo file firmati con esso. Scarica solo dalla [pagina ufficiale delle release](https://github.com/Shirowwww/Achievement-Watcher-Next/releases). Per controllare tu stesso un programma di installazione, esegui `Get-FileHash <installer> -Algorithm SHA256` e apri `https://www.virustotal.com/gui/file/<hash>`. La release attuale è
-[3.13.1](https://www.virustotal.com/gui/file/ea04b81be3208a32ef10d40edb6b8fdb590cab2787ec8e01b953255d05ecdab6).
+[3.13.2](https://www.virustotal.com/gui/file/89dd532256e66d88aac85cee30268a88b61dab0c79713a013af73ced4ca25c4e).
 Vedi [Risoluzione dei problemi → Controllare una release da sé](troubleshooting.md#checking-a-release-yourself).
 
 ### Su Linux, perché compare una richiesta del portachiavi? {#on-linux-why-does-a-keyring-prompt-appear}
