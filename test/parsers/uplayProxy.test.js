@@ -306,3 +306,12 @@ test('Game Health shows an installed proxy and offers its removal', () => {
   assert.equal(broken.reason, 'uplay-proxy-broken');
   assert.equal(broken.checks.find((check) => check.id === 'uplay').level, gameHealth.LEVEL.FAIL);
 });
+
+test('a release that does not carry the proxy zip yet reads as not published, and leaves nothing behind', async () => {
+  const cacheDir = fs.mkdtempSync(path.join(tmp, 'cache-'));
+  const missing = async () => {
+    throw Object.assign(new Error('Not Found'), { code: 404 });
+  };
+  await assert.rejects(proxy.ensureProxyDlls({ cacheDir, names: WANTED, url: ZIP_URL, pins, download: missing }), (error) => error.code === 'PROXY_NOT_PUBLISHED');
+  assert.deepEqual(fs.readdirSync(cacheDir), []);
+});

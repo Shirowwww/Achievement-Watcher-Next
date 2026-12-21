@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Vis den fulde profil",
     "emu-steamid-valid": "Gyldigt Steam ID",
     "emu-steamid-invalid": "Ikke et Steam ID: 17 cifre, der starter med 7656119",
+    "shortcut-needs-key": "Føj et bogstav, et tal eller en F-tast til genvejen. Hvis du gjorde det, bruger en anden app den allerede.",
+    "shortcut-taken": "En anden app bruger allerede denne genvej. Vælg en anden, eller luk den app.",
     "profile-stats-overall": "Samlet gennemførelse",
     "profile-stats-in-progress": "I gang",
     "profile-stats-not-started": "Ikke startet",

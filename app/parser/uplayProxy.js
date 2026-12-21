@@ -351,7 +351,10 @@ async function ensureProxyDlls({ cacheDir, names, url = PROXY_ZIP_URL, pins = PR
   const tmpDir = fs.mkdtempSync(path.join(cacheDir, '.download-'));
   try {
     log.log(`[uplay-proxy] downloading ${url}`);
-    const result = await download(url, tmpDir);
+    // A nightly runs ahead of the release that will carry the zip: until then it is a 404.
+    const result = await download(url, tmpDir).catch((err) => {
+      throw err && err.code === 404 ? proxyError('PROXY_NOT_PUBLISHED', 'The achievement proxy has not been published yet') : err;
+    });
     if (!result || !result.path || !fs.existsSync(result.path)) throw proxyError('PROXY_DOWNLOAD_FAILED', 'The proxy download produced no file');
     const files = {};
     for (const { name, data } of verifiedZipEntries(result.path, wanted, pins)) {

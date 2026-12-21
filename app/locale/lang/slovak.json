@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Zobraziť celý profil",
     "emu-steamid-valid": "Platné Steam ID",
     "emu-steamid-invalid": "Nie je to Steam ID: 17 číslic začínajúcich 7656119",
+    "shortcut-needs-key": "Pridajte do skratky písmeno, číslicu alebo kláves F. Ak ste to urobili, už ju používa iná aplikácia.",
+    "shortcut-taken": "Túto skratku už používa iná aplikácia. Vyberte inú alebo tú aplikáciu zatvorte.",
     "profile-stats-overall": "Celkové dokončenie",
     "profile-stats-in-progress": "Rozohrané",
     "profile-stats-not-started": "Nezačaté",

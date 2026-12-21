@@ -18,6 +18,7 @@ const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
 const { isSteamId64 } = require(path.join(appPath, 'util/steamId64.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
+const { canBeShortcut } = require(path.join(appPath, 'util/hotkeyAccelerator.js'));
 const expandOptions = require(path.join(appPath, 'util/notificationExpandOptions.js'));
 const notificationRoute = require(path.join(appPath, 'util/notificationRoute.js'));
 const deckyToast = require(path.join(appPath, 'util/deckyToast.js'));
@@ -200,20 +201,21 @@ function normalize(parsed) {
 
   // overlay = the in-game achievement overlay (Ctrl+Shift+K). Configs saved under the old
   // buggy default (Ctrl+Shift+O) are migrated back to K here.
-  if (typeof options.overlay.hotkey !== 'string') {
+  // Settings once saved shortcuts that cannot work ("Alt" alone): those go back to the default too.
+  if (typeof options.overlay.hotkey !== 'string' || !canBeShortcut(options.overlay.hotkey)) {
     options.overlay.hotkey = DEFAULT_HOTKEY;
   } else if (options.overlay.hotkey === 'Ctrl+Shift+O') {
     options.overlay.hotkey = DEFAULT_HOTKEY;
   }
   // While the overlay is open: one shortcut lets clicks through to the game, one gives it the keyboard.
-  if (typeof options.overlay.interactHotkey !== 'string' || !options.overlay.interactHotkey.trim()) {
+  if (typeof options.overlay.interactHotkey !== 'string' || !canBeShortcut(options.overlay.interactHotkey)) {
     options.overlay.interactHotkey = DEFAULT_INTERACT_HOTKEY;
   }
-  if (typeof options.overlay.keyboardHotkey !== 'string' || !options.overlay.keyboardHotkey.trim()) {
+  if (typeof options.overlay.keyboardHotkey !== 'string' || !canBeShortcut(options.overlay.keyboardHotkey)) {
     options.overlay.keyboardHotkey = DEFAULT_KEYBOARD_HOTKEY;
   }
   if (typeof options.overlay.notificationExpand !== 'boolean') options.overlay.notificationExpand = false;
-  if (typeof options.overlay.notificationExpandHotkey !== 'string' || !options.overlay.notificationExpandHotkey.trim()) {
+  if (typeof options.overlay.notificationExpandHotkey !== 'string' || !canBeShortcut(options.overlay.notificationExpandHotkey)) {
     options.overlay.notificationExpandHotkey = DEFAULT_EXPAND_HOTKEY;
   }
   // The enlarged card's look: style, size, colour, opacity, blocks and animation, bounded.

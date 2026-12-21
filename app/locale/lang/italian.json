@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Mostra il profilo completo",
     "emu-steamid-valid": "Steam ID valido",
     "emu-steamid-invalid": "Non è uno Steam ID: 17 cifre che iniziano con 7656119",
+    "shortcut-needs-key": "Aggiungi una lettera, una cifra o un tasto F alla scorciatoia. Se l’hai già fatto, la usa già un’altra app.",
+    "shortcut-taken": "Un’altra app usa già questa scorciatoia. Scegline un’altra o chiudi quell’app.",
     "profile-stats-overall": "Completamento complessivo",
     "profile-stats-in-progress": "In corso",
     "profile-stats-not-started": "Non iniziati",

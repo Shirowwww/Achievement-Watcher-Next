@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Εμφάνιση πλήρους προφίλ",
     "emu-steamid-valid": "Έγκυρο Steam ID",
     "emu-steamid-invalid": "Δεν είναι Steam ID: 17 ψηφία που ξεκινούν με 7656119",
+    "shortcut-needs-key": "Προσθέστε στη συντόμευση ένα γράμμα, ένα ψηφίο ή ένα πλήκτρο F. Αν το κάνατε, τη χρησιμοποιεί ήδη άλλη εφαρμογή.",
+    "shortcut-taken": "Άλλη εφαρμογή χρησιμοποιεί ήδη αυτή τη συντόμευση. Επιλέξτε άλλη ή κλείστε εκείνη την εφαρμογή.",
     "profile-stats-overall": "Συνολική ολοκλήρωση",
     "profile-stats-in-progress": "Σε εξέλιξη",
     "profile-stats-not-started": "Δεν έχουν ξεκινήσει",

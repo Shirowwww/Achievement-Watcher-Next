@@ -2791,10 +2791,11 @@
                       <div class="right">
                         <div class="hotkey-control">
                           <span id="hotkey-expand" class="hotkey-value"></span>
-                          <div class="hotkey-edit" data-hotkey-target="hotkey-expand" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
+                          <div class="hotkey-edit" data-hotkey-target="hotkey-expand" aria-describedby="hotkey-expand-status" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
                         </div>
                       </div>
                       <div class="help" id="help-overlayExpandHotkey"></div>
+                      <div class="shortcut-status" id="hotkey-expand-status" aria-live="polite"></div>
                     </li>
                     <!-- The enlarged card's look, shown while Pause and enlarge is on; bound by id. -->
                     <li class="hasHelper expand-card-row">
@@ -5056,11 +5057,12 @@
                     <div class="right">
                       <div class="hotkey-control">
                         <span id="hotkey"></span>
-                        <div id="btn-hotkey-edit" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
+                        <div id="btn-hotkey-edit" aria-describedby="hotkey-status" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
                         <div id="btn-hotkey-preview" role="button" tabindex="0"><i class="fas fa-eye"></i></div>
                       </div>
                     </div>
                     <div class="help"><span></span></div>
+                    <div class="shortcut-status" id="hotkey-status" aria-live="polite"></div>
                   </li>
 
                   <li class="hasHelper">
@@ -5086,10 +5088,11 @@
                     <div class="right">
                       <div class="hotkey-control">
                         <span id="hotkey-interact" class="hotkey-value"></span>
-                        <div class="hotkey-edit" data-hotkey-target="hotkey-interact" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
+                        <div class="hotkey-edit" data-hotkey-target="hotkey-interact" aria-describedby="hotkey-interact-status" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
                       </div>
                     </div>
                     <div class="help" id="hotkey-interact-help"></div>
+                    <div class="shortcut-status" id="hotkey-interact-status" aria-live="polite"></div>
                   </li>
 
                   <li class="hasHelper">
@@ -5097,10 +5100,11 @@
                     <div class="right">
                       <div class="hotkey-control">
                         <span id="hotkey-keyboard" class="hotkey-value"></span>
-                        <div class="hotkey-edit" data-hotkey-target="hotkey-keyboard" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
+                        <div class="hotkey-edit" data-hotkey-target="hotkey-keyboard" aria-describedby="hotkey-keyboard-status" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
                       </div>
                     </div>
                     <div class="help" id="hotkey-keyboard-help"></div>
+                    <div class="shortcut-status" id="hotkey-keyboard-status" aria-live="polite"></div>
                   </li>
 
                   <!-- [achievement] languages, Steam api names (util/achievementLanguages.js); read by id on save. -->

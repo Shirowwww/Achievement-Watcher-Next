@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Tam profili göster",
     "emu-steamid-valid": "Geçerli Steam ID",
     "emu-steamid-invalid": "Steam ID değil: 7656119 ile başlayan 17 rakam",
+    "shortcut-needs-key": "Kısayola bir harf, rakam veya F tuşu ekleyin. Eklediyseniz başka bir uygulama onu zaten kullanıyor.",
+    "shortcut-taken": "Başka bir uygulama bu kısayolu zaten kullanıyor. Başka bir tane seçin veya o uygulamayı kapatın.",
     "profile-stats-overall": "Genel tamamlama",
     "profile-stats-in-progress": "Devam ediyor",
     "profile-stats-not-started": "Başlanmadı",

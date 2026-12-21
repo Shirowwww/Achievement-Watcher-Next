@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Näytä koko profiili",
     "emu-steamid-valid": "Kelvollinen Steam ID",
     "emu-steamid-invalid": "Ei ole Steam ID: 17 numeroa, jotka alkavat luvuilla 7656119",
+    "shortcut-needs-key": "Lisää pikanäppäimeen kirjain, numero tai F-näppäin. Jos teit niin, toinen sovellus käyttää sitä jo.",
+    "shortcut-taken": "Toinen sovellus käyttää jo tätä pikanäppäintä. Valitse toinen tai sulje kyseinen sovellus.",
     "profile-stats-overall": "Kokonaissuoritus",
     "profile-stats-in-progress": "Kesken",
     "profile-stats-not-started": "Aloittamatta",

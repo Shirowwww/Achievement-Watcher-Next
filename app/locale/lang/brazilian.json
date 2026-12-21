@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Mostrar o perfil completo",
     "emu-steamid-valid": "Steam ID válido",
     "emu-steamid-invalid": "Não é um Steam ID: 17 dígitos começando com 7656119",
+    "shortcut-needs-key": "Adicione uma letra, um número ou uma tecla F ao atalho. Se já fez isso, outro aplicativo já o usa.",
+    "shortcut-taken": "Outro aplicativo já usa este atalho. Escolha outro ou feche esse aplicativo.",
     "profile-stats-overall": "Conclusão geral",
     "profile-stats-in-progress": "Em andamento",
     "profile-stats-not-started": "Não iniciados",

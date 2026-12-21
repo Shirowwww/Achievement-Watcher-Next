@@ -82,7 +82,7 @@ const BASE_CSS = `
   theme's own trophy when it has one. The game shows beside its progress when it has one.
 */
 const PS5_CSS = `
-.aw-x-card[data-style='ps5'] { --aw-x-bg: 22 23 27; background-image: linear-gradient(90deg, rgb(255 255 255 / 0.06), transparent 60%); }
+.aw-x-card[data-style='ps5'] { --aw-x-bg: 22 23 27; background-image: linear-gradient(90deg, rgb(255 255 255 / 0.06), transparent 60%); box-shadow: none; }
 .aw-x-card[data-style='preset'] { --aw-x-bg: 20 22 27;
   background-image: linear-gradient(135deg, color-mix(in srgb, var(--aw-x-accent) 28%, transparent), transparent 62%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aw-x-accent) 35%, transparent); }

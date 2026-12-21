@@ -21351,6 +21351,20 @@ html:not([data-platform='linux']) [data-linux-only] {
 #settings .arrow-list li .right.input-right:has(#option_achievementLanguages[aria-invalid='true']) {
   border-color: color-mix(in srgb, var(--warning) 70%, transparent);
 }
+/* What is wrong with a recorded shortcut, across the row. Empty, it stays in the page for screen
+   readers but takes no grid row. */
+#settings .arrow-list li .shortcut-status {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 4px 0 0 28px;
+  color: var(--warning);
+  font-size: var(--fs-xs);
+  line-height: 1.28;
+}
+#settings .arrow-list li .shortcut-status:empty {
+  position: absolute;
+  margin: 0;
+}
 /* Its own grid row: every help text of a row sits in row 2, where it would cover the description. */
 #settings .arrow-list li .achievement-languages-invalid {
   grid-row: 3;

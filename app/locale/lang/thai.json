@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "แสดงโปรไฟล์แบบเต็ม",
     "emu-steamid-valid": "Steam ID ถูกต้อง",
     "emu-steamid-invalid": "ไม่ใช่ Steam ID: ตัวเลข 17 หลักที่ขึ้นต้นด้วย 7656119",
+    "shortcut-needs-key": "เพิ่มตัวอักษร ตัวเลข หรือปุ่ม F ลงในปุ่มลัด หากเพิ่มแล้ว แสดงว่าแอปอื่นใช้ปุ่มลัดนี้อยู่",
+    "shortcut-taken": "แอปอื่นใช้ปุ่มลัดนี้อยู่แล้ว เลือกปุ่มลัดอื่นหรือปิดแอปนั้น",
     "profile-stats-overall": "ความสำเร็จโดยรวม",
     "profile-stats-in-progress": "กำลังเล่น",
     "profile-stats-not-started": "ยังไม่เริ่ม",

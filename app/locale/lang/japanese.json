@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "完全なプロフィールを表示",
     "emu-steamid-valid": "有効な Steam ID",
     "emu-steamid-invalid": "Steam ID ではありません: 7656119 で始まる17桁の数字",
+    "shortcut-needs-key": "ショートカットに文字、数字、または F キーを加えてください。加えた場合は、別のアプリがすでに使用しています。",
+    "shortcut-taken": "別のアプリがこのショートカットをすでに使用しています。別のものを選ぶか、そのアプリを閉じてください。",
     "profile-stats-overall": "総合達成率",
     "profile-stats-in-progress": "進行中",
     "profile-stats-not-started": "未開始",

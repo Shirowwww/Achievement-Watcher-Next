@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "顯示完整個人檔案",
     "emu-steamid-valid": "有效的 Steam ID",
     "emu-steamid-invalid": "不是 Steam ID：以 7656119 開頭的 17 位數字",
+    "shortcut-needs-key": "請在快速鍵中加入字母、數字或 F 鍵。如果已經加入，表示其他應用程式正在使用它。",
+    "shortcut-taken": "其他應用程式已在使用此快速鍵。請換一個，或關閉該應用程式。",
     "profile-stats-overall": "整體完成度",
     "profile-stats-in-progress": "進行中",
     "profile-stats-not-started": "尚未開始",

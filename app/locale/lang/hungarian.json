@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "A teljes profil megjelenítése",
     "emu-steamid-valid": "Érvényes Steam ID",
     "emu-steamid-invalid": "Nem Steam ID: 17 számjegy, 7656119-cel kezdődik",
+    "shortcut-needs-key": "Adj a gyorsbillentyűhöz egy betűt, számjegyet vagy F billentyűt. Ha ezt megtetted, már egy másik alkalmazás használja.",
+    "shortcut-taken": "Ezt a gyorsbillentyűt már egy másik alkalmazás használja. Válassz másikat, vagy zárd be azt az alkalmazást.",
     "profile-stats-overall": "Összesített teljesítés",
     "profile-stats-in-progress": "Folyamatban",
     "profile-stats-not-started": "Nem kezdett",

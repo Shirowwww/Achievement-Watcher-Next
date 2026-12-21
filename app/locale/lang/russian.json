@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Показать полный профиль",
     "emu-steamid-valid": "Корректный Steam ID",
     "emu-steamid-invalid": "Это не Steam ID: 17 цифр, начинающихся с 7656119",
+    "shortcut-needs-key": "Добавьте к сочетанию букву, цифру или клавишу F. Если вы это сделали, его уже использует другое приложение.",
+    "shortcut-taken": "Другое приложение уже использует это сочетание. Выберите другое или закройте то приложение.",
     "profile-stats-overall": "Общее завершение",
     "profile-stats-in-progress": "В процессе",
     "profile-stats-not-started": "Не начаты",

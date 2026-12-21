@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Tampilkan profil lengkap",
     "emu-steamid-valid": "Steam ID valid",
     "emu-steamid-invalid": "Bukan Steam ID: 17 digit yang diawali 7656119",
+    "shortcut-needs-key": "Tambahkan huruf, angka, atau tombol F ke pintasan. Jika sudah, aplikasi lain sudah memakainya.",
+    "shortcut-taken": "Aplikasi lain sudah memakai pintasan ini. Pilih yang lain atau tutup aplikasi itu.",
     "profile-stats-overall": "Penyelesaian keseluruhan",
     "profile-stats-in-progress": "Sedang berjalan",
     "profile-stats-not-started": "Belum dimulai",

@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Show the full profile",
     "emu-steamid-valid": "Valid Steam ID",
     "emu-steamid-invalid": "Not a Steam ID: 17 digits starting with 7656119",
+    "shortcut-needs-key": "Add a letter, digit or F key to the shortcut. If you did, another app already uses it.",
+    "shortcut-taken": "Another app already uses this shortcut. Pick another one or close that app.",
     "profile-stats-overall": "Overall completion",
     "profile-stats-in-progress": "In progress",
     "profile-stats-not-started": "Not started",

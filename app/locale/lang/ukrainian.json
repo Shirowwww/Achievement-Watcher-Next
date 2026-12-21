@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Показати повний профіль",
     "emu-steamid-valid": "Дійсний Steam ID",
     "emu-steamid-invalid": "Це не Steam ID: 17 цифр, що починаються з 7656119",
+    "shortcut-needs-key": "Додайте до поєднання літеру, цифру або клавішу F. Якщо ви це зробили, його вже використовує інша програма.",
+    "shortcut-taken": "Інша програма вже використовує це поєднання. Виберіть інше або закрийте ту програму.",
     "profile-stats-overall": "Загальне завершення",
     "profile-stats-in-progress": "У процесі",
     "profile-stats-not-started": "Не розпочато",

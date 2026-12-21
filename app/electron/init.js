@@ -6095,6 +6095,16 @@ function registerOverlayHotkey(value) {
   }
 }
 
+// Settings asks whether a shortcut can work, when one is recorded and when the panel opens.
+ipcMain.handle('probe-shortcut', (event, value) =>
+  require('./shortcutProbe.js').probeShortcut(value, {
+    globalShortcut,
+    toAccelerator: (shortcut) => toAccelerator(shortcut, { vkForChar: keyboardVkForChar() }),
+    canProbe: process.platform !== 'linux' || require('../util/linuxOverlayWindow.js').displayBackend() === 'x11',
+    log: (line) => debug.log(line),
+  })
+);
+
 // The NumLock-off twins of a numpad hotkey (util/hotkeyAccelerator.js acceleratorAliases).
 let overlayHotkeyAliases = [];
 function unregisterOverlayHotkey() {

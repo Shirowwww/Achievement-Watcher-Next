@@ -189,4 +189,15 @@ function recordedKeyName(event, { platform = process.platform } = {}) {
   return key.length === 1 ? key.toUpperCase() : key;
 }
 
-module.exports = { toAccelerator, acceleratorAliases, recordedKeyName };
+// False only for a shortcut no keyboard could make work. A single character is given the benefit of
+// the doubt: whether a key types it depends on the layout in use.
+function canBeShortcut(value) {
+  try {
+    toAccelerator(value, { vkForChar: () => 0x41, platform: 'win32' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+module.exports = { toAccelerator, acceleratorAliases, recordedKeyName, canBeShortcut };

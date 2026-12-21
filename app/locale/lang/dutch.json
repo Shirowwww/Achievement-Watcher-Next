@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Volledig profiel tonen",
     "emu-steamid-valid": "Geldige Steam ID",
     "emu-steamid-invalid": "Geen Steam ID: 17 cijfers die beginnen met 7656119",
+    "shortcut-needs-key": "Voeg een letter, cijfer of F-toets toe aan de sneltoets. Heb je dat gedaan, dan gebruikt een andere app hem al.",
+    "shortcut-taken": "Een andere app gebruikt deze sneltoets al. Kies een andere of sluit die app.",
     "profile-stats-overall": "Totale voltooiing",
     "profile-stats-in-progress": "Bezig",
     "profile-stats-not-started": "Niet begonnen",

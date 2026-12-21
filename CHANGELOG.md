@@ -116,6 +116,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Settings no longer keeps a shortcut that cannot work.** Ctrl or Alt alone is refused, one already
+  saved goes back to the default, and Settings says when another app already uses your shortcut.
 - **Switch FTP import finds TrophyNX on more FTP servers.** It reported "No TrophyNX folder was
   found" on servers that list in DOS style, ignore the folder asked for, or show the SD card as a
   storage; it now reads all of them, and the log says what each folder held.

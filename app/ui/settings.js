@@ -46,6 +46,7 @@ const { legacyPresetAlias } = require(path.join(appPath, 'util/notificationPrese
 const { playtimePresetFor, playtimePresetValues } = require(path.join(appPath, 'util/notificationPreset.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const settingsPlaytimeText = require(path.join(appPath, 'util/playtimeText.js'));
+const { createShortcutFields } = require(path.join(appPath, 'ui/settingsShortcuts.js'));
 const settingsExpandCard = require(path.join(appPath, 'ui/settingsExpandCard.js'));
 const { describeFolderDiagnosis } = require(path.join(appPath, 'util/folderDiagnosis.js'));
 const clipProfile = require(path.join(appPath, 'util/clipProfile.js'));
@@ -222,7 +223,46 @@ function repaintAccountState(status, paint) {
   if (message) status.attr('class', message.cls).text(message.text);
 }
 
-let listeningHotkey = false;
+const SHORTCUT_FIELDS = ['#hotkey', '#hotkey-interact', '#hotkey-keyboard', '#hotkey-expand'];
+
+function shortcutMessage(state) {
+  if (state === 'needsKey') {
+    return t(
+      'shortcut-needs-key',
+      'Add a letter, digit or F key to the shortcut. If you did, another app already uses it.',
+      'Ajoute une lettre, un chiffre ou une touche F au raccourci. Si tu l’as fait, une autre application l’utilise déjà.'
+    );
+  }
+  if (state === 'taken') {
+    return t(
+      'shortcut-taken',
+      'Another app already uses this shortcut. Pick another one or close that app.',
+      'Une autre application utilise déjà ce raccourci. Choisis-en un autre ou ferme cette application.'
+    );
+  }
+  return '';
+}
+
+const shortcutFields = createShortcutFields({
+  nameOf: recordedHotkeyName,
+  show: (field, text) => $(field).text(text),
+  say: (field, state) => $(`${field}-status`).text(shortcutMessage(state)),
+  probe: (value) => ipcRenderer.invoke('probe-shortcut', value),
+  settled: (field, kept) => {
+    refreshShortcutHelp();
+    // The Notification tab saves itself; the overlay keys wait for the Save button.
+    if (kept && field === '#hotkey-expand') autosaveNotifications();
+  },
+  log: (line) => debug.log(line),
+});
+let refreshShortcutHelp = () => {};
+
+// Pause and enlarge takes its key only while it is on, so its shortcut is judged only then.
+function checkShortcutField(field) {
+  if (field === '#hotkey-expand' && $('#option_overlayExpand').val() !== 'true') shortcutFields.clear(field);
+  else shortcutFields.check(field, $(field).text());
+}
+
 // What had the keyboard focus before Settings opened, so closing it puts the user back there.
 let focusBeforeSettings = null;
 
@@ -232,11 +272,6 @@ function deepActiveElement() {
   while (element && element.shadowRoot && element.shadowRoot.activeElement) element = element.shadowRoot.activeElement;
   return element;
 }
-let keysDown = new Set();
-// The shortcut field being recorded: the overlay hotkey, or one of the overlay's own two.
-let hotkeyTarget = '#hotkey';
-let keys = '';
-let holdingKeysCheck = null;
 // Notifications tab auto-saves on every change once the form is populated; this guard prevents
 // the initial `.val(...).change()` population from triggering a save storm / saving stale values.
 let settingsReady = false;
@@ -474,10 +509,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       window.openAchievementWatcherOnboarding(true);
     }
 
-    function normalizeKey(e) {
-      return recordedHotkeyName(e);
-    }
-
     function updateEmulatorUi() {
       const advanced = $('#option_steamSettingsMode').val() === 'advanced';
       const steamLogin = advanced && $('#option_login').val() === 'steam';
@@ -662,6 +693,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       }
     }
 
+    refreshShortcutHelp = refreshHelpPreview;
+
     function showUnknownAchievementLanguages() {
       const line = $('#achievement-languages-invalid');
       const { unknown } = achievementLanguages.parseLanguageList($('#option_achievementLanguages').val());
@@ -784,6 +817,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // Put the panel away and leave the library alone. Everything resetUI() does beyond this is about
     // rebuilding the grid, which closing Settings does not by itself require.
     function closeSettingsPanel() {
+      shortcutFields.cancel();
       $('#settings').hide();
       const first = $('#settingNav li[data-view]').first();
       $('#settingNav li[data-view]').removeClass('active');
@@ -801,8 +835,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       this.inSettings = true;
       settingsReady = false; // suppress auto-save while we populate the form below
       settingsDirty = false;
-      listeningHotkey = false;
-      keysDown.clear();
+      shortcutFields.cancel();
+      SHORTCUT_FIELDS.forEach(shortcutFields.clear);
       // Clear every nav <li> (including .nav-group section labels) so a stray .active never
       // paints the accent pill behind a group header.
       $('#settingNav li').removeClass('active');
@@ -1106,43 +1140,32 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         updateDependentRows();
         renderSaveState();
         refreshHelpPreview();
+        SHORTCUT_FIELDS.forEach(checkShortcutField);
       });
     });
 
-    window.addEventListener('keydown', (e) => {
-      if (!listeningHotkey) return;
-      e.preventDefault();
-      const name = normalizeKey(e);
-      if (!name) return;
-      keysDown.add(name);
-      keys = Array.from(keysDown).join(' + ');
-      $(hotkeyTarget).text(keys);
-    });
-
-    window.addEventListener('keyup', (e) => {
-      if (!listeningHotkey) return;
-      keysDown.delete(normalizeKey(e));
-      // Only the last key released should repaint the label: without cancelling, a three-key combo
-      // leaves three timers racing to write what they each saw.
-      clearTimeout(holdingKeysCheck);
-      holdingKeysCheck = setTimeout(() => {
-        if (keysDown.size > 0) {
-          keys = Array.from(keysDown).join(' + ');
-          $(hotkeyTarget).text(keys);
-        }
-      }, 250);
-      if (keysDown.size === 0) {
-        listeningHotkey = false;
-        refreshHelpPreview();
-        // The Notification tab saves itself; the overlay keys wait for the Save button.
-        if (hotkeyTarget === '#hotkey-expand') autosaveNotifications();
-      }
-    });
+    // Captured before the page's own keys: Enter or Space held with a modifier would press the pencil again.
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (!shortcutFields.isRecording()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        shortcutFields.press(e);
+      },
+      true
+    );
+    window.addEventListener('keyup', (e) => shortcutFields.release(e), true);
+    // A click elsewhere or another window in front ends the recording: the key releases may never come.
+    window.addEventListener('mousedown', () => shortcutFields.cancel(), true);
+    window.addEventListener('blur', () => shortcutFields.cancel());
 
     $('#btn-hotkey-edit, .hotkey-edit').click(function () {
-      hotkeyTarget = this.id === 'btn-hotkey-edit' ? '#hotkey' : `#${this.getAttribute('data-hotkey-target')}`;
-      listeningHotkey = true;
-      $(hotkeyTarget).text('...');
+      const field = this.id === 'btn-hotkey-edit' ? '#hotkey' : `#${this.getAttribute('data-hotkey-target')}`;
+      shortcutFields.begin(field, $(field).text());
+    });
+    $('#option_overlayExpand').on('change', () => {
+      if (settingsReady) checkShortcutField('#hotkey-expand');
     });
 
     // Preview the real overlay for the selected or first game.
@@ -1502,7 +1525,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         settingsOpen: $('#settings').is(':visible'),
         onboardingOpen: $('#onboarding').is(':visible'),
         promptOpen: document.querySelector('.aw-prompt-overlay') !== null,
-        recordingHotkey: listeningHotkey,
+        recordingHotkey: shortcutFields.isRecording(),
         themePreviewOpen: $('#theme-preview').is(':visible'),
       });
       if (panel === 'theme-preview') return void closeThemePreview();
@@ -1576,9 +1599,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // which view we are coming FROM to decide whether the covers have to be re-requested.
       const previousLayout = app.config.achievement.libraryLayout;
 
-      app.config.overlay.hotkey = $('#hotkey').text();
-      app.config.overlay.interactHotkey = $('#hotkey-interact').text();
-      app.config.overlay.keyboardHotkey = $('#hotkey-keyboard').text();
+      app.config.overlay.hotkey = shortcutFields.value('#hotkey', $('#hotkey').text());
+      app.config.overlay.interactHotkey = shortcutFields.value('#hotkey-interact', $('#hotkey-interact').text());
+      app.config.overlay.keyboardHotkey = shortcutFields.value('#hotkey-keyboard', $('#hotkey-keyboard').text());
       $(settingsContainers.rightsOf(settingsContainers.GENERAL))
         .children('select')
         .each(function () {
@@ -6468,9 +6491,9 @@ function readNotificationSettings() {
   const durRaw = $('#option_overlayDuration').val();
   app.config.overlay.notificationDuration = durRaw === 'auto' || !durRaw ? 'auto' : parseInt(durRaw, 10) || 'auto';
   app.config.overlay.notificationExpand = $('#option_overlayExpand').val() === 'true';
-  // '...' is the capture prompt: a key still being chosen keeps the saved one.
-  const expandKey = $('#hotkey-expand').text().trim();
-  if (expandKey && expandKey !== '...') app.config.overlay.notificationExpandHotkey = expandKey;
+  // A key still being chosen keeps the saved one.
+  const expandKey = shortcutFields.value('#hotkey-expand', $('#hotkey-expand').text());
+  if (expandKey) app.config.overlay.notificationExpandHotkey = expandKey;
   Object.assign(app.config.overlay, settingsExpandCard.read($));
 
   // Souvenir screenshot - dir is set by its own folder-picker button and preserved here.

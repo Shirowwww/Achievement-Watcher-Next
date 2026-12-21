@@ -32,7 +32,7 @@ test('Escape belongs to whatever has its own use for it', () => {
 test('Settings wires Escape, focus entry, focus return and the focus trap', () => {
   const source = fs.readFileSync(path.join(appDir, 'ui', 'settings.js'), 'utf8');
   assert.match(source, /keydown\.panelEscape[\s\S]*?event\.defaultPrevented/);
-  assert.match(source, /recordingHotkey: listeningHotkey/);
+  assert.match(source, /recordingHotkey: shortcutFields\.isRecording\(\)/);
   assert.match(source, /css\('pointer-events'\) !== 'none'\) cancel\.trigger\('click'\)/, 'a second Escape must not restart the fade-out');
   assert.match(source, /focusBeforeSettings = deepActiveElement\(\)/);
   assert.match(source, /if \(back && back\.isConnected\) back\.focus\(/);

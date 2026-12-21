@@ -392,7 +392,10 @@ function createNotificationExpander(deps) {
     const enabled = deps.enabled();
     if ((!enabled && !preview) || !win || win.isDestroyed()) return;
     current = { win, payload, keys: [], expanded: false, saved: null, limit: null, styled: false, preview: preview || null, timer: null };
-    if (enabled) registerKeys(current);
+    if (enabled) {
+      registerKeys(current);
+      log(`[notif-expand] popup shown, ${current.keys.length ? `${current.keys.join(', ')} ready` : 'no key registered'}`);
+    }
     win.once('closed', () => {
       if (current && current.win === win) release();
     });
@@ -419,6 +422,7 @@ function createNotificationExpander(deps) {
   }
 
   function toggle() {
+    log(`[notif-expand] asked for, ${current && !current.win.isDestroyed() ? 'popup on screen' : 'no popup on screen'}`);
     if (!current || current.win.isDestroyed() || current.collapsing) return;
     if (current.expanded) collapse();
     else expand();

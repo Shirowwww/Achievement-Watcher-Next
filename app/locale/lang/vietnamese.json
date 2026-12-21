@@ -3779,6 +3779,8 @@
     "profile-banner-expand": "Hiện hồ sơ đầy đủ",
     "emu-steamid-valid": "Steam ID hợp lệ",
     "emu-steamid-invalid": "Không phải Steam ID: 17 chữ số bắt đầu bằng 7656119",
+    "shortcut-needs-key": "Thêm một chữ cái, chữ số hoặc phím F vào phím tắt. Nếu bạn đã thêm, một ứng dụng khác đang dùng phím tắt đó.",
+    "shortcut-taken": "Một ứng dụng khác đang dùng phím tắt này. Hãy chọn phím tắt khác hoặc đóng ứng dụng đó.",
     "profile-stats-overall": "Tỷ lệ hoàn thành chung",
     "profile-stats-in-progress": "Đang chơi",
     "profile-stats-not-started": "Chưa bắt đầu",
