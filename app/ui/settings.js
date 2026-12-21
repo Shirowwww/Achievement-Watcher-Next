@@ -2367,6 +2367,52 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       refresh();
     })();
 
+    // GOG's sign-in in the user's own browser, for when the window is turned away: the address it lands on is pasted back.
+    function wireGogBrowserSignIn(onConnected) {
+      const input = $('#gog-browser-input');
+      const submit = $('#gog-browser-submit');
+      const status = $('#gog-browser-status');
+      const setStatus = (text, cls = '') => status.removeClass('success error running').addClass(cls).text(text || '');
+      const errorText = (code) => {
+        if (code === 'gog-bad-code')
+          return t('gog-browser-invalid', 'This is not a GOG sign-in address. Copy the whole address of the page GOG lands on after you sign in.', 'Ce n’est pas une adresse de connexion GOG. Copie toute l’adresse de la page où GOG arrive après ta connexion.');
+        if (code === 'gog-reconnect' || code === 'gog-login-refused')
+          return t('gog-browser-refused', 'GOG refused this code. It only works once and for a few minutes: sign in again and paste the new address.', 'GOG a refusé ce code. Il ne marche qu’une fois et quelques minutes : reconnecte-toi et colle la nouvelle adresse.');
+        if (code === 'gog-no-keyring') return t('ubisoft-no-keyring', 'No system keyring could protect the session, so the sign-in was not kept.', 'Aucun trousseau système ne pouvait protéger la session : la connexion n’a pas été gardée.');
+        return `${t('gog-failed', 'GOG sign-in failed', 'Échec de la connexion GOG')}${code ? ': ' + code : ''}`;
+      };
+
+      $('#gog-browser-open').off('click').on('click', () => ipcRenderer.invoke('gog:browser-login').catch(() => {}));
+      $('#gog-browser').off('toggle').on('toggle', function () {
+        if (!this.open) {
+          input.val('');
+          setStatus('');
+        }
+      });
+      input.off('keydown').on('keydown', (event) => {
+        if (event.key === 'Enter') submit.trigger('click');
+      });
+      submit.off('click').on('click', async function () {
+        if (submit.hasClass('disabled')) return;
+        const pasted = String(input.val() || '');
+        input.val('');
+        submit.addClass('disabled').css('pointer-events', 'none');
+        setStatus(t('gog-browser-checking', 'Checking the code with GOG…', 'Vérification du code auprès de GOG…'), 'running');
+        try {
+          const res = (await ipcRenderer.invoke('gog:submit-code', pasted)) || {};
+          if (res.ok) {
+            setStatus('');
+            $('#gog-browser').prop('open', false);
+            await onConnected();
+          } else setStatus(errorText(res.error), 'error');
+        } catch {
+          setStatus(errorText(''), 'error');
+        } finally {
+          submit.removeClass('disabled').css('pointer-events', '');
+        }
+      });
+    }
+
     // GOG account card: GOG's own sign-in page or Heroic's GOG sign-in, the encrypted session and the
     // import live in the main process (electron/gogAccount.js); the games join the GOG Galaxy source.
     (function wireGogConnect() {
@@ -2409,6 +2455,17 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         $('#gog-import-btn-hint').text(t('ubisoft-refresh-hint', 'also updated by a library scan, at most every 6 hours', 'aussi mise à jour par un scan de la bibliothèque, au plus toutes les 6 h'));
         $('#gog-connect-badge-label').text(t('connected', 'Connected', 'Connecté'));
         $('#gog-disconnect-btn-label').text(t('disconnect', 'Disconnect', 'Déconnecter'));
+        $('#gog-browser-toggle').text(t('gog-browser-toggle', 'Sign-in window not working? Sign in with your browser', 'La fenêtre de connexion ne marche pas ? Connecte-toi avec ton navigateur'));
+        $('#gog-browser-help').text(
+          t(
+            'gog-browser-help',
+            'Open GOG’s sign-in page in your usual browser and sign in. GOG then lands on a nearly empty page: copy its whole address from the address bar and paste it here. Keep it to yourself, like a password.',
+            'Ouvre la page de connexion de GOG dans ton navigateur habituel et connecte-toi. GOG arrive ensuite sur une page presque vide : copie toute son adresse depuis la barre d’adresse et colle-la ici. Garde-la pour toi, comme un mot de passe.'
+          )
+        );
+        $('#gog-browser-open-label').text(t('gog-browser-open', 'Open GOG’s sign-in page in your browser', 'Ouvrir la page de connexion GOG dans ton navigateur'));
+        $('#gog-browser-label').text(t('gog-browser-label', 'Address of the page GOG lands on, or its code', 'Adresse de la page où GOG arrive, ou son code'));
+        $('#gog-browser-submit-label').text(t('psn-npsso-connect', 'Connect', 'Connecter'));
         if (lastStatus) repaintAccountState(status, () => paintStatus(lastStatus));
       });
 
@@ -2491,6 +2548,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       }
 
       connectBtn.off('click').on('click', () => connectWith('gog:login', connectBtn));
+      wireGogBrowserSignIn(async () => {
+        setStatus(T().connected, 'success');
+        await refresh();
+        runImport();
+      });
       heroicBtn.off('click').on('click', () => connectWith('gog:use-heroic', heroicBtn));
       importBtn.off('click').on('click', function () {
         if (!importBtn.hasClass('disabled')) runImport();

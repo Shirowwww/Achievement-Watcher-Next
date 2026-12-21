@@ -43,6 +43,30 @@ test('the code is read only off GOG’s own redirect', () => {
   assert.equal(gogAuth.codeFromRedirect('not a url'), null);
 });
 
+test('a pasted sign-in is taken from GOG’s landing address or a bare code, nothing else', () => {
+  const code = 'AbC_def-1234567890xyz';
+  assert.deepEqual(gogAuth.codeFromPasted(`https://embed.gog.com/on_login_success?origin=client&code=${code}`), { code });
+  assert.deepEqual(gogAuth.codeFromPasted(`embed.gog.com/on_login_success?origin=client&code=${code}`), { code }, 'copied without its https://');
+  assert.deepEqual(gogAuth.codeFromPasted(`  ${code}\n`), { code }, 'spaces around a bare code');
+  for (const bad of [
+    `https://evil.example/on_login_success?code=${code}`,
+    `http://embed.gog.com/on_login_success?code=${code}`,
+    `https://embed.gog.com/account?code=${code}`,
+    'https://embed.gog.com/on_login_success?error=access_denied',
+    'embed.gog.com/on_login_success',
+    'short',
+    'two words but long enough',
+    `${code}/../x`,
+    'x'.repeat(9000),
+    '',
+    null,
+    undefined,
+    { code },
+  ]) {
+    assert.equal(gogAuth.codeFromPasted(bad), null, `refused: ${String(bad).slice(0, 40)}`);
+  }
+});
+
 test('a token answer is kept only when every field is sound', () => {
   assert.deepEqual(gogAuth.parseToken(tokenBody(), 1000), { accessToken: ACCESS, refreshToken: REFRESH, userId: '48628349957132247', expiresAt: 1000 + 3600e3 });
   assert.equal(gogAuth.parseToken(tokenBody({ user_id: '12a' })), null);

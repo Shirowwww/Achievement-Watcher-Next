@@ -23,9 +23,11 @@ const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gog-ipc-'));
 after(() => fs.rmSync(userData, { recursive: true, force: true }));
 
 const handlers = new Map();
+const opened = [];
 const sent = [];
 let storageCleared = 0;
-const fakeSession = { setUserAgent() {}, setPermissionRequestHandler() {}, on() {}, clearStorageData: async () => storageCleared++ };
+let userAgentSet = 0;
+const fakeSession = { setUserAgent: () => userAgentSet++, setPermissionRequestHandler() {}, on() {}, clearStorageData: async () => storageCleared++ };
 const originalLoad = Module._load;
 Module._load = function withFakeElectron(request, parent, isMain) {
   if (request !== 'electron') return originalLoad.call(this, request, parent, isMain);
@@ -34,7 +36,7 @@ Module._load = function withFakeElectron(request, parent, isMain) {
     ipcMain: { handle: (channel, fn) => handlers.set(channel, fn), on() {} },
     BrowserWindow: function BrowserWindow() {},
     session: { fromPartition: () => fakeSession },
-    shell: { openExternal: async () => {} },
+    shell: { openExternal: async (url) => opened.push(url) },
   };
 };
 const gogAccount = require(path.join(appDir, 'electron', 'gogAccount.js'));
@@ -109,6 +111,43 @@ test('signing out wipes the session, the cached library and the sign-in window s
   assert.equal(storageCleared > 0, true);
   assert.equal(sent.includes('gog:library-changed'), true);
   assert.equal((await handlers.get('gog:status')()).connected, false);
+});
+
+test('the sign-in window keeps Electron’s own user agent, the one GOG’s Cloudflare check lets through', async () => {
+  await handlers.get('gog:logout')();
+  assert.equal(userAgentSet, 0);
+});
+
+test('the browser sign-in opens GOG’s page outside and takes the pasted address', async () => {
+  assert.deepEqual(await handlers.get('gog:browser-login')(), { ok: true });
+  assert.match(opened.at(-1), /^https:\/\/auth\.gog\.com\/auth\?client_id=46899977096215655&/);
+
+  let asked = 0;
+  const refused = await withFetch(
+    async () => {
+      asked += 1;
+      throw new Error('no network in tests');
+    },
+    () => handlers.get('gog:submit-code')(null, 'https://evil.example/on_login_success?code=AbC_def-1234567890xyz')
+  );
+  assert.deepEqual(refused, { ok: false, error: 'gog-bad-code' });
+  assert.equal(asked, 0, 'a stray paste never reaches GOG');
+
+  const urls = [];
+  const fake = async (url) => {
+    urls.push(String(url));
+    const json = (body) => ({ status: 200, ok: true, json: async () => body });
+    if (String(url).startsWith('https://auth.gog.com/token')) return json({ access_token: 'n'.repeat(40), refresh_token: 'q'.repeat(40), user_id: USER, expires_in: 3600 });
+    return json({ username: 'Browser User' });
+  };
+  const res = await withFetch(fake, () => handlers.get('gog:submit-code')(null, 'embed.gog.com/on_login_success?origin=client&code=AbC_def-1234567890xyz'));
+  assert.deepEqual(res, { ok: true, displayName: 'Browser User' });
+  const exchange = new URL(urls[0]);
+  assert.equal(exchange.searchParams.get('grant_type'), 'authorization_code');
+  assert.equal(exchange.searchParams.get('code'), 'AbC_def-1234567890xyz');
+  assert.equal(exchange.searchParams.get('redirect_uri'), 'https://embed.gog.com/on_login_success?origin=client');
+  assert.equal(gogAuth.status(options).connected, true);
+  await handlers.get('gog:logout')();
 });
 
 test('the sign-in window stays on GOG and its identity providers', () => {

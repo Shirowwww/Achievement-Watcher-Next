@@ -23,6 +23,9 @@ const API_HOSTS = new Set(['auth.gog.com', 'embed.gog.com', 'galaxy-library.gog.
 
 const TOKEN_RE = /^[A-Za-z0-9._~+/=-]{20,8192}$/;
 const CODE_RE = /^[A-Za-z0-9._~+/=-]{8,4096}$/;
+// A bare pasted code: URL-safe characters only, so a half-copied address is never taken for one.
+const PASTED_CODE_RE = /^[A-Za-z0-9_-]{16,1024}$/;
+const MAX_PASTE = 8192;
 const USER_ID_RE = /^\d{1,20}$/;
 const CLIENT_ID_RE = /^\d{1,20}$/;
 const CLIENT_SECRET_RE = /^[0-9a-f]{16,128}$/i;
@@ -60,6 +63,19 @@ function codeFromRedirect(rawUrl) {
   const code = url.searchParams.get('code') || '';
   if (CODE_RE.test(code)) return { code };
   return url.searchParams.get('error') ? { error: 'gog-login-refused' } : null;
+}
+
+/*
+  What the user pasted after signing in in a browser: the address GOG landed on (with or without
+  its https://) or the bare code. Anything else is refused, so a stray paste is never sent to GOG.
+*/
+function codeFromPasted(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw || raw.length > MAX_PASTE) return null;
+  if (PASTED_CODE_RE.test(raw)) return { code: raw };
+  const url = /^embed\.gog\.com\//i.test(raw) ? `https://${raw}` : raw;
+  const read = codeFromRedirect(url);
+  return read && read.code ? read : null;
 }
 
 /*
@@ -218,6 +234,7 @@ module.exports = {
   cleanName,
   clear,
   codeFromRedirect,
+  codeFromPasted,
   exchangeCode,
   gameToken,
   isUsable,

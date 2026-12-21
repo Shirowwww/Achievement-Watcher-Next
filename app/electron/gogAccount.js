@@ -310,6 +310,29 @@ async function completeSignIn(code) {
   return { ok: true, displayName };
 }
 
+// The way in nothing can block: GOG's sign-in in the user's own browser, then its final address pasted back.
+ipcMain.handle('gog:browser-login', async () => {
+  try {
+    await shell.openExternal(auth().SIGN_IN_URL);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: errorCode(err) };
+  }
+});
+
+// What the user pasted is a secret for a few minutes: checked, traded, never logged.
+ipcMain.handle('gog:submit-code', async (_event, pasted) => {
+  const read = auth().codeFromPasted(pasted);
+  if (!read) return { ok: false, error: 'gog-bad-code' };
+  try {
+    const res = await completeSignIn(read.code);
+    if (res.ok) debug.log('[gog-account] account connected from the browser');
+    return res;
+  } catch (err) {
+    return { ok: false, error: errorCode(err) };
+  }
+});
+
 let loginWindow = null;
 ipcMain.handle('gog:login', async () => {
   if (loginWindow && !loginWindow.isDestroyed()) {

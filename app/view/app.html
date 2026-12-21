@@ -2127,6 +2127,26 @@
                   </button>
                   <span id="gog-connect-status" aria-live="polite"></span>
                 </div>
+                <!-- When GOG's sign-in window is turned away: GOG's page in the user's own browser, its last address pasted back. -->
+                <details id="gog-browser" class="psn-npsso">
+                  <summary id="gog-browser-toggle">Sign-in window not working? Sign in with your browser</summary>
+                  <p id="gog-browser-help">
+                    Open GOG's sign-in page in your usual browser and sign in. GOG then lands on a nearly empty page: copy its whole
+                    address from the address bar and paste it here. Keep it to yourself, like a password.
+                  </p>
+                  <button type="button" id="gog-browser-open" class="psn-npsso-open">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> <span id="gog-browser-open-label">Open GOG's sign-in page in your browser</span>
+                  </button>
+                  <label for="gog-browser-input" id="gog-browser-label">Address of the page GOG lands on, or its code</label>
+                  <div class="psn-npsso-row">
+                    <div class="psn-add-field">
+                      <i class="fas fa-key" aria-hidden="true"></i>
+                      <input id="gog-browser-input" type="password" maxlength="8192" autocomplete="off" spellcheck="false" />
+                    </div>
+                    <button type="button" id="gog-browser-submit" class="btn psn-npsso-submit"><span id="gog-browser-submit-label">Connect</span></button>
+                  </div>
+                  <p id="gog-browser-status" class="psn-add-status" aria-live="polite"></p>
+                </details>
               </div>
 
             </section>
