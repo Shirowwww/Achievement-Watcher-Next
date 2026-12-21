@@ -1,7 +1,8 @@
 // Cuts a stretch out of MP4 files another program recorded (the GPU driver's Instant Replay)
 // without re-encoding: Media Foundation's MP4 source hands out the compressed samples and mux.rs
-// writes them, cut on the keyframe before the start. Several files saved one after another can be
-// joined when each later one starts on a keyframe and all share one format.
+// writes them from the keyframe before the start, with an edit list that begins playback at the
+// start itself (a driver may save one keyframe every 30 s). Several files saved one after another
+// can be joined when each later one starts on a keyframe and all share one format.
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::StructuredStorage::PROPVARIANT;
 use windows::Win32::System::Variant::VT_I8;
@@ -77,8 +78,9 @@ pub fn parse(args: &[String]) -> Result<Request, String> {
 }
 
 // Joins the pieces at each later piece's first keyframe, then cuts [start, end] from the keyframe
-// at or before start, rebased to zero. Refuses what it cannot write faithfully: a gap between
-// pieces, a later piece that opens on a non-keyframe, or frames stored out of display order.
+// at or before start, rebased to zero, with playback beginning on the frame showing at start.
+// Refuses what it cannot write faithfully: a gap between pieces, a later piece that opens on a
+// non-keyframe, or frames stored out of display order.
 pub fn join(pieces: Vec<Piece>, start: i64, end: i64) -> Result<Clip, String> {
     let mut video: Vec<Packet> = Vec::new();
     let mut audio: Vec<Packet> = Vec::new();
@@ -110,9 +112,11 @@ pub fn join(pieces: Vec<Piece>, start: i64, end: i64) -> Result<Clip, String> {
     let origin = video[first].time;
     let rebase = |p: Packet| Packet { time: p.time - origin, ..p };
     let video: Vec<Packet> = video.into_iter().skip(first).take_while(|p| p.time <= end).map(rebase).collect();
+    // On the frame showing at start: players that only begin on a whole frame stay in sync.
+    let showing = video.iter().map(|p| p.time).take_while(|&t| t <= start - origin).last().unwrap_or(0);
     audio.sort_by_key(|p| p.time);
     let audio = audio.into_iter().filter(|p| p.time >= origin && p.time <= end).map(rebase).collect();
-    Ok(Clip { video, audio })
+    Ok(Clip { video, audio, start: showing })
 }
 
 // The most common frame length, for the last frame of the file.
@@ -225,8 +229,12 @@ fn read_piece(reader: &Reader, from: i64, to: i64, offset: i64) -> Result<Piece,
         packets.iter_mut().for_each(|p| p.time += offset);
         packets
     };
-    let video = shift(reader.read(VIDEO, from, to)?);
-    let audio = if reader.native_type(AUDIO).is_some() { shift(reader.read(AUDIO, from, to)?) } else { Vec::new() };
+    let video = reader.read(VIDEO, from, to)?;
+    // The video seek lands on the keyframe before `from`, up to 30 s earlier with a driver's replay;
+    // the sound is read from there too, so a player that ignores the edit list still has it.
+    let sound_from = video.first().map_or(from, |p| p.time.min(from));
+    let audio = if reader.native_type(AUDIO).is_some() { shift(reader.read(AUDIO, sound_from, to)?) } else { Vec::new() };
+    let video = shift(video);
     Ok(Piece { video, audio })
 }
 
@@ -346,14 +354,37 @@ mod tests {
         assert_eq!(clip.video[0].time, 0);
         assert!(clip.video[0].key);
         assert_eq!(clip.video.len(), 106, "12.0 s to 22.5 s at 10 fps");
+        assert_eq!(clip.start, SECOND / 2, "playback begins on the frame at 12.5 s");
         assert!(clip.audio.iter().all(|p| p.time >= 0 && p.time <= 105 * SECOND / 10));
+        assert_eq!(clip.audio[0].time, 1, "the sound is kept from the keyframe, for players that ignore the edit");
+    }
+
+    #[test]
+    fn a_long_group_of_pictures_is_skipped_up_to_the_frame_showing_at_the_start() {
+        // A keyframe every 30 s, as NVIDIA's replay saves them; the start falls between two frames.
+        let mut long = piece(0, 60, 0);
+        long.video.iter_mut().enumerate().for_each(|(i, p)| p.key = i % 300 == 0);
+        let clip = join(vec![long], 4005 * SECOND / 100, 5205 * SECOND / 100).unwrap();
+        assert_eq!(clip.video[0].time, 0, "the cut opens on the keyframe at 30 s");
+        assert_eq!(clip.start, 10 * SECOND, "the frame at 40.0 s is showing at 40.05 s");
+    }
+
+    #[test]
+    fn a_start_before_the_first_keyframe_plays_from_that_keyframe() {
+        let mut late = piece(0, 10, 0);
+        late.video.drain(..10);
+        late.video[0].key = true;
+        let clip = join(vec![late], SECOND / 2, 5 * SECOND).unwrap();
+        assert_eq!(clip.start, 0);
+        assert!(clip.audio.iter().all(|p| p.time >= 0));
     }
 
     #[test]
     fn two_saves_join_at_the_later_ones_first_keyframe() {
         // The second save started 10 s into the first and overlaps its last 10 s.
-        let clip = join(vec![piece(0, 20, 0), piece(0, 20, 10 * SECOND)], 5 * SECOND, 25 * SECOND).unwrap();
+        let clip = join(vec![piece(0, 20, 0), piece(0, 20, 10 * SECOND)], 55 * SECOND / 10, 25 * SECOND).unwrap();
         assert_eq!(clip.video.len(), 201, "5.0 s to 25.0 s with no frame twice");
+        assert_eq!(clip.start, SECOND / 2, "the edit is measured on the first file's timeline");
         assert!(clip.video.windows(2).all(|pair| pair[1].time - pair[0].time == SECOND / 10));
     }
 
@@ -403,7 +434,12 @@ mod tests {
         let frames = reader.read(VIDEO, 0, i64::MAX).unwrap();
         assert!(frames[0].key, "the cut opens on a keyframe");
         assert_eq!(frames.len(), 121, "from the keyframe at 2 s to 4 s at 60 fps");
-        assert!(!reader.read(AUDIO, 0, i64::MAX).unwrap().is_empty(), "the sound is kept");
+        // Windows' MP4 source ignores the edit list: it hands out the keyframe at 0 and the sound from
+        // there too, so its players show the lead-in in sync. Its duration is the edited one.
+        let sound = reader.read(AUDIO, 0, i64::MAX).unwrap();
+        assert_eq!((frames[0].time, frames[30].time), (0, SECOND / 2));
+        assert!(sound[0].time < SECOND / 100, "the sound opens with the keyframe, not at the start");
+        assert!(probe(&output).unwrap().starts_with("probe duration=1516 "), "1.5 s and one frame");
         std::fs::remove_file(&source).unwrap();
         std::fs::remove_file(&output).unwrap();
     }

@@ -177,7 +177,7 @@ impl Muxing<'_> {
         let packets = &self.clip.video[..frames];
         let end = self.clip.video.get(frames).map_or(i64::MAX, |p| p.time);
         let sound: &[Packet] = &self.clip.audio[..self.clip.audio.partition_point(|p| p.time < end)];
-        let video = Video { config: &self.config, width: self.video.width, height: self.video.height, color: self.video.color, packets, frame: self.frame };
+        let video = Video { config: &self.config, width: self.video.width, height: self.video.height, color: self.video.color, packets, frame: self.frame, start: self.clip.start };
         let audio = self.audio.map(|a| Audio { rate: a.rate, channels: a.channels, specific: &a.specific, packets: sound });
         mp4::write(out, &video, audio.as_ref(), self.created)
     }
@@ -190,7 +190,7 @@ impl Muxing<'_> {
 
     // The most frames whose file fits in `budget` bytes, if that still makes a clip worth keeping.
     fn fitting(&self, budget: u64) -> Option<usize> {
-        let least = self.clip.video.iter().position(|p| p.time >= MIN_PARTIAL)?;
+        let least = self.clip.video.iter().position(|p| p.time >= self.clip.start + MIN_PARTIAL)?;
         if self.size(least) > budget {
             return None;
         }
@@ -352,7 +352,7 @@ pub mod tests {
             Packet { time: i * SECOND / 60, duration: SECOND / 60, key: i % 60 == 0, data }
         };
         let sound = |i: i64| Packet { time: i * 1024 * SECOND / 48000, duration: 1024 * SECOND / 48000, key: true, data: vec![0x21, 0x10, 4] };
-        let clip = Clip { video: (0..seconds * 60).map(frame).collect(), audio: (0..seconds * 47).map(sound).collect() };
+        let clip = Clip { video: (0..seconds * 60).map(frame).collect(), audio: (0..seconds * 47).map(sound).collect(), start: 0 };
         (clip, video_type, audio_type)
     }
 

@@ -30,6 +30,8 @@ pub struct Video<'a> {
     pub packets: &'a [Packet],
     // How long the last frame lasts when the encoder did not say.
     pub frame: i64,
+    // Where playback begins on the clip's timeline; both tracks get the same edit when it is not 0.
+    pub start: i64,
 }
 
 pub struct Audio<'a> {
@@ -49,34 +51,54 @@ struct Table {
     sync: Option<Vec<u32>>,
     // When the track starts on the movie timeline, in its own timescale.
     offset: u32,
+    // The media time an edit list begins playback at, in its own timescale.
+    edit: Option<u32>,
 }
 
 impl Table {
-    fn new(packets: &[Packet], timescale: u32, last: i64, size: impl Fn(&Packet) -> usize) -> io::Result<Self> {
+    fn new(packets: &[Packet], timescale: u32, last: i64, start: i64, size: impl Fn(&Packet) -> usize) -> io::Result<Self> {
         // A clip lasts a minute at most, so the product stays far inside an i64.
         let ticks = |time: i64| (time * i64::from(timescale) + SECOND / 2).div_euclid(SECOND);
-        let start = packets.first().map_or(0, |p| p.time);
+        let first = packets.first().map_or(0, |p| p.time);
         let mut durations = Vec::with_capacity(packets.len());
         for (i, packet) in packets.iter().enumerate() {
             let duration = match packets.get(i + 1) {
-                Some(next) => ticks(next.time - start) - ticks(packet.time - start),
+                Some(next) => ticks(next.time - first) - ticks(packet.time - first),
                 None => ticks(if packet.duration > 0 { packet.duration } else { last }),
             };
             durations.push(duration.clamp(1, i64::from(u32::MAX)) as u32);
         }
         let sizes = packets.iter().map(|p| u32::try_from(size(p)).map_err(|_| io::Error::other("sample too large"))).collect::<io::Result<Vec<u32>>>()?;
         let sync = (!packets.iter().all(|p| p.key)).then(|| packets.iter().enumerate().filter(|(_, p)| p.key).map(|(i, _)| i as u32 + 1).collect());
-        let offset = ticks(start).clamp(0, i64::from(u32::MAX)) as u32;
-        Ok(Self { timescale, sizes, durations, sync, offset })
+        let fit = |ticks: i64| ticks.clamp(0, i64::from(i32::MAX)) as u32;
+        // With an edit, the track's distance to where playback begins goes into the edit when the
+        // track opens earlier, else into ctts: ffmpeg applies an edit to decode times, then ctts.
+        let (offset, edit) = match ticks(start) {
+            0 => (fit(ticks(first)), None),
+            _ => {
+                let lead = ticks(first - start);
+                (fit(lead), Some(fit(-lead)))
+            }
+        };
+        Ok(Self { timescale, sizes, durations, sync, offset, edit })
     }
 
     fn media_duration(&self) -> u64 {
         self.durations.iter().map(|&d| u64::from(d)).sum()
     }
 
-    // In the movie timescale, from the start of the movie.
+    // In the movie timescale, from where playback begins.
     fn movie_duration(&self) -> u64 {
-        (u64::from(self.offset) + self.media_duration()) * u64::from(MOVIE_TIMESCALE) / u64::from(self.timescale)
+        (u64::from(self.offset) + self.media_duration()).saturating_sub(u64::from(self.edit.unwrap_or(0))) * u64::from(MOVIE_TIMESCALE) / u64::from(self.timescale)
+    }
+
+    // One edit that plays the media from `edit` to its end, so what comes before only primes the
+    // decoder. Windows' MP4 source ignores edits and plays it all from the keyframe, as before.
+    fn edts(&self) -> Option<Vec<u8>> {
+        let media_time = self.edit?;
+        let mut elst = Vec::new();
+        elst.u32(1).u32(self.movie_duration().min(u64::from(u32::MAX)) as u32).u32(media_time).u16(1).u16(0);
+        Some(group(b"edts", &[full(b"elst", 0, &elst)]))
     }
 }
 
@@ -331,6 +353,7 @@ fn trak(track: &Track, index: usize, created: u32, chunks: &[Chunk], place: Plac
     tkhd.u32(track.size.0 << 16).u32(track.size.1 << 16);
 
     let mut children = vec![full(b"tkhd", 3, &tkhd)];
+    children.extend(table.edts());
 
     let mut mdhd = Vec::new();
     mdhd.u32(created).u32(created).u32(table.timescale).u32(table.media_duration() as u32).u16(0x55c4).u16(0);
@@ -365,14 +388,14 @@ pub fn write(out: &mut dyn Write, video: &Video, audio: Option<&Audio>, created:
     let created = (created + MP4_EPOCH).min(u64::from(u32::MAX)) as u32;
     let config = video.config;
     let mut tracks = vec![Track {
-        table: Table::new(video.packets, VIDEO_TIMESCALE, video.frame, |p| config.sample_size(&p.data, p.key))?,
+        table: Table::new(video.packets, VIDEO_TIMESCALE, video.frame, video.start, |p| config.sample_size(&p.data, p.key))?,
         entry: video_entry(video),
         sound: false,
         size: (video.width, video.height),
     }];
     let audio = audio.filter(|a| !a.packets.is_empty());
     if let Some(audio) = audio {
-        let table = Table::new(audio.packets, audio.rate, i64::from(AAC_FRAME) * SECOND / i64::from(audio.rate.max(1)), |p| p.data.len())?;
+        let table = Table::new(audio.packets, audio.rate, i64::from(AAC_FRAME) * SECOND / i64::from(audio.rate.max(1)), video.start, |p| p.data.len())?;
         let entry = audio_entry(audio, &table);
         tracks.push(Track { table, entry, sound: true, size: (0, 0) });
     }
@@ -501,7 +524,7 @@ mod tests {
     }
 
     fn clip<'a>(config: &'a Config, packets: &'a [Packet]) -> Video<'a> {
-        Video { config, width: 1920, height: 1080, color: Some(Color { primaries: 1, transfer: 1, matrix: 1, full_range: false }), packets, frame: SECOND / 60 }
+        Video { config, width: 1920, height: 1080, color: Some(Color { primaries: 1, transfer: 1, matrix: 1, full_range: false }), packets, frame: SECOND / 60, start: 0 }
     }
 
     fn aac(packets: &[Packet]) -> Audio<'_> {
@@ -559,6 +582,40 @@ mod tests {
         assert!(parsed.find(&[b"moov", b"trak", b"edts"]).is_empty(), "Windows' player ignores an empty edit");
         let mdhd = parsed.find(&[b"moov", b"trak", b"mdia", b"mdhd"])[1];
         assert_eq!((parsed.u32_at(mdhd.0 + 12), parsed.u32_at(mdhd.0 + 16)), (48000, 30 * 1024));
+    }
+
+    #[test]
+    fn a_late_start_cuts_the_video_with_an_edit_and_places_the_sound_from_there() {
+        let config = Config::new(Codec::H264, &H264_HEADER, &[]).unwrap();
+        let video = sixty_fps(600);
+        // Playback begins 7.5 s after the keyframe; the sound opens 10 ms after the keyframe.
+        let start = 75 * SECOND / 10;
+        let sound = sound(SECOND / 100, 469);
+        let parsed = written(&Video { start, ..clip(&config, &video) }, Some(&aac(&sound)));
+        let elst = parsed.find(&[b"moov", b"trak", b"edts", b"elst"]);
+        assert_eq!(elst.len(), 2, "both tracks begin at the same point");
+        assert_eq!(parsed.pairs(elst[0]), vec![(2500, 675_000)], "2.5 s of the movie from 7.5 s of 90 kHz media");
+        assert_eq!(parsed.pairs(elst[1]), vec![(2515, 359_520)], "the sound's own media opens 10 ms after the keyframe");
+        assert_eq!(parsed.u32_at(elst[0].1 - 4), 0x0001_0000, "played at normal speed");
+        assert!(parsed.find(&[b"moov", b"trak", b"mdia", b"minf", b"stbl", b"ctts"]).is_empty(), "the edit holds the 10 ms");
+        let mvhd = parsed.find(&[b"moov", b"mvhd"])[0];
+        assert_eq!(parsed.u32_at(mvhd.0 + 16), 2515, "the movie lasts as long as the edited sound");
+        let tkhd = parsed.find(&[b"moov", b"trak", b"tkhd"]);
+        assert_eq!((parsed.u32_at(tkhd[0].0 + 20), parsed.u32_at(tkhd[1].0 + 20)), (2500, 2515));
+        let mdhd = parsed.find(&[b"moov", b"trak", b"mdia", b"mdhd"])[0];
+        assert_eq!(parsed.u32_at(mdhd.0 + 16), 900_000, "the media keeps all ten seconds");
+    }
+
+    #[test]
+    fn sound_that_opens_after_playback_begins_keeps_its_offset_under_an_edit() {
+        let config = Config::new(Codec::H264, &H264_HEADER, &[]).unwrap();
+        let video = sixty_fps(120);
+        let sound = sound(SECOND / 20, 60);
+        let parsed = written(&Video { start: SECOND / 60, ..clip(&config, &video) }, Some(&aac(&sound)));
+        let elst = parsed.find(&[b"moov", b"trak", b"edts", b"elst"]);
+        assert_eq!(parsed.pairs(elst[1]), vec![(1313, 0)], "played from its first sample");
+        let ctts = parsed.find(&[b"moov", b"trak", b"mdia", b"minf", b"stbl", b"ctts"]);
+        assert_eq!(parsed.pairs(ctts[0]), vec![(60, 1600)], "50 ms after the keyframe is 33 ms after playback begins");
     }
 
     #[test]

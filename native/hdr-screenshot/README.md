@@ -211,6 +211,12 @@ every x64 build listed by Winbindex), so AV1 clips failed there with `MF_E_SINK_
 - **Timing**: video at 90 kHz from the recorded times, so a variable frame rate stays exact. Sound
   that starts a few milliseconds after the first frame is shifted with a `ctts` offset, as the sink
   writer did: Windows' player ignores an empty edit list.
+- **Cut replays** (`--trim`, `trim.rs`): a driver's Instant Replay may hold one keyframe every 30
+  seconds. The copy starts on the keyframe before the asked start, with both tracks from there, and
+  one edit list per track begins playback on the frame showing at the start. Players that honour
+  edit lists (Chromium, ffmpeg) start there; Windows' MP4 source ignores them and plays the
+  lead-in, still in sync. A track that opens after playback begins keeps its `ctts` offset, since
+  ffmpeg applies an edit to decode times.
 
 `cargo test` in this crate checks the records against the ones Windows wrote for the same encoder
 output, reads every sample back through the tables, and has Media Foundation open an AV1 clip.

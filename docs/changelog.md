@@ -125,6 +125,8 @@ renamed in 3.9.0 and the history is kept under one file.
   storage; it now reads all of them, and the log says what each folder held.
 - **Clips keep their sound when you plug in or switch headphones.** The recorder now follows the
   sound device Windows switches to, instead of saving every later clip of that game silent.
+- **Clips cut from NVIDIA Instant Replay start at the right moment.** They could open with up to 30
+  seconds of silent picture first; they now start when asked, with the sound in step.
 - **No popups for old Switch saves.** The first time AW downloaded the Switch achievement lists, it
   could announce achievements from saves months old as if just earned. Only real new play shows now.
 - **Xbox 360 recompiled games show each achievement's own picture.** Some showed the game's icon or

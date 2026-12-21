@@ -15,6 +15,8 @@ pub struct Packet {
 pub struct Clip {
     pub video: Vec<Packet>,
     pub audio: Vec<Packet>,
+    // Where playback begins, from the first video frame: the frames before it only lead up to it.
+    pub start: i64,
 }
 
 // The video of the stream that ran before the last restart, with the media type that decodes it.
@@ -114,7 +116,7 @@ impl Ring {
         let video: Vec<Packet> = video.iter().skip(first).take_while(|p| p.time <= end).map(rebase).collect();
         let frames = video.iter().filter(|p| p.time + origin >= start).count();
         let audio = self.audio.iter().filter(|p| p.time >= origin && p.time <= end).map(rebase).collect();
-        Some((Clip { video, audio }, frames))
+        Some((Clip { video, audio, start: 0 }, frames))
     }
 }
 
