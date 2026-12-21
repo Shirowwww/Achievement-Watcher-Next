@@ -43,7 +43,7 @@ renamed in 3.9.0 and the history is kept under one file.
   Settings > Folders to list every game it tracks with its icon, progress and unlock popups.
   Settings > Consoles & ports > Import from a Nintendo Switch copies that folder over FTP (sys-ftpd
   or ftpd) from a Switch on your home network, read only.
-- **Pause and enlarge a popup.** Settings > Notification: a key (Shift+Tab by default) or a
+- **Pause and enlarge a popup.** Settings > Notification: a key (Alt+P by default) or a
   controller combo (Guide+B) freezes the popup and shows it as a full card with icon, tier,
   description, rarity and the game's progress bar; press again to resume. PS5, Xbox, Compact or the
   popup's own look; with a Steam Achievement Notifier theme, the PS5 card shows that theme's own

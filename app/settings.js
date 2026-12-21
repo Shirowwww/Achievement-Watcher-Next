@@ -32,7 +32,9 @@ const DEFAULT_HOTKEY = 'Ctrl+Shift+K';
 const DEFAULT_INTERACT_HOTKEY = 'Ctrl+Alt+Shift+C';
 const DEFAULT_KEYBOARD_HOTKEY = 'Ctrl+Alt+Shift+F';
 // Pause and enlarge a popup (off by default); the controller combo is notificationExpandBinding.
-const DEFAULT_EXPAND_HOTKEY = 'Shift+Tab';
+const DEFAULT_EXPAND_HOTKEY = 'Alt+P';
+// The first default, which Steam's overlay already holds. A recorded one is saved as "Shift + Tab".
+const OLD_EXPAND_HOTKEY = 'Shift+Tab';
 const DEFAULT_CONTROLLER_BINDINGS = Object.freeze({
   toggleBinding: 'BACK+START+LEFT_SHOULDER',
   uiModeBinding: 'LEFT_SHOULDER+X',
@@ -215,7 +217,8 @@ function normalize(parsed) {
     options.overlay.keyboardHotkey = DEFAULT_KEYBOARD_HOTKEY;
   }
   if (typeof options.overlay.notificationExpand !== 'boolean') options.overlay.notificationExpand = false;
-  if (typeof options.overlay.notificationExpandHotkey !== 'string' || !canBeShortcut(options.overlay.notificationExpandHotkey)) {
+  const expandHotkey = options.overlay.notificationExpandHotkey;
+  if (typeof expandHotkey !== 'string' || expandHotkey === OLD_EXPAND_HOTKEY || !canBeShortcut(expandHotkey)) {
     options.overlay.notificationExpandHotkey = DEFAULT_EXPAND_HOTKEY;
   }
   // The enlarged card's look: style, size, colour, opacity, blocks and animation, bounded.

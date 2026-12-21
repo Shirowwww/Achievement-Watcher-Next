@@ -158,8 +158,15 @@ test('a saved shortcut that cannot work goes back to the default of its field, v
     [healed.hotkey, healed.interactHotkey, healed.keyboardHotkey, healed.notificationExpandHotkey],
     [settings.DEFAULT_HOTKEY, settings.DEFAULT_INTERACT_HOTKEY, settings.DEFAULT_KEYBOARD_HOTKEY, settings.DEFAULT_EXPAND_HOTKEY]
   );
-  for (const valid of ['Ctrl + Shift + K', 'F9', 'Alt + Num8', 'Ctrl + º', 'Shift+Tab']) {
+  for (const valid of ['Ctrl + Shift + K', 'F9', 'Alt + Num8', 'Ctrl + º', 'Shift + Tab']) {
     assert.equal(settings.normalize({ overlay: { notificationExpandHotkey: valid } }).overlay.notificationExpandHotkey, valid);
     assert.equal(canBeShortcut(valid), true);
   }
+});
+
+test('the old enlarge default moves to Alt+P, a recorded Shift + Tab stays', () => {
+  const saved = (value) => settings.normalize({ overlay: { notificationExpandHotkey: value } }).overlay.notificationExpandHotkey;
+  assert.equal(saved(undefined), 'Alt+P');
+  assert.equal(saved('Shift+Tab'), 'Alt+P');
+  assert.equal(saved('Shift + Tab'), 'Shift + Tab');
 });
