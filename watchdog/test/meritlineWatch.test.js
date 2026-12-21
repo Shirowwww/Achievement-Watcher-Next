@@ -201,6 +201,57 @@ test("Darner's own progress store, made after the start, is watched and announce
   }
 });
 
+test("what the runtime records itself is announced, once when a mod records it too", async () => {
+  scene();
+  const data = path.join(process.env.LOCALAPPDATA, 'larp', 'data', '7952987A');
+  const own = path.join(data, 'achievements.txt');
+  fs.mkdirSync(data, { recursive: true });
+  fs.writeFileSync(own, '1\t100\n2\t100\n5\t100\n');
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.writeFileSync(own, '1\t100\n2\t100\n5\t100\n43\t100\n');
+    save(`${FIXTURE}43 100 1765410000\n`);
+    await waitFor(() => ctx.sent.length > 0);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    assert.deepEqual(
+      ctx.sent.map((sent) => sent.achievementName),
+      ['43'],
+      '5 was there at the start, and 43 is one unlock in two files'
+    );
+  } finally {
+    meritlineWatch.stop();
+    fs.rmSync(path.join(process.env.LOCALAPPDATA, 'larp'), { recursive: true, force: true });
+  }
+});
+
+test('a runtime and a mod installed after the start are watched once the game runs', async () => {
+  scene();
+  const ctx = context({ markerpatch: true });
+  await meritlineWatch.start(ctx);
+  const root = path.join(temp, 'Portable');
+  const exe = path.join(root, 'larp.exe');
+  const mod = path.join(process.env.LOCALAPPDATA, 'GTA VI Achievements Enhanced');
+  try {
+    fs.mkdirSync(root, { recursive: true });
+    await meritlineWatch.gameStarted(exe);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    fs.mkdirSync(mod, { recursive: true });
+    fs.writeFileSync(path.join(mod, 'progress.txt'), '# id percent unlocked_unix\n43 100 1765410000\n');
+    await waitFor(() => ctx.sent.length > 0);
+    const own = path.join(root, 'data', '7952987A');
+    fs.mkdirSync(own, { recursive: true });
+    fs.writeFileSync(path.join(own, 'achievements.txt'), '43\t100\n44\t100\n');
+    await waitFor(() => ctx.sent.length > 1);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), ['43', '44']);
+  } finally {
+    meritlineWatch.stop();
+    fs.rmSync(mod, { recursive: true, force: true });
+  }
+});
+
 test('the game-fix switch off starts nothing', async () => {
   scene();
   const ctx = context({ markerpatch: false });

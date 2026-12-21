@@ -385,7 +385,7 @@ function findMeritlineRuntime(process, filepath, list = gameIndex, tracked = mer
   return row || { appid: meritline.APPID, name: meritline.TITLE, binary: meritline.RUNTIME_EXE, source: meritline.SOURCE };
 }
 
-// The GTA VI session of a larp.exe already running at startup, which no index row names by itself.
+// The GTA VI session of a runtime already running at startup, which no index row names by itself.
 function seedMeritlineSessions(processes, playing, { resolvePath = tasklist.getProcessPath, list = gameIndex, tracked = meritlineTracked, now = Date.now() } = {}) {
   if ((playing || []).some((game) => normalizeAppid(game.appid) === meritline.APPID)) return [];
   const pids = [];
@@ -393,7 +393,7 @@ function seedMeritlineSessions(processes, playing, { resolvePath = tasklist.getP
   let exePath = '';
   for (const proc of Array.isArray(processes) ? processes : []) {
     const name = proc && (proc.process || proc.name);
-    if (String(name || '').toLowerCase() !== meritline.RUNTIME_EXE) continue;
+    if (!meritline.isRuntimeName(name)) continue;
     let filepath = proc.filepath || '';
     try {
       filepath = filepath || resolvePath(Number(proc.pid)) || '';

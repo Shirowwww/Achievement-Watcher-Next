@@ -1,0 +1,242 @@
+'use strict';
+
+/*
+  Where the PC runtimes of Grand Theft Auto VI are installed, and where the games they run keep their
+  data: AmericasLauncher's runners (its config.json and launch-options.json), VODKA's own launcher and
+  installer, and the default folders of LARP and its forks. Read only.
+  Synchronous and dependency-free: the Watchdog loads this file through meritline.js.
+*/
+
+const fs = require('fs');
+const path = require('path');
+const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+const { hostPath } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+
+const LAUNCHER_DIR = 'AmericasLauncher';
+const MAX_JSON_BYTES = 1024 * 1024;
+const MAX_SCRIPT_BYTES = 64 * 1024;
+// How many runner folders are read under the launcher's sources or releases.
+const MAX_RUNNERS = 64;
+/*
+  AmericasLauncher's runners with a folder of their own: the config fields naming it, first set wins,
+  then its default under LOCALAPPDATA. The others live in sources\<id> or releases\<id>.
+*/
+const RUNNERS = {
+  'cnf:community': [['CnfCommunityFolder'], 'CNF-Larp-Community'],
+  cnf: [['CnfFolder'], 'CNF-Larp'],
+  'cnf:official': [['CnfFolder'], 'CNF-Larp'],
+  'cnf:amd': [['CnfAmdFolder'], 'CNF-Larp-AMD'],
+  'cnf:gimzzy': [[], 'gimzzylarp'],
+  revictory: [['ReVIctoryFolder'], 'victory'],
+  vodka: [['VodkaInstallDir'], 'vodka'],
+  lmb: [[], 'larp-more-better'],
+  minixs: [['MiniXsLinkedDir'], 'minixs'],
+  'victory-bogdy': [[], 'VIctoryBogdy'],
+  darner: [['DarnerFolder'], ''],
+  foxhound: [['FoxHoundFolder'], `${LAUNCHER_DIR}/foxhound`],
+};
+// Folders a runtime uses with no launcher to name them.
+const DEFAULT_ROOTS = ['revictory', 'JustCity'];
+// Data folders outside the runtime's own, under LOCALAPPDATA and APPDATA.
+const LOCAL_DATA = ['larp/data', 'bogdy/data', 'JustCity/data', 'vodka/data', 'victory'];
+const ROAMING_DATA = ['app.vglalala.vodka-rdna/data', 'app.kovak/data', 'app.skuza.vodka/data'];
+const VODKA_CONFIG = 'app.skuza.vodka/launcher-config.json';
+// VODKA's installer (scripts/vodka-setup.nsi): its uninstall key, else its default folder.
+const VODKA_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/VODKA';
+const VODKA_DIR = 'VODKA';
+const DATA_VARIABLES = ['LARP_DATA_DIR', 'KOVAK_DATA_DIR', 'DARNER_DATA_DIR', 'VICTORY_DATA_DIR', 'BOGDY_DATA_DIR', 'JAXE_DATA_DIR'];
+
+/*
+  A LARP-family runtime needs its compiled replacement shaders, one "<16 hex>.<stage>.dxil" each:
+  beside its program, or in target when it was built from source (VODKA's apps/larp/build.rs).
+*/
+const SHADER_DIR = 'shader-replace';
+const SHADER_FILE = /^[0-9a-f]{16}\.(?:compute|pixel|vertex|mesh)\.dxil$/i;
+const BUILD_DIR = 'release';
+// The other programs a runtime folder ships, which nothing in the folder tells apart from the runtime.
+const NOT_RUNTIME = /launcher|setup|unins/i;
+// The runtimes' program names, in the order one is chosen when a folder holds several.
+const PROGRAMS = ['larp.exe', 'vodka.exe', 'tequila.exe', 'darner.exe', 'victory-amd.exe', 'victory.exe', 'minixs.exe', 'kovak.exe', 'foxhound.exe'];
+// larp.exe also names unrelated programs: it always needs its shaders, the others only a folder a launcher recorded.
+const SHADERS_REQUIRED = 'larp.exe';
+
+function readJson(file) {
+  const text = fsProbe.readStrictText(file, MAX_JSON_BYTES);
+  try {
+    const value = text === null ? null : JSON.parse(text);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+const objectOr = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+const unquoted = (value) => (typeof value === 'string' ? value.trim().replace(/^"|"$/g, '').trim() : '');
+
+// A path a launcher saved, on this machine; '' for none or one holding a variable to expand.
+function localOn(host, value) {
+  const text = unquoted(value);
+  if (!text || /[%$]/.test(text)) return '';
+  return /^[a-zA-Z]:[\\/]/.test(text) && process.platform !== 'win32' ? host.localPath(text) || '' : text;
+}
+
+const under = (host, variable, folder) => (folder ? hostPath(host, variable, ...folder.split('/')) || '' : '');
+
+// AmericasLauncher's settings on `host`, or null: { home, config, options }.
+function launcherOf(host) {
+  const home = hostPath(host, 'LOCALAPPDATA', LAUNCHER_DIR);
+  const config = home && readJson(path.join(home, 'config.json'));
+  return config ? { home, config, options: objectOr(readJson(path.join(home, 'launch-options.json'))) } : null;
+}
+
+const selectedRunner = (config) => (unquoted(config.OneClickRunnerId) || unquoted(config.SelectedRunnerId)).toLowerCase();
+
+// A runner's environment in launch-options.json: runners.<id>.env, or <id>.Env before AmericasLauncher 1.9.
+function runnerEnv(options, id) {
+  const saved = objectOr(objectOr(options.runners)[id] || options[id]);
+  const env = objectOr(saved.env || saved.Env);
+  return Object.fromEntries(Object.entries(env).map(([name, value]) => [name.toUpperCase(), value]));
+}
+
+// The folder a named runner is kept in, '' when AW does not know it.
+function namedRoot(host, config, id) {
+  if (!Object.hasOwn(RUNNERS, id)) return '';
+  const [fields, folder] = RUNNERS[id];
+  if (id === 'minixs' && !config.MiniXsLinkedDir && localOn(host, config.MiniXsFolder)) return path.join(localOn(host, config.MiniXsFolder), folder);
+  return fields.map((field) => localOn(host, config[field])).find(Boolean) || under(host, 'LOCALAPPDATA', folder);
+}
+
+// [id, folder] of each runner the launcher built (sources\<id>\target\release) or downloaded (releases\<id>).
+function builtRunners(host, { home, config }) {
+  const root = localOn(host, config.CustomRunnersDir) || home;
+  const named = (kind, ...inner) =>
+    fsProbe
+      .readDirectory(path.join(root, kind))
+      .filter((entry) => entry.isDirectory())
+      .slice(0, MAX_RUNNERS)
+      .map((entry) => [entry.name.toLowerCase(), path.join(root, kind, entry.name, ...inner)]);
+  return [...named('releases'), ...named('sources', 'target', BUILD_DIR)];
+}
+
+// [id, folder] of the copies the player already had: LinkedRunners names a program, PlayerRunnerFolders a folder.
+function linkedRunners(host, config) {
+  const linked = Object.entries(objectOr(config.LinkedRunners))
+    .map(([id, exe]) => [id.toLowerCase(), localOn(host, exe)])
+    .filter(([, exe]) => exe)
+    .map(([id, exe]) => [id, path.dirname(exe)]);
+  const folders = Array.isArray(config.PlayerRunnerFolders) ? config.PlayerRunnerFolders : [];
+  return [...linked, ...folders.map((folder) => ['', localOn(host, folder)])];
+}
+
+/*
+  The runtime folders launchers record on a host, the runner the launcher has selected first:
+  [{ id, dir }]. A folder listed here may not exist, or hold no runtime.
+*/
+function recordedRoots(host) {
+  const launcher = launcherOf(host);
+  const config = launcher ? launcher.config : {};
+  const selected = selectedRunner(config);
+  const vodkaKey = host.regValue && host.regValue('HKCU', VODKA_KEY, 'InstallLocation');
+  const vodka = readJson(under(host, 'APPDATA', VODKA_CONFIG));
+  const pairs = [
+    ...(launcher ? [...linkedRunners(host, config), ...builtRunners(host, launcher)] : []),
+    ...(config.VodkaInstallDir ? [] : [['vodka', under(host, 'LOCALAPPDATA', VODKA_DIR)]]),
+    ...Object.keys(RUNNERS).map((id) => [id, namedRoot(host, config, id)]),
+    ['vodka', localOn(host, vodkaKey)],
+    ['vodka', vodka ? localOn(host, objectOr(vodka.paths).gameDir) : ''],
+    ...DEFAULT_ROOTS.map((folder) => ['', under(host, 'LOCALAPPDATA', folder)]),
+  ].filter(([, dir]) => dir && path.isAbsolute(dir));
+  const first = pairs.filter(([id]) => selected && id === selected);
+  const seen = new Set();
+  return [...first, ...pairs]
+    .map(([id, dir]) => ({ id, dir: path.normalize(dir) }))
+    .filter(({ dir }) => {
+      const key = process.platform === 'win32' ? dir.toLowerCase() : dir;
+      return seen.has(key) ? false : Boolean(seen.add(key));
+    });
+}
+
+// Whether `dir` holds a LARP-family runtime's replacement shaders.
+function holdsShaders(dir) {
+  const shaders = path.join(String(dir || ''), SHADER_DIR);
+  return fsProbe.isDirectory(shaders) && fsProbe.readDirectory(shaders).some((entry) => entry.isFile() && SHADER_FILE.test(entry.name));
+}
+
+const isRuntimeFolder = (dir) => holdsShaders(dir) || (path.basename(String(dir || '')).toLowerCase() === BUILD_DIR && holdsShaders(path.dirname(dir)));
+
+// The runtime's program in `dir`, a folder a launcher recorded when `recorded`; '' when none can be told.
+function programIn(dir, { recorded = false } = {}) {
+  const shaders = isRuntimeFolder(dir);
+  if (!shaders && !recorded) return '';
+  const programs = fsProbe
+    .readDirectory(dir)
+    .filter((entry) => entry.isFile() && /\.exe$/i.test(entry.name) && !NOT_RUNTIME.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  const known = PROGRAMS.map((name) => programs.find((program) => program.toLowerCase() === name)).find(Boolean) || '';
+  const chosen = shaders ? known || (programs.length === 1 ? programs[0] : '') : known.toLowerCase() === SHADERS_REQUIRED ? '' : known;
+  return chosen ? path.join(dir, chosen) : '';
+}
+
+// The runtime programs launchers recorded on `host`, the selected runner's first.
+function programsOn(host) {
+  return recordedRoots(host)
+    .map(({ dir }) => programIn(dir, { recorded: true }) || programIn(path.join(dir, 'bin'), { recorded: true }))
+    .filter(Boolean);
+}
+
+/*
+  The data folders of the runtimes on `host` (each holds <title id>\saves), only those whose own
+  folder exists, or all of them with `missing`: what launch options name, then each runtime's data, then
+  the defaults.
+*/
+function dataDirs(host, { missing = false } = {}) {
+  const launcher = launcherOf(host);
+  const roots = recordedRoots(host).filter(({ dir }) => fsProbe.isDirectory(dir));
+  const moved = launcher
+    ? [...new Set([...roots.map(({ id }) => id), ...Object.keys(objectOr(launcher.options.runners)), ...Object.keys(launcher.options)])].flatMap((id) => {
+        const env = runnerEnv(launcher.options, id.toLowerCase());
+        const root = roots.find((entry) => entry.id === id.toLowerCase());
+        const values = DATA_VARIABLES.map((name) => localOn(host, env[name])).filter(Boolean);
+        return values.filter((value) => root || path.isAbsolute(value)).map((value) => (root ? path.resolve(root.dir, value) : value));
+      })
+    : [];
+  const vodka = readJson(under(host, 'APPDATA', VODKA_CONFIG));
+  const chosen = [vodka ? localOn(host, objectOr(vodka.paths).dataDir) : '', launcher && localOn(host, launcher.config.VodkaRoot) ? path.join(localOn(host, launcher.config.VodkaRoot), 'data') : ''];
+  const defaults = [...LOCAL_DATA.map((folder) => under(host, 'LOCALAPPDATA', folder)), ...ROAMING_DATA.map((folder) => under(host, 'APPDATA', folder))];
+  const own = roots.flatMap(({ dir }) => [path.join(dir, 'data'), ...(path.basename(dir).toLowerCase() === 'bin' ? [path.join(path.dirname(dir), 'data')] : [])]);
+  const known = [...moved, ...chosen, ...own, ...defaults].filter((dir) => dir && path.isAbsolute(dir));
+  return [...new Set(known)].filter((dir) => missing || fsProbe.isDirectory(dir) || fsProbe.isDirectory(path.dirname(dir)));
+}
+
+// The game folder AmericasLauncher starts, which holds the game's own files and no runtime; '' when unset or gone.
+function gameFolder(host) {
+  const launcher = launcherOf(host);
+  const dir = launcher ? localOn(host, launcher.config.GameFolder) : '';
+  return dir && path.isAbsolute(dir) && fs.existsSync(dir) ? dir : '';
+}
+
+/*
+  The folder AmericasLauncher's selected runner is given through the variable `name`: its launch
+  options, overridden by the last literal assignment in the runner's bin/launch.ps1. '' when it names none.
+*/
+function selectedFolder(host, name, warn = () => {}) {
+  const launcher = launcherOf(host);
+  const id = launcher ? selectedRunner(launcher.config) : '';
+  const root = id ? recordedRoots(host).find((entry) => entry.id === id) : null;
+  if (!root) return '';
+  const value = localOn(host, runnerEnv(launcher.options, id)[name]);
+  const script = fsProbe.readStrictText(path.join(root.dir, 'bin', 'launch.ps1'), MAX_SCRIPT_BYTES) || '';
+  const assigned = new RegExp(`^\\s*\\$env:${name}\\s*=\\s*(.*)$`, 'i');
+  const line = script.split(/\r?\n/).findLast((text) => assigned.test(text));
+  const expression = line ? assigned.exec(line)[1].trim() : '';
+  const literal = /^(['"])([^'"$`]+)\1$/.exec(expression);
+  // $here is the folder of launch.ps1 itself.
+  const joined = /^Join-Path\s+\$here\s+(['"])([^'"$`]+)\1$/i.exec(expression);
+  if (literal) return path.resolve(root.dir, localOn(host, literal[2]));
+  if (joined) return path.join(root.dir, 'bin', joined[2]);
+  if (line) warn(`'${root.dir}' sets ${name} with an expression that cannot be read`);
+  return value ? path.resolve(root.dir, value) : '';
+}
+
+module.exports = { PROGRAMS, NOT_RUNTIME, readJson, isRuntimeFolder, programIn, programsOn, recordedRoots, dataDirs, gameFolder, selectedFolder };

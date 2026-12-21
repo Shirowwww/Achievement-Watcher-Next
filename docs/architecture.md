@@ -271,10 +271,12 @@ caches beside it, read only and offline; a recomp a console reader above reads f
 that reader, and an install its `library.json` records with no list at all shows as a game without
 achievements), XLiveLessNess (Games for Windows LIVE), FINAL FANTASY VII (2013) and GTA VI's Meritline mod
 (`meritline.js`: `%LOCALAPPDATA%\victory\Achievements\progress.txt`, or as Meritline 1.5 does for a runtime
-of another name `%LOCALAPPDATA%\<exe stem>\Achievements`, the stems taken from the runtimes AW knows, the newest file read; one `<id> <percent> <unix>` line per
+of another name `%LOCALAPPDATA%\<exe stem>\Achievements`, the stems taken from the runtimes AW knows; the other recorders of the same Xbox ids are read too, `RECORDS` in that
+file: LarpCity's, Larp More Better's and Tequila's own `<data>\7952987A\achievements.txt` or `.json`, and the SumoNoir,
+Achievements Enhanced and Local Achievements mods; the newest file holding progress wins; one `<id> <percent> <unix>` line per
 achievement, the list bundled from the mod's catalogs). That card is GTA VI itself, with or without the mod: a
-LARP-family runtime is told by its folder (compiled shaders in `shader-replace` beside the program), found where
-AmericasLauncher's runners and VODKA's installer put it, and a RecompLauncher port its cached store list names as
+LARP-family runtime is told by its folder (compiled shaders in `shader-replace` beside the program, or in `target` for a build from source), found by
+`gta6Runners.js` where AmericasLauncher's runners, VODKA's launcher and installer put it, and a RecompLauncher port its cached store list names as
 GTA VI folds into the card, its playtime moved once (`cfg/playtimeCarried.json`); its play time is any such runtime,
 or `larp.exe` or a program with Meritline's DLL (told by its content) in its `mods` folder on a host where the mod's
 `victory\Achievements` folder (or the program's own store) exists, matched in `watchdog/playtime/monitor.js`, TrophyNX

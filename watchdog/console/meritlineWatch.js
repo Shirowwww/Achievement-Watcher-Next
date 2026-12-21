@@ -1,13 +1,14 @@
 'use strict';
 
 /*
-  Notifies on GTA VI unlocks recorded by the Meritline mod, read by the app's own parser
-  (app/parser/meritline.js) so the library and the notifications agree. The mod renames a fresh
-  progress.txt into %LOCALAPPDATA%\victory\Achievements, or a runtime's own <exe stem>\Achievements, on
-  every change: what it holds at start is a silent baseline, a folder that does not exist yet is
-  waited for, and a file first seen full was copied in.
+  Notifies on GTA VI unlocks recorded by Meritline, another mod or the runtime itself, in any of the
+  files the app's own parser reads (app/parser/meritline.js) so the library and the notifications
+  agree. What they hold at start is a silent baseline shared by all of them, so an unlock two of them
+  record is announced once; a folder that does not exist yet is waited for, and a file first seen full
+  was copied in.
 */
 
+const fs = require('fs');
 const path = require('path');
 const moment = require('moment');
 const debug = require('../util/log.js');
@@ -28,11 +29,35 @@ const TAG = 'meritline';
 const watchers = kit.createWatcherList(TAG, debug);
 const changes = createChangeCoalescer();
 const baseline = createBaselineCache({ prefix: TAG, tag: TAG, debug });
+// The baseline entry listing the files whose unlocks it already covers.
+const FILES_KEY = 'files';
+let queue = Promise.resolve();
+// Set while the watcher runs: its context, and the files it watches or waits for.
+let running = null;
+const tracked = new Set();
+// The GTA VI program started last, kept across a settings reload.
+let playing = '';
 
 // Ids unlocked in `file`, each with the mod's time, or null when it cannot be read whole.
 function unlockedIds(file) {
   const progress = meritline.readProgress(file);
-  return progress ? [...progress].filter(([, state]) => state.time > 0).map(([id, state]) => ({ id: String(id), time: state.time })) : null;
+  return progress ? [...progress].filter(([, state]) => meritline.isUnlocked(state)).map(([id, state]) => ({ id: String(id), time: state.time })) : null;
+}
+
+const knownFiles = () => new Set((baseline.load(FILES_KEY) || {}).unlocked || []);
+
+/*
+  `ids` less those no progress file holds any more, so a reset announces them again; all of them
+  while a file cannot be read whole.
+*/
+function stillHeld(ids, files) {
+  const held = new Set();
+  for (const file of files.filter((entry) => fs.existsSync(entry))) {
+    const unlocked = unlockedIds(file);
+    if (unlocked === null) return [...ids];
+    for (const entry of unlocked) held.add(entry.id);
+  }
+  return [...ids].filter((id) => held.has(id));
 }
 
 // False when the list could not be built: the baseline then stays, and the unlocks are retried.
@@ -84,65 +109,111 @@ async function handleChange(file, ctx) {
     const cache = baseline.load(TAG);
     const known = cache && Array.isArray(cache.unlocked);
     const previous = new Set(known ? cache.unlocked.map(String) : []);
-    // A file never baselined and not written since the start is an old one, not new play.
-    const copiedIn = !known && (unlocked.length > kit.COPIED_IN_UNLOCKS || !kit.writtenThisSession([file]));
+    // A file never seen and not written since the start is an old one, not new play.
+    const files = knownFiles();
+    const copiedIn = !(known && files.has(file)) && (unlocked.length > kit.COPIED_IN_UNLOCKS || !kit.writtenThisSession([file]));
     const fresh = copiedIn ? [] : unlocked.filter((entry) => !previous.has(entry.id));
     if (fresh.length > 0 && !(await announce(fresh, unlocked, ctx))) return;
-    baseline.save(
-      TAG,
-      unlocked.map((entry) => entry.id)
-    );
+    baseline.save(TAG, stillHeld(new Set([...previous, ...unlocked.map((entry) => entry.id)]), [...new Set([file, ...tracked, ...meritline.stateFiles()])]));
+    if (!files.has(file)) baseline.save(FILES_KEY, [...files, file]);
   } catch (err) {
     debug.warn(`[${TAG}] handleChange failed: ${err}`);
   }
 }
 
-// What the newest file holds at start, silently; a kept baseline loses what that file no longer holds.
-function seedBaseline(file = meritline.stateFile()) {
-  const unlocked = file ? unlockedIds(file) : null;
-  if (unlocked === null) return;
-  const ids = unlocked.map((entry) => entry.id);
+// What the files hold at start, silently; a kept baseline gains a file never seen, and loses what none holds.
+function seedBaseline(files = meritline.stateFiles()) {
+  const read = [files]
+    .flat()
+    .filter((file) => file && fs.existsSync(file))
+    .map((file) => ({ file, unlocked: unlockedIds(file) }))
+    .filter((entry) => entry.unlocked !== null);
+  if (read.length === 0) return;
   const cache = baseline.load(TAG);
-  if (!cache || !Array.isArray(cache.unlocked)) {
-    baseline.save(TAG, ids);
-    return;
-  }
-  const still = new Set(ids);
-  const kept = cache.unlocked.filter((id) => still.has(String(id)));
-  if (kept.length !== cache.unlocked.length) baseline.save(TAG, kept);
+  const seen = knownFiles();
+  const kept = cache && Array.isArray(cache.unlocked) ? cache.unlocked.map(String) : null;
+  const added = read.filter((entry) => kept === null || !seen.has(entry.file)).flatMap((entry) => entry.unlocked.map((unlock) => unlock.id));
+  baseline.save(TAG, stillHeld(new Set([...(kept || []), ...added]), [files].flat()));
+  baseline.save(FILES_KEY, [...new Set([...seen, ...read.map((entry) => entry.file)])]);
 }
 
-function watchStateDir(dir, ctx) {
+// One change at a time, whichever file it is in: the files share a baseline.
+function handleInTurn(file, ctx) {
+  queue = queue.then(() => handleChange(file, ctx));
+  return queue;
+}
+
+function watchStateDir(dir, files, ctx) {
+  const byName = new Map(files.map((file) => [path.basename(file).toLowerCase(), file]));
   const watcher = watchers.open(dir, { recursive: false }, (evt, changed) => {
-    if (evt !== 'update' || path.basename(String(changed || '')).toLowerCase() !== meritline.STATE_FILE) return;
-    changes.run(TAG, () => handleChange(path.join(dir, path.basename(String(changed))), ctx));
+    const file = byName.get(path.basename(String(changed || '')).toLowerCase());
+    if (evt !== 'update' || !file) return;
+    changes.run(file, () => handleInTurn(file, ctx));
   });
   if (watcher) debug.log(`[${TAG}] watching '${dir}'`);
 }
 
-// The progress folder, or the nearest folder above it until the mod creates it, one level at a time.
-function attach(file, ctx) {
-  const finalDir = path.dirname(file);
-  const target = kit.resolveWatchTarget(finalDir);
-  if (target.ready) {
-    watchStateDir(target.dir, ctx);
-    return;
+/*
+  Each progress folder, or the nearest folder above it until its recorder creates it, one level at a
+  time; files that wait for the same folder share one watcher. `appeared`: the folder was waited for, and a
+  recorder may create it with its first unlock already in the file.
+*/
+function attach(files, ctx, { appeared = false } = {}) {
+  const ready = new Map();
+  const waiting = new Map();
+  const group = (map, key, value, file) => map.set(key, { ...value, files: [...((map.get(key) || {}).files || []), file] });
+  for (const file of files) {
+    const target = kit.resolveWatchTarget(path.dirname(file));
+    if (target.ready) group(ready, target.dir, {}, file);
+    else if (target.watchDir) group(waiting, `${target.watchDir}|${target.nextExpected}`, { target }, file);
   }
-  if (target.watchDir) kit.awaitSegment(watchers, target, () => attach(file, ctx));
+  for (const [dir, entry] of ready) {
+    watchStateDir(dir, entry.files, ctx);
+    if (appeared) for (const file of entry.files.filter((held) => fs.existsSync(held))) changes.run(file, () => handleInTurn(file, ctx));
+  }
+  for (const entry of waiting.values()) kit.awaitSegment(watchers, entry.target, () => attach(entry.files, ctx, { appeared: true }));
+}
+
+// Watches the files not watched yet.
+function track(files, ctx) {
+  const added = files.filter((file) => !tracked.has(file));
+  for (const file of added) tracked.add(file);
+  attach(added, ctx);
 }
 
 // Restarted on every settings reload. Gated by the game-fix switch (MarkerPatch's) and the notify switch.
 module.exports.start = async (ctx) => {
   module.exports.stop();
   if (!kit.canStart(ctx, 'markerpatch')) return;
-  seedBaseline();
-  // The progress files of every host (each Wine or Proton prefix on Linux); the mod writes the one it runs in.
-  for (const file of meritline.stateFiles()) attach(file, ctx);
+  // The progress files of every host (each Wine or Proton prefix on Linux); the game runs in one of them.
+  const files = meritline.stateFiles({ playing });
+  running = ctx;
+  seedBaseline(files);
+  track(files, ctx);
+};
+
+/*
+  The game has just started from `exePath`: a runtime or a mod installed since the Watchdog's own start
+  is watched from here, and the folders its recorders have yet to create are waited for.
+*/
+module.exports.gameStarted = (exePath) => {
+  playing = String(exePath || '');
+  queue = queue.then(() => {
+    if (!running) return;
+    const files = [...new Set([...tracked, ...meritline.stateFiles({ playing })])];
+    seedBaseline(files);
+    track(files, running);
+  }).catch((err) => debug.warn(`[${TAG}] the started game's folders are not watched: ${err}`));
+  return queue;
 };
 
 module.exports.stop = () => {
+  running = null;
+  tracked.clear();
   changes.clear();
   watchers.closeAll();
 };
+
+module.exports.APPID = meritline.APPID;
 
 module.exports._internal = { handleChange, seedBaseline, attach };

@@ -10,14 +10,16 @@
   time of 0 while locked. It writes progress.tmp then renames it over progress.txt. The list is the
   mod's own (src/catalog_*.tsv, src/data.rs) bundled in assets/meritline.json, its pictures the
   repository's icons/<id>.png at the same commit, fetched once into the cache.
+  Other recorders keep the same Xbox ids: see RECORDS below.
   Synchronous and dependency-free: the Watchdog loads this file through sharedAppModule.
 */
 
 const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
-const { hostPath, listHosts, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
+const { hostPath, listHosts, hostsFor, pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLauncher.js'));
+const runners = require(path.join(__dirname, 'gta6Runners.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
 
 const SOURCE = 'Meritline';
@@ -30,7 +32,28 @@ const COUNT = SCHEMA.achievements.length;
 const PICTURES = { id: TYPE, icons: { from: 'files', url: SCHEMA.icons } };
 // Meritline's 14 catalogs; Latin American Spanish reads the Spanish one.
 const LANGUAGE_ALIASES = { latam: 'spanish' };
-const MAX_STATE_BYTES = 64 * 1024;
+/*
+  The other recorders of GTA VI's achievements, all by Xbox id: the SumoNoir mod (<data>\achievements,
+  Meritline's format), GTA VI Achievements Enhanced (the same in a folder of its own), LarpCity, Larp More
+  Better and Tequila themselves (<data>\<title id>: "<id> <percent>" rows, and a JSON file with the times),
+  and Local Achievements (its mods folder: one file of [[named]] parts).
+*/
+const TITLE_ID = '7952987A';
+const RECORDS = [
+  ['achievements', STATE_FILE],
+  [TITLE_ID, 'achievements.json'],
+  [TITLE_ID, 'achievements.txt'],
+];
+// Mod folders under LOCALAPPDATA: Achievements Enhanced, and the SumoNoir mod when the runtime names no data folder.
+const MOD_DIRS = [['GTA VI Achievements Enhanced'], ['larp', 'achievements']];
+const LOCAL_MOD = 'local_achievements.dll';
+const LOCAL_MOD_FILES = [
+  ['Local-interactives', 'local_achievements.txt'],
+  ['local-achievements', 'achievements.txt'],
+];
+const PART = 'achievements.txt';
+// Local Achievements keeps its settings, checklist and copies of the progress in that same file.
+const MAX_STATE_BYTES = 8 * 1024 * 1024;
 // The LARP runtime's own program; its forks (VODKA) run under other names.
 const RUNTIME_EXE = 'larp.exe';
 // Where the mod's README installs it: the runtime's mods folder.
@@ -41,18 +64,7 @@ const MOD_MARKER = Buffer.from('VICTORY_ACH_DIR');
 const MAX_MOD_BYTES = 96 * 1024 * 1024;
 const MOD_CHUNK = 1024 * 1024;
 const MAX_MOD_VERDICTS = 64;
-/*
-  A LARP-family runtime needs its compiled replacement shaders beside its program, one
-  "<16 hex>.<stage>.dxil" each (VODKA's apps/larp/build.rs and scripts/build-release.ps1).
-*/
-const SHADER_DIR = 'shader-replace';
-const SHADER_FILE = /^[0-9a-f]{16}\.(?:compute|pixel|vertex|mesh)\.dxil$/i;
-// The other programs a runtime folder ships, which nothing in the folder tells apart from the runtime.
-const NOT_RUNTIME = /launcher|setup|unins/i;
-// VODKA's installer (scripts/vodka-setup.nsi): its uninstall key, else its default folder.
-const VODKA_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/VODKA';
-const VODKA_DIR = 'VODKA';
-const ROW = /^(\d+)\s+(\d+)\s+(\d+)$/;
+const ROW = /^(\d+)\s+(\d+)(?:\s+(\d+))?$/;
 /*
   Meritline 1.5 (src/storage.rs) gives a runtime it does not know by name a store of its own,
   LOCALAPPDATA\<exe stem>\Achievements, once that store holds anything; Darner's from its first start.
@@ -82,64 +94,8 @@ function initDebug({ isDev, userDataPath }) {
   });
 }
 
-// AmericasLauncher's runner ids: the config field naming the runner's folder, and its default under LOCALAPPDATA.
-const RUNNERS = {
-  'cnf:community': ['CnfCommunityFolder', 'CNF-Larp-Community'],
-  cnf: ['CnfFolder', 'CNF-Larp'],
-  'cnf:official': ['CnfFolder', 'CNF-Larp'],
-  'cnf:amd': ['CnfAmdFolder', 'CNF-Larp-AMD'],
-  revictory: ['ReVIctoryFolder', 'victory'],
-};
-const LAUNCHER_DIR = 'AmericasLauncher';
-const ENV_NAME = 'VICTORY_ACH_DIR';
-const PS1_LITERAL = /^\s*\$env:VICTORY_ACH_DIR\s*=\s*(['"])([^'"$`]+)\1\s*$/i;
-const PS1_JOINED = /^\s*\$env:VICTORY_ACH_DIR\s*=\s*Join-Path\s+\$here\s+(['"])([^'"$`]+)\1\s*$/i;
-
-function readJson(file) {
-  const text = fsProbe.readStrictText(file, MAX_STATE_BYTES);
-  try {
-    const value = text === null ? null : JSON.parse(text.replace(/^﻿/, ''));
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-const localOn = (host, value) => {
-  const text = String(value || '').trim();
-  if (!text) return '';
-  return /^[a-zA-Z]:[\\/]/.test(text) && process.platform !== 'win32' ? host.localPath(text) || '' : text;
-};
-
-/*
-  The progress folder AmericasLauncher's runner gives Meritline through VICTORY_ACH_DIR: its
-  launch-options.json Env, overridden by the last literal assignment in the runner's bin/launch.ps1.
-  '' when the launcher is not set up on this host or names none.
-*/
-function launcherStateDir(host) {
-  const home = hostPath(host, 'LOCALAPPDATA', LAUNCHER_DIR);
-  const config = home && readJson(path.join(home, 'config.json'));
-  if (!config) return '';
-  const id = String(config.OneClickRunnerId || config.SelectedRunnerId || '').toLowerCase();
-  if (!Object.hasOwn(RUNNERS, id)) return '';
-  const [field, folder] = RUNNERS[id];
-  const runnerRoot = localOn(host, config[field]) || hostPath(host, 'LOCALAPPDATA', folder);
-  const options = readJson(path.join(home, 'launch-options.json'));
-  const env = options && options[id] && typeof options[id].Env === 'object' ? options[id].Env || {} : {};
-  const key = Object.keys(env).find((name) => name.toUpperCase() === ENV_NAME);
-  let value = key ? localOn(host, env[key]) : '';
-  const script = fsProbe.readStrictText(path.join(runnerRoot, 'bin', 'launch.ps1'), MAX_STATE_BYTES);
-  const assignment = (script || '').split(/\r?\n/).findLast((line) => /^\s*\$env:VICTORY_ACH_DIR\s*=/i.test(line));
-  if (assignment) {
-    const literal = PS1_LITERAL.exec(assignment);
-    const joined = PS1_JOINED.exec(assignment);
-    // $here is the folder of launch.ps1 itself.
-    if (literal) value = localOn(host, literal[2]);
-    else if (joined) value = path.join(runnerRoot, 'bin', joined[2]);
-    else debug.warn(`[meritline] '${runnerRoot}' sets ${ENV_NAME} with an expression that cannot be read`);
-  }
-  return value ? path.resolve(runnerRoot, value) : '';
-}
+// The progress folder AmericasLauncher gives Meritline through VICTORY_ACH_DIR, '' when it names none.
+const launcherStateDir = (host) => runners.selectedFolder(host, 'VICTORY_ACH_DIR', (message) => debug.warn(`[meritline] ${message}`));
 
 // The store name Meritline gives a runtime program: its lower-case stem, '' when it shares the victory folder.
 function ownStoreStem(program) {
@@ -182,59 +138,116 @@ function ownStoreStems(hosts, ports) {
 }
 
 /*
-  progress.txt on every host (each Wine or Proton prefix on Linux), a missing one included: a folder
-  the launcher names first, the shared victory folder, then the stores of runtimes of their own.
+  The files of the recorders other than Meritline on `host`, a missing one included beside a runtime that
+  may write it; with `missing`, those of every folder a recorder may still create.
 */
-function stateFiles({ hosts, ports = false } = {}) {
-  const files = [];
-  const all = hosts || listHosts();
-  let stems = OWN_STORE_STEMS;
-  try {
-    stems = ownStoreStems(all, ports);
-  } catch (err) {
-    debug.warn(`[meritline] GTA VI runtimes not listed: ${err.message || err}`);
-  }
-  for (const host of all) {
-    let moved = '';
-    try {
-      moved = launcherStateDir(host);
-    } catch (err) {
-      debug.warn(`[meritline] AmericasLauncher settings not read: ${err.message || err}`);
-    }
-    if (moved) files.push(path.join(moved, STATE_FILE));
-    const own = hostPath(host, 'LOCALAPPDATA', ...STATE_DIR, STATE_FILE);
-    if (own) files.push(own);
-    for (const stem of stems) files.push(hostPath(host, 'LOCALAPPDATA', stem, 'Achievements', STATE_FILE));
-  }
-  return [...new Set(files.filter(Boolean))];
+function recordFiles(host, programs, missing) {
+  const own = MOD_DIRS.map((dir) => hostPath(host, 'LOCALAPPDATA', ...dir)).filter((dir) => dir && (missing || fsProbe.isDirectory(dir)));
+  const folders = programs.flatMap(runtimeDirs);
+  const mods = folders.map((dir) => path.join(dir, 'mods'));
+  const data = [...runners.dataDirs(host, { missing }), ...folders.map((dir) => path.join(dir, 'data'))];
+  return [
+    ...data.flatMap((dir) => RECORDS.map((record) => path.join(dir, ...record))),
+    ...own.map((dir) => path.join(dir, STATE_FILE)),
+    ...mods.filter((dir) => fsProbe.isFile(path.join(dir, LOCAL_MOD))).flatMap((dir) => LOCAL_MOD_FILES.map((file) => path.join(dir, ...file))),
+  ];
 }
 
-// The progress file written last, or '' when no host has one: the runtime runs in one host at a time.
-function stateFile(candidates = stateFiles()) {
-  let newest = '';
-  let newestTime = -1;
-  for (const file of candidates) {
+/*
+  The progress files of every host (each Wine or Proton prefix on Linux), a missing one included:
+  a folder the launcher names first, the shared victory folder, the stores of runtimes of their own,
+  then the other recorders'. `playing`: the runtime program that runs now, whose recorders may create
+  their folders only once it has started.
+*/
+function stateFiles({ hosts, ports = false, playing = '' } = {}) {
+  const files = [];
+  const all = hosts || listHosts();
+  const attempt = (what, read, fallback) => {
     try {
-      const stat = fs.statSync(file);
-      if (stat.isFile() && stat.mtimeMs > newestTime) {
-        newest = file;
-        newestTime = stat.mtimeMs;
-      }
-    } catch {
-      /* not on this host */
+      return read();
+    } catch (err) {
+      debug.warn(`[meritline] ${what} not read: ${err.message || err}`);
+      return fallback;
     }
+  };
+  const stems = attempt('GTA VI runtimes', () => ownStoreStems(all, ports), OWN_STORE_STEMS);
+  const indexed = indexedProgram();
+  for (const host of all) {
+    const moved = attempt('AmericasLauncher settings', () => launcherStateDir(host), '');
+    if (moved) files.push(path.join(moved, STATE_FILE));
+    files.push(hostPath(host, 'LOCALAPPDATA', ...STATE_DIR, STATE_FILE));
+    for (const stem of stems) files.push(hostPath(host, 'LOCALAPPDATA', stem, 'Achievements', STATE_FILE));
+    files.push(...attempt('GTA VI progress folders', () => recordFiles(host, [...runners.programsOn(host), indexed, playing], Boolean(playing)), []));
   }
-  return newest;
+  const seen = new Set();
+  return files.filter((file) => {
+    const key = file ? pathKey(file) : '';
+    return !key || seen.has(key) ? false : Boolean(seen.add(key));
+  });
+}
+
+/*
+  The progress file written last that names an achievement, else the last readable one, else the last
+  one, or '' when no host has any: a recorder installed since starts empty until the game reports.
+*/
+function stateFile(candidates = stateFiles()) {
+  const written = candidates
+    .map((file) => {
+      try {
+        const stat = fs.statSync(file);
+        return stat.isFile() ? { file, time: stat.mtimeMs } : null;
+      } catch {
+        return null; // not on this host
+      }
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.time - a.time);
+  if (written.length < 2) return written.length ? written[0].file : '';
+  let readable = '';
+  for (const { file } of written) {
+    const progress = readProgress(file);
+    if (progress && progress.size > 0) return file;
+    if (progress && !readable) readable = file;
+  }
+  return readable || written[0].file;
+}
+
+// Unlocked: the recorder timed it, or the game reported it whole to one that keeps no time.
+const isUnlocked = (state) => state.time > 0 || state.percent >= 100;
+
+// The rows of an achievements.json (Larp More Better, Tequila), written as progress rows; null for another JSON file.
+function jsonRows(text) {
+  let saved;
+  try {
+    saved = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!saved || saved.schema !== 1 || !saved.entries || typeof saved.entries !== 'object') return null;
+  return Object.entries(saved.entries).map(([id, entry]) => `${id} ${Math.trunc(Number(entry && entry.percent) || 0)} ${Math.trunc(Number(entry && entry.unlocked_at) || 0)}`);
+}
+
+// The [[achievements.txt]] part of a file made of named parts, null when it has parts but not that one.
+function partOf(lines) {
+  const isHead = (line) => /^\[\[.+\]\]$/.test(line.trim());
+  if (!lines.some(isHead)) return lines;
+  const start = lines.findIndex((line) => line.trim() === `[[${PART}]]`);
+  if (start < 0) return null;
+  const end = lines.findIndex((line, index) => index > start && isHead(line));
+  return ['#', ...lines.slice(start + 1, end < 0 ? undefined : end)];
 }
 
 /*
   Map(id -> { percent, time }) read the way Meritline's Progress::from_text reads it: a line that is
-  not three whole numbers is skipped, an id outside 1..54 is dropped, a repeated id keeps the highest
-  percent and the earliest unlock. Throws on text with neither the header nor a row, so a file that
-  is not Meritline's never reads as everything locked.
+  not whole numbers is skipped, an id outside 1..54 is dropped, a repeated id keeps the highest
+  percent and the earliest unlock. The time may be missing, as LarpCity keeps none. Throws on text with
+  neither a header nor a row, so another program's file never reads as everything locked.
 */
 function parseProgress(text) {
-  const lines = String(text).replace(/^﻿/, '').split(/\r?\n/);
+  const plain = String(text).replace(/^﻿/, '');
+  const rows = plain.trimStart().startsWith('{') ? jsonRows(plain) : partOf(plain.split(/\r?\n/));
+  if (!rows) throw new Error('no GTA VI progress in it');
+  const lines = plain.trimStart().startsWith('{') ? ['#', ...rows] : rows;
   const progress = new Map();
   let header = false;
   for (const raw of lines) {
@@ -245,7 +258,9 @@ function parseProgress(text) {
     }
     const row = ROW.exec(line);
     if (!row) continue;
-    const [id, percent, time] = row.slice(1).map(Number);
+    const [id, percent, written] = row.slice(1).map((value) => Number(value || 0));
+    // 1 stands for an unknown time in the SumoNoir mod.
+    const time = written === 1 ? 0 : written;
     if (id < 1 || id > COUNT) continue;
     const known = progress.get(id) || { percent: 0, time: 0 };
     progress.set(id, {
@@ -329,14 +344,8 @@ function runtimeDirs(exePath) {
 // Whether Meritline sits in the mods folder of the runtime `exePath` belongs to.
 const holdsMod = (exePath) => runtimeDirs(exePath).some(modIn);
 
-// Whether `dir` holds a LARP-family runtime's replacement shaders.
-function isRuntimeFolder(dir) {
-  const shaders = path.join(String(dir || ''), SHADER_DIR);
-  return fsProbe.isDirectory(shaders) && fsProbe.readDirectory(shaders).some((entry) => entry.isFile() && SHADER_FILE.test(entry.name));
-}
-
-// Whether `exePath` is a LARP-family runtime by its folder: its shaders beside it, and not the launcher or installer beside them.
-const isRuntimeProgram = (exePath) => !NOT_RUNTIME.test(path.basename(String(exePath || ''))) && runtimeDirs(exePath).some(isRuntimeFolder);
+// Whether `exePath` is a LARP-family runtime by its folder: its shaders with it, and not the launcher or installer beside them.
+const isRuntimeProgram = (exePath) => !runners.NOT_RUNTIME.test(path.basename(String(exePath || ''))) && runtimeDirs(exePath).some(runners.isRuntimeFolder);
 
 // Whether the mod has run on `host`: its shared folder, the launcher's, or the store of `exePath`'s own name.
 function meritlineOn(host, exePath) {
@@ -353,46 +362,25 @@ function meritlineOn(host, exePath) {
 function runsGta6(processName, exePath, hosts) {
   // A stat or two for any other program: every process start on the machine comes through here.
   if (isRuntimeProgram(exePath)) return true;
-  if (String(processName || '').toLowerCase() !== RUNTIME_EXE && !holdsMod(exePath)) return false;
+  const name = String(processName || '').toLowerCase();
+  if (name !== RUNTIME_EXE && isRuntimeName(name) && isRecordedProgram(exePath, hosts)) return true;
+  if (name !== RUNTIME_EXE && !holdsMod(exePath)) return false;
   return (hosts || hostsFor(exePath)).some((host) => meritlineOn(host, exePath));
 }
 
-// The runtime's program in `dir`: larp.exe, else the one other program beside its shaders; '' when none.
-function runtimeProgramIn(dir) {
-  if (!isRuntimeFolder(dir)) return '';
-  const programs = fsProbe
-    .readDirectory(dir)
-    .filter((entry) => entry.isFile() && /\.exe$/i.test(entry.name) && !NOT_RUNTIME.test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
-  const chosen = programs.find((name) => name.toLowerCase() === RUNTIME_EXE) || (programs.length === 1 ? programs[0] : '');
-  return chosen ? path.join(dir, chosen) : '';
+// The GTA VI runtime programs launchers recorded on `hosts`, the one the launcher has selected first.
+const runtimePrograms = (hosts = listHosts()) => [...new Set(hosts.flatMap(runners.programsOn))];
+
+// Whether a program name is one of the runtimes', larp-znver5.exe and its other processor builds included.
+const isRuntimeName = (name) => runners.PROGRAMS.includes(String(name || '').toLowerCase()) || (/^larp-[a-z0-9]+\.exe$/i.test(String(name || '')) && !runners.NOT_RUNTIME.test(name));
+
+function isRecordedProgram(exePath, hosts) {
+  const key = pathKey(String(exePath || ''));
+  return Boolean(exePath) && runtimePrograms(hosts || hostsFor(exePath)).some((program) => pathKey(program) === key);
 }
 
-/*
-  The runtime folders launchers record on a host: AmericasLauncher's runners (their configured or
-  default folders) and VODKA's installer. Only one holding a runtime counts.
-*/
-function recordedRuntimeRoots(host) {
-  const home = hostPath(host, 'LOCALAPPDATA', LAUNCHER_DIR);
-  const config = (home && readJson(path.join(home, 'config.json'))) || {};
-  const roots = Object.values(RUNNERS).map(([field, folder]) => localOn(host, config[field]) || hostPath(host, 'LOCALAPPDATA', folder));
-  const vodka = String((host.regValue && host.regValue('HKCU', VODKA_KEY, 'InstallLocation')) || '').replace(/^"|"$/g, '');
-  roots.push(vodka ? localOn(host, vodka) : '', hostPath(host, 'LOCALAPPDATA', VODKA_DIR));
-  return [...new Set(roots.filter(Boolean))];
-}
-
-// The GTA VI runtime programs launchers recorded on `hosts`, sorted.
-function runtimePrograms(hosts = listHosts()) {
-  const found = new Set();
-  for (const host of hosts) {
-    for (const root of recordedRuntimeRoots(host)) {
-      const program = runtimeProgramIn(root) || runtimeProgramIn(path.join(root, 'bin'));
-      if (program) found.add(program);
-    }
-  }
-  return [...found].sort();
-}
+// Whether a mod that records achievements sits in the mods folder of `exePath`'s runtime.
+const holdsRecorder = (exePath) => runtimeDirs(exePath).some((dir) => fsProbe.isFile(path.join(dir, ...MOD_FILE)) || fsProbe.isFile(path.join(dir, 'mods', LOCAL_MOD)));
 
 const isTitle = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase() === SCHEMA.title.toLowerCase();
 
@@ -437,32 +425,52 @@ function foldRuntimeRecords(records, isRuntime, { create = false } = {}) {
   the playtime seed then watches. `hosts` can read the registry (the app's own).
 */
 function scan(hosts) {
+  const all = hosts || listHosts();
   const file = stateFile(stateFiles({ hosts, ports: true }));
   const progress = Boolean(file) && readProgress(file) !== null;
-  const [program] = runtimePrograms(hosts || listHosts());
+  const [program] = runtimePrograms(all);
   if (!progress && !program) return [];
   if (progress) debug.log(`[meritline] progress found in '${file}'`);
   if (program) debug.log(`[meritline] GTA VI runtime found: '${program}'`);
-  const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true, claimedDirs: runtimeDirs(program) } : {};
-  return [record({ ...(progress ? { stateFile: file, dataDir: path.dirname(file) } : {}), ...install })];
+  const claimedDirs = [...(program ? runtimeDirs(program) : []), ...all.map(runners.gameFolder).filter(Boolean)];
+  const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true, recorder: holdsRecorder(program) } : {};
+  return [record({ ...(progress ? { stateFile: file, dataDir: path.dirname(file) } : {}), ...install, ...(claimedDirs.length ? { claimedDirs } : {}) })];
 }
 
-const fileOf = (data) => (data && typeof data === 'object' && data.stateFile && fs.existsSync(data.stateFile) ? data.stateFile : stateFile());
+// The progress files to read now: a recorder may have been added since the scan.
+const filesOf = (data) => [...new Set([...(data && typeof data === 'object' && data.stateFile ? [data.stateFile] : []), ...stateFiles()])];
 
 /*
-  Every achievement the file names: unlocked when it has a time, as Meritline counts it, and its
-  percent as progress out of 100 (the counters, such as 250 stunts, are only known as a percent).
+  What the recorders hold together, Map(id -> { percent, time, unlocked }): each keeps only what it saw,
+  so an achievement is unlocked when any of them says so, at the earliest time known.
+*/
+function progressOf(data) {
+  const merged = new Map();
+  for (const file of filesOf(data).filter((entry) => fsProbe.isFile(entry))) {
+    for (const [id, state] of readProgress(file) || []) {
+      const known = merged.get(id) || { percent: 0, time: 0, unlocked: false };
+      merged.set(id, {
+        percent: Math.max(known.percent, state.percent),
+        time: known.time && state.time ? Math.min(known.time, state.time) : known.time || state.time,
+        unlocked: known.unlocked || isUnlocked(state),
+      });
+    }
+  }
+  return merged;
+}
+
+/*
+  Every achievement the files name: unlocked as isUnlocked says, with its time when any file has it, and
+  its percent as progress out of 100 (the counters, such as 250 stunts, are only known as a percent).
 */
 function getAchievements(data) {
-  const progress = readProgress(fileOf(data));
-  if (!progress) return [];
-  return [...progress]
-    .filter(([, state]) => state.time > 0 || state.percent > 0)
-    .map(([id, state]) => ({
+  return [...progressOf(data)]
+    .filter(([, state]) => state.unlocked || state.percent > 0)
+    .map(([id, { percent, time, unlocked }]) => ({
       id: String(id),
-      achieved: state.time > 0,
-      earned_time: state.time,
-      CurProgress: state.percent,
+      achieved: unlocked,
+      earned_time: unlocked ? time : 0,
+      CurProgress: percent,
       MaxProgress: 100,
     }));
 }
@@ -474,9 +482,9 @@ function textFor(lang) {
 }
 
 // The bundled list in the app's language, its pictures brought into the cache first. A runtime
-// without the mod shows the game with no achievements, as nothing records them.
+// with nothing recording its achievements shows the game without any.
 async function getGameData(data, lang = 'english') {
-  if (!fileOf(data)) return { name: SCHEMA.title, appid: APPID, img: {}, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
+  if (!(data && data.recorder) && !stateFile(filesOf(data))) return { name: SCHEMA.title, appid: APPID, img: {}, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
   let picturesOwed = 0;
   try {
     picturesOwed = await art.ensurePictures(PICTURES, {}, SCHEMA, dataRoot());
@@ -516,6 +524,7 @@ module.exports = {
   STATE_FILE,
   TITLE: SCHEMA.title,
   RUNTIME_EXE,
+  isRuntimeName,
   runsGta6,
   holdsMod,
   isRuntimeProgram,
@@ -529,6 +538,7 @@ module.exports = {
   stateFile,
   parseProgress,
   readProgress,
+  isUnlocked,
   scan,
   getAchievements,
   getGameData,

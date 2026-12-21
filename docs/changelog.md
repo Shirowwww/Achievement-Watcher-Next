@@ -115,6 +115,11 @@ renamed in 3.9.0 and the history is kept under one file.
 - **One scale for every store.** Settings > Sources lists each store on the same None / Installed /
   Played / Owned scale, as far as it can tell the levels apart, in Settings and in the first-run
   guide. Ubisoft gets GOG's levels, Owned adding the games of the connected Ubisoft account.
+- **GTA VI on every PC runtime (#241).** VODKA and its forks, LarpCity, Larp More Better, Tequila,
+  MiniXS, Darner and the other runners AmericasLauncher installs are found where each one lives.
+  Achievements are also read when the runtime records them itself, or with the SumoNoir, Achievements
+  Enhanced and Local Achievements mods, not only with Meritline. A runtime with one of these mods lists
+  its 54 achievements before the first one is saved, instead of "No achievements".
 - **Remember seen unlocks** now keeps a game AW showed with unlocks in the library after its folder
   or save is deleted (recomps, console emulators, Steam emulator games), with its achievement list.
   It applies to games shown from this version on.
@@ -124,6 +129,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Re-apply emulator fix is offered again for Unreal games in a Steam library.** A game such as
+  Borderlands 3, installed by Steam and set up with GBE, was taken for an official Steam copy because
+  its replaced DLL sits deep in the engine folder, so the entry was missing from its menu.
 - **Settings no longer keeps a shortcut that cannot work.** Ctrl or Alt alone is refused, one already
   saved goes back to the default, and Settings says when another app already uses your shortcut.
 - **Switch FTP import finds TrophyNX on more FTP servers.** It reported "No TrophyNX folder was

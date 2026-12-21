@@ -322,6 +322,15 @@ test('the shared victory folder still wins when its progress is newer', () => {
   assert.equal(path.resolve(meritline.scan()[0].data.stateFile), own('darner'));
 });
 
+test('what several recorders hold adds up: one that starts later never hides the unlocks of another', () => {
+  layout({ catalog: false, mod: false });
+  write(progressFile(), '# id percent unlocked_unix\n1 100 1765400000\n2 100 1765400100\n14 48 0\n');
+  aged(progressFile(), 600);
+  write(own('darner'), '# id percent unlocked_unix\n1 100 1765500000\n4 100 0\n14 20 0\n');
+  const read = Object.fromEntries(meritline.getAchievements(meritline.scan()[0].data).map((entry) => [entry.id, [entry.achieved, entry.earned_time, entry.CurProgress]]));
+  assert.deepEqual(read, { 1: [true, 1765400000, 100], 2: [true, 1765400100, 100], 4: [true, 0, 100], 14: [false, 0, 48] });
+});
+
 test('a GTA VI port of another name is read from its own store; its program sets the name', () => {
   layout({ progress: false, mod: false });
   const root = path.join(library, 'sixmoon');

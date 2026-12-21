@@ -1925,6 +1925,7 @@ var app = {
             startXboxPolling(game);
             requestArtworkPrefetch(game);
             loadRarityMap(game, String(game.appid));
+            if (game.appid === meritlineWatch.APPID) meritlineWatch.gameStarted(game.exePath);
           }
           forwardGameActivity();
           syncClipRecorder();
@@ -1941,6 +1942,7 @@ var app = {
           // The latest game whose unlocks the Xbox account holds, whatever source runs it.
           active.games.toReversed().some((running) => startXboxPolling(running));
           debug.log(`[Process trail] synchronized ${active.games.length} already-running game(s)`);
+          for (const game of active.games) if (game.appid === meritlineWatch.APPID) meritlineWatch.gameStarted(game.exePath);
         }
         forwardGameActivity();
         syncClipRecorder();
