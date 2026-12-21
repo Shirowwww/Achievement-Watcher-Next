@@ -5269,6 +5269,58 @@ body.is-resizing #game-list {
 .arrow-list li .right.volume-slider input[type='range']:hover::-webkit-slider-thumb {
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
+/* Pause and enlarge: the enlarged card's rows show only while it is on. */
+#options-notify-overlay.expand-off > li.expand-card-row {
+  display: none;
+}
+.arrow-list li .right.expand-blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  height: auto;
+  min-height: 30px;
+  padding: 4px 2px;
+  text-align: start;
+  font-size: var(--fs-md);
+}
+.arrow-list li .right.expand-blocks .expand-block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+}
+.arrow-list li .right.expand-blocks .expand-block input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.arrow-list li .right.expand-blocks .expand-block span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.arrow-list li .right.expand-accent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+}
+.arrow-list li .right.expand-accent input[type='color'] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 2px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--control-bg);
+  cursor: pointer;
+}
+.arrow-list li .right.expand-accent button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 /* While video clips are off, their card shows only the switch. */
 #options-notify-clip.clip-off > li:not(:first-child) {
   display: none;

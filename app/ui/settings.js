@@ -46,6 +46,7 @@ const { legacyPresetAlias } = require(path.join(appPath, 'util/notificationPrese
 const { playtimePresetFor, playtimePresetValues } = require(path.join(appPath, 'util/notificationPreset.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const settingsPlaytimeText = require(path.join(appPath, 'util/playtimeText.js'));
+const settingsExpandCard = require(path.join(appPath, 'ui/settingsExpandCard.js'));
 const { describeFolderDiagnosis } = require(path.join(appPath, 'util/folderDiagnosis.js'));
 const clipProfile = require(path.join(appPath, 'util/clipProfile.js'));
 const { prefixFolder } = require(path.join(appPath, 'util/prefixFolder.js'));
@@ -959,6 +960,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_overlayDuration').val(String(cfgOverlay.notificationDuration || 'auto')).change();
       $('#option_overlayExpand').val(String(cfgOverlay.notificationExpand === true)).change();
       $('#hotkey-expand').text(cfgOverlay.notificationExpandHotkey || settings.DEFAULT_EXPAND_HOTKEY);
+      settingsExpandCard.fill($, cfgOverlay);
       const cfgPlaytimeTexts = settingsPlaytimeText.playtimeTextsOf(app.config.notification);
       for (const [name, key] of Object.entries(settingsPlaytimeText.PLAYTIME_TEXT_KEYS)) $('#option_' + key).val(cfgPlaytimeTexts[name]);
       const cfgSouvenir = app.config.souvenir || {};
@@ -5462,6 +5464,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     $("#settings .box section.content[data-view='notification']").on('change', 'select, #option_overlayVolume', autosaveNotifications);
     $("#settings .box section.content[data-view='captures']").on('change', 'select', autosaveNotifications);
     $('#option_overlayEdgeGap').on('change', autosaveNotifications);
+    settingsExpandCard.bind($, { autosave: autosaveNotifications, preview: previewExpandCard });
     $('#options-notify-playtime').on('change', 'input', autosaveNotifications);
 
     /*
@@ -5851,6 +5854,21 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         },
         texts[kind] || texts.toast
       );
+    }
+    // A sample popup that enlarges itself with the card as the rows describe it, unsaved changes included.
+    async function previewExpandCard() {
+      let game = null;
+      try {
+        const sample = await ipcRenderer.invoke('notification-sample-art');
+        if (sample && sample.icon) game = sample;
+      } catch {}
+      const data = overlayTestData('rare', null, null, game);
+      ipcRenderer.send('spawn-overlay-notification', {
+        ...data,
+        description: t('test-toast-desc', 'Notification test - {preset} preset', 'Test de notification - preset {preset}', { preset: data.preset }),
+        gameProgress: { unlocked: 37, total: 52 },
+        expandPreview: settingsExpandCard.read($),
+      });
     }
     // Routes a test through the picked transport(s) (toast / overlay / both). `game` is optional:
     // a test from a game's own panel previews that game's name and artwork.
@@ -6347,6 +6365,7 @@ function readNotificationSettings() {
   // '...' is the capture prompt: a key still being chosen keeps the saved one.
   const expandKey = $('#hotkey-expand').text().trim();
   if (expandKey && expandKey !== '...') app.config.overlay.notificationExpandHotkey = expandKey;
+  Object.assign(app.config.overlay, settingsExpandCard.read($));
 
   // Souvenir screenshot - dir is set by its own folder-picker button and preserved here.
   if (!app.config.souvenir) app.config.souvenir = {};

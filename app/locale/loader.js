@@ -916,6 +916,22 @@ function translateUI(lang, locale, template) {
   $("#option_overlayExpand option[value='false']").text(clear(template.settings.common.disable));
   $('#lbl-overlayExpandHotkey').text(clear(template.settings.notification.option.overlayExpandHotkey));
   $('#help-overlayExpandHotkey').text(clear(template.settings.notification.option.overlayExpandHotkeyDesc));
+  {
+    // The enlarged card's rows, bound by id like the two above.
+    const opt = template.settings.notification.option;
+    for (const name of ['Style', 'Size', 'Blocks', 'Accent', 'Opacity', 'Animation']) {
+      $('#lbl-overlayExpand' + name).text(clear(opt['overlayExpand' + name]));
+      $('#help-overlayExpand' + name).text(clear(opt['overlayExpand' + name + 'Desc']));
+    }
+    $("#option_overlayExpandStyle option[value='compact']").text(clear(opt.overlayExpandStyleCompact));
+    $("#option_overlayExpandStyle option[value='preset']").text(clear(opt.overlayExpandStylePreset));
+    for (const size of ['S', 'M', 'L']) $(`#option_overlayExpandSize option[value='${size.toLowerCase()}']`).text(clear(opt['overlayExpandSize' + size]));
+    for (const block of ['Description', 'Progress', 'Rarity', 'Keys']) $('#lbl-expandBlock' + block).text(clear(opt['overlayExpandBlock' + block]));
+    $("#option_overlayExpandAnimation option[value='true']").text(clear(template.settings.common.enable));
+    $("#option_overlayExpandAnimation option[value='false']").text(clear(template.settings.common.disable));
+    $('#btn-expand-accent-reset').attr({ title: clear(opt.overlayExpandAccentReset), 'aria-label': clear(opt.overlayExpandAccentReset) });
+    $('#btn-expand-preview').attr({ title: clear(opt.overlayExpandPreview), 'aria-label': clear(opt.overlayExpandPreview) });
+  }
   if (template.settings.notification.option.souvenirTitle) {
     const opt = template.settings.notification.option;
     $('#souvenir-notify-title').text(clear(opt.souvenirTitle));

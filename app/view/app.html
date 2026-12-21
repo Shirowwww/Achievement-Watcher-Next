@@ -2726,6 +2726,75 @@
                       </div>
                       <div class="help" id="help-overlayExpandHotkey"></div>
                     </li>
+                    <!-- The enlarged card's look, shown while Pause and enlarge is on; bound by id. -->
+                    <li class="hasHelper expand-card-row">
+                      <div class="left">
+                        <i class="fas fa-id-card"></i> <span id="lbl-overlayExpandStyle"></span>
+                        <button type="button" id="btn-expand-preview" class="inline-action-btn"><i class="fas fa-eye"></i></button>
+                      </div>
+                      <div class="right">
+                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                        <select autocomplete="off" class="dropdown" id="option_overlayExpandStyle">
+                          <option value="ps5" selected>PS5</option>
+                          <option value="xbox">Xbox</option>
+                          <option value="compact"></option>
+                          <option value="preset"></option>
+                        </select>
+                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                      </div>
+                      <div class="help" id="help-overlayExpandStyle"></div>
+                    </li>
+                    <li class="hasHelper expand-card-row">
+                      <div class="left"><i class="fas fa-expand-alt"></i> <span id="lbl-overlayExpandSize"></span></div>
+                      <div class="right">
+                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                        <select autocomplete="off" class="dropdown" id="option_overlayExpandSize">
+                          <option value="s"></option>
+                          <option value="m" selected></option>
+                          <option value="l"></option>
+                        </select>
+                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                      </div>
+                      <div class="help" id="help-overlayExpandSize"></div>
+                    </li>
+                    <li class="hasHelper expand-card-row">
+                      <div class="left"><i class="fas fa-list-ul"></i> <span id="lbl-overlayExpandBlocks"></span></div>
+                      <div class="right expand-blocks" id="option_overlayExpandBlocks">
+                        <label class="expand-block"><input type="checkbox" value="description" checked /> <span id="lbl-expandBlockDescription"></span></label>
+                        <label class="expand-block"><input type="checkbox" value="progress" checked /> <span id="lbl-expandBlockProgress"></span></label>
+                        <label class="expand-block"><input type="checkbox" value="rarity" checked /> <span id="lbl-expandBlockRarity"></span></label>
+                        <label class="expand-block"><input type="checkbox" value="keys" checked /> <span id="lbl-expandBlockKeys"></span></label>
+                      </div>
+                      <div class="help" id="help-overlayExpandBlocks"></div>
+                    </li>
+                    <li class="hasHelper expand-card-row" data-advanced="1">
+                      <div class="left"><i class="fas fa-tint"></i> <span id="lbl-overlayExpandAccent"></span></div>
+                      <div class="right expand-accent">
+                        <input type="color" id="option_overlayExpandAccent" value="#4f8ff7" data-default="1" />
+                        <button type="button" id="btn-expand-accent-reset" class="inline-action-btn"><i class="fas fa-undo"></i></button>
+                      </div>
+                      <div class="help" id="help-overlayExpandAccent"></div>
+                    </li>
+                    <li class="hasHelper expand-card-row" data-advanced="1">
+                      <div class="left"><i class="fas fa-adjust"></i> <span id="lbl-overlayExpandOpacity"></span></div>
+                      <div class="right volume-slider">
+                        <input type="range" id="option_overlayExpandOpacity" min="40" max="100" step="2" value="96" />
+                        <span id="overlayExpandOpacity-value" class="volume-value">96%</span>
+                      </div>
+                      <div class="help" id="help-overlayExpandOpacity"></div>
+                    </li>
+                    <li class="hasHelper expand-card-row" data-advanced="1">
+                      <div class="left"><i class="fas fa-magic"></i> <span id="lbl-overlayExpandAnimation"></span></div>
+                      <div class="right">
+                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                        <select autocomplete="off" class="dropdown" id="option_overlayExpandAnimation">
+                          <option value="true" selected></option>
+                          <option value="false"></option>
+                        </select>
+                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                      </div>
+                      <div class="help" id="help-overlayExpandAnimation"></div>
+                    </li>
                   </ul>
                 </div>
 
