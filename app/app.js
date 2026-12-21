@@ -4204,7 +4204,7 @@ function detectedSourcePresentationFor(game) {
       // A brand name, the same in every language.
       return { img: getSourceImg('RetroAchievements'), label: 'RetroAchievements', kind };
     case 'nintendo': {
-      // TrophyNX (a project name, like RetroAchievements) or the Switch emulator; Nintendo shares the ports' logo.
+      // TrophyNX (a project name, like RetroAchievements) or the Switch emulator, both under the Switch's logo.
       const label = sourceIdentity.nintendoBadgeText(source, game && game.emulatorNames) || t('switch-emulator', 'Switch emulator', 'Émulateur Switch');
       return { img: getSourceImg(sourceIdentity.portIconFile('Nintendo Switch')), label, kind };
     }
@@ -4631,6 +4631,9 @@ function statusBadgeFor(game) {
         ? t('psn-badge-console', 'Trophies read from your console over FTP', 'Trophées lus sur ta console en FTP')
         : t('psn-badge', 'Trophies from your PlayStation account', 'Trophées de ton compte PlayStation');
     return { kind: 'info', state: 'account', label };
+  }
+  if (sourceIdentity.isConsoleCopy(game && game.source)) {
+    return { kind: 'info', state: 'account', label: t('console-copy-badge', 'Achievements read from your console', 'Succès lus sur ta console') };
   }
   // No dot at all for a game that is not installed or has no achievements.
   const dot = healthDotFor(game);

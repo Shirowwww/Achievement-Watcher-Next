@@ -2455,6 +2455,7 @@
     "psn-badge-added": "從目錄新增的 PlayStation 清單：不在你的帳號上",
     "psn-badge": "來自你的 PlayStation 帳號的獎盃",
     "psn-badge-console": "透過 FTP 從你的主機讀取的獎盃",
+    "console-copy-badge": "從你的主機讀取的成就",
     "psn-ftp-title": "從 PS3 或 PS4 匯入",
     "psn-ftp-desc": "適用於家用網路中已越獄的主機，在你無法登入 PSN 時使用。透過 FTP 讀取獎盃檔案，絕不會對主機寫入任何內容。除非你改過，PS3 的 FTP 連接埠為 21，PS4 為 2121。",
     "psn-ftp-host-label": "主機 IP 位址",

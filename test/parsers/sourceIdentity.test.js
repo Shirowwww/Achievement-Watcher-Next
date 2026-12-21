@@ -146,7 +146,7 @@ test('every RecompLauncher console code gets the logo of its console maker', () 
     'SNES/Super Famicom': 'pcport.svg',
     'Game Boy': 'pcport.svg',
     'Game Boy Advance': 'pcport.svg',
-    'Nintendo Switch': 'pcport.svg',
+    'Nintendo Switch': 'switch.svg',
     PlayStation: 'playstation.svg',
     'PlayStation 2': 'playstation.svg',
     'PlayStation 3': 'playstation.svg',

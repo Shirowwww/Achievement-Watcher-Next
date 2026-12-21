@@ -2455,6 +2455,7 @@
     "psn-badge-added": "PlayStation list added from the catalog: not on your account",
     "psn-badge": "Trophies from your PlayStation account",
     "psn-badge-console": "Trophies read from your console over FTP",
+    "console-copy-badge": "Achievements read from your console",
     "psn-ftp-title": "Import from a PS3 or PS4",
     "psn-ftp-desc": "For a jailbroken console on your home network, when you cannot sign in to PSN. Reads the trophy files over FTP and never writes anything to the console. The FTP port is 21 on a PS3 and 2121 on a PS4 unless you changed it.",
     "psn-ftp-host-label": "Console IP address",

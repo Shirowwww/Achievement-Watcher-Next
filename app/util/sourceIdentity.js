@@ -37,7 +37,8 @@ const STEAM = { family: 'steam' };
   brand (console logo on the header icon), launchable (false: an account list, no PC executable),
   recomp (a fan-made PC port of a console game: summed up under its own platform, not the console's),
   ownRuntime (unlocks come from the mod, port or runtime's own state file: no Steam emulator or crack is
-  involved, so Game health never diagnoses or offers one).
+  involved, so Game health never diagnoses or offers one),
+  consoleCopy (read off a real console: nothing runs on this PC, so an info mark replaces the health dot).
 */
 const SOURCE_ROWS = {
   'rpcs3 emulator': { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true },
@@ -51,11 +52,11 @@ const SOURCE_ROWS = {
   'xenia emulator': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true },
   [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, recomp: true },
   // A profile copied off a modded console: no PC executable, and nothing a reset may write back.
-  'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false },
+  'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false, consoleCopy: true },
   // TrophyNX on a modded Switch: read off its SD card, no PC executable, nothing a reset may write back.
-  trophynx: { family: 'nintendo', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', launchable: false },
+  trophynx: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true },
   // A Switch emulator's save scored with TrophyNX's lists: AW starts no game in an emulator and resets no save.
-  'switch emulator': { family: 'nintendo', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', launchable: false },
+  'switch emulator': { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false },
   xlivelessness: { ...XBOX_CONSOLE, emulatorData: true },
   // GFWL games on the xlive-steamworks bridge, read like XLiveLessNess ones (parser/xlln.js).
   'xlive-steamworks': { ...XBOX_CONSOLE, emulatorData: true },
@@ -161,11 +162,18 @@ function portConsoleFamily(consoleName) {
 // A port's badge is the logo of the console it came from; one of unknown origin gets a neutral PC.
 const PORT_ICON_BY_MAKER = { playstation: 'playstation.svg', xbox: 'xbox.svg', nintendo: 'pcport.svg', sega: 'sega.svg' };
 const NEUTRAL_PORT_ICON = 'ports.svg';
-const portIconFile = (consoleName) => PORT_ICON_BY_MAKER[portConsoleFamily(consoleName)] || NEUTRAL_PORT_ICON;
+// The Switch has its own logo; every other Nintendo console wears the maker's.
+const SWITCH_ICON = 'switch.svg';
+const portIconFile = (consoleName) => {
+  const maker = portConsoleFamily(consoleName);
+  if (maker === 'nintendo' && /switch/i.test(consoleName)) return SWITCH_ICON;
+  return PORT_ICON_BY_MAKER[maker] || NEUTRAL_PORT_ICON;
+};
 
 // Every file of Source/ a badge may name directly, so the main process serves no other path.
 const SOURCE_ICON_FILES = new Set([
   ...Object.values(PORT_ICON_BY_MAKER),
+  SWITCH_ICON,
   NEUTRAL_PORT_ICON,
 ]);
 const isSourceIconFile = (name) => SOURCE_ICON_FILES.has(String(name || ''));
@@ -181,6 +189,7 @@ const isLaunchable = (label) => rowOf(label).launchable !== false;
 const canLaunchGame = (label, configuredExe) => isLaunchable(label) || !!configuredExe;
 const isRecompSource = (label) => rowOf(label).recomp === true;
 const hasOwnRuntime = (label) => rowOf(label).ownRuntime === true;
+const isConsoleCopy = (label) => rowOf(label).consoleCopy === true;
 
 module.exports = {
   SOURCE_LABEL,
@@ -203,4 +212,5 @@ module.exports = {
   canLaunchGame,
   isRecompSource,
   hasOwnRuntime,
+  isConsoleCopy,
 };

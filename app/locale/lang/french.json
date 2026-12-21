@@ -2455,6 +2455,7 @@
     "psn-badge-added": "Liste PlayStation ajoutée depuis le catalogue : pas sur ton compte",
     "psn-badge": "Trophées de ton compte PlayStation",
     "psn-badge-console": "Trophées lus sur ta console en FTP",
+    "console-copy-badge": "Succès lus sur ta console",
     "psn-ftp-title": "Importer depuis une PS3 ou PS4",
     "psn-ftp-desc": "Pour une console débridée de ton réseau local, quand tu ne peux pas te connecter au PSN. Lit les fichiers de trophées en FTP et n’écrit rien sur la console. Le port FTP est 21 sur PS3 et 2121 sur PS4, sauf si tu l’as changé.",
     "psn-ftp-host-label": "Adresse IP de la console",

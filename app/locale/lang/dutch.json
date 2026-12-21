@@ -2455,6 +2455,7 @@
     "psn-badge-added": "PlayStation-lijst toegevoegd uit de catalogus: niet op je account",
     "psn-badge": "Trofeeën van je PlayStation-account",
     "psn-badge-console": "Trofeeën van je console gelezen via FTP",
+    "console-copy-badge": "Prestaties gelezen van je console",
     "psn-ftp-title": "Importeren vanaf een PS3 of PS4",
     "psn-ftp-desc": "Voor een gejailbreakte console op je thuisnetwerk, als je niet kunt inloggen bij PSN. Leest de trofeebestanden via FTP en schrijft nooit iets naar de console. De FTP-poort is 21 op een PS3 en 2121 op een PS4, tenzij je die hebt gewijzigd.",
     "psn-ftp-host-label": "IP-adres van de console",

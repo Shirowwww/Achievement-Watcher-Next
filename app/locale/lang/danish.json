@@ -2455,6 +2455,7 @@
     "psn-badge-added": "PlayStation-liste tilføjet fra kataloget: ikke på din konto",
     "psn-badge": "Trofæer fra din PlayStation-konto",
     "psn-badge-console": "Trofæer læst fra din konsol via FTP",
+    "console-copy-badge": "Præstationer læst fra din konsol",
     "psn-ftp-title": "Importér fra en PS3 eller PS4",
     "psn-ftp-desc": "Til en jailbroken konsol på dit hjemmenetværk, når du ikke kan logge ind på PSN. Læser trofæfilerne via FTP og skriver aldrig noget til konsollen. FTP-porten er 21 på en PS3 og 2121 på en PS4, medmindre du har ændret den.",
     "psn-ftp-host-label": "Konsollens IP-adresse",

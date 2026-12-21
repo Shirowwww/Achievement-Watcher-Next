@@ -2455,6 +2455,7 @@
     "psn-badge-added": "Lista da PlayStation adicionada pelo catálogo: não está na sua conta",
     "psn-badge": "Troféus da sua conta PlayStation",
     "psn-badge-console": "Troféus lidos do seu console por FTP",
+    "console-copy-badge": "Conquistas lidas do seu console",
     "psn-ftp-title": "Importar de um PS3 ou PS4",
     "psn-ftp-desc": "Para um console com jailbreak na sua rede local, quando você não consegue entrar na PSN. Lê os arquivos de troféus por FTP e nunca grava nada no console. A porta FTP é 21 em um PS3 e 2121 em um PS4, a menos que você a tenha alterado.",
     "psn-ftp-host-label": "Endereço IP do console",

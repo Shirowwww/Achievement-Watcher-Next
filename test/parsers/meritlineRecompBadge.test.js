@@ -98,3 +98,14 @@ test('a rescan with the folded GTA VI card keeps the RecompLauncher port to fold
     assert.equal(records.some((entry) => entry.appid === port.appid), false);
   }
 });
+
+test('games copied off a console say so instead of wearing a health dot', () => {
+  const { statusBadgeFor } = badges(DOT);
+  for (const source of ['TrophyNX', 'Xbox 360 Profile']) {
+    const status = statusBadgeFor({ source, installed: true });
+    assert.deepEqual([status.kind, status.label], ['info', 'Achievements read from your console'], source);
+  }
+  assert.equal(statusBadgeFor({ source: 'Switch emulator', installed: true }).kind, 'health', 'an emulator on this PC keeps its dot');
+  assert.equal(sourceIdentity.sourceIconFile('TrophyNX'), 'switch.svg');
+  assert.equal(sourceIdentity.sourceIconFile('Switch emulator'), 'switch.svg');
+});

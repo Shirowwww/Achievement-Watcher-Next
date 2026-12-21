@@ -2455,6 +2455,7 @@
     "psn-badge-added": "Zoznam PlayStation pridaný z katalógu: nie je na vašom účte",
     "psn-badge": "Trofeje z vášho účtu PlayStation",
     "psn-badge-console": "Trofeje načítané z vašej konzoly cez FTP",
+    "console-copy-badge": "Achievementy načítané z vašej konzoly",
     "psn-ftp-title": "Import z PS3 alebo PS4",
     "psn-ftp-desc": "Pre konzolu s jailbreakom vo vašej domácej sieti, keď sa nemôžete prihlásiť do PSN. Súbory trofejí číta cez FTP a do konzoly nikdy nič nezapisuje. Port FTP je 21 na PS3 a 2121 na PS4, ak ste ho nezmenili.",
     "psn-ftp-host-label": "IP adresa konzoly",

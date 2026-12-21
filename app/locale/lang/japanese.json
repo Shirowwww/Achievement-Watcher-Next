@@ -2455,6 +2455,7 @@
     "psn-badge-added": "カタログから追加した PlayStation のリスト: アカウントにはありません",
     "psn-badge": "PlayStation アカウントのトロフィー",
     "psn-badge-console": "FTP でコンソールから読み取ったトロフィー",
+    "console-copy-badge": "コンソールから読み取った実績",
     "psn-ftp-title": "PS3 または PS4 からインポート",
     "psn-ftp-desc": "ホームネットワーク上の脱獄済みコンソール用です。PSN にサインインできないときに使います。トロフィーのファイルを FTP で読み取り、コンソールには何も書き込みません。FTP ポートは、変更していない場合、PS3 では 21、PS4 では 2121 です。",
     "psn-ftp-host-label": "コンソールの IP アドレス",

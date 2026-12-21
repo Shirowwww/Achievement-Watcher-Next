@@ -2455,6 +2455,7 @@
     "psn-badge-added": "A katalógusból hozzáadott PlayStation-lista: nincs a fiókján",
     "psn-badge": "Trófeák a PlayStation-fiókjából",
     "psn-badge-console": "A konzolodról FTP-n beolvasott trófeák",
+    "console-copy-badge": "A konzolodról beolvasott teljesítmények",
     "psn-ftp-title": "Importálás PS3-ról vagy PS4-ről",
     "psn-ftp-desc": "Jailbreakelt konzolhoz az otthoni hálózaton, ha nem tudsz bejelentkezni a PSN-be. A trófeafájlokat FTP-n keresztül olvassa, és soha nem ír semmit a konzolra. Az FTP-port PS3-on 21, PS4-en 2121, hacsak nem változtattad meg.",
     "psn-ftp-host-label": "A konzol IP-címe",

@@ -2455,6 +2455,7 @@
     "psn-badge-added": "Danh sách PlayStation được thêm từ danh mục: không có trên tài khoản của bạn",
     "psn-badge": "Cúp từ tài khoản PlayStation của bạn",
     "psn-badge-console": "Cúp đọc từ máy console của bạn qua FTP",
+    "console-copy-badge": "Thành tựu đọc từ máy console của bạn",
     "psn-ftp-title": "Nhập từ PS3 hoặc PS4",
     "psn-ftp-desc": "Dành cho máy console đã jailbreak trong mạng gia đình của bạn, khi bạn không thể đăng nhập PSN. Đọc các tệp cúp qua FTP và không bao giờ ghi gì vào máy. Cổng FTP là 21 trên PS3 và 2121 trên PS4 trừ khi bạn đã đổi.",
     "psn-ftp-host-label": "Địa chỉ IP của máy console",

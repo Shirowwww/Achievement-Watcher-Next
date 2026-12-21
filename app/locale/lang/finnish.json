@@ -2455,6 +2455,7 @@
     "psn-badge-added": "PlayStation-lista lisätty luettelosta: ei tililläsi",
     "psn-badge": "PlayStation-tilisi pokaalit",
     "psn-badge-console": "Konsoliltasi FTP:llä luetut pokaalit",
+    "console-copy-badge": "Konsoliltasi luetut saavutukset",
     "psn-ftp-title": "Tuo PS3:lta tai PS4:ltä",
     "psn-ftp-desc": "Jailbreakatulle konsolille kotiverkossasi, kun et voi kirjautua PSN:ään. Lukee pokaalitiedostot FTP:llä eikä kirjoita konsolille mitään. FTP-portti on 21 PS3:lla ja 2121 PS4:llä, ellet ole muuttanut sitä.",
     "psn-ftp-host-label": "Konsolin IP-osoite",

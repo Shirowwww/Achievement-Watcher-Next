@@ -40,7 +40,8 @@ renamed in 3.9.0 and the history is kept under one file.
   and announces it a few seconds after the game saves. Turn it off in Settings > Sources > Switch
   emulators.
 - **TrophyNX on a modded Switch.** Add the SD card, or a copy of its switch/TrophyNX folder, in
-  Settings > Folders to list every game it tracks with its icon, progress and unlock popups.
+  Settings > Folders to list every game it tracks with its icon, progress and unlock popups. Switch
+  games wear the Switch logo, and games copied off a console an info mark instead of a health dot.
   Settings > Consoles & ports > Import from a Nintendo Switch copies that folder over FTP (sys-ftpd
   or ftpd) from a Switch on your home network, read only.
 - **Pause and enlarge a popup.** Settings > Notification: a key (Alt+P by default) or a

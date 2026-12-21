@@ -2455,6 +2455,7 @@
     "psn-badge-added": "Katalogdan eklenen PlayStation listesi: hesabınızda yok",
     "psn-badge": "PlayStation hesabınızdan kupalar",
     "psn-badge-console": "Konsolundan FTP ile okunan kupalar",
+    "console-copy-badge": "Konsolundan okunan başarımlar",
     "psn-ftp-title": "PS3 veya PS4’ten içe aktar",
     "psn-ftp-desc": "Yerel ağındaki jailbreak’li bir konsol için, PSN’de oturum açamadığında. Kupa dosyalarını FTP ile okur ve konsola hiçbir şey yazmaz. FTP bağlantı noktası, değiştirmediysen PS3’te 21, PS4’te 2121’dir.",
     "psn-ftp-host-label": "Konsol IP adresi",

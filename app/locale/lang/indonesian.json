@@ -2455,6 +2455,7 @@
     "psn-badge-added": "Daftar PlayStation ditambahkan dari katalog: tidak ada di akun Anda",
     "psn-badge": "Piala dari akun PlayStation Anda",
     "psn-badge-console": "Trofi dibaca dari konsol Anda lewat FTP",
+    "console-copy-badge": "Pencapaian dibaca dari konsol Anda",
     "psn-ftp-title": "Impor dari PS3 atau PS4",
     "psn-ftp-desc": "Untuk konsol yang sudah di-jailbreak di jaringan rumah Anda, saat Anda tidak bisa masuk ke PSN. Membaca file trofi lewat FTP dan tidak pernah menulis apa pun ke konsol. Port FTP adalah 21 di PS3 dan 2121 di PS4 kecuali Anda mengubahnya.",
     "psn-ftp-host-label": "Alamat IP konsol",

@@ -2455,6 +2455,7 @@
     "psn-badge-added": "카탈로그에서 추가한 PlayStation 목록: 내 계정에는 없음",
     "psn-badge": "PlayStation 계정의 트로피",
     "psn-badge-console": "FTP로 콘솔에서 읽은 트로피",
+    "console-copy-badge": "콘솔에서 읽은 도전 과제",
     "psn-ftp-title": "PS3 또는 PS4에서 가져오기",
     "psn-ftp-desc": "집 네트워크에 있는 탈옥한 콘솔용입니다. PSN에 로그인할 수 없을 때 사용하세요. FTP로 트로피 파일을 읽으며 콘솔에는 아무것도 쓰지 않습니다. FTP 포트는 변경하지 않았다면 PS3는 21, PS4는 2121입니다.",
     "psn-ftp-host-label": "콘솔 IP 주소",

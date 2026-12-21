@@ -2455,6 +2455,7 @@
     "psn-badge-added": "从目录添加的 PlayStation 列表：不在你的账号上",
     "psn-badge": "来自你的 PlayStation 账号的奖杯",
     "psn-badge-console": "通过 FTP 从你的主机读取的奖杯",
+    "console-copy-badge": "从你的主机读取的成就",
     "psn-ftp-title": "从 PS3 或 PS4 导入",
     "psn-ftp-desc": "适用于家庭网络中已越狱的主机，在你无法登录 PSN 时使用。通过 FTP 读取奖杯文件，绝不会向主机写入任何内容。除非你改过，PS3 的 FTP 端口为 21，PS4 为 2121。",
     "psn-ftp-host-label": "主机 IP 地址",
