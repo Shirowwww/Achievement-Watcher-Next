@@ -24,6 +24,7 @@ const FILES = [
   ['**/installer/launch.txt', /(^|\/)installer\/launch\.txt$/i, 1], // PS3Recomp
   ['**/ps3recomp.toml', /(^|\/)ps3recomp\.toml$/i, 0],
   ['**/userdata/trophies/NPWR*_*.txt', /(^|\/)userdata\/trophies\/NPWR\d{5}_\d{2}\.txt$/i, 2], // a PS3 port's text unlocks
+  ['**/userdata/dev_hdd0/home/*/trophy/NPWR*_*.txt', /(^|\/)userdata\/dev_hdd0\/home\/\d+\/trophy\/NPWR\d{5}_\d{2}\.txt$/i, 5], // K2XPC's, in a console-style home folder
   ['**/RaCACiT Launcher.exe', /(^|\/)RaCACiT Launcher\.exe$/i, 0], // RACiT, its sets in data/dev_hdd0
   ['**/recomplauncher.json', /(^|\/)recomplauncher\.json$/i, 0], // a RecompLauncher port; its reader checks the console
   ['**/app0/eboot.bin', /(^|\/)app0\/eboot\.bin$/i, 1], // an AnyPS5 port runs beside its game's app0

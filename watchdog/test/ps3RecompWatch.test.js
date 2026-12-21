@@ -246,6 +246,31 @@ test("a collection port's userdata/trophies/<set>.txt (God of War Collection PC,
   }
 });
 
+test("K2XPC's userdata/dev_hdd0/home/<user>/trophy/<set>.txt (Killzone 2, #307) is watched, a new line announced", async () => {
+  const root = path.join(temp, 'k2xpc', 'K2XPC');
+  const { trophies } = fixture.makeK2xpcPort(root, { files: { [`${fixture.K2XPC_SET}.txt`]: '1 1797858057\n' } });
+  writeDb([path.dirname(root)]);
+  const records = discover();
+  assert.equal(records.length, 1);
+  assert.deepEqual(foldersOf(records).map((folder) => folder.dir), [trophies]);
+  const ctx = context();
+  await watcher.start(ctx);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const file = path.join(trophies, `${fixture.K2XPC_SET}.txt`);
+    fs.writeFileSync(`${file}.new`, '1 1797858057\n2 1797858100\n');
+    fs.renameSync(`${file}.new`, file);
+    assert.ok(await waitFor(() => ctx.sent.length > 0), 'the unlock written after start is announced');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal(ctx.sent.length, 1, 'what the file held at start is not replayed');
+    assert.equal(ctx.sent[0].appid, `ps3recomp-${fixture.K2XPC_SET}`);
+    assert.equal(ctx.sent[0].gameDisplayName, 'Killzone 2');
+    assert.equal(ctx.sent[0].time, 1797858100);
+  } finally {
+    watcher.stop();
+  }
+});
+
 test('the source switched off watches nothing', async () => {
   const ctx = context();
   ctx.options.achievement_source.ps3recomp = false;

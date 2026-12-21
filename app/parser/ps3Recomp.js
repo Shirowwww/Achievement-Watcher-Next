@@ -24,6 +24,9 @@
   A port may keep its unlocks as text in <port>/userdata/trophies/<NPWRnnnnn_NN>.txt, one file per
   set, "<id> <unix seconds>" lines under a '#' title, the lists staying on the disc copy its .ini
   names (disc= or game=). One port can hold several games: God of War Collection PC (#297).
+  Killzone 2's K2XPC (#307) keeps the same lines in <port>/userdata/dev_hdd0/home/<user>/trophy/<set>.txt,
+  its disc copy in any folder (four deep) of "UPDATE AND GAME DATA HERE" or of the scan_folder /
+  game_folder its k2xpc.cfg names.
 */
 
 const fs = require('fs');
@@ -68,7 +71,12 @@ const MAX_INSTALL_DIRECTORIES = 400;
 const MAX_CACHED_LISTS = 64;
 
 const INSTALLED_UNLOCKS = 'trophies.txt';
-const USERDATA_TROPHIES = ['userdata', 'trophies'];
+const USERDATA = 'userdata';
+const USERDATA_TROPHIES = [USERDATA, 'trophies'];
+const USERDATA_HOME = [USERDATA, 'dev_hdd0', 'home'];
+const PORT_CONFIG = 'k2xpc.cfg';
+const MAX_DISC_DEPTH = 4;
+const MAX_DISC_FOLDERS = 200;
 const USERDATA_UNLOCKS = /^NPWR\d{5}_\d{2}\.txt$/i;
 const INSTALLED_FILE = /^(?:TROP(?:_\d{2})?\.SFM|ICON0\.PNG|TROP\d{3,4}\.PNG)$/i;
 const MAX_INSTALLED_FILES = 512;
@@ -210,25 +218,75 @@ function installedSets(root) {
   return all.concat(beside.filter((set) => !all.some((known) => known.npcommid === set.npcommid)));
 }
 
-const userdataUnlockFiles = (root) => readDirectory(path.join(root, ...USERDATA_TROPHIES)).filter((entry) => entry.isFile() && USERDATA_UNLOCKS.test(entry.name));
+// The folders a port may keep its text unlocks in: userdata/trophies and each user's console-style trophy folder.
+function userdataTrophyDirs(root) {
+  const users = readDirectory(path.join(root, ...USERDATA_HOME))
+    .filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name))
+    .slice(0, MAX_CHILD_FOLDERS)
+    .map((entry) => path.join(root, ...USERDATA_HOME, entry.name, 'trophy'));
+  return [path.join(root, ...USERDATA_TROPHIES), ...users];
+}
+
+// { dir, name } of each text unlock file; a set found in two folders keeps the first.
+function userdataUnlockFiles(root) {
+  const found = [];
+  for (const dir of userdataTrophyDirs(root)) {
+    for (const entry of readDirectory(dir)) if (entry.isFile() && USERDATA_UNLOCKS.test(entry.name)) found.push({ dir, name: entry.name });
+  }
+  return found;
+}
+
+// A port's own config naming folders to look in: K2XPC's "scan_folder <path>" and "game_folder <path>" lines.
+function configFolders(root) {
+  const line = /^\s*(?:scan_folder|game_folder)\s+(.+?)\s*$/;
+  return readText(path.join(root, PORT_CONFIG))
+    .split(/\r?\n/)
+    .map((text) => line.exec(text))
+    .filter(Boolean)
+    .map((match) => localPath(root, match[1]));
+}
+
+const PORT_TOOL_FOLDERS = /^(?:userdata|toolchain|sdk|tools)$/i;
+const notDiscFolder = (name) => SKIP_DIRECTORIES.test(name) || PORT_TOOL_FOLDERS.test(name);
+
+// Disc copies at or a few folders below `start`, whatever the folders are called; none is searched inside.
+function discsBelow(start, ctx) {
+  const found = [];
+  const queue = [{ dir: start, depth: 0 }];
+  for (let visited = 0; queue.length && visited < MAX_DISC_FOLDERS; visited++) {
+    const { dir, depth } = queue.shift();
+    const disc = launcher.discAt(dir, ctx);
+    if (disc) {
+      found.push(disc);
+      continue;
+    }
+    if (depth >= MAX_DISC_DEPTH) continue;
+    for (const entry of readDirectory(dir)) {
+      const child = path.join(dir, entry.name);
+      if (entry.isFile() && /\.iso$/i.test(entry.name)) found.push(launcher.discAt(child, ctx));
+      else if (entry.isDirectory() && !notDiscFolder(entry.name)) queue.push({ dir: child, depth: depth + 1 });
+    }
+  }
+  return found.filter(Boolean);
+}
 
 // The disc copies a userdata port may play: those its .ini files name, else one straight beside it.
 function userdataDiscs(root) {
   const ctx = { readDirectory, localPath, debug };
   const named = launcher.gamePaths(root, ctx, ['disc', 'game']);
-  const beside = readDirectory(root)
-    .filter((entry) => (entry.isFile() && /\.iso$/i.test(entry.name)) || (entry.isDirectory() && !USERDATA_TROPHIES.includes(entry.name.toLowerCase())))
-    .slice(0, MAX_CHILD_FOLDERS)
-    .map((entry) => path.join(root, entry.name));
-  return (named.length > 0 ? named : [root, ...beside]).map((dir) => launcher.discAt(dir, ctx)).filter(Boolean);
+  if (named.length > 0) return named.map((dir) => launcher.discAt(dir, ctx)).filter(Boolean);
+  return [root, ...configFolders(root)].flatMap((start) => discsBelow(start, ctx));
 }
 
 // One game per set of the first disc holding a set the port saved unlocks for, each read from its own file.
 function userdataGames(root) {
   const files = userdataUnlockFiles(root);
   if (files.length === 0) return [];
-  const dir = path.join(root, ...USERDATA_TROPHIES);
-  const onDisk = new Map(files.map((entry) => [entry.name.toUpperCase(), entry.name]));
+  const onDisk = new Map();
+  for (const file of files) if (!onDisk.has(file.name.toUpperCase())) onDisk.set(file.name.toUpperCase(), path.join(file.dir, file.name));
+  // A single K2XPC.exe-style program is the game's; a collection's several are left unnamed.
+  const programs = readDirectory(root).filter((entry) => entry.isFile() && /\.exe$/i.test(entry.name));
+  const exe = programs.length === 1 ? path.join(root, programs[0].name) : '';
   for (const disc of userdataDiscs(root)) {
     const listed = disc
       .sets()
@@ -240,12 +298,12 @@ function userdataGames(root) {
     const sfo = formats.readSfo(disc.sfo()) || {};
     const titleId = TITLE_ID.test(sfo.TITLE_ID || '') ? sfo.TITLE_ID : '';
     return listed.map(({ set, list }) => {
-      const progressFile = path.join(dir, onDisk.get(`${set}.TXT`) || `${set}.txt`);
-      // The sets share one folder: a reset or relock of one game touches its own file only.
-      return { appid: `ps3recomp-${set}`, installRoot: root, gameRoot: disc.gameRoot, titleId, title: sfo.TITLE || titleId, npcommid: set, ...list, exe: '', trophiesDir: dir, progressFile, savePath: progressFile };
+      const progressFile = onDisk.get(`${set}.TXT`) || path.join(files[0].dir, `${set}.txt`);
+      // The sets may share one folder: a reset or relock of one game touches its own file only.
+      return { appid: `ps3recomp-${set}`, installRoot: root, gameRoot: disc.gameRoot, titleId, title: sfo.TITLE || titleId, npcommid: set, ...list, exe, trophiesDir: path.dirname(progressFile), progressFile, savePath: progressFile };
     });
   }
-  debug.log(`[ps3recomp] '${root}': unlocks in userdata/trophies but no disc copy holding their sets`);
+  debug.log(`[ps3recomp] '${root}': text unlocks but no disc copy holding their sets`);
   return [];
 }
 

@@ -225,7 +225,25 @@ function makeUserdataPort(root, { disc = '', files = {} } = {}) {
   return trophies;
 }
 
+/*
+  Killzone 2 PC recomp's layout (K2XPC, #307): K2XPC.exe, the disc copy in any folder under
+  "UPDATE AND GAME DATA HERE", and its text unlocks in userdata/dev_hdd0/home/00000001/trophy.
+  Returns { disc, trophies }.
+*/
+const K2XPC_SET = 'NPWR00153_00';
+function makeK2xpcPort(root, { files = {}, discIn = ['UPDATE AND GAME DATA HERE', 'Killzone 2 (USA)'] } = {}) {
+  write(path.join(root, 'K2XPC.exe'), 'MZ');
+  const disc = makeGame(path.join(root, ...discIn), { titleId: 'BCUS98116', title: 'Killzone 2', sets: [K2XPC_SET] });
+  const home = path.join(root, 'userdata', 'dev_hdd0', 'home', '00000001');
+  write(path.join(home, 'savedata', 'BCUS98116-KILLZONE2', 'PARAM.SFO'), 'sfo');
+  const trophies = path.join(home, 'trophy');
+  for (const [name, content] of Object.entries(files)) write(path.join(trophies, name), content);
+  return { disc, trophies };
+}
+
 module.exports = {
+  K2XPC_SET,
+  makeK2xpcPort,
   NPCOMMID,
   TITLE_ID,
   TITLE,
