@@ -618,6 +618,9 @@ function gameHealthExplanationText(report) {
         );
       }
       return t('gh-why-emulator-runtime-foreign', 'The achievement data is in place, but the Steam file this game loads comes from another crack and never reads it, so nothing will ever be recorded there. AW Next can install the supported emulator over it - the current file is kept.', "Les données de succès sont en place, mais le fichier Steam chargé par ce jeu vient d'un autre crack et ne les lit jamais : rien n'y sera jamais enregistré. AW Next peut installer l'émulateur pris en charge par-dessus, le fichier actuel étant conservé.");
+    case 'uplay-forwarding-shim':
+    case 'uplay-forwarding-shim-replaced':
+      return forwardingShimText({ loader: p.loader, target: p.target, replaced: report.reason === 'uplay-forwarding-shim-replaced' });
     case 'uplay-broken':
       return t('gh-why-uplay-broken', 'The Ubisoft emulator setup for this game is incomplete, so unlocks are not being recorded. Use the Uplay R1/R2 repair button below.', "La configuration de l'émulateur Ubisoft de ce jeu est incomplète : les déblocages ne sont pas enregistrés. Utilise le bouton de réparation Uplay R1/R2 ci-dessous.", p);
     case 'achievement-data-incomplete':
@@ -848,6 +851,8 @@ function gameHealthSimpleCheckValue(entry) {
         : t('gh-simple-data-partial', 'Achievement data is incomplete', 'Données de succès incomplètes');
     case 'emulator':
     case 'uplay':
+      if (p.forwardingShim && p.shimReplaced) return t('gh-simple-uplay-forwarding-shim-replaced', 'The game needs its original Ubisoft loader back', 'Le jeu a besoin de son loader Ubisoft d’origine');
+      if (p.forwardingShim) return t('gh-simple-uplay-forwarding-shim', 'This release’s own Ubisoft emulator must stay: achievements can’t be tracked', 'L’émulateur Ubisoft de la release doit rester : les succès ne peuvent pas être suivis');
       if (p.noSource) return gameHealthNoSourceLabel();
       if (p.serverAwarded) return t('gh-value-server-awarded', 'achievements awarded online only', 'succès attribués en ligne uniquement');
       if (p.spacewar) return t('gh-value-spacewar', 'Steam rejects these achievements', 'Steam refuse ces succès');
@@ -1082,6 +1087,7 @@ function gameHealthCheckValue(entry, simple) {
       }
       return gameHealthEmulatorLabel(p.emulator, p.loader);
     case 'uplay': {
+      if (p.forwardingShim) return t('gh-value-uplay-forwarding-shim', '{loader} passes every call on to {target}', '{loader} transmet chaque appel à {target}', p);
       if (p.servedBy) {
         return t('gh-value-served-by', 'served by {emulator}', 'pris en charge par {emulator}', { emulator: p.servedBy });
       }
@@ -1186,6 +1192,8 @@ function gameHealthActionLabel(action) {
       return t('gh-action-repair-uplay', 'Repair Ubisoft achievement support', 'Réparer la prise en charge des succès Ubisoft');
     case gameHealth.ACTION.REPAIR_UPLAY_TICKET:
       return t('gh-action-uplay-ticket', 'Enable achievements offline', 'Activer les succès hors connexion');
+    case gameHealth.ACTION.RESTORE_UPLAY_LOADER:
+      return t('gh-action-restore-uplay-loader', 'Put the original Uplay loader back', 'Remettre le loader Uplay d’origine');
     case gameHealth.ACTION.REMOVE_UPLAY_TICKET:
       return t('gh-action-uplay-ticket-off', 'Turn offline achievements off', 'Désactiver les succès hors connexion');
     case gameHealth.ACTION.INSTALL_RUNTIME:
@@ -1903,6 +1911,7 @@ const GAME_HEALTH_ACTIONS_NEEDING_RESCAN = new Set([
   gameHealth.ACTION.REPAIR_UPLAY,
   gameHealth.ACTION.REPAIR_UPLAY_TICKET,
   gameHealth.ACTION.REMOVE_UPLAY_TICKET,
+  gameHealth.ACTION.RESTORE_UPLAY_LOADER,
   gameHealth.ACTION.INSTALL_RUNTIME,
   gameHealth.ACTION.SWITCH_RUNTIME,
   gameHealth.ACTION.UNDO_SWITCH_RUNTIME,
@@ -2310,6 +2319,12 @@ async function runGameHealthAction(appid, action, button) {
       });
       return false;
     }
+  }
+
+  // The snapshot holding the release's forwarding loader, whichever repair came after it.
+  if (action === gameHealth.ACTION.RESTORE_UPLAY_LOADER) {
+    const shim = game.gameDir ? uplayR2.forwardingShimState(game.gameDir) : null;
+    return !!(shim && shim.replaced) && restoreUplayR2Backup(game.gameDir, appid, shim.backup);
   }
 
   if (action === gameHealth.ACTION.REPAIR_DATA) return ghRewriteAchievementSchema(appid, game);

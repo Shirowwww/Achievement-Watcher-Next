@@ -23,6 +23,8 @@ const ACTION = {
   REPAIR_UPLAY: 'repair-uplay', // shared Uplay R2 transaction - loader/schema/config + rollback
   REPAIR_UPLAY_TICKET: 'repair-uplay-ticket', // uplayR2.setSessionTicket({enabled:true}) - one ini key
   REMOVE_UPLAY_TICKET: 'remove-uplay-ticket', // uplayR2.setSessionTicket({enabled:false}) - takes it back
+  // uplayR2.restoreConfigBackup() of the snapshot holding the release's forwarding loader (RELOADED).
+  RESTORE_UPLAY_LOADER: 'restore-uplay-loader',
   INSTALL_RUNTIME: 'install-runtime', // gbeInstaller.installDlls() - backs up replaced dlls as .bak
   // Same install, offered over a folder a scene crack already serves: the runtime is there, it just
   // is not one that reads a steam_settings folder. Its own action so the button can say that.
@@ -715,9 +717,18 @@ function readinessCheck(signals) {
   return check('readiness', level, { params: { findings }, actions });
 }
 
+function forwardingShimParams(uplay) {
+  const shim = uplay && uplay.forwardingShim;
+  if (!shim || !shim.loader || !shim.target) return null;
+  return { forwardingShim: true, shimReplaced: shim.replaced === true, loader: baseName(shim.loader), target: baseName(shim.target) };
+}
+
 function uplayCheck(signals) {
   const uplay = signals.uplay;
   if (!uplay) return null;
+  // The release's loader forwards to its own crack (RELOADED): no fix fits, only its restore if swapped.
+  const shim = forwardingShimParams(uplay);
+  if (shim) return check('uplay', LEVEL.FAIL, { params: shim, blocking: true, actions: shim.shimReplaced ? [ACTION.RESTORE_UPLAY_LOADER] : [] });
   // A Uplay loader in the folder doesn't mean the Uplay layer serves achievements: a crack loader
   // (ALI213, OnlineFix, TENOKE...) may already be doing that, making Uplay unused rather than broken.
   const servedBy = signals.crackLoader && signals.crackLoader.name;
@@ -964,6 +975,10 @@ function explain(state, checks, signals) {
   // Outranks every setup sentence below: there is no achievement to track, so nothing downstream
   // can be a fault. Only the install rows above still matter, since a missing folder is one.
   if (hasNoAchievements(signals)) return { reason: 'no-achievements', params: {} };
+  // Before any sentence pointing at a fix: on this release every fix would stop the game starting.
+  if (uplay && uplay.params && uplay.params.forwardingShim) {
+    return { reason: uplay.params.shimReplaced ? 'uplay-forwarding-shim-replaced' : 'uplay-forwarding-shim', params: uplay.params };
+  }
   // Nothing below can change it: the game never hands its unlocks to the emulator at all.
   if (emulator && emulator.params && emulator.params.serverAwarded) return { reason: 'server-awarded', params: emulator.params };
   if (emulator && emulator.params && emulator.params.spacewar) return { reason: 'spacewar', params: emulator.params };
@@ -1100,6 +1115,7 @@ function buildTechnical(signals) {
       ? {
           dll: uplay.dll || null,
           loader: uplay.loader || null,
+          forwardingShim: uplay.forwardingShim || null,
           iniFile: uplay.iniFile || '',
           mapping: uplay.mapping || null,
           saveDirs: uplay.saveDirs || [],

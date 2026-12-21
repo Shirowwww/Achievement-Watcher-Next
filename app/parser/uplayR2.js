@@ -34,6 +34,8 @@ const {
   ACH_SAVE_FILE,
   ACH_SCHEMA_FILE,
   detectEmulator,
+  forwardingShim,
+  findForwardingShims,
   inspectLoader,
   inspectInstalledLoaders,
   looksLikeUplayInstall,
@@ -1376,6 +1378,35 @@ function readLoaderLog(dir, flavour) {
 // report.issues is an array of { level, code, message }, the same shape as goldberg.diagnose.
 // `readLog: false` skips the (possibly tens-of-MB) loader-log pass for a library scan, where the
 // setup verdict alone is needed; the panel always wants the log to tell the two failure modes apart.
+/*
+  The release runs on its own crack through a forwarding shim (forwardingShim), or did until a fix
+  swapped the shim out. { loader, target, replaced, backup?, forwarded?, total? } or null.
+*/
+function forwardingShimState(gameDir, loaderPaths = null) {
+  if (!gameDir || !fs.existsSync(gameDir)) return null;
+  const loaders = loaderPaths || detectEmulator(gameDir).dll;
+  const shim = findForwardingShims(loaders)[0];
+  if (shim) return { ...shim, replaced: false };
+  const swapped = replacedForwardingShim(gameDir, loaders);
+  return swapped ? { loader: swapped.loader, target: swapped.target, replaced: true, backup: swapped.backup } : null;
+}
+
+// Nothing else in a diagnosis applies then, and these codes are in no repairable set: no fix fits.
+function forwardingShimFindings(report, loaderPaths) {
+  const state = forwardingShimState(report.gameDir, loaderPaths);
+  if (!state) return false;
+  const loader = path.basename(state.loader);
+  const target = path.basename(state.target);
+  report.dll = loaderPaths;
+  report.forwardingShim = { loader: state.loader, target: state.target, replaced: state.replaced, ...(state.backup ? { backup: state.backup.name } : {}) };
+  report.issues.push(
+    state.replaced
+      ? { level: 'error', code: 'FORWARDING_LOADER_REPLACED', message: `${loader} took the place of a loader that forwarded to ${target}; the release does not start without it. Restore backup ${state.backup.name}.` }
+      : { level: 'error', code: 'LOADER_FORWARDS_TO_CRACK', message: `${loader} forwards ${state.forwarded} of its ${state.total} exports to ${target}, the crack's own emulator; replacing it stops the game from starting.` }
+  );
+  return true;
+}
+
 function diagnose({ gameDir, appid, name, loaderPaths = null, mapping: suppliedMapping = null, flavour: suppliedFlavour = null, readLog = true } = {}) {
   const report = {
     gameDir,
@@ -1389,6 +1420,9 @@ function diagnose({ gameDir, appid, name, loaderPaths = null, mapping: suppliedM
 
   if (!gameDir || !fs.existsSync(gameDir)) {
     add('error', 'NO_GAME_DIR', `Game folder not found: ${gameDir}`);
+    return report;
+  }
+  if (forwardingShimFindings(report, Array.isArray(loaderPaths) ? loaderPaths.filter((file) => fs.existsSync(file)) : detectEmulator(gameDir).dll)) {
     return report;
   }
 
@@ -1834,6 +1868,29 @@ function restoreConfigBackup({ dir, backup } = {}) {
   return { dir, backup: snapshot.name, restored, removed };
 }
 
+/*
+  A forwarding shim (forwardingShim) that an earlier fix swapped out: the newest snapshot holding one
+  whose place is now taken by another loader. That release no longer starts, and restoring this
+  snapshot is the way back. Returns { backup, loader, target } or null.
+*/
+function replacedForwardingShim(gameDir, loaderPaths = null) {
+  if (!gameDir || !fs.existsSync(gameDir)) return null;
+  const root = path.resolve(gameDir);
+  const live = new Set((loaderPaths || detectEmulator(root).dll).map((file) => path.resolve(file).toLowerCase()));
+  for (const backup of listConfigBackups(root)) {
+    if (!backup.manifest) continue;
+    for (const entry of backup.manifest.files) {
+      const relative = String(entry.path || '').split('/').join(path.sep);
+      if (!entry.existed || !EMU_DLL_NAMES.includes(path.basename(relative).toLowerCase())) continue;
+      const destination = path.resolve(root, relative);
+      if (!pathInside(root, destination) || !live.has(destination.toLowerCase()) || forwardingShim(destination)) continue;
+      const shim = forwardingShim(path.join(backup.dir, 'files', relative), path.dirname(destination));
+      if (shim) return { backup, loader: destination, target: shim.target };
+    }
+  }
+  return null;
+}
+
 module.exports = {
   BACKUP_DIR_NAME,
   BACKUP_MANIFEST,
@@ -1871,6 +1928,10 @@ module.exports = {
   clearSteamMappingOverride,
   findSteamAppidHints,
   detectEmulator,
+  forwardingShim,
+  findForwardingShims,
+  replacedForwardingShim,
+  forwardingShimState,
   inspectLoader,
   inspectInstalledLoaders,
   hasEmulatorEvidence,

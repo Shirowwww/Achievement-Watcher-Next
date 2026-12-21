@@ -150,9 +150,63 @@ function peWithExports(exports) {
   return buffer;
 }
 
+/*
+  A dll whose named exports each forward to `forwards[name]` ("uplay_r164.UPLAY_Start") or, when that
+  is empty, point at code outside the export directory: what pe.readExportForwarders reads. RELOADED's
+  uplay_r1_loader64.dll is this with every export forwarded.
+*/
+function peWithForwarders(forwards) {
+  const optAt = PE_OFFSET + 24;
+  const tableAt = optAt + 240;
+  const names = Object.keys(forwards);
+  const strings = [];
+  let cursor = 40 + names.length * 10;
+  const place = (text) => {
+    const bytes = Buffer.from(`${text}\0`, 'latin1');
+    strings.push({ at: cursor, bytes });
+    cursor += bytes.length;
+    return SECTION_RVA + cursor - bytes.length;
+  };
+  const functionRvas = names.map((name) => (forwards[name] ? place(forwards[name]) : SECTION_RVA + 0x4000));
+  const nameRvas = names.map((name) => place(name));
+  const buffer = Buffer.alloc(SECTION_RAW + cursor);
+  buffer.write('MZ', 0, 'latin1');
+  buffer.writeUInt32LE(PE_OFFSET, 0x3c);
+  buffer.writeUInt32LE(0x00004550, PE_OFFSET);
+  buffer.writeUInt16LE(0x8664, PE_OFFSET + 4);
+  buffer.writeUInt16LE(1, PE_OFFSET + 6);
+  buffer.writeUInt16LE(240, PE_OFFSET + 20);
+  buffer.writeUInt16LE(0x2022, PE_OFFSET + 22);
+  buffer.writeUInt16LE(0x20b, optAt);
+  buffer.writeUInt32LE(16, optAt + 108);
+  buffer.writeUInt32LE(SECTION_RVA, optAt + 112);
+  buffer.writeUInt32LE(cursor, optAt + 116);
+  buffer.write('.rdata', tableAt, 'latin1');
+  buffer.writeUInt32LE(cursor, tableAt + 8);
+  buffer.writeUInt32LE(SECTION_RVA, tableAt + 12);
+  buffer.writeUInt32LE(cursor, tableAt + 16);
+  buffer.writeUInt32LE(SECTION_RAW, tableAt + 20);
+  const dir = SECTION_RAW;
+  const functionsAt = 40;
+  const namesAt = functionsAt + names.length * 4;
+  const ordinalsAt = namesAt + names.length * 4;
+  buffer.writeUInt32LE(names.length, dir + 20);
+  buffer.writeUInt32LE(names.length, dir + 24);
+  buffer.writeUInt32LE(SECTION_RVA + functionsAt, dir + 28);
+  buffer.writeUInt32LE(SECTION_RVA + namesAt, dir + 32);
+  buffer.writeUInt32LE(SECTION_RVA + ordinalsAt, dir + 36);
+  names.forEach((name, index) => {
+    buffer.writeUInt32LE(functionRvas[index], dir + functionsAt + index * 4);
+    buffer.writeUInt32LE(nameRvas[index], dir + namesAt + index * 4);
+    buffer.writeUInt16LE(index, dir + ordinalsAt + index * 2);
+  });
+  for (const { at, bytes } of strings) bytes.copy(buffer, SECTION_RAW + at);
+  return buffer;
+}
+
 function writeSignedPe(file, options) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, signedPe(options));
 }
 
-module.exports = { peBytes, writePe, peWithImports, peWithSections, peWithExports, signedPe, writeSignedPe };
+module.exports = { peBytes, writePe, peWithImports, peWithSections, peWithExports, peWithForwarders, signedPe, writeSignedPe };

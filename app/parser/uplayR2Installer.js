@@ -792,6 +792,13 @@ function planInstall({ gameDir, dlls, loaderPaths = [], exePath = '', trustedIns
   const cache = dlls || { files: {} };
   const targets = [];
   const issues = [];
+  // A loader that only forwards to the crack's own emulator (RELOADED) or one a fix already swapped
+  // out: the game needs that module loaded, so no emulator may take its place.
+  const shim = uplayR2.forwardingShimState(gameDir, loaderPaths.length ? loaderPaths : null);
+  if (shim) {
+    const code = shim.replaced ? 'FORWARDING_LOADER_REPLACED' : 'LOADER_FORWARDS_TO_CRACK';
+    return { gameDir, targets, issues: [{ code, file: shim.loader, target: shim.target }], safe: false, architectures: [] };
+  }
   // Official Ubisoft games can import the exact same R2 basenames. Executable imports prove where
   // and which architecture a DLL must have, but do not prove that replacing Ubisoft's DLL with an
   // emulator is appropriate. Require Goldberg config/capability evidence or a persisted discovery
@@ -902,6 +909,8 @@ function planInstall({ gameDir, dlls, loaderPaths = [], exePath = '', trustedIns
     issues.push({ code: 'LOADER_SIGNATURE_CHECKED' });
   }
   const fatal = new Set([
+    'LOADER_FORWARDS_TO_CRACK',
+    'FORWARDING_LOADER_REPLACED',
     'LOADER_SIGNATURE_CHECKED',
     'PACKAGE_MISSING_LOADER',
     'PACKAGE_INVALID_LOADER',
@@ -963,6 +972,19 @@ function installDlls({ plan, log = noopLog } = {}) {
   return summary;
 }
 
+// The refusal every entry point raises for forwardingShimState, carrying what the panel explains.
+function forwardingShimError(shim) {
+  const code = shim.replaced ? 'FORWARDING_LOADER_REPLACED' : 'LOADER_FORWARDS_TO_CRACK';
+  const error = new Error(
+    shim.replaced
+      ? `${path.basename(shim.loader)} replaced this release's loader, which forwarded to ${path.basename(shim.target)}: restore it, the game does not start without it`
+      : `${path.basename(shim.loader)} only forwards to ${path.basename(shim.target)}, the crack's own emulator: replacing it would stop the game from starting, so its files were left untouched`
+  );
+  error.code = code;
+  error.shim = shim;
+  return error;
+}
+
 /*
   Apply loader + schema/config as one reversible transaction. The snapshot records every changed
   destination before the first write. Any write or validation failure restores it immediately.
@@ -984,6 +1006,8 @@ function repairInstallation({
   log = noopLog,
 } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) throw new Error(`repairInstallation: game folder not found: ${gameDir}`);
+  const shim = uplayR2.forwardingShimState(gameDir, loaderPaths.length ? loaderPaths : null);
+  if (shim) throw forwardingShimError(shim);
   const installTargets = installPlan && Array.isArray(installPlan.targets) ? installPlan.targets : [];
   if (installTargets.length > 0 && !installPlan.safe) {
     const codes = (Array.isArray(installPlan.issues) ? installPlan.issues : []).map((issue) => issue.code).join(', ');
@@ -1118,6 +1142,7 @@ module.exports = {
   importedLoaderNames,
   planInstall,
   installDlls,
+  forwardingShimError,
   repairInstallation,
   sameFileBytes,
 };

@@ -230,9 +230,9 @@ function latestUplayR2Backup(gameDir) {
   return uplayR2.listConfigBackups(gameDir)[0] || null;
 }
 
-// Put back the snapshot the last Uplay R1/R2 repair took. Returns whether anything was restored.
-async function restoreUplayR2Backup(gameDir, appid = null) {
-  const latest = latestUplayR2Backup(gameDir);
+// Put back the snapshot the last Uplay R1/R2 repair took, or `snapshot` when given. Returns whether anything was restored.
+async function restoreUplayR2Backup(gameDir, appid = null, snapshot = null) {
+  const latest = snapshot || latestUplayR2Backup(gameDir);
   if (!latest) return false;
   try {
     const title = t('restore-uplay-r2-title', 'Restore Uplay R1/R2 configuration', 'Restaurer la configuration Uplay R1/R2');
@@ -269,12 +269,53 @@ async function restoreUplayR2Backup(gameDir, appid = null) {
   }
 }
 
+// The explanation for a release whose loader forwards to its own crack (uplayR2.forwardingShimState).
+function forwardingShimText(shim) {
+  const params = { loader: path.basename(shim.loader), target: path.basename(shim.target) };
+  return shim.replaced
+    ? t(
+        'gh-why-uplay-forwarding-shim-replaced',
+        'An earlier Ubisoft fix replaced this release’s Uplay loader ({loader}), which only passed every call on to {target}, the crack’s own emulator. The game does not start without it: put the original back with the button below.',
+        'Un correctif Ubisoft précédent a remplacé le loader Uplay de cette release ({loader}), qui ne faisait que transmettre chaque appel à {target}, l’émulateur du crack. Le jeu ne démarre pas sans lui : remets l’original avec le bouton ci-dessous.',
+        params
+      )
+    : t(
+        'gh-why-uplay-forwarding-shim',
+        'This release’s Uplay loader ({loader}) only passes every call on to {target}, the crack’s own Ubisoft emulator. Putting AW Next’s emulator in its place stops the game from starting, so the Ubisoft achievement fix is not offered for this game. Leave these files as they are: the game keeps working and its play time is still tracked. AW Next does read achievements recorded by LumaPlay, a tool that runs alongside the game’s files instead of replacing them.',
+        'Le loader Uplay de cette release ({loader}) ne fait que transmettre chaque appel à {target}, l’émulateur Ubisoft du crack. Mettre l’émulateur d’AW Next à sa place empêche le jeu de démarrer : le correctif de succès Ubisoft n’est donc pas proposé pour ce jeu. Laisse ces fichiers tels quels : le jeu continue de fonctionner et son temps de jeu reste suivi. AW Next lit en revanche les succès enregistrés par LumaPlay, un outil qui tourne à côté des fichiers du jeu au lieu de les remplacer.',
+        params
+      );
+}
+
+// Said instead of applying anything; a loader an earlier fix swapped out is offered back.
+async function refuseForwardingShim(shim, gameDir, appid) {
+  const buttons = shim.replaced ? [t('cancel', 'Cancel', 'Annuler'), `${t('restore', 'Restore', 'Restaurer')}…`] : [t('ok', 'OK', 'OK')];
+  const choice = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'warning',
+    title: t('uplay-forwarding-shim-title', 'The Ubisoft fix can’t be used on this game', 'Le correctif Ubisoft ne peut pas être utilisé sur ce jeu'),
+    message: forwardingShimText(shim),
+    detail: `${shim.loader}\n→ ${shim.target}`,
+    buttons,
+    defaultId: buttons.length - 1,
+    cancelId: 0,
+    noLink: true,
+  });
+  if (shim.replaced && choice === 1) await restoreUplayR2Backup(gameDir, appid, shim.backup);
+}
+
 // One renderer Uplay R1/R2 repair entry point for the context menu, Game Health, and Fix all. The
 // background scanner calls the same installer transaction directly; validation is identical.
 async function applyUplayR2Repair({ game, gameDir, appid, box = null, interactive = true, showResult = true } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) throw new Error(`Uplay R1/R2 game folder not found: ${gameDir || '(missing)'}`);
   const id = appid != null ? appid : game && game.appid;
   const setBusy = (message) => setGameBoxBusy(box, message);
+  // Before any dialog, download or write: on this release every loader swap stops the game starting.
+  const shim = uplayR2.forwardingShimState(gameDir);
+  if (shim) {
+    if (!interactive) throw uplayR2Installer.forwardingShimError(shim);
+    await refuseForwardingShim(shim, gameDir, id);
+    return null;
+  }
   const record = game && typeof game === 'object' ? game : {};
   const recordData = record.data && typeof record.data === 'object' ? record.data : {};
   const recordedDir = record.gameDir || recordData.gameDir || '';

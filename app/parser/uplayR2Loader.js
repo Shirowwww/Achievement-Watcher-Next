@@ -61,7 +61,8 @@ const EMULATOR_SECTION_KEYS = Object.freeze(['savetype', 'savepath', 'tickedid']
 // Files only a scene release puts beside its Uplay loader (its config or its Denuvo bypass), and the
 // Ubisoft original it kept under CODEX's, RUNE's or 3DM's extension (3DM also keeps one as .ubi).
 // No official install ships them.
-const SCENE_RELEASE_FILES = Object.freeze(['codex.ini', 'cpy.ini', 'empress.dll', 'empress.bin', 'emp.dll']);
+// orbit_api.ini is RELOADED's Uplay emulator config.
+const SCENE_RELEASE_FILES = Object.freeze(['codex.ini', 'cpy.ini', 'empress.dll', 'empress.bin', 'emp.dll', 'orbit_api.ini']);
 const RENAMED_LOADER_RE = /^(?:uplay|upc)_r[12]_loader(?:64)?\.(?:cdx|rne|3dm|ubi)$/;
 
 // Which generation a file belongs to, by its public basename. Returns null for anything else.
@@ -124,6 +125,35 @@ function detectEmulator(gameDir) {
 
   if (result.dll.length > 0) result.type = 'uplayR2';
   return result;
+}
+
+/*
+  A release loader that serves nothing itself: most of its exports forward into a DLL beside it that
+  exports the Uplay API, the crack's real emulator (RELOADED's uplay_r1_loader64.dll forwards all 94
+  to uplay_r164.dll). Swapping it takes that module out of the game, which then quits within seconds
+  (Far Cry 4). `dir` is where the loader runs, for a copy read out of a backup.
+  Returns { loader, target, forwarded, total } or null.
+*/
+function forwardingShim(file, dir = path.dirname(file)) {
+  const { total, modules } = pe.readExportForwarders(file);
+  const [module, forwarded] = Object.entries(modules).sort((a, b) => b[1] - a[1])[0] || [];
+  if (!module || forwarded * 2 < total) return null;
+  const wanted = module.endsWith('.dll') ? module : `${module}.dll`;
+  let entries = [];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  const entry = entries.find((item) => item.isFile() && item.name.toLowerCase() === wanted);
+  if (!entry || wanted === path.basename(file).toLowerCase()) return null;
+  const target = path.join(dir, entry.name);
+  if (!pe.readExportNames(target).some((name) => name.startsWith('UPLAY_'))) return null;
+  return { loader: path.join(dir, path.basename(file)), target, forwarded, total };
+}
+
+function findForwardingShims(loaderPaths) {
+  return (loaderPaths || []).map((file) => forwardingShim(file)).filter(Boolean);
 }
 
 /*
@@ -361,7 +391,8 @@ function parentHasEvidence(root) {
 // Require an emulator-only signal (loader content, config keys, save folder) before classifying.
 function hasEmulatorEvidence(gameDir, { maxDepth = 4, maxDirectories = 600 } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) return false;
-  if (detectEmulator(gameDir).dll.some((file) => loaderIsEmulatorBuild(file))) return true;
+  // A loader forwarding to a Uplay module beside it is a crack's: Ubisoft's own serves its exports.
+  if (detectEmulator(gameDir).dll.some((file) => loaderIsEmulatorBuild(file) || forwardingShim(file))) return true;
 
   const queue = [{ dir: path.resolve(gameDir), depth: 0 }];
   let visited = 0;
@@ -425,6 +456,8 @@ module.exports = {
   ACH_SAVE_FILE,
   ACH_SCHEMA_FILE,
   detectEmulator,
+  forwardingShim,
+  findForwardingShims,
   inspectLoader,
   inspectInstalledLoaders,
   looksLikeUplayInstall,
