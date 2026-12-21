@@ -15,7 +15,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { hostPaths, pathKey } = require('../util/winHosts.js');
+const { listHosts, hostPath, pathKey } = require('../util/winHosts.js');
 const { xdgAppDirs } = require('../util/xdgAppDirs.js');
 const { isDirectory } = require('../util/fsProbe.js');
 
@@ -32,6 +32,7 @@ const HEX32 = /^[0-9a-f]{32}$/i;
 const MAX_PORTABLE_CHILDREN = 500;
 const MAX_PLAYTIME_FILES = 16;
 const MAX_PLAYTIME_BYTES = 1024 * 1024;
+const MAX_TITLES = 2000;
 
 const hex16 = (value) => value.toString(16).padStart(16, '0');
 
@@ -239,11 +240,24 @@ function portableCandidates(extraDirs) {
  * Every emulator data folder on this PC: { family: 'ryujinx' | 'yuzu', name, dir }, each once.
  * @param {string[]} [extraDirs] the folders of Settings > Folders, for portable installs
  */
-function findEmulators(extraDirs = []) {
-  const candidates = [
-    ...[...hostPaths('APPDATA', RYUJINX_DIR), ...xdgAppDirs('ryujinx'), ...xdgAppDirs('ryujinxLegacy')].map((dir) => ({ family: 'ryujinx', name: 'Ryujinx', dir })),
-    ...YUZU_FAMILY.flatMap((name) => [...hostPaths('APPDATA', name), ...xdgAppDirs(name)].map((dir) => ({ family: 'yuzu', name, dir }))),
+// This machine's own hosts; an emulator in a Wine or Proton prefix is found once there, not awaited.
+const NATIVE_HOST_KINDS = new Set(['native', 'linux', 'env']);
+
+/**
+ * Where each emulator keeps its data when installed the usual way, whether or not it is there yet.
+ * @param {{ nativeOnly?: boolean }} [options] nativeOnly: leave out the Wine and Proton prefixes
+ */
+function standardRoots({ nativeOnly = false } = {}) {
+  const hosts = listHosts().filter((host) => !nativeOnly || NATIVE_HOST_KINDS.has(host.kind));
+  const appData = (name) => hosts.map((host) => hostPath(host, 'APPDATA', name)).filter(Boolean);
+  return [
+    ...[...appData(RYUJINX_DIR), ...xdgAppDirs('ryujinx'), ...xdgAppDirs('ryujinxLegacy')].map((dir) => ({ family: 'ryujinx', name: 'Ryujinx', dir })),
+    ...YUZU_FAMILY.flatMap((name) => [...appData(name), ...xdgAppDirs(name)].map((dir) => ({ family: 'yuzu', name, dir }))),
   ];
+}
+
+function findEmulators(extraDirs = []) {
+  const candidates = standardRoots();
   for (const dir of portableCandidates(extraDirs)) candidates.push({ family: 'ryujinx', name: 'Ryujinx', dir }, { family: 'yuzu', name: 'portable', dir });
   const seen = new Map();
   for (const candidate of candidates) {
@@ -304,18 +318,37 @@ function timespanSeconds(text) {
   return ((days * 24 + hours) * 60 + minutes) * 60 + seconds;
 }
 
-// Ryujinx writes games/<titleid>/gui/metadata.json when a game ends; older builds wrote seconds in time_played.
-function ryujinxPlaytime(root, titleId) {
+const ryujinxMetadataFile = (root, titleId) => path.join(root, 'games', String(titleId).toLowerCase(), 'gui', 'metadata.json');
+
+/**
+ * Ryujinx's games/<titleid>/gui/metadata.json: last_played_utc is written when a game starts and
+ * again when it stops, timespan_played only when it stops (older builds: last_played, time_played).
+ * @returns {{ lastPlayed: number, seconds: number } | null} lastPlayed in ms, NaN when unknown
+ */
+function ryujinxMetadata(root, titleId) {
   try {
     const raw = JSON.parse(fs.readFileSync(ryujinxMetadataFile(root, titleId), 'utf8'));
-    const old = Number(raw && raw.time_played);
-    return Math.max(timespanSeconds(raw && raw.timespan_played), Number.isFinite(old) && old > 0 ? Math.floor(old) : 0);
+    if (!raw || typeof raw !== 'object') return null;
+    const old = Number(raw.time_played);
+    const when = Date.parse(String(raw.last_played_utc || raw.last_played || ''));
+    return {
+      lastPlayed: Number.isFinite(when) ? when : NaN,
+      seconds: Math.max(timespanSeconds(raw.timespan_played), Number.isFinite(old) && old > 0 ? Math.floor(old) : 0),
+    };
   } catch {
-    return 0;
+    return null;
   }
 }
 
-const ryujinxMetadataFile = (root, titleId) => path.join(root, 'games', String(titleId).toLowerCase(), 'gui', 'metadata.json');
+const ryujinxPlaytime = (root, titleId) => (ryujinxMetadata(root, titleId) || { seconds: 0 }).seconds;
+
+// The games Ryujinx keeps a metadata.json for.
+function ryujinxTitles(root) {
+  return listNames(path.join(root, 'games'))
+    .filter((name) => HEX16.test(name))
+    .slice(0, MAX_TITLES)
+    .map((name) => name.toUpperCase());
+}
 
 // 16-byte records of program id and seconds; the most a record of this game holds.
 function playtimeRecords(buf, titleId) {
@@ -339,6 +372,33 @@ function playtimeFiles(userDir) {
   }
 }
 
+/**
+ * Every game's seconds in the yuzu family's play time files, added up over the files, and when
+ * the newest of them was written (ms, 0 with none).
+ * @returns {{ at: number, seconds: Map<string, number> }}
+ */
+function yuzuPlaytimeTable(userDir) {
+  const seconds = new Map();
+  let at = 0;
+  for (const file of playtimeFiles(userDir)) {
+    try {
+      const stat = fs.statSync(file);
+      if (stat.size > MAX_PLAYTIME_BYTES) continue;
+      const buf = fs.readFileSync(file);
+      at = Math.max(at, stat.mtimeMs);
+      const own = new Map();
+      for (let offset = 0; offset + 16 <= buf.length && own.size < MAX_TITLES; offset += 16) {
+        const id = hex16(buf.readBigUInt64LE(offset)).toUpperCase();
+        own.set(id, Math.max(own.get(id) || 0, Number(buf.readBigUInt64LE(offset + 8))));
+      }
+      for (const [id, value] of own) seconds.set(id, (seconds.get(id) || 0) + value);
+    } catch {
+      /* gone or locked: counts nothing */
+    }
+  }
+  return { at, seconds };
+}
+
 function yuzuPlaytime(userDir, titleId) {
   let total = 0;
   for (const file of playtimeFiles(userDir)) {
@@ -352,8 +412,7 @@ function yuzuPlaytime(userDir, titleId) {
 }
 
 /**
- * Seconds a game was played, the most any emulator counted. Launches and days played are not kept
- * by any of them.
+ * Seconds a game was played, the most any emulator counted.
  * @param {string} titleId
  * @param {{ family: string, dir: string }[]} emulators
  */
@@ -375,6 +434,7 @@ module.exports = {
   attributeOf,
   iniValue,
   yuzuSaveBase,
+  standardRoots,
   findEmulators,
   findSaves,
   listingDirs,
@@ -382,4 +442,8 @@ module.exports = {
   playtimeRecords,
   playtimeSeconds,
   playtimeSources,
+  ryujinxMetadata,
+  ryujinxTitles,
+  yuzuPlaytimeTable,
+  realKey,
 };

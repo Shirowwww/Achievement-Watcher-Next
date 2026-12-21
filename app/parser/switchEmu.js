@@ -12,10 +12,14 @@ const path = require('path');
 const saves = require('./switchEmuSaves.js');
 const lists = require('./switchEmuLists.js');
 const rules = require('./switchEmuRules.js');
+const playlog = require('./switchEmuPlaylog.js');
 const { APPID_PREFIX } = require('./trophynx.js');
 
 const TYPE = 'switchEmu';
 const SOURCE = 'Switch emulator';
+
+// How the library names each emulator; a portable yuzu-family install does not say which one it is.
+const EMULATOR_NAMES = { Ryujinx: 'Ryujinx', eden: 'Eden', citron: 'Citron', sudachi: 'Sudachi', suyu: 'Suyu', yuzu: 'yuzu' };
 
 const appidOf = (titleId) => `${APPID_PREFIX}${String(titleId).toUpperCase()}`;
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -38,6 +42,7 @@ function recordOf(titleId, found, emulators) {
       titleId,
       path: dirs[0] || '',
       saveDirs: dirs,
+      saves: found.map(({ dir, profile, emulator, root }) => ({ dir, profile, emulator, root })),
       emulators: emulators.map(({ family, name, dir }) => ({ family, name, dir })),
     },
   };
@@ -67,37 +72,80 @@ function listEntry(achievement) {
   return { name: achievement.id, displayName: achievement.name, description: achievement.desc || '', hidden: achievement.hidden ? 1 : 0, icon: '', icongray: '' };
 }
 
+const emulatorsOf = (data) => (Array.isArray(data && data.emulators) ? data.emulators : []);
+const saveDirsOf = (data) => (Array.isArray(data && data.saveDirs) ? data.saveDirs : []);
+// A record written before saves carried their profile reads as one profile.
+const savesOf = (data) => (Array.isArray(data && data.saves) ? data.saves : saveDirsOf(data).map((dir) => ({ dir, profile: '', emulator: '', root: '' })));
+
+// The emulators holding a save of this game, by the names the library shows.
+function emulatorNamesOf(data) {
+  const names = savesOf(data).map((save) => EMULATOR_NAMES[save.emulator]).filter(Boolean);
+  return [...new Set(names)];
+}
+
 // No emulator keeps the game's icon in a plain file: covers and icons come from SteamGridDB.
 async function getGameData(data) {
   const def = listOf(data && data.titleId);
   if (!def) throw new Error(`no TrophyNX list for ${data && data.titleId}`);
   const list = def.achievements.map(listEntry);
-  return { name: def.name.trim(), appid: appidOf(def.title_id), system: 'switch', img: {}, achievement: { total: list.length, list } };
+  return {
+    name: def.name.trim(),
+    appid: appidOf(def.title_id),
+    system: 'switch',
+    img: {},
+    emulatorNames: emulatorNamesOf(data),
+    achievement: { total: list.length, list },
+  };
 }
 
-const emulatorsOf = (data) => (Array.isArray(data && data.emulators) ? data.emulators : []);
-const saveDirsOf = (data) => (Array.isArray(data && data.saveDirs) ? data.saveDirs : []);
+const familyOf = (save) => (save.emulator === 'Ryujinx' ? 'ryujinx' : 'yuzu');
+
+/*
+  Two people on one PC each play on their own emulator profile. Per emulator, AW follows the profile
+  whose save of this game was written last (whoever plays it now), with the device saves all
+  profiles share; emulators add up, so one person on Ryujinx and Eden stays one game. Unlocks are
+  kept per profile (switchEmuRules.js), so another profile's never join this one's.
+*/
+function followedOf(data) {
+  const byRoot = new Map();
+  for (const save of savesOf(data)) byRoot.set(save.root, [...(byRoot.get(save.root) || []), save]);
+  const dirs = [];
+  const keys = new Set();
+  for (const group of byRoot.values()) {
+    const device = group.filter((save) => save.profile === 'device');
+    const users = group.filter((save) => save.profile !== 'device').map((save) => ({ save, newest: rules.newestWrite(save.dir) }));
+    const latest = users.reduce((best, entry) => (!best || entry.newest > best.newest ? entry : best), null);
+    const own = latest ? users.filter((entry) => entry.save.profile === latest.save.profile).map((entry) => entry.save) : [];
+    dirs.push(...own.map((save) => save.dir), ...device.map((save) => save.dir));
+    keys.add(latest ? (latest.save.profile ? `${familyOf(latest.save)}:${latest.save.profile}` : '') : 'device');
+  }
+  return { dirs, keys: [...keys].sort() };
+}
 
 /**
- * The game's state now, every unlock kept for good with the time it was first seen.
+ * The game's state now for the profiles followed, every unlock kept for good with the time it was
+ * first seen. Reading it also adds the launches and days the emulators recorded since the last look.
  * @param {object} data a record's data
- * @returns {{ def: object, scores: Map, kept: Map<string, number> } | null}
+ * @param {{ dirs: string[], keys: string[] }} [followed] followedOf(data), when the caller has it
+ * @returns {{ def: object, scores: Map, kept: Map<string, number>, keys: string[] } | null}
  */
-function currentState(data) {
+function currentState(data, followed = followedOf(data)) {
   const def = listOf(data && data.titleId);
   if (!def) return null;
   const titleId = def.title_id.toUpperCase();
-  const playtime = saves.playtimeSeconds(titleId, emulatorsOf(data));
-  const { scores, newest } = rules.scoreTitle(def, saveDirsOf(data), playtime);
+  const emulators = emulatorsOf(data);
+  const playtime = saves.playtimeSeconds(titleId, emulators);
+  playlog.observe(titleId, emulators);
+  const { scores, newest } = rules.scoreTitle(def, followed.dirs, playtime, playlog.statsOf(titleId));
   const met = [...scores].filter(([, result]) => result.met).map(([id]) => id);
   // The emulator keeps no unlock time: dated by the newest save file read when first seen.
   const when = Math.min(nowSeconds(), Math.floor(newest / 1000) || nowSeconds());
-  const kept = rules.keepUnlocks(titleId, met, when);
-  return { def, scores, kept };
+  const kept = rules.keepUnlocks(titleId, met, when, followed.keys);
+  return { def, scores, kept, keys: followed.keys };
 }
 
 // A counter's progress; a flag's value says nothing of how far it is (a 6-mask rule starts at 5).
-const PROGRESS_TYPES = new Set(['count', 'sum', 'playtime_hours']);
+const PROGRESS_TYPES = new Set(['count', 'sum', 'playtime_hours', ...Object.keys(rules.PLAYLOG_VALUES)]);
 
 function progressOf(achievement, result) {
   if (!result || result.met || !(result.target > 1) || !PROGRESS_TYPES.has(achievement.rule && achievement.rule.type)) return {};
@@ -126,4 +174,4 @@ function stateFiles(data) {
   return [...files, ...saves.playtimeSources(String(data.titleId).toUpperCase(), emulatorsOf(data)), lists.cacheFile(), rules.storeFile()].map((file) => path.resolve(file));
 }
 
-module.exports = { TYPE, SOURCE, appidOf, listOf, scan, getGameData, getAchievements, currentState, stateFiles };
+module.exports = { TYPE, SOURCE, appidOf, listOf, scan, getGameData, getAchievements, currentState, followedOf, emulatorNamesOf, stateFiles };

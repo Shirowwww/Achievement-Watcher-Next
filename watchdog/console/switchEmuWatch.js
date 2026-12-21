@@ -5,9 +5,11 @@
   with its TrophyNX list when its save, or the play time an emulator keeps, is written. What a game
   holds when watching begins is a silent baseline; what it earns after is announced once. The lists
   come from the copy the app downloaded: the Watchdog never goes online for them. An unlock shows
-  when the game saves, not at the moment it is earned in play.
+  when the game saves, not at the moment it is earned in play. An emulator installed later is
+  awaited in the folder above its own, one level at a time (watcherKit.awaitSegment).
 */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const moment = require('moment');
@@ -21,6 +23,7 @@ const kit = require('./watcherKit.js');
 const switchEmu = require(sharedAppModulePath('parser/switchEmu.js'));
 const saves = require(sharedAppModulePath('parser/switchEmuSaves.js'));
 const rules = require(sharedAppModulePath('parser/switchEmuRules.js'));
+const playlog = require(sharedAppModulePath('parser/switchEmuPlaylog.js'));
 const { pathKey } = require(sharedAppModulePath('util/winHosts.js'));
 
 const TAG = 'switchemu';
@@ -36,9 +39,19 @@ let playtimePending = false;
 // Seconds of play last read per game, to tell which game a rewritten play time file is about.
 const lastPlaytime = new Map();
 let settleTimer = null;
+// The baseline each game was last diffed against: another one means the emulator's player changed.
+const followedBaseline = new Map();
+// Folders awaited for an emulator not installed yet, each watched once for every target waiting on it.
+const awaiting = new Map();
 
-const baselineKey = (titleId) => `title_${String(titleId).toUpperCase()}`;
+// One baseline per set of profiles followed, so another player's unlocks are never announced as new.
+function baselineKey(titleId, keys = []) {
+  const title = `title_${String(titleId).toUpperCase()}`;
+  return keys.length > 0 ? `${title}_${crypto.createHash('sha1').update(keys.join('|')).digest('hex').slice(0, 10)}` : title;
+}
+
 const playtimeTargets = (def) => def.achievements.filter((a) => a.rule && a.rule.type === 'playtime_hours').map((a) => Number(a.rule.target) * SECONDS_PER_HOUR);
+const hasPlaylogRules = (def) => def.achievements.some((a) => a.rule && Object.hasOwn(rules.PLAYLOG_VALUES, a.rule.type));
 
 // The emulators' games with a list, from the app's copy of the lists.
 function discover(configFile = kit.userDirFile()) {
@@ -51,11 +64,13 @@ function rememberPlaytime(record) {
 }
 
 function seed(record) {
-  const key = baselineKey(record.data.titleId);
+  const followed = switchEmu.followedOf(record.data);
+  const key = baselineKey(record.data.titleId, followed.keys);
   if (!baseline.load(key)) {
-    const state = switchEmu.currentState(record.data);
+    const state = switchEmu.currentState(record.data, followed);
     if (state) baseline.save(key, [...state.kept.keys()]);
-  }
+  } else playlog.observe(record.data.titleId, record.data.emulators);
+  followedBaseline.set(record.data.titleId, key);
   rememberPlaytime(record);
 }
 
@@ -92,16 +107,22 @@ async function announce(state, fresh, ctx) {
 // Scores one game again and announces what it earned since its baseline.
 async function handleRecord(record, ctx) {
   try {
-    const state = switchEmu.currentState(record.data);
-    if (!state) return;
-    const key = baselineKey(record.data.titleId);
+    const titleId = record.data.titleId;
+    const followed = switchEmu.followedOf(record.data);
+    const key = baselineKey(titleId, followed.keys);
     const cache = baseline.load(key);
     const known = Boolean(cache) && Array.isArray(cache.unlocked);
-    const previous = new Set(known ? cache.unlocked.map(String) : []);
+    // Another profile took over the game: what it had kept before this save is its baseline.
+    const switched = !known && followedBaseline.has(titleId) && followedBaseline.get(titleId) !== key;
+    const before = switched ? [...rules.keptUnlocks(titleId, followed.keys).keys()] : [];
+    const state = switchEmu.currentState(record.data, followed);
+    if (!state) return;
+    const previous = new Set(known ? cache.unlocked.map(String) : before);
     const fresh = [...state.kept].filter(([id]) => !previous.has(id)).sort((a, b) => a[1] - b[1]);
     // A game first seen with many unlocks is a save copied in, not played: baselined, not announced.
-    if (known || state.kept.size <= kit.COPIED_IN_UNLOCKS) await announce(state, fresh, ctx);
+    if (known || switched || state.kept.size <= kit.COPIED_IN_UNLOCKS) await announce(state, fresh, ctx);
     baseline.save(key, [...state.kept.keys()]);
+    followedBaseline.set(titleId, key);
   } catch (err) {
     debug.warn(`[${TAG}] ${record.data.titleId} could not be scored: ${err}`);
   }
@@ -129,11 +150,22 @@ function crossedHourMark(record) {
   return Boolean(def) && playtimeTargets(def).some((target) => before < target && now >= target);
 }
 
-// Whether a change is this game's: one of its saves written, or its play time past an hour mark.
+// A launch or a new day the emulator's play record shows, for a game with launch or day rules.
+function playlogMoved(record) {
+  const def = switchEmu.listOf(record.data.titleId);
+  return Boolean(def) && hasPlaylogRules(def) && playlog.observe(record.data.titleId, record.data.emulators);
+}
+
+/*
+  Whether a change is this game's: one of its saves written (or a folder above them that just
+  appeared), its play time past an hour mark, or a launch or a day played.
+*/
 function touches(record, keys, playtimeChanged) {
   const dirs = record.data.saveDirs.flatMap(dirKeys);
-  if (keys.some((key) => dirs.some((dir) => within(key, dir)))) return true;
-  return playtimeChanged && crossedHourMark(record);
+  if (keys.some((key) => dirs.some((dir) => within(key, dir) || within(dir, key)))) return true;
+  if (!playtimeChanged) return false;
+  const crossed = crossedHourMark(record);
+  return playlogMoved(record) || crossed;
 }
 
 async function flush(paths, playtimeChanged, ctx) {
@@ -184,14 +216,42 @@ function watchTargets(emulator) {
   ];
 }
 
-function watchEmulator(emulator, ctx) {
-  for (const target of watchTargets(emulator)) {
-    if (!kit.resolveWatchTarget(target.dir).ready) continue;
-    const watcher = watchers.open(target.dir, { recursive: true }, (evt, changed) => {
-      if (changed && target.accept(path.basename(String(changed)))) queue(changed, target.playtime, ctx);
-    });
-    if (watcher) debug.log(`[${TAG}] watching '${target.dir}'`);
+// `late`: the folder appeared after watching began, so what it already holds is read at once.
+function watchTarget(target, ctx, late) {
+  const watcher = watchers.open(target.dir, { recursive: true }, (evt, changed) => {
+    if (changed && target.accept(path.basename(String(changed)))) queue(changed, target.playtime, ctx);
+  });
+  if (!watcher) return;
+  debug.log(`[${TAG}] watching '${target.dir}'${late ? ' (appeared)' : ''}`);
+  if (late) queue(target.dir, target.playtime, ctx);
+}
+
+function attachTarget(target, ctx, late = false) {
+  const resolved = kit.resolveWatchTarget(target.dir);
+  if (resolved.ready) return watchTarget(target, ctx, late);
+  if (!resolved.watchDir) return;
+  const key = pathKey(path.join(resolved.watchDir, resolved.nextExpected));
+  const retry = () => attachTarget(target, ctx, true);
+  if (awaiting.has(key)) return awaiting.get(key).push(retry);
+  awaiting.set(key, [retry]);
+  kit.awaitSegment(watchers, resolved, () => {
+    const waiting = awaiting.get(key) || [];
+    awaiting.delete(key);
+    for (const next of waiting) next();
+  });
+}
+
+// The emulators found, and every usual place one is not installed yet, each folder once.
+function emulatorsToWatch(found) {
+  const seen = new Set();
+  const out = [];
+  for (const emulator of [...found, ...saves.standardRoots({ nativeOnly: true })]) {
+    const key = `${emulator.family}\n${pathKey(emulator.dir)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(emulator);
   }
+  return out;
 }
 
 module.exports.start = async (ctx) => {
@@ -213,7 +273,7 @@ module.exports.start = async (ctx) => {
       debug.warn(`[${TAG}] baseline seed failed: ${err}`);
     }
   }
-  for (const emulator of emulators) watchEmulator(emulator, ctx);
+  for (const emulator of emulatorsToWatch(emulators)) for (const target of watchTargets(emulator)) attachTarget(target, ctx);
 };
 
 module.exports.stop = () => {
@@ -222,6 +282,8 @@ module.exports.stop = () => {
   pendingPaths.clear();
   playtimePending = false;
   lastPlaytime.clear();
+  followedBaseline.clear();
+  awaiting.clear();
   changes.clear();
   watchers.closeAll();
 };

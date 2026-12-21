@@ -90,6 +90,28 @@ function hollowList(overrides = {}) {
   };
 }
 
+// Ryujinx's games/<titleid>/gui/metadata.json: last_played_utc at each start and stop, timespan_played at each stop.
+function ryujinxMetadata(root, titleId, { lastPlayed, seconds = 0, title = 'Game' }) {
+  const hours = String(Math.floor(seconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+  const rest = String(seconds % 60).padStart(2, '0');
+  const body = { title, favorite: false, timespan_played: `${hours}:${minutes}:${rest}`, last_played_utc: new Date(lastPlayed).toISOString() };
+  return write(path.join(root, 'games', titleId.toLowerCase(), 'gui', 'metadata.json'), JSON.stringify(body, null, 2));
+}
+
+// Eden's play_time/playtime.bin: 16-byte records of program id and seconds, written at `at` (ms).
+function edenPlaytime(userDir, seconds, at) {
+  const entries = Object.entries(seconds);
+  const buf = Buffer.alloc(16 * entries.length);
+  entries.forEach(([titleId, value], i) => {
+    buf.writeBigUInt64LE(BigInt(`0x${titleId}`), i * 16);
+    buf.writeBigUInt64LE(BigInt(value), i * 16 + 8);
+  });
+  const file = write(path.join(userDir, 'play_time', 'playtime.bin'), buf);
+  if (at) fs.utimesSync(file, at / 1000, at / 1000);
+  return file;
+}
+
 // lists.json and lists_bundle.json for these lists, as the builds branch publishes them.
 function publish(defs, { rev = 1797793725, meta = {} } = {}) {
   const files = {};
@@ -112,4 +134,4 @@ function fakeFetch(published, asked = []) {
   };
 }
 
-module.exports = { HOLLOW, ODYSSEY, USER, write, saveKey, imkvdb, ryujinx, ryujinxSaveDir, hollowSave, hollowList, publish, fakeFetch };
+module.exports = { HOLLOW, ODYSSEY, USER, write, saveKey, imkvdb, ryujinx, ryujinxSaveDir, ryujinxMetadata, edenPlaytime, hollowSave, hollowList, publish, fakeFetch };

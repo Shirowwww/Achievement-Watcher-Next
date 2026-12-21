@@ -22,9 +22,10 @@ if (process.platform !== 'win32') {
 }
 process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
 
-const { HOLLOW, ODYSSEY, write, ryujinx, ryujinxSaveDir, hollowSave, hollowList, publish, fakeFetch } = require('../../test/helpers/switchEmu.js');
+const { HOLLOW, ODYSSEY, USER, write, ryujinx, ryujinxSaveDir, ryujinxMetadata, hollowSave, hollowList, publish, fakeFetch } = require('../../test/helpers/switchEmu.js');
 const lists = require('../../app/parser/switchEmuLists.js');
 const switchEmuWatch = require('../console/switchEmuWatch.js');
+const { withCompletionPopup } = require('../util/completionPopup.js');
 const { discover, seed, handleRecord, flush } = switchEmuWatch._internal;
 
 const ctx = (calls, sources = { switchEmu: true }) => ({
@@ -47,13 +48,23 @@ const manyFlags = {
   achievements: Array.from({ length: 12 }, (_, i) => ({ id: `moon_${i}`, name: `Moon ${i}`, points: 5, rule: { type: 'flag', path: `moons/m${i}`, target: 1 } })),
 };
 
+// A game first played on an emulator installed while the Watchdog runs, then by a second profile.
+const LATE = '0100A00012340000';
+const lateList = {
+  title_id: LATE,
+  name: 'Late Game',
+  reader: 'json',
+  save_files: ['save.json'],
+  achievements: ['a', 'b', 'c'].map((flag) => ({ id: `flag_${flag}`, name: `Flag ${flag}`, points: 5, rule: { type: 'flag', path: `flags/${flag}`, target: 1 } })),
+};
+
 const root = ryujinx(path.join(process.env.APPDATA, 'Ryujinx'), [{ titleId: HOLLOW, saveId: 1 }]);
 const saveFile = path.join(ryujinxSaveDir(root, 1), 'user1.dat');
 const config = path.join(temp, 'userdir.db');
 fs.writeFileSync(config, '[]');
 
 test.before(async () => {
-  await lists.refresh({ fetchImpl: fakeFetch(publish([hollowList(), manyFlags])) });
+  await lists.refresh({ fetchImpl: fakeFetch(publish([hollowList(), manyFlags, lateList])) });
 });
 
 const byId = (calls) => calls.map((c) => c.achievementName);
@@ -140,4 +151,53 @@ test('the watcher stays off when its switch is off', async () => {
   await new Promise((resolve) => setTimeout(resolve, 2000));
   switchEmuWatch.stop();
   assert.deepEqual(calls, []);
+});
+
+const citronSave = (user) => path.join(process.env.APPDATA, 'citron', 'nand', 'user', 'save', '0000000000000000', user, LATE, 'save.json');
+const OTHER_USER = '00000000000000020000000000000000';
+
+test('an emulator installed after the Watchdog started is watched, and its unlock carries the game progress', async () => {
+  const calls = [];
+  const base = ctx(calls);
+  const withProgress = { ...base, notify: withCompletionPopup(async (payload) => void calls.push(payload), () => base.options) };
+  assert.equal(fs.existsSync(path.join(process.env.APPDATA, 'citron')), false);
+  try {
+    await switchEmuWatch.start(withProgress);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    write(citronSave(USER), JSON.stringify({ flags: { a: 1 } }));
+    await waitFor(() => calls.length > 0);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  } finally {
+    switchEmuWatch.stop();
+  }
+  assert.deepEqual(byId(calls), ['flag_a']);
+  assert.deepEqual(calls[0].gameProgress, { unlocked: 1, total: 3 }, 'the enlarged popup gets its bar');
+});
+
+test("a second profile's unlocks are its own: announced when it plays, never mixed into the first one's", async () => {
+  const first = discover(config).find((r) => r.data.titleId === LATE);
+  seed(first);
+  const calls = [];
+  write(citronSave(OTHER_USER), JSON.stringify({ flags: { a: 1, b: 1 } }));
+  await handleRecord(discover(config).find((r) => r.data.titleId === LATE), ctx(calls));
+  assert.deepEqual(byId(calls).sort(), ['flag_a', 'flag_b'], 'the second profile earned both on its own save');
+
+  const back = [];
+  write(citronSave(USER), JSON.stringify({ flags: { a: 1 } }));
+  await handleRecord(discover(config).find((r) => r.data.titleId === LATE), ctx(back));
+  assert.deepEqual(back, [], 'the first profile plays again: nothing of the second one is announced');
+});
+
+test("each start Ryujinx writes is a launch, and the fifth one unlocks the launch rule live", async () => {
+  const record = discover(config).find((r) => r.data.titleId === HOLLOW);
+  ryujinxMetadata(root, HOLLOW, { lastPlayed: Date.now() - 10 * 24 * 3600 * 1000 });
+  seed(record);
+  await handleRecord(record, ctx([]));
+  const calls = [];
+  for (let launch = 1; launch <= 5; launch++) {
+    ryujinxMetadata(root, HOLLOW, { lastPlayed: Date.now() + launch * 60 * 1000 });
+    await flush([], true, ctx(calls));
+    if (launch === 4) assert.deepEqual(calls, [], 'four launches are not five');
+  }
+  assert.deepEqual(byId(calls), ['t_launch']);
 });

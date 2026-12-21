@@ -10,11 +10,12 @@ const { makeTempDir } = require('../helpers/tempDir');
 
 // The data folder, the profile folders and the home folder all point into temporary folders.
 process.env.AW_USER_DATA = makeTempDir('aw-switchemu-data-');
-const { HOLLOW, ODYSSEY, USER, write, imkvdb, ryujinx, ryujinxSaveDir, hollowSave, hollowList, publish, fakeFetch } = require('../helpers/switchEmu');
+const { HOLLOW, ODYSSEY, USER, write, imkvdb, ryujinx, ryujinxSaveDir, ryujinxMetadata, edenPlaytime, hollowSave, hollowList, publish, fakeFetch } = require('../helpers/switchEmu');
 const saves = require('../../app/parser/switchEmuSaves.js');
 const lists = require('../../app/parser/switchEmuLists.js');
 const rules = require('../../app/parser/switchEmuRules.js');
 const switchEmu = require('../../app/parser/switchEmu.js');
+const playlog = require('../../app/parser/switchEmuPlaylog.js');
 const { SOURCE_READERS, achievementDataFiles, consolidateDiscoveryList, readRecordUnlocks } = require('../../app/parser/achievements.js')._internal;
 const identity = require('../../app/util/sourceIdentity.js');
 const { classifySources } = require('../../app/util/achievementResetTargets.js');
@@ -223,6 +224,7 @@ test('an unlock is kept for good, dated when first seen, when the save goes back
   const expected = [
     { id: 'charm_first', achieved: true, earned_time: T0 },
     { id: 'grubs_10', achieved: false, earned_time: 0, CurProgress: 1, MaxProgress: 3 },
+    { id: 't_launch', achieved: false, earned_time: 0, CurProgress: 0, MaxProgress: 5 },
   ];
   assert.deepEqual(await switchEmu.getAchievements(record.data), expected);
   write(file, hollowSave({ hasCharm: false, grub2: true }));
@@ -260,4 +262,134 @@ test('a Switch emulator game is a Nintendo console game: never launched, reset, 
   const { resettable, blocked } = classifySources([{ source: 'Switch emulator', path: 'C:\\Users\\x\\AppData\\Roaming\\Ryujinx\\bis\\user\\save\\0000000000000001\\0' }]);
   assert.deepEqual(resettable, []);
   assert.equal(blocked.length, 1);
+});
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const achievedIds = async (data) => (await switchEmu.getAchievements(data)).filter((u) => u.achieved).map((u) => u.id).sort();
+
+test('Ryujinx: each start it writes is a launch, its stop adds the days played and no second launch', async () => {
+  const { appData } = freshPc();
+  await withLists();
+  const root = ryujinx(path.join(appData, 'Ryujinx'), [{ titleId: HOLLOW, saveId: 1 }]);
+  write(path.join(ryujinxSaveDir(root, 1), 'user1.dat'), hollowSave({}));
+  const evening = new Date(2026, 11, 14, 22, 0).getTime();
+  ryujinxMetadata(root, HOLLOW, { lastPlayed: evening - 30 * DAY, seconds: 3600 });
+  const emulators = saves.findEmulators();
+  assert.equal(playlog.observe(HOLLOW, emulators, evening), false, 'what was played before AW read the emulator stays out');
+  assert.deepEqual([playlog.statsOf(HOLLOW).launches, playlog.statsOf(HOLLOW).days], [0, 0]);
+
+  ryujinxMetadata(root, HOLLOW, { lastPlayed: evening + MINUTE, seconds: 3600 });
+  assert.equal(playlog.observe(HOLLOW, emulators, evening + 2 * MINUTE), true, 'the start is a launch');
+  assert.equal(playlog.observe(HOLLOW, emulators, evening + 3 * MINUTE), false, 'the same reading adds nothing');
+  ryujinxMetadata(root, HOLLOW, { lastPlayed: evening + MINUTE + 3 * HOUR, seconds: 4 * 3600 });
+  assert.equal(playlog.observe(HOLLOW, emulators, evening + 4 * HOUR), true, 'its stop after midnight adds the next day');
+  assert.deepEqual([playlog.statsOf(HOLLOW).launches, playlog.statsOf(HOLLOW).days, playlog.statsOf(HOLLOW).longestStreak], [1, 2, 2]);
+
+  // Three more starts on later days, then a stop whose start AW missed: a launch too.
+  let seconds = 4 * 3600;
+  for (const day of [3, 4, 5]) {
+    ryujinxMetadata(root, HOLLOW, { lastPlayed: evening + day * DAY, seconds });
+    playlog.observe(HOLLOW, emulators, evening + day * DAY);
+  }
+  seconds += 1800;
+  ryujinxMetadata(root, HOLLOW, { lastPlayed: evening + 9 * DAY, seconds });
+  playlog.observe(HOLLOW, emulators, evening + 9 * DAY);
+  assert.deepEqual([playlog.statsOf(HOLLOW).launches, playlog.statsOf(HOLLOW).days], [5, 6]);
+
+  const [record] = switchEmu.scan();
+  assert.deepEqual(await achievedIds(record.data), ['t_hours_1', 't_launch'], 'five launches unlock the launch rule');
+});
+
+test('Eden: seconds that grow after a break are a launch; its 30 s rewrites and other games are not', () => {
+  const { appData } = freshPc();
+  const eden = path.join(appData, 'eden');
+  fs.mkdirSync(path.join(eden, 'nand'), { recursive: true });
+  const NEW = '0100A00012340000';
+  const saturday = new Date(2026, 11, 12, 10, 0).getTime();
+  edenPlaytime(eden, { [HOLLOW]: 600, [ODYSSEY]: 50 }, saturday);
+  const emulators = saves.findEmulators();
+  assert.equal(playlog.observe(HOLLOW, emulators, saturday + MINUTE), false, 'the first look is a baseline');
+
+  const sunday = saturday + DAY;
+  edenPlaytime(eden, { [HOLLOW]: 630, [ODYSSEY]: 50 }, sunday);
+  assert.equal(playlog.observe(HOLLOW, emulators, sunday), true);
+  edenPlaytime(eden, { [HOLLOW]: 660, [ODYSSEY]: 50 }, sunday + 30 * 1000);
+  playlog.observe(HOLLOW, emulators, sunday + 30 * 1000);
+  assert.equal(playlog.statsOf(HOLLOW).launches, 1, 'a rewrite 30 s later is the same session');
+  edenPlaytime(eden, { [HOLLOW]: 660, [ODYSSEY]: 500 }, sunday + HOUR);
+  assert.equal(playlog.observe(HOLLOW, emulators, sunday + HOUR), false, 'another game played moves nothing here');
+  edenPlaytime(eden, { [HOLLOW]: 690, [ODYSSEY]: 500, [NEW]: 120 }, sunday + 2 * HOUR);
+  playlog.observe(HOLLOW, emulators, sunday + 2 * HOUR);
+  assert.deepEqual([playlog.statsOf(HOLLOW).launches, playlog.statsOf(HOLLOW).days, playlog.statsOf(HOLLOW).weekendDays], [2, 1, 1]);
+  playlog.observe(NEW, emulators, sunday + 2 * HOUR);
+  assert.equal(playlog.statsOf(NEW).launches, 1, 'a game new to the file since AW looked was played since');
+});
+
+test('launch and day rules read the play log the way TrophyNX reads the console log', () => {
+  const day = (date) => playlog.localDay(new Date(2026, 11, date, 12).getTime());
+  const stats = playlog.dayStats([day(5), day(6), day(7), day(12), day(20), day(6)]);
+  assert.deepEqual(stats, { days: 5, longestStreak: 3, longestGap: 7, weekendDays: 4, weekdaysCovered: 3, spanDays: 15 });
+  const def = hollowList({
+    achievements: [
+      { id: 'launch_5', name: 'Regular', rule: { type: 'launches', target: 5 } },
+      { id: 'days_5', name: 'Five days', rule: { type: 'days_played', target: 5 } },
+      { id: 'streak_4', name: 'Four in a row', rule: { type: 'streak_days', target: 4 } },
+      { id: 'weekends', name: 'Weekender', rule: { type: 'weekend_days', target: 4 } },
+    ],
+  });
+  const { scores } = rules.scoreTitle(def, [], 0, { launches: 2, ...stats });
+  assert.deepEqual(Object.fromEntries([...scores].map(([id, r]) => [id, [r.met, r.value]])), {
+    launch_5: [false, 2],
+    days_5: [true, 5],
+    streak_4: [false, 3],
+    weekends: [true, 4],
+  });
+  assert.equal(playlog.sessionDays(Date.now() - 5 * DAY, Date.now()).length, 1, 'a session over days is a clock change: its last day only');
+});
+
+test('two profiles on one emulator: the one that saved last is followed, and their unlocks never mix', async () => {
+  const { appData } = freshPc();
+  await withLists();
+  const root = ryujinx(path.join(appData, 'Ryujinx'), [
+    { titleId: HOLLOW, saveId: 1, user: [1n, 0n] },
+    { titleId: HOLLOW, saveId: 2, user: [2n, 0n] },
+  ]);
+  const first = write(path.join(ryujinxSaveDir(root, 1), 'user1.dat'), hollowSave({ hasCharm: true }));
+  const second = write(path.join(ryujinxSaveDir(root, 2), 'user1.dat'), hollowSave({ falseKnightDefeated: true }));
+  fs.utimesSync(first, T0, T0);
+  fs.utimesSync(second, T0 + 100, T0 + 100);
+  const [record] = switchEmu.scan();
+  assert.deepEqual(await achievedIds(record.data), ['boss_false_knight'], 'the second profile saved last');
+  fs.utimesSync(first, T0 + 200, T0 + 200);
+  assert.deepEqual(await achievedIds(record.data), ['charm_first'], 'the first one plays again: only its own');
+  write(second, hollowSave({}));
+  assert.deepEqual(await achievedIds(record.data), ['boss_false_knight'], 'the second one again: its unlock kept for it, never the first one');
+});
+
+test("one person on Ryujinx and Eden is one game: both emulators' unlocks, both names on the badge", async () => {
+  const { appData } = freshPc();
+  await withLists();
+  const root = ryujinx(path.join(appData, 'Ryujinx'), [{ titleId: HOLLOW, saveId: 1 }]);
+  write(path.join(ryujinxSaveDir(root, 1), 'user1.dat'), hollowSave({ hasCharm: true }));
+  write(path.join(appData, 'eden', 'nand', 'user', 'save', '0000000000000000', USER, HOLLOW, 'user1.dat'), hollowSave({ falseKnightDefeated: true }));
+  const [record] = switchEmu.scan();
+  assert.deepEqual(await achievedIds(record.data), ['boss_false_knight', 'charm_first']);
+  const game = await switchEmu.getGameData(record.data);
+  assert.deepEqual(game.emulatorNames, ['Ryujinx', 'Eden']);
+  assert.equal(identity.nintendoBadgeText('Switch emulator', game.emulatorNames), 'Ryujinx / Eden');
+  assert.equal(identity.nintendoBadgeText('Switch emulator', []), '', 'unnamed: the caller says "Switch emulator"');
+  assert.equal(identity.nintendoBadgeText('TrophyNX', game.emulatorNames), 'TrophyNX');
+});
+
+test('unlocks kept before profiles were told apart still show, on every profile', async () => {
+  const { appData } = freshPc();
+  await withLists();
+  write(rules.storeFile(), JSON.stringify({ [HOLLOW]: { charm_first: T0 } }));
+  const root = ryujinx(path.join(appData, 'Ryujinx'), [{ titleId: HOLLOW, saveId: 2, user: [2n, 0n] }]);
+  write(path.join(ryujinxSaveDir(root, 2), 'user1.dat'), hollowSave({ falseKnightDefeated: true }));
+  const [record] = switchEmu.scan();
+  assert.deepEqual(await achievedIds(record.data), ['boss_false_knight', 'charm_first']);
+  assert.equal(JSON.parse(fs.readFileSync(rules.storeFile(), 'utf8'))[HOLLOW].charm_first, T0, 'never rewritten under a profile');
 });
