@@ -531,10 +531,12 @@ function normalize(parsed) {
   if (typeof options.achievement_source.gogOfficial === 'boolean') {
     options.achievement_source.gogOfficial = options.achievement_source.gogOfficial ? 2 : 0;
   }
+  // 3 adds every game of the connected GOG account.
   if (
     options.achievement_source.gogOfficial != 0 &&
     options.achievement_source.gogOfficial != 1 &&
-    options.achievement_source.gogOfficial != 2
+    options.achievement_source.gogOfficial != 2 &&
+    options.achievement_source.gogOfficial != 3
   ) {
     options.achievement_source.gogOfficial = 2;
   }

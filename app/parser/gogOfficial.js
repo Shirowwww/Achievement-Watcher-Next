@@ -502,6 +502,9 @@ module.exports.getAchievements = (appid) => {
   return out;
 };
 
+// Box art and logos for a GOG product id, cached a week; the GOG account's games use it too.
+module.exports.resolveGogImages = resolveGogImages;
+
 // Exposed for unit tests and for the watchdog live watcher.
 module.exports._internal = {
   readGogGalaxyProducts,

@@ -284,4 +284,7 @@ function storeInstallDirs(options) {
   return storeDirsCache.dirs;
 }
 
-module.exports = { epicInstalls, gogInstalls, amazonInstalls, lutrisGames, bottlesPrograms, heroicSideloads, heroicPrefixes, listInstalls, storeInstallDirs };
+// Heroic's config folders, native then Flatpak, for the readers of its other files (util/heroicGog.js).
+const heroicConfigDirs = (options) => heroicDirs(xdg(options));
+
+module.exports = { heroicConfigDirs, epicInstalls, gogInstalls, amazonInstalls, lutrisGames, bottlesPrograms, heroicSideloads, heroicPrefixes, listInstalls, storeInstallDirs };

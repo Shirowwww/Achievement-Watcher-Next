@@ -12,6 +12,7 @@ const { mapLimit } = require('../util/onboardingDetect.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const gog = require(path.join(appPath, 'gog.js'));
 const gogOfficial = require(path.join(appPath, 'gogOfficial.js'));
+const gogAccount = require(path.join(appPath, 'gogAccount.js'));
 const gogUniverseLan = require(path.join(appPath, 'gogUniverseLan.js'));
 const ubisoftOfficial = require(path.join(appPath, 'ubisoftOfficial.js'));
 const ubisoftAccount = require(path.join(appPath, 'ubisoftAccount.js'));
@@ -157,6 +158,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   manualGames.setUserDataPath(userDataPath);
   gog.initDebug({ isDev, userDataPath });
   gogOfficial.initDebug({ isDev, userDataPath });
+  gogAccount.setUserDataPath(userDataPath);
   ubisoftOfficial.initDebug({ isDev, userDataPath });
   rockstarOfficial.initDebug({ isDev, userDataPath });
   runeUplayGame.initDebug({ isDev, userDataPath });
@@ -513,6 +515,10 @@ function gbeSaveSupersedes(gbeRecord, sceneRecord) {
   return fs.existsSync(path.join(gbeRecord.data.path, 'achievements.json'));
 }
 
+// Which GOG record of one product id is the richer: Galaxy's databases, the account, a UniverseLAN save.
+const GOG_RECORD_RANK = { gogOfficial: 3, gogAccount: 2, gogUniverseLan: 1 };
+const gogRank = (record) => GOG_RECORD_RANK[record?.data?.type] || 0;
+
 function consolidateDiscoveryList(list) {
   const byAppid = new Map();
   const order = [];
@@ -526,12 +532,12 @@ function consolidateDiscoveryList(list) {
       order.push(key);
       continue;
     }
-    // GOG UniverseLAN's local save is a fallback for a cracked install with no real Galaxy client;
-    // a real gogOfficial record must always end up as the merge target (whichever data.type a plain
-    // merge would otherwise keep), regardless of which scan happened to reach this appid first.
+    // GOG UniverseLAN's local save is a fallback for a cracked install with no real Galaxy client, and
+    // the account's listing knows less than Galaxy's own databases: the richer GOG record always ends
+    // up as the merge target, regardless of which scan happened to reach this appid first.
     const existing = byAppid.get(key);
     const preferIncoming =
-      (existing?.data?.type === 'gogUniverseLan' && record?.data?.type === 'gogOfficial') ||
+      (gogRank(existing) > 0 && gogRank(record) > gogRank(existing)) ||
       (isEmptySaveFolderRecord(existing) && isInstalledSteamRecord(record)) ||
       gbeSaveSupersedes(record, existing);
     byAppid.set(key, preferIncoming ? mergeDiscoveryRecord(record, existing) : mergeDiscoveryRecord(existing, record));
@@ -557,7 +563,7 @@ const ACCOUNT_LIBRARY_TYPES = new Set(['xboxPc', 'epicOfficial']);
 const NATIVE_NUMERIC_TYPES = new Set(['ea', 'xenia', 'x360profile', 'x360recomp']);
 
 // A store account's own listing: what it says you own, under an id only that store uses.
-const OFFICIAL_RECORD_TYPES = new Set(['steamAPI', 'gogOfficial', 'ubisoftOfficial', 'epicOfficial', 'xboxPc', 'rockstarOfficial']);
+const OFFICIAL_RECORD_TYPES = new Set(['steamAPI', 'gogOfficial', 'gogAccount', 'ubisoftOfficial', 'epicOfficial', 'xboxPc', 'rockstarOfficial']);
 
 // How a discovery record is named in the log. One appid can carry several, and "the Uplay R2 record"
 // says which one a message is about where the appid cannot.
@@ -990,6 +996,7 @@ function accountLibraryFiles(source = {}) {
   const root = _userDataPath || userDataDir();
   const files = [];
   if (source && source.ubisoftOfficial) files.push(ubisoftAccount.libraryFile(root));
+  if (source && Number(source.gogOfficial) === 3) files.push(gogAccount.libraryFile(root));
   if (source && wantsSteamAccountLibrary(source)) files.push(path.join(root, 'steam_cache', 'library.json'));
   return files;
 }
@@ -3410,11 +3417,19 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   mark('gog');
 
   //GOG Galaxy official (legit client data - schema, unlocks and rarity read from Galaxy's SQLite)
-  // 1 = installed on this PC, 2 = every game Galaxy has play data for, installed or not.
+  // 1 = installed on this PC, 2 = every game Galaxy has play data for, installed or not,
+  // 3 = that plus every game of the GOG account connected in Settings > Accounts.
   if (!scope && source.gogOfficial > 0) {
     try {
       const galaxy = await gogOfficial.scan();
       data = data.concat(source.gogOfficial == 1 ? gogOfficial.keepInstalled(galaxy) : galaxy);
+    } catch (err) {
+      debug.error(err);
+    }
+  }
+  if (!scope && Number(source.gogOfficial) === 3) {
+    try {
+      data = data.concat(gogAccount.scan({ root: _userDataPath || userDataDir() }));
     } catch (err) {
       debug.error(err);
     }
@@ -3948,6 +3963,8 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   if (ownType && ownType !== dataType && (ownType === 'steamAPI' || dataType === 'steamAPI' || ownType === 'runeUplay' || dataType === 'runeUplay')) {
     return readRecordUnlocks(ownType, appid, game, option, helpers);
   }
+  // The GOG account's unlocks are keyed like Galaxy's: on a Galaxy tile they are read as they are.
+  if (ownType === 'gogAccount' && dataType !== ownType) return SOURCE_READERS.gogAccount.unlocks(appid);
   if (appid.data && ACCOUNT_LIBRARY_TYPES.has(appid.data.type) && dataType !== appid.data.type) {
     if (appid.data.type === 'xboxPc') return SOURCE_READERS.xboxPc.unlocks(appid, { game });
     return await epicOfficial.unlocksForSchema(appid, game.achievement.list, option.achievement.lang, {
@@ -4016,7 +4033,7 @@ function borrowSteamHeader(game, sid) {
 }
 
 // Stores that publish no DLC grouping of their own: their labels come from the same game on Steam.
-const CATEGORY_BORROWERS = new Set(['gogOfficial', 'gogUniverseLan', 'ubisoftOfficial', 'uplay', 'lumaplay', 'runeUplay', 'epicOfficial', 'ea', 'xboxPc']);
+const CATEGORY_BORROWERS = new Set(['gogOfficial', 'gogAccount', 'gogUniverseLan', 'ubisoftOfficial', 'uplay', 'lumaplay', 'runeUplay', 'epicOfficial', 'ea', 'xboxPc']);
 
 // A store that only says "DLC" without naming the set (Epic) takes the Steam release's set names.
 const genericDlcLabel = (entry) => Boolean(entry && entry.dlc === true && entry.category);
@@ -4363,6 +4380,11 @@ const SOURCE_READERS = {
     unlocks: (appid, { game }) => rockstarOfficial.getAchievements(appid, game, { invoke: ipcInvoke, steam }),
   },
   gogOfficial: { schema: (appid) => gogOfficial.getGameData(appid), unlocks: (appid) => gogOfficial.getAchievements(appid) },
+  // The GOG account's cached library (parser/gogAccount.js); its art is Galaxy's, from GOG's public API.
+  gogAccount: {
+    schema: (appid) => gogAccount.getGameData(appid, { root: _userDataPath || userDataDir(), images: gogOfficial.resolveGogImages }),
+    unlocks: (appid) => gogAccount.getAchievements(appid, _userDataPath || userDataDir()),
+  },
   // A GOG install repaired with UniverseLAN: unlock state is the Achievements.ini it writes itself,
   // the list the Steam release's when there is one.
   gogUniverseLan: {

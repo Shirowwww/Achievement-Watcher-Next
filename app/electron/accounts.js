@@ -15,6 +15,7 @@ const { app, ipcMain, BrowserWindow, session } = require('electron');
 const path = require('path');
 // Its handlers register with this file's; its auth modules load only when one runs.
 const ubisoftAccount = require('./ubisoftAccount.js');
+const gogAccount = require('./gogAccount.js');
 
 let userData = '';
 let debug = null;
@@ -35,6 +36,7 @@ function parentWindow() {
 function register(context) {
   ({ userData, debug, t, appSecret, getConfig, getMainWindow } = context);
   ubisoftAccount.register({ userData, debug, t, getConfig, getMainWindow });
+  gogAccount.register({ userData, debug, t, getConfig, getMainWindow });
 }
 
 /*
