@@ -188,6 +188,8 @@ test('the progress folder AmericasLauncher gives the mod through VICTORY_ACH_DIR
     assert.equal(meritline.stateFiles()[0], path.join(runner, 'bin', 'ach', 'progress.txt'), 'the runner script wins over the launcher options');
     write(path.join(runner, 'bin', 'launch.ps1'), '$env:VICTORY_ACH_DIR = "$env:TEMP\\x"\n');
     assert.equal(meritline.stateFiles()[0], path.join(moved, 'progress.txt'), 'an expression is not guessed');
+    write(path.join(runner, 'bin', 'launch.ps1'), "$env:VICTORY_ACH_DIR = '%LOCALAPPDATA%\\x'\n");
+    assert.equal(meritline.stateFiles()[0], path.join(moved, 'progress.txt'), 'a path left to expand is not the runner folder');
 
     write(path.join(home, 'config.json'), JSON.stringify({ SelectedRunnerId: 'unknown-runner' }));
     assert.equal(meritline.stateFiles()[0], path.join(local, 'victory', 'Achievements', 'progress.txt'), 'an unknown runner keeps the default folder');

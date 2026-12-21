@@ -60,6 +60,12 @@ function stillHeld(ids, files) {
   return [...ids].filter((id) => held.has(id));
 }
 
+// The baseline without the files now gone: their unlocks left it, so one that comes back is read silently again.
+function saveBaseline(ids, seen, files) {
+  baseline.save(TAG, stillHeld(ids, files));
+  baseline.save(FILES_KEY, [...new Set(seen)].filter((file) => files.includes(file) && fs.existsSync(file)));
+}
+
 // False when the list could not be built: the baseline then stays, and the unlocks are retried.
 async function announce(fresh, unlocked, ctx) {
   let schema = null;
@@ -114,8 +120,7 @@ async function handleChange(file, ctx) {
     const copiedIn = !(known && files.has(file)) && (unlocked.length > kit.COPIED_IN_UNLOCKS || !kit.writtenThisSession([file]));
     const fresh = copiedIn ? [] : unlocked.filter((entry) => !previous.has(entry.id));
     if (fresh.length > 0 && !(await announce(fresh, unlocked, ctx))) return;
-    baseline.save(TAG, stillHeld(new Set([...previous, ...unlocked.map((entry) => entry.id)]), [...new Set([file, ...tracked, ...meritline.stateFiles()])]));
-    if (!files.has(file)) baseline.save(FILES_KEY, [...files, file]);
+    saveBaseline(new Set([...previous, ...unlocked.map((entry) => entry.id)]), [...files, file], [...new Set([file, ...tracked, ...meritline.stateFiles()])]);
   } catch (err) {
     debug.warn(`[${TAG}] handleChange failed: ${err}`);
   }
@@ -133,8 +138,7 @@ function seedBaseline(files = meritline.stateFiles()) {
   const seen = knownFiles();
   const kept = cache && Array.isArray(cache.unlocked) ? cache.unlocked.map(String) : null;
   const added = read.filter((entry) => kept === null || !seen.has(entry.file)).flatMap((entry) => entry.unlocked.map((unlock) => unlock.id));
-  baseline.save(TAG, stillHeld(new Set([...(kept || []), ...added]), [files].flat()));
-  baseline.save(FILES_KEY, [...new Set([...seen, ...read.map((entry) => entry.file)])]);
+  saveBaseline(new Set([...(kept || []), ...added]), [...seen, ...read.map((entry) => entry.file)], [files].flat());
 }
 
 // One change at a time, whichever file it is in: the files share a baseline.

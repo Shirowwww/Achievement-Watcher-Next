@@ -3917,10 +3917,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('manual');
 
-  // After every other source: a game found by its install must read its own save, never this copy.
+  // After every other source: a game found by its install reads its own save, this copy only once that is gone.
   if (!scope && source.importCache) {
     try {
-      const found = new Set(data.flatMap((record) => [record.appid, record.steamappid]).filter(Boolean).map(String));
+      const found = new Set(data.filter((record) => !lostRememberedSave(record)).flatMap((record) => [record.appid, record.steamappid]).filter(Boolean).map(String));
       data = data.concat((await watchdogCache().scan()).filter((record) => !found.has(String(record.appid))));
     } catch (err) {
       debug.error(err);
@@ -3988,6 +3988,13 @@ const NOT_REMEMBERED_TYPES = new Set([...OFFICIAL_RECORD_TYPES, ...ACCOUNT_LIBRA
 
 const isRememberedGame = (appid, game) => game.achievement.unlocked > 0 && rememberedGames.isRecorded(_userDataPath || userDataDir(), appid.appid);
 
+// A game AW showed with unlocks, found by its install alone: its save folder holds no save any more.
+function lostRememberedSave(record) {
+  const data = (record && record.data) || {};
+  if (data.type !== 'file' || data.uplayR2 || !rememberedGames.isRecorded(_userDataPath || userDataDir(), record.appid)) return false;
+  return ![data.path, ...(Array.isArray(data.aliasSavePaths) ? data.aliasSavePaths : [])].some((dir) => steam.holdsSaveFile(dir));
+}
+
 // "Remember seen unlocks": a game shown with unlocks is noted, and one read from its own files keeps its list and unlocks.
 function rememberSeenGame(option, appid, dataType, game) {
   if (!(option.achievement_source && option.achievement_source.importCache === true)) return;
@@ -4017,6 +4024,8 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   // The Steam account's record and a save folder under the same appid each need their own reader:
   // read the Steam one as a folder and its unlocks vanished behind an empty OnlineFix folder.
   const ownType = appid.data && appid.data.type;
+  // The Watchdog's copy joined to an install whose save is gone.
+  if (ownType === 'cached' && dataType !== 'cached') return SOURCE_READERS.cached.unlocks(appid);
   // EA numbers its achievements: on another source's tile its unlocks are matched by title.
   if (ownType === 'ea' && dataType !== 'ea') return await ea.unlocksForSchema(appid, (game && game.achievement && game.achievement.list) || []);
   if (ownType && ownType !== dataType && (ownType === 'steamAPI' || dataType === 'steamAPI' || ownType === 'runeUplay' || dataType === 'runeUplay')) {

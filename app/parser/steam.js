@@ -1016,6 +1016,9 @@ function readFirstSaveFile(filePath) {
   throw `No achievement file found in '${filePath}'`;
 }
 
+// Whether a save folder holds a file its unlocks can be read from.
+module.exports.holdsSaveFile = (dir) => typeof dir === 'string' && dir !== '' && [...SAVE_FOLDER_FILES, 'achievement.dat'].some((file) => fs.existsSync(path.join(dir, file)));
+
 module.exports.getAchievementsFromFile = async (filePath) => {
   // Said plainly rather than as the "path must be of type string" thrown by the first candidate
   // read, which reported a save folder named "undefined" and hid the caller that had none.

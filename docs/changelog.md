@@ -22,6 +22,10 @@ renamed in 3.9.0 and the history is kept under one file.
   administrator rights for a single user, the installed files stayed readable by administrators only
   and AW Next no longer opened from its shortcut ("Windows cannot access the specified device, path or
   file"). Running the new installer over such an install repairs it.
+- **Remember seen unlocks.** A game still installed whose save was deleted keeps the unlocks AW Next
+  saw, as it did before 3.13.2.
+- **GTA VI achievements.** A progress folder that was out of reach for a while, on an external drive
+  for example, no longer announces its old unlocks again when it comes back.
 
 ## 3.13.2 - 2026-12-21
 

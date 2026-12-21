@@ -233,9 +233,10 @@ function selectedFolder(host, name, warn = () => {}) {
   const literal = /^(['"])([^'"$`]+)\1$/.exec(expression);
   // $here is the folder of launch.ps1 itself.
   const joined = /^Join-Path\s+\$here\s+(['"])([^'"$`]+)\1$/i.exec(expression);
-  if (literal) return path.resolve(root.dir, localOn(host, literal[2]));
+  const named = literal ? localOn(host, literal[2]) : '';
+  if (named) return path.resolve(root.dir, named);
   if (joined) return path.join(root.dir, 'bin', joined[2]);
-  if (line) warn(`'${root.dir}' sets ${name} with an expression that cannot be read`);
+  if (line) warn(`'${root.dir}' sets ${name} with a value that cannot be read`);
   return value ? path.resolve(root.dir, value) : '';
 }
 

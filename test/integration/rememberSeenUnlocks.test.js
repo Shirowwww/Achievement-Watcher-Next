@@ -209,6 +209,11 @@ test('a remembered game found by its install still reads its own save and counte
   fs.mkdirSync(watchdog.baselineDir(userData), { recursive: true });
   fs.writeFileSync(watchdog.baselineFile(userData, appid), JSON.stringify([{ name: 'ACH_ONE', Achieved: true, UnlockTime: 1700000000 }]));
   await check('with a remembered copy');
+
+  fs.rmSync(path.join(library, 'Portable Game', 'saves'), { recursive: true, force: true });
+  const lost = (await scanLibrary(option)).find((g) => g.appid === appid);
+  assert.deepEqual(unlockedNames(lost), ['ACH_ONE'], 'the save gone, the remembered copy is read');
+  assert.deepEqual(unlockedNames((await scanLibrary({ ...option, achievement_source: { ...option.achievement_source, importCache: false } })).find((g) => g.appid === appid)), [], 'only while the setting is on');
 });
 
 test('the Watchdog cache lists namespaced ids holding an unlock, never an unsafe or empty one', async () => {

@@ -252,6 +252,47 @@ test('a runtime and a mod installed after the start are watched once the game ru
   }
 });
 
+test('a progress file out of reach for a while comes back without replaying its unlocks', async () => {
+  scene();
+  const store = path.join(process.env.LOCALAPPDATA, 'darner', 'Achievements');
+  const own = path.join(store, 'progress.txt');
+  const away = path.join(temp, 'unplugged');
+  const text = '# id percent unlocked_unix\n40 100 1765400000\n41 100 1765400001\n';
+  fs.mkdirSync(store, { recursive: true });
+  fs.writeFileSync(own, text);
+  const files = [file, own];
+  seedBaseline(files);
+  fs.renameSync(store, away);
+  seedBaseline(files);
+  fs.renameSync(away, store);
+  seedBaseline(files);
+  const ctx = context({ markerpatch: true });
+  fs.writeFileSync(own, `${text}43 100 1765410000\n`);
+  await handleChange(own, ctx);
+  assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), ['43']);
+});
+
+test('a progress file lost while the game runs is forgotten with its unlocks', async () => {
+  scene();
+  const store = path.join(process.env.LOCALAPPDATA, 'darner', 'Achievements');
+  const own = path.join(store, 'progress.txt');
+  const away = path.join(temp, 'unplugged-live');
+  const text = '# id percent unlocked_unix\n40 100 1765400000\n41 100 1765400001\n';
+  fs.mkdirSync(store, { recursive: true });
+  fs.writeFileSync(own, text);
+  const files = [file, own];
+  seedBaseline(files);
+  fs.renameSync(store, away);
+  const ctx = context({ markerpatch: true });
+  save(`${FIXTURE}43 100 1765410000\n`);
+  await handleChange(file, ctx);
+  fs.renameSync(away, store);
+  seedBaseline(files);
+  fs.writeFileSync(own, `${text}44 100 1765410001\n`);
+  await handleChange(own, ctx);
+  assert.deepEqual(ctx.sent.map((sent) => sent.achievementName), ['43', '44']);
+});
+
 test('the game-fix switch off starts nothing', async () => {
   scene();
   const ctx = context({ markerpatch: false });
