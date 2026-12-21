@@ -10,6 +10,8 @@
     "**/node_modules/**",
     "app/dist/**",
     "app/Source/**",
+    // TrophyNX's engine, copied as it is (tools/sync-trophynx-engine.js): its style is upstream's.
+    "app/parser/trophynxEngine/**",
     "dist/**",
     "docs/**",
     "native/**/target/**"
