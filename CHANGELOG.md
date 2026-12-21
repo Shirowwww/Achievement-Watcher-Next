@@ -33,7 +33,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Pause and enlarge a popup.** Settings > Notification: a key (Shift+Tab by default) or a
   controller combo (Guide+B) freezes the popup and shows it as a full card with icon, tier,
   description, rarity and the game's progress bar; press again to resume. PS5, Xbox, Compact or the
-  popup's own look. Off by default.
+  popup's own look; with a Steam Achievement Notifier theme, the PS5 card shows that theme's own
+  bronze, silver, gold or platinum trophy. Off by default.
 - **GOG account (#299).** Settings > Accounts > GOG account opens GOG's sign-in page, or reuses
   Heroic's GOG sign-in (read only). With GOG Galaxy set to Owned in Settings > Sources, every game
   on the account shows with its achievements, unlock dates and rarity, even without GOG Galaxy

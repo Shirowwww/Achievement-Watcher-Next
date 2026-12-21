@@ -82,6 +82,20 @@ test('the per-tier pictures follow the tier AW Next shows, not the SAN state it 
   assert.match(engine.computeProperties(c, { tier: tierFor('silver') })['--decoration'], /s\.svg/);
 });
 
+test('the trophy picture a theme gives each tier, even where its popup hides the decoration', () => {
+  const decoration = ['img/b.png', 'img/s.png', 'img/g.png'];
+  const look = { preset: 'ps5', decorationpos: 1, customicons: { ps5: { logo: 'img/logo.gif', decoration } } };
+  const url = (name) => 'mapped/' + name;
+  const pictures = ['bronze', 'silver', 'gold'].map((tier) => engine.trophyPicture(look, tier, url));
+  assert.deepEqual(pictures, ['mapped/img/b.png', 'mapped/img/s.png', 'mapped/img/g.png']);
+  const plat = { preset: 'ps5', decorationpos: 0, customicons: { ps5: { decoration: 'img/plat.png' } } };
+  assert.equal(engine.computeProperties(plat, { tier: 'gold' })['--decoration'], 'none', 'the popup hides it');
+  assert.equal(engine.trophyPicture(plat, engine.pictureTier({ tier: 'platinum' })), 'img/plat.png', 'the enlarged card still gets it');
+  for (const none of [{ preset: 'ps5' }, { preset: 'ps5', customicons: { ps5: { decoration: null } } }, { preset: 'ps5', customicons: { ps4: { decoration } } }, null]) {
+    assert.equal(engine.trophyPicture(none, 'gold', url), '', JSON.stringify(none));
+  }
+});
+
 test('each AW Next state can be drawn by a theme of its own, the SAN state still decides the wording', () => {
   const main = { preset: 'ps5' };
   const silver = { preset: 'xboxone' };

@@ -56,17 +56,20 @@ test('game progress needs whole counts that fit together', () => {
   assert.equal(expand.gameProgressOf(51, 52).percent, 98, 'rounded down, so 100% means every one');
 });
 
-test('the card shows the logo its preset draws, a SAN badge first, and nothing when there is none', () => {
-  assert.equal(expand.presetLogoUrl(["url('file:///C:/Presets/PS5/img/ps5_logo.gif')", '']), 'file:///C:/Presets/PS5/img/ps5_logo.gif');
-  assert.equal(expand.presetLogoUrl(["url('file:///C:/It\\'s/logo.png')"]), "file:///C:/It's/logo.png", 'the escaped quote the SAN engine writes');
-  assert.equal(expand.presetLogoUrl(['""', 'url("file:///C:/layer/logo.png")']), 'file:///C:/layer/logo.png', 'an AW layer logo when the theme has none');
-  assert.equal(expand.presetLogoUrl(['url(data:image/png;base64,AAAA)']), 'data:image/png;base64,AAAA');
-  for (const none of ['', '""', 'none', 'url(javascript:alert(1))', "url('C:/no/scheme.png')", 'url(http://plain/logo.png)']) {
-    assert.equal(expand.presetLogoUrl([none]), '', none);
+test('the PS5 cards put the SAN theme trophy beside the title, resolved in the page, and the cup otherwise', () => {
+  const base = 'file:///C:/Presets/PS5/index.html';
+  assert.equal(expand.presetTrophyUrl('img/ps5_trophy_bronze.png', base), 'file:///C:/Presets/PS5/img/ps5_trophy_bronze.png');
+  assert.equal(expand.presetTrophyUrl('data:image/png;base64,AAAA', base), 'data:image/png;base64,AAAA', 'a preview maps assets to data URIs');
+  for (const none of ['', undefined, null, 'javascript:alert(1)', 'http://plain/cup.png', 'data:text/html,x']) {
+    assert.equal(expand.presetTrophyUrl(none, base), '', String(none));
   }
+  const styles = ['ps5', 'preset', 'xbox', 'compact'];
+  const asks = styles.map((style) => expand.cardView(readExpandOptions({ notificationExpandStyle: style })).presetTrophy);
+  assert.deepEqual(asks, [true, true, false, false], 'only the PlayStation cards take the theme trophy');
   const script = expand.cardScript(expand.cardDetails({}, {}), expand.cardView());
-  assert.match(script, /getPropertyValue\('--logo'\)/);
-  assert.match(script, /aw-x-logo/);
+  assert.match(script, /window\.__awSanTrophy/);
+  assert.match(script, /pic\.replaceWith\(glyph\)/, 'a trophy that fails to load falls back to the cup');
+  assert.doesNotMatch(script, /--logo|aw-x-logo/, 'no console logo at the top right');
 });
 
 test('a Settings test popup carries a sample game progress, so the card shows its progress row', () => {
@@ -82,7 +85,6 @@ test('a Settings test popup carries a sample game progress, so the card shows it
 test('the PS5 card shows the game progress as its icon and share, its preset twin keeps the bar', () => {
   assert.match(CARD_CSS, /\[data-style='ps5'\] \.aw-x-pcol, \[data-style='ps5'\] \.aw-x-psep \{ display: none; \}/);
   assert.doesNotMatch(CARD_CSS, /\[data-style='preset'\][^{]*\.aw-x-pcol/);
-  assert.match(CARD_CSS, /:is\(\[data-style='ps5'\], \[data-style='preset'\]\) \.aw-x-logo \{ display: block; \}/, 'the logo shows on the PS5 cards only');
   const medium = expand.cardFrame(readExpandOptions({}));
   assert.equal(medium.width, 504, 'medium is about as wide as a SAN PS5 card at its usual scale');
   const widths = ['s', 'm', 'l'].map((size) => expand.cardFrame(readExpandOptions({ notificationExpandSize: size })).width);

@@ -58,7 +58,7 @@ const BASE_CSS = `
   transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 260ms; }
 .aw-x-card:not([data-phase='pre']) .aw-x-fill { transform: scaleX(var(--aw-x-p)); }
 .aw-x-pct { flex: none; color: #dfe4ea; font-variant-numeric: tabular-nums; white-space: pre; }
-.aw-x-logo { display: none; flex: none; align-self: center; width: 3.4em; height: 3.4em; object-fit: contain; }
+.aw-x-trophy { flex: none; width: 1.5em; height: 1.5em; object-fit: contain; }
 .aw-x-keys { display: flex; justify-content: center; }
 .aw-x-pill { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.45em; width: 100%;
   box-sizing: border-box; padding: 0.55em 1em; border-radius: 999px; background: #d9dde1; color: #3d4148; font-size: 0.9em; }
@@ -79,7 +79,7 @@ const BASE_CSS = `
 /*
   PlayStation 5 and its preset-coloured twin, spaced like the console's own card: a wide gap under
   the icon, light type, the game's progress as its icon and a share (the twin keeps a bar), the
-  preset's logo at the right of the head. The game shows beside its progress when it has one.
+  theme's own trophy when it has one. The game shows beside its progress when it has one.
 */
 const PS5_CSS = `
 .aw-x-card[data-style='ps5'] { --aw-x-bg: 22 23 27; background-image: linear-gradient(90deg, rgb(255 255 255 / 0.06), transparent 60%); }
@@ -91,9 +91,8 @@ const PS5_CSS = `
 :is([data-style='ps5'], [data-style='preset']) .aw-x-head { gap: 1.75em; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-icon { width: 7.1em; height: 7.1em; border-radius: 0.2em; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-titlerow { gap: 1.1em; }
-:is([data-style='ps5'], [data-style='preset']) .aw-x-glyph { width: 1.7em; height: 1.7em; }
+:is([data-style='ps5'], [data-style='preset']) :is(.aw-x-glyph, .aw-x-trophy) { width: 1.7em; height: 1.7em; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-title { color: #dfe6e8; }
-:is([data-style='ps5'], [data-style='preset']) .aw-x-logo { display: block; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-desc { margin-top: 0.75em; font-size: 1.2em; color: #c3ccce; line-height: 1.25; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-progress { gap: 0.75em; }
 :is([data-style='ps5'], [data-style='preset']) .aw-x-plabel { font-size: 1.1em; }

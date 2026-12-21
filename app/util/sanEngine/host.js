@@ -222,6 +222,8 @@
           icon: (icon && icon.getAttribute('src')) || '',
         });
       }
+      // Read by Pause and enlarge (electron/notificationExpand.js) for the trophy beside its title.
+      window.__awSanTrophy = engine.trophyPicture(customisation, tier, assetUrl);
       drawCanvas(data);
       var holdMs = Math.max(0, Number(data.durationMs) || 0);
       if (!runtime || !window.AWSanRuntime) return drawn(result, customisation, closeThis, holdMs);

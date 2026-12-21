@@ -29,6 +29,9 @@ const CENTRED_SHARE = 0.1;
 // A held key repeats: presses closer than this are one press.
 const KEY_REPEAT_MS = 250;
 
+// The styles that put the SAN theme's own trophy beside the title, as SAN's PlayStation cards do.
+const PRESET_TROPHY_STYLES = Object.freeze(['ps5', 'preset']);
+
 // Width and fallback height of each style, in em.
 const STYLE_FRAMES = Object.freeze({
   ps5: { width: 36, height: 27 },
@@ -166,16 +169,17 @@ function progressOf(p, strings, has) {
 }
 
 /*
-  The logo the popup's preset draws, from the CSS it already set: a SAN theme's `--logo` (its
-  console badge, per tier), then an AW layer's logo. Runs in the page too, so it uses nothing outside.
+  The trophy picture a SAN theme gave this tier (`window.__awSanTrophy`, set by sanEngine/host.js),
+  resolved against the page; '' unless local, https or an inline image. Runs in the page too.
 */
-function presetLogoUrl(values) {
-  for (const value of Array.isArray(values) ? values : [values]) {
-    const match = /url\(\s*(['"]?)((?:\\.|(?!\1\s*\)).)*)\1\s*\)/.exec(String(value || ''));
-    const src = match ? match[2].replace(/\\(.)/g, '$1').trim() : '';
-    if (/^(file:|https:|data:image\/)/i.test(src)) return src;
+function presetTrophyUrl(value, base) {
+  let src = '';
+  try {
+    src = value ? new URL(String(value), base).href : '';
+  } catch {
+    return '';
   }
-  return '';
+  return /^(file:|https:|data:image\/)/i.test(src) ? src : '';
 }
 
 /*
@@ -217,6 +221,7 @@ function cardView(options, motion) {
     accent: opts.accent,
     styleAccent: frame.accent,
     opacity: opts.opacity,
+    presetTrophy: PRESET_TROPHY_STYLES.includes(opts.style),
     motion: motion === true,
   };
 }
@@ -236,18 +241,19 @@ function awPresetAccent(){
 function awStart(card,r){return 'translate('+r.x+'px,'+r.y+'px) scale('+(r.width/r.fullWidth)+','+(r.height/r.fullHeight)+')';}
 `;
 
-// The head (icon, game, glyph and title, grade, the preset's logo) and the description.
+// The head (icon, game, trophy and title, grade) and the description.
 const PAGE_BUILD_HEAD = `
-var awLogoUrl=${presetLogoUrl.toString()};
-function awPresetLogo(){var layer=document.querySelector('.aw-layer-logo');
-  return awLogoUrl([getComputedStyle(document.documentElement).getPropertyValue('--logo'),layer?getComputedStyle(layer).backgroundImage:'']);}
-function awHead(d,inner){
+var awTrophyUrl=${presetTrophyUrl.toString()};
+function awGlyph(v){var glyph=awEl('span','aw-x-glyph');glyph.setAttribute('aria-hidden','true');
+  var src=v.presetTrophy?awTrophyUrl(window.__awSanTrophy,document.baseURI):'';if(!src)return glyph;
+  var pic=awPic('aw-x-trophy',src);pic.onerror=function(){pic.replaceWith(glyph);};return pic;}
+function awHead(d,inner,v){
   var head=awEl('div','aw-x-head');var icon=awPic('aw-x-icon',d.icon);if(icon)head.appendChild(icon);
   var text=awEl('div','aw-x-headtext');
   if(d.game){var g=awEl('div','aw-x-game');var gi=awPic('aw-x-gicon',d.gameIcon);if(gi)g.appendChild(gi);g.appendChild(awEl('span','aw-x-gname',d.game));text.appendChild(g);}
-  var row=awEl('div','aw-x-titlerow');var glyph=awEl('span','aw-x-glyph');glyph.setAttribute('aria-hidden','true');row.appendChild(glyph);row.appendChild(awEl('span','aw-x-title',d.title));text.appendChild(row);
+  var row=awEl('div','aw-x-titlerow');row.appendChild(awGlyph(v));row.appendChild(awEl('span','aw-x-title',d.title));text.appendChild(row);
   var meta=[d.grade,d.rarity].filter(Boolean).join(' \\u00b7 ');if(meta)text.appendChild(awEl('div','aw-x-meta',meta));
-  head.appendChild(text);var logo=awPic('aw-x-logo',awPresetLogo());if(logo)head.appendChild(logo);inner.appendChild(head);
+  head.appendChild(text);inner.appendChild(head);
   if(d.desc)inner.appendChild(awEl('div','aw-x-desc',d.desc));
 }
 `;
@@ -283,7 +289,7 @@ function cardScript(details, view) {
   if(d.tier)card.dataset.tier=d.tier;if(d.progress)card.dataset.progress='1';
   card.style.fontSize=v.fontSize+'px';card.style.setProperty('--aw-x-alpha',String(v.opacity/100));
   card.style.setProperty('--aw-x-accent',v.accent||(v.style==='preset'?awPresetAccent():'')||v.styleAccent);
-  var inner=awEl('div','aw-x-inner');awHead(d,inner);awFoot(d,inner);card.appendChild(inner);shadow.appendChild(card);
+  var inner=awEl('div','aw-x-inner');awHead(d,inner,v);awFoot(d,inner);card.appendChild(inner);shadow.appendChild(card);
   root.appendChild(host);root.classList.add('aw-expanded');window.__awCard=host;
   host.style.setProperty('--aw-x-w',v.width+'px');host.classList.add('aw-x-measure');
   var h=Math.ceil(card.getBoundingClientRect().height);
@@ -503,7 +509,7 @@ module.exports = {
   expandedBounds,
   popupRect,
   pictureUrl,
-  presetLogoUrl,
+  presetTrophyUrl,
   gameProgressOf,
   keyChips,
   padChips,

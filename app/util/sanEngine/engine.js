@@ -155,6 +155,25 @@
     return PICTURE_TIERS.indexOf(o.tier) !== -1 ? o.tier : 'bronze';
   }
 
+  function cardIcons(c) {
+    return (c.customicons && c.customicons[c.preset]) || {};
+  }
+
+  // One picture, or the one of a bronze/silver/gold triple that matches the tier.
+  function iconForTier(value, tier) {
+    const picked = Array.isArray(value) ? value[tier === 'bronze' ? 0 : tier === 'silver' ? 1 : 2] : value;
+    return typeof picked === 'string' ? picked : '';
+  }
+
+  /*
+    The trophy picture the theme puts beside a title for this tier (its card's decoration), even
+    where the theme hides it on the popup, so the enlarged card can show it; '' when it has none.
+  */
+  function trophyPicture(customisation, tier, url) {
+    const name = iconForTier(cardIcons(customisation || {}).decoration, tier);
+    return name ? String((url || String)(name) || '') : '';
+  }
+
   // AW Next's own states, each of which a preset may give a theme of its own.
   const AW_STATES = ['normal', 'bronze', 'silver', 'gold', 'platinum'];
   const TYPE_AW_STATE = { plat: 'platinum', rare: 'gold', semi: 'silver', main: 'normal' };
@@ -303,12 +322,10 @@
     );
 
     // The logo and decoration a base card draws, per card, optionally one picture per tier.
-    const icons = (c.customicons && c.customicons[c.preset]) || {};
+    const icons = cardIcons(c);
     const iconUrl = (kind) => {
       const which = kind === 'logo' && icons.decoration && c.replacelogo ? 'decoration' : kind;
-      const value = icons[which];
-      if (!value) return '';
-      return Array.isArray(value) ? cssUrl(byTier(value[0], value[1], value[2])) : cssUrl(value);
+      return cssUrl(iconForTier(icons[which], tier));
     };
     set('logo', iconUrl('logo'));
     set('decoration', iconUrl('decoration'));
@@ -645,6 +662,7 @@
     stateOf: stateOf,
     tierOf: tierOf,
     pictureTier: pictureTier,
+    trophyPicture: trophyPicture,
     AW_STATES: AW_STATES,
     awStateOf: awStateOf,
     unlockOf: unlockOf,
