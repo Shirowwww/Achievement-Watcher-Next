@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Bagikan langkah pencapaian, preset, dan tema Anda dengan komunitas, lacak game Nintendo Switch, masuk ke GOG, jeda popup untuk membacanya, dan pembaruan klien Steam tidak lagi membuat halaman plugin Millennium kosong."
+    },
+    {
+      "kind": "heading",
+      "text": "Sorotan"
+    },
+    {
+      "kind": "item",
+      "text": "Galeri langkah. Bagikan langkah yang Anda tulis di bawah pencapaian sebuah game (Langkah > Bagikan langkah ini) dan impor milik pemain lain dalam dua klik (Langkah > Jelajahi langkah bersama). Seorang pengelola membaca setiap set sebelum ditampilkan."
+    },
+    {
+      "kind": "item",
+      "text": "Terbitkan preset dan tema dari aplikasi. Terbitkan ke galeri ada di sebelah Ekspor, sedangkan Galeri preset dan Galeri tema membuka halaman komunitas."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Game di Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu, dan yuzu kini menampilkan pencapaian, dan TrophyNX pada Switch yang dimodifikasi bisa dibaca dari kartu SD atau lewat FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Akun GOG (#299). Masuk dari Pengaturan > Akun dan setiap game yang Anda miliki tampil beserta pencapaian, tanggal unlock, dan kelangkaannya, bahkan tanpa GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Jeda dan perbesar popup. Sebuah tombol (Alt+P secara default) atau kombinasi controller (Guide+B) membekukan popup sebagai kartu penuh berisi progres game. Nonaktif secara default."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy pencapaian Ubisoft. Untuk rilis Ubisoft yang tidak bisa diubah oleh perbaikan Ubisoft, seperti salinan RELOADED: aktifkan di Pengaturan > Ubisoft, lalu Kesehatan game akan memasangnya dan bisa mencabutnya lagi. Berdasarkan Ubisoft_Ach_Hub karya Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI di semua runtime PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner, dan lainnya ditemukan sendiri dan berbagi satu kartu, dengan atau tanpa Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Paket tema Steam Achievement Notifier seperti AETHER kini diimpor dengan kartunya sendiri, dan setiap preset bisa punya posisinya sendiri."
+    },
+    {
+      "kind": "item",
+      "text": "Pustaka: menu urutkan, koleksi yang bisa Anda susun ulang, tampilan \"Perlu perhatian\" untuk game yang perlu diperbaiki, profil ringkas yang lebih rapat, dan waktu bermain per game di Statistik perpustakaan."
+    },
+    {
+      "kind": "heading",
+      "text": "Juga baru"
+    },
+    {
+      "kind": "item",
+      "text": "Lebih banyak game ditemukan sendiri: God of War Collection PC (#297), Killzone 2 PC (#307), dan game SteamFix (FreeTP.Org), serta dukungan akun Xbox di Linux (#296) dan gambar yang lebih baik untuk pencapaian RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Notifikasi: teks dan preset Anda sendiri untuk popup waktu bermain, tampilan toast Steam di Linux (#298), dan opsi untuk menyembunyikan baris persentase \"saat dibuka\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): toast di Game Mode menampilkan kelangkaan dan bilah progres secara utuh (plugin Decky 0.4.0), dan AW Next muncul kembali saat Anda kembali dari Mode Desktop."
+    },
+    {
+      "kind": "item",
+      "text": "Steam dan Ubisoft: pencapaian kembali ada di halaman Steam dengan klien Steam Desember 2026 (plugin Millennium 0.1.7), dan game Ubisoft yang di-crack dengan loader yang meneruskan ke crack tidak lagi mendapat perbaikan yang membuatnya gagal dijalankan."
+    },
+    {
+      "kind": "item",
+      "text": "Perbaikan: tidak ada lagi kilatan biru sebelum tema Anda, pustaka tidak lagi menampilkan \"Tidak ada game yang cocok dengan filter ini.\" saat memuat, file eksekusi yang Anda pilih tetap terpilih, dan folder browser tidak lagi menumpuk di Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Lihat changelog lengkap untuk daftar selengkapnya."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

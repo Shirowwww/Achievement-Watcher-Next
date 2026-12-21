@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Partage tes étapes de succès, tes préréglages et tes thèmes avec la communauté, suis les jeux Nintendo Switch, connecte-toi à GOG, mets un popup en pause pour le lire, et une mise à jour du client Steam ne laisse plus vides les pages du plugin Millennium."
+    },
+    {
+      "kind": "heading",
+      "text": "Points forts"
+    },
+    {
+      "kind": "item",
+      "text": "Galerie d'étapes. Partage les étapes que tu as écrites sous les succès d'un jeu (Étapes > Partager ces étapes) et importe celles d'autres joueurs en deux clics (Étapes > Parcourir les étapes partagées). Un mainteneur lit chaque série avant sa mise en ligne."
+    },
+    {
+      "kind": "item",
+      "text": "Publie préréglages et thèmes depuis l'application. Publier dans la galerie se trouve à côté d'Exporter, et Galerie de presets et Galerie de thèmes ouvrent les pages de la communauté."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Les jeux sur Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu et yuzu affichent désormais leurs succès, et TrophyNX sur une Switch moddée peut être lu depuis la carte SD ou par FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Compte GOG (#299). Connecte-toi depuis Paramètres > Comptes et chaque jeu que tu possèdes apparaît avec ses succès, ses dates de déblocage et leur rareté, même sans GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Mettre en pause et agrandir un popup. Une touche (Alt+P par défaut) ou une combinaison à la manette (Guide+B) fige le popup en une carte complète avec la progression du jeu. Désactivé par défaut."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy de succès Ubisoft. Pour les jeux Ubisoft que le correctif Ubisoft ne peut pas modifier, comme les copies RELOADED : active-le dans Paramètres > Ubisoft, et État du jeu le met en place et peut le retirer. Basé sur Ubisoft_Ach_Hub de Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI sur tous les runtimes PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner et d'autres sont trouvés tout seuls et partagent une seule fiche, avec ou sans Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Les packs de thèmes Steam Achievement Notifier comme AETHER s'importent maintenant avec leur propre carte, et chaque préréglage peut avoir sa propre position."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliothèque : un menu de tri, des collections que tu peux réordonner, une vue \"À vérifier\" pour les jeux à réparer, un profil compact plus resserré et le temps de jeu par jeu dans les Statistiques de la bibliothèque."
+    },
+    {
+      "kind": "heading",
+      "text": "Aussi nouveau"
+    },
+    {
+      "kind": "item",
+      "text": "Plus de jeux trouvés tout seuls : God of War Collection PC (#297), Killzone 2 PC (#307) et les jeux SteamFix (FreeTP.Org), plus la prise en charge du compte Xbox sous Linux (#296) et de meilleures images pour les succès RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Notifications : ton propre texte et préréglage pour les popups de temps de jeu, un style de notification Steam sous Linux (#298), et une option pour masquer la ligne du taux \"au moment du déblocage\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298) : les toasts en mode Jeu affichent la rareté et la barre de progression en entier (plugin Decky 0.4.0), et AW Next revient quand tu repasses du mode Bureau."
+    },
+    {
+      "kind": "item",
+      "text": "Steam et Ubisoft : les succès sont de retour sur les pages de Steam avec le client Steam de décembre 2026 (plugin Millennium 0.1.7), et les jeux Ubisoft crackés avec un chargeur qui renvoie vers le crack ne reçoivent plus un correctif qui les empêchait de démarrer."
+    },
+    {
+      "kind": "item",
+      "text": "Correctifs : plus de flash bleu avant ton thème, la bibliothèque n'affiche plus \"Aucun jeu ne correspond à ces filtres.\" pendant qu'elle charge, l'exécutable que tu choisis reste choisi, et les dossiers de navigateur ne s'accumulent plus dans Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Consulte le journal des modifications complet pour la liste complète."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

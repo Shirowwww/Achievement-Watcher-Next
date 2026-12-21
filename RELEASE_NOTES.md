@@ -1,38 +1,42 @@
-# Achievement Watcher Next 3.13.1
+# Achievement Watcher Next 3.13.2
 
-The library opens at once and refreshes behind it, the in-game overlay can be resized and driven with a controller, profiles back themselves up on a schedule, and a game that shows its own achievement popups can have AW Next's turned off.
+Share your achievement steps and your presets and themes with the community, track Nintendo Switch games, sign in to GOG, pause a popup to read it, and a Steam client update no longer leaves the Millennium plugin's pages empty.
 
 ## Highlights
 
-- **The library shows at once, even when it needs a new scan (#269).** Background refreshes run together in one pass, games without achievements no longer slow every scan, and reopening AW after a long game is much faster.
-- **Notifications off for one game.** Right-click a game > Game settings > Show notifications, or use the switch at the top of its Notification tab. The game is still tracked.
-- **A better in-game overlay.** Resize it from its edges and give it its own zoom, pick achievements and act on them, move through it with the d-pad while LB+RB is held, and change its two shortcuts in Settings > General.
-- **Automatic profile backups** in Settings > Profile backup: daily, weekly or every few hours, to a folder you choose.
-- **Last session length** on a game's page, and the **Last played date** can be edited from the right-click menu.
-- **Clips from the NVIDIA or AMD instant replay (Windows)**, a clip with several achievements named after all of them, and a volume per kind of notification.
-- **Steam Deck plugin: a Quick Access panel** with the current game's achievements.
+- **Steps gallery.** Share the steps you wrote under a game's achievements (Steps > Share these steps) and import other players' in two clicks (Steps > Browse shared steps). A maintainer reads each set before it is listed.
+- **Publish presets and themes from the app.** Publish to the gallery sits next to Export, and Preset gallery and Theme gallery open the community pages.
+- **Nintendo Switch.** Games on Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu and yuzu now show achievements, and TrophyNX on a modded Switch can be read from the SD card or over FTP.
+- **GOG account (#299).** Sign in from Settings > Accounts and every game you own shows with its achievements, unlock dates and rarity, even without GOG Galaxy.
+- **Pause and enlarge a popup.** A key (Alt+P by default) or a controller combo (Guide+B) freezes the popup as a full card with the game's progress. Off by default.
+- **Ubisoft achievement proxy.** For Ubisoft releases the Ubisoft fix cannot change, such as RELOADED copies: turn it on in Settings > Ubisoft, and Game Health sets it up and can take it back out. Based on Mofi's Ubisoft_Ach_Hub.
+- **Grand Theft Auto VI on every PC runtime (#241).** VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner and others are found on their own and share one card, with or without Meritline.
+- **Steam Achievement Notifier theme packs** such as AETHER now import with their own card, and each preset can have its own position.
+- **Library:** a sort menu, collections you can reorder, a "Needs attention" view for games that need repair, a tighter compact profile, and playtime per game in Library stats.
 
 ## Also new
 
-- **More games found on their own:** GTA VI with the Meritline mod, Prototype with ProtoAchievements, Xbox 360 recompilations built on XEXRecomp, LanternEngine games and more. PocketPSN fills in PlayStation trophy lists when Exophase has none.
-- **Preset editor:** text shadow direction and distance, background opacity and a gradient over the picture, plus favorites and tabs in the preset gallery.
-- **Library:** add several games to a collection at once, stats per platform, square corners as an option, and an option to keep the window in memory.
-- **Fixes:** inFAMOUS 2's PC port (#280) and Uncharted ports with a folder per game (#266) show up again, RUNE games record every achievement, RetroAchievements unlocks pop up live and the exe you set for them stays set, Ubisoft games cracked by CODEX or EMPRESS are recognised, turning off Merge Duplicates no longer hides unlocks, and a toast click no longer pulls the window over a running game.
+- **More games found on their own:** God of War Collection PC (#297), Killzone 2 PC (#307) and SteamFix (FreeTP.Org) games, plus Xbox account support on Linux (#296) and better pictures for RecompLauncher achievements.
+- **Notifications:** your own text and preset for the playtime popups, a Steam toast look on Linux (#298), and an option to hide the "when you unlocked it" rate line.
+- **Steam Deck (#298):** toasts in Game Mode show the rarity and the progress bar in full (Decky plugin 0.4.0), and AW Next comes back when you return from Desktop Mode.
+- **Steam and Ubisoft:** achievements are back on Steam's pages with the December 2026 Steam client (Millennium plugin 0.1.7), and Ubisoft games cracked with a loader that forwards to the crack no longer get a fix that stopped them from starting.
+- **Fixes:** no more blue flash before your theme, the library no longer says "No game matches these filters." while it loads, the executable you pick stays picked, and browser folders no longer pile up in Temp.
 
-See the [full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3131---2026-12-13) for the complete list.
+See the [full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3132---2026-12-21) for the complete list.
 
 ## Install
 
 | File | What it is |
 |---|---|
-| `Achievement.Watcher.Setup.3.13.1.exe` | The Windows installer. An installed copy also updates itself. |
-| `Achievement.Watcher.Portable.3.13.1.zip` | The same build with no installer: extract it anywhere, it keeps its settings, caches and logs in a `data` folder beside the executable. |
-| `Achievement.Watcher.3.13.1.AppImage` | Linux (beta): make it executable and run it as is, it updates itself. Needs FUSE 2 (`libfuse2t64` on Ubuntu 24.04). |
+| `Achievement.Watcher.Setup.3.13.2.exe` | The Windows installer. An installed copy also updates itself. |
+| `Achievement.Watcher.Portable.3.13.2.zip` | The same build with no installer: extract it anywhere, it keeps its settings, caches and logs in a `data` folder beside the executable. |
+| `Achievement.Watcher.3.13.2.AppImage` | Linux (beta): make it executable and run it as is, it updates itself. Needs FUSE 2 (`libfuse2t64` on Ubuntu 24.04). |
 | `aw-next-millennium.zip` | The Steam plugin for Millennium: extract it into `<Steam>\millennium\plugins\`. |
 | `AwNextAchievements_*.pext` | The Playnite extension: open it and Playnite installs it. |
 | `aw-next-decky.zip` | The Steam Deck plugin for Decky Loader: install it from Decky's developer settings. |
+| `aw-uplay-proxy.zip` | Downloaded by AW Next when you set up the Ubisoft achievement proxy: nothing to do with it. |
 | `.blockmap`, `latest.yml` and `latest-linux.yml` | Used by automatic updates, nothing to download by hand. |
 
 ---
 
-[Full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3131---2026-12-13) · [Documentation](https://shirowwww.github.io/Achievement-Watcher-Next/) · [Linux guide](https://shirowwww.github.io/Achievement-Watcher-Next/linux.html) · [Troubleshooting](https://shirowwww.github.io/Achievement-Watcher-Next/troubleshooting.html)
+[Full changelog](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/CHANGELOG.md#3132---2026-12-21) · [Documentation](https://shirowwww.github.io/Achievement-Watcher-Next/) · [Linux guide](https://shirowwww.github.io/Achievement-Watcher-Next/linux.html) · [Troubleshooting](https://shirowwww.github.io/Achievement-Watcher-Next/troubleshooting.html)

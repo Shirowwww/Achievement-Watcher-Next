@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Deel je prestatiestappen, presets en thema's met de community, volg Nintendo Switch-games, meld je aan bij GOG, pauzeer een pop-up om hem te lezen, en een update van de Steam-client laat de pagina's van de Millennium-plugin niet langer leeg."
+    },
+    {
+      "kind": "heading",
+      "text": "Hoogtepunten"
+    },
+    {
+      "kind": "item",
+      "text": "Stappengalerij. Deel de stappen die je onder de prestaties van een game hebt geschreven (Stappen > Deze stappen delen) en importeer die van andere spelers in twee klikken (Stappen > Gedeelde stappen bekijken). Een beheerder leest elke set voordat die wordt vermeld."
+    },
+    {
+      "kind": "item",
+      "text": "Publiceer presets en thema's vanuit de app. Publiceren in de galerij staat naast Exporteren, en Presetgalerij en Themagalerij openen de communitypagina's."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Games op Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu en yuzu tonen nu prestaties, en TrophyNX op een gemodde Switch kan worden uitgelezen van de SD-kaart of via FTP."
+    },
+    {
+      "kind": "item",
+      "text": "GOG-account (#299). Meld je aan via Instellingen > Accounts en elke game die je bezit verschijnt met zijn prestaties, ontgrendeldata en zeldzaamheid, ook zonder GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Pop-up pauzeren en vergroten. Een toets (standaard Alt+P) of een controllercombinatie (Guide+B) bevriest de pop-up als een volledige kaart met de voortgang van de game. Standaard uit."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft-prestatieproxy. Voor Ubisoft-releases die de Ubisoft-fix niet kan aanpassen, zoals RELOADED-kopieën: zet hem aan in Instellingen > Ubisoft, en Gamestatus stelt hem in en kan hem ook weer verwijderen. Gebaseerd op Ubisoft_Ach_Hub van Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI op elke pc-runtime (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner en andere worden vanzelf gevonden en delen één kaart, met of zonder Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Themapakketten van Steam Achievement Notifier, zoals AETHER, worden nu geïmporteerd met hun eigen kaart, en elke preset kan zijn eigen positie hebben."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliotheek: een sorteermenu, collecties die je opnieuw kunt ordenen, een weergave \"Aandacht nodig\" voor games die gerepareerd moeten worden, een strakker compact profiel en de speeltijd per game in Bibliotheekstatistieken."
+    },
+    {
+      "kind": "heading",
+      "text": "Ook nieuw"
+    },
+    {
+      "kind": "item",
+      "text": "Meer games worden vanzelf gevonden: God of War Collection PC (#297), Killzone 2 PC (#307) en SteamFix-games (FreeTP.Org), plus ondersteuning voor Xbox-accounts op Linux (#296) en betere afbeeldingen voor RecompLauncher-prestaties."
+    },
+    {
+      "kind": "item",
+      "text": "Meldingen: je eigen tekst en preset voor de speeltijdpop-ups, een Steam-toastuiterlijk op Linux (#298) en een optie om de regel met het percentage \"toen je het ontgrendelde\" te verbergen."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): toasts in Game Mode tonen de zeldzaamheid en de volledige voortgangsbalk (Decky-plugin 0.4.0), en AW Next komt terug wanneer je uit de desktopmodus terugkeert."
+    },
+    {
+      "kind": "item",
+      "text": "Steam en Ubisoft: prestaties staan weer op de pagina's van Steam met de Steam-client van december 2026 (Millennium-plugin 0.1.7), en Ubisoft-games die zijn gekraakt met een loader die naar de crack doorstuurt, krijgen niet langer een fix waardoor ze niet meer startten."
+    },
+    {
+      "kind": "item",
+      "text": "Oplossingen: geen blauwe flits meer vóór je thema, de bibliotheek zegt tijdens het laden niet langer \"Geen spel komt overeen met deze filters.\", het uitvoerbare bestand dat je kiest blijft gekozen, en browsermappen stapelen zich niet meer op in Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Zie de volledige changelog voor de volledige lijst."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

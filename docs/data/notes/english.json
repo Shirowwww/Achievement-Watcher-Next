@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Share your achievement steps and your presets and themes with the community, track Nintendo Switch games, sign in to GOG, pause a popup to read it, and a Steam client update no longer leaves the Millennium plugin's pages empty."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Steps gallery. Share the steps you wrote under a game's achievements (Steps > Share these steps) and import other players' in two clicks (Steps > Browse shared steps). A maintainer reads each set before it is listed."
+    },
+    {
+      "kind": "item",
+      "text": "Publish presets and themes from the app. Publish to the gallery sits next to Export, and Preset gallery and Theme gallery open the community pages."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Games on Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu and yuzu now show achievements, and TrophyNX on a modded Switch can be read from the SD card or over FTP."
+    },
+    {
+      "kind": "item",
+      "text": "GOG account (#299). Sign in from Settings > Accounts and every game you own shows with its achievements, unlock dates and rarity, even without GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Pause and enlarge a popup. A key (Alt+P by default) or a controller combo (Guide+B) freezes the popup as a full card with the game's progress. Off by default."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft achievement proxy. For Ubisoft releases the Ubisoft fix cannot change, such as RELOADED copies: turn it on in Settings > Ubisoft, and Game Health sets it up and can take it back out. Based on Mofi's Ubisoft_Ach_Hub."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI on every PC runtime (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner and others are found on their own and share one card, with or without Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Achievement Notifier theme packs such as AETHER now import with their own card, and each preset can have its own position."
+    },
+    {
+      "kind": "item",
+      "text": "Library: a sort menu, collections you can reorder, a \"Needs attention\" view for games that need repair, a tighter compact profile, and playtime per game in Library stats."
+    },
+    {
+      "kind": "heading",
+      "text": "Also new"
+    },
+    {
+      "kind": "item",
+      "text": "More games found on their own: God of War Collection PC (#297), Killzone 2 PC (#307) and SteamFix (FreeTP.Org) games, plus Xbox account support on Linux (#296) and better pictures for RecompLauncher achievements."
+    },
+    {
+      "kind": "item",
+      "text": "Notifications: your own text and preset for the playtime popups, a Steam toast look on Linux (#298), and an option to hide the \"when you unlocked it\" rate line."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): toasts in Game Mode show the rarity and the progress bar in full (Decky plugin 0.4.0), and AW Next comes back when you return from Desktop Mode."
+    },
+    {
+      "kind": "item",
+      "text": "Steam and Ubisoft: achievements are back on Steam's pages with the December 2026 Steam client (Millennium plugin 0.1.7), and Ubisoft games cracked with a loader that forwards to the crack no longer get a fix that stopped them from starting."
+    },
+    {
+      "kind": "item",
+      "text": "Fixes: no more blue flash before your theme, the library no longer says \"No game matches these filters.\" while it loads, the executable you pick stays picked, and browser folders no longer pile up in Temp."
+    },
+    {
+      "kind": "text",
+      "text": "See the full changelog for the complete list."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

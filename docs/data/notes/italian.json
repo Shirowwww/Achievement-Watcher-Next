@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Condividi con la community i tuoi passaggi per gli obiettivi, i tuoi preset e i tuoi temi, tieni traccia dei giochi Nintendo Switch, accedi a GOG, metti in pausa un popup per leggerlo, e un aggiornamento del client Steam non lascia più vuote le pagine del plugin per Millennium."
+    },
+    {
+      "kind": "heading",
+      "text": "In evidenza"
+    },
+    {
+      "kind": "item",
+      "text": "Galleria dei passaggi. Condividi i passaggi che hai scritto sotto gli obiettivi di un gioco (Passaggi > Condividi questi passaggi) e importa quelli di altri giocatori in due clic (Passaggi > Sfoglia passaggi condivisi). Un responsabile legge ogni raccolta prima che venga elencata."
+    },
+    {
+      "kind": "item",
+      "text": "Pubblica preset e temi direttamente dall'app. Pubblica nella galleria si trova accanto a Esporta, e Galleria dei preset e Galleria dei temi aprono le pagine della community."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. I giochi su Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu e yuzu ora mostrano gli obiettivi, e TrophyNX su una Switch moddata si può leggere dalla scheda SD o via FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Account GOG (#299). Accedi da Impostazioni > Account e ogni gioco che possiedi compare con i suoi obiettivi, le date di sblocco e la rarità, anche senza GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Metti in pausa e ingrandisci un popup. Un tasto (Alt+P per impostazione predefinita) o una combinazione del controller (Guide+B) blocca il popup come scheda completa con i progressi del gioco. Disattivato per impostazione predefinita."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy degli obiettivi Ubisoft. Per le uscite Ubisoft che la correzione Ubisoft non può modificare, come le copie RELOADED: attivalo in Impostazioni > Ubisoft, e Stato dei giochi lo configura e può anche rimuoverlo. Basato su Ubisoft_Ach_Hub di Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI su tutti i runtime per PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner e altri vengono trovati da soli e condividono un'unica scheda, con o senza Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "I pacchetti di temi di Steam Achievement Notifier come AETHER ora si importano con la propria scheda, e ogni preset può avere la sua posizione."
+    },
+    {
+      "kind": "item",
+      "text": "Libreria: un menu di ordinamento, raccolte che puoi riordinare, una vista \"Da verificare\" per i giochi da riparare, un profilo compatto più stretto e il tempo di gioco per ogni gioco nelle Statistiche della libreria."
+    },
+    {
+      "kind": "heading",
+      "text": "Altre novità"
+    },
+    {
+      "kind": "item",
+      "text": "Più giochi trovati da soli: God of War Collection PC (#297), Killzone 2 PC (#307) e i giochi SteamFix (FreeTP.Org), oltre al supporto degli account Xbox su Linux (#296) e immagini migliori per gli obiettivi di RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Notifiche: testo e preset personalizzati per i popup del tempo di gioco, un aspetto da notifica di Steam su Linux (#298) e un'opzione per nascondere la riga della percentuale \"allo sblocco\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): le notifiche in Game Mode mostrano per intero la rarità e la barra di avanzamento (plugin Decky 0.4.0), e AW Next torna quando rientri dalla modalità Desktop."
+    },
+    {
+      "kind": "item",
+      "text": "Steam e Ubisoft: gli obiettivi sono tornati nelle pagine di Steam con il client Steam di dicembre 2026 (plugin Millennium 0.1.7), e i giochi Ubisoft crackati con un loader che inoltra al crack non ricevono più una correzione che ne impediva l'avvio."
+    },
+    {
+      "kind": "item",
+      "text": "Correzioni: niente più lampo blu prima del tuo tema, la libreria non dice più \"Nessun gioco corrisponde a questi filtri.\" mentre si carica, l'eseguibile che scegli resta scelto e le cartelle del browser non si accumulano più in Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta il changelog completo per l'elenco completo."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

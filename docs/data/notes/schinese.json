@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "与社区分享你的成就步骤、预设和主题，追踪 Nintendo Switch 游戏，登录 GOG，暂停弹窗慢慢阅读，Steam 客户端更新也不再让 Millennium 插件的页面变空。"
+    },
+    {
+      "kind": "heading",
+      "text": "主要亮点"
+    },
+    {
+      "kind": "item",
+      "text": "步骤库。分享你写在游戏成就下方的步骤（步骤 > 分享这些步骤），两次点击即可导入其他玩家的步骤（步骤 > 浏览共享步骤）。每套步骤在列出前都会由维护者审阅。"
+    },
+    {
+      "kind": "item",
+      "text": "在应用内发布预设和主题。发布到图库就在导出旁边，预设图库和主题图库会打开社区页面。"
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch。Ryujinx、Ryubing、Eden、Citron、Sudachi、Suyu 和 yuzu 上的游戏现在会显示成就，改装 Switch 上的 TrophyNX 可以从 SD 卡或通过 FTP 读取。"
+    },
+    {
+      "kind": "item",
+      "text": "GOG 账号 (#299)。在设置 > 账号中登录后，你拥有的每款游戏都会带着成就、解锁日期和稀有度显示出来，即使没有 GOG Galaxy。"
+    },
+    {
+      "kind": "item",
+      "text": "暂停并放大弹窗。按一个键（默认 Alt+P）或手柄组合键（Guide+B），即可将弹窗定格为带游戏进度的完整卡片。默认关闭。"
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft 成就代理。用于 Ubisoft 修复无法更改的 Ubisoft 版本，例如 RELOADED 版本：在设置 > Ubisoft 中开启，游戏状态会为其完成设置，也能将其移除。基于 Mofi 的 Ubisoft_Ach_Hub。"
+    },
+    {
+      "kind": "item",
+      "text": "支持所有 PC 运行环境的 Grand Theft Auto VI (#241)。VODKA、LarpCity、Larp More Better、Tequila、MiniXS、Darner 等会被自动发现并共用一张卡片，无论是否使用 Meritline。"
+    },
+    {
+      "kind": "item",
+      "text": "AETHER 等 Steam Achievement Notifier 主题包现在可带着自己的卡片导入，每个预设都可以有自己的位置。"
+    },
+    {
+      "kind": "item",
+      "text": "游戏库：新增排序菜单、可重新排序的收藏集、用于需要修复的游戏的“需要检查”视图、更紧凑的精简个人资料，以及库统计中的单个游戏游玩时长。"
+    },
+    {
+      "kind": "heading",
+      "text": "其他新功能"
+    },
+    {
+      "kind": "item",
+      "text": "更多游戏可被自动发现：God of War Collection PC (#297)、Killzone 2 PC (#307) 和 SteamFix (FreeTP.Org) 游戏，另外 Linux 上支持 Xbox 账号 (#296)，RecompLauncher 成就的图片也更好了。"
+    },
+    {
+      "kind": "item",
+      "text": "通知：游玩时长弹窗可使用你自己的文字和预设，Linux 上提供 Steam 风格的通知外观 (#298)，还可以隐藏“解锁时”的比例行。"
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298)：游戏模式中的通知完整显示稀有度和进度条（Decky 插件 0.4.0），从桌面模式返回时 AW Next 会重新出现。"
+    },
+    {
+      "kind": "item",
+      "text": "Steam 和 Ubisoft：使用 2026 年 12 月的 Steam 客户端时，成就重新出现在 Steam 页面上（Millennium 插件 0.1.7）；使用会转发给破解的加载器破解的 Ubisoft 游戏，不再收到导致其无法启动的修复。"
+    },
+    {
+      "kind": "item",
+      "text": "修复：主题加载前不再闪蓝色，游戏库加载时不再显示“没有符合这些筛选条件的游戏。”，你选择的可执行文件会保持选中，浏览器文件夹不再堆积在 Temp 中。"
+    },
+    {
+      "kind": "text",
+      "text": "完整列表请查看完整更新日志。"
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

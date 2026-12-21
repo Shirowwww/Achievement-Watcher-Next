@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Compartilhe com a comunidade suas etapas de conquistas, predefinições e temas, acompanhe jogos do Nintendo Switch, entre na GOG, pause um pop-up para lê-lo, e uma atualização do cliente Steam não deixa mais vazias as páginas do plugin do Millennium."
+    },
+    {
+      "kind": "heading",
+      "text": "Destaques"
+    },
+    {
+      "kind": "item",
+      "text": "Galeria de etapas. Compartilhe as etapas que você escreveu sob as conquistas de um jogo (Etapas > Compartilhar estas etapas) e importe as de outros jogadores em dois cliques (Etapas > Explorar etapas compartilhadas). Um mantenedor lê cada conjunto antes de ele ser listado."
+    },
+    {
+      "kind": "item",
+      "text": "Publique predefinições e temas direto do app. Publicar na galeria fica ao lado de Exportar, e Galeria de predefinições e Galeria de temas abrem as páginas da comunidade."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Jogos no Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu e yuzu agora mostram conquistas, e o TrophyNX em um Switch modificado pode ser lido do cartão SD ou via FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Conta GOG (#299). Entre em Configurações > Contas e todos os jogos que você possui aparecem com suas conquistas, datas de desbloqueio e raridade, mesmo sem o GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Pausar e ampliar um pop-up. Uma tecla (Alt+P por padrão) ou uma combinação no controle (Guide+B) congela o pop-up como um cartão completo com o progresso do jogo. Desativado por padrão."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy de conquistas da Ubisoft. Para lançamentos da Ubisoft que a correção Ubisoft não consegue modificar, como cópias RELOADED: ative em Configurações > Ubisoft, e Estado do jogo o instala e pode removê-lo. Baseado no Ubisoft_Ach_Hub de Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI em todos os runtimes de PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner e outros são encontrados sozinhos e compartilham um único cartão, com ou sem Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Pacotes de temas do Steam Achievement Notifier, como o AETHER, agora são importados com seu próprio cartão, e cada predefinição pode ter sua própria posição."
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteca: um menu de ordenação, coleções que você pode reordenar, uma visão \"Requer atenção\" para jogos que precisam de reparo, um perfil compacto mais enxuto e o tempo de jogo por jogo nas Estatísticas da biblioteca."
+    },
+    {
+      "kind": "heading",
+      "text": "Mais novidades"
+    },
+    {
+      "kind": "item",
+      "text": "Mais jogos encontrados sozinhos: God of War Collection PC (#297), Killzone 2 PC (#307) e jogos SteamFix (FreeTP.Org), além de suporte a contas Xbox no Linux (#296) e imagens melhores para as conquistas do RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Notificações: seu próprio texto e predefinição para os pop-ups de tempo de jogo, um visual de toast da Steam no Linux (#298) e uma opção para ocultar a linha da taxa \"quando você desbloqueou\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): os toasts no Modo Jogo mostram a raridade e a barra de progresso por inteiro (plugin do Decky 0.4.0), e o AW Next volta quando você retorna do Modo Desktop."
+    },
+    {
+      "kind": "item",
+      "text": "Steam e Ubisoft: as conquistas voltaram às páginas da Steam com o cliente Steam de dezembro de 2026 (plugin do Millennium 0.1.7), e jogos da Ubisoft crackeados com um loader que repassa para o crack não recebem mais uma correção que os impedia de iniciar."
+    },
+    {
+      "kind": "item",
+      "text": "Correções: acabou o flash azul antes do seu tema, a biblioteca não diz mais \"Nenhum jogo corresponde a estes filtros.\" enquanto carrega, o executável que você escolhe continua escolhido, e pastas de navegador não se acumulam mais em Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Veja o changelog completo para a lista completa."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

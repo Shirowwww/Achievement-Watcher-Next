@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Del dine præstationstrin, presets og temaer med fællesskabet, følg Nintendo Switch-spil, log ind på GOG, sæt en popup på pause for at læse den, og en opdatering af Steam-klienten efterlader ikke længere Millennium-pluginets sider tomme."
+    },
+    {
+      "kind": "heading",
+      "text": "Højdepunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Trin-galleri. Del de trin, du har skrevet under et spils præstationer (Trin > Del disse trin), og importér andre spilleres med to klik (Trin > Gennemse delte trin). En vedligeholder læser hvert sæt, før det bliver vist."
+    },
+    {
+      "kind": "item",
+      "text": "Udgiv presets og temaer fra appen. Udgiv i galleriet ligger ved siden af Eksportér, og Preset-galleri og Temagalleri åbner fællesskabets sider."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Spil på Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu og yuzu viser nu præstationer, og TrophyNX på en moddet Switch kan læses fra SD-kortet eller over FTP."
+    },
+    {
+      "kind": "item",
+      "text": "GOG-konto (#299). Log ind fra Indstillinger > Konti, og alle de spil, du ejer, vises med deres præstationer, oplåsningsdatoer og sjældenhed, også uden GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Sæt en pop-up på pause og forstør den. En tast (Alt+P som standard) eller en controllerkombination (Guide+B) fastfryser pop-up'en som et fuldt kort med spillets fremskridt. Slået fra som standard."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft-præstationsproxy. Til Ubisoft-udgivelser, som Ubisoft-rettelsen ikke kan ændre, f.eks. RELOADED-kopier: slå den til i Indstillinger > Ubisoft, så sætter Spillets tilstand den op og kan fjerne den igen. Bygger på Mofis Ubisoft_Ach_Hub."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI på alle pc-runtimes (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner og andre findes af sig selv og deler ét kort, med eller uden Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Temapakker fra Steam Achievement Notifier som AETHER importeres nu med deres eget kort, og hvert preset kan have sin egen placering."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliotek: en sorteringsmenu, samlinger, du kan omarrangere, en visning \"Kræver opmærksomhed\" til spil, der skal repareres, en strammere kompakt profil og spilletid pr. spil i Biblioteksstatistik."
+    },
+    {
+      "kind": "heading",
+      "text": "Også nyt"
+    },
+    {
+      "kind": "item",
+      "text": "Flere spil findes af sig selv: God of War Collection PC (#297), Killzone 2 PC (#307) og SteamFix-spil (FreeTP.Org), plus understøttelse af Xbox-konto på Linux (#296) og bedre billeder til RecompLauncher-præstationer."
+    },
+    {
+      "kind": "item",
+      "text": "Notifikationer: din egen tekst og preset til spilletidspopups, et Steam-toastudseende på Linux (#298) og en mulighed for at skjule linjen med andelen \"da du låste den op\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): toasts i Game Mode viser sjældenheden og hele statuslinjen (Decky-plugin 0.4.0), og AW Next kommer igen, når du vender tilbage fra skrivebordstilstand."
+    },
+    {
+      "kind": "item",
+      "text": "Steam og Ubisoft: præstationerne er tilbage på Steams sider med Steam-klienten fra december 2026 (Millennium-plugin 0.1.7), og Ubisoft-spil cracket med en loader, der videresender til cracket, får ikke længere en rettelse, der forhindrede dem i at starte."
+    },
+    {
+      "kind": "item",
+      "text": "Rettelser: ikke flere blå blink før dit tema, biblioteket siger ikke længere \"Intet spil matcher disse filtre.\", mens det indlæses, den programfil, du vælger, bliver ved med at være valgt, og browsermapper hober sig ikke længere op i Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Se den fulde changelog for den komplette liste."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

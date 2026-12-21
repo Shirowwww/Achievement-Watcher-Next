@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Sdílejte s komunitou své kroky k úspěchům, předvolby a motivy, sledujte hry z Nintendo Switch, přihlaste se do GOG, pozastavte vyskakovací okno a přečtěte si ho, a aktualizace klienta Steam už nenechá stránky pluginu pro Millennium prázdné."
+    },
+    {
+      "kind": "heading",
+      "text": "Hlavní novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Galerie kroků. Sdílejte kroky, které jste napsali pod úspěchy hry (Kroky > Sdílet tyto kroky), a kroky ostatních hráčů importujte dvěma kliknutími (Kroky > Procházet sdílené kroky). Každou sadu si před zveřejněním přečte správce."
+    },
+    {
+      "kind": "item",
+      "text": "Zveřejňování předvoleb a motivů přímo z aplikace. Zveřejnit v galerii najdete vedle tlačítka Exportovat a Galerie předvoleb a Galerie motivů otevřou komunitní stránky."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Hry v Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu a yuzu nyní zobrazují úspěchy a TrophyNX na upraveném Switchi lze načíst z karty SD nebo přes FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Účet GOG (#299). Přihlaste se v Nastavení > Účty a každá vaše hra se zobrazí se svými úspěchy, daty odemknutí a vzácností, i bez GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Pozastavení a zvětšení vyskakovacího okna. Klávesa (ve výchozím nastavení Alt+P) nebo kombinace na ovladači (Guide+B) zastaví okno jako velkou kartu s postupem ve hře. Ve výchozím stavu vypnuto."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy úspěchů pro Ubisoft. Pro vydání od Ubisoftu, která oprava Ubisoft nedokáže upravit, například kopie RELOADED: zapněte ho v Nastavení > Ubisoft a Stav hry ho nastaví a umí ho zase odebrat. Vychází z Ubisoft_Ach_Hub od Mofiho."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI na všech PC runtimech (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner a další se najdou samy a sdílejí jednu kartu, s Meritline i bez něj."
+    },
+    {
+      "kind": "item",
+      "text": "Balíčky motivů ze Steam Achievement Notifier, například AETHER, se nyní importují s vlastní kartou a každá předvolba může mít vlastní umístění."
+    },
+    {
+      "kind": "item",
+      "text": "Knihovna: nabídka řazení, kolekce, jejichž pořadí můžete měnit, zobrazení \"Vyžaduje pozornost\" pro hry, které potřebují opravu, úspornější kompaktní profil a herní čas u jednotlivých her ve Statistikách knihovny."
+    },
+    {
+      "kind": "heading",
+      "text": "Další novinky"
+    },
+    {
+      "kind": "item",
+      "text": "Více her se najde samo: God of War Collection PC (#297), Killzone 2 PC (#307) a hry SteamFix (FreeTP.Org), k tomu podpora účtu Xbox na Linuxu (#296) a lepší obrázky k úspěchům RecompLauncheru."
+    },
+    {
+      "kind": "item",
+      "text": "Oznámení: vlastní text a předvolba pro okna o herním čase, vzhled oznámení Steamu na Linuxu (#298) a možnost skrýt řádek s podílem \"při odemčení\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): oznámení v herním režimu zobrazují vzácnost a celý ukazatel postupu (plugin pro Decky 0.4.0) a AW Next se vrátí, když se přepnete zpět z režimu plochy."
+    },
+    {
+      "kind": "item",
+      "text": "Steam a Ubisoft: s klientem Steam z prosince 2026 jsou úspěchy zpět na stránkách Steamu (plugin pro Millennium 0.1.7) a hry Ubisoftu cracknuté loaderem, který předává volání cracku, už nedostávají opravu, která jim bránila ve spuštění."
+    },
+    {
+      "kind": "item",
+      "text": "Opravy: konec modrého probliknutí před vaším motivem, knihovna při načítání už nehlásí \"Těmto filtrům neodpovídá žádná hra.\", vybraný spustitelný soubor zůstane vybraný a složky prohlížeče se už nehromadí v Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Úplný seznam najdete v úplném seznamu změn."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

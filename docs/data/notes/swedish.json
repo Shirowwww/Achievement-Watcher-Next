@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Dela dina prestationssteg och dina förinställningar och teman med communityn, spåra Nintendo Switch-spel, logga in på GOG, pausa en popup för att läsa den, och en uppdatering av Steam-klienten lämnar inte längre Millennium-tilläggets sidor tomma."
+    },
+    {
+      "kind": "heading",
+      "text": "Höjdpunkter"
+    },
+    {
+      "kind": "item",
+      "text": "Steggalleri. Dela stegen du har skrivit under ett spels prestationer (Steg > Dela de här stegen) och importera andra spelares med två klick (Steg > Bläddra bland delade steg). En underhållare läser varje uppsättning innan den listas."
+    },
+    {
+      "kind": "item",
+      "text": "Publicera förinställningar och teman från appen. Publicera i galleriet ligger bredvid Exportera, och Förinställningsgalleri och Temagalleri öppnar communityns sidor."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Spel i Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu och yuzu visar nu prestationer, och TrophyNX på en moddad Switch kan läsas från SD-kortet eller via FTP."
+    },
+    {
+      "kind": "item",
+      "text": "GOG-konto (#299). Logga in från Inställningar > Konton så visas alla spel du äger med prestationer, upplåsningsdatum och sällsynthet, även utan GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Pausa och förstora en popup. En tangent (Alt+P som standard) eller en kontrollerkombination (Guide+B) fryser popupen som ett helt kort med spelets förlopp. Av som standard."
+    },
+    {
+      "kind": "item",
+      "text": "Prestationsproxy för Ubisoft. För Ubisoft-utgåvor som Ubisoft-fixen inte kan ändra, till exempel RELOADED-kopior: slå på den i Inställningar > Ubisoft, så ställer Spelets hälsa in den och kan ta bort den igen. Baserad på Mofis Ubisoft_Ach_Hub."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI på alla PC-runtimes (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner och andra hittas av sig själva och delar ett kort, med eller utan Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Temapaket från Steam Achievement Notifier, som AETHER, importeras nu med sitt eget kort, och varje förinställning kan ha sin egen position."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliotek: en sorteringsmeny, samlingar som du kan ordna om, en vy \"Behöver åtgärdas\" för spel som behöver lagas, en tätare kompakt profil och speltid per spel i Biblioteksstatistik."
+    },
+    {
+      "kind": "heading",
+      "text": "Även nytt"
+    },
+    {
+      "kind": "item",
+      "text": "Fler spel hittas av sig själva: God of War Collection PC (#297), Killzone 2 PC (#307) och SteamFix-spel (FreeTP.Org), plus stöd för Xbox-konto på Linux (#296) och bättre bilder för RecompLauncher-prestationer."
+    },
+    {
+      "kind": "item",
+      "text": "Aviseringar: din egen text och förinställning för speltidspopupar, ett Steam-liknande aviseringsutseende på Linux (#298) och ett alternativ för att dölja andelsraden \"när du låste upp den\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): aviseringar i spelläget visar sällsyntheten och förloppsindikatorn i sin helhet (Decky-tillägg 0.4.0), och AW Next kommer tillbaka när du går tillbaka från skrivbordsläget."
+    },
+    {
+      "kind": "item",
+      "text": "Steam och Ubisoft: prestationerna är tillbaka på Steams sidor med Steam-klienten från december 2026 (Millennium-tillägg 0.1.7), och Ubisoft-spel crackade med en loader som skickar vidare till cracken får inte längre en fix som hindrade dem från att starta."
+    },
+    {
+      "kind": "item",
+      "text": "Rättelser: inget mer blått blink före ditt tema, biblioteket säger inte längre \"Inget spel matchar dessa filter.\" medan det läses in, den körbara fil du väljer förblir vald och webbläsarmappar samlas inte längre i Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Se hela ändringsloggen för den fullständiga listan."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

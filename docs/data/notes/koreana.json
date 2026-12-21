@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "도전 과제 단계와 프리셋, 테마를 커뮤니티와 공유하고, Nintendo Switch 게임을 추적하고, GOG에 로그인하고, 팝업을 일시 정지해 읽을 수 있습니다. 또한 Steam 클라이언트가 업데이트되어도 Millennium 플러그인 페이지가 더 이상 비지 않습니다."
+    },
+    {
+      "kind": "heading",
+      "text": "주요 기능"
+    },
+    {
+      "kind": "item",
+      "text": "단계 갤러리. 게임의 도전 과제 아래에 작성한 단계를 공유하고(단계 > 이 단계 공유하기), 다른 플레이어의 단계를 두 번의 클릭으로 가져오세요(단계 > 공유된 단계 둘러보기). 각 묶음은 목록에 올라가기 전에 관리자가 확인합니다."
+    },
+    {
+      "kind": "item",
+      "text": "앱에서 프리셋과 테마를 게시하세요. 갤러리에 게시는 내보내기 옆에 있으며, 프리셋 갤러리와 테마 갤러리는 커뮤니티 페이지를 엽니다."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu, yuzu의 게임에 이제 도전 과제가 표시되며, 개조한 Switch의 TrophyNX는 SD 카드나 FTP로 읽을 수 있습니다."
+    },
+    {
+      "kind": "item",
+      "text": "GOG 계정 (#299). 설정 > 계정에서 로그인하면 GOG Galaxy 없이도 보유한 모든 게임이 도전 과제, 달성 날짜, 희귀도와 함께 표시됩니다."
+    },
+    {
+      "kind": "item",
+      "text": "팝업 일시 정지 및 확대. 키(기본값 Alt+P)나 컨트롤러 조합(Guide+B)을 누르면 팝업이 게임 진행도가 담긴 큰 카드로 고정됩니다. 기본값은 꺼짐입니다."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft 도전 과제 프록시. RELOADED 사본처럼 Ubisoft 수정으로 바꿀 수 없는 Ubisoft 릴리스를 위한 기능입니다. 설정 > Ubisoft에서 켜면 게임 상태에서 설치하고 다시 제거할 수도 있습니다. Mofi의 Ubisoft_Ach_Hub를 기반으로 합니다."
+    },
+    {
+      "kind": "item",
+      "text": "모든 PC 런타임의 Grand Theft Auto VI (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner 등이 자동으로 검색되며, Meritline이 있든 없든 하나의 카드를 공유합니다."
+    },
+    {
+      "kind": "item",
+      "text": "AETHER 같은 Steam Achievement Notifier 테마 팩을 이제 전용 카드와 함께 가져올 수 있고, 프리셋마다 위치를 따로 지정할 수 있습니다."
+    },
+    {
+      "kind": "item",
+      "text": "라이브러리: 정렬 메뉴, 순서를 바꿀 수 있는 컬렉션, 복구가 필요한 게임을 모은 \"확인 필요\" 보기, 더 촘촘해진 간결한 프로필, 라이브러리 통계의 게임별 플레이 시간."
+    },
+    {
+      "kind": "heading",
+      "text": "그 밖의 새 기능"
+    },
+    {
+      "kind": "item",
+      "text": "더 많은 게임이 자동으로 검색됩니다: God of War Collection PC (#297), Killzone 2 PC (#307), SteamFix (FreeTP.Org) 게임. 또한 Linux의 Xbox 계정 지원 (#296)과 더 나아진 RecompLauncher 도전 과제 이미지가 추가되었습니다."
+    },
+    {
+      "kind": "item",
+      "text": "알림: 플레이 시간 팝업에 직접 정한 문구와 프리셋을 쓸 수 있고, Linux에서 Steam 스타일 토스트를 사용할 수 있으며 (#298), \"달성 당시\" 비율 줄을 숨기는 옵션이 추가되었습니다."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): 게임 모드의 토스트가 희귀도와 진행 막대를 온전히 보여 주며(Decky 플러그인 0.4.0), 데스크톱 모드에서 돌아오면 AW Next도 다시 실행됩니다."
+    },
+    {
+      "kind": "item",
+      "text": "Steam과 Ubisoft: 2026년 12월 Steam 클라이언트에서 Steam 페이지에 도전 과제가 다시 표시되며(Millennium 플러그인 0.1.7), 크랙으로 전달하는 로더로 크랙된 Ubisoft 게임에는 실행을 막던 수정이 더 이상 적용되지 않습니다."
+    },
+    {
+      "kind": "item",
+      "text": "수정: 테마가 나오기 전의 파란 깜빡임이 사라지고, 라이브러리를 불러오는 동안 \"이 필터와 일치하는 게임이 없습니다.\"라는 문구가 더 이상 나오지 않으며, 선택한 실행 파일이 그대로 유지되고, 브라우저 폴더가 Temp에 쌓이지 않습니다."
+    },
+    {
+      "kind": "text",
+      "text": "전체 목록은 전체 변경 내역을 확인하세요."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

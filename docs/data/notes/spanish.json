@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Comparte con la comunidad tus pasos de logros y tus presets y temas, sigue juegos de Nintendo Switch, inicia sesión en GOG, pausa una ventana emergente para leerla, y una actualización del cliente de Steam ya no deja vacías las páginas del plugin de Millennium."
+    },
+    {
+      "kind": "heading",
+      "text": "Lo más destacado"
+    },
+    {
+      "kind": "item",
+      "text": "Galería de pasos. Comparte los pasos que has escrito bajo los logros de un juego (Pasos > Compartir estos pasos) e importa los de otros jugadores en dos clics (Pasos > Explorar pasos compartidos). Un responsable del proyecto lee cada conjunto antes de publicarlo."
+    },
+    {
+      "kind": "item",
+      "text": "Publica presets y temas desde la app. Publicar en la galería está junto a Exportar, y Galería de presets y Galería de temas abren las páginas de la comunidad."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Los juegos en Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu y yuzu ahora muestran logros, y TrophyNX en una Switch modificada se puede leer desde la tarjeta SD o por FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Cuenta de GOG (#299). Inicia sesión desde Ajustes > Cuentas y todos los juegos que tienes aparecen con sus logros, fechas de desbloqueo y rareza, incluso sin GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Pausa y amplía una ventana emergente. Una tecla (Alt+P por defecto) o una combinación del mando (Guide+B) congela la ventana como una tarjeta completa con el progreso del juego. Desactivado por defecto."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy de logros de Ubisoft. Para lanzamientos de Ubisoft que el arreglo de Ubisoft no puede cambiar, como las copias RELOADED: actívalo en Ajustes > Ubisoft, y Estado del juego lo configura y puede volver a quitarlo. Basado en Ubisoft_Ach_Hub de Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI en todos los runtimes de PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner y otros se encuentran solos y comparten una sola ficha, con o sin Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Los paquetes de temas de Steam Achievement Notifier, como AETHER, ahora se importan con su propia tarjeta, y cada preset puede tener su propia posición."
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteca: un menú para ordenar, colecciones que puedes reordenar, una vista \"Requiere atención\" para los juegos que necesitan reparación, un perfil compacto más ajustado y el tiempo de juego por juego en Estadísticas de la biblioteca."
+    },
+    {
+      "kind": "heading",
+      "text": "También nuevo"
+    },
+    {
+      "kind": "item",
+      "text": "Más juegos encontrados por sí solos: God of War Collection PC (#297), Killzone 2 PC (#307) y los juegos SteamFix (FreeTP.Org), además de compatibilidad con cuentas de Xbox en Linux (#296) y mejores imágenes para los logros de RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Notificaciones: tu propio texto y preset para las ventanas de tiempo de juego, un aspecto de aviso de Steam en Linux (#298) y una opción para ocultar la línea del porcentaje \"al desbloquearlo\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): los avisos en el modo Juego muestran completas la rareza y la barra de progreso (plugin de Decky 0.4.0), y AW Next vuelve cuando regresas del modo Escritorio."
+    },
+    {
+      "kind": "item",
+      "text": "Steam y Ubisoft: los logros vuelven a las páginas de Steam con el cliente de Steam de diciembre de 2026 (plugin de Millennium 0.1.7), y los juegos de Ubisoft crackeados con un loader que reenvía al crack ya no reciben un arreglo que les impedía iniciarse."
+    },
+    {
+      "kind": "item",
+      "text": "Correcciones: se acabó el destello azul antes de tu tema, la biblioteca ya no dice \"Ningún juego coincide con estos filtros.\" mientras carga, el ejecutable que eliges se mantiene elegido y las carpetas del navegador ya no se acumulan en Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta el registro de cambios completo para ver la lista completa."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

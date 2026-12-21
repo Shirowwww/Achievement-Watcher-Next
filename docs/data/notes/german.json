@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Teile deine Erfolgsschritte, Presets und Designs mit der Community, verfolge Nintendo-Switch-Spiele, melde dich bei GOG an, pausiere ein Popup, um es zu lesen, und ein Update des Steam-Clients lässt die Seiten des Millennium-Plugins nicht mehr leer."
+    },
+    {
+      "kind": "heading",
+      "text": "Highlights"
+    },
+    {
+      "kind": "item",
+      "text": "Schritte-Galerie. Teile die Schritte, die du unter den Erfolgen eines Spiels geschrieben hast (Schritte > Diese Schritte teilen), und importiere die anderer Spieler mit zwei Klicks (Schritte > Geteilte Schritte durchsuchen). Ein Maintainer liest jeden Satz, bevor er gelistet wird."
+    },
+    {
+      "kind": "item",
+      "text": "Presets und Designs aus der App veröffentlichen. In der Galerie veröffentlichen steht neben Exportieren, und Preset-Galerie und Design-Galerie öffnen die Seiten der Community."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Spiele auf Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu und yuzu zeigen jetzt Erfolge, und TrophyNX auf einer gemoddeten Switch lässt sich von der SD-Karte oder per FTP auslesen."
+    },
+    {
+      "kind": "item",
+      "text": "GOG-Konto (#299). Melde dich unter Einstellungen > Konten an, und jedes deiner Spiele erscheint mit seinen Erfolgen, Freischaltdaten und der Seltenheit, auch ohne GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Popup pausieren und vergrößern. Eine Taste (standardmäßig Alt+P) oder eine Controller-Kombination (Guide+B) friert das Popup als vollständige Karte mit dem Spielfortschritt ein. Standardmäßig aus."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft-Erfolgs-Proxy. Für Ubisoft-Veröffentlichungen, die der Ubisoft-Fix nicht ändern kann, etwa RELOADED-Kopien: Aktiviere ihn unter Einstellungen > Ubisoft, und Spielzustand richtet ihn ein und kann ihn wieder entfernen. Basiert auf Ubisoft_Ach_Hub von Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI auf jeder PC-Runtime (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner und weitere werden von selbst gefunden und teilen sich eine Karte, mit oder ohne Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Theme-Pakete von Steam Achievement Notifier wie AETHER werden jetzt mit eigener Karte importiert, und jedes Preset kann eine eigene Position haben."
+    },
+    {
+      "kind": "item",
+      "text": "Bibliothek: ein Sortiermenü, Sammlungen, die du neu anordnen kannst, eine Ansicht \"Zu prüfen\" für Spiele, die repariert werden müssen, ein kompakteres Kompaktprofil und die Spielzeit pro Spiel in der Bibliotheksstatistik."
+    },
+    {
+      "kind": "heading",
+      "text": "Außerdem neu"
+    },
+    {
+      "kind": "item",
+      "text": "Mehr Spiele werden von selbst gefunden: God of War Collection PC (#297), Killzone 2 PC (#307) und SteamFix-Spiele (FreeTP.Org), dazu Unterstützung für Xbox-Konten unter Linux (#296) und bessere Bilder für RecompLauncher-Erfolge."
+    },
+    {
+      "kind": "item",
+      "text": "Benachrichtigungen: eigener Text und eigenes Preset für die Spielzeit-Popups, ein Toast im Steam-Stil unter Linux (#298) und eine Option, die Quotenzeile \"bei der Freischaltung\" auszublenden."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): Toasts im Game Mode zeigen die Seltenheit und den Fortschrittsbalken vollständig (Decky-Plugin 0.4.0), und AW Next kommt zurück, wenn du aus dem Desktop-Modus zurückkehrst."
+    },
+    {
+      "kind": "item",
+      "text": "Steam und Ubisoft: Mit dem Steam-Client vom Dezember 2026 sind die Erfolge auf den Steam-Seiten zurück (Millennium-Plugin 0.1.7), und Ubisoft-Spiele, die mit einem an den Crack weiterleitenden Loader gecrackt wurden, erhalten keinen Fix mehr, der ihren Start verhindert hat."
+    },
+    {
+      "kind": "item",
+      "text": "Korrekturen: kein blaues Aufblitzen mehr vor deinem Design, die Bibliothek meldet beim Laden nicht mehr \"Kein Spiel entspricht diesen Filtern.\", die gewählte ausführbare Datei bleibt gewählt, und Browserordner sammeln sich nicht mehr in Temp an."
+    },
+    {
+      "kind": "text",
+      "text": "Die vollständige Liste findest du im vollständigen Changelog."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

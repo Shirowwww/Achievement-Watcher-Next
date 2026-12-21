@@ -7,7 +7,7 @@ Entries are grouped as **Added**, **Improved**, **Fixed**, **Compatibility**, **
 **Website & Docs**. Releases before 3.9.0 shipped as *Achievement Watcher 3.x*; the product was
 renamed in 3.9.0 and the history is kept under one file.
 
-## Unreleased
+## 3.13.2 - 2026-12-21
 
 ### Added
 
@@ -122,30 +122,23 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
-- **Steam toasts in Game Mode show everything (#298).** The rarity, the progress count and its bar were
-  cut off: the toast now grows to Steam's two-line height, with the description, then the count, the
-  rarity and the game. Needs Decky plugin 0.4.0.
+- **Steam toasts in Game Mode show everything (#298).** A toast now carries the achievement's name and
+  description, then the progress count and its bar, the rarity and the game, in Steam's two-line
+  height. Needs Decky plugin 0.4.0.
 - **AW Next comes back in Game Mode after Desktop Mode (#298).** It kept the closed desktop's display
   and never came back up, so the Decky plugin had nothing to talk to. An update installed in Game
   Mode now restarts AW Next too.
-- **Progress no longer disappears from games started by a Steam shortcut (#298).** Such a game saves
-  under the shortcut's own number, and with "Remember seen unlocks" on AW Next stopped reading that
-  folder. When a Proton game also has an empty save in `~/.local/share`, the one holding the unlocks
-  is now used.
+- **The right save for games run through Proton (#298).** When a game has an empty save in
+  `~/.local/share` beside the real one in its Proton folder, the one holding the unlocks is now used.
 - **Re-apply emulator fix is offered again for Unreal games in a Steam library.** A game such as
   Borderlands 3, installed by Steam and set up with GBE, was taken for an official Steam copy because
   its replaced DLL sits deep in the engine folder, so the entry was missing from its menu.
 - **Settings no longer keeps a shortcut that cannot work.** Ctrl or Alt alone is refused, one already
   saved goes back to the default, and Settings says when another app already uses your shortcut.
-- **Switch FTP import finds TrophyNX on more FTP servers.** It reported "No TrophyNX folder was
-  found" on servers that list in DOS style, ignore the folder asked for, or show the SD card as a
-  storage; it now reads all of them, and the log says what each folder held.
 - **Clips keep their sound when you plug in or switch headphones.** The recorder now follows the
   sound device Windows switches to, instead of saving every later clip of that game silent.
 - **Clips cut from NVIDIA Instant Replay start at the right moment.** They could open with up to 30
   seconds of silent picture first; they now start when asked, with the sound in step.
-- **No popups for old Switch saves.** The first time AW downloaded the Switch achievement lists, it
-  could announce achievements from saves months old as if just earned. Only real new play shows now.
 - **Xbox 360 recompiled games show each achievement's own picture.** Some showed the game's icon or
   a blank because AW guessed the picture from the achievement number; it now uses the game's own
   artwork, then the picture for the real image id.
@@ -178,9 +171,6 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Uplay R1 emulator.** It gains six functions the crack's own loader provides, and demde's newer
   10-10-2026 build, which adds a `FriendsPartyInit` setting for Splinter Cell Blacklist saves. Apply
   the Ubisoft achievement fix again to get the new files.
-- **Game Mode toasts show the details (#298).** The Decky plugin now titles a toast with the
-  achievement's name and puts the description in the body, and common achievements and progress
-  toasts carry their rarity and unlock rate, like Steam's own toast.
 - **The executable you pick no longer flips back.** An executable chosen by hand for a game now
   survives a refresh, a restart and the background check, even when several games of one collection
   (the Uncharted port, say) share a folder. Unlink still returns the game to automatic.

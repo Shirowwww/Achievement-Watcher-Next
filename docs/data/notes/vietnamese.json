@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Chia sẻ các bước thành tựu, preset và chủ đề của bạn với cộng đồng, theo dõi game Nintendo Switch, đăng nhập GOG, tạm dừng một cửa sổ bật lên để đọc, và bản cập nhật ứng dụng Steam không còn làm trống các trang của plugin Millennium."
+    },
+    {
+      "kind": "heading",
+      "text": "Điểm nổi bật"
+    },
+    {
+      "kind": "item",
+      "text": "Thư viện bước. Chia sẻ các bước bạn đã viết dưới thành tựu của một game (Bước > Chia sẻ các bước này) và nhập bước của người chơi khác chỉ với hai lần nhấp (Bước > Duyệt các bước được chia sẻ). Người bảo trì dự án đọc từng bộ trước khi đưa lên danh sách."
+    },
+    {
+      "kind": "item",
+      "text": "Đăng preset và chủ đề ngay từ ứng dụng. Đăng lên thư viện nằm cạnh Xuất, còn Thư viện mẫu và Thư viện chủ đề mở các trang cộng đồng."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Game trên Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu và yuzu giờ hiện thành tựu, và TrophyNX trên máy Switch đã mod có thể được đọc từ thẻ SD hoặc qua FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Tài khoản GOG (#299). Đăng nhập từ Cài đặt > Tài khoản và mọi game bạn sở hữu sẽ hiện kèm thành tựu, ngày mở khóa và độ hiếm, kể cả khi không có GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Tạm dừng và phóng to cửa sổ bật lên. Một phím (mặc định Alt+P) hoặc tổ hợp trên tay cầm (Guide+B) giữ nguyên cửa sổ thành một thẻ đầy đủ kèm tiến độ của game. Mặc định tắt."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy thành tựu Ubisoft. Dành cho các bản phát hành Ubisoft mà bản sửa Ubisoft không thể thay đổi, chẳng hạn bản RELOADED: bật trong Cài đặt > Ubisoft, rồi Tình trạng trò chơi sẽ thiết lập và có thể gỡ nó ra. Dựa trên Ubisoft_Ach_Hub của Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI trên mọi runtime PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner và các bản khác được tự tìm thấy và dùng chung một thẻ, dù có hay không có Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Các gói chủ đề của Steam Achievement Notifier như AETHER giờ được nhập kèm thẻ riêng, và mỗi preset có thể có vị trí riêng."
+    },
+    {
+      "kind": "item",
+      "text": "Thư viện: menu sắp xếp, bộ sưu tập có thể đổi thứ tự, chế độ xem \"Cần xem lại\" cho các game cần sửa, hồ sơ thu gọn gọn hơn, và thời gian chơi theo từng game trong Thống kê thư viện."
+    },
+    {
+      "kind": "heading",
+      "text": "Cũng mới"
+    },
+    {
+      "kind": "item",
+      "text": "Nhiều game được tự tìm thấy hơn: God of War Collection PC (#297), Killzone 2 PC (#307) và game SteamFix (FreeTP.Org), cùng hỗ trợ tài khoản Xbox trên Linux (#296) và hình ảnh đẹp hơn cho thành tựu RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Thông báo: văn bản và preset riêng của bạn cho cửa sổ thời gian chơi, kiểu thông báo giống Steam trên Linux (#298), và tùy chọn ẩn dòng tỷ lệ \"khi bạn mở khóa\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): thông báo trong Game Mode hiện đầy đủ độ hiếm và thanh tiến độ (plugin Decky 0.4.0), và AW Next trở lại khi bạn quay về từ Desktop Mode."
+    },
+    {
+      "kind": "item",
+      "text": "Steam và Ubisoft: thành tựu đã trở lại trên các trang của Steam với ứng dụng Steam tháng 12 năm 2026 (plugin Millennium 0.1.7), và game Ubisoft được crack bằng loader chuyển tiếp sang bản crack không còn bị áp bản sửa khiến chúng không khởi động được."
+    },
+    {
+      "kind": "item",
+      "text": "Sửa lỗi: không còn chớp xanh trước chủ đề của bạn, thư viện không còn báo \"Không có game nào khớp với các bộ lọc này.\" trong khi đang tải, tệp thực thi bạn chọn vẫn được giữ, và các thư mục trình duyệt không còn chất đống trong Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Xem changelog đầy đủ để biết danh sách đầy đủ."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

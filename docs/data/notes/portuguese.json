@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Partilha com a comunidade os teus passos de proezas e as tuas predefinições e temas, acompanha jogos da Nintendo Switch, inicia sessão no GOG, coloca um pop-up em pausa para o ler, e uma atualização do cliente Steam já não deixa vazias as páginas do plugin Millennium."
+    },
+    {
+      "kind": "heading",
+      "text": "Destaques"
+    },
+    {
+      "kind": "item",
+      "text": "Galeria de passos. Partilha os passos que escreveste por baixo das proezas de um jogo (Passos > Partilhar estes passos) e importa os de outros jogadores em dois cliques (Passos > Explorar passos partilhados). Um responsável pelo projeto lê cada conjunto antes de o publicar."
+    },
+    {
+      "kind": "item",
+      "text": "Publica predefinições e temas a partir da aplicação. Publicar na galeria fica ao lado de Exportar, e a Galeria de predefinições e a Galeria de temas abrem as páginas da comunidade."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Os jogos no Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu e yuzu mostram agora proezas, e o TrophyNX numa Switch modificada pode ser lido a partir do cartão SD ou por FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Conta GOG (#299). Inicia sessão em Definições > Contas e todos os jogos que tens aparecem com as suas proezas, datas de desbloqueio e raridade, mesmo sem o GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Coloca um pop-up em pausa e amplia-o. Uma tecla (Alt+P por predefinição) ou uma combinação no comando (Guide+B) congela o pop-up como um cartão completo com o progresso do jogo. Desativado por predefinição."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy de proezas da Ubisoft. Para lançamentos da Ubisoft que a correção Ubisoft não consegue alterar, como cópias RELOADED: ativa-o em Definições > Ubisoft, e o Estado do jogo configura-o e consegue removê-lo de novo. Baseado no Ubisoft_Ach_Hub de Mofi."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI em todos os runtimes de PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner e outros são encontrados sozinhos e partilham uma única ficha, com ou sem Meritline."
+    },
+    {
+      "kind": "item",
+      "text": "Os pacotes de temas do Steam Achievement Notifier, como o AETHER, são agora importados com o seu próprio cartão, e cada predefinição pode ter a sua própria posição."
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteca: um menu de ordenação, coleções que podes reordenar, uma vista \"Requer atenção\" para os jogos que precisam de reparação, um perfil compacto mais apertado e o tempo de jogo por jogo nas Estatísticas da biblioteca."
+    },
+    {
+      "kind": "heading",
+      "text": "Também novo"
+    },
+    {
+      "kind": "item",
+      "text": "Mais jogos encontrados sozinhos: God of War Collection PC (#297), Killzone 2 PC (#307) e jogos SteamFix (FreeTP.Org), além de suporte para conta Xbox no Linux (#296) e melhores imagens para as proezas do RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Notificações: o teu próprio texto e predefinição para os pop-ups de tempo de jogo, um aspeto de notificação da Steam no Linux (#298) e uma opção para esconder a linha da taxa \"ao desbloquear\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): as notificações no modo de jogo mostram a raridade e a barra de progresso por inteiro (plugin Decky 0.4.0), e o AW Next regressa quando voltas do modo de ambiente de trabalho."
+    },
+    {
+      "kind": "item",
+      "text": "Steam e Ubisoft: as proezas voltaram às páginas da Steam com o cliente Steam de dezembro de 2026 (plugin Millennium 0.1.7), e os jogos da Ubisoft crackados com um loader que reencaminha para o crack já não recebem uma correção que os impedia de iniciar."
+    },
+    {
+      "kind": "item",
+      "text": "Correções: acabou o clarão azul antes do teu tema, a biblioteca já não diz \"Nenhum jogo corresponde a estes filtros.\" enquanto carrega, o executável que escolhes continua escolhido e as pastas do navegador já não se acumulam em Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Consulta o changelog completo para a lista completa."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

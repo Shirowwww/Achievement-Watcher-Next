@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Oszd meg az eredményekhez írt lépéseidet, előbeállításaidat és témáidat a közösséggel, kövesd a Nintendo Switch játékokat, jelentkezz be a GOG-ba, állítsd meg a felugró ablakot, hogy elolvashasd, és a Steam kliens frissítése többé nem hagyja üresen a Millennium bővítmény oldalait."
+    },
+    {
+      "kind": "heading",
+      "text": "Fő újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "Lépésgaléria. Oszd meg a játék eredményei alá írt lépéseidet (Lépések > Lépések megosztása), és importáld más játékosokét két kattintással (Lépések > Megosztott lépések böngészése). Minden készletet elolvas egy karbantartó, mielőtt megjelenik a listában."
+    },
+    {
+      "kind": "item",
+      "text": "Előbeállítások és témák közzététele az alkalmazásból. A Közzététel a galériában az Exportálás mellett található, az Előbeállítás-galéria és a Témagaléria pedig a közösségi oldalakat nyitja meg."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. A Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu és yuzu játékai mostantól megjelenítik az eredményeket, a moddolt Switch TrophyNX adatai pedig SD-kártyáról vagy FTP-n keresztül is beolvashatók."
+    },
+    {
+      "kind": "item",
+      "text": "GOG-fiók (#299). Jelentkezz be a Beállítások > Fiókok oldalon, és minden játékod megjelenik az eredményeivel, a feloldások dátumával és ritkaságával, GOG Galaxy nélkül is."
+    },
+    {
+      "kind": "item",
+      "text": "Felugró ablak megállítása és nagyítása. Egy billentyű (alapértelmezetten Alt+P) vagy egy kontrollerkombináció (Guide+B) teljes kártyaként befagyasztja az ablakot a játék haladásával. Alapértelmezetten ki van kapcsolva."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft teljesítmény-proxy. Azokhoz a Ubisoft kiadásokhoz, amelyeket az Ubisoft-javítás nem tud módosítani, például a RELOADED példányokhoz: kapcsold be a Beállítások > Ubisoft oldalon, a Játék állapota pedig beállítja, és el is tudja távolítani. Mofi Ubisoft_Ach_Hub projektjén alapul."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI minden PC-s futtatókörnyezeten (#241). A VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner és a többi magától megtalálható, és egy közös kártyát kap, Meritline-nal vagy anélkül."
+    },
+    {
+      "kind": "item",
+      "text": "A Steam Achievement Notifier témacsomagjai, például az AETHER, mostantól saját kártyával importálhatók, és minden előbeállításnak lehet saját pozíciója."
+    },
+    {
+      "kind": "item",
+      "text": "Könyvtár: rendezési menü, átrendezhető gyűjtemények, \"Ellenőrzendő\" nézet a javításra szoruló játékokhoz, tömörebb kompakt profil, és játékonkénti játékidő a Könyvtár statisztikái között."
+    },
+    {
+      "kind": "heading",
+      "text": "További újdonságok"
+    },
+    {
+      "kind": "item",
+      "text": "Több játék található meg magától: God of War Collection PC (#297), Killzone 2 PC (#307) és SteamFix (FreeTP.Org) játékok, valamint Xbox-fiók támogatás Linuxon (#296) és jobb képek a RecompLauncher eredményeihez."
+    },
+    {
+      "kind": "item",
+      "text": "Értesítések: saját szöveg és előbeállítás a játékidő felugró ablakaihoz, Steam-stílusú értesítés Linuxon (#298), és egy beállítás a \"a feloldáskor\" arány sorának elrejtéséhez."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): a Game Mode értesítései teljes egészében mutatják a ritkaságot és a folyamatjelző sávot (Decky bővítmény 0.4.0), és az AW Next visszatér, amikor az asztali módból visszaváltasz."
+    },
+    {
+      "kind": "item",
+      "text": "Steam és Ubisoft: a 2026. decemberi Steam klienssel az eredmények visszakerültek a Steam oldalaira (Millennium bővítmény 0.1.7), és a crackhez továbbító betöltővel feltört Ubisoft játékok már nem kapnak olyan javítást, amely megakadályozta az indulásukat."
+    },
+    {
+      "kind": "item",
+      "text": "Javítások: nincs több kék felvillanás a témád előtt, a könyvtár betöltés közben már nem írja, hogy \"Egy játék sem felel meg ezeknek a szűrőknek.\", a kiválasztott futtatható fájl kiválasztva marad, és a böngészőmappák nem gyűlnek többé a Temp mappában."
+    },
+    {
+      "kind": "text",
+      "text": "A teljes listát a teljes változásnaplóban találod."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

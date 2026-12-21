@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Jaa saavutusten vaiheesi, esiasetuksesi ja teemasi yhteisön kanssa, seuraa Nintendo Switch -pelejä, kirjaudu GOGiin, pysäytä ponnahdusikkuna lukeaksesi sen, eikä Steam-asiakasohjelman päivitys enää jätä Millennium-lisäosan sivuja tyhjiksi."
+    },
+    {
+      "kind": "heading",
+      "text": "Kohokohdat"
+    },
+    {
+      "kind": "item",
+      "text": "Vaihegalleria. Jaa pelin saavutusten alle kirjoittamasi vaiheet (Vaiheet > Jaa nämä vaiheet) ja tuo muiden pelaajien vaiheet kahdella napsautuksella (Vaiheet > Selaa jaettuja vaiheita). Ylläpitäjä lukee jokaisen kokonaisuuden ennen kuin se lisätään luetteloon."
+    },
+    {
+      "kind": "item",
+      "text": "Julkaise esiasetuksia ja teemoja suoraan sovelluksesta. Julkaise galleriaan on Vie-painikkeen vieressä, ja Esiasetusgalleria ja Teemagalleria avaavat yhteisön sivut."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Ryujinx-, Ryubing-, Eden-, Citron-, Sudachi-, Suyu- ja yuzu-pelit näyttävät nyt saavutukset, ja modatun Switchin TrophyNX voidaan lukea SD-kortilta tai FTP:n kautta."
+    },
+    {
+      "kind": "item",
+      "text": "GOG-tili (#299). Kirjaudu kohdassa Asetukset > Tilit, niin jokainen omistamasi peli näkyy saavutuksineen, avauspäivineen ja harvinaisuuksineen, myös ilman GOG Galaxya."
+    },
+    {
+      "kind": "item",
+      "text": "Pysäytä ja suurenna ponnahdusikkuna. Näppäin (oletuksena Alt+P) tai ohjaimen yhdistelmä (Guide+B) pysäyttää ikkunan kokonaiseksi kortiksi, jossa näkyy pelin edistyminen. Oletuksena pois käytöstä."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoftin saavutusvälityspalvelin. Ubisoft-julkaisuille, joita Ubisoft-korjaus ei pysty muuttamaan, kuten RELOADED-kopioille: ota se käyttöön kohdassa Asetukset > Ubisoft, niin Pelin kunto asentaa sen ja voi myös poistaa sen. Perustuu Mofin Ubisoft_Ach_Hubiin."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI kaikilla PC-ajoympäristöillä (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner ja muut löytyvät itsestään ja jakavat yhden kortin, Meritlinen kanssa tai ilman."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Achievement Notifierin teemapaketit, kuten AETHER, tuodaan nyt omine kortteineen, ja jokaisella esiasetuksella voi olla oma sijaintinsa."
+    },
+    {
+      "kind": "item",
+      "text": "Kirjasto: lajitteluvalikko, uudelleen järjestettävät kokoelmat, \"Vaatii huomiota\" -näkymä korjausta tarvitseville peleille, tiiviimpi kompakti profiili ja pelikohtainen peliaika Kirjaston tilastoissa."
+    },
+    {
+      "kind": "heading",
+      "text": "Muut uutuudet"
+    },
+    {
+      "kind": "item",
+      "text": "Useampi peli löytyy itsestään: God of War Collection PC (#297), Killzone 2 PC (#307) ja SteamFix (FreeTP.Org) -pelit, lisäksi Xbox-tilin tuki Linuxissa (#296) ja paremmat kuvat RecompLauncher-saavutuksille."
+    },
+    {
+      "kind": "item",
+      "text": "Ilmoitukset: oma teksti ja esiasetus peliaikailmoituksille, Steam-tyylinen ilmoitus Linuxissa (#298) ja asetus, jolla voi piilottaa \"kun avasit sen\" -osuusrivin."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): pelitilan ilmoitukset näyttävät harvinaisuuden ja edistymispalkin kokonaan (Decky-lisäosa 0.4.0), ja AW Next palaa, kun tulet takaisin työpöytätilasta."
+    },
+    {
+      "kind": "item",
+      "text": "Steam ja Ubisoft: saavutukset näkyvät taas Steamin sivuilla joulukuun 2026 Steam-asiakasohjelman kanssa (Millennium-lisäosa 0.1.7), eivätkä crackille välittävällä lataajalla murretut Ubisoft-pelit enää saa korjausta, joka esti niitä käynnistymästä."
+    },
+    {
+      "kind": "item",
+      "text": "Korjaukset: ei enää sinistä välähdystä ennen teemaasi, kirjasto ei enää ilmoita latautuessaan \"Mikään peli ei vastaa näitä suodattimia.\", valitsemasi suoritettava tiedosto pysyy valittuna, eivätkä selainkansiot enää kasaannu Temp-kansioon."
+    },
+    {
+      "kind": "text",
+      "text": "Koko muutosloki sisältää täydellisen luettelon."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

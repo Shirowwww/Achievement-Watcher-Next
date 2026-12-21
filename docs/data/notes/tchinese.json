@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "與社群分享你的成就步驟、預設集和佈景主題，追蹤 Nintendo Switch 遊戲，登入 GOG，暫停彈出視窗慢慢閱讀，Steam 用戶端更新也不再讓 Millennium 外掛的頁面變空白。"
+    },
+    {
+      "kind": "heading",
+      "text": "主要亮點"
+    },
+    {
+      "kind": "item",
+      "text": "步驟圖庫。分享你寫在遊戲成就下方的步驟（步驟 > 分享這些步驟），點兩下即可匯入其他玩家的步驟（步驟 > 瀏覽共享步驟）。每套步驟列出前都會由維護者審閱。"
+    },
+    {
+      "kind": "item",
+      "text": "在應用程式內發布預設集和佈景主題。發布到圖庫就在匯出旁邊，預設集圖庫和佈景主題圖庫會開啟社群頁面。"
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch。Ryujinx、Ryubing、Eden、Citron、Sudachi、Suyu 和 yuzu 上的遊戲現在會顯示成就，改機 Switch 上的 TrophyNX 可以從 SD 卡或透過 FTP 讀取。"
+    },
+    {
+      "kind": "item",
+      "text": "GOG 帳號 (#299)。在設定 > 帳號中登入後，你擁有的每款遊戲都會帶著成就、解鎖日期和稀有度顯示出來，即使沒有 GOG Galaxy。"
+    },
+    {
+      "kind": "item",
+      "text": "暫停並放大彈出視窗。按一個按鍵（預設 Alt+P）或手把組合鍵（Guide+B），即可將彈出視窗定格為含遊戲進度的完整卡片。預設關閉。"
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft 成就代理。適用於 Ubisoft 修正無法更動的 Ubisoft 版本，例如 RELOADED 版本：在設定 > Ubisoft 中開啟，遊戲健康狀態會完成設定，也能將其移除。以 Mofi 的 Ubisoft_Ach_Hub 為基礎。"
+    },
+    {
+      "kind": "item",
+      "text": "支援所有 PC 執行環境的 Grand Theft Auto VI (#241)。VODKA、LarpCity、Larp More Better、Tequila、MiniXS、Darner 等會被自動發現並共用一張卡片，無論是否使用 Meritline。"
+    },
+    {
+      "kind": "item",
+      "text": "AETHER 等 Steam Achievement Notifier 佈景主題包現在可帶著自己的卡片匯入，每個預設集都能有自己的位置。"
+    },
+    {
+      "kind": "item",
+      "text": "遊戲庫：新增排序選單、可重新排序的收藏集、用於需要修復遊戲的「需要注意」檢視、更緊湊的精簡個人檔案，以及收藏庫統計中各遊戲的遊玩時數。"
+    },
+    {
+      "kind": "heading",
+      "text": "其他新功能"
+    },
+    {
+      "kind": "item",
+      "text": "更多遊戲可被自動發現：God of War Collection PC (#297)、Killzone 2 PC (#307) 和 SteamFix (FreeTP.Org) 遊戲，另外 Linux 支援 Xbox 帳號 (#296)，RecompLauncher 成就的圖片也更好了。"
+    },
+    {
+      "kind": "item",
+      "text": "通知：遊玩時數彈出視窗可使用你自己的文字和預設集，Linux 上提供 Steam 風格的通知外觀 (#298)，還可以隱藏「解鎖時」的比例列。"
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298)：遊戲模式中的通知完整顯示稀有度和進度列（Decky 外掛 0.4.0），從桌面模式返回時 AW Next 會重新出現。"
+    },
+    {
+      "kind": "item",
+      "text": "Steam 和 Ubisoft：使用 2026 年 12 月的 Steam 用戶端時，成就重新出現在 Steam 頁面上（Millennium 外掛 0.1.7）；以會轉交給破解的載入器破解的 Ubisoft 遊戲，不再收到導致其無法啟動的修正。"
+    },
+    {
+      "kind": "item",
+      "text": "修正：佈景主題載入前不再閃藍光，遊戲庫載入時不再顯示「沒有符合這些篩選條件的遊戲。」，你選擇的執行檔會保持選取，瀏覽器資料夾不再堆積在 Temp 中。"
+    },
+    {
+      "kind": "text",
+      "text": "完整清單請查看完整更新日誌。"
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

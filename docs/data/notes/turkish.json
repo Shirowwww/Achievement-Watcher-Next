@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Başarım adımlarınızı, ön ayarlarınızı ve temalarınızı toplulukla paylaşın, Nintendo Switch oyunlarını takip edin, GOG'a giriş yapın, okumak için bir açılır pencereyi duraklatın; ayrıca Steam istemcisi güncellemesi artık Millennium eklentisinin sayfalarını boş bırakmıyor."
+    },
+    {
+      "kind": "heading",
+      "text": "Öne çıkanlar"
+    },
+    {
+      "kind": "item",
+      "text": "Adım galerisi. Bir oyunun başarımlarının altına yazdığınız adımları paylaşın (Adımlar > Bu adımları paylaş) ve diğer oyuncularınkini iki tıklamayla içe aktarın (Adımlar > Paylaşılan adımlara göz at). Her set listelenmeden önce bir proje yöneticisi tarafından okunur."
+    },
+    {
+      "kind": "item",
+      "text": "Ön ayarları ve temaları uygulamadan yayınlayın. Galeride yayınla, Dışa aktar'ın yanındadır; Ön ayar galerisi ve Tema galerisi topluluk sayfalarını açar."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu ve yuzu'daki oyunlar artık başarımları gösteriyor; modlu bir Switch'teki TrophyNX de SD karttan veya FTP üzerinden okunabiliyor."
+    },
+    {
+      "kind": "item",
+      "text": "GOG hesabı (#299). Ayarlar > Hesaplar bölümünden giriş yapın; sahip olduğunuz her oyun, GOG Galaxy olmadan bile başarımları, açılma tarihleri ve nadirliğiyle görünür."
+    },
+    {
+      "kind": "item",
+      "text": "Açılır pencereyi duraklatıp büyütün. Bir tuş (varsayılan olarak Alt+P) veya bir kumanda kombinasyonu (Guide+B), açılır pencereyi oyunun ilerlemesini gösteren tam bir kart olarak dondurur. Varsayılan olarak kapalıdır."
+    },
+    {
+      "kind": "item",
+      "text": "Ubisoft başarım proxy'si. Ubisoft düzeltmesinin değiştiremediği Ubisoft sürümleri, örneğin RELOADED kopyaları için: Ayarlar > Ubisoft bölümünden açın; Oyun durumu onu kurar ve tekrar kaldırabilir. Mofi'nin Ubisoft_Ach_Hub projesine dayanır."
+    },
+    {
+      "kind": "item",
+      "text": "Her PC çalışma ortamında Grand Theft Auto VI (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner ve diğerleri kendiliğinden bulunur ve Meritline olsun olmasın tek bir kartı paylaşır."
+    },
+    {
+      "kind": "item",
+      "text": "AETHER gibi Steam Achievement Notifier tema paketleri artık kendi kartlarıyla içe aktarılıyor ve her ön ayarın kendi konumu olabiliyor."
+    },
+    {
+      "kind": "item",
+      "text": "Kitaplık: bir sıralama menüsü, sırasını değiştirebildiğiniz koleksiyonlar, onarım gereken oyunlar için \"Kontrol gerekli\" görünümü, daha sıkı bir kompakt profil ve Kütüphane istatistikleri'nde oyun başına oynama süresi."
+    },
+    {
+      "kind": "heading",
+      "text": "Ayrıca yeni"
+    },
+    {
+      "kind": "item",
+      "text": "Daha fazla oyun kendiliğinden bulunuyor: God of War Collection PC (#297), Killzone 2 PC (#307) ve SteamFix (FreeTP.Org) oyunları; ayrıca Linux'ta Xbox hesabı desteği (#296) ve RecompLauncher başarımları için daha iyi görseller."
+    },
+    {
+      "kind": "item",
+      "text": "Bildirimler: oynama süresi açılır pencereleri için kendi metniniz ve ön ayarınız, Linux'ta Steam bildirimi görünümü (#298) ve \"açıldığı andaki\" oran satırını gizleme seçeneği."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): Oyun Modu'ndaki bildirimler nadirliği ve ilerleme çubuğunu eksiksiz gösteriyor (Decky eklentisi 0.4.0) ve Masaüstü Modu'ndan döndüğünüzde AW Next geri geliyor."
+    },
+    {
+      "kind": "item",
+      "text": "Steam ve Ubisoft: Aralık 2026 Steam istemcisiyle başarımlar Steam sayfalarına geri döndü (Millennium eklentisi 0.1.7) ve çağrıları crack'e ileten bir yükleyiciyle kırılmış Ubisoft oyunlarına artık başlamalarını engelleyen bir düzeltme uygulanmıyor."
+    },
+    {
+      "kind": "item",
+      "text": "Düzeltmeler: temanızdan önce artık mavi parlama yok, kitaplık yüklenirken artık \"Bu filtrelerle eşleşen oyun yok.\" demiyor, seçtiğiniz çalıştırılabilir dosya seçili kalıyor ve tarayıcı klasörleri artık Temp'te birikmiyor."
+    },
+    {
+      "kind": "text",
+      "text": "Tam liste için tam değişiklik günlüğüne bakın."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",

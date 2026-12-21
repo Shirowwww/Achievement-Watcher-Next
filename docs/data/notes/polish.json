@@ -1,4 +1,78 @@
 {
+  "3.13.2": [
+    {
+      "kind": "text",
+      "text": "Dziel się ze społecznością swoimi krokami do osiągnięć oraz presetami i motywami, śledź gry z Nintendo Switch, loguj się do GOG, zatrzymaj wyskakujące okno, żeby je przeczytać, a aktualizacja klienta Steam nie zostawia już pustych stron wtyczki Millennium."
+    },
+    {
+      "kind": "heading",
+      "text": "Najważniejsze"
+    },
+    {
+      "kind": "item",
+      "text": "Galeria kroków. Udostępniaj kroki, które masz zapisane pod osiągnięciami gry (Kroki > Udostępnij te kroki), i importuj kroki innych graczy w dwóch kliknięciach (Kroki > Przeglądaj udostępnione kroki). Opiekun projektu czyta każdy zestaw, zanim trafi na listę."
+    },
+    {
+      "kind": "item",
+      "text": "Publikuj presety i motywy z poziomu aplikacji. Opublikuj w galerii znajduje się obok Eksportuj, a Galeria presetów i Galeria motywów otwierają strony społeczności."
+    },
+    {
+      "kind": "item",
+      "text": "Nintendo Switch. Gry na Ryujinx, Ryubing, Eden, Citron, Sudachi, Suyu i yuzu pokazują teraz osiągnięcia, a TrophyNX na zmodyfikowanym Switchu można odczytać z karty SD lub przez FTP."
+    },
+    {
+      "kind": "item",
+      "text": "Konto GOG (#299). Zaloguj się w Ustawienia > Konta, a każda posiadana gra pojawi się z osiągnięciami, datami odblokowania i rzadkością, nawet bez GOG Galaxy."
+    },
+    {
+      "kind": "item",
+      "text": "Zatrzymaj i powiększ wyskakujące okno. Klawisz (domyślnie Alt+P) lub kombinacja na kontrolerze (Guide+B) zamraża okno jako pełną kartę z postępem w grze. Domyślnie wyłączone."
+    },
+    {
+      "kind": "item",
+      "text": "Proxy osiągnięć Ubisoft. Dla wydań Ubisoft, których poprawka Ubisoft nie może zmienić, na przykład kopii RELOADED: włącz je w Ustawienia > Ubisoft, a Stan gry je skonfiguruje i może je z powrotem usunąć. Na podstawie Ubisoft_Ach_Hub autorstwa Mofiego."
+    },
+    {
+      "kind": "item",
+      "text": "Grand Theft Auto VI na każdym środowisku PC (#241). VODKA, LarpCity, Larp More Better, Tequila, MiniXS, Darner i inne znajdują się same i mają jedną wspólną kartę, z Meritline lub bez."
+    },
+    {
+      "kind": "item",
+      "text": "Paczki motywów Steam Achievement Notifier, takie jak AETHER, importują się teraz z własną kartą, a każdy preset może mieć własne położenie."
+    },
+    {
+      "kind": "item",
+      "text": "Biblioteka: menu sortowania, kolekcje, których kolejność można zmieniać, widok \"Wymaga uwagi\" dla gier wymagających naprawy, ciaśniejszy kompaktowy profil i czas gry dla każdej gry w Statystykach biblioteki."
+    },
+    {
+      "kind": "heading",
+      "text": "Także nowe"
+    },
+    {
+      "kind": "item",
+      "text": "Więcej gier znajduje się samo: God of War Collection PC (#297), Killzone 2 PC (#307) i gry SteamFix (FreeTP.Org), a do tego obsługa konta Xbox na Linuksie (#296) i lepsze obrazki osiągnięć RecompLauncher."
+    },
+    {
+      "kind": "item",
+      "text": "Powiadomienia: własny tekst i preset dla okien z czasem gry, wygląd powiadomień Steam na Linuksie (#298) i opcja ukrycia wiersza z odsetkiem \"w chwili odblokowania\"."
+    },
+    {
+      "kind": "item",
+      "text": "Steam Deck (#298): powiadomienia w trybie gry pokazują w całości rzadkość i pasek postępu (wtyczka Decky 0.4.0), a AW Next wraca po powrocie z trybu pulpitu."
+    },
+    {
+      "kind": "item",
+      "text": "Steam i Ubisoft: osiągnięcia wróciły na strony Steam w kliencie Steam z grudnia 2026 (wtyczka Millennium 0.1.7), a gry Ubisoftu złamane loaderem, który przekazuje wywołania do cracka, nie dostają już poprawki uniemożliwiającej ich uruchomienie."
+    },
+    {
+      "kind": "item",
+      "text": "Poprawki: koniec z niebieskim błyskiem przed Twoim motywem, biblioteka nie pokazuje już \"Żadna gra nie pasuje do tych filtrów.\" podczas wczytywania, wybrany plik wykonywalny pozostaje wybrany, a foldery przeglądarki nie gromadzą się już w Temp."
+    },
+    {
+      "kind": "text",
+      "text": "Pełną listę znajdziesz w pełnym dzienniku zmian."
+    }
+  ],
   "3.13.1": [
     {
       "kind": "text",
