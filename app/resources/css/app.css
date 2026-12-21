@@ -5273,7 +5273,8 @@ body.is-resizing #game-list {
 #options-notify-overlay.expand-off > li.expand-card-row {
   display: none;
 }
-.arrow-list li .right.expand-blocks {
+/* The #settings row rule pins controls at 32px; this list needs its own height. */
+#settings .arrow-list li .right.expand-blocks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 4px;
