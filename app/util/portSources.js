@@ -18,6 +18,7 @@ const PORT_SOURCES = Object.freeze({
   // A profile copied off a console follows the Xenia switch.
   xenia: ['xenia emulator', 'xbox 360 profile'],
   trophynx: ['trophynx'],
+  switchEmu: ['switch emulator'],
   markerpatch: ['markerpatch', 'madnesspatch', 'pc port', 'recomplauncher', 'protoachievements', 'meritline'],
 });
 

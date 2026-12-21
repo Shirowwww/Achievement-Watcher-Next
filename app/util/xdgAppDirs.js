@@ -14,6 +14,14 @@ const EMULATORS = {
   shadps4: { xdg: 'data', name: 'shadPS4', flatpak: 'net.shadps4.shadPS4' },
   xenia: { xdg: 'data', name: 'Xenia' },
   retroarch: { xdg: 'config', name: 'retroarch', flatpak: 'org.libretro.RetroArch' },
+  // .NET's ApplicationData is ~/.config; Ryubing's Flatpak id, then the one before Ryubing.
+  ryujinx: { xdg: 'config', name: 'Ryujinx', flatpak: 'io.github.ryubing.Ryujinx' },
+  ryujinxLegacy: { xdg: 'config', name: 'Ryujinx', flatpak: 'org.ryujinx.Ryujinx' },
+  eden: { xdg: 'data', name: 'eden' },
+  citron: { xdg: 'data', name: 'citron' },
+  sudachi: { xdg: 'data', name: 'sudachi' },
+  suyu: { xdg: 'data', name: 'suyu' },
+  yuzu: { xdg: 'data', name: 'yuzu', flatpak: 'org.yuzu_emu.yuzu' },
 };
 
 const XDG_DEFAULTS = {

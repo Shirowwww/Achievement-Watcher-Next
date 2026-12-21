@@ -34,6 +34,8 @@ const kytyps5 = require(path.join(appPath, 'kytyps5.js'));
 const xenia = require(path.join(appPath, 'xenia.js'));
 const x360Profile = require(path.join(appPath, 'x360Profile.js'));
 const trophynx = require(path.join(appPath, 'trophynx.js'));
+const switchEmu = require(path.join(appPath, 'switchEmu.js'));
+const switchEmuLists = require(path.join(appPath, 'switchEmuLists.js'));
 const greenluma = require(path.join(appPath, 'greenluma.js'));
 const userDir = require(path.join(appPath, 'userDir.js'));
 const socialclub = require(path.join(appPath, 'socialclub.js'));
@@ -3096,8 +3098,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   let additionalSearch = [];
   const runeUplayFolders = [];
+  let watchedPaths = [];
   try {
     const configuredDirs = await userDir.get();
+    watchedPaths = configuredDirs.map((dir) => dir.path);
     let userDirs = configuredDirs;
     if (!walkFolders) userDirs = [];
     else if (scope) userDirs = scanScope.filterSelectedDirectories(configuredDirs, scope.userDirs, (dir) => dir.path);
@@ -3290,6 +3294,22 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   }
 
   mark('shadps4');
+
+  // Switch games on Ryujinx or the yuzu family, scored with TrophyNX's lists (fetched at most daily).
+  if (!scope && source.switchEmu) {
+    try {
+      await switchEmuLists.refresh({ log: (line) => debug.log(line) });
+      const extra = entriesNotIn(data, switchEmu.scan({ extraDirs: watchedPaths, readDirectory: (dir) => dirCache.readdir(dir) }));
+      if (extra.length > 0) {
+        data = data.concat(extra);
+        debug.log(`-> Switch emulator data added (${extra.length})`);
+      }
+    } catch (err) {
+      debug.log(err);
+    }
+  }
+
+  mark('switchEmu');
   if (source.steamEmu) {
     try {
       data = data.concat(await steam.scan(additionalSearch));
@@ -3962,6 +3982,7 @@ function rememberSeenGame(option, appid, dataType, game) {
   carries nothing to read at all.
 */
 const NO_RECORD_TO_READ = Symbol('no record to read');
+const SWITCH_TYPES = new Set([trophynx.TYPE, switchEmu.TYPE]);
 
 async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   // The Steam account's record and a save folder under the same appid each need their own reader:
@@ -3972,6 +3993,8 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   if (ownType && ownType !== dataType && (ownType === 'steamAPI' || dataType === 'steamAPI' || ownType === 'runeUplay' || dataType === 'runeUplay')) {
     return readRecordUnlocks(ownType, appid, game, option, helpers);
   }
+  // A Switch game on a console and on an emulator: one id, the same list ids, each record read by its own reader.
+  if (ownType !== dataType && SWITCH_TYPES.has(ownType) && SWITCH_TYPES.has(dataType)) return readRecordUnlocks(ownType, appid, game, option, helpers);
   // The GOG account's unlocks are keyed like Galaxy's: on a Galaxy tile they are read as they are.
   if (ownType === 'gogAccount' && dataType !== ownType) return SOURCE_READERS.gogAccount.unlocks(appid);
   if (appid.data && ACCOUNT_LIBRARY_TYPES.has(appid.data.type) && dataType !== appid.data.type) {
@@ -4358,6 +4381,7 @@ const SOURCE_READERS = {
   },
   [x360Profile.TYPE]: { ...sameModule(x360Profile), fullArtFallback: true },
   [trophynx.TYPE]: { ...sameModule(trophynx), stateFiles: (record) => trophynx.stateFiles(record && record.data), fullArtFallback: true },
+  [switchEmu.TYPE]: { ...sameModule(switchEmu), stateFiles: (record) => switchEmu.stateFiles(record && record.data), fullArtFallback: true },
   x360recomp: { ...sameModule(x360Recomp), fullArtFallback: true },
   ps4recomp: { ...sameModule(ps4Recomp), fullArtFallback: true },
   ps3recomp: { ...sameModule(ps3Recomp), fullArtFallback: true },

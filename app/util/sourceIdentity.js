@@ -54,6 +54,8 @@ const SOURCE_ROWS = {
   'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false },
   // TrophyNX on a modded Switch: read off its SD card, no PC executable, nothing a reset may write back.
   trophynx: { family: 'nintendo', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', launchable: false },
+  // A Switch emulator's save scored with TrophyNX's lists: AW starts no game in an emulator and resets no save.
+  'switch emulator': { family: 'nintendo', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', launchable: false },
   xlivelessness: { ...XBOX_CONSOLE, emulatorData: true },
   // GFWL games on the xlive-steamworks bridge, read like XLiveLessNess ones (parser/xlln.js).
   'xlive-steamworks': { ...XBOX_CONSOLE, emulatorData: true },
