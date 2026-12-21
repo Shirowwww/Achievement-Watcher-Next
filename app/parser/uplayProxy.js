@@ -24,10 +24,10 @@ const request = lazyRequire('request-zero');
 // The pins are per DLL, from the zip's SHA256SUMS: the zip itself is only a carrier.
 const PROXY_ZIP_URL = 'https://github.com/Shirowwww/Achievement-Watcher-Next/releases/download/v3.13.2/aw-uplay-proxy.zip';
 const PROXY_SHA256 = Object.freeze({
-  'uplay_r1_proxy32.dll': '647bc2bcdb0308f8dd0eb3ee71f9714da4e3b4f2de2062d2cd62d4b6fd20d641',
-  'uplay_r1_proxy64.dll': 'f1c07a36f812d3f3a59b6c3fc3a9e2d8ff1f7769e1146f50a8e88d43819875b4',
-  'uplay_r2_proxy32.dll': '0edad4d0153657abfae4418ca8c259b47b523717a244771ff7a46b141eef0f1b',
-  'uplay_r2_proxy64.dll': '99b4daf6d643ad21d7e275d96f7dbe8b98dccd8a89d3cf85cd827aede96aa082',
+  'uplay_r1_proxy32.dll': '9950c0d2eb795ae7dbc25a6a6b19d8fc987172e39d5fdecb92737af379d0c91b',
+  'uplay_r1_proxy64.dll': 'c0e593140dcf4b53df5e6fc805541197385461da3ffbd6162e1998cf3375d35e',
+  'uplay_r2_proxy32.dll': 'd143e0fd568c0257a571bfb2714088f895369e4cd812c0710dea98e1d0b5575b',
+  'uplay_r2_proxy64.dll': 'ac95a1465bed19396fb2e03a861122da2ac71064fb1f6851a0a02290f98f5861',
 });
 
 const INI_NAME = 'uplay_ach_map.ini';
