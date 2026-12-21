@@ -10,6 +10,8 @@
 const fs = require('fs');
 const path = require('path');
 const dirCache = require(path.join(__dirname, '..', 'util', 'dirCache.js'));
+const unrealLayout = require(path.join(__dirname, '..', 'util', 'unrealLayout.js'));
+const electronLayout = require(path.join(__dirname, '..', 'util', 'electronLayout.js'));
 const linuxLaunchers = require(path.join(__dirname, '..', 'util', 'linuxLaunchers.js'));
 const { pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const { hasEmulatorEvidence } = require(path.join(__dirname, 'uplayR2Loader.js'));
@@ -78,6 +80,13 @@ function hasEmulatedSteamApi(gameDir, depth = 0) {
   }
   return false;
 }
+
+/*
+  Whether the game's steam_api dll was replaced, the ones past that walk included: a packaged Unreal
+  build keeps it six levels down, an Electron game in its native Steam module.
+*/
+const runsEmulatedSteamApi = (gameDir) =>
+  hasEmulatedSteamApi(gameDir) || [...unrealLayout.steamworksDlls(gameDir), ...electronLayout.nativeModuleDlls(gameDir)].some(dllIsEmulated);
 
 function hasRuneEpicMarker(entries) {
   const files = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
@@ -172,7 +181,7 @@ function isOfficialLauncherInstall(gameDir) {
 
   // Steam owns this folder per its own manifest. Same shape as the Ubisoft case below: a game
   // cracked in place keeps the manifest but runs on a replaced steam_api dll, so keep that one.
-  if (steamLibraryAppid(gameDir) && !hasEmulatedSteamApi(gameDir)) return true;
+  if (steamLibraryAppid(gameDir) && !runsEmulatedSteamApi(gameDir)) return true;
 
   // Official Ubisoft games can ship the same uplay/upc R2 DLL basenames as the emulator. Only
   // Goldberg-specific loader/config capability evidence can override launcher ownership here.
@@ -202,4 +211,4 @@ function isLinuxStoreInstall(gameDir) {
   return linuxLaunchers.storeInstallDirs().some((dir) => pathKey(dir) === key);
 }
 
-module.exports = { isOfficialLauncherInstall, steamLibraryAppid, hasEmulatedSteamApi, hasRuneEpicMarker, runeEpicAppName };
+module.exports = { isOfficialLauncherInstall, steamLibraryAppid, hasEmulatedSteamApi: runsEmulatedSteamApi, hasRuneEpicMarker, runeEpicAppName };

@@ -202,7 +202,6 @@ function cardDetails(payload, context) {
     title: String(p.displayName || ''),
     desc: has('description') && !(locked && p.hidden === true) ? String(p.description || '') : '',
     tier: tierOf(p),
-    grade: String(p.rarityGrade || '').trim(),
     rarity: rate ? String(strings.rarity).replace('{percent}', rate) : '',
     progress: progressOf(p, strings, has),
     keys: keysOf(ctx, has),
@@ -241,7 +240,7 @@ function awPresetAccent(){
 function awStart(card,r){return 'translate('+r.x+'px,'+r.y+'px) scale('+(r.width/r.fullWidth)+','+(r.height/r.fullHeight)+')';}
 `;
 
-// The head (icon, game, trophy and title, grade) and the description.
+// The head (icon, game, trophy and title, rarity) and the description.
 const PAGE_BUILD_HEAD = `
 var awTrophyUrl=${presetTrophyUrl.toString()};
 function awGlyph(v){var glyph=awEl('span','aw-x-glyph');glyph.setAttribute('aria-hidden','true');
@@ -252,7 +251,7 @@ function awHead(d,inner,v){
   var text=awEl('div','aw-x-headtext');
   if(d.game){var g=awEl('div','aw-x-game');var gi=awPic('aw-x-gicon',d.gameIcon);if(gi)g.appendChild(gi);g.appendChild(awEl('span','aw-x-gname',d.game));text.appendChild(g);}
   var row=awEl('div','aw-x-titlerow');row.appendChild(awGlyph(v));row.appendChild(awEl('span','aw-x-title',d.title));text.appendChild(row);
-  var meta=[d.grade,d.rarity].filter(Boolean).join(' \\u00b7 ');if(meta)text.appendChild(awEl('div','aw-x-meta',meta));
+  if(d.rarity)text.appendChild(awEl('div','aw-x-meta',d.rarity));
   head.appendChild(text);inner.appendChild(head);
   if(d.desc)inner.appendChild(awEl('div','aw-x-desc',d.desc));
 }

@@ -32,7 +32,7 @@ test('the card shows what the popup was given, pictures as URLs the page can loa
   );
   assert.match(details.icon, /^file:\/\/\//);
   assert.equal(details.gameIcon, 'https://cdn/g.jpg');
-  assert.deepEqual([details.game, details.title, details.desc, details.tier, details.grade, details.rarity], ['inFamous', 'King', 'Every trophy', 'gold', 'Gold', '3.2% of players']);
+  assert.deepEqual([details.game, details.title, details.desc, details.tier, details.rarity], ['inFamous', 'King', 'Every trophy', 'gold', '3.2% of players']);
   assert.deepEqual(details.progress, { unlocked: 12, total: 48, percent: 25, label: 'Game progress', count: '12 / 48', share: '25%' });
   assert.deepEqual(details.keys, { key: ['Shift', 'Tab'], pad: ['PS', 'Circle'], or: 'or', before: '', after: 'to resume' });
   assert.equal(expand.cardDetails({ unlockRate: 0 }, {}).rarity, '', 'an unknown rate prints nothing');

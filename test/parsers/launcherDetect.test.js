@@ -8,6 +8,7 @@ const path = require('node:path');
 
 const { isOfficialLauncherInstall, steamLibraryAppid, runeEpicAppName } = require('../../app/parser/launcherDetect.js');
 const goldberg = require('../../app/parser/goldberg.js');
+const emulatorFixEligibility = require('../../app/util/emulatorFixEligibility.js');
 
 function makeGame(tmp, name, files = [], dirs = []) {
   const dir = path.join(tmp, name);
@@ -127,6 +128,24 @@ test('a game Steam installed is a launcher install, not a cracked one', () => {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('an Unreal game Steam installed and set up with GBE deep in the engine folder can be re-applied', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-steam-unreal-'));
+  const dir = makeSteamLibrary(tmp, 'Steam').install(397540, 'Borderlands 3');
+  const engine = path.join(dir, 'Engine', 'Binaries', 'ThirdParty', 'steamworks', 'steamv154', 'win64');
+  const put = (file, content) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  };
+  put(path.join(dir, 'OakGame', 'Binaries', 'Win64', 'Borderlands3.exe'), 'MZ');
+  put(path.join(engine, 'steam_api64.dll'), 'MZ Valve');
+  assert.equal(isOfficialLauncherInstall(dir), true, "Valve's own dll");
+  put(path.join(engine, 'steam_api64.dll'), 'MZ GSE Saves');
+  put(path.join(engine, 'steam_settings', 'configs.app.ini'), '');
+  assert.equal(isOfficialLauncherInstall(dir), false);
+  assert.equal(emulatorFixEligibility.inspect({ gameDir: dir, gameName: 'Borderlands 3', source: 'Goldberg' }).reason, 'existing-fix');
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 test('on Linux, a game Heroic installed from Epic is an official install', { skip: process.platform === 'win32' && 'Linux-only' }, () => {
