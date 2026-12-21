@@ -11,7 +11,6 @@
 
 const { app, ipcMain, BrowserWindow, session, shell } = require('electron');
 const path = require('path');
-const { chromeUserAgent } = require('./chromeUserAgent.js');
 
 const PARTITION = 'gog-login';
 const LOGIN_TIMEOUT_MS = 10 * 60 * 1000;
@@ -246,11 +245,15 @@ ipcMain.handle('gog:use-heroic', () => {
 });
 
 let sessionReady = false;
+/*
+  No Chrome user agent here, unlike the EA and Ubisoft windows: GOG's sign-in form carries a
+  Cloudflare Turnstile check that passes on its own with Electron's own agent and turns into a
+  checkbox that never clears when the agent claims a Chrome the client hints do not back up.
+*/
 function loginSession() {
   const ses = session.fromPartition(PARTITION);
   if (!sessionReady) {
     sessionReady = true;
-    ses.setUserAgent(chromeUserAgent());
     ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     ses.on('will-download', (event) => event.preventDefault());
   }
