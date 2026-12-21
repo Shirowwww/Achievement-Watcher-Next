@@ -2832,6 +2832,7 @@
     "update-installing-title": "バージョン{version}をインストール中",
     "install-now": "今すぐインストール",
     "update-failed-title": "アップデートが完了しませんでした",
+    "update-guard-failed-body": "アップデート後に AW Next を再起動できませんでした。開いたページからインストーラーをダウンロードして実行してください。ゲームと設定はそのまま残ります。",
     "later": "後で",
     "skip-this-version": "このバージョンをスキップ",
     "up-to-date": "すでに最新バージョン（{version}）を使用しています。",

@@ -2832,6 +2832,7 @@
     "update-installing-title": "Versie {version} installeren",
     "install-now": "Nu installeren",
     "update-failed-title": "De update is niet voltooid",
+    "update-guard-failed-body": "AW Next kon na de update niet opnieuw worden gestart. Download het installatieprogramma van de pagina die opent en voer het uit: je games en instellingen blijven bewaard.",
     "later": "Later",
     "skip-this-version": "Deze versie overslaan",
     "up-to-date": "Je gebruikt al de nieuwste versie ({version}).",

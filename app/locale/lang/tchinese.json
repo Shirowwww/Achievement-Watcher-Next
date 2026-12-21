@@ -2832,6 +2832,7 @@
     "update-installing-title": "正在安裝版本 {version}",
     "install-now": "立即安裝",
     "update-failed-title": "更新未完成",
+    "update-guard-failed-body": "更新後無法重新啟動 AW Next。請從開啟的頁面下載安裝程式並執行：你的遊戲和設定都會保留。",
     "later": "稍後",
     "skip-this-version": "略過這個版本",
     "up-to-date": "你已經在使用最新版本（{version}）。",

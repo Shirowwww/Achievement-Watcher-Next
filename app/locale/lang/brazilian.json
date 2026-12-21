@@ -2832,6 +2832,7 @@
     "update-installing-title": "Instalando a versão {version}",
     "install-now": "Instalar agora",
     "update-failed-title": "A atualização não foi concluída",
+    "update-guard-failed-body": "Não foi possível iniciar o AW Next de novo após a atualização. Baixe o instalador na página que vai abrir e execute-o: seus jogos e configurações são mantidos.",
     "later": "Mais tarde",
     "skip-this-version": "Pular esta versão",
     "up-to-date": "Você já está usando a versão mais recente ({version}).",

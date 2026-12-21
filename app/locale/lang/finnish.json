@@ -2832,6 +2832,7 @@
     "update-installing-title": "Asennetaan versiota {version}",
     "install-now": "Asenna nyt",
     "update-failed-title": "Päivitys ei valmistunut",
+    "update-guard-failed-body": "AW Nextiä ei voitu käynnistää uudelleen päivityksen jälkeen. Lataa asennusohjelma avautuvalta sivulta ja suorita se: pelisi ja asetuksesi säilyvät.",
     "later": "Myöhemmin",
     "skip-this-version": "Ohita tämä versio",
     "up-to-date": "Käytössäsi on jo uusin versio ({version}).",

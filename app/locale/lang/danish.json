@@ -2832,6 +2832,7 @@
     "update-installing-title": "Installerer version {version}",
     "install-now": "Installer nu",
     "update-failed-title": "Opdateringen blev ikke gennemført",
+    "update-guard-failed-body": "AW Next kunne ikke startes igen efter opdateringen. Hent installationsprogrammet fra siden, der åbner, og kør det: dine spil og indstillinger bevares.",
     "later": "Senere",
     "skip-this-version": "Spring denne version over",
     "up-to-date": "Du bruger allerede den nyeste version ({version}).",

@@ -2832,6 +2832,7 @@
     "update-installing-title": "Installing version {version}",
     "install-now": "Install now",
     "update-failed-title": "The update did not complete",
+    "update-guard-failed-body": "AW Next could not be started again after the update. Download the installer from the page that opens and run it: your games and settings are kept.",
     "later": "Later",
     "skip-this-version": "Skip this version",
     "up-to-date": "You are already using the latest version ({version}).",

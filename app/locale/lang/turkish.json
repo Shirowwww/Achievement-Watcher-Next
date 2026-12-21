@@ -2832,6 +2832,7 @@
     "update-installing-title": "{version} sürümü kuruluyor",
     "install-now": "Şimdi kur",
     "update-failed-title": "Güncelleme tamamlanmadı",
+    "update-guard-failed-body": "AW Next güncellemeden sonra yeniden başlatılamadı. Açılan sayfadan yükleyiciyi indirip çalıştır: oyunların ve ayarların korunur.",
     "later": "Sonra",
     "skip-this-version": "Bu sürümü atla",
     "up-to-date": "Zaten en son sürümü kullanıyorsunuz ({version}).",

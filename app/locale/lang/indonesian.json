@@ -2832,6 +2832,7 @@
     "update-installing-title": "Memasang versi {version}",
     "install-now": "Pasang sekarang",
     "update-failed-title": "Pembaruan tidak selesai",
+    "update-guard-failed-body": "AW Next tidak dapat dijalankan lagi setelah pembaruan. Unduh penginstal dari halaman yang terbuka lalu jalankan: game dan pengaturanmu tetap tersimpan.",
     "later": "Nanti",
     "skip-this-version": "Lewati versi ini",
     "up-to-date": "Anda sudah memakai versi terbaru ({version}).",

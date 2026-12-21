@@ -8723,6 +8723,8 @@ function createTray() {
 try {
   const gotSingleInstanceLock = app.requestSingleInstanceLock();
   if (!gotSingleInstanceLock) {
+    // Without this line a launch that a stuck copy swallows leaves no trace at all (#301).
+    debug.log('[instance] another copy of AW Next holds the single-instance lock: this launch hands over and quits');
     app.quit();
   } else {
   // Registered the first time the updater is actually used, not at boot - see getUpdater().
@@ -9060,7 +9062,17 @@ try {
       else {
         // The installer reopens AW when it succeeds; when it gives up, this guard does.
         const hidden = !(MainWin && !MainWin.isDestroyed() && MainWin.isVisible());
-        const guarded = startInstallRelaunchGuard({ installer: getUpdater().installerPath, args: hidden ? ['--hidden'] : [] });
+        const alert = {
+          title: t('update-failed-title', 'The update did not complete', "La mise à jour n'a pas abouti"),
+          body: t(
+            'update-guard-failed-body',
+            'AW Next could not be started again after the update. Download the installer from the page that opens and run it: your games and settings are kept.',
+            "AW Next n'a pas pu redémarrer après la mise à jour. Télécharge l'installateur sur la page qui s'ouvre et lance-le : tes jeux et tes réglages sont conservés."
+          ),
+          url: links.releases,
+        };
+        const logsDir = path.join(app.getPath('userData'), 'logs');
+        const guarded = startInstallRelaunchGuard({ installer: getUpdater().installerPath, args: hidden ? ['--hidden'] : [], logsDir, alert });
         if (!guarded) debug.log('[updater] the relaunch guard could not start; the installer alone reopens AW');
         getUpdater().quitAndInstall(silent, true);
       }

@@ -2832,6 +2832,7 @@
     "update-installing-title": "Inštalácia verzie {version}",
     "install-now": "Nainštalovať teraz",
     "update-failed-title": "Aktualizácia sa nedokončila",
+    "update-guard-failed-body": "AW Next sa po aktualizácii nepodarilo znova spustiť. Stiahni inštalačný program zo stránky, ktorá sa otvorí, a spusti ho: tvoje hry aj nastavenia zostanú zachované.",
     "later": "Neskôr",
     "skip-this-version": "Preskočiť túto verziu",
     "up-to-date": "Už používate najnovšiu verziu ({version}).",

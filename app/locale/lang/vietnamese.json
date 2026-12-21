@@ -2832,6 +2832,7 @@
     "update-installing-title": "Đang cài đặt phiên bản {version}",
     "install-now": "Cài đặt ngay",
     "update-failed-title": "Bản cập nhật chưa hoàn tất",
+    "update-guard-failed-body": "Không thể khởi động lại AW Next sau khi cập nhật. Hãy tải trình cài đặt từ trang vừa mở và chạy nó: trò chơi và cài đặt của bạn vẫn được giữ nguyên.",
     "later": "Để sau",
     "skip-this-version": "Bỏ qua phiên bản này",
     "up-to-date": "Bạn đang dùng phiên bản mới nhất ({version}).",

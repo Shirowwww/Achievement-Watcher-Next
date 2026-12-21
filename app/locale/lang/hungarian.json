@@ -2832,6 +2832,7 @@
     "update-installing-title": "A(z) {version} verzió telepítése",
     "install-now": "Telepítés most",
     "update-failed-title": "A frissítés nem fejeződött be",
+    "update-guard-failed-body": "Az AW Next nem tudott újraindulni a frissítés után. Töltsd le a telepítőt a megnyíló oldalról, és futtasd: a játékaid és a beállításaid megmaradnak.",
     "later": "Később",
     "skip-this-version": "Verzió kihagyása",
     "up-to-date": "Már a legújabb verziót használod ({version}).",

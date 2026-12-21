@@ -22,26 +22,55 @@ const { spawn } = require('child_process');
 const INSTALL_TIMEOUT_S = 900;
 const SETTLE_S = 15;
 const FIRST_WAIT_S = 5;
+const ALIVE_CHECK_S = 20;
+const GUARD_LOG = 'update-guard.log';
 
 const psLiteral = (value) => `'${String(value).replace(/'/g, "''")}'`;
 const processName = (file) => path.win32.basename(String(file || ''), path.win32.extname(String(file || '')));
 
+// Every step lands in the logs folder, so an update that leaves AW closed is no longer a blank (#301).
+function logLines(logFile) {
+  return [
+    `$log = ${psLiteral(logFile || '')}`,
+    "function Write-Guard($m) { if ($log) { Add-Content -LiteralPath $log -Value ('[' + (Get-Date).ToUniversalTime().ToString('o') + '] ' + $m) } }",
+  ];
+}
+
+// AW cannot be brought back (no exe, or it dies at once): say so and open the download page.
+function alertLines({ title, body, url }) {
+  if (!body) return ['function Show-Failure { }'];
+  const open = url ? `; Start-Process ${psLiteral(url)}` : '';
+  return [`function Show-Failure { $null = (New-Object -ComObject WScript.Shell).Popup(${psLiteral(body)}, 0, ${psLiteral(title || '')}, 48)${open} }`];
+}
+
 /**
- * @param {{ installer: string, exe: string, args?: string[] }} options
+ * @param {{ installer: string, exe: string, args?: string[], logFile?: string, alert?: { title?: string, body?: string, url?: string } }} options
  * @returns {string} the PowerShell script the guard runs
  */
-function guardScript({ installer, exe, args = [] }) {
+function guardScript({ installer, exe, args = [], logFile = '', alert = {} }) {
   const argList = args.length ? ` -ArgumentList @(${args.map(psLiteral).join(', ')})` : '';
+  const exeLiteral = psLiteral(exe);
   return [
     "$ErrorActionPreference = 'SilentlyContinue'",
     'Remove-Item Env:ELECTRON_RUN_AS_NODE',
+    ...logLines(logFile),
+    ...alertLines(alert),
     `$installer = ${psLiteral(processName(installer))}`,
     `$app = ${psLiteral(processName(exe))}`,
+    "Write-Guard ('waiting for the installer ' + $installer)",
     `Start-Sleep -Seconds ${FIRST_WAIT_S}`,
     `$deadline = (Get-Date).AddSeconds(${INSTALL_TIMEOUT_S})`,
     'while ((Get-Date) -lt $deadline -and (Get-Process -Name $installer)) { Start-Sleep -Seconds 2 }',
+    "if (Get-Process -Name $installer) { Write-Guard 'the installer is still running after the timeout' } else { Write-Guard 'the installer ended' }",
     `Start-Sleep -Seconds ${SETTLE_S}`,
-    `if (-not (Get-Process -Name $app)) { Start-Process -FilePath ${psLiteral(exe)}${argList} }`,
+    `$exists = Test-Path -LiteralPath ${exeLiteral}`,
+    `$version = if ($exists) { (Get-Item -LiteralPath ${exeLiteral}).VersionInfo.ProductVersion } else { 'missing' }`,
+    "if (Get-Process -Name $app) { Write-Guard ('AW is running, file version ' + $version); exit }",
+    "if (-not $exists) { Write-Guard 'AW is missing from its install folder'; Show-Failure; exit }",
+    "Write-Guard ('AW is not running, starting file version ' + $version)",
+    `Start-Process -FilePath ${exeLiteral}${argList}`,
+    `Start-Sleep -Seconds ${ALIVE_CHECK_S}`,
+    `if (Get-Process -Name $app) { Write-Guard 'AW is still running ${ALIVE_CHECK_S} s later' } else { Write-Guard 'AW closed within ${ALIVE_CHECK_S} s of starting'; Show-Failure }`,
   ].join('\n');
 }
 
@@ -49,11 +78,12 @@ function guardScript({ installer, exe, args = [] }) {
  * Starts the guard, detached so it outlives AW. Never throws: an install must not depend on it.
  * @returns {boolean} whether the guard was started
  */
-function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [], spawnFn = spawn, platform = process.platform } = {}) {
+function startInstallRelaunchGuard({ installer, exe = process.execPath, args = [], logsDir = '', alert = {}, spawnFn = spawn, platform = process.platform } = {}) {
   if (platform !== 'win32' || !installer || !exe) return false;
   try {
+    const logFile = logsDir ? path.win32.join(logsDir, GUARD_LOG) : '';
     // Encoded, so no quote in a path or a switch is ever re-parsed on the way to PowerShell.
-    const encoded = Buffer.from(guardScript({ installer, exe, args }), 'utf16le').toString('base64');
+    const encoded = Buffer.from(guardScript({ installer, exe, args, logFile, alert }), 'utf16le').toString('base64');
     /*
       Through cmd's `start`, measured on Windows 11: a PowerShell spawned `detached` gets no console
       and never runs its script, and one spawned attached dies with AW. `start` gives it a console
