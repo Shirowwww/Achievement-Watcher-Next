@@ -4,7 +4,10 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const test = require('node:test');
 
-const { isInsideAnyFolder } = require('../../app/parser/steamLibrary.js');
+const fs = require('node:fs');
+const os = require('node:os');
+
+const { isInsideAnyFolder, steamLibraryList } = require('../../app/parser/steamLibrary.js');
 const { dropHiddenLibraryGames } = require('../../app/parser/steam.js');
 
 const external = path.resolve('/drives/external/SteamLibrary');
@@ -47,4 +50,39 @@ test('no hidden library keeps every game', () => {
 
   assert.equal(kept.length, 2);
   assert.equal(hidden.size, 0);
+});
+
+function steamWith(libraries) {
+  const client = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-steamlibs-'));
+  fs.mkdirSync(path.join(client, 'steamapps'));
+  if (libraries) {
+    const body = libraries.map((dir, i) => `  "${i + 1}"\n  {\n    "path"\t\t"${dir.replace(/\\/g, '\\\\')}"\n  }`).join('\n');
+    fs.writeFileSync(path.join(client, 'steamapps', 'libraryfolders.vdf'), `"libraryfolders"\n{\n${body}\n}\n`);
+  }
+  return client;
+}
+
+test('the Settings list follows libraryfolders.vdf: a hidden folder Steam dropped is gone', () => {
+  const client = steamWith([external]);
+  const rows = steamLibraryList(client, [external, path.resolve('/old/drive')]);
+
+  assert.deepEqual(rows, [
+    { dir: client, shown: true },
+    { dir: external, shown: false },
+  ]);
+});
+
+test('a library Steam still lists stays even when its drive is unplugged', () => {
+  const gone = path.resolve('/unplugged/SteamLibrary');
+  const client = steamWith([gone]);
+  const rows = steamLibraryList(client, [gone]);
+
+  assert.deepEqual(rows.find((r) => r.dir === gone), { dir: gone, shown: false });
+});
+
+test('an unreadable libraryfolders.vdf keeps the saved hidden folders', () => {
+  const client = steamWith(null);
+  const rows = steamLibraryList(client, [external]);
+
+  assert.deepEqual(rows.find((r) => r.dir === external), { dir: external, shown: false });
 });

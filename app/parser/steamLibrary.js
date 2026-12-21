@@ -78,6 +78,27 @@ function libraryRoots(clientDir) {
   return libraryAppsDirs(clientDir).map((apps) => path.dirname(apps));
 }
 
+/*
+  The rows of Settings > Steam Libraries: exactly the roots libraryfolders.vdf lists, a folder Steam
+  still lists staying even when its drive is unplugged. Only when that file cannot be read (Steam
+  mid-write, no client) do the saved hidden folders stand in, so a glitch never forgets them.
+*/
+function steamLibraryList(clientDir, hidden = []) {
+  let listed = false;
+  try {
+    const text = fs.readFileSync(path.join(clientDir, 'steamapps', 'libraryfolders.vdf'), 'utf8');
+    listed = parseSteamLibraryFoldersVdf(text).length > 0;
+  } catch {
+    /* unreadable: the saved hidden folders stand in */
+  }
+  const roots = libraryRoots(clientDir);
+  if (!listed) {
+    const same = (a, b) => isInsideAnyFolder(a, [b]) && isInsideAnyFolder(b, [a]);
+    for (const dir of hidden) if (!roots.some((root) => same(root, dir))) roots.push(dir);
+  }
+  return roots.map((dir) => ({ dir, shown: !isInsideAnyFolder(dir, hidden) }));
+}
+
 // Is `dir` one of `folders` or inside one? A sibling that only shares the prefix (E:\Steam2 for
 // E:\Steam) is not; Windows compares without case.
 function isInsideAnyFolder(dir, folders, platform = process.platform) {
@@ -223,6 +244,7 @@ module.exports = {
   steamClientPid,
   libraryAppsDirs,
   libraryRoots,
+  steamLibraryList,
   isInsideAnyFolder,
   installDirOf,
   parseBinaryVdf,

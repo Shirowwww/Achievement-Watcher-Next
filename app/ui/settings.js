@@ -1676,8 +1676,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // them. Read by id instead: the pair belongs next to the account that makes them work.
       app.config.achievement_source.steamAccountOwned = $('#option_steamAccountOwned').val() === 'true';
       app.config.achievement_source.steamAccountFamily = $('#option_steamAccountFamily').val() === 'true';
-      // Every hidden folder has a row (populateSteamLibraries shows the ones Steam no longer lists),
-      // so reading the rows back cannot drop one.
+      // The rows are Steam's own libraries: a hidden folder Steam dropped is not saved again.
       const hiddenLibraries = readHiddenSteamLibraries();
       if (hiddenLibraries) app.config.achievement_source.steamHiddenLibraries = hiddenLibraries;
 
@@ -6707,21 +6706,16 @@ function folderEntryFromRow(row) {
   };
 }
 
-// Every Steam library folder on this PC, plus each hidden one Steam no longer lists (a drive removed
-// from Steam), so that none can be dropped by reading the rows back on save.
+// The rows follow Steam's own libraryfolders.vdf: a folder Steam dropped leaves the list, and the
+// saved hidden list on the next save.
 function steamLibraryFolders(hidden) {
   const steamLibrary = require(path.join(appPath, 'parser/steamLibrary.js'));
-  let roots = [];
   try {
-    roots = steamLibrary.libraryRoots(steamLibrary.steamClientDir());
+    return steamLibrary.steamLibraryList(steamLibrary.steamClientDir(), hidden);
   } catch (err) {
     debug.log(`[steam] library folders unreadable => ${err}`);
+    return steamLibrary.steamLibraryList('', hidden);
   }
-  for (const dir of hidden) {
-    // Each folder inside the other: the same folder, whatever its case or trailing separator.
-    if (!roots.some((root) => steamLibrary.isInsideAnyFolder(root, [dir]) && steamLibrary.isInsideAnyFolder(dir, [root]))) roots.push(dir);
-  }
-  return roots.map((dir) => ({ dir, shown: !steamLibrary.isInsideAnyFolder(dir, hidden) }));
 }
 
 function steamLibraryRow({ dir, shown }) {
