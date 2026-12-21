@@ -303,6 +303,8 @@
           "uiDescription": "Mengalihkan navigasi di dalam overlay: cincin fokus, pencarian, dan opsi.",
           "move": "Pindah & gulir",
           "moveDescription": "Tahan tombol ini untuk memindahkan overlay dengan stik kiri dan menggulir dengan stik kanan.",
+          "expand": "Jeda dan perbesar popup",
+          "expandDescription": "Menjeda popup di layar dan menampilkannya lebih besar beserta deskripsinya. Berfungsi saat Jeda dan perbesar aktif di pengaturan notifikasi.",
           "none": "Tidak ada"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Durasi",
         "overlayDurationDesc": "Berapa lama pop-up overlay dalam game bertahan di layar. Auto membiarkan preset yang menentukan; sebuah nilai membatasi waktu tampilnya.",
         "overlayDurationAuto": "Auto",
+        "overlayExpand": "Jeda dan perbesar",
+        "overlayExpandDesc": "Saat popup tampil di layar, tekan tombol di bawah atau kombinasi controller Anda untuk menjedanya dan menampilkannya lebih besar beserta deskripsinya. Tekan lagi untuk melanjutkan.",
+        "overlayExpandHotkey": "Tombol jeda dan perbesar",
+        "overlayExpandHotkeyDesc": "Hanya diambil dari game saat popup tampil di layar.",
         "designer": {
           "advanced": "Lanjutan",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Selamat!",
     "gameComplete": "100% selesai",
     "gameCompleteDesc": "Kamu telah membuka semua pencapaian!",
+    "expandHint": "{key} untuk melanjutkan",
     "unknownOperation": "Operasi tidak dikenal",
     "unknownReward": "Hadiah tidak dikenal",
     "trophy": "Trofi",

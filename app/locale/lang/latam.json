@@ -303,6 +303,8 @@
           "uiDescription": "Activa la navegación dentro del overlay: anillo de foco, búsqueda y opciones.",
           "move": "Mover y desplazar",
           "moveDescription": "Mantén estos botones para mover el overlay con el stick izquierdo y desplazarte con el derecho.",
+          "expand": "Pausar y ampliar una ventana emergente",
+          "expandDescription": "Pausa la ventana emergente en pantalla y la muestra en grande con su descripción. Funciona cuando Pausar y ampliar está activado en la configuración de notificaciones.",
           "none": "Ninguno"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Duración",
         "overlayDurationDesc": "Cuánto tiempo permanece el popup overlay en el juego en pantalla. Auto deja decidir al preajuste; un valor limita el tiempo en pantalla.",
         "overlayDurationAuto": "Automático",
+        "overlayExpand": "Pausar y ampliar",
+        "overlayExpandDesc": "Mientras haya una ventana emergente en pantalla, presiona la tecla de abajo o tu combinación del control para pausarla y verla en grande con su descripción. Vuelve a presionar para continuar.",
+        "overlayExpandHotkey": "Tecla de pausar y ampliar",
+        "overlayExpandHotkeyDesc": "Solo se le quita al juego mientras hay una ventana emergente en pantalla.",
         "designer": {
           "advanced": "Avanzado",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "¡Felicidades!",
     "gameComplete": "100% completado",
     "gameCompleteDesc": "¡Desbloqueaste todos los logros!",
+    "expandHint": "{key} para continuar",
     "unknownOperation": "Operación desconocida",
     "unknownReward": "Recompensa desconocida",
     "trophy": "Trofeo",

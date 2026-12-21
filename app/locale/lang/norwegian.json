@@ -303,6 +303,8 @@
           "uiDescription": "Slår navigering i overlayet av og på: fokusring, søk og valg.",
           "move": "Flytt og rull",
           "moveDescription": "Hold inne disse knappene for å flytte overlayet med venstre stikke og rulle med høyre stikke.",
+          "expand": "Sett en popup på pause og forstørr den",
+          "expandDescription": "Setter popupen på skjermen på pause og viser den større med beskrivelsen. Virker når Pause og forstørr er slått på i varslingsinnstillingene.",
           "none": "Ingen"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Varighet",
         "overlayDurationDesc": "Hvor lenge popup-vinduet i spilloverlayet blir stående på skjermen. Auto lar presetet bestemme; en verdi setter en øvre grense for visningstiden.",
         "overlayDurationAuto": "Auto",
+        "overlayExpand": "Pause og forstørr",
+        "overlayExpandDesc": "Mens en popup er på skjermen, trykk på tasten nedenfor eller kontrollerkombinasjonen din for å sette den på pause og vise den større med beskrivelsen. Trykk igjen for å fortsette.",
+        "overlayExpandHotkey": "Tast for pause og forstørr",
+        "overlayExpandHotkeyDesc": "Tas bare fra spillet mens en popup er på skjermen.",
         "designer": {
           "advanced": "Avansert",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Gratulerer!",
     "gameComplete": "100 % fullført",
     "gameCompleteDesc": "Du har låst opp alle prestasjonene!",
+    "expandHint": "{key} for å fortsette",
     "unknownOperation": "Ukjent operasjon",
     "unknownReward": "Ukjent belønning",
     "trophy": "Trofé",

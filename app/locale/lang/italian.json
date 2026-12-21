@@ -303,6 +303,8 @@
           "uiDescription": "Attiva la navigazione nell’overlay: anello di focus, ricerca e opzioni.",
           "move": "Sposta e scorri",
           "moveDescription": "Tieni premuti questi pulsanti per spostare l’overlay con lo stick sinistro e scorrere con il destro.",
+          "expand": "Metti in pausa e ingrandisci un popup",
+          "expandDescription": "Mette in pausa il popup sullo schermo e lo mostra più grande con la descrizione. Funziona quando Pausa e ingrandisci è attivo nelle impostazioni delle notifiche.",
           "none": "Nessuno"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Durata",
         "overlayDurationDesc": "Per quanto tempo il popup overlay di gioco resta sullo schermo. Auto lascia decidere alla preimpostazione; un valore limita il tempo di visualizzazione.",
         "overlayDurationAuto": "Automatico",
+        "overlayExpand": "Pausa e ingrandisci",
+        "overlayExpandDesc": "Mentre un popup è sullo schermo, premi il tasto qui sotto o la tua combinazione del controller per metterlo in pausa e mostrarlo più grande con la descrizione. Premi di nuovo per riprendere.",
+        "overlayExpandHotkey": "Tasto per pausa e ingrandimento",
+        "overlayExpandHotkeyDesc": "Viene sottratto al gioco solo mentre un popup è sullo schermo.",
         "designer": {
           "advanced": "Avanzate",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Congratulazioni!",
     "gameComplete": "100% completato",
     "gameCompleteDesc": "Hai sbloccato tutti gli obiettivi!",
+    "expandHint": "{key} per riprendere",
     "unknownOperation": "Operazione sconosciuta",
     "unknownReward": "Ricompensa sconosciuta",
     "trophy": "Trofeo",

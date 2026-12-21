@@ -703,6 +703,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         ['#option_controllerToggle1', '#option_controllerToggle2', '#option_controllerToggle3', labels.TOGGLE_ALLOWED],
         ['#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', labels.MODE_ALLOWED],
         ['#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', labels.MODE_ALLOWED],
+        ['#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', labels.TOGGLE_ALLOWED],
       ].forEach(([firstId, secondId, thirdId, allowed]) => {
         fillControllerBindingSelect($(firstId), allowed, false);
         fillControllerBindingSelect($(secondId), allowed, true);
@@ -858,6 +859,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       setControllerBinding('#option_controllerToggle1', '#option_controllerToggle2', '#option_controllerToggle3', shownBinding('toggleBinding'));
       setControllerBinding('#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', shownBinding('uiModeBinding'));
       setControllerBinding('#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', shownBinding('controlModeBinding'));
+      setControllerBinding('#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', shownBinding('notificationExpandBinding'));
       $('#option_controllerFocusOverlay').val(String(app.config.controller.focusOverlay === true)).change();
       $('#option_controllerSendEscape').val(String(app.config.controller.sendEscapeOnControllerOpen === true)).change();
       $('#option_controllerLayout').off('.controllerBindings').on('change.controllerBindings', populateControllerBindingOptions);
@@ -955,6 +957,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_overlayVolume').val(String(cfgOverlay.notificationVolume != null ? cfgOverlay.notificationVolume : 100)).change();
       for (const [id, key] of Object.entries(VOLUME_SELECTS)) showVolumeChoice(id, cfgOverlay[key]);
       $('#option_overlayDuration').val(String(cfgOverlay.notificationDuration || 'auto')).change();
+      $('#option_overlayExpand').val(String(cfgOverlay.notificationExpand === true)).change();
+      $('#hotkey-expand').text(cfgOverlay.notificationExpandHotkey || settings.DEFAULT_EXPAND_HOTKEY);
       const cfgPlaytimeTexts = settingsPlaytimeText.playtimeTextsOf(app.config.notification);
       for (const [name, key] of Object.entries(settingsPlaytimeText.PLAYTIME_TEXT_KEYS)) $('#option_' + key).val(cfgPlaytimeTexts[name]);
       const cfgSouvenir = app.config.souvenir || {};
@@ -1128,6 +1132,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       if (keysDown.size === 0) {
         listeningHotkey = false;
         refreshHelpPreview();
+        // The Notification tab saves itself; the overlay keys wait for the Save button.
+        if (hotkeyTarget === '#hotkey-expand') autosaveNotifications();
       }
     });
 
@@ -1645,6 +1651,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       app.config.controller.toggleBinding = readControllerBinding('#option_controllerToggle1', '#option_controllerToggle2', '#option_controllerToggle3', bindingDefaults.toggleBinding);
       app.config.controller.uiModeBinding = readControllerBinding('#option_controllerUi1', '#option_controllerUi2', '#option_controllerUi3', bindingDefaults.uiModeBinding);
       app.config.controller.controlModeBinding = readControllerBinding('#option_controllerMove1', '#option_controllerMove2', '#option_controllerMove3', bindingDefaults.controlModeBinding);
+      app.config.controller.notificationExpandBinding = readControllerBinding('#option_controllerExpand1', '#option_controllerExpand2', '#option_controllerExpand3', bindingDefaults.notificationExpandBinding);
       app.config.controller.focusOverlay = $('#option_controllerFocusOverlay').val() === 'true';
       app.config.controller.sendEscapeOnControllerOpen = $('#option_controllerSendEscape').val() === 'true';
       document.dispatchEvent(new Event('controller-settings-changed'));
@@ -6274,6 +6281,10 @@ function readNotificationSettings() {
   }
   const durRaw = $('#option_overlayDuration').val();
   app.config.overlay.notificationDuration = durRaw === 'auto' || !durRaw ? 'auto' : parseInt(durRaw, 10) || 'auto';
+  app.config.overlay.notificationExpand = $('#option_overlayExpand').val() === 'true';
+  // '...' is the capture prompt: a key still being chosen keeps the saved one.
+  const expandKey = $('#hotkey-expand').text().trim();
+  if (expandKey && expandKey !== '...') app.config.overlay.notificationExpandHotkey = expandKey;
 
   // Souvenir screenshot - dir is set by its own folder-picker button and preserved here.
   if (!app.config.souvenir) app.config.souvenir = {};

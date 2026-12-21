@@ -303,6 +303,8 @@
           "uiDescription": "Schakelt de navigatie in de overlay in of uit: focusring, zoeken en opties.",
           "move": "Verplaatsen en scrollen",
           "moveDescription": "Houd deze knoppen ingedrukt om de overlay met de linkerstick te verplaatsen en met de rechterstick te scrollen.",
+          "expand": "Pop-up pauzeren en vergroten",
+          "expandDescription": "Pauzeert de pop-up in beeld en toont hem groter met zijn beschrijving. Werkt zodra Pauzeren en vergroten aanstaat in de meldingsinstellingen.",
           "none": "Geen"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Duur",
         "overlayDurationDesc": "Hoe lang de pop-up van de in-game overlay in beeld blijft. Auto laat de preset beslissen; een waarde begrenst de tijd in beeld.",
         "overlayDurationAuto": "Auto",
+        "overlayExpand": "Pauzeren en vergroten",
+        "overlayExpandDesc": "Druk terwijl er een pop-up in beeld is op de toets hieronder of je controllercombinatie om hem te pauzeren en groter te tonen met zijn beschrijving. Druk nogmaals om verder te gaan.",
+        "overlayExpandHotkey": "Toets voor pauzeren en vergroten",
+        "overlayExpandHotkeyDesc": "Wordt alleen van het spel afgenomen terwijl er een pop-up in beeld is.",
         "designer": {
           "advanced": "Geavanceerd",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Gefeliciteerd!",
     "gameComplete": "100% voltooid",
     "gameCompleteDesc": "Je hebt alle prestaties ontgrendeld!",
+    "expandHint": "{key} om verder te gaan",
     "unknownOperation": "Onbekende bewerking",
     "unknownReward": "Onbekende beloning",
     "trophy": "Trofee",

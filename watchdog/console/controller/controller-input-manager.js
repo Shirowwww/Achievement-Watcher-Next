@@ -523,6 +523,7 @@ function createSlotState() {
     deviceKey: null,
     modeToggles: {
       ui: { latched: false, releaseCandidateAt: 0, lastAt: 0 },
+      expand: { latched: false, releaseCandidateAt: 0, lastAt: 0 },
     },
   };
 }
@@ -2749,11 +2750,17 @@ function createControllerInputManager(options = {}) {
     typeof options.getOverlayUiModeBinding === "function"
       ? options.getOverlayUiModeBinding
       : () => DEFAULT_OVERLAY_CONTROLLER_UI_MODE_BINDING;
+  // Empty unless the user turned on pause and enlarge for notifications.
+  const getNotificationExpandBinding =
+    typeof options.getNotificationExpandBinding === "function"
+      ? options.getNotificationExpandBinding
+      : () => [];
   // One cache per binding kind: each is re-normalized only when its raw (options.ini) value
   // actually changes, instead of on every poll tick for every connected slot.
   const normalizedToggleBinding = createNormalizedBindingCache();
   const normalizedControlModeBinding = createNormalizedBindingCache();
   const normalizedUiModeBinding = createNormalizedBindingCache();
+  const normalizedExpandBinding = createNormalizedBindingCache();
   const isOverlayPresented =
     typeof options.isOverlayPresented === "function"
       ? options.isOverlayPresented
@@ -3098,7 +3105,7 @@ function createControllerInputManager(options = {}) {
     return matchesNormalizedBinding(buttons, normalizedUiModeBinding(raw));
   }
 
-  function processModeToggleCombo(slot, mode, pressed, now) {
+  function processModeToggleCombo(slot, mode, pressed, now, action = `overlay.${mode}-mode-toggle`) {
     const state = slot.modeToggles && slot.modeToggles[mode];
     if (!state) return;
     if (pressed) {
@@ -3112,7 +3119,7 @@ function createControllerInputManager(options = {}) {
           backendType: backend?.type || null,
           deviceKey: slot.deviceKey,
         });
-        emitAction(`overlay.${mode}-mode-toggle`, {
+        emitAction(action, {
           userIndex: slots.indexOf(slot),
           mode,
         });
@@ -3136,6 +3143,17 @@ function createControllerInputManager(options = {}) {
       if (!slot.modeToggles) continue;
       slot.modeToggles.ui.latched = false;
       slot.modeToggles.ui.releaseCandidateAt = 0;
+    }
+  }
+
+  // Not tied to the overlay: the popup it acts on is the app's, and the app ignores it when none shows.
+  function processNotificationExpandActions(now) {
+    const raw = getNotificationExpandBinding?.() || [];
+    const binding = normalizedExpandBinding(raw);
+    if (!binding || !binding.length) return;
+    for (const slot of slots) {
+      if (!slot.connected || !slot.current) continue;
+      processModeToggleCombo(slot, "expand", matchesNormalizedBinding(slot.current, binding), now, "notification.expand");
     }
   }
 
@@ -3590,6 +3608,7 @@ function createControllerInputManager(options = {}) {
     }
     processToggleActions(now);
     processModeToggleActions(now);
+    processNotificationExpandActions(now);
     updateControlMode();
     processControlModeActions(now, deltaMs);
     storePreviousButtons();

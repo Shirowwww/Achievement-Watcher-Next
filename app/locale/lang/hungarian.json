@@ -303,6 +303,8 @@
           "uiDescription": "Váltja az overlayben a navigációt: fókuszgyűrű, keresés és opciók.",
           "move": "Mozgatás és görgetés",
           "moveDescription": "Tartsd ezeket a gombokat az overlay mozgatásához a bal karral, a görgetéshez pedig a jobb karral.",
+          "expand": "Felugró ablak megállítása és nagyítása",
+          "expandDescription": "Megállítja a látható felugró ablakot, és nagyobban, leírással együtt mutatja. Akkor működik, ha az értesítési beállításokban be van kapcsolva a Szüneteltetés és nagyítás.",
           "none": "Nincs"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Időtartam",
         "overlayDurationDesc": "Meddig marad a felugró overlay a képernyőn. Az Auto az előbeállításra bízza; egy érték korlátozza a képernyőn töltött időt.",
         "overlayDurationAuto": "Automatikus",
+        "overlayExpand": "Szüneteltetés és nagyítás",
+        "overlayExpandDesc": "Amíg egy felugró ablak látható, nyomd meg az alábbi billentyűt vagy a kontrolleres kombinációdat, hogy megállítsd és nagyobban, leírással együtt mutasd. Újbóli megnyomással folytatódik.",
+        "overlayExpandHotkey": "Szüneteltetés és nagyítás billentyűje",
+        "overlayExpandHotkeyDesc": "Csak addig veszi el a játéktól, amíg felugró ablak látható.",
         "designer": {
           "advanced": "Speciális",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Gratulálunk!",
     "gameComplete": "100% teljesítve",
     "gameCompleteDesc": "Az összes teljesítményt feloldottad!",
+    "expandHint": "{key} a folytatáshoz",
     "unknownOperation": "Ismeretlen művelet",
     "unknownReward": "Ismeretlen jutalom",
     "trophy": "Trófea",

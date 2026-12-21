@@ -303,6 +303,8 @@
           "uiDescription": "切换覆盖层内导航：焦点环、搜索和选项。",
           "move": "移动与滚动",
           "moveDescription": "按住这些按钮，用左摇杆移动覆盖层，用右摇杆滚动。",
+          "expand": "暂停并放大弹窗",
+          "expandDescription": "暂停屏幕上的弹窗，并连同描述放大显示。需在通知设置中开启“暂停并放大”。",
           "none": "无"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "持续时间",
         "overlayDurationDesc": "游戏内叠加层弹窗在屏幕上停留的时长。Auto 由预设决定；设置数值则限制屏幕停留时间。",
         "overlayDurationAuto": "自动",
+        "overlayExpand": "暂停并放大",
+        "overlayExpandDesc": "弹窗显示时，按下方的按键或你的手柄组合键即可暂停弹窗，并连同描述放大显示。再按一次继续。",
+        "overlayExpandHotkey": "暂停并放大按键",
+        "overlayExpandHotkeyDesc": "仅在弹窗显示时从游戏中占用。",
         "designer": {
           "advanced": "高级",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "恭喜！",
     "gameComplete": "100% 完成",
     "gameCompleteDesc": "您已解锁所有成就！",
+    "expandHint": "按 {key} 继续",
     "unknownOperation": "未知操作",
     "unknownReward": "未知奖励",
     "trophy": "奖杯",

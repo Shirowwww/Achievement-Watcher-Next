@@ -303,6 +303,8 @@
           "uiDescription": "Kytkee peittokuvan sisäisen liikkumisen: kohdistusrenkaan, haun ja asetukset.",
           "move": "Siirrä ja vieritä",
           "moveDescription": "Pidä näitä painikkeita pohjassa, niin voit siirtää peittokuvaa vasemmalla sauvalla ja vierittää oikealla sauvalla.",
+          "expand": "Pysäytä ja suurenna ponnahdusikkuna",
+          "expandDescription": "Pysäyttää näkyvän ponnahdusikkunan ja näyttää sen suurempana kuvauksineen. Toimii, kun Pysäytä ja suurenna on käytössä ilmoitusasetuksissa.",
           "none": "Ei mitään"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Kesto",
         "overlayDurationDesc": "Kuinka kauan pelinsisäinen ponnahdusilmoitus pysyy näytöllä. Automaattinen antaa esiasetuksen päättää; arvo rajaa näyttöajan.",
         "overlayDurationAuto": "Automaattinen",
+        "overlayExpand": "Pysäytä ja suurenna",
+        "overlayExpandDesc": "Kun ponnahdusikkuna on näkyvissä, paina alla olevaa näppäintä tai ohjainyhdistelmääsi pysäyttääksesi sen ja näyttääksesi sen suurempana kuvauksineen. Jatka painamalla uudelleen.",
+        "overlayExpandHotkey": "Pysäytä ja suurenna -näppäin",
+        "overlayExpandHotkeyDesc": "Otetaan peliltä vain, kun ponnahdusikkuna on näkyvissä.",
         "designer": {
           "advanced": "Lisäasetukset",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Onnittelut!",
     "gameComplete": "100% valmis",
     "gameCompleteDesc": "Olet avannut kaikki saavutukset!",
+    "expandHint": "{key} jatkaa",
     "unknownOperation": "Tuntematon toiminto",
     "unknownReward": "Tuntematon palkinto",
     "trophy": "Pokaali",

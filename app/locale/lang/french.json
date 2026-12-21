@@ -279,6 +279,8 @@
           "uiDescription": "Active/désactive la navigation dans l’overlay : anneau de focus, recherche et options.",
           "move": "Déplacer et défiler",
           "moveDescription": "Maintiens ces boutons pour déplacer l’overlay avec le stick gauche et défiler avec le stick droit.",
+          "expand": "Mettre en pause et agrandir une popup",
+          "expandDescription": "Met en pause la popup à l’écran et l’affiche en grand avec sa description. Fonctionne une fois Pause et agrandissement activé dans les réglages des notifications.",
           "none": "Aucun"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Durée",
         "overlayDurationDesc": "Durée d’affichage de l’overlay en jeu à l’écran. Auto laisse le preset décider ; une valeur plafonne le temps d’affichage.",
         "overlayDurationAuto": "Auto",
+        "overlayExpand": "Pause et agrandissement",
+        "overlayExpandDesc": "Quand une popup est à l’écran, appuyez sur la touche ci-dessous ou sur votre combinaison de manette pour la mettre en pause et l’afficher en grand avec sa description. Appuyez à nouveau pour reprendre.",
+        "overlayExpandHotkey": "Touche de pause et d’agrandissement",
+        "overlayExpandHotkeyDesc": "Retirée au jeu seulement pendant qu’une popup est à l’écran.",
         "designer": {
           "advanced": "Avancé",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Félicitations !",
     "gameComplete": "100 % terminé",
     "gameCompleteDesc": "Tu as débloqué tous les succès !",
+    "expandHint": "{key} pour reprendre",
     "unknownOperation": "Opération inconnue",
     "unknownReward": "Récompense inconnue",
     "trophy": "Trophée",

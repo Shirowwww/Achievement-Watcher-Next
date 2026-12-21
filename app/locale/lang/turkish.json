@@ -303,6 +303,8 @@
           "uiDescription": "Overlay içinde gezinmeyi açar: odak halkası, arama ve seçenekler.",
           "move": "Taşı ve kaydır",
           "moveDescription": "Overlayi sol çubukla taşımak ve sağ çubukla kaydırmak için bu düğmeleri basılı tut.",
+          "expand": "Açılır pencereyi duraklat ve büyüt",
+          "expandDescription": "Ekrandaki açılır pencereyi duraklatır ve açıklamasıyla birlikte büyük gösterir. Bildirim ayarlarında Duraklat ve büyüt açıkken çalışır.",
           "none": "Yok"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Süre",
         "overlayDurationDesc": "Oyun içi yer paylaşımı açılır penceresinin ekranda ne kadar kalacağı. Auto ön ayarın karar vermesini sağlar; bir değer ekranda kalma süresini sınırlar.",
         "overlayDurationAuto": "Otomatik",
+        "overlayExpand": "Duraklat ve büyüt",
+        "overlayExpandDesc": "Ekranda bir açılır pencere varken aşağıdaki tuşa veya kumanda kombinasyonuna basarak onu duraklatıp açıklamasıyla birlikte büyük gösterin. Devam etmek için tekrar basın.",
+        "overlayExpandHotkey": "Duraklat ve büyüt tuşu",
+        "overlayExpandHotkeyDesc": "Yalnızca ekranda bir açılır pencere varken oyundan alınır.",
         "designer": {
           "advanced": "Gelişmiş",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Tebrikler!",
     "gameComplete": "%100 tamamlandı",
     "gameCompleteDesc": "Tüm başarımların kilidini açtın!",
+    "expandHint": "Devam etmek için {key}",
     "unknownOperation": "Bilinmeyen işlem",
     "unknownReward": "Bilinmeyen ödül",
     "trophy": "Kupa",

@@ -303,6 +303,8 @@
           "uiDescription": "Schaltet die Navigation im Overlay um: Fokusring, Suche und Optionen.",
           "move": "Bewegen & scrollen",
           "moveDescription": "Halte diese Tasten gedrückt, um das Overlay mit dem linken Stick zu bewegen und mit dem rechten Stick zu scrollen.",
+          "expand": "Popup pausieren und vergrößern",
+          "expandDescription": "Hält das angezeigte Popup an und zeigt es größer mit seiner Beschreibung. Funktioniert, sobald Pausieren und vergrößern in den Benachrichtigungseinstellungen aktiviert ist.",
           "none": "Keine"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Dauer",
         "overlayDurationDesc": "Wie lange das In-Game-Overlay-Popup auf dem Bildschirm bleibt. Auto lässt die Vorlage entscheiden; ein Wert begrenzt die Anzeigezeit.",
         "overlayDurationAuto": "Automatisch",
+        "overlayExpand": "Pausieren und vergrößern",
+        "overlayExpandDesc": "Während ein Popup angezeigt wird, drücke die Taste unten oder deine Controller-Kombination, um es anzuhalten und größer mit seiner Beschreibung zu zeigen. Erneut drücken, um fortzufahren.",
+        "overlayExpandHotkey": "Taste für Pausieren und Vergrößern",
+        "overlayExpandHotkeyDesc": "Wird dem Spiel nur entzogen, solange ein Popup angezeigt wird.",
         "designer": {
           "advanced": "Erweitert",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Glückwunsch!",
     "gameComplete": "100 % abgeschlossen",
     "gameCompleteDesc": "Du hast alle Erfolge freigeschaltet!",
+    "expandHint": "{key} zum Fortfahren",
     "unknownOperation": "Unbekannter Vorgang",
     "unknownReward": "Unbekannte Belohnung",
     "trophy": "Trophäe",

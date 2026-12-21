@@ -303,6 +303,8 @@
           "uiDescription": "切換內嵌介面的操作模式：焦點框、搜尋與選項。",
           "move": "移動與捲動",
           "moveDescription": "按住這些按鍵，即可用左類比搖桿移動內嵌介面、用右類比搖桿捲動。",
+          "expand": "暫停並放大彈出視窗",
+          "expandDescription": "暫停畫面上的彈出視窗，並連同說明放大顯示。需在通知設定中開啟「暫停並放大」。",
           "none": "無"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "顯示時間",
         "overlayDurationDesc": "遊戲內嵌介面彈出通知停留在螢幕上的時間。自動會交由預設集決定；指定數值則會限制停留的時間上限。",
         "overlayDurationAuto": "自動",
+        "overlayExpand": "暫停並放大",
+        "overlayExpandDesc": "彈出視窗顯示時，按下方的按鍵或你的控制器組合鍵即可暫停視窗，並連同說明放大顯示。再按一次繼續。",
+        "overlayExpandHotkey": "暫停並放大按鍵",
+        "overlayExpandHotkeyDesc": "僅在彈出視窗顯示時從遊戲中佔用。",
         "designer": {
           "advanced": "進階",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "恭喜！",
     "gameComplete": "100% 完成",
     "gameCompleteDesc": "您已解鎖所有成就！",
+    "expandHint": "按 {key} 繼續",
     "unknownOperation": "未知的操作",
     "unknownReward": "未知的獎勵",
     "trophy": "獎盃",

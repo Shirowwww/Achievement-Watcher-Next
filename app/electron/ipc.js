@@ -162,6 +162,11 @@ ipcMain.handle('fetch-icon', async (event, url, appid) => {
 
 async function doCloseNotificationWindow(win) {
   if (!win || win.isDestroyed()) return;
+  // Paused and enlarged by the user: it closes once it collapses (notificationExpand.js).
+  if (win.awExpanded) {
+    win.awCloseRequested = true;
+    return;
+  }
   win.setIgnoreMouseEvents(false);
   win.setAlwaysOnTop(false);
   if (win.isVisible()) {

@@ -303,6 +303,8 @@
           "uiDescription": "Växlar navigeringen i overlayen: fokusram, sökning och alternativ.",
           "move": "Flytta och rulla",
           "moveDescription": "Håll in de här knapparna för att flytta overlayen med vänster spak och rulla med höger spak.",
+          "expand": "Pausa och förstora en popup",
+          "expandDescription": "Pausar popupen som visas och visar den större med sin beskrivning. Fungerar när Pausa och förstora är på i aviseringsinställningarna.",
           "none": "Ingen"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Varaktighet",
         "overlayDurationDesc": "Hur länge popupen i overlayen ligger kvar på skärmen. Auto låter förinställningen bestämma; ett värde sätter en gräns för tiden på skärmen.",
         "overlayDurationAuto": "Auto",
+        "overlayExpand": "Pausa och förstora",
+        "overlayExpandDesc": "Medan en popup visas, tryck på tangenten nedan eller din handkontrollskombination för att pausa den och visa den större med sin beskrivning. Tryck igen för att fortsätta.",
+        "overlayExpandHotkey": "Tangent för pausa och förstora",
+        "overlayExpandHotkeyDesc": "Tas bara från spelet medan en popup visas.",
         "designer": {
           "advanced": "Avancerat",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Grattis!",
     "gameComplete": "100 % klart",
     "gameCompleteDesc": "Du har låst upp alla prestationer!",
+    "expandHint": "{key} för att fortsätta",
     "unknownOperation": "Okänd åtgärd",
     "unknownReward": "Okänd belöning",
     "trophy": "Trofé",

@@ -28,10 +28,13 @@ const PROGRESS_STEPS = [0, 10, 25, 50];
 const DEFAULT_HOTKEY = 'Ctrl+Shift+K';
 const DEFAULT_INTERACT_HOTKEY = 'Ctrl+Alt+Shift+C';
 const DEFAULT_KEYBOARD_HOTKEY = 'Ctrl+Alt+Shift+F';
+// Pause and enlarge a popup (off by default); the controller combo is notificationExpandBinding.
+const DEFAULT_EXPAND_HOTKEY = 'Shift+Tab';
 const DEFAULT_CONTROLLER_BINDINGS = Object.freeze({
   toggleBinding: 'BACK+START+LEFT_SHOULDER',
   uiModeBinding: 'LEFT_SHOULDER+X',
   controlModeBinding: 'LEFT_SHOULDER+RIGHT_SHOULDER',
+  notificationExpandBinding: 'GUIDE+B',
 });
 
 function normalizeControllerBindingSetting(value, allowedButtons, fallback) {
@@ -207,6 +210,10 @@ function normalize(parsed) {
   if (typeof options.overlay.keyboardHotkey !== 'string' || !options.overlay.keyboardHotkey.trim()) {
     options.overlay.keyboardHotkey = DEFAULT_KEYBOARD_HOTKEY;
   }
+  if (typeof options.overlay.notificationExpand !== 'boolean') options.overlay.notificationExpand = false;
+  if (typeof options.overlay.notificationExpandHotkey !== 'string' || !options.overlay.notificationExpandHotkey.trim()) {
+    options.overlay.notificationExpandHotkey = DEFAULT_EXPAND_HOTKEY;
+  }
   // Overlay notification preset. A saved name that no longer matches one is NOT rewritten here:
   // resolvePresetFolder() remaps a removed bundled preset only after checking for a user preset.
   if (typeof options.overlay.notificationPreset !== 'string') {
@@ -320,6 +327,11 @@ function normalize(parsed) {
     options.controller.controlModeBinding,
     controllerLabels.MODE_ALLOWED,
     DEFAULT_CONTROLLER_BINDINGS.controlModeBinding
+  );
+  options.controller.notificationExpandBinding = normalizeControllerBindingSetting(
+    options.controller.notificationExpandBinding,
+    controllerLabels.TOGGLE_ALLOWED,
+    DEFAULT_CONTROLLER_BINDINGS.notificationExpandBinding
   );
   delete options.controller.windowModeBinding;
   if (typeof options.controller.focusOverlay !== 'boolean') {
@@ -810,6 +822,8 @@ function defaults() {
       hotkey: DEFAULT_HOTKEY,
       interactHotkey: DEFAULT_INTERACT_HOTKEY,
       keyboardHotkey: DEFAULT_KEYBOARD_HOTKEY,
+      notificationExpand: false,
+      notificationExpandHotkey: DEFAULT_EXPAND_HOTKEY,
       notificationPreset: 'AW Next',
       notificationPresetXenia: '',
       notificationPresetRpcs3: '',
@@ -1007,6 +1021,7 @@ module.exports.PROGRESS_STEPS = PROGRESS_STEPS;
 module.exports.DEFAULT_HOTKEY = DEFAULT_HOTKEY;
 module.exports.DEFAULT_INTERACT_HOTKEY = DEFAULT_INTERACT_HOTKEY;
 module.exports.DEFAULT_KEYBOARD_HOTKEY = DEFAULT_KEYBOARD_HOTKEY;
+module.exports.DEFAULT_EXPAND_HOTKEY = DEFAULT_EXPAND_HOTKEY;
 module.exports.DEFAULT_CONTROLLER_BINDINGS = DEFAULT_CONTROLLER_BINDINGS;
 
 module.exports.load = () => {

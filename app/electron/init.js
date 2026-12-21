@@ -3042,6 +3042,7 @@ function handleMonitorMessage(msg) {
     }
     if (msg && Array.isArray(msg.argv)) parseArgs(minimist(msg.argv));
     else if (msg && msg.overlayControl) handleOverlayControl(msg.overlayControl.action, msg.overlayControl.payload);
+    else if (msg && msg.notificationExpand) notificationExpander().toggle();
     else if (msg && msg.registerOverlayHotkey) registerOverlayHotkey(msg.registerOverlayHotkey.hotkey);
     else if (msg && msg.gameActivity) setGameActivity(msg.gameActivity.count);
     else if (msg && msg.artworkPrefetch) prefetchSquareGameLogo(msg.artworkPrefetch);
@@ -6905,6 +6906,26 @@ ipcMain.handle('preset-page-payload', async (event, payload = {}) => notificatio
 
 // What the preset page receives with 'show-notification', also used to measure a preset whose card
 // follows its text.
+// Pause and enlarge (Settings > Notification), built on first use.
+let notificationExpanderInstance = null;
+function notificationExpander() {
+  if (notificationExpanderInstance) return notificationExpanderInstance;
+  const settingsDefaults = require('../settings.js');
+  const overlayOptions = () => (configJS && configJS.overlay) || {};
+  const hotkey = () => overlayOptions().notificationExpandHotkey || settingsDefaults.DEFAULT_EXPAND_HOTKEY;
+  notificationExpanderInstance = require('./notificationExpand.js').createNotificationExpander({
+    globalShortcut,
+    screen: require('electron').screen,
+    toAccelerator: (value) => toAccelerator(value, { vkForChar: keyboardVkForChar() }),
+    acceleratorAliases,
+    enabled: () => overlayOptions().notificationExpand === true,
+    hotkey,
+    hint: () => String(loadNotificationStrings().expandHint || '{key}').replace('{key}', hotkey()),
+    log: (line) => debug.log(line),
+  });
+  return notificationExpanderInstance;
+}
+
 function notificationPagePayload(data) {
   // Localized fallback labels for presets that render a placeholder when the payload has no
   // display name/description (e.g. the defensive `'Achievement Unlocked'` text in the themes).
@@ -7091,7 +7112,8 @@ function createNotificationWindow(data = {}) {
       if (!notif.isDestroyed()) notif.setBounds(lockedCustomBounds, false);
     });
     notif.on('move', () => {
-      if (notif.isDestroyed()) return;
+      // Pause and enlarge grows the window on purpose (notificationExpand.js).
+      if (notif.isDestroyed() || notif.awExpanded) return;
       const current = notif.getBounds();
       if (current.x !== lockedCustomBounds.x || current.y !== lockedCustomBounds.y) {
         notif.setBounds(lockedCustomBounds, false);
@@ -7126,8 +7148,10 @@ function createNotificationWindow(data = {}) {
         .insertCSS(`html { opacity: ${opacity / 100} !important; }`)
         .catch((err) => debug.log(`[overlay-notif] opacity css failed: ${err.message || err}`));
     }
-    notif.webContents.send('show-notification', notificationPagePayload(data));
+    const pagePayload = notificationPagePayload(data);
+    notif.webContents.send('show-notification', pagePayload);
     notif.showInactive();
+    if (!reposition) notificationExpander().attach(notif, pagePayload);
     if (process.platform === 'linux') linuxWindowDiagnostics().track(notif, { kind: 'notification popup', requested: lockedCustomBounds || { x, y, width: w, height: h }, display: { workArea } });
     notificationArtwork.applyLateIcon(notif, data.iconPath, data.lateIcon).then((count) => {
       if (count) debug.log(`[overlay-notif] the achievement icon arrived after the popup: ${count} picture(s) replaced`);
@@ -7222,7 +7246,10 @@ function createNotificationWindow(data = {}) {
   const holdCloseMs = Number.isFinite(customMs) && customMs > 0 ? 3000 + customMs + 4000 : 0;
   const closeAfter = reposition ? 120000 : Math.max(20000, holdCloseMs);
   const safety = setTimeout(() => {
-    if (!notif.isDestroyed()) notif.close();
+    if (notif.isDestroyed()) return;
+    // An enlarged popup closes once it collapses (notificationExpand.js).
+    if (notif.awExpanded) notif.awCloseRequested = true;
+    else notif.close();
   }, closeAfter);
   notif.on('closed', () => clearTimeout(safety));
 

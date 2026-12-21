@@ -309,6 +309,8 @@ function translateUI(lang, locale, template) {
     $('#controller-ui-binding-help').text(clear(ctl.bindings.uiDescription));
     $('#controller-move-binding-label').text(clear(ctl.bindings.move));
     $('#controller-move-binding-help').text(clear(ctl.bindings.moveDescription));
+    $('#controller-expand-binding-label').text(clear(ctl.bindings.expand));
+    $('#controller-expand-binding-help').text(clear(ctl.bindings.expandDescription));
     if (ctl.bindings.none) $('.controller-binding-button[data-none]').attr('data-none', clear(ctl.bindings.none));
     $('#controller-focus-label').text(clear(ctl.priority.name));
     $('#controller-focus-help').text(clear(ctl.priority.description));
@@ -907,6 +909,12 @@ function translateUI(lang, locale, template) {
   $('#lbl-overlayVolume').closest('li').find('.help').text(clear(template.settings.notification.option.overlayVolumeDesc));
   $('#lbl-overlayDuration').closest('li').find('.help').text(clear(template.settings.notification.option.overlayDurationDesc));
   $("#option_overlayDuration option[value='auto']").text(clear(template.settings.notification.option.overlayDurationAuto));
+  $('#lbl-overlayExpand').text(clear(template.settings.notification.option.overlayExpand));
+  $('#help-overlayExpand').text(clear(template.settings.notification.option.overlayExpandDesc));
+  $("#option_overlayExpand option[value='true']").text(clear(template.settings.common.enable));
+  $("#option_overlayExpand option[value='false']").text(clear(template.settings.common.disable));
+  $('#lbl-overlayExpandHotkey').text(clear(template.settings.notification.option.overlayExpandHotkey));
+  $('#help-overlayExpandHotkey').text(clear(template.settings.notification.option.overlayExpandHotkeyDesc));
   if (template.settings.notification.option.souvenirTitle) {
     const opt = template.settings.notification.option;
     $('#souvenir-notify-title').text(clear(opt.souvenirTitle));

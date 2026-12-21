@@ -2680,6 +2680,30 @@
                       </div>
                       <div class="help"></div>
                     </li>
+
+                    <!-- Pause and enlarge: bound by id, appended after the rows above. -->
+                    <li class="hasHelper">
+                      <div class="left"><i class="fas fa-search-plus"></i> <span id="lbl-overlayExpand"></span></div>
+                      <div class="right">
+                        <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                        <select autocomplete="off" class="dropdown" id="option_overlayExpand">
+                          <option value="false" selected></option>
+                          <option value="true"></option>
+                        </select>
+                        <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                      </div>
+                      <div class="help" id="help-overlayExpand"></div>
+                    </li>
+                    <li class="hasHelper">
+                      <div class="left"><i class="fas fa-keyboard"></i> <span id="lbl-overlayExpandHotkey"></span></div>
+                      <div class="right">
+                        <div class="hotkey-control">
+                          <span id="hotkey-expand" class="hotkey-value"></span>
+                          <div class="hotkey-edit" data-hotkey-target="hotkey-expand" role="button" tabindex="0"><i class="fas fa-pen"></i></div>
+                        </div>
+                      </div>
+                      <div class="help" id="help-overlayExpandHotkey"></div>
+                    </li>
                   </ul>
                 </div>
 
@@ -5658,6 +5682,17 @@
                     <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerMove3" data-none="None"></select>
                   </div>
                   <div class="help" id="controller-move-binding-help">Hold these buttons to move the overlay with the left stick and scroll with the right stick.</div>
+                </li>
+                <li class="hasHelper">
+                  <div class="left"><i class="fas fa-search-plus"></i> <span id="controller-expand-binding-label">Pause and enlarge a popup</span></div>
+                  <div class="right controller-binding">
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-first" id="option_controllerExpand1"></select>
+                    <span class="controller-binding-plus">+</span>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-second" id="option_controllerExpand2" data-none="None"></select>
+                    <span class="controller-binding-plus">+</span>
+                    <select autocomplete="off" class="dropdown controller-binding-button binding-third" id="option_controllerExpand3" data-none="None"></select>
+                  </div>
+                  <div class="help" id="controller-expand-binding-help"></div>
                 </li>
                 <li class="hasHelper" data-advanced="1">
                   <div class="left"><i class="fas fa-bullseye"></i> <span id="controller-focus-label">Focus overlay when it opens</span></div>

@@ -303,6 +303,8 @@
           "uiDescription": "Przełącza nawigację w nakładce: pierścień fokusu, wyszukiwanie i opcje.",
           "move": "Przesuwanie i przewijanie",
           "moveDescription": "Przytrzymaj te przyciski, aby przesuwać nakładkę lewą gałką i przewijać prawą.",
+          "expand": "Wstrzymaj i powiększ okienko",
+          "expandDescription": "Wstrzymuje okienko na ekranie i pokazuje je w powiększeniu z opisem. Działa po włączeniu opcji Pauza i powiększenie w ustawieniach powiadomień.",
           "none": "Brak"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Czas trwania",
         "overlayDurationDesc": "Jak długo wyskakująca nakładka pozostaje na ekranie. Auto pozwala ustawieniu zdecydować; wartość ogranicza czas na ekranie.",
         "overlayDurationAuto": "Automatycznie",
+        "overlayExpand": "Pauza i powiększenie",
+        "overlayExpandDesc": "Gdy na ekranie jest okienko, naciśnij klawisz poniżej lub swoją kombinację na kontrolerze, aby je wstrzymać i pokazać w powiększeniu z opisem. Naciśnij ponownie, aby wznowić.",
+        "overlayExpandHotkey": "Klawisz pauzy i powiększenia",
+        "overlayExpandHotkeyDesc": "Odbierany grze tylko wtedy, gdy na ekranie jest okienko.",
         "designer": {
           "advanced": "Zaawansowane",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Gratulacje!",
     "gameComplete": "Ukończono w 100%",
     "gameCompleteDesc": "Wszystkie osiągnięcia odblokowane!",
+    "expandHint": "{key}, aby wznowić",
     "unknownOperation": "Nieznana operacja",
     "unknownReward": "Nieznana nagroda",
     "trophy": "Trofeum",

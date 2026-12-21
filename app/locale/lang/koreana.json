@@ -303,6 +303,8 @@
           "uiDescription": "오버레이 안에서의 이동을 켜고 끕니다. 포커스 표시, 검색, 옵션을 사용할 수 있습니다.",
           "move": "이동 및 스크롤",
           "moveDescription": "이 버튼을 누른 채 왼쪽 스틱으로 오버레이를 옮기고 오른쪽 스틱으로 스크롤합니다.",
+          "expand": "팝업 일시 정지 및 확대",
+          "expandDescription": "화면의 팝업을 멈추고 설명과 함께 크게 보여 줍니다. 알림 설정에서 일시 정지 및 확대를 켜야 작동합니다.",
           "none": "없음"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "표시 시간",
         "overlayDurationDesc": "게임 내 오버레이 팝업이 화면에 머무는 시간입니다. 자동은 프리셋에 맡기고, 값을 지정하면 그 시간을 넘지 않습니다.",
         "overlayDurationAuto": "자동",
+        "overlayExpand": "일시 정지 및 확대",
+        "overlayExpandDesc": "팝업이 화면에 있을 때 아래 키나 컨트롤러 조합을 누르면 팝업을 멈추고 설명과 함께 크게 보여 줍니다. 다시 누르면 계속됩니다.",
+        "overlayExpandHotkey": "일시 정지 및 확대 키",
+        "overlayExpandHotkeyDesc": "팝업이 화면에 있는 동안에만 게임에서 가져옵니다.",
         "designer": {
           "advanced": "고급",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "축하합니다!",
     "gameComplete": "100% 완료",
     "gameCompleteDesc": "모든 업적을 달성했습니다!",
+    "expandHint": "{key} 키로 계속",
     "unknownOperation": "알 수 없는 작업",
     "unknownReward": "알 수 없는 보상",
     "trophy": "트로피",

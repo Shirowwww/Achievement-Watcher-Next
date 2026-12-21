@@ -807,9 +807,26 @@ function forwardOverlayControl(action, payload) {
   }
 }
 
+function notificationExpandOn() {
+  return Boolean(app && app.options && app.options.overlay && app.options.overlay.notificationExpand === true);
+}
+
+// Pause and enlarge acts on the popup the app is showing (app/electron/notificationExpand.js).
+function forwardNotificationExpand() {
+  if (typeof process.send !== 'function' || !process.connected) return;
+  try {
+    process.send({ notificationExpand: true });
+  } catch (err) {
+    debug.error(`[controller] notificationExpand IPC failed: ${err}`);
+  }
+}
+
 function handleControllerAction(type, payload = {}) {
   const action = String(type || '');
   switch (action) {
+    case 'notification.expand':
+      forwardNotificationExpand();
+      return;
     case 'overlay.toggle':
       toggleOverlayForRunningGame(true);
       return;
@@ -853,6 +870,7 @@ function syncOverlayController() {
       getOverlayToggleBinding: () => controllerBinding('toggleBinding'),
       getOverlayControlModeBinding: () => controllerBinding('controlModeBinding'),
       getOverlayUiModeBinding: () => controllerBinding('uiModeBinding'),
+      getNotificationExpandBinding: () => (notificationExpandOn() ? controllerBinding('notificationExpandBinding') : []),
       canEnterOverlayControlMode: () => overlayOpened === true,
       isOverlayPresented: () => overlayOpened === true,
       onAction: handleControllerAction,

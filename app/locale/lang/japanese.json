@@ -303,6 +303,8 @@
           "uiDescription": "オーバーレイ内のナビゲーション（フォーカスリング、検索、オプション）を切り替えます。",
           "move": "移動とスクロール",
           "moveDescription": "左スティックでオーバーレイを移動し、右スティックでスクロールする間、これらのボタンを押し続けます。",
+          "expand": "ポップアップを一時停止して拡大",
+          "expandDescription": "表示中のポップアップを一時停止し、説明付きで大きく表示します。通知の設定で「一時停止して拡大」をオンにすると使えます。",
           "none": "なし"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "表示時間",
         "overlayDurationDesc": "ゲーム内オーバーレイのポップアップが画面に表示される時間。Auto はプリセットに任せ、値を指定すると表示時間を制限します。",
         "overlayDurationAuto": "自動",
+        "overlayExpand": "一時停止して拡大",
+        "overlayExpandDesc": "ポップアップの表示中に下のキーかコントローラーの組み合わせを押すと、一時停止して説明付きで大きく表示します。もう一度押すと再開します。",
+        "overlayExpandHotkey": "一時停止して拡大するキー",
+        "overlayExpandHotkeyDesc": "ポップアップの表示中だけゲームから取り上げます。",
         "designer": {
           "advanced": "詳細設定",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "おめでとうございます!",
     "gameComplete": "100% 完了",
     "gameCompleteDesc": "すべての実績を解除しました！",
+    "expandHint": "{key} で再開",
     "unknownOperation": "不明な操作",
     "unknownReward": "不明な報酬",
     "trophy": "トロフィー",

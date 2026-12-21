@@ -27,6 +27,7 @@ function createOverlayControllerService({
   getOverlayToggleBinding,
   getOverlayControlModeBinding,
   getOverlayUiModeBinding,
+  getNotificationExpandBinding = () => [],
   canEnterOverlayControlMode,
   isOverlayPresented,
   onAction,
@@ -43,6 +44,7 @@ function createOverlayControllerService({
       getOverlayToggleBinding(prefs),
       getOverlayControlModeBinding(prefs),
       getOverlayUiModeBinding(prefs),
+      getNotificationExpandBinding(prefs),
     ].some(bindingRequiresSystemButtons);
   }
 
@@ -73,6 +75,7 @@ function createOverlayControllerService({
       getOverlayToggleBinding: () => getOverlayToggleBinding(),
       getOverlayControlModeBinding: () => getOverlayControlModeBinding(),
       getOverlayUiModeBinding: () => getOverlayUiModeBinding(),
+      getNotificationExpandBinding: () => getNotificationExpandBinding(),
     });
     return manager;
   }

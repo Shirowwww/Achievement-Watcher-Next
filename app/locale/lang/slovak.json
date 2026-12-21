@@ -303,6 +303,8 @@
           "uiDescription": "Prepína navigáciu v overlayi: fokusový kruh, vyhľadávanie a možnosti.",
           "move": "Pohyb a rolovanie",
           "moveDescription": "Podrž tieto tlačidlá na pohyb overlayu ľavou páčkou a rolovanie pravou páčkou.",
+          "expand": "Pozastaviť a zväčšiť vyskakovacie okno",
+          "expandDescription": "Pozastaví vyskakovacie okno na obrazovke a zobrazí ho zväčšené s popisom. Funguje, keď je v nastaveniach upozornení zapnuté Pozastaviť a zväčšiť.",
           "none": "Žiadne"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Trvanie",
         "overlayDurationDesc": "Ako dlho vyskakovací overlay zostane na obrazovke. Auto nechá rozhodnúť predvoľbu; hodnota obmedzí čas na obrazovke.",
         "overlayDurationAuto": "Automaticky",
+        "overlayExpand": "Pozastaviť a zväčšiť",
+        "overlayExpandDesc": "Keď je na obrazovke vyskakovacie okno, stlačte kláves nižšie alebo svoju kombináciu na ovládači, aby ste ho pozastavili a zobrazili zväčšené s popisom. Ďalším stlačením pokračujte.",
+        "overlayExpandHotkey": "Kláves na pozastavenie a zväčšenie",
+        "overlayExpandHotkeyDesc": "Hre sa odoberá len vtedy, keď je na obrazovke vyskakovacie okno.",
         "designer": {
           "advanced": "Pokročilé",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Gratulujeme!",
     "gameComplete": "100 % dokončené",
     "gameCompleteDesc": "Odomkli ste všetky úspechy!",
+    "expandHint": "{key} na pokračovanie",
     "unknownOperation": "Neznáma operácia",
     "unknownReward": "Neznáma odmena",
     "trophy": "Trofej",

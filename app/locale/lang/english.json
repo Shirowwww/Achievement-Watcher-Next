@@ -303,6 +303,8 @@
           "uiDescription": "Toggles in-overlay navigation: focus ring, search and options.",
           "move": "Move & scroll",
           "moveDescription": "Hold these buttons to move the overlay with the left stick and scroll with the right stick.",
+          "expand": "Pause and enlarge a popup",
+          "expandDescription": "Pauses the popup on screen and shows it larger with its description. Works once Pause and enlarge is on in the notification settings.",
           "none": "None"
         },
         "priority": {
@@ -812,6 +814,10 @@
         "overlayDuration": "Duration",
         "overlayDurationDesc": "How long the in-game overlay popup stays on screen. Auto lets the preset decide; a value caps the on-screen time.",
         "overlayDurationAuto": "Auto",
+        "overlayExpand": "Pause and enlarge",
+        "overlayExpandDesc": "While a popup is on screen, press the key below or your controller combo to pause it and show it larger with its description. Press again to resume.",
+        "overlayExpandHotkey": "Pause and enlarge key",
+        "overlayExpandHotkeyDesc": "Taken from the game only while a popup is on screen.",
         "designer": {
           "advanced": "Advanced",
           "canvas": {
@@ -3859,6 +3865,7 @@
     "congratulations": "Congratulations!",
     "gameComplete": "100% Complete",
     "gameCompleteDesc": "You've unlocked all achievements!",
+    "expandHint": "{key} to resume",
     "unknownOperation": "Unknown operation",
     "unknownReward": "Unknown reward",
     "trophy": "Trophy",
