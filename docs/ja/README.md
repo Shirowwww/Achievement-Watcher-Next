@@ -39,6 +39,8 @@ description: "Achievement Watcher Next のインストール、設定、トラ�
 | [詳細ツール](advanced.md) | メンテナンス、キャッシュの消去、リセット、手動ゲーム、診断 |
 | [Goldberg / GBE の設定](emulator-setup.md) | エミュレートした Steam ゲームの確認と修復 |
 | [Uplay の設定、R1 と R2](uplay-r2.md) | Ubisoft ゲーム向けの同じ仕組み |
+| [GOG・Ubisoft・EA・Xbox の popup](../store-achievement-popups.md) | Steam 以外のストアのゲームでの popup と、各ストアに必要なもの |
+| [Playnite 拡張機能](../playnite.md) | AW Next が追跡するすべてのゲームの実績を Playnite で表示 |
 | [比較](comparison.md) | AW Next と Achievement Watcher 2.x や Achievements との違い |
 | [コミュニティギャラリー](community-galleries.md) | ほかの人のプリセットとテーマ、自分のものの共有 |
 

@@ -17,6 +17,10 @@ const CHANGELOG = path.join(root, 'CHANGELOG.md');
 const BASE = 'https://shirowwww.github.io/Achievement-Watcher-Next/';
 const REPOSITORY = 'https://github.com/Shirowwww/Achievement-Watcher-Next';
 const SITEMAP = path.join(DOCS, 'sitemap.xml');
+// Search Console never reads a github.io file named sitemap.xml ("Couldn't fetch"), so the same list
+// has two more names to submit there: https://github.com/orgs/community/discussions/199426
+const SITEMAP_COPY = path.join(DOCS, 'sitemap-awnext.xml');
+const SITEMAP_TEXT = path.join(DOCS, 'sitemap.txt');
 const FEED = path.join(DOCS, 'releases.xml');
 const PAGE_DATES = path.join(DOCS, '_data', 'pagedates.json');
 const site = require('./languages.js');
@@ -88,6 +92,10 @@ function sitemapContent() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+function sitemapText() {
+  return `${publicPages().map((page) => BASE + page).join('\n')}\n`;
+}
+
 // Read by the guide footer as site.data.pagedates[page.name]: the Pages build has no git history.
 function pageDatesContent() {
   const dates = pageDates();
@@ -148,8 +156,11 @@ function withoutDates(text) {
 }
 
 function run({ check = false } = {}) {
+  const sitemap = sitemapContent();
   const outputs = [
-    [SITEMAP, sitemapContent()],
+    [SITEMAP, sitemap],
+    [SITEMAP_COPY, sitemap],
+    [SITEMAP_TEXT, sitemapText()],
     [FEED, feedContent()],
     [PAGE_DATES, pageDatesContent()],
   ];
@@ -174,4 +185,4 @@ function run({ check = false } = {}) {
 
 if (require.main === module) run({ check: process.argv.includes('--check') });
 
-module.exports = { BASE, FEED, SITEMAP, feedContent, publicPages, releases, run, sitemapContent };
+module.exports = { BASE, FEED, SITEMAP, SITEMAP_COPY, SITEMAP_TEXT, feedContent, publicPages, releases, run, sitemapContent };

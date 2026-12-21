@@ -127,8 +127,18 @@ defaults:
   - scope:
       path: comparison.md
     values:
-      title: How AW Next compares
-      description: How Achievement Watcher Next differs from Achievement Watcher 2.x and from the Achievements app, feature by feature.
+      title: AW Next vs Steam Achievement Notifier and others
+      description: Achievement Watcher Next next to Steam Achievement Notifier, Sentinel, Achievements, Hydra and the archived Achievement Watcher, feature by feature.
+  - scope:
+      path: store-achievement-popups.md
+    values:
+      title: Achievement popups for GOG, Ubisoft, EA and Xbox games
+      description: Get an achievement popup over the game for GOG Galaxy, Ubisoft Connect, the EA app and Xbox PC or Game Pass, and what to expect from the Epic Games Store.
+  - scope:
+      path: playnite.md
+    values:
+      title: Achievements in Playnite
+      description: The AW Next extension for Playnite shows achievements for every game in your library, emulated and non-Steam games included, and converts SuccessStory themes.
   - scope:
       path: community-galleries.md
     values:

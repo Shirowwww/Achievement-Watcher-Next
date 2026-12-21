@@ -375,6 +375,13 @@ test('robots and the sitemap expose every public page', () => {
   assert.ok(!urls.some((url) => url.endsWith('preset-gallery.html') || url.endsWith('theme-gallery.html')));
 });
 
+test('the two sitemap copies for Search Console list the same pages', () => {
+  const read = (file) => fs.readFileSync(file, 'utf8');
+  assert.equal(read(discovery.SITEMAP_COPY), read(discovery.SITEMAP));
+  const wanted = discovery.publicPages().map((page) => discovery.BASE + page);
+  assert.deepEqual(read(discovery.SITEMAP_TEXT).trim().split('\n'), wanted);
+});
+
 test('the sitemap leaves out the contributor pages marked noindex', () => {
   const pages = discovery.publicPages();
   for (const page of ['architecture.html', 'RELEASE_WORKFLOW.html', 'INSTALLER_AND_UPDATES.html']) {

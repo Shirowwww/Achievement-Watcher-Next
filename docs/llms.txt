@@ -15,7 +15,9 @@
 - [Linux and the Steam Deck](https://shirowwww.github.io/Achievement-Watcher-Next/linux.html): the AppImage, Proton, Lutris, Heroic and Bottles
 - [Goldberg and GBE Fork setup](https://shirowwww.github.io/Achievement-Watcher-Next/emulator-setup.html): diagnose or repair an emulated Steam game
 - [Goldberg Uplay setup, R1 and R2](https://shirowwww.github.io/Achievement-Watcher-Next/uplay-r2.html): achievements for compatible Ubisoft games
-- [How AW Next compares](https://shirowwww.github.io/Achievement-Watcher-Next/comparison.html): differences from Achievement Watcher 2.x and the Achievements app
+- [Achievement popups for GOG, Ubisoft, EA and Xbox games](https://shirowwww.github.io/Achievement-Watcher-Next/store-achievement-popups.html): what each store needs for a live popup, and why Epic gets none
+- [Achievements in Playnite](https://shirowwww.github.io/Achievement-Watcher-Next/playnite.html): the Playnite extension, its sidebar and SuccessStory theme conversion
+- [How AW Next compares](https://shirowwww.github.io/Achievement-Watcher-Next/comparison.html): AW Next next to Steam Achievement Notifier, Sentinel, Achievements, Hydra and Achievement Watcher 2.x
 
 ## Optional
 

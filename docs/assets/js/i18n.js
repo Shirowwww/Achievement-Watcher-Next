@@ -95,7 +95,7 @@
     English (docs/_data/guides.yml, `translated: false`; test/site/translations.test.js keeps the
     two in step).
   */
-  var ENGLISH_ONLY_GUIDES = ['changelog', 'architecture', 'goldberg-gbe', 'uplay-reference', 'awtheme-format', 'localization', 'RELEASE_WORKFLOW', 'INSTALLER_AND_UPDATES'];
+  var ENGLISH_ONLY_GUIDES = ['changelog', 'architecture', 'goldberg-gbe', 'uplay-reference', 'awtheme-format', 'localization', 'RELEASE_WORKFLOW', 'INSTALLER_AND_UPDATES', 'store-achievement-popups', 'playnite'];
   var GUIDE_HREF = /^((?:\.\.\/)*)([A-Za-z0-9_-]+)\.html(#.*)?$/;
   var originalHref = new WeakMap();
 

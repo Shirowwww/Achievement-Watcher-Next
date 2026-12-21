@@ -25,6 +25,8 @@
     - { file: presets, label: Notification presets }
     - { file: overlay, label: In-game overlay }
     - { file: controller, label: Controller }
+    - { file: store-achievement-popups, label: "GOG, Ubisoft, EA and Xbox popups", translated: false }
+    - { file: playnite, label: Playnite extension, translated: false }
     - { file: community-galleries, label: Community galleries }
 
 - title: Help
