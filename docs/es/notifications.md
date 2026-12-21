@@ -185,7 +185,7 @@ Pon **Ajustes > General > Insignias de rareza** en **Todos, estilo PlayStation**
 
 ### Platino {#platinum}
 
-- Todas las fuentes pueden mostrar el popup de platino cuando terminas un juego. El logro propio de un juego de «conseguir todos los logros» cuenta como su platino.
+- Todas las fuentes pueden mostrar el popup de platino cuando terminas un juego. El logro propio de un juego de «conseguir todos los logros» cuenta como su platino. Un logro de «conseguir todos los trofeos» también cuenta cuando es el último que desbloqueas: el popup de platino lo muestra entonces una sola vez, con su nombre y su icono.
 - Con una cuenta de PlayStation conectada en **Ajustes > Cuentas**, un juego que también salió en PlayStation usa su lista real de trofeos: cada logro toma la categoría del trofeo correspondiente y el platino real aparece con su nombre e icono. Los emuladores de PlayStation conservan sus propios trofeos.
 - Por defecto, el platino llega al terminar el juego base, como en PlayStation, sin los DLC. **Ajustes > Notificación > El platino requiere** cambia entre **Juego base** y **Todo, DLC incluidos**.
 - En un juego con DLC, **Solo platino** en la página del juego oculta lo que el platino no necesita.

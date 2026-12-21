@@ -217,7 +217,8 @@ and the notifications.
 ### Platinum
 
 - Every source can show the platinum popup when a game is finished. A game's own "earn every
-  achievement" achievement counts as its platinum.
+  achievement" achievement counts as its platinum. So does a "collect all trophies" one when it is
+  the last you unlock: the platinum popup then shows it once, with its name and icon.
 - With a PlayStation account connected in **Settings > Accounts**, a game that also came out on
   PlayStation uses its real trophy list: each achievement takes the grade of the matching trophy, and
   the real platinum shows with its name and icon. PlayStation emulators keep their own trophies.

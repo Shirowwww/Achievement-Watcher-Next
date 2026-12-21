@@ -185,7 +185,7 @@ Imposta **Impostazioni > Generale > Badge di rarità** su **Tutti, stile PlaySta
 
 ### Platino {#platinum}
 
-- Ogni sorgente può mostrare il popup del platino quando un gioco è finito. L'obiettivo «ottieni tutti gli obiettivi» di un gioco conta come il suo platino.
+- Ogni sorgente può mostrare il popup del platino quando un gioco è finito. L'obiettivo «ottieni tutti gli obiettivi» di un gioco conta come il suo platino. Anche un obiettivo «raccogli tutti i trofei» conta quando è l'ultimo che sblocchi: il popup del platino lo mostra allora una sola volta, con il suo nome e la sua icona.
 - Con un account PlayStation collegato in **Impostazioni > Account**, un gioco uscito anche su PlayStation usa il suo vero elenco di trofei: ogni obiettivo prende il grado del trofeo corrispondente, e il vero platino compare con nome e icona. Gli emulatori PlayStation tengono i propri trofei.
 - Per impostazione predefinita il platino arriva quando il gioco base è finito, come su PlayStation, senza DLC. **Impostazioni > Notifiche > Il platino richiede** passa da **Gioco base** a **Tutto, DLC inclusi**.
 - In un gioco con DLC, **Solo platino** nella pagina del gioco nasconde ciò che al platino non serve.

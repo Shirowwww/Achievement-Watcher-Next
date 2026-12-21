@@ -80,3 +80,49 @@ test('a game in another language is read through its cached English list', (t) =
 test('an empty, missing or malformed list finds nothing', () => {
   for (const list of [undefined, null, [], [null], [{}], 'x']) assert.equal(platinumLikeName(list), null);
 });
+
+// The unlock that brings a game to 100% may be its PlayStation platinum's PC twin (real Steam texts).
+const { isFinalCollectAll } = require(path.join(__dirname, '..', '..', 'app', 'util', 'platinumLike.js'));
+const final = { completesGame: true };
+
+test("Spider-Man 2's Dedicated, the last unlock to 100%, is the platinum", () => {
+  const dedicated = { name: 'PlatinumTrophy', displayName: 'Dedicated', description: 'Collect all Achievements' };
+  const list = [{ name: 'ProwlerTechStashes' }, { name: 'CompleteAllDistricts' }, dedicated];
+  assert.equal(isFinalCollectAll(dedicated, list, final), true);
+  assert.equal(isFinalCollectAll(dedicated, list, { completesGame: false }), false, 'not when other achievements are still missing');
+});
+
+test('a collectibles achievement is never the platinum, even as the last unlock', () => {
+  const landmarks = { name: 'Landmarks', displayName: 'Tourist', description: 'Collect all Landmark collectibles' };
+  assert.equal(isFinalCollectAll(landmarks, [landmarks], final), false);
+  for (const description of ['Collect all of the Artifacts', 'Find all the trophies in Goat Ville!', 'Unlock all 6 pistol achievements', 'Awarded for getting any of the other achievements as your first.']) {
+    const entry = { name: 'X', description };
+    assert.equal(isFinalCollectAll(entry, [entry], final), false, description);
+  }
+});
+
+test('"all trophies" counts only where the list marks the platinum, as PlayStation ports do', () => {
+  const ragnarok = { name: 'NEW_ACHIEVEMENT_1_0', displayName: 'The Bear and the Wolf', description: 'Collect all Trophies' };
+  assert.equal(isFinalCollectAll(ragnarok, [ragnarok, { name: 'NEW_ACHIEVEMENT_1_2' }], final), true, 'first in the list');
+  const daysGone = { name: 'DG1_ACH_60', description: 'Go above and BEYOND, unlocking every trophy in Days Gone' };
+  assert.equal(isFinalCollectAll(daysGone, [daysGone], final), true);
+  const named = { name: 'Platinum_Trophy', description: 'Collect all Trophies' };
+  assert.equal(isFinalCollectAll(named, [{ name: 'A' }, named], final), true, 'platinum in its id');
+  // Valheim's in-game trophies: the same words, neither first nor named so.
+  const valheim = { name: 'FindAllTrophies', displayName: 'The Trophy Collector', description: 'Collect all trophies.' };
+  assert.equal(isFinalCollectAll(valheim, [{ name: 'KillAllCreatures' }, valheim], final), false);
+});
+
+test('a list in another language is read in its own words, or through the English copy', () => {
+  const french = { name: 'ACH_ALL', displayName: 'Dévoué', description: 'Obtenir tous les succès' };
+  assert.equal(isFinalCollectAll(french, [{ name: 'A' }, french], final), true);
+  assert.equal(isFinalCollectAll({ ...french, description: 'Débloquer tous les autres succès' }, [french], final), true);
+  for (const description of ['Schalte alle Errungenschaften frei', 'Consigue todos los logros', 'すべての実績を獲得する', '解锁所有成就']) {
+    assert.equal(isFinalCollectAll({ name: 'P', description }, [{ name: 'A' }], final), true, description);
+  }
+  const trophies = { name: 'P', description: 'Obtenir tous les trophées' };
+  assert.equal(isFinalCollectAll(trophies, [{ name: 'A' }, trophies], final), false, 'French trophies need the mark too');
+  const unknownWords = { name: 'P', description: 'Texte sans indice' };
+  const english = { name: 'P', description: 'Collect all Achievements' };
+  assert.equal(isFinalCollectAll(unknownWords, [{ name: 'A' }, unknownWords], { completesGame: true, english }), true);
+});

@@ -130,7 +130,7 @@ const { resolvePowerShell } = require('./util/powershell.js');
 const { sendEscapeToFocusedWindow, addExcludedPid } = require('./util/sendKey.js');
 const toastIdentity = require('./util/toastIdentity.js');
 const { userDataDir } = require('./util/userData.js');
-const { platinumLikeForGame } = require('./util/platinumLike.js');
+const { platinumLikeForGame, finalCollectAllName } = require('./util/platinumLike.js');
 const { completionOf } = require('./util/completionPopup.js');
 const { steamHeaderImage, steamLibraryImage, steamSquareLogo, customGameIcon, executableIcon, highResExecutableIcon } = require('./util/steamArtwork.js');
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
@@ -243,6 +243,7 @@ const {
   seedPreviewNames,
   requiredCount,
   requiredUnlockedCount,
+  freshRequiredUnlocks,
   platinumLastOrder,
   newUnknownUnlocks,
 } = require('./util/achievementIndex.js');
@@ -1526,6 +1527,13 @@ var app = {
             const platinumLike = platinumOn ? game.__platinumLike : null;
             // The achievement tied to the PlayStation platinum pops as the platinum, as on the live paths.
             const platinumTwin = platinumOn ? psnTrophyLink.platinumTwinName(psnLink) : null;
+            // Without either, a "collect all" achievement whose unlock brings the game to 100% is its platinum.
+            const completesNow =
+              platinumTotal > 0 && platinumPrevUnlocked < platinumTotal && requiredUnlockedCount(achievements, schemaIndex, platinumInScope) >= platinumTotal;
+            const platinumFinal =
+              platinumOn && completesNow && !platinumLike && !platinumTwin && !psnTrophyLink.linkedPlatinum(psnLink)
+                ? finalCollectAllName(game, freshRequiredUnlocks(achievements, schemaIndex, previousIndex, platinumInScope), self.options.achievement.lang)
+                : null;
             let platinumLikeShown = false;
             const platinumTitle = notifyStrings.forLang(self.options.achievement.lang).platinumTitle;
 
@@ -1533,7 +1541,7 @@ var app = {
             // Shown once the scan is done: a shared stat moves several achievements at once.
             const progressPopups = [];
             // The game's own platinum pops after the unlock that earns it, as on PlayStation (#215).
-            for (const i of platinumLastOrder(achievements, schemaIndex, [platinumLike, platinumTwin])) {
+            for (const i of platinumLastOrder(achievements, schemaIndex, [platinumLike, platinumTwin, platinumFinal])) {
               if (Object.prototype.hasOwnProperty.call(achievements, i)) {
                 try {
                   let ach = findSchemaAchievement(schemaIndex, achievements[i]);
@@ -1637,7 +1645,7 @@ var app = {
                         notifyStrings.forLang(self.options.achievement.lang).rare,
                         { percent: rarityPercent }
                       );
-                      const isPlatinumLike = ach.name === platinumLike || ach.name === platinumTwin;
+                      const isPlatinumLike = [platinumLike, platinumTwin, platinumFinal].some((own) => own && ach.name === own);
                       if (isPlatinumLike) debug.log(`Platinum (own achievement): ${game.name} - ${ach.displayName}`);
                       const attribution = isPlatinumLike ? `${game.name} · ${platinumTitle}` : isRare ? `${game.name} · ${rarityLabel}` : game.name;
 

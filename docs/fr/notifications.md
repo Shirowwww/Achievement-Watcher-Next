@@ -185,7 +185,7 @@ Réglez **Paramètres > Général > Badges de rareté** sur **Tous, façon troph
 
 ### Platine {#platinum}
 
-- Toutes les sources peuvent afficher la popup de platine quand un jeu est fini. Le succès « obtenir tous les succès » d'un jeu compte comme son platine.
+- Toutes les sources peuvent afficher la popup de platine quand un jeu est fini. Le succès « obtenir tous les succès » d'un jeu compte comme son platine. Un succès « collecter tous les trophées » compte aussi quand c'est le dernier que vous débloquez : la popup de platine le montre alors une seule fois, avec son nom et son icône.
 - Avec un compte PlayStation connecté dans **Paramètres > Comptes**, un jeu sorti aussi sur PlayStation utilise sa vraie liste de trophées : chaque succès prend le rang du trophée correspondant, et le vrai platine s'affiche avec son nom et son icône. Les émulateurs PlayStation gardent leurs propres trophées.
 - Par défaut, le platine arrive quand le jeu de base est terminé, comme sur PlayStation, sans les DLC. **Paramètres > Notification > Le platine exige** passe de **Jeu de base** à **Tout, DLC compris**.
 - Dans un jeu avec DLC, **Platine seulement** sur la page du jeu cache ce dont le platine n'a pas besoin.

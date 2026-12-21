@@ -10,6 +10,7 @@ const {
   seedPreviewNames,
   requiredCount,
   requiredUnlockedCount,
+  freshRequiredUnlocks,
   platinumLastOrder,
   newUnknownUnlocks,
 } = require('../util/achievementIndex.js');
@@ -136,4 +137,14 @@ test('a first read previews every unlock stamped after watching started, and onl
   // No time in the save: nothing proves when it was unlocked, so the cap holds.
   const timeless = ['A', 'B', 'C', 'D'].map((name) => ({ name, Achieved: true, UnlockTime: 0 }));
   assert.equal(seedPreviewNames(timeless, index, 3, { since: 1500 }).size, 3);
+});
+
+test('a read lists the unlocks it adds among those the platinum waits for', () => {
+  const schema = [{ name: 'A' }, { name: 'B' }, { name: 'DLC', category: 'dlc' }, { name: 'OLD', archived: true }];
+  const index = buildSchemaIndex(schema);
+  const previous = buildPreviousAchievementIndex([{ name: 'A', Achieved: true }]);
+  const read = ['A', 'B', 'DLC', 'OLD'].map((name) => ({ name, Achieved: 1 }));
+  assert.deepEqual(freshRequiredUnlocks(read, index, previous).map((a) => a.name), ['B', 'DLC']);
+  const baseOnly = (a) => !a.category;
+  assert.deepEqual(freshRequiredUnlocks(read, index, previous, baseOnly).map((a) => a.name), ['B']);
 });

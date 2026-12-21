@@ -201,3 +201,39 @@ test('every live unlock carries the game progress the enlarged popup draws, coun
   await notify(unlock('G13', { unlocked: 1, total: 4 }, { gameProgress: { unlocked: 3, total: 5 } }));
   assert.deepEqual(sent[5].gameProgress, { unlocked: 3, total: 5 }, 'a watcher that tells its own keeps it');
 });
+
+// A PlayStation port's "collect all" achievement, worded so only its place as the last unlock tells.
+const portList = [
+  { name: 'NEW_ACHIEVEMENT_1_0', displayName: 'The Bear and the Wolf', description: 'Collect all Trophies' },
+  { name: 'NEW_ACHIEVEMENT_1_2', displayName: 'The Librarian', description: 'Collect all of the Books' },
+  { name: 'NEW_ACHIEVEMENT_1_3', displayName: 'The Curator', description: 'Collect all of the Artifacts' },
+];
+
+test('a collect-all achievement that completes the game pops alone, as the platinum', async () => {
+  const { sent, notify } = wrapped();
+  const platinum = { achievementName: 'NEW_ACHIEVEMENT_1_0', achievementDisplayName: 'The Bear and the Wolf', icon: 'bear.png' };
+  await notify(unlock('P1', completionOf(portList, ['NEW_ACHIEVEMENT_1_0', 'NEW_ACHIEVEMENT_1_2']), platinum));
+  assert.equal(sent[0].notificationType, undefined, 'earned before the rest: an ordinary unlock');
+
+  const done = wrapped();
+  await done.notify(unlock('P2', completionOf(portList, portList.map((a) => a.name)), platinum));
+  assert.equal(done.sent.length, 1);
+  assert.equal(done.sent[0].notificationType, 'platinum');
+  assert.equal(done.sent[0].realPlatinum, true);
+  assert.equal(done.sent[0].achievementDisplayName, 'The Bear and the Wolf');
+  assert.equal(done.sent[0].icon, 'bear.png');
+  // Another unlock of the same read adds no 100% popup.
+  await done.notify(unlock('P2', completionOf(portList, portList.map((a) => a.name)), { achievementName: 'NEW_ACHIEVEMENT_1_3' }));
+  assert.deepEqual(done.sent.map((p) => p.notificationType), ['platinum', undefined]);
+
+  const off = wrapped({ ...options, notification: { platinum: false } });
+  await off.notify(unlock('P3', completionOf(portList, portList.map((a) => a.name)), platinum));
+  assert.deepEqual(off.sent.map((p) => p.notificationType), [undefined], 'platinum popup off: the plain unlock, as before');
+});
+
+test('the last unlock of a game whose final one is a collection keeps the 100% popup', async () => {
+  const { sent, notify } = wrapped();
+  const list = [{ name: 'A', description: 'Beat the game' }, { name: 'L', displayName: 'Tourist', description: 'Collect all Landmark collectibles' }];
+  await notify(unlock('P4', completionOf(list, ['A', 'L']), { achievementName: 'L', achievementDisplayName: 'Tourist' }));
+  assert.deepEqual(sent.map((p) => [p.notificationType, p.achievementDisplayName]), [[undefined, 'Tourist'], ['platinum', 'Game']]);
+});

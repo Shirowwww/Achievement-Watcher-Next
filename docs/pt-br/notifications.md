@@ -185,7 +185,7 @@ Coloque **Configurações > Geral > Selos de raridade** em **Todas, estilo PlayS
 
 ### Platina {#platinum}
 
-- Toda fonte pode mostrar o popup de platina quando um jogo é concluído. A conquista "obtenha todas as conquistas" de um jogo conta como a platina dele.
+- Toda fonte pode mostrar o popup de platina quando um jogo é concluído. A conquista "obtenha todas as conquistas" de um jogo conta como a platina dele. Uma conquista de "obter todos os troféus" também conta quando é a última que você desbloqueia: o popup de platina a mostra então uma só vez, com o nome e o ícone dela.
 - Com uma conta PlayStation conectada em **Configurações > Contas**, um jogo que também saiu no PlayStation usa a lista real de troféus: cada conquista pega o nível do troféu correspondente, e a platina real aparece com nome e ícone. Os emuladores de PlayStation mantêm os próprios troféus.
 - Por padrão, a platina vem quando o jogo base é concluído, como no PlayStation, sem as DLCs. **Configurações > Notificação > A platina exige** alterna entre **Jogo base** e **Tudo, DLCs incluídas**.
 - Num jogo com DLC, **Só platina** na página do jogo esconde o que a platina não exige.

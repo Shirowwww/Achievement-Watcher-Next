@@ -4,8 +4,8 @@
   The platinum for the games a live watcher follows (Xenia, recompiled ports, GOG, Ubisoft...), by
   the rules a save-file game follows (watchdog.js). A watcher tells how far the game is with
   `completion: { unlocked, total, achievements }` on each unlock (completionOf below). From the list:
-  the game's own "earn every achievement" one pops as the platinum (util/platinumLike.js), and
-  otherwise the platinum popup follows the unlock that completes what the platinum waits for, the
+  the game's own "earn every achievement" one pops as the platinum (util/platinumLike.js), so does a
+  "collect all" one whose unlock completes the game, and otherwise the platinum popup follows the unlock that completes what the platinum waits for, the
   base game by default (util/platinumScope.js). A game tied to its PlayStation list uses the real one.
   Each unlock also carries the game's progress for the enlarged popup's bar (`gameProgress`), counted
   over what the platinum waits for, as watchdog.js counts it for a save-file game.
@@ -74,6 +74,16 @@ function completesPlatinum(options, unlock, completion, link) {
   return required.length > 0 && counts && required.every((achievement) => achievement.earned);
 }
 
+// The unlock's own "collect all" achievement, when it is the one that brings the game to 100%.
+function finalCollectAll(options, unlock, completion) {
+  const list = listOf(completion);
+  if (!list || !platinumOn(options) || unlock.notificationType === 'platinum') return false;
+  const link = psnTrophyLink.readLink(unlock.appid);
+  if (psnTrophyLink.platinumTwinName(link) || psnTrophyLink.linkedPlatinum(link) || ownPlatinumName(unlock, completion)) return false;
+  const achievement = list.find((entry) => entry.name === String(unlock.achievementName));
+  return platinumLike.isFinalCollectAll(achievement, list, { completesGame: completesPlatinum(options, unlock, completion, link) });
+}
+
 function platinumPopup(options, unlock) {
   if (!unlock || unlock.notificationType === 'platinum' || !platinumOn(options)) return null;
   const { completion, ...rest } = unlock;
@@ -116,9 +126,13 @@ function withCompletionPopup(notify, getOptions) {
     if (own && own === String(unlock.achievementName)) {
       return notify({ ...unlock, notificationType: 'platinum', realPlatinum: true }, withPlatinumAttribution(opts, unlock.gameDisplayName, title));
     }
+    const key = `${unlock.source}:${unlock.appid}`;
+    if (!completed.has(key) && finalCollectAll(options, unlock, completion)) {
+      completed.add(key);
+      return notify({ ...unlock, notificationType: 'platinum', realPlatinum: true }, withPlatinumAttribution(opts, unlock.gameDisplayName, title));
+    }
     const result = await notify(unlock, opts);
     const popup = platinumPopup(options, { ...unlock, completion });
-    const key = `${unlock.source}:${unlock.appid}`;
     if (!popup || completed.has(key)) return result;
     completed.add(key);
     await notify(popup, withPlatinumAttribution(opts, unlock.gameDisplayName, title));

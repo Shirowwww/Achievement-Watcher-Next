@@ -29,4 +29,24 @@ function platinumLikeForGame(game, lang, rates = new Map(), twinName = null) {
   return shared.platinumNameOf(game, { lang, rates, englishList: cachedEnglishList, twinName });
 }
 
-module.exports = { looksLikePlatinum: shared.looksLikePlatinum, platinumLikeName: shared.platinumLikeName, platinumLikeForGame };
+/**
+ * The one fresh unlock that brings a save-file game to 100% as its collect-all achievement, or null.
+ * @param {object} game the Watchdog game ({ appid, steamappid, achievement: { list } })
+ * @param {object[]} fresh the schema entries this read unlocks
+ * @param {string} lang the schema's language
+ */
+function finalCollectAllName(game, fresh, lang) {
+  const list = (game && game.achievement && game.achievement.list) || [];
+  const appid = String((game && (game.steamappid || game.appid)) || '');
+  const englishList = lang !== 'english' && /^\d+$/.test(appid) ? cachedEnglishList(appid) || [] : [];
+  const englishOf = (name) => englishList.find((entry) => entry && String(entry.name) === String(name)) || null;
+  const found = (fresh || []).filter((entry) => shared.isFinalCollectAll(entry, list, { completesGame: true, english: englishOf(entry.name) }));
+  return found.length === 1 ? String(found[0].name) : null;
+}
+
+module.exports = {
+  looksLikePlatinum: shared.looksLikePlatinum,
+  platinumLikeName: shared.platinumLikeName,
+  platinumLikeForGame,
+  finalCollectAllName,
+};

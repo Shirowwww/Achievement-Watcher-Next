@@ -22,3 +22,13 @@ test('the save-file 100% popup shows the game icon ahead of the last unlock icon
 test('the save-file 100% popup takes a screenshot souvenir like an unlock', () => {
   assert.match(block, /souvenir: self\.options\.souvenir \|\| null/);
 });
+
+// A "collect all" achievement whose unlock completes a save-file game pops as the platinum, in place
+// of the 100% popup, and only when the game has no platinum of its own or from PlayStation.
+test('the save-file path pops the final collect-all achievement as the platinum', () => {
+  const decide = source.slice(source.indexOf('const platinumFinal ='), source.indexOf('let platinumLikeShown = false;'));
+  assert.match(decide, /platinumOn && completesNow && !platinumLike && !platinumTwin && !psnTrophyLink\.linkedPlatinum\(psnLink\)/);
+  assert.match(decide, /finalCollectAllName\(game, freshRequiredUnlocks\(achievements, schemaIndex, previousIndex, platinumInScope\)/);
+  assert.match(source, /platinumLastOrder\(achievements, schemaIndex, \[platinumLike, platinumTwin, platinumFinal\]\)/);
+  assert.match(source, /const isPlatinumLike = \[platinumLike, platinumTwin, platinumFinal\]\.some/);
+});

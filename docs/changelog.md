@@ -100,6 +100,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Improved
 
+- **Collect-all achievements as the platinum.** When the last achievement you unlock is a game's own
+  "collect all trophies" one, as in most PlayStation ports, it now shows once as the platinum, with
+  its name and icon, instead of a normal popup followed by the 100% one.
 - **Pictures for RecompLauncher achievements.** They used to all show the same blank picture. Each
   now shows the picture its list's maker uploaded, else the original console trophy matched by name,
   else the game's icon, in the library, notifications, the overlay, the Steam plugin and the Decky

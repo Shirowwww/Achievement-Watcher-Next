@@ -185,7 +185,7 @@ Stellen Sie **Einstellungen > Allgemein > Seltenheitsabzeichen** auf **Alle, im 
 
 ### Platin {#platinum}
 
-- Jede Quelle kann das Platin-Popup zeigen, wenn ein Spiel abgeschlossen ist. Der eigene Erfolg „alle Erfolge holen“ eines Spiels zählt als sein Platin.
+- Jede Quelle kann das Platin-Popup zeigen, wenn ein Spiel abgeschlossen ist. Der eigene Erfolg „alle Erfolge holen“ eines Spiels zählt als sein Platin. Ein Erfolg „alle Trophäen sammeln“ zählt ebenfalls, wenn Sie ihn als letzten freischalten: Das Platin-Popup zeigt ihn dann einmal, mit seinem Namen und Symbol.
 - Mit einem PlayStation-Konto, verbunden unter **Einstellungen > Konten**, nutzt ein Spiel, das auch für PlayStation erschien, seine echte Trophäenliste: Jeder Erfolg übernimmt die Stufe der passenden Trophäe, und das echte Platin erscheint mit Namen und Symbol. PlayStation-Emulatoren behalten ihre eigenen Trophäen.
 - Standardmäßig kommt das Platin, wenn das Hauptspiel fertig ist, wie auf PlayStation, ohne DLC. **Einstellungen > Benachrichtigung > Platin verlangt** wechselt zwischen **Basisspiel** und **Mit DLC**.
 - In einem Spiel mit DLC blendet **Nur Platin** auf der Spielseite aus, was das Platin nicht braucht.

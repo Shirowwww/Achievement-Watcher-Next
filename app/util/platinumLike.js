@@ -72,4 +72,62 @@ function platinumNameOf(game, { lang = 'english', rates = new Map(), englishList
   return platinumLikeName(list);
 }
 
-module.exports = { looksLikePlatinum, platinumLikeName, platinumNameOf };
+/*
+  The unlock that brings a game to 100% may be its PlayStation platinum's PC twin, worded in a way
+  the rule above leaves out: "Collect all Trophies" (God of War Ragnarok), "every trophy" (Days Gone),
+  "All achievements obtained" (Horizon), or a list in another language. Read only for that last unlock.
+*/
+const word = (body) => new RegExp(`(^|[^\\p{L}])(?:${body})(?=$|[^\\p{L}])`, 'iu');
+// "Achievements" in these words means the game's own list, so the text alone says it.
+const ALL_ACHIEVEMENTS = [
+  new RegExp(EVERY_ACHIEVEMENT.source.replace('(achievements?|trophies)', 'achievements?'), 'i'),
+  word("(?:tous|toutes) les (?:autres )?succès|l['’]ensemble des (?:autres )?succès"),
+  word('alle (?:anderen |übrigen )?errungenschaften'),
+  word('todos los (?:demás |otros )?logros'),
+  word('wszystkie (?:pozostałe |inne )?osiągnięcia'),
+  word('все (?:остальные |другие )?достижения'),
+  word('tüm (?:diğer )?başarımlar'),
+  /(所有|全部)(其他|其它)?成就|(すべて|全て)の(他の)?実績|全実績|모든 (다른 )?업적/u,
+];
+// Trophies may be in-game ones (Valheim's "Collect all trophies."), and Italian and Portuguese
+// Steam words also mean objectives and conquests: the list must also mark the platinum.
+const ALL_TROPHIES = [
+  word('(?:all|every) (?:the |of the )?(?:other |remaining )?troph(?:y|ies)'),
+  word('(?:tous|toutes) les (?:autres )?trophées'),
+  word('alle (?:anderen )?trophäen'),
+  word('todos los (?:demás )?trofeos'),
+  word('tutti (?:i|gli) (?:altri )?(?:trofei|obiettivi)'),
+  word('tod[oa]s (?:os|as) (?:outr[oa]s )?(?:troféus|conquistas)'),
+  word('wszystkie (?:pozostałe )?trofea'),
+  word('все (?:остальные )?трофеи'),
+  /所有(其他)?(奖杯|獎盃)|(すべて|全て)の(他の)?トロフィー|모든 트로피/u,
+];
+const NOT_ALL = /[0-9]|following|new map|trophy animal|weapon|find all|win all (the )?trophies|(achievements?|trophies) for (any|each|every|a|an) /i;
+// PlayStation numbers the platinum 000 and its PC ports keep it first, or name it in the id.
+const PLATINUM_ID = /platinum/i;
+
+function collectAllWording(achievement) {
+  const texts = [achievement && achievement.description, achievement && achievement.displayName].map((text) => String(text || ''));
+  const says = (patterns) => texts.some((text) => !NOT_ALL.test(text) && patterns.some((pattern) => pattern.test(text)));
+  if (says(ALL_ACHIEVEMENTS)) return 'achievements';
+  return says(ALL_TROPHIES) ? 'trophies' : null;
+}
+
+/**
+ * Whether the unlock that brings the game to 100% is its own collect-all achievement.
+ * @param {{ name: string, displayName?: string, description?: string }} achievement the unlock
+ * @param {object[]} list the game's list in schema order
+ * @param {{ completesGame: boolean, english?: object|null }} context `completesGame` is the caller's
+ *   own 100% decision; `english` is the same achievement in the cached English list, when there is one.
+ * @returns {boolean}
+ */
+function isFinalCollectAll(achievement, list, { completesGame, english = null } = {}) {
+  if (!completesGame || !achievement || achievement.name == null) return false;
+  const wordings = [achievement, english].filter(Boolean).map(collectAllWording);
+  if (wordings.includes('achievements')) return true;
+  if (!wordings.includes('trophies')) return false;
+  const first = (Array.isArray(list) ? list : []).find((entry) => entry && entry.name != null);
+  return PLATINUM_ID.test(String(achievement.name)) || Boolean(first && String(first.name) === String(achievement.name));
+}
+
+module.exports = { looksLikePlatinum, platinumLikeName, platinumNameOf, isFinalCollectAll };

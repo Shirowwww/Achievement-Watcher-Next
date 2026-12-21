@@ -121,6 +121,14 @@ function requiredUnlockedCount(entries, schemaIndex, inScope = null) {
   return count;
 }
 
+// The schema entries a read unlocks that the baseline had not, among those the platinum waits for.
+function freshRequiredUnlocks(entries, schemaIndex, previousIndex, inScope = null) {
+  return (Array.isArray(entries) ? entries : [])
+    .filter((entry) => entry && entry.Achieved == 1)
+    .map((entry) => findSchemaAchievement(schemaIndex, entry))
+    .filter((schema) => schema && counts(schema, inScope) && !(previousIndex.get(schema.name) || {}).Achieved);
+}
+
 // The indexes of one read in the order to notify them: the save's own, with the game's platinum
 // (any of `lastNames`) moved after the rest, as PlayStation pops it after the trophy that earns it.
 function platinumLastOrder(entries, schemaIndex, lastNames) {
@@ -152,6 +160,7 @@ module.exports = {
   seedPreviewNames,
   requiredCount,
   requiredUnlockedCount,
+  freshRequiredUnlocks,
   platinumLastOrder,
   newUnknownUnlocks,
 };
