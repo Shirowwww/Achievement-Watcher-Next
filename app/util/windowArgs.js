@@ -10,6 +10,8 @@ const CANONICAL_WINDOW_ARGS = [
   'displayName',
   'gameDisplayAt',
   'gameDisplayName',
+  'gameTotal',
+  'gameUnlocked',
   'gameIcon',
   'hidden',
   'icon',

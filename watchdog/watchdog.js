@@ -1653,6 +1653,11 @@ var app = {
                           gameIcon: notificationGameIcon(game),
                           image: steamHeaderImage(game.steamappid || game.appid),
                           trophyGrade: psnTrophyLink.linkedGrade(self.options, psnLink, ach.name),
+                          // Counted like the platinum, so the enlarged popup's bar reaches 100% with it.
+                          gameProgress:
+                            platinumTotal > 0
+                              ? { unlocked: Math.min(platinumTotal, requiredUnlockedCount(achievements, schemaIndex, platinumInScope)), total: platinumTotal }
+                              : undefined,
                           time: achievements[i].UnlockTime,
                           delay: j,
                           ...(isPlatinumLike ? { notificationType: 'platinum', realPlatinum: true } : {}),
@@ -1765,6 +1770,7 @@ var app = {
                   icon: (realPlatinum && realPlatinum.icon) || platinumGameIcon || platinumIcon || undefined,
                   gameIcon: platinumGameIcon,
                   image: steamHeaderImage(game.steamappid || game.appid),
+                  gameProgress: { unlocked: platinumTotal, total: platinumTotal },
                   time: moment().unix(),
                 },
                 {

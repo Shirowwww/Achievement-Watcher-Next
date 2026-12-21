@@ -288,6 +288,11 @@ function overlayArgsFor(message) {
   if (message.unlockRate != null && message.unlockRate !== '' && Number.isFinite(Number(message.unlockRate))) {
     overlayArgs.push(`--unlockRate=${Number(message.unlockRate)}`);
   }
+  // The whole game's progress, which Pause and enlarge shows under the description.
+  const game = message.gameProgress || {};
+  if (Number.isInteger(game.unlocked) && Number.isInteger(game.total) && game.total > 0 && game.unlocked >= 0 && game.unlocked <= game.total) {
+    overlayArgs.push(`--gameUnlocked=${game.unlocked}`, `--gameTotal=${game.total}`);
+  }
   // Not `--hidden`: the app already reads that as "start without a window".
   if (message.hidden === true) overlayArgs.push('--achievementHidden=1');
   // A PlayStation trophy's own grade, which the popup paints instead of a tier from a rate.
