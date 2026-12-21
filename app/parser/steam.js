@@ -6,7 +6,8 @@ const glob = lazyRequire('fast-glob');
 const ini = require('../util/ini');
 const moment = require('moment');
 const request = lazyRequire('request-zero');
-const { createNetworkCircuit, isSteamTransportFailure } = require('../util/networkCircuit.js');
+const { createNetworkCircuit, isSteamTransportFailure, withDeadline } = require('../util/networkCircuit.js');
+const steamDlc = require('../util/steamDlc.js');
 
 /*
   Breakers for the two calls this module makes directly rather than through the main process. Both
@@ -1634,68 +1635,94 @@ async function getSchemaAchievements(cfg) {
   return getGameAchievementsFromWebAPI(cfg);
 }
 
-// Fetch and cache DLC names for GBE repair; a store failure is non-fatal.
+// Lists cached before v2 held the store's DLC only.
+const DLC_CACHE_VERSION = 2;
+const DLC_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+// Longer than the main process's own bounds (login, product info), so a stuck one cannot hang a repair.
+const PRODUCT_DLC_TIMEOUT_MS = 20000;
+
+// The DLC ids on the store page; null when the store gave no answer, which is not "no DLC".
+async function getStoreDlcIds(id) {
+  if (storeCircuit.unavailable()) return null;
+  try {
+    const base = await request.getJson(`https://store.steampowered.com/api/appdetails?appids=${id}&l=english`, { timeout: 20000 });
+    storeCircuit.recordSuccess();
+    // A throttled call answers a literal null; `success: false` is a real "no page for this appid".
+    if (typeof base?.[id]?.success !== 'boolean') return null;
+    return steamDlc.cleanDlcIds(id, base[id].data?.dlc);
+  } catch (err) {
+    debug.log(`[${id}] DLC list fetch failed => ${err}`);
+    if (storeCircuit.recordFailure(err)) debug.log('[steam] the store is unreachable; not asked again this cooldown');
+    return null;
+  }
+}
+
+// Null when product info is out of reach or did not answer (see getSteamDlc in electron/init.js).
+const askProductDlc = (query) =>
+  withDeadline(ipcInvoke('get-steam-dlc', query), PRODUCT_DLC_TIMEOUT_MS, 'product info timed out').catch(() => null);
+
+async function getStoreDlcNames(ids) {
+  const names = new Map();
+  for (let i = 0; i < ids.length && !storeCircuit.unavailable(); i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    try {
+      const detail = await request.getJson(
+        `https://store.steampowered.com/api/appdetails?appids=${chunk.join(',')}&filters=basic&l=english`,
+        { timeout: 20000 }
+      );
+      for (const did of chunk) {
+        const entry = detail && detail[did];
+        if (entry && entry.success && entry.data && entry.data.name) names.set(did, String(entry.data.name).trim());
+      }
+    } catch (err) {
+      /* this chunk's names stay blank -> the caller uses a generic label */
+      if (storeCircuit.recordFailure(err)) break;
+    }
+  }
+  return names;
+}
+
+/*
+  Every DLC of a game, for configs.app.ini: product info and the store page together. An entry the
+  store does not show carries `unlisted: true`. Cached only when both answered.
+*/
 module.exports.getDLCList = async (appID) => {
   const id = parseInt(appID, 10);
   if (!Number.isInteger(id) || id <= 0) return [];
 
   const cacheFile = path.join(cacheRoot, 'steam_cache/dlc', `${id}.json`);
-  const TTL = 14 * 24 * 60 * 60 * 1000;
   try {
-    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < TTL) {
+    if (fs.existsSync(cacheFile) && Date.now() - fs.statSync(cacheFile).mtimeMs < DLC_CACHE_TTL_MS) {
       const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-      if (Array.isArray(cached.dlcs)) return cached.dlcs;
+      if (cached.version === DLC_CACHE_VERSION && Array.isArray(cached.dlcs)) return cached.dlcs;
     }
   } catch {
     /* corrupt cache - refetch */
   }
 
-  const writeCache = (dlcs) => {
+  const [storeIds, productIds] = await Promise.all([getStoreDlcIds(id), askProductDlc({ appid: id })]);
+  const onStore = new Set(storeIds || []);
+  const ids = [...new Set([...(productIds || []), ...onStore])];
+  // Product info names a whole batch, hidden DLC included; the store refuses more than one id a call.
+  const names = (productIds && ids.length > 0 && (await askProductDlc({ names: ids }))) || {};
+  const storeNames = await getStoreDlcNames(ids.filter((did) => !names[did] && onStore.has(did)));
+  const dlcs = ids.map((did) => ({
+    appid: did,
+    name: names[did] || storeNames.get(did) || `DLC ${did}`,
+    ...(onStore.has(did) ? {} : { unlisted: true }),
+  }));
+  const count = (list) => (list ? list.length : 'no answer');
+  debug.log(`[${id}] resolved ${dlcs.length} DLC(s) (Steam product info: ${count(productIds)}, store: ${count(storeIds)})`);
+
+  if (storeIds && productIds) {
     try {
       fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
-      fs.writeFileSync(cacheFile, JSON.stringify({ time: Date.now(), dlcs }, null, 2));
+      fs.writeFileSync(cacheFile, JSON.stringify({ version: DLC_CACHE_VERSION, time: Date.now(), dlcs }, null, 2));
     } catch {
       /* cache write failure is non-fatal */
     }
-    return dlcs;
-  };
-
-  if (storeCircuit.unavailable()) return [];
-
-  try {
-    const base = await request.getJson(`https://store.steampowered.com/api/appdetails?appids=${id}&l=english`, { timeout: 20000 });
-    storeCircuit.recordSuccess();
-    const ids = (base && base[id] && base[id].success && base[id].data && Array.isArray(base[id].data.dlc) ? base[id].data.dlc : [])
-      .map((d) => parseInt(d, 10))
-      .filter((d) => Number.isInteger(d) && d > 0);
-    if (ids.length === 0) return writeCache([]);
-
-    const names = new Map();
-    for (let i = 0; i < ids.length; i += 50) {
-      const chunk = ids.slice(i, i + 50);
-      try {
-        const detail = await request.getJson(
-          `https://store.steampowered.com/api/appdetails?appids=${chunk.join(',')}&filters=basic&l=english`,
-          { timeout: 20000 }
-        );
-        for (const did of chunk) {
-          const entry = detail && detail[did];
-          if (entry && entry.success && entry.data && entry.data.name) names.set(did, String(entry.data.name).trim());
-        }
-      } catch (err) {
-        /* this chunk's names stay blank -> fall back to a generic label below */
-        if (storeCircuit.recordFailure(err)) break;
-      }
-    }
-
-    const dlcs = ids.map((did) => ({ appid: did, name: names.get(did) || `DLC ${did}` }));
-    if (debug) debug.log(`[${id}] resolved ${dlcs.length} DLC(s) from the Steam store`);
-    return writeCache(dlcs);
-  } catch (err) {
-    if (debug) debug.log(`[${id}] DLC list fetch failed => ${err}`);
-    if (storeCircuit.recordFailure(err) && debug) debug.log('[steam] the store is unreachable; not asked again this cooldown');
-    return [];
   }
+  return dlcs;
 };
 
 // Load the app-list map, nothing else. Kept apart from findInAppList so a caller that only wants

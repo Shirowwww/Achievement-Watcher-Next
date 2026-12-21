@@ -1654,12 +1654,14 @@ function dlcConfigMode(text) {
 // Write/merge configs.app.ini so GBE Fork reports every DLC as owned: unlock_all=1 for ownership
 // queries plus the id=name list for enumeration APIs. Existing entries are preserved and unioned,
 // and a hand-curated explicit list (unlock_all=0 with ids) keeps unlock_all=0 unless the caller
-// forces it with `forceUnlockAll`.
+// forces it with `forceUnlockAll`. Such a list never gains an `unlisted` id (one the store does not
+// show): it may be the dummy DLC a game checks to spot an emulator.
 function writeDlcConfig({ steamSettings, dlcs = [], unlockAll = true, forceUnlockAll = false, backupDir = null } = {}) {
   if (!steamSettings) throw new Error('writeDlcConfig: steamSettings path is required');
   const file = path.join(steamSettings, 'configs.app.ini');
   const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  if (!forceUnlockAll && dlcConfigMode(previous) === 'explicit') unlockAll = false;
+  const curated = !forceUnlockAll && dlcConfigMode(previous) === 'explicit';
+  if (curated) unlockAll = false;
   const doc = parseIni(previous);
 
   // Preserve any id=name entries already in the file, then union the fetched list on top.
@@ -1672,6 +1674,7 @@ function writeDlcConfig({ steamSettings, dlcs = [], unlockAll = true, forceUnloc
     }
   }
   for (const d of Array.isArray(dlcs) ? dlcs : []) {
+    if (curated && d && d.unlisted) continue;
     const id = d && d.appid != null ? String(d.appid).trim() : '';
     if (/^\d+$/.test(id) && !map.has(id)) map.set(id, sanitizeIniValue(d.name) || `DLC ${id}`);
   }

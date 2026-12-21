@@ -2210,9 +2210,10 @@ function getScanHost() {
       isDev: app.isDev || false,
       secret: () => appSecret(),
       log: (line) => debug.log(line),
-      // Only the running-game check reaches here: the scan's RUNE seed waits on it (runeSeed.js).
-      invoke: async (channel) => {
+      // The running-game check the RUNE seed waits on (runeSeed.js), and the automatic fix's DLC list.
+      invoke: async (channel, ...args) => {
         if (channel === 'game-activity:running') return anyGameRunning();
+        if (channel === 'get-steam-dlc') return getSteamDlc(args[0]);
         throw new Error(`IPC channel ${channel} is unreachable from the scan host`);
       },
       idleMs: 60 * 1000,
@@ -2296,6 +2297,22 @@ ipcMain.handle('get-steam-data', async (event, arg) => {
   const appid = +arg.appid;
   return await getSteamData({ appid, type: arg.type, user: arg.user, lang: arg.lang });
 });
+
+// Product info for the DLC list: { appid } gives a game's DLC ids, { names: [ids] } their names. Null
+// when Steam did not answer.
+async function getSteamDlc({ appid, names } = {}) {
+  if (steamTransportUnavailable()) return null;
+  const steamDlc = require('../util/steamDlc.js');
+  try {
+    await clientLogOn();
+    if (Array.isArray(names)) return await steamDlc.fetchProductNames(steamDlc.cleanDlcIds(0, names), fetchSteamProductInfo);
+    return await steamDlc.fetchProductDlcIds(appid, fetchSteamProductInfo);
+  } catch (err) {
+    debug.log(`[${appid || 'names'}] Steam DLC list unavailable: ${err.message || err}`);
+    return null;
+  }
+}
+ipcMain.handle('get-steam-dlc', (event, query) => getSteamDlc(query || {}));
 
 /*
   Steam's translated titles, for the "game titles in my language" option. The local catalogue

@@ -206,6 +206,9 @@ renamed in 3.9.0 and the history is kept under one file.
   bounce back to the top. It now stays where you drag it.
 - **Playtime units on a game's page.** "Hours only" in Settings now applies to the total played on a
   game's page too.
+- **The emulator fix now lists every DLC.** Only DLC with a visible store page were written, so
+  bundled or delisted ones could stay locked, as in Borderlands 3. Apply the fix again to a game
+  already set up.
 - **Small layout fixes.** The Hidden count in the collections menu lines up with the other counts,
   and tiles stay aligned when the "No achievements" label is hidden.
 - **First-run guide.** A store source whose saved level had no entry in the guide's list was turned
