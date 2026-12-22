@@ -736,9 +736,11 @@ module.exports.diagnose = async (dirpath) => {
   }
 
   try {
-    // A Switch SD card with TrophyNX on it, an emulator's SD card folder, or a copy of switch/TrophyNX.
+    // A Switch SD card with TrophyNX or Greeny on it, an emulator's SD card folder, or a copy of theirs.
     const trophynxDirs = require('./trophynx.js').findDataDirs(dirpath);
-    if (trophynxDirs.length > 0) return { accepted: true, code: 'emulator-data', evidence: { ...evidence, emulator: 'trophynx', roots: trophynxDirs } };
+    const greenyDirs = require('./greeny.js').findDataDirs(dirpath);
+    const roots = [...trophynxDirs, ...greenyDirs];
+    if (roots.length > 0) return { accepted: true, code: 'emulator-data', evidence: { ...evidence, emulator: trophynxDirs.length > 0 ? 'trophynx' : 'greeny', roots } };
   } catch {
     /* same */
   }

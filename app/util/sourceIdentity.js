@@ -17,10 +17,14 @@ const SOURCE_LABEL = Object.freeze({
   PC_PORT: 'pc port',
   RECOMP_LAUNCHER: 'recomplauncher',
   MERITLINE: 'meritline',
+  COMPANION: 'Companion list',
   // Exact case: the Xbox PC code compares it as written, the table below lowercases it.
   XBOX_PC: 'Xbox PC',
   ROCKSTAR: 'Rockstar Games',
 });
+
+// Greeny's credit and its link, shown on the game page.
+const GREENY_CREDIT = Object.freeze({ label: 'Achievements by Greeny', url: 'https://github.com/JhondyDario/Greeny' });
 
 // A platform's badge and icon, shared by every label of it.
 const PLAYSTATION = { family: 'playstation', icon: 'playstation.svg' };
@@ -55,6 +59,8 @@ const SOURCE_ROWS = {
   'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false, consoleCopy: true },
   // TrophyNX on a modded Switch: read off its SD card, no PC executable, nothing a reset may write back.
   trophynx: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true },
+  // Greeny, another achievement system on a modded Switch.
+  greeny: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true },
   // A Switch emulator's save scored with TrophyNX's lists: AW starts no game in an emulator and resets no save.
   'switch emulator': { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false },
   xlivelessness: { ...XBOX_CONSOLE, emulatorData: true },
@@ -90,6 +96,8 @@ const SOURCE_ROWS = {
   markerpatch: { ...STEAM, emulatorData: true, ownRuntime: true },
   madnesspatch: { ...STEAM, emulatorData: true, ownRuntime: true },
   protoachievements: { ...STEAM, emulatorData: true, ownRuntime: true },
+  // A game whose companion program brings its own list (parser/companionList.js): its id exists on no store.
+  [SOURCE_LABEL.COMPANION.toLowerCase()]: { ...STEAM, rarity: 'cache-only', ownRuntime: true },
   // GTA VI's Xbox build run by an unofficial PC runtime, with the Meritline mod: a port like the others.
   [SOURCE_LABEL.MERITLINE]: { ...XBOX_CONSOLE, emulatorData: true, ownRuntime: true, recomp: true },
   ...Object.fromEntries(
@@ -126,10 +134,11 @@ function libraryBadgeOf(label) {
 }
 
 /*
-  The text of a Nintendo badge: TrophyNX for the console app, else the emulators holding the game's
+  The text of a Nintendo badge: TrophyNX or Greeny for a console app, else the emulators holding the game's
   saves ("Ryujinx / Eden"), or '' when none is named so the caller says "Switch emulator".
 */
 function nintendoBadgeText(label, emulatorNames) {
+  if (rowOf(label) === SOURCE_ROWS.greeny) return 'Greeny';
   if (rowOf(label) !== SOURCE_ROWS['switch emulator']) return 'TrophyNX';
   const names = Array.isArray(emulatorNames) ? emulatorNames.filter((name) => typeof name === 'string' && name.trim()) : [];
   return names.join(' / ');
@@ -193,6 +202,7 @@ const isConsoleCopy = (label) => rowOf(label).consoleCopy === true;
 
 module.exports = {
   SOURCE_LABEL,
+  GREENY_CREDIT,
   isClassifiedSource,
   libraryBadgeOf,
   nintendoBadgeText,

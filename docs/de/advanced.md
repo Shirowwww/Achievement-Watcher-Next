@@ -53,6 +53,10 @@ Neuinstallation oder einen neuen PC. Anmeldungen werden nie gespeichert: Melden 
 **Einstellungen > Konten** wieder an. **Profil wiederherstellen…** prüft die ganze Datei und wendet sie
 beim nächsten Start an. Schlägt die Wiederherstellung fehl, wird alles zurückgesetzt.
 
+**Kopien zum Rückgängigmachen** (standardmäßig an) nimmt die Kopien mit, die einen Emulator-Fix oder das Zurücksetzen von
+Erfolgen rückgängig machen. Ohne sie wird die Datei kleiner, und eine Wiederherstellung lässt die
+Kopien auf dem PC unberührt.
+
 **Automatische Sicherungen** schreibt dieselbe Datei nach Zeitplan: jeden Tag, jede Woche oder alle paar Stunden, zur gewählten Uhrzeit, in einen Ordner deiner Wahl. **Behaltene Sicherungen** (standardmäßig 7) löscht die ältesten automatischen Dateien, nie eine, die du selbst exportiert hast. **Warten, solange ein Spiel läuft** hält eine Sicherung zurück, bis das Spiel geschlossen ist, und **Jetzt sichern** erstellt sofort eine. Die Zeile darunter sagt, wann die letzte lief und wann die nächste fällig ist.
 
 ## Die Erfolge eines Spiels zurücksetzen {#reset-a-games-achievements}

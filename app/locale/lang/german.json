@@ -1764,7 +1764,7 @@
         "description": "Xbox-360-Emulator"
       },
       "trophynx": {
-        "description": "Erfolge aus TrophyNX auf einer modifizierten Nintendo Switch: Füge die SD-Karte oder eine Kopie ihres Ordners switch/TrophyNX unter Ordner hinzu"
+        "description": "Erfolge aus TrophyNX oder Greeny auf einer modifizierten Nintendo Switch: Füge die SD-Karte oder eine Kopie ihres Ordners switch/TrophyNX oder config/greeny unter Ordner hinzu"
       },
       "switchEmu": {
         "name": "Switch-Emulatoren",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profil kopiert. Xenia ist unter Quelle ausgeschaltet: Schalte es ein, um diese Spiele zu sehen.",
     "x360-ftp-imported": "Profil kopiert: {count} Spiele mit Erfolgen.",
     "switch-ftp-title": "Von einer Nintendo Switch importieren",
-    "switch-ftp-desc": "Für eine modifizierte Switch mit TrophyNX und einem FTP-Server (sys-ftpd oder ftpd) in deinem Heimnetzwerk. Kopiert den Ordner von TrophyNX per FTP und schreibt nie etwas auf die Konsole. Der Port ist 5000, sofern du ihn nicht geändert hast; lass den Benutzer leer für eine anonyme Anmeldung.",
+    "switch-ftp-desc": "Für eine modifizierte Switch mit TrophyNX oder Greeny und einem FTP-Server (sys-ftpd oder ftpd) in deinem Heimnetzwerk. Kopiert deren Ordner per FTP und schreibt nie etwas auf die Konsole. Der Port ist 5000, sofern du ihn nicht geändert hast; lass den Benutzer leer für eine anonyme Anmeldung.",
     "switch-ftp-user-label": "FTP-Benutzer",
     "switch-ftp-password-label": "FTP-Passwort",
     "switch-ftp-password-saved": "Gespeichert: leer lassen, um es zu behalten",
-    "switch-ftp-btn-hint": "kopiert den TrophyNX-Ordner per FTP",
+    "switch-ftp-btn-hint": "kopiert die TrophyNX- und Greeny-Ordner per FTP",
     "switch-ftp-error-login": "Die Switch hat die FTP-Anmeldung abgelehnt. Gib den Benutzer und das Passwort aus der config.ini deines FTP-Servers ein.",
-    "switch-ftp-error-nothing": "In /switch auf der SD-Karte wurde kein TrophyNX-Ordner gefunden. Öffne TrophyNX zuerst einmal auf der Switch.",
-    "switch-ftp-running": "Der TrophyNX-Ordner wird von der Switch kopiert…",
-    "switch-ftp-imported": "TrophyNX-Ordner kopiert: {count} Spiele mit Erfolgen.",
-    "switch-ftp-source-off": "Ordner kopiert. TrophyNX ist unter Quelle ausgeschaltet: Schalte es ein, um diese Spiele zu sehen.",
+    "switch-ftp-error-nothing": "Auf der SD-Karte wurde kein TrophyNX- oder Greeny-Ordner gefunden. Öffne zuerst eines der beiden einmal auf der Switch.",
+    "switch-ftp-running": "Die TrophyNX- und Greeny-Ordner werden von der Switch kopiert…",
+    "switch-ftp-imported": "Ordner kopiert: {count} Spiele mit Erfolgen.",
+    "switch-ftp-source-off": "Ordner kopiert. TrophyNX / Greeny ist unter Quelle ausgeschaltet: Schalte es ein, um diese Spiele zu sehen.",
     "connect-playstation-account": "PlayStation-Konto verbinden",
     "manual-source": "Manuell",
     "no-config-eligible-games": "Kein unkonfiguriertes Steam-Spiel ohne vorhandenen Fix gefunden.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Es gibt noch nichts, was in eine Sicherung aufgenommen werden könnte.",
     "profile-backup-error-busy": "Es läuft bereits eine Sicherung.",
     "profile-backup-error-inside": "Wähle einen Speicherort außerhalb des AW Next-Datenordners.",
+    "profile-backup-restore-points": "Kopien zum Rückgängigmachen",
+    "profile-backup-restore-points-help": "Kopien, mit denen sich ein Emulator-Fix oder das Zurücksetzen von Erfolgen rückgängig machen lässt. Ohne sie wird die Datei kleiner.",
     "theme-layer-opacity": "Deckkraft",
     "chooseAnotherIconTitle": "Anderes Symbol wählen",
     "chooseAnotherIcon": "Anderes Symbol wählen…",

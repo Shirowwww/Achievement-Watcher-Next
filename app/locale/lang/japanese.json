@@ -1764,7 +1764,7 @@
         "description": "Xbox 360 エミュレーター"
       },
       "trophynx": {
-        "description": "改造した Nintendo Switch の TrophyNX の実績：SD カード、またはその switch/TrophyNX フォルダーのコピーを「フォルダー」で追加します"
+        "description": "改造した Nintendo Switch の TrophyNX または Greeny の実績：SD カード、またはその switch/TrophyNX か config/greeny フォルダーのコピーを「フォルダー」で追加します"
       },
       "switchEmu": {
         "name": "Switch エミュレーター",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "プロフィールをコピーしました。［ソース］で Xenia がオフになっています。これらのゲームを表示するにはオンにしてください。",
     "x360-ftp-imported": "プロフィールをコピーしました: 実績のあるゲーム {count} 件。",
     "switch-ftp-title": "Nintendo Switch からインポート",
-    "switch-ftp-desc": "ホームネットワーク上で TrophyNX と FTP サーバー（sys-ftpd または ftpd）を動かしている改造済み Switch 用です。TrophyNX のフォルダーを FTP でコピーし、本体には何も書き込みません。ポートは、変更していなければ 5000 です。匿名でログインするにはユーザーを空欄のままにしてください。",
+    "switch-ftp-desc": "ホームネットワーク上で TrophyNX または Greeny と FTP サーバー（sys-ftpd または ftpd）を動かしている改造済み Switch 用です。それらのフォルダーを FTP でコピーし、本体には何も書き込みません。ポートは、変更していなければ 5000 です。匿名でログインするにはユーザーを空欄のままにしてください。",
     "switch-ftp-user-label": "FTP ユーザー",
     "switch-ftp-password-label": "FTP パスワード",
     "switch-ftp-password-saved": "保存済み: そのまま使うには空欄のままにしてください",
-    "switch-ftp-btn-hint": "TrophyNX フォルダーを FTP でコピーします",
+    "switch-ftp-btn-hint": "TrophyNX と Greeny のフォルダーを FTP でコピーします",
     "switch-ftp-error-login": "Switch が FTP ログインを拒否しました。FTP サーバーの config.ini に設定したユーザーとパスワードを入力してください。",
-    "switch-ftp-error-nothing": "SD カードの /switch に TrophyNX フォルダーが見つかりません。先に Switch で TrophyNX を一度開いてください。",
-    "switch-ftp-running": "Switch から TrophyNX フォルダーをコピーしています…",
-    "switch-ftp-imported": "TrophyNX フォルダーをコピーしました: 実績のあるゲーム {count} 件。",
-    "switch-ftp-source-off": "フォルダーをコピーしました。［ソース］で TrophyNX がオフになっています。これらのゲームを表示するにはオンにしてください。",
+    "switch-ftp-error-nothing": "SD カードに TrophyNX または Greeny のフォルダーが見つかりません。先に Switch でどちらかを一度開いてください。",
+    "switch-ftp-running": "Switch から TrophyNX と Greeny のフォルダーをコピーしています…",
+    "switch-ftp-imported": "フォルダーをコピーしました: 実績のあるゲーム {count} 件。",
+    "switch-ftp-source-off": "フォルダーをコピーしました。［ソース］で TrophyNX / Greeny がオフになっています。これらのゲームを表示するにはオンにしてください。",
     "connect-playstation-account": "PlayStation アカウントを接続",
     "manual-source": "手動",
     "no-config-eligible-games": "既存の修正がない未設定の Steam ゲームは見つかりませんでした。",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "バックアップに含める内容がまだありません。",
     "profile-backup-error-busy": "バックアップはすでに実行中です。",
     "profile-backup-error-inside": "AW Next のデータフォルダーの外にある場所を選んでください。",
+    "profile-backup-restore-points": "元に戻すためのコピーを含める",
+    "profile-backup-restore-points-help": "エミュレーター修正や実績のリセットを元に戻すためのコピーです。含めないとファイルが小さくなります。",
     "theme-layer-opacity": "不透明度",
     "chooseAnotherIconTitle": "別のアイコンを選択",
     "chooseAnotherIcon": "別のアイコンを選択…",

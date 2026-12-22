@@ -132,6 +132,7 @@ RetroAchievements に報告するエミュレーターで遊んだゲームは�
 |---|---|---|
 | **PC 向けに再コンパイルした Xbox 360 ゲーム** | **Xbox 360 Recomp** | ReXGlue や XEXRecomp などの移植版。Sonic Unleashed、Blue Dragon、Lost Odyssey、Fable II、Forza Motorsport 4、Saints Row など (80 以上を認識)。リストはゲームのファイルから、レア度は Exophase から取得します。XEXRecomp のゲームはゲームの隣の `hdd` フォルダーに実績を書きます。**スマート検索** が見つけます。見つからない場合はゲームのフォルダーを **設定 > フォルダー** に追加します。 |
 | **Xbox 360 本体のプロフィール** | **Xenia** | Aurora を動かしている改造 Xbox 360 (RGH または JTAG) のプロフィール。**設定 > コンソールとポート > Xbox 360 からインポート** で、Aurora の FTP サーバーをオンにし、本体の IP アドレスを入力して **プロフィールを検索**、次に **実績をインポート** を押します (Aurora の既定の FTP ログインは xboxftp / xboxftp)。プロフィールは AW Next のフォルダーにコピーされ、本体には何も書き込みません。遊んだ後にもう一度インポートすると新しい実績が入ります。手動でコピーしたプロフィールも使えます: `Hdd1:\Content\<profile id>\FFFE07D1\00010000\` にあるプロフィール ID 名のファイルで、そのフォルダーを **設定 > フォルダー** に追加します。 |
+| **改造した Nintendo Switch** | **TrophyNX / Greeny** | [TrophyNX](https://github.com/Imp3r1us/TrophyNX) または [Greeny](https://github.com/JhondyDario/Greeny) が本体で記録しているゲーム。**設定 > フォルダー** で SD カード、または `switch/TrophyNX` か `config/greeny` フォルダーのコピーを追加するか、**設定 > コンソールとポート > Nintendo Switch からインポート** で家庭内ネットワークからコピーします。カードにも本体にも何も書き込みません。両方で記録しているゲームは 2 枚のカードになります。 |
 | **PC に移植した PS4 ゲーム** | **PS4 Recomp** | Bloodborne、Uncharted コレクション、God of War III Remastered、MediEvil、Ratchet & Clank (ReCasted)、Crash Team Racing Nitro-Fueled など多数。Quiver Launcher でインストールした移植版も含みます。トロフィーリストは移植版が指す元のゲームのダンプから取得します。 |
 | **PC に移植した PS3 ゲーム** | **PS3 Recomp** | ps3recomp や RACiT の移植版、RecompLauncher の Vajra (*Asura's Wrath*)、トロフィーを `userdata/trophies` に保存する God of War Collection PC などの移植版 (ゲームごとに 1 枚のカード)。トロフィーリストは自分のゲームのコピー (`PS3_GAME` フォルダーまたは復号済みの `.iso`) から取得します。 |
 | **PC に移植した PS5 ゲーム** | **PS5 Recomp** | Astro's Playroom (PlayroomNative) や Astro Bot (AstroHybrid) などの AnyPS5 と AnyKyty の移植版。ゲームの `app0` フォルダーの隣の `_trophy` フォルダーに実績を書き、トロフィーリストはゲーム自体から取得します。**スマート検索** がこれらの移植版を見つけます。見つからない場合は移植版のフォルダーを **設定 > フォルダー** に追加します。Demon's Souls PC は現在トロフィーを記録しないため、表示されません。 |
@@ -141,6 +142,33 @@ RetroAchievements に報告するエミュレーターで遊んだゲームは�
 | **FINAL FANTASY VII (2013)** | なし | Documents から自動で見つかります。 |
 | **確認した実績を記憶** | **ライブラリの記憶** | セーブがなくなった後もゲームを一覧に残し、AW Next が見た実績を保持します。 |
 | **手動で追加したゲーム** | なし | タイトルと実行ファイルで追加したゲーム。[詳細ツール](advanced.md#add-a-game-manually)を参照してください。 |
+
+## 連携プログラムの実績リスト {#lists-from-a-companion-program}
+
+AW Next が読めないゲームを記録するツールの作者向けです。RUNE と同じ形式で、自分で決めた番号のフォルダー (例: `C:\Users\Public\Documents\Steam\RUNE\1201707`) に解除状況を書き込み、その横に実績リスト `aw-achievements.json` を置いてください。AW Next がゲームを表示し、解除を通知します。
+
+`aw-achievements.json`、続いて `achievements.ini`:
+
+```json
+{
+  "name": "My Game",
+  "appid": "1201707",
+  "img": { "header": "https://example.com/header.jpg", "background": "", "portrait": "", "icon": "art/icon.png" },
+  "achievement": {
+    "list": [
+      { "name": "first_steps", "displayName": "First steps", "description": "Leave the cave", "hidden": 0, "icon": "art/first.png", "type": "B" }
+    ]
+  }
+}
+```
+
+```ini
+[first_steps]
+Achieved=1
+UnlockTime=1766300000
+```
+
+`name`、`appid` (フォルダーと同じ番号)、1 つ以上の実績が必須です。リストの各 `name` は `achievements.ini` のセクション名に対応します。`type` は省略可能で、P、G、S、B がプラチナ、ゴールド、シルバー、ブロンズです。画像はウェブアドレスか、そのフォルダー内のファイルです。AW Next はリストを変更せず、番号を Steam で調べることもありません。
 
 ## API キーなしの Steam メタデータ {#steam-metadata-without-an-api-key}
 

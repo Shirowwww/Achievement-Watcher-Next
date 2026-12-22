@@ -1764,7 +1764,7 @@
         "description": "Trình giả lập Xbox 360"
       },
       "trophynx": {
-        "description": "Thành tựu từ TrophyNX trên Nintendo Switch đã mod: thêm thẻ SD, hoặc bản sao thư mục switch/TrophyNX của thẻ, trong Thư mục"
+        "description": "Thành tựu từ TrophyNX hoặc Greeny trên Nintendo Switch đã mod: thêm thẻ SD, hoặc bản sao thư mục switch/TrophyNX hay config/greeny của thẻ, trong Thư mục"
       },
       "switchEmu": {
         "name": "Trình giả lập Switch",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Đã sao chép hồ sơ. Xenia đang tắt trong Nguồn: hãy bật để xem các trò chơi này.",
     "x360-ftp-imported": "Đã sao chép hồ sơ: {count} trò chơi có thành tựu.",
     "switch-ftp-title": "Nhập từ Nintendo Switch",
-    "switch-ftp-desc": "Dành cho máy Switch đã mod chạy TrophyNX và một máy chủ FTP (sys-ftpd hoặc ftpd) trong mạng gia đình của bạn. Sao chép thư mục của TrophyNX qua FTP và không bao giờ ghi gì vào máy. Cổng là 5000 trừ khi bạn đã đổi; để trống người dùng để đăng nhập ẩn danh.",
+    "switch-ftp-desc": "Dành cho máy Switch đã mod chạy TrophyNX hoặc Greeny và một máy chủ FTP (sys-ftpd hoặc ftpd) trong mạng gia đình của bạn. Sao chép thư mục của chúng qua FTP và không bao giờ ghi gì vào máy. Cổng là 5000 trừ khi bạn đã đổi; để trống người dùng để đăng nhập ẩn danh.",
     "switch-ftp-user-label": "Người dùng FTP",
     "switch-ftp-password-label": "Mật khẩu FTP",
     "switch-ftp-password-saved": "Đã lưu: để trống để giữ nguyên",
-    "switch-ftp-btn-hint": "sao chép thư mục TrophyNX qua FTP",
+    "switch-ftp-btn-hint": "sao chép thư mục TrophyNX và Greeny qua FTP",
     "switch-ftp-error-login": "Máy Switch đã từ chối đăng nhập FTP. Hãy nhập người dùng và mật khẩu đã đặt trong config.ini của máy chủ FTP.",
-    "switch-ftp-error-nothing": "Không tìm thấy thư mục TrophyNX trong /switch trên thẻ SD. Hãy mở TrophyNX một lần trên máy Switch trước.",
-    "switch-ftp-running": "Đang sao chép thư mục TrophyNX từ máy Switch…",
-    "switch-ftp-imported": "Đã sao chép thư mục TrophyNX: {count} trò chơi có thành tựu.",
-    "switch-ftp-source-off": "Đã sao chép thư mục. TrophyNX đang tắt trong Nguồn: hãy bật để xem các trò chơi này.",
+    "switch-ftp-error-nothing": "Không tìm thấy thư mục TrophyNX hay Greeny trên thẻ SD. Hãy mở một trong hai một lần trên máy Switch trước.",
+    "switch-ftp-running": "Đang sao chép thư mục TrophyNX và Greeny từ máy Switch…",
+    "switch-ftp-imported": "Đã sao chép các thư mục: {count} trò chơi có thành tựu.",
+    "switch-ftp-source-off": "Đã sao chép các thư mục. TrophyNX / Greeny đang tắt trong Nguồn: hãy bật để xem các trò chơi này.",
     "connect-playstation-account": "Kết nối tài khoản PlayStation",
     "manual-source": "Thủ công",
     "no-config-eligible-games": "Không tìm thấy trò chơi Steam nào chưa được cấu hình mà cũng chưa có bản sửa.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Hiện chưa có gì để đưa vào bản sao lưu.",
     "profile-backup-error-busy": "Một bản sao lưu đang chạy.",
     "profile-backup-error-inside": "Hãy chọn vị trí bên ngoài thư mục dữ liệu của AW Next.",
+    "profile-backup-restore-points": "Gồm cả bản sao để hoàn tác",
+    "profile-backup-restore-points-help": "Các bản sao dùng để hoàn tác bản sửa giả lập hoặc việc đặt lại thành tựu. Bỏ chúng ra thì tệp sẽ nhỏ hơn.",
     "theme-layer-opacity": "Độ mờ",
     "chooseAnotherIconTitle": "Chọn biểu tượng khác",
     "chooseAnotherIcon": "Chọn biểu tượng khác…",

@@ -55,6 +55,13 @@ module.exports.readSync = (appID) => {
   }
 };
 
+// The counters of a library game. A console's own last played date stands in until one is recorded here.
+module.exports.ofGame = (game) => {
+  const counters = module.exports.readSync(game.appid);
+  const own = Number(game.lastPlayed);
+  return counters.lastplayed > 0 || !validLastPlayed(own) ? counters : { ...counters, lastplayed: own };
+};
+
 // When the first recorded session began (unix seconds), 0 when unknown. See watchdog/playtime/track.js.
 module.exports.firstLaunch = (appID) => {
   try {

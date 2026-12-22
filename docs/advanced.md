@@ -46,6 +46,9 @@ restore points and playtime in one `.awbackup` file, for a reinstall or a new PC
 saved: sign in again in **Settings > Accounts** afterwards. **Restore profile…** checks the whole file,
 then applies it at the next start. If the restore fails, everything is put back.
 
+**Include undo copies** (on by default) keeps the copies that undo an emulator fix or an achievement
+reset. Turn it off for a smaller file; a restore then leaves the copies already on the PC alone.
+
 **Automatic backups** writes the same file on a schedule: every day, every week or every few hours,
 at the time you pick, into a folder you choose. **Backups kept** (7 by default) deletes the oldest
 automatic files, never one you exported yourself. **Wait while a game runs** holds a backup until the

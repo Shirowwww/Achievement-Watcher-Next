@@ -34,6 +34,8 @@ const kytyps5 = require(path.join(appPath, 'kytyps5.js'));
 const xenia = require(path.join(appPath, 'xenia.js'));
 const x360Profile = require(path.join(appPath, 'x360Profile.js'));
 const trophynx = require(path.join(appPath, 'trophynx.js'));
+const greeny = require(path.join(appPath, 'greeny.js'));
+const companionList = require(path.join(appPath, 'companionList.js'));
 const switchEmu = require(path.join(appPath, 'switchEmu.js'));
 const switchEmuLists = require(path.join(appPath, 'switchEmuLists.js'));
 const greenluma = require(path.join(appPath, 'greenluma.js'));
@@ -2942,8 +2944,8 @@ async function claimFolder(dir, source, kytyOptions) {
   if (scanned.length === 0 && source.xenia) scanned = await xenia.scan(dir);
   // A profile copied off a modded Xbox 360 follows the Xenia switch, like the recompiled ports.
   if (scanned.length === 0 && source.xenia) scanned = x360Profile.scan(dir);
-  // An SD card of a Switch running TrophyNX, or a copy of its switch/TrophyNX folder.
-  if (scanned.length === 0 && source.trophynx) scanned = trophynx.scan(dir);
+  // An SD card of a Switch running TrophyNX, Greeny or both, or a copy of their folders.
+  if (scanned.length === 0 && source.trophynx) scanned = [...trophynx.scan(dir), ...greeny.scan(dir)];
   // Games for Windows LIVE installs running XLiveLessNess. Like the console emulators these are
   // game folders, so they are resolved before the appid-named save scan below.
   if (scanned.length === 0 && source.xlln) scanned = xlln.scan(dir);
@@ -3681,7 +3683,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   mark('x360Console');
 
-  // TrophyNX's folder copied off a Switch over FTP (trophynxConsoleFtp.js) sits under userData; a
+  // The folders copied off a Switch over FTP (trophynxConsoleFtp.js) sit under userData; a
   // game also on a card in the Folders list stays one entry, read from the copy written last.
   if (!scope && source.trophynx) {
     try {
@@ -3689,15 +3691,19 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
       // Read through the memo so an import moves the scan fingerprint, as for RetroAchievements.
       fs.mkdirSync(root, { recursive: true });
       for (const dataDir of trophynx.findDataDirs(root)) for (const sub of ['', 'unlocks', 'overlay']) dirCache.readdir(path.join(dataDir, sub));
+      for (const dataDir of greeny.findDataDirs(root)) for (const sub of ['', ...greeny.FOLDERS]) dirCache.readdir(path.join(dataDir, sub));
       const before = data.length;
-      data = trophynx.mergeNewest(data, trophynx.scan(root));
-      if (data.length > before) debug.log(`-> Switch console TrophyNX data added (${data.length - before})`);
+      data = greeny.mergeNewest(trophynx.mergeNewest(data, trophynx.scan(root)), greeny.scan(root));
+      if (data.length > before) debug.log(`-> Switch console data added (${data.length - before})`);
     } catch (err) {
       debug.log(err);
     }
   }
 
   mark('switchConsole');
+
+  // Before anything looks a numeric id up on Steam: a companion program's own number is on no store.
+  data = companionList.claimRecords(data);
 
   //Installed Goldberg/GBE games never launched yet (no %APPDATA% save folder). Runs last so it can
   //dedupe against every other source by appid.
@@ -3937,7 +3943,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   // After every other source: a game found by its install reads its own save, this copy only once that is gone.
   if (!scope && source.importCache) {
     try {
-      const found = new Set(data.filter((record) => !lostRememberedSave(record)).flatMap((record) => [record.appid, record.steamappid]).filter(Boolean).map(String));
+      const found = new Set(data.filter((record) => !lostRememberedSave(record)).flatMap((record) => [record.appid, record.steamappid, record.data && record.data.listId]).filter(Boolean).map(String));
       data = data.concat((await watchdogCache().scan()).filter((record) => !found.has(String(record.appid))));
     } catch (err) {
       debug.error(err);
@@ -4008,6 +4014,8 @@ const isRememberedGame = (appid, game) => game.achievement.unlocked > 0 && remem
 // A game AW showed with unlocks, found by its install alone: its save folder holds no save any more.
 function lostRememberedSave(record) {
   const data = (record && record.data) || {};
+  // Greeny's file can come back cut short: what AW saw unlocked is read beside it.
+  if (data.type === greeny.TYPE) return rememberedGames.isRecorded(_userDataPath || userDataDir(), record.appid);
   if (data.type !== 'file' || data.uplayR2 || !rememberedGames.isRecorded(_userDataPath || userDataDir(), record.appid)) return false;
   return ![data.path, ...(Array.isArray(data.aliasSavePaths) ? data.aliasSavePaths : [])].some((dir) => steam.holdsSaveFile(dir));
 }
@@ -4379,6 +4387,14 @@ async function readSteamSchema(appid, { option }) {
 }
 
 const readNemirtingasEpicSchema = (appid, { lang }) => epic.getGameData({ appID: appid.appid, steamappid: appid.steamappid, lang });
+
+// The companion's own file, else the copy remembered from the last good one: never Steam, whose ids these are not.
+function readCompanionSchema(appid, { lang }) {
+  const game = companionList.readList(appid.data.listDir) || readRememberedSchema(appid, { lang });
+  if (!game) throw new Error(`${companionList.LIST_FILE} in ${appid.data.listDir} is not a valid achievement list`);
+  return game;
+}
+
 // The shape most console and recompilation parsers share: both readers take the record's data.
 const sameModule = (parser) => ({
   schema: (appid, { lang }) => parser.getGameData(appid.data, lang),
@@ -4395,6 +4411,7 @@ const sameModule = (parser) => ({
 const SOURCE_READERS = {
   manual: { schema: readManualSchema, unlocks: readSaveFolderUnlocks, fullArtFallback: true },
   file: { unlocks: readSaveFolderUnlocks },
+  [companionList.TYPE]: { schema: readCompanionSchema, unlocks: readSaveFolderUnlocks, stateFiles: (record) => companionList.stateFiles(record && record.data) },
   // Goldberg Uplay R2 resolves its save dir from its own ini, which a game update can move: uplayR2
   // looks in every plausible place and translates the objective ids onto Steam api-names.
   uplayR2: { unlocks: (appid, { game, helpers }) => helpers.readUplayR2Save(appid, game) },
@@ -4438,6 +4455,7 @@ const SOURCE_READERS = {
   },
   [x360Profile.TYPE]: { ...sameModule(x360Profile), fullArtFallback: true },
   [trophynx.TYPE]: { ...sameModule(trophynx), stateFiles: (record) => trophynx.stateFiles(record && record.data), fullArtFallback: true },
+  [greeny.TYPE]: { ...sameModule(greeny), stateFiles: (record) => greeny.stateFiles(record && record.data), fullArtFallback: true },
   [switchEmu.TYPE]: { ...sameModule(switchEmu), stateFiles: (record) => switchEmu.stateFiles(record && record.data), fullArtFallback: true },
   x360recomp: { ...sameModule(x360Recomp), fullArtFallback: true },
   ps4recomp: { ...sameModule(ps4Recomp), fullArtFallback: true },

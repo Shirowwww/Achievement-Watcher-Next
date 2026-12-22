@@ -3626,8 +3626,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         $('#switch-ftp-desc').text(
           t(
             'switch-ftp-desc',
-            "For a modded Switch running TrophyNX and an FTP server (sys-ftpd or ftpd) on your home network. Copies TrophyNX's folder over FTP and never writes anything to the console. The port is 5000 unless you changed it; leave the user empty for an anonymous login.",
-            'Pour une Switch modifiée avec TrophyNX et un serveur FTP (sys-ftpd ou ftpd) sur ton réseau local. Copie le dossier de TrophyNX en FTP et n’écrit rien sur la console. Le port est 5000, sauf si tu l’as changé ; laisse l’utilisateur vide pour une connexion anonyme.'
+            "For a modded Switch running TrophyNX or Greeny and an FTP server (sys-ftpd or ftpd) on your home network. Copies their folders over FTP and never writes anything to the console. The port is 5000 unless you changed it; leave the user empty for an anonymous login.",
+            'Pour une Switch modifiée avec TrophyNX ou Greeny et un serveur FTP (sys-ftpd ou ftpd) sur ton réseau local. Copie leurs dossiers en FTP et n’écrit rien sur la console. Le port est 5000, sauf si tu l’as changé ; laisse l’utilisateur vide pour une connexion anonyme.'
           )
         );
         $('#switch-ftp-host-label').text(t('psn-ftp-host-label', 'Console IP address', 'Adresse IP de la console'));
@@ -3635,7 +3635,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         $('#switch-ftp-user-label').text(t('switch-ftp-user-label', 'FTP user', 'Utilisateur FTP'));
         $('#switch-ftp-password-label').text(t('switch-ftp-password-label', 'FTP password', 'Mot de passe FTP'));
         $('#switch-ftp-btn-label').text(t('x360-ftp-btn-label', 'Import achievements', 'Importer les succès'));
-        $('#switch-ftp-btn-hint').text(t('switch-ftp-btn-hint', 'copies the TrophyNX folder over FTP', 'copie le dossier TrophyNX en FTP'));
+        $('#switch-ftp-btn-hint').text(t('switch-ftp-btn-hint', 'copies the TrophyNX and Greeny folders over FTP', 'copie les dossiers TrophyNX et Greeny en FTP'));
         applyPasswordHint();
       });
 
@@ -3651,8 +3651,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           case 'ftp-nothing-found':
             return t(
               'switch-ftp-error-nothing',
-              'No TrophyNX folder was found in /switch on the SD card. Open TrophyNX on the Switch once first.',
-              'Aucun dossier TrophyNX trouvé dans /switch sur la carte SD. Ouvre d’abord TrophyNX une fois sur la Switch.'
+              'No TrophyNX or Greeny folder was found on the SD card. Open one of them on the Switch once first.',
+              'Aucun dossier TrophyNX ou Greeny trouvé sur la carte SD. Ouvre d’abord l’un des deux une fois sur la Switch.'
             );
           default:
             return psnConsoleErrorText(code);
@@ -3661,7 +3661,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
       async function runImport() {
         button.addClass('disabled').css('pointer-events', 'none');
-        setStatus(t('switch-ftp-running', 'Copying the TrophyNX folder from the Switch…', 'Copie du dossier TrophyNX depuis la Switch…'), 'running');
+        setStatus(t('switch-ftp-running', 'Copying the TrophyNX and Greeny folders from the Switch…', 'Copie des dossiers TrophyNX et Greeny depuis la Switch…'), 'running');
         try {
           const request = {
             host: String($('#switch-ftp-host').val() || '').trim(),
@@ -3677,9 +3677,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           const { games, unchanged } = res.result;
           if (!$('#switch-ftp-port').val()) $('#switch-ftp-port').val(String(res.result.port));
           if ($('#option_trophynx').val() === 'false') {
-            setStatus(t('switch-ftp-source-off', 'Folder copied. TrophyNX is off in Sources: turn it on to see these games.', 'Dossier copié. TrophyNX est désactivé dans les sources : active-le pour voir ces jeux.'), 'success');
+            setStatus(t('switch-ftp-source-off', 'Folders copied. TrophyNX / Greeny is off in Sources: turn it on to see these games.', 'Dossiers copiés. TrophyNX / Greeny est désactivé dans les sources : active-le pour voir ces jeux.'), 'success');
           } else {
-            setStatus(t('switch-ftp-imported', 'TrophyNX folder copied: {count} games with achievements.', 'Dossier TrophyNX copié : {count} jeux avec des succès.', { count: games }), 'success');
+            setStatus(t('switch-ftp-imported', 'Folders copied: {count} games with achievements.', 'Dossiers copiés : {count} jeux avec des succès.', { count: games }), 'success');
           }
           passwordSaved = Boolean(request.user && (request.password || passwordSaved));
           password.val('');

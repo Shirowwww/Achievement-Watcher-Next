@@ -1764,7 +1764,7 @@
         "description": "โปรแกรมจำลอง Xbox 360"
       },
       "trophynx": {
-        "description": "ความสำเร็จจาก TrophyNX บน Nintendo Switch ที่ม็อดแล้ว: เพิ่มการ์ด SD หรือสำเนาโฟลเดอร์ switch/TrophyNX ของการ์ดในแท็บโฟลเดอร์"
+        "description": "ความสำเร็จจาก TrophyNX หรือ Greeny บน Nintendo Switch ที่ม็อดแล้ว: เพิ่มการ์ด SD หรือสำเนาโฟลเดอร์ switch/TrophyNX หรือ config/greeny ของการ์ดในแท็บโฟลเดอร์"
       },
       "switchEmu": {
         "name": "อีมูเลเตอร์ Switch",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "คัดลอกโปรไฟล์แล้ว Xenia ปิดอยู่ใน แหล่งที่มา: เปิดเพื่อดูเกมเหล่านี้",
     "x360-ftp-imported": "คัดลอกโปรไฟล์แล้ว: {count} เกมที่มีความสำเร็จ",
     "switch-ftp-title": "นำเข้าจาก Nintendo Switch",
-    "switch-ftp-desc": "สำหรับ Switch ที่ดัดแปลงแล้วซึ่งรัน TrophyNX และเซิร์ฟเวอร์ FTP (sys-ftpd หรือ ftpd) ในเครือข่ายภายในบ้านของคุณ คัดลอกโฟลเดอร์ของ TrophyNX ผ่าน FTP และไม่เขียนอะไรลงคอนโซลเลย พอร์ตคือ 5000 เว้นแต่คุณจะเปลี่ยน เว้นชื่อผู้ใช้ว่างไว้เพื่อเข้าสู่ระบบแบบไม่ระบุตัวตน",
+    "switch-ftp-desc": "สำหรับ Switch ที่ดัดแปลงแล้วซึ่งรัน TrophyNX หรือ Greeny และเซิร์ฟเวอร์ FTP (sys-ftpd หรือ ftpd) ในเครือข่ายภายในบ้านของคุณ คัดลอกโฟลเดอร์ของทั้งสองผ่าน FTP และไม่เขียนอะไรลงคอนโซลเลย พอร์ตคือ 5000 เว้นแต่คุณจะเปลี่ยน เว้นชื่อผู้ใช้ว่างไว้เพื่อเข้าสู่ระบบแบบไม่ระบุตัวตน",
     "switch-ftp-user-label": "ผู้ใช้ FTP",
     "switch-ftp-password-label": "รหัสผ่าน FTP",
     "switch-ftp-password-saved": "บันทึกแล้ว: เว้นว่างไว้เพื่อใช้ต่อ",
-    "switch-ftp-btn-hint": "คัดลอกโฟลเดอร์ TrophyNX ผ่าน FTP",
+    "switch-ftp-btn-hint": "คัดลอกโฟลเดอร์ TrophyNX และ Greeny ผ่าน FTP",
     "switch-ftp-error-login": "Switch ปฏิเสธการเข้าสู่ระบบ FTP ใส่ผู้ใช้และรหัสผ่านที่ตั้งไว้ใน config.ini ของเซิร์ฟเวอร์ FTP",
-    "switch-ftp-error-nothing": "ไม่พบโฟลเดอร์ TrophyNX ใน /switch บนการ์ด SD เปิด TrophyNX บน Switch หนึ่งครั้งก่อน",
-    "switch-ftp-running": "กำลังคัดลอกโฟลเดอร์ TrophyNX จาก Switch…",
-    "switch-ftp-imported": "คัดลอกโฟลเดอร์ TrophyNX แล้ว: {count} เกมที่มีความสำเร็จ",
-    "switch-ftp-source-off": "คัดลอกโฟลเดอร์แล้ว TrophyNX ปิดอยู่ใน แหล่งที่มา: เปิดเพื่อดูเกมเหล่านี้",
+    "switch-ftp-error-nothing": "ไม่พบโฟลเดอร์ TrophyNX หรือ Greeny บนการ์ด SD เปิดอย่างใดอย่างหนึ่งบน Switch หนึ่งครั้งก่อน",
+    "switch-ftp-running": "กำลังคัดลอกโฟลเดอร์ TrophyNX และ Greeny จาก Switch…",
+    "switch-ftp-imported": "คัดลอกโฟลเดอร์แล้ว: {count} เกมที่มีความสำเร็จ",
+    "switch-ftp-source-off": "คัดลอกโฟลเดอร์แล้ว TrophyNX / Greeny ปิดอยู่ใน แหล่งที่มา: เปิดเพื่อดูเกมเหล่านี้",
     "connect-playstation-account": "เชื่อมต่อบัญชี PlayStation",
     "manual-source": "ด้วยตนเอง",
     "no-config-eligible-games": "ไม่พบเกม Steam ที่ยังไม่ได้กำหนดค่าและไม่มีฟิกซ์อยู่แล้ว",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "ยังไม่มีสิ่งใดให้ใส่ในข้อมูลสำรอง",
     "profile-backup-error-busy": "กำลังสำรองข้อมูลอยู่แล้ว",
     "profile-backup-error-inside": "เลือกตำแหน่งที่อยู่นอกโฟลเดอร์ข้อมูลของ AW Next",
+    "profile-backup-restore-points": "รวมสำเนาสำหรับเลิกทำ",
+    "profile-backup-restore-points-help": "สำเนาที่ใช้เลิกทำการแก้ไขอีมูเลเตอร์หรือการรีเซ็ตความสำเร็จ หากไม่รวมไว้ ไฟล์จะมีขนาดเล็กลง",
     "theme-layer-opacity": "ความทึบ",
     "chooseAnotherIconTitle": "เลือกไอคอนอื่น",
     "chooseAnotherIcon": "เลือกไอคอนอื่น…",

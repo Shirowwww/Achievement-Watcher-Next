@@ -4,9 +4,10 @@
   TrophyNX's folder read off a modded Switch over FTP (sys-ftpd or ftpd serve the SD card root), the
   twin of the Xbox 360 import in x360ConsoleFtp.js. /switch/TrophyNX is copied to
   <userData>/consoles/switch/TrophyNX, which trophynx.js and the Watchdog read like a copied card.
+  Greeny's text files in /config/greeny come along the same way, into Greeny beside it.
   Nothing is ever written to the console.
 
-  Everything the console sends is untrusted: only TrophyNX's own folders are listed, a remote name
+  Everything the console sends is untrusted: only TrophyNX's and Greeny's own folders are listed, a remote name
   is matched against a strict pattern before it is used, every download has a size cap, and nothing
   is written here until the whole copy has arrived.
 */
@@ -16,10 +17,13 @@ const path = require('node:path');
 const { FtpError, openSession } = require('../util/ftpClient.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const trophynx = require('./trophynx.js');
+const greeny = require('./greeny.js');
 
 // sys-ftpd and ftpd both listen on 5000 unless their config says otherwise.
 const DEFAULT_PORT = 5000;
-const SWITCH_DIR = '/switch';
+// Where each system keeps its folder on the card, and the names it goes by.
+const TROPHYNX = { parent: 'switch', names: trophynx.DATA_DIR_NAMES };
+const GREENY = { parent: 'config', names: greeny.DATA_DIR_NAMES };
 const TITLE_ID = /^[0-9A-F]{16}$/i;
 const LIST_NAME = /^([0-9A-F]{16})(\.live)?\.json$/i;
 // TrophyNX names an achievement's art after its id; the name must stay one plain file name here.
@@ -29,8 +33,6 @@ const MAX_LISTS = 4000;
 // Pictures never change once drawn: only missing ones are fetched, at most this many per import.
 const MAX_NEW_PICTURES = 600;
 const MAX_LOGIN_CHARS = 128;
-
-const choiceError = (code) => Object.assign(new Error(code), { code });
 
 // The login typed in Settings, else anonymous (ftpd takes any; sys-ftpd only with anonymous on).
 function loginsOf(options) {
@@ -55,8 +57,8 @@ const SD_STORAGE = /^(?:\d+\s*:\s*)?(?:sd\s*card|sdmc:?|sd)$/i;
 
 const nothingFound = (session) => new FtpError('ftp-nothing-found', session.traceText());
 
-const dataFolderIn = (base, names) => {
-  for (const wanted of trophynx.DATA_DIR_NAMES) {
+const dataFolderIn = (base, names, wantedNames) => {
+  for (const wanted of wantedNames) {
     const found = childNamed(names, wanted);
     if (found) return `${base}/${found}`;
   }
@@ -65,33 +67,31 @@ const dataFolderIn = (base, names) => {
 
 // A listing of `dir` that holds the folder, else the same listing made through CWD, which a server
 // that ignores the path given to NLST answers rightly: from then on every listing goes that way.
-async function searchIn(session, dir) {
-  const plain = dataFolderIn(dir, await session.list(dir));
+async function searchIn(session, dir, wanted) {
+  const plain = dataFolderIn(dir, await session.list(dir), wanted);
   if (plain) return plain;
-  const viaCwd = dataFolderIn(dir, await session.list(dir, { viaCwd: true }));
+  const viaCwd = dataFolderIn(dir, await session.list(dir, { viaCwd: true }), wanted);
   if (viaCwd) session.useCwdListing();
   return viaCwd;
 }
 
 /*
-  TrophyNX's data folder on the card: its own name first, then the one it had before 0.9.0. /switch
-  is tried as the SD card root (ftpd, sys-ftpd), then a root that lists storages ("1: SD Card",
-  "sdmc:") and a name in another case.
+  A system's data folder on the card, '' when it has none. Its parent folder is tried at the SD card
+  root (ftpd, sys-ftpd), then under a root that lists storages ("1: SD Card", "sdmc:") and in
+  another case.
 */
-async function findDataFolder(session) {
-  const direct = await searchIn(session, SWITCH_DIR);
+async function findDataFolder(session, { parent, names }) {
+  const direct = await searchIn(session, `/${parent}`, names);
   if (direct) return direct;
   const top = await session.list('/');
   const roots = ['', ...top.filter((name) => SD_STORAGE.test(name)).map((name) => `/${name}`)];
   for (const base of roots) {
-    const switchName = childNamed(base ? await session.list(base) : top, 'switch');
-    if (!switchName || `${base}/${switchName}` === SWITCH_DIR) continue;
-    const found = await searchIn(session, `${base}/${switchName}`);
+    const parentName = childNamed(base ? await session.list(base) : top, parent);
+    if (!parentName || `${base}/${parentName}` === `/${parent}`) continue;
+    const found = await searchIn(session, `${base}/${parentName}`, names);
     if (found) return found;
   }
-  const named = await searchIn(session, 'sdmc:/switch');
-  if (named) return named;
-  throw nothingFound(session);
+  return searchIn(session, `sdmc:/${parent}`, names);
 }
 
 // One remote file into `files` (relative path -> bytes) when it reads as a JSON object; a store
@@ -133,20 +133,58 @@ async function fetchPictures(session, remoteData, cacheName, titles, local, file
   }
 }
 
-// Every file to copy, relative path -> bytes, read whole before anything is written.
-async function readCard(session, local) {
-  const remoteData = await findDataFolder(session);
-  const names = await session.list(remoteData);
+// TrophyNX's files to copy, relative path -> bytes, read whole before anything is written.
+async function readTrophynx(session, local) {
   const files = new Map();
+  const remoteData = await findDataFolder(session, TROPHYNX);
+  if (!remoteData) return files;
+  const names = await session.list(remoteData);
   const unlocksName = childNamed(names, 'unlocks');
   const stores = unlocksName ? (await session.list(`${remoteData}/${unlocksName}`)).filter(trophynx.isStoreName).slice(0, MAX_STORES) : [];
   const overlayName = childNamed(names, 'overlay');
   const lists = overlayName ? (await session.list(`${remoteData}/${overlayName}`)).filter((name) => LIST_NAME.test(name)).slice(0, MAX_LISTS) : [];
-  if (stores.length === 0 && lists.length === 0) throw nothingFound(session);
   for (const name of lists) await fetchJson(session, `${remoteData}/${overlayName}/${name}`, `overlay/${name}`, trophynx.MAX_SNAPSHOT_BYTES, files);
   const titles = [...new Set(lists.map((name) => LIST_NAME.exec(name)[1].toUpperCase()))];
   await fetchPictures(session, remoteData, childNamed(names, 'cache'), titles, local, files);
   for (const name of stores) await fetchJson(session, `${remoteData}/${unlocksName}/${name}`, `unlocks/${name}`, trophynx.MAX_STORE_BYTES, files);
+  return files;
+}
+
+// One of Greeny's text files, null when it is too big to be one: the rest of the card still comes.
+async function fetchText(session, remote) {
+  try {
+    return (await session.fetch(remote, greeny.MAX_FILE_BYTES)).toString('utf8');
+  } catch (err) {
+    if (err.code === 'ftp-too-large') return null;
+    throw err;
+  }
+}
+
+function localText(file) {
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return '';
+    throw err;
+  }
+}
+
+// Greeny's text files, only the four folders it documents. An empty one leaves the previous copy.
+async function readGreeny(session, local) {
+  const files = new Map();
+  const remoteData = await findDataFolder(session, GREENY);
+  if (!remoteData) return files;
+  const names = await session.list(remoteData);
+  for (const folder of greeny.FOLDERS) {
+    const remoteFolder = childNamed(names, folder);
+    if (!remoteFolder) continue;
+    for (const name of (await session.list(`${remoteData}/${remoteFolder}`)).filter(greeny.isStoreName).slice(0, MAX_LISTS)) {
+      const text = await fetchText(session, `${remoteData}/${remoteFolder}/${name}`);
+      if (!text) continue;
+      const kept = folder === 'unlocked' ? greeny.mergeUnlockText(text, localText(path.join(local, folder, name))) : text;
+      files.set(`${folder}/${name}`, Buffer.from(kept));
+    }
+  }
   return files;
 }
 
@@ -155,7 +193,7 @@ async function readCard(session, local) {
   that words its unlocks is already there. A file holding the same bytes is left alone.
 */
 function writeCard(local, files) {
-  const order = (relative) => (relative.startsWith('unlocks/') ? 1 : 0);
+  const order = (relative) => (/^unlock(?:s|ed)\//.test(relative) ? 1 : 0);
   let written = 0;
   for (const relative of [...files.keys()].sort((a, b) => order(a) - order(b))) {
     const file = path.join(local, ...relative.split('/'));
@@ -173,23 +211,25 @@ function importRootOf(options) {
 }
 
 /*
-  Copies the console's TrophyNX folder into `root`/TrophyNX. `port` empty means 5000; `user` empty
+  Copies the console's TrophyNX and Greeny folders into `root`; one of them is enough. `port` empty means 5000; `user` empty
   means anonymous. Resolves to { port, games, unchanged }; rejects with an FtpError code the
   Settings card can word, leaving the previous copy as it was.
 */
 async function importFromConsole(options = {}) {
   const root = importRootOf(options);
-  const local = path.join(root, 'TrophyNX');
+  const local = { trophynx: path.join(root, 'TrophyNX'), greeny: path.join(root, 'Greeny') };
   const { session, port } = await openSession(options, { defaultPort: DEFAULT_PORT, logins: loginsOf(options) });
-  let files;
+  let trophynxFiles;
+  let greenyFiles;
   try {
-    files = await readCard(session, local);
+    trophynxFiles = await readTrophynx(session, local.trophynx);
+    greenyFiles = await readGreeny(session, local.greeny);
+    if (trophynxFiles.size + greenyFiles.size === 0) throw nothingFound(session);
   } finally {
     await session.close();
   }
-  if (files.size === 0) throw choiceError('ftp-nothing-found');
-  const written = writeCard(local, files);
-  return { port, games: trophynx.scan(root).length, unchanged: written === 0 };
+  const written = writeCard(local.trophynx, trophynxFiles) + writeCard(local.greeny, greenyFiles);
+  return { port, games: trophynx.scan(root).length + greeny.scan(root).length, unchanged: written === 0 };
 }
 
 module.exports = { importFromConsole, DEFAULT_PORT };

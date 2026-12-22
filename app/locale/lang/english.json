@@ -1764,7 +1764,7 @@
         "description": "Xbox 360 emulator"
       },
       "trophynx": {
-        "description": "Achievements from TrophyNX on a modded Nintendo Switch: add the SD card, or a copy of its switch/TrophyNX folder, in Folders"
+        "description": "Achievements from TrophyNX or Greeny on a modded Nintendo Switch: add the SD card, or a copy of its switch/TrophyNX or config/greeny folder, in Folders"
       },
       "switchEmu": {
         "name": "Switch emulators",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profile copied. Xenia is off in Sources: turn it on to see these games.",
     "x360-ftp-imported": "Profile copied: {count} games with achievements.",
     "switch-ftp-title": "Import from a Nintendo Switch",
-    "switch-ftp-desc": "For a modded Switch running TrophyNX and an FTP server (sys-ftpd or ftpd) on your home network. Copies TrophyNX's folder over FTP and never writes anything to the console. The port is 5000 unless you changed it; leave the user empty for an anonymous login.",
+    "switch-ftp-desc": "For a modded Switch running TrophyNX or Greeny and an FTP server (sys-ftpd or ftpd) on your home network. Copies their folders over FTP and never writes anything to the console. The port is 5000 unless you changed it; leave the user empty for an anonymous login.",
     "switch-ftp-user-label": "FTP user",
     "switch-ftp-password-label": "FTP password",
     "switch-ftp-password-saved": "Saved: leave empty to keep it",
-    "switch-ftp-btn-hint": "copies the TrophyNX folder over FTP",
+    "switch-ftp-btn-hint": "copies the TrophyNX and Greeny folders over FTP",
     "switch-ftp-error-login": "The Switch refused the FTP login. Enter the user and password set in your FTP server’s config.ini.",
-    "switch-ftp-error-nothing": "No TrophyNX folder was found in /switch on the SD card. Open TrophyNX on the Switch once first.",
-    "switch-ftp-running": "Copying the TrophyNX folder from the Switch…",
-    "switch-ftp-imported": "TrophyNX folder copied: {count} games with achievements.",
-    "switch-ftp-source-off": "Folder copied. TrophyNX is off in Sources: turn it on to see these games.",
+    "switch-ftp-error-nothing": "No TrophyNX or Greeny folder was found on the SD card. Open one of them on the Switch once first.",
+    "switch-ftp-running": "Copying the TrophyNX and Greeny folders from the Switch…",
+    "switch-ftp-imported": "Folders copied: {count} games with achievements.",
+    "switch-ftp-source-off": "Folders copied. TrophyNX / Greeny is off in Sources: turn it on to see these games.",
     "connect-playstation-account": "Connect PlayStation account",
     "manual-source": "Manual",
     "no-config-eligible-games": "No unconfigured Steam game without an existing fix was found.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "There is nothing to put in a backup yet.",
     "profile-backup-error-busy": "A backup is already running.",
     "profile-backup-error-inside": "Choose a location outside the AW Next data folder.",
+    "profile-backup-restore-points": "Include undo copies",
+    "profile-backup-restore-points-help": "Copies that undo an emulator fix or an achievement reset. Leaving them out makes the file smaller.",
     "theme-layer-opacity": "Opacity",
     "chooseAnotherIconTitle": "Choose another icon",
     "chooseAnotherIcon": "Choose another icon…",

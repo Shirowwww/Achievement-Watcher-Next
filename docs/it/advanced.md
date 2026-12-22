@@ -53,6 +53,10 @@ accessi non vengono mai salvati: accedi di nuovo in **Impostazioni > Account** d
 profilo…** controlla tutto il file e lo applica all'avvio successivo. Se il ripristino fallisce, tutto
 torna com'era.
 
+**Includi le copie di annullamento** (attivo di default) conserva le copie che annullano una correzione dell'emulatore o un
+ripristino degli obiettivi. Disattivalo per un file più piccolo: il ripristino del profilo lascia
+intatte le copie già sul PC.
+
 **Backup automatici** scrive lo stesso file secondo un programma: ogni giorno, ogni settimana o ogni poche ore, all'ora che scegli, in una cartella a tua scelta. **Backup conservati** (7 di base) elimina i file automatici più vecchi, mai uno che hai esportato tu. **Attendi mentre un gioco è in esecuzione** rimanda un backup finché il gioco non si chiude, e **Esegui backup ora** ne fa uno subito. La riga sotto dice quando è stato fatto l'ultimo e quando è previsto il prossimo.
 
 ## Reimpostare gli obiettivi di un gioco {#reset-a-games-achievements}

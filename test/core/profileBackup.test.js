@@ -497,3 +497,20 @@ test('an empty profile has nothing to export', async () => {
     fs.rmSync(sandbox, { recursive: true, force: true });
   }
 });
+
+test('a backup made without the undo copies restores and leaves the ones on the PC alone', async () => {
+  const source = temp();
+  const target = temp();
+  fakeProfile(source, { home: 'C:\\Users\\old' });
+  put(source, 'backups/gbe/old.dll', 'source');
+  put(target, 'backups/gbe/mine.dll', 'target');
+  const file = path.join(temp(), 'p.awbackup');
+  const all = await exportTo(source, file);
+  assert.ok(all.files.some((entry) => (entry.path || entry.rel).startsWith('backups/')), 'included by default');
+  const without = await exportProfile({ userDataDir: source, destination: file, registry: fakeRegistry(), includeRestorePoints: false });
+  assert.ok(!without.files.some((entry) => (entry.path || entry.rel).startsWith('backups/')));
+  await restore.stageRestore(file, { userDataDir: target, home: 'C:\\Users\\new' });
+  assert.equal(restore.applyPendingRestore(target, { registry: fakeRegistry() }).ok, true);
+  assert.equal(read(target, 'backups/gbe/mine.dll'), 'target');
+  assert.equal(read(target, 'presets/Users Presets/mine/preset.json'), '{"a":1}');
+});

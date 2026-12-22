@@ -52,6 +52,7 @@ test('normalize keeps valid values and replaces invalid ones with defaults', () 
   assert.equal(ok.intervalHours, schedule.MAX_INTERVAL_HOURS);
   assert.equal(ok.folder, 'D:\\B');
   assert.equal(ok.postponeWhilePlaying, false);
+  assert.equal(ok.includeRestorePoints, true, 'a schedule saved before the option keeps its undo copies');
 });
 
 test('daily, weekly and interval slots follow the local clock', () => {
@@ -179,4 +180,21 @@ test('the run history stays out of profile backups; the schedule travels', () =>
   const listed = inventory.listProfileFiles(root).map((f) => f.rel);
   assert.ok(listed.includes('cfg/profileBackupSchedule.json'));
   assert.ok(!listed.includes(STATE_FILE));
+});
+
+test('an automatic backup follows the undo copies setting', async () => {
+  const seen = [];
+  const h = harness({
+    at: local(2026, 12, 10, 12),
+    exportProfile: async ({ destination, includeRestorePoints }) => {
+      seen.push(includeRestorePoints);
+      fs.writeFileSync(destination, 'archive');
+      return { files: [{}], archiveBytes: 7 };
+    },
+  });
+  h.runner.setConfig({ folder: h.folder });
+  await h.runner.runNow();
+  h.runner.setConfig({ includeRestorePoints: false });
+  await h.runner.runNow();
+  assert.deepEqual(seen, [true, false]);
 });

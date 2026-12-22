@@ -162,6 +162,7 @@ function createAutoProfileBackup(deps) {
         appVersion: deps.appVersion || '',
         home: deps.home || '',
         onProgress: deps.onProgress || null,
+        includeRestorePoints: cfg.includeRestorePoints,
       });
       const st = state();
       const finishedAt = now();

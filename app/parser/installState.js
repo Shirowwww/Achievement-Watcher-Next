@@ -12,8 +12,8 @@
 // per-game Steam registry flag (passed as trustedInstalled by the caller).
 // RetroAchievements is here because a ROM is out of reach: under "installed only" its games would
 // otherwise vanish as a whole source. A PlayStation Network list, an Xbox 360 profile, a TrophyNX
-// card or a Switch emulator's save is a console game, for the same reason.
-const TRUSTED_TYPES = new Set(['rpcs3', 'xenia', 'x360profile', 'trophynx', 'switchemu', 'socialclub', 'retroachievements', 'psnlibrary']);
+// or Greeny card or a Switch emulator's save is a console game, for the same reason.
+const TRUSTED_TYPES = new Set(['rpcs3', 'xenia', 'x360profile', 'trophynx', 'greeny', 'switchemu', 'socialclub', 'retroachievements', 'psnlibrary']);
 
 function isInstalled({ dataType, hasResolvedExe, hasExeListExe, trustedInstalled } = {}) {
   const type = String(dataType || '').toLowerCase();

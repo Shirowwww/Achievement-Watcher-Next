@@ -102,6 +102,7 @@ const kytyps5Watch = require('./console/kytyps5Watch.js');
 const xeniaWatch = require('./console/xeniaWatch.js');
 const x360ProfileWatch = require('./console/x360ProfileWatch.js');
 const trophynxWatch = require('./console/trophynxWatch.js');
+const greenyWatch = require('./console/greenyWatch.js');
 const switchEmuWatch = require('./console/switchEmuWatch.js');
 const xllnWatch = require('./console/xllnWatch.js');
 const markerpatchWatch = require('./console/markerpatchWatch.js');
@@ -207,9 +208,15 @@ function notificationGameIcon(game) {
     executableIcon(id) ||
     executableIcon(game.appid) ||
     steamLibraryImage(id) ||
-    localIcons.gameIconCandidates({ gameDir: game.gameDir, binary: configuredExecutable(game.appid) })[0]
+    localIcons.gameIconCandidates({ gameDir: game.gameDir, binary: configuredExecutable(game.appid) })[0] ||
+    (game.source === SOURCE_LABEL.COMPANION && game.img && game.img.icon) ||
+    undefined
   );
 }
+
+// Steam's header, or the one a companion program's own list names.
+const notificationHeader = (game) =>
+  game.source === SOURCE_LABEL.COMPANION ? (game.img && game.img.header) || undefined : steamHeaderImage(game.steamappid || game.appid);
 
 /*
   The image an achievement's own card should paint. The schema value is a Steam CDN url; an emulated
@@ -230,6 +237,7 @@ function notificationAchievementIcon(game, achievement, achieved) {
   }
   return schemaValue;
 }
+const { companionGame } = require('./util/companionGame.js');
 const { resolvePlaytimeArtwork } = require('./util/playtimeArtwork.js');
 const { findIndexedSocialClubGame } = require('./util/socialClub.js');
 const notifyStrings = require('./util/notifyStrings.js');
@@ -266,6 +274,7 @@ const NEW_FOLDER_NOTIFY_MAX = 10;
     xenia    Xbox 360 emulator GPD files under the user's saved folders
     x360profile  Xbox 360 profiles copied off a modded console, read again when copied over
     trophynx  TrophyNX's unlock stores on a Switch SD card or a copy of it, read again when written
+    greeny   Greeny's unlock files on a Switch SD card or a copy of it, read again when written
     switchemu  Switch saves of Ryujinx and the yuzu family, scored with TrophyNX's lists when written
     xlln     Games for Windows LIVE profile state, through XLiveLessNess
     markerpatch   Dead Space 2's settings.txt bitflag, through MarkerPatch
@@ -292,6 +301,7 @@ const CONSOLE_WATCHERS = [
   { name: 'xenia', watcher: xeniaWatch },
   { name: 'x360profile', watcher: x360ProfileWatch },
   { name: 'trophynx', watcher: trophynxWatch },
+  { name: 'greeny', watcher: greenyWatch },
   { name: 'switchemu', watcher: switchEmuWatch },
   { name: 'xlln', watcher: xllnWatch },
   { name: 'markerpatch', watcher: markerpatchWatch },
@@ -1391,7 +1401,10 @@ var app = {
           appID = mapped;
         }
 
-        let game = runningGames.find((g) => String(g.appid) === appID) || (await self.load(appID));
+        const companion = options.steamClient ? null : companionGame(filePath.dir, self.options.achievement.lang);
+        if (companion) appID = companion.appid;
+        const running = runningGames.find((g) => String(g.appid) === appID);
+        let game = companion ? mergeIndexedGameMetadata({ ...running, ...companion }, appID) : running || (await self.load(appID));
         if (game.achievement === undefined) {
           let g = await self.load(appID);
           game.achievement = g.achievement;
@@ -1664,7 +1677,7 @@ var app = {
                           hidden: String(ach.hidden) === '1' || ach.hidden === true,
                           icon: notificationAchievementIcon(game, ach, true),
                           gameIcon: notificationGameIcon(game),
-                          image: steamHeaderImage(game.steamappid || game.appid),
+                          image: notificationHeader(game),
                           trophyGrade: psnTrophyLink.linkedGrade(self.options, psnLink, ach.name),
                           // Counted like the platinum, so the enlarged popup's bar reaches 100% with it.
                           gameProgress:
@@ -1721,7 +1734,7 @@ var app = {
                               unlockRate: unlockRarity(rarityMap.get(ach.name), self.options).unlockRate,
                               icon: notificationAchievementIcon(game, ach, false),
                               gameIcon: notificationGameIcon(game),
-                              image: steamHeaderImage(game.steamappid || game.appid),
+                              image: notificationHeader(game),
                               progress: {
                                 // Float stat counters (e.g. distance) can carry long tails
                                 // (3.3333333…); cap at 2 decimals for every transport at the source.
@@ -1782,7 +1795,7 @@ var app = {
                   achievementDescription: realPlatinum ? realPlatinum.description : wdStrings.platinumDesc,
                   icon: (realPlatinum && realPlatinum.icon) || platinumGameIcon || platinumIcon || undefined,
                   gameIcon: platinumGameIcon,
-                  image: steamHeaderImage(game.steamappid || game.appid),
+                  image: notificationHeader(game),
                   gameProgress: { unlocked: platinumTotal, total: platinumTotal },
                   time: moment().unix(),
                 },

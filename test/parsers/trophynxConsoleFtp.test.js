@@ -12,6 +12,8 @@ const { startFakeFtp, HANG } = require('../helpers/fakeFtpServer.js');
 const { USER, storeText, rgbaPicture, writeStore, writeSnapshot } = require('../helpers/trophynx.js');
 const switchFtp = require('../../app/parser/trophynxConsoleFtp.js');
 const trophynx = require('../../app/parser/trophynx.js');
+const greeny = require('../../app/parser/greeny.js');
+const greenyFiles = require('../helpers/greeny.js');
 
 const temp = makeTempDir('aw-switch-ftp-');
 trophynx._setCacheRoot(path.join(temp, 'icon-cache'));
@@ -225,4 +227,46 @@ test('a game on a card in Folders and in the FTP copy stays one entry, from the 
   assert.equal(merged.length, 1);
   assert.equal(merged[0].data.dataDir, mirror);
   assert.equal(trophynx.mergeNewest(trophynx.scan(root), fromFolders)[0].data.dataDir, mirror, 'whichever is read first');
+});
+
+const GREENY = '/config/greeny';
+const greenyCard = (unlocked, extra = {}) => ({
+  dirs: {
+    '/config': ['greeny', 'sys-clk'],
+    [GREENY]: ['unlocked', 'info', 'progress', 'games', 'config.ini'],
+    [`${GREENY}/unlocked`]: [`${BOTW}.txt`, '..\\escape.txt'],
+    [`${GREENY}/info`]: [`${BOTW}.txt`],
+    [`${GREENY}/progress`]: [`${BOTW}.txt`],
+    [`${GREENY}/games`]: [`${BOTW}.grx`],
+  },
+  files: {
+    [`${GREENY}/unlocked/${BOTW}.txt`]: Buffer.from(unlocked),
+    [`${GREENY}/info/${BOTW}.txt`]: Buffer.from(greenyFiles.INFO),
+    [`${GREENY}/progress/${BOTW}.txt`]: Buffer.from('all_towers 7\n'),
+    [`${GREENY}/games/${BOTW}.grx`]: Buffer.from('secret'),
+    ...extra.files,
+  },
+});
+
+test('Greeny comes along with TrophyNX or alone, its text files only', async () => {
+  const both = card({ [`${BOTW}/slate`]: T0 });
+  const alone = greenyCard(`first_shrine|${T0}|1\n`);
+  const root = freshRoot();
+  await withServer({ dirs: { ...both.dirs, ...alone.dirs }, files: { ...both.files, ...alone.files } }, async (srv) => {
+    assert.equal((await switchFtp.importFromConsole(options(srv, { root }))).games, 2);
+    assert.equal(srv.log.some((line) => /\.grx|config\.ini/.test(line)), false);
+  });
+  assert.deepEqual(Object.keys(snapshotOf(path.join(root, 'Greeny'))).sort(), ['info', 'progress', 'unlocked'].map((folder) => `${folder}/${BOTW}.txt`));
+  assert.equal((await withServer(alone, (srv) => switchFtp.importFromConsole(options(srv, { root: freshRoot() })))).games, 1);
+});
+
+test('a Greeny file that arrives cut short, empty or too big keeps the unlocks already copied', async () => {
+  const root = freshRoot();
+  const read = () => [...greeny.readUnlocks(path.join(root, 'Greeny', 'unlocked', `${BOTW}.txt`)).keys()].sort();
+  const pull = (text) => withServer(greenyCard(text), (srv) => switchFtp.importFromConsole(options(srv, { root })));
+  await pull(`first_shrine|${T0}|1\nall_towers|${T0 + 1}|1\n`);
+  for (const text of [`solo_es|${T0 + 2}|1\nfirst_shr`, '', 'x'.repeat(2 * 1024 * 1024)]) {
+    await pull(text);
+    assert.deepEqual(read(), ['all_towers', 'first_shrine', 'solo_es']);
+  }
 });

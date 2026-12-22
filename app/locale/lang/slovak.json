@@ -1764,7 +1764,7 @@
         "description": "Emulátor Xbox 360"
       },
       "trophynx": {
-        "description": "Úspechy z TrophyNX na upravenom Nintende Switch: pridaj SD kartu alebo kópiu jej priečinka switch/TrophyNX v sekcii Priečinky"
+        "description": "Úspechy z TrophyNX alebo Greeny na upravenom Nintende Switch: pridaj SD kartu alebo kópiu jej priečinka switch/TrophyNX či config/greeny v sekcii Priečinky"
       },
       "switchEmu": {
         "name": "Emulátory Switch",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profil bol skopírovaný. Xenia je v časti Zdroj vypnutá: zapnite ju, aby ste tieto hry videli.",
     "x360-ftp-imported": "Profil bol skopírovaný: hier s úspechmi: {count}.",
     "switch-ftp-title": "Importovať z Nintendo Switch",
-    "switch-ftp-desc": "Pre upravený Switch s TrophyNX a FTP serverom (sys-ftpd alebo ftpd) vo vašej domácej sieti. Priečinok TrophyNX kopíruje cez FTP a do konzoly nikdy nič nezapisuje. Port je 5000, ak ste ho nezmenili; pre anonymné prihlásenie nechajte používateľa prázdneho.",
+    "switch-ftp-desc": "Pre upravený Switch s TrophyNX alebo Greeny a FTP serverom (sys-ftpd alebo ftpd) vo vašej domácej sieti. Ich priečinky kopíruje cez FTP a do konzoly nikdy nič nezapisuje. Port je 5000, ak ste ho nezmenili; pre anonymné prihlásenie nechajte používateľa prázdneho.",
     "switch-ftp-user-label": "Používateľ FTP",
     "switch-ftp-password-label": "Heslo FTP",
     "switch-ftp-password-saved": "Uložené: nechajte prázdne, aby zostalo",
-    "switch-ftp-btn-hint": "kopíruje priečinok TrophyNX cez FTP",
+    "switch-ftp-btn-hint": "kopíruje priečinky TrophyNX a Greeny cez FTP",
     "switch-ftp-error-login": "Switch odmietol prihlásenie cez FTP. Zadajte používateľa a heslo nastavené v súbore config.ini vášho FTP servera.",
-    "switch-ftp-error-nothing": "Na SD karte sa v /switch nenašiel žiadny priečinok TrophyNX. Najprv na Switchi raz otvorte TrophyNX.",
-    "switch-ftp-running": "Kopírovanie priečinka TrophyNX zo Switchu…",
-    "switch-ftp-imported": "Priečinok TrophyNX bol skopírovaný: hier s úspechmi: {count}.",
-    "switch-ftp-source-off": "Priečinok bol skopírovaný. TrophyNX je v časti Zdroj vypnutý: zapnite ho, aby ste tieto hry videli.",
+    "switch-ftp-error-nothing": "Na SD karte sa nenašiel žiadny priečinok TrophyNX ani Greeny. Najprv na Switchi raz otvorte jeden z nich.",
+    "switch-ftp-running": "Kopírovanie priečinkov TrophyNX a Greeny zo Switchu…",
+    "switch-ftp-imported": "Priečinky boli skopírované: hier s úspechmi: {count}.",
+    "switch-ftp-source-off": "Priečinky boli skopírované. TrophyNX / Greeny je v časti Zdroj vypnutý: zapnite ho, aby ste tieto hry videli.",
     "connect-playstation-account": "Pripojiť účet PlayStation",
     "manual-source": "Ručne",
     "no-config-eligible-games": "Nenašla sa žiadna nenakonfigurovaná hra Steam bez existujúcej opravy.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Zatiaľ nie je čo uložiť do zálohy.",
     "profile-backup-error-busy": "Záloha už prebieha.",
     "profile-backup-error-inside": "Vyberte umiestnenie mimo dátovej zložky AW Next.",
+    "profile-backup-restore-points": "Zahrnúť kópie na vrátenie",
+    "profile-backup-restore-points-help": "Kópie, ktorými sa dá vrátiť oprava emulátora alebo resetovanie úspechov. Bez nich bude súbor menší.",
     "theme-layer-opacity": "Krytie",
     "chooseAnotherIconTitle": "Vybrať inú ikonu",
     "chooseAnotherIcon": "Vybrať inú ikonu…",

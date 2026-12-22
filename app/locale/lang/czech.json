@@ -1764,7 +1764,7 @@
         "description": "Emulátor Xbox 360"
       },
       "trophynx": {
-        "description": "Úspěchy z TrophyNX na upraveném Nintendu Switch: přidej SD kartu nebo kopii její složky switch/TrophyNX v části Složky"
+        "description": "Úspěchy z TrophyNX nebo Greeny na upraveném Nintendo Switch: přidej SD kartu nebo kopii její složky switch/TrophyNX či config/greeny v části Složky"
       },
       "switchEmu": {
         "name": "Emulátory Switch",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profil byl zkopírován. Xenia je v části Zdroj vypnutá: zapněte ji, abyste tyto hry viděli.",
     "x360-ftp-imported": "Profil byl zkopírován: her s úspěchy: {count}.",
     "switch-ftp-title": "Importovat z Nintendo Switch",
-    "switch-ftp-desc": "Pro upravený Switch s TrophyNX a FTP serverem (sys-ftpd nebo ftpd) ve vaší domácí síti. Složku TrophyNX kopíruje přes FTP a do konzole nikdy nic nezapisuje. Port je 5000, pokud jste jej nezměnili; pro anonymní přihlášení nechte uživatele prázdného.",
+    "switch-ftp-desc": "Pro upravený Switch s TrophyNX nebo Greeny a FTP serverem (sys-ftpd nebo ftpd) ve vaší domácí síti. Jejich složky kopíruje přes FTP a do konzole nikdy nic nezapisuje. Port je 5000, pokud jste jej nezměnili; pro anonymní přihlášení nechte uživatele prázdného.",
     "switch-ftp-user-label": "Uživatel FTP",
     "switch-ftp-password-label": "Heslo FTP",
     "switch-ftp-password-saved": "Uloženo: nechte prázdné, aby zůstalo",
-    "switch-ftp-btn-hint": "kopíruje složku TrophyNX přes FTP",
+    "switch-ftp-btn-hint": "kopíruje složky TrophyNX a Greeny přes FTP",
     "switch-ftp-error-login": "Switch odmítl přihlášení přes FTP. Zadejte uživatele a heslo nastavené v souboru config.ini vašeho FTP serveru.",
-    "switch-ftp-error-nothing": "Na SD kartě nebyla v /switch nalezena žádná složka TrophyNX. Nejprve na Switchi jednou spusťte TrophyNX.",
-    "switch-ftp-running": "Kopírování složky TrophyNX ze Switche…",
-    "switch-ftp-imported": "Složka TrophyNX byla zkopírována: her s úspěchy: {count}.",
-    "switch-ftp-source-off": "Složka byla zkopírována. TrophyNX je v části Zdroj vypnutý: zapněte jej, abyste tyto hry viděli.",
+    "switch-ftp-error-nothing": "Na SD kartě nebyla nalezena žádná složka TrophyNX ani Greeny. Nejprve jeden z nich na Switchi jednou spusťte.",
+    "switch-ftp-running": "Kopírování složek TrophyNX a Greeny ze Switche…",
+    "switch-ftp-imported": "Složky byly zkopírovány: her s úspěchy: {count}.",
+    "switch-ftp-source-off": "Složky byly zkopírovány. TrophyNX / Greeny je v části Zdroj vypnutý: zapněte jej, abyste tyto hry viděli.",
     "connect-playstation-account": "Připojit účet PlayStation",
     "manual-source": "Ručně",
     "no-config-eligible-games": "Nebyla nalezena žádná nenakonfigurovaná hra Steam bez existující opravy.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Zatím není co do zálohy uložit.",
     "profile-backup-error-busy": "Záloha už probíhá.",
     "profile-backup-error-inside": "Vyberte umístění mimo datovou složku AW Next.",
+    "profile-backup-restore-points": "Zahrnout kopie pro vrácení",
+    "profile-backup-restore-points-help": "Kopie, kterými lze vrátit opravu emulátoru nebo resetování úspěchů. Bez nich bude soubor menší.",
     "theme-layer-opacity": "Krytí",
     "chooseAnotherIconTitle": "Vybrat jinou ikonu",
     "chooseAnotherIcon": "Vybrat jinou ikonu…",

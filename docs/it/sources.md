@@ -132,6 +132,7 @@ La maggior parte la trova la **Ricerca smart** nelle tue librerie di giochi, spe
 |---|---|---|
 | **Giochi Xbox 360 ricompilati per PC** | **Xbox 360 Recomp** | Port ReXGlue e XEXRecomp e simili, come Sonic Unleashed, Blue Dragon, Lost Odyssey, Fable II, Forza Motorsport 4 o Saints Row (ne vengono riconosciuti più di ottanta). L'elenco viene dai file del gioco, la rarità da Exophase. I giochi XEXRecomp scrivono gli obiettivi in una cartella `hdd` accanto al gioco: la **Ricerca smart** li individua, oppure aggiungi la cartella del gioco in **Impostazioni > Cartelle**. |
 | **Profilo di console Xbox 360** | **Xenia** | Il profilo di una Xbox 360 modificata (RGH o JTAG) con Aurora. In **Impostazioni > Console e porting > Importa da una Xbox 360**, attiva il server FTP di Aurora, inserisci l'indirizzo IP della console, premi **Trova i profili** e poi **Importa obiettivi** (l'accesso FTP predefinito di Aurora è xboxftp / xboxftp). Il profilo viene copiato nella cartella di AW Next e sulla console non viene scritto nulla. Importa di nuovo dopo aver giocato per avere i nuovi obiettivi. Funziona anche un profilo copiato a mano: il file con l'id del profilo come nome in `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, di cui aggiungi la cartella in **Impostazioni > Cartelle**. |
+| **Nintendo Switch modificata** | **TrophyNX / Greeny** | I giochi seguiti sulla console da [TrophyNX](https://github.com/Imp3r1us/TrophyNX) o [Greeny](https://github.com/JhondyDario/Greeny). Aggiungi la scheda SD, o una copia della sua cartella `switch/TrophyNX` o `config/greeny`, in **Impostazioni > Cartelle**, oppure copiale dalla rete di casa con **Impostazioni > Console e porting > Importa da una Nintendo Switch**. Non viene scritto nulla sulla scheda né sulla console. Un gioco seguito da entrambi appare come due schede. |
 | **Giochi PS4 portati su PC** | **PS4 Recomp** | Bloodborne, la raccolta Uncharted, God of War III Remastered, MediEvil, Ratchet & Clank (ReCasted), Crash Team Racing Nitro-Fueled e molti altri, compresi i porting installati con Quiver Launcher. L'elenco dei trofei viene dal dump del gioco originale indicato dal porting. |
 | **Giochi PS3 portati su PC** | **PS3 Recomp** | Porting ps3recomp e RACiT, e porting di RecompLauncher come Vajra (*Asura's Wrath*), e i porting che salvano i trofei in `userdata/trophies`, come God of War Collection PC (una scheda per gioco). L'elenco dei trofei viene dalla tua copia del gioco (cartella `PS3_GAME` o `.iso` decifrata). |
 | **Giochi PS5 portati su PC** | **PS5 Recomp** | Porting AnyPS5 e AnyKyty come Astro's Playroom (PlayroomNative) e Astro Bot (AstroHybrid). Scrivono gli obiettivi in una cartella `_trophy` accanto alla cartella `app0` del gioco, e l'elenco dei trofei viene dal gioco stesso. La **Ricerca smart** individua questi porting, oppure aggiungi la cartella del porting in **Impostazioni > Cartelle**. Demon's Souls PC per ora non registra trofei, quindi non compare. |
@@ -141,6 +142,33 @@ La maggior parte la trova la **Ricerca smart** nelle tue librerie di giochi, spe
 | **FINAL FANTASY VII (2013)** | nessuno | Trovato da solo in Documents. |
 | **Ricorda obiettivi visti** | **Memoria della libreria** | Tiene un gioco nell'elenco quando il suo salvataggio non c'è più, con gli obiettivi che AW Next ha visto. |
 | **Giochi aggiunti a mano** | nessuno | Un gioco aggiunto con titolo ed eseguibile. Vedi [Strumenti avanzati](advanced.md#add-a-game-manually). |
+
+## Elenchi di un programma esterno {#lists-from-a-companion-program}
+
+Per gli autori di strumenti che seguono un gioco che AW Next non sa leggere. Scrivi gli sblocchi come fa RUNE, in una cartella con un numero scelto da te, per esempio `C:\Users\Public\Documents\Steam\RUNE\1201707`, e metti accanto l'elenco degli obiettivi in `aw-achievements.json`. AW Next mostra il gioco e annuncia i suoi sblocchi.
+
+`aw-achievements.json`, poi `achievements.ini`:
+
+```json
+{
+  "name": "My Game",
+  "appid": "1201707",
+  "img": { "header": "https://example.com/header.jpg", "background": "", "portrait": "", "icon": "art/icon.png" },
+  "achievement": {
+    "list": [
+      { "name": "first_steps", "displayName": "First steps", "description": "Leave the cave", "hidden": 0, "icon": "art/first.png", "type": "B" }
+    ]
+  }
+}
+```
+
+```ini
+[first_steps]
+Achieved=1
+UnlockTime=1766300000
+```
+
+`name`, `appid` (lo stesso numero della cartella) e almeno un obiettivo sono obbligatori. Ogni `name` dell'elenco corrisponde a una sezione di `achievements.ini`. `type` è facoltativo: P, G, S o B per platino, oro, argento o bronzo. Le immagini sono indirizzi web o file di quella cartella. AW Next non modifica mai l'elenco e non cerca mai il numero su Steam.
 
 ## Metadati di Steam senza chiave API {#steam-metadata-without-an-api-key}
 

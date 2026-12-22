@@ -6268,6 +6268,10 @@ body.is-resizing #game-list {
   --brand-mark: url('../img/brands/gog.svg');
 }
 
+.brand-switch {
+  --brand-mark: url('../img/brands/switch.svg');
+}
+
 .brand-ubisoft {
   --brand-mark: url('../img/brands/ubisoft.svg');
 }

@@ -1764,7 +1764,7 @@
         "description": "Xbox 360 -emulaattori"
       },
       "trophynx": {
-        "description": "TrophyNX-saavutukset modatusta Nintendo Switchistä: lisää SD-kortti tai kopio sen switch/TrophyNX-kansiosta kohdassa Kansiot"
+        "description": "TrophyNX- tai Greeny-saavutukset modatusta Nintendo Switchistä: lisää SD-kortti tai kopio sen switch/TrophyNX- tai config/greeny-kansiosta kohdassa Kansiot"
       },
       "switchEmu": {
         "name": "Switch-emulaattorit",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profiili kopioitu. Xenia on pois päältä kohdassa Lähteet: ota se käyttöön nähdäksesi nämä pelit.",
     "x360-ftp-imported": "Profiili kopioitu: {count} peliä, joissa on saavutuksia.",
     "switch-ftp-title": "Tuo Nintendo Switchistä",
-    "switch-ftp-desc": "Muokatulle Switchille, jossa on TrophyNX ja FTP-palvelin (sys-ftpd tai ftpd) kotiverkossasi. Kopioi TrophyNX:n kansion FTP:llä eikä kirjoita konsolille mitään. Portti on 5000, ellet ole muuttanut sitä; jätä käyttäjä tyhjäksi anonyymia kirjautumista varten.",
+    "switch-ftp-desc": "Muokatulle Switchille, jossa on TrophyNX tai Greeny ja FTP-palvelin (sys-ftpd tai ftpd) kotiverkossasi. Kopioi niiden kansiot FTP:llä eikä kirjoita konsolille mitään. Portti on 5000, ellet ole muuttanut sitä; jätä käyttäjä tyhjäksi anonyymia kirjautumista varten.",
     "switch-ftp-user-label": "FTP-käyttäjä",
     "switch-ftp-password-label": "FTP-salasana",
     "switch-ftp-password-saved": "Tallennettu: jätä tyhjäksi säilyttääksesi sen",
-    "switch-ftp-btn-hint": "kopioi TrophyNX-kansion FTP:llä",
+    "switch-ftp-btn-hint": "kopioi TrophyNX- ja Greeny-kansiot FTP:llä",
     "switch-ftp-error-login": "Switch hylkäsi FTP-kirjautumisen. Anna FTP-palvelimesi config.ini-tiedostoon asetettu käyttäjä ja salasana.",
-    "switch-ftp-error-nothing": "SD-kortin kansiosta /switch ei löytynyt TrophyNX-kansiota. Avaa TrophyNX ensin kerran Switchillä.",
-    "switch-ftp-running": "Kopioidaan TrophyNX-kansiota Switchiltä…",
-    "switch-ftp-imported": "TrophyNX-kansio kopioitu: {count} peliä, joissa on saavutuksia.",
-    "switch-ftp-source-off": "Kansio kopioitu. TrophyNX on pois päältä kohdassa Lähteet: ota se käyttöön nähdäksesi nämä pelit.",
+    "switch-ftp-error-nothing": "SD-kortilta ei löytynyt TrophyNX- tai Greeny-kansiota. Avaa jompikumpi ensin kerran Switchillä.",
+    "switch-ftp-running": "Kopioidaan TrophyNX- ja Greeny-kansioita Switchiltä…",
+    "switch-ftp-imported": "Kansiot kopioitu: {count} peliä, joissa on saavutuksia.",
+    "switch-ftp-source-off": "Kansiot kopioitu. TrophyNX / Greeny on pois päältä kohdassa Lähteet: ota se käyttöön nähdäksesi nämä pelit.",
     "connect-playstation-account": "Yhdistä PlayStation-tili",
     "manual-source": "Käsin lisätty",
     "no-config-eligible-games": "Yhtään määrittämätöntä Steam-peliä ilman valmista korjausta ei löytynyt.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Varmuuskopioon ei ole vielä mitään laitettavaa.",
     "profile-backup-error-busy": "Varmuuskopiointi on jo käynnissä.",
     "profile-backup-error-inside": "Valitse sijainti AW Nextin tietokansion ulkopuolelta.",
+    "profile-backup-restore-points": "Sisällytä kumoamiskopiot",
+    "profile-backup-restore-points-help": "Kopiot, joilla emulaattorikorjauksen tai saavutusten nollauksen voi kumota. Ilman niitä tiedosto on pienempi.",
     "theme-layer-opacity": "Peittävyys",
     "chooseAnotherIconTitle": "Valitse toinen kuvake",
     "chooseAnotherIcon": "Valitse toinen kuvake…",

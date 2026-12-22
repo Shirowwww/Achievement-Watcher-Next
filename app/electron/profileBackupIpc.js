@@ -48,6 +48,7 @@ function register({ getWindow, t, debug, setQuitting, isGameRunning = () => fals
         appVersion: app.getVersion(),
         home: app.getPath('home'),
         onProgress: progressTo(event.sender),
+        includeRestorePoints: runner.status().config.includeRestorePoints,
       });
       return { ok: true, path: summary.destination, count: summary.files.length, bytes: summary.totalBytes };
     } catch (err) {
@@ -108,7 +109,7 @@ function register({ getWindow, t, debug, setQuitting, isGameRunning = () => fals
       busy = false;
     },
   };
-  registerSchedule({ getWindow, t, debug, isGameRunning, userDataDir, lock });
+  const runner = registerSchedule({ getWindow, t, debug, isGameRunning, userDataDir, lock });
 }
 
 // Settings > Advanced > Profile backup > Automatic backups; the runner lives in this resident process.
@@ -148,6 +149,7 @@ function registerSchedule({ getWindow, t, debug, isGameRunning, userDataDir, loc
   });
   ipcMain.handle('profile-backup:schedule-run-now', () => runner.runNow());
   runner.start();
+  return runner;
 }
 
 module.exports = { register };

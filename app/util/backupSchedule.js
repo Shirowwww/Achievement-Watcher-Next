@@ -7,7 +7,7 @@
 */
 
 const FREQUENCIES = Object.freeze(['off', 'daily', 'weekly', 'interval']);
-const DEFAULTS = Object.freeze({ frequency: 'off', time: '03:00', weekday: 1, intervalHours: 24, folder: '', keep: 7, postponeWhilePlaying: true });
+const DEFAULTS = Object.freeze({ frequency: 'off', time: '03:00', weekday: 1, intervalHours: 24, folder: '', keep: 7, postponeWhilePlaying: true, includeRestorePoints: true });
 const MAX_INTERVAL_HOURS = 168;
 const MAX_KEEP = 365;
 const HOUR_MS = 3600000;
@@ -31,6 +31,7 @@ function normalize(raw) {
     folder: typeof value.folder === 'string' ? value.folder.trim() : '',
     keep: wholeNumber(value.keep, DEFAULTS.keep, MAX_KEEP),
     postponeWhilePlaying: value.postponeWhilePlaying !== false,
+    includeRestorePoints: value.includeRestorePoints !== false,
   };
 }
 

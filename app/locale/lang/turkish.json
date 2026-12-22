@@ -1764,7 +1764,7 @@
         "description": "Xbox 360 öykünücüsü"
       },
       "trophynx": {
-        "description": "Modlu bir Nintendo Switch'teki TrophyNX başarımları: SD kartı ya da switch/TrophyNX klasörünün bir kopyasını Klasörler bölümünden ekle"
+        "description": "Modlu bir Nintendo Switch'teki TrophyNX veya Greeny başarımları: SD kartı ya da switch/TrophyNX veya config/greeny klasörünün bir kopyasını Klasörler bölümünden ekle"
       },
       "switchEmu": {
         "name": "Switch emülatörleri",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profil kopyalandı. Xenia, Kaynaklar içinde kapalı: bu oyunları görmek için aç.",
     "x360-ftp-imported": "Profil kopyalandı: başarımlı {count} oyun.",
     "switch-ftp-title": "Nintendo Switch’ten içe aktar",
-    "switch-ftp-desc": "Yerel ağında TrophyNX ve bir FTP sunucusu (sys-ftpd veya ftpd) çalıştıran modlu bir Switch için. TrophyNX klasörünü FTP ile kopyalar ve konsola hiçbir şey yazmaz. Bağlantı noktası, değiştirmediysen 5000’dir; anonim giriş için kullanıcıyı boş bırak.",
+    "switch-ftp-desc": "Yerel ağında TrophyNX veya Greeny ile bir FTP sunucusu (sys-ftpd veya ftpd) çalıştıran modlu bir Switch için. Klasörlerini FTP ile kopyalar ve konsola hiçbir şey yazmaz. Bağlantı noktası, değiştirmediysen 5000’dir; anonim giriş için kullanıcıyı boş bırak.",
     "switch-ftp-user-label": "FTP kullanıcısı",
     "switch-ftp-password-label": "FTP parolası",
     "switch-ftp-password-saved": "Kaydedildi: korumak için boş bırak",
-    "switch-ftp-btn-hint": "TrophyNX klasörünü FTP ile kopyalar",
+    "switch-ftp-btn-hint": "TrophyNX ve Greeny klasörlerini FTP ile kopyalar",
     "switch-ftp-error-login": "Switch FTP girişini reddetti. FTP sunucunun config.ini dosyasında ayarlı kullanıcıyı ve parolayı gir.",
-    "switch-ftp-error-nothing": "SD kartta /switch içinde TrophyNX klasörü bulunamadı. Önce Switch’te TrophyNX’i bir kez aç.",
-    "switch-ftp-running": "TrophyNX klasörü Switch’ten kopyalanıyor…",
-    "switch-ftp-imported": "TrophyNX klasörü kopyalandı: başarımlı {count} oyun.",
-    "switch-ftp-source-off": "Klasör kopyalandı. TrophyNX, Kaynaklar içinde kapalı: bu oyunları görmek için aç.",
+    "switch-ftp-error-nothing": "SD kartta TrophyNX veya Greeny klasörü bulunamadı. Önce Switch’te ikisinden birini bir kez aç.",
+    "switch-ftp-running": "TrophyNX ve Greeny klasörleri Switch’ten kopyalanıyor…",
+    "switch-ftp-imported": "Klasörler kopyalandı: başarımlı {count} oyun.",
+    "switch-ftp-source-off": "Klasörler kopyalandı. TrophyNX / Greeny, Kaynaklar içinde kapalı: bu oyunları görmek için aç.",
     "connect-playstation-account": "PlayStation hesabını bağla",
     "manual-source": "Elle",
     "no-config-eligible-games": "Mevcut bir düzeltmesi olmayan yapılandırılmamış Steam oyunu bulunamadı.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Henüz bir yedeğe konacak bir şey yok.",
     "profile-backup-error-busy": "Bir yedekleme zaten çalışıyor.",
     "profile-backup-error-inside": "AW Next veri klasörünün dışında bir konum seçin.",
+    "profile-backup-restore-points": "Geri alma kopyalarını ekle",
+    "profile-backup-restore-points-help": "Emülatör düzeltmesini veya başarım sıfırlamasını geri alan kopyalar. Bunlar olmadan dosya daha küçük olur.",
     "theme-layer-opacity": "Saydamlık",
     "chooseAnotherIconTitle": "Başka bir simge seç",
     "chooseAnotherIcon": "Başka bir simge seç…",

@@ -280,7 +280,8 @@ LARP-family runtime is told by its folder (compiled shaders in `shader-replace` 
 GTA VI folds into the card, its playtime moved once (`cfg/playtimeCarried.json`); its play time is any such runtime,
 or `larp.exe` or a program with Meritline's DLL (told by its content) in its `mods` folder on a host where the mod's
 `victory\Achievements` folder (or the program's own store) exists, matched in `watchdog/playtime/monitor.js`, TrophyNX
-on a modded Switch (`trophynx.js`: its SD card or a copy), and Switch games on Ryujinx and the yuzu family
+on a modded Switch (`trophynx.js`: its SD card or a copy), Greeny there too (`greeny.js`, a card of its own;
+`switchCard.js` holds what both share), a companion program's own list beside its save (`companionList.js`), and Switch games on Ryujinx and the yuzu family
 (`switchEmu.js`: saves found by `switchEmuSaves.js`, through Ryujinx's `imkvdb.arc` index or the yuzu paths, scored
 by `switchEmuRules.js` with TrophyNX's published lists, which `switchEmuLists.js` downloads at most daily and checks,
 run by TrophyNX's own engine copied in `parser/trophynxEngine/`; both Switch sources share the `switch-<title id>` id,

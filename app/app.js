@@ -5850,7 +5850,7 @@ function formatReleaseDate(value) {
 // What the game page says about the player's own time: all in seconds, 0 when unknown. The first
 // launch is recorded for games first played after 3.12.6; the others fall back on their first unlock.
 function gamePagePlaytime(game) {
-  const counters = PlaytimeTracking.readSync(game.appid);
+  const counters = PlaytimeTracking.ofGame(game);
   const list = game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list : [];
   const unlocks = list.map((achievement) => (achievement && achievement.Achieved ? Number(achievement.UnlockTime) || 0 : 0)).filter((at) => at > 0);
   return {
@@ -6471,7 +6471,7 @@ var app = {
 
             // One registry read supplies both the activity row and the "recently played" sort.
             const stopPlaytimeRead = perfTrace.start('tile:playtime');
-            const playtime = PlaytimeTracking.readSync(game.appid);
+            const playtime = PlaytimeTracking.ofGame(game);
             stopPlaytimeRead();
             rememberLaunched(game.appid, playtime);
             const lastPlayed = Number(playtime.lastplayed) || 0;
@@ -9933,7 +9933,8 @@ var app = {
       // official Ubisoft Connect, Uplay R1/R2, Epic, GOG, EA, Xbox PC, ...) can be tracked by exe.
       if (game.system !== 'playstation') {
         PlaytimeTracking(game.appid)
-          .then(({ playtime, lastplayed }) => {
+          .then(({ playtime, lastplayed: recorded }) => {
+            const lastplayed = recorded || PlaytimeTracking.ofGame(game).lastplayed;
             if (playtime > 0) {
               // Past a day the exact hours are still the useful number, with the rounded days beside it.
               const exactUnits = libraryChrome.playtimeUnits(playtime, libraryPlaytimeMode === 'seconds' ? 'seconds' : 'hours');

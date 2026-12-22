@@ -1764,7 +1764,7 @@
         "description": "Xbox 360-emulator"
       },
       "trophynx": {
-        "description": "Prestaties van TrophyNX op een gemodde Nintendo Switch: voeg de SD-kaart, of een kopie van de map switch/TrophyNX, toe bij Mappen"
+        "description": "Prestaties van TrophyNX of Greeny op een gemodde Nintendo Switch: voeg de SD-kaart, of een kopie van de map switch/TrophyNX of config/greeny, toe bij Mappen"
       },
       "switchEmu": {
         "name": "Switch-emulators",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profiel gekopieerd. Xenia staat uit bij Bronnen: zet het aan om deze games te zien.",
     "x360-ftp-imported": "Profiel gekopieerd: {count} games met prestaties.",
     "switch-ftp-title": "Importeren van een Nintendo Switch",
-    "switch-ftp-desc": "Voor een gemodde Switch met TrophyNX en een FTP-server (sys-ftpd of ftpd) op je thuisnetwerk. Kopieert de map van TrophyNX via FTP en schrijft nooit iets naar de console. De poort is 5000, tenzij je die hebt gewijzigd; laat de gebruiker leeg voor een anonieme login.",
+    "switch-ftp-desc": "Voor een gemodde Switch met TrophyNX of Greeny en een FTP-server (sys-ftpd of ftpd) op je thuisnetwerk. Kopieert hun mappen via FTP en schrijft nooit iets naar de console. De poort is 5000, tenzij je die hebt gewijzigd; laat de gebruiker leeg voor een anonieme login.",
     "switch-ftp-user-label": "FTP-gebruiker",
     "switch-ftp-password-label": "FTP-wachtwoord",
     "switch-ftp-password-saved": "Opgeslagen: laat leeg om het te houden",
-    "switch-ftp-btn-hint": "kopieert de TrophyNX-map via FTP",
+    "switch-ftp-btn-hint": "kopieert de TrophyNX- en Greeny-mappen via FTP",
     "switch-ftp-error-login": "De Switch weigerde de FTP-login. Vul de gebruiker en het wachtwoord in uit de config.ini van je FTP-server.",
-    "switch-ftp-error-nothing": "Er is geen TrophyNX-map gevonden in /switch op de SD-kaart. Open TrophyNX eerst één keer op de Switch.",
-    "switch-ftp-running": "De TrophyNX-map wordt van de Switch gekopieerd…",
-    "switch-ftp-imported": "TrophyNX-map gekopieerd: {count} games met prestaties.",
-    "switch-ftp-source-off": "Map gekopieerd. TrophyNX staat uit bij Bronnen: zet het aan om deze games te zien.",
+    "switch-ftp-error-nothing": "Er is geen TrophyNX- of Greeny-map gevonden op de SD-kaart. Open eerst een van beide één keer op de Switch.",
+    "switch-ftp-running": "De TrophyNX- en Greeny-mappen worden van de Switch gekopieerd…",
+    "switch-ftp-imported": "Mappen gekopieerd: {count} games met prestaties.",
+    "switch-ftp-source-off": "Mappen gekopieerd. TrophyNX / Greeny staat uit bij Bronnen: zet het aan om deze games te zien.",
     "connect-playstation-account": "PlayStation-account koppelen",
     "manual-source": "Handmatig",
     "no-config-eligible-games": "Er is geen niet-geconfigureerde Steam-game zonder bestaande fix gevonden.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Er is nog niets om in een back-up op te nemen.",
     "profile-backup-error-busy": "Er wordt al een back-up gemaakt.",
     "profile-backup-error-inside": "Kies een locatie buiten de gegevensmap van AW Next.",
+    "profile-backup-restore-points": "Herstelkopieën meenemen",
+    "profile-backup-restore-points-help": "Kopieën waarmee je een emulatorfix of een reset van prestaties ongedaan maakt. Zonder deze wordt het bestand kleiner.",
     "theme-layer-opacity": "Dekking",
     "chooseAnotherIconTitle": "Een ander pictogram kiezen",
     "chooseAnotherIcon": "Een ander pictogram kiezen…",

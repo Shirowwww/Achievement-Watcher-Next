@@ -132,6 +132,7 @@ RPCS3 运行时，[叠加层](overlay.md)快捷键会打开正在运行的游戏
 |---|---|---|
 | **为 PC 重新编译的 Xbox 360 游戏** | **Xbox 360 Recomp** | ReXGlue、XEXRecomp 及类似移植版，如 Sonic Unleashed、Blue Dragon、Lost Odyssey、Fable II、Forza Motorsport 4 或 Saints Row (可识别八十多个)。列表来自游戏自身的文件，稀有度来自 Exophase。XEXRecomp 游戏把成就写入游戏旁边的 `hdd` 文件夹：**智能查找** 会发现它们，也可以在 **设置 > 文件夹** 中添加游戏的文件夹。 |
 | **Xbox 360 主机配置文件** | **Xenia** | 运行 Aurora 的改装 Xbox 360 (RGH 或 JTAG) 的配置文件。在 **设置 > 主机与移植版 > 从 Xbox 360 导入** 中，开启 Aurora 的 FTP 服务器，输入主机的 IP 地址，点击 **查找配置文件**，然后点击 **导入成就** (Aurora 默认的 FTP 登录是 xboxftp / xboxftp)。配置文件会复制到 AW Next 自己的文件夹中，不会向主机写入任何内容。玩过后再次导入即可获得新成就。手动复制的配置文件也可以：位于 `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`、以配置文件 ID 命名的文件，把它所在的文件夹添加到 **设置 > 文件夹**。 |
+| **改装的 Nintendo Switch** | **TrophyNX / Greeny** | 由 [TrophyNX](https://github.com/Imp3r1us/TrophyNX) 或 [Greeny](https://github.com/JhondyDario/Greeny)在主机上记录的游戏。在 **设置 > 文件夹** 中添加 SD 卡，或其 `switch/TrophyNX`、`config/greeny` 文件夹的副本；也可以通过 **设置 > 主机与移植版 > 从 Nintendo Switch 导入** 从家庭网络复制。不会向存储卡或主机写入任何内容。两者都记录的游戏会显示为两张卡片。 |
 | **移植到 PC 的 PS4 游戏** | **PS4 Recomp** | Bloodborne、Uncharted 合集、God of War III Remastered、MediEvil、Ratchet & Clank (ReCasted)、Crash Team Racing Nitro-Fueled 等众多游戏，包括 Quiver Launcher 安装的移植版。奖杯列表来自移植版所指向的原版游戏转储。 |
 | **移植到 PC 的 PS3 游戏** | **PS3 Recomp** | ps3recomp 和 RACiT 的移植版，以及 RecompLauncher 的移植版，如 Vajra (*Asura's Wrath*)，以及把奖杯保存在 `userdata/trophies` 的移植版，如 God of War Collection PC (每个游戏一张卡片)。奖杯列表来自你自己的游戏副本 (`PS3_GAME` 文件夹或解密的 `.iso`)。 |
 | **移植到 PC 的 PS5 游戏** | **PS5 Recomp** | AnyPS5 和 AnyKyty 移植版，如 Astro's Playroom (PlayroomNative) 和 Astro Bot (AstroHybrid)。它们把成就写入游戏 `app0` 文件夹旁边的 `_trophy` 文件夹，奖杯列表来自游戏本身。**智能查找** 会发现这些移植版，也可以在 **设置 > 文件夹** 中添加移植版的文件夹。Demon's Souls PC 目前不记录奖杯，因此不会显示。 |
@@ -141,6 +142,33 @@ RPCS3 运行时，[叠加层](overlay.md)快捷键会打开正在运行的游戏
 | **FINAL FANTASY VII (2013)** | 无 | 会在 Documents 中自动找到。 |
 | **记住已见的成就** | **游戏库记忆** | 存档消失后仍把游戏留在列表中，并保留 AW Next 见过的成就。 |
 | **手动添加的游戏** | 无 | 通过标题和可执行文件添加的游戏。参阅[高级工具](advanced.md#add-a-game-manually)。 |
+
+## 配套程序的成就列表 {#lists-from-a-companion-program}
+
+面向为 AW Next 无法读取的游戏编写记录工具的作者。按 RUNE 的格式写入解锁记录，放在以自定编号命名的文件夹中，例如 `C:\Users\Public\Documents\Steam\RUNE\1201707`，并在旁边放置成就列表 `aw-achievements.json`。AW Next 会显示该游戏并通知解锁。
+
+先是 `aw-achievements.json`，然后是 `achievements.ini`：
+
+```json
+{
+  "name": "My Game",
+  "appid": "1201707",
+  "img": { "header": "https://example.com/header.jpg", "background": "", "portrait": "", "icon": "art/icon.png" },
+  "achievement": {
+    "list": [
+      { "name": "first_steps", "displayName": "First steps", "description": "Leave the cave", "hidden": 0, "icon": "art/first.png", "type": "B" }
+    ]
+  }
+}
+```
+
+```ini
+[first_steps]
+Achieved=1
+UnlockTime=1766300000
+```
+
+`name`、`appid`（与文件夹编号相同）和至少一个成就为必填项。列表中的每个 `name` 对应 `achievements.ini` 中的一个小节。`type` 可选：P、G、S、B 分别表示白金、金、银、铜。图片可以是网址或该文件夹内的文件。AW Next 不会修改列表，也不会在 Steam 上查找该编号。
 
 ## 无需 API 密钥的 Steam 元数据 {#steam-metadata-without-an-api-key}
 

@@ -83,12 +83,12 @@ function signedOutAccounts(userDataDir, hadEmulatorPassword) {
   return hadEmulatorPassword ? [...accounts, 'emulator'] : accounts;
 }
 
-async function exportProfile({ userDataDir, destination, appVersion = '', home = '', registry = null, onProgress = null }) {
+async function exportProfile({ userDataDir, destination, appVersion = '', home = '', registry = null, onProgress = null, includeRestorePoints = true }) {
   if (!userDataDir || !destination) throw new archive.BackupError('invalid-arguments');
   if (path.resolve(destination).toLowerCase().startsWith(path.resolve(userDataDir).toLowerCase() + path.sep)) {
     throw new archive.BackupError('destination-inside-profile');
   }
-  const listed = inventory.listProfileFiles(userDataDir);
+  const listed = inventory.listProfileFiles(userDataDir, { includeRestorePoints });
   if (listed.length > inventory.MAX_ENTRIES) throw new archive.BackupError('too-large', 'too many files');
 
   let hadEmulatorPassword = false;

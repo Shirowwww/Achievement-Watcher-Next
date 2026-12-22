@@ -1764,7 +1764,7 @@
         "description": "Emulator Xbox 360"
       },
       "trophynx": {
-        "description": "Pencapaian dari TrophyNX di Nintendo Switch yang dimodifikasi: tambahkan kartu SD, atau salinan folder switch/TrophyNX-nya, di Folder"
+        "description": "Pencapaian dari TrophyNX atau Greeny di Nintendo Switch yang dimodifikasi: tambahkan kartu SD, atau salinan folder switch/TrophyNX atau config/greeny-nya, di Folder"
       },
       "switchEmu": {
         "name": "Emulator Switch",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profil disalin. Xenia nonaktif di Sumber: aktifkan agar game ini terlihat.",
     "x360-ftp-imported": "Profil disalin: {count} game dengan pencapaian.",
     "switch-ftp-title": "Impor dari Nintendo Switch",
-    "switch-ftp-desc": "Untuk Switch yang sudah dimodifikasi dengan TrophyNX dan server FTP (sys-ftpd atau ftpd) di jaringan rumah Anda. Menyalin folder TrophyNX lewat FTP dan tidak pernah menulis apa pun ke konsol. Portnya 5000 kecuali Anda mengubahnya; kosongkan pengguna untuk login anonim.",
+    "switch-ftp-desc": "Untuk Switch yang sudah dimodifikasi dengan TrophyNX atau Greeny dan server FTP (sys-ftpd atau ftpd) di jaringan rumah Anda. Menyalin folder keduanya lewat FTP dan tidak pernah menulis apa pun ke konsol. Portnya 5000 kecuali Anda mengubahnya; kosongkan pengguna untuk login anonim.",
     "switch-ftp-user-label": "Pengguna FTP",
     "switch-ftp-password-label": "Kata sandi FTP",
     "switch-ftp-password-saved": "Tersimpan: kosongkan untuk mempertahankannya",
-    "switch-ftp-btn-hint": "menyalin folder TrophyNX lewat FTP",
+    "switch-ftp-btn-hint": "menyalin folder TrophyNX dan Greeny lewat FTP",
     "switch-ftp-error-login": "Switch menolak login FTP. Masukkan pengguna dan kata sandi yang diatur di config.ini server FTP Anda.",
-    "switch-ftp-error-nothing": "Tidak ada folder TrophyNX di /switch pada kartu SD. Buka TrophyNX sekali di Switch terlebih dahulu.",
-    "switch-ftp-running": "Menyalin folder TrophyNX dari Switch…",
-    "switch-ftp-imported": "Folder TrophyNX disalin: {count} game dengan pencapaian.",
-    "switch-ftp-source-off": "Folder disalin. TrophyNX nonaktif di Sumber: aktifkan agar game ini terlihat.",
+    "switch-ftp-error-nothing": "Tidak ada folder TrophyNX atau Greeny pada kartu SD. Buka salah satunya sekali di Switch terlebih dahulu.",
+    "switch-ftp-running": "Menyalin folder TrophyNX dan Greeny dari Switch…",
+    "switch-ftp-imported": "Folder disalin: {count} game dengan pencapaian.",
+    "switch-ftp-source-off": "Folder disalin. TrophyNX / Greeny nonaktif di Sumber: aktifkan agar game ini terlihat.",
     "connect-playstation-account": "Hubungkan akun PlayStation",
     "manual-source": "Manual",
     "no-config-eligible-games": "Tidak ditemukan game Steam tanpa konfigurasi yang belum memiliki perbaikan.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Belum ada yang dapat dimasukkan ke dalam cadangan.",
     "profile-backup-error-busy": "Pencadangan sedang berjalan.",
     "profile-backup-error-inside": "Pilih lokasi di luar folder data AW Next.",
+    "profile-backup-restore-points": "Sertakan salinan pembatalan",
+    "profile-backup-restore-points-help": "Salinan untuk membatalkan perbaikan emulator atau pengaturan ulang pencapaian. Tanpa salinan ini, file menjadi lebih kecil.",
     "theme-layer-opacity": "Opasitas",
     "chooseAnotherIconTitle": "Pilih ikon lain",
     "chooseAnotherIcon": "Pilih ikon lain…",

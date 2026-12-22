@@ -1764,7 +1764,7 @@
         "description": "Emulator for Xbox 360"
       },
       "trophynx": {
-        "description": "Prestasjoner fra TrophyNX på en moddet Nintendo Switch: legg til SD-kortet, eller en kopi av mappen switch/TrophyNX, under Mapper"
+        "description": "Prestasjoner fra TrophyNX eller Greeny på en moddet Nintendo Switch: legg til SD-kortet, eller en kopi av mappen switch/TrophyNX eller config/greeny, under Mapper"
       },
       "switchEmu": {
         "name": "Switch-emulatorer",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Profilen er kopiert. Xenia er av under Kilder: slå den på for å se disse spillene.",
     "x360-ftp-imported": "Profilen er kopiert: {count} spill med prestasjoner.",
     "switch-ftp-title": "Importer fra en Nintendo Switch",
-    "switch-ftp-desc": "For en modifisert Switch med TrophyNX og en FTP-server (sys-ftpd eller ftpd) på hjemmenettverket ditt. Kopierer TrophyNX-mappen over FTP og skriver aldri noe til konsollen. Porten er 5000, med mindre du har endret den; la brukeren stå tom for anonym innlogging.",
+    "switch-ftp-desc": "For en modifisert Switch med TrophyNX eller Greeny og en FTP-server (sys-ftpd eller ftpd) på hjemmenettverket ditt. Kopierer mappene deres over FTP og skriver aldri noe til konsollen. Porten er 5000, med mindre du har endret den; la brukeren stå tom for anonym innlogging.",
     "switch-ftp-user-label": "FTP-bruker",
     "switch-ftp-password-label": "FTP-passord",
     "switch-ftp-password-saved": "Lagret: la feltet stå tomt for å beholde det",
-    "switch-ftp-btn-hint": "kopierer TrophyNX-mappen over FTP",
+    "switch-ftp-btn-hint": "kopierer TrophyNX- og Greeny-mappene over FTP",
     "switch-ftp-error-login": "Switchen avviste FTP-innloggingen. Skriv inn brukeren og passordet som er satt i config.ini for FTP-serveren din.",
-    "switch-ftp-error-nothing": "Fant ingen TrophyNX-mappe i /switch på SD-kortet. Åpne TrophyNX én gang på Switchen først.",
-    "switch-ftp-running": "Kopierer TrophyNX-mappen fra Switchen…",
-    "switch-ftp-imported": "TrophyNX-mappen er kopiert: {count} spill med prestasjoner.",
-    "switch-ftp-source-off": "Mappen er kopiert. TrophyNX er av under Kilder: slå den på for å se disse spillene.",
+    "switch-ftp-error-nothing": "Fant ingen TrophyNX- eller Greeny-mappe på SD-kortet. Åpne en av dem én gang på Switchen først.",
+    "switch-ftp-running": "Kopierer TrophyNX- og Greeny-mappene fra Switchen…",
+    "switch-ftp-imported": "Mappene er kopiert: {count} spill med prestasjoner.",
+    "switch-ftp-source-off": "Mappene er kopiert. TrophyNX / Greeny er av under Kilder: slå den på for å se disse spillene.",
     "connect-playstation-account": "Koble til PlayStation-konto",
     "manual-source": "Manuell",
     "no-config-eligible-games": "Fant ingen Steam-spill uten oppsett som ikke allerede har en fiks.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Det er ingenting å legge i en sikkerhetskopi ennå.",
     "profile-backup-error-busy": "En sikkerhetskopiering pågår allerede.",
     "profile-backup-error-inside": "Velg en plassering utenfor AW Next-datamappen.",
+    "profile-backup-restore-points": "Ta med angrekopier",
+    "profile-backup-restore-points-help": "Kopier som angrer en emulatorfiks eller en nullstilling av prestasjoner. Uten dem blir filen mindre.",
     "theme-layer-opacity": "Gjennomsiktighet",
     "chooseAnotherIconTitle": "Velg et annet ikon",
     "chooseAnotherIcon": "Velg et annet ikon…",

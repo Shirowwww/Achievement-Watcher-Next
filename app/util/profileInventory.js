@@ -19,6 +19,8 @@ const { USER_DIR_FILE } = require('../parser/userDirEntries.js');
 const { NOTIFICATION_HEALTH_FILE } = require('../parser/notificationHealth.js');
 const { INDEX_FILE: CAPTURE_INDEX_FILE } = require('./captureIndex.js');
 
+// The one folder a user may leave out: it grows with every emulator fix and achievement reset.
+const RESTORE_POINTS_DIR = 'backups';
 const CONFIG_EXTENSIONS = ['.json', '.db', '.ini', '.txt'];
 
 const RULES = [
@@ -33,7 +35,7 @@ const RULES = [
   { path: 'theme-images', include: true, mode: 'replace', why: 'custom theme source pictures' },
   { path: 'sounds', include: true, mode: 'replace', why: 'imported notification sounds' },
   { path: 'presets', include: true, mode: 'replace', why: 'generated and imported notification presets' },
-  { path: 'backups', include: true, mode: 'replace', why: 'GBE restore points and achievement reset backups' },
+  { path: RESTORE_POINTS_DIR, include: true, mode: 'replace', why: 'GBE restore points and achievement reset backups' },
   { path: BASELINE_DIR, include: true, mode: 'replace', why: 'achievement reset baselines' },
   { path: 'steam_cache/xbox', include: true, mode: 'replace', why: 'imported Xbox library, no public source to refetch it' },
   { path: 'steam_cache/retroachievements', include: true, mode: 'replace', why: 'imported RetroAchievements library' },
@@ -144,7 +146,7 @@ function unitFor(rel) {
 }
 
 // Every file of the included rules, as { rel, abs, size }. Links and junctions are never followed.
-function listProfileFiles(userDataDir) {
+function listProfileFiles(userDataDir, { includeRestorePoints = true } = {}) {
   const found = [];
   let owner = null;
   const walk = (abs, rel) => {
@@ -171,7 +173,7 @@ function listProfileFiles(userDataDir) {
     }
   };
   for (const rule of RULES) {
-    if (!rule.include) continue;
+    if (!rule.include || (!includeRestorePoints && rule.path === RESTORE_POINTS_DIR)) continue;
     owner = rule;
     walk(path.join(userDataDir, ...rule.path.split('/')), rule.path);
   }

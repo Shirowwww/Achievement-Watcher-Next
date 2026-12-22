@@ -12,12 +12,14 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { userDataDir } = require('../util/userDataPath.js');
+const switchCard = require('./switchCard.js');
+
+const { TITLE_ID, MAX_ID_LENGTH, MAX_TEXT_LENGTH, MAX_ACHIEVEMENTS, findChild, regularFilesIn, newestMtime, importedRoot } = switchCard;
 
 const TYPE = 'trophynx';
 const SOURCE = 'TrophyNX';
 // Switch title ids are 16 hex digits and some are all digits: namespaced so none reads as a Steam appid.
 const APPID_PREFIX = 'switch-';
-const TITLE_ID = /^[0-9A-F]{16}$/i;
 const STORE_KEY = /^([0-9A-F]{16})\/(.+)$/i;
 const STORE_NAME = /^[\w-]{1,64}\.json$/i;
 const SNAPSHOT_NAME = /^([0-9A-F]{16})\.json$/i;
@@ -25,81 +27,19 @@ const SNAPSHOT_NAME = /^([0-9A-F]{16})\.json$/i;
 const DATA_DIR_NAMES = ['trophynx', 'switchachievements'];
 const MAX_STORE_BYTES = 16 * 1024 * 1024;
 const MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024;
-const MAX_ID_LENGTH = 256;
-const MAX_TEXT_LENGTH = 1024;
-const MAX_ACHIEVEMENTS = 5000;
 const MAX_ICON_SIDE = 1024;
 const ICON_MAGIC = 'TNXI';
 const ICON_HEADER_BYTES = 16;
 
-/*
-  Where the data folder may sit under a folder of the folder list: the folder itself, the SD card's
-  switch folder or root, and an emulator's SD card folder (Ryujinx's sdcard, the yuzu family's sdmc).
-*/
-const LAYOUTS = [[], ['DATA'], ['switch', 'DATA'], ['sdcard', 'switch', 'DATA'], ['sdmc', 'switch', 'DATA'], ['user', 'sdmc', 'switch', 'DATA']];
-
 let cacheRootOverride = '';
-// One listing per folder while the layouts are walked: a big game library is read once, not eight times.
-let listings = null;
-
-function entries(dir) {
-  if (listings && listings.has(dir)) return listings.get(dir);
-  let list = [];
-  try {
-    list = fs.readdirSync(dir, { withFileTypes: true });
-  } catch {
-    /* missing or unreadable: nothing in it */
-  }
-  if (listings) listings.set(dir, list);
-  return list;
-}
-
-// Names are matched whatever their case: an SD card copied to a case-sensitive Linux disk keeps its own.
-function childDirs(dir, step) {
-  const wanted = step === 'DATA' ? DATA_DIR_NAMES : [step.toLowerCase()];
-  return entries(dir)
-    .filter((entry) => entry.isDirectory() && wanted.includes(entry.name.toLowerCase()))
-    .map((entry) => path.join(dir, entry.name));
-}
-
-function findChild(dir, name) {
-  const entry = entries(dir).find((candidate) => candidate.isDirectory() && candidate.name.toLowerCase() === name);
-  return entry ? path.join(dir, entry.name) : '';
-}
-
-function walk(dir, steps, out) {
-  if (steps.length === 0) {
-    if (isDataDir(dir)) out.add(dir);
-    return;
-  }
-  const [step, ...rest] = steps;
-  for (const child of childDirs(dir, step)) walk(child, rest, out);
-}
 
 // A TrophyNX data folder holds an unlock store or a list the app wrote.
 function isDataDir(dir) {
   return storeFiles(dir).length > 0 || snapshotFiles(dir).length > 0;
 }
 
-/**
- * The TrophyNX data folders under a folder of the folder list.
- * @param {string} dir
- * @returns {string[]}
- */
-function findDataDirs(dir) {
-  const found = new Set();
-  listings = new Map();
-  try {
-    for (const steps of LAYOUTS) walk(dir, steps, found);
-  } finally {
-    listings = null;
-  }
-  return [...found];
-}
-
-function regularFilesIn(dir, pattern) {
-  return dir ? entries(dir).filter((entry) => entry.isFile() && pattern.test(entry.name)).map((entry) => path.join(dir, entry.name)) : [];
-}
+// The TrophyNX data folders under a folder of the folder list.
+const findDataDirs = switchCard.dataDirFinder({ parent: 'switch', names: DATA_DIR_NAMES, isDataDir });
 
 // One unlock store per Switch user, named after the user id.
 const storeFiles = (dataDir) => regularFilesIn(findChild(dataDir, 'unlocks'), STORE_NAME);
@@ -200,18 +140,6 @@ function liveValues(dataDir, titleId) {
   return new Map(Object.entries(raw).filter(([, value]) => typeof value === 'number' && Number.isFinite(value)));
 }
 
-function newestMtime(files) {
-  let newest = 0;
-  for (const file of files) {
-    try {
-      newest = Math.max(newest, fs.statSync(file).mtimeMs);
-    } catch {
-      /* gone since listed */
-    }
-  }
-  return newest;
-}
-
 function recordOf(dataDir, titleId) {
   const stores = storeFiles(dataDir);
   const snapshot = snapshotFile(dataDir, titleId);
@@ -247,33 +175,9 @@ function scan(dir) {
 
 const appidOf = (titleId) => `${APPID_PREFIX}${String(titleId).toUpperCase()}`;
 
-/**
- * `found` added to the library's `records`: a game already there from another copy of the card
- * stays one entry, read from the copy written last.
- * @param {object[]} records
- * @param {object[]} found records of scan()
- */
-function mergeNewest(records, found) {
-  const out = [...records];
-  const at = new Map(out.map((record, i) => [`${record.source}:${record.appid}`, i]));
-  for (const record of found) {
-    const key = `${record.source}:${record.appid}`;
-    const index = at.get(key);
-    if (index === undefined) {
-      at.set(key, out.length);
-      out.push(record);
-    } else if (out[index].data && out[index].data.type === TYPE && copyMtime(record.data.dataDir) > copyMtime(out[index].data.dataDir)) {
-      out[index] = record;
-    }
-  }
-  return out;
-}
+// `found` added to the library's records, a game on two copies of the card read from the newest.
+const mergeNewest = (records, found) => switchCard.mergeNewest(records, found, { type: TYPE, copyMtime });
 
-/*
-  Where trophynxConsoleFtp.js keeps the folder it copies off a Switch, as <root>/TrophyNX. The library
-  and the Watchdog read it beside the Folders list, so an import needs no folder added by hand.
-*/
-const importedRoot = (userDataPath) => path.join(userDataPath, 'consoles', 'switch');
 const importedDataDir = (userDataPath) => path.join(importedRoot(userDataPath), 'TrophyNX');
 
 // ---------------------------------------------------------------- pictures
@@ -397,6 +301,9 @@ async function getAchievements(data) {
   return out;
 }
 
+// The medal of each achievement, id -> tier.
+const tiersOf = ({ dataDir, titleId }) => new Map((readSnapshot(snapshotFile(dataDir, titleId)) || { list: [] }).list.map((entry) => [entry.id, entry.tier]));
+
 // Where a record's unlock state lives besides its own path: the list and the live progress.
 const stateFiles = (data) => (data && data.dataDir && data.titleId ? [snapshotFile(data.dataDir, data.titleId), liveFile(data.dataDir, data.titleId)] : []);
 
@@ -426,6 +333,7 @@ module.exports = {
   rgbaToPng,
   getGameData,
   getAchievements,
+  tiersOf,
   stateFiles,
   // Tests keep the PNG copies out of the real user data folder.
   _setCacheRoot: (dir) => (cacheRootOverride = dir || ''),

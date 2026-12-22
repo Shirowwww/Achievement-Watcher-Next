@@ -53,6 +53,10 @@ une réinstallation ou un nouveau PC. Les connexions ne sont jamais enregistrée
 ensuite dans **Paramètres > Comptes**. **Restaurer le profil…** vérifie tout le fichier, puis
 l'applique au démarrage suivant. Si la restauration échoue, tout est remis comme avant.
 
+**Inclure les copies de restauration** (activé par défaut) garde les copies qui permettent d'annuler un correctif d'émulateur ou une
+réinitialisation des succès. Désactivez-le pour un fichier plus léger : une restauration laisse alors
+intactes les copies déjà présentes sur le PC.
+
 **Sauvegardes automatiques** écrit le même fichier selon un calendrier : chaque jour, chaque semaine ou toutes les quelques heures, à l'heure choisie, dans un dossier que vous choisissez. **Sauvegardes conservées** (7 par défaut) supprime les plus anciens fichiers automatiques, jamais un fichier que vous avez exporté vous-même. **Attendre la fin du jeu en cours** retient une sauvegarde jusqu'à la fermeture du jeu, et **Sauvegarder maintenant** en fait une tout de suite. La ligne en dessous indique quand la dernière a eu lieu et quand la suivante est prévue.
 
 ## Réinitialiser les succès d'un jeu {#reset-a-games-achievements}

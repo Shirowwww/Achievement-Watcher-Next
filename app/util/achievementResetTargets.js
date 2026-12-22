@@ -49,7 +49,7 @@ const SAVE_FILES = new Set(
 );
 
 // Schema files that live in the same folders and must survive every reset.
-const PROTECTED_FILES = new Set(['tropconf.sfm', 'trophy.trp', 'appid.txt', 'steam_appid.txt']);
+const PROTECTED_FILES = new Set(['tropconf.sfm', 'trophy.trp', 'appid.txt', 'steam_appid.txt', 'aw-achievements.json']);
 
 // A copy bought on a store, or an account list (RetroAchievements, PlayStation Network), keeps its
 // unlocks on the platform account, not a local file: a reset here would just get overwritten by

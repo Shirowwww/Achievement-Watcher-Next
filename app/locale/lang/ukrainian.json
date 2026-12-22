@@ -1764,7 +1764,7 @@
         "description": "Емулятор Xbox 360"
       },
       "trophynx": {
-        "description": "Досягнення TrophyNX на модифікованій Nintendo Switch: додайте SD-картку або копію її папки switch/TrophyNX у вкладці Папки"
+        "description": "Досягнення TrophyNX або Greeny на модифікованій Nintendo Switch: додайте SD-картку або копію її папки switch/TrophyNX чи config/greeny у вкладці Папки"
       },
       "switchEmu": {
         "name": "Емулятори Switch",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Профіль скопійовано. Xenia вимкнено в Джерела: увімкніть її, щоб побачити ці ігри.",
     "x360-ftp-imported": "Профіль скопійовано: ігор із досягненнями: {count}.",
     "switch-ftp-title": "Імпорт із Nintendo Switch",
-    "switch-ftp-desc": "Для Switch із модифікацією, на якій працюють TrophyNX і FTP-сервер (sys-ftpd або ftpd) у вашій домашній мережі. Копіює папку TrophyNX через FTP і нічого не записує на консоль. Порт: 5000, якщо ви його не змінювали; залиште користувача порожнім для анонімного входу.",
+    "switch-ftp-desc": "Для Switch із модифікацією, на якій працюють TrophyNX або Greeny і FTP-сервер (sys-ftpd або ftpd) у вашій домашній мережі. Копіює їхні папки через FTP і нічого не записує на консоль. Порт: 5000, якщо ви його не змінювали; залиште користувача порожнім для анонімного входу.",
     "switch-ftp-user-label": "Користувач FTP",
     "switch-ftp-password-label": "Пароль FTP",
     "switch-ftp-password-saved": "Збережено: залиште порожнім, щоб не змінювати",
-    "switch-ftp-btn-hint": "копіює папку TrophyNX через FTP",
+    "switch-ftp-btn-hint": "копіює папки TrophyNX і Greeny через FTP",
     "switch-ftp-error-login": "Switch відхилила вхід через FTP. Введіть користувача й пароль, задані в config.ini вашого FTP-сервера.",
-    "switch-ftp-error-nothing": "Папку TrophyNX не знайдено в /switch на SD-картці. Спершу один раз відкрийте TrophyNX на Switch.",
-    "switch-ftp-running": "Копіювання папки TrophyNX із Switch…",
-    "switch-ftp-imported": "Папку TrophyNX скопійовано: ігор із досягненнями: {count}.",
-    "switch-ftp-source-off": "Папку скопійовано. TrophyNX вимкнено в Джерела: увімкніть його, щоб побачити ці ігри.",
+    "switch-ftp-error-nothing": "Папку TrophyNX або Greeny не знайдено на SD-картці. Спершу один раз відкрийте одну з цих програм на Switch.",
+    "switch-ftp-running": "Копіювання папок TrophyNX і Greeny із Switch…",
+    "switch-ftp-imported": "Папки скопійовано: ігор із досягненнями: {count}.",
+    "switch-ftp-source-off": "Папки скопійовано. TrophyNX / Greeny вимкнено в Джерела: увімкніть його, щоб побачити ці ігри.",
     "connect-playstation-account": "Підключити акаунт PlayStation",
     "manual-source": "Вручну",
     "no-config-eligible-games": "Не знайдено неналаштованих ігор Steam без наявного виправлення.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "У резервну копію поки нічого поміщати.",
     "profile-backup-error-busy": "Резервне копіювання вже виконується.",
     "profile-backup-error-inside": "Виберіть розташування поза папкою даних AW Next.",
+    "profile-backup-restore-points": "Включити копії для відкату",
+    "profile-backup-restore-points-help": "Копії, що дають змогу скасувати виправлення емулятора або скидання здобутків. Без них файл буде меншим.",
     "theme-layer-opacity": "Непрозорість",
     "chooseAnotherIconTitle": "Вибрати іншу піктограму",
     "chooseAnotherIcon": "Вибрати іншу піктограму…",

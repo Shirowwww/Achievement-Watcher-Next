@@ -7,7 +7,7 @@
   PCGamingWiki is offered once, by appid when there is one, else by name. Achievement guides follow.
 */
 
-const { libraryBadgeOf } = require('./sourceIdentity.js');
+const { libraryBadgeOf, GREENY_CREDIT } = require('./sourceIdentity.js');
 
 const SEARCHES = [
   { test: (source) => source.startsWith('epic'), label: 'Epic Games Store', url: (q) => `https://store.epicgames.com/search?q=${q}` },
@@ -54,9 +54,10 @@ function guideLinks(appid, name, source) {
 
 function storeAndWikiLinks(appid, name, source, manual) {
   const links = /^\d+$/.test(appid) ? steamLinks(appid) : [];
+  const sourceLower = String(source || '').toLowerCase();
+  if (sourceLower === 'greeny') links.push({ ...GREENY_CREDIT });
   const query = encodeURIComponent(name);
   if (!query) return links;
-  const sourceLower = String(source || '').toLowerCase();
   const search = SEARCHES.find((entry) => entry.test(sourceLower));
   if (!search && !manual) return links;
   if (search && search.label) links.push({ label: search.label, url: search.url(query) });

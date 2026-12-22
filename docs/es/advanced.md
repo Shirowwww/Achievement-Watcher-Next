@@ -53,6 +53,10 @@ PC nuevo. Las sesiones nunca se guardan: vuelve a iniciar sesión en **Ajustes >
 **Restaurar perfil…** comprueba todo el archivo y lo aplica en el siguiente inicio. Si la restauración
 falla, todo vuelve a como estaba.
 
+**Incluir copias para deshacer** (activado por defecto) guarda las copias que deshacen un arreglo de emulador o un
+restablecimiento de logros. Desactívalo para un archivo más pequeño: al restaurar, las copias que ya
+están en el PC no se tocan.
+
 **Copias automáticas** escribe el mismo archivo según un horario: cada día, cada semana o cada pocas horas, a la hora que elijas, en una carpeta que tú escoges. **Copias conservadas** (7 por defecto) borra los archivos automáticos más antiguos, nunca uno que exportaste tú. **Esperar mientras haya un juego abierto** retrasa la copia hasta que el juego se cierra, y **Hacer copia ahora** crea una al momento. La línea de debajo dice cuándo se hizo la última y cuándo toca la siguiente.
 
 ## Restablecer los logros de un juego {#reset-a-games-achievements}

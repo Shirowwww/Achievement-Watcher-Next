@@ -1764,7 +1764,7 @@
         "description": "Xbox 360 模拟器"
       },
       "trophynx": {
-        "description": "改机 Nintendo Switch 上 TrophyNX 的成就：请在“文件夹”中添加 SD 卡，或其 switch/TrophyNX 文件夹的副本"
+        "description": "改机 Nintendo Switch 上 TrophyNX 或 Greeny 的成就：请在“文件夹”中添加 SD 卡，或其 switch/TrophyNX 或 config/greeny 文件夹的副本"
       },
       "switchEmu": {
         "name": "Switch 模拟器",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "已复制个人资料。来源中的 Xenia 已关闭：请打开它以查看这些游戏。",
     "x360-ftp-imported": "已复制个人资料：{count} 个带成就的游戏。",
     "switch-ftp-title": "从 Nintendo Switch 导入",
-    "switch-ftp-desc": "适用于家庭网络中运行 TrophyNX 和 FTP 服务器（sys-ftpd 或 ftpd）的改装 Switch。通过 FTP 复制 TrophyNX 的文件夹，绝不会向主机写入任何内容。除非你改过，端口为 5000；用户留空即可匿名登录。",
+    "switch-ftp-desc": "适用于家庭网络中运行 TrophyNX 或 Greeny 以及 FTP 服务器（sys-ftpd 或 ftpd）的改装 Switch。通过 FTP 复制它们的文件夹，绝不会向主机写入任何内容。除非你改过，端口为 5000；用户留空即可匿名登录。",
     "switch-ftp-user-label": "FTP 用户",
     "switch-ftp-password-label": "FTP 密码",
     "switch-ftp-password-saved": "已保存：留空即可继续使用",
-    "switch-ftp-btn-hint": "通过 FTP 复制 TrophyNX 文件夹",
+    "switch-ftp-btn-hint": "通过 FTP 复制 TrophyNX 和 Greeny 文件夹",
     "switch-ftp-error-login": "Switch 拒绝了 FTP 登录。请输入你在 FTP 服务器 config.ini 中设置的用户和密码。",
-    "switch-ftp-error-nothing": "在 SD 卡的 /switch 中未找到 TrophyNX 文件夹。请先在 Switch 上打开一次 TrophyNX。",
-    "switch-ftp-running": "正在从 Switch 复制 TrophyNX 文件夹…",
-    "switch-ftp-imported": "已复制 TrophyNX 文件夹：{count} 个带成就的游戏。",
-    "switch-ftp-source-off": "已复制文件夹。来源中的 TrophyNX 已关闭：请打开它以查看这些游戏。",
+    "switch-ftp-error-nothing": "在 SD 卡上未找到 TrophyNX 或 Greeny 文件夹。请先在 Switch 上打开一次其中之一。",
+    "switch-ftp-running": "正在从 Switch 复制 TrophyNX 和 Greeny 文件夹…",
+    "switch-ftp-imported": "已复制文件夹：{count} 个带成就的游戏。",
+    "switch-ftp-source-off": "已复制文件夹。来源中的 TrophyNX / Greeny 已关闭：请打开它以查看这些游戏。",
     "connect-playstation-account": "连接 PlayStation 账号",
     "manual-source": "手动",
     "no-config-eligible-games": "未找到尚无现有修复的未配置 Steam 游戏。",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "目前没有可放入备份的内容。",
     "profile-backup-error-busy": "已有备份正在进行。",
     "profile-backup-error-inside": "请选择 AW Next 数据文件夹之外的位置。",
+    "profile-backup-restore-points": "包含撤销用副本",
+    "profile-backup-restore-points-help": "用于撤销模拟器修复或成就重置的副本。不包含它们可以让文件更小。",
     "theme-layer-opacity": "不透明度",
     "chooseAnotherIconTitle": "选择其他图标",
     "chooseAnotherIcon": "选择其他图标…",

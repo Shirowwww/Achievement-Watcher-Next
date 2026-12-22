@@ -96,8 +96,11 @@
       $('#auto-backup-choose span').text(t('auto-backup-choose', 'Choose…'));
       $('#auto-backup-keep-label').text(t('auto-backup-keep', 'Backups kept'));
       $('#auto-backup-postpone-label').text(t('auto-backup-postpone', 'Wait while a game runs'));
-      $('#auto-backup-postpone option[value="true"]').text(localeText('settings.common.enable') || 'Enabled');
-      $('#auto-backup-postpone option[value="false"]').text(localeText('settings.common.disable') || 'Disabled');
+      $('#profile-restore-points-label').text(t('profile-backup-restore-points', 'Include undo copies'));
+      $('#profile-restore-points-help').text(t('profile-backup-restore-points-help', 'Copies that undo an emulator fix or an achievement reset. Leaving them out makes the file smaller.'));
+      const switches = $('#auto-backup-postpone, #profile-restore-points');
+      switches.find('option[value="true"]').text(localeText('settings.common.enable') || 'Enabled');
+      switches.find('option[value="false"]').text(localeText('settings.common.disable') || 'Disabled');
       $('#auto-backup-now span').text(t('auto-backup-now', 'Back up now'));
       if (shown) paint(shown, { keepMessage: true });
     }
@@ -114,6 +117,7 @@
       $('#auto-backup-time').val(cfg.time);
       $('#auto-backup-keep').val(cfg.keep);
       $('#auto-backup-postpone').val(String(cfg.postponeWhilePlaying));
+      $('#profile-restore-points').val(String(cfg.includeRestorePoints));
       $('#auto-backup-folder-path')
         .text(cfg.folder || t('auto-backup-folder-none', 'No folder chosen'))
         .attr('title', cfg.folder || '')
@@ -143,6 +147,9 @@
     });
     $('#auto-backup-postpone').on('change', function () {
       save({ postponeWhilePlaying: this.value === 'true' });
+    });
+    $('#profile-restore-points').on('change', function () {
+      save({ includeRestorePoints: this.value === 'true' });
     });
     // Typed numbers and times are saved once the field is left, then shown back as stored.
     $('#auto-backup-hours').on('change', function () {

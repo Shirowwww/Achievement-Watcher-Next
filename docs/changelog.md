@@ -16,6 +16,19 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ## Unreleased
 
+### Added
+
+- **Greeny on a modded Switch.** Games tracked by [Greeny](https://github.com/JhondyDario/Greeny) show
+  with their list, unlock dates, medals and unlock popups. Add the SD card, or a copy of its
+  config/greeny folder, in Settings > Folders, or use Settings > Consoles & ports > Import from a
+  Nintendo Switch. AW Next only reads the files.
+- **Lists from companion programs.** A tool that tracks a game AW Next cannot read can put its own
+  achievement list next to its save, and the game shows with its unlocks and popups. The format is in
+  [Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html#lists-from-a-companion-program).
+- **Smaller profile backups.** Settings > Advanced > Profile backup > Include undo copies: turn it off
+  to leave out the copies that undo emulator fixes and achievement resets. On by default, and followed
+  by automatic backups too.
+
 ### Fixed
 
 - **Installing or updating as administrator.** When the installer, or AW Next updating itself, ran with

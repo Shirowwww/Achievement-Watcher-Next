@@ -168,6 +168,7 @@ If one is not, add its folder under **Settings > Folders**.
 |---|---|---|
 | **Xbox 360 games recompiled for PC** | **Xbox 360 Recomp** | ReXGlue and XEXRecomp ports and similar, such as Sonic Unleashed, Blue Dragon, Lost Odyssey, Fable II, Forza Motorsport 4 or Saints Row (over eighty are recognised). The list comes from the game's own files, rarity from Exophase. XEXRecomp games write their unlocks in an `hdd` folder beside the game: **Smart Find** spots them, or add the game's folder under **Settings > Folders**. |
 | **Xbox 360 console profile** | **Xenia** | The profile of a modded Xbox 360 (RGH or JTAG) running Aurora. In **Settings > Consoles & ports > Import from an Xbox 360**, turn on Aurora's FTP server, enter the console's IP address, press **Find profiles**, then **Import achievements** (Aurora's default FTP login is xboxftp / xboxftp). The profile is copied into AW Next's own folder and nothing is written to the console. Import again after playing to get the new unlocks. A profile copied by hand also works: the file named after the profile id in `Hdd1:\Content\<profile id>\FFFE07D1\00010000\`, whose folder you add under **Settings > Folders**. |
+| **Modded Nintendo Switch** | **TrophyNX / Greeny** | Games tracked on the console by [TrophyNX](https://github.com/Imp3r1us/TrophyNX) or [Greeny](https://github.com/JhondyDario/Greeny). Add the SD card, or a copy of its `switch/TrophyNX` or `config/greeny` folder, under **Settings > Folders**, or copy them over your home network with **Settings > Consoles & ports > Import from a Nintendo Switch**. Nothing is written to the card or the console. A game tracked by both shows as two cards. |
 | **PS4 games ported to PC** | **PS4 Recomp** | Bloodborne, the Uncharted collection, God of War III Remastered, MediEvil, Ratchet & Clank (ReCasted), Crash Team Racing Nitro-Fueled and many others, including ports installed by Quiver Launcher. The trophy list comes from the original game dump the port points to. |
 | **PS3 games ported to PC** | **PS3 Recomp** | ps3recomp and RACiT ports, and RecompLauncher ports such as Vajra (*Asura's Wrath*), and ports that keep their trophies in `userdata/trophies`, such as God of War Collection PC (one card per game). The trophy list comes from your own copy of the game (`PS3_GAME` folder or decrypted `.iso`). |
 | **PS5 games ported to PC** | **PS5 Recomp** | AnyPS5 and AnyKyty ports such as Astro's Playroom (PlayroomNative) and Astro Bot (AstroHybrid). They write their unlocks in a `_trophy` folder beside the game's `app0` folder, and the trophy list comes from the game itself. **Smart Find** spots these ports, or add the port's folder under **Settings > Folders**. Demon's Souls PC records no trophies today, so it does not show up. |
@@ -177,6 +178,33 @@ If one is not, add its folder under **Settings > Folders**.
 | **FINAL FANTASY VII (2013)** | none | Found in Documents on its own. |
 | **Remember seen unlocks** | **Library memory** | Keeps a game listed after its save is gone, with the unlocks AW Next saw. |
 | **Manually added games** | none | A game added by title and executable. See [Advanced tools](advanced.md#add-a-game-manually). |
+
+## Lists from a companion program
+
+For authors of tools that track a game AW Next cannot read. Write the unlocks the way RUNE does, in a folder named after a number of your own, such as `C:\Users\Public\Documents\Steam\RUNE\1201707`, and put the achievement list beside them in `aw-achievements.json`. AW Next shows the game and announces its unlocks.
+
+`aw-achievements.json`, then `achievements.ini`:
+
+```json
+{
+  "name": "My Game",
+  "appid": "1201707",
+  "img": { "header": "https://example.com/header.jpg", "background": "", "portrait": "", "icon": "art/icon.png" },
+  "achievement": {
+    "list": [
+      { "name": "first_steps", "displayName": "First steps", "description": "Leave the cave", "hidden": 0, "icon": "art/first.png", "type": "B" }
+    ]
+  }
+}
+```
+
+```ini
+[first_steps]
+Achieved=1
+UnlockTime=1766300000
+```
+
+`name`, `appid` (the same number as the folder) and at least one achievement are required. Each `name` in the list matches a section of `achievements.ini`. `type` is optional: P, G, S or B for platinum, gold, silver or bronze. Pictures are web addresses or files inside that folder. AW Next never changes the list and never looks the number up on Steam.
 
 ## Steam metadata, without an API key
 

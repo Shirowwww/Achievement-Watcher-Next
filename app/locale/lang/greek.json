@@ -1764,7 +1764,7 @@
         "description": "Εξομοιωτής Xbox 360"
       },
       "trophynx": {
-        "description": "Επιτεύγματα από το TrophyNX σε τροποποιημένο Nintendo Switch: πρόσθεσε την κάρτα SD, ή ένα αντίγραφο του φακέλου της switch/TrophyNX, στους Φακέλους"
+        "description": "Επιτεύγματα από το TrophyNX ή το Greeny σε τροποποιημένο Nintendo Switch: πρόσθεσε την κάρτα SD, ή ένα αντίγραφο του φακέλου της switch/TrophyNX ή config/greeny, στους Φακέλους"
       },
       "switchEmu": {
         "name": "Εξομοιωτές Switch",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "Το προφίλ αντιγράφηκε. Το Xenia είναι απενεργοποιημένο στις Πηγές: ενεργοποιήστε το για να δείτε αυτά τα παιχνίδια.",
     "x360-ftp-imported": "Το προφίλ αντιγράφηκε: {count} παιχνίδια με επιτεύγματα.",
     "switch-ftp-title": "Εισαγωγή από Nintendo Switch",
-    "switch-ftp-desc": "Για τροποποιημένο Switch με TrophyNX και διακομιστή FTP (sys-ftpd ή ftpd) στο οικιακό σας δίκτυο. Αντιγράφει τον φάκελο του TrophyNX μέσω FTP και δεν γράφει ποτέ τίποτα στην κονσόλα. Η θύρα είναι 5000, εκτός αν την έχετε αλλάξει· αφήστε τον χρήστη κενό για ανώνυμη σύνδεση.",
+    "switch-ftp-desc": "Για τροποποιημένο Switch με TrophyNX ή Greeny και διακομιστή FTP (sys-ftpd ή ftpd) στο οικιακό σας δίκτυο. Αντιγράφει τους φακέλους τους μέσω FTP και δεν γράφει ποτέ τίποτα στην κονσόλα. Η θύρα είναι 5000, εκτός αν την έχετε αλλάξει· αφήστε τον χρήστη κενό για ανώνυμη σύνδεση.",
     "switch-ftp-user-label": "Χρήστης FTP",
     "switch-ftp-password-label": "Κωδικός FTP",
     "switch-ftp-password-saved": "Αποθηκεύτηκε: αφήστε το κενό για να διατηρηθεί",
-    "switch-ftp-btn-hint": "αντιγράφει τον φάκελο TrophyNX μέσω FTP",
+    "switch-ftp-btn-hint": "αντιγράφει τους φακέλους TrophyNX και Greeny μέσω FTP",
     "switch-ftp-error-login": "Το Switch απέρριψε τη σύνδεση FTP. Εισαγάγετε τον χρήστη και τον κωδικό που ορίσατε στο config.ini του διακομιστή FTP.",
-    "switch-ftp-error-nothing": "Δεν βρέθηκε φάκελος TrophyNX στο /switch της κάρτας SD. Ανοίξτε πρώτα μία φορά το TrophyNX στο Switch.",
-    "switch-ftp-running": "Αντιγραφή του φακέλου TrophyNX από το Switch…",
-    "switch-ftp-imported": "Ο φάκελος TrophyNX αντιγράφηκε: {count} παιχνίδια με επιτεύγματα.",
-    "switch-ftp-source-off": "Ο φάκελος αντιγράφηκε. Το TrophyNX είναι απενεργοποιημένο στις Πηγές: ενεργοποιήστε το για να δείτε αυτά τα παιχνίδια.",
+    "switch-ftp-error-nothing": "Δεν βρέθηκε φάκελος TrophyNX ή Greeny στην κάρτα SD. Ανοίξτε πρώτα μία φορά ένα από τα δύο στο Switch.",
+    "switch-ftp-running": "Αντιγραφή των φακέλων TrophyNX και Greeny από το Switch…",
+    "switch-ftp-imported": "Οι φάκελοι αντιγράφηκαν: {count} παιχνίδια με επιτεύγματα.",
+    "switch-ftp-source-off": "Οι φάκελοι αντιγράφηκαν. Το TrophyNX / Greeny είναι απενεργοποιημένο στις Πηγές: ενεργοποιήστε το για να δείτε αυτά τα παιχνίδια.",
     "connect-playstation-account": "Σύνδεση λογαριασμού PlayStation",
     "manual-source": "Χειροκίνητα",
     "no-config-eligible-games": "Δεν βρέθηκε μη ρυθμισμένο παιχνίδι Steam χωρίς υπάρχουσα επιδιόρθωση.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Δεν υπάρχει ακόμη τίποτα για να μπει σε αντίγραφο ασφαλείας.",
     "profile-backup-error-busy": "Ένα αντίγραφο ασφαλείας εκτελείται ήδη.",
     "profile-backup-error-inside": "Επιλέξτε μια τοποθεσία εκτός του φακέλου δεδομένων του AW Next.",
+    "profile-backup-restore-points": "Με αντίγραφα αναίρεσης",
+    "profile-backup-restore-points-help": "Αντίγραφα που αναιρούν μια επιδιόρθωση εξομοιωτή ή μια επαναφορά επιτευγμάτων. Χωρίς αυτά το αρχείο είναι μικρότερο.",
     "theme-layer-opacity": "Αδιαφάνεια",
     "chooseAnotherIconTitle": "Επιλογή άλλου εικονιδίου",
     "chooseAnotherIcon": "Επιλογή άλλου εικονιδίου…",

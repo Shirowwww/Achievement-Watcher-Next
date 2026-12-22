@@ -1764,7 +1764,7 @@
         "description": "Xbox 360 emulátor"
       },
       "trophynx": {
-        "description": "TrophyNX-teljesítmények egy módosított Nintendo Switchről: add hozzá az SD-kártyát, vagy a switch/TrophyNX mappájának másolatát, a Mappák részben"
+        "description": "TrophyNX- vagy Greeny-teljesítmények egy módosított Nintendo Switchről: add hozzá az SD-kártyát, vagy a switch/TrophyNX vagy config/greeny mappájának másolatát, a Mappák részben"
       },
       "switchEmu": {
         "name": "Switch-emulátorok",
@@ -2501,16 +2501,16 @@
     "x360-ftp-source-off": "A profil átmásolva. A Xenia ki van kapcsolva a Források között: kapcsold be, hogy lásd ezeket a játékokat.",
     "x360-ftp-imported": "A profil átmásolva: {count} játék teljesítményekkel.",
     "switch-ftp-title": "Importálás Nintendo Switchről",
-    "switch-ftp-desc": "Módosított Switchhez, amelyen TrophyNX és FTP-kiszolgáló (sys-ftpd vagy ftpd) fut az otthoni hálózaton. A TrophyNX mappáját FTP-n keresztül másolja, és soha nem ír semmit a konzolra. A port 5000, hacsak nem változtattad meg; névtelen bejelentkezéshez hagyd üresen a felhasználót.",
+    "switch-ftp-desc": "Módosított Switchhez, amelyen TrophyNX vagy Greeny és FTP-kiszolgáló (sys-ftpd vagy ftpd) fut az otthoni hálózaton. A mappáikat FTP-n keresztül másolja, és soha nem ír semmit a konzolra. A port 5000, hacsak nem változtattad meg; névtelen bejelentkezéshez hagyd üresen a felhasználót.",
     "switch-ftp-user-label": "FTP-felhasználó",
     "switch-ftp-password-label": "FTP-jelszó",
     "switch-ftp-password-saved": "Mentve: hagyd üresen a megtartásához",
-    "switch-ftp-btn-hint": "FTP-n átmásolja a TrophyNX mappát",
+    "switch-ftp-btn-hint": "FTP-n átmásolja a TrophyNX és Greeny mappákat",
     "switch-ftp-error-login": "A Switch elutasította az FTP-bejelentkezést. Add meg az FTP-kiszolgáló config.ini fájljában beállított felhasználót és jelszót.",
-    "switch-ftp-error-nothing": "Az SD-kártya /switch mappájában nincs TrophyNX mappa. Előbb nyisd meg egyszer a TrophyNX-et a Switchen.",
-    "switch-ftp-running": "A TrophyNX mappa másolása a Switchről…",
-    "switch-ftp-imported": "A TrophyNX mappa átmásolva: {count} játék teljesítményekkel.",
-    "switch-ftp-source-off": "A mappa átmásolva. A TrophyNX ki van kapcsolva a Források között: kapcsold be, hogy lásd ezeket a játékokat.",
+    "switch-ftp-error-nothing": "Az SD-kártyán nincs TrophyNX vagy Greeny mappa. Előbb nyisd meg egyszer valamelyiket a Switchen.",
+    "switch-ftp-running": "A TrophyNX és Greeny mappák másolása a Switchről…",
+    "switch-ftp-imported": "A mappák átmásolva: {count} játék teljesítményekkel.",
+    "switch-ftp-source-off": "A mappák átmásolva. A TrophyNX / Greeny ki van kapcsolva a Források között: kapcsold be, hogy lásd ezeket a játékokat.",
     "connect-playstation-account": "PlayStation-fiók csatlakoztatása",
     "manual-source": "Kézi",
     "no-config-eligible-games": "Nem található olyan konfigurálatlan Steam-játék, amelyhez még nincs javítás.",
@@ -3727,6 +3727,8 @@
     "profile-backup-error-empty": "Még nincs mit mentésbe tenni.",
     "profile-backup-error-busy": "Már fut egy mentés.",
     "profile-backup-error-inside": "Válasszon helyet az AW Next adatmappáján kívül.",
+    "profile-backup-restore-points": "Visszavonási másolatok is",
+    "profile-backup-restore-points-help": "Másolatok, amelyekkel visszavonható egy emulátorjavítás vagy a teljesítmények visszaállítása. Nélkülük kisebb a fájl.",
     "theme-layer-opacity": "Átlátszatlanság",
     "chooseAnotherIconTitle": "Másik ikon választása",
     "chooseAnotherIcon": "Másik ikon választása…",

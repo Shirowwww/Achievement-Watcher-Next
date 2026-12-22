@@ -52,6 +52,9 @@ nie są zapisywane: zaloguj się potem ponownie w **Ustawienia > Konta**. **Przy
 cały plik i stosuje go przy następnym uruchomieniu. Jeśli przywracanie się nie uda, wszystko wraca do
 poprzedniego stanu.
 
+**Dołącz kopie do cofania** (domyślnie włączone) zachowuje kopie, które cofają poprawkę emulatora lub reset osiągnięć.
+Wyłącz, aby plik był mniejszy: przywracanie nie ruszy wtedy kopii, które są już na PC.
+
 **Automatyczne kopie zapasowe** zapisuje ten sam plik według harmonogramu: codziennie, co tydzień lub co kilka godzin, o wybranej godzinie, do wybranego folderu. **Zachowywane kopie** (domyślnie 7) usuwa najstarsze pliki automatyczne, nigdy taki, który wyeksportujesz sam. **Czekaj, gdy działa gra** wstrzymuje kopię do zamknięcia gry, a **Utwórz kopię teraz** robi ją od razu. Wiersz poniżej mówi, kiedy była ostatnia i kiedy wypada następna.
 
 ## Resetowanie osiągnięć gry {#reset-a-games-achievements}
