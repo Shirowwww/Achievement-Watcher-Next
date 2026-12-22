@@ -85,6 +85,7 @@ const inScan = (fn) => crackLoaderDetect.withScanMemo(() => withHostsMemo(fn));
 const { compatdataDirs } = require('../util/winePrefixes.js');
 const portFinder = require(path.join(appPath, 'portFinder.js'));
 const knownPorts = require(path.join(appPath, 'knownPorts.js'));
+const longshotPort = require(path.join(appPath, 'longshotPort.js'));
 const gameTitle = require(path.join(appPath, '..', 'util', 'gameTitle.js'));
 const portLaunchers = require('../util/portLaunchers.js');
 const { xdgAppDirs } = require('../util/xdgAppDirs.js');
@@ -2754,10 +2755,10 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     // A launcher above an install the appid scan already found (MW4's cod.exe over its GBE sp26
     // folder) is that same game, not a second one to name-match.
     if (holdsClaimedInstall(dir)) return;
-    const exe = exeDetect.detect(dir, path.basename(dir), {});
-    if (!exe) return;
-    // A known port names its game and console; its launcher's version resource says nothing about either.
+    // A known port names its game, console and program; its launcher's version resource says nothing about them.
     const port = knownPorts.knownPortIn(dir, readEntries);
+    const exe = port ? { name: path.basename(port.exe), full: port.exe } : exeDetect.detect(dir, path.basename(dir), {});
+    if (!exe) return;
     // Repacks often rename the folder ("Game123", "0xDEADBEEF"); the exe's own version resource is a
     // better display name, unless it's a generic descriptor ("Installer", "Application").
     const rawProductName = port ? '' : (pe.readExeProductName(exe.full) || '').trim();
@@ -2776,7 +2777,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     const id = declaredEmulatorAppid(dir, entries) || unrealDeclaredAppid(dir) || 'local-' + (crc32(path.resolve(dir).toLowerCase()) >>> 0).toString(16);
     // A shallow hasDll() check misses Goldberg files under nested Unity/UE engine folders; use the
     // same recursive detection as the Goldberg scan so the record carries its Steam evidence.
-    const emu = detectEmulatorCached(dir);
+    const emu = port && port.launched ? { dll: [], steamSettings: null } : detectEmulatorCached(dir);
     out.push({
       appid: id,
       name,
@@ -2785,12 +2786,12 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
         type: 'unconfigured',
         gameDir: dir,
         // A known port's game program, never the launcher beside it: the Watchdog times that one.
-        exe: port ? port.exe : exe.full,
+        exe: exe.full,
         hasSteamApiDll: hasDll(entries || []) || emu.dll.length > 0,
         steamSettings: emu.steamSettings || null,
         productName: productName || '',
         ...(exeListAppid ? { exeListAppid } : {}),
-        ...(port ? { knownPort: port.key, platform: port.console } : {}),
+        ...(port ? { knownPort: port.key, platform: port.console, exeConfident: port.launched === true } : {}),
         ...(launcherDetect.hasRuneEpicMarker(entries || [])
           ? {
               runeEpic: true,
@@ -2801,6 +2802,13 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     });
   };
 
+  // A port kept by its own launcher: one game for the whole folder, listed once its first build is done.
+  const emitLaunchedPort = (dir) => {
+    const port = knownPorts.launchedPortIn(dir, readEntries);
+    if (port && port.exe) emit(port.gameDir, readEntries(port.gameDir));
+    return Boolean(port);
+  };
+
   const walk = (dir, depth) => {
     if (depth > 4) return;
     if (_claimedDirs.has(path.resolve(dir).toLowerCase())) return;
@@ -2809,6 +2817,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     const entries = readEntries(dir);
     if (!entries) return;
     if (hasAppidMarker(entries)) return; // appid path handles this folder
+    if (emitLaunchedPort(dir)) return;
     const subdirs = entries.filter((e) => e.isDirectory() && !UNCONFIG_SKIP_DIR.test(e.name) && !exeDetect.ENGINE_DATA_DIRS.test(e.name));
     const childGameFolders = subdirs.filter((e) => {
       const cd = path.join(dir, e.name);
@@ -2848,6 +2857,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
       const entries = readEntries(root);
       if (!entries) continue;
       if (hasAppidMarker(entries)) continue; // the root itself carries appid evidence, not a container
+      if (emitLaunchedPort(root)) continue;
       for (const e of entries) {
         if (e.isDirectory() && !UNCONFIG_SKIP_DIR.test(e.name)) {
           const dir = path.join(root, e.name);
@@ -4220,10 +4230,17 @@ function artSearchNames(identity, name, englishTitles = []) {
   return [...new Map(titles.filter(Boolean).map((title) => [title.toLowerCase(), title])).values()];
 }
 
+// The program of an install RecompLauncher or Quiver made: a known port's own game, when the launcher records its starter.
+function launchedPortProgram(gameDir) {
+  const recorded = portLaunchers.gameProgram(gameDir);
+  const port = recorded ? knownPorts.launchedPortIn(gameDir, (dir) => dirCache.readdir(dir, { track: false })) : null;
+  return (port && port.exe) || recorded;
+}
+
 function seedKnownPortPlaytime(appid, name) {
   // The exe the user chose for this game stays what is watched, not the port's own.
   const chosen = gameIndex.isPickedExe(appid.appid) ? gameIndex.configuredExe(appid.appid) : '';
-  const exePath = chosen || String(appid.data.exe);
+  const exePath = longshotPort.timedProgram(String(appid.data.exe), chosen);
   const binary = path.basename(exePath);
   try {
     const claimable = !gameIndex.binaryClaimedByBetterMatch(appid.appid, name, binary, exePath);
@@ -4629,7 +4646,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         unconfigured: true,
         uplayR2: !!appid.data.uplayR2,
         // A known port carries the console it came from, for its platform and its art lookups.
-        ...(appid.data.knownPort ? { knownPort: appid.data.knownPort, platform: appid.data.platform } : {}),
+        ...(appid.data.knownPort ? { knownPort: appid.data.knownPort, platform: appid.data.platform, ...(appid.data.exeConfident ? { exe: appid.data.exe, exeConfident: true } : {}) } : {}),
         installed: true,
         img,
         achievement: { total: 0, unlocked: 0, list: [] },
@@ -4792,7 +4809,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     // The launcher that installed a port (RecompLauncher, Quiver) records the program that runs: the Watchdog
     // times it, by its folder (#250), ahead of a guess at the biggest program of the install. Not offered
     // to Play: the launcher decides how the game starts.
-    const portProgram = resolvedGameDir && dataType !== 'retroAchievements' ? portLaunchers.gameProgram(resolvedGameDir) : '';
+    const portProgram = resolvedGameDir && dataType !== 'retroAchievements' ? launchedPortProgram(resolvedGameDir) : '';
     if (portProgram) {
       resolvedExe = { name: path.basename(portProgram), full: portProgram, size: 0, score: 0, confident: false, confidence: 'manifest' };
     }
@@ -6279,5 +6296,6 @@ module.exports._internal = {
   scanUnconfiguredInstalls,
   artSearchNames,
   seedKnownPortPlaytime,
+  launchedPortProgram,
   mergeWatchedFolders,
 };

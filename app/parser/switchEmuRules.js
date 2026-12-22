@@ -14,6 +14,7 @@ const path = require('path');
 const { userDataDir } = require('../util/userDataPath.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const engine = require('./trophynxEngine/engine.js');
+const { medalOf } = require('./trophyGrade.js');
 
 const MAX_DEPTH = 4;
 const MAX_FILES = 256;
@@ -23,7 +24,6 @@ const MAX_STORE_BYTES = 8 * 1024 * 1024;
 const SECONDS_PER_HOUR = 3600;
 // Bookkeeping yuzu writes into each save folder: not part of the game's save.
 const SKIPPED_FILES = new Set(['.yuzu_save_size']);
-const TIERS = ['bronze', 'silver', 'gold', 'platinum'];
 
 let storeDirOverride = '';
 
@@ -155,13 +155,6 @@ function scoreTitle(def, saveDirs, playtime, playlog = null) {
   return { scores, newest };
 }
 
-// TrophyNX's medal for an achievement: its own tier, else from its points (overlay_data.cpp tierFor).
-function tierOf(achievement) {
-  if (TIERS.includes(achievement && achievement.tier)) return achievement.tier;
-  const points = Number(achievement && achievement.points) || 0;
-  return points <= 10 ? 'bronze' : points <= 25 ? 'silver' : points <= 50 ? 'gold' : 'platinum';
-}
-
 // ---------------------------------------------------------------- unlocks kept for good
 
 const storeFile = () => path.join(storeDirOverride || path.join(userDataDir(), 'steam_cache', 'switchemu'), 'unlocks.json');
@@ -270,7 +263,7 @@ module.exports = {
   readSave,
   evaluateSave,
   scoreTitle,
-  tierOf,
+  tierOf: medalOf,
   keptUnlocks,
   keepUnlocks,
   keptTitles,

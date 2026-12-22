@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const switchCard = require('./switchCard.js');
+const { medalType } = require('./trophyGrade.js');
 
 const { MAX_TEXT_LENGTH, MAX_ACHIEVEMENTS, findChild, regularFilesIn, newestMtime, importedRoot } = switchCard;
 
@@ -33,7 +34,6 @@ const OLDEST_TIME = Date.UTC(2017, 0, 1) / 1000;
 const NEWEST_TIME = 0xffffffff;
 const SPANISH = new Set(['spanish', 'latam']);
 const TIERS = { bronce: 'bronze', bronze: 'bronze', plata: 'silver', silver: 'silver', oro: 'gold', gold: 'gold' };
-const TROPHY_TYPES = { bronze: 'B', silver: 'S', gold: 'G' };
 const DEFAULT_POINTS = 10;
 
 const isStoreName = (name) => TITLE_FILE.test(String(name || ''));
@@ -198,7 +198,7 @@ function listEntry(id, raw, spanish, counter) {
   const text = (!spanish && raw['desc.en']) || raw.desc || raw['desc.en'] || '';
   // Greeny publishes how far a counter is but not its goal, which its text states: no bar to draw.
   const description = counter > 0 ? `${text} (${counter})`.trim() : text;
-  return { name: id, displayName: name, description, hidden: 0, icon: '', icongray: '', type: TROPHY_TYPES[tierOf(raw)] };
+  return { name: id, displayName: name, description, hidden: 0, icon: '', icongray: '', type: medalType(tierOf(raw)) };
 }
 
 async function getGameData(data, lang) {

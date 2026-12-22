@@ -243,6 +243,7 @@ test('the library reads the source through its own reader, merged with a TrophyN
   const [record] = switchEmu.scan();
   const game = await SOURCE_READERS.switchEmu.schema(record, { lang: 'french' });
   assert.deepEqual([game.name, game.appid, game.system, game.achievement.total], ['Hollow Knight', `switch-${HOLLOW}`, 'switch', 6]);
+  assert.deepEqual(game.achievement.list.map((entry) => entry.type), ['B', 'B', 'G', 'B', 'B', 'B'], 'the medals of the popups, from the points');
   assert.equal(SOURCE_READERS.switchEmu.fullArtFallback, true, 'covers come from SteamGridDB by name');
   assert.ok(achievementDataFiles([record]).includes(path.resolve(file)), 'a save written again is seen by the reuse check');
 

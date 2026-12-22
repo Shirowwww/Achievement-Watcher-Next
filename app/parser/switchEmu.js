@@ -14,6 +14,7 @@ const lists = require('./switchEmuLists.js');
 const rules = require('./switchEmuRules.js');
 const playlog = require('./switchEmuPlaylog.js');
 const { APPID_PREFIX } = require('./trophynx.js');
+const { medalType } = require('./trophyGrade.js');
 
 const TYPE = 'switchEmu';
 const SOURCE = 'Switch emulator';
@@ -69,7 +70,7 @@ function scan({ extraDirs = [], readDirectory = () => {} } = {}) {
 }
 
 function listEntry(achievement) {
-  return { name: achievement.id, displayName: achievement.name, description: achievement.desc || '', hidden: achievement.hidden ? 1 : 0, icon: '', icongray: '' };
+  return { name: achievement.id, displayName: achievement.name, description: achievement.desc || '', hidden: achievement.hidden ? 1 : 0, icon: '', icongray: '', type: medalType(rules.tierOf(achievement)) };
 }
 
 const emulatorsOf = (data) => (Array.isArray(data && data.emulators) ? data.emulators : []);

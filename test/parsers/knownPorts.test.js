@@ -27,6 +27,9 @@ const achievements = require('../../app/parser/achievements.js');
 const { knownPortIn, KNOWN_PORTS } = require('../../app/parser/knownPorts.js');
 const { platformChoiceOf } = require('../../app/util/platformGroups.js');
 const { crc32 } = require('../../app/util/crc32.js');
+const { startCommand, timedProgram } = require('../../app/parser/longshotPort.js');
+const recompLauncher = require('../../app/util/recompLauncher.js');
+const { buildSeededSessions } = require('../../watchdog/playtime/seed.js');
 achievements.initDebug({ isDev: false, userDataPath: userData });
 test.after(() => {
   Module._load = originalLoad;
@@ -138,4 +141,243 @@ test('art is searched under the name the user gave a game first, then its own', 
   assert.deepEqual(achievements._internal.artSearchNames(game, 'Ocarina of Times - Longshot'), ['Ocarina of Time', 'Ocarina of Times - Longshot']);
   assert.deepEqual(achievements._internal.artSearchNames(game, 'ocarina of time'), ['ocarina of time'], 'a rename that only changes the case asks once');
   assert.deepEqual(achievements._internal.artSearchNames({ appid: 'local-1234abcd', source: 'Unconfigured', system: 'nintendo' }, 'X'), ['X'], 'a rename is keyed on its family');
+});
+
+// ---------------------------------------------------------------- Longshot 4: a starter and the game it builds
+
+const TITLE = 'The Legend of Zelda: Ocarina of Time';
+const idOf = (dir) => 'local-' + (crc32(path.resolve(dir).toLowerCase()) >>> 0).toString(16);
+
+// One version folder: the starter, and the built game in builds/default. `linux`: the names it has there.
+function version(dir, { linux = false, built = true, builtAt = 0, record = false } = {}) {
+  write(path.join(dir, linux ? 'Longshot' : 'Longshot.exe'));
+  fs.mkdirSync(path.join(dir, 'builds'), { recursive: true });
+  if (record) write(path.join(dir, 'version.json'), '{"format":1,"id":"x","version":"v4.2.0"}');
+  const game = path.join(dir, 'builds', 'default', linux ? 'longshot-game' : 'longshot-game.exe');
+  if (!built) return game;
+  write(game);
+  write(path.join(path.dirname(game), 'longshot_version.txt'), 'version=v4.2.0\n');
+  write(path.join(path.dirname(game), 'longshot_build.json'), '{"format":1}');
+  if (builtAt) fs.utimesSync(game, builtAt, builtAt);
+  return game;
+}
+
+// The launcher's data folder with one version in it.
+function launcherData(dir, id = '0123456789abcdef', options = {}) {
+  write(path.join(dir, 'profiles', 'default', 'profile.json'), '{"v":1}');
+  return version(path.join(dir, 'versions', id), { record: true, builtAt: 1766000000, ...options });
+}
+
+const scanned = async (root) => (await achievements._internal.scanUnconfiguredInstalls([], { libraryDirs: [root], userDirs: [] })).map((record) => ({
+  appid: record.appid,
+  name: record.name,
+  console: record.data.platform,
+  gameDir: record.data.gameDir,
+  exe: record.data.exe,
+}));
+
+const tile = (gameDir, exe) => ({ appid: idOf(gameDir), name: TITLE, console: 'Nintendo Switch 2', gameDir, exe });
+
+test('each Longshot 4 layout in a library is one tile, timed on the built game', async () => {
+  for (const linux of [false, true]) {
+    const base = makeTempDir('aw-longshot-layouts-');
+    const alone = path.join(base, 'alone', 'Zelda');
+    const aloneGame = version(alone, { linux });
+    assert.deepEqual(await scanned(path.join(base, 'alone')), [tile(alone, aloneGame)], 'a version folder');
+
+    const data = path.join(base, 'data', 'My Longshot');
+    const dataGame = launcherData(data, undefined, { linux });
+    assert.deepEqual(await scanned(path.join(base, 'data')), [tile(path.join(data, 'versions'), dataGame)], 'the launcher data folder');
+
+    const portable = path.join(base, 'portable', 'Ports', 'Zelda');
+    write(path.join(portable, linux ? 'LongshotLauncher-v2-linux-x64.AppImage' : 'LongshotLauncher-v2-windows-x64.exe'));
+    write(path.join(portable, 'Longshot', '.portable'), '');
+    const portableData = path.join(portable, 'Longshot', 'data');
+    const portableGame = launcherData(portableData, undefined, { linux });
+    assert.deepEqual(await scanned(path.join(base, 'portable')), [tile(path.join(portableData, 'versions'), portableGame)], 'the portable launcher');
+
+    const built = path.join(base, 'built', 'default');
+    const builtGame = path.join(built, linux ? 'longshot-game' : 'longshot-game.exe');
+    write(builtGame);
+    write(path.join(built, 'longshot_build.json'), '{}');
+    // On Windows a program with no extension is not listed by any other rule: this one names it.
+    assert.deepEqual(await scanned(path.join(base, 'built')), [tile(built, builtGame)], 'the built game folder');
+  }
+});
+
+test('the same launcher gives the same tile whichever of its folders is watched', async () => {
+  const base = makeTempDir('aw-longshot-watched-');
+  const data = path.join(base, 'Longshot', 'data');
+  const game = launcherData(data);
+  launcherData(data, 'fedcba9876543210', { builtAt: 1765000000 });
+  const expected = [tile(path.join(data, 'versions'), game)];
+  for (const root of [base, path.join(base, 'Longshot'), data, path.join(data, 'versions')]) assert.deepEqual(await scanned(root), expected, root);
+  const alone = path.join(base, 'alone');
+  version(alone);
+  assert.deepEqual(await scanned(alone), [tile(alone, path.join(alone, 'builds', 'default', 'longshot-game.exe'))], 'a version folder watched itself');
+});
+
+test('a version added by an update keeps the tile and its id, and the newest build is the one timed', async () => {
+  const base = makeTempDir('aw-longshot-update-');
+  const data = path.join(base, 'Longshot');
+  const first = launcherData(data);
+  const [before] = await scanned(base);
+  assert.equal(before.exe, first);
+  const second = launcherData(data, 'fedcba9876543210', { builtAt: 1766200000 });
+  assert.deepEqual(await scanned(base), [{ ...before, exe: second }]);
+  // A build for a profile's code mods sits beside the default one.
+  const modded = path.join(path.dirname(path.dirname(second)), '20261222', 'longshot-game.exe');
+  write(modded);
+  write(path.join(path.dirname(modded), 'longshot_build.json'), '{}');
+  fs.utimesSync(modded, 1766300000, 1766300000);
+  assert.deepEqual(await scanned(base), [{ ...before, exe: modded }]);
+});
+
+test('a versions folder of its own, and one whose first build is not done', async () => {
+  const base = makeTempDir('aw-longshot-custom-');
+  const custom = path.join(base, 'library', 'Zelda builds');
+  const game = version(path.join(custom, '0123456789abcdef'), { record: true, builtAt: 1766000000 });
+  version(path.join(custom, 'fedcba9876543210'), { record: true, built: false });
+  assert.deepEqual(await scanned(path.join(base, 'library')), [tile(custom, game)]);
+
+  launcherData(path.join(base, 'building', 'Longshot'), undefined, { built: false });
+  version(path.join(base, 'building', 'Alone'), { built: false });
+  assert.deepEqual(await scanned(path.join(base, 'building')), [], 'nothing to play yet, and no tile that would change id');
+});
+
+test('folders that only look alike are left to the other rules', () => {
+  const base = makeTempDir('aw-longshot-alike-');
+  fs.mkdirSync(path.join(base, 'minecraft', 'versions', '1.21'), { recursive: true });
+  write(path.join(base, 'other', 'builds', 'default', 'longshot-game.exe'));
+  write(path.join(base, 'bare', 'longshot-game.exe'));
+  for (const name of ['minecraft', 'other', 'bare']) assert.equal(knownPortIn(path.join(base, name), listing), null, name);
+});
+
+test('the Watchdog times the built game, not the starter that waits for it', () => {
+  const gameIndex = require('../../app/parser/gameIndex.js');
+  const root = path.join(makeTempDir('aw-longshot-watchdog-'), 'Longshot');
+  const exe = launcherData(root);
+  achievements._internal.seedKnownPortPlaytime({ appid: 'local-10045407', source: 'Unconfigured', data: { knownPort: 'longshot', exe } }, TITLE);
+  const row = gameIndex.get('local-10045407');
+  assert.deepEqual([row.binary, row.exePath], ['longshot-game.exe', exe]);
+  const starter = path.join(root, 'versions', '0123456789abcdef', 'Longshot.exe');
+  const sessions = (processes) => buildSeededSessions({ gameIndex: [row], processes }).map((session) => [session.appid, [...session.pids]]);
+  assert.deepEqual(sessions([{ pid: 5, process: 'Longshot.exe', filepath: starter }]), []);
+  assert.deepEqual(sessions([{ pid: 5, process: 'Longshot.exe', filepath: starter }, { pid: 6, process: 'longshot-game.exe', filepath: exe }]), [['local-10045407', [6]]]);
+});
+
+test('a starter picked by hand still has the built game timed, another program picked is kept', () => {
+  assert.equal(timedProgram('/v/builds/default/longshot-game', '/v/Longshot'), '/v/builds/default/longshot-game');
+  assert.equal(timedProgram('/v/builds/default/longshot-game', '/l/LongshotLauncher.AppImage'), '/v/builds/default/longshot-game');
+  assert.equal(timedProgram('/v/builds/default/longshot-game', '/t/Mine'), '/t/Mine');
+  assert.equal(timedProgram('/old/bin/longshot.exe', '/old/longshot.exe'), '/old/longshot.exe', 'the old layout is as before');
+});
+
+test('the Play button asks what starts a Longshot copy before any way of starting it', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
+  const play = source.slice(source.indexOf('onPlayButtonClick: async function'), source.indexOf('onConfigButtonClick: async function'));
+  const asked = play.indexOf('longshotPort.startCommand(');
+  assert.ok(asked > 0 && asked < play.indexOf('recompLauncher.playCommand(cfg.exe'));
+});
+
+test('the library game carries the built game for Play to start from, with no search of the folder', async () => {
+  const base = makeTempDir('aw-longshot-library-');
+  const exe = launcherData(path.join(base, 'Longshot'));
+  const [record] = await achievements._internal.scanUnconfiguredInstalls([], { libraryDirs: [base], userDirs: [] });
+  const option = { achievement: { lang: 'english', showHidden: true }, achievement_source: {}, steam: {}, fastStart: true };
+  const game = await achievements.getSavedAchievementsForAppid(option, record, [record]);
+  assert.deepEqual([game.name, game.installed, game.exe, game.exeConfident], [TITLE, true, exe, true]);
+});
+
+// ---------------------------------------------------------------- Longshot 4: what Play starts
+
+function pc() {
+  const local = makeTempDir('aw-longshot-pc-');
+  const hosts = [{ id: 'native', kind: 'native', env: { LOCALAPPDATA: local } }];
+  const launcher = path.join(local, 'Programs', 'LongshotLauncher', 'LongshotLauncher.exe');
+  const settings = (value) => write(path.join(local, 'LongshotLauncher', 'launcher-settings.json'), JSON.stringify(value));
+  return { local, hosts, launcher, settings };
+}
+
+test('Play on a version folder of its own starts its starter, with the arguments set for the game', () => {
+  const { hosts } = pc();
+  const dir = path.join(makeTempDir('aw-longshot-play-'), 'Zelda');
+  const exe = version(dir);
+  const starter = path.join(dir, 'Longshot.exe');
+  assert.deepEqual(startCommand({ exe, gameDir: dir }, { hosts }), { file: starter, args: null });
+  assert.deepEqual(startCommand({ exe }, { hosts }), { file: starter, args: null }, 'a card added by hand on the built game');
+  assert.deepEqual(startCommand({ exe, picked: true, gameDir: dir }, { hosts }), { file: starter, args: null }, 'even picked, the built game cannot start');
+});
+
+test("Play on the launcher's versions goes through the launcher, for the profile it selected", () => {
+  const { local, hosts, launcher, settings } = pc();
+  const data = path.join(local, 'Longshot', 'data');
+  const exe = launcherData(data);
+  const gameDir = path.join(data, 'versions');
+  assert.throws(() => startCommand({ exe, gameDir }, { hosts }), /Longshot Launcher/, 'no launcher: nothing started on an empty profile');
+  write(launcher);
+  assert.deepEqual(startCommand({ exe, gameDir }, { hosts }), { file: launcher, args: '--play' });
+  const starter = path.join(gameDir, '0123456789abcdef', 'Longshot.exe');
+  assert.deepEqual(startCommand({ exe: starter, picked: true, gameDir }, { hosts }), { file: launcher, args: '--play' }, 'a starter picked by hand');
+
+  const moved = path.join(makeTempDir('aw-longshot-moved-'), 'Longshot');
+  const movedExe = launcherData(moved);
+  const asked = { exe: movedExe, gameDir: path.join(moved, 'versions') };
+  assert.deepEqual(startCommand(asked, { hosts }), { file: launcher, args: '' }, 'versions the launcher does not use: its window only');
+  settings({ format: 2, dataFolder: moved });
+  assert.deepEqual(startCommand(asked, { hosts }), { file: launcher, args: '--play' }, 'the data folder moved in its settings');
+  settings({ format: 2, buildsFolder: path.join(moved, 'versions') });
+  assert.deepEqual(startCommand(asked, { hosts }), { file: launcher, args: '--play' }, 'only the versions moved');
+});
+
+test('Play on a portable launcher starts the program beside its folder', () => {
+  const { hosts } = pc();
+  const root = makeTempDir('aw-longshot-portable-');
+  const program = write(path.join(root, 'LongshotLauncher-v2-windows-x64.exe'));
+  write(path.join(root, 'Longshot', '.portable'), '');
+  const exe = launcherData(path.join(root, 'Longshot', 'data'));
+  assert.deepEqual(startCommand({ exe, gameDir: path.join(root, 'Longshot', 'data', 'versions') }, { hosts }), { file: program, args: '--play' });
+});
+
+test('Play on Linux uses the AppImage and its settings folder', () => {
+  const data = makeTempDir('aw-longshot-linux-');
+  const hosts = [{ id: 'linux', kind: 'linux', env: { LOCALAPPDATA: data } }];
+  const exe = launcherData(path.join(data, 'longshot'), undefined, { linux: true });
+  const program = write(path.join(data, 'longshot', 'LongshotLauncher.AppImage'));
+  assert.deepEqual(startCommand({ exe, gameDir: path.join(data, 'longshot', 'versions') }, { hosts }), { file: program, args: '--play' });
+});
+
+test('Play leaves every other program, and the old Longshot layout, as they were', () => {
+  const { hosts } = pc();
+  const root = longshot(path.join(makeTempDir('aw-longshot-old-'), 'Longshot'));
+  assert.equal(startCommand({ exe: path.join(root, 'longshot.exe'), gameDir: root }, { hosts }), null);
+  assert.equal(startCommand({ exe: path.join(root, 'bin', 'longshot.exe'), gameDir: root }, { hosts }), null);
+  const dir = path.join(root, '..', 'new');
+  version(dir);
+  assert.equal(startCommand({ exe: 'C:\\Tools\\Mine.exe', picked: true, gameDir: dir }, { hosts }), null, 'a program picked by hand');
+  assert.equal(startCommand({ exe: 'C:\\Games\\Other\\Other.exe' }, { hosts }), null);
+});
+
+test('a built game with no starter around it never starts by itself', () => {
+  const { hosts, launcher } = pc();
+  const dir = path.join(makeTempDir('aw-longshot-bare-'), 'default');
+  const exe = write(path.join(dir, 'longshot-game.exe'));
+  write(path.join(dir, 'longshot_build.json'), '{}');
+  assert.throws(() => startCommand({ exe, gameDir: dir }, { hosts }), /Longshot Launcher/);
+  write(launcher);
+  assert.deepEqual(startCommand({ exe, gameDir: dir }, { hosts }), { file: launcher, args: '' });
+});
+
+test('the starter of a RecompLauncher install is still handed to RecompLauncher', () => {
+  const { local } = pc();
+  const appData = path.join(local, 'Roaming');
+  const hosts = [{ id: 'native', kind: 'native', env: { LOCALAPPDATA: local, APPDATA: appData } }];
+  const root = path.join(local, 'Recomp Library', 'longshot');
+  const exe = version(root);
+  write(path.join(root, 'recomplauncher.json'), '{"start":{"program":["Longshot.exe","Longshot"]}}');
+  write(path.join(appData, 'com.recomplauncher.app', 'library.json'), JSON.stringify({ installed: { longshot: { path: root, name: 'Longshot', exe: 'Longshot.exe' } } }));
+  const program = write(path.join(local, 'RecompLauncher', 'recomplauncher.exe'));
+  const start = startCommand({ exe, gameDir: root }, { hosts });
+  assert.deepEqual(recompLauncher.playCommand(start.file, { hosts }), { file: program, args: ['--play', 'longshot'], id: 'longshot' });
+  assert.equal(achievements._internal.launchedPortProgram(root), exe, 'timed on the built game');
 });

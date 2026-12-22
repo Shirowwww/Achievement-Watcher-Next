@@ -24,6 +24,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Longshot 4.** Ocarina of Time on Longshot 4 shows again as one game, whether you add the folder of
+  one version, the Longshot Launcher data folder or its portable folder. An update keeps the game and
+  its playtime, and Play goes through Longshot or its launcher.
+- **Medals in the list of Switch games.** Games followed by TrophyNX, on a console or in an emulator,
+  show gold, silver and bronze in their achievement list, not only in popups. Medals TrophyNX calls
+  platinum are listed as gold: they are ordinary achievements, not the end of the game.
 - **Installing or updating as administrator.** When the installer, or AW Next updating itself, ran with
   administrator rights for a single user, the installed files stayed readable by administrators only
   and AW Next no longer opened from its shortcut ("Windows cannot access the specified device, path or

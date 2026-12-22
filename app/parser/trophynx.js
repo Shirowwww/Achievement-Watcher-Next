@@ -13,6 +13,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { userDataDir } = require('../util/userDataPath.js');
 const switchCard = require('./switchCard.js');
+const { medalOf, medalType } = require('./trophyGrade.js');
 
 const { TITLE_ID, MAX_ID_LENGTH, MAX_TEXT_LENGTH, MAX_ACHIEVEMENTS, findChild, regularFilesIn, newestMtime, importedRoot } = switchCard;
 
@@ -101,7 +102,7 @@ function snapshotEntry(raw) {
     id: raw.id,
     name: text(raw.name) || raw.id,
     desc: text(raw.desc),
-    tier: TIERS.has(raw.tier) ? raw.tier : '',
+    tier: TIERS.has(raw.tier) || Number.isFinite(raw.points) ? medalOf(raw) : '',
     hidden: raw.hidden === true,
     progress: raw.progress === true,
     target: positive(raw.target, 1),
@@ -258,7 +259,7 @@ function achievementArt(dataDir, titleId, id) {
 
 function listEntry(entry, art, icon) {
   const own = art || icon;
-  return { name: entry.id, displayName: entry.name, description: entry.desc, hidden: entry.hidden ? 1 : 0, icon: own, icongray: own };
+  return { name: entry.id, displayName: entry.name, description: entry.desc, hidden: entry.hidden ? 1 : 0, icon: own, icongray: own, type: medalType(entry.tier) };
 }
 
 // The second argument (a language) is ignored: the list is in the language TrophyNX was set to.

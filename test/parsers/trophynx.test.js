@@ -27,6 +27,7 @@ trophynx._setCacheRoot(makeTempDir('aw-trophynx-icons-'));
 const BOTW = '01007EF00011E000';
 // Super Mario Odyssey: a title id with no letter in it.
 const ODYSSEY = '0100000000010000';
+const { platinumEarnedAt } = require('../../app/util/trophyStats.js');
 const T0 = 1766300000;
 
 function card(root, { dataPath = ['switch', 'TrophyNX'] } = {}) {
@@ -164,6 +165,40 @@ test('the library reads the source through its own reader, and watches the list 
   const files = achievementDataFiles([record]);
   assert.ok(files.includes(path.join(dataDir, 'unlocks', `${USER}.json`)));
   assert.ok(files.includes(path.join(dataDir, 'overlay', `${BOTW}.json`)));
+});
+
+test('the list carries the medal of each achievement, the one its popup is painted in', async () => {
+  const root = makeTempDir('aw-trophynx-medals-');
+  const dataDir = path.join(root, 'switch', 'TrophyNX');
+  writeSnapshot(dataDir, BOTW, 'Zelda', [
+    { id: 'own', name: 'own', tier: 'silver', points: 100 },
+    { id: 'p10', name: 'p10', tier: undefined, points: 10 },
+    { id: 'p25', name: 'p25', tier: undefined, points: 25 },
+    { id: 'p50', name: 'p50', tier: undefined, points: 50 },
+    { id: 'none', name: 'none', tier: undefined, points: undefined },
+    { id: 'top', name: 'top', tier: 'platinum' },
+    { id: 'p100', name: 'p100', tier: undefined, points: 100 },
+  ]);
+  const game = await trophynx.getGameData({ dataDir, titleId: BOTW });
+  assert.deepEqual(game.achievement.list.map((entry) => entry.type), ['S', 'B', 'S', 'G', undefined, 'G', 'G']);
+  assert.deepEqual([...trophynx.tiersOf({ dataDir, titleId: BOTW }).values()], ['silver', 'bronze', 'silver', 'gold', '', 'platinum', 'platinum']);
+});
+
+test("TrophyNX's platinum medals never make a game completed: a list can hold several", async () => {
+  const root = makeTempDir('aw-trophynx-platinum-');
+  const dataDir = path.join(root, 'switch', 'TrophyNX');
+  writeSnapshot(dataDir, BOTW, 'Zelda', [
+    { id: 'shrines', name: 'Every shrine', tier: 'platinum', points: 100 },
+    { id: 'koroks', name: 'Every Korok', tier: 'platinum', points: 100 },
+    { id: 'wake', name: 'Wake up', tier: 'bronze', points: 5 },
+  ]);
+  const game = await trophynx.getGameData({ dataDir, titleId: BOTW });
+  const earned = (names) => ({
+    ...game,
+    achievement: { ...game.achievement, unlocked: names.length, list: game.achievement.list.map((entry) => (names.includes(entry.name) ? { ...entry, Achieved: true, UnlockTime: T0 } : entry)) },
+  });
+  assert.equal(platinumEarnedAt(earned(['shrines'])), null, 'one platinum medal is not the game');
+  assert.equal(platinumEarnedAt(earned(['shrines', 'koroks', 'wake'])), T0, 'the whole list is');
 });
 
 test('a TrophyNX game is a Nintendo console game: never launched, reset, or asked of Steam', () => {

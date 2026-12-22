@@ -47,6 +47,7 @@ const { iconCacheDir: appIconCacheDir } = require(path.join(appPath, 'util/dataL
 const windowsShellLaunch = require(path.join(appPath, 'util/windowsShellLaunch.js'));
 const linuxGameLaunch = require(path.join(appPath, 'util/linuxGameLaunch.js'));
 const recompLauncher = require(path.join(appPath, 'util/recompLauncher.js'));
+const longshotPort = require(path.join(appPath, 'parser/longshotPort.js'));
 const { appHosts } = require(path.join(appPath, 'util/appHosts.js'));
 const { openExternalSafe } = require(path.join(appPath, 'util/externalLink.js'));
 const steamClientLinks = require(path.join(appPath, 'util/steamClientLinks.js'));
@@ -11047,6 +11048,13 @@ var app = {
         reportLaunchFailure((elevated && elevated.error) || (viaShell && viaShell.error) || error);
       };
       try {
+        // Longshot's built game refuses to start by itself: its starter or its launcher does.
+        const portFolder = gameRecord && gameRecord.knownPort === 'longshot' ? gameRecord.gameDir : '';
+        const portStart = longshotPort.startCommand({ exe: cfg.exe, picked: cfg.picked === true, gameDir: portFolder }, { hosts: appHosts() });
+        if (portStart) {
+          debug.log(`[${appid}] ${cfg.exe} is started by ${portStart.file} ${portStart.args || ''}`);
+          cfg = { ...cfg, exe: portStart.file, args: portStart.args === null ? cfg.args : portStart.args, loader: undefined };
+        }
         // A port RecompLauncher installed starts through the launcher, which hands it its settings;
         // the exe stays the game's, so playtime and live unlocks still follow its process.
         const viaRecompLauncher = recompLauncher.playCommand(cfg.exe, { hosts: appHosts() });
