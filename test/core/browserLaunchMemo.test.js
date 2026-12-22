@@ -38,19 +38,46 @@ test('a launch that works clears the memo, and a broken or future-dated one is i
   assert.equal(memo.failedRecently(userData), 0, 'a clock set back must not block the browser for days');
 });
 
-test('the main process launches with a short timeout, retries once with extensions on, and consults the memo', () => {
+const { launchInstalledBrowser, LAUNCH_TIMEOUT_MS } = require('../../app/util/puppeteerBrowser.js');
+
+test('an early exit is tried once more with extensions on, then no process launches again until a success', async () => {
+  const userData = makeTempDir('aw-browser-memo-');
+  const launches = [];
+  const failing = async (options) => {
+    launches.push(options);
+    throw new Error('Failed to launch the browser process: Code: 0');
+  };
+  const run = (launch) => launchInstalledBrowser({ userData }, { browsers: () => ['edge'], launch });
+  await assert.rejects(run(failing), /Code: 0/);
+  assert.deepEqual(launches.map((options) => options.args.includes('--disable-extensions')), [true, false]);
+  assert.ok(launches.every((options) => options.timeout === LAUNCH_TIMEOUT_MS));
+  assert.ok(LAUNCH_TIMEOUT_MS > 0 && LAUNCH_TIMEOUT_MS <= 20000, 'a launch that never answers gives up quickly');
+
+  assert.ok(memo.failedRecently(userData) > 0, 'on disk, for the other processes');
+  await assert.rejects(run(failing), /No usable browser/);
+  assert.equal(launches.length, 2);
+
+  memo.rememberFailure(userData, 'old', Date.now() - memo.RETRY_AFTER_MS - 1);
+  assert.equal(await run(async () => 'browser'), 'browser');
+  assert.equal(fs.existsSync(memo.memoFile(userData)), false, 'a success clears it');
+});
+
+test('a failure the disk refuses still holds for the session', () => {
+  const file = path.join(makeTempDir('aw-browser-memo-'), 'not-a-folder');
+  fs.writeFileSync(file, '');
+  memo.rememberFailure(file, 'boom');
+  assert.ok(memo.failedRecently(file) > 0);
+  memo.forgetFailure(file);
+  assert.equal(memo.failedRecently(file), 0);
+});
+
+test('the main process launches through the shared launcher and consults the memo', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
-  const start = src.indexOf('async function launchPuppeteerBrowser(');
-  const end = src.indexOf('\n}\n', start);
-  assert.ok(start !== -1 && end !== -1, 'launchPuppeteerBrowser found');
-  const launcher = src.slice(start, end);
-  assert.match(launcher, /timeout: PUPPETEER_LAUNCH_TIMEOUT_MS/);
-  assert.match(launcher, /launchOnce\(executablePath, true\)/);
-  assert.match(launcher, /memo\.rememberFailure\(userData/);
-  assert.match(launcher, /memo\.forgetFailure\(userData\)/);
-  const startAt = src.indexOf('async function startPuppeteer(');
-  assert.ok(startAt !== -1);
-  assert.match(src.slice(startAt, src.indexOf('\n}\n', startAt)), /browserLaunchBlockedSince\(\)/);
-  const timeout = Number((src.match(/const PUPPETEER_LAUNCH_TIMEOUT_MS = (\d+);/) || [])[1]);
-  assert.ok(timeout > 0 && timeout <= 20000, 'a launch that never answers gives up quickly');
+  const body = (name) => {
+    const start = src.indexOf(`async function ${name}(`);
+    assert.ok(start !== -1, `${name} found`);
+    return src.slice(start, src.indexOf('\n}\n', start));
+  };
+  assert.match(body('launchPuppeteerBrowser'), /launchInstalledBrowser\(\{\s*userData,/);
+  assert.match(body('startPuppeteer'), /browserLaunchBlockedSince\(\)/);
 });

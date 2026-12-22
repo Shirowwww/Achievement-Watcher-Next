@@ -5,7 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
 const { EventEmitter } = require('node:events');
+const { makeTempDir } = require('../helpers/tempDir');
 
 const pb = require('../../app/util/puppeteerBrowser.js');
 
@@ -107,6 +109,7 @@ test('a failed launch removes its profile and rethrows', async () => {
       {
         root: 'T',
         mkdtemp: async (prefix) => `${prefix}X2`,
+        killOn: async () => {},
         remove: async (dir) => {
           removed.push(dir);
           return true;
@@ -395,4 +398,102 @@ test('every Puppeteer browser in the app is launched through launchWithProfile',
     assert.ok(!/puppeteer\.use\(/.test(text), `${file} registers the stealth plugin again`);
     assert.ok(!/require\('puppeteer-extra'\)/.test(text), `${file} reaches puppeteer-extra around getPuppeteer`);
   }
+});
+
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const idle = (...args) => spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', '--', ...args], { stdio: 'ignore', windowsHide: true });
+const exited = (child) => (child.exitCode !== null || child.signalCode !== null ? Promise.resolve() : new Promise((resolve) => child.once('exit', resolve)));
+const deadPid = () => spawnSync(process.execPath, ['-e', '']).pid;
+
+test('a failed launch kills the browser it left on its profile, and no other', async () => {
+  const root = makeTempDir('aw-launch-');
+  const others = [idle('--user-data-dir=C:\\Users\\me\\Edge\\User Data'), idle(`--user-data-dir=${path.join(root, `${pb.PROFILE_PREFIX}Other1`)}`)];
+  let survivor;
+  let profile;
+  try {
+    await assert.rejects(
+      pb.launchWithProfile(
+        {
+          launch: async ({ userDataDir }) => {
+            profile = userDataDir;
+            survivor = idle(`--user-data-dir=${userDataDir}`);
+            throw new Error('Failed to launch the browser process: Code: 0');
+          },
+        },
+        {},
+        { root }
+      ),
+      /Code: 0/
+    );
+    await Promise.race([exited(survivor), new Promise((resolve) => setTimeout(resolve, 5000))]);
+    assert.equal(alive(survivor.pid), false, 'the browser left behind is gone');
+    assert.equal(fs.existsSync(profile), false);
+    assert.ok(others.every((child) => alive(child.pid)), 'the user browser and another profile keep running');
+  } finally {
+    for (const child of [...others, survivor]) if (child) child.kill('SIGKILL');
+    await Promise.all(others.map(exited));
+  }
+});
+
+test('killBrowsersOn looks again for a hand-over, matches the exact folder and never throws', async () => {
+  const dir = path.join('T', `${pb.PROFILE_PREFIX}AbC123`);
+  const looks = [
+    [
+      { pid: 11, command: 'msedge.exe --profile-directory=Default' },
+      { pid: 12, command: `msedge.exe --user-data-dir=${dir}4` },
+      { pid: process.pid, command: dir },
+    ],
+    [{ pid: 13, command: `"msedge.exe" "--user-data-dir=${dir}" --flag` }],
+  ];
+  const killed = [];
+  const kill = (pid) => {
+    killed.push(pid);
+    throw new Error('ESRCH');
+  };
+  await pb.killBrowsersOn([dir], { list: async () => looks.shift(), kill, wait: noWait });
+  assert.deepEqual(killed, [13]);
+  await pb.killBrowsersOn([dir], { list: async () => Promise.reject(new Error('no PowerShell')), kill, wait: noWait });
+  await pb.killBrowsersOn([os.tmpdir()], { list: async () => assert.fail('not a profile'), kill, wait: noWait });
+});
+
+test('the sweep kills the browser of a dead owner, never one of a live or unknown owner', async () => {
+  const root = makeTempDir('aw-sweep-');
+  const make = (name, owner, ageMs) => {
+    const dir = path.join(root, `${pb.PROFILE_PREFIX}${name}`);
+    fs.mkdirSync(dir);
+    if (owner) fs.writeFileSync(path.join(dir, pb.OWNER_FILE), String(owner));
+    const at = (Date.now() - ageMs) / 1000;
+    fs.utimesSync(dir, at, at);
+    return dir;
+  };
+  const old = pb.STALE_PROFILE_MS + 60000;
+  const dead = make('Dead01', deadPid(), 1000);
+  const live = make('Live01', process.pid, old);
+  const unknown = make('None01', null, old);
+  const killed = [];
+  const removed = await pb.sweepStaleProfiles({ root, held: async () => true, killOn: async (dirs) => killed.push(...dirs) });
+  assert.equal(removed, 1);
+  assert.deepEqual(killed, [dead]);
+  assert.equal(fs.existsSync(dead), false);
+  assert.ok(fs.existsSync(live) && fs.existsSync(unknown));
+});
+
+test('a launch records its owner in the profile', async () => {
+  const root = makeTempDir('aw-launch-');
+  const { browser } = fakeBrowser();
+  let owner;
+  await pb.launchWithProfile(
+    { launch: async ({ userDataDir }) => ((owner = fs.readFileSync(path.join(userDataDir, pb.OWNER_FILE), 'utf8')), browser) },
+    {},
+    { root }
+  );
+  assert.equal(Number(owner), process.pid);
+  pb.disposeBrowsersSync({ pause: () => {} });
 });

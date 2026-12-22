@@ -9,6 +9,8 @@ const fs = require('fs');
 const path = require('path');
 
 const RETRY_AFTER_MS = 6 * 60 * 60 * 1000;
+// Failures the disk would not take, held for this session only.
+const unsaved = new Map();
 
 function memoFile(userDataPath) {
   return path.join(userDataPath, 'cache', 'browser-launch.json');
@@ -16,12 +18,13 @@ function memoFile(userDataPath) {
 
 // The time of the remembered failure while it still holds, else 0.
 function failedRecently(userDataPath, now = Date.now()) {
+  let at;
   try {
-    const at = Number(JSON.parse(fs.readFileSync(memoFile(userDataPath), 'utf8')).failedAt);
-    return Number.isFinite(at) && at <= now && now - at < RETRY_AFTER_MS ? at : 0;
+    at = Number(JSON.parse(fs.readFileSync(memoFile(userDataPath), 'utf8')).failedAt);
   } catch {
-    return 0;
+    at = unsaved.get(userDataPath);
   }
+  return Number.isFinite(at) && at <= now && now - at < RETRY_AFTER_MS ? at : 0;
 }
 
 function rememberFailure(userDataPath, reason, now = Date.now()) {
@@ -30,11 +33,12 @@ function rememberFailure(userDataPath, reason, now = Date.now()) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({ failedAt: now, reason: String(reason || '').slice(0, 500) }));
   } catch {
-    /* the in-session flag still holds */
+    unsaved.set(userDataPath, now);
   }
 }
 
 function forgetFailure(userDataPath) {
+  unsaved.delete(userDataPath);
   try {
     fs.rmSync(memoFile(userDataPath), { force: true });
   } catch {

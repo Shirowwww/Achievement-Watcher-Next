@@ -3872,33 +3872,14 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Edge ships with Windows 10/11 and is Chromium-based, so puppeteer can drive it exactly like Chrome
-// (stealth plugin works at the CDP layer). Using it as fallback avoids bundling a second browser.
-function findInstalledEdge() {
-  if (process.platform !== 'win32') return null;
-  const roots = [process.env['ProgramFiles(x86)'], process.env['ProgramFiles'], 'C:\\Program Files (x86)', 'C:\\Program Files'];
-  for (const root of roots) {
-    if (!root) continue;
-    const p = path.join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe');
-    if (fs.existsSync(p)) return p;
-  }
-  return null;
-}
-
 /*
   When no installed browser can be launched at all, every later browser-backed lookup is going to
   fail the same way. Without this each game re-ran the whole launch attempt (~20s of dead wait each)
   before falling through to the cheaper sources. The failure is kept on disk for a few hours
   (util/browserLaunchMemo.js), since a PC where it fails fails at every start (#269).
 */
-let browserLaunchFailedAt = null;
-const PUPPETEER_LAUNCH_TIMEOUT_MS = 15000;
-
 function browserLaunchBlockedSince() {
-  const memo = require('../util/browserLaunchMemo.js');
-  if (browserLaunchFailedAt === null) browserLaunchFailedAt = memo.failedRecently(userData);
-  if (browserLaunchFailedAt && Date.now() - browserLaunchFailedAt >= memo.RETRY_AFTER_MS) browserLaunchFailedAt = 0;
-  return browserLaunchFailedAt;
+  return require('../util/browserLaunchMemo.js').failedRecently(userData);
 }
 
 function puppeteerSingle() {
@@ -3907,72 +3888,12 @@ function puppeteerSingle() {
 }
 
 async function launchPuppeteerBrowser(headless) {
-  const { getPuppeteer, launchWithProfile } = require('../util/puppeteerBrowser.js');
-  const puppeteer = getPuppeteer();
-  const ChromeLauncher = require('chrome-launcher');
-  // Picked per-platform: getInstallations()[0] may be undefined when Chrome is not installed.
-  const installedChromePath =
-    process.platform === 'darwin'
-      ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-      : ChromeLauncher.Launcher.getInstallations()[0];
-  // Browser preference: installed Chrome, then Edge (included with supported Windows versions).
-  const browserPaths = [installedChromePath, findInstalledEdge()].filter(
-    (browserPath, index, paths) => browserPath && fs.existsSync(browserPath) && paths.indexOf(browserPath) === index
-  );
-  // --no-first-run / --no-default-browser-check matter for Edge above all: without them the browser's
-  // first-run experience exits the process we are waiting on (bare "Code: 0" failure).
-  const launchArgs = [
-    '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding',
-    '--disable-extensions',
-    '--no-first-run',
-    '--no-default-browser-check',
-  ];
-  if (browserPaths.length === 0) throw new Error('Steam scraping requires Google Chrome or Microsoft Edge.');
-  const memo = require('../util/browserLaunchMemo.js');
-  let browser = null;
-  let lastError;
-  const launchOnce = (executablePath, enableExtensions) =>
-    launchWithProfile(
-      puppeteer,
-      {
-        headless: Boolean(headless),
-        executablePath,
-        timeout: PUPPETEER_LAUNCH_TIMEOUT_MS,
-        enableExtensions,
-        args: enableExtensions ? launchArgs.filter((arg) => arg !== '--disable-extensions') : launchArgs,
-      },
-      { log: (line) => debug.log(`puppeteer: ${line}`) }
-    );
-  for (const executablePath of browserPaths) {
-    try {
-      browser = await launchOnce(executablePath, false);
-      break;
-    } catch (err) {
-      lastError = err;
-      debug.log(`puppeteer: browser launch failed for ${executablePath} (${err.message})`);
-    }
-    // A policy that forces extensions makes the browser quit at once on --disable-extensions
-    // (Puppeteer's troubleshooting notes): an early exit is tried once more with them allowed.
-    if (!/Failed to launch the browser process/i.test(String(lastError && lastError.message))) continue;
-    try {
-      browser = await launchOnce(executablePath, true);
-      debug.log(`puppeteer: ${executablePath} started once extensions were allowed`);
-      break;
-    } catch (err) {
-      lastError = err;
-      debug.log(`puppeteer: browser launch failed again with extensions allowed (${String(err.message).split('\n')[0]})`);
-    }
-  }
-  if (!browser) {
-    browserLaunchFailedAt = Date.now();
-    memo.rememberFailure(userData, lastError && lastError.message, browserLaunchFailedAt);
-    throw lastError;
-  }
-  if (browserLaunchFailedAt !== 0) {
-    browserLaunchFailedAt = 0;
-    memo.forgetFailure(userData);
-  }
+  const browser = await require('../util/puppeteerBrowser.js').launchInstalledBrowser({
+    userData,
+    headless: Boolean(headless),
+    args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'],
+    log: (line) => debug.log(`puppeteer: ${line}`),
+  });
   try {
     return { browser, context: await browser.createBrowserContext() };
   } catch (err) {

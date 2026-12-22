@@ -35,6 +35,9 @@ renamed in 3.9.0 and the history is kept under one file.
   administrator rights for a single user, the installed files stayed readable by administrators only
   and AW Next no longer opened from its shortcut ("Windows cannot access the specified device, path or
   file"). Running the new installer over such an install repairs it.
+- **Hundreds of Edge processes.** On a PC where Edge or Chrome fails to start for AW Next, the lookups
+  on Exophase started it again for every game and could leave its processes running until the PC
+  froze. A failed browser is now closed completely, and AW Next waits a few hours before trying again.
 - **Remember seen unlocks.** A game still installed whose save was deleted keeps the unlocks AW Next
   saw, as it did before 3.13.2.
 - **GTA VI achievements.** A progress folder that was out of reach for a while, on an external drive

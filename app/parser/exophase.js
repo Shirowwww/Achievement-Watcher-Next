@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { lazyRequire } = require('../util/lazyRequire.js');
+const { knownUserDataDir } = require('../util/userDataPath.js');
 const request = lazyRequire('request-zero');
 const htmlParser = require('node-html-parser');
 
@@ -396,47 +397,32 @@ async function loadPageStatic(url, requestImpl = request) {
   }
 }
 
-// Same installed-browser preference as init.js startPuppeteer (Chrome then Edge): drive a real
-// local Chromium so no browser download is ever needed. Kept private here because this module
-// must work from both the renderer (steam.js) and the main process.
-function findInstalledEdge() {
-  if (process.platform !== 'win32') return null;
-  const roots = [process.env['ProgramFiles(x86)'], process.env['ProgramFiles'], 'C:\\Program Files (x86)', 'C:\\Program Files'];
-  for (const root of roots) {
-    if (!root) continue;
-    const p = path.join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe');
-    if (fs.existsSync(p)) return p;
-  }
-  return null;
+function launchBrowser() {
+  return require('../util/puppeteerBrowser.js').launchInstalledBrowser({
+    userData: knownUserDataDir(),
+    args: ['--disable-blink-features=AutomationControlled'],
+    log: (line) => debug.log(`exophase: ${line}`),
+  });
 }
 
-async function launchBrowser() {
-  // Shared with init.js: one stealth registration per process, and a profile folder of its own.
-  const { getPuppeteer, launchWithProfile } = require('../util/puppeteerBrowser.js');
-  const puppeteer = getPuppeteer();
-  const ChromeLauncher = require('chrome-launcher');
-  const installedChromePath =
-    process.platform === 'darwin'
-      ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-      : ChromeLauncher.Launcher.getInstallations()[0];
-  const browserPaths = [installedChromePath, findInstalledEdge()].filter(
-    (browserPath, index, paths) => browserPath && fs.existsSync(browserPath) && paths.indexOf(browserPath) === index
-  );
-  if (browserPaths.length === 0) throw new Error('Exophase fallback requires Google Chrome or Microsoft Edge.');
-  let lastError;
-  for (const executablePath of browserPaths) {
-    try {
-      return await launchWithProfile(
-        puppeteer,
-        { headless: true, executablePath, args: ['--disable-blink-features=AutomationControlled', '--disable-extensions'] },
-        { log: (line) => debug.log(`exophase: ${line}`) }
-      );
-    } catch (err) {
-      lastError = err;
-      debug.log(`exophase: browser launch failed for ${executablePath} (${err.message})`);
-    }
+// Lookups running together share one browser, closed by the last of them.
+let browserUsers = 0;
+let singleBrowser = null;
+
+async function releaseBrowser() {
+  browserUsers -= 1;
+  if (browserUsers === 0) await singleBrowser.close((browser) => browser.close().catch(() => {}));
+}
+
+async function acquireBrowser() {
+  if (!singleBrowser) singleBrowser = require('../util/puppeteerBrowser.js').createSingleBrowser(launchBrowser);
+  browserUsers += 1;
+  try {
+    return await singleBrowser.get();
+  } catch (err) {
+    await releaseBrowser();
+    throw err;
   }
-  throw lastError;
 }
 
 async function newBrowserPage(browser) {
@@ -536,6 +522,7 @@ async function fetchExophaseAchievementsMultiLang(options = {}) {
   let browser = null;
   let browserPage = null;
   let useBrowser = false;
+  let staticStatus = 0;
 
   // Static request first; on a block (Cloudflare/403) switch this whole fetch session over to the
   // stealth browser. `null` html with an ok status means "page loaded but no awards" (bad slug).
@@ -552,11 +539,13 @@ async function fetchExophaseAchievementsMultiLang(options = {}) {
       try {
         const { html, status } = await loadPageStatic(url, options.requestImpl);
         if (!looksBlocked(html, status)) return { html, status };
+        staticStatus = 403;
         debug.log(`exophase: static fetch blocked (${status}) - switching to stealth browser`);
       } catch (err) {
         // A rate limit is not a Cloudflare challenge: the browser would only be refused too.
         if (err && Number(err.code) === 429 && pauseOnRefusal(429, err.headers)) throw pausedError();
         debug.log(`exophase: static fetch failed (${err.code || err.message || err}) - switching to stealth browser`);
+        staticStatus = Number(err && err.code) || 0;
         // Only an unreachable host counts: a block is an answer, and the browser is the reply to it.
         if (circuit.recordFailure(err)) {
           debug.log(`exophase: host unreachable, skipping it for ${Math.round(circuit.cooldownMs / 60000)} min`);
@@ -566,7 +555,13 @@ async function fetchExophaseAchievementsMultiLang(options = {}) {
       useBrowser = true;
     }
     if (!browser) {
-      browser = await launchBrowser();
+      try {
+        browser = await acquireBrowser();
+      } catch (err) {
+        // Without a browser a block stands. The "paused" code keeps callers from recording "no list".
+        if (pauseOnRefusal(staticStatus)) throw pausedError();
+        throw Object.assign(new Error(`Exophase needs a browser: ${String(err.message).split('\n')[0]}`), { code: 'exophase-paused' });
+      }
       browserPage = await newBrowserPage(browser);
     }
     const page = await loadPageBrowser(browserPage, url);
@@ -663,7 +658,7 @@ async function fetchExophaseAchievementsMultiLang(options = {}) {
     };
   } finally {
     if (browserPage) await browserPage.close().catch(() => {});
-    if (browser) await browser.close().catch(() => {});
+    if (browser) await releaseBrowser();
   }
 }
 
