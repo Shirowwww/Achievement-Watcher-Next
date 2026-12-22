@@ -3840,6 +3840,8 @@
     "playtime-hint": "Molette ou flèches pour ajuster",
     "playtime-restore": "Valeur d'origine",
     "playtime-reset": "Remettre à zéro",
+    "playtime-reset-confirm-title": "Remettre à zéro le temps de jeu de {game} ?",
+    "playtime-reset-confirm-message": "Son total revient à zéro. C'est irréversible.",
     "cover-preview": "Aperçu",
     "cover-fit": "Dans la tuile",
     "cover-fit-fill": "Remplir",

@@ -3840,6 +3840,8 @@
     "playtime-hint": "使用滾輪或方向鍵調整",
     "playtime-restore": "原始值",
     "playtime-reset": "重設為零",
+    "playtime-reset-confirm-title": "要重設 {game} 的遊玩時數嗎？",
+    "playtime-reset-confirm-message": "總時數會歸零，且無法復原。",
     "cover-preview": "預覽",
     "cover-fit": "符合方塊",
     "cover-fit-fill": "填滿",

@@ -3840,6 +3840,8 @@
     "playtime-hint": "Upravte kolieskom alebo šípkami",
     "playtime-restore": "Pôvodná hodnota",
     "playtime-reset": "Vynulovať",
+    "playtime-reset-confirm-title": "Vynulovať čas hrania hry {game}?",
+    "playtime-reset-confirm-message": "Celkový čas sa vráti na nulu. Túto akciu nemožno vrátiť späť.",
     "cover-preview": "Náhľad",
     "cover-fit": "Prispôsobiť dlaždici",
     "cover-fit-fill": "Vyplniť",

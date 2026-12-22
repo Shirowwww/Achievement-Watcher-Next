@@ -1417,7 +1417,7 @@ function autoByml(trees, diff, opts = {}) {
 const MEM_TYPES = ['u8', 'u16', 'u32', 'u64', 's8', 's16', 's32', 's64', 'i8', 'i16', 'i32', 'i64', 'f32', 'f64', 'float', 'double'];
 const MEM_CMPS = ['>=', '>', '<=', '<', '==', '=', '!=', '&'];
 function parseMemAddress(text) {
-  const m = /^\s*(\[\s*)*(main|heap|alias)\s*(?:([+-])\s*(?:0x)?([0-9a-f]{1,16}))?((?:\s*\]\s*(?:[+-]\s*(?:0x)?[0-9a-f]{1,16})?)*)\s*$/i.exec(String(text));
+  const m = /^\s*(\[\s*)*(main|heap|alias)\s*(?:([+-])\s*(?:0x)?([0-9a-f]{1,16}))?((?:\s*\](?:\s*[+-]\s*(?:0x)?[0-9a-f]{1,16})?)*)\s*$/i.exec(String(text));
   if (!m) return null;
   const depth = (String(text).match(/\[/g) || []).length;
   const tail = [...(m[5] || '').matchAll(/\]\s*(?:([+-])\s*(?:0x)?([0-9a-f]{1,16}))?/gi)];

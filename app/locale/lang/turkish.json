@@ -3840,6 +3840,8 @@
     "playtime-hint": "Ayarlamak için tekerleği veya ok tuşlarını kullan",
     "playtime-restore": "Özgün değer",
     "playtime-reset": "Sıfıra döndür",
+    "playtime-reset-confirm-title": "{game} için oynama süresi sıfırlansın mı?",
+    "playtime-reset-confirm-message": "Toplam süre sıfıra döner. Bu işlem geri alınamaz.",
     "cover-preview": "Önizleme",
     "cover-fit": "Karoya sığdır",
     "cover-fit-fill": "Doldur",

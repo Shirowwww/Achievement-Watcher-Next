@@ -3840,6 +3840,8 @@
     "playtime-hint": "Коліщатко миші або стрілки для налаштування",
     "playtime-restore": "Початкове значення",
     "playtime-reset": "Скинути до нуля",
+    "playtime-reset-confirm-title": "Скинути час гри в {game}?",
+    "playtime-reset-confirm-message": "Загальний час повернеться до нуля. Цю дію не можна скасувати.",
     "cover-preview": "Попередній перегляд",
     "cover-fit": "За розміром плитки",
     "cover-fit-fill": "Заповнити",

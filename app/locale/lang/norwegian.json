@@ -3840,6 +3840,8 @@
     "playtime-hint": "Bruk musehjulet eller piltastene for å justere",
     "playtime-restore": "Opprinnelig verdi",
     "playtime-reset": "Nullstill til null",
+    "playtime-reset-confirm-title": "Nullstille spilletiden for {game}?",
+    "playtime-reset-confirm-message": "Totalen går tilbake til null. Dette kan ikke angres.",
     "cover-preview": "Forhåndsvisning",
     "cover-fit": "Tilpass i flisen",
     "cover-fit-fill": "Fyll",

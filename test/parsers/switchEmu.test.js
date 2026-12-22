@@ -393,3 +393,11 @@ test('unlocks kept before profiles were told apart still show, on every profile'
   assert.deepEqual(await achievedIds(record.data), ['boss_false_knight', 'charm_first']);
   assert.equal(JSON.parse(fs.readFileSync(rules.storeFile(), 'utf8'))[HOLLOW].charm_first, T0, 'never rewritten under a profile');
 });
+
+test('a crafted memory address in a downloaded list cannot stall the check', () => {
+  const { parseMemAddress } = require('../../app/parser/trophynxEngine/engine.js');
+  assert.equal(parseMemAddress('[ [ main + 0x10 ] - 8 ] ').region, 'main');
+  const started = Date.now();
+  assert.equal(parseMemAddress(`main${' ]'.repeat(40)}!`), null);
+  assert.ok(Date.now() - started < 1000);
+});

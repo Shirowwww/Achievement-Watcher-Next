@@ -2741,6 +2741,21 @@ function paintLastPlayed(appid, seconds) {
   }
 }
 
+// One click on the wrong line of the menu wiped the counter, and nothing brings it back.
+function confirmPlaytimeReset(appid, game) {
+  const answer = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'warning',
+    title: 'Achievement Watcher Next',
+    message: t('playtime-reset-confirm-title', 'Reset the playtime of {game}?', 'Remettre à zéro le temps de jeu de {game} ?', { game: (game && gameTitleOf(game)) || appid }),
+    detail: t('playtime-reset-confirm-message', 'Its total goes back to zero. This cannot be undone.', 'Son total revient à zéro. C’est irréversible.'),
+    buttons: [t('cancel', 'Cancel', 'Annuler'), t('playtime-reset', 'Reset to zero', 'Remettre à zéro')],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+  });
+  return answer === 1;
+}
+
 function editLastPlayedMenuItem(appid, game) {
   return new remote.MenuItem({
     label: t('edit-last-played', 'Edit last played…', 'Modifier la dernière partie…'),
@@ -7749,6 +7764,7 @@ var app = {
             new MenuItem({
               label: $('#game-list').attr('data-ctx-resetplaytime') || '',
               async click() {
+                if (!confirmPlaytimeReset(appid, ctxGame)) return;
                 self.css('pointer-events', 'none');
                 await PlaytimeTracking.reset(appid).catch((err) => debug.error(err));
                 paintTilePlaytime(appid);

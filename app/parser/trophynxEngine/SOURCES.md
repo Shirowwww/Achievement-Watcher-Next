@@ -15,6 +15,8 @@ repository's `builds` branch and keeps a checked copy.
 
 - Each file starts with one comment line naming its source, commit and licence.
 - Line endings are LF, and em and en dashes (in comments and messages only) are plain hyphens.
+- `parseMemAddress`'s pattern accepts the same addresses without the exponential backtracking a crafted
+  list could trigger.
 - Nothing else: the code is upstream's, so lint skips this folder (`.oxlintrc.json`).
 
 ## Updating

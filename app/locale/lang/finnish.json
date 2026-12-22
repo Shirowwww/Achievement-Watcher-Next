@@ -3840,6 +3840,8 @@
     "playtime-hint": "Säädä rullalla tai nuolinäppäimillä",
     "playtime-restore": "Alkuperäinen arvo",
     "playtime-reset": "Nollaa",
+    "playtime-reset-confirm-title": "Nollataanko pelin {game} peliaika?",
+    "playtime-reset-confirm-message": "Kokonaisaika palautuu nollaan. Tätä ei voi kumota.",
     "cover-preview": "Esikatselu",
     "cover-fit": "Sovita ruutuun",
     "cover-fit-fill": "Täytä",

@@ -3840,6 +3840,8 @@
     "playtime-hint": "Колесо мыши или стрелки для настройки",
     "playtime-restore": "Исходное значение",
     "playtime-reset": "Сбросить до нуля",
+    "playtime-reset-confirm-title": "Сбросить время игры в {game}?",
+    "playtime-reset-confirm-message": "Общее время обнулится. Это действие необратимо.",
     "cover-preview": "Предпросмотр",
     "cover-fit": "По размеру плитки",
     "cover-fit-fill": "Заполнить",

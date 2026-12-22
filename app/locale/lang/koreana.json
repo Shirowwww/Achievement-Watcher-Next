@@ -3840,6 +3840,8 @@
     "playtime-hint": "휠 또는 화살표 키로 조절",
     "playtime-restore": "원래 값",
     "playtime-reset": "0으로 초기화",
+    "playtime-reset-confirm-title": "{game}의 플레이 시간을 초기화할까요?",
+    "playtime-reset-confirm-message": "누적 시간이 0으로 돌아갑니다. 되돌릴 수 없습니다.",
     "cover-preview": "미리 보기",
     "cover-fit": "타일에 맞추기",
     "cover-fit-fill": "채우기",

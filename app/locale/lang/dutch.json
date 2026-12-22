@@ -3840,6 +3840,8 @@
     "playtime-hint": "Scrollwiel of pijltoetsen om aan te passen",
     "playtime-restore": "Oorspronkelijke waarde",
     "playtime-reset": "Terugzetten op nul",
+    "playtime-reset-confirm-title": "De speeltijd van {game} terugzetten op nul?",
+    "playtime-reset-confirm-message": "Het totaal gaat terug naar nul. Dit kan niet ongedaan worden gemaakt.",
     "cover-preview": "Voorbeeld",
     "cover-fit": "Passend in de tegel",
     "cover-fit-fill": "Vullen",

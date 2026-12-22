@@ -3840,6 +3840,8 @@
     "playtime-hint": "Gunakan roda mouse atau tombol panah untuk menyesuaikan",
     "playtime-restore": "Nilai asli",
     "playtime-reset": "Setel ulang ke nol",
+    "playtime-reset-confirm-title": "Setel ulang waktu bermain {game} ke nol?",
+    "playtime-reset-confirm-message": "Totalnya kembali ke nol. Tindakan ini tidak dapat dibatalkan.",
     "cover-preview": "Pratinjau",
     "cover-fit": "Sesuaikan di kotak",
     "cover-fit-fill": "Isi",

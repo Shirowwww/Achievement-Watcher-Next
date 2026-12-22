@@ -3840,6 +3840,8 @@
     "playtime-hint": "ホイールまたは矢印キーで調整",
     "playtime-restore": "元の値",
     "playtime-reset": "0 にリセット",
+    "playtime-reset-confirm-title": "{game} のプレイ時間をリセットしますか？",
+    "playtime-reset-confirm-message": "合計は 0 に戻ります。元に戻せません。",
     "cover-preview": "プレビュー",
     "cover-fit": "タイルに合わせる",
     "cover-fit-fill": "塗りつぶし",

@@ -3840,6 +3840,8 @@
     "playtime-hint": "Állítsd görgővel vagy nyílgombokkal",
     "playtime-restore": "Eredeti érték",
     "playtime-reset": "Nullázás",
+    "playtime-reset-confirm-title": "Nullázod a(z) {game} játékidejét?",
+    "playtime-reset-confirm-message": "Az összesített idő nullára áll vissza. A művelet nem vonható vissza.",
     "cover-preview": "Előnézet",
     "cover-fit": "Illesztés a csempébe",
     "cover-fit-fill": "Kitöltés",

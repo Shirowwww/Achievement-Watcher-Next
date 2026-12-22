@@ -3840,6 +3840,8 @@
     "playtime-hint": "Mit Mausrad oder Pfeiltasten anpassen",
     "playtime-restore": "Ursprünglicher Wert",
     "playtime-reset": "Auf null zurücksetzen",
+    "playtime-reset-confirm-title": "Spielzeit von {game} auf null zurücksetzen?",
+    "playtime-reset-confirm-message": "Die Gesamtzeit beginnt wieder bei null. Das lässt sich nicht rückgängig machen.",
     "cover-preview": "Vorschau",
     "cover-fit": "In die Kachel einpassen",
     "cover-fit-fill": "Füllen",

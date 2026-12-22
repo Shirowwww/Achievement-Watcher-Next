@@ -3840,6 +3840,8 @@
     "playtime-hint": "使用滚轮或方向键调整",
     "playtime-restore": "原始值",
     "playtime-reset": "重置为零",
+    "playtime-reset-confirm-title": "要重置 {game} 的游戏时长吗？",
+    "playtime-reset-confirm-message": "总时长将归零，此操作无法撤销。",
     "cover-preview": "预览",
     "cover-fit": "适应方块",
     "cover-fit-fill": "填充",

@@ -3840,6 +3840,8 @@
     "playtime-hint": "Rueda o flechas para ajustar",
     "playtime-restore": "Valor original",
     "playtime-reset": "Restablecer a cero",
+    "playtime-reset-confirm-title": "¿Restablecer a cero el tiempo de juego de {game}?",
+    "playtime-reset-confirm-message": "Su total vuelve a cero. Esta acción no se puede deshacer.",
     "cover-preview": "Vista previa",
     "cover-fit": "Ajustar al mosaico",
     "cover-fit-fill": "Rellenar",

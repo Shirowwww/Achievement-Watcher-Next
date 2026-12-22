@@ -3840,6 +3840,8 @@
     "playtime-hint": "Dùng con lăn hoặc phím mũi tên để chỉnh",
     "playtime-restore": "Giá trị gốc",
     "playtime-reset": "Đặt về không",
+    "playtime-reset-confirm-title": "Đặt lại thời gian chơi của {game}?",
+    "playtime-reset-confirm-message": "Tổng thời gian sẽ về không. Việc này không thể hoàn tác.",
     "cover-preview": "Xem trước",
     "cover-fit": "Vừa trong ô",
     "cover-fit-fill": "Lấp đầy",

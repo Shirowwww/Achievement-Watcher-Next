@@ -3840,6 +3840,8 @@
     "playtime-hint": "Użyj kółka lub strzałek, aby dostosować",
     "playtime-restore": "Wartość pierwotna",
     "playtime-reset": "Zeruj",
+    "playtime-reset-confirm-title": "Wyzerować czas gry w {game}?",
+    "playtime-reset-confirm-message": "Łączny czas wróci do zera. Tej operacji nie można cofnąć.",
     "cover-preview": "Podgląd",
     "cover-fit": "Dopasuj do kafelka",
     "cover-fit-fill": "Wypełnij",

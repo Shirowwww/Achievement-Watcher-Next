@@ -3840,6 +3840,8 @@
     "playtime-hint": "Ροδέλα ή βέλη για ρύθμιση",
     "playtime-restore": "Αρχική τιμή",
     "playtime-reset": "Μηδενισμός",
+    "playtime-reset-confirm-title": "Μηδενισμός του χρόνου παιχνιδιού για το {game};",
+    "playtime-reset-confirm-message": "Ο συνολικός χρόνος επιστρέφει στο μηδέν. Η ενέργεια δεν αναιρείται.",
     "cover-preview": "Προεπισκόπηση",
     "cover-fit": "Προσαρμογή στο πλακίδιο",
     "cover-fit-fill": "Γέμισμα",

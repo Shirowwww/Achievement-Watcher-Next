@@ -26,6 +26,9 @@ renamed in 3.9.0 and the history is kept under one file.
   saw, as it did before 3.13.2.
 - **GTA VI achievements.** A progress folder that was out of reach for a while, on an external drive
   for example, no longer announces its old unlocks again when it comes back.
+- **Reset playtime.** The right-click menu now asks before setting a game's playtime back to zero.
+- **Nintendo Switch lists.** A malformed TrophyNX achievement list can no longer freeze AW Next while it
+  is being checked.
 
 ## 3.13.2 - 2026-12-21
 

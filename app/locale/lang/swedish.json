@@ -3840,6 +3840,8 @@
     "playtime-hint": "Använd mushjulet eller piltangenterna för att justera",
     "playtime-restore": "Ursprungligt värde",
     "playtime-reset": "Nollställ",
+    "playtime-reset-confirm-title": "Nollställa speltiden för {game}?",
+    "playtime-reset-confirm-message": "Den totala tiden går tillbaka till noll. Det går inte att ångra.",
     "cover-preview": "Förhandsvisning",
     "cover-fit": "Passa i rutan",
     "cover-fit-fill": "Fyll",

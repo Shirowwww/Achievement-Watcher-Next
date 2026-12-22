@@ -3840,6 +3840,8 @@
     "playtime-hint": "Roda do rato ou setas para ajustar",
     "playtime-restore": "Valor original",
     "playtime-reset": "Repor a zero",
+    "playtime-reset-confirm-title": "Repor a zero o tempo de jogo de {game}?",
+    "playtime-reset-confirm-message": "O total volta a zero. Esta ação é irreversível.",
     "cover-preview": "Pré-visualização",
     "cover-fit": "Ajustar ao mosaico",
     "cover-fit-fill": "Preencher",

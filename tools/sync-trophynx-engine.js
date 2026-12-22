@@ -16,6 +16,16 @@ const REPO = 'https://github.com/Imp3r1us/TrophyNX';
 // The repository forbids em and en dashes; they only appear in comments and messages there.
 const adapt = (text) => text.replace(/\r\n?/g, '\n').replace(/[\u2013\u2014]/g, '-');
 
+// A list is downloaded data: upstream's address pattern takes exponential time on "main" and a run of " ]".
+const SLOW_ADDRESS = String.raw`(?:\s*\]\s*(?:[+-]\s*(?:0x)?[0-9a-f]{1,16})?)*`;
+const FAST_ADDRESS = String.raw`(?:\s*\](?:\s*[+-]\s*(?:0x)?[0-9a-f]{1,16})?)*`;
+
+function withFastAddress(file, text) {
+  if (file !== 'engine.js' || text.includes(FAST_ADDRESS)) return text;
+  if (!text.includes(SLOW_ADDRESS)) throw new Error('parseMemAddress changed upstream: check its pattern, then update this script');
+  return text.replace(SLOW_ADDRESS, () => FAST_ADDRESS);
+}
+
 function header(file, commit) {
   return `// From TrophyNX (${REPO}, GPL-2.0-or-later), tools/savelab/${file} at ${commit}: see SOURCES.md.\n`;
 }
@@ -31,7 +41,7 @@ function main() {
   const target = path.join(__dirname, '..', 'app', 'parser', 'trophynxEngine');
   fs.mkdirSync(target, { recursive: true });
   for (const file of FILES) {
-    const text = adapt(fs.readFileSync(path.join(savelab, file), 'utf8'));
+    const text = withFastAddress(file, adapt(fs.readFileSync(path.join(savelab, file), 'utf8')));
     fs.writeFileSync(path.join(target, file), header(file, commit) + text);
   }
   console.log(`copied ${FILES.join(', ')} at ${commit}: update SOURCES.md if the commit changed`);

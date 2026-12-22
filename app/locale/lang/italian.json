@@ -3840,6 +3840,8 @@
     "playtime-hint": "Rotellina o frecce per regolare",
     "playtime-restore": "Valore originale",
     "playtime-reset": "Azzera",
+    "playtime-reset-confirm-title": "Azzerare il tempo di gioco di {game}?",
+    "playtime-reset-confirm-message": "Il totale torna a zero. L’operazione è irreversibile.",
     "cover-preview": "Anteprima",
     "cover-fit": "Nel riquadro",
     "cover-fit-fill": "Riempi",

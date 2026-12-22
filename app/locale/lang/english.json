@@ -3840,6 +3840,8 @@
     "playtime-hint": "Wheel or arrow keys to adjust",
     "playtime-restore": "Original value",
     "playtime-reset": "Reset to zero",
+    "playtime-reset-confirm-title": "Reset the playtime of {game}?",
+    "playtime-reset-confirm-message": "Its total goes back to zero. This cannot be undone.",
     "cover-preview": "Preview",
     "cover-fit": "Fit in the tile",
     "cover-fit-fill": "Fill",

@@ -3840,6 +3840,8 @@
     "playtime-hint": "ใช้ล้อเมาส์หรือปุ่มลูกศรเพื่อปรับ",
     "playtime-restore": "ค่าเดิม",
     "playtime-reset": "รีเซ็ตเป็นศูนย์",
+    "playtime-reset-confirm-title": "รีเซ็ตเวลาเล่นของ {game} หรือไม่",
+    "playtime-reset-confirm-message": "เวลารวมจะกลับเป็นศูนย์ การกระทำนี้ไม่สามารถย้อนกลับได้",
     "cover-preview": "ตัวอย่าง",
     "cover-fit": "พอดีในช่อง",
     "cover-fit-fill": "เติมเต็ม",
