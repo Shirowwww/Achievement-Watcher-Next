@@ -153,3 +153,64 @@ test('the app names console baselines exactly as the Watchdog does', () => {
     assert.equal(extras.consoleBaselineFile(dir, prefix, key), createBaselineCache({ prefix, dir: path.join(dir, 'steam_cache', 'console') }).file(key));
   }
 });
+
+/*
+  AW Next's own baseline mirrors the unlocks. A reset that could clear nothing else looked done and
+  came back at the next scan: a Switch emulator's game, a Steam copy, a port with its own save.
+*/
+const UNLOCKED = { achievement: { list: [{ name: 'A', Achieved: true }] } };
+
+test('a baseline alone never makes a game resettable when its unlocks are held elsewhere', () => {
+  const profile = tempProfile();
+  const save = write(path.join(profile, 'elsewhere', 'save.bin'), 'x');
+  const cases = [
+    ['Switch emulator', targets.REASON.READ_ONLY],
+    ['TrophyNX', targets.REASON.READ_ONLY],
+    ['Greeny', targets.REASON.READ_ONLY],
+    ['Xbox 360 Profile', targets.REASON.READ_ONLY],
+    ['PC Port', targets.REASON.READ_ONLY],
+    ['RecompLauncher', targets.REASON.READ_ONLY],
+    ['Meritline', targets.REASON.READ_ONLY],
+    ['Steam (Player)', targets.REASON.OFFICIAL],
+    ['Ubisoft Connect', targets.REASON.OFFICIAL],
+    ['RetroAchievements', targets.REASON.OFFICIAL],
+    ['PlayStation Network', targets.REASON.OFFICIAL],
+  ];
+  for (const [source, reason] of cases) {
+    write(path.join(profile, 'steam_cache', 'data', 'held-1.db'), '[]');
+    const game = { appid: 'held-1', source, ...UNLOCKED };
+    for (const dataPaths of [undefined, [{ source, path: path.dirname(save) }]]) {
+      const plan = achievementReset.plan({ ...game, dataPaths });
+      assert.ok(plan.baseline, source);
+      assert.equal(plan.supported, false, source);
+      assert.deepEqual(plan.blocked.map((entry) => entry.reason), [reason], source);
+    }
+  }
+});
+
+test('clearing a game still drops the baseline of one whose unlocks are held elsewhere', () => {
+  const profile = tempProfile();
+  const file = write(path.join(profile, 'steam_cache', 'data', 'switch-2.db'), '[]');
+  const plan = achievementReset.plan({ appid: 'switch-2', source: 'Switch emulator', ...UNLOCKED });
+  assert.equal(plan.supported, false);
+  assert.ok(Array.isArray(plan.consoleBaselines));
+  assert.deepEqual(achievementReset.run(plan).errors, []);
+  assert.equal(fs.existsSync(file), false);
+  const source = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
+  assert.match(source, /resetPlan\.supported \|\| resetPlan\.baseline \|\| resetPlan\.consoleBaselines\.length > 0/);
+});
+
+test('a baseline that is the only record left is still reset', () => {
+  const profile = tempProfile();
+  write(path.join(profile, 'steam_cache', 'data', '999999913.db'), '[]');
+  const plan = achievementReset.plan({ appid: '999999913', source: 'Goldberg', dataPaths: [{ source: 'Goldberg', path: path.join(profile, 'gone') }], ...UNLOCKED });
+  assert.equal(plan.supported, true);
+  assert.deepEqual(plan.blocked, []);
+});
+
+test('a single achievement read off a game save is refused as read-only, not as an account one', () => {
+  tempProfile();
+  const relock = require(path.join(appDir, 'parser', 'achievementRelock.js'));
+  assert.equal(relock.plan({ appid: 'switch-1', source: 'Switch emulator', ...UNLOCKED }, 'A', { gameRunning: false }).refusal.reason, 'read-only');
+  assert.equal(relock.plan({ appid: '1', source: 'Steam (Player)', ...UNLOCKED }, 'A', { gameRunning: false }).refusal.reason, 'official');
+});

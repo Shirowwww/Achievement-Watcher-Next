@@ -8,8 +8,9 @@
 
 const path = require('path');
 const achievementReset = require(path.join(__dirname, 'achievementReset.js'));
+const { REASON } = require(path.join(__dirname, '..', 'util', 'achievementResetTargets.js'));
 
-const SKIP = Object.freeze({ OFFICIAL: 'official', NOTHING: 'nothing', ERROR: 'error' });
+const SKIP = Object.freeze({ OFFICIAL: 'official', READ_ONLY: 'read-only', NOTHING: 'nothing', ERROR: 'error' });
 
 // Sorts the games into what will be reset and what is skipped, and why. `library` is every listed
 // game, whose save folders no plan may reach; `planOne` is for tests.
@@ -31,8 +32,9 @@ function planMany(games, { library = [], planOne = (game) => achievementReset.pl
     if (resetPlan && resetPlan.supported) {
       ready.push({ game, plan: resetPlan });
     } else {
-      const official = resetPlan && resetPlan.blocked.some((entry) => entry.reason === 'official-platform');
-      skipped.push({ game, reason: official ? SKIP.OFFICIAL : SKIP.NOTHING, blocked: (resetPlan && resetPlan.blocked) || [] });
+      const blocked = (resetPlan && resetPlan.blocked) || [];
+      const has = (reason) => blocked.some((entry) => entry.reason === reason);
+      skipped.push({ game, reason: has(REASON.OFFICIAL) ? SKIP.OFFICIAL : has(REASON.READ_ONLY) ? SKIP.READ_ONLY : SKIP.NOTHING, blocked });
     }
   }
   return { ready, skipped };

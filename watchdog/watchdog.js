@@ -948,7 +948,7 @@ process.on('message', (msg) => {
   if (msg.forgetAchievementBaseline && msg.forgetAchievementBaseline.appid) {
     const appid = String(msg.forgetAchievementBaseline.appid);
     track
-      .forget(appid)
+      .forget(appid, { keepFile: msg.forgetAchievementBaseline.keepFile === true })
       .then(() => debug.log(`[reset] achievement baseline dropped for ${appid}`))
       .catch((err) => debug.warn(`[reset] could not drop the baseline for ${appid}: ${err.message || err}`));
     return;

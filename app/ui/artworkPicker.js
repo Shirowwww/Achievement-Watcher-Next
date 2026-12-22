@@ -96,10 +96,9 @@ async function paintGameBand(band, icon, game, appid) {
     setArt(paintedCover);
     return;
   }
-  const iconSource = gameIconOverrideFor(appid) || (game.img && game.img.icon);
   const [hero, iconUrl] = await Promise.all([
     bandHeroArt(game, appid),
-    iconSource ? resolvePickerPreview(iconSource, String(game.steamappid || appid)) : null,
+    resolveGameIcon(game).then(async (url) => (url && (await imagePreviewReady(url)) ? url : null)),
   ]);
   if (!band.isConnected) return;
   // The cover is the last resort: its logo and title, blown up behind the band, read as noise.

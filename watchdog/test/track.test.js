@@ -192,6 +192,17 @@ test('forgetting a game drops its baseline from memory and from disk', async (t)
   assert.deepEqual(await track.load('480'), [{ name: 'ACH_WIN', Achieved: 1, UnlockTime: 2000 }]);
 });
 
+test('forgetting after a restore keeps the baseline file and reads it again', async (t) => {
+  const cacheDir = path.join(tempDir(t), 'data');
+  track.setCacheDir(cacheDir);
+  await track.save('481', [{ name: 'A', Achieved: false }]);
+  const file = path.join(cacheDir, '481.db');
+  fs.writeFileSync(file, JSON.stringify([{ name: 'A', Achieved: true }]));
+  await track.forget('481', { keepFile: true });
+  assert.equal(fs.existsSync(file), true);
+  assert.equal((await track.load('481'))[0].Achieved, true);
+});
+
 test('forgetting a game that was never tracked is not an error', async (t) => {
   const root = tempDir(t);
   track.setCacheDir(path.join(root, 'data'));

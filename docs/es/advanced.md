@@ -78,10 +78,10 @@ se ponen a cero.
 |---|---|
 | Emuladores de Steam (Goldberg / GBE y similares, Goldberg SocialClub, Uplay R2) | Sí |
 | RPCS3, ShadPS4, KytyPS5, Xenia | Sí; la lista de trofeos o logros se conserva |
+| Emuladores de Switch, TrophyNX, Greeny, perfiles de Xbox 360, la mayoría de los ports de PC | **No.** AW Next solo lee la partida guardada o la consola. |
 | Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **No.** Tu cuenta guarda esos desbloqueos; solo la cuenta puede borrarlos. |
 
 **Restaurar una copia de seguridad de logros**, en el mismo menú, deshace un restablecimiento.
-Actualiza la biblioteca después.
 
 ## Volver a bloquear un solo logro {#re-lock-a-single-achievement}
 

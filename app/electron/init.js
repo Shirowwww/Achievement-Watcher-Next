@@ -3499,11 +3499,11 @@ ipcMain.handle('start-watchdog', async (event) => {
 // The renderer re-seeds cfg/gameIndex.json at scan end; ask the Watchdog to reload it so new non-Steam
 // games are tracked without a restart (no-op when it's down). A reset game's unlock baseline lives in
 // the monitor's memory too, so deleting the file is not enough, ask it to drop the game explicitly.
-ipcMain.handle('watchdog-forget-achievement-baseline', (event, appid) => {
+ipcMain.handle('watchdog-forget-achievement-baseline', (event, appid, keepFile) => {
   if (!appid) return false;
   if (!monitorProc || monitorProc.exitCode !== null || monitorProc.killed || !monitorProc.connected) return false;
   try {
-    monitorProc.send({ forgetAchievementBaseline: { appid: String(appid) } });
+    monitorProc.send({ forgetAchievementBaseline: { appid: String(appid), keepFile: keepFile === true } });
     return true;
   } catch (err) {
     debug.log(`[monitor] achievement baseline reset request failed: ${err.message}`);

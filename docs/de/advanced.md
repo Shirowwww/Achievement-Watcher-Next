@@ -78,10 +78,10 @@ sich nicht sichern lässt, bleibt unverändert. Fortschrittszähler (`stats.ini`
 |---|---|
 | Steam-Emulatoren (Goldberg / GBE und ähnliche, Goldberg SocialClub, Uplay R2) | Ja |
 | RPCS3, ShadPS4, KytyPS5, Xenia | Ja; die Trophäen- oder Erfolgsliste selbst bleibt |
+| Switch-Emulatoren, TrophyNX, Greeny, Xbox-360-Profile, die meisten PC-Portierungen | **Nein.** AW Next liest nur den Spielstand oder die Konsole. |
 | Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **Nein.** Ihr Konto behält diese Freischaltungen; nur das Konto kann sie löschen. |
 
-**Erfolgs-Backup wiederherstellen**, im selben Menü, macht ein Zurücksetzen rückgängig. Aktualisieren
-Sie danach die Bibliothek.
+**Erfolgs-Backup wiederherstellen**, im selben Menü, macht ein Zurücksetzen rückgängig.
 
 ## Einen einzelnen Erfolg wieder sperren {#re-lock-a-single-achievement}
 

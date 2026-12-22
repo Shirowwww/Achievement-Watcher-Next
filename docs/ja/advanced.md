@@ -67,9 +67,10 @@ description: "設定の詳細にあるメンテナンスツール：キャッシ
 |---|---|
 | Steam エミュレーター(Goldberg / GBE など、Goldberg SocialClub、Uplay R2) | 可能 |
 | RPCS3、ShadPS4、KytyPS5、Xenia | 可能。トロフィーや実績のリスト自体は残ります |
+| Switch エミュレーター、TrophyNX、Greeny、Xbox 360 プロファイル、ほとんどの PC 移植版 | **不可。** AW Next はゲームのセーブデータまたは本体を読み取るだけです。 |
 | Steam、GOG Galaxy、Ubisoft Connect、EA、Epic、Xbox | **不可。** 解除はアカウント側に残り、消せるのはアカウントだけです。 |
 
-同じメニューの **実績のバックアップを復元** でリセットを取り消せます。そのあとライブラリを更新してください。
+同じメニューの **実績のバックアップを復元** でリセットを取り消せます。
 
 ## 実績を 1 つだけロックし直す {#re-lock-a-single-achievement}
 

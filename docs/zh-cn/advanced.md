@@ -64,9 +64,10 @@ description: "设置 高级 下的维护工具：清除缓存、诊断、配置�
 |---|---|
 | Steam 模拟器（Goldberg / GBE 及类似、Goldberg SocialClub、Uplay R2） | 可以 |
 | RPCS3、ShadPS4、KytyPS5、Xenia | 可以；奖杯或成就列表本身会保留 |
+| Switch 模拟器、TrophyNX、Greeny、Xbox 360 配置文件、大多数 PC 移植版 | **不可以。** AW Next 只读取游戏存档或主机。 |
 | Steam、GOG Galaxy、Ubisoft Connect、EA、Epic、Xbox | **不可以。** 这些解锁保存在你的账号上，只有账号能清除。 |
 
-同一菜单中的 **还原成就备份** 可撤销重置。之后请刷新游戏库。
+同一菜单中的 **还原成就备份** 可撤销重置。
 
 ## 重新锁定单个成就 {#re-lock-a-single-achievement}
 

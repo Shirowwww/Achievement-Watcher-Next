@@ -31,14 +31,14 @@ module.exports.setCacheDir = (dir) => {
 
 // The app deletes the .db on reset, but this process's memoryCache keeps the old baseline until
 // forget() clears it too - otherwise the re-earned achievement diffs as "already unlocked" until
-// the monitor restarts.
-module.exports.forget = async (appID) => {
+// the monitor restarts. `keepFile`: a restore just put the .db back, so only the memory copy goes.
+module.exports.forget = async (appID, { keepFile = false } = {}) => {
   const key = cacheKey(appID);
   memoryCache.delete(key);
   // Let an in-flight save finish first, or it would write the baseline straight back.
   const pending = writeQueues.get(key);
   if (pending) await pending.catch(() => {});
-  await fs.unlink(cacheFilePath(key)).catch(() => {});
+  if (!keepFile) await fs.unlink(cacheFilePath(key)).catch(() => {});
 };
 
 /*

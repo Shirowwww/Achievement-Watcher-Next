@@ -374,9 +374,10 @@ function plan(game, achievement, { gameRunning = null, platform = process.platfo
   const { resettable, blocked } = targets.classifySources(extras.dataPathsOf(record), reset.resetScope(record, library));
   if (!ctx.name) return refuse('nothing');
   // A folder other games read too is never edited for this one (achievementResetTargets.foreignScope).
-  const foreign = blocked.find((entry) => entry.reason !== 'official-platform');
+  const foreign = blocked.find((entry) => !Object.values(targets.REASON).includes(entry.reason));
   if (foreign) return refuse('uncertain', { file: foreign.path, message: `shared with other games (${foreign.reason})` });
-  if (blocked.length > 0 || targets.isOfficialPlatformSource(record.source)) return refuse('official');
+  const held = blocked.length > 0 ? blocked[0].reason : targets.isOfficialPlatformSource(record.source) ? targets.heldElsewhereReason(record.source) : '';
+  if (held) return refuse(held === targets.REASON.READ_ONLY ? 'read-only' : 'official');
   if (gameRunning !== false) return refuse(gameRunning ? 'running' : 'running-unknown');
   // A port on a shadPS4 fork shares the PS4 port label but keeps a trophy XML, which is edited like the emulator's.
   const keepsTrophyXml = extras.dataPathsOf(record).some((entry) => /^npwr\d{5}_\d{2}\.xml$/i.test(path.basename(String(entry.path || ''))));

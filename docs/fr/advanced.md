@@ -79,10 +79,10 @@ semblables) sont remis à zéro aussi.
 |---|---|
 | Émulateurs Steam (Goldberg / GBE et semblables, Goldberg SocialClub, Uplay R2) | Oui |
 | RPCS3, ShadPS4, KytyPS5, Xenia | Oui ; la liste des trophées ou des succès elle-même est gardée |
+| Émulateurs Switch, TrophyNX, Greeny, profils Xbox 360, la plupart des portages PC | **Non.** AW Next ne fait que lire la sauvegarde du jeu ou la console. |
 | Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **Non.** Votre compte garde ces déblocages ; seul le compte peut les effacer. |
 
-**Restaurer une sauvegarde de succès**, dans le même menu, annule une réinitialisation. Actualisez
-ensuite la bibliothèque.
+**Restaurer une sauvegarde de succès**, dans le même menu, annule une réinitialisation.
 
 ## Reverrouiller un seul succès {#re-lock-a-single-achievement}
 

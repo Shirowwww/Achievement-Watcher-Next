@@ -75,9 +75,10 @@ skopiować, zostaje bez zmian. Liczniki postępu (`stats.ini`, `stats.bin` i pod
 |---|---|
 | Emulatory Steam (Goldberg / GBE i podobne, Goldberg SocialClub, Uplay R2) | Tak |
 | RPCS3, ShadPS4, KytyPS5, Xenia | Tak; sama lista trofeów lub osiągnięć zostaje |
+| Emulatory Switcha, TrophyNX, Greeny, profile Xbox 360, większość portów PC | **Nie.** AW Next tylko odczytuje zapis gry lub konsolę. |
 | Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **Nie.** Te odblokowania trzyma twoje konto; tylko konto może je wyczyścić. |
 
-**Przywróć kopię zapasową osiągnięć**, w tym samym menu, cofa reset. Odśwież potem bibliotekę.
+**Przywróć kopię zapasową osiągnięć**, w tym samym menu, cofa reset.
 
 ## Ponowne zablokowanie jednego osiągnięcia {#re-lock-a-single-achievement}
 

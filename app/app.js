@@ -149,6 +149,7 @@ progressMute.setUserDataPath(getUserDataPath());
 const notificationHealth = require(path.join(appPath, 'parser/notificationHealth.js'));
 notificationHealth.setUserDataPath(getUserDataPath());
 const achievementReset = require(path.join(appPath, 'parser/achievementReset.js'));
+const { REASON: resetReason } = require(path.join(appPath, 'util/achievementResetTargets.js'));
 const achievementRelock = require(path.join(appPath, 'parser/achievementRelock.js'));
 const achievementResetMany = require(path.join(appPath, 'parser/achievementResetMany.js'));
 const librarySelection = require(path.join(appPath, 'util/librarySelection.js'));
@@ -2911,9 +2912,9 @@ function refreshLibraryProgressFor(appid, games) {
 
 // The Watchdog keeps each game's unlock baseline in memory, so deleting the .db file is only half
 // a reset; a running monitor would still diff against it. Best effort if the monitor isn't running.
-async function forgetWatchdogBaseline(appid) {
+async function forgetWatchdogBaseline(appid, { keepFile = false } = {}) {
   try {
-    await ipcRenderer.invoke('watchdog-forget-achievement-baseline', String(appid));
+    await ipcRenderer.invoke('watchdog-forget-achievement-baseline', String(appid), keepFile);
   } catch (err) {
     debug.warn(`[reset] the monitor could not be told to drop its baseline: ${formatErr(err)}`);
   }
@@ -2958,6 +2959,16 @@ function repaintGameAfterReset(appid, game) {
   repaintGameView(appid);
 }
 
+// Reads every game again from disk. Settings also restores backups: a scan behind it keeps it open.
+function rereadLibrary() {
+  if (!$('#settings').is(':visible')) {
+    refreshLibrary();
+    return;
+  }
+  forgetDiscoveryCache();
+  app.onStart();
+}
+
 function lockGameInMemory(game) {
   if (game && game.achievement && Array.isArray(game.achievement.list)) {
     for (const achievement of game.achievement.list) if (achievement) lockAchievementEntry(achievement);
@@ -2997,7 +3008,7 @@ const RELOCK_FORMAT_NAMES = {
 // A save folder other games read too is left out of a reset (achievementResetTargets.foreignScope).
 function logRefusedResetTargets(appid, blocked = []) {
   for (const entry of blocked) {
-    if (entry.reason !== 'official-platform') debug.log(`[reset] ${appid}: refused ${entry.path} (${entry.reason}), it is not this game's alone`);
+    if (!Object.values(resetReason).includes(entry.reason)) debug.log(`[reset] ${appid}: refused ${entry.path} (${entry.reason}), it is not this game's alone`);
   }
 }
 
@@ -3008,6 +3019,15 @@ function relockRefusalText(refusal) {
       return [
         t('reset-ach-official', 'This game’s achievements are stored by its platform, not on this PC.', 'Les succès de ce jeu sont conservés par sa plateforme, pas sur ce PC.'),
         t('reset-ach-official-detail', 'Steam, GOG Galaxy, Ubisoft Connect, EA, Epic and Xbox keep unlocks on your account and re-synchronise them. Only the account itself can clear them.', 'Steam, GOG Galaxy, Ubisoft Connect, EA, Epic et Xbox conservent les succès sur ton compte et les resynchronisent. Seul le compte peut les effacer.'),
+      ];
+    case 'read-only':
+      return [
+        t(
+          'reset-ach-read-only',
+          'AW Next reads this game’s achievements from its save or your console, and never changes either.',
+          'AW Next lit les succès de ce jeu dans sa sauvegarde ou sur ta console, et ne modifie jamais ni l’une ni l’autre.'
+        ),
+        '',
       ];
     case 'running':
       return [
@@ -3240,6 +3260,7 @@ function resetManyConfirmDetail(ready, skipped) {
   const detail = ready.length ? [t('reset-many-detail-games', 'Each of these games is backed up, then reset:', 'Chacun de ces jeux est sauvegardé, puis réinitialisé :'), ...names(ready)] : [];
   const groups = [
     [achievementResetMany.SKIP.OFFICIAL, t('reset-many-detail-official', 'Skipped, their platform keeps the unlocks on your account:', 'Ignorés, leur plateforme garde les succès sur ton compte :')],
+    [achievementResetMany.SKIP.READ_ONLY, t('reset-many-detail-read-only', 'Skipped, AW Next only reads their save or console:', 'Ignorés, AW Next ne fait que lire leur sauvegarde ou leur console :')],
     [achievementResetMany.SKIP.NOTHING, t('reset-many-detail-nothing', 'Skipped, nothing to reset yet:', 'Ignorés, rien à réinitialiser pour l’instant :')],
     [achievementResetMany.SKIP.ERROR, t('reset-many-detail-error', 'Skipped, their saves could not be read:', 'Ignorés, leurs sauvegardes n’ont pas pu être lues :')],
   ];
@@ -3590,8 +3611,49 @@ function gameBrand(game) {
   return sourceIdentity.consoleBrandOf(game.source);
 }
 
-// Paints the square logo, in order: user's own pick, host notification square logo (community set
-// or cropped artwork), then artwork shipped in the game folder (offline last resort).
+/*
+  A game's square icon as a URL, or '' when it has none: the user's own pick, then the host's square
+  logo (community set or cropped artwork), then artwork shipped in the game folder. Every view that
+  shows a game's icon asks here, so the same game never wears two. `onLookup` runs before the slow part.
+*/
+async function resolveGameIcon(game, onLookup) {
+  const cacheAppid = game.steamappid || game.appid;
+
+  const override = gameIconOverrideFor(game.appid);
+  if (override) {
+    if (!/^https?:/i.test(override)) return imageDisplayUrl(override);
+    const local = await ipcRenderer.invoke('fetch-icon', override, cacheAppid).catch(() => null);
+    if (local && local !== override) return imageDisplayUrl(local);
+    // A remote pick that cannot be downloaded is not a reason to show nothing: fall through to the
+    // normal chain, exactly like a cover override whose source went away.
+    debug.warn(`[icon] custom game icon for ${game.appid} could not be downloaded`);
+  }
+
+  const sources = headerIconSourcesFor(game);
+  // No store artwork at all is exactly the case the executable's own icon exists for (a cracked or
+  // brand-new title), so the host is still asked; only a game with nothing anywhere stays local.
+  const exe = gameExecutablePath(game);
+  if (sources.length > 0 || exe) {
+    if (onLookup) onLookup();
+    try {
+      // Also the library appid: artwork is cached under the Steam one, but the linked executable is
+      // recorded under the library one, which the host needs to read the exe icon.
+      const resolved = await ipcRenderer.invoke('resolve-square-logo', {
+        appid: cacheAppid,
+        libraryAppid: game.appid,
+        name: game.name || '',
+        sources,
+        exe,
+        platform: game.platform || '',
+      });
+      if (resolved) return imageDisplayUrl(resolved);
+    } catch (err) {
+      debug.warn(`[icon] square logo lookup failed => ${err.message || err}`);
+    }
+  }
+  return localGameIconUrls(game)[0] || '';
+}
+
 async function paintGameHeaderIcon(game) {
   // The element is shared across game pages; another can open while this resolves, so the header's
   // own appid is the freshness check for every branch.
@@ -3606,54 +3668,8 @@ async function paintGameHeaderIcon(game) {
     // A console game shows its platform's logo only while it has no icon of its own.
     iconEl.toggleClass('has-game-icon', !!value);
   };
-  const paintLocal = () => paint(localGameIconUrls(game)[0] || '');
-  const cacheAppid = game.steamappid || game.appid;
-
-  const override = gameIconOverrideFor(game.appid);
-  if (override) {
-    if (!/^https?:/i.test(override)) {
-      paint(imageDisplayUrl(override));
-      return;
-    }
-    const local = await ipcRenderer.invoke('fetch-icon', override, cacheAppid).catch(() => null);
-    if (local && local !== override) {
-      paint(imageDisplayUrl(local));
-      return;
-    }
-    // A remote pick that cannot be downloaded is not a reason to show nothing: fall through to the
-    // normal chain, exactly like a cover override whose source went away.
-    debug.warn(`[icon] custom game icon for ${game.appid} could not be downloaded`);
-  }
-
-  const sources = headerIconSourcesFor(game);
-  // No store artwork at all is exactly the case the executable's own icon exists for (a cracked or
-  // brand-new title), so the host is still asked; only a game with nothing anywhere paints local.
-  const exe = gameExecutablePath(game);
-  if (sources.length === 0 && !exe) {
-    paintLocal();
-    return;
-  }
-
-  paint(pathToFileURL(path.join(appPath, 'resources/img/loading.gif')).href);
-  try {
-    // Also the library appid: artwork is cached under the Steam one, but the linked executable is
-    // recorded under the library one, which the host needs to read the exe icon.
-    const resolved = await ipcRenderer.invoke('resolve-square-logo', {
-      appid: cacheAppid,
-      libraryAppid: game.appid,
-      name: game.name || '',
-      sources,
-      exe,
-      platform: game.platform || '',
-    });
-    if (resolved) {
-      paint(imageDisplayUrl(resolved));
-      return;
-    }
-  } catch (err) {
-    debug.warn(`[icon] square logo lookup failed => ${err.message || err}`);
-  }
-  paintLocal();
+  const paintLoading = () => paint(pathToFileURL(path.join(appPath, 'resources/img/loading.gif')).href);
+  paint(await resolveGameIcon(game, paintLoading));
 }
 
 function setLibraryArtworkFeedback(headerEl, state, retry) {
@@ -6245,11 +6261,9 @@ function paintGameConfigBand(game, appid, tileCover) {
       if (hero && stillShown()) panel.style.setProperty('--gc-cover', cssUrl(imageDisplayUrl(hero)));
     })
     .catch((err) => debug.warn(`[game-config] band artwork failed => ${err}`));
-  const iconSource = gameIconOverrideFor(appid) || (game.img && game.img.icon);
-  if (!iconSource) return;
-  resolvePickerPreview(iconSource, String(game.steamappid || appid))
-    .then((url) => {
-      if (!url || !stillShown()) return;
+  resolveGameIcon(game)
+    .then(async (url) => {
+      if (!url || !(await imagePreviewReady(url)) || !stillShown()) return;
       icon.style.setProperty('--band-icon', cssUrl(url));
       icon.classList.add('has-icon');
     })
@@ -10533,6 +10547,7 @@ var app = {
       refreshLibraryProgressFor(entry.game.appid, gameList);
     }
     showResetManyDone(done, failed);
+    if (done.some((entry) => entry.plan.blocked.length > 0)) rereadLibrary();
     return done.length > 0;
   },
   // Resets a game's achievements so they can be earned and announced again. Everything is backed up
@@ -10557,18 +10572,17 @@ var app = {
     }
 
     if (!resetPlan.supported) {
-      // Say which of the two it is: a platform that owns its unlocks, or simply nothing recorded yet.
-      const official = resetPlan.blocked.some((entry) => entry.reason === 'official-platform');
-      remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
-        type: 'info',
-        title: t('reset-ach-title', 'Reset achievements', 'Réinitialiser les succès'),
-        message: official
-          ? t('reset-ach-official', 'This game’s achievements are stored by its platform, not on this PC.', 'Les succès de ce jeu sont conservés par sa plateforme, pas sur ce PC.')
-          : t('reset-ach-nothing', 'There is nothing to reset for this game yet.', 'Il n’y a rien à réinitialiser pour ce jeu.'),
-        detail: official
-          ? t('reset-ach-official-detail', 'Steam, GOG Galaxy, Ubisoft Connect, EA, Epic and Xbox keep unlocks on your account and re-synchronise them. Only the account itself can clear them.', 'Steam, GOG Galaxy, Ubisoft Connect, EA, Epic et Xbox conservent les succès sur ton compte et les resynchronisent. Seul le compte peut les effacer.')
-          : t('reset-ach-nothing-detail', 'AW Next has not recorded any unlock for it, and found no achievement save to clear.', 'AW Next n’a enregistré aucun déblocage et n’a trouvé aucune sauvegarde de succès à effacer.'),
-      });
+      // Say which it is: held by the platform, only read by AW Next, or simply nothing recorded yet.
+      const heldBy = (reason) => resetPlan.blocked.some((entry) => entry.reason === reason);
+      const [message, detail] = heldBy(resetReason.OFFICIAL)
+        ? relockRefusalText({ reason: 'official' })
+        : heldBy(resetReason.READ_ONLY)
+          ? relockRefusalText({ reason: 'read-only' })
+          : [
+              t('reset-ach-nothing', 'There is nothing to reset for this game yet.', 'Il n’y a rien à réinitialiser pour ce jeu.'),
+              t('reset-ach-nothing-detail', 'AW Next has not recorded any unlock for it, and found no achievement save to clear.', 'AW Next n’a enregistré aucun déblocage et n’a trouvé aucune sauvegarde de succès à effacer.'),
+            ];
+      remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), { type: 'info', title: t('reset-ach-title', 'Reset achievements', 'Réinitialiser les succès'), message, detail });
       return false;
     }
 
@@ -10672,6 +10686,8 @@ var app = {
       noLink: true,
     });
     if (answer === 1) remote.shell.openPath(result.backupDir);
+    // What another source holds stays unlocked: read it back rather than show it locked.
+    if (resetPlan.blocked.length > 0) rereadLibrary();
     return true;
   },
   // The names a game's capture folder may carry: the title shown now, then the one before a rename.
@@ -10806,7 +10822,8 @@ var app = {
         errors.push(`• ${label} - ${formatErr(err)}`);
       }
     };
-    if (resetPlan && resetPlan.supported) {
+    // AW Next's own records go too, even when the unlocks themselves are out of reach.
+    if (resetPlan && (resetPlan.supported || resetPlan.baseline || resetPlan.consoleBaselines.length > 0)) {
       await attempt('achievements', async () => {
         const result = achievementReset.run(resetPlan);
         for (const entry of result.errors) errors.push(`• ${entry.path} - ${entry.message}`);
@@ -10840,7 +10857,6 @@ var app = {
   // Put a backup back exactly where it came from, including the unlock baseline, so restored
   // achievements do not arrive as a burst of new notifications.
   restoreAchievementsAction: async function (appid, backupId) {
-    const game = gameList.find((g) => g && String(g.appid) === String(appid));
     const backups = achievementReset.listBackups(appid);
     const backup = backups.find((entry) => entry.id === backupId) || backups[0];
     if (!backup) return false;
@@ -10886,25 +10902,15 @@ var app = {
       return false;
     }
 
-    // The restored save is the truth again; a rescan is what re-reads it into the library.
-    await forgetWatchdogBaseline(String(appid));
-    if (game) {
-      const box = $('#game-list .game-box')
-        .filter(function () {
-          return String($(this).data('appid')) === String(appid);
-        })
-        .first();
-      if (box.length) this.onGameBoxClick(box, gameList);
-    }
+    await forgetWatchdogBaseline(String(appid), { keepFile: true });
     remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: result.errors.length > 0 ? 'warning' : 'info',
       title: t('reset-ach-restore-done', 'Achievement backup restored', 'Sauvegarde de succès restaurée'),
       message: t('restored-x-item-s', 'Restored {count} item(s)', '{count} élément(s) restauré(s)', { count: result.restored }),
-      detail:
-        result.errors.length > 0
-          ? result.errors.map((entry) => `• ${entry.path} - ${entry.message}`).join('\n')
-          : t('reset-ach-restore-rescan', 'Refresh the library to read the restored unlocks back in.', 'Rafraîchis la bibliothèque pour relire les succès restaurés.'),
+      detail: result.errors.map((entry) => `• ${entry.path} - ${entry.message}`).join('\n'),
     });
+    // The restored save is the truth again: the page and the tiles are painted from it.
+    rereadLibrary();
     return true;
   },
   onPlayButtonClick: async function (self) {

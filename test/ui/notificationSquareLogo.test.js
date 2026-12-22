@@ -138,7 +138,9 @@ test('notifications keep the order they were raised in', () => {
 test('the achievement page header asks for the same logo instead of taking the clienticon', () => {
   const appSource = rendererSource();
   const header = sliceFunction(appSource, 'async function paintGameHeaderIcon(game) {', '\n}\n');
-  assert.match(header, /invoke\('resolve-square-logo'/, 'the header must go through the shared resolver');
+  const icon = sliceFunction(appSource, 'async function resolveGameIcon(game, onLookup) {', '\n}\n');
+  assert.match(header, /resolveGameIcon\(game/, 'the header must go through the shared resolver');
+  assert.match(icon, /invoke\('resolve-square-logo'/);
   // Every artwork the game has is offered, so a game with no clienticon still gets a logo.
   assert.match(appSource, /\[img\.icon, img\.logo, img\.portrait, img\.header\]\.filter\(Boolean\)/);
   // A slow lookup must not paint the icon of a page the user has already left.
@@ -149,12 +151,21 @@ test('the achievement page header asks for the same logo instead of taking the c
     knows about. Resolving the artwork a second way is what made the header and the notification
     disagree, and this is what keeps that from creeping back.
   */
-  assert.equal((header.match(/invoke\('fetch-icon'/g) || []).length, 1);
-  assert.match(header, /const override = gameIconOverrideFor\(game\.appid\)/);
+  assert.equal((icon.match(/invoke\('fetch-icon'/g) || []).length, 1);
+  assert.match(icon, /const override = gameIconOverrideFor\(game\.appid\)/);
   // The PlayStation logo used to be forced over every console game's own icon by an !important rule.
   assert.match(header, /toggleClass\('has-game-icon', !!value\)/);
   const css = fs.readFileSync(path.join(appDir, 'resources', 'css', 'app.css'), 'utf8');
   assert.match(css, /\[data-system='playstation'\] \.title \.icon:not\(\.has-game-icon\) \{/);
+});
+
+test('the game dialogs wear the same icon as the game page', () => {
+  const appSource = rendererSource();
+  for (const start of ['function paintGameConfigBand(', 'async function paintGameBand(']) {
+    const body = sliceFunction(appSource, start, '\n}\n');
+    assert.match(body, /resolveGameIcon\(game\)/, start);
+    assert.doesNotMatch(body, /img\.icon/, `${start} must not pick an icon of its own`);
+  }
 });
 
 test('every notification preview reuses the resolver rather than resolving artwork its own way', () => {

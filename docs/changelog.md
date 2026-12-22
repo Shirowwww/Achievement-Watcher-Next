@@ -31,6 +31,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Same game icon everywhere.** Game Health and the other game windows show the icon of the game page.
+- **Resetting achievements.** A game whose achievements AW Next only reads, like a Switch game, now says
+  so instead of looking reset until the next scan. Restoring a backup shows the achievements again at once.
 - **Xbox 360 games from your Xbox account.** With Xbox PC set to Owned + consoles, the games you
   played on an Xbox 360 now import with their achievements, unlock dates and pictures. Click Refresh
   now in Settings > Accounts to bring them in.

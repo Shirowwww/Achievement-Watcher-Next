@@ -77,10 +77,10 @@ são zerados.
 |---|---|
 | Emuladores Steam (Goldberg / GBE e parecidos, Goldberg SocialClub, Uplay R2) | Sim |
 | RPCS3, ShadPS4, KytyPS5, Xenia | Sim; a lista de troféus ou conquistas em si é mantida |
+| Emuladores de Switch, TrophyNX, Greeny, perfis de Xbox 360, a maioria dos ports de PC | **Não.** O AW Next apenas lê o save do jogo ou o console. |
 | Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **Não.** Sua conta guarda esses desbloqueios; só a conta pode apagá-los. |
 
-**Restaurar um backup de conquistas**, no mesmo menu, desfaz uma redefinição. Atualize a biblioteca
-depois.
+**Restaurar um backup de conquistas**, no mesmo menu, desfaz uma redefinição.
 
 ## Bloquear de novo uma só conquista {#re-lock-a-single-achievement}
 

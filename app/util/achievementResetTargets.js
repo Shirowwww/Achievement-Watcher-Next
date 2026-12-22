@@ -27,7 +27,7 @@ const ACTION = {
 
 const path = require('path');
 const { SAVE_ROOTS, SAVE_FILE_NAMES, RAZOR1911_FILE } = require(path.join(__dirname, '..', 'parser', 'emuSaveRoots.js'));
-const { SOURCE_LABEL, purchasedPlatformOf, isLaunchable } = require(path.join(__dirname, 'sourceIdentity.js'));
+const { SOURCE_LABEL, purchasedPlatformOf, isLaunchable, readsEmulatorData } = require(path.join(__dirname, 'sourceIdentity.js'));
 const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
 
 const PS3_RECOMP_UNLOCKS = /^npwr\d{5}(?:_\d{2})?\.json$|^npwr\d{5}_\d{2}\.txt$/;
@@ -56,6 +56,13 @@ const PROTECTED_FILES = new Set(['tropconf.sfm', 'trophy.trp', 'appid.txt', 'ste
 // the next sync. Saying so beats offering a button that looks like it works but does not.
 function isOfficialPlatformSource(source) {
   return purchasedPlatformOf(source) !== '' || !isLaunchable(source);
+}
+
+// Why such a source is never reset from here: its account holds the unlocks, or AW Next only reads
+// them off a game save or a console (a Switch emulator, TrophyNX, a copied Xbox 360 profile).
+const REASON = Object.freeze({ OFFICIAL: 'official-platform', READ_ONLY: 'read-only-save' });
+function heldElsewhereReason(source) {
+  return purchasedPlatformOf(source) === '' && readsEmulatorData(source) ? REASON.READ_ONLY : REASON.OFFICIAL;
 }
 
 // The app's own manual-unlock overrides are not a save file; they are cleared separately.
@@ -142,7 +149,7 @@ function classifySources(dataPaths = [], scope = null) {
     if (!entry || !entry.path) continue;
     const source = String(entry.source || '');
     if (isOfficialPlatformSource(source)) {
-      blocked.push({ source, path: entry.path, reason: 'official-platform' });
+      blocked.push({ source, path: entry.path, reason: heldElsewhereReason(source) });
       continue;
     }
     if (isManualSource(source)) continue; // handled by clearing the overrides, not by touching files
@@ -162,6 +169,8 @@ module.exports = {
   PROTECTED_FILES,
   isOfficialPlatformSource,
   isManualSource,
+  REASON,
+  heldElsewhereReason,
   resetActionFor,
   classifySources,
   foreignScope,

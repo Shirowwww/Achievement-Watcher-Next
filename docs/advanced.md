@@ -73,9 +73,10 @@ up is left alone. Progress counters (`stats.ini`, `stats.bin` and similar) are r
 |---|---|
 | Steam emulators (Goldberg / GBE and similar, Goldberg SocialClub, Uplay R2) | Yes |
 | RPCS3, ShadPS4, KytyPS5, Xenia | Yes; the trophy or achievement list itself is kept |
+| Switch emulators, TrophyNX, Greeny, Xbox 360 profiles, most PC ports | **No.** AW Next only reads the game's save or the console. |
 | Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **No.** Your account keeps these unlocks; only the account can clear them. |
 
-**Restore an achievement backup**, in the same menu, undoes a reset. Refresh the library afterwards.
+**Restore an achievement backup**, in the same menu, undoes a reset.
 
 ## Re-lock a single achievement
 

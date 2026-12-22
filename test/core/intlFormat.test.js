@@ -51,6 +51,7 @@ test('dates accept both unix seconds and millisecond stamps, and refuse the rest
   const ms = Date.UTC(2026, 7, 21, 12, 0, 0);
   assert.equal(intlFormat.formatDate(ms, 'english'), intlFormat.formatDate(ms / 1000, 'english'));
   assert.ok(intlFormat.formatDate(ms, 'english'));
+  assert.equal(intlFormat.formatDate(new Date(ms).toISOString(), 'english'), intlFormat.formatDate(ms, 'english'), 'a backup manifest dates in ISO text');
   assert.equal(intlFormat.formatDate(0, 'english'), '');
   assert.equal(intlFormat.formatDate(null, 'english'), '');
   assert.equal(intlFormat.formatDate(-5, 'english'), '');

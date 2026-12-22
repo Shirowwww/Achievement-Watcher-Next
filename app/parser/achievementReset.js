@@ -19,6 +19,7 @@ const extras = require(path.join(__dirname, 'achievementSaveExtras.js'));
 const relockText = require(path.join(__dirname, '..', 'util', 'achievementRelockText.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { SAVE_ROOTS, rowDir } = require(path.join(__dirname, 'emuSaveRoots.js'));
+const { hasOwnRuntime } = require(path.join(__dirname, '..', 'util', 'sourceIdentity.js'));
 const { appHosts } = require(path.join(__dirname, '..', 'util', 'appHosts.js'));
 
 // A save folder is a save folder, not a game install: a handful of levels and files is all it holds.
@@ -175,6 +176,11 @@ function resetScope(game, library = []) {
   return { saveRoots: knownSaveRoots(), otherPaths };
 }
 
+function hasUnlocks(game) {
+  const list = game && game.achievement && game.achievement.list;
+  return Array.isArray(list) && list.some((entry) => entry && entry.Achieved);
+}
+
 /*
   What a reset of this game would do, without doing any of it. The renderer shows this before asking
   for confirmation, so the user approves the actual file list rather than a promise.
@@ -186,7 +192,7 @@ function plan(game, options = {}) {
   // An account library (Xbox, RetroAchievements) has no save folder at all, so nothing above
   // could say its unlocks belong to the platform; "nothing to reset yet" was the wrong answer.
   if (resettable.length === 0 && blocked.length === 0 && targets.isOfficialPlatformSource(game && game.source)) {
-    blocked.push({ source: String(game.source), path: '', reason: 'official-platform' });
+    blocked.push({ source: String(game.source), path: '', reason: targets.heldElsewhereReason(game.source) });
   }
 
   const readerFiles = [];
@@ -210,6 +216,15 @@ function plan(game, options = {}) {
     return entries ? Object.keys(entries).length : 0;
   })();
 
+  /*
+    AW Next's baselines only mirror the unlocks: cleared alone, the next scan reads every unlock back
+    from where it really is. They count when nothing else holds them (a save deleted since).
+  */
+  const clearsUnlocks = files.length > 0 || manualEntries > 0 || registry.keys.length > 0 || unlockJournals.length > 0;
+  const unreachableSave = files.length === 0 && (hasOwnRuntime(game && game.source) || resettable.some((entry) => statSafe(entry.path)?.isFile()));
+  if (unreachableSave && hasUnlocks(game)) blocked.push({ source: String((game && game.source) || ''), path: '', reason: targets.REASON.READ_ONLY });
+  const onlyRecord = (!!baseline || consoleBaselines.length > 0) && blocked.length === 0;
+
   return {
     appid,
     name: (game && game.name) || '',
@@ -222,7 +237,7 @@ function plan(game, options = {}) {
     registry: registry.keys,
     manualEntries,
     // Nothing to act on is not a failure - it is a game that has never recorded an unlock here.
-    supported: files.length > 0 || !!baseline || manualEntries > 0 || registry.keys.length > 0 || consoleBaselines.length > 0 || unlockJournals.length > 0,
+    supported: clearsUnlocks || onlyRecord,
   };
 }
 

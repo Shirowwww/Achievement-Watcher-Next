@@ -105,7 +105,8 @@
 
   function toDate(value) {
     if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
-    const number = Number(value);
+    // ISO text from the backup manifests.
+    const number = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) ? Date.parse(value) : Number(value);
     if (!Number.isFinite(number) || number <= 0) return null;
     // Unix seconds from the parsers, milliseconds from Date.now() stamps.
     const date = new Date(number < 1e12 ? number * 1000 : number);

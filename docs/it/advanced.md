@@ -78,10 +78,10 @@ azzerati.
 |---|---|
 | Emulatori Steam (Goldberg / GBE e simili, Goldberg SocialClub, Uplay R2) | Sì |
 | RPCS3, ShadPS4, KytyPS5, Xenia | Sì; l'elenco dei trofei o degli obiettivi resta |
+| Emulatori Switch, TrophyNX, Greeny, profili Xbox 360, la maggior parte dei port PC | **No.** AW Next legge soltanto il salvataggio del gioco o la console. |
 | Steam, GOG Galaxy, Ubisoft Connect, EA, Epic, Xbox | **No.** Il tuo account conserva questi sblocchi; solo l'account può cancellarli. |
 
-**Ripristina un backup dei successi**, nello stesso menu, annulla una reimpostazione. Aggiorna poi la
-libreria.
+**Ripristina un backup dei successi**, nello stesso menu, annulla una reimpostazione.
 
 ## Ribloccare un solo obiettivo {#re-lock-a-single-achievement}
 
