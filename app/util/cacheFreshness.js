@@ -7,9 +7,37 @@
   follows the scan's async calls; outside one, every lifetime applies as before.
 */
 
-const { AsyncLocalStorage } = require('node:async_hooks');
+/*
+  In a window Blink keeps its own object where Node 24's AsyncLocalStorage keeps its store, and a
+  read that follows a click then kills the renderer. Scans run in the scan host, so a window only
+  counts its fallback ones; a read beside them shares their mode, and a refreshing scan wins.
+*/
+function createWindowScanMode() {
+  const active = new Set();
+  return {
+    run(mode, fn) {
+      const scan = { mode };
+      const end = () => active.delete(scan);
+      active.add(scan);
+      let result;
+      try {
+        result = fn();
+      } catch (err) {
+        end();
+        throw err;
+      }
+      if (result && typeof result.then === 'function') return Promise.resolve(result).finally(end);
+      end();
+      return result;
+    },
+    getStore() {
+      const modes = [...active].map((scan) => scan.mode);
+      return modes.find((mode) => !mode.keepExpired) || modes[0];
+    },
+  };
+}
 
-const scanMode = new AsyncLocalStorage();
+const scanMode = process.type === 'renderer' ? createWindowScanMode() : new (require('node:async_hooks').AsyncLocalStorage)();
 
 // Runs `fn` with expired cached copies kept (`keepExpired` true) or refreshed when due.
 function run(keepExpired, fn) {

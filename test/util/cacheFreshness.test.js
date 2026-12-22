@@ -6,6 +6,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('node:fs');
+const Module = require('node:module');
 const os = require('node:os');
 const path = require('node:path');
 
@@ -43,6 +44,55 @@ test('a refreshing scan running beside an automatic one keeps its own mode', asy
     }),
   ]);
   assert.deepEqual(both, [true, false]);
+});
+
+// Loads the module the way a window does; asking for AsyncLocalStorage there fails the test.
+function loadInRenderer() {
+  const file = require.resolve('../../app/util/cacheFreshness.js');
+  const loaded = require.cache[file];
+  const type = Object.getOwnPropertyDescriptor(process, 'type');
+  const load = Module._load;
+  delete require.cache[file];
+  Object.defineProperty(process, 'type', { value: 'renderer', configurable: true });
+  Module._load = function (request, ...rest) {
+    assert.ok(!/^(node:)?async_hooks$/.test(request), 'AsyncLocalStorage crashes a window');
+    return load.call(this, request, ...rest);
+  };
+  try {
+    return require(file);
+  } finally {
+    Module._load = load;
+    if (type) Object.defineProperty(process, 'type', type);
+    else delete process.type;
+    require.cache[file] = loaded;
+  }
+}
+
+test('a window never reads AsyncLocalStorage, and its fallback scan still keeps expired copies', async () => {
+  const inWindow = loadInRenderer();
+  assert.equal(inWindow.isFresh(3 * HOUR, 2 * HOUR), false);
+  const seen = await inWindow.run(true, async () => {
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    return inWindow.isFresh(3 * HOUR, 2 * HOUR);
+  });
+  assert.equal(seen, true);
+  assert.equal(inWindow.run(true, () => inWindow.keepsExpired()), true);
+  assert.equal(inWindow.keepsExpired(), false, 'the mode ends with the scan');
+});
+
+test('in a window, a refreshing scan running beside an automatic one still renews', async () => {
+  const inWindow = loadInRenderer();
+  await inWindow.run(true, async () => {
+    assert.equal(inWindow.run(false, () => inWindow.keepsExpired()), false);
+    assert.equal(inWindow.keepsExpired(), true);
+  });
+});
+
+test('in a window, a scan that fails ends its mode too', async () => {
+  const inWindow = loadInRenderer();
+  await assert.rejects(inWindow.run(true, async () => { throw new Error('scan failed'); }), /scan failed/);
+  assert.throws(() => inWindow.run(true, () => { throw new Error('scan failed'); }), /scan failed/);
+  assert.equal(inWindow.keepsExpired(), false);
 });
 
 function withLibraryCache(savedAt, fn) {

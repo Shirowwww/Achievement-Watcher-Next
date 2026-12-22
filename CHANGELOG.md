@@ -28,6 +28,8 @@ renamed in 3.9.0 and the history is kept under one file.
   administrator rights for a single user, the installed files stayed readable by administrators only
   and AW Next no longer opened from its shortcut ("Windows cannot access the specified device, path or
   file"). Running the new installer over such an install repairs it.
+- **Window closing by itself.** Opening Game Health could crash the main window when the data saved for
+  that game was more than a week old.
 - **Hundreds of Edge processes.** On a PC where Edge or Chrome fails to start for AW Next, the lookups
   on Exophase started it again for every game and could leave its processes running until the PC
   froze. A failed browser is now closed completely, and AW Next waits a few hours before trying again.
