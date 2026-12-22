@@ -35,6 +35,9 @@ renamed in 3.9.0 and the history is kept under one file.
   administrator rights for a single user, the installed files stayed readable by administrators only
   and AW Next no longer opened from its shortcut ("Windows cannot access the specified device, path or
   file"). Running the new installer over such an install repairs it.
+- **Back in Game Mode after opening AW Next by hand.** On SteamOS and the Steam Deck, an AW Next opened
+  from the desktop closed with it and did not come back in Game Mode. With "Launch at startup" on, it
+  now starts again after the switch, unless you quit it from its tray menu.
 - **Window closing by itself.** Opening Game Health could crash the main window when the data saved for
   that game was more than a week old.
 - **Hundreds of Edge processes.** On a PC where Edge or Chrome fails to start for AW Next, the lookups

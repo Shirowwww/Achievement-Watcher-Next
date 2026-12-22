@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { X11_SWITCH } = require('./linuxSession.js');
+const { X11_SWITCH, chosenUserDataDir, userDataDir } = require('./linuxSession.js');
 
 /*
   "Start with the session" on Linux. Electron's login item settings only exist on Windows and
@@ -89,13 +89,27 @@ function desktopEntry(command) {
   ].join('\n');
 }
 
-function serviceUnit(command) {
+/*
+  A copy opened by hand holds the single-instance lock and dies with its desktop: the unit waits for it
+  here, without starting AW. The lock is a link to <host>-<pid>, judged as Chromium does, by the program
+  behind the pid. After a wait it fails, so systemd starts over in the new session's environment.
+*/
+const WAIT_FOR_COPY = [
+  'while p=$(readlink "$1") && e=$(readlink "/proc/${p##*-}/exe") && e=${e%" (deleted)"} && [ "${e##*/}" = "$2" ]',
+  'do w=1; sleep 5; done',
+  '[ -z "$w" ] || exit 1',
+  'shift 2',
+  'exec "$@"',
+].join('; ');
+
+function serviceUnit(command, { lock = path.join(userDataDir(), 'SingletonLock'), exe = path.basename(process.execPath) } = {}) {
+  const wait = ['/bin/sh', '-c', WAIT_FOR_COPY, 'aw', lock, exe].map(quoteUnitArg).join(' ');
   return [
     '[Unit]',
     'Description=Achievement Watcher Next',
     '',
     '[Service]',
-    `ExecStart=${command}`,
+    `ExecStart=${wait} ${command}`,
     // AW exits with a failure until Steam's display is there to take (util/linuxSession.js).
     'Restart=on-failure',
     'RestartSec=10',
@@ -125,13 +139,36 @@ function writeUnit(unit, command, systemctl) {
   if (changed) systemctl(['daemon-reload']);
 }
 
-function unitCommandFor(appImage, args) {
-  return launchCommand({ env: { APPIMAGE: appImage }, args: [...args, X11_SWITCH], quote: quoteUnitArg });
+// Off for the running session too: the unit AW runs as would otherwise still restart after a failure.
+function removeUnit(unit, systemctl, asUnit) {
+  if (!fs.existsSync(unit.file) && !fs.existsSync(unit.link)) return;
+  stopWaitingUnit({ unit, systemctl, asUnit });
+  for (const target of [unit.link, unit.file]) fs.rmSync(target, { force: true });
+  systemctl(['daemon-reload']);
 }
+
+// Quit means quit: without this, the unit waiting beside a copy opened by hand would bring AW back.
+function stopWaitingUnit({ unit = gameModeUnit(), systemctl = userSystemctl, asUnit = runsAsUnit } = {}) {
+  if (unit && fs.existsSync(unit.file) && !asUnit()) systemctl(['--no-block', 'stop', UNIT_NAME]);
+}
+
+function unitCommandFor(appImage, args, { argv = process.argv } = {}) {
+  const profile = chosenUserDataDir(argv);
+  const all = [...args, ...(profile ? [`--user-data-dir=${profile}`] : []), X11_SWITCH];
+  return launchCommand({ env: { APPIMAGE: appImage }, args: all, quote: quoteUnitArg });
+}
+
+// Chromium moves AW from the unit's cgroup to a scope of its own once main.js has run, so the first
+// answer is kept: linuxSession.adoptSteamDisplay asks at the very start.
+function rememberFirst(read) {
+  let first = null;
+  return () => (first ??= read() || '');
+}
+const startCgroup = rememberFirst(() => readText('/proc/self/cgroup'));
 
 // This process runs as the unit when its cgroup is the unit's own. systemd writes that folder with a
 // leading _, since a name starting with "io." reads as the kernel's io controller.
-function runsAsUnit({ cgroup = () => readText('/proc/self/cgroup') } = {}) {
+function runsAsUnit({ cgroup = startCgroup } = {}) {
   return String(cgroup() || '')
     .split('\n')
     .some((line) => line.endsWith(`/${UNIT_NAME}`) || line.endsWith(`/_${UNIT_NAME}`));
@@ -161,12 +198,15 @@ function setEnabled(
     unit = gameModeUnit(),
     unitCommand = unitCommandFor(process.env.APPIMAGE || process.execPath, args),
     systemctl = userSystemctl,
+    asUnit = runsAsUnit,
   } = {}
 ) {
   if (unit) {
     fs.rmSync(file, { force: true });
-    if (enabled) writeUnit(unit, unitCommand, systemctl);
-    else for (const target of [unit.link, unit.file]) fs.rmSync(target, { force: true });
+    if (enabled) {
+      writeUnit(unit, unitCommand, systemctl);
+      if (!asUnit()) systemctl(['--no-block', 'start', UNIT_NAME]);
+    } else removeUnit(unit, systemctl, asUnit);
     return true;
   }
   if (!enabled) {
@@ -199,8 +239,12 @@ module.exports = {
   launchCommand,
   desktopEntry,
   serviceUnit,
+  WAIT_FOR_COPY,
+  unitCommandFor,
+  stopWaitingUnit,
   setEnabled,
   isEnabled,
+  rememberFirst,
   runsAsUnit,
   restartUnitWith,
 };

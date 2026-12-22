@@ -113,14 +113,22 @@ function noNewPrivileges(read = () => require('fs').readFileSync('/proc/self/sta
 const JOURNAL_NAME = 'startup-session.log';
 const JOURNAL_MAX_BYTES = 256 * 1024;
 
+// The folder given with --user-data-dir, or ''.
+function chosenUserDataDir(argv = process.argv) {
+  const at = argv.findIndex((arg) => arg === '--user-data-dir' || arg.startsWith('--user-data-dir='));
+  if (at < 0) return '';
+  return argv[at].includes('=') ? argv[at].slice(argv[at].indexOf('=') + 1) : argv[at + 1] || '';
+}
+
 // The user data folder before Electron is loaded: --user-data-dir, else the XDG config folder.
-function startupJournalFile({ env = process.env, argv = process.argv, home = require('os').homedir() } = {}) {
+function userDataDir({ env = process.env, argv = process.argv, home = require('os').homedir() } = {}) {
   const path = require('path');
   const { APP_DATA_DIR_NAME } = require('./userDataPath.js');
-  const at = argv.findIndex((arg) => arg === '--user-data-dir' || arg.startsWith('--user-data-dir='));
-  const chosen = at < 0 ? '' : argv[at].includes('=') ? argv[at].slice(argv[at].indexOf('=') + 1) : argv[at + 1] || '';
-  const root = chosen || path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), APP_DATA_DIR_NAME);
-  return path.join(root, JOURNAL_NAME);
+  return chosenUserDataDir(argv) || path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), APP_DATA_DIR_NAME);
+}
+
+function startupJournalFile(ctx) {
+  return require('path').join(userDataDir(ctx), JOURNAL_NAME);
 }
 
 /*
@@ -210,6 +218,8 @@ module.exports = {
   adoptSteamDisplay,
   createStartupJournal,
   startupJournalFile,
+  chosenUserDataDir,
+  userDataDir,
   sessionFacts,
   noNewPrivileges,
   X11_SWITCH,

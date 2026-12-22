@@ -91,7 +91,7 @@ must be spelled the same way in the app and the Watchdog.
 | Controller rumble | XInput | kernel force feedback on `/dev/input/event*` (`watchdog/util/evdevRumble.js`) |
 | Controller in the overlay | XInput or GameInput through koffi; the overlay reads the pad with the Gamepad API | the pad's event device through koffi (`watchdog/console/controller/evdev-controller-backend.js`), sent to the overlay by the Watchdog; the overlay is override-redirect so the game keeps the focus |
 | Watchdog presence pipe | named pipe | Unix socket in `XDG_RUNTIME_DIR` (`app/util/watchdogPipe.js`) |
-| Start with the session | `Run` registry value | XDG autostart entry (`app/util/linuxAutostart.js`); a systemd user unit where a gamescope session is installed (Steam Deck, SteamOS); AW started without a display takes the Steam client's (`app/util/linuxSession.js`) |
+| Start with the session | `Run` registry value | XDG autostart entry (`app/util/linuxAutostart.js`); a systemd user unit where a gamescope session is installed (Steam Deck, SteamOS), which waits while a copy opened by hand runs and takes over when its desktop ends; AW started without a display takes the Steam client's (`app/util/linuxSession.js`) |
 | `achievement-watcher://` links | registered at startup (`setAsDefaultProtocolClient`) | a desktop entry AW writes (`app/util/linuxDesktopEntry.js`) |
 | Tray | notification area | StatusNotifierItem; without a host the window minimizes (`app/util/linuxTrayHost.js`) |
 | Stored secrets key | DPAPI through `safeStorage` | the desktop keyring through `safeStorage`, with a one-time warning when none answers |

@@ -2789,7 +2789,7 @@ async function exportDiagnosticsText() {
       env: process.env,
       isPackaged: app.isPackaged,
       portable: isPortableBuild,
-      openAtLogin: process.platform === 'linux' ? undefined : app.getLoginItemSettings().openAtLogin,
+      openAtLogin: process.platform === 'linux' ? ipc.getStartWithWindows() : app.getLoginItemSettings().openAtLogin,
       locale: app.getLocale(),
       registryBackend,
       watchdog: `${getWatchdogState() || 'not supervised'}${monitorStartedAt ? `, up ${Math.round((Date.now() - monitorStartedAt) / 1000)}s` : ''}`,
@@ -2865,9 +2865,7 @@ require('./profileBackupIpc.js').register({
   getWindow: () => (MainWin && !MainWin.isDestroyed() ? MainWin : undefined),
   t,
   debug: { log: (message) => debug.log(message) },
-  setQuitting: () => {
-    app.isQuiting = true;
-  },
+  setQuitting: markUserQuit,
   // A scheduled backup due while a game runs waits for it to close (Settings can turn this off).
   isGameRunning: () => isGameRunning(),
 });
@@ -5708,7 +5706,7 @@ function createMainWindow() {
       if (app.isQuiting) return;
       if (configJS?.general?.closeToTray === false) {
         debug.log('[MainWindow] close requested -> quitting app (closeToTray disabled)');
-        app.isQuiting = true;
+        markUserQuit();
         setImmediate(() => app.quit());
         return;
       }
@@ -6333,6 +6331,12 @@ async function createOverlayWindow(info) {
     debug.log(`Error creating overlay window, ${e}`);
     if (shouldQuitApp()) app.quit();
   }
+}
+
+// The user asked AW to stop. A SIGTERM at logout reaches before-quit without passing here.
+function markUserQuit() {
+  app.isQuiting = true;
+  if (process.platform === 'linux') require('../util/linuxAutostart.js').stopWaitingUnit();
 }
 
 function shouldQuitApp() {
@@ -8630,7 +8634,7 @@ function rebuildTrayMenu() {
     {
       label: t('quit', 'Quit', 'Quitter'),
       click: () => {
-        app.isQuiting = true;
+        markUserQuit();
         app.quit();
       },
     },
@@ -8708,7 +8712,9 @@ try {
   if (!gotSingleInstanceLock) {
     // Without this line a launch that a stuck copy swallows leaves no trace at all (#301).
     debug.log('[instance] another copy of AW Next holds the single-instance lock: this launch hands over and quits');
-    app.quit();
+    // As the unit it fails, so systemd starts it again to wait for the copy that won.
+    if (process.platform === 'linux' && require('../util/linuxAutostart.js').runsAsUnit()) app.exit(1);
+    else app.quit();
   } else {
   // Registered the first time the updater is actually used, not at boot - see getUpdater().
   registerUpdaterEvents = (autoUpdater) => {
