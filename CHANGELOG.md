@@ -67,6 +67,11 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Nintendo Switch lists.** A malformed TrophyNX achievement list can no longer freeze AW Next while it
   is being checked.
 
+### Performance
+
+- **Faster library refresh.** Finding your games on F5, at startup and in the background asks the disk
+  far fewer questions: that step took half the time on a test library of 84 games.
+
 ## 3.13.2 - 2026-12-21
 
 ### Added

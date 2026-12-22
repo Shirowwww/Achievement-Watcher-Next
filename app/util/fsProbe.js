@@ -8,6 +8,17 @@
 
 const fs = require('fs');
 
+/*
+  Whether a path is already known not to exist. During a library scan achievements.js answers it
+  from the folder listings in memory (dirCache.knownMissing): the port readers ask about a dozen
+  files in every folder, nearly all absent. Always "no" elsewhere, the Watchdog included.
+*/
+let knownMissing = () => false;
+function setKnownMissing(check) {
+  knownMissing = typeof check === 'function' ? check : () => false;
+}
+const isMissing = (target) => knownMissing(target);
+
 function isFile(target) {
   try {
     return fs.statSync(target).isFile();
@@ -19,6 +30,25 @@ function isFile(target) {
 function isDirectory(target) {
   try {
     return fs.statSync(target).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+// A file, or a folder, that is not a link.
+function isRegularFile(file) {
+  if (isMissing(file)) return false;
+  try {
+    return fs.lstatSync(file).isFile();
+  } catch {
+    return false;
+  }
+}
+
+function isRealDirectory(dir) {
+  if (isMissing(dir)) return false;
+  try {
+    return fs.lstatSync(dir).isDirectory();
   } catch {
     return false;
   }
@@ -66,4 +96,4 @@ function readStrictText(file, maxBytes) {
   }
 }
 
-module.exports = { isFile, isDirectory, readDirectory, readText, directoryLister, readStrictText };
+module.exports = { setKnownMissing, isMissing, isFile, isDirectory, isRegularFile, isRealDirectory, readDirectory, readText, directoryLister, readStrictText };

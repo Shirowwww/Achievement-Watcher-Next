@@ -10,6 +10,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { isMissing } = require('../util/fsProbe.js');
 const { decodeXmlEntities } = require('../util/xmlText.js');
 
 // The public retail trophy key (psdevwiki, "Trophy00.trp"); a trophy.key beside the port replaces it.
@@ -61,6 +62,7 @@ const SECONDARY_CODES = new Set(['18', '22']);
 
 // A regular file no larger than `max`, never through a link; null otherwise.
 function readBounded(file, max) {
+  if (isMissing(file)) return null;
   try {
     const stat = fs.lstatSync(file);
     if (!stat.isFile() || stat.isSymbolicLink() || stat.size > max) return null;

@@ -10,6 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+const { isRegularFile, isRealDirectory } = fsProbe;
 const { hostPath, hostsFor, allowedFromConfig, pathKey } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { relocated } = require(path.join(__dirname, '..', 'util', 'movedPath.js'));
@@ -132,24 +133,6 @@ module.exports.setDataRoot = (dir) => {
 const safeName = (value) => String(value || '').replace(/[^\w.-]/g, '_');
 const iconDirFor = (appid) => path.join(dataRoot(), 'icon_cache', TYPE, safeName(appid));
 const journalFile = (appid) => path.join(dataRoot(), 'cache', TYPE, `${safeName(appid)}.json`);
-
-function isRegularFile(file) {
-  try {
-    const stat = fs.lstatSync(file);
-    return stat.isFile() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-
-function isRealDirectory(dir) {
-  try {
-    const stat = fs.lstatSync(dir);
-    return stat.isDirectory() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
 
 function readText(file, max) {
   const buffer = formats.readBounded(file, max);
@@ -454,6 +437,8 @@ function findInstallations(dir) {
   let visited = 0;
   while (queue.length && visited++ < MAX_INSTALL_DIRECTORIES) {
     const current = queue.shift();
+    // Listed first: a scan then answers every "is this file here" below from memory.
+    const entries = readDirectory(current.dir);
     const packaged = packages.findPackage(current.dir);
     const port = packaged.length > 0 ? null : identifyPort(current.dir) || (titleFolders(current.dir).length > 0 ? LIST_PORT : null);
     packaged.forEach(add);
@@ -462,7 +447,7 @@ function findInstallations(dir) {
     if (external) add(external);
     if (port || packaged.length > 0 || external) continue;
     if (current.depth >= MAX_INSTALL_DEPTH) continue;
-    for (const entry of readDirectory(current.dir)) {
+    for (const entry of entries) {
       if (entry.isDirectory() && !SKIP_DIRECTORIES.test(entry.name)) queue.push({ dir: path.join(current.dir, entry.name), depth: current.depth + 1 });
     }
   }

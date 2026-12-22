@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isRegularFile: isFile, isMissing } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { readSettledJson } = require(path.join(__dirname, '..', 'util', 'settledJson.js'));
 
 const MAX_PACKAGE_BYTES = 64 * 1024;
@@ -21,16 +22,8 @@ const LAUNCHERS = ['Bloodborne.exe', 'Lantern Engine.exe', 'Bloodborne Launcher.
 const MAIN_PROFILE = 'main';
 const PROFILE_NAME = /^[\p{L}\p{N} _-]{1,32}$/u;
 
-function isFile(file) {
-  try {
-    const stat = fs.lstatSync(file);
-    return stat.isFile() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-
 function readSmall(file, max) {
+  if (isMissing(file)) return '';
   try {
     const stat = fs.lstatSync(file);
     if (!stat.isFile() || stat.isSymbolicLink() || stat.size > max) return '';

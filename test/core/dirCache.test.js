@@ -156,3 +156,26 @@ test('a folder read ahead is served to the walk and recorded as visited only whe
   }
   assert.deepEqual(dirCache.lastVisitedDirs(), [root], 'a folder read ahead but never walked is not part of the scan');
 });
+
+test('a file a listing already read does not show is known missing without asking the disk', () => {
+  const root = makeTree();
+  fs.mkdirSync(path.join(root, 'Game'));
+  const absent = path.join(root, 'nowhere', 'deep', 'file.json');
+  try {
+    assert.equal(dirCache.knownMissing(absent), false, 'nothing is known outside a scope');
+    dirCache.beginScope();
+    assert.equal(dirCache.knownMissing(absent), false, 'nothing is known before a listing');
+    dirCache.readdir(root);
+    assert.equal(dirCache.knownMissing(absent), true, 'a missing parent settles everything below it');
+    assert.equal(dirCache.knownMissing(path.join(root, 'FIRST.TXT')), false, 'another case may still be the file');
+    assert.equal(dirCache.knownMissing(path.join(root, 'Game', 'save.json')), false, 'a folder not listed yet is asked');
+    for (const name of ['FIRSTF~1.TXT', 'first.txt.', 'first.txt:stream', 'prémier.txt']) {
+      assert.equal(dirCache.knownMissing(path.join(root, name)), false, `${name} may be spelled another way`);
+    }
+    dirCache.readdir(path.join(root, 'Game'));
+    assert.equal(dirCache.knownMissing(path.join(root, 'Game', 'save.json')), true);
+  } finally {
+    dirCache.endScope();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

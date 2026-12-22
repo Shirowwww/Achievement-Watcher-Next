@@ -13,6 +13,7 @@ const path = require('path');
 const { hostPath, hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
 const config = require(path.join(__dirname, 'ps4RecompConfig.js'));
+const { isRegularFile: isFile, isRealDirectory: isDirectory, isMissing } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 
 // The bundle's launcher keeps its choice in <APPDATA>/prototype-port/launcher.json ("game": p1 | p2).
 const PROTOTYPE = {
@@ -61,6 +62,7 @@ const NAME = '[A-Za-z0-9_.-]{1,64}';
 const declarations = new Map();
 
 function declarationOf(file) {
+  if (isMissing(file)) return null;
   let stamp = '';
   try {
     const stat = fs.statSync(file);
@@ -113,14 +115,6 @@ function declaration(source) {
   };
 }
 
-function isDirectory(dir) {
-  try {
-    return fs.lstatSync(dir).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
 // port_<id> overrides in the launcher's own ini, from the first host that has it.
 function overrides(packageRoot, found) {
   if (!found.launcherIni || !found.keyTemplate) return {};
@@ -162,14 +156,6 @@ function packageInstalls(packageRoot) {
 */
 const SACREDFIRE_SETTINGS = ['sacredfire.ini', 'launcher.json'];
 const SCRIPT_DATA = /XDG_DATA_HOME:-\$HOME\/\.local\/share\}\/([A-Za-z0-9_.-]{1,64})\}/;
-
-function isFile(file) {
-  try {
-    return fs.lstatSync(file).isFile();
-  } catch {
-    return false;
-  }
-}
 
 function rootFiles(dir, pattern) {
   try {

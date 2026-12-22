@@ -14,6 +14,8 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
+const { isRegularFile: isFile, isMissing } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+
 const LAUNCHER = 'evac pc label.exe';
 const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
 const MAX_GAMES = 128;
@@ -26,15 +28,6 @@ const UNLOCK_FILE = 'unlocks.bin';
 const TOKEN = /^[a-z0-9_-]{1,64}$/i;
 const token = (value) => typeof value === 'string' && TOKEN.test(value);
 
-function isFile(file) {
-  try {
-    const stat = fs.lstatSync(file);
-    return stat.isFile() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-
 function listing(dir) {
   try {
     return fs.readdirSync(dir, { withFileTypes: true });
@@ -44,6 +37,7 @@ function listing(dir) {
 }
 
 function readText(file) {
+  if (isMissing(file)) return '';
   try {
     const stat = fs.lstatSync(file);
     if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_DOCUMENT_BYTES) return '';

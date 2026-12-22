@@ -32,6 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+const { isRegularFile, isRealDirectory } = fsProbe;
 const { hostsFor } = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const { relocated } = require(path.join(__dirname, '..', 'util', 'movedPath.js'));
 const { isElf } = require(path.join(__dirname, '..', 'util', 'elf.js'));
@@ -111,24 +112,6 @@ module.exports.setDataRoot = (dir) => {
 const safeName = (value) => String(value || '').replace(/[^\w.-]/g, '_');
 const iconDirFor = (appid) => path.join(dataRoot(), 'icon_cache', TYPE, safeName(appid));
 const pathKey = (dir) => (process.platform === 'win32' ? path.resolve(dir).toLowerCase() : path.resolve(dir));
-
-function isRegularFile(file) {
-  try {
-    const stat = fs.lstatSync(file);
-    return stat.isFile() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-
-function isRealDirectory(dir) {
-  try {
-    const stat = fs.lstatSync(dir);
-    return stat.isDirectory() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
 
 function readText(file) {
   const buffer = formats.readBounded(file, MAX_TEXT_BYTES);
@@ -405,7 +388,8 @@ function trophySets(gameRoot) {
 function trophiesDir(root, launch) {
   const cwd = launch ? launch.cwd : root;
   const declared = (launch && launch.env.PS3_GAMEDATA_ROOT) || (process.platform === 'win32' ? process.env.PS3_GAMEDATA_ROOT : '');
-  return path.join(localPath(cwd, declared || 'gamedata'), 'trophies');
+  // Only a declared path can have been left behind by a move: the default is looked for here alone.
+  return path.join(declared ? localPath(cwd, declared) : path.resolve(cwd, 'gamedata'), 'trophies');
 }
 
 // One game per installed set; the disc the launcher unpacked into <base>/game only lends its title and art.
@@ -479,13 +463,15 @@ function discover(dir) {
   while (queue.length && visited++ < MAX_INSTALL_DIRECTORIES) {
     const current = queue.shift();
     try {
+      // Listed first: a scan then answers every "is this file here" below from memory.
+      const entries = readDirectory(current.dir);
       const found = detect(current.dir);
       if (found.length > 0 || hasEvidence(current.dir)) {
         games.push(...found);
         continue;
       }
       if (current.depth >= MAX_INSTALL_DEPTH) continue;
-      for (const entry of readDirectory(current.dir)) {
+      for (const entry of entries) {
         if (entry.isDirectory() && !SKIP_DIRECTORIES.test(entry.name)) queue.push({ dir: path.join(current.dir, entry.name), depth: current.depth + 1 });
       }
     } catch (err) {

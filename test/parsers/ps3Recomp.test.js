@@ -55,6 +55,14 @@ test('PS3_GAMEDATA_ROOT declared in launch.txt moves the unlock file, relative t
   assert.equal(parser.scan(root)[0].data.progressFile, progressOf(root, 'saves'));
 });
 
+test('a port that never ran does not take the gamedata of a folder above it', () => {
+  const library = makeTempDir('aw-ps3recomp-above-');
+  fs.mkdirSync(path.join(library, 'gamedata', 'trophies'), { recursive: true });
+  const root = path.join(library, 'Port');
+  fixture.makePort(root);
+  assert.equal(parser.scan(root)[0].data.progressFile, progressOf(root));
+});
+
 test('ps3recomp.toml input.sfo_path names the game; the runtime sources alone find game/PS3_GAME', () => {
   const tomlRoot = makeTempDir('aw-ps3recomp-toml-');
   const gameRoot = fixture.makeGame(path.join(tomlRoot, 'disc'));

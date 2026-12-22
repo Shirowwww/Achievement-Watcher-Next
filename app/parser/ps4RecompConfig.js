@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
+const { isRegularFile: isFile, isRealDirectory: isDirectory } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { readSettledJson } = require(path.join(__dirname, '..', 'util', 'settledJson.js'));
 
 const MAX_SOURCE_BYTES = 256 * 1024;
@@ -24,24 +25,6 @@ const RUNTIME_FOLDERS = ['bin', 'data', 'logs'];
 const IMAGE = /^(?:boot|content|boot-linked)\.bin$/i;
 const LOG_NAME = /^(?:[A-Z][A-Z0-9]*_)*(?:LAST_RUN_LOG|LAST_LOG|LOGS?(?:_(?:DIR|FILE|PATH|FOLDER))?)$/;
 const PATH_BASES = ['PORT', 'PORT_DIR', 'ROOT', 'BASE'];
-
-function isFile(file) {
-  try {
-    const stat = fs.lstatSync(file);
-    return stat.isFile() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-
-function isDirectory(dir) {
-  try {
-    const stat = fs.lstatSync(dir);
-    return stat.isDirectory() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
 
 function listing(dir) {
   try {

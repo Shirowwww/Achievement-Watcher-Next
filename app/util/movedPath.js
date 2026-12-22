@@ -8,6 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isMissing } = require(path.join(__dirname, 'fsProbe.js'));
 const { allowedFromConfig } = require(path.join(__dirname, 'winHosts.js'));
 
 // How far above the port a moved sibling (DATA beside bloodborne-pc) is looked for.
@@ -16,6 +17,7 @@ const MAX_LEVELS_UP = 3;
 const MAX_TAIL = 4;
 
 function exists(file) {
+  if (isMissing(file)) return false;
   try {
     fs.lstatSync(file);
     return true;

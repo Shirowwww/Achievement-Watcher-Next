@@ -186,6 +186,7 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
   // These walk the same folders as discovery, each with its own readdir: give them the scan's memo.
   // Untracked, so a game writing into its own folder does not invalidate the stored library.
   const listDirectory = (dir) => dirCache.readdir(dir, { track: false });
+  require(path.join(appPath, '../util/fsProbe.js')).setKnownMissing(dirCache.knownMissing);
   xlln.initDebug({ isDev, userDataPath, listDirectory });
   kytyps5.initDebug({ isDev, userDataPath });
   markerpatch.initDebug({ isDev, userDataPath, listDirectory });

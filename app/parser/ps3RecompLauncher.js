@@ -11,8 +11,8 @@
 */
 
 const path = require('path');
-const fs = require('fs');
 const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
+const { isRegularFile, isRealDirectory } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const iso = require(path.join(__dirname, '..', 'util', 'iso9660.js'));
 
 const MANIFEST = 'recomplauncher.json';
@@ -27,24 +27,6 @@ const SET_ID = /^NPWR\d{5}_\d{2}$/;
 const DISC_GAME = 'PS3_GAME';
 // Where a ps3recomp runtime keeps <set>.json under {data}: Vajra's PS3_GAMEDATA_ROOT, else the runtime's default.
 const GAMEDATA_ROOTS = ['user', 'gamedata'];
-
-function isRegularFile(file) {
-  try {
-    const stat = fs.lstatSync(file);
-    return stat.isFile() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
-
-function isRealDirectory(dir) {
-  try {
-    const stat = fs.lstatSync(dir);
-    return stat.isDirectory() && !stat.isSymbolicLink();
-  } catch {
-    return false;
-  }
-}
 
 const textOf = (buffer) => (buffer ? buffer.toString('utf8').replace(/^﻿/, '') : '');
 

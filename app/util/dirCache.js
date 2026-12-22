@@ -28,6 +28,8 @@ let trackedKeys = null;
 // Listings read ahead of the walk by prefetch(). Kept apart from entriesCache so that readdir()
 // still records each one as visited when the walk asks for it, and only then.
 let prefetched = null;
+// Lower-case names of the listings knownMissing() was asked about.
+let nameSets = null;
 
 function beginScope() {
   depth += 1;
@@ -38,6 +40,7 @@ function beginScope() {
     visitedNames = new Map();
     trackedKeys = new Set();
     prefetched = new Map();
+    nameSets = new Map();
   }
 }
 
@@ -49,6 +52,7 @@ function endScope() {
     namesCache = null;
     trackedKeys = null;
     prefetched = null;
+    nameSets = null;
     // visitedDirs and visitedNames are deliberately kept: the caller reads them after the scope closes.
   }
 }
@@ -82,6 +86,8 @@ function readdir(dir, { track = true } = {}) {
     if (prefetched && prefetched.has(key)) {
       result = prefetched.get(key);
       prefetched.delete(key);
+    } else if (knownMissing(dir)) {
+      result = null;
     } else {
       try {
         result = fs.readdirSync(dir, { withFileTypes: true });
@@ -97,6 +103,35 @@ function readdir(dir, { track = true } = {}) {
     visitedNames.set(String(dir), namesKey(result.map((entry) => entry.name)));
   }
   return result;
+}
+
+// Lower-case names of a listing already in memory, null when there is none (or it could not be read).
+function listedNames(key) {
+  if (nameSets.has(key)) return nameSets.get(key);
+  const entries = entriesCache.get(key) || prefetched.get(key);
+  if (!entries) return null;
+  const names = new Set(entries.map((entry) => entry.name.toLowerCase()));
+  nameSets.set(key, names);
+  return names;
+}
+
+// Names a listing may spell another way: 8.3 aliases, trailing dots or spaces, streams, other scripts.
+const UNCERTAIN_NAME = /[~:]|[. ]$|[^\x20-\x7e]/;
+
+/*
+  True when a listing this scan already read shows `target`, or a folder above it, is not there.
+  False means "ask the disk". Never reads anything, and always false outside a scope.
+*/
+function knownMissing(target) {
+  if (!entriesCache || !target) return false;
+  let current = path.resolve(String(target));
+  for (let parent = path.dirname(current); parent !== current; current = parent, parent = path.dirname(current)) {
+    const names = listedNames(keyOf(parent));
+    if (!names) continue;
+    const name = path.basename(current);
+    return !UNCERTAIN_NAME.test(name) && !names.has(name.toLowerCase());
+  }
+  return false;
 }
 
 function readdirNames(dir) {
@@ -148,4 +183,4 @@ async function withScope(fn) {
   }
 }
 
-module.exports = { beginScope, endScope, isActive, lastVisitedDirs, visitedNamesKey, prefetch, readdir, readdirNames, withScope };
+module.exports = { beginScope, endScope, isActive, knownMissing, lastVisitedDirs, visitedNamesKey, prefetch, readdir, readdirNames, withScope };
