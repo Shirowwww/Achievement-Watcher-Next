@@ -144,7 +144,7 @@ function ownStoreStems(hosts, ports) {
 function recordFiles(host, programs, missing) {
   const own = MOD_DIRS.map((dir) => hostPath(host, 'LOCALAPPDATA', ...dir)).filter((dir) => dir && (missing || fsProbe.isDirectory(dir)));
   const folders = programs.flatMap(runtimeDirs);
-  const mods = folders.map((dir) => path.join(dir, 'mods'));
+  const mods = modsFolders(programs, [host]);
   const data = [...runners.dataDirs(host, { missing }), ...folders.map((dir) => path.join(dir, 'data'))];
   return [
     ...data.flatMap((dir) => RECORDS.map((record) => path.join(dir, ...record))),
@@ -390,8 +390,11 @@ function isRecordedProgram(exePath, hosts) {
   return Boolean(exePath) && runtimePrograms(hosts || hostsFor(exePath)).some((program) => pathKey(program) === key);
 }
 
-// Whether a mod that records achievements sits in the mods folder of `exePath`'s runtime.
-const holdsRecorder = (exePath) => runtimeDirs(exePath).some((dir) => fsProbe.isFile(path.join(dir, ...MOD_FILE)) || fsProbe.isFile(path.join(dir, 'mods', LOCAL_MOD)));
+// Where a runtime loads its mods from: beside its program, or in the folder of the game it starts.
+const modsFolders = (programs, hosts) => [...programs.flatMap(runtimeDirs), ...hosts.map(runners.gameFolder).filter(Boolean)].map((dir) => path.join(dir, 'mods'));
+
+// Whether a mod that records achievements is installed for `exePath`'s runtime.
+const holdsRecorder = (exePath, hosts) => modsFolders([exePath], hosts).some((dir) => [MOD_FILE.at(-1), LOCAL_MOD].some((name) => fsProbe.isFile(path.join(dir, name))));
 
 const isTitle = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase() === SCHEMA.title.toLowerCase();
 
@@ -444,7 +447,7 @@ function scan(hosts) {
   if (progress) debug.log(`[meritline] progress found in '${file}'`);
   if (program) debug.log(`[meritline] GTA VI runtime found: '${program}'`);
   const claimedDirs = [...(program ? runtimeDirs(program) : []), ...all.map(runners.gameFolder).filter(Boolean)];
-  const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true, recorder: holdsRecorder(program) } : {};
+  const install = program ? { gameDir: path.dirname(program), exe: program, trustedInstalled: true, recorder: holdsRecorder(program, all) } : {};
   return [record({ ...(progress ? { stateFile: file, dataDir: path.dirname(file) } : {}), ...install, ...(claimedDirs.length ? { claimedDirs } : {}) })];
 }
 

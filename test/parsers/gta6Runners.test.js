@@ -155,6 +155,21 @@ test('the other achievement mods: SumoNoir, Achievements Enhanced and Local Achi
   assert.equal(meritline.readProgress(write(path.join(envRoot, 'parts.txt'), '[[checklist.txt]]\n9 100 5\n')), null);
 });
 
+test('a mod in the mods folder of the game itself counts like one beside the runtime', async () => {
+  const game = path.join(envRoot, 'Games', 'GTA VI', 'Game');
+  launcher({ SelectedRunnerId: 'vodka', GameFolder: game });
+  write(path.join(LOCAL, 'vodka', 'vodka.exe'), 'MZ');
+  assert.equal(scanned().data.recorder, false);
+  const dll = write(path.join(game, 'mods', 'Achievements.dll'), 'MZ VICTORY_ACH_DIR');
+  assert.equal(scanned().data.recorder, true);
+
+  fs.rmSync(dll);
+  write(path.join(game, 'mods', 'local_achievements.dll'), 'MZ');
+  const saved = write(path.join(game, 'mods', 'local-achievements', 'achievements.txt'), PROGRESS);
+  assert.equal(scanned().data.recorder, true);
+  assert.equal(scanned().data.stateFile, saved);
+});
+
 test('a launcher setting of another type is ignored', () => {
   launcher({ OneClickRunnerId: { toString: 1 }, SelectedRunnerId: 7, LinkedRunners: [null], GameFolder: [] }, { runners: 3 });
   assert.doesNotThrow(() => meritline.stateFiles({ hosts: [host], ports: true }));

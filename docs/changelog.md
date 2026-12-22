@@ -46,7 +46,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Remember seen unlocks.** A game still installed whose save was deleted keeps the unlocks AW Next
   saw, as it did before 3.13.2.
 - **GTA VI achievements.** A progress folder that was out of reach for a while, on an external drive
-  for example, no longer announces its old unlocks again when it comes back.
+  for example, no longer announces its old unlocks again when it comes back. An achievement mod placed
+  in the game's own `mods` folder is found too, not only one beside the runtime.
 - **Playtime behind a launcher.** A game set to start through its launcher is now timed on the game
   itself when AW Next can tell which program it is. For GTA VI, a VODKA launcher left open no longer
   counts as playing.
