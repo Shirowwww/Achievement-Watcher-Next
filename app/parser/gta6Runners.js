@@ -53,8 +53,10 @@ const DATA_VARIABLES = ['LARP_DATA_DIR', 'KOVAK_DATA_DIR', 'DARNER_DATA_DIR', 'V
 const SHADER_DIR = 'shader-replace';
 const SHADER_FILE = /^[0-9a-f]{16}\.(?:compute|pixel|vertex|mesh)\.dxil$/i;
 const BUILD_DIR = 'release';
+// The game's own program in a dump of its Xbox Series build: a runtime loads it, Windows cannot.
+const GAME_EXE = 'game_scarlett_master.exe';
 // The other programs a runtime folder ships, which nothing in the folder tells apart from the runtime.
-const NOT_RUNTIME = /launcher|setup|unins/i;
+const NOT_RUNTIME = /launcher|setup|unins|^game_scarlett_master\.exe$/i;
 // The runtimes' program names, in the order one is chosen when a folder holds several.
 const PROGRAMS = ['larp.exe', 'vodka.exe', 'tequila.exe', 'darner.exe', 'victory-amd.exe', 'victory.exe', 'minixs.exe', 'kovak.exe', 'foxhound.exe'];
 // larp.exe also names unrelated programs: it always needs its shaders, the others only a folder a launcher recorded.
@@ -240,4 +242,4 @@ function selectedFolder(host, name, warn = () => {}) {
   return value ? path.resolve(root.dir, value) : '';
 }
 
-module.exports = { PROGRAMS, NOT_RUNTIME, readJson, isRuntimeFolder, programIn, programsOn, recordedRoots, dataDirs, gameFolder, selectedFolder };
+module.exports = { PROGRAMS, NOT_RUNTIME, GAME_EXE, readJson, isRuntimeFolder, programIn, programsOn, recordedRoots, dataDirs, gameFolder, selectedFolder };

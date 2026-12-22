@@ -393,8 +393,8 @@ function isRecordedProgram(exePath, hosts) {
 // Where a runtime loads its mods from: beside its program, or in the folder of the game it starts.
 const modsFolders = (programs, hosts) => [...programs.flatMap(runtimeDirs), ...hosts.map(runners.gameFolder).filter(Boolean)].map((dir) => path.join(dir, 'mods'));
 
-// Whether a mod that records achievements is installed for `exePath`'s runtime.
-const holdsRecorder = (exePath, hosts) => modsFolders([exePath], hosts).some((dir) => [MOD_FILE.at(-1), LOCAL_MOD].some((name) => fsProbe.isFile(path.join(dir, name))));
+// Whether a mod that records achievements is installed for `exePath`'s runtime, or in one of the `games` folders it runs.
+const holdsRecorder = (exePath, hosts, games = []) => [...modsFolders([exePath], hosts), ...games.map((dir) => path.join(dir, 'mods'))].some((dir) => [MOD_FILE.at(-1), LOCAL_MOD].some((name) => fsProbe.isFile(path.join(dir, name))));
 
 const isTitle = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase() === SCHEMA.title.toLowerCase();
 
@@ -409,7 +409,7 @@ function isRuntimeInstall({ dataDir, game, installRoot } = {}, { modCounts = fal
   return program ? holdsMod(program) : modIn(installRoot);
 }
 
-const titled = (record) => ({ ...record, data: { ...record.data, name: SCHEMA.title } });
+const titled = (record) => ({ ...record, ...(record.name ? { name: SCHEMA.title } : {}), data: { ...record.data, name: SCHEMA.title } });
 
 const record = (data) => ({ appid: APPID, source: 'Meritline', data: { type: TYPE, stateFile: '', dataDir: '', ...data } });
 
@@ -417,21 +417,73 @@ const record = (data) => ({ appid: APPID, source: 'Meritline', data: { type: TYP
   A launcher's card for a GTA VI runtime (RecompLauncher's VODKA) is this game. This card takes it
   over with its install folder, and is made for it when `create` and there is none yet; otherwise it
   stays, titled as the game rather than the runtime. Any order of `records` gives the same list.
+  `install`: what the card learns when it has no install yet, else the first folder taken over.
   { records, folded: the appids taken over }.
 */
-function foldRuntimeRecords(records, isRuntime, { create = false } = {}) {
+function foldRuntimeRecords(records, isRuntime, { create = false, install = null } = {}) {
   const list = Array.isArray(records) ? records : [];
   const runtimes = list.filter((entry) => entry && entry.data && entry.appid !== APPID && isRuntime(entry));
   if (runtimes.length === 0) return { records: list, folded: [] };
   const own = list.find((entry) => entry && entry.appid === APPID) || (create ? record({}) : null);
   if (!own) return { records: list.map((entry) => (runtimes.includes(entry) ? titled(entry) : entry)), folded: [] };
-  const roots = runtimes.map((entry) => entry.data.installRoot).filter(Boolean).sort();
+  const roots = runtimes.map((entry) => entry.data.installRoot || entry.data.gameDir).filter(Boolean).sort();
   const data = own.data || {};
   const claimed = [...new Set([...(data.claimedDirs || []), ...roots])];
-  const installed = roots.length > 0 && !data.gameDir ? { gameDir: roots[0], trustedInstalled: true } : {};
+  const installed = roots.length > 0 && !data.gameDir ? install || { gameDir: roots[0], trustedInstalled: true } : {};
   const merged = roots.length > 0 ? { ...own, data: { ...data, ...installed, claimedDirs: claimed } } : own;
   const kept = list.filter((entry) => !runtimes.includes(entry)).map((entry) => (entry === own ? merged : entry));
   return { records: kept.includes(merged) ? kept : [...kept, merged], folded: runtimes.map((entry) => entry.appid) };
+}
+
+// Runtime names other programs share: without shaders, a copy proved elsewhere says nothing about them.
+const GENERIC_PROGRAMS = new Set(['larp.exe', 'victory.exe', 'victory-amd.exe']);
+const VODKA_EXE = 'vodka.exe';
+const FOREIGN_BUILD = process.platform === 'win32' ? /linux|proton|steam ?deck/i : /windows|win64/i;
+
+// Whether `dir` keeps its runtime in bin, a folder the library's scan does not enter.
+const holdsRuntimeInBin = (dir) => runners.isRuntimeFolder(path.join(dir, 'bin'));
+
+// Runtime programs, the one to start first: built for this system, then the folder changed last.
+function rankPrograms(programs) {
+  const changed = (exe) => {
+    try {
+      return fs.statSync(path.dirname(exe)).mtimeMs;
+    } catch {
+      return 0;
+    }
+  };
+  return [...new Set(programs)]
+    .map((exe) => ({ exe, foreign: Number(FOREIGN_BUILD.test(exe)), time: changed(exe) }))
+    .sort((a, b) => a.foreign - b.foreign || b.time - a.time || a.exe.localeCompare(b.exe))
+    .map(({ exe }) => exe);
+}
+
+/*
+  The GTA VI folders among `folders` ([{ dir, exe, isGame }], isGame: the game's own files), unzipped
+  by hand: { dirs, install }. Shaders prove a runtime. Without them only a distinctive name counts,
+  beside a proved copy of it, or for vodka.exe any sign of GTA VI on this PC.
+*/
+function handInstalls(folders, hosts = listHosts()) {
+  const games = folders.filter(({ isGame }) => isGame).map(({ dir }) => dir);
+  const proved = [];
+  const named = [];
+  for (const { dir, exe, isGame } of folders) {
+    const inside = isGame ? fsProbe.readDirectory(dir).filter((entry) => entry.isDirectory()).map((entry) => path.join(dir, entry.name)) : [];
+    for (const place of [dir, ...inside].flatMap((folder) => [folder, path.join(folder, 'bin')])) {
+      const program = runners.programIn(place, { recorded: true });
+      if (runners.isRuntimeFolder(place)) proved.push({ dir, exe: program || (isRuntimeProgram(exe) ? exe : '') });
+      else if (program) named.push({ dir, exe: program });
+    }
+  }
+  const nameOf = (entry) => path.basename(entry.exe).toLowerCase();
+  const provedNames = new Set(proved.map(nameOf));
+  const present = proved.length > 0 || games.length > 0 || hosts.some((host) => fsProbe.isDirectory(hostPath(host, 'APPDATA', 'app.skuza.vodka', 'data')));
+  const told = named.filter((entry) => (nameOf(entry) === VODKA_EXE ? present : provedNames.has(nameOf(entry)) && !GENERIC_PROGRAMS.has(nameOf(entry))));
+  const runtimes = [...proved, ...told];
+  const [program] = rankPrograms(runtimes.map((entry) => entry.exe).filter(Boolean));
+  // The game's files alone start nothing: no folder, or its program would become the one Play starts.
+  const install = program ? { gameDir: path.dirname(program), exe: program, exeAuthoritative: true, recorder: holdsRecorder(program, hosts, games) } : {};
+  return { dirs: [...new Set([...games, ...runtimes.map(({ dir }) => dir)])], install: { ...install, trustedInstalled: true } };
 }
 
 /*
@@ -548,6 +600,9 @@ module.exports = {
   isTitle,
   isRuntimeInstall,
   foldRuntimeRecords,
+  holdsRuntimeInBin,
+  handInstalls,
+  GAME_EXE: runners.GAME_EXE,
   setDataRoot,
   initDebug,
   stateFiles,

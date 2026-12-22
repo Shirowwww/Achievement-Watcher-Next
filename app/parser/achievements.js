@@ -2071,7 +2071,31 @@ async function getFolderIndex() {
 async function foldGta6Runtimes(data, { create = false } = {}) {
   const modCounts = data.some((g) => g.appid === meritline.APPID && g.data && g.data.stateFile);
   const isRuntime = (g) => g.data.type === recompAchievements.TYPE && !recompAchievements.listsAchievements(g.data) && meritline.isRuntimeInstall(g.data, { modCounts });
-  const { records, folded } = meritline.foldRuntimeRecords(data, isRuntime, { create });
+  return foldIntoGta6(data, isRuntime, { create });
+}
+
+// Whether `dir` holds GTA VI's own files, by its program and the title written in it, never by a folder name.
+function holdsGta6Files(dir) {
+  const program = (dirCache.readdir(dir) || []).find((entry) => entry.isFile() && entry.name.toLowerCase() === meritline.GAME_EXE);
+  return Boolean(program) && meritline.isTitle(pe.readExeProductName(path.join(dir, program.name)));
+}
+
+// GTA VI runtimes and game folders unzipped by hand, listed as unidentified installs: the same one card.
+async function foldGta6Installs(data, { create = false } = {}) {
+  const isInstall = (g) => Boolean(g.data) && g.data.type === 'unconfigured' && Boolean(g.data.gameDir);
+  const folders = data.filter(isInstall).map((g) => ({ dir: g.data.gameDir, exe: g.data.exe, isGame: holdsGta6Files(g.data.gameDir) }));
+  if (folders.length === 0) return data;
+  const { dirs, install } = meritline.handInstalls(folders, appHosts());
+  // A scan of some folders skips the launchers: their runtime still comes before a copy unzipped by hand.
+  const missing = create && dirs.length > 0 && !data.some((g) => g.appid === meritline.APPID);
+  const known = missing ? [...data, ...meritline.scan(appHosts())] : data;
+  const records = await foldIntoGta6(known, (g) => isInstall(g) && dirs.includes(g.data.gameDir), { create, install });
+  for (const dir of dirs) _claimedDirs.add(path.resolve(dir).toLowerCase());
+  return records;
+}
+
+async function foldIntoGta6(data, isRuntime, options) {
+  const { records, folded } = meritline.foldRuntimeRecords(data, isRuntime, options);
   for (const appid of folded) {
     debug.log(`[meritline] ${appid} is a GTA VI runtime: shown as ${meritline.APPID}`);
     try {
@@ -2819,6 +2843,10 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     if (!entries) return;
     if (hasAppidMarker(entries)) return; // appid path handles this folder
     if (emitLaunchedPort(dir)) return;
+    if (meritline.holdsRuntimeInBin(dir)) {
+      emit(dir, entries);
+      return;
+    }
     const subdirs = entries.filter((e) => e.isDirectory() && !UNCONFIG_SKIP_DIR.test(e.name) && !exeDetect.ENGINE_DATA_DIRS.test(e.name));
     const childGameFolders = subdirs.filter((e) => {
       const cd = path.join(dir, e.name);
@@ -3901,6 +3929,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
           added++;
         }
       }
+      data = await foldGta6Installs(data, { create: Boolean(source.markerpatch) });
       if (steamFixScenes.size > 0) recordSceneSaves(steamFixScenes);
       if (added + merged > 0) {
         debug.log(`[unconfigured-scan] surfaced ${added} install(s) without an appid, merged ${merged} into already-known appid(s)`);
@@ -6296,6 +6325,7 @@ module.exports._internal = {
   addSteamStatsForLuaGames,
   mergeCrossSourceDuplicates,
   foldGta6Runtimes,
+  foldGta6Installs,
   copyDiscoveryList,
   isOfficialLauncherInstall: (dir) => launcherDetect.isOfficialLauncherInstall(dir),
   dropSteamOwnedRecords,
