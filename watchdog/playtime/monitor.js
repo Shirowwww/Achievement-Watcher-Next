@@ -871,6 +871,11 @@ async function getGameIndex() {
   const scannedAppids = new Set((Array.isArray(userOverride) ? userOverride : []).filter((g) => g && g.appid != null).map((g) => normalizeAppid(g.appid)));
   for (const game of merged) {
     if (game && !scannedAppids.has(normalizeAppid(game.appid))) game.catalogueOnly = true;
+    // A GTA VI launcher stays open beside the game: a row an older scan wrote for one watches the runtime instead.
+    if (game && game.appid === meritline.APPID && meritline.isLauncher(game.binary)) {
+      const runtime = meritline.runtimeBehind(game.exePath);
+      Object.assign(game, { binary: runtime ? path.basename(runtime) : '', exePath: runtime });
+    }
   }
   const options = await loadWatchdogOptions();
   const sourceFiltered = filterGamesByAchievementSources(merged, options);

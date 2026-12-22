@@ -27,6 +27,7 @@ module.exports.scan = async () => {
             root: 'HKCU',
             path: achPath,
             host: host.id,
+            tracked: glAchEnable === 0,
           },
         });
       }

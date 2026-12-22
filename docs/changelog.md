@@ -26,6 +26,12 @@ renamed in 3.9.0 and the history is kept under one file.
   saw, as it did before 3.13.2.
 - **GTA VI achievements.** A progress folder that was out of reach for a while, on an external drive
   for example, no longer announces its old unlocks again when it comes back.
+- **Playtime behind a launcher.** A game set to start through its launcher is now timed on the game
+  itself when AW Next can tell which program it is. For GTA VI, a VODKA launcher left open no longer
+  counts as playing.
+- **GreenLuma games.** A game added through GreenLuma stays in the library with Steam games turned off,
+  unless your connected Steam account owns it and it holds no unlock. It joins a card you added by hand
+  for the same game, and its playtime is followed.
 - **Reset playtime.** The right-click menu now asks before setting a game's playtime back to zero.
 - **Nintendo Switch lists.** A malformed TrophyNX achievement list can no longer freeze AW Next while it
   is being checked.

@@ -360,6 +360,7 @@ function meritlineOn(host, exePath) {
   the mod in its mods folder. The host is the prefix `exePath` sits in when that can be told.
 */
 function runsGta6(processName, exePath, hosts) {
+  if (isLauncher(processName) || isLauncher(exePath)) return false;
   // A stat or two for any other program: every process start on the machine comes through here.
   if (isRuntimeProgram(exePath)) return true;
   const name = String(processName || '').toLowerCase();
@@ -370,6 +371,16 @@ function runsGta6(processName, exePath, hosts) {
 
 // The GTA VI runtime programs launchers recorded on `hosts`, the one the launcher has selected first.
 const runtimePrograms = (hosts = listHosts()) => [...new Set(hosts.flatMap(runners.programsOn))];
+
+// Whether a program only starts or installs a runtime (vodka-launcher.exe), by its name.
+const isLauncher = (file) => runners.NOT_RUNTIME.test(String(file || '').split(/[\\/]/).pop());
+
+// The runtime a GTA VI launcher starts: the one beside it, else the one launchers recorded; '' when none is found.
+function runtimeBehind(launcher, hosts) {
+  const dir = path.isAbsolute(String(launcher || '')) ? path.dirname(launcher) : '';
+  const beside = dir ? runners.programIn(dir, { recorded: true }) || runners.programIn(path.join(dir, 'bin'), { recorded: true }) : '';
+  return beside || runtimePrograms(hosts)[0] || '';
+}
 
 // Whether a program name is one of the runtimes', larp-znver5.exe and its other processor builds included.
 const isRuntimeName = (name) => runners.PROGRAMS.includes(String(name || '').toLowerCase()) || (/^larp-[a-z0-9]+\.exe$/i.test(String(name || '')) && !runners.NOT_RUNTIME.test(name));
@@ -528,6 +539,8 @@ module.exports = {
   runsGta6,
   holdsMod,
   isRuntimeProgram,
+  isLauncher,
+  runtimeBehind,
   runtimePrograms,
   isTitle,
   isRuntimeInstall,

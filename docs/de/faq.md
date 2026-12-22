@@ -51,7 +51,7 @@ AW Next zählt seine Spielzeit, aber nichts auf diesem PC speichert bisher seine
 Ältere Versionen hielten Installer und Werkzeuge von Repacks für Spiele. AW Next überspringt sie jetzt. Blende die alten Einträge einmal aus oder entferne sie; sie kommen nicht wieder.
 
 ### Ein mit LuaTools oder SteamTools zu Steam hinzugefügtes Spiel zeigt keine Erfolge {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Starte es über Steam und schalte etwas frei: Steam speichert den Erfolg, und AW Next liest ihn unabhängig von der Steam-Einstellung unter **Einstellungen > Quelle**. GreenLuma-Spiele werden nur gelesen, wenn Steam-Spiele eingeschaltet sind.
+Starte es über Steam und schalte etwas frei: Steam speichert den Erfolg, und AW Next liest ihn unabhängig von der Steam-Einstellung unter **Einstellungen > Quelle**. GreenLuma-Spiele werden ebenfalls gelesen: Sind Steam-Spiele ausgeschaltet, können nur die verborgen bleiben, die dein verbundenes Steam-Konto besitzt.
 
 ### Warum erscheint dasselbe Spiel zweimal? {#why-does-the-same-game-appear-twice}
 Zwei Quellen haben es gefunden. **Duplikate zusammenführen** unter **Einstellungen > Allgemein** vereint sie. Ist ein Eintrag ein alter Spielstandordner, entferne ihn (entfernte Spiele stehen unten in **Einstellungen > Allgemein**).

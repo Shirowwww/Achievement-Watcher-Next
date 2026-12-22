@@ -214,6 +214,36 @@ test('vodka.exe started with Meritline in its mods folder accrues playtime to GT
   assert.deepEqual(tracked.map((entry) => entry.appid), ['meritline-gta6']);
 });
 
+test("a GTA VI launcher opens no session, its row healed, live or already running", async (t) => {
+  modFolder(true);
+  const dir = path.join(temp, 'Reported', 'vodka');
+  const exe = file(path.join(dir, 'vodka.exe'));
+  const launcher = file(path.join(dir, 'vodka-launcher.exe'));
+  meritlineDll(path.join(dir, 'mods', 'Achievements.dll'));
+  assert.equal(monitor.findMeritlineRuntime('vodka-launcher.exe', launcher, [], true), null, 'the mod beside it does not make it the game');
+  const index = file(path.join(process.env.AW_USER_DATA, 'cfg', 'gameIndex.json'));
+  t.after(() => fs.rmSync(index, { force: true }));
+  fs.writeFileSync(index, JSON.stringify([{ appid: 'meritline-gta6', name: 'Grand Theft Auto VI', binary: 'vodka-launcher.exe', exePath: launcher, source: 'Meritline' }]));
+  stubs['../util/tasklist'].list = async () => [{ process: 'vodka-launcher.exe', pid: 400, filepath: launcher }];
+  t.after(() => {
+    stubs['../util/tasklist'].list = async () => [];
+  });
+  const emitter = await monitor.init();
+  const active = () => emitter.getActiveGames().map((game) => game.binary);
+  assert.deepEqual(active(), [], 'already running at startup');
+  running.add(401).add(402);
+  poller.emit('creation', ['vodka-launcher.exe', 401, launcher]);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(active(), [], 'started while AW runs');
+  poller.emit('creation', ['vodka.exe', 402, exe]);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(active(), ['vodka.exe']);
+  running.delete(402);
+  poller.emit('deletion', ['vodka.exe', 402]);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(active(), [], 'the launcher left open does not hold the session');
+});
+
 test('under Wine, the prefix the runtime runs in is the one that must hold the folder', LINUX_ONLY, () =>
   withWinePrefix(({ driveC, localAppData, write }) => {
     const exe = write(path.join(driveC, 'Games', 'LARP', 'bin', 'larp.exe'), 'MZ');

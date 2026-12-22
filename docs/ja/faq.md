@@ -51,7 +51,7 @@ AW Next はプレイ時間を記録していますが、この PC にはまだ�
 古いバージョンはリパックのインストーラーやツールをゲームと誤認していました。現在の AW Next はそれらを飛ばします。古い項目を一度だけ隠すか削除すれば、もう戻りません。
 
 ### LuaTools や SteamTools で Steam に追加したゲームに実績が出ない {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Steam から起動して何か解除してください。Steam が実績を記録し、AW Next は **設定 > ソース** の Steam の設定にかかわらずそれを読みます。GreenLuma のゲームは Steam のゲームがオンのときだけ読みます。
+Steam から起動して何か解除してください。Steam が実績を記録し、AW Next は **設定 > ソース** の Steam の設定にかかわらずそれを読みます。GreenLuma のゲームも読みます。Steam のゲームがオフのとき、隠れたままになることがあるのは、接続した Steam アカウントが所有するゲームだけです。
 
 ### 同じゲームが 2 回表示されるのはなぜ? {#why-does-the-same-game-appear-twice}
 2 つのソースが見つけたためです。**設定 > 一般** の **重複を統合** でまとめられます。片方が古いセーブフォルダーなら削除してください (削除したゲームは **設定 > 一般** の下部に一覧表示されます)。

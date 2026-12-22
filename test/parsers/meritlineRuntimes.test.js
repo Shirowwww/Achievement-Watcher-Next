@@ -149,6 +149,22 @@ test('the GTA VI card is installed and its playtime seed watches vodka.exe', asy
   const row = gameIndex.get(meritline.APPID);
   assert.equal(row.binary, 'vodka.exe');
   assert.equal(path.resolve(row.exePath), path.join(vodka, 'vodka.exe'));
+
+  // RecompLauncher records VODKA's own launcher, the player set it for Play, and an older scan indexed it.
+  const launcher = write(path.join(vodka, 'vodka-launcher.exe'), 'MZ');
+  const library = JSON.parse(fs.readFileSync(path.join(dataDir, 'library.json'), 'utf8'));
+  library.installed.vodka.exe = 'vodka-launcher.exe';
+  write(path.join(dataDir, 'library.json'), library);
+  write(path.join(process.env.AW_USER_DATA, 'cfg', 'exeList.db'), [{ appid: meritline.APPID, exe: launcher, args: '', picked: true }]);
+  t.after(() => fs.rmSync(path.join(process.env.AW_USER_DATA, 'cfg', 'exeList.db'), { force: true }));
+  for (const entry of [record, { ...record, data: { type: meritline.TYPE, stateFile: record.data.stateFile } }]) {
+    gameIndex.upsert({ appid: meritline.APPID, name: TITLE, binary: 'vodka-launcher.exe', exePath: launcher, source: 'Meritline' });
+    const again = await achievements.getSavedAchievementsForAppid(option, entry, [entry]);
+    assert.equal(gameIndex.get(meritline.APPID).binary, 'vodka.exe', 'the runtime is watched, not its launcher');
+    assert.equal(path.resolve(gameIndex.get(meritline.APPID).exePath), path.join(vodka, 'vodka.exe'));
+    assert.ok(!again.exe || again.exe === launcher, 'Play keeps the launcher');
+    assert.equal(gameIndex.configuredExe(meritline.APPID), launcher);
+  }
 });
 
 test('a RecompLauncher GTA VI port without Meritline becomes the GTA VI card all the same', async () => {

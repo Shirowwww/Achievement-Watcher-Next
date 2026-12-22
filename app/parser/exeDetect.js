@@ -8,7 +8,7 @@ const unrealLayout = require(path.join(__dirname, '..', 'util', 'unrealLayout.js
 const { isElf } = require(path.join(__dirname, '..', 'util', 'elf.js'));
 const { isExecutableImage } = require(path.join(__dirname, '..', 'util', 'pe.js'));
 const saveRoots = require(path.join(__dirname, 'saveRoots.js'));
-const { ANTI_CHEAT_BOOTSTRAPPERS, battlEyeHandsOverTo } = require(path.join(__dirname, '..', 'util', 'launchBootstrappers.js'));
+const { ANTI_CHEAT_BOOTSTRAPPERS, battlEyeHandsOverTo, isLaunchBootstrapper, startsGame } = require(path.join(__dirname, '..', 'util', 'launchBootstrappers.js'));
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
 
 // Hard-exclude: never a game executable (installers, redists, crash handlers, …).
@@ -520,6 +520,20 @@ function detectConfident(gameDir, gameName, opts = {}) {
   return result && result.confident ? result : null;
 }
 
+// Confidence that rests on the game's or its folder's name, not on being the only program there.
+const NAMED_REASONS = new Set(['strong-name', 'strong-folder-name', 'dll-and-name', 'dll-and-folder-name', 'clear-winner']);
+const launcherStem = (file) => exeBaseName(path.basename(file)).toLowerCase().replace(/[-_. ]*launcher$/, '');
+
+// The game `launcher` starts from `gameDir`, null when unsure; `named` asks for a name match, as a
+// folder known only by its launcher can be a store client's.
+function gameBehind(launcher, gameDir, gameName, { named = false, ...opts } = {}) {
+  if (!isLaunchBootstrapper(launcher)) return null;
+  const found = detect(gameDir, gameName, opts);
+  if (!found || !startsGame(launcher, found.name)) return null;
+  if (launcherStem(found.name) === launcherStem(launcher)) return found;
+  return found.confident && (!named || NAMED_REASONS.has(found.confidence)) ? found : null;
+}
+
 // Minimum name similarity for a folder to be accepted as a game's install dir (name-based fallback
 // used when there is no steam_settings/steam_appid.txt to identify the folder authoritatively).
 const FOLDER_MATCH_THRESHOLD = 0.6;
@@ -715,6 +729,7 @@ module.exports = {
   installDirForConfiguredExe,
   detect,
   detectConfident,
+  gameBehind,
   rank,
   isGenericExeName: (name) => GENERIC_EXE.test(String(name || '')),
   COPY_DIRS,

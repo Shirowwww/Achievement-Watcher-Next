@@ -72,7 +72,8 @@ the old entries once; they do not come back.
 
 ### A game I added to Steam with LuaTools or SteamTools shows no achievements
 Launch it through Steam and unlock something: Steam records the unlock, and AW Next reads it whatever
-the Steam setting in **Settings > Sources**. GreenLuma games are read only with Steam games turned on.
+the Steam setting in **Settings > Sources**. GreenLuma games are read too: with Steam
+games turned off, only those your connected Steam account owns can stay hidden.
 
 ### Why does the same game appear twice?
 It was found by two sources. **Merge Duplicates** in **Settings > General** combines them. If one entry

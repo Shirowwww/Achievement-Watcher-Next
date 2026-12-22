@@ -51,7 +51,7 @@ O AW Next conta o tempo de jogo, mas nada neste PC registra as conquistas dele a
 As versões antigas confundiam instaladores e ferramentas de repacks com jogos. O AW Next agora os ignora. Oculte ou remova as entradas antigas uma vez; elas não voltam.
 
 ### Um jogo adicionado à Steam com LuaTools ou SteamTools não mostra conquistas {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Abra-o pela Steam e desbloqueie algo: a Steam registra a conquista, e o AW Next a lê seja qual for a opção da Steam em **Configurações > Fonte**. Jogos do GreenLuma só são lidos com os jogos Steam ligados.
+Abra-o pela Steam e desbloqueie algo: a Steam registra a conquista, e o AW Next a lê seja qual for a opção da Steam em **Configurações > Fonte**. Jogos do GreenLuma também são lidos: com os jogos Steam desligados, só podem ficar ocultos os que a sua conta Steam conectada possui.
 
 ### Por que o mesmo jogo aparece duas vezes? {#why-does-the-same-game-appear-twice}
 Duas fontes o encontraram. **Mesclar duplicados** em **Configurações > Geral** junta os dois. Se uma entrada for uma pasta de save antiga, remova-a (os jogos removidos aparecem no fim de **Configurações > Geral**).

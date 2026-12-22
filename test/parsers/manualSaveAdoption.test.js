@@ -87,11 +87,37 @@ test('records answering to a reader of their own keep their identity', () => {
   const official = { appid: '2149010', source: 'Steam', data: { type: 'steamAPI', userID: '7656', cachePath: 'C:\\cache' } };
   const gog = { appid: '2149010', source: 'GOG', data: { type: 'gogOfficial', title: 'Little Nightmares' } };
   const uplay = { appid: '2149010', source: 'Goldberg Uplay', data: { type: 'uplayR2', path: 'C:\\Uplay\\2149010' } };
-  const greenluma = { appid: '2149010', source: 'Steam', data: { type: 'reg', root: 'HKCU', path: 'Software/AW' } };
-  const data = [official, gog, uplay, greenluma, manual];
+  const data = [official, gog, uplay, manual];
 
   assert.deepEqual(adoptManualSaveSources(data, manual, '2149010'), []);
-  assert.deepEqual(data, [official, gog, uplay, greenluma, manual]);
+  assert.deepEqual(data, [official, gog, uplay, manual]);
+});
+
+test("a GreenLuma record joins the manual card and is read from the registry", async (t) => {
+  const greenluma = require('../../app/parser/greenluma.js');
+  const original = greenluma.getAchievements;
+  t.after(() => {
+    greenluma.getAchievements = original;
+  });
+  greenluma.getAchievements = async (root, key) => [{ id: key, Achieved: 1 }];
+  const manual = manualRecord('2149010');
+  const data = [{ appid: '2149010', source: 'GreenLuma 2025', data: { type: 'reg', root: 'HKCU', path: 'GL', host: 'local' } }, manual];
+  const [adopted] = adoptManualSaveSources(data, manual, '2149010');
+  assert.equal(data.every((record) => record.appid === manual.appid), true, 'one card');
+  for (const cardType of ['manual', 'file']) {
+    assert.deepEqual(await achievements._internal.readRecordUnlocks(cardType, adopted, {}, {}, {}), [{ id: 'GL', Achieved: 1 }], cardType);
+  }
+});
+
+test('a reset of a manual card finds the GreenLuma key it took over', () => {
+  const extras = require('../../app/parser/achievementSaveExtras.js');
+  const manual = manualRecord('2149010');
+  const greenluma = { appid: manual.appid, source: 'GreenLuma 2025', data: { type: 'reg', root: 'HKCU', path: 'GL', host: 'local' } };
+  const game = { appid: manual.appid, steamappid: '2149010', source: 'Manual', registrySources: achievements._internal.registrySourcesOf([manual, greenluma]) };
+  assert.equal(extras.hasRegistrySource(game), true);
+  const wanted = 'SOFTWARE/GL2025/AppID/2149010/Achievements';
+  const keys = extras.registryKeys(game, { names: (key) => (key === wanted ? ['A'] : []), subkeys: () => [] });
+  assert.deepEqual(keys.map((entry) => entry.key), [wanted]);
 });
 
 test('nothing is taken over without a numeric Steam AppID', () => {

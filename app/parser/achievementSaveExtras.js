@@ -32,7 +32,8 @@ const CONSOLE_PREFIXES = {
 
 function sourcesOf(game) {
   const paths = Array.isArray(game && game.dataPaths) ? game.dataPaths : [];
-  return new Set([game && game.source, ...paths.map((entry) => entry && entry.source)].filter(Boolean).map((source) => String(source).trim().toLowerCase()));
+  const registry = Array.isArray(game && game.registrySources) ? game.registrySources : [];
+  return new Set([game && game.source, ...registry, ...paths.map((entry) => entry && entry.source)].filter(Boolean).map((source) => String(source).trim().toLowerCase()));
 }
 
 // The { source, path } list a game's unlocks are read from, as the full reset reads it.

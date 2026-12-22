@@ -51,7 +51,7 @@ AW Next 会记录它的游戏时长，但这台电脑上还没有任何东西记
 旧版本会把 repack 的安装程序和工具误认为游戏。AW Next 现在会跳过它们。把旧条目隐藏或移除一次即可，它们不会再出现。
 
 ### 用 LuaTools 或 SteamTools 添加到 Steam 的游戏不显示成就 {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-通过 Steam 启动它并解锁一些成就：Steam 会记录成就，无论 **设置 > 来源** 中的 Steam 设置如何，AW Next 都会读取。GreenLuma 游戏只有在开启 Steam 游戏时才会读取。
+通过 Steam 启动它并解锁一些成就：Steam 会记录成就，无论 **设置 > 来源** 中的 Steam 设置如何，AW Next 都会读取。GreenLuma 游戏也会读取：关闭 Steam 游戏时，只有已连接的 Steam 账户拥有的游戏可能保持隐藏。
 
 ### 为什么同一个游戏出现两次？ {#why-does-the-same-game-appear-twice}
 它被两个来源找到了。**设置 > 常规** 中的 **合并重复项** 会把它们合并。如果其中一个条目是旧的存档文件夹，请移除它 (已移除的游戏列在 **设置 > 常规** 底部)。

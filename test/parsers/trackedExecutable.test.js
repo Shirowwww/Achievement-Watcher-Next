@@ -96,6 +96,23 @@ test('detection prefers the game binary over a declared anti-cheat bootstrapper'
   assert.equal(found && found.name, 'GoWEDay-Steam.exe');
 });
 
+test('the game behind a launcher is found only on good evidence', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-behind-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const install = (folder, ...programs) => {
+    for (const name of programs) writePe(path.join(dir, folder, name), 4096);
+    return path.join(dir, folder);
+  };
+  const behind = (folder, launcher, title, options) => (exeDetect.gameBehind(path.join(folder, launcher), folder, title, options) || {}).name;
+  const nioh = install('A', 'nioh_launcher.exe', 'nioh.exe', 'other.exe');
+  assert.equal(behind(nioh, 'nioh_launcher.exe', 'Nioh: Complete Edition', { named: true }), 'nioh.exe', 'named after its launcher');
+  const client = install('B', 'Launcher.exe', 'RockstarService.exe');
+  assert.equal(behind(client, 'Launcher.exe', 'Some Game', { named: true }), undefined, 'a store client is no game folder');
+  assert.equal(behind(client, 'Launcher.exe', 'Some Game'), 'RockstarService.exe', 'the only program of a known install');
+  assert.equal(behind(install('C', 'Launcher.exe'), 'Launcher.exe', 'Some Game'), undefined, 'the launcher alone stays watched');
+  assert.equal(behind(nioh, 'nioh.exe', 'Nioh'), undefined, 'a game is not replaced');
+});
+
 test('the library scan seeds the playtime index through that choice', () => {
   const source = fs.readFileSync(path.join(root, 'parser', 'achievements.js'), 'utf8');
   assert.match(source, /const tracked = pickTrackedExe\(configured, exeInfo \? exeInfo\.full \|\| exeInfo\.name : known\)/, 'the on-disk seed weighs the configured exe, against what the index holds when nothing is found');

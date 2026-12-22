@@ -51,7 +51,7 @@ AW Next cuenta su tiempo de juego, pero nada en este PC registra todavía sus lo
 Las versiones antiguas tomaban por juegos los instaladores y herramientas de los repacks. AW Next ahora los omite. Oculta o quita una vez las entradas antiguas; no vuelven.
 
 ### Un juego añadido a Steam con LuaTools o SteamTools no muestra logros {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Ábrelo desde Steam y desbloquea algo: Steam registra el logro y AW Next lo lee sea cual sea el ajuste de Steam en **Ajustes > Fuente**. Los juegos de GreenLuma solo se leen con los juegos de Steam activados.
+Ábrelo desde Steam y desbloquea algo: Steam registra el logro y AW Next lo lee sea cual sea el ajuste de Steam en **Ajustes > Fuente**. Los juegos de GreenLuma también se leen: con los juegos de Steam desactivados, solo pueden quedar ocultos los que posee tu cuenta de Steam conectada.
 
 ### ¿Por qué aparece el mismo juego dos veces? {#why-does-the-same-game-appear-twice}
 Lo encontraron dos fuentes. **Combinar duplicados** en **Ajustes > General** los junta. Si una entrada es una carpeta de partidas antigua, quítala (los juegos quitados aparecen al final de **Ajustes > General**).

@@ -16,12 +16,13 @@ Module._load = function patchedLoad(request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-steam-owned-user-'));
+process.env.AW_USER_DATA = userData;
 const achievements = require('../../app/parser/achievements.js');
 const steam = require('../../app/parser/steam.js');
 
 const { dropSteamOwnedRecords } = achievements._internal;
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-steam-owned-user-'));
 fs.mkdirSync(path.join(userData, 'logs'), { recursive: true });
 achievements.initDebug({ isDev: false, userDataPath: userData });
 
@@ -117,6 +118,59 @@ test("an emulator save that holds an earned achievement stays, even for a game S
     [records[0].data.path, records[1].data.path],
     'a save with an unlock is kept, beside the Steam folder or not; one with none is still a leftover'
   );
+});
+
+/*
+  GreenLuma keeps its unlocks in the registry, for a game installed under steamapps like a bought one.
+  Its flag at 0 is the player turning tracking on there, so only the account's own list outweighs it.
+*/
+test('a GreenLuma game Steam installed stays: its unlocks, or its flag unless the account owns it', async (t) => {
+  stubInstalls(installs);
+  const greenluma = require('../../app/parser/greenluma.js');
+  const originals = { scan: greenluma.scan, getAchievements: greenluma.getAchievements };
+  t.after(() => Object.assign(greenluma, originals));
+  greenluma.getAchievements = async (hive, key) => {
+    if (!key.includes('earned')) throw 'No achievement found in registry';
+    return [{ id: 'ACH_WIN', Achieved: 1, UnlockTime: 1795000000 }];
+  };
+  const record = (appid, name, tracked) => ({ appid, source: 'GreenLuma 2025', data: { type: 'reg', root: 'HKCU', path: name, host: 'local', tracked } });
+  const records = [record('4000', 'flag', true), record('700', 'earned', false), record('4000', 'neither', false)];
+  greenluma.scan = async () => records;
+  const kept = async () => (await dropSteamOwnedRecords(records, false)).map((r) => r.data.path);
+  assert.deepEqual(await kept(), ['flag', 'earned']);
+  const listed = await achievements.detectRegistryAppids({ achievement_source: { greenLuma: true, legitSteam: 0 }, steam: { main: null } });
+  assert.ok(listed.includes('4000') && listed.includes('700'), 'through the whole discovery');
+
+  const account = path.join(userData, 'steam_cache', 'library.json');
+  fs.mkdirSync(path.dirname(account), { recursive: true });
+  fs.writeFileSync(account, JSON.stringify({ owned: [4000, 700] }));
+  t.after(() => fs.rmSync(account));
+  assert.deepEqual(await kept(), ['earned'], 'bought games are hidden, their registry unlocks never');
+});
+
+test('a GreenLuma game kept in the library is timed from the folder Steam installed it in', async (t) => {
+  const steamLibrary = require('../../app/parser/steamLibrary.js');
+  const gameIndex = require('../../app/parser/gameIndex.js');
+  const { writePe } = require('../helpers/fakePe.js');
+  const saved = { installDirOf: steamLibrary.installDirOf, getGameData: steam.getGameData };
+  t.after(() => {
+    steamLibrary.installDirOf = saved.installDirOf;
+    steam.getGameData = saved.getGameData;
+  });
+  const dir = makeDir('Steam', 'steamapps', 'common', 'The Alters');
+  writePe(path.join(dir, 'TheAlters.exe'), 4096);
+  steamLibrary.installDirOf = (appid) => (String(appid) === '1601570' ? dir : '');
+  steam.getGameData = async () => ({ name: 'The Alters', appid: '1601570', img: {}, achievement: { total: 1, list: [{ name: 'A', displayName: 'A' }] } });
+  const record = { appid: '1601570', source: 'GreenLuma 2025', data: { type: 'reg', root: 'HKCU', path: 'none', host: 'local', tracked: true } };
+  const option = { achievement: { lang: 'english' }, achievement_source: {}, steam: {}, fastStart: true };
+  const game = await achievements.getSavedAchievementsForAppid(option, record, [record]);
+  const row = gameIndex.get('1601570');
+  assert.equal(row && path.resolve(row.exePath), path.join(dir, 'TheAlters.exe'));
+  assert.equal(row.source, 'GreenLuma 2025', 'not an official Steam row, which the Watchdog would ignore');
+  assert.equal(game.installed, true);
+  assert.equal(game.exe, undefined, 'Steam starts it, not Play');
+  const again = await achievements.getSavedAchievementsForAppid(option, record, [record]);
+  assert.equal(again.installed, true, 'read once more in the same session');
 });
 
 test('an unreadable Steam install list never empties the library', async () => {

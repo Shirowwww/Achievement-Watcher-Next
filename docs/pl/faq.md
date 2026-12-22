@@ -51,7 +51,7 @@ AW Next liczy jej czas gry, ale nic na tym komputerze nie zapisuje jeszcze jej o
 Starsze wersje brały instalatory i narzędzia repacków za gry. AW Next je teraz pomija. Ukryj lub usuń stare wpisy raz; nie wrócą.
 
 ### Gra dodana do Steam przez LuaTools lub SteamTools nie pokazuje osiągnięć {#a-game-i-added-to-steam-with-luatools-or-steamtools-shows-no-achievements}
-Uruchom ją przez Steam i coś odblokuj: Steam zapisze osiągnięcie, a AW Next odczyta je niezależnie od ustawienia Steam w **Ustawienia > Źródło**. Gry z GreenLuma są odczytywane tylko przy włączonych grach Steam.
+Uruchom ją przez Steam i coś odblokuj: Steam zapisze osiągnięcie, a AW Next odczyta je niezależnie od ustawienia Steam w **Ustawienia > Źródło**. Gry z GreenLuma też są odczytywane: przy wyłączonych grach Steam ukryte mogą pozostać tylko te, które posiada połączone konto Steam.
 
 ### Dlaczego ta sama gra pojawia się dwa razy? {#why-does-the-same-game-appear-twice}
 Znalazły ją dwa źródła. **Scal duplikaty** w **Ustawienia > Ogólne** łączy je. Jeśli jeden wpis to stary folder zapisów, usuń go (usunięte gry są wypisane na dole **Ustawienia > Ogólne**).

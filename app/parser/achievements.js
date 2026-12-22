@@ -770,22 +770,33 @@ function getDiscoverySources(record, cachedList, lookup) {
   return [cloneDiscoveryRecord(record)].filter(Boolean);
 }
 
-// An emulator save holding an earned achievement is the user's emulator data, not a leftover (#211).
+// An emulator save or registry key holding an earned achievement is the user's emulator data, not a leftover (#211).
 async function holdsEarnedAchievement(record) {
   const data = record && record.data;
-  if (!data || data.type !== 'file' || typeof data.path !== 'string' || !data.path) return false;
+  if (!data || !['file', 'reg'].includes(data.type) || typeof data.path !== 'string' || !data.path) return false;
   try {
-    const entries = await steam.getAchievementsFromFile(data.path);
+    const entries = data.type === 'reg' ? await greenluma.getAchievements(data.root, data.path, data.host) : await steam.getAchievementsFromFile(data.path);
     return saveState(entries, { source: record.source }).some((item) => item.state.Achieved);
   } catch {
     return false;
   }
 }
 
+// The games a connected Steam account owns, from its saved list: the only local proof that one is bought.
+function ownedOnSteamAccount() {
+  try {
+    const { owned } = JSON.parse(fs.readFileSync(path.join(_userDataPath || userDataDir(), 'steam_cache', 'library.json'), 'utf8'));
+    return new Set(owned.map(String));
+  } catch {
+    return new Set();
+  }
+}
+
 /*
   Drop records that describe a game Steam has installed, unless official Steam games are shown. An
   emulator save folder under %APPDATA% is its own source, so skipping just the install folder isn't
-  enough. A cracked copy, a Steam install cracked in place, or a save with an unlock in it is left alone.
+  enough. Left alone: a cracked copy, a Steam install cracked in place, a save with an unlock in it, and
+  a game GreenLuma is set to track (its skip flag at 0) that the account does not own.
 */
 async function dropSteamOwnedRecords(data, showLegitSteam) {
   if (showLegitSteam) return data;
@@ -806,11 +817,12 @@ async function dropSteamOwnedRecords(data, showLegitSteam) {
     if (gameDir && !isPathWithin(gameDir, owned.gameDir)) return false; // a cracked copy of its own
     return !gameDir || launcherDetect.isOfficialLauncherInstall(gameDir); // else cracked in place
   };
+  const bought = ownedOnSteamAccount();
   const kept = [];
   const keptForSave = new Set();
   for (const record of data) {
     if (!isSteamCopy(record)) kept.push(record);
-    else if (await holdsEarnedAchievement(record)) {
+    else if ((record.data && record.data.tracked && !bought.has(String(record.appid))) || (await holdsEarnedAchievement(record))) {
       kept.push(record);
       keptForSave.add(String(record.appid));
     } else {
@@ -818,7 +830,7 @@ async function dropSteamOwnedRecords(data, showLegitSteam) {
       dropped.set(String(record.appid), owned.name || owned.gameDir);
     }
   }
-  if (keptForSave.size > 0) debug.log(`[steam] installed by Steam but kept for the unlocks in their emulator save: ${[...keptForSave].join(', ')}`);
+  if (keptForSave.size > 0) debug.log(`[steam] installed by Steam but kept for their emulator's own record: ${[...keptForSave].join(', ')}`);
   for (const [appid, name] of dropped) {
     debug.log(`[steam] "${name}" (${appid}) is installed by Steam - hidden because official Steam games are disabled`);
   }
@@ -836,12 +848,12 @@ function isPathWithin(candidate, parent) {
   without this the emulator save folders found under it stayed on their own record - so the library
   showed two cards for one game and the manual one was stuck at 0% forever, however much was played.
 
-  Only plain emulator save folders are taken over: every Steam emulator lands on the 'file' type,
-  and the card reads them with that same reader. A store's own listing (legit Steam, a GOG or Epic
-  account library) says what you own rather than what is installed here, and a registry-backed or
-  Uplay record answers to a reader of its own - none of them would survive being read as this card.
+  Only a Steam emulator's saves are taken over: its folders (the 'file' type, read by the card's own
+  reader) and GreenLuma's registry keys ('reg', read by theirs). A store's own listing (legit Steam,
+  a GOG or Epic account library) says what you own rather than what is installed here, and a Uplay
+  record answers to a reader of its own - none of them would survive being read as this card.
 */
-const MANUAL_ADOPTABLE_TYPES = new Set(['file']);
+const MANUAL_ADOPTABLE_TYPES = new Set(['file', 'reg']);
 
 // The folder a recompiled port's record reads from; shadPS4 is left out, its folder is the emulator's.
 function portRecordRoot(record) {
@@ -1416,6 +1428,11 @@ function removeInertGoldbergSettings(steamSettings, appidLabel, loaderName) {
   RUNE records only an achievement its achievements.ini already names (#246, #278): every schema
   name goes in, locked, under the automatic-fix setting. Never CODEX or GBE (isRuneSaveDir).
 */
+// The registry-backed sources a card reads: they have no folder for dataPaths, and a reset must still reach them.
+function registrySourcesOf(records) {
+  return [...new Set(records.filter((record) => record && record.data && ['reg', 'lumaplay'].includes(record.data.type)).map((record) => record.source))].filter(Boolean);
+}
+
 async function seedRuneLists(appid, game, option) {
   if (!option.emulator || option.emulator.autoApplyNewGames === false) return;
   const steamAppid = String(appid.steamappid || appid.appid);
@@ -4026,6 +4043,8 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   const ownType = appid.data && appid.data.type;
   // The Watchdog's copy joined to an install whose save is gone.
   if (ownType === 'cached' && dataType !== 'cached') return SOURCE_READERS.cached.unlocks(appid);
+  // GreenLuma's registry key and a save folder of the same game: neither reader understands the other's path.
+  if (ownType && ownType !== dataType && (ownType === 'reg' || dataType === 'reg')) return readRecordUnlocks(ownType, appid, game, option, helpers);
   // EA numbers its achievements: on another source's tile its unlocks are matched by title.
   if (ownType === 'ea' && dataType !== 'ea') return await ea.unlocksForSchema(appid, (game && game.achievement && game.achievement.list) || []);
   if (ownType && ownType !== dataType && (ownType === 'steamAPI' || dataType === 'steamAPI' || ownType === 'runeUplay' || dataType === 'runeUplay')) {
@@ -4715,6 +4734,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       }
     }
     if (perSource.length > 0) game.dataPaths = perSource;
+    const registrySources = registrySourcesOf(Array.isArray(appid._sources) && appid._sources.length > 0 ? appid._sources : [appid]);
+    if (registrySources.length > 0) game.registrySources = registrySources;
     const menuFolders = (Array.isArray(appid._sources) && appid._sources.length > 0 ? appid._sources : [appid]).flatMap(menuOnlyDataFolders);
     if (menuFolders.length > 0) game.extraDataFolders = menuFolders;
     let resolvedEmu = null;
@@ -5388,7 +5409,9 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       const seed = (binary, how, exePath = '') => {
         // A binary another game claims with better evidence stays there; writing the losing claim
         // only made reconcile() clear it again after every scan. The identity row still seeds.
-        const claimable = !gameIndex.binaryClaimedByBetterMatch(appid.appid, game.name, binary, exePath);
+        // GTA VI's launchers stay open beside the game, and the Watchdog knows its runtimes by itself.
+        const refused = appid.appid === meritline.APPID && meritline.isLauncher(binary);
+        const claimable = !refused && !gameIndex.binaryClaimedByBetterMatch(appid.appid, game.name, binary, exePath);
         gameIndex.upsert({
           appid: appid.appid,
           name: game.name,
@@ -5400,6 +5423,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
           uplayId: seedUplayId,
         });
         if (claimable) debug.log(`[${appid.appid}] auto-seeded playtime tracking${how}: binary="${binary}"`);
+        else if (refused) debug.log(`[${appid.appid}] playtime seed kept without binary: "${binary}" only starts the game`);
         else debug.log(`[${appid.appid}] playtime seed kept without binary: "${binary}" belongs to another game`);
       };
 
@@ -5415,22 +5439,35 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         const indexed = gameIndex.get(appid.appid);
         const strayBootstrapper = !!indexed && !indexed.exePath && isLaunchBootstrapper(indexed.binary);
         const known = indexed && !strayBootstrapper ? indexed.exePath || indexed.binary || '' : '';
+        // The set, recorded or detected exe can be a launcher: the watch goes to the game it starts. Play is left alone.
+        const gameStartedBy = (launcher, dir, opts) => {
+          if (appid.appid !== meritline.APPID) return exeDetect.gameBehind(launcher, dir, game.name, opts);
+          const runtime = meritline.isLauncher(launcher) ? meritline.runtimeBehind(launcher) : '';
+          return runtime ? { name: path.basename(runtime), full: runtime } : null;
+        };
+        // GreenLuma's record names no folder, while Steam's manifest does.
+        const seedDir = resolvedGameDir || (dataType === 'reg' ? require('./steamLibrary.js').installDirOf(appid.appid) : '');
         // 1) On-disk detection, when the install folder is known. This is also the "really
         //    installed" proof used by the "show installed only" toggle, so only a real executable
         //    found here may set hasResolvedExe.
-        if (resolvedGameDir) {
-          const gameDirKey = path.resolve(resolvedGameDir).toLowerCase();
+        if (seedDir) {
+          const gameDirKey = path.resolve(seedDir).toLowerCase();
           if (_seededGameDirs.has(gameDirKey) && !configured) {
             debug.log(`[${appid.appid}] playtime auto-seed skipped: install folder already has a detected executable`);
             // Another game seeded this folder first; that decides the watch, not whether this one is installed (#252).
             hasResolvedExe = !!(resolvedExe || resolvedExeHint);
+            if (!hasResolvedExe && !resolvedGameDir) hasResolvedExe = !!exeDetect.detect(seedDir, game.name);
             seeded = true;
           } else {
-            const emu = resolvedEmu || detectEmulatorCached(resolvedGameDir);
-            const exeInfo = resolvedExe || exeDetect.detect(resolvedGameDir, game.name, { dllPaths: emu.dll }) || resolvedExeHint;
-            resolvedExe = exeInfo || resolvedExe;
-            hasResolvedExe = !!exeInfo;
-            if (!resolvedExeConfident && exeInfo && exeInfo.confident) resolvedExeConfident = true;
+            const emu = resolvedEmu || detectEmulatorCached(seedDir);
+            const foundExe = resolvedExe || exeDetect.detect(seedDir, game.name, { dllPaths: emu.dll }) || resolvedExeHint;
+            hasResolvedExe = !!foundExe;
+            // Not offered to Play for a folder only Steam's manifest names: Steam starts that game.
+            if (resolvedGameDir) {
+              resolvedExe = foundExe || resolvedExe;
+              if (!resolvedExeConfident && foundExe && foundExe.confident) resolvedExeConfident = true;
+            }
+            const exeInfo = (foundExe && gameStartedBy(foundExe.full || foundExe.name, seedDir, { dllPaths: emu.dll, named: dataType === 'manual' })) || foundExe;
             const tracked = pickTrackedExe(configured, exeInfo ? exeInfo.full || exeInfo.name : known);
             if (tracked) {
               _seededGameDirs.add(gameDirKey);
@@ -5443,6 +5480,11 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
 
         // 2) The executable the user picked. A game known only through its emulator's save folder
         //    and not by a Steam appid (Nemirtingas Epic, #114) has no install folder for step 1.
+        const behind = !seeded && configured && (!known || isLaunchBootstrapper(known)) ? gameStartedBy(configured, path.dirname(configured), { named: true }) : null;
+        if (behind) {
+          seed(behind.name, ' from the launcher set for it', behind.full);
+          seeded = true;
+        }
         if (!seeded && configured && pickTrackedExe(configured, known) === configured) {
           seed(path.basename(configured), ' from the configured executable', configured);
           seeded = true;
@@ -5454,7 +5496,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         //    browser (SteamDB 403s plain requests), disk-cached, best-effort - NOT awaited, since a
         //    5-20s serialized page load per game would blow the per-game load timeout and drop games.
         if (!seeded && /^[0-9]+$/.test(String(appid.appid)) && !gameIndex.has(appid.appid)) {
-          const dirToMark = resolvedGameDir;
+          const dirToMark = seedDir;
           seedPlaytimeFromSteamDb(appid.appid, (binary) => {
             if (dirToMark) _seededGameDirs.add(path.resolve(dirToMark).toLowerCase());
             seed(binary, ' from SteamDB');
@@ -5544,7 +5586,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         // A missing save file is the normal 0%-game case (emulator made the folder but nothing is
         // unlocked yet) - the game still shows with its full schema, all locked. Log it as info, not
         // a scary error, so the debug log highlights real parse failures instead of expected 0% games.
-        if (String(err).includes('No achievement file found')) {
+        if (/No achievement (?:file )?found/.test(String(err))) {
           debug.log(`[${appid.appid}] No unlocked achievements yet (0%) in '${appid.data.path}'`);
         } else {
           // Which of a merged game's records failed is the first thing anyone reading this log
@@ -6175,6 +6217,7 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
 
 // Exposed for unit tests.
 module.exports._internal = {
+  registrySourcesOf,
   SOURCE_READERS,
   claimedInstallExes,
   libraryPortGames,

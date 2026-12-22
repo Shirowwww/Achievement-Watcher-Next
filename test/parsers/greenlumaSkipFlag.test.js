@@ -30,8 +30,9 @@ test('GreenLuma keeps a skipped game that still holds unlocks and drops an empty
     200: { skip: 1, achievements: ['END_GOOD', 'END_GOOD_Time'] },
     300: { skip: 1, achievements: [] },
   });
-  const found = (await greenluma.scan()).map((g) => g.appid).sort();
-  assert.deepStrictEqual(found, ['100', '200']);
+  const found = await greenluma.scan();
+  assert.deepStrictEqual(found.map((g) => g.appid).sort(), ['100', '200']);
+  assert.deepStrictEqual(found.filter((g) => g.data.tracked).map((g) => g.appid), ['100'], 'only a flag of 0 turns tracking on');
   delete require.cache[appHostsPath];
   delete require.cache[greenlumaPath];
 });
