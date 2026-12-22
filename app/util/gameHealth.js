@@ -486,6 +486,17 @@ function hasGoldbergRuntime(goldberg) {
   return !!goldberg.emulator && goldberg.emulator !== 'none' && num(goldberg.dllCount) > 0;
 }
 
+/*
+  Whether a folder holds an emulator setup worth diagnosing. A game the Steam client runs (bought, or
+  added through GreenLuma) ships Valve's own steam_api dll, which detectEmulator lists like any other:
+  there, only a steam_settings folder or a real emulator dll is a setup.
+*/
+function hasEmulatorSetup(emu, { runsOnSteam, isEmulatorDll }) {
+  if (emu.steamSettings) return true;
+  if (runsOnSteam) return emu.dll.some((dll) => isEmulatorDll(dll));
+  return emu.type !== 'none' || emu.dll.length > 0;
+}
+
 function emulatorCheck(rawSignals) {
   const fromSave = rawSignals.crackLoader && rawSignals.crackLoader.name ? null : loaderFromSceneSaves(rawSignals);
   const signals =
@@ -1277,6 +1288,7 @@ function setupFiles(steamApiDlls, proxiedRuntimes) {
 
 module.exports = {
   deriveHealth,
+  hasEmulatorSetup,
   setupFiles,
   checkSignature,
   issueTopics,

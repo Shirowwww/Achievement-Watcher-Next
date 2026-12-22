@@ -46,7 +46,8 @@ renamed in 3.9.0 and the history is kept under one file.
   counts as playing.
 - **GreenLuma games.** A game added through GreenLuma stays in the library with Steam games turned off,
   unless your connected Steam account owns it and it holds no unlock. It joins a card you added by hand
-  for the same game, and its playtime is followed.
+  for the same game, and its playtime is followed. Game Health no longer asks for a Steam emulator on
+  these games.
 - **Reset playtime.** The right-click menu now asks before setting a game's playtime back to zero.
 - **Nintendo Switch lists.** A malformed TrophyNX achievement list can no longer freeze AW Next while it
   is being checked.

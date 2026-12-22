@@ -199,6 +199,8 @@ const canLaunchGame = (label, configuredExe) => isLaunchable(label) || !!configu
 const isRecompSource = (label) => rowOf(label).recomp === true;
 const hasOwnRuntime = (label) => rowOf(label).ownRuntime === true;
 const isConsoleCopy = (label) => rowOf(label).consoleCopy === true;
+// "GreenLuma Reborn", "GreenLuma 2025"...: the real Steam client runs the game, with its original files.
+const isGreenLuma = (label) => /^greenluma\b/i.test(String(label || '').trim());
 
 module.exports = {
   SOURCE_LABEL,
@@ -223,4 +225,5 @@ module.exports = {
   isRecompSource,
   hasOwnRuntime,
   isConsoleCopy,
+  isGreenLuma,
 };

@@ -355,14 +355,10 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
   if (!isConsole && !ownRuntime && !isUbisoft && (!foreignLoader || coldClientServed) && gameDirExists) {
     try {
       const emu = fromProbe(probe && probe.emulator, () => goldberg.detectEmulator(gameDir));
-      /*
-        A game owned on Steam ships Valve's own steam_api dll, which detectEmulator counts like any
-        other: on an official library that alone proved nothing, and Worms W.M.D was reported as
-        missing its emulator. There, only a steam_settings folder or an emulator dll is a setup.
-      */
-      const hasSetupOnDisk = isOfficialPlatformSource(source)
-        ? !!emu.steamSettings || emu.dll.some((dll) => crackLoaderDetect.isEmulatorDll(dll))
-        : emu.type !== 'none' || !!emu.steamSettings || emu.dll.length > 0;
+      const hasSetupOnDisk = gameHealth.hasEmulatorSetup(emu, {
+        runsOnSteam: isOfficialPlatformSource(source) || sourceIdentity.isGreenLuma(source),
+        isEmulatorDll: crackLoaderDetect.isEmulatorDll,
+      });
       if (coldClientServed || hasSetupOnDisk || (readsGoldbergSave && !usesUplayLayer)) {
         emulated = !coldClientServed;
         // The panel the user opens asks Steam once (cached a week) for the counters an older cached schema lacks.
