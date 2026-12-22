@@ -2869,6 +2869,10 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
   for (const dir of downloadsGameDirs) {
     if (!isKnownNonGameToolInstall(dir)) walk(dir, 1);
   }
+  // Longshot Launcher's versions, like the other port launchers' installs: no folder to add by hand.
+  for (const folder of scope ? [] : longshotPort.launcherVersionFolders(appHosts())) {
+    if (!out.some((game) => portFinder.isUnder(game.data.gameDir, [folder]))) emitLaunchedPort(folder);
+  }
   return out;
 }
 
@@ -3587,7 +3591,9 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
         // The name carries the record, so the dedupe below can tell that this is the same game
         // another source already found: a titleId lines up with no appid anywhere.
         const title = xboxPc.cachedTitleName(titleId);
-        data.push({ appid: titleId, name: title, source: xboxPc.XBOX_PC_SOURCE, data: { type: 'xboxPc', title } });
+        const titleSource = xboxPc.cachedTitleSource(titleId);
+        // An Xbox 360 list is not the PC release's, so it is never matched to one by name.
+        data.push({ appid: titleId, name: title, source: titleSource, data: { type: 'xboxPc', title: titleSource === xboxPc.XBOX_360_SOURCE ? '' : title } });
       }
       // Locally discovered installs (fs-only scan; Appx enumeration is reserved for the import action).
       const installed = await xboxPc.discoverXboxPcInstallations({ skipAppx: true });
@@ -4205,6 +4211,7 @@ async function readManualSchema(appid, { option }) {
   game.gameDir = path.dirname(appid.data.exe);
   game.exe = appid.data.exe;
   game.exeConfident = true;
+  game.detailsTitle = game.detailsTitle || portLaunchers.portedGame(game.gameDir) || undefined;
   const system = manualSystemOf(appid.data.platform);
   if (system) game.system = system;
   return game;
@@ -4643,6 +4650,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         source: appid.source || 'Unconfigured',
         system: appid.data.uplayR2 ? 'uplay' : undefined,
         gameDir: appid.data.gameDir,
+        detailsTitle: portLaunchers.portedGame(appid.data.gameDir) || undefined,
         unconfigured: true,
         uplayR2: !!appid.data.uplayR2,
         // A known port carries the console it came from, for its platform and its art lookups.
@@ -4659,6 +4667,9 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     game = await readSchema(appid, { option, lang: option.achievement.lang, appids });
     if (!game) return;
     await borrowSteamCategories(game, appid, option);
+    // The game a port recreates, whatever reader made the record: its page and its art are that game's.
+    const portFolder = (appid.data && (appid.data.gameDir || portInstallRoot(appid.data))) || '';
+    if (appid.data && appid.data.type !== 'retroAchievements' && !game.detailsTitle) game.detailsTitle = portLaunchers.portedGame(portFolder) || undefined;
 
     // Fill gaps only. SteamGridDB returns the full asset set in one cached lookup, which is useful
     // for emulator/manual entries where the native provider often has a title but no library art.
@@ -4676,7 +4687,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         const platform = sgdbAssetCache.artPlatform(appid, game);
         const names = artSearchNames({ appid: appid.appid, source: game.source || appid.source, system: game.system }, game.name, game.artTitles);
         const fallback =
-          (await firstArtAnswer(names, async (name) => {
+          (await firstArtAnswer([...names, ...(game.detailsTitle ? [game.detailsTitle] : [])], async (name) => {
             const cached = sgdbAssetCache.readCached(_userDataPath || userDataDir(), name, platform, appid.appid);
             return cached === undefined ? ipcInvoke('get-images-for-game', { name, platform, gameId: appid.appid }) : cached;
           })) || {};

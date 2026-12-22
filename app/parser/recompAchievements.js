@@ -354,9 +354,11 @@ async function getGameData(data) {
   const { entries } = entriesOf(info);
   const pictures = art.picturesFor(String(info.game || ''));
   const img = { header: '', icon: pictures.gameIcon };
+  const ported = recompLauncher.portedGame(info.dataDir, info.game);
+  const port = ported ? { detailsTitle: ported } : {};
   // An installed port without a list shows as a game with no achievements, not as a broken one.
   if (entries.length === 0 && info.installRoot) {
-    return { name: info.name || info.game, appid: appidOf(String(info.game || '')), console: info.console || '', img, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
+    return { name: info.name || info.game, ...port, appid: appidOf(String(info.game || '')), console: info.console || '', img, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
   }
   if (entries.length === 0) throw new Error(`RecompLauncher: no achievement list for '${info.game}'`);
   const list = entries.map((entry) => {
@@ -367,6 +369,7 @@ async function getGameData(data) {
     name: info.name || info.game,
     appid: appidOf(String(info.game || '')),
     console: info.console || '',
+    ...port,
     img,
     achievement: { total: list.length, list },
   };

@@ -613,3 +613,35 @@ test('one list merges both sections, sorts them together, filters and restores',
     }
   });
 });
+
+test('a game that starts moves up "recently played" and leaves every other sort alone', { concurrency: 1, timeout: 180000 }, async (t) => {
+  await inContext(t, async (context) => {
+    const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-sort-harness-'));
+    try {
+      const harness = path.join(harnessDir, 'sort.html');
+      fs.writeFileSync(harness, buildHarness());
+      const page = await context.newPage();
+      await page.goto(pathToFileURL(harness).href);
+      const result = await page.evaluate(() => {
+        const order = () => $('#games > li').map((i, row) => row.dataset.id).get().join('');
+        const start = (mode, options) => {
+          localStorage.sortBy = mode;
+          localStorage.sortDirection = 'desc';
+          window.runSortFixture(options);
+          const before = order();
+          const box = $('#games [data-appid="4"]').attr({ 'data-lastplayed': 99, tabindex: 0 }).data('lastplayed', 99);
+          box[0].focus();
+          window.resortPlayedLibrary();
+          return { before, after: order(), focused: document.activeElement === box[0] };
+        };
+        return { played: start('played', { played: true, direction: 'desc' }), percent: start('percentage', { percent: true, direction: 'desc' }) };
+      });
+      assert.equal(result.played.before.at(-1), 'd');
+      assert.equal(result.played.after[0], 'd');
+      assert.equal(result.played.focused, true);
+      assert.equal(result.percent.after, result.percent.before);
+    } finally {
+      fs.rmSync(harnessDir, { recursive: true, force: true });
+    }
+  });
+});

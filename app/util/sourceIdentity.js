@@ -20,6 +20,8 @@ const SOURCE_LABEL = Object.freeze({
   COMPANION: 'Companion list',
   // Exact case: the Xbox PC code compares it as written, the table below lowercases it.
   XBOX_PC: 'Xbox PC',
+  // A console title of the Xbox account that keeps an Xbox 360 list.
+  XBOX_360: 'Xbox 360',
   ROCKSTAR: 'Rockstar Games',
 });
 
@@ -67,6 +69,7 @@ const SOURCE_ROWS = {
   // GFWL games on the xlive-steamworks bridge, read like XLiveLessNess ones (parser/xlln.js).
   'xlive-steamworks': { ...XBOX_CONSOLE, emulatorData: true },
   [SOURCE_LABEL.XBOX_PC.toLowerCase()]: { family: 'xbox', icon: 'xbox.svg', purchased: 'xbox', rarity: 'cache-only' },
+  [SOURCE_LABEL.XBOX_360.toLowerCase()]: { ...XBOX_CONSOLE, console: 'xbox-360', purchased: 'xbox', rarity: 'cache-only', launchable: false },
   // Short spellings the Watchdog and older index entries carry; they only name the platform.
   rpcs3: { platform: 'rpcs3' },
   shadps4: { platform: 'shadps4' },
@@ -199,6 +202,8 @@ const canLaunchGame = (label, configuredExe) => isLaunchable(label) || !!configu
 const isRecompSource = (label) => rowOf(label).recomp === true;
 const hasOwnRuntime = (label) => rowOf(label).ownRuntime === true;
 const isConsoleCopy = (label) => rowOf(label).consoleCopy === true;
+// The labels of a library imported from the Xbox account, whose rates sit on the schema entries.
+const isXboxAccountSource = (label) => label === SOURCE_LABEL.XBOX_PC || label === SOURCE_LABEL.XBOX_360;
 // "GreenLuma Reborn", "GreenLuma 2025"...: the real Steam client runs the game, with its original files.
 const isGreenLuma = (label) => /^greenluma\b/i.test(String(label || '').trim());
 
@@ -225,5 +230,6 @@ module.exports = {
   isRecompSource,
   hasOwnRuntime,
   isConsoleCopy,
+  isXboxAccountSource,
   isGreenLuma,
 };

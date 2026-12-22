@@ -70,4 +70,9 @@ function gameProgram(root) {
   return recompLauncher.gameProgram(root) || quiver.gameProgram(root);
 }
 
-module.exports = { installFolders, chosenPortFolders, gameProgram };
+// The game the port in `root` recreates, '' when no launcher names it (Quiver names the port only).
+function portedGame(root) {
+  return recompLauncher.portedGameAt(root);
+}
+
+module.exports = { installFolders, chosenPortFolders, gameProgram, portedGame };

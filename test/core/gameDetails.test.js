@@ -266,3 +266,24 @@ test('a mod or fan game no store lists takes the page of the game it is closest 
   assert.equal(details.ownTitle({ source: 'PC Port', name: 'Super Mario Eclipse (SMS Launcher)', detailsTitle: 'Super Mario Sunshine' }), 'Super Mario Sunshine');
   assert.equal(details.ownTitle({ source: 'Steam', name: 'Portal', detailsTitle: 'Half-Life' }), 'Portal', 'only a PC port borrows a page');
 });
+
+test('a port name loses its port wording, and no abbreviation is guessed', () => {
+  const titles = (name, source = 'Unconfigured') => details.detailsTitles({ source, name });
+  assert.deepEqual(titles('Astral Chain Recomp'), ['Astral Chain', 'Astral Chain Recomp']);
+  assert.equal(titles('Donkey Kong Bananza PC Recomp')[0], 'Donkey Kong Bananza');
+  assert.equal(titles('Uncharted: The Nathan Drake Collection PC Port')[0], 'Uncharted: The Nathan Drake Collection');
+  assert.equal(titles('Sonic Unleashed Recompiled')[0], 'Sonic Unleashed');
+  assert.equal(titles('Blue Dragon (re:Blue)', 'Xbox 360 Recomp')[0], 'Blue Dragon');
+  assert.equal(titles('TotK Recomp')[0], 'TotK');
+  assert.equal(titles('Unleashed Recompiled')[0], 'Sonic Unleashed', '"Unleashed" is another game');
+  assert.ok(!titles('Marathon Recompiled (Sonic the Hedgehog)').includes('Marathon'), '"Marathon" is another game');
+  assert.deepEqual(titles('Hitman (2016)', 'Steam'), ['Hitman (2016)'], 'a game that is no port keeps its name whole');
+  assert.deepEqual(titles('Royal Port', 'Steam'), ['Royal Port']);
+});
+
+test("the user's rename comes first, then the game the port recreates, then the name itself", () => {
+  const game = { source: 'PS4 Recomp', name: 'God of War III Remastered', detailsTitle: 'God of War III', customTitle: 'My God of War' };
+  assert.deepEqual(details.detailsTitles(game), ['My God of War', 'God of War III', 'God of War III Remastered']);
+  assert.deepEqual(details.detailsTitles({ source: 'PC Port', name: 'Pikmin Mod (Launcher)', detailsTitle: 'Pikmin' }), ['Pikmin', 'Pikmin Mod']);
+  assert.deepEqual(details.detailsTitles({ source: 'Steam', name: 'Portal', customTitle: 'portal' }), ['portal']);
+});

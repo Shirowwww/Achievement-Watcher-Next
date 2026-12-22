@@ -560,7 +560,7 @@ async function init() {
     const index = nowPlaying.indexOf(game);
     if (index !== -1) nowPlaying.splice(index, 1);
     debug.log('playtime: ' + Math.floor(playedtime / 60) + 'min');
-    saveSessionProgress(game);
+    saveSessionProgress(game).then(() => emitter.emit('session-saved', game));
     emitter.emit('disable-overlay');
     // Emit the raw played seconds; the watchdog formats & localizes the notification text.
     emitter.emit('notify', [game, playedtime]);

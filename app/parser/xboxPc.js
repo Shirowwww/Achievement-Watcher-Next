@@ -36,8 +36,11 @@ const {
   mergeXboxStateSnapshots,
   listCachedTitles,
   cachedTitleName,
+  cachedTitleSource,
+  cacheDir,
 } = require('./xboxPcCore.js');
 const { SOURCE_LABEL } = require('../util/sourceIdentity.js');
+const { fillMissingIcons } = require('../util/xboxLiveIcons.js');
 
 const XBOX_PC_SOURCE = SOURCE_LABEL.XBOX_PC;
 const XBOX_PC_REDIRECT_URI = 'http://localhost:8080/auth/callback';
@@ -340,11 +343,20 @@ function isWindowsPcTitle(title, installedTitleIds = new Set()) {
   return devices.some((device) => /(?:^|[^a-z])(pc|windows|windowsonecore)(?:$|[^a-z])/.test(device));
 }
 
+// Whether the title keeps an Xbox 360 list, which a backward compatible one still does on a One.
+function isXbox360Title(title) {
+  const version = Number(title?.achievement?.sourceVersion);
+  return version === 1 || (!version && normalizeDeviceNames(title).includes('xbox360'));
+}
+
 // A game played on an Xbox console (360, One, Series) that the account earned or can earn on.
 function isXboxConsoleTitle(title) {
   const devices = normalizeDeviceNames(title);
   if (!devices.some((device) => /^(?:xbox360|xboxone|xboxseries|durango|scarlett)$/.test(device))) return false;
-  return xboxTitleAchievementCount(title) > 0;
+  if (xboxTitleAchievementCount(title) > 0) return true;
+  // The history may count no achievement for a 360 title and still give its gamerscore.
+  const { currentGamerscore, totalGamerscore } = title?.achievement || {};
+  return isXbox360Title(title) && (Number(currentGamerscore) > 0 || Number(totalGamerscore) > 0);
 }
 
 // Saved by an import with consoles included; listed only while the setting still asks for them.
@@ -434,6 +446,14 @@ function isXboxTitleUnchanged(titleId, marker) {
   return readJson(stateCacheFile(titleId)) !== null;
 }
 
+// 360 achievements carry a picture id instead of an address. Answers how many are still to fetch.
+async function fillXbox360Icons(titleId, achievements, list, fetchImpl) {
+  const iconDir = path.join(cacheDir(titleId), 'icons');
+  fs.mkdirSync(iconDir, { recursive: true });
+  const rows = list.map((entry, index) => ({ entry, imageId: achievements[index].imageId })).filter((row) => row.imageId);
+  return fillMissingIcons(Number(titleId).toString(16).padStart(8, '0'), iconDir, rows, fetchImpl);
+}
+
 async function importLibrary(options = {}) {
   const lang = String(options.lang || 'english').trim() || 'english';
   const auth = await ensureXboxDirectSession(options);
@@ -499,7 +519,8 @@ async function importLibrary(options = {}) {
         result.unchanged += 1;
         return;
       }
-      const localized = await fetchXboxLocalizedTitleAchievements(account.xuid, titleId, lang, { ...options, auth });
+      const x360 = isXbox360Title(title);
+      const localized = await fetchXboxLocalizedTitleAchievements(account.xuid, titleId, lang, { ...options, auth, x360 });
       if (!localized.achievements.length) {
         result.skipped += 1;
         return;
@@ -508,8 +529,8 @@ async function importLibrary(options = {}) {
       const schema = {
         titleId,
         name: titleName,
-        source: XBOX_PC_SOURCE,
-        meta: { marker, fetchedAt: Date.now(), ...(consoleOnly.has(titleId) ? { console: true } : {}) },
+        source: x360 && consoleOnly.has(titleId) ? SOURCE_LABEL.XBOX_360 : XBOX_PC_SOURCE,
+        meta: { marker, fetchedAt: Date.now(), ...(consoleOnly.has(titleId) ? { console: true } : {}), ...(x360 ? { x360 } : {}) },
         img: {
           header: artwork.headerUrl || '',
           portrait: artwork.coverUrl || '',
@@ -530,6 +551,8 @@ async function importLibrary(options = {}) {
           })),
         },
       };
+      // A picture still owed leaves no marker, so the next import asks again.
+      if (x360 && (await fillXbox360Icons(titleId, localized.achievements, schema.achievement.list, options.iconFetch))) schema.meta.marker = '';
       const previous = readJson(schemaCacheFile(titleId));
       const previousState = readJson(stateCacheFile(titleId));
       const freshState = buildXboxStateSnapshot(localized.achievements);
@@ -588,7 +611,7 @@ async function getGameData(appid) {
   return {
     appid: titleId,
     name: schema.name || `Xbox ${titleId}`,
-    source: XBOX_PC_SOURCE,
+    source: cachedTitleSource(titleId),
     // Xbox has one hero picture and it is the same file the tile uses, so it cannot be blurred and
     // tinted in the cache the way a Steam or Epic background is without darkening the tile too.
     // `overlay` asks the game page for the veil at paint time instead, which is the same look.
@@ -610,6 +633,7 @@ function status() {
 module.exports = {
   setUserDataPath,
   XBOX_PC_SOURCE,
+  XBOX_360_SOURCE: SOURCE_LABEL.XBOX_360,
   XBOX_PC_CLIENT_ID,
   XBOX_PC_REDIRECT_URI,
   buildXboxDirectAuthorizeUrl,
@@ -639,6 +663,7 @@ module.exports = {
   getGameData,
   listCachedTitles,
   cachedTitleName,
+  cachedTitleSource,
   unlocksForSchema,
   status,
 };

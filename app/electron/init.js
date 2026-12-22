@@ -1978,7 +1978,7 @@ function attachOverlayRarity(game) {
     if (!game || !game.achievement || !Array.isArray(game.achievement.list)) return;
     const rarity = require(path.join(__dirname, '../util/rarity.js'));
     // Xbox PC caches rarity directly on each schema entry at import time (no sidecar file for it).
-    if (String(game.source || '') === sourceIdentity.SOURCE_LABEL.XBOX_PC) {
+    if (sourceIdentity.isXboxAccountSource(game.source)) {
       for (const a of game.achievement.list) {
         if (a && a.rarityPct != null && Number.isFinite(Number(a.rarityPct))) a.rarityPercent = Number(a.rarityPct);
       }
@@ -3063,6 +3063,7 @@ function handleMonitorMessage(msg) {
     else if (msg && msg.artworkPrefetch) prefetchSquareGameLogo(msg.artworkPrefetch);
     else if (msg && msg.achievementUnlocked) forwardUnlockToLibrary(msg.achievementUnlocked);
     else if (msg && msg.achievementProgress) forwardProgressToLibrary(msg.achievementProgress);
+    else if (msg && msg.gameSession) forwardSessionToLibrary(msg.gameSession);
     else if (msg && msg.desktopNotification) desktopNotifier().show(msg.desktopNotification);
     else if (msg && msg.windowsToast) showMonitorToast(msg.windowsToast);
     else if (msg && msg.playSound) toastSoundPlayer().play(msg.playSound);
@@ -3162,6 +3163,15 @@ function forwardProgressToLibrary(progress) {
     appid: String(progress.appid || ''),
     steamappid: String(progress.steamappid || ''),
     ach_data: { name, CurProgress: Number(progress.current) || 0, MaxProgress: Number(progress.max) || 0 },
+  });
+}
+
+function forwardSessionToLibrary(session) {
+  if (!MainWin || MainWin.isDestroyed() || MainWin.webContents.isDestroyed()) return;
+  MainWin.webContents.send('game-session', {
+    appid: String(session.appid || ''),
+    steamappid: String(session.steamappid || ''),
+    startedAt: Number(session.startedAt) || 0,
   });
 }
 

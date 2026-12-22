@@ -634,6 +634,16 @@ function applyLibrarySort(state) {
   });
 }
 
+// A tile's play date moved: "recently played" takes the new order, any other sort stays put.
+window.resortPlayedLibrary = () => {
+  const state = librarySortState();
+  if (state.mode !== 'played') return;
+  const focused = document.activeElement;
+  const gamelist = $('#game-list ul');
+  sort(gamelist, librarySort.sortOptions(state));
+  if (focused && gamelist[0]?.contains(focused)) focused.focus({ preventScroll: true });
+};
+
 /*
   The sort menu, drawn like the collections menu (ui/collections.js). A row picks its criterion, the
   checked row flips it, "No sort" clears it. A timer ends the closing animation: a hidden window

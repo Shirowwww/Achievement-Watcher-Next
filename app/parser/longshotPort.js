@@ -114,6 +114,8 @@ function readSettings(control) {
   }
 }
 
+const launcherIn = (folder) => newest(filesOf(listing(folder)).filter((entry) => LAUNCHER.test(entry.name)).map((entry) => path.join(folder, entry.name)));
+
 // The portable launcher whose data folder this is: its program sits beside the folder it marked.
 function portableLauncher(dataDir) {
   const parent = path.dirname(dataDir);
@@ -122,31 +124,74 @@ function portableLauncher(dataDir) {
   let folder = '';
   if (name === 'data' && isFile(path.join(parent, '.portable'))) folder = path.dirname(parent);
   else if (isFile(path.join(dataDir, '.portable')) || (name === 'LongshotLauncher-data' && isFile(path.join(parent, 'portable')))) folder = parent;
-  return folder ? newest(filesOf(listing(folder)).filter((entry) => LAUNCHER.test(entry.name)).map((entry) => path.join(folder, entry.name))) : '';
+  return folder ? launcherIn(folder) : '';
 }
 
-// The launcher installed on one host, and the folders its settings keep versions in.
+const controlFolder = (host) => (host.kind === 'linux' ? hostPath(host, 'LOCALAPPDATA', 'longshot', 'launcher') : hostPath(host, 'LOCALAPPDATA', 'LongshotLauncher'));
+
+// The folders one host's launcher keeps versions in: its data folder's, and the one its settings name.
+function versionFoldersOn(host) {
+  const control = controlFolder(host);
+  if (!control) return [];
+  const settings = readSettings(control);
+  // A Wine prefix's settings hold Windows paths.
+  const local = (value) => (/^[a-z]:/i.test(value) && typeof host.localPath === 'function' ? host.localPath(value) : value);
+  const text = (value) => (typeof value === 'string' && value.trim() ? local(value.trim()) : '');
+  const data = text(settings.dataFolder) || (host.kind === 'linux' ? hostPath(host, 'LOCALAPPDATA', 'longshot') : hostPath(host, 'LOCALAPPDATA', 'Longshot', 'data'));
+  const builds = text(settings.buildsFolder);
+  return [data && path.join(data, 'versions'), builds && path.resolve(control, builds)].filter(Boolean);
+}
+
+const isDirectory = (dir) => {
+  try {
+    return fs.statSync(dir).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+// Every versions folder there is, for the library to scan without a watched folder.
+function launcherVersionFolders(hosts = listHosts()) {
+  const folders = new Map(hosts.flatMap(versionFoldersOn).map((folder) => [pathKey(folder), folder]));
+  return [...folders.values()].filter(isDirectory);
+}
+
+// The launcher installed on one host, and the folders it keeps versions in.
 function installedLauncher(host) {
   const linux = host.kind === 'linux';
   const program = linux ? hostPath(host, 'LOCALAPPDATA', 'longshot', 'LongshotLauncher.AppImage') : hostPath(host, 'LOCALAPPDATA', 'Programs', 'LongshotLauncher', 'LongshotLauncher.exe');
   if (!program || !isFile(program)) return null;
-  const control = linux ? hostPath(host, 'LOCALAPPDATA', 'longshot', 'launcher') : hostPath(host, 'LOCALAPPDATA', 'LongshotLauncher');
-  const settings = readSettings(control);
-  const text = (value) => (typeof value === 'string' ? value.trim() : '');
-  const data = text(settings.dataFolder) || (linux ? hostPath(host, 'LOCALAPPDATA', 'longshot') : hostPath(host, 'LOCALAPPDATA', 'Longshot', 'data'));
-  const folders = [path.join(data, 'versions'), text(settings.buildsFolder) && path.resolve(control, text(settings.buildsFolder))].filter(Boolean);
-  return { program, folders: folders.map((folder) => pathKey(folder)) };
+  return { program, folders: versionFoldersOn(host).map((folder) => pathKey(folder)) };
+}
+
+/*
+  A launcher kept where it was downloaded leaves no record of itself: looked for in the folders AW
+  watches and their folders named after Longshot. A portable one plays its own data, so is skipped.
+*/
+function looseLauncher(folders) {
+  for (const root of folders) {
+    const named = foldersOf(listing(root)).filter((entry) => /longshot/i.test(entry.name));
+    for (const dir of [root, ...named.map((entry) => path.join(root, entry.name))]) {
+      if (isFile(path.join(dir, 'Longshot', '.portable')) || isFile(path.join(dir, 'portable'))) continue;
+      const program = launcherIn(dir);
+      if (program) return program;
+    }
+  }
+  return '';
 }
 
 // Its own `--play` plays the version and profile selected in it; a launcher that keeps these versions
 // nowhere would play others, so only its window is opened.
-function launcherCommand(versionsDir, { hosts = listHosts() } = {}) {
+function launcherCommand(versionsDir, { hosts = listHosts(), folders = [] } = {}) {
   const portable = versionsDir ? portableLauncher(path.dirname(versionsDir)) : '';
   if (portable) return { file: portable, args: '--play' };
   const installed = hosts.map(installedLauncher).filter(Boolean);
   const owner = versionsDir && installed.find((launcher) => launcher.folders.includes(pathKey(versionsDir)));
   if (owner) return { file: owner.program, args: '--play' };
   if (installed.length > 0) return { file: installed[0].program, args: '' };
+  const loose = looseLauncher(folders);
+  const ownVersions = loose && versionsDir && hosts.flatMap(versionFoldersOn).some((folder) => pathKey(folder) === pathKey(versionsDir));
+  if (loose) return { file: loose, args: ownVersions ? '--play' : '' };
   throw new Error('Longshot Launcher was not found. Start the game from Longshot Launcher.');
 }
 
@@ -155,7 +200,7 @@ const isLaunchersVersion = (dir) => path.basename(path.dirname(dir)).toLowerCase
 /**
  * What Play starts in place of `exe` for a Longshot copy, or null to start `exe` as it is.
  * @param {{ exe: string, picked?: boolean, gameDir?: string }} game `picked`: the user chose exe; `gameDir`: the folder of a Longshot tile
- * @param {{ hosts?: object[] }} [where]
+ * @param {{ hosts?: object[], folders?: string[] }} [where] `folders`: watched ones, for a launcher kept there
  * @returns {{ file: string, args: string | null } | null} `args` null keeps the arguments set for the game
  */
 function startCommand({ exe, picked = false, gameDir = '' }, where = {}) {
@@ -183,4 +228,4 @@ function timedProgram(exe, chosen) {
   return chosen && !startsIt ? chosen : exe;
 }
 
-module.exports = { installIn, startCommand, timedProgram };
+module.exports = { installIn, launcherVersionFolders, startCommand, timedProgram };

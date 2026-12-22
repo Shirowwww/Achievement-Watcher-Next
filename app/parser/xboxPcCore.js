@@ -10,6 +10,7 @@ const path = require('path');
 const { parseUnlockTimeSeconds } = require('../util/unlockTime.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const { retryAfterToMs } = require('../util/networkCircuit.js');
+const { SOURCE_LABEL } = require('../util/sourceIdentity.js');
 
 const XBOX_PC_CLIENT_ID =
   String(process.env.XBOX_PC_CLIENT_ID || '').trim() || '388ea51c-0b25-4029-aae2-17df49d23905';
@@ -17,6 +18,10 @@ const XBOX_PC_OAUTH_SCOPE = 'Xboxlive.signin Xboxlive.offline_access';
 const XBOX_PC_RELYING_PARTY = 'http://xboxlive.com';
 const XBOX_ACHIEVEMENTS_URL = 'https://achievements.xboxlive.com';
 const XBOX_ACHIEVEMENTS_CONTRACT_VERSION = '4';
+// Xbox 360 lists use their own reply shape; 3 is the version that carries rarity.
+const XBOX_360_CONTRACT_VERSION = '3';
+// Offline unlocks and the full list carry placeholder dates (1753, 2002) from before the console.
+const XBOX_360_LAUNCH_MS = Date.parse('2005-11-01T00:00:00Z');
 // The Watchdog polls unattended, so it renews the session only when the token is about to lapse.
 const WATCHDOG_SESSION_VALIDITY_MS = 60000;
 
@@ -274,13 +279,45 @@ async function fetchXboxTitleAchievements(xuid, titleId, options = {}) {
   if (!safeXuid) throw new Error('xbox-xuid-required');
   if (!safeTitleId) throw new Error('xbox-title-id-required');
   const auth = options.auth || (await ensureXboxDirectSession(options));
-  const unlockedFilter = options.unlockedOnly ? '&unlockedOnly=true' : '';
-  return xboxServiceGetAll(
-    XBOX_ACHIEVEMENTS_URL,
-    `users/xuid(${safeXuid})/achievements?titleId=${encodeURIComponent(safeTitleId)}&maxItems=1000${unlockedFilter}`,
-    ['achievements', 'items'],
-    { ...options, auth, contractVersion: XBOX_ACHIEVEMENTS_CONTRACT_VERSION }
-  );
+  const query = `titleId=${encodeURIComponent(safeTitleId)}&maxItems=1000${options.unlockedOnly ? '&unlockedOnly=true' : ''}`;
+  const get = (route, contractVersion) =>
+    xboxServiceGetAll(XBOX_ACHIEVEMENTS_URL, `users/xuid(${safeXuid})/${route}?${query}`, ['achievements', 'items'], {
+      ...options,
+      auth,
+      contractVersion,
+    });
+  if (!options.x360) return get('achievements', XBOX_ACHIEVEMENTS_CONTRACT_VERSION);
+  // For a 360 title /titleachievements lists everything but never an unlock, /achievements only the unlocked.
+  const [all, earned] = await Promise.all([
+    options.unlockedOnly ? [] : get('titleachievements', XBOX_360_CONTRACT_VERSION),
+    get('achievements', XBOX_360_CONTRACT_VERSION),
+  ]);
+  return mergeXbox360Rows(all, earned);
+}
+
+// A 360 row in the shape normalizeXboxAchievement reads.
+function xbox360Row(row, unlocked) {
+  const dated = unlocked && Date.parse(row.timeUnlocked) >= XBOX_360_LAUNCH_MS;
+  return {
+    id: row.id,
+    name: row.name,
+    // A secret one is masked by the app itself, so it keeps the text that says what it was.
+    description: unlocked || row.isSecret ? row.description : row.lockedDescription || row.description,
+    isSecret: row.isSecret,
+    gamerscore: row.gamerscore,
+    rarity: row.rarity,
+    imageId: row.imageId,
+    progression: { state: unlocked ? 'Achieved' : 'NotStarted', timeUnlocked: dated ? row.timeUnlocked : undefined },
+  };
+}
+
+function mergeXbox360Rows(all, earned) {
+  const unlocked = new Map(earned.map((row) => [String(row.id), row]));
+  const listed = new Set(all.map((row) => String(row.id)));
+  return [...all, ...earned.filter((row) => !listed.has(String(row.id)))].map((row) => {
+    const own = unlocked.get(String(row.id));
+    return xbox360Row({ ...row, ...own }, Boolean(own));
+  });
 }
 
 /*
@@ -321,6 +358,7 @@ function normalizeXboxAchievement(raw = {}) {
     icon,
     gamerscore: Number(raw?.rewards?.[0]?.value ?? raw?.gamerscore) || 0,
     rarity: Number.isFinite(rarity) ? Math.min(100, Math.max(0, rarity)) : null,
+    imageId: raw?.imageId,
     snapshot: {
       earned,
       earned_time: earnedTime > 0 ? earnedTime : undefined,
@@ -415,8 +453,16 @@ function nextSnapshot(previousSnapshot, rows) {
 }
 
 async function pollOnce({ auth, titleId, previousSnapshot = {} }) {
-  return nextSnapshot(previousSnapshot, await fetchXboxTitleAchievements(auth.xuid, titleId, { auth }));
+  const x360 = readSchema(titleId)?.meta?.x360 === true;
+  // Only the unlocks matter here, and for a 360 title that is one request instead of two.
+  return nextSnapshot(previousSnapshot, await fetchXboxTitleAchievements(auth.xuid, titleId, { auth, x360, unlockedOnly: x360 }));
 }
+
+const cachedTitleSource = (titleId) =>
+  readSchema(titleId)?.source === SOURCE_LABEL.XBOX_360 ? SOURCE_LABEL.XBOX_360 : SOURCE_LABEL.XBOX_PC;
+
+// A console 360 title never runs on this PC: matched by name, it would hide the title that does.
+const listPollableTitles = () => listCachedTitles().filter((titleId) => cachedTitleSource(titleId) !== SOURCE_LABEL.XBOX_360);
 
 function readState(titleId) {
   const parsed = readJson(stateCacheFile(titleId));
@@ -451,6 +497,8 @@ module.exports = {
   readJson,
   writeJson,
   listCachedTitles,
+  listPollableTitles,
+  cachedTitleSource,
   cachedTitleName,
   retryAfterToMs,
   exchangeLiveTokenForXboxSession,

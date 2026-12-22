@@ -24,9 +24,18 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
-- **Longshot 4.** Ocarina of Time on Longshot 4 shows again as one game, whether you add the folder of
-  one version, the Longshot Launcher data folder or its portable folder. An update keeps the game and
-  its playtime, and Play goes through Longshot or its launcher.
+- **Xbox 360 games from your Xbox account.** With Xbox PC set to Owned + consoles, the games you
+  played on an Xbox 360 now import with their achievements, unlock dates and pictures. Click Refresh
+  now in Settings > Accounts to bring them in.
+- **Longshot 4.** Ocarina of Time on Longshot 4 shows again as one game, on its own when Longshot
+  Launcher installed it, or from the folder of one version or of a portable launcher. An update keeps
+  the game and its playtime, and Play goes through Longshot or its launcher, even one kept in a
+  watched folder.
+- **Game pages of recompiled games.** A port with a name of its own, like TotK Recomp, now gets the
+  videos, pictures and scores of the game it recreates. If a page stays empty, rename the game: AW
+  Next searches under your name first.
+- **Recently played.** A game moves to the top as soon as it starts, and its playtime updates when you
+  quit, without a refresh.
 - **Medals in the list of Switch games.** Games followed by TrophyNX, on a console or in an emulator,
   show gold, silver and bronze in their achievement list, not only in popups. Medals TrophyNX calls
   platinum are listed as gold: they are ordinary achievements, not the end of the game.

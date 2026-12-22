@@ -411,7 +411,7 @@ const xboxNotify = createUnlockNotify(notify, { getOptions: () => app.options, r
 function xboxTitleOf(game) {
   return xboxTitleForGame(game, {
     normalizeTitleId: xboxPc.normalizeTitleId,
-    listTitles: xboxPc.listCachedTitles,
+    listTitles: xboxPc.listPollableTitles,
     titleName: xboxPc.cachedTitleName,
     sameTitleAppid,
   });
@@ -755,6 +755,17 @@ function reportUnlockToApp(game, name, unlockTime) {
     });
   } catch (err) {
     debug.error(`[library] unlock report failed: ${err}`);
+  }
+}
+
+// A game that starts moves up "recently played" at once, and its tile takes the new total once the
+// session is saved. `startedAt` (unix seconds) is 0 for a session that ended.
+function reportSessionToApp(game, startedAt = 0) {
+  if (typeof process.send !== 'function' || !process.connected) return;
+  try {
+    process.send({ gameSession: { appid: String(game.appid || ''), steamappid: String(game.steamappid || ''), startedAt } });
+  } catch (err) {
+    debug.error(`[library] session report failed: ${err}`);
   }
 }
 
@@ -1926,6 +1937,8 @@ var app = {
           runningAppid = appid;
         });
 
+        playtimeEmitter.on('session-saved', (game) => reportSessionToApp(game));
+
         playtimeEmitter.on('notify', async ([game, playedSeconds]) => {
           // Launch event emits [game]; the stop event emits [game, playedSeconds] (a number, possibly 0).
           const isExit = playedSeconds != null;
@@ -1935,6 +1948,7 @@ var app = {
             stopXboxPolling(game, { lastPoll: true });
           } else {
             runningGames.push(game);
+            reportSessionToApp(game, Math.floor(Date.now() / 1000));
             startXboxPolling(game);
             requestArtworkPrefetch(game);
             loadRarityMap(game, String(game.appid));

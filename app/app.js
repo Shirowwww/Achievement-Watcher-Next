@@ -5518,11 +5518,16 @@ document.addEventListener('locale-labels-changed', () => {
 // The Watchdog may name the game by the appid of the save folder it watched, which is the Steam one -
 // a manually added game carries an id of its own, so match on the Steam appid too or its card never
 // moves until the next scan.
-function findLiveReportTarget(appid, steamappid, name) {
+function findLiveGame(appid, steamappid) {
   const ids = [appid, steamappid].filter(Boolean).map(String);
-  const game =
+  return (
     gameList.find((entry) => ids.includes(String(entry.appid))) ||
-    gameList.find((entry) => entry.steamappid && ids.includes(String(entry.steamappid)));
+    gameList.find((entry) => entry.steamappid && ids.includes(String(entry.steamappid)))
+  );
+}
+
+function findLiveReportTarget(appid, steamappid, name) {
+  const game = findLiveGame(appid, steamappid);
   if (!game || !game.achievement || !Array.isArray(game.achievement.list)) return null;
   const achievement = game.achievement.list.find((ach) => ach.name == name);
   return achievement ? { game, achievement } : null;
@@ -5541,6 +5546,18 @@ ipcRenderer.on('achievement-progress', (event, { appid, steamappid, ach_data } =
   if (Number(ach_data.MaxProgress) > 0) target.achievement.MaxProgress = Number(ach_data.MaxProgress);
   clearTimeout(liveProgressRedraw);
   liveProgressRedraw = setTimeout(() => updateGamePage(target.game.appid), LIVE_PROGRESS_REDRAW_MS);
+});
+
+// A game started (startedAt) or its session was saved (0): its tile moves without a library reload.
+ipcRenderer.on('game-session', (event, { appid, steamappid, startedAt } = {}) => {
+  const game = findLiveGame(appid, steamappid);
+  if (!game) return;
+  const lastplayed = Number(startedAt) || PlaytimeTracking.readSync(game.appid).lastplayed;
+  if (!(lastplayed > 0)) return;
+  rememberLaunched(game.appid, { lastplayed });
+  paintLastPlayed(game.appid, lastplayed);
+  paintTilePlaytime(game.appid);
+  window.resortPlayedLibrary?.();
 });
 
 ipcRenderer.on('achievement-unlock', (event, { appid, steamappid, ach_data } = {}) => {
@@ -5886,7 +5903,7 @@ function showGameOverview(box, game) {
   const total = Math.max(Math.floor(finiteNumber(game.achievement.total, 0)), unlocked);
   const catalogAppid = catalogAppidOf(game);
   const viewer = captureViewerStrings();
-  const detailsRequest = { appid: game.appid, source: game.source, system: game.system, steamappid: game.steamappid, name: game.name, console: game.console, detailsTitle: game.detailsTitle, platform: game.platform };
+  const detailsRequest = { appid: game.appid, source: game.source, system: game.system, steamappid: game.steamappid, name: game.name, console: game.console, detailsTitle: game.detailsTitle, customTitle: gameTitle.customTitle(game), platform: game.platform };
   window.GameOverview.show(
     root,
     {
@@ -11050,7 +11067,8 @@ var app = {
       try {
         // Longshot's built game refuses to start by itself: its starter or its launcher does.
         const portFolder = gameRecord && gameRecord.knownPort === 'longshot' ? gameRecord.gameDir : '';
-        const portStart = longshotPort.startCommand({ exe: cfg.exe, picked: cfg.picked === true, gameDir: portFolder }, { hosts: appHosts() });
+        const watched = [...(await libraryDirs.get()), ...(await userDir.get()).map((entry) => entry.path)];
+        const portStart = longshotPort.startCommand({ exe: cfg.exe, picked: cfg.picked === true, gameDir: portFolder }, { hosts: appHosts(), folders: watched });
         if (portStart) {
           debug.log(`[${appid}] ${cfg.exe} is started by ${portStart.file} ${portStart.args || ''}`);
           cfg = { ...cfg, exe: portStart.file, args: portStart.args === null ? cfg.args : portStart.args, loader: undefined };

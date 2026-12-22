@@ -43,7 +43,7 @@ function gameRequest(game) {
   const appid = String(game.appid || '');
   if (!isSafeSegment(appid)) return null;
   const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
-  return { appid, source: text(game.source, 80), system: text(game.system, 80), steamappid: text(game.steamappid, 20), name: text(game.name, 240), console: text(game.console, 60), detailsTitle: text(game.detailsTitle, 240), platform: text(game.platform, 40) };
+  return { appid, source: text(game.source, 80), system: text(game.system, 80), steamappid: text(game.steamappid, 20), name: text(game.name, 240), console: text(game.console, 60), detailsTitle: text(game.detailsTitle, 240), customTitle: text(game.customTitle, 240), platform: text(game.platform, 40) };
 }
 
 const cacheFile = (ctx, key) => path.join(ctx.cacheDir, `${crypto.createHash('sha1').update(key).digest('hex')}.json`);
@@ -228,18 +228,32 @@ async function steamReviewsPart(ctx, steamAppid, force) {
   });
 }
 
+// The first answer `ask(title)` finds, the titles in order; a host that did not answer stays reported.
+async function firstByTitle(titles, ask) {
+  let networkError = false;
+  for (const title of titles) {
+    const part = await ask(title);
+    networkError = networkError || Boolean(part.networkError);
+    if (part.value) return { ...part, networkError };
+  }
+  return { value: null, networkError };
+}
+
 // Metacritic, for every game: its critics and players scores, by exact title on the game's platform.
 async function metacriticPart(ctx, game, force) {
-  const title = details.searchTitle(details.ownTitle(game));
-  if (!title) return { value: null };
+  const consoleName = gameRatings.metacriticConsole(game);
   const platforms = gameRatings.metacriticPlatforms(game);
+  const asked = consoleName ? [consoleName, ...platforms] : platforms;
   const launchYear = consoleLaunchYear(game.platform);
-  const match = await cached(ctx, `metacritic-search:${details.titleKey(title)}:${platforms.join(',')}${launchYear ? `:${launchYear}` : ''}`, force, async () => {
-    const answer = await storeJson(ctx, `${METACRITIC}/finder/metacritic/search/${encodeURIComponent(title)}/web?offset=0&limit=20&mcoTypeId=13`);
-    if (!answer) return answer;
-    const slug = gameRatings.chooseMetacriticGame(answer, title, platforms, launchYear);
-    return slug ? { slug } : null;
-  });
+  const match = await firstByTitle(details.detailsTitles(game), (title) =>
+    cached(ctx, `metacritic-search:${details.titleKey(title)}:${asked.join(',')}${launchYear ? `:${launchYear}` : ''}`, force, async () => {
+      const answer = await storeJson(ctx, `${METACRITIC}/finder/metacritic/search/${encodeURIComponent(title)}/web?offset=0&limit=20&mcoTypeId=13`);
+      if (!answer) return answer;
+      const onConsole = consoleName ? gameRatings.chooseMetacriticGame(answer, title, [consoleName], launchYear) : null;
+      const slug = onConsole || gameRatings.chooseMetacriticGame(answer, title, platforms, launchYear);
+      return slug ? { slug } : null;
+    })
+  );
   const slug = match.value && /^[a-z0-9-]{1,120}$/.test(String(match.value.slug)) ? match.value.slug : '';
   if (!slug) return { value: null, networkError: match.networkError };
   const scores = await cached(ctx, `metacritic:${slug}`, force, async () => {
@@ -263,16 +277,16 @@ async function metacriticGamePart(ctx, slug, force) {
 
 // The Microsoft Store knows Xbox PC games by a product id the sources do not carry: by exact title.
 async function microsoftPart(ctx, game, lang, force) {
-  const title = details.searchTitle(game.name);
-  if (!title) return { value: null };
   const { market, language } = stores.microsoftMarket(lang);
   const where = `market=${market}&languages=${language}`;
-  const match = await cached(ctx, `microsoft-search:${details.titleKey(title)}:${market}`, force, async () => {
-    const answer = await storeJson(ctx, `${MICROSOFT}/productFamilies/autosuggest?${where}&query=${encodeURIComponent(title)}&productFamilyNames=Games`);
-    if (!answer) return answer;
-    const id = stores.chooseMicrosoftProduct(answer, title);
-    return id ? { id } : null;
-  });
+  const match = await firstByTitle(details.detailsTitles(game), (title) =>
+    cached(ctx, `microsoft-search:${details.titleKey(title)}:${market}`, force, async () => {
+      const answer = await storeJson(ctx, `${MICROSOFT}/productFamilies/autosuggest?${where}&query=${encodeURIComponent(title)}&productFamilyNames=Games`);
+      if (!answer) return answer;
+      const id = stores.chooseMicrosoftProduct(answer, title);
+      return id ? { id } : null;
+    })
+  );
   const id = match.value && /^[A-Z0-9]{12}$/.test(String(match.value.id)) ? match.value.id : '';
   if (!id) return { value: null, networkError: match.networkError };
   return cached(ctx, `microsoft:${id}:${language}`, force, async () => {
@@ -306,17 +320,17 @@ async function gamesDbPart(ctx, identity, force) {
 
 // The careful title search: one exact title or nothing. Remembers the chosen GamesDB game id.
 async function titlePart(ctx, game, force) {
-  const title = details.searchTitle(details.ownTitle(game));
-  if (!title) return { value: null };
   const preferred = details.preferredPlatforms(game);
   const decide = details.decidesTies(game);
   const launchYear = consoleLaunchYear(game.platform);
-  const match = await cached(ctx, `search:${details.titleKey(title)}:${preferred.join(',')}${decide ? ':decide' : ''}${launchYear ? `:${launchYear}` : ''}`, force, async () => {
-    const answer = await gamesDbJson(ctx, `${GAMESDB}/games?title=${encodeURIComponent(title)}`);
-    if (!answer) return answer;
-    const chosen = details.chooseTitleMatch(answer.items, title, preferred, { decide, launchYear });
-    return chosen ? { id: String(chosen.id) } : null;
-  });
+  const match = await firstByTitle(details.detailsTitles(game), (title) =>
+    cached(ctx, `search:${details.titleKey(title)}:${preferred.join(',')}${decide ? ':decide' : ''}${launchYear ? `:${launchYear}` : ''}`, force, async () => {
+      const answer = await gamesDbJson(ctx, `${GAMESDB}/games?title=${encodeURIComponent(title)}`);
+      if (!answer) return answer;
+      const chosen = details.chooseTitleMatch(answer.items, title, preferred, { decide, launchYear });
+      return chosen ? { id: String(chosen.id) } : null;
+    })
+  );
   if (!match.value) return match;
   return cached(ctx, `gamesdb-game:${match.value.id}`, force, async () => {
     const record = await gamesDbJson(ctx, `${GAMESDB}/games/${match.value.id}`);
@@ -352,22 +366,17 @@ function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = n
 
   // HowLongToBeat's times ({ main, extra, complete } in seconds, url), asked once the page is up:
   // by exact title, the release year telling two games of one name apart. null when it has none.
-  async function timeToBeat(rawGame, { year = 0, force = false } = {}) {
-    const game = gameRequest(rawGame);
-    const title = game ? details.searchTitle(details.ownTitle(game)) : '';
-    if (!title || !hltb) return null;
-    const releaseYear = Number.isInteger(year) && year > 1970 && year < 2100 ? year : 0;
+  function timeByTitle(game, title, releaseYear, force) {
     const key = `hltb:${details.titleKey(title)}:${releaseYear}`;
     if (!inFlight.has(key)) {
-      const job = cached(ctx, key, force === true, async () => {
+      const job = cached(ctx, key, force, async () => {
         const found = await hltb.lookup(title, { year: releaseYear });
         if (!found) return found;
         return found.main || found.extra || found.complete ? { main: found.main, extra: found.extra, complete: found.complete, url: found.url } : null;
       })
-        .then((part) => part.value)
         .catch((err) => {
           log(`time to beat failed for ${game.appid}: ${err.message || err}`);
-          return null;
+          return { value: null };
         })
         .finally(() => inFlight.delete(key));
       inFlight.set(key, job);
@@ -375,12 +384,22 @@ function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = n
     return inFlight.get(key);
   }
 
+  // HowLongToBeat's times ({ main, extra, complete } in seconds, url), asked once the page is up:
+  // by exact title, the release year telling two games of one name apart. null when it has none.
+  async function timeToBeat(rawGame, { year = 0, force = false } = {}) {
+    const game = gameRequest(rawGame);
+    if (!game || !hltb) return null;
+    const releaseYear = Number.isInteger(year) && year > 1970 && year < 2100 ? year : 0;
+    const part = await firstByTitle(details.detailsTitles(game), (title) => timeByTitle(game, title, releaseYear, force === true));
+    return part.value;
+  }
+
   function get(rawGame, { lang = 'english', force = false } = {}) {
     const game = gameRequest(rawGame);
     if (!game) return Promise.resolve({ details: null });
     const language = STEAM_LANGUAGE.test(String(lang)) ? String(lang) : 'english';
     const forced = force === true;
-    const key = JSON.stringify([game.appid, game.source, game.system, game.steamappid, game.name, game.platform, language, forced]);
+    const key = JSON.stringify([game.appid, game.source, game.system, game.steamappid, game.name, game.console, game.detailsTitle, game.customTitle, game.platform, language, forced]);
     if (!inFlight.has(key)) {
       const job = build(ctx, game, language, forced)
         .catch((err) => {

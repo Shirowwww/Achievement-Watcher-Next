@@ -51,7 +51,7 @@ test('the renderer matches either appid and moves both the tile and the profile 
   assert.notEqual(start, -1);
   const handler = renderer.slice(start, renderer.indexOf('\n});', start));
   assert.match(handler, /findLiveReportTarget\(appid, steamappid, ach_data\.name\)/);
-  assert.match(sliceFunction(renderer, 'function findLiveReportTarget('), /const ids = \[appid, steamappid\]/);
+  assert.match(sliceFunction(renderer, 'function findLiveGame('), /const ids = \[appid, steamappid\]/);
   assert.match(handler, /updateGameBox\(game\.appid,/);
   assert.match(handler, /refreshProfileStats\(\)/);
   assert.match(handler, /UnlockTime = Number\(ach_data\.UnlockTime\) \|\| Date\.now\(\) \/ 1000/);
@@ -84,4 +84,20 @@ test("Steam's own stats bin forwards counters as well as unlocks", () => {
   const watch = sliceFunction(init, 'async function syncSteamAppcacheWatch() {');
   assert.match(watch, /onUnlock: .*forwardUnlockToLibrary\(/);
   assert.match(watch, /onProgress: \(\{ appid, name, current, max \}\) => forwardProgressToLibrary\(\{ appid, steamappid: appid, name, current, max \}\)/);
+});
+
+// Launching a game left it where it was in "recently played" until the next library reload.
+test('a session takes the same three hops when it starts and once it is saved', () => {
+  assert.match(sliceFunction(watchdog, 'function reportSessionToApp(game, startedAt = 0) {'), /process\.send\(\{ gameSession: \{/);
+  assert.match(watchdog, /runningGames\.push\(game\);\s*reportSessionToApp\(game, Math\.floor\(Date\.now\(\) \/ 1000\)\);/);
+  assert.match(watchdog, /playtimeEmitter\.on\('session-saved', \(game\) => reportSessionToApp\(game\)\)/);
+
+  assert.match(sliceFunction(init, 'function handleMonitorMessage(msg) {'), /msg\.gameSession\) forwardSessionToLibrary\(msg\.gameSession\)/);
+  assert.match(sliceFunction(init, 'function forwardSessionToLibrary(session) {'), /MainWin\.webContents\.send\('game-session', \{/);
+
+  const start = renderer.indexOf("ipcRenderer.on('game-session',");
+  assert.notEqual(start, -1);
+  const handler = renderer.slice(start, renderer.indexOf('\n});', start));
+  assert.match(handler, /paintLastPlayed\(game\.appid, lastplayed\)/);
+  assert.match(handler, /resortPlayedLibrary/);
 });

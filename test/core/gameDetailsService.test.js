@@ -529,3 +529,41 @@ test('a Steam game gets its players rating from the review histogram, cached wit
   assert.deepEqual(details.ratings, [{ source: 'steam', score: 90, outOf: 100, percent: true, count: 100, url: 'https://store.steampowered.com/app/100/#app_reviews_hash' }]);
   assert.equal(network.calls.filter((url) => url === histogram).length, 1);
 });
+
+test('a title nothing knows gives way to the next, for the page, the scores and the time to beat', async (t) => {
+  const search = (title) => `${METACRITIC}/finder/metacritic/search/${encodeURIComponent(title)}/web?offset=0&limit=20&mcoTypeId=13`;
+  const stats = (who) => `${METACRITIC}/reviews/metacritic/${who}/games/astral-chain/stats/web`;
+  const network = fakeNetwork({
+    'https://gamesdb.gog.com/games?title=Astral%20Chain': { items: [{ id: '7', title: 'Astral Chain', releases: [{ platform_id: 'nswitch' }] }] },
+    'https://gamesdb.gog.com/games/7': { id: '7', ...GAMESDB_RELEASE, ...GAMESDB_RELEASE.game },
+    [search('Astral Chain')]: { data: { items: [{ typeId: 13, title: 'Astral Chain', slug: 'astral-chain', platforms: [{ name: 'Nintendo Switch' }] }] } },
+    [stats('critic')]: { data: { item: { max: 100, score: 87, reviewCount: 90 } } },
+    [stats('user')]: { data: { item: { max: 10, score: 8, reviewCount: 500 } } },
+  });
+  const asked = [];
+  const hltb = { lookup: async (title) => (asked.push(title), title === 'Astral Chain' ? { main: 1, extra: 2, complete: 3, url: 'u' } : null) };
+  const service = createGameDetailsService({ cacheDir: tempDir(t), getJson: network.getJson, fetchSteamStore: steamStore(null), hltb });
+  const game = { appid: 'recomplauncher-ac', source: 'RecompLauncher', name: 'AC Recomp', console: 'Nintendo Switch', detailsTitle: 'Astral Chain' };
+
+  const { details } = await service.get({ ...game, customTitle: 'Nothing Knows This' });
+  const times = await service.timeToBeat({ ...game, customTitle: 'Nothing Knows This' });
+
+  assert.equal(details.description, 'From GamesDB.');
+  assert.ok(details.ratings.some((rating) => rating.source === 'metacritic'), 'listed on the console of the port only');
+  assert.equal(times.main, 1);
+  assert.deepEqual(asked, ['Nothing Knows This', 'Astral Chain']);
+});
+
+test('renaming a game asks for its page again under the new name', async (t) => {
+  const network = fakeNetwork({
+    'https://gamesdb.gog.com/games?title=Pikmin': { items: [{ id: '1', title: 'Pikmin', releases: [{ platform_id: 'ncube' }] }] },
+    'https://gamesdb.gog.com/games/1': { id: '1', ...GAMESDB_RELEASE, ...GAMESDB_RELEASE.game },
+  });
+  const service = createGameDetailsService({ cacheDir: tempDir(t), getJson: network.getJson, fetchSteamStore: steamStore(null) });
+  const game = { appid: 'local-1', source: 'Unconfigured', name: 'PKM Recomp' };
+
+  const [before, after] = await Promise.all([service.get(game), service.get({ ...game, customTitle: 'Pikmin' })]);
+
+  assert.equal(before.details, null);
+  assert.equal(after.details.description, 'From GamesDB.', 'the two requests are not one in flight');
+});

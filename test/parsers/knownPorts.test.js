@@ -27,7 +27,7 @@ const achievements = require('../../app/parser/achievements.js');
 const { knownPortIn, KNOWN_PORTS } = require('../../app/parser/knownPorts.js');
 const { platformChoiceOf } = require('../../app/util/platformGroups.js');
 const { crc32 } = require('../../app/util/crc32.js');
-const { startCommand, timedProgram } = require('../../app/parser/longshotPort.js');
+const { startCommand, timedProgram, launcherVersionFolders } = require('../../app/parser/longshotPort.js');
 const recompLauncher = require('../../app/util/recompLauncher.js');
 const { buildSeededSessions } = require('../../watchdog/playtime/seed.js');
 achievements.initDebug({ isDev: false, userDataPath: userData });
@@ -380,4 +380,60 @@ test('the starter of a RecompLauncher install is still handed to RecompLauncher'
   const start = startCommand({ exe, gameDir: root }, { hosts });
   assert.deepEqual(recompLauncher.playCommand(start.file, { hosts }), { file: program, args: ['--play', 'longshot'], id: 'longshot' });
   assert.equal(achievements._internal.launchedPortProgram(root), exe, 'timed on the built game');
+});
+
+// ---------------------------------------------------------------- Longshot 4: found with no watched folder
+
+async function withLocalData(local, run) {
+  const keys = ['LOCALAPPDATA', 'XDG_DATA_HOME'];
+  const saved = keys.map((key) => process.env[key]);
+  for (const key of keys) process.env[key] = local;
+  try {
+    return await run();
+  } finally {
+    keys.forEach((key, i) => (saved[i] === undefined ? delete process.env[key] : (process.env[key] = saved[i])));
+  }
+}
+
+const linuxHere = process.platform === 'linux';
+const defaultData = (local) => (linuxHere ? path.join(local, 'longshot') : path.join(local, 'Longshot', 'data'));
+const found = async (scope) => (await achievements._internal.scanUnconfiguredInstalls([], scope)).filter((record) => record.data.knownPort === 'longshot');
+
+test("the launcher's own versions are listed with no watched folder, once, under the same id", async () => {
+  const local = makeTempDir('aw-longshot-unwatched-');
+  await withLocalData(local, async () => {
+    assert.deepEqual(await found(null), [], 'no launcher, no tile');
+    const data = defaultData(local);
+    const exe = launcherData(data, undefined, { linux: linuxHere });
+    const gameDir = path.join(data, 'versions');
+    const records = await found(null);
+    assert.deepEqual(records.map((record) => [record.appid, record.data.gameDir, record.data.exe]), [[idOf(gameDir), gameDir, exe]]);
+    assert.deepEqual(await found({ libraryDirs: [local], userDirs: [] }).then((list) => list.map((record) => record.appid)), [idOf(gameDir)], 'a parent watched: one tile');
+  });
+});
+
+test('the versions folder the launcher settings name is found, on Windows and Linux hosts', () => {
+  for (const kind of ['native', 'linux']) {
+    const local = makeTempDir('aw-longshot-settings-');
+    const hosts = [{ id: kind, kind, env: { LOCALAPPDATA: local } }];
+    assert.deepEqual(launcherVersionFolders(hosts), []);
+    const moved = path.join(makeTempDir('aw-longshot-builds-'), 'versions');
+    fs.mkdirSync(moved, { recursive: true });
+    const control = kind === 'linux' ? path.join(local, 'longshot', 'launcher') : path.join(local, 'LongshotLauncher');
+    write(path.join(control, 'launcher-settings.json'), JSON.stringify({ buildsFolder: moved }));
+    assert.deepEqual(launcherVersionFolders(hosts), [moved]);
+  }
+});
+
+test('a launcher kept in a watched folder starts the game installed in the default place', () => {
+  const { local, hosts } = pc();
+  const data = path.join(local, 'Longshot', 'data');
+  const exe = launcherData(data);
+  const gameDir = path.join(data, 'versions');
+  const library = makeTempDir('aw-longshot-loose-');
+  const program = write(path.join(library, 'Longshot', 'LongshotLauncher-v2.2.1-windows-x64.exe'));
+  assert.throws(() => startCommand({ exe, gameDir }, { hosts }), /Longshot Launcher/);
+  assert.deepEqual(startCommand({ exe, gameDir }, { hosts, folders: [library] }), { file: program, args: '--play' });
+  write(path.join(library, 'Longshot', 'Longshot', '.portable'), '');
+  assert.throws(() => startCommand({ exe, gameDir }, { hosts, folders: [library] }), /Longshot Launcher/, 'a portable one plays its own data');
 });

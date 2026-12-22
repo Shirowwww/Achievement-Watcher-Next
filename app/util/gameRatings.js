@@ -7,7 +7,7 @@
 */
 
 const { titleKey, cleanText, textList } = require('./gameDetails.js');
-const { libraryBadgeOf } = require('./sourceIdentity.js');
+const { libraryBadgeOf, portConsoleFamily } = require('./sourceIdentity.js');
 
 const METACRITIC_GAME = 13;
 const PC = ['PC'];
@@ -30,6 +30,14 @@ function metacriticPlatforms(game) {
   if (family !== 'retroachievements') return PLATFORMS_BY_FAMILY[family] || PC;
   const consoleName = String((game && game.console) || (/ \(([^()]{2,60})\)$/.exec(String((game && game.name) || '')) || [])[1] || '').trim();
   return consoleName ? [METACRITIC_CONSOLES[consoleName.toLowerCase()] || consoleName] : [];
+}
+
+// The console of a PC port, asked before the PC: its game may be listed there only.
+function metacriticConsole(game) {
+  const family = libraryBadgeOf(game && game.source);
+  const name = String((game && (game.console || game.platform)) || '').trim();
+  if ((family && family !== 'pcport') || !portConsoleFamily(name)) return '';
+  return METACRITIC_CONSOLES[name.toLowerCase()] || name;
 }
 
 const platformNames = (item) => (Array.isArray(item && item.platforms) ? item.platforms : []).map((platform) => String((platform && platform.name) || ''));
@@ -116,4 +124,4 @@ function steamReviews(answer, appid) {
   return [{ source: 'steam', score: Math.round((up / total) * 100), outOf: 100, percent: true, count: total, url: `https://store.steampowered.com/app/${appid}/#app_reviews_hash` }];
 }
 
-module.exports = { metacriticPlatforms, chooseMetacriticGame, metacriticGame, metacriticRatings, gogRating, steamReviews };
+module.exports = { metacriticPlatforms, metacriticConsole, chooseMetacriticGame, metacriticGame, metacriticRatings, gogRating, steamReviews };

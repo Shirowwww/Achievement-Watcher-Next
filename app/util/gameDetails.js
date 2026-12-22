@@ -234,6 +234,39 @@ function ownTitle(game) {
   return consoleName && name.endsWith(suffix) ? name.slice(0, -suffix.length).trim() : name;
 }
 
+// What a port adds to the game's name and no store lists. A word alone, "Port", is part of real names.
+const PORT_WORDING = /[\s_-]+(?:(?:PC[\s_-]+)?Recomp(?:iled)?|PC[\s_-]+Port)\s*$/i;
+
+// Projects whose own name is not their game's: "Unleashed" and "Marathon" are other games in the
+// stores. '' keeps the name whole: "Sonic the Hedgehog" alone would pick the 1991 one.
+const PORT_PROJECTS = new Map([
+  ['unleashed recompiled', 'Sonic Unleashed'],
+  ['marathon recompiled', ''],
+]);
+
+function withoutPortWording(name, source) {
+  const project = name.replace(PORT_QUALIFIER, '').trim().toLowerCase();
+  if (PORT_PROJECTS.has(project)) return PORT_PROJECTS.get(project) || name;
+  const port = sourceIdentity.isRecompSource(source) || PORT_WORDING.test(name.replace(PORT_QUALIFIER, ''));
+  const bare = port ? name.replace(PORT_QUALIFIER, '') : name;
+  return bare.replace(PORT_WORDING, '').trim() || name;
+}
+
+/*
+  The titles a page is searched under, best first: the user's rename, the game a port recreates (else
+  the port's name without its port wording), then the name as it is, which may already be right.
+*/
+function detailsTitles(game) {
+  const own = ownTitle({ ...game, detailsTitle: '' });
+  const ported = String(game?.detailsTitle || '').trim() || withoutPortWording(own, game?.source);
+  const titles = new Map();
+  for (const name of [game?.customTitle, ported, own]) {
+    const title = searchTitle(name);
+    if (title && !titles.has(titleKey(title))) titles.set(titleKey(title), title);
+  }
+  return [...titles.values()];
+}
+
 const titleKey = (value) =>
   localized(value)
     .replace(/[™®©]/g, '')
@@ -302,6 +335,7 @@ module.exports = {
   isXbox360Source,
   preferredPlatforms,
   ownTitle,
+  detailsTitles,
   searchTitle,
   titleKey,
   chooseTitleMatch,
