@@ -29,8 +29,8 @@ const PLATFORMS = {
   other: { label: 'Other', img: 'Unconfigured' },
 };
 
-// The platforms a game can be given by hand, in the order of the manual add dialog's list.
-const PLATFORM_CHOICES = Object.freeze(['pc', 'steam', 'xbox', 'playstation', 'nintendo', 'other']);
+// The platforms a game can be given by hand: PC and its stores, then the consoles.
+const PLATFORM_CHOICES = Object.freeze(['pc', 'steam', 'gog', 'epic', 'ubisoft', 'ea', 'socialclub', 'xbox', 'playstation', 'nintendo', 'other']);
 // Earlier spellings a saved pick may still carry.
 const LEGACY_CHOICES = { 'nintendo-switch': 'nintendo' };
 const isPlatformChoice = (key) => PLATFORM_CHOICES.includes(key);

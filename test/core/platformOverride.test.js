@@ -27,16 +27,17 @@ const groupOf = (game, kind) => platformGroupOf(kind, game.source, { override: s
 // A Zelda recomp as RecompLauncher reports it, built anew as every scan does.
 const scannedRecomp = () => ({ appid: 'recomp-zelda64', name: 'Zelda 64', source: 'RecompLauncher', console: 'Nintendo 64', achievement: { total: 0, unlocked: 0, list: [] } });
 
-test('the choices are the manual add list, each with its own group and badge', () => {
-  assert.deepEqual([...PLATFORM_CHOICES], ['pc', 'steam', 'xbox', 'playstation', 'nintendo', 'other']);
+test('every store and console can be picked, each with its own group and badge', () => {
+  assert.deepEqual([...PLATFORM_CHOICES], ['pc', 'steam', 'gog', 'epic', 'ubisoft', 'ea', 'socialclub', 'xbox', 'playstation', 'nintendo', 'other']);
   const groups = PLATFORM_CHOICES.map((key) => platformGroupOf('empty', 'RecompLauncher', { override: key }));
   assert.deepEqual(groups.map((group) => group.key), [...PLATFORM_CHOICES]);
-  assert.equal(groups[4].img, 'pcport.svg', 'Nintendo wears the Nintendo logo');
-  assert.equal(groups[4].label, 'Nintendo', 'every Nintendo console, not only the Switch');
+  const nintendo = groups.find((group) => group.key === 'nintendo');
+  assert.equal(nintendo.img, 'pcport.svg', 'Nintendo wears the Nintendo logo');
+  assert.equal(nintendo.label, 'Nintendo', 'every Nintendo console, not only the Switch');
   assert.equal(new Set(groups.map((group) => group.label)).size, groups.length);
 });
 
-test('the manual add dialog offers the same list under the same names', () => {
+test('the manual add dialog keeps its short list under the same names', () => {
   const html = fs.readFileSync(path.join(appDir, 'view', 'app.html'), 'utf8');
   const select = html.match(/<select id="manual-game-platform">(.*?)<\/select>/)[1];
   const options = [...select.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)</g)].map((match) => [match[1], match[2]]);
@@ -60,6 +61,16 @@ test('a game added by hand as a console game wears that console like a picked pl
   assert.equal(platformChoiceOf({ manual: true, system: '' }, null), '', 'a PC entry keeps what was detected');
   assert.equal(platformChoiceOf({ manual: false, system: 'playstation' }, null), '', 'only games added by hand');
   assert.equal(platformChoiceOf({ manual: true, system: 'nintendo' }, 'steam'), 'steam', 'a picked platform wins');
+});
+
+test('a game read as Steam moves to the store picked for it', () => {
+  freshStore();
+  const game = { appid: '242050', source: 'GBE Fork' };
+  assert.equal(groupOf(game, 'steam').key, 'steam');
+  for (const [key, label] of [['gog', 'GOG'], ['epic', 'Epic Games'], ['ubisoft', 'Ubisoft Connect'], ['ea', 'EA'], ['socialclub', 'Social Club']]) {
+    store.set(game.appid, key);
+    assert.deepEqual([groupOf(game, 'steam').key, groupOf(game, 'steam').label], [key, label]);
+  }
 });
 
 test('a picked console keeps the console its source names', () => {

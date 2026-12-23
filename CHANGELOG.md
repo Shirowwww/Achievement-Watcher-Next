@@ -21,6 +21,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Smaller profile backups.** Settings > Advanced > Profile backup > Include undo copies: turn it off
   to leave out the copies that undo emulator fixes and achievement resets. On by default, and followed
   by automatic backups too.
+- **More platforms to pick from.** Right-click a game > Platform now also offers GOG, Epic Games, Ubisoft
+  Connect, EA and Social Club, for a game AW Next put under the wrong store.
 
 ### Fixed
 
