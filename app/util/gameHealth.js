@@ -1182,7 +1182,7 @@ function applyIgnored(checks, ignored) {
   if (keys.size === 0) return checks;
   return checks.map((entry) => {
     if ((entry.level !== LEVEL.FAIL && entry.level !== LEVEL.WARN) || !keys.has(checkSignature(entry))) return entry;
-    return { ...entry, level: LEVEL.OK, ignored: true, ignoredLevel: entry.level, blocking: false, actions: [] };
+    return { ...entry, level: LEVEL.OK, ignored: true, ignoredLevel: entry.level, blocking: false, actions: [], ignoredActions: entry.actions };
   });
 }
 
@@ -1198,7 +1198,9 @@ function deriveHealth(signals = {}) {
   // A `trailing` row only offers an optional change, so what it offers never leads the buttons.
   const actions = [];
   for (const entry of checks.filter((row) => !row.trailing).concat(checks.filter((row) => row.trailing))) {
-    for (const action of entry.actions) if (!actions.includes(action)) actions.push(action);
+    // An ignored row stays silent unless the explanation still speaks of it: then its fix stays too.
+    const offered = entry.ignored && entry.params === params ? entry.ignoredActions : entry.actions;
+    for (const action of offered) if (!actions.includes(action)) actions.push(action);
   }
 
   return { state, reason, params, checks, actions, technical: buildTechnical(signals) };

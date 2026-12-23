@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { deriveHealth, checkSignature, LEVEL, STATE } = require(path.join(__dirname, '..', '..', 'app', 'util', 'gameHealth.js'));
+const { deriveHealth, checkSignature, ACTION, LEVEL, STATE } = require(path.join(__dirname, '..', '..', 'app', 'util', 'gameHealth.js'));
 const { createHealthIgnoreStore } = require(path.join(__dirname, '..', '..', 'app', 'util', 'healthIgnoreStore.js'));
 
 // A working game Game Health cannot recognise (#160): an emulator report it reads as broken.
@@ -49,6 +49,25 @@ test('an ignored problem stops counting against the game and offers no fix', () 
   assert.notEqual(emulatorRow(after).level, LEVEL.WARN);
   assert.deepEqual(emulatorRow(after).actions, []);
   assert.equal(after.state, STATE.READY);
+});
+
+test('an ignored crack keeps its fix while the explanation still names it', () => {
+  const crack = flagged({
+    achievements: { total: 40, unlocked: 0 },
+    emulated: false,
+    goldberg: null,
+    crackLoader: { name: 'CODEX / RUNE / scene emulator', replaceable: true },
+    saveSources: [],
+    playtime: { total: 35814, lastPlayed: 1 },
+  });
+  const flaggedRows = deriveHealth(crack).checks.filter((entry) => entry.level === LEVEL.WARN || entry.level === LEVEL.FAIL);
+
+  const report = deriveHealth({ ...crack, ignored: flaggedRows.map(checkSignature) });
+
+  assert.equal(emulatorRow(report).ignored, true);
+  assert.equal(report.state, STATE.READY);
+  assert.equal(report.reason, 'crack-records-nothing');
+  assert.ok(report.actions.includes(ACTION.SWITCH_RUNTIME));
 });
 
 test('a different problem on the same row shows again', () => {
