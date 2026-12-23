@@ -138,6 +138,48 @@ test('a crack loader with no known mark takes the proxy, as it takes the Ubisoft
   assert.equal(plan.safe, true, JSON.stringify(plan.issues));
 });
 
+// Every Uplay loader AW Next ships, or shipped: the proxy belongs in front of the crack's original.
+test("AW Next's own emulator loader is never taken for the crack's original", () => {
+  const bundled = ['uplay_r1_loader.dll', 'uplay_r1_loader64.dll', 'uplay_r2_loader.dll', 'uplay_r2_loader64.dll', 'upc_r2_loader.dll', 'upc_r2_loader64.dll'];
+  for (const name of bundled) {
+    const bin = path.join(tmp, `own-${++counter}`);
+    const flavour = name.includes('_r1_') ? 'uplayR1' : 'uplayR2';
+    const loader = write(path.join(bin, name), fs.readFileSync(path.join(installer.PACKAGES.r1.dir, '..', flavour, name)));
+    write(path.join(bin, 'orbit_api.ini'), '[Orbit]\nGameId = 420\n');
+    assert.deepEqual(proxy.planProxy({ gameDir: bin }).issues, [{ code: 'LOADER_IS_AW_EMULATOR', file: loader }], name);
+  }
+});
+
+test('an earlier AW Next emulator loader is refused too', (t) => {
+  const bin = r1Folder();
+  t.mock.method(installer, 'isSupersededBundledLoader', () => true);
+  assert.deepEqual(proxy.planProxy({ gameDir: bin }).issues.map((issue) => issue.code), ['LOADER_IS_AW_EMULATOR']);
+});
+
+// ALI213's loaders check their own file name (Mofi's Hub, AC Rogue): renamed, the game never starts.
+test('an ALI213 loader, which refuses to be renamed, is refused', () => {
+  const SECTION_NAME_AT = 0x40 + 24 + 240;
+  const packed = (api) => {
+    const bytes = peWithExports(api);
+    bytes.write('.ALI2130', SECTION_NAME_AT, 8, 'latin1');
+    return bytes;
+  };
+  const loaders = {
+    'uplay_r1_loader64.dll': [packed(R1_API), peWithExports([...R1_API, 'THEGFW'])],
+    'uplay_r1_loader.dll': [x86(packed(R1_API)), x86(peWithExports([...R1_API, 'THEGFW']))],
+    'upc_r2_loader64.dll': [packed(R2_API)],
+    'upc_r2_loader.dll': [x86(peWithExports([...R2_API, 'THEGFW']))],
+  };
+  for (const [name, builds] of Object.entries(loaders)) {
+    for (const bytes of builds) {
+      const bin = path.join(tmp, `ali213-${++counter}`);
+      write(path.join(bin, name), bytes);
+      write(path.join(bin, 'orbit_api.ini'), '[Orbit]\nGameId = 420\n');
+      assert.deepEqual(proxy.planProxy({ gameDir: bin }).issues.map((issue) => issue.code), ['LOADER_REFUSES_RENAME'], name);
+    }
+  }
+});
+
 test('a folder Ubisoft Connect registered is refused', (t) => {
   const bin = unmarkedFolder();
   t.mock.method(ubisoftRegistry, 'installs', () => [{ id: '420', dir: path.dirname(bin) }]);

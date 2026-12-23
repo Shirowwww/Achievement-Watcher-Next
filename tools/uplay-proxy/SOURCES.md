@@ -8,6 +8,8 @@ by AW Next with its author's written permission.
 - Taken: `native_proxy/uplay_r1_proxy.cpp`, `uplay_r2_proxy.cpp` and their four `.def` files, into
   `src/`. The Python hub, the side-load and dynamic-loader variants and `games_db.json` are not used.
 - `test/harness.cpp` and `test/fake_orig.cpp` were written for AW Next to exercise the built DLLs.
+- `test/chain.sh <out> <work>` starts a synthetic game whose engine imports the loader, over originals
+  that relay to a crack's module or refuse a new name.
 
 ## What the proxy does
 

@@ -42,7 +42,8 @@ renamed in 3.9.0 and the history is kept under one file.
   latest version, instead of failing when that nightly had already been replaced. After a failed or
   cancelled download, the old offer no longer comes back with buttons that do nothing.
 - **Achievement proxy on more Ubisoft cracks.** A crack whose Uplay loader AW Next does not recognize
-  was refused the proxy although the Ubisoft fix was offered. Both now accept the same games.
+  was refused the proxy although the Ubisoft fix was offered. The proxy is no longer offered where it
+  would stop the game from starting: over AW Next's own Ubisoft emulator, or an ALI213 loader.
 - **Same game icon everywhere.** Game Health and the other game windows show the icon of the game page.
 - **Resetting achievements.** A game whose achievements AW Next only reads, like a Switch game, now says
   so instead of looking reset until the next scan. Restoring a backup shows the achievements again at once.

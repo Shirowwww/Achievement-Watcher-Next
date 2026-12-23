@@ -77,6 +77,17 @@ function describeLoader(file) {
   return { flavour, arch, bits: arch === 'x64' ? 64 : 32, exports };
 }
 
+// AW Next's own emulator, current or earlier: the crack's original is in the backup, not here.
+function isOwnEmulator(file, flavour) {
+  const shipped = Object.values(uplayR2Installer.packageFor(flavour).sha256);
+  return shipped.includes(sha256(file)) || uplayR2Installer.isSupersededBundledLoader(file, flavour);
+}
+
+// ALI213's loader exits when its file name changes, and the proxy has to rename it. Marks: Mofi's Hub.
+function refusesRename(file, exports) {
+  return exports.includes('THEGFW') || pe.readSectionNames(file).some((name) => /^\.ali213/i.test(name));
+}
+
 // Each loader the proxy stands in front of: [{ loader, original }], read from the files on disk.
 function installedProxies(gameDir, loaderPaths = null) {
   if (!gameDir || !fs.existsSync(gameDir)) return [];
@@ -119,8 +130,8 @@ function proxyReport(gameDir, loaderPaths = null) {
 
 /*
   Where the proxy goes: in front of every Uplay loader the folder holds, under that loader's own name.
-  Refused for a folder with no loader, one the proxy already serves, an official Ubisoft install, or
-  two loaders that would need the same original name.
+  Refused for a folder with no loader, one the proxy already serves, an official Ubisoft install,
+  AW Next's own emulator, a loader that refuses a new name, or two that would need the same one.
 */
 function planProxy({ gameDir, loaderPaths = null, trustedInstall = false } = {}) {
   if (!gameDir || !fs.existsSync(gameDir)) throw proxyError('NO_GAME_DIR', `Game folder not found: ${gameDir}`);
@@ -137,6 +148,14 @@ function planProxy({ gameDir, loaderPaths = null, trustedInstall = false } = {})
     const info = describeLoader(loader);
     if (info.issue) {
       issues.push({ code: info.issue, file: loader });
+      continue;
+    }
+    if (isOwnEmulator(loader, info.flavour)) {
+      issues.push({ code: 'LOADER_IS_AW_EMULATOR', file: loader });
+      continue;
+    }
+    if (refusesRename(loader, info.exports)) {
+      issues.push({ code: 'LOADER_REFUSES_RENAME', file: loader });
       continue;
     }
     const original = path.join(path.dirname(loader), originalName(info.flavour, info.bits));

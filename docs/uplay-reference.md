@@ -129,5 +129,7 @@ the achievement proxy, based on Mofi's Ubisoft_Ach_Hub (source and changes in
 - Every unlock the original accepts goes to `%APPDATA%\GSE Saves\<steamAppid>\achievements.json`,
   as the mapped api-name or as the bare objective id, which the library and the Watchdog map
   through `cfg/uplay-objectives.json`.
+- It is not offered over AW Next's own emulator (restore the previous configuration first), nor over an
+  ALI213 loader: that one checks its own file name, and the proxy has to rename it.
 - The DLLs come on demand from one release zip, `aw-uplay-proxy.zip`, each checked against its own SHA-256;
   removal restores every file it touched byte for byte from `.aw-uplay-proxy-backups`.
