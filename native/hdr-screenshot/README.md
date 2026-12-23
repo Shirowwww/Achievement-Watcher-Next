@@ -94,6 +94,9 @@ it, but it is still unstable as of Cargo 1.97. Check a rebuilt binary with
 `Select-String -Path watchdog/native/aw-next-hdr-screenshot.exe -Pattern 'C:\\Users' -Encoding ascii`,
 which must find nothing.
 
+`build.rs` gives both programs the app's icon and the name Windows shows for them; it needs the resource
+compiler of the Windows SDK.
+
 `--status` prints `hdr-active` or `sdr`. `--force <output.png>` captures on an SDR desktop for
 development, `--sdr <output.png>` takes the plain 8-bit capture even on an HDR desktop, and
 `--duplication <output.png>` takes the Windows 10 path on any Windows. End users need neither Rust nor

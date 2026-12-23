@@ -91,6 +91,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Reset playtime.** The right-click menu now asks before setting a game's playtime back to zero.
 - **Nintendo Switch lists.** A malformed TrophyNX achievement list can no longer freeze AW Next while it
   is being checked.
+- **The clip and screenshot helpers have an icon and a name.** Windows showed a blank page and
+  aw-next-clip in its microphone settings; it now shows AW Next's icon and what the program does.
 
 ### Performance
 

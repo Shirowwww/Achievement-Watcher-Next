@@ -48,6 +48,9 @@ windows-capture = "2.0.1"
 # Needed by the #[implement] macro behind the audio activation callback.
 windows-core = "0.62.2"
 
+[build-dependencies]
+embed-resource = "3"
+
 [profile.release]
 codegen-units = 1
 lto = "thin"
