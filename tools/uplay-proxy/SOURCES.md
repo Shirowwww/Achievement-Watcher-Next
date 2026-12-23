@@ -63,8 +63,9 @@ and writes `SHA256SUMS`; `test/run.sh <out> <work>` runs the harness against the
 <out>` packs `aw-uplay-proxy.zip`: the four DLLs, `SHA256SUMS`, `LICENSE` and `README.txt`, flat,
 stored, in that order and dated 1980-01-01, so the same DLLs always give the same zip. All three run
 in `.github/workflows/uplay-proxy.yml` (on demand, and on a push to `dev` touching this folder or
-the workflow), which checks that two builds and two zips match byte for byte. Locally, from Git
-Bash: `MINGW32_BIN=/c/msys64/mingw32/bin MINGW64_BIN=/c/msys64/mingw64/bin bash build.sh out`, then
+the workflow), which checks that two builds and two zips match byte for byte. The workflow
+installs the exact packages of `toolchain.txt`, since another gcc revision gives other bytes; a local
+MSYS2 matches the pins only with the same ones. Locally, from Git Bash: `MINGW32_BIN=/c/msys64/mingw32/bin MINGW64_BIN=/c/msys64/mingw64/bin bash build.sh out`, then
 `node pack.js out`.
 
 ## Publishing

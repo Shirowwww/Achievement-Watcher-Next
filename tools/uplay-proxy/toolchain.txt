@@ -1,0 +1,21 @@
+# The MSYS2 packages the published proxy DLLs were built with, for both mingw32 and mingw64.
+# Another gcc revision gives other bytes: change these only with PROXY_SHA256 (SOURCES.md, Publishing).
+binutils-2.47-5
+cc-libs-16.2.0-7
+crt-14.0.0.r777.g38da246f8-2
+gcc-16.2.0-7
+gettext-runtime-1.0-1
+gmp-6.3.0-3
+headers-14.0.0.r777.g38da246f8-2
+isl-0.28-1
+libgcc-16.2.0-7
+libiconv-1.19.1-1
+libstdc++-16.2.0-7
+libwinpthread-14.0.0.r777.g38da246f8-2
+mpc-1.4.1-1
+mpfr-4.2.2-5
+tzdata-2026f-1
+windows-default-manifest-20260815-1
+winpthreads-14.0.0.r777.g38da246f8-2
+zlib-1.4-3
+zstd-1.6.0-1

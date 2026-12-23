@@ -30,9 +30,16 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: >-
-            mingw-w64-i686-gcc
-            mingw-w64-x86_64-gcc
+
+      # MSYS2 only serves its latest gcc by name; the pinned one comes from its package archive.
+      - name: Install the pinned toolchain
+        run: |
+          urls=()
+          for package in $(grep -v '^#' tools/uplay-proxy/toolchain.txt); do
+            urls+=("https://repo.msys2.org/mingw/mingw32/mingw-w64-i686-$package-any.pkg.tar.zst")
+            urls+=("https://repo.msys2.org/mingw/mingw64/mingw-w64-x86_64-$package-any.pkg.tar.zst")
+          done
+          pacman -U --noconfirm "${urls[@]}"
 
       - name: Build the DLLs
         run: bash tools/uplay-proxy/build.sh "$PWD/dist"
