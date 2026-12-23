@@ -116,6 +116,7 @@ const winHosts = require(path.join(appPath, 'util/winHosts.js'));
 const awManagedConfig = require(path.join(appPath, 'util/awManagedConfig.js'));
 const gbeBackup = require(path.join(appPath, 'util/gbeBackup.js'));
 const crackReplace = require(path.join(appPath, 'util/crackReplace.js'));
+const gameSaveKeep = require(path.join(appPath, 'util/gameSaveKeep.js'));
 const repairJournal = require(path.join(appPath, 'util/repairJournal.js'));
 // oxlint-disable-next-line no-unused-vars -- read by ui/gameHealthPanel.js through the renderer's shared global scope; removing it breaks the Game Health panel.
 const crackLoaderDetect = require(path.join(appPath, 'util/crackLoaderDetect.js'));
@@ -5118,7 +5119,9 @@ function confirmCrackReplace(crack) {
       'replace-crack-detail',
       'Some releases stop working with another emulator. Unlocks already earned are kept. The backup can be restored from this same menu.',
       'Certaines versions ne fonctionnent plus avec un autre émulateur. Les succès déjà obtenus sont conservés. La sauvegarde peut être restaurée depuis ce même menu.'
-    ),
+    ) +
+      '\n\n' +
+      t('replace-crack-saves', 'Some games file their saves under a Steam ID. AW Next keeps that ID and puts a copy of your saves in the backup when it finds them. To be safe, make your own copy first.', 'Certains jeux rangent leurs parties sous un identifiant Steam. AW Next garde cet identifiant et met une copie de tes parties dans la sauvegarde quand il les trouve. Par sécurité, fais d’abord ta propre copie.'),
     buttons: [t('cancel', 'Cancel', 'Annuler'), t('replace-crack-button', 'Replace', 'Remplacer')],
     defaultId: 0,
     cancelId: 0,
@@ -5127,22 +5130,49 @@ function confirmCrackReplace(crack) {
   return answer === 1;
 }
 
+// The saves of a game whose crack is about to be replaced. A Steam ID chosen in Settings wins.
+async function findGameSaves({ appid, gameDir, crackDirs }) {
+  const { appHosts, documentsFolders } = require(path.join(appPath, 'util/appHosts.js'));
+  const hosts = winHosts.hostsFor(gameDir, appHosts());
+  const log = (line) => debug.log(`[${appid}] ${line}`);
+  const found = await gameSaveKeep.findSaves({ appid, crackDirs, cacheDir: getUserDataPath(), hosts, documents: documentsFolders(hosts), gameDir, log });
+  return goldberg.userIdentity(app.config).accountSteamId ? { ...found, steamId: '' } : found;
+}
+
+// What the result dialog says about the game's saves.
+function gameSavesNote({ steamId }, { copy, cloudFiles }) {
+  const lines = [];
+  if (steamId || cloudFiles > 0) lines.push(t('replace-saves-kept', 'The game should find its saves again.', 'Le jeu devrait retrouver ses parties.'));
+  if (copy.dir) lines.push(t('replace-saves-copied', 'Copy of your game saves:\n{dir}', 'Copie de tes parties :\n{dir}', { dir: copy.dir }));
+  if (copy.missed) lines.push(t('replace-saves-uncopied', 'AW Next found the saves but could not copy them. Make your own copy before you play.', 'AW Next a trouvé les parties mais n’a pas pu les copier. Fais ta propre copie avant de jouer.'));
+  if (lines.length === 0) lines.push(t('replace-saves-missed', 'AW Next did not find this game’s saves. If the game starts over, restore the backup.', 'AW Next n’a pas trouvé les parties de ce jeu. Si le jeu recommence à zéro, restaure la sauvegarde.'));
+  return lines.join('\n\n');
+}
+
 /*
   The replace action's own part of the fix: the crack's files go into the restore point just made,
-  and its unlocks into GBE Fork's save. Without a restore point nothing is moved.
+  its unlocks into GBE Fork's save, and the game keeps its own saves. Without a restore point
+  nothing is moved.
 */
-async function replaceCrackLeftovers({ game, dirs, backup, writableAppid, emuCfg, gameDir }) {
+async function replaceCrackLeftovers({ game, dirs, settingsDirs, backup, writableAppid, emuCfg, gameDir }) {
+  // Read first: the crack's ini may name the Steam ID, and it moves away just below.
+  const saves = await findGameSaves({ appid: writableAppid, gameDir, crackDirs: dirs });
+  if (saves.steamId) for (const steamSettings of settingsDirs) goldberg.writeUserConfig({ steamSettings, accountSteamId: saves.steamId });
+  const toFolder = achievements.emulatorFixSaveFolder(writableAppid, emuCfg, gameDir);
+  const secured = await gameSaveKeep.secureSaves(saves, { backupDir: backup && backup.backupDir, toFolder, log: (line) => debug.log(`[${writableAppid}] ${line}`) });
   const moved = backup && backup.backupDir ? crackReplace.moveCrackFilesIntoBackup({ dirs, backupDir: backup.backupDir }) : [];
   if (moved.length > 0) debug.log(`[${writableAppid}] crack files moved into ${backup.backupDir}: ${moved.join(', ')}`);
   const fromPaths = (Array.isArray(game?.dataPaths) ? game.dataPaths : []).map((entry) => entry && entry.path).filter(Boolean);
-  const { carried } = await crackReplace.carryCrackUnlocks({ fromPaths, toFolder: achievements.emulatorFixSaveFolder(writableAppid, emuCfg, gameDir) });
+  const { carried } = await crackReplace.carryCrackUnlocks({ fromPaths, toFolder });
   debug.log(`[${writableAppid}] ${carried.length} unlock(s) carried into the GBE save`);
   return (
     '\n' +
     t('replace-crack-done', '{files} crack file(s) moved into the backup, {unlocks} unlock(s) carried over.', '{files} fichier(s) du crack déplacé(s) dans la sauvegarde, {unlocks} succès repris.', {
       files: moved.length,
       unlocks: carried.length,
-    })
+    }) +
+    '\n\n' +
+    gameSavesNote(saves, secured)
   );
 }
 
@@ -8588,7 +8618,7 @@ var app = {
                         }
                         // A throw here reaches the catch below, which puts the whole fix back.
                         const replacedCrackNote = replacingCrack
-                          ? await replaceCrackLeftovers({ game, gameDir, dirs: [gameDir, ...dllDirs, ...emu.dll.map((dll) => path.dirname(dll))], backup: preFixBackup, writableAppid, emuCfg })
+                          ? await replaceCrackLeftovers({ game, gameDir, dirs: [gameDir, ...dllDirs, ...emu.dll.map((dll) => path.dirname(dll))], settingsDirs: dllDirs.map((dir) => path.join(dir, 'steam_settings')), backup: preFixBackup, writableAppid, emuCfg })
                           : '';
                         // Optional, opt-in: SteamAutoCrack's proxy-DLL bypass redirects steam_api64.dll
                         // to the pre-swap original on the exe's FIRST access, so a SteamStub integrity re-check sees the untouched DLL and passes.

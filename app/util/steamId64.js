@@ -19,4 +19,12 @@ function randomSteamId64(randomInt = crypto.randomInt) {
   return String(STEAMID64_BASE + BigInt(randomInt(0xffffffff)) + 1n);
 }
 
-module.exports = { isSteamId64, randomSteamId64 };
+// The SteamID64 of an account number (what Steam's userdata folders are named after), or ''.
+function fromAccountNumber(value) {
+  const text = String(value == null ? '' : value).trim();
+  if (!/^\d{1,10}$/.test(text)) return '';
+  const id = String(STEAMID64_BASE + BigInt(text));
+  return isSteamId64(id) ? id : '';
+}
+
+module.exports = { isSteamId64, randomSteamId64, fromAccountNumber };

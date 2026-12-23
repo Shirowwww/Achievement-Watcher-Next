@@ -344,6 +344,7 @@ async function switchToSupportedRuntime({
   legacyDlc = null,
   sideline = () => [],
   carriedUnlocks = [],
+  accountSteamId = '',
   log,
 } = {}) {
   if (!/^[0-9]+$/.test(String(appid || ''))) throw new Error('switchToSupportedRuntime: GBE needs a Steam appid, none is known for this game');
@@ -364,6 +365,8 @@ async function switchToSupportedRuntime({
   });
   // Only when absent: an appid the release already names is not this step's to change.
   if (!fs.existsSync(path.join(target, 'steam_appid.txt'))) goldberg.writeSteamAppId({ steamSettings: target, appid });
+  // The Steam ID the game's saves are filed under, or the game starts over (gameSaveKeep.js).
+  if (accountSteamId) goldberg.writeUserConfig({ steamSettings: target, accountSteamId });
   // No icon download here: that is network, and a missing icon is offered by the rewrite later.
   const written = await gbeSchemaFiles.rewrite({ steamSettings: target, schema, emulator: 'gbe', reference });
   // The old crack's unlocks (`carriedUnlocks`: [{ name, unlockTime }]) start GBE's save, so the game

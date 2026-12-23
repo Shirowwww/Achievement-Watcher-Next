@@ -162,7 +162,7 @@ test('a release with no Steam dll of its own keeps the install plan', () => {
 });
 
 // The switch as the panel runs it, with a stand-in only for the interface list.
-async function switchD4(install) {
+async function switchD4(install, options = {}) {
   const { plan } = d4Plans(install);
   const gbeInstaller = {
     ...gbe,
@@ -181,6 +181,7 @@ async function switchD4(install) {
     dlls: cachedBuild(),
     log: { log() {}, error() {} },
     sideline: () => crackLoaderDetect.disableLoaderMarkers([install.root, ...plan.dirs]),
+    ...options,
   });
 }
 
@@ -233,4 +234,14 @@ test('an emulator AW installed into a game with no crack is never taken for a le
   assert.deepEqual(runtimeSwitchUndo.leftoverDlls({ dirs: [root], isAwBuild }), []);
   runtimeSwitchUndo.undoRuntimeSwitch({ dirs: [root], isAwBuild });
   assert.ok(fs.existsSync(path.join(root, 'steam_api64.dll')));
+});
+
+test("the Steam ID of the game's saves goes in with the switch and out with its Undo", async () => {
+  const install = d4Install();
+  const before = tree(install.root);
+
+  await switchD4(install, { accountSteamId: '76561197960267366' });
+  assert.match(fs.readFileSync(path.join(install.settings, 'configs.user.ini'), 'utf8'), /account_steamid=76561197960267366/);
+  runtimeSwitchUndo.undoRuntimeSwitch({ dirs: [install.root, install.win64], isAwBuild });
+  assert.deepEqual(tree(install.root), before);
 });

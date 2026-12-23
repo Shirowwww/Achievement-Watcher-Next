@@ -2449,7 +2449,9 @@ async function runGameHealthAction(appid, action, button) {
               'gh-confirm-switch-runtime-together',
               'The other crack’s configuration files are renamed to .bak in the same folders, and the emulator’s steam_settings (game ID and achievement list) is written in the same step. Nothing is deleted, and if any part fails everything is put back.',
               'Les fichiers de configuration de l’autre crack sont renommés en .bak dans les mêmes dossiers, et le steam_settings de l’émulateur (identifiant du jeu et liste des succès) est écrit dans la même étape. Rien n’est supprimé, et si une partie échoue tout est remis en place.'
-            )
+            ) +
+            '\n\n' +
+            t('replace-crack-saves', 'Some games file their saves under a Steam ID. AW Next keeps that ID and puts a copy of your saves in the backup when it finds them. To be safe, make your own copy first.', 'Certains jeux rangent leurs parties sous un identifiant Steam. AW Next garde cet identifiant et met une copie de tes parties dans la sauvegarde quand il les trouve. Par sécurité, fais d’abord ta propre copie.')
           : '') +
         (crackLoaderDetect.servesOnlinePlay(game.gameDir)
           ? '\n\n' + t('onlinefix-replace-message', 'Applying the fix may break online play.', 'Appliquer le fix peut casser le jeu en ligne.')
@@ -2537,6 +2539,8 @@ async function runGameHealthAction(appid, action, button) {
     // RUNE's unlocks go into the save GBE starts from, which the journal then watches as well.
     const runeDir = switching ? runeSaveDirOf(game) : '';
     const carriedUnlocks = runeDir ? runeSeed.unlocksIn(runeDir) : [];
+    // Before the crack's ini is set aside: it may name the Steam ID the game's saves are under.
+    const saves = switching ? await findGameSaves({ appid: ghWritableAppid(appid, game), gameDir: game.gameDir, crackDirs: runtimeDirs }) : null;
     const saveFolders = carriedUnlocks.length > 0 ? goldberg.runtimeSaveFolders({ steamSettings: switchSettings, appid: ghWritableAppid(appid, game) }) : [];
     try {
       const roots = repairJournal.gbeRoots({ runtimeDirs: [game.gameDir, ...plan.dirs], settingsDirs: [switchSettings], saveFolders });
@@ -2553,6 +2557,7 @@ async function runGameHealthAction(appid, action, button) {
             dlls,
             legacyDlc,
             carriedUnlocks,
+            accountSteamId: saves.steamId,
             log: debug,
             sideline: () => {
               sidelined = crackLoaderDetect.disableLoaderMarkers([game.gameDir, ...plan.dirs]);
@@ -2576,6 +2581,13 @@ async function runGameHealthAction(appid, action, button) {
     } finally {
       setGameHealthProgress(null);
     }
+    const securedSaves = saves
+      ? await gameSaveKeep.secureSaves(saves, {
+          backupDir: preFixBackup && preFixBackup.backupDir,
+          toFolder: goldberg.runtimeSaveFolders({ steamSettings: switchSettings, appid: ghWritableAppid(appid, game) })[0],
+          log: (line) => debug.log(`[health] ${appid} ${line}`),
+        })
+      : null;
     if (summary && summary.seeded) {
       const files = summary.seeded.created.map((entry) => entry.file).join(', ');
       const outcome = files
@@ -2600,6 +2612,7 @@ async function runGameHealthAction(appid, action, button) {
               'La configuration du crack précédent a été renommée en .bak et les données de succès ont été écrites. Lance le jeu une fois.'
             )
           : '',
+        saves ? gameSavesNote(saves, securedSaves) : '',
       ]
         .filter(Boolean)
         .join('\n\n'),
