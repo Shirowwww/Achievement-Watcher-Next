@@ -437,6 +437,8 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     source,
     system,
     manual: !!game.manual,
+    // A card whose reader found nothing recording its unlocks (GTA VI with no achievement mod).
+    noUnlockSource: !game.manual && !!game.noUnlockSource,
     unconfigured: !!game.unconfigured,
     // A crack that never writes down an unlock (Razor1911's GTA IV), named by the parser.
     noAchievementRecord: game.noAchievementRecord || '',

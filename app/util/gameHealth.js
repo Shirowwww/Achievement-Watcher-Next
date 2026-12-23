@@ -467,11 +467,11 @@ function coldClientFindings(signals, goldberg) {
   something on this PC records its unlocks. A game added by hand with a Steam appid has the first two
   and none of the third: no emulator or crack in its folder, no save being read, no store account
   behind it. That is a playtime-only game, not a ready one. Any unlock already seen proves a source,
-  and so does any other card: the library found it through a reader of its unlocks.
+  and so does any other card, unless its reader found nothing recording (noUnlockSource: GTA VI with no mod).
 */
 function noUnlockSource(signals) {
   const achievements = signals.achievements || {};
-  if (!signals.manual && String(signals.source || '').toLowerCase() !== 'manual') return false;
+  if (!signals.noUnlockSource && !signals.manual && String(signals.source || '').toLowerCase() !== 'manual') return false;
   if (hasNoAchievements(signals) || num(achievements.total) <= 0 || num(achievements.unlocked) > 0) return false;
   if (signals.processTracking === false || signals.officialPlatform || signals.steamClientServed || signals.spacewar) return false;
   if (signals.emulated || signals.goldberg || signals.uplay || signals.nemirtingasEpic) return false;

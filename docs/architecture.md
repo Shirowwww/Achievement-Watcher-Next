@@ -274,7 +274,7 @@ achievements), XLiveLessNess (Games for Windows LIVE), FINAL FANTASY VII (2013) 
 of another name `%LOCALAPPDATA%\<exe stem>\Achievements`, the stems taken from the runtimes AW knows; the other recorders of the same Xbox ids are read too, `RECORDS` in that
 file: LarpCity's, Larp More Better's and Tequila's own `<data>\7952987A\achievements.txt` or `.json`, and the SumoNoir,
 Achievements Enhanced and Local Achievements mods; the newest file holding progress wins; one `<id> <percent> <unix>` line per
-achievement, the list bundled from the mod's catalogs). That card is GTA VI itself, with or without the mod: a
+achievement, the list bundled from the mod's catalogs). That card is GTA VI itself, and shows that list, with or without the mod: a
 LARP-family runtime is told by its folder (compiled shaders in `shader-replace` beside the program, or in `target` for a build from source), found by
 `gta6Runners.js` where AmericasLauncher's runners, VODKA's launcher and installer put it, and a RecompLauncher port its cached store list names as
 GTA VI folds into the card, its playtime moved once (`cfg/playtimeCarried.json`); its play time is any such runtime,

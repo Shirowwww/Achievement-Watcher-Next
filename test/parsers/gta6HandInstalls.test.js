@@ -35,6 +35,7 @@ Module._load = originalLoad;
 const gameIndex = require('../../app/parser/gameIndex.js');
 const lastDiscovery = require('../../app/util/lastDiscovery.js');
 const libraryDirs = require('../../app/parser/libraryDirs.js');
+const manualUnlock = require('../../app/parser/manualUnlock.js');
 const meritline = require('../../app/parser/meritline.js');
 const pe = require('../../app/util/pe.js');
 const playtime = require('../../app/parser/playtime.js');
@@ -105,7 +106,7 @@ function reportedLayout() {
   return { windows, linux };
 }
 
-test('the reported layout: one installed GTA VI card, timed by its runtime, without a list', async () => {
+test('the reported layout: one installed GTA VI card, timed by its runtime, with its list to mark by hand', async () => {
   const { windows, linux } = reportedLayout();
   const records = await scan();
   assert.deepEqual(appids(records), [meritline.APPID]);
@@ -126,7 +127,18 @@ test('the reported layout: one installed GTA VI card, timed by its runtime, with
   assert.equal(game.name, TITLE);
   assert.equal(game.installed, true);
   assert.equal(game.exe, expected);
-  assert.equal(game.achievement.total, 0, 'no recorder, no achievement list');
+  assert.equal(game.achievement.total, 54, 'the list shows with no recorder');
+  assert.equal(game.achievement.unlocked, 0);
+  assert.equal(game.noUnlockSource, true);
+
+  // A mark made before the mod keeps its place once the mod records: same card, same source.
+  const { map: marks } = manualUnlock.update({}, game.appid, game.source, game.achievement.list[0].name, 'mark-unlocked', 1766000000);
+  put(path.join(path.dirname(expected), 'mods', 'Achievements.dll'), 'MZ');
+  const rescanned = { ...records[0], data: { ...data, recorder: true } };
+  const modded = await achievements.getSavedAchievementsForAppid(option(), rescanned, [rescanned]);
+  assert.equal(modded.noUnlockSource, undefined);
+  manualUnlock.applyToGame(modded, marks, modded.appid, modded.source);
+  assert.equal(modded.achievement.list[0].Achieved == 1, true);
   assert.equal(path.resolve(gameIndex.get(meritline.APPID).exePath), path.resolve(expected));
 });
 

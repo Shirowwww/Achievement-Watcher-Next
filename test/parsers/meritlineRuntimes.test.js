@@ -186,7 +186,8 @@ test('a RecompLauncher GTA VI port without Meritline becomes the GTA VI card all
   }
   const game = await meritline.getGameData(byAppid(await achievements._internal.foldGta6Runtimes(records, { create: true }))[meritline.APPID].data);
   assert.equal(game.name, TITLE);
-  assert.equal(game.achievement.total, 0, 'no achievements without the mod that records them');
+  assert.equal(game.achievement.total, 54, 'the list shows without the mod that records it');
+  assert.equal(game.noUnlockSource, true);
 });
 
 test('with the game-fix switch off, the port keeps its card, titled Grand Theft Auto VI, never VODKA', async () => {

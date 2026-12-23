@@ -547,10 +547,9 @@ function textFor(lang) {
   return SCHEMA.text[wanted] || SCHEMA.text.english;
 }
 
-// The bundled list in the app's language, its pictures brought into the cache first. A runtime
-// with nothing recording its achievements shows the game without any.
+// The bundled list in the app's language, its pictures brought into the cache first. With nothing
+// recording its unlocks the list still shows, and Game Health says so (noUnlockSource).
 async function getGameData(data, lang = 'english') {
-  if (!(data && data.recorder) && !stateFile(filesOf(data))) return { name: SCHEMA.title, appid: APPID, img: {}, achievement: { total: 0, list: [] }, emptyCheckedAt: Date.now() };
   let picturesOwed = 0;
   try {
     picturesOwed = await art.ensurePictures(PICTURES, {}, SCHEMA, dataRoot());
@@ -579,6 +578,7 @@ async function getGameData(data, lang = 'english') {
     appid: APPID,
     img: {},
     ...(picturesOwed > 0 ? { artPending: true } : {}),
+    ...(!(data && data.recorder) && !stateFile(filesOf(data)) ? { noUnlockSource: true } : {}),
     achievement: { total: list.length, list },
   };
 }

@@ -53,6 +53,12 @@ test('a manual game with no unlock source is playtime only, not ready (#197)', (
   assert.ok(!report.actions.includes(ACTION.INSTALL_RUNTIME) && !report.actions.includes(ACTION.REPAIR_DATA), 'no repair is pushed on it');
 });
 
+test('a card whose reader found nothing recording is playtime only too', () => {
+  const card = manualGame({ source: 'Meritline', manual: false });
+  assert.equal(deriveHealth({ ...card, noUnlockSource: true }).state, STATE.PLAYTIME_ONLY);
+  assert.notEqual(deriveHealth(card).state, STATE.PLAYTIME_ONLY);
+});
+
 test('the tile dot follows the report', () => {
   assert.equal(dotState({ installed: true, achievement: { total: 46 } }, STATE.PLAYTIME_ONLY), STATE.PLAYTIME_ONLY);
 });
