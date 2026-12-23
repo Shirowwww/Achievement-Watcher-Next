@@ -30,6 +30,11 @@ renamed in 3.9.0 and the history is kept under one file.
   by automatic backups too.
 - **More platforms to pick from.** Right-click a game > Platform now also offers GOG, Epic Games, Ubisoft
   Connect, EA and Social Club, for a game AW Next put under the wrong store.
+- **GOG games recognized on their own.** A game you added by hand, or one with no achievements, now
+  shows under GOG instead of PC when its files come from GOG. With a Steam emulator installed it stays
+  under Steam, where its achievements come from.
+- **GTA VI's list without a mod.** The 54 achievements now show even when nothing records them, so you
+  can mark them by hand. Your marks stay if you add an achievement mod later.
 
 ### Fixed
 

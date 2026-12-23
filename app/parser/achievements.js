@@ -4683,6 +4683,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         detailsTitle: portLaunchers.portedGame(appid.data.gameDir) || undefined,
         unconfigured: true,
         uplayR2: !!appid.data.uplayR2,
+        ...(gogUniverseLan.isGogCopy(appid.data.gameDir) ? { gogCopy: true } : {}),
         // A known port carries the console it came from, for its platform and its art lookups.
         ...(appid.data.knownPort ? { knownPort: appid.data.knownPort, platform: appid.data.platform, ...(appid.data.exeConfident ? { exe: appid.data.exe, exeConfident: true } : {}) } : {}),
         installed: true,
@@ -4884,6 +4885,9 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         }
       }
     }
+
+    // With an emulator in the folder the achievements are Steam's, and so is the card.
+    if (dataType === 'manual' && !game.system && game.noUnlockSource !== false && gogUniverseLan.isGogCopy(resolvedGameDir)) game.gogCopy = true;
 
     // Auto-repair needs a real game binary; an uninstalled folder may only keep emulator files.
     if (resolvedGameDir && !(appid.data && appid.data.type === 'socialclub')) {

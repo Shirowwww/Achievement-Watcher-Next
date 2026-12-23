@@ -44,6 +44,15 @@ test('the manual add dialog keeps its short list under the same names', () => {
   assert.deepEqual(options.map(([, text]) => text), ['PC', 'Steam', 'Xbox', 'PlayStation', 'Nintendo', 'Other']);
 });
 
+test('a GOG copy no source names is a GOG game, until another platform is picked', () => {
+  const game = { appid: 'manual-7', source: 'Manual', manual: true, gogCopy: true, achievement: { total: 0 } };
+  const { key, img } = platformGroupOf('empty', game.source, { override: platformChoiceOf(game, null) });
+  assert.deepEqual([key, img], ['gog', 'gog']);
+  assert.equal(platformChoiceOf(game, 'steam'), 'steam');
+  assert.equal(platformChoiceOf({ ...game, system: 'playstation' }, null), 'playstation');
+  assert.equal(platformChoiceOf({ ...game, gogCopy: undefined }, null), '');
+});
+
 test('Nintendo and Other are translated like the manual add dialog', () => {
   const japanese = (key) => ({ 'dialogs.platform-nintendo': '任天堂', 'dialogs.manual-game-platform-other': 'その他' })[key] || '';
   assert.equal(platformGroupOf('steam', 'GBE Fork', { override: 'other', localeText: japanese }).label, 'その他');

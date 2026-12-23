@@ -98,6 +98,20 @@ test('findGogInstallRoot climbs from the exe folder to the install that holds th
   assert.equal(gogUniverseLan.findGogInstallRoot(root), root);
 });
 
+test('a copy is GOG by its marker, else by the folder its installer recorded, never by its name', (t) => {
+  const marked = tmpDir(t);
+  const exeDir = path.join(marked, 'bin');
+  fs.mkdirSync(exeDir);
+  fs.writeFileSync(path.join(marked, 'goggame-1207664643.info'), '{}');
+  assert.equal(gogUniverseLan.isGogCopy(exeDir, []), true);
+
+  const bare = tmpDir(t);
+  assert.equal(gogUniverseLan.isGogCopy(path.join(bare, 'System'), [bare]), true);
+  assert.equal(gogUniverseLan.isGogCopy(`${bare} 2`, [bare]), false, 'a folder that only starts with the same name');
+  assert.equal(gogUniverseLan.isGogCopy(bare, []), false);
+  assert.equal(gogUniverseLan.isGogCopy('', [bare]), false);
+});
+
 test('findGogInstallRoot gives up beyond three folders up', (t) => {
   const root = tmpDir(t);
   const deep = path.join(root, 'a', 'b', 'c', 'd');

@@ -153,6 +153,21 @@ function findGogInstallRoot(dir) {
   return null;
 }
 
+const RECORDED_INSTALLS_TTL_MS = 60 * 1000;
+let recordedInstalls = { at: 0, dirs: [] };
+
+// The folders GOG's installers wrote in the registry, asked once per scan rather than per game.
+function recordedGogDirs(now = Date.now()) {
+  if (now - recordedInstalls.at >= RECORDED_INSTALLS_TTL_MS) recordedInstalls = { at: now, dirs: require('./launcherLibraries.js').gogInstallLocations() };
+  return recordedInstalls.dirs;
+}
+
+// Whether the copy in `dir` came from GOG: its marker, else the registry when a repack dropped it.
+function isGogCopy(dir, recorded = null) {
+  if (!dir) return false;
+  return Boolean(findGogInstallRoot(dir)) || require('./portFinder.js').isUnder(dir, recorded || recordedGogDirs());
+}
+
 // ---------------------------------------------------------------------------
 // SDK-version matching
 // ---------------------------------------------------------------------------
@@ -747,6 +762,7 @@ module.exports = {
   hasGalaxyDll,
   findGogAppId,
   findGogInstallRoot,
+  isGogCopy,
   versionParts,
   versionsMatch,
   releaseForSdkVersion,

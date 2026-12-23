@@ -44,7 +44,9 @@ function platformChoiceOf(game, override) {
   if (game && game.manual && MANUAL_CONSOLES.has(game.system)) return game.system;
   // A known port (parser/knownPorts.js) names the console its game came from.
   const portFamily = game && game.knownPort ? sourceIdentity.portConsoleFamily(game.platform) : '';
-  return MANUAL_CONSOLES.has(portFamily) ? portFamily : '';
+  if (MANUAL_CONSOLES.has(portFamily)) return portFamily;
+  // No source names a store, but the files on the disk are GOG's (gogUniverseLan.isGogCopy).
+  return game && game.gogCopy && !game.system ? 'gog' : '';
 }
 
 // Not store names: labels the app translates, in the user's language.
