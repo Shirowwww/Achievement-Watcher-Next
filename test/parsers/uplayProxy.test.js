@@ -18,6 +18,7 @@ const proxy = require('../../app/parser/uplayProxy.js');
 const uplayR2 = require('../../app/parser/uplayR2.js');
 const uplayR2Live = require('../../app/parser/uplayR2Live.js');
 const installer = require('../../app/parser/uplayR2Installer.js');
+const ubisoftRegistry = require('../../app/util/ubisoftRegistry.js');
 const gameHealth = require('../../app/util/gameHealth.js');
 const achievements = require('../../app/parser/achievements.js');
 const { zipBuffer } = require('../../tools/uplay-proxy/pack.js');
@@ -119,6 +120,28 @@ test('the plan reads generation and architecture from the loaders themselves', (
     r2.targets.map((target) => [path.basename(target.loader), target.flavour, target.arch, path.basename(target.original), target.proxyFile]),
     [['upc_r2_loader.dll', 'r2', 'x86', 'uplay_r2_orig32.dll', 'uplay_r2_proxy32.dll']]
   );
+});
+
+// An ALI213-style folder: a loader that carries no known emulator mark, beside a Goldberg Steam layer.
+function unmarkedFolder() {
+  const bin = path.join(tmp, `unmarked-${++counter}`, 'bin');
+  write(path.join(bin, 'FarCry4.exe'), peWithExports([]));
+  write(path.join(bin, 'uplay_r1_loader64.dll'), peWithExports(R1_API));
+  write(path.join(bin, 'steam_settings', 'steam_appid.txt'), '298110');
+  return bin;
+}
+
+test('a crack loader with no known mark takes the proxy, as it takes the Ubisoft fix', () => {
+  const bin = unmarkedFolder();
+  assert.equal(uplayR2.hasEmulatorEvidence(bin), false);
+  const plan = proxy.planProxy({ gameDir: bin });
+  assert.equal(plan.safe, true, JSON.stringify(plan.issues));
+});
+
+test('a folder Ubisoft Connect registered is refused', (t) => {
+  const bin = unmarkedFolder();
+  t.mock.method(ubisoftRegistry, 'installs', () => [{ id: '420', dir: path.dirname(bin) }]);
+  assert.deepEqual(proxy.planProxy({ gameDir: bin }).issues.map((issue) => issue.code), ['NOT_AN_EMULATED_INSTALL']);
 });
 
 test('a loader whose exports belong to the other generation is refused', () => {

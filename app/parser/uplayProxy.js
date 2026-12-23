@@ -16,6 +16,7 @@ const { lazyRequire } = require('../util/lazyRequire.js');
 const { replaceFileSync, removeTreeForce, writeFileAtomicSync } = require('../util/replaceFile.js');
 const { writeArchiveEntry } = require('../util/archiveEntry.js');
 const uplayR2 = require('./uplayR2.js');
+const uplayR2Installer = require('./uplayR2Installer.js');
 
 const request = lazyRequire('request-zero');
 
@@ -127,7 +128,7 @@ function planProxy({ gameDir, loaderPaths = null, trustedInstall = false } = {})
   const targets = [];
   const issues = [];
   if (loaders.length === 0) issues.push({ code: 'NO_LOADER' });
-  if (!trustedInstall && loaders.length > 0 && !uplayR2.hasEmulatorEvidence(gameDir)) issues.push({ code: 'NOT_AN_EMULATED_INSTALL' });
+  if (!trustedInstall && loaders.length > 0 && !uplayR2Installer.canAdoptInstall({ gameDir, loaderPaths: loaders })) issues.push({ code: 'NOT_AN_EMULATED_INSTALL' });
   for (const loader of loaders) {
     if (isProxy(loader)) {
       issues.push({ code: 'PROXY_INSTALLED', file: loader });
