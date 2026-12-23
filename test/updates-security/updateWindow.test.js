@@ -104,7 +104,7 @@ test('the download table and the footer of links stay on the release page', () =
 });
 
 test('an offer shows the versions, the size and the three answers', () => {
-  const view = buildUpdateWindowView({ status: updateStatus.reduce(updateStatus.initialState(), { type: 'available', version: '3.12.0' }), offer: OFFER, strings: STRINGS, portable: false });
+  const view = buildUpdateWindowView({ status: updateStatus.reduce(updateStatus.initialState(), { type: 'available', version: '3.12.0' }), offer: OFFER, asking: true, strings: STRINGS, portable: false });
   assert.equal(view.phase, 'available');
   assert.equal(view.meta, '3.11.3 → 3.12.0 · 128 MB');
   assert.deepEqual(ids(view), ['skip', 'later', 'install']);
@@ -112,7 +112,7 @@ test('an offer shows the versions, the size and the three answers', () => {
 });
 
 test('a portable copy is offered the release page instead of an install', () => {
-  const view = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings: STRINGS, portable: true });
+  const view = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, asking: true, strings: STRINGS, portable: true });
   assert.equal(view.phase, 'portable');
   assert.deepEqual(ids(view), ['skip', 'later', 'release']);
   assert.equal(view.message, 'Portable copy');
@@ -121,7 +121,7 @@ test('a portable copy is offered the release page instead of an install', () => 
 test('a download shows its progress and can go to the background or stop', () => {
   let status = updateStatus.reduce(updateStatus.initialState(), { type: 'download-started', version: '3.12.0' });
   status = updateStatus.reduce(status, { type: 'progress', percent: 42.4, transferred: 52 * 1048576, total: 128 * 1048576, bytesPerSecond: 6.1 * 1048576 });
-  const view = buildUpdateWindowView({ status, offer: OFFER, strings: STRINGS, portable: false });
+  const view = buildUpdateWindowView({ status, offer: OFFER, asking: true, strings: STRINGS, portable: false });
   assert.equal(view.title, 'Downloading version 3.12.0');
   assert.equal(view.progress.percent, 42.4);
   assert.equal(view.progress.detail, '52.0 MB of 128 MB · 6.1 MB/s');
@@ -131,7 +131,7 @@ test('a download shows its progress and can go to the background or stop', () =>
 test('a finished download is shown as being checked, with nothing left to cancel', () => {
   let status = updateStatus.reduce(updateStatus.initialState(), { type: 'download-started', version: '3.12.0' });
   status = updateStatus.reduce(status, { type: 'progress', percent: 100, transferred: 2, total: 2, bytesPerSecond: 1 });
-  const view = buildUpdateWindowView({ status, offer: OFFER, strings: { ...STRINGS, verifyingTitle: 'Checking the download' }, portable: false });
+  const view = buildUpdateWindowView({ status, offer: OFFER, asking: true, strings: { ...STRINGS, verifyingTitle: 'Checking the download' }, portable: false });
   assert.equal(view.phase, 'verifying');
   assert.equal(view.title, 'Checking the download');
   assert.equal(view.progress.indeterminate, true);
@@ -140,7 +140,7 @@ test('a finished download is shown as being checked, with nothing left to cancel
 
 test('the hand-over to the installer offers nothing to click', () => {
   const status = updateStatus.reduce(updateStatus.initialState(), { type: 'installing', version: '3.12.0' });
-  const view = buildUpdateWindowView({ status, offer: OFFER, strings: STRINGS, portable: false });
+  const view = buildUpdateWindowView({ status, offer: OFFER, asking: true, strings: STRINGS, portable: false });
   assert.equal(view.phase, 'installing');
   assert.equal(view.progress.indeterminate, true);
   assert.deepEqual(view.actions, []);
@@ -148,7 +148,7 @@ test('the hand-over to the installer offers nothing to click', () => {
 
 test('an update held back by a game can still be installed on request', () => {
   const status = updateStatus.reduce(updateStatus.initialState(), { type: 'held', version: '3.12.0' });
-  const view = buildUpdateWindowView({ status, offer: OFFER, strings: STRINGS, portable: false });
+  const view = buildUpdateWindowView({ status, offer: OFFER, asking: true, strings: STRINGS, portable: false });
   assert.equal(view.message, 'After the game (3.12.0)');
   assert.deepEqual(ids(view), ['background', 'install-now']);
 });
@@ -164,7 +164,7 @@ test('a failure names the problem and points to a manual download', () => {
 test('a refused signature is explained in words, with only the error code left visible', () => {
   const message = 'download failed: ERR_UPDATER_INVALID_SIGNATURE: New version 3.12.3 is not signed by the application owner';
   const status = updateStatus.reduce(updateStatus.initialState(), { type: 'error', message });
-  const view = buildUpdateWindowView({ status, offer: OFFER, strings: STRINGS, portable: false });
+  const view = buildUpdateWindowView({ status, offer: OFFER, asking: true, strings: STRINGS, portable: false });
   assert.equal(view.message, 'Not signed by the publisher');
   assert.equal(view.meta, 'ERR_UPDATER_INVALID_SIGNATURE');
   assert.deepEqual(ids(view), ['close', 'release']);
@@ -172,13 +172,28 @@ test('a refused signature is explained in words, with only the error code left v
 
 test('a broken download says the update will be offered again', () => {
   const status = updateStatus.reduce(updateStatus.initialState(), { type: 'error', message: 'download failed: net::ERR_CONNECTION_RESET' });
-  const view = buildUpdateWindowView({ status, offer: OFFER, strings: STRINGS, portable: false });
+  const view = buildUpdateWindowView({ status, offer: OFFER, asking: true, strings: STRINGS, portable: false });
   assert.equal(view.message, 'The download did not finish');
   assert.ok(!view.message.includes('net::'), 'the raw network error stays in the log');
 });
 
 test('nothing to show without an offer or an update in flight', () => {
   assert.equal(buildUpdateWindowView({ status: updateStatus.initialState(), offer: null, strings: STRINGS, portable: false }), null);
+});
+
+// Reported in #301: after a failed download the old offer came back with buttons nothing listened to.
+test('an answered offer never comes back with dead buttons after a failed or cancelled download', () => {
+  let status = updateStatus.reduce(updateStatus.initialState(), { type: 'download-started', version: '3.12.0' });
+  const shown = (state) => buildUpdateWindowView({ status: state, offer: OFFER, asking: false, strings: STRINGS, portable: false });
+  assert.deepEqual(ids(shown(status)), ['cancel', 'background']);
+  assert.equal(shown(updateStatus.reduce(status, { type: 'reset' })), null, 'cancelled');
+  status = updateStatus.reduce(status, { type: 'error', message: 'download failed: status 404' });
+  assert.deepEqual(ids(shown(status)), ['close', 'release']);
+  status = updateStatus.reduce(status, { type: 'checking' });
+  assert.equal(shown(status), null, 'the next check');
+  assert.equal(shown(updateStatus.reduce(status, { type: 'available', version: '3.12.1' })), null, 'the button runs a check instead');
+  const init = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
+  assert.match(init, /asking: Boolean\(pendingUpdateAnswer\)/);
 });
 
 test('sizes read in whole bytes, then one decimal up to 100 of a unit', () => {
@@ -191,27 +206,27 @@ test('numbers follow the app language', () => {
   assert.equal(formatBytes(53.4 * 1048576, 'french'), '53,4 MB');
   let status = updateStatus.reduce(updateStatus.initialState(), { type: 'download-started', version: '3.12.0' });
   status = updateStatus.reduce(status, { type: 'progress', percent: 41.7, transferred: 1, total: 2, bytesPerSecond: 1 });
-  const view = buildUpdateWindowView({ status, offer: OFFER, strings: STRINGS, portable: false, lang: 'french' });
+  const view = buildUpdateWindowView({ status, offer: OFFER, asking: true, strings: STRINGS, portable: false, lang: 'french' });
   assert.match(view.progress.percentText, /^41\s%$/u);
 });
 
 test('an offer can turn on automatic installs, a portable copy cannot', () => {
   const strings = { ...STRINGS, autoInstall: 'Install future updates automatically' };
-  const view = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: false });
+  const view = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, asking: true, strings, portable: false });
   assert.deepEqual(view.autoOption, { label: 'Install future updates automatically', checked: false });
-  const portable = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: true });
+  const portable = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, asking: true, strings, portable: true });
   assert.equal(portable.autoOption, null);
   let status = updateStatus.reduce(updateStatus.initialState(), { type: 'download-started', version: '3.12.0' });
-  assert.equal(buildUpdateWindowView({ status, offer: OFFER, strings, portable: false }).autoOption, undefined);
+  assert.equal(buildUpdateWindowView({ status, offer: OFFER, asking: true, strings, portable: false }).autoOption, undefined);
 });
 
 test('the box shows the setting as it is: ticked when automatic installs are on (#255)', () => {
   // With the option on, an offer only reaches this window after an automatic install failed; an
   // empty box there read as the setting having been switched off.
   const strings = { ...STRINGS, autoInstall: 'Install future updates automatically' };
-  const on = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: false, autoInstall: true });
+  const on = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, asking: true, strings, portable: false, autoInstall: true });
   assert.equal(on.autoOption.checked, true);
-  const off = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, strings, portable: false, autoInstall: false });
+  const off = buildUpdateWindowView({ status: updateStatus.initialState(), offer: OFFER, asking: true, strings, portable: false, autoInstall: false });
   assert.equal(off.autoOption.checked, false);
 
   // The window ticks it as the option appears, keeps the user's change on redraws, and "Update now"

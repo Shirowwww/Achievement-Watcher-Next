@@ -31,6 +31,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Update now works on an offer left waiting (#301).** Accepting an update hours later now gets the
+  latest version, instead of failing when that nightly had already been replaced. After a failed or
+  cancelled download, the old offer no longer comes back with buttons that do nothing.
 - **Same game icon everywhere.** Game Health and the other game windows show the icon of the game page.
 - **Resetting achievements.** A game whose achievements AW Next only reads, like a Switch game, now says
   so instead of looking reset until the next scan. Restoring a backup shows the achievements again at once.

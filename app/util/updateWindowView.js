@@ -90,11 +90,12 @@ function failureDetail(error, strings) {
 }
 
 /**
- * @param {{ status: object, offer: object|null, strings: object, portable: boolean, lang?: string, autoInstall?: boolean }} input
+ * @param {{ status: object, offer: object|null, asking: boolean, strings: object, portable: boolean, lang?: string, autoInstall?: boolean }} input
+ *   asking: the offer still waits for its answer; once answered, its buttons would do nothing.
  *   lang is the app language id (french, german...), for numbers; autoInstall is the setting.
  * @returns {object|null} null when there is nothing to show.
  */
-function buildUpdateWindowView({ status, offer, strings, portable, lang, autoInstall = false }) {
+function buildUpdateWindowView({ status, offer, asking, strings, portable, lang, autoInstall = false }) {
   const phase = (status && status.phase) || 'idle';
   const notes = offer ? { title: strings.whatsNew, blocks: offer.notes || [], empty: strings.notesUnavailable, link: strings.fullNotes } : null;
   const base = (view) => ({ ...view, notes, close: strings.close });
@@ -130,7 +131,7 @@ function buildUpdateWindowView({ status, offer, strings, portable, lang, autoIns
         actions: [action('close', strings.close, 'ghost'), action('release', strings.openReleasePage, 'primary')],
       });
     default:
-      return offer ? base(offerView(offer, strings, portable, lang, autoInstall)) : null;
+      return offer && asking ? base(offerView(offer, strings, portable, lang, autoInstall)) : null;
   }
 }
 

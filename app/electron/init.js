@@ -163,6 +163,7 @@ let updatePromptOpen = false;
 let updaterErrorNotified = false;
 let manualUpdateCheckPending = false; // Settings requested a check.
 let manualUpdateResult = null; // 'available' | 'uptodate' | 'error'
+let refreshingAcceptedOffer = false; // the check made again for an accepted offer, whose failure is not the user's problem
 let updateDownloading = false; // true from the accepted "Download && Install" until it lands or fails
 // Set when the user explicitly accepted "Download && Install". Carried through to the install step
 // so a deliberate request is never held back by a process that the monitor classifies as a game.
@@ -202,6 +203,7 @@ const { pruneInstalledPendingUpdate } = require(path.join(__dirname, '../util/up
 const { releaseNoteBlocks } = require(path.join(__dirname, '../util/releaseNotes.js'));
 const { fetchLocalizedNotes } = require(path.join(__dirname, '../util/localizedNotes.js'));
 const { buildUpdateWindowView } = require(path.join(__dirname, '../util/updateWindowView.js'));
+const { latestForAcceptedOffer } = require(path.join(__dirname, '../util/updateAccept.js'));
 const { createUpdateWindow } = require(path.join(__dirname, 'updateWindow.js'));
 const { clearSafeCaches } = require(path.join(__dirname, '../util/clearableCaches.js'));
 
@@ -439,7 +441,7 @@ function updateWindowStrings() {
 function currentUpdateWindowView() {
   const lang = (configJS && configJS.achievement && configJS.achievement.lang) || 'english';
   const autoInstall = Boolean(configJS && configJS.general && configJS.general.autoUpdate === true);
-  return buildUpdateWindowView({ status: currentUpdateStatus, offer: updateOffer, strings: updateWindowStrings(), portable: isPortableBuild, lang, autoInstall });
+  return buildUpdateWindowView({ status: currentUpdateStatus, offer: updateOffer, asking: Boolean(pendingUpdateAnswer), strings: updateWindowStrings(), portable: isPortableBuild, lang, autoInstall });
 }
 
 function updateWindowInstance() {
@@ -636,6 +638,27 @@ function startUpdateDownload(version) {
     // retries once instead of surfacing the raw failure immediately.
     if (!isChecksumMismatchError(err)) notifyUpdateError(`download failed: ${summarizeUpdaterError(err)}`);
   });
+}
+
+// Null when the user cancelled meanwhile. The window already shows the download, so the click is seen.
+async function refreshAcceptedOffer(info, checkedAt) {
+  const channel = checkedUpdateChannel;
+  const token = newCancellationToken();
+  setUpdateStatus({ type: 'download-started', version: info.version });
+  updateDownloadCancellation = token;
+  refreshingAcceptedOffer = true;
+  try {
+    const update = await latestForAcceptedOffer({ info, checkedAt, check: checkForUpdates, log: (message) => debug.log(`[updater] ${message}`) });
+    // The old offer is still verified against the channel it came from.
+    if (update === info) checkedUpdateChannel = channel;
+    if (!token.cancelled) return update;
+  } finally {
+    refreshingAcceptedOffer = false;
+  }
+  updateDownloading = false;
+  updateAcceptedByUser = false;
+  clearUpdateDownloadProgress();
+  return null;
 }
 
 // True when there was a download to stop. The state itself is cleared by 'update-cancelled'.
@@ -8734,6 +8757,12 @@ try {
       setUpdateStatus({ type: 'checking' });
     });
     autoUpdater.on('update-available', async (info) => {
+      // The accepted download goes on: a second offer would stack another download on it.
+      if (updateDownloading) {
+        debug.log(`[updater] ${info.version} found while an update is downloading`);
+        return;
+      }
+      const checkedAt = Date.now();
       // A manifest that names the running version, or an older one, is not an update however it got
       // here - answer it as "up to date" before anything reports an update or downloads an installer.
       if (updateGate.isBlockedAsNotNewer(info.version, app.getVersion(), configJS && configJS.general)) {
@@ -8774,8 +8803,13 @@ try {
         // The release notes travel with the offer, so reading them no longer means leaving the
         // question for a browser and coming back to it.
         const translations = await fetchLocalizedNotes(String((configJS && configJS.achievement && configJS.achievement.lang) || 'english'));
-        const notes = releaseNoteBlocks(info.releaseNotes, { translations, version: info.version });
-        const offer = { version: info.version, currentVersion: app.getVersion(), size: updateDownloadSize(info), notes };
+        const offerOf = (update) => ({
+          version: update.version,
+          currentVersion: app.getVersion(),
+          size: updateDownloadSize(update),
+          notes: releaseNoteBlocks(update.releaseNotes, { translations, version: update.version }),
+        });
+        const offer = offerOf(info);
         if (isPortableBuild) {
           await offerPortableUpdate(offer, manual);
           return;
@@ -8804,7 +8838,10 @@ try {
           // check or Settings > Check for updates. A manual check alone must not silently install.
           updateAcceptedByUser = true;
           // The window stays open and follows the download it started.
-          startUpdateDownload(info.version);
+          const update = await refreshAcceptedOffer(info, checkedAt);
+          if (!update) return;
+          if (update !== info) updateOffer = offerOf(update);
+          startUpdateDownload(update.version);
         } else if (answer === 'skip') {
           configJS.general.skippedVersion = info.version;
           await settingsJS.save(configJS, { keepMainOwnedKeys: false });
@@ -8822,6 +8859,7 @@ try {
       }
     });
     autoUpdater.on('update-not-available', (info) => {
+      if (updateDownloading) return;
       debug.log(`[updater] current version is up to date (${info.version})`);
       manualUpdateResult = 'uptodate';
       // Without this the state machine stays on 'checking' and the title-bar chip shows "Checking..."
@@ -8867,6 +8905,7 @@ try {
       clearUpdateDownloadProgress();
     });
     autoUpdater.on('error', (err) => {
+      if (refreshingAcceptedOffer) return;
       const message = summarizeUpdaterError(err);
       if (isMissingLinuxFeed(err)) {
         debug.log(`[updater] the latest release has no Linux build (${message})`);
