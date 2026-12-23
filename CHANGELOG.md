@@ -34,9 +34,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Update now works on an offer left waiting (#301).** Accepting an update hours later now gets the
   latest version, instead of failing when that nightly had already been replaced. After a failed or
   cancelled download, the old offer no longer comes back with buttons that do nothing.
-- **Achievement proxy on more Ubisoft cracks.** A crack whose Uplay loader AW Next does not recognize,
-  such as ALI213's Far Cry 4, was refused the proxy although the Ubisoft fix was offered. Both now
-  accept the same games.
+- **Achievement proxy on more Ubisoft cracks.** A crack whose Uplay loader AW Next does not recognize
+  was refused the proxy although the Ubisoft fix was offered. Both now accept the same games.
 - **Same game icon everywhere.** Game Health and the other game windows show the icon of the game page.
 - **Resetting achievements.** A game whose achievements AW Next only reads, like a Switch game, now says
   so instead of looking reset until the next scan. Restoring a backup shows the achievements again at once.
