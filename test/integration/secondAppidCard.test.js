@@ -129,3 +129,43 @@ test('a scene crack runs under its ini, whatever steam_appid.txt was left beside
   write(path.join(dir, 'steam_appid.txt'), '730011');
   assert.deepEqual(idsOf(await scan({ root })), ['730010']);
 });
+
+// A games folder with a stray emulator file at its root: 3.13.3-nightly.14 took it for one game and
+// gave it the appid of another one inside (Death Stranding 2 became Ace Combat 8, #295).
+function sceneGame(root, name, appid) {
+  write(path.join(root, name, 'Game.exe'), pe32());
+  write(path.join(root, name, 'steam_api64.dll'), 'scene runtime');
+  write(path.join(root, name, 'steam_emu.ini'), `[Settings]\r\nAppId=${appid}\r\n`);
+}
+
+for (const stray of ['steam_appid.txt', 'steam_settings/steam_appid.txt', 'steam_settings/configs.user.ini']) {
+  test(`a stray ${stray} in the games folder does not make it a game`, async () => {
+    const root = path.join(tmp, `stray-${stray.replace(/\W/g, '-')}`);
+    sceneGame(root, 'Ace Combat 8', '2288340');
+    sceneGame(root, 'Death Stranding 2', '3280350');
+    write(path.join(root, stray), '3280350');
+    const list = await scan({ root });
+    assert.deepEqual(list.map((game) => [game.appid, path.basename(game.data.gameDir)]).sort(), [
+      ['2288340', 'Ace Combat 8'],
+      ['3280350', 'Death Stranding 2'],
+    ]);
+  });
+}
+
+test('games set up with GBE count as games of that folder too', async () => {
+  const root = path.join(tmp, 'gbe-library');
+  for (const appid of ['730030', '730031']) {
+    write(path.join(root, appid, 'Game.exe'), pe32());
+    write(path.join(root, appid, 'steam_settings', 'steam_appid.txt'), appid);
+  }
+  write(path.join(root, 'steam_appid.txt'), '730030');
+  assert.deepEqual(idsOf(await scan({ root })), ['730030', '730031']);
+});
+
+test('the loader of a folder further down does not rename the game above it', async () => {
+  const root = path.join(tmp, 'below');
+  write(path.join(root, 'Some Hub', 'steam_appid.txt'), '730020');
+  write(path.join(root, 'Some Hub', 'Hub.exe'), pe32());
+  sceneGame(path.join(root, 'Some Hub'), 'Bonus Game', '730021');
+  assert.deepEqual(idsOf(await scan({ root })), ['730020']);
+});

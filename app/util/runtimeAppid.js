@@ -12,6 +12,7 @@ const path = require('path');
 const coldClient = require('./coldClient.js');
 const crackLoaderDetect = require('./crackLoaderDetect.js');
 const { canonicalSteamAppid } = require('./steamAppid.js');
+const { pathKey } = require('./winHosts.js');
 
 // Valve's test app: online fixes and tools put it in games it says nothing about.
 const SPACEWAR = '480';
@@ -25,9 +26,12 @@ function appidIn(file) {
   }
 }
 
-function loaderAppid(gameDir, parseConfig) {
+function loaderAppid(gameDir, stated, parseConfig) {
   const loader = crackLoaderDetect.detectWorkingCrackLoader(gameDir, { scanMemo: true });
   if (!loader || loader.replacedBy) return '';
+  // Beside the file it contradicts: the search also reaches loaders further down, another game's (#295).
+  const beside = (file) => [path.dirname(file), path.dirname(path.dirname(file))].slice(0, /^steam_settings$/i.test(path.basename(path.dirname(file))) ? 2 : 1);
+  if (!stated.some((file) => beside(file).some((dir) => pathKey(dir) === pathKey(loader.dir)))) return '';
   if (loader.name === 'ColdClient') {
     // A leftover ini names nothing: its loader and its game have to be there.
     const report = coldClient.diagnose({ loaderDir: loader.dir, gameDir });
@@ -46,9 +50,10 @@ function loaderAppid(gameDir, parseConfig) {
   ('' when they do not disagree or nothing can tell) and the other ids they name.
 */
 function resolve({ gameDir, stated = [], parseConfig }) {
-  const ids = [...new Set(stated.filter(Boolean).map(appidIn).filter(Boolean))];
+  const files = stated.filter((file) => file && appidIn(file));
+  const ids = [...new Set(files.map(appidIn))];
   if (ids.length === 0) return { appid: '', others: [] };
-  const appid = loaderAppid(gameDir, parseConfig);
+  const appid = loaderAppid(gameDir, files, parseConfig);
   if (!appid || appid === SPACEWAR) return { appid: '', others: [] };
   return { appid, others: ids.filter((id) => id !== appid && id !== SPACEWAR) };
 }

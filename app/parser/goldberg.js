@@ -2340,11 +2340,28 @@ function findCompatibleGames(roots, { maxDepth = 5, onSkip = null } = {}) {
     return null;
   };
 
+  // A scanned folder holding several games is a library, whatever emulator file was left at its root:
+  // taken for one game, it hid them all behind a single card (#295).
+  const holdsSeveralGames = (dir, entries) => {
+    const appids = new Set();
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.toLowerCase() === 'steam_settings' || TOOL_SUBDIR.test(entry.name)) continue;
+      const child = path.join(dir, entry.name);
+      if (isEngineInternals(child) || !exeDetect.shallowGameExe(child)) continue;
+      const nested = findNestedAppid(child, entry.name, 1);
+      const appid = nested ? nested.appid : readAppid(path.join(child, 'steam_settings', 'steam_appid.txt'));
+      if (appid) appids.add(appid);
+      if (appids.size > 1) return true;
+    }
+    return false;
+  };
+
   const walk = (dir, depth) => {
     if (depth > maxDepth) return;
     const entries = dirCache.readdir(dir);
     if (!entries) return;
-    const marker = gameRootMarker(dir, entries);
+    const ownMarker = gameRootMarker(dir, entries);
+    const marker = ownMarker && depth === 0 && holdsSeveralGames(dir, entries) ? null : ownMarker;
     // GBE files an older fix wrote into a shared save root do not make it a game.
     if (marker && isSharedSaveRoot(marker.gameDir)) return;
     if (marker) {
