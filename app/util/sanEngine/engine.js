@@ -516,17 +516,14 @@
   // among the family's own weights itself, or the card brings one unknown font file.
   function closestFace(doc, drawn, weight) {
     const faces = [];
-    let ownFaces = 0;
-    let ranged = false;
+    // A card may declare a font AW Next also bundles: two copies of one weight are still one face.
+    const ownWeights = new Set();
     doc.fonts.forEach((face) => {
       const family = unquoted(face.family);
-      if (family === drawn) {
-        ownFaces += 1;
-        ranged = ranged || /\d\s+\d/.test(face.weight);
-      }
+      if (family === drawn) ownWeights.add(face.weight);
       faces.push(faceOf(family));
     });
-    if (ownFaces !== 1 || ranged || drawn === 'customfont') return null;
+    if (ownWeights.size !== 1 || /\d\s+\d/.test([...ownWeights][0]) || drawn === 'customfont') return null;
     const typeface = faceOf(drawn).typeface;
     const away = (face) => Math.abs(face.weight - weight);
     return faces.filter((face) => face.typeface === typeface).sort((a, b) => away(a) - away(b) || a.weight - b.weight)[0];

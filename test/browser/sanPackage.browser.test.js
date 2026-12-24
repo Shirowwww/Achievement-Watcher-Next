@@ -194,6 +194,7 @@ test('a weight picks the closest face when a card names each weight as its own f
 @font-face { font-family: "SST Light"; src: url("../../../fonts/glow_font.ttf"); }
 @font-face { font-family: "SST Regular"; src: url("../../../fonts/glow_font.ttf"); }
 @font-face { font-family: "SST Medium"; src: url("../../../fonts/glow_font.ttf"); }
+@font-face { font-family: "Source Sans Pro Light"; src: url("../../../fonts/glow_font.ttf"); }
 #title { font-family: "SST Light", "customfont", "Roboto" !important; font-weight: 300 !important; }
 #desc { font-family: "Source Sans Pro Light", "Roboto" !important; }
 `;
