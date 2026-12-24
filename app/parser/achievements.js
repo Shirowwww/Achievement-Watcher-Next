@@ -113,6 +113,7 @@ const { userDataDir } = require(path.join(appPath, '..', 'util', 'userDataPath.j
 const lastDiscovery = require(path.join(appPath, '..', 'util', 'lastDiscovery.js'));
 const saveRedirects = require(path.join(appPath, '..', 'util', 'saveRedirects.js'));
 const shortcutSaveIds = require(path.join(appPath, '..', 'util', 'shortcutSaveIds.js'));
+const runtimeAppid = require(path.join(appPath, '..', 'util', 'runtimeAppid.js'));
 const { resolveAchievementDataPath, achievementDataPaths } = require(path.join(appPath, '..', 'util', 'achievementDataPath.js'));
 const scanFingerprint = require(path.join(appPath, '..', 'util', 'scanFingerprint.js'));
 const exeDetect = require(path.join(appPath, 'exeDetect.js'));
@@ -2404,6 +2405,15 @@ function recordSceneSaves(sceneByGameDir) {
   }
 }
 
+// Where the scene crack of an install writes when it runs under `appid`: { path, source }, or null.
+function crackSaveDir(gameDir, appid) {
+  const loader = crackLoaderDetect.detectWorkingCrackLoader(gameDir, { scanMemo: true });
+  if (!loader) return null;
+  const ali213 = userDir.ali213SaveDir(loader.dir, { predict: true });
+  if (ali213 && ali213.appid === String(appid)) return ali213;
+  return userDir.findSceneSaveDir(gameDir, appid) || userDir.sceneSaveFallback(loader.dir, appid);
+}
+
 // A second appid may also be a plain mistake: its save folder is this game's only when it holds
 // nothing, or nothing but achievements this game has.
 function isSameGameSave(folder, steamSettings) {
@@ -2435,8 +2445,7 @@ function foldShortcutSaves(found, data) {
     const games = found.filter((g) => g.gameDir && g.appid && /^[0-9]+$/.test(String(g.appid))).map((g) => ({ ...g, appid: String(g.appid) }));
     const settingsOf = (game) => game.steamSettings || path.join(game.gameDir, 'steam_settings');
     const sceneFolder = (id, game) => {
-      const loader = crackLoaderDetect.detectWorkingCrackLoader(game.gameDir, { scanMemo: true });
-      const save = loader && userDir.sceneSaveFallback(loader.dir, id);
+      const save = crackSaveDir(game.gameDir, id);
       return save ? save.path : '';
     };
     const folderFor = (id, game) =>
@@ -2483,11 +2492,12 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
     });
     // An appid set by hand wins over the one the emulator's files name.
     for (const g of found) {
-      const chosen = g.gameDir && g.otherAppids.length > 0 ? appidOverride.get(g.gameDir) : null;
-      if (!chosen || !g.otherAppids.includes(chosen)) continue;
-      g.otherAppids = [g.appid, ...g.otherAppids.filter((id) => id !== chosen)];
+      const chosen = g.gameDir ? appidOverride.get(g.gameDir) : null;
+      const runsAs = chosen && runtimeAppid.loaderAppid(g.gameDir, goldberg.parseAppidFromConfig);
+      if (!runsAs || runsAs === chosen || runsAs === runtimeAppid.SPACEWAR) continue;
+      g.otherAppids = [runsAs, ...g.otherAppids.filter((id) => id !== chosen && id !== runsAs)];
       // The emulator keeps saving under its own appid: the user said whose unlocks those are.
-      g.runsAs = g.appid;
+      g.runsAs = runsAs;
       g.appid = chosen;
     }
     recordSaveRedirects(found);
@@ -2611,7 +2621,14 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
         // Also before the first save: the folder GSE Saves would name instead is one the game never writes.
         const redirected = goldberg.redirectedSaveDir({ steamSettings, appid });
         const steamFix = g.gameDir ? userDir.steamFixSaveDir(g.gameDir) : null;
-        if (redirected) {
+        const ownSave = g.runsAs ? crackSaveDir(g.gameDir, g.runsAs) : null;
+        if (ownSave) {
+          savePath = ownSave.path;
+          saveSource = ownSave.source;
+          // Under the crack's own appid: the Watchdog ties it to this game through shortcutSaveIds.json.
+          sceneByGameDir.set(g.gameDir, { dir: path.resolve(ownSave.path), appid: g.runsAs, source: ownSave.source });
+          debug.log(`[goldberg-scan] ${appid} was set by hand; its crack saves as ${g.runsAs} in ${ownSave.path}`);
+        } else if (redirected) {
           savePath = redirected;
           debug.log(`[goldberg-scan] ${appid} reads its saves from the configured local_save_path: ${redirected}`);
         } else if (steamFix) {
@@ -4033,7 +4050,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   if (!scope && source.importCache) {
     try {
       const found = new Set(data.filter((record) => !lostRememberedSave(record)).flatMap((record) => [record.appid, record.steamappid, record.data && record.data.listId]).filter(Boolean).map(String));
-      data = data.concat((await watchdogCache().scan()).filter((record) => !found.has(String(record.appid))));
+      // The other id of a game found here is not a game of its own.
+      const links = shortcutSaveIds.read(shortcutSaveIds.idsFile(userDataDir()));
+      const isShown = (id) => found.has(id) || found.has(shortcutSaveIds.appidFor(links, id));
+      data = data.concat((await watchdogCache().scan()).filter((record) => !isShown(String(record.appid))));
     } catch (err) {
       debug.error(err);
     }

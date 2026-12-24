@@ -48,8 +48,9 @@ renamed in 3.9.0 and the history is kept under one file.
   unlock saved under the other ID counts too.
 - **Games hidden by a stray file.** A `steam_appid.txt` or `steam_settings` left at the root of a folder
   full of games made AW Next take the whole folder for one game. Each game in it is now found on its own.
-- **Set AppID manually on a cracked bonus game.** Ace Combat Zero, whose crack uses Ace Combat 8's ID, can be
-  given its own ID: it gets its own achievement list and keeps the unlocks its crack saves under the other.
+- **Set AppID manually on a cracked game.** When a crack runs a game under another game's ID, like Ace Combat
+  Zero under Ace Combat 8's, giving it its own ID now shows its own achievement list and keeps the unlocks,
+  popups and reset, wherever the crack saves.
 - **Backups before emulator fixes no longer pile up (#295).** AW Next keeps the first and the latest five
   for each game, and any that holds something the others do not, such as a replaced crack or a copy of
   your saves.

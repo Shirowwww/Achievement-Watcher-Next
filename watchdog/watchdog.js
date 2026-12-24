@@ -1379,8 +1379,8 @@ var app = {
             if (nested) appID = uplayR2.steamAppIdForUplayId(nested.inner) || nested.outer;
           }
           // A game started from a non-Steam shortcut saves under the shortcut's own id; the library
-          // scan recorded which game that is (cfg/shortcutSaveIds.json).
-          if (!options.appid && !options.socialClub) {
+          // scan recorded which game that is (cfg/shortcutSaveIds.json), as for a crack's own appid.
+          if (!options.socialClub) {
             const linked = shortcutSaveIds.appidFor(shortcutSaveIds.read(cfg_file.shortcutSaveIds), appID);
             if (linked) {
               debug.log(`[shortcut] save folder ${appID} belongs to the game that shortcut starts: ${linked}`);

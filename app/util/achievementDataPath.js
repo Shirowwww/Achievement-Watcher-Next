@@ -18,14 +18,15 @@ function resolveAchievementDataPath(data) {
 }
 
 /*
-  Every file or folder a record's unlocks are read from: its path, shadPS4 0.19's per-user state and,
-  for a game kept in several profiles, each profile's list that exists. A reset that only knew the
+  Every file or folder a record's unlocks are read from: its path, shadPS4 0.19's per-user state, the
+  folders of the game's other ids (util/shortcutSaveIds.js) and, for a game kept in several profiles, each profile's list that exists. A reset that only knew the
   first profile would leave the others' unlocks in place.
 */
 function achievementDataPaths(data) {
   const profiles = Array.isArray(data && data.profileFiles) ? data.profileFiles : [];
   const found = [resolveAchievementDataPath(data), resolveAchievementDataPath({ path: data && data.statePath })];
-  for (const file of profiles) {
+  const aliases = Array.isArray(data && data.aliasSavePaths) ? data.aliasSavePaths : [];
+  for (const file of [...aliases, ...profiles]) {
     const resolved = resolveAchievementDataPath({ path: file });
     if (resolved && fs.existsSync(resolved)) found.push(resolved);
   }

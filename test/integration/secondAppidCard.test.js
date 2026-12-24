@@ -215,3 +215,21 @@ test('an appid set by hand leaves the main game alone when it is installed too',
   assert.deepEqual(idsOf(await scan(game, [record])), ['740030', '740031']);
   assert.equal(links()['740030'], undefined);
 });
+
+test('an appid set by hand works for a crack that sits in an engine folder', async () => {
+  const root = path.join(tmp, 'engine-crack');
+  const dir = path.join(root, 'Bonus Game');
+  const runtime = path.join(dir, 'bin');
+  write(path.join(dir, 'Game.exe'), pe32());
+  write(path.join(runtime, 'steam_api64.dll'), 'scene runtime');
+  write(path.join(runtime, 'steam_emu.ini'), '[Settings]\r\nAppId=740040\r\n### Game data is stored at %PUBLIC%\\Documents\\Steam\\RUNE\\740040\r\n');
+  const record = runeSave('740040', ['WIN']);
+  const [found] = await scan({ root });
+  appidOverride.set(found.data.gameDir, '740041');
+  write(path.join(found.data.gameDir, 'steam_settings', 'steam_appid.txt'), '740041');
+
+  const list = await scan({ root }, [record]);
+
+  assert.deepEqual(idsOf(list), ['740041']);
+  assert.deepEqual(list[0].data.aliasSavePaths, [record.data.path]);
+});

@@ -2435,6 +2435,7 @@ module.exports = {
   forgetMisplacedSeeds,
   redirectedSaveDir,
   findCompatibleGames,
+  parseAppidFromConfig,
   readLocalSchema,
   findGameExe,
   inferredStatLinks,
