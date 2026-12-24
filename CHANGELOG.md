@@ -26,6 +26,9 @@ renamed in 3.9.0 and the history is kept under one file.
   [Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html#lists-from-a-companion-program).
 - **Fonts and weights on imported SAN themes.** Settings > Notification presets > Edit a preset > Text:
   the heading, the title and the description can each take a font file of yours and their own weight.
+- **Missable achievements marked on Steam games.** Each achievement now says when it can be missed, or is
+  tied to the story, a choice, a difficulty, multiplayer or collectibles. Works with emulated copies too;
+  the tags come from the [Steam Hunters](https://steamhunters.com) community.
 - **Smaller profile backups.** Settings > Advanced > Profile backup > Include undo copies: turn it off
   to leave out the copies that undo emulator fixes and achievement resets. On by default, and followed
   by automatic backups too.

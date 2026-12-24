@@ -567,3 +567,28 @@ test('renaming a game asks for its page again under the new name', async (t) => 
   assert.equal(before.details, null);
   assert.equal(after.details.description, 'From GamesDB.', 'the two requests are not one in flight');
 });
+
+test('the tags of a Steam game are asked once, and an unanswered request is asked again', async (t) => {
+  const calls = [];
+  const answers = {
+    100: { ok: true, list: [{ apiName: 'END', tagIds: [28, 1] }, { apiName: 'CO_OP', tagIds: [10, 2] }, { apiName: 'IDLE', tagIds: [21] }, { apiName: '__proto__', tagIds: [1] }, { tagIds: [1] }, null] },
+    200: { ok: false, list: [] },
+    300: { ok: true, list: [{ apiName: 'PLAIN', tagIds: [] }] },
+  };
+  const fetchSteamHunters = async (appid) => (calls.push(appid), answers[appid]);
+  const options = { cacheDir: tempDir(t), getJson: fakeNetwork({}).getJson, fetchSteamStore: steamStore(null), fetchSteamHunters };
+  const service = createGameDetailsService(options);
+
+  const tags = await service.achievementTags('100');
+  assert.deepEqual(tags.END, ['missable', 'story']);
+  assert.deepEqual(tags.CO_OP, ['multiplayer'], 'which already says online');
+  assert.equal(tags.IDLE, undefined, 'a tag that is not shown');
+  assert.equal(await service.achievementTags('300'), null);
+  assert.equal(await service.achievementTags('200'), null);
+  assert.equal(await service.achievementTags('../100'), null);
+
+  const restarted = createGameDetailsService(options);
+  assert.deepEqual(await restarted.achievementTags('100'), JSON.parse(JSON.stringify(tags)));
+  for (const appid of ['200', '300']) await restarted.achievementTags(appid);
+  assert.deepEqual(calls, ['100', '300', '200', '200']);
+});

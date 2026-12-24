@@ -3763,7 +3763,7 @@ body.is-resizing #game-list {
   display: none;
 }
 
-/* RetroAchievements row tags: points, type, hardcore. They wrap rather than cut, so nothing needs
+/* Row tags (RetroAchievements: points, type, hardcore; Steam: Steam Hunters' tags). They wrap rather than cut, so nothing needs
    to scroll; the missable one is the only coloured one, as it asks for a decision. */
 .achievement .content .ach-ra-tags {
   display: flex;

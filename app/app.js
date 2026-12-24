@@ -705,10 +705,46 @@ const linkedTrophyType = (game, achievement) =>
 const raStatus = require(path.join(appPath, 'util/retroAchievementsStatus.js'));
 const isRetroAchievementsGame = (game) => String((game && game.source) || '') === 'RetroAchievements';
 
+const achievementRowTag = (className, text, icon) => `<span class="ach-ra-tag ${className}"><i class="fas fa-${icon}" aria-hidden="true"></i> ${escapeHtml(text)}</span>`;
+
+// The same tags under a Steam row, from Steam Hunters. Asked once the page is up; a game already
+// asked for this session is painted at once, so a live unlock does not make the rows jump.
+const steamTagsOf = new Map();
+const STEAM_TAG_ICONS = { missable: 'exclamation-triangle', story: 'flag', choice: 'code-branch', difficulty: 'tachometer-alt', multiplayer: 'users', online: 'globe', collectible: 'gem' };
+
+function paintSteamTags(tagsByName) {
+  const labels = {
+    missable: t('ra-type-missable', 'Missable', 'Manquable'),
+    story: t('ach-tag-story', 'Story', 'Histoire'),
+    choice: t('ach-tag-choice', 'Depends on a choice', "Dépend d'un choix"),
+    difficulty: t('ach-tag-difficulty', 'Difficulty', 'Difficulté'),
+    multiplayer: t('ach-tag-multiplayer', 'Multiplayer', 'Multijoueur'),
+    online: t('ach-tag-online', 'Online', 'En ligne'),
+    collectible: t('ach-tag-collectible', 'Collectible', 'À collecter'),
+  };
+  $('#achievement .achievement[data-name]:not(.removed)').each(function () {
+    const name = this.getAttribute('data-name');
+    if (!Object.prototype.hasOwnProperty.call(tagsByName, name)) return;
+    const tags = tagsByName[name].map((tag) => achievementRowTag(`ach-ra-${tag}`, labels[tag], STEAM_TAG_ICONS[tag]));
+    $(this).find('.content .description').first().after(`<div class="ach-ra-tags" title="Steam Hunters">${tags.join('')}</div>`);
+  });
+}
+
+async function showSteamTags(gameAppid, steamAppid) {
+  if (!steamTagsOf.has(steamAppid)) {
+    const tags = await ipcRenderer.invoke('get-achievement-tags', steamAppid).catch(() => null);
+    if (!tags) return;
+    steamTagsOf.set(steamAppid, tags);
+    if (String($('#achievement .wrapper > .header').attr('data-appid')) !== String(gameAppid)) return;
+  }
+  // Two renders of one page can both be waiting: the rows are tagged once.
+  if (!$('#achievement .ach-ra-tags').length) paintSteamTags(steamTagsOf.get(steamAppid));
+}
+
 // The small tags under a RetroAchievements row: points, type (also while locked, so a missable one
 // is seen before it is missed) and the hardcore mark of an unlock earned in that mode.
 function retroAchievementsRowTags(achievement) {
-  const tag = (className, text, icon) => `<span class="ach-ra-tag ${className}"><i class="fas fa-${icon}" aria-hidden="true"></i> ${escapeHtml(text)}</span>`;
+  const tag = achievementRowTag;
   const typeLabels = {
     progression: t('ra-type-progression', 'Progression', 'Progression'),
     win_condition: t('ra-type-win-condition', 'Win condition', 'Condition de victoire'),
@@ -10325,6 +10361,8 @@ var app = {
       }
 
       if (rarityContext) showUnlockRates([game.appid, rarityContext.appid]);
+      // Only a list named as Steam names it can be matched.
+      if (rarityContext && rarityContext.kind === 'steam') showSteamTags(game.appid, String(rarityContext.appid));
 
       showGameOverview(self, game);
 

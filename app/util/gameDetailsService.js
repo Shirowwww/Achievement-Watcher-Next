@@ -19,6 +19,7 @@ const details = require('./gameDetails.js');
 const stores = require('./gameDetailsStores.js');
 const gameRatings = require('./gameRatings.js');
 const { consoleLaunchYear } = require('./sgdbAssetCache.js');
+const { tagsByAchievement } = require('./achievementTags.js');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FOUND_TTL_MS = 14 * DAY_MS;
@@ -360,7 +361,7 @@ async function build(ctx, game, lang, force) {
   return result;
 }
 
-function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = null, now = Date.now, log = () => {} }) {
+function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = null, fetchSteamHunters = null, now = Date.now, log = () => {} }) {
   const ctx = { cacheDir, getJson, fetchSteamStore, now, log, epicMapping: null };
   const inFlight = new Map();
 
@@ -394,6 +395,17 @@ function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = n
     return part.value;
   }
 
+  // What each achievement of a Steam game asks of the player: { apiName: [tag, ...] }, null when unknown.
+  async function achievementTags(steamAppid) {
+    const appid = String(steamAppid || '');
+    if (!fetchSteamHunters || !/^\d{1,12}$/.test(appid)) return null;
+    const part = await cached(ctx, `steamhunters-tags:${appid}`, false, async () => {
+      const answer = await fetchSteamHunters(appid);
+      return answer && answer.ok ? tagsByAchievement(answer.list) : undefined;
+    });
+    return part.value;
+  }
+
   function get(rawGame, { lang = 'english', force = false } = {}) {
     const game = gameRequest(rawGame);
     if (!game) return Promise.resolve({ details: null });
@@ -420,7 +432,7 @@ function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = n
     return Promise.resolve();
   }
 
-  return { get, timeToBeat, rememberSteamStore };
+  return { get, timeToBeat, achievementTags, rememberSteamStore };
 }
 
 module.exports = { createGameDetailsService };

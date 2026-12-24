@@ -99,7 +99,7 @@ and keeps every answer so the library works offline.
 
 | It asks for | From | Carrying |
 |---|---|---|
-| Achievement lists, icons, global rarity | Steam's public endpoints, the Steam Community page, SteamHunters, Exophase | A game's AppID and the interface language |
+| Achievement lists, icons, global rarity, missable and other tags | Steam's public endpoints, the Steam Community page, SteamHunters, Exophase | A game's AppID and the interface language |
 | Cover art and logos | The Steam CDN, SteamDB, SteamGridDB | A game's AppID or title |
 | Update checks and downloads | The GitHub release feed | Nothing but the request |
 | Repair tools, when you run a repair | The GBE Fork, Steamless, API-bypass and CrakFiles projects | Nothing but the request |

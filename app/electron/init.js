@@ -4898,6 +4898,7 @@ function gameDetailsService() {
       cacheDir: path.join(userData, 'steam_cache', 'game_details'),
       getJson: fetchGameDetailsJson,
       fetchSteamStore: fetchStoreAppDetails,
+      fetchSteamHunters: fetchSteamHuntersJson,
       hltb: require('../util/hltb.js').createHltbClient({ log: (message) => debug.log(`[game details] ${message}`) }),
       log: (message) => debug.log(`[game details] ${message}`),
     });
@@ -4910,6 +4911,12 @@ ipcMain.handle('get-time-to-beat', (event, arg) => {
   if (!MainWin || MainWin.isDestroyed() || event.sender !== MainWin.webContents) return null;
   const { game, year } = arg && typeof arg === 'object' ? arg : {};
   return gameDetailsService().timeToBeat(game, { year });
+});
+
+// The tags of the achievements on the open game page, by the Steam AppID their names come from.
+ipcMain.handle('get-achievement-tags', (event, steamAppid) => {
+  if (!MainWin || MainWin.isDestroyed() || event.sender !== MainWin.webContents) return null;
+  return gameDetailsService().achievementTags(steamAppid);
 });
 
 // The game page asks when it opens: { game: { appid, source, system, steamappid, name }, lang, force }.
