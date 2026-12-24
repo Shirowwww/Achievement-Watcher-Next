@@ -48,8 +48,14 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Emulator offer on an ignored warning.** Game Health still said AW Next could replace a crack that
   records nothing after you ignored that warning, but the button was gone. It now stays.
 - **Renamed ColdClient loader.** Game Health said no loader matched the game when the release had renamed
-  it, for example to `Launcher.exe`. AW Next now recognises it whatever its name,
-  and no longer reports another game ID that the loader overrides.
+  it, for example to `Launcher.exe`. AW Next now recognises it whatever its name, and no longer
+  reports another game ID that the loader overrides.
+- **One copy shown as two games.** When a release's own files name two Steam IDs, like Dishonored RHCP,
+  AW Next listed a second, empty game. It now shows one, under the ID the crack really uses, and an
+  unlock saved under the other ID counts too.
+- **Backups before emulator fixes no longer pile up (#295).** AW Next keeps the first and the latest five
+  for each game, and any that holds something the others do not, such as a replaced crack or a copy of
+  your saves.
 - **Your game saves when a crack is replaced.** Many games file their saves under a Steam ID, so with
   another emulator they seemed to start over. AW Next now keeps that ID, brings over the Steam Cloud
   files CODEX, RUNE and TENOKE held, puts a copy of the saves in the backup and says what it found.

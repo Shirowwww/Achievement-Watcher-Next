@@ -1,7 +1,7 @@
 'use strict';
 
 const { dedupeTree } = require('./dedupeStore.js');
-const { backupRoot } = require('./gbeBackup.js');
+const { backupRoot, pruneBackups } = require('./gbeBackup.js');
 const { DERIVED_NAME } = require('./themeImages.js');
 const { themeImagesDir } = require('./themeLayers.js');
 const { recompressArtwork } = require('./artworkRecompress.js');
@@ -19,6 +19,7 @@ const { iconCacheRoot } = require('./dataLayout.js');
   an interrupted run did not get to.
 */
 async function tidyUserDataStores(userDataPath, { log, nativeImage }) {
+  await pruneBackups(userDataPath, { log });
   const backups = await dedupeTree(backupRoot(userDataPath), { log });
   // Only the imported pictures: the blur and veil copies are regenerated in place.
   const themes = await dedupeTree(themeImagesDir(userDataPath), { accept: (file) => !DERIVED_NAME.test(file), log });

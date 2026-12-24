@@ -166,3 +166,51 @@ test('a missing or unreadable index reads as empty rather than throwing', () => 
     fs.rmSync(userData, { recursive: true, force: true });
   }
 });
+
+function restorePoint(userData, gameDir, day, files = {}) {
+  const dir = path.join(gbeBackup.backupRoot(userData), `${path.basename(gameDir)} - GBE backup - 2026-11-${String(day).padStart(2, '0')}`);
+  const all = { 'steam_api64.dll': 'gbe steam_settings', 'steam_settings/steam_appid.txt': '400', ...files };
+  for (const [name, content] of Object.entries(all)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), content);
+  }
+  const manifest = { createdAt: new Date(Date.UTC(2026, 10, day)).toISOString(), gameDir, files: ['steam_api64.dll', 'steam_settings'] };
+  fs.writeFileSync(path.join(dir, 'backup.json'), JSON.stringify(manifest));
+  gbeBackup.rememberBackup({ userDataPath: userData, appid: '400', gameDir, backupDir: dir, manifest });
+  return dir;
+}
+
+const daysLeft = (dirs) => dirs.map((dir, index) => (fs.existsSync(dir) ? index + 1 : 0)).filter(Boolean);
+
+test('old restore points go, the first and the latest five of each game stay', async (t) => {
+  const userData = tmpdir('aw-backup-prune-');
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  const busy = Array.from({ length: 10 }, (_, i) => restorePoint(userData, 'C:\\Games\\Busy', i + 1));
+  const quiet = Array.from({ length: 6 }, (_, i) => restorePoint(userData, 'C:\\Games\\Quiet', i + 1));
+
+  assert.equal(await gbeBackup.pruneBackups(userData), 4);
+
+  assert.deepEqual(daysLeft(busy), [1, 6, 7, 8, 9, 10]);
+  assert.deepEqual(daysLeft(quiet), [1, 2, 3, 4, 5, 6]);
+  assert.equal(gbeBackup.readIndex(userData).length, 12, 'the restore list names only what is left');
+  assert.equal(await gbeBackup.pruneBackups(userData), 0);
+});
+
+test('a restore point holding something no other has is never cleared', async (t) => {
+  const userData = tmpdir('aw-backup-unique-');
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  const only = {
+    2: { 'steam_api64.dll': 'the crack runtime' }, // a dll that is no emulator of ours
+    3: { 'steam_api64.dll': 'the crack runtime' }, // the same one again
+    4: { 'steam_emu.ini': '[Settings]' }, // moved in by "Replace the crack"
+    5: { 'game saves/slot1.sav': 'save' },
+  };
+  const points = Array.from({ length: 12 }, (_, i) => restorePoint(userData, 'C:\\Games\\Kept', i + 1, only[i + 1]));
+  const byHand = path.join(gbeBackup.backupRoot(userData), 'my own copy');
+  fs.mkdirSync(byHand);
+
+  await gbeBackup.pruneBackups(userData);
+
+  assert.deepEqual(daysLeft(points), [1, 2, 4, 5, 8, 9, 10, 11, 12]);
+  assert.ok(fs.existsSync(byHand));
+});

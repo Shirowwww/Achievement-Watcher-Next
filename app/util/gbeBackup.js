@@ -8,12 +8,19 @@
   arguments so the scan path (own user-data path and logger) and the tests can use it unchanged.
 */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { EMULATOR_DLL_MARKER } = require('./crackLoaderDetect.js');
 const { dedupeTree } = require('./dedupeStore.js');
+const { pathKey } = require('./winHosts.js');
 
 // Oldest entries fall off: this is a restore list, not an archive index.
 const MAX_INDEX_ENTRIES = 80;
+// Kept for each game, beside its first restore point.
+const KEEP_LATEST = 5;
+const FOLDER_NAME = / - GBE backup - /;
+const STEAM_DLL = /^(?:steam_api(?:64)?\.dll|libsteam_api\.so)$/i;
 // A batch fix takes one restore point per game; a single pass after the last one covers them all.
 const DEDUPE_DELAY_MS = 15000;
 
@@ -71,12 +78,95 @@ function rememberBackup({ userDataPath, appid, gameDir, backupDir, manifest, log
   }
 }
 
+async function readManifest(backupDir) {
+  try {
+    const manifest = JSON.parse(await fs.promises.readFile(path.join(backupDir, 'backup.json'), 'utf8'));
+    const at = Date.parse(manifest.createdAt);
+    return manifest.gameDir && Number.isFinite(at) ? { gameDir: manifest.gameDir, at } : null;
+  } catch {
+    return null;
+  }
+}
+
+// What only this restore point may hold: null when it has more than an emulator setup (the crack's
+// files a switch moved in, a copy of the game's saves), else the hash of each dll that is no emulator.
+async function originalsIn(backupDir) {
+  const originals = [];
+  const pending = [backupDir];
+  while (pending.length > 0) {
+    const dir = pending.pop();
+    for (const entry of await fs.promises.readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name.toLowerCase() !== 'steam_settings') pending.push(full);
+      } else if (STEAM_DLL.test(entry.name)) {
+        const bytes = await fs.promises.readFile(full);
+        if (!bytes.includes(EMULATOR_DLL_MARKER)) originals.push(crypto.createHash('sha256').update(bytes).digest('hex'));
+      } else if (dir !== backupDir || entry.name !== 'backup.json') return null;
+    }
+  }
+  return originals;
+}
+
+// Clears one game's restore points, oldest first in `points`, and returns the folders removed.
+async function pruneGame(points) {
+  const removed = [];
+  const kept = new Set();
+  for (const { dir } of [points[0], ...points.slice(-KEEP_LATEST)]) for (const hash of (await originalsIn(dir)) || []) kept.add(hash);
+  for (const { dir } of points.slice(1, -KEEP_LATEST)) {
+    const originals = await originalsIn(dir);
+    if (originals && originals.every((hash) => kept.has(hash))) {
+      await fs.promises.rm(dir, { recursive: true, force: true });
+      removed.push(normalizePathKey(dir));
+    }
+    for (const hash of originals || []) kept.add(hash);
+  }
+  return removed;
+}
+
+/*
+  Automatic fixes leave a restore point each time and nothing removed the old ones: 3 GB on one PC
+  (#295). Each game keeps its first, its latest five, and any that holds something no other kept one
+  has. Only folders AW Next made under its own backup root are looked at.
+*/
+async function pruneBackups(userDataPath, { log = null } = {}) {
+  const root = backupRoot(userDataPath);
+  const entries = await fs.promises.readdir(root, { withFileTypes: true }).catch(() => []);
+  const games = new Map();
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !FOLDER_NAME.test(entry.name)) continue;
+    const dir = path.join(root, entry.name);
+    const manifest = await readManifest(dir);
+    if (!manifest) continue;
+    const key = pathKey(path.resolve(manifest.gameDir));
+    if (!games.has(key)) games.set(key, []);
+    games.get(key).push({ dir, at: manifest.at });
+  }
+  const removed = new Set();
+  for (const points of games.values()) {
+    if (points.length <= KEEP_LATEST + 1) continue;
+    try {
+      for (const key of await pruneGame(points.sort((a, b) => a.at - b.at))) removed.add(key);
+    } catch (err) {
+      if (log) log.log(`[gbe-backup] could not clear old restore points => ${(err && err.message) || err}`);
+    }
+  }
+  if (removed.size > 0) {
+    const index = readIndex(userDataPath);
+    const left = index.filter((entry) => !entry || !removed.has(normalizePathKey(entry.backupDir)));
+    if (left.length < index.length) writeIndex(userDataPath, left);
+    if (log) log.log(`[gbe-backup] ${removed.size} old restore point(s) cleared`);
+  }
+  return removed.size;
+}
+
 // Each restore point copies the emulator DLLs again; once written they share one copy on disk.
 function scheduleDedupe(userDataPath, log) {
   clearTimeout(dedupeTimer);
   dedupeTimer = setTimeout(() => {
     dedupeTimer = null;
-    dedupeTree(backupRoot(userDataPath), { log })
+    pruneBackups(userDataPath, { log })
+      .then(() => dedupeTree(backupRoot(userDataPath), { log }))
       .then(({ linked, savedBytes }) => {
         if (log && linked > 0) log.log(`[gbe-backup] ${linked} identical file(s) now share one copy, ${Math.round(savedBytes / 1048576)} MB freed`);
       })
@@ -115,4 +205,4 @@ function createBackup({ goldberg, userDataPath, appid, gameDir, steamSettings, l
   }
 }
 
-module.exports = { createBackup, rememberBackup, readIndex, indexFile, backupRoot, MAX_INDEX_ENTRIES };
+module.exports = { createBackup, pruneBackups, rememberBackup, readIndex, indexFile, backupRoot, MAX_INDEX_ENTRIES };
