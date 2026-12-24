@@ -13,7 +13,7 @@ tracks.
 | **Ubisoft Connect** | As soon as Ubisoft Connect records the unlock on this PC | Ubisoft Connect installed |
 | **EA app** | As soon as the unlock reaches the EA app's log | The game started from the EA app |
 | **Xbox PC and Game Pass** | Within about 30 seconds | Your Xbox account connected |
-| **Epic Games Store** | No popup | See [Epic Games Store](#epic-games-store) |
+| **Epic Games Store** | Usually within 30 seconds | Your Epic account connected |
 
 In every case the store's row stays on in **Settings > Sources**, and notifications stay on in
 **Settings > Notification**. [Compatible sources](sources.md#official-platform-libraries) lists what
@@ -56,9 +56,14 @@ lists your Game Pass and Microsoft Store games but sees none of their unlocks.
 
 ## Epic Games Store
 
-AW Next has no live source for Epic Games Store unlocks. With your Epic account connected, they reach
-the library when it refreshes: after each start of AW Next, every 6 hours, or at once with
-**Refresh now** in **Settings > Accounts**. They show on the game's tile but get no popup.
+Epic games keep their achievements on your Epic account and write nothing on the PC, so AW Next needs
+that account: connect it in **Settings > Accounts** (see [Connected accounts](sources.md#connected-accounts)).
+
+While a game installed by the Epic Games Launcher runs, AW Next asks Epic for new unlocks every 30
+seconds, and once more shortly after you quit. If Epic does not answer, it waits longer between
+checks. On Linux, this also covers the Epic games Heroic or Legendary installed.
+
+Without the account, AW Next lists your installed Epic games but sees none of their unlocks.
 
 ## When nothing appears
 
@@ -66,8 +71,8 @@ the library when it refreshes: after each start of AW Next, every 6 hours, or at
    reaching AW Next: see [Achievements stay locked](troubleshooting.md#achievements-stay-locked-or-show-0).
 2. If the tile is right but no popup showed, send a test from **Settings > Notification**. When the
    test does not show either, see [Notifications do not appear](troubleshooting.md#notifications-do-not-appear).
-3. For GOG, check that Galaxy was open during the session. For Xbox, check that the account is still
-   connected in **Settings > Accounts**.
+3. For GOG, check that Galaxy was open during the session. For Xbox and Epic, check that the account is
+   still connected in **Settings > Accounts**.
 
 <div align="center">
 

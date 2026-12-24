@@ -157,6 +157,8 @@ const gogMapping = require(sharedAppModulePath('parser/gog.js'));
 const epicMapping = require(sharedAppModulePath('parser/epic.js'));
 gogMapping.setUserDataPath(userDataDir());
 epicMapping.setUserDataPath(userDataDir());
+const epicOfficial = require(sharedAppModulePath('parser/epicOfficial.js'));
+epicOfficial.setUserDataPath(userDataDir());
 const rarity = require(sharedAppModulePath('util/rarity.js'));
 const { keepUnlockRate, keepPayloadRate } = require('./util/unlockRateKeeper.js');
 const { createReadMemory, isObservedLateUnlock } = require('./util/lateUnlock.js');
@@ -257,6 +259,8 @@ const {
 } = require('./util/achievementIndex.js');
 const { createIndexedGameLookup } = require(sharedAppModulePath('util/indexedGameLookup.js'));
 const { runXboxPoll, matchesActiveXboxPoll, xboxTitleForGame, startPollLoop, stopPollLoop, finishPollLoop } = require('./util/xboxPolling.js');
+const { createEpicPolling } = require('./util/epicPolling.js');
+const { createEpicAccountRequest } = require('./util/epicAccountRequest.js');
 const { statsSiblingFile } = require('./util/statsSibling.js');
 const { announcedLocally, recordAccountUnlock } = require('./util/accountUnlockDedupe.js');
 const { sameTitleAppid } = require(sharedAppModulePath('util/fuzzyAppid.js'));
@@ -542,6 +546,31 @@ function stopXboxPolling(exitedGame, { lastPoll = false } = {}) {
   debug.log(`[xbox-pc] live polling stopped for ${state.game && state.game.name}`);
   xboxPollState = null;
 }
+
+// Epic games: the same following, asked through the app that holds the sign-in (util/epicPolling.js).
+const epicAccount = createEpicAccountRequest({
+  send: (message) => {
+    if (typeof process.send !== 'function' || !process.connected) return false;
+    process.send(message);
+    return true;
+  },
+});
+const epicPolling = createEpicPolling({
+  epic: epicOfficial,
+  account: epicAccount,
+  lang: () => app.options.achievement.lang,
+  isEnabled: () => Number(app.options.achievement_source.epicOfficial) > 0,
+  shownListOf: shownSchemaListOf,
+  announcedLocally: async (appid, name) => remedyEpicWatch.hasSeen(appid, name) || (await announcedLocally(track, appid, name)),
+  recordUnlock: (appid, name, time) =>
+    recordAccountUnlock(track, appid, name, time).catch((err) => debug.warn(`[epic] could not mark ${name} in the ${appid} baseline: ${err.message || err}`)),
+  artworkOf: resolvePlaytimeArtwork,
+  rarityOf: (percent) => unlockRarity(percent, app.options),
+  // No toast sound and no rumble: Epic's own overlay may already announce the unlock.
+  notify: (payload) =>
+    xboxNotify(payload, notifyOptions(app.options, { toastId: app.toastID, attribution: 'AW Next', imageIntegration: '1', sound: false, rumble: false })),
+  log: debug,
+});
 let runningGames = [];
 const localProgressSchemaCache = new Map();
 
@@ -925,6 +954,10 @@ process.on('message', (msg) => {
   // after this process started; util/aes.js reads it from the environment on every use.
   if (typeof msg.appSecret === 'string') {
     process.env.AW_SECRET = msg.appSecret;
+    return;
+  }
+  if (msg.epicAccountAnswer) {
+    epicAccount.answer(msg.epicAccountAnswer);
     return;
   }
   if (msg.appPid !== undefined) {
@@ -1926,6 +1959,7 @@ var app = {
           const index = runningGames.findIndex((running) => running.appid === game.appid);
           if (index !== -1) runningGames.splice(index, 1);
           stopXboxPolling(game);
+          epicPolling.stop(game);
           if (wasCurrentOverlayGame && runningGames.length === 0) {
             runningAppid = null;
             const wasOpen = overlayOpened;
@@ -1952,10 +1986,12 @@ var app = {
             let gameIndex = runningGames.findIndex((g) => g.appid === game.appid);
             if (gameIndex !== -1) runningGames.splice(gameIndex, 1);
             stopXboxPolling(game, { lastPoll: true });
+            epicPolling.stop(game, { lastPoll: true });
           } else {
             runningGames.push(game);
             reportSessionToApp(game, Math.floor(Date.now() / 1000));
             startXboxPolling(game);
+            epicPolling.start(game);
             requestArtworkPrefetch(game);
             loadRarityMap(game, String(game.appid));
             if (game.appid === meritlineWatch.APPID) meritlineWatch.gameStarted(game.exePath);
@@ -1974,6 +2010,7 @@ var app = {
           runningAppid = active.overlayGame.appid;
           // The latest game whose unlocks the Xbox account holds, whatever source runs it.
           active.games.toReversed().some((running) => startXboxPolling(running));
+          active.games.toReversed().some((running) => epicPolling.start(running));
           debug.log(`[Process trail] synchronized ${active.games.length} already-running game(s)`);
           for (const game of active.games) if (game.appid === meritlineWatch.APPID) meritlineWatch.gameStarted(game.exePath);
         }

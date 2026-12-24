@@ -45,6 +45,7 @@ function register(context) {
   says it moved), so following it every six hours costs a handful of requests.
 */
 const { stampTime, importIncomplete, createRetries } = require('../util/accountStamp.js');
+const { retryAfterToMs } = require('../util/networkCircuit.js');
 const retryLater = createRetries({ log: (line) => debug.log(line) });
 const PSN_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
 const ACCOUNT_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -267,7 +268,7 @@ ipcMain.handle('psn:link-games', (_event, games, request) => {
   return { ok: true, started: true };
 });
 
-module.exports = { register, refreshPsnInBackground, refreshXboxInBackground, refreshRetroAchievementsInBackground };
+module.exports = { register, refreshPsnInBackground, refreshXboxInBackground, refreshRetroAchievementsInBackground, answerEpicAccount };
 
 // Is Steam running? Steam records its pid (ActiveProcess on Windows, steam.pid on Linux), so this is
 // a cheap read plus a liveness check (EPERM still counts as alive). Never cached: Steam toggles.
@@ -287,13 +288,15 @@ ipcMain.handle('steam:is-running', () => {
 });
 
 // Epic account connection
-ipcMain.handle('epic:auth-status', async () => {
+async function epicAuthStatus() {
   try {
     return await require(path.join(app.getAppPath(), 'util/epicAuth.js')).getEpicAuthStatus({ userDataDir: userData, tokenSecret: appSecret() });
   } catch (err) {
     return { configured: false, connected: false, error: String(err && err.message ? err.message : err) };
   }
-});
+}
+
+ipcMain.handle('epic:auth-status', () => epicAuthStatus());
 
 /*
   Epic's services answer no CORS headers, so a fetch from the window fails with a bare "Failed to
@@ -309,7 +312,7 @@ const EPIC_FETCH_HOSTS = new Set([
   'api.epicgames.dev',
 ]);
 
-ipcMain.handle('epic:fetch-json', async (event, { url, method = 'GET', body = null, authenticated = false } = {}) => {
+async function epicFetchJson({ url, method = 'GET', body = null, authenticated = false } = {}) {
   let host = '';
   try {
     host = new URL(String(url)).host;
@@ -341,12 +344,20 @@ ipcMain.handle('epic:fetch-json', async (event, { url, method = 'GET', body = nu
       ...(body == null ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(20000),
     });
-    if (!res.ok) return { ok: false, status: res.status, error: `epic-http-${res.status}` };
+    if (!res.ok) return { ok: false, status: res.status, error: `epic-http-${res.status}`, retryAfterMs: retryAfterToMs(res.headers.get('retry-after')) };
     return { ok: true, status: res.status, json: await res.json() };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
-});
+}
+
+ipcMain.handle('epic:fetch-json', (event, request) => epicFetchJson(request));
+
+// The Watchdog follows a running Epic game with these two (watchdog/util/epicAccountRequest.js):
+// no request asks who is signed in.
+async function answerEpicAccount({ id, request } = {}) {
+  return { epicAccountAnswer: { id, result: await (request ? epicFetchJson(request) : epicAuthStatus()) } };
+}
 
 ipcMain.handle('epic:logout', async () => {
   try {

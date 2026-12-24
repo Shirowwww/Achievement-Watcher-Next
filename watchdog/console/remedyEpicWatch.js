@@ -144,6 +144,9 @@ module.exports.start = async (ctx, roots = remedy.remedyRoots()) => {
   for (const root of roots) attach(root, ctx);
 };
 
+// Whether Remedy's own save already gave this unlock, so the Epic account poll does not repeat it.
+module.exports.hasSeen = (appid, name) => String(appid) === KEY && (baseline.load(KEY)?.unlocked || []).map(String).includes(String(name));
+
 module.exports.stop = () => {
   changes.clear();
   watchers.closeAll();

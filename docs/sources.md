@@ -54,7 +54,7 @@ itself, after each start and every 6 hours; **Refresh now** fetches it at once.
 | Account | What connecting adds |
 |---|---|
 | **Steam** | With the Steam source on **Owned**: **Add the games you own** and **Add the games shared with you through Steam Family** (both off by default, since they make the first scan much longer). A game with nothing to read on this PC is read from your Steam profile, whose game details must be public. **Hide games no longer in your Steam library** removes leftovers. You sign in on Valve's own page. |
-| **Epic Games** | Your unlocks, and with **Owned** your whole library. Names, descriptions and rarity of installed games work without it. |
+| **Epic Games** | Your unlocks, with a popup while you play, and with **Owned** your whole library. Names, descriptions and rarity of installed games work without it. |
 | **Xbox PC** | Unlocks and rarity from Xbox Network, and with **Owned** games played only elsewhere. |
 | **PlayStation** | Your PlayStation games and trophies, with Sony's own rate for each trophy. The sign-in lasts weeks and renews by itself. You can also add a game you do not own by name. A game from another store that also came out on PlayStation shows its real platinum (see [trophy mode](notifications.md#trophy-mode)). |
 | **EA** | The achievements of the EA games on your account, including the ones the EA app does not record on this PC. |

@@ -18,6 +18,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Live popups for Epic Games Store games.** With your Epic account connected in Settings > Accounts, an
+  achievement earned in an Epic game now gets its popup within about 30 seconds, and shows in the
+  library at once.
 - **Achievements only your store account lists.** A game played from another copy now also shows what
   the linked Xbox, Epic or EA account has on top, marked DLC: Forza Horizon 6 goes from Steam's 57 to
   Xbox's 82, Okinawa included.

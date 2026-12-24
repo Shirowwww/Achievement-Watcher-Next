@@ -3090,10 +3090,21 @@ function handleMonitorMessage(msg) {
     else if (msg && msg.desktopNotification) desktopNotifier().show(msg.desktopNotification);
     else if (msg && msg.windowsToast) showMonitorToast(msg.windowsToast);
     else if (msg && msg.playSound) toastSoundPlayer().play(msg.playSound);
+    else if (msg && msg.epicAccount) answerMonitorEpicAccount(msg.epicAccount);
     else if (msg && msg.deckyCommand) handleDeckyCommand(msg.deckyCommand);
     else if (msg && (msg.souvenirCapture || msg.clipRecorder) && process.platform === 'linux') linuxSouvenirs().handle(msg);
   } catch (err) {
     debug.log(`[monitor] message handling failed: ${err.message || err}`);
+  }
+}
+
+async function answerMonitorEpicAccount(request) {
+  const answer = await require('./accounts.js').answerEpicAccount(request);
+  if (!monitorProc || monitorProc.exitCode !== null || monitorProc.killed || !monitorProc.connected) return;
+  try {
+    monitorProc.send(answer);
+  } catch (err) {
+    debug.log(`[epic] could not answer the monitor: ${err.message || err}`);
   }
 }
 

@@ -11,6 +11,7 @@ const { hostPath } = require('../util/winHosts.js');
 const epicIdentity = require('../util/epicIdentity.js');
 const remedyAchievements = require('../util/remedyAchievements.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
 // Every Epic call goes through epicFetchJson, so one breaker there covers the whole source: offline,
 // a 15s timeout per schema and per player refresh otherwise repeats for every owned game.
@@ -233,9 +234,7 @@ async function fetchEpicPublicProductAchievements(productId, locale = 'en') {
   return Array.isArray(data?.achievements) ? data.achievements : [];
 }
 
-// Authenticated: the player's unlock state for one product.
-async function fetchEpicPlayerAchievements(epicAccountId, productId, accessToken, tokenType = 'bearer') {
-  const query = `
+const PLAYER_ACHIEVEMENTS_QUERY = `
     query playerProfileAchievementsByProductId($EpicAccountId: String!, $ProductId: String!) {
       PlayerProfile {
         playerProfile(epicAccountId: $EpicAccountId) {
@@ -251,17 +250,59 @@ async function fetchEpicPlayerAchievements(epicAccountId, productId, accessToken
         }
       }
     }`;
+
+const playerAchievementsBody = (accountId, productId) => ({
+  query: PLAYER_ACHIEVEMENTS_QUERY,
+  variables: { EpicAccountId: String(accountId), ProductId: String(productId) },
+});
+
+// Authenticated: the player's unlock state for one product.
+async function fetchEpicPlayerAchievements(epicAccountId, productId, accessToken, tokenType = 'bearer') {
   const { status, data } = await epicFetchJson(EPIC_GRAPHQL_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `${tokenType} ${accessToken}` },
-    body: JSON.stringify({ query, variables: { EpicAccountId: String(epicAccountId), ProductId: String(productId) } }),
+    body: JSON.stringify(playerAchievementsBody(epicAccountId, productId)),
     authenticated: true,
   });
   if (status >= 400) throw `Epic player achievements ${status}`;
+  return playerRowsOf(data);
+}
+
+function playerRowsOf(data) {
   const profile = data?.data?.PlayerProfile?.playerProfile;
   const inner = profile?.productAchievements?.data || profile?.productAchievements || {};
   return Array.isArray(inner?.playerAchievements) ? inner.playerAchievements : [];
 }
+
+// Epic's rows as {name: {earned, earned_time (s)}}. It only lists what the account has unlocked.
+function playerStateOf(rows) {
+  const out = {};
+  for (const entry of rows) {
+    const pa = entry?.playerAchievement || entry || {};
+    const name = String(pa.achievementName || '').trim();
+    if (!name) continue;
+    const unlocked = pa.unlocked === true || Number(pa.progress) >= 100;
+    const epochMs = pa.unlockDate ? Date.parse(pa.unlockDate) : 0;
+    out[name] = { earned: unlocked, earned_time: unlocked && Number.isFinite(epochMs) && epochMs > 0 ? Math.floor(epochMs / 1000) : 0 };
+  }
+  return out;
+}
+
+/*
+  One live question about one game, asked through `fetchJson` (the app's signed-in bridge). Unlike
+  getAchievements a failure throws, so the Watchdog's poll waits instead of reading an old state.
+*/
+module.exports.fetchAccountUnlocks = async ({ accountId, productId, fetchJson }) => {
+  const answer = await fetchJson({ url: EPIC_GRAPHQL_URL, method: 'POST', body: playerAchievementsBody(accountId, productId), authenticated: true });
+  if (!answer?.ok) {
+    throw Object.assign(new Error(answer?.error || 'Epic did not answer'), { status: Number(answer?.status) || 0, retryAfterMs: Number(answer?.retryAfterMs) || 0 });
+  }
+  const errors = answer.json?.errors;
+  if (Array.isArray(errors) && errors.length && !answer.json?.data?.PlayerProfile?.playerProfile) {
+    throw new Error(`Epic refused the question: ${errors[0]?.message || 'no reason given'}`);
+  }
+  return playerStateOf(playerRowsOf(answer.json));
+};
 
 function schemaCacheFile(sandboxId, locale) {
   return path.join(cacheRoot || '', 'steam_cache', 'epicOfficial', `${String(sandboxId).replace(/[^\w.-]/g, '_')}_${locale}.json`);
@@ -917,6 +958,23 @@ function playerCacheFile(namespace, accountId) {
   return path.join(cacheRoot || '', 'steam_cache', 'epicOfficial', `player_${safe(namespace)}_${safe(accountId)}.json`);
 }
 
+// The account state the library reads, shared with the Watchdog's live poll.
+module.exports.readAccountUnlocks = (namespace, accountId) => readPlayerCache(playerCacheFile(namespace, accountId))?.value || {};
+
+module.exports.writeAccountUnlocks = (namespace, accountId, unlocks) => {
+  const file = playerCacheFile(namespace, accountId);
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    // A library refresh may have stored an unlock since the last poll.
+    const stored = readPlayerCache(file)?.value;
+    const next = { ...stored, ...unlocks };
+    if (stored && JSON.stringify(stored) === JSON.stringify(next)) return;
+    writeFileAtomicSync(file, JSON.stringify(next));
+  } catch (err) {
+    debug.log(`[epic ${namespace}] account state not stored => ${err.message || err}`);
+  }
+};
+
 module.exports.getAchievements = async (appid, { forceRecheck = false, lang = 'english' } = {}) => {
   const data = appid.data || {};
   let epicAuth;
@@ -983,15 +1041,7 @@ module.exports.getAchievements = async (appid, { forceRecheck = false, lang = 'e
     }
   }
 
-  const out = {};
-  for (const entry of players) {
-    const pa = entry?.playerAchievement || entry || {};
-    const name = String(pa.achievementName || '').trim();
-    if (!name) continue;
-    const unlocked = pa.unlocked === true || Number(pa.progress) >= 100;
-    const epochMs = pa.unlockDate ? Date.parse(pa.unlockDate) : 0;
-    out[name] = { earned: unlocked, earned_time: unlocked && Number.isFinite(epochMs) && epochMs > 0 ? Math.floor(epochMs / 1000) : 0 };
-  }
+  const out = playerStateOf(players);
   try {
     fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
     fs.writeFileSync(cacheFile, JSON.stringify(out));
