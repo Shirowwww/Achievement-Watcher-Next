@@ -19,7 +19,7 @@ const { normalizeOptions, normalizeCanvas, canvasFiles, canvasFonts } = require(
 
 // Raised whenever a change here, in engine.js, host.js, base.css or a layout must reach presets
 // that are already installed.
-const ENGINE_VERSION = 14;
+const ENGINE_VERSION = 15;
 
 const THEME_BLOCK_ID = 'aw-san-theme';
 const ENGINE_META = 'aw-san-engine';
@@ -281,6 +281,11 @@ function cleanEmbeddedTheme(dir, theme) {
   const types = {};
   for (const type of engine.TYPES) {
     if (theme.types[type]) types[type] = clean(theme.types[type]);
+  }
+  // A card from the theme's own package may write its colours into its stylesheet.
+  if (layouts || theme.sanRuntime) {
+    const original = (readJson(path.join(dir, PRESET_PACKAGE_FILE)) || {})[ORIGINAL_KEY] || {};
+    for (const type of Object.keys(types)) types[type].awown = sanTheme.pickOwn(original[type] || types[type].awown || types[type]);
   }
   if (!types.main) types.main = types[Object.keys(types)[0]] || {};
   const thresholds = theme.thresholds || {};

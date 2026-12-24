@@ -37,6 +37,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Colours of imported SAN themes.** Changing the text colour or the background did nothing on a theme
+  whose card sets its own, like the PS5 card of a theme pack. Your choice now shows.
 - **Xbox unlocks show right after the import.** A game played from another copy could stay at 0 until
   a manual refresh, and at the next start too.
 - **A failed account import is retried after an hour.** An Xbox, PlayStation or RetroAchievements

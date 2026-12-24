@@ -470,6 +470,29 @@
   }
 
   // Through `translate`, which adds to the transforms SAN's own animations play on the same element.
+  // A card may bring a stylesheet that fixes its colours: those changed in the designer go before it.
+  function applyChosenColours(doc, c, props) {
+    const own = c.awown;
+    if (!own || typeof own !== 'object') return;
+    const paint = (id, name, value) => {
+      for (const element of doc.querySelectorAll('#' + id)) element.style.setProperty(name, value, 'important');
+    };
+    const colourOf = (look, key) => (look.usecustomfontcolors ? look[key] : look.fontcolor);
+    for (const line of ['unlockmsg', 'title', 'desc']) {
+      const key = line + 'fontcolor';
+      if (props['--' + key] && colourOf(c, key) !== colourOf(own, key)) paint(line, 'color', props['--' + key]);
+    }
+    if (!['bgstyle', 'primarycolor', 'secondarycolor', 'gradientangle'].some((key) => c[key] !== own[key])) return;
+    if (c.bgstyle === 'solid') {
+      paint('bg', 'background-image', 'none');
+      paint('bg', 'background-color', props['--primarycolor']);
+    } else if (c.bgstyle === 'gradient') {
+      paint('bg', 'background-image', 'linear-gradient(' + props['--gradientangle'] + ', ' + props['--primarycolor'] + ', ' + props['--secondarycolor'] + ')');
+    } else if (c.bgstyle === 'gameart') {
+      paint('bg', 'background', props['--bgimg'] + ' center / cover no-repeat');
+    }
+  }
+
   function placeParts(doc, parts) {
     if (!parts || typeof parts !== 'object') return;
     for (const part of Object.keys(PART_ELEMENTS)) {
@@ -600,6 +623,7 @@
 
     for (const name of Object.keys(props)) html.style.setProperty(name, props[name]);
     html.style.setProperty('--bodyopacity', '1');
+    applyChosenColours(doc, c, props);
 
     // The card says when it is done: SAN's `animend` runs for the display time, then the page fades.
     let ended = false;

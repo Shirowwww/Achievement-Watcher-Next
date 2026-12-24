@@ -168,7 +168,12 @@ const SAN_FIELDS = {
 };
 
 // AW Next's own settings, kept beside SAN's: elements of the card moved by hand in the designer, or hidden.
-const AW_FIELDS = { awparts: { kind: 'parts' } };
+// `awown` holds what the theme itself came with for these keys: the engine tells a changed one by it.
+const AW_FIELDS = { awparts: { kind: 'parts' }, awown: { kind: 'own' } };
+const OWN_KEYS = [
+  'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
+  'bgstyle', 'primarycolor', 'secondarycolor', 'gradientangle',
+];
 
 // The card's elements the designer may move or hide, and how far.
 const SAN_MOVABLE = Object.keys(PART_ELEMENTS);
@@ -237,6 +242,15 @@ function baseName(value) {
   the file a path-valued key names (copying it as a side effect) or '' when it is not available;
   it is the only way a path survives. Returns the clean object and what happened to each key.
 */
+function pickOwn(source) {
+  const out = {};
+  for (const key of OWN_KEYS) {
+    const value = source && Object.prototype.hasOwnProperty.call(source, key) ? source[key] : undefined;
+    if (['string', 'number', 'boolean'].includes(typeof value)) out[key] = typeof value === 'string' ? cleanText(value, 40) : value;
+  }
+  return out;
+}
+
 function cleanCustomisation(raw, { resolveAsset, layouts = [] } = {}) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const resolve = typeof resolveAsset === 'function' ? resolveAsset : () => '';
@@ -305,6 +319,8 @@ function cleanValue(key, value, spec, resolve, report, cards) {
       return cleanIcons(value, resolve, report, cards);
     case 'parts':
       return cleanParts(value);
+    case 'own':
+      return pickOwn(value);
   }
 }
 
@@ -368,6 +384,8 @@ function extensionOf(name) {
 
 module.exports = {
   SAN_FIELDS,
+  OWN_KEYS,
+  pickOwn,
   SAN_INTERNAL,
   SAN_MOVABLE,
   PART_SHIFT,

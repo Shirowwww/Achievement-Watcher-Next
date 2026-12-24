@@ -73,6 +73,7 @@ async function draw(browser, dir, theme, unlock) {
     rarity: getComputedStyle(document.documentElement).getPropertyValue('--raritycolor1').trim(),
     logo: getComputedStyle(document.documentElement).getPropertyValue('--gamelogo').trim(),
     evil: window.evil,
+    colours: { title: getComputedStyle(document.getElementById('title')).color, desc: getComputedStyle(document.getElementById('desc')).color, bg: getComputedStyle(document.getElementById('bg')).backgroundColor },
     font: [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Glow Sans'),
   }));
   await page.close();
@@ -115,4 +116,39 @@ test('a card a theme package brought is drawn and filled like SAN own cards', { 
   assert.equal(plat.drawn.tier, 'plat');
   assert.equal(plat.drawn.title, 'Absolute Perfection');
   assert.equal(plat.drawn.desc, 'Completed all achievements');
+});
+
+test('colours changed in the designer win over those a brought card fixes in its stylesheet', { timeout: 60000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
+  if (!browser) return t.skip(skipReason(failures));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-san-package-colours-'));
+  t.after(async () => {
+    await closeBrowser(browser, userDataDir);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const file = path.join(root, 'patcher.san');
+  const fixed = Buffer.from('\nbody .wrapper#bg { background: #15161a !important; }\n#title, #desc { color: #b8c5c6 !important; }\n');
+  const listed = entries().map((entry) => (entry.name.endsWith('styles.css') ? { ...entry, data: Buffer.concat([entry.data, fixed]) } : entry));
+  fs.writeFileSync(file, rawZip(listed));
+  const out = sanPackage.installPackage({ file, groups: ['Glow/GLOW'], presetsDir: path.join(root, 'presets'), soundsDir: path.join(root, 'sounds'), sanImagesDir: '' });
+  assert.equal(out.ok, true, out.error);
+  const dir = path.join(root, 'presets', 'GLOW');
+  const colours = async () => {
+    const { drawn, errors } = await draw(browser, dir, out.installed[0].theme, { rarityTier: 'bronze', rarityMode: 'trophy', unlockRate: 60 });
+    assert.deepEqual(errors, []);
+    return drawn.colours;
+  };
+  const theirs = { title: 'rgb(184, 197, 198)', desc: 'rgb(184, 197, 198)', bg: 'rgb(21, 22, 26)' };
+  assert.deepEqual(await colours(), theirs);
+
+  sanEngine.updateLook(dir, { type: 'main', changes: { glowsize: 80 } });
+  assert.deepEqual(await colours(), theirs, 'another setting leaves the card its own colours');
+
+  sanEngine.updateLook(dir, { type: 'main', changes: { usecustomfontcolors: true, titlefontcolor: '#ff0000', bgstyle: 'solid', primarycolor: '#00ff00' } });
+  const changed = await colours();
+  assert.equal(changed.title, 'rgb(255, 0, 0)');
+  assert.equal(changed.bg, 'rgb(0, 255, 0)');
+
+  sanEngine.restoreLook(dir);
+  assert.deepEqual(await colours(), theirs);
 });
