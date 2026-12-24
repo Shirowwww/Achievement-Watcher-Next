@@ -53,6 +53,20 @@ test('reconcile pre-fills confident installs and creates empty entries for ambig
   assert.strictEqual(ambiguous.exe, '');
 });
 
+test('reconcile finds a lost exe again by the binary already watched for the game', async () => {
+  const gameDir = tmpGame('watched');
+  for (const name of ['DS2.exe', 'crs-handler.exe', 'crs-video.exe']) writeBytes(path.join(gameDir, name));
+  const game = { appid: '3280350', name: 'DEATH STRANDING 2: ON THE BEACH', gameDir };
+  const exeOf = async () => (await exeList.list()).find((e) => String(e.appid) === game.appid).exe;
+
+  await exeList.reconcile([game]);
+  assert.strictEqual(await exeOf(), '');
+
+  fs.writeFileSync(path.join(userData, 'cfg', 'gameIndex.json'), JSON.stringify([{ appid: game.appid, name: game.name, binary: 'DS2.exe' }]));
+  await exeList.reconcile([game]);
+  assert.strictEqual(await exeOf(), path.join(gameDir, 'DS2.exe'));
+});
+
 test('reconcile trusts a launcher-provided exe even without a gameDir', async () => {
   const exePath = path.join(tmpGame('authoritative'), 'LauncherKnown.exe');
   writeBytes(exePath);

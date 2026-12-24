@@ -38,6 +38,8 @@ renamed in 3.9.0 and the history is kept under one file.
   a manual refresh, and at the next start too.
 - **A failed account import is retried after an hour.** An Xbox, PlayStation or RetroAchievements
   import that failed or found nothing used to wait up to six hours, and the logs now say what happened.
+- **A lost game executable is found again (#295).** When AW Next already watches a game by its file
+  name, it now sets that file by itself instead of leaving an orange dot and "Executable not found".
 - **Xbox, Epic and EA unlocks in every language.** In Russian, Japanese, Arabic and other non-Latin
   alphabets, they never reached the copy installed on the PC.
 - **Update now works on an offer left waiting (#301).** Accepting an update hours later now gets the

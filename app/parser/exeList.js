@@ -272,6 +272,7 @@ function clearUnpickedAmong(entries) {
 module.exports.reconcile = async (games) => {
   const goldberg = require(path.join(__dirname, 'goldberg.js'));
   const exeDetect = require(path.join(__dirname, 'exeDetect.js'));
+  const gameIndex = require(path.join(__dirname, 'gameIndex.js'));
   let changed = 0;
   try {
     // Read here, with no await before the save below, for the same reason as updateEntry().
@@ -445,7 +446,11 @@ module.exports.reconcile = async (games) => {
       const gameDirKey = path.resolve(g.gameDir).toLowerCase();
       if (takenGameDirs.has(gameDirKey)) continue;
       const emu = goldberg.detectEmulator(g.gameDir);
-      const res = exeDetect.detectConfident(g.gameDir, g.name, { dllPaths: emu.dll, taken: blocked, takenGameDirs, ...exeHintsFor(g) });
+      const store = exeHintsFor(g);
+      // The binary already watched for this game settles a folder whose names say nothing (DS2.exe).
+      const watched = (gameIndex.get(g.appid) || {}).binary;
+      const hints = watched ? [...store.hints, watched] : store.hints;
+      const res = exeDetect.detectConfident(g.gameDir, g.name, { dllPaths: emu.dll, taken: blocked, takenGameDirs, ...store, hints });
       if (res && !blocked.has(res.full.toLowerCase())) {
         e.exe = res.full;
         taken.add(res.full.toLowerCase());
