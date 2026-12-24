@@ -14,6 +14,8 @@ const { makeTempDir } = require('../helpers/tempDir');
 
 const tmp = makeTempDir('aw-second-appid-');
 const userData = path.join(tmp, 'userData');
+const publicDir = path.join(tmp, 'Public');
+process.env.PUBLIC = publicDir;
 fs.mkdirSync(path.join(userData, 'cfg'), { recursive: true });
 
 const originalLoad = Module._load;
@@ -168,4 +170,48 @@ test('the loader of a folder further down does not rename the game above it', as
   write(path.join(root, 'Some Hub', 'Hub.exe'), pe32());
   sceneGame(path.join(root, 'Some Hub'), 'Bonus Game', '730021');
   assert.deepEqual(idsOf(await scan({ root })), ['730020']);
+});
+
+// Ace Combat Zero (#295): a bonus game whose RUNE crack carries the main game's appid. Its real one is
+// set by hand, which writes steam_settings\steam_appid.txt, while the crack keeps saving under its own.
+function sceneCopy(name, iniAppid) {
+  const root = path.join(tmp, `scene-${(copies += 1)}`);
+  sceneGame(root, name, iniAppid);
+  write(path.join(root, name, 'steam_emu.ini'), `[Settings]\r\nAppId=${iniAppid}\r\n### Game data is stored at %PUBLIC%\\Documents\\Steam\\RUNE\\${iniAppid}\r\n`);
+  return { root, dir: path.join(root, name) };
+}
+function runeSave(appid, names) {
+  const dir = path.join(publicDir, 'Documents', 'Steam', 'RUNE', appid);
+  write(path.join(dir, 'achievements.ini'), names.map((name, i) => `[${name}]\r\nAchieved=1\r\nUnlockTime=${100 + i}\r\n`).join(''));
+  return { appid, source: 'Rune', data: { type: 'file', path: dir } };
+}
+
+test('an appid set by hand on a scene crack keeps the unlocks saved under the crack’s own', async () => {
+  const game = sceneCopy('Ace Combat Zero', '740010');
+  const record = runeSave('740010', ['ACHIEVEMENT_00']);
+  appidOverride.set(game.dir, '740011');
+  write(path.join(game.dir, 'steam_settings', 'steam_appid.txt'), '740011');
+
+  const list = await scan(game, [record]);
+
+  assert.deepEqual(idsOf(list), ['740011']);
+  assert.deepEqual(list[0].data.aliasSavePaths, [record.data.path]);
+  assert.equal(links()['740010'], '740011', 'a live unlock goes to that card too');
+});
+
+test('a second appid with unlocks in a scene save keeps its card', async () => {
+  const game = sceneCopy('Some Game', '740020');
+  write(path.join(game.dir, 'steam_appid.txt'), '740021');
+  const other = runeSave('740021', ['WIN']);
+  assert.deepEqual(idsOf(await scan(game, [other])), ['740020', '740021']);
+});
+
+test('an appid set by hand leaves the main game alone when it is installed too', async () => {
+  const game = sceneCopy('Bonus Game', '740030');
+  sceneGame(game.root, 'Main Game', '740030');
+  const record = runeSave('740030', ['MAIN_WIN']);
+  appidOverride.set(game.dir, '740031');
+  write(path.join(game.dir, 'steam_settings', 'steam_appid.txt'), '740031');
+  assert.deepEqual(idsOf(await scan(game, [record])), ['740030', '740031']);
+  assert.equal(links()['740030'], undefined);
 });

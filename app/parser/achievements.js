@@ -2411,7 +2411,8 @@ function isSameGameSave(folder, steamSettings) {
   try {
     saved = JSON.parse(fs.readFileSync(path.join(folder, 'achievements.json'), 'utf8'));
   } catch (err) {
-    return err.code === 'ENOENT';
+    // A scene crack's achievements.ini is a save too, only not one compared here.
+    return err.code === 'ENOENT' && !steam.holdsSaveFile(folder);
   }
   const names = Object.keys(saved || {});
   const known = new Set(goldberg.readLocalSchema(steamSettings).map((entry) => entry && entry.name));
@@ -2433,12 +2434,18 @@ function foldShortcutSaves(found, data) {
     if (entries.length === 0 && !found.some((g) => g.otherAppids && g.otherAppids.length > 0)) return none;
     const games = found.filter((g) => g.gameDir && g.appid && /^[0-9]+$/.test(String(g.appid))).map((g) => ({ ...g, appid: String(g.appid) }));
     const settingsOf = (game) => game.steamSettings || path.join(game.gameDir, 'steam_settings');
+    const sceneFolder = (id, game) => {
+      const loader = crackLoaderDetect.detectWorkingCrackLoader(game.gameDir, { scanMemo: true });
+      const save = loader && userDir.sceneSaveFallback(loader.dir, id);
+      return save ? save.path : '';
+    };
     const folderFor = (id, game) =>
-      goldberg.redirectedSaveDir({ steamSettings: settingsOf(game), appid: id }) || goldbergSaveFolder(game.emulator === 'goldberg' ? 'goldberg' : 'gbe', id, game.gameDir);
+      goldberg.redirectedSaveDir({ steamSettings: settingsOf(game), appid: id }) || sceneFolder(id, game) || goldbergSaveFolder(game.emulator === 'goldberg' ? 'goldberg' : 'gbe', id, game.gameDir);
     const ownIds = new Set(games.map((game) => game.appid));
     for (const game of games) {
       const others = game.otherAppids || [];
       game.otherAppids = others.filter((id) => {
+        if (id === game.runsAs) return true;
         const folder = folderFor(id, game);
         // A card reading another folder must hold nothing: that folder is not read with this game's.
         const elsewhere = data.filter((record) => record && String(record.appid) === id && record.data?.path && pathKey(record.data.path) !== pathKey(folder));
@@ -2447,7 +2454,9 @@ function foldShortcutSaves(found, data) {
       for (const id of others) if (!game.otherAppids.includes(id)) ownIds.add(id);
     }
     // A cache import with nothing on disk is no game of its own either, unless its unlocks are remembered.
-    const isSaveFolder = (record) => isEmuSaveRecord(record) || (recordPrecedence(record) < 0 && !rememberedGames.isRecorded(userDataDir(), record.appid));
+    const runsAsFolders = new Set(games.filter((game) => game.runsAs).map((game) => pathKey(folderFor(game.runsAs, game))));
+    const isRunsAsSave = (record) => record?.data?.type === 'file' && !!record.data.path && runsAsFolders.has(pathKey(record.data.path));
+    const isSaveFolder = (record) => isEmuSaveRecord(record) || isRunsAsSave(record) || (recordPrecedence(record) < 0 && !rememberedGames.isRecorded(userDataDir(), record.appid));
     const result = shortcutSaveIds.foldAliasSaves({ data, games, entries, isSaveFolder, folderFor });
     const file = shortcutSaveIds.idsFile(userDataDir());
     const liveIds = new Set([...entries.map((entry) => entry.id), ...shortcutSaveIds.recordedAppids(file)]);
@@ -2477,6 +2486,8 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
       const chosen = g.gameDir && g.otherAppids.length > 0 ? appidOverride.get(g.gameDir) : null;
       if (!chosen || !g.otherAppids.includes(chosen)) continue;
       g.otherAppids = [g.appid, ...g.otherAppids.filter((id) => id !== chosen)];
+      // The emulator keeps saving under its own appid: the user said whose unlocks those are.
+      g.runsAs = g.appid;
       g.appid = chosen;
     }
     recordSaveRedirects(found);
