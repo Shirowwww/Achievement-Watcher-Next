@@ -553,6 +553,20 @@ test('a line of a SAN theme takes a font and a weight of its own, copied in and 
   assert.equal(main().titleawfont, '');
 });
 
+test('a font a shared SAN preset came with is still there to go back to', (t) => {
+  const dir = scratch(t);
+  const copy = path.join(dir, 'assets', 'aw-font-Theirs.ttf');
+  fs.mkdirSync(path.dirname(copy), { recursive: true });
+  fs.writeFileSync(copy, 'font');
+  sanEngine.writePresetFiles(dir, sampleTheme({ main: { preset: 'ps5', titleawfont: 'Theirs.ttf' } }), { name: 'Shared' });
+  sanEngine.updateLook(dir, { type: 'main', changes: { titleawfont: 'Mine.ttf' }, readFont: (name) => (name === 'Mine.ttf' ? Buffer.from('mine') : null) });
+  sanEngine.updateAwSettings(dir, { tierPictures: 'gold' });
+  sanEngine.restoreLook(dir);
+  assert.equal(sanEngine.lookOf(dir).values.main.titleawfont, 'Theirs.ttf');
+  assert.ok(fs.existsSync(copy));
+  assert.ok(!fs.existsSync(path.join(dir, 'assets', 'aw-font-Mine.ttf')));
+});
+
 test('a SAN preset carries items added on top of its card, with their pictures, and drops them again', (t) => {
   const dir = scratch(t);
   const shared = scratch(t);

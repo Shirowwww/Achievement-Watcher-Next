@@ -488,7 +488,8 @@ function readTheme(dir) {
 
 /*
   Brings in the fonts these looks name, `readFont(name)` answering a checked file's bytes or null,
-  and removes the copies none of them names any more. The theme's own files are never touched.
+  and removes the copies neither they nor the theme as imported name any more: some fonts came with
+  a shared preset, and nothing else holds them.
 */
 function syncLineFonts(dir, looks, readFont) {
   const folder = path.join(dir, 'assets');
@@ -501,7 +502,8 @@ function syncLineFonts(dir, looks, readFont) {
     fs.writeFileSync(target, bytes);
   }
   if (!fs.existsSync(folder)) return;
-  const kept = new Set(wanted.map((font) => font.file));
+  const original = (readJson(path.join(dir, PRESET_PACKAGE_FILE)) || {})[ORIGINAL_KEY] || {};
+  const kept = new Set([...wanted, ...sanTheme.lineFontFiles(Object.values(original))].map((font) => font.file));
   for (const file of fs.readdirSync(folder)) if (file.startsWith(engine.FONT_FILE_PREFIX) && !kept.has(file)) fs.rmSync(path.join(folder, file), { force: true });
 }
 
