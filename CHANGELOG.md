@@ -41,7 +41,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Emulator offer on an ignored warning.** Game Health still said AW Next could replace a crack that
   records nothing after you ignored that warning, but the button was gone. It now stays.
 - **Renamed ColdClient loader.** Game Health said no loader matched the game when the release had renamed
-  it, for example to `Launcher.exe`. AW Next now recognises it whatever its name.
+  it, for example to `Launcher.exe`. AW Next now recognises it whatever its name,
+  and no longer reports another game ID that the loader overrides.
 - **Your game saves when a crack is replaced.** Many games file their saves under a Steam ID, so with
   another emulator they seemed to start over. AW Next now keeps that ID, brings over the Steam Cloud
   files CODEX, RUNE and TENOKE held, puts a copy of the saves in the backup and says what it found.

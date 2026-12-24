@@ -1343,7 +1343,7 @@ function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesR
   // steam_appid.txt (GBE reads the appid from here or the dll name). A ColdClient loader with its own
   // AppId= never reads it, and coldClient.diagnose() checks that id instead.
   const appidTxt = path.join(steamSettings, 'steam_appid.txt');
-  const loaderConfig = loaderSettings ? coldClient.readConfig(servingLoader.dir) : null;
+  const loaderConfig = loaderSettings || runsBesideSettings ? coldClient.readConfig(settingsParent) : null;
   // The loader names the game itself.
   const loaderNamesAppid = Boolean(loaderConfig && loaderConfig.appIdFromIni);
   if (!loaderNamesAppid && fs.existsSync(appidTxt)) {

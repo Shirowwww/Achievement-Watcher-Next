@@ -92,3 +92,20 @@ test('ColdClient hands the game its appid as a number', (t) => {
   const config = coldClient.readConfig(dir);
   assert.equal(config && config.appId, '358090');
 });
+
+test('a steam_appid.txt the ColdClient loader overrides is no mismatch, with GBE in the exe folder too', (t) => {
+  // Dishonored RHCP, 24/12/2026: AppId=205100 in the ini, the regional 217980 in steam_appid.txt.
+  const dir = makeTempDir('aw-cold-appid-');
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const exe = write(path.join(dir, 'Binaries', 'Win32', 'Game.exe'), 'x'.repeat(5000));
+  write(path.join(dir, 'Binaries', 'Win32', 'steam_api.dll'), 'GBE reads steam_settings');
+  write(path.join(dir, 'steamclient.dll'), 'GBE reads steam_settings');
+  write(path.join(dir, 'steam_settings', 'steam_appid.txt'), '217980');
+  write(path.join(dir, 'steam_settings', 'configs.main.ini'), '[main::general]\n');
+  const mismatches = (appId) => {
+    write(path.join(dir, 'ColdClientLoader.ini'), `[SteamClient]\r\nExe=Binaries/Win32/Game.exe\r\nAppId=${appId}\r\n`);
+    return goldberg.diagnose({ gameDir: dir, appid: '205100', exe }).issues.filter((issue) => issue.code === 'APPID_MISMATCH').length;
+  };
+  assert.equal(mismatches(''), 1, 'with no AppId= the loader reads that file');
+  assert.equal(mismatches('205100'), 0);
+});
