@@ -497,6 +497,12 @@ function createPresetDesigner({
     frame.srcdoc = sanLive.html;
   }
 
+  // A font picked for a line is shown from the shared folder: the preset gets its copy on saving.
+  function sanLineFonts(types) {
+    const found = sanThemeSchema.lineFontFiles(Object.values(types)).map(({ name, file }) => [`assets/${file}`, presetAssetUrl(name)]);
+    return Object.fromEntries(found.filter(([, uri]) => uri));
+  }
+
   function drawSanLive(frame, state, { hold = true } = {}) {
     const live = sanLive;
     if (!live) return Promise.resolve(false);
@@ -504,6 +510,7 @@ function createPresetDesigner({
     const payload = live.payloads[state] || live.payloads.normal;
     return sanLivePreview.draw(frame, {
       theme: live.theme,
+      assets: sanLineFonts(live.theme.types),
       payload,
       hold,
       // Back to holding the card once it has played out.
@@ -2837,6 +2844,8 @@ function createPresetDesigner({
     onRestore: () => saveSanLook({ restore: true }),
     onDrawnBy: (state, source) => saveSanSetting({ states: { [state]: source } }),
     onTierPictures: setSanTierPictures,
+    fonts: () => presetFonts.map((font) => font.name),
+    importFont: () => loggedImport(importCanvasFont)(),
     onHistory: (kind) => {
       if (sanItems && kind === 'record') noteSanStep('look');
       else if (sanItems && kind === 'change') sanRedo = [];

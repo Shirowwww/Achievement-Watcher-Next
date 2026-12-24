@@ -522,6 +522,37 @@ test('a SAN preset has its own settings edited, checked, and can go back to the 
   assert.equal(sanEngine.lookOf(scratch(t)), null);
 });
 
+test('a line of a SAN theme takes a font and a weight of its own, copied in and dropped with it', (t) => {
+  const dir = scratch(t);
+  const other = scratch(t);
+  sanEngine.writePresetFiles(dir, sampleTheme({ main: { preset: 'ps5' } }), { name: 'Fonts' });
+  sanEngine.writePresetFiles(other, sampleTheme({ main: { preset: 'ps5' } }), { name: 'Other' });
+  const copy = path.join(dir, 'assets', 'aw-font-Inter.ttf');
+  const readFont = (name) => (name === 'Inter.ttf' ? Buffer.from('font') : null);
+  const main = () => sanEngine.lookOf(dir).values.main;
+  assert.equal(main().titleawfont, '', 'offered with a value to undo back to');
+
+  sanEngine.updateLook(dir, { type: 'main', changes: { titleawfont: 'Inter.ttf', titleawweight: '400', descawfont: '../evil.ttf', descawweight: '1;}' }, readFont });
+  assert.equal(main().titleawfont, 'Inter.ttf');
+  assert.equal(main().titleawweight, '400');
+  assert.equal(main().descawfont, '', 'a path is not a font name');
+  assert.equal(main().descawweight, '', 'a weight is one of the list');
+  assert.equal(fs.readFileSync(copy, 'utf8'), 'font');
+
+  sanEngine.updateLook(dir, { type: 'main', changes: { glow: true } });
+  assert.ok(fs.existsSync(copy), 'another setting keeps it');
+
+  sanEngine.updateAwSettings(other, { states: { gold: dir } });
+  assert.ok(fs.existsSync(path.join(other, 'assets', 'aw-font-Inter.ttf')), 'a tier drawn by this theme brings its font');
+
+  sanEngine.updateLook(dir, { type: 'main', changes: { titleawfont: '' } });
+  assert.ok(!fs.existsSync(copy), 'no line uses it any more');
+  sanEngine.updateLook(dir, { type: 'main', changes: { titleawfont: 'Inter.ttf' }, readFont });
+  sanEngine.restoreLook(dir);
+  assert.ok(!fs.existsSync(copy));
+  assert.equal(main().titleawfont, '');
+});
+
 test('a SAN preset carries items added on top of its card, with their pictures, and drops them again', (t) => {
   const dir = scratch(t);
   const shared = scratch(t);

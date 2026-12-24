@@ -74,6 +74,9 @@ async function draw(browser, dir, theme, unlock) {
     logo: getComputedStyle(document.documentElement).getPropertyValue('--gamelogo').trim(),
     evil: window.evil,
     colours: { title: getComputedStyle(document.getElementById('title')).color, desc: getComputedStyle(document.getElementById('desc')).color, bg: getComputedStyle(document.getElementById('bg')).backgroundColor },
+    weights: { title: getComputedStyle(document.getElementById('title')).fontWeight, desc: getComputedStyle(document.getElementById('desc')).fontWeight },
+    fonts: { title: getComputedStyle(document.getElementById('title')).fontFamily, desc: getComputedStyle(document.getElementById('desc')).fontFamily },
+    lineFont: [...document.fonts].filter((face) => /aw-line-title/.test(face.family)).map((face) => face.status),
     font: [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Glow Sans'),
   }));
   await page.close();
@@ -151,4 +154,30 @@ test('colours changed in the designer win over those a brought card fixes in its
 
   sanEngine.restoreLook(dir);
   assert.deepEqual(await colours(), theirs);
+});
+
+test('a font and a weight chosen for a line win over the card stylesheet, on that line only', { timeout: 60000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
+  if (!browser) return t.skip(skipReason(failures));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-san-package-fonts-'));
+  t.after(async () => {
+    await closeBrowser(browser, userDataDir);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const file = path.join(root, 'patcher.san');
+  const fixed = Buffer.from('\n#title, #desc { font-family: "Arial" !important; font-weight: 700 !important; }\n');
+  const listed = entries().map((entry) => (entry.name.endsWith('styles.css') ? { ...entry, data: Buffer.concat([entry.data, fixed]) } : entry));
+  fs.writeFileSync(file, rawZip(listed));
+  const out = sanPackage.installPackage({ file, groups: ['Glow/GLOW'], presetsDir: path.join(root, 'presets'), soundsDir: path.join(root, 'sounds'), sanImagesDir: '' });
+  assert.equal(out.ok, true, out.error);
+  const dir = path.join(root, 'presets', 'GLOW');
+  const face = fs.readFileSync(path.join(__dirname, '../../app/util/sanEngine/fonts/Mandali-Regular.woff2'));
+  sanEngine.updateLook(dir, { type: 'main', changes: { titleawfont: 'My font.woff2', titleawweight: '400' }, readFont: () => face });
+  const { drawn, errors } = await draw(browser, dir, out.installed[0].theme, { rarityTier: 'bronze', rarityMode: 'trophy', unlockRate: 60 });
+  assert.deepEqual(errors, []);
+  assert.match(drawn.fonts.title, /^"?aw-line-title/);
+  assert.notDeepEqual(drawn.lineFont, ['error'], 'read from the preset own copy');
+  assert.equal(drawn.weights.title, '400');
+  assert.equal(drawn.weights.desc, '700');
+  assert.match(drawn.fonts.desc, /Arial/);
 });

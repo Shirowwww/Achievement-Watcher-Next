@@ -35,6 +35,11 @@
 
   // The elements the designer may move or hide (`awparts`), by the ids SAN's layouts give them. A
   // two-part card repeats its ids: both halves follow.
+  // Fonts chosen in the designer sit beside the theme's own files under this prefix.
+  const FONT_FILE_PREFIX = 'aw-font-';
+  // A bundled family whose only face is a bold one, and the family that holds its regular face.
+  const LIGHTER_FACE = { 'Titillium Web': 'Titillium Web Regular' };
+  const REGULAR_MAX = 500;
   const PART_ELEMENTS = { unlockmsg: ['unlockmsg'], title: ['title'], desc: ['desc'], icon: ['achiconwrapper', 'iconbg'], logo: ['logo'] };
 
   // SAN's tier names for an unlock rate, rarest last.
@@ -493,6 +498,34 @@
     }
   }
 
+  /*
+    The font and weight chosen for a line, over whatever the card's stylesheet says. A font is loaded
+    from the preset's own copy; a variable one, told by its usual name, opens its whole weight range.
+  */
+  function applyChosenFonts(doc, c, url) {
+    let faces = '';
+    for (const line of ['unlockmsg', 'title', 'desc']) {
+      const file = c[line + 'awfont'];
+      const weight = c[line + 'awweight'];
+      if (!file && !weight) continue;
+      const family = 'aw-line-' + line;
+      if (file) {
+        const range = /variable|wght/i.test(file) ? ' font-weight: 100 900;' : '';
+        const source = String(url('assets/' + FONT_FILE_PREFIX + file)).replace(/["\\]/g, '\\$&');
+        faces += '@font-face { font-family: "' + family + '"; src: url("' + source + '");' + range + ' font-display: block; }\n';
+      }
+      for (const element of doc.querySelectorAll('#' + line)) {
+        if (file) element.style.setProperty('font-family', '"' + family + '", "Segoe UI", sans-serif', 'important');
+        if (weight) element.style.setProperty('font-weight', weight, 'important');
+        if (file || !weight || Number(weight) > REGULAR_MAX) continue;
+        const families = doc.defaultView.getComputedStyle(element).fontFamily;
+        const drawn = families.split(',').map((name) => name.trim().replace(/^["']|["']$/g, '')).find((name) => name !== 'customfont' || c.customfont);
+        if (LIGHTER_FACE[drawn]) element.style.setProperty('font-family', '"' + LIGHTER_FACE[drawn] + '", ' + families, 'important');
+      }
+    }
+    return faces;
+  }
+
   function placeParts(doc, parts) {
     if (!parts || typeof parts !== 'object') return;
     for (const part of Object.keys(PART_ELEMENTS)) {
@@ -612,12 +645,16 @@
       }
     }
 
+    let fontCss = applyChosenFonts(doc, c, url);
     if (c.customfont) {
-      const face = doc.createElement('style');
-      face.id = 'aw-san-font';
-      face.textContent =
+      fontCss +=
         '@font-face { font-family: "customfont"; src: url("' + String(url(c.customfont)).replace(/["\\]/g, '\\$&') + '"); }\n' +
         '.wrapper#achcont > .wrapper#achcontent { font-family: "customfont" !important; }';
+    }
+    if (fontCss) {
+      const face = doc.createElement('style');
+      face.id = 'aw-san-font';
+      face.textContent = fontCss;
       doc.head.appendChild(face);
     }
 
@@ -678,6 +715,8 @@
     TYPES: TYPES,
     TEXT_SLOTS: TEXT_SLOTS,
     PART_ELEMENTS: PART_ELEMENTS,
+    FONT_FILE_PREFIX: FONT_FILE_PREFIX,
+    LIGHTER_FACE: LIGHTER_FACE,
     placeParts: placeParts,
     layoutOf: layoutOf,
     layoutSpec: layoutSpec,

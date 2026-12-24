@@ -24,6 +24,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Lists from companion programs.** A tool that tracks a game AW Next cannot read can put its own
   achievement list next to its save, and the game shows with its unlocks and popups. The format is in
   [Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html#lists-from-a-companion-program).
+- **Fonts and weights on imported SAN themes.** Settings > Notification presets > Edit a preset > Text:
+  the heading, the title and the description can each take a font file of yours and their own weight.
 - **Smaller profile backups.** Settings > Advanced > Profile backup > Include undo copies: turn it off
   to leave out the copies that undo emulator fixes and achievement resets. On by default, and followed
   by automatic backups too.

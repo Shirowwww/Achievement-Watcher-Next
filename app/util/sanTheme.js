@@ -7,7 +7,8 @@
 */
 
 const path = require('path');
-const { LAYOUT_IDS, PART_ELEMENTS } = require('./sanEngine/engine.js');
+const { LAYOUT_IDS, PART_ELEMENTS, FONT_FILE_PREFIX } = require('./sanEngine/engine.js');
+const { FONT_NAME_RE } = require('./presetSchema.js');
 
 // The id a card brought by a theme package may have: it names a file and a CSS selector.
 const CUSTOM_CARD_RE = /^[a-z][a-z0-9]{0,31}$/;
@@ -169,7 +170,13 @@ const SAN_FIELDS = {
 
 // AW Next's own settings, kept beside SAN's: elements of the card moved by hand in the designer, or hidden.
 // `awown` holds what the theme itself came with for these keys: the engine tells a changed one by it.
-const AW_FIELDS = { awparts: { kind: 'parts' }, awown: { kind: 'own' } };
+// A line's font and weight are '' until chosen; the font is a file of the designer's fonts folder.
+const FONT_WEIGHTS = ['300', '400', '500', '600', '700', '800', '900'];
+const AW_FIELDS = {
+  awparts: { kind: 'parts' },
+  awown: { kind: 'own' },
+  ...Object.fromEntries(TEXT_ELEMENTS.flatMap((line) => [[`${line}awfont`, { kind: 'font' }], [`${line}awweight`, oneOf('', ...FONT_WEIGHTS)]])),
+};
 const OWN_KEYS = [
   'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
   'bgstyle', 'primarycolor', 'secondarycolor', 'gradientangle',
@@ -194,6 +201,12 @@ function cleanParts(value) {
     if (Object.keys(place).length) out[part] = place;
   }
   return out;
+}
+
+// The fonts chosen for the lines of these looks, as the files their preset keeps in assets/.
+function lineFontFiles(looks) {
+  const names = looks.flatMap((look) => TEXT_ELEMENTS.map((line) => look && look[`${line}awfont`]));
+  return [...new Set(names.filter((name) => typeof name === 'string' && FONT_NAME_RE.test(name)))].map((name) => ({ name, file: FONT_FILE_PREFIX + name }));
 }
 
 const SAN_INTERNAL = new Set(['usertheme', 'synctheme', 'shortcut', 'ssenabled', 'elemsmatch', 'ovpos', 'ovmatch', 'ovx', 'ovy']);
@@ -317,6 +330,8 @@ function cleanValue(key, value, spec, resolve, report, cards) {
     }
     case 'icons':
       return cleanIcons(value, resolve, report, cards);
+    case 'font':
+      return typeof value === 'string' && (!value || FONT_NAME_RE.test(value)) ? value : undefined;
     case 'parts':
       return cleanParts(value);
     case 'own':
@@ -384,7 +399,9 @@ function extensionOf(name) {
 
 module.exports = {
   SAN_FIELDS,
+  AW_FIELDS,
   OWN_KEYS,
+  lineFontFiles,
   pickOwn,
   SAN_INTERNAL,
   SAN_MOVABLE,

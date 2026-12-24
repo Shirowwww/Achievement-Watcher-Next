@@ -131,9 +131,11 @@ function fontTable() {
   return table;
 }
 
-// The bundled faces a stylesheet names, so a preset only carries the fonts its cards draw with.
+// The bundled faces a stylesheet names, so a preset only carries the fonts its cards draw with,
+// and the lighter face a weight chosen in the designer may ask for.
 function fontsUsedBy(css) {
-  return fontTable().filter((face) => css.includes(`"${face.family}"`));
+  const lighter = Object.entries(engine.LIGHTER_FACE).filter(([family]) => css.includes(`"${family}"`)).map(([, face]) => face);
+  return fontTable().filter((face) => css.includes(`"${face.family}"`) || lighter.includes(face.family));
 }
 
 /*
@@ -412,6 +414,11 @@ function updateAwSettings(dir, { tierPictures, states = {}, mode = 'rare' } = {}
     if (sound) sounds[state] = sound;
   }
 
+  const lent = Object.values(states).filter(Boolean);
+  syncLineFonts(dir, customisationsOf(next), (name) => {
+    const from = lent.map((one) => path.join(one, 'assets', engine.FONT_FILE_PREFIX + name)).find((file) => fs.existsSync(file));
+    return from ? fs.readFileSync(from) : null;
+  });
   writePresetFiles(dir, cleanEmbeddedTheme(dir, next), { name: path.basename(dir) });
   if (Object.keys(sounds).length || manifest.sanSounds) {
     fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, sanSounds: sounds }, null, 2), 'utf8');
@@ -452,13 +459,14 @@ function awSettingsOf(dir) {
 }
 
 /*
-  The settings of a theme the designer can change, as SAN offers them. Files (pictures, fonts,
-  sounds) are not among them: a theme's files only ever come from its own package.
+  The settings of a theme the designer can change, as SAN offers them, and AW Next's own. A theme's
+  files only ever come from its own package; a line's font is named and copied in beside them.
 */
 const LOOK_KEYS = [
   'preset', 'scale', 'roundness', 'opacity', 'displaytime',
   'bgstyle', 'primarycolor', 'secondarycolor', 'tertiarycolor', 'gradientangle', 'brightness', 'blur',
   'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize',
+  'unlockmsgawfont', 'titleawfont', 'descawfont', 'unlockmsgawweight', 'titleawweight', 'descawweight',
   'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
   'fontoutline', 'fontoutlinecolor', 'fontshadow', 'fontshadowcolor',
   'usecustomtext', 'customtextunlockmsg', 'customtexttitle', 'customtextdesc',
@@ -478,7 +486,27 @@ function readTheme(dir) {
   }
 }
 
-function saveTheme(dir, theme) {
+/*
+  Brings in the fonts these looks name, `readFont(name)` answering a checked file's bytes or null,
+  and removes the copies none of them names any more. The theme's own files are never touched.
+*/
+function syncLineFonts(dir, looks, readFont) {
+  const folder = path.join(dir, 'assets');
+  const wanted = sanTheme.lineFontFiles(looks);
+  for (const { name, file } of wanted) {
+    const target = path.join(folder, file);
+    const bytes = fs.existsSync(target) ? null : readFont(name);
+    if (!bytes) continue;
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(target, bytes);
+  }
+  if (!fs.existsSync(folder)) return;
+  const kept = new Set(wanted.map((font) => font.file));
+  for (const file of fs.readdirSync(folder)) if (file.startsWith(engine.FONT_FILE_PREFIX) && !kept.has(file)) fs.rmSync(path.join(folder, file), { force: true });
+}
+
+function saveTheme(dir, theme, { readFont = () => null } = {}) {
+  syncLineFonts(dir, customisationsOf(theme), readFont);
   writePresetFiles(dir, cleanEmbeddedTheme(dir, theme), { name: path.basename(dir) });
 }
 
@@ -494,9 +522,11 @@ function lookOf(dir) {
   if (!theme) return null;
   const types = engine.TYPES.filter((type) => theme.types[type]);
   const values = {};
-  for (const type of types) values[type] = pickLookKeys(theme.types[type]);
+  // '' leaves a line its theme's font: always there, so choosing one can be undone.
+  const lineFonts = Object.fromEntries(LOOK_KEYS.filter((key) => /aw(?:font|weight)$/.test(key)).map((key) => [key, '']));
+  for (const type of types) values[type] = { ...lineFonts, ...pickLookKeys(theme.types[type]) };
   const fields = {};
-  for (const key of LOOK_KEYS) fields[key] = sanTheme.SAN_FIELDS[key];
+  for (const key of LOOK_KEYS) fields[key] = sanTheme.SAN_FIELDS[key] || sanTheme.AW_FIELDS[key];
   const cards = Object.keys(ownLayouts(theme) || {}).filter((id) => !fields.preset.values.includes(id));
   if (cards.length) fields.preset = { ...fields.preset, values: [...fields.preset.values, ...cards] };
   const manifest = readJson(path.join(dir, PRESET_PACKAGE_FILE)) || {};
@@ -552,7 +582,7 @@ function updateCanvas(dir, rawCanvas, { copyAsset = () => false } = {}) {
   Changes settings of one of the theme's states, each checked as an import checks it; anything
   else is ignored. The theme as imported is kept on the first change, for restoreLook.
 */
-function updateLook(dir, { type, changes = {} } = {}) {
+function updateLook(dir, { type, changes = {}, readFont } = {}) {
   const theme = readTheme(dir);
   if (!theme) return { ok: false, error: 'not-san' };
   if (!engine.TYPES.includes(type) || !theme.types[type]) return { ok: false, error: 'no-such-look' };
@@ -560,7 +590,7 @@ function updateLook(dir, { type, changes = {} } = {}) {
   const manifestFile = path.join(dir, PRESET_PACKAGE_FILE);
   const manifest = readJson(manifestFile) || {};
   if (!manifest[ORIGINAL_KEY]) fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, [ORIGINAL_KEY]: theme.types }, null, 2), 'utf8');
-  saveTheme(dir, { ...theme, types: { ...theme.types, [type]: { ...theme.types[type], ...clean } } });
+  saveTheme(dir, { ...theme, types: { ...theme.types, [type]: { ...theme.types[type], ...clean } } }, { readFont });
   return { ok: true };
 }
 

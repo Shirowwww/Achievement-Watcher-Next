@@ -160,10 +160,10 @@ function replay(doc) {
  * Draws one card in a frame whose page has loaded. `onDrawn(doc)` runs as soon as the card is in the
  * page, before it is painted; the promise settles once its pictures have loaded (false: no page).
  * @param {HTMLIFrameElement} frame
- * @param {{ theme: object, payload: object, hold?: boolean, onEnded?: () => void, onDrawn?: (doc: Document) => void }} what
+ * @param {{ theme: object, assets?: object, payload: object, hold?: boolean, onEnded?: () => void, onDrawn?: (doc: Document) => void }} what
  * @returns {Promise<boolean>}
  */
-function draw(frame, { theme, payload, hold = true, onEnded = null, onDrawn = () => {} }) {
+function draw(frame, { theme, assets = {}, payload, hold = true, onEnded = null, onDrawn = () => {} }) {
   let win = null;
   let doc = null;
   try {
@@ -175,6 +175,8 @@ function draw(frame, { theme, payload, hold = true, onEnded = null, onDrawn = ()
   if (!win || !doc || typeof win.awPreviewShow !== 'function') return Promise.resolve(false);
   const block = doc.getElementById(THEME_BLOCK_ID);
   if (block && theme) block.textContent = JSON.stringify(theme);
+  // Files chosen a moment ago, not in the preset's folder yet, by the name the theme gives them.
+  win.__awSanAssets = assets;
   win.awPreviewEnded = hold ? null : onEnded;
   // Only the latest draw on a page dresses the card: an older one may settle after it.
   const turn = (win.awPreviewTurn || 0) + 1;

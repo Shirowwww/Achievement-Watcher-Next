@@ -166,7 +166,8 @@ SAN. Two buttons in the **Notification presets** tab import them:
 
 The preset carries the theme's pictures, font and sounds, so SAN is not needed afterwards, and it can
 be exported as an `.awpreset`. **Edit a preset** shows the theme's own settings for the tier in the
-preview (card, background, text, glow, outline and icon), with **Drawn by** to draw that tier with
+preview (card, background, text, glow, outline and icon; each line of text can take a font file and a
+weight of its own), with **Drawn by** to draw that tier with
 another imported SAN theme and **Trophy picture** to follow the tier or always show one colour.
 **Back to the imported theme** undoes your changes.
 

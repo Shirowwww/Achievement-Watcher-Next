@@ -425,11 +425,21 @@ ipcMain.handle('san-preset-look', async (event, name) => {
   return folder ? sanEngine.lookOf(folder) : null;
 });
 
+// A font of the designer's folder, checked again before a preset gets a copy; null when unusable.
+function readPresetFont(name) {
+  const source = path.join(userPresetFontsDir(), name);
+  if (!presetSchema.FONT_NAME_RE.test(name) || !fs.existsSync(source)) return null;
+  const bytes = fs.readFileSync(source);
+  const verdict = presetSchema.checkFont(name, bytes);
+  if (!verdict.ok) debug.log(`[san-preset] ${name} not copied: ${verdict.error}`);
+  return verdict.ok ? bytes : null;
+}
+
 ipcMain.handle('san-preset-look-save', async (event, { name, type, changes, restore } = {}) => {
   try {
     const folder = sanPresetFolder(name);
     if (!folder) return { ok: false, error: 'not-san' };
-    const out = restore === true ? sanEngine.restoreLook(folder) : sanEngine.updateLook(folder, { type, changes });
+    const out = restore === true ? sanEngine.restoreLook(folder) : sanEngine.updateLook(folder, { type, changes, readFont: readPresetFont });
     if (out.ok) invalidateNotificationPresetFolders();
     else debug.log(`[san-preset] ${path.basename(folder)} look: ${out.error}`);
     return out;

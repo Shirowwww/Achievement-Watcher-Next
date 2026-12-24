@@ -26,6 +26,7 @@ const GROUPS = [
     icon: 'fa-font',
     keys: [
       'usecustomfontsizes', 'fontsize', 'unlockmsgfontsize', 'titlefontsize', 'descfontsize',
+      'unlockmsgawfont', 'titleawfont', 'descawfont', 'unlockmsgawweight', 'titleawweight', 'descawweight',
       'usecustomfontcolors', 'fontcolor', 'unlockmsgfontcolor', 'titlefontcolor', 'descfontcolor',
       'fontoutline', 'fontoutlinecolor', 'fontshadow', 'fontshadowcolor',
       'usecustomtext', 'customtextunlockmsg', 'usegametitleunlockmsg', 'customtexttitle', 'usegametitletitle',
@@ -138,6 +139,9 @@ const LAYOUT_NAMES = {
   gfwl: 'Games for Windows Live',
 };
 
+// The last entry of a font menu, which asks for a file instead of naming one.
+const IMPORT_FONT = '\n';
+
 const TIERS = ['auto', 'bronze', 'silver', 'gold'];
 const SAVE_DELAY_MS = 350;
 
@@ -177,10 +181,12 @@ function colorParts(value) {
  * @param {() => Promise<void>} options.onRestore
  * @param {(state: string, source: string) => Promise<void>} options.onDrawnBy
  * @param {(tier: string) => Promise<void>} options.onTierPictures
+ * @param {() => string[]} [options.fonts]  the font files a line may be given
+ * @param {() => Promise<{ name: string } | null>} [options.importFont]
  * @param {(kind: 'record' | 'change' | 'step' | 'reset') => void} [options.onHistory]  a step recorded, a
  *   change that could not be one (it still ends any redo), a step undone or redone, the history cleared
  */
-function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDrawnBy, onTierPictures, onHistory = () => {} }) {
+function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDrawnBy, onTierPictures, fonts = () => [], importFont = async () => null, onHistory = () => {} }) {
   let look = null;
   let view = null;
   let type = 'main';
@@ -263,6 +269,8 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     // A card a theme package brought is named by its own id, a name that is not translated.
     if (key === 'preset' && !Object.prototype.hasOwnProperty.call(LAYOUT_NAMES, one) && /^[a-z][a-z0-9]*$/.test(one)) return one.charAt(0).toUpperCase() + one.slice(1);
     if (key === 'preset') return LAYOUT_NAMES[one] || label('value.default');
+    // A line's weight: the theme's own until one is picked, then its number.
+    if (key.endsWith('awweight')) return one || label('value.asCard');
     return label(`value.${key}.${one}`);
   }
 
@@ -274,6 +282,24 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     }
     select.value = spec.kind === 'bool' ? String(Boolean(value)) : String(value || values[0]);
     select.addEventListener('change', () => change(key, spec.kind === 'bool' ? select.value === 'true' : select.value, { now: true }));
+    return select;
+  }
+
+  function fontControl(key, value) {
+    const select = el('select');
+    const names = value && !fonts().includes(value) ? [value, ...fonts()] : fonts();
+    select.append(option('', label('value.asCard')), ...names.map((name) => option(name, name)), option(IMPORT_FONT, `${label('importFont')}...`));
+    select.value = value || '';
+    select.addEventListener('change', async () => {
+      if (select.value !== IMPORT_FONT) return change(key, select.value, { now: true });
+      select.value = look.values[type][key] || '';
+      const [theme, wanted] = [look, type];
+      const added = await importFont();
+      // The file dialog leaves time to pick another theme or tier.
+      if (!added || look !== theme || type !== wanted) return;
+      change(key, added.name, { now: true });
+      render(look, view);
+    });
     return select;
   }
 
@@ -301,6 +327,9 @@ function createSanLookPanel({ root, label, onPreview, onChange, onRestore, onDra
     if (spec.kind === 'bool' || spec.kind === 'enum') {
       field.appendChild(fieldLabel(key));
       input = choiceControl(key, spec, value);
+    } else if (spec.kind === 'font') {
+      field.appendChild(fieldLabel(key));
+      input = fontControl(key, value);
     } else if (spec.kind === 'num') {
       const readout = el('b', 'pd-value');
       field.appendChild(fieldLabel(key, readout));
