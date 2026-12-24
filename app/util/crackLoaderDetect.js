@@ -71,7 +71,7 @@ const KNOWN_CRACK_LOADERS = [
   { name: 'ALI213', markers: ['ali213.ini'], replaceable: true },
   { name: 'SmartSteamEmu', markers: ['smartsteamemu.ini'], replaceable: false },
   // FreeTP.Org's online fix: its own dll beside steam_api, unlocks in FreeTP\UserData (userDir.steamFixSaveDir).
-  { name: 'SteamFix', markers: ['steamfix64.dll', 'steamfix32.dll', 'steamfix.dll'], replaceable: false },
+  { name: 'SteamFix', markers: ['steamfix64.dll', 'steamfix32.dll', 'steamfix.dll', 'steamfix.ini'], replaceable: false },
   { name: 'UniverseLAN', markers: ['universelan.ini'], replaceable: false },
   /*
     steam_api64.rne is RUNE's copy of the Valve dll its runtime replaced. Some releases ship it with no
@@ -515,6 +515,11 @@ function searchWorkingCrackLoader(gameDir, { subfolders = true } = {}) {
     }
     const loader = loaderForEntries(engineEntries, dllDir);
     if (loader) return loader;
+  }
+  // SteamFix sits beside an Unreal game's real executable, away from the dll the engine loads.
+  for (const dir of unrealLayout.executableDirs(gameDir).slice(1)) {
+    const loader = loaderForEntries((dirCache.readdir(dir, { track: false }) || []).map((entry) => entry.name), dir);
+    if (loader && loader.name === 'SteamFix') return loader;
   }
   if (!subfolders) return null;
   return coldClientSubfolder(gameDir, dirents, engineDirs) || steamApiFolderLoader(gameDir);

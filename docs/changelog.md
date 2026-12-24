@@ -49,6 +49,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **More SteamFix (FreeTP) games (#310).** A game that keeps SteamFix next to its real executable in
+  Binaries\Win64, like Hela: of Mice & Magic, was listed without achievements. It now gets its list, its
+  unlocks and its popups.
 - **Colours of imported SAN themes.** Changing the text colour or the background did nothing on a theme
   whose card sets its own, like the PS5 card of a theme pack. Your choice now shows.
 - **Xbox unlocks show right after the import.** A game played from another copy could stay at 0 until

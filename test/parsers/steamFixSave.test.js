@@ -96,7 +96,7 @@ test('a SteamFix folder with unlocks outweighs an empty folder, and no other Ach
 });
 
 // The same sandbox as ali213InstalledSave.test.js: no real profile folder is read.
-async function scanInstall(t, { exeListAppid = '', nameResolves = true } = {}) {
+async function scanInstall(t, { exeListAppid = '', nameResolves = true, unreal = false, realAppid = '' } = {}) {
   const envRoot = makeTempDir('aw-steamfix-env-');
   const root = makeTempDir('aw-steamfix-root-');
   const names = ['USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'PUBLIC', 'PROGRAMDATA', 'HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'WINEPREFIX'];
@@ -117,10 +117,15 @@ async function scanInstall(t, { exeListAppid = '', nameResolves = true } = {}) {
   // The reporter's games carry no appid file: the title names them.
   t.mock.method(steam, 'findAppidByName', async (name) => (nameResolves && /machine party/i.test(name) ? '4108000' : null));
   const gameDir = path.join(root, 'Machine Party');
-  const save = path.join(gameDir, 'FreeTP', 'UserData');
+  const runDir = unreal ? path.join(gameDir, 'Party', 'Binaries', 'Win64') : gameDir;
+  const save = path.join(runDir, 'FreeTP', 'UserData');
   fs.mkdirSync(save, { recursive: true });
-  fs.writeFileSync(path.join(gameDir, 'steam_api64.dll'), Buffer.alloc(4096, 1));
-  fs.writeFileSync(path.join(gameDir, 'SteamFix64.dll'), Buffer.alloc(4096, 2));
+  const apiDir = unreal ? path.join(gameDir, 'Engine', 'Binaries', 'ThirdParty', 'Steamworks', 'Steamv157', 'Win64') : gameDir;
+  fs.mkdirSync(apiDir, { recursive: true });
+  fs.writeFileSync(path.join(apiDir, 'steam_api64.dll'), Buffer.alloc(4096, 1));
+  fs.writeFileSync(path.join(runDir, 'SteamFix64.dll'), Buffer.alloc(4096, 2));
+  if (unreal) fs.writeFileSync(path.join(runDir, 'Party-Win64-Shipping.exe'), peBytes(4096));
+  if (realAppid) fs.writeFileSync(path.join(runDir, 'SteamFix.ini'), `[Main]\r\nFakeAppId=480\r\nRealAppId=${realAppid}\r\n`);
   fs.writeFileSync(path.join(gameDir, 'Machine Party.exe'), peBytes(4096));
   fs.writeFileSync(path.join(save, 'Achievements.ini'), MACHINE_PARTY_INI);
   await libraryDirs.save([root]);
@@ -152,6 +157,30 @@ test('the library scan reads a SteamFix game from FreeTP\\UserData and tells the
     scenes.filter((scene) => path.resolve(scene.dir) === path.resolve(save)),
     [{ dir: path.resolve(save), appid: '4108000', source: 'SteamFix' }]
   );
+});
+
+test('an Unreal game with SteamFix beside its real executable is named by SteamFix.ini (#310)', async (t) => {
+  const { save, sources, kept, gameDir } = await scanInstall(t, { nameResolves: false, unreal: true, realAppid: '4108000' });
+
+  const read = sources.find((entry) => entry.data && path.resolve(entry.data.path) === path.resolve(save));
+  assert.ok(read, `the nested save is read (got: ${JSON.stringify(kept)})`);
+  assert.equal(read.source, 'SteamFix');
+  assert.equal(kept.length, 1, 'one record, never an Unconfigured twin');
+  assert.equal(crackLoaderDetect.detectWorkingCrackLoader(gameDir).name, 'SteamFix');
+
+  const saveRedirects = require('../../app/util/saveRedirects.js');
+  const scenes = saveRedirects.sceneSaves(saveRedirects.redirectsFile(process.env.AW_USER_DATA));
+  assert.ok(scenes.some((scene) => path.resolve(scene.dir) === path.resolve(save) && scene.appid === '4108000'), 'the Watchdog is told');
+});
+
+test('the id SteamFix runs the game under names no game', () => {
+  const game = makeTempDir('aw-steamfix-spacewar-');
+  fs.writeFileSync(path.join(game, 'SteamFix64.dll'), Buffer.alloc(16));
+  assert.equal(userDir.steamFixAppid(game), '');
+  fs.writeFileSync(path.join(game, 'SteamFix.ini'), 'RealAppId=480\r\n');
+  assert.equal(userDir.steamFixAppid(game), '');
+  fs.writeFileSync(path.join(game, 'SteamFix.ini'), 'AppId=480\r\nRealAppId = 3161310\r\n');
+  assert.equal(userDir.steamFixAppid(game), '3161310');
 });
 
 const MACHINE_PARTY = '4108000';
@@ -187,7 +216,7 @@ test('an exeList claim still hides a folder that holds no SteamFix evidence', as
   const scan = () => achievements._internal.scanUnconfiguredInstalls([exe], null, [{ exe, appid: '999999' }]);
   const back = await scan();
   assert.equal(back.length, 1, 'with SteamFix evidence the folder comes back carrying its exeList appid');
-  assert.equal(back[0].data.exeListAppid, '999999');
+  assert.equal(back[0].data.statedAppid, '999999');
   fs.rmSync(path.join(gameDir, 'FreeTP'), { recursive: true, force: true });
   fs.rmSync(path.join(gameDir, 'SteamFix64.dll'));
   assert.deepEqual(await scan(), []);

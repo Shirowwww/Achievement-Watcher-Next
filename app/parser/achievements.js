@@ -2580,6 +2580,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
           debug.log(`[goldberg-scan] "${path.basename(g.gameDir)}" uses the manually set appid ${appid}`);
         }
       }
+      if (!appid) appid = userDir.steamFixAppid(g.gameDir) || null;
       if (!appid && g.gameDir) {
         try {
           const resolved = await resolveUnconfiguredSteamAppid({
@@ -2872,6 +2873,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
     // A folder already hosting a real-appid game is not listed again, unless that appid is all that finds its saves.
     const exeListAppid = isLinkedSubtree(dir) ? exeListAppidOf(dir) : '';
     if (isLinkedSubtree(dir) && !exeListAppid) return;
+    const statedAppid = exeListAppid || userDir.steamFixAppid(dir);
     // A launcher above an install the appid scan already found (MW4's cod.exe over its GBE sp26
     // folder) is that same game, not a second one to name-match.
     if (holdsClaimedInstall(dir)) return;
@@ -2910,7 +2912,7 @@ async function scanUnconfiguredInstalls(linkedExes = [], scope = _activeScanScop
         hasSteamApiDll: hasDll(entries || []) || emu.dll.length > 0,
         steamSettings: emu.steamSettings || null,
         productName: productName || '',
-        ...(exeListAppid ? { exeListAppid } : {}),
+        ...(statedAppid ? { statedAppid } : {}),
         ...(port ? { knownPort: port.key, platform: port.console, exeConfident: port.launched === true } : {}),
         ...(launcherDetect.hasRuneEpicMarker(entries || [])
           ? {
@@ -3983,7 +3985,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
         const hasLocalSteamEvidence = !!(u.data && (u.data.hasSteamApiDll || u.data.steamSettings));
         try {
-          if (u.data && u.data.exeListAppid) resolved = { appid: u.data.exeListAppid, matchedName: 'exeList' };
+          if (u.data && u.data.statedAppid) resolved = { appid: u.data.statedAppid, matchedName: 'exeList or SteamFix.ini' };
           else if (hasLocalSteamEvidence) resolved = await resolveUnconfiguredSteamAppid(u);
           if (resolved) real = data.find((g) => String(g.appid) === String(resolved.appid));
         } catch {

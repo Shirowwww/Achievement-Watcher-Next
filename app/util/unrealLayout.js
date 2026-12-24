@@ -248,6 +248,7 @@ function archOfSteamworksDir(dir) {
 module.exports = {
   archOfSteamworksDir,
   buildRootFor,
+  executableDirs,
   isBuildRoot,
   isProjectFolder,
   isSteamworksDllDir,

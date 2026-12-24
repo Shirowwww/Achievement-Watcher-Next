@@ -15,6 +15,7 @@ const { appHosts, documentsFolders, documentsFor } = require(path.join(appPath, 
 const { hostPath, hostFor, pathKey, expandKnownVariables } = require(path.join(appPath, 'util/winHosts.js'));
 const { xdgAppDirs } = require(path.join(appPath, 'util/xdgAppDirs.js'));
 const { isDirectory } = require(path.join(appPath, 'util/fsProbe.js'));
+const unrealLayout = require(path.join(appPath, 'util/unrealLayout.js'));
 const portFinder = require(path.join(appPath, 'parser/portFinder.js'));
 
 const { userDirFile, parseUserDirEntries } = require('./userDirEntries.js');
@@ -223,20 +224,39 @@ const STEAMFIX_DLL = /^steamfix(32|64)?\.dll$/i;
 
 /*
   Where FreeTP.Org's SteamFix (SteamFix64.dll) keeps a game's Achievements.ini: FreeTP\UserData in the
-  game folder, one section per unlocked achievement. Named before the first unlock when the dll is
-  there. Returns { path, source: 'SteamFix' }, or null.
+  game folder, or beside an Unreal game's real executable (<Project>/Binaries/Win64), one section per
+  unlocked achievement. Named before the first unlock when the dll is there.
+  Returns { path, source: 'SteamFix' }, or null.
 */
 function steamFixSaveDir(dir) {
-  if (!dir) return null;
-  const savePath = path.join(dir, 'FreeTP', 'UserData');
-  if (isDirectory(savePath)) return { path: savePath, source: 'SteamFix' };
-  let names = [];
+  const saves = (dir ? unrealLayout.executableDirs(dir) : []).map((folder) => ({ folder, path: path.join(folder, 'FreeTP', 'UserData') }));
+  const found = saves.find((save) => isDirectory(save.path)) || saves.find((save) => fileNames(save.folder).some((name) => STEAMFIX_DLL.test(name)));
+  return found ? { path: found.path, source: 'SteamFix' } : null;
+}
+
+function fileNames(dir) {
   try {
-    names = fs.readdirSync(dir);
+    return fs.readdirSync(dir);
   } catch {
-    return null;
+    return [];
   }
-  return names.some((name) => STEAMFIX_DLL.test(name)) ? { path: savePath, source: 'SteamFix' } : null;
+}
+
+// The Steam AppID SteamFix.ini states beside that save folder. Its other id is the one the game runs
+// under, Spacewar (480), which names no game.
+function steamFixAppid(dir) {
+  const save = steamFixSaveDir(dir);
+  if (!save) return '';
+  const folder = path.dirname(path.dirname(save.path));
+  const name = fileNames(folder).find((entry) => entry.toLowerCase() === 'steamfix.ini');
+  if (!name) return '';
+  try {
+    const stated = fs.readFileSync(path.join(folder, name), 'utf8').match(/^\s*RealAppId\s*=\s*"?(\d+)/im);
+    const appid = stated ? String(Number(stated[1])) : '';
+    return appid === '0' || appid === '480' ? '' : appid;
+  } catch {
+    return '';
+  }
 }
 
 // A portable release whose emulator config is missing, renamed or never shipped still keeps the save
@@ -1049,6 +1069,7 @@ module.exports.findSceneSaveDir = findSceneSaveDir;
 module.exports.sceneSaveFallback = sceneSaveFallback;
 module.exports.ali213SaveDir = ali213SaveDir;
 module.exports.steamFixSaveDir = steamFixSaveDir;
+module.exports.steamFixAppid = steamFixAppid;
 // Exposed for the same reason, for a release that carries no emulator config to anchor on.
 module.exports.collectPortableSceneSaves = collectPortableSceneSaves;
 module.exports.collectPortableSceneSavesBelow = collectPortableSceneSavesBelow;
