@@ -71,6 +71,21 @@ test('each fault is named, the first cause first', () => {
   assert.equal(coldClient.diagnose({ loaderDir: other.loaderDir, gameDir: other.gameDir, appid: '400' }).problem, 'appid-mismatch');
 });
 
+test('a loader the release renamed is still found, by the ini name every loader carries', () => {
+  // Dishonored RHCP, 24/12/2026: the 32-bit loader is Launcher.exe, and Game Health said none fitted.
+  const { gameDir, loaderDir, exe } = install('Renamed', { arch: 'x86', loaders: [] });
+  const signed = (arch) => Buffer.concat([peStub(arch), Buffer.from('ColdClientLoader.ini')]);
+  fs.writeFileSync(path.join(loaderDir, 'Setup.exe'), peStub('x86'));
+  fs.writeFileSync(path.join(loaderDir, 'Launcher64.exe'), signed('x64'));
+  assert.equal(coldClient.diagnose({ loaderDir, gameDir, appid: '400' }).problem, 'arch-mismatch', 'neither another program nor the other architecture counts');
+
+  fs.writeFileSync(path.join(loaderDir, 'Launcher.exe'), signed('x86'));
+  const report = coldClient.diagnose({ loaderDir, gameDir, appid: '400' });
+  assert.equal(report.problem, '');
+  assert.equal(path.basename(report.loader), 'Launcher.exe');
+  assert.deepEqual(coldClient.launchCommand({ loader: report.loader, exe }), { file: report.loader, cwd: loaderDir });
+});
+
 test('an empty AppId= falls back to steam_appid.txt, as the loader does', () => {
   const { loaderDir, gameDir } = install('From Txt', { ini: { AppId: '' }, appIdTxt: '401\n' });
   const report = coldClient.diagnose({ loaderDir, gameDir, appid: '400' });

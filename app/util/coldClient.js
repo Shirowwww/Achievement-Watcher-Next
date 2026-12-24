@@ -19,6 +19,7 @@ const { canonicalSteamAppid } = require('./steamAppid.js');
 
 const INI_FILE = 'coldclientloader.ini';
 const MAX_INI_BYTES = 256 * 1024;
+const MAX_LOADER_BYTES = 4 * 1024 * 1024; // a real one is about 300 KB
 const LOADERS = {
   x64: ['steamclient_loader_x64.exe'],
   x86: ['steamclient_loader_x86.exe', 'steamclient_loader_x32.exe', 'steamclient_loader.exe'],
@@ -123,6 +124,28 @@ function readConfig(loaderDir) {
   };
 }
 
+// Releases rename the loader (Launcher.exe): the name of the ini it opens stays inside it.
+function renamedLoader(dir, arch, gameExe) {
+  let names;
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return '';
+  }
+  return (
+    names.find((name) => {
+      const file = path.join(dir, name);
+      if (!/\.exe$/i.test(name) || pathKey(file) === pathKey(gameExe)) return false;
+      try {
+        if (fs.statSync(file).size > MAX_LOADER_BYTES || pe.exeArch(file) !== arch) return false;
+        return fs.readFileSync(file, 'latin1').toLowerCase().includes(INI_FILE);
+      } catch {
+        return false;
+      }
+    }) || ''
+  );
+}
+
 function isInside(file, dir) {
   const relative = path.relative(pathKey(dir), pathKey(file));
   return !!relative && relative.split(path.sep)[0] !== '..' && !path.isAbsolute(relative);
@@ -138,7 +161,7 @@ function diagnose({ loaderDir, gameDir = '', appid = '' } = {}) {
   const config = readConfig(loaderDir);
   if (!config) return null;
   const exeArch = isFile(config.exe) ? pe.exeArch(config.exe) : null;
-  const loaderName = exeArch ? entryNamed(loaderDir, LOADERS[exeArch]) : '';
+  const loaderName = exeArch ? entryNamed(loaderDir, LOADERS[exeArch]) || renamedLoader(loaderDir, exeArch, config.exe) : '';
   const loader = loaderName ? path.join(loaderDir, loaderName) : '';
   const report = { configFile: config.file, exe: config.exe, exeArch: exeArch || '', appId: config.appId, loader, mode: config.mode, problem: '' };
   if (!isFile(config.exe)) report.problem = 'exe-missing';
