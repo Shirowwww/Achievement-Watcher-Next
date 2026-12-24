@@ -24,6 +24,7 @@ const gbeSchema = require(path.join(__dirname, 'gbeSchema.js'));
 const { isSteamId64 } = require(path.join(__dirname, '..', 'util', 'steamId64.js'));
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
 const { usableInterfacesFile } = require(path.join(__dirname, '..', 'util', 'steamInterfacesFile.js'));
+const runtimeAppid = require(path.join(__dirname, '..', 'util', 'runtimeAppid.js'));
 const reframeworkStorage = require(path.join(__dirname, '..', 'util', 'reframeworkStorage.js'));
 const pe = require(path.join(__dirname, '..', 'util', 'pe.js'));
 
@@ -2259,7 +2260,16 @@ function findCompatibleGames(roots, { maxDepth = 5, onSkip = null } = {}) {
     // one nothing opens - often left there by an earlier AW Next scan - and must not stand in for it.
     const isUnrealBuild = unrealLayout.steamworksDllDirs(resolvedGameDir).length > 0;
     const steamSettings = isUnrealBuild ? emu.steamSettings || null : fs.existsSync(ssDir) ? ssDir : emu.steamSettings || null;
-    const appid = readAppid(
+    const runtime = runtimeAppid.resolve({
+      gameDir: resolvedGameDir,
+      stated: [
+        marker.appidFile && path.basename(marker.appidFile).toLowerCase() === 'steam_appid.txt' ? marker.appidFile : '',
+        path.join(resolvedGameDir, 'steam_appid.txt'),
+        steamSettings && path.join(steamSettings, 'steam_appid.txt'),
+      ],
+      parseConfig: parseAppidFromConfig,
+    });
+    const appid = runtime.appid || readAppid(
       marker.appidFile,
       path.join(resolvedGameDir, 'steam_appid.txt'),
       steamSettings && path.join(steamSettings, 'steam_appid.txt'),
@@ -2283,7 +2293,7 @@ function findCompatibleGames(roots, { maxDepth = 5, onSkip = null } = {}) {
         }
       }
     }
-    found.push({ gameDir: resolvedGameDir, steamSettings, appid, emulator: emu.type, loader: emu.loader, hasSchema, schemaCount });
+    found.push({ gameDir: resolvedGameDir, steamSettings, appid, otherAppids: runtime.others, emulator: emu.type, loader: emu.loader, hasSchema, schemaCount });
   };
 
   // Anchor gameDir on identity files (steam_settings / steam_appid.txt), not the dll: the dll often

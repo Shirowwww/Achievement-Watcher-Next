@@ -2404,10 +2404,25 @@ function recordSceneSaves(sceneByGameDir) {
   }
 }
 
+// A second appid may also be a plain mistake: its save folder is this game's only when it holds
+// nothing, or nothing but achievements this game has.
+function isSameGameSave(folder, steamSettings) {
+  let saved;
+  try {
+    saved = JSON.parse(fs.readFileSync(path.join(folder, 'achievements.json'), 'utf8'));
+  } catch (err) {
+    return err.code === 'ENOENT';
+  }
+  const names = Object.keys(saved || {});
+  const known = new Set(goldberg.readLocalSchema(steamSettings).map((entry) => entry && entry.name));
+  return names.every((name) => known.has(name));
+}
+
 /*
   A game started from a non-Steam shortcut saves under the shortcut's own id (GSE Saves\<id>). Ties
   each such id to the game it starts, drops the stray "game" that folder would otherwise be, tells the
   Watchdog (cfg/shortcutSaveIds.json) and returns the extra save folders to read with the game's own.
+  A second appid the install's files name is tied to it the same way (util/runtimeAppid.js).
 */
 function foldShortcutSaves(found, data) {
   const none = { links: new Map(), aliasPaths: new Map() };
@@ -2415,18 +2430,28 @@ function foldShortcutSaves(found, data) {
     const entries = require(path.join(appPath, 'steamLibrary.js'))
       .shortcutEntries()
       .filter((entry) => entry.id);
-    if (entries.length === 0) return none;
+    if (entries.length === 0 && !found.some((g) => g.otherAppids && g.otherAppids.length > 0)) return none;
     const games = found.filter((g) => g.gameDir && g.appid && /^[0-9]+$/.test(String(g.appid))).map((g) => ({ ...g, appid: String(g.appid) }));
-    const result = shortcutSaveIds.foldAliasSaves({
-      data,
-      games,
-      entries,
-      folderFor: (id, game) => {
-        const steamSettings = game.steamSettings || path.join(game.gameDir, 'steam_settings');
-        return goldberg.redirectedSaveDir({ steamSettings, appid: id }) || goldbergSaveFolder(game.emulator === 'goldberg' ? 'goldberg' : 'gbe', id, game.gameDir);
-      },
-    });
-    shortcutSaveIds.update(shortcutSaveIds.idsFile(userDataDir()), result.links, new Set(entries.map((entry) => entry.id)));
+    const settingsOf = (game) => game.steamSettings || path.join(game.gameDir, 'steam_settings');
+    const folderFor = (id, game) =>
+      goldberg.redirectedSaveDir({ steamSettings: settingsOf(game), appid: id }) || goldbergSaveFolder(game.emulator === 'goldberg' ? 'goldberg' : 'gbe', id, game.gameDir);
+    const ownIds = new Set(games.map((game) => game.appid));
+    for (const game of games) {
+      const others = game.otherAppids || [];
+      game.otherAppids = others.filter((id) => {
+        const folder = folderFor(id, game);
+        // A card reading another folder must hold nothing: that folder is not read with this game's.
+        const elsewhere = data.filter((record) => record && String(record.appid) === id && record.data?.path && pathKey(record.data.path) !== pathKey(folder));
+        return isSameGameSave(folder, settingsOf(game)) && elsewhere.every((record) => isSameGameSave(record.data.path, ''));
+      });
+      for (const id of others) if (!game.otherAppids.includes(id)) ownIds.add(id);
+    }
+    // A cache import with nothing on disk is no game of its own either, unless its unlocks are remembered.
+    const isSaveFolder = (record) => isEmuSaveRecord(record) || (recordPrecedence(record) < 0 && !rememberedGames.isRecorded(userDataDir(), record.appid));
+    const result = shortcutSaveIds.foldAliasSaves({ data, games, entries, isSaveFolder, folderFor });
+    const file = shortcutSaveIds.idsFile(userDataDir());
+    const liveIds = new Set([...entries.map((entry) => entry.id), ...shortcutSaveIds.recordedAppids(file)]);
+    shortcutSaveIds.update(file, result.links, liveIds, ownIds);
     return result;
   } catch (err) {
     debug.log(`[goldberg-scan] could not tie shortcut save folders to their games => ${err}`);
@@ -2447,6 +2472,13 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
     const found = goldberg.findCompatibleGames(roots, {
       onSkip: (gameDir, steamAppid) => debug.log(`[goldberg-scan] skipped Steam library install (appid ${steamAppid}): ${gameDir}`),
     });
+    // An appid set by hand wins over the one the emulator's files name.
+    for (const g of found) {
+      const chosen = g.gameDir && g.otherAppids.length > 0 ? appidOverride.get(g.gameDir) : null;
+      if (!chosen || !g.otherAppids.includes(chosen)) continue;
+      g.otherAppids = [g.appid, ...g.otherAppids.filter((id) => id !== chosen)];
+      g.appid = chosen;
+    }
     recordSaveRedirects(found);
     const aliasSaves = foldShortcutSaves(found, data);
     for (const g of found) {
@@ -6297,6 +6329,7 @@ const makeListInScan = async (option, callbackProgress, onGame = () => {}) => {
 
 // Exposed for unit tests.
 module.exports._internal = {
+  scanInstalledGoldbergGames,
   registrySourcesOf,
   SOURCE_READERS,
   claimedInstallExes,

@@ -13,6 +13,14 @@ const { pathKey } = require(path.join(__dirname, 'winHosts.js'));
   scan tells the Watchdog, which never reads shortcuts.vdf.
 */
 
+// Steam sets the top bit of every shortcut id, so anything below is a real appid.
+const FIRST_SHORTCUT_ID = 0x80000000;
+
+// The recorded ids that are a game's second appid, not a shortcut's: no Steam shortcut keeps those alive.
+function recordedAppids(file) {
+  return Object.keys(read(file)).filter((id) => Number(id) < FIRST_SHORTCUT_ID);
+}
+
 function idsFile(userDataRoot) {
   return path.join(userDataRoot, 'cfg', 'shortcutSaveIds.json');
 }
@@ -48,13 +56,14 @@ function linkedIds(gameDir, entries) {
 /*
   Merges what one scan linked (Map appid -> ids) into the file. `liveIds` is every id Steam still
   has a shortcut for (null when unknown); links to a deleted shortcut go, the others are kept so a
-  scoped scan does not forget games it did not see. Writes only on a change.
+  scoped scan does not forget games it did not see. An id a found game carries itself (`ownIds`) is
+  no longer a second one. Writes only on a change.
 */
-function update(file, links, liveIds = null) {
+function update(file, links, liveIds = null, ownIds = new Set()) {
   const current = read(file);
   const next = {};
   for (const [id, appid] of Object.entries(current)) {
-    if (typeof appid === 'string' && appid && (!liveIds || liveIds.has(id))) next[id] = appid;
+    if (typeof appid === 'string' && appid && !ownIds.has(id) && (!liveIds || liveIds.has(id))) next[id] = appid;
   }
   for (const [appid, ids] of links) for (const id of ids) next[id] = String(appid);
   if (JSON.stringify(next) === JSON.stringify(current)) return false;
@@ -88,17 +97,23 @@ function twinFolders(links, dir) {
   game)` names the save folder a shortcut id would use. Removes from `data` the stray "game" the
   generic save-folder scan made out of a linked id, and returns the links and the alias folders that
   exist. A shortcut that does not point into a game folder is not linked: nothing is guessed.
+
+  A game's `otherAppids` (util/runtimeAppid.js) are folded the same way, unless that appid is a game
+  of its own: another install, or a record that is more than the emulator's save folder.
 */
-function foldAliasSaves({ data, games, entries, folderFor }) {
+function foldAliasSaves({ data, games, entries, folderFor, isSaveFolder = () => true }) {
   const links = new Map();
   const aliasPaths = new Map();
   const taken = new Set();
+  const own = new Set((games || []).map((game) => String(game && game.appid)));
+  const isOwnGame = (id) => own.has(id) || data.some((record) => record && String(record.appid) === id && !isSaveFolder(record));
   for (const game of games || []) {
     if (!game || !game.appid) continue;
-    const ids = linkedIds(game.gameDir, entries).filter((id) => !taken.has(id));
+    const others = (game.otherAppids || []).filter((id) => !isOwnGame(id));
+    const ids = [...new Set([...linkedIds(game.gameDir, entries), ...others])].filter((id) => !taken.has(id));
     if (ids.length === 0) continue;
     ids.forEach((id) => taken.add(id));
-    links.set(String(game.appid), ids);
+    links.set(String(game.appid), [...(links.get(String(game.appid)) || []), ...ids]);
     for (const id of ids) {
       const folder = folderFor(id, game);
       if (!folder) continue;
@@ -179,4 +194,4 @@ function mergeParsedLists(lists) {
   return [...byName.values()].sort((a, b) => (Number(b.UnlockTime) || 0) - (Number(a.UnlockTime) || 0));
 }
 
-module.exports = { idsFile, read, linkedIds, update, appidFor, idsFor, twinFolders, foldAliasSaves, readMergedSaves, mergeParsedLists };
+module.exports = { idsFile, read, recordedAppids, linkedIds, update, appidFor, idsFor, twinFolders, foldAliasSaves, readMergedSaves, mergeParsedLists };
