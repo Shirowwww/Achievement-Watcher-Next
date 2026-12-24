@@ -53,6 +53,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **One copy shown as two games.** When a release's own files name two Steam IDs, like Dishonored RHCP,
   AW Next listed a second, empty game. It now shows one, under the ID the crack really uses, and an
   unlock saved under the other ID counts too.
+- **Refused Steam sign-in.** When Steam refuses the account used to fetch progress counters, AW Next now
+  says so and what to check, instead of showing a page of code.
 - **Games hidden by a stray file.** A `steam_appid.txt` or `steam_settings` left at the root of a folder
   full of games made AW Next take the whole folder for one game. Each game in it is now found on its own.
 - **Set AppID manually on a cracked game.** When a crack runs a game under another game's ID, like Ace Combat

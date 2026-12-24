@@ -84,6 +84,13 @@ const shimPath = (dir, name, body) => {
       'a run that keeps reporting progress must not be killed by the idle budget'
     );
 
+    // Steam answers a refused password with nothing, which the tool turns into a Python traceback.
+    const refused = shimPath(temp, 'refused.js', "console.log(\"steam.webauth.WebAuthException: (KeyError('client_id'), {'response': {}})\");\nprocess.exitCode = 1;\n");
+    await assert.rejects(
+      gen.generate({ tool: { exe: cmd, args: [refused], dir: temp, tag: 'test' }, appid: '480', login: { username: 'u', password: 'p' }, timeout: 60000 }),
+      (err) => /Steam refused the sign-in/.test(err.message) && !/KeyError/.test(err.message)
+    );
+
     console.log('PASS: generate_emu_config ends a silent run early and lets a talking one continue');
   } finally {
     try {

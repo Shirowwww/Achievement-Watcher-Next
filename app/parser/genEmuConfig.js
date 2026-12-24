@@ -343,6 +343,9 @@ function toolArgsFor(id, login) {
   return [login ? '-tok' : '-anon', '-clr', '-skip_con', '-skip_inv', '-skip_cld', String(id)];
 }
 
+// Steam answers a refused sign-in with an empty response, and the tool dies on it with this traceback.
+const SIGN_IN_REFUSED = /KeyError\('client_id'\), \{'response': \{\}\}/;
+
 // Run generate_emu_config for one appid, returning { steamSettings, workDir, output }. Anonymous
 // unless login is given; onPrompt forwards interactive prompts (Steam Guard 2FA). Two separate
 // timeouts: idleTimeout catches a run that said nothing at all, timeout caps one that is slow but
@@ -475,6 +478,8 @@ async function generateOnce({ tool, appid, login = null, onPrompt, timeout = 900
       clearTimeout(hardTimer);
       clearTimeout(idleTimer);
       if (code === 0) resolve(out);
+      // The full output is already in the log; this one is read by the user.
+      else if (SIGN_IN_REFUSED.test(out)) reject(new Error('Steam refused the sign-in. Check the account name (not the email address) and the password; after several tries, wait a while before the next one.'));
       else reject(new Error(`generate_emu_config exited with code ${code}${out.trim() ? `: ${out.trim().slice(-1000)}` : ''}`));
     });
   });
