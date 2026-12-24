@@ -37,9 +37,14 @@
   // two-part card repeats its ids: both halves follow.
   // Fonts chosen in the designer sit beside the theme's own files under this prefix.
   const FONT_FILE_PREFIX = 'aw-font-';
-  // A bundled family whose only face is a bold one, and the family that holds its regular face.
-  const LIGHTER_FACE = { 'Titillium Web': 'Titillium Web Regular' };
-  const REGULAR_MAX = 500;
+  // Cards name each weight of a typeface as a family of its own ("SST Light", "SST Medium"). The
+  // bundled families that do not say theirs come last.
+  const WEIGHT_WORDS = {
+    thin: 100, extralight: 200, ultralight: 200, light: 300, regular: 400, normal: 400, book: 400, medium: 500,
+    semibold: 600, demibold: 600, bold: 700, extrabold: 800, ultrabold: 800, black: 900, heavy: 900,
+  };
+  const WEIGHT_SUFFIX = /[ _-]+((?:extra|ultra|semi|demi)?[ _-]?(?:light|bold)|thin|regular|normal|book|medium|black|heavy)$/i;
+  const UNSAID_WEIGHTS = { 'Titillium Web': 600, Roboto: 500, 'Open Sans': 500, 'Noto Sans': 300 };
   const PART_ELEMENTS = { unlockmsg: ['unlockmsg'], title: ['title'], desc: ['desc'], icon: ['achiconwrapper', 'iconbg'], logo: ['logo'] };
 
   // SAN's tier names for an unlock rate, rarest last.
@@ -498,6 +503,35 @@
     }
   }
 
+  // The typeface a family name stands for, and the weight it holds.
+  function faceOf(family) {
+    const suffix = WEIGHT_SUFFIX.exec(family);
+    if (!suffix) return { family: family, typeface: family.toLowerCase(), weight: UNSAID_WEIGHTS[family] || 400 };
+    return { family: family, typeface: family.slice(0, suffix.index).toLowerCase(), weight: WEIGHT_WORDS[suffix[1].toLowerCase().replace(/[ _-]/g, '')] };
+  }
+
+  const unquoted = (name) => name.trim().replace(/^["']|["']$/g, '');
+
+  // The closest face to `weight` in the typeface a line is drawn with, or null when the browser picks
+  // among the family's own weights itself, or the card brings one unknown font file.
+  function closestFace(doc, drawn, weight) {
+    const faces = [];
+    let ownFaces = 0;
+    let ranged = false;
+    doc.fonts.forEach((face) => {
+      const family = unquoted(face.family);
+      if (family === drawn) {
+        ownFaces += 1;
+        ranged = ranged || /\d\s+\d/.test(face.weight);
+      }
+      faces.push(faceOf(family));
+    });
+    if (ownFaces !== 1 || ranged || drawn === 'customfont') return null;
+    const typeface = faceOf(drawn).typeface;
+    const away = (face) => Math.abs(face.weight - weight);
+    return faces.filter((face) => face.typeface === typeface).sort((a, b) => away(a) - away(b) || a.weight - b.weight)[0];
+  }
+
   /*
     The font and weight chosen for a line, over whatever the card's stylesheet says. A font is loaded
     from the preset's own copy; a variable one, told by its usual name, opens its whole weight range.
@@ -517,10 +551,14 @@
       for (const element of doc.querySelectorAll('#' + line)) {
         if (file) element.style.setProperty('font-family', '"' + family + '", "Segoe UI", sans-serif', 'important');
         if (weight) element.style.setProperty('font-weight', weight, 'important');
-        if (file || !weight || Number(weight) > REGULAR_MAX) continue;
+        if (file || !weight) continue;
         const families = doc.defaultView.getComputedStyle(element).fontFamily;
-        const drawn = families.split(',').map((name) => name.trim().replace(/^["']|["']$/g, '')).find((name) => name !== 'customfont' || c.customfont);
-        if (LIGHTER_FACE[drawn]) element.style.setProperty('font-family', '"' + LIGHTER_FACE[drawn] + '", ' + families, 'important');
+        const drawn = families.split(',').map(unquoted).find((name) => name !== 'customfont' || c.customfont);
+        const face = closestFace(doc, drawn, Number(weight));
+        if (!face) continue;
+        element.style.setProperty('font-family', '"' + face.family + '", ' + families, 'important');
+        // Already that bold: asking again would have the browser thicken it.
+        if (face.weight >= Number(weight)) element.style.setProperty('font-weight', 'normal', 'important');
       }
     }
     return faces;
@@ -716,7 +754,7 @@
     TEXT_SLOTS: TEXT_SLOTS,
     PART_ELEMENTS: PART_ELEMENTS,
     FONT_FILE_PREFIX: FONT_FILE_PREFIX,
-    LIGHTER_FACE: LIGHTER_FACE,
+    faceOf: faceOf,
     placeParts: placeParts,
     layoutOf: layoutOf,
     layoutSpec: layoutSpec,

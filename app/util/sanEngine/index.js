@@ -132,10 +132,11 @@ function fontTable() {
 }
 
 // The bundled faces a stylesheet names, so a preset only carries the fonts its cards draw with,
-// and the lighter face a weight chosen in the designer may ask for.
+// and the other weights of those families, for one chosen in the designer.
 function fontsUsedBy(css) {
-  const lighter = Object.entries(engine.LIGHTER_FACE).filter(([family]) => css.includes(`"${family}"`)).map(([, face]) => face);
-  return fontTable().filter((face) => css.includes(`"${face.family}"`) || lighter.includes(face.family));
+  const table = fontTable();
+  const typefaces = new Set(table.filter((face) => css.includes(`"${face.family}"`)).map((face) => engine.faceOf(face.family).typeface));
+  return table.filter((face) => typefaces.has(engine.faceOf(face.family).typeface));
 }
 
 /*

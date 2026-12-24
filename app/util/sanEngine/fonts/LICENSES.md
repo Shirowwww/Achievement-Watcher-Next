@@ -7,11 +7,11 @@ License 1.1 reproduced below with its copyright notice.
 | Family | Files |
 |---|---|
 | Mandali | Mandali-Regular.woff2 |
-| Noto Sans | NotoSans-ExtraLight.woff2, NotoSans-Light.woff2, NotoSans-Medium.woff2 |
-| Open Sans | OpenSans-Medium.woff2 |
+| Noto Sans | NotoSans-ExtraLight.woff2, NotoSans-Light.woff2, NotoSans-Regular.woff2, NotoSans-Medium.woff2 |
+| Open Sans | OpenSans-Light.woff2, OpenSans-Regular.woff2, OpenSans-Medium.woff2 |
 | Roboto | Roboto-Medium.woff2 |
-| SourceSansPro | SourceSansPro-ExtraLight.woff2, SourceSansPro-Light.woff2 |
-| Titillium Web | TitilliumWeb-Regular.woff2, TitilliumWeb-SemiBold.woff2 |
+| SourceSansPro | SourceSansPro-ExtraLight.woff2, SourceSansPro-Light.woff2, SourceSansPro-Regular.woff2 |
+| Titillium Web | TitilliumWeb-Light.woff2, TitilliumWeb-Regular.woff2, TitilliumWeb-SemiBold.woff2 |
 
 ## Mandali
 

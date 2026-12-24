@@ -42,6 +42,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Light font weights on SAN themes.** Below 500, the weight chosen for a line often changed nothing.
+  Each weight now uses the matching font of the theme, and the bundled fonts gained lighter and
+  regular versions.
 - **More SteamFix (FreeTP) games (#310).** A game that keeps SteamFix next to its real executable in
   Binaries\Win64, like Hela: of Mice & Magic, was listed without achievements. It now gets its list, its
   unlocks and its popups.

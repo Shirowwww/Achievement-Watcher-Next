@@ -181,3 +181,36 @@ test('a font and a weight chosen for a line win over the card stylesheet, on tha
   assert.equal(drawn.weights.desc, '700');
   assert.match(drawn.fonts.desc, /Arial/);
 });
+
+test('a weight picks the closest face when a card names each weight as its own family', { timeout: 60000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
+  if (!browser) return t.skip(skipReason(failures));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-san-package-weights-'));
+  t.after(async () => {
+    await closeBrowser(browser, userDataDir);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const css = `
+@font-face { font-family: "SST Light"; src: url("../../../fonts/glow_font.ttf"); }
+@font-face { font-family: "SST Regular"; src: url("../../../fonts/glow_font.ttf"); }
+@font-face { font-family: "SST Medium"; src: url("../../../fonts/glow_font.ttf"); }
+#title { font-family: "SST Light", "customfont", "Roboto" !important; font-weight: 300 !important; }
+#desc { font-family: "Source Sans Pro Light", "Roboto" !important; }
+`;
+  const listed = entries().map((entry) => (entry.name.endsWith('styles.css') ? { ...entry, data: Buffer.concat([entry.data, Buffer.from(css)]) } : entry));
+  const file = path.join(root, 'patcher.san');
+  fs.writeFileSync(file, rawZip(listed));
+  const out = sanPackage.installPackage({ file, groups: ['Glow/GLOW'], presetsDir: path.join(root, 'presets'), soundsDir: path.join(root, 'sounds'), sanImagesDir: '' });
+  assert.equal(out.ok, true, out.error);
+  const at = async (weight) => {
+    sanEngine.updateLook(path.join(root, 'presets', 'GLOW'), { type: 'main', changes: { titleawweight: weight, descawweight: weight } });
+    const { drawn, errors } = await draw(browser, path.join(root, 'presets', 'GLOW'), out.installed[0].theme, { rarityTier: 'bronze', rarityMode: 'trophy', unlockRate: 60 });
+    assert.deepEqual(errors, []);
+    const first = (families) => families.split(',')[0].replace(/"/g, '');
+    return [first(drawn.fonts.title), drawn.weights.title, first(drawn.fonts.desc)];
+  };
+  assert.deepEqual(await at('300'), ['SST Light', '400', 'Source Sans Pro Light']);
+  assert.deepEqual(await at('400'), ['SST Regular', '400', 'Source Sans Pro Regular']);
+  assert.deepEqual(await at('500'), ['SST Medium', '400', 'Source Sans Pro Regular']);
+  assert.deepEqual(await at('700'), ['SST Medium', '700', 'Source Sans Pro Regular'], 'thickened by the browser past the last face');
+});
