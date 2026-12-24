@@ -18,6 +18,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Achievements only your store account lists.** A game played from another copy now also shows what
+  the linked Xbox, Epic or EA account has on top, marked DLC: Forza Horizon 6 goes from Steam's 57 to
+  Xbox's 82, Okinawa included.
 - **Greeny on a modded Switch.** Games tracked by [Greeny](https://github.com/JhondyDario/Greeny) show
   with their list, unlock dates, medals and unlock popups. Add the SD card, or a copy of its
   config/greeny folder, in Settings > Folders, or use Settings > Consoles & ports > Import from a
@@ -38,6 +41,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Xbox unlocks show right after the import.** A game played from another copy could stay at 0 until
+  a manual refresh, and at the next start too.
+- **Xbox, Epic and EA unlocks in every language.** In Russian, Japanese, Arabic and other non-Latin
+  alphabets, they never reached the copy installed on the PC.
 - **Update now works on an offer left waiting (#301).** Accepting an update hours later now gets the
   latest version, instead of failing when that nightly had already been replaced. After a failed or
   cancelled download, the old offer no longer comes back with buttons that do nothing.

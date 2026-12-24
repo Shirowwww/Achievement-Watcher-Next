@@ -13,10 +13,13 @@
   instead of being attached to the wrong achievement.
 */
 
+// Letters of any alphabet: keeping only a-z left every Russian or Japanese title empty, matching nothing.
 function normalizeTitle(value) {
   return String(value || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 }
 
 // title -> api-name, for the titles that identify exactly one achievement in the list.
@@ -68,4 +71,19 @@ function remapUnlocksOntoSchema(unlocks, sourceList, targetList) {
   return out;
 }
 
-module.exports = { normalizeTitle, indexByTitle, remapUnlocksOntoSchema };
+/*
+  The achievements only the other store lists (Forza Horizon 6: Xbox has its Okinawa expansion, Steam
+  does not), ready to join `targetList` under names of their own. None unless every title of the
+  target is in the source: two lists that differ otherwise would show an achievement twice. Marked
+  DLC like Epic's, so the platinum still waits for the base game only.
+*/
+function missingAchievements(sourceList, targetList, prefix) {
+  const source = indexByTitle(sourceList);
+  const target = indexByTitle(targetList);
+  if (target.size === 0 || target.size !== targetList.length || ![...target.keys()].every((title) => source.has(title))) return [];
+  return sourceList
+    .filter((entry) => source.has(normalizeTitle(entry?.displayName)) && !target.has(normalizeTitle(entry.displayName)))
+    .map(({ Achieved, UnlockTime, CurProgress, MaxProgress, ...entry }) => ({ category: 'DLC', dlc: true, ...entry, name: `${prefix}_${entry.name}` }));
+}
+
+module.exports = { normalizeTitle, indexByTitle, remapUnlocksOntoSchema, missingAchievements };

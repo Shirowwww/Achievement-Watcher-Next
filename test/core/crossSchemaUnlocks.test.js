@@ -42,6 +42,23 @@ test('an unlock with no counterpart is left behind rather than attached to the w
   assert.deepEqual(moved, {});
 });
 
+test('titles in any alphabet are matched', () => {
+  for (const title of ['Добро пожаловать!', 'ようこそ', 'مرحبا', '欢迎']) {
+    const moved = bridge.remapUnlocksOntoSchema({ 1: { Achieved: true } }, [{ name: '1', displayName: title }], [{ name: 'ACH_A', displayName: title }]);
+    assert.deepEqual(Object.keys(moved), ['ACH_A'], title);
+  }
+});
+
+test('what only the other store lists is added, once every other title is matched', () => {
+  const withExpansion = [...XBOX, { name: '59', displayName: 'Welcome to Okinawa', Achieved: true, UnlockTime: 5 }];
+  assert.deepEqual(bridge.missingAchievements(withExpansion, STEAM, 'xbox'), [
+    { name: 'xbox_59', displayName: 'Welcome to Okinawa', category: 'DLC', dlc: true },
+  ]);
+  const translated = STEAM.map((entry, index) => ({ ...entry, displayName: `Titre ${index}` }));
+  assert.deepEqual(bridge.missingAchievements(withExpansion, translated, 'xbox'), [], 'two languages would double the list');
+  assert.deepEqual(bridge.missingAchievements(XBOX, STEAM, 'xbox'), []);
+});
+
 test('a title shared by two achievements identifies neither', () => {
   // Guessing here would credit the wrong achievement, which is worse than crediting none.
   const ambiguous = [

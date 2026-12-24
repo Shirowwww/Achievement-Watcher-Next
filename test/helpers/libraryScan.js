@@ -87,17 +87,20 @@ function libraryScan(name) {
     steam: { main: null },
     fastStart: true,
   });
-  const scan = async (sources, { lang = 'english' } = {}) => {
-    achievements.forgetInstallScanCache();
-    achievements.forgetDiscoveryCache();
+  const scan = async (sources, { lang = 'english', forget = true } = {}) => {
+    if (forget) {
+      achievements.forgetInstallScanCache();
+      achievements.forgetDiscoveryCache();
+    }
     const games = await achievements.makeList(optionOf(sources, lang), () => {});
     return Array.isArray(games) ? games : [];
   };
   const overlayGame = (sources, appid, lang = 'english') => achievements.getSavedAchievementsForOverlay(optionOf(sources, lang), { appid });
   // The walked folders are this PC's own, none on a CI machine: only the files the games were read from count here.
   const unchangedSinceScan = () => achievements.scanInputsUnchanged({ ...achievements.getScanFingerprint(), dirs: dirFingerprint.capture([userData]) });
+  const foldersUnchangedSinceScan = () => dirFingerprint.matches(achievements.getScanFingerprint().dirs);
   const askedForGames = () => asked.filter((address) => !ANY_SCAN.has(address));
-  return { temp, userData, askedForGames, unchangedSinceScan, scan, overlayGame };
+  return { temp, userData, askedForGames, unchangedSinceScan, foldersUnchangedSinceScan, scan, overlayGame };
 }
 
 const OFF = Object.fromEntries(

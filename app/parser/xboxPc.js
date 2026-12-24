@@ -37,6 +37,7 @@ const {
   listCachedTitles,
   cachedTitleName,
   cachedTitleSource,
+  cacheRoot,
   cacheDir,
 } = require('./xboxPcCore.js');
 const { SOURCE_LABEL } = require('../util/sourceIdentity.js');
@@ -563,6 +564,7 @@ async function importLibrary(options = {}) {
       else result.created += 1;
     } catch (error) {
       result.failed += 1;
+      options.onError?.(titleName, error);
     }
   });
   return result;
@@ -665,5 +667,7 @@ module.exports = {
   cachedTitleName,
   cachedTitleSource,
   unlocksForSchema,
+  cacheRoot,
+  stateCacheFile,
   status,
 };

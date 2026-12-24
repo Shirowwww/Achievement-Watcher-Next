@@ -260,7 +260,7 @@ const { runXboxPoll, matchesActiveXboxPoll, xboxTitleForGame, startPollLoop, sto
 const { statsSiblingFile } = require('./util/statsSibling.js');
 const { announcedLocally, recordAccountUnlock } = require('./util/accountUnlockDedupe.js');
 const { sameTitleAppid } = require(sharedAppModulePath('util/fuzzyAppid.js'));
-const { remapUnlocksOntoSchema } = require(sharedAppModulePath('util/crossSchemaUnlocks.js'));
+const { remapUnlocksOntoSchema, missingAchievements } = require(sharedAppModulePath('util/crossSchemaUnlocks.js'));
 
 // A brand-new save folder whose first write carries more unlocks than this is a copied-in save.
 const NEW_FOLDER_NOTIFY_MAX = 10;
@@ -440,19 +440,25 @@ function shownNameOf({ schemaList, shownList }, id) {
   return Object.keys(remapUnlocksOntoSchema({ [id]: { Achieved: true } }, schemaList, shownList))[0] || '';
 }
 
-function xboxUnlockPayload(state, { schema, schemaList }, id, shownName) {
+// The achievements only Xbox lists, by Xbox id, as the library added them to the shown game.
+function addedByXboxId({ schemaList, shownList }) {
+  return new Map(missingAchievements(schemaList, shownList, 'xbox').map((entry) => [entry.name.slice('xbox_'.length), entry]));
+}
+
+function xboxUnlockPayload(state, { schema, schemaList, shownList }, id, shownName) {
   const { game, appid: titleId } = state;
   const ach = schemaList.find((a) => a && String(a.name) === id);
+  const added = addedByXboxId({ schemaList, shownList });
   const rows = Object.entries(state.snapshot || {});
   // The list's names and texts let the platinum rules read it; without a schema, the bare ids count.
-  const entries = schemaList.length ? schemaList : rows.map(([rowId]) => ({ name: rowId }));
+  const entries = schemaList.length ? schemaList.map((a) => (added.has(String(a.name)) ? { ...a, category: added.get(String(a.name)).category } : a)) : rows.map(([rowId]) => ({ name: rowId }));
   const isXboxGame = String(game.source || '') === SOURCE_LABEL.XBOX_PC;
   return {
     source: isXboxGame ? SOURCE_LABEL.XBOX_PC : game.source,
     completion: completionOf(entries, rows.filter(([, row]) => row && row.earned).map(([rowId]) => rowId)),
     appid: isXboxGame ? titleId : String(game.appid),
     gameDisplayName: game.name || titleId,
-    achievementName: shownName || id,
+    achievementName: shownName || (added.has(id) ? added.get(id).name : id),
     achievementDisplayName: (ach && ach.displayName) || id,
     achievementDescription: (ach && ach.description) || '',
     ...unlockRarity(ach ? ach.rarityPct : null, app.options),

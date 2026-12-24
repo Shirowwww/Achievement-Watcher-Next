@@ -14,7 +14,7 @@
     - files - writing an unlock rewrites the save file in place and leaves its folder untouched, so
               the file half answers "did any progress change while we were away?".
 
-  Blind to sources with no file behind them: Xbox PC and the official Epic library answer from a
+  Blind to sources with no file behind them: the official Epic library answers from a
   service, and Steam progress made on another PC lands in no local file either. (Ubisoft Connect is
   NOT one of them - ubisoftOfficial reports the folder holding its spool file, which is covered
   above.) Those are renewed by the refresh pass instead (util/refreshPass.js), which rebuilds the

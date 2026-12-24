@@ -12,7 +12,7 @@
   should say which condition is refusing it, in the log, without a debugger.
 */
 
-// The fingerprint sees folders and unlock files, never a database or the cloud, so Xbox, Ubisoft
+// The fingerprint sees folders and unlock files, never a database or the cloud, so Ubisoft
 // Connect and progress made on another PC are invisible to it. Its age is no reason to rescan at an
 // opening: the refresh pass (util/refreshPass.js) rebuilds the library on its own six hours.
 

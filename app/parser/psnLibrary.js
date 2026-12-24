@@ -685,6 +685,7 @@ module.exports = {
   setUserDataPath,
   normalizeListId,
   cacheRoot,
+  stateFile,
   readJson,
   readJsonAsync,
   writeJson,

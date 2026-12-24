@@ -57,7 +57,7 @@ test('a game merged from several sources contributes every source it was read fr
 
 test('a source with nothing on disk behind it contributes nothing to check', () => {
   const files = achievementDataFiles([
-    { appid: 'x', data: { type: 'xboxPc', title: 'Halo' } },
+    { appid: 'x', data: { type: 'epicOfficial', title: 'Halo' } },
     { appid: 'y', data: { type: 'ubisoftOfficial' } },
     { appid: 'z' },
     null,

@@ -88,9 +88,17 @@ function importXboxLibrary(onProgress) {
     xboxPc.setUserDataPath(userData);
     const lang = getConfig()?.achievement?.lang || 'english';
     const includeConsoles = xboxConsolesWanted();
-    xboxImport = xboxPc.importLibrary({ lang, onProgress, includeConsoles }).finally(() => {
-      xboxImport = null;
-    });
+    const onError = (title, err) => debug.log(`[xbox-pc] ${title} not imported: ${errorCode(err)}`);
+    xboxImport = xboxPc
+      .importLibrary({ lang, onProgress, includeConsoles, onError })
+      .then((result) => {
+        const { historyTotal, pcTitles, created, updated, unchanged, skipped, failed } = result;
+        debug.log(`[xbox-pc] import in ${lang}: ${pcTitles} of ${historyTotal} title(s) - ${created} created, ${updated} updated, ${unchanged} unchanged, ${skipped} without a list, ${failed} failed`);
+        return result;
+      })
+      .finally(() => {
+        xboxImport = null;
+      });
   }
   return xboxImport;
 }

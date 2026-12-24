@@ -74,8 +74,12 @@ function authFile() {
   return path.join(getUserDataPath(), 'cfg', 'xbox-auth.json');
 }
 
+function cacheRoot() {
+  return path.join(getUserDataPath(), 'steam_cache', 'xbox');
+}
+
 function cacheDir(titleId) {
-  return path.join(getUserDataPath(), 'steam_cache', 'xbox', sanitizeSegment(titleId));
+  return path.join(cacheRoot(), sanitizeSegment(titleId));
 }
 
 function schemaCacheFile(titleId) {
@@ -102,7 +106,7 @@ function readJson(file) {
 // The titles the account import saved. Here rather than in xboxPc.js: the Watchdog needs them to
 // find the Xbox title behind a game another source runs.
 function listCachedTitles() {
-  const root = path.join(getUserDataPath(), 'steam_cache', 'xbox');
+  const root = cacheRoot();
   let entries = [];
   try {
     entries = fs.readdirSync(root);
@@ -491,6 +495,7 @@ module.exports = {
   normalizeTitleId,
   normalizeXuid,
   authFile,
+  cacheRoot,
   cacheDir,
   schemaCacheFile,
   stateCacheFile,

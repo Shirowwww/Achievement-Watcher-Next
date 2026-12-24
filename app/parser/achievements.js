@@ -573,6 +573,37 @@ const NATIVE_NUMERIC_TYPES = new Set(['ea', 'xenia', 'x360profile', 'x360recomp'
 // A store account's own listing: what it says you own, under an id only that store uses.
 const OFFICIAL_RECORD_TYPES = new Set(['steamAPI', 'gogOfficial', 'gogAccount', 'ubisoftOfficial', 'epicOfficial', 'xboxPc', 'rockstarOfficial']);
 
+// The accounts whose own list can hold achievements the card's list lacks, and how each list is read.
+const ACCOUNT_LISTS = {
+  xboxPc: { prefix: 'xbox', read: (record) => accountLibrary('xboxPc.js').getGameData(record.appid) },
+  epicOfficial: { prefix: 'epic', read: (record, lang) => epicOfficial.getGameData(record, lang) },
+  ea: { prefix: 'ea', read: (record) => ea.getGameData(record) },
+};
+
+/*
+  Adds to a merged card what only its store account lists, before any unlock is read: the unlocks
+  then find those rows by title like the others. A legit Steam card keeps Steam's own list, or a game
+  finished there would stop being complete.
+*/
+async function addAccountAchievements(game, dataType, records, lang) {
+  if (dataType === 'steamAPI') return;
+  const { missingAchievements } = require('../util/crossSchemaUnlocks.js');
+  for (const record of records) {
+    const type = record && record.data && record.data.type;
+    if (type === dataType || !Object.hasOwn(ACCOUNT_LISTS, type)) continue;
+    try {
+      const account = await ACCOUNT_LISTS[type].read(record, lang);
+      const missing = missingAchievements((account && account.achievement && account.achievement.list) || [], game.achievement.list, ACCOUNT_LISTS[type].prefix);
+      if (missing.length === 0) continue;
+      const list = [...game.achievement.list, ...missing];
+      game.achievement = { ...game.achievement, list, total: list.length };
+      debug.log(`[${record.appid}] ${missing.length} achievement(s) only ${record.source} lists added to ${game.name}`);
+    } catch (err) {
+      debug.log(`[${record.appid}] ${record.source} list not compared with ${game.name}: ${err.message || err}`);
+    }
+  }
+}
+
 // How a discovery record is named in the log. One appid can carry several, and "the Uplay R2 record"
 // says which one a message is about where the appid cannot.
 function describeRecord(record) {
@@ -1061,10 +1092,14 @@ async function bridgeAnadiusSaves(option) {
   }
 }
 
+// An account import adds its games to a folder the walk read: serving the walk made before it left
+// the game at the 0% it had. A scoped walk keeps no fingerprint, so it is served on its age alone.
+const walkStillCurrent = (cached) => !cached.fingerprint || cached.fingerprint.length === 0 || dirFingerprint.matches(cached.fingerprint);
+
 async function discoverWithCache(option, steamAccFilter) {
   const activeScope = scanScope.normalizeScanScope(option.scanScope);
   const cacheKey = await buildDiscoverCacheKey(option);
-  if (cacheKey && _discoverCache && _discoverCache.key === cacheKey && Date.now() - _discoverCache.time < DISCOVER_TTL_MS) {
+  if (cacheKey && _discoverCache && _discoverCache.key === cacheKey && Date.now() - _discoverCache.time < DISCOVER_TTL_MS && walkStillCurrent(_discoverCache)) {
     _activeScanScope = activeScope;
     _folderIndex = _discoverCache.folderIndex;
     _folderIndexPromise = null;
@@ -3674,6 +3709,9 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
     try {
       const xboxPc = require(path.join(appPath, 'xboxPc.js'));
       xboxPc.setUserDataPath(_userDataPath || userDataDir());
+      // Read through the memo so an import moves the scan fingerprint, as for RetroAchievements.
+      fs.mkdirSync(xboxPc.cacheRoot(), { recursive: true });
+      dirCache.readdir(xboxPc.cacheRoot());
       // 3 also lists the games played on an Xbox console.
       for (const titleId of source.xboxPc > 1 ? xboxPc.listCachedTitles() : []) {
         if (Number(source.xboxPc) !== 3 && xboxPc.cachedTitleIsConsole(titleId)) continue;
@@ -4636,9 +4674,25 @@ const SOURCE_READERS = {
   cached: { unlocks: (appid) => watchdogCache().getAchievements(appid.appid) },
   // Xbox Network unlock state comes with the imported schema: asked against the schema being built,
   // it lands on the right achievements even when that schema is a merged Steam game's.
-  xboxPc: { schema: readXboxPcSchema, unlocks: (appid, { game }) => accountLibrary('xboxPc.js').unlocksForSchema(appid.appid, game.achievement.list) },
-  retroAchievements: { schema: readRetroAchievementsSchema, unlocks: (appid) => accountLibrary('retroAchievements.js').getAchievements(appid.appid) },
-  psnLibrary: { schema: readPsnSchema, unlocks: readPsnUnlocks, fullArtFallback: true },
+  xboxPc: {
+    schema: readXboxPcSchema,
+    unlocks: (appid, { game }) => accountLibrary('xboxPc.js').unlocksForSchema(appid.appid, game.achievement.list),
+    stateFiles: (record) => [accountLibrary('xboxPc.js').stateCacheFile(record.appid)],
+  },
+  retroAchievements: {
+    schema: readRetroAchievementsSchema,
+    unlocks: (appid) => accountLibrary('retroAchievements.js').getAchievements(appid.appid),
+    stateFiles: (record) => [accountLibrary('retroAchievements.js').stateFile(record.appid)],
+  },
+  psnLibrary: {
+    schema: readPsnSchema,
+    unlocks: readPsnUnlocks,
+    stateFiles: (record) => {
+      const psnLibrary = accountLibrary('psnLibrary.js');
+      return [psnLibrary.stateFile(psnLibrary.normalizeListId(record.appid))];
+    },
+    fullArtFallback: true,
+  },
 };
 
 // A remembered game's own list, kept under its namespaced id while its files were there.
@@ -5709,6 +5763,8 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
       }
     }
 
+    await addAccountAchievements(game, dataType, appids, option.achievement.lang);
+
     for (let appid of appids) {
       let appliedFromThisSource = false;
       // Achievements this save already unlocked under one spelling (RUNE: "Lumiere" beside LUMIERE).
@@ -5965,7 +6021,7 @@ module.exports.getScanFingerprint = () => _scanFingerprint;
 module.exports.getDiscoveredAppids = () => (_lastDiscoveredAppids ? _lastDiscoveredAppids.slice() : null);
 
 // True when every folder and unlock file that fingerprint recorded still reads the same. Blind to
-// sources with no file behind them (Xbox PC, the official Epic library, Steam progress made on
+// sources with no file behind them (the official Epic library, Steam progress made on
 // another PC - but not Ubisoft Connect, which does report a path), so
 // the caller must cap how long a match is trusted.
 module.exports.scanInputsUnchanged = (fingerprint) => scanFingerprint.matches(fingerprint);
