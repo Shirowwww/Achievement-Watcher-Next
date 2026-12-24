@@ -36,6 +36,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 - **Xbox unlocks show right after the import.** A game played from another copy could stay at 0 until
   a manual refresh, and at the next start too.
+- **A failed account import is retried after an hour.** An Xbox, PlayStation or RetroAchievements
+  import that failed or found nothing used to wait up to six hours, and the logs now say what happened.
 - **Xbox, Epic and EA unlocks in every language.** In Russian, Japanese, Arabic and other non-Latin
   alphabets, they never reached the copy installed on the PC.
 - **Update now works on an offer left waiting (#301).** Accepting an update hours later now gets the

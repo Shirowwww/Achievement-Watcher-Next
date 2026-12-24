@@ -44,6 +44,8 @@ function register(context) {
   (util/refreshPass.js). Every import is incremental (a game is fetched again only when the account
   says it moved), so following it every six hours costs a handful of requests.
 */
+const { stampTime, importIncomplete, createRetries } = require('../util/accountStamp.js');
+const retryLater = createRetries({ log: (line) => debug.log(line) });
 const PSN_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
 const ACCOUNT_LIBRARY_EVERY_MS = 6 * 60 * 60 * 1000;
 
@@ -58,11 +60,11 @@ function readAccountStamps() {
   }
 }
 
-function writeAccountStamp(name) {
+function writeAccountStamp(name, result) {
   try {
     const fs = require('fs');
     fs.mkdirSync(path.dirname(accountStampFile()), { recursive: true });
-    fs.writeFileSync(accountStampFile(), JSON.stringify({ ...readAccountStamps(), [name]: Date.now() }));
+    fs.writeFileSync(accountStampFile(), JSON.stringify({ ...readAccountStamps(), [name]: stampTime(result, ACCOUNT_LIBRARY_EVERY_MS) }));
   } catch (err) {
     debug.log(`[accounts] could not record the ${name} refresh: ${errorCode(err)}`);
   }
@@ -110,7 +112,7 @@ async function refreshXboxInBackground() {
   const stamp = xboxStampName();
   if (!(await xboxPc.status())?.connected || !accountRefreshDue(stamp)) return;
   const result = await importXboxLibrary();
-  writeAccountStamp(stamp);
+  writeAccountStamp(stamp, result);
   announceLibraryChange('xbox-pc:library-changed', result);
 }
 
@@ -129,7 +131,7 @@ async function refreshRetroAchievementsInBackground() {
   const ra = retroAchievementsModule();
   if (!ra.status().connected || !(accountRefreshDue('retroachievements') || ra.needsRepair())) return;
   const result = await importRetroAchievementsLibrary();
-  writeAccountStamp('retroachievements');
+  writeAccountStamp('retroachievements', result);
   announceLibraryChange('retroachievements:library-changed', result);
 }
 
@@ -142,7 +144,7 @@ async function refreshPsnInBackground() {
   const stamp = lib.readJson(stampFile) || {};
   if (!psnImport && Date.now() - Number(stamp.libraryAt || 0) > PSN_LIBRARY_EVERY_MS) {
     const result = await runPsnImport(null);
-    lib.writeJson(stampFile, { ...stamp, libraryAt: Date.now() });
+    lib.writeJson(stampFile, { ...stamp, libraryAt: stampTime(result, PSN_LIBRARY_EVERY_MS) });
     const win = getMainWindow();
     if (result.created + result.updated > 0 && win && !win.isDestroyed()) win.webContents.send('psn:library-changed');
   }
@@ -827,9 +829,12 @@ ipcMain.handle('retroachievements:import', async (event, opts = {}) => {
         if (!event.sender.isDestroyed()) event.sender.send('retroachievements:import-progress', p);
       },
     });
-    writeAccountStamp('retroachievements');
+    writeAccountStamp('retroachievements', result);
+    if (importIncomplete(result)) retryLater('retroachievements', refreshRetroAchievementsInBackground);
     return { ok: true, result };
   } catch (err) {
+    debug.log(`[retroachievements] import failed: ${errorCode(err)}`);
+    retryLater('retroachievements', refreshRetroAchievementsInBackground);
     return { ok: false, error: errorCode(err) };
   }
 });
@@ -935,8 +940,12 @@ function runPsnImport(sender, force = false) {
 
 ipcMain.handle('psn:import', async (event, opts = {}) => {
   try {
-    return { ok: true, result: await runPsnImport(event.sender, opts.force === true) };
+    const result = await runPsnImport(event.sender, opts.force === true);
+    if (importIncomplete(result)) retryLater('psn', refreshPsnInBackground);
+    return { ok: true, result };
   } catch (err) {
+    debug.log(`[psn] import failed: ${errorCode(err)}`);
+    retryLater('psn', refreshPsnInBackground);
     return { ok: false, error: errorCode(err) };
   }
 });
@@ -1270,9 +1279,12 @@ ipcMain.handle('xbox-pc:import', async (event) => {
     const result = await importXboxLibrary((p) => {
       if (!event.sender.isDestroyed()) event.sender.send('xbox-pc:import-progress', p);
     });
-    writeAccountStamp(xboxStampName());
+    writeAccountStamp(xboxStampName(), result);
+    if (importIncomplete(result)) retryLater('xbox', refreshXboxInBackground);
     return { ok: true, result };
   } catch (err) {
+    debug.log(`[xbox-pc] import failed: ${errorCode(err)}`);
+    retryLater('xbox', refreshXboxInBackground);
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
 });
