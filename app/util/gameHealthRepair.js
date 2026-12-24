@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const unrealLayout = require('./unrealLayout.js');
+const unityLayout = require('./unityLayout.js');
 const electronLayout = require('./electronLayout.js');
 const crackLoaderDetect = require('./crackLoaderDetect.js');
 const gbeSchemaFiles = require('../parser/gbeSchema.js');
@@ -134,7 +135,7 @@ function planRuntimeSwitch({ gbeInstaller, plan, dllPaths = [], isAwBuild = null
   const dirs = [...plan.dirs];
   for (const file of dllPaths || []) {
     const dir = file ? path.dirname(file) : '';
-    if (dir && !dirs.some((known) => sameDir(known, dir))) dirs.push(dir);
+    if (dir && !unityLayout.isDataDir(dir) && !dirs.some((known) => sameDir(known, dir))) dirs.push(dir);
   }
   const held = dirs.map((dir) => ({ dir, files: releaseRuntimeFiles(dir, gbeInstaller, plan.native, isAwBuild) })).filter((entry) => entry.files.length > 0);
   if (held.length === 0) return plan;
@@ -277,6 +278,7 @@ async function installEmulatorRuntime({
   // `staged`: the build the caller downloaded before changing anything, so a blocked download
   // cannot land between two writes.
   const dlls = staged || (await gbeInstaller.ensureEmulatorDlls({ cacheDir, log }));
+  const settings = unityLayout.placeStraySetup(plan.dirs).length > 0 ? switchSettingsDir(plan, steamSettings) : steamSettings;
   // A switch plan (planRuntimeSwitch) names the release's own files and seeds nothing.
   const replaceOnly = Array.isArray(plan.replace);
   const summary = gbeInstaller.installDlls({
@@ -290,11 +292,11 @@ async function installEmulatorRuntime({
   });
 
   let interfaces = null;
-  if (steamSettings) {
+  if (settings) {
     try {
       interfaces = await gbeInstaller.generateInterfaces({
         dllPath: path.join(plan.dirs[0], plan.file),
-        steamSettings,
+        steamSettings: settings,
         dlls,
         // The other target folders hold copies of the same dll; one of them may still be the
         // original when the one just replaced was already an emulator (see interfaceSourceFor).
@@ -310,7 +312,7 @@ async function installEmulatorRuntime({
   }
 
   gbeInstaller.ensureTitleSetup({ appid, dirs: plan.dirs, log });
-  const dlc = migrateDlcConfig({ goldberg, steamSettings, legacy: legacyDlc });
+  const dlc = migrateDlcConfig({ goldberg, steamSettings: settings, legacy: legacyDlc });
   return { ...summary, interfaces, dlc };
 }
 

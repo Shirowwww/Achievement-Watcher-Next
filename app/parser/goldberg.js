@@ -1305,7 +1305,16 @@ function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesR
   const allInert = !loaderSettings && inertDirs.length > 0 && inertDirs.length === servedRuntimes.length;
   const unityInert = allInert || loaderSettings ? [] : unityPluginsNotEmulated(gameDir, runsBesideSettings);
   const moduleInert = allInert || loaderSettings || unityInert.length > 0 ? [] : nativeModulesNotEmulated(gameDir, runsBesideSettings);
-  if (allInert) {
+  // Nothing under <Game>_Data itself is ever loaded: the game runs without any steam_api.
+  const strayDirs = loaderSettings || runsBesideSettings || crackLoaderDetect.proxyLoadedRuntime(gameDir) ? [] : unityLayout.strayDllDirs(gameDir);
+  if (strayDirs.length > 0) {
+    add(
+      'error',
+      'UNITY_DLL_NOT_LOADED',
+      `This Unity game loads steam_api from ${strayDirs.map((entry) => entry.target).join(', ')}, not from ${strayDirs.map((entry) => entry.dir).join(', ')}, so the emulator never runs and nothing is saved.`,
+      { dllDirs: strayDirs.map((entry) => entry.dir), targets: strayDirs.map((entry) => entry.target) }
+    );
+  } else if (allInert) {
     // VOICES38 needs the Valve dll it ships: no runtime is ever swapped in there.
     const keptBy = inertDirs.map(crackLoaderDetect.steamApiKeptBy).find(Boolean) || '';
     // An emulator only in the dll of the other architecture: name the one the game really loads.

@@ -17,6 +17,7 @@ const { elfArch } = require('../util/elf.js');
 const { unwrapTarball } = require('../util/tarball.js');
 const { safeArchiveEntry } = require('../util/archiveEntry.js');
 const unrealLayout = require('../util/unrealLayout.js');
+const unityLayout = require('../util/unityLayout.js');
 const crackLoaderDetect = require('../util/crackLoaderDetect.js');
 const steamSdkInterfaces = require('./steamSdkInterfaces.js');
 const { INTERFACE_VERSION_LINE, usableInterfacesFile } = require('../util/steamInterfacesFile.js');
@@ -902,10 +903,13 @@ function runtimeDllDirs({ gameDir, dllPaths = [], exePath = null, steamSettings 
     if (!out.some((d) => path.resolve(d).toLowerCase() === key)) out.push(dir);
   };
   for (const dir of engineDirs) add(dir);
+  // Dlls dropped in a Unity game's <Game>_Data itself are never loaded: Plugins is.
+  for (const stray of unityLayout.strayDllDirs(gameDir)) add(stray.target);
 
   for (const dllPath of dllPaths || []) {
     if (!dllPath || !(/^steam_api(64)?\.dll$/i.test(path.basename(dllPath)) || path.basename(dllPath) === NATIVE_LIB)) continue;
     const dir = path.dirname(dllPath);
+    if (unityLayout.isDataDir(dir)) continue;
     const preferredDir = preferred.some((p) => sameDir(p, dir));
     if (!preferredDir && isAuxiliaryDllDir(dir, gameDir)) continue;
     add(dir);

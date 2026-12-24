@@ -190,6 +190,7 @@ const ISSUE_TOPIC = {
   PLACEHOLDER_SAVE_PATH: 'savepath',
   SETTINGS_NOT_BESIDE_DLL: 'location',
   UNREAL_ENGINE_DLL_UNCONFIGURED: 'location',
+  UNITY_DLL_NOT_LOADED: 'location',
   RUNTIME_DLL_NOT_EMULATOR: 'runtime',
   SWITCHED_LOADER_STILL_SAVING: 'runtime',
   REFRAMEWORK_HIDES_SETTINGS: 'reframework',
@@ -634,7 +635,9 @@ function emulatorCheck(rawSignals) {
   const keptBy = (goldberg.issues || []).map((issue) => issue && issue.code === 'RUNTIME_DLL_NOT_EMULATOR' && issue.data && issue.data.keptBy).find(Boolean) || '';
   // A Ubisoft title on Steam hands its unlocks to Ubisoft Connect: a GBE dll over the crack's records nothing.
   const ubisoftRuntime = foreignRuntime && !keptBy && signals.ubisoftSteam === true;
-  const needsRuntime = (engineUnconfigured || foreignRuntime) && !keptBy && !hasUbisoftLayer(signals);
+  // The emulator sits where the game never looks: the same install puts it where it does.
+  const notLoaded = codes.has('UNITY_DLL_NOT_LOADED');
+  const needsRuntime = (engineUnconfigured || foreignRuntime || notLoaded) && !keptBy && !hasUbisoftLayer(signals);
   // REFramework hides steam_settings from the emulator: 'missing' or 'stale' loses unlocks now,
   // 'no-storage' is said before its first launch, as a note.
   const reframework = (goldberg.issues || []).find((issue) => issue && issue.code === 'REFRAMEWORK_HIDES_SETTINGS' && issue.data);
@@ -671,7 +674,7 @@ function emulatorCheck(rawSignals) {
     return check('emulator', LEVEL.FAIL, {
       params: { emulator: goldberg.emulator || 'none', topics: issueTopics([...errors, ...offlineWarnings]), ...appidParams },
       // Nothing this setup holds will ever be read while a foreign runtime serves the folder.
-      blocking: foreignRuntime || !!stillServed,
+      blocking: foreignRuntime || notLoaded || !!stillServed,
       actions: withAppidFix(actionsFor([...errors, ...offlineWarnings])),
     });
   }

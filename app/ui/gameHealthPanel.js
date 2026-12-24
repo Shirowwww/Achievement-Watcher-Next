@@ -2543,7 +2543,7 @@ async function runGameHealthAction(appid, action, button) {
     const saves = switching ? await findGameSaves({ appid: ghWritableAppid(appid, game), gameDir: game.gameDir, crackDirs: runtimeDirs }) : null;
     const saveFolders = carriedUnlocks.length > 0 ? goldberg.runtimeSaveFolders({ steamSettings: switchSettings, appid: ghWritableAppid(appid, game) }) : [];
     try {
-      const roots = repairJournal.gbeRoots({ runtimeDirs: [game.gameDir, ...plan.dirs], settingsDirs: [switchSettings], saveFolders });
+      const roots = repairJournal.gbeRoots({ runtimeDirs: [game.gameDir, ...plan.dirs], settingsDirs: [switchSettings, ...plan.dirs.map((dir) => path.join(dir, 'steam_settings'))], saveFolders });
       summary = await journaledRepair(appid, action, roots, () => {
         if (switching) {
           return gameHealthRepair.switchToSupportedRuntime({

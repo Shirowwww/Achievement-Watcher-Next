@@ -8619,7 +8619,8 @@ var app = {
                       // GBE/GSE setup requires steam_interfaces.txt generated from the original game
                       // steam_api DLL, run before replacing anything; on a repeated repair generateInterfaces prefers the original .bak.
                       const runtimeDirKeys = new Set(dllDirs.map((dir) => path.resolve(dir).toLowerCase()));
-                      const interfaceDlls = emu.dll.filter(
+                      const placedDlls = require(path.join(appPath, 'util/unityLayout.js')).placeStraySetup(dllDirs);
+                      const interfaceDlls = [...emu.dll, ...placedDlls].filter(
                         (file) => /^(steam_api(64)?\.dll|libsteam_api\.so)$/i.test(path.basename(file)) && runtimeDirKeys.has(path.resolve(path.dirname(file)).toLowerCase())
                       );
                       for (const dllPath of interfaceDlls) {

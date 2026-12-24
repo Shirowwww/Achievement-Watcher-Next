@@ -42,6 +42,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Emulator in the wrong folder of a Unity game.** With the emulator dropped in the game's `_Data` folder
+  itself, the game never loads it and no achievement was ever recorded, while Game Health said all was well.
+  It now says so, and the repair puts the emulator and its settings in the right folder.
 - **Light font weights on SAN themes.** Below 500, the weight chosen for a line often changed nothing.
   Each weight now uses the matching font of the theme, and the bundled fonts gained lighter and
   regular versions.

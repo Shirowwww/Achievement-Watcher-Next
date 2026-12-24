@@ -96,6 +96,7 @@ const { elfArch, isElf } = require(path.join(appPath, '..', 'util', 'elf.js'));
 const crackLoaderDetect = require(path.join(appPath, '..', 'util', 'crackLoaderDetect.js'));
 const runeSeed = require(path.join(appPath, 'runeSeed.js'));
 const unrealLayout = require(path.join(appPath, '..', 'util', 'unrealLayout.js'));
+const unityLayout = require(path.join(appPath, '..', 'util', 'unityLayout.js'));
 const emulatorFixEligibility = require(path.join(appPath, '..', 'util', 'emulatorFixEligibility.js'));
 const emulatorSourceOverride = require(path.join(appPath, 'emulatorSourceOverride.js'));
 const gameHealthRepair = require(path.join(appPath, '..', 'util', 'gameHealthRepair.js'));
@@ -1908,6 +1909,7 @@ async function autoApplyEmulatorFix({ gameDir, gameName, appid, steamSettings, o
     steamSettings,
     fallbackDir: gameDir,
   });
+  if (unityLayout.placeStraySetup(runtimeDllDirs).length > 0) detectedEmu = goldberg.detectEmulator(gameDir);
   const runtimeDirKeys = new Set(runtimeDllDirs.map((dir) => path.resolve(dir).toLowerCase()));
 
   /*
