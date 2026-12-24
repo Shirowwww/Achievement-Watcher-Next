@@ -555,11 +555,13 @@ const epicAccount = createEpicAccountRequest({
     return true;
   },
 });
+let settingsLoaded;
 const epicPolling = createEpicPolling({
+  ready: new Promise((resolve) => (settingsLoaded = resolve)),
   epic: epicOfficial,
   account: epicAccount,
   lang: () => app.options.achievement.lang,
-  isEnabled: () => Number(app.options.achievement_source.epicOfficial) > 0,
+  isEnabled: () => Number(app.options.achievement_source?.epicOfficial) > 0,
   shownListOf: shownSchemaListOf,
   announcedLocally: async (appid, name) => remedyEpicWatch.hasSeen(appid, name) || (await announcedLocally(track, appid, name)),
   recordUnlock: (appid, name, time) =>
@@ -2028,7 +2030,10 @@ var app = {
       .catch((err) => {
         debug.log(err);
       })
-      .finally(() => playtimePopups.release());
+      .finally(() => {
+        settingsLoaded();
+        playtimePopups.release();
+      });
 
     try {
       websocket();

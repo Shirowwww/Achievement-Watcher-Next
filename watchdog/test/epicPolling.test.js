@@ -40,7 +40,7 @@ const reply = (unlocked) => ({
 });
 
 // The real parser on a temporary folder, the app's answers given one by one by the test.
-function bench(t, { answers, status = { connected: true, accountId: ACCOUNT }, game = {}, shownList = [], seen = () => false, schema = SCHEMA, enabled = true } = {}) {
+function bench(t, { answers, status = { connected: true, accountId: ACCOUNT }, game = {}, shownList = [], seen = () => false, schema = SCHEMA, enabled = true, ready } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const dir = makeTempDir('aw-epic-poll-');
   const parser = require('../../app/parser/epicOfficial.js');
@@ -51,6 +51,7 @@ function bench(t, { answers, status = { connected: true, accountId: ACCOUNT }, g
   const lines = [];
   const epic = { ...parser, scan: () => [], getSchemaByNamespace: async () => schema, noAchievementsSince: () => null };
   const polling = createEpicPolling({
+    ready,
     epic,
     account: {
       status: async () => status,
@@ -62,7 +63,7 @@ function bench(t, { answers, status = { connected: true, accountId: ACCOUNT }, g
       },
     },
     lang: () => 'english',
-    isEnabled: () => enabled,
+    isEnabled: () => (typeof enabled === 'function' ? enabled() : enabled),
     shownListOf: async () => shownList,
     announcedLocally: async (appid, name) => seen(name),
     recordUnlock: async (appid, name) => recorded.push([appid, name]),
@@ -166,9 +167,24 @@ test('no account, or a game without achievements, ends the poll without a reques
 
 test('the source turned off is never asked', async (t) => {
   const b = bench(t, { answers: [reply({})], enabled: false });
-  assert.equal(b.polling.start(b.running), false);
+  b.polling.start(b.running);
+  await b.settle();
+  await b.after(XBOX_POLL_INTERVAL_MS * 30);
+  assert.equal(b.sent.length, 0);
+});
+
+test('a game already running waits for the settings, and an unlock earned meanwhile is announced', async (t) => {
+  let options;
+  let loaded;
+  const b = bench(t, { answers: [reply({ A: START + 5 })], enabled: () => options.epic, ready: new Promise((resolve) => (loaded = resolve)) });
+  b.polling.start(b.running);
   await b.settle();
   assert.equal(b.sent.length, 0);
+  options = { epic: true };
+  loaded();
+  await b.settle();
+  assert.deepEqual(b.announced.map((p) => p.achievementName), ['A']);
+  b.polling.stop();
 });
 
 test('an unlock a watched save already announced is not repeated', async (t) => {

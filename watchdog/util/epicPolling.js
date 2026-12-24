@@ -85,11 +85,14 @@ function unlockPayload({ game, schemaList, shownList, snapshot, name, shownName,
   gives the list of the tile another copy of the game holds, `announcedLocally` and `recordUnlock`
   are the baseline a save watched for the same game shares (accountUnlockDedupe.js).
 */
-function createEpicPolling({ epic, account, lang, isEnabled, shownListOf, announcedLocally, recordUnlock, artworkOf, rarityOf, notify, log, now = () => Math.floor(Date.now() / 1000) }) {
+function createEpicPolling({ ready = Promise.resolve(), epic, account, lang, isEnabled, shownListOf, announcedLocally, recordUnlock, artworkOf, rarityOf, notify, log, now = () => Math.floor(Date.now() / 1000) }) {
   let current = null;
 
   async function openSession(state) {
     if (state.auth) return state.auth;
+    // A game already running is found before the settings are loaded.
+    await ready;
+    if (!isEnabled()) throw endPolling('the Epic Games source is off');
     const status = await account.status();
     if (!status || !status.connected) throw endPolling('no Epic account connected');
     const schema = await epic.getSchemaByNamespace(state.namespace, lang());
@@ -158,7 +161,6 @@ function createEpicPolling({ epic, account, lang, isEnabled, shownListOf, announ
   }
 
   function start(game) {
-    if (!isEnabled()) return false;
     let namespace = '';
     try {
       namespace = epicNamespaceOf(game, epic.scan);
