@@ -84,11 +84,21 @@ function rehookedAction(name, dir) {
   return REHOOKED_JOURNAL.test(dir) && /^(?:0|[1-9]\d?)$/.test(name) ? ACTION.DELETE : null;
 }
 
+/*
+  UniverseLAN's data folder also holds the game's counters and its cloud and local saves, so only its
+  own Achievements.ini is a target, relocked in place: a GOG-only game has no other list, and the
+  library lists a repaired game by this file.
+*/
+const UNIVERSELAN_DATA = /[\\/]UniverseLANData(?:[\\/]|$)/i;
+const isUniverseLanData = (dir) => UNIVERSELAN_DATA.test(String(dir || ''));
+const isUniverseLanSave = (fileName, dir) => /[\\/]UniverseLANData[\\/]?$/i.test(String(dir || '')) && String(fileName || '').toLowerCase() === 'achievements.ini';
+
 // Returns the action needed to reset this file, or null if it's not part of the reset.
 // `fileName` is a base name in `dir`; the caller has already matched the folder to this game.
 function resetActionFor(fileName, source = '', dir = '') {
   const name = String(fileName || '').trim().toLowerCase();
   if (!name || PROTECTED_FILES.has(name)) return null;
+  if (isUniverseLanData(dir)) return isUniverseLanSave(name, dir) ? ACTION.RELOCK_INI : null;
   const label = String(source || '').trim().toLowerCase();
   if (label === SOURCE_LABEL.X360_RECOMP) {
     // ReXGlue's .toml and the per-profile .tsv hold unlocks only, and a missing one reads as none.
@@ -172,6 +182,8 @@ module.exports = {
   REASON,
   heldElsewhereReason,
   resetActionFor,
+  isUniverseLanData,
+  isUniverseLanSave,
   classifySources,
   foreignScope,
 };

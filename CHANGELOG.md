@@ -67,6 +67,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **GOG games fixed with UniverseLAN.** The game no longer opens a console window beside it, games fixed
+  earlier included, and their achievements can be relocked or reset like any other game's.
 - **GTA V added by hand had no achievements.** Steam renamed the original game to "Legacy" and hides it
   from its search. It and the other original Rockstar games now get their list from their title.
 - **Missing unlock popups on a PC with a very large game list.** The background process could run out of

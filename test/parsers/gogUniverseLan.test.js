@@ -795,3 +795,74 @@ test('a marker below the game folder, in the install a release folder wraps, is 
   fs.writeFileSync(path.join(install, 'goggame-1423049311.info'), '{"gameId":"1423049311"}');
   assert.deepEqual(gogUniverseLan.findFixTarget({ gameDir, steamAppid: '1091500' }), { root: install, gogAppId: '1423049311' });
 });
+
+// UniverseLAN's client opens a console window in the game while EnableConsole is on, its default.
+const TEMPLATE_CONFIG = '[Settings]\r\nLanguage = english\r\n\r\nEnableConsole = 1\r\n\r\n[User]\r\nCustomPersonaName = Zo\u00eb\r\n';
+
+function recordedGame(t, config) {
+  const root = tmpDir(t);
+  const gameDir = path.join(root, 'game');
+  const localAppData = path.join(root, 'local');
+  const userDataPath = path.join(root, 'user');
+  const file = path.join(localAppData, 'UniverseLAN', '1207658930', 'UniverseLANData', 'Config.ini');
+  fs.mkdirSync(gameDir, { recursive: true });
+  fs.writeFileSync(path.join(gameDir, 'goggame-1207658930.info'), '{}');
+  gogUniverseLan.recordInstall({ userDataPath, gameDir, gogAppId: '1207658930' });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (config != null) fs.writeFileSync(file, config, 'latin1');
+  const hide = () => gogUniverseLan.hideConsoles({ userDataPath, localAppData });
+  const text = () => fs.readFileSync(file, 'latin1');
+  const enabled = () => emuIni.readIniSectionValues(emuIni.parseIni(text()), 'Settings').enableconsole;
+  return { file, hide, text, enabled };
+}
+
+test('a game fixed earlier gets its console window turned off, every other line kept', (t) => {
+  const game = recordedGame(t, TEMPLATE_CONFIG);
+  assert.equal(game.hide(), 1);
+  assert.equal(game.enabled(), '0');
+  const lines = game.text().split('\r\n');
+  assert.equal(lines.filter((line) => !/achievement watcher/i.test(line)).join('\r\n'), TEMPLATE_CONFIG.replace('EnableConsole = 1', 'EnableConsole = 0'));
+});
+
+test('a console the user turns back on stays on', (t) => {
+  const game = recordedGame(t, TEMPLATE_CONFIG);
+  game.hide();
+  fs.writeFileSync(game.file, game.text().replace('EnableConsole = 0', 'EnableConsole = 1'), 'latin1');
+  assert.equal(game.hide(), 0);
+  assert.equal(game.enabled(), '1');
+});
+
+test('a config with no EnableConsole line gets one, since a missing line means on', (t) => {
+  for (const config of ['[Settings]\nLanguage = english\n\n[User]\nAvatar = me.png\n', '[User]\nAvatar = me.png']) {
+    const game = recordedGame(t, config);
+    assert.equal(game.hide(), 1);
+    assert.equal(game.enabled(), '0');
+    assert.equal(emuIni.readIniSectionValues(emuIni.parseIni(game.text()), 'User').avatar, 'me.png');
+  }
+});
+
+test('a config already quiet, or missing, is left alone', (t) => {
+  const quiet = recordedGame(t, '[Settings]\nEnableConsole = false\n');
+  assert.equal(quiet.hide(), 0);
+  assert.equal(quiet.text(), '[Settings]\nEnableConsole = false\n');
+  const missing = recordedGame(t, null);
+  assert.equal(missing.hide(), 0);
+  assert.equal(fs.existsSync(missing.file), false);
+});
+
+test('the fix itself leaves the console window off', (t) => {
+  const root = tmpDir(t);
+  const gameDir = path.join(root, 'game');
+  const buildDir = path.join(root, 'UniverseLAN-1.152.6-Build-626-x64_x86');
+  const localAppData = path.join(root, 'local');
+  fs.mkdirSync(gameDir, { recursive: true });
+  fs.mkdirSync(path.join(buildDir, 'UniverseLANData'), { recursive: true });
+  fs.writeFileSync(path.join(gameDir, 'Galaxy64.dll'), 'original');
+  fs.writeFileSync(path.join(gameDir, 'goggame-1207658930.info'), '{}');
+  fs.writeFileSync(path.join(buildDir, 'Galaxy64.dll'), 'universelan');
+  fs.writeFileSync(path.join(buildDir, 'UniverseLANData', 'Config.ini'), TEMPLATE_CONFIG);
+  const builds = { list: [{ name: path.basename(buildDir), dir: buildDir }], sdkVersionOf: () => '1.152.6.0' };
+  gogUniverseLan.repairInstallation({ gameDir, builds, compatTable: [], localAppData });
+  const config = fs.readFileSync(path.join(localAppData, 'UniverseLAN', '1207658930', 'UniverseLANData', 'Config.ini'), 'utf8');
+  assert.equal(emuIni.readIniSectionValues(emuIni.parseIni(config), 'Settings').enableconsole, '0');
+});

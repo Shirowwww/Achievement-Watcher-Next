@@ -10605,7 +10605,7 @@ var app = {
     const { done, failed } = achievementResetMany.runMany(ready);
     // Only the tiles: repaintGameView would open each game's page in turn.
     for (const entry of done) {
-      await forgetWatchdogBaseline(entry.plan.appid);
+      for (const id of achievementReset.baselineAppids(entry.game)) await forgetWatchdogBaseline(id);
       lockGameInMemory(entry.game);
       refreshLibraryProgressFor(entry.game.appid, gameList);
     }
@@ -10728,7 +10728,7 @@ var app = {
       return false;
     }
 
-    await forgetWatchdogBaseline(resetPlan.appid);
+    for (const id of achievementReset.baselineAppids(game)) await forgetWatchdogBaseline(id);
     repaintGameAfterReset(appid, game);
 
     const answer = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
@@ -10967,7 +10967,8 @@ var app = {
       return false;
     }
 
-    await forgetWatchdogBaseline(String(appid), { keepFile: true });
+    const restoredGame = gameList.find((g) => g && String(g.appid) === String(appid)) || { appid };
+    for (const id of achievementReset.baselineAppids(restoredGame)) await forgetWatchdogBaseline(id, { keepFile: true });
     remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: result.errors.length > 0 ? 'warning' : 'info',
       title: t('reset-ach-restore-done', 'Achievement backup restored', 'Sauvegarde de succès restaurée'),

@@ -4967,8 +4967,12 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     // does this come from?" is hardest to answer - the same game read from two emulators, or a GOG
     // copy sitting next to a Steam one - so each source keeps its own folder rather than collapsing
     // to whichever record happened to win the merge.
+    // A hand-added record has no save of its own, only the path the merge copied into it: read last, so
+    // the folder keeps the name of its emulator. A reset skips what is labelled "Manual".
     const perSource = [];
-    for (const record of Array.isArray(appid._sources) && appid._sources.length > 0 ? appid._sources : [appid]) {
+    const contributors = Array.isArray(appid._sources) && appid._sources.length > 0 ? appid._sources : [appid];
+    const isManual = (record) => record?.data?.type === 'manual';
+    for (const record of [...contributors.filter((entry) => !isManual(entry)), ...contributors.filter(isManual)]) {
       // shadPS4 0.19 keeps the unlocks apart from the trophy folder, in one file per user, and a
       // recompiled Xbox 360 game can keep one list per profile.
       for (const p of achievementDataPaths(record?.data)) {

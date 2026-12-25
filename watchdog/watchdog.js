@@ -175,6 +175,12 @@ const universeLanServer = require('./util/universeLanServer.js').createUniverseL
   log: (line) => debug.log(line),
 });
 
+// Before a fixed game starts: no console window in it, and its server up.
+function prepareUniverseLan(reason) {
+  gogUniverseLan.hideConsoles({ userDataPath: userDataDir(), log: debug });
+  universeLanServer.ensure(reason);
+}
+
 // Any UniverseLAN server already running, whoever started it.
 function universeLanServerRunning() {
   try {
@@ -1023,7 +1029,7 @@ process.on('message', (msg) => {
   if (msg.reloadPlaytimeIndex === true) {
     // Sent at the end of every library scan, which is also what rewrites the redirected save folders.
     // A UniverseLAN fix just applied is followed by one: its server is up before the game starts.
-    universeLanServer.ensure('library scan');
+    prepareUniverseLan('library scan');
     const redirectsStamp = fileStamp(cfg_file.saveRedirects);
     if ((redirectsStamp || app.redirectsStamp) && !sameStamp(app.redirectsStamp, redirectsStamp)) {
       debug.log('redirected save folders changed -> reloading watchers');
@@ -1927,7 +1933,7 @@ var app = {
     // report itself as the live monitor.
     startHeartbeat();
     scheduleInstallCompression();
-    universeLanServer.ensure('monitor start');
+    prepareUniverseLan('monitor start');
 
     // Start WQL before other COM clients initialize security.
     const playtimeMonitorReady = playtimeMonitor

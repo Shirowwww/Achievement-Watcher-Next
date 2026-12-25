@@ -48,6 +48,12 @@ function baselineFile(appid) {
   return watchdogBaseline.baselineFile(userDataPath, appid);
 }
 
+// The ids AW Next may keep this game's baseline under: the Watchdog files a GOG or hand-added game's
+// unlocks under its Steam release.
+function baselineAppids(game) {
+  return [...new Set([game && game.appid, game && game.steamappid].filter((id) => id != null && id !== '').map(String))];
+}
+
 function statSafe(target) {
   try {
     return fs.statSync(target);
@@ -228,6 +234,7 @@ function plan(record, options = {}) {
   const unlockJournals = extras.unlockJournals(game || {}, userDataPath);
 
   const baseline = statSafe(baselineFile(appid)) ? baselineFile(appid) : null;
+  const linkedBaselines = baselineAppids(game).filter((id) => id !== appid).map(baselineFile).filter(statSafe);
   const manualEntries = (() => {
     const file = manualUnlock.sidecarFile();
     if (!file) return 0;
@@ -251,6 +258,7 @@ function plan(record, options = {}) {
     files,
     blocked,
     baseline,
+    linkedBaselines,
     consoleBaselines,
     unlockJournals,
     registry: registry.keys,
@@ -380,7 +388,7 @@ function run(resetPlan, { now = new Date(), registry } = {}) {
   writeManifest(dir, manifest);
   const errors = [];
   // AW Next's own baselines go through the same backup/restore path as a game save, with no source label.
-  const own = resetPlan.baseline ? [{ path: resetPlan.baseline, action: targets.ACTION.DELETE, kind: 'baseline' }] : [];
+  const own = [resetPlan.baseline, ...(resetPlan.linkedBaselines || [])].filter(Boolean).map((file) => ({ path: file, action: targets.ACTION.DELETE, kind: 'baseline' }));
   for (const file of resetPlan.consoleBaselines || []) own.push({ path: file, action: targets.ACTION.CLEAR_CONSOLE_BASELINE, kind: 'baseline' });
   for (const file of resetPlan.unlockJournals || []) own.push({ path: file, action: targets.ACTION.DELETE, kind: 'journal' });
   const access = resetPlan.registry && resetPlan.registry.length ? registry || extras.windowsRegistry() : null;
@@ -553,6 +561,7 @@ module.exports = {
   backupRoot,
   gameBackupRoot,
   baselineFile,
+  baselineAppids,
   userDataDir,
   freshBackupDir,
   backupNameFor,

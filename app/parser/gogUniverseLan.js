@@ -11,7 +11,8 @@ const fs = require('fs');
 const path = require('path');
 const emuIni = require('../util/emuIni.js');
 const winHosts = require('../util/winHosts.js');
-const { replaceFileSync, unlinkForce } = require('../util/replaceFile.js');
+const { replaceFileSync, writeFileAtomicSync, unlinkForce } = require('../util/replaceFile.js');
+const { editTextBuffer } = require('../util/achievementRelockText.js');
 const { isTruthyFlag } = require('./emuSave.js');
 
 const noopLog = { log() {}, error() {} };
@@ -502,6 +503,55 @@ function enableInstalledDlc({ gameDir, gogAppId, appRoot, unmarkedDlcIds = [] })
   return { enabled };
 }
 
+const CONSOLE_NOTE = '; Turned off once by Achievement Watcher Next: 1 brings the console window back';
+
+// EnableConsole = 0 under [Settings], with a note that keeps AW from ever changing that line again.
+function consoleOff(text) {
+  if (text.includes(CONSOLE_NOTE)) return { text, changed: false };
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((line) => /^\s*\[settings\]\s*$/i.test(line));
+  if (start < 0) return { text: ['[Settings]', CONSOLE_NOTE, 'EnableConsole = 0', '', text].join(eol), changed: true };
+  const next = lines.findIndex((line, index) => index > start && /^\s*\[/.test(line));
+  const at = lines.findIndex((line, index) => index > start && (next < 0 || index < next) && /^\s*EnableConsole\s*=/i.test(line));
+  // SimpleIni goes by the first letters: 0, false, no and off.
+  if (at >= 0 && /=\s*(0|f|n|of)/i.test(lines[at])) return { text, changed: false };
+  if (at >= 0) lines.splice(at, 1, CONSOLE_NOTE, 'EnableConsole = 0');
+  else lines.splice(start + 1, 0, CONSOLE_NOTE, 'EnableConsole = 0');
+  return { text: lines.join(eol), changed: true };
+}
+
+/*
+  UniverseLAN's client opens a console window inside the game unless its Config.ini says not to
+  (GalaxyDLL.cxx). True when the file was changed.
+*/
+function hideConsole({ localAppData, gogAppId }) {
+  const file = path.join(path.dirname(achievementsIniPath({ localAppData, gogAppId })), 'Config.ini');
+  if (!fs.existsSync(file)) return false;
+  const { buffer, changed } = editTextBuffer(fs.readFileSync(file), consoleOff);
+  if (changed) writeFileAtomicSync(file, buffer);
+  return changed;
+}
+
+// The same for every recorded install, which covers the games fixed before AW did this. Returns how many changed.
+function hideConsoles({ userDataPath, localAppData = null, log = noopLog }) {
+  let hidden = 0;
+  for (const entry of readInstalls(userDataPath)) {
+    for (const root of saveRootsOf(entry, localAppData)) {
+      for (const gogAppId of gogIdsOf(entry)) {
+        try {
+          if (!hideConsole({ localAppData: root, gogAppId })) continue;
+          hidden += 1;
+          log.log(`[gog-universelan] console window turned off for ${gogAppId}`);
+        } catch (err) {
+          log.log(`[gog-universelan] could not turn the console window off for ${gogAppId}: ${err.message || err}`);
+        }
+      }
+    }
+  }
+  return hidden;
+}
+
 function sameContent(a, b) {
   try {
     return fs.statSync(a).size === fs.statSync(b).size && fs.readFileSync(a).equals(fs.readFileSync(b));
@@ -598,6 +648,7 @@ function repairInstallation({ gameDir, builds, compatTable, localAppData, releas
     }
     const ini = writeUniverseLanIniIfMissing({ buildDir: plans[0].build.dir, localAppData });
     const data = mergeDataFolders({ buildDir: plans[0].build.dir, localAppData, gogAppId });
+    hideConsole({ localAppData, gogAppId });
     const dlc = enableInstalledDlc({ gameDir, gogAppId, appRoot: data.appRoot, unmarkedDlcIds: marker ? release.dlcIds : [] });
     if (dlc.enabled.length) log.log(`[gog-universelan] DLC switched on for ${gogAppId}: ${dlc.enabled.join(', ')}`);
     return { gameDir, gogAppId, installed, ini, data, dlc, unmatched, backupDir: snapshot && snapshot.backupDir };
@@ -729,6 +780,11 @@ function readGogGameTitle(gameDir, gogAppId) {
   }
 }
 
+// %LOCALAPPDATA% of each host an install may run in, and the GOG ids its data may be under: read again
+// from the folder, since an older version may have recorded a DLC's id (Cyberpunk 2077).
+const saveRootsOf = (entry, localAppData) => (localAppData ? [localAppData] : winHosts.hostsFor(entry.gameDir).map((host) => winHosts.hostPath(host, 'LOCALAPPDATA'))).filter(Boolean);
+const gogIdsOf = (entry) => [...new Set([findGogAppId(entry.gameDir), entry.gogAppId].filter(Boolean))];
+
 /*
   Library scan: every recorded install whose game folder and UniverseLAN save both still exist. Uses
   the GOG product id as appid, same namespace as gogOfficial.js, so consolidateDiscoveryList's plain
@@ -743,12 +799,10 @@ function scan({ userDataPath, localAppData = null }) {
   const out = [];
   for (const entry of readInstalls(userDataPath)) {
     if (!fs.existsSync(entry.gameDir)) continue;
-    const candidates = localAppData ? [localAppData] : winHosts.hostsFor(entry.gameDir).map((host) => winHosts.hostPath(host, 'LOCALAPPDATA'));
-    // Read again from the folder: an older version may have recorded a DLC's id (Cyberpunk 2077).
-    const ids = [...new Set([findGogAppId(entry.gameDir), entry.gogAppId].filter(Boolean))];
+    const candidates = saveRootsOf(entry, localAppData);
     let found = null;
-    for (const gogAppId of ids) {
-      const dir = candidates.find((root) => root && fs.existsSync(achievementsIniPath({ localAppData: root, gogAppId })));
+    for (const gogAppId of gogIdsOf(entry)) {
+      const dir = candidates.find((root) => fs.existsSync(achievementsIniPath({ localAppData: root, gogAppId })));
       if (dir) {
         found = { gogAppId, dir };
         break;
@@ -768,6 +822,8 @@ function scan({ userDataPath, localAppData = null }) {
         gogAppId: found.gogAppId,
         ...(found.gogAppId !== entry.gogAppId ? { recordedGogAppId: entry.gogAppId } : {}),
         gameDir: entry.gameDir,
+        // Where the unlocks are, as every other source says: relock, reset and "open data folder" go by it.
+        path: path.dirname(achievementsIniPath({ localAppData: found.dir, gogAppId: found.gogAppId })),
         localAppData: found.dir,
       },
     });
@@ -863,6 +919,7 @@ module.exports = {
   writeUniverseLanIniIfMissing,
   mergeDataFolders,
   installBuildFiles,
+  hideConsoles,
   repairInstallation,
   achievementsIniPath,
   readAchievementsIni,

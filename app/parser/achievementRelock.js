@@ -62,8 +62,9 @@ function x360Format(name) {
 }
 
 // The editor kind for a file met while walking a record's folder, or null when it holds no unlock.
-function formatFor(fileName, source = '') {
+function formatFor(fileName, source = '', dir = '') {
   const name = String(fileName || '').toLowerCase();
+  if (targets.isUniverseLanData(dir)) return targets.isUniverseLanSave(name, dir) ? 'ini' : null;
   if (String(source).trim().toLowerCase() === X360_SOURCE) return x360Format(name);
   if (String(source).trim().toLowerCase() === PS3_SOURCE) return /^npwr\d{5}(?:_\d{2})?\.json$/.test(name) ? 'ps3recomp-json' : name === 'trophies.txt' || /^npwr\d{5}_\d{2}\.txt$/.test(name) ? 'ps3recomp-txt' : null;
   if (REFUSED_FILES[name]) return `refuse:${REFUSED_FILES[name]}`;
@@ -283,10 +284,12 @@ function listDir(dir) {
 }
 
 // Lowers the counter beside each walked save; reports counters it could not tie to the achievement.
+// UniverseLAN's are only reported: it never unlocks from them, and the game reads them as its own.
 function statEdits(game, ctx, statDirs, collector) {
-  const stat = linkedStat(game, ctx.name);
-  let holders = false;
-  for (const dir of statDirs) {
+  const lowered = [...statDirs].filter((dir) => !targets.isUniverseLanData(dir));
+  const stat = statDirs.size > 0 && lowered.length === 0 ? null : linkedStat(game, ctx.name);
+  let holders = [...statDirs].some((dir) => targets.isUniverseLanData(dir) && holdsStats(path.join(dir, 'Stats.ini')));
+  for (const dir of lowered) {
     for (const entry of listDir(dir)) {
       const full = path.join(dir, entry.name);
       const name = entry.name.toLowerCase();
