@@ -166,3 +166,9 @@ test('the label wears the Social Club badge and counts as an owned copy', () => 
   assert.equal(sourceIdentity.libraryBadgeOf('Rockstar Games'), 'socialclub');
   assert.equal(sourceIdentity.purchasedPlatformOf('Rockstar Games'), 'rockstar');
 });
+
+test('each Definitive Edition of the GTA trilogy resolves to its own Steam release', async () => {
+  assert.equal(await socialclub.resolveSteamAppId('Grand Theft Auto III Definitive Edition'), 1546970);
+  assert.equal(await socialclub.resolveSteamAppId('Grand Theft Auto Vice City Definitive Edition'), 1546990);
+  assert.equal(await socialclub.resolveSteamAppId('GTA San Andreas Definitive Edition'), 1547000);
+});
