@@ -1,35 +1,80 @@
-'use strict';
+"use strict";
 
 /*
-  The user's notification duration: the popup is held on screen by freezing its animations a little
-  after it opened, for that long, then letting them play out. A scrolling line (class `marquee`) is
-  left running, or a long description would stop halfway through the hold.
+  The user's notification duration, as the popup's whole time on screen. A longer one freezes the
+  animations and the preset's own timers a moment in, a shorter one plays them faster, so the exit is
+  always seen and ends on time. A scrolling line (class `marquee`) is left running, or a long
+  description would stop halfway.
 */
 
-// How long after the popup opens its animations are frozen.
-const FREEZE_AFTER_MS = 3000;
-// Room left after the hold for the preset's exit before its own close call goes through.
-const EXIT_TAIL_MS = 1200;
+// The latest moment the popup is frozen; its entrance is over by then.
+const FREEZE_AT_MS = 3000;
+// By then the preset has drawn its card, so its own time is known.
+const DRAWN_MS = 300;
+// The presets' engine shows 6 seconds when a page states no duration.
+const DEFAULT_DURATION_MS = 6000;
 
-// The page script that does it, for executeJavaScript (an interval catches newly started animations).
-function holdScript(holdMs, freezeAfterMs = FREEZE_AFTER_MS) {
-  const hold = Math.max(0, Number(holdMs) || 0);
-  const after = Math.max(0, Number(freezeAfterMs) || 0);
-  return (
-    '(function(){var F=' + after + ',H=' + hold + ';' +
-    'function scrolls(a){var el=a.effect&&a.effect.target;return !!(el&&el.classList&&el.classList.contains("marquee"));}' +
-    'function all(){try{return document.getAnimations?document.getAnimations().filter(function(a){return !scrolls(a);}):[];}catch(e){return [];}}' +
-    'setTimeout(function(){' +
-    'all().forEach(function(a){try{a.pause();}catch(e){}});' +
-    'var iv=setInterval(function(){all().forEach(function(a){try{a.pause();}catch(e){}});},100);' +
-    'setTimeout(function(){clearInterval(iv);all().forEach(function(a){try{a.play();}catch(e){}});},H);' +
-    '},F);})();'
-  );
+// The page script, to run before the popup receives its payload: that is when a preset sets its timers.
+function holdScript(durationMs) {
+  const wanted = Math.max(0, Number(durationMs) || 0);
+  return `(function(){
+  var wanted=${wanted},meta=document.querySelector('meta[name="duration"]');
+  var stated=Number(meta&&meta.content)||${DEFAULT_DURATION_MS};
+  var start=performance.now(),later=window.setTimeout.bind(window);
+  window.setTimeout=function(fn,ms){
+    var args=Array.prototype.slice.call(arguments,2),wait=Number(ms)||0,own=natural(moving());
+    if(wanted<own)wait*=wanted/own;
+    else if(performance.now()-start+wait>freezeAt(own))wait+=wanted-own;
+    return later.apply(null,[fn,wait].concat(args));
+  };
+  function freezeAt(own){return Math.min(${FREEZE_AT_MS},own/2);}
+  function moving(){
+    return document.getAnimations().filter(function(a){
+      var el=a.effect&&a.effect.target;
+      return a.playState!=='finished'&&!(el&&el.classList&&el.classList.contains('marquee'));
+    });
+  }
+  // An imported Steam Achievement Notifier theme states each card's time in its own CSS.
+  function natural(list){
+    for(var i=0;i<list.length;i++){
+      var el=list[i].effect&&list[i].effect.target,css=el?getComputedStyle(el).getPropertyValue('--displaytime').trim():'';
+      if(parseFloat(css)>0)return parseFloat(css)*(css.indexOf('ms')>0?1:1000);
+    }
+    return stated;
+  }
+  // Every 50 ms, for the animations a preset starts later too.
+  var fast=[],speed=setInterval(function(){
+    moving().forEach(function(a){
+      var rate=natural([a])/wanted;
+      if(rate<=1||fast.indexOf(a)>=0)return;
+      fast.push(a);
+      try{a.currentTime=Number(a.currentTime)*rate;a.playbackRate=rate;}catch(e){}
+    });
+  },50);
+  later(function(){clearInterval(speed);},wanted);
+  later(function(){
+    var own=natural(moving()),extra=wanted-own;
+    if(extra<=0)return;
+    // Such a theme changes its text along the way: a longer time of its own beats a frozen moment.
+    if(document.querySelector('meta[name="aw-san-engine"]')){
+      var sheet=new CSSStyleSheet();
+      sheet.replaceSync('*{--displaytime:'+wanted+'ms !important}');
+      document.adoptedStyleSheets=document.adoptedStyleSheets.concat(sheet);
+      return;
+    }
+    function pause(){moving().forEach(function(a){try{a.pause();}catch(e){}});}
+    later(function(){
+      pause();
+      var hold=setInterval(pause,100);
+      later(function(){clearInterval(hold);moving().forEach(function(a){try{a.play();}catch(e){}});},extra);
+    },freezeAt(own)-(performance.now()-start));
+  },${DRAWN_MS});
+})();`;
 }
 
-// Until when the window must refuse the preset's own close call.
-function frozenUntil(holdMs, now = Date.now()) {
-  return now + FREEZE_AFTER_MS + Math.max(0, Number(holdMs) || 0) + EXIT_TAIL_MS;
+// Until when the window refuses the preset's own close call, for a page that keeps time another way.
+function frozenUntil(durationMs, now = Date.now()) {
+  return now + Math.max(0, Number(durationMs) || 0);
 }
 
-module.exports = { holdScript, frozenUntil, FREEZE_AFTER_MS, EXIT_TAIL_MS };
+module.exports = { holdScript, frozenUntil };

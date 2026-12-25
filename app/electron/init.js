@@ -7203,6 +7203,14 @@ function createNotificationWindow(data = {}) {
         .catch((err) => debug.log(`[overlay-notif] opacity css failed: ${err.message || err}`));
     }
     const pagePayload = notificationPagePayload(data);
+    // A chosen duration (notificationHold.js) has to be in place before the preset sets its timers.
+    // Close is deferred too (ipc.js, awFrozenUntil), for a preset that keeps time another way.
+    if (Number(data.durationMs) > 0 && !reposition) {
+      const notificationHold = require('./notificationHold.js');
+      await notif.webContents.executeJavaScript(notificationHold.holdScript(data.durationMs)).catch(() => {});
+      if (notif.isDestroyed()) return;
+      notif.awFrozenUntil = notificationHold.frozenUntil(data.durationMs);
+    }
     notif.webContents.send('show-notification', pagePayload);
     notif.showInactive();
     if (!reposition) notificationExpander().attach(notif, pagePayload, data.test === true ? data.expandPreview : null);
@@ -7248,14 +7256,6 @@ function createNotificationWindow(data = {}) {
         )
         .catch(() => {});
     }
-    // Custom duration: the animations are frozen a moment in for the chosen time (notificationHold.js).
-    // Close is deferred (ipc.js, awFrozenUntil) so a preset's own self-close can't cut the hold short.
-    const holdMs = Number.isFinite(Number(data.durationMs)) && Number(data.durationMs) > 0 ? Number(data.durationMs) : 0;
-    if (holdMs > 0 && !reposition) {
-      const notificationHold = require('./notificationHold.js');
-      notif.awFrozenUntil = notificationHold.frozenUntil(holdMs);
-      notif.webContents.executeJavaScript(notificationHold.holdScript(holdMs)).catch(() => {});
-    }
   });
 
   if (reposition) {
@@ -7292,12 +7292,11 @@ function createNotificationWindow(data = {}) {
     });
   }
 
-  // Safety net: the preset normally self-closes via window.api.closeNotificationWindow(). With a
-  // custom duration the catch-all must outlast 3s + hold + exit (never cut short, see ipc.js's defer).
-  // Never under 20s either: a preset keeps itself up to 15s for a long scrolling line, whatever the
-  // custom duration. The reposition witness stays up much longer.
+  // Safety net: the preset normally self-closes via window.api.closeNotificationWindow(). Never
+  // under 20s: a preset keeps itself up to 15s for a long scrolling line, and a custom duration comes
+  // on top of that. The reposition witness stays up much longer.
   const customMs = Number(data.durationMs);
-  const holdCloseMs = Number.isFinite(customMs) && customMs > 0 ? 3000 + customMs + 4000 : 0;
+  const holdCloseMs = Number.isFinite(customMs) && customMs > 0 ? 15000 + customMs : 0;
   const closeAfter = reposition ? 120000 : Math.max(20000, holdCloseMs);
   const safety = setTimeout(() => {
     if (notif.isDestroyed()) return;

@@ -52,6 +52,7 @@
       const baseTotal = Math.max(1, Number(metaDur?.content || 5000));
       const MIN_TOTAL = 1200;
       let screenshotReadyDelayMs = 0;
+      let closeTimer = null;
 
       // timeline
       const tIconIn   = 820;
@@ -230,6 +231,8 @@
         void dock.offsetWidth;        
         dock.classList.add('active');
         notifyScreenshotReady(screenshotReadyDelayMs);
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => window.api?.closeNotificationWindow?.(), baseTotal);
 
         requestAnimationFrame(() => {
           applyMarquee(titleWrap, titleInner, {

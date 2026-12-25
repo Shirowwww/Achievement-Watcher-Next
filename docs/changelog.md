@@ -86,6 +86,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The popup duration you pick is the time it stays.** With a duration set in Settings, a popup could vanish
+  at once in the middle, before that time and without its exit. Every preset now stays exactly that long
+  and always plays its exit, imported themes included. The Onyx preset no longer delays the next popup.
 - **GOG games fixed with UniverseLAN.** The game no longer opens a console window beside it, games fixed
   earlier included, and their achievements can be relocked or reset like any other game's.
   A copy that also had a Steam emulator in its folder is one card instead of two, and Game Health names
