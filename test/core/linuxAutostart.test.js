@@ -193,7 +193,7 @@ test('an AppImage update asks the unit to restart before relaunching on its own'
   const start = src.indexOf('function installAppImageUpdate');
   const body = src.slice(start, src.indexOf('updater.quitAndInstall(true, false)', start));
   const unitAt = body.indexOf('autostart.runsAsUnit() && autostart.restartUnitWith(next');
-  const relaunchAt = body.indexOf('launchAfterExit(next, { args })');
+  const relaunchAt = body.indexOf('launchAfterExit(next, { args,');
   assert.ok(start !== -1 && unitAt !== -1 && relaunchAt > unitAt);
 });
 

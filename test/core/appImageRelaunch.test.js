@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { launchAfterExit } = require('../../app/util/appImageRelaunch.js');
+const { launchAfterExit, keepPrevious, restorePrevious, forgetPrevious, rolledBackVersion, carriedSwitches } = require('../../app/util/appImageRelaunch.js');
 
 const linuxOnly = { skip: process.platform !== 'linux' && 'Linux-only' };
 
@@ -55,6 +55,88 @@ test('the relaunch goes through bash with the AppImage and the pid to wait for',
   launchAfterExit('/home/p/AW 3.12.0.AppImage', { pid: 4242, args: ['--password-store=basic'], spawnFn: fakeSpawn });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].cmd, '/bin/bash');
-  assert.deepEqual(calls[0].args.slice(2), ['/home/p/AW 3.12.0.AppImage', '4242', '--password-store=basic']);
+  // The three empty-handed ones: no previous version was kept.
+  assert.deepEqual(calls[0].args.slice(2), ['/home/p/AW 3.12.0.AppImage', '4242', '', '', '--update-rolled-back=', '--password-store=basic']);
   assert.equal(calls[0].options.detached, true);
+});
+
+test("the relaunch leaves out the old mount's library paths", () => {
+  let env = null;
+  const spawnFn = (cmd, args, options) => {
+    env = options.env;
+    return { unref() {} };
+  };
+  launchAfterExit('/a/AW.AppImage', { env: { HOME: '/home/p', APPDIR: '/tmp/.mount_x', LD_LIBRARY_PATH: '/tmp/.mount_x/usr/lib', LD_PRELOAD: 'x.so' }, spawnFn });
+  assert.deepEqual(env, { HOME: '/home/p' });
+});
+
+test('a failed install gets the running version back, and a started one drops its copy', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-previous-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const current = path.join(dir, 'AW-3.13.0.AppImage');
+  const next = path.join(dir, 'AW-3.13.1.AppImage');
+  fs.writeFileSync(current, 'old');
+
+  const kept = keepPrevious(current);
+  assert.equal(fs.readFileSync(kept, 'utf8'), 'old');
+  // What electron-updater does before a move that fails half-way.
+  fs.unlinkSync(current);
+  fs.writeFileSync(next, 'half');
+  assert.equal(restorePrevious(current, next), true);
+  assert.deepEqual(fs.readdirSync(dir), ['AW-3.13.0.AppImage']);
+  assert.equal(fs.readFileSync(current, 'utf8'), 'old');
+  assert.equal(restorePrevious(current), false, 'nothing kept, nothing touched');
+
+  // An install that failed before it removed anything.
+  keepPrevious(current);
+  assert.equal(restorePrevious(current), true);
+  assert.deepEqual(fs.readdirSync(dir), ['AW-3.13.0.AppImage']);
+
+  keepPrevious(current);
+  forgetPrevious(next);
+  assert.deepEqual(fs.readdirSync(dir), ['AW-3.13.0.AppImage'], 'found from the new name too');
+  assert.equal(keepPrevious(path.join(dir, 'gone.AppImage')), '');
+});
+
+test('the rollback switch names a version once and is not handed to the next update', () => {
+  const argv = ['AW', '--hidden', '--password-store=basic', '--update-rolled-back=3.13.1'];
+  assert.equal(rolledBackVersion(argv), '3.13.1');
+  assert.equal(rolledBackVersion(['AW']), '');
+  assert.deepEqual(carriedSwitches(argv), ['--password-store=basic']);
+});
+
+// A fake update: `next` runs `body`, the old version writes its arguments to `report`.
+function fakeUpdate(t, body) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-rollback-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const current = path.join(dir, 'AW-1.AppImage');
+  const next = path.join(dir, 'AW-2.AppImage');
+  const report = path.join(dir, 'report');
+  const ran = path.join(dir, 'ran');
+  fs.writeFileSync(current, `#!/bin/bash\nprintf '%s\\n' "$@" > "${report}.tmp"\nmv "${report}.tmp" "${report}"\n`, { mode: 0o755 });
+  const kept = keepPrevious(current);
+  fs.unlinkSync(current);
+  fs.writeFileSync(next, `#!/bin/bash\necho ran > "${ran}"\n${body(kept)}\n`, { mode: 0o755 });
+  const helper = launchAfterExit(next, { pid: 2 ** 22 + 1, args: ['--password-store=basic'], replaced: current, version: '3.13.1' });
+  return { current, next, report, ran, kept, done: new Promise((resolve) => helper.on('exit', resolve)) };
+}
+
+test('a new version that dies before it is up gives way to the previous one', linuxOnly, async (t) => {
+  const { current, next, report, kept } = fakeUpdate(t, () => 'exit 134');
+  assert.deepEqual((await waitForFile(report)).trim().split('\n'), ['--password-store=basic', '--update-rolled-back=3.13.1']);
+  assert.ok(fs.existsSync(current));
+  assert.ok(!fs.existsSync(next) && !fs.existsSync(kept));
+});
+
+test('a new version that starts, however slowly, or is closed on purpose is left alone', linuxOnly, async (t) => {
+  for (const [name, body] of [
+    ['slow start, then a crash', (kept) => `sleep 1.5; rm -f "${kept}"; sleep 1; exit 134`],
+    ['handed over to another process', () => 'exit 0'],
+    ['terminated', () => 'kill -TERM $$'],
+  ]) {
+    const { current, next, report, ran, done } = fakeUpdate(t, body);
+    await done;
+    assert.ok(fs.existsSync(ran), name);
+    assert.ok(fs.existsSync(next) && !fs.existsSync(current) && !fs.existsSync(report), name);
+  }
 });

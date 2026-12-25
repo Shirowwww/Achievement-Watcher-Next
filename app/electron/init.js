@@ -196,7 +196,7 @@ const sourceIdentity = require(path.join(__dirname, '../util/sourceIdentity.js')
 const dataLayout = require(path.join(__dirname, '../util/dataLayout.js'));
 const { isChecksumMismatchError, isMissingLinuxFeed, silencedOfflineFailure, summarizeUpdaterError } = require(path.join(__dirname, '../util/updateChecksum.js'));
 const { verifyPendingInstaller } = require(path.join(__dirname, '../util/pendingInstallerGuard.js'));
-const { launchAfterExit } = require(path.join(__dirname, '../util/appImageRelaunch.js'));
+const appImageRelaunch = require(path.join(__dirname, '../util/appImageRelaunch.js'));
 const { startInstallRelaunchGuard } = require(path.join(__dirname, '../util/installRelaunchGuard.js'));
 const { clearUpdaterCacheDir: clearCacheDirForHelper } = require(path.join(__dirname, '../util/updateCacheClear.js'));
 const { pruneInstalledPendingUpdate } = require(path.join(__dirname, '../util/updateCacheHousekeeping.js'));
@@ -246,9 +246,9 @@ async function setAutoInstall(on) {
 // What an automatic install left for this start, read once and then cleared.
 async function takeAutoInstallNote() {
   const general = (configJS && configJS.general) || {};
-  const outcome = updateGate.autoInstallOutcome(general, app.getVersion());
+  const outcome = updateGate.autoInstallOutcome(general, app.getVersion(), appImageRelaunch.rolledBackVersion());
   if (outcome.failed) debug.log(`[updater] the automatic install of ${outcome.failed} did not complete: ${app.getVersion()} is still installed`);
-  if (general.autoUpdateInstalled) {
+  if (general.autoUpdateInstalled || outcome.failed) {
     try {
       await applyGeneralPatch(outcome.failed ? updateGate.failedInstallPatch(outcome.failed) : updateGate.clearAutoInstallPatch());
     } catch (err) {
@@ -256,6 +256,15 @@ async function takeAutoInstallNote() {
     }
   }
   return outcome;
+}
+
+// This version has started: the one it replaced goes, which also tells the relaunch helper to stop watching.
+function forgetReplacedAppImage() {
+  try {
+    appImageRelaunch.forgetPrevious(process.env.APPIMAGE);
+  } catch (err) {
+    debug.log(`[updater] could not remove the previous version: ${err.message || err}`);
+  }
 }
 
 // A desktop notification about an automatic install; a click opens that version's release page.
@@ -9032,25 +9041,43 @@ try {
     which keeps the old version mounted as long as the new one runs. It only swaps the file here, and
     the new version starts once this process has exited.
   */
-  function installAppImageUpdate() {
+  function installAppImageUpdate(version) {
     const updater = getUpdater();
-    let next = process.env.APPIMAGE;
-    updater.once('appimage-filename-updated', (file) => {
+    const current = process.env.APPIMAGE;
+    let next = current;
+    const renamed = (file) => {
       next = file;
-    });
+    };
+    // electron-updater deletes the current AppImage before it moves the new one in.
+    const kept = current ? appImageRelaunch.keepPrevious(current) : '';
+    if (!kept) debug.log('[updater] the current version could not be kept beside the new one');
     // Emitted by electron-updater only once the file is in place, right before it quits the app.
     // Switches such as --password-store carry over; like the Windows installer, the new version opens its window.
-    const args = process.argv.slice(1).filter((arg) => arg !== '--hidden');
-    require('electron').autoUpdater.once('before-quit-for-update', () => {
+    const args = appImageRelaunch.carriedSwitches();
+    const relaunch = () => {
       // In Game Mode systemd runs AW as a unit and kills a relaunch from here with it: the unit restarts.
       const autostart = require('../util/linuxAutostart.js');
       if (autostart.runsAsUnit() && autostart.restartUnitWith(next, { args: ipc.startupArgs() })) {
         debug.log(`[updater] the systemd unit restarts AW from ${next}`);
         return;
       }
-      launchAfterExit(next, { args });
-    });
+      appImageRelaunch.launchAfterExit(next, { args, replaced: kept ? current : '', version });
+    };
+    const undo = () => {
+      require('electron').autoUpdater.removeListener('before-quit-for-update', relaunch);
+      try {
+        if (kept && appImageRelaunch.restorePrevious(current, next)) debug.log('[updater] the install failed, the current version is back in place');
+      } catch (err) {
+        debug.log(`[updater] the current version could not be put back, it is kept as ${kept}: ${err.message || err}`);
+      }
+    };
+    updater.once('appimage-filename-updated', renamed);
+    updater.once('error', undo);
+    require('electron').autoUpdater.once('before-quit-for-update', relaunch);
+    // The swap runs inside this call, and so does the 'error' it may end on.
     updater.quitAndInstall(true, false);
+    updater.removeListener('error', undo);
+    updater.removeListener('appimage-filename-updated', renamed);
   }
 
   /*
@@ -9114,7 +9141,7 @@ try {
       }
     }
     try {
-      if (process.platform === 'linux') installAppImageUpdate();
+      if (process.platform === 'linux') installAppImageUpdate(info.version);
       else {
         // The installer reopens AW when it succeeds; when it gives up, this guard does.
         const hidden = !(MainWin && !MainWin.isDestroyed() && MainWin.isVisible());
@@ -9210,6 +9237,7 @@ try {
       // start, then every six hours. Safe mode keeps only the update check.
       startRefreshPass();
       bootMark('monitor');
+      if (process.platform === 'linux') forgetReplacedAppImage();
       debug.log(`[perf][boot] ${bootTimeline()}`);
       // Cap the per-appid icon cache off the startup critical path (LRU by access time, ~1 GiB
       // default; no-op when under cap).

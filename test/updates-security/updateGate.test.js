@@ -315,6 +315,11 @@ test('an automatic install leaves a note that the next start reads once', () => 
   assert.deepEqual(gate.clearAutoInstallPatch(), { autoUpdateInstalled: '', autoUpdateHidden: false });
 });
 
+test('a version rolled back because it did not start counts as a failed install, whoever asked for it', () => {
+  assert.equal(gate.autoInstallOutcome(fresh(), '3.13.0', '3.13.1').failed, '3.13.1');
+  for (const odd of ['', '3.13.0', '3.12.0', 'not a version']) assert.equal(gate.autoInstallOutcome(fresh(), '3.13.0', odd).failed, '', odd);
+});
+
 test('a start that finds the old version under a newer note knows the install failed, and that version is offered instead', () => {
   const note = { ...fresh(), autoUpdate: true, updateChannel: 'nightly', ...gate.autoInstallPatch('3.12.9-nightly.33', { hidden: true }) };
   assert.deepEqual(gate.autoInstallOutcome(note, '3.12.9-nightly.32'), { installed: '', failed: '3.12.9-nightly.33', startHidden: false });

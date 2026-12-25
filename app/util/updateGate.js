@@ -167,14 +167,15 @@ function clearAutoInstallPatch() {
 /*
   A note naming the running version: the install happened. A note naming a newer one: the installer
   gave up and the old version is still here (it was restarted by util/installRelaunchGuard.js), which
-  the user must hear about. Anything else is stale and cleared without a word.
+  the user must hear about. Anything else is stale and cleared without a word. `rolledBack` names a
+  version that was installed but did not start, on Linux (util/appImageRelaunch.js): a failure too.
 */
-function autoInstallOutcome(general, currentVersion) {
+function autoInstallOutcome(general, currentVersion, rolledBack = '') {
   const noted = general && typeof general.autoUpdateInstalled === 'string' ? general.autoUpdateInstalled : '';
   const wanted = coerce(noted);
   const running = coerce(currentVersion);
   const installed = Boolean(wanted) && wanted === running ? noted : '';
-  const failed = Boolean(wanted) && Boolean(running) && semver.gt(wanted, running) ? noted : '';
+  const failed = [noted, String(rolledBack || '')].find((version) => coerce(version) && running && semver.gt(coerce(version), running)) || '';
   return { installed, failed, startHidden: Boolean(installed) && general.autoUpdateHidden === true };
 }
 
