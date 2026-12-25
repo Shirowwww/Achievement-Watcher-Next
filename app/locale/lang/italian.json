@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Configurazione e manutenzione",
+      "repairData": {
+        "name": "Ripara i dati dei giochi",
+        "button": "Ripara",
+        "description": "Completa l’elenco degli obiettivi, le icone e le impostazioni dell’emulatore di ogni gioco in “Da verificare”. Non sostituisce mai una DLL del crack o dell’emulatore."
+      },
       "fixAll": {
         "name": "Correggi tutti i giochi rilevati",
         "button": "Correggi tutti i giochi",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Impossibile avviare il gioco.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Nessun gioco rilevato con cartella di installazione nota da riparare.",
     "fix-all": "Ripara tutto",
-    "repair-all-message": "Riparare ciò che si può riparare senza rischi? Giochi in questa vista: {count}",
-    "repair-all-detail": "AW Next completa solo elenchi degli obiettivi, icone e impostazioni dell’emulatore. Non sostituisce mai una DLL del crack o dell’emulatore, e gli obiettivi sbloccati restano. I giochi che richiedono altro rimangono in questo elenco.",
+    "repair-all-message": "Riparare ciò che si può riparare senza rischi? Giochi da verificare: {count}",
+    "repair-all-detail": "AW Next completa solo elenchi degli obiettivi, icone e impostazioni dell’emulatore. Non sostituisce mai una DLL del crack o dell’emulatore, e gli obiettivi sbloccati restano. I giochi che richiedono altro rimangono in “Da verificare”.",
+    "repair-all-none": "Nessun gioco da riparare.",
     "repair-all-result": "Riparati: {fixed}. Ancora da controllare uno per uno: {left}.",
     "fix-all-games": "Ripara tutti i giochi",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Applicare il fix emulatore a {count} gioco/giochi rilevati? I file esistenti vengono salvati prima di essere sovrascritti.",

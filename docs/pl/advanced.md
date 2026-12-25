@@ -18,6 +18,7 @@ widzisz. Powrót niczego nie usuwa.
 
 | Narzędzie | Co robi |
 |---|---|
+| **Napraw dane gier** | Uzupełnia listę osiągnięć, ikony i ustawienia emulatora każdej gry w widoku **Wymaga uwagi**. Nigdy nie zastępuje pliku DLL cracka ani emulatora. |
 | **Napraw wszystkie wykryte gry** | Uruchamia właściwą naprawę (Steam/GBE Fork lub Ubisoft/Uplay R2) dla każdej zgodnej gry o znanym folderze, także już skonfigurowanej. |
 | **Wyczyść pamięci podręczne** | Usuwa tylko pliki, które da się pobrać ponownie: aktualizacje, listy osiągnięć, ikony i narzędzia emulatorów. Ustawienia, zapisy i kopie zapasowe nie są ruszane. Spróbuj tego najpierw, gdy aktualizacja ciągle się nie udaje. |
 | **Ponownie sprawdź listy osiągnięć** | Szuka osiągnięć dodanych przez aktualizację gry. Dzieje się to samo co 3 dni; przycisk robi to od razu. |

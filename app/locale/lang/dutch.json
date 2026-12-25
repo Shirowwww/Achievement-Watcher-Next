@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Installatie en onderhoud",
+      "repairData": {
+        "name": "Gamegegevens repareren",
+        "button": "Repareren",
+        "description": "Vult de prestatielijst, pictogrammen en emulatorinstellingen aan van elke game onder ‘Aandacht nodig’. Vervangt nooit een DLL van de crack of de emulator."
+      },
       "fixAll": {
         "name": "Alle gedetecteerde games repareren",
         "button": "Alle games repareren",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Kon de game niet starten.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Geen gedetecteerde game met een bekende installatiemap om te repareren.",
     "fix-all": "Alles repareren",
-    "repair-all-message": "Repareren wat veilig kan? Games in deze weergave: {count}",
-    "repair-all-detail": "AW Next vult alleen prestatielijsten, pictogrammen en emulatorinstellingen aan. Het vervangt nooit een DLL van de crack of de emulator en je ontgrendelde prestaties blijven behouden. Games die meer nodig hebben, blijven in deze lijst staan.",
+    "repair-all-message": "Repareren wat veilig kan? Games die aandacht nodig hebben: {count}",
+    "repair-all-detail": "AW Next vult alleen prestatielijsten, pictogrammen en emulatorinstellingen aan. Het vervangt nooit een DLL van de crack of de emulator en je ontgrendelde prestaties blijven behouden. Games die meer nodig hebben, blijven onder ‘Aandacht nodig’ staan.",
+    "repair-all-none": "Geen enkele game hoeft gerepareerd te worden.",
     "repair-all-result": "Gerepareerd: {fixed}. Nog één voor één te controleren: {left}.",
     "fix-all-games": "Alle games repareren",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "De emulatorfix toepassen op {count} gedetecteerde game(s)? Van bestaande bestanden wordt eerst een back-up gemaakt.",

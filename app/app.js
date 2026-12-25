@@ -12258,6 +12258,7 @@ var app = {
 
         fixAllRunning = true;
         $(this).css('pointer-events', 'none');
+        $('#repair-data').prop('disabled', true);
         let fixed = 0;
         let failed = 0;
         for (let i = 0; i < targets.length; i++) {
@@ -12388,6 +12389,7 @@ var app = {
           t('done-x-game-s-fixed-x-skipped-x-failed', 'Done - {fixed} game(s) fixed, {skipped} skipped, {failed} failed.', 'Terminé - {fixed} jeu(x) réparé(s), {skipped} ignoré(s), {failed} en échec.', { fixed, skipped, failed })
         );
         $(this).css('pointer-events', 'initial');
+        $('#repair-data').prop('disabled', false);
         fixAllRunning = false;
       });
 

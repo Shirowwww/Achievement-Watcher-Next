@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "設定與維護",
+      "repairData": {
+        "name": "修復遊戲資料",
+        "button": "修復",
+        "description": "補齊「需要注意」中每個遊戲的成就清單、圖示和模擬器設定，絕不會取代破解或模擬器的 DLL。"
+      },
       "fixAll": {
         "name": "修復所有偵測到的遊戲",
         "button": "修復所有遊戲",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "無法啟動遊戲。",
     "no-detected-game-with-a-known-install-folder-to-fix": "沒有可修復且有已知安裝資料夾的遊戲。",
     "fix-all": "全部修復",
-    "repair-all-message": "修復可以安全修復的部分？此檢視中的遊戲：{count}",
-    "repair-all-detail": "AW Next 只會補齊成就清單、圖示和模擬器設定，絕不會取代破解或模擬器的 DLL，已解鎖的成就也會保留。需要更多處理的遊戲會留在此清單中。",
+    "repair-all-message": "修復可以安全修復的部分？需要注意的遊戲：{count}",
+    "repair-all-detail": "AW Next 只會補齊成就清單、圖示和模擬器設定，絕不會取代破解或模擬器的 DLL，已解鎖的成就也會保留。需要更多處理的遊戲會留在「需要注意」中。",
+    "repair-all-none": "沒有需要修復的遊戲。",
     "repair-all-result": "已修復：{fixed}。仍需逐一檢查：{left}。",
     "fix-all-games": "修復所有遊戲",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "要對偵測到的 {count} 款遊戲套用模擬器修復嗎？既有檔案會在覆寫前先備份。",

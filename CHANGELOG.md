@@ -11,9 +11,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
-- **Fix all, without touching the crack.** The collections button above the library > Needs attention now has
-  a Fix all button: it completes achievement lists, icons and emulator settings for every game shown, and
-  never replaces a crack or emulator DLL. Each game can still be undone from its Game Health.
+- **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now
+  completes the achievement lists, icons and emulator settings of every game in Needs attention, and never
+  replaces a crack or emulator DLL. Games not checked yet are checked first, and each one can be undone from
+  its Game Health.
 - **Live popups for Epic Games Store games.** With your Epic account connected in Settings > Accounts, an
   achievement earned in an Epic game now gets its popup within about 30 seconds, and shows in the
   library at once.
@@ -66,8 +67,6 @@ renamed in 3.9.0 and the history is kept under one file.
   was never offered the fix, in the right-click menu or in Game Health. AW Next now recognizes the copy by
   its files and asks GOG's database which game it is when you apply the fix. If GOG has no clear answer,
   it says so and changes nothing. Undo the last repair also removes the info file it adds.
-- **Fix all checks every game first (#295).** Clicked before AW Next had checked every game, it left out the ones not
-  checked yet. It now checks those first, then fixes every game of the view.
 - **Re-lock right after the first unlock.** Re-locking or resetting a game whose first achievement came while
   AW Next was open no longer answers that no save was found.
 - **Playtime of games added by hand.** A game added through its launcher now gets the time its real program

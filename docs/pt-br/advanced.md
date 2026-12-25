@@ -18,6 +18,7 @@ não a vir. Voltar não faz perder nada.
 
 | Ferramenta | O que faz |
 |---|---|
+| **Reparar dados dos jogos** | Completa a lista de conquistas, os ícones e as configurações do emulador de cada jogo em **Requer atenção**. Nunca substitui uma DLL do crack ou do emulador. |
 | **Corrigir todos os jogos detectados** | Roda o reparo adequado (Steam/GBE Fork ou Ubisoft/Uplay R2) em cada jogo compatível cuja pasta é conhecida, inclusive os já configurados. |
 | **Limpar caches** | Apaga só arquivos que podem ser baixados de novo: atualizações, listas de conquistas, ícones e ferramentas de emulador. Configurações, saves e backups nunca são tocados. Tente isso primeiro quando uma atualização falha sempre. |
 | **Reverificar listas de conquistas** | Procura conquistas adicionadas por uma atualização do jogo. Acontece sozinho a cada 3 dias; o botão faz na hora. |

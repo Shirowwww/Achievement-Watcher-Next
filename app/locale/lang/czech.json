@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Nastavení a údržba",
+      "repairData": {
+        "name": "Opravit data her",
+        "button": "Opravit",
+        "description": "Doplní seznam úspěchů, ikony a nastavení emulátoru u každé hry v zobrazení „Vyžaduje pozornost“. Nikdy nenahrazuje DLL cracku ani emulátoru."
+      },
       "fixAll": {
         "name": "Opravit všechny zjištěné hry",
         "button": "Opravit všechny hry",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Hru se nepodařilo spustit.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Není zjištěna žádná hra se známou složkou instalace k opravě.",
     "fix-all": "Opravit vše",
-    "repair-all-message": "Opravit, co lze opravit bezpečně? Her v tomto zobrazení: {count}",
-    "repair-all-detail": "AW Next jen doplní seznamy úspěchů, ikony a nastavení emulátoru. Nikdy nenahrazuje DLL cracku ani emulátoru a odemčené úspěchy zůstanou zachovány. Hry, které potřebují víc, zůstanou v tomto seznamu.",
+    "repair-all-message": "Opravit, co lze opravit bezpečně? Her vyžadujících pozornost: {count}",
+    "repair-all-detail": "AW Next jen doplní seznamy úspěchů, ikony a nastavení emulátoru. Nikdy nenahrazuje DLL cracku ani emulátoru a odemčené úspěchy zůstanou zachovány. Hry, které potřebují víc, zůstanou v zobrazení „Vyžaduje pozornost“.",
+    "repair-all-none": "Žádná hra nepotřebuje opravu.",
     "repair-all-result": "Opraveno: {fixed}. Zbývá zkontrolovat jednotlivě: {left}.",
     "fix-all-games": "Opravit všechny hry",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Použít fix emulátoru na {count} zjištěnou hru/her? Existující soubory se před přepsáním zazálohují.",

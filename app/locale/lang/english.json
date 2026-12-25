@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Setup & maintenance",
+      "repairData": {
+        "name": "Repair game data",
+        "button": "Repair",
+        "description": "Completes the achievement list, icons and emulator settings of every game in \"Needs attention\". Never replaces a crack or emulator DLL."
+      },
       "fixAll": {
         "name": "Fix all detected games",
         "button": "Fix all games",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Could not start the game.",
     "no-detected-game-with-a-known-install-folder-to-fix": "No detected game with a known install folder to fix.",
     "fix-all": "Fix all",
-    "repair-all-message": "Fix what can be fixed safely? Games in this view: {count}",
-    "repair-all-detail": "AW Next only completes achievement lists, icons and emulator settings. It never replaces a crack or emulator DLL, and your unlocks are kept. Games that need more stay in this list.",
+    "repair-all-message": "Fix what can be fixed safely? Games that need attention: {count}",
+    "repair-all-detail": "AW Next only completes achievement lists, icons and emulator settings. It never replaces a crack or emulator DLL, and your unlocks are kept. Games that need more stay in \"Needs attention\".",
+    "repair-all-none": "No game needs a repair.",
     "repair-all-result": "Fixed: {fixed}. Still to check one by one: {left}.",
     "fix-all-games": "Fix all games",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Apply the emulator fix to {count} detected game(s)? Existing files are backed up before being overwritten.",

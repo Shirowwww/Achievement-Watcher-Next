@@ -18,6 +18,7 @@ Tab Erweitert gibt es nur im Modus **Erweitert**: Stellen Sie oben in den Einste
 
 | Werkzeug | Was es tut |
 |---|---|
+| **Spieldaten reparieren** | Ergänzt Erfolgsliste, Symbole und Emulator-Einstellungen jedes Spiels unter **Zu prüfen**. Eine DLL des Cracks oder des Emulators wird nie ersetzt. |
 | **Alle erkannten Spiele reparieren** | Führt die passende Reparatur (Steam/GBE Fork oder Ubisoft/Uplay R2) für jedes kompatible Spiel mit bekanntem Ordner aus, auch für bereits eingerichtete. |
 | **Caches leeren** | Löscht nur Dateien, die sich neu laden lassen: Updates, Erfolgslisten, Symbole und Emulator-Werkzeuge. Ihre Einstellungen, Spielstände und Sicherungen werden nie angetastet. Als Erstes versuchen, wenn ein Update immer wieder scheitert. |
 | **Erfolgslisten erneut prüfen** | Sucht nach Erfolgen, die ein Spiel-Update hinzugefügt hat. Das läuft von selbst alle 3 Tage; die Schaltfläche tut es sofort. |

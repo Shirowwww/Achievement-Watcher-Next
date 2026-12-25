@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Configuração e manutenção",
+      "repairData": {
+        "name": "Reparar os dados dos jogos",
+        "button": "Reparar",
+        "description": "Completa a lista de proezas, os ícones e as definições do emulador de cada jogo em “Requer atenção”. Nunca substitui uma DLL do crack ou do emulador."
+      },
       "fixAll": {
         "name": "Corrigir todos os jogos detetados",
         "button": "Corrigir todos os jogos",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Não foi possível iniciar o jogo.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Não há nenhum jogo detetado com pasta de instalação conhecida para reparar.",
     "fix-all": "Reparar tudo",
-    "repair-all-message": "Reparar o que pode ser reparado sem risco? Jogos nesta vista: {count}",
-    "repair-all-detail": "O AW Next só completa listas de proezas, ícones e definições do emulador. Nunca substitui uma DLL do crack ou do emulador, e as tuas proezas desbloqueadas são mantidas. Os jogos que precisam de mais ficam nesta lista.",
+    "repair-all-message": "Reparar o que pode ser reparado sem risco? Jogos que requerem atenção: {count}",
+    "repair-all-detail": "O AW Next só completa listas de proezas, ícones e definições do emulador. Nunca substitui uma DLL do crack ou do emulador, e as tuas proezas desbloqueadas são mantidas. Os jogos que precisam de mais ficam em “Requer atenção”.",
+    "repair-all-none": "Nenhum jogo precisa de reparação.",
     "repair-all-result": "Reparados: {fixed}. Ainda por verificar um a um: {left}.",
     "fix-all-games": "Reparar todos os jogos",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Aplicar o fix do emulador a {count} jogo(s) detetado(s)? Os ficheiros existentes são guardados antes de serem substituídos.",

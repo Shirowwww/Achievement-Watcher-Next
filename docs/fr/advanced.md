@@ -18,6 +18,7 @@ vous ne le voyez pas. Revenir en arrière ne fait rien perdre.
 
 | Outil | Ce qu'il fait |
 |---|---|
+| **Réparer les données des jeux** | Complète la liste de succès, les icônes et les réglages de l'émulateur de chaque jeu classé **À vérifier**. Ne remplace jamais une DLL du crack ou de l'émulateur. |
 | **Réparer tous les jeux détectés** | Lance la réparation qui convient (Steam/GBE Fork ou Ubisoft/Uplay R2) sur chaque jeu compatible dont le dossier est connu, y compris ceux déjà configurés. |
 | **Vider les caches** | Supprime seulement les fichiers qu'on peut retélécharger : mises à jour, listes de succès, icônes et outils d'émulateur. Vos réglages, sauvegardes et copies de sécurité ne sont jamais touchés. À essayer d'abord quand une mise à jour échoue sans cesse. |
 | **Revérifier les listes de succès** | Cherche les succès ajoutés par une mise à jour d'un jeu. Cela se fait tout seul tous les 3 jours ; le bouton le fait tout de suite. |

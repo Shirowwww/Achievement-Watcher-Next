@@ -151,7 +151,7 @@ test('the technical features named for Advanced all live behind an Advanced-only
     const view = document.querySelector(`#${id}`).closest('section.content').getAttribute('data-view');
     assert.ok(interfaceMode.ADVANCED_VIEWS.includes(view), `${id} sits in ${view}, which Simple still shows`);
   }
-  for (const id of ['scan-gbe', 'diag-versions', 'open-logs', 'fix-all-games']) {
+  for (const id of ['scan-gbe', 'diag-versions', 'open-logs', 'repair-data', 'fix-all-games']) {
     const view = document.querySelector(`#${id}`).closest('section.content').getAttribute('data-view');
     assert.ok(interfaceMode.ADVANCED_VIEWS.includes(view), `${id} sits in ${view}, which Simple still shows`);
   }

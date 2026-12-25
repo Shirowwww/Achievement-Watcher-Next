@@ -54,8 +54,6 @@ test('Settings saves the row and the path follows it at once', () => {
   assert.ok(ui.indexOf('window.awCollections?.paintCrumb()', save) > save, 'the path is repainted after the read');
   const collections = read('ui', 'collections.js');
   const paint = collections.slice(collections.indexOf('function paintCrumb('), collections.indexOf('function applyFilter('));
-  assert.match(paint, /pathOff = window\.app\?\.config\?\.achievement\?\.showCollectionPath === false;/);
-  assert.match(paint, /crumb\.hidden = !active \|\| \(pathOff && !attentionOpen\);/, 'Needs attention keeps its Fix all button');
-  assert.match(read('resources', 'css', 'app.css'), /#collection-crumb\.is-path-off > :not\(\.library-crumb-action\) \{\s*display: none;/);
+  assert.match(paint, /crumb\.hidden = !active \|\| window\.app\?\.config\?\.achievement\?\.showCollectionPath === false;/);
   assert.match(collections, /window\.awCollections = \{[^}]*paintCrumb/);
 });

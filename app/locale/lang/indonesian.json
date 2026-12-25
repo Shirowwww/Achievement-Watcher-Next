@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Penyiapan & pemeliharaan",
+      "repairData": {
+        "name": "Perbaiki data game",
+        "button": "Perbaiki",
+        "description": "Melengkapi daftar pencapaian, ikon, dan pengaturan emulator setiap game di “Perlu perhatian”. DLL crack atau emulator tidak pernah diganti."
+      },
       "fixAll": {
         "name": "Perbaiki semua game yang terdeteksi",
         "button": "Perbaiki semua game",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Tidak dapat menjalankan game.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Tidak ada game terdeteksi dengan folder pemasangan yang diketahui untuk diperbaiki.",
     "fix-all": "Perbaiki semua",
-    "repair-all-message": "Perbaiki yang bisa diperbaiki dengan aman? Game di tampilan ini: {count}",
-    "repair-all-detail": "AW Next hanya melengkapi daftar pencapaian, ikon, dan pengaturan emulator. DLL crack atau emulator tidak pernah diganti, dan pencapaian yang sudah terbuka tetap tersimpan. Game yang butuh lebih dari itu tetap ada di daftar ini.",
+    "repair-all-message": "Perbaiki yang bisa diperbaiki dengan aman? Game yang perlu perhatian: {count}",
+    "repair-all-detail": "AW Next hanya melengkapi daftar pencapaian, ikon, dan pengaturan emulator. DLL crack atau emulator tidak pernah diganti, dan pencapaian yang sudah terbuka tetap tersimpan. Game yang butuh lebih dari itu tetap ada di “Perlu perhatian”.",
+    "repair-all-none": "Tidak ada game yang perlu diperbaiki.",
     "repair-all-result": "Diperbaiki: {fixed}. Masih perlu diperiksa satu per satu: {left}.",
     "fix-all-games": "Perbaiki semua game",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Terapkan perbaikan emulator ke {count} game yang terdeteksi? File yang ada dicadangkan sebelum ditimpa.",

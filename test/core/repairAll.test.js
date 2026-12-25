@@ -47,7 +47,7 @@ test('a pass repairs what it can and goes on after a failure', async () => {
 });
 
 /*
-  Fix all in the real ui/collections.js, with app.js's own report functions, on a library whose
+  Repair game data in the real ui/collections.js, with app.js's own report functions, on a library whose
   background reports have not run yet: the scan's guess says ready, the full report would not.
 */
 function openLibrary({ games, reports, excluded = [], filters = {} }) {
@@ -101,26 +101,37 @@ function openLibrary({ games, reports, excluded = [], filters = {} }) {
 }
 const installed = (appid, unlocked = 0) => ({ appid, installed: true, hasSteamApiDll: true, achievement: { total: 10, unlocked, list: [] } });
 
-test('Fix all covers the games whose health report had not been collected yet', async () => {
+test('Repair game data covers the games whose health report had not been collected yet', async () => {
   const games = ['listed', 'unsettled', 'healthy', 'hidden', 'unreadable'].map((appid) => installed(appid));
   games[0].unconfigured = true;
   const reports = { listed: 'attention', unsettled: 'attention', healthy: 'ready', hidden: 'attention', unreadable: new Error('locked') };
   const { context, passes, inspected } = openLibrary({ games, reports, excluded: ['hidden'] });
   context.healthStateByAppid.set('listed', 'attention');
 
-  await context.awCollections.fixAll();
+  await context.awCollections.repairAttentionGames();
   assert.deepEqual(inspected, ['unsettled', 'healthy', 'unreadable'], 'only the missing reports, never a hidden game');
   assert.deepEqual(passes, [['listed', 'unsettled']], 'the count asked about holds only games that need it');
 });
 
-test('Fix all keeps to the progress filter, and asks nothing once every guess proves fine', async () => {
+test('Repair game data ignores the library filters, and asks nothing once every guess proves fine', async () => {
   const games = [installed('started', 5), installed('untouched')];
   const filtered = openLibrary({ games, reports: { started: 'attention', untouched: 'attention' }, filters: { libraryProgressFilter: 'in-progress' } });
-  await filtered.context.awCollections.fixAll();
-  assert.deepEqual(filtered.passes, [['started']]);
+  await filtered.context.awCollections.repairAttentionGames();
+  assert.deepEqual(filtered.passes, [['started', 'untouched']]);
 
   const guessed = { ...installed('guess'), unconfigured: true };
   const fine = openLibrary({ games: [guessed, installed('other')], reports: { guess: 'ready', other: 'ready' } });
-  await fine.context.awCollections.fixAll();
+  await fine.context.awCollections.repairAttentionGames();
   assert.deepEqual(fine.passes, []);
+});
+
+test('Repair game data waits for the scan that is still filling the library', async () => {
+  const { context, passes } = openLibrary({ games: [], reports: { late: 'attention' } });
+  context.app = {
+    listLoadPromise: Promise.resolve().then(() => {
+      context.gameList = [installed('late')];
+    }),
+  };
+  await context.awCollections.repairAttentionGames();
+  assert.deepEqual(passes, [['late']]);
 });

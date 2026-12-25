@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "설치 및 유지 관리",
+      "repairData": {
+        "name": "게임 데이터 복구",
+        "button": "복구",
+        "description": "‘확인 필요’에 있는 모든 게임의 도전 과제 목록, 아이콘, 에뮬레이터 설정을 채웁니다. 크랙이나 에뮬레이터의 DLL은 절대 교체하지 않습니다."
+      },
       "fixAll": {
         "name": "감지된 모든 게임 복구",
         "button": "모든 게임 복구",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "게임을 시작하지 못했습니다.",
     "no-detected-game-with-a-known-install-folder-to-fix": "설치 폴더를 알 수 있는 복구 대상 게임이 없습니다.",
     "fix-all": "모두 복구",
-    "repair-all-message": "안전하게 복구할 수 있는 항목을 복구할까요? 이 보기의 게임: {count}",
-    "repair-all-detail": "AW Next는 도전 과제 목록, 아이콘, 에뮬레이터 설정만 채웁니다. 크랙이나 에뮬레이터의 DLL은 절대 교체하지 않으며, 달성한 도전 과제는 그대로 유지됩니다. 추가 조치가 필요한 게임은 이 목록에 남습니다.",
+    "repair-all-message": "안전하게 복구할 수 있는 항목을 복구할까요? 확인이 필요한 게임: {count}",
+    "repair-all-detail": "AW Next는 도전 과제 목록, 아이콘, 에뮬레이터 설정만 채웁니다. 크랙이나 에뮬레이터의 DLL은 절대 교체하지 않으며, 달성한 도전 과제는 그대로 유지됩니다. 추가 조치가 필요한 게임은 ‘확인 필요’에 남습니다.",
+    "repair-all-none": "복구가 필요한 게임이 없습니다.",
     "repair-all-result": "복구됨: {fixed}. 하나씩 확인해야 할 게임: {left}.",
     "fix-all-games": "모든 게임 복구",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "감지된 게임 {count}개에 에뮬레이터 복구를 적용할까요? 기존 파일은 덮어쓰기 전에 백업됩니다.",

@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Einrichtung & Wartung",
+      "repairData": {
+        "name": "Spieldaten reparieren",
+        "button": "Reparieren",
+        "description": "Ergänzt Erfolgsliste, Symbole und Emulator-Einstellungen jedes Spiels unter „Zu prüfen“. Eine DLL des Cracks oder des Emulators wird nie ersetzt."
+      },
       "fixAll": {
         "name": "Alle erkannten Spiele reparieren",
         "button": "Alle Spiele reparieren",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Das Spiel konnte nicht gestartet werden.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Kein erkanntes Spiel mit bekanntem Installationsordner zu reparieren.",
     "fix-all": "Alle reparieren",
-    "repair-all-message": "Reparieren, was sich gefahrlos reparieren lässt? Spiele in dieser Ansicht: {count}",
-    "repair-all-detail": "AW Next ergänzt nur Erfolgslisten, Symbole und Emulator-Einstellungen. Eine DLL des Cracks oder des Emulators wird nie ersetzt, und deine freigeschalteten Erfolge bleiben erhalten. Spiele, die mehr brauchen, bleiben in dieser Liste.",
+    "repair-all-message": "Reparieren, was sich gefahrlos reparieren lässt? Zu prüfende Spiele: {count}",
+    "repair-all-detail": "AW Next ergänzt nur Erfolgslisten, Symbole und Emulator-Einstellungen. Eine DLL des Cracks oder des Emulators wird nie ersetzt, und deine freigeschalteten Erfolge bleiben erhalten. Spiele, die mehr brauchen, bleiben unter „Zu prüfen“.",
+    "repair-all-none": "Kein Spiel muss repariert werden.",
     "repair-all-result": "Repariert: {fixed}. Noch einzeln zu prüfen: {left}.",
     "fix-all-games": "Alle Spiele reparieren",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Emulator-Fix auf {count} erkanntes Spiel/erkannte Spiele anwenden? Vorhandene Dateien werden vor dem Überschreiben gesichert.",

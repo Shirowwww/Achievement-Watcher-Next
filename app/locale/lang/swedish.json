@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Uppsättning och underhåll",
+      "repairData": {
+        "name": "Reparera speldata",
+        "button": "Reparera",
+        "description": "Kompletterar prestationslista, ikoner och emulatorinställningar för varje spel under ”Behöver åtgärdas”. Ersätter aldrig en DLL från cracken eller emulatorn."
+      },
       "fixAll": {
         "name": "Fixa alla upptäckta spel",
         "button": "Fixa alla spel",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Det gick inte att starta spelet.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Det finns inget upptäckt spel med känd installationsmapp att fixa.",
     "fix-all": "Fixa alla",
-    "repair-all-message": "Fixa det som kan fixas säkert? Spel i den här vyn: {count}",
-    "repair-all-detail": "AW Next kompletterar bara prestationslistor, ikoner och emulatorinställningar. Det ersätter aldrig en DLL från cracken eller emulatorn, och dina upplåsta prestationer behålls. Spel som behöver mer blir kvar i listan.",
+    "repair-all-message": "Fixa det som kan fixas säkert? Spel som behöver åtgärdas: {count}",
+    "repair-all-detail": "AW Next kompletterar bara prestationslistor, ikoner och emulatorinställningar. Det ersätter aldrig en DLL från cracken eller emulatorn, och dina upplåsta prestationer behålls. Spel som behöver mer blir kvar under ”Behöver åtgärdas”.",
+    "repair-all-none": "Inget spel behöver repareras.",
     "repair-all-result": "Fixade: {fixed}. Återstår att kontrollera ett i taget: {left}.",
     "fix-all-games": "Fixa alla spel",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Vill du tillämpa emulatorfixen på {count} upptäckta spel? Befintliga filer säkerhetskopieras innan de skrivs över.",

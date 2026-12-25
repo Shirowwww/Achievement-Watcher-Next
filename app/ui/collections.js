@@ -206,12 +206,7 @@
     if (!crumb) return;
     const active = activeView();
     // Settings > Appearance can leave the path out; the toolbar button still names the collection.
-    // Needs attention keeps the row for its Fix all button.
-    const pathOff = window.app?.config?.achievement?.showCollectionPath === false;
-    const attentionOpen = !!active && active.id === collections.ATTENTION_ID;
-    crumb.hidden = !active || (pathOff && !attentionOpen);
-    crumb.classList.toggle('is-path-off', pathOff);
-    paintFixAll(attentionOpen);
+    crumb.hidden = !active || window.app?.config?.achievement?.showCollectionPath === false;
     if (crumb.hidden) return;
     crumb.setAttribute('aria-label', t('collections', 'Collections', 'Collections'));
     crumb.style.setProperty('--collection-color', active.color || '');
@@ -221,43 +216,35 @@
     name.title = active.name;
   }
 
-  let fixAllProgress = null;
-  function paintFixAll(shown) {
-    const button = document.getElementById('attention-fix-all');
-    if (!button) return;
-    button.hidden = !shown;
-    button.disabled = !!fixAllProgress;
-    const { done, total, checking } = fixAllProgress || {};
-    const verb = checking ? t('gh-loading', 'Checking…', 'Vérification…') : t('fixing', 'Fixing', 'Réparation');
-    button.querySelector('span').textContent = done ? `${verb} ${done} / ${total}` : t('fix-all', 'Fix all', 'Réparer tous');
-  }
-
   /*
-    The games the view shows, the progress and platform filters included. Those whose health report is
-    still missing are checked first: the view only lists them once their report finds a problem.
+    Settings > Advanced > Repair game data: every game Needs attention lists, whatever the library view
+    and its filters show. Games whose health report is still missing are checked first: the view only
+    lists them once their report finds a problem.
   */
-  async function fixAll() {
-    if (fixAllProgress) return;
-    fixAllProgress = {};
-    const paint = () => paintFixAll(activeId() === collections.ATTENTION_ID);
-    paint();
+  async function repairAttentionGames() {
+    const buttons = $('#repair-data, #fix-all-games');
+    const result = $('#repair-data-result');
+    const say = (text) => result.text(text).attr('aria-hidden', String(!text));
+    buttons.prop('disabled', true);
     try {
-      await settleHealthReports(scopeGames(gameList, '').filter(healthReportPending), (progress) => {
-        fixAllProgress = { ...progress, checking: true };
-        paint();
-      });
-      // Named, not the active view: that one falls back to All games when nothing is left to list.
-      const games = scopeGames(gameList, collections.ATTENTION_ID);
-      if (games.length === 0) return;
-      await repairAllSafely(games, (progress) => {
-        fixAllProgress = progress;
-        paint();
-      });
+      // A scan still running has listed part of the library, or nothing yet.
+      say(t('gh-loading', 'Checking…', 'Vérification…'));
+      await window.app?.listLoadPromise;
+      const listed = (id) => collections.filterGames(gameList, viewState(), id);
+      await settleHealthReports(listed('').filter(healthReportPending), ({ done, total }) => say(`${t('gh-loading', 'Checking…', 'Vérification…')} ${done} / ${total}`));
+      const games = listed(collections.ATTENTION_ID);
+      if (games.length === 0) {
+        say(t('repair-all-none', 'No game needs a repair.', 'Aucun jeu à réparer.'));
+        return;
+      }
+      say('');
+      const summary = await repairAllSafely(games, ({ done, total }) => say(`${t('fixing', 'Fixing', 'Réparation')} ${done} / ${total}`));
+      say(summary);
     } catch (err) {
+      say('');
       report(err);
     } finally {
-      fixAllProgress = null;
-      paint();
+      buttons.prop('disabled', false);
     }
   }
 
@@ -319,8 +306,8 @@
   }
 
   // All games too: the hidden games stay out of its stats.
-  function scopeGames(games, id = activeId()) {
-    const scoped = collections.filterGames(games, viewState(), id);
+  function scopeGames(games) {
+    const scoped = collections.filterGames(games, viewState(), activeId());
     const filters = activeFilters();
     return filtering(filters) ? scoped.filter((game) => game && keptByFilters(game, filters)) : scoped;
   }
@@ -1075,7 +1062,7 @@
     if (collection) openForm(collection);
   }
 
-  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb, healthChanged, settle, fixAll };
+  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb, healthChanged, settle, repairAttentionGames };
 
   $(function () {
     reload();
@@ -1088,7 +1075,7 @@
       openFilterMenu(event);
     });
     $('#collection-crumb-all').on('click', () => setActive(''));
-    $('#attention-fix-all').on('click', fixAll);
+    $('#repair-data').on('click', repairAttentionGames);
     applyFilter();
   });
 })(window.jQuery, window, document);

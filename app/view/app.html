@@ -102,8 +102,6 @@
           <button type="button" id="collection-crumb-all" class="library-crumb-all"><i class="fas fa-layer-group" aria-hidden="true"></i> <span></span></button>
           <i class="fas fa-chevron-right library-crumb-sep" aria-hidden="true"></i>
           <strong id="collection-crumb-name" class="library-crumb-name"></strong>
-          <!-- Needs attention only: the repairs that never touch a crack file (gameHealthPanel.js repairAllSafely). -->
-          <button type="button" id="attention-fix-all" class="library-crumb-action" hidden><i class="fas fa-magic" aria-hidden="true"></i> <span aria-live="polite"></span></button>
         </nav>
         <div id="game-list">
           <ul></ul>
@@ -1265,6 +1263,18 @@
               <div class="arrow-list">
                 <div class="title"><i class="fas fa-sliders-h"></i> <span id="adv-maintenance-title">Setup &amp; maintenance</span></div>
                 <ul>
+                  <!-- The repairs that never touch a crack file (gameHealthPanel.js repairAllSafely). -->
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-tasks"></i> <span id="repair-data-label">Repair game data</span></div>
+                    <div class="right action-right">
+                      <button type="button" id="repair-data" class="inline-action-btn"><i class="fas fa-magic"></i> <span id="repair-data-button">Repair</span></button>
+                    </div>
+                    <div class="help" id="repair-data-help">Completes the achievement list, icons and emulator settings of every game in "Needs attention". Never replaces a crack or emulator DLL.</div>
+                  </li>
+                  <li>
+                    <div id="repair-data-result" class="diag-line" role="status" aria-live="polite" aria-hidden="true"></div>
+                  </li>
+
                   <li class="hasHelper">
                     <div class="left"><i class="fas fa-wrench"></i> <span id="fix-all-label">Fix all detected games</span></div>
                     <div class="right action-right">

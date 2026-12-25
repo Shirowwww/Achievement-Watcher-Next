@@ -536,12 +536,14 @@ function holdsSave(entry) {
 */
 function gogFixTarget(appid, game) {
   if (process.platform !== 'win32' || !game || !game.gameDir) return null;
+  const source = String(game.source || '');
+  // Before the walk of the whole folder that a copy without the marker needs.
+  if ((isOfficialPlatformSource(source) || sourceIdentity.isGreenLuma(source)) && !gogUniverseLan.findGogInstallRoot(game.gameDir)) return null;
   const steamAppid = game.steamappid || ghWritableAppid(appid, game);
   const target = gogUniverseLan.findFixTarget({ gameDir: game.gameDir, exe: configuredExeOf(game) || game.exe || '', steamAppid });
   if (!target || target.gogAppId) return target;
-  const source = String(game.source || '');
   const saves = [...(Array.isArray(game.dataPaths) ? game.dataPaths : []), { path: game.dataPath }].filter((entry) => entry && entry.path);
-  if (isOfficialPlatformSource(source) || sourceIdentity.isGreenLuma(source) || saves.some(holdsSave)) return null;
+  if (saves.some(holdsSave)) return null;
   return { ...target, steamAppid, name: game.name || '' };
 }
 
@@ -1687,25 +1689,25 @@ function ghAskReplaceIdentity(conflicts) {
   return answer === 1;
 }
 
-// "Fix all" of the Needs attention view (util/repairAll.js). True once the pass ran.
+// Settings > Advanced > Repair game data (util/repairAll.js). The result line, or '' when the user cancels.
 // oxlint-disable-next-line no-unused-vars -- called by ui/collections.js through the renderer's shared global scope.
 async function repairAllSafely(games, onProgress) {
-  const title = t('fix-all', 'Fix all', 'Réparer tous');
+  const title = $('#repair-data-label').text();
   const confirmed = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
     type: 'question',
     title,
-    message: t('repair-all-message', 'Fix what can be fixed safely? Games in this view: {count}', 'Réparer ce qui peut l’être sans risque ? Jeux dans cette vue : {count}', { count: games.length }),
+    message: t('repair-all-message', 'Fix what can be fixed safely? Games that need attention: {count}', 'Réparer ce qui peut l’être sans risque ? Jeux à vérifier : {count}', { count: games.length }),
     detail: t(
       'repair-all-detail',
-      'AW Next only completes achievement lists, icons and emulator settings. It never replaces a crack or emulator DLL, and your unlocks are kept. Games that need more stay in this list.',
-      'AW Next complète seulement les listes de succès, les icônes et les réglages de l’émulateur. Il ne remplace jamais une DLL du crack ou de l’émulateur, et tes succès débloqués sont gardés. Les jeux qui demandent plus restent dans cette liste.'
+      'AW Next only completes achievement lists, icons and emulator settings. It never replaces a crack or emulator DLL, and your unlocks are kept. Games that need more stay in "Needs attention".',
+      'AW Next complète seulement les listes de succès, les icônes et les réglages de l’émulateur. Il ne remplace jamais une DLL du crack ou de l’émulateur, et tes succès débloqués sont gardés. Les jeux qui demandent plus restent dans « À vérifier ».'
     ),
-    buttons: [t('cancel', 'Cancel', 'Annuler'), title],
+    buttons: [t('cancel', 'Cancel', 'Annuler'), t('fix-all', 'Fix all', 'Réparer tous')],
     defaultId: 1,
     cancelId: 0,
     noLink: true,
   });
-  if (confirmed !== 1) return false;
+  if (confirmed !== 1) return '';
   const repairs = { [gameHealth.ACTION.REPAIR_DATA]: ghRewriteAchievementSchema, [gameHealth.ACTION.WRITE_CONFIG]: ghCompleteEmulatorSettings };
   const { fixed } = await repairAll.run({
     // A game another crack serves (online fixes included) has no emulator section in its report: skipped there.
@@ -1721,13 +1723,7 @@ async function repairAllSafely(games, onProgress) {
     log: (line) => debug.log(line),
   });
   await refreshLibraryAfterGameHealthRepair();
-  remote.dialog.showMessageBox(remote.getCurrentWindow(), {
-    type: 'info',
-    title,
-    message: t('repair-all-result', 'Fixed: {fixed}. Still to check one by one: {left}.', 'Réparés : {fixed}. Encore à vérifier un par un : {left}.', { fixed, left: games.length - fixed }),
-    noLink: true,
-  });
-  return true;
+  return t('repair-all-result', 'Fixed: {fixed}. Still to check one by one: {left}.', 'Réparés : {fixed}. Encore à vérifier un par un : {left}.', { fixed, left: games.length - fixed });
 }
 
 function undoLastRepair(appid, game) {

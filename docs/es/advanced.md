@@ -18,6 +18,7 @@ Ajustes si no la ves. Volver atrás no hace perder nada.
 
 | Herramienta | Qué hace |
 |---|---|
+| **Reparar los datos de los juegos** | Completa la lista de logros, los iconos y los ajustes del emulador de cada juego de **Requiere atención**. Nunca sustituye una DLL del crack o del emulador. |
 | **Arreglar todos los juegos detectados** | Aplica la reparación que corresponda (Steam/GBE Fork o Ubisoft/Uplay R2) a cada juego compatible cuya carpeta se conoce, incluidos los ya configurados. |
 | **Vaciar cachés** | Borra solo archivos que se pueden volver a descargar: actualizaciones, listas de logros, iconos y herramientas de emulador. Tus ajustes, partidas y copias de seguridad nunca se tocan. Pruébalo primero cuando una actualización falla una y otra vez. |
 | **Revisar de nuevo las listas de logros** | Busca logros añadidos por una actualización de un juego. Se hace solo cada 3 días; el botón lo hace ya. |

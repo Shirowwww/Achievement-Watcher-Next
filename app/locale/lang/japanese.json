@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "セットアップとメンテナンス",
+      "repairData": {
+        "name": "ゲームデータを修復",
+        "button": "修復",
+        "description": "「要確認」にあるすべてのゲームの実績リスト、アイコン、エミュレーター設定を補います。クラックやエミュレーターの DLL を置き換えることはありません。"
+      },
       "fixAll": {
         "name": "検出されたすべてのゲームを修正",
         "button": "すべてのゲームを修正",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "ゲームを起動できませんでした。",
     "no-detected-game-with-a-known-install-folder-to-fix": "修正対象となる、インストールフォルダが判明している検出済みゲームがありません。",
     "fix-all": "すべて修正",
-    "repair-all-message": "安全に修正できるものを修正しますか？この表示のゲーム数：{count}",
-    "repair-all-detail": "AW Next が補うのは実績リスト、アイコン、エミュレーターの設定だけです。クラックやエミュレーターの DLL を置き換えることはなく、解除済みの実績もそのまま残ります。それ以上の対応が必要なゲームは、このリストに残ります。",
+    "repair-all-message": "安全に修正できるものを修正しますか？確認が必要なゲーム：{count}",
+    "repair-all-detail": "AW Next が補うのは実績リスト、アイコン、エミュレーターの設定だけです。クラックやエミュレーターの DLL を置き換えることはなく、解除済みの実績もそのまま残ります。それ以上の対応が必要なゲームは「要確認」に残ります。",
+    "repair-all-none": "修復が必要なゲームはありません。",
     "repair-all-result": "修正済み：{fixed}。個別に確認が必要：{left}。",
     "fix-all-games": "すべてのゲームを修正",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "検出された {count} 個のゲームにエミュレータ修正を適用しますか？既存のファイルは上書き前にバックアップされます。",

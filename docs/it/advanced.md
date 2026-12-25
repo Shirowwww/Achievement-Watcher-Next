@@ -18,6 +18,7 @@ Impostazioni se non la vedi. Tornare indietro non fa perdere nulla.
 
 | Strumento | Cosa fa |
 |---|---|
+| **Ripara i dati dei giochi** | Completa l'elenco degli obiettivi, le icone e le impostazioni dell'emulatore di ogni gioco in **Da verificare**. Non sostituisce mai una DLL del crack o dell'emulatore. |
 | **Correggi tutti i giochi rilevati** | Esegue la riparazione adatta (Steam/GBE Fork o Ubisoft/Uplay R2) su ogni gioco compatibile di cui si conosce la cartella, compresi quelli già configurati. |
 | **Svuota cache** | Elimina solo file che si possono riscaricare: aggiornamenti, elenchi degli obiettivi, icone e strumenti per emulatori. Impostazioni, salvataggi e backup non vengono mai toccati. Provalo per primo quando un aggiornamento continua a fallire. |
 | **Riverifica elenchi obiettivi** | Cerca gli obiettivi aggiunti da un aggiornamento del gioco. Succede da solo ogni 3 giorni; il pulsante lo fa subito. |

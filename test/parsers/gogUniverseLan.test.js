@@ -764,6 +764,10 @@ test('a Steam edition that ships a Galaxy dll is not offered the fix', (t) => {
   assert.equal(offered({ 'game.exe': [], 'Game_Data/Plugins/Galaxy64.dll': [], 'Game_Data/Plugins/steam_api64.dll': [] }), false, 'both only present');
   assert.equal(offered({ ...GOG_FILES, ...steamDll }), true, 'a stray emulator dll nothing loads');
   assert.equal(offered(GOG_FILES, { source: 'Steam (Owner)' }), false);
+  const walk = t.mock.method(gogUniverseLan, 'findFixTarget');
+  assert.equal(offered(GOG_FILES, { source: 'Steam (Owner)' }), false);
+  assert.equal(walk.mock.callCount(), 0, 'a store copy is turned down before its folder is walked');
+  walk.mock.restore();
   assert.equal(offered(GOG_FILES, { steamappid: '' }), false, 'no Steam id to look the game up by');
   const save = path.join(tmpDir(t), 'GSE Saves', '1091500');
   fs.mkdirSync(save, { recursive: true });

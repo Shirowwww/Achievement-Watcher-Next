@@ -241,5 +241,9 @@ test("a cached schema gets the counters of Steam's own list, fetched once", asyn
   const dot = { achievement: { list: [plain('ACH_19')] } };
   assert.equal(await statProgress.attachOfficialCounters(dot, '3486530', { cacheDir, fetchImpl, cachedOnly: true }), 1, 'a dot reads what the panel cached');
   assert.equal(await statProgress.attachOfficialCounters({ achievement: { list: [plain('ACH_19')] } }, '99', { cacheDir, fetchImpl, cachedOnly: true }), 0);
+  const old = new Date(Date.now() - 30 * 24 * 3600 * 1000);
+  fs.utimesSync(path.join(cacheDir, 'steam_cache', 'progress', '3486530.counters.json'), old, old);
+  const later = { achievement: { list: [plain('ACH_19')] } };
+  assert.equal(await statProgress.attachOfficialCounters(later, '3486530', { cacheDir, fetchImpl, cachedOnly: true }), 1, 'however old the answer is');
   assert.equal(calls, 1, 'and never asks Steam');
 });

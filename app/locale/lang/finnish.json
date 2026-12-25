@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Asennus ja ylläpito",
+      "repairData": {
+        "name": "Korjaa pelien tiedot",
+        "button": "Korjaa",
+        "description": "Täydentää saavutusluettelon, kuvakkeet ja emulaattorin asetukset jokaiselle pelille näkymässä ”Vaatii huomiota”. Ei koskaan korvaa crackin tai emulaattorin DLL-tiedostoa."
+      },
       "fixAll": {
         "name": "Korjaa kaikki löydetyt pelit",
         "button": "Korjaa kaikki pelit",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Peliä ei voitu käynnistää.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Yhtään löydettyä peliä, jonka asennuskansio tiedetään, ei ole korjattavana.",
     "fix-all": "Korjaa kaikki",
-    "repair-all-message": "Korjataanko se, minkä voi korjata turvallisesti? Pelejä tässä näkymässä: {count}",
-    "repair-all-detail": "AW Next täydentää vain saavutuslistat, kuvakkeet ja emulaattorin asetukset. Se ei koskaan korvaa crackin tai emulaattorin DLL-tiedostoa, ja avatut saavutuksesi säilyvät. Enemmän vaativat pelit jäävät tähän luetteloon.",
+    "repair-all-message": "Korjataanko se, minkä voi korjata turvallisesti? Huomiota vaativia pelejä: {count}",
+    "repair-all-detail": "AW Next täydentää vain saavutuslistat, kuvakkeet ja emulaattorin asetukset. Se ei koskaan korvaa crackin tai emulaattorin DLL-tiedostoa, ja avatut saavutuksesi säilyvät. Enemmän vaativat pelit jäävät näkymään ”Vaatii huomiota”.",
+    "repair-all-none": "Mikään peli ei tarvitse korjausta.",
     "repair-all-result": "Korjattu: {fixed}. Vielä yksitellen tarkistettavia: {left}.",
     "fix-all-games": "Korjaa kaikki pelit",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Otetaanko emulaattorikorjaus käyttöön {count} löydetyssä pelissä? Aiemmat tiedostot varmuuskopioidaan ennen korvaamista.",

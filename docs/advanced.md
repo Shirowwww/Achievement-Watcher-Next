@@ -13,6 +13,7 @@ it. Nothing is lost by switching back.
 
 | Tool | What it does |
 |---|---|
+| **Repair game data** | Completes the achievement list, icons and emulator settings of every game in **Needs attention**. Never replaces a crack or emulator DLL. |
 | **Fix all detected games** | Runs the matching repair (Steam/GBE Fork or Ubisoft/Uplay R2) on every compatible game whose folder is known, including games already set up. |
 | **Clear caches** | Deletes only files that can be downloaded again: updates, achievement lists, icons and emulator tools. Your settings, saves and backups are never touched. Try it first when an update keeps failing. |
 | **Recheck achievement lists** | Looks for achievements a game update added. This runs every 3 days on its own; the button does it now. |

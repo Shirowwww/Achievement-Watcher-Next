@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Beállítás és karbantartás",
+      "repairData": {
+        "name": "Játékadatok javítása",
+        "button": "Javítás",
+        "description": "Kiegészíti a teljesítménylistát, az ikonokat és az emulátor beállításait minden játéknál, amely itt szerepel: „Ellenőrzendő”. Soha nem cseréli le a crack vagy az emulátor DLL-jét."
+      },
       "fixAll": {
         "name": "Az összes észlelt játék javítása",
         "button": "Összes játék javítása",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "A játék elindítása nem sikerült.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Nincs ismert telepítési mappával rendelkező észlelt játék a javításhoz.",
     "fix-all": "Mindent javít",
-    "repair-all-message": "Kijavítod, ami biztonságosan javítható? Játékok ebben a nézetben: {count}",
-    "repair-all-detail": "Az AW Next csak a teljesítménylistákat, az ikonokat és az emulátor beállításait egészíti ki. Soha nem cseréli le a crack vagy az emulátor DLL-jét, és a feloldott teljesítményeid megmaradnak. Amelyik játéknak több kell, a listában marad.",
+    "repair-all-message": "Kijavítod, ami biztonságosan javítható? Ellenőrzendő játékok: {count}",
+    "repair-all-detail": "Az AW Next csak a teljesítménylistákat, az ikonokat és az emulátor beállításait egészíti ki. Soha nem cseréli le a crack vagy az emulátor DLL-jét, és a feloldott teljesítményeid megmaradnak. Amelyik játéknak több kell, itt marad: „Ellenőrzendő”.",
+    "repair-all-none": "Egyik játékot sem kell javítani.",
     "repair-all-result": "Kijavítva: {fixed}. Egyenként ellenőrizendő: {left}.",
     "fix-all-games": "Az összes játék javítása",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Alkalmazzuk az emulátor-fixet {count} észlelt játékra? A meglévő fájlok felülírás előtt biztonsági másolatot kapnak.",

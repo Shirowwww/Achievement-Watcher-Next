@@ -2024,6 +2024,11 @@
     },
     "advanced": {
       "maintenanceTitle": "Configuration et maintenance",
+      "repairData": {
+        "name": "Réparer les données des jeux",
+        "button": "Réparer",
+        "description": "Complète la liste de succès, les icônes et les réglages de l’émulateur de chaque jeu classé « À vérifier ». Ne remplace jamais une DLL du crack ou de l’émulateur."
+      },
       "fixAll": {
         "name": "Réparer tous les jeux détectés",
         "button": "Réparer tous les jeux",
@@ -2895,8 +2900,9 @@
     "could-not-start-the-game": "Impossible de démarrer le jeu.",
     "no-detected-game-with-a-known-install-folder-to-fix": "Aucun jeu détecté avec un dossier d’installation connu à réparer.",
     "fix-all": "Réparer tous",
-    "repair-all-message": "Réparer ce qui peut l’être sans risque ? Jeux dans cette vue : {count}",
-    "repair-all-detail": "AW Next complète seulement les listes de succès, les icônes et les réglages de l’émulateur. Il ne remplace jamais une DLL du crack ou de l’émulateur, et tes succès débloqués sont gardés. Les jeux qui demandent plus restent dans cette liste.",
+    "repair-all-message": "Réparer ce qui peut l’être sans risque ? Jeux à vérifier : {count}",
+    "repair-all-detail": "AW Next complète seulement les listes de succès, les icônes et les réglages de l’émulateur. Il ne remplace jamais une DLL du crack ou de l’émulateur, et tes succès débloqués sont gardés. Les jeux qui demandent plus restent dans « À vérifier ».",
+    "repair-all-none": "Aucun jeu à réparer.",
     "repair-all-result": "Réparés : {fixed}. Encore à vérifier un par un : {left}.",
     "fix-all-games": "Réparer tous les jeux",
     "apply-the-emulator-fix-to-x-detected-game-s-existing-files-are-b": "Appliquer le fix émulateur à {count} jeu(x) détecté(s) ? Les fichiers existants sont sauvegardés avant d’être écrasés.",

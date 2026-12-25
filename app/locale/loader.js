@@ -1176,6 +1176,11 @@ function translateUI(lang, locale, template) {
   }
   // Maintenance + Fix-all (Avancé tab) - stable ids.
   if (template.settings.advanced.maintenanceTitle) $('#adv-maintenance-title').text(clear(template.settings.advanced.maintenanceTitle));
+  if (template.settings.advanced.repairData) {
+    $('#repair-data-label').text(clear(template.settings.advanced.repairData.name));
+    $('#repair-data-button').text(clear(template.settings.advanced.repairData.button));
+    $('#repair-data-help').text(clear(template.settings.advanced.repairData.description));
+  }
   if (template.settings.advanced.fixAll) {
     $('#fix-all-label').text(clear(template.settings.advanced.fixAll.name));
     $('#fix-all-button').text(clear(template.settings.advanced.fixAll.button));
