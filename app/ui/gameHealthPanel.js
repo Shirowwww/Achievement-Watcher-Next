@@ -521,9 +521,15 @@ function gogCopySignal(gameDir, exe, saveSources, steamAppid) {
   return copy ? { fixable: process.platform === 'win32' } : null;
 }
 
+// Whether the emulator wrote in this save. The empty folders and the locked list AW Next leaves there
+// with the GBE fix are not its writing.
 function holdsSave(entry) {
   try {
-    return !fs.statSync(entry.path).isDirectory() || fs.readdirSync(entry.path).length > 0;
+    if (!fs.statSync(entry.path).isDirectory()) return true;
+    const seed = require(path.join(appPath, 'util/runtimeSaveSeed.js'));
+    const list = path.join(entry.path, 'achievements.json');
+    const ours = seed.isUntouchedSeed(list) ? [list, seed.markerFile(list)] : [];
+    return fs.readdirSync(entry.path, { recursive: true, withFileTypes: true }).some((item) => !item.isDirectory() && !ours.includes(path.join(item.parentPath, item.name)));
   } catch {
     return false;
   }

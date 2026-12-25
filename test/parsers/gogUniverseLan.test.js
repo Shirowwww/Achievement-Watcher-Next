@@ -772,8 +772,17 @@ test('a Steam edition that ships a Galaxy dll is not offered the fix', (t) => {
   const save = path.join(tmpDir(t), 'GSE Saves', '1091500');
   fs.mkdirSync(save, { recursive: true });
   assert.equal(offered(GOG_FILES, { dataPath: save }), true, 'an empty save folder proves nothing');
-  fs.writeFileSync(path.join(save, 'achievements.json'), '{}');
+  fs.mkdirSync(path.join(save, 'stats'));
+  assert.equal(offered(GOG_FILES, { dataPath: save }), true, 'nor do the empty folders inside it');
+  const file = path.join(save, 'achievements.json');
+  fs.writeFileSync(file, '{}');
+  require('../../app/util/runtimeSaveSeed.js').record(file);
+  assert.equal(offered(GOG_FILES, { dataPath: save }), true, 'nor the locked list AW Next wrote with the GBE fix');
+  fs.writeFileSync(file, '{"A":{"earned":true}}');
   assert.equal(offered(GOG_FILES, { dataPath: save }), false, 'its Steam emulator already records');
+  fs.rmSync(file);
+  fs.writeFileSync(path.join(save, 'stats', 'kills'), '1');
+  assert.equal(offered(GOG_FILES, { dataPath: save }), false, 'a stat it wrote counts too');
 });
 
 test('a marker below the game folder, in the install a release folder wraps, is the one used', (t) => {
