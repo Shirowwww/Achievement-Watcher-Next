@@ -758,6 +758,10 @@
           "name": "Platina vaatii",
           "description": "Peruspeli: platina tulee, kun kaikki peruspelin saavutukset on ansaittu, odottamatta DLC:itä tai ylimääräisiä pokaaliryhmiä, kuten PlayStationilla. DLC:t mukana odottaa koko listaa."
         },
+        "trophyPictures": {
+          "name": "PlayStation-pokaalien kuvat",
+          "description": "Avaus näyttää pelin PlayStation-pokaalin kuvan ilman neliötaustaa, kun sellainen on. Muuten tavallinen kuva pysyy."
+        },
         "mode": {
           "name": "Ilmoituksen tyyppi",
           "description": "Automaattinen käyttää pelinsisäistä peittokuvaa, kun se voidaan näyttää, ja muutoin Windows-ilmoitusta. Muut vaihtoehdot käyttävät aina valitsemaasi tapaa.",

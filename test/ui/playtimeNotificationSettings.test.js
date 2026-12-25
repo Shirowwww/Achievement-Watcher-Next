@@ -84,7 +84,7 @@ test('the playtime card is its own list, bound and read by id, after the rows bo
   assert.doesNotMatch(cardBlock + card[1], /data-advanced/);
   // The rows bound by nth-child are untouched.
   const common = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/)[1];
-  assert.equal([...common.matchAll(/<li\b/g)].length, 10);
+  assert.equal([...common.matchAll(/<li\b/g)].length, 11);
 
   const loader = read('app', 'locale', 'loader.js');
   for (const id of ['overlay-playtime-title', 'lbl-overlayPresetPlaytimeLaunch', 'lbl-overlayPresetPlaytimeEnd', 'lbl-playtimeLaunch', 'lbl-playtimeEnd', 'playtime-text-help']) {

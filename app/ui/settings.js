@@ -5656,6 +5656,11 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // Auto-save notification controls, excluding customizer sliders.
     $("#settings .box section.content[data-view='notification']").on('change', 'select, #option_overlayVolume', autosaveNotifications);
     $("#settings .box section.content[data-view='captures']").on('change', 'select', autosaveNotifications);
+    $('#options-notify-common').on('change', '#option_trophyPictures', function () {
+      if (!settingsReady || $(this).val() !== 'true' || typeof window.requestTrophyPictures !== 'function') return;
+      app.config.notification.trophyPictures = true;
+      window.requestTrophyPictures();
+    });
     $('#option_overlayEdgeGap').on('change', autosaveNotifications);
     settingsExpandCard.bind($, { autosave: autosaveNotifications, preview: previewExpandCard });
     $('#options-notify-playtime').on('change', 'input', autosaveNotifications);

@@ -700,6 +700,7 @@ function normalize(parsed) {
     options.notification.platinum = true;
   }
   options.notification.platinumScope = platinumScope.normalizeScope(options.notification.platinumScope);
+  options.notification.trophyPictures = options.notification.trophyPictures === true;
 
   if (
     options.notification_toast.customToastAudio != '0' &&
@@ -988,6 +989,7 @@ function defaults() {
       playtimeEndText: '',
       platinum: true,
       platinumScope: 'base', // 'all' makes the platinum wait for the DLC too
+      trophyPictures: false, // unlocks take the cut-out picture of their PlayStation trophy
       steamClient: false,
     },
     notification_toast: {

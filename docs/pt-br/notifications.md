@@ -188,6 +188,7 @@ Coloque **Configurações > Geral > Selos de raridade** em **Todas, estilo PlayS
 - Toda fonte pode mostrar o popup de platina quando um jogo é concluído. A conquista "obtenha todas as conquistas" de um jogo conta como a platina dele. Uma conquista de "obter todos os troféus" também conta quando é a última que você desbloqueia: o popup de platina a mostra então uma só vez, com o nome e o ícone dela.
 - Com uma conta PlayStation conectada em **Configurações > Contas**, um jogo que também saiu no PlayStation usa a lista real de troféus: cada conquista pega o nível do troféu correspondente, e a platina real aparece com nome e ícone. Os emuladores de PlayStation mantêm os próprios troféus.
 - Por padrão, a platina vem quando o jogo base é concluído, como no PlayStation, sem as DLCs. **Configurações > Notificação > A platina exige** alterna entre **Jogo base** e **Tudo, DLCs incluídas**.
+- **Configurações > Notificação > Imagens dos troféus PlayStation** (desativado por padrão) dá a um desbloqueio a imagem do troféu PlayStation quando essa imagem não tem fundo. Muitos troféus também são simples quadrados: esses, e os jogos sem lista do PlayStation, mantêm a imagem de sempre.
 - Num jogo com DLC, **Só platina** na página do jogo esconde o que a platina não exige.
 
 Conquistas que o Steam removeu de um jogo deixam de contar: ficam acinzentadas no fim da lista, marcadas *Removida da Steam*. O AW Next percebe em até 3 dias, ou na hora com **Configurações > Avançado > Reverificar listas de conquistas**.

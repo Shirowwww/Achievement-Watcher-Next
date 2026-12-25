@@ -758,6 +758,10 @@
           "name": "Le platine exige",
           "description": "« Jeu de base » : le platine tombe dès que tous les succès du jeu de base sont obtenus, sans attendre les DLC ni les groupes de trophées en plus, comme sur PlayStation. « Tout, DLC compris » attend la liste entière."
         },
+        "trophyPictures": {
+          "name": "Images des trophées PlayStation",
+          "description": "Un déblocage affiche l’image du trophée PlayStation du jeu, sans fond carré, quand elle existe. Sinon l’image habituelle reste."
+        },
         "mode": {
           "name": "Type de notification",
           "description": "Automatique utilise l’overlay en jeu quand il peut s’afficher, et une notification Windows sinon. Les autres choix utilisent toujours celui que tu désignes.",

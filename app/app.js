@@ -927,10 +927,15 @@ function requestPsnTrophyLinks(list, { keepExpired = false } = {}) {
       name: game.name,
       achievements: game.achievement.list.map(({ name, displayName, description }) => ({ name, displayName, description })),
     }));
-  // Without an account the links only serve the platinum popup, so they follow its setting.
-  const withoutAccount = !(app.config && app.config.notification && app.config.notification.platinum === false);
-  if (games.length) ipcRenderer.invoke('psn:link-games', games, { withoutAccount, keepExpired }).catch((err) => debug.log(`[psn] trophy links not started: ${err.message || err}`));
+  // Without an account the links only serve the platinum popup and the trophy pictures.
+  const notification = (app.config && app.config.notification) || {};
+  const pictures = notification.trophyPictures === true;
+  const withoutAccount = notification.platinum !== false || pictures;
+  if (games.length) ipcRenderer.invoke('psn:link-games', games, { withoutAccount, keepExpired, pictures }).catch((err) => debug.log(`[psn] trophy links not started: ${err.message || err}`));
 }
+
+// Settings turned the trophy pictures on: the games already linked get theirs now, not at the next scan.
+window.requestTrophyPictures = () => requestPsnTrophyLinks(gameList);
 
 ipcRenderer.on('psn:links-changed', () => psnTrophyLinks.clear());
 

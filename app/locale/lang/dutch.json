@@ -758,6 +758,10 @@
           "name": "Platina vereist",
           "description": "Basisspel: de platina komt zodra elke prestatie van het basisspel is behaald, zonder te wachten op DLC en extra trofeegroepen, zoals op PlayStation. Alles, inclusief DLC wacht op de hele lijst."
         },
+        "trophyPictures": {
+          "name": "PlayStation-trofeeafbeeldingen",
+          "description": "Bij een ontgrendeling zie je de afbeelding van de PlayStation-trofee van het spel, zonder vierkante achtergrond, als die er is. Anders blijft de gewone afbeelding."
+        },
         "mode": {
           "name": "Soort melding",
           "description": "Automatisch gebruikt de in-game overlay wanneer die getoond kan worden en anders een Windows-melding. De andere keuzes gebruiken altijd wat jij aanwijst.",

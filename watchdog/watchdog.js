@@ -1156,6 +1156,7 @@ var app = {
       notify.setOverlayOptions(self.options.overlay || {});
       notify.setRouteOptions(self.options.notification_route || null);
       notify.setDeckyToastOptions(self.options.notification_decky || null);
+      require('./util/trophyPicture.js').setEnabled(self.options.notification?.trophyPictures);
       notify.setTitleOptions({
         // On by default: only an explicit false in options.ini turns translated titles off.
         localized: self.options.achievement?.localizedGameTitles !== false,

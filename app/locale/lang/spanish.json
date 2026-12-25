@@ -758,6 +758,10 @@
           "name": "El platino requiere",
           "description": "Juego base: el platino llega cuando se logran todos los logros del juego base, sin esperar a los DLC ni a los grupos de trofeos adicionales, como en PlayStation. Todo, DLC incluidos espera a la lista entera."
         },
+        "trophyPictures": {
+          "name": "Imágenes de trofeos de PlayStation",
+          "description": "Un desbloqueo muestra la imagen del trofeo de PlayStation del juego, sin el fondo cuadrado, cuando la hay. Si no, se queda la imagen habitual."
+        },
         "mode": {
           "name": "Tipo de notificación",
           "description": "Automático usa el overlay en el juego cuando puede mostrarse y una notificación de Windows cuando no. Las demás opciones usan siempre la que elijas.",

@@ -758,6 +758,10 @@
           "name": "Platina vyžaduje",
           "description": "Základná hra: platina príde, keď získate všetky úspechy základnej hry, bez čakania na DLC a ďalšie skupiny trofejí, ako na PlayStation. Všetko, vrátane DLC čaká na celý zoznam."
         },
+        "trophyPictures": {
+          "name": "Obrázky trofejí PlayStation",
+          "description": "Pri odomknutí sa zobrazí obrázok trofeje hry z PlayStationu bez štvorcového pozadia, ak existuje. Inak zostane zvyčajný obrázok."
+        },
         "mode": {
           "name": "Typ upozornenia",
           "description": "„Automaticky“ použije overlay v hre, keď sa dá zobraziť, a upozornenie Windows, keď nie. Ostatné voľby vždy použijú to, čo vyberieš.",

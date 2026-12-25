@@ -741,6 +741,15 @@ function translateUI(lang, locale, template) {
       row.find("select option[value='all']").text(clear(perfect.all));
     }
   }
+  // Bound by id too.
+  {
+    const text = template.settings.notification.option.trophyPictures;
+    const row = $('#option_trophyPictures').closest('li');
+    row.find('.left span').text(clear(text.name));
+    row.find('.help').text(clear(text.description));
+    row.find("select option[value='true']").text(clear(template.settings.common.enable));
+    row.find("select option[value='false']").text(clear(template.settings.common.disable));
+  }
   selector = $('#options-notify-transport');
   selector.prev('.title').find('span').text(clear(template.settings.notification.title.transport));
   selector.find("li:nth-child(1) .right select option[value='true']").text(clear(template.settings.common.enable));

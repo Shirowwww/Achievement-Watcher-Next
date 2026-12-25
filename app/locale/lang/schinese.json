@@ -758,6 +758,10 @@
           "name": "白金要求",
           "description": "基础游戏：集齐基础游戏的全部成就即获白金，与 PlayStation 一样，不必等待 DLC 和额外的奖杯分组。全部（含 DLC）则需要整个列表。"
         },
+        "trophyPictures": {
+          "name": "PlayStation 奖杯图片",
+          "description": "解锁时，如果有该游戏的 PlayStation 奖杯图片，则显示它（不带方形背景）。否则仍显示原来的图片。"
+        },
         "mode": {
           "name": "通知类型",
           "description": "“自动”在可显示时使用游戏内浮层，否则使用 Windows 通知。其他选项始终使用你指定的方式。",

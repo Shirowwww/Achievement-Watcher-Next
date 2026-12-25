@@ -758,6 +758,10 @@
           "name": "Platin verlangt",
           "description": "Basisspiel: Platin gibt es, sobald alle Erfolge des Basisspiels erreicht sind, ohne auf DLCs und zusätzliche Trophäengruppen zu warten, wie auf PlayStation. Mit DLC wartet auf die ganze Liste."
         },
+        "trophyPictures": {
+          "name": "PlayStation-Trophäenbilder",
+          "description": "Eine Freischaltung zeigt das Bild der PlayStation-Trophäe des Spiels ohne den quadratischen Hintergrund, sofern es eines gibt. Andernfalls bleibt das übliche Bild."
+        },
         "mode": {
           "name": "Benachrichtigungstyp",
           "description": "Automatisch nutzt das In-Game-Overlay, wenn es angezeigt werden kann, sonst eine Windows-Benachrichtigung. Die anderen Optionen nutzen immer die gewählte.",

@@ -195,12 +195,13 @@ async function englishAchievements(links, appid) {
 }
 
 // No account: the public archive and Exophase stand in for Sony, on their own daily budget.
-async function linkPsnGamesWithoutAccount(games) {
+async function linkPsnGamesWithoutAccount(games, { pictures = false } = {}) {
   const lib = require(path.join(__dirname, '../parser/psnLibrary.js'));
   const links = require(path.join(__dirname, '../parser/psnTrophyLink.js'));
   lib.setUserDataPath(userData);
   const linked = await require(path.join(__dirname, '../parser/psnPublicLink.js')).linkGames(games, {
     lang: psnCatalogOptions().lang,
+    pictures,
     english: (appid) => englishAchievements(links, appid),
   });
   debug.log(`[psn] public trophy links: ${linked} new game(s) tied to their PlayStation list`);
@@ -208,8 +209,8 @@ async function linkPsnGamesWithoutAccount(games) {
   if (linked > 0 && win && !win.isDestroyed()) win.webContents.send('psn:links-changed');
 }
 
-async function linkPsnGames(games, { withoutAccount = true } = {}) {
-  if (!(await psnAuth().status({ userDataDir: userData })).connected) return withoutAccount ? linkPsnGamesWithoutAccount(games) : undefined;
+async function linkPsnGames(games, { withoutAccount = true, pictures = false } = {}) {
+  if (!(await psnAuth().status({ userDataDir: userData })).connected) return withoutAccount ? linkPsnGamesWithoutAccount(games, { pictures }) : undefined;
   await psnCatalog().refreshInBackground(psnCatalogOptions());
   const lib = require(path.join(__dirname, '../parser/psnLibrary.js'));
   const links = require(path.join(__dirname, '../parser/psnTrophyLink.js'));
@@ -223,7 +224,7 @@ async function linkPsnGames(games, { withoutAccount = true } = {}) {
   const missed = [];
   try {
     for (const game of games) {
-      if (await links.isFresh(game.appid, ctx.locale)) continue;
+      if (await links.isFresh(game.appid, ctx.locale, { pictures })) continue;
       if (await links.linkGame(ctx, game, { englishCtx, english: await englishAchievements(links, game.appid), budget, onMiss: (entry) => missed.push(entry) })) linked += 1;
     }
   } catch (err) {
@@ -260,7 +261,7 @@ ipcMain.handle('psn:link-games', (_event, games, request) => {
   const keepExpired = !!(request && request.keepExpired === true);
   const cacheFreshness = require(path.join(__dirname, '../util/cacheFreshness.js'));
   psnLinking = cacheFreshness
-    .run(keepExpired, () => linkPsnGames(cleaned, { withoutAccount: !(request && request.withoutAccount === false) }))
+    .run(keepExpired, () => linkPsnGames(cleaned, { withoutAccount: !(request && request.withoutAccount === false), pictures: !!(request && request.pictures === true) }))
     .catch((err) => debug.log(`[psn] trophy links stopped: ${errorCode(err)}`))
     .finally(() => {
       psnLinking = null;

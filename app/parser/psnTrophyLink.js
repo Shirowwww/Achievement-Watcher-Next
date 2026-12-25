@@ -34,9 +34,11 @@ const readRawLink = (appid) => (read.safeKey(appid) ? lib.readJsonAsync(linkFile
 const readLink = (appid) => read.readLink(appid, lib.cacheRoot());
 
 // Asked for every game after every scan, in the main process: read without holding it.
-async function isFresh(appid, locale) {
+// `pictures`: a link made before it kept the trophies' pictures is made again to get them.
+async function isFresh(appid, locale, { pictures = false } = {}) {
   const link = await readRawLink(appid);
   if (!link || link.locale !== locale || link.version !== LINK_VERSION) return false;
+  if (pictures && link.listId && !link.pictures && !cacheFreshness.keepsExpired()) return false;
   return cacheFreshness.isFresh(Date.now() - Number(link.checkedAt || 0), link.listId ? LINK_MAX_AGE_MS : MISS_MAX_AGE_MS);
 }
 
@@ -119,24 +121,28 @@ function matchTrophies(achievements, trophies) {
   return { matched, size: nonPlatinum.length };
 }
 
+const httpsUrl = (value) => (String(value || '').startsWith('https://') ? value : '');
+
 function buildLink(candidate, definitions, groups, matched, locale) {
   const groupNames = new Map(((groups && groups.trophyGroups) || []).filter((group) => group.trophyGroupId !== 'default').map((group) => [String(group.trophyGroupId), String(group.trophyGroupName || '')]));
   const trophies = {};
   for (const [name, trophy] of matched) {
     const group = groupNames.get(String(trophy.trophyGroupId || 'default'));
-    trophies[name] = { type: lib.TYPE_LETTER[trophy.trophyType] || 'B', ...(group ? { group } : {}) };
+    const icon = httpsUrl(trophy.trophyIconUrl);
+    trophies[name] = { type: lib.TYPE_LETTER[trophy.trophyType] || 'B', ...(group ? { group } : {}), ...(icon ? { icon } : {}) };
   }
   const platinum = definitions.trophies.find((trophy) => trophy.trophyType === 'platinum');
   return {
     version: LINK_VERSION,
     checkedAt: Date.now(),
     locale,
+    pictures: true,
     listId: candidate.id,
     platform: candidate.platform,
     service: candidate.service === 'trophy2' ? 'trophy2' : 'trophy',
     trophies,
     platinum: platinum
-      ? { id: String(platinum.trophyId), name: String(platinum.trophyName || ''), description: String(platinum.trophyDetail || ''), icon: String(platinum.trophyIconUrl || '').startsWith('https://') ? platinum.trophyIconUrl : '' }
+      ? { id: String(platinum.trophyId), name: String(platinum.trophyName || ''), description: String(platinum.trophyDetail || ''), icon: httpsUrl(platinum.trophyIconUrl) }
       : null,
   };
 }
@@ -181,8 +187,21 @@ async function bestCandidate(game, lists, load, english, { share = MIN_SHARE } =
   return best;
 }
 
+/*
+  A link made again only for its pictures, that no list answers this time, stays as it was: its
+  grades and platinum still hold. It is not asked again for them until it ages out.
+*/
+function keepWorkingLink(appid, locale) {
+  const known = readLink(appid);
+  if (!known || known.pictures || known.version !== LINK_VERSION || known.locale !== locale) return false;
+  if (Date.now() - Number(known.checkedAt || 0) >= LINK_MAX_AGE_MS) return false;
+  lib.writeJson(linkFile(appid), { ...known, pictures: true });
+  return true;
+}
+
 // The link of `best`, or a miss remembered for MISS_MAX_AGE_MS; null when nothing matched.
 function saveLink(appid, best, locale) {
+  if (!best && keepWorkingLink(appid, locale)) return null;
   const link = best ? buildLink(best.candidate, best.definitions, best.groups, best.matched, locale) : { version: LINK_VERSION, checkedAt: Date.now(), locale, listId: null };
   lib.writeJson(linkFile(appid), link);
   return link.listId ? link : null;

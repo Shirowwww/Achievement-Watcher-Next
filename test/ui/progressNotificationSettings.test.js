@@ -96,7 +96,7 @@ test('the milestone row is appended to the common rows, after every positional b
   const html = read('app', 'view', 'app.html');
   const list = html.match(/<ul id="options-notify-common">([\s\S]*?)<\/ul>/)[1];
   const rows = [...list.matchAll(/<li\b[\s\S]*?<\/li>/g)];
-  assert.equal(rows.length, 10);
+  assert.equal(rows.length, 11);
   assert.match(rows[8][0], /id="option_progressStep"/);
   assert.match(rows[8][0], /<option value="0" selected><\/option>/);
   // The platinum scope comes after it, bound by id rather than by position, base game first.

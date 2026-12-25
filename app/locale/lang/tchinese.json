@@ -758,6 +758,10 @@
           "name": "白金條件",
           "description": "基礎遊戲：集齊基礎遊戲的全部成就即獲白金，與 PlayStation 相同，不必等待 DLC 和額外的獎盃群組。全部（含 DLC）則需要整份清單。"
         },
+        "trophyPictures": {
+          "name": "PlayStation 獎盃圖片",
+          "description": "解鎖時，如果有該遊戲的 PlayStation 獎盃圖片，就會顯示它（不含方形背景）。否則仍顯示原本的圖片。"
+        },
         "mode": {
           "name": "通知類型",
           "description": "自動會在能顯示時使用遊戲內嵌介面，無法顯示時改用 Windows 通知。其他選項則一律使用你指定的方式。",

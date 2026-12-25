@@ -334,7 +334,7 @@ function dailyQuota(saved, now) {
   A pass over the library's games, for an install with no PlayStation account. `english(appid)`
   gives a game's English achievements, `exophase` the parser module (injected by the tests).
 */
-async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase = require('./exophase.js'), english = () => null, now = Date.now() } = {}) {
+async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase = require('./exophase.js'), english = () => null, pictures = false, now = Date.now() } = {}) {
   const ctx = lib.publicContext({ lang, fetchImpl });
   const englishCtx = String(ctx.locale).startsWith('en') ? null : lib.publicContext({ locale: 'en-US', fetchImpl });
   const quota = dailyQuota(await lib.readJsonAsync(quotaFile()), now);
@@ -348,7 +348,7 @@ async function linkGames(games, { lang = 'english', fetchImpl = fetch, exophase 
     const names = await loadIndex(ctx, now);
     for (const game of games) {
       if (budget.archive <= 0 && budget.exophase <= 0) break;
-      if (await links.isFresh(game.appid, ctx.locale)) continue;
+      if (await links.isFresh(game.appid, ctx.locale, { pictures })) continue;
       if (await linkGame(ctx, game, { englishCtx, english: await english(game.appid), names, budget, exophase, lang })) linked += 1;
     }
   } finally {

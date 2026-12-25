@@ -98,6 +98,7 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
     '../util/steamArtwork.js': { applyCustomGameIcon: (message) => message, applyCustomCover: (message) => message },
     // The real lookup, over this suite's own data folder (no library unless a test writes one).
     '../util/libraryArtwork.js': require(path.join(__dirname, '..', 'util', 'libraryArtwork.js')),
+    '../util/trophyPicture.js': require(path.join(__dirname, '..', 'util', 'trophyPicture.js')),
     './transportPolicy.js': policy,
     '../util/transportMemory.js': transportMemory,
     // The real registry, with a wait short enough that the "no answer at all" case does not make the

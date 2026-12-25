@@ -758,6 +758,10 @@
           "name": "A platina feltétele",
           "description": "Alapjáték: a platina akkor jön, amikor az alapjáték összes teljesítménye megvan, a DLC-kre és a további trófeacsoportokra várás nélkül, mint PlayStationön. DLC-vel együtt a teljes listára vár."
         },
+        "trophyPictures": {
+          "name": "PlayStation trófeaképek",
+          "description": "Feloldáskor a játék PlayStation-trófeájának képe jelenik meg a négyzet alakú háttér nélkül, ha van ilyen. Egyébként a megszokott kép marad."
+        },
         "mode": {
           "name": "Értesítés típusa",
           "description": "Az „Automatikus” a játékbeli overlayt használja, ha megjeleníthető, különben Windows-értesítést. A többi választás mindig a megadottat használja.",

@@ -758,6 +758,10 @@
           "name": "Platinum memerlukan",
           "description": "Game dasar: platinum didapat setelah semua pencapaian game dasar diperoleh, tanpa menunggu DLC dan grup trofi tambahan, seperti di PlayStation. Termasuk DLC menunggu seluruh daftar."
         },
+        "trophyPictures": {
+          "name": "Gambar trofi PlayStation",
+          "description": "Saat terbuka, yang tampil adalah gambar trofi PlayStation dari game tersebut tanpa latar persegi, jika ada. Jika tidak, gambar biasa tetap dipakai."
+        },
         "mode": {
           "name": "Jenis notifikasi",
           "description": "Otomatis memakai overlay dalam game bila dapat ditampilkan dan notifikasi Windows bila tidak. Pilihan lain selalu memakai yang Anda tentukan.",

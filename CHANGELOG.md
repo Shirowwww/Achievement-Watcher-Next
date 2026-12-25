@@ -34,6 +34,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Missable achievements marked on Steam games.** Each achievement now says when it can be missed, or is
   tied to the story, a choice, a difficulty, multiplayer or collectibles. Works with emulated copies too;
   the tags come from the [Steam Hunters](https://steamhunters.com) community.
+- **PlayStation trophy pictures on unlock popups.** Settings > Notification > PlayStation trophy pictures:
+  a game that also came out on PlayStation shows the trophy's own picture, without the black square
+  behind it, when that picture has no background. Other games keep their usual one. Off by default.
 - **Smaller profile backups.** Settings > Advanced > Profile backup > Include undo copies: turn it off
   to leave out the copies that undo emulator fixes and achievement resets. On by default, and followed
   by automatic backups too.

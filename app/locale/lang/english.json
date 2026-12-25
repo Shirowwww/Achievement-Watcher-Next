@@ -758,6 +758,10 @@
           "name": "Platinum requires",
           "description": "Base game: the platinum comes once every base-game achievement is earned, DLC and extra trophy groups aside, as on PlayStation. DLC included waits for the whole list."
         },
+        "trophyPictures": {
+          "name": "PlayStation trophy pictures",
+          "description": "An unlock shows the picture of the game's PlayStation trophy, without the square background, when there is one. Otherwise the usual picture stays."
+        },
         "mode": {
           "name": "Notification type",
           "description": "Automatic uses the in-game overlay when it can be shown and a Windows notification when it cannot. The other choices always use the one you pick.",

@@ -758,6 +758,10 @@
           "name": "Platyna wymaga",
           "description": "Gra podstawowa: platyna wpada, gdy zdobędziesz wszystkie osiągnięcia gry podstawowej, bez czekania na DLC i dodatkowe grupy trofeów, jak na PlayStation. Razem z DLC czeka na całą listę."
         },
+        "trophyPictures": {
+          "name": "Obrazki trofeów PlayStation",
+          "description": "Po odblokowaniu widać obrazek trofeum tej gry z PlayStation, bez kwadratowego tła, jeśli istnieje. W przeciwnym razie zostaje zwykły obrazek."
+        },
         "mode": {
           "name": "Typ powiadomienia",
           "description": "„Automatycznie” używa nakładki w grze, gdy da się ją pokazać, a powiadomienia Windows, gdy nie. Pozostałe opcje zawsze używają wybranej.",

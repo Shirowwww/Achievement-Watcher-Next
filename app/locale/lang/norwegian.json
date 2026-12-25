@@ -758,6 +758,10 @@
           "name": "Platina krever",
           "description": "Basisspill: platina kommer når alle prestasjonene i basisspillet er oppnådd, uten å vente på DLC og ekstra trofégrupper, som på PlayStation. Alt, inkludert DLC venter på hele listen."
         },
+        "trophyPictures": {
+          "name": "PlayStation-trofébilder",
+          "description": "En opplåsing viser bildet av spillets PlayStation-trofé uten den firkantede bakgrunnen, når det finnes. Ellers beholdes det vanlige bildet."
+        },
         "mode": {
           "name": "Varseltype",
           "description": "Automatisk bruker overlayet i spill når det kan vises, og et Windows-varsel når det ikke kan. De andre valgene bruker alltid det du velger.",

@@ -64,7 +64,7 @@ test('without an account a game is tied to its archive list and its real platinu
   assert.equal(link.listId, 'NPWR10000_00');
   assert.equal(link.locale, 'fr-FR');
   assert.deepEqual(link.platinum, { id: '0', name: 'Maître', description: 'Tous les trophées', icon: 'https://img/0.png' }, 'the platinum reads in the app language');
-  assert.deepEqual(link.trophies, { A1: { type: 'B' }, A2: { type: 'G' }, A3: { type: 'S' } }, 'English names matched through the English list');
+  assert.deepEqual(link.trophies, { A1: { type: 'B', icon: 'https://img/1.png' }, A2: { type: 'G', icon: 'https://img/2.png' }, A3: { type: 'S', icon: 'https://img/3.png' } }, 'English names matched through the English list');
   assert.ok(!net.calls.some((url) => /(^|\.)playstation\.com$/.test(new URL(url).hostname)), 'no Sony request without a token');
 });
 
@@ -140,7 +140,7 @@ test('a game missing from the index is tied to its Exophase list, PS5 first, wit
   assert.equal(link.platform, 'PS5');
   assert.equal(link.service, 'trophy2');
   assert.deepEqual(link.platinum, { id: '0', name: 'Seigneur', description: 'Tous les trophées', icon: 'https://m.exophase.com/p.png' });
-  assert.deepEqual(link.trophies, { TUTO: { type: 'B' }, BOSS: { type: 'G' }, MAP: { type: 'S' } });
+  assert.deepEqual(link.trophies, { TUTO: { type: 'B', icon: 'https://m.exophase.com/1.png' }, BOSS: { type: 'G', icon: 'https://m.exophase.com/2.png' }, MAP: { type: 'S' } });
   assert.deepEqual(exo.asked[1], ['page', 'https://www.exophase.com/game/elden-ring-psn/trophies/', ['english', 'french']]);
   const pages = exo.asked.filter(([kind]) => kind === 'page').map(([, url]) => url);
   assert.equal(pages.length, new Set(pages).size, 'a page is loaded once for both languages');

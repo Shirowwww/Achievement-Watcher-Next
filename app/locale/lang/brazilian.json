@@ -758,6 +758,10 @@
           "name": "A platina exige",
           "description": "Jogo base: a platina vem quando todas as conquistas do jogo base são obtidas, sem esperar DLCs nem grupos de troféus extras, como no PlayStation. Tudo, DLCs incluídas espera a lista inteira."
         },
+        "trophyPictures": {
+          "name": "Imagens dos troféus PlayStation",
+          "description": "Um desbloqueio mostra a imagem do troféu PlayStation do jogo, sem o fundo quadrado, quando houver. Caso contrário, a imagem de sempre permanece."
+        },
         "mode": {
           "name": "Tipo de notificação",
           "description": "Automático usa o overlay no jogo quando ele pode aparecer e uma notificação do Windows quando não. As outras opções usam sempre a que você escolher.",

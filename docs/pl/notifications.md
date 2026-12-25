@@ -188,6 +188,7 @@ Ustaw **Ustawienia > Ogólne > Odznaki rzadkości** na **Wszystkie, styl PlaySta
 - Każde źródło może pokazać okienko platyny po ukończeniu gry. Własne osiągnięcie gry „zdobądź wszystkie osiągnięcia” liczy się jako jej platyna. Osiągnięcie „zdobądź wszystkie trofea” też się liczy, gdy odblokujesz je jako ostatnie: okienko platyny pokazuje je wtedy raz, z jego nazwą i ikoną.
 - Z kontem PlayStation połączonym w **Ustawienia > Konta** gra, która wyszła też na PlayStation, używa swojej prawdziwej listy trofeów: każde osiągnięcie dostaje stopień pasującego trofeum, a prawdziwa platyna pojawia się z nazwą i ikoną. Emulatory PlayStation zachowują własne trofea.
 - Domyślnie platyna przychodzi po ukończeniu gry podstawowej, jak na PlayStation, bez DLC. **Ustawienia > Powiadomienia > Platyna wymaga** przełącza między **Gra podstawowa** a **Razem z DLC**.
+- **Ustawienia > Powiadomienia > Obrazki trofeów PlayStation** (domyślnie wyłączone) pokazuje przy odblokowaniu obrazek trofeum z PlayStation, jeśli nie ma on tła. Wiele trofeów to też zwykłe kwadraty: one oraz gry bez listy PlayStation zachowują swój zwykły obrazek.
 - W grze z DLC **Tylko platyna** na stronie gry ukrywa to, czego platyna nie potrzebuje.
 
 Osiągnięcia usunięte przez Steam z gry przestają się liczyć: zostają wyszarzone na dole listy, oznaczone *Usunięte ze Steam*. AW Next zauważa to w ciągu 3 dni, albo od razu przez **Ustawienia > Zaawansowane > Ponownie sprawdź listy osiągnięć**.

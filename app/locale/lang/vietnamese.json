@@ -758,6 +758,10 @@
           "name": "Bạch kim yêu cầu",
           "description": "Game gốc: bạch kim đến khi mọi thành tích của game gốc đã đạt, không chờ DLC và các nhóm cúp bổ sung, như trên PlayStation. Tất cả, gồm cả DLC chờ cả danh sách."
         },
+        "trophyPictures": {
+          "name": "Hình cúp PlayStation",
+          "description": "Khi mở khóa, hình chiếc cúp PlayStation của trò chơi sẽ hiện ra không kèm nền vuông, nếu có. Nếu không, hình thường dùng vẫn được giữ."
+        },
         "mode": {
           "name": "Kiểu thông báo",
           "description": "Tự động sẽ dùng lớp phủ trong trò chơi khi hiển thị được và dùng thông báo Windows khi không. Các lựa chọn còn lại luôn dùng đúng thứ bạn chọn.",
