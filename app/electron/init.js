@@ -6512,6 +6512,9 @@ const gamePreset = require(path.join(__dirname, '../util/gamePreset.js'));
 const notificationPlacement = require(path.join(__dirname, '../util/notificationPlacement.js'));
 const notificationDisplay = require(path.join(__dirname, '../util/notificationDisplay.js'));
 gamePreset.setUserDataPath(userData);
+const { pointsForPopup } = require(path.join(__dirname, '../util/profileLevel.js'));
+const profileLevel = require('./profileLevelStore.js').createProfileLevelStore({ userData, log: (line) => debug.log(line) });
+ipcMain.on('profile-level:points', (event, points) => profileLevel.set(points));
 
 ipcMain.handle('game-preset:get', (event, appid) => gamePreset.getSettings(appid));
 ipcMain.handle('game-preset:set', (event, request = {}) => {
@@ -6993,6 +6996,9 @@ function notificationPagePayload(data) {
     rarityTier: notificationTier.tier,
     rarityMode: notificationTier.mode,
     rarityGrade: notificationTier.label,
+    // The player's level, this unlock counted, and the points it brought; empty when there is none.
+    level: data.level ?? profileLevel.level(),
+    xp: pointsForPopup(data),
     notificationType: data.notificationType || '',
     // Reference-project presets key on these: `isPlatinum` (Xbox Series Platinum diamond) and
     // `headerPath` (Game Cover background). Keep them as aliases of our own fields.
@@ -7960,6 +7966,10 @@ async function enqueueNotificationFromArgs(args) {
   }
   reportNotificationOutcome(notifyId, 'accepted', true, preset);
 
+  // Counted on arrival: the popup may wait its turn behind others, each with a level of its own.
+  profileLevel.gain(pointsForPopup({ ...args, notificationType, trophyGrade: rarityTiers.trophyGrade(args.trophyGrade) }));
+  const level = profileLevel.level();
+
   // The popup waits only briefly for its pictures. Only files on disk count (a failed download hands
   // back its URL), and an achievement icon still on its way replaces the stand-in once it lands.
   const { iconPath, gameIconPath, imagePath, lateIcon } = await notificationArtwork.loadArtwork(
@@ -8026,6 +8036,7 @@ async function enqueueNotificationFromArgs(args) {
   };
   const placement = notificationPlacement.resolvePlacement(placementRequest);
   enqueueNotification({
+    level,
     appid: args.appid == null ? '' : String(args.appid),
     notifyId,
     paintReport: String(args.paintReport) === '1',

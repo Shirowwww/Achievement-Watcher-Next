@@ -136,7 +136,7 @@ sinistra, le impostazioni dell'elemento scelto a destra.
 | | Cosa fa |
 | --- | --- |
 | **Aggiungi** | Un testo, un'immagine, un rettangolo, un'ellisse, una linea o un'icona (trofeo, medaglia, corona, stella e altre). Una GIF o una WebP animata (fino a 5 MB) si riproduce sulla scheda. |
-| **Parole del popup** | Un testo può contenere `{game}`, `{title}`, `{detail}`, `{rarity}` e `{tier}`, sostituiti da nome del gioco, obiettivo, descrizione, percentuale o livello. |
+| **Parole del popup** | Un testo può contenere `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}` e `{xp}`, sostituiti da nome del gioco, obiettivo, descrizione, percentuale, grado, livello del tuo profilo o punti che dà. |
 | **Riempimento ed effetti** | Colore, sfumatura o il colore del livello del popup (bronzo, argento o oro). Ombra, bagliore, angoli arrotondati, linee tratteggiate, specchio. Una forma impostata come **trasparente** apre un buco nella scheda. |
 | **Uno stato alla volta** | **Modifica: Tutti** cambia un elemento per ogni stato; **Modifica: solo oro** (o lo stato mostrato) solo per quello. **Visibile** funziona allo stesso modo, così una corona può comparire solo sull'oro. |
 | **Movimento** | Come entra ogni elemento (dissolvenza, salita, zoom, digitazione e altro), dopo quale ritardo, e se continua a muoversi (pulsazione, fluttuazione, rotazione, riflesso). La **Linea temporale** in basso mostra e regola quando entra ciascuno. |

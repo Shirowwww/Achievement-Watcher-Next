@@ -16,6 +16,7 @@
 
 const rarityTiers = require('./rarityTiers.js');
 const { platinumFilter } = require('./platinumScope.js');
+const { POINTS, pointsForUnlock } = require('./profileLevel.js');
 
 // How many of the rarest unlocks the stats panel lists.
 const RAREST_COUNT = 10;
@@ -104,6 +105,7 @@ function calculateTrophyStats(games, { installedOnly = false, isStarted = defaul
     bronze: 0,
     common: 0,
     unranked: 0,
+    points: 0,
     platinumGames: [],
     rarest: [],
   };
@@ -113,6 +115,7 @@ function calculateTrophyStats(games, { installedOnly = false, isStarted = defaul
     const completedAt = platinumEarnedAt(game, trophyTypeOf, categoryOf, asideOf(game));
     if (completedAt !== null) {
       stats.platinum += 1;
+      stats.points += POINTS.platinum;
       stats.platinumGames.push({ game, completedAt });
     }
 
@@ -124,6 +127,8 @@ function calculateTrophyStats(games, { installedOnly = false, isStarted = defaul
       const type = nativeTypeOf(game, achievement, trophyTypeOf);
       const tier = tierFor(type, percent, grading);
       stats[tier] += 1;
+      // The platinum trophy itself was counted with its game above.
+      if (type !== 'P') stats.points += pointsForUnlock(NATIVE_GRADES[type], percent);
       if (percent === null && !NATIVE_GRADES[type]) stats.unranked += 1;
       // Kept sorted and capped as it goes: a large library has tens of thousands of unlocks.
       if (percent !== null && (stats.rarest.length < RAREST_COUNT || percent < stats.rarest[stats.rarest.length - 1].percent)) {

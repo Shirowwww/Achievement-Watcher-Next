@@ -486,7 +486,7 @@ const CANVAS_ALIGNS = ['left', 'center', 'right'];
 const CANVAS_MAX_ITEMS = 24;
 const CANVAS_MAX_TEXT = 160;
 // Words of the popup an added text can hold, written {game}, {title}... and filled in when it shows.
-const CANVAS_TOKENS = ['game', 'title', 'detail', 'rarity', 'tier'];
+const CANVAS_TOKENS = ['game', 'title', 'detail', 'rarity', 'tier', 'level', 'xp'];
 /*
   How an element comes in once the card is up, after its own delay; 'none' arrives with the card.
   `type` writes a text out letter by letter and `count` runs its numbers up from zero (the progress

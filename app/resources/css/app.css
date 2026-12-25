@@ -18901,6 +18901,10 @@ button.profile-stats-tile:hover > i.is-go {
   text-shadow: rgba(0, 0, 0, calc(0.5 * var(--shadow-scale))) 2px 2px 3px;
 }
 
+#user-info .info .profile-trophies .profile-level {
+  --trophy: var(--accent-strong);
+}
+
 #user-info .info .profile-trophies > span:hover {
   transform: translateY(-1px);
 }
@@ -18983,9 +18987,20 @@ button.profile-stats-tile:hover > i.is-go {
   white-space: nowrap;
 }
 
-#home.profile-compact #user-info .info .profile-trophies,
+#home.profile-compact #user-info .info .profile-trophies > span:not(.profile-level),
 #home.profile-compact #user-info .info .completion-dist {
   display: none;
+}
+
+/* On one row the level alone stays, between the name and the stats. */
+#home.profile-compact #user-info .info .profile-trophies {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+}
+
+#home.profile-compact #user-info .info .stats {
+  order: 1;
 }
 
 /* Compact, one row at every width: the profile on the left, then the whole toolbar. Both control
@@ -21605,6 +21620,37 @@ html:not([data-platform='linux']) [data-linux-only] {
 }
 .profile-stats-table .state-bar .is-untouched {
   background: transparent;
+}
+.profile-stats-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font: var(--fs-md) var(--font-strong);
+  font-variant-numeric: tabular-nums;
+}
+.profile-stats-level[hidden] {
+  display: none;
+}
+.profile-stats-level > i {
+  color: var(--accent-strong);
+}
+.profile-stats-level .track {
+  flex: 1 1 80px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 60%, transparent);
+}
+.profile-stats-level .fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+.profile-stats-level small {
+  color: var(--text-muted);
+  font: var(--fs-sm) var(--font-body);
 }
 .profile-stats-psn-grades {
   display: flex;

@@ -36,6 +36,7 @@ function createPresetDesigner({
   // The preview is the REAL preset (same markup, engine and stylesheet the notification window
   // loads) rendered in an iframe, so it cannot drift from what an unlock actually looks like.
   const presetSchema = require(path.join(appPath, 'util/presetSchema.js'));
+  const { pointsForPopup } = require(path.join(appPath, 'util/profileLevel.js'));
   const presetGenerator = require(path.join(appPath, 'util/customPreset.js'));
   const presetTemplates = require(path.join(appPath, 'util/presetTemplates.js'));
   const presetPanel = require(path.join(appPath, 'util/presetPanel.js'));
@@ -252,7 +253,13 @@ function createPresetDesigner({
     return out;
   }
 
+  const SAMPLE_LEVEL = 42;
   function previewPayload(state = previewState) {
+    const payload = sampleOf(state);
+    return { ...payload, level: SAMPLE_LEVEL, xp: pointsForPopup(payload) };
+  }
+
+  function sampleOf(state) {
     if (!previewIcon) previewIcon = fileAsDataUri(path.join(appPath, 'resources/img/achievement.svg'), 'image/svg+xml');
     const artwork = previewArtwork();
     const base = {

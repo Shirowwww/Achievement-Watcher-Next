@@ -186,6 +186,7 @@ const rarityCache = require(path.join(appPath, 'util/rarity.js'));
 const rarityPrefetch = require(path.join(appPath, 'util/rarityPrefetch.js'));
 const { resolveGameRarityContext } = rarityCache;
 const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
+const { levelFor } = require(path.join(appPath, 'util/profileLevel.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
@@ -971,18 +972,64 @@ function trophyStatsFor(installedOnly, games = libraryScopeGames()) {
   });
 }
 
+/*
+  The level is the player's, not the view's: a collection or the installed-only filter leaves it alone.
+  Painted in the header and in the stats panel's Trophies section. Returns its label.
+*/
+function renderProfileLevel(points) {
+  const { level, progress, missing } = levelFor(points);
+  const label = t('profile-level', 'Level {level}', 'Niveau {level}', { level: formatCount(level) });
+  const next = missing
+    ? t('profile-level-next', 'Points to level {level}: {points}', 'Points avant le niveau {level} : {points}', {
+        level: formatCount(level + 1),
+        points: formatCount(missing),
+      })
+    : '';
+  const help = t(
+    'profile-level-help',
+    'Every achievement gives points, more when it is rare, and a platinum gives the most.',
+    'Chaque succès donne des points, davantage quand il est rare, et un platine en donne le plus.'
+  );
+  $('#profile-trophies .profile-level').attr('title', [next, help].filter(Boolean).join('\n')).find('b').text(label);
+  const line = $('#profile-stats-level').attr('title', help);
+  line.find('b').text(label);
+  line.find('small').text(next);
+  line.find('.fill').css('width', `${progress * 100}%`);
+  return label;
+}
+
+// The popups say the level too, from the main process. Sent once things settle: a live unlock reaches
+// this window and its popup together, and the popup adds its own points first.
+const LEVEL_REPORT_DELAY_MS = 1500;
+let levelReportTimer = null;
+let reportedPoints = null;
+function reportProfilePoints(points) {
+  clearTimeout(levelReportTimer);
+  if (points === reportedPoints || $('#home').hasClass('library-pending')) return;
+  levelReportTimer = setTimeout(() => {
+    reportedPoints = points;
+    ipcRenderer.send('profile-level:points', points);
+  }, LEVEL_REPORT_DELAY_MS);
+}
+
 function renderProfileTrophies(installedOnly) {
   const button = $('#profile-trophies');
   if (!button.length) return;
-  if (!trophiesEnabled()) {
+  let stats;
+  let points;
+  try {
+    const games = libraryScopeGames();
+    stats = trophyStatsFor(installedOnly, games);
+    const wholeLibrary = !installedOnly && games.length === gameList.length;
+    points = wholeLibrary ? stats.points : trophyStatsFor(false, gameList).points;
+  } catch (err) {
+    debug.warn(`[trophies] could not count trophies: ${err && err.message ? err.message : err}`);
     button.prop('hidden', true);
     return;
   }
-  let stats;
-  try {
-    stats = trophyStatsFor(installedOnly);
-  } catch (err) {
-    debug.warn(`[trophies] could not count trophies: ${err && err.message ? err.message : err}`);
+  reportProfilePoints(points);
+  $('#profile-stats-level').prop('hidden', !trophiesEnabled());
+  if (!trophiesEnabled()) {
     button.prop('hidden', true);
     return;
   }
@@ -1011,7 +1058,7 @@ function renderProfileTrophies(installedOnly) {
       common: formatCount(stats.common),
     }
   );
-  button.attr({ title: label, 'aria-label': label });
+  button.attr({ title: label, 'aria-label': `${renderProfileLevel(points)}. ${label}` });
   button.prop('hidden', false);
   scheduleTrophyRarityPrefetch();
 }

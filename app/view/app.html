@@ -8,7 +8,7 @@
          util/customPreset.js (PREVIEW_SCRIPT_HASHES); a test fails if they drift. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'sha256-6hoK2v7NMQ9BztWRLpqwEtRRPqb93qf3AkDWdgjdGyg=' 'sha256-Je35Ely70/P1H6O6qWZNS9gTkodHCRiUd87eGa46sh0=' 'sha256-/Pg9yAhu99F9+CXDNOL3ZPi0VyIntAS7poyTB1kgtvE='; style-src 'self' 'unsafe-inline';  font-src 'self' data:; media-src 'self' https://*.steamstatic.com https://media-cdn.epicgames.com; img-src 'self' data: https://*; connect-src 'self' https://api.steampowered.com https://api.epicgames.dev https://launcher.store.epicgames.com https://launcher-public-service-prod06.ol.epicgames.com https://catalog-public-service-prod06.ol.epicgames.com ws://localhost:8082"
+      content="default-src 'none'; script-src 'self' 'sha256-6hoK2v7NMQ9BztWRLpqwEtRRPqb93qf3AkDWdgjdGyg=' 'sha256-Je35Ely70/P1H6O6qWZNS9gTkodHCRiUd87eGa46sh0=' 'sha256-jWmUj9jl79dboceKgWTHUXgSe1JIGOtUyaVvQxbyEZs='; style-src 'self' 'unsafe-inline';  font-src 'self' data:; media-src 'self' https://*.steamstatic.com https://media-cdn.epicgames.com; img-src 'self' data: https://*; connect-src 'self' https://api.steampowered.com https://api.epicgames.dev https://launcher.store.epicgames.com https://launcher-public-service-prod06.ol.epicgames.com https://catalog-public-service-prod06.ol.epicgames.com ws://localhost:8082"
     />
     <link rel="stylesheet" href="../resources/css/normalize.css" type="text/css" />
     <link rel="stylesheet" href="../resources/css/fontawesome.css" type="text/css" />
@@ -75,6 +75,7 @@
               <!-- Trophy showcase (Settings > General). One button: the counts open the Trophies part of
                    the stats panel. -->
               <button type="button" id="profile-trophies" class="profile-trophies" hidden>
+                <span class="profile-level"><i class="fas fa-star" aria-hidden="true"></i> <b></b></span>
                 <span class="trophy-platinum"><i class="fas fa-trophy" aria-hidden="true"></i> <b>0</b></span>
                 <span class="trophy-gold"><i class="fas fa-trophy" aria-hidden="true"></i> <b>0</b></span>
                 <span class="trophy-silver"><i class="fas fa-trophy" aria-hidden="true"></i> <b>0</b></span>
@@ -4136,6 +4137,8 @@
                           <span data-cv="token.detail" data-lang="canvas.token.detail"></span>
                           <span data-cv="token.rarity" data-lang="canvas.token.rarity"></span>
                           <span data-cv="token.tier" data-lang="canvas.token.tier"></span>
+                          <span data-cv="token.level" data-lang="canvas.token.level"></span>
+                          <span data-cv="token.xp" data-lang="canvas.token.xp"></span>
                         </div>
                         <div class="pd-stage" id="pd-stage" data-backdrop="checker" data-view="card">
                           <div class="pd-screen" id="pd-screen">
@@ -6302,6 +6305,11 @@
               <div class="profile-stats-trophies-head">
                 <h3 id="profile-stats-trophies-label">Trophies</h3>
                 <small id="profile-stats-trophies-scope"><i class="far fa-question-circle" aria-hidden="true"></i> <span></span></small>
+              </div>
+              <div class="profile-stats-level" id="profile-stats-level">
+                <i class="fas fa-star" aria-hidden="true"></i><b></b>
+                <span class="track" aria-hidden="true"><span class="fill"></span></span>
+                <small></small>
               </div>
               <!-- PlayStation grades as earned on the console, where games carry them (trophyStats.sumGradeBreakdowns). -->
               <div class="profile-stats-psn-grades" id="profile-stats-psn-grades" hidden>

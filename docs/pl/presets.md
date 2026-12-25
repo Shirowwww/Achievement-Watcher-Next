@@ -115,7 +115,7 @@ Edytować i usuwać można tylko presety zrobione w edytorze; wbudowane nigdy si
 | | Co robi |
 | --- | --- |
 | **Dodaj** | Tekst, obraz, prostokąt, elipsę, linię albo ikonę (puchar, medal, korona, gwiazda i inne). GIF lub animowany WebP (do 5 MB) odtwarza się na karcie. |
-| **Słowa okienka** | Tekst może zawierać `{game}`, `{title}`, `{detail}`, `{rarity}` i `{tier}`, zastępowane nazwą gry, osiągnięciem, jego opisem, odsetkiem odblokowań lub poziomem. |
+| **Słowa okienka** | Tekst może zawierać `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}` i `{xp}`, zastępowane nazwą gry, osiągnięciem, jego opisem, odsetkiem odblokowań, stopniem, poziomem profilu lub punktami, które daje. |
 | **Wypełnienie i efekty** | Kolor, gradient albo kolor poziomu okienka (brąz, srebro lub złoto). Cień, poświata, zaokrąglone rogi, przerywane linie, odbicie lustrzane. Kształt ustawiony jako **przezroczysty** wycina dziurę w karcie. |
 | **Jeden stan naraz** | **Edycja: wszystkie** zmienia element dla każdego stanu; **Edycja: tylko złoto** (lub pokazany stan) tylko dla tego. **Widoczny** działa tak samo, więc korona może pojawiać się tylko przy złocie. |
 | **Ruch** | Jak wchodzi każdy element (zanikanie, wznoszenie, zoom, pisanie i inne), po jakim opóźnieniu i czy dalej się rusza (pulsowanie, unoszenie, obrót, połysk). **Oś czasu** na dole pokazuje i ustawia, kiedy wchodzi każdy z nich. |

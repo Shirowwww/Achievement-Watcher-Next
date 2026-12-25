@@ -11,7 +11,7 @@ const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium
 const appDir = path.join(__dirname, '..', '..', 'app');
 const generator = require(path.join(appDir, 'util', 'customPreset.js'));
 
-const PAYLOAD = { displayName: 'Hello world', description: 'Beat the game', scale: 1, notificationType: 'achievement', rarityPercent: 4.2, gameName: 'Halo' };
+const PAYLOAD = { displayName: 'Hello world', description: 'Beat the game', scale: 1, notificationType: 'achievement', rarityPercent: 4.2, gameName: 'Halo', level: 178, xp: 90 };
 
 const OPTIONS = {
   showRarity: true,
@@ -19,13 +19,15 @@ const OPTIONS = {
   canvas: {
     style: {
       title: { text: 'New: {title} ({rarity})' },
-      detail: { text: '{tier} - {detail}' },
+      detail: { text: '{tier} - {detail} +{xp}' },
       rarity: { fillMode: 'none', stroke: 2, strokeColor: 'accent', radius: 0, pad: 4 },
     },
     words: { gold: 'Gold' },
     items: [
       { kind: 'text', text: '{game}', x: 200, y: 4, w: 120, h: 20, fillMode: 'solid', fill: '#112233', radius: 6, pad: 3 },
       { kind: 'text', text: '{rarity}', x: 200, y: 40, w: 60, h: 20, stroke: 2 },
+      { kind: 'text', text: 'Level {level} (+{xp})', x: 200, y: 70, w: 120, h: 20 },
+      { kind: 'text', text: '{level}', x: 200, y: 100, w: 60, h: 20 },
     ],
   },
 };
@@ -55,10 +57,12 @@ test('a line says its own words and a box is drawn behind a line or a text', { c
         rarityRadius: rarity.borderTopLeftRadius,
         itemBack: item.backgroundColor,
         itemPad: item.paddingLeft,
+        level: document.querySelectorAll('.aw-canvas > [data-kind="text"]')[2].textContent,
       };
     }, PAYLOAD);
     assert.equal(seen.title, 'New: Hello world (4.2%)');
-    assert.equal(seen.detail, ' - Beat the game', 'the {tier} span holds no text of its own');
+    assert.equal(seen.detail, ' - Beat the game +90', 'the {tier} span holds no text of its own');
+    assert.equal(seen.level, 'Level 178 (+90)');
     assert.equal(seen.tier, '"Gold"', 'a gold unlock reads its tier word');
     assert.equal(seen.rarityRing, 'none', "the line's own outline replaces the preset's ring");
     assert.equal(seen.rarityBorder, '2px solid');
@@ -73,6 +77,13 @@ test('a line says its own words and a box is drawn behind a line or a text', { c
       return { empty: badge.hasAttribute('data-empty'), visibility: getComputedStyle(badge).visibility };
     }, PAYLOAD);
     assert.deepEqual(common, { empty: true, visibility: 'hidden' });
+
+    // Before the library was counted once there is no level to say.
+    const uncounted = await page.evaluate((payload) => {
+      window.awPreviewApply({ ...payload, level: null });
+      return [...document.querySelectorAll('.aw-canvas > [data-kind="text"]')][3].hasAttribute('data-empty');
+    }, PAYLOAD);
+    assert.equal(uncounted, true);
 
     // The designer swaps the stylesheet alone: the title goes back to the popup's own words.
     const plain = await page.evaluate((css) => {

@@ -179,7 +179,7 @@ const PRESET_ENGINE = [
   '  }',
   '  function writeLine(node, template) {',
   "    node.textContent = '';",
-  '    var pieces = template.split(/\\{(game|title|detail|rarity|tier)\\}/);',
+  '    var pieces = template.split(/\\{(game|title|detail|rarity|tier|level|xp)\\}/);',
   '    for (var i = 0; i < pieces.length; i++) {',
   '      if (i % 2 === 0) {',
   '        if (pieces[i]) node.appendChild(document.createTextNode(pieces[i]));',
@@ -468,7 +468,7 @@ const PRESET_ENGINE = [
   '    applyArtwork(data);',
   '    applyMeta(data);',
   '    applyProgress(data);',
-  "    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data) };",
+  "    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data), level: String(data.level || ''), xp: String(data.xp || '') };",
   '    applyWords(words);',
   '    prepareMotion();',
   "    var inMs = timing('--ach-in', 520);",
@@ -529,6 +529,7 @@ const PRESET_MARKUP = [
   the list; test/core/presetEngineUpgrade.test.js pins the current one so that is not forgotten.
 */
 const PAST_ENGINE_HASHES = new Set([
+  '3ec4a7b5ac168d4736c241af70f6207d2fb736e29821caed717e2ae256b3adb1', // 2026-12-25
   'cd3c7e7d758ebc881ab9381ce3b1bd342b6c6cc36e543861e8c8fec4e73bb319', // 2026-11-05
   '9f39ca91bfb36fec7ede2a7ebdf17a4fcf23173eeb7e0ffe95462a2fa790fb66', // 2026-10-27
   '0bf7dc63d35232989dc966ef0bb24f4359d4ea7f50f4a5bee036b8c343a698da', // 2026-10-27
