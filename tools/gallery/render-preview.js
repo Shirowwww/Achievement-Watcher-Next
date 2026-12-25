@@ -19,12 +19,15 @@
 
   The browser is whichever Chrome or Edge is installed; nothing is downloaded. A package is
   unpacked into a temporary folder, rendered, and the folder is removed afterwards. Rendering runs
-  the preset's own script, so do this with a preset you wrote or one you have read.
+  the preset's own script, so any request that is not a file inside the preset's own folder is
+  refused: the gallery server draws presets nobody has read yet, and a page that could show another
+  local file would put it in the picture.
 */
 
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 const root = path.join(__dirname, '..', '..');
 const appNodeModules = path.join(root, 'app', 'node_modules');
@@ -154,6 +157,8 @@ async function renderJobs(options, jobs) {
 
     const puppeteer = require(path.join(appNodeModules, 'puppeteer-core'));
     const size = presetSize(fs.readFileSync(entry, 'utf8'));
+    // Every file the page is allowed to load lives under here, so the check is one prefix compare.
+    const allowedPrefix = pathToFileURL(`${presetDir}${path.sep}`).href;
     const viewport = { width: size.width + MARGIN.x * 2, height: size.height + MARGIN.y * 2 };
 
     const browser = await puppeteer.launch({
@@ -161,7 +166,7 @@ async function renderJobs(options, jobs) {
       headless: true,
       timeout: 30000,
       protocolTimeout: 60000,
-      args: ['--force-color-profile=srgb', '--hide-scrollbars'].concat(options.args || []),
+      args: ['--force-color-profile=srgb', '--hide-scrollbars', '--host-resolver-rules=MAP * ~NOTFOUND'].concat(options.args || []),
     });
     const results = [];
     try {
@@ -170,7 +175,13 @@ async function renderJobs(options, jobs) {
         try {
           await page.setViewport({ width: viewport.width, height: viewport.height, deviceScaleFactor: SCALE });
           await page.evaluateOnNewDocument(bridge(job.state));
-          await page.goto(`file:///${entry.replace(/\\/g, '/')}`, { waitUntil: 'load' });
+          await page.setRequestInterception(true);
+          page.on('request', (request) => {
+            const url = request.url();
+            if (/^(data|blob):/.test(url) || url.startsWith(allowedPrefix)) return void request.continue().catch(() => {});
+            request.abort().catch(() => {});
+          });
+          await page.goto(pathToFileURL(entry).href, { waitUntil: 'load' });
           await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
           fs.mkdirSync(path.dirname(job.output), { recursive: true });
           await page.screenshot({ path: job.output, omitBackground: true });
