@@ -158,7 +158,8 @@ async function renderJobs(options, jobs) {
     const puppeteer = require(path.join(appNodeModules, 'puppeteer-core'));
     const size = presetSize(fs.readFileSync(entry, 'utf8'));
     // Every file the page is allowed to load lives under here, so the check is one prefix compare.
-    const allowedPrefix = pathToFileURL(`${presetDir}${path.sep}`).href;
+    // Chrome upper-cases a drive letter that pathToFileURL leaves as it was typed.
+    const allowedPrefix = pathToFileURL(`${presetDir}${path.sep}`).href.replace(/^file:\/\/\/[a-z](?=:)/, (start) => start.slice(0, -1) + start.slice(-1).toUpperCase());
     const viewport = { width: size.width + MARGIN.x * 2, height: size.height + MARGIN.y * 2 };
 
     const browser = await puppeteer.launch({
