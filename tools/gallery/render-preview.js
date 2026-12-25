@@ -48,6 +48,13 @@ function argValue(name, fallback = '') {
   return index > -1 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
 }
 
+// The address every file of a folder starts with. Chrome upper-cases a drive letter that pathToFileURL
+// leaves as it was typed.
+function folderUrl(dir) {
+  const { href } = pathToFileURL(dir.endsWith(path.sep) ? dir : `${dir}${path.sep}`);
+  return href.replace(/^file:\/\/\/[a-z](?=:)/, (start) => start.slice(0, -1) + start.slice(-1).toUpperCase());
+}
+
 function findBrowser() {
   if (process.env.AW_BROWSER && fs.existsSync(process.env.AW_BROWSER)) return process.env.AW_BROWSER;
 
@@ -158,8 +165,7 @@ async function renderJobs(options, jobs) {
     const puppeteer = require(path.join(appNodeModules, 'puppeteer-core'));
     const size = presetSize(fs.readFileSync(entry, 'utf8'));
     // Every file the page is allowed to load lives under here, so the check is one prefix compare.
-    // Chrome upper-cases a drive letter that pathToFileURL leaves as it was typed.
-    const allowedPrefix = pathToFileURL(`${presetDir}${path.sep}`).href.replace(/^file:\/\/\/[a-z](?=:)/, (start) => start.slice(0, -1) + start.slice(-1).toUpperCase());
+    const allowedPrefix = folderUrl(presetDir);
     const viewport = { width: size.width + MARGIN.x * 2, height: size.height + MARGIN.y * 2 };
 
     const browser = await puppeteer.launch({
@@ -250,4 +256,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { renderPreview, renderPreviews, stateOutput, findBrowser, presetSize, STATES, STATE_NAMES, MARGIN, SCALE };
+module.exports = { renderPreview, renderPreviews, stateOutput, findBrowser, folderUrl, presetSize, STATES, STATE_NAMES, MARGIN, SCALE };

@@ -27,7 +27,7 @@ const { readThemePackage, resolveInstalled, ASSETS_DIR, THEME_DERIVED_DIR } = re
 const { buildThemeMock, DESIGN } = require(path.join(root, 'app', 'util', 'themeMock.js'));
 const { themeMockFontCss } = require(path.join(root, 'app', 'util', 'themeFonts.js'));
 const { prepareThemeBlurImages } = require(path.join(root, 'app', 'util', 'themeBlur.js'));
-const { findBrowser } = require(path.join(__dirname, 'render-preview.js'));
+const { findBrowser, folderUrl } = require(path.join(__dirname, 'render-preview.js'));
 const appVersion = require(path.join(root, 'app', 'package.json')).version;
 
 // The frame the gallery card is designed around, and the size the sample is laid out for. Fixed and
@@ -96,7 +96,7 @@ async function renderThemePreview(options) {
     const puppeteer = require(path.join(appNodeModules, 'puppeteer-core'));
     const output = path.resolve(options.output);
     // Every URL the page is allowed to load lives under here, so the check is one prefix compare.
-    const allowedPrefix = pathToFileURL(unpacked.dir.endsWith(path.sep) ? unpacked.dir : `${unpacked.dir}${path.sep}`).href;
+    const allowedPrefix = folderUrl(unpacked.dir);
 
     const browser = await puppeteer.launch({
       executablePath,

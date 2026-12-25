@@ -199,7 +199,7 @@ test('choosing a game language while the file is locked keeps the other choices'
 test('the watched folders are read once a short lock is over', async () => {
   const cases = [
     ['parser/libraryDirs.js', 'librarydirs.db', [{ path: 'D:\\Games', origin: 'manual', enabled: true }]],
-    ['parser/userDir.js', 'userdir.db', [{ path: 'D:\\Saves', notify: true }]],
+    ['parser/userDir.js', 'userdir.db', [{ path: path.resolve('Saves'), notify: true }]],
   ];
   for (const [module, name, content] of cases) {
     const store = app(module);

@@ -14,6 +14,7 @@ const { launchBrowser, closeBrowser, skipReason } = require('../helpers/chromium
 const { makeTempDir } = require('../helpers/tempDir');
 
 const { renderPreview } = require(path.join(__dirname, '..', '..', 'tools', 'gallery', 'render-preview.js'));
+const { renderThemePreview } = require(path.join(__dirname, '..', '..', 'tools', 'gallery', 'render-theme-preview.js'));
 
 // The render launches its own browser: the one the shared helper proved it can start.
 async function browserPath(t) {
@@ -69,4 +70,14 @@ test('a preset loads its own files however its path is spelled', async (t) => {
     const lowerDrive = odd[0].toLowerCase() + odd.slice(1);
     assert.ok(!(await picture(lowerDrive, 'green')).equals(await picture(lowerDrive, 'black')), 'lowercase drive letter');
   }
+});
+
+test('a theme folder given with a lowercase drive letter is drawn', { skip: process.platform !== 'win32' }, async (t) => {
+  const browser = await browserPath(t);
+  if (!browser) return;
+  const dir = makeTempDir('aw-isolation-');
+  fs.writeFileSync(path.join(dir, 'mock.html'), '<body style="background:green">');
+  const output = path.join(dir, 'theme.jpg');
+  await renderThemePreview({ source: dir[0].toLowerCase() + dir.slice(1), output, browser });
+  assert.ok(fs.statSync(output).size > 0);
 });
