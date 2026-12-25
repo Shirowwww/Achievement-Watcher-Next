@@ -367,7 +367,7 @@ function finishPlan(base, game, ctx, resettable, registry) {
   unlocks back from memory on exit.
 */
 function plan(game, achievement, { gameRunning = null, platform = process.platform, registry = null, library = [] } = {}) {
-  const record = game || {};
+  const record = reset.withLateSaves(game || {});
   const ctx = contextFor(record, achievement);
   const base = { appid: String(record.appid ?? ''), name: record.name || '', source: record.source || '', achievement: ctx.name, refusal: null, edits: [], registry: [], stat: null, statUnknown: false, manual: null };
   const refuse = (reason, detail = {}) => ({ ...base, refusal: { reason, ...detail } });

@@ -18,7 +18,7 @@ const x360Recomp = require(path.join(__dirname, 'x360Recomp.js'));
 const extras = require(path.join(__dirname, 'achievementSaveExtras.js'));
 const relockText = require(path.join(__dirname, '..', 'util', 'achievementRelockText.js'));
 const { writeFileAtomicSync } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
-const { SAVE_ROOTS, rowDir } = require(path.join(__dirname, 'emuSaveRoots.js'));
+const { SAVE_ROOTS, RAZOR1911_FILE, rowDir } = require(path.join(__dirname, 'emuSaveRoots.js'));
 const { hasOwnRuntime } = require(path.join(__dirname, '..', 'util', 'sourceIdentity.js'));
 const { appHosts } = require(path.join(__dirname, '..', 'util', 'appHosts.js'));
 
@@ -142,7 +142,7 @@ function collectAll(resettable, readerFiles) {
 }
 
 // Every emulator save root on every host, from the table the library and the Watchdog read.
-function knownSaveRoots() {
+function knownSaveRoots(accepts = () => true) {
   const roots = [];
   try {
     for (const host of appHosts()) {
@@ -152,7 +152,7 @@ function knownSaveRoots() {
       } catch {
         docs = null;
       }
-      for (const row of SAVE_ROOTS) {
+      for (const row of SAVE_ROOTS.filter(accepts)) {
         const dir = rowDir(row, host, docs);
         if (dir) roots.push(dir);
       }
@@ -161,6 +161,25 @@ function knownSaveRoots() {
     /* no host list: the library check still applies */
   }
   return roots;
+}
+
+const isRazorRow = (row) => !!row.watch && row.watch.file.includes(RAZOR1911_FILE);
+// The rows whose folders are Steam appids; Ubisoft's and Rockstar's are numbered or named otherwise.
+const isSteamIdRow = (row) => !!row.watch && row.library !== false && !row.watch.uplayR2 && !row.watch.socialClub;
+
+/*
+  A card loaded before its game first saved knows no folder, while live unlocks already show on it:
+  the folder made since is looked up by Steam appid. A card whose own folder exists is left as it is.
+*/
+function withLateSaves(game) {
+  const id = [game && game.steamappid, game && game.appid].map((value) => String(value ?? '')).find((value) => /^\d+$/.test(value));
+  if (!id || targets.isOfficialPlatformSource(game.source) || extras.dataPathsOf(game).some((entry) => entry && statSafe(entry.path))) return game;
+  const found = (accepts, source) => knownSaveRoots(accepts).map((root) => ({ source, path: path.join(root, id) }));
+  const late = [
+    ...found((row) => isSteamIdRow(row) && !isRazorRow(row), 'Steam-emulator'),
+    ...found((row) => isSteamIdRow(row) && isRazorRow(row), 'Razor1911'),
+  ].filter((entry) => statSafe(entry.path)?.isDirectory());
+  return late.length > 0 ? { ...game, dataPaths: late } : game;
 }
 
 /*
@@ -185,7 +204,8 @@ function hasUnlocks(game) {
   What a reset of this game would do, without doing any of it. The renderer shows this before asking
   for confirmation, so the user approves the actual file list rather than a promise.
 */
-function plan(game, options = {}) {
+function plan(record, options = {}) {
+  const game = withLateSaves(record);
   const appid = game && game.appid != null ? String(game.appid) : '';
   const scope = resetScope(game, options.library);
   const { resettable, blocked } = targets.classifySources(extras.dataPathsOf(game || {}), scope);
@@ -522,6 +542,7 @@ function restore(appid, backupId, { registry, atomic = true } = {}) {
 }
 
 module.exports = {
+  withLateSaves,
   setUserDataPath,
   plan,
   run,

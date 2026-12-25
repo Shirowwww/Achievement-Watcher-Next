@@ -58,6 +58,11 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Re-lock right after the first unlock.** Re-locking or resetting a game whose first achievement came while
+  AW Next was open no longer answers that no save was found.
+- **Playtime of games added by hand.** A game added through its launcher now gets the time its real program
+  runs, instead of a copy known only by its Steam number.
+- **GTA III and San Andreas Definitive Edition.** Each now shows its own achievement list.
 - **Emulator in the wrong folder of a Unity game.** With the emulator dropped in the game's `_Data` folder
   itself, the game never loads it and no achievement was ever recorded, while Game Health said all was well.
   It now says so, and the repair puts the emulator and its settings in the right folder.

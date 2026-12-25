@@ -147,3 +147,22 @@ test('the unlock guard sees BLACK SOULS running only when its own Game.exe runs'
   assert.equal(runsGame(row, [{ pid: 11, process: 'Game.exe' }, { pid: 12, process: 'GAME.EXE' }], { resolvePath }), true);
   assert.equal(runsGame({ ...row, exePath: '' }, [{ pid: 11, process: 'Game.exe' }], { resolvePath }), true, 'no known install: the name decides, as before');
 });
+
+test('the program of a hand-added game counts for its card, even when the card names the launcher', (t) => {
+  const { libraryCopyOf } = require('../playtime/seed.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-hand-added-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const launcher = path.join(root, 'Red Dead Redemption 2', 'Launcher.exe');
+  const program = path.join(root, 'Red Dead Redemption 2', 'RDR2.exe');
+  const elsewhere = path.join(root, 'Other', 'RDR2.exe');
+  fs.mkdirSync(path.dirname(launcher), { recursive: true });
+  fs.writeFileSync(launcher, 'MZ');
+  const card = { appid: 'manual-c19fddba6f07', steamappid: '1174180', name: 'Red Dead Redemption 2', binary: 'Launcher.exe', source: 'Manual', exePath: launcher };
+  const catalogue = { appid: '1174180', name: 'Red Dead Redemption 2', binary: 'RDR2.exe', catalogueOnly: true };
+
+  assert.equal(libraryCopyOf(catalogue, [catalogue, card], program), card);
+  assert.equal(libraryCopyOf(catalogue, [catalogue, card], elsewhere), catalogue, 'another copy is not the hand-added one');
+  assert.equal(libraryCopyOf({ ...catalogue, exePath: program }, [card], program).appid, '1174180', 'a row installed there keeps its game');
+  const [session] = buildSeededSessions({ gameIndex: [catalogue, card], processes: [{ process: 'RDR2.exe', pid: 7, filepath: program }] });
+  assert.equal(session.appid, card.appid);
+});

@@ -229,6 +229,19 @@ function pickGameForProcess(matches, filepath, exePathFor) {
 }
 
 /*
+  A card added by hand carries an id of its own and may name the launcher, so the game's program only
+  answers to the row of its Steam appid. The hand-added row installed in that folder is the one played.
+*/
+function libraryCopyOf(game, rows, filepath, exePathFor) {
+  const file = normalizePath(filepath);
+  if (!game || !file) return game;
+  const exeOf = (row) => row.exePath || (typeof exePathFor === 'function' ? exePathFor(row.appid) : '');
+  if (exeOf(game) && sameInstall(exeOf(game), file)) return game;
+  const copies = (rows || []).filter((row) => row && row !== game && row.steamappid && String(row.steamappid) === String(game.appid) && exeOf(row) && sameInstall(exeOf(row), file));
+  return copies.length === 1 ? copies[0] : game;
+}
+
+/*
   The Watchdog reads two indexes: cfg/gameIndex.json, which the app seeds from the installs it
   found on this disk, and the catalogue a pre-3.x install downloaded into steam_cache/schema and
   nothing has refreshed since. A catalogue row is a guess about every copy of an executable name;
@@ -315,6 +328,7 @@ function buildSeededSessions({ gameIndex, processes, now = Date.now(), createTim
       game = pickGameForProcess(matches, filepath, exePathFor);
       if (!game) continue; // still ambiguous - the normal creation watcher handles launches from now on
     }
+    game = libraryCopyOf(game, gameIndex, filepath, exePathFor);
     const existing = sessionsByAppid.get(game.appid);
     if (existing) {
       existing.pids.add(pid);
@@ -352,6 +366,7 @@ module.exports = {
   buildSeededSessions,
   getBinaryMatches,
   hasLocalEvidence,
+  libraryCopyOf,
   pickGameForProcess,
   relatedNames,
   relatedToFolder,

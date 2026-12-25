@@ -10,7 +10,7 @@ const Timer = require('./timer.js');
 const TimeTrack = require('./track.js');
 const { findByReadingContentOfKnownConfigfilesIn } = require('./steam_appid_find.js');
 const { loadSteamData } = require('../steam.js');
-const { buildBinaryIndex, buildSeededSessions, dropForeignInstalls, getBinaryMatches, mergeGameIndexes, pickGameForProcess, relatedNames, relatedToFolder, snapshotActiveGames } = require('./seed.js');
+const { buildBinaryIndex, buildSeededSessions, dropForeignInstalls, getBinaryMatches, libraryCopyOf, mergeGameIndexes, pickGameForProcess, relatedNames, relatedToFolder, snapshotActiveGames } = require('./seed.js');
 const { createPollingProcessMonitor } = require('./pollingProcessMonitor.js');
 const { createEmulatorSessions } = require('./emulatorSessions.js');
 const { userDataDir } = require('../util/userData.js');
@@ -768,6 +768,7 @@ async function init() {
     }
 
     if (!game) return;
+    game = libraryCopyOf(game, gameIndex, filepath, configuredExecutable);
     if (isIgnoredAppid(game.appid)) {
       debug.log(`Ignoring blacklisted appid ${game.appid} for "${process}"`);
       return;

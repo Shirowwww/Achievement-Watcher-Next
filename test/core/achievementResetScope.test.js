@@ -205,3 +205,28 @@ test('a relock is refused on a folder other games read too', (t) => {
   assert.equal(relockPlan.refusal && relockPlan.refusal.reason, 'uncertain');
   assertOnlyChanged(before, snapshot(tmp), [], 'relock');
 });
+
+test('a card loaded before its game first saved still finds that save by Steam appid', (t) => {
+  const { tmp, library } = mikLibrary(t);
+  const save = path.join(tmp, 'Roaming', 'GSE Saves', '1174190', 'achievements.json');
+  write(save, UNLOCKED_JSON);
+  const card = { appid: 'manual-c19fddba6f07', steamappid: '1174190', name: 'Added by hand', source: 'Manual', achievement: { list: [{ name: 'ACH_A', Achieved: 1 }] } };
+
+  const relockPlan = achievementRelock.plan(card, 'ACH_A', { gameRunning: false, library: [...library, card] });
+  assert.equal(relockPlan.refusal, null);
+  assert.deepEqual(relockPlan.edits.map((edit) => edit.path), [save]);
+  assert.deepEqual(achievementReset.plan(card, { library }).files.map((file) => file.path), [save]);
+});
+
+test('a save another card already reads is not taken by a card that knows none', (t) => {
+  const { library } = mikLibrary(t);
+  const card = { appid: 'manual-1', steamappid: '427520', name: 'Added by hand', source: 'Manual' };
+  assert.deepEqual(achievementReset.plan(card, { library }).files, []);
+  assert.notEqual(achievementRelock.plan(card, 'ACH_A', { gameRunning: false, library }).refusal, null);
+});
+
+test('an official Steam card never takes the emulator save of the same appid', (t) => {
+  const { tmp } = mikLibrary(t);
+  write(path.join(tmp, 'Roaming', 'GSE Saves', '1174190', 'achievements.json'), UNLOCKED_JSON);
+  assert.deepEqual(achievementReset.plan({ appid: '1174190', name: 'Bought', source: 'Steam (Player)' }).files, []);
+});
