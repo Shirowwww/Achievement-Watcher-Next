@@ -273,7 +273,8 @@ function fromProbe(entry, walkHere) {
   return entry && !entry.error ? entry.value : walkHere();
 }
 
-async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
+// `askSteam` lets a report fetch the counters the cached schema lacks: too many requests for the dots.
+async function collectGameHealthSignals(appid, { readOnly = false, askSteam = !readOnly } = {}) {
   const game = gameList.find((g) => g.appid == appid) || {};
   let cfg = { exe: '', args: '' };
   try {
@@ -362,8 +363,8 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
       });
       if (coldClientServed || hasSetupOnDisk || (readsGoldbergSave && !usesUplayLayer)) {
         emulated = !coldClientServed;
-        // The panel the user opens asks Steam once (cached a week) for the counters an older cached schema lacks.
-        if (!readOnly) await require(path.join(appPath, 'parser/statProgress.js')).attachOfficialCounters(game, writableAppid, { cacheDir: getUserDataPath() }).catch((err) => {
+        // Asked once and cached a week; a dot reads that cache, so it says what the panel said.
+        await require(path.join(appPath, 'parser/statProgress.js')).attachOfficialCounters(game, writableAppid, { cacheDir: getUserDataPath(), cachedOnly: !askSteam }).catch((err) => {
           debug.log(`[health] official counters failed for ${writableAppid} => ${formatErr(err)}`);
           return 0;
         });
@@ -495,7 +496,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     // A recompiled Xbox 360 game is a native PC program, and its play time comes from the process.
     officialPlatform: isOfficialPlatformSource(source),
     steamClientServed: steamClientRecords(source, appid),
-    gogCopy: emulated && gameDirExists ? gogCopySignal(gameDir, exeExists ? exe : '', saveSources) : null,
+    gogCopy: emulated && gameDirExists ? gogCopySignal(gameDir, exeExists ? exe : '', saveSources, game.steamappid || writableAppid) : null,
     spacewar: gameDirExists && !ownRuntime && crackLoaderDetect.runsAsSpacewar([gameDir, exe ? path.dirname(exe) : '']),
     processTracking: (!isConsole || source === 'Xbox 360 Recomp') && !isOfficialPlatformSource(source),
     tracking: { indexed: !!indexEntry, binary: (indexEntry && indexEntry.binary) || '' },
@@ -514,17 +515,34 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
 
 // A GOG copy whose Steam emulator has never written a file, and whose program does not load Steam's dll.
 // The fix itself is Windows only, like its right-click entry.
-function gogCopySignal(gameDir, exe, saveSources) {
-  const wroteSave = saveSources.some((entry) => {
-    try {
-      return entry.exists && (!fs.statSync(entry.path).isDirectory() || fs.readdirSync(entry.path).length > 0);
-    } catch {
-      return false;
-    }
-  });
+function gogCopySignal(gameDir, exe, saveSources, steamAppid) {
   const loadsSteam = !!exe && require(path.join(appPath, 'util/pe.js')).readImportNames(exe).some((name) => /^steam_api(64)?\.dll$/i.test(name));
-  const copy = wroteSave || loadsSteam ? null : gogUniverseLan.plainGogCopy(gameDir);
-  return copy ? { fixable: process.platform === 'win32' && !!copy.gogAppId } : null;
+  const copy = loadsSteam || saveSources.some(holdsSave) ? null : gogUniverseLan.plainGogCopy(gameDir, { exe, steamAppid });
+  return copy ? { fixable: process.platform === 'win32' } : null;
+}
+
+function holdsSave(entry) {
+  try {
+    return !fs.statSync(entry.path).isDirectory() || fs.readdirSync(entry.path).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/*
+  The install the GOG fix would change for this game, or null: asked by the right-click menu, which is
+  built synchronously, and by APPLY_GOG_FIX. A copy without GOG's marker is held to what Game Health
+  asks: not a store copy, and no save written by a Steam emulator.
+*/
+function gogFixTarget(appid, game) {
+  if (process.platform !== 'win32' || !game || !game.gameDir) return null;
+  const steamAppid = game.steamappid || ghWritableAppid(appid, game);
+  const target = gogUniverseLan.findFixTarget({ gameDir: game.gameDir, exe: configuredExeOf(game) || game.exe || '', steamAppid });
+  if (!target || target.gogAppId) return target;
+  const source = String(game.source || '');
+  const saves = [...(Array.isArray(game.dataPaths) ? game.dataPaths : []), { path: game.dataPath }].filter((entry) => entry && entry.path);
+  if (isOfficialPlatformSource(source) || sourceIdentity.isGreenLuma(source) || saves.some(holdsSave)) return null;
+  return { ...target, steamAppid, name: game.name || '' };
 }
 
 // Steam writes appcache/stats/UserGameStats_<account>_<appid>.bin only for a game it runs on this
@@ -1693,7 +1711,7 @@ async function repairAllSafely(games, onProgress) {
     // A game another crack serves (online fixes included) has no emulator section in its report: skipped there.
     games,
     inspect: async (game) => {
-      const report = gameHealth.deriveHealth(await collectGameHealthSignals(game.appid, { readOnly: true }));
+      const report = gameHealth.deriveHealth(await collectGameHealthSignals(game.appid, { readOnly: true, askSteam: true }));
       rememberGameHealthState(game.appid, report.state);
       return report;
     },
@@ -2136,16 +2154,23 @@ async function testGameNotification(appid, kind, button) {
   );
 }
 
-// The GOG fix, from the right-click menu or from this panel. Throws when nothing could be installed.
-async function applyGogUniverseLanFix(appid, gameDir) {
+// The GOG fix on a gogFixTarget(), from the right-click menu or from this panel. Throws when nothing
+// could be installed, or when GOG's database does not name the game of a copy without its marker.
+async function applyGogUniverseLanFix(appid, target) {
+  const gameDir = target.root;
+  const release = target.gogAppId ? null : { ...(await require(path.join(appPath, 'parser/gog.js')).gogReleaseForSteamId(target.steamAppid)), name: target.name };
   const installer = require(path.join(appPath, 'parser/gogUniverseLanInstaller.js'));
   const cacheDir = appToolCaches.toolCacheDir(getUserDataPath(), 'gogUniverseLan');
   // UniverseLAN reads %LOCALAPPDATA% of the host the game runs in (its Wine prefix on Linux).
   const gameHost = winHosts.hostsFor(gameDir).find((host) => host.windowsPath(winHosts.hostPath(host, 'LOCALAPPDATA')));
   const localAppData = gameHost ? winHosts.hostPath(gameHost, 'LOCALAPPDATA') : '';
-  // Each Galaxy dll's folder, one level: the dll, its .BAK and the server dll it adds.
-  const roots = () => repairJournal.gbeRoots({ runtimeDirs: gogUniverseLan.findGalaxyDlls(gameDir).map((dll) => path.dirname(dll.file)) });
-  const result = await journaledRepair(appid, 'repair-gog-universelan', roots, () => installer.repair({ gameDir, cacheDir, localAppData, log: debug }));
+  // Each Galaxy dll's folder, one level: the dll, its .BAK and the server dll it adds. And the marker, when written.
+  const roots = () =>
+    repairJournal.gbeRoots({
+      runtimeDirs: gogUniverseLan.findGalaxyDlls(gameDir).map((dll) => path.dirname(dll.file)),
+      files: release ? [gogUniverseLan.markerFile(gameDir, release.gogAppId)] : [],
+    });
+  const result = await journaledRepair(appid, 'repair-gog-universelan', roots, () => installer.repair({ gameDir, cacheDir, localAppData, release, log: debug }));
   gogUniverseLan.recordInstall({ userDataPath: getUserDataPath(), gameDir, gogAppId: result.gogAppId });
   const lines = result.installed.map((entry) => `${entry.tier}: ${entry.wrote.join(', ')}`);
   if (result.unmatched.length) {
@@ -2212,10 +2237,10 @@ async function runGameHealthAction(appid, action, button) {
   }
 
   if (action === gameHealth.ACTION.APPLY_GOG_FIX) {
-    const root = gogUniverseLan.findGogInstallRoot(game.gameDir);
-    if (!root) return false;
+    const target = gogFixTarget(appid, game);
+    if (!target) return false;
     try {
-      await applyGogUniverseLanFix(appid, root);
+      await applyGogUniverseLanFix(appid, target);
       return true;
     } catch (err) {
       debug.error(`[health] GOG UniverseLAN fix failed for ${appid} => ${formatErr(err)}`);

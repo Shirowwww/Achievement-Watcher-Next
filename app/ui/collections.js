@@ -227,18 +227,29 @@
     if (!button) return;
     button.hidden = !shown;
     button.disabled = !!fixAllProgress;
-    const { done, total } = fixAllProgress || {};
-    button.querySelector('span').textContent = done ? `${t('fixing', 'Fixing', 'Réparation')} ${done} / ${total}` : t('fix-all', 'Fix all', 'Réparer tous');
+    const { done, total, checking } = fixAllProgress || {};
+    const verb = checking ? t('gh-loading', 'Checking…', 'Vérification…') : t('fixing', 'Fixing', 'Réparation');
+    button.querySelector('span').textContent = done ? `${verb} ${done} / ${total}` : t('fix-all', 'Fix all', 'Réparer tous');
   }
 
-  // The games the view shows, the progress and platform filters included.
+  /*
+    The games the view shows, the progress and platform filters included. Those whose health report is
+    still missing are checked first: the view only lists them once their report finds a problem.
+  */
   async function fixAll() {
     if (fixAllProgress) return;
     fixAllProgress = {};
     const paint = () => paintFixAll(activeId() === collections.ATTENTION_ID);
     paint();
     try {
-      await repairAllSafely(scopeGames(gameList), (progress) => {
+      await settleHealthReports(scopeGames(gameList, '').filter(healthReportPending), (progress) => {
+        fixAllProgress = { ...progress, checking: true };
+        paint();
+      });
+      // Named, not the active view: that one falls back to All games when nothing is left to list.
+      const games = scopeGames(gameList, collections.ATTENTION_ID);
+      if (games.length === 0) return;
+      await repairAllSafely(games, (progress) => {
         fixAllProgress = progress;
         paint();
       });
@@ -308,8 +319,8 @@
   }
 
   // All games too: the hidden games stay out of its stats.
-  function scopeGames(games) {
-    const scoped = collections.filterGames(games, viewState(), activeId());
+  function scopeGames(games, id = activeId()) {
+    const scoped = collections.filterGames(games, viewState(), id);
     const filters = activeFilters();
     return filtering(filters) ? scoped.filter((game) => game && keptByFilters(game, filters)) : scoped;
   }
@@ -1064,7 +1075,7 @@
     if (collection) openForm(collection);
   }
 
-  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb, healthChanged, settle };
+  window.awCollections = { applyToTile, scopeGames, gameMenuItem, hideMenuItem, hideMany, refresh, activeId, paintCrumb, healthChanged, settle, fixAll };
 
   $(function () {
     reload();

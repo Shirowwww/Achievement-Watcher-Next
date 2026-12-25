@@ -72,6 +72,44 @@ module.exports.steamIdForGogId = async (gogId) => {
   return steamid;
 };
 
+const releaseIds = (releases) => [
+  ...new Set((Array.isArray(releases) ? releases : []).filter((entry) => String(entry?.platform_id || '').toLowerCase() === 'gog' && /^\d+$/.test(String(entry.external_id))).map((entry) => String(entry.external_id))),
+];
+
+// A 404 is an answer (GOG does not know it); anything else leaves the question open and is thrown.
+async function getJsonOrNull(url) {
+  try {
+    return await request.getJson(url);
+  } catch (err) {
+    if (err && err.code === 404) return null;
+    throw new Error(`GOG's game database could not be read (${(err && (err.message || err.code)) || err}); the game was left as it was`);
+  }
+}
+
+async function hasGogInstaller(gogId) {
+  const product = await getJsonOrNull(`https://api.gog.com/products/${gogId}?expand=downloads`);
+  return product?.game_type === 'game' && Array.isArray(product.downloads?.installers) && product.downloads.installers.length > 0;
+}
+
+/*
+  The GOG version of a Steam game: { gogAppId, dlcIds }. gamesdb can list several ids for one game (The
+  Witcher 3: the game, two Galaxy-only entries, a retired one), and only the one GOG has an installer
+  for can be the copy on disk. Throws, with the reason, when that does not leave exactly one.
+*/
+module.exports.gogReleaseForSteamId = async (steamId) => {
+  const game = await getJsonOrNull(`https://gamesdb.gog.com/platforms/steam/external_releases/${steamId}`);
+  let ids = releaseIds(game?.game?.releases);
+  if (ids.length === 0) throw new Error(`GOG's game database lists no GOG version of Steam game ${steamId}; the game was left as it was`);
+  if (ids.length > 1) {
+    const listed = ids;
+    const installable = await Promise.all(ids.map(hasGogInstaller));
+    ids = listed.filter((id, index) => installable[index]);
+    if (ids.length !== 1) throw new Error(`GOG's game database lists several GOG versions of Steam game ${steamId} (${listed.join(', ')}) and does not say which one this is; the game was left as it was`);
+  }
+  const release = await getJsonOrNull(`https://gamesdb.gog.com/platforms/gog/external_releases/${ids[0]}`);
+  return { gogAppId: ids[0], dlcIds: releaseIds(release?.dlcs) };
+};
+
 module.exports.getCachedData = async (cfg) => {
   const cache = readGogMappingCache(mappingFile());
   const cached = mappingByGogId(cache).get(String(cfg.appID));

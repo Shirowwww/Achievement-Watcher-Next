@@ -2,8 +2,15 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 const { nextRepair, run } = require('../../app/util/repairAll.js');
-const { ACTION } = require('../../app/util/gameHealth.js');
+const gameHealth = require('../../app/util/gameHealth.js');
+const collections = require('../../app/util/collections.js');
+
+const { ACTION } = gameHealth;
+const appDir = path.join(__dirname, '..', '..', 'app');
 
 const report = (actions, codes = [], state = 'attention') => ({ state, actions, technical: { goldberg: { issues: codes.map((code) => ({ code })) } } });
 
@@ -37,4 +44,83 @@ test('a pass repairs what it can and goes on after a failure', async () => {
   });
   assert.deepEqual(repaired, [['broken', ACTION.REPAIR_DATA]]);
   assert.deepEqual(result, { fixed: 1, left: 2 });
+});
+
+/*
+  Fix all in the real ui/collections.js, with app.js's own report functions, on a library whose
+  background reports have not run yet: the scan's guess says ready, the full report would not.
+*/
+function openLibrary({ games, reports, excluded = [], filters = {} }) {
+  const read = (file) => fs.readFileSync(path.join(appDir, file), 'utf8');
+  const appSource = read('app.js');
+  const take = (name) => appSource.match(new RegExp(`^(?:async )?function ${name}\\([\\s\\S]*?^}`, 'm'))[0];
+  const storage = new Map([['collectionFilter', collections.ATTENTION_ID], ...Object.entries(filters)]);
+  const empty = new Proxy({ length: 0 }, { get: (target, key) => (key in target ? target[key] : () => empty) });
+  const passes = [];
+  const inspected = [];
+  const context = {
+    gameList: games,
+    gameHealth: {
+      ...gameHealth,
+      deriveHealth: (signals) => signals,
+    },
+    healthStateByAppid: new Map(),
+    statusBadgeFor: (game) => {
+      const state = gameHealth.dotState(game, context.healthStateByAppid.get(String(game.appid)));
+      return state ? { kind: 'health', state } : { kind: 'none' };
+    },
+    collectGameHealthSignals: async (appid) => {
+      inspected.push(appid);
+      if (reports[appid] instanceof Error) throw reports[appid];
+      return { state: reports[appid] };
+    },
+    repaintStatusBadge: (game) => context.awCollections.healthChanged(game),
+    formatErr: String,
+    debug: { log() {} },
+    repairAllSafely: async (list) => passes.push(list.map((game) => game.appid)),
+    updateInstalledEmptyState() {},
+    localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: (key) => storage.delete(key) },
+    document: { querySelector: () => null, getElementById: () => null },
+    process: { argv: ['--userDataPath=unused'] },
+    setTimeout,
+    require: (id) => {
+      if (id === 'electron') return { ipcRenderer: {} };
+      if (id === '../locale/t.js') return { t: (key, english) => english };
+      if (id === '../util/collectionStore.js') return { createCollectionStore: () => ({ read: () => ({ ...collections.emptyState(), hidden: excluded }) }) };
+      return id.startsWith('../') ? require(path.join(appDir, id.slice(3))) : require(id);
+    },
+  };
+  context.window = context;
+  context.jQuery = (arg) => (typeof arg === 'function' ? undefined : empty);
+  vm.createContext(context);
+  vm.runInContext(['gameNeedsAttention', 'rememberGameHealthState', 'healthReportPending', 'settleHealthReports'].map(take).join('\n'), context);
+  vm.runInContext(read('ui/collections.js'), context);
+  context.awCollections.refresh();
+  context.awCollections.settle();
+  return { context, passes, inspected };
+}
+const installed = (appid, unlocked = 0) => ({ appid, installed: true, hasSteamApiDll: true, achievement: { total: 10, unlocked, list: [] } });
+
+test('Fix all covers the games whose health report had not been collected yet', async () => {
+  const games = ['listed', 'unsettled', 'healthy', 'hidden', 'unreadable'].map((appid) => installed(appid));
+  games[0].unconfigured = true;
+  const reports = { listed: 'attention', unsettled: 'attention', healthy: 'ready', hidden: 'attention', unreadable: new Error('locked') };
+  const { context, passes, inspected } = openLibrary({ games, reports, excluded: ['hidden'] });
+  context.healthStateByAppid.set('listed', 'attention');
+
+  await context.awCollections.fixAll();
+  assert.deepEqual(inspected, ['unsettled', 'healthy', 'unreadable'], 'only the missing reports, never a hidden game');
+  assert.deepEqual(passes, [['listed', 'unsettled']], 'the count asked about holds only games that need it');
+});
+
+test('Fix all keeps to the progress filter, and asks nothing once every guess proves fine', async () => {
+  const games = [installed('started', 5), installed('untouched')];
+  const filtered = openLibrary({ games, reports: { started: 'attention', untouched: 'attention' }, filters: { libraryProgressFilter: 'in-progress' } });
+  await filtered.context.awCollections.fixAll();
+  assert.deepEqual(filtered.passes, [['started']]);
+
+  const guessed = { ...installed('guess'), unconfigured: true };
+  const fine = openLibrary({ games: [guessed, installed('other')], reports: { guess: 'ready', other: 'ready' } });
+  await fine.context.awCollections.fixAll();
+  assert.deepEqual(fine.passes, []);
 });

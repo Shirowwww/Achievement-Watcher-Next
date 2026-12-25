@@ -126,6 +126,7 @@ const contextMenuListings = require(path.join(appPath, 'util/dirCache.js'));
 // oxlint-disable-next-line no-unused-vars -- read by ui/uplayRepair.js through the renderer's shared global scope.
 const ubisoftOfficial = require(path.join(appPath, 'parser/ubisoftOfficial.js'));
 const uplayR2Installer = require(path.join(appPath, 'parser/uplayR2Installer.js'));
+// oxlint-disable-next-line no-unused-vars -- used by ui/gameHealthPanel.js through the renderer's shared global scope.
 const gogUniverseLan = require(path.join(appPath, 'parser/gogUniverseLan.js'));
 const steamParser = require(path.join(appPath, 'parser/steam.js'));
 const exeList = require(path.join(appPath, 'parser/exeList.js'));
@@ -4932,6 +4933,26 @@ async function refreshHealthDots() {
   }
 }
 
+// Whether this game's dot is still the scan's guess: refreshHealthDots() has not reached it yet.
+function healthReportPending(game) {
+  return !!game && gameHealth.needsFullReport(game) && !healthStateByAppid.has(String(game.appid)) && statusBadgeFor(game).kind === 'health';
+}
+
+// Collects the missing reports now, window hidden or not, for a caller about to act on the states.
+// oxlint-disable-next-line no-unused-vars -- called by ui/collections.js through the renderer's shared global scope.
+async function settleHealthReports(games, onProgress) {
+  for (const [index, game] of games.entries()) {
+    onProgress({ done: index + 1, total: games.length });
+    // refreshHealthDots() runs beside this and may have got there first.
+    if (!healthReportPending(game)) continue;
+    try {
+      rememberGameHealthState(game.appid, gameHealth.deriveHealth(await collectGameHealthSignals(game.appid, { readOnly: true })).state);
+    } catch (err) {
+      debug.log(`[health] report failed for ${game.appid} => ${formatErr(err)}`);
+    }
+  }
+}
+
 function normalizePathKey(value) {
   return path.resolve(String(value || '')).toLowerCase();
 }
@@ -9090,15 +9111,12 @@ var app = {
               }
             }
 
-            // GOG UniverseLAN: offered whenever the game's own folder carries GOG's install marker
-            // and a Galaxy SDK dll - the file evidence is the gate (mirrors the Ubisoft block above),
-            // not the tile's source label, so a manually-added cracked GOG install qualifies the same
-            // as an already-repaired one.
+            // GOG UniverseLAN: the files in the game's own folder are the gate (mirrors the Ubisoft block
+            // above), not the tile's source label, so a manually-added cracked GOG install qualifies the
+            // same as an already-repaired one.
             {
-              const universeLanGameDir = process.platform === 'win32' ? gogUniverseLan.findGogInstallRoot(ctxGame?.gameDir) : null;
-              const universeLanGogAppId = universeLanGameDir ? gogUniverseLan.findGogAppId(universeLanGameDir) : null;
-              const hasGalaxyDll = universeLanGameDir && universeLanGogAppId ? gogUniverseLan.hasGalaxyDll(universeLanGameDir) : false;
-              if (universeLanGameDir && universeLanGogAppId && hasGalaxyDll) {
+              const universeLanTarget = gogFixTarget(appid, ctxGame);
+              if (universeLanTarget) {
                 if (emulatorMenu.items.length) emulatorMenu.append(new MenuItem({ type: 'separator' }));
                 emulatorMenu.append(
                   new MenuItem({
@@ -9107,7 +9125,7 @@ var app = {
                     async click() {
                       setGameBoxBusy(self, t('applying-universelan-fix', 'Applying the UniverseLAN fix…', 'Application du correctif UniverseLAN…'));
                       try {
-                        await applyGogUniverseLanFix(appid, universeLanGameDir);
+                        await applyGogUniverseLanFix(appid, universeLanTarget);
                         app.onStart();
                       } catch (err) {
                         reportUniverseLanFailure(err);

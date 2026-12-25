@@ -602,3 +602,179 @@ test('hasGalaxyDll finds a nested Galaxy dll, ignores REDGalaxy, and caches its 
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+/*
+  A repack can drop every goggame-<id>.info (Cyberpunk 2077 added by hand, with only its Steam id
+  known). The renderer's own functions run here on temp folders, with GOG's answers mocked.
+*/
+const request = require('../../app/node_modules/request-zero');
+const gog = require('../../app/parser/gog.js');
+const repairJournal = require('../../app/util/repairJournal.js');
+const installer = require('../../app/parser/gogUniverseLanInstaller.js');
+const { serverCandidates } = require('../../watchdog/util/universeLanServer.js');
+const { peWithImports } = require('../helpers/fakePe.js');
+
+const appDir = path.join(__dirname, '..', '..', 'app');
+const CYBERPUNK = { gogAppId: '1423049311', dlc: '1256837418' };
+
+function mockGog(t, answers) {
+  const original = request.getJson;
+  const asked = [];
+  request.getJson = async (url) => {
+    asked.push(url);
+    const key = Object.keys(answers).find((part) => url.includes(part));
+    if (!key) throw Object.assign(new Error('Not Found'), { code: 404 });
+    if (answers[key] instanceof Error) throw answers[key];
+    return answers[key];
+  };
+  t.after(() => (request.getJson = original));
+  return asked;
+}
+const gogReleases = (...ids) => ({ game: { releases: [{ platform_id: 'steam', external_id: '1091500' }, ...ids.map((id) => ({ platform_id: 'gog', external_id: id }))] } });
+const withInstaller = (count, type = 'game') => ({ game_type: type, downloads: { installers: Array(count).fill({}) } });
+
+function copyFolder(t, files) {
+  const gameDir = path.join(tmpDir(t), 'Cyberpunk 2077');
+  for (const [name, imports] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(gameDir, name)), { recursive: true });
+    fs.writeFileSync(path.join(gameDir, name), peWithImports(imports));
+  }
+  return gameDir;
+}
+const GOG_FILES = {
+  'bin/x64/Cyberpunk2077.exe': ['KERNEL32.dll'],
+  'bin/x64/GameServicesGOG.dll': ['Galaxy64.dll'],
+  'bin/x64/Galaxy64.dll': ['KERNEL32.dll'],
+};
+const manualGame = (gameDir, extra = {}) => ({ name: 'Cyberpunk 2077', source: 'Manual', steamappid: '1091500', gameDir, exe: path.join(gameDir, 'bin', 'x64', 'Cyberpunk2077.exe'), ...extra });
+
+// gogFixTarget() and applyGogUniverseLanFix() as the window runs them, writing under `root` only.
+function rendererFix(t, root) {
+  const panel = fs.readFileSync(path.join(appDir, 'ui', 'gameHealthPanel.js'), 'utf8');
+  const take = (name) => panel.match(new RegExp(`^(?:async )?function ${name}\\([\\s\\S]*?^}`, 'm'))[0];
+  const userDataPath = path.join(root, 'UserData');
+  const localAppData = path.join(root, 'LocalAppData');
+  const buildDir = path.join(root, 'UniverseLAN-1.152.6-Build-626-x64_x86');
+  fs.mkdirSync(path.join(buildDir, 'UniverseLANData'), { recursive: true });
+  for (const name of ['Galaxy64.dll', 'UniverseLANServer64.exe', 'UniverseLAN.ini']) fs.writeFileSync(path.join(buildDir, name), `universelan ${name}`);
+  fs.writeFileSync(path.join(buildDir, 'UniverseLANData', 'Achievements.ini'), '[TemplateAch]\nUnlocked = 0\n');
+  const realRepair = installer.repair;
+  installer.repair = async (options) =>
+    gogUniverseLan.repairInstallation({ ...options, builds: { list: [{ name: path.basename(buildDir), dir: buildDir }], sdkVersionOf: () => '1.152.6' }, compatTable: [] });
+  t.after(() => (installer.repair = realRepair));
+  const scope = {
+    process: { platform: 'win32' }, require, path, fs, appPath: appDir, gogUniverseLan, repairJournal,
+    debug: { log() {}, error() {} },
+    configuredExeOf: () => '',
+    isOfficialPlatformSource: require('../../app/util/achievementResetTargets.js').isOfficialPlatformSource,
+    sourceIdentity: require('../../app/util/sourceIdentity.js'),
+    appToolCaches: { toolCacheDir: () => path.join(root, 'cache') },
+    getUserDataPath: () => userDataPath,
+    winHosts: { hostsFor: () => [{ windowsPath: (value) => value }], hostPath: () => localAppData },
+    journaledRepair: (appid, label, roots, work) => repairJournal.record({ userDataPath, appid, label, roots }, work),
+    remote: { dialog: { showMessageBoxSync() {} }, getCurrentWindow() {} },
+    t: (key, english) => english,
+  };
+  const names = ['ghWritableAppid', 'holdsSave', 'gogFixTarget', 'applyGogUniverseLanFix'];
+  const functions = new Function(...Object.keys(scope), `${names.map(take).join('\n')}\nreturn { gogFixTarget, applyGogUniverseLanFix };`)(...Object.values(scope));
+  return { ...functions, userDataPath, localAppData };
+}
+
+test('a GOG copy without its marker is offered the fix, gets it under its GOG id, and undo takes it all back', async (t) => {
+  const gameDir = copyFolder(t, GOG_FILES);
+  const original = fs.readFileSync(path.join(gameDir, 'bin', 'x64', 'Galaxy64.dll'));
+  const asked = mockGog(t, {
+    'steam/external_releases/1091500': gogReleases(CYBERPUNK.gogAppId),
+    'gog/external_releases/1423049311': { dlcs: [{ platform_id: 'gog', external_id: CYBERPUNK.dlc }] },
+  });
+  const fix = rendererFix(t, tmpDir(t));
+  const game = manualGame(gameDir);
+
+  const target = fix.gogFixTarget('manual-1', game);
+  assert.equal(target.root, gameDir);
+  assert.deepEqual(asked, [], 'the menu asks nothing online');
+  assert.ok(gogUniverseLan.plainGogCopy(gameDir, { exe: game.exe, steamAppid: '1091500' }), 'Game Health suggests it too');
+
+  await fix.applyGogUniverseLanFix('manual-1', target);
+  const marker = path.join(gameDir, 'goggame-1423049311.info');
+  assert.deepEqual(JSON.parse(fs.readFileSync(marker, 'utf8')), { gameId: CYBERPUNK.gogAppId, rootGameId: CYBERPUNK.gogAppId, name: 'Cyberpunk 2077' });
+  const dlc = emuIni.parseIni(fs.readFileSync(path.join(fix.localAppData, 'UniverseLAN', CYBERPUNK.gogAppId, 'UniverseLANData', 'DLC.ini'), 'utf8'));
+  assert.equal(emuIni.readIniSectionValues(dlc, 'DLC')[CYBERPUNK.dlc], 'true');
+  assert.equal(gogUniverseLan.plainGogCopy(gameDir, { exe: game.exe, steamAppid: '1091500' }), null, 'fixed: no longer suggested');
+
+  const [listed] = gogUniverseLan.scan({ userDataPath: fix.userDataPath, localAppData: fix.localAppData });
+  assert.equal(listed.appid, CYBERPUNK.gogAppId);
+  assert.equal(listed.name, 'Cyberpunk 2077');
+  const servers = serverCandidates(gogUniverseLan.readInstalls(fix.userDataPath), gogUniverseLan.findGalaxyDlls);
+  assert.ok(servers.some((file) => fs.existsSync(file)), 'the Watchdog finds the server to start');
+
+  repairJournal.undo({ userDataPath: fix.userDataPath, appid: 'manual-1' });
+  assert.equal(fs.existsSync(marker), false);
+  assert.deepEqual(fs.readFileSync(path.join(gameDir, 'bin', 'x64', 'Galaxy64.dll')), original);
+});
+
+test('the marker written is removed by the fix own rollback when the install fails', (t) => {
+  const root = tmpDir(t);
+  const gameDir = copyFolder(t, GOG_FILES);
+  const buildDir = path.join(root, 'UniverseLAN-1.152.6-Build-626-x64_x86');
+  fs.mkdirSync(buildDir);
+  fs.writeFileSync(path.join(buildDir, 'Galaxy64.dll'), 'universelan');
+  fs.writeFileSync(path.join(buildDir, 'UniverseLAN.ini'), '[Settings]');
+  const blocked = path.join(root, 'a-file');
+  fs.writeFileSync(blocked, 'not a folder');
+  const builds = { list: [{ name: path.basename(buildDir), dir: buildDir }], sdkVersionOf: () => '1.152.6' };
+  assert.throws(() => gogUniverseLan.repairInstallation({ gameDir, builds, compatTable: [], localAppData: blocked, release: { gogAppId: '1423049311', dlcIds: [] } }), (err) => err.rolledBack === true);
+  assert.equal(fs.existsSync(path.join(gameDir, 'goggame-1423049311.info')), false);
+});
+
+test('of several GOG ids, the one GOG has an installer for is taken; without exactly one, nothing is', async (t) => {
+  const answers = {
+    'steam/external_releases/292030': gogReleases('1207664643', '1425895904', '1428055479', '1425982292'),
+    'products/1207664643': withInstaller(1),
+    'products/1425895904': withInstaller(0),
+    'products/1425982292': withInstaller(0),
+    'gog/external_releases/1207664643': { dlcs: [] },
+  };
+  mockGog(t, answers);
+  assert.deepEqual(await gog.gogReleaseForSteamId('292030'), { gogAppId: '1207664643', dlcIds: [] });
+  answers['products/1425895904'] = withInstaller(1);
+  await assert.rejects(gog.gogReleaseForSteamId('292030'), /several GOG versions.*1207664643, 1425895904/);
+});
+
+test('a lookup that fails or finds nothing says so and changes no file', async (t) => {
+  const gameDir = copyFolder(t, GOG_FILES);
+  const answers = { 'steam/external_releases/1091500': Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' }) };
+  mockGog(t, answers);
+  const fix = rendererFix(t, tmpDir(t));
+  const before = fs.readdirSync(gameDir, { recursive: true }).sort();
+  const target = fix.gogFixTarget('manual-1', manualGame(gameDir));
+  await assert.rejects(fix.applyGogUniverseLanFix('manual-1', target), /could not be read \(getaddrinfo ENOTFOUND\).*left as it was/);
+  answers['steam/external_releases/1091500'] = gogReleases();
+  await assert.rejects(fix.applyGogUniverseLanFix('manual-1', target), /lists no GOG version of Steam game 1091500/);
+  assert.deepEqual(fs.readdirSync(gameDir, { recursive: true }).sort(), before);
+  assert.equal(fs.existsSync(fix.userDataPath), false);
+});
+
+test('a Steam edition that ships a Galaxy dll is not offered the fix', (t) => {
+  const { gogFixTarget } = rendererFix(t, tmpDir(t));
+  const offered = (files, extra) => gogFixTarget('manual-1', manualGame(copyFolder(t, files), extra)) !== null;
+  const steamDll = { 'bin/x64/steam_api64.dll': [] };
+  assert.equal(offered({ ...GOG_FILES, 'bin/x64/Cyberpunk2077.exe': ['steam_api64.dll'] }), false, 'the exe loads steam_api');
+  assert.equal(offered({ ...GOG_FILES, ...steamDll, 'bin/x64/GameServicesSteam.dll': ['steam_api64.dll'] }), false, 'a dll beside it does');
+  assert.equal(offered({ 'game.exe': [], 'Game_Data/Plugins/Galaxy64.dll': [], 'Game_Data/Plugins/steam_api64.dll': [] }), false, 'both only present');
+  assert.equal(offered({ ...GOG_FILES, ...steamDll }), true, 'a stray emulator dll nothing loads');
+  assert.equal(offered(GOG_FILES, { source: 'Steam (Owner)' }), false);
+  assert.equal(offered(GOG_FILES, { steamappid: '' }), false, 'no Steam id to look the game up by');
+  const save = path.join(tmpDir(t), 'GSE Saves', '1091500');
+  fs.mkdirSync(save, { recursive: true });
+  assert.equal(offered(GOG_FILES, { dataPath: save }), true, 'an empty save folder proves nothing');
+  fs.writeFileSync(path.join(save, 'achievements.json'), '{}');
+  assert.equal(offered(GOG_FILES, { dataPath: save }), false, 'its Steam emulator already records');
+});
+
+test('a marker below the game folder, in the install a release folder wraps, is the one used', (t) => {
+  const gameDir = copyFolder(t, { 'Cyberpunk 2077/bin/x64/Galaxy64.dll': [] });
+  const install = path.join(gameDir, 'Cyberpunk 2077');
+  fs.writeFileSync(path.join(install, 'goggame-1423049311.info'), '{"gameId":"1423049311"}');
+  assert.deepEqual(gogUniverseLan.findFixTarget({ gameDir, steamAppid: '1091500' }), { root: install, gogAppId: '1423049311' });
+});

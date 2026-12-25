@@ -62,6 +62,12 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The GOG achievement fix on repacks without GOG's info file.** A repack that dropped `goggame-<id>.info`
+  was never offered the fix, in the right-click menu or in Game Health. AW Next now recognizes the copy by
+  its files and asks GOG's database which game it is when you apply the fix. If GOG has no clear answer,
+  it says so and changes nothing. Undo the last repair also removes the info file it adds.
+- **Fix all checks every game first (#295).** Clicked before AW Next had checked every game, it left out the ones not
+  checked yet. It now checks those first, then fixes every game of the view.
 - **Re-lock right after the first unlock.** Re-locking or resetting a game whose first achievement came while
   AW Next was open no longer answers that no save was found.
 - **Playtime of games added by hand.** A game added through its launcher now gets the time its real program

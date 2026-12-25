@@ -227,7 +227,7 @@ function sdkVersionOf(dllFile) {
   gogUniverseLan.repairInstallation for detection/matching/install/backup. Returns its result, or
   throws with no game-folder writes attempted if no build is available at all.
 */
-async function repair({ gameDir, cacheDir, localAppData, force = false, log = noopLog } = {}) {
+async function repair({ gameDir, cacheDir, localAppData, release: gogRelease = null, force = false, log = noopLog } = {}) {
   if (!gameDir) throw new Error('repair: gameDir is required');
   if (!cacheDir) throw new Error('repair: cacheDir is required');
   if (!localAppData) throw new Error('repair: localAppData is required');
@@ -235,7 +235,7 @@ async function repair({ gameDir, cacheDir, localAppData, force = false, log = no
   const compatTable = await ensureCompatTable({ cacheDir, force, log });
   const release = await ensureRelease({ cacheDir, force, log });
   const builds = { list: release.list, sdkVersionOf };
-  return gogUniverseLan.repairInstallation({ gameDir, builds, compatTable, localAppData, log });
+  return gogUniverseLan.repairInstallation({ gameDir, builds, compatTable, localAppData, release: gogRelease, log });
 }
 
 module.exports = {

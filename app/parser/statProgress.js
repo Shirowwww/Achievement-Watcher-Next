@@ -500,8 +500,9 @@ async function officialProgressCount(appid, { cacheDir, fetchImpl = globalThis.f
   A schema cached before AW kept `counter` (see steamSchemaFetch.mapOfficialAchievements) has none,
   and is never refetched. Complete it in place from Steam's list, asked once a week at most, so
   inferStatLinks has the goals. Returns how many entries now carry one; a failed ask changes nothing.
+  `cachedOnly` never asks Steam.
 */
-async function attachOfficialCounters(game, appid, { cacheDir, fetchImpl = globalThis.fetch } = {}) {
+async function attachOfficialCounters(game, appid, { cacheDir, fetchImpl = globalThis.fetch, cachedOnly = false } = {}) {
   const list = game && game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list : null;
   if (!list || !/^[0-9]+$/.test(String(appid || ''))) return 0;
   if (list.some((a) => a && a.counter)) return list.filter((a) => a && a.counter).length;
@@ -513,6 +514,7 @@ async function attachOfficialCounters(game, appid, { cacheDir, fetchImpl = globa
     /* not cached yet */
   }
   if (!Array.isArray(counters)) {
+    if (cachedOnly) return 0;
     try {
       const response = await fetchImpl(`https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=${appid}&language=english`, {
         signal: AbortSignal.timeout(COUNTERS_FETCH_TIMEOUT_MS),

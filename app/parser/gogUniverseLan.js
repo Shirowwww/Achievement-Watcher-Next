@@ -30,9 +30,8 @@ function pathInside(root, target) {
   return relative && !relative.startsWith('..') && !path.isAbsolute(relative) ? relative : '';
 }
 
-// Galaxy.dll / Galaxy64.dll anywhere under gameDir. REDGalaxy(64).dll is CD Projekt's own GOG
-// Galaxy launcher shim, not the SDK client library, and is never matched or touched.
-function findGalaxyDlls(gameDir, { maxFiles = 4096 } = {}) {
+// Every file under gameDir whose lower-case name is one of `names`, AW's own backups left out.
+function findFiles(gameDir, names, maxFiles = 4096) {
   const found = [];
   const backupRoot = path.resolve(gameDir, BACKUP_DIR_NAME);
   const visit = (dir, depth) => {
@@ -50,14 +49,18 @@ function findGalaxyDlls(gameDir, { maxFiles = 4096 } = {}) {
         if (path.resolve(full).toLowerCase() === backupRoot.toLowerCase()) continue;
         visit(full, depth + 1);
       } else if (entry.isFile()) {
-        const lower = entry.name.toLowerCase();
-        if (lower === 'galaxy.dll') found.push({ file: full, arch: 'x86' });
-        else if (lower === 'galaxy64.dll') found.push({ file: full, arch: 'x64' });
+        if (names.includes(entry.name.toLowerCase())) found.push(full);
       }
     }
   };
   visit(gameDir, 0);
   return found;
+}
+
+// Galaxy.dll / Galaxy64.dll anywhere under gameDir. REDGalaxy(64).dll is CD Projekt's own GOG
+// Galaxy launcher shim, not the SDK client library, and is never matched or touched.
+function findGalaxyDlls(gameDir, { maxFiles } = {}) {
+  return findFiles(gameDir, ['galaxy.dll', 'galaxy64.dll'], maxFiles).map((file) => ({ file, arch: path.basename(file).toLowerCase() === 'galaxy.dll' ? 'x86' : 'x64' }));
 }
 
 // Cheap yes/no for the context menu, which is built on the renderer thread on every right-click: stops
@@ -137,6 +140,8 @@ function findGogAppId(gameDir) {
   return names.length > 0 ? names[0].match(INFO_FILE)[1] : null;
 }
 
+const markerFile = (gameDir, gogAppId) => path.join(gameDir, `goggame-${gogAppId}.info`);
+
 const GOG_ROOT_MAX_CLIMB = 3;
 
 // The folder holding the goggame-<id>.info marker, starting at `dir` and climbing at most three
@@ -153,14 +158,59 @@ function findGogInstallRoot(dir) {
   return null;
 }
 
+const STEAM_API_DLL = /^steam_api(64)?\.dll$/i;
+const GALAXY_DLL = /^galaxy(64)?\.dll$/i;
+
 /*
-  What Game Health needs about a GOG copy: null unless the folder carries GOG's marker and a Galaxy
-  dll that is still GOG's own. UniverseLAN's server, or Nemirtingas' settings file, beside that dll
+  Whether a copy with no GOG marker is, or may be, a Steam edition: those can ship a Galaxy dll too.
+  A program or dll beside the exe or the Galaxy dll that loads steam_api says so. A steam_api merely
+  present (Unity loads it by name) says so as well, unless Galaxy is what the game's own files load.
+*/
+function mayRunOnSteam(gameDir, exe, galaxyDlls) {
+  const dirs = new Set([exe, ...galaxyDlls.map((dll) => dll.file)].filter(Boolean).map((file) => path.dirname(path.resolve(file))));
+  const { readImportNames } = require('../util/pe.js');
+  let loadsGalaxy = false;
+  for (const dir of dirs) {
+    let names = [];
+    try {
+      names = fs.readdirSync(dir);
+    } catch {
+      return true;
+    }
+    for (const name of names.filter((entry) => /\.(exe|dll)$/i.test(entry))) {
+      const imports = readImportNames(path.join(dir, name));
+      if (imports.some((entry) => STEAM_API_DLL.test(entry))) return true;
+      if (imports.some((entry) => GALAXY_DLL.test(entry))) loadsGalaxy = true;
+    }
+  }
+  return !loadsGalaxy && findFiles(gameDir, ['steam_api.dll', 'steam_api64.dll'], 1).length > 0;
+}
+
+/*
+  The install the fix applies to, or null: { root, gogAppId }. GOG's marker is proof enough. A repack
+  may have dropped it: then a known Steam game with a Galaxy dll counts, unless it may run on Steam,
+  and `gogAppId` stays '' until the fix is applied, since only GOG's database has it.
+*/
+function findFixTarget({ gameDir, exe = '', steamAppid = '' }) {
+  const marked = findGogInstallRoot(gameDir);
+  if (marked) return hasGalaxyDll(marked) ? { root: marked, gogAppId: findGogAppId(marked) } : null;
+  if (!gameDir || !/^\d+$/.test(String(steamAppid || '')) || !hasGalaxyDll(gameDir)) return null;
+  const dlls = findGalaxyDlls(gameDir);
+  // A release folder wrapping the install: the marker UniverseLAN reads is then below gameDir.
+  const nested = dlls.map((dll) => findGogInstallRoot(path.dirname(dll.file))).find(Boolean);
+  if (nested) return { root: nested, gogAppId: findGogAppId(nested) };
+  return mayRunOnSteam(gameDir, exe, dlls) ? null : { root: path.resolve(gameDir), gogAppId: '' };
+}
+
+/*
+  What Game Health needs about a GOG copy: null unless findFixTarget() accepts the folder and its
+  Galaxy dll is still GOG's own. UniverseLAN's server, or Nemirtingas' settings file, beside that dll
   means another Galaxy emulator already answers the game.
 */
-function plainGogCopy(dir) {
-  const root = findGogInstallRoot(dir);
-  if (!root || !hasGalaxyDll(root)) return null;
+function plainGogCopy(dir, { exe = '', steamAppid = '' } = {}) {
+  const target = findFixTarget({ gameDir: dir, exe, steamAppid });
+  if (!target) return null;
+  const { root } = target;
   const answered = findGalaxyDlls(root).some((dll) => {
     try {
       return fs.readdirSync(path.dirname(dll.file)).some((name) => /^(universelanserver(64)?\.exe|nemirtingasgalaxyemu.*)$/i.test(name));
@@ -168,7 +218,7 @@ function plainGogCopy(dir) {
       return false;
     }
   });
-  return answered ? null : { root, gogAppId: findGogAppId(root) || '' };
+  return answered ? null : target;
 }
 
 const RECORDED_INSTALLS_TTL_MS = 60 * 1000;
@@ -429,8 +479,8 @@ function installedDlcIds(gameDir, gogAppId) {
   asks for there as false (IniData.cxx): Cyberpunk 2077 then called every Phantom Liberty save
   damaged. The DLC installed in the folder are switched on; any other id keeps what the file says.
 */
-function enableInstalledDlc({ gameDir, gogAppId, appRoot }) {
-  const enabled = installedDlcIds(gameDir, gogAppId);
+function enableInstalledDlc({ gameDir, gogAppId, appRoot, unmarkedDlcIds = [] }) {
+  const enabled = [...new Set([...installedDlcIds(gameDir, gogAppId), ...unmarkedDlcIds])];
   if (enabled.length === 0) return { enabled };
   const file = path.join(appRoot, 'UniverseLANData', 'DLC.ini');
   let text = '';
@@ -491,10 +541,16 @@ function installBuildFiles({ galaxyDll, buildDir }) {
   is about to change, install, write the ini and merge the data folders. Any failure restores the
   snapshot. Builds with no SDK-version match are reported and left untouched, never blocking the
   builds that did match.
+
+  `release` ({ gogAppId, dlcIds, name }) stands in for a missing goggame-<id>.info. The marker is then
+  written: without one UniverseLAN keeps every game's data in one shared folder (MachineInfo.cxx).
+  Nothing tells which DLC such a copy holds, so all of the game's are switched on.
 */
-function repairInstallation({ gameDir, builds, compatTable, localAppData, log = noopLog }) {
+function repairInstallation({ gameDir, builds, compatTable, localAppData, release = null, log = noopLog }) {
   if (!gameDir || !fs.existsSync(gameDir)) throw new Error(`repairInstallation: game folder not found: ${gameDir}`);
-  const gogAppId = findGogAppId(gameDir);
+  const markedId = findGogAppId(gameDir);
+  const gogAppId = markedId || (release && release.gogAppId) || '';
+  const marker = markedId ? null : markerFile(gameDir, gogAppId);
   if (!gogAppId) throw new Error('repairInstallation: no goggame-<id>.info found - this does not look like a GOG-published install');
   const dlls = findGalaxyDlls(gameDir);
   if (dlls.length === 0) throw new Error('repairInstallation: no Galaxy.dll / Galaxy64.dll found under the game folder');
@@ -520,7 +576,7 @@ function repairInstallation({ gameDir, builds, compatTable, localAppData, log = 
     throw error;
   }
 
-  const touched = [];
+  const touched = marker ? [marker] : [];
   for (const plan of plans) {
     touched.push(plan.dll.file);
     const serverName = SERVER_NAMES[plan.dll.arch];
@@ -529,6 +585,7 @@ function repairInstallation({ gameDir, builds, compatTable, localAppData, log = 
   const snapshot = createSetupBackup({ gameDir, files: touched });
 
   try {
+    if (marker) fs.writeFileSync(marker, JSON.stringify({ gameId: gogAppId, rootGameId: gogAppId, name: release.name || '' }, null, 2));
     const installed = [];
     for (const plan of plans) {
       installed.push({ ...installBuildFiles({ galaxyDll: plan.dll, buildDir: plan.build.dir }), tier: plan.tier });
@@ -536,7 +593,7 @@ function repairInstallation({ gameDir, builds, compatTable, localAppData, log = 
     }
     const ini = writeUniverseLanIniIfMissing({ buildDir: plans[0].build.dir, localAppData });
     const data = mergeDataFolders({ buildDir: plans[0].build.dir, localAppData, gogAppId });
-    const dlc = enableInstalledDlc({ gameDir, gogAppId, appRoot: data.appRoot });
+    const dlc = enableInstalledDlc({ gameDir, gogAppId, appRoot: data.appRoot, unmarkedDlcIds: marker ? release.dlcIds : [] });
     if (dlc.enabled.length) log.log(`[gog-universelan] DLC switched on for ${gogAppId}: ${dlc.enabled.join(', ')}`);
     return { gameDir, gogAppId, installed, ini, data, dlc, unmatched, backupDir: snapshot && snapshot.backupDir };
   } catch (error) {
@@ -656,7 +713,7 @@ function removeInstall({ userDataPath, gameDir }) {
 // never required, `getGameData` falls back to "GOG <id>" the same way gogOfficial.js does.
 function readGogGameTitle(gameDir, gogAppId) {
   try {
-    const file = path.join(gameDir, `goggame-${gogAppId}.info`);
+    const file = markerFile(gameDir, gogAppId);
     if (!fs.existsSync(file)) return '';
     const info = JSON.parse(fs.readFileSync(file, 'utf8'));
     return String(info?.name || info?.gameName || '').trim();
@@ -775,6 +832,8 @@ async function getSchema(appid, { steamIdForGogId, readSteamSchema, log = noopLo
 
 module.exports = {
   plainGogCopy,
+  findFixTarget,
+  markerFile,
   SERVER_NAMES,
   DATA_FOLDER_NAMES,
   BACKUP_DIR_NAME,
