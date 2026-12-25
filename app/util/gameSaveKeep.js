@@ -120,6 +120,7 @@ async function carryCloudSaves({ appid, hosts = [], crackDirs = [], toFolder } =
   const partial = `${target}.aw-partial`;
   let copied = 0;
   try {
+    if (fs.existsSync(partial)) removeTreeForce(partial); // left by a copy that was cut short
     for (const { file } of cloud.files) {
       const relative = path.relative(cloud.root, file);
       const wanted = cloud.names.get(relative.split(path.sep).join('\\').toLowerCase()) || relative;

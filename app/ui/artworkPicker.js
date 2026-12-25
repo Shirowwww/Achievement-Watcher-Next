@@ -396,6 +396,10 @@ function openCoverPicker(game, appid, coverCacheAppid) {
     try {
       coverFit.set(String(appid), pickerOrientation, fit);
       reloadCoverFits();
+    } catch (err) {
+      debug.warn(`[cover] fit not saved => ${err}`); // the picked image still applies
+    }
+    try {
       if (url !== currentUrl) {
         // Bound downloads and fall back to the remote URL on failure.
         const local = await Promise.race([

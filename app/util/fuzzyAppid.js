@@ -321,6 +321,7 @@ function sameTitleAppid(query, appsOrIndex) {
 }
 
 module.exports = {
+  foldAccents,
   cleanGameName,
   normAlnum,
   rankAppidCandidates,

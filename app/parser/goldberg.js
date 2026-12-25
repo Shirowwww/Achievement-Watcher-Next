@@ -81,6 +81,11 @@ const TOOL_SUBDIR = new RegExp(
   'i'
 );
 
+// Notepad and PowerShell start a file with a byte order mark: the emulator skips it, JSON.parse does not.
+function readJsonFile(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\ufeff/, ''));
+}
+
 function parseAppidFromConfig(file) {
   try {
     const content = fs.readFileSync(file, 'utf8');
@@ -639,7 +644,7 @@ function inferredStatLinks({ steamSettings, schemaList, saveFolders }) {
   if (counters.length === 0) return [];
   const tied = new Map();
   try {
-    for (const entry of JSON.parse(fs.readFileSync(path.join(steamSettings, 'achievements.json'), 'utf8'))) {
+    for (const entry of readJsonFile(path.join(steamSettings, 'achievements.json'))) {
       if (entry && entry.name && entry.progress && entry.progress.value && entry.progress.value.operand1) tied.set(String(entry.name).toUpperCase(), entry.progress);
     }
   } catch {
@@ -680,7 +685,7 @@ function statGoalsReached({ steamSettings, entries, saveFile }) {
 
 function hasDeclaredStats(steamSettings) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(path.join(steamSettings, 'stats.json'), 'utf8'));
+    const parsed = readJsonFile(path.join(steamSettings, 'stats.json'));
     return Array.isArray(parsed) && parsed.some((s) => s && s.name);
   } catch {
     return false;
@@ -693,7 +698,7 @@ function mergeStatsJson(steamSettings, stats) {
   const file = path.join(steamSettings, 'stats.json');
   let current = [];
   try {
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = readJsonFile(file);
     if (Array.isArray(parsed)) current = parsed;
   } catch {
     /* absent or unreadable: the backup keeps the old copy */
@@ -716,7 +721,7 @@ function applyCommunityStats(steamSettings, { stats = [], progress = [] } = {}) 
   const schemaFile = path.join(steamSettings, 'achievements.json');
   let schema = null;
   try {
-    const parsed = JSON.parse(fs.readFileSync(schemaFile, 'utf8'));
+    const parsed = readJsonFile(schemaFile);
     if (Array.isArray(parsed)) schema = parsed;
   } catch {
     /* no schema to extend */
@@ -872,7 +877,7 @@ const isEarnedEntry = (e) => e && (e.earned === true || e.Achieved === true || e
 // { name: entry } of one achievements.json, keyed by position for an array save; null when unreadable.
 function readSaveEntries(file) {
   try {
-    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const data = readJsonFile(file);
     if (Array.isArray(data)) return Object.fromEntries(data.map((e, i) => [String((e && (e.name || e.id)) || i), e]));
     return data && typeof data === 'object' ? data : {};
   } catch {
@@ -1543,7 +1548,7 @@ function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesR
 
   let parsed;
   try {
-    parsed = JSON.parse(fs.readFileSync(achFile, 'utf8'));
+    parsed = readJsonFile(achFile);
   } catch (e) {
     add('error', 'BAD_ACHIEVEMENTS_JSON', `achievements.json is not valid JSON: ${e.message}`);
     return report;
@@ -1605,7 +1610,7 @@ function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesR
   const linkedBySave = new Set(report.issues.filter((issue) => issue.code === 'STAT_LINK_MISSING').flatMap((issue) => (issue.data && issue.data.names) || []).map((name) => String(name).toUpperCase()));
   let declaredStats = [];
   try {
-    declaredStats = JSON.parse(fs.readFileSync(path.join(steamSettings, 'stats.json'), 'utf8'));
+    declaredStats = readJsonFile(path.join(steamSettings, 'stats.json'));
   } catch {
     /* absent or unreadable: nothing is declared */
   }
@@ -2175,7 +2180,7 @@ async function repair({
 function readLocalSchema(steamSettings) {
   if (!steamSettings) return [];
   try {
-    const parsed = JSON.parse(fs.readFileSync(path.join(steamSettings, 'achievements.json'), 'utf8'));
+    const parsed = readJsonFile(path.join(steamSettings, 'achievements.json'));
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
@@ -2292,7 +2297,7 @@ function findCompatibleGames(roots, { maxDepth = 5, onSkip = null } = {}) {
       const achFile = path.join(steamSettings, 'achievements.json');
       if (fs.existsSync(achFile)) {
         try {
-          const parsed = JSON.parse(fs.readFileSync(achFile, 'utf8'));
+          const parsed = readJsonFile(achFile);
           if (Array.isArray(parsed) && parsed.length > 0) {
             hasSchema = true;
             schemaCount = parsed.length;

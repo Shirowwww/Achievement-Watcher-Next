@@ -28,24 +28,52 @@ const CACHE_DIR = consoleBaselineDir(userDataDir());
 function createBaselineCache({ prefix = '', tag = prefix || 'watch', dir = CACHE_DIR, debug } = {}) {
   const fileFor = (key) => path.join(dir, baselineFileName(prefix, key));
 
+  // null means "never seen", which is what tells a first sight from a game with nothing unlocked.
+  const load = (key) => {
+    try {
+      return JSON.parse(fs.readFileSync(fileFor(key), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+
+  const write = (key, data) => {
+    try {
+      writeFileAtomicSync(fileFor(key), JSON.stringify(data));
+    } catch (err) {
+      debug?.warn?.(`[${tag}] cache save failed for ${key}: ${err}`);
+    }
+  };
+
+  const hasCopy = (cache, copy) => Array.isArray(cache?.copies?.[copy]);
+
   return {
     file: fileFor,
+    load,
+    save: (key, unlocked) => write(key, { unlocked: Array.from(unlocked || []) }),
 
-    // null means "never seen", which is what tells a first sight from a game with nothing unlocked.
-    load(key) {
-      try {
-        return JSON.parse(fs.readFileSync(fileFor(key), 'utf8'));
-      } catch {
-        return null;
-      }
+    // A game held by several installs or accounts keeps one list each. `unlocked` stays their union,
+    // because reset and relock only edit that field.
+    loadCopy(key, copy) {
+      const cache = load(key);
+      if (!cache || !Array.isArray(cache.unlocked) || !hasCopy(cache, copy)) return cache;
+      const allowed = new Set(cache.unlocked.map(String));
+      return { ...cache, unlocked: cache.copies[copy].filter((id) => allowed.has(String(id))) };
     },
 
-    save(key, unlocked) {
-      try {
-        writeFileAtomicSync(fileFor(key), JSON.stringify({ unlocked: Array.from(unlocked || []) }));
-      } catch (err) {
-        debug?.warn?.(`[${tag}] cache save failed for ${key}: ${err}`);
-      }
+    saveCopy(key, copy, unlocked) {
+      const cache = load(key);
+      const allowed = new Set((Array.isArray(cache?.unlocked) ? cache.unlocked : []).map(String));
+      const copies = {};
+      for (const [other, ids] of Object.entries(cache?.copies || {})) copies[other] = ids.filter((id) => allowed.has(String(id)));
+      copies[copy] = Array.from(unlocked || []);
+      write(key, { unlocked: [...new Set(Object.values(copies).flat())], copies });
+    },
+
+    // A lone copy with no list of its own inherits the stored one; beside another, it seeds its own.
+    needsSeed(key, copy, shared) {
+      const cache = load(key);
+      return !cache || (shared && !hasCopy(cache, copy));
     },
   };
 }

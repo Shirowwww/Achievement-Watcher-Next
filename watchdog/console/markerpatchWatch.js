@@ -15,6 +15,7 @@
   folder until its profile tree appears", generalised to a two-segment path.
 */
 
+const fs = require('fs');
 const path = require('path');
 const { iconPathOf } = require('../util/iconPath.js');
 const moment = require('moment');
@@ -54,6 +55,27 @@ function discoverGame(configFile = kit.userDirFile(), knownRoots = () => markerp
     if (found) return found;
   }
   return null;
+}
+
+// A locked or half-written state file must not be saved as "nothing unlocked".
+function stateUnreadable(file) {
+  if (!file || !fs.existsSync(file)) return false;
+  try {
+    const text = markerpatch.decodeTextBuffer(fs.readFileSync(file));
+    return /Controls\.AcL/i.test(text) && markerpatch.parseSettingsFlag(text) === null;
+  } catch {
+    return true;
+  }
+}
+
+// Seed the baseline up front so nothing already earned is replayed on launch.
+function seedBaseline(game, stateFile = markerpatch.stateFilePath()) {
+  if (cacheLoad('markerpatch') || stateUnreadable(stateFile)) return;
+  try {
+    cacheSave('markerpatch', markerpatch.getAchievements({ root: game.root, ini: game.paths.ini }).map((entry) => entry.id));
+  } catch (err) {
+    debug.warn(`[markerpatch] baseline seed failed: ${err}`);
+  }
 }
 
 async function handleChange(ctx) {
@@ -174,14 +196,7 @@ module.exports.start = async (ctx) => {
   currentGame = game;
   currentCtx = ctx;
 
-  // Seed the baseline up front so nothing already earned is replayed on launch.
-  if (!cacheLoad('markerpatch')) {
-    try {
-      cacheSave('markerpatch', markerpatch.getAchievements({ root: game.root, ini: game.paths.ini }).map((entry) => entry.id));
-    } catch (err) {
-      debug.warn(`[markerpatch] baseline seed failed: ${err}`);
-    }
-  }
+  seedBaseline(game);
 
   // One state file per host (each Wine prefix on Linux); the game writes the one it runs in.
   for (const stateFile of markerpatch.stateFilePaths()) attach(stateFile);
@@ -194,4 +209,4 @@ module.exports.stop = () => {
   watchers.closeAll();
 };
 
-module.exports._internal = { discoverGame, watchedFolders, iconPathOf, attach, resolveWatchTarget };
+module.exports._internal = { discoverGame, watchedFolders, iconPathOf, attach, resolveWatchTarget, seedBaseline };

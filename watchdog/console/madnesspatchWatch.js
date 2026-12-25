@@ -16,6 +16,7 @@
   it appears - the same idea markerpatchWatch uses for settings.txt.
 */
 
+const fs = require('fs');
 const path = require('path');
 const { iconPathOf } = require('../util/iconPath.js');
 const moment = require('moment');
@@ -37,6 +38,8 @@ const watchers = kit.createWatcherList('madnesspatch', debug);
 let currentGame = null;
 let currentCtx = null;
 const changes = createChangeCoalescer();
+// Profiles on disk at start whose state could not be read: their first readable state is old.
+const unseeded = new Set();
 const baseline = createBaselineCache({ prefix: 'madnesspatch', tag: 'madnesspatch', debug });
 // A profile created mid-session whose first write carries more unlocks than this was copied in.
 const NEW_PROFILE_NOTIFY_MAX = kit.COPIED_IN_UNLOCKS;
@@ -68,6 +71,33 @@ function bitsOf(flag) {
   return ids;
 }
 
+// A locked or half-written state file must not be saved as "nothing unlocked".
+function stateUnreadable(file) {
+  if (!fs.existsSync(file)) return false;
+  try {
+    const text = madnesspatch.decodeTextBuffer(fs.readFileSync(file));
+    return /UnlockFlag/i.test(text) && madnesspatch.parseUnlockFlag(text) === null;
+  } catch {
+    return true;
+  }
+}
+
+function seedProfiles(entries) {
+  unseeded.clear();
+  for (const entry of entries) {
+    if (cacheLoad(entry.profile)) continue;
+    if (stateUnreadable(entry.file)) {
+      unseeded.add(entry.profile);
+      continue;
+    }
+    try {
+      cacheSave(entry.profile, bitsOf(madnesspatch.readProfileState(entry.file)));
+    } catch (err) {
+      debug.warn(`[madnesspatch] baseline seed failed for profile '${entry.profile}': ${err}`);
+    }
+  }
+}
+
 async function handleChange(profile, file, ctx) {
   try {
     if (!currentGame) return;
@@ -84,7 +114,7 @@ async function handleChange(profile, file, ctx) {
     // Profiles already on disk were seeded by start(), so one first seen here was created during this
     // session and its first unlocks are live. Past a handful it is a copied-in profile: baseline only.
     // A profile not written since the start was there all along, unseeded: an old one, baselined too.
-    if (isNewProfile && (unlocked.length > NEW_PROFILE_NOTIFY_MAX || !kit.writtenThisSession([file]))) {
+    if (isNewProfile && (unseeded.has(profile) || unlocked.length > NEW_PROFILE_NOTIFY_MAX || !kit.writtenThisSession([file]))) {
       cacheSave(profile, unlocked);
       return;
     }
@@ -194,14 +224,7 @@ module.exports.start = async (ctx) => {
 
   // Seed every profile already on disk silently - a profile discovered at startup is not a "later
   // change", it is the baseline.
-  for (const entry of madnesspatch.listProfiles()) {
-    if (cacheLoad(entry.profile)) continue;
-    try {
-      cacheSave(entry.profile, bitsOf(madnesspatch.readProfileState(entry.file)));
-    } catch (err) {
-      debug.warn(`[madnesspatch] baseline seed failed for profile '${entry.profile}': ${err}`);
-    }
-  }
+  seedProfiles(madnesspatch.listProfiles());
 
   // One checkpoint folder per host (each Wine prefix on Linux); the game writes the one it runs in.
   for (const root of madnesspatch.checkpointRoots()) attach(root);
@@ -214,4 +237,4 @@ module.exports.stop = () => {
   watchers.closeAll();
 };
 
-module.exports._internal = { discoverGame, watchedFolders, iconPathOf, attach, bitsOf, resolveWatchTarget };
+module.exports._internal = { discoverGame, watchedFolders, iconPathOf, attach, bitsOf, resolveWatchTarget, seedProfiles, handleChange, use: (game) => (currentGame = game) };

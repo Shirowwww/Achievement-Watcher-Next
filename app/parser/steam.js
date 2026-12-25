@@ -169,7 +169,8 @@ async function scanAppidRoots(roots) {
     };
 
     const dirKey = String(dir).replace(/\\/g, '/');
-    const dirKeyLower = dirKey.toLowerCase();
+    // Without the account name, which names no emulator: C:\Users\Rune holds every other emulator's saves too.
+    const dirKeyLower = dirKey.toLowerCase().replace(/\/(?:users|home)\/[^/]+(?=\/)/g, '');
     if (dirKeyLower.includes('codex') || dirKeyLower.includes('/steam/cpy/')) {
       game.source = 'Codex';
     } else if (dirKeyLower.includes('rune')) {
@@ -232,7 +233,7 @@ async function scanAppidRoots(roots) {
     } else if (dirKeyLower.includes('anadius/lsx emu')) {
       // anadius' EA crack: the folder is named after the Steam appid, but the game is an EA one (#160).
       game.source = 'anadius (EA)';
-    } else if (dirKeyLower.includes('steam')) {
+    } else if (dirKey.toLowerCase().includes('steam')) {
       game.source = 'Steam';
     } else {
       // A custom watched folder that doesn't match any known emulator/scene layout by name still

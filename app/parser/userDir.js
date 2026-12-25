@@ -8,7 +8,7 @@ const { mapLimit } = require('../util/onboardingDetect.js');
 const { lazyRequire } = require('../util/lazyRequire.js');
 const glob = lazyRequire('fast-glob');
 const fs = require('fs');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readFileRetrySync, quarantineCorruptFile } = require('../util/replaceFile.js');
 const { canonicalSteamAppid } = require('../util/steamAppid.js');
 const saveRoots = require(path.join(appPath, 'parser/saveRoots.js'));
 const { appHosts, documentsFolders, documentsFor } = require(path.join(appPath, 'util/appHosts.js'));
@@ -103,7 +103,7 @@ function findSceneSaveDir(dir, appid) {
   }
   push(dir, 'Steam-emulator');
   for (const root of saveRoots.defaultSteamEmuSaveRoots({ existingOnly: true })) {
-    push(root, /rune/i.test(root) ? 'Rune' : /codex/i.test(root) ? 'Codex' : 'Steam-emulator');
+    push(root, sceneSourceOfPath(path.basename(root)));
   }
 
   const seen = new Set();
@@ -426,7 +426,7 @@ module.exports.getEntries = async () => {
       await this.save([]);
       return [];
     }
-    const raw = fs.readFileSync(file, 'utf8');
+    const raw = readFileRetrySync(file, 'utf8');
     try {
       return parseUserDirEntries(JSON.parse(raw));
     } catch (parseErr) {

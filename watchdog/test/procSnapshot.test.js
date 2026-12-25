@@ -161,3 +161,18 @@ test('one failed /proc read does not stop process listing for the rest of the se
   const rows = await tasklist.list();
   assert.ok(rows.some((entry) => entry.pid === process.pid));
 });
+
+test('a script that execs a program is listed under the new name', LINUX_ONLY, async (t) => {
+  const { snapshot } = load();
+  const child = require('node:child_process').spawn('/bin/sh', ['-c', 'read go; exec sleep 30'], { stdio: ['pipe', 'ignore', 'ignore'] });
+  t.after(() => child.kill('SIGKILL'));
+  const nameNow = () => (snapshot.listSync().find((entry) => entry.pid === child.pid) || {}).process;
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  const before = nameNow();
+
+  child.stdin.write('go\n');
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
+  assert.notEqual(before, undefined);
+  assert.notEqual(nameNow(), before);
+});

@@ -27,11 +27,13 @@ function setStoreFile(target) {
 }
 
 // Anything unreadable or out of range is "no choice": a damaged file must never hide a cover.
-function readAll() {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function readAll({ strict = false } = {}) {
   try {
     const map = JSON.parse(fs.readFileSync(file(), 'utf8'));
     return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
-  } catch {
+  } catch (err) {
+    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
     return {};
   }
 }
@@ -46,7 +48,7 @@ function get(appid, orientation) {
 function set(appid, orientation, fit) {
   const id = String(appid || '').trim();
   if (!id || !ORIENTATIONS.has(orientation) || !FITS.includes(fit)) return false;
-  const map = readAll();
+  const map = readAll({ strict: true });
   const entry = { ...(map[id] && typeof map[id] === 'object' ? map[id] : {}) };
   if (fit === DEFAULT_FIT) delete entry[orientation];
   else entry[orientation] = fit;

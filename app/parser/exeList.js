@@ -5,7 +5,7 @@ const { isPlaceholderClaim, pickBestClaim } = require('../util/claimCollision.js
 const sourceIdentity = require('../util/sourceIdentity.js');
 const { knownUserDataDir, userDataDir } = require('../util/userDataPath.js');
 const { createIndexedGameLookup } = require('../util/indexedGameLookup.js');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 const { exeHintsFor } = require('./exeHints.js');
 const fs = require('fs');
 
@@ -124,9 +124,20 @@ module.exports.appidForExecutable = appidForExecutable;
 module.exports.appidsForExecutable = appidsForExecutable;
 module.exports.firstExistingExecutable = firstExistingExecutable;
 
+// A damaged list is set aside and starts again: left in place, it made every later choice fail.
+function parseList() {
+  const text = fs.readFileSync(listFile(), 'utf8');
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    if (!quarantineCorruptFile(listFile())) throw err;
+    return [];
+  }
+}
+
 async function getCurrentList() {
   try {
-    return JSON.parse(fs.readFileSync(listFile(), 'utf8'));
+    return parseList();
   } catch (err) {
     if (err.code === 'ENOENT') {
       await module.exports.save([]);
@@ -164,12 +175,12 @@ module.exports.save = async (data) => {
 
 /*
   Read, change and write in one synchronous step: with an await in between, two changes started
-  together each wrote back the list they had read and one of them was lost. An unreadable list
-  throws before anything is written, so it is never replaced by a list missing its entries.
+  together each wrote back the list they had read and one of them was lost. A list that is locked,
+  or damaged and cannot be set aside, throws before anything is written, so it is never replaced by a list missing its entries.
 */
 function readListSync() {
   try {
-    return JSON.parse(fs.readFileSync(listFile(), 'utf8'));
+    return parseList();
   } catch (err) {
     if (err.code === 'ENOENT') return [];
     throw err;

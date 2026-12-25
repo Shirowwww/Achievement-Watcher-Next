@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
 let cfgDir = null;
 module.exports.setUserDataPath = (p) => {
@@ -35,8 +36,7 @@ function read({ strict = false } = {}) {
 }
 
 function write(map) {
-  fs.mkdirSync(path.dirname(file()), { recursive: true });
-  fs.writeFileSync(file(), JSON.stringify(map), 'utf8');
+  writeFileAtomicSync(file(), JSON.stringify(map));
 }
 
 // Returns 'steam' | 'ubisoft' | null (null = no override, fall back to auto-detection).

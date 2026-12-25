@@ -164,7 +164,7 @@ module.exports.getGameData = async (appid, lang) => {
   if (schema.achievement.list[`${lang}`]) {
     schema.achievement.list = schema.achievement.list[`${lang}`];
   } else {
-    schema.achievement.list = schema.achievement.list['english'];
+    schema.achievement.list = schema.achievement.list['english'] || Object.values(schema.achievement.list)[0];
   }
 
   return schema;
@@ -266,7 +266,7 @@ async function generateSchemaFromLocalCache(appid, uplayPath) {
       }
     }
 
-    game.achievement.total = game.achievement.list.english.length;
+    game.achievement.total = (game.achievement.list.english || Object.values(game.achievement.list)[0]).length;
 
     try {
       let dest = path.join(`${cache}`, `background${path.parse(index.background).ext}`);

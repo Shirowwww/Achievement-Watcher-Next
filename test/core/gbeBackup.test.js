@@ -214,3 +214,23 @@ test('a restore point holding something no other has is never cleared', async (t
   assert.deepEqual(daysLeft(points), [1, 2, 4, 5, 8, 9, 10, 11, 12]);
   assert.ok(fs.existsSync(byHand));
 });
+
+test('a locked index is not rewritten with the new restore point alone', (t) => {
+  const userData = tmpdir('aw-backup-user-');
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
+  const file = path.join(userData, 'cfg', 'gbe-backups.db');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const before = JSON.stringify([{ appid: '1', gameDir: 'a', backupDir: path.join(userData, 'one') }]);
+  fs.writeFileSync(file, before);
+  const goldberg = { backupSetup: ({ gameDir }) => ({ backupDir: path.join(userData, 'two'), manifest: { files: [], gameDir } }) };
+  const realRead = fs.readFileSync;
+  const locked = t.mock.method(fs, 'readFileSync', (target, ...rest) => {
+    if (target === file) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+    return realRead(target, ...rest);
+  });
+
+  gbeBackup.createBackup({ goldberg, userDataPath: userData, appid: '2', gameDir: userData });
+  locked.mock.restore();
+
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
+});

@@ -42,6 +42,19 @@ renamed in 3.9.0 and the history is kept under one file.
   under Steam, where its achievements come from.
 - **GTA VI's list without a mod.** The 54 achievements now show even when nothing records them, so you
   can mark them by hand. Your marks stay if you add an achievement mod later.
+- **Progress for Epic games run with an emulator.** Achievements with a counter now show how far you are,
+  and the progress is followed while you play, for the games whose goals are published.
+- **The Order: 1886 on PC.** The trophies of the current PC ports are now read and followed live.
+- **Your own GTA VI achievement packs.** Names, descriptions, hidden flags and pictures from a pack added
+  to the SumoNoir achievements mod now show in AW Next.
+- **More GTA VI launchers.** TEQUILA, portable copies of the VODKA launchers and Larp More Better unzipped
+  anywhere are found with the data folder you gave them.
+- **A way back from a failed update on Linux.** The version you have is kept until the new one has started.
+  If the new one cannot be installed or crashes at startup, the previous one comes back on its own.
+- **Colors for the profile counters.** A custom theme can set their background, text, icons and borders.
+  They are in the theme editor, under Fine-tuning.
+- **Tile width and height.** Settings > Appearance > Library tiles, with the Advanced interface: two more
+  sliders stretch the tiles one way only.
 
 ### Fixed
 
@@ -140,6 +153,49 @@ renamed in 3.9.0 and the history is kept under one file.
   is being checked.
 - **The clip and screenshot helpers have an icon and a name.** Windows showed a blank page and
   aw-next-clip in its microphone settings; it now shows AW Next's icon and what the program does.
+- **Your choices survive a locked file.** When an antivirus or a backup held one of AW Next's files for
+  a moment, the next change could erase the rest: achievements marked by hand, steps, pins, covers,
+  muted games, watched folders and more. AW Next now leaves the file as it is.
+- **Games added by hand after a crash.** If their file was cut short, AW Next sets it aside and you can
+  add games again. The file is now written in one go, so a crash no longer cuts it.
+- **Windows accounts named Codex, Rune or Goldberg.** Goldberg saves were listed under the wrong
+  emulator because of the account's name. Achievements you marked by hand under the old label are kept.
+- **Achievements with a dot in their name.** In saves kept as .ini files, names like Portal 2's
+  ACH.WAKE_UP were never read, so those achievements stayed locked.
+- **Files saved with Notepad.** An achievement list, stats, save or .ini file that starts with a byte
+  order mark is now read in full, and its counters are followed live. Game Health no longer calls such a
+  list invalid, and a repair keeps your own texts.
+- **Games with accents in their title.** Their folder, executable, rarity and playtime are now matched
+  when the files are spelled without accents.
+- **Crash Bandicoot and other "Crash" games.** Their executable was taken for a crash reporter.
+- **Epic games stuck on "Unknown game".** The title is now asked again until Epic knows it.
+- **Importing steps from a locked file.** AW Next no longer says that the file is not a steps file.
+- **Ubisoft games taken for an older one.** An install like Far Cry 5 or Assassin's Creed Unity could
+  get the achievements of the first game of its series. AW Next now compares the whole title.
+- **Damaged game or folder lists.** A damaged list of game executables blocked every new choice. It is
+  now set aside and you can choose again. A damaged list of watched folders is no longer erased.
+- **Popups under an uninstalled game.** When a copy used the ID of another game, that game's unlocks
+  could still go to the copy after it was uninstalled.
+- **Missing achievements on EA, GOG and Ubisoft.** An EA achievement with a ">" in its text, the rest
+  of a long GOG list, and Ubisoft games without an English list now show.
+- **GOG games on Linux.** One damaged GOG Galaxy database no longer hides the games of the other Wine
+  prefixes.
+- **Cloud saves after an interrupted copy.** Files left by a copy that was cut short no longer join the
+  next one.
+- **Settings kept when their file is locked.** If an antivirus or a backup held the settings file for more
+  than a moment at startup, AW Next replaced it with the defaults. It now leaves the file alone: your
+  settings are back at the next start.
+- **Restore points staying in the list.** A locked list of emulator backups was rewritten with only the
+  latest one.
+- **Old unlocks announced again.** A second RPCS3 install, or a second GOG or Ubisoft account, no longer
+  replays the achievements of the first. A MarkerPatch or MadnessPatch file that was locked at startup no
+  longer replays them all, and one damaged ShadPS4 trophy file no longer stops the other games from being
+  followed.
+- **Achievements imported by a GTA VI runtime.** The ones it took over from another save no longer pop.
+- **Playtime after a failed save.** The minutes are counted again at the next save instead of being lost.
+- **Games started by a script on Linux.** Their playtime was missed when the script became the game.
+- **Playtime of PS3 and PS4 ports.** It keeps counting when the port's launcher closes after starting the
+  game.
 
 ### Performance
 

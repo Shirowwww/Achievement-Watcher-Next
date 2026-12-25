@@ -408,3 +408,23 @@ test("a PS4 list Exophase files under another address (alan-wake-remastered-psn-
     Object.assign(exophase, { fetchExophaseRarity: real.byName, searchExophaseTrophyLists: real.lists, fetchExophaseRarityBySlug: real.bySlug });
   }
 });
+
+test('the Exophase search matches a title whatever its accents', async () => {
+  const exophase = require('../../app/parser/exophase.js');
+  const real = { byName: exophase.fetchExophaseRarity, search: exophase.searchExophaseTitles, bySlug: exophase.fetchExophaseRarityBySlug };
+  exophase.fetchExophaseRarity = async () => {
+    throw new Error('No working Exophase URL');
+  };
+  exophase.searchExophaseTitles = async () => [{ title: 'Brutal Legend', slug: 'brutal-legend' }];
+  exophase.fetchExophaseRarityBySlug = async ({ achievements }) => achievements.map((a) => ({ name: a.name, percent: 50 }));
+  try {
+    const entries = await rarity.getRarityEntries('x360-45410856', 'Xbox 360 Recomp', {
+      gameName: 'Brütal Legend',
+      achievements: [{ name: '1', displayName: 'Rampage' }],
+      forceRefresh: true,
+    });
+    assert.equal(entries.length, 1);
+  } finally {
+    Object.assign(exophase, { fetchExophaseRarity: real.byName, searchExophaseTitles: real.search, fetchExophaseRarityBySlug: real.bySlug });
+  }
+});

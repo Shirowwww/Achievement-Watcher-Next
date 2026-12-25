@@ -7,6 +7,7 @@
 */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
@@ -25,12 +26,14 @@ function gameKey(appid, source) {
   return `${String(appid == null ? '' : appid)}::${String(source || '')}`;
 }
 
-function readMap(filePath) {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function readMap(filePath, { strict = false } = {}) {
   try {
     const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch (err) {
     if (err instanceof SyntaxError) quarantineCorruptFile(filePath);
+    else if (strict && err.code !== 'ENOENT') throw err;
     return {};
   }
 }
@@ -40,9 +43,41 @@ function writeMap(filePath, map) {
   writeFileAtomicSync(filePath, JSON.stringify(map, null, 2));
 }
 
+/*
+  A Windows account called Rune or Codex used to give its name to every save under its profile, and
+  the unlocks marked then are filed under that label. These are the sources such a save shows now.
+*/
+const ACCOUNT_LABELS = [
+  [/codex/i, 'Codex'],
+  [/rune/i, 'Rune'],
+  [/goldberg|gse/i, 'Goldberg'],
+];
+const RELABELLED_SOURCES = new Set(['Goldberg', 'Goldberg (EMPRESS)', 'Goldberg Uplay', 'Razor1911', 'Skidrow', 'SmartSteamEmu', 'CreamAPI', 'anadius (EA)', 'Steam', 'Steam-emulator']);
+
+// The key this game's unlocks were filed under before the label was corrected, or null.
+function formerKey(appid, source) {
+  if (!RELABELLED_SOURCES.has(String(source || ''))) return null;
+  const account = path.basename(os.homedir());
+  const label = ACCOUNT_LABELS.find(([pattern]) => pattern.test(account));
+  return label && label[1] !== source ? gameKey(appid, label[1]) : null;
+}
+
+const isEntries = (entries) => Boolean(entries) && typeof entries === 'object' && !Array.isArray(entries);
+
+// The former label is only read until this source has a record of its own, and never changed: a real
+// RUNE or CODEX copy of the game may own it.
 function getEntriesForGame(map, appid, source) {
   const entries = map && map[gameKey(appid, source)];
-  return entries && typeof entries === 'object' && !Array.isArray(entries) ? entries : {};
+  if (isEntries(entries)) return entries;
+  const former = map && map[formerKey(appid, source)];
+  return isEntries(former) ? structuredClone(former) : {};
+}
+
+// An empty record stays when there is a former one, or the marks just cleared would come back from it.
+function storeEntries(map, appid, source, entries) {
+  const key = gameKey(appid, source);
+  if (Object.keys(entries).length > 0 || isEntries(map[formerKey(appid, source)])) map[key] = entries;
+  else delete map[key];
 }
 
 // Merge manual entries into a loaded game object (mutates in place for renderer simplicity and
@@ -108,7 +143,6 @@ function validUnlockTime(at, nowSeconds = Math.floor(Date.now() / 1000)) {
   Without it a new unlock is dated now and an existing one keeps its date. An invalid `at` changes nothing.
 */
 function update(map, appid, source, name, action, at) {
-  const key = gameKey(appid, source);
   const entries = getEntriesForGame(map, appid, source);
   const normalizedName = String(name == null ? '' : name);
   if (!normalizedName) return { map, changed: false };
@@ -138,11 +172,7 @@ function update(map, appid, source, name, action, at) {
     }
   }
 
-  if (Object.keys(entries).length === 0) {
-    delete map[key];
-  } else {
-    map[key] = entries;
-  }
+  storeEntries(map, appid, source, entries);
   return { map, changed };
 }
 
@@ -152,9 +182,9 @@ function update(map, appid, source, name, action, at) {
   The removed entries are returned so the reset can restore them with the rest of its backup.
 */
 function clearGame(map, appid, source) {
-  const key = gameKey(appid, source);
-  const removed = map && map[key] ? map[key] : null;
-  if (removed) delete map[key];
+  const entries = getEntriesForGame(map, appid, source);
+  const removed = Object.keys(entries).length > 0 ? entries : null;
+  if (removed) storeEntries(map, appid, source, {});
   return { map, removed };
 }
 
@@ -170,7 +200,7 @@ function loadAndApplyToGame(game, appid, source) {
 function saveUpdate(appid, source, name, action, at) {
   const file = sidecarFile();
   if (!file) return { map: {}, changed: false };
-  const map = readMap(file);
+  const map = readMap(file, { strict: true });
   const result = update(map, appid, source, name, action, at);
   if (result.changed) writeMap(file, result.map);
   return result;
@@ -182,6 +212,7 @@ module.exports = {
   gameKey,
   readMap,
   writeMap,
+  getEntriesForGame,
   applyToGame,
   update,
   validUnlockTime,

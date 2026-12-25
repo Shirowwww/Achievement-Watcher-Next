@@ -49,7 +49,7 @@ function createOverlayAchievementActions({ manualUnlock, getGame, isGameRunning,
     if (chosen && (action !== 'mark-unlocked' || !manualUnlock.validUnlockTime(at))) return { changed: false };
     const file = manualUnlock.sidecarFile();
     if (!file) return { changed: false };
-    let map = manualUnlock.readMap(file);
+    let map = manualUnlock.readMap(file, { strict: true });
     let changed = false;
     for (const name of names) {
       const result = manualUnlock.update(map, game.appid, game.source, name, action, chosen ? at : undefined);

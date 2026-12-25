@@ -112,3 +112,16 @@ test('on Windows the session length is a DWORD next to total and last', { skip: 
   await TimeTrack(APPID, 5, { session: 500 });
   assert.equal(read('session'), 120, 'never longer than the total');
 });
+
+test('a failed write gives its seconds back to the next save, once', async () => {
+  const game = playing(60);
+  let reject;
+  const failing = saveSessionProgress(game, () => new Promise((_, no) => (reject = no)));
+  game.timer.startedAt -= 10_000_000_000n;
+  const { calls, track } = recorder();
+  await saveSessionProgress(game, track);
+  reject(new Error('registry busy'));
+  await failing;
+  await saveSessionProgress(game, track);
+  assert.deepEqual(calls.map((call) => call.seconds), [10, 60]);
+});

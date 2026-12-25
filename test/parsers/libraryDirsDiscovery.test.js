@@ -88,3 +88,23 @@ test('a launcher whose configuration cannot be read does not lose the name-based
   );
 });
 
+test('a damaged list of watched folders is kept when it cannot be moved aside', async (t) => {
+  const userData = makeTempDir('aw-libdirs-damaged-');
+  const file = path.join(userData, 'cfg', 'librarydirs.db');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, '[{"path":"D:/Games"},');
+  await libraryDirs.setUserDataPath(userData);
+  t.mock.method(console, 'warn', () => {});
+  const rename = t.mock.method(fs, 'renameSync', () => {
+    throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+  });
+
+  assert.deepEqual(await libraryDirs.getEntries(), []);
+  assert.equal(fs.readFileSync(file, 'utf8'), '[{"path":"D:/Games"},');
+
+  rename.mock.restore();
+  assert.deepEqual(await libraryDirs.getEntries(), []);
+  const aside = fs.readdirSync(path.dirname(file)).filter((name) => name.includes('.corrupt-'));
+  assert.equal(aside.length, 1);
+  assert.equal(fs.readFileSync(path.join(path.dirname(file), aside[0]), 'utf8'), '[{"path":"D:/Games"},');
+});

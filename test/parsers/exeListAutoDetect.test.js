@@ -129,13 +129,24 @@ test('a detected exe replaces the vanished path the caller read', async () => {
   assert.deepEqual([entry.exe, entry.args], [detected, '-y']);
 });
 
-test('a corrupt list is left alone rather than overwritten', async () => {
+test('a corrupt list is set aside whole, and an exe can be chosen again', async (t) => {
   const file = exeList.exeListFile(userData);
   const before = fs.readFileSync(file, 'utf8');
+  t.after(() => fs.writeFileSync(file, before));
+  const exe = path.join(tmpGame('corrupt'), 'X.exe');
   fs.writeFileSync(file, '{broken');
-  await exeList.add({ appid: '6001', exe: path.join(tmpGame('corrupt'), 'X.exe'), args: '' });
-  assert.equal(fs.readFileSync(file, 'utf8'), '{broken');
-  fs.writeFileSync(file, before);
+
+  const rename = t.mock.method(fs, 'renameSync', () => {
+    throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+  });
+  await exeList.add({ appid: '6001', exe, args: '' });
+  assert.equal(fs.readFileSync(file, 'utf8'), '{broken', 'never overwritten when it cannot be moved');
+  rename.mock.restore();
+
+  await exeList.add({ appid: '6001', exe, args: '' });
+  assert.equal((await exeList.get('6001')).exe, exe);
+  const aside = fs.readdirSync(path.dirname(file)).filter((name) => name.includes('.corrupt-'));
+  assert.deepEqual(aside.map((name) => fs.readFileSync(path.join(path.dirname(file), name), 'utf8')), ['{broken']);
 });
 
 test('reconcile picks the exe Steam declares over a bigger unrelated one', async () => {

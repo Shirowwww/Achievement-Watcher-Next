@@ -147,7 +147,8 @@ function createImageOverrideStore({ fileName, folder, recoverPrefix = null } = {
     writeFileAtomicSync(targetFile, JSON.stringify(map, null, 2));
   }
 
-  function readAll() {
+  // `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+  function readAll({ strict = false } = {}) {
     const f = file();
     try {
       const stat = fs.statSync(f, { bigint: true });
@@ -161,6 +162,7 @@ function createImageOverrideStore({ fileName, folder, recoverPrefix = null } = {
     } catch (err) {
       // Moved aside so the next set() cannot erase every other custom image with it.
       if (err instanceof SyntaxError) quarantineCorruptFile(f);
+      else if (strict && err.code !== 'ENOENT') throw err;
       cachePath = f;
       cacheStamp = null;
       cacheMap = {};
@@ -189,7 +191,7 @@ function createImageOverrideStore({ fileName, folder, recoverPrefix = null } = {
 
   function set(appid, url, orientation) {
     if (!appid || !url) return;
-    const map = readAll();
+    const map = readAll({ strict: true });
     const id = String(appid);
     if (!isOrientation(orientation)) {
       map[id] = String(url);

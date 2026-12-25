@@ -379,12 +379,13 @@ async function resolveGogImages(productId) {
 // One entry per installed-and-played GOG game. When several Galaxy users have gameplay data for the
 // same product, the most recently written gameplay.db wins (one tile per game).
 module.exports.scan = async () => {
-  let entries;
-  try {
-    entries = await withRetry(() => galaxyInstalls().flatMap((install) => listGameplayEntries(install)), { label: 'galaxy scan' });
-  } catch (err) {
-    debug.log(`GOG official scan skipped => ${err}`);
-    return [];
+  const entries = [];
+  for (const install of galaxyInstalls()) {
+    try {
+      entries.push(...(await withRetry(() => listGameplayEntries(install), { label: 'galaxy scan' })));
+    } catch (err) {
+      debug.log(`GOG official scan skipped for ${install.storageDbPath} => ${err}`);
+    }
   }
 
   const byProduct = new Map();

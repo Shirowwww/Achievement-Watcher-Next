@@ -329,7 +329,7 @@ function copyLocalIcons({ steamSettings, entries, schemaList, onCreated }) {
 
 function readJson(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\ufeff/, ''));
   } catch {
     return null;
   }

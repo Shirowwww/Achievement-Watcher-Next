@@ -155,3 +155,19 @@ test('EA unlocks are moved onto another schema by title', async (t) => {
   assert.deepEqual(Object.keys(unlocks), ['ACH_FIRST']);
   assert.equal(unlocks.ACH_FIRST.earned, true);
 });
+
+test('an achievement whose text holds a ">" is read like the others', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-ea-gt-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const logs = path.join(root, 'Electronic Arts', 'EA Desktop', 'Logs');
+  fs.mkdirSync(logs, { recursive: true });
+  const set = '196716_7654321_50844';
+  fs.writeFileSync(
+    path.join(logs, ea.EA_VERBOSE_LOG_NAME),
+    `<AchievementSet Name="${set}" GameName="Game"><Achievement Id="1" Name="First" ImageId="achieve:${set}-1"/><Achievement Id="2" Name="Score > 100" ImageId="achieve:${set}-2"/><Achievement Id="3" Name="Third" ImageId="achieve:${set}-3"/></AchievementSet>\n` +
+      `<Response Id="1"><Achievement Id="2" Name="Score > 100" Count="1" GrantDate="2026-09-01T10:00:00Z" ImageId="achieve:${set}-2"/></Response>\n`
+  );
+  const parsed = ea.readEaDesktopVerboseLog(logs);
+  assert.deepEqual(parsed.achievementSets.get(set).achievements.map((a) => a.id), ['1', '2', '3']);
+  assert.deepEqual(parsed.completionEventsBySet.get(set).map((event) => event.achievementId), ['2']);
+});

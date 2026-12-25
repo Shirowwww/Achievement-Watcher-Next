@@ -103,6 +103,8 @@ function loadList() {
       cachedSignature = 'missing';
       return cachedList;
     }
+    // Locked for a moment (antivirus, backup): the index is fine, the next call reads it.
+    if (!(err instanceof SyntaxError)) throw err;
     // Every caller wraps this and answers empty, so a truncated file (a crash mid-write, a full
     // disk) left playtime matching and Game Health blind for good, silently. Quarantine the bytes
     // and start over: this index is rebuilt by the next scan.
@@ -417,7 +419,12 @@ module.exports.binaryClaimedByBetterMatch = (appid, name, binary, exePath = '') 
 // A library scan can seed hundreds of rows. Keep those updates in memory and persist once when the
 // scan finishes, while one-off UI actions retain their immediate write-through behavior.
 module.exports.beginBatch = () => {
-  loadList();
+  try {
+    loadList();
+  } catch {
+    // Locked right now: the first call of the batch that can read it loads it, not the older copy.
+    cachedList = null;
+  }
   batchDepth += 1;
 };
 

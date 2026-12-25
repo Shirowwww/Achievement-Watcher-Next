@@ -193,7 +193,7 @@ async function fetchAchievements(client, clientId, userId, auth, locale) {
       seen.add(a.key);
       all.push(a);
     }
-    if (!parsed.next || parsed.next === page || all.length >= parsed.total) break;
+    if (!parsed.next || parsed.next === page || (parsed.total > 0 && all.length >= parsed.total)) break;
     page = parsed.next;
   }
   return { ok: true, mode, achievements: all };

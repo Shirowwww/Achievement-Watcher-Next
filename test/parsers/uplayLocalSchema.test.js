@@ -1,0 +1,31 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const AdmZip = require('../../app/node_modules/adm-zip');
+const { makeTempDir } = require('../helpers/tempDir');
+
+const ubisoftRegistry = require('../../app/util/ubisoftRegistry.js');
+const uplay = require('../../app/parser/uplay.js');
+
+test('a game whose Ubisoft archive has no English list keeps the list it has', async (t) => {
+  const launcher = makeTempDir('aw-uplay-launcher-');
+  const archives = path.join(launcher, 'cache', 'achievements');
+  const configuration = path.join(launcher, 'cache', 'configuration');
+  fs.mkdirSync(archives, { recursive: true });
+  fs.mkdirSync(configuration, { recursive: true });
+  fs.writeFileSync(path.join(configuration, 'configurations'), 'x version: 2.0\nroot:\n  name: Some Game\n  uplay:\n    achievements: abc.zip\n');
+  const zip = new AdmZip();
+  zip.addFile('achievements.dat', Buffer.from('x'));
+  zip.addFile('ru-RU_loc.txt', Buffer.from('1\tПервый\tОписание\n2\tВторой\tОписание\n'));
+  zip.writeZip(path.join(archives, '720_abc'));
+  t.mock.method(ubisoftRegistry, 'launcherDirs', () => [launcher]);
+  uplay.initDebug({ isDev: false, userDataPath: makeTempDir('aw-uplay-data-') });
+
+  const game = await uplay.getGameData('UPLAY720', 'french');
+
+  assert.equal(game.achievement.total, 2);
+  assert.deepEqual(game.achievement.list.map((entry) => entry.displayName), ['Первый', 'Второй']);
+});

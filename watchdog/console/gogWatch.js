@@ -13,7 +13,7 @@ const kit = require('./watcherKit.js');
 
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const { completionOf } = require('../util/completionPopup.js');
-const { listHosts, hostPath } = require(sharedAppModulePath('util/winHosts.js'));
+const { listHosts, hostPath, pathKey } = require(sharedAppModulePath('util/winHosts.js'));
 
 // Galaxy's catalog and per-game databases, in each host that can hold an install (this machine, or
 // every Wine prefix on Linux).
@@ -162,8 +162,21 @@ function discoverInstall({ storageDb, applicationsRoot }) {
 }
 
 const baseline = createBaselineCache({ prefix: 'gog', tag: 'gog', debug });
-const cacheLoad = (key) => baseline.load(key);
-const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
+const copyOf = (target) => pathKey(target.gameplayDir);
+
+// Seed the baselines up front so we never replay a back-catalogue of unlocks on launch.
+function seed(targets) {
+  for (const target of targets) {
+    const shared = targets.filter((t) => t.appid === target.appid).length > 1;
+    if (!baseline.needsSeed(target.appid, copyOf(target), shared)) continue;
+    try {
+      const list = read(target);
+      baseline.saveCopy(target.appid, copyOf(target), list.filter((a) => a.earned).map((a) => a.key));
+    } catch (err) {
+      debug.warn(`[gog] baseline read failed for ${target.appid}: ${err}`);
+    }
+  }
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -189,7 +202,7 @@ async function handleChange(target, ctx) {
     if (!list || list.length === 0) return;
 
     const achievedNow = list.filter((a) => a.earned);
-    const cache = cacheLoad(target.appid);
+    const cache = baseline.loadCopy(target.appid, copyOf(target));
     const isFirstObservation = !cache || !Array.isArray(cache.unlocked);
 
     // First observation of a game: baseline silently so a pre-existing library of unlocks doesn't
@@ -222,7 +235,7 @@ async function handleChange(target, ctx) {
       }
     }
 
-    cacheSave(target.appid, achievedNow.map((a) => a.key));
+    baseline.saveCopy(target.appid, copyOf(target), achievedNow.map((a) => a.key));
   } catch (err) {
     debug.warn(`[gog] handleChange failed for ${target.appid}: ${err}`);
   }
@@ -255,20 +268,12 @@ module.exports.start = async (ctx) => {
   }
   if (targets.length === 0) return;
 
+  seed(targets);
   for (const target of targets) {
-    // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
-    if (!cacheLoad(target.appid)) {
-      try {
-        const list = read(target);
-        cacheSave(target.appid, list.filter((a) => a.earned).map((a) => a.key));
-      } catch (err) {
-        debug.warn(`[gog] baseline read failed for ${target.appid}: ${err}`);
-      }
-    }
     // WAL mode: an unlock may only touch gameplay.db-wal, so watch every gameplay.db* sibling.
     const w = watchers.open(target.gameplayDir, { recursive: false, filter: /gameplay\.db/i }, (evt) => {
       if (evt !== 'update') return;
-      changes.run(target.appid, () => handleChange(target, ctx));
+      changes.run(copyOf(target), () => handleChange(target, ctx));
     });
     if (w) debug.log(`[gog] watching achievements for ${target.name} (${target.appid})`);
   }
@@ -280,4 +285,4 @@ module.exports.stop = () => {
 };
 
 // Exposed for unit testing the pure readers.
-module.exports._internal = { read, discover, readProductsByClientId };
+module.exports._internal = { read, discover, readProductsByClientId, handleChange, seed };

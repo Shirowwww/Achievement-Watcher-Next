@@ -14,7 +14,8 @@ function coerceBooleans(value) {
 
 module.exports = {
   parse(input) {
-    return coerceBooleans(ini.parse(input));
+    // Notepad and PowerShell start a file with a byte order mark, which hid its first section.
+    return coerceBooleans(ini.parse(input.replace(/^\ufeff/, '')));
   },
   stringify: ini.stringify,
 };

@@ -14,6 +14,7 @@ const path = require('path');
 const { EMULATOR_DLL_MARKER } = require('./crackLoaderDetect.js');
 const { dedupeTree } = require('./dedupeStore.js');
 const { pathKey } = require('./winHosts.js');
+const { writeFileAtomicSync, readFileRetrySync, quarantineCorruptFile } = require('./replaceFile.js');
 
 // Oldest entries fall off: this is a restore list, not an archive index.
 const MAX_INDEX_ENTRIES = 80;
@@ -54,16 +55,34 @@ function readIndex(userDataPath) {
   }
 }
 
-function writeIndex(userDataPath, entries) {
+// The index about to be rewritten: a file that is there and cannot be read throws, so it is never
+// saved back empty, and a damaged one is set aside.
+function readIndexToChange(userDataPath) {
   const file = indexFile(userDataPath);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(entries, null, 2), 'utf8');
+  let raw;
+  try {
+    raw = readFileRetrySync(file, 'utf8');
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return [];
+    throw err;
+  }
+  try {
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    if (!quarantineCorruptFile(file)) throw err;
+    return [];
+  }
+}
+
+function writeIndex(userDataPath, entries) {
+  writeFileAtomicSync(indexFile(userDataPath), JSON.stringify(entries, null, 2));
 }
 
 function rememberBackup({ userDataPath, appid, gameDir, backupDir, manifest, log = null } = {}) {
   try {
     const resolvedBackup = path.resolve(backupDir);
-    const entries = readIndex(userDataPath).filter(
+    const entries = readIndexToChange(userDataPath).filter(
       (entry) => entry && normalizePathKey(entry.backupDir) !== normalizePathKey(resolvedBackup)
     );
     entries.push({
@@ -152,9 +171,13 @@ async function pruneBackups(userDataPath, { log = null } = {}) {
     }
   }
   if (removed.size > 0) {
-    const index = readIndex(userDataPath);
-    const left = index.filter((entry) => !entry || !removed.has(normalizePathKey(entry.backupDir)));
-    if (left.length < index.length) writeIndex(userDataPath, left);
+    try {
+      const index = readIndexToChange(userDataPath);
+      const left = index.filter((entry) => !entry || !removed.has(normalizePathKey(entry.backupDir)));
+      if (left.length < index.length) writeIndex(userDataPath, left);
+    } catch (err) {
+      if (log) log.log(`[gbe-backup] could not update the restore list => ${(err && err.message) || err}`);
+    }
     if (log) log.log(`[gbe-backup] ${removed.size} old restore point(s) cleared`);
   }
   return removed.size;

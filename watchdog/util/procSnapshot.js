@@ -4,7 +4,7 @@
   Process listing on Linux, read from /proc: the counterpart of processSnapshot.js. A Windows game
   under Wine or Proton shows up with its own .exe as argv[0] (`Z:\...\Game.exe`) while /proc/<pid>/exe
   points at the Wine loader, so the name comes from argv[0] for those and from the executable link
-  for native processes. Names are cached per pid and start time, so a poll only reads the new ones.
+  for native processes. Names are cached per pid, start time and command, so a poll only reads the new ones.
 
   /proc/<pid>/comm is the last resort: the kernel cuts it to 15 characters, so a native game called
   "SomeLongGameName.x86_64" would never match its own binary name through it.
@@ -28,12 +28,14 @@ function readProc(pid, file) {
   }
 }
 
-// Field 22 of /proc/<pid>/stat; the command field before it can hold spaces and parentheses.
-function startTime(pid) {
+// Field 22 of /proc/<pid>/stat, the start time, with the command name before it, which can hold spaces
+// and parentheses: a script that execs a game keeps its pid and start time and changes only that name.
+function programKey(pid) {
   const stat = readProc(pid, 'stat');
   if (!stat) return null;
-  const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-  return fields[19] || null;
+  const end = stat.lastIndexOf(')');
+  const start = stat.slice(end + 2).split(' ')[19];
+  return start ? `${start}:${stat.slice(stat.indexOf('(') + 1, end)}` : null;
 }
 
 function argv0(pid) {
@@ -82,12 +84,12 @@ function listSync() {
   const live = new Set();
   const rows = [];
   for (const pid of pidsInProc()) {
-    const start = startTime(pid);
-    if (!start) continue;
+    const key = programKey(pid);
+    if (!key) continue;
     live.add(pid);
     let cached = known.get(pid);
-    if (!cached || cached.start !== start) {
-      cached = { start, name: nameOf(pid) };
+    if (!cached || cached.key !== key) {
+      cached = { key, name: nameOf(pid) };
       known.set(pid, cached);
     }
     if (cached.name) rows.push({ process: cached.name, pid });

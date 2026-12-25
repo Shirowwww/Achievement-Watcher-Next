@@ -10,11 +10,13 @@ const { isExecutableImage } = require(path.join(__dirname, '..', 'util', 'pe.js'
 const saveRoots = require(path.join(__dirname, 'saveRoots.js'));
 const { ANTI_CHEAT_BOOTSTRAPPERS, battlEyeHandsOverTo, isLaunchBootstrapper, startsGame } = require(path.join(__dirname, '..', 'util', 'launchBootstrappers.js'));
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
+const { foldAccents } = require(path.join(__dirname, '..', 'util', 'fuzzyAppid.js'));
 
 // Hard-exclude: never a game executable (installers, redists, crash handlers, …).
 const EXE_EXCLUDE = [
   /^unins/i,
-  /crash/i, // CrashReportClient.exe, UnityCrashHandler64.exe
+  // CrashReportClient.exe, UnityCrashHandler64.exe; never the games of that name (CrashBandicoot4.exe).
+  /crash(?![ _.-]?(?:bandicoot|teamrumble|lands|day))/i,
   /reporter/i,
   /bugreport/i,
   /^setup/i,
@@ -218,13 +220,13 @@ const CONFIDENCE = {
 };
 
 function normalize(s) {
-  return String(s || '')
+  return foldAccents(s)
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
 }
 
 function tokenize(s) {
-  return String(s || '')
+  return foldAccents(s)
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length >= 2);

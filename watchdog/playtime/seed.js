@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const { isAntiCheatBootstrapper } = require(sharedAppModulePath('util/launchBootstrappers.js'));
+const { foldAccents, normAlnum: normalizeForSimilarity } = require(sharedAppModulePath('util/fuzzyAppid.js'));
 
 // Seed already-running games so their playtime is recorded on exit.
 
@@ -101,12 +102,8 @@ function isSharedBinary(file) {
 
 // Loose local echo of exeDetect.js's nameSimilarity(), kept separate rather than pulling the
 // app-side exe-detection module into this long-running daemon for one heuristic.
-function normalizeForSimilarity(value) {
-  return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-
 function tokenizeForSimilarity(value) {
-  return String(value || '')
+  return foldAccents(value)
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length >= 3);

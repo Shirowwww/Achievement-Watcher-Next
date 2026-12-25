@@ -28,12 +28,14 @@ function sidecarFile() {
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-function readMap(filePath) {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function readMap(filePath, { strict = false } = {}) {
   try {
     const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     return isObject(parsed) ? parsed : {};
   } catch (err) {
     if (err instanceof SyntaxError) quarantineCorruptFile(filePath);
+    else if (strict && err.code !== 'ENOENT') throw err;
     return {};
   }
 }
@@ -181,7 +183,7 @@ function importGame(map, game, payload) {
 function saveEdit(appid, name, edit) {
   const file = sidecarFile();
   if (!file) return { map: {}, changed: false, steps: [] };
-  const result = applyEdit(readMap(file), appid, name, edit);
+  const result = applyEdit(readMap(file, { strict: true }), appid, name, edit);
   if (result.changed) writeMap(file, result.map);
   return result;
 }

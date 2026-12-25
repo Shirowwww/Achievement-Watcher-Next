@@ -29,7 +29,8 @@ function pinsFile() {
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const validName = (name) => typeof name === 'string' && name.length > 0 && name.length <= MAX_NAME_LENGTH;
 
-function readMap(file) {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function readMap(file, { strict = false } = {}) {
   if (!file) return {};
   try {
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -37,6 +38,7 @@ function readMap(file) {
   } catch (err) {
     // A broken file is set aside rather than overwritten, so the pins in it can still be recovered.
     if (err instanceof SyntaxError) quarantineCorruptFile(file);
+    else if (strict && err.code !== 'ENOENT') throw err;
     return {};
   }
 }
@@ -49,7 +51,7 @@ function pinsOf(map, appid) {
 function save(appid, pins) {
   const file = pinsFile();
   if (!file) return;
-  const map = readMap(file);
+  const map = readMap(file, { strict: true });
   if (pins.length > 0) map[String(appid)] = pins.slice(-MAX_PER_GAME);
   else delete map[String(appid)];
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -62,7 +64,7 @@ function pinsForGame(appid) {
 
 function setPinned(appid, name, pinned) {
   if (!String(appid || '') || !validName(name)) return { changed: false, pins: pinsForGame(appid) };
-  const pins = pinsForGame(appid);
+  const pins = pinsOf(readMap(pinsFile(), { strict: true }), appid);
   const has = pins.includes(name);
   if (has === Boolean(pinned)) return { changed: false, pins };
   const next = pinned ? [...pins, name] : pins.filter((entry) => entry !== name);

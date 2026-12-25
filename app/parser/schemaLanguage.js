@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
 const STEAM_LANGUAGES = new Set(require('../locale/steam.json').map((language) => language.api));
 
@@ -22,12 +23,14 @@ function file() {
 }
 module.exports.file = file;
 
-function read() {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function read({ strict = false } = {}) {
   if (!cfgDir) return {};
   try {
     const obj = JSON.parse(fs.readFileSync(file(), 'utf8'));
     return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
-  } catch {
+  } catch (err) {
+    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
     return {};
   }
 }
@@ -39,12 +42,11 @@ module.exports.get = (appid) => {
 };
 
 module.exports.set = (appid, value) => {
-  const map = read();
+  const map = read({ strict: true });
   const key = String(appid);
   if (STEAM_LANGUAGES.has(value)) map[key] = value;
   else delete map[key];
-  fs.mkdirSync(path.dirname(file()), { recursive: true });
-  fs.writeFileSync(file(), JSON.stringify(map), 'utf8');
+  writeFileAtomicSync(file(), JSON.stringify(map));
 };
 
 // The scan options for one game: the same object when it follows the global language, a copy with

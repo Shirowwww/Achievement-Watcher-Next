@@ -244,18 +244,22 @@ module.exports.start = async (ctx) => {
   }
 
   for (const target of targets) {
-    // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
-    if (!cacheLoad(target.appid)) {
-      const data = read(target, ctx.options.achievement.lang);
-      if (data) cacheSave(target.appid, data.list.filter((t) => t.achieved).map((t) => t.id));
+    try {
+      // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
+      if (!cacheLoad(target.appid)) {
+        const data = read(target, ctx.options.achievement.lang);
+        if (data) cacheSave(target.appid, data.list.filter((t) => t.achieved).map((t) => t.id));
+      }
+      const watched = target.statePath ? path.dirname(target.statePath) : target.xmlDir;
+      const filter = target.statePath ? (name) => path.basename(name) === path.basename(target.statePath) : /trop(_\d{2})?\.xml$/i;
+      const w = watchers.open(watched, { recursive: false, filter }, (evt, name) => {
+        if (evt !== 'update') return;
+        changes.run(target.appid, () => handleChange(target, name, ctx));
+      });
+      if (w) debug.log(`[shadps4] watching trophies for ${target.appid}`);
+    } catch (err) {
+      debug.warn(`[shadps4] cannot watch ${target.appid}: ${err}`);
     }
-    const watched = target.statePath ? path.dirname(target.statePath) : target.xmlDir;
-    const filter = target.statePath ? (name) => path.basename(name) === path.basename(target.statePath) : /trop(_\d{2})?\.xml$/i;
-    const w = watchers.open(watched, { recursive: false, filter }, (evt, name) => {
-      if (evt !== 'update') return;
-      changes.run(target.appid, () => handleChange(target, name, ctx));
-    });
-    if (w) debug.log(`[shadps4] watching trophies for ${target.appid}`);
   }
 };
 

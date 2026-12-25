@@ -342,7 +342,7 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
       let initialMs = Date.now();
       try {
         const file = manualUnlock.sidecarFile();
-        const entry = file && (manualUnlock.readMap(file)[manualUnlock.gameKey(appid, source)] || {})[names[0]];
+        const entry = file && manualUnlock.getEntriesForGame(manualUnlock.readMap(file), appid, source)[names[0]];
         if (entry && Number(entry.earned_time) > 0) initialMs = Number(entry.earned_time) * 1000;
       } catch {
         /* no sidecar yet: start from now */

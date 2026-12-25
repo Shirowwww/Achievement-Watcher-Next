@@ -22,7 +22,7 @@ function declaredStatTypes(steamSettings) {
   const types = new Map();
   if (!steamSettings) return types;
   try {
-    const parsed = JSON.parse(fs.readFileSync(path.join(steamSettings, 'stats.json'), 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(path.join(steamSettings, 'stats.json'), 'utf8').replace(/^\ufeff/, ''));
     for (const stat of Array.isArray(parsed) ? parsed : []) {
       if (stat && stat.name && stat.type) types.set(String(stat.name).toLowerCase(), String(stat.type).toLowerCase());
     }

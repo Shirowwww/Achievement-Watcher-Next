@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { resolveEpicArtifactIdentity } = require('./epicIdentity.js');
 const { userDataDir } = require('./userDataPath.js');
+const { foldAccents } = require('./fuzzyAppid.js');
 const sourceIdentity = require('./sourceIdentity.js');
 
 const CACHE_DIR = path.join(userDataDir(), 'steam_cache', 'rarity');
@@ -200,7 +201,7 @@ async function fetchExophaseByTitles(platform, options) {
   return [];
 }
 
-const searchKey = (title) => String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const searchKey = (title) => foldAccents(title).toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 /*
   A PlayStation list Exophase has no page for, or cannot be reached for, is asked of PocketPSN

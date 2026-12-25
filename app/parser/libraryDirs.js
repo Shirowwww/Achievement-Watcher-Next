@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const saveRoots = require(path.join(__dirname, 'saveRoots.js'));
 const launcherLibraries = require(path.join(__dirname, 'launcherLibraries.js'));
+const { writeFileAtomicSync, readFileRetrySync, quarantineCorruptFile } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const listDrive = require(path.join(__dirname, '..', 'util', 'listDrive.js'));
 const downloadsGames = require(path.join(__dirname, 'downloadsGames.js'));
 // Same key the scan scope uses, so a trailing separator or drive-letter case never splits one folder into two entries.
@@ -32,17 +33,11 @@ module.exports.setUserDataPath = async (p) => {
   file = path.join(p, 'cfg/librarydirs.db');
 };
 
-// Quarantine a corrupted config file (rename to <file>.corrupt-<timestamp>) so its raw bytes are
-// preserved for manual recovery while a clean default is written in its place.
+// Moves a corrupted config aside so its raw bytes stay recoverable. False when it could not be moved: it is then left alone.
 function quarantineCorruptConfig(f, err) {
-  try {
-    const backup = `${f}.corrupt-${Date.now()}`;
-    fs.renameSync(f, backup);
-    console.warn(`[libraryDirs] corrupt config ${f} (${err.message}); quarantined to ${backup}, reseeding defaults`);
-  } catch (e) {
-    try { fs.unlinkSync(f); } catch {}
-    console.warn(`[libraryDirs] corrupt config ${f} (${err.message}); could not quarantine (${e.message}), overwriting`);
-  }
+  const backup = quarantineCorruptFile(f);
+  console.warn(`[libraryDirs] corrupt config ${f} (${err.message}); ${backup ? `quarantined to ${backup}, reseeding defaults` : 'could not quarantine, left as it is'}`);
+  return !!backup;
 }
 
 module.exports.get = async () => {
@@ -56,12 +51,12 @@ module.exports.getEntries = async () => {
       await module.exports.save([]);
       return [];
     }
-    const raw = fs.readFileSync(file, 'utf8');
+    const raw = readFileRetrySync(file, 'utf8');
     try {
       return normalizeEntries(JSON.parse(raw));
     } catch (parseErr) {
       // Only genuine corruption reaches here; a transient I/O lock throws before JSON.parse and hits the outer catch instead.
-      quarantineCorruptConfig(file, parseErr);
+      if (!quarantineCorruptConfig(file, parseErr)) return [];
       try { await module.exports.save([]); } catch {}
       return [];
     }
@@ -112,6 +107,5 @@ module.exports.findEntries = async () => {
 };
 
 module.exports.save = async (data) => {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(normalizeEntries(data), null, 2), 'utf8');
+  writeFileAtomicSync(file, JSON.stringify(normalizeEntries(data), null, 2));
 };

@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 let file = '';
 
@@ -25,14 +26,15 @@ function read() {
     return (Array.isArray(parsed) ? parsed : []).map(normalize).filter(Boolean);
   } catch (err) {
     if (err.code === 'ENOENT') return [];
+    // Truncated by a crash or a full disk: kept aside, so games can be added again.
+    if (err instanceof SyntaxError && quarantineCorruptFile(file)) return [];
     throw err;
   }
 }
 
 function write(records) {
   if (!file) throw new Error('manualGames user-data path is not initialized');
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(records.map(normalize).filter(Boolean), null, 2), 'utf8');
+  writeFileAtomicSync(file, JSON.stringify(records.map(normalize).filter(Boolean), null, 2));
 }
 
 module.exports.setUserDataPath = (userDataPath) => {

@@ -103,8 +103,20 @@ function discover(configFile = kit.userDirFile(), nativeRoots = xdgAppDirs('rpcs
 }
 
 const baseline = createBaselineCache({ prefix: 'rpcs3', tag: 'rpcs3', debug });
-const cacheLoad = (key) => baseline.load(key);
-const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
+const copyOf = (target) => pathKey(target.trophyDir);
+
+// Seed the baselines up front so we never replay a back-catalogue of unlocks on launch.
+function seed(targets) {
+  for (const target of targets) {
+    const shared = targets.filter((t) => t.appid === target.appid).length > 1;
+    if (!baseline.needsSeed(target.appid, copyOf(target), shared)) continue;
+    try {
+      baseline.saveCopy(target.appid, copyOf(target), read(target.trophyDir).list.filter((t) => t.achieved).map((t) => t.id));
+    } catch (err) {
+      debug.warn(`[rpcs3] baseline seed failed for ${target.appid}: ${err}`);
+    }
+  }
+}
 
 /*
   A set known at start with no baseline is recorded silently, so an old profile does not toast. A set
@@ -119,7 +131,7 @@ async function handleChange(target, ctx, knownAtStart = new Set()) {
     const gameName = data.name || target.appid;
 
     const achievedNow = data.list.filter((t) => t.achieved);
-    const cache = cacheLoad(target.appid);
+    const cache = baseline.loadCopy(target.appid, copyOf(target));
     const hasBaseline = !!(cache && Array.isArray(cache.unlocked));
     const prev = new Set(hasBaseline ? cache.unlocked.map(String) : []);
     const fresh = achievedNow.filter((t) => !prev.has(String(t.id)));
@@ -149,7 +161,7 @@ async function handleChange(target, ctx, knownAtStart = new Set()) {
       }
     }
 
-    cacheSave(target.appid, achievedNow.map((t) => t.id));
+    baseline.saveCopy(target.appid, copyOf(target), achievedNow.map((t) => t.id));
   } catch (err) {
     debug.warn(`[rpcs3] handleChange failed for ${target.appid}: ${err}`);
   }
@@ -174,18 +186,9 @@ module.exports.start = async (ctx) => {
     return;
   }
 
-  const knownAtStart = new Set();
-  for (const target of roots.flatMap(setsIn)) {
-    knownAtStart.add(pathKey(target.trophyDir));
-    // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
-    if (!cacheLoad(target.appid)) {
-      try {
-        cacheSave(target.appid, read(target.trophyDir).list.filter((t) => t.achieved).map((t) => t.id));
-      } catch (err) {
-        debug.warn(`[rpcs3] baseline seed failed for ${target.appid}: ${err}`);
-      }
-    }
-  }
+  const targets = roots.flatMap(setsIn);
+  const knownAtStart = new Set(targets.map(copyOf));
+  seed(targets);
 
   // The whole trophy folder, so a set created or rewritten after start is seen too.
   for (const root of roots) {
@@ -207,4 +210,4 @@ module.exports.stop = () => {
 };
 
 // Exposed for unit testing the pure readers.
-module.exports._internal = { read, discover, discoverRoots, handleChange };
+module.exports._internal = { read, discover, discoverRoots, handleChange, seed };

@@ -26,3 +26,21 @@ test('manual games keep a stable id and can be updated and removed', () => {
     fs.rmSync(userData, { recursive: true, force: true });
   }
 });
+
+test('a truncated store is set aside, and games can be added again', () => {
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-manual-games-torn-'));
+  try {
+    manualGames.setUserDataPath(userData);
+    const cfg = path.join(userData, 'cfg');
+    fs.mkdirSync(cfg, { recursive: true });
+    fs.writeFileSync(path.join(cfg, 'manualGames.json'), '[{"title":"Lost ga');
+
+    const added = manualGames.upsert({ title: 'Example Game', exe: path.join(userData, 'example.exe') });
+
+    assert.deepEqual(manualGames.list(), [added]);
+    const aside = fs.readdirSync(cfg).find((name) => name.startsWith('manualGames.json.corrupt-'));
+    assert.equal(fs.readFileSync(path.join(cfg, aside), 'utf8'), '[{"title":"Lost ga');
+  } finally {
+    fs.rmSync(userData, { recursive: true, force: true });
+  }
+});

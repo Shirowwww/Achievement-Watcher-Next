@@ -88,6 +88,14 @@ test('the copy is one game, under the appid its loader gives it', async () => {
   assert.equal(links()['217980'], '205100');
 });
 
+test('a save edited in Notepad (byte order mark) still ties the second appid to its game', async () => {
+  const game = dishonored({ filedAppid: '217984' });
+  const second = saveRecord(game.saves, '217984');
+  write(path.join(second.data.path, 'achievements.json'), `\ufeff${JSON.stringify({ Intro: { earned: true, earned_time: 100 } })}`);
+
+  assert.deepEqual(idsOf(await scan(game, [second])), ['205100']);
+});
+
 test('a second appid whose save belongs to another game keeps its card', async () => {
   const game = dishonored({ filedAppid: '1172380' });
   const other = saveRecord(game.saves, '1172380');
@@ -232,4 +240,22 @@ test('an appid set by hand works for a crack that sits in an engine folder', asy
 
   assert.deepEqual(idsOf(list), ['740041']);
   assert.deepEqual(list[0].data.aliasSavePaths, [record.data.path]);
+});
+
+// Uninstalled, the copy no longer claims its second appid: a game of that id with a card of its own gets its popups back.
+test('a second appid is given back once the copy is gone and that id has its own card', async () => {
+  const libraryDirs = require('../../app/parser/libraryDirs.js');
+  const other = sceneCopy('Other Game', '740052');
+  await libraryDirs.save([{ path: other.root, enabled: true }]);
+  const file = shortcutSaveIds.idsFile(userData);
+  const record = runeSave('740051', ['WIN']);
+  const recorded = JSON.stringify({ 740051: '740050', 740053: '740050' });
+
+  write(file, recorded);
+  await scanInstalledGoldbergGames([record], { libraryDirs: [other.root], userDirs: [] });
+  assert.equal(links()['740051'], '740050', 'a scan of one folder cannot tell the copy is gone');
+
+  await scanInstalledGoldbergGames([record], null);
+  assert.equal(links()['740051'], undefined);
+  assert.equal(links()['740053'], '740050', 'an id without a card waits for its drive to come back');
 });

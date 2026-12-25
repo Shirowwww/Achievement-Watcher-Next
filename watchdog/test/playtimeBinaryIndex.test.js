@@ -10,6 +10,7 @@ const {
   filterGamesByAchievementSources,
   isInterpreterProcess,
   findGameForInterpreterChild,
+  findGameForPortRuntime,
   shouldMuteBinary,
   candidateConfigDirs,
   relatedToFolder,
@@ -121,6 +122,21 @@ test('a bundled JRE is attributed to the known game whose install folder contain
   // A JRE outside every known game's folder (a system-wide install) matches nothing here.
   const systemJavaw = path.join('C:', 'Program Files', 'Java', 'bin', 'javaw.exe');
   assert.equal(findGameForInterpreterChild('javaw.exe', systemJavaw, gameIndex), null);
+});
+
+test("a console port's runtime counts as its game, its tools and other games' programs do not", () => {
+  const root = path.join('C:', 'Games', 'The Order 1886');
+  const rows = [
+    { appid: 'ps4recomp-NPWR06616_00', name: 'The Order: 1886', source: 'PS4 Recomp', exePath: path.join(root, 'The Order 1886.exe') },
+    { appid: '10', name: 'Other', source: 'Steam', exePath: path.join('C:', 'Games', 'Other', 'Other.exe') },
+  ];
+  const appidOf = (...parts) => findGameForPortRuntime(parts.at(-1), path.join(...parts), rows)?.appid;
+  assert.equal(appidOf(root, 'bin', 'order1886-runtime.exe'), 'ps4recomp-NPWR06616_00');
+  assert.equal(appidOf(root, 'bin', 'order1886'), 'ps4recomp-NPWR06616_00', 'a native Linux build');
+  assert.equal(appidOf(root, 'build', 'x-probe.exe'), 'ps4recomp-NPWR06616_00');
+  assert.equal(appidOf(root, 'bin', 'ffmpeg.exe'), undefined);
+  assert.equal(appidOf(root, 'tools', 'shader.exe'), undefined);
+  assert.equal(appidOf('C:', 'Games', 'Other', 'bin', 'other-runtime.exe'), undefined);
 });
 
 // #154: Steam starts Slay the Spire as <game>\jre\bin\javaw.exe, and the shipped mute list names javaw.exe.

@@ -15,6 +15,7 @@ const { loadSchema, readTitles, indexedUplayName, gameNameFor } = require('./ubi
 
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const { completionOf } = require('../util/completionPopup.js');
+const { pathKey } = require(sharedAppModulePath('util/winHosts.js'));
 const { readUbisoftSpoolFile, readZipEntries, parseLocalizationText, cleanTitle, defaultSpoolRoot } = require(sharedAppModulePath('parser/ubisoftFiles.js'));
 
 const watchers = kit.createWatcherList('ubisoft', debug);
@@ -62,8 +63,27 @@ function discover(spoolRoot) {
 }
 
 const baseline = createBaselineCache({ prefix: 'ubisoft', tag: 'ubisoft', debug });
-const cacheLoad = (key) => baseline.load(key);
-const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
+const copyOf = (target) => pathKey(target.spoolDir);
+
+// Seed the baselines up front so we never replay a back-catalogue of unlocks on launch.
+function seed(targets) {
+  for (const target of targets) {
+    const shared = targets.filter((t) => t.appid === target.appid).length > 1;
+    if (!baseline.needsSeed(target.appid, copyOf(target), shared)) continue;
+    try {
+      baseline.saveCopy(target.appid, copyOf(target), readSpool(target.spoolFilePath).map((r) => r.id));
+    } catch (err) {
+      debug.warn(`[ubisoft] baseline read failed for ${target.appid}: ${err}`);
+    }
+  }
+}
+
+// A spool that appeared mid-session beside another account's is judged by its own record times.
+function storedFor(target) {
+  const cache = baseline.loadCopy(target.appid, copyOf(target));
+  const otherAccount = cache?.copies && !cache.copies[copyOf(target)];
+  return target.firstSeenAfter && otherAccount ? null : cache;
+}
 
 async function handleChange(target, ctx) {
   try {
@@ -71,7 +91,7 @@ async function handleChange(target, ctx) {
     const records = readSpool(target.spoolFilePath);
     if (!records.length) return;
 
-    const known = baselineFor(target, cacheLoad(target.appid), records);
+    const known = baselineFor(target, storedFor(target), records);
 
     if (known) {
       const prev = new Set(known);
@@ -107,7 +127,7 @@ async function handleChange(target, ctx) {
       }
     }
 
-    cacheSave(target.appid, records.map((r) => r.id));
+    baseline.saveCopy(target.appid, copyOf(target), records.map((r) => r.id));
   } catch (err) {
     debug.warn(`[ubisoft] handleChange failed for ${target.appid}: ${err}`);
   }
@@ -132,18 +152,8 @@ module.exports.start = async (ctx) => {
 
   const titles = readTitles();
   const nameFor = (appid) => gameNameFor(appid, titles);
-  for (const target of targets) {
-    target.name = nameFor(target.appid);
-
-    // Seed the baseline up front so we never replay a back-catalogue of unlocks on launch.
-    if (!cacheLoad(target.appid)) {
-      try {
-        cacheSave(target.appid, readSpool(target.spoolFilePath).map((r) => r.id));
-      } catch (err) {
-        debug.warn(`[ubisoft] baseline read failed for ${target.appid}: ${err}`);
-      }
-    }
-  }
+  for (const target of targets) target.name = nameFor(target.appid);
+  seed(targets);
 
   // one watcher per user dir (several spools share it)
   const startedAt = moment().unix();
@@ -154,7 +164,7 @@ module.exports.start = async (ctx) => {
       const hit = matchSpoolTarget(dirTargets, name, spoolDir, startedAt);
       if (!hit) return;
       if (!hit.name) hit.name = nameFor(hit.appid);
-      changes.run(hit.appid, () => handleChange(hit, ctx));
+      changes.run(hit.spoolFilePath, () => handleChange(hit, ctx));
     });
     if (w) debug.log(`[ubisoft] watching ${dirTargets.length} spool(s) in ${spoolDir}`);
   }
@@ -196,6 +206,8 @@ module.exports._internal = {
   matchSpoolTarget,
   baselineFor,
   readTitles,
+  handleChange,
+  seed,
   indexedUplayName,
   cleanConfigTitle: cleanTitle,
 };

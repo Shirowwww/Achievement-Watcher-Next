@@ -375,6 +375,24 @@ function findGameForInterpreterChild(process, filepath, list = gameIndex) {
   return null;
 }
 
+// A recompiled console port's launcher starts its runtime from its own folder, and may then close.
+const PORT_SOURCES = new Set(['ps3 recomp', 'ps4 recomp']);
+const PORT_RUNTIME = /(?:^|[^a-z])(?:runtime|probe)(?:[^a-z]|$)/i;
+const PORT_TOOL = /^(?:python|ffmpeg|7z|unins|crash|updat|vc_?redist)/i;
+
+function findGameForPortRuntime(process, filepath, list = gameIndex) {
+  if (!filepath || PORT_TOOL.test(process)) return null;
+  const folder = path.dirname(path.resolve(filepath)).toLowerCase();
+  return (
+    (list || []).find((game) => {
+      if (!game || !PORT_SOURCES.has(String(game.source || '').toLowerCase())) return false;
+      const known = game.exePath || configuredExecutable(game.appid);
+      if (!known || !isUnderDir(path.dirname(known), filepath)) return false;
+      return PORT_RUNTIME.test(process) || folder === path.join(path.resolve(path.dirname(known)), 'bin').toLowerCase();
+    }) || null
+  );
+}
+
 /*
   GTA VI under a LARP-family runtime, told by its folder or by Meritline (meritline.runsGta6). Its
   install is often known nowhere, or in a muted folder (Downloads).
@@ -535,6 +553,8 @@ function saveSessionProgress(game, track = TimeTrack) {
   const seconds = game.timer.checkpoint();
   if (seconds <= 0) return Promise.resolve();
   return track(game.appid, seconds, { lastPlayed: game.lastPlayedPin || 0, session: game.timer.saved }).catch((err) => {
+    // Subtracted, not restored, so an overlapping checkpoint's seconds stay counted once.
+    game.timer.saved -= seconds;
     debug.error(err);
   });
 }
@@ -662,7 +682,7 @@ async function init() {
     // A spawned interpreter never matches by binary name; a known game's install folder is a
     // stronger signal than the generic mute-by-path filter below, so it is tried first and is never
     // muted by it (a bundled JRE regularly sits under Program Files, one of the muted roots).
-    let game = findMeritlineRuntime(process, filepath) || (games.length === 0 ? findGameForInterpreterChild(process, filepath) || findGameForConfiguredExe(filepath) : null);
+    let game = findMeritlineRuntime(process, filepath) || (games.length === 0 ? findGameForInterpreterChild(process, filepath) || findGameForPortRuntime(process, filepath) || findGameForConfiguredExe(filepath) : null);
     // The appid Steam (or umu) launched this process for; always '' on Windows.
     const launchAppid = tasklist.getLaunchAppid(pid);
 
@@ -914,6 +934,7 @@ module.exports = {
   findMeritlineRuntime,
   seedMeritlineSessions,
   findGameForInterpreterChild,
+  findGameForPortRuntime,
   findGameForConfiguredExe,
   shouldMuteBinary,
   candidateConfigDirs,

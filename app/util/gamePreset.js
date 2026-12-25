@@ -90,7 +90,8 @@ function copySettings(settings) {
   return copy;
 }
 
-function read() {
+// A locked file reads as empty for this call only, and throws when `strict`: a write must not start from nothing.
+function read({ strict = false } = {}) {
   if (cache) return cache;
   const map = new Map();
   try {
@@ -105,9 +106,22 @@ function read() {
     // No file yet, or an unreadable one: every game uses the global notification settings. A
     // corrupt one is moved aside first, so the next save does not erase the other games' overrides.
     if (err instanceof SyntaxError) quarantineCorruptFile(file());
+    else if (err.code !== 'ENOENT') {
+      if (strict) throw err;
+      return map;
+    }
   }
   cache = map;
   return cache;
+}
+
+// The map to change and save, or null while the file cannot be read.
+function readForChange() {
+  try {
+    return read({ strict: true });
+  } catch {
+    return null;
+  }
 }
 
 function getSettings(appid) {
@@ -134,7 +148,8 @@ function persist(map) {
 // kept unless named, since the game panel that saves the others knows nothing of it.
 function setSettings(appid, value) {
   if (appid == null || appid === '') return false;
-  const map = read();
+  const map = readForChange();
+  if (!map) return false;
   const key = String(appid);
   const settings = normalizeSettings(value);
   const namesMuted = Boolean(value) && typeof value === 'object' && 'muted' in value;
@@ -173,7 +188,8 @@ function renamePreset(fromName, toName) {
   const from = String(fromName == null ? '' : fromName).trim();
   const to = String(toName == null ? '' : toName).trim();
   if (!from || !to) return false;
-  const map = read();
+  const map = readForChange();
+  if (!map) return false;
   let changed = false;
   for (const settings of map.values()) {
     if (settings.preset !== from) continue;
@@ -194,7 +210,8 @@ function renamePreset(fromName, toName) {
 function removePreset(name) {
   const presetName = String(name == null ? '' : name).trim();
   if (!presetName) return false;
-  const map = read();
+  const map = readForChange();
+  if (!map) return false;
   let changed = false;
   for (const [appid, settings] of map) {
     if (settings.preset !== presetName) continue;

@@ -96,6 +96,15 @@ test('embed’s owned list stands in when galaxy-library answers nothing; a refu
   await assert.rejects(gogAccount.listOwned(refused, USER), /gog-reconnect/);
 });
 
+test('a list whose answer gives no total is read to its last page', async () => {
+  const client = fakeClient([
+    ['page_token=p2', { ok: true, body: { items: [item('b')], page_token: '0' } }],
+    ['achievements', { ok: true, body: { items: [item('a')], page_token: 'p2' } }],
+  ]);
+  const library = await gogAccount.importLibrary({ client, userId: USER, owned: [{ productId: '7', title: 'Game' }], lang: 'english' });
+  assert.deepEqual(library.games[0].achievements.map((a) => a.key), ['a', 'b']);
+});
+
 test('a build manifest yields the game’s client, compressed or not', () => {
   const productId = '1207658924';
   assert.deepEqual(gogAccount.parseManifestClient(gogAccount.decodeManifest(manifestBytes(productId)), productId), {

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { binaryMatchesProcess, buildBinaryIndex, buildSeededSessions, describeActiveGames } = require('../playtime/seed.js');
+const { binaryMatchesProcess, buildBinaryIndex, buildSeededSessions, describeActiveGames, relatedNames } = require('../playtime/seed.js');
 
 const gameIndex = [
   { appid: '100', name: 'Alpha', binary: 'alpha.exe', icon: 'a', source: 'GBE Fork' },
@@ -240,4 +240,9 @@ test('the library index outranks the old downloaded catalogue on a shared execut
   const index = buildBinaryIndex(list);
   assert.deepEqual(index.get('thelostcrown.exe').map((game) => game.appid), ['2751000']);
   assert.deepEqual(mergeGameIndexes(null, undefined), { list: [], yielded: [] });
+});
+
+test('an accented title is recognised by a folder spelled without accents', () => {
+  assert.equal(relatedNames('Röki', 'Roki'), true);
+  assert.equal(relatedNames('Röki', 'Editor'), false);
 });

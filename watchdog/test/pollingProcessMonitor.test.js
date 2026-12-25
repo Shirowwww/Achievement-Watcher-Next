@@ -184,3 +184,20 @@ test('a reused PID reports the exit and the new process, not silence', async () 
   assert.deepEqual(events.sort(), ['+notepad.exe:4242', '-game.exe:4242']);
   monitor.close();
 });
+
+test('a process id handed to another program ends the old one before it starts the new one', async () => {
+  const timers = createTimers();
+  const monitor = createPollingProcessMonitor({
+    initialProcesses: [{ pid: 7, process: 'launcher.sh' }],
+    list: async () => [{ pid: 7, process: 'game.x86_64' }],
+    ...timers,
+  });
+  const events = [];
+  monitor.on('creation', ([name]) => events.push(`start ${name}`));
+  monitor.on('deletion', ([name]) => events.push(`end ${name}`));
+
+  await monitor.poll();
+  monitor.close();
+
+  assert.deepEqual(events, ['end launcher.sh', 'start game.x86_64']);
+});

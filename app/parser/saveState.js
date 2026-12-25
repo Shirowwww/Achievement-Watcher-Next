@@ -10,7 +10,7 @@
 */
 
 const path = require('path');
-const { normalizeSaveEntry, readSiblingStats } = require('./emuSave.js');
+const { normalizeSaveEntry, readSiblingStats, readEpicStats } = require('./emuSave.js');
 const { applyLocalStatProgress } = require('./statProgress.js');
 const { addSavedStats } = require('./gbeStatFiles.js');
 const { parseUnlockTimeSeconds } = require('../util/unlockTime.js');
@@ -31,16 +31,23 @@ function tagRawStats(root, names) {
   if (!Array.isArray(root.__rawStatKeys)) Object.defineProperty(root, '__rawStatKeys', { value: known, enumerable: false, configurable: true });
 }
 
+// The stats kept beside a save file: Stats.ini for achievements.ini, stats.json for the Epic emulator.
+function siblingStats(saveFile) {
+  const file = String(saveFile || '');
+  if (/achievements\.ini$/i.test(file)) return readSiblingStats(path.dirname(file));
+  return /(achievements|stats)\.json$/i.test(file) ? readEpicStats(path.dirname(file)) : {};
+}
+
 /*
-  CODEX, RUNE and OnlineFix keep their stats in a Stats.ini beside achievements.ini: added to the
-  save as raw stats, never shadowing a real achievement entry (stat names come lower-cased, the
-  achievement keys keep their casing). Returns how many were added.
+  CODEX, RUNE, OnlineFix and the Epic emulator keep their stats in a file beside the save: added to
+  the save as raw stats, never shadowing a real achievement entry (ini stat names come lower-cased,
+  the achievement keys keep their casing). Returns how many were added.
 */
 function addSiblingStats(root, saveFile) {
-  if (!root || typeof root !== 'object' || !/achievements\.ini$/i.test(String(saveFile || ''))) return 0;
+  if (!root || typeof root !== 'object') return 0;
   const present = new Set(Object.keys(root).map((key) => String(key).toUpperCase()));
   const added = [];
-  for (const [name, value] of Object.entries(readSiblingStats(path.dirname(saveFile)))) {
+  for (const [name, value] of Object.entries(siblingStats(saveFile))) {
     if (present.has(String(name).toUpperCase())) continue;
     root[name] = value;
     added.push(name);
@@ -50,7 +57,7 @@ function addSiblingStats(root, saveFile) {
 }
 
 /*
-  Every stat a save's progress achievements read: Stats.ini beside the save file, then GBE's stats/
+  Every stat a save's progress achievements read: the stats beside the save file, then GBE's stats/
   files in each of the game's save folders. `schema` names the stats (statProgress.findProgressSchema).
 */
 function addSaveStats(root, { saveFile = null, folders = [], steamSettings = null, schema = [] } = {}) {

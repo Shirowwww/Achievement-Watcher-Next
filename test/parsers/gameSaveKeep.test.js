@@ -238,3 +238,16 @@ test('saves that were found but could not be copied are told apart from saves no
   assert.equal((await keep.secureSaves(saves, { backupDir: path.join(pc.root, 'backup'), toFolder })).copy.missed, true);
   assert.ok(!(await keep.secureSaves(await find(machine()), { toFolder })).copy.missed);
 });
+
+test('files left by a copy that was cut short do not join the next one', async () => {
+  const root = makeTempDir('aw-cloud-cut-');
+  const crack = path.join(root, 'crack');
+  const toFolder = path.join(root, 'gbe', '4242');
+  fs.mkdirSync(path.join(crack, 'SteamData'), { recursive: true });
+  fs.writeFileSync(path.join(crack, 'SteamData', 'slot1.sav'), 'new');
+  fs.mkdirSync(path.join(toFolder, 'remote.aw-partial'), { recursive: true });
+  fs.writeFileSync(path.join(toFolder, 'remote.aw-partial', 'deleted.sav'), 'old');
+
+  assert.equal(await keep.carryCloudSaves({ appid: '4242', crackDirs: [crack], toFolder }), 1);
+  assert.deepEqual(fs.readdirSync(path.join(toFolder, 'remote')), ['slot1.sav']);
+});

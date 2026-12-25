@@ -126,3 +126,22 @@ test('a settings file locked for a moment is read again, not reset', (t) => {
   assert.equal(options.general.theme, 'user:MyTheme');
   assert.match(realRead(file, 'utf8'), /theme\s*=\s*user:MyTheme/);
 });
+
+test('a settings file that stays locked is never replaced by the defaults, at load or at the next save', async (t) => {
+  const { file } = withConfig(COMPLETE);
+  const realRead = fs.readFileSync;
+  const locked = t.mock.method(fs, 'readFileSync', (target, ...rest) => {
+    if (target === file) throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' });
+    return realRead(target, ...rest);
+  });
+
+  const options = settings.load();
+  locked.mock.restore();
+
+  assert.equal(options.general.onboardingCompleted, true, 'only a missing file starts onboarding');
+  await assert.rejects(settings.save(options), /could not be read/);
+  assert.equal(fs.readFileSync(file, 'utf8'), COMPLETE);
+
+  await settings.save(settings.load());
+  assert.equal(settings.load().general.theme, 'user:MyTheme', 'once read again, it saves as usual');
+});

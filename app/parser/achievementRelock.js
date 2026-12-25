@@ -339,7 +339,7 @@ function stateEdits(game, ctx, readerFiles) {
 function manualKey(game, name) {
   const file = manualUnlock.sidecarFile();
   if (!file) return null;
-  const entries = manualUnlock.readMap(file)[manualUnlock.gameKey(game.appid, game.source)] || {};
+  const entries = manualUnlock.getEntriesForGame(manualUnlock.readMap(file), game.appid, game.source);
   return Object.keys(entries).find((key) => text.sameName(key, name)) || null;
 }
 
@@ -494,9 +494,8 @@ function clearManual(relockPlan, dir, manifest, errors) {
   const sidecar = manualUnlock.sidecarFile();
   if (!sidecar) return true;
   try {
-    const map = manualUnlock.readMap(sidecar);
-    const key = manualUnlock.gameKey(relockPlan.appid, relockPlan.source);
-    manifest.manualUnlocks = { source: relockPlan.source, entries: { ...map[key] } };
+    const map = manualUnlock.readMap(sidecar, { strict: true });
+    manifest.manualUnlocks = { source: relockPlan.source, entries: { ...manualUnlock.getEntriesForGame(map, relockPlan.appid, relockPlan.source) } };
     reset.writeManifest(dir, manifest);
     let changed = false;
     let current = map;

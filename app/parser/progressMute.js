@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
 const CACHE_MS = 2000;
 
@@ -22,11 +23,13 @@ function file() {
   return path.join(cfgDir || '', 'progressMute.json');
 }
 
-function read() {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function read({ strict = false } = {}) {
   try {
     const a = JSON.parse(fs.readFileSync(file(), 'utf8'));
     return new Set((Array.isArray(a) ? a : []).map(String));
-  } catch {
+  } catch (err) {
+    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
     return new Set();
   }
 }
@@ -40,13 +43,12 @@ function muted() {
 module.exports.isMuted = (appid) => Boolean(appid) && muted().has(String(appid));
 
 module.exports.toggle = (appid) => {
-  const set = read();
+  const set = read({ strict: true });
   const key = String(appid);
   if (set.has(key)) set.delete(key);
   else set.add(key);
   try {
-    fs.mkdirSync(path.dirname(file()), { recursive: true });
-    fs.writeFileSync(file(), JSON.stringify([...set]), 'utf8');
+    writeFileAtomicSync(file(), JSON.stringify([...set]));
   } catch {
     /* best-effort: a failed write just leaves the previous state */
   }

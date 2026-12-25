@@ -215,12 +215,14 @@ function productMappingsFile() {
 // Ubisoft product id -> Steam AppID, learned automatically for products the shipped table does not
 // list. Read only AFTER that table: a learned answer must never overrule a curated one. Distinct
 // from uplay-r2-mappings.json, which holds the user's own per-installation choices.
-function readProductMappings() {
+// `strict` is for a read followed by a write, as in readMappingOverrides.
+function readProductMappings({ strict = false } = {}) {
   try {
     const parsed = JSON.parse(fs.readFileSync(productMappingsFile(), 'utf8'));
     const games = parsed && parsed.format === 1 && parsed.games && typeof parsed.games === 'object' ? parsed.games : {};
     return games;
-  } catch {
+  } catch (err) {
+    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
     return {}; // absent or unreadable: nothing has been learned yet
   }
 }
@@ -238,9 +240,9 @@ function saveProductMapping({ uplayId, steamAppid, steamName = '' } = {}) {
   const appid = String(steamAppid || '').trim();
   const file = productMappingsFile();
   if (!/^\d+$/.test(id) || !/^\d+$/.test(appid) || !file) return false;
-  const games = readProductMappings();
-  games[id] = { steamAppid: appid, steamName: String(steamName || '').slice(0, 300), learnedAt: new Date().toISOString() };
   try {
+    const games = readProductMappings({ strict: true });
+    games[id] = { steamAppid: appid, steamName: String(steamName || '').slice(0, 300), learnedAt: new Date().toISOString() };
     fs.mkdirSync(path.dirname(file), { recursive: true });
     writeFileAtomic(file, JSON.stringify({ format: 1, games }, null, 2));
     return true;
@@ -270,8 +272,10 @@ function saveObjectiveMap({ steamAppid, prefix = '', objectiveIds } = {}) {
   try {
     const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (parsed && typeof parsed.games === 'object' && parsed.games) stored = { format: 1, games: parsed.games };
-  } catch {
-    /* absent or unreadable: start a fresh table rather than lose the repair */
+  } catch (err) {
+    // Locked for a moment: the tables of the other games are fine, this one is written at the next repair.
+    if (!(err instanceof SyntaxError) && err.code !== 'ENOENT') return false;
+    /* absent or damaged: start a fresh table rather than lose the repair */
   }
   stored.games[appid] = { prefix: String(prefix || ''), ids };
   try {
@@ -291,7 +295,8 @@ function mappingInstallKey(gameDir) {
   }
 }
 
-function readMappingOverrides() {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function readMappingOverrides({ strict = false } = {}) {
   try {
     const parsed = JSON.parse(fs.readFileSync(mappingOverridesFile(), 'utf8'));
     const entries = parsed && Array.isArray(parsed.mappings) ? parsed.mappings : [];
@@ -302,7 +307,8 @@ function readMappingOverrides() {
         /^\d+$/.test(String(entry.steamAppid || '')) &&
         (!entry.uplayId || /^\d+$/.test(String(entry.uplayId)))
     );
-  } catch {
+  } catch (err) {
+    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
     return [];
   }
 }
@@ -356,7 +362,7 @@ function saveSteamMappingOverride({ gameDir, uplayId = '', steamAppid, steamName
   if (nativeId && !/^\d+$/.test(nativeId)) throw new Error('saveSteamMappingOverride: uplayId must be numeric');
   if (!/^\d+$/.test(catalogId)) throw new Error('saveSteamMappingOverride: steamAppid must be numeric');
 
-  const entries = readMappingOverrides().filter((entry) => mappingInstallKey(entry.gameDir) !== key);
+  const entries = readMappingOverrides({ strict: true }).filter((entry) => mappingInstallKey(entry.gameDir) !== key);
   const stored = {
     gameDir: path.resolve(gameDir),
     uplayId: nativeId,
@@ -753,21 +759,45 @@ function mappingResult(hit) {
     : null;
 }
 
+// The whole title stored around `at`: the one its length byte announces, else the printable run it sits in.
+function storedTitleAt(text, at, length) {
+  const isText = (value) => !/[\u0000-\u001f\ufffd]/.test(value);
+  const declared = at > 0 ? text.charCodeAt(at - 1) : 0;
+  if (declared >= length && declared < 128) {
+    const whole = Buffer.from(text.slice(at, at + declared)).subarray(0, declared).toString('utf8');
+    if (Buffer.byteLength(whole) === declared && isText(whole)) return whole;
+  }
+  const before = text.slice(0, at).match(/[^\u0000-\u001f\ufffd]*$/)[0];
+  return before + text.slice(at).match(/^[^\u0000-\u001f\ufffd]*/)[0];
+}
+
+// `lowered` is `text` in lower case, position for position: the length bytes are read from `text`.
+function storesTitle({ text, lowered }, title) {
+  const wanted = title.toLocaleLowerCase();
+  for (let at = lowered.indexOf(wanted); at !== -1; at = lowered.indexOf(wanted, at + 1)) {
+    if (fuzzyAppid.sameTitle(storedTitleAt(text, at, Buffer.byteLength(wanted)), title)) return true;
+  }
+  return false;
+}
+
 // uplay_install.state is a small protobuf-like binary written by Ubisoft's installer. It contains
 // the canonical product title as UTF-8 even when a repack renamed the parent folder. Match the
-// longest known title embedded in the file; longest-first avoids a base title stealing a remaster or
-// edition whose name contains it. No protobuf schema is required and malformed files fail closed.
+// longest known title embedded in the file, and only where it is the whole title stored there: "Far Cry"
+// is in "Far Cry 5" too. No protobuf schema is required and malformed files fail closed.
 function resolveMappingFromInstallState(gameDir, map) {
   if (!gameDir) return null;
   const stateFile = path.join(gameDir, 'uplay_install.state');
   try {
     const stat = fs.statSync(stateFile);
     if (!stat.isFile() || stat.size <= 0 || stat.size > 8 * 1024 * 1024) return null;
-    const stateText = fs.readFileSync(stateFile, 'utf8').toLocaleLowerCase();
+    const text = fs.readFileSync(stateFile, 'utf8');
+    const lowered = text.toLocaleLowerCase();
+    // A few letters grow when lower-cased, and the positions no longer match.
+    const state = { text: lowered.length === text.length ? text : lowered, lowered };
     const candidates = map
       .flatMap((entry) => [entry.uplay_name, entry.steam_name].filter(Boolean).map((title) => ({ entry, title: String(title) })))
       .sort((a, b) => Buffer.byteLength(b.title, 'utf8') - Buffer.byteLength(a.title, 'utf8'));
-    const match = candidates.find(({ title }) => stateText.includes(title.toLocaleLowerCase()));
+    const match = candidates.find(({ title }) => storesTitle(state, title));
     return match ? mappingResult(match.entry) : null;
   } catch {
     return null;

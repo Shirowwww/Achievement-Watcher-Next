@@ -320,7 +320,7 @@ function readEaDesktopVerboseLog(logFilePath) {
     const contentId = parseEaContentIdFromAchievementSet(achievementSet);
     const gameInfo = gameInfoByContentId.get(contentId) || {};
     const achievements = [];
-    const achievementRegex = /<Achievement\b([^>]*)\/>/gi;
+    const achievementRegex = /<Achievement\b((?:[^>"]|"[^"]*")*)\/>/gi; // a text may hold a bare ">"
     let achievementMatch = null;
     while ((achievementMatch = achievementRegex.exec(setMatch[2]))) {
       const achievement = normalizeEaAchievement(parseXmlAttributes(achievementMatch[1]));
@@ -343,7 +343,7 @@ function readEaDesktopVerboseLog(logFilePath) {
   }
 
   const completionEventsBySet = new Map();
-  const responseRegex = /<Response\b[^>]*>\s*<Achievement\b([^>]*?)\/>\s*<\/Response>/gis;
+  const responseRegex = /<Response\b[^>]*>\s*<Achievement\b((?:[^>"]|"[^"]*")*?)\/>\s*<\/Response>/gis;
   let responseMatch = null;
   while ((responseMatch = responseRegex.exec(text))) {
     const achievement = normalizeEaAchievement(parseXmlAttributes(responseMatch[1]));

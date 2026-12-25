@@ -212,8 +212,7 @@ function plan(game, options = {}) {
     const file = manualUnlock.sidecarFile();
     if (!file) return 0;
     const map = manualUnlock.readMap(file);
-    const entries = map[manualUnlock.gameKey(appid, game && game.source)];
-    return entries ? Object.keys(entries).length : 0;
+    return Object.keys(manualUnlock.getEntriesForGame(map, appid, game && game.source)).length;
   })();
 
   /*
@@ -329,7 +328,7 @@ function clearManualEntries(resetPlan, dir, manifest, errors) {
   const sidecar = manualUnlock.sidecarFile();
   if (!sidecar || !(resetPlan.manualEntries > 0)) return true;
   try {
-    const { map: updated, removed } = manualUnlock.clearGame(manualUnlock.readMap(sidecar), resetPlan.appid, resetPlan.source);
+    const { map: updated, removed } = manualUnlock.clearGame(manualUnlock.readMap(sidecar, { strict: true }), resetPlan.appid, resetPlan.source);
     if (!removed) return true;
     manifest.manualUnlocks = { source: resetPlan.source || '', entries: removed };
     writeManifest(dir, manifest);
@@ -498,7 +497,7 @@ function restore(appid, backupId, { registry, atomic = true } = {}) {
     const sidecar = manualUnlock.sidecarFile();
     if (sidecar) {
       try {
-        const map = manualUnlock.readMap(sidecar);
+        const map = manualUnlock.readMap(sidecar, { strict: true });
         map[manualUnlock.gameKey(appid, manifest.manualUnlocks.source)] = manifest.manualUnlocks.entries;
         manualUnlock.writeMap(sidecar, map);
       } catch (err) {

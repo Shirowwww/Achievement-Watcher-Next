@@ -75,3 +75,30 @@ test('Steam appid markers are confirmation hints, never automatic mappings', (t)
     'the marker is not trusted until the user confirms it'
   );
 });
+
+function installedAs(t, state) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-uplay-state-'));
+  uplayR2.setUserDataPath(path.join(root, 'userData'));
+  t.after(() => {
+    uplayR2.setUserDataPath('');
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  fs.writeFileSync(path.join(root, 'uplay_install.state'), state);
+  const mapping = uplayR2.resolveSteamMapping({ gameDir: root });
+  return mapping && mapping.steam_name;
+}
+const field = (tag, text) => Buffer.concat([Buffer.from([tag, Buffer.byteLength(text)]), Buffer.from(text)]);
+
+for (const title of ['Far Cry 5', "Assassin's Creed Unity", 'Prince of Persia: The Sands of Time Remake']) {
+  test(`an install named "${title}" is not taken for a game whose title it contains`, (t) => {
+    assert.equal(installedAs(t, Buffer.concat([field(0x0a, title), Buffer.from([0x10, 0x01])])), null);
+  });
+}
+
+test('an install names its own game, whatever field follows the title', (t) => {
+  assert.equal(installedAs(t, Buffer.concat([Buffer.from([0x08, 0x01]), field(0x12, 'Far Cry'), field(0x32, 'x64')])), 'Far Cry®');
+});
+
+test('an install named after an edition is still that game', (t) => {
+  assert.equal(installedAs(t, field(0x0a, 'Anno 1800 Gold Edition')), 'Anno 1800');
+});

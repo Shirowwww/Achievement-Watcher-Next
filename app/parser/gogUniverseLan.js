@@ -580,11 +580,13 @@ function installsFilePath(userDataPath) {
   return userDataPath ? path.join(userDataPath, 'cfg', INSTALLS_FILE) : '';
 }
 
-function readInstalls(userDataPath) {
+// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
+function readInstalls(userDataPath, { strict = false } = {}) {
   try {
     const parsed = JSON.parse(fs.readFileSync(installsFilePath(userDataPath), 'utf8'));
     return parsed && Array.isArray(parsed.installs) ? parsed.installs.filter((entry) => entry && entry.gameDir && entry.gogAppId) : [];
-  } catch {
+  } catch (err) {
+    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
     return [];
   }
 }
@@ -609,9 +611,9 @@ function recordInstall({ userDataPath, gameDir, gogAppId }) {
   const file = installsFilePath(userDataPath);
   if (!file || !gameDir || !gogAppId) return false;
   const resolved = path.resolve(gameDir);
-  const installs = readInstalls(userDataPath).filter((entry) => path.resolve(entry.gameDir) !== resolved);
-  installs.push({ gameDir: resolved, gogAppId: String(gogAppId), updatedAt: new Date().toISOString() });
   try {
+    const installs = readInstalls(userDataPath, { strict: true }).filter((entry) => path.resolve(entry.gameDir) !== resolved);
+    installs.push({ gameDir: resolved, gogAppId: String(gogAppId), updatedAt: new Date().toISOString() });
     writeInstallsFile(file, installs);
     return true;
   } catch {
@@ -623,8 +625,8 @@ function removeInstall({ userDataPath, gameDir }) {
   const file = installsFilePath(userDataPath);
   if (!file || !gameDir) return false;
   const resolved = path.resolve(gameDir);
-  const installs = readInstalls(userDataPath).filter((entry) => path.resolve(entry.gameDir) !== resolved);
   try {
+    const installs = readInstalls(userDataPath, { strict: true }).filter((entry) => path.resolve(entry.gameDir) !== resolved);
     writeInstallsFile(file, installs);
     return true;
   } catch {
