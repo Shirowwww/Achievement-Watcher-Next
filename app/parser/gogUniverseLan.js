@@ -153,6 +153,24 @@ function findGogInstallRoot(dir) {
   return null;
 }
 
+/*
+  What Game Health needs about a GOG copy: null unless the folder carries GOG's marker and a Galaxy
+  dll that is still GOG's own. UniverseLAN's server, or Nemirtingas' settings file, beside that dll
+  means another Galaxy emulator already answers the game.
+*/
+function plainGogCopy(dir) {
+  const root = findGogInstallRoot(dir);
+  if (!root || !hasGalaxyDll(root)) return null;
+  const answered = findGalaxyDlls(root).some((dll) => {
+    try {
+      return fs.readdirSync(path.dirname(dll.file)).some((name) => /^(universelanserver(64)?\.exe|nemirtingasgalaxyemu.*)$/i.test(name));
+    } catch {
+      return false;
+    }
+  });
+  return answered ? null : { root, gogAppId: findGogAppId(root) || '' };
+}
+
 const RECORDED_INSTALLS_TTL_MS = 60 * 1000;
 let recordedInstalls = { at: 0, dirs: [] };
 
@@ -756,6 +774,7 @@ async function getSchema(appid, { steamIdForGogId, readSteamSchema, log = noopLo
 }
 
 module.exports = {
+  plainGogCopy,
   SERVER_NAMES,
   DATA_FOLDER_NAMES,
   BACKUP_DIR_NAME,

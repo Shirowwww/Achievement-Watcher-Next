@@ -95,10 +95,16 @@ When a folder cannot be used, AW Next says why: it holds no readable unlock file
 achievements, or an **EA app** release, whose achievements live on the EA account and come through
 the EA source instead.
 
-Four cases have their own handling:
+Five cases have their own handling:
 
 - **Goldberg SocialClub**: the Rockstar variant, with its own switch. It also lists Razor1911's GTA IV
   Complete Edition, which records no unlocks; Game Health offers to switch it to GBE Fork.
+- **Red Dead Redemption 1 and 2**: an offline copy records no achievements, even with a Steam emulator. A mod
+  writes them where AW Next reads them. For
+  [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054), load your save and press F5
+  in the game: it also brings back what you had already done. The one for
+  [Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) works by itself but only counts
+  achievements earned after you install it, and we have not tested it ourselves.
 - **anadius (EA)**: unlocks from anadius' EA emulator are read with no setup and matched to the game's
   Steam achievements. A game no longer sold on Steam is not found.
 - **RUNE Ubisoft Connect**: found without adding a folder, and follows the **RUNE (Uplay R2)** switch.

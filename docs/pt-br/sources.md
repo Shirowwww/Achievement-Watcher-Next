@@ -76,9 +76,10 @@ Uma cópia portátil de CODEX, RUNE ou CPY guarda os saves dentro da pasta do jo
 
 Quando uma pasta não pode ser usada, o AW Next diz por quê: ela não tem nenhum arquivo de conquistas legível, nada relacionado a conquistas, ou uma versão do **app EA**, cujas conquistas ficam na conta EA e chegam pela fonte EA.
 
-Quatro casos têm tratamento próprio:
+Cinco casos têm tratamento próprio:
 
 - **Goldberg SocialClub**: a variante da Rockstar, com seu próprio interruptor. Também lista o GTA IV Complete Edition da Razor1911, que não registra conquistas; o Game Health oferece passá-lo para o GBE Fork.
+- **Red Dead Redemption 1 e 2**: uma cópia offline não registra conquistas, nem com um emulador Steam. Um mod as grava onde o AW Next as lê. No [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054), carregue o seu save e aperte F5 no jogo: ele também traz de volta o que você já tinha feito. O do [Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) funciona sozinho, mas só conta as conquistas obtidas depois de instalado, e nós não o testamos.
 - **anadius (EA)**: as conquistas do emulador de EA do anadius são lidas sem configurar nada e associadas às conquistas Steam do jogo. Um jogo que não é mais vendido na Steam não é encontrado.
 - **RUNE Ubisoft Connect**: é encontrado sem adicionar pastas e segue o interruptor **RUNE (Uplay R2)**.
 - **Uplay R2**: jogos da Ubisoft que usam o loader Goldberg Uplay. As ferramentas deles ficam em **Configurações > Ubisoft / Uplay R1/R2**; veja [Configuração do Uplay R2](uplay-r2.md).

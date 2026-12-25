@@ -76,9 +76,10 @@ Una copia portable CODEX, RUNE o CPY tiene i salvataggi nella cartella del gioco
 
 Quando una cartella non si può usare, AW Next spiega perché: non contiene file di obiettivi leggibili, niente che riguardi gli obiettivi, oppure una release dell'**app EA**, i cui obiettivi stanno sull'account EA e arrivano dalla sorgente EA.
 
-Quattro casi hanno una gestione a parte:
+Cinque casi hanno una gestione a parte:
 
 - **Goldberg SocialClub**: la variante Rockstar, con il suo interruttore. Elenca anche GTA IV Complete Edition di Razor1911, che non registra obiettivi; Game Health propone di passarlo a GBE Fork.
+- **Red Dead Redemption 1 e 2**: una copia offline non registra obiettivi, nemmeno con un emulatore Steam. Una mod li scrive dove AW Next li legge. Per [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054), carica il salvataggio e premi F5 nel gioco: recupera anche quello che avevi già fatto. Quella per [Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) funziona da sola, ma conta solo gli obiettivi ottenuti dopo l'installazione, e non l'abbiamo provata di persona.
 - **anadius (EA)**: gli obiettivi dell'emulatore EA di anadius vengono letti senza configurazione e associati agli obiettivi Steam del gioco. Un gioco non più in vendita su Steam non viene trovato.
 - **RUNE Ubisoft Connect**: viene trovato senza aggiungere cartelle e segue l'interruttore **RUNE (Uplay R2)**.
 - **Uplay R2**: giochi Ubisoft che usano il loader Goldberg Uplay. I loro strumenti sono in **Impostazioni > Ubisoft / Uplay R1/R2**; vedi [Configurazione di Uplay R2](uplay-r2.md).

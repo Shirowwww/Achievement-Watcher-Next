@@ -33,6 +33,10 @@ techniczne** na dole zawierają każdą surową wartość: naciśnij **Kopiuj** 
 Niektóre gry nic nie zapisują offline, niezależnie od konfiguracji: Halo: Campaign Evolved i
 The Crew Motorfest dostają osiągnięcia z serwerów wydawcy. Ich panel to mówi.
 
+Kopia offline Red Dead Redemption lub Red Dead Redemption 2 to szczególny przypadek: jej osiągnięcia może
+zapisać tylko mod. Po godzinie gry bez żadnego zapisu panel go wskazuje. Zobacz
+[Zgodne źródła](sources.md#steam-compatible-saves).
+
 ## Kontrole {#the-checks}
 
 | Kontrola | Na co odpowiada | Zwykła poprawka |
@@ -69,6 +73,8 @@ nie uda się w połowie, przywraca każdy plik.
 | **Pobierz liczniki postępu** | Pyta Steam, który licznik napędza każde osiągnięcie. Nic nie zapisuje w folderze gry. |
 | **Napraw obsługę osiągnięć Ubisoft** | Przepisuje ustawienia loadera gry Ubisoft, najpierw kopiując każdy plik. Zobacz [Konfiguracja Uplay](uplay-r2.md). |
 | **Włącz osiągnięcia offline** | Dla gry Ubisoft, która nigdy nie prosi o osiągnięcia, bo uważa się za wylogowaną. Naciśnij ponownie, aby usunąć. Zobacz [Konfiguracja Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
+| **Zastosuj poprawkę osiągnięć GOG** | Dla gry GOG skonfigurowanej z emulatorem Steam, którego nigdy nie używa: instaluje UniverseLAN, tę samą poprawkę co w menu pod prawym przyciskiem, i zachowuje oryginalną dll Galaxy. Tylko Windows. Najpierw skopiuj zapisy gry w bezpieczne miejsce. |
+| **Otwórz stronę moda** | Otwiera stronę moda, który zapisuje osiągnięcia tej gry. AW Next niczego nie pobiera. |
 | **Obserwuj tę grę** | Dodaje grę do śledzenia w tle, żeby zapisywać czas gry i odblokowania. |
 | **Włącz powiadomienia o postępie** | Przywraca powiadomienia o postępie wyciszonej gry. |
 | **Wyślij powiadomienie testowe** | Wysyła powiadomienie z nazwą i obrazem tej gry, tą samą drogą co prawdziwe. |
@@ -106,6 +112,8 @@ nie uda się w połowie, przywraca każdy plik.
 | *Brak skonfigurowanego źródła osiągnięć* | Zastosuj poprawkę emulatora albo dodaj folder, w którym gra zapisuje osiągnięcia. |
 | *Obsługiwane przez RUNE, lista osiągnięć jest pusta* | Niektóre gry sprawdzają listę RUNE, zanim cokolwiek odblokują, i przestają działać, gdy jest pusta. **Uzupełnij listę osiągnięć**, a potem zagraj ponownie. |
 | *Ponad godzina gry i żadne osiągnięcie nie zapisane* | Crack najpewniej nigdy nie zapisuje osiągnięć. Użyj **Przełącz na obsługiwany emulator**, jeśli jest dostępne; w przeciwnym razie sprawdź, czy gra startuje z własnego folderu. |
+| *To wersja GOG tej gry* | Wysyła osiągnięcia do GOG Galaxy, więc emulator Steam niczego nie zapisuje. Skopiuj zapisy, a potem **Zastosuj poprawkę osiągnięć GOG**. |
+| *Kopia Red Dead Redemption, która nie jest zalogowana do Rockstar* | Zainstaluj moda wskazanego w [Zgodne źródła](sources.md#steam-compatible-saves). |
 | *Plik identyfikatora gry*, ze skrótem Steam do tej gry | **Uzupełnij ustawienia emulatora** zapisuje brakujący `steam_appid.txt` obok programu, który uruchamia skrót. |
 
 <div align="center">

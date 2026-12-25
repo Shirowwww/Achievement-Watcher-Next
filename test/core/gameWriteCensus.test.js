@@ -70,7 +70,6 @@ const CENSUS = {
     installDlls: [1, RIGHT_CLICK_FIX],
     applyBypass: [1, RIGHT_CLICK_FIX],
     applyCommunityStats: [1, RIGHT_CLICK_FIX],
-    'installer.repair': [1, 'GOG UniverseLAN fix: journaledRepair'],
     seedRuntimeSave: [1, 'Fix all: bulkRecord'],
     'achievementReset.run': [2, 'own transaction: backup first, achievementReset.rollBack on any failure'],
     'achievementReset.restore': [1, 'own transaction: atomic restore, taken back whole on any failure'],
@@ -90,6 +89,7 @@ const CENSUS = {
     'goldberg.repair': [2, 'schema repair and artwork recheck: autoRecord'],
   },
   'ui/gameHealthPanel.js': {
+    'installer.repair': [1, 'GOG UniverseLAN fix: journaledRepair'],
     'repairJournal.undo': [2, 'a dry run, then the all-or-nothing undo (its own guard record)'],
     turnOfflineModeOff: [1, 'journaledRepair'],
     restoreOfflineMode: [1, 'journaledRepair'],

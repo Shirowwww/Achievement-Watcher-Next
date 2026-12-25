@@ -76,9 +76,10 @@ AW Next 读取 Steam 模拟器写入的文件：**Goldberg** 和 **GBE Fork** (A
 
 当某个文件夹无法使用时，AW Next 会说明原因：其中没有可读取的成就文件、没有与成就相关的内容，或者是 **EA 应用** 的版本，其成就保存在 EA 账号中，会通过 EA 来源读取。
 
-有四种情况单独处理：
+有五种情况单独处理：
 
 - **Goldberg SocialClub**：Rockstar 的变体，有自己的开关。它也会列出 Razor1911 的 GTA IV Complete Edition，但该版本不记录成就；Game Health 会建议将其切换到 GBE Fork。
+- **Red Dead Redemption 1 和 2**：离线版本即使使用 Steam 模拟器也不记录成就。模组会将成就写到 AW Next 能读取的位置。对于 [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054)，载入存档后在游戏中按 F5：之前已完成的内容也会找回来。[Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) 的模组会自动运行，但只统计安装之后获得的成就，而且我们没有亲自测试过。
 - **anadius (EA)**：anadius 的 EA 模拟器中的成就无需设置即可读取，并与该游戏的 Steam 成就对应。已不在 Steam 上销售的游戏无法找到。
 - **RUNE Ubisoft Connect**：无需添加文件夹即可找到，跟随 **RUNE (Uplay R2)** 开关。
 - **Uplay R2**：使用 Goldberg Uplay 加载器的 Ubisoft 游戏。相关工具在 **设置 > Ubisoft / Uplay R1/R2** 中；参阅 [Uplay R2 设置](uplay-r2.md)。

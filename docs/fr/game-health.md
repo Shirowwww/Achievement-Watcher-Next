@@ -35,6 +35,10 @@ un rapport de bug.
 Certains jeux n'enregistrent rien hors ligne, quelle que soit la configuration : Halo: Campaign
 Evolved et The Crew Motorfest reçoivent leurs succès des serveurs de l'éditeur. Leur panneau le dit.
 
+Une copie hors ligne de Red Dead Redemption ou de Red Dead Redemption 2 est un cas à part : seul un mod
+peut enregistrer ses succès. Après une heure de jeu sans rien d'enregistré, le panneau le nomme. Voir
+[Sources compatibles](sources.md#steam-compatible-saves).
+
 ## Les vérifications {#the-checks}
 
 | Vérification | Ce qu'elle dit | Correction habituelle |
@@ -71,6 +75,8 @@ votre accord, et une réparation qui échoue en cours de route remet tous les fi
 | **Récupérer les compteurs de progression** | Demande à Steam quel compteur fait avancer chaque succès. N'écrit rien dans le dossier du jeu. |
 | **Réparer la prise en charge des succès Ubisoft** | Réécrit les réglages du loader d'un jeu Ubisoft, chaque fichier étant copié d'abord. Voir [Configuration Uplay](uplay-r2.md). |
 | **Activer les succès hors connexion** | Pour un jeu Ubisoft qui ne demande jamais ses succès parce qu'il se croit déconnecté. Appuyez de nouveau pour l'enlever. Voir [Configuration Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
+| **Appliquer le correctif de succès GOG** | Pour un jeu GOG configuré avec un émulateur Steam, qu'il n'utilise jamais : installe UniverseLAN, le même correctif que dans le menu clic droit, et garde la dll Galaxy d'origine. Windows uniquement. Copiez d'abord vos sauvegardes en lieu sûr. |
+| **Ouvrir la page du mod** | Ouvre la page du mod qui enregistre les succès de ce jeu. AW Next ne télécharge rien. |
 | **Surveiller ce jeu** | Ajoute le jeu au suivi en arrière-plan, pour enregistrer le temps de jeu et les déblocages. |
 | **Réactiver les notifications de progression** | Rallume les notifications de progression d'un jeu que vous aviez coupé. |
 | **Envoyer une notification de test** | Envoie une notification avec le nom et l'image de ce jeu, par le même chemin qu'une vraie. |
@@ -108,6 +114,8 @@ votre accord, et une réparation qui échoue en cours de route remet tous les fi
 | *Aucune source de succès configurée* | Appliquez un fix émulateur, ou ajoutez le dossier où le jeu enregistre ses succès. |
 | *Pris en charge par RUNE, sa liste de succès est vide* | Certains jeux vérifient la liste de RUNE avant de débloquer quoi que ce soit et s'arrêtent si elle est vide. **Remplir la liste des succès**, puis rejouez. |
 | *Plus d'une heure de jeu et aucun succès enregistré* | Le crack n'enregistre probablement jamais les succès. Utilisez **Passer à l'émulateur pris en charge** s'il est proposé ; sinon vérifiez que le jeu démarre depuis son propre dossier. |
+| *C'est la version GOG du jeu* | Elle envoie ses succès à GOG Galaxy, donc un émulateur Steam n'enregistre rien. Copiez vos sauvegardes, puis **Appliquer le correctif de succès GOG**. |
+| *Une copie de Red Dead Redemption qui n'est pas connectée à Rockstar* | Installez le mod indiqué dans [Sources compatibles](sources.md#steam-compatible-saves). |
 | *Fichier d'identification*, avec un raccourci Steam vers ce jeu | **Compléter les réglages de l'émulateur** écrit le `steam_appid.txt` manquant à côté du programme que lance le raccourci. |
 
 <div align="center">

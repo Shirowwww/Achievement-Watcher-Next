@@ -34,6 +34,10 @@ La frase sotto lo stato dà la causa, e un pulsante di riparazione corregge prop
 Alcuni giochi non salvano nulla offline, comunque siano configurati: Halo: Campaign Evolved e
 The Crew Motorfest ricevono gli obiettivi dai server dell'editore. Il loro pannello lo dice.
 
+Una copia offline di Red Dead Redemption o Red Dead Redemption 2 è un caso particolare: solo una mod
+può registrare i suoi obiettivi. Dopo un'ora di gioco senza nulla di registrato, il pannello la indica. Vedi
+[Sorgenti compatibili](sources.md#steam-compatible-saves).
+
 ## I controlli {#the-checks}
 
 | Controllo | Cosa risponde | Correzione abituale |
@@ -70,6 +74,8 @@ riparazione che fallisce a metà rimette ogni file al suo posto.
 | **Recupera i contatori di progresso** | Chiede a Steam quale contatore fa avanzare ogni obiettivo. Non scrive nulla nella cartella del gioco. |
 | **Ripara il supporto agli obiettivi Ubisoft** | Riscrive le impostazioni del loader di un gioco Ubisoft, copiando prima ogni file. Vedi [Configurazione Uplay](uplay-r2.md). |
 | **Attiva gli obiettivi offline** | Per un gioco Ubisoft che non chiede mai gli obiettivi perché crede di essere disconnesso. Premilo di nuovo per toglierlo. Vedi [Configurazione Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
+| **Applica la correzione per gli obiettivi GOG** | Per un gioco GOG configurato con un emulatore Steam, che non usa mai: installa UniverseLAN, la stessa correzione del menu del tasto destro, e conserva la dll Galaxy originale. Solo Windows. Prima copia i salvataggi in un posto sicuro. |
+| **Apri la pagina della mod** | Apre la pagina della mod che registra gli obiettivi di questo gioco. AW Next non scarica nulla. |
 | **Monitora questo gioco** | Aggiunge il gioco al monitoraggio in background, per registrare tempo di gioco e sblocchi. |
 | **Riattiva le notifiche di progresso** | Riaccende le notifiche di progresso di un gioco che avevi silenziato. |
 | **Invia una notifica di prova** | Invia una notifica con nome e immagine di questo gioco, per la stessa strada di una vera. |
@@ -107,6 +113,8 @@ riparazione che fallisce a metà rimette ogni file al suo posto.
 | *Nessuna sorgente di obiettivi configurata* | Applica un fix emulatore, o aggiungi la cartella dove il gioco salva gli obiettivi. |
 | *Gestito da RUNE, il suo elenco degli obiettivi è vuoto* | Alcuni giochi controllano l'elenco di RUNE prima di sbloccare qualsiasi cosa e si fermano se è vuoto. **Compila l'elenco degli obiettivi**, poi gioca di nuovo. |
 | *Oltre un'ora di gioco e nessun obiettivo registrato* | Il crack probabilmente non salva mai obiettivi. Usa **Passa all'emulatore supportato** se proposto; altrimenti controlla che il gioco parta dalla sua cartella. |
+| *Questa è la versione GOG del gioco* | Invia i suoi obiettivi a GOG Galaxy, quindi un emulatore Steam non registra nulla. Copia i salvataggi, poi **Applica la correzione per gli obiettivi GOG**. |
+| *Una copia di Red Dead Redemption che non ha effettuato l'accesso a Rockstar* | Installa la mod indicata in [Sorgenti compatibili](sources.md#steam-compatible-saves). |
 | *File identificativo*, con un collegamento Steam a questo gioco | **Completa le impostazioni dell'emulatore** scrive il `steam_appid.txt` mancante accanto al programma che avvia il collegamento. |
 
 <div align="center">

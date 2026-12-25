@@ -34,6 +34,10 @@ técnicos**, abajo, guarda cada valor en bruto: pulsa **Copiar** para un informe
 Algunos juegos no guardan nada sin conexión, sea cual sea la configuración: Halo: Campaign Evolved y
 The Crew Motorfest reciben sus logros de los servidores del editor. Su panel lo dice.
 
+Una copia sin conexión de Red Dead Redemption o Red Dead Redemption 2 es un caso especial: solo un mod
+puede registrar sus logros. Tras una hora de juego sin nada registrado, el panel lo nombra. Consulta
+[Fuentes compatibles](sources.md#steam-compatible-saves).
+
 ## Las comprobaciones {#the-checks}
 
 | Comprobación | Qué responde | Arreglo habitual |
@@ -70,6 +74,8 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 | **Obtener contadores de progreso** | Pregunta a Steam qué contador mueve cada logro. No escribe nada en la carpeta del juego. |
 | **Reparar los logros de Ubisoft** | Reescribe los ajustes del loader de un juego de Ubisoft, copiando antes cada archivo. Consulta [Configuración de Uplay](uplay-r2.md). |
 | **Activar los logros sin conexión** | Para un juego de Ubisoft que nunca pide sus logros porque cree que no ha iniciado sesión. Pulsa de nuevo para quitarlo. Consulta [Configuración de Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
+| **Aplicar la corrección de logros de GOG** | Para un juego de GOG configurado con un emulador de Steam, que nunca usa: instala UniverseLAN, la misma corrección que en el menú del clic derecho, y conserva la dll de Galaxy original. Solo Windows. Copia antes tus partidas en un lugar seguro. |
+| **Abrir la página del mod** | Abre la página del mod que registra los logros de este juego. AW Next no descarga nada. |
 | **Vigilar este juego** | Añade el juego al seguimiento en segundo plano, para registrar tiempo de juego y desbloqueos. |
 | **Reactivar notificaciones de progreso** | Vuelve a activar las notificaciones de progreso de un juego que silenciaste. |
 | **Enviar una notificación de prueba** | Envía una notificación con el nombre y la imagen de este juego, por el mismo camino que una real. |
@@ -107,6 +113,8 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 | *No hay fuente de logros configurada* | Aplica un arreglo de emulador, o añade la carpeta donde el juego guarda sus logros. |
 | *Gestionado por RUNE, su lista de logros está vacía* | Algunos juegos comprueban la lista de RUNE antes de desbloquear nada y se detienen si está vacía. **Rellenar la lista de logros** y vuelve a jugar. |
 | *Más de una hora jugada y ningún logro registrado* | El crack probablemente nunca guarda logros. Usa **Cambiar al emulador compatible** si aparece; si no, comprueba que el juego arranca desde su propia carpeta. |
+| *Esta es la versión de GOG del juego* | Envía sus logros a GOG Galaxy, así que un emulador de Steam no registra nada. Copia tus partidas y luego **Aplicar la corrección de logros de GOG**. |
+| *Una copia de Red Dead Redemption que no ha iniciado sesión en Rockstar* | Instala el mod indicado en [Fuentes compatibles](sources.md#steam-compatible-saves). |
 | *Archivo de identificación del juego*, con un acceso directo de Steam a este juego | **Completar los ajustes del emulador** escribe el `steam_appid.txt` que falta junto al programa que abre el acceso directo. |
 
 <div align="center">

@@ -29,6 +29,10 @@ The sentence under the state gives the cause, and a repair button fixes exactly 
 Some games save nothing offline, whatever the setup: Halo: Campaign Evolved and The Crew Motorfest
 get their achievements from the publisher's servers. Their panel says so.
 
+An offline copy of Red Dead Redemption or Red Dead Redemption 2 is a special case: only a mod can record
+its achievements. After an hour of play with nothing recorded, the panel names it. See
+[Compatible sources](sources.md#steam-compatible-saves).
+
 ## The checks
 
 | Check | What it answers | Usual fix |
@@ -65,6 +69,8 @@ halfway puts every file back.
 | **Fetch progress counters** | Asks Steam which counter drives each achievement. Writes nothing in the game folder. |
 | **Repair Ubisoft achievement support** | Rewrites a Ubisoft game's loader settings, with every file backed up. See [Uplay setup](uplay-r2.md). |
 | **Enable achievements offline** | For a Ubisoft game that never asks for achievements because it thinks it is signed out. Press it again to remove it. See [Uplay setup](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
+| **Apply the GOG achievement fix** | For a GOG game set up with a Steam emulator, which it never uses: installs UniverseLAN, the same fix as in the right-click menu, and keeps the original Galaxy dll. Windows only. Copy your game saves somewhere safe first. |
+| **Open the mod's page** | Opens the page of the mod that records this game's achievements. AW Next downloads nothing. |
 | **Watch this game** | Adds the game to the background tracker, so playtime and unlocks are recorded. |
 | **Unmute progress notifications** | Turns progress notifications back on for a game you muted. |
 | **Send a test notification** | Sends a notification with this game's name and artwork, the way a real one would go. |
@@ -102,6 +108,8 @@ halfway puts every file back.
 | *No achievement source set up* | Apply an emulator fix, or add the folder where the game saves its achievements. |
 | *Served by RUNE, its achievement list is empty* | Some games check RUNE's list before unlocking anything and stop when it is empty. **Fill in the achievement list**, then play again. |
 | *Run for over an hour and not one achievement recorded* | The crack probably never saves achievements. Use **Switch to the supported emulator** if offered; otherwise check that the game starts from its own folder. |
+| *This is the GOG version of the game* | It sends its achievements to GOG Galaxy, so a Steam emulator records nothing. Copy your saves, then **Apply the GOG achievement fix**. |
+| *A copy of Red Dead Redemption that is not signed in to Rockstar* | Install the mod named in [Compatible sources](sources.md#steam-compatible-saves). |
 | *Game ID file*, with a Steam shortcut to this game | **Complete the emulator settings** writes the missing `steam_appid.txt` beside the program the shortcut starts. |
 
 <div align="center">

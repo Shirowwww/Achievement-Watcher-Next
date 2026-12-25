@@ -76,9 +76,10 @@ Przenośna kopia CODEX, RUNE lub CPY trzyma zapisy w folderze gry: dodaj ten fol
 
 Gdy folderu nie da się użyć, AW Next mówi dlaczego: nie ma w nim czytelnego pliku osiągnięć, niczego związanego z osiągnięciami albo jest to wydanie **aplikacji EA**, którego osiągnięcia są na koncie EA i trafiają przez źródło EA.
 
-Cztery przypadki są obsługiwane osobno:
+Pięć przypadków jest obsługiwanych osobno:
 
 - **Goldberg SocialClub**: wariant Rockstar z własnym przełącznikiem. Pokazuje też GTA IV Complete Edition od Razor1911, które nie zapisuje osiągnięć; Game Health proponuje przełączenie go na GBE Fork.
+- **Red Dead Redemption 1 i 2**: kopia offline nie zapisuje osiągnięć, nawet z emulatorem Steam. Mod zapisuje je tam, skąd czyta je AW Next. W przypadku [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054) wczytaj zapis i naciśnij F5 w grze: przywraca to także to, co już zostało zrobione. Mod do [Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) działa sam, ale liczy tylko osiągnięcia zdobyte po jego zainstalowaniu, a sami go nie testowaliśmy.
 - **anadius (EA)**: osiągnięcia z emulatora EA od anadiusa są odczytywane bez konfiguracji i dopasowywane do osiągnięć Steam danej gry. Gra, która nie jest już sprzedawana na Steam, nie zostanie znaleziona.
 - **RUNE Ubisoft Connect**: znajdowane bez dodawania folderu, podąża za przełącznikiem **RUNE (Uplay R2)**.
 - **Uplay R2**: gry Ubisoft z loaderem Goldberg Uplay. Ich narzędzia są w **Ustawienia > Ubisoft / Uplay R1/R2**; zobacz [Konfiguracja Uplay R2](uplay-r2.md).

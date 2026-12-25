@@ -36,6 +36,10 @@ Fehlerbericht.
 Manche Spiele speichern offline nichts, egal wie sie eingerichtet sind: Halo: Campaign Evolved und
 The Crew Motorfest bekommen ihre Erfolge von den Servern des Publishers. Ihr Panel sagt das.
 
+Eine Offline-Kopie von Red Dead Redemption oder Red Dead Redemption 2 ist ein Sonderfall: Nur ein Mod
+kann ihre Erfolge speichern. Nach einer Stunde Spielzeit ohne Aufzeichnung nennt ihn der Bereich. Siehe
+[Kompatible Quellen](sources.md#steam-compatible-saves).
+
 ## Die Prüfungen {#the-checks}
 
 | Prüfung | Was sie beantwortet | Übliche Lösung |
@@ -72,6 +76,8 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 | **Fortschrittszähler abrufen** | Fragt Steam, welcher Zähler jeden Erfolg antreibt. Schreibt nichts in den Spielordner. |
 | **Ubisoft-Erfolge reparieren** | Schreibt die Loader-Einstellungen eines Ubisoft-Spiels neu, jede Datei vorher gesichert. Siehe [Uplay-Einrichtung](uplay-r2.md). |
 | **Erfolge offline aktivieren** | Für ein Ubisoft-Spiel, das nie nach Erfolgen fragt, weil es sich für abgemeldet hält. Erneut drücken, um es zu entfernen. Siehe [Uplay-Einrichtung](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
+| **GOG-Erfolgskorrektur anwenden** | Für ein GOG-Spiel, das mit einem Steam-Emulator eingerichtet ist, den es nie benutzt: installiert UniverseLAN, dieselbe Korrektur wie im Rechtsklick-Menü, und behält die originale Galaxy-dll. Nur Windows. Kopieren Sie zuerst Ihre Spielstände an einen sicheren Ort. |
+| **Seite des Mods öffnen** | Öffnet die Seite des Mods, der die Erfolge dieses Spiels aufzeichnet. AW Next lädt nichts herunter. |
 | **Dieses Spiel überwachen** | Nimmt das Spiel in die Hintergrundverfolgung auf, damit Spielzeit und Freischaltungen erfasst werden. |
 | **Fortschrittsbenachrichtigungen aktivieren** | Schaltet die Fortschrittsbenachrichtigungen eines stummgeschalteten Spiels wieder ein. |
 | **Testbenachrichtigung senden** | Sendet eine Benachrichtigung mit Namen und Bild dieses Spiels, auf demselben Weg wie eine echte. |
@@ -109,6 +115,8 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 | *Keine Erfolgsquelle eingerichtet* | Wenden Sie einen Emulator-Fix an, oder fügen Sie den Ordner hinzu, in dem das Spiel seine Erfolge speichert. |
 | *Wird von RUNE bedient, seine Erfolgsliste ist leer* | Manche Spiele prüfen die Liste von RUNE, bevor sie etwas freischalten, und hören auf, wenn sie leer ist. **Erfolgsliste ausfüllen**, dann erneut spielen. |
 | *Über eine Stunde gespielt und kein Erfolg aufgezeichnet* | Der Crack speichert wahrscheinlich nie Erfolge. Nutzen Sie **Zum unterstützten Emulator wechseln**, wenn angeboten; sonst prüfen Sie, ob das Spiel aus seinem eigenen Ordner startet. |
+| *Das ist die GOG-Version des Spiels* | Sie sendet ihre Erfolge an GOG Galaxy, daher zeichnet ein Steam-Emulator nichts auf. Kopieren Sie Ihre Spielstände, dann **GOG-Erfolgskorrektur anwenden**. |
+| *Eine Kopie von Red Dead Redemption, die nicht bei Rockstar angemeldet ist* | Installieren Sie den Mod, der unter [Kompatible Quellen](sources.md#steam-compatible-saves) genannt ist. |
 | *Spiel-ID-Datei*, mit einer Steam-Verknüpfung zu diesem Spiel | **Emulator-Einstellungen vervollständigen** schreibt die fehlende `steam_appid.txt` neben das Programm, das die Verknüpfung startet. |
 
 <div align="center">

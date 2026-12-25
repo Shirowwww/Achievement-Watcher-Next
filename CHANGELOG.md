@@ -51,6 +51,9 @@ renamed in 3.9.0 and the history is kept under one file.
   anywhere are found with the data folder you gave them.
 - **A way back from a failed update on Linux.** The version you have is kept until the new one has started.
   If the new one cannot be installed or crashes at startup, the previous one comes back on its own.
+- **Game Health spots two setups that record nothing.** A GOG game set up with a Steam emulator no longer
+  reads as ready: the panel offers the GOG achievement fix instead. An offline copy of Red Dead Redemption 1
+  or 2 with an hour played and no achievement now names the mod that records them.
 - **Colors for the profile counters.** A custom theme can set their background, text, icons and borders.
   They are in the theme editor, under Fine-tuning.
 - **Tile width and height.** Settings > Appearance > Library tiles, with the Advanced interface: two more

@@ -76,9 +76,10 @@ Une copie portable CODEX, RUNE ou CPY garde ses sauvegardes dans le dossier du j
 
 Quand un dossier ne peut pas servir, AW Next dit pourquoi : il ne contient aucun fichier de succès lisible, rien qui concerne les succès, ou une version de l'**application EA**, dont les succès vivent sur le compte EA et passent par la source EA.
 
-Quatre cas sont traités à part :
+Cinq cas sont traités à part :
 
 - **Goldberg SocialClub** : la variante Rockstar, avec son propre interrupteur. Elle liste aussi GTA IV Complete Edition de Razor1911, qui n'enregistre aucun succès ; Game Health propose de le passer à GBE Fork.
+- **Red Dead Redemption 1 et 2** : une copie hors ligne n'enregistre aucun succès, même avec un émulateur Steam. Un mod les écrit là où AW Next les lit. Pour [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054), chargez votre sauvegarde et appuyez sur F5 en jeu : il récupère aussi ce que vous aviez déjà fait. Celui de [Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) fonctionne tout seul, mais ne compte que les succès obtenus après son installation, et nous ne l'avons pas testé nous-mêmes.
 - **anadius (EA)** : les succès de l'émulateur EA d'anadius sont lus sans configuration et associés aux succès Steam du jeu. Un jeu qui n'est plus vendu sur Steam n'est pas trouvé.
 - **RUNE Ubisoft Connect** : trouvé sans ajouter de dossier, et suit l'interrupteur **RUNE (Uplay R2)**.
 - **Uplay R2** : les jeux Ubisoft qui utilisent le loader Goldberg Uplay. Leurs outils sont dans **Paramètres > Ubisoft / Uplay R1/R2** ; voir [Configuration Uplay R2](uplay-r2.md).

@@ -495,6 +495,7 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     // A recompiled Xbox 360 game is a native PC program, and its play time comes from the process.
     officialPlatform: isOfficialPlatformSource(source),
     steamClientServed: steamClientRecords(source, appid),
+    gogCopy: emulated && gameDirExists ? gogCopySignal(gameDir, exeExists ? exe : '', saveSources) : null,
     spacewar: gameDirExists && !ownRuntime && crackLoaderDetect.runsAsSpacewar([gameDir, exe ? path.dirname(exe) : '']),
     processTracking: (!isConsole || source === 'Xbox 360 Recomp') && !isOfficialPlatformSource(source),
     tracking: { indexed: !!indexEntry, binary: (indexEntry && indexEntry.binary) || '' },
@@ -509,6 +510,21 @@ async function collectGameHealthSignals(appid, { readOnly = false } = {}) {
     playtime: { total: playtime.playtime || 0, lastPlayed: playtime.lastplayed || 0 },
     counters,
   };
+}
+
+// A GOG copy whose Steam emulator has never written a file, and whose program does not load Steam's dll.
+// The fix itself is Windows only, like its right-click entry.
+function gogCopySignal(gameDir, exe, saveSources) {
+  const wroteSave = saveSources.some((entry) => {
+    try {
+      return entry.exists && (!fs.statSync(entry.path).isDirectory() || fs.readdirSync(entry.path).length > 0);
+    } catch {
+      return false;
+    }
+  });
+  const loadsSteam = !!exe && require(path.join(appPath, 'util/pe.js')).readImportNames(exe).some((name) => /^steam_api(64)?\.dll$/i.test(name));
+  const copy = wroteSave || loadsSteam ? null : gogUniverseLan.plainGogCopy(gameDir);
+  return copy ? { fixable: process.platform === 'win32' && !!copy.gogAppId } : null;
 }
 
 // Steam writes appcache/stats/UserGameStats_<account>_<appid>.bin only for a game it runs on this
@@ -691,6 +707,26 @@ function gameHealthExplanationText(report) {
       );
     case 'appid-mismatch':
       return t('gh-why-appid-mismatch', 'The emulator in this game’s folder announces game ID {appidOnDisk}, but AW Next matched this game to {appidExpected}. Achievements unlocked under the wrong ID are recorded against another game. Correct the file if {appidExpected} is the right game - the current value is kept.', 'L’émulateur du dossier de ce jeu annonce l’identifiant {appidOnDisk}, alors qu’AW Next a associé ce jeu à {appidExpected}. Les succès débloqués sous le mauvais identifiant sont enregistrés sur un autre jeu. Corrige le fichier si {appidExpected} est le bon jeu - la valeur actuelle est conservée.', p);
+    case 'needs-unlock-mod':
+      return t(
+        'gh-why-needs-unlock-mod',
+        'Played for more than an hour with no achievement recorded. A copy of {unlockMod} that is not signed in to Rockstar has nowhere to send its achievements, and a Steam emulator does not receive them either. A mod can record them where AW Next reads them: the button below opens its page.',
+        'Plus d’une heure de jeu et aucun succès enregistré. Une copie de {unlockMod} qui n’est pas connectée à Rockstar n’a nulle part où envoyer ses succès, et un émulateur Steam ne les reçoit pas non plus. Un mod peut les enregistrer là où AW Next les lit : le bouton ci-dessous ouvre sa page.',
+        p
+      );
+    case 'gog-copy-steam-emulator': {
+      const cause = t(
+        'gh-why-gog-copy-steam-emulator',
+        'This is the GOG version of the game: it sends its achievements to GOG Galaxy, not to Steam, so the Steam emulator in its folder records nothing.',
+        'C’est la version GOG du jeu : elle envoie ses succès à GOG Galaxy, pas à Steam, donc l’émulateur Steam de son dossier n’enregistre rien.'
+      );
+      if (!p.fixable) return cause;
+      return `${cause} ${t(
+        'gh-why-gog-copy-fix',
+        'The GOG achievement fix below is made for it. Copy your game saves somewhere safe first.',
+        'Le correctif de succès GOG ci-dessous est fait pour elle. Copie d’abord tes sauvegardes du jeu en lieu sûr.'
+      )}`;
+    }
     case 'server-awarded':
       return t(
         'gh-why-server-awarded',
@@ -871,6 +907,8 @@ function gameHealthSimpleCheckValue(entry) {
       if (p.forwardingShim && p.proxyOffered) return t('gh-simple-uplay-proxy-needed', 'Needs the achievement proxy', 'Nécessite le proxy de succès');
       if (p.forwardingShim) return t('gh-simple-uplay-forwarding-shim', 'This release’s own Ubisoft emulator must stay: achievements can’t be tracked', 'L’émulateur Ubisoft de la release doit rester : les succès ne peuvent pas être suivis');
       if (p.noSource) return gameHealthNoSourceLabel();
+      if (p.unlockMod) return gameHealthNeedsModLabel();
+      if (p.gogCopy) return gameHealthGogCopyLabel();
       if (p.serverAwarded) return t('gh-value-server-awarded', 'achievements awarded online only', 'succès attribués en ligne uniquement');
       if (p.spacewar) return t('gh-value-spacewar', 'Steam rejects these achievements', 'Steam refuse ces succès');
       if (p.stillServedBy || p.noRecord || p.oldSave || p.stalled || p.emptyList || p.replacedBy || p.offline || p.coldClient || (p.servedBy && p.topics)) return t('gh-simple-emulator-partial', 'Achievement support needs attention', 'Prise en charge des succès à vérifier');
@@ -1074,6 +1112,8 @@ function gameHealthCheckValue(entry, simple) {
       return missing;
     case 'emulator':
       if (p.noSource) return gameHealthNoSourceLabel();
+      if (p.unlockMod) return gameHealthNeedsModLabel();
+      if (p.gogCopy) return gameHealthGogCopyLabel();
       // A crack loader of its own serves this folder: naming it is the whole answer, and adding
       // "nothing recorded yet" is what tells the two cases apart before the button below is read.
       if (p.servedBy) {
@@ -1197,6 +1237,14 @@ function gameHealthNemirtingasValue(entry) {
     : t('gh-value-nemirtingas-ok', 'set up', 'configuré');
 }
 
+function gameHealthNeedsModLabel() {
+  return t('gh-value-needs-unlock-mod', 'achievements need a mod', 'succès à enregistrer par un mod');
+}
+
+function gameHealthGogCopyLabel() {
+  return t('gh-value-gog-copy', 'Steam emulator on a GOG version', 'émulateur Steam sur une version GOG');
+}
+
 function gameHealthActionLabel(action) {
   switch (action) {
     case gameHealth.ACTION.CHOOSE_EXE:
@@ -1239,6 +1287,10 @@ function gameHealthActionLabel(action) {
       return t('gh-action-undo-repair', 'Undo the last repair', 'Annuler la dernière réparation');
     case gameHealth.ACTION.FETCH_PROGRESS:
       return t('gh-action-fetch-progress', 'Fetch progress counters', 'Récupérer les compteurs de progression');
+    case gameHealth.ACTION.APPLY_GOG_FIX:
+      return t('gh-action-apply-gog-fix', 'Apply the GOG achievement fix', 'Appliquer le correctif de succès GOG');
+    case gameHealth.ACTION.OPEN_MOD_PAGE:
+      return t('gh-action-open-mod-page', 'Open the mod’s page', 'Ouvrir la page du mod');
     case gameHealth.ACTION.SET_EPIC_ARGS:
       return t('gh-action-epic-args', 'Add the Epic launch arguments', 'Ajouter les arguments de lancement Epic');
     case gameHealth.ACTION.LAUNCH_VIA_LOADER:
@@ -1995,6 +2047,7 @@ const GAME_HEALTH_ACTIONS_NEEDING_RESCAN = new Set([
   gameHealth.ACTION.UNDO_SWITCH_RUNTIME,
   gameHealth.ACTION.UNDO_REPAIR,
   gameHealth.ACTION.FIX_APPID,
+  gameHealth.ACTION.APPLY_GOG_FIX,
   gameHealth.ACTION.FETCH_PROGRESS,
 ]);
 
@@ -2083,6 +2136,46 @@ async function testGameNotification(appid, kind, button) {
   );
 }
 
+// The GOG fix, from the right-click menu or from this panel. Throws when nothing could be installed.
+async function applyGogUniverseLanFix(appid, gameDir) {
+  const installer = require(path.join(appPath, 'parser/gogUniverseLanInstaller.js'));
+  const cacheDir = appToolCaches.toolCacheDir(getUserDataPath(), 'gogUniverseLan');
+  // UniverseLAN reads %LOCALAPPDATA% of the host the game runs in (its Wine prefix on Linux).
+  const gameHost = winHosts.hostsFor(gameDir).find((host) => host.windowsPath(winHosts.hostPath(host, 'LOCALAPPDATA')));
+  const localAppData = gameHost ? winHosts.hostPath(gameHost, 'LOCALAPPDATA') : '';
+  // Each Galaxy dll's folder, one level: the dll, its .BAK and the server dll it adds.
+  const roots = () => repairJournal.gbeRoots({ runtimeDirs: gogUniverseLan.findGalaxyDlls(gameDir).map((dll) => path.dirname(dll.file)) });
+  const result = await journaledRepair(appid, 'repair-gog-universelan', roots, () => installer.repair({ gameDir, cacheDir, localAppData, log: debug }));
+  gogUniverseLan.recordInstall({ userDataPath: getUserDataPath(), gameDir, gogAppId: result.gogAppId });
+  const lines = result.installed.map((entry) => `${entry.tier}: ${entry.wrote.join(', ')}`);
+  if (result.unmatched.length) {
+    lines.push(
+      t(
+        'universelan-unmatched',
+        '{count} dll(s) had no matching UniverseLAN build and were left untouched.',
+        '{count} dll(s) sans version UniverseLAN correspondante, laissée(s) inchangée(s).',
+        { count: result.unmatched.length }
+      )
+    );
+  }
+  remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'info',
+    title: t('universelan-fix-applied', 'UniverseLAN fix applied', 'Correctif UniverseLAN appliqué'),
+    message: t('setupLooksValid', 'Setup looks valid.', 'La configuration semble valide.'),
+    detail: lines.join('\n'),
+    noLink: true,
+  });
+}
+
+function reportUniverseLanFailure(err) {
+  remote.dialog.showMessageBoxSync({
+    type: 'error',
+    title: t('universelan-fix-failed', 'UniverseLAN fix failed', 'Échec du correctif UniverseLAN'),
+    message: t('could-not-apply-the-universelan-fix', 'Could not apply the GOG UniverseLAN fix.', "Impossible d'appliquer le correctif GOG UniverseLAN."),
+    detail: `${err}`,
+  });
+}
+
 /*
   Run one repair. The two that write files describe exactly what they are about to change and where
   the previous version is kept before the first byte is written; both delegate the writing to the
@@ -2111,6 +2204,24 @@ async function runGameHealthAction(appid, action, button) {
   if (action === gameHealth.ACTION.OPEN_FOLDER) {
     if (game.gameDir) remote.shell.openPath(game.gameDir);
     return false;
+  }
+
+  if (action === gameHealth.ACTION.OPEN_MOD_PAGE) {
+    openExternalSafe(remote.shell, gameHealth.unlockModUrl(writableAppid));
+    return false;
+  }
+
+  if (action === gameHealth.ACTION.APPLY_GOG_FIX) {
+    const root = gogUniverseLan.findGogInstallRoot(game.gameDir);
+    if (!root) return false;
+    try {
+      await applyGogUniverseLanFix(appid, root);
+      return true;
+    } catch (err) {
+      debug.error(`[health] GOG UniverseLAN fix failed for ${appid} => ${formatErr(err)}`);
+      reportUniverseLanFailure(err);
+      return false;
+    }
   }
 
   if (action === gameHealth.ACTION.UNMUTE_PROGRESS) {

@@ -76,9 +76,10 @@ AW Next は Steam エミュレーターが書くファイルを読みます: **G
 
 フォルダーを使えないとき、AW Next は理由を示します: 読める実績ファイルがない、実績に関係するものがない、または **EA アプリ** のリリースである (実績は EA アカウントにあり、EA ソースから入ります)。
 
-4 つのケースは個別に扱います。
+5 つのケースは個別に扱います。
 
 - **Goldberg SocialClub**: Rockstar 向けの変種で、専用のスイッチがあります。Razor1911 の GTA IV Complete Edition も一覧に出ますが、実績を記録しません。Game Health が GBE Fork への切り替えを提案します。
+- **Red Dead Redemption 1 と 2**: オフライン版は、Steam エミュレーターを使っても実績を記録しません。MOD を使うと、AW Next が読み取れる場所に実績が書き込まれます。[Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054) では、セーブデータを読み込んでゲーム内で F5 を押してください。それまでに達成した分も戻ります。[Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) 用の MOD は自動で動作しますが、インストール後に獲得した実績しか数えません。また、こちらでは動作を確認していません。
 - **anadius (EA)**: anadius の EA エミュレーターの実績は設定なしで読まれ、ゲームの Steam 実績と照合されます。Steam で販売終了したゲームは見つかりません。
 - **RUNE Ubisoft Connect**: フォルダーを追加しなくても見つかり、**RUNE (Uplay R2)** のスイッチに従います。
 - **Uplay R2**: Goldberg Uplay ローダーを使う Ubisoft ゲーム。ツールは **設定 > Ubisoft / Uplay R1/R2** にあります。[Uplay R2 の設定](uplay-r2.md)を参照してください。

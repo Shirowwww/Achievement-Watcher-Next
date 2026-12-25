@@ -50,6 +50,9 @@ const ACTION = {
   // repairJournal.undo() - the newest repair AW Next made to this game's files, whichever path made
   // it. A footer link like the two above, shown while an undo record exists.
   UNDO_REPAIR: 'undo-repair',
+  // gogUniverseLan's transaction, the same one the game's right-click menu runs; keeps the original dll.
+  APPLY_GOG_FIX: 'apply-gog-fix',
+  OPEN_MOD_PAGE: 'open-mod-page', //  the page of the mod UNLOCK_MODS names for this game
   SET_EPIC_ARGS: 'set-epic-args', //  exeList launch arguments built from the Nemirtingas config
   // exeList.setLoader(): Play starts the ColdClient loader, which starts the configured exe.
   LAUNCH_VIA_LOADER: 'launch-via-loader',
@@ -411,6 +414,30 @@ function serverAwardedOffline(signals) {
 }
 
 /*
+  Rockstar games that hand their unlocks to Rockstar's own service, which an offline copy never
+  reaches: no Steam emulator records them, and a mod writes them in GBE's save folder instead.
+*/
+const UNLOCK_MODS = new Map([
+  ['1174180', { name: 'Red Dead Redemption 2', url: 'https://www.nexusmods.com/reddeadredemption2/mods/6054' }],
+  ['2668510', { name: 'Red Dead Redemption', url: 'https://www.nexusmods.com/reddeadredemption/mods/555' }],
+]);
+
+// Said only after an hour with nothing recorded: a mod already in place leaves no other trace.
+function unlockModFor(signals) {
+  const mod = UNLOCK_MODS.get(String(signals.steamappid || signals.appid));
+  if (!mod || signals.officialPlatform || signals.steamClientServed) return null;
+  if (num(signals.achievements && signals.achievements.unlocked) > 0) return null;
+  return num(signals.playtime && signals.playtime.total) >= STALLED_CRACK_SECONDS ? mod : null;
+}
+
+// A GOG copy (its marker and Galaxy dll, nothing answering for Galaxy) set up with a Steam emulator only.
+function gogCopyOnSteamEmulator(signals) {
+  if (!signals.gogCopy || !signals.emulated || !signals.goldberg || hasNoAchievements(signals)) return false;
+  if (signals.officialPlatform || signals.steamClientServed || num(signals.achievements && signals.achievements.unlocked) > 0) return false;
+  return !!signals.goldberg.steamSettings || hasGoldbergRuntime(signals.goldberg);
+}
+
+/*
   A scene emulator's own save folder (Steam/RUNE/<appid>) only exists once its loader ran, so it
   names the loader when the game folder shows none: RUNE puts its files beside the Unreal shipping
   exe, where the folder scan does not look (Borderlands 4). Without this, a save being read and
@@ -505,6 +532,13 @@ function emulatorCheck(rawSignals) {
   // An emulator setup over a game with no achievements has nothing to read and nothing to repair.
   // Diagnosing it anyway turned an inert folder into a list of faults on a game that is fine.
   if (hasNoAchievements(signals)) return null;
+  // Before every setup finding: no emulator change makes these games record.
+  const mod = unlockModFor(signals);
+  if (mod) return check('emulator', LEVEL.WARN, { params: { unlockMod: mod.name, modUrl: mod.url }, actions: [ACTION.OPEN_MOD_PAGE] });
+  if (gogCopyOnSteamEmulator(signals)) {
+    const fixable = signals.gogCopy.fixable === true;
+    return check('emulator', LEVEL.WARN, { params: { gogCopy: true, fixable }, actions: fixable ? [ACTION.APPLY_GOG_FIX] : [] });
+  }
   // Said as a fact, not a fault: the emulator fix in the right-click menu is how to change it.
   if (noUnlockSource(signals)) return check('emulator', LEVEL.INFO, { params: { noSource: true } });
   /*
@@ -718,6 +752,8 @@ function ownsAccountFinding(goldberg) {
 function readinessCheck(signals) {
   const goldberg = signals.goldberg;
   if (!signals.emulated || !goldberg || hasNoAchievements(signals) || signals.steamClientServed || signals.officialPlatform) return null;
+  // Its Steam emulator is not what this game reads, so its files are not worth repairing.
+  if (unlockModFor(signals) || gogCopyOnSteamEmulator(signals)) return null;
   if ((goldberg.issues || []).some((issue) => issue && issue.code === 'SAVE_WITHOUT_EMULATOR')) return null;
   if (!goldberg.steamSettings && !hasGoldbergRuntime(goldberg)) return null;
   const findings = Array.isArray(signals.readiness) ? signals.readiness.filter((entry) => entry && entry.code) : [];
@@ -1019,6 +1055,8 @@ function explain(state, checks, signals) {
   // Nothing below can change it: the game never hands its unlocks to the emulator at all.
   if (emulator && emulator.params && emulator.params.serverAwarded) return { reason: 'server-awarded', params: emulator.params };
   if (emulator && emulator.params && emulator.params.spacewar) return { reason: 'spacewar', params: emulator.params };
+  if (emulator && emulator.params && emulator.params.unlockMod) return { reason: 'needs-unlock-mod', params: emulator.params };
+  if (emulator && emulator.params && emulator.params.gogCopy) return { reason: 'gog-copy-steam-emulator', params: emulator.params };
   // A Ubisoft game is pointed at the Ubisoft fix, never at the Steam emulator those sentences name.
   if (emulator && emulator.params && emulator.params.noRecord) {
     return { reason: emulator.params.ubisoftRuntime ? 'emulator-runtime-ubisoft' : 'crack-keeps-no-record', params: emulator.params };
@@ -1291,7 +1329,14 @@ function setupFiles(steamApiDlls, proxiedRuntimes) {
   return files;
 }
 
+// The page OPEN_MOD_PAGE opens, by the game's Steam appid.
+function unlockModUrl(steamappid) {
+  const mod = UNLOCK_MODS.get(String(steamappid));
+  return mod ? mod.url : '';
+}
+
 module.exports = {
+  unlockModUrl,
   deriveHealth,
   hasEmulatorSetup,
   setupFiles,

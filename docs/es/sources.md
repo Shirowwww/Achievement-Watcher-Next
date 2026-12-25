@@ -76,9 +76,10 @@ Una copia portable de CODEX, RUNE o CPY guarda sus partidas dentro de la carpeta
 
 Cuando una carpeta no sirve, AW Next dice por qué: no contiene ningún archivo de logros legible, nada relacionado con logros, o una versión de la **aplicación EA**, cuyos logros están en la cuenta de EA y llegan por la fuente EA.
 
-Hay cuatro casos con trato propio:
+Hay cinco casos con trato propio:
 
 - **Goldberg SocialClub**: la variante de Rockstar, con su propio interruptor. También muestra GTA IV Complete Edition de Razor1911, que no registra logros; Game Health ofrece pasarlo a GBE Fork.
+- **Red Dead Redemption 1 y 2**: una copia sin conexión no registra logros, ni siquiera con un emulador de Steam. Un mod los escribe donde AW Next los lee. Para [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054), carga tu partida y pulsa F5 en el juego: también recupera lo que ya habías hecho. El de [Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) funciona solo, pero únicamente cuenta los logros conseguidos después de instalarlo, y no lo hemos probado nosotros.
 - **anadius (EA)**: los logros del emulador de EA de anadius se leen sin configurar nada y se asocian a los logros de Steam del juego. Un juego que ya no se vende en Steam no se encuentra.
 - **RUNE Ubisoft Connect**: se encuentra sin añadir carpetas y sigue el interruptor **RUNE (Uplay R2)**.
 - **Uplay R2**: juegos de Ubisoft que usan el cargador Goldberg Uplay. Sus herramientas están en **Ajustes > Ubisoft / Uplay R1/R2**; consulta [Configuración de Uplay R2](uplay-r2.md).

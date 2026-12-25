@@ -9107,47 +9107,10 @@ var app = {
                     async click() {
                       setGameBoxBusy(self, t('applying-universelan-fix', 'Applying the UniverseLAN fix…', 'Application du correctif UniverseLAN…'));
                       try {
-                        const installer = require(path.join(appPath, 'parser/gogUniverseLanInstaller.js'));
-                        const cacheDir = appToolCaches.toolCacheDir(getUserDataPath(), 'gogUniverseLan');
-                        // UniverseLAN reads %LOCALAPPDATA% of the host the game runs in (its Wine prefix on Linux).
-                        const gameHost = winHosts.hostsFor(universeLanGameDir).find((host) => host.windowsPath(winHosts.hostPath(host, 'LOCALAPPDATA')));
-                        const localAppData = gameHost ? winHosts.hostPath(gameHost, 'LOCALAPPDATA') : '';
-                        // Each Galaxy dll's folder, one level: the dll, its .BAK and the server dll it adds.
-                        const roots = () => repairJournal.gbeRoots({ runtimeDirs: gogUniverseLan.findGalaxyDlls(universeLanGameDir).map((dll) => path.dirname(dll.file)) });
-                        const result = await journaledRepair(appid, 'repair-gog-universelan', roots, () =>
-                          installer.repair({ gameDir: universeLanGameDir, cacheDir, localAppData, log: debug })
-                        );
-                        gogUniverseLan.recordInstall({ userDataPath: getUserDataPath(), gameDir: universeLanGameDir, gogAppId: result.gogAppId });
-                        const lines = result.installed.map((entry) => `${entry.tier}: ${entry.wrote.join(', ')}`);
-                        if (result.unmatched.length) {
-                          lines.push(
-                            t(
-                              'universelan-unmatched',
-                              '{count} dll(s) had no matching UniverseLAN build and were left untouched.',
-                              '{count} dll(s) sans version UniverseLAN correspondante, laissée(s) inchangée(s).',
-                              { count: result.unmatched.length }
-                            )
-                          );
-                        }
-                        remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
-                          type: 'info',
-                          title: t('universelan-fix-applied', 'UniverseLAN fix applied', 'Correctif UniverseLAN appliqué'),
-                          message: t('setupLooksValid', 'Setup looks valid.', 'La configuration semble valide.'),
-                          detail: lines.join('\n'),
-                          noLink: true,
-                        });
+                        await applyGogUniverseLanFix(appid, universeLanGameDir);
                         app.onStart();
                       } catch (err) {
-                        remote.dialog.showMessageBoxSync({
-                          type: 'error',
-                          title: t('universelan-fix-failed', 'UniverseLAN fix failed', 'Échec du correctif UniverseLAN'),
-                          message: t(
-                            'could-not-apply-the-universelan-fix',
-                            'Could not apply the GOG UniverseLAN fix.',
-                            "Impossible d'appliquer le correctif GOG UniverseLAN."
-                          ),
-                          detail: `${err}`,
-                        });
+                        reportUniverseLanFailure(err);
                       } finally {
                         clearGameBoxBusy(self);
                       }

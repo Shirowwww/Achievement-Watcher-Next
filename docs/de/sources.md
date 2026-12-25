@@ -76,9 +76,10 @@ Eine portable CODEX-, RUNE- oder CPY-Kopie behält ihre Spielstände im Spielord
 
 Kann ein Ordner nicht genutzt werden, sagt AW Next warum: Er enthält keine lesbare Erfolgsdatei, nichts, was mit Erfolgen zu tun hat, oder ein Release der **EA-App**, dessen Erfolge auf dem EA-Konto liegen und über die EA-Quelle kommen.
 
-Vier Fälle werden gesondert behandelt:
+Fünf Fälle werden gesondert behandelt:
 
 - **Goldberg SocialClub**: die Rockstar-Variante mit eigenem Schalter. Sie listet auch GTA IV Complete Edition von Razor1911, das keine Erfolge speichert; Game Health bietet an, es auf GBE Fork umzustellen.
+- **Red Dead Redemption 1 und 2**: Eine Offline-Kopie zeichnet keine Erfolge auf, auch nicht mit einem Steam-Emulator. Ein Mod schreibt sie dorthin, wo AW Next sie liest. Bei [Red Dead Redemption 2](https://www.nexusmods.com/reddeadredemption2/mods/6054) laden Sie Ihren Spielstand und drücken im Spiel F5: Damit kommt auch zurück, was Sie schon geschafft hatten. Der Mod für [Red Dead Redemption](https://www.nexusmods.com/reddeadredemption/mods/555) arbeitet von selbst, zählt aber nur Erfolge, die Sie nach der Installation verdienen, und wir haben ihn nicht selbst getestet.
 - **anadius (EA)**: Erfolge aus anadius' EA-Emulator werden ohne Einrichtung gelesen und den Steam-Erfolgen des Spiels zugeordnet. Ein Spiel, das nicht mehr auf Steam verkauft wird, wird nicht gefunden.
 - **RUNE Ubisoft Connect**: wird ohne Ordner gefunden und folgt dem Schalter **RUNE (Uplay R2)**.
 - **Uplay R2**: Ubisoft-Spiele mit dem Goldberg-Uplay-Loader. Ihre Werkzeuge liegen unter **Einstellungen > Ubisoft / Uplay R1/R2**; siehe [Uplay-R2-Einrichtung](uplay-r2.md).

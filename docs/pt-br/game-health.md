@@ -34,6 +34,10 @@ técnicos**, embaixo, guarda cada valor bruto: aperte **Copiar** para um relato 
 Alguns jogos não salvam nada offline, seja qual for a configuração: Halo: Campaign Evolved e
 The Crew Motorfest recebem as conquistas dos servidores da publicadora. O painel deles avisa.
 
+Uma cópia offline de Red Dead Redemption ou Red Dead Redemption 2 é um caso especial: só um mod pode
+registrar as conquistas. Depois de uma hora de jogo sem nada registrado, o painel indica qual. Veja
+[Fontes compatíveis](sources.md#steam-compatible-saves).
+
 ## As verificações {#the-checks}
 
 | Verificação | O que responde | Correção comum |
@@ -70,6 +74,8 @@ devolve cada arquivo.
 | **Buscar contadores de progresso** | Pergunta ao Steam qual contador move cada conquista. Não escreve nada na pasta do jogo. |
 | **Reparar o suporte a conquistas Ubisoft** | Reescreve as configurações do loader de um jogo Ubisoft, copiando cada arquivo antes. Veja [Configuração do Uplay](uplay-r2.md). |
 | **Ativar as conquistas offline** | Para um jogo Ubisoft que nunca pede as conquistas porque acha que está desconectado. Aperte de novo para tirar. Veja [Configuração do Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
+| **Aplicar a correção de conquistas GOG** | Para um jogo GOG configurado com um emulador Steam, que ele nunca usa: instala o UniverseLAN, a mesma correção do menu do botão direito, e mantém a dll Galaxy original. Só no Windows. Antes, copie seus saves para um lugar seguro. |
+| **Abrir a página do mod** | Abre a página do mod que registra as conquistas deste jogo. O AW Next não baixa nada. |
 | **Monitorar este jogo** | Adiciona o jogo ao acompanhamento em segundo plano, para registrar tempo de jogo e desbloqueios. |
 | **Reativar notificações de progresso** | Volta a ligar as notificações de progresso de um jogo silenciado. |
 | **Enviar uma notificação de teste** | Envia uma notificação com o nome e a imagem deste jogo, pelo mesmo caminho de uma real. |
@@ -107,6 +113,8 @@ devolve cada arquivo.
 | *Nenhuma fonte de conquistas configurada* | Aplique uma correção de emulador, ou adicione a pasta onde o jogo salva as conquistas. |
 | *Gerenciado por RUNE, a lista de conquistas dele está vazia* | Alguns jogos conferem a lista do RUNE antes de desbloquear qualquer coisa e param quando ela está vazia. **Preencher a lista de conquistas** e jogue de novo. |
 | *Mais de uma hora jogada e nenhuma conquista registrada* | O crack provavelmente nunca salva conquistas. Use **Mudar para o emulador compatível** se aparecer; senão, confira se o jogo abre da própria pasta. |
+| *Esta é a versão GOG do jogo* | Ela envia as conquistas para o GOG Galaxy, então um emulador Steam não registra nada. Copie seus saves e depois **Aplicar a correção de conquistas GOG**. |
+| *Uma cópia de Red Dead Redemption que não está conectada à Rockstar* | Instale o mod indicado em [Fontes compatíveis](sources.md#steam-compatible-saves). |
 | *Arquivo de identificação do jogo*, com um atalho Steam para este jogo | **Completar as configurações do emulador** escreve o `steam_appid.txt` que falta ao lado do programa que o atalho abre. |
 
 <div align="center">
