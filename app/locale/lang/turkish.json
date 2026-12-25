@@ -217,6 +217,23 @@
         "name": "Oyun adları kendi dilimde",
         "description": "Steam'in başarımlarının dilinde verdiği bir ad varsa, her oyunu o adla gösterir. İngilizce ad yedek olarak kalır ve kendi belirlediğin ad her zaman önceliklidir."
       },
+      "translation": {
+        "title": "Otomatik çeviri",
+        "name": "Eksik metinleri çevir",
+        "description": "Yalnızca dilinde olmayan başarımları çevirir. Zaten dilinde olan metinlere dokunulmaz ve resmi çeviri her zaman önceliklidir.",
+        "local": "Bu bilgisayarda",
+        "noteLocal": "Anahtar gerekmez. Dilin için yaklaşık 20 ila 60 MB'lık tek bir indirmeden sonra, Firefox çeviricisiyle bu bilgisayarda çalışır.",
+        "noteDeepl": "Kendi ücretsiz anahtarınla en iyi kalite: 1 milyon karakter, birkaç yüz oyuna yeter. Yalnızca yüklü oyunlar ve açtığın oyunlar çevrilir. Karakterler bitince işi bu bilgisayar devralır.",
+        "noteGemini": "Kendi ücretsiz anahtarınla: sınırı her gün yenilenir, ancak Google gönderilen metinleri yeniden kullanabilir. Yalnızca yüklü oyunlar ve açtığın oyunlar çevrilir. Sınıra ulaşılınca işi bu bilgisayar devralır.",
+        "names": "Adları da çevir",
+        "namesDescription": "Adlar genellikle şaka veya kelime oyunudur; çevirici bunları daha sık yanlış çevirir.",
+        "key": "Anahtarın",
+        "getKey": "Anahtar al",
+        "keyOk": "Anahtar kabul edildi.",
+        "keyLeft": "Anahtar kabul edildi, {count} karakter kaldı.",
+        "keyRefused": "Bu anahtar reddedildi.",
+        "keyUnreachable": "Hizmet yanıt vermedi, daha sonra tekrar dene."
+      },
       "extraLanguages": {
         "name": "Ek başarım dilleri",
         "description": "Virgülle ayrılmış Steam dil adları, örneğin: french, german. Başarım metinleri İngilizce ve arayüz dilinin yanında bu dillerde de saklanır.",

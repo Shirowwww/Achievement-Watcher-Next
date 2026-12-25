@@ -217,6 +217,23 @@
         "name": "Tên game theo ngôn ngữ của tôi",
         "description": "Hiển thị mỗi game với tên mà Steam đặt theo ngôn ngữ thành tích của bạn, khi Steam có. Tên tiếng Anh vẫn là phương án dự phòng, và tên do bạn tự đặt luôn được ưu tiên."
       },
+      "translation": {
+        "title": "Dịch tự động",
+        "name": "Dịch văn bản còn thiếu",
+        "description": "Chỉ dịch những thành tựu chưa có bằng ngôn ngữ của bạn. Văn bản đã có bằng ngôn ngữ của bạn không bao giờ bị thay đổi, và bản dịch chính thức luôn được ưu tiên.",
+        "local": "Trên máy tính này",
+        "noteLocal": "Không cần khóa. Chạy trên máy tính này bằng trình dịch của Firefox, sau một lần tải khoảng 20 đến 60 MB cho ngôn ngữ của bạn.",
+        "noteDeepl": "Chất lượng tốt nhất, với khóa miễn phí của riêng bạn: 1 triệu ký tự, đủ cho vài trăm trò chơi. Chỉ những trò chơi đã cài đặt và những trò chơi bạn mở mới được dịch. Khi hết ký tự, máy tính này sẽ dịch thay.",
+        "noteGemini": "Với khóa miễn phí của riêng bạn: hạn mức được làm mới mỗi ngày, nhưng Google có thể dùng lại văn bản đã gửi. Chỉ những trò chơi đã cài đặt và những trò chơi bạn mở mới được dịch. Khi đạt hạn mức, máy tính này sẽ dịch thay.",
+        "names": "Dịch cả tiêu đề",
+        "namesDescription": "Tiêu đề thường là câu đùa hoặc chơi chữ, nên trình dịch hay dịch sai hơn.",
+        "key": "Khóa của bạn",
+        "getKey": "Lấy khóa",
+        "keyOk": "Khóa được chấp nhận.",
+        "keyLeft": "Khóa được chấp nhận, còn {count} ký tự.",
+        "keyRefused": "Khóa này đã bị từ chối.",
+        "keyUnreachable": "Dịch vụ không phản hồi, hãy thử lại sau."
+      },
       "extraLanguages": {
         "name": "Ngôn ngữ thành tựu bổ sung",
         "description": "Tên ngôn ngữ Steam phân tách bằng dấu phẩy, ví dụ: french, german. Văn bản thành tựu cũng được giữ bằng các ngôn ngữ này, bên cạnh tiếng Anh và ngôn ngữ giao diện.",

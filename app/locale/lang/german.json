@@ -217,6 +217,23 @@
         "name": "Spieletitel in meiner Sprache",
         "description": "Zeigt jedes Spiel unter dem Titel an, den Steam in der Sprache deiner Erfolge dafür hat, sofern Steam einen kennt. Der englische Titel bleibt der Ersatz, und ein selbst vergebener Name hat immer Vorrang."
       },
+      "translation": {
+        "title": "Automatische Übersetzung",
+        "name": "Fehlende Texte übersetzen",
+        "description": "Übersetzt nur die Erfolge, die nicht in deiner Sprache sind. Texte, die schon in deiner Sprache sind, werden nie verändert, und eine offizielle Übersetzung hat immer Vorrang.",
+        "local": "Auf diesem PC",
+        "noteLocal": "Kein Schlüssel nötig. Läuft auf diesem PC mit dem Übersetzer von Firefox, nach einem einmaligen Download von etwa 20 bis 60 MB für deine Sprache.",
+        "noteDeepl": "Die beste Qualität mit deinem eigenen kostenlosen Schlüssel: 1 Million Zeichen, genug für ein paar hundert Spiele. Nur installierte Spiele und die, die du öffnest, werden übersetzt. Sind die Zeichen aufgebraucht, übernimmt dieser PC.",
+        "noteGemini": "Mit deinem eigenen kostenlosen Schlüssel: Das Limit erneuert sich jeden Tag, aber Google darf die gesendeten Texte weiterverwenden. Nur installierte Spiele und die, die du öffnest, werden übersetzt. Ist das Limit erreicht, übernimmt dieser PC.",
+        "names": "Auch Titel übersetzen",
+        "namesDescription": "Titel sind oft Witze oder Wortspiele, die ein Übersetzer häufiger falsch macht.",
+        "key": "Dein Schlüssel",
+        "getKey": "Schlüssel holen",
+        "keyOk": "Schlüssel akzeptiert.",
+        "keyLeft": "Schlüssel akzeptiert, noch {count} Zeichen übrig.",
+        "keyRefused": "Dieser Schlüssel wurde abgelehnt.",
+        "keyUnreachable": "Der Dienst hat nicht geantwortet, versuche es später erneut."
+      },
       "extraLanguages": {
         "name": "Zusätzliche Erfolgssprachen",
         "description": "Steam-Sprachnamen, durch Kommas getrennt, zum Beispiel: french, german. Erfolgstexte werden auch in diesen Sprachen behalten, neben Englisch und der Sprache der Oberfläche.",

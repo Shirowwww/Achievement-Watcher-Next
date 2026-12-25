@@ -217,6 +217,23 @@
         "name": "Judul game dalam bahasa saya",
         "description": "Menampilkan setiap game dengan judul yang diberikan Steam dalam bahasa pencapaian Anda, jika Steam memilikinya. Judul bahasa Inggris tetap menjadi cadangan, dan nama yang Anda atur sendiri selalu diutamakan."
       },
+      "translation": {
+        "title": "Terjemahan otomatis",
+        "name": "Terjemahkan teks yang belum ada",
+        "description": "Hanya menerjemahkan pencapaian yang belum tersedia dalam bahasa Anda. Teks yang sudah dalam bahasa Anda tidak pernah diubah, dan terjemahan resmi selalu diutamakan.",
+        "local": "Di PC ini",
+        "noteLocal": "Tanpa kunci. Berjalan di PC ini dengan penerjemah Firefox, setelah satu kali unduhan sekitar 20 hingga 60 MB untuk bahasa Anda.",
+        "noteDeepl": "Kualitas terbaik, dengan kunci gratis milik Anda: 1 juta karakter, cukup untuk beberapa ratus game. Hanya game yang terpasang dan yang Anda buka yang diterjemahkan. Jika karakternya habis, PC ini yang mengambil alih.",
+        "noteGemini": "Dengan kunci gratis milik Anda: batasnya pulih setiap hari, tetapi Google dapat menggunakan kembali teks yang dikirim. Hanya game yang terpasang dan yang Anda buka yang diterjemahkan. Jika batas tercapai, PC ini yang mengambil alih.",
+        "names": "Terjemahkan judul juga",
+        "namesDescription": "Judul sering berupa lelucon atau permainan kata, yang lebih sering salah diterjemahkan.",
+        "key": "Kunci Anda",
+        "getKey": "Dapatkan kunci",
+        "keyOk": "Kunci diterima.",
+        "keyLeft": "Kunci diterima, tersisa {count} karakter.",
+        "keyRefused": "Kunci ini ditolak.",
+        "keyUnreachable": "Layanan tidak merespons, coba lagi nanti."
+      },
       "extraLanguages": {
         "name": "Bahasa pencapaian tambahan",
         "description": "Nama bahasa Steam dipisahkan koma, misalnya: french, german. Teks pencapaian juga disimpan dalam bahasa ini, selain bahasa Inggris dan bahasa antarmuka.",

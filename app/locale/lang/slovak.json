@@ -217,6 +217,23 @@
         "name": "Názvy hier v mojom jazyku",
         "description": "Zobrazí každú hru pod názvom, ktorý jej Steam priradzuje v jazyku tvojich úspechov, ak ho Steam má. Anglický názov zostáva záložným a názov, ktorý si nastavíš sám, má vždy prednosť."
       },
+      "translation": {
+        "title": "Automatický preklad",
+        "name": "Preložiť chýbajúce texty",
+        "description": "Prekladá len úspechy, ktoré nie sú v tvojom jazyku. Texty, ktoré už v tvojom jazyku sú, zostávajú bez zmeny a oficiálny preklad má vždy prednosť.",
+        "local": "Na tomto PC",
+        "noteLocal": "Kľúč netreba. Beží na tomto PC s prekladačom Firefoxu, po jednorazovom stiahnutí asi 20 až 60 MB pre tvoj jazyk.",
+        "noteDeepl": "Najlepšia kvalita s vlastným bezplatným kľúčom: 1 milión znakov, čo stačí na niekoľko stoviek hier. Prekladajú sa len nainštalované hry a tie, ktoré otvoríš. Keď sa znaky minú, preberie to tento PC.",
+        "noteGemini": "S vlastným bezplatným kľúčom: limit sa každý deň obnoví, ale Google môže odoslané texty znova použiť. Prekladajú sa len nainštalované hry a tie, ktoré otvoríš. Po dosiahnutí limitu to preberie tento PC.",
+        "names": "Prekladať aj názvy",
+        "namesDescription": "Názvy bývajú vtipy alebo slovné hračky, ktoré prekladač pokazí častejšie.",
+        "key": "Tvoj kľúč",
+        "getKey": "Získať kľúč",
+        "keyOk": "Kľúč prijatý.",
+        "keyLeft": "Kľúč prijatý, zostáva {count} znakov.",
+        "keyRefused": "Tento kľúč bol odmietnutý.",
+        "keyUnreachable": "Služba neodpovedala, skús to neskôr."
+      },
       "extraLanguages": {
         "name": "Ďalšie jazyky úspechov",
         "description": "Názvy jazykov Steamu oddelené čiarkami, napríklad: french, german. Texty úspechov sa uchovávajú aj v týchto jazykoch, popri angličtine a jazyku rozhrania.",

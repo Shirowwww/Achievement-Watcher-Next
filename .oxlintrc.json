@@ -12,6 +12,8 @@
     "app/Source/**",
     // TrophyNX's engine, copied as it is (tools/sync-trophynx-engine.js): its style is upstream's.
     "app/parser/trophynxEngine/**",
+    // Mozilla's translation engine, copied as published (@browsermt/bergamot-translator 0.4.9, MPL-2.0).
+    "app/vendor/**",
     "dist/**",
     "docs/**",
     "native/**/target/**"

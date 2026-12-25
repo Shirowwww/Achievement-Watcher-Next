@@ -254,6 +254,27 @@ function translateUI(lang, locale, template) {
     $('#achievement-languages-help').text(clear(extraLanguages.description));
     $('#achievement-languages-invalid').attr('data-template', clear(extraLanguages.invalid));
   }
+  const translation = template.settings.general.translation;
+  if (translation) {
+    const card = $('#options-translation');
+    const provider = $('#translation-provider').closest('li');
+    const names = $('#translation-names').closest('li');
+    $('#translation-title').text(clear(translation.title));
+    provider.find('.left span').text(clear(translation.name));
+    $('#translation-description').text(clear(translation.description));
+    provider.find("option[value='off']").text(clear(template.settings.common.disable));
+    provider.find("option[value='local']").text(clear(translation.local));
+    names.find('.left span').text(clear(translation.names));
+    names.find('.help').text(clear(translation.namesDescription));
+    names.find("option[value='true']").text(clear(template.settings.common.enable));
+    names.find("option[value='false']").text(clear(template.settings.common.disable));
+    card.find('.translation-key label').text(clear(translation.key));
+    card.find('.translation-get-key').text(clear(translation.getKey));
+    // ui/translationSettings.js picks among these as the choice and the keys change.
+    const texts = {};
+    for (const name of ['noteLocal', 'noteDeepl', 'noteGemini', 'keyOk', 'keyLeft', 'keyRefused', 'keyUnreachable']) texts[name] = clear(translation[name]);
+    card.data('texts', texts).trigger('translation:texts');
+  }
   if (template.settings.general.startup) {
     const startup = $('#option_startWithWindows').closest('li');
     startup.find('.left span').text(clear(template.settings.general.startup.name));

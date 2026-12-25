@@ -217,6 +217,23 @@
         "name": "Spilltitler på mitt språk",
         "description": "Viser hvert spill under tittelen Steam gir det på språket for prestasjonene dine, når Steam har en. Den engelske tittelen er fortsatt reserven, og et navn du setter selv går alltid foran."
       },
+      "translation": {
+        "title": "Automatisk oversettelse",
+        "name": "Oversett manglende tekster",
+        "description": "Oversetter bare prestasjonene som ikke er på ditt språk. Tekster som allerede er på ditt språk, røres aldri, og en offisiell oversettelse går alltid foran.",
+        "local": "På denne PC-en",
+        "noteLocal": "Ingen nøkkel nødvendig. Kjører på denne PC-en med oversetteren fra Firefox, etter én nedlasting på rundt 20 til 60 MB for ditt språk.",
+        "noteDeepl": "Best kvalitet, med din egen gratis nøkkel: 1 million tegn, nok til noen hundre spill. Bare installerte spill og de du åpner, blir oversatt. Når tegnene er brukt opp, tar denne PC-en over.",
+        "noteGemini": "Med din egen gratis nøkkel: grensen fylles opp igjen hver dag, men Google kan bruke tekstene som sendes på nytt. Bare installerte spill og de du åpner, blir oversatt. Når grensen er nådd, tar denne PC-en over.",
+        "names": "Oversett titlene også",
+        "namesDescription": "Titler er ofte vitser eller ordspill, som en oversetter oftere bommer på.",
+        "key": "Din nøkkel",
+        "getKey": "Skaff en nøkkel",
+        "keyOk": "Nøkkelen er godtatt.",
+        "keyLeft": "Nøkkelen er godtatt, {count} tegn igjen.",
+        "keyRefused": "Denne nøkkelen ble avvist.",
+        "keyUnreachable": "Tjenesten svarte ikke, prøv igjen senere."
+      },
       "extraLanguages": {
         "name": "Ekstra språk for prestasjoner",
         "description": "Steam-språknavn skilt med komma, for eksempel: french, german. Prestasjonstekster lagres også på disse språkene, i tillegg til engelsk og grensesnittets språk.",

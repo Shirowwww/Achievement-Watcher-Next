@@ -3022,6 +3022,13 @@ require('./accounts.js').register({
   getConfig: () => configJS,
   getMainWindow: () => MainWin,
 });
+require('./translations.js').register({
+  userData,
+  debug,
+  getConfig: () => configJS,
+  reloadConfig: () => startEngines(),
+  getMainWindow: () => MainWin,
+});
 require('./rockstarAccount.js').register({ userData, debug, t, getMainWindow: () => MainWin });
 require('./eaAccount.js').register({ userData, debug, t, getConfig: () => configJS, getMainWindow: () => MainWin });
 
@@ -6214,6 +6221,14 @@ function logOverlayShown() {
   if (typeof recheck.unref === 'function') recheck.unref();
 }
 
+// The overlay reads the same translated texts as the library (util/machineTranslation.js).
+function dressWithTranslation(game) {
+  const mt = require('../util/machineTranslation.js');
+  const { provider, names } = mt.settingsOf(configJS);
+  if (provider === 'off' || !game.achievement) return;
+  mt.applyToList(game.achievement.list, mt.readRecord(userData, configJS.achievement.lang, game.appid).texts, { names });
+}
+
 async function createOverlayWindow(info) {
   try {
     if (!info.action) info.action = 'open';
@@ -6247,6 +6262,7 @@ async function createOverlayWindow(info) {
     if (!configJS) await startEngines();
     await getCachedData(info);
     info.game = await getAchievements().getSavedAchievementsForOverlay(configJS, { appid: info.appid });
+    if (info.game) dressWithTranslation(info.game);
     attachOverlayRarity(info.game);
     if (info.game) info.game.rarityGrading = currentRarityGrading();
     attachOverlayLocalIcons(info.game);

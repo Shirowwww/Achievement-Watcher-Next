@@ -217,6 +217,23 @@
         "name": "Títulos dos jogos no meu idioma",
         "description": "Mostra cada jogo com o título que a Steam dá a ele no idioma das suas conquistas, quando a Steam tem um. O título em inglês continua como alternativa, e um nome que você mesmo definir sempre tem prioridade."
       },
+      "translation": {
+        "title": "Tradução automática",
+        "name": "Traduzir textos que faltam",
+        "description": "Traduz só as conquistas que não estão no seu idioma. Os textos que já estão no seu idioma nunca são alterados, e uma tradução oficial sempre vem primeiro.",
+        "local": "Neste PC",
+        "noteLocal": "Sem chave. Roda neste PC com o tradutor do Firefox, depois de um único download de cerca de 20 a 60 MB para o seu idioma.",
+        "noteDeepl": "A melhor qualidade, com sua própria chave grátis: 1 milhão de caracteres, o bastante para algumas centenas de jogos. Só são traduzidos os jogos instalados e os que você abrir. Quando os caracteres acabam, este PC assume.",
+        "noteGemini": "Com sua própria chave grátis: o limite volta todos os dias, mas o Google pode reutilizar os textos enviados. Só são traduzidos os jogos instalados e os que você abrir. Quando o limite é atingido, este PC assume.",
+        "names": "Traduzir os títulos também",
+        "namesDescription": "Os títulos costumam ser piadas ou trocadilhos, que um tradutor erra com mais frequência.",
+        "key": "Sua chave",
+        "getKey": "Obter uma chave",
+        "keyOk": "Chave aceita.",
+        "keyLeft": "Chave aceita, restam {count} caracteres.",
+        "keyRefused": "Essa chave foi recusada.",
+        "keyUnreachable": "O serviço não respondeu, tente de novo mais tarde."
+      },
       "extraLanguages": {
         "name": "Idiomas extras das conquistas",
         "description": "Nomes de idiomas da Steam separados por vírgulas, por exemplo: french, german. Os textos das conquistas também são guardados nesses idiomas, além do inglês e do idioma da interface.",

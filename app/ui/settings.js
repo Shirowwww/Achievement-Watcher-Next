@@ -10,6 +10,8 @@ const appPath = remote.app.getAppPath();
 const { escapeHtml } = require(path.join(appPath, 'util/escapeHtml.js'));
 const settingsToolCaches = require(path.join(appPath, 'util/toolCaches.js'));
 const achievementLanguages = require(path.join(appPath, 'util/achievementLanguages.js'));
+// machineTranslation is app.js's: these scripts share one scope.
+const { createTranslationSettings } = require(path.join(appPath, 'ui/translationSettings.js'));
 const userThemes = require(path.join(appPath, 'util/userThemes.js'));
 const themeLayers = require(path.join(appPath, 'util/themeLayers.js'));
 const windowBackground = require(path.join(appPath, 'util/windowBackground.js'));
@@ -704,6 +706,12 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     }
     $('#option_achievementLanguages').on('input', showUnknownAchievementLanguages);
 
+    const translationSettings = createTranslationSettings($, {
+      openExternal: (url) => require(path.join(appPath, 'util/externalLink.js')).openExternalSafe(remote.shell, url),
+      supports: machineTranslation.supports,
+      formatNumber: (value) => new Intl.NumberFormat(document.documentElement.lang || undefined).format(value),
+    });
+
     function splitControllerBinding(value) {
       return String(value || '').split('+').map((part) => part.trim().toUpperCase()).filter(Boolean);
     }
@@ -873,6 +881,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       fillLibraryChromeUi();
       $('#option_achievementLanguages').val(String(app.config.achievement.languages || ''));
       showUnknownAchievementLanguages();
+      translationSettings.fill(machineTranslation.settingsOf(app.config), app.config.achievement.lang);
       if (!app.config.general) app.config.general = {};
       $('#option_startWithWindows').val(String(app.config.general.startWithWindows !== false)).change();
       $('#option_disableHardwareAccel').val(String(app.config.general.disableHardwareAccel === true)).change();
@@ -1604,6 +1613,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       // Read before the form is collected below, which overwrites it: applyLibraryView needs to know
       // which view we are coming FROM to decide whether the covers have to be re-requested.
       const previousLayout = app.config.achievement.libraryLayout;
+      const previousLanguage = app.config.achievement.lang;
 
       app.config.overlay.hotkey = shortcutFields.value('#hotkey', $('#hotkey').text());
       app.config.overlay.interactHotkey = shortcutFields.value('#hotkey-interact', $('#hotkey-interact').text());
@@ -1641,6 +1651,9 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       Object.assign(app.config.achievement, readLibraryChromeUi());
       // Names it cannot read are dropped; the field already said which ones.
       app.config.achievement.languages = achievementLanguages.parseLanguageList($('#option_achievementLanguages').val()).value;
+      const translationBefore = JSON.stringify(machineTranslation.settingsOf(app.config));
+      app.config.translation = translationSettings.read();
+      const translationChanged = translationBefore !== JSON.stringify(app.config.translation);
       // Read on the next game opened (app.js, showGameOverview); the tiles' top-left button follows it now.
       app.config.achievement.libraryGamePage = $('#option_libraryGamePage').val() !== 'false';
       if (typeof window.paintTileEntryButtons === 'function') window.paintTileEntryButtons();
@@ -1818,6 +1831,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
             resetUI() forgets which AppIDs failed to resolve and runs a full scan behind the tiles shown;
             paying that for a theme colour is what made every OK feel like a reload.
           */
+          if (translationChanged && typeof window.refreshTranslations === 'function') window.refreshTranslations({ languageChanged: previousLanguage !== app.config.achievement.lang });
           const after = libraryRefresh.signature({ config: app.config, userDirs: userDirList, libraryDirs: libraryDirList });
           const rescan = libraryRefresh.needsRescan(librarySnapshotOnOpen, after) || window.__awBlacklistDirty === true || window.__awFoldersFound === true;
           window.__awBlacklistDirty = false;

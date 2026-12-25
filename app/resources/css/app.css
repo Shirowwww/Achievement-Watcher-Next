@@ -21436,11 +21436,22 @@ html:not([data-platform='linux']) [data-linux-only] {
   margin: 0;
 }
 /* Its own grid row: every help text of a row sits in row 2, where it would cover the description. */
+#settings #translation-note {
+  display: block;
+  margin-top: 6px;
+}
+
+#settings #options-translation .help .error {
+  color: var(--danger, #f87171);
+}
+
 #settings .arrow-list li .achievement-languages-invalid {
   grid-row: 3;
   margin-top: 4px;
   color: var(--warning);
 }
+#settings #options-translation li[hidden],
+#settings #translation-note[hidden],
 #settings .achievement-languages-invalid[hidden] {
   display: none;
 }

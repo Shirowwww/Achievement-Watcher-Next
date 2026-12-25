@@ -5171,6 +5171,61 @@
                 </ul>
               </div>
 
+              <!-- Bound and saved by id: [translation], util/machineTranslation.js. -->
+              <div id="options-translation" class="arrow-list">
+                <div class="title"><span id="translation-title"></span></div>
+                <ul>
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-language"></i> <span></span></div>
+                    <div class="right">
+                      <div class="previous">
+                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                      </div>
+                      <select autocomplete="off" id="translation-provider">
+                        <option value="off" selected></option>
+                        <option value="local"></option>
+                        <option value="deepl">DeepL</option>
+                        <option value="gemini">Gemini</option>
+                      </select>
+                      <div class="next">
+                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                      </div>
+                    </div>
+                    <div class="help"><span id="translation-description"></span> <span id="translation-note" hidden></span></div>
+                  </li>
+                  <li class="hasHelper translation-key" data-provider="deepl" hidden>
+                    <div class="left"><i class="fas fa-key"></i> <label for="translation-key-deepl"></label></div>
+                    <div class="right input-right">
+                      <input type="password" id="translation-key-deepl" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="translation-key-deepl-status" />
+                    </div>
+                    <div class="help"><a href="#" class="translation-get-key"></a> <span id="translation-key-deepl-status" role="status"></span></div>
+                  </li>
+                  <li class="hasHelper translation-key" data-provider="gemini" hidden>
+                    <div class="left"><i class="fas fa-key"></i> <label for="translation-key-gemini"></label></div>
+                    <div class="right input-right">
+                      <input type="password" id="translation-key-gemini" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="translation-key-gemini-status" />
+                    </div>
+                    <div class="help"><a href="#" class="translation-get-key"></a> <span id="translation-key-gemini-status" role="status"></span></div>
+                  </li>
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-heading"></i> <span></span></div>
+                    <div class="right">
+                      <div class="previous">
+                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                      </div>
+                      <select autocomplete="off" id="translation-names">
+                        <option value="false" selected></option>
+                        <option value="true"></option>
+                      </select>
+                      <div class="next">
+                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                      </div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+                </ul>
+              </div>
+
               <!-- #options-ui keeps the seven rows the loader binds by nth-child, then rows bound by id;
                    these two sections are bound by id. The save handler reads all three containers. -->
               <div id="options-ui-app" class="arrow-list">

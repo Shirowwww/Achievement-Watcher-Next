@@ -191,6 +191,7 @@ const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const librarySnapshot = require(path.join(appPath, 'util/librarySnapshot.js'));
+const machineTranslation = require(path.join(appPath, 'util/machineTranslation.js'));
 const stylizedArtwork = require(path.join(appPath, 'util/stylizedArtwork.js'));
 const libraryReuse = require(path.join(appPath, 'util/libraryReuse.js'));
 const libraryRevalidate = require(path.join(appPath, 'util/libraryRevalidate.js'));
@@ -925,7 +926,7 @@ function requestPsnTrophyLinks(list, { keepExpired = false } = {}) {
     .map((game) => ({
       appid: String(game.appid),
       name: game.name,
-      achievements: game.achievement.list.map(({ name, displayName, description }) => ({ name, displayName, description })),
+      achievements: game.achievement.list.map(machineTranslation.sourceTextsOf).map(({ name, displayName, description }) => ({ name, displayName, description })),
     }));
   // Without an account the links only serve the platinum popup and the trophy pictures.
   const notification = (app.config && app.config.notification) || {};
@@ -938,6 +939,53 @@ function requestPsnTrophyLinks(list, { keepExpired = false } = {}) {
 window.requestTrophyPictures = () => requestPsnTrophyLinks(gameList);
 
 ipcRenderer.on('psn:links-changed', () => psnTrophyLinks.clear());
+
+// Shows a game with the texts translated for it (util/machineTranslation.js), or with its own ones
+// when the option is off.
+function dressWithTranslation(game) {
+  const { achievement } = game || {};
+  if (!achievement) return;
+  const { provider, names } = machineTranslation.settingsOf(app.config);
+  const texts = provider === 'off' ? null : machineTranslation.readRecord(getUserDataPath(), app.config.achievement.lang, game.appid).texts;
+  machineTranslation.applyToList(achievement.list, texts, { names });
+  machineTranslation.applyToList(achievement.removed, texts, { names });
+}
+
+/*
+  Hands games to the translator, which only takes the texts that are not in the player's language.
+  With a key, a scan sends the installed games alone, to spare its quota: the others go when opened.
+*/
+function requestTranslations(games, { opened = false, reload = false } = {}) {
+  const { provider } = machineTranslation.settingsOf(app.config);
+  if (provider === 'off' && !reload) return;
+  const wanted = (Array.isArray(games) ? games : [])
+    .filter((game) => game && game.achievement && Array.isArray(game.achievement.list) && game.achievement.list.length > 0)
+    .filter((game) => opened || provider === 'local' || game.installed)
+    .map((game) => ({
+      appid: String(game.appid),
+      lang: app.config.achievement.lang,
+      steamId: game.system ? game.steamappid : game.steamappid || game.appid,
+      name: game.name,
+      list: game.achievement.list.map(machineTranslation.sourceTextsOf).map(({ name, displayName, description }) => ({ name, displayName, description })),
+    }));
+  ipcRenderer
+    .invoke('translation:games', provider === 'off' ? [] : wanted, { first: opened, reload })
+    .catch((err) => debug.log(`[translation] not started: ${err.message || err}`));
+}
+
+// Settings changed the translator: the games shown take their new texts, then the missing ones are asked for.
+// With a new language the lists shown are still in the old one: the rescan asks for theirs.
+window.refreshTranslations = ({ languageChanged = false } = {}) => {
+  if (!languageChanged) for (const game of gameList) dressWithTranslation(game);
+  requestTranslations(languageChanged ? [] : gameList, { reload: true });
+};
+
+ipcRenderer.on('translation:changed', (_event, appid) => {
+  const game = gameList.find((entry) => entry && String(entry.appid) === String(appid));
+  if (!game) return;
+  dressWithTranslation(game);
+  if ($('#achievement').is(':visible') && String($('#achievement .wrapper > .header').attr('data-appid')) === String(appid)) repaintGameView(appid);
+});
 
 function trophyStatsFor(installedOnly, games = libraryScopeGames()) {
   return calculateTrophyStats(games, {
@@ -6558,6 +6606,7 @@ var app = {
       $('#btn-game-config-cancel, #game-config .overlay').off('click');
     }
     const renderGame = (game, { fresh = true, deferStats = false } = {}) => {
+          dressWithTranslation(game);
           manualUnlock.applyToGame(game, manualUnlockMap, game.appid, game.source);
           if (game.achievement.unlocked > 0 || self.config.achievement.hideZero == false) {
             const appidKey = String(game.appid);
@@ -6991,6 +7040,7 @@ var app = {
         // A background scan asks for these once, for the list it ends with.
         if (!revalidating) {
           requestPsnTrophyLinks(list, { keepExpired: scanConfig.fastStart === true });
+          requestTranslations(list);
           learnOwnPlatinums(list).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
         }
         loadingElem.elem.hide();
@@ -9872,6 +9922,7 @@ var app = {
       if (result && Array.isArray(result.list)) applyScannedList(result, shownBefore, startedAt);
       const finalList = result && Array.isArray(result.list) ? result.list : gameList;
       requestPsnTrophyLinks(finalList, { keepExpired: scanConfig.fastStart === true });
+      requestTranslations(finalList);
       learnOwnPlatinums(finalList).catch((err) => debug.log(`[platinum] own platinums not read: ${err.message || err}`));
       ipcRenderer.send('close-puppeteer');
       // A page opened from the stored library while this scan ran still shows the stored data.
@@ -10094,6 +10145,8 @@ var app = {
       // The page reads the English schema once, so the row the notifier pops as the platinum wears it.
       ownPlatinumName(game, { readEnglish: true });
 
+      requestTranslations([game], { opened: true });
+
       const isRetro = isRetroAchievementsGame(game);
       paintRetroAchievementsHeader(game);
       let i = 0;
@@ -10114,12 +10167,14 @@ var app = {
         // sits in data-desc and is revealed in place on click, instead of a separate bottom "reveal all" section.
         const isHiddenMasked = achievement.hidden == 1 && !app.config.achievement.showHidden && !achievement.Achieved;
         const realDesc = achievement.description || '...';
+        // A translated description keeps the game's own words under the pointer.
+        const sourceDescription = (achievement.sourceText && achievement.sourceText.description) || '';
         // A RetroAchievements type (progression, missable) is not a trophy grade: it has its own tag.
         const trophyType = isRetro ? '' : achievement.type || linkedTrophyType(game, achievement);
         const category = categoryOf(achievement);
         const descHtml = isHiddenMasked
           ? `<div class="description masked-desc" role="button" tabindex="0" data-desc="${escapeHtml(realDesc)}">${escapeHtml(hiddenDescLabel)}</div>`
-          : `<div class="description">${escapeHtml(realDesc)}</div>`;
+          : `<div class="description"${sourceDescription ? ` title="${escapeHtml(sourceDescription)}"` : ''}>${escapeHtml(realDesc)}</div>`;
 
         const pinned = !isRemoved && !achievement.Achieved && pinnedNames.has(achievement.name);
         const groupAttr = groupIndex && !isRemoved ? ` data-group="${groupIndex.get(String(category || '').trim())}"` : '';

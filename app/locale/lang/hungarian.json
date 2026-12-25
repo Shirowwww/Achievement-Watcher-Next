@@ -217,6 +217,23 @@
         "name": "Játékcímek az én nyelvemen",
         "description": "Minden játékot azon a címen jelenít meg, amelyet a Steam az eredményeid nyelvén ad neki, ha van ilyen. Az angol cím marad a tartalék, és a saját magad által megadott név mindig elsőbbséget élvez."
       },
+      "translation": {
+        "title": "Automatikus fordítás",
+        "name": "Hiányzó szövegek fordítása",
+        "description": "Csak azokat az eredményeket fordítja le, amelyek nincsenek a nyelveden. A már a nyelveden lévő szövegekhez sosem nyúl, és a hivatalos fordítás mindig elsőbbséget élvez.",
+        "local": "Ezen a gépen",
+        "noteLocal": "Nem kell kulcs. Ezen a gépen fut a Firefox fordítójával, a nyelvedhez szükséges, egyszeri, körülbelül 20-60 MB-os letöltés után.",
+        "noteDeepl": "A legjobb minőség a saját ingyenes kulcsoddal: 1 millió karakter, ami néhány száz játékra elég. Csak a telepített és a megnyitott játékok kerülnek fordításra. Ha elfogynak a karakterek, ez a gép veszi át.",
+        "noteGemini": "A saját ingyenes kulcsoddal: a kerete minden nap megújul, de a Google újra felhasználhatja az elküldött szövegeket. Csak a telepített és a megnyitott játékok kerülnek fordításra. Ha eléred a keretet, ez a gép veszi át.",
+        "names": "Címek fordítása is",
+        "namesDescription": "A címek gyakran viccek vagy szójátékok, amelyeket a fordító gyakrabban elront.",
+        "key": "A kulcsod",
+        "getKey": "Kulcs igénylése",
+        "keyOk": "Kulcs elfogadva.",
+        "keyLeft": "Kulcs elfogadva, {count} karakter maradt.",
+        "keyRefused": "Ezt a kulcsot elutasították.",
+        "keyUnreachable": "A szolgáltatás nem válaszolt, próbáld újra később."
+      },
       "extraLanguages": {
         "name": "További teljesítménynyelvek",
         "description": "Steam-nyelvnevek vesszővel elválasztva, például: french, german. A teljesítmények szövegei ezeken a nyelveken is megmaradnak, az angol és a felület nyelve mellett.",

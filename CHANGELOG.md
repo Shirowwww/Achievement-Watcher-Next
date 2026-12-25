@@ -11,6 +11,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Automatic translation of achievements.** Settings > General > Automatic translation puts the
+  achievements a game leaves in another language into yours, in the library, the overlay and the popups.
+  Pick your PC (no key, the engine Firefox uses), DeepL or Gemini with your own free key. Texts already in
+  your language are never touched and an official translation always wins. Titles are optional. Off by default.
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now
   completes the achievement lists, icons and emulator settings of every game in Needs attention, and never
   replaces a crack or emulator DLL. It also turns off an emulator's offline mode that keeps unlocks from

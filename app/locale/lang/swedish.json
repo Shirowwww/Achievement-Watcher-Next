@@ -217,6 +217,23 @@
         "name": "Speltitlar på mitt språk",
         "description": "Visar varje spel under den titel som Steam ger det på språket för dina prestationer, när Steam har en. Den engelska titeln är fortfarande reserven, och ett namn du anger själv gäller alltid först."
       },
+      "translation": {
+        "title": "Automatisk översättning",
+        "name": "Översätt texter som saknas",
+        "description": "Översätter bara de prestationer som inte finns på ditt språk. Texter som redan är på ditt språk rörs aldrig, och en officiell översättning går alltid först.",
+        "local": "På den här datorn",
+        "noteLocal": "Ingen nyckel behövs. Körs på den här datorn med översättaren från Firefox, efter en enda nedladdning på ungefär 20 till 60 MB för ditt språk.",
+        "noteDeepl": "Bäst kvalitet, med din egen gratisnyckel: 1 miljon tecken, nog för några hundra spel. Bara installerade spel och de du öppnar översätts. När tecknen tar slut tar den här datorn över.",
+        "noteGemini": "Med din egen gratisnyckel: gränsen återställs varje dag, men Google får återanvända de skickade texterna. Bara installerade spel och de du öppnar översätts. När gränsen är nådd tar den här datorn över.",
+        "names": "Översätt även titlar",
+        "namesDescription": "Titlar är ofta skämt eller ordvitsar, som en översättare oftare får fel.",
+        "key": "Din nyckel",
+        "getKey": "Skaffa en nyckel",
+        "keyOk": "Nyckeln godkändes.",
+        "keyLeft": "Nyckeln godkändes, {count} tecken kvar.",
+        "keyRefused": "Den här nyckeln avvisades.",
+        "keyUnreachable": "Tjänsten svarade inte, försök igen senare."
+      },
       "extraLanguages": {
         "name": "Extra språk för prestationer",
         "description": "Steam-språknamn åtskilda med kommatecken, till exempel: french, german. Prestationstexter sparas även på dessa språk, utöver engelska och gränssnittets språk.",

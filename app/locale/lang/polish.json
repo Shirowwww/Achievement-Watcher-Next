@@ -217,6 +217,23 @@
         "name": "Tytuły gier w moim języku",
         "description": "Wyświetla każdą grę pod tytułem, który Steam podaje w języku twoich osiągnięć, jeśli Steam go ma. Tytuł angielski pozostaje rozwiązaniem zapasowym, a nazwa ustawiona przez ciebie zawsze ma pierwszeństwo."
       },
+      "translation": {
+        "title": "Tłumaczenie automatyczne",
+        "name": "Tłumacz brakujące teksty",
+        "description": "Tłumaczy tylko te osiągnięcia, których nie ma w twoim języku. Teksty już dostępne w twoim języku pozostają bez zmian, a oficjalne tłumaczenie zawsze ma pierwszeństwo.",
+        "local": "Na tym komputerze",
+        "noteLocal": "Klucz nie jest potrzebny. Działa na tym komputerze z tłumaczem Firefox, po jednorazowym pobraniu około 20-60 MB dla twojego języka.",
+        "noteDeepl": "Najlepsza jakość z własnym darmowym kluczem: 1 milion znaków, czyli wystarczająco na kilkaset gier. Tłumaczone są tylko zainstalowane gry i te, które otworzysz. Gdy znaki się skończą, tłumaczenie przejmuje ten komputer.",
+        "noteGemini": "Z własnym darmowym kluczem: jego limit odnawia się codziennie, ale Google może ponownie wykorzystać wysłane teksty. Tłumaczone są tylko zainstalowane gry i te, które otworzysz. Po osiągnięciu limitu tłumaczenie przejmuje ten komputer.",
+        "names": "Tłumacz też tytuły",
+        "namesDescription": "Tytuły to często żarty lub gry słów, w których tłumacz częściej się myli.",
+        "key": "Twój klucz",
+        "getKey": "Zdobądź klucz",
+        "keyOk": "Klucz przyjęty.",
+        "keyLeft": "Klucz przyjęty, pozostało znaków: {count}.",
+        "keyRefused": "Ten klucz został odrzucony.",
+        "keyUnreachable": "Usługa nie odpowiedziała, spróbuj ponownie później."
+      },
       "extraLanguages": {
         "name": "Dodatkowe języki osiągnięć",
         "description": "Nazwy języków Steam oddzielone przecinkami, na przykład: french, german. Teksty osiągnięć są zachowywane także w tych językach, obok angielskiego i języka interfejsu.",

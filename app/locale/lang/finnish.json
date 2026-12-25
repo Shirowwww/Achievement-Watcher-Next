@@ -217,6 +217,23 @@
         "name": "Pelien nimet omalla kielelläni",
         "description": "Näyttää jokaisen pelin sillä nimellä, jonka Steam antaa sille saavutustesi kielellä, jos Steamillä on sellainen. Englanninkielinen nimi säilyy varavaihtoehtona, ja itse antamasi nimi on aina etusijalla."
       },
+      "translation": {
+        "title": "Automaattinen käännös",
+        "name": "Käännä puuttuvat tekstit",
+        "description": "Kääntää vain ne saavutukset, jotka eivät ole omalla kielelläsi. Valmiiksi omalla kielelläsi oleviin teksteihin ei kosketa, ja virallinen käännös on aina etusijalla.",
+        "local": "Tällä tietokoneella",
+        "noteLocal": "Avainta ei tarvita. Toimii tällä tietokoneella Firefoxin kääntäjällä, kun kieltäsi varten on kerran ladattu noin 20-60 Mt.",
+        "noteDeepl": "Paras laatu omalla ilmaisella avaimellasi: miljoona merkkiä, mikä riittää muutamaan sataan peliin. Vain asennetut ja avaamasi pelit käännetään. Kun merkit loppuvat, tämä tietokone jatkaa.",
+        "noteGemini": "Omalla ilmaisella avaimellasi: raja palautuu joka päivä, mutta Google saattaa käyttää lähetettyjä tekstejä uudelleen. Vain asennetut ja avaamasi pelit käännetään. Kun raja täyttyy, tämä tietokone jatkaa.",
+        "names": "Käännä myös nimet",
+        "namesDescription": "Nimet ovat usein vitsejä tai sanaleikkejä, joissa kääntäjä erehtyy useammin.",
+        "key": "Avaimesi",
+        "getKey": "Hanki avain",
+        "keyOk": "Avain hyväksytty.",
+        "keyLeft": "Avain hyväksytty, {count} merkkiä jäljellä.",
+        "keyRefused": "Tämä avain hylättiin.",
+        "keyUnreachable": "Palvelu ei vastannut, yritä myöhemmin uudelleen."
+      },
       "extraLanguages": {
         "name": "Saavutusten lisäkielet",
         "description": "Steamin kielinimet pilkuilla erotettuina, esimerkiksi: french, german. Saavutusten tekstit säilytetään myös näillä kielillä englannin ja käyttöliittymän kielen lisäksi.",

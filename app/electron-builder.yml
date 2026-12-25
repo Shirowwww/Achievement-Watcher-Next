@@ -33,6 +33,7 @@ asarUnpack:
   # asar. What they require stays in it, like everything the Watchdog loads from the app.
   - parser/xexWorker.js
   - parser/scanWorker.js
+  - util/localTranslatorWorker.js
 
 publish:
   provider: github

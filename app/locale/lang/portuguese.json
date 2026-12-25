@@ -217,6 +217,23 @@
         "name": "Títulos dos jogos no meu idioma",
         "description": "Mostra cada jogo com o título que a Steam lhe atribui no idioma das tuas conquistas, quando a Steam tem um. O título em inglês continua como alternativa, e um nome que definas tu mesmo tem sempre prioridade."
       },
+      "translation": {
+        "title": "Tradução automática",
+        "name": "Traduzir os textos em falta",
+        "description": "Traduz apenas as proezas que não estão no teu idioma. Os textos que já estão no teu idioma nunca são alterados, e uma tradução oficial vem sempre primeiro.",
+        "local": "Neste PC",
+        "noteLocal": "Não precisa de chave. Funciona neste PC com o tradutor do Firefox, após uma única transferência de cerca de 20 a 60 MB para o teu idioma.",
+        "noteDeepl": "A melhor qualidade, com a tua própria chave gratuita: 1 milhão de caracteres, suficiente para algumas centenas de jogos. Só são traduzidos os jogos instalados e os que abrires. Quando os caracteres acabam, este PC assume.",
+        "noteGemini": "Com a tua própria chave gratuita: o limite é reposto todos os dias, mas a Google pode reutilizar os textos enviados. Só são traduzidos os jogos instalados e os que abrires. Quando o limite é atingido, este PC assume.",
+        "names": "Traduzir também os títulos",
+        "namesDescription": "Os títulos são muitas vezes piadas ou trocadilhos, que um tradutor erra com mais frequência.",
+        "key": "A tua chave",
+        "getKey": "Obter uma chave",
+        "keyOk": "Chave aceite.",
+        "keyLeft": "Chave aceite, restam {count} caracteres.",
+        "keyRefused": "Esta chave foi recusada.",
+        "keyUnreachable": "O serviço não respondeu, tenta novamente mais tarde."
+      },
       "extraLanguages": {
         "name": "Idiomas adicionais das proezas",
         "description": "Nomes de idiomas do Steam separados por vírgulas, por exemplo: french, german. Os textos das proezas também são guardados nestes idiomas, além do inglês e do idioma da interface.",

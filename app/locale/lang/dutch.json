@@ -217,6 +217,23 @@
         "name": "Speltitels in mijn taal",
         "description": "Toont elk spel onder de titel die Steam eraan geeft in de taal van je prestaties, als Steam er een heeft. De Engelse titel blijft de terugval, en een naam die je zelf instelt gaat altijd voor."
       },
+      "translation": {
+        "title": "Automatische vertaling",
+        "name": "Ontbrekende teksten vertalen",
+        "description": "Vertaalt alleen de prestaties die niet in je taal zijn. Teksten die al in je taal zijn blijven onaangeroerd, en een officiële vertaling gaat altijd voor.",
+        "local": "Op deze pc",
+        "noteLocal": "Geen sleutel nodig. Draait op deze pc met de vertaler van Firefox, na één download van ongeveer 20 tot 60 MB voor je taal.",
+        "noteDeepl": "De beste kwaliteit, met je eigen gratis sleutel: 1 miljoen tekens, genoeg voor een paar honderd games. Alleen geïnstalleerde games en games die je opent worden vertaald. Als de tekens op zijn, neemt deze pc het over.",
+        "noteGemini": "Met je eigen gratis sleutel: de limiet komt elke dag terug, maar Google mag de verzonden teksten hergebruiken. Alleen geïnstalleerde games en games die je opent worden vertaald. Als de limiet bereikt is, neemt deze pc het over.",
+        "names": "Ook titels vertalen",
+        "namesDescription": "Titels zijn vaak grappen of woordspelingen, die een vertaler vaker verkeerd heeft.",
+        "key": "Je sleutel",
+        "getKey": "Sleutel aanvragen",
+        "keyOk": "Sleutel geaccepteerd.",
+        "keyLeft": "Sleutel geaccepteerd, nog {count} tekens over.",
+        "keyRefused": "Deze sleutel is geweigerd.",
+        "keyUnreachable": "De dienst heeft niet geantwoord, probeer het later opnieuw."
+      },
       "extraLanguages": {
         "name": "Extra talen voor prestaties",
         "description": "Steam-taalnamen gescheiden door komma's, bijvoorbeeld: french, german. Prestatieteksten worden ook in deze talen bewaard, naast Engels en de taal van de interface.",

@@ -193,6 +193,23 @@
         "name": "Titres des jeux dans ma langue",
         "description": "Affiche chaque jeu sous le titre que Steam lui donne dans la langue de tes succès, quand Steam en a un. Le titre anglais reste le repli, et un nom que tu choisis toi-même passe toujours en premier."
       },
+      "translation": {
+        "title": "Traduction automatique",
+        "name": "Traduire les textes manquants",
+        "description": "Traduit seulement les succès qui ne sont pas dans ta langue. Les textes déjà dans ta langue ne sont jamais touchés, et une traduction officielle passe toujours en premier.",
+        "local": "Sur ce PC",
+        "noteLocal": "Sans clé. Tourne sur ce PC avec le traducteur de Firefox, après un seul téléchargement de 20 à 60 Mo environ pour ta langue.",
+        "noteDeepl": "La meilleure qualité, avec ta propre clé gratuite : 1 million de caractères, assez pour quelques centaines de jeux. Seuls les jeux installés et ceux que tu ouvres sont traduits. Quand il n’y a plus de caractères, ce PC prend le relais.",
+        "noteGemini": "Avec ta propre clé gratuite : sa limite revient chaque jour, mais Google peut réutiliser les textes envoyés. Seuls les jeux installés et ceux que tu ouvres sont traduits. Quand la limite est atteinte, ce PC prend le relais.",
+        "names": "Traduire aussi les titres",
+        "namesDescription": "Les titres sont souvent des blagues ou des jeux de mots, qu’un traducteur rate plus souvent.",
+        "key": "Ta clé",
+        "getKey": "Obtenir une clé",
+        "keyOk": "Clé acceptée.",
+        "keyLeft": "Clé acceptée, il reste {count} caractères.",
+        "keyRefused": "Cette clé a été refusée.",
+        "keyUnreachable": "Le service n’a pas répondu, réessaie plus tard."
+      },
       "extraLanguages": {
         "name": "Langues de succès en plus",
         "description": "Noms de langues Steam séparés par des virgules, par exemple : french, german. Les textes des succès sont aussi gardés dans ces langues, en plus de l’anglais et de la langue de l’interface.",

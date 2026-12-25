@@ -217,6 +217,23 @@
         "name": "Game titles in my language",
         "description": "Show each game under the title Steam gives it in your achievement language, when Steam has one. The English title stays the fallback, and a name you set yourself always wins."
       },
+      "translation": {
+        "title": "Automatic translation",
+        "name": "Translate missing texts",
+        "description": "Translates only the achievements that are not in your language. Texts already in your language are never touched, and an official translation always comes first.",
+        "local": "On this PC",
+        "noteLocal": "No key needed. Runs on this PC with Firefox's translator, after one download of about 20 to 60 MB for your language.",
+        "noteDeepl": "The best quality, with your own free key: 1 million characters, enough for a few hundred games. Only installed games and the ones you open are translated. When the characters run out, this PC takes over.",
+        "noteGemini": "With your own free key: its limit comes back every day, but Google may reuse the texts sent. Only installed games and the ones you open are translated. When the limit is reached, this PC takes over.",
+        "names": "Translate titles too",
+        "namesDescription": "Titles are often jokes or puns, which a translator gets wrong more often.",
+        "key": "Your key",
+        "getKey": "Get a key",
+        "keyOk": "Key accepted.",
+        "keyLeft": "Key accepted, {count} characters left.",
+        "keyRefused": "This key was refused.",
+        "keyUnreachable": "The service did not answer, try again later."
+      },
       "extraLanguages": {
         "name": "Extra achievement languages",
         "description": "Steam language names separated by commas, for example: french, german. Achievement texts are also kept in these languages, beside English and the interface language.",

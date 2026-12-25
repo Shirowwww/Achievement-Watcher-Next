@@ -1,0 +1,252 @@
+'use strict';
+
+/*
+  Machine translation of the achievement texts a game has in no official translation
+  (Settings > General > Automatic translation). The translations live apart from the lists, in
+  cache/translations/<language>/<appid>.json, keyed by the text they translate: a list is only
+  dressed with them when it is shown, so an official translation that arrives later simply no longer
+  matches and wins. The Watchdog reads the same files for its popups.
+*/
+
+const fs = require('fs');
+const path = require('path');
+
+const PROVIDERS = ['off', 'local', 'deepl', 'gemini'];
+const MAX_TEXT_LENGTH = 600;
+const FIELDS = ['displayName', 'description'];
+
+// Steam api name -> the code each translator takes ('' = that translator does not have it).
+const LANGUAGES = {
+  english: { name: 'English', deepl: 'EN-US', local: 'en' },
+  arabic: { name: 'Arabic', deepl: 'AR', local: 'ar' },
+  bulgarian: { name: 'Bulgarian', deepl: 'BG', local: 'bg' },
+  schinese: { name: 'Simplified Chinese', deepl: 'ZH-HANS', local: 'zh' },
+  tchinese: { name: 'Traditional Chinese', deepl: 'ZH-HANT', local: '' },
+  czech: { name: 'Czech', deepl: 'CS', local: 'cs' },
+  danish: { name: 'Danish', deepl: 'DA', local: 'da' },
+  dutch: { name: 'Dutch', deepl: 'NL', local: 'nl' },
+  finnish: { name: 'Finnish', deepl: 'FI', local: 'fi' },
+  french: { name: 'French', deepl: 'FR', local: 'fr' },
+  german: { name: 'German', deepl: 'DE', local: 'de' },
+  greek: { name: 'Greek', deepl: 'EL', local: 'el' },
+  hungarian: { name: 'Hungarian', deepl: 'HU', local: 'hu' },
+  indonesian: { name: 'Indonesian', deepl: 'ID', local: 'id' },
+  italian: { name: 'Italian', deepl: 'IT', local: 'it' },
+  japanese: { name: 'Japanese', deepl: 'JA', local: 'ja' },
+  koreana: { name: 'Korean', deepl: 'KO', local: 'ko' },
+  norwegian: { name: 'Norwegian', deepl: 'NB', local: 'nb' },
+  polish: { name: 'Polish', deepl: 'PL', local: 'pl' },
+  portuguese: { name: 'European Portuguese', deepl: 'PT-PT', local: 'pt' },
+  brazilian: { name: 'Brazilian Portuguese', deepl: 'PT-BR', local: 'pt' },
+  romanian: { name: 'Romanian', deepl: 'RO', local: 'ro' },
+  russian: { name: 'Russian', deepl: 'RU', local: 'ru' },
+  slovak: { name: 'Slovak', deepl: 'SK', local: 'sk' },
+  spanish: { name: 'Spanish (Spain)', deepl: 'ES', local: 'es' },
+  latam: { name: 'Latin American Spanish', deepl: 'ES-419', local: 'es' },
+  swedish: { name: 'Swedish', deepl: 'SV', local: 'sv' },
+  thai: { name: 'Thai', deepl: 'TH', local: 'th' },
+  turkish: { name: 'Turkish', deepl: 'TR', local: 'tr' },
+  ukrainian: { name: 'Ukrainian', deepl: 'UK', local: 'uk' },
+  vietnamese: { name: 'Vietnamese', deepl: 'VI', local: 'vi' },
+};
+
+const SCRIPTS = {
+  kana: /[\u3040-\u30ff]/,
+  hangul: /[\uac00-\ud7af]/,
+  han: /[\u4e00-\u9fff]/,
+  cyrillic: /[\u0400-\u04ff]/,
+  greek: /[\u0370-\u03ff]/,
+  arabic: /[\u0600-\u06ff]/,
+  thai: /[\u0e00-\u0e7f]/,
+};
+// The scripts a language is written in; a language missing here uses the Latin alphabet.
+const WRITTEN_IN = {
+  japanese: ['kana', 'han'],
+  koreana: ['hangul'],
+  schinese: ['han'],
+  tchinese: ['han'],
+  russian: ['cyrillic'],
+  ukrainian: ['cyrillic'],
+  bulgarian: ['cyrillic'],
+  greek: ['greek'],
+  arabic: ['arabic'],
+  thai: ['thai'],
+};
+const SOURCE_OF_SCRIPT = { kana: 'japanese', hangul: 'koreana', han: 'schinese', cyrillic: 'russian' };
+// Words English texts are full of and none of the Latin-script languages above uses.
+const ENGLISH_WORDS = wordTest('the your with you and every without from through defeat collect reach play kill finish unlock this that of for all earn find build');
+// The same for each Latin-script language: a text showing one is in that language, whatever English
+// name it quotes ("Atteignez le niveau 55 (The Curse of the Pharaohs)").
+const IBERIAN = 'el la los las un una de del con sin por para todos todas todo que o os as um uma do da dos das no na em com sem';
+const SCANDINAVIAN = 'og och en et ett i på med for alle alla fra från til till av af uten uden utan den det de som ett';
+const OWN_WORDS = Object.fromEntries(
+  Object.entries({
+    czech: 've na se do všechny všech hru hře bez pomocí nebo za jako když získej poraz dokonči',
+    danish: SCANDINAVIAN,
+    dutch: 'de het een van met zonder alle voor en op naar je bij uit niet of',
+    finnish: 'ja kaikki pelin peli ilman kun tai saavuta voita suorita kerää tapa pelaa löydä olet',
+    french: "le la les l d un une des du de et en avec sans dans sur pour tous toutes tout au aux vous votre vos qu que par contre ne pas est terminer vaincre obtenir gagner battre \\p{L}{2,}ez",
+    german: 'der das dem den ein eine einen einem einer und mit ohne von zu im alle für auf du aus als hast',
+    hungarian: 'a az egy és meg minden nélkül el le össze játék vagy szerezz teljesítsd győzd',
+    indonesian: 'dan di dengan tanpa semua dari ke untuk yang kali dalam musuh kalahkan selesaikan',
+    italian: "il lo la gli le l un una uno di del della dei delle con senza tutti tutte tutto e per da in nel nella che",
+    norwegian: SCANDINAVIAN,
+    polish: 'w z i na do się bez wszystkie wszystkich grę lub za jako ukończ zdobądź pokonaj przez',
+    portuguese: IBERIAN,
+    brazilian: IBERIAN,
+    romanian: 'și si un o de la cu fără toate toți pentru în din pe ai unui unei al',
+    slovak: 'vo na sa do všetky všetkých hru bez pomocou alebo za ako keď získaj poraz dokonči',
+    spanish: IBERIAN,
+    latam: IBERIAN,
+    swedish: SCANDINAVIAN,
+    turkish: 've bir ile tüm bütün için olmadan de da kez oyunu bölümü tamamla kazan öldür',
+    vietnamese: 'và của các một với trong không tất cả cho được trò chơi',
+  }).map(([lang, words]) => [lang, wordTest(words.split(' ').filter((word) => !['a', 'i', 'in', 'no', 'as', 'do', 'den'].includes(word)).join(' '))])
+);
+
+// Whole words, accents included: \b would cut "réussi" in two.
+function wordTest(words) {
+  return new RegExp(`(?<!\\p{L})(?:${words.split(' ').join('|')})(?!\\p{L})`, 'iu');
+}
+
+const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
+const hasWords = (text) => /\p{L}{2}/u.test(text) && text.length <= MAX_TEXT_LENGTH;
+const scriptOf = (text) => Object.keys(SCRIPTS).find((name) => SCRIPTS[name].test(text)) || 'latin';
+
+function settingsOf(options) {
+  const saved = (options && options.translation) || {};
+  const provider = PROVIDERS.includes(saved.provider) ? saved.provider : 'off';
+  return { provider, names: saved.names === true, deeplKey: textOf(saved.deeplKey), geminiKey: textOf(saved.geminiKey) };
+}
+
+const supports = (provider, lang) => Boolean(LANGUAGES[lang]) && (provider !== 'local' || Boolean(LANGUAGES[lang].local));
+
+function cacheFile(userDataPath, lang, appid) {
+  const id = String(appid || '').replace(/[^\w.-]/g, '_');
+  if (!userDataPath || !LANGUAGES[lang] || !/\w/.test(id)) return '';
+  return path.join(userDataPath, 'cache', 'translations', lang, `${id}.json`);
+}
+
+// { checked, texts: { <source text>: { text, by } } }
+function readRecord(userDataPath, lang, appid) {
+  try {
+    const saved = JSON.parse(fs.readFileSync(cacheFile(userDataPath, lang, appid), 'utf8'));
+    if (saved && saved.texts && typeof saved.texts === 'object') return { checked: textOf(saved.checked), texts: saved.texts };
+  } catch {
+    /* Nothing translated yet, or an unreadable file: it is made again. */
+  }
+  return { checked: '', texts: {} };
+}
+
+function translationOf(texts, source) {
+  const key = textOf(source);
+  const entry = key && texts && Object.hasOwn(texts, key) ? texts[key] : null;
+  return entry ? textOf(entry.text) : '';
+}
+
+// The entry's own texts, whatever translation it is shown with now.
+const sourceTextsOf = (entry) => (entry && entry.sourceText ? { ...entry, ...entry.sourceText } : entry);
+
+/**
+ * Shows a list with its translations, or with its own texts again when `texts` is null. What a
+ * translation replaced stays on the entry as `sourceText`.
+ */
+function applyToList(list, texts, { names = false } = {}) {
+  let translated = 0;
+  for (const entry of Array.isArray(list) ? list : []) {
+    if (!entry) continue;
+    if (entry.sourceText) {
+      Object.assign(entry, entry.sourceText);
+      delete entry.sourceText;
+    }
+    if (!texts) continue;
+    const replaced = {};
+    for (const field of names ? FIELDS : ['description']) {
+      const text = translationOf(texts, entry[field]);
+      if (!text || text === textOf(entry[field])) continue;
+      replaced[field] = entry[field];
+      entry[field] = text;
+    }
+    if (Object.keys(replaced).length === 0) continue;
+    entry.sourceText = replaced;
+    translated += 1;
+  }
+  return translated;
+}
+
+const readsEnglish = (text) => ENGLISH_WORDS.test(text);
+const readsAs = (text, lang) => Boolean(OWN_WORDS[lang]) && OWN_WORDS[lang].test(text);
+
+// Whether a list may hold English texts at all, which is what the English list is asked for.
+function mayBeEnglish(list, lang) {
+  if (lang === 'english' || WRITTEN_IN[lang]) return false;
+  const shown = list.filter(Boolean).map((entry) => textOf(entry.description) || textOf(entry.displayName));
+  return shown.some((text) => readsEnglish(text) && !readsAs(text, lang)) || !shown.some((text) => readsAs(text, lang));
+}
+
+/*
+  Which texts of a list are not in the language asked. The alphabet settles it when the two differ;
+  for a Latin language, the game's English list does (Steam answers in English without saying so),
+  and without one, the words of the list. A text that reads as the language asked is never foreign.
+*/
+function foreignTest(list, lang, english) {
+  const scripts = WRITTEN_IN[lang];
+  if (scripts) {
+    return (text) => {
+      const script = scriptOf(text);
+      if (script === 'han' && lang === 'japanese') return false;
+      return !scripts.includes(script);
+    };
+  }
+  if (lang === 'english') return (text) => scriptOf(text) !== 'latin';
+  if (Array.isArray(english) && english.length > 0) {
+    // Some games have their own language in Steam's English list: nothing to learn from it then.
+    const reference = english.filter(Boolean).map((entry) => textOf(entry.description));
+    if (reference.filter((text) => readsAs(text, lang)).length > reference.filter((text) => readsEnglish(text) && !readsAs(text, lang)).length) return (text) => scriptOf(text) !== 'latin';
+    // By text, not by id: a Ubisoft copy numbers the same achievements its own way.
+    const englishTexts = new Set(english.filter(Boolean).flatMap((entry) => FIELDS.map((field) => textOf(entry[field]))));
+    return (text) => scriptOf(text) !== 'latin' || englishTexts.has(text);
+  }
+  const shown = list.map((entry) => textOf(entry.description)).filter(hasWords);
+  const own = shown.filter((text) => readsAs(text, lang)).length;
+  const allEnglish = shown.filter((text) => readsEnglish(text) && !readsAs(text, lang)).length > own;
+  return (text) => scriptOf(text) !== 'latin' || (!readsAs(text, lang) && (allEnglish || readsEnglish(text)));
+}
+
+/**
+ * The texts of a list to translate. A title goes with its description: one that reads the same in
+ * both languages beside a translated description was left that way by the game.
+ * @returns {{ field: string, text: string, title: string, from: string }[]} each text once
+ */
+function textsToTranslate(list, { lang, english = null, names = false }) {
+  if (!Array.isArray(list) || !LANGUAGES[lang]) return [];
+  const own = list.filter(Boolean).map(sourceTextsOf);
+  const isForeign = foreignTest(own, lang, english);
+  const found = new Map();
+  for (const entry of own) {
+    const description = textOf(entry.description);
+    const title = textOf(entry.displayName);
+    const foreignDescription = hasWords(description) && isForeign(description);
+    const wanted = [];
+    if (foreignDescription) wanted.push(['description', description]);
+    if (names && hasWords(title) && (foreignDescription || !description) && isForeign(title)) wanted.push(['displayName', title]);
+    for (const [field, text] of wanted) {
+      if (!found.has(text)) found.set(text, { field, text, title, from: SOURCE_OF_SCRIPT[scriptOf(text)] || 'english' });
+    }
+  }
+  return [...found.values()];
+}
+
+module.exports = {
+  PROVIDERS,
+  LANGUAGES,
+  settingsOf,
+  supports,
+  cacheFile,
+  readRecord,
+  translationOf,
+  sourceTextsOf,
+  applyToList,
+  mayBeEnglish,
+  textsToTranslate,
+};

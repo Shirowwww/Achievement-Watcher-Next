@@ -217,6 +217,23 @@
         "name": "Títulos de juegos en mi idioma",
         "description": "Muestra cada juego con el título que Steam le da en el idioma de tus logros, cuando Steam tiene uno. El título en inglés sigue siendo el recurso alternativo, y un nombre que pongas tú mismo siempre tiene prioridad."
       },
+      "translation": {
+        "title": "Traducción automática",
+        "name": "Traducir los textos que faltan",
+        "description": "Traduce solo los logros que no están en tu idioma. Los textos que ya están en tu idioma nunca se tocan, y una traducción oficial siempre tiene prioridad.",
+        "local": "En este PC",
+        "noteLocal": "No hace falta clave. Funciona en este PC con el traductor de Firefox, tras una única descarga de entre 20 y 60 MB aproximadamente para tu idioma.",
+        "noteDeepl": "La mejor calidad, con tu propia clave gratuita: 1 millón de caracteres, suficiente para unos cientos de juegos. Solo se traducen los juegos instalados y los que abras. Cuando se agotan los caracteres, se encarga este PC.",
+        "noteGemini": "Con tu propia clave gratuita: su límite se renueva cada día, pero Google puede reutilizar los textos enviados. Solo se traducen los juegos instalados y los que abras. Cuando se alcanza el límite, se encarga este PC.",
+        "names": "Traducir también los títulos",
+        "namesDescription": "Los títulos suelen ser chistes o juegos de palabras, en los que un traductor falla más a menudo.",
+        "key": "Tu clave",
+        "getKey": "Conseguir una clave",
+        "keyOk": "Clave aceptada.",
+        "keyLeft": "Clave aceptada, quedan {count} caracteres.",
+        "keyRefused": "Esta clave ha sido rechazada.",
+        "keyUnreachable": "El servicio no ha respondido, inténtalo más tarde."
+      },
       "extraLanguages": {
         "name": "Idiomas adicionales de logros",
         "description": "Nombres de idiomas de Steam separados por comas, por ejemplo: french, german. Los textos de los logros también se guardan en estos idiomas, además del inglés y el idioma de la interfaz.",

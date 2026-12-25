@@ -6,6 +6,7 @@ const ini = require('./util/ini');
 const fs = require('fs');
 const os = require('os');
 const aes = require(path.join(appPath, 'util/aes.js'));
+const machineTranslation = require(path.join(appPath, 'util/machineTranslation.js'));
 const { writeFileAtomicSync, readFileRetrySync } = require(path.join(appPath, 'util/replaceFile.js'));
 const { optionsFile } = require(path.join(appPath, 'util/dataLayout.js'));
 const uiLanguages = require(path.join(appPath, 'locale/uiLanguages.js'));
@@ -701,6 +702,7 @@ function normalize(parsed) {
   }
   options.notification.platinumScope = platinumScope.normalizeScope(options.notification.platinumScope);
   options.notification.trophyPictures = options.notification.trophyPictures === true;
+  options.translation = machineTranslation.settingsOf(options);
 
   if (
     options.notification_toast.customToastAudio != '0' &&
@@ -992,6 +994,7 @@ function defaults() {
       trophyPictures: false, // unlocks take the cut-out picture of their PlayStation trophy
       steamClient: false,
     },
+    translation: { provider: 'off', names: false, deeplKey: '', geminiKey: '' }, // util/machineTranslation.js
     notification_toast: {
       customToastAudio: '1',
       groupToast: false,
@@ -1047,6 +1050,8 @@ module.exports.DEFAULT_KEYBOARD_HOTKEY = DEFAULT_KEYBOARD_HOTKEY;
 module.exports.DEFAULT_EXPAND_HOTKEY = DEFAULT_EXPAND_HOTKEY;
 module.exports.DEFAULT_CONTROLLER_BINDINGS = DEFAULT_CONTROLLER_BINDINGS;
 
+const TRANSLATION_KEYS = ['deeplKey', 'geminiKey'];
+
 // Set while the session runs on defaults because the settings file is there but could not be read.
 let unreadFile = '';
 
@@ -1055,6 +1060,16 @@ module.exports.load = () => {
   try {
     options = normalize(ini.parse(readFileRetrySync(filename, 'utf8')));
     unreadFile = '';
+
+    // The translators' keys, encrypted the same way.
+    for (const name of TRANSLATION_KEYS) {
+      if (!options.translation[name]) continue;
+      try {
+        options.translation[name] = aes.decrypt(options.translation[name]);
+      } catch {
+        options.translation[name] = '';
+      }
+    }
 
     // Emulator Steam-login password - AES-encrypted on disk.
     if (options.emulator && typeof options.emulator.loginPassword === 'string' && options.emulator.loginPassword.includes(':')) {
@@ -1126,6 +1141,10 @@ module.exports.save = (config, { keepMainOwnedKeys = true } = {}) => {
       // Encrypt the emulator Steam-login password before it touches disk (kept plaintext in memory).
       if (options.emulator && typeof options.emulator.loginPassword === 'string' && options.emulator.loginPassword.length > 0) {
         options.emulator.loginPassword = aes.encrypt(config.emulator.loginPassword);
+      }
+
+      for (const name of TRANSLATION_KEYS) {
+        if (options.translation && options.translation[name]) options.translation[name] = aes.encrypt(config.translation[name]);
       }
 
       if (!options.steam) options.steam = {};

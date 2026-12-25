@@ -63,16 +63,17 @@ function defaultRegistry(userDataDir) {
   };
 }
 
-// Blank [emulator] loginPassword: it is encrypted with a key of this Windows account and is useless elsewhere.
+// Blank [emulator] loginPassword and the translators' keys: encrypted with a key of this Windows account, useless elsewhere.
+const ENCRYPTED_KEYS = { emulator: /^(\s*loginPassword\s*=)(.*?)(\r?)$/, translation: /^(\s*(?:deeplKey|geminiKey)\s*=)(.*?)(\r?)$/ };
 function scrubOptionsIni(text) {
   let section = '';
   let hadPassword = false;
   const out = text.split('\n').map((line) => {
     const header = /^\s*\[([^\]]+)\]/.exec(line);
     if (header) section = header[1].trim().toLowerCase();
-    const m = section === 'emulator' && /^(\s*loginPassword\s*=)(.*?)(\r?)$/.exec(line);
+    const m = Object.hasOwn(ENCRYPTED_KEYS, section) && ENCRYPTED_KEYS[section].exec(line);
     if (!m) return line;
-    if (m[2].trim()) hadPassword = true;
+    if (section === 'emulator' && m[2].trim()) hadPassword = true;
     return `${m[1]}${m[3]}`;
   });
   return { text: out.join('\n'), hadPassword };

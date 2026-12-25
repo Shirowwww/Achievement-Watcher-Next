@@ -217,6 +217,23 @@
         "name": "Titoli dei giochi nella mia lingua",
         "description": "Mostra ogni gioco con il titolo che Steam gli assegna nella lingua dei tuoi obiettivi, quando Steam ne ha uno. Il titolo inglese resta quello di riserva e un nome che imposti tu ha sempre la precedenza."
       },
+      "translation": {
+        "title": "Traduzione automatica",
+        "name": "Traduci i testi mancanti",
+        "description": "Traduce solo gli obiettivi che non sono nella tua lingua. I testi già nella tua lingua non vengono mai toccati, e una traduzione ufficiale ha sempre la precedenza.",
+        "local": "Su questo PC",
+        "noteLocal": "Nessuna chiave necessaria. Funziona su questo PC con il traduttore di Firefox, dopo un solo download di circa 20-60 MB per la tua lingua.",
+        "noteDeepl": "La qualità migliore, con la tua chiave gratuita: 1 milione di caratteri, abbastanza per qualche centinaio di giochi. Vengono tradotti solo i giochi installati e quelli che apri. Quando i caratteri finiscono, subentra questo PC.",
+        "noteGemini": "Con la tua chiave gratuita: il limite si ricarica ogni giorno, ma Google può riutilizzare i testi inviati. Vengono tradotti solo i giochi installati e quelli che apri. Quando il limite è raggiunto, subentra questo PC.",
+        "names": "Traduci anche i titoli",
+        "namesDescription": "I titoli sono spesso battute o giochi di parole, che un traduttore sbaglia più spesso.",
+        "key": "La tua chiave",
+        "getKey": "Ottieni una chiave",
+        "keyOk": "Chiave accettata.",
+        "keyLeft": "Chiave accettata, restano {count} caratteri.",
+        "keyRefused": "Questa chiave è stata rifiutata.",
+        "keyUnreachable": "Il servizio non ha risposto, riprova più tardi."
+      },
       "extraLanguages": {
         "name": "Lingue aggiuntive degli obiettivi",
         "description": "Nomi delle lingue di Steam separati da virgole, per esempio: french, german. I testi degli obiettivi vengono conservati anche in queste lingue, oltre all’inglese e alla lingua dell’interfaccia.",
