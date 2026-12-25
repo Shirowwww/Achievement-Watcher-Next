@@ -1,7 +1,7 @@
 'use strict';
 
 /*
-  "Fix all" of the Needs attention view: what may be repaired on many games in one go. Only the two
+  Settings > Advanced > Repair game data: what may be repaired on many games in one go. Only the
   repairs that write in steam_settings, never one that installs, moves or swaps an emulator or crack
   file: those stay a choice made game by game in Game Health. Pure.
 */
@@ -10,7 +10,7 @@ const gameHealth = require('./gameHealth.js');
 const { FOREIGN_RUNTIME_CODES, BLOCKING_CODES } = require('./autoFixPlan.js');
 
 const { ACTION } = gameHealth;
-const SAFE_ACTIONS = [ACTION.REPAIR_DATA, ACTION.WRITE_CONFIG];
+const SAFE_ACTIONS = [ACTION.REPAIR_DATA, ACTION.WRITE_CONFIG, ACTION.SET_ONLINE];
 // Writing data would change nothing without the right dll, and could write another game's list while the id is in doubt.
 const NEEDS_USER = [ACTION.INSTALL_RUNTIME, ACTION.SWITCH_RUNTIME, ACTION.FIX_APPID];
 
@@ -19,10 +19,11 @@ function nextRepair(report, done = []) {
   const actions = (report && report.actions) || [];
   if (actions.some((action) => NEEDS_USER.includes(action))) return '';
   const goldberg = report && report.technical && report.technical.goldberg;
-  if (!goldberg) return '';
+  const next = SAFE_ACTIONS.find((action) => actions.includes(action) && !done.includes(action)) || '';
+  // A ColdClient loader has no emulator section, and its offline line is the one thing written there.
+  if (!goldberg) return next === ACTION.SET_ONLINE ? next : '';
   const blocked = (goldberg.issues || []).some((issue) => issue && (FOREIGN_RUNTIME_CODES.has(issue.code) || BLOCKING_CODES.has(issue.code)));
-  if (blocked) return '';
-  return SAFE_ACTIONS.find((action) => actions.includes(action) && !done.includes(action)) || '';
+  return blocked ? '' : next;
 }
 
 /*

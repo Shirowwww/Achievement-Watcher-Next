@@ -11417,9 +11417,13 @@ var app = {
     */
     $('#game-health').on('click', '.gh-verified', function () {
       $('#btn-game-config-cancel').trigger('click');
+      jumpToAdvancedSetting('#force-achievement-recheck');
+    });
+
+    function jumpToAdvancedSetting(selector) {
       $('title-bar').trigger('open-settings');
       $("#settingNav li[data-view='advanced']").trigger('click');
-      const row = $('#force-achievement-recheck').closest('li');
+      const row = $(selector).closest('li');
       if (!row.length) return;
       row[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
       row.removeClass('gh-jump-flash');
@@ -11427,7 +11431,9 @@ var app = {
       void row[0].offsetWidth;
       row.addClass('gh-jump-flash');
       setTimeout(() => row.removeClass('gh-jump-flash'), 2000);
-    });
+    }
+
+    $('#attention-repair-hint').on('click', () => jumpToAdvancedSetting('#repair-data'));
 
     $('#game-health').on('click', '[data-gh-ignore]', async function () {
       const button = $(this);

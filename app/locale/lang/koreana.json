@@ -2293,6 +2293,7 @@
     "collection-drag": "끌어서 순서 바꾸기",
     "collection-hidden": "숨김",
     "collection-attention": "확인 필요",
+    "attention-repair-hint": "설정에서 이 게임들을 한 번에 복구할 수 있습니다",
     "game-hide": "화면에서 숨기기",
     "game-unhide": "다시 표시",
     "collection-new": "새 컬렉션…",

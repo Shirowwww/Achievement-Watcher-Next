@@ -2293,6 +2293,7 @@
     "collection-drag": "ドラッグして並べ替え",
     "collection-hidden": "非表示",
     "collection-attention": "要確認",
+    "attention-repair-hint": "これらのゲームは設定でまとめて修復できます",
     "game-hide": "表示から隠す",
     "game-unhide": "再表示する",
     "collection-new": "新しいコレクション…",

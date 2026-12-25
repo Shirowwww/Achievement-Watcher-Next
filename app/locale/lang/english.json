@@ -2293,6 +2293,7 @@
     "collection-drag": "Drag to reorder",
     "collection-hidden": "Hidden",
     "collection-attention": "Needs attention",
+    "attention-repair-hint": "You can repair these games in one go in Settings",
     "game-hide": "Hide from view",
     "game-unhide": "Show again",
     "collection-new": "New collection…",

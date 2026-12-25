@@ -377,7 +377,9 @@ test('the stamp navigates to the recheck setting instead of starting a library r
   const handler = appSource.slice(appSource.indexOf("$('#game-health').on('click', '.gh-verified'"));
   assert.ok(handler.startsWith("$('#game-health').on('click', '.gh-verified'"), 'the handler must exist');
   const body = handler.slice(0, handler.indexOf('\n    });'));
-  assert.ok(body.includes("data-view='advanced'"), 'it opens the Advanced tab');
+  assert.ok(body.includes('jumpToAdvancedSetting('), 'it opens the Advanced tab');
+  const jump = appSource.slice(appSource.indexOf('function jumpToAdvancedSetting('));
+  assert.ok(jump.slice(0, jump.indexOf('\n    }\n')).includes("data-view='advanced'"));
   assert.ok(body.includes('#force-achievement-recheck'), 'and points at the control that forces the check');
   assert.ok(!/onStart\(/.test(body), 'it must not run the rescan itself');
   // The game panel sits above Settings, so leaving it open would hide the row just flashed.

@@ -14,11 +14,55 @@ const appDir = path.join(__dirname, '..', '..', 'app');
 
 const report = (actions, codes = [], state = 'attention') => ({ state, actions, technical: { goldberg: { issues: codes.map((code) => ({ code })) } } });
 
-test('only the data and settings repairs run, each once', () => {
+test('only the data, settings and offline mode repairs run, each once', () => {
   const both = report([ACTION.CHOOSE_EXE, ACTION.WRITE_CONFIG, ACTION.REPAIR_DATA]);
   assert.equal(nextRepair(both), ACTION.REPAIR_DATA);
   assert.equal(nextRepair(both, [ACTION.REPAIR_DATA]), ACTION.WRITE_CONFIG);
   assert.equal(nextRepair(both, [ACTION.REPAIR_DATA, ACTION.WRITE_CONFIG]), '');
+});
+
+test('an offline mode that stops unlocks is turned off, for a GBE folder and a ColdClient loader', () => {
+  const offline = report([ACTION.SET_ONLINE], ['EMULATOR_OFFLINE']);
+  assert.equal(nextRepair(offline), ACTION.SET_ONLINE);
+  assert.equal(nextRepair(offline, [ACTION.SET_ONLINE]), '');
+  assert.equal(nextRepair(report([ACTION.SET_ONLINE, ACTION.REPAIR_DATA])), ACTION.REPAIR_DATA, 'after the data');
+  const loader = { actions: [ACTION.SET_ONLINE], technical: { goldberg: null } };
+  assert.equal(nextRepair(loader), ACTION.SET_ONLINE);
+  assert.equal(nextRepair({ ...loader, actions: [ACTION.SET_ONLINE, ACTION.SWITCH_RUNTIME] }), '', 'the crack itself may have to go');
+  assert.equal(nextRepair(report([ACTION.SET_ONLINE, ACTION.FIX_APPID])), '');
+});
+
+test('the bulk pass changes the offline line of the diagnosed folder, without a question', async () => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'aw-bulk-offline-'));
+  try {
+    const file = path.join(dir, 'configs.main.ini');
+    fs.writeFileSync(file, '[main::connectivity]\noffline=1\ndisable_networking=1\n');
+    const panel = fs.readFileSync(path.join(appDir, 'ui', 'gameHealthPanel.js'), 'utf8');
+    const take = (name) => panel.match(new RegExp(`^(?:async )?function ${name}\\([\\s\\S]*?^}`, 'm'))[0];
+    const refuse = () => assert.fail('the open panel and its dialogs are not used');
+    const context = {
+      path,
+      gameHealth,
+      goldberg: require('../../app/parser/goldberg.js'),
+      crackLoaderDetect: { detectWorkingCrackLoader: () => null },
+      repairJournal: { gbeRoots: ({ files }) => files },
+      journaledRepair: async (appid, action, roots, repair) => repair(),
+      debug: { log() {} },
+      remote: { dialog: { showMessageBoxSync: refuse } },
+      $: refuse,
+    };
+    vm.createContext(context);
+    vm.runInContext(['ghDiagnosedGoldberg', 'loaderSteamSettings', 'turnEmulatorOfflineModeOff'].map(take).join('\n'), context);
+    assert.match(panel, /\[gameHealth\.ACTION\.SET_ONLINE\]: turnEmulatorOfflineModeOff,/);
+
+    const diagnosed = { technical: { goldberg: { steamSettings: dir } } };
+    assert.equal(await context.turnEmulatorOfflineModeOff('10', { gameDir: dir }, { report: diagnosed, bulk: true }), true);
+    const written = fs.readFileSync(file, 'utf8');
+    assert.match(written, /^offline=0/m);
+    assert.match(written, /^disable_networking=1/m);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a game whose emulator, crack file or id is the problem is left alone', () => {

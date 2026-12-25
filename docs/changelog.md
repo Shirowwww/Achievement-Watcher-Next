@@ -20,8 +20,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now
   completes the achievement lists, icons and emulator settings of every game in Needs attention, and never
-  replaces a crack or emulator DLL. Games not checked yet are checked first, and each one can be undone from
-  its Game Health.
+  replaces a crack or emulator DLL. It also turns off an emulator's offline mode that keeps unlocks from
+  being recorded. Games not checked yet are checked first, each one can be undone from its Game Health, and
+  the Needs attention view links to it, with a cross to hide that line for good.
 - **Live popups for Epic Games Store games.** With your Epic account connected in Settings > Accounts, an
   achievement earned in an Epic game now gets its popup within about 30 seconds, and shows in the
   library at once.

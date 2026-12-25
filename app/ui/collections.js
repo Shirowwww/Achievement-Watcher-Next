@@ -12,10 +12,12 @@
   const collectionFilter = require('../util/collectionFilter.js');
 
   const libraryFilter = require('../util/libraryFilter.js');
+  const interfaceMode = require('../util/interfaceMode.js');
 
   const FILTER_KEY = 'collectionFilter';
   const PROGRESS_KEY = 'libraryProgressFilter';
   const PLATFORM_KEY = 'libraryPlatformFilter';
+  const REPAIR_HINT_KEY = 'attentionRepairHintHidden';
   const DEFAULT_BUTTON_ICON = 'layer-group';
   let store = null;
   let state = collections.emptyState();
@@ -200,6 +202,24 @@
     button.empty().append(url ? $('<img class="collection-image" alt="">').attr('src', url) : glyph);
   }
 
+  function repairHintHidden() {
+    try {
+      return localStorage.getItem(REPAIR_HINT_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  // For good: Repair game data stays in Settings for whoever wants it.
+  function hideRepairHint() {
+    document.getElementById('attention-repair').hidden = true;
+    try {
+      localStorage.setItem(REPAIR_HINT_KEY, '1');
+    } catch {
+      /* hidden until the next repaint */
+    }
+  }
+
   // "All games > <collection>" over the grid while a collection filters it; the first part clears it.
   function paintCrumb() {
     const crumb = document.getElementById('collection-crumb');
@@ -214,6 +234,15 @@
     const name = crumb.querySelector('#collection-crumb-name');
     name.textContent = active.name;
     name.title = active.name;
+    // Leads to Repair game data (app.js), in a tab Simple mode does not show.
+    const allowed = active.id === collections.ATTENTION_ID && interfaceMode.isViewVisible('advanced', interfaceMode.resolve(window.app?.config));
+    crumb.querySelector('#attention-repair').hidden = !allowed || repairHintHidden();
+    const hint = crumb.querySelector('#attention-repair-hint');
+    hint.textContent = t('attention-repair-hint', 'You can repair these games in one go in Settings', 'Tu peux réparer ces jeux d’un coup dans les Paramètres');
+    hint.title = hint.textContent;
+    const hide = crumb.querySelector('#attention-repair-hide');
+    hide.title = t('selection-hide', 'Hide', 'Masquer');
+    hide.setAttribute('aria-label', hide.title);
   }
 
   /*
@@ -1075,6 +1104,7 @@
       openFilterMenu(event);
     });
     $('#collection-crumb-all').on('click', () => setActive(''));
+    $('#attention-repair-hide').on('click', hideRepairHint);
     $('#repair-data').on('click', repairAttentionGames);
     applyFilter();
   });

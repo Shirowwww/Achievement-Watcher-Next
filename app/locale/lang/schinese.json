@@ -2293,6 +2293,7 @@
     "collection-drag": "拖动以重新排序",
     "collection-hidden": "已隐藏",
     "collection-attention": "需要检查",
+    "attention-repair-hint": "可以在“设置”中一次修复这些游戏",
     "game-hide": "从显示中隐藏",
     "game-unhide": "重新显示",
     "collection-new": "新建收藏集…",

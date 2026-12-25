@@ -1697,18 +1697,22 @@ async function repairAllSafely(games, onProgress) {
     type: 'question',
     title,
     message: t('repair-all-message', 'Fix what can be fixed safely? Games that need attention: {count}', 'Réparer ce qui peut l’être sans risque ? Jeux à vérifier : {count}', { count: games.length }),
-    detail: t(
+    detail: `${t(
       'repair-all-detail',
       'AW Next only completes achievement lists, icons and emulator settings. It never replaces a crack or emulator DLL, and your unlocks are kept. Games that need more stay in "Needs attention".',
       'AW Next complète seulement les listes de succès, les icônes et les réglages de l’émulateur. Il ne remplace jamais une DLL du crack ou de l’émulateur, et tes succès débloqués sont gardés. Les jeux qui demandent plus restent dans « À vérifier ».'
-    ),
+    )}\n\n${gameHealthOfflineTurnedOffLine()}`,
     buttons: [t('cancel', 'Cancel', 'Annuler'), t('fix-all', 'Fix all', 'Réparer tous')],
     defaultId: 1,
     cancelId: 0,
     noLink: true,
   });
   if (confirmed !== 1) return '';
-  const repairs = { [gameHealth.ACTION.REPAIR_DATA]: ghRewriteAchievementSchema, [gameHealth.ACTION.WRITE_CONFIG]: ghCompleteEmulatorSettings };
+  const repairs = {
+    [gameHealth.ACTION.REPAIR_DATA]: ghRewriteAchievementSchema,
+    [gameHealth.ACTION.WRITE_CONFIG]: ghCompleteEmulatorSettings,
+    [gameHealth.ACTION.SET_ONLINE]: turnEmulatorOfflineModeOff,
+  };
   const { fixed } = await repairAll.run({
     // A game another crack serves (online fixes included) has no emulator section in its report: skipped there.
     games,
@@ -1781,14 +1785,14 @@ function undoLastRepair(appid, game) {
 }
 
 // SET_ONLINE: the one offline= line of a ColdClient loader's settings, after a confirmation.
-async function turnEmulatorOfflineModeOff(appid, game) {
+async function turnEmulatorOfflineModeOff(appid, game, { report = null, bulk = false } = {}) {
   // A ColdClient loader's folder, else the steam_settings the diagnosis read (a plain GBE setup,
   // which the schema rewrite no longer touches since #194).
-  const diagnosed = $('#game-health').data('report');
-  const diagnosedSettings = (diagnosed && diagnosed.technical && diagnosed.technical.goldberg && diagnosed.technical.goldberg.steamSettings) || '';
+  const { goldberg: diagnosedGoldberg } = ghDiagnosedGoldberg(report);
+  const diagnosedSettings = (diagnosedGoldberg && diagnosedGoldberg.steamSettings) || '';
   const settings = loaderSteamSettings(crackLoaderDetect.detectWorkingCrackLoader(game.gameDir)) || diagnosedSettings;
   if (!goldberg.offlineModeIn(settings)) return true;
-  const confirmed = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+  const confirmed = bulk ? 1 : remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
     type: 'question',
     title: gameHealthActionLabel(gameHealth.ACTION.SET_ONLINE),
     message: t(

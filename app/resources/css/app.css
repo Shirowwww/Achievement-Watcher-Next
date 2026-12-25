@@ -2237,6 +2237,51 @@ body.is-resizing #game-list {
   white-space: nowrap;
 }
 
+/* A line of small print, not a button of its own: the repair lives in Settings. */
+.library-crumb-hint {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.library-crumb-hint[hidden] {
+  display: none;
+}
+
+.library-crumb-hint button {
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#attention-repair-hide {
+  flex: none;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.library-crumb-hint button:hover {
+  color: var(--text);
+}
+
+#attention-repair-hint:hover {
+  text-decoration: underline;
+}
+
+.library-crumb-hint button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 /* Floats over the bottom of the grid, so picking tiles never moves them. */
 #home > #library-selection-bar {
   position: absolute;
@@ -19109,6 +19154,10 @@ button.profile-stats-tile:hover > i.is-go {
 }
 #home.profile-compact #collection-crumb .library-crumb-name {
   font-size: var(--fs-sm);
+}
+#home.profile-compact #collection-crumb .library-crumb-hint button {
+  padding: 2px 6px;
+  font-size: var(--fs-xs);
 }
 
 /* Stats panel section */
