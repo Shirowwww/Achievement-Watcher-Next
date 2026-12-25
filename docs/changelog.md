@@ -74,6 +74,8 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **GTA V added by hand had no achievements.** Steam renamed the original game to "Legacy" and hides it
+  from its search. It and the other original Rockstar games now get their list from their title.
 - **Missing unlock popups on a PC with a very large game list.** The background process could run out of
   memory in the middle of an unlock and restart without showing it. It now keeps a single copy of
   the list.

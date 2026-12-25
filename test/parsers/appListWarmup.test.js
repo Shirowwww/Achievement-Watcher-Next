@@ -52,3 +52,9 @@ test('warming the app-list map does not resolve an appid nobody asked about', as
   assert.equal(answer, null, 'a cached empty search is still a miss');
   assert.deepEqual(steamDataCalls, [], 'no store lookup may be made just to warm the map');
 });
+
+test('an original Rockstar game Steam hides from its search is still known by its title', async () => {
+  assert.equal(await steam.findAppidByName('Grand Theft Auto V'), 271590);
+  assert.equal(await steam.findAppidByName('Grand Theft Auto V Enhanced'), 3240220);
+  assert.equal(await steam.findAppidByName('Grand Theft Auto: San Andreas'), 12120);
+});

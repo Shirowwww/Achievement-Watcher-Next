@@ -10,6 +10,7 @@ const { hostPaths } = require('../util/winHosts.js');
 const glob = lazyRequire('fast-glob');
 const {
   ROOT_NAME_RE,
+  ROCKSTAR_STEAM_APPIDS,
   ACHIEVEMENT_FILE_GLOB,
   isProfileFolderName,
   isUnderSocialClubRoot,
@@ -34,44 +35,6 @@ module.exports.initDebug = ({ isDev, userDataPath }) => {
 const ROCKSTAR_PROFILE_MARKERS = new Set(['cfg.dat', 'local_save.txt', 'pc_settings.bin', 'settings.xml', 'profile.dat', 'players.dat']);
 const STRICT_PROFILE_MARKERS = new Set(['pc_settings.bin']);
 const ROCKSTAR_SAVE_FILE_RE = /^(SGTA|SRDR|CGTA|GTAV|RDR|GTASA|GTAVC|GTA3|PGTA)[0-9A-Za-z_]*$/i;
-
-// Offline name → Steam appid for the Rockstar titles, keyed by normalizeNameKey(): the emulator's
-// folder names and the Rockstar Games Launcher's registry keys ("GTAV Enhanced") both land here.
-// The fuzzy Steam app-list lookup is the fallback for anything not listed here.
-const ROCKSTAR_STEAM_APPIDS = new Map([
-  ['gta v', 271590],
-  ['gtav', 271590],
-  ['grand theft auto v', 271590],
-  ['gtav enhanced', 3240220],
-  ['gta v enhanced', 3240220],
-  ['grand theft auto v enhanced', 3240220],
-  ['gtaiv', 12210],
-  ['red dead redemption', 2668510],
-  ['gta iv', 12210],
-  ['gta 4', 12210],
-  ['grand theft auto iv', 12210],
-  ['gta iii', 12100],
-  ['grand theft auto iii', 12100],
-  ['gta san andreas', 12120],
-  ['grand theft auto san andreas', 12120],
-  ['gta vice city', 12110],
-  ['grand theft auto vice city', 12110],
-  ['gta vice city definitive edition', 1546990],
-  ['grand theft auto vice city definitive edition', 1546990],
-  ['gta san andreas definitive edition', 1547000],
-  ['grand theft auto san andreas definitive edition', 1547000],
-  ['gta iii definitive edition', 1546970],
-  ['grand theft auto iii definitive edition', 1546970],
-  ['grand theft auto the trilogy definitive edition', 1546970],
-  ['red dead redemption 2', 1174180],
-  ['rdr2', 1174180],
-  ['max payne 3', 204100],
-  ['la noire', 110800],
-  // "L.A. Noire" once normalised: the dots become spaces.
-  ['l a noire', 110800],
-  ['bully', 12200],
-  ['bully scholarship edition', 12200],
-]);
 
 // The emulator's save root on every host (see util/winHosts.js).
 function defaultRoots() {
@@ -135,8 +98,8 @@ function cleanGameName(name) {
 }
 
 async function resolveSteamAppId(gameName) {
-  const key = normalizeNameKey(gameName);
-  if (ROCKSTAR_STEAM_APPIDS.has(key)) return ROCKSTAR_STEAM_APPIDS.get(key);
+  const known = ROCKSTAR_STEAM_APPIDS.get(normalizeNameKey(gameName));
+  if (known) return known;
   if (steam && typeof steam.findAppidByName === 'function') {
     try {
       const sid = await steam.findAppidByName(gameName);

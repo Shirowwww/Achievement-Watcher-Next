@@ -64,6 +64,45 @@ function normalizeNameKey(name) {
     .trim();
 }
 
+// Offline name → Steam appid for the Rockstar titles, keyed by normalizeNameKey(): the emulator's
+// folder names and the Rockstar Games Launcher's registry keys ("GTAV Enhanced") both land here.
+// Steam's search no longer returns the originals it hides behind a remaster ("Grand Theft Auto V"
+// is now "Grand Theft Auto V Legacy"), so steam.findAppidByName reads this before searching.
+const ROCKSTAR_STEAM_APPIDS = new Map([
+  ['gta v', 271590],
+  ['gtav', 271590],
+  ['grand theft auto v', 271590],
+  ['gtav enhanced', 3240220],
+  ['gta v enhanced', 3240220],
+  ['grand theft auto v enhanced', 3240220],
+  ['gtaiv', 12210],
+  ['red dead redemption', 2668510],
+  ['gta iv', 12210],
+  ['gta 4', 12210],
+  ['grand theft auto iv', 12210],
+  ['gta iii', 12100],
+  ['grand theft auto iii', 12100],
+  ['gta san andreas', 12120],
+  ['grand theft auto san andreas', 12120],
+  ['gta vice city', 12110],
+  ['grand theft auto vice city', 12110],
+  ['gta vice city definitive edition', 1546990],
+  ['grand theft auto vice city definitive edition', 1546990],
+  ['gta san andreas definitive edition', 1547000],
+  ['grand theft auto san andreas definitive edition', 1547000],
+  ['gta iii definitive edition', 1546970],
+  ['grand theft auto iii definitive edition', 1546970],
+  ['grand theft auto the trilogy definitive edition', 1546970],
+  ['red dead redemption 2', 1174180],
+  ['rdr2', 1174180],
+  ['max payne 3', 204100],
+  ['la noire', 110800],
+  // "L.A. Noire" once normalised: the dots become spaces.
+  ['l a noire', 110800],
+  ['bully', 12200],
+  ['bully scholarship edition', 12200],
+]);
+
 // The folder name is the only stable link from a changed save path back to a library entry: the
 // entry's `name` is the resolved Steam title ("Grand Theft Auto V"), not the folder ("GTA V").
 function socialClubAppId(gameName) {
@@ -93,6 +132,7 @@ function gameFolderName(rootDir, changedDir) {
 
 module.exports = {
   ROOT_NAME_RE,
+  ROCKSTAR_STEAM_APPIDS,
   HEX_PROFILE_RE,
   ACHIEVEMENT_FILE_GLOB,
   SOCIALCLUB_ACHIEVEMENT_FILES,

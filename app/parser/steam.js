@@ -30,6 +30,7 @@ const steamRegistry = () => steamLibrary.steamRegistry(process.platform, reg);
 const appPath = path.join(__dirname, '../');
 const steamID = require(path.join(appPath, 'util/steamID.js'));
 const fuzzyAppid = require(path.join(appPath, 'util/fuzzyAppid.js'));
+const { ROCKSTAR_STEAM_APPIDS, normalizeNameKey } = require('./socialclubNames.js');
 const { ipcInvoke, ipcAvailable } = require(path.join(appPath, 'util/ipcInvoke.js'));
 const steamLanguages = require(path.join(appPath, 'locale/steam.json'));
 const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
@@ -1895,6 +1896,8 @@ module.exports.searchAppsByName = (name) => searchAppsByName(name);
 
 module.exports.findAppidByName = async (name) => {
   if (!name) return null;
+  const rockstar = ROCKSTAR_STEAM_APPIDS.get(normalizeNameKey(name));
+  if (rockstar) return rockstar;
   await loadAppListBestEffort();
 
   if (appidListMap.size > 0) {
