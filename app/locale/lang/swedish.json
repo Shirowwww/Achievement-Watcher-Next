@@ -1054,6 +1054,7 @@
               "rarity": "Sällsynthet",
               "tier": "Nivå",
               "level": "Profilnivå",
+              "rank": "Profilrang",
               "xp": "XP"
             },
             "fillState": "Följer nivån",
@@ -3896,6 +3897,9 @@
     "profile-level": "Nivå {level}",
     "profile-level-next": "Poäng till nivå {level}: {points}",
     "profile-level-help": "Varje prestation ger poäng, fler när den är sällsynt, och platina ger mest.",
+    "rank-diamond": "Diamant",
+    "profile-rank-next": "Poäng till rang {rank}: {points}",
+    "profile-rank-help": "Din rang stiger med samma poäng som din nivå, men mycket långsammare, från Brons IV till Diamant I.",
     "retroachievements-desc": "Valfritt. Importerar de spel du har spelat på emulatorer med RetroAchievements och meddelar nya prestationer medan en emulator körs. Din Web API-nyckel lagras krypterad på den här datorn.",
     "retroachievements-username": "Användarnamn",
     "retroachievements-apikey": "Web API-nyckel",

@@ -186,7 +186,7 @@ const rarityCache = require(path.join(appPath, 'util/rarity.js'));
 const rarityPrefetch = require(path.join(appPath, 'util/rarityPrefetch.js'));
 const { resolveGameRarityContext } = rarityCache;
 const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreakdown, sumGradeBreakdowns } = require(path.join(appPath, 'util/trophyStats.js'));
-const { levelFor } = require(path.join(appPath, 'util/profileLevel.js'));
+const { levelFor, rankFor } = require(path.join(appPath, 'util/profileLevel.js'));
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
@@ -995,6 +995,28 @@ function renderProfileLevel(points) {
   line.find('b').text(label);
   line.find('small').text(next);
   line.find('.fill').css('width', `${progress * 100}%`);
+  return `${label}. ${renderProfileRank(points)}`;
+}
+
+// The rank wears its tier's colour; same places as the level.
+function renderProfileRank(points) {
+  const { tier, division, progress, missing, next } = rankFor(points);
+  const labels = { ...trophyLabels(), diamond: t('rank-diamond', 'Diamond', 'Diamant') };
+  const nameOf = (rank) => `${labels[rank.tier]} ${rank.division}`;
+  const label = nameOf({ tier, division });
+  const ahead = next
+    ? t('profile-rank-next', 'Points to rank {rank}: {points}', 'Points avant le rang {rank} : {points}', { rank: nameOf(next), points: formatCount(missing) })
+    : '';
+  const help = t(
+    'profile-rank-help',
+    'Your rank grows with the same points as your level, but much more slowly, from Bronze IV to Diamond I.',
+    'Ton rang monte avec les mêmes points que ton niveau, mais bien plus lentement, de Bronze IV à Diamant I.'
+  );
+  $('.profile-rank').attr('data-rank', tier).find('b').text(label);
+  $('#profile-trophies .profile-rank').attr('title', [ahead, help].filter(Boolean).join('\n'));
+  const line = $('#profile-stats-rank').attr('title', help);
+  line.find('small').text(ahead);
+  line.find('.fill').css('width', `${progress * 100}%`);
   return label;
 }
 
@@ -1028,7 +1050,7 @@ function renderProfileTrophies(installedOnly) {
     return;
   }
   reportProfilePoints(points);
-  $('#profile-stats-level').prop('hidden', !trophiesEnabled());
+  $('#profile-stats-level, #profile-stats-rank').prop('hidden', !trophiesEnabled());
   if (!trophiesEnabled()) {
     button.prop('hidden', true);
     return;
@@ -1040,7 +1062,7 @@ function renderProfileTrophies(installedOnly) {
   }
   // Trophy mode grades every unlock, so it has no common tier to show or announce.
   const trophyMode = rarityGrading().mode === rarityTiers.MODE_TROPHY;
-  button.find('.trophy-common').toggle(!trophyMode);
+  button.find('.trophy-common').prop('hidden', trophyMode);
   const labels = trophyLabels();
   const label = trophyMode
     ? TROPHY_TIERS.filter((tier) => tier !== 'common')

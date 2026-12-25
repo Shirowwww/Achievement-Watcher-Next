@@ -1054,6 +1054,7 @@
               "rarity": "レア度",
               "tier": "段階",
               "level": "プロフィールレベル",
+              "rank": "プロフィールランク",
               "xp": "XP"
             },
             "fillState": "段階に合わせる",
@@ -3896,6 +3897,9 @@
     "profile-level": "レベル {level}",
     "profile-level-next": "レベル {level} までのポイント: {points}",
     "profile-level-help": "実績ごとにポイントが入ります。レアなものほど多く、プラチナが最も多くなります。",
+    "rank-diamond": "ダイヤモンド",
+    "profile-rank-next": "ランク {rank} までのポイント: {points}",
+    "profile-rank-help": "ランクはレベルと同じポイントで上がりますが、ずっとゆっくりです。ブロンズ IV からダイヤモンド I まであります。",
     "retroachievements-desc": "任意です。RetroAchievements を使って、エミュレーターでプレイしたゲームをインポートし、エミュレーターの実行中に新しい実績の解除を通知します。Web API キーは暗号化してこの PC に保存されます。",
     "retroachievements-username": "ユーザー名",
     "retroachievements-apikey": "Web API キー",

@@ -1054,6 +1054,7 @@
               "rarity": "Harvinaisuus",
               "tier": "Taso",
               "level": "Profiilin taso",
+              "rank": "Profiilin arvo",
               "xp": "XP"
             },
             "fillState": "Seuraa tasoa",
@@ -3896,6 +3897,9 @@
     "profile-level": "Taso {level}",
     "profile-level-next": "Pisteitä tasoon {level}: {points}",
     "profile-level-help": "Jokainen saavutus antaa pisteitä, harvinainen enemmän, ja platina eniten.",
+    "rank-diamond": "Timantti",
+    "profile-rank-next": "Pisteitä arvoon {rank}: {points}",
+    "profile-rank-help": "Arvosi nousee samoilla pisteillä kuin tasosi, mutta paljon hitaammin, alkaen Pronssi IV ja päättyen Timantti I.",
     "retroachievements-desc": "Valinnainen. Tuo RetroAchievementsin avulla pelit, joita olet pelannut emulaattoreilla, ja ilmoittaa uusista saavutuksista emulaattorin ollessa käynnissä. Web API -avaimesi tallennetaan salattuna tälle tietokoneelle.",
     "retroachievements-username": "Käyttäjätunnus",
     "retroachievements-apikey": "Web API -avain",

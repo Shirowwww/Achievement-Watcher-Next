@@ -1054,6 +1054,7 @@
               "rarity": "Редкость",
               "tier": "Уровень",
               "level": "Уровень профиля",
+              "rank": "Ранг профиля",
               "xp": "XP"
             },
             "fillState": "По уровню",
@@ -3896,6 +3897,9 @@
     "profile-level": "Уровень {level}",
     "profile-level-next": "Очков до уровня {level}: {points}",
     "profile-level-help": "Каждое достижение даёт очки, редкое даёт больше, а платина - больше всего.",
+    "rank-diamond": "Алмаз",
+    "profile-rank-next": "Очков до ранга {rank}: {points}",
+    "profile-rank-help": "Ранг растёт за те же очки, что и уровень, но гораздо медленнее, от Бронза IV до Алмаз I.",
     "retroachievements-desc": "Необязательно. Импортирует игры, в которые вы играли на эмуляторах, через RetroAchievements и объявляет о новых достижениях, пока работает эмулятор. Ваш ключ Web API хранится на этом ПК в зашифрованном виде.",
     "retroachievements-username": "Имя пользователя",
     "retroachievements-apikey": "Ключ Web API",

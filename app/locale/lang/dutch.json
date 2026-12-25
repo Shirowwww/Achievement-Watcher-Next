@@ -1054,6 +1054,7 @@
               "rarity": "Zeldzaamheid",
               "tier": "Niveau",
               "level": "Profielniveau",
+              "rank": "Profielrang",
               "xp": "XP"
             },
             "fillState": "Volgt het niveau",
@@ -3896,6 +3897,9 @@
     "profile-level": "Niveau {level}",
     "profile-level-next": "Punten tot niveau {level}: {points}",
     "profile-level-help": "Elke prestatie geeft punten, meer als hij zeldzaam is, en platina geeft de meeste.",
+    "rank-diamond": "Diamant",
+    "profile-rank-next": "Punten tot rang {rank}: {points}",
+    "profile-rank-help": "Je rang stijgt met dezelfde punten als je niveau, maar veel langzamer, van Brons IV tot Diamant I.",
     "retroachievements-desc": "Optioneel. Importeert de games die je op emulators hebt gespeeld met RetroAchievements en kondigt nieuwe prestaties aan terwijl een emulator draait. Je Web API-sleutel wordt versleuteld op deze pc opgeslagen.",
     "retroachievements-username": "Gebruikersnaam",
     "retroachievements-apikey": "Web API-sleutel",

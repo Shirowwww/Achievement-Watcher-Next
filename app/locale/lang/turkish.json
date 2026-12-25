@@ -1054,6 +1054,7 @@
               "rarity": "Nadirlik",
               "tier": "Seviye",
               "level": "Profil seviyesi",
+              "rank": "Profil rütbesi",
               "xp": "XP"
             },
             "fillState": "Seviyeyi izler",
@@ -3896,6 +3897,9 @@
     "profile-level": "Seviye {level}",
     "profile-level-next": "{level}. seviyeye kalan puan: {points}",
     "profile-level-help": "Her başarım puan verir, nadir olanlar daha fazla, platin ise en fazlasını verir.",
+    "rank-diamond": "Elmas",
+    "profile-rank-next": "{rank} rütbesine kalan puan: {points}",
+    "profile-rank-help": "Rütben seviyenle aynı puanlarla yükselir, ama çok daha yavaş: Bronz IV ile başlar, Elmas I ile biter.",
     "retroachievements-desc": "İsteğe bağlı. Emülatörlerde oynadığınız oyunları RetroAchievements ile içe aktarır ve bir emülatör çalışırken yeni başarımları duyurur. Web API anahtarınız bu bilgisayarda şifrelenmiş olarak saklanır.",
     "retroachievements-username": "Kullanıcı adı",
     "retroachievements-apikey": "Web API anahtarı",

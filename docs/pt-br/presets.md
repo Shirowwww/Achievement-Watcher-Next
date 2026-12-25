@@ -135,7 +135,7 @@ as configurações do que estiver selecionado à direita.
 | | O que faz |
 | --- | --- |
 | **Adicionar** | Um texto, uma imagem, um retângulo, uma elipse, uma linha ou um ícone (troféu, medalha, coroa, estrela e outros). Um GIF ou WebP animado (até 5 MB) toca no cartão. |
-| **Palavras do popup** | Um texto pode ter `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}` e `{xp}`, trocados pelo nome do jogo, a conquista, a descrição, a taxa de desbloqueio, a categoria, o nível do seu perfil ou os pontos que ela dá. |
+| **Palavras do popup** | Um texto pode ter `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}`, `{rank}` e `{xp}`, trocados pelo nome do jogo, a conquista, a descrição, a taxa de desbloqueio, a categoria, o nível ou o ranque do seu perfil, ou os pontos que ela dá. |
 | **Preenchimento e efeitos** | Cor, degradê ou a cor do nível do popup (bronze, prata ou ouro). Sombra, brilho, cantos arredondados, linhas tracejadas, espelhamento. Uma forma marcada como **vazada** abre um buraco no cartão. |
 | **Um estado por vez** | **Editar: Todos** muda um elemento em todos os estados; **Editar: só ouro** (ou o estado mostrado) só naquele. **Visível** funciona igual, então uma coroa pode aparecer só no ouro. |
 | **Movimento** | Como cada elemento entra (esmaecer, subir, zoom, digitação e outros), depois de qual atraso, e se continua se mexendo (pulsar, flutuar, girar, reflexo). A **Linha do tempo** embaixo mostra e ajusta quando cada um entra. |

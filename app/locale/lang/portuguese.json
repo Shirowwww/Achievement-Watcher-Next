@@ -1054,6 +1054,7 @@
               "rarity": "Raridade",
               "tier": "Nível",
               "level": "Nível do perfil",
+              "rank": "Patente do perfil",
               "xp": "XP"
             },
             "fillState": "Segue o nível",
@@ -3896,6 +3897,9 @@
     "profile-level": "Nível {level}",
     "profile-level-next": "Pontos até ao nível {level}: {points}",
     "profile-level-help": "Cada proeza dá pontos, mais quando é rara, e uma platina é o que dá mais.",
+    "rank-diamond": "Diamante",
+    "profile-rank-next": "Pontos até à patente {rank}: {points}",
+    "profile-rank-help": "A tua patente sobe com os mesmos pontos do nível, mas muito mais devagar, de Bronze IV a Diamante I.",
     "retroachievements-desc": "Opcional. Importa os jogos que jogaste em emuladores com o RetroAchievements e anuncia novas proezas enquanto um emulador está em execução. A tua chave Web API é guardada encriptada neste PC.",
     "retroachievements-username": "Nome de utilizador",
     "retroachievements-apikey": "Chave Web API",

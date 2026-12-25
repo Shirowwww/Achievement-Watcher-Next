@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor } = require('../../app/util/profileLevel.js');
+const { MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor, rankFor } = require('../../app/util/profileLevel.js');
 const { createProfileLevelStore } = require('../../app/electron/profileLevelStore.js');
 const { calculateTrophyStats } = require('../../app/util/trophyStats.js');
 
@@ -31,6 +31,14 @@ test('levels follow the PlayStation scale, band after band', () => {
   assert.equal(levelFor(99 * 60 - 1).level, 99);
   assert.deepEqual(levelFor(99 * 60), { level: 100, progress: 0, missing: 90 });
   assert.deepEqual(levelFor(99 * 60 + 100 * 90), { level: 200, progress: 0, missing: 450 });
+});
+
+test('the rank climbs from Bronze IV to Diamond I, each step longer than the last', () => {
+  const name = (points) => `${rankFor(points).tier} ${rankFor(points).division}`;
+  assert.deepEqual([0, 2499, 2500, 22500, 40000, 160000, 360000, 640000].map(name), ['bronze IV', 'bronze IV', 'bronze III', 'bronze I', 'silver IV', 'gold IV', 'platinum IV', 'diamond IV']);
+  assert.deepEqual(rankFor(6250), { tier: 'bronze', division: 'III', progress: 0.5, missing: 3750, next: { tier: 'bronze', division: 'II' } });
+  assert.deepEqual(rankFor(1e9), { tier: 'diamond', division: 'I', progress: 1, missing: 0, next: null });
+  assert.equal(name(NaN), 'bronze IV');
 });
 
 test('the level stops at the top instead of running past it', () => {
@@ -69,6 +77,7 @@ test('popups say no level until the library was counted, then add their points t
   const store = createProfileLevelStore({ userData });
   store.gain(90);
   assert.equal(store.level(), null);
+  assert.equal(store.rank(), null);
   store.set(50);
   store.gain(15);
   assert.equal(store.level(), 2);

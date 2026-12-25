@@ -1054,6 +1054,7 @@
               "rarity": "稀有度",
               "tier": "等級",
               "level": "個人檔案等級",
+              "rank": "個人檔案段位",
               "xp": "XP"
             },
             "fillState": "跟隨等級",
@@ -3896,6 +3897,9 @@
     "profile-level": "等級 {level}",
     "profile-level-next": "距離等級 {level} 還差點數：{points}",
     "profile-level-help": "每個成就都會給點數，越稀有越多，白金給得最多。",
+    "rank-diamond": "鑽石",
+    "profile-rank-next": "距離段位 {rank} 還差點數：{points}",
+    "profile-rank-help": "段位與等級使用相同的點數，但提升慢得多，從銅 IV 到鑽石 I。",
     "retroachievements-desc": "選用。透過 RetroAchievements 匯入你在模擬器上玩過的遊戲，並在模擬器執行時通知新解鎖的成就。你的 Web API 金鑰會加密儲存在這部電腦上。",
     "retroachievements-username": "使用者名稱",
     "retroachievements-apikey": "Web API 金鑰",

@@ -1054,6 +1054,7 @@
               "rarity": "ความหายาก",
               "tier": "ระดับ",
               "level": "เลเวลโปรไฟล์",
+              "rank": "แรงก์โปรไฟล์",
               "xp": "XP"
             },
             "fillState": "ตามระดับ",
@@ -3896,6 +3897,9 @@
     "profile-level": "เลเวล {level}",
     "profile-level-next": "คะแนนที่ต้องใช้เพื่อถึงเลเวล {level}: {points}",
     "profile-level-help": "ทุกความสำเร็จให้คะแนน ยิ่งหายากยิ่งได้มาก และแพลตตินัมให้มากที่สุด",
+    "rank-diamond": "เพชร",
+    "profile-rank-next": "คะแนนที่ต้องใช้เพื่อถึงแรงก์ {rank}: {points}",
+    "profile-rank-help": "แรงก์เพิ่มขึ้นด้วยคะแนนเดียวกับเลเวล แต่ช้ากว่ามาก ตั้งแต่ทองแดง IV ถึงเพชร I",
     "retroachievements-desc": "ไม่บังคับ นำเข้าเกมที่คุณเล่นบนอีมูเลเตอร์ด้วย RetroAchievements และแจ้งความสำเร็จใหม่ขณะที่อีมูเลเตอร์ทำงานอยู่ คีย์ Web API ของคุณถูกเก็บแบบเข้ารหัสบนพีซีเครื่องนี้",
     "retroachievements-username": "ชื่อผู้ใช้",
     "retroachievements-apikey": "คีย์ Web API",

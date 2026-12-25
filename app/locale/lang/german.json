@@ -1054,6 +1054,7 @@
               "rarity": "Seltenheit",
               "tier": "Stufe",
               "level": "Profillevel",
+              "rank": "Profilrang",
               "xp": "XP"
             },
             "fillState": "Folgt der Stufe",
@@ -3896,6 +3897,9 @@
     "profile-level": "Level {level}",
     "profile-level-next": "Punkte bis Level {level}: {points}",
     "profile-level-help": "Jeder Erfolg gibt Punkte, seltene geben mehr, und eine Platin-Trophäe gibt am meisten.",
+    "rank-diamond": "Diamant",
+    "profile-rank-next": "Punkte bis Rang {rank}: {points}",
+    "profile-rank-help": "Dein Rang steigt mit denselben Punkten wie dein Level, aber viel langsamer, von Bronze IV bis Diamant I.",
     "retroachievements-desc": "Optional. Importiert die Spiele, die du auf Emulatoren gespielt hast, mit RetroAchievements und meldet neue Erfolge, während ein Emulator läuft. Dein Web-API-Schlüssel wird verschlüsselt auf diesem PC gespeichert.",
     "retroachievements-username": "Benutzername",
     "retroachievements-apikey": "Web-API-Schlüssel",

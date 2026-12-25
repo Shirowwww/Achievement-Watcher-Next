@@ -1054,6 +1054,7 @@
               "rarity": "Vzácnosť",
               "tier": "Úroveň",
               "level": "Úroveň profilu",
+              "rank": "Hodnosť profilu",
               "xp": "XP"
             },
             "fillState": "Podľa úrovne",
@@ -3896,6 +3897,9 @@
     "profile-level": "Úroveň {level}",
     "profile-level-next": "Body do úrovne {level}: {points}",
     "profile-level-help": "Každý úspech dáva body, vzácny ich dáva viac a platina najviac.",
+    "rank-diamond": "Diamant",
+    "profile-rank-next": "Body do hodnosti {rank}: {points}",
+    "profile-rank-help": "Hodnosť rastie z rovnakých bodov ako úroveň, ale oveľa pomalšie, od Bronz IV po Diamant I.",
     "retroachievements-desc": "Voliteľné. Importuje hry, ktoré si hral na emulátoroch, pomocou RetroAchievements a oznamuje nové úspechy, kým beží emulátor. Tvoj kľúč Web API je v tomto počítači uložený zašifrovane.",
     "retroachievements-username": "Používateľské meno",
     "retroachievements-apikey": "Kľúč Web API",

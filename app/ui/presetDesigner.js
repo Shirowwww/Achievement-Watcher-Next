@@ -254,9 +254,10 @@ function createPresetDesigner({
   }
 
   const SAMPLE_LEVEL = 42;
+  const sampleRank = () => `${window.trophyLabels().gold} II`;
   function previewPayload(state = previewState) {
     const payload = sampleOf(state);
-    return { ...payload, level: SAMPLE_LEVEL, xp: pointsForPopup(payload) };
+    return { ...payload, level: SAMPLE_LEVEL, rank: sampleRank(), xp: pointsForPopup(payload) };
   }
 
   function sampleOf(state) {

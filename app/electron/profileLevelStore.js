@@ -1,14 +1,14 @@
 'use strict';
 
 /*
-  The player's level for the popups (<userData>/cfg/profileLevel.json). The library window counts the
+  The player's level and rank for the popups (<userData>/cfg/profileLevel.json). The library window counts the
   points and reports them here; a popup adds its own at once, since that window may be closed while
   the game runs. The next report replaces the sum, so a gain missed or counted twice never lasts.
 */
 
 const fs = require('fs');
 const path = require('path');
-const { levelFor } = require('../util/profileLevel.js');
+const { levelFor, rankFor } = require('../util/profileLevel.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
 function createProfileLevelStore({ userData, log = () => {} }) {
@@ -44,6 +44,7 @@ function createProfileLevelStore({ userData, log = () => {} }) {
       if (current() !== null && value > 0) set(current() + value);
     },
     level: () => (current() === null ? null : levelFor(current()).level),
+    rank: () => (current() === null ? null : rankFor(current())),
   };
 }
 

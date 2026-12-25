@@ -1054,6 +1054,7 @@
               "rarity": "Rzadkość",
               "tier": "Poziom",
               "level": "Poziom profilu",
+              "rank": "Ranga profilu",
               "xp": "XP"
             },
             "fillState": "Zgodnie z poziomem",
@@ -3896,6 +3897,9 @@
     "profile-level": "Poziom {level}",
     "profile-level-next": "Punkty do poziomu {level}: {points}",
     "profile-level-help": "Każde osiągnięcie daje punkty, rzadkie daje ich więcej, a platyna najwięcej.",
+    "rank-diamond": "Diament",
+    "profile-rank-next": "Punkty do rangi {rank}: {points}",
+    "profile-rank-help": "Ranga rośnie dzięki tym samym punktom co poziom, ale dużo wolniej, od Brąz IV do Diament I.",
     "retroachievements-desc": "Opcjonalne. Importuje gry, w które grałeś na emulatorach, za pomocą RetroAchievements i ogłasza nowe osiągnięcia, gdy działa emulator. Twój klucz Web API jest przechowywany w postaci zaszyfrowanej na tym komputerze.",
     "retroachievements-username": "Nazwa użytkownika",
     "retroachievements-apikey": "Klucz Web API",

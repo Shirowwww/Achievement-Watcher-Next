@@ -1054,6 +1054,7 @@
               "rarity": "稀有度",
               "tier": "等级",
               "level": "个人资料等级",
+              "rank": "个人资料段位",
               "xp": "XP"
             },
             "fillState": "跟随等级",
@@ -3896,6 +3897,9 @@
     "profile-level": "等级 {level}",
     "profile-level-next": "距离等级 {level} 还差点数：{points}",
     "profile-level-help": "每个成就都会给点数，越稀有越多，白金给得最多。",
+    "rank-diamond": "钻石",
+    "profile-rank-next": "距离段位 {rank} 还差点数：{points}",
+    "profile-rank-help": "段位与等级使用相同的点数，但提升慢得多，从铜 IV 到钻石 I。",
     "retroachievements-desc": "可选。通过 RetroAchievements 导入你在模拟器上玩过的游戏，并在模拟器运行时通知新解锁的成就。你的 Web API 密钥会加密存储在这台电脑上。",
     "retroachievements-username": "用户名",
     "retroachievements-apikey": "Web API 密钥",

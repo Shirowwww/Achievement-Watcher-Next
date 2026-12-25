@@ -138,7 +138,7 @@ gauche, les réglages de l'élément choisi à droite.
 | | Ce qu'il fait |
 | --- | --- |
 | **Ajouter** | Un texte, une image, un rectangle, une ellipse, une ligne, ou une icône (trophée, médaille, couronne, étoile et d'autres). Un GIF ou un WebP animé (5 Mo au plus) se joue sur la carte. |
-| **Mots de la popup** | Un texte peut contenir `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}` et `{xp}`, remplacés par le nom du jeu, le succès, sa description, son taux de déblocage, son palier, le niveau de ton profil ou les points qu'il rapporte. |
+| **Mots de la popup** | Un texte peut contenir `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}`, `{rank}` et `{xp}`, remplacés par le nom du jeu, le succès, sa description, son taux de déblocage, son palier, le niveau ou le rang de ton profil, ou les points qu'il rapporte. |
 | **Remplissage et effets** | Couleur, dégradé, ou couleur du palier de la popup (bronze, argent ou or). Ombre, halo, coins arrondis, traits pointillés, miroir. Une forme réglée en **transparente** perce un trou dans la carte. |
 | **Un état à la fois** | **Modifier : tous** change un élément pour tous les états ; **Modifier : or seulement** (ou l'état affiché) le change pour cet état seul. **Visible** marche de la même façon : une couronne peut n'apparaître que sur les déblocages or. |
 | **Mouvement** | Comment chaque élément arrive (fondu, montée, zoom, frappe et d'autres), après quel délai, et s'il continue de bouger (pulsation, flottement, rotation, reflet). La **Frise** en bas montre et règle le moment où chacun arrive. |

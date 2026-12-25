@@ -1054,6 +1054,7 @@
               "rarity": "Raridade",
               "tier": "Nível",
               "level": "Nível do perfil",
+              "rank": "Ranque do perfil",
               "xp": "XP"
             },
             "fillState": "Segue o nível",
@@ -3896,6 +3897,9 @@
     "profile-level": "Nível {level}",
     "profile-level-next": "Pontos até o nível {level}: {points}",
     "profile-level-help": "Cada conquista dá pontos, mais quando é rara, e uma platina é o que mais dá pontos.",
+    "rank-diamond": "Diamante",
+    "profile-rank-next": "Pontos até o ranque {rank}: {points}",
+    "profile-rank-help": "Seu ranque sobe com os mesmos pontos do nível, mas bem mais devagar, de Bronze IV a Diamante I.",
     "retroachievements-desc": "Opcional. Importa os jogos que você jogou em emuladores com o RetroAchievements e avisa sobre novas conquistas enquanto um emulador está em execução. Sua chave Web API é armazenada criptografada neste PC.",
     "retroachievements-username": "Nome de usuário",
     "retroachievements-apikey": "Chave Web API",

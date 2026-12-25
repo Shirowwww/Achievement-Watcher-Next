@@ -1054,6 +1054,7 @@
               "rarity": "Kelangkaan",
               "tier": "Tingkat",
               "level": "Level profil",
+              "rank": "Peringkat profil",
               "xp": "XP"
             },
             "fillState": "Mengikuti tingkat",
@@ -3896,6 +3897,9 @@
     "profile-level": "Level {level}",
     "profile-level-next": "Poin menuju level {level}: {points}",
     "profile-level-help": "Setiap pencapaian memberi poin, lebih banyak jika langka, dan platinum memberi paling banyak.",
+    "rank-diamond": "Berlian",
+    "profile-rank-next": "Poin menuju peringkat {rank}: {points}",
+    "profile-rank-help": "Peringkatmu naik dengan poin yang sama seperti levelmu, tetapi jauh lebih lambat, dari Perunggu IV hingga Berlian I.",
     "retroachievements-desc": "Opsional. Mengimpor game yang Anda mainkan di emulator melalui RetroAchievements, dan mengumumkan pencapaian baru saat emulator berjalan. Kunci Web API Anda disimpan terenkripsi di PC ini.",
     "retroachievements-username": "Nama pengguna",
     "retroachievements-apikey": "Kunci Web API",

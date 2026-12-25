@@ -27,6 +27,26 @@ function pointsForPopup({ notificationType, trophyGrade, unlockRate, rarityPerce
   return pointsForUnlock(kind === 'platinum' ? 'platinum' : trophyGrade, unlockRate ?? rarityPercent);
 }
 
+/*
+  The rank climbs on the same points but far more slowly: each step costs more than the one before,
+  so the first ones come early and Diamond stays rare. Division 4 is the first of a tier, 1 the last.
+*/
+const RANK_TIERS = Object.freeze(['bronze', 'silver', 'gold', 'platinum', 'diamond']);
+const DIVISIONS = Object.freeze(['IV', 'III', 'II', 'I']);
+const RANK_COST = 2500;
+const LAST_RANK = RANK_TIERS.length * DIVISIONS.length - 1;
+const rankStart = (index) => RANK_COST * index * index;
+const rankAt = (index) => ({ tier: RANK_TIERS[Math.floor(index / DIVISIONS.length)], division: DIVISIONS[index % DIVISIONS.length] });
+
+// { tier, division, progress (0 to 1 inside the rank), missing (points to `next`), next (null at the top) }
+function rankFor(points) {
+  const total = Math.max(0, Math.floor(Number(points) || 0));
+  const index = Math.min(Math.floor(Math.sqrt(total / RANK_COST)), LAST_RANK);
+  if (index === LAST_RANK) return { ...rankAt(index), progress: 1, missing: 0, next: null };
+  const end = rankStart(index + 1);
+  return { ...rankAt(index), progress: (total - rankStart(index)) / (end - rankStart(index)), missing: end - total, next: rankAt(index + 1) };
+}
+
 // { level, progress (0 to 1 inside the level), missing (points to the next level, 0 at the top) }
 function levelFor(points) {
   let left = Math.max(0, Math.floor(Number(points) || 0));
@@ -41,4 +61,4 @@ function levelFor(points) {
   return { level: MAX_LEVEL, progress: 1, missing: 0 };
 }
 
-module.exports = { POINTS, MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor };
+module.exports = { POINTS, MAX_LEVEL, pointsForUnlock, pointsForPopup, levelFor, rankFor };

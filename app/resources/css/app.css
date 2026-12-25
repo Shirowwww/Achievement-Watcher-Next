@@ -46,6 +46,7 @@
   --trophy-gold: #ffd700;
   --trophy-silver: #d3d8de;
   --trophy-bronze: #c7713f;
+  --rank-diamond: #c58bff;
   /* Common is a quieter muted text, so it follows each theme and still reads at 3:1 on a card. */
   --trophy-common: color-mix(in srgb, var(--text-muted) 78%, var(--surface));
   --radius-xs: 4px;
@@ -180,6 +181,7 @@
   --trophy-gold: #9c7400;
   --trophy-silver: #767b84;
   --trophy-bronze: #a0552a;
+  --rank-diamond: #7d3fc4;
   /* Shadows here are the same black as everywhere else, just far weaker: at full strength the
      dark-theme alphas turn every card into a grey halo on white. Kept low, but not so low that
      cards lose their lift. Text shadows go entirely: on a pale surface they only blur the title. */
@@ -18881,7 +18883,8 @@ button.profile-stats-tile:hover > i.is-go {
   pointer-events: none;
 }
 
-#user-info .info .profile-trophies[hidden] {
+#user-info .info .profile-trophies[hidden],
+#user-info .info .profile-trophies > span[hidden] {
   display: none;
 }
 
@@ -18903,6 +18906,22 @@ button.profile-stats-tile:hover > i.is-go {
 
 #user-info .info .profile-trophies .profile-level {
   --trophy: var(--accent-strong);
+}
+
+.profile-rank[data-rank='bronze'] {
+  --trophy: var(--trophy-bronze);
+}
+.profile-rank[data-rank='silver'] {
+  --trophy: var(--trophy-silver);
+}
+.profile-rank[data-rank='gold'] {
+  --trophy: var(--trophy-gold);
+}
+.profile-rank[data-rank='platinum'] {
+  --trophy: var(--trophy-platinum);
+}
+.profile-rank[data-rank='diamond'] {
+  --trophy: var(--rank-diamond);
 }
 
 #user-info .info .profile-trophies > span:hover {
@@ -18987,12 +19006,12 @@ button.profile-stats-tile:hover > i.is-go {
   white-space: nowrap;
 }
 
-#home.profile-compact #user-info .info .profile-trophies > span:not(.profile-level),
+#home.profile-compact #user-info .info .profile-trophies > span:not(.profile-level, .profile-rank),
 #home.profile-compact #user-info .info .completion-dist {
   display: none;
 }
 
-/* On one row the level alone stays, between the name and the stats. */
+/* On one row only the level and the rank stay, between the name and the stats. */
 #home.profile-compact #user-info .info .profile-trophies {
   flex: 0 0 auto;
   margin: 0;
@@ -21647,6 +21666,12 @@ html:not([data-platform='linux']) [data-linux-only] {
   width: 0;
   height: 100%;
   background: var(--accent);
+}
+.profile-stats-level.profile-rank > i {
+  color: var(--trophy);
+}
+.profile-stats-level.profile-rank .fill {
+  background: var(--trophy);
 }
 .profile-stats-level small {
   color: var(--text-muted);

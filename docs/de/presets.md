@@ -138,7 +138,7 @@ links, die Einstellungen des gewählten Elements rechts.
 | | Was es tut |
 | --- | --- |
 | **Hinzufügen** | Ein Text, ein Bild, ein Rechteck, eine Ellipse, eine Linie oder ein Symbol (Pokal, Medaille, Krone, Stern und mehr). Ein GIF oder animiertes WebP (bis 5 MB) läuft auf der Karte. |
-| **Popup-Wörter** | Ein Text kann `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}` und `{xp}` enthalten, ersetzt durch Spielname, Erfolg, Beschreibung, Freischaltrate, Stufe, dein Profillevel oder die Punkte, die er bringt. |
+| **Popup-Wörter** | Ein Text kann `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}`, `{rank}` und `{xp}` enthalten, ersetzt durch Spielname, Erfolg, Beschreibung, Freischaltrate, Stufe, dein Profillevel, dein Profilrang oder die Punkte, die er bringt. |
 | **Füllung und Effekte** | Farbe, Verlauf oder die Farbe der Popup-Stufe (Bronze, Silber oder Gold). Schatten, Leuchten, runde Ecken, gestrichelte Linien, Spiegeln. Eine auf **durchsichtig** gestellte Form schneidet ein Loch in die Karte. |
 | **Ein Zustand nach dem anderen** | **Bearbeiten: Alle** ändert ein Element für jeden Zustand; **Bearbeiten: nur Gold** (oder der gezeigte Zustand) nur für diesen. **Sichtbar** funktioniert genauso, so kann eine Krone nur bei Gold erscheinen. |
 | **Bewegung** | Wie jedes Element erscheint (Einblenden, Aufsteigen, Zoom, Tippen und mehr), nach welcher Verzögerung und ob es sich weiter bewegt (Pulsieren, Schweben, Drehen, Glanz). Die **Zeitleiste** unten zeigt und regelt, wann jedes erscheint. |

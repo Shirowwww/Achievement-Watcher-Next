@@ -1054,6 +1054,7 @@
               "rarity": "Rarity",
               "tier": "Tier",
               "level": "Profile level",
+              "rank": "Profile rank",
               "xp": "XP"
             },
             "fillState": "Follows the tier",
@@ -3896,6 +3897,9 @@
     "profile-level": "Level {level}",
     "profile-level-next": "Points to level {level}: {points}",
     "profile-level-help": "Every achievement gives points, more when it is rare, and a platinum gives the most.",
+    "rank-diamond": "Diamond",
+    "profile-rank-next": "Points to rank {rank}: {points}",
+    "profile-rank-help": "Your rank grows with the same points as your level, but much more slowly, from Bronze IV to Diamond I.",
     "retroachievements-desc": "Optional. Imports the games you played on emulators with RetroAchievements, and announces new unlocks while an emulator is running. Your Web API key is stored encrypted on this PC.",
     "retroachievements-username": "Username",
     "retroachievements-apikey": "Web API key",

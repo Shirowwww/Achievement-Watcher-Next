@@ -1054,6 +1054,7 @@
               "rarity": "Ritkaság",
               "tier": "Szint",
               "level": "Profilszint",
+              "rank": "Profilrang",
               "xp": "XP"
             },
             "fillState": "Követi a szintet",
@@ -3896,6 +3897,9 @@
     "profile-level": "{level}. szint",
     "profile-level-next": "Pontok a(z) {level}. szintig: {points}",
     "profile-level-help": "Minden teljesítmény pontot ad, a ritkák többet, a platina pedig a legtöbbet.",
+    "rank-diamond": "Gyémánt",
+    "profile-rank-next": "Pontok a következő rangig ({rank}): {points}",
+    "profile-rank-help": "A rangod ugyanazokból a pontokból nő, mint a szinted, de sokkal lassabban, Bronz IV és Gyémánt I között.",
     "retroachievements-desc": "Opcionális. Importálja az emulátorokon játszott játékaidat a RetroAchievements segítségével, és bejelenti az új teljesítményeket, amíg egy emulátor fut. A Web API-kulcsod titkosítva tárolódik ezen a gépen.",
     "retroachievements-username": "Felhasználónév",
     "retroachievements-apikey": "Web API-kulcs",

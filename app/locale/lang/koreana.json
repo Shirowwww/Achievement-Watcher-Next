@@ -1054,6 +1054,7 @@
               "rarity": "희귀도",
               "tier": "단계",
               "level": "프로필 레벨",
+              "rank": "프로필 랭크",
               "xp": "XP"
             },
             "fillState": "단계에 따름",
@@ -3896,6 +3897,9 @@
     "profile-level": "레벨 {level}",
     "profile-level-next": "레벨 {level}까지 남은 포인트: {points}",
     "profile-level-help": "모든 도전 과제는 포인트를 주며, 희귀할수록 많고 플래티넘이 가장 많습니다.",
+    "rank-diamond": "다이아몬드",
+    "profile-rank-next": "{rank} 랭크까지 남은 포인트: {points}",
+    "profile-rank-help": "랭크는 레벨과 같은 포인트로 오르지만 훨씬 느리며, 브론즈 IV부터 다이아몬드 I까지 있습니다.",
     "retroachievements-desc": "선택 사항입니다. RetroAchievements로 에뮬레이터에서 플레이한 게임을 가져오고, 에뮬레이터가 실행 중일 때 새 도전 과제 달성을 알려 줍니다. Web API 키는 이 PC에 암호화되어 저장됩니다.",
     "retroachievements-username": "사용자 이름",
     "retroachievements-apikey": "Web API 키",

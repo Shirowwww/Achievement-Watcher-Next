@@ -1054,6 +1054,7 @@
               "rarity": "Độ hiếm",
               "tier": "Cấp",
               "level": "Cấp hồ sơ",
+              "rank": "Hạng hồ sơ",
               "xp": "XP"
             },
             "fillState": "Theo cấp",
@@ -3896,6 +3897,9 @@
     "profile-level": "Cấp {level}",
     "profile-level-next": "Điểm còn thiếu để lên cấp {level}: {points}",
     "profile-level-help": "Mỗi thành tựu đều cho điểm, càng hiếm càng nhiều, và bạch kim cho nhiều nhất.",
+    "rank-diamond": "Kim cương",
+    "profile-rank-next": "Điểm còn thiếu để lên hạng {rank}: {points}",
+    "profile-rank-help": "Hạng của bạn tăng bằng cùng số điểm với cấp, nhưng chậm hơn nhiều, từ Đồng IV đến Kim cương I.",
     "retroachievements-desc": "Tùy chọn. Nhập các game bạn đã chơi trên trình giả lập thông qua RetroAchievements và thông báo thành tựu mới khi trình giả lập đang chạy. Khóa Web API của bạn được lưu mã hóa trên máy tính này.",
     "retroachievements-username": "Tên người dùng",
     "retroachievements-apikey": "Khóa Web API",

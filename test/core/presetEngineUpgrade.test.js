@@ -17,7 +17,7 @@ const layerTool = require(path.join(appRoot, 'util', 'presetLayer.js'));
 const BUNDLED = path.join(appRoot, 'presets', 'Default Presets');
 // Ticket as the gallery serves it: the shared card, with the engine of 2026-08-22 (AW Next 3.9.2).
 const OLD_PAGE = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'presets', 'ticket-3.9.2.html'), 'utf8');
-const CURRENT_ENGINE_HASH = 'e628c1aaf8a851cf8628d389c96a47efc31319d093134d14cc109b1421005769';
+const CURRENT_ENGINE_HASH = '1fbbb5fde1ae58dcd46a295f591172f260f16aa387b21355bb9f11eb7c73ca8f';
 
 test('the current engine is pinned, so a change to it records the version it replaces', () => {
   assert.equal(

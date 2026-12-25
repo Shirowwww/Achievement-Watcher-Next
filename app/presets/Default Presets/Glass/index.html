@@ -166,7 +166,7 @@ window.addEventListener('DOMContentLoaded', function () {
   }
   function writeLine(node, template) {
     node.textContent = '';
-    var pieces = template.split(/\{(game|title|detail|rarity|tier|level|xp)\}/);
+    var pieces = template.split(/\{(game|title|detail|rarity|tier|level|rank|xp)\}/);
     for (var i = 0; i < pieces.length; i++) {
       if (i % 2 === 0) {
         if (pieces[i]) node.appendChild(document.createTextNode(pieces[i]));
@@ -455,7 +455,7 @@ window.addEventListener('DOMContentLoaded', function () {
     applyArtwork(data);
     applyMeta(data);
     applyProgress(data);
-    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data), level: String(data.level || ''), xp: String(data.xp || '') };
+    var words = { game: String(data.gameName || '').trim(), title: displayName != null ? String(displayName) : lineWords.title || '', detail: description != null ? String(description) : lineWords.detail || '', rarity: rarityText(data), level: String(data.level || ''), rank: String(data.rank || ''), xp: String(data.xp || '') };
     applyWords(words);
     prepareMotion();
     var inMs = timing('--ach-in', 520);

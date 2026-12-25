@@ -1054,6 +1054,7 @@
               "rarity": "Rarità",
               "tier": "Livello",
               "level": "Livello del profilo",
+              "rank": "Rango del profilo",
               "xp": "XP"
             },
             "fillState": "Segue il livello",
@@ -3896,6 +3897,9 @@
     "profile-level": "Livello {level}",
     "profile-level-next": "Punti al livello {level}: {points}",
     "profile-level-help": "Ogni obiettivo dà punti, di più se è raro, e un platino è quello che ne dà di più.",
+    "rank-diamond": "Diamante",
+    "profile-rank-next": "Punti al rango {rank}: {points}",
+    "profile-rank-help": "Il rango sale con gli stessi punti del livello, ma molto più lentamente, da Bronzo IV a Diamante I.",
     "retroachievements-desc": "Facoltativo. Importa i giochi a cui hai giocato sugli emulatori con RetroAchievements e annuncia i nuovi obiettivi mentre un emulatore è in esecuzione. La tua chiave Web API viene salvata cifrata su questo PC.",
     "retroachievements-username": "Nome utente",
     "retroachievements-apikey": "Chiave Web API",

@@ -1054,6 +1054,7 @@
               "rarity": "Rareté",
               "tier": "Palier",
               "level": "Niveau du profil",
+              "rank": "Rang du profil",
               "xp": "XP"
             },
             "fillState": "Suit le palier",
@@ -3896,6 +3897,9 @@
     "profile-level": "Niveau {level}",
     "profile-level-next": "Points avant le niveau {level} : {points}",
     "profile-level-help": "Chaque succès donne des points, davantage quand il est rare, et un platine en donne le plus.",
+    "rank-diamond": "Diamant",
+    "profile-rank-next": "Points avant le rang {rank} : {points}",
+    "profile-rank-help": "Ton rang monte avec les mêmes points que ton niveau, mais bien plus lentement, de Bronze IV à Diamant I.",
     "retroachievements-desc": "Optionnel. Importe les jeux auxquels tu as joué sur émulateur avec RetroAchievements, et annonce les nouveaux succès pendant qu’un émulateur tourne. Ta clé Web API est stockée chiffrée sur ce PC.",
     "retroachievements-username": "Nom d’utilisateur",
     "retroachievements-apikey": "Clé Web API",

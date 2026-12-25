@@ -6727,11 +6727,16 @@ function loadTrophyLabels() {
     let dialogs = english.dialogs || {};
     if (lang !== 'english') dialogs = { ...dialogs, ...JSON.parse(fs.readFileSync(path.join(langDir, `${lang}.json`), 'utf8')).dialogs };
     for (const grade of ['platinum', 'gold', 'silver', 'bronze']) labels[grade] = dialogs[`trophy-${grade}`] || grade;
+    labels.diamond = dialogs['rank-diamond'] || 'diamond';
   } catch (err) {
     debug.log(`[overlay-notif] trophy labels unavailable: ${err.message || err}`);
   }
   trophyLabelCache = { lang, labels };
   return labels;
+}
+
+function rankLabel(rank) {
+  return rank ? `${loadTrophyLabels()[rank.tier] || rank.tier} ${rank.division}` : '';
 }
 
 // What a preset needs to paint the tier of one popup: the class name, the mode and the grade's name.
@@ -6996,8 +7001,9 @@ function notificationPagePayload(data) {
     rarityTier: notificationTier.tier,
     rarityMode: notificationTier.mode,
     rarityGrade: notificationTier.label,
-    // The player's level, this unlock counted, and the points it brought; empty when there is none.
+    // The player's level and rank, this unlock counted, and the points it brought; empty when there is none.
     level: data.level ?? profileLevel.level(),
+    rank: rankLabel(data.rank ?? profileLevel.rank()),
     xp: pointsForPopup(data),
     notificationType: data.notificationType || '',
     // Reference-project presets key on these: `isPlatinum` (Xbox Series Platinum diamond) and
@@ -7968,6 +7974,7 @@ async function enqueueNotificationFromArgs(args) {
   // Counted on arrival: the popup may wait its turn behind others, each with a level of its own.
   profileLevel.gain(pointsForPopup({ ...args, notificationType, trophyGrade: rarityTiers.trophyGrade(args.trophyGrade) }));
   const level = profileLevel.level();
+  const rank = profileLevel.rank();
 
   // The popup waits only briefly for its pictures. Only files on disk count (a failed download hands
   // back its URL), and an achievement icon still on its way replaces the stand-in once it lands.
@@ -8036,6 +8043,7 @@ async function enqueueNotificationFromArgs(args) {
   const placement = notificationPlacement.resolvePlacement(placementRequest);
   enqueueNotification({
     level,
+    rank,
     appid: args.appid == null ? '' : String(args.appid),
     notifyId,
     paintReport: String(args.paintReport) === '1',

@@ -1054,6 +1054,7 @@
               "rarity": "Sjeldenhet",
               "tier": "Nivå",
               "level": "Profilnivå",
+              "rank": "Profilrang",
               "xp": "XP"
             },
             "fillState": "Følger nivået",
@@ -3896,6 +3897,9 @@
     "profile-level": "Nivå {level}",
     "profile-level-next": "Poeng til nivå {level}: {points}",
     "profile-level-help": "Hver prestasjon gir poeng, flere når den er sjelden, og platina gir mest.",
+    "rank-diamond": "Diamant",
+    "profile-rank-next": "Poeng til rang {rank}: {points}",
+    "profile-rank-help": "Rangen din stiger med de samme poengene som nivået, men mye saktere, fra Bronse IV til Diamant I.",
     "retroachievements-desc": "Valgfritt. Importerer spillene du har spilt på emulatorer, med RetroAchievements og kunngjør nye prestasjoner mens en emulator kjører. Web API-nøkkelen din lagres kryptert på denne PC-en.",
     "retroachievements-username": "Brukernavn",
     "retroachievements-apikey": "Web API-nøkkel",
