@@ -758,6 +758,16 @@ function mergeCrossSourceDuplicates(input) {
         /* no confident match - keep both entries */
       }
     }
+    // A Steam emulator set up in the folder before the GOG fix is the same copy: one card, with what
+    // it had unlocked. Told by the folder, and only while the fix is in place.
+    if (g && g.data && g.data.type === 'gogUniverseLan' && g.data.inPlace) {
+      for (const target of byAppid.values()) {
+        if (target === g || drop.has(String(target.appid)) || target.data?.type !== 'file' || !target.data.gameDir || !isPathWithin(target.data.gameDir, g.data.gameDir)) continue;
+        mergeDiscoveryRecord(g, target);
+        drop.add(String(target.appid));
+        if (debug) debug.log(`[merge] ${target.appid} (${target.source}) merged into the GOG copy ${g.appid} fixed in the same folder`);
+      }
+    }
     // Drop a save-only Steam phantom when a matching GOG install exists (native Galaxy data or a
     // UniverseLAN-repaired install - both key off the same GOG product id, so this is order-independent).
     if (g && g.data && (g.data.type === 'gogOfficial' || g.data.type === 'gogUniverseLan') && g.data.title) {
@@ -957,8 +967,7 @@ function takeUniverseLanInstall(data, exe) {
   const index = data.findIndex((record) => record?.data?.type === 'gogUniverseLan' && isPathWithin(exe, record.data.gameDir));
   if (index < 0) return null;
   const [install] = data.splice(index, 1);
-  const inPlace = gogUniverseLan.isInPlace(install.data.gameDir);
-  return inPlace || gogUniverseLan.hasEarned(install.data) ? { ...install.data, inPlace } : null;
+  return install.data.inPlace || gogUniverseLan.hasEarned(install.data) ? install.data : null;
 }
 
 // That install's save, as gog.js lists one, on the hand-added card.
@@ -5058,7 +5067,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
     }
 
     // UniverseLAN records this game's unlocks: a Steam emulator left in the folder, or none, says nothing.
-    if (dataType === 'manual' && appids.some((record) => record.source === 'UniverseLAN' && record.data.inPlace)) {
+    if (appids.some((record) => (record.source === 'UniverseLAN' || record.data?.type === 'gogUniverseLan') && record.data.inPlace)) {
       game.universeLan = true;
       delete game.hasSteamApiDll;
       delete game.noUnlockSource;

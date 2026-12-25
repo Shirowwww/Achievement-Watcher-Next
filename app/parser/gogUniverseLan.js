@@ -822,6 +822,7 @@ function scan({ userDataPath, localAppData = null }) {
         gogAppId: found.gogAppId,
         ...(found.gogAppId !== entry.gogAppId ? { recordedGogAppId: entry.gogAppId } : {}),
         gameDir: entry.gameDir,
+        inPlace: isInPlace(entry.gameDir),
         // Where the unlocks are, as every other source says: relock, reset and "open data folder" go by it.
         path: path.dirname(achievementsIniPath({ localAppData: found.dir, gogAppId: found.gogAppId })),
         localAppData: found.dir,

@@ -158,6 +158,41 @@ test('a manual game in another folder does not merge with the repaired install',
   assert.deepEqual(unlockedOf(games.find((game) => game.appid === entry.id)), []);
 });
 
+// The folder an earlier Steam emulator setup left its files in, found again by the library scan.
+function setUpForSteam({ root, exe }) {
+  const settings = path.join(path.dirname(exe), 'steam_settings');
+  fs.mkdirSync(settings);
+  fs.writeFileSync(path.join(settings, 'steam_appid.txt'), STEAM_ID);
+  fs.writeFileSync(path.join(path.dirname(exe), 'steam_api64.dll'), 'dll');
+  return require('../../app/parser/libraryDirs.js').save([path.dirname(root)]);
+}
+
+test('a repaired GOG game found in a library folder is one card, and Game Health leaves the old Steam setup out', async () => {
+  const game = install('Cyberpunk 2077');
+  await setUpForSteam(game);
+  writeIni(UNLOCKED);
+  gogUniverseLan.recordInstall({ userDataPath: userData, gameDir: game.root, gogAppId: GOG_ID });
+
+  const games = await scan({ ...SOURCES, steamEmu: 1 });
+
+  assert.deepEqual(games.map((entry) => entry.appid), [GOG_ID]);
+  assert.deepEqual(unlockedOf(games[0]), ['TheFool']);
+  assert.equal(games[0].universeLan, true);
+  assert.equal(dotState(games[0]), STATE.READY);
+});
+
+test('with the GOG fix undone, the Steam setup in the same folder keeps its own card', async () => {
+  const game = install('Cyberpunk 2077', { fixed: false });
+  await setUpForSteam(game);
+  writeIni(UNLOCKED);
+  gogUniverseLan.recordInstall({ userDataPath: userData, gameDir: game.root, gogAppId: GOG_ID });
+
+  const games = await scan({ ...SOURCES, steamEmu: 1 });
+
+  assert.ok(games.some((entry) => entry.appid === STEAM_ID));
+  assert.ok(games.every((entry) => !entry.universeLan));
+});
+
 const { takeUniverseLanInstall, universeLanSaveOf, consolidateDiscoveryList } = achievements._internal;
 
 test('the merge does not depend on discovery order and leaves the GOG account and Galaxy records alone', () => {

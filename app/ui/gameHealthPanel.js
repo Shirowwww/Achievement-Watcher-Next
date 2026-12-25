@@ -345,7 +345,9 @@ async function collectGameHealthSignals(appid, { readOnly = false, askSteam = !r
   // page's shared scope): those walks are most of this report's disk reads, and they used to stall
   // the window right after every scan. The panel the user opens still reads here.
   const probe = readOnly && gameDirExists ? await scanHost.probeGameFolder(gameDir, cfg.args) : null;
-  const foreignLoader = gameDirExists && !ownRuntime ? fromProbe(probe && probe.crackLoader, () => crackLoaderDetect.detectWorkingCrackLoader(gameDir)) : null;
+  // With the GOG fix in place (game.universeLan), a Steam emulator left in the folder records nothing.
+  const gogFixLoader = game.universeLan ? { name: 'UniverseLAN', replaceable: false } : null;
+  const foreignLoader = gameDirExists && !ownRuntime ? gogFixLoader || fromProbe(probe && probe.crackLoader, () => crackLoaderDetect.detectWorkingCrackLoader(gameDir)) : null;
 
   // Only diagnose a Goldberg/GBE setup when one is actually there: a steam_settings folder or a
   // replaced steam_api dll on disk, or a save already being read out of GSE/Goldberg.
@@ -354,8 +356,7 @@ async function collectGameHealthSignals(appid, { readOnly = false, askSteam = !r
   let emulated = false;
   // ColdClient is GBE underneath: its own steam_settings is diagnosed, the game stays loader-served.
   const coldClientServed = !!foreignLoader && foreignLoader.name === 'ColdClient';
-  // With the GOG fix in place (game.universeLan), a Steam emulator left in the folder records nothing.
-  if (!isConsole && !ownRuntime && !isUbisoft && !game.universeLan && (!foreignLoader || coldClientServed) && gameDirExists) {
+  if (!isConsole && !ownRuntime && !isUbisoft && (!foreignLoader || coldClientServed) && gameDirExists) {
     try {
       const emu = fromProbe(probe && probe.emulator, () => goldberg.detectEmulator(gameDir));
       const hasSetupOnDisk = gameHealth.hasEmulatorSetup(emu, {
@@ -437,7 +438,8 @@ async function collectGameHealthSignals(appid, { readOnly = false, askSteam = !r
     ignored: healthIgnores().get(appid),
     steamappid: game.steamappid || '',
     name: game.name || '',
-    source,
+    // 'gog' is the label of both emulators that stand in for Galaxy: the save says which one.
+    source: source === 'gog' && saveSources.some((entry) => /[\\/]UniverseLANData[\\/]?$/i.test(entry.path)) ? 'UniverseLAN' : source,
     system,
     manual: !!game.manual,
     // A card whose reader found nothing recording its unlocks (GTA VI with no achievement mod).
