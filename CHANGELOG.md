@@ -48,7 +48,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Your own GTA VI achievement packs.** Names, descriptions, hidden flags and pictures from a pack added
   to the SumoNoir achievements mod now show in AW Next.
 - **More GTA VI launchers.** TEQUILA, portable copies of the VODKA launchers and Larp More Better unzipped
-  anywhere are found with the data folder you gave them.
+  anywhere are found with the data folder you gave them. A mods folder you chose in their settings counts
+  too, and on Linux so do the settings and Wine or Proton prefixes of VODKA's own launcher.
 - **A way back from a failed update on Linux.** The version you have is kept until the new one has started.
   If the new one cannot be installed or crashes at startup, the previous one comes back on its own.
 - **Game Health spots two setups that record nothing.** A GOG game set up with a Steam emulator no longer

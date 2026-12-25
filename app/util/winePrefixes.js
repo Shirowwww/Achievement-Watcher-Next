@@ -179,6 +179,23 @@ function bottlesPrefixes(ctx) {
     .map((dir) => ({ path: yamlValue(path.join(dir, 'placeholder.yml'), 'Path') || dir, kind: 'bottles' }));
 }
 
+// VODKA's Linux launcher (GTA VI): a prefix per runner in its data folder, or where its settings put it.
+// umu makes the Proton one in that folder or in its pfx.
+function vodkaPrefixes(ctx) {
+  const { config, data } = xdgDirs(ctx);
+  let chosen = {};
+  try {
+    chosen = (JSON.parse(readText(path.join(config, 'vodka', 'launcher-config.json')) || '{}') || {}).linux || {};
+  } catch {
+    /* half-written settings: the default folders still count */
+  }
+  return [chosen.protonPrefix, chosen.winePrefix, path.join(data, 'vodka', 'proton'), path.join(data, 'vodka', 'wine')]
+    .map((dir) => (typeof dir === 'string' ? dir.replace(/^~(?=\/)/, ctx.home) : ''))
+    .filter((dir) => path.isAbsolute(dir))
+    .flatMap((dir) => [dir, path.join(dir, 'pfx')])
+    .map((dir) => ({ path: dir, kind: 'vodka' }));
+}
+
 function plainWinePrefixes(ctx) {
   return [ctx.env.WINEPREFIX, path.join(ctx.home, '.wine')].filter(Boolean).map((dir) => ({ path: dir, kind: 'wine' }));
 }
@@ -192,6 +209,7 @@ function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], 
     ...lutrisPrefixes(ctx),
     ...heroicPrefixes(ctx),
     ...bottlesPrefixes(ctx),
+    ...vodkaPrefixes(ctx),
     ...[...extra, ...manual()].map((dir) => ({ path: dir, kind: 'manual' })),
   ];
   const seen = new Set();

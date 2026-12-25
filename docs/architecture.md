@@ -56,7 +56,7 @@ files inside each prefix and through `/proc`.
 
 A host is a place where Windows-style user folders live. Windows has one, this machine. Linux has a
 native host on the XDG folders, where Linux builds of the emulators write, plus one host per Wine,
-Proton, Lutris, Heroic and Bottles prefix and user (`app/util/winHosts.js`, prefixes found by
+Proton, Lutris, Heroic, Bottles and VODKA prefix and user (`app/util/winHosts.js`, prefixes found by
 `winePrefixes.js`). Every source reads through them, so one parser serves both systems:
 
 | Need | Call |

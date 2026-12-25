@@ -432,8 +432,12 @@ function isRecordedProgram(exePath, hosts) {
   return Boolean(exePath) && runtimePrograms(hosts || hostsFor(exePath)).some((program) => pathKey(program) === key);
 }
 
-// Where a runtime loads its mods from: beside its program, or in the folder of the game it starts.
-const modsFolders = (programs, hosts) => [...programs.flatMap(runtimeDirs), ...hosts.map(runners.gameFolder).filter(Boolean)].map((dir) => path.join(dir, 'mods'));
+// Where a runtime loads its mods from: a folder its settings add, beside its program, or in the folder of the game it starts.
+function modsFolders(programs, hosts) {
+  const dirs = programs.flatMap(runtimeDirs);
+  const beside = [...dirs, ...hosts.map(runners.gameFolder).filter(Boolean)].map((dir) => path.join(dir, 'mods'));
+  return [...hosts.flatMap((host) => runners.addedMods(host, dirs)), ...beside];
+}
 
 // Whether a mod that records achievements is installed for `exePath`'s runtime, or in one of the `games` folders it runs.
 const holdsRecorder = (exePath, hosts, games = []) => [...modsFolders([exePath], hosts), ...games.map((dir) => path.join(dir, 'mods'))].some((dir) => [MOD_FILE.at(-1), LOCAL_MOD].some((name) => fsProbe.isFile(path.join(dir, name))));

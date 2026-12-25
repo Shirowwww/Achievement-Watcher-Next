@@ -22,6 +22,8 @@ const EMULATORS = {
   sudachi: { xdg: 'data', name: 'sudachi' },
   suyu: { xdg: 'data', name: 'suyu' },
   yuzu: { xdg: 'data', name: 'yuzu', flatpak: 'org.yuzu_emu.yuzu' },
+  // VODKA's Linux launcher (GTA VI): its settings, not its saves.
+  vodka: { xdg: 'config', name: 'vodka' },
 };
 
 const XDG_DEFAULTS = {

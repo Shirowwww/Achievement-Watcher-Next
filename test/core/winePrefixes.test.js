@@ -2,7 +2,8 @@
 
 /*
   Prefix locations that depend on how a launcher was set up: a Lutris without ~/.config/lutris keeps
-  its game configs in its data folder, and Bottles can live in a custom folder or be moved elsewhere.
+  its game configs in its data folder, Bottles can live in a custom folder or be moved elsewhere, and
+  VODKA's launcher (GTA VI) makes a prefix per runner beside its saves.
 */
 
 const assert = require('node:assert/strict');
@@ -46,4 +47,22 @@ test('Bottles in a custom folder and a bottle moved elsewhere are both found', L
 
   const found = discoverPrefixes({ env: {}, home }).filter((p) => p.kind === 'bottles');
   assert.deepEqual(found.map((p) => p.path).sort(), [inCustom, moved].sort());
+});
+
+test("VODKA's launcher: its default prefixes, and the one its settings name", LINUX_ONLY, () => {
+  const home = makeTempDir('aw-vodka-prefix-');
+  const config = path.join(home, '.config', 'vodka', 'launcher-config.json');
+  const proton = makePrefix(path.join(home, '.local', 'share', 'vodka', 'proton'));
+  const chosen = makePrefix(path.join(home, 'Games', 'gta6-wine'));
+  const found = () => discoverPrefixes({ env: {}, home }).filter((p) => p.kind === 'vodka').map((p) => p.path).sort();
+  assert.deepEqual(found(), [proton], 'no settings yet');
+  write(config, JSON.stringify({ linux: { runner: 'wine', protonPrefix: '', winePrefix: chosen } }));
+  assert.deepEqual(found(), [chosen, proton].sort());
+  const inPfx = makePrefix(path.join(home, 'Games', 'gta6-proton', 'pfx'));
+  write(config, JSON.stringify({ linux: { protonPrefix: '~/Games/gta6-proton' } }));
+  assert.deepEqual(found(), [inPfx, proton].sort());
+  for (const broken of ['{"linux":', 'null', '{"linux":{"winePrefix":7}}']) {
+    write(config, broken);
+    assert.deepEqual(found(), [proton], broken);
+  }
 });

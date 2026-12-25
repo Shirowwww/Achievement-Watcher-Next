@@ -199,6 +199,52 @@ test('a mod in the mods folder of the game itself counts like one beside the run
   assert.equal(scanned().data.stateFile, saved);
 });
 
+test("the mods folder chosen in VODKA's launcher counts for the runtime it starts, and for no other", () => {
+  const exe = write(path.join(envRoot, 'Games', 'V', 'vodka.exe'), 'MZ');
+  const mods = path.join(envRoot, 'Games', 'My mods');
+  const config = (larpExe) => write(path.join(ROAMING, 'app.skuza.vodka', 'launcher-config.json'), { paths: { larpExe, modsDir: mods } });
+  const saved = write(path.join(mods, 'local-achievements', 'achievements.txt'), PROGRESS);
+  config(exe);
+  assert.equal(scanned().data.recorder, false, 'an empty mods folder records nothing');
+  write(path.join(mods, 'local_achievements.dll'), 'MZ');
+  assert.equal(scanned().data.recorder, true);
+  assert.equal(scanned().data.stateFile, saved);
+
+  config(write(path.join(envRoot, 'Games', 'Other', 'vodka.exe'), 'MZ'));
+  assert.deepEqual(runners.addedMods(host, [path.dirname(exe)]), []);
+});
+
+test('LARP_MODS_DIR: launch options, a runner script and Larp More Better each add a mods folder', () => {
+  const built = path.join(LOCAL, 'AmericasLauncher', 'sources', 'vodka');
+  const release = path.join(built, 'target', 'release');
+  write(path.join(release, 'vodka.exe'), 'MZ');
+  const option = (value) => launcher({ SelectedRunnerId: 'cnf' }, { runners: { vodka: { env: { LARP_MODS_DIR: value } } } });
+  option('{sourceDir}\\mods');
+  assert.deepEqual(runners.addedMods(host, [release]), [path.join(built, 'mods')]);
+  option(path.join(envRoot, 'Games', 'Mods'));
+  assert.deepEqual(runners.addedMods(host, [release]), [path.join(envRoot, 'Games', 'Mods')]);
+  write(path.join(release, 'bin', 'launch.ps1'), "$env:LARP_MODS_DIR = Join-Path $here 'extra'\n");
+  assert.deepEqual(runners.addedMods(host, [release]), [path.join(release, 'bin', 'extra')]);
+
+  const root = path.join(envRoot, 'Games', 'LarpMoreBetter');
+  write(path.join(root, 'lmb.toml'), "[overrides]\nLARP_DATA_DIR = 'saves'\nLARP_MODS_DIR = 'my mods'\n");
+  assert.deepEqual(runners.addedMods(host, [path.join(root, 'bin'), root]), [path.join(root, 'my mods')]);
+  assert.deepEqual(runners.movedData(host, root), [path.join(root, 'saves')]);
+});
+
+test("VODKA's own launcher on Linux: its runtime, data and mods folders come from ~/.config/vodka", { skip: process.platform === 'win32' && 'Linux-only' }, (t) => {
+  t.after(() => delete process.env.XDG_CONFIG_HOME);
+  process.env.XDG_CONFIG_HOME = path.join(envRoot, 'Games', 'config');
+  const linux = { id: 'linux', kind: 'linux', env: { LOCALAPPDATA: LOCAL, APPDATA: LOCAL, USERPROFILE: envRoot }, regValue: () => null, localPath: (value) => value };
+  const exe = write(path.join(envRoot, 'Games', 'vodka', 'vodka.exe'), 'MZ');
+  const [saves, mods] = ['Saves', 'Mods'].map((name) => path.join(envRoot, 'Games', name));
+  write(path.join(process.env.XDG_CONFIG_HOME, 'vodka', 'launcher-config.json'), { paths: { larpExe: exe, dataDir: saves, modsDir: '~/Games/Mods' }, linux: { runner: 'proton' } });
+  assert.deepEqual(meritline.runtimePrograms([linux]), [exe]);
+  assert.ok(runners.dataDirs(linux).includes(saves));
+  assert.deepEqual(runners.addedMods(linux, [path.dirname(exe)]), [mods]);
+  assert.deepEqual(meritline.runtimePrograms([host]), [], 'a Wine prefix has none of its own there');
+});
+
 test('a launcher setting of another type is ignored', () => {
   launcher({ OneClickRunnerId: { toString: 1 }, SelectedRunnerId: 7, LinkedRunners: [null], GameFolder: [] }, { runners: 3 });
   assert.doesNotThrow(() => meritline.stateFiles({ hosts: [host], ports: true }));
