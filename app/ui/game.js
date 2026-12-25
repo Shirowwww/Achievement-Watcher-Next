@@ -479,6 +479,8 @@ function getGlobalStat(appid, source, gameName, achievements, context) {
           click: () => window.app?.setAchievementPinned?.(name, !pinned),
         });
       }
+      const solo = window.soloPlatinumMenuItem?.(name);
+      if (solo) items.push(solo);
       if (manual) {
         const { t } = require(require('path').join(remote.app.getAppPath(), 'locale/t.js'));
         items.push(

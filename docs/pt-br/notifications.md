@@ -190,6 +190,7 @@ Coloque **Configurações > Geral > Selos de raridade** em **Todas, estilo PlayS
 - Por padrão, a platina vem quando o jogo base é concluído, como no PlayStation, sem as DLCs. **Configurações > Notificação > A platina exige** alterna entre **Jogo base** e **Tudo, DLCs incluídas**.
 - **Configurações > Notificação > Imagens dos troféus PlayStation** (desativado por padrão) dá a um desbloqueio a imagem do troféu PlayStation quando essa imagem não tem fundo. Muitos troféus também são simples quadrados: esses, e os jogos sem lista do PlayStation, mantêm a imagem de sempre.
 - Num jogo com DLC, **Só platina** na página do jogo esconde o que a platina não exige.
+- **Platina solo**, na mesma página, deixa as conquistas multijogador e online de um jogo fora da platina. Clique com o botão direito em uma conquista para excluí-la ou contá-la de novo.
 
 Conquistas que o Steam removeu de um jogo deixam de contar: ficam acinzentadas no fim da lista, marcadas *Removida da Steam*. O AW Next percebe em até 3 dias, ou na hora com **Configurações > Avançado > Reverificar listas de conquistas**.
 

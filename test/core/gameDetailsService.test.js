@@ -579,16 +579,17 @@ test('the tags of a Steam game are asked once, and an unanswered request is aske
   const options = { cacheDir: tempDir(t), getJson: fakeNetwork({}).getJson, fetchSteamStore: steamStore(null), fetchSteamHunters };
   const service = createGameDetailsService(options);
 
-  const tags = await service.achievementTags('100');
+  const listed = await service.achievementTags('100');
+  const tags = Object.fromEntries(listed.map((entry) => [entry.name, entry.tags]));
   assert.deepEqual(tags.END, ['missable', 'story']);
   assert.deepEqual(tags.CO_OP, ['multiplayer'], 'which already says online');
-  assert.equal(tags.IDLE, undefined, 'a tag that is not shown');
+  assert.deepEqual(tags.IDLE, [], 'a tag that is not shown');
   assert.equal(await service.achievementTags('300'), null);
   assert.equal(await service.achievementTags('200'), null);
   assert.equal(await service.achievementTags('../100'), null);
 
   const restarted = createGameDetailsService(options);
-  assert.deepEqual(await restarted.achievementTags('100'), JSON.parse(JSON.stringify(tags)));
+  assert.deepEqual(await restarted.achievementTags('100'), listed);
   for (const appid of ['200', '300']) await restarted.achievementTags(appid);
   assert.deepEqual(calls, ['100', '300', '200', '200']);
 });

@@ -190,6 +190,7 @@ Imposta **Impostazioni > Generale > Badge di rarità** su **Tutti, stile PlaySta
 - Per impostazione predefinita il platino arriva quando il gioco base è finito, come su PlayStation, senza DLC. **Impostazioni > Notifiche > Il platino richiede** passa da **Gioco base** a **Tutto, DLC inclusi**.
 - **Impostazioni > Notifiche > Immagini dei trofei PlayStation** (disattivato per impostazione predefinita) dà a uno sblocco l'immagine del suo trofeo PlayStation quando quell'immagine non ha sfondo. Anche molti trofei sono semplici quadrati: quelli, e i giochi senza elenco PlayStation, tengono l'immagine solita.
 - In un gioco con DLC, **Solo platino** nella pagina del gioco nasconde ciò che al platino non serve.
+- **Platino in solitaria**, nella stessa pagina, esclude dal platino gli obiettivi multigiocatore e online di un gioco. Fai clic destro su un obiettivo per escluderlo o contarlo di nuovo.
 
 Gli obiettivi che Steam ha tolto da un gioco non contano più: restano in grigio in fondo all'elenco, segnati *Non più su Steam*. AW Next se ne accorge entro 3 giorni, o subito con **Impostazioni > Avanzate > Riverifica elenchi obiettivi**.
 

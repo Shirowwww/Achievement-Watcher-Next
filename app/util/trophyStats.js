@@ -15,6 +15,7 @@
 */
 
 const rarityTiers = require('./rarityTiers.js');
+const { platinumFilter } = require('./platinumScope.js');
 
 // How many of the rarest unlocks the stats panel lists.
 const RAREST_COUNT = 10;
@@ -59,14 +60,20 @@ function nativeTypeOf(game, achievement, trophyTypeOf) {
   When a game earned its platinum, or null. A game with a platinum trophy of its own has it once that
   trophy is earned, DLC trophies left or not, as on the console; any other game once its base game is
   at 100%, its DLC sets (`categoryOf(game, achievement)`, as the achievement page groups them) aside.
+  With a solo platinum (`aside`), once all the rest is, whatever its own platinum still asks for.
 */
 const ownCategory = (game, achievement) => achievement.category;
 const latestUnlock = (list) => list.reduce((latest, a) => (isAchieved(a) ? Math.max(latest, Number(a.UnlockTime) || 0) : latest), 0);
 
-function platinumEarnedAt(game, trophyTypeOf = null, categoryOf = ownCategory) {
+function platinumEarnedAt(game, trophyTypeOf = null, categoryOf = ownCategory, aside = null) {
   const list = Array.isArray(game?.achievement?.list) ? game.achievement.list : [];
   const trophy = list.find((achievement) => nativeTypeOf(game, achievement, trophyTypeOf) === 'P');
-  if (trophy) return isAchieved(trophy) ? Number(trophy.UnlockTime) || 0 : null;
+  if (trophy && (isAchieved(trophy) || !aside)) return isAchieved(trophy) ? Number(trophy.UnlockTime) || 0 : null;
+  if (aside) {
+    const inScope = platinumFilter(list, { categoryOf: (achievement) => categoryOf(game, achievement), aside });
+    const solo = list.filter((achievement) => achievement && !achievement.removed && (!inScope || inScope(achievement)));
+    return solo.length > 0 && solo.every(isAchieved) ? latestUnlock(solo) : null;
+  }
   const real = list.filter(Boolean);
   const base = real.filter((achievement) => !String(categoryOf(game, achievement) || '').trim());
   // A list made only of sets has no base game to tell apart: the whole list counts, as before.
@@ -86,7 +93,7 @@ function tierFor(type, percent, grading) {
   no known rates. It is injected because the rates live in the renderer's on-disk cache, as is `trophyTypeOf(game,
   achievement)`, the P/G/S/B letter of the PlayStation trophy an achievement is tied to.
 */
-function calculateTrophyStats(games, { installedOnly = false, isStarted = defaultIsStarted, rarityOf = null, trophyTypeOf = null, categoryOf = ownCategory, mode, thresholds } = {}) {
+function calculateTrophyStats(games, { installedOnly = false, isStarted = defaultIsStarted, rarityOf = null, trophyTypeOf = null, categoryOf = ownCategory, asideOf = () => null, mode, thresholds } = {}) {
   const grading = { mode, thresholds };
   const counted = startedGames(games, { installedOnly, isStarted });
   const stats = {
@@ -103,7 +110,7 @@ function calculateTrophyStats(games, { installedOnly = false, isStarted = defaul
 
   for (const game of counted) {
     const list = Array.isArray(game.achievement.list) ? game.achievement.list : [];
-    const completedAt = platinumEarnedAt(game, trophyTypeOf, categoryOf);
+    const completedAt = platinumEarnedAt(game, trophyTypeOf, categoryOf, asideOf(game));
     if (completedAt !== null) {
       stats.platinum += 1;
       stats.platinumGames.push({ game, completedAt });

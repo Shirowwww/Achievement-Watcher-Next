@@ -190,6 +190,7 @@ Stellen Sie **Einstellungen > Allgemein > Seltenheitsabzeichen** auf **Alle, im 
 - Standardmäßig kommt das Platin, wenn das Hauptspiel fertig ist, wie auf PlayStation, ohne DLC. **Einstellungen > Benachrichtigung > Platin verlangt** wechselt zwischen **Basisspiel** und **Mit DLC**.
 - **Einstellungen > Benachrichtigung > PlayStation-Trophäenbilder** (standardmäßig aus) gibt einer Freischaltung das Bild ihrer PlayStation-Trophäe, wenn dieses Bild keinen Hintergrund hat. Viele Trophäen sind selbst einfache Quadrate: Diese und Spiele ohne PlayStation-Liste behalten ihr übliches Bild.
 - In einem Spiel mit DLC blendet **Nur Platin** auf der Spielseite aus, was das Platin nicht braucht.
+- **Solo-Platin** auf derselben Seite nimmt die Mehrspieler- und Online-Erfolge eines Spiels vom Platin aus. Mit einem Rechtsklick auf einen Erfolg nimmst du ihn aus oder zählst ihn wieder mit.
 
 Erfolge, die Steam aus einem Spiel entfernt hat, zählen nicht mehr: Sie bleiben ausgegraut unten in der Liste, markiert mit *Nicht mehr auf Steam*. AW Next bemerkt das innerhalb von 3 Tagen, oder sofort mit **Einstellungen > Erweitert > Erfolgslisten erneut prüfen**.
 

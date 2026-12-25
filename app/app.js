@@ -189,6 +189,8 @@ const { calculateTrophyStats, listUnlockedByRarity, platinumEarnedAt, gradeBreak
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
+const soloPlatinum = require(path.join(appPath, 'parser/soloPlatinum.js'));
+soloPlatinum.setUserDataPath(getUserDataPath());
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const librarySnapshot = require(path.join(appPath, 'util/librarySnapshot.js'));
 const machineTranslation = require(path.join(appPath, 'util/machineTranslation.js'));
@@ -695,7 +697,7 @@ async function learnOwnPlatinums(games) {
   const trophyMode = rarityGrading().mode === rarityTiers.MODE_TROPHY;
   for (const game of changed) {
     const summary = $(gameElements.get(String(game.appid)) || []).find('.library-achievement-summary');
-    const earned = trophyMode && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf) !== null;
+    const earned = trophyMode && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf, soloAsideOf(game)) !== null;
     if (earned) summary.attr('data-platinum', 'true');
     else summary.removeAttr('data-platinum');
   }
@@ -708,40 +710,6 @@ const raStatus = require(path.join(appPath, 'util/retroAchievementsStatus.js'));
 const isRetroAchievementsGame = (game) => String((game && game.source) || '') === 'RetroAchievements';
 
 const achievementRowTag = (className, text, icon) => `<span class="ach-ra-tag ${className}"><i class="fas fa-${icon}" aria-hidden="true"></i> ${escapeHtml(text)}</span>`;
-
-// The same tags under a Steam row, from Steam Hunters. Asked once the page is up; a game already
-// asked for this session is painted at once, so a live unlock does not make the rows jump.
-const steamTagsOf = new Map();
-const STEAM_TAG_ICONS = { missable: 'exclamation-triangle', story: 'flag', choice: 'code-branch', difficulty: 'tachometer-alt', multiplayer: 'users', online: 'globe', collectible: 'gem' };
-
-function paintSteamTags(tagsByName) {
-  const labels = {
-    missable: t('ra-type-missable', 'Missable', 'Manquable'),
-    story: t('ach-tag-story', 'Story', 'Histoire'),
-    choice: t('ach-tag-choice', 'Depends on a choice', "Dépend d'un choix"),
-    difficulty: t('ach-tag-difficulty', 'Difficulty', 'Difficulté'),
-    multiplayer: t('ach-tag-multiplayer', 'Multiplayer', 'Multijoueur'),
-    online: t('ach-tag-online', 'Online', 'En ligne'),
-    collectible: t('ach-tag-collectible', 'Collectible', 'À collecter'),
-  };
-  $('#achievement .achievement[data-name]:not(.removed)').each(function () {
-    const name = this.getAttribute('data-name');
-    if (!Object.prototype.hasOwnProperty.call(tagsByName, name)) return;
-    const tags = tagsByName[name].map((tag) => achievementRowTag(`ach-ra-${tag}`, labels[tag], STEAM_TAG_ICONS[tag]));
-    $(this).find('.content .description').first().after(`<div class="ach-ra-tags" title="Steam Hunters">${tags.join('')}</div>`);
-  });
-}
-
-async function showSteamTags(gameAppid, steamAppid) {
-  if (!steamTagsOf.has(steamAppid)) {
-    const tags = await ipcRenderer.invoke('get-achievement-tags', steamAppid).catch(() => null);
-    if (!tags) return;
-    steamTagsOf.set(steamAppid, tags);
-    if (String($('#achievement .wrapper > .header').attr('data-appid')) !== String(gameAppid)) return;
-  }
-  // Two renders of one page can both be waiting: the rows are tagged once.
-  if (!$('#achievement .ach-ra-tags').length) paintSteamTags(steamTagsOf.get(steamAppid));
-}
 
 // The small tags under a RetroAchievements row: points, type (also while locked, so a missable one
 // is seen before it is missed) and the hardcore mark of an unlock earned in that mode.
@@ -785,9 +753,13 @@ const achievementCategoryOf = (game, achievement) => achievement.category || (li
 const platinumCategoryOf = (game, achievement) =>
   platinumScope.normalizeScope(app.config?.notification?.platinumScope) === 'all' ? '' : achievementCategoryOf(game, achievement);
 
+// What a game's solo platinum leaves out (ui/soloPlatinum.js), or null.
+const soloAsideOf = (game) => (soloPlatinum.isOn(game.appid) ? soloPlatinum.asideFor(game.appid) : null);
+
 /*
   "Platinum only" on the game page hides what the platinum does not wait for (DLC sets, removed
-  achievements). Offered only where that is something; the choice holds from one game to the next.
+  achievements, online ones with a solo platinum). Offered only where that is something; the choice
+  holds from one game to the next.
 */
 let platinumOnly = false;
 function paintPlatinumOnly(available) {
@@ -994,6 +966,7 @@ function trophyStatsFor(installedOnly, games = libraryScopeGames()) {
     rarityOf: trophyRarityOf,
     trophyTypeOf: linkedTrophyType,
     categoryOf: platinumCategoryOf,
+    asideOf: soloAsideOf,
     ...rarityGrading(),
   });
 }
@@ -4838,9 +4811,13 @@ function paintTileEntryButtons() {
 }
 window.paintTileEntryButtons = paintTileEntryButtons;
 
-// A game at 100% wears a platinum halo on its tile; Settings decides whether its DLC count.
+// A game at 100% wears a platinum halo on its tile; Settings decides whether its DLC count. So does
+// one whose solo platinum is earned: the user chose what completes it.
 function isPerfectTile(game) {
-  return libraryFilter.isPerfect(game, app.config?.achievement?.libraryPerfectGlow, achievementCategoryOf);
+  const mode = app.config?.achievement?.libraryPerfectGlow;
+  if (libraryFilter.isPerfect(game, mode, achievementCategoryOf)) return true;
+  const aside = libraryFilter.normalizePerfectMode(mode) === 'off' ? null : soloAsideOf(game);
+  return Boolean(aside) && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf, aside) !== null;
 }
 
 // A RetroAchievements game beaten but not at 100% wears its own, quieter frame. "Perfect games: off"
@@ -6676,7 +6653,7 @@ var app = {
               : progressLabel;
             // In trophy mode a game with its platinum wears the platinum colour on its trophy icon.
             const platinumAttr =
-              hasAchievements && rarityGrading().mode === rarityTiers.MODE_TROPHY && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf) !== null
+              hasAchievements && rarityGrading().mode === rarityTiers.MODE_TROPHY && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf, soloAsideOf(game)) !== null
                 ? ' data-platinum="true"'
                 : '';
             // Accessible names for the three icon-only controls on a tile.
@@ -10139,7 +10116,7 @@ var app = {
       const removedRows = { unlock: [], lock: [] };
       const removedLabel = escapeHtml(t('ach-removed', 'No longer on Steam', 'Retiré de Steam'));
       // With DLC, the base-game achievements the platinum waits for wear a small mark (util/platinumScope.js).
-      const inPlatinum = platinumScope.platinumFilter(game.achievement.list, { scope: app.config.notification?.platinumScope, categoryOf });
+      const inPlatinum = platinumScope.platinumFilter(game.achievement.list, { scope: app.config.notification?.platinumScope, categoryOf, aside: soloAsideOf(game) });
       const platinumNeedLabel = escapeHtml(t('platinum-needed', 'Needed for the platinum', 'Requis pour le platine'));
       paintPlatinumOnly(Boolean(inPlatinum));
       // The page reads the English schema once, so the row the notifier pops as the platinum wears it.
@@ -10411,8 +10388,7 @@ var app = {
       }
 
       if (rarityContext) showUnlockRates([game.appid, rarityContext.appid]);
-      // Only a list named as Steam names it can be matched.
-      if (rarityContext && rarityContext.kind === 'steam') showSteamTags(game.appid, String(rarityContext.appid));
+      showAchievementTags(game, rarityContext).catch((err) => debug.log(`[tags] not shown for ${game.appid}: ${err.message || err}`));
 
       showGameOverview(self, game);
 

@@ -190,6 +190,7 @@ Pon **Ajustes > General > Insignias de rareza** en **Todos, estilo PlayStation**
 - Por defecto, el platino llega al terminar el juego base, como en PlayStation, sin los DLC. **Ajustes > Notificación > El platino requiere** cambia entre **Juego base** y **Todo, DLC incluidos**.
 - **Ajustes > Notificación > Imágenes de trofeos de PlayStation** (desactivado por defecto) da a un desbloqueo la imagen de su trofeo de PlayStation cuando esa imagen no tiene fondo. Muchos trofeos también son simples cuadrados: esos, y los juegos sin lista de PlayStation, conservan su imagen habitual.
 - En un juego con DLC, **Solo platino** en la página del juego oculta lo que el platino no necesita.
+- **Platino en solitario**, en la misma página, deja fuera del platino los logros multijugador y en línea de un juego. Haz clic derecho en un logro para excluirlo o volver a contarlo.
 
 Los logros que Steam quitó de un juego dejan de contar: quedan en gris al final de su lista, marcados *Ya no está en Steam*. AW Next lo nota en 3 días, o al momento con **Ajustes > Avanzado > Revisar de nuevo las listas de logros**.
 

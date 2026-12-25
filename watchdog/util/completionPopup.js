@@ -16,6 +16,7 @@ const { sharedAppModulePath } = require('./sharedAppModule.js');
 const psnTrophyLink = require(sharedAppModulePath('parser/psnTrophyLinkRead.js'));
 const platinumLike = require(sharedAppModulePath('util/platinumLike.js'));
 const platinumScope = require(sharedAppModulePath('util/platinumScope.js'));
+const soloPlatinum = require(sharedAppModulePath('parser/soloPlatinum.js'));
 
 const platinumOn = (options) => !(options && options.notification && options.notification.platinum === false);
 
@@ -45,19 +46,20 @@ function ownPlatinumName(unlock, completion) {
 }
 
 // The achievements the platinum waits for, or null for a watcher that only counts.
-function requiredOf(options, completion, link) {
+function requiredOf(options, completion, link, aside) {
   const list = listOf(completion);
   if (!list) return null;
   const inScope = platinumScope.platinumFilter(list, {
     scope: options && options.notification && options.notification.platinumScope,
     categoryOf: (achievement) => achievement.category || psnTrophyLink.linkedGroup(options, link, achievement.name),
+    aside,
   });
   return list.filter((achievement) => !achievement.removed && (!inScope || inScope(achievement)));
 }
 
 // The game's progress for the enlarged popup, or undefined when the watcher told none.
-function gameProgressOf(options, completion, link) {
-  const required = requiredOf(options, completion, link);
+function gameProgressOf(options, completion, link, aside = null) {
+  const required = requiredOf(options, completion, link, aside);
   const counts = required
     ? { unlocked: required.filter((achievement) => achievement.earned).length, total: required.length }
     : { unlocked: Number(completion && completion.unlocked), total: Number(completion && completion.total) };
@@ -66,8 +68,8 @@ function gameProgressOf(options, completion, link) {
 }
 
 // Whether this unlock completes what the platinum waits for. A watcher that only counts keeps the whole list.
-function completesPlatinum(options, unlock, completion, link) {
-  const required = requiredOf(options, completion, link);
+function completesPlatinum(options, unlock, completion, link, aside) {
+  const required = requiredOf(options, completion, link, aside);
   if (!required) return isComplete(completion);
   // A DLC unlock after the base game was done is no platinum: only one the platinum waited for is.
   const counts = required.some((achievement) => achievement.name === String(unlock.achievementName));
@@ -78,6 +80,8 @@ function completesPlatinum(options, unlock, completion, link) {
 function finalCollectAll(options, unlock, completion) {
   const list = listOf(completion);
   if (!list || !platinumOn(options) || unlock.notificationType === 'platinum') return false;
+  // The last achievement of a solo platinum is not the one for collecting them all.
+  if (soloPlatinum.asideFor(unlock.appid)) return false;
   const link = psnTrophyLink.readLink(unlock.appid);
   if (psnTrophyLink.platinumTwinName(link) || psnTrophyLink.linkedPlatinum(link) || ownPlatinumName(unlock, completion)) return false;
   const achievement = list.find((entry) => entry.name === String(unlock.achievementName));
@@ -88,10 +92,13 @@ function platinumPopup(options, unlock) {
   if (!unlock || unlock.notificationType === 'platinum' || !platinumOn(options)) return null;
   const { completion, ...rest } = unlock;
   const link = psnTrophyLink.readLink(rest.appid);
-  // A list whose own achievement is the platinum already popped it with that unlock.
-  if (psnTrophyLink.platinumTwinName(link) || ownPlatinumName(rest, completion)) return null;
-  if (!completesPlatinum(options, rest, completion, link)) return null;
-  const real = psnTrophyLink.linkedPlatinum(link);
+  const aside = soloPlatinum.asideFor(rest.appid);
+  // A list whose own achievement is the platinum already popped it with that unlock. A solo platinum
+  // comes without it, unless it is earned already.
+  const own = psnTrophyLink.platinumTwinName(link) || ownPlatinumName(rest, completion);
+  if (own && (!aside || (listOf(completion) || []).some((entry) => entry.name === own && entry.earned))) return null;
+  if (!completesPlatinum(options, rest, completion, link, aside)) return null;
+  const real = aside ? null : psnTrophyLink.linkedPlatinum(link);
   const strings = notifyStrings.forLang(options && options.achievement && options.achievement.lang);
   return {
     source: rest.source,
@@ -100,7 +107,7 @@ function platinumPopup(options, unlock) {
     realPlatinum: Boolean(real),
     gameDisplayName: rest.gameDisplayName,
     achievementDisplayName: real ? real.name : rest.gameDisplayName,
-    achievementDescription: real ? real.description : strings.platinumDesc,
+    achievementDescription: real ? real.description : aside ? strings.platinumSoloDesc : strings.platinumDesc,
     // The game's icon as the preview shows it, before the icon of the unlock that completed it.
     icon: (real && real.icon) || rest.gameIcon || rest.icon,
     gameIcon: rest.gameIcon,
@@ -119,7 +126,7 @@ function withCompletionPopup(notify, getOptions) {
   return async (payload, opts) => {
     const { completion, ...told } = payload || {};
     const options = getOptions();
-    const unlock = told.gameProgress || !completion ? told : { ...told, gameProgress: gameProgressOf(options, completion, psnTrophyLink.readLink(told.appid)) };
+    const unlock = told.gameProgress || !completion ? told : { ...told, gameProgress: gameProgressOf(options, completion, psnTrophyLink.readLink(told.appid), soloPlatinum.asideFor(told.appid)) };
     const title = notifyStrings.forLang(options && options.achievement && options.achievement.lang).platinumTitle;
     // The game's own platinum achievement pops as the platinum, in place of a normal popup.
     const own = platinumOn(options) && unlock.notificationType !== 'platinum' ? ownPlatinumName(unlock, completion) : null;

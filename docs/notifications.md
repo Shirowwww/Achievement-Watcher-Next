@@ -228,6 +228,8 @@ and the notifications.
   of its PlayStation trophy when that picture has no background. Many trophies are plain squares too:
   those, and games with no PlayStation list, keep their usual picture.
 - In a game with DLC, **Platinum only** on the game page hides what the platinum does not need.
+- **Solo platinum**, on the same page, leaves a game's multiplayer and online achievements out of its
+  platinum. Right-click an achievement to leave it out or count it again.
 
 Achievements Steam removed from a game no longer count: they stay greyed at the bottom of its list,
 marked *No longer on Steam*. AW Next notices within 3 days, or right away with

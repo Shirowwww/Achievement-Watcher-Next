@@ -19,7 +19,7 @@ const details = require('./gameDetails.js');
 const stores = require('./gameDetailsStores.js');
 const gameRatings = require('./gameRatings.js');
 const { consoleLaunchYear } = require('./sgdbAssetCache.js');
-const { tagsByAchievement } = require('./achievementTags.js');
+const { taggedList } = require('./achievementTags.js');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FOUND_TTL_MS = 14 * DAY_MS;
@@ -395,13 +395,13 @@ function createGameDetailsService({ cacheDir, getJson, fetchSteamStore, hltb = n
     return part.value;
   }
 
-  // What each achievement of a Steam game asks of the player: { apiName: [tag, ...] }, null when unknown.
+  // What each achievement of a Steam game asks of the player (util/achievementTags.js), null when unknown.
   async function achievementTags(steamAppid) {
     const appid = String(steamAppid || '');
     if (!fetchSteamHunters || !/^\d{1,12}$/.test(appid)) return null;
-    const part = await cached(ctx, `steamhunters-tags:${appid}`, false, async () => {
+    const part = await cached(ctx, `steamhunters-list:${appid}`, false, async () => {
       const answer = await fetchSteamHunters(appid);
-      return answer && answer.ok ? tagsByAchievement(answer.list) : undefined;
+      return answer && answer.ok ? taggedList(answer.list) : undefined;
     });
     return part.value;
   }

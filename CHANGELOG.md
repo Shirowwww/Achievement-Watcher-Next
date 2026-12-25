@@ -15,6 +15,10 @@ renamed in 3.9.0 and the history is kept under one file.
   achievements a game leaves in another language into yours, in the library, the overlay and the popups.
   Pick your PC (no key, the engine Firefox uses), DeepL or Gemini with your own free key. Texts already in
   your language are never touched and an official translation always wins. Titles are optional. Off by default.
+- **Solo platinum.** Open a game's achievements and turn on Solo platinum: its multiplayer and online
+  achievements no longer hold back the platinum, in the library, the statistics and the popup. It is a
+  choice per game, for any store or console whose game is also on Steam. Right-click an achievement to
+  leave it out or count it again, which also works on games without tags.
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now
   completes the achievement lists, icons and emulator settings of every game in Needs attention, and never
   replaces a crack or emulator DLL. It also turns off an emulator's offline mode that keeps unlocks from
@@ -35,8 +39,8 @@ renamed in 3.9.0 and the history is kept under one file.
   [Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html#lists-from-a-companion-program).
 - **Fonts and weights on imported SAN themes.** Settings > Notification presets > Edit a preset > Text:
   the heading, the title and the description can each take a font file of yours and their own weight.
-- **Missable achievements marked on Steam games.** Each achievement now says when it can be missed, or is
-  tied to the story, a choice, a difficulty, multiplayer or collectibles. Works with emulated copies too;
+- **Missable achievements marked.** Each achievement now says when it can be missed, or is
+  tied to the story, a choice, a difficulty, multiplayer or collectibles. Works with emulated copies and with other stores and consoles too;
   the tags come from the [Steam Hunters](https://steamhunters.com) community.
 - **PlayStation trophy pictures on unlock popups.** Settings > Notification > PlayStation trophy pictures:
   a game that also came out on PlayStation shows the trophy's own picture, without the black square

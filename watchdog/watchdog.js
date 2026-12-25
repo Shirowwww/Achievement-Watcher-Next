@@ -152,6 +152,8 @@ const { findProgressSchema } = require(sharedAppModulePath('parser/statProgress.
 const { saveFileFor } = require(sharedAppModulePath('parser/emuSaveRoots.js'));
 const psnTrophyLink = require(sharedAppModulePath('parser/psnTrophyLinkRead.js'));
 const platinumScope = require(sharedAppModulePath('util/platinumScope.js'));
+const soloPlatinum = require(sharedAppModulePath('parser/soloPlatinum.js'));
+soloPlatinum.setUserDataPath(userDataDir());
 // The GOG/Epic -> Steam appid maps (steam_cache/gog.db, epic.db), read and written by their parsers.
 const gogMapping = require(sharedAppModulePath('parser/gog.js'));
 const epicMapping = require(sharedAppModulePath('parser/epic.js'));
@@ -1584,9 +1586,11 @@ var app = {
             // scan flips the game to fully unlocked and a real unlock notification also fired.
             // By default the platinum waits for the base game only, as the achievement page marks it.
             const psnLink = psnTrophyLink.readLink(game.appid);
+            const soloAside = soloPlatinum.asideFor(game.appid, game.steamappid);
             const platinumInScope = platinumScope.platinumFilter(game.achievement.list, {
               scope: self.options.notification.platinumScope,
               categoryOf: (achievement) => achievement.category || psnTrophyLink.linkedGroup(self.options, psnLink, achievement.name),
+              aside: soloAside,
             });
             const platinumTotal = requiredCount(game.achievement.list, platinumInScope);
             const platinumPrevUnlocked = requiredUnlockedCount(cache, schemaIndex, platinumInScope);
@@ -1602,7 +1606,7 @@ var app = {
             const completesNow =
               platinumTotal > 0 && platinumPrevUnlocked < platinumTotal && requiredUnlockedCount(achievements, schemaIndex, platinumInScope) >= platinumTotal;
             const platinumFinal =
-              platinumOn && completesNow && !platinumLike && !platinumTwin && !psnTrophyLink.linkedPlatinum(psnLink)
+              platinumOn && completesNow && !platinumLike && !platinumTwin && !psnTrophyLink.linkedPlatinum(psnLink) && !soloAside
                 ? finalCollectAllName(game, freshRequiredUnlocks(achievements, schemaIndex, previousIndex, platinumInScope), self.options.achievement.lang)
                 : null;
             let platinumLikeShown = false;
@@ -1839,7 +1843,7 @@ var app = {
               const wdStrings = notifyStrings.forLang(self.options.achievement.lang);
               const platinumLabel = wdStrings.platinumTitle;
               // The game's own PlayStation platinum, when it has one, in the same popup.
-              const realPlatinum = psnTrophyLink.linkedPlatinum(psnLink);
+              const realPlatinum = soloAside ? null : psnTrophyLink.linkedPlatinum(psnLink);
               // The game's own icon, as the preview shows it, not the icon of the unlock that completed it.
               const platinumGameIcon = notificationGameIcon(game);
               await notify(
@@ -1850,7 +1854,7 @@ var app = {
                   realPlatinum: Boolean(realPlatinum),
                   gameDisplayName: game.name,
                   achievementDisplayName: realPlatinum ? realPlatinum.name : game.name,
-                  achievementDescription: realPlatinum ? realPlatinum.description : wdStrings.platinumDesc,
+                  achievementDescription: realPlatinum ? realPlatinum.description : soloAside ? wdStrings.platinumSoloDesc : wdStrings.platinumDesc,
                   icon: (realPlatinum && realPlatinum.icon) || platinumGameIcon || platinumIcon || undefined,
                   gameIcon: platinumGameIcon,
                   image: notificationHeader(game),

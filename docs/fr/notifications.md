@@ -190,6 +190,7 @@ Réglez **Paramètres > Général > Badges de rareté** sur **Tous, façon troph
 - Par défaut, le platine arrive quand le jeu de base est terminé, comme sur PlayStation, sans les DLC. **Paramètres > Notification > Le platine exige** passe de **Jeu de base** à **Tout, DLC compris**.
 - **Paramètres > Notification > Images des trophées PlayStation** (désactivé par défaut) donne à un déblocage l'image de son trophée PlayStation quand cette image n'a pas de fond. Beaucoup de trophées sont eux aussi de simples carrés : ceux-là, et les jeux sans liste PlayStation, gardent leur image habituelle.
 - Dans un jeu avec DLC, **Platine seulement** sur la page du jeu cache ce dont le platine n'a pas besoin.
+- **Platine solo**, sur la même page, laisse les succès multijoueur et en ligne d'un jeu hors de son platine. Clic droit sur un succès pour l'exclure ou le compter à nouveau.
 
 Les succès que Steam a retirés d'un jeu ne comptent plus : ils restent grisés en bas de sa liste, marqués *Retiré de Steam*. AW Next le remarque sous 3 jours, ou tout de suite avec **Paramètres > Avancé > Revérifier les listes de succès**.
 

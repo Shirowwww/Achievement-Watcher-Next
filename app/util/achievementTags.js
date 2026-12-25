@@ -1,5 +1,7 @@
 'use strict';
 
+const { matchEntries } = require('./steamCategoryBorrow.js');
+
 /*
   What an achievement asks of the player (can be missed, needs other people...), from the tags
   Steam Hunters' members give to Steam achievements. Only the ones worth knowing before playing are
@@ -24,15 +26,37 @@ function tagsOf(tagIds) {
   return found.includes('multiplayer') ? found.filter((tag) => tag !== 'online') : found;
 }
 
-// { apiName: [tag, ...] } for the achievements that have one, null when none has.
-function tagsByAchievement(list) {
-  const tagged = [];
-  for (const entry of Array.isArray(list) ? list : []) {
-    const name = entry && typeof entry.apiName === 'string' ? entry.apiName : '';
-    const tags = name ? tagsOf(entry.tagIds) : [];
-    if (tags.length) tagged.push([name, tags]);
-  }
-  return tagged.length ? Object.fromEntries(tagged) : null;
+// Steam Hunters' list with the tags kept above, or null when no achievement has one. The texts stay:
+// a copy from another store is matched on them.
+function taggedList(list) {
+  const entries = (Array.isArray(list) ? list : [])
+    .filter((entry) => entry && typeof entry.apiName === 'string' && entry.apiName)
+    .map((entry) => ({ name: entry.apiName, displayName: String(entry.name || ''), description: String(entry.description || ''), tags: tagsOf(entry.tagIds) }));
+  return entries.some((entry) => entry.tags.length) ? entries : null;
 }
 
-module.exports = { TAGS, tagsByAchievement };
+/**
+ * The tags of a game's own list, whatever store or console it comes from.
+ * @param {object[]} list the game's achievements, in its own texts
+ * @param {object[]|null} tagged what taggedList gave for the same game on Steam
+ * @param {{ sameNames?: boolean, localizedList?: object[]|null }} [options] `sameNames`: the list is named
+ *   as Steam names it. `localizedList`: Steam's list in the language of `list`, when that is not English.
+ * @returns {Map<string, string[]>} achievement name to tags
+ */
+function tagsForList(list, tagged, { sameNames = false, localizedList = null } = {}) {
+  const own = (Array.isArray(list) ? list : []).filter((entry) => entry && entry.name != null);
+  const found = new Map();
+  if (own.length === 0 || !Array.isArray(tagged)) return found;
+  const byName = new Map(tagged.map((entry) => [entry.name, entry.tags]));
+  const localized = Array.isArray(localizedList) && localizedList.length > 0 ? localizedList : null;
+  const twins = sameNames ? own : matchEntries(own, localized || tagged, { englishSteamList: localized ? tagged : null });
+  (twins || []).forEach((twin, at) => {
+    const tags = twin && byName.get(String(twin.name));
+    if (tags && tags.length) found.set(String(own[at].name), tags);
+  });
+  return found;
+}
+
+const needsOthers = (tags) => tags.includes('multiplayer') || tags.includes('online');
+
+module.exports = { TAGS, taggedList, tagsForList, needsOthers };

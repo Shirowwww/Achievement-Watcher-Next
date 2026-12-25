@@ -190,6 +190,7 @@ Ustaw **Ustawienia > Ogólne > Odznaki rzadkości** na **Wszystkie, styl PlaySta
 - Domyślnie platyna przychodzi po ukończeniu gry podstawowej, jak na PlayStation, bez DLC. **Ustawienia > Powiadomienia > Platyna wymaga** przełącza między **Gra podstawowa** a **Razem z DLC**.
 - **Ustawienia > Powiadomienia > Obrazki trofeów PlayStation** (domyślnie wyłączone) pokazuje przy odblokowaniu obrazek trofeum z PlayStation, jeśli nie ma on tła. Wiele trofeów to też zwykłe kwadraty: one oraz gry bez listy PlayStation zachowują swój zwykły obrazek.
 - W grze z DLC **Tylko platyna** na stronie gry ukrywa to, czego platyna nie potrzebuje.
+- **Platyna solo** na tej samej stronie pomija w platynie osiągnięcia wieloosobowe i sieciowe gry. Kliknij osiągnięcie prawym przyciskiem, aby je pominąć lub znów wliczyć.
 
 Osiągnięcia usunięte przez Steam z gry przestają się liczyć: zostają wyszarzone na dole listy, oznaczone *Usunięte ze Steam*. AW Next zauważa to w ciągu 3 dni, albo od razu przez **Ustawienia > Zaawansowane > Ponownie sprawdź listy osiągnięć**.
 

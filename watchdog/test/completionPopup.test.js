@@ -237,3 +237,24 @@ test('the last unlock of a game whose final one is a collection keeps the 100% p
   await notify(unlock('P4', completionOf(list, ['A', 'L']), { achievementName: 'L', achievementDisplayName: 'Tourist' }));
   assert.deepEqual(sent.map((p) => [p.notificationType, p.achievementDisplayName]), [[undefined, 'Tourist'], ['platinum', 'Game']]);
 });
+
+const soloPlatinum = require('../../app/parser/soloPlatinum.js');
+soloPlatinum.setUserDataPath(temp);
+
+test('a solo platinum pops without the online achievements, nor the one that asks for them all', async () => {
+  const list = [{ name: 'A' }, { name: 'B' }, { name: 'PVP' }, { name: 'ALL', displayName: 'Completionist', description: 'Unlock all other achievements' }];
+  soloPlatinum.turnOn('S1', { online: ['PVP'], own: ['ALL'] });
+  const { sent, notify } = wrapped();
+  await notify(unlock('S1', completionOf(list, ['A']), { achievementName: 'A' }));
+  assert.deepEqual(sent.map((popup) => popup.gameProgress), [{ unlocked: 1, total: 2 }]);
+  await notify(unlock('S1', completionOf(list, ['A', 'B']), { achievementName: 'B' }));
+  assert.equal(sent.length, 3);
+  assert.equal(sent[2].notificationType, 'platinum');
+  assert.equal(sent[2].realPlatinum, false);
+  assert.match(sent[2].achievementDescription, /solo/i);
+
+  soloPlatinum.turnOff('S1');
+  const back = wrapped();
+  await back.notify(unlock('S1', completionOf(list, ['A', 'B']), { achievementName: 'B' }));
+  assert.equal(back.sent.length, 1, 'turned off, the platinum waits for everything again');
+});

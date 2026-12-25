@@ -62,6 +62,12 @@ function pairEntries(list, steamList, englishSteamList) {
   return matches;
 }
 
+// Each entry's twin in the Steam list (null for one without), or null when too few are found to be the same game.
+function matchEntries(list, steamList, { englishSteamList = null } = {}) {
+  const matches = pairEntries(list, steamList, englishSteamList);
+  return matches.filter(Boolean).length < list.length * MIN_SHARED ? null : matches;
+}
+
 /**
  * @param {Array<{name?: string, displayName?: string, description?: string, category?: string}>} list the store's achievements
  * @param {Array<{name?: string, displayName?: string, description?: string, category?: string}>} steamList the same game's Steam schema
@@ -72,9 +78,8 @@ function borrowCategories(list, steamList, { englishSteamList = null } = {}) {
   if (!Array.isArray(list) || list.length === 0 || !Array.isArray(steamList) || steamList.length === 0) return null;
   if (!steamList.some((entry) => entry && entry.category)) return null;
 
-  const matches = pairEntries(list, steamList, englishSteamList);
-  const shared = matches.filter(Boolean).length;
-  if (shared < list.length * MIN_SHARED) return null;
+  const matches = matchEntries(list, steamList, { englishSteamList });
+  if (!matches) return null;
   if (!matches.some((match, index) => match && match.category && !(list[index] && list[index].category))) return null;
 
   return list.map((entry, index) => {
@@ -83,4 +88,4 @@ function borrowCategories(list, steamList, { englishSteamList = null } = {}) {
   });
 }
 
-module.exports = { borrowCategories, MIN_SHARED };
+module.exports = { borrowCategories, matchEntries, MIN_SHARED };
