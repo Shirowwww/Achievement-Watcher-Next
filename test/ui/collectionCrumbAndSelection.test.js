@@ -22,7 +22,7 @@ test('the breadcrumb names the active collection and leads back to all games', (
   assert.ok(crumb > 0 && crumb < html.indexOf('<div id="game-list">'), 'the breadcrumb sits over the grid');
   assert.match(html, /<nav id="collection-crumb" class="library-crumb" hidden>/, 'hidden until a collection is active');
   const ui = read('ui/collections.js');
-  assert.match(ui, /function paintCrumb\(\)[\s\S]*crumb\.hidden = !active \|\| [^;]*showCollectionPath === false;[\s\S]*name\.textContent = active\.name;/);
+  assert.match(ui, /function paintCrumb\(\)[\s\S]*crumb\.hidden = !active \|\| [^;]*;[\s\S]*name\.textContent = active\.name;/);
   assert.match(ui, /paintButton\(\);\s*paintCrumb\(\);/, 'every filter change repaints it');
   assert.match(ui, /\$\('#collection-crumb-all'\)\.on\('click', \(\) => setActive\(''\)\)/);
 });

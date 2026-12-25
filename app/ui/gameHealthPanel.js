@@ -24,6 +24,7 @@ const coldClient = require(path.join(appPath, 'util/coldClient.js'));
 const emulatorReadiness = require(path.join(appPath, 'util/emulatorReadiness.js'));
 // The schema-only rewrite, the separate settings step and the definitions they compare with (#194, #196).
 const ghSchemaFiles = require(path.join(appPath, 'parser/gbeSchema.js'));
+const repairAll = require(path.join(appPath, 'util/repairAll.js'));
 const ghSettingsStep = require(path.join(appPath, 'parser/gbeSettingsStep.js'));
 const ghSchemaReference = require(path.join(appPath, 'parser/schemaReference.js'));
 const runeSeed = require(path.join(appPath, 'parser/runeSeed.js'));
@@ -1375,8 +1376,8 @@ function undoPreviewLines(preview) {
 
 // UNDO_REPAIR: the newest undo record for this game, after a confirmation that lists every file.
 // The folder and dll layout the open report diagnosed, which both GBE steps below write into.
-function ghDiagnosedGoldberg() {
-  const diagnosed = $('#game-health').data('report');
+function ghDiagnosedGoldberg(report = null) {
+  const diagnosed = report || $('#game-health').data('report');
   return { report: diagnosed, goldberg: (diagnosed && diagnosed.technical && diagnosed.technical.goldberg) || null };
 }
 
@@ -1416,10 +1417,12 @@ function ghConfirmFiles({ title, message, plan, action, extra = '' }) {
   existing schema keeps its format; progress and stat definitions come from the generator when
   Settings uses Advanced steam_settings, else from games-infos-datas, and the dialog says which.
 */
-async function ghRewriteAchievementSchema(appid, game) {
+// `bulk`: one game of a "Fix all" pass, on its own report. No dialog, no panel progress, and never the
+// generator, which signs in to Steam and takes minutes a game.
+async function ghRewriteAchievementSchema(appid, game, { report = null, bulk = false } = {}) {
   const writableAppid = ghWritableAppid(appid, game);
-  const { report: diagnosed, goldberg: diagnosedGoldberg } = ghDiagnosedGoldberg();
-  const advanced = ghUsesGenerator();
+  const { report: diagnosed, goldberg: diagnosedGoldberg } = ghDiagnosedGoldberg(report);
+  const advanced = !bulk && ghUsesGenerator();
   // Asked for by the user, and the panel promises the missing icons: never gated on the automatic-repair setting.
   const plan = gameHealthRepair.planSchemaRewrite({
     steamSettings: (diagnosedGoldberg && diagnosedGoldberg.steamSettings) || game.steamSettings,
@@ -1433,7 +1436,7 @@ async function ghRewriteAchievementSchema(appid, game) {
   const source = advanced
     ? t('gh-confirm-schema-source-generator', 'Progress and stat definitions come from generate_emu_config, as chosen in Settings (Advanced steam_settings), with the Steam sign-in it saved.', 'Les définitions de progression et de statistiques viennent de generate_emu_config, comme choisi dans les Paramètres (steam_settings avancé), avec la connexion Steam qu’il a enregistrée.')
     : t('gh-confirm-schema-source-community', 'Progress and stat definitions come from the public games-infos-datas list. Choose Advanced steam_settings in Settings to take them from generate_emu_config instead.', 'Les définitions de progression et de statistiques viennent de la liste publique games-infos-datas. Choisis steam_settings avancé dans les Paramètres pour les prendre plutôt de generate_emu_config.');
-  const confirmed = ghConfirmFiles({
+  const confirmed = bulk ? 1 : ghConfirmFiles({
     title: t('gh-confirm-repair-title', 'Rewrite the achievement data?', 'Réécrire les données de succès ?'),
     message: t('gh-confirm-schema-message', 'AW Next will update this game’s achievement list, its progress and stat definitions, and any missing icon. No other emulator file is changed.', 'AW Next va mettre à jour la liste des succès de ce jeu, ses définitions de progression et de statistiques, et les icônes manquantes. Aucun autre fichier de l’émulateur n’est modifié.'),
     plan,
@@ -1442,10 +1445,11 @@ async function ghRewriteAchievementSchema(appid, game) {
   });
   if (confirmed !== 1) return false;
 
-  const pushProgress = ghThrottledProgress();
+  const showProgress = bulk ? () => {} : setGameHealthProgress;
+  const pushProgress = bulk ? () => {} : ghThrottledProgress();
   let summary;
   try {
-    setGameHealthProgress({ phase: 'fetch' });
+    showProgress({ phase: 'fetch' });
     // The cached list may predate a DLC, and the emulator only knows what is written here.
     await steamParser.refreshListBeforeWrite(
       {
@@ -1467,7 +1471,7 @@ async function ghRewriteAchievementSchema(appid, game) {
     const links = (diagnosedGoldberg && diagnosedGoldberg.save && diagnosedGoldberg.save.file)
       ? goldberg.inferredStatLinks({ steamSettings: plan.target, schemaList: game.achievement && game.achievement.list, saveFolders: [path.dirname(diagnosedGoldberg.save.file)] })
       : [];
-    setGameHealthProgress({ phase: 'backup', done: 0, total: 0 });
+    showProgress({ phase: 'backup', done: 0, total: 0 });
     const roots = () => repairJournal.gbeRoots({ settingsDirs: [plan.target] });
     summary = await journaledRepair(appid, gameHealth.ACTION.REPAIR_DATA, roots, () =>
       gameHealthRepair.rewriteAchievementSchema({
@@ -1483,9 +1487,9 @@ async function ghRewriteAchievementSchema(appid, game) {
       })
     );
   } finally {
-    setGameHealthProgress(null);
+    showProgress(null);
   }
-  await ghShowSchemaResult(summary);
+  if (!bulk) await ghShowSchemaResult(summary);
   return true;
 }
 
@@ -1548,9 +1552,9 @@ function ghShowSchemaResult(summary) {
   the emulator gets no value for. A game's own identity is replaced only when "Write account name
   and language" is on AND the user says yes here: a per-game Steam ID can own its saves (#196).
 */
-async function ghCompleteEmulatorSettings(appid, game) {
+async function ghCompleteEmulatorSettings(appid, game, { report = null, bulk = false } = {}) {
   const writableAppid = ghWritableAppid(appid, game);
-  const { report: diagnosed, goldberg: diagnosedGoldberg } = ghDiagnosedGoldberg();
+  const { report: diagnosed, goldberg: diagnosedGoldberg } = ghDiagnosedGoldberg(report);
   if (!diagnosedGoldberg) return false;
   const base = gameHealthRepair.planAchievementDataRepair({
     steamSettings: diagnosedGoldberg.steamSettings || game.steamSettings,
@@ -1563,13 +1567,14 @@ async function ghCompleteEmulatorSettings(appid, game) {
     steamSettings: base.target,
     gameDir: game.gameDir,
     codes: (diagnosedGoldberg.issues || []).map((issue) => issue && issue.code),
-    // Clicked and confirmed: the DLC list is written whatever the automatic-repair setting says.
-    manageDlc: true,
+    // Clicked and confirmed for this game: the DLC list is written whatever the automatic-repair setting says.
+    manageDlc: !bulk || emulatorOptions.manageDlc === true,
     identity: goldberg.userIdentity(app.config, schemaLanguage.get(appid) || app.config?.achievement?.lang),
     stamp: emulatorOptions.stampIdentity === true,
     emulator: diagnosedGoldberg.emulator || 'gbe',
   });
   if (step.writes.length === 0) {
+    if (bulk) return false;
     remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: 'info',
       title: gameHealthActionLabel(gameHealth.ACTION.WRITE_CONFIG),
@@ -1579,14 +1584,14 @@ async function ghCompleteEmulatorSettings(appid, game) {
     return false;
   }
   const title = t('gh-confirm-config-title', 'Complete the emulator settings?', 'Compléter les réglages de l’émulateur ?');
-  const confirmed = ghConfirmFiles({
+  const confirmed = bulk ? 1 : ghConfirmFiles({
     title,
     message: t('gh-confirm-config-message', 'AW Next will add only the settings this game is missing. What the emulator’s global settings already give is left to them, and the achievement list is not touched.', 'AW Next va ajouter uniquement les réglages qui manquent à ce jeu. Ce que les réglages globaux de l’émulateur donnent déjà leur est laissé, et la liste des succès n’est pas touchée.'),
     plan: { ...base, writes: step.writes },
     action: gameHealth.ACTION.WRITE_CONFIG,
   });
   if (confirmed !== 1) return false;
-  const replaceIdentity = step.conflicts.length > 0 && ghAskReplaceIdentity(step.conflicts);
+  const replaceIdentity = !bulk && step.conflicts.length > 0 && ghAskReplaceIdentity(step.conflicts);
   const roots = () => repairJournal.gbeRoots({ settingsDirs: [base.target], files: launchAppIdFiles(game.gameDir) });
   const result = await journaledRepair(appid, gameHealth.ACTION.WRITE_CONFIG, roots, () =>
     ghSettingsStep.apply({ plan: step, appid: writableAppid, fetchDlc: (id) => steamParser.getDLCList(id), replaceIdentity })
@@ -1610,6 +1615,49 @@ function ghAskReplaceIdentity(conflicts) {
     noLink: true,
   });
   return answer === 1;
+}
+
+// "Fix all" of the Needs attention view (util/repairAll.js). True once the pass ran.
+// oxlint-disable-next-line no-unused-vars -- called by ui/collections.js through the renderer's shared global scope.
+async function repairAllSafely(games, onProgress) {
+  const title = t('fix-all', 'Fix all', 'Réparer tous');
+  const confirmed = remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
+    type: 'question',
+    title,
+    message: t('repair-all-message', 'Fix what can be fixed safely? Games in this view: {count}', 'Réparer ce qui peut l’être sans risque ? Jeux dans cette vue : {count}', { count: games.length }),
+    detail: t(
+      'repair-all-detail',
+      'AW Next only completes achievement lists, icons and emulator settings. It never replaces a crack or emulator DLL, and your unlocks are kept. Games that need more stay in this list.',
+      'AW Next complète seulement les listes de succès, les icônes et les réglages de l’émulateur. Il ne remplace jamais une DLL du crack ou de l’émulateur, et tes succès débloqués sont gardés. Les jeux qui demandent plus restent dans cette liste.'
+    ),
+    buttons: [t('cancel', 'Cancel', 'Annuler'), title],
+    defaultId: 1,
+    cancelId: 0,
+    noLink: true,
+  });
+  if (confirmed !== 1) return false;
+  const repairs = { [gameHealth.ACTION.REPAIR_DATA]: ghRewriteAchievementSchema, [gameHealth.ACTION.WRITE_CONFIG]: ghCompleteEmulatorSettings };
+  const { fixed } = await repairAll.run({
+    // An online-fix game is only ever repaired on its own, as in Settings > Advanced > Fix all games.
+    games: games.filter((game) => !(game.gameDir && crackLoaderDetect.servesOnlinePlay(game.gameDir))),
+    inspect: async (game) => {
+      const report = gameHealth.deriveHealth(await collectGameHealthSignals(game.appid, { readOnly: true }));
+      rememberGameHealthState(game.appid, report.state);
+      return report;
+    },
+    repair: (game, action, report) => repairs[action](game.appid, game, { report, bulk: true }),
+    needsAttention: (report) => gameHealth.isAttentionState(report.state),
+    onProgress,
+    log: (line) => debug.log(line),
+  });
+  await refreshLibraryAfterGameHealthRepair();
+  remote.dialog.showMessageBox(remote.getCurrentWindow(), {
+    type: 'info',
+    title,
+    message: t('repair-all-result', 'Fixed: {fixed}. Still to check one by one: {left}.', 'Réparés : {fixed}. Encore à vérifier un par un : {left}.', { fixed, left: games.length - fixed }),
+    noLink: true,
+  });
+  return true;
 }
 
 function undoLastRepair(appid, game) {

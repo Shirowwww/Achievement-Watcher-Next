@@ -18,6 +18,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Added
 
+- **Fix all, without touching the crack.** The collections button above the library > Needs attention now has
+  a Fix all button: it completes achievement lists, icons and emulator settings for every game shown, and
+  never replaces a crack or emulator DLL. Each game can still be undone from its Game Health.
 - **Live popups for Epic Games Store games.** With your Epic account connected in Settings > Accounts, an
   achievement earned in an Epic game now gets its popup within about 30 seconds, and shows in the
   library at once.

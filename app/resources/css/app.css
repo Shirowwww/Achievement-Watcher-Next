@@ -2215,6 +2215,7 @@ body.is-resizing #game-list {
 }
 
 .library-crumb-all:focus-visible,
+.library-crumb-action:focus-visible,
 .library-selection-bar button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -2235,6 +2236,39 @@ body.is-resizing #game-list {
   font-size: var(--fs-md, 15px);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.library-crumb-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.library-crumb-action[hidden],
+#collection-crumb.is-path-off > :not(.library-crumb-action) {
+  display: none;
+}
+
+.library-crumb-action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.library-crumb-action:disabled {
+  color: var(--text-muted);
+  cursor: progress;
 }
 
 /* Floats over the bottom of the grid, so picking tiles never moves them. */
@@ -19084,6 +19118,10 @@ button.profile-stats-tile:hover > i.is-go {
 
 #home.profile-compact #collection-crumb {
   margin-bottom: 4px;
+}
+#home.profile-compact #collection-crumb .library-crumb-action {
+  min-height: 24px;
+  font-size: var(--fs-xs);
 }
 #home.profile-compact #collection-crumb .library-crumb-all {
   min-height: 24px;

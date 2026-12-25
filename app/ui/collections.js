@@ -206,7 +206,12 @@
     if (!crumb) return;
     const active = activeView();
     // Settings > Appearance can leave the path out; the toolbar button still names the collection.
-    crumb.hidden = !active || window.app?.config?.achievement?.showCollectionPath === false;
+    // Needs attention keeps the row for its Fix all button.
+    const pathOff = window.app?.config?.achievement?.showCollectionPath === false;
+    const attentionOpen = !!active && active.id === collections.ATTENTION_ID;
+    crumb.hidden = !active || (pathOff && !attentionOpen);
+    crumb.classList.toggle('is-path-off', pathOff);
+    paintFixAll(attentionOpen);
     if (crumb.hidden) return;
     crumb.setAttribute('aria-label', t('collections', 'Collections', 'Collections'));
     crumb.style.setProperty('--collection-color', active.color || '');
@@ -214,6 +219,35 @@
     const name = crumb.querySelector('#collection-crumb-name');
     name.textContent = active.name;
     name.title = active.name;
+  }
+
+  let fixAllProgress = null;
+  function paintFixAll(shown) {
+    const button = document.getElementById('attention-fix-all');
+    if (!button) return;
+    button.hidden = !shown;
+    button.disabled = !!fixAllProgress;
+    const { done, total } = fixAllProgress || {};
+    button.querySelector('span').textContent = done ? `${t('fixing', 'Fixing', 'Réparation')} ${done} / ${total}` : t('fix-all', 'Fix all', 'Réparer tous');
+  }
+
+  // The games the view shows, the progress and platform filters included.
+  async function fixAll() {
+    if (fixAllProgress) return;
+    fixAllProgress = {};
+    const paint = () => paintFixAll(activeId() === collections.ATTENTION_ID);
+    paint();
+    try {
+      await repairAllSafely(scopeGames(gameList), (progress) => {
+        fixAllProgress = progress;
+        paint();
+      });
+    } catch (err) {
+      report(err);
+    } finally {
+      fixAllProgress = null;
+      paint();
+    }
   }
 
   // Stats and the empty state follow the visible tiles, as they do for the installed-only filter.
@@ -1043,6 +1077,7 @@
       openFilterMenu(event);
     });
     $('#collection-crumb-all').on('click', () => setActive(''));
+    $('#attention-fix-all').on('click', fixAll);
     applyFilter();
   });
 })(window.jQuery, window, document);
