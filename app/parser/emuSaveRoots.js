@@ -86,7 +86,8 @@ const SAVE_ROOTS = [
   // GOG UniverseLAN, one folder per GOG product id; the library reads it through gog.js.
   { env: 'LOCALAPPDATA', dir: ['UniverseLAN'], library: false, watch: { filter: APPID_FOLDER, file: ['Achievements.ini'] } },
   // Nemirtingas, read by epic.js and gog.js. No path filter on Epic: its ids can be non-numeric.
-  { env: 'APPDATA', dir: ['NemirtingasEpicEmu'], library: false, watch: { file: ['achievements.json'] } },
+  // Its counters move in a stats.json beside the save.
+  { env: 'APPDATA', dir: ['NemirtingasEpicEmu'], library: false, watch: { file: ['achievements.json'], statFile: 'stats.json' } },
   { env: 'APPDATA', dir: ['NemirtingasGalaxyEmu'], library: false, watch: { filter: APPID_FOLDER, file: ['achievements.json'] } },
 ];
 
@@ -103,12 +104,13 @@ function watchOptions(watch) {
 
 /*
   The save file a change under a root is read through, or null when the root does not read it: a
-  CODEX or RUNE stats.ini and a GBE stat file stand for the achievement list beside them, parsed
-  with their stats folded in.
+  CODEX or RUNE stats.ini, the Epic emulator's stats.json and a GBE stat file stand for the
+  achievement list beside them, parsed with their stats folded in.
 */
 function saveFileFor(file, options = {}) {
   const parsed = path.parse(String(file));
   if (options.statsSibling && parsed.base.toLowerCase() === 'stats.ini') return path.join(parsed.dir, 'achievements.ini');
+  if (options.statFile && parsed.base.toLowerCase() === options.statFile) return path.join(parsed.dir, options.file[0]);
   if (options.statFolder && path.basename(parsed.dir).toLowerCase() === 'stats') return path.join(path.dirname(parsed.dir), options.statFolder);
   if (Array.isArray(options.file) && !options.file.some((name) => name.toLowerCase() === parsed.base.toLowerCase())) return null;
   return String(file);

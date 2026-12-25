@@ -380,6 +380,14 @@
           "name": "Rutestørrelse",
           "description": "Størrelsen på spillgrafikken i bibliotekets rutenett."
         },
+        "width": {
+          "name": "Rutebredde",
+          "description": "Bare bredden, i tillegg til rutestørrelsen. Grafikken beskjæres slik at den passer."
+        },
+        "height": {
+          "name": "Rutehøyde",
+          "description": "Bare høyden, i tillegg til rutestørrelsen. Grafikken beskjæres slik at den passer."
+        },
         "density": {
           "name": "Avstand mellom rutene",
           "description": "Avstanden rundt hver rute, vannrett og loddrett. Sett den til 0 for et rutenett helt uten mellomrom."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Aksent",
     "theme-layer-accent-hint": "Knapper, uthevinger, fremgang",
     "theme-layers-more": "Finjustering",
+    "theme-stats-title": "Profiltellere",
+    "theme-stats-hint": "Hver farge følger temaet til du velger en.",
+    "theme-stats-background": "Bakgrunn",
+    "theme-stats-icons": "Ikoner",
+    "theme-stats-follow": "Følg temaet",
     "theme-fit-cover": "Dekk",
     "theme-fit-contain": "Tilpass",
     "theme-fit-repeat": "Gjenta",

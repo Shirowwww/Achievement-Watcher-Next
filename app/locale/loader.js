@@ -417,6 +417,10 @@ function translateUI(lang, locale, template) {
     $('#library-tiles-title').text(clear(lib.title));
     $('#library-size-label').text(clear(lib.size.name));
     $('#library-size-help').text(clear(lib.size.description));
+    $('#library-width-label').text(clear(lib.width.name));
+    $('#library-width-help').text(clear(lib.width.description));
+    $('#library-height-label').text(clear(lib.height.name));
+    $('#library-height-help').text(clear(lib.height.description));
     $('#library-density-label').text(clear(lib.density.name));
     $('#library-density-help').text(clear(lib.density.description));
     const rows = [

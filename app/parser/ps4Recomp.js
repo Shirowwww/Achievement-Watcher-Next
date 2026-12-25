@@ -640,7 +640,7 @@ function configuredUserDir(root) {
 }
 
 function nativeDirs(root) {
-  const userDir = configuredUserDir(root) || NATIVE_USER_DIRS.map((parts) => path.join(root, ...parts)).find(isRealDirectory) || path.join(root, 'user');
+  const userDir = configuredUserDir(root) || config.profileDir(root) || NATIVE_USER_DIRS.map((parts) => path.join(root, ...parts)).find(isRealDirectory) || path.join(root, 'user');
   return { gameDir: nativeGameDir(root), dataDir: root, userDir };
 }
 

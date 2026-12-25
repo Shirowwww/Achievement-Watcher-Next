@@ -173,6 +173,8 @@ function writeProgressCache(cacheDir, appid, schema) {
   CODEX/RUNE save needs when no Steam client ever cached the game.
 */
 
+const EPIC_ID = /^[A-Za-z0-9_-]+$/;
+
 // Its `stats_thresholds` rows, in the GBE `progress` shape the rest of this module reads.
 function communityProgressEntries(list) {
   return (Array.isArray(list) ? list : [])
@@ -188,19 +190,66 @@ function communityProgressEntries(list) {
     .filter(Boolean);
 }
 
-// The table for one appid, saved into the same cache as a Steam-client copy. A game with no counter
-// there is not asked again until the repository's copy would be stale anyway.
+// An Epic achievement's goals as [{ Name, Threshold }]: a list in either spelling, or { stat: goal }.
+function epicThresholds(goals) {
+  const rows = Array.isArray(goals) ? goals : Object.entries(goals && typeof goals === 'object' ? goals : {}).map(([Name, Threshold]) => ({ Name, Threshold }));
+  return rows
+    .map((goal) => ({ Name: String((goal && (goal.Name ?? goal.name)) || ''), Threshold: Number(goal && (goal.Threshold ?? goal.threshold)) }))
+    .filter((goal) => goal.Name && goal.Threshold > 0);
+}
+
+// The same for an Epic game. One counter fits one stat: an achievement asking for several is left out.
+function epicProgressEntries(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((a) => {
+      const goals = a ? epicThresholds(a.StatsThresholds ?? a.statThresholds) : [];
+      const id = a && (a.AchievementId || a.name);
+      if (!id || goals.length !== 1) return null;
+      return {
+        name: String(id),
+        progress: { min_val: 0, max_val: goals[0].Threshold, value: { operation: 'statvalue', operand1: goals[0].Name } },
+      };
+    })
+    .filter(Boolean);
+}
+
+// The table for one appid, saved into the same cache as a Steam-client copy.
 async function fetchCommunityProgressSchema(appid, { cacheDir, getJson } = {}) {
   if (!/^[0-9]+$/.test(String(appid || ''))) return [];
+  return cachedCommunityTable(appid, cacheDir, async () => {
+    const list = await gamesInfosDatas.readJson(`steam/${appid}/achievements_db.json`, { cacheDir, getJson });
+    return list == null ? null : communityProgressEntries(list);
+  });
+}
+
+// The table for one Epic artifact id, saved under that id. The index names the folder the game is in.
+async function fetchEpicProgressSchema(epicId, { cacheDir, getJson, list: known = [] } = {}) {
+  const id = String(epicId || '');
+  if (!EPIC_ID.test(id)) return [];
+  return cachedCommunityTable(id, cacheDir, async () => {
+    // `known`: the game's own list, which carries the goals when Epic's answer gave them.
+    const own = epicProgressEntries(known);
+    if (own.length > 0) return own;
+    const index = await gamesInfosDatas.readJson('epic-games-index.json', { cacheDir, getJson });
+    if (!Array.isArray(index)) return null;
+    const game = index.find((row) => row && String(row.ApplicationId).toLowerCase() === id.toLowerCase());
+    if (!game || !EPIC_ID.test(String(game.Namespace))) return [];
+    const list = await gamesInfosDatas.readJson(`epic/${game.Namespace}/${game.ApplicationId}/achievements/achievements_db.json`, { cacheDir, getJson });
+    return list == null ? null : epicProgressEntries(list);
+  });
+}
+
+// `read` answers null when the repository could not be asked. A game with no counter there is not
+// asked again until the repository's copy would be stale anyway.
+async function cachedCommunityTable(appid, cacheDir, read) {
   const noCounter = cacheDir ? path.join(cacheDir, 'steam_cache', 'progress', `${appid}.community-none`) : null;
   try {
     if (noCounter && Date.now() - fs.statSync(noCounter).mtimeMs < gamesInfosDatas.TTL_MS) return [];
   } catch {
     /* never looked */
   }
-  const list = await gamesInfosDatas.readJson(`steam/${appid}/achievements_db.json`, { cacheDir, getJson });
-  if (list == null) return [];
-  const entries = communityProgressEntries(list);
+  const entries = await read();
+  if (!entries) return [];
   try {
     if (entries.length > 0) writeProgressCache(cacheDir, appid, entries);
     else if (noCounter) {
@@ -508,6 +557,7 @@ module.exports = {
   writeProgressCache,
   communityProgressEntries,
   fetchCommunityProgressSchema,
+  fetchEpicProgressSchema,
   fetchCommunityStats,
   inferStatLinks,
   progressEntries,

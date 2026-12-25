@@ -1484,6 +1484,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function readLibraryChromeUi() {
       const chrome = {
         libraryTileScale: settingsLibraryChrome.normalizeTileScale(Number($('#option_libraryTileScale').val()) / 100),
+        libraryTileWidth: settingsLibraryChrome.normalizeTileStretch(Number($('#option_libraryTileWidth').val()) / 100),
+        libraryTileHeight: settingsLibraryChrome.normalizeTileStretch(Number($('#option_libraryTileHeight').val()) / 100),
         libraryDensity: settingsLibraryChrome.normalizeDensity(Number($('#option_libraryDensity').val()) / 100),
       };
       for (const key of LIBRARY_TOGGLES) chrome[key] = $(`#option_${key}`).val() !== 'false';
@@ -1497,6 +1499,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function previewLibraryChrome() {
       const chrome = readLibraryChromeUi();
       $('#library-size-value').text(`${Math.round(chrome.libraryTileScale * 100)}%`);
+      $('#library-width-value').text(`${Math.round(chrome.libraryTileWidth * 100)}%`);
+      $('#library-height-value').text(`${Math.round(chrome.libraryTileHeight * 100)}%`);
       $('#library-density-value').text(`${Math.round(chrome.libraryDensity * 100)}%`);
       if (typeof window.applyLibraryChrome === 'function') window.applyLibraryChrome(chrome);
     }
@@ -1504,6 +1508,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function fillLibraryChromeUi() {
       const settings = app.config.achievement || {};
       $('#option_libraryTileScale').val(Math.round(settingsLibraryChrome.normalizeTileScale(settings.libraryTileScale) * 100));
+      $('#option_libraryTileWidth').val(Math.round(settingsLibraryChrome.normalizeTileStretch(settings.libraryTileWidth) * 100));
+      $('#option_libraryTileHeight').val(Math.round(settingsLibraryChrome.normalizeTileStretch(settings.libraryTileHeight) * 100));
       $('#option_libraryDensity').val(Math.round(settingsLibraryChrome.normalizeDensity(settings.libraryDensity) * 100));
       for (const key of LIBRARY_TOGGLES) $(`#option_${key}`).val(String(settings[key] !== false)).change();
       for (const key of LIBRARY_EFFECTS) $(`#option_${key}`).val(settingsLibraryChrome.effectToSelect(settings[key])).change();
@@ -1513,7 +1519,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       previewLibraryChrome();
     }
 
-    $('#option_libraryTileScale, #option_libraryDensity').on('input change', previewLibraryChrome);
+    $('#option_libraryTileScale, #option_libraryTileWidth, #option_libraryTileHeight, #option_libraryDensity').on('input change', previewLibraryChrome);
     $([...LIBRARY_TOGGLES, ...LIBRARY_EFFECTS, 'libraryPlaytimeUnits'].map((key) => `#option_${key}`).join(', ')).on('change', previewLibraryChrome);
 
     // Escape closes the topmost panel like Cancel does. Anything with its own Escape (a prompt, the
@@ -3881,7 +3887,53 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         }
         draft[meta.id] = layer;
       }
+      $('#theme-customizer-layers .theme-stats-row:not(.follows-theme)').each(function () {
+        const row = $(this);
+        draft[row.data('layer')] = { color: themeLayers.colorWithAlpha(row.find('.theme-layer-color').val(), Number(row.find('.theme-layer-alpha').val())) };
+      });
       return draft;
+    }
+
+    // The counters under the profile name: a colour each, the theme's own until one is picked.
+    function statsColorRow(theme, { id, icon, label }) {
+      const own = theme && theme[id] && theme[id].color;
+      const follows = themeLayers.STATS_COLORS[id];
+      const color = own || (theme && theme[follows] && theme[follows].color) || DEFAULT_THEME_COLOR;
+      const alpha = themeLayers.colorAlpha(color);
+      const row = $('<div>').addClass('theme-layer-row theme-stats-row').toggleClass('follows-theme', !own).attr('data-layer', id);
+      const preview = $('<label>').addClass('theme-layer-preview').attr('style', `--swatch-color:${color};--swatch-image:none;`);
+      preview.append($('<input>').attr({ type: 'color', 'aria-label': label }).addClass('theme-layer-color').val(themeLayers.colorWithoutAlpha(color)));
+      const name = $('<div>')
+        .addClass('theme-layer-label')
+        .append($('<i>').addClass(`fas ${icon}`), $('<div>').addClass('theme-layer-label-text').append($('<div>').addClass('theme-layer-name').text(label)));
+      const opacity = t('theme-layer-opacity', 'Opacity', 'Opacité');
+      const alphaGroup = $('<label>').addClass('theme-layer-alpha-group').attr('title', opacity);
+      alphaGroup.append(
+        $('<span>').addClass('theme-layer-alpha-label').text(opacity),
+        $('<input>').attr({ type: 'range', min: '0', max: '100' }).addClass('theme-layer-alpha').val(alpha),
+        $('<span>').addClass('theme-layer-alpha-value').text(`${alpha}%`)
+      );
+      const follow = t('theme-stats-follow', 'Follow the theme', 'Suivre le thème');
+      const clear = $('<button>').attr({ type: 'button', title: follow, 'aria-label': follow }).addClass('theme-layer-clear-image theme-stats-follow').text('×').prop('disabled', !own);
+      return row.append(preview, name, $('<div>').addClass('theme-layer-controls').append(alphaGroup, clear));
+    }
+
+    function statsColorRows(theme) {
+      const heading = $('<div>')
+        .addClass('theme-stats-heading')
+        .append(
+          $('<div>').addClass('theme-layer-name').text(t('theme-stats-title', 'Profile counters', 'Compteurs du profil')),
+          $('<div>').addClass('theme-layer-hint').text(t('theme-stats-hint', 'Each color follows the theme until you pick one.', "Chaque couleur suit le thème tant que tu n'en choisis pas une."))
+        );
+      return [
+        heading,
+        ...[
+          { id: 'stats', icon: 'fa-square', label: t('theme-stats-background', 'Background', 'Fond') },
+          { id: 'statsText', icon: 'fa-font', label: t('theme-layer-text', 'Text', 'Texte') },
+          { id: 'statsIcon', icon: 'fa-trophy', label: t('theme-stats-icons', 'Icons', 'Icônes') },
+          { id: 'statsBorder', icon: 'fa-border-all', label: t('theme-layer-border', 'Borders', 'Bordures') },
+        ].map((meta) => statsColorRow(theme, meta)),
+      ];
     }
 
     function renderCustomThemeLayers(theme) {
@@ -4079,6 +4131,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         }
         (CUSTOM_MAIN_LAYERS.includes(meta.id) ? container : more).append(row);
       }
+      more.append(statsColorRows(theme));
       container.append(more);
     }
 
@@ -4176,6 +4229,18 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       editingValue = '';
       editingBase = '';
     }
+
+    // Bound first: the draft the handlers below save must already count the row as its own colour.
+    $('#theme-customizer-layers').on('input change', '.theme-stats-row .theme-layer-color, .theme-stats-row .theme-layer-alpha', function () {
+      $(this).closest('.theme-stats-row').removeClass('follows-theme').find('.theme-stats-follow').prop('disabled', false);
+    });
+
+    $('#theme-customizer-layers').on('click', '.theme-stats-follow', function () {
+      const draft = customThemeFromDom();
+      delete draft[$(this).closest('.theme-stats-row').data('layer')];
+      renderCustomThemeLayers(draft);
+      scheduleCustomThemeSave();
+    });
 
     $('#theme-customizer-layers').on('input change', '.theme-layer-color, .theme-layer-fit', () => scheduleCustomThemeSave());
 

@@ -380,6 +380,14 @@
           "name": "타일 크기",
           "description": "라이브러리 격자에 표시되는 게임 아트워크의 크기입니다."
         },
+        "width": {
+          "name": "타일 너비",
+          "description": "타일 크기와 별도로 너비만 조절합니다. 아트워크는 틀에 맞게 잘립니다."
+        },
+        "height": {
+          "name": "타일 높이",
+          "description": "타일 크기와 별도로 높이만 조절합니다. 아트워크는 틀에 맞게 잘립니다."
+        },
         "density": {
           "name": "타일 간격",
           "description": "각 타일 주위의 가로 및 세로 여백입니다. 0으로 설정하면 여백이 전혀 없는 격자가 됩니다."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "강조색",
     "theme-layer-accent-hint": "버튼, 강조 표시, 진행도",
     "theme-layers-more": "세부 조정",
+    "theme-stats-title": "프로필 카운터",
+    "theme-stats-hint": "색을 직접 고르기 전까지는 테마 색을 따릅니다.",
+    "theme-stats-background": "배경",
+    "theme-stats-icons": "아이콘",
+    "theme-stats-follow": "테마 따르기",
     "theme-fit-cover": "채우기",
     "theme-fit-contain": "맞추기",
     "theme-fit-repeat": "반복",

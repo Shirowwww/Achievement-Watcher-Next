@@ -380,6 +380,14 @@
           "name": "Rutstorlek",
           "description": "Storleken på spelgrafiken i bibliotekets rutnät."
         },
+        "width": {
+          "name": "Rutbredd",
+          "description": "Bara bredden, utöver rutstorleken. Grafiken beskärs så att den passar."
+        },
+        "height": {
+          "name": "Ruthöjd",
+          "description": "Bara höjden, utöver rutstorleken. Grafiken beskärs så att den passar."
+        },
         "density": {
           "name": "Mellanrum mellan rutor",
           "description": "Utrymmet runt varje ruta, vågrätt och lodrätt. Sätt det till 0 för ett rutnät helt utan mellanrum."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Accent",
     "theme-layer-accent-hint": "Knappar, markeringar, framsteg",
     "theme-layers-more": "Finjustering",
+    "theme-stats-title": "Profilräknare",
+    "theme-stats-hint": "Varje färg följer temat tills du väljer en.",
+    "theme-stats-background": "Bakgrund",
+    "theme-stats-icons": "Ikoner",
+    "theme-stats-follow": "Följ temat",
     "theme-fit-cover": "Fyll ut",
     "theme-fit-contain": "Anpassa",
     "theme-fit-repeat": "Upprepa",

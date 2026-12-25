@@ -380,6 +380,14 @@
           "name": "Csempe mérete",
           "description": "A játék grafikájának mérete a könyvtár rácsában."
         },
+        "width": {
+          "name": "Csempe szélessége",
+          "description": "Csak a szélesség, a csempe méretén felül. A grafika méretre vágva jelenik meg."
+        },
+        "height": {
+          "name": "Csempe magassága",
+          "description": "Csak a magasság, a csempe méretén felül. A grafika méretre vágva jelenik meg."
+        },
         "density": {
           "name": "Térköz a csempék között",
           "description": "A térköz az egyes csempék körül, vízszintesen és függőlegesen. Állítsd 0-ra a teljesen rés nélküli rácshoz."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Kiemelés",
     "theme-layer-accent-hint": "Gombok, kiemelések, folyamat",
     "theme-layers-more": "Finomhangolás",
+    "theme-stats-title": "Profilszámlálók",
+    "theme-stats-hint": "Minden szín a témát követi, amíg nem választasz egyet.",
+    "theme-stats-background": "Háttér",
+    "theme-stats-icons": "Ikonok",
+    "theme-stats-follow": "A téma követése",
     "theme-fit-cover": "Kitölt",
     "theme-fit-contain": "Tartalmaz",
     "theme-fit-repeat": "Ismétlés",

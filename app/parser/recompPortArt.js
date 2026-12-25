@@ -136,4 +136,4 @@ function pictureOf(port, entry, dataRoot) {
   return file && isPlainFile(file) ? fileUrl(file) : '';
 }
 
-module.exports = { ensurePictures, pictureOf };
+module.exports = { ensurePictures, pictureOf, fileUrl };

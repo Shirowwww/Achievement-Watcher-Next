@@ -380,6 +380,14 @@
           "name": "Kích thước thẻ",
           "description": "Kích thước hình ảnh trò chơi trong lưới thư viện."
         },
+        "width": {
+          "name": "Chiều rộng thẻ",
+          "description": "Chỉ chiều rộng, ngoài kích thước thẻ. Hình ảnh được cắt cho vừa."
+        },
+        "height": {
+          "name": "Chiều cao thẻ",
+          "description": "Chỉ chiều cao, ngoài kích thước thẻ. Hình ảnh được cắt cho vừa."
+        },
         "density": {
           "name": "Khoảng cách giữa các thẻ",
           "description": "Khoảng cách quanh mỗi thẻ, theo chiều ngang và chiều dọc. Đặt thành 0 để có lưới hoàn toàn không có khoảng cách."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Màu nhấn",
     "theme-layer-accent-hint": "Nút bấm, phần nổi bật, tiến độ",
     "theme-layers-more": "Tinh chỉnh",
+    "theme-stats-title": "Bộ đếm hồ sơ",
+    "theme-stats-hint": "Mỗi màu theo chủ đề cho đến khi bạn chọn một màu.",
+    "theme-stats-background": "Nền",
+    "theme-stats-icons": "Biểu tượng",
+    "theme-stats-follow": "Theo chủ đề",
     "theme-fit-cover": "Phủ kín",
     "theme-fit-contain": "Vừa khung",
     "theme-fit-repeat": "Lặp lại",

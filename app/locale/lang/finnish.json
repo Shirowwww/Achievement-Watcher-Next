@@ -380,6 +380,14 @@
           "name": "Ruudun koko",
           "description": "Pelin kuvituksen koko kirjaston ruudukossa."
         },
+        "width": {
+          "name": "Ruudun leveys",
+          "description": "Vain leveys, ruudun koon lisäksi. Kuvitus rajataan sopivaksi."
+        },
+        "height": {
+          "name": "Ruudun korkeus",
+          "description": "Vain korkeus, ruudun koon lisäksi. Kuvitus rajataan sopivaksi."
+        },
         "density": {
           "name": "Ruutujen väli",
           "description": "Tila kunkin ruudun ympärillä, vaaka- ja pystysuunnassa. Aseta arvoksi 0, jos haluat ruudukon ilman välejä."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Korostus",
     "theme-layer-accent-hint": "Painikkeet, korostukset ja edistyminen",
     "theme-layers-more": "Hienosäätö",
+    "theme-stats-title": "Profiilin laskurit",
+    "theme-stats-hint": "Jokainen väri seuraa teemaa, kunnes valitset oman.",
+    "theme-stats-background": "Tausta",
+    "theme-stats-icons": "Kuvakkeet",
+    "theme-stats-follow": "Seuraa teemaa",
     "theme-fit-cover": "Täytä",
     "theme-fit-contain": "Sovita",
     "theme-fit-repeat": "Toista",

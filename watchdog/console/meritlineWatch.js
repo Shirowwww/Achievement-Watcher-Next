@@ -41,7 +41,7 @@ let playing = '';
 // Ids unlocked in `file`, each with the mod's time, or null when it cannot be read whole.
 function unlockedIds(file) {
   const progress = meritline.readProgress(file);
-  return progress ? [...progress].filter(([, state]) => meritline.isUnlocked(state)).map(([id, state]) => ({ id: String(id), time: state.time })) : null;
+  return progress ? [...progress].filter(([, state]) => meritline.isUnlocked(state)).map(([id, state]) => ({ id: String(id), time: state.time, imported: state.imported === true })) : null;
 }
 
 const knownFiles = () => new Set((baseline.load(FILES_KEY) || {}).unlocked || []);
@@ -118,7 +118,7 @@ async function handleChange(file, ctx) {
     // A file never seen and not written since the start is an old one, not new play.
     const files = knownFiles();
     const copiedIn = !(known && files.has(file)) && (unlocked.length > kit.COPIED_IN_UNLOCKS || !kit.writtenThisSession([file]));
-    const fresh = copiedIn ? [] : unlocked.filter((entry) => !previous.has(entry.id));
+    const fresh = copiedIn ? [] : unlocked.filter((entry) => !previous.has(entry.id) && !entry.imported);
     if (fresh.length > 0 && !(await announce(fresh, unlocked, ctx))) return;
     saveBaseline(new Set([...previous, ...unlocked.map((entry) => entry.id)]), [...files, file], [...new Set([file, ...tracked, ...meritline.stateFiles()])]);
   } catch (err) {

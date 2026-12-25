@@ -9,6 +9,9 @@ const { cssUrl } = require('./cssUrl.js');
 
 const LAYER_IDS = ['bg', 'header', 'panel', 'card', 'settings', 'text', 'muted', 'border', 'accent'];
 const IMAGE_LAYER_IDS = ['bg', 'header', 'panel', 'card', 'settings'];
+// Colours of the counters under the profile name, each with the layer it follows when left out.
+const STATS_COLORS = { stats: 'panel', statsText: 'text', statsIcon: 'accent', statsBorder: 'border' };
+const STATS_IDS = Object.keys(STATS_COLORS);
 const FITS = ['cover', 'contain', 'repeat', 'fill'];
 
 // Built-in colors mirror app.css; the overlay uses this table directly.
@@ -295,6 +298,12 @@ function defaultCustomTheme() {
   return theme;
 }
 
+// Only the counter colours `theme` sets, as { id: { color } }.
+function statsColors(theme) {
+  const chosen = STATS_IDS.map((id) => [id, normalizeColor(theme && theme[id] && theme[id].color, '')]).filter(([, color]) => color);
+  return Object.fromEntries(chosen.map(([id, color]) => [id, { color }]));
+}
+
 function sanitizeCustomTheme(raw) {
   const fallback = defaultCustomTheme();
   const theme = {};
@@ -313,7 +322,7 @@ function sanitizeCustomTheme(raw) {
       theme[id].effect = normalizeEffect(layer.effect);
     }
   }
-  return theme;
+  return { ...theme, ...statsColors(raw) };
 }
 
 // Same rules as themePackage.js `sanitizeThemeName`, deliberately repeated rather than imported
@@ -331,7 +340,7 @@ function sanitizeCustomThemeName(raw) {
 }
 
 // The name is stored beside the layer model, not inside it, so sanitizeCustomTheme keeps
-// describing exactly the nine layers. A file written before the field existed has no name.
+// describing exactly the layers. A file written before the field existed has no name.
 function loadCustomThemeName(userDataPath) {
   try {
     const raw = JSON.parse(fs.readFileSync(customThemeFile(userDataPath), 'utf8'));
@@ -509,6 +518,18 @@ function layerVars(theme, prefix) {
     lines.push(`  --aw-img-${id}-repeat: ${fit.split('; ')[1].replace('repeat:', '')};`);
   }
   return lines.join('\n');
+}
+
+// The counters' own colours, over what the theme gives them.
+function statsRules(clean) {
+  const rule = (id, selectors, property) => (clean[id] ? [`${selectors} {\n  ${property}: ${clean[id].color};\n}`] : []);
+  const chips = '#user-info .info .stats li,\n#user-info .info .stats .profile-stats-open,\n.mock-profile .pill';
+  return [
+    ...rule('stats', chips, 'background'),
+    ...rule('statsText', '#user-info .info .stats li,\n.mock-profile .pill b,\n.mock-profile .pill span', 'color'),
+    ...rule('statsIcon', '#user-info .info .stats li i,\n#user-info .info .stats .profile-stats-open', 'color'),
+    ...rule('statsBorder', chips, 'border-color'),
+  ];
 }
 
 function buildCustomAppCss(theme) {
@@ -692,7 +713,7 @@ function buildCustomAppCss(theme) {
 }`);
   }
 
-  return rules.join('\n\n') + '\n';
+  return [...rules, ...statsRules(clean)].join('\n\n') + '\n';
 }
 
 function buildOverlayCss(colors, imageTheme) {
@@ -868,6 +889,8 @@ function themePayload(userDataPath, themeName, customTheme, userCss, packTheme) 
 
 module.exports = {
   LAYER_IDS,
+  STATS_COLORS,
+  statsColors,
   IMAGE_LAYER_IDS,
   FITS,
   BUILTIN_COLORS,

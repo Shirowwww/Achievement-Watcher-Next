@@ -380,6 +380,14 @@
           "name": "Kutucuk boyutu",
           "description": "Kütüphane ızgarasındaki oyun görselinin boyutu."
         },
+        "width": {
+          "name": "Kutucuk genişliği",
+          "description": "Kutucuk boyutuna ek olarak yalnızca genişlik. Görsel sığacak şekilde kırpılır."
+        },
+        "height": {
+          "name": "Kutucuk yüksekliği",
+          "description": "Kutucuk boyutuna ek olarak yalnızca yükseklik. Görsel sığacak şekilde kırpılır."
+        },
         "density": {
           "name": "Kutucuklar arası boşluk",
           "description": "Her kutucuğun çevresindeki yatay ve dikey boşluk. Hiç boşluk olmayan bir ızgara için 0 olarak ayarla."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Vurgu",
     "theme-layer-accent-hint": "Düğmeler, vurgular, ilerleme",
     "theme-layers-more": "İnce ayarlar",
+    "theme-stats-title": "Profil sayaçları",
+    "theme-stats-hint": "Sen bir renk seçene kadar her renk temayı izler.",
+    "theme-stats-background": "Arka plan",
+    "theme-stats-icons": "Simgeler",
+    "theme-stats-follow": "Temayı izle",
     "theme-fit-cover": "Kapla",
     "theme-fit-contain": "Sığdır",
     "theme-fit-repeat": "Tekrarla",

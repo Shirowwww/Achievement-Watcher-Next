@@ -92,6 +92,9 @@ function normalizeTileScale(value) {
   return quantize(clamp(value, TILE_SCALE), TILE_SCALE.step);
 }
 
+// Width or height of a tile on its own, on top of the tile size.
+const normalizeTileStretch = normalizeTileScale;
+
 function normalizeDensity(value) {
   return quantize(clamp(value, DENSITY), DENSITY.step);
 }
@@ -114,6 +117,8 @@ function resolve(achievement) {
   const hiddenClasses = TOGGLES.filter((toggle) => !isShown(settings, toggle)).map((toggle) => toggle.hiddenClass);
   return {
     tileScale: normalizeTileScale(settings.libraryTileScale),
+    tileWidth: normalizeTileStretch(settings.libraryTileWidth),
+    tileHeight: normalizeTileStretch(settings.libraryTileHeight),
     density: normalizeDensity(settings.libraryDensity),
     hiddenClasses,
     // Every class this module owns, so the renderer can clear them before applying the current set
@@ -154,6 +159,7 @@ module.exports = {
   PLAYTIME_UNITS,
   UNITS_BY_MODE,
   normalizeTileScale,
+  normalizeTileStretch,
   normalizeDensity,
   normalizePlaytimeUnits,
   playtimeUnits,

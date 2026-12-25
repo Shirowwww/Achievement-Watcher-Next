@@ -94,8 +94,8 @@ test('the library toolbar switches and persists the shared layout state', () => 
   assert.match(css, /#game-list\.view-list \.config-button[\s\S]*?right: 8px/);
   assert.match(css, /--library-row-max: 1260px/);
   // The base sizes are still these; the multiplier around them is the Library tiles setting.
-  assert.match(css, /#game-list\.view-list \{[\s\S]*?--library-cover-width: calc\(140px \* var\(--library-scale\)\);[\s\S]*?--library-cover-height: calc\(65\.5px \* var\(--library-scale\)\)/);
-  assert.match(css, /#game-list\.view-details \{[\s\S]*?--library-cover-width: calc\(250px \* var\(--library-scale\)\);[\s\S]*?--library-cover-height: calc\(117px \* var\(--library-scale\)\)/);
+  assert.match(css, /#game-list\.view-list \{[\s\S]*?--library-cover-width: calc\(140px \* var\(--library-scale\) \* var\(--library-width-scale\)\);[\s\S]*?--library-cover-height: calc\(65\.5px \* var\(--library-scale\) \* var\(--library-height-scale\)\)/);
+  assert.match(css, /#game-list\.view-details \{[\s\S]*?--library-cover-width: calc\(250px \* var\(--library-scale\) \* var\(--library-width-scale\)\);[\s\S]*?--library-cover-height: calc\(117px \* var\(--library-scale\) \* var\(--library-height-scale\)\)/);
 });
 
 test('all layouts reuse one game card and details handle missing unlocks', () => {

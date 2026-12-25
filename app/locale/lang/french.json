@@ -356,6 +356,14 @@
           "name": "Taille des tuiles",
           "description": "Taille de l’illustration du jeu dans la grille de la bibliothèque."
         },
+        "width": {
+          "name": "Largeur des tuiles",
+          "description": "La largeur seule, en plus de la taille des tuiles. L’illustration est recadrée."
+        },
+        "height": {
+          "name": "Hauteur des tuiles",
+          "description": "La hauteur seule, en plus de la taille des tuiles. L’illustration est recadrée."
+        },
         "density": {
           "name": "Espace entre les tuiles",
           "description": "Espace autour de chaque tuile, à l’horizontale et à la verticale. Mets-le à 0 pour une grille sans aucun espace."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Accentuation",
     "theme-layer-accent-hint": "Boutons, surlignages, progression",
     "theme-layers-more": "Réglages fins",
+    "theme-stats-title": "Compteurs du profil",
+    "theme-stats-hint": "Chaque couleur suit le thème tant que tu n’en choisis pas une.",
+    "theme-stats-background": "Fond",
+    "theme-stats-icons": "Icônes",
+    "theme-stats-follow": "Suivre le thème",
     "theme-fit-cover": "Couvrir",
     "theme-fit-contain": "Contenir",
     "theme-fit-repeat": "Répéter",

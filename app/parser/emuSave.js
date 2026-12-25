@@ -17,6 +17,7 @@ const { isUnambiguousRldBlob, decodeRldBlob } = require('../util/rldBlob.js');
 
 // Sections some emulators write beside the achievements, never achievements themselves.
 const NON_ACHIEVEMENT_SECTIONS = ['SteamAchievements', 'Steam64', 'Steam'];
+const EPIC_STATS_FILE = 'stats.json';
 
 // A raw truthy check reads the string "0" (non-empty) as achieved.
 function isTruthyFlag(v) {
@@ -38,6 +39,11 @@ function parseRazorAchievementFile(text) {
   return result;
 }
 
+// The ini parser nests a section at each dot, but a dot in an achievement's name is part of it (Portal 2's ACH.WAKE_UP).
+function escapeSectionDots(text) {
+  return text.replace(/^[\ufeff \t]*\[[^\]\r\n]*\]/gm, (header) => header.replace(/\./g, '\\.'));
+}
+
 // The raw document of one save file, picked by its name. Case-insensitive: NTFS and the watcher's
 // filter are, so the casing here is whatever is on disk.
 function parseSaveFile(fileName, buffer) {
@@ -47,7 +53,7 @@ function parseSaveFile(fileName, buffer) {
   if (base === 'achievement') return parseRazorAchievementFile(text);
   // Tools that export the file from PowerShell or Playnite write a UTF-8 BOM, which JSON.parse rejects.
   if (path.extname(base) === '.json') return JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
-  return ini.parse(text);
+  return ini.parse(escapeSectionDots(text));
 }
 
 function hoodlumEntries(local) {
@@ -131,8 +137,16 @@ function decodeEntryFields(entry) {
   }
 }
 
+// Nemirtingas' Epic emulator keeps its counters as [{ StatId, Value }] in a stats.json beside the save.
+const isEpicStatList = (doc) => Array.isArray(doc) && doc.length > 0 && doc.every((row) => row && typeof row.StatId === 'string');
+
+// Its unlocks are rows too: keyed by id, a counter meets the row of its own achievement.
+const isEpicUnlockList = (doc) => Array.isArray(doc) && doc.length > 0 && doc.every((row) => row && row.AchievementId);
+
 // A parsed save document turned into { <api name>: raw entry }, whatever emulator wrote it.
 function decodeSaveEntries(local) {
+  if (isEpicStatList(local)) return {}; // counters, not achievements
+  if (isEpicUnlockList(local)) return Object.fromEntries(local.map((row) => [String(row.AchievementId), row]));
   let result;
   if (local.AchievementsUnlockTimes && local.Achievements) result = hoodlumEntries(local);
   else if (local.State && local.Time) result = threeDmEntries(local);
@@ -176,6 +190,18 @@ function readSiblingStats(dir) {
     }
   }
   return {};
+}
+
+// The numeric counters of the Epic emulator's stats.json in `dir` ({ <stat id>: number }), {} for any other file.
+function readEpicStats(dir) {
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(path.join(dir, EPIC_STATS_FILE), 'utf8').replace(/^\ufeff/, ''));
+  } catch {
+    return {}; // none, or being written: the next change reads it
+  }
+  if (!isEpicStatList(doc)) return {};
+  return Object.fromEntries(doc.filter((row) => Number.isFinite(row.Value)).map((row) => [row.StatId, row.Value]));
 }
 
 const EXPLICIT_STATE_KEYS = ['Achieved', 'achieved', 'State', 'HaveAchieved', 'Unlocked', 'unlocked', 'earned'];
@@ -233,5 +259,6 @@ module.exports = {
   decodeSaveEntries,
   readSaveFile,
   readSiblingStats,
+  readEpicStats,
   normalizeSaveEntry,
 };

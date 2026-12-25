@@ -380,6 +380,14 @@
           "name": "Tamanho do cartão",
           "description": "Tamanho da arte do jogo na grelha da biblioteca."
         },
+        "width": {
+          "name": "Largura do cartão",
+          "description": "Apenas a largura, além do tamanho do cartão. A arte é recortada para caber."
+        },
+        "height": {
+          "name": "Altura do cartão",
+          "description": "Apenas a altura, além do tamanho do cartão. A arte é recortada para caber."
+        },
         "density": {
           "name": "Espaço entre cartões",
           "description": "Espaço à volta de cada cartão, na horizontal e na vertical. Define-o como 0 para uma grelha sem espaços."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Destaque",
     "theme-layer-accent-hint": "Botões, realces, progresso",
     "theme-layers-more": "Ajustes finos",
+    "theme-stats-title": "Contadores do perfil",
+    "theme-stats-hint": "Cada cor segue o tema até escolheres uma.",
+    "theme-stats-background": "Fundo",
+    "theme-stats-icons": "Ícones",
+    "theme-stats-follow": "Seguir o tema",
     "theme-fit-cover": "Cobrir",
     "theme-fit-contain": "Conter",
     "theme-fit-repeat": "Repetir",

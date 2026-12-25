@@ -380,6 +380,14 @@
           "name": "タイルサイズ",
           "description": "ライブラリのグリッドに表示されるゲーム画像のサイズです。"
         },
+        "width": {
+          "name": "タイルの幅",
+          "description": "タイルサイズに加えて、幅だけを変更します。画像は枠に合わせて切り抜かれます。"
+        },
+        "height": {
+          "name": "タイルの高さ",
+          "description": "タイルサイズに加えて、高さだけを変更します。画像は枠に合わせて切り抜かれます。"
+        },
         "density": {
           "name": "タイルの間隔",
           "description": "各タイルの周囲の余白を横方向と縦方向で設定します。0にすると余白のないグリッドになります。"
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "アクセント",
     "theme-layer-accent-hint": "ボタン、ハイライト、進行状況",
     "theme-layers-more": "細かい調整",
+    "theme-stats-title": "プロフィールのカウンター",
+    "theme-stats-hint": "色を選ぶまでは、それぞれテーマの色になります。",
+    "theme-stats-background": "背景",
+    "theme-stats-icons": "アイコン",
+    "theme-stats-follow": "テーマに合わせる",
     "theme-fit-cover": "全体を覆う",
     "theme-fit-contain": "内側に収める",
     "theme-fit-repeat": "繰り返す",

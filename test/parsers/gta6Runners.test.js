@@ -140,6 +140,35 @@ test("each runtime's own data folder is looked in, and the one launch options na
   assert.ok(!dirs.includes(path.join(LOCAL, 'JustCity', 'data')), 'a runtime that is not there adds no folder to watch');
 });
 
+test("TEQUILA's launcher names its runtime and its data folder, under APPDATA or beside it when portable", () => {
+  const exe = write(path.join(envRoot, 'Games', 'Tequila', 'tequila.exe'), 'MZ');
+  const saves = path.join(envRoot, 'Games', 'Tequila saves');
+  fs.mkdirSync(saves, { recursive: true });
+  const settings = { paths: { larpExe: exe, gameDir: path.join(envRoot, 'Games', 'GTA VI'), dataDir: saves } };
+  const config = write(path.join(ROAMING, 'app.tequila.launcher', 'launcher-config.json'), settings);
+  assert.deepEqual(meritline.runtimePrograms([host]), [exe]);
+  assert.ok(runners.dataDirs(host).includes(saves));
+
+  fs.rmSync(config);
+  write(path.join(path.dirname(exe), 'launcher-config.json'), settings);
+  assert.deepEqual(meritline.runtimePrograms([host]), [], 'nothing recorded: a scan or the running game brings the folder');
+  assert.ok(meritline.stateFiles({ hosts: [host], playing: exe }).includes(path.join(saves, '7952987A', 'achievements.json')));
+});
+
+test('Larp More Better unzipped anywhere: the data folder its lmb.toml moves is read', () => {
+  const root = path.join(envRoot, 'Games', 'LarpMoreBetter');
+  const exe = write(path.join(root, 'bin', 'larp.exe'), 'MZ');
+  const toml = (value) => write(path.join(root, 'lmb.toml'), `[meta]\ngame_dir = 'C:\\Games\\GTA VI'\nLARP_DATA_DIR = "no"\n\n[overrides]\n# LARP_DATA_DIR = "commented"\nLARP_DATA_DIR = ${value}\n\n[addons]\ndlc = true\n`);
+  const files = () => meritline.stateFiles({ hosts: [host], playing: exe });
+  const moved = path.join(envRoot, 'Games', 'LMB data');
+  toml(JSON.stringify(moved));
+  assert.ok(files().includes(path.join(moved, '7952987A', 'achievements.json')));
+  assert.ok(files().includes(path.join(root, 'data', '7952987A', 'achievements.json')), 'its default folder still is');
+  toml("'elsewhere'");
+  assert.ok(files().includes(path.join(root, 'elsewhere', '7952987A', 'achievements.json')), 'relative to its launcher');
+  assert.ok(!files().some((file) => /commented|[\\/]no[\\/]/.test(file)));
+});
+
 test('the other achievement mods: SumoNoir, Achievements Enhanced and Local Achievements', () => {
   const sumo = write(path.join(LOCAL, 'larp', 'achievements', 'progress.txt'), '# id percent unlocked_unix\n5 100 1\n');
   const enhanced = write(path.join(LOCAL, 'GTA VI Achievements Enhanced', 'progress.txt'), '# achievements-progress-v3\n# id percent unlocked_unix (0 means unknown)\n6 100 0\n');

@@ -166,3 +166,10 @@ test('library playtime can show the seconds, and never folds them into days', ()
   assert.deepEqual(libraryChrome.playtimeUnits(90, 'seconds'), ['hours', 'minutes', 'seconds']);
   assert.equal(libraryChrome.playtimeUnits(30, 'seconds'), null);
 });
+
+test('width and height stretch a tile on their own, within the slider range', () => {
+  const plain = libraryChrome.resolve({});
+  assert.deepEqual([plain.tileWidth, plain.tileHeight], [1, 1]);
+  const wide = libraryChrome.resolve({ libraryTileWidth: 1.25, libraryTileHeight: 9 });
+  assert.deepEqual([wide.tileScale, wide.tileWidth, wide.tileHeight], [1, 1.25, libraryChrome.TILE_SCALE.max]);
+});

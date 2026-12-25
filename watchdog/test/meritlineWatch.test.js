@@ -302,3 +302,16 @@ test('the game-fix switch off starts nothing', async () => {
   meritlineWatch.stop();
   assert.equal(ctx.sent.length, 0);
 });
+
+test('an unlock a runtime took over from another save is recorded without a popup', async () => {
+  const entries = { 1: { percent: 100, unlocked_at: 1700000000 } };
+  scene({ progress: JSON.stringify({ schema: 1, entries }) });
+  seedBaseline();
+  const ctx = context();
+
+  save(JSON.stringify({ schema: 1, entries: { ...entries, 2: { percent: 100, unlocked_at: null, imported: true }, 3: { percent: 100, unlocked_at: 1700000100, imported: false } } }));
+  await handleChange(file, ctx);
+  await handleChange(file, ctx);
+
+  assert.deepEqual(ctx.sent.map((payload) => payload.achievementName), ['3']);
+});

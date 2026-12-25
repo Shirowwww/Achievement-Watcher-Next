@@ -366,6 +366,8 @@ function normalize(parsed) {
     hand-edited options.ini can only ever be out of range, never break the layout.
   */
   options.achievement.libraryTileScale = libraryChrome.normalizeTileScale(options.achievement.libraryTileScale);
+  options.achievement.libraryTileWidth = libraryChrome.normalizeTileStretch(options.achievement.libraryTileWidth);
+  options.achievement.libraryTileHeight = libraryChrome.normalizeTileStretch(options.achievement.libraryTileHeight);
   options.achievement.libraryDensity = libraryChrome.normalizeDensity(options.achievement.libraryDensity);
   // Off, a game opens straight on its achievements list, as before the game page existed (#183).
   if (typeof options.achievement.libraryGamePage !== 'boolean') options.achievement.libraryGamePage = true;
@@ -868,6 +870,8 @@ function defaults() {
     achievement: {
       libraryLayout: 'default',
       libraryTileScale: 1,
+      libraryTileWidth: 1,
+      libraryTileHeight: 1,
       libraryDensity: 1,
       libraryShowTitle: true,
       libraryShowProgress: true,
@@ -1041,10 +1045,14 @@ module.exports.DEFAULT_KEYBOARD_HOTKEY = DEFAULT_KEYBOARD_HOTKEY;
 module.exports.DEFAULT_EXPAND_HOTKEY = DEFAULT_EXPAND_HOTKEY;
 module.exports.DEFAULT_CONTROLLER_BINDINGS = DEFAULT_CONTROLLER_BINDINGS;
 
+// Set while the session runs on defaults because the settings file is there but could not be read.
+let unreadFile = '';
+
 module.exports.load = () => {
   let options;
   try {
     options = normalize(ini.parse(readFileRetrySync(filename, 'utf8')));
+    unreadFile = '';
 
     // Emulator Steam-login password - AES-encrypted on disk.
     if (options.emulator && typeof options.emulator.loginPassword === 'string' && options.emulator.loginPassword.includes(':')) {
@@ -1056,6 +1064,14 @@ module.exports.load = () => {
     }
   } catch (err) {
     console.log(`failed to load settings: ${err}`);
+    // Locked or refused says nothing about its contents: it is left alone, and save() will not replace it.
+    if (err && err.code && err.code !== 'ENOENT') {
+      unreadFile = filename;
+      options = defaults();
+      options.general.onboardingCompleted = true;
+      return options;
+    }
+    unreadFile = '';
     // Everything below replaces the user's whole configuration with defaults. Keep whatever was
     // there as options.ini.bak first: it is the only copy, and a file this code could not read is
     // still one a person can.
@@ -1099,6 +1115,7 @@ module.exports.MAIN_OWNED_GENERAL_KEYS = MAIN_OWNED_GENERAL_KEYS;
 
 module.exports.save = (config, { keepMainOwnedKeys = true } = {}) => {
   return new Promise((resolve, reject) => {
+    if (unreadFile && unreadFile === filename) return reject(new Error(`${filename} could not be read at startup, restart AW Next to change settings`));
     let options;
     try {
       options = JSON.parse(JSON.stringify(config)); // deep copy: mutations below must not touch the caller's object.

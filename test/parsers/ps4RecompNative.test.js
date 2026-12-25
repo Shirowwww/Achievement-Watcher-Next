@@ -267,3 +267,33 @@ test('ReCasted without a launcher setting takes the dump run.bat would, and a lo
   fixture.write(path.join(lone, 'rcps4-probe.exe'), 'MZ');
   assert.equal(identifyPort(lone), null);
 });
+
+// src/runtime_trophies.c and scripts/order1886_trophy_history.py of the port.
+test('The Order: 1886: settings, logs and sealed trophies in user/order1886, every edition merged', () => {
+  const root = dir('order', 'The Order 1886');
+  const dump = fixture.makeGameDump(dir('order', 'Games', 'CUSA00076'), { titleId: 'CUSA00076', title: 'The Order: 1886', sets: [{ slot: 0, npcommid: 'NPWR06616_00', title: 'The Order: 1886' }] });
+  fixture.write(path.join(root, 'The Order 1886.exe'), 'MZ');
+  fixture.write(path.join(root, 'bin', 'order1886-runtime.exe'), 'MZ');
+  const profile = path.join(root, 'user', 'order1886');
+  fixture.write(path.join(profile, 'settings.json'), JSON.stringify({ game_dir: dump }));
+
+  assert.equal(identifyPort(root).port, 'native');
+  const [record, ...others] = ps4Recomp.scan(dir('order'));
+  assert.equal(others.length, 0);
+  assert.equal(record.appid, 'ps4recomp-NPWR06616_00');
+  assert.equal(record.data.userDir, profile);
+  assert.deepEqual(unlocks(record), [], 'nothing earned yet');
+
+  const store = (title) => path.join(profile, 'trophies', title, 'NPWR06616_00', 'user-1', 'unlocks.txt');
+  // Sealed with the port's own checksum.
+  const sealed = 'ORDER1886-TROPHIES 1 CUSA00076 NPWR06616_00 1\n3 1766000000\n0 1766000100\nEND 2 b64f50f3e63628e3\n';
+  fixture.write(store('CUSA00076'), sealed);
+  assert.deepEqual(unlocks(record).sort(), [['0', 1766000100], ['3', 1766000000]]);
+  assert.ok(ps4Recomp.isProgressName(path.join('CUSA00076', 'NPWR06616_00', 'user-1', 'unlocks.txt')));
+
+  fixture.write(store('CUSA00076'), sealed.replace('3 1766000000', '4 1766000000'));
+  assert.deepEqual(unlocks(record), [], 'a damaged store proves nothing');
+  assert.equal(ps4Recomp.readUnlocks(record.data).unstable, true, 'and is read again');
+  fixture.write(store('CUSA00076'), sealed.replaceAll('NPWR06616_00', 'NPWR00001_00'));
+  assert.equal(ps4Recomp.readUnlocks(record.data).unlocked.size, 0, "another game's store");
+});

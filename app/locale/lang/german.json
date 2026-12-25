@@ -380,6 +380,14 @@
           "name": "Kachelgröße",
           "description": "Größe der Spielgrafik im Bibliotheksraster."
         },
+        "width": {
+          "name": "Kachelbreite",
+          "description": "Nur die Breite, zusätzlich zur Kachelgröße. Die Grafik wird passend zugeschnitten."
+        },
+        "height": {
+          "name": "Kachelhöhe",
+          "description": "Nur die Höhe, zusätzlich zur Kachelgröße. Die Grafik wird passend zugeschnitten."
+        },
         "density": {
           "name": "Abstand zwischen Kacheln",
           "description": "Abstand um jede Kachel, horizontal und vertikal. Setze ihn auf 0 für ein Raster ganz ohne Abstände."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Akzent",
     "theme-layer-accent-hint": "Schaltflächen, Hervorhebungen, Fortschritt",
     "theme-layers-more": "Feinabstimmung",
+    "theme-stats-title": "Profilzähler",
+    "theme-stats-hint": "Jede Farbe folgt dem Design, bis du eine auswählst.",
+    "theme-stats-background": "Hintergrund",
+    "theme-stats-icons": "Symbole",
+    "theme-stats-follow": "Dem Design folgen",
     "theme-fit-cover": "Abdecken",
     "theme-fit-contain": "Einpassen",
     "theme-fit-repeat": "Wiederholen",

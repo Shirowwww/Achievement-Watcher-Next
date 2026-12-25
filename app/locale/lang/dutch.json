@@ -380,6 +380,14 @@
           "name": "Tegelgrootte",
           "description": "Grootte van de game-artwork in het bibliotheekraster."
         },
+        "width": {
+          "name": "Tegelbreedte",
+          "description": "Alleen de breedte, boven op de tegelgrootte. De artwork wordt passend bijgesneden."
+        },
+        "height": {
+          "name": "Tegelhoogte",
+          "description": "Alleen de hoogte, boven op de tegelgrootte. De artwork wordt passend bijgesneden."
+        },
         "density": {
           "name": "Ruimte tussen tegels",
           "description": "Ruimte rond elke tegel, horizontaal en verticaal. Zet dit op 0 voor een raster zonder tussenruimte."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Accent",
     "theme-layer-accent-hint": "Knoppen, markeringen, voortgang",
     "theme-layers-more": "Fijnafstemming",
+    "theme-stats-title": "Profieltellers",
+    "theme-stats-hint": "Elke kleur volgt het thema totdat je er een kiest.",
+    "theme-stats-background": "Achtergrond",
+    "theme-stats-icons": "Pictogrammen",
+    "theme-stats-follow": "Het thema volgen",
     "theme-fit-cover": "Vullend",
     "theme-fit-contain": "Passend",
     "theme-fit-repeat": "Herhalen",

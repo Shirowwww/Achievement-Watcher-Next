@@ -4,7 +4,8 @@
   The unlock records a PS4 port keeps besides its unlock logs: <user>/trophy/<NP id>/progress_user<N>.txt
   ("<TAG>-TROPHIES 1" snapshots), <user>/trophies/<title id>-user<N>.bin and <user>/trophies.dat (16
   bytes, one bit per trophy, no dates), <user>/trophies.json, and the dated session logs a launcher
-  keeps. Every profile found is merged. Synchronous and dependency-free: the Watchdog loads this file
+  keeps, and the sealed <user>/trophies/<title id>/<NP id>/user-<N>/unlocks.txt of The Order: 1886.
+  Every profile found is merged. Synchronous and dependency-free: the Watchdog loads this file
   through sharedAppModule.
 */
 
@@ -16,6 +17,16 @@ const formats = require(path.join(__dirname, 'ps4RecompTrophies.js'));
 const SNAPSHOT_HEADER = /^[A-Z0-9]{2,8}-TROPHIES 1$/;
 const SNAPSHOT_FILE = /^progress_user\d{1,3}\.txt$/i;
 const SNAPSHOT_ROW = /^unlocked (\d{1,4}) (\d{1,13})$/;
+/*
+  The Order: 1886 (src/runtime_trophies.c), one file per edition of the game: "ORDER1886-TROPHIES 1 <title id> <NP id> 1",
+  "<id> <unix time>" rows, then "END <rows> <FNV-1a 64 of all before it>".
+*/
+const SEALED_FILE = 'unlocks.txt';
+const SEALED_USER = /^user-\d{1,10}$/i;
+const SEALED_TITLE = /^CUSA\d{5}$/i;
+const SEALED_HEADER = /^[A-Z0-9]{2,16}-TROPHIES 1 (CUSA\d{5}) (NPWR\d{5}_\d{2}) \d{1,4}$/;
+const SEALED_ROW = /^(\d{1,4}) (\d{1,19})$/;
+const SEALED_END = /^END (\d{1,4}) ([0-9a-f]{1,16})$/i;
 const FLAG_FILE = /^(CUSA\d{5})-user\d{1,3}\.bin$/i;
 const FLAG_BYTES = 16;
 const FLAGS_DAT = 'trophies.dat';
@@ -34,7 +45,7 @@ const DEFAULT_SESSION_LOGS = 8;
 const SESSION_LOG = /^(?:last_run|game|(?:launcher-)?run[-_].+|[\w.-]*\d{4}[-_]?\d{2}[-_]?\d{2}[-_][\w.-]+)\.log$/i;
 const SESSION_FOLDER = /^\d{4}[-_]\d{2}[-_]\d{2}[-_][\w.-]+$/;
 const SERVER_LOG = /^server[-_]/i;
-const LOG_NAMES = /^(?:trophies\.log|last_run\.log|unlocked\.txt|trophy\d{2}\.txt|trophies\.dat|trophies\.json|trophies\.txt|trophies\.pending|unlocks\.bin|.+\.log)$/i;
+const LOG_NAMES = /^(?:trophies\.log|last_run\.log|unlocked\.txt|trophy\d{2}\.txt|trophies\.dat|trophies\.json|trophies\.txt|trophies\.pending|unlocks\.bin|unlocks\.txt|.+\.log)$/i;
 
 function listing(dir) {
   try {
@@ -64,6 +75,24 @@ function parseSnapshot(text, npcommid) {
     if (row) unlocks.push({ id: String(Number(row[1])), time: unixSeconds(row[2]) });
   }
   return { valid: true, unlocks };
+}
+
+function fnv1a64(bytes) {
+  let hash = 0xcbf29ce484222325n;
+  for (const byte of bytes) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+  return hash;
+}
+
+// { valid, unlocks }, `unlocks` null when the seal does not match: cut short, or damaged.
+function parseSealed(buffer, npcommid) {
+  const end = buffer.lastIndexOf('END ');
+  const lines = buffer.subarray(0, Math.max(end, 0)).toString('latin1').split('\n');
+  const named = SEALED_HEADER.exec(lines[0]);
+  if (end >= 0 && (!named || (npcommid && named[2] !== npcommid))) return { valid: false, unlocks: [] };
+  const seal = SEALED_END.exec(end < 0 ? '' : buffer.subarray(end).toString('latin1').trimEnd());
+  const rows = lines.slice(1, -1).map((line) => SEALED_ROW.exec(line));
+  const whole = seal && rows.every(Boolean) && Number(seal[1]) === rows.length && BigInt(`0x${seal[2]}`) === fnv1a64(buffer.subarray(0, end));
+  return { valid: true, unlocks: whole ? rows.map((row) => ({ id: String(Number(row[1])), time: unixSeconds(row[2]) })) : null };
 }
 
 // Trophy id N is bit N % 32 of the little-endian word N / 32; null for any other size.
@@ -116,6 +145,18 @@ function flagFiles(dir, titleId) {
   return chosen.map((entry) => path.join(dir, entry.name));
 }
 
+const folders = (dir, pattern) => listing(dir).filter((entry) => entry.isDirectory() && pattern.test(entry.name)).map((entry) => path.join(dir, entry.name));
+
+// Every edition's file of the same trophy list; without its NP id, those of the game's own title.
+function sealedFiles(dir, titleId, npcommid) {
+  return folders(dir, SEALED_TITLE)
+    .filter((title) => npcommid || path.basename(title).toUpperCase() === titleId)
+    .flatMap((title) => folders(title, /^NPWR\d{5}_\d{2}$/))
+    .filter((list) => !npcommid || path.basename(list) === npcommid)
+    .flatMap((list) => folders(list, SEALED_USER))
+    .map((user) => path.join(user, SEALED_FILE));
+}
+
 // [{ file, kind }] for one record: info.progressDirs are the user folders it may write in.
 function progressFiles(info) {
   const found = [];
@@ -127,6 +168,7 @@ function progressFiles(info) {
       for (const entry of listing(snapshots)) if (entry.isFile() && SNAPSHOT_FILE.test(entry.name)) found.push({ file: path.join(snapshots, entry.name), kind: 'snapshot' });
     }
     for (const file of flagFiles(path.join(dir, 'trophies'), info.titleId)) found.push({ file, kind: 'flags' });
+    for (const file of sealedFiles(path.join(dir, 'trophies'), info.titleId, npcommid)) found.push({ file, kind: 'sealed' });
     found.push({ file: path.join(dir, FLAGS_DAT), kind: 'flags' }, { file: path.join(dir, TROPHIES_JSON), kind: 'json' });
     if (info.idLists) for (const file of idListFiles(dir)) found.push({ file, kind: 'ids' });
   }
@@ -155,6 +197,10 @@ function readSource(source, npcommid) {
   if (source.kind === 'json') {
     const unlocks = parseTrophiesJson(body.toString('utf8'));
     return { unlocks: unlocks || [], unstable: !unlocks, rejected: false };
+  }
+  if (source.kind === 'sealed') {
+    const { valid, unlocks } = parseSealed(body, npcommid);
+    return { unlocks: unlocks || [], unstable: !unlocks, rejected: !valid };
   }
   const read = parseSnapshot(body.toString('utf8'), npcommid);
   return { unlocks: read.unlocks, unstable: false, rejected: !read.valid };
@@ -225,4 +271,4 @@ function isProgressName(name) {
   return LOG_NAMES.test(base) || SNAPSHOT_FILE.test(base) || FLAG_FILE.test(base);
 }
 
-module.exports = { ID_LIST, parseSnapshot, parseFlags, parseTrophiesJson, parseIdList, readProgress, sessionLogs, isProgressName, mergeInto, modified };
+module.exports = { ID_LIST, parseSnapshot, parseSealed, parseFlags, parseTrophiesJson, parseIdList, readProgress, sessionLogs, isProgressName, mergeInto, modified };

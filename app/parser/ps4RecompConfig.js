@@ -21,6 +21,7 @@ const GAME_KEYS = ['game_dir', 'game_path', 'game', 'app0', 'prepared_dir', 'bas
 const SECTION_KEYS = /^(?:launcher|paths|folders)$/i;
 // launcher_settings.json: Supermedo's Uncharted launcher once made portable (Mevlock's fork, #266).
 const LOCAL_CONFIGS = ['launcher_settings.json', 'settings.json', 'launcher.json', 'launcher.ini', 'launcher/settings.json', 'user/launcher.ini', 'user/launcher.json', 'data/launcher.json', 'data/settings.json', 'user/launcher_settings.json'];
+const PROFILE_CONFIG = 'settings.json';
 const RUNTIME_FOLDERS = ['bin', 'data', 'logs'];
 const IMAGE = /^(?:boot|content|boot-linked)\.bin$/i;
 const LOG_NAME = /^(?:[A-Z][A-Z0-9]*_)*(?:LAST_RUN_LOG|LAST_LOG|LOGS?(?:_(?:DIR|FILE|PATH|FOLDER))?)$/;
@@ -93,10 +94,24 @@ function gameDirFrom(values, resolve) {
   return '';
 }
 
+/*
+  user/<profile>, when one folder there keeps settings naming the game: The Order: 1886 has its saves,
+  logs and trophies in user/order1886. '' for none, or several.
+*/
+function profileDir(root) {
+  const user = path.join(root, 'user');
+  const named = listing(user)
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(user, entry.name))
+    .filter((dir) => GAME_KEYS.some((key) => typeof readConfig(path.join(dir, PROFILE_CONFIG))[key] === 'string'));
+  return named.length === 1 ? named[0] : '';
+}
+
 // A launcher may name its settings after itself: DCport keeps the game folder in dcport-launcher.json.
 const NAMED_LAUNCHER_CONFIG = /^[a-z0-9][\w.-]{0,40}[-_]launcher\.(?:json|ini)$/i;
 const localConfigFiles = (root) => [
   ...LOCAL_CONFIGS.map((name) => path.join(root, name)).filter(isFile),
+  ...[profileDir(root)].filter(Boolean).map((dir) => path.join(dir, PROFILE_CONFIG)),
   ...listing(root).filter((entry) => entry.isFile() && NAMED_LAUNCHER_CONFIG.test(entry.name)).map((entry) => path.join(root, entry.name)),
   ...KEY_FILES.map((name) => path.join(root, name)).filter(isFile),
 ];
@@ -181,4 +196,4 @@ function launcherSources(root) {
   return texts.filter(Boolean);
 }
 
-module.exports = { readConfig, gameDirFrom, localConfigFiles, hasBootImage, configuredGame, preparedDumps, declaredLogs, launcherSources };
+module.exports = { readConfig, gameDirFrom, localConfigFiles, profileDir, hasBootImage, configuredGame, preparedDumps, declaredLogs, launcherSources };

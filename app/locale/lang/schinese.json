@@ -380,6 +380,14 @@
           "name": "磁贴大小",
           "description": "游戏库网格中游戏封面的大小。"
         },
+        "width": {
+          "name": "磁贴宽度",
+          "description": "在磁贴大小的基础上只调整宽度。封面会裁剪以适应。"
+        },
+        "height": {
+          "name": "磁贴高度",
+          "description": "在磁贴大小的基础上只调整高度。封面会裁剪以适应。"
+        },
         "density": {
           "name": "磁贴间距",
           "description": "每个磁贴周围的水平和垂直间距。设为0即可得到完全无间距的网格。"
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "强调色",
     "theme-layer-accent-hint": "按钮、高亮、进度",
     "theme-layers-more": "精细调整",
+    "theme-stats-title": "个人资料计数",
+    "theme-stats-hint": "在你选择颜色之前，各项颜色都跟随主题。",
+    "theme-stats-background": "背景",
+    "theme-stats-icons": "图标",
+    "theme-stats-follow": "跟随主题",
     "theme-fit-cover": "覆盖",
     "theme-fit-contain": "包含",
     "theme-fit-repeat": "重复",

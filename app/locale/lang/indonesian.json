@@ -380,6 +380,14 @@
           "name": "Ukuran kartu",
           "description": "Ukuran gambar game pada kisi perpustakaan."
         },
+        "width": {
+          "name": "Lebar kartu",
+          "description": "Hanya lebarnya, di luar ukuran kartu. Gambar dipotong agar pas."
+        },
+        "height": {
+          "name": "Tinggi kartu",
+          "description": "Hanya tingginya, di luar ukuran kartu. Gambar dipotong agar pas."
+        },
         "density": {
           "name": "Jarak antar kartu",
           "description": "Jarak di sekeliling setiap kartu, secara horizontal maupun vertikal. Atur ke 0 untuk kisi tanpa celah sama sekali."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Aksen",
     "theme-layer-accent-hint": "Tombol, sorotan, progres",
     "theme-layers-more": "Penyetelan halus",
+    "theme-stats-title": "Penghitung profil",
+    "theme-stats-hint": "Setiap warna mengikuti tema sampai kamu memilih sendiri.",
+    "theme-stats-background": "Latar belakang",
+    "theme-stats-icons": "Ikon",
+    "theme-stats-follow": "Ikuti tema",
     "theme-fit-cover": "Penuhi",
     "theme-fit-contain": "Muat seluruhnya",
     "theme-fit-repeat": "Ulangi",

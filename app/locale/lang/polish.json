@@ -380,6 +380,14 @@
           "name": "Rozmiar kafelka",
           "description": "Rozmiar grafiki gry w siatce biblioteki."
         },
+        "width": {
+          "name": "Szerokość kafelka",
+          "description": "Tylko szerokość, niezależnie od rozmiaru kafelka. Grafika jest przycinana do ramki."
+        },
+        "height": {
+          "name": "Wysokość kafelka",
+          "description": "Tylko wysokość, niezależnie od rozmiaru kafelka. Grafika jest przycinana do ramki."
+        },
         "density": {
           "name": "Odstęp między kafelkami",
           "description": "Odstęp wokół każdego kafelka, w poziomie i w pionie. Ustaw na 0, aby uzyskać siatkę zupełnie bez odstępów."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Akcent",
     "theme-layer-accent-hint": "Przyciski, wyróżnienia, postęp",
     "theme-layers-more": "Dostrajanie",
+    "theme-stats-title": "Liczniki profilu",
+    "theme-stats-hint": "Każdy kolor podąża za motywem, dopóki nie wybierzesz własnego.",
+    "theme-stats-background": "Tło",
+    "theme-stats-icons": "Ikony",
+    "theme-stats-follow": "Zgodnie z motywem",
     "theme-fit-cover": "Wypełnij",
     "theme-fit-contain": "Dopasuj",
     "theme-fit-repeat": "Powtórz",

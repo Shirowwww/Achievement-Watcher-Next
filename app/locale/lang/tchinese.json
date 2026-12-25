@@ -380,6 +380,14 @@
           "name": "卡片大小",
           "description": "收藏庫格線中遊戲美術圖的大小。"
         },
+        "width": {
+          "name": "卡片寬度",
+          "description": "在卡片大小之外只調整寬度。美術圖會裁切以符合版面。"
+        },
+        "height": {
+          "name": "卡片高度",
+          "description": "在卡片大小之外只調整高度。美術圖會裁切以符合版面。"
+        },
         "density": {
           "name": "卡片間距",
           "description": "每張卡片周圍的水平與垂直間距。設為0即可讓格線完全沒有間距。"
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "強調色",
     "theme-layer-accent-hint": "按鈕、醒目提示與進度",
     "theme-layers-more": "精細調整",
+    "theme-stats-title": "個人檔案計數",
+    "theme-stats-hint": "在你選擇顏色之前，各項顏色都會跟隨主題。",
+    "theme-stats-background": "背景",
+    "theme-stats-icons": "圖示",
+    "theme-stats-follow": "跟隨主題",
     "theme-fit-cover": "填滿裁切",
     "theme-fit-contain": "完整顯示",
     "theme-fit-repeat": "重複排列",

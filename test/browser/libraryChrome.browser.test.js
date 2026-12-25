@@ -76,14 +76,16 @@ async function open(t) {
 // Applies a layout plus the settings, then reads the boxes once the card has stopped moving.
 // content-visibility: auto means a freshly re-laid card reports its remembered size for a few
 // frames, so a fixed wait would compare two different moments of the same settling.
-function readAfterSettling(page, { mode, scale, gap, hidden }) {
+function readAfterSettling(page, { mode, scale, gap, hidden, width = 1, height = 1 }) {
   return page.evaluate(
-    ([layout, tileScale, gapScale, hiddenClasses, allClasses]) =>
+    ([layout, tileScale, gapScale, hiddenClasses, allClasses, widthScale, heightScale]) =>
       new Promise((resolve, reject) => {
         const list = document.querySelector('#game-list');
         list.className = `view-${layout}`;
         list.style.setProperty('--library-scale', String(tileScale));
         list.style.setProperty('--library-gap-scale', String(gapScale));
+        list.style.setProperty('--library-width-scale', String(widthScale));
+        list.style.setProperty('--library-height-scale', String(heightScale));
         for (const name of allClasses) list.classList.remove(name);
         for (const name of hiddenClasses) list.classList.add(name);
 
@@ -142,7 +144,7 @@ function readAfterSettling(page, { mode, scale, gap, hidden }) {
         };
         requestAnimationFrame(tick);
       }),
-    [mode, scale, gap, hidden || [], libraryChrome.TOGGLES.map((toggle) => toggle.hiddenClass)]
+    [mode, scale, gap, hidden || [], libraryChrome.TOGGLES.map((toggle) => toggle.hiddenClass), width, height]
   );
 }
 
@@ -160,6 +162,27 @@ test('the tile-size setting reaches the artwork in every library view', async (t
       assert.ok(normal.header.height > 0, `${mode}: the card must be rendered before it is measured`);
       assert.ok(bigger.header.height > normal.header.height, `${mode}: a larger scale must enlarge the artwork`);
       assert.ok(smaller.header.height < normal.header.height, `${mode}: a smaller scale must shrink the artwork`);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('width and height each stretch the artwork in their own direction, in every library view', async (t) => {
+  const session = await open(t);
+  if (!session) return;
+  const { page } = session;
+
+  try {
+    for (const mode of libraryLayout.MODES) {
+      const normal = await readAfterSettling(page, { mode, scale: 1, gap: 1 });
+      const wide = await readAfterSettling(page, { mode, scale: 1, gap: 1, width: 1.3 });
+      const tall = await readAfterSettling(page, { mode, scale: 1, gap: 1, height: 1.3 });
+
+      assert.ok(wide.header.width > normal.header.width * 1.2, `${mode}: wider`);
+      assert.ok(Math.abs(wide.header.height - normal.header.height) < 1, `${mode}: and no taller`);
+      assert.ok(tall.header.height > normal.header.height * 1.2, `${mode}: taller`);
+      assert.ok(Math.abs(tall.header.width - normal.header.width) < 1, `${mode}: and no wider`);
     }
   } finally {
     await page.close();

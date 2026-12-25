@@ -119,7 +119,7 @@ const { resolveAchievementDataPath, achievementDataPaths } = require(path.join(a
 const scanFingerprint = require(path.join(appPath, '..', 'util', 'scanFingerprint.js'));
 const exeDetect = require(path.join(appPath, 'exeDetect.js'));
 const installState = require(path.join(appPath, 'installState.js'));
-const { resolveProgressSchema, fetchCommunityProgressSchema, fetchCommunityStats } = require(path.join(appPath, 'statProgress.js'));
+const { resolveProgressSchema, fetchCommunityProgressSchema, fetchEpicProgressSchema, fetchCommunityStats } = require(path.join(appPath, 'statProgress.js'));
 
 // The Steam client's appcache/stats folder, looked up once per run; null without a client.
 let _steamStatsDir;
@@ -2456,7 +2456,7 @@ function crackSaveDir(gameDir, appid) {
 function isSameGameSave(folder, steamSettings) {
   let saved;
   try {
-    saved = JSON.parse(fs.readFileSync(path.join(folder, 'achievements.json'), 'utf8'));
+    saved = JSON.parse(fs.readFileSync(path.join(folder, 'achievements.json'), 'utf8').replace(/^\ufeff/, ''));
   } catch (err) {
     // A scene crack's achievements.ini is a save too, only not one compared here.
     return err.code === 'ENOENT' && !steam.holdsSaveFile(folder);
@@ -2472,13 +2472,15 @@ function isSameGameSave(folder, steamSettings) {
   Watchdog (cfg/shortcutSaveIds.json) and returns the extra save folders to read with the game's own.
   A second appid the install's files name is tied to it the same way (util/runtimeAppid.js).
 */
-function foldShortcutSaves(found, data) {
+function foldShortcutSaves(found, data, scope) {
   const none = { links: new Map(), aliasPaths: new Map() };
   try {
     const entries = require(path.join(appPath, 'steamLibrary.js'))
       .shortcutEntries()
       .filter((entry) => entry.id);
-    if (entries.length === 0 && !found.some((g) => g.otherAppids && g.otherAppids.length > 0)) return none;
+    const file = shortcutSaveIds.idsFile(userDataDir());
+    const recorded = shortcutSaveIds.recordedAppids(file);
+    if (entries.length === 0 && recorded.length === 0 && !found.some((g) => g.otherAppids && g.otherAppids.length > 0)) return none;
     const games = found.filter((g) => g.gameDir && g.appid && /^[0-9]+$/.test(String(g.appid))).map((g) => ({ ...g, appid: String(g.appid) }));
     const settingsOf = (game) => game.steamSettings || path.join(game.gameDir, 'steam_settings');
     const sceneFolder = (id, game) => {
@@ -2504,8 +2506,10 @@ function foldShortcutSaves(found, data) {
     const isRunsAsSave = (record) => record?.data?.type === 'file' && !!record.data.path && runsAsFolders.has(pathKey(record.data.path));
     const isSaveFolder = (record) => isEmuSaveRecord(record) || isRunsAsSave(record) || (recordPrecedence(record) < 0 && !rememberedGames.isRecorded(userDataDir(), record.appid));
     const result = shortcutSaveIds.foldAliasSaves({ data, games, entries, isSaveFolder, folderFor });
-    const file = shortcutSaveIds.idsFile(userDataDir());
-    const liveIds = new Set([...entries.map((entry) => entry.id), ...shortcutSaveIds.recordedAppids(file)]);
+    // A second appid no found game claims any more, with a card of its own, is that card's again. Only a
+    // full scan can tell: a scoped one did not look for the game.
+    if (!scope) for (const id of recorded) if (data.some((record) => record && String(record.appid) === id)) ownIds.add(id);
+    const liveIds = new Set([...entries.map((entry) => entry.id), ...recorded]);
     shortcutSaveIds.update(file, result.links, liveIds, ownIds);
     return result;
   } catch (err) {
@@ -2538,7 +2542,7 @@ async function scanInstalledGoldbergGames(data, scope = _activeScanScope) {
       g.appid = chosen;
     }
     recordSaveRedirects(found);
-    const aliasSaves = foldShortcutSaves(found, data);
+    const aliasSaves = foldShortcutSaves(found, data, scope);
     for (const g of found) {
       if (g.gameDir && isKnownNonGameToolInstall(g.gameDir)) {
         if (g.appid) {
@@ -4601,7 +4605,7 @@ const SOURCE_READERS = {
   markerpatch: { ...sameModule(markerpatch), stateFiles: () => markerpatch.stateFiles() },
   madnesspatch: { ...sameModule(madnesspatch), stateFiles: () => madnesspatch.stateFiles() },
   protoachievements: { ...sameModule(protoachievements), stateFiles: (record) => protoachievements.stateFiles(record && record.data) },
-  [meritline.TYPE]: { ...sameModule(meritline), stateFiles: () => meritline.stateFiles() },
+  [meritline.TYPE]: { ...sameModule(meritline), stateFiles: (record) => [...meritline.stateFiles(), ...meritline.packFiles(record && record.data)] },
   // A recompiled port names its entry in recompPorts.js; Link's Awakening DX HD has none.
   pcports: {
     schema: (appid, { lang }) => (appid.data.port ? recompPorts.getGameData(appid.data) : pcports.getGameData(appid.data, lang)),
@@ -5643,7 +5647,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
         // The set, recorded or detected exe can be a launcher: the watch goes to the game it starts. Play is left alone.
         const gameStartedBy = (launcher, dir, opts) => {
           if (appid.appid !== meritline.APPID) return exeDetect.gameBehind(launcher, dir, game.name, opts);
-          const runtime = meritline.isLauncher(launcher) ? meritline.runtimeBehind(launcher) : '';
+          const runtime = meritline.isLauncher(launcher) ? meritline.runtimeBehind(launcher, appHosts()) : '';
           return runtime ? { name: path.basename(runtime), full: runtime } : null;
         };
         // GreenLuma's record names no folder, while Steam's manifest does.
@@ -5816,7 +5820,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
           });
           // Else the community copy of Steam's schema.
           if (schema.length === 0 && hasStats) {
-            schema = await fetchCommunityProgressSchema(appid.appid, { cacheDir: _userDataPath });
+            schema = await (appid.source === 'epic' ? fetchEpicProgressSchema : fetchCommunityProgressSchema)(appid.appid, { cacheDir: _userDataPath, list: game.achievement.list });
             if (schema.length > 0) debug.log(`[${appid.appid}] progress schema fetched from games-infos-datas (${schema.length})`);
           }
           // GBE's stat files hold a counter's current value, in every save folder of the game (#168);

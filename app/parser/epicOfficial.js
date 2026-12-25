@@ -513,6 +513,7 @@ async function resolveSchemaUncached(sandboxId, locale) {
       icongray: firstNonEmpty(a.unlockedIconLink, a.lockedIconLink),
       rarity: a.rarity && Number.isFinite(Number(a.rarity.percent)) ? Number(a.rarity.percent) : null,
       ...(a.isBase === false ? EPIC_DLC_MARK : {}),
+      ...(a.statThresholds ? { StatsThresholds: a.statThresholds } : {}),
     };
   });
 

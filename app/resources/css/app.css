@@ -7774,8 +7774,8 @@ body.is-resizing #game-list {
    not reach them. Same numbers, expressed as the tokens every other view already used. */
 #game-list.view-portrait {
   --library-item-padding: calc(7px * var(--library-gap-scale));
-  --library-card-width: calc(172px * var(--library-scale));
-  --library-cover-height: calc(258px * var(--library-scale));
+  --library-card-width: calc(172px * var(--library-scale) * var(--library-width-scale));
+  --library-cover-height: calc(258px * var(--library-scale) * var(--library-height-scale));
 }
 
 #game-list.view-portrait ul > li {
@@ -7812,8 +7812,8 @@ body.is-resizing #game-list {
 #game-list.view-portrait-compact {
   --library-grid-gap: calc(14px * var(--library-gap-scale)) calc(8px * var(--library-gap-scale));
   --library-item-padding: calc(7px * var(--library-gap-scale));
-  --library-card-width: calc(138px * var(--library-scale));
-  --library-cover-height: calc(207px * var(--library-scale));
+  --library-card-width: calc(138px * var(--library-scale) * var(--library-width-scale));
+  --library-cover-height: calc(207px * var(--library-scale) * var(--library-height-scale));
 }
 
 #game-list.view-portrait-compact ul > li {
@@ -9570,15 +9570,17 @@ body {
      one setting resizes the artwork and one setting tightens the space around it, whichever layout
      is on. Set from app.js; the defaults here reproduce the shipped layout exactly. */
   --library-scale: 1;
+  --library-width-scale: 1;
+  --library-height-scale: 1;
   --library-gap-scale: 1;
   --library-grid-gap: calc(15px * var(--library-gap-scale)) calc(10px * var(--library-gap-scale));
   --library-item-padding: calc(4px * var(--library-gap-scale));
-  --library-card-width: calc(250px * var(--library-scale));
+  --library-card-width: calc(250px * var(--library-scale) * var(--library-width-scale));
   /* One column holds one tile and nothing else - see #game-list > ul below. The card is sized
      content-box, so its own border on each side counts towards the column too. */
   --library-card-border: 1px;
   --library-column: calc(var(--library-card-width) + 2 * var(--library-card-border) + 2 * var(--library-item-padding));
-  --library-cover-height: calc(117px * var(--library-scale));
+  --library-cover-height: calc(117px * var(--library-scale) * var(--library-height-scale));
   width: var(--library-panel-width);
   padding: 18px clamp(14px, 2vw, 26px);
   background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
@@ -10125,8 +10127,8 @@ body {
 #game-list.view-compact {
   --library-grid-gap: calc(12px * var(--library-gap-scale)) calc(8px * var(--library-gap-scale));
   --library-item-padding: calc(3px * var(--library-gap-scale));
-  --library-card-width: calc(166px * var(--library-scale));
-  --library-cover-height: calc(78px * var(--library-scale));
+  --library-card-width: calc(166px * var(--library-scale) * var(--library-width-scale));
+  --library-cover-height: calc(78px * var(--library-scale) * var(--library-height-scale));
 }
 
 #game-list.view-compact .game-box {
@@ -10183,13 +10185,13 @@ body {
 }
 
 #game-list.view-list {
-  --library-cover-width: calc(140px * var(--library-scale));
-  --library-cover-height: calc(65.5px * var(--library-scale));
+  --library-cover-width: calc(140px * var(--library-scale) * var(--library-width-scale));
+  --library-cover-height: calc(65.5px * var(--library-scale) * var(--library-height-scale));
 }
 
 #game-list.view-details {
-  --library-cover-width: calc(250px * var(--library-scale));
-  --library-cover-height: calc(117px * var(--library-scale));
+  --library-cover-width: calc(250px * var(--library-scale) * var(--library-width-scale));
+  --library-cover-height: calc(117px * var(--library-scale) * var(--library-height-scale));
 }
 
 #game-list.view-list .game-box,
@@ -17713,6 +17715,21 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
 
 #theme-customizer .theme-customizer-more > summary:hover {
   color: var(--text);
+}
+
+#theme-customizer .theme-stats-heading {
+  padding: 12px 2px 8px;
+}
+
+#theme-customizer .theme-stats-heading .theme-layer-hint {
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+/* A counter colour still following the theme: shown, but quieter than one that was picked. */
+#theme-customizer .theme-stats-row.follows-theme .theme-layer-preview,
+#theme-customizer .theme-stats-row.follows-theme .theme-layer-alpha-group {
+  opacity: 0.55;
 }
 
 #theme-customizer .theme-layer-image {

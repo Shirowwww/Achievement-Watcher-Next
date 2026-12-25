@@ -154,7 +154,8 @@ function foldersOf(group) {
     add(data.logDir || data.userDir);
     for (const dir of [data.userDir, ...listed(data.progressDirs)].filter(Boolean)) {
       add(dir);
-      add(path.join(dir, 'trophies'));
+      // Recursive: The Order: 1886 keeps trophies/<title id>/<NP id>/user-<N>/unlocks.txt.
+      add(path.join(dir, 'trophies'), true);
       if (data.npcommid) {
         add(path.join(dir, 'trophy'));
         add(path.join(dir, 'trophy', data.npcommid));

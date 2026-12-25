@@ -380,6 +380,14 @@
           "name": "Velikost dlaždice",
           "description": "Velikost grafiky hry v mřížce knihovny."
         },
+        "width": {
+          "name": "Šířka dlaždice",
+          "description": "Pouze šířka, navíc k velikosti dlaždice. Grafika se ořízne, aby se vešla."
+        },
+        "height": {
+          "name": "Výška dlaždice",
+          "description": "Pouze výška, navíc k velikosti dlaždice. Grafika se ořízne, aby se vešla."
+        },
         "density": {
           "name": "Mezera mezi dlaždicemi",
           "description": "Mezera kolem každé dlaždice, vodorovně i svisle. Nastavte na 0 pro mřížku zcela bez mezer."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Důraz",
     "theme-layer-accent-hint": "Tlačítka, zvýraznění, průběh",
     "theme-layers-more": "Jemné doladění",
+    "theme-stats-title": "Počítadla profilu",
+    "theme-stats-hint": "Každá barva se řídí motivem, dokud nevybereš vlastní.",
+    "theme-stats-background": "Pozadí",
+    "theme-stats-icons": "Ikony",
+    "theme-stats-follow": "Řídit se motivem",
     "theme-fit-cover": "Vyplnit",
     "theme-fit-contain": "Přizpůsobit",
     "theme-fit-repeat": "Opakovat",

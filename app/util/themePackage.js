@@ -11,7 +11,7 @@ const semver = require('semver');
 const { sanitizePresetName } = require('./customPreset.js');
 const { isInside, safePackagePath } = require('./presetPackage.js');
 const { imageInfo } = require('./imageSize.js');
-const { LAYER_IDS, IMAGE_LAYER_IDS, BUILTIN_COLORS, sanitizeCustomTheme, defaultCustomTheme } = require('./themeLayers.js');
+const { LAYER_IDS, IMAGE_LAYER_IDS, BUILTIN_COLORS, sanitizeCustomTheme, statsColors, defaultCustomTheme } = require('./themeLayers.js');
 
 const THEME_PACKAGE_EXTENSION = '.awtheme';
 const THEME_PACKAGE_FORMAT = 'aw-theme';
@@ -117,7 +117,7 @@ function packagedTheme(raw, assetFor) {
     }
     out[id] = entry;
   }
-  return out;
+  return { ...out, ...statsColors(clean) };
 }
 
 // Validate the manifest before a single byte is written. An omitted or unparsable `appVersion`
@@ -413,6 +413,7 @@ function readThemePackage(file, { appVersion = '' } = {}) {
     }
     theme[id] = entry;
   }
+  Object.assign(theme, statsColors(clean));
 
   return {
     ok: true,
@@ -445,7 +446,7 @@ function resolveInstalled(theme, dir) {
       out[id].effect = { ...effect, blurImage: derived ? path.join(dir, THEME_DERIVED_DIR, derived) : '' };
     }
   }
-  return sanitizeCustomTheme(out);
+  return sanitizeCustomTheme({ ...out, ...statsColors(theme) });
 }
 
 // The reverse: absolute paths back to the bare names stored on disk, so an install describes
@@ -466,7 +467,7 @@ function relativizeInstalled(theme, dir) {
       out[id].effect = { ...effect, blurImage: safeAssetName(blur) };
     }
   }
-  return out;
+  return { ...out, ...statsColors(theme) };
 }
 
 function readInstalledTheme(userDataPath, name) {

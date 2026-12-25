@@ -648,7 +648,7 @@ function syncClipRecorder() {
 function readProgressSchemaFile(file) {
   try {
     if (!file || !fs.existsSync(file)) return [];
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\ufeff/, ''));
     if (!Array.isArray(parsed)) return [];
     return parsed.some((item) => item && item.progress && item.progress.value && item.progress.value.operand1) ? parsed : [];
   } catch {
@@ -661,15 +661,16 @@ function readProgressSchemaFile(file) {
   saved or generated (statProgress.findProgressSchema, the library's own lookup). A miss is not
   remembered: the app may write the table while the Watchdog runs.
 */
-function findLocalProgressSchema(appID, game) {
-  const key = `${appID}:${game && game.gameDir ? game.gameDir : ''}`;
+// `tableId` is the id the library saved the table under: an Epic game keeps its own, whatever its Steam release.
+function findLocalProgressSchema(appID, game, tableId = appID) {
+  const key = `${tableId}:${game && game.gameDir ? game.gameDir : ''}`;
   if (localProgressSchemaCache.has(key)) return localProgressSchemaCache.get(key);
 
   const ownFiles = [];
   if (game && game.steamSettings) ownFiles.push(path.join(game.steamSettings, 'achievements.json'));
   if (game && game.gameDir) ownFiles.push(path.join(game.gameDir, 'steam_settings', 'achievements.json'));
   const localSchema = ownFiles.map(readProgressSchemaFile).find((schema) => schema.length > 0);
-  const { schema } = findProgressSchema({ appid: appID, localSchema, cacheDir: userDataDir() });
+  const { schema } = findProgressSchema({ appid: tableId, localSchema, cacheDir: userDataDir() });
   if (schema.length > 0) localProgressSchemaCache.set(key, schema);
   return schema;
 }
@@ -1371,11 +1372,11 @@ var app = {
           saveFile = statsSiblingFile(name);
           if (!saveFile) return;
         }
-        // GBE writes no achievements.json until something is unlocked or tied: its stats are the save.
+        // GBE and the Epic emulator write no achievements.json before an unlock: their stats are the save.
         let statsOnly = false;
         if (saveFile !== name) {
           statsOnly = !fs.existsSync(saveFile);
-          if (statsOnly && !options.statFolder) return;
+          if (statsOnly && !options.statFolder && !options.statFile) return;
           name = saveFile;
         }
         const filePath = path.parse(name);
@@ -1503,7 +1504,8 @@ var app = {
           // The game's other save folders (its own appid and its shortcut ids) are one save: parsed together,
           // each read as the library reads it, stats folded in (saveState.js).
           const twinFiles = options.steamClient || options.appid ? [] : twinSaveFiles(name);
-          const readOptions = { source: game.source, schema: findLocalProgressSchema(appID, game), steamSettings: game.steamSettings || null, statsOnly };
+          const tableId = dir.includes('NemirtingasEpicEmu') ? path.basename(filePath.dir) : appID;
+          const readOptions = { source: game.source, schema: findLocalProgressSchema(appID, game, tableId), steamSettings: game.steamSettings || null, statsOnly };
           const parseSave = options.steamClient ? async () => steamClientStats.readSteamClientUnlocks(name) : () => parseWithTwins(name, twinFiles, readOptions);
           let achievements = await parseWithRetry(parseSave, {
             onError: (err, attempt) => {

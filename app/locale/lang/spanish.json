@@ -380,6 +380,14 @@
           "name": "Tamaño del recuadro",
           "description": "Tamaño de la ilustración del juego en la cuadrícula de la biblioteca."
         },
+        "width": {
+          "name": "Ancho del recuadro",
+          "description": "Solo el ancho, además del tamaño del recuadro. La ilustración se recorta para encajar."
+        },
+        "height": {
+          "name": "Alto del recuadro",
+          "description": "Solo el alto, además del tamaño del recuadro. La ilustración se recorta para encajar."
+        },
         "density": {
           "name": "Espacio entre recuadros",
           "description": "Espacio alrededor de cada recuadro, en horizontal y en vertical. Ponlo en 0 para una cuadrícula sin espacios."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Acento",
     "theme-layer-accent-hint": "Botones, resaltados, progreso",
     "theme-layers-more": "Ajustes finos",
+    "theme-stats-title": "Contadores del perfil",
+    "theme-stats-hint": "Cada color sigue el tema hasta que elijas uno.",
+    "theme-stats-background": "Fondo",
+    "theme-stats-icons": "Iconos",
+    "theme-stats-follow": "Seguir el tema",
     "theme-fit-cover": "Cubrir",
     "theme-fit-contain": "Contener",
     "theme-fit-repeat": "Repetir",

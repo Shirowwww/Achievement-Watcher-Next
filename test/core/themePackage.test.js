@@ -105,6 +105,25 @@ function writeZip(file, entries) {
 
 // --- the round trip ---------------------------------------------------------------------------
 
+test('the colours of the profile counters travel when a theme sets them, and only then', (t) => {
+  const dirs = workspace(t);
+  const share = (theme, name) => {
+    const file = path.join(dirs.out, `${name}${THEME_PACKAGE_EXTENSION}`);
+    assert.equal(themePackage.exportTheme({ theme, name, destination: file, appVersion: APP_VERSION }).ok, true);
+    return themePackage.readThemePackage(file, { appVersion: APP_VERSION }).theme;
+  };
+  const plain = share(minimalTheme(), 'Plain');
+  assert.deepEqual(Object.keys(plain).sort(), [...themeLayers.LAYER_IDS].sort());
+  assert.ok(!themeLayers.buildCustomAppCss(plain).includes('.stats li'), 'left out, the counters follow the theme');
+
+  const own = share({ ...minimalTheme(), stats: { color: '#11223380' }, statsIcon: { color: '#ffb703' }, statsText: { color: 'url(x)' } }, 'Own');
+  assert.deepEqual([own.stats, own.statsIcon, own.statsText], [{ color: '#11223380' }, { color: '#ffb703' }, undefined]);
+  const css = themeLayers.buildCustomAppCss(own);
+  assert.match(css, /#user-info \.info \.stats li,[^}]*background: #11223380;/);
+  assert.match(css, /#user-info \.info \.stats li i,[^}]*color: #ffb703;/);
+  assert.ok(!css.includes('url(x)'));
+});
+
 test('a theme survives export, import and re-export unchanged', (t) => {
   const dirs = workspace(t);
   const image = path.join(dirs.source, 'my wallpaper.png');

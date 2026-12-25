@@ -39,8 +39,12 @@ const RUNNERS = {
 const DEFAULT_ROOTS = ['revictory', 'JustCity'];
 // Data folders outside the runtime's own, under LOCALAPPDATA and APPDATA.
 const LOCAL_DATA = ['larp/data', 'bogdy/data', 'JustCity/data', 'vodka/data', 'victory'];
-const ROAMING_DATA = ['app.vglalala.vodka-rdna/data', 'app.kovak/data', 'app.skuza.vodka/data'];
-const VODKA_CONFIG = 'app.skuza.vodka/launcher-config.json';
+// VODKA's launcher and those made from it, by their folder under APPDATA: each names its runtime and data folder.
+const LAUNCHER_APPS = ['app.vglalala.vodka-rdna', 'app.kovak', 'app.skuza.vodka', 'app.tequila.launcher'];
+const VODKA_APP = 'app.skuza.vodka';
+const LAUNCHER_CONFIG = 'launcher-config.json';
+// Larp More Better keeps every setting beside its launcher, one folder above the runtime.
+const LMB_CONFIG = 'lmb.toml';
 // VODKA's installer (scripts/vodka-setup.nsi): its uninstall key, else its default folder.
 const VODKA_KEY = 'Software/Microsoft/Windows/CurrentVersion/Uninstall/VODKA';
 const VODKA_DIR = 'VODKA';
@@ -93,6 +97,30 @@ function launcherOf(host) {
 
 const selectedRunner = (config) => (unquoted(config.OneClickRunnerId) || unquoted(config.SelectedRunnerId)).toLowerCase();
 
+// The paths a launcher made from VODKA's saved in `dir`: its folder under APPDATA, or its own when portable.
+const launcherPaths = (dir) => objectOr(objectOr(dir && readJson(path.join(dir, LAUNCHER_CONFIG))).paths);
+
+// LARP_DATA_DIR in the [overrides] of an lmb.toml, '' when it has none.
+function lmbDataDir(dir) {
+  const text = fsProbe.readStrictText(path.join(dir, LMB_CONFIG), MAX_JSON_BYTES) || '';
+  const section = /^\[overrides\][ \t]*(?:#.*)?$([\s\S]*?)(?=^\[|$(?![\s\S]))/m.exec(text);
+  const value = section && /^[ \t]*LARP_DATA_DIR[ \t]*=[ \t]*(?:'([^'\r\n]*)'|("(?:[^"\\\r\n]|\\.)*"))/m.exec(section[1]);
+  if (!value) return '';
+  try {
+    return value[2] ? JSON.parse(value[2]) : value[1];
+  } catch {
+    return '';
+  }
+}
+
+// The data folder the settings beside a runtime in `dir` choose: a portable launcher's, Larp More Better's.
+function movedData(host, dir) {
+  return [launcherPaths(dir).dataDir, lmbDataDir(dir)]
+    .map((value) => localOn(host, value))
+    .filter(Boolean)
+    .map((value) => path.resolve(dir, value));
+}
+
 // A runner's environment in launch-options.json: runners.<id>.env, or <id>.Env before AmericasLauncher 1.9.
 function runnerEnv(options, id) {
   const saved = objectOr(objectOr(options.runners)[id] || options[id]);
@@ -139,13 +167,14 @@ function recordedRoots(host) {
   const config = launcher ? launcher.config : {};
   const selected = selectedRunner(config);
   const vodkaKey = host.regValue && host.regValue('HKCU', VODKA_KEY, 'InstallLocation');
-  const vodka = readJson(under(host, 'APPDATA', VODKA_CONFIG));
+  const apps = LAUNCHER_APPS.map((app) => ({ id: app === VODKA_APP ? 'vodka' : '', paths: launcherPaths(under(host, 'APPDATA', app)) }));
   const pairs = [
     ...(launcher ? [...linkedRunners(host, config), ...builtRunners(host, launcher)] : []),
     ...(config.VodkaInstallDir ? [] : [['vodka', under(host, 'LOCALAPPDATA', VODKA_DIR)]]),
     ...Object.keys(RUNNERS).map((id) => [id, namedRoot(host, config, id)]),
     ['vodka', localOn(host, vodkaKey)],
-    ['vodka', vodka ? localOn(host, objectOr(vodka.paths).gameDir) : ''],
+    ...apps.map(({ id, paths }) => [id, path.dirname(localOn(host, paths.larpExe) || '.')]),
+    ...apps.map(({ id, paths }) => [id, localOn(host, paths.gameDir)]),
     ...DEFAULT_ROOTS.map((folder) => ['', under(host, 'LOCALAPPDATA', folder)]),
   ].filter(([, dir]) => dir && path.isAbsolute(dir));
   const first = pairs.filter(([id]) => selected && id === selected);
@@ -203,10 +232,10 @@ function dataDirs(host, { missing = false } = {}) {
         return values.filter((value) => root || path.isAbsolute(value)).map((value) => (root ? path.resolve(root.dir, value) : value));
       })
     : [];
-  const vodka = readJson(under(host, 'APPDATA', VODKA_CONFIG));
-  const chosen = [vodka ? localOn(host, objectOr(vodka.paths).dataDir) : '', launcher && localOn(host, launcher.config.VodkaRoot) ? path.join(localOn(host, launcher.config.VodkaRoot), 'data') : ''];
-  const defaults = [...LOCAL_DATA.map((folder) => under(host, 'LOCALAPPDATA', folder)), ...ROAMING_DATA.map((folder) => under(host, 'APPDATA', folder))];
-  const own = roots.flatMap(({ dir }) => [path.join(dir, 'data'), ...(path.basename(dir).toLowerCase() === 'bin' ? [path.join(path.dirname(dir), 'data')] : [])]);
+  const chosen = [...LAUNCHER_APPS.map((app) => localOn(host, launcherPaths(under(host, 'APPDATA', app)).dataDir)), launcher && localOn(host, launcher.config.VodkaRoot) ? path.join(localOn(host, launcher.config.VodkaRoot), 'data') : ''];
+  const defaults = [...LOCAL_DATA.map((folder) => under(host, 'LOCALAPPDATA', folder)), ...LAUNCHER_APPS.map((app) => under(host, 'APPDATA', `${app}/data`))];
+  const homes = roots.flatMap(({ dir }) => (path.basename(dir).toLowerCase() === 'bin' ? [dir, path.dirname(dir)] : [dir]));
+  const own = homes.flatMap((dir) => [...movedData(host, dir), path.join(dir, 'data')]);
   const known = [...moved, ...chosen, ...own, ...defaults].filter((dir) => dir && path.isAbsolute(dir));
   return [...new Set(known)].filter((dir) => missing || fsProbe.isDirectory(dir) || fsProbe.isDirectory(path.dirname(dir)));
 }
@@ -242,4 +271,4 @@ function selectedFolder(host, name, warn = () => {}) {
   return value ? path.resolve(root.dir, value) : '';
 }
 
-module.exports = { PROGRAMS, NOT_RUNTIME, GAME_EXE, readJson, isRuntimeFolder, programIn, programsOn, recordedRoots, dataDirs, gameFolder, selectedFolder };
+module.exports = { PROGRAMS, NOT_RUNTIME, GAME_EXE, readJson, isRuntimeFolder, programIn, programsOn, recordedRoots, dataDirs, movedData, gameFolder, selectedFolder };

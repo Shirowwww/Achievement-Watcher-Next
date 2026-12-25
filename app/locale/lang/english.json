@@ -380,6 +380,14 @@
           "name": "Tile size",
           "description": "Size of the game artwork in the library grid."
         },
+        "width": {
+          "name": "Tile width",
+          "description": "Width only, on top of the tile size. The artwork is cropped to fit."
+        },
+        "height": {
+          "name": "Tile height",
+          "description": "Height only, on top of the tile size. The artwork is cropped to fit."
+        },
         "density": {
           "name": "Space between tiles",
           "description": "Gap around each tile, horizontally and vertically. Set it to 0 for a grid with no gaps at all."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Accent",
     "theme-layer-accent-hint": "Buttons, highlights, progress",
     "theme-layers-more": "Fine-tuning",
+    "theme-stats-title": "Profile counters",
+    "theme-stats-hint": "Each color follows the theme until you pick one.",
+    "theme-stats-background": "Background",
+    "theme-stats-icons": "Icons",
+    "theme-stats-follow": "Follow the theme",
     "theme-fit-cover": "Cover",
     "theme-fit-contain": "Contain",
     "theme-fit-repeat": "Repeat",

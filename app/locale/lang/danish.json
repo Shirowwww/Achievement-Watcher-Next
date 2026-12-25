@@ -380,6 +380,14 @@
           "name": "Feltstørrelse",
           "description": "Størrelsen på spilgrafikken i bibliotekets gitter."
         },
+        "width": {
+          "name": "Feltbredde",
+          "description": "Kun bredden, oven i feltstørrelsen. Grafikken beskæres, så den passer."
+        },
+        "height": {
+          "name": "Felthøjde",
+          "description": "Kun højden, oven i feltstørrelsen. Grafikken beskæres, så den passer."
+        },
         "density": {
           "name": "Afstand mellem felter",
           "description": "Afstanden omkring hvert felt, vandret og lodret. Sæt den til 0 for et gitter helt uden mellemrum."
@@ -3045,6 +3053,11 @@
     "theme-layer-accent": "Accent",
     "theme-layer-accent-hint": "Knapper, fremhævninger, fremskridt",
     "theme-layers-more": "Finjustering",
+    "theme-stats-title": "Profiltællere",
+    "theme-stats-hint": "Hver farve følger temaet, indtil du vælger en.",
+    "theme-stats-background": "Baggrund",
+    "theme-stats-icons": "Ikoner",
+    "theme-stats-follow": "Følg temaet",
     "theme-fit-cover": "Dæk",
     "theme-fit-contain": "Tilpas",
     "theme-fit-repeat": "Gentag",

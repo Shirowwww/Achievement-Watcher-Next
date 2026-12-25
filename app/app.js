@@ -2053,6 +2053,8 @@ function applyLibraryChrome(achievement) {
   const list = $('#game-list');
   list
     .css('--library-scale', String(chrome.tileScale))
+    .css('--library-width-scale', String(chrome.tileWidth))
+    .css('--library-height-scale', String(chrome.tileHeight))
     .css('--library-gap-scale', String(chrome.density))
     .attr('data-tilt-deg', String(chrome.tiltDeg))
     .removeClass([...chrome.allClasses, ...chrome.allEffects].join(' '));
@@ -2170,7 +2172,7 @@ function importStepsText(game, text) {
   try {
     const payload = achievementSteps.parseImportText(text);
     const file = achievementSteps.sidecarFile();
-    const result = achievementSteps.importGame(achievementSteps.readMap(file), game, payload);
+    const result = achievementSteps.importGame(achievementSteps.readMap(file, { strict: true }), game, payload);
     achievementSteps.writeMap(file, result.map);
     $('#achievement .achievement[data-name]').each((index, el) => repaintAchievementSteps(game, $(el)));
     ipcRenderer.send('achievement-steps-changed', String(game.appid));
@@ -2185,6 +2187,8 @@ function importStepsText(game, text) {
     const message =
       err && err.code === 'NO_MATCH'
         ? t('steps-import-no-match', 'No achievement of this game is in this file.', "Aucun succès de ce jeu n'est dans ce fichier.")
+        : err && err.syscall // AW Next's own steps file is locked or cannot be written: the imported one is fine.
+        ? t('unexpected-error-message', 'An unexpected error has occurred', 'Une erreur inattendue est survenue')
         : t('steps-import-refused', 'This file is not an AW Next steps file.', "Ce fichier n'est pas un fichier d'étapes d'AW Next.");
     return { ok: false, message };
   }
@@ -3519,9 +3523,13 @@ function coverOverrideFor(appid, orientation) {
     if (recovered) {
       // Old SteamGridDB selections retain their content hash in the deleted cache filename. Restore
       // the exact CDN URL now; it no longer depends on steam_cache and can be downloaded again.
-      coverStore.set(id, recovered, orientation);
-      reloadCoverOverrides();
-      debug.log(`[cover] recovered SteamGridDB override for ${id}`);
+      try {
+        coverStore.set(id, recovered, orientation);
+        reloadCoverOverrides();
+        debug.log(`[cover] recovered SteamGridDB override for ${id}`);
+      } catch (err) {
+        debug.warn(`[cover] recovered override for ${id} not saved => ${(err && err.message) || err}`);
+      }
       return recovered;
     }
     // A pre-fix covers.db can still reference steam_cache after that cache was already removed.
@@ -10414,7 +10422,7 @@ var app = {
     try {
       const file = manualUnlock.sidecarFile();
       if (!file) return { changed: false };
-      let map = manualUnlock.readMap(file);
+      let map = manualUnlock.readMap(file, { strict: true });
       for (const name of names || []) {
         const result = manualUnlock.update(map, appid, source, name, action, at);
         map = result.map;
@@ -10903,15 +10911,17 @@ var app = {
     await attempt('files', () => {
       for (const entry of forgetGame.run(filePlan).errors) errors.push(`• ${entry.path} - ${entry.error}`);
     });
-    await attempt('settings', async () => {
-      emulatorSourceOverride.set(game.appid, null);
-      if (game.gameDir && appidOverride.get(game.gameDir)) appidOverride.set(game.gameDir, null);
-      if (progressMute.isMuted(game.appid)) progressMute.toggle(game.appid);
-      schemaLanguage.set(game.appid, null);
-      if (gameTitle.customTitle(game)) gameTitle.setCustomTitle(game, '');
-      await exeList.remove(String(game.appid));
-      gameIndex.remove(String(game.appid));
-    });
+    // One attempt each: a file locked for a moment must not keep the others from being cleared.
+    const settingsSteps = [
+      () => emulatorSourceOverride.set(game.appid, null),
+      () => game.gameDir && appidOverride.get(game.gameDir) && appidOverride.set(game.gameDir, null),
+      () => progressMute.isMuted(game.appid) && progressMute.toggle(game.appid),
+      () => schemaLanguage.set(game.appid, null),
+      () => gameTitle.customTitle(game) && gameTitle.setCustomTitle(game, ''),
+      () => exeList.remove(String(game.appid)),
+      () => gameIndex.remove(String(game.appid)),
+    ];
+    for (const step of settingsSteps) await attempt('settings', step);
 
     remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), {
       type: errors.length > 0 ? 'warning' : 'info',

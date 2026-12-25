@@ -10,6 +10,8 @@ const epicIdentity = require('../util/epicIdentity.js');
 const { ipcCall, ipcSend } = require('../util/ipcInvoke.js');
 const { writeFileAtomicSync } = require('../util/replaceFile.js');
 
+const UNKNOWN_TITLE = 'Unknown game';
+
 let gameList;
 let cacheRoot;
 let debug = { log() {}, warn() {}, error() {} };
@@ -156,16 +158,20 @@ module.exports.getCachedData = async () => undefined;
 module.exports.getGameData = async (cfg) => {
   const filePath = path.join(cacheRoot, 'steam_cache', 'schema', cfg.lang, `${cfg.appID}.db`);
   let result;
+  let list = [];
+  let title;
   try {
     if (fs.existsSync(filePath)) {
       result = JSON.parse(fs.readFileSync(filePath));
-      return result;
+      if (result.name !== UNKNOWN_TITLE) return result;
+      // Saved while no title was known: only the title is asked again, the list is kept.
+      title = await ipcCall('get-title-from-epic-id', { appid: cfg.appID }).catch(() => '');
+      if (!title) return result;
+      list = result.achievement.list;
     }
   } catch (err) {
     debug.log(`Failed to load cache file for ${cfg.appID}. Fetching updated info`);
   }
-  let list = [];
-  let title;
 
   let identity = null;
   try {
@@ -192,7 +198,7 @@ module.exports.getGameData = async (cfg) => {
       title = await getGameTitleFromMapping(gameSlug);
     } catch (err) {
       // The mapping may not contain new or custom ids; fall back to the cached egdata lookup.
-      title = (await ipcCall('get-title-from-epic-id', { appid: cfg.appID })) || 'Unknown game';
+      title = (await ipcCall('get-title-from-epic-id', { appid: cfg.appID })) || UNKNOWN_TITLE;
     }
   }
   if (!title) return result;
@@ -232,6 +238,7 @@ module.exports.getGameData = async (cfg) => {
           description: firstText(a.lockedDescription, a.unlockedDescription),
           icon: firstText(a.unlockedIconLink, a.lockedIconLink),
           icongray: firstText(a.lockedIconLink, a.unlockedIconLink),
+          ...(a.statThresholds ? { StatsThresholds: a.statThresholds } : {}),
         });
       }
     } catch (err) {

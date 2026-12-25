@@ -21,6 +21,7 @@ const { hostPath, listHosts, hostsFor, pathKey } = require(path.join(__dirname, 
 const recompLauncher = require(path.join(__dirname, '..', 'util', 'recompLauncher.js'));
 const runners = require(path.join(__dirname, 'gta6Runners.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
+const gta6Pack = require(path.join(__dirname, 'gta6Pack.js'));
 
 const SOURCE = 'Meritline';
 const TYPE = 'meritline';
@@ -39,13 +40,15 @@ const LANGUAGE_ALIASES = { latam: 'spanish' };
   and Local Achievements (its mods folder: one file of [[named]] parts).
 */
 const TITLE_ID = '7952987A';
+const SUMONOIR_DIR = 'achievements';
 const RECORDS = [
-  ['achievements', STATE_FILE],
+  [SUMONOIR_DIR, STATE_FILE],
   [TITLE_ID, 'achievements.json'],
   [TITLE_ID, 'achievements.txt'],
 ];
 // Mod folders under LOCALAPPDATA: Achievements Enhanced, and the SumoNoir mod when the runtime names no data folder.
-const MOD_DIRS = [['GTA VI Achievements Enhanced'], ['larp', 'achievements']];
+const SUMONOIR_DEFAULT = ['larp', SUMONOIR_DIR];
+const MOD_DIRS = [['GTA VI Achievements Enhanced'], SUMONOIR_DEFAULT];
 const LOCAL_MOD = 'local_achievements.dll';
 const LOCAL_MOD_FILES = [
   ['Local-interactives', 'local_achievements.txt'],
@@ -64,7 +67,7 @@ const MOD_MARKER = Buffer.from('VICTORY_ACH_DIR');
 const MAX_MOD_BYTES = 96 * 1024 * 1024;
 const MOD_CHUNK = 1024 * 1024;
 const MAX_MOD_VERDICTS = 64;
-const ROW = /^(\d+)\s+(\d+)(?:\s+(\d+))?$/;
+const ROW = /^(\d+)\s+(\d+)(?:\s+(\d+)(?:\s+(imported))?)?$/;
 /*
   Meritline 1.5 (src/storage.rs) gives a runtime it does not know by name a store of its own,
   LOCALAPPDATA\<exe stem>\Achievements, once that store holds anything; Darner's from its first start.
@@ -137,6 +140,41 @@ function ownStoreStems(hosts, ports) {
   return [...new Set([...OWN_STORE_STEMS, ...programs.map(ownStoreStem)].filter(Boolean))].sort();
 }
 
+// The data folders of the runtimes on `host`, and of those in `folders`, as their own settings place them.
+const dataFolders = (host, folders, missing = false) => [...runners.dataDirs(host, { missing }), ...folders.flatMap((dir) => [...runners.movedData(host, dir), path.join(dir, 'data')])];
+
+// Where the SumoNoir mod may sit and keep its progress, for the pack a player adds to it.
+function packPlaces(hosts = listHosts(), program = '') {
+  const places = hosts.map((host) => {
+    const programs = [...new Set([program, ...runners.programsOn(host), indexedProgram()].filter(Boolean))];
+    const own = hostPath(host, 'LOCALAPPDATA', ...SUMONOIR_DEFAULT);
+    return {
+      modDirs: modsFolders(programs, [host]).filter((dir) => fsProbe.isDirectory(path.join(dir, 'achievements')) && !isMeritlineDll(path.join(dir, MOD_FILE.at(-1)))),
+      progressDirs: [...dataFolders(host, programs.flatMap(runtimeDirs)).map((dir) => path.join(dir, SUMONOIR_DIR)), own].filter((dir) => dir && fsProbe.isDirectory(dir)),
+    };
+  });
+  return { modDirs: [...new Set(places.flatMap((place) => place.modDirs))], progressDirs: [...new Set(places.flatMap((place) => place.progressDirs))] };
+}
+
+// The player's pack for `data`'s runtime, null without one or when it cannot be read: the bundled list then stands.
+function packFor(data, lang) {
+  try {
+    return gta6Pack.read(packPlaces(listHosts(), data && data.exe), lang);
+  } catch (err) {
+    debug.warn(`[meritline] achievement pack not read: ${err.message || err}`);
+    return null;
+  }
+}
+
+// What a finished list depends on besides the progress files.
+function packFiles(data) {
+  try {
+    return gta6Pack.watchedPaths(packPlaces(listHosts(), data && data.exe));
+  } catch {
+    return [];
+  }
+}
+
 /*
   The files of the recorders other than Meritline on `host`, a missing one included beside a runtime that
   may write it; with `missing`, those of every folder a recorder may still create.
@@ -145,7 +183,7 @@ function recordFiles(host, programs, missing) {
   const own = MOD_DIRS.map((dir) => hostPath(host, 'LOCALAPPDATA', ...dir)).filter((dir) => dir && (missing || fsProbe.isDirectory(dir)));
   const folders = programs.flatMap(runtimeDirs);
   const mods = modsFolders(programs, [host]);
-  const data = [...runners.dataDirs(host, { missing }), ...folders.map((dir) => path.join(dir, 'data'))];
+  const data = dataFolders(host, folders, missing);
   return [
     ...data.flatMap((dir) => RECORDS.map((record) => path.join(dir, ...record))),
     ...own.map((dir) => path.join(dir, STATE_FILE)),
@@ -224,7 +262,10 @@ function jsonRows(text) {
     return null;
   }
   if (!saved || saved.schema !== 1 || !saved.entries || typeof saved.entries !== 'object') return null;
-  return Object.entries(saved.entries).map(([id, entry]) => `${id} ${Math.trunc(Number(entry && entry.percent) || 0)} ${Math.trunc(Number(entry && entry.unlocked_at) || 0)}`);
+  return Object.entries(saved.entries).map(([id, entry]) => {
+    const row = `${id} ${Math.trunc(Number(entry && entry.percent) || 0)} ${Math.trunc(Number(entry && entry.unlocked_at) || 0)}`;
+    return entry && entry.imported === true ? `${row} imported` : row; // taken over from another recorder's save
+  });
 }
 
 // The [[achievements.txt]] part of a file made of named parts, null when it has parts but not that one.
@@ -258,7 +299,7 @@ function parseProgress(text) {
     }
     const row = ROW.exec(line);
     if (!row) continue;
-    const [id, percent, written] = row.slice(1).map((value) => Number(value || 0));
+    const [id, percent, written] = row.slice(1, 4).map((value) => Number(value || 0));
     // 1 stands for an unknown time in the SumoNoir mod.
     const time = written === 1 ? 0 : written;
     if (id < 1 || id > COUNT) continue;
@@ -266,6 +307,7 @@ function parseProgress(text) {
     progress.set(id, {
       percent: Math.max(known.percent, Math.min(percent, 100)),
       time: time === 0 ? known.time : known.time === 0 ? time : Math.min(known.time, time),
+      ...(row[4] ? { imported: true } : {}),
     });
   }
   if (!header && progress.size === 0) throw new Error('no Meritline header and no progress row');
@@ -559,13 +601,16 @@ async function getGameData(data, lang = 'english') {
   }
   const text = textFor(lang);
   const english = SCHEMA.text.english;
+  const pack = packFor(data, lang);
   const list = SCHEMA.achievements.map((entry, index) => {
-    const icon = art.pictureOf(PICTURES, entry, dataRoot());
+    const own = pack ? pack.pictureOf(entry.name) : '';
+    const icon = own ? art.fileUrl(own) : art.pictureOf(PICTURES, entry, dataRoot());
+    const [displayName, description] = (pack && pack.names.get(entry.name)) || text[index];
     return {
       name: entry.name,
-      displayName: text[index][0],
-      description: text[index][1],
-      hidden: 0,
+      displayName,
+      description,
+      hidden: pack && pack.hidden.has(entry.name) ? 1 : 0,
       gamerscore: entry.gamerscore,
       icon,
       icongray: icon,
@@ -606,6 +651,7 @@ module.exports = {
   setDataRoot,
   initDebug,
   stateFiles,
+  packFiles,
   stateFile,
   parseProgress,
   readProgress,
