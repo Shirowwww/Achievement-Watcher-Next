@@ -1422,7 +1422,7 @@ function ghConfirmFiles({ title, message, plan, action, extra = '' }) {
 async function ghRewriteAchievementSchema(appid, game, { report = null, bulk = false } = {}) {
   const writableAppid = ghWritableAppid(appid, game);
   const { report: diagnosed, goldberg: diagnosedGoldberg } = ghDiagnosedGoldberg(report);
-  const advanced = !bulk && ghUsesGenerator();
+  const advanced = ghUsesGenerator();
   // Asked for by the user, and the panel promises the missing icons: never gated on the automatic-repair setting.
   const plan = gameHealthRepair.planSchemaRewrite({
     steamSettings: (diagnosedGoldberg && diagnosedGoldberg.steamSettings) || game.steamSettings,
@@ -1463,7 +1463,7 @@ async function ghRewriteAchievementSchema(appid, game, { report = null, bulk = f
       appid: writableAppid,
       cacheDir: getUserDataPath(),
       advanced,
-      genEmu: advanced ? require(path.join(appPath, 'parser/genEmuConfig.js')) : null,
+      genEmu: advanced && !bulk ? require(path.join(appPath, 'parser/genEmuConfig.js')) : null,
       toolCacheDir: healthToolCaches.toolCacheDir(getUserDataPath(), 'emuConfig'),
       log: debug,
     });
@@ -1638,8 +1638,8 @@ async function repairAllSafely(games, onProgress) {
   if (confirmed !== 1) return false;
   const repairs = { [gameHealth.ACTION.REPAIR_DATA]: ghRewriteAchievementSchema, [gameHealth.ACTION.WRITE_CONFIG]: ghCompleteEmulatorSettings };
   const { fixed } = await repairAll.run({
-    // An online-fix game is only ever repaired on its own, as in Settings > Advanced > Fix all games.
-    games: games.filter((game) => !(game.gameDir && crackLoaderDetect.servesOnlinePlay(game.gameDir))),
+    // A game another crack serves (online fixes included) has no emulator section in its report: skipped there.
+    games,
     inspect: async (game) => {
       const report = gameHealth.deriveHealth(await collectGameHealthSignals(game.appid, { readOnly: true }));
       rememberGameHealthState(game.appid, report.state);

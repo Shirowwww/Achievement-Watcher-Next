@@ -50,6 +50,16 @@ test('Advanced steam_settings with a saved sign-in takes the generator definitio
   assert.deepEqual(schemaReference.cached({ appid: '3010850', cacheDir }).origin, 'generate_emu_config', 'kept for the next diagnosis');
 });
 
+test('Advanced steam_settings keeps an earlier generator result when the generator is withheld', async () => {
+  const cacheDir = path.join(tmp, 'cache-kept');
+  const genEmu = fakeGenerator({ achievements: [tied('A', 'a_stat', 5)] });
+  const fetchCommunityStats = async () => ({ progress: [tied('A', 'wrong', 1)], stats: [] });
+  await schemaReference.load({ appid: '3010850', cacheDir, advanced: true, genEmu, fetchCommunityStats });
+  const reference = await schemaReference.load({ appid: '3010850', cacheDir, advanced: true, genEmu: null, fetchCommunityStats });
+  assert.equal(reference.origin, 'generate_emu_config');
+  assert.equal(schemaReference.cached({ appid: '3010850', cacheDir }).origin, 'generate_emu_config');
+});
+
 test('without a saved sign-in the generator is not run and the public list is used', async () => {
   const genEmu = fakeGenerator({ signedIn: false });
   const reference = await schemaReference.load({ appid: '480', cacheDir: path.join(tmp, 'cache-b'), advanced: true, genEmu, fetchCommunityStats: async () => ({ progress: [tied('A', 's', 2)], stats: [] }) });

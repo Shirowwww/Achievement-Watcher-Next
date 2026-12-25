@@ -82,14 +82,15 @@ async function fromGenerator({ appid, genEmu, toolCacheDir, log }) {
 }
 
 /*
-  Load and cache the reference. `advanced` is Settings' steamSettingsMode === 'advanced'; `genEmu`
+  Load and cache the reference. `advanced` is Settings' steamSettingsMode === 'advanced'; without a
+  `genEmu` it only keeps what an earlier generator run saved. `genEmu`
   and `fetchCommunityStats` are injected so this runs without a network in tests.
 */
 async function load({ appid, cacheDir, advanced = false, genEmu = null, toolCacheDir = null, fetchCommunityStats = statProgress.fetchCommunityStats, log = noopLog } = {}) {
   if (!/^[0-9]+$/.test(String(appid || ''))) return empty();
-  if (advanced && genEmu) {
+  if (advanced) {
     try {
-      const generated = await fromGenerator({ appid, genEmu, toolCacheDir, log });
+      const generated = genEmu ? await fromGenerator({ appid, genEmu, toolCacheDir, log }) : null;
       if (generated && (generated.progress.length > 0 || generated.stats.length > 0)) {
         save(cacheDir, appid, generated);
         return generated;
