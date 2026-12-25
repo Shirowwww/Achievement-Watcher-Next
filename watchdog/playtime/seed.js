@@ -27,12 +27,10 @@ function buildBinaryIndex(gameIndex) {
   if (!gameIndex || typeof gameIndex[Symbol.iterator] !== 'function') return byProcessName;
 
   const add = (processName, game) => {
-    let matches = byProcessName.get(processName);
-    if (!matches) {
-      matches = [];
-      byProcessName.set(processName, matches);
-    }
-    matches.push(game);
+    const matches = byProcessName.get(processName);
+    // A literal holds one slot; pushing to an empty array reserves 17, for 200,000 names in a large catalogue.
+    if (matches) matches.push(game);
+    else byProcessName.set(processName, [game]);
   };
 
   for (const game of gameIndex) {

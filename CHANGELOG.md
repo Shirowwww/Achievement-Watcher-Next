@@ -64,6 +64,13 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Missing unlock popups on a PC with a very large game list.** The background process could run out of
+  memory in the middle of an unlock and restart without showing it. It now keeps a single copy of
+  the list.
+- **"Achievement data is incomplete" that no repair could clear.** An achievement Steam itself publishes
+  without a description no longer counts as a problem in Game Health.
+- **One card after the GOG achievement fix.** A game added by hand no longer shows a second time once the fix
+  is applied: its card reads the GOG achievements and keeps its playtime, name and cover.
 - **The GOG achievement fix on repacks without GOG's info file.** A repack that dropped `goggame-<id>.info`
   was never offered the fix, in the right-click menu or in Game Health. AW Next now recognizes the copy by
   its files and asks GOG's database which game it is when you apply the fix. If GOG has no clear answer,

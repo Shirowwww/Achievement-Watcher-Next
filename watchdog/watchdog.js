@@ -257,7 +257,7 @@ const {
   platinumLastOrder,
   newUnknownUnlocks,
 } = require('./util/achievementIndex.js');
-const { createIndexedGameLookup } = require(sharedAppModulePath('util/indexedGameLookup.js'));
+const { sharedIndexedGameLookup } = require(sharedAppModulePath('util/indexedGameLookup.js'));
 const { runXboxPoll, matchesActiveXboxPoll, xboxTitleForGame, startPollLoop, stopPollLoop, finishPollLoop } = require('./util/xboxPolling.js');
 const { createEpicPolling } = require('./util/epicPolling.js');
 const { createEpicAccountRequest } = require('./util/epicAccountRequest.js');
@@ -675,12 +675,8 @@ function findLocalProgressSchema(appID, game, tableId = appID) {
   return schema;
 }
 
-const indexedGameLookup = createIndexedGameLookup({
-  getFiles: () => gameIndexFiles(userDataDir()),
-});
-
 function findIndexedGame(appID) {
-  return indexedGameLookup(appID);
+  return sharedIndexedGameLookup(gameIndexFiles(userDataDir()))(appID);
 }
 
 function mergeIndexedGameMetadata(game, appID) {

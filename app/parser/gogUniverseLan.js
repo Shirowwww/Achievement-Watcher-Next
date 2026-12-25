@@ -221,6 +221,11 @@ function plainGogCopy(dir, { exe = '', steamAppid = '' } = {}) {
   return answered ? null : target;
 }
 
+// Whether the fix is on the disk now: undoing it removes the server but not the record of the install.
+function isInPlace(gameDir) {
+  return findGalaxyDlls(gameDir).some((dll) => fs.existsSync(path.join(path.dirname(dll.file), SERVER_NAMES[dll.arch])));
+}
+
 const RECORDED_INSTALLS_TTL_MS = 60 * 1000;
 let recordedInstalls = { at: 0, dirs: [] };
 
@@ -642,6 +647,8 @@ function readAchievements({ localAppData, gogAppId }) {
   }
 }
 
+const hasEarned = (save) => Object.values(readAchievements(save) || {}).some((entry) => entry.earned);
+
 // ---------------------------------------------------------------------------
 // Persisted install registry: which game folders were repaired with UniverseLAN, so scan() can find
 // them again without re-walking the library - a cracked install has no launcher registry of its own
@@ -843,6 +850,8 @@ module.exports = {
   findGogAppId,
   findGogInstallRoot,
   isGogCopy,
+  isInPlace,
+  hasEarned,
   versionParts,
   versionsMatch,
   releaseForSdkVersion,

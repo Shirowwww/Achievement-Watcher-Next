@@ -1639,7 +1639,10 @@ function diagnose({ gameDir, appid, schema, exe = '', savesRoots = defaultSavesR
     );
   }
 
-  const blankDesc = parsed.filter((a) => a && gbeSchema.blankText(a.description)).length;
+  // Steam itself publishes some achievements without a description: only a blank the known list can
+  // fill is worth a warning, or the rewrite it offers would never clear it.
+  const described = new Map(schemaList.map((a) => [String(a.name).toUpperCase(), !gbeSchema.blankText(a.description)]));
+  const blankDesc = parsed.filter((a) => a && gbeSchema.blankText(a.description) && described.get(String(a.name).toUpperCase()) !== false).length;
   if (blankDesc > 0) add('warning', 'BLANK_DESCRIPTIONS', `${blankDesc} achievement(s) have no description.`);
 
   // The schema can be perfectly valid while every achievement still shows locked: that just means

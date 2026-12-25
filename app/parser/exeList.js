@@ -4,7 +4,7 @@ const path = require('path');
 const { isPlaceholderClaim, pickBestClaim } = require('../util/claimCollision.js');
 const sourceIdentity = require('../util/sourceIdentity.js');
 const { knownUserDataDir, userDataDir } = require('../util/userDataPath.js');
-const { createIndexedGameLookup } = require('../util/indexedGameLookup.js');
+const { sharedIndexedGameLookup } = require('../util/indexedGameLookup.js');
 const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 const { exeHintsFor } = require('./exeHints.js');
 const fs = require('fs');
@@ -34,21 +34,10 @@ module.exports.list = getCurrentList;
   library resolved. One parse per change of the file (stamped), never a write, and an unknown data
   folder falls back to the default one instead of throwing: a read here must never break a toast.
 */
-const lookups = new Map();
-
-function lookupFor(file) {
-  let lookup = lookups.get(file);
-  if (!lookup) {
-    lookup = createIndexedGameLookup({ getFiles: () => [file] });
-    lookups.set(file, lookup);
-  }
-  return lookup;
-}
-
 function configuredExecutable(appid, { file = exeListFile(userDataDir()) } = {}) {
   const id = String(appid == null ? '' : appid).trim();
   if (!id) return '';
-  const entry = lookupFor(file)(id);
+  const entry = sharedIndexedGameLookup([file])(id);
   return entry && entry.exe ? String(entry.exe) : '';
 }
 

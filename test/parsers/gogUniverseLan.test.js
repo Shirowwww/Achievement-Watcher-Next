@@ -708,8 +708,12 @@ test('a GOG copy without its marker is offered the fix, gets it under its GOG id
   const servers = serverCandidates(gogUniverseLan.readInstalls(fix.userDataPath), gogUniverseLan.findGalaxyDlls);
   assert.ok(servers.some((file) => fs.existsSync(file)), 'the Watchdog finds the server to start');
 
+  assert.equal(gogUniverseLan.isInPlace(gameDir), true);
   repairJournal.undo({ userDataPath: fix.userDataPath, appid: 'manual-1' });
   assert.equal(fs.existsSync(marker), false);
+  assert.equal(gogUniverseLan.isInPlace(gameDir), false);
+  const save = path.join(fix.localAppData, 'UniverseLAN', CYBERPUNK.gogAppId, 'UniverseLANData');
+  assert.equal(fix.gogFixTarget('manual-1', { ...game, dataPath: save })?.root, gameDir, 'its own save does not stop the fix being applied again');
   assert.deepEqual(fs.readFileSync(path.join(gameDir, 'bin', 'x64', 'Galaxy64.dll')), original);
 });
 

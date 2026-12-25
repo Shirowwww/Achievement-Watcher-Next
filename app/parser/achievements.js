@@ -947,6 +947,30 @@ function adoptManualSaveSources(data, manualRecord, storeAppId) {
   return adopted;
 }
 
+/*
+  Takes out of `data` the UniverseLAN-repaired install an executable the player picked lives in: the
+  hand-added card reads its save and keeps its own id, with all that is stored under it. Null when
+  there is none, or when the fix was undone before anything was unlocked.
+*/
+function takeUniverseLanInstall(data, exe) {
+  if (typeof exe !== 'string' || !path.isAbsolute(exe)) return null;
+  const index = data.findIndex((record) => record?.data?.type === 'gogUniverseLan' && isPathWithin(exe, record.data.gameDir));
+  if (index < 0) return null;
+  const [install] = data.splice(index, 1);
+  const inPlace = gogUniverseLan.isInPlace(install.data.gameDir);
+  return inPlace || gogUniverseLan.hasEarned(install.data) ? { ...install.data, inPlace } : null;
+}
+
+// That install's save, as gog.js lists one, on the hand-added card.
+function universeLanSaveOf(manualRecord, { localAppData, gogAppId, title, inPlace }) {
+  return {
+    appid: manualRecord.appid,
+    source: 'UniverseLAN',
+    steamappid: manualRecord.steamappid,
+    data: { type: 'file', path: path.dirname(gogUniverseLan.achievementsIniPath({ localAppData, gogAppId })), localAppData, gogAppId, title, inPlace },
+  };
+}
+
 // Collect the roots shown in Settings; Smart Find persists automatic detections there first, so a scan never reaches into an invisible Desktop or drive location.
 async function goldbergScanRoots(scope = _activeScanScope) {
   const roots = [];
@@ -4057,6 +4081,15 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
         }
         let storeAppId = /^\d+$/.test(entry.storeAppId) ? entry.storeAppId : '';
         const isConsole = /playstation|xbox|nintendo|switch/i.test(String(entry.platform || ''));
+        const repaired = takeUniverseLanInstall(data, entry.exe);
+        // GOG's own id says which game this is better than the title does.
+        if (!storeAppId && repaired) {
+          try {
+            storeAppId = String((await gog.steamIdForGogId(repaired.gogAppId)) || '');
+          } catch (err) {
+            debug.log(`[manual-games] no Steam release looked up for GOG id ${repaired.gogAppId}: ${err.message || err}`);
+          }
+        }
         // The AppID field is optional and most people leave it empty, so the title is the only
         // thing left to go on. Resolved exactly the way the card's schema is resolved further
         // down, so a manual entry cannot end up listing achievements it can never fill in. Asked
@@ -4083,6 +4116,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
         const adopted = adoptManualSaveSources(data, record, storeAppId);
         if (adopted.length > 0) {
           debug.log(`[manual-games] "${entry.title}" took over ${adopted.length} save source(s) found under Steam AppID ${storeAppId}`);
+        }
+        if (repaired) {
+          data.push(universeLanSaveOf(record, repaired));
+          debug.log(`[manual-games] "${entry.title}" took over the UniverseLAN save of GOG id ${repaired.gogAppId}`);
         }
       }
     } catch (err) {
@@ -4321,7 +4358,7 @@ async function borrowSteamCategories(game, appid, option) {
   }
 }
 
-async function readManualSchema(appid, { option }) {
+async function readManualSchema(appid, { option, appids = [] }) {
   const requestedTitle = appid.name || path.basename(appid.data.exe || '', path.extname(appid.data.exe || ''));
   let steamappid = /^\d+$/.test(String(appid.data.storeAppId || '')) ? String(appid.data.storeAppId) : '';
   // Same answer discovery already settled on, so the schema and the save folders it took over
@@ -4341,7 +4378,12 @@ async function readManualSchema(appid, { option }) {
       /* no Steam schema: the entry below is built from community art */
     }
   }
-  if (!game) game = await manualPlaceholderGame(appid, requestedTitle);
+  if (!game) {
+    game = await manualPlaceholderGame(appid, requestedTitle);
+    // A game only GOG sells: the list is what UniverseLAN has written so far.
+    const universeLan = appids.find((record) => record.source === 'UniverseLAN' && record.data.gogAppId);
+    if (universeLan) game.achievement = gogUniverseLan.getGameData(universeLan).achievement;
+  }
   game.appid = appid.appid;
   game.steamappid = steamappid || undefined;
   game.name = game.name || requestedTitle;
@@ -5009,6 +5051,13 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
           debug.log(`[${appid.appid}] emulator auto-detect on resolved gameDir failed => ${err}`);
         }
       }
+    }
+
+    // UniverseLAN records this game's unlocks: a Steam emulator left in the folder, or none, says nothing.
+    if (dataType === 'manual' && appids.some((record) => record.source === 'UniverseLAN' && record.data.inPlace)) {
+      game.universeLan = true;
+      delete game.hasSteamApiDll;
+      delete game.noUnlockSource;
     }
 
     // With an emulator in the folder the achievements are Steam's, and so is the card.
@@ -6462,6 +6511,8 @@ module.exports._internal = {
   isOfficialLauncherInstall: (dir) => launcherDetect.isOfficialLauncherInstall(dir),
   dropSteamOwnedRecords,
   adoptManualSaveSources,
+  takeUniverseLanInstall,
+  universeLanSaveOf,
   readRecordUnlocks,
   NO_RECORD_TO_READ,
   isLibraryLikeFolderName: (name) => saveRoots.isLibraryLikeFolderName(name),

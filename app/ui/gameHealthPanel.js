@@ -354,7 +354,8 @@ async function collectGameHealthSignals(appid, { readOnly = false, askSteam = !r
   let emulated = false;
   // ColdClient is GBE underneath: its own steam_settings is diagnosed, the game stays loader-served.
   const coldClientServed = !!foreignLoader && foreignLoader.name === 'ColdClient';
-  if (!isConsole && !ownRuntime && !isUbisoft && (!foreignLoader || coldClientServed) && gameDirExists) {
+  // With the GOG fix in place (game.universeLan), a Steam emulator left in the folder records nothing.
+  if (!isConsole && !ownRuntime && !isUbisoft && !game.universeLan && (!foreignLoader || coldClientServed) && gameDirExists) {
     try {
       const emu = fromProbe(probe && probe.emulator, () => goldberg.detectEmulator(gameDir));
       const hasSetupOnDisk = gameHealth.hasEmulatorSetup(emu, {
@@ -524,6 +525,8 @@ function gogCopySignal(gameDir, exe, saveSources, steamAppid) {
 // Whether the emulator wrote in this save. The empty folders and the locked list AW Next leaves there
 // with the GBE fix are not its writing.
 function holdsSave(entry) {
+  // UniverseLAN is the GOG fix's own save, not a Steam emulator's: it can be applied again after an undo.
+  if (/[\\/]UniverseLANData[\\/]?$/i.test(entry.path)) return false;
   try {
     if (!fs.statSync(entry.path).isDirectory()) return true;
     const seed = require(path.join(appPath, 'util/runtimeSaveSeed.js'));

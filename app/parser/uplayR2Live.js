@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { userDataDir } = require('../util/userDataPath.js');
-const { createIndexedGameLookup } = require('../util/indexedGameLookup.js');
+const { sharedIndexedGameLookup } = require('../util/indexedGameLookup.js');
 const { gameIndexFiles: gameIndexFilesOf } = require('../util/dataLayout.js');
 const uplaySteamTable = require('./uplaySteamTable.js');
 
@@ -201,18 +201,6 @@ function steamAppIdForUplayId(uplayId, { files = gameIndexFiles(), siblingLookup
   return siblingMatch;
 }
 
-// One cache per file list, so a caller passing its own files (tests) never shares the default one.
-const uplayIndexes = new Map();
-function uplayIndex(files) {
-  const cacheKey = files.join('|');
-  let lookup = uplayIndexes.get(cacheKey);
-  if (!lookup) {
-    lookup = createIndexedGameLookup({ getFiles: () => files });
-    uplayIndexes.set(cacheKey, lookup);
-  }
-  return lookup;
-}
-
 /*
   Is this Steam AppID a Ubisoft product the app has mapped? A repaired Uplay R2 setup redirects its
   save into GSE Saves, a root watched WITHOUT the uplayR2 flag because Steam emulators share it, so
@@ -224,22 +212,14 @@ function isUplayR2SteamAppId(appid, { files = gameIndexFiles() } = {}) {
   if (!key) return false;
   // Called on EVERY unlock of EVERY platform, so it reads through the mtime-stamped cache the other
   // index readers use rather than re-parsing the whole library index each time.
-  const found = uplayIndex(files)(key);
+  const found = sharedIndexedGameLookup(files)(key);
   return !!(found && String(found.uplayId || ''));
 }
 
 // Does an index row say this Steam release is a Ubisoft product? A hand-added card is keyed
 // manual-<hash> and keeps the Steam appid in `steamappid`, so the by-appid lookup misses it.
 function indexedUplaySteamRelease(steamAppid, files) {
-  for (const file of files) {
-    try {
-      const list = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (Array.isArray(list) && list.some((game) => game && String(game.steamappid || '') === steamAppid && String(game.uplayId || ''))) return true;
-    } catch {
-      /* game index files are optional */
-    }
-  }
-  return false;
+  return sharedIndexedGameLookup(files).some((game) => String(game.steamappid || '') === steamAppid && String(game.uplayId || ''));
 }
 
 /*

@@ -18,74 +18,87 @@ function fileStamp(fs, file) {
   }
 }
 
-function sameStamps(previous, next) {
+function sameStamp(previous, next) {
   return (
-    Array.isArray(previous) &&
-    previous.length === next.length &&
-    previous.every(
-      (stamp, index) =>
-        stamp.file === next[index].file &&
-        stamp.mtimeMs === next[index].mtimeMs &&
-        stamp.ctimeMs === next[index].ctimeMs &&
-        stamp.size === next[index].size &&
-        stamp.missing === next[index].missing &&
-        stamp.unavailable === next[index].unavailable
-    )
+    !!previous &&
+    previous.mtimeMs === next.mtimeMs &&
+    previous.ctimeMs === next.ctimeMs &&
+    previous.size === next.size &&
+    previous.missing === next.missing
   );
 }
 
-function buildIndex(files, stamps, fs) {
+// One file's rows by appid, the first of each kept. `retry`: a failed read of an existing file may only
+// be an antivirus or locking race, so it is not cached until the timestamp changes.
+function readRows(file, stamp, fs) {
   const byAppid = new Map();
-  let retry = false;
-
-  for (let index = 0; index < files.length; index += 1) {
-    const file = files[index];
-    if (stamps[index].missing) continue;
-    try {
-      const list = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (!Array.isArray(list)) continue;
-
-      // Array.find returned the first duplicate in each file. Later files keep their established
-      // cfg-over-schema priority, so apply each file's first matches only after reading it whole.
-      const firstInFile = new Map();
-      for (const game of list) {
-        if (!game) continue;
-        const key = String(game.appid);
-        if (!firstInFile.has(key)) firstInFile.set(key, game);
-      }
-      for (const [key, game] of firstInFile) byAppid.set(key, game);
-    } catch {
-      // A failed read of an existing file may only be an antivirus/locking race, not a real deletion.
-      // Don't cache that failure forever just because the timestamp hasn't changed; retry next event.
-      retry = true;
+  if (stamp.missing) return { byAppid, retry: false };
+  try {
+    const list = JSON.parse(fs.readFileSync(file, 'utf8'));
+    for (const game of Array.isArray(list) ? list : []) {
+      if (!game) continue;
+      const key = String(game.appid);
+      if (!byAppid.has(key)) byAppid.set(key, game);
     }
+    return { byAppid, retry: false };
+  } catch {
+    return { byAppid, retry: true };
   }
-
-  return { byAppid, retry };
 }
 
-// A Watchdog save event can arrive many times per second. The app's two game index files are large
-// and normally unchanged between events, so parse them only when their filesystem signature changes.
+/*
+  A Watchdog save event can arrive many times per second, and the catalogue half of the game index can
+  hold 100,000 rows: each file is parsed again only when its own filesystem signature changes.
+*/
 function createIndexedGameLookup({ getFiles, fs = require('fs') }) {
-  let stamps;
-  let byAppid = new Map();
+  const cached = new Map(); // file -> { stamp, byAppid }
 
-  return (appID) => {
+  const refresh = () => {
     const files = getFiles();
-    const nextStamps = files.map((file) => fileStamp(fs, file));
-    if (nextStamps.some((stamp) => stamp.unavailable)) {
-      // Do not replace a useful cache with an empty one on a transient stat failure. Clearing the
-      // stamp makes the next save event retry immediately once the file becomes readable again.
-      stamps = undefined;
-      return byAppid.get(String(appID));
+    for (const file of cached.keys()) if (!files.includes(file)) cached.delete(file);
+    for (const file of files) {
+      const stamp = fileStamp(fs, file);
+      const known = cached.get(file);
+      if (stamp.unavailable) {
+        // A transient stat failure keeps the last good rows, and the next event retries.
+        if (known) known.stamp = undefined;
+        continue;
+      }
+      if (known && sameStamp(known.stamp, stamp)) continue;
+      const { byAppid, retry } = readRows(file, stamp, fs);
+      cached.set(file, { stamp: retry ? undefined : stamp, byAppid });
     }
-    if (!sameStamps(stamps, nextStamps)) {
-      const next = buildIndex(files, nextStamps, fs);
-      byAppid = next.byAppid;
-      stamps = next.retry ? undefined : nextStamps;
-    }
-    return byAppid.get(String(appID));
+    return files;
   };
+
+  const lookup = (appID) => {
+    const key = String(appID);
+    // Later files win: the user's own index over the catalogue.
+    for (const file of refresh().slice().reverse()) {
+      const rows = cached.get(file);
+      if (rows && rows.byAppid.has(key)) return rows.byAppid.get(key);
+    }
+    return undefined;
+  };
+  lookup.some = (predicate) => {
+    refresh();
+    for (const { byAppid } of cached.values()) for (const game of byAppid.values()) if (predicate(game)) return true;
+    return false;
+  };
+  return lookup;
 }
 
-module.exports = { createIndexedGameLookup };
+// One lookup per file list for the whole process: each module holding its own copy of a large
+// catalogue is what ran the Watchdog out of memory in the middle of an unlock.
+const shared = new Map();
+function sharedIndexedGameLookup(files) {
+  const key = files.join('|');
+  let lookup = shared.get(key);
+  if (!lookup) {
+    lookup = createIndexedGameLookup({ getFiles: () => files });
+    shared.set(key, lookup);
+  }
+  return lookup;
+}
+
+module.exports = { createIndexedGameLookup, sharedIndexedGameLookup };

@@ -3430,9 +3430,10 @@ function launchWatchdog() {
   }
 
   // Run the monitor under Electron's own Node (ELECTRON_RUN_AS_NODE; replaces the bundled node.exe),
-  // with a 128 MB V8 ceiling - the watchdog is a lightweight event-driven process. Its allocations
-  // come in small bursts, so a 1 MB young generation is enough: measured 3 MB less resident, no CPU.
-  const nodeOpts = [process.env.NODE_OPTIONS, '--max-old-space-size=128', '--max-semi-space-size=1'].filter(Boolean).join(' ');
+  // with a 256 MB V8 ceiling: a limit, not a reservation. 128 MB was reached by a 100,000-row game
+  // index, which is read again beside the old one on every library scan. Its allocations come in
+  // small bursts, so a 1 MB young generation is enough: measured 3 MB less resident, no CPU.
+  const nodeOpts = [process.env.NODE_OPTIONS, '--max-old-space-size=256', '--max-semi-space-size=1'].filter(Boolean).join(' ');
   const env = {
     ...process.env,
     ELECTRON_RUN_AS_NODE: '1',

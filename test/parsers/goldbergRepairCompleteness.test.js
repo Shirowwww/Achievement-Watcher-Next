@@ -120,6 +120,18 @@ test('a blank description the schema can fill is filled, the rest of the file ke
   }
 });
 
+test('a description Steam leaves empty too is not reported, one it can fill is', () => {
+  const { root, steamSettings } = tempSettings('blankreport');
+  try {
+    fs.writeFileSync(path.join(steamSettings, 'achievements.json'), richSchema());
+    const codes = (description) => goldberg.diagnose({ gameDir: root, appid: '480', schema: oneAchievement(description) }).issues.map((issue) => issue.code);
+    assert.ok(!codes('').includes('BLANK_DESCRIPTIONS'));
+    assert.ok(codes('a real description').includes('BLANK_DESCRIPTIONS'));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('real progress definitions are never traded for a schema with nothing better to offer', async () => {
   const { root, steamSettings } = tempSettings('richkeep');
   try {
