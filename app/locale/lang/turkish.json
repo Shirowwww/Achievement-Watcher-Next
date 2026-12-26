@@ -351,6 +351,10 @@
         "name": "Profildeki kupalar",
         "description": "Adınızın altında platin, altın, gümüş ve bronz kupaları gösterir. Platin, %100 tamamlanmış bir oyundur; diğerleri başarımlarınızı kaç oyuncunun açtığına göre sıralar."
       },
+      "showLevel": {
+        "name": "Profil seviyesi",
+        "description": "Başarımlarının verdiği puanlara göre kupalarının yanında bir seviye ve bir rütbe gösterir. Açılır bildirimler de bunları gösterebilir."
+      },
       "unlockRate": {
         "name": "Açıldığı andaki oran",
         "description": "Bir oyunun sayfasında, açılmış bir başarım senin açtığın gün kaç oyuncuda olduğunu da gösterir."

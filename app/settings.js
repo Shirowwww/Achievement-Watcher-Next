@@ -414,6 +414,10 @@ function normalize(parsed) {
   if (typeof options.achievement.showTrophies !== 'boolean') {
     options.achievement.showTrophies = true;
   }
+  // Level and rank beside those trophies, and in the popups (Settings > General). Off by default.
+  if (typeof options.achievement.showLevel !== 'boolean') {
+    options.achievement.showLevel = false;
+  }
   // Rarity display: 'rare' tiers only the rarest unlocks, 'trophy' grades every achievement. The
   // two trophy bounds travel as a pair (INI values are strings; a bad pair resets to 20 / 50).
   options.achievement.rarityMode = rarityTiers.normalizeMode(options.achievement.rarityMode);
@@ -901,6 +905,7 @@ function defaults() {
       localizedGameTitles: true,
       languages: '',
       showTrophies: true,
+      showLevel: false,
       rarityMode: 'rare',
       trophyGoldBelow: 20,
       trophySilverBelow: 50,

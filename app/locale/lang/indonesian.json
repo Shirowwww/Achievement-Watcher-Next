@@ -351,6 +351,10 @@
         "name": "Trofi pada profil",
         "description": "Menampilkan trofi platinum, emas, perak, dan perunggu di bawah nama Anda. Platinum adalah game yang mencapai 100%; sisanya mengurutkan pencapaian Anda berdasarkan jumlah pemain yang meraihnya."
       },
+      "showLevel": {
+        "name": "Level profil",
+        "description": "Menampilkan level dan peringkat di samping trofimu, dari poin pencapaianmu. Popup juga bisa menampilkannya."
+      },
       "unlockRate": {
         "name": "Persentase saat dibuka",
         "description": "Di halaman game, pencapaian yang sudah terbuka juga menampilkan berapa banyak pemain yang memilikinya pada hari Anda membukanya."

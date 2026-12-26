@@ -351,6 +351,10 @@
         "name": "Trófeák a profilon",
         "description": "Platina, arany, ezüst és bronz trófeákat jelenít meg a neved alatt. A platina egy 100%-ra teljesített játék; a többi a teljesítményeidet aszerint rangsorolja, hány játékos oldotta fel őket."
       },
+      "showLevel": {
+        "name": "Profilszint",
+        "description": "Szintet és rangot mutat a trófeáid mellett, a teljesítményeid pontjai alapján. A felugró értesítések is megjeleníthetik."
+      },
       "unlockRate": {
         "name": "Arány a feloldáskor",
         "description": "A játék oldalán a feloldott teljesítmény azt is megmutatja, hány játékosnak volt meg azon a napon, amikor te feloldottad."

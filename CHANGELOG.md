@@ -19,12 +19,12 @@ renamed in 3.9.0 and the history is kept under one file.
   achievements no longer hold back the platinum, in the library, the statistics and the popup. It is a
   choice per game, for any store or console whose game is also on Steam. Right-click an achievement to
   leave it out or count it again, which also works on games without tags.
-- **A profile level and rank.** Your achievements now add up to a level, on the scale PlayStation uses: a rare one
-  gives more points than a common one, and a platinum gives the most. It sits next to your trophies, with
-  the points left to the next level in Library stats. The same points
-  also move a coloured rank, from Bronze IV to Diamond I, that is much harder to climb. Turning off the
-  trophies in Settings hides both. A popup can show them: a text of the preset editor takes `{level}`,
-  `{rank}` and `{xp}`, the points of that unlock.
+- **A profile level and rank.** Turn on Profile level in Settings > General and your achievements add up to a
+  level, on the scale PlayStation uses: a rare one gives more points than a common one, and a platinum gives
+  the most. The same points move a coloured rank, from Bronze IV to Diamond I, that is much harder to climb.
+  Both sit next to your trophies, with the points left to the next one in Library stats. A popup can show
+  them: a text of the preset editor takes `{level}`, `{rank}` and `{xp}`, the points of that unlock. Off by
+  default.
 - **Repair game data, without touching the crack (#295).** Settings > Advanced > Setup & maintenance now
   completes the achievement lists, icons and emulator settings of every game in Needs attention, and never
   replaces a crack or emulator DLL. It also turns off an emulator's offline mode that keeps unlocks from

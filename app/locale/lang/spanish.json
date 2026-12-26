@@ -351,6 +351,10 @@
         "name": "Trofeos en el perfil",
         "description": "Muestra los trofeos platino, oro, plata y bronce bajo tu nombre. El platino es un juego al 100 %; los demás clasifican tus logros según cuántos jugadores los han desbloqueado."
       },
+      "showLevel": {
+        "name": "Nivel del perfil",
+        "description": "Muestra un nivel y un rango junto a tus trofeos, según los puntos que dan tus logros. Las ventanas emergentes también pueden mostrarlos."
+      },
       "unlockRate": {
         "name": "Porcentaje al desbloquearlo",
         "description": "En la página de un juego, un logro desbloqueado también muestra cuántos jugadores lo tenían el día en que lo desbloqueaste."

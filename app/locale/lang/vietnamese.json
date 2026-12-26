@@ -351,6 +351,10 @@
         "name": "Cúp trên hồ sơ",
         "description": "Hiển thị cúp bạch kim, vàng, bạc và đồng dưới tên của bạn. Bạch kim là trò chơi đạt 100%; các cúp còn lại xếp hạng thành tựu của bạn theo số người chơi đã mở khóa chúng."
       },
+      "showLevel": {
+        "name": "Cấp hồ sơ",
+        "description": "Hiện cấp và hạng bên cạnh cúp của bạn, dựa trên điểm từ thành tựu. Thông báo bật lên cũng có thể hiện chúng."
+      },
       "unlockRate": {
         "name": "Tỷ lệ khi bạn mở khóa",
         "description": "Trên trang của một game, thành tựu đã mở khóa cũng hiện số người chơi đã có nó vào ngày bạn mở khóa."

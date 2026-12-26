@@ -351,6 +351,10 @@
         "name": "Trofeeën op het profiel",
         "description": "Toont platina-, goud-, zilver- en bronzen trofeeën onder je naam. Platina is een game op 100%; de andere rangschikken je prestaties op basis van hoeveel spelers ze hebben ontgrendeld."
       },
+      "showLevel": {
+        "name": "Profielniveau",
+        "description": "Toont een niveau en een rang naast je trofeeën, op basis van de punten van je prestaties. Pop-ups kunnen ze ook tonen."
+      },
       "unlockRate": {
         "name": "Percentage toen je het ontgrendelde",
         "description": "Op de pagina van een game toont een ontgrendelde prestatie ook hoeveel spelers hem hadden op de dag dat je hem ontgrendelde."

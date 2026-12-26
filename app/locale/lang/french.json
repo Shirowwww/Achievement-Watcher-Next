@@ -327,6 +327,10 @@
         "name": "Trophées sur le profil",
         "description": "Affiche les trophées platine, or, argent et bronze sous ton nom. Le platine est un jeu à 100 % ; les autres classent tes succès selon le nombre de joueurs qui les ont débloqués."
       },
+      "showLevel": {
+        "name": "Niveau du profil",
+        "description": "Affiche un niveau et un rang à côté de tes trophées, selon les points que donnent tes succès. Les popups peuvent aussi les afficher."
+      },
       "unlockRate": {
         "name": "Taux au moment du déblocage",
         "description": "Sur la page d'un jeu, un succès débloqué affiche aussi combien de joueurs l'avaient le jour où tu l'as débloqué."

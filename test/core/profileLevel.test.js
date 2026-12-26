@@ -87,4 +87,8 @@ test('popups say no level until the library was counted, then add their points t
   store.set('999999');
   store.set(NaN);
   assert.equal(store.level(), 1);
+  store.set(null);
+  store.gain(90);
+  assert.equal(store.level(), null, 'turned off: the popups say no level');
+  assert.equal(createProfileLevelStore({ userData }).level(), null, 'and still none at the next start');
 });

@@ -351,6 +351,10 @@
         "name": "Pokaalit profiilissa",
         "description": "Näyttää platina-, kulta-, hopea- ja pronssipokaalit nimesi alla. Platina on peli, joka on suoritettu 100-prosenttisesti; muut järjestävät saavutuksesi sen mukaan, kuinka moni pelaaja on avannut ne."
       },
+      "showLevel": {
+        "name": "Profiilin taso",
+        "description": "Näyttää tason ja arvon pokaaliesi vieressä saavutustesi pisteiden mukaan. Myös ponnahdusikkunat voivat näyttää ne."
+      },
       "unlockRate": {
         "name": "Osuus kun avasit sen",
         "description": "Pelin sivulla avattu saavutus näyttää myös, kuinka moni pelaaja oli avannut sen sinä päivänä, kun avasit sen."

@@ -129,7 +129,7 @@ left, the settings of what you select on the right.
 | | What it does |
 | --- | --- |
 | **Add** | A text, a picture, a rectangle, an ellipse, a line, or an icon (trophy, medal, crown, star and more). A GIF or animated WebP (up to 5 MB) plays on the card. |
-| **Popup words** | A text can hold `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}`, `{rank}` and `{xp}`, replaced by the game's name, the achievement, its description, its unlock rate, its tier, your profile level, your profile rank or the points it brings. |
+| **Popup words** | A text can hold `{game}`, `{title}`, `{detail}`, `{rarity}`, `{tier}`, `{level}`, `{rank}` and `{xp}`, replaced by the game's name, the achievement, its description, its unlock rate, its tier, your profile level, your profile rank or the points it brings. The last three stay empty until **Profile level** is on in Settings > General. |
 | **Fill and effects** | Colour, gradient, or the colour of the popup's tier (bronze, silver or gold). Shadow, glow, rounded corners, dashed lines, mirroring. A shape set to **see-through** cuts a hole in the card. |
 | **One state at a time** | **Edit: All** changes an element for every state; **Edit: Gold only** (or the state shown) changes it for that state alone. **Visible** works the same way, so a crown can show on gold unlocks only. |
 | **Movement** | How each element comes in (fade, rise, zoom, typing and more), after what delay, and whether it keeps moving (pulse, float, spin, shine). The **Timeline** at the bottom shows and adjusts when each one comes in. |

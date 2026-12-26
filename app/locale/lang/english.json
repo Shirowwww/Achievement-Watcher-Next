@@ -351,6 +351,10 @@
         "name": "Trophies on the profile",
         "description": "Shows platinum, gold, silver and bronze trophies under your name. Platinum is a game at 100%; the others rank your achievements by how many players unlocked them."
       },
+      "showLevel": {
+        "name": "Profile level",
+        "description": "Shows a level and a rank next to your trophies, from the points your achievements give. Popups can show them too."
+      },
       "unlockRate": {
         "name": "Rate when you unlocked it",
         "description": "On a game's page, an unlocked achievement also shows how many players had it on the day you unlocked it."

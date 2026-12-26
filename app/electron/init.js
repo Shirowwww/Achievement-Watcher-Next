@@ -7004,7 +7004,7 @@ function notificationPagePayload(data) {
     // The player's level and rank, this unlock counted, and the points it brought; empty when there is none.
     level: data.level ?? profileLevel.level(),
     rank: rankLabel(data.rank ?? profileLevel.rank()),
-    xp: pointsForPopup(data),
+    xp: profileLevel.level() === null ? '' : pointsForPopup(data),
     notificationType: data.notificationType || '',
     // Reference-project presets key on these: `isPlatinum` (Xbox Series Platinum diamond) and
     // `headerPath` (Game Cover background). Keep them as aliases of our own fields.

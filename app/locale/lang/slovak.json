@@ -351,6 +351,10 @@
         "name": "Trofeje v profile",
         "description": "Zobrazuje platinové, zlaté, strieborné a bronzové trofeje pod vaším menom. Platina je hra dokončená na 100 %; ostatné triedia vaše úspechy podľa toho, koľko hráčov ich odomklo."
       },
+      "showLevel": {
+        "name": "Úroveň profilu",
+        "description": "Zobrazí úroveň a hodnosť vedľa tvojich trofejí podľa bodov za úspechy. Môžu ich ukazovať aj vyskakovacie okná."
+      },
       "unlockRate": {
         "name": "Podiel pri odomknutí",
         "description": "Na stránke hry sa pri odomknutom úspechu zobrazí aj to, koľko hráčov ho malo v deň, keď ste ho odomkli."

@@ -596,6 +596,11 @@ function trophiesEnabled() {
   return !(app.config && app.config.achievement && app.config.achievement.showTrophies === false);
 }
 
+// The level and the rank stand beside the trophies: without them there is nowhere to show either.
+function levelEnabled() {
+  return trophiesEnabled() && app.config?.achievement?.showLevel === true;
+}
+
 function trophyLabels() {
   return {
     platinum: t('trophy-platinum', 'Platinum', 'Platine'),
@@ -1024,7 +1029,7 @@ function renderProfileRank(points) {
 // this window and its popup together, and the popup adds its own points first.
 const LEVEL_REPORT_DELAY_MS = 1500;
 let levelReportTimer = null;
-let reportedPoints = null;
+let reportedPoints;
 function reportProfilePoints(points) {
   clearTimeout(levelReportTimer);
   if (points === reportedPoints || $('#home').hasClass('library-pending')) return;
@@ -1049,8 +1054,11 @@ function renderProfileTrophies(installedOnly) {
     button.prop('hidden', true);
     return;
   }
-  reportProfilePoints(points);
-  $('#profile-stats-level, #profile-stats-rank').prop('hidden', !trophiesEnabled());
+  const showLevel = levelEnabled();
+  // null tells the popups there is no level to say.
+  reportProfilePoints(showLevel ? points : null);
+  $('#profile-stats-level, #profile-stats-rank').prop('hidden', !showLevel);
+  button.toggleClass('has-level', showLevel).find('.profile-level, .profile-rank').prop('hidden', !showLevel);
   if (!trophiesEnabled()) {
     button.prop('hidden', true);
     return;
@@ -1080,7 +1088,7 @@ function renderProfileTrophies(installedOnly) {
       common: formatCount(stats.common),
     }
   );
-  button.attr({ title: label, 'aria-label': `${renderProfileLevel(points)}. ${label}` });
+  button.attr({ title: label, 'aria-label': showLevel ? `${renderProfileLevel(points)}. ${label}` : label });
   button.prop('hidden', false);
   scheduleTrophyRarityPrefetch();
 }

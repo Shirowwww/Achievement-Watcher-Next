@@ -19018,6 +19018,10 @@ button.profile-stats-tile:hover > i.is-go {
   padding: 0;
 }
 
+#home.profile-compact #user-info .info .profile-trophies:not(.has-level) {
+  display: none;
+}
+
 #home.profile-compact #user-info .info .stats {
   order: 1;
 }

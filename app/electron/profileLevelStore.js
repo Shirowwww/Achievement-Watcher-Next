@@ -15,11 +15,11 @@ function createProfileLevelStore({ userData, log = () => {} }) {
   const file = path.join(userData, 'cfg', 'profileLevel.json');
   let points;
 
-  // null until the library has been counted once: a popup then says nothing rather than level 1.
+  // null until the library has been counted once, or while the level is off: a popup then says nothing.
   function current() {
     if (points !== undefined) return points;
     try {
-      const saved = Number(JSON.parse(fs.readFileSync(file, 'utf8')).points);
+      const saved = JSON.parse(fs.readFileSync(file, 'utf8')).points;
       points = Number.isFinite(saved) && saved >= 0 ? saved : null;
     } catch {
       points = null;
@@ -28,7 +28,8 @@ function createProfileLevelStore({ userData, log = () => {} }) {
   }
 
   function set(value) {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value === current()) return;
+    const valid = value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0);
+    if (!valid || value === current()) return;
     points = value;
     try {
       fs.mkdirSync(path.dirname(file), { recursive: true });

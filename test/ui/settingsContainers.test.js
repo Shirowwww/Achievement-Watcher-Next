@@ -72,7 +72,7 @@ test('every Sources select sits in a swept source list, directly under .right', 
 // written back under the same config key, and the sweep derives that key from the id alone.
 const MOVED_GENERAL = {
   // The five rarity thresholds are sliders since the selects' fixed steps were replaced: see below.
-  'options-ui-trophies': ['option_showTrophies', 'option_rarityMode', 'option_showUnlockRate'],
+  'options-ui-trophies': ['option_showTrophies', 'option_showLevel', 'option_rarityMode', 'option_showUnlockRate'],
   'options-ui-app': ['option_startWithWindows', 'option_closeToTray', 'option_minimizeToTrayOnPlay', 'option_uninstallContextMenu', 'option_autoUpdate', 'option_updateChannel', 'option_disableHardwareAccel', 'option_keepWindowInMemory'],
 };
 // Emulators and fixes share the first card; EA Desktop and PlayStation Network sit with the official

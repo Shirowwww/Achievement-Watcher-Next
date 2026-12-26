@@ -351,6 +351,10 @@
         "name": "Troféus no perfil",
         "description": "Mostra os troféus platina, ouro, prata e bronze sob o seu nome. A platina é um jogo a 100%; os restantes classificam as suas proezas consoante o número de jogadores que as desbloquearam."
       },
+      "showLevel": {
+        "name": "Nível do perfil",
+        "description": "Mostra um nível e uma patente junto aos teus troféus, com base nos pontos das tuas conquistas. Os popups também os podem mostrar."
+      },
       "unlockRate": {
         "name": "Taxa ao desbloquear",
         "description": "Na página de um jogo, uma proeza desbloqueada mostra também quantos jogadores a tinham no dia em que a desbloqueou."
