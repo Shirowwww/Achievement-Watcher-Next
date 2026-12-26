@@ -2253,10 +2253,12 @@ function getScanHost() {
       isDev: app.isDev || false,
       secret: () => appSecret(),
       log: (line) => debug.log(line),
-      // The running-game check the RUNE seed waits on (runeSeed.js), and the automatic fix's DLC list.
+      // The running-game check the RUNE seed waits on (runeSeed.js), the automatic fix's DLC list, and
+      // the Steam lookups that describe a game installed while the window is closed.
       invoke: async (channel, ...args) => {
         if (channel === 'game-activity:running') return anyGameRunning();
         if (channel === 'get-steam-dlc') return getSteamDlc(args[0]);
+        if (channel === 'get-steam-data') return answerSteamData(args[0]);
         throw new Error(`IPC channel ${channel} is unreachable from the scan host`);
       },
       idleMs: 60 * 1000,
@@ -2336,10 +2338,11 @@ ipcMain.on('config-saved', async () => {
   }
 });
 
-ipcMain.handle('get-steam-data', async (event, arg) => {
-  const appid = +arg.appid;
-  return await getSteamData({ appid, type: arg.type, user: arg.user, lang: arg.lang });
-});
+ipcMain.handle('get-steam-data', (event, arg) => answerSteamData(arg));
+
+function answerSteamData(arg) {
+  return getSteamData({ appid: +arg.appid, type: arg.type, user: arg.user, lang: arg.lang });
+}
 
 // Product info for the DLC list: { appid } gives a game's DLC ids, { names: [ids] } their names. Null
 // when Steam did not answer.

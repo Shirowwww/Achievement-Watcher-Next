@@ -1594,7 +1594,8 @@ async function getSteamDataFromSRV(appID, lang) {
     // Kept apart from `networkError`, which only fires when BOTH transports failed. The negative
     // cache is about the name, so it needs to know whether anything answered about the product -
     // a rate-limited metadata call with a working schema call is still "no verdict on the title".
-    ...(result.networkError === true ? { metadataUnanswered: true } : {}),
+    // No reply at all (null) is a scan with no route to the lookup: no verdict either.
+    ...(!resultRaw || result.networkError === true ? { metadataUnanswered: true } : {}),
     // The same for the list: an empty one is "none" only when the schema chain answered.
     ...(!steamhunters || steamhunters.networkError === true || steamhunters.source === 'none' || !Array.isArray(steamhunters.achievements)
       ? { schemaUnanswered: true }

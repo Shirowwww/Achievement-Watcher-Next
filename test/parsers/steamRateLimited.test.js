@@ -134,6 +134,18 @@ test('a rate-limited scan does not blacklist the games it could not reach', asyn
   assert.ok(!('999000111' in remembered), 'a refusal must not be remembered as "this AppID does not exist"');
 });
 
+test('a lookup that reached nobody is no verdict either', async () => {
+  // A scan with no route to the Steam lookups gets null for every one of them.
+  const unresolvedFile = path.join(userData, 'steam_cache', 'unresolved.json');
+  fs.rmSync(unresolvedFile, { force: true });
+  steam.forgetUnresolved();
+  steamData = { common: null, steamhunters: null, steamgroups: null, name: null };
+
+  await steam.getGameData({ appID: 999000333, lang: 'english', showHidden: false, fastStart: true });
+
+  assert.equal(steam.unresolvedSince(999000333), null, 'the next scan must ask again');
+});
+
 test('an AppID Steam really answered about is still remembered as a miss', async () => {
   // The rule the negative cache is there for must survive the fix above.
   const unresolvedFile = path.join(userData, 'steam_cache', 'unresolved.json');

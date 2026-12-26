@@ -27,6 +27,29 @@ function configKey(config) {
   });
 }
 
+// A source's level is text from the settings window and a number from the file, in either order.
+const levelText = (value) => (Array.isArray(value) ? JSON.stringify(value) : String(value));
+
+/*
+  Whether a library stored under `storedKey` answers for this configuration. A source the stored key
+  never heard of came with an update, whose own scan follows: the library stays on screen meanwhile.
+*/
+function sameConfig(storedKey, config) {
+  let stored;
+  try {
+    stored = JSON.parse(storedKey);
+  } catch {
+    return false;
+  }
+  const { sources: storedSources, steamUser: storedUser, ...storedRest } = stored || {};
+  const { sources, steamUser, ...rest } = JSON.parse(configKey(config));
+  return (
+    JSON.stringify(storedRest) === JSON.stringify(rest) &&
+    (storedUser || '0') === (steamUser || '0') &&
+    Object.entries(storedSources || {}).every(([name, value]) => levelText(value) === levelText(sources[name]))
+  );
+}
+
 function usableGame(game) {
   return !!(
     game &&
@@ -45,7 +68,7 @@ function usableGame(game) {
 function readEntry(userDataPath, config, { isRemoved = () => false } = {}) {
   try {
     const data = JSON.parse(fs.readFileSync(snapshotFile(userDataPath), 'utf8'));
-    if (!data || data.format !== FORMAT || data.configKey !== configKey(config) || !Array.isArray(data.games)) return null;
+    if (!data || data.format !== FORMAT || !sameConfig(data.configKey, config) || !Array.isArray(data.games)) return null;
     const games = data.games.filter((game) => usableGame(game) && !isRemoved(game));
     if (games.length === 0) return null;
     return {

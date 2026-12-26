@@ -165,4 +165,6 @@ test('the closed-window repair pass can ask for the list too', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
   assert.match(source, /ipcMain\.handle\('get-steam-dlc', /);
   assert.match(source, /if \(channel === 'get-steam-dlc'\) return getSteamDlc\(args\[0\]\);/);
+  // A game installed while the window is closed gets its name and its list from the same scan.
+  assert.match(source, /if \(channel === 'get-steam-data'\) return answerSteamData\(args\[0\]\);/);
 });

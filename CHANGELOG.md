@@ -91,6 +91,15 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **The library no longer empties at a start that follows a visit to Settings.** The stored library was
+  taken for one built with other settings, so nothing showed until a whole scan had ended.
+- **A game installed while the AW Next window was closed could show no achievements for three days.** With
+  Automatically fix newly detected games on, the background scan had no way to ask Steam about it and
+  noted it as unknown to Steam. It now asks.
+- **A co-op mod shown in place of its game.** A mod with its own program inside the game folder, such as
+  LopCoop in Lies of P, was taken for the game. The game's own folder is used now.
+- **Screenshots and clips that stopped after switching to trophy rarities.** With only Normal chosen, no
+  unlock matched any more. Every unlock is then captured.
 - **EA games cracked with anadius' emulator that stayed at 0%.** For some games, such as STAR WARS Jedi:
   Fallen Order, the emulator records an unlock by its number, without its name, and AW Next could not tell
   which achievement it was. It now does, so past unlocks appear and new ones notify.

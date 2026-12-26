@@ -2335,7 +2335,9 @@ function findCompatibleGames(roots, { maxDepth = 5, onSkip = null } = {}) {
       const nestedAppid = findNestedAppid(dir, path.basename(dir));
       // A subfolder with an exe of its own that is not engine internals is a game in its own right
       // (MW4's sp26 under the Call of Duty hub's cod.exe): the walk reaches it, the parent is not it.
-      const nestedIsGame = nestedAppid && !isEngineInternals(nestedAppid.dir) && !!exeDetect.shallowGameExe(nestedAppid.dir);
+      // Unless the parent holds a game engine too: then the subfolder is a mod's (LopCoop in Lies of P).
+      const ownsEngine = unrealLayout.isBuildRoot(dir) || entries.some((e) => e.isDirectory() && exeDetect.ENGINE_DATA_DIRS.test(e.name));
+      const nestedIsGame = nestedAppid && !ownsEngine && !isEngineInternals(nestedAppid.dir) && !!exeDetect.shallowGameExe(nestedAppid.dir);
       if (nestedAppid && !nestedIsGame) {
         const emu = detectEmulator(dir);
         if (emu.dll.length > 0) return { gameDir: dir, appid: nestedAppid.appid, appidFile: nestedAppid.file };

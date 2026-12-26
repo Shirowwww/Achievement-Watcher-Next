@@ -127,3 +127,25 @@ test('a game folder below a hub with its own exe is the install, not the hub (Ca
   const found = goldberg.findCompatibleGames([root]);
   assert.deepStrictEqual(found.map((g) => [String(g.appid), g.gameDir]), [['1938090', campaign]]);
 });
+
+test('a mod with its own exe inside a game folder is not the game (Lies of P co-op)', (t) => {
+  const root = mkRoot();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  const unreal = path.join(root, 'Lies of P (v1.14.0.0)');
+  write(path.join(unreal, 'LOP.exe'), 'x'.repeat(5000));
+  write(path.join(unreal, 'LiesofP', 'Binaries', 'Win64', 'LOP-Win64-Shipping.exe'), 'x'.repeat(5000));
+  write(path.join(unreal, 'Engine', 'Binaries', 'ThirdParty', 'Steamworks', 'Steamv153', 'Win64', 'steam_api64.dll'), 'x');
+  write(path.join(unreal, 'LopCoop', 'LOPCoopServer.exe'), 'x'.repeat(5000));
+  write(path.join(unreal, 'LopCoop', 'steam_api64.dll'), 'x');
+  write(path.join(unreal, 'LopCoop', 'steam_appid.txt'), '1627720');
+  const unity = path.join(root, 'Some Unity Game');
+  write(path.join(unity, 'Game.exe'), 'x'.repeat(5000));
+  write(path.join(unity, 'Game_Data', 'Plugins', 'x86_64', 'steam_api64.dll'), 'x');
+  write(path.join(unity, 'Coop', 'CoopServer.exe'), 'x'.repeat(5000));
+  write(path.join(unity, 'Coop', 'steam_api64.dll'), 'x');
+  write(path.join(unity, 'Coop', 'steam_appid.txt'), '424242');
+
+  const found = goldberg.findCompatibleGames([root]);
+  assert.deepStrictEqual(found.map((g) => [String(g.appid), g.gameDir]), [['1627720', unreal], ['424242', unity]]);
+});

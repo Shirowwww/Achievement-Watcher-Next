@@ -139,3 +139,25 @@ test('the asynchronous write stores the same library, the last of overlapping wr
   const dir = path.dirname(snapshot.snapshotFile(userData));
   assert.deepEqual(fs.readdirSync(dir), ['library.json'], 'no temporary file is left behind');
 });
+
+test('saving the settings does not lose the stored library at the next start', () => {
+  // The settings window holds a level as text and the file gives it back as a number, in another order.
+  const root = makeTempDir('aw-library-types-');
+  const saved = { achievement: { lang: 'english' }, achievement_source: { legitSteam: 0, steamHiddenLibraries: ['D:\\X'], ubisoftOfficial: '3' }, steam: { main: '0' } };
+  const reread = { achievement: { lang: 'english' }, achievement_source: { legitSteam: '0', ubisoftOfficial: 3, steamHiddenLibraries: ['D:\\X'] }, steam: { main: '0' } };
+  snapshot.write(root, saved, [game('10', 'Ten')], {});
+
+  assert.equal(snapshot.read(root, reread).length, 1);
+  const off = { ...reread, achievement_source: { ...reread.achievement_source, ubisoftOfficial: 0 } };
+  assert.equal(snapshot.read(root, off).length, 0, 'a source really switched off still counts');
+  const hidden = { ...reread, achievement_source: { ...reread.achievement_source, steamHiddenLibraries: [] } };
+  assert.equal(snapshot.read(root, hidden).length, 0, 'so does a Steam library shown again');
+});
+
+test('a library stored before a source existed is still shown', () => {
+  const root = makeTempDir('aw-library-source-');
+  const older = { achievement: { lang: 'english' }, achievement_source: { gog: true }, steam: { main: '0' } };
+  snapshot.write(root, older, [game('10', 'Ten')], {});
+
+  assert.equal(snapshot.read(root, { ...older, achievement_source: { gog: true, greeny: true } }).length, 1);
+});
