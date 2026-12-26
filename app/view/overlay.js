@@ -837,11 +837,17 @@
     }
   };
 
+  // What the game's solo platinum leaves out, as the main process marked it.
+  function soloAside(all) {
+    const names = new Set(all.filter((a) => a && a.soloAside).map((a) => a.name));
+    return names.size > 0 ? names : null;
+  }
+
   function groupedRows(sorted, isPinned) {
     const plain = sorted.map((achievement) => ({ achievement }));
     if (!window.AchievementGroups || !window.FoldState || !currentGame) return plain;
     const all = currentGame.achievements || (currentGame.achievement && currentGame.achievement.list) || [];
-    const groups = window.AchievementGroups.achievementGroups(all);
+    const groups = window.AchievementGroups.achievementGroups(all, undefined, soloAside(all));
     if (!window.AchievementGroups.hasDlc(groups)) return plain;
     const folded = foldedGroups();
     const keyOf = (achievement) => String((achievement && achievement.category) || '').trim();

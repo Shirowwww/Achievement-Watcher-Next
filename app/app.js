@@ -190,6 +190,7 @@ const { levelFor, rankFor } = require(path.join(appPath, 'util/profileLevel.js')
 const { derivedPlatinumRate } = require(path.join(appPath, 'util/platinumRate.js'));
 const platinumLike = require(path.join(appPath, 'util/platinumLike.js'));
 const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
+const soloCounts = require(path.join(appPath, 'util/soloCounts.js'));
 const soloPlatinum = require(path.join(appPath, 'parser/soloPlatinum.js'));
 soloPlatinum.setUserDataPath(getUserDataPath());
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
@@ -458,7 +459,7 @@ function libraryScopeGames() {
 function refreshProfileStats({ animate = false } = {}) {
   const installedOnly = installedOnlyEnabled();
   const countAllGames = app.config?.achievement?.profileCountAllGames === true;
-  renderProfileStats(calculateLibraryStats(libraryScopeGames(), { installedOnly, isStarted: hasBeenLaunched, countAllGames }), { animate });
+  renderProfileStats(calculateLibraryStats(libraryScopeGames().map(countedGame), { installedOnly, isStarted: hasBeenLaunched, countAllGames }), { animate });
   renderProfileTrophies(installedOnly);
 }
 
@@ -761,6 +762,8 @@ const platinumCategoryOf = (game, achievement) =>
 
 // What a game's solo platinum leaves out (ui/soloPlatinum.js), or null.
 const soloAsideOf = (game) => (soloPlatinum.isOn(game.appid) ? soloPlatinum.asideFor(game.appid) : null);
+// The game with the counts to show: a solo platinum takes what it leaves out of the total and the percentage.
+const countedGame = (game) => (game ? soloCounts.countedGame(game, soloAsideOf(game)) : game);
 
 /*
   "Platinum only" on the game page hides what the platinum does not wait for (DLC sets, removed
@@ -1663,12 +1666,13 @@ function renderProfileStatsPanel({ animate = false } = {}) {
   const installedOnly = installedOnlyEnabled();
   const scoped = libraryScopeGames();
   const installedGames = installedOnly ? scoped.filter((game) => game && game.installed) : scoped.slice();
+  const countedGames = installedGames.map(countedGame);
   const options = { installedOnly, groupOf: profileStatsGroupOf, isStarted: hasBeenLaunched };
-  let stats = calculateDetailedLibraryStats(installedGames, { ...options, platform: profileStatsPlatform });
+  let stats = calculateDetailedLibraryStats(countedGames, { ...options, platform: profileStatsPlatform });
   // A platform that left the library (installed-only switched on) is dropped by the filter: count all again.
   if (profileStatsPlatform && !stats.platforms.some((p) => p.key === profileStatsPlatform)) {
     profileStatsPlatform = '';
-    stats = calculateDetailedLibraryStats(installedGames, options);
+    stats = calculateDetailedLibraryStats(countedGames, options);
   }
   syncProfileStatsPlatformFilter(stats.platforms);
   const games = profileStatsPlatform ? installedGames.filter((game) => game && profileStatsGroupOf(game).key === profileStatsPlatform) : installedGames;
@@ -3036,20 +3040,7 @@ function refreshLibraryProgressFor(appid, games) {
   const list = Array.isArray(games) ? games : [];
   const game = list.find((g) => g && String(g.appid) === String(appid));
   if (game && game.achievement) {
-    const total = Number(game.achievement.total) || 0;
-    const percent = total > 0 ? Math.round((100 * (Number(game.achievement.unlocked) || 0)) / total) : 0;
-    const bar = $('#game-list .game-box')
-      .filter(function () {
-        return String($(this).data('appid')) === String(appid);
-      })
-      .first()
-      .find('.progressBar')
-      .first();
-    if (bar.length) {
-      bar.attr('data-percent', percent);
-      bar.find('.meter').css('width', percent + '%');
-      bar.find('.progress-value').text(formatPercentValue(percent));
-    }
+    paintTileProgress(game);
   }
 
   refreshProfileStats({ animate: true });
@@ -4892,7 +4883,7 @@ window.paintTileEntryButtons = paintTileEntryButtons;
 // one whose solo platinum is earned: the user chose what completes it.
 function isPerfectTile(game) {
   const mode = app.config?.achievement?.libraryPerfectGlow;
-  if (libraryFilter.isPerfect(game, mode, achievementCategoryOf)) return true;
+  if (libraryFilter.isPerfect(countedGame(game), mode, achievementCategoryOf)) return true;
   const aside = libraryFilter.normalizePerfectMode(mode) === 'off' ? null : soloAsideOf(game);
   return Boolean(aside) && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf, aside) !== null;
 }
@@ -5787,7 +5778,7 @@ ipcRenderer.on('achievement-unlock', (event, { appid, steamappid, ach_data } = {
     achievement.Achieved = 1;
     achievement.UnlockTime = Number(ach_data.UnlockTime) || Date.now() / 1000;
     game.achievement.unlocked += 1;
-    updateGameBox(game.appid, game.achievement.total > 0 ? Math.floor((game.achievement.unlocked / game.achievement.total) * 100) : 0);
+    paintTileProgress(game);
     paintPerfectTile(game);
     refreshProfileStats();
   }
@@ -6117,8 +6108,9 @@ function showGameOverview(box, game) {
   const refresh = window.GameOverview.current() === game.appid && $('#achievement').attr('data-view');
   // Opened from the tile's trophy button, the list was the destination: back leads to the library.
   if (!refresh || listWanted) $('#achievement').attr('data-entry', listWanted ? 'list' : null);
-  const unlocked = Math.max(0, Math.floor(finiteNumber(game.achievement.unlocked, 0)));
-  const total = Math.max(Math.floor(finiteNumber(game.achievement.total, 0)), unlocked);
+  const counted = countedGame(game).achievement;
+  const unlocked = Math.max(0, Math.floor(finiteNumber(counted.unlocked, 0)));
+  const total = Math.max(Math.floor(finiteNumber(counted.total, 0)), unlocked);
   const catalogAppid = catalogAppidOf(game);
   const viewer = captureViewerStrings();
   const detailsRequest = { appid: game.appid, source: game.source, system: game.system, steamappid: game.steamappid, name: game.name, console: game.console, detailsTitle: game.detailsTitle, customTitle: gameTitle.customTitle(game), platform: game.platform };
@@ -6180,6 +6172,25 @@ function updateGamePage(appid) {
   const el = gameElements.get(`${appid}`);
   if (!el) return;
   app.onGameBoxClick($(el), gameList);
+}
+
+// What a tile says of a game's progress: "12 / 40" and its rounded percentage.
+function tileProgressOf(game) {
+  const { total, unlocked } = countedGame(game).achievement;
+  const percent = Number(total) > 0 ? Math.round((100 * (Number(unlocked) || 0)) / Number(total)) : 0;
+  return { percent, summary: `${formatCount(unlocked)} / ${formatCount(total)}` };
+}
+
+function paintTileProgress(game) {
+  const gameEl = gameElements.get(String(game.appid));
+  if (!gameEl || !gameHasAchievements(game)) return;
+  const { percent, summary } = tileProgressOf(game);
+  updateGameBox(game.appid, percent);
+  gameEl.dataset.progress = percent;
+  const text = gameEl.querySelector('.library-achievement-summary .library-scroll-text');
+  if (!text) return;
+  text.setAttribute('title', summary);
+  text.querySelector('.library-scroll-content').textContent = summary;
 }
 
 function updateGameBox(appid, newProgress) {
@@ -6691,7 +6702,7 @@ var app = {
             const tileTitle = gameTitleOf(game);
             const tileSortTitle = gameTitle.sortTitle(game);
             const hasAchievements = Number(game.achievement.total) > 0;
-            let progress = hasAchievements ? Math.round((100 * game.achievement.unlocked) / game.achievement.total) : 0;
+            const { percent: progress, summary: countSummary } = tileProgressOf(game);
             const progressLabel = !hasAchievements
               ? t('achievements-not-available', 'No achievements', 'Pas de succès')
               : formatPercentValue(progress);
@@ -6726,7 +6737,7 @@ var app = {
             const playtimeText = libraryPlaytime(totalPlaytime);
             const neverPlayedText = localeText('neverPlayed');
             const achievementSummaryText = hasAchievements
-              ? `${formatCount(game.achievement.unlocked)} / ${formatCount(game.achievement.total)}`
+              ? countSummary
               : progressLabel;
             // In trophy mode a game with its platinum wears the platinum colour on its trophy icon.
             const platinumAttr =
@@ -10116,8 +10127,9 @@ var app = {
       $('#achievement .wrapper > .header .title > span').first().text(gameDisplayTitle(game));
       // Never let the denominator fall below what's actually displayed: a desynced schema could leave
       // total at 0 for a completed game, rendering "39 / 0" and a NaN%/Infinity% percentage.
-      const unlockedCount = Math.max(0, Math.floor(finiteNumber(game.achievement.unlocked, 0)));
-      const counterMax = Math.max(Math.floor(finiteNumber(game.achievement.total, 0)), game.achievement.list.length, unlockedCount);
+      const counted = countedGame(game).achievement;
+      const unlockedCount = Math.max(0, Math.floor(finiteNumber(counted.unlocked, 0)));
+      const counterMax = Math.max(Math.floor(finiteNumber(counted.total, 0)), counted.list.length, unlockedCount);
       $('#achievement .wrapper > .header .stats .counter')
         .attr('data-count', unlockedCount)
         .attr('data-max', counterMax)
@@ -10182,7 +10194,7 @@ var app = {
       const pinnedRows = [];
       // The base game and each DLC get a section of their own (ui/sort.js draws the headings), as on Steam.
       const categoryOf = (achievement) => achievementCategoryOf(game, achievement);
-      const groups = achievementGroups.achievementGroups(game.achievement.list, categoryOf);
+      const groups = achievementGroups.achievementGroups(game.achievement.list, categoryOf, soloAsideOf(game));
       const groupIndex = achievementGroups.hasDlc(groups) ? new Map(groups.map((group, index) => [group.key, index])) : null;
       window.achievementGroupHeads = groupIndex
         ? groups.map((group) => ({ key: group.key, label: group.key || t('ach-group-base', 'Base game', 'Jeu de base'), unlocked: group.unlocked, total: group.total }))

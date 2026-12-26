@@ -52,7 +52,7 @@ test('the renderer matches either appid and moves both the tile and the profile 
   const handler = renderer.slice(start, renderer.indexOf('\n});', start));
   assert.match(handler, /findLiveReportTarget\(appid, steamappid, ach_data\.name\)/);
   assert.match(sliceFunction(renderer, 'function findLiveGame('), /const ids = \[appid, steamappid\]/);
-  assert.match(handler, /updateGameBox\(game\.appid,/);
+  assert.match(handler, /paintTileProgress\(game\)/);
   assert.match(handler, /refreshProfileStats\(\)/);
   assert.match(handler, /UnlockTime = Number\(ach_data\.UnlockTime\) \|\| Date\.now\(\) \/ 1000/);
 });

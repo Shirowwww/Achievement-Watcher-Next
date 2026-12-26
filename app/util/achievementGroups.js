@@ -14,17 +14,26 @@
   const BASE = '';
 
   // Groups in the order the list meets them, the base game always first: [{ key, unlocked, total }].
-  function achievementGroups(list, categoryOf = (achievement) => achievement && achievement.category) {
+  // `aside` holds the names a solo platinum leaves out of the counts; a group made only of them keeps its own.
+  function achievementGroups(list, categoryOf = (achievement) => achievement && achievement.category, aside = null) {
     const groups = new Map([[BASE, { key: BASE, unlocked: 0, total: 0 }]]);
+    const leftOut = new Map();
     for (const achievement of Array.isArray(list) ? list : []) {
       if (!achievement) continue;
       const key = String(categoryOf(achievement) || '').trim();
       if (!groups.has(key)) groups.set(key, { key, unlocked: 0, total: 0 });
       const group = groups.get(key);
+      if (aside && aside.has(achievement.name)) {
+        const left = leftOut.get(key) || { key, unlocked: 0, total: 0 };
+        left.total += 1;
+        if (achievement.Achieved) left.unlocked += 1;
+        leftOut.set(key, left);
+        continue;
+      }
       group.total += 1;
       if (achievement.Achieved) group.unlocked += 1;
     }
-    return [...groups.values()].filter((group) => group.total > 0);
+    return [...groups.values()].map((group) => (group.total > 0 ? group : leftOut.get(group.key) || group)).filter((group) => group.total > 0);
   }
 
   // Sections are only worth drawing when the game has DLC achievements at all.

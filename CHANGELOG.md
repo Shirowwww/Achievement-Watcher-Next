@@ -16,7 +16,8 @@ renamed in 3.9.0 and the history is kept under one file.
   Pick your PC (no key, the engine Firefox uses), DeepL or Gemini with your own free key. Texts already in
   your language are never touched and an official translation always wins. Titles are optional. Off by default.
 - **Solo platinum.** Open a game's achievements and turn on Solo platinum: its multiplayer and online
-  achievements no longer hold back the platinum, in the library, the statistics and the popup. It is a
+  achievements no longer hold back the platinum, and leave the game's total and percentage, so it reads 100%
+  once the rest is done, in the library, the statistics and the overlay. They stay in the list. It is a
   choice per game, for any store or console whose game is also on Steam. Right-click an achievement to
   leave it out or count it again, which also works on games without tags.
 - **A profile level and rank.** Turn on Profile level in Settings > General and your achievements add up to a

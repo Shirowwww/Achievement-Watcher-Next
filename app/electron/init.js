@@ -18,6 +18,8 @@ bootMark('electron');
 // First thing on Linux: a start without a display (systemd, Game Mode) borrows Steam's, and a Wayland
 // session hands this start over to a copy running through XWayland.
 const linuxSession = require('../util/linuxSession.js');
+const soloCounts = require('../util/soloCounts.js');
+const soloPlatinum = require('../parser/soloPlatinum.js');
 const inheritedDisplay = process.env.DISPLAY;
 // Linux only: <userData>/startup-session.log says how this start went, before any logger exists.
 const startupJournal = linuxSession.createStartupJournal();
@@ -2031,6 +2033,15 @@ function attachOverlayRarity(game) {
   } catch (err) {
     debug.log(`[overlay] rarity attach failed: ${err.message || err}`);
   }
+}
+
+// The overlay counts a game with a solo platinum as the library does (util/soloCounts.js).
+function markOverlaySoloAside(game) {
+  const list = game?.achievement?.list;
+  soloPlatinum.setUserDataPath(userData);
+  const aside = game && soloPlatinum.isOn(game.appid) ? soloPlatinum.asideFor(game.appid) : null;
+  const some = soloCounts.leavesSome(list, aside);
+  for (const achievement of Array.isArray(list) ? list : []) if (achievement) achievement.soloAside = some && aside.has(achievement.name);
 }
 
 /* Point each row at the picture the game itself ships, if it has one: the overlay is on screen over a
@@ -6264,6 +6275,7 @@ async function createOverlayWindow(info) {
     info.game = await getAchievements().getSavedAchievementsForOverlay(configJS, { appid: info.appid });
     if (info.game) dressWithTranslation(info.game);
     attachOverlayRarity(info.game);
+    markOverlaySoloAside(info.game);
     if (info.game) info.game.rarityGrading = currentRarityGrading();
     attachOverlayLocalIcons(info.game);
     if (info.game) info.game.steps = achievementStepsStore().stepsForGame(info.game.appid);

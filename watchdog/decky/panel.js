@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const notifyStrings = require('../util/notifyStrings.js');
+const { countsOf } = require('../steamBridge.js');
 
 /*
   What the Decky Quick Access panel shows: one game's achievements, Unlocked then Locked, pins first
@@ -101,7 +102,7 @@ function snapshot({ library, params = {}, runningAppid = null, userData, iconFor
     icon: picture(row.unlocked ? row.icon : row.iconLocked),
   }));
   return {
-    game: { id: game.id, name: game.name, unlocked: game.unlocked, total: game.total },
+    game: { id: game.id, name: game.name, ...countsOf(game) },
     selection,
     achievements,
     total: rows.length,

@@ -142,7 +142,9 @@
   const filtering = (filters) => filters.progress !== 'all' || !!filters.platform;
   // app.js's achievementCategoryOf, read when called: this file loads before app.js.
   const categoryOf = (game, achievement) => (typeof achievementCategoryOf === 'function' ? achievementCategoryOf(game, achievement) : achievement.category);
-  const keptByFilters = (game, filters) => libraryFilter.matchesFilters(game, { ...filters, platformOf, categoryOf });
+  // As the tile counts it: a solo platinum leaves its online achievements out of the filters too.
+  const counted = (game) => (typeof countedGame === 'function' ? countedGame(game) : game);
+  const keptByFilters = (game, filters) => libraryFilter.matchesFilters(counted(game), { ...filters, platformOf, categoryOf });
 
   // The hidden games, plus every game the progress or platform filter leaves out.
   function activeExcluded() {

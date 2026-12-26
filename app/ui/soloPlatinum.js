@@ -3,7 +3,7 @@
 /*
   The achievement tags of the open game page and its "Solo platinum" button. The tags come from Steam
   Hunters by the game's Steam release, whatever store or console this copy comes from. The button
-  leaves the multiplayer and online ones out of this game's platinum (parser/soloPlatinum.js); a
+  leaves the multiplayer and online ones out of this game's platinum and counts (parser/soloPlatinum.js); a
   right-click on a row corrects one, or starts the choice on a game nobody tagged.
   A classic page script: it shares app.js's scope.
 */
@@ -93,8 +93,8 @@ function paintSoloPlatinum(game) {
     'title',
     t(
       'platinum-solo-hint',
-      "The platinum leaves out this game's multiplayer and online achievements. Right-click an achievement to correct it.",
-      "Le platine laisse de côté les succès multijoueur et en ligne de ce jeu. Clic droit sur un succès pour corriger."
+      "The platinum, the total and the percentage leave out this game's multiplayer and online achievements. Right-click an achievement to correct it.",
+      "Le platine, le total et le pourcentage laissent de côté les succès multijoueur et en ligne de ce jeu. Clic droit sur un succès pour corriger."
     )
   );
   button.find('span').text(t('platinum-solo', 'Solo platinum', 'Platine solo'));
@@ -102,6 +102,7 @@ function paintSoloPlatinum(game) {
 
 function soloPlatinumChanged(game) {
   repaintGameView(game.appid);
+  paintTileProgress(game);
   paintPerfectTile(game);
   refreshProfileStats();
 }

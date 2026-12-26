@@ -8,6 +8,8 @@ const { fileStamp, sameStamp } = require('./util/fileStamp.js');
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
 const { snapshotFile } = require(sharedAppModulePath('util/librarySnapshot.js'));
 const { exeListFile } = require(sharedAppModulePath('parser/exeList.js'));
+const soloCounts = require(sharedAppModulePath('util/soloCounts.js'));
+const soloPlatinum = require(sharedAppModulePath('parser/soloPlatinum.js'));
 const { gameIndexFile } = require(sharedAppModulePath('util/dataLayout.js'));
 
 /*
@@ -290,6 +292,13 @@ function publicGame(entry, live, savedAt, icons) {
   };
 }
 
+// The panel's own counts, those a solo platinum keeps; Steam and Playnite list and count everything.
+function countsOf(game) {
+  const list = game.achievements.map((item) => ({ name: item.id, Achieved: item.unlocked ? 1 : 0 }));
+  const { achievement } = soloCounts.countedGame({ achievement: { list, total: game.total, unlocked: game.unlocked } }, soloPlatinum.asideFor(game.id));
+  return { unlocked: achievement.unlocked, total: achievement.total };
+}
+
 function authorized(req, auth) {
   if (!auth) return true;
   const header = String((req.headers && req.headers.authorization) || '');
@@ -381,4 +390,4 @@ function createBridge({ userData, iconBase, auth = null } = {}) {
   return { answer, games, game, noteNotification, handleHttp };
 }
 
-module.exports = { createBridge, COMMAND, VERSION };
+module.exports = { createBridge, countsOf, COMMAND, VERSION };

@@ -13,6 +13,12 @@ const { after, test } = require('node:test');
 const { taggedList, tagsForList, needsOthers } = require('../../app/util/achievementTags.js');
 const { platinumFilter } = require('../../app/util/platinumScope.js');
 const { platinumEarnedAt, calculateTrophyStats } = require('../../app/util/trophyStats.js');
+const { countedGame } = require('../../app/util/soloCounts.js');
+const { calculateLibraryStats } = require('../../app/util/libraryStats.js');
+const { matchesProgress } = require('../../app/util/libraryFilter.js');
+const { achievementGroups } = require('../../app/util/achievementGroups.js');
+const overlayUi = require('../../app/util/overlayUi.js');
+const { countsOf } = require('../../watchdog/steamBridge.js');
 const soloPlatinum = require('../../app/parser/soloPlatinum.js');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-solo-'));
@@ -116,4 +122,42 @@ test('a lookup that finds nothing, offline for one, keeps the online names alrea
   soloPlatinum.turnOn('UBI1', { online: [], own: [] });
   assert.deepEqual(['Pvp', 'Coop'].map(soloPlatinum.asideFor('UBI1').has), [true, true]);
   assert.equal(soloPlatinum.asideFor('900')?.has('Pvp'), true);
+});
+
+test('a solo platinum takes its online achievements out of the total and the percentage', () => {
+  const game = { appid: '1', installed: true, achievement: { total: 4, unlocked: 3, list: [list[0], list[1], { name: 'PVP', Achieved: 1 }, list[3]] } };
+  const counted = countedGame(game, aside);
+  assert.deepEqual([counted.achievement.unlocked, counted.achievement.total], [2, 3], 'an online one already earned leaves both sides');
+  assert.equal(game.achievement.list.length, 4, 'the game itself keeps its whole list');
+  const stats = calculateLibraryStats([{ ...counted, achievement: { ...counted.achievement, unlocked: 3 } }]);
+  assert.deepEqual([stats.completed, stats.average], [1, 100]);
+});
+
+test('nothing left out, or a game played only with others, keeps the usual count', () => {
+  const game = { appid: '1', achievement: { total: 1, unlocked: 0, list: [{ name: 'PVP' }] } };
+  assert.equal(countedGame(game, aside), game);
+  assert.equal(countedGame(game, null), game);
+  assert.equal(countedGame({ appid: '2' }, aside).appid, '2');
+});
+
+test('the "100%" filter and the DLC headings count as the tile does', () => {
+  const game = { appid: '1', achievement: { total: 3, unlocked: 2, list: [list[0], list[1], list[2]] } };
+  assert.equal(matchesProgress(game, 'complete'), false);
+  assert.equal(matchesProgress(countedGame(game, aside), 'complete'), true);
+  assert.equal(matchesProgress(countedGame(game, aside), 'complete-base'), true);
+  const groups = achievementGroups([...list, { name: 'COOP', category: 'Online', Achieved: 0 }], undefined, new Set(['PVP', 'COOP']));
+  assert.deepEqual(groups.map((group) => [group.key, group.unlocked, group.total]), [['', 2, 2], ['Episode 1', 0, 1], ['Online', 0, 1]]);
+});
+
+test('the overlay keeps the online rows but not in its counts', () => {
+  const stats = overlayUi.buildStats([{ name: 'A', Achieved: 1 }, { name: 'PVP', Achieved: 0, soloAside: true }]);
+  assert.deepEqual([stats.unlocked, stats.total, stats.percent], [1, 1, 100]);
+});
+
+test('the Decky panel counts as the library does', () => {
+  soloPlatinum.turnOn('DECK', { steamappid: '77', online: ['PVP'], own: [] });
+  const game = { id: 'DECK', total: 2, unlocked: 1, achievements: [{ id: 'A', unlocked: true }, { id: 'PVP', unlocked: false }] };
+  assert.deepEqual(countsOf(game), { unlocked: 1, total: 1 });
+  soloPlatinum.turnOff('DECK');
+  assert.deepEqual(countsOf(game), { unlocked: 1, total: 2 });
 });

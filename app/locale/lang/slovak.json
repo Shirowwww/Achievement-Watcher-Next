@@ -3394,7 +3394,7 @@
     "platinum-only": "Iba platina",
     "platinum-needed": "Potrebné na platinu",
     "platinum-solo": "Sólová platina",
-    "platinum-solo-hint": "Platina vynecháva úspechy tejto hry pre viacerých hráčov a online. Opravíte to kliknutím pravým tlačidlom na úspech.",
+    "platinum-solo-hint": "Platina, celkový počet aj percentá vynechávajú úspechy tejto hry pre viacerých hráčov a online. Opravíte to kliknutím pravým tlačidlom na úspech.",
     "platinum-solo-leave": "Vynechať zo sólovej platiny",
     "platinum-solo-count": "Započítať do sólovej platiny",
     "ach-removed": "Už nie je v Steam",

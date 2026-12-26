@@ -184,7 +184,9 @@
   }
 
   function buildStats(list) {
-    const items = Array.isArray(list) ? list : [];
+    const all = Array.isArray(list) ? list : [];
+    // What a solo platinum leaves out (util/soloCounts.js) stays in the rows, not in the counts.
+    const items = all.filter((a) => !(a && a.soloAside));
     const total = items.length;
     const unlocked = items.filter((a) => a && a.Achieved).length;
     const progress = items.filter((a) => a && !a.Achieved && progressInfo(a).hasProgress).length;
