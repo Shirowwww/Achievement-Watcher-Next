@@ -161,17 +161,19 @@ test('the small trophy beside a line is found, moved and hidden on every card th
     const page = await (await browser.createBrowserContext()).newPage();
     await page.evaluateOnNewDocument(bridge);
     await page.goto(pathToFileURL(path.join(dir, 'index.html')).href, { waitUntil: 'load' });
-    await page.evaluate((d) => window.__aw.show(d), payload({}));
-    await page.waitForFunction(() => window.__aw.ready > 0, { timeout: 10000 });
     await page.evaluate(livePreview);
-    results[`${card}-${place}`] = await page.evaluate(() => {
-      window.__live.freeze(document, window.__live.holdTime(document));
+    // Held from inside the page as soon as it is ready, as the designer does: on a slow machine a
+    // round trip here can outlast the card.
+    results[`${card}-${place}`] = await page.evaluate(async (d) => {
+      window.__aw.show(d);
+      while (!(window.__aw.ready > 0)) await new Promise((resolve) => setTimeout(resolve, 5));
+      window.__live.freeze(document);
       for (let y = 0; y < innerHeight; y += 4) for (let x = 0; x < innerWidth; x += 4) {
         const part = window.__live.partAt(document, x, y);
         if (part && part.id === 'decoration') return { left: part.rect.left, top: part.rect.top, width: part.rect.width, seen: getComputedStyle(document.getElementById('achcontent'), '::before').visibility };
       }
       return null;
-    });
+    }, payload({}));
   });
   for (const card of cards) {
     const { home, moved, hidden } = Object.fromEntries(Object.keys(places).map((place) => [place, results[`${card}-${place}`]]));
