@@ -41,6 +41,7 @@ const ECHO_SOUNDS = {
 
 // The app's real rule for which sound plays, over the stubs' files.
 const appSounds = require(path.join(__dirname, '..', '..', 'app', 'util', 'notificationSounds.js'));
+const rarityTiers = require(path.join(__dirname, '..', '..', 'app', 'util', 'rarityTiers.js'));
 const withChoice = (stub) => ({
   profileVolume: appSounds.profileVolume,
   ...stub,
@@ -583,6 +584,22 @@ test('a progress notification plays the progress sound, and an unlock keeps the 
   await notify(unlock(), options('toast', { overlay }));
   assert.equal(calls.toasts[0][1].toast.soundFile, 'resolved:Tick.wav');
   assert.equal(calls.toasts[1][1].toast.soundFile, 'resolved:Global.wav');
+});
+
+test('a toast plays the sound and volume of the tier its popup shows, console grades included', async () => {
+  const overlay = { notificationSound: 'Global.wav', notificationSoundGold: 'Gold.wav', notificationSoundSilver: 'Silver.wav', notificationVolumeGold: 60 };
+  const { notify, calls } = loadToaster({ sounds: TIER_SOUNDS });
+  const send = (fields) => notify(unlock(fields), options('toast', { overlay }));
+  await send({ unlockRate: 10, rarityPercent: 10 });
+  notify.setRarityGrading(rarityTiers.gradingFrom({ rarityMode: 'trophy' }));
+  await send({ unlockRate: 10, rarityPercent: 10 });
+  await send({ unlockRate: 40 });
+  await send({ unlockRate: 80 });
+  await send({ unlockRate: 80, trophyGrade: 'gold' });
+  assert.deepEqual(
+    calls.toasts.map(([, option]) => [option.toast.soundFile, option.toast.volume]),
+    [['resolved:Silver.wav', 100], ['resolved:Gold.wav', 60], ['resolved:Silver.wav', 100], ['resolved:Global.wav', 100], ['resolved:Gold.wav', 60]]
+  );
 });
 
 test('a progress notification left on "same as unlocks" keeps the game sound', async () => {

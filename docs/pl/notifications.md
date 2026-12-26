@@ -93,6 +93,7 @@ Wygląd okienka to **preset**: dziesięć jest w aplikacji, a własne możesz tw
 
 - **Dźwięk** przyjmuje pliki `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` lub `.aac`. **Losowy** odtwarza za każdym razem inny z twoich plików.
 - **Dźwięk rzadkiego osiągnięcia**, **Dźwięk ukończenia na 100%** i **Dźwięk postępu** (tryb Zaawansowany) dają tym okienkom własny dźwięk albo **Brak** dla ciszy.
+- **Dźwięk brązu**, **Dźwięk srebra** i **Dźwięk złota** (tryb Zaawansowany) podążają za poziomem pokazanym w okienku, w obu trybach rzadkości i dla prawdziwych trofeów z konsol. Z opcją **Taki sam jak odblokowania** zachowują dźwięk rzadkich, jeśli ma zastosowanie, a w przeciwnym razie zwykły. Każdy poziom ma też własną głośność.
 - Dźwięk wybrany dla gry w jej własnym panelu nadal wygrywa, ale gra ustawiona na ciszę zostaje cicha.
 - Udostępniony preset może mieć własny dźwięk, który zastępuje wybrany tutaj. Zobacz [Udostępnianie presetu](presets.md#share-a-preset).
 - Głośność okienka sięga od 0% do 200%. **Głośność rzadkich**, **Głośność platyny** i **Głośność postępu** (tryb zaawansowany) nadają tym okienkom własną głośność; pozostawione na domyślnej wartości podążają za główną głośnością. Powiadomienia Windows grają z głośnością systemu.

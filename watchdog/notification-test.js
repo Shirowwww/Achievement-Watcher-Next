@@ -21,6 +21,8 @@ const loadRumble = () => (process.platform === 'win32' ? loadXinput() : Promise.
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
 const { optionsFile } = require(sharedAppModulePath('util/dataLayout.js'));
 const cfg_file = optionsFile(require('./util/userData.js').userDataDir());
+const rarityTiers = require(sharedAppModulePath('util/rarityTiers.js'));
+const captureRules = require(sharedAppModulePath('util/captureRules.js'));
 const playtimeText = require(sharedAppModulePath('util/playtimeText.js'));
 
 const TEST_APPID = 367520;
@@ -192,15 +194,32 @@ function testMessageAndOptions(kind, options, game = null) {
   }
 }
 
+// The sound and volume (percent) a real notification of this kind would get, game settings aside.
+function testSound(message, options) {
+  const overlay = options.overlay || {};
+  const context = {
+    notificationType: message.progress ? 'progress' : message.notificationType,
+    rarityPercent: message.rarityPercent,
+    tier: captureRules.tierOfUnlock(message, rarityTiers.gradingFrom(options.achievement)),
+  };
+  const soundFile = notificationSound.chooseSound({
+    silent: message.silent,
+    tier: notificationSound.tierSound(overlay, context),
+    random: overlay.randomSound === true,
+    mainSound: overlay.notificationSound,
+    progress: Boolean(message.progress),
+  });
+  return { soundFile, volume: notificationSound.profileVolume(overlay, context) };
+}
+
 async function runTest(kind, { rumble = true, game = null } = {}) {
   const options = await settings.load(cfg_file);
   const [message, toastOptions] = testMessageAndOptions(kind, options, game);
   broadcastTest(message, options);
   toastOptions.toast.lang = options.achievement && options.achievement.lang ? options.achievement.lang : 'english';
-  // Test toasts honor the configured overlay sound (Son / Son aléatoire), like real ones.
-  if (!message.silent) {
-    toastOptions.toast.soundFile = notificationSound.mainSound(options.overlay);
-  }
+  // Test toasts honor the configured sounds, like real ones.
+  const chosen = testSound(message, options);
+  toastOptions.toast.soundFile = chosen.soundFile;
   // The test runs in the Watchdog process but reloads options itself, so it has to apply the
   // urgency preference too - otherwise the button would not exercise what a real unlock does.
   require('./notification/transport/toast.js').setUrgentUnlocks(options.notification_toast?.urgent === true);
@@ -215,7 +234,7 @@ async function runTest(kind, { rumble = true, game = null } = {}) {
   try {
     await toast(notification);
     if (soundFile) {
-      const volume = mediaPlayerVolume(options.overlay && options.overlay.notificationVolume);
+      const volume = mediaPlayerVolume(chosen.volume);
       soundPlayer.play(soundFile, { volume }).catch((e) => {
         const debug = require('./util/log.js');
         debug.log(`Error playing toast sound:  ${e}`);
@@ -298,4 +317,5 @@ module.exports.platinum = (game) => runTest('platinum', { game });
 module.exports.broadcastOnly = broadcastOnly;
 module.exports.prepare = prepare;
 module.exports.applyToastAppSettings = applyToastAppSettings;
+module.exports.testSound = testSound;
 module.exports.testMessageAndOptions = testMessageAndOptions;

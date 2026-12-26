@@ -53,4 +53,4 @@ function capturesFor(message, souvenir) {
   return { screenshot: wants(screenshotTiers, tier, trophies), clip: wants(clipTiers, tier, trophies) };
 }
 
-module.exports = { TIERS, WARN_SIZES_GB, GIGABYTE, normalizeTiers, normalize, capturesFor };
+module.exports = { TIERS, WARN_SIZES_GB, GIGABYTE, normalizeTiers, normalize, tierOfUnlock, capturesFor };

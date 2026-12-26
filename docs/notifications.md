@@ -106,6 +106,9 @@ popup is.
   different one of yours each time.
 - **Rare achievement sound**, **100% completion sound** and **Progress sound** (Advanced mode) give
   those popups their own sound, or **None** for silence.
+- **Bronze sound**, **Silver sound** and **Gold sound** (Advanced mode) follow the tier the popup shows,
+  in both rarity displays and for real console trophies. Left on **Same as unlocks**, they keep the rare
+  sound if it applies, otherwise the usual one. Each tier has its own volume too.
 - A sound chosen for one game in its own panel still wins, except that a game set to silent stays
   silent.
 - A shared preset can carry its own sound, which replaces the one chosen here. See

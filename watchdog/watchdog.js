@@ -141,6 +141,7 @@ const { userDirFile } = require(sharedAppModulePath('parser/userDirEntries.js'))
 const { SOURCE_LABEL } = require(sharedAppModulePath('util/sourceIdentity.js'));
 const { gameIndexFiles, optionsFile } = require(sharedAppModulePath('util/dataLayout.js'));
 const localIcons = require(sharedAppModulePath('util/localIcons.js'));
+const rarityTiers = require(sharedAppModulePath('util/rarityTiers.js'));
 const winHosts = require(sharedAppModulePath('util/winHosts.js'));
 const saveRedirects = require(sharedAppModulePath('util/saveRedirects.js'));
 const shortcutSaveIds = require(sharedAppModulePath('util/shortcutSaveIds.js'));
@@ -1163,6 +1164,7 @@ var app = {
       // Windows toasts resolve their sound from the same overlay settings as the in-game
       // overlay (Sound / Random Sound / Volume); refresh on every settings reload too.
       notify.setOverlayOptions(self.options.overlay || {});
+      notify.setRarityGrading(rarityTiers.gradingFrom(self.options.achievement));
       notify.setRouteOptions(self.options.notification_route || null);
       notify.setDeckyToastOptions(self.options.notification_decky || null);
       require('./util/trophyPicture.js').setEnabled(self.options.notification?.trophyPictures);

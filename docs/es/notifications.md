@@ -93,6 +93,7 @@ El aspecto del popup es un **preset**: la app trae diez y puedes crear y compart
 
 - **Sonido** acepta archivos `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` o `.aac`. **Aleatorio** reproduce uno de los tuyos distinto cada vez.
 - **Sonido de logro raro**, **Sonido de completado al 100%** y **Sonido del progreso** (modo Avanzado) dan a esos popups su propio sonido, o **Ninguno** para silencio.
+- **Sonido de bronce**, **Sonido de plata** y **Sonido de oro** (modo Avanzado) siguen el nivel que muestra el popup, en los dos modos de rareza y con los trofeos reales de consola. Con **Igual que los desbloqueos** conservan el sonido de los raros si corresponde; si no, el habitual. Cada nivel tiene también su propio volumen.
 - Un sonido elegido para un juego en su propio panel manda, salvo que un juego en silencio sigue en silencio.
 - Un preset compartido puede traer su propio sonido, que sustituye al elegido aquí. Consulta [Compartir un preset](presets.md#share-a-preset).
 - El volumen del popup va de 0 % a 200 %. **Volumen de raros**, **Volumen de platino** y **Volumen de progreso** (modo Avanzado) dan a esos popups su propio volumen; con su valor predeterminado siguen el volumen principal. Las notificaciones de Windows suenan al volumen del sistema.

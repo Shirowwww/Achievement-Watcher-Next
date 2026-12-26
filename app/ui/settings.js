@@ -38,7 +38,7 @@ const settingsSteamId64 = require(path.join(appPath, 'util/steamId64.js'));
 const settingsRarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
 const settingsDeckyToast = require(path.join(appPath, 'util/deckyToast.js'));
 const libraryRefresh = require(path.join(appPath, 'util/libraryRefresh.js'));
-const { renamedSound, tierSound, profileVolume, TIER_VOLUME_KEYS, EMULATOR_VOLUME_KEYS } = require(path.join(appPath, 'util/notificationSounds.js'));
+const { renamedSound, tierSound, profileVolume, TIER_SOUND_KEYS, TIER_VOLUME_KEYS, EMULATOR_VOLUME_KEYS } = require(path.join(appPath, 'util/notificationSounds.js'));
 const interfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
 const updateChannel = require(path.join(appPath, 'util/updateChannel.js'));
 const settingsContainers = require(path.join(appPath, 'util/settingsContainers.js'));
@@ -140,18 +140,20 @@ const RANDOM_SOUND_VALUE = '__random__';
 // The global dropdown uses '' for silence, but a per-game blank means "inherit". This distinct
 // value lets one game explicitly mute its popup while every other game keeps the global sound.
 const NO_SOUND_VALUE = '__none__';
+const selectOf = (key) => `#option_overlay${key.slice('notification'.length)}`;
 // The rows that override the unlock sound for one kind of popup, or for one emulator's games.
-const TIER_SOUND_SELECTS = '#option_overlaySoundRare, #option_overlaySoundPlatinum, #option_overlaySoundProgress';
+const TIER_SOUND_SELECTS = Object.fromEntries(Object.values(TIER_SOUND_KEYS).map((key) => [selectOf(key), key]));
 const EMULATOR_SOUND_SELECTS = {
   '#option_overlaySoundXenia': 'notificationSoundXenia',
   '#option_overlaySoundRpcs3': 'notificationSoundRpcs3',
   '#option_overlaySoundShadps4': 'notificationSoundShadps4',
   '#option_overlaySoundKytyps5': 'notificationSoundKytyps5',
 };
-const PICKED_SOUND_SELECTS = [TIER_SOUND_SELECTS, ...Object.keys(EMULATOR_SOUND_SELECTS)].join(', ');
+const PICKED_SOUND_KEYS = { ...TIER_SOUND_SELECTS, ...EMULATOR_SOUND_SELECTS };
+const PICKED_SOUND_SELECTS = Object.keys(PICKED_SOUND_KEYS).join(', ');
 // Each per-kind volume select by the options.ini key it writes; '' plays at the main volume.
 const VOLUME_SELECTS = Object.fromEntries(
-  [...Object.values(TIER_VOLUME_KEYS), ...Object.values(EMULATOR_VOLUME_KEYS)].map((key) => [`#option_overlay${key.slice('notification'.length)}`, key])
+  [...Object.values(TIER_VOLUME_KEYS), ...Object.values(EMULATOR_VOLUME_KEYS)].map((key) => [selectOf(key), key])
 );
 
 // A value saved by hand (37) gets its own entry rather than silently reading as another one.
@@ -160,6 +162,12 @@ function showVolumeChoice(id, value) {
   const wanted = value === '' || value == null ? '' : String(value);
   if (wanted && !select.find(`option[value="${wanted}"]`).length) select.append($('<option>').attr('value', wanted).text(`${wanted}%`));
   select.val(wanted).change();
+}
+
+// The per-kind sounds a test popup plays: the rows once Settings is filled, the saved ones before.
+function previewTierSounds(cfgOverlay) {
+  if (!settingsReady) return cfgOverlay;
+  return Object.fromEntries(Object.entries(TIER_SOUND_SELECTS).map(([id, key]) => [key, $(id).val()]));
 }
 
 // The per-kind volumes a test popup plays at: the rows once Settings is filled, the saved ones before.
@@ -1086,10 +1094,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           // without this the dropdown would read "None" while the old name kept playing.
           const picked = cfgOverlay.notificationSound || '';
           const shown = sounds && sounds.includes(picked) ? picked : renamedSound(picked) || picked;
-          $('#option_overlaySoundRare').val('').attr('data-value', cfgOverlay.notificationSoundRare || '');
-          $('#option_overlaySoundPlatinum').val('').attr('data-value', cfgOverlay.notificationSoundPlatinum || '');
-          $('#option_overlaySoundProgress').val('').attr('data-value', cfgOverlay.notificationSoundProgress || '');
-          for (const [id, key] of Object.entries(EMULATOR_SOUND_SELECTS)) $(id).val('').attr('data-value', cfgOverlay[key] || '');
+          for (const [id, key] of Object.entries(PICKED_SOUND_KEYS)) $(id).val('').attr('data-value', cfgOverlay[key] || '');
           fillSoundDropdown(sounds, cfgOverlay.randomSound === true ? RANDOM_SOUND_VALUE : shown);
           refreshUserSounds();
         })
@@ -5966,20 +5971,17 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         : globalSound;
       const notificationType = kind === 'toast' || kind === 'rare' ? 'achievement' : kind;
       const rarePct = kind === 'rare' ? rarePercent || randomRareRarity() : null;
-      // The rare and 100% tests play the sound those popups would, unless the game picked its own.
+      // Graded with the saved settings, as the main process grades the popup.
+      const { mode, thresholds } = settingsRarityTiers.gradingFrom(app.config && app.config.achievement);
+      const tier = settingsRarityTiers.notificationTier({ percent: rarePct, type: notificationType, mode, thresholds });
+      const soundContext = { notificationType, rarityPercent: rarePct, tier };
+      // The tests play the sound those popups would, unless the game picked its own.
       // The progress sound wins over a game's own sound, as it does live, but not over a muted game.
       const gameKeepsSound = Object.prototype.hasOwnProperty.call(overrides, 'sound')
         && (notificationType !== 'progress' || overrides.sound === NO_SOUND_VALUE);
       const tierChoice = gameKeepsSound
         ? ''
-        : tierSound(
-            {
-              notificationSoundRare: settingsReady ? $('#option_overlaySoundRare').val() : cfgOverlay.notificationSoundRare,
-              notificationSoundPlatinum: settingsReady ? $('#option_overlaySoundPlatinum').val() : cfgOverlay.notificationSoundPlatinum,
-              notificationSoundProgress: settingsReady ? $('#option_overlaySoundProgress').val() : cfgOverlay.notificationSoundProgress,
-            },
-            { notificationType, rarityPercent: rarePct }
-          );
+        : tierSound(previewTierSounds(cfgOverlay), soundContext);
       const sound = soundForPreview(soundChoice);
       // Same resolution as a live popup, so a progress preview lands where real progress would.
       const placementRequest = {
@@ -6056,7 +6058,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           position: placement.position,
           scale: placement.scale,
           edgeGap: notificationPlacement.resolveEdgeGap(placementRequest),
-          volume: profileVolume(previewVolumes(cfgOverlay), { notificationType, rarityPercent: rarePct }, globalVolume),
+          volume: profileVolume(previewVolumes(cfgOverlay), soundContext, globalVolume),
           durationMs: durSec > 0 ? durSec * 1000 : undefined,
           // The primary icon. A preview has no per-achievement art, so a game-scoped one shows the
           // game's icon rather than the generic placeholder badge.
@@ -6239,7 +6241,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       updateDeleteSoundButton();
       fillTierSoundDropdowns(sounds);
     }
-    // The rare, 100%, progress and emulator rows offer the same files, plus "Same as ..." ('') and "None".
+    // The tier, rare, 100%, progress and emulator rows offer the same files, plus "Same as ..." ('') and "None".
     function fillTierSoundDropdowns(sounds) {
       $(PICKED_SOUND_SELECTS).each(function () {
         const sel = $(this);
@@ -6564,12 +6566,7 @@ function readNotificationSettings() {
   app.config.overlay.randomSound = chosenSound === RANDOM_SOUND_VALUE;
   app.config.overlay.notificationSound = chosenSound === RANDOM_SOUND_VALUE ? '' : chosenSound;
   // An unfilled list (the sound folder could not be read) keeps the saved choice.
-  for (const [id, key] of [
-    ['#option_overlaySoundRare', 'notificationSoundRare'],
-    ['#option_overlaySoundPlatinum', 'notificationSoundPlatinum'],
-    ['#option_overlaySoundProgress', 'notificationSoundProgress'],
-    ...Object.entries(EMULATOR_SOUND_SELECTS),
-  ]) {
+  for (const [id, key] of Object.entries(PICKED_SOUND_KEYS)) {
     if ($(id).find('option').length > 0) app.config.overlay[key] = String($(id).val() || '');
   }
   const volRaw = parseInt($('#option_overlayVolume').val(), 10);

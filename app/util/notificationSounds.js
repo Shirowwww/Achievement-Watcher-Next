@@ -56,18 +56,35 @@ function pickRandomSound(dirs) {
   return list[Math.floor(Math.random() * list.length)].file;
 }
 
-// The sound picked for a rare unlock, a 100% completion (#109) or a progress popup. '' means "same
-// as unlocks", NO_SOUND means silent. Playtime popups never take one.
+// NO_SOUND means silent; '' means "same as the next one".
 const NO_SOUND = '__none__';
 
-function tierSound(overlay, { notificationType = '', rarityPercent = null } = {}) {
-  const ov = overlay || {};
+const TIER_SOUND_KEYS = {
+  rare: 'notificationSoundRare',
+  bronze: 'notificationSoundBronze',
+  silver: 'notificationSoundSilver',
+  gold: 'notificationSoundGold',
+  platinum: 'notificationSoundPlatinum',
+  progress: 'notificationSoundProgress',
+};
+const UNLOCK_TIERS = ['bronze', 'silver', 'gold'];
+
+/*
+  The kinds one notification counts as, most specific first. `tier` is the one its popup shows, from
+  rarityTiers.notificationTier: the callers grade it, since the gallery service copies this file alone.
+*/
+function kindsOf({ notificationType = '', rarityPercent = null, tier = '' } = {}) {
   const type = String(notificationType || '').toLowerCase();
-  if (type === 'platinum') return String(ov.notificationSoundPlatinum || '');
-  if (type === 'progress') return String(ov.notificationSoundProgress || '');
-  if (type === 'playtime') return '';
+  if (type === 'platinum' || type === 'progress') return [type];
+  if (type === 'playtime') return [];
   const rare = rarityPercent != null && rarityPercent !== '' && Number.isFinite(Number(rarityPercent));
-  return rare ? String(ov.notificationSoundRare || '') : '';
+  return [...UNLOCK_TIERS.filter((name) => name === tier), ...(rare ? ['rare'] : [])];
+}
+
+// The sound picked for this kind of notification: its tier's, then the rare one. '' when none is.
+function tierSound(overlay, context) {
+  const picked = kindsOf(context).map((kind) => String((overlay || {})[TIER_SOUND_KEYS[kind]] || ''));
+  return picked.find(Boolean) || '';
 }
 
 // The sound picked for one emulator (notificationPreset.sourcePlatform), standing in for the main
@@ -90,7 +107,7 @@ const RANDOM_SOUND = '__random__';
 /*
   Which sound one notification plays, for the overlay popup (app) and the Windows toast (Watchdog),
   which find files in their own folders (`resolve`, `pickRandom`). A silent event, then the game's own
-  choice, a rare/100%/progress sound, then the main one: the emulator's, a random one, the preset's
+  choice, a tier/rare/100%/progress sound, then the main one: the emulator's, a random one, the preset's
   own (the popup only knows its preset) or the main sound. A named file that is gone falls back to
   the main one; NO_SOUND anywhere on the way means silence.
 */
@@ -112,11 +129,18 @@ function chooseSound(
 }
 
 /*
-  The volume of one notification, in percent (0-200): the rare/100%/progress volume, then the
+  The volume of one notification, in percent (0-200): the tier, rare, 100% or progress volume, then the
   emulator's, then the main one. '' anywhere means "follow the next one", so a settings file without
   these keys plays every notification at the main volume, as before.
 */
-const TIER_VOLUME_KEYS = { rare: 'notificationVolumeRare', platinum: 'notificationVolumePlatinum', progress: 'notificationVolumeProgress' };
+const TIER_VOLUME_KEYS = {
+  rare: 'notificationVolumeRare',
+  bronze: 'notificationVolumeBronze',
+  silver: 'notificationVolumeSilver',
+  gold: 'notificationVolumeGold',
+  platinum: 'notificationVolumePlatinum',
+  progress: 'notificationVolumeProgress',
+};
 const EMULATOR_VOLUME_KEYS = {
   xenia: 'notificationVolumeXenia',
   rpcs3: 'notificationVolumeRpcs3',
@@ -132,17 +156,9 @@ function normalizeProfileVolume(value) {
   return Number.isFinite(n) ? Math.max(0, Math.min(200, Math.round(n))) : '';
 }
 
-function tierOf({ notificationType = '', rarityPercent = null } = {}) {
-  const type = String(notificationType || '').toLowerCase();
-  if (type === 'platinum' || type === 'progress') return type;
-  if (type === 'playtime') return '';
-  return rarityPercent != null && rarityPercent !== '' && Number.isFinite(Number(rarityPercent)) ? 'rare' : '';
-}
-
-function profileVolume(overlay, { notificationType = '', rarityPercent = null, platform = '' } = {}, mainVolume = (overlay || {}).notificationVolume) {
+function profileVolume(overlay, context = {}, mainVolume = (overlay || {}).notificationVolume) {
   const ov = overlay || {};
-  const tier = tierOf({ notificationType, rarityPercent });
-  for (const key of [TIER_VOLUME_KEYS[tier], EMULATOR_VOLUME_KEYS[String(platform || '')]]) {
+  for (const key of [...kindsOf(context).map((kind) => TIER_VOLUME_KEYS[kind]), EMULATOR_VOLUME_KEYS[String(context.platform || '')]]) {
     const value = key ? normalizeProfileVolume(ov[key]) : '';
     if (value !== '') return value;
   }
@@ -165,6 +181,7 @@ module.exports = {
   renamedSound,
   listSoundFiles,
   pickRandomSound,
+  TIER_SOUND_KEYS,
   tierSound,
   emulatorSound,
   chooseSound,

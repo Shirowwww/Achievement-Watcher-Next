@@ -48,14 +48,14 @@ test('per-kind volumes are bounded and an unusable value follows the main volume
   assert.equal(normalizeProfileVolume('-5'), 0);
   assert.equal(normalizeProfileVolume(999), 200);
   assert.equal(normalizeProfileVolume('62.6'), 63);
-  assert.equal(PROFILE_VOLUME_KEYS.length, 7);
+  assert.equal(PROFILE_VOLUME_KEYS.length, 10);
 });
 
 test('the toast, the popup and the Settings rows all go through the per-kind volume', () => {
   assert.match(read('watchdog/notification/toaster.js'), /options\.toast\.volume = toastVolume\(message, soundOverlay, options\.toast\.volume\)/);
-  assert.match(read('app/electron/init.js'), /volume: notificationSounds\.profileVolume\(ov, \{ notificationType, rarityPercent: args\.rarityPercent, platform: sourcePlatform\(args\.source\) \}\)/);
+  assert.match(read('app/electron/init.js'), /soundContext = \{ notificationType, rarityPercent: args\.rarityPercent, tier: sanTier\.tier, platform: sourcePlatform\(args\.source\) \};[\s\S]*volume: notificationSounds\.profileVolume\(ov, soundContext\)/);
   const html = read('app/view/app.html');
-  for (const id of ['Rare', 'Platinum', 'Progress', 'Xenia', 'Rpcs3', 'Shadps4', 'Kytyps5']) {
+  for (const id of ['Rare', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Progress', 'Xenia', 'Rpcs3', 'Shadps4', 'Kytyps5']) {
     assert.match(html, new RegExp(`id="option_overlayVolume${id}"`));
   }
   assert.match(read('app/settings.js'), /PROFILE_VOLUME_KEYS\) options\.overlay\[key\] = notificationSounds\.normalizeProfileVolume/);

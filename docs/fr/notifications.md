@@ -93,6 +93,7 @@ L'apparence de la popup est un **preset** : dix sont fournis avec l'application,
 
 - **Son** accepte les fichiers `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` ou `.aac`. **Aléatoire** joue un des vôtres différent à chaque fois.
 - **Son du succès rare**, **Son de complétion à 100 %** et **Son des progressions** (mode Avancé) donnent leur propre son à ces popups, ou **Aucun** pour le silence.
+- **Son du bronze**, **Son de l’argent** et **Son de l’or** (mode Avancé) suivent le niveau affiché par la popup, dans les deux affichages de rareté et pour les vrais trophées de console. Laissés sur **Comme les succès**, ils gardent le son des rares s’il s’applique, sinon le son habituel. Chaque niveau a aussi son propre volume.
 - Un son choisi pour un jeu dans son propre panneau l'emporte, sauf qu'un jeu réglé en silence reste silencieux.
 - Un preset partagé peut apporter son propre son, qui remplace celui choisi ici. Voir [Partager un preset](presets.md#share-a-preset).
 - Le volume va de 0 % à 200 % pour la popup. **Volume des rares**, **Volume des platines** et **Volume de la progression** (mode Avancé) donnent à ces popups leur propre volume ; laissés par défaut, ils suivent le volume principal. Les notifications Windows jouent au volume du système.

@@ -899,27 +899,24 @@ function translateUI(lang, locale, template) {
   // exposed as a data attribute because the list is rebuilt asynchronously.
   $('#option_overlaySound').attr('data-lang-random', clear(template.settings.notification.option.overlayRandomSound));
   $('#option_overlaySound option[value="__random__"]').text(clear(template.settings.notification.option.overlayRandomSound));
-  $('#lbl-overlaySoundRare').text(clear(template.settings.notification.option.overlaySoundRare));
-  $('#lbl-overlaySoundRare').closest('li').find('.help').text(clear(template.settings.notification.option.overlaySoundRareDesc));
-  $('#lbl-overlaySoundPlatinum').text(clear(template.settings.notification.option.overlaySoundPlatinum));
-  $('#lbl-overlaySoundPlatinum').closest('li').find('.help').text(clear(template.settings.notification.option.overlaySoundPlatinumDesc));
-  $('#lbl-overlaySoundProgress').text(clear(template.settings.notification.option.overlaySoundProgress));
-  $('#lbl-overlaySoundProgress').closest('li').find('.help').text(clear(template.settings.notification.option.overlaySoundProgressDesc));
-  // "Same as unlocks" is the first entry of a list rebuilt asynchronously, hence the data attribute.
-  $('#option_overlaySoundRare, #option_overlaySoundPlatinum, #option_overlaySoundProgress').attr(
-    'data-lang-same',
-    clear(template.settings.notification.option.progressSameAsUnlocks)
-  );
-  $("#option_overlaySoundRare option[value=''], #option_overlaySoundPlatinum option[value=''], #option_overlaySoundProgress option[value='']").text(
-    clear(template.settings.notification.option.progressSameAsUnlocks)
-  );
+  {
+    const opt = template.settings.notification.option;
+    for (const kind of ['Rare', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Progress']) {
+      const label = $(`#lbl-overlaySound${kind}`);
+      label.text(clear(opt[`overlaySound${kind}`]));
+      label.closest('li').find('.help').text(clear(opt[`overlaySound${kind}Desc`] || opt.overlaySoundTierDesc));
+    }
+    // "Same as unlocks" is the first entry of a list rebuilt asynchronously, hence the data attribute.
+    $('.tier-sound').attr('data-lang-same', clear(opt.progressSameAsUnlocks));
+    $(".tier-sound option[value='']").text(clear(opt.progressSameAsUnlocks));
+  }
   $('#lbl-overlayVolume').text(clear(template.settings.notification.option.overlayVolume));
   // Per-kind volumes: '' follows the Volume row; the narrow emulator column names it in one word.
   {
     const opt = template.settings.notification.option;
-    for (const kind of ['Rare', 'Platinum', 'Progress']) {
+    for (const kind of ['Rare', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Progress']) {
       $(`#lbl-overlayVolume${kind}`).text(clear(opt[`overlayVolume${kind}`]));
-      $(`#lbl-overlayVolume${kind}`).closest('li').find('.help').text(clear(opt.overlayVolumeKindDesc));
+      $(`#lbl-overlayVolume${kind}`).closest('li').find('.help').text(clear(['Bronze', 'Silver', 'Gold'].includes(kind) ? opt.overlayVolumeTierDesc : opt.overlayVolumeKindDesc));
     }
     $(".tier-volume option[value='']").text(clear(opt.progressSameAsUnlocks));
     $(".emulator-volume option[value='']").text(clear(opt.overlayVolumeMain));

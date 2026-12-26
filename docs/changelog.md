@@ -65,6 +65,10 @@ renamed in 3.9.0 and the history is kept under one file.
 - **PlayStation trophy pictures on unlock popups.** Settings > Notification > PlayStation trophy pictures:
   a game that also came out on PlayStation shows the trophy's own picture, without the black square
   behind it, when that picture has no background. Other games keep their usual one. Off by default.
+- **A sound for bronze, silver and gold.** Settings > Notification > Sounds, with the Advanced interface:
+  each tier can have its own unlock sound and volume, matching the color its popup shows, console trophies
+  included. Until you choose one, your unlocks sound the same as before. The Windows notification tests now
+  play the sound of the kind you test too.
 - **Smaller profile backups.** Settings > Advanced > Profile backup > Include undo copies: turn it off
   to leave out the copies that undo emulator fixes and achievement resets. On by default, and followed
   by automatic backups too.

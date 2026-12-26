@@ -274,16 +274,8 @@ function normalize(parsed) {
   if (typeof options.overlay.notificationSound !== 'string') {
     options.overlay.notificationSound = '';
   }
-  // Rare, 100% and progress sounds: '' follows the unlock sound. Per-emulator sounds: '' follows the main one.
-  for (const key of [
-    'notificationSoundRare',
-    'notificationSoundPlatinum',
-    'notificationSoundProgress',
-    'notificationSoundXenia',
-    'notificationSoundRpcs3',
-    'notificationSoundShadps4',
-    'notificationSoundKytyps5',
-  ]) {
+  // Tier, rare, 100% and progress sounds: '' follows the unlock sound. Per-emulator sounds: '' follows the main one.
+  for (const key of [...Object.values(notificationSounds.TIER_SOUND_KEYS), ...Object.values(notificationSounds.EMULATOR_SOUND_KEYS)]) {
     if (typeof options.overlay[key] !== 'string') options.overlay[key] = '';
   }
   // Per-kind volumes: '' plays at the main volume below.
@@ -864,6 +856,9 @@ function defaults() {
       notificationPresetPlacement: '', // per-preset position and edge gap, JSON keyed by preset name
       notificationSound: '',
       notificationSoundRare: '',
+      notificationSoundBronze: '',
+      notificationSoundSilver: '',
+      notificationSoundGold: '',
       notificationSoundPlatinum: '',
       notificationSoundProgress: '',
       notificationSoundXenia: '',

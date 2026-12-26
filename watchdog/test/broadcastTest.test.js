@@ -62,6 +62,13 @@ test('each kind of test puts its own kind on the feed', async () => {
   assert.equal(playtime.silent, true);
 });
 
+test('a Windows notification test plays at the volume of its tier or kind', () => {
+  const options = { overlay: { notificationVolume: 100, notificationVolumeGold: 40, notificationVolumeProgress: 20 }, achievement: { rarityMode: 'rare' } };
+  assert.equal(notificationTest.testSound({ rarityPercent: 2 }, options).volume, 40);
+  assert.equal(notificationTest.testSound({ rarityPercent: 9 }, options).volume, 100);
+  assert.equal(notificationTest.testSound({ progress: { current: 3, max: 10 } }, options).volume, 20);
+});
+
 test('a test fired from one game carries that game, not the sample', async () => {
   const game = { appid: 480, name: 'Spacewar', icon: 'https://example.invalid/spacewar.jpg' };
   const [message] = await captureBroadcast(() => notificationTest.broadcastOnly('toast', { game }));

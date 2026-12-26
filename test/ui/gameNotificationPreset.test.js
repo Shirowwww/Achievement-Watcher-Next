@@ -147,7 +147,7 @@ test('all game tests reuse the existing tester with the selection currently in t
     /const configuredVolume = Number\(cfgOverlay\.notificationVolume\)[\s\S]*const globalVolume = Math\.max\([\s\S]*settingsReady && Number\.isFinite\(controlVolume\)/,
     'the game preview keeps the configured global volume before Settings is opened'
   );
-  assert.match(settingsSource, /volume: profileVolume\(previewVolumes\(cfgOverlay\), \{ notificationType, rarityPercent: rarePct \}, globalVolume\)/);
+  assert.match(settingsSource, /soundContext = \{ notificationType, rarityPercent: rarePct, tier \};[\s\S]*volume: profileVolume\(previewVolumes\(cfgOverlay\), soundContext, globalVolume\)/);
 });
 
 test('custom placement reuses the draggable witness and stays scoped to its game', () => {

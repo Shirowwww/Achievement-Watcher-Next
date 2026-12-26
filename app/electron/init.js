@@ -8050,11 +8050,12 @@ async function enqueueNotificationFromArgs(args) {
   const sanTier = describeNotificationTier({ notificationType, unlockRate, rarityPercent: args.rarityPercent, trophyGrade: args.trophyGrade });
   const sanSound = sanEngine.presetSound(presetFolder, { notificationType, rarityTier: sanTier.tier, rarityMode: sanTier.mode, unlockRate });
   const presetOwnSound = sanSound != null ? sanSound : customPreset.presetSound(presetFolder);
+  const soundContext = { notificationType, rarityPercent: args.rarityPercent, tier: sanTier.tier, platform: sourcePlatform(args.source) };
   const chosenSound = notificationSounds.chooseSound(
     {
       silent,
       gameSound: gameSettings.sound,
-      tier: notificationSounds.tierSound(ov, { notificationType, rarityPercent: args.rarityPercent }),
+      tier: notificationSounds.tierSound(ov, soundContext),
       emulator: notificationSounds.emulatorSound(ov, sourcePlatform(args.source)),
       random: randomSound,
       presetSound: presetOwnSound,
@@ -8102,7 +8103,7 @@ async function enqueueNotificationFromArgs(args) {
     customPosition: placement.customPosition,
     customAnchor: placement.anchor,
     gameDisplayAt: args.gameDisplayAt != null ? String(args.gameDisplayAt) : '',
-    volume: notificationSounds.profileVolume(ov, { notificationType, rarityPercent: args.rarityPercent, platform: sourcePlatform(args.source) }),
+    volume: notificationSounds.profileVolume(ov, soundContext),
     opacity: Number(ov.notificationOpacity) || 100,
     edgeGap: notificationPlacement.resolveEdgeGap(placementRequest),
     durationMs: durSec > 0 ? durSec * 1000 : undefined,

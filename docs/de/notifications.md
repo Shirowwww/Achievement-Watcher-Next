@@ -93,6 +93,7 @@ Das Aussehen des Popups ist ein **Preset**: zehn liegen der App bei, und Sie kö
 
 - **Ton** nimmt Dateien im Format `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a` oder `.aac`. **Zufällig** spielt jedes Mal eine andere Ihrer Dateien.
 - **Ton für seltene Erfolge**, **Ton für 100 % Abschluss** und **Ton für Fortschritt** (Modus Erweitert) geben diesen Popups einen eigenen Ton, oder **Keine** für Stille.
+- **Ton für Bronze**, **Ton für Silber** und **Ton für Gold** (Modus Erweitert) folgen der Stufe, die das Popup zeigt, in beiden Seltenheitsanzeigen und bei echten Konsolentrophäen. Auf **Wie Freischaltungen** behalten sie den Ton für seltene Erfolge bei, falls er gilt, sonst den üblichen Ton. Jede Stufe hat auch eine eigene Lautstärke.
 - Ein Ton, der für ein Spiel in dessen eigenem Panel gewählt ist, hat Vorrang, nur bleibt ein stumm gestelltes Spiel stumm.
 - Ein geteiltes Preset kann einen eigenen Ton mitbringen, der den hier gewählten ersetzt. Siehe [Ein Preset teilen](presets.md#share-a-preset).
 - Die Lautstärke reicht beim Popup von 0 % bis 200 %. **Lautstärke für seltene**, **Lautstärke für Platin** und **Lautstärke für Fortschritt** (Erweiterter Modus) geben diesen Popups eine eigene Lautstärke; auf dem Standardwert folgen sie der Hauptlautstärke. Windows-Benachrichtigungen spielen in der Systemlautstärke.

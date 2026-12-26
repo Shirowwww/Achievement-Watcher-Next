@@ -118,6 +118,12 @@ function setOverlayOptions(overlay) {
   defaultOverlay = overlay || null;
 }
 
+// How unlocks are graded (rarityTiers.gradingFrom), so a tier's sound follows the tier the popup shows.
+let rarityGrading = null;
+function setRarityGrading(grading) {
+  rarityGrading = grading || null;
+}
+
 // Linux delivery routes per notification profile; null keeps every notification on `auto`.
 let deliveryRoutes = null;
 function setRouteOptions(routes) {
@@ -205,15 +211,22 @@ function applyPlaytimeText(message) {
   }
 }
 
+// What the sound and the volume of a notification depend on.
+function soundContext(message) {
+  return {
+    notificationType: message.progress ? 'progress' : message.notificationType,
+    rarityPercent: message.rarityPercent,
+    tier: captureRules.tierOfUnlock(message, rarityGrading),
+    platform: sourcePlatform(message.source),
+  };
+}
+
 // The overlay popup picks its sound with the same rule (enqueueNotificationFromArgs in the app).
 function chooseToastSound(message, overlay) {
   return notificationSound.chooseSound({
     silent: message.silent,
     gameSound: gameSound.soundFor(message.appid),
-    tier: notificationSound.tierSound(overlay, {
-      notificationType: message.progress ? 'progress' : message.notificationType,
-      rarityPercent: message.rarityPercent,
-    }),
+    tier: notificationSound.tierSound(overlay, soundContext(message)),
     emulator: notificationSound.emulatorSound(overlay, sourcePlatform(message.source)),
     random: overlay.randomSound === true,
     mainSound: overlay.notificationSound,
@@ -221,17 +234,9 @@ function chooseToastSound(message, overlay) {
   });
 }
 
-// The volume of the kind of notification this is (rare, 100%, progress, emulator), else the main one.
+// The volume of the kind of notification this is (tier, rare, 100%, progress, emulator), else the main one.
 function toastVolume(message, overlay, mainVolume) {
-  return notificationSound.profileVolume(
-    overlay,
-    {
-      notificationType: message.progress ? 'progress' : message.notificationType,
-      rarityPercent: message.rarityPercent,
-      platform: sourcePlatform(message.source),
-    },
-    mainVolume
-  );
+  return notificationSound.profileVolume(overlay, soundContext(message), mainVolume);
 }
 
 /*
@@ -632,6 +637,7 @@ module.exports = async (message, option = {}) => {
 };
 
 module.exports.setOverlayOptions = setOverlayOptions;
+module.exports.setRarityGrading = setRarityGrading;
 module.exports.setTitleOptions = setTitleOptions;
 module.exports.setRouteOptions = setRouteOptions;
 module.exports.setDeckyToastOptions = setDeckyToastOptions;

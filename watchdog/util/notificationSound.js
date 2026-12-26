@@ -53,7 +53,7 @@ function resolveSoundFile(name) {
 const soundDirs = () => [bundledSoundsDir(), userSoundsDir()];
 const pickRandomSound = () => sounds.pickRandomSound(soundDirs());
 
-// The main sound, or a random one when Settings asks for it (test buttons, the OBS source).
+// The main sound, or a random one when Settings asks for it (the OBS source).
 function mainSound(overlay) {
   const ov = overlay || {};
   return sounds.chooseSound({ random: ov.randomSound === true, mainSound: ov.notificationSound }, { resolve: resolveSoundFile, pickRandom: pickRandomSound });

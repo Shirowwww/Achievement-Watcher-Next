@@ -32,7 +32,7 @@ test('the notification mode dims the rows of the transport it does not use', () 
   const overlayRows = ['option_overlayPreset', 'option_overlayPosition'];
   const toastRows = ['option_groupToast', 'option_urgent'];
   // A Windows notification plays the chosen sounds at the chosen volume too (toaster.js).
-  const soundRows = ['option_overlaySound', 'option_overlaySoundRare', 'option_overlaySoundPlatinum', 'option_overlaySoundProgress', 'option_overlayVolume'];
+  const soundRows = ['option_overlaySound', 'option_overlaySoundRare', 'option_overlaySoundGold', 'option_overlaySoundPlatinum', 'option_overlaySoundProgress', 'option_overlayVolume'];
   const base = { option_mergeDuplicate: 'true', option_notifyOnProgress: 'true', option_souvenirScreenshot: 'true', option_controllerEnabled: 'true' };
 
   const toast = deps.inactiveControls({ ...base, option_notifMode: 'toast' });
