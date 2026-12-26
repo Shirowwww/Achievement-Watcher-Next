@@ -22,11 +22,12 @@ test('a look keeps the elements moved or hidden, capped, and nothing else', () =
       title: { x: 12.4, y: -9000, hidden: 'yes' },
       icon: { hidden: true },
       desc: { x: 0, y: 0, hidden: false },
+      decoration: { x: 4, y: -7 },
       bg: { x: 5 },
       __proto__: { x: 1 },
     },
   });
-  assert.deepEqual(customisation.awparts, { title: { x: 12, y: -600 }, icon: { hidden: true } });
+  assert.deepEqual(customisation.awparts, { title: { x: 12, y: -600 }, icon: { hidden: true }, decoration: { x: 4, y: -7 } });
   assert.deepEqual(report.unknown, [], 'an AW Next setting is no unknown SAN one');
   assert.equal(sanTheme.cleanCustomisation({ awparts: 'move it' }).customisation.awparts, undefined);
 });

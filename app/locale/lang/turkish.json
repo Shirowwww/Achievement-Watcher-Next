@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "İçe aktarılan temaya dön",
+            "smallTrophy": "Küçük kupa",
             "editing": "Ayarlar: {state}",
             "look": "{state}, temanın “{look}” görünümünü kullanır.",
             "single": "Temanın tek görünümü.",

@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Vissza az importált témához",
+            "smallTrophy": "Kis trófea",
             "editing": "Beállítások: {state}",
             "look": "{state}: a téma „{look}” megjelenését használja.",
             "single": "A téma egyetlen megjelenése.",

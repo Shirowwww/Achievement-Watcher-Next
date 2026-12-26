@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "還原為匯入的主題",
+            "smallTrophy": "小獎盃",
             "editing": "設定對象：{state}",
             "look": "{state}使用主題的「{look}」外觀。",
             "single": "主題唯一的外觀。",

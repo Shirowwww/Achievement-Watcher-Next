@@ -92,8 +92,10 @@
     Array.prototype.slice.call(document.body.attributes).forEach(function (attr) {
       document.body.removeAttribute(attr.name);
     });
-    var font = document.getElementById('aw-san-font');
-    if (font) font.remove();
+    ['aw-san-font', 'aw-san-decoration'].forEach(function (id) {
+      var style = document.getElementById(id);
+      if (style) style.remove();
+    });
     document.documentElement.removeAttribute('style');
   }
 

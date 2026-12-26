@@ -6,6 +6,8 @@
   plays through on Play, and is redrawn in place, without reloading the page, when a setting changes.
 */
 
+const { DECORATION_HOSTS } = require('../util/sanEngine/engine.js');
+
 const THEME_BLOCK_ID = 'aw-san-theme';
 // Where a card is held when its title cannot be found: every SAN card has come in by then.
 const HOLD_AT_MS = 2400;
@@ -82,6 +84,28 @@ function partOf(element) {
   return null;
 }
 
+// Copied to an element laid where the pseudo-element is: only an element can be measured.
+const DECORATION_BOX = ['width', 'height', 'margin', 'scale', 'transform', 'translate', 'gridColumnStart', 'gridRowStart', 'alignSelf', 'justifySelf', 'boxSizing'];
+
+// The small trophy beside a line, which the cards draw as a pseudo-element (engine DECORATION_HOSTS).
+function decorationAt(doc, x, y) {
+  for (const id of DECORATION_HOSTS) {
+    for (const host of doc.querySelectorAll(`#${id}`)) {
+      const drawn = doc.defaultView.getComputedStyle(host, '::before');
+      if (drawn.content === 'none' || drawn.display === 'none' || !drawn.backgroundImage.includes('url(')) continue;
+      if (opacityOf(doc, host) < SEEN_OPACITY) continue;
+      const probe = doc.createElement('i');
+      Object.assign(probe.style, { display: 'block', visibility: 'hidden' });
+      for (const property of DECORATION_BOX) probe.style[property] = drawn[property];
+      host.appendChild(probe);
+      const box = probe.getBoundingClientRect();
+      probe.remove();
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return { id: 'decoration', rect: box };
+    }
+  }
+  return null;
+}
+
 /**
  * The element of the drawn card at a point of its page, as the person sees it: a line, the icon or
  * the logo before what they lie on, and nothing faded out. Null off the card.
@@ -91,6 +115,8 @@ function partOf(element) {
  * @returns {{ id: string, rect: DOMRect } | null}
  */
 function partAt(doc, x, y) {
+  const decoration = decorationAt(doc, x, y);
+  if (decoration) return decoration;
   let area = null;
   for (const hit of doc.elementsFromPoint(x, y)) {
     const part = opacityOf(doc, hit) < SEEN_OPACITY ? null : partOf(hit);

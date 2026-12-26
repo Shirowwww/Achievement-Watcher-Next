@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Tilbake til det importerte temaet",
+            "smallTrophy": "Lite trofé",
             "editing": "Innstillinger for: {state}",
             "look": "{state} bruker temaets utseende «{look}».",
             "single": "Temaets eneste utseende.",

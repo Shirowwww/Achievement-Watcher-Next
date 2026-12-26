@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Takaisin tuotuun teemaan",
+            "smallTrophy": "Pieni pokaali",
             "editing": "Asetukset: {state}",
             "look": "{state} käyttää teeman ulkoasua ”{look}”.",
             "single": "Teeman ainoa ulkoasu.",

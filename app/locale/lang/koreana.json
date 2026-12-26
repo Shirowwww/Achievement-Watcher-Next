@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "가져온 테마로 되돌리기",
+            "smallTrophy": "작은 트로피",
             "editing": "설정 대상: {state}",
             "look": "{state}에는 테마의 “{look}” 외형이 쓰입니다.",
             "single": "테마의 유일한 외형입니다.",

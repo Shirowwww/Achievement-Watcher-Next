@@ -136,6 +136,52 @@ test('every base card draws each state from a real preset page and closes itself
   assert.ok(cards.includes('default'), 'the default card is missing');
 });
 
+// The page modules of the designer, bundled the little they need, to ask what is under the pointer.
+const livePreview = `(() => { const module = { exports: {} }; const require = () => ({ DECORATION_HOSTS: ${JSON.stringify(engine.DECORATION_HOSTS)} });
+${fs.readFileSync(path.join(appDir, 'ui', 'sanLivePreview.js'), 'utf8')}
+window.__live = module.exports; })()`;
+
+test('the small trophy beside a line is found, moved and hidden on every card that draws one', { timeout: 120000 }, async (t) => {
+  const { browser, userDataDir, failures } = await launchBrowser(['--allow-file-access-from-files']);
+  if (!browser) return t.skip(skipReason(failures));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-san-trophy-'));
+  t.after(async () => {
+    await closeBrowser(browser, userDataDir);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const cards = ['default', 'ps3', 'ps4', 'ps5', 'steamdeck', 'epicgames'];
+  const results = {};
+  const places = { home: undefined, moved: { x: 14, y: -9 }, hidden: { hidden: true } };
+  await mapLimit(cards.flatMap((card) => Object.keys(places).map((place) => ({ card, place }))), PAGES_AT_ONCE, async ({ card, place }) => {
+    const dir = path.join(root, `${card}-${place}`);
+    fs.mkdirSync(dir);
+    const theme = themeFor(card);
+    Object.assign(theme.types.main, { displaytime: 6, decorationpos: 1, customicons: { [card]: { decoration: 'assets/trophy.png' } }, awparts: places[place] && { decoration: places[place] } });
+    sanEngine.writePresetFiles(dir, theme, { name: card });
+    const page = await (await browser.createBrowserContext()).newPage();
+    await page.evaluateOnNewDocument(bridge);
+    await page.goto(pathToFileURL(path.join(dir, 'index.html')).href, { waitUntil: 'load' });
+    await page.evaluate((d) => window.__aw.show(d), payload({}));
+    await page.waitForFunction(() => window.__aw.ready > 0, { timeout: 10000 });
+    await page.evaluate(livePreview);
+    results[`${card}-${place}`] = await page.evaluate(() => {
+      window.__live.freeze(document, window.__live.holdTime(document));
+      for (let y = 0; y < innerHeight; y += 4) for (let x = 0; x < innerWidth; x += 4) {
+        const part = window.__live.partAt(document, x, y);
+        if (part && part.id === 'decoration') return { left: part.rect.left, top: part.rect.top, width: part.rect.width, seen: getComputedStyle(document.getElementById('achcontent'), '::before').visibility };
+      }
+      return null;
+    });
+  });
+  for (const card of cards) {
+    const { home, moved, hidden } = Object.fromEntries(Object.keys(places).map((place) => [place, results[`${card}-${place}`]]));
+    assert.ok(home && home.width > 4, `${card}: its trophy is not found under the pointer`);
+    assert.ok(moved && moved.left > home.left && moved.top < home.top, `${card}: moved from ${JSON.stringify(home)} to ${JSON.stringify(moved)}`);
+    assert.ok(hidden, `${card}: a hidden trophy cannot be clicked back`);
+    assert.equal(hidden.seen, 'hidden', card);
+  }
+});
+
 // Strongest alpha per side of a box: on its own edge, and in a band `depth` pixels wide just outside
 // it. Read back from a screenshot taken without the page background.
 async function alphaAround(browser, page, box, depth) {

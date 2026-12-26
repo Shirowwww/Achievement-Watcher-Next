@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Kembali ke tema yang diimpor",
+            "smallTrophy": "Piala kecil",
             "editing": "Pengaturan untuk: {state}",
             "look": "{state} memakai tampilan “{look}” dari tema.",
             "single": "Satu-satunya tampilan tema.",

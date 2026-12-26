@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Zpět na importovaný motiv",
+            "smallTrophy": "Malá trofej",
             "editing": "Nastavení pro: {state}",
             "look": "{state} používá vzhled „{look}“ motivu.",
             "single": "Jediný vzhled motivu.",

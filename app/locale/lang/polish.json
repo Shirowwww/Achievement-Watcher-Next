@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Wróć do zaimportowanego motywu",
+            "smallTrophy": "Małe trofeum",
             "editing": "Ustawienia dla: {state}",
             "look": "{state} używa wyglądu „{look}” motywu.",
             "single": "Jedyny wygląd motywu.",

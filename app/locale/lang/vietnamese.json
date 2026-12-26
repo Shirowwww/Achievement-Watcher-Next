@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Quay lại chủ đề đã nhập",
+            "smallTrophy": "Cúp nhỏ",
             "editing": "Cài đặt cho: {state}",
             "look": "{state} dùng giao diện “{look}” của chủ đề.",
             "single": "Giao diện duy nhất của chủ đề.",

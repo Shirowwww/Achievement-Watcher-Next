@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Torna al tema importato",
+            "smallTrophy": "Piccolo trofeo",
             "editing": "Impostazioni per: {state}",
             "look": "{state} usa l’aspetto «{look}» del tema.",
             "single": "L’unico aspetto del tema.",

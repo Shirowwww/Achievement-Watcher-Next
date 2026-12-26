@@ -45,7 +45,10 @@
   };
   const WEIGHT_SUFFIX = /[ _-]+((?:extra|ultra|semi|demi)?[ _-]?(?:light|bold)|thin|regular|normal|book|medium|black|heavy)$/i;
   const UNSAID_WEIGHTS = { 'Titillium Web': 600, Roboto: 500, 'Open Sans': 500, 'Noto Sans': 300 };
-  const PART_ELEMENTS = { unlockmsg: ['unlockmsg'], title: ['title'], desc: ['desc'], icon: ['achiconwrapper', 'iconbg'], logo: ['logo'] };
+  const PART_ELEMENTS = { unlockmsg: ['unlockmsg'], title: ['title'], desc: ['desc'], icon: ['achiconwrapper', 'iconbg'], logo: ['logo'], decoration: [] };
+  // The cards draw the small trophy beside a line as a pseudo-element of one of these, on no element
+  // of its own.
+  const DECORATION_HOSTS = ['achcontent', 'xpwrapper'];
 
   // SAN's tier names for an unlock rate, rarest last.
   const TYPES = ['main', 'semi', 'rare', 'plat'];
@@ -561,8 +564,21 @@
     return faces;
   }
 
+  function placeDecoration(doc, place) {
+    if (!place || typeof place !== 'object') return;
+    const rules = [];
+    if (place.x || place.y) rules.push('translate: ' + num(place.x, 0) + 'px ' + num(place.y, 0) + 'px !important;');
+    if (place.hidden === true) rules.push('visibility: hidden !important;');
+    if (!rules.length) return;
+    const style = doc.createElement('style');
+    style.id = 'aw-san-decoration';
+    style.textContent = DECORATION_HOSTS.map((id) => '#' + id + '::before').join(', ') + ' { ' + rules.join(' ') + ' }';
+    doc.head.appendChild(style);
+  }
+
   function placeParts(doc, parts) {
     if (!parts || typeof parts !== 'object') return;
+    placeDecoration(doc, parts.decoration);
     for (const part of Object.keys(PART_ELEMENTS)) {
       const place = parts[part];
       if (!place || typeof place !== 'object') continue;
@@ -750,6 +766,7 @@
     TYPES: TYPES,
     TEXT_SLOTS: TEXT_SLOTS,
     PART_ELEMENTS: PART_ELEMENTS,
+    DECORATION_HOSTS: DECORATION_HOSTS,
     FONT_FILE_PREFIX: FONT_FILE_PREFIX,
     faceOf: faceOf,
     placeParts: placeParts,

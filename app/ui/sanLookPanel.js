@@ -49,6 +49,7 @@ const PARTS = {
   text: { group: 'text' },
   icon: { group: 'icon' },
   logo: { group: 'card', also: '.pd-san-tier' },
+  decoration: { group: 'card', also: '.pd-san-tier' },
   background: { group: 'background' },
   card: { group: 'card' },
 };

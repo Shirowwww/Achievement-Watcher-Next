@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "恢复为导入的主题",
+            "smallTrophy": "小奖杯",
             "editing": "设置对象：{state}",
             "look": "{state}使用主题的“{look}”外观。",
             "single": "主题唯一的外观。",

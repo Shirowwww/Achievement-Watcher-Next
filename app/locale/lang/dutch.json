@@ -1402,6 +1402,7 @@
           },
           "sanLook": {
             "restore": "Terug naar het geïmporteerde thema",
+            "smallTrophy": "Kleine trofee",
             "editing": "Instellingen voor: {state}",
             "look": "{state} gebruikt het uiterlijk “{look}” van het thema.",
             "single": "Het enige uiterlijk van het thema.",
