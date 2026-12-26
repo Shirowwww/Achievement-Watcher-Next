@@ -204,6 +204,7 @@ function bottlesPrograms(options) {
         installPath: path.dirname(executable),
         executable,
         bottle: config.Name || path.basename(dir),
+        prefix: dir,
       });
     }
   }

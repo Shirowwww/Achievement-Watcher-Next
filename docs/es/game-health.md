@@ -74,7 +74,7 @@ una reparación que falla a medias devuelve cada archivo a su sitio.
 | **Obtener contadores de progreso** | Pregunta a Steam qué contador mueve cada logro. No escribe nada en la carpeta del juego. |
 | **Reparar los logros de Ubisoft** | Reescribe los ajustes del loader de un juego de Ubisoft, copiando antes cada archivo. Consulta [Configuración de Uplay](uplay-r2.md). |
 | **Activar los logros sin conexión** | Para un juego de Ubisoft que nunca pide sus logros porque cree que no ha iniciado sesión. Pulsa de nuevo para quitarlo. Consulta [Configuración de Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
-| **Aplicar la corrección de logros de GOG** | Para un juego de GOG configurado con un emulador de Steam, que nunca usa: instala UniverseLAN, la misma corrección que en el menú del clic derecho, y conserva la dll de Galaxy original. Solo Windows. Copia antes tus partidas en un lugar seguro. |
+| **Aplicar la corrección de logros de GOG** | Para un juego de GOG configurado con un emulador de Steam, que nunca usa: instala UniverseLAN, la misma corrección que en el menú del clic derecho, y conserva la dll de Galaxy original. Copia antes tus partidas en un lugar seguro. |
 | **Abrir la página del mod** | Abre la página del mod que registra los logros de este juego. AW Next no descarga nada. |
 | **Vigilar este juego** | Añade el juego al seguimiento en segundo plano, para registrar tiempo de juego y desbloqueos. |
 | **Reactivar notificaciones de progreso** | Vuelve a activar las notificaciones de progreso de un juego que silenciaste. |

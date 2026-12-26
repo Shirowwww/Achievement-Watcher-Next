@@ -129,7 +129,6 @@ async function extractZipAsset(archivePath, destDir, log) {
   the new tag has at least one usable build, so a failed run never leaves zero builds on disk.
 */
 async function ensureRelease({ cacheDir, force = false, log = noopLog } = {}) {
-  if (process.platform !== 'win32') throw new Error('gogUniverseLanInstaller is Windows-only');
   fs.mkdirSync(cacheDir, { recursive: true });
 
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));

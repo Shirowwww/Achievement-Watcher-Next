@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "Corrección de UniverseLAN aplicada",
     "universelan-fix-failed": "Error al aplicar la corrección de UniverseLAN",
     "could-not-apply-the-universelan-fix": "No se pudo aplicar la corrección de GOG UniverseLAN.",
+    "gog-fix-no-prefix": "AW Next no encuentra el prefijo de Wine o Proton de este juego, así que no se ha cambiado nada. Inicia el juego una vez desde Steam, Lutris o Heroic, ciérralo y vuelve a intentarlo.",
     "gh-action-repair-uplay": "Reparar los logros de Ubisoft",
     "gh-action-restore-uplay-loader": "Restaurar el loader Uplay original",
     "gh-action-install-uplay-proxy": "Configurar el proxy de logros",

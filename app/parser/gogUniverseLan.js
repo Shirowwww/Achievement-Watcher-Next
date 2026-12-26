@@ -18,6 +18,8 @@ const { isTruthyFlag } = require('./emuSave.js');
 const noopLog = { log() {}, error() {} };
 
 const SERVER_NAMES = Object.freeze({ x86: 'UniverseLANServer.exe', x64: 'UniverseLANServer64.exe' });
+// As a UniverseLAN build spells them; a game may not (galaxy64.dll), which matters on Linux.
+const BUILD_DLL_NAMES = Object.freeze({ x86: 'Galaxy.dll', x64: 'Galaxy64.dll' });
 const DATA_FOLDER_NAMES = Object.freeze(['UniverseLANData', 'UniverseLANServerData']);
 const BACKUP_DIR_NAME = '.aw-universelan-backups';
 const BACKUP_MANIFEST = 'gog-universelan-backup.json';
@@ -70,7 +72,7 @@ const GALAXY_PROBE_TTL_MS = 10 * 60 * 1000;
 const GALAXY_PROBE_MAX_ENTRIES = 20000;
 const galaxyProbeCache = new Map();
 function hasGalaxyDll(gameDir, now = Date.now()) {
-  const key = path.resolve(gameDir).toLowerCase();
+  const key = winHosts.pathKey(gameDir);
   const hit = galaxyProbeCache.get(key);
   if (hit && now - hit.at < GALAXY_PROBE_TTL_MS) return hit.value;
   const backupRoot = path.resolve(gameDir, BACKUP_DIR_NAME).toLowerCase();
@@ -571,7 +573,7 @@ function installBuildFiles({ galaxyDll, buildDir }) {
   const bak = `${galaxyDll.file}.BAK`;
   if (!fs.existsSync(bak)) fs.copyFileSync(galaxyDll.file, bak);
 
-  const dllSrc = path.join(buildDir, name);
+  const dllSrc = path.join(buildDir, BUILD_DLL_NAMES[galaxyDll.arch]);
   const wrote = [];
   if (fs.existsSync(dllSrc)) {
     if (!sameContent(dllSrc, galaxyDll.file)) {

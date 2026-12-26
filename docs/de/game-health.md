@@ -76,7 +76,7 @@ Reparatur, die mittendrin scheitert, stellt jede Datei wieder her.
 | **Fortschrittszähler abrufen** | Fragt Steam, welcher Zähler jeden Erfolg antreibt. Schreibt nichts in den Spielordner. |
 | **Ubisoft-Erfolge reparieren** | Schreibt die Loader-Einstellungen eines Ubisoft-Spiels neu, jede Datei vorher gesichert. Siehe [Uplay-Einrichtung](uplay-r2.md). |
 | **Erfolge offline aktivieren** | Für ein Ubisoft-Spiel, das nie nach Erfolgen fragt, weil es sich für abgemeldet hält. Erneut drücken, um es zu entfernen. Siehe [Uplay-Einrichtung](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
-| **GOG-Erfolgskorrektur anwenden** | Für ein GOG-Spiel, das mit einem Steam-Emulator eingerichtet ist, den es nie benutzt: installiert UniverseLAN, dieselbe Korrektur wie im Rechtsklick-Menü, und behält die originale Galaxy-dll. Nur Windows. Kopieren Sie zuerst Ihre Spielstände an einen sicheren Ort. |
+| **GOG-Erfolgskorrektur anwenden** | Für ein GOG-Spiel, das mit einem Steam-Emulator eingerichtet ist, den es nie benutzt: installiert UniverseLAN, dieselbe Korrektur wie im Rechtsklick-Menü, und behält die originale Galaxy-dll. Kopieren Sie zuerst Ihre Spielstände an einen sicheren Ort. |
 | **Seite des Mods öffnen** | Öffnet die Seite des Mods, der die Erfolge dieses Spiels aufzeichnet. AW Next lädt nichts herunter. |
 | **Dieses Spiel überwachen** | Nimmt das Spiel in die Hintergrundverfolgung auf, damit Spielzeit und Freischaltungen erfasst werden. |
 | **Fortschrittsbenachrichtigungen aktivieren** | Schaltet die Fortschrittsbenachrichtigungen eines stummgeschalteten Spiels wieder ein. |

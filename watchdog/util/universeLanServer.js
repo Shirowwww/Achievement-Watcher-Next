@@ -6,11 +6,13 @@
   Discord). The fix puts the server beside the Galaxy dll without starting it, so the Watchdog keeps
   one running while a game has the fix. It has to be up before the game: started when the game's
   process shows up, it comes after the client has already given up.
+  Off Windows that server would need Wine: universeLanSignIn.js answers the client instead.
 */
 
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { startSignInServer } = require('./universeLanSignIn.js');
 
 // The x64 build first: it serves 32-bit and 64-bit games alike.
 const SERVER_NAMES = ['UniverseLANServer64.exe', 'UniverseLANServer.exe'];
@@ -43,20 +45,29 @@ function spawnServer(exe) {
   `readInstalls` lists the games the fix was applied to ({ gameDir, updatedAt }), `isRunning` says
   whether a UniverseLAN server already runs (started by hand, or left by an earlier Watchdog).
 */
-function createUniverseLanServer({ readInstalls, findGalaxyDlls, isRunning, start = spawnServer, exists = fs.existsSync, platform = process.platform, log = () => {} }) {
+function createUniverseLanServer({ readInstalls, findGalaxyDlls, isRunning, start = spawnServer, startSignIn = startSignInServer, exists = fs.existsSync, platform = process.platform, log = () => {} }) {
   let child = null;
+  let signIn = null;
 
-  function ensure(reason) {
-    // Under Wine the server would have to run in the game's own prefix; not done there.
-    if (platform !== 'win32') return null;
-    if (child && child.exitCode === null && !child.killed) return child;
-    let installs = [];
+  function fixedGames() {
     try {
-      installs = readInstalls();
+      return readInstalls();
     } catch (err) {
       log(`[universelan] could not read the fixed games: ${err.message || err}`);
-      return null;
+      return [];
     }
+  }
+
+  function ensureSignIn() {
+    if (signIn || fixedGames().length === 0) return signIn;
+    signIn = startSignIn({ log, onClose: () => (signIn = null) });
+    return signIn;
+  }
+
+  function ensure(reason) {
+    if (platform !== 'win32') return ensureSignIn();
+    if (child && child.exitCode === null && !child.killed) return child;
+    const installs = fixedGames();
     if (installs.length === 0) return null;
     if (isRunning()) return null;
     const exe = serverCandidates(installs, findGalaxyDlls).find((file) => exists(file));
@@ -80,6 +91,8 @@ function createUniverseLanServer({ readInstalls, findGalaxyDlls, isRunning, star
   function stop() {
     if (child && child.exitCode === null && !child.killed) child.kill();
     child = null;
+    if (signIn) signIn.close();
+    signIn = null;
   }
 
   return { ensure, stop };

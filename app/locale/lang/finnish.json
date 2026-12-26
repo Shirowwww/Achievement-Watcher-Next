@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "UniverseLAN-korjaus otettu käyttöön",
     "universelan-fix-failed": "UniverseLAN-korjaus epäonnistui",
     "could-not-apply-the-universelan-fix": "GOG UniverseLAN -korjausta ei voitu ottaa käyttöön.",
+    "gog-fix-no-prefix": "AW Next ei löydä tämän pelin Wine- tai Proton-etuliitekansiota, joten mitään ei muutettu. Käynnistä peli kerran Steamista, Lutrisista tai Heroicista, sulje se ja yritä uudelleen.",
     "gh-action-repair-uplay": "Korjaa Ubisoft-saavutukset",
     "gh-action-restore-uplay-loader": "Palauta alkuperäinen Uplay-lataaja",
     "gh-action-install-uplay-proxy": "Ota saavutusvälityspalvelin käyttöön",

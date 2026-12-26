@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "UniverseLAN-javítás alkalmazva",
     "universelan-fix-failed": "Az UniverseLAN-javítás nem sikerült",
     "could-not-apply-the-universelan-fix": "Nem sikerült alkalmazni a GOG UniverseLAN-javítást.",
+    "gog-fix-no-prefix": "Az AW Next nem találja a játék Wine vagy Proton prefixét, ezért semmi sem változott. Indítsd el egyszer a játékot a Steamből, a Lutrisból vagy a Heroicból, zárd be, majd próbáld újra.",
     "gh-action-repair-uplay": "Ubisoft teljesítmények javítása",
     "gh-action-restore-uplay-loader": "Az eredeti Uplay loader visszaállítása",
     "gh-action-install-uplay-proxy": "A teljesítmény-proxy beállítása",

@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "UniverseLAN-fix toegepast",
     "universelan-fix-failed": "UniverseLAN-fix mislukt",
     "could-not-apply-the-universelan-fix": "Kon de GOG UniverseLAN-fix niet toepassen.",
+    "gog-fix-no-prefix": "AW Next kan de Wine- of Proton-prefix van deze game niet vinden, dus er is niets gewijzigd. Start de game één keer via Steam, Lutris of Heroic, sluit hem en probeer het opnieuw.",
     "gh-action-repair-uplay": "Ubisoft-prestaties repareren",
     "gh-action-restore-uplay-loader": "Originele Uplay-loader terugzetten",
     "gh-action-install-uplay-proxy": "De prestatieproxy instellen",

@@ -74,7 +74,7 @@ devolve cada arquivo.
 | **Buscar contadores de progresso** | Pergunta ao Steam qual contador move cada conquista. Não escreve nada na pasta do jogo. |
 | **Reparar o suporte a conquistas Ubisoft** | Reescreve as configurações do loader de um jogo Ubisoft, copiando cada arquivo antes. Veja [Configuração do Uplay](uplay-r2.md). |
 | **Ativar as conquistas offline** | Para um jogo Ubisoft que nunca pede as conquistas porque acha que está desconectado. Aperte de novo para tirar. Veja [Configuração do Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
-| **Aplicar a correção de conquistas GOG** | Para um jogo GOG configurado com um emulador Steam, que ele nunca usa: instala o UniverseLAN, a mesma correção do menu do botão direito, e mantém a dll Galaxy original. Só no Windows. Antes, copie seus saves para um lugar seguro. |
+| **Aplicar a correção de conquistas GOG** | Para um jogo GOG configurado com um emulador Steam, que ele nunca usa: instala o UniverseLAN, a mesma correção do menu do botão direito, e mantém a dll Galaxy original. Antes, copie seus saves para um lugar seguro. |
 | **Abrir a página do mod** | Abre a página do mod que registra as conquistas deste jogo. O AW Next não baixa nada. |
 | **Monitorar este jogo** | Adiciona o jogo ao acompanhamento em segundo plano, para registrar tempo de jogo e desbloqueios. |
 | **Reativar notificações de progresso** | Volta a ligar as notificações de progresso de um jogo silenciado. |

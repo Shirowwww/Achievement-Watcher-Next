@@ -25,6 +25,7 @@ function fakeChild() {
 
 function server({ installs = [NEW], running = false, present = null, platform = 'win32' } = {}) {
   const started = [];
+  const signIns = [];
   const lines = [];
   const files = present || installs.map((install) => path.join(galaxyDir(install.gameDir), 'UniverseLANServer.exe'));
   const instance = createUniverseLanServer({
@@ -37,10 +38,15 @@ function server({ installs = [NEW], running = false, present = null, platform = 
       started.push({ exe, child });
       return child;
     },
+    startSignIn: ({ onClose }) => {
+      const signIn = { onClose, closed: false, close: () => (signIn.closed = true) };
+      signIns.push(signIn);
+      return signIn;
+    },
     platform,
     log: (line) => lines.push(line),
   });
-  return { instance, started, lines };
+  return { instance, started, signIns, lines };
 }
 
 test('a game with the fix gets its server started, once', () => {
@@ -57,8 +63,8 @@ test('the server of the newest fix is the one started, its version matching that
   assert.equal(started[0].exe, path.join(galaxyDir(NEW.gameDir), 'UniverseLANServer.exe'));
 });
 
-test('nothing starts with no fixed game, with a server already running, or off Windows', () => {
-  for (const options of [{ installs: [] }, { running: true }, { platform: 'linux' }]) {
+test('nothing starts with no fixed game, or with a server already running', () => {
+  for (const options of [{ installs: [] }, { running: true }]) {
     const { instance, started } = server(options);
     instance.ensure('monitor start');
     assert.equal(started.length, 0, JSON.stringify(options));
@@ -81,4 +87,22 @@ test('a server that exited is started again, and stop only ends the one this pro
   instance.stop();
   assert.equal(started[1].child.killed, true);
   assert.equal(started[0].child.killed, false);
+});
+
+test('off Windows the game is signed in without starting the Windows server', () => {
+  const { instance, started, signIns } = server({ platform: 'linux' });
+  instance.ensure('monitor start');
+  instance.ensure('library scan');
+  assert.equal(started.length, 0);
+  assert.equal(signIns.length, 1);
+  signIns[0].onClose();
+  instance.ensure('library scan');
+  assert.equal(signIns.length, 2, 'tried again after the port was taken');
+  instance.stop();
+  assert.equal(signIns[1].closed, true);
+
+  const none = server({ platform: 'linux', installs: [] });
+  none.instance.ensure('monitor start');
+  assert.equal(none.signIns.length, 0);
+  assert.equal(server().signIns.length, 0);
 });

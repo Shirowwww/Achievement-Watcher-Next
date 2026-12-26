@@ -73,7 +73,7 @@ nie uda się w połowie, przywraca każdy plik.
 | **Pobierz liczniki postępu** | Pyta Steam, który licznik napędza każde osiągnięcie. Nic nie zapisuje w folderze gry. |
 | **Napraw obsługę osiągnięć Ubisoft** | Przepisuje ustawienia loadera gry Ubisoft, najpierw kopiując każdy plik. Zobacz [Konfiguracja Uplay](uplay-r2.md). |
 | **Włącz osiągnięcia offline** | Dla gry Ubisoft, która nigdy nie prosi o osiągnięcia, bo uważa się za wylogowaną. Naciśnij ponownie, aby usunąć. Zobacz [Konfiguracja Uplay](uplay-r2.md#a-game-that-never-asks-for-an-achievement). |
-| **Zastosuj poprawkę osiągnięć GOG** | Dla gry GOG skonfigurowanej z emulatorem Steam, którego nigdy nie używa: instaluje UniverseLAN, tę samą poprawkę co w menu pod prawym przyciskiem, i zachowuje oryginalną dll Galaxy. Tylko Windows. Najpierw skopiuj zapisy gry w bezpieczne miejsce. |
+| **Zastosuj poprawkę osiągnięć GOG** | Dla gry GOG skonfigurowanej z emulatorem Steam, którego nigdy nie używa: instaluje UniverseLAN, tę samą poprawkę co w menu pod prawym przyciskiem, i zachowuje oryginalną dll Galaxy. Najpierw skopiuj zapisy gry w bezpieczne miejsce. |
 | **Otwórz stronę moda** | Otwiera stronę moda, który zapisuje osiągnięcia tej gry. AW Next niczego nie pobiera. |
 | **Obserwuj tę grę** | Dodaje grę do śledzenia w tle, żeby zapisywać czas gry i odblokowania. |
 | **Włącz powiadomienia o postępie** | Przywraca powiadomienia o postępie wyciszonej gry. |

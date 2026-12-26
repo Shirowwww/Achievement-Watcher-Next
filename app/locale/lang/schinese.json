@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "已应用 UniverseLAN 修复",
     "universelan-fix-failed": "UniverseLAN 修复失败",
     "could-not-apply-the-universelan-fix": "无法应用 GOG UniverseLAN 修复。",
+    "gog-fix-no-prefix": "AW Next 找不到此游戏的 Wine 或 Proton 前缀，因此未做任何更改。请先从 Steam、Lutris 或 Heroic 启动一次游戏，关闭后再试。",
     "gh-action-repair-uplay": "修复 Ubisoft 成就支持",
     "gh-action-restore-uplay-loader": "恢复原始 Uplay 加载器",
     "gh-action-install-uplay-proxy": "设置成就代理",

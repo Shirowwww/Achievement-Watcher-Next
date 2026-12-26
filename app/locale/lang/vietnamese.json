@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "Đã áp dụng bản sửa UniverseLAN",
     "universelan-fix-failed": "Bản sửa UniverseLAN thất bại",
     "could-not-apply-the-universelan-fix": "Không thể áp dụng bản sửa GOG UniverseLAN.",
+    "gog-fix-no-prefix": "AW Next không tìm thấy prefix Wine hoặc Proton của trò chơi này nên chưa thay đổi gì. Hãy khởi chạy trò chơi một lần từ Steam, Lutris hoặc Heroic, đóng lại rồi thử lại.",
     "gh-action-repair-uplay": "Sửa hỗ trợ thành tựu Ubisoft",
     "gh-action-restore-uplay-loader": "Khôi phục loader Uplay gốc",
     "gh-action-install-uplay-proxy": "Thiết lập proxy thành tựu",

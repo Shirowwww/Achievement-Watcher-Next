@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "Oprava UniverseLAN použitá",
     "universelan-fix-failed": "Oprava UniverseLAN sa nepodarila",
     "could-not-apply-the-universelan-fix": "Opravu GOG UniverseLAN sa nepodarilo použiť.",
+    "gog-fix-no-prefix": "AW Next nenašiel prefix Wine alebo Proton tejto hry, takže sa nič nezmenilo. Spusti hru raz zo Steamu, Lutrisu alebo Heroicu, zatvor ju a skús to znova.",
     "gh-action-repair-uplay": "Opraviť podporu úspechov Ubisoft",
     "gh-action-restore-uplay-loader": "Vrátiť pôvodný Uplay loader",
     "gh-action-install-uplay-proxy": "Nastaviť proxy úspechov",

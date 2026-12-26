@@ -517,11 +517,10 @@ async function collectGameHealthSignals(appid, { readOnly = false, askSteam = !r
 }
 
 // A GOG copy whose Steam emulator has never written a file, and whose program does not load Steam's dll.
-// The fix itself is Windows only, like its right-click entry.
 function gogCopySignal(gameDir, exe, saveSources, steamAppid) {
   const loadsSteam = !!exe && require(path.join(appPath, 'util/pe.js')).readImportNames(exe).some((name) => /^steam_api(64)?\.dll$/i.test(name));
   const copy = loadsSteam || saveSources.some(holdsSave) ? null : gogUniverseLan.plainGogCopy(gameDir, { exe, steamAppid });
-  return copy ? { fixable: process.platform === 'win32' } : null;
+  return copy ? { fixable: true } : null;
 }
 
 // Whether the emulator wrote in this save. The empty folders and the locked list AW Next leaves there
@@ -546,7 +545,7 @@ function holdsSave(entry) {
   asks: not a store copy, and no save written by a Steam emulator.
 */
 function gogFixTarget(appid, game) {
-  if (process.platform !== 'win32' || !game || !game.gameDir) return null;
+  if (!game || !game.gameDir) return null;
   const source = String(game.source || '');
   // Before the walk of the whole folder that a copy without the marker needs.
   if ((isOfficialPlatformSource(source) || sourceIdentity.isGreenLuma(source)) && !gogUniverseLan.findGogInstallRoot(game.gameDir)) return null;
@@ -2169,12 +2168,24 @@ async function testGameNotification(appid, kind, button) {
 // could be installed, or when GOG's database does not name the game of a copy without its marker.
 async function applyGogUniverseLanFix(appid, target) {
   const gameDir = target.root;
+  // UniverseLAN reads %LOCALAPPDATA% of the host the game runs in (its Wine prefix on Linux).
+  const gameHost =
+    process.platform === 'win32'
+      ? winHosts.hostsFor(gameDir).find((host) => host.windowsPath(winHosts.hostPath(host, 'LOCALAPPDATA')))
+      : require(path.join(appPath, 'util/gamePrefix.js')).prefixHostFor(gameDir);
+  const localAppData = gameHost ? winHosts.hostPath(gameHost, 'LOCALAPPDATA') : '';
+  if (!gameHost && process.platform !== 'win32') {
+    const message = t(
+      'gog-fix-no-prefix',
+      'AW Next cannot find the Wine or Proton prefix of this game, so nothing was changed. Start the game once from Steam, Lutris or Heroic, close it, then try again.',
+      "AW Next ne trouve pas le préfixe Wine ou Proton de ce jeu, donc rien n'a été modifié. Lance le jeu une fois depuis Steam, Lutris ou Heroic, ferme-le, puis réessaie."
+    );
+    // The dialog prints the error as text: a sentence for the user carries no "Error:" in front.
+    throw Object.assign(new Error(message), { name: '' });
+  }
   const release = target.gogAppId ? null : { ...(await require(path.join(appPath, 'parser/gog.js')).gogReleaseForSteamId(target.steamAppid)), name: target.name };
   const installer = require(path.join(appPath, 'parser/gogUniverseLanInstaller.js'));
   const cacheDir = appToolCaches.toolCacheDir(getUserDataPath(), 'gogUniverseLan');
-  // UniverseLAN reads %LOCALAPPDATA% of the host the game runs in (its Wine prefix on Linux).
-  const gameHost = winHosts.hostsFor(gameDir).find((host) => host.windowsPath(winHosts.hostPath(host, 'LOCALAPPDATA')));
-  const localAppData = gameHost ? winHosts.hostPath(gameHost, 'LOCALAPPDATA') : '';
   // Each Galaxy dll's folder, one level: the dll, its .BAK and the server dll it adds. And the marker, when written.
   const roots = () =>
     repairJournal.gbeRoots({

@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "UniverseLAN 수정을 적용했습니다",
     "universelan-fix-failed": "UniverseLAN 수정 적용 실패",
     "could-not-apply-the-universelan-fix": "GOG UniverseLAN 수정을 적용하지 못했습니다.",
+    "gog-fix-no-prefix": "이 게임의 Wine 또는 Proton 프리픽스를 찾을 수 없어 아무것도 변경하지 않았습니다. Steam, Lutris 또는 Heroic에서 게임을 한 번 실행했다가 종료한 후 다시 시도하세요.",
     "gh-action-repair-uplay": "Ubisoft 도전 과제 지원 복구",
     "gh-action-restore-uplay-loader": "원래 Uplay 로더 되돌리기",
     "gh-action-install-uplay-proxy": "도전 과제 프록시 설정",

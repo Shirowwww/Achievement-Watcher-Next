@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "已套用 UniverseLAN 修復",
     "universelan-fix-failed": "UniverseLAN 修復失敗",
     "could-not-apply-the-universelan-fix": "無法套用 GOG UniverseLAN 修復。",
+    "gog-fix-no-prefix": "AW Next 找不到此遊戲的 Wine 或 Proton 前置資料夾，因此未做任何變更。請先從 Steam、Lutris 或 Heroic 啟動一次遊戲，關閉後再試。",
     "gh-action-repair-uplay": "修復 Ubisoft 成就支援",
     "gh-action-restore-uplay-loader": "還原原始 Uplay 載入器",
     "gh-action-install-uplay-proxy": "設定成就代理",

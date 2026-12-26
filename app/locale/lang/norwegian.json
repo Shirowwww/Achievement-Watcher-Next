@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "UniverseLAN-fiksen er tatt i bruk",
     "universelan-fix-failed": "UniverseLAN-fiksen mislyktes",
     "could-not-apply-the-universelan-fix": "Kunne ikke bruke GOG UniverseLAN-fiksen.",
+    "gog-fix-no-prefix": "AW Next finner ikke Wine- eller Proton-prefikset til dette spillet, så ingenting ble endret. Start spillet én gang fra Steam, Lutris eller Heroic, lukk det, og prøv igjen.",
     "gh-action-repair-uplay": "Reparer Ubisoft-prestasjoner",
     "gh-action-restore-uplay-loader": "Sett den originale Uplay-loaderen tilbake",
     "gh-action-install-uplay-proxy": "Sett opp prestasjonsproxyen",

@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "UniverseLAN düzeltmesi uygulandı",
     "universelan-fix-failed": "UniverseLAN düzeltmesi başarısız",
     "could-not-apply-the-universelan-fix": "GOG UniverseLAN düzeltmesi uygulanamadı.",
+    "gog-fix-no-prefix": "AW Next bu oyunun Wine veya Proton ön ekini bulamıyor, bu yüzden hiçbir şey değiştirilmedi. Oyunu Steam, Lutris veya Heroic üzerinden bir kez başlat, kapat ve yeniden dene.",
     "gh-action-repair-uplay": "Ubisoft başarım desteğini onar",
     "gh-action-restore-uplay-loader": "Orijinal Uplay yükleyicisini geri yükle",
     "gh-action-install-uplay-proxy": "Başarım proxy'sini kur",

@@ -2773,6 +2773,7 @@
     "universelan-fix-applied": "UniverseLAN fix applied",
     "universelan-fix-failed": "UniverseLAN fix failed",
     "could-not-apply-the-universelan-fix": "Could not apply the GOG UniverseLAN fix.",
+    "gog-fix-no-prefix": "AW Next cannot find the Wine or Proton prefix of this game, so nothing was changed. Start the game once from Steam, Lutris or Heroic, close it, then try again.",
     "gh-action-repair-uplay": "Repair Ubisoft achievement support",
     "gh-action-restore-uplay-loader": "Put the original Uplay loader back",
     "gh-action-install-uplay-proxy": "Set up the achievement proxy",

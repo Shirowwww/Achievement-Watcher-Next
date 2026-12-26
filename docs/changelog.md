@@ -95,6 +95,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Game Health spots two setups that record nothing.** A GOG game set up with a Steam emulator no longer
   reads as ready: the panel offers the GOG achievement fix instead. An offline copy of Red Dead Redemption 1
   or 2 with an hour played and no achievement now names the mod that records them.
+- **The GOG achievement fix on Linux.** A Windows GOG game played through Wine or Proton can now get it, from
+  the right-click menu or Game Health, and its achievements then show and pop up as on Windows. Start the
+  game once before you apply it, and keep AW Next running while you play.
 - **Colors for the profile counters.** A custom theme can set their background, text, icons and borders.
   They are in the theme editor, under Fine-tuning.
 - **Tile width and height.** Settings > Appearance > Library tiles, with the Advanced interface: two more
