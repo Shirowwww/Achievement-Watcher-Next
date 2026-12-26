@@ -115,6 +115,12 @@ function iniValue(file, wanted) {
   return '';
 }
 
+// Savage Wind: beside savagewind.exe, or ~/.local/share/savagewind for its Linux build.
+function savageWindSaves({ root, host, hostPath }) {
+  const data = host.kind === 'linux' ? hostPath(host, 'USERPROFILE', '.local', 'share', 'savagewind') : root;
+  return data ? [path.join(data, 'achievements.txt')] : [];
+}
+
 // Dead Nation's launcher: save= of paths.ini beside the exe (relative to it), else <exe>\save.
 function deadNationSaves({ root, host }) {
   if (!root) return [];
@@ -328,5 +334,17 @@ module.exports = [
     format: 'trophyFlags',
     binary: true,
     saves: deadNationSaves,
+  },
+  {
+    // Revivedx/SavageWindRecomp @ b418bd1: runtime/achievements.c (file), runtime/achievements_defs.c (list). Its
+    // pictures come from the player's own dump. shortcut: SAVAGEWIND_DATA_ROOT is not followed; read it if asked.
+    id: 'savagewind',
+    console: 'Nintendo Switch',
+    title: 'The Legend of Zelda: Breath of the Wild (Savage Wind)',
+    detailsTitle: 'The Legend of Zelda: Breath of the Wild',
+    exe: /^(?:savagewind(?:\.exe)?|Savage_Wind-x86_64\.AppImage)$/i,
+    repos: ['revivedx/savagewindrecomp'],
+    format: 'savedTimeLines',
+    saves: savageWindSaves,
   },
 ];

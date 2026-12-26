@@ -265,7 +265,29 @@ function trophyFlags(bytes, schema) {
   return unlocks;
 }
 
+/*
+  Savage Wind: a "@<tab>save file<tab>file time" line per save, then "<id><tab><unix seconds>" for each
+  achievement that save has. The card is the player's, so any save counts and the earliest time wins.
+*/
+function savedTimeLines(text, schema) {
+  const body = String(text);
+  if (!body.startsWith('# Savage Wind achievements') || !body.endsWith('\n')) throw new Error('not a whole Savage Wind achievement file');
+  const known = new Set(schema.achievements.map((entry) => String(entry.name)));
+  const unlocks = new Map();
+  for (const line of body.split(/\r?\n/)) {
+    if (!line || /^[#@!]/.test(line)) continue;
+    const match = /^([A-Za-z0-9_]+)\t(\d{1,12})$/.exec(line);
+    if (!match) throw new Error('not an "<id> <time>" line');
+    if (!known.has(match[1])) continue;
+    const time = Number(match[2]);
+    const seen = unlocks.get(match[1]);
+    if (!seen || (time > 0 && (seen.time === 0 || time < seen.time))) unlocks.set(match[1], { achieved: true, time, progress: 0 });
+  }
+  return unlocks;
+}
+
 module.exports = {
+  savedTimeLines,
   fh2Mod,
   trophyIdLines,
   trophyDateLines,

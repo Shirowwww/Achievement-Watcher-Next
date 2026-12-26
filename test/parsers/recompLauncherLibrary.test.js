@@ -168,6 +168,36 @@ test('every RecompLauncher install is found on its own, once, and again once its
   assert.deepEqual(await discovered(), EXPECTED, 'the library folder added in Settings brings no unrecognised twin');
 });
 
+test('a PC port the launcher installed is read from its own unlock file, not listed without achievements', async () => {
+  const { at, dataDir } = makeLibrary();
+  const root = at('savagewindrecomp');
+  program(path.join(root, 'savagewind.exe'));
+  put(path.join(root, 'achievements.txt'), '# Savage Wind achievements, per save\n@\tsave/save_0/1/game_data.sav\t1798233188\nleave_shrine\t1798232085\n');
+  const state = JSON.parse(fs.readFileSync(path.join(dataDir, 'library.json'), 'utf8'));
+  state.installed.savagewindrecomp = record('savagewindrecomp', 'Savage Wind', root, 'savagewind.exe', { mode: 'own' });
+  put(path.join(dataDir, 'library.json'), JSON.stringify(state));
+
+  const found = achievements._internal.launcherGames({ ...SOURCE, pcports: true }, []);
+  const port = found.find((game) => game.data.port === 'savagewind');
+  assert.equal(port.data.root, root);
+  const kept = recomp.withoutNativeDuplicates(recomp.scan(), found).map((game) => game.appid);
+  assert.equal(kept.includes('recomplauncher-savagewindrecomp'), false);
+  assert.equal(achievements._internal.launcherGames({ ...SOURCE, pcports: false }, []).some((game) => game.data.port === 'savagewind'), false);
+
+  const game = await achievements.getSavedAchievementsForAppid(OPTION, port, [port]);
+  assert.deepEqual([game.achievement.total, game.achievement.unlocked, game.installed], [67, 1, true]);
+});
+
+test('the playtime of a RecompLauncher card follows the port AW now reads itself, other ports keep theirs', async (t) => {
+  const moved = [];
+  t.mock.method(require('../../app/parser/playtime.js'), 'carryOver', async (from, to) => moved.push([from, to]));
+  const { at } = makeLibrary();
+  const cardOf = (id) => ({ appid: `recomplauncher-${id}`, data: { installRoot: at(id) } });
+  const port = { appid: 'savagewind-card', data: { type: 'pcports', root: at('savagewindrecomp') } };
+  await achievements._internal.carryPortPlaytime([cardOf('savagewindrecomp'), cardOf('odyssey-port')], [port]);
+  assert.deepEqual(moved, [['recomplauncher-savagewindrecomp', 'savagewind-card']]);
+});
+
 test('two library records pointing at one folder give one game', () => {
   const { at, dataDir } = makeLibrary();
   const state = JSON.parse(fs.readFileSync(path.join(dataDir, 'library.json'), 'utf8'));

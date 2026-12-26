@@ -636,3 +636,25 @@ test('Open Nectar lists 44 and 17 achievements, matches only its own exes, and r
     assert.deepEqual(['nectar', 'nectar2'].filter((id) => ports.portById(id).exe.test(exe)), expected, exe);
   }
 });
+
+test('Savage Wind counts an achievement any save has, at its earliest time, and lists its 67', async (t) => {
+  const { ports } = profile(t);
+  const install = makeTempDir('aw-recomp-savagewind-');
+  write(path.join(install, 'savagewind.exe'), '');
+  const file = path.join(install, 'achievements.txt');
+  const head = '# Savage Wind achievements, per save: "@<tab>save file<tab>file time", then id <tab> unlock time (unix) for each.\n';
+  write(file, `${head}@\tsave/save_0/1/game_data.sav\t1798233188\nleave_shrine\t1798232085\n@\tsave/save_0/2/game_data.sav\t1798234284\nleave_shrine\t1798234399\nshrine_1\t1798234200\nfrom_a_newer_build\t1798234200\n@\t*\nmaster_mode\t1798234500\n`);
+
+  const [entry, ...others] = ports.scan(install);
+  assert.deepEqual([entry.data.port, entry.data.saveFile, others.length], ['savagewind', file, 0]);
+  assert.deepEqual(ports.getAchievements(entry.data), [
+    { id: 'leave_shrine', achieved: true, earned_time: 1798232085 },
+    { id: 'shrine_1', achieved: true, earned_time: 1798234200 },
+    { id: 'master_mode', achieved: true, earned_time: 1798234500 },
+  ]);
+  assert.equal((await ports.getGameData(entry.data)).achievement.total, 67);
+  for (const text of ['', '# Savage Wind achiev', `${head}leave_shrine\t17982`, `${head}leave_shrine\n`]) {
+    write(file, text);
+    assert.equal(ports.readUnlocks('savagewind', file), null, JSON.stringify(text));
+  }
+});

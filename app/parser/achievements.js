@@ -2179,6 +2179,20 @@ async function foldIntoGta6(data, isRuntime, options) {
   return records;
 }
 
+// A port AW learnt to read was a RecompLauncher card without achievements: its playtime follows it, once.
+async function carryPortPlaytime(replaced, data) {
+  for (const record of replaced) {
+    const port = data.find((g) => g.data && g.data.type === recompPorts.TYPE && g.data.root && pathKey(g.data.root) === pathKey(record.data.installRoot));
+    if (!port) continue;
+    try {
+      if (await require('./playtime.js').carryOver(record.appid, port.appid)) debug.log(`[recomplauncher] playtime of ${record.appid} carried over to ${port.appid}`);
+      gameIndex.remove(record.appid);
+    } catch (err) {
+      debug.log(`[recomplauncher] playtime of ${record.appid} not carried over: ${err.message || err}`);
+    }
+  }
+}
+
 // The entries of `found` whose source and appid are not in `data` yet, each once: the same game can
 // sit in two Wine prefixes.
 function entriesNotIn(data, found) {
@@ -3245,8 +3259,7 @@ async function libraryPortGames(source, watchedDirs, scope) {
   const games = [];
   for (const dir of portFinder.libraryPorts(roots, readdir, isWatched)) {
     try {
-      const pcPorts = source.pcports ? recompPorts.scan(dir) : [];
-      games.push(...recompGamesIn(dir, source, pcPorts));
+      games.push(...recompGamesIn(dir, source, source.pcports ? recompPorts.scan(dir) : []));
     } catch (err) {
       debug.log(`[library] ${dir} could not be scanned for recompiled ports: ${scanError(err)}`);
     }
@@ -3259,7 +3272,7 @@ function launcherGames(source, watchedDirs) {
   const games = [];
   for (const dir of portLaunchers.installFolders({ near: watchedDirs }).filter((folder) => !portFinder.isUnder(folder, watchedDirs))) {
     try {
-      games.push(...recompGamesIn(dir, source));
+      games.push(...recompGamesIn(dir, source, source.pcports ? recompPorts.scan(dir) : []));
     } catch (err) {
       debug.log(`[launchers] ${dir} could not be scanned: ${scanError(err)}`);
     }
@@ -3448,7 +3461,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   // RecompLauncher's own achievements, for the recomps no reader above reads from their own files.
   if (!scope && source.pcports) {
     try {
-      const extra = entriesNotIn(data, recompAchievements.withoutNativeDuplicates(recompAchievements.scan(), data));
+      const launched = recompAchievements.scan();
+      const kept = recompAchievements.withoutNativeDuplicates(launched, data);
+      await carryPortPlaytime(launched.filter((record) => !kept.includes(record)), data);
+      const extra = entriesNotIn(data, kept);
       if (extra.length > 0) {
         data = data.concat(extra);
         debug.log(`-> RecompLauncher achievements data added (${extra.length})`);
@@ -6491,6 +6507,7 @@ module.exports._internal = {
   SOURCE_READERS,
   claimedInstallExes,
   libraryPortGames,
+  carryPortPlaytime,
   launcherGames,
   portRecordOwning,
   borrowSteamCategories,

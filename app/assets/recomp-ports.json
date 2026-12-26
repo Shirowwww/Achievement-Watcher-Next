@@ -5651,5 +5651,346 @@
     "icon": "4e8b41"
    }
   ]
+ },
+ "savagewind": {
+  "repository": "Revivedx/SavageWindRecomp",
+  "license": "MIT",
+  "achievements": [
+   {
+    "name": "leave_shrine",
+    "displayName": "Awakening",
+    "description": "Leave the Shrine of Resurrection."
+   },
+   {
+    "name": "first_enemy",
+    "displayName": "What's That?",
+    "description": "Defeat your first enemy."
+   },
+   {
+    "name": "shrine_1",
+    "displayName": "First Trial",
+    "description": "Complete a shrine."
+   },
+   {
+    "name": "shrine_4",
+    "displayName": "Four Trials",
+    "description": "Complete 4 shrines."
+   },
+   {
+    "name": "paraglider",
+    "displayName": "Take Flight",
+    "description": "Get the Paraglider."
+   },
+   {
+    "name": "beedle",
+    "displayName": "My Best Friend",
+    "description": "Talk to Beedle."
+   },
+   {
+    "name": "flurry_rush",
+    "displayName": "Bullet Time",
+    "description": "Dodge an attack at the last moment and slow down time."
+   },
+   {
+    "name": "perfect_guard",
+    "displayName": "Not Today, Thanks",
+    "description": "Parry an attack with your shield."
+   },
+   {
+    "name": "shield_surf",
+    "displayName": "Just Like the Beach",
+    "description": "Surf down a slope on your shield."
+   },
+   {
+    "name": "korok_1",
+    "displayName": "Is That Its Poop?",
+    "description": "Find your first Korok seed."
+   },
+   {
+    "name": "horse_registered",
+    "displayName": "A Little Horse",
+    "description": "Register a horse at a stable."
+   },
+   {
+    "name": "horse_iwata",
+    "displayName": "Satoru Iwata",
+    "description": "Register a horse named Satoru."
+   },
+   {
+    "name": "cook_10",
+    "displayName": "Improvised Chef",
+    "description": "Cook 10 different recipes."
+   },
+   {
+    "name": "runes",
+    "displayName": "Field Engineer",
+    "description": "Get every Sheikah Slate rune."
+   },
+   {
+    "name": "guardians_10",
+    "displayName": "Guardian Hunter",
+    "description": "Destroy 10 Guardians."
+   },
+   {
+    "name": "shrine_25",
+    "displayName": "Shrine Wanderer",
+    "description": "Complete 25 shrines."
+   },
+   {
+    "name": "map_towers",
+    "displayName": "Cartographer",
+    "description": "Reveal the whole map: activate all 15 Sheikah Towers."
+   },
+   {
+    "name": "korok_100",
+    "displayName": "Seed Gatherer",
+    "description": "Find 100 Korok seeds."
+   },
+   {
+    "name": "beast_ruta",
+    "displayName": "Waters Calmed",
+    "description": "Free Divine Beast Vah Ruta."
+   },
+   {
+    "name": "beast_rudania",
+    "displayName": "Fire Quelled",
+    "description": "Free Divine Beast Vah Rudania."
+   },
+   {
+    "name": "beast_naboris",
+    "displayName": "Storm Stilled",
+    "description": "Free Divine Beast Vah Naboris."
+   },
+   {
+    "name": "beast_medoh",
+    "displayName": "Winds Freed",
+    "description": "Free Divine Beast Vah Medoh."
+   },
+   {
+    "name": "beast_all",
+    "displayName": "Four Beasts Freed",
+    "description": "Free all four Divine Beasts."
+   },
+   {
+    "name": "hylian_shield",
+    "displayName": "The Legendary Shield",
+    "description": "Get the Hylian Shield."
+   },
+   {
+    "name": "master_sword",
+    "displayName": "Blade That Seals the Darkness",
+    "description": "Pull the Master Sword."
+   },
+   {
+    "name": "lost_woods",
+    "displayName": "Been Here Before",
+    "description": "Make your way through the Lost Woods."
+   },
+   {
+    "name": "maracas",
+    "displayName": "Shake 'Em",
+    "description": "Get Hestu's maracas back."
+   },
+   {
+    "name": "gerudo_outfit",
+    "displayName": "Strange Tastes",
+    "description": "Get the outfit to sneak into Gerudo Town."
+   },
+   {
+    "name": "arrows",
+    "displayName": "Fletcher",
+    "description": "Get every type of arrow."
+   },
+   {
+    "name": "old_memories",
+    "displayName": "Old Memories",
+    "description": "Get the Master Sword and the Hylian Shield."
+   },
+   {
+    "name": "ancient_parts",
+    "displayName": "Ancient Collection",
+    "description": "Get every type of ancient part."
+   },
+   {
+    "name": "plus_ultra",
+    "displayName": "Plus Ultra",
+    "description": "Upgrade the Sheikah Slate to the max."
+   },
+   {
+    "name": "cook_50",
+    "displayName": "Camp Cook",
+    "description": "Cook 50 different recipes."
+   },
+   {
+    "name": "ganon",
+    "displayName": "End of the Calamity",
+    "description": "Defeat Calamity Ganon."
+   },
+   {
+    "name": "ganon_no_beasts",
+    "displayName": "Straight to the Castle",
+    "description": "Bonus: defeat Calamity Ganon without freeing any Divine Beast."
+   },
+   {
+    "name": "yiga_leader",
+    "displayName": "Yiga Threat",
+    "description": "Bonus: defeat the leader of the Yiga Clan in its hideout."
+   },
+   {
+    "name": "hearts_20",
+    "displayName": "Stronger Heart",
+    "description": "Reach 20 hearts."
+   },
+   {
+    "name": "shrine_60",
+    "displayName": "Shrine Veteran",
+    "description": "Complete 60 shrines."
+   },
+   {
+    "name": "eventide",
+    "displayName": "The Lost Island",
+    "description": "Complete Eventide Island."
+   },
+   {
+    "name": "stables",
+    "displayName": "Horse Lover",
+    "description": "Visit every stable."
+   },
+   {
+    "name": "lynel_all",
+    "displayName": "Kings of the Wild",
+    "description": "Defeat one Lynel of each type."
+   },
+   {
+    "name": "memories",
+    "displayName": "Captured Memories",
+    "description": "Recover every memory."
+   },
+   {
+    "name": "korok_mask",
+    "displayName": "Spitting Image",
+    "description": "Get the Korok Mask."
+   },
+   {
+    "name": "majora_mask",
+    "displayName": "A Moon?",
+    "description": "Get Majora's Mask."
+   },
+   {
+    "name": "phantom_ganon",
+    "displayName": "Feel the Evil",
+    "description": "Get the Phantom Ganon armor."
+   },
+   {
+    "name": "royal_guard",
+    "displayName": "Royal Protector",
+    "description": "Get the Royal Guard armor."
+   },
+   {
+    "name": "obliterator",
+    "displayName": "The Divine Annihilator",
+    "description": "Get the most powerful weapon in all of Hyrule."
+   },
+   {
+    "name": "song_mipha",
+    "displayName": "Mipha's Song",
+    "description": "Complete Mipha's Song."
+   },
+   {
+    "name": "song_revali",
+    "displayName": "Revali's Song",
+    "description": "Complete Revali's Song."
+   },
+   {
+    "name": "song_daruk",
+    "displayName": "Daruk's Song",
+    "description": "Complete Daruk's Song."
+   },
+   {
+    "name": "song_urbosa",
+    "displayName": "Urbosa's Song",
+    "description": "Complete Urbosa's Song."
+   },
+   {
+    "name": "maz_koshia",
+    "displayName": "Why You?",
+    "description": "Defeat Maz Koshia."
+   },
+   {
+    "name": "ballad",
+    "displayName": "The Champions' Ballad",
+    "description": "Complete every Champion's song."
+   },
+   {
+    "name": "champions_photo",
+    "displayName": "A Picture for the Memories",
+    "description": "Get the photo of the Champions."
+   },
+   {
+    "name": "master_cycle",
+    "displayName": "Why a Motorcycle?",
+    "description": "Get the Master Cycle Zero."
+   },
+   {
+    "name": "great_fairy",
+    "displayName": "Thank You, Great Fairy!",
+    "description": "Fully upgrade an armor set."
+   },
+   {
+    "name": "korok_450",
+    "displayName": "Seed Hoarder",
+    "description": "Find 450 Korok seeds."
+   },
+   {
+    "name": "hearts_30",
+    "displayName": "Heart of a Hero",
+    "description": "Reach 30 hearts."
+   },
+   {
+    "name": "cook_100",
+    "displayName": "Master Chef",
+    "description": "Cook 100 different recipes."
+   },
+   {
+    "name": "dark_armor",
+    "displayName": "The Dark Side",
+    "description": "Get Dark Link's armor."
+   },
+   {
+    "name": "dex_food",
+    "displayName": "Flavor Hunter",
+    "description": "Complete the Compendium's food ingredients."
+   },
+   {
+    "name": "shrine_120",
+    "displayName": "Shrine Master",
+    "description": "Complete all 120 shrines."
+   },
+   {
+    "name": "dex_creatures",
+    "displayName": "Photographer of the Realm",
+    "description": "Fill the Compendium's creatures."
+   },
+   {
+    "name": "korok_900",
+    "displayName": "Seed Legend",
+    "description": "Find all 900 Korok seeds."
+   },
+   {
+    "name": "master_mode",
+    "displayName": "Master Hylian",
+    "description": "Beat the game in Master Mode."
+   },
+   {
+    "name": "master_red_bokoblin",
+    "displayName": "Caught Ya",
+    "description": "Bonus: defeat the only red Bokoblin in Master Mode."
+   },
+   {
+    "name": "all",
+    "displayName": "King of Hyrule",
+    "description": "Unlock every achievement except the bonus ones."
+   }
+  ]
  }
 }

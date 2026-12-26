@@ -64,6 +64,9 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Progress for Epic games run with an emulator.** Achievements with a counter now show how far you are,
   and the progress is followed while you play, for the games whose goals are published.
 - **The Order: 1886 on PC.** The trophies of the current PC ports are now read and followed live.
+- **Breath of the Wild on PC (Savage Wind).** Its 67 achievements show with their dates and pop up while you
+  play, once they are turned on in the game's Gameplay options. PC ports installed by RecompLauncher that AW
+  Next reads by itself also show their achievements without adding a folder, and keep their playtime.
 - **Your own GTA VI achievement packs.** Names, descriptions, hidden flags and pictures from a pack added
   to the SumoNoir achievements mod now show in AW Next.
 - **More GTA VI launchers.** TEQUILA, portable copies of the VODKA launchers and Larp More Better unzipped
