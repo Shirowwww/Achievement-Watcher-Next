@@ -42,13 +42,14 @@ function holdScript(durationMs) {
     }
     return stated;
   }
-  // Every 50 ms, for the animations a preset starts later too.
-  var fast=[],speed=setInterval(function(){
+  // Every 50 ms, for the animations a preset starts later too, and for a card whose time changes once
+  // drawn: its speed follows, or a 3 s card seen at the engine's 10 s would close in a blink.
+  var rates=new Map(),speed=setInterval(function(){
     moving().forEach(function(a){
-      var rate=natural([a])/wanted;
-      if(rate<=1||fast.indexOf(a)>=0)return;
-      fast.push(a);
-      try{a.currentTime=Number(a.currentTime)*rate;a.playbackRate=rate;}catch(e){}
+      var rate=Math.max(1,natural([a])/wanted),before=rates.get(a)||1;
+      if(rate===before)return;
+      rates.set(a,rate);
+      try{a.currentTime=Number(a.currentTime)*rate/before;a.playbackRate=rate;}catch(e){}
     });
   },50);
   later(function(){clearInterval(speed);},wanted);

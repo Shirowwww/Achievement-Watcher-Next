@@ -146,3 +146,26 @@ test(
     });
   },
 );
+
+test("a card that states its time after its first frame still stays the chosen time", { timeout: 60000 }, async (t) => {
+  // A slow machine draws an imported theme over several frames: the engine's 10 s, then the theme's 3 s.
+  const { browser, userDataDir, failures } = await launchBrowser();
+  if (!browser) return t.skip(skipReason(failures));
+  t.after(() => closeBrowser(browser, userDataDir));
+  const page = await browser.newPage();
+  await page.setContent(
+    "<style>:root{--displaytime:10s}@keyframes card{to{top:1px}}.on{animation:card var(--displaytime) forwards}</style><body></body>",
+  );
+  await page.evaluate(holdScript(2000));
+  const closed = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const start = performance.now();
+        document.body.addEventListener("animationend", () => resolve(performance.now() - start));
+        document.body.className = "on";
+        const set = () => (performance.now() - start < 200 ? requestAnimationFrame(set) : document.documentElement.style.setProperty("--displaytime", "3s"));
+        set();
+      }),
+  );
+  assert.ok(closed > 1700 && closed < 2000 + LATE_MS, `closed at ${Math.round(closed)}`);
+});
