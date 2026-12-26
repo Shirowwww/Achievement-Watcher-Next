@@ -128,8 +128,8 @@ renamed in 3.9.0 and the history is kept under one file.
   is applied: its card reads the GOG achievements and keeps its playtime, name and cover.
 - **The GOG achievement fix on repacks without GOG's info file.** A repack that dropped `goggame-<id>.info`
   was never offered the fix, in the right-click menu or in Game Health. AW Next now recognizes the copy by
-  its files and asks GOG's database which game it is when you apply the fix. If GOG has no clear answer,
-  it says so and changes nothing. Undo the last repair also removes the info file it adds.
+  its files and asks GOG's database which game it is when you apply the fix, and a demo listed beside the
+  game no longer stops it. If GOG has no clear answer, it says so and changes nothing. Undo the last repair also removes the info file it adds.
   It stays available after the GBE Fork fix was applied to such a copy, as long as nothing was recorded.
 - **Re-lock right after the first unlock.** Re-locking or resetting a game whose first achievement came while
   AW Next was open no longer answers that no save was found.

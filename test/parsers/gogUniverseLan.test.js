@@ -745,6 +745,22 @@ test('of several GOG ids, the one GOG has an installer for is taken; without exa
   await assert.rejects(gog.gogReleaseForSteamId('292030'), /several GOG versions.*1207664643, 1425895904/);
 });
 
+test('a demo listed beside the game is told apart by its missing achievements', async (t) => {
+  const features = (...ids) => ({ _embedded: { features: ids.map((id) => ({ id })) } });
+  const answers = {
+    'steam/external_releases/1663220': gogReleases('1414975207', '1810161217'),
+    'products/1414975207': withInstaller(1),
+    'products/1810161217': withInstaller(1),
+    'v2/games/1414975207': features('achievements', 'single'),
+    'v2/games/1810161217': features('single'),
+    'gog/external_releases/1414975207': { dlcs: [] },
+  };
+  mockGog(t, answers);
+  assert.deepEqual(await gog.gogReleaseForSteamId('1663220'), { gogAppId: '1414975207', dlcIds: [] });
+  answers['v2/games/1810161217'] = features('achievements');
+  await assert.rejects(gog.gogReleaseForSteamId('1663220'), /several GOG versions.*1414975207, 1810161217/, 'two real editions stay undecided');
+});
+
 test('a lookup that fails or finds nothing says so and changes no file', async (t) => {
   const gameDir = copyFolder(t, GOG_FILES);
   const answers = { 'steam/external_releases/1091500': Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' }) };

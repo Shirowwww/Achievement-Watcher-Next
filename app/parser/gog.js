@@ -91,10 +91,21 @@ async function hasGogInstaller(gogId) {
   return product?.game_type === 'game' && Array.isArray(product.downloads?.installers) && product.downloads.installers.length > 0;
 }
 
+async function hasGogAchievements(gogId) {
+  const product = await getJsonOrNull(`https://api.gog.com/v2/games/${gogId}`);
+  const features = product?._embedded?.features;
+  return Array.isArray(features) && features.some((feature) => feature?.id === 'achievements');
+}
+
+async function keepWhere(ids, test) {
+  const kept = await Promise.all(ids.map(test));
+  return ids.filter((id, index) => kept[index]);
+}
+
 /*
-  The GOG version of a Steam game: { gogAppId, dlcIds }. gamesdb can list several ids for one game (The
-  Witcher 3: the game, two Galaxy-only entries, a retired one), and only the one GOG has an installer
-  for can be the copy on disk. Throws, with the reason, when that does not leave exactly one.
+  The GOG version of a Steam game: { gogAppId, dlcIds }. Of several ids (The Witcher 3 has a retired one
+  and Galaxy-only ones), only one with an installer can be the copy on disk, then only one with
+  achievements is worth fixing: a demo has none. Throws when that does not leave exactly one.
 */
 module.exports.gogReleaseForSteamId = async (steamId) => {
   const game = await getJsonOrNull(`https://gamesdb.gog.com/platforms/steam/external_releases/${steamId}`);
@@ -102,8 +113,8 @@ module.exports.gogReleaseForSteamId = async (steamId) => {
   if (ids.length === 0) throw new Error(`GOG's game database lists no GOG version of Steam game ${steamId}; the game was left as it was`);
   if (ids.length > 1) {
     const listed = ids;
-    const installable = await Promise.all(ids.map(hasGogInstaller));
-    ids = listed.filter((id, index) => installable[index]);
+    ids = await keepWhere(listed, hasGogInstaller);
+    if (ids.length > 1) ids = await keepWhere(ids, hasGogAchievements);
     if (ids.length !== 1) throw new Error(`GOG's game database lists several GOG versions of Steam game ${steamId} (${listed.join(', ')}) and does not say which one this is; the game was left as it was`);
   }
   const release = await getJsonOrNull(`https://gamesdb.gog.com/platforms/gog/external_releases/${ids[0]}`);
