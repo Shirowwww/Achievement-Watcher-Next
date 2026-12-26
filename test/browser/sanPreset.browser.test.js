@@ -154,21 +154,23 @@ test('the small trophy beside a line is found, moved and hidden on every card th
   const places = { home: undefined, moved: { x: 14, y: -9 }, hidden: { hidden: true } };
   await mapLimit(cards.flatMap((card) => Object.keys(places).map((place) => ({ card, place }))), PAGES_AT_ONCE, async ({ card, place }) => {
     const dir = path.join(root, `${card}-${place}`);
-    fs.mkdirSync(dir);
+    fs.mkdirSync(path.join(dir, 'assets'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'assets', 'trophy.png'), Buffer.from(PNG.split(',')[1], 'base64'));
     const theme = themeFor(card);
-    Object.assign(theme.types.main, { displaytime: 6, decorationpos: 1, customicons: { [card]: { decoration: 'assets/trophy.png' } }, awparts: places[place] && { decoration: places[place] } });
+    // Beside the title on the two-part card: its first line has left the card when it is held.
+    Object.assign(theme.types.main, { displaytime: 6, decorationpos: card === 'default' ? 2 : 1, customicons: { [card]: { decoration: 'assets/trophy.png' } }, awparts: places[place] && { decoration: places[place] } });
     sanEngine.writePresetFiles(dir, theme, { name: card });
+    // The designer's own page and its own way to hold a card: stopped before it is painted, so a slow
+    // machine finds it where a fast one does.
+    const shown = path.join(dir, 'preview.html');
+    fs.writeFileSync(shown, sanEngine.previewPage(dir).html);
     const page = await (await browser.createBrowserContext()).newPage();
-    await page.evaluateOnNewDocument(bridge);
-    await page.goto(pathToFileURL(path.join(dir, 'index.html')).href, { waitUntil: 'load' });
+    await page.goto(pathToFileURL(shown).href, { waitUntil: 'load' });
     await page.evaluate(livePreview);
-    // Held from inside the page as soon as it is ready, as the designer does: on a slow machine a
-    // round trip here can outlast the card.
     results[`${card}-${place}`] = await page.evaluate(async (d) => {
-      window.__aw.show(d);
-      while (!(window.__aw.ready > 0)) await new Promise((resolve) => setTimeout(resolve, 5));
-      window.__live.freeze(document);
-      for (let y = 0; y < innerHeight; y += 4) for (let x = 0; x < innerWidth; x += 4) {
+      await window.__live.draw({ contentWindow: window, contentDocument: document }, { payload: d });
+      const area = document.getElementById('outerwrapper').getBoundingClientRect();
+      for (let y = area.top - 20; y < area.bottom; y += 4) for (let x = area.left; x < area.right; x += 4) {
         const part = window.__live.partAt(document, x, y);
         if (part && part.id === 'decoration') return { left: part.rect.left, top: part.rect.top, width: part.rect.width, seen: getComputedStyle(document.getElementById('achcontent'), '::before').visibility };
       }
