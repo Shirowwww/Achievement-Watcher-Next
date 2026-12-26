@@ -14,12 +14,23 @@ const pressed = ($, id) =>
     .map((_, button) => button.dataset.tier)
     .get();
 
+// Trophy grading gives every achievement a trophy: there is no unlock without one to choose. A choice
+// of those alone then captures everything (captureRules), so every button shows as on.
+function followGrading($) {
+  $('.capture-tiers [data-tier="common"]').prop('hidden', rarityTiers.normalizeMode($('#option_rarityMode').val()) === rarityTiers.MODE_TROPHY);
+  for (const id of GROUPS) {
+    const shown = $(`#${id} button:not([hidden])`);
+    if (!shown.filter('.is-on').length) press(shown, true);
+  }
+}
+
 function fill($, souvenir) {
   const saved = normalize(souvenir);
   for (const id of GROUPS) {
     const chosen = saved[id] ? saved[id].split(',') : null;
     $(`#${id} button`).each((_, button) => press($(button), !chosen || chosen.includes(button.dataset.tier)));
   }
+  followGrading($);
   $('#option_captureSizeWarn').val(String(saved.sizeWarnGb)).change();
 }
 
@@ -39,10 +50,8 @@ function bind($, save) {
     press($(this), !on);
     save();
   });
-  // Trophy grading gives every achievement a trophy: there is no unlock without one to choose.
-  const showCommon = () => $('.capture-tiers [data-tier="common"]').prop('hidden', rarityTiers.normalizeMode($('#option_rarityMode').val()) === rarityTiers.MODE_TROPHY);
-  $('#option_rarityMode').on('change', showCommon);
-  showCommon();
+  $('#option_rarityMode').on('change', () => followGrading($));
+  followGrading($);
 }
 
 async function showSize($, ipcRenderer, localeText) {

@@ -50,6 +50,11 @@ test('with rare grading an unlock without a tier is its own choice', () => {
   assert.deepEqual(capturesFor({ rarityPercent: 1 }, souvenir), { screenshot: false, clip: true });
 });
 
+test('a choice trophy grading has no tier for does not end the captures', () => {
+  const grading = gradingFrom({ rarityMode: 'trophy' });
+  assert.deepEqual(capturesFor({ rarityPercent: 80 }, { screenshotTiers: 'common', clipTiers: 'common,gold', grading }), { screenshot: true, clip: false });
+});
+
 test('only the files AW Next saved count towards the size, each folder once', async (t) => {
   const dir = tempDir(t);
   const game = path.join(dir, 'Portal');

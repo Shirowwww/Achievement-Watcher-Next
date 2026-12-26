@@ -35,9 +35,10 @@ function tierOfUnlock(message, grading) {
   return rarityTiers.notificationTier({ percent, type: message.notificationType, mode, thresholds, grade: message.trophyGrade }) || 'common';
 }
 
-const wants = (tiers, tier) => {
-  const chosen = normalizeTiers(tiers);
-  return !chosen || chosen.split(',').includes(tier);
+// Trophy grading has no 'common': alone, it is a choice made under the other grading, not "none".
+const wants = (tiers, tier, trophies) => {
+  const chosen = normalizeTiers(tiers).split(',').filter((one) => one && !(trophies && one === 'common'));
+  return !chosen.length || chosen.includes(tier);
 };
 
 /**
@@ -46,8 +47,10 @@ const wants = (tiers, tier) => {
  * @param {{ screenshotTiers?: string, clipTiers?: string, grading?: object }} souvenir
  */
 function capturesFor(message, souvenir) {
-  const tier = tierOfUnlock(message || {}, souvenir && souvenir.grading);
-  return { screenshot: wants(souvenir && souvenir.screenshotTiers, tier), clip: wants(souvenir && souvenir.clipTiers, tier) };
+  const { screenshotTiers, clipTiers, grading } = souvenir || {};
+  const tier = tierOfUnlock(message || {}, grading);
+  const trophies = Boolean(grading) && grading.mode === rarityTiers.MODE_TROPHY;
+  return { screenshot: wants(screenshotTiers, tier, trophies), clip: wants(clipTiers, tier, trophies) };
 }
 
 module.exports = { TIERS, WARN_SIZES_GB, GIGABYTE, normalizeTiers, normalize, capturesFor };
