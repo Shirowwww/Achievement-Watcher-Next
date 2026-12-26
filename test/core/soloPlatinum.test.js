@@ -158,6 +158,7 @@ test('the Decky panel counts as the library does', () => {
   soloPlatinum.turnOn('DECK', { steamappid: '77', online: ['PVP'], own: [] });
   const game = { id: 'DECK', total: 2, unlocked: 1, achievements: [{ id: 'A', unlocked: true }, { id: 'PVP', unlocked: false }] };
   assert.deepEqual(countsOf(game), { unlocked: 1, total: 1 });
+  assert.deepEqual(countsOf({ ...game, id: '77' }), { unlocked: 1, total: 2 }, 'its Steam card has a choice of its own');
   soloPlatinum.turnOff('DECK');
   assert.deepEqual(countsOf(game), { unlocked: 1, total: 2 });
 });

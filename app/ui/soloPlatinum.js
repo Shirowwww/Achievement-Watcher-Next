@@ -104,7 +104,8 @@ function soloPlatinumChanged(game) {
   repaintGameView(game.appid);
   paintTileProgress(game);
   paintPerfectTile(game);
-  refreshProfileStats();
+  // The progress filter reads the new count too; this also refreshes the profile stats.
+  window.awCollections.refresh();
 }
 
 window.showAchievementTags = async (game, rarityContext) => {

@@ -162,7 +162,7 @@ function snapshotGameSortValues(li, options) {
       if (options.time) value.time = gameBox.data('time');
       if (!options.alpha) value.appid = gameBox.data('appid');
     }
-    if (options.percent) value.percent = row.find('.progressBar').data('percent');
+    if (options.percent) value.percent = Number(row.find('.progressBar').attr('data-percent')) || 0; // .data() would keep its first value
     const title = row.find('.info .title');
     value.title = title.attr('data-sort-title') || title.text();
     values.set(this, value);

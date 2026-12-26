@@ -73,6 +73,12 @@ test('game sort snapshots DOM values while preserving every ordering rule', { co
         alphaAscending: window.runSortFixture({ alpha: true, direction: 'asc' }),
         alphaDescending: window.runSortFixture({ alpha: true, direction: 'desc' }),
         noCriterion: window.runSortFixture({ direction: 'desc' }),
+        percentAfterUnlock: (() => {
+          window.runSortFixture({ percent: true, direction: 'desc' });
+          document.querySelector('[data-id="d"] .progressBar').dataset.percent = 100;
+          window.sort($('#games'), { percent: true, direction: 'desc' });
+          return document.querySelector('#games > li').dataset.id;
+        })(),
       }));
 
       assert.deepEqual(result.playedDescending, ['c', 'b', 'a', 'd']);
@@ -80,6 +86,7 @@ test('game sort snapshots DOM values while preserving every ordering rule', { co
       assert.deepEqual(result.timeDescending, ['d', 'b', 'c', 'a']);
       assert.deepEqual(result.percentDescending, ['b', 'c', 'a', 'd']);
       assert.deepEqual(result.percentAscending, ['d', 'a', 'b', 'c']);
+      assert.equal(result.percentAfterUnlock, 'd', 'a tile repainted since the last sort counts with its new percentage');
       assert.deepEqual(result.alphaAscending, ['b', 'a', 'd', 'c']);
       assert.deepEqual(result.alphaDescending, ['c', 'd', 'a', 'b']);
       assert.deepEqual(result.noCriterion, ['b', 'c', 'd', 'a'], 'AppID ties remain ascending regardless of direction');

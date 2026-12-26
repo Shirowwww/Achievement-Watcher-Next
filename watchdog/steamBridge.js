@@ -295,7 +295,9 @@ function publicGame(entry, live, savedAt, icons) {
 // The panel's own counts, those a solo platinum keeps; Steam and Playnite list and count everything.
 function countsOf(game) {
   const list = game.achievements.map((item) => ({ name: item.id, Achieved: item.unlocked ? 1 : 0 }));
-  const { achievement } = soloCounts.countedGame({ achievement: { list, total: game.total, unlocked: game.unlocked } }, soloPlatinum.asideFor(game.id));
+  // asideFor alone would also take the choice of another store's card of the same Steam game.
+  const aside = soloPlatinum.isOn(game.id) ? soloPlatinum.asideFor(game.id) : null;
+  const { achievement } = soloCounts.countedGame({ achievement: { list, total: game.total, unlocked: game.unlocked } }, aside);
   return { unlocked: achievement.unlocked, total: achievement.total };
 }
 
