@@ -91,6 +91,9 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **EA games cracked with anadius' emulator that stayed at 0%.** For some games, such as STAR WARS Jedi:
+  Fallen Order, the emulator records an unlock by its number, without its name, and AW Next could not tell
+  which achievement it was. It now does, so past unlocks appear and new ones notify.
 - **The popup duration you pick is the time it stays.** With a duration set in Settings, a popup could vanish
   at once in the middle, before that time and without its exit. Every preset now stays exactly that long
   and always plays its exit, imported themes included. The Onyx preset no longer delays the next popup.

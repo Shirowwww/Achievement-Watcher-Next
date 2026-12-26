@@ -44,6 +44,19 @@ test('a changed LSX file is converted offline from the stored name map', async (
   assert.match(fs.readFileSync(exportPath, 'utf8'), /\[ACH_EURO\]\nAchieved=1\nUnlockTime=\d+/);
 });
 
+test('an unlock recorded without a name is converted by its EA id', async (t) => {
+  const { nativeDir, mapFile } = setup(t);
+  const xmlName = 'achievement-75158_196485_50844.xml';
+  const names = { 'the mantis': 'Achievement_GOSCC_7', sabersmith: 'Achievement_GOSCC_35' };
+  fs.writeFileSync(mapFile, JSON.stringify({ [xmlName]: { appid: '1172380', gameName: 'STAR WARS Jedi: Fallen Order', names } }));
+  const xmlPath = path.join(nativeDir, xmlName);
+  fs.writeFileSync(xmlPath, '<Achievements GameName="STAR WARS Jedi: Fallen Order"><Achievement Id="35" Count="1" Progress="1" Grant="2026-12-25T07:58:00"/></Achievements>');
+
+  await anadiusWatch._internal.handleChange(xmlPath, mapFile);
+
+  assert.match(fs.readFileSync(anadius.exportFile(nativeDir, '1172380'), 'utf8'), /\[Achievement_GOSCC_35\]\nAchieved=1/);
+});
+
 test('the running watcher writes the export when the emulator records an unlock', async (t) => {
   const { nativeDir, mapFile, exportPath } = setup(t);
   t.after(() => anadiusWatch.stop());

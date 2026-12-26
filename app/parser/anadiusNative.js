@@ -99,9 +99,12 @@ function apiFor(nameToApi, name) {
 
 /*
   The prefix every Steam name shares before a trailing number (EA SPORTS FC: Achievement_GOSCC_<EA
-  id>), so a name in another language still finds its achievement by id. Off unless every Steam
-  name has that shape, at least one name match confirms the numbering and none contradicts it.
+  id>), so a name in another language, or none at all, still finds its achievement by id. Off unless
+  every Steam name has that shape and no name match contradicts it; a prefix other than EA's own also
+  needs one name match to confirm the numbering.
 */
+const EA_ID_PREFIX = /_GOSCC_$/;
+
 function idPrefix(achievements, nameToApi) {
   const apis = Object.values(nameToApi || {});
   const shapes = apis.map((api) => /^(.*\D)(\d+)$/.exec(String(api)));
@@ -114,7 +117,7 @@ function idPrefix(achievements, nameToApi) {
     if (api !== `${prefix}${Number(achievement.id)}`) return null;
     confirmed += 1;
   }
-  return confirmed > 0 ? { prefix, apis: new Set(apis) } : null;
+  return confirmed > 0 || EA_ID_PREFIX.test(prefix) ? { prefix, apis: new Set(apis) } : null;
 }
 
 // An entry whose progress is short of its target is a counter on its way, not an unlock.

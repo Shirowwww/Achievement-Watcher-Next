@@ -79,6 +79,20 @@ test('a localized name falls back to the EA id when Steam names end in that id',
   assert.deepEqual(unmatched, []);
 });
 
+test('unlocks the emulator records without a name are found by their EA id', () => {
+  // STAR WARS Jedi: Fallen Order: the file only held ids 7 (The Mantis) and 35 (Sabersmith).
+  const names = { 'the mantis': 'Achievement_GOSCC_7', sabersmith: 'Achievement_GOSCC_35' };
+  const { achievements } = anadius.parseNativeXml(
+    '<Achievements GameName="STAR WARS Jedi: Fallen Order"><Achievement Id="35" Count="1" Progress="1" Grant="2026-12-25T07:58:00"/><Achievement Id="7" Count="1" Progress="1" Grant="2026-12-03T20:00:00" Name=""/></Achievements>'
+  );
+  const { text, unmatched } = anadius.toExportIni(achievements, names, 'achievement-x.xml');
+  assert.deepEqual(unmatched, []);
+  assert.match(text, /\[Achievement_GOSCC_35\]\nAchieved=1\nUnlockTime=\d+/);
+  assert.match(text, /\[Achievement_GOSCC_7\]\nAchieved=1/);
+  const other = anadius.toExportIni(achievements, { 'first win': 'ACH_7', 'second win': 'ACH_35' }, 'achievement-x.xml');
+  assert.deepEqual(other.unmatched, ['35', '7'], 'another numbering still has to be confirmed by a name');
+});
+
 test('the id fallback stays off when a name match contradicts the id', () => {
   const names = { 'first win': 'ACH_7', 'second win': 'ACH_8' };
   const { text, unmatched } = anadius.toExportIni(
