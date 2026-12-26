@@ -85,7 +85,7 @@ test('every clip label is translated and every control is saved', () => {
   }
   // stripTags would erase the <folder>\<game> placeholders of the folder help.
   assert.doesNotMatch(loader, /clear\(opt\.souvenirDirHelp\)/);
-  assert.match(settingsUi, /Object\.assign\(app\.config\.souvenir, readClipSettings\(\)\)/);
+  assert.match(settingsUi, /Object\.assign\(app\.config\.souvenir, readClipSettings\(\), settingsCaptures\.read\(\$\)\)/);
   assert.match(settingsUi, /clipCombine: \$\('#option_clipCombine'\)\.val\(\)/, 'the clips-per-unlock choice is saved');
   assert.match(settingsUi, /\$\('#option_clipCombine'\)\.val\(cfgClip\.clipCombine\)/, 'and shown again');
   assert.match(settingsUi, /clipMic: \$\('#option_clipMic'\)\.val\(\)/, 'the microphone choice is saved');

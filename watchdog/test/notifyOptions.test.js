@@ -84,7 +84,7 @@ test('the unlock notify reports to the library, fills the souvenir and adds the 
   );
   assert.deepEqual(reported, [['1234', 'a1', 10]]);
   assert.equal(sent.length, 2, 'the unlock, then the platinum');
-  assert.deepEqual(sent[0].opts.souvenir, { screenshot: true });
+  assert.equal(sent[0].opts.souvenir.screenshot, true);
   assert.equal(sent[0].payload.completion, undefined, 'completion is consumed, not sent');
   assert.equal(sent[1].payload.notificationType, 'platinum');
 });

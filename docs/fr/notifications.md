@@ -279,6 +279,15 @@ Le [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/deck
 
 **Captures HDR** (mode Avancé, Windows) est réglé sur **Automatique** : quand le HDR de Windows est actif sur l'écran du jeu, les couleurs sont converties pour que l'image ne paraisse pas délavée. Si cela échoue, une capture normale est prise, donc rien n'est perdu.
 
+**Pour quels succès**, dans la partie captures d’écran comme dans la partie clips de **Paramètres >
+Captures**, choisit les raretés à capturer : des captures d’écran pour les bronzes et des clips pour
+les argents et les ors, par exemple. Les raretés sont celles que montrent vos notifications, et tout
+est capturé tant que vous n’avez rien choisi.
+
+**Alerte de taille**, plus bas, est désactivée au départ. Choisissez une taille et AW Next vous
+prévient une fois quand vos captures d’écran et vos clips la dépassent ensemble. La page montre
+aussi la place qu’ils prennent en ce moment. Rien n’est jamais supprimé à votre place.
+
 ## Clips vidéo {#video-clips}
 
 **Clip vidéo au déblocage** (**Paramètres > Captures**) marche comme la vidéo de trophée d'une console. Il est désactivé tant que vous ne l'activez pas.

@@ -21,6 +21,8 @@ const transportMemory = require('../util/transportMemory.js');
 const overlayAck = require('./overlayAck.js');
 const { SpawnOverlayNotification } = require('./spawnOverlay.js');
 const captureLinks = require('./captureLinks.js');
+const { sharedAppModulePath } = require('../util/sharedAppModule.js');
+const captureRules = require(sharedAppModulePath('util/captureRules.js'));
 const { isManuallyUnlocked } = require('../util/manualUnlocks.js');
 const deckyService = require('../decky/index.js');
 const { buildNotice } = require('../decky/notice.js');
@@ -130,7 +132,6 @@ function setDeckyToastOptions(section) {
 
 function routeOf(message) {
   if (process.platform !== 'linux' || !deliveryRoutes) return 'auto';
-  const { sharedAppModulePath } = require('../util/sharedAppModule.js');
   return require(sharedAppModulePath('util/notificationRoute.js')).routeFor(message, deliveryRoutes);
 }
 
@@ -140,7 +141,6 @@ let gameTitle;
 function titleStore() {
   if (gameTitle === undefined) {
     try {
-      const { sharedAppModulePath } = require('../util/sharedAppModule.js');
       gameTitle = require(sharedAppModulePath('util/gameTitle.js'));
       gameTitle.setUserDataPath(require('../util/userData.js').userDataDir());
     } catch (err) {
@@ -189,7 +189,6 @@ function applyPlaytimeText(message) {
   // Which popup this is, so the app paints it with that popup's own preset.
   if (custom.phase === 'launch' || custom.phase === 'end') message.playtimePhase = custom.phase;
   try {
-    const { sharedAppModulePath } = require('../util/sharedAppModule.js');
     const { resolvePlaytimeText } = require(sharedAppModulePath('util/playtimeText.js'));
     const words = resolvePlaytimeText({
       phase: custom.phase,
@@ -410,9 +409,11 @@ module.exports = async (message, option = {}) => {
       // Spawn the styled overlay; the main process handles it when already running.
       let overlayAckId = null;
       // Souvenir screenshot: achievement unlocks only, never progress or playtime.
-      const wantsShot = !!(options.souvenir && options.souvenir.screenshot && !message.silent && !message.progress);
+      const capturable = !!options.souvenir && !message.silent && !message.progress;
+      const chosen = capturable ? captureRules.capturesFor(message, options.souvenir) : { screenshot: false, clip: false };
+      const wantsShot = chosen.screenshot && !!options.souvenir.screenshot;
       // A clip is cut around the moment the popup is painted, when a recorder is running.
-      const wantsClip = !!(options.souvenir && !message.silent && !message.progress && require('./clip.js').isRecording());
+      const wantsClip = chosen.clip && require('./clip.js').isRecording();
       let trackedId = null;
       let paintReady = null;
       if (plan.overlay) {
@@ -466,7 +467,7 @@ module.exports = async (message, option = {}) => {
 
       // Video souvenir, centred on the moment the popup is painted (or now, for a toast). A popup
       // that never painted still had its unlock: the clip is cut then, its moment inside the clip.
-      if (options.souvenir && !message.silent && !message.progress) {
+      if (chosen.clip) {
         const cutClip = (reason) => {
           if (reason) debug.log(`[clip] popup ${String(reason).startsWith(overlayAck.PAINT_FAILED) ? 'failed' : 'ready'} (${reason}), cutting the clip`);
           const clipFile = require('./clip.js').trigger({
@@ -565,7 +566,6 @@ module.exports = async (message, option = {}) => {
 
               const progress = normalizeProgress(message.progress);
               if (progress) {
-                const { sharedAppModulePath } = require('../util/sharedAppModule.js');
                 const count = require(sharedAppModulePath('util/counterUnit.js')).counterLabel(progress.current, progress.max, message.achievementDescription, { separator: '/' });
                 notification.message = `[ ${count} ]\n${message.achievementDescription}`;
               }

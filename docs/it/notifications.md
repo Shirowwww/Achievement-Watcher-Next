@@ -279,6 +279,14 @@ Il [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/deck
 
 **Screenshot HDR** (modalità Avanzata, Windows) è su **Automatico**: quando l'HDR di Windows è attivo sullo schermo del gioco, i colori vengono convertiti perché l'immagine non sembri sbiadita. Se non riesce, viene fatto uno screenshot normale, quindi non si perde nulla.
 
+**Per quali obiettivi**, sia nella sezione degli screenshot sia in quella dei clip di **Impostazioni
+> Catture**, sceglie le rarità da catturare: per esempio screenshot per i bronzi e clip per argenti
+e ori. Le rarità sono quelle mostrate dai tuoi popup e, finché non scegli, viene catturato tutto.
+
+**Avviso dimensione**, più in basso, all’inizio è disattivato. Scegli una dimensione e AW Next ti
+avvisa una volta quando screenshot e clip insieme la superano. La pagina mostra anche quanto
+occupano adesso. Non viene mai eliminato nulla al posto tuo.
+
 ## Clip video {#video-clips}
 
 **Clip video allo sblocco** (**Impostazioni > Catture**) funziona come il video dei trofei di una console. È spento finché non lo accendi.

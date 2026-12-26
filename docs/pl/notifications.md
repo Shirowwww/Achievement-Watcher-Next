@@ -279,6 +279,15 @@ W Linuksie wtyczka Decky pokazuje powiadomienia AW Next jako powiadomienia Steam
 
 **Zrzuty ekranu HDR** (tryb Zaawansowany, Windows) są ustawione na **Automatycznie**: gdy na ekranie gry działa HDR Windows, kolory są przeliczane, żeby obraz nie wyglądał na wyblakły. Jeśli to się nie uda, robiony jest zwykły zrzut, więc nic nie ginie.
 
+**Dla których osiągnięć**, zarówno w części ze zrzutami ekranu, jak i z klipami w **Ustawienia >
+Przechwytywanie**, wybiera rzadkości warte zapisania: na przykład zrzuty ekranu dla brązów, a klipy
+dla sreber i złot. To te same rzadkości, które pokazują powiadomienia, a dopóki nic nie wybierzesz,
+zapisywane jest wszystko.
+
+**Ostrzeżenie o rozmiarze**, niżej, jest na początku wyłączone. Wybierz rozmiar, a AW Next powiadomi
+Cię raz, gdy zrzuty ekranu i klipy łącznie go przekroczą. Strona pokazuje też, ile zajmują teraz.
+Nic nigdy nie jest usuwane za Ciebie.
+
 ## Klipy wideo {#video-clips}
 
 **Klip wideo po odblokowaniu** (**Ustawienia > Przechwytywanie**) działa jak wideo z trofeum na konsoli. Jest wyłączony, dopóki go nie włączysz.

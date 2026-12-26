@@ -11481,6 +11481,33 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   }
 }
 
+/* Narrower still, both buttons go under the description: beside a long label they left the card. */
+@container (max-width: 520px) {
+  #settings #options-notify-souvenir > li.hasHelper:has(> .right.action-right) > .right.action-right,
+  #settings #options-notify-clip > li.hasHelper:has(> .right.action-right) > .right.action-right {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 6px 0 0 28px;
+  }
+}
+
+/* The rarities to capture: five words that fit no control column, so they run under the description. */
+#settings .arrow-list li.capture-tiers-row .right {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 6px 0 0 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+#settings .arrow-list li.capture-tiers-row .help {
+  grid-column: 1 / -1;
+}
+
 /*
   OBS browser source row: two buttons of equal weight, side by side. Without the extra room they
   fall onto two lines in the 212px column every one-button row uses, which reads as two settings

@@ -186,6 +186,22 @@ function ownersByTitle(titles) {
   return owners;
 }
 
+// Bytes the captures take in these folders. Only files named by AW Next count: the folder chosen may
+// be one other programs save to.
+async function capturesSize(dirs) {
+  const folders = [];
+  for (const dir of new Set(dirs.filter(Boolean).map((one) => path.resolve(one)))) {
+    for (const entry of await listFolder(dir)) if (entry.isDirectory()) folders.push(path.join(dir, entry.name));
+  }
+  let bytes = 0;
+  for (const folder of folders) {
+    const named = (await listFolder(folder)).filter((entry) => entry.isFile() && kindOf(entry.name) && achievementOfFile(path.basename(entry.name, path.extname(entry.name))));
+    const stats = await Promise.all(named.map((entry) => statFile(path.join(folder, entry.name))));
+    for (const stat of stats) bytes += stat ? stat.size : 0;
+  }
+  return bytes;
+}
+
 /*
   Every screenshot and clip of a game, by achievement name, newest first. The index comes first;
   a file it does not hold is matched by the "<achievement> - <date>" name every capture has had,
@@ -243,4 +259,4 @@ async function findCaptures({ index, appid, gameTitles = [], titles = {}, dirs =
   return found;
 }
 
-module.exports = { INDEX_FILE, KINDS, sanitizeName, readIndex, record, relink, findCaptures, kindOf, joinedClipPath };
+module.exports = { INDEX_FILE, KINDS, sanitizeName, readIndex, record, relink, findCaptures, capturesSize, kindOf, joinedClipPath };

@@ -145,7 +145,7 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
   const module = { exports: {} };
   new Function('require', 'module', 'exports', 'process', '__dirname', TOASTER)(
     (request) => {
-      if (path.isAbsolute(request) && /[\\/]app[\\/]util[\\/]playtimeText\.js$/.test(request)) return require(request);
+      if (path.isAbsolute(request) && /[\\/]app[\\/]util[\\/](?:playtimeText|captureRules)\.js$/.test(request)) return require(request);
       if (!(request in stubs)) throw new Error(`Unexpected module request: ${request}`);
       return stubs[request];
     },
@@ -699,6 +699,17 @@ test('the screenshot and the clip taken for an unlock are tied to that achieveme
       [message.achievementName, 'screenshot'],
     ]
   );
+});
+
+test('an unlock is captured only the ways its rarity was chosen for', async () => {
+  const chosen = { screenshot: true, dir: 'shots', screenshotTiers: 'bronze', clipTiers: 'gold' };
+  for (const [rarityPercent, expected] of [[1, ['clip']], [14, ['screenshot']], [90, []]]) {
+    const { notify, calls } = loadToaster({ recording: true });
+    await notify({ ...unlock(), rarityPercent }, options('overlay', { souvenir: chosen }));
+    if (expected.length) overlayAck.report(requestId(calls.overlays[0]), { stage: 'painted', ok: true, reason: 'preset:settled' });
+    await sleep(10);
+    assert.deepEqual(calls.links.map((link) => link.kind), expected, `${rarityPercent}%`);
+  }
 });
 
 test('with a recorder running, the clip is cut once the popup is painted, not when it is asked for', async () => {

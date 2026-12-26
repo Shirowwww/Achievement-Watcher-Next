@@ -18,12 +18,17 @@ const MAX_TEXT = 500;
 
 const text = (value) => (typeof value === 'string' ? value.slice(0, MAX_TEXT) : '');
 
-// Read from the file on each request: Settings may have moved the folders since the app started.
-function captureFolders(userData) {
-  let souvenir = {};
+// Read from the file on each request: Settings may have changed since the app started.
+function souvenirSettings(userData) {
   try {
-    souvenir = ini.parse(fs.readFileSync(optionsFile(userData), 'utf8')).souvenir || {};
-  } catch {}
+    return ini.parse(fs.readFileSync(optionsFile(userData), 'utf8')).souvenir || {};
+  } catch {
+    return {};
+  }
+}
+
+function captureFolders(userData) {
+  const souvenir = souvenirSettings(userData);
   const chosen = (value) => (typeof value === 'string' && value.trim() ? [value.trim()] : []);
   return {
     screenshot: [...new Set([...chosen(souvenir.dir), captureDir('pictures')])],
@@ -83,4 +88,9 @@ function knownCapture(url, { userData }) {
   return indexed ? file : null;
 }
 
-module.exports = { listCaptures, captureFolders, knownCapture };
+const storedBytes = (userData) => {
+  const folders = captureFolders(userData);
+  return captureIndex.capturesSize([...folders.screenshot, ...folders.clip]);
+};
+
+module.exports = { listCaptures, captureFolders, souvenirSettings, storedBytes, knownCapture };

@@ -15,12 +15,14 @@ function recorder() {
 
 test('a watcher that passes no souvenir gets the live souvenir settings', async () => {
   const { calls, notify } = recorder();
-  const options = { souvenir: { screenshot: true, dir: 'D:\\Shots' } };
+  const options = { souvenir: { screenshot: true, dir: 'D:\\Shots' }, achievement: { rarityMode: 'trophy' } };
   const wrapped = withSouvenir(notify, () => options);
 
   await wrapped({ appid: '58410888' }, { notify: true, toast: { group: false } });
 
-  assert.deepEqual(calls[0].option, { notify: true, toast: { group: false }, souvenir: options.souvenir });
+  const { grading, ...souvenir } = calls[0].option.souvenir;
+  assert.deepEqual({ ...calls[0].option, souvenir }, { notify: true, toast: { group: false }, souvenir: options.souvenir });
+  assert.equal(grading.mode, 'trophy', 'how unlocks are graded goes with it');
 });
 
 test('settings reloaded after start are the ones used', async () => {

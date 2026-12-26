@@ -983,6 +983,16 @@ function translateUI(lang, locale, template) {
     $('#lbl-souvenirScreenshot').closest('li').find('.help').text(clear(opt.souvenirScreenshotDesc));
     $("#option_souvenirScreenshot option[value='true']").text(clear(template.settings.common.enable));
     $("#option_souvenirScreenshot option[value='false']").text(clear(template.settings.common.disable));
+    for (const id of ['screenshotTiers', 'clipTiers']) {
+      $(`#lbl-${id}`).text(clear(opt.captureTiers)).closest('li').find('.help').text(clear(opt.captureTiersDesc));
+      const tierNames = { common: 'normal', bronze: 'bronze', silver: 'silver', gold: 'gold', platinum: 'completion' };
+      for (const [tier, key] of Object.entries(tierNames)) $(`#${id} [data-tier="${tier}"]`).text(clear(opt.designer.preview[key]));
+    }
+    $('#capture-storage-title').text(clear(opt.captureStorage));
+    $('#lbl-captureSizeWarn').text(clear(opt.captureSizeWarn)).closest('li').find('.help').text(clear(opt.captureSizeWarnDesc));
+    $('#option_captureSizeWarn option').each(function () {
+      $(this).text(this.value === '0' ? clear(template.settings.common.disable) : clear(opt.captureSizeValue).replace('{size}', this.value));
+    });
     $('#lbl-souvenirHdr').text(clear(opt.souvenirHdr));
     $('#lbl-souvenirHdr').closest('li').find('.help').text(clear(opt.souvenirHdrDesc));
     $("#option_souvenirHdr option[value='auto']").text(clear(opt.souvenirHdrAuto));

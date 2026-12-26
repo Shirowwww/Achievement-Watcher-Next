@@ -14,6 +14,8 @@ function store() {
 
 function remember(message, kind, file) {
   if (!file || !message) return;
+  // The app measures the folders a moment later, for the size warning.
+  if (typeof process.send === 'function' && process.connected) process.send({ captureSaved: true }, () => {});
   try {
     const { index, userData } = store();
     index.record(userData, { appid: message.appid, name: message.achievementName, kind, file });

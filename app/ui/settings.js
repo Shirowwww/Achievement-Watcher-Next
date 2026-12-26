@@ -43,6 +43,7 @@ const interfaceMode = require(path.join(appPath, 'util/interfaceMode.js'));
 const updateChannel = require(path.join(appPath, 'util/updateChannel.js'));
 const settingsContainers = require(path.join(appPath, 'util/settingsContainers.js'));
 const cornerStyle = require(path.join(appPath, 'util/cornerStyle.js'));
+const settingsCaptures = require(path.join(appPath, 'ui/settingsCaptures.js'));
 const settingsDependencies = require(path.join(appPath, 'util/settingsDependencies.js'));
 const { legacyPresetAlias } = require(path.join(appPath, 'util/notificationPreset.js'));
 const { playtimePresetFor, playtimePresetValues } = require(path.join(appPath, 'util/notificationPreset.js'));
@@ -1010,6 +1011,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       $('#option_souvenirScreenshot').val(String(cfgSouvenir.screenshot === true)).change();
       $('#option_souvenirHdr').val(cfgSouvenir.hdr === 'off' ? 'off' : 'auto').change();
       const souvenirDir = cfgSouvenir.dir && cfgSouvenir.dir.trim() ? cfgSouvenir.dir : souvenirDefaultDir();
+      settingsCaptures.fill($, cfgSouvenir);
+      void settingsCaptures.showSize($, ipcRenderer, localeText);
       $('#souvenir-dir-display').text(souvenirDir);
       $('#btn-souvenir-dir').attr('title', souvenirDir);
       const cfgClip = clipProfile.normalize(cfgSouvenir);
@@ -6362,6 +6365,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       spawnNotificationReposition(null, null, '', 'progressNotif');
     });
 
+    settingsCaptures.bind($, autosaveNotifications);
+
     // Pick a custom folder for souvenir screenshots (empty = default Pictures\Achievement Watcher Next).
     $('#btn-souvenir-dir').click(async function () {
       try {
@@ -6584,7 +6589,7 @@ function readNotificationSettings() {
   if (!app.config.souvenir) app.config.souvenir = {};
   app.config.souvenir.screenshot = $('#option_souvenirScreenshot').val() === 'true';
   app.config.souvenir.hdr = $('#option_souvenirHdr').val() === 'off' ? 'off' : 'auto';
-  Object.assign(app.config.souvenir, readClipSettings());
+  Object.assign(app.config.souvenir, readClipSettings(), settingsCaptures.read($));
 }
 
 function readClipSettings() {

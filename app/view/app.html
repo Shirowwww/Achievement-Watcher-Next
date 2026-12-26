@@ -3526,6 +3526,20 @@
                     <div class="help"></div>
                   </li>
 
+                  <li class="hasHelper capture-tiers-row">
+                    <div class="left"><i class="fas fa-medal"></i> <span id="lbl-screenshotTiers"></span></div>
+                    <div class="right">
+                      <div class="pd-seg capture-tiers" id="screenshotTiers" role="group" aria-labelledby="lbl-screenshotTiers">
+                        <button type="button" data-tier="common" aria-pressed="true"></button>
+                        <button type="button" data-tier="bronze" aria-pressed="true"></button>
+                        <button type="button" data-tier="silver" aria-pressed="true"></button>
+                        <button type="button" data-tier="gold" aria-pressed="true"></button>
+                        <button type="button" data-tier="platinum" aria-pressed="true"></button>
+                      </div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
                   <li class="hasHelper" data-advanced="1" data-windows-only>
                     <div class="left"><i class="fas fa-sun"></i> <span id="lbl-souvenirHdr"></span></div>
                     <div class="right">
@@ -3564,6 +3578,20 @@
                         <option value="true"></option>
                       </select>
                       <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+
+                  <li class="hasHelper capture-tiers-row">
+                    <div class="left"><i class="fas fa-medal"></i> <span id="lbl-clipTiers"></span></div>
+                    <div class="right">
+                      <div class="pd-seg capture-tiers" id="clipTiers" role="group" aria-labelledby="lbl-clipTiers">
+                        <button type="button" data-tier="common" aria-pressed="true"></button>
+                        <button type="button" data-tier="bronze" aria-pressed="true"></button>
+                        <button type="button" data-tier="silver" aria-pressed="true"></button>
+                        <button type="button" data-tier="gold" aria-pressed="true"></button>
+                        <button type="button" data-tier="platinum" aria-pressed="true"></button>
+                      </div>
                     </div>
                     <div class="help"></div>
                   </li>
@@ -3765,6 +3793,30 @@
                     <div class="help"></div>
                   </li>
                 </ul>
+              </div>
+
+              <div class="arrow-list">
+                <div class="title"><span id="capture-storage-title"></span></div>
+                <ul id="options-capture-storage">
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-hdd"></i> <span id="lbl-captureSizeWarn"></span></div>
+                    <div class="right">
+                      <div class="previous"><span class="arrow"><i class="fas fa-chevron-left"></i></span></div>
+                      <select autocomplete="off" class="dropdown" id="option_captureSizeWarn">
+                        <option value="0" selected></option>
+                        <option value="5"></option>
+                        <option value="10"></option>
+                        <option value="20"></option>
+                        <option value="50"></option>
+                        <option value="100"></option>
+                        <option value="200"></option>
+                      </select>
+                      <div class="next"><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                    </div>
+                    <div class="help"></div>
+                  </li>
+                </ul>
+                <p id="capture-size-now" class="settings-card-hint"></p>
               </div>
 
               <div class="arrow-list notify-card" data-advanced="1">

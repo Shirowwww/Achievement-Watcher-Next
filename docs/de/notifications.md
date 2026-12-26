@@ -279,6 +279,15 @@ Die [README](https://github.com/Shirowwww/Achievement-Watcher-Next/blob/main/dec
 
 **HDR-Screenshots** (Modus Erweitert, Windows) steht auf **Automatisch**: Ist Windows-HDR auf dem Bildschirm des Spiels aktiv, werden die Farben umgerechnet, damit das Bild nicht ausgewaschen wirkt. Scheitert das, wird ein normaler Screenshot gemacht, es geht also nichts verloren.
 
+**Für welche Erfolge** gibt es bei den Screenshots und bei den Videoclips in **Einstellungen >
+Aufnahmen**: Dort wählst du die Seltenheiten, die aufgenommen werden, zum Beispiel Screenshots für
+Bronze und Clips für Silber und Gold. Es zählt die Seltenheit, die deine Popups zeigen, und ohne
+Auswahl wird jeder Erfolg aufgenommen.
+
+**Größenwarnung**, weiter unten, ist zunächst aus. Wähle eine Größe, und AW Next meldet sich einmal,
+wenn Screenshots und Clips zusammen darüber liegen. Die Seite zeigt auch, wie viel sie gerade
+belegen. Gelöscht wird nie etwas für dich.
+
 ## Videoclips {#video-clips}
 
 **Videoclip beim Freischalten** (**Einstellungen > Aufnahmen**) funktioniert wie das Trophäenvideo einer Konsole. Er ist aus, bis Sie ihn einschalten.

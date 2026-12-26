@@ -3118,6 +3118,7 @@ function handleMonitorMessage(msg) {
     else if (msg && msg.windowsToast) showMonitorToast(msg.windowsToast);
     else if (msg && msg.playSound) toastSoundPlayer().play(msg.playSound);
     else if (msg && msg.epicAccount) answerMonitorEpicAccount(msg.epicAccount);
+    else if (msg && msg.captureSaved) captureStorage().noteCapture();
     else if (msg && msg.deckyCommand) handleDeckyCommand(msg.deckyCommand);
     else if (msg && (msg.souvenirCapture || msg.clipRecorder) && process.platform === 'linux') linuxSouvenirs().handle(msg);
   } catch (err) {
@@ -3178,6 +3179,33 @@ function desktopNotifier() {
     });
   }
   return cachedDesktopNotifier;
+}
+
+let cachedCaptureStorage = null;
+function captureStorage() {
+  if (!cachedCaptureStorage) {
+    const captures = require('./achievementCaptures.js');
+    cachedCaptureStorage = require('./captureStorage.js').createCaptureStorage({
+      userData,
+      souvenir: () => captures.souvenirSettings(userData),
+      measure: () => captures.storedBytes(userData),
+      warn: (gigabytes) =>
+        desktopNotifier().notify(
+          {
+            title: t('captures-size-title', 'Your captures take {size} GB', 'Tes captures prennent {size} Go', { size: Math.round(gigabytes) }),
+            body: t(
+              'captures-size-body',
+              'Delete the ones you no longer need, or change the limit in Settings > Captures.',
+              'Supprime celles dont tu n’as plus besoin, ou change la limite dans Paramètres > Captures.'
+            ),
+            icon: path.join(__dirname, '../resources/icon/icon.png'),
+          },
+          () => openMainWindowForNotification()
+        ),
+      log: (message) => debug.log(message),
+    });
+  }
+  return cachedCaptureStorage;
 }
 
 let cachedToastSoundPlayer = null;
@@ -7498,6 +7526,12 @@ ipcMain.handle('achievement-captures', async (event, request) => {
     debug.log(`[souvenir] could not list captures: ${err && err.message ? err.message : err}`);
     return {};
   }
+});
+
+// What the captures take on disk, shown in Settings beside the size warning.
+ipcMain.handle('captures-size', async (event) => {
+  if (!MainWin || MainWin.isDestroyed() || event.sender !== MainWin.webContents) return 0;
+  return require('./achievementCaptures.js').storedBytes(userData).catch(() => 0);
 });
 
 // "Show in folder" from either viewer, for a file the lookup above would list and nothing else.

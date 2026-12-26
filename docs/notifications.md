@@ -344,6 +344,14 @@ achievement pops, popup included.
 game's screen, the colours are converted so the picture does not look washed out. If that fails, a
 normal screenshot is taken, so nothing is lost.
 
+**For which achievements**, in both the screenshot and the video clip section of **Settings > Captures**,
+picks the rarities worth a capture: screenshots for bronzes and clips for silvers and golds, for example.
+The rarities are the ones your popups show, and every unlock is captured until you choose.
+
+**Size warning**, further down, is off by default. Pick a size and AW Next tells you once when your
+screenshots and clips together go past it. The page also shows how much they take right now. Nothing is
+ever deleted for you.
+
 ## Video clips
 
 **Video clip on unlock** (**Settings > Captures**) works like a console's trophy video. It is off

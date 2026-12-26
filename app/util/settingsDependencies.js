@@ -42,8 +42,8 @@ const RULES = [
   // The transport mode decides which kind of notification exists at all.
   { controls: ['option_groupToast', 'option_urgent'], live: (v) => v.option_notifMode !== 'overlay' },
   { controls: OVERLAY_ONLY, live: (v) => v.option_notifMode !== 'toast' },
-  // HDR only changes how a screenshot is taken.
-  { controls: ['option_souvenirHdr'], live: (v) => on(v.option_souvenirScreenshot) },
+  // HDR and the rarities only say how, and for what, a screenshot is taken.
+  { controls: ['option_souvenirHdr', 'screenshotTiers'], live: (v) => on(v.option_souvenirScreenshot) },
   // Bindings drive the in-game overlay; layout and backend serve both controller features.
   { controls: CONTROLLER_BINDINGS, live: (v) => on(v.option_controllerEnabled) },
   { controls: ['option_controllerLayout', 'option_controllerBackend'], live: (v) => on(v.option_controllerEnabled) || on(v.option_controllerAppNavigation) },

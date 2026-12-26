@@ -96,6 +96,7 @@ const playtimeMonitor = require('./playtime/monitor.js');
 const { describeActiveGames, runsGame } = require('./playtime/seed.js');
 const notify = require('./notification/toaster.js');
 const { notifyOptions, unlockRarity, createUnlockNotify } = require('./notification/notifyOptions.js');
+const { souvenirOptions } = require('./notification/withSouvenir.js');
 const shadps4Watch = require('./console/shadps4Watch.js');
 const rpcs3Watch = require('./console/rpcs3Watch.js');
 const kytyps5Watch = require('./console/kytyps5Watch.js');
@@ -1750,7 +1751,7 @@ var app = {
                           delay: j,
                           ...(isPlatinumLike ? { notificationType: 'platinum', realPlatinum: true } : {}),
                         },
-                        { ...notifyOptions(self.options, { toastId: self.toastID, attribution }), souvenir: self.options.souvenir || null }
+                        { ...notifyOptions(self.options, { toastId: self.toastID, attribution }), souvenir: souvenirOptions(self.options) }
                       );
 
                       j += 1;
@@ -1864,7 +1865,7 @@ var app = {
                 {
                   ...notifyOptions(self.options, { toastId: self.toastID, attribution: `${game.name} · ${platinumLabel}`, imageIntegration: '1' }),
                   // A screenshot of the 100% moment, like any unlock.
-                  souvenir: self.options.souvenir || null,
+                  souvenir: souvenirOptions(self.options),
                 }
               );
             }

@@ -44,6 +44,12 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Lists from companion programs.** A tool that tracks a game AW Next cannot read can put its own
   achievement list next to its save, and the game shows with its unlocks and popups. The format is in
   [Compatible sources](https://shirowwww.github.io/Achievement-Watcher-Next/sources.html#lists-from-a-companion-program).
+- **Screenshots and clips by rarity.** Settings > Captures: choose which rarities get a screenshot and which
+  get a clip, each on its own, such as screenshots for bronzes and clips for silvers and golds. Every
+  achievement is captured until you choose. A size warning, off by default, tells you once when your
+  screenshots and clips together go past the size you set, and the page shows what they take now.
+- **Move the small trophy of an imported SAN theme.** In the preset editor, drag the trophy beside the title
+  where you want it, or hide it, like the icon, the logo and the texts.
 - **Fonts and weights on imported SAN themes.** Settings > Notification presets > Edit a preset > Text:
   the heading, the title and the description can each take a font file of yours and their own weight.
 - **Missable achievements marked.** Each achievement now says when it can be missed, or is

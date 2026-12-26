@@ -61,7 +61,7 @@ test('the Watchdog keeps the recorder in step with games and settings, and unloc
   // ...and after every settings reload.
   assert.match(watchdogSource, /debug\.log\('Options loaded'\);\n\s+syncClipRecorder\(\);/);
   // An unlock reaches it, at the popup's paint when one is coming (notificationDelivery.test.js).
-  assert.match(toasterSource, /!message\.silent && !message\.progress\) \{\n\s+const cutClip = \(reason\) => \{[\s\S]*?const clipFile = require\('\.\/clip\.js'\)\.trigger\(/);
+  assert.match(toasterSource, /if \(chosen\.clip\) \{\n\s+const cutClip = \(reason\) => \{[\s\S]*?const clipFile = require\('\.\/clip\.js'\)\.trigger\(/);
   assert.match(toasterSource, /if \(paintReady && wantsClip\) paintReady\.then\(cutClip, \(\) => cutClip\(''\)\);\n\s+else cutClip\(''\);/);
   // ...and the clip it asked for is tied to the achievement.
   assert.match(toasterSource, /captureLinks\.remember\(message, 'clip', clipFile\)/);

@@ -20,7 +20,7 @@ test('the save-file 100% popup shows the game icon ahead of the last unlock icon
 });
 
 test('the save-file 100% popup takes a screenshot souvenir like an unlock', () => {
-  assert.match(block, /souvenir: self\.options\.souvenir \|\| null/);
+  assert.match(block, /souvenir: souvenirOptions\(self\.options\)/);
 });
 
 // A "collect all" achievement whose unlock completes a save-file game pops as the platinum, in place
