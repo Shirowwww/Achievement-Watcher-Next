@@ -658,3 +658,81 @@ test('Savage Wind counts an achievement any save has, at its earliest time, and 
     assert.equal(ports.readUnlocks('savagewind', file), null, JSON.stringify(text));
   }
 });
+
+test('SuperNova 1 and 2 read "<id> <unix time>" lines beside the program, and leave a line still being written', async (t) => {
+  const { ports } = profile(t);
+  stubFetch(t, () => png(64, 64));
+  for (const [number, id, total] of [['1', 'gateway', 117], ['2', 'star_1', 84]]) {
+    const install = makeTempDir(`aw-recomp-supernova${number}-`);
+    write(path.join(install, `nova${number}recomp.exe`), '');
+    const file = path.join(install, `achievements-smg${number}.txt`);
+    const head = `# SuperNova${number}: the achievements earned, and when (Unix time). Delete a line to earn it again.\n`;
+    write(file, `${head}${id} 1798357486\n${id} 1798359999\nfrom_a_newer_build 1798357487\ngrand_1 17983`);
+
+    const [entry, ...others] = ports.scan(install);
+    assert.deepEqual([entry.data.port, entry.data.saveFile, others.length], [`supernova${number}`, file, 0]);
+    assert.deepEqual(ports.getAchievements(entry.data), [{ id, achieved: true, earned_time: 1798357486 }]);
+    const game = await ports.getGameData(entry.data);
+    assert.deepEqual([game.achievement.total, game.console], [total, 'Nintendo Switch']);
+    for (const text of ['', '# SuperNova', `${head}${id}\n`]) {
+      write(file, text);
+      assert.equal(ports.readUnlocks(`supernova${number}`, file), null, JSON.stringify(text));
+    }
+    write(file, head);
+    assert.deepEqual(ports.earnedIds(`supernova${number}`, file), []);
+  }
+});
+
+test("SuperNova's file is read from user/ when it is there, and its pictures are RetroAchievements' badges", async (t) => {
+  const { ports } = profile(t);
+  const urls = stubFetch(t, () => png(64, 64));
+  const install = makeTempDir('aw-recomp-supernova-');
+  write(path.join(install, 'SuperNova1-v0.0.3-linux-x86_64.AppImage'), '');
+  const file = path.join(install, 'user', 'achievements-smg1.txt');
+  write(file, '# SuperNova1\ngateway 1798357486\n');
+  const [entry] = ports.scan(install);
+  assert.equal(entry.data.saveFile, file);
+  const game = await ports.getGameData(entry.data);
+  assert.ok(urls.every((url) => /^https:\/\/media\.retroachievements\.org\/Badge\/\d+\.png$/.test(url)));
+  assert.ok(game.achievement.list.every((row) => /[\\/]recompports[\\/]supernova1[\\/]\d+\.png$/.test(row.icon)));
+});
+
+test('Nebula reads its UTC dates from the data folder of a portable copy, from its root or a version folder', async (t) => {
+  const { ports } = profile(t);
+  const copy = makeTempDir('aw-recomp-nebula-');
+  write(path.join(copy, 'Nebula.exe'), '');
+  write(path.join(copy, 'portable.txt'), '');
+  write(path.join(copy, 'versions', '2.0.0', 'Nebula.exe'), '');
+  write(path.join(copy, 'versions', '2.0.0', 'smg_game.dll'), '');
+  const file = path.join(copy, 'data', 'achievements.ini');
+  write(file, '# generation 3\nfirst_star=2026-12-26T07:12:35Z\ngateway=2026-12-26T07:14:43Z\nmod:pack/one=2026-12-26T07:15:00Z\n\n[kept]\nrenamed=2026-12-26T07:16:00Z\n');
+
+  for (const folder of [copy, path.join(copy, 'versions', '2.0.0')]) {
+    const [entry, ...others] = ports.scan(folder);
+    assert.deepEqual([entry.data.port, entry.data.saveFile, others.length], ['nebula', file, 0]);
+    assert.deepEqual(ports.getAchievements(entry.data), [
+      { id: 'first_star', achieved: true, earned_time: Date.UTC(2026, 11, 26, 7, 12, 35) / 1000 },
+      { id: 'gateway', achieved: true, earned_time: Date.UTC(2026, 11, 26, 7, 14, 43) / 1000 },
+    ]);
+  }
+  const game = await ports.getGameData({ port: 'nebula', saveFile: file });
+  assert.deepEqual([game.achievement.total, game.console, game.achievement.list.filter((row) => row.hidden).length], [35, 'Wii', 2]);
+  for (const text of ['', 'first_star=2026-12-26T07:12:35Z\n', '# generation 3\nfirst_star=2026-12-26T07', '# generation 3\nfirst_star\n']) {
+    write(file, text);
+    assert.equal(ports.readUnlocks('nebula', file), null, JSON.stringify(text));
+  }
+});
+
+test('An installed Nebula is found by its file alone, and another program called Nebula is not the game', (t) => {
+  const { ports, local } = profile(t);
+  const other = makeTempDir('aw-recomp-other-nebula-');
+  write(path.join(other, 'nebula.exe'), '');
+  assert.deepEqual(ports.scan(other), []);
+
+  const base = process.platform === 'linux' ? process.env.XDG_DATA_HOME : local;
+  const file = path.join(base, 'Nebula', 'achievements.ini');
+  write(file, '# generation 1\nfirst_star=2026-12-26T07:12:35Z\n');
+  const entry = ports.knownEntries().find((game) => game.data.port === 'nebula');
+  assert.equal(entry.data.saveFile, file);
+  assert.deepEqual(ports.earnedIdsFor(entry.data), ['first_star']);
+});

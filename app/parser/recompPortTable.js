@@ -9,6 +9,7 @@
   them in code). `console` is the console of the game ported, for the game page, and `detailsTitle`
   the game whose page a mod or fan game borrows. `nested` names folders of an install holding
   another port (Pikmin 2 in Open Nectar). `binary` hands the reader the file's bytes, not its text.
+  `beside` is a file or folder that must sit next to a program whose name others use too.
 */
 
 const path = require('path');
@@ -139,6 +140,22 @@ function fh2Profiles({ root }) {
     names = [];
   }
   return [...(names.length > 0 ? names : [FH2_OFFLINE_PROFILE]), FH2_REPORT].map((name) => path.join(folder, name));
+}
+
+// SuperNova's repositories name each achievement's RetroAchievements id: the pictures are that set's.
+const RA_BADGES = 'https://media.retroachievements.org/Badge/';
+
+// SuperNova 1 and 2: beside the program (its README says user/), or ~/.local/share/<name> for a Linux build that cannot write there.
+const superNovaSaves = (name, file) => ({ root, host, hostPath }) => [
+  ...(root ? [path.join(root, file), path.join(root, 'user', file)] : []),
+  ...(host.kind === 'linux' ? [hostPath(host, 'USERPROFILE', '.local', 'share', name, file)].filter(Boolean) : []),
+];
+
+// Nebula: <copy>/data for a portable copy, whose programs may sit in versions/<version>, else %LOCALAPPDATA%\Nebula or $XDG_DATA_HOME/Nebula.
+function nebulaSaves({ root, host, hostPath }) {
+  const copy = root ? [root, path.dirname(path.dirname(root))].find((folder) => exists(path.join(folder, 'portable.txt'))) : '';
+  const data = copy ? path.join(copy, 'data') : hostPath(host, 'LOCALAPPDATA', 'Nebula');
+  return data ? [path.join(data, 'achievements.ini')] : [];
 }
 
 module.exports = [
@@ -346,5 +363,38 @@ module.exports = [
     repos: ['revivedx/savagewindrecomp'],
     format: 'savedTimeLines',
     saves: savageWindSaves,
+  },
+  {
+    // gminustwo/SuperNova1 @ 2749a69 and SuperNova2 @ d09a796: runtime/hle/ach.c (file), ach_list.c (both lists).
+    id: 'supernova1',
+    console: 'Nintendo Switch',
+    title: 'Super Mario Galaxy (SuperNova1)',
+    exe: /^(?:nova1recomp(?:\.exe)?|SuperNova1(?:-.+)?\.AppImage)$/i,
+    repos: ['gminustwo/supernova1'],
+    icons: { from: 'files', url: RA_BADGES },
+    format: 'namedTimeLines',
+    saves: superNovaSaves('supernova1', 'achievements-smg1.txt'),
+  },
+  {
+    id: 'supernova2',
+    console: 'Nintendo Switch',
+    title: 'Super Mario Galaxy 2 (SuperNova2)',
+    exe: /^(?:nova2recomp(?:\.exe)?|SuperNova2(?:-.+)?\.AppImage)$/i,
+    repos: ['gminustwo/supernova2'],
+    icons: { from: 'files', url: RA_BADGES },
+    format: 'namedTimeLines',
+    saves: superNovaSaves('supernova2', 'achievements-smg2.txt'),
+  },
+  {
+    // keepvaibin/nebula @ 05ddbaf (2.0.0): runtime/src/achievements.cpp (file, list), localization/NebulaText.tsv (texts).
+    // Its pictures are drawn from the player's own game files.
+    id: 'nebula',
+    console: 'Wii',
+    title: 'Super Mario Galaxy (Nebula)',
+    exe: /^(?:Nebula(?:Vk|D11)?(?:-x86-64-v2)?(?:\.exe)?|Nebula-Linux-x86_64\.AppImage)$/i,
+    beside: /^(?:versions|smg_game\.dll|nebula-files\.txt|Nebula-Linux-x86_64\.AppImage)$/i,
+    repos: ['keepvaibin/nebula'],
+    format: 'isoPairs',
+    saves: nebulaSaves,
   },
 ];

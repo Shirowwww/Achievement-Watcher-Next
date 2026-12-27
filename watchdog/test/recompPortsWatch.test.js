@@ -199,6 +199,27 @@ test('an Open Nectar id list found under a Folders entry announces a new id, and
   assert.deepEqual(ctx.sent.map((sent) => [sent.achievementName, sent.appid]), [['1', 'pcports-nectar']]);
 });
 
+test('the Super Mario Galaxy ports announce each new unlock with its own date', async () => {
+  scene();
+  const nova = path.join(temp, 'Games', 'SuperNova1', 'achievements-smg1.txt');
+  const nebula = path.join(temp, 'Games', 'Nebula', 'data', 'achievements.ini');
+  write(path.join(temp, 'Games', 'SuperNova1', 'nova1recomp.exe'), '');
+  for (const name of ['Nebula.exe', 'portable.txt', path.join('versions', '2.0.0', 'Nebula.exe')]) write(path.join(temp, 'Games', 'Nebula', name), '');
+  write(nebula, '# generation 1\nfirst_star=2026-12-26T07:12:35Z\n');
+  write(userDirFile, JSON.stringify([{ path: path.join(temp, 'Games'), enabled: true }]));
+  const ctx = context();
+  const novaGame = gameOf('supernova1');
+  const nebulaGame = gameOf('nebula');
+  seedBaseline(novaGame);
+  seedBaseline(nebulaGame);
+
+  write(nova, '# SuperNova1: the achievements earned\ngateway 1798357486\n');
+  await handleChange(novaGame, ctx, nova);
+  write(nebula, '# generation 2\nfirst_star=2026-12-26T07:12:35Z\ngateway=2026-12-26T07:14:43Z\n');
+  await handleChange(nebulaGame, ctx, nebula);
+  assert.deepEqual(ctx.sent.map((sent) => [sent.achievementName, sent.appid]), [['gateway', 'pcports-supernova1'], ['gateway', 'pcports-nebula']]);
+});
+
 test('the PC port source switched off starts nothing', async () => {
   scene();
   write(duskFile, dusk(['hero_of_twilight']));

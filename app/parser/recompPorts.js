@@ -89,10 +89,10 @@ function readBytes(file) {
 function detectAll(dir) {
   const root = dir ? path.resolve(String(dir)) : '';
   if (!root) return [];
-  const names = readDirectory(root)
-    .filter((entry) => entry.isFile())
-    .map((entry) => entry.name);
-  return PORTS.filter((port) => names.some((name) => port.exe.test(name))).map((port) => ({ port: port.id, root }));
+  const entries = readDirectory(root);
+  const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
+  const isPort = (port) => names.some((name) => port.exe.test(name)) && (!port.beside || entries.some((entry) => port.beside.test(entry.name)));
+  return PORTS.filter(isPort).map((port) => ({ port: port.id, root }));
 }
 
 // The first of them, or null.

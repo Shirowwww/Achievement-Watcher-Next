@@ -286,7 +286,48 @@ function savedTimeLines(text, schema) {
   return unlocks;
 }
 
+/*
+  SuperNova 1 and 2: a "#" line, then "<id> <unix seconds>" appended at each unlock; the first line of
+  an id wins. A last line without its newline is still being written.
+*/
+function namedTimeLines(text, schema) {
+  const lines = String(text).split(/\r?\n/);
+  lines.pop();
+  if (lines.length === 0) throw new Error('its first line is not written yet');
+  const known = new Set(schema.achievements.map((entry) => String(entry.name)));
+  const unlocks = new Map();
+  for (const line of lines) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const match = /^\s*([\w.-]{1,95})\s+(\d{1,12})\s*$/.exec(line);
+    if (!match) throw new Error('not an "<id> <time>" line');
+    if (known.has(match[1]) && !unlocks.has(match[1])) unlocks.set(match[1], { achieved: true, time: Number(match[2]), progress: 0 });
+  }
+  return unlocks;
+}
+
+/*
+  Nebula: "# generation <n>", then "<id>=<UTC date, ISO 8601>" per unlock, replaced whole each time. A
+  mod's achievements ("mod:...") and the ids a build does not know, under [kept], are not in the list.
+*/
+function isoPairs(text, schema) {
+  const body = String(text);
+  if (!body.startsWith('# generation ') || !body.endsWith('\n')) throw new Error('not a whole Nebula achievement file');
+  const known = new Set(schema.achievements.map((entry) => String(entry.name)));
+  const unlocks = new Map();
+  for (const line of body.split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#') || line === '[kept]') continue;
+    const at = line.indexOf('=');
+    if (at < 1) throw new Error('not an "<id>=<date>" line');
+    const id = line.slice(0, at);
+    const time = Math.floor(Date.parse(line.slice(at + 1)) / 1000);
+    if (known.has(id) && !unlocks.has(id)) unlocks.set(id, { achieved: true, time: time > 0 ? time : 0, progress: 0 });
+  }
+  return unlocks;
+}
+
 module.exports = {
+  namedTimeLines,
+  isoPairs,
   savedTimeLines,
   fh2Mod,
   trophyIdLines,

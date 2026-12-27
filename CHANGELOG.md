@@ -79,6 +79,8 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Breath of the Wild on PC (Savage Wind).** Its 67 achievements show with their dates and pop up while you
   play, once they are turned on in the game's Gameplay options. PC ports installed by RecompLauncher that AW
   Next reads by itself also show their achievements without adding a folder, and keep their playtime.
+- **Super Mario Galaxy 1 and 2 on PC.** The achievements of the SuperNova1, SuperNova2 and Nebula ports show
+  with their dates and pop up while you play. In SuperNova, turn achievements on in the game's menu first.
 - **Your own GTA VI achievement packs.** Names, descriptions, hidden flags and pictures from a pack added
   to the SumoNoir achievements mod now show in AW Next.
 - **More GTA VI launchers.** TEQUILA, portable copies of the VODKA launchers and Larp More Better unzipped
