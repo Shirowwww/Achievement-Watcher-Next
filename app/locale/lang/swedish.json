@@ -391,6 +391,13 @@
           "description": "Upp till denna andel är en prestation sällsynt: den får brons, den sällsynta aviseringen och dess ljud. Över den markerar inget den."
         }
       },
+      "achievementTags": {
+        "name": "Prestationsetiketter",
+        "description": "Visar etiketter som Kan missas eller Berättelse under prestationer på ett spels sida. De kommer från Steam Hunters. ”När upplåst” håller låsta prestationer fria från spoilers.",
+        "all": "Alltid",
+        "unlocked": "När upplåst",
+        "off": "Aldrig"
+      },
       "playButton": {
         "name": "Visa Spela-knappen",
         "description": "Visar Spela-knappen på spelrutorna. Stäng av den om du startar dina spel från ett annat program. Alternativet Starta spel i högerklicksmenyn finns kvar."

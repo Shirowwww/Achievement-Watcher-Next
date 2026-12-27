@@ -391,6 +391,13 @@
           "description": "Eddig az arányig egy eredmény ritka: bronzot, a ritka értesítést és annak hangját kapja. Efelett semmi sem jelöli."
         }
       },
+      "achievementTags": {
+        "name": "Teljesítménycímkék",
+        "description": "A játék oldalán címkéket mutat a teljesítmények alatt, például: Elszalasztható vagy Történet. A címkék a Steam Huntersről származnak. A „Feloldás után” megóv a spoilerektől a zárolt teljesítményeknél.",
+        "all": "Mindig",
+        "unlocked": "Feloldás után",
+        "off": "Soha"
+      },
       "playButton": {
         "name": "Indítás gomb megjelenítése",
         "description": "Megjeleníti az Indítás gombot a játékok csempéin. Kapcsold ki, ha más programból indítod a játékaidat. A jobb gombos menü Játék indítása pontja továbbra is elérhető."

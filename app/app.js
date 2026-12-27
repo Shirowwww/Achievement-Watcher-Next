@@ -723,7 +723,7 @@ const isRetroAchievementsGame = (game) => String((game && game.source) || '') ==
 const achievementRowTag = (className, text, icon) => `<span class="ach-ra-tag ${className}"><i class="fas fa-${icon}" aria-hidden="true"></i> ${escapeHtml(text)}</span>`;
 
 // The small tags under a RetroAchievements row: points, type (also while locked, so a missable one
-// is seen before it is missed) and the hardcore mark of an unlock earned in that mode.
+// is seen before it is missed) and the hardcore mark. Settings > Achievement tags rules the type alone.
 function retroAchievementsRowTags(achievement) {
   const tag = achievementRowTag;
   const typeLabels = {
@@ -731,7 +731,7 @@ function retroAchievementsRowTags(achievement) {
     win_condition: t('ra-type-win-condition', 'Win condition', 'Condition de victoire'),
     missable: t('ra-type-missable', 'Missable', 'Manquable'),
   };
-  const type = raStatus.achievementType(achievement.type);
+  const type = achievementTagsShown(achievement.Achieved) ? raStatus.achievementType(achievement.type) : '';
   const tags = [];
   if (Number(achievement.points) > 0) tags.push(tag('ach-ra-points', t('ra-points', '{n} pts', '{n} pts', { n: Number(achievement.points) }), 'star'));
   if (type) tags.push(tag(`ach-ra-type ach-ra-${type}`, typeLabels[type], type === 'missable' ? 'exclamation-triangle' : 'flag'));

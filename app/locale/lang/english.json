@@ -391,6 +391,13 @@
           "description": "Up to this rate an achievement is rare: it gets bronze, the rare notification and its sound. Above it, nothing marks it."
         }
       },
+      "achievementTags": {
+        "name": "Achievement tags",
+        "description": "Shows tags such as Missable or Story under achievements on a game's page. They come from Steam Hunters. “Once unlocked” keeps locked achievements free of spoilers.",
+        "all": "Always",
+        "unlocked": "Once unlocked",
+        "off": "Never"
+      },
       "playButton": {
         "name": "Show Play button",
         "description": "Show the Play button on game tiles. Turn it off if you launch your games from another program. The right-click Launch game entry stays available."

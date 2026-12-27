@@ -391,6 +391,13 @@
           "description": "Fino a questa percentuale un obiettivo è raro: ottiene il bronzo, la notifica rara e il suo suono. Oltre, nulla lo contrassegna."
         }
       },
+      "achievementTags": {
+        "name": "Etichette degli obiettivi",
+        "description": "Mostra etichette come Mancabile o Storia sotto gli obiettivi nella pagina di un gioco. Provengono da Steam Hunters. «Dopo lo sblocco» evita spoiler sugli obiettivi bloccati.",
+        "all": "Sempre",
+        "unlocked": "Dopo lo sblocco",
+        "off": "Mai"
+      },
       "playButton": {
         "name": "Mostra il pulsante Gioca",
         "description": "Mostra il pulsante Gioca sui riquadri dei giochi. Disattivalo se avvii i giochi da un altro programma. La voce Avvia gioco del menu con il tasto destro resta disponibile."

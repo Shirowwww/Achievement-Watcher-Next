@@ -19,6 +19,7 @@ const platinumScope = require(path.join(appPath, 'util/platinumScope.js'));
 const { isSteamId64 } = require(path.join(appPath, 'util/steamId64.js'));
 const notificationPlacement = require(path.join(appPath, 'util/notificationPlacement.js'));
 const rarityTiers = require(path.join(appPath, 'util/rarityTiers.js'));
+const achievementTags = require(path.join(appPath, 'util/achievementTags.js'));
 const { canBeShortcut } = require(path.join(appPath, 'util/hotkeyAccelerator.js'));
 const expandOptions = require(path.join(appPath, 'util/notificationExpandOptions.js'));
 const notificationRoute = require(path.join(appPath, 'util/notificationRoute.js'));
@@ -422,6 +423,7 @@ function normalize(parsed) {
     options.achievement.trophySilverBelow = bounds.silverBelow;
     Object.assign(options.achievement, rarityTiers.normalizeRareBounds(options.achievement));
   }
+  options.achievement.achievementTags = achievementTags.normalizeShow(options.achievement.achievementTags);
   if (typeof options.achievement.goldbergDownloadIcons !== 'boolean') {
     options.achievement.goldbergDownloadIcons = false;
   }
@@ -907,6 +909,7 @@ function defaults() {
       rareGoldMax: 5,
       rareSilverMax: 10,
       rareMax: 15,
+      achievementTags: 'all', // 'unlocked' keeps them off locked achievements, 'off' shows none
       showPlayButton: true,
       goldbergDownloadIcons: false,
       disableAutoRefresh: false, // opt-in: skip the periodic steam_cache self-repair, for a hand-curated cache

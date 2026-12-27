@@ -391,6 +391,13 @@
           "description": "Até esta taxa, uma conquista é rara: recebe bronze, a notificação rara e seu som. Acima dela, nada a marca."
         }
       },
+      "achievementTags": {
+        "name": "Etiquetas das conquistas",
+        "description": "Mostra etiquetas como Perdível ou História abaixo das conquistas na página de um jogo. Elas vêm do Steam Hunters. “Após desbloquear” evita spoilers nas conquistas bloqueadas.",
+        "all": "Sempre",
+        "unlocked": "Após desbloquear",
+        "off": "Nunca"
+      },
       "playButton": {
         "name": "Mostrar o botão Jogar",
         "description": "Mostra o botão Jogar nos cartões dos jogos. Desative se você inicia seus jogos por outro programa. A entrada Iniciar jogo do menu de botão direito continua disponível."

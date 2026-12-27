@@ -391,6 +391,13 @@
           "description": "Do tego odsetka osiągnięcie jest rzadkie: otrzymuje brąz, powiadomienie o rzadkim osiągnięciu i jego dźwięk. Powyżej nic go nie oznacza."
         }
       },
+      "achievementTags": {
+        "name": "Etykiety osiągnięć",
+        "description": "Pokazuje etykiety, takie jak Do przegapienia lub Fabuła, pod osiągnięciami na stronie gry. Pochodzą ze Steam Hunters. „Po odblokowaniu” chroni przed spoilerami przy zablokowanych osiągnięciach.",
+        "all": "Zawsze",
+        "unlocked": "Po odblokowaniu",
+        "off": "Nigdy"
+      },
       "playButton": {
         "name": "Pokaż przycisk Graj",
         "description": "Pokazuje przycisk Graj na kafelkach gier. Wyłącz go, jeśli uruchamiasz gry z innego programu. Pozycja Uruchom grę w menu kontekstowym pozostaje dostępna."

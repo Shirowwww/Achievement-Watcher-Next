@@ -391,6 +391,13 @@
           "description": "Tähän osuuteen asti saavutus on harvinainen: se saa pronssin, harvinaisen ilmoituksen ja sen äänen. Sen yläpuolella mikään ei merkitse sitä."
         }
       },
+      "achievementTags": {
+        "name": "Saavutusten tunnisteet",
+        "description": "Näyttää pelin sivulla saavutusten alla tunnisteita, kuten Voi jäädä välistä tai Tarina. Ne tulevat Steam Huntersista. ”Avaamisen jälkeen” pitää lukitut saavutukset vapaina juonipaljastuksista.",
+        "all": "Aina",
+        "unlocked": "Avaamisen jälkeen",
+        "off": "Ei koskaan"
+      },
       "playButton": {
         "name": "Näytä Pelaa-painike",
         "description": "Näyttää Pelaa-painikkeen peliruuduissa. Poista käytöstä, jos käynnistät pelisi toisesta ohjelmasta. Hiiren kakkospainikkeen valinta Käynnistä peli on yhä käytettävissä."

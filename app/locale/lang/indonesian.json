@@ -391,6 +391,13 @@
           "description": "Hingga angka ini, pencapaian dianggap langka: mendapat perunggu, notifikasi langka, dan suaranya. Di atasnya, tidak ada yang menandainya."
         }
       },
+      "achievementTags": {
+        "name": "Tag pencapaian",
+        "description": "Menampilkan tag seperti Bisa terlewat atau Cerita di bawah pencapaian di halaman game. Tag berasal dari Steam Hunters. “Setelah terbuka” mencegah spoiler pada pencapaian yang masih terkunci.",
+        "all": "Selalu",
+        "unlocked": "Setelah terbuka",
+        "off": "Jangan pernah"
+      },
       "playButton": {
         "name": "Tampilkan tombol Main",
         "description": "Menampilkan tombol Main pada kartu game. Matikan jika kamu menjalankan game dari program lain. Menu klik kanan Jalankan game tetap tersedia."

@@ -391,6 +391,13 @@
           "description": "Bu orana kadar bir başarım nadirdir: bronz, nadir bildirimi ve sesini alır. Bunun üstünde hiçbir şey onu işaretlemez."
         }
       },
+      "achievementTags": {
+        "name": "Başarım etiketleri",
+        "description": "Bir oyunun sayfasında başarımların altında Kaçırılabilir veya Hikâye gibi etiketler gösterir. Etiketler Steam Hunters'tan gelir. “Açıldıktan sonra” seçeneği, kilitli başarımlarda spoiler vermez.",
+        "all": "Her zaman",
+        "unlocked": "Açıldıktan sonra",
+        "off": "Hiçbir zaman"
+      },
       "playButton": {
         "name": "Oynat düğmesini göster",
         "description": "Oyun kutucuklarında Oynat düğmesini gösterir. Oyunlarını başka bir programdan başlatıyorsan kapat. Sağ tık menüsündeki Oyunu başlat seçeneği kullanılabilir kalır."

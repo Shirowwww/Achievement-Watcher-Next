@@ -391,6 +391,13 @@
           "description": "Do tohoto podílu je úspěch vzácný: získá bronz, vzácné oznámení a jeho zvuk. Nad ním ho nic neoznačí."
         }
       },
+      "achievementTags": {
+        "name": "Štítky úspěchů",
+        "description": "Na stránce hry zobrazuje pod úspěchy štítky jako Zmeškatelné nebo Příběh. Pocházejí ze Steam Hunters. „Po odemčení“ chrání před spoilery u zamčených úspěchů.",
+        "all": "Vždy",
+        "unlocked": "Po odemčení",
+        "off": "Nikdy"
+      },
       "playButton": {
         "name": "Zobrazit tlačítko Hrát",
         "description": "Zobrazí tlačítko Hrát na dlaždicích her. Vypněte jej, pokud hry spouštíte z jiného programu. Položka Spustit hru v kontextové nabídce zůstává dostupná."

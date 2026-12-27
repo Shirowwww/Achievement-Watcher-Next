@@ -391,6 +391,13 @@
           "description": "Opptil denne andelen er en prestasjon sjelden: den får bronse, det sjeldne varselet og lyden. Over den markerer ingenting den."
         }
       },
+      "achievementTags": {
+        "name": "Prestasjonsetiketter",
+        "description": "Viser etiketter som Kan gå glipp av eller Historie under prestasjoner på et spills side. De kommer fra Steam Hunters. «Når låst opp» holder låste prestasjoner fri for spoilere.",
+        "all": "Alltid",
+        "unlocked": "Når låst opp",
+        "off": "Aldri"
+      },
       "playButton": {
         "name": "Vis Spill-knappen",
         "description": "Viser Spill-knappen på spillrutene. Slå den av hvis du starter spillene dine fra et annet program. Valget Start spill i høyreklikkmenyen er fortsatt tilgjengelig."

@@ -391,6 +391,13 @@
           "description": "Op til denne andel er en bedrift sjælden: den får bronze, den sjældne notifikation og dens lyd. Over den markerer intet den."
         }
       },
+      "achievementTags": {
+        "name": "Præstationsmærkater",
+        "description": "Viser mærkater som Kan overses eller Historie under præstationer på et spils side. De kommer fra Steam Hunters. »Når låst op« holder låste præstationer fri for spoilere.",
+        "all": "Altid",
+        "unlocked": "Når låst op",
+        "off": "Aldrig"
+      },
       "playButton": {
         "name": "Vis Spil-knappen",
         "description": "Viser Spil-knappen på spilfelterne. Slå den fra, hvis du starter dine spil fra et andet program. Punktet Start spil i højrekliksmenuen er stadig tilgængeligt."

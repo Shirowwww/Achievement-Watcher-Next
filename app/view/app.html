@@ -5590,6 +5590,25 @@
                     <div class="help rarity-mode-sample" id="rarity-mode-sample" aria-hidden="true"></div>
                   </li>
 
+                  <!-- Bound by id, so it shifts no nth-child binding. -->
+                  <li class="hasHelper">
+                    <div class="left"><i class="fas fa-tags"></i> <span id="achievement-tags-settings-label">Achievement tags</span></div>
+                    <div class="right">
+                      <div class="previous">
+                        <span class="arrow"><i class="fas fa-chevron-left"></i></span>
+                      </div>
+                      <select autocomplete="off" id="option_achievementTags">
+                        <option value="all" selected>Always</option>
+                        <option value="unlocked">Once unlocked</option>
+                        <option value="off">Never</option>
+                      </select>
+                      <div class="next">
+                        <span class="arrow"><i class="fas fa-chevron-right"></i></span>
+                      </div>
+                    </div>
+                    <div class="help" id="achievement-tags-settings-help">Shows tags such as Missable or Story under achievements on a game's page. They come from Steam Hunters. "Once unlocked" keeps locked achievements free of spoilers.</div>
+                  </li>
+
                   <li class="hasHelper">
                     <div class="left"><i class="fas fa-history"></i> <span id="unlock-rate-settings-label">Rate when you unlocked it</span></div>
                     <div class="right">

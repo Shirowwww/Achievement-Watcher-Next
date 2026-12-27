@@ -367,6 +367,13 @@
           "description": "Jusqu’à ce taux, un succès est rare : il obtient le bronze, la notification rare et son son. Au-delà, rien ne le marque."
         }
       },
+      "achievementTags": {
+        "name": "Étiquettes des succès",
+        "description": "Affiche des étiquettes comme Manquable ou Histoire sous les succès, sur la page d’un jeu. Elles viennent de Steam Hunters. « Une fois débloqué » évite les spoilers sur les succès verrouillés.",
+        "all": "Toujours",
+        "unlocked": "Une fois débloqué",
+        "off": "Jamais"
+      },
       "playButton": {
         "name": "Afficher le bouton Jouer",
         "description": "Affiche le bouton Jouer sur les tuiles de jeux. Désactive-le si tu lances tes jeux depuis un autre programme. L’entrée Lancer le jeu du clic droit reste disponible."

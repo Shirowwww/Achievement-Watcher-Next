@@ -57,6 +57,18 @@ function tagsForList(list, tagged, { sameNames = false, localizedList = null } =
   return found;
 }
 
+// When the game page shows the tags: always, once the achievement is unlocked, or never.
+const SHOW_ALL = 'all';
+const SHOW_UNLOCKED = 'unlocked';
+const SHOW_NEVER = 'off';
+
+const normalizeShow = (value) => (value === SHOW_UNLOCKED || value === SHOW_NEVER ? value : SHOW_ALL);
+
+function tagsShown(show, achieved) {
+  const choice = normalizeShow(show);
+  return choice === SHOW_ALL || (choice === SHOW_UNLOCKED && Boolean(achieved));
+}
+
 const needsOthers = (tags) => tags.includes('multiplayer') || tags.includes('online');
 
-module.exports = { TAGS, taggedList, tagsForList, needsOthers };
+module.exports = { TAGS, taggedList, tagsForList, needsOthers, normalizeShow, tagsShown };

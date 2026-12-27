@@ -391,6 +391,13 @@
           "description": "Bis zu dieser Quote gilt ein Erfolg als selten: Er erhält Bronze, die Benachrichtigung für Seltenes und deren Ton. Darüber markiert ihn nichts."
         }
       },
+      "achievementTags": {
+        "name": "Erfolgs-Tags",
+        "description": "Zeigt auf der Seite eines Spiels Tags wie Verpassbar oder Story unter den Erfolgen. Sie stammen von Steam Hunters. „Nach Freischaltung“ hält gesperrte Erfolge frei von Spoilern.",
+        "all": "Immer",
+        "unlocked": "Nach Freischaltung",
+        "off": "Nie"
+      },
       "playButton": {
         "name": "Play-Schaltfläche anzeigen",
         "description": "Zeigt die Play-Schaltfläche auf den Spielkacheln. Deaktiviere sie, wenn du deine Spiele über ein anderes Programm startest. Der Eintrag Spiel starten im Rechtsklick-Menü bleibt verfügbar."

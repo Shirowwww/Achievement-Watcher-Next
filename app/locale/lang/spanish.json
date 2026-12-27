@@ -391,6 +391,13 @@
           "description": "Hasta este porcentaje un logro es raro: obtiene bronce, la notificación rara y su sonido. Por encima, nada lo marca."
         }
       },
+      "achievementTags": {
+        "name": "Etiquetas de los logros",
+        "description": "Muestra etiquetas como Perdible o Historia bajo los logros en la página de un juego. Proceden de Steam Hunters. «Al desbloquearlo» evita spoilers en los logros bloqueados.",
+        "all": "Siempre",
+        "unlocked": "Al desbloquearlo",
+        "off": "Nunca"
+      },
       "playButton": {
         "name": "Mostrar el botón Jugar",
         "description": "Muestra el botón Jugar en los recuadros de los juegos. Desactívalo si inicias tus juegos desde otro programa. La opción Iniciar juego del menú contextual sigue disponible."

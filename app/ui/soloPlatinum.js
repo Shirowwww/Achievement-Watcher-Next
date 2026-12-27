@@ -18,6 +18,8 @@ const STEAM_TAG_ICONS = { missable: 'exclamation-triangle', story: 'flag', choic
 const openGameId = () => String($('#achievement .wrapper > .header').attr('data-appid'));
 const achievementsOf = (game) => (Array.isArray(game?.achievement?.list) ? game.achievement.list.filter(Boolean) : []);
 
+const achievementTagsShown = (achieved) => achievementTags.tagsShown(app.config?.achievement?.achievementTags, achieved);
+
 function paintAchievementTags(tags) {
   const labels = {
     missable: t('ra-type-missable', 'Missable', 'Manquable'),
@@ -30,7 +32,7 @@ function paintAchievementTags(tags) {
   };
   $('#achievement .achievement[data-name]:not(.removed)').each(function () {
     const row = tags.get(this.getAttribute('data-name'));
-    if (!row || $(this).find('.ach-ra-tags').length) return;
+    if (!row || !achievementTagsShown(this.getAttribute('data-achieved') === '1') || $(this).find('.ach-ra-tags').length) return;
     const html = row.map((tag) => achievementRowTag(`ach-ra-${tag}`, labels[tag], STEAM_TAG_ICONS[tag])).join('');
     $(this).find('.content .description').first().after(`<div class="ach-ra-tags" title="Steam Hunters">${html}</div>`);
   });
@@ -133,6 +135,23 @@ window.showAchievementTags = async (game, rarityContext) => {
 };
 
 const openGame = () => gameList.find((game) => game && String(game.appid) === openGameId());
+
+// Settings > Achievement tags changed: the open page follows in place, its scroll and filters kept.
+window.repaintAchievementTags = () => {
+  const game = openGame();
+  if (!game) return;
+  $('#achievement .achievement .ach-ra-tags').remove();
+  if (!isRetroAchievementsGame(game)) {
+    const known = tagsOfGames.get(String(game.appid));
+    if (known) paintAchievementTags(known.tags);
+    return;
+  }
+  const byName = new Map(achievementsOf(game).map((achievement) => [String(achievement.name), achievement]));
+  $('#achievement .achievement[data-name]:not(.removed)').each(function () {
+    const achievement = byName.get(this.getAttribute('data-name'));
+    if (achievement) $(this).find('.content .description').first().after(retroAchievementsRowTags(achievement));
+  });
+};
 
 function changeSoloPlatinum(change) {
   const game = openGame();

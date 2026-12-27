@@ -391,6 +391,13 @@
           "description": "Tot dit percentage is een prestatie zeldzaam: ze krijgt brons, de zeldzame melding en het bijbehorende geluid. Daarboven markeert niets haar."
         }
       },
+      "achievementTags": {
+        "name": "Prestatielabels",
+        "description": "Toont labels zoals Mistbaar of Verhaal onder prestaties op de pagina van een game. Ze komen van Steam Hunters. ‘Na ontgrendeling’ houdt vergrendelde prestaties vrij van spoilers.",
+        "all": "Altijd",
+        "unlocked": "Na ontgrendeling",
+        "off": "Nooit"
+      },
       "playButton": {
         "name": "Speelknop tonen",
         "description": "Toont de speelknop op de gametegels. Schakel dit uit als je je games via een ander programma start. De optie Game starten in het rechtsklikmenu blijft beschikbaar."

@@ -438,6 +438,12 @@ function translateUI(lang, locale, template) {
       $(`#${id}-settings-help`).text(clear(entry.description));
     }
   }
+  if (template.settings.general.achievementTags) {
+    const tags = template.settings.general.achievementTags;
+    $('#achievement-tags-settings-label').text(clear(tags.name));
+    $('#achievement-tags-settings-help').text(clear(tags.description));
+    for (const choice of ['all', 'unlocked', 'off']) $(`#option_achievementTags option[value='${choice}']`).text(clear(tags[choice]));
+  }
   // Library tiles card (Appearance tab) - bound by stable id, so it shifts no nth-child binding.
   if (template.settings.general.library) {
     const lib = template.settings.general.library;

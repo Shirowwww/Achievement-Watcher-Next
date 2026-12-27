@@ -1681,6 +1681,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       if (typeof window.refreshProfileStats === 'function') window.refreshProfileStats();
       // The open game page drops the line now; switching it back on shows it from the next page opened.
       if (app.config.achievement.showUnlockRate === false) $('#achievement .stats .at-unlock').prop('hidden', true);
+      if (typeof window.repaintAchievementTags === 'function') window.repaintAchievementTags();
       if (!app.config.general) app.config.general = {};
       app.config.general.disableHardwareAccel = $('#option_disableHardwareAccel').val() === 'true';
       app.config.achievement.disableAutoRefresh = $('#option_disableAutoRefresh').val() === 'true';

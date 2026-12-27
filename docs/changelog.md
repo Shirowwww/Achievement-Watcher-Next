@@ -61,7 +61,8 @@ renamed in 3.9.0 and the history is kept under one file.
   the heading, the title and the description can each take a font file of yours and their own weight.
 - **Missable achievements marked.** Each achievement now says when it can be missed, or is
   tied to the story, a choice, a difficulty, multiplayer or collectibles. Works with emulated copies and with other stores and consoles too;
-  the tags come from the [Steam Hunters](https://steamhunters.com) community.
+  the tags come from the [Steam Hunters](https://steamhunters.com) community. Settings > General >
+  Trophies and rarity > Achievement tags shows them always, only once an achievement is unlocked, or never.
 - **PlayStation trophy pictures on unlock popups.** Settings > Notification > PlayStation trophy pictures:
   a game that also came out on PlayStation shows the trophy's own picture, without the black square
   behind it, when that picture has no background. Other games keep their usual one. Off by default.

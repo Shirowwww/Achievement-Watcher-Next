@@ -391,6 +391,13 @@
           "description": "Đến tỷ lệ này, một thành tựu là hiếm: nhận đồng, thông báo hiếm và âm thanh của nó. Trên mức này, không gì đánh dấu nó."
         }
       },
+      "achievementTags": {
+        "name": "Nhãn thành tựu",
+        "description": "Hiện các nhãn như Có thể bỏ lỡ hoặc Cốt truyện dưới thành tựu trên trang của một game. Nhãn lấy từ Steam Hunters. “Sau khi mở khóa” giúp tránh bị lộ nội dung ở thành tựu còn khóa.",
+        "all": "Luôn luôn",
+        "unlocked": "Sau khi mở khóa",
+        "off": "Không bao giờ"
+      },
       "playButton": {
         "name": "Hiện nút Chơi",
         "description": "Hiện nút Chơi trên thẻ trò chơi. Tắt nếu bạn khởi chạy trò chơi từ chương trình khác. Mục Khởi chạy trò chơi trong menu chuột phải vẫn có sẵn."
