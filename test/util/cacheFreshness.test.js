@@ -98,7 +98,7 @@ test('in a window, a scan that fails ends its mode too', async () => {
 function withLibraryCache(savedAt, fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-cache-freshness-'));
   const cacheFile = path.join(dir, 'library.json');
-  fs.writeFileSync(cacheFile, JSON.stringify({ version: 2, savedAt, steamid: '7656', owned: ['10'], family: [], names: {}, owners: {}, playtime: {} }));
+  fs.writeFileSync(cacheFile, JSON.stringify({ version: steamAccount.LIBRARY_CACHE_VERSION, savedAt, steamid: '7656', owned: ['10'], family: [], names: {}, owners: {}, playtime: {} }));
   return Promise.resolve(fn(cacheFile)).finally(() => fs.rmSync(dir, { recursive: true, force: true }));
 }
 

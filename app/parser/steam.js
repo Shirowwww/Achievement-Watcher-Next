@@ -485,6 +485,7 @@ module.exports.scanAccountLibrary = async (
 ) => {
   const groups = [
     { ids: includeOwned ? (library && library.owned) || [] : [], ownership: 'owned' },
+    { ids: includeOwned ? (library && library.played) || [] : [], ownership: 'played' },
     { ids: includeFamily ? (library && library.family) || [] : [], ownership: 'family' },
   ];
   if (groups.every((group) => group.ids.length === 0)) return [];
@@ -1093,6 +1094,7 @@ async function readAccountUnlocks(cfg, cacheFile, cachedAt) {
     unlocks = await steamAccount.fetchPlayerAchievements({
       steamid: account.steamid,
       appid: cfg.appID,
+      answer: account.unlocks?.get(String(cfg.appID)) || null,
       log: (message) => debug.log(message),
       signal,
     });

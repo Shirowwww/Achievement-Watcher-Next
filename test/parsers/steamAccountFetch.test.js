@@ -143,10 +143,128 @@ test('a Family read that fails keeps the owned list, and says why', async () => 
   assert.ok(lines.some((line) => /family library unavailable: steam-site-http-503/.test(line)), JSON.stringify(lines));
 });
 
+const playedReply = (games) => Uint8Array.from(games.flatMap((game) => nested(1, [...num(1, game.appid), ...num(2, game.lastPlayed || 0), ...num(4, game.minutes || 0)])));
+const unlocksReply = (states) => Uint8Array.from([...states.flatMap((unlocked, i) => nested(1, [...num(1, i), ...num(2, unlocked)])), ...num(2, 1)]);
+
+// A library of one owned and one family game, and what the account played; `unlocks` answers per appid.
+function playedSite(played, unlocks, replies = {}) {
+  const site = fakeSite({
+    'Player/GetOwnedGames': ownedReply([{ appid: 440 }]),
+    'FamilyGroups/GetFamilyGroupForUser': familyReply('12345678'),
+    'FamilyGroups/GetSharedLibraryApps': sharedReply([{ appid: 730, owners: ['76561198000000001'] }]),
+    'Player/ClientGetLastPlayedTimes': playedReply(played),
+    ...replies,
+  });
+  const askedFor = [];
+  const call = async (method, request) => {
+    if (method !== 'Player/GetUserAchievements') return site(method, request);
+    const fields = steamProto.decode(request);
+    assert.equal(steamProto.id(fields, 1), STEAMID);
+    askedFor.push(steamProto.id(fields, 2));
+    return unlocks(steamProto.id(fields, 2));
+  };
+  return { call, askedFor };
+}
+
+test('a game played but no longer held is listed when the account unlocked something in it (#311)', async () => {
+  const states = { 352400: [1, 0], 837470: [0, 0], 1000: [] };
+  const { call, askedFor } = playedSite(
+    [{ appid: 440, minutes: 9 }, { appid: 730, minutes: 9 }, { appid: 352400, minutes: 60, lastPlayed: 1700000000 }, { appid: 837470, minutes: 5 }, { appid: 1000 }],
+    async (appid) => unlocksReply(states[appid])
+  );
+
+  const library = await steamAccount.fetchLibraryFromSite({ call, steamid: STEAMID });
+
+  assert.deepEqual(library.played, ['352400'], 'nothing unlocked, no card');
+  assert.deepEqual(askedFor.sort(), ['1000', '352400', '837470'], 'owned and family games are not asked about');
+  assert.deepEqual(library.playtime.get('352400'), { seconds: 3600, lastPlayed: 1700000000 });
+  assert.equal(library.playedPartial, false);
+  assert.deepEqual([...library.unlocks.keys()], ['352400'], 'its unlocks came with the answer');
+  assert.deepEqual(library.owned, ['440']);
+});
+
+// A profile that hides its game details refuses the keyless call, so the signed answer is the only one.
+test('the unlocks of a game no longer held are read from the signed answer, without asking the profile again', async () => {
+  const fixed32 = (no, value) => [...key(no, 5), ...[0, 8, 16, 24].map((shift) => (value >>> shift) & 255)];
+  const reply = Uint8Array.from([...nested(1, [...num(1, 0), ...num(2, 1), ...fixed32(3, 1700000000)]), ...nested(1, [...num(1, 1), ...num(4, 7)]), ...num(3, 99)]);
+  const { call } = playedSite([{ appid: 352400 }], async () => reply);
+  const crossed = steamAccount.libraryFromPlain(JSON.parse(JSON.stringify(steamAccount.libraryToPlain(await steamAccount.fetchLibraryFromSite({ call, steamid: STEAMID })))));
+
+  const urls = [];
+  const fetchImpl = async (url) => {
+    urls.push(url);
+    return { ok: true, status: 200, json: async () => ({ response: { achievements: [{ internal_name: 'A', internal_key: 0 }, { internal_name: 'B', internal_key: 1, max_progress_int: 10 }] } }) };
+  };
+  const unlocks = await steamAccount.fetchPlayerAchievements({ steamid: STEAMID, appid: '352400', answer: crossed.unlocks.get('352400'), fetchImpl });
+
+  assert.deepEqual(unlocks, [
+    { apiname: 'A', achieved: 1, unlocktime: 1700000000 },
+    { apiname: 'B', achieved: 0, unlocktime: 0, progress: 7, max_progress: 10 },
+  ]);
+  assert.ok(urls.every((url) => url.includes('/GetGameAchievements/')), 'only the public schema is asked for');
+});
+
+test('a played game Steam did not answer for marks the list as partial, and the rest stands', async () => {
+  const refused = playedSite([{ appid: 352400 }, { appid: 837470 }], async (appid) => {
+    if (appid === '837470') throw new Error('steam-site-http-429');
+    return unlocksReply([1]);
+  });
+  const library = await steamAccount.fetchLibraryFromSite({ call: refused.call, steamid: STEAMID });
+  assert.deepEqual(library.played, ['352400']);
+  assert.equal(library.playedPartial, true);
+
+  const silent = playedSite([{ appid: 352400 }], () => new Promise(() => {}));
+  const keepAlive = setTimeout(() => {}, 5000);
+  const late = await steamAccount.fetchLibraryFromSite({ call: silent.call, steamid: STEAMID, playedBudgetMs: 50 });
+  clearTimeout(keepAlive);
+  assert.deepEqual([late.owned, late.family, late.played, late.playedPartial], [['440'], ['730'], [], true]);
+});
+
+test('with the family list unread, its games do not pass for games no longer held', async () => {
+  const { call, askedFor } = playedSite([{ appid: 730 }], async () => unlocksReply([1]), { 'FamilyGroups/GetSharedLibraryApps': new Error('steam-site-http-503') });
+  const library = await steamAccount.fetchLibraryFromSite({ call, steamid: STEAMID });
+  assert.deepEqual([library.played, library.playedPartial, askedFor], [[], true, []]);
+});
+
+test('a partial answer keeps the played games of the last one, a whole answer replaces them', async () => {
+  const cacheFile = path.join(cacheDir, 'played.json');
+  const read = (now, extra) => steamAccount.loadLibrary({ cacheFile, steamid: STEAMID, fetchLibrary: async () => plainLibrary(['440'], extra), now, ttlMs: 10 });
+
+  assert.deepEqual((await read(1000, { played: ['352400', '837470'], unlocks: { 352400: { schema_hash: 5, groups: [], achievements: [] } } })).played, ['352400', '837470']);
+  const partial = await read(2000, { played: ['837470'], playedPartial: true });
+  assert.deepEqual(partial.played, ['837470', '352400']);
+  assert.equal(partial.unlocks.get('352400').schema_hash, 5, 'with the unlocks it had');
+  assert.deepEqual((await read(3000, { played: ['837470'] })).played, ['837470']);
+});
+
+test('a game held again does not keep the unlocks it had while it was gone', async () => {
+  const cacheFile = path.join(cacheDir, 'rebought.json');
+  const read = (now, owned, extra) => steamAccount.loadLibrary({ cacheFile, steamid: STEAMID, fetchLibrary: async () => plainLibrary(owned, extra), now, ttlMs: 10 });
+  await read(1000, ['440'], { played: ['352400'], unlocks: { 352400: { schema_hash: 5, groups: [], achievements: [] } } });
+
+  const library = await read(2000, ['440', '352400'], { playedPartial: true });
+
+  assert.deepEqual([library.played, library.unlocks.has('352400')], [[], false], 'an owned game is asked about again');
+});
+
+test('a slow Steam leaves no time to the played games, and the library is not late for them', async () => {
+  const { call, askedFor } = playedSite([{ appid: 352400 }], async () => unlocksReply([1]));
+  let clock = 0;
+  const slow = async (method, request) => {
+    clock += 5000;
+    return call(method, request);
+  };
+  const library = await steamAccount.fetchLibraryFromSite({ call: slow, steamid: STEAMID, now: () => clock });
+  assert.deepEqual([library.owned, library.family, library.played, library.playedPartial, askedFor], [['440'], ['730'], [], true, []]);
+});
+
 test('the library crosses from the main process as plain data and comes back whole', () => {
   const library = {
     owned: ['440'],
     family: ['730'],
+    played: ['352400'],
+    playedPartial: true,
+    unlocks: new Map([['352400', { schema_hash: 7, groups: [], achievements: [{ internal_key: 0, unlocked: true, unlock_time: 1700000000 }] }]]),
     names: new Map([['440', 'TF2']]),
     owners: new Map([['730', ['76561198000000001']]]),
     playtime: new Map([['440', { seconds: 60, lastPlayed: 1 }]]),

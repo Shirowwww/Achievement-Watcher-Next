@@ -98,6 +98,8 @@ renamed in 3.9.0 and the history is kept under one file.
   They are in the theme editor, under Fine-tuning.
 - **Tile width and height.** Settings > Appearance > Library tiles, with the Advanced interface: two more
   sliders stretch the tiles one way only.
+- **Steam games you no longer own (#311).** With your Steam account connected and "Add the games you own" on,
+  games you unlocked achievements in and no longer have now show too, marked as no longer in your library.
 
 ### Fixed
 

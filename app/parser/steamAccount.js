@@ -4,6 +4,7 @@ const path = require('path');
 const steamSchemaFetch = require('../util/steamSchemaFetch.js');
 const steamProto = require('../util/steamProto.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const { mapLimit } = require('../util/onboardingDetect.js');
 
 // The pure half of this module touches neither network nor disk, so it is tested by feeding it sets
 // and checking the decision, the same way addLocallyKnownSteamApps is.
@@ -39,7 +40,9 @@ function classify({ owned, family, installed, listed } = {}) {
   return result;
 }
 
-const EMPTY_LIBRARY = () => ({ owned: [], family: [], names: new Map(), owners: new Map(), playtime: new Map() });
+// `played`: games the account unlocked something in without holding them today, `unlocks` what Steam said of
+// each. `playedPartial`: it did not answer for all of them.
+const EMPTY_LIBRARY = () => ({ owned: [], family: [], played: [], playedPartial: false, unlocks: new Map(), names: new Map(), owners: new Map(), playtime: new Map() });
 
 const REQUEST_TIMEOUT_MS = 15 * 1000;
 
@@ -51,14 +54,68 @@ async function getJson(fetchImpl, url, signal = null) {
   return await response.json();
 }
 
+// The whole library read has 15 seconds (achievements.js): this extra part must not cost the rest.
+const PLAYED_BUDGET_MS = 6000;
+const PLAYED_DEADLINE_MS = 13000;
+const PLAYED_REQUESTS = 8;
+
+// A signed GetUserAchievements reply, in the shape the keyless endpoint gives as JSON.
+function readUserAchievements(bytes) {
+  const reply = steamProto.decode(bytes);
+  const achievements = steamProto.all(reply, 1).map((entry) => {
+    const fields = steamProto.decode(entry);
+    const row = { internal_key: steamProto.number(fields, 1), unlocked: steamProto.number(fields, 2) === 1, unlock_time: steamProto.number(fields, 3) };
+    if (fields.has(4)) row.progress_int = steamProto.number(fields, 4);
+    return row;
+  });
+  return { schema_hash: steamProto.number(reply, 3), groups: [], achievements };
+}
+
 /*
-  Two sources, one response, read the way the Steam store reads them for itself since it stopped
+  Games played on the account that it neither owns nor gets from its family: removed, refunded, or
+  played from a family since left (#311). Steam lists them by last play, then tells each one's unlocks;
+  a game without any is left out, so a five-minute trial adds no card.
+*/
+async function readPlayedGames(library, { call, user, budgetMs }) {
+  const held = new Set([...library.owned, ...library.family]);
+  const deadline = AbortSignal.timeout(budgetMs);
+  const expired = new Promise((resolve) => deadline.addEventListener('abort', () => resolve(null), { once: true }));
+  library.playedPartial = true;
+  // min_last_played: 0 is every game ever played.
+  const reply = await Promise.race([call('Player/ClientGetLastPlayedTimes', steamProto.encode([{ no: 1, varint: 0 }])), expired]);
+  if (!reply) throw new Error('steam-played-timeout');
+
+  const waiting = steamProto
+    .all(steamProto.decode(reply), 1)
+    .map((entry) => steamProto.decode(entry))
+    .filter((game) => !['', '0'].includes(steamProto.id(game, 1)) && !held.has(steamProto.id(game, 1)));
+  let failed = 0;
+  const readOne = async (game) => {
+    const id = steamProto.id(game, 1);
+    try {
+      const answer = readUserAchievements(await call('Player/GetUserAchievements', steamProto.encode([{ no: 1, varint: user }, { no: 2, varint: id }])));
+      if (deadline.aborted || !answer.achievements.some((entry) => entry.unlocked)) return;
+      library.played.push(id);
+      library.unlocks.set(id, answer);
+      const minutes = steamProto.number(game, 4);
+      if (minutes > 0) library.playtime.set(id, { seconds: minutes * 60, lastPlayed: steamProto.number(game, 2) });
+    } catch {
+      failed++;
+    }
+  };
+  const finished = await Promise.race([mapLimit(waiting, PLAYED_REQUESTS, readOne, () => deadline.aborted), expired]);
+  library.playedPartial = !finished || deadline.aborted || failed > 0;
+}
+
+/*
+  Three sources, one response, read the way the Steam store reads them for itself since it stopped
   publishing a Web API token (2026-12-02): `call(method, request)` posts protobuf to the store's
   /um/ services, signed in by the sign-in window's cookies, and resolves to the reply's bytes. The
   owned list failing throws, so the caller can renew the session and ask again; family is optional,
   and an account with no family group is not an error.
 */
-async function fetchLibraryFromSite({ call, steamid, log = () => {} } = {}) {
+async function fetchLibraryFromSite({ call, steamid, log = () => {}, playedBudgetMs = PLAYED_BUDGET_MS, now = Date.now } = {}) {
+  const startedAt = now();
   const user = String(steamid || '').trim();
   // GetOwnedGames answers for the library it is asked about, not for whoever is signed in.
   if (!user || typeof call !== 'function') return EMPTY_LIBRARY();
@@ -85,6 +142,7 @@ async function fetchLibraryFromSite({ call, steamid, log = () => {} } = {}) {
     if (minutes > 0) library.playtime.set(id, { seconds: minutes * 60, lastPlayed: steamProto.number(game, 11) });
   }
 
+  let familyRead = true;
   try {
     const group = steamProto.decode(await call('FamilyGroups/GetFamilyGroupForUser', steamProto.encode([{ no: 1, varint: user }])));
     const groupId = steamProto.id(group, 1);
@@ -107,8 +165,17 @@ async function fetchLibraryFromSite({ call, steamid, log = () => {} } = {}) {
   } catch (err) {
     // No readable family: the owned games still stand as a valid positive list.
     log(`[steam] family library unavailable: ${err && err.message ? err.message : err}`);
+    familyRead = false;
   }
 
+  // Without the family list, its games would pass for games the account no longer has.
+  const budgetMs = Math.min(playedBudgetMs, PLAYED_DEADLINE_MS - (now() - startedAt));
+  if (!familyRead || budgetMs <= 0) return { ...library, playedPartial: true };
+  try {
+    await readPlayedGames(library, { call, user, budgetMs });
+  } catch (err) {
+    log(`[steam] played games unavailable: ${err && err.message ? err.message : err}`);
+  }
   return library;
 }
 
@@ -117,6 +184,9 @@ function libraryToPlain(library) {
   return {
     owned: library.owned,
     family: library.family,
+    played: library.played,
+    playedPartial: library.playedPartial,
+    unlocks: Object.fromEntries(library.unlocks),
     names: Object.fromEntries(library.names),
     owners: Object.fromEntries(library.owners),
     playtime: Object.fromEntries(library.playtime),
@@ -128,6 +198,9 @@ function libraryFromPlain(plain) {
   return {
     owned: plain.owned.map(String),
     family: Array.isArray(plain.family) ? plain.family.map(String) : [],
+    played: Array.isArray(plain.played) ? plain.played.map(String) : [],
+    playedPartial: plain.playedPartial === true,
+    unlocks: new Map(Object.entries(plain.unlocks || {})),
     names: new Map(Object.entries(plain.names || {})),
     owners: new Map(Object.entries(plain.owners || {})),
     playtime: new Map(Object.entries(plain.playtime || {})),
@@ -139,7 +212,7 @@ const LIBRARY_TTL_MS = 6 * 60 * 60 * 1000;
 // Cache file shape. Bump this whenever a field is added or changes meaning: a cache from another
 // version is ignored rather than served half-broken, since a still-fresh cache from the previous
 // version would otherwise leave new fields silently empty until the TTL expired.
-const LIBRARY_CACHE_VERSION = 2;
+const LIBRARY_CACHE_VERSION = 3;
 
 /*
   A library scan should not call Steam every time. The cache is a plain timestamped JSON file;
@@ -150,12 +223,14 @@ const LIBRARY_CACHE_VERSION = 2;
 async function loadLibrary({ cacheFile, steamid = '', fetchLibrary, log = () => {}, now = Date.now(), ttlMs = LIBRARY_TTL_MS } = {}) {
   const fsp = require('node:fs/promises');
   const account = String(steamid || '');
+  let known = EMPTY_LIBRARY();
   try {
     const cached = JSON.parse(await fsp.readFile(cacheFile, 'utf8'));
     const sameAccount = !account || String(cached.steamid || '') === account;
     if (sameAccount && Number(cached.version) === LIBRARY_CACHE_VERSION && cacheFreshness.isFresh(now - Number(cached.savedAt), ttlMs) && Array.isArray(cached.owned)) {
       return libraryFromPlain(cached);
     }
+    if (sameAccount) known = libraryFromPlain(cached);
   } catch {
     /* no usable cache */
   }
@@ -167,6 +242,13 @@ async function loadLibrary({ cacheFile, steamid = '', fetchLibrary, log = () => 
     // With no owned list, classify() marks nothing stale, so the failure is harmless, but it must
     // still be logged: an empty library and an outage look identical otherwise.
     log(`[steam] owned library unavailable: ${err && err.message ? err.message : err}`);
+  }
+  // A game Steam did not answer for this time keeps the place its last answer gave it.
+  if (library.playedPartial) {
+    const listed = new Set([...library.owned, ...library.family, ...library.played]);
+    const kept = known.played.filter((id) => !listed.has(id));
+    const keptUnlocks = [...known.unlocks].filter(([id]) => kept.includes(id));
+    library = { ...library, played: [...library.played, ...kept], unlocks: new Map([...keptUnlocks, ...library.unlocks]) };
   }
   // An empty response never overwrites an already-known positive list: yesterday's file beats an
   // outage's empty one.
@@ -180,6 +262,8 @@ async function loadLibrary({ cacheFile, steamid = '', fetchLibrary, log = () => 
           steamid: account,
           owned: library.owned,
           family: library.family,
+          played: library.played,
+          unlocks: Object.fromEntries(library.unlocks || []),
           names: Object.fromEntries(library.names),
           owners: Object.fromEntries(library.owners),
           playtime: Object.fromEntries(library.playtime),
@@ -230,19 +314,21 @@ async function schemaKeyIndex(request, app, schemaHash, signal) {
   return index;
 }
 
-// `signal` lets the caller cut the call short, on top of each request's own timeout.
-async function fetchPlayerAchievements({ steamid, appid, fetchImpl, log = () => {}, now = Date.now(), signal = null } = {}) {
+// `signal` lets the caller cut the call short, on top of each request's own timeout. `answer` is what the
+// signed-in library read already got for this game: a profile that hides its details refuses the keyless call.
+async function fetchPlayerAchievements({ steamid, appid, fetchImpl, log = () => {}, now = Date.now(), signal = null, answer = null } = {}) {
   const user = String(steamid || '').trim();
   const app = String(appid || '').trim();
   if (!user || !app) throw new Error('steam-player-achievements-needs-a-connected-account');
   // One answer per profile: a private one would otherwise cost a request for every game, every scan.
-  if (now - (privateProfiles.get(user) || 0) < PRIVATE_PROFILE_RETRY_MS) throw new Error('steam-profile-private');
+  if (!answer && now - (privateProfiles.get(user) || 0) < PRIVATE_PROFILE_RETRY_MS) throw new Error('steam-profile-private');
 
   const request = fetchImpl || require(path.join(__dirname, '..', 'util', 'xboxLiveIcons.js')).nodeFetch;
-  const json = await getJson(request, `${PLAYER_ACHIEVEMENTS_URL}?appid=${encodeURIComponent(app)}&steamid=${encodeURIComponent(user)}`, signal);
+  const json = answer ? { response: answer } : await getJson(request, `${PLAYER_ACHIEVEMENTS_URL}?appid=${encodeURIComponent(app)}&steamid=${encodeURIComponent(user)}`, signal);
   const response = (json && json.response) || {};
   const index = await schemaKeyIndex(request, app, Number(response.schema_hash) || 0, signal);
   const unlocks = steamSchemaFetch.mapUserAchievements(response, index);
+  if (unlocks && answer) return unlocks;
   if (unlocks) {
     emptyGames.delete(user);
     return unlocks;

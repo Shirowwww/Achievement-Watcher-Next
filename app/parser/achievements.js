@@ -6262,6 +6262,7 @@ async function loadSteamAccountLibrary() {
     STEAM_OWNERSHIP_TIMEOUT_MS,
     'steam library fetch timed out'
   );
+  _steamSession = { steamid, unlocks: library.unlocks };
   return { library, steamid };
 }
 

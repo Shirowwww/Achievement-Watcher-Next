@@ -37,6 +37,7 @@ const SOMEONE_ELSE = { user: '22222222', id: '76561198000000000', name: 'flatmat
 const LIBRARY = {
   owned: ['1671210', '440', '250820'],
   family: ['570'],
+  played: ['352400'],
   names: new Map([
     ['1671210', 'DELTARUNE'],
     ['440', 'Team Fortress 2'],
@@ -76,11 +77,11 @@ test('nothing is added unless the source is asked for', async () => {
 
 test('owned games become records, family ones only when asked', async () => {
   const owned = await scan({ includeOwned: true });
-  assert.deepEqual(ids(owned).sort(), ['1671210', '440']);
+  assert.deepEqual(ids(owned).sort(), ['1671210', '352400', '440'], 'with the games played and no longer held');
   assert.ok(!ids(owned).includes('570'), 'a Family game is not something you own');
 
   const both = await scan({ includeOwned: true, includeFamily: true });
-  assert.deepEqual(ids(both).sort(), ['1671210', '440', '570']);
+  assert.deepEqual(ids(both).sort(), ['1671210', '352400', '440', '570']);
 
   const familyOnly = await scan({ includeFamily: true });
   assert.deepEqual(ids(familyOnly), ['570']);
@@ -99,7 +100,7 @@ test('a record reads like the legit-Steam one, and says it is not installed', as
 
 test('games discovery already found are left to the source that knows where they are installed', async () => {
   const list = await scan({ includeOwned: true, known: ['1671210'] });
-  assert.deepEqual(ids(list), ['440']);
+  assert.deepEqual(ids(list), ['440', '352400']);
 });
 
 test('tools and redistributables in the owned list never become tiles', async () => {
@@ -111,7 +112,7 @@ test('an appid the local catalogue has never seen is kept', async () => {
   // The whole point of the source is games this PC has never installed, so "unknown here" is the
   // normal case and cannot be a reason to drop one.
   const list = await scan({ includeOwned: true }, { catalogue: new Map() });
-  assert.deepEqual(ids(list).sort(), ['1671210', '250820', '440']);
+  assert.deepEqual(ids(list).sort(), ['1671210', '250820', '352400', '440']);
 });
 
 test('the games are attributed to the connected account, not to whoever else uses this PC', async () => {

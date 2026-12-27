@@ -46,7 +46,7 @@ Odczytują dane samego launchera i mają tarczę w **Ustawienia > Źródło**. K
 
 | Konto | Co daje połączenie |
 |---|---|
-| **Steam** | Przy źródle Steam ustawionym na **Posiadane**: **Dodaj gry, które posiadasz** i **Dodaj gry udostępnione tobie przez Rodzinę Steam** (domyślnie wyłączone, bo mocno wydłużają pierwsze skanowanie). Gra, z której nic nie da się odczytać na tym komputerze, jest odczytywana z twojego profilu Steam, którego szczegóły gier muszą być publiczne. **Ukryj gry, których nie ma już w twojej bibliotece Steam** usuwa pozostałości. Logujesz się na stronie Valve. |
+| **Steam** | Przy źródle Steam ustawionym na **Posiadane**: **Dodaj gry, które posiadasz** i **Dodaj gry udostępnione tobie przez Rodzinę Steam** (domyślnie wyłączone, bo mocno wydłużają pierwsze skanowanie). Pierwsza opcja przywraca też gry, w których masz odblokowane osiągnięcia, a których już nie masz. Gra, z której nic nie da się odczytać na tym komputerze, jest odczytywana z twojego profilu Steam, którego szczegóły gier muszą być publiczne. **Ukryj gry, których nie ma już w twojej bibliotece Steam** usuwa pozostałości. Logujesz się na stronie Valve. |
 | **Epic Games** | Twoje odblokowane osiągnięcia, a przy **Posiadane** cała biblioteka. Nazwy, opisy i rzadkość zainstalowanych gier działają bez konta. |
 | **Xbox PC** | Osiągnięcia i rzadkość z Xbox Network, a przy **Posiadane** gry grane tylko gdzie indziej. |
 | **PlayStation** | Twoje gry i trofea PlayStation, z odsetkiem Sony dla każdego trofeum. Logowanie trwa tygodniami i samo się odnawia. Możesz też dodać po nazwie grę, której nie masz. Gra z innego sklepu, która wyszła też na PlayStation, pokazuje swoją prawdziwą platynę (zobacz [tryb trofeów](notifications.md#trophy-mode)). |
