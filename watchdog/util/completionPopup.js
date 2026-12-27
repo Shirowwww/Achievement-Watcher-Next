@@ -144,7 +144,8 @@ function withCompletionPopup(notify, getOptions) {
     const counted = told.gameProgress || !completion ? told : { ...told, gameProgress: gameProgressOf(options, completion, psnTrophyLink.readLink(told.appid), soloPlatinum.asideFor(told.appid)) };
     const title = notifyStrings.forLang(options && options.achievement && options.achievement.lang).platinumTitle;
     const key = `${told.source}:${told.appid}`;
-    const ownInAll = scopeOf(options) === 'all' && isOwnPlatinum(told, completion);
+    // A watcher that tells no completion (RecompLauncher, RetroAchievements) cannot say what is left: nothing waits.
+    const ownInAll = Boolean(completion) && scopeOf(options) === 'all' && isOwnPlatinum(told, completion);
     // Told after the unlock that completed the list, it would be a second platinum.
     const held = ownInAll && (!wholeListDone(completion) || (completed.has(key) && !soloPlatinum.asideFor(told.appid)));
     const unlock = held ? asOrdinaryUnlock(counted) : counted;

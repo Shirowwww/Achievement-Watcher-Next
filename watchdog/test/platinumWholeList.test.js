@@ -94,6 +94,13 @@ test('live, the twin of a PlayStation platinum waits the same way and loses its 
   assert.deepEqual([base.sent[0].notificationType, base.sent[0].trophyGrade], ['platinum', 'platinum']);
 });
 
+test('live, a watcher that tells no list (RecompLauncher, RetroAchievements) keeps the twin as the platinum', async () => {
+  const sent = [];
+  const notify = createUnlockNotify(async (payload) => void sent.push(payload), { getOptions: () => optionsFor('all'), report: () => {} });
+  await notify({ source: 'RecompLauncher', appid: 'twin-live', gameDisplayName: 'Game', achievementName: TWIN }, {});
+  assert.deepEqual(sent.map((p) => [p.notificationType, p.trophyGrade]), [['platinum', 'platinum']]);
+});
+
 test('live, a console trophy without a link keeps its platinum', async () => {
   const sent = [];
   const notify = createUnlockNotify(async (payload) => void sent.push(payload), { getOptions: () => optionsFor('all'), report: () => {} });
