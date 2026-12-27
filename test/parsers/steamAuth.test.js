@@ -262,6 +262,28 @@ test('a session Steam accepts is used as it is, with nothing renewed or written'
   assert.equal(fs.readFileSync(opts.sessionFile, 'utf8'), before);
 });
 
+test('a request that ends after a disconnect does not sign the account back in', async () => {
+  const refusal = () => Promise.reject(new Error('steam-site-eresult-5'));
+  const opts = await savedSession('run-signed-out.enc', { steamid: STEAMID, refresh_token: 'R', signedOut: true });
+  const leaving = async (answer) => {
+    await steamAuth.clearSteamSession(opts);
+    return answer();
+  };
+  const session = { cookies: { get: async () => [] }, fetch: async () => ({ ok: false, status: 500, json: async () => ({}), text: async () => '' }) };
+
+  assert.equal(await steamAuth.runSignedIn({ ...opts, session, run: () => leaving(async () => 'LIBRARY') }), null);
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).connected, false, 'after an accepted call');
+
+  await steamAuth.saveSessionEncrypted(opts.sessionFile, { steamid: STEAMID, refresh_token: 'R' }, opts.tokenSecret);
+  assert.equal(await steamAuth.runSignedIn({ ...opts, session, run: () => leaving(refusal) }), null);
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).connected, false, 'after a refused one');
+
+  await steamAuth.saveSessionEncrypted(opts.sessionFile, { steamid: STEAMID, persona: '' }, opts.tokenSecret);
+  const profile = { fetch: () => leaving(async () => ({ ok: true, text: async () => '<steamID>Tester</steamID>' })) };
+  await steamAuth.refreshPersona({ ...opts, session: profile });
+  assert.equal((await steamAuth.getSteamAuthStatus(opts)).connected, false, 'after the name was read');
+});
+
 test('with no saved sign-in, Steam is not asked', async () => {
   let ran = false;
   const result = await steamAuth.runSignedIn({

@@ -104,3 +104,37 @@ test('an empty answer never erases a schema that resolved earlier', async () => 
     }
   );
 });
+
+test('a community list served while Epic could not answer is not kept without its product id', async (t) => {
+  // A copy of its own: the tests above already count against the pause after repeated failures.
+  delete require.cache[require.resolve('../../app/parser/epicOfficial.js')];
+  const epic = require('../../app/parser/epicOfficial.js');
+  const root = makeTempDir('aw-epic-shared-');
+  epic.setUserDataPath(root);
+  const gamesInfosDatas = require('../../app/util/gamesInfosDatas.js');
+  const listed = [{ AchievementId: 'ACH_1', UnlockedDisplayName: { default: 'First' } }];
+  t.mock.method(gamesInfosDatas, 'readJson', async (file) => (file === 'epic-games-index.json' ? [{ Name: 'Game', Namespace: 'shared', ApplicationId: 'App' }] : listed));
+  t.mock.method(gamesInfosDatas, 'exists', async () => false);
+  const cacheFile = path.join(root, 'steam_cache', 'epicOfficial', 'shared_en.json');
+  let online = false;
+  await withStubbedFetch(
+    async () => {
+      if (!online) throw new Error('getaddrinfo ENOTFOUND api.epicgames.dev');
+      return sandboxResponse({ productId: 'product-1', achievements: [{ achievement: { name: 'ACH_1', unlockedDisplayName: 'First' } }] });
+    },
+    async () => {
+      const offline = await epic._internal.resolveSchema('shared', 'english');
+      assert.deepEqual([offline.productId, offline.list.length, offline.unanswered], ['', 1, true]);
+
+      // What an earlier version kept for the day, once expired: still no product id to rely on.
+      fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
+      fs.writeFileSync(cacheFile, JSON.stringify({ productId: '', list: offline.list }));
+      const expired = new Date(Date.now() - 48 * 60 * 60 * 1000);
+      fs.utimesSync(cacheFile, expired, expired);
+      assert.equal((await epic._internal.resolveSchema('shared', 'english')).unanswered, true);
+
+      online = true;
+      assert.equal((await epic._internal.resolveSchema('shared', 'english')).productId, 'product-1', 'asked again as soon as Epic answers');
+    }
+  );
+});

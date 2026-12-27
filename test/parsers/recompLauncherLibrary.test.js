@@ -196,6 +196,10 @@ test('the playtime of a RecompLauncher card follows the port AW now reads itself
   const port = { appid: 'savagewind-card', data: { type: 'pcports', root: at('savagewindrecomp') } };
   await achievements._internal.carryPortPlaytime([cardOf('savagewindrecomp'), cardOf('odyssey-port')], [port]);
   assert.deepEqual(moved, [['recomplauncher-savagewindrecomp', 'savagewind-card']]);
+
+  const inSubfolder = { ...port, data: { ...port.data, root: path.join(at('savagewindrecomp'), 'x64') } };
+  await achievements._internal.carryPortPlaytime([cardOf('savagewindrecomp')], [inSubfolder]);
+  assert.equal(moved.length, 2, 'the program sits in a folder of the install');
 });
 
 test('two library records pointing at one folder give one game', () => {

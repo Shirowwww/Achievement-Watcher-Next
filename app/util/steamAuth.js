@@ -119,6 +119,18 @@ async function loadSession({ sessionFile, tokenSecret } = {}) {
 // A sign-in saved before 2026-12-02 names its account by a webapi_token; one saved since, by its steamid.
 const isSignedIn = (stored) => !!(stored && (String(stored.steamid || '').trim() || stored.webapi_token));
 
+// Whether the sign-in read before a request is still the saved one: not disconnected, not replaced.
+async function stillSignedIn({ sessionFile, tokenSecret }, stored) {
+  const current = await loadSession({ sessionFile, tokenSecret });
+  return isSignedIn(current) && (!current.steamid || !stored.steamid || String(current.steamid) === String(stored.steamid));
+}
+
+async function updateSession({ sessionFile, tokenSecret }, stored, changes) {
+  if (!(await stillSignedIn({ sessionFile, tokenSecret }, stored))) return false;
+  await saveSessionEncrypted(sessionFile, { ...stored, ...changes }, tokenSecret);
+  return true;
+}
+
 /*
   Connected while a sign-in is saved. Needs a new sign-in only once Steam refused the session and
   every renewal (runSignedIn) failed: the sign-in cookie dies after a day, but the refresh token
@@ -153,8 +165,7 @@ async function recoverSteamId({ sessionFile, tokenSecret, session } = {}) {
     const cookies = await session.cookies.get({ name: STEAM_LOGIN_COOKIE });
     const steamid = steamIdFromLoginCookie(cookies && cookies[0] && cookies[0].value);
     if (!steamid) return '';
-    await saveSessionEncrypted(sessionFile, { ...stored, steamid }, tokenSecret);
-    return steamid;
+    return (await updateSession({ sessionFile, tokenSecret }, stored, { steamid })) ? steamid : '';
   } catch {
     return '';
   }
@@ -173,7 +184,7 @@ async function refreshPersona({ sessionFile, tokenSecret, session = null, fetchI
   const persona = await fetchPersona(stored.webapi_token, stored.steamid, { fetchImpl, session });
   if (!persona) return '';
   try {
-    await saveSessionEncrypted(sessionFile, { ...stored, persona }, tokenSecret);
+    await updateSession({ sessionFile, tokenSecret }, stored, { persona });
   } catch {
     // The name is worth showing even when it could not be written back.
   }
@@ -375,10 +386,11 @@ async function runSignedIn({ sessionFile, tokenSecret, session, run, onFailure =
   };
   const stored = await loadSession({ sessionFile, tokenSecret });
   if (!isSignedIn(stored)) return null;
-  const save = (extra) => saveSessionEncrypted(sessionFile, { ...stored, ...extra }, tokenSecret);
+  const save = (extra) => updateSession({ sessionFile, tokenSecret }, stored, extra);
   // Steam took the session: whatever renewal got it there is what the next one starts from.
   const attempt = async (extra = {}) => {
     const result = await run();
+    if (!(await stillSignedIn({ sessionFile, tokenSecret }, stored))) return null;
     if (stored.signedOut || Object.keys(extra).length > 0) await save({ ...extra, signedOut: false });
     return result;
   };

@@ -544,6 +544,33 @@ test('a replace that cannot complete restores the preset it was replacing', (t) 
   assert.deepEqual(fs.readdirSync(dirs.presets), ['Keeper']);
 });
 
+// Electron's Node refuses to delete a read-only file, after deleting the files listed before it.
+function refuseReadOnly(t, name) {
+  const realRemove = fs.rmSync;
+  t.mock.method(fs, 'rmSync', (target, options) => {
+    const held = [target, path.join(target, 'previous')].find((dir) => fs.existsSync(path.join(dir, name)));
+    if (!held) return realRemove(target, options);
+    for (const file of fs.readdirSync(held)) if (file !== name) realRemove(path.join(held, file), options);
+    throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+  });
+}
+
+test('a preset holding a read-only file is replaced, and not left half deleted', (t) => {
+  const dirs = makeWorkspace(t);
+  const file = writeZip(path.join(dirs.out, 'r.awpreset'), { 'manifest.json': manifest({ name: 'Keeper' }), 'preset/index.html': INDEX_HTML });
+  const install = (duplicate) => presetPackage.installPackage({ file, presetsDir: dirs.presets, soundsDir: dirs.sounds, appVersion: APP_VERSION, duplicate });
+  assert.equal(install().ok, true);
+  fs.writeFileSync(path.join(dirs.presets, 'Keeper', 'read-only.txt'), 'x');
+  refuseReadOnly(t, 'read-only.txt');
+
+  const res = install('replace');
+  t.mock.restoreAll();
+
+  assert.equal(res.ok, true, res.error);
+  assert.equal(fs.readFileSync(path.join(dirs.presets, 'Keeper', 'index.html'), 'utf8'), INDEX_HTML);
+  assert.deepEqual(fs.readdirSync(dirs.presets).filter((name) => !name.startsWith('.')), ['Keeper'], 'no old copy among the presets');
+});
+
 test('an imported sound never overwrites one the user already has', (t) => {
   const dirs = makeWorkspace(t);
   fs.writeFileSync(path.join(dirs.sounds, 'tune.wav'), 'MINE');

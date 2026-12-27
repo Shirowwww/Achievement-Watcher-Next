@@ -217,6 +217,9 @@ async function ensureEpicAccessToken(options = {}) {
   const refreshed = await requestEpicToken({ grant_type: 'refresh_token', refresh_token: token.refresh_token }, options);
   if (!refreshed.account_id && token.account_id) refreshed.account_id = token.account_id;
   if (!refreshed.displayName && token.displayName) refreshed.displayName = token.displayName;
+  // A sign-out, or another account, while the refresh ran: what it got is not written back.
+  const stored = await loadEpicTokensEncrypted(filePath, tokenSecret);
+  if (!fs.existsSync(filePath) || (stored?.account_id && token.account_id && stored.account_id !== token.account_id)) throw new Error('epic-token-missing');
   await saveEpicTokensEncrypted(filePath, refreshed, tokenSecret);
   return refreshed;
 }

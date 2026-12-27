@@ -691,6 +691,36 @@ test('a failed install leaves the theme that was there exactly as it was', (t) =
   );
 });
 
+// Electron's Node refuses to delete a read-only file, after deleting the files listed before it.
+function refuseReadOnly(t, name) {
+  const realRemove = fs.rmSync;
+  t.mock.method(fs, 'rmSync', (target, options) => {
+    const held = [target, path.join(target, 'previous')].find((dir) => fs.existsSync(path.join(dir, name)));
+    if (!held) return realRemove(target, options);
+    for (const file of fs.readdirSync(held)) if (file !== name) realRemove(path.join(held, file), options);
+    throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+  });
+}
+
+test('a theme holding a read-only file is replaced or saved over, and not left half deleted', (t) => {
+  const dirs = workspace(t);
+  const file = path.join(dirs.out, 'kept.awtheme');
+  writeZip(file, { 'manifest.json': manifest({ name: 'Keep' }), 'theme.json': JSON.stringify(minimalTheme()) });
+  const install = (duplicate) => themePackage.installThemePackage({ file, userDataPath: dirs.userData, appVersion: APP_VERSION, duplicate });
+  const root = path.join(dirs.userData, 'theme-packs');
+  assert.equal(install().ok, true);
+  refuseReadOnly(t, 'read-only.txt');
+
+  for (const replace of [() => install('replace'), () => themePackage.saveThemeAs({ userDataPath: dirs.userData, name: 'Keep', theme: minimalTheme(), appVersion: APP_VERSION, overwrite: true })]) {
+    fs.writeFileSync(path.join(root, 'Keep', 'read-only.txt'), 'x');
+    const res = replace();
+    assert.equal(res.ok, true, res.error);
+    assert.equal(fs.existsSync(path.join(root, 'Keep', 'theme.json')), true);
+    assert.deepEqual(fs.readdirSync(root).filter((name) => !name.startsWith('.')), ['Keep'], 'no old copy among the themes');
+  }
+  t.mock.restoreAll();
+});
+
 test('deleting an installed theme takes its images and its generated copies with it', (t) => {
   const dirs = workspace(t);
   const image = path.join(dirs.source, 'bg.png');

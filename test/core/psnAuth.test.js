@@ -122,6 +122,44 @@ test('an expired access token is renewed with the refresh token, and the new pai
   assert.equal(await psnAuth.accessToken(later), 'NEW');
 });
 
+test('a renewal that ends after a disconnect does not connect the account again', async () => {
+  const connectedAs = async (name) => {
+    const options = profile(name);
+    options.fetchImpl = async (url) => (String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.A' }) : response(200, tokenBody('OLD', 'REFRESH-OLD')));
+    await psnAuth.signIn(NPSSO, options);
+    return { ...options, now: () => NOW + 2 * 3600 * 1000 };
+  };
+
+  const renewed = await connectedAs('disconnect-renewed');
+  renewed.fetchImpl = async () => {
+    await psnAuth.clear(renewed);
+    return response(200, tokenBody('NEW', 'REFRESH-NEW'));
+  };
+  assert.equal(await psnAuth.accessToken(renewed), '');
+  assert.deepEqual(await psnAuth.status(renewed), { connected: false });
+
+  const refused = await connectedAs('disconnect-refused');
+  refused.fetchImpl = async (url) => {
+    await psnAuth.clear(refused);
+    return String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?error=login_required' }) : response(400, {});
+  };
+  assert.equal(await psnAuth.accessToken(refused), '');
+  assert.equal(fs.existsSync(psnAuth.authFile(refused.userDataDir)), false, 'nothing is written back');
+});
+
+test('a sign-in made while the old session is being renewed is the one kept and used', async () => {
+  const options = profile('signed-in-again');
+  const signInAs = (access) => async (url) => (String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.A' }) : response(200, tokenBody(access, `REFRESH-${access}`)));
+  await psnAuth.signIn(NPSSO, { ...options, fetchImpl: signInAs('OLD') });
+  const later = { ...options, now: () => NOW + 2 * 3600 * 1000 };
+  later.fetchImpl = async () => {
+    await psnAuth.signIn(NPSSO, { ...later, fetchImpl: signInAs('AGAIN') });
+    return response(200, tokenBody('NEW', 'REFRESH-NEW'));
+  };
+  assert.equal(await psnAuth.accessToken(later), 'AGAIN');
+  assert.equal((await psnAuth.status(later)).connected, true);
+});
+
 test('trophy rates come back by trophy id, for a valid list id only', async () => {
   const options = profile('rates');
   options.fetchImpl = async (url) => (String(url).includes('/authorize?') ? response(302, null, { location: 'x://redirect/?code=v3.A' }) : response(200, tokenBody('ACCESS', 'REFRESH')));

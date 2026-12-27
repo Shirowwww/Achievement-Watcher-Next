@@ -78,6 +78,14 @@ test('without an English list, an English list is told by its words and a French
   assert.deepEqual(mt.textsToTranslate(FRENCH, { lang: 'french' }), []);
 });
 
+test('a word English shares with the player language does not make a text theirs', () => {
+  const list = ['Collect all of the relics.', 'Win 50 races for your team.', 'Reach the top of the tower.', 'Defeat the king.', 'Kill 10 bandits for sport.'];
+  const entries = list.map((description, i) => ({ name: String(i), displayName: 'T', description }));
+  for (const lang of ['dutch', 'danish', 'norwegian', 'swedish']) assert.deepEqual(textsOf(mt.textsToTranslate(entries, { lang })), list, lang);
+  const danish = ['Vind for første gang', 'Besejr kongen og hans mænd', 'Find alle relikvier'].map((description, i) => ({ name: String(i), displayName: 'T', description }));
+  assert.deepEqual(mt.textsToTranslate(danish, { lang: 'danish' }), []);
+});
+
 test('an English name quoted in a translated text does not make it English', () => {
   const list = [
     { name: 'A', displayName: 'X', description: 'Atteignez le niveau 55 (The Curse of the Pharaohs).' },

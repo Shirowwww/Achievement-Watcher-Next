@@ -70,9 +70,14 @@ async function seedSession(state) {
   }
 }
 
+// A sign-out, or another account, while a request ran for this one: what it got is not written back.
+const stillSignedIn = (state) => eaAuth().readState(authOptions())?.psd === state.psd;
+const notConnected = () => Object.assign(new Error('ea-not-connected'), { code: 'ea-not-connected' });
+
 // EA rotates its session cookie on nearly every token: the jar as it is now is what gets saved.
 async function saveSession(state, extra = {}) {
   const cookies = eaAuth().keepCookies(await loginSession().cookies.get({}).catch(() => []));
+  if (state.cookies && !stillSignedIn(state)) return;
   if (cookies.length) eaAuth().writeState(authOptions(), { ...state, ...extra, cookies, needsReconnect: false });
 }
 
@@ -80,8 +85,10 @@ let live = null; // { token, expiresAt }, in this process only
 let renewing = null;
 
 async function renewToken(state) {
+  if (!stillSignedIn(state)) return '';
   await seedSession(state);
   const minted = await eaAuth().mintToken(sessionFetch);
+  if (!stillSignedIn(state)) return '';
   if (minted.token) {
     live = minted;
     await saveSession(state);
@@ -107,10 +114,12 @@ function accountQuery(state) {
   return async (query, variables) => {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const token = await ensureToken(state, { force: attempt > 0 });
+      if (!stillSignedIn(state)) return { ok: false, error: 'ea-not-connected' };
       if (!token) return { ok: false, error: eaAuth().readState(authOptions())?.needsReconnect ? 'ea-reconnect' : 'ea-unreachable' };
       const res = await eaAuth().graphql(fetch, token, query, variables);
       if (res.ok || res.error !== 'ea-reconnect') return res;
     }
+    if (!stillSignedIn(state)) return { ok: false, error: 'ea-not-connected' };
     eaAuth().writeState(authOptions(), { ...state, needsReconnect: true });
     return { ok: false, error: 'ea-reconnect' };
   };
@@ -121,7 +130,7 @@ let importing = null;
 function runImport(sender) {
   if (importing) return importing;
   const state = eaAuth().readState(authOptions());
-  if (!state) return Promise.reject(Object.assign(new Error('ea-not-connected'), { code: 'ea-not-connected' }));
+  if (!state) return Promise.reject(notConnected());
   if (state.needsReconnect) return Promise.reject(Object.assign(new Error('ea-reconnect'), { code: 'ea-reconnect' }));
   const ea = require(path.join(__dirname, '../parser/ea.js'));
   ea.setUserDataPath(userData);
@@ -135,6 +144,7 @@ function runImport(sender) {
       },
     })
     .then((result) => {
+      if (!stillSignedIn(state)) throw notConnected();
       eaAuth().writeState(authOptions(), { ...eaAuth().readState(authOptions()), importedAt: Date.now() });
       debug.log(`[ea-account] import: ${result.games} game(s), ${result.created} new, ${result.updated} changed`);
       return result;

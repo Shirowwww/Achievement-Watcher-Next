@@ -29,3 +29,24 @@ test('a game whose Ubisoft archive has no English list keeps the list it has', a
   assert.equal(game.achievement.total, 2);
   assert.deepEqual(game.achievement.list.map((entry) => entry.displayName), ['Первый', 'Второй']);
 });
+
+test('a Ubisoft game installed or removed while AW is open is seen without a restart', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 27) });
+  const dir = makeTempDir('aw-uplay-installed-');
+  let installs = [];
+  let reads = 0;
+  t.mock.method(ubisoftRegistry, 'installs', () => {
+    reads += 1;
+    return installs;
+  });
+
+  assert.equal(uplay.isInstalled('UPLAY720'), false);
+  installs = [{ id: '720', dir }];
+  t.mock.timers.tick(60000);
+  assert.equal(uplay.isInstalled('uplay-720'), true);
+  assert.equal(uplay.isInstalled('720'), true);
+  assert.equal(reads, 2, 'one scan reads the registry once');
+  installs = [];
+  t.mock.timers.tick(60000);
+  assert.equal(uplay.isInstalled('720'), false);
+});

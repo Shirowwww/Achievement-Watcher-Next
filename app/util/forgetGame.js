@@ -28,6 +28,14 @@ function listDirs(dir) {
   }
 }
 
+function listFiles(dir) {
+  try {
+    return fs.readdirSync(dir);
+  } catch {
+    return [];
+  }
+}
+
 function exists(target) {
   try {
     fs.statSync(target);
@@ -72,6 +80,12 @@ function nativeTargets(cache, id, source) {
   if (store === 'xbox') targets.push(path.join(cache, 'xbox', id));
   if (store === 'gog') targets.push(path.join(cache, 'gogOfficial', `${id}.json`));
   if (store === 'ubisoft') targets.push(path.join(cache, 'ubisoftOfficial', id));
+  if (store === 'epic') {
+    // <namespace>_<language>.json, and player_<namespace>_<account>.json.
+    const dir = path.join(cache, 'epicOfficial');
+    const mine = (name) => [`${id}_`, `player_${id}_`].some((start) => name.startsWith(start) && !name.slice(start.length).includes('_'));
+    targets.push(...listFiles(dir).filter(mine).map((name) => path.join(dir, name)));
+  }
   return targets;
 }
 

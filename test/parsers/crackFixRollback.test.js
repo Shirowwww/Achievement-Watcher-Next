@@ -63,3 +63,29 @@ test('a crack that fails half way through its copy leaves the game folder byte-i
   await assert.rejects(crackFix.applyLocalArchive({ archivePath: archive, gameDir, entryName: 'Test' }));
   assert.deepEqual(tree(gameDir), before);
 });
+
+test('an original that cannot be put back keeps its backup copy', async (t) => {
+  const archive = await archiveOf({ 'a.dll': 'CRACKED', 'blocker/inner.txt': 'x' });
+  const gameDir = tmp('aw-crackrb-game-');
+  fs.writeFileSync(path.join(gameDir, 'a.dll'), 'ORIGINAL');
+  fs.writeFileSync(path.join(gameDir, 'blocker'), 'a file, not a folder');
+  const copy = fs.copyFileSync;
+  const backups = path.join(gameDir, '.aw-crackfix-backups');
+  t.mock.method(fs, 'copyFileSync', (from, to, ...rest) => {
+    if (from.startsWith(backups)) throw Object.assign(new Error('EBUSY: held by an antivirus'), { code: 'EBUSY' });
+    return copy(from, to, ...rest);
+  });
+
+  await assert.rejects(crackFix.applyLocalArchive({ archivePath: archive, gameDir, entryName: 'Test' }));
+  const [stamp] = fs.readdirSync(backups);
+  assert.equal(fs.readFileSync(path.join(backups, stamp, 'a.dll'), 'utf8'), 'ORIGINAL');
+});
+
+test('a read-only dll is replaced too', async () => {
+  const archive = await archiveOf({ 'a.dll': 'CRACKED' });
+  const gameDir = tmp('aw-crackrb-game-');
+  fs.writeFileSync(path.join(gameDir, 'a.dll'), 'ORIGINAL');
+  fs.chmodSync(path.join(gameDir, 'a.dll'), 0o444);
+  await crackFix.applyLocalArchive({ archivePath: archive, gameDir, entryName: 'Test' });
+  assert.equal(fs.readFileSync(path.join(gameDir, 'a.dll'), 'utf8'), 'CRACKED');
+});

@@ -360,9 +360,12 @@ async function answerEpicAccount({ id, request } = {}) {
   return { epicAccountAnswer: { id, result: await (request ? epicFetchJson(request) : epicAuthStatus()) } };
 }
 
+const EPIC_LOGIN_PARTITION = 'persist:epic-login';
 ipcMain.handle('epic:logout', async () => {
   try {
     await require(path.join(app.getAppPath(), 'util/epicAuth.js')).clearEpicTokens({ userDataDir: userData, tokenSecret: appSecret() });
+    // Its cookies would sign the same account back in at the next Connect.
+    await session.fromPartition(EPIC_LOGIN_PARTITION).clearStorageData();
     return { ok: true };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
@@ -396,7 +399,7 @@ ipcMain.handle('epic:login', async () => {
       parent: parentWindow(), // keep it above the app window
       autoHideMenuBar: true,
       show: false, // shown on ready-to-show so it never flashes an empty frame or opens behind
-      webPreferences: { nodeIntegration: false, contextIsolation: true, partition: 'persist:epic-login' },
+      webPreferences: { nodeIntegration: false, contextIsolation: true, partition: EPIC_LOGIN_PARTITION },
     });
     // The sign-in page sets its own title (EA's reads "CONNEXION"): keep the one that names the account.
     epicLoginWindow.on('page-title-updated', (event) => event.preventDefault());
@@ -420,7 +423,7 @@ ipcMain.handle('epic:login', async () => {
         width: 520,
         height: 760,
         autoHideMenuBar: true,
-        webPreferences: { nodeIntegration: false, contextIsolation: true, partition: 'persist:epic-login' },
+        webPreferences: { nodeIntegration: false, contextIsolation: true, partition: EPIC_LOGIN_PARTITION },
       },
     }));
     epicLoginWindow.webContents.on('did-create-window', (childWindow) => {
@@ -691,6 +694,7 @@ ipcMain.handle('xbox-pc:login', async () => {
   }
   return new Promise((resolve) => {
     let settled = false;
+    let exchanging = false;
     let pollTimer = null;
     const finish = (result) => {
       if (settled) return;
@@ -718,7 +722,7 @@ ipcMain.handle('xbox-pc:login', async () => {
           : xboxLoginWindow && !xboxLoginWindow.isDestroyed()
             ? xboxLoginWindow.webContents
             : null;
-      if (settled || !wc) return;
+      if (settled || exchanging || !wc) return;
       // Navigation events carry the redirect URL before it commits; fall back to the current URL
       // for flows that never surface a navigation event (blocked localhost load).
       const result = xboxPc.extractXboxDirectAuthResult(url || wc.getURL(), state);
@@ -727,6 +731,8 @@ ipcMain.handle('xbox-pc:login', async () => {
         finish({ ok: false, error: result.error });
         return;
       }
+      // The code works once: the poll and the other navigation events report the same one.
+      exchanging = true;
       xboxPc
         .completeXboxDirectAuthentication(result)
         .then((auth) => finish({ ok: true, gamertag: auth.gamertag || '', xuid: auth.xuid || '' }))
@@ -779,7 +785,10 @@ ipcMain.handle('xbox-pc:login', async () => {
     pollTimer = setInterval(() => {
       for (const wc of trackedContents) tryCapture(wc);
     }, 400);
-    xboxLoginWindow.loadURL(loginUrl).catch((err) => finish({ ok: false, error: String(err && err.message ? err.message : err) }));
+    xboxLoginWindow.loadURL(loginUrl).catch((err) => {
+      // An account already signed in lands on the localhost callback at once: that load fails by design.
+      if (!exchanging) finish({ ok: false, error: String(err && err.message ? err.message : err) });
+    });
   });
 });
 

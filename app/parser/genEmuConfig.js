@@ -26,6 +26,8 @@ const noopLog = { log() {}, error() {} };
 const IS_WINDOWS = process.platform === 'win32';
 const TOOL_NAME = IS_WINDOWS ? 'generate_emu_config.exe' : 'generate_emu_config';
 const REFRESH_TOKENS = 'refresh_tokens.json';
+// Present in a release folder until its extraction ends: one cut short can hold the exe without its libraries.
+const EXTRACTING = '.extracting';
 
 
 function isInsideDir(parentDir, candidate) {
@@ -80,7 +82,7 @@ function findExe(dir) {
 }
 
 function cachedTool(cacheDir, tag) {
-  if (!tag) return null;
+  if (!tag || fs.existsSync(path.join(cacheDir, tag, EXTRACTING))) return null;
   const exe = findExe(path.join(cacheDir, tag));
   return exe ? { tag, exe, dir: path.dirname(exe) } : null;
 }
@@ -108,6 +110,7 @@ async function downloadAndCache(cacheDir, tag, assetUrl) {
 
     fs.rmSync(destDir, { recursive: true, force: true });
     fs.mkdirSync(destDir, { recursive: true });
+    fs.writeFileSync(path.join(destDir, EXTRACTING), '');
     await new Promise((resolve, reject) => {
       const stream = Seven.extractFull(archive, destDir, { $bin: sevenBin });
       stream.on('end', resolve);
@@ -116,6 +119,7 @@ async function downloadAndCache(cacheDir, tag, assetUrl) {
     const exe = findExe(destDir);
     if (!exe) throw new Error(`${TOOL_NAME} not found in the downloaded archive`);
     ensureExecutable(exe);
+    fs.rmSync(path.join(destDir, EXTRACTING), { force: true });
     fs.writeFileSync(path.join(cacheDir, 'latest.txt'), tag);
     fs.writeFileSync(path.join(cacheDir, '.last-check'), String(Date.now()));
     return { tag, exe, dir: path.dirname(exe) };

@@ -506,7 +506,7 @@ function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicat
 
   const staging = fs.mkdtempSync(path.join(presetsDir, '.awimport-'));
   const stagedPreset = path.join(staging, PRESET_DIR);
-  const backup = `${destination}.awimport-old`;
+  const backup = path.join(staging, 'previous');
   const createdSounds = [];
   let backedUp = false;
 
@@ -571,10 +571,7 @@ function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicat
       }
       throw err;
     }
-    if (backedUp) {
-      fs.rmSync(backup, { recursive: true, force: true });
-      backedUp = false;
-    }
+    backedUp = false;
 
     return { ok: true, name, replaced: existed && duplicate === 'replace', manifest, sounds };
   } catch (err) {
@@ -583,11 +580,15 @@ function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicat
       try {
         fs.rmSync(destination, { recursive: true, force: true });
         fs.renameSync(backup, destination);
+        backedUp = false;
       } catch {}
     }
     return fail(String(err.message || err));
   } finally {
-    fs.rmSync(staging, { recursive: true, force: true });
+    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
+    try {
+      if (!backedUp) fs.rmSync(staging, { recursive: true, force: true });
+    } catch {}
   }
 }
 

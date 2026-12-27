@@ -49,10 +49,14 @@ module.exports.scan = async () => {
 };
 
 // Ubisoft Connect appids actually INSTALLED (Installs registry key with an InstallDir), as opposed
-// to merely owned/seen. Memoized for the session; drives the "show installed only" filter.
+// to merely owned/seen; drives the "show installed only" filter. Memoized for the length of a scan,
+// not longer: the user installs and removes games while AW is open.
+const INSTALLED_MEMO_MS = 15000;
 let _installedUplayAppids = null;
+let _installedReadAt = 0;
 module.exports.getInstalledAppids = () => {
-  if (_installedUplayAppids) return _installedUplayAppids;
+  if (_installedUplayAppids && Date.now() - _installedReadAt < INSTALLED_MEMO_MS) return _installedUplayAppids;
+  _installedReadAt = Date.now();
   // A registry subkey alone is not proof of an install: Ubisoft Connect leaves stale entries after
   // uninstalls, so only keep a product whose InstallDir still points at a folder on disk.
   _installedUplayAppids = new Set(

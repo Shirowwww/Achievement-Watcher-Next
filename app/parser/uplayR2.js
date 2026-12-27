@@ -858,6 +858,7 @@ function canonicalObjectiveKey(apiName) {
 function normalizeObjectiveTitle(value) {
   return String(value == null ? '' : value)
     .toLowerCase()
+    .replace(/[™℠]/g, '') // NFKD would spell them out as letters
     .normalize('NFKD')
     .replace(/[^a-z0-9]+/g, '');
 }

@@ -249,7 +249,7 @@ function plan(record, options = {}) {
   const clearsUnlocks = files.length > 0 || manualEntries > 0 || registry.keys.length > 0 || unlockJournals.length > 0;
   const unreachableSave = files.length === 0 && (hasOwnRuntime(game && game.source) || resettable.some((entry) => statSafe(entry.path)?.isFile()));
   if (unreachableSave && hasUnlocks(game)) blocked.push({ source: String((game && game.source) || ''), path: '', reason: targets.REASON.READ_ONLY });
-  const onlyRecord = (!!baseline || consoleBaselines.length > 0) && blocked.length === 0;
+  const onlyRecord = (!!baseline || linkedBaselines.length > 0 || consoleBaselines.length > 0) && blocked.length === 0;
 
   return {
     appid,

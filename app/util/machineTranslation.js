@@ -73,13 +73,13 @@ const WRITTEN_IN = {
   thai: ['thai'],
 };
 const SOURCE_OF_SCRIPT = { kana: 'japanese', hangul: 'koreana', han: 'schinese', cyrillic: 'russian' };
-// Words English texts are full of and none of the Latin-script languages above uses.
-const ENGLISH_WORDS = wordTest('the your with you and every without from through defeat collect reach play kill finish unlock this that of for all earn find build');
+// Words English texts are full of. One that the player's language has too says nothing there.
+const ENGLISH_WORDS = 'the your with you and every without from through defeat collect reach play kill finish unlock this that of for all earn find build'.split(' ');
 // The same for each Latin-script language: a text showing one is in that language, whatever English
 // name it quotes ("Atteignez le niveau 55 (The Curse of the Pharaohs)").
 const IBERIAN = 'el la los las un una de del con sin por para todos todas todo que o os as um uma do da dos das no na em com sem';
 const SCANDINAVIAN = 'og och en et ett i på med for alle alla fra från til till av af uten uden utan den det de som ett';
-const OWN_WORDS = Object.fromEntries(
+const WORD_TESTS = Object.fromEntries(
   Object.entries({
     czech: 've na se do všechny všech hru hře bez pomocí nebo za jako když získej poraz dokonči',
     danish: SCANDINAVIAN,
@@ -101,12 +101,16 @@ const OWN_WORDS = Object.fromEntries(
     swedish: SCANDINAVIAN,
     turkish: 've bir ile tüm bütün için olmadan de da kez oyunu bölümü tamamla kazan öldür',
     vietnamese: 'và của các một với trong không tất cả cho được trò chơi',
-  }).map(([lang, words]) => [lang, wordTest(words.split(' ').filter((word) => !['a', 'i', 'in', 'no', 'as', 'do', 'den'].includes(word)).join(' '))])
+  }).map(([lang, list]) => {
+    const words = list.split(' ');
+    const shared = ['a', 'i', 'in', 'no', 'as', 'do', 'den', ...ENGLISH_WORDS];
+    return [lang, { own: wordTest(words.filter((word) => !shared.includes(word))), english: wordTest(ENGLISH_WORDS.filter((word) => !words.includes(word))) }];
+  })
 );
 
 // Whole words, accents included: \b would cut "réussi" in two.
 function wordTest(words) {
-  return new RegExp(`(?<!\\p{L})(?:${words.split(' ').join('|')})(?!\\p{L})`, 'iu');
+  return new RegExp(`(?<!\\p{L})(?:${words.join('|')})(?!\\p{L})`, 'iu');
 }
 
 const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -174,14 +178,14 @@ function applyToList(list, texts, { names = false } = {}) {
   return translated;
 }
 
-const readsEnglish = (text) => ENGLISH_WORDS.test(text);
-const readsAs = (text, lang) => Boolean(OWN_WORDS[lang]) && OWN_WORDS[lang].test(text);
+const readsEnglish = (text, lang) => Boolean(WORD_TESTS[lang]) && WORD_TESTS[lang].english.test(text);
+const readsAs = (text, lang) => Boolean(WORD_TESTS[lang]) && WORD_TESTS[lang].own.test(text);
 
 // Whether a list may hold English texts at all, which is what the English list is asked for.
 function mayBeEnglish(list, lang) {
   if (lang === 'english' || WRITTEN_IN[lang]) return false;
   const shown = list.filter(Boolean).map((entry) => textOf(entry.description) || textOf(entry.displayName));
-  return shown.some((text) => readsEnglish(text) && !readsAs(text, lang)) || !shown.some((text) => readsAs(text, lang));
+  return shown.some((text) => readsEnglish(text, lang) && !readsAs(text, lang)) || !shown.some((text) => readsAs(text, lang));
 }
 
 /*
@@ -202,15 +206,15 @@ function foreignTest(list, lang, english) {
   if (Array.isArray(english) && english.length > 0) {
     // Some games have their own language in Steam's English list: nothing to learn from it then.
     const reference = english.filter(Boolean).map((entry) => textOf(entry.description));
-    if (reference.filter((text) => readsAs(text, lang)).length > reference.filter((text) => readsEnglish(text) && !readsAs(text, lang)).length) return (text) => scriptOf(text) !== 'latin';
+    if (reference.filter((text) => readsAs(text, lang)).length > reference.filter((text) => readsEnglish(text, lang) && !readsAs(text, lang)).length) return (text) => scriptOf(text) !== 'latin';
     // By text, not by id: a Ubisoft copy numbers the same achievements its own way.
     const englishTexts = new Set(english.filter(Boolean).flatMap((entry) => FIELDS.map((field) => textOf(entry[field]))));
     return (text) => scriptOf(text) !== 'latin' || englishTexts.has(text);
   }
   const shown = list.map((entry) => textOf(entry.description)).filter(hasWords);
   const own = shown.filter((text) => readsAs(text, lang)).length;
-  const allEnglish = shown.filter((text) => readsEnglish(text) && !readsAs(text, lang)).length > own;
-  return (text) => scriptOf(text) !== 'latin' || (!readsAs(text, lang) && (allEnglish || readsEnglish(text)));
+  const allEnglish = shown.filter((text) => readsEnglish(text, lang) && !readsAs(text, lang)).length > own;
+  return (text) => scriptOf(text) !== 'latin' || (!readsAs(text, lang) && (allEnglish || readsEnglish(text, lang)));
 }
 
 /**

@@ -41,3 +41,56 @@ test('without Mono the user is told to install it', LINUX_ONLY, async (t) => {
     (err) => err.code === 'MONO_MISSING' && /install the Mono package of your distribution/.test(err.message)
   );
 });
+
+// A fresh module whose CLI is a stand-in: it writes the unpacked exe beside the game's, as Steamless does.
+function withFakeCli(t) {
+  const file = require.resolve('../../app/parser/steamless.js');
+  const childProcess = require('node:child_process');
+  t.mock.method(childProcess, 'execFile', (command, args, options, done) => {
+    fs.writeFileSync(`${args.at(-1)}.unpacked.exe`, 'unpacked');
+    done(null, '', '');
+  });
+  const cached = require.cache[file];
+  delete require.cache[file];
+  t.after(() => {
+    require.cache[file] = cached;
+  });
+  return require(file);
+}
+
+function gameExe(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-steamless-'));
+  const exePath = path.join(dir, 'game.exe');
+  fs.writeFileSync(exePath, 'original');
+  t.after(() => {
+    for (const name of fs.readdirSync(dir)) fs.chmodSync(path.join(dir, name), 0o666);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  return { dir, exePath };
+}
+
+test('a read-only exe is unpacked too', async (t) => {
+  const fresh = withFakeCli(t);
+  const { dir, exePath } = gameExe(t);
+  fs.chmodSync(exePath, 0o444);
+  const result = await fresh.stripDrm({ steamless: { cli: 'cli', dir }, exePath });
+  assert.equal(result.reason, 'unpacked');
+  assert.equal(fs.readFileSync(exePath, 'utf8'), 'unpacked');
+  assert.equal(fs.readFileSync(result.backup, 'utf8'), 'original');
+});
+
+test('the exe is swapped whole, never written over', async (t) => {
+  const fresh = withFakeCli(t);
+  const { dir, exePath } = gameExe(t);
+  const copy = fs.copyFileSync;
+  // A disk that fills up half way through a copy leaves a torn file behind.
+  t.mock.method(fs, 'copyFileSync', (from, to, ...rest) => {
+    if (!String(from).endsWith('.unpacked.exe')) return copy(from, to, ...rest);
+    fs.writeFileSync(to, 'unp');
+    throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' });
+  });
+  const result = await fresh.stripDrm({ steamless: { cli: 'cli', dir }, exePath });
+  assert.equal(result.stripped, true);
+  assert.equal(fs.readFileSync(exePath, 'utf8'), 'unpacked');
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['game.exe', 'game.exe.steamstub.bak']);
+});

@@ -592,7 +592,7 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
 
   const staging = fs.mkdtempSync(path.join(root, '.awtheme-'));
   const staged = path.join(staging, 'theme');
-  const backup = `${destination}.awtheme-old`;
+  const backup = path.join(staging, 'previous');
   let backedUp = false;
 
   try {
@@ -618,10 +618,7 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
       }
       throw err;
     }
-    if (backedUp) {
-      fs.rmSync(backup, { recursive: true, force: true });
-      backedUp = false;
-    }
+    backedUp = false;
 
     return {
       ok: true,
@@ -636,11 +633,15 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
       try {
         fs.rmSync(destination, { recursive: true, force: true });
         fs.renameSync(backup, destination);
+        backedUp = false;
       } catch {}
     }
     return fail(String(err.message || err));
   } finally {
-    fs.rmSync(staging, { recursive: true, force: true });
+    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
+    try {
+      if (!backedUp) fs.rmSync(staging, { recursive: true, force: true });
+    } catch {}
   }
 }
 
@@ -727,7 +728,7 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
   fs.mkdirSync(root, { recursive: true });
   const staging = fs.mkdtempSync(path.join(root, '.awtheme-'));
   const staged = path.join(staging, 'theme');
-  const backup = `${destination}.awtheme-old`;
+  const backup = path.join(staging, 'previous');
   let backedUp = false;
 
   try {
@@ -753,10 +754,7 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
       }
       throw err;
     }
-    if (backedUp) {
-      fs.rmSync(backup, { recursive: true, force: true });
-      backedUp = false;
-    }
+    backedUp = false;
 
     return { ok: true, name: themeName, replaced: existed, assets: assets.size, theme: resolveInstalled(packaged, destination) };
   } catch (err) {
@@ -764,11 +762,15 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
       try {
         fs.rmSync(destination, { recursive: true, force: true });
         fs.renameSync(backup, destination);
+        backedUp = false;
       } catch {}
     }
     return fail(String(err.message || err));
   } finally {
-    fs.rmSync(staging, { recursive: true, force: true });
+    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
+    try {
+      if (!backedUp) fs.rmSync(staging, { recursive: true, force: true });
+    } catch {}
   }
 }
 

@@ -600,6 +600,44 @@ for (const x360 of x360Records) {
   });
 }
 
+for (const order of ['GOG copy first', 'account first']) {
+  test(`an account entry of a game whose Steam save joined its GOG copy joins that copy too (${order})`, () => {
+    const gameDir = 'C:\\Games\\Hollow Knight';
+    const gog = { appid: 'gog-1308320804', source: 'GOG', data: { type: 'gogUniverseLan', inPlace: true, gameDir } };
+    const save = { appid: '367520', name: 'Hollow Knight', source: 'GBE Fork', data: { type: 'file', path: 'C:\\Saves\\367520', gameDir } };
+    const epic = { appid: 'epicns', source: 'Epic Games', data: { type: 'epicOfficial', title: 'Hollow Knight' } };
+    const merged = achievements._internal.mergeCrossSourceDuplicates(order === 'GOG copy first' ? [gog, save, epic] : [epic, save, gog]);
+
+    const sources = merged.flatMap((g) => (g._sources || [g]).map((record) => record.data.type));
+    assert.deepEqual(sources.sort(), ['epicOfficial', 'file', 'gogUniverseLan']);
+  });
+}
+
+/*
+  A Steam-emulator save given up to another card stayed a merge target: the account entries matched
+  to it afterwards vanished with it, unlocks and all, depending on the order of the list.
+*/
+const cyberpunk = (type, appid, data = {}) => ({ appid, source: type, data: { type, title: 'Cyberpunk 2077', ...data } });
+const cyberpunkSave = () => ({ appid: '1091500', name: 'Cyberpunk 2077', source: 'CODEX', data: { type: 'file', path: 'C:\\Saves\\1091500' } });
+const cyberpunkEa = () => ({ appid: '555', name: 'Cyberpunk 2077', source: 'ea', data: { type: 'ea', achievementSet: '1_555_1' } });
+const installedEpic = () => cyberpunk('epicOfficial', 'epicns', { gameDir: 'D:\\Epic\\Cyberpunk 2077' });
+for (const [label, records] of [
+  ['an Xbox account entry beside an installed Epic copy', [installedEpic(), cyberpunkSave(), cyberpunk('xboxPc', '1820063577')]],
+  ['an EA app game beside an installed Epic copy', [installedEpic(), cyberpunkSave(), cyberpunkEa()]],
+  ['an Epic account entry beside a GOG copy', [cyberpunk('gogOfficial', '1423049311'), cyberpunkSave(), cyberpunk('epicOfficial', 'epicns')]],
+  ['an EA app game beside a GOG copy', [cyberpunk('gogOfficial', '1423049311'), cyberpunkSave(), cyberpunkEa()]],
+]) {
+  for (const order of ['as listed', 'reversed']) {
+    test(`${label} and a Steam save keeps its unlocks in the library (${order})`, () => {
+      const list = order === 'reversed' ? records.toReversed() : records;
+      const merged = achievements._internal.mergeCrossSourceDuplicates(list);
+
+      const types = merged.flatMap((g) => (g._sources || [g]).map((record) => record.data.type));
+      for (const record of records) assert.ok(types.includes(record.data.type), record.data.type);
+    });
+  }
+}
+
 test('an EA record read for a Steam tile has its unlocks moved onto the Steam schema', async () => {
   const ea = require('../../app/parser/ea.js');
   const original = ea.unlocksForSchema;
@@ -619,3 +657,24 @@ test('an EA record read for a Steam tile has its unlocks moved onto the Steam sc
     ea.unlocksForSchema = original;
   }
 });
+
+// An account numbers or names its achievements its own way, whatever the card it joined is read from.
+for (const cardType of ['reg', 'steamAPI', 'file']) {
+  test(`EA and Epic account unlocks move onto the Steam schema of a ${cardType} card`, async () => {
+    const accounts = [
+      { parser: require('../../app/parser/ea.js'), record: eaRecord() },
+      { parser: require('../../app/parser/epicOfficial.js'), record: { appid: 'epicns', source: 'Epic Games', data: { type: 'epicOfficial', title: 'STAR WARS Battlefront II' } } },
+    ];
+    const game = { appid: '1237950', achievement: { list: [{ name: 'ACH_FIRST', displayName: 'First' }] } };
+    for (const { parser, record } of accounts) {
+      const original = parser.unlocksForSchema;
+      parser.unlocksForSchema = async () => ({ ACH_FIRST: { earned: true, earned_time: 1, name: 'ACH_FIRST' } });
+      try {
+        const unlocks = await achievements._internal.readRecordUnlocks(cardType, record, game, { achievement: { lang: 'english' } }, {});
+        assert.deepEqual(Object.keys(unlocks), ['ACH_FIRST'], record.data.type);
+      } finally {
+        parser.unlocksForSchema = original;
+      }
+    }
+  });
+}

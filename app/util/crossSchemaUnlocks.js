@@ -16,6 +16,7 @@
 // Letters of any alphabet: keeping only a-z left every Russian or Japanese title empty, matching nothing.
 function normalizeTitle(value) {
   return String(value || '')
+    .replace(/[™℠]/g, '') // NFKD would spell them out as letters
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()

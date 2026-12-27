@@ -417,6 +417,32 @@ test('the theme SAN already unpacked can be imported from its own folder, and no
   assert.deepEqual(fs.readdirSync(path.join(dirs.presets, out.name, 'assets')), ['backdrop.png']);
 });
 
+// Electron's Node refuses to delete a read-only file, after deleting the files listed before it.
+function refuseReadOnly(t, name) {
+  const realRemove = fs.rmSync;
+  t.mock.method(fs, 'rmSync', (target, options) => {
+    const held = [target, path.join(target, 'previous')].find((dir) => fs.existsSync(path.join(dir, name)));
+    if (!held) return realRemove(target, options);
+    for (const file of fs.readdirSync(held)) if (file !== name) realRemove(path.join(held, file), options);
+    throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+  });
+}
+
+test('an imported theme holding a read-only file is replaced, and not left half deleted', (t) => {
+  const dirs = workspace(t);
+  const first = install(dirs, fixturePackage(dirs));
+  assert.ok(first.ok, first.error);
+  fs.writeFileSync(path.join(dirs.presets, first.name, 'read-only.txt'), 'x');
+  refuseReadOnly(t, 'read-only.txt');
+
+  const res = install(dirs, fixturePackage(dirs), { duplicate: 'replace' });
+  t.mock.restoreAll();
+
+  assert.ok(res.ok, res.error);
+  assert.equal(fs.existsSync(path.join(dirs.presets, first.name, 'index.html')), true);
+  assert.deepEqual(fs.readdirSync(dirs.presets).filter((name) => !name.startsWith('.')), [first.name], 'no old copy among the presets');
+});
+
 test('a refused theme leaves the preset storage and the sounds exactly as they were', (t) => {
   const dirs = workspace(t);
   assert.ok(install(dirs, fixturePackage(dirs)).ok);

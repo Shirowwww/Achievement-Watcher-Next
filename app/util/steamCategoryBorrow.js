@@ -12,6 +12,7 @@ const MIN_SHARED = 0.8;
 
 function titleKey(value) {
   return String(value || '')
+    .replace(/[™℠]/g, '') // NFKD would spell them out as letters
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()

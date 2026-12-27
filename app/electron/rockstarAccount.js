@@ -63,8 +63,12 @@ async function seedSession(state) {
   }
 }
 
+// A sign-out, or another account, while a renewal ran for this one: what it got is not written back.
+const stillSignedIn = (state) => rockstarAuth().readState(authOptions())?.rockstarId === state.rockstarId;
+
 async function saveSession(state, extra = {}) {
   const cookies = rockstarAuth().keepCookies(await sessionCookies());
+  if (state.cookies && !stillSignedIn(state)) return;
   if (cookies.length) rockstarAuth().writeState(authOptions(), { ...state, ...extra, cookies, needsReconnect: false });
 }
 
@@ -126,6 +130,7 @@ async function renewToken(state) {
   const old = rockstarAuth().bearerFromCookies(await sessionCookies());
   let { token, reached } = old ? await refreshAccess(old) : { token: '', reached: false };
   if (!token) ({ token, reached } = await mintInHiddenWindow());
+  if (!stillSignedIn(state)) return '';
   if (token) await saveSession(state);
   else if (reached) {
     rockstarAuth().writeState(authOptions(), { ...state, needsReconnect: true });

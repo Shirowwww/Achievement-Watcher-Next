@@ -171,6 +171,9 @@ async function renew(config, tokens) {
   };
   // Near its end the refresh token is replaced through the NPSSO, which starts a new lifetime.
   const fresh = refreshDue(tokens, config.now()) ? (await fromNpsso()) || (await fromRefresh()) : (await fromRefresh()) || (await fromNpsso());
+  // A disconnect, or a new sign-in, while Sony answered wins: the answer is not written back.
+  const current = readTokens(config);
+  if (current?.refresh_token !== tokens.refresh_token) return current;
   if (!fresh) {
     writeTokens(config, { ...tokens, npsso: undefined, refresh_expires_at: 0 });
     return null;
@@ -252,7 +255,8 @@ async function status(options = {}) {
     onlineIdLookedUp.add(config.file);
     const token = await accessToken(options).catch(() => '');
     onlineId = token ? await fetchOnlineId(config, token) : '';
-    if (onlineId) writeTokens(config, { ...readTokens(config), online_id: onlineId });
+    const current = readTokens(config);
+    if (onlineId && current) writeTokens(config, { ...current, online_id: onlineId });
   }
   return onlineId ? { connected, onlineId } : { connected };
 }

@@ -208,6 +208,15 @@ test('a baseline that is the only record left is still reset', () => {
   assert.deepEqual(plan.blocked, []);
 });
 
+test('a baseline filed under the Steam release of a GOG game is the only record left and is still reset', () => {
+  const profile = tempProfile();
+  const file = write(path.join(profile, 'steam_cache', 'data', '999999914.db'), '[]');
+  const plan = achievementReset.plan({ appid: '1423049311', steamappid: '999999914', source: 'gog', dataPaths: [{ source: 'gog', path: path.join(profile, 'gone') }], ...UNLOCKED });
+  assert.equal(plan.supported, true);
+  assert.deepEqual(achievementReset.run(plan).errors, []);
+  assert.equal(fs.existsSync(file), false);
+});
+
 test('a single achievement read off a game save is refused as read-only, not as an account one', () => {
   tempProfile();
   const relock = require(path.join(appDir, 'parser', 'achievementRelock.js'));

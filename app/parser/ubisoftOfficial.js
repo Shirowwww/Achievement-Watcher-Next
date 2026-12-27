@@ -513,7 +513,7 @@ let identityCache = new Map();
 // Whether a Ubisoft product id is really on disk. Ubisoft Connect registers every product under
 // HKLM/HKCU Installs (32/64-bit views), but leaves stale subkeys behind after uninstalls, so a bare
 // registry key is not install proof - only a subkey whose InstallDir still exists on disk counts.
-// Memoized for the session - the launcher rarely changes mid-run.
+// Memoized for one scan: a game installed while AW is open has to count at the next.
 let _installedUbisoftProducts = null;
 function isUbisoftProductInstalled(productId) {
   const id = String(productId || '').trim();
@@ -744,6 +744,7 @@ function buildScanEntry(uplayId, archive, spool, install) {
 // state) or an install on disk: Ubisoft Connect writes the spool at the first unlock only, and lists
 // an installed game at 0/N before that. Multiple Ubisoft users: latest-written spool wins.
 module.exports.scan = (options = {}) => {
+  _installedUbisoftProducts = null;
   const entries = listSpoolEntries(options.spoolRoot);
   const archiveOptions = options.achievementsRoot ? { achievementsRoot: options.achievementsRoot } : {};
   const byProduct = new Map();

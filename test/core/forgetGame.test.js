@@ -101,6 +101,21 @@ test('the per-source caches keyed by the game id go too, each store only for its
   assert.ok(fs.existsSync(files.ea), 'the EA cache is the only record of rotated unlocks');
 });
 
+test('an Epic game loses its list and unlocks in every language, another Epic game keeps its own', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-forget-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const epic = path.join(root, 'steam_cache', 'epicOfficial');
+  const mine = ['calluna_en.json', 'calluna_fr.json', 'player_calluna_0123abcd.json'].map((name) => path.join(epic, name));
+  const others = ['calluna2_en.json', 'player_calluna2_0123abcd.json', 'owned-library.json'].map((name) => path.join(epic, name));
+  for (const file of [...mine, ...others]) write(file, '{}');
+
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['calluna'], source: 'Steam' }));
+  assert.ok(mine.every((file) => fs.existsSync(file)), 'only an Epic card reaches the Epic cache');
+  forgetGame.run(forgetGame.plan({ userDataPath: root, appids: ['calluna'], source: 'epic-official' }));
+  for (const file of mine) assert.ok(!fs.existsSync(file), `${file} is cleared`);
+  for (const file of others) assert.ok(fs.existsSync(file), `${file} is kept`);
+});
+
 test('an appid can never walk out of the cache folder', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-forget-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

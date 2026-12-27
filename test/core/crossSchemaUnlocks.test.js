@@ -49,6 +49,11 @@ test('titles in any alphabet are matched', () => {
   }
 });
 
+test('a trademark sign one store leaves out does not part two titles', () => {
+  const moved = bridge.remapUnlocksOntoSchema({ 1: { Achieved: true } }, [{ name: '1', displayName: 'LEGO™ Master ℠' }], [{ name: 'ACH_A', displayName: 'LEGO Master' }]);
+  assert.deepEqual(Object.keys(moved), ['ACH_A']);
+});
+
 test('what only the other store lists is added, once every other title is matched', () => {
   const withExpansion = [...XBOX, { name: '59', displayName: 'Welcome to Okinawa', Achieved: true, UnlockTime: 5 }];
   assert.deepEqual(bridge.missingAchievements(withExpansion, STEAM, 'xbox'), [

@@ -12,6 +12,7 @@ const fuzzy = require(path.join(__dirname, '..', 'util', 'fuzzyAppid.js'));
 const { createNetworkCircuit, isSteamTransportFailure } = require('../util/networkCircuit.js');
 const { sevenZipBin } = require('../util/unpacked.js');
 const { firstUnsafeEntry } = require('../util/archiveEntry.js');
+const { clearReadOnly, removeTreeForce } = require('../util/replaceFile.js');
 
 // applyBestFix runs per game, and nothing on disk remembers a failed fetch, so offline every game
 // paid two 20s attempts per list source before falling through.
@@ -573,13 +574,15 @@ function assertMadeForApp(extractDir, expectedAppid) {
 /*
   Puts back what a crack copy had done before it failed: the originals from its backup, the files it
   created removed, and the folders it created too when they are empty again. A file that cannot be
-  put back is logged and left; the caller's own undo record still lists it.
+  put back is logged, and the backup then stays: it holds the only original left.
 */
 function undoPartialApply({ overwritten, created, createdDirs, backupDir, backupsRoot, log = noopLog }) {
+  let allPutBack = true;
   for (const { dest, bak } of overwritten) {
     try {
       fs.copyFileSync(bak, dest);
     } catch (err) {
+      allPutBack = false;
       log.log(`[crackfix] could not put back ${dest} => ${err && (err.message || err)}`);
     }
   }
@@ -597,11 +600,12 @@ function undoPartialApply({ overwritten, created, createdDirs, backupDir, backup
       /* not empty: something else lives there */
     }
   }
+  if (!allPutBack) return;
   try {
-    fs.rmSync(backupDir, { recursive: true, force: true });
+    removeTreeForce(backupDir);
     if (backupsRoot) fs.rmdirSync(backupsRoot);
   } catch {
-    /* kept: it holds the only copy of something */
+    /* a leftover copy is harmless */
   }
 }
 
@@ -644,6 +648,7 @@ async function applyLocalArchive({ archivePath, gameDir, fix = null, entryName =
             fs.copyFileSync(dest, bak);
             backedUp++;
             overwritten.push({ dest, bak });
+            clearReadOnly(dest);
           } else {
             ensureDir(path.dirname(dest));
             created.push(dest);

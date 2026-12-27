@@ -426,7 +426,7 @@ async function resolveSchema(sandboxId, lang) {
   // Only a schema is remembered. A null is either "Epic could not be reached" or "no achievements
   // here", and holding on to the first would turn one bad moment into an empty game for as long as
   // the app stays open - offline, every game would be answered from that memory instead of retried.
-  if (resolved) schemaMemo.set(memoKey, resolved);
+  if (resolved && !resolved.unanswered) schemaMemo.set(memoKey, resolved);
   return resolved;
 }
 
@@ -479,15 +479,17 @@ async function resolveSchemaUncached(sandboxId, locale) {
         /* corrupt cache - treat as absent */
       }
       // A schema resolved earlier beats an empty answer, so an Epic hiccup can never erase one.
-      if (stale && Array.isArray(stale.list) && stale.list.length) return stale;
+      // Without Epic's answer the product id is unknown, not absent: such a list is marked, never kept.
+      const unanswered = !answered && !productId ? { unanswered: true } : {};
+      if (stale && Array.isArray(stale.list) && stale.list.length) return stale.productId ? stale : { ...stale, ...unanswered };
       const community = await communitySchema(sandboxId, locale).catch(() => []);
       if (community.length) {
         debug.log(`[epic ${sandboxId}] schema taken from games-infos-datas (${community.length})`);
         const borrowed = await borrowSteamRarity(sandboxId, community.map((a) => a.name)).catch(() => null);
         if (borrowed) debug.log(`[epic ${sandboxId}] rarity borrowed from Steam ${borrowed.steamAppid} (${borrowed.count})`);
         // The proven Steam release also lends its store banner when Epic's catalog has none.
-        const result = { productId, list: community, ...(borrowed ? { steamAppid: borrowed.steamAppid } : {}) };
-        writeSchemaCache(cacheFile, result);
+        const result = { productId, list: community, ...(borrowed ? { steamAppid: borrowed.steamAppid } : {}), ...unanswered };
+        if (!unanswered.unanswered) writeSchemaCache(cacheFile, result);
         return result;
       }
       // Nothing better to serve. Record the empty answer only if Epic actually gave one; re-writing

@@ -196,10 +196,13 @@ function clearAuth() {
   } catch {}
 }
 
-// options.keepAuthOnFailure: leave the stored session in place when the refresh fails (the Watchdog
-// retries on its next poll; the app signs the user out, since it can ask for a new login).
+// Microsoft answered and refused the token, as opposed to an outage or a PC that is offline.
+const refreshRefused = (error) => [400, 401].includes(Number(error?.data?.attributes?.extra?.statusCode));
+
+// options.keepAuthOnFailure: leave the stored session in place when Microsoft refuses the refresh (the
+// Watchdog retries on its next poll; the app signs the user out, since it can ask for a new login).
 async function ensureXboxDirectSession(options = {}) {
-  let auth = options.auth || loadAuth();
+  const auth = options.auth || loadAuth();
   if (!auth) throw new Error('xbox-pc-microsoft-login-required');
   const { live } = require('@xboxreplay/xboxlive-auth');
   const minimumValidityMs = Math.max(60000, Number(options.minimumValidityMs) || 300000);
@@ -207,17 +210,20 @@ async function ensureXboxDirectSession(options = {}) {
     return auth;
   }
   const clientId = auth.clientId || XBOX_PC_CLIENT_ID;
+  // A disconnect, or another account, while Microsoft answered wins: the answer changes nothing on disk.
+  const stillSignedIn = () => loadAuth()?.xuid === auth.xuid;
   let refreshed;
   try {
     refreshed = await live.refreshAccessToken(auth.refreshToken, clientId, XBOX_PC_OAUTH_SCOPE);
   } catch (error) {
-    if (!options.keepAuthOnFailure) clearAuth();
+    if (!options.keepAuthOnFailure && refreshRefused(error) && stillSignedIn()) clearAuth();
     throw error;
   }
   if (!refreshed.refresh_token) refreshed.refresh_token = auth.refreshToken;
-  auth = await exchangeLiveTokenForXboxSession(refreshed, clientId);
-  saveAuth(auth);
-  return auth;
+  const renewed = await exchangeLiveTokenForXboxSession(refreshed, clientId);
+  if (!stillSignedIn()) throw new Error('xbox-pc-microsoft-login-required');
+  saveAuth(renewed);
+  return renewed;
 }
 
 function buildXboxAuthorizationHeader(auth) {

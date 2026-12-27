@@ -283,3 +283,22 @@ test('signing out (cache cleared) removes the account-only games from the next s
   account.clearLibrary(dir);
   assert.equal(ubi.scan({ spoolRoot, achievementsRoot, installs: [] }).length, 0);
 });
+
+test('a game installed while AW is open joins the installed level at the next scan', (t) => {
+  const { spoolRoot, achievementsRoot } = localFixture();
+  fs.writeFileSync(path.join(achievementsRoot, '990001_abcdef'), 'zip');
+  fs.writeFileSync(path.join(spoolRoot, 'user-1', '990001.spool'), spoolRecord(1, 1742423507));
+  const gameDir = path.join(spoolRoot, '..', 'Game A');
+  fs.mkdirSync(gameDir, { recursive: true });
+  let installs = [];
+  const registry = require('../../app/util/ubisoftRegistry.js');
+  t.mock.method(registry, 'installs', () => installs);
+  t.mock.method(registry, 'installDir', (id) => (installs.find((install) => install.id === id) || { dir: '' }).dir);
+  const installed = () => ubi.scanLevel(1, { spoolRoot, achievementsRoot }).map((entry) => entry.appid);
+
+  assert.deepEqual(installed(), [], 'played once, then uninstalled');
+  installs = [{ id: '990001', dir: gameDir }];
+  assert.deepEqual(installed(), ['uplay-990001']);
+  installs = [];
+  assert.deepEqual(installed(), []);
+});

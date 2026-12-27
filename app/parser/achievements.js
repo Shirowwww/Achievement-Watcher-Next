@@ -667,11 +667,22 @@ function samePsnGameLists(records) {
   }
 }
 
+// A save folder with no install behind it, and no account's unlocks merged into it.
+function isLoneSave({ data, _sources }) {
+  if (!data || data.type !== 'file' || data.gameDir || data.exe) return false;
+  return !(_sources || []).some((source) => source.data && (source.data.type === 'ea' || OFFICIAL_RECORD_TYPES.has(source.data.type)));
+}
+
 function mergeCrossSourceDuplicates(input) {
   // The caller's records may be a cached discovery list the next scan is handed again.
   const appidList = copyDiscoveryList(input || []);
   const byAppid = new Map(appidList.map((g) => [String(g.appid), g]));
   const drop = new Set();
+  // What matches the dropped card later in the list joins its holder instead of vanishing with it.
+  const foldInto = (dropped, holder) => {
+    drop.add(String(dropped.appid));
+    byAppid.set(String(dropped.appid), holder);
+  };
   // Looks in every cached language, not just english - the app writes only the user's own, so an
   // english-only lookup found nothing on a non-English profile and the dedupe below never ran.
   const cachedSteamName = (appid) => gameNameCache.lookupSchemaCacheName(userDataDir(), appid);
@@ -732,7 +743,7 @@ function mergeCrossSourceDuplicates(input) {
           // Nothing stands behind that record - a bare save folder - so the store listing is the
           // better identity to keep. It still takes the other one's unlocks with it.
           mergeDiscoveryRecord(g, target);
-          drop.add(String(target.appid));
+          foldInto(target, g);
           if (debug) debug.log(`[merge] ${target.appid} merged into ${g.appid} (${g.source}, ${g.data.title})`);
         }
       } catch {
@@ -764,25 +775,26 @@ function mergeCrossSourceDuplicates(input) {
       for (const target of byAppid.values()) {
         if (target === g || drop.has(String(target.appid)) || target.data?.type !== 'file' || !target.data.gameDir || !isPathWithin(target.data.gameDir, g.data.gameDir)) continue;
         mergeDiscoveryRecord(g, target);
-        drop.add(String(target.appid));
+        foldInto(target, g);
         if (debug) debug.log(`[merge] ${target.appid} (${target.source}) merged into the GOG copy ${g.appid} fixed in the same folder`);
       }
     }
-    // Drop a save-only Steam phantom when a matching GOG install exists (native Galaxy data or a
-    // UniverseLAN-repaired install - both key off the same GOG product id, so this is order-independent).
-    if (g && g.data && (g.data.type === 'gogOfficial' || g.data.type === 'gogUniverseLan') && g.data.title) {
-      try {
-        const hit = sameGameTarget(String(g.data.title), steamTargets);
-        const target = hit && byAppid.get(String(hit));
-        if (target && target !== g && target.data && target.data.type === 'file' && !target.data.gameDir && !target.data.exe) {
-          drop.add(String(target.appid));
-          if (debug) debug.log(`[merge] ${g.appid} (${g.source}) deduped phantom Steam ${target.appid} (${g.data.title})`);
-        }
-      } catch {
-        /* no confident match - keep both entries */
-      }
-    }
     merged.push(g);
+  }
+  // Drop a save-only Steam phantom when a matching GOG install exists (native Galaxy data or a
+  // UniverseLAN-repaired install). After the walk: a save another account's game joined is no phantom.
+  for (const g of merged) {
+    if (!(g && g.data && (g.data.type === 'gogOfficial' || g.data.type === 'gogUniverseLan') && g.data.title)) continue;
+    try {
+      const hit = sameGameTarget(String(g.data.title), steamTargets);
+      const target = hit && byAppid.get(String(hit));
+      if (target && target !== g && isLoneSave(target)) {
+        drop.add(String(target.appid));
+        if (debug) debug.log(`[merge] ${g.appid} (${g.source}) deduped phantom Steam ${target.appid} (${g.data.title})`);
+      }
+    } catch {
+      /* no confident match - keep both entries */
+    }
   }
   // `drop` is filled while walking the list, so the skip at the top only catches entries not visited
   // yet; filtering only at the end (not inline) keeps the result independent of arrival order.
@@ -2182,7 +2194,7 @@ async function foldIntoGta6(data, isRuntime, options) {
 // A port AW learnt to read was a RecompLauncher card without achievements: its playtime follows it, once.
 async function carryPortPlaytime(replaced, data) {
   for (const record of replaced) {
-    const port = data.find((g) => g.data && g.data.type === recompPorts.TYPE && g.data.root && pathKey(g.data.root) === pathKey(record.data.installRoot));
+    const port = data.find((g) => g.data && g.data.type === recompPorts.TYPE && g.data.root && portFinder.isUnder(g.data.root, [record.data.installRoot]));
     if (!port) continue;
     try {
       if (await require('./playtime.js').carryOver(record.appid, port.appid)) debug.log(`[recomplauncher] playtime of ${record.appid} carried over to ${port.appid}`);
@@ -4268,10 +4280,17 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   const ownType = appid.data && appid.data.type;
   // The Watchdog's copy joined to an install whose save is gone.
   if (ownType === 'cached' && dataType !== 'cached') return SOURCE_READERS.cached.unlocks(appid);
-  // GreenLuma's registry key and a save folder of the same game: neither reader understands the other's path.
-  if (ownType && ownType !== dataType && (ownType === 'reg' || dataType === 'reg')) return readRecordUnlocks(ownType, appid, game, option, helpers);
   // EA numbers its achievements: on another source's tile its unlocks are matched by title.
   if (ownType === 'ea' && dataType !== 'ea') return await ea.unlocksForSchema(appid, (game && game.achievement && game.achievement.list) || []);
+  // Before the pairs below, which read a record by its own keys: an account's are not the card's.
+  if (appid.data && ACCOUNT_LIBRARY_TYPES.has(appid.data.type) && dataType !== appid.data.type) {
+    if (appid.data.type === 'xboxPc') return SOURCE_READERS.xboxPc.unlocks(appid, { game });
+    return await epicOfficial.unlocksForSchema(appid, game.achievement.list, option.achievement.lang, {
+      forceRecheck: option.forceAchievementRecheck === true,
+    });
+  }
+  // GreenLuma's registry key and a save folder of the same game: neither reader understands the other's path.
+  if (ownType && ownType !== dataType && (ownType === 'reg' || dataType === 'reg')) return readRecordUnlocks(ownType, appid, game, option, helpers);
   if (ownType && ownType !== dataType && (ownType === 'steamAPI' || dataType === 'steamAPI' || ownType === 'runeUplay' || dataType === 'runeUplay')) {
     return readRecordUnlocks(ownType, appid, game, option, helpers);
   }
@@ -4279,12 +4298,6 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   if (ownType !== dataType && SWITCH_TYPES.has(ownType) && SWITCH_TYPES.has(dataType)) return readRecordUnlocks(ownType, appid, game, option, helpers);
   // The GOG account's unlocks are keyed like Galaxy's: on a Galaxy tile they are read as they are.
   if (ownType === 'gogAccount' && dataType !== ownType) return SOURCE_READERS.gogAccount.unlocks(appid);
-  if (appid.data && ACCOUNT_LIBRARY_TYPES.has(appid.data.type) && dataType !== appid.data.type) {
-    if (appid.data.type === 'xboxPc') return SOURCE_READERS.xboxPc.unlocks(appid, { game });
-    return await epicOfficial.unlocksForSchema(appid, game.achievement.list, option.achievement.lang, {
-      forceRecheck: option.forceAchievementRecheck === true,
-    });
-  }
   // No discovery record (e.g. the overlay was opened for an appid that is not in the library):
   // there is no local save to read, so the schema-only game still loads.
   if (!dataType) return {};
