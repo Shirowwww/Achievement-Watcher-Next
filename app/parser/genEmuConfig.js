@@ -303,6 +303,11 @@ async function resolveTool({ cacheDir, force = false, preferredTag = null, log =
   } catch (e) {
     if (!cached) throw new Error(`Could not download generate_emu_config from GitHub: ${e.message || e}`, { cause: e });
     log.log(`[emucfg] could not download ${tag} (${e.message || e}); using cached ${cached.tag}`);
+    try {
+      fs.writeFileSync(path.join(cacheDir, '.last-check'), String(Date.now()));
+    } catch {
+      /* marker only */
+    }
     return cached;
   }
 }

@@ -91,6 +91,9 @@ test('a cut download falls back on the release already there', async (t) => {
   install(cacheDir, 'old', 'MZ');
   fs.writeFileSync(path.join(cacheDir, 'latest.txt'), 'old');
   assert.equal((await gen.ensureGenerateEmuConfig({ cacheDir })).tag, 'old');
+  // A blocked GitHub would otherwise cost minutes of retries on every game being fixed.
+  assert.equal((await gen.ensureGenerateEmuConfig({ cacheDir })).tag, 'old');
+  assert.equal(request.download.mock.callCount(), 1);
 });
 
 test('with nothing to fall back on, the error names GitHub', async (t) => {
