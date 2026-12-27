@@ -35,6 +35,15 @@ test('nothing unlocked and nothing running asks the app for its fallback', () =>
   assert.equal(createOverlayTarget().appidFor(null, T0), '0');
 });
 
+test('of two games running, the one still open keeps the overlay when the other closes', () => {
+  const { afterExit } = createOverlayTarget();
+  const running = [{ appid: '730' }, { appid: '1091500' }];
+  assert.equal(afterExit('1091500', '1091500', running), '730', 'the second closed: back to the first');
+  assert.equal(afterExit('1091500', '730', running), '1091500', 'the first closed: nothing changes');
+  assert.equal(afterExit('730', '730', [{ appid: '730' }]), null);
+  assert.equal(afterExit('730', '730', []), null);
+});
+
 test('playtime notices and payloads without an appid are not unlocks', () => {
   const target = createOverlayTarget();
   target.noteLiveUnlock({ appid: '4705510', notificationType: 'playtime' }, T0);

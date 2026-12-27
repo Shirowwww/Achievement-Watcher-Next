@@ -201,3 +201,27 @@ test('a process id handed to another program ends the old one before it starts t
 
   assert.deepEqual(events, ['end launcher.sh', 'start game.x86_64']);
 });
+
+test('a launcher handing over to its game within one poll starts the game before the launcher ends', async () => {
+  const timers = createTimers();
+  const monitor = createPollingProcessMonitor({
+    initialProcesses: [
+      { pid: 10, process: 'launcher.exe' },
+      { pid: 7, process: 'old.exe' },
+    ],
+    list: async () => [
+      { pid: 7, process: 'new.exe' },
+      { pid: 11, process: 'game.exe' },
+    ],
+    ...timers,
+  });
+  const events = [];
+  monitor.on('creation', ([name]) => events.push(`start ${name}`));
+  monitor.on('deletion', ([name]) => events.push(`end ${name}`));
+
+  await monitor.poll();
+  monitor.close();
+
+  // A session that loses its last pid is over: the game has to join it first.
+  assert.deepEqual(events, ['start game.exe', 'end launcher.exe', 'end old.exe', 'start new.exe']);
+});

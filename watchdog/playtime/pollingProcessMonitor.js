@@ -60,12 +60,7 @@ function createPollingProcessMonitor({
       // it is - one process gone, another arrived.
       const isSameProcess = (a, b) => !!a && !!b && a.process.toLowerCase() === b.process.toLowerCase();
 
-      // Exits first: a listener that tracks sessions by pid would drop the new program with the old one.
-      for (const process of known.values()) {
-        if (!isSameProcess(current.get(process.pid), process)) emitter.emit('deletion', [process.process, process.pid]);
-      }
-      for (const process of current.values()) {
-        if (isSameProcess(known.get(process.pid), process)) continue;
+      const announce = (process) => {
         let filepath = process.filepath;
         if (!filepath && typeof resolvePath === 'function') {
           try {
@@ -75,7 +70,16 @@ function createPollingProcessMonitor({
           }
         }
         emitter.emit('creation', [process.process, process.pid, filepath]);
+      };
+      const started = [...current.values()].filter((process) => !isSameProcess(known.get(process.pid), process));
+
+      // Starts first, so a game joins its launcher's session before the launcher's exit ends it. A
+      // reused pid waits for the exit, which would otherwise drop the new program with the old one.
+      for (const process of started) if (!known.has(process.pid)) announce(process);
+      for (const process of known.values()) {
+        if (!isSameProcess(current.get(process.pid), process)) emitter.emit('deletion', [process.process, process.pid]);
       }
+      for (const process of started) if (known.has(process.pid)) announce(process);
       known = current;
     } catch (err) {
       onError?.(err);

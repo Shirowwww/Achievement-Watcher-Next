@@ -36,6 +36,12 @@ function createOverlayTarget({ emulatorGame = () => '' } = {}) {
     return '0';
   }
 
+  // The overlay's game once `ended` has closed: its own if still running, else the latest one that is, else null.
+  function afterExit(current, ended, runningGames) {
+    const others = runningGames.map((game) => game.appid).filter((appid) => String(appid) !== String(ended));
+    return others.includes(current) ? current : (others.at(-1) ?? null);
+  }
+
   function wrapNotify(notify, clock = Date.now) {
     return (payload, opts) => {
       noteLiveUnlock(payload, clock());
@@ -43,7 +49,7 @@ function createOverlayTarget({ emulatorGame = () => '' } = {}) {
     };
   }
 
-  return { noteLiveUnlock, appidFor, wrapNotify };
+  return { noteLiveUnlock, appidFor, afterExit, wrapNotify };
 }
 
 module.exports = { createOverlayTarget, LIVE_UNLOCK_WINDOW_MS };

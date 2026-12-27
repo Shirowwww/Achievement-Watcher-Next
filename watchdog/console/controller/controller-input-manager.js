@@ -2975,8 +2975,9 @@ function createControllerInputManager(options = {}) {
     );
   }
 
+  // A popup combo has no event of its own: with one set, the pad is read while the overlay is hidden.
   function canSleepForGuideOnlyToggle() {
-    return canHandleEventDrivenGuideToggle() && !isOverlayPresented();
+    return canHandleEventDrivenGuideToggle() && !isOverlayPresented() && !getNotificationExpandBinding()?.length;
   }
 
   function hasAnyConnectedController() {
@@ -3036,6 +3037,7 @@ function createControllerInputManager(options = {}) {
             getOverlayToggleBinding?.() || DEFAULT_OVERLAY_CONTROLLER_TOGGLE_BINDING,
             getOverlayControlModeBinding?.() ||
               DEFAULT_OVERLAY_CONTROLLER_CONTROL_MODE_BINDING,
+            getNotificationExpandBinding?.() || [],
           ],
           onGuideButtonChanged: handleGuideButtonChanged,
           debugLoggingEnabled,

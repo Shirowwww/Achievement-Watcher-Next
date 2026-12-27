@@ -46,6 +46,8 @@ function createBaselineCache({ prefix = '', tag = prefix || 'watch', dir = CACHE
   };
 
   const hasCopy = (cache, copy) => Array.isArray(cache?.copies?.[copy]);
+  // Copies that sit beside another: one whose seed failed must not take that one's list for its own.
+  const beside = new Set();
 
   return {
     file: fileFor,
@@ -53,10 +55,11 @@ function createBaselineCache({ prefix = '', tag = prefix || 'watch', dir = CACHE
     save: (key, unlocked) => write(key, { unlocked: Array.from(unlocked || []) }),
 
     // A game held by several installs or accounts keeps one list each. `unlocked` stays their union,
-    // because reset and relock only edit that field.
-    loadCopy(key, copy) {
+    // because reset and relock only edit that field. `appeared`: this copy came while watching.
+    loadCopy(key, copy, appeared = false) {
       const cache = load(key);
-      if (!cache || !Array.isArray(cache.unlocked) || !hasCopy(cache, copy)) return cache;
+      if (!cache || !Array.isArray(cache.unlocked)) return cache;
+      if (!hasCopy(cache, copy)) return beside.has(`${key}|${copy}`) || (appeared && cache.copies) ? null : cache;
       const allowed = new Set(cache.unlocked.map(String));
       return { ...cache, unlocked: cache.copies[copy].filter((id) => allowed.has(String(id))) };
     },
@@ -73,6 +76,8 @@ function createBaselineCache({ prefix = '', tag = prefix || 'watch', dir = CACHE
     // A lone copy with no list of its own inherits the stored one; beside another, it seeds its own.
     needsSeed(key, copy, shared) {
       const cache = load(key);
+      if (shared) beside.add(`${key}|${copy}`);
+      else beside.delete(`${key}|${copy}`);
       return !cache || (shared && !hasCopy(cache, copy));
     },
   };

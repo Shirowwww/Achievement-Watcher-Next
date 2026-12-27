@@ -269,6 +269,41 @@ test('a recorder that dies is restarted with a growing delay, a few times, then 
   assert.equal(spawner.children.length, 6);
 });
 
+// What Node does with a program an antivirus removed: an 'error', and never an 'exit'.
+test('a recorder whose program is gone is tried again, and no unlock waits for its clip meanwhile', (t) => {
+  const spawner = fakeSpawner();
+  const { deps: d, advance } = clockedDeps(t, spawner);
+  clip.sync(enabled, game, d);
+  spawner.children[0].emit('exit', 1);
+  advance(5000);
+  assert.equal(spawner.children.length, 2);
+  spawner.children[1].emit('error', Object.assign(new Error('spawn ENOENT'), { code: 'ENOENT' }));
+  assert.equal(clip.isRecording(), false);
+  assert.equal(clip.trigger({ game: 'Some Game', achievement: 'First', dir: os.tmpdir() }), null);
+  advance(10000);
+  assert.equal(spawner.children.length, 3, 'tried again after the usual delay');
+});
+
+// Windows refusing to run it makes spawn itself throw, here from the restart timer.
+test('a recorder Windows refuses to start again does not take the Watchdog down', (t) => {
+  const spawner = fakeSpawner();
+  const { deps: d, advance } = clockedDeps(t, spawner);
+  let blocked = false;
+  const { run } = spawner;
+  d.run = (...args) => {
+    if (blocked) throw Object.assign(new Error('spawn UNKNOWN'), { code: 'UNKNOWN' });
+    return run(...args);
+  };
+  clip.sync(enabled, game, d);
+  blocked = true;
+  spawner.children[0].emit('exit', 1);
+  advance(5000);
+  assert.equal(clip.isRecording(), false);
+  blocked = false;
+  advance(10000);
+  assert.equal(spawner.children.length, 2, 'started once it is allowed again');
+});
+
 test('a recorder that keeps reporting is left alone, one that goes silent is killed and restarted', async (t) => {
   const spawner = fakeSpawner();
   const { deps: d, advance } = clockedDeps(t, spawner);

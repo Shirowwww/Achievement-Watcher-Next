@@ -1971,33 +1971,29 @@ var app = {
           });
         }
 
-        playtimeEmitter.on('disable-overlay', () => {
-          runningAppid = null;
+        const leaveOverlayOf = (game, reason) => {
+          const next = overlayTarget.afterExit(runningAppid, game.appid, runningGames);
+          const unchanged = next !== null && next === runningAppid;
+          runningAppid = next;
+          if (unchanged) return;
           // Only ask for a close when an overlay is actually up - an unsolicited close reaching the
           // app with nothing open made it open the overlay on the desktop instead.
           const wasOpen = overlayOpened;
           overlayOpened = false;
           if (wasOpen) {
             SpawnOverlayNotification([`--wintype=overlay`, `--appid=0`, `--description=close`]);
-            overlayControllerService?.notifyOverlayPresentationChanged(false, 'game-exited');
+            overlayControllerService?.notifyOverlayPresentationChanged(false, reason);
           }
-        });
+        };
+
+        playtimeEmitter.on('disable-overlay', (game) => leaveOverlayOf(game, 'game-exited'));
 
         playtimeEmitter.on('source-disabled', (game) => {
-          const wasCurrentOverlayGame = runningAppid === game.appid;
           const index = runningGames.findIndex((running) => running.appid === game.appid);
           if (index !== -1) runningGames.splice(index, 1);
           stopXboxPolling(game);
           epicPolling.stop(game);
-          if (wasCurrentOverlayGame && runningGames.length === 0) {
-            runningAppid = null;
-            const wasOpen = overlayOpened;
-            overlayOpened = false;
-            if (wasOpen) {
-              SpawnOverlayNotification([`--wintype=overlay`, `--appid=0`, `--description=close`]);
-              overlayControllerService?.notifyOverlayPresentationChanged(false, 'source-disabled');
-            }
-          }
+          leaveOverlayOf(game, 'source-disabled');
           forwardGameActivity();
           syncClipRecorder();
         });

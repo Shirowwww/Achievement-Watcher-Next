@@ -29,6 +29,15 @@ test('Timer reports the elapsed session in whole seconds', () => {
   assert.equal(short.played, 0, 'a sub-second session is 0s, not a negative or a NaN');
 });
 
+// Windows keeps the counter behind process.hrtime going during sleep; Linux stops its own.
+test('a night the PC spends asleep with the game open is not played time', { skip: windowsOnly }, (t) => {
+  const timer = new Timer();
+  const hrtime = process.hrtime.bigint;
+  t.mock.method(process.hrtime, 'bigint', () => hrtime() + 8n * 3_600_000_000_000n);
+
+  assert.equal(timer.elapsed(), 0);
+});
+
 // A session is saved while it runs, so a power cut loses a minute rather than the whole session;
 // each checkpoint hands over only what was not written yet, and the final one only the remainder.
 test('checkpoints hand over each played second exactly once', () => {

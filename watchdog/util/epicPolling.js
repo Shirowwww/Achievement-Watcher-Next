@@ -97,7 +97,7 @@ function createEpicPolling({ ready = Promise.resolve(), epic, account, lang, isE
     if (!status || !status.connected) throw endPolling('no Epic account connected');
     const schema = await epic.getSchemaByNamespace(state.namespace, lang());
     if (!schema || !schema.productId) {
-      if (schema || epic.noAchievementsSince(state.namespace, lang())) throw endPolling('Epic lists no achievements for it');
+      if ((schema && !schema.unanswered) || epic.noAchievementsSince(state.namespace, lang())) throw endPolling('Epic lists no achievements for it');
       throw new Error('its achievement list could not be read');
     }
     state.schemaList = schema.list;

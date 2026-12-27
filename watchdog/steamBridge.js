@@ -77,6 +77,7 @@ function baseName(normalized) {
 
 function normalizeTitle(value) {
   return String(value || '')
+    .replace(/[™℠]/g, '') // NFKD would spell them out as letters
     .normalize('NFKD')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '');

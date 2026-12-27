@@ -78,20 +78,14 @@ function seed(targets) {
   }
 }
 
-// A spool that appeared mid-session beside another account's is judged by its own record times.
-function storedFor(target) {
-  const cache = baseline.loadCopy(target.appid, copyOf(target));
-  const otherAccount = cache?.copies && !cache.copies[copyOf(target)];
-  return target.firstSeenAfter && otherAccount ? null : cache;
-}
-
 async function handleChange(target, ctx) {
   try {
     await waitForFileStable(target.spoolFilePath);
     const records = readSpool(target.spoolFilePath);
     if (!records.length) return;
 
-    const known = baselineFor(target, storedFor(target), records);
+    // A spool that appeared mid-session beside another account's is judged by its own record times.
+    const known = baselineFor(target, baseline.loadCopy(target.appid, copyOf(target), Boolean(target.firstSeenAfter)), records);
 
     if (known) {
       const prev = new Set(known);

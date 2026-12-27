@@ -109,6 +109,41 @@ test('a second GOG account is not replayed by the first account writing', async 
   assert.deepEqual(ctx.sent, []);
 });
 
+test('a copy unreadable at start does not borrow the list of the other copy', async () => {
+  const first = spool('three', []);
+  const second = { ...spool('four', []), spoolFilePath: path.join(temp, 'spool', 'four', 'locked') };
+  Object.assign(first, { appid: '78' });
+  Object.assign(second, { appid: '78' });
+  writeSpool(first, [1]);
+  fs.mkdirSync(second.spoolFilePath);
+  ubisoft.seed([first, second]);
+  fs.rmdirSync(second.spoolFilePath);
+  writeSpool(second, [2, 3]);
+  const ctx = context();
+  await ubisoft.handleChange(second, ctx);
+  assert.deepEqual(ctx.sent, [], 'its old unlocks are its first observation');
+  writeSpool(second, [2, 3, 4]);
+  await ubisoft.handleChange(second, ctx);
+  assert.deepEqual(ctx.sent.map(String), ['4']);
+});
+
+test('a moved copy, alone again, inherits the stored list even after it once sat beside another', () => {
+  const baseline = cache('moved');
+  baseline.saveCopy('g', 'a', ['1']);
+  baseline.needsSeed('g', 'b', true);
+  assert.equal(baseline.loadCopy('g', 'b'), null);
+  baseline.needsSeed('g', 'b', false);
+  assert.deepEqual(baseline.loadCopy('g', 'b').unlocked, ['1']);
+});
+
+test('a copy that appears while watching is new even when another install holds its unlocks', () => {
+  const baseline = cache('appeared');
+  baseline.save('g', ['1']);
+  assert.deepEqual(baseline.loadCopy('g', 'b', true).unlocked, ['1'], 'a list from before copies is still inherited');
+  baseline.saveCopy('g', 'a', ['1']);
+  assert.equal(baseline.loadCopy('g', 'b', true), null);
+});
+
 // Header, two delimiters and no trophy record: a valid TROPUSR.DAT for an empty set.
 function emptyUserData() {
   const delim = Buffer.from('0400000050', 'hex');

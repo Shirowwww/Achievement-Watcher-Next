@@ -165,6 +165,14 @@ test('no account, or a game without achievements, ends the poll without a reques
   }
 });
 
+test('a list Epic did not confirm is asked for again, not taken for a game without achievements', async (t) => {
+  const b = bench(t, { answers: [reply({})], schema: { productId: '', unanswered: true, list: SCHEMA.list } });
+  b.polling.start(b.running);
+  await b.settle();
+  assert.equal(b.lines.filter((line) => /not followed live/.test(line)).length, 0);
+  b.polling.stop();
+});
+
 test('the source turned off is never asked', async (t) => {
   const b = bench(t, { answers: [reply({})], enabled: false });
   b.polling.start(b.running);

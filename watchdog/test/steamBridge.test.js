@@ -197,13 +197,14 @@ test('an emulator shortcut is matched by the game it opens in its launch options
 test('a Steam AppID or the exact title names a game when the exe cannot', (t) => {
   const dir = withDir(t);
   writeUserData(dir, {
-    games: [game('391540', 'UNDERTALE'), game('x360-4D5309C9', 'Forza Horizon (Pinyon Shift)'), game('uplay-8006', 'Far Cry', { steamappid: '3159330' })],
+    games: [game('391540', 'UNDERTALE'), game('x360-4D5309C9', 'Forza Horizon (Pinyon Shift)'), game('uplay-8006', 'Far Cry', { steamappid: '3159330' }), game('32330', 'LEGO™ Indiana Jones™')],
   });
   const bridge = bridgeFor(dir);
 
   assert.equal(ask(bridge, { steamAppId: 391540 }).game.name, 'UNDERTALE');
   assert.equal(ask(bridge, { steamAppId: '3159330' }).game.name, 'Far Cry');
   assert.equal(ask(bridge, { name: 'forza horizon - pinyon shift' }).game.name, 'Forza Horizon (Pinyon Shift)');
+  assert.equal(ask(bridge, { name: 'LEGO Indiana Jones' }).game.name, 'LEGO™ Indiana Jones™', 'a trademark sign is not part of the title');
   assert.equal(ask(bridge, { name: 'Forza' }).found, false, 'a partial title is not a match');
 });
 

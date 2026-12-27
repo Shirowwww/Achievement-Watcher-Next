@@ -121,6 +121,20 @@ test('both installs of the Desktop layout are found, every copy of a game includ
   assert.ok(sets.includes(layout.oldSet), 'the nested old copy is watched too');
 });
 
+test('a game first played in one install notifies trophies the other install already had', async () => {
+  const layout = desktopLayout('firstplay', { current: { appid: 'NPWR90009_00', unlocked: null }, old: { appid: 'NPWR90009_00', unlocked: [1] } });
+  const ctx = context();
+  await rpcs3Watch.start(ctx);
+  try {
+    await settle();
+    fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([1]));
+    await waitFor(() => ctx.sent.length > 0);
+    assert.deepEqual(ctx.sent.map((payload) => payload.achievementDisplayName), ['Good Karma']);
+  } finally {
+    rpcs3Watch.stop();
+  }
+});
+
 test('an unlock written to the current install notifies, with the old copy listed first', async () => {
   const layout = desktopLayout('unlock', { current: { appid: 'NPWR90002_00', unlocked: [] }, old: { appid: 'NPWR90002_00', unlocked: [] } });
   const ctx = context();

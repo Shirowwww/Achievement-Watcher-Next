@@ -154,7 +154,13 @@ function launch(recorder) {
     debug.warn('[clip] recorder helper was not found');
     return;
   }
-  const child = run(recorder.command, recorder.args, { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+  let child;
+  try {
+    child = run(recorder.command, recorder.args, { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+  } catch (err) {
+    onStartFailure(recorder, null, err);
+    return;
+  }
   recorder.child = child;
   try {
     // The recorder must never compete with the game for the CPU; its heavy work is on the GPU.
@@ -169,7 +175,10 @@ function launch(recorder) {
   }
   // A command written to a recorder that just died fails with EPIPE; its exit handler deals with it.
   if (child.stdin && typeof child.stdin.on === 'function') child.stdin.on('error', () => {});
-  child.on('error', (err) => debug.warn(`[clip] recorder failed to start: ${err.message || err}`));
+  child.on('error', (err) => {
+    if (child.pid === undefined) onStartFailure(recorder, child, err);
+    else debug.warn(`[clip] recorder error: ${err.message || err}`);
+  });
   child.on('exit', (code) => onExit(recorder, child, code));
   if (recorder.engine === 'aw-next-clip') superviseRecorder(recorder, child);
   debug.log(`[clip] recorder started for pid ${recorder.pid}: ${recorder.args.join(' ')}`);
@@ -244,7 +253,19 @@ function onExit(recorder, child, code) {
     launch(recorder);
     return;
   }
-  const what = hung ? 'was stuck' : `exited (${code})`;
+  restartLater(recorder, hung ? 'was stuck' : `exited (${code})`);
+}
+
+// A program an antivirus blocked or removed throws or reports an error, and never exits.
+function onStartFailure(recorder, child, err) {
+  debug.warn(`[clip] recorder failed to start: ${err.message || err}`);
+  if (recorder.child !== child) return;
+  recorder.child = null;
+  clearInterval(recorder.watcher);
+  if (!recorder.stopping) restartLater(recorder, 'did not start');
+}
+
+function restartLater(recorder, what) {
   if (recorder.restarts >= MAX_RESTARTS) {
     debug.warn(`[clip] recorder ${what} and was not restarted again for this game`);
     return;

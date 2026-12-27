@@ -131,13 +131,14 @@ async function handleChange(target, ctx, knownAtStart = new Set()) {
     const gameName = data.name || target.appid;
 
     const achievedNow = data.list.filter((t) => t.achieved);
-    const cache = baseline.loadCopy(target.appid, copyOf(target));
+    const appeared = !knownAtStart.has(copyOf(target));
+    const cache = baseline.loadCopy(target.appid, copyOf(target), appeared);
     const hasBaseline = !!(cache && Array.isArray(cache.unlocked));
     const prev = new Set(hasBaseline ? cache.unlocked.map(String) : []);
     const fresh = achievedNow.filter((t) => !prev.has(String(t.id)));
     const copiedIn = !hasBaseline && fresh.length > kit.COPIED_IN_UNLOCKS;
 
-    if ((hasBaseline || !knownAtStart.has(pathKey(target.trophyDir))) && !copiedIn) {
+    if ((hasBaseline || appeared) && !copiedIn) {
       let delay = 0;
       for (const t of fresh) {
         debug.log(`[rpcs3] Unlocked: ${gameName} - ${t.displayName}`);
