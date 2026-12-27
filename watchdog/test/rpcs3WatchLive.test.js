@@ -188,6 +188,26 @@ test('a set already on disk at start is not replayed on its first write', async 
   }
 });
 
+test('the same holds for an install saved through a link to its folder', async () => {
+  const layout = desktopLayout('linked', { current: { appid: 'NPWR90007_00', unlocked: [1] }, old: { appid: 'NPWR90008_00', unlocked: [] } });
+  const link = path.join(temp, 'rpcs3-link');
+  fs.symlinkSync(layout.install, link, 'junction');
+  fs.writeFileSync(path.join(process.env.AW_USER_DATA, 'cfg', 'userdir.db'), JSON.stringify([{ path: link, enabled: true }]));
+  const ctx = context();
+  await rpcs3Watch.start(ctx);
+  try {
+    await settle();
+    fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([1]));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    assert.equal(ctx.sent.length, 0, 'an old trophy is not announced');
+    fs.writeFileSync(path.join(layout.currentSet, 'TROPUSR.DAT'), userData([0, 1]));
+    await waitFor(() => ctx.sent.length > 0);
+    assert.deepEqual(ctx.sent.map((payload) => payload.achievementDisplayName), ['Platinum']);
+  } finally {
+    rpcs3Watch.stop();
+  }
+});
+
 test('a start with no trophy folder logs one line instead of returning silently', async (t) => {
   fs.mkdirSync(path.join(process.env.AW_USER_DATA, 'cfg'), { recursive: true });
   fs.writeFileSync(path.join(process.env.AW_USER_DATA, 'cfg', 'userdir.db'), JSON.stringify([{ path: path.join(temp, 'empty'), enabled: true }]));

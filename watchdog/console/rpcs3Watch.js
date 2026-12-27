@@ -11,6 +11,7 @@ const { createBaselineCache } = require('../util/baselineCache.js');
 const moment = require('moment');
 const debug = require('../util/log.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
+const { longPath } = require('../util/longPath.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const kit = require('./watcherKit.js');
 const { trophyGradeOf, platinumFields } = require(sharedAppModulePath('parser/trophyGrade.js'));
@@ -193,10 +194,12 @@ module.exports.start = async (ctx) => {
 
   // The whole trophy folder, so a set created or rewritten after start is seen too.
   for (const root of roots) {
+    // Events carry the real path (links and short names resolved); sets are known under the saved one.
+    const realRoot = longPath(root);
     const w = watchers.open(root, { recursive: true }, (evt, name) => {
       if (evt !== 'update') return;
       if (String(path.basename(name || '')).toUpperCase() !== USER_FILE) return;
-      const trophyDir = path.dirname(name);
+      const trophyDir = path.join(root, path.relative(realRoot, path.dirname(name)));
       if (!fs.existsSync(path.join(trophyDir, SCHEMA_FILE))) return;
       const target = { appid: path.basename(trophyDir), trophyDir };
       changes.run(pathKey(trophyDir), () => handleChange(target, ctx, knownAtStart));
