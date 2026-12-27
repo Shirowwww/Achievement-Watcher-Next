@@ -704,14 +704,18 @@ async function learnOwnPlatinums(games) {
   const trophyMode = rarityGrading().mode === rarityTiers.MODE_TROPHY;
   for (const game of changed) {
     const summary = $(gameElements.get(String(game.appid)) || []).find('.library-achievement-summary');
-    const earned = trophyMode && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf, soloAsideOf(game)) !== null;
+    const earned = trophyMode && platinumEarnedAt(game, linkedTrophyType, achievementCategoryOf, soloAsideOf(game), platinumScopeSetting()) !== null;
     if (earned) summary.attr('data-platinum', 'true');
     else summary.removeAttr('data-platinum');
   }
 }
 
-const linkedTrophyType = (game, achievement) =>
+const ownTrophyType = (game, achievement) =>
   linkedTrophyOf(game, achievement)?.type || (achievement && ownPlatinumName(game) === String(achievement.name) ? 'P' : undefined);
+const platinumScopeSetting = () => platinumScope.normalizeScope(app.config?.notification?.platinumScope);
+// The letter to show: with "DLC included", a platinum earned before the rest of the list is an ordinary achievement.
+const linkedTrophyType = (game, achievement) =>
+  platinumScope.trophyTypeInScope(ownTrophyType(game, achievement), achievement, game.achievement.list, platinumScopeSetting());
 
 const raStatus = require(path.join(appPath, 'util/retroAchievementsStatus.js'));
 const isRetroAchievementsGame = (game) => String((game && game.source) || '') === 'RetroAchievements';
@@ -756,9 +760,6 @@ function paintRetroAchievementsHeader(game) {
 // The DLC an achievement belongs to ('' for the base game): its own set, else its linked trophy's group.
 // Shared by the achievement page's sections and the library's "100% base game" filter.
 const achievementCategoryOf = (game, achievement) => achievement.category || (linkedTrophyOf(game, achievement) || {}).group;
-// The same, for the platinum: in the "DLC included" choice the whole list counts, so nothing is set aside.
-const platinumCategoryOf = (game, achievement) =>
-  platinumScope.normalizeScope(app.config?.notification?.platinumScope) === 'all' ? '' : achievementCategoryOf(game, achievement);
 
 // What a game's solo platinum leaves out (ui/soloPlatinum.js), or null.
 const soloAsideOf = (game) => (soloPlatinum.isOn(game.appid) ? soloPlatinum.asideFor(game.appid) : null);
@@ -799,8 +800,8 @@ function psnPlatinumRow(game, baseGroup) {
   const platinum = linkedPlatinumOf(game);
   const list = game.achievement.list;
   if (!platinum || list.some((achievement) => linkedTrophyType(game, achievement) === 'P')) return null;
-  // As on the console, the platinum is the base game's: its DLC sets are left aside.
-  const earned = list.length > 0 ? platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf) : null;
+  // As on the console, the platinum is the base game's, unless Settings makes it wait for the DLC.
+  const earned = list.length > 0 ? platinumEarnedAt(game, linkedTrophyType, achievementCategoryOf, null, platinumScopeSetting()) : null;
   const achieved = earned !== null;
   const earnedAt = earned || 0;
   const groupAttr = Number.isInteger(baseGroup) ? ` data-group="${baseGroup}"` : '';
@@ -974,7 +975,8 @@ function trophyStatsFor(installedOnly, games = libraryScopeGames()) {
     isStarted: hasBeenLaunched,
     rarityOf: trophyRarityOf,
     trophyTypeOf: linkedTrophyType,
-    categoryOf: platinumCategoryOf,
+    categoryOf: achievementCategoryOf,
+    scope: platinumScopeSetting(),
     asideOf: soloAsideOf,
     ...rarityGrading(),
   });
@@ -4885,7 +4887,7 @@ function isPerfectTile(game) {
   const mode = app.config?.achievement?.libraryPerfectGlow;
   if (libraryFilter.isPerfect(countedGame(game), mode, achievementCategoryOf)) return true;
   const aside = libraryFilter.normalizePerfectMode(mode) === 'off' ? null : soloAsideOf(game);
-  return Boolean(aside) && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf, aside) !== null;
+  return Boolean(aside) && platinumEarnedAt(game, linkedTrophyType, achievementCategoryOf, aside, platinumScopeSetting()) !== null;
 }
 
 // A RetroAchievements game beaten but not at 100% wears its own, quieter frame. "Perfect games: off"
@@ -6741,7 +6743,7 @@ var app = {
               : progressLabel;
             // In trophy mode a game with its platinum wears the platinum colour on its trophy icon.
             const platinumAttr =
-              hasAchievements && rarityGrading().mode === rarityTiers.MODE_TROPHY && platinumEarnedAt(game, linkedTrophyType, platinumCategoryOf, soloAsideOf(game)) !== null
+              hasAchievements && rarityGrading().mode === rarityTiers.MODE_TROPHY && platinumEarnedAt(game, linkedTrophyType, achievementCategoryOf, soloAsideOf(game), platinumScopeSetting()) !== null
                 ? ' data-platinum="true"'
                 : '';
             // Accessible names for the three icon-only controls on a tile.

@@ -98,6 +98,10 @@ renamed in 3.9.0 and the history is kept under one file.
 
 ### Fixed
 
+- **Platinum requires: DLC included now waits for every achievement.** A game with an achievement for its
+  original list, such as Rocket League, showed its platinum as soon as that one was earned, DLC left or
+  not. It now counts as an ordinary achievement until the whole list is done, and the platinum popup comes
+  then, once.
 - **The library no longer empties at a start that follows a visit to Settings.** The stored library was
   taken for one built with other settings, so nothing showed until a whole scan had ended.
 - **A game installed while the AW Next window was closed could show no achievements for three days.** With

@@ -1602,9 +1602,19 @@ var app = {
             // The game's own "every achievement" one, popped as the platinum in place of the 100% one.
             if (game.__platinumLike === undefined) game.__platinumLike = platinumLikeForGame(game, self.options.achievement.lang, rarityMap);
             const platinumOn = self.options.notification.platinum !== false;
-            const platinumLike = platinumOn ? game.__platinumLike : null;
+            // With "DLC included", neither is the platinum before the whole list is done.
+            const wholeTotal = requiredCount(game.achievement.list);
+            const ownStands = platinumScope.standsForPlatinum(
+              self.options.notification.platinumScope,
+              wholeTotal > 0 && requiredUnlockedCount(achievements, schemaIndex) >= wholeTotal
+            );
+            const platinumLike = platinumOn && ownStands ? game.__platinumLike : null;
             // The achievement tied to the PlayStation platinum pops as the platinum, as on the live paths.
-            const platinumTwin = platinumOn ? psnTrophyLink.platinumTwinName(psnLink) : null;
+            const platinumTwin = platinumOn && ownStands ? psnTrophyLink.platinumTwinName(psnLink) : null;
+            const gradeOf = (achievementName) => {
+              const grade = psnTrophyLink.linkedGrade(self.options, psnLink, achievementName);
+              return grade === 'platinum' && !ownStands ? undefined : grade;
+            };
             // Without either, a "collect all" achievement whose unlock brings the game to 100% is its platinum.
             const completesNow =
               platinumTotal > 0 && platinumPrevUnlocked < platinumTotal && requiredUnlockedCount(achievements, schemaIndex, platinumInScope) >= platinumTotal;
@@ -1743,7 +1753,7 @@ var app = {
                           icon: notificationAchievementIcon(game, ach, true),
                           gameIcon: notificationGameIcon(game),
                           image: notificationHeader(game),
-                          trophyGrade: psnTrophyLink.linkedGrade(self.options, psnLink, ach.name),
+                          trophyGrade: gradeOf(ach.name),
                           // Counted like the platinum, so the enlarged popup's bar reaches 100% with it.
                           gameProgress:
                             platinumTotal > 0
@@ -1833,6 +1843,10 @@ var app = {
 
             // Fire a dedicated Platinum toast when this scan flips the game to 100%.
             const platinumNowUnlocked = requiredUnlockedCount(achievements, schemaIndex, platinumInScope);
+            // With "DLC included", one earned on an earlier read popped as an ordinary unlock.
+            const ownPoppedBefore =
+              platinumScope.normalizeScope(self.options.notification.platinumScope) !== 'all' &&
+              [platinumLike, platinumTwin].some((name) => name && previousIndex.get(name)?.Achieved);
             if (
               platinumNewUnlock &&
               platinumTotal > 0 &&
@@ -1840,7 +1854,7 @@ var app = {
               platinumNowUnlocked >= platinumTotal &&
               self.options.notification.platinum !== false &&
               // Its own platinum achievement popped as the platinum, now or on an earlier read.
-              !(platinumLikeShown || [platinumLike, platinumTwin].some((name) => name && previousIndex.get(name)?.Achieved))
+              !(platinumLikeShown || ownPoppedBefore)
             ) {
               debug.log(`Platinum (100%): ${game.name}`);
               const wdStrings = notifyStrings.forLang(self.options.achievement.lang);

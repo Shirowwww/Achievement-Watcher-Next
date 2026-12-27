@@ -9,6 +9,7 @@
   base game by default (util/platinumScope.js). A game tied to its PlayStation list uses the real one.
   Each unlock also carries the game's progress for the enlarged popup's bar (`gameProgress`), counted
   over what the platinum waits for, as watchdog.js counts it for a save-file game.
+  With "DLC included", its own platinum achievement is an ordinary unlock until the whole list is done.
 */
 
 const notifyStrings = require('./notifyStrings.js');
@@ -18,6 +19,7 @@ const platinumLike = require(sharedAppModulePath('util/platinumLike.js'));
 const platinumScope = require(sharedAppModulePath('util/platinumScope.js'));
 const soloPlatinum = require(sharedAppModulePath('parser/soloPlatinum.js'));
 
+const scopeOf = (options) => platinumScope.normalizeScope(options && options.notification && options.notification.platinumScope);
 const platinumOn = (options) => !(options && options.notification && options.notification.platinum === false);
 
 const isComplete = (completion) =>
@@ -45,12 +47,25 @@ function ownPlatinumName(unlock, completion) {
   return list ? platinumLike.platinumNameOf({ appid: unlock.appid, achievement: { list } }) : null;
 }
 
+// Whether this unlock is the game's own platinum achievement, or the twin of its PlayStation one.
+function isOwnPlatinum(unlock, completion) {
+  const name = String(unlock.achievementName);
+  return psnTrophyLink.platinumTwinName(psnTrophyLink.readLink(unlock.appid)) === name || ownPlatinumName(unlock, completion) === name;
+}
+
+const wholeListDone = (completion) =>
+  listOf(completion) ? platinumScope.wholeListEarned(listOf(completion), (achievement) => achievement.earned) : isComplete(completion);
+
+function asOrdinaryUnlock({ notificationType: _type, realPlatinum: _real, trophyGrade, ...unlock }) {
+  return trophyGrade && trophyGrade !== 'platinum' ? { ...unlock, trophyGrade } : unlock;
+}
+
 // The achievements the platinum waits for, or null for a watcher that only counts.
 function requiredOf(options, completion, link, aside) {
   const list = listOf(completion);
   if (!list) return null;
   const inScope = platinumScope.platinumFilter(list, {
-    scope: options && options.notification && options.notification.platinumScope,
+    scope: scopeOf(options),
     categoryOf: (achievement) => achievement.category || psnTrophyLink.linkedGroup(options, link, achievement.name),
     aside,
   });
@@ -94,8 +109,8 @@ function platinumPopup(options, unlock) {
   const link = psnTrophyLink.readLink(rest.appid);
   const aside = soloPlatinum.asideFor(rest.appid);
   // A list whose own achievement is the platinum already popped it with that unlock. A solo platinum
-  // comes without it, unless it is earned already.
-  const own = psnTrophyLink.platinumTwinName(link) || ownPlatinumName(rest, completion);
+  // comes without it, unless it is earned already. With "DLC included" it popped as an ordinary unlock.
+  const own = scopeOf(options) === 'all' ? null : psnTrophyLink.platinumTwinName(link) || ownPlatinumName(rest, completion);
   if (own && (!aside || (listOf(completion) || []).some((entry) => entry.name === own && entry.earned))) return null;
   if (!completesPlatinum(options, rest, completion, link, aside)) return null;
   const real = aside ? null : psnTrophyLink.linkedPlatinum(link);
@@ -126,14 +141,19 @@ function withCompletionPopup(notify, getOptions) {
   return async (payload, opts) => {
     const { completion, ...told } = payload || {};
     const options = getOptions();
-    const unlock = told.gameProgress || !completion ? told : { ...told, gameProgress: gameProgressOf(options, completion, psnTrophyLink.readLink(told.appid), soloPlatinum.asideFor(told.appid)) };
+    const counted = told.gameProgress || !completion ? told : { ...told, gameProgress: gameProgressOf(options, completion, psnTrophyLink.readLink(told.appid), soloPlatinum.asideFor(told.appid)) };
     const title = notifyStrings.forLang(options && options.achievement && options.achievement.lang).platinumTitle;
+    const key = `${told.source}:${told.appid}`;
+    const ownInAll = scopeOf(options) === 'all' && isOwnPlatinum(told, completion);
+    // Told after the unlock that completed the list, it would be a second platinum.
+    const held = ownInAll && (!wholeListDone(completion) || (completed.has(key) && !soloPlatinum.asideFor(told.appid)));
+    const unlock = held ? asOrdinaryUnlock(counted) : counted;
+    if (ownInAll && !held) completed.add(key);
     // The game's own platinum achievement pops as the platinum, in place of a normal popup.
-    const own = platinumOn(options) && unlock.notificationType !== 'platinum' ? ownPlatinumName(unlock, completion) : null;
+    const own = !held && platinumOn(options) && unlock.notificationType !== 'platinum' ? ownPlatinumName(unlock, completion) : null;
     if (own && own === String(unlock.achievementName)) {
       return notify({ ...unlock, notificationType: 'platinum', realPlatinum: true }, withPlatinumAttribution(opts, unlock.gameDisplayName, title));
     }
-    const key = `${unlock.source}:${unlock.appid}`;
     if (!completed.has(key) && finalCollectAll(options, unlock, completion)) {
       completed.add(key);
       return notify({ ...unlock, notificationType: 'platinum', realPlatinum: true }, withPlatinumAttribution(opts, unlock.gameDisplayName, title));

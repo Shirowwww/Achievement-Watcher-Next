@@ -62,7 +62,7 @@ function ownPlatinumsOf(game) {
   const list = achievementsOf(game);
   const english = new Map((cachedEnglishList(String(game.steamappid || game.appid)) || []).filter(Boolean).map((entry) => [String(entry.name), entry]));
   return list
-    .filter((entry) => linkedTrophyType(game, entry) === 'P' || entry.type === 'P' || platinumLike.isFinalCollectAll(entry, list, { completesGame: true, english: english.get(String(entry.name)) || null }))
+    .filter((entry) => ownTrophyType(game, entry) === 'P' || entry.type === 'P' || platinumLike.isFinalCollectAll(entry, list, { completesGame: true, english: english.get(String(entry.name)) || null }))
     .map((entry) => String(entry.name));
 }
 

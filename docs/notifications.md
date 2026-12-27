@@ -227,6 +227,8 @@ and the notifications.
   the real platinum shows with its name and icon. PlayStation emulators keep their own trophies.
 - By default the platinum comes once the base game is done, as on PlayStation, without the DLC.
   **Settings > Notification > Platinum requires** switches between **Base game** and **DLC included**.
+  With **DLC included**, a game's own platinum achievement earned before the rest of the list shows as an
+  ordinary achievement. The platinum comes when everything is unlocked.
 - **Settings > Notification > PlayStation trophy pictures** (off by default) gives an unlock the picture
   of its PlayStation trophy when that picture has no background. Many trophies are plain squares too:
   those, and games with no PlayStation list, keep their usual picture.

@@ -33,4 +33,22 @@ function platinumFilter(list, { scope = DEFAULT_SCOPE, categoryOf = (achievement
   return solo === 0 || solo === real.length ? inScope : isSolo;
 }
 
-module.exports = { SCOPES, DEFAULT_SCOPE, normalizeScope, platinumFilter };
+// Whether every achievement of the list is earned, those Steam removed aside.
+function wholeListEarned(list, isEarned = (achievement) => Boolean(achievement.Achieved)) {
+  const real = (Array.isArray(list) ? list : []).filter((achievement) => achievement && !achievement.removed);
+  return real.length > 0 && real.every(isEarned);
+}
+
+/**
+ * Whether an earned achievement standing for the platinum (the game's own "earn them all" one, the twin
+ * of a PlayStation platinum) is one yet: 'all' makes it wait for the rest of the list.
+ */
+const standsForPlatinum = (scope, listDone) => normalizeScope(scope) !== 'all' || Boolean(listDone);
+
+// The trophy letter to show for such an achievement: none while it waits, so it keeps its rarity grade.
+function trophyTypeInScope(type, achievement, list, scope) {
+  const waits = type === 'P' && Boolean(achievement && achievement.Achieved) && !standsForPlatinum(scope, wholeListEarned(list));
+  return waits ? undefined : type;
+}
+
+module.exports = { SCOPES, DEFAULT_SCOPE, normalizeScope, platinumFilter, wholeListEarned, standsForPlatinum, trophyTypeInScope };
