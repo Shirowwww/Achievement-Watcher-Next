@@ -634,10 +634,11 @@ function applyLibrarySort(state) {
   });
 }
 
-// A tile's play date moved: "recently played" takes the new order, any other sort stays put.
-window.resortPlayedLibrary = () => {
+// A tile's date moved ('played' or 'time', the last unlock): the sort on that date takes the new
+// order, any other stays put.
+window.resortLibraryFor = (mode) => {
   const state = librarySortState();
-  if (state.mode !== 'played') return;
+  if (state.mode !== mode) return;
   const focused = document.activeElement;
   const gamelist = $('#game-list ul');
   sort(gamelist, librarySort.sortOptions(state));

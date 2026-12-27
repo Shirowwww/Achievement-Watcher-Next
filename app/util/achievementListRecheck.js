@@ -7,18 +7,44 @@
 */
 
 const fs = require('fs');
+const path = require('path');
 
 // A save naming achievements the cached list lacks re-checks it at most this often: a save whose
 // entries were renamed for good misses on every scan.
 const UNKNOWN_RECHECK_MS = 24 * 60 * 60 * 1000;
 
+const isBlank = (text) => !text || String(text).trim() === '';
+
+/*
+  A list first read while Steam was out of reach holds English texts, and only blanks were ever
+  patched: Steam's own text replaces them. One Steam only has in English never undoes a translation.
+*/
+function takeSteamTexts(ach, fresh, english) {
+  let changed = false;
+  for (const field of ['displayName', 'description']) {
+    const text = fresh[field];
+    const own = ach.sourceText && ach.sourceText[field] !== undefined ? ach.sourceText[field] : ach[field];
+    if (isBlank(text) || isBlank(own) || text === own || (english && english[field] === text)) continue;
+    ach[field] = text;
+    // A machine translation (util/machineTranslation.js) of the text just replaced goes with it.
+    if (ach.sourceText) {
+      const { [field]: _replaced, ...rest } = ach.sourceText;
+      if (Object.keys(rest).length) ach.sourceText = rest;
+      else delete ach.sourceText;
+    }
+    changed = true;
+  }
+  return changed;
+}
+
 // Merges a fresh fetch into the cached list (matched by apiName): patches blank fields, takes Steam's
-// sets and archive flags, and appends achievements missing from `list`. Mutates in place; never
+// texts, sets and archive flags, and appends achievements missing from `list`. Mutates in place; never
 // drops an entry, so a short/failed fetch can't delete unlocked history (one Steam dropped is marked).
-function reconcileAchievementList(list, fresh) {
+function reconcileAchievementList(list, fresh, { english = null } = {}) {
   if (!Array.isArray(list) || !Array.isArray(fresh) || fresh.length === 0) return { changed: false, addedCount: 0 };
   let changed = false;
   const freshByName = new Map(fresh.filter((a) => a && a.name != null).map((a) => [String(a.name).toUpperCase(), a]));
+  const englishByName = new Map((english || []).filter((a) => a && a.name != null).map((a) => [String(a.name).toUpperCase(), a]));
   for (const ach of list) {
     const f = freshByName.get(String(ach.name).toUpperCase());
     if (!f) continue;
@@ -34,6 +60,7 @@ function reconcileAchievementList(list, fresh) {
       ach.hidden = f.hidden;
       changed = true;
     }
+    if (typeof f.archived === 'boolean' && takeSteamTexts(ach, f, englishByName.get(String(ach.name).toUpperCase()))) changed = true;
     // Steam's own sets and archive flags (only Steam's schema sources carry `archived`) win.
     if (typeof f.archived === 'boolean' && !!ach.archived !== f.archived) {
       ach.archived = f.archived;
@@ -117,10 +144,13 @@ async function recheckCachedList({ filePath, list, fetchSchema, log = () => {}, 
     return known;
   }
   if (fresh.length === 0) return known;
+  // Beside each language's folder of cached lists sits the English one.
+  const englishFile = path.join(path.dirname(filePath), '..', 'english', path.basename(filePath));
+  const english = path.resolve(englishFile) === path.resolve(filePath) ? null : readCachedRecord(englishFile)?.achievement.list;
   // Read again: the app may have rewritten the file while Steam was being asked.
   const latest = readCachedRecord(filePath);
   if (latest) {
-    reconcileAchievementList(latest.achievement.list, fresh);
+    reconcileAchievementList(latest.achievement.list, fresh, { english });
     latest.achievement.total = latest.achievement.list.length;
     latest.unknownCheckedAt = now;
     // The list is no longer empty, so the "publishes none" verdict (steam.js) no longer holds.
@@ -132,7 +162,7 @@ async function recheckCachedList({ filePath, list, fetchSchema, log = () => {}, 
       log(`could not save the re-checked achievement list: ${err.code || err.message || err}`);
     }
   }
-  const { addedCount } = reconcileAchievementList(list, fresh);
+  const { addedCount } = reconcileAchievementList(list, fresh, { english });
   if (addedCount) log(`picked up ${addedCount} new achievement(s) the save already had`);
   return known + addedCount;
 }

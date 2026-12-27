@@ -53,6 +53,7 @@ test('the renderer matches either appid and moves both the tile and the profile 
   assert.match(handler, /findLiveReportTarget\(appid, steamappid, ach_data\.name\)/);
   assert.match(sliceFunction(renderer, 'function findLiveGame('), /const ids = \[appid, steamappid\]/);
   assert.match(handler, /paintTileProgress\(game\)/);
+  assert.match(handler, /resortLibraryFor\?\.\('time'\)/);
   assert.match(handler, /refreshProfileStats\(\)/);
   assert.match(handler, /UnlockTime = Number\(ach_data\.UnlockTime\) \|\| Date\.now\(\) \/ 1000/);
 });
@@ -99,5 +100,5 @@ test('a session takes the same three hops when it starts and once it is saved', 
   assert.notEqual(start, -1);
   const handler = renderer.slice(start, renderer.indexOf('\n});', start));
   assert.match(handler, /paintLastPlayed\(game\.appid, lastplayed\)/);
-  assert.match(handler, /resortPlayedLibrary/);
+  assert.match(handler, /resortLibraryFor\?\.\('played'\)/);
 });

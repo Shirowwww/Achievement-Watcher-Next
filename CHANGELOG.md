@@ -298,6 +298,18 @@ renamed in 3.9.0 and the history is kept under one file.
   Steam game, and an Xbox, EA or Epic game no longer disappears beside a leftover Steam save.
 - **Overlay with two games open.** Closing one now hands the overlay to the game still running.
 - **Playtime across sleep.** The hours the PC spends asleep are no longer counted.
+- **Advanced steam_settings since 26 December.** The generator's new release has one download per
+  processor, and AW Next took the ARM one, which no usual PC can start. It now takes yours, and replaces a
+  wrong one already downloaded. When GitHub cannot be reached, the version already there is used, and the
+  message names GitHub instead of a failed Steam sign-in.
+- **Achievement texts stuck in English.** When Steam was out of reach the first time a game was read, its
+  English texts stayed for good, in the library and in the files written for the emulator. Steam's own text
+  in your language now replaces them.
+- **Controller vibration.** An unlock sent the vibration order to the controller without a pause for two and
+  a half seconds, which may be what made an Xbox controller drop off its wireless adapter. It is now sent ten
+  times a second.
+- **Library sorted by latest unlock.** A game moves up as soon as it unlocks something, and its tile shows
+  the new achievement without a refresh.
 - **The gamepad shortcut that enlarges a popup** now works.
 
 ### Performance

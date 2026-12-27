@@ -16,7 +16,11 @@ const humanizeDuration = require('humanize-duration');
 // Load the optional rumble dependency only when needed: XInput on Windows, kernel force feedback elsewhere.
 let xinputPromise = null;
 const loadXinput = () => xinputPromise || (xinputPromise = import('xinput-ffi').catch(() => null));
-const loadRumble = () => (process.platform === 'win32' ? loadXinput() : Promise.resolve(require('./util/evdevRumble.js')));
+async function vibratePad() {
+  if (process.platform !== 'win32') return require('./util/evdevRumble.js').rumble();
+  const xinput = await loadXinput();
+  return xinput && require('./util/xinputRumble.js').rumble(xinput);
+}
 
 const { sharedAppModulePath } = require('./util/sharedAppModule.js');
 const { optionsFile } = require(sharedAppModulePath('util/dataLayout.js'));
@@ -258,8 +262,7 @@ async function runTest(kind, { rumble = true, game = null } = {}) {
   }
 
   if (rumble && options.notification.rumble) {
-    const pad = await loadRumble();
-    if (pad) pad.rumble().catch(() => {});
+    vibratePad().catch(() => {});
   }
 }
 

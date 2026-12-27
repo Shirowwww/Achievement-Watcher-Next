@@ -20,6 +20,8 @@ const RELEASE_API = 'https://api.github.com/repos/alex47exe/gse_fork_tools/relea
 const RELEASES_PAGE = 'https://github.com/alex47exe/gse_fork_tools/releases';
 const RECHECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const USER_AGENT = 'Achievement-Watcher';
+// How long the download may stay silent before it is tried again.
+const DOWNLOAD_TIMEOUT_MS = 30000;
 
 const noopLog = { log() {}, error() {} };
 
@@ -84,13 +86,62 @@ function findExe(dir) {
 function cachedTool(cacheDir, tag) {
   if (!tag || fs.existsSync(path.join(cacheDir, tag, EXTRACTING))) return null;
   const exe = findExe(path.join(cacheDir, tag));
-  return exe ? { tag, exe, dir: path.dirname(exe) } : null;
+  return exe && !isForeignArm(exe) ? { tag, exe, dir: path.dirname(exe) } : null;
+}
+
+// The newest release folder that can still run, for when the wanted one cannot be downloaded.
+function newestCachedTool(cacheDir) {
+  const tags = fs.readdirSync(cacheDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const tag of tags.sort().reverse()) {
+    const tool = cachedTool(cacheDir, tag);
+    if (tool) return tool;
+  }
+  return null;
+}
+
+const PE_ARM64 = 0xaa64;
+const ELF_ARM64 = 183;
+
+// An ARM64 build on another processor: it is there, and it can never start.
+function isForeignArm(exe, arch = process.arch) {
+  if (arch === 'arm64') return false;
+  const head = Buffer.alloc(4096);
+  try {
+    const fd = fs.openSync(exe, 'r');
+    try {
+      fs.readSync(fd, head, 0, head.length, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return false;
+  }
+  if (head.readUInt32BE(0) === 0x7f454c46) return head.readUInt16LE(18) === ELF_ARM64;
+  const pe = head.readUInt32LE(0x3c);
+  return head.readUInt16LE(0) === 0x5a4d && pe < head.length - 6 && head.readUInt32LE(pe) === 0x4550 && head.readUInt16LE(pe + 4) === PE_ARM64;
+}
+
+/*
+  The archive this machine runs. Since 2026_12_26 a release has one per system and processor
+  (generate_emu_config-win-arm64.zip, -win-x64.zip, -win-x86.zip); before, one per system.
+*/
+function pickAsset(released, { windows = IS_WINDOWS, arch = process.arch } = {}) {
+  const system = windows ? /(^|[^a-z])win/i : /linux/i;
+  const archive = windows ? /\.(7z|zip)$/i : /\.tar\.bz2$/i;
+  const archOf = (name) => (/arm64|aarch64/i.test(name) ? 'arm64' : /x64|x86_64|amd64/i.test(name) ? 'x64' : /x86|ia32|i[36]86/i.test(name) ? 'ia32' : null);
+  const wanted = [arch, null, ...(windows && arch !== 'ia32' ? ['x64', 'ia32'] : [])];
+  const candidates = (released || []).filter((asset) => archive.test(asset.name) && system.test(asset.name));
+  for (const kind of wanted) {
+    const found = candidates.find((asset) => archOf(asset.name) === kind);
+    if (found) return found;
+  }
+  return null;
 }
 
 async function downloadAndCache(cacheDir, tag, assetUrl) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-emucfg-dl-'));
   try {
-    const dl = await request.download(assetUrl, tmpDir);
+    const dl = await request.download(assetUrl, tmpDir, { timeout: DOWNLOAD_TIMEOUT_MS });
     if (!dl || !dl.path) throw new Error('download produced no file');
     const Seven = require('node-7z');
     const sevenBin = sevenZipBin();
@@ -187,7 +238,7 @@ async function resolveTool({ cacheDir, force = false, preferredTag = null, log =
   const cachedTag = readText(path.join(cacheDir, 'latest.txt'));
   const lastCheck = parseInt(readText(path.join(cacheDir, '.last-check')), 10) || 0;
   const fresh = Date.now() - lastCheck < RECHECK_TTL_MS;
-  const cached = cachedTool(cacheDir, cachedTag);
+  const cached = cachedTool(cacheDir, cachedTag) || newestCachedTool(cacheDir);
   const compatibleCached = preferredTag ? cachedTool(cacheDir, preferredTag) : null;
   if (compatibleCached && !force) return compatibleCached;
   // Most emulator tags have no matching tools release and never will; remember which 404'd so every
@@ -218,7 +269,7 @@ async function resolveTool({ cacheDir, force = false, preferredTag = null, log =
     if (!release) release = await request.getJson(RELEASE_API, { headers: { 'User-Agent': USER_AGENT }, timeout: 30000 });
   } catch (e) {
     if (cached) {
-      log.log(`[emucfg] GitHub unreachable (${e.message || e}); using cached ${cachedTag}`);
+      log.log(`[emucfg] GitHub unreachable (${e.message || e}); using cached ${cached.tag}`);
       return cached;
     }
     throw new Error(`Could not reach GitHub to fetch generate_emu_config: ${e.message || e}`, { cause: e });
@@ -241,25 +292,19 @@ async function resolveTool({ cacheDir, force = false, preferredTag = null, log =
   const released = (release && Array.isArray(release.assets) ? release.assets : []).filter(
     (a) => a && typeof a.browser_download_url === 'string' && typeof a.name === 'string'
   );
-  const assets = released.filter((a) => /\.(7z|zip)$/i.test(a.name));
-  // Off Windows only the release's own Linux build can run: gen_emu_cfg-Linux-Release.tar.bz2.
-  const linuxAsset = IS_WINDOWS ? null : released.find((a) => /linux/i.test(a.name) && /\.tar\.bz2$/i.test(a.name));
-  if (!IS_WINDOWS && !linuxAsset) {
-    if (cached) return cached;
-    throw new Error(`No Linux build in the latest gse_fork_tools release. Check ${RELEASES_PAGE}`);
-  }
-  const asset =
-    linuxAsset ||
-    assets.find((a) => /generate.*emu.*config/i.test(a.name) && /win/i.test(a.name)) ||
-    assets.find((a) => /generate.*emu.*config/i.test(a.name)) ||
-    assets.find((a) => /win/i.test(a.name)) ||
-    assets[0];
+  const asset = pickAsset(released);
   if (!asset) {
     if (cached) return cached;
-    throw new Error(`No suitable archive in the latest gbe_fork_tools release. Check ${RELEASES_PAGE}`);
+    throw new Error(`No build for this system in the latest gse_fork_tools release. Check ${RELEASES_PAGE}`);
   }
   log.log(`[emucfg] downloading generate_emu_config ${tag} (${asset.name})${preferredTag === tag ? ' matched to emulator build' : ''}`);
-  return downloadAndCache(cacheDir, tag, asset.browser_download_url);
+  try {
+    return await downloadAndCache(cacheDir, tag, asset.browser_download_url);
+  } catch (e) {
+    if (!cached) throw new Error(`Could not download generate_emu_config from GitHub: ${e.message || e}`, { cause: e });
+    log.log(`[emucfg] could not download ${tag} (${e.message || e}); using cached ${cached.tag}`);
+    return cached;
+  }
 }
 
 // Older builds wrote to <cwd>/output/<name-appid>; current GSE tools write beside the executable
@@ -604,4 +649,4 @@ function mergeIntoGame(srcSteamSettings, destSteamSettings, { overwrite = false 
 }
 
 module.exports = { ensureGenerateEmuConfig, hasSavedSignIn, generate, mergeIntoGame, pruneGeneratedOutputs };
-module.exports._internal = { resolveToolExe, isInsideDir, findExe, findGeneratedSteamSettingsForAppid, TOOL_NAME };
+module.exports._internal = { resolveToolExe, isInsideDir, findExe, findGeneratedSteamSettingsForAppid, TOOL_NAME, pickAsset, isForeignArm };

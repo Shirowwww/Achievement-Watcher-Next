@@ -108,6 +108,7 @@ function loadToaster({ overlayHost = 'ipc', reply = REPLY.ACCEPT, fullscreen = f
     './overlayAck.js': { ...overlayAck, wait: (id) => overlayAck.wait(id, 50) },
     '../util/log.js': { log: (line) => logs && logs.push(line), warn: () => {}, error: () => {} },
     '../util/regodit.js': require('../util/regodit.js'),
+    '../util/xinputRumble.js': require('../util/xinputRumble.js'),
     './spawnOverlay.js': {
       SpawnOverlayNotification: (args) => {
         calls.overlays.push(args);

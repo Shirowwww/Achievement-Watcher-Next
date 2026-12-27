@@ -275,3 +275,32 @@ test('forceRecheck still works even when disableAutoRefresh is on', async () => 
   assert.ok(game, 'a cached game must survive the forced re-check even with auto-refresh disabled');
   assert.ok(game.descBackfilledAt, 'an explicit "Check now" is not the automatic pass the toggle turns off');
 });
+
+/*
+  A Chinese player's hidden achievements stayed in English: the list was first read while Steam was
+  out of reach, and a text already there was never looked at again.
+*/
+test("reconcileAchievementList replaces a cached text with Steam's own", () => {
+  const list = [{ name: 'ACH_1', displayName: 'Fool', description: 'Become a mercenary.', hidden: 1 }];
+  const fresh = [{ name: 'ACH_1', displayName: '愚者', description: '成为一名雇佣兵。', hidden: 1, archived: false }];
+  assert.equal(steam.reconcileAchievementList(list, fresh).changed, true);
+  assert.equal(list[0].displayName, '愚者');
+  assert.equal(list[0].description, '成为一名雇佣兵。');
+  assert.equal(steam.reconcileAchievementList(list, fresh).changed, false);
+});
+
+test('reconcileAchievementList keeps a translation Steam only has in English, and a text Steam blanks', () => {
+  const list = [{ name: 'ACH_1', displayName: 'Le Fou', description: 'Devenir mercenaire.', hidden: 1 }];
+  const fresh = [{ name: 'ACH_1', displayName: 'Fool', description: '', hidden: 1, archived: false }];
+  steam.reconcileAchievementList(list, fresh, { english: [{ name: 'ach_1', displayName: 'Fool', description: 'Become a mercenary.' }] });
+  assert.equal(list[0].displayName, 'Le Fou');
+  assert.equal(list[0].description, 'Devenir mercenaire.');
+});
+
+test('a machine translation gives way to the text Steam has, and only for that field', () => {
+  const list = [{ name: 'ACH_1', displayName: 'Fou', description: 'Traduit.', sourceText: { displayName: 'Fool', description: 'Become a mercenary.' }, hidden: 1 }];
+  steam.reconcileAchievementList(list, [{ name: 'ACH_1', displayName: 'Fool', description: 'Devenir mercenaire.', archived: false }]);
+  assert.equal(list[0].displayName, 'Fou');
+  assert.equal(list[0].description, 'Devenir mercenaire.');
+  assert.deepEqual(list[0].sourceText, { displayName: 'Fool' });
+});

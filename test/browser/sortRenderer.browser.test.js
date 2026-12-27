@@ -621,7 +621,7 @@ test('one list merges both sections, sorts them together, filters and restores',
   });
 });
 
-test('a game that starts moves up "recently played" and leaves every other sort alone', { concurrency: 1, timeout: 180000 }, async (t) => {
+test('a game that starts or unlocks moves up the sort on that date and leaves every other alone', { concurrency: 1, timeout: 180000 }, async (t) => {
   await inContext(t, async (context) => {
     const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-sort-harness-'));
     try {
@@ -638,14 +638,27 @@ test('a game that starts moves up "recently played" and leaves every other sort 
           const before = order();
           const box = $('#games [data-appid="4"]').attr({ 'data-lastplayed': 99, tabindex: 0 }).data('lastplayed', 99);
           box[0].focus();
-          window.resortPlayedLibrary();
+          window.resortLibraryFor('played');
           return { before, after: order(), focused: document.activeElement === box[0] };
         };
-        return { played: start('played', { played: true, direction: 'desc' }), percent: start('percentage', { percent: true, direction: 'desc' }) };
+        const unlocked = () => {
+          localStorage.sortBy = 'time';
+          localStorage.sortDirection = 'desc';
+          window.runSortFixture({ time: true, direction: 'desc' });
+          const before = order();
+          $('#games > li').last().find('.game-box').attr('data-time', 9e9).data('time', 9e9);
+          window.resortLibraryFor('played');
+          const untouched = order();
+          window.resortLibraryFor('time');
+          return { before, untouched, after: order() };
+        };
+        return { unlocked: unlocked(), played: start('played', { played: true, direction: 'desc' }), percent: start('percentage', { percent: true, direction: 'desc' }) };
       });
       assert.equal(result.played.before.at(-1), 'd');
       assert.equal(result.played.after[0], 'd');
       assert.equal(result.played.focused, true);
+      assert.equal(result.unlocked.untouched, result.unlocked.before);
+      assert.equal(result.unlocked.after[0], result.unlocked.before.at(-1), 'the game that just unlocked leads "latest unlock"');
       assert.equal(result.percent.after, result.percent.before);
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });

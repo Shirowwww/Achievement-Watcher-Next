@@ -104,6 +104,8 @@ function normalizeProgress(progress) {
 // the pinned koffi 3.x when writing DWORDs, so the Watchdog must never import it.
 const { loadRegodit: loadRegedit } = require('../util/regodit.js');
 
+const xinputRumble = require('../util/xinputRumble.js');
+
 let xinputPromise = null;
 const loadXinput = () =>
   xinputPromise ||
@@ -617,14 +619,15 @@ module.exports = async (message, option = {}) => {
       }
 
       if (options.rumble && !muted) {
-        const xinput = process.platform === 'win32' ? await loadXinput() : require('../util/evdevRumble.js');
-        if (xinput) {
+        const xinput = process.platform === 'win32' ? await loadXinput() : null;
+        const vibrate = process.platform === 'win32' ? xinput && (() => xinputRumble.rumble(xinput)) : () => require('../util/evdevRumble.js').rumble();
+        if (vibrate) {
           // A queued toast rumbles when its turn comes; with no toast there is no queue to wait for.
           const queuePosition = deliverToast ? Number(message.delay) || 0 : 0;
           const duration = queuePosition > 0 ? await toastSeconds() : 0;
           setTimeout(function () {
             debug.log('XInput Rumble');
-            xinput.rumble({ forceStateWhileRumble: true }).catch((err) => {
+            vibrate().catch((err) => {
               debug.warn(err);
             });
           }, duration * 1000 * queuePosition);

@@ -5772,7 +5772,7 @@ ipcRenderer.on('game-session', (event, { appid, steamappid, startedAt } = {}) =>
   rememberLaunched(game.appid, { lastplayed });
   paintLastPlayed(game.appid, lastplayed);
   paintTilePlaytime(game.appid);
-  window.resortPlayedLibrary?.();
+  window.resortLibraryFor?.('played');
 });
 
 ipcRenderer.on('achievement-unlock', (event, { appid, steamappid, ach_data } = {}) => {
@@ -5786,6 +5786,7 @@ ipcRenderer.on('achievement-unlock', (event, { appid, steamappid, ach_data } = {
     game.achievement.unlocked += 1;
     paintTileProgress(game);
     paintPerfectTile(game);
+    window.resortLibraryFor?.('time');
     refreshProfileStats();
   }
   updateGamePage(game.appid);
@@ -6197,6 +6198,28 @@ function paintTileProgress(game) {
   if (!text) return;
   text.setAttribute('title', summary);
   text.querySelector('.library-scroll-content').textContent = summary;
+  paintLatestUnlock(gameEl, game);
+}
+
+function latestUnlockOf(game) {
+  const list = Array.isArray(game.achievement.list) ? game.achievement.list : [];
+  return list.reduce((latest, achievement) => {
+    const unlockTime = Number(achievement && achievement.UnlockTime);
+    if (!achievement || !achievement.Achieved || !Number.isFinite(unlockTime) || unlockTime <= 0) return latest;
+    return !latest || unlockTime > Number(latest.UnlockTime) ? achievement : latest;
+  }, null);
+}
+
+// The tile's last achievement and its date, which the "latest unlock" sort reads.
+function paintLatestUnlock(gameEl, game) {
+  const latest = latestUnlockOf(game);
+  const seconds = latest ? Number(latest.UnlockTime) : 0;
+  const name = latest ? latest.displayName || localeText('unlocked') : localeText('noneUnlocked');
+  $(gameEl).attr('data-time', seconds).data('time', seconds);
+  const cell = $(gameEl).find('.library-recent-unlock').toggleClass('is-empty', !latest);
+  cell.children(':not(i):not(.library-recent-name)').remove();
+  cell.children('.library-recent-name').attr('title', name).children('.library-scroll-content').text(name);
+  cell.append(libraryRelativeTime(seconds));
 }
 
 function updateGameBox(appid, newProgress) {
@@ -6713,12 +6736,7 @@ var app = {
               ? t('achievements-not-available', 'No achievements', 'Pas de succès')
               : formatPercentValue(progress);
 
-            const achievementList = Array.isArray(game.achievement.list) ? game.achievement.list : [];
-            const latestUnlock = achievementList.reduce((latest, achievement) => {
-              const unlockTime = Number(achievement && achievement.UnlockTime);
-              if (!achievement || !achievement.Achieved || !Number.isFinite(unlockTime) || unlockTime <= 0) return latest;
-              return !latest || unlockTime > Number(latest.UnlockTime) ? achievement : latest;
-            }, null);
+            const latestUnlock = latestUnlockOf(game);
             const timeMostRecent = latestUnlock ? Number(latestUnlock.UnlockTime) : 0;
 
             // One registry read supplies both the activity row and the "recently played" sort.
