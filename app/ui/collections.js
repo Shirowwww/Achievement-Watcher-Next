@@ -767,7 +767,7 @@
   }
 
   const withoutEllipsis = (text) => String(text).replace(/\s*(?:…|\.\.\.)$/, '');
-  const fileUrl = (file) => 'file:///' + encodeURI(String(file).replace(/\\/g, '/'));
+  const fileUrl = (file) => pathToFileURL(String(file)).href;
   const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
   const draftPicture = (draft) => {
     if (draft.imagePath) return fileUrl(draft.imagePath);

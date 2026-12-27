@@ -281,6 +281,22 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Games started by a script on Linux.** Their playtime was missed when the script became the game.
 - **Playtime of PS3 and PS4 ports.** It keeps counting when the port's launcher closes after starting the
   game.
+- **Accounts that signed back in by themselves.** Disconnecting EA, Rockstar, Epic, Xbox, PlayStation or
+  Steam while AW Next was refreshing it could connect it again. Epic no longer reuses the old account
+  after a disconnect, and an Xbox account is no longer signed out because the PC was offline.
+- **Settings lost with a refused startup entry.** When the system refused Launch at startup, none of the
+  other settings were saved. They now are, and the message still tells you.
+- **A cover you picked online** no longer goes away after one failed download.
+- **Cancel in Settings with a custom theme.** It now puts back the colours you had, even after looking at
+  other themes. Renaming or deleting an imported notification preset no longer leaves the editor stuck.
+- **Crack replacement that failed halfway.** The backup of your original file is kept when it could not be
+  put back, and a read-only game file no longer stops the crack or Steamless.
+- **Ubisoft games installed while AW Next is open** now show at the next refresh.
+- **Unlocks missing on a merged card.** EA and Epic unlocks now show on a card shared with GreenLuma or a
+  Steam game, and an Xbox, EA or Epic game no longer disappears beside a leftover Steam save.
+- **Overlay with two games open.** Closing one now hands the overlay to the game still running.
+- **Playtime across sleep.** The hours the PC spends asleep are no longer counted.
+- **The gamepad shortcut that enlarges a popup** now works.
 
 ### Performance
 

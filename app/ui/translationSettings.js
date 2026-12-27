@@ -73,7 +73,8 @@ function createTranslationSettings($, { openExternal, supports, formatNumber }) 
   }
 
   const read = () => ({
-    provider: select.val() || 'off',
+    // Not .val(): jQuery reads a disabled option as none, and the choice would be saved as off.
+    provider: select.prop('value') || 'off',
     names: $('#translation-names').val() === 'true',
     deeplKey: String(keyField('deepl').val() || '').trim(),
     geminiKey: String(keyField('gemini').val() || '').trim(),

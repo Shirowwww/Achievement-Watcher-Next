@@ -553,7 +553,7 @@ async function fetchTrophyRates(game, context) {
   if (context.kind === 'steam-bridge') return { entries: await rarityCache.getSteamBridgeRarity(context.cacheId, context.steamAppId, context.names) };
   let error = null;
   const source = context.kind === 'steam' ? 'steam' : context.source;
-  const options = { gameName: game.name, achievements: game.achievement.list, onFetchError: (err) => (error = err) };
+  const options = { gameName: game.name, achievements: inOwnTexts(game).achievement.list, onFetchError: (err) => (error = err) };
   if (context.kind === 'emulator') {
     options.gameNames = game.rarityTitles;
     options.npCommId = game.npCommId;
@@ -664,7 +664,7 @@ function ownPlatinumName(game, { readEnglish = false } = {}) {
   const known = ownPlatinumNames.get(list);
   if (known && (known.english || !readEnglish)) return known.name;
   const lang = String((app.config && app.config.achievement && app.config.achievement.lang) || 'english');
-  const name = platinumLike.platinumNameOf(game, { lang, englishList: readEnglish ? cachedEnglishList : null });
+  const name = platinumLike.platinumNameOf(inOwnTexts(game), { lang, englishList: readEnglish ? cachedEnglishList : null });
   ownPlatinumNames.set(list, { name, english: readEnglish || lang === 'english' });
   return name;
 }
@@ -693,7 +693,7 @@ async function learnOwnPlatinums(games) {
         const english = await fs.promises.readFile(file, 'utf8').then(JSON.parse, () => null).catch(() => null);
         const list = game.achievement.list;
         const before = ownPlatinumNames.get(list)?.name;
-        const name = platinumLike.platinumNameOf(game, { lang, englishList: () => english && english.achievement && english.achievement.list });
+        const name = platinumLike.platinumNameOf(inOwnTexts(game), { lang, englishList: () => english && english.achievement && english.achievement.list });
         ownPlatinumNames.set(list, { name, english: true });
         if ((name || null) !== (before || null)) changed.push(game);
       })
@@ -931,6 +931,12 @@ function dressWithTranslation(game) {
   const texts = provider === 'off' ? null : machineTranslation.readRecord(getUserDataPath(), app.config.achievement.lang, game.appid).texts;
   machineTranslation.applyToList(achievement.list, texts, { names });
   machineTranslation.applyToList(achievement.removed, texts, { names });
+}
+
+// The game with its own texts, for what matches or writes them: a translation is only ever shown.
+function inOwnTexts(game) {
+  if (!game || !game.achievement || !Array.isArray(game.achievement.list)) return game;
+  return { ...game, achievement: { ...game.achievement, list: game.achievement.list.map(machineTranslation.sourceTextsOf) } };
 }
 
 /*
@@ -4160,10 +4166,8 @@ function scheduleLibraryCover(game, headerEl, portrait) {
       const local = await ipcRenderer.invoke('fetch-icon', coverOverride, game.steamappid || game.appid).catch(() => null);
       if (generation !== artworkLoadGeneration) return;
       if (!local || local === coverOverride) {
-        // A dead custom URL must not permanently mask the normal chain: remove the override, let
-        // Steam -> SteamDB -> SteamGridDB recover a usable replacement.
-        coverStore.remove(game.appid, tileOrientation);
-        reloadCoverOverrides();
+        // Offline or gone for good looks the same here: the pick stays, and the normal chain
+        // (Steam -> SteamDB -> SteamGridDB) paints the tile meanwhile.
         debug.warn(`[cover] custom override failed for ${game.appid}; trying provider fallbacks`);
       } else {
         // Keep the source URL in covers.db; the downloaded file remains disposable steam_cache data.
@@ -7609,7 +7613,7 @@ var app = {
               return goldberg.repair({
                 steamSettings: target,
                 appid: writableAppid,
-                schema: game,
+                schema: inOwnTexts(game),
                 downloadIcon,
                 fetchDlc: (id) => steamParser.getDLCList(id),
                 fetchStats: (id) => require(path.join(appPath, 'parser/statProgress.js')).fetchCommunityStats(id, { cacheDir: getUserDataPath() }),
@@ -8188,7 +8192,7 @@ var app = {
                     if (dialog.filePath.length > 0) {
                       const filePath = dialog.filePath;
                       const dir = path.parse(filePath).dir;
-                      const achievements = gameList.find((game) => game.appid == appid).achievement.list;
+                      const achievements = inOwnTexts(gameList.find((game) => game.appid == appid)).achievement.list;
 
                       let result = [];
 
@@ -9946,6 +9950,8 @@ var app = {
           message: t('game-list-generation-failure', 'Game list generation failure', 'Échec de la génération de la liste des jeux'),
           detail: `${err}`,
         });
+        // Held, it would turn every F5 into a request nobody answers until it times out.
+        if (self.listLoadInFlight && !revalidating) releaseScanGuard();
       })
       .finally(() => {
         $('#user-info').fadeTo('fast', 1).css('pointer-events', 'initial').prop('inert', false);
@@ -10460,6 +10466,7 @@ var app = {
         const rarityIcon =
           game.system === 'playstation' && rarityContext.kind !== 'steam' ? 'fab fa-playstation' : rarityContext.kind === 'emulator' || rarityContext.source === 'RetroAchievements' ? 'fas fa-trophy' : 'fab fa-steam';
         $('.achievement:not(.psn-platinum) .stats .community i').attr('class', rarityIcon);
+        const ownList = inOwnTexts(game).achievement.list;
         if (rarityContext.kind === 'xbox') {
           // Rarity was cached at import time on each schema entry - paint it directly, no network.
           const entries = (game.achievement.list || [])
@@ -10468,13 +10475,13 @@ var app = {
           applyRarity(entries);
           hideUnknownRarity();
         } else if (rarityContext.kind === 'steam-bridge') {
-          getGlobalStat(rarityContext.cacheId, 'steam-bridge', game.name, game.achievement.list, rarityContext);
+          getGlobalStat(rarityContext.cacheId, 'steam-bridge', game.name, ownList, rarityContext);
         } else if (rarityContext.kind === 'emulator') {
-          getGlobalStat(game.appid, rarityContext.source, game.name, game.achievement.list, { gameNames: game.rarityTitles, npCommId: game.npCommId });
+          getGlobalStat(game.appid, rarityContext.source, game.name, ownList, { gameNames: game.rarityTitles, npCommId: game.npCommId });
         } else if (rarityContext.kind === 'steam') {
-          getGlobalStat(rarityContext.appid, 'steam', game.name, game.achievement.list);
+          getGlobalStat(rarityContext.appid, 'steam', game.name, ownList);
         } else {
-          getGlobalStat(rarityContext.appid, rarityContext.source, game.name, game.achievement.list);
+          getGlobalStat(rarityContext.appid, rarityContext.source, game.name, ownList);
         }
       }
 
@@ -11008,7 +11015,7 @@ var app = {
       }
     };
     // AW Next's own records go too, even when the unlocks themselves are out of reach.
-    if (resetPlan && (resetPlan.supported || resetPlan.baseline || resetPlan.consoleBaselines.length > 0)) {
+    if (resetPlan && (resetPlan.supported || resetPlan.baseline || resetPlan.consoleBaselines.length > 0 || resetPlan.linkedBaselines.length > 0)) {
       await attempt('achievements', async () => {
         const result = achievementReset.run(resetPlan);
         for (const entry of result.errors) errors.push(`• ${entry.path} - ${entry.message}`);
@@ -12428,7 +12435,7 @@ var app = {
               name: game.name,
               achievement: {
                 total: game.achievement && game.achievement.total,
-                list: game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list.map((a) => ({ ...a })) : [],
+                list: game.achievement && Array.isArray(game.achievement.list) ? game.achievement.list.map((a) => ({ ...machineTranslation.sourceTextsOf(a) })) : [],
               },
             };
             // Written into every folder below: a cached list that predates a DLC would leave it out.

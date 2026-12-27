@@ -103,6 +103,13 @@ test('the stored library is handed to the page before the scan starts, and the s
   assert.match(apply, /\$\(element\)\.removeData\('index'\)/);
 });
 
+test('a scan that failed outright lets the next refresh run', () => {
+  const start = app.indexOf('.catch((err) => {', app.indexOf('scanResult = await scanHost.makeList('));
+  const failure = app.slice(start, app.indexOf('.finally(() => {', start));
+  assert.match(failure, /'game-list-generation-failure'/, 'the failure branch was found');
+  assert.match(failure, /if \(self\.listLoadInFlight && !revalidating\) releaseScanGuard\(\);/, 'F5 is not swallowed until the guard times out');
+});
+
 test('tiles added or replaced by a background scan keep their menu and their click', () => {
   assert.match(app, /\$\('#game-list'\)\.on\('contextmenu\.awLibrary', '\.game-box', function \(e\) \{/);
   assert.doesNotMatch(app, /\$\('#game-list \.game-box'\)\.contextmenu\(/);

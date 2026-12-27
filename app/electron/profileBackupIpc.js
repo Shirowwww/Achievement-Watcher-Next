@@ -13,6 +13,7 @@ const { BackupError, readManifest } = require('../util/profileArchive.js');
 const { exportProfile } = require('../util/profileBackup.js');
 const { stageRestore, discardStaged, takeRestoreResult } = require('../util/profileRestore.js');
 const { createAutoProfileBackup } = require('../util/autoProfileBackup.js');
+const { carriedSwitches } = require('../util/appImageRelaunch.js');
 
 const EXTENSION = 'awbackup';
 
@@ -88,7 +89,8 @@ function register({ getWindow, t, debug, setQuitting, isGameRunning = () => fals
       // Let the reply reach the window, then restart through the normal quit path so the monitor stops.
       setTimeout(() => {
         setQuitting();
-        app.relaunch({ args: process.argv.slice(1) });
+        // Without the --hidden of a start with the session: the window is what shows the result.
+        app.relaunch({ args: carriedSwitches() });
         app.quit();
       }, 600);
       return { ok: true, count: staged.fileCount };

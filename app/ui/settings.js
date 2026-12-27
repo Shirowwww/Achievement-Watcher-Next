@@ -852,6 +852,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       this.inSettings = true;
       settingsReady = false; // suppress auto-save while we populate the form below
       settingsDirty = false;
+      customThemeSnapshot = null;
       shortcutFields.cancel();
       SHORTCUT_FIELDS.forEach(shortcutFields.clear);
       // Clear every nav <li> (including .nav-group section labels) so a stray .active never
@@ -1588,20 +1589,23 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         closeSettingsPanel();
         self.css('pointer-events', 'initial');
         // Cancel reverts an unsaved theme preview back to the persisted choice.
-        applyThemeValue((app.config.general && app.config.general.theme) || 'default');
+        const savedTheme = (app.config.general && app.config.general.theme) || 'default';
+        applyThemeValue(savedTheme);
         cornerStyle.apply(document, cornerStyle.isSquare(app.config.general));
         // Same for the live library preview: app.config still holds what was saved.
         if (typeof window.applyLibraryChrome === 'function') window.applyLibraryChrome(app.config.achievement);
         // The Custom theme editor saves live; restore the snapshot taken when it opened.
-        if (customThemeSnapshot) {
+        if (!customThemeSnapshot) ipcRenderer.send('theme-changed', savedTheme);
+        else {
           ipcRenderer
             // Colours only, and deliberately no name: the slot's name is not something the editor
             // changes any more, so a restore that carried one would be inventing a change to undo.
             .invoke('save-custom-theme', { theme: customThemeSnapshot })
             .then((payload) => {
-              if (payload && payload.appCss) userThemes.applyCss(payload.appCss);
+              // Painted only when Custom is the saved theme: it may just have been looked at.
+              if (savedTheme === 'custom' && payload && payload.appCss) userThemes.applyCss(payload.appCss);
               reportThemeBackground();
-              ipcRenderer.send('theme-changed', 'custom');
+              ipcRenderer.send('theme-changed', savedTheme);
             })
             .catch((err) => debug.log(`custom theme restore failed: ${err}`));
         }
@@ -1816,6 +1820,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       });
 
       const startWithWindows = $('#option_startWithWindows').val() === 'true';
+      // A system that refuses the startup entry must not cost the other settings: told once they are saved.
+      let startupError = null;
       const applyStartup = ipcRenderer
         .invoke('startup:set-start-with-windows', startWithWindows)
         .then(() => {
@@ -1823,15 +1829,15 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           app.config.general.startWithWindows = startWithWindows;
         })
         .catch((err) => {
-          const wrapped = new Error(err && err.message ? err.message : String(err));
-          wrapped.isStartupSettingError = true;
-          throw wrapped;
+          startupError = new Error(err && err.message ? err.message : String(err));
+          startupError.isStartupSettingError = true;
         });
 
       settings.setUserDataPath(ipcRenderer.sendSync('get-user-data-path-sync'));
       withSettingsTimeout(Promise.all([userDir.save(userDirList), libraryDirs.save(libraryDirList), applyStartup]), 'Saving folders/startup')
         .then(() => withSettingsTimeout(settings.save(app.config), 'Writing options.ini'))
         .then(() => {
+          if (startupError) throw startupError;
           closeThemeEditor();
           ipcRenderer.send('theme-changed', $('#option_theme').val() || 'default');
           /*
@@ -4234,7 +4240,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
           if (editingValue !== opening) return;
           if (!model) return closeThemeEditor();
           const theme = model.theme || themeLayers.defaultCustomTheme();
-          customThemeSnapshot = opening === 'custom' ? theme : null;
+          // The first look since Settings opened is what Cancel puts back, other themes seen since or not.
+          if (opening === 'custom' && !customThemeSnapshot) customThemeSnapshot = theme;
           editingBase = model.base || (Object.prototype.hasOwnProperty.call(themeLayers.BUILTIN_COLORS, opening) ? opening : '');
           renderCustomThemeLayers(theme);
           // Save with the name untouched updates this theme; changing it first creates a new one. A
@@ -4248,7 +4255,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     function closeThemeEditor() {
       $('#theme-customizer').hide();
       clearTimeout(customThemeSaveTimer);
-      customThemeSnapshot = null;
       editingValue = '';
       editingBase = '';
     }
@@ -6167,7 +6173,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const raw = parseInt($('#option_overlayVolume').val(), 10);
       const gain = Math.max(0, Math.min(2, (Number.isFinite(raw) ? raw : 100) / 100));
       try {
-        const audio = new Audio('file:///' + file.replace(/\\/g, '/'));
+        const audio = new Audio(require('url').pathToFileURL(file).href);
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (Ctx && gain !== 1) {

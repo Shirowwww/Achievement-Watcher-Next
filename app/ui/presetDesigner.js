@@ -1844,6 +1844,7 @@ function createPresetDesigner({
     const self = $(this);
     self.css('pointer-events', 'none');
     try {
+      flushSanEdits();
       const res = await ipcRenderer.invoke('rename-custom-preset', { from, to });
       if (res && res.ok) {
         // Which menus were on the old name, read before the lists are rebuilt under them.
@@ -1856,6 +1857,10 @@ function createPresetDesigner({
         for (const id of followed) $(id).val(res.name).change();
         await refreshGeneratedPresetList(res.name);
         await presetPlacement.renamed(from, res.name);
+        // The theme being edited goes on being saved, under the name it holds now.
+        if (sanSettings && sanSettings.name === from) sanSettings = { ...sanSettings, name: res.name };
+        if (sanItems && sanItems.name === from) sanItems = { ...sanItems, name: res.name };
+        if (sanLive && sanLive.name === from) sanLive.name = res.name;
         $('#pd-name').val(res.name);
         updateCreateButtonMode();
         presetGallery.forget(res.name);
@@ -1887,12 +1892,14 @@ function createPresetDesigner({
     if (confirmed !== 0) return;
     self.css('pointer-events', 'none');
     try {
+      flushSanEdits();
       const res = await ipcRenderer.invoke('delete-custom-preset', name);
       if (res && res.ok) {
         // The deleted preset may have been the selected one; rebuild both lists and fall back.
         await refreshOverlayPresetMenu();
         $('#pd-name').val('');
         await refreshGeneratedPresetList('');
+        leaveImportedPreset();
         await presetPlacement.removed(name);
         presetGallery.forget(name);
         setPresetStatus(`${$('#pd-status').attr('data-deleted') || ''} ${name}`.trim(), 'ok');
@@ -2385,13 +2392,7 @@ function createPresetDesigner({
     updateDeleteButtonVisibility();
     if (!name) {
       setPresetStatus('');
-      sanSettings = null;
-      setImportedMode('');
-      if (presetSnapshot || sanLive) {
-        presetSnapshot = null;
-        sanLive = null;
-        renderPreviewDocument(readPresetOptions());
-      }
+      leaveImportedPreset();
       return;
     }
     try {
@@ -2747,8 +2748,7 @@ function createPresetDesigner({
   */
   function setImportedMode(name) {
     const san = Boolean(name) && sanPanelShown();
-    flushSanCanvas();
-    sanLook.flush();
+    flushSanEdits();
     if (sanItems && sanItems.name !== name) leaveSanItems();
     $('#options-notify-designer').toggleClass('is-imported', Boolean(name)).toggleClass('is-san', san);
     if (name) $('#pd-name').val(name);
@@ -2758,6 +2758,22 @@ function createPresetDesigner({
       sanLookData = null;
       sanLook.render(null, null);
     }
+  }
+
+  // Back to the designer's own draft, once no preset is picked.
+  function leaveImportedPreset() {
+    sanSettings = null;
+    setImportedMode('');
+    if (!presetSnapshot && !sanLive) return;
+    presetSnapshot = null;
+    sanLive = null;
+    renderPreviewDocument(readPresetOptions());
+  }
+
+  // Edits still waiting for their delay are saved while the preset answers to its name.
+  function flushSanEdits() {
+    flushSanCanvas();
+    sanLook.flush();
   }
 
   /*

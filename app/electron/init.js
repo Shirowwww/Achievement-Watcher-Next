@@ -1172,6 +1172,8 @@ function recordSteamGridDbFailure(err, context) {
   debug.log(`[steamgriddb] unreachable (${context}) - skipping artwork lookups for ${SGDB_COOLDOWN_MS / 60000} minutes`);
   return true;
 }
+// The shared key gets throttled: such a reply, or a server error, is no answer and is never kept as "none".
+const steamGridDbRefused = (res) => !res.ok && res.status !== 404;
 const startupArgs = normalizeWindowArgs(minimist(process.argv.slice(1)));
 const safeMode = startupArgs['safe-mode'] === true || startupArgs.safeMode === true || startupArgs['reset-window'] === true;
 
@@ -2581,6 +2583,7 @@ async function resolveImagesForGame(arg) {
       sgdb(`${BASE_URL}/logos/game/${gameId}`),
     ]);
 
+    const refused = [iconsRes, gridsRes, heroesRes, logosRes].some(steamGridDbRefused);
     const [icons, grids, heroes, logos] = await Promise.all([iconsRes.json(), gridsRes.json(), heroesRes.json(), logosRes.json()]);
 
     const gridList = Array.isArray(grids?.data) ? grids.data.filter((asset) => asset && asset.url) : [];
@@ -2601,6 +2604,7 @@ async function resolveImagesForGame(arg) {
       ...(launchYear ? { byLaunchYear: true } : {}),
       allScripts: true,
     };
+    if (refused) return result;
     try {
       fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
       fs.writeFileSync(cacheFile, JSON.stringify(result, null, 2), 'utf8');
@@ -4299,6 +4303,8 @@ async function fetchSteamCdnCoversDetailed(appid, orientation = 'portrait') {
     };
   })();
   rememberSteamCdnCovers(key, pending);
+  // An unreachable network is no answer: kept, it would hold back every cover source until a restart.
+  pending.then(({ networkError }) => networkError && steamCdnCoversCache.get(key) === pending && steamCdnCoversCache.delete(key));
   return pending;
 }
 
@@ -4355,6 +4361,7 @@ async function fetchSteamGridDbGameIdBySteamAppid(steamAppid, options = {}) {
       signal: AbortSignal.timeout(SGDB_FETCH_TIMEOUT_MS),
     });
     sgdbCircuit.recordSuccess();
+    if (steamGridDbRefused(res)) return withStatus ? { value: null, networkError: true } : null;
     if (res.ok) {
       const body = await res.json().catch(() => null);
       const game = body && body.success && body.data;
@@ -4523,7 +4530,7 @@ async function resolveSteamGridDbGameId(name, steamAppid, context, launchYear = 
     recordSteamGridDbFailure(err, `${context} search "${name}"`);
     return { gameId: 0, networkError: true };
   }
-  if (!searchRes.ok) return { gameId: 0, networkError };
+  if (!searchRes.ok) return { gameId: 0, networkError: networkError || steamGridDbRefused(searchRes) };
   const search = await searchRes.json().catch(() => null);
   const match = pickSteamGridDbGame(search && search.data, name, { launchYear });
   return { gameId: match && match.id ? Number(match.id) : 0, networkError };
@@ -4541,7 +4548,7 @@ async function fetchSteamGridDbGrids(name, orientation, steamAppid = '', launchY
   const pages = await Promise.all(
     Array.from({ length: SGDB_COVER_PAGES }, (unused, page) =>
       sgdb(`${BASE_URL}/grids/game/${game.id}?dimensions=${dimensions}&page=${page}`)
-        .then(async (res) => ({ body: res.ok ? await res.json().catch(() => null) : null, networkError: false }))
+        .then(async (res) => ({ body: res.ok ? await res.json().catch(() => null) : null, networkError: steamGridDbRefused(res) }))
         .catch(() => ({ body: null, networkError: true }))
     )
   );
@@ -4715,6 +4722,7 @@ async function fetchSteamGridDbIcon(gameName, steamAppid = '', platform = '') {
     } else {
       const res = await steamGridDbFetch(`${BASE_URL}/icons/game/${resolved.gameId}?types=static`);
       sgdbCircuit.recordSuccess();
+      if (steamGridDbRefused(res)) return null;
       const body = res.ok ? await res.json().catch(() => null) : null;
       icon = pickSquareIcon(body && body.data);
     }
@@ -7273,9 +7281,7 @@ function createNotificationWindow(data = {}) {
     // Optional notification sound: volume is 0-200%, use a WebAudio gain node above 100% (Audio.volume
     // caps at 1.0), falling back to clamped Audio.volume if WebAudio is unavailable.
     if (data.soundPath) {
-      // In packaged builds the sound lives under app.asar.unpacked (see electron-builder asarUnpack).
-      const u = require(path.join(__dirname, '../util/unpacked.js')).unpackedPath(String(data.soundPath).replace(/\\/g, '/'));
-      const src = u.startsWith('file://') ? u : 'file:///' + u;
+      const src = /^file:/i.test(data.soundPath) ? data.soundPath : require('./soundPlayer.js').soundUrl(data.soundPath);
       const gain = volumePercent / 100;
       notif.webContents
         .executeJavaScript(

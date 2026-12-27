@@ -1559,7 +1559,7 @@ async function ghRewriteAchievementSchema(appid, game, { report = null, bulk = f
       gameHealthRepair.rewriteAchievementSchema({
         gbeSchema: ghSchemaFiles,
         plan,
-        schema: game,
+        schema: inOwnTexts(game),
         emulator: (diagnosedGoldberg && diagnosedGoldberg.emulator) || 'gbe',
         language: (app.config.achievement && app.config.achievement.lang) || 'english',
         reference,
@@ -2758,7 +2758,7 @@ async function runGameHealthAction(appid, action, button) {
             plan,
             steamSettings,
             appid: ghWritableAppid(appid, game),
-            schema: game,
+            schema: inOwnTexts(game),
             reference,
             dlls,
             legacyDlc,
