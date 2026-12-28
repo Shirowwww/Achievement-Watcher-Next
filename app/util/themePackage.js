@@ -528,7 +528,8 @@ function saveInstalledTheme(userDataPath, name, theme) {
   const dir = path.join(root, safe);
   if (!isInside(root, dir) || !fs.existsSync(dir)) return null;
   const stored = relativizeInstalled(theme, dir);
-  fs.writeFileSync(path.join(dir, THEME_NAME), JSON.stringify(stored, null, 2), 'utf8');
+  // Required here: the gallery service copies this file without replaceFile.js and never saves.
+  require('./replaceFile.js').writeFileAtomicSync(path.join(dir, THEME_NAME), JSON.stringify(stored, null, 2));
   return resolveInstalled(stored, dir);
 }
 

@@ -364,8 +364,8 @@ function loadCustomTheme(userDataPath) {
 function saveCustomTheme(userDataPath, theme, name) {
   const clean = sanitizeCustomTheme(theme);
   const themeName = name === undefined ? loadCustomThemeName(userDataPath) : sanitizeCustomThemeName(name);
-  fs.mkdirSync(path.dirname(customThemeFile(userDataPath)), { recursive: true });
-  fs.writeFileSync(customThemeFile(userDataPath), JSON.stringify({ name: themeName, ...clean }, null, 2), 'utf8');
+  // Required here: the gallery service copies this file without replaceFile.js and never saves.
+  require('./replaceFile.js').writeFileAtomicSync(customThemeFile(userDataPath), JSON.stringify({ name: themeName, ...clean }, null, 2));
   return clean;
 }
 

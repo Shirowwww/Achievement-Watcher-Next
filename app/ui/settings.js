@@ -1575,9 +1575,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     $('#btn-settings-cancel, #settings .overlay').click(function () {
       if (settingsSaving) return;
-      // An edit still waiting to be written would land after the restore below.
-      clearTimeout(customThemeSaveTimer);
-      customThemeSaveTimer = null;
       let self = $(this);
       self.css('pointer-events', 'none');
       animateSettingsClose(() => {
@@ -1585,6 +1582,8 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
         self.css('pointer-events', 'initial');
         // Cancel reverts an unsaved theme preview back to the persisted choice.
         const savedTheme = (app.config.general && app.config.general.theme) || 'default';
+        // An edit still waiting to be written would land after the restore below.
+        dropThemeDraft();
         applyThemeValue(savedTheme);
         cornerStyle.apply(document, cornerStyle.isSquare(app.config.general));
         // Same for the live library preview: app.config still holds what was saved.
@@ -3854,6 +3853,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     let customThemeDraft = null;
     let customThemeSnapshot = null;
     let customThemeSaveTimer = null;
+    let themeDraftRun = 0;
     // `editingValue` (the theme being shown) decides whether an edit is written or only previewed
     // (see scheduleCustomThemeSave); `editingBase` travels into a saved theme's manifest unchanged.
     let editingValue = '';
@@ -4187,14 +4187,40 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     // On the Custom slot an edit is the slot's own content and is written immediately; on anything
     // else it is only a preview draft until Save turns it into a theme of its own.
-    async function writeThemeDraft() {
+    function scheduleCustomThemeSave() {
+      dropThemeDraft();
+      customThemeSaveTimer = setTimeout(sendThemeDraft, 250);
+    }
+
+    // Neither the wait nor an answer still on its way (a blur takes seconds) counts any more.
+    function dropThemeDraft() {
+      clearTimeout(customThemeSaveTimer);
       customThemeSaveTimer = null;
+      themeDraftRun += 1;
+    }
+
+    // An edit of Custom is kept even when the editor moves on before the wait is over.
+    function leaveThemeDraft() {
+      const unsaved = customThemeSaveTimer !== null && editingValue === 'custom';
+      dropThemeDraft();
+      if (unsaved) ipcRenderer.invoke('save-custom-theme', { theme: customThemeFromDom() }).catch((err) => debug.log(`theme draft failed: ${err}`));
+    }
+
+    // OK pressed right after an edit of the Custom slot: it is written now rather than dropped.
+    async function flushThemeDraft() {
+      if (customThemeSaveTimer !== null && editingValue === 'custom') await sendThemeDraft();
+    }
+
+    async function sendThemeDraft() {
+      dropThemeDraft();
+      const run = themeDraftRun;
+      const custom = editingValue === 'custom';
       const draft = customThemeFromDom();
       try {
-        const channel = editingValue === 'custom' ? 'save-custom-theme' : 'preview-theme-model';
-        const payload = await ipcRenderer.invoke(channel, editingValue === 'custom' ? { theme: draft } : draft);
+        const payload = await ipcRenderer.invoke(custom ? 'save-custom-theme' : 'preview-theme-model', custom ? { theme: draft } : draft);
+        if (run !== themeDraftRun) return;
         if (payload && payload.appCss) userThemes.applyCss(payload.appCss);
-        if (editingValue === 'custom') reportThemeBackground();
+        if (custom) reportThemeBackground();
         if (payload && payload.customTheme && customThemeDraft) {
           // Keep the generated blur paths without re-rendering (avoids losing focus mid-drag).
           for (const id of CUSTOM_IMAGE_LAYERS) {
@@ -4207,18 +4233,6 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       } catch (err) {
         debug.log(`theme draft failed: ${err}`);
       }
-    }
-
-    function scheduleCustomThemeSave() {
-      clearTimeout(customThemeSaveTimer);
-      customThemeSaveTimer = setTimeout(writeThemeDraft, 250);
-    }
-
-    // OK pressed right after an edit of the Custom slot: it is written now rather than dropped.
-    async function flushThemeDraft() {
-      if (customThemeSaveTimer === null || editingValue !== 'custom') return;
-      clearTimeout(customThemeSaveTimer);
-      await writeThemeDraft();
     }
 
     $('#theme-customizer-name').on('input', refreshThemeNameState);
@@ -4239,6 +4253,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
     // `user:` stylesheet is raw CSS with no model, so the editor stays shut for it.
     function openThemeEditor(value) {
       const opening = String(value || 'custom');
+      leaveThemeDraft();
       editingValue = opening;
       $('#theme-customizer').show();
       // What the last save reported was about the theme being left, not the one being opened.
@@ -4265,8 +4280,7 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
 
     function closeThemeEditor() {
       $('#theme-customizer').hide();
-      clearTimeout(customThemeSaveTimer);
-      customThemeSaveTimer = null;
+      leaveThemeDraft();
       editingValue = '';
       editingBase = '';
     }

@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ipcRenderer } = require('electron');
+const { writeFileAtomicSync } = require('./replaceFile.js');
 
 let cachedFile = null;
 function avatarFile() {
@@ -24,9 +25,7 @@ function getAvatar() {
 }
 
 function setAvatar(dataUri) {
-  const file = avatarFile();
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, String(dataUri || ''), 'utf8');
+  writeFileAtomicSync(avatarFile(), String(dataUri || ''));
 }
 
 function clearAvatar() {

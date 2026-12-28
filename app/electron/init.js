@@ -1046,6 +1046,7 @@ const { launchViaWindowsShell, isElevationDeclinedError } = require('../util/win
 const { lazyRequire } = require('../util/lazyRequire.js');
 const fs = require('fs');
 const ipc = require(path.join(__dirname, 'ipc.js'));
+const { writeFileAtomicSync, readFileRetrySync } = require(path.join(__dirname, '../util/replaceFile.js'));
 const notificationSounds = require(path.join(__dirname, '../util/notificationSounds.js'));
 const userThemes = require(path.join(__dirname, '../util/userThemes.js'));
 const themeLayers = require(path.join(__dirname, '../util/themeLayers.js'));
@@ -2674,8 +2675,8 @@ ipcMain.on('stylize-background-for-appid', async (event, arg) => {
     // Blur and calm only. The darkening is the page's own veil (--game-backdrop-veil in app.css),
     // the same for every source, so no tint is baked into the file.
     const processedBuffer = await sharp(buffer).blur(8).modulate({ saturation: 0.8 }).toBuffer();
-    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-    fs.writeFileSync(outputPath, processedBuffer);
+    // Whole or not at all: a file that is there is never made again.
+    writeFileAtomicSync(outputPath, processedBuffer);
   } catch (err) {
     debug.log(`[artwork] could not stylize the background: ${err.message || err}`);
   }
@@ -4838,8 +4839,9 @@ async function fetchExecutableIcon(exePath, appid) {
     fs.mkdirSync(dir, { recursive: true });
     // A 256x256 entry is already a PNG; smaller ones are DIBs wrapped in a one-image .ico, which
     // nativeImage decodes from disk (it cannot from a buffer) and re-encodes as a paintable PNG.
+    // Written whole or not at all: what is there is reused for as long as the executable stays the same.
     if (icon.format === 'png') {
-      fs.writeFileSync(target, icon.data);
+      writeFileAtomicSync(target, icon.data);
       return { path: target, width: icon.width, height: icon.height };
     }
     const icoFile = path.join(dir, 'executable-icon.ico');
@@ -4848,7 +4850,7 @@ async function fetchExecutableIcon(exePath, appid) {
     if (!image || image.isEmpty()) return null;
     const png = image.toPNG();
     if (!png || !png.length) return null;
-    fs.writeFileSync(target, png);
+    writeFileAtomicSync(target, png);
     return { path: target, width: icon.width, height: icon.height };
   } catch (err) {
     debug.log(`[artwork] executable icon failed for "${source}": ${err.message || err}`);
@@ -5877,7 +5879,7 @@ function overlayBoundsFile() {
 }
 function readOverlayBounds() {
   try {
-    return JSON.parse(fs.readFileSync(overlayBoundsFile(), 'utf8')) || {};
+    return JSON.parse(readFileRetrySync(overlayBoundsFile(), 'utf8')) || {};
   } catch {
     return {};
   }
@@ -5885,8 +5887,7 @@ function readOverlayBounds() {
 function writeOverlayBounds(patch) {
   try {
     const next = Object.assign(readOverlayBounds(), patch);
-    fs.mkdirSync(path.dirname(overlayBoundsFile()), { recursive: true });
-    fs.writeFileSync(overlayBoundsFile(), JSON.stringify(next), 'utf8');
+    writeFileAtomicSync(overlayBoundsFile(), JSON.stringify(next));
   } catch (e) {
     debug.log('[overlay-bounds] ' + (e.message || e));
   }
@@ -6630,7 +6631,7 @@ function refreshNotificationPresetFolders() {
             const page = path.join(folder, 'index.html');
             const upgraded = customPreset.upgradeEngineHtml(fs.readFileSync(page, 'utf8'));
             if (upgraded) {
-              fs.writeFileSync(page, upgraded, 'utf8');
+              writeFileAtomicSync(page, upgraded);
               debug.log(`[custom-preset] ${name} given the current preset engine`);
             }
           } catch (err) {
@@ -8285,9 +8286,9 @@ function writeCustomPreset(name, opts) {
   copyPresetAsset(dir, values.logoImage, userPresetImagesDir(), presetAssets.checkLogo, 'logo');
   for (const file of presetAssets.canvasFiles(values.canvas)) copyPresetAsset(dir, file, userPresetImagesDir(), presetAssets.checkLogo, 'picture');
   for (const file of presetAssets.canvasFonts(values.canvas)) copyPresetAsset(dir, file, userPresetFontsDir(), presetAssets.checkFont, 'font');
-  fs.writeFileSync(path.join(dir, 'index.html'), buildCustomPresetHtml(opts), 'utf8');
-  fs.writeFileSync(path.join(dir, 'style.css'), buildCustomPresetCss(opts), 'utf8');
-  fs.writeFileSync(path.join(dir, PRESET_OPTIONS_FILE), JSON.stringify({ name, ...values }, null, 2), 'utf8');
+  writeFileAtomicSync(path.join(dir, 'index.html'), buildCustomPresetHtml(opts));
+  writeFileAtomicSync(path.join(dir, 'style.css'), buildCustomPresetCss(opts));
+  writeFileAtomicSync(path.join(dir, PRESET_OPTIONS_FILE), JSON.stringify({ name, ...values }, null, 2));
   invalidateNotificationPresetFolders();
   return dir;
 }
@@ -8435,7 +8436,7 @@ function writeLayeredPreset(name, request) {
   for (const file of assets.canvasImages) copyPresetAsset(dir, file, userPresetImagesDir(), presetAssets.checkLogo, 'picture');
   for (const file of assets.canvasFonts) copyPresetAsset(dir, file, userPresetFontsDir(), presetAssets.checkFont, 'font');
   const stored = { name, base: layer.base, sections: layer.sections, options: presetLayer.layerOptions(layer), ...(layer.card ? { card: layer.card } : {}) };
-  fs.writeFileSync(path.join(dir, presetLayer.LAYER_FILE), JSON.stringify(stored, null, 2), 'utf8');
+  writeFileAtomicSync(path.join(dir, presetLayer.LAYER_FILE), JSON.stringify(stored, null, 2));
   invalidateNotificationPresetFolders();
   return dir;
 }

@@ -15,6 +15,7 @@ const { app, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { lazyRequire } = require('../util/lazyRequire.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
 const notificationSounds = require('../util/notificationSounds.js');
 const userThemes = require('../util/userThemes.js');
 const themeLayers = require('../util/themeLayers.js');
@@ -570,7 +571,7 @@ function importIntoLibrary(source, dir, check) {
   for (let i = 2; i < 100; i += 1) {
     const dest = path.join(dir, name);
     if (!fs.existsSync(dest)) {
-      fs.writeFileSync(dest, bytes);
+      writeFileAtomicSync(dest, bytes);
       return { ok: true, name };
     }
     try {
@@ -690,16 +691,20 @@ function prepareThemeBlurImages(theme, intoDir) {
   return themeBlur.prepareThemeBlurImages(theme, intoDir || themeLayers.themeImagesDir(userData), { log: (line) => debug.log(line) });
 }
 
+let customThemeSaves = 0;
+
 /*
   `request` is either the bare layer model (what older callers sent) or `{ theme, name }`. The name
   is what the picker shows and what an export is called, so it travels with the model rather than
   through a channel of its own; leaving it out keeps whatever name is already on disk.
 */
 ipcMain.handle('save-custom-theme', async (event, request) => {
+  const turn = (customThemeSaves += 1);
   const asked = request && typeof request === 'object' && request.theme ? request : { theme: request };
   const clean = themeLayers.saveCustomTheme(userData, asked.theme, asked.name);
   await prepareThemeBlurImages(clean);
-  themeLayers.saveCustomTheme(userData, clean); // persist generated blur paths, keeping the name
+  // Persist generated blur paths, keeping the name. A blur is slow: an edit or a Cancel saved meanwhile stays.
+  if (turn === customThemeSaves) themeLayers.saveCustomTheme(userData, clean);
   return { ...themeLayers.themePayload(userData, 'custom', clean, ''), customName: themeLayers.loadCustomThemeName(userData) };
 });
 

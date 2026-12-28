@@ -285,9 +285,10 @@ test('Save writes a theme of the user own, and never overwrites one silently', (
   why saving under another name keeps both.
 */
 test('only the Custom slot is written while editing', () => {
-  const block = settings.slice(settings.indexOf('async function writeThemeDraft()'));
+  const block = settings.slice(settings.indexOf('async function sendThemeDraft()'));
   const body = block.slice(0, block.indexOf('\n    }'));
-  assert.match(body, /editingValue === 'custom' \? 'save-custom-theme' : 'preview-theme-model'/, 'a draft over another theme must not be persisted');
+  assert.match(body, /const custom = editingValue === 'custom';/);
+  assert.match(body, /custom \? 'save-custom-theme' : 'preview-theme-model'/, 'a draft over another theme must not be persisted');
   assert.match(main, /ipcMain\.handle\('preview-theme-model'/);
 
   // And the preview handler is exactly that: it builds the stylesheet and stores nothing.

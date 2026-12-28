@@ -269,7 +269,7 @@ namespace AwNext.Playnite
             return files.Length;
         }
 
-        private static void Write(string backup, List<FileChange> changes, bool backupExisted)
+        private void Write(string backup, List<FileChange> changes, bool backupExisted)
         {
             var written = new List<FileChange>();
             try
@@ -278,7 +278,11 @@ namespace AwNext.Playnite
                 {
                     var saved = Path.Combine(backup, change.RelativePath);
                     Directory.CreateDirectory(Path.GetDirectoryName(saved));
-                    Restore(change.FullPath, saved);
+                    if (!HoldsTheOriginalOf(saved, change))
+                    {
+                        Restore(change.FullPath, saved);
+                    }
+
                     written.Add(change);
                     File.WriteAllBytes(change.FullPath, change.Bytes);
                 }
@@ -288,6 +292,13 @@ namespace AwNext.Playnite
                 RollBack(backup, written, backupExisted);
                 throw new ThemeMigrationException($"The theme could not be converted, nothing was changed: {e.Message}", e);
             }
+        }
+
+        // The file was converted by a version that knew fewer names: the backup is still what it came from.
+        private bool HoldsTheOriginalOf(string saved, FileChange change)
+        {
+            var original = File.Exists(saved) ? PlanFile(saved, change.RelativePath, new List<string>()) : null;
+            return original != null && original.Bytes.SequenceEqual(change.Bytes);
         }
 
         // A failed rollback is reported with the backup kept, so the user can still restore by hand.

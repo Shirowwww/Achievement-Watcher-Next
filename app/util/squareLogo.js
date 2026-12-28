@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { imageSize } = require('./imageSize.js');
 const { iconCacheDir } = require('./dataLayout.js');
+const { writeFileAtomicSync } = require('./replaceFile.js');
 
 // Big enough that a 68px slot at 200% display scaling is still sharp, small enough that the file
 // stays a few tens of KB.
@@ -103,8 +104,8 @@ function makeSquareLogo(sourcePath, appid, options = {}) {
     if (crop.width > SQUARE_SIDE) square = square.resize({ width: SQUARE_SIDE, height: SQUARE_SIDE, quality: 'best' });
     const png = square.toPNG();
     if (!png || !png.length) return null;
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, png);
+    // Whole or not at all: a square that is there is never cut again.
+    writeFileAtomicSync(target, png);
     return target;
   } catch {
     return null;

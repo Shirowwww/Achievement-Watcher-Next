@@ -5,6 +5,7 @@ const { TOOL_CACHE_DIRS } = require('./toolCaches.js');
 const os = require('os');
 const path = require('path');
 const { legacyUserDataDir, aw3UserDataDir } = require('./userDataPath.js');
+const { writeFileAtomicSync } = require('./replaceFile.js');
 const { PLAYTIME_REGISTRY_ROOT, captureDir, optionsFile } = require('./dataLayout.js');
 
 const MARKER_REL = path.join('cfg', 'migrated-from-legacy.json');
@@ -274,7 +275,7 @@ function retargetBackupIndex(userDataDir, options = {}) {
     }
 
     if (changed > 0) {
-      fs.writeFileSync(indexFile, JSON.stringify(entries, null, 2), 'utf8');
+      writeFileAtomicSync(indexFile, JSON.stringify(entries, null, 2));
       warn(`repointed ${changed} GBE restore point(s) at this data folder`);
     }
     return changed;

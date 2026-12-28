@@ -260,7 +260,7 @@ function createImageOverrideStore({ fileName, folder, recoverPrefix = null } = {
         destination = path.join(root, folder, name);
         fs.mkdirSync(path.dirname(destination), { recursive: true });
         if (path.resolve(source).toLowerCase() !== path.resolve(destination).toLowerCase() && !fs.existsSync(destination)) {
-          fs.writeFileSync(destination, bytes);
+          writeFileAtomicSync(destination, bytes);
         }
         stored = pathToFileURL(destination).href;
       }
@@ -334,7 +334,7 @@ function createImageOverrideStore({ fileName, folder, recoverPrefix = null } = {
         if (!name) return null;
         const destination = path.join(root, folder, name);
         fs.mkdirSync(path.dirname(destination), { recursive: true });
-        if (!fs.existsSync(destination)) fs.writeFileSync(destination, bytes);
+        if (!fs.existsSync(destination)) writeFileAtomicSync(destination, bytes);
         preserved.add(String(appid));
         return pathToFileURL(destination).href;
       } catch (err) {

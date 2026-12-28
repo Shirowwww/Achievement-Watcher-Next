@@ -409,6 +409,24 @@ namespace AwNext.Playnite.Tests
         }
 
         [Fact]
+        public void ThemeConvertedByAnOlderVersionThatKnewFewerNames_StillUndoesToTheOriginal()
+        {
+            var theme = Install("Mythic");
+            var file = Path.Combine(theme, "Views", "DetailsViewGameOverview.xaml");
+            var original = File.ReadAllBytes(file);
+            migration.Convert(theme);
+            var olderResult = File.ReadAllText(file).Replace("AwNext_PluginProgressBar", "SuccessStory_PluginProgressBar");
+            File.WriteAllText(file, olderResult, new UTF8Encoding(true));
+
+            Assert.Equal(ThemeState.Convertible, migration.Inspect(theme).State);
+            migration.Convert(theme);
+            Assert.DoesNotContain("SuccessStory_", File.ReadAllText(file));
+            migration.Revert(theme);
+
+            Assert.Equal(original, File.ReadAllBytes(file));
+        }
+
+        [Fact]
         public void ThemeUpdatedAfterConversion_IsOfferedAgain_AndItsUpdateIsWhatUndoRestores()
         {
             var theme = Install("Mythic");

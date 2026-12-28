@@ -587,7 +587,7 @@ test('a generated preset stores the builder options that produced it, so it can 
   // The name lives in customPreset.js so the designer and the package importer share one spelling.
   assert.equal(generator.PRESET_OPTIONS_FILE, 'aw-preset.json');
   assert.match(init, /const \{ PRESET_OPTIONS_FILE \} = customPreset;/);
-  assert.match(init, /fs\.writeFileSync\(path\.join\(dir, PRESET_OPTIONS_FILE\)/, 'writeCustomPreset does not persist its options');
+  assert.match(init, /writeFileAtomicSync\(path\.join\(dir, PRESET_OPTIONS_FILE\)/, 'writeCustomPreset does not persist its options');
   // read-custom-preset re-clamps what it read, so a hand-edited options file cannot widen the ranges.
   assert.match(init, /return \{ name: safe, editable: true, \.\.\.customPresetNumbers\(parsed\) \};/);
 });
