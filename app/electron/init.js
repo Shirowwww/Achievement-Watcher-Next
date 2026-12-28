@@ -110,7 +110,6 @@ const os = require('os');
   const { verifyUpdateCodeSignature } = require('../util/updateSignature.js');
   const updateChannel = require('../util/updateChannel.js');
   const { withScrapeLease } = require('../util/scrapeLease.js');
-  const steamSchemaFetch = require(path.join(__dirname, '../util/steamSchemaFetch.js'));
   const { clampWindowBoundsToWorkArea, fitWindowBoundsToWorkArea } = require('../util/windowBounds.js');
   const { resolveMainWindowState, buildMainWindowState, mainWindowStateChanged } = require('../util/mainWindowState.js');
 
@@ -1211,12 +1210,9 @@ function fetchSteamIcon(url, appid) {
   return require(path.join(__dirname, '../parser/steam.js')).fetchIcon(url, appid);
 }
 
-// Plain-HTTP fetches for the keyless schema chain. SteamHunters serves its public JSON API to
-// browser-like clients; SteamCommunity also expects a real UA. Modest timeouts keep a stalled
-// host from blocking a scan (the browser scrape remains the last-resort fallback).
-const STEAM_FETCH_UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
-const STEAM_KEYLESS_TIMEOUT_MS = 10000;
+// The keyless schema chain's own user agent and timeout: modest, so a stalled host does not block a
+// scan (the browser scrape remains the last-resort fallback).
+const { createSteamKeylessChain, USER_AGENT: STEAM_FETCH_UA, TIMEOUT_MS: STEAM_KEYLESS_TIMEOUT_MS } = require('../util/steamKeylessChain.js');
 const STEAM_CLIENT_LOGIN_TIMEOUT_MS = 5000;
 const STEAM_TRANSPORT_COOLDOWN_MS = 5 * 60 * 1000;
 const steamTransportCircuit = createNetworkCircuit({
@@ -1518,133 +1514,43 @@ process.on('unhandledRejection', (err) => {
   debug.log(`[unhandledRejection] ${err && err.stack ? err.stack : err}`);
 });
 
-async function fetchSteamCommunityAchievements(url) {
-  // Parse the server-rendered achievements page without launching Chromium.
-  try {
-    const res = await steamGates.steamcommunity.run(
-      () =>
-        fetch(url, {
-          headers: {
-            'User-Agent': STEAM_FETCH_UA,
-            'Accept-Language': 'en-US,en;q=0.9',
-            Cookie: 'birthtime=662716801; wants_mature_content=1', // bypass age gate; ?l= controls language
-          },
-          redirect: 'follow',
-          signal: AbortSignal.timeout(STEAM_KEYLESS_TIMEOUT_MS),
-        }),
-      { label: url }
-    );
-    // A refusal that outlived its retries is not "this game has no achievements": say so, or the
-    // empty list is cached as the truth about the game (issue #55). Every caller reads the result as
-    // a list, so the marker rides on the empty list rather than changing its shape.
-    // Not attempted (the queue was longer than this request's share of the game's budget) is the
-    // same kind of non-answer as a refusal: unknown, not empty.
-    if (res === null || isThrottleStatus(res.status)) {
-      debug.log(`steamcommunity not answered${res === null ? ' (queued too long)' : ` (HTTP ${res.status})`}: ${url}`);
-      return Object.assign([], { throttled: true });
-    }
-    if (!res.ok) return [];
-    return steamSchemaFetch.parseSteamCommunityRows(await res.text()).map((row) => ({
-      ...row,
-      img: row.img || null,
-      icon: row.icon || '',
-      title: row.title || null,
-      description: row.description || null,
-    }));
-  } catch (err) {
-    recordSteamTransportFailure(err);
-    debug.log(`steamcommunity fetch failed: ${err}`);
-    return [];
-  }
-}
-
-// Prefer the official Steam API; return null on transport/auth errors so scraping can take over.
-async function getSchemaFromWebAPI(appid, lang) {
-  const language = (lang && (lang.api || lang)) || 'english';
-  const url = `https://api.steampowered.com/IPlayerService/GetGameAchievements/v1/?appid=${appid}&language=${encodeURIComponent(language)}`;
-  let res;
-  try {
-    res = await steamGates.api.run(() => fetch(url, { signal: AbortSignal.timeout(STEAM_KEYLESS_TIMEOUT_MS) }), { label: String(appid) });
-  } catch (err) {
-    recordSteamTransportFailure(err);
-    debug.log(`[${appid}] GetGameAchievements network error: ${err.message}`);
-    return null;
-  }
-  // Still refused after the gate paced and retried it. The next source down the chain talks to a
-  // different host, so it is still worth asking - but the caller must know this was a refusal and
-  // not a verdict about the appid.
-  if (res === null || isThrottleStatus(res.status)) {
-    debug.log(`[${appid}] GetGameAchievements not answered${res === null ? ' (queued too long)' : ` (HTTP ${res.status})`}`);
-    return { throttled: true };
-  }
-  if (!res.ok) {
-    debug.log(`[${appid}] GetGameAchievements HTTP ${res.status}`);
-    return null; // let the caller decide to scrape
-  }
-  recordSteamTransportSuccess();
-  let json;
-  try {
-    json = await res.json();
-  } catch (err) {
-    return null;
-  }
-  // No response object is an unreadable answer, not a game with zero achievements.
-  if (!json || typeof json.response !== 'object' || json.response === null) return null;
-  return steamSchemaFetch.mapOfficialAchievements(json.response, appid);
-}
-
-// SteamHunters' public JSON API: full achievement list (apiName/name/description/global rarity)
-// in one plain request. { ok: true } with an empty list is a valid "no achievements" answer.
-async function fetchSteamHuntersJson(appid) {
-  try {
-    const res = await steamGates.steamhunters.run(
-      () =>
-        fetch(`https://steamhunters.com/api/apps/${appid}/achievements`, {
-          headers: { 'User-Agent': STEAM_FETCH_UA, Accept: 'application/json' },
-          signal: AbortSignal.timeout(STEAM_KEYLESS_TIMEOUT_MS),
-        }),
-      { label: String(appid) }
-    );
-    if (res === null || isThrottleStatus(res.status)) {
-      debug.log(`[${appid}] SteamHunters not answered${res === null ? ' (queued too long)' : ` (HTTP ${res.status})`}`);
-      return { ok: false, list: [], throttled: true };
-    }
-    if (!res.ok) return { ok: false, list: [] };
-    const json = await res.json();
-    return Array.isArray(json) ? { ok: true, list: json } : { ok: false, list: [] };
-  } catch (err) {
-    recordSteamTransportFailure(err);
-    debug.log(`[${appid}] SteamHunters JSON fetch failed: ${err.message}`);
-    return { ok: false, list: [] };
-  }
-}
-
-// Icon-hash -> real apiName lookup, one small file per appid (steam_cache, so "Clear caches" wipes
-// it too). Feeds the degraded SteamCommunity-only fallback below when every apiName source fails.
-function apiNameIndexPath(appid) {
-  return dataLayout.apiNamesFile(userData, appid);
-}
-
-function loadApiNameIndex(appid) {
-  try {
-    return JSON.parse(fs.readFileSync(apiNameIndexPath(appid), 'utf8'));
-  } catch {
-    return null;
-  }
-}
-
-function rememberApiNameIndex(appid, achievements) {
-  try {
-    const fresh = steamSchemaFetch.buildApiNameIndex(achievements);
-    if (Object.keys(fresh).length === 0) return;
-    const merged = { ...loadApiNameIndex(appid), ...fresh };
-    const file = apiNameIndexPath(appid);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(merged));
-  } catch (err) {
+// A failed ask of the keyless chain, in the words of the log, and what it says about the network.
+function noteKeylessFailure({ source, appid, url, status, refused, err, answered }) {
+  if (source === 'apiNames') {
     debug.log(`[${appid}] could not persist the apiName index: ${err.message || err}`);
+    return;
+  }
+  const host = { official: `[${appid}] GetGameAchievements`, steamhunters: `[${appid}] SteamHunters`, steamcommunity: 'steamcommunity' }[source];
+  if (refused) {
+    debug.log(`${host} not answered${status == null ? ' (queued too long)' : ` (HTTP ${status})`}${source === 'steamcommunity' ? `: ${url}` : ''}`);
+  } else if (err) {
+    // The endpoint replied: a body it garbled says nothing about the network.
+    if (source === 'official' && answered) return;
+    recordSteamTransportFailure(err);
+    if (source === 'official') debug.log(`${host} network error: ${err.message}`);
+    else if (source === 'steamhunters') debug.log(`${host} JSON fetch failed: ${err.message}`);
+    else debug.log(`${host} fetch failed: ${err}`);
+  } else if (source === 'official') {
+    debug.log(`${host} HTTP ${status}`);
   }
 }
+
+const keylessChain = createSteamKeylessChain({
+  dataRoot: () => userData,
+  gates: steamGates,
+  offline: steamTransportUnavailable,
+  shapeRow: (row) => ({
+    ...row,
+    img: row.img || null,
+    icon: row.icon || '',
+    title: row.title || null,
+    description: row.description || null,
+  }),
+  onFailure: noteKeylessFailure,
+  onAnswer: (source) => {
+    if (source === 'official') recordSteamTransportSuccess();
+  },
+});
 
 /*
   SteamHunters' per-app record: {appId, name, typeString, ...}. It is the only keyless source that
@@ -1739,71 +1645,6 @@ function saveSteamGroupsCache(appid, groups) {
     });
 }
 
-// Fast keyless chain: the official endpoint first, then the SteamCommunity page (same schema, other
-// host), then SteamHunters JSON enriched with whatever that page gave, then nothing (the caller may
-// fall back to the browser).
-async function getAchievementsKeyless(appid, lang) {
-  // A host that refused is a host that never answered about this appid. Tracked across the whole
-  // chain so an all-refusals run ends as "unknown" rather than as "this game has no achievements",
-  // which is what got cached and rendered as an empty tile (issue #55).
-  let refused = false;
-  const official = await getSchemaFromWebAPI(appid, lang);
-  if (Array.isArray(official) && official.length > 0) {
-    rememberApiNameIndex(appid, official);
-    return { achievements: official, source: 'official' };
-  }
-  // Empty but answered: a game just released or just added may be listed by the community page
-  // before the official endpoint catches up (#256), so the fallbacks below still get asked.
-  const officialEmpty = Array.isArray(official);
-  if (official && official.throttled === true) refused = true;
-
-  if (steamTransportUnavailable()) return { achievements: [], source: 'none', networkError: true };
-
-  // The community page carries the same schema from another host, localized, with real apiNames.
-  const language = (lang && (lang.api || lang)) || 'english';
-  const rows = await fetchSteamCommunityAchievements(steamSchemaFetch.steamCommunityAchievementsUrl(appid, language));
-  if (rows.throttled === true) refused = true;
-  if (steamSchemaFetch.rowsCarryApiNames(rows)) {
-    const achievements = steamSchemaFetch.mapSteamCommunityRows(rows);
-    rememberApiNameIndex(appid, achievements);
-    return { achievements, source: 'steamcommunity' };
-  }
-
-  if (steamTransportUnavailable()) return { achievements: [], source: 'none', networkError: true };
-
-  const sh = await fetchSteamHuntersJson(appid);
-  if (sh.throttled === true) refused = true;
-  if (sh.ok) {
-    if (sh.list.length === 0) return { achievements: [], source: 'steamhunters' };
-    // SteamHunters titles are English-only, so icons/hidden come from the English SteamCommunity
-    // rows (title match); localized rows are then overlaid by apiName, else by icon.
-    const englishRows =
-      language === 'english' ? rows : await fetchSteamCommunityAchievements(steamSchemaFetch.steamCommunityAchievementsUrl(appid, 'english'));
-    const merged = englishRows.length
-      ? steamSchemaFetch.mergeSteamHuntersWithCommunity(sh.list, englishRows)
-      : steamSchemaFetch.mapSteamHuntersJson(sh.list);
-    if (language !== 'english' && rows.length) {
-      const { mergeTranslatedAchievements } = require('../parser/achievementTranslations.js');
-      mergeTranslatedAchievements(merged, rows);
-    }
-    // SteamHunters always carries real apiNames, with or without a successful icon merge.
-    rememberApiNameIndex(appid, merged);
-    return { achievements: merged, source: 'steamhunters' };
-  }
-
-  if (rows.length) {
-    const degraded = steamSchemaFetch.mapSteamCommunityRows(rows);
-    const apiNames = loadApiNameIndex(appid);
-    return { achievements: apiNames ? steamSchemaFetch.applyApiNameIndex(degraded, apiNames) : degraded, source: 'steamcommunity' };
-  }
-  // networkError is the flag the whole chain already reads as "no verdict, keep the entry and try
-  // again next scan"; a refusal deserves exactly that treatment.
-  if (refused) return { achievements: [], source: 'none', networkError: true };
-  // The official endpoint answered with zero and nothing else knows better: that is the verdict, and
-  // not a reason to launch the browser scrape.
-  return { achievements: [], source: officialEmpty ? 'official' : 'none' };
-}
-
 /* One appid can be asked for the same thing several times at once (notification + library tile +
    parallel scan workers). Coalesce per (type, appid, language) for the duration of the in-flight
    request only; a completed answer is cached by the callers themselves, not here. */
@@ -1862,7 +1703,7 @@ async function resolveSteamData(request) {
     if (type === 'steamcommunity') {
       // Translations for an English-only schema. The page holds every description, hidden ones too.
       const language = (lang && (lang.api || lang)) || 'english';
-      return { appid, achievements: await fetchSteamCommunityAchievements(steamSchemaFetch.steamCommunityAchievementsUrl(appid, language)) };
+      return { appid, achievements: await keylessChain.community(appid, language) };
     }
 
     if (type === 'data' || type === 'steamhunters') {
@@ -1870,7 +1711,7 @@ async function resolveSteamData(request) {
       if (steamTransportUnavailable()) return { ...info, achievements: [], source: 'none', networkError: true };
       // Prefer the official endpoint - Steam serves this schema without a key. null means
       // transport/auth failure: fall through to the keyless chain, then to the browser scrape.
-      const keyless = await getAchievementsKeyless(appid, request.lang);
+      const keyless = await keylessChain.achievements(appid, (lang && (lang.api || lang)) || 'english');
       if (keyless.networkError === true) {
         return { ...info, achievements: [], source: 'none', networkError: true };
       }
@@ -4977,7 +4818,7 @@ function gameDetailsService() {
       cacheDir: path.join(userData, 'steam_cache', 'game_details'),
       getJson: fetchGameDetailsJson,
       fetchSteamStore: fetchStoreAppDetails,
-      fetchSteamHunters: fetchSteamHuntersJson,
+      fetchSteamHunters: keylessChain.hunters,
       hltb: require('../util/hltb.js').createHltbClient({ log: (message) => debug.log(`[game details] ${message}`) }),
       log: (message) => debug.log(`[game details] ${message}`),
     });

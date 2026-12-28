@@ -11,12 +11,15 @@ const debug = new (require(sharedAppModulePath('util/logger.js')))({
   file: path.join(require('./util/userData.js').userDataDir(), 'logs/websocket.log'),
 });
 
-const test = require('./notification-test.js');
 const obsSource = require('./notification/obsSource.js');
 const steamBridge = require('./steamBridge.js');
 
 let WebSocket;
 let bridge = null;
+// The test notifications the commands run (notification-test.js), handed over at start: they broadcast through this module.
+let tests = null;
+// The kinds of test, each run by `<kind>-test` and put on the feed alone by `broadcast-test`.
+const TEST_KINDS = ['toast', 'rare', 'progress', 'playtime', 'platinum'];
 
 /*
   Explicit loopback, not an omitted host: `host: null` binds the unspecified address, making the
@@ -39,6 +42,7 @@ function resolveOptions(option = {}) {
 
 module.exports = (option = {}) => {
   const options = resolveOptions(option);
+  tests = option.tests || null;
 
   // A custom http server, so basic auth can wrap both the http layer and the websocket upgrade.
   const server = http.createServer();
@@ -79,7 +83,7 @@ module.exports = (option = {}) => {
 
   const listen = () => server.listen({ port: options.port, host: options.host });
   listen();
-  test.prepare().catch((err) => debug.warn(`[Toast] background preparation failed: ${err && (err.message || err)}`));
+  if (tests) tests.prepare().catch((err) => debug.warn(`[Toast] background preparation failed: ${err && (err.message || err)}`));
 
   WebSocket = new ws.Server({ noServer: true });
 
@@ -272,6 +276,55 @@ module.exports.broadcast = (message, { skipDecky = false } = {}) => {
   }
 };
 
+const SAMPLE_UNLOCK = {
+  appID: 480,
+  game: 'Spacewar',
+  achievement: 'ACH_WIN_ONE_GAME',
+  displayName: 'Winner',
+  description: 'Win one game.',
+  icon: 'https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/480/winner.jpg',
+};
+
+// Runs a test notification and tells the client how it went.
+function runTest(client, cmd, run) {
+  debug.log(`WS[${client.id}] received command '${cmd}'`);
+  run()
+    .then(() => client.send(JSON.stringify({ cmd, success: true })))
+    .catch((err) => client.send(JSON.stringify({ cmd, success: false, error: `${err}` })));
+}
+
+function answer(client, req) {
+  // An optional { game } payload previews a test with a real library entry's name and artwork.
+  const game = req.game && typeof req.game === 'object' ? req.game : null;
+  const kind = tests && TEST_KINDS.find((name) => req.cmd === `${name}-test`);
+
+  if (req.cmd === 'test') {
+    debug.log(`WS[${client.id}] received command 'test'`);
+    debug.log(`WS[${client.id}] Sending notification`);
+    client.send(JSON.stringify({ ...SAMPLE_UNLOCK, time: moment().valueOf() }));
+  } else if (tests && req.cmd === 'broadcast-test') {
+    /*
+      Put a sample unlock on the feed and nothing else. Settings renders its overlay preview in the
+      app's own process, so without this the OBS browser source - which reads this feed - sees
+      nothing when the user presses Test in any mode but "Windows notification".
+    */
+    runTest(client, req.cmd, () => tests.broadcastOnly(TEST_KINDS.includes(req.kind) ? req.kind : 'toast', { game }));
+  } else if (kind) {
+    runTest(client, req.cmd, () => tests[kind](game));
+  } else if (req.cmd === steamBridge.COMMAND) {
+    client.send(JSON.stringify(bridge ? bridge.answer(req) : { cmd: req.cmd, found: false }));
+  } else {
+    debug.warn(`WS[${client.id}] received unknow command '${req.cmd}'`);
+    // Always answer, even on an unknown command: otherwise the renderer's notification-test flow
+    // (which opens a fullscreen dummy and waits for a reply) hangs on a black screen forever.
+    try {
+      client.send(JSON.stringify({ cmd: req.cmd || 'unknown', success: false, error: `unknown command '${req.cmd}'` }));
+    } catch (err) {
+      debug.error(`WS[${client.id}] ${err}`);
+    }
+  }
+}
+
 function incoming(message) {
   try {
     let req;
@@ -280,86 +333,7 @@ function incoming(message) {
     } catch (err) {
       throw new Error(`request is not a valid JSON > ${err}`, { cause: err });
     }
-
-    if (req.cmd === 'test') {
-      debug.log(`WS[${this.id}] received command 'test'`);
-
-      const dummy = {
-        appID: 480,
-        game: 'Spacewar',
-        achievement: 'ACH_WIN_ONE_GAME',
-        displayName: 'Winner',
-        description: 'Win one game.',
-        icon: 'https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/480/winner.jpg',
-        time: moment().valueOf(),
-      };
-
-      debug.log(`WS[${this.id}] Sending notification`);
-      this.send(JSON.stringify(dummy));
-    } else if (req.cmd === 'broadcast-test') {
-      /*
-        Put a sample unlock on the feed and nothing else. Settings renders its overlay preview in
-        the app's own process, so without this the OBS browser source - which reads this feed - sees
-        nothing when the user presses Test in any mode but "Windows notification".
-      */
-      debug.log(`WS[${this.id}] received command 'broadcast-test'`);
-      const kind = ['toast', 'rare', 'progress', 'playtime', 'platinum'].includes(req.kind) ? req.kind : 'toast';
-      test
-        .broadcastOnly(kind, { game: req.game && typeof req.game === 'object' ? req.game : null })
-        .then(() => this.send(JSON.stringify({ cmd: req.cmd, success: true })))
-        .catch((err) => this.send(JSON.stringify({ cmd: req.cmd, success: false, error: `${err}` })));
-    } else if (
-      req.cmd === 'toast-test' ||
-      req.cmd === 'rare-test' ||
-      req.cmd === 'progress-test' ||
-      req.cmd === 'playtime-test' ||
-      req.cmd === 'platinum-test'
-    ) {
-      debug.log(`WS[${this.id}] received command '${req.cmd}'`);
-
-      const run =
-        req.cmd === 'rare-test'
-          ? test.rare
-          : req.cmd === 'progress-test'
-          ? test.progress
-          : req.cmd === 'playtime-test'
-          ? test.playtime
-          : req.cmd === 'platinum-test'
-          ? test.platinum
-          : test.toast;
-
-      // An optional { game } payload lets the renderer preview a test with a real library entry's
-      // name and artwork; omitted, every test keeps using the built-in sample.
-      run(req.game && typeof req.game === 'object' ? req.game : null)
-        .then(() => {
-          this.send(
-            JSON.stringify({
-              cmd: req.cmd,
-              success: true,
-            })
-          );
-        })
-        .catch((err) => {
-          this.send(
-            JSON.stringify({
-              cmd: req.cmd,
-              success: false,
-              error: `${err}`,
-            })
-          );
-        });
-    } else if (req.cmd === steamBridge.COMMAND) {
-      this.send(JSON.stringify(bridge ? bridge.answer(req) : { cmd: req.cmd, found: false }));
-    } else {
-      debug.warn(`WS[${this.id}] received unknow command '${req.cmd}'`);
-      // Always answer, even on an unknown command: otherwise the renderer's notification-test flow
-      // (which opens a fullscreen dummy and waits for a reply) hangs on a black screen forever.
-      try {
-        this.send(JSON.stringify({ cmd: req.cmd || 'unknown', success: false, error: `unknown command '${req.cmd}'` }));
-      } catch (err) {
-        debug.error(`WS[${this.id}] ${err}`);
-      }
-    }
+    answer(this, req);
   } catch (err) {
     debug.error(`WS[${this.id}] ${err}`);
   }

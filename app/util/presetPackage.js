@@ -492,6 +492,67 @@ function installSideFile(dir, name, data) {
 }
 
 /*
+  The name an import lands under in `dir`, or the refusal to hand back. `takenNames` live outside that
+  folder (bundled presets, built-in themes): installing under one is a clash too.
+*/
+function importName(dir, wanted, takenNames, duplicate) {
+  const taken = new Set(takenNames.map((n) => String(n).toLowerCase()));
+  const installedHere = fs.existsSync(path.join(dir, wanted));
+  const existed = installedHere || taken.has(wanted.toLowerCase());
+  if (!existed || duplicate === 'replace') return { name: wanted, existed };
+  if (duplicate === 'fail') return { refusal: fail('duplicate', { name: wanted, bundled: !installedHere }) };
+  if (duplicate !== 'rename') return { refusal: fail('invalid-duplicate-policy') };
+  const name = nextFreeName(dir, wanted, taken);
+  return name ? { name, existed } : { refusal: fail('duplicate', { name: wanted }) };
+}
+
+// Moves the folder set aside back; true when it stays in `backup`, out of its place.
+function putBackFails(backup, destination, renameRetry) {
+  try {
+    fs.rmSync(destination, { recursive: true, force: true });
+    renameRetry(backup, destination);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/*
+  Fills a folder inside `staging` (a sibling of `destination`) with `build(folder)`, then moves it to
+  `destination` in one rename. A failure anywhere throws and leaves the folder that was there as it was.
+*/
+function installFolder({ staging, destination, build }) {
+  // Required here: the gallery service copies this file without replaceFile.js and never installs.
+  const { renameRetry } = require('./replaceFile.js');
+  const staged = path.join(staging, 'staged');
+  const backup = path.join(staging, 'previous');
+  let stranded = false;
+  try {
+    build(staged);
+    const replacing = fs.existsSync(destination);
+    if (replacing) renameRetry(destination, backup);
+    try {
+      renameRetry(staged, destination);
+    } catch (err) {
+      if (replacing) {
+        try {
+          renameRetry(backup, destination);
+        } catch (rollbackErr) {
+          stranded = putBackFails(backup, destination, renameRetry);
+          throw rollbackErr;
+        }
+      }
+      throw err;
+    }
+  } finally {
+    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
+    try {
+      if (!stranded) fs.rmSync(staging, { recursive: true, force: true });
+    } catch {}
+  }
+}
+
+/*
   Installs a package into the user's preset storage. `duplicate` decides what an existing preset
   of the same name means: 'fail' (report it, change nothing), 'rename' (install beside it) or
   'replace'. `takenNames` are bundled-preset names outside this folder - without them, an import
@@ -501,8 +562,6 @@ function installSideFile(dir, name, data) {
   storage exactly as it was - a replaced preset is only deleted once its replacement is in place.
 */
 function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicate = 'fail', reservedNames = [], takenNames = [] }) {
-  // Required here: the gallery service copies this file without replaceFile.js and never installs.
-  const { renameRetry } = require('./replaceFile.js');
   const read = readPackage(file, { appVersion });
   if (!read.ok) return read;
 
@@ -511,108 +570,72 @@ function installPackage({ file, presetsDir, soundsDir, appVersion = '', duplicat
 
   fs.mkdirSync(presetsDir, { recursive: true });
 
-  const taken = new Set(takenNames.map((n) => String(n).toLowerCase()));
-  let name = manifest.name;
-  const installedHere = fs.existsSync(path.join(presetsDir, name));
-  const existed = installedHere || taken.has(name.toLowerCase());
-  if (existed) {
-    if (duplicate === 'fail') return fail('duplicate', { name, bundled: !installedHere });
-    if (duplicate === 'rename') {
-      name = nextFreeName(presetsDir, manifest.name, taken);
-      if (!name) return fail('duplicate', { name: manifest.name });
-    } else if (duplicate !== 'replace') {
-      return fail('invalid-duplicate-policy');
-    }
-  }
+  const { name, existed, refusal } = importName(presetsDir, manifest.name, takenNames, duplicate);
+  if (refusal) return refusal;
 
   const destination = path.join(presetsDir, name);
   if (!isInside(presetsDir, destination)) return fail('outside-preset-storage');
 
   const staging = fs.mkdtempSync(path.join(presetsDir, '.awimport-'));
-  const stagedPreset = path.join(staging, PRESET_DIR);
-  const backup = path.join(staging, 'previous');
   const createdSounds = [];
-  let backedUp = false;
+  const sounds = [];
 
   try {
-    fs.mkdirSync(stagedPreset, { recursive: true });
-    for (const { path: relative, entry } of presetFiles) {
-      const target = path.join(stagedPreset, relative);
-      if (!isInside(stagedPreset, target)) throw new Error('unsafe-path');
-      const data = entry.getData();
-      // The header can lie about the size; the data itself cannot.
-      if (data.length > LIMITS.fileBytes) throw new Error('asset-too-large');
-      // A file named like a font has to start like one: the extension is all a package can claim.
-      if (FONT_FILE_RE.test(relative) && !presetAssets.fontKind(data)) throw new Error('not-a-font');
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, data);
-    }
-    /*
-      Sounds first: they're separate files in a shared folder, so a failure here must still leave
-      the preset uninstalled rather than half-installed. A name collision installs beside the
-      existing file, so remember what each sound ended up being called.
-    */
-    const sounds = [];
-    const installedAs = new Map();
-    for (const { path: relative, entry } of soundFiles) {
-      const installed = installSideFile(soundsDir, relative, entry.getData());
-      if (installed.created) createdSounds.push(path.join(soundsDir, installed.name));
-      installedAs.set(relative, installed.name);
-      sounds.push(installed.name);
-    }
+    installFolder({
+      staging,
+      destination,
+      build(stagedPreset) {
+        fs.mkdirSync(stagedPreset, { recursive: true });
+        for (const { path: relative, entry } of presetFiles) {
+          const target = path.join(stagedPreset, relative);
+          if (!isInside(stagedPreset, target)) throw new Error('unsafe-path');
+          const data = entry.getData();
+          // The header can lie about the size; the data itself cannot.
+          if (data.length > LIMITS.fileBytes) throw new Error('asset-too-large');
+          // A file named like a font has to start like one: the extension is all a package can claim.
+          if (FONT_FILE_RE.test(relative) && !presetAssets.fontKind(data)) throw new Error('not-a-font');
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          fs.writeFileSync(target, data);
+        }
+        /*
+          Sounds first: they're separate files in a shared folder, so a failure here must still leave
+          the preset uninstalled rather than half-installed. A name collision installs beside the
+          existing file, so remember what each sound ended up being called.
+        */
+        const installedAs = new Map();
+        for (const { path: relative, entry } of soundFiles) {
+          const installed = installSideFile(soundsDir, relative, entry.getData());
+          if (installed.created) createdSounds.push(path.join(soundsDir, installed.name));
+          installedAs.set(relative, installed.name);
+          sounds.push(installed.name);
+        }
 
-    // A sound must follow the name it was actually installed under, or importing beside an
-    // existing sound of the same name leaves the preset silently playing someone else's file.
-    const installedSound = (name) => (name && installedAs.has(name) ? installedAs.get(name) : name);
+        // A sound must follow the name it was actually installed under, or importing beside an
+        // existing sound of the same name leaves the preset silently playing someone else's file.
+        const installedSound = (name) => (name && installedAs.has(name) ? installedAs.get(name) : name);
 
-    // The marker that makes this preset manageable, and what a re-export reads its metadata from.
-    const stamped = { ...manifest, name, sound: installedSound(manifest.sound) };
-    if (manifest.sanSounds) {
-      stamped.sanSounds = {};
-      for (const [state, entry] of Object.entries(manifest.sanSounds)) stamped.sanSounds[state] = { ...entry, files: entry.files.map(installedSound) };
-    }
-    fs.writeFileSync(path.join(stagedPreset, PRESET_PACKAGE_FILE), JSON.stringify(stamped, null, 2), 'utf8');
+        // The marker that makes this preset manageable, and what a re-export reads its metadata from.
+        const stamped = { ...manifest, name, sound: installedSound(manifest.sound) };
+        if (manifest.sanSounds) {
+          stamped.sanSounds = {};
+          for (const [state, entry] of Object.entries(manifest.sanSounds)) stamped.sanSounds[state] = { ...entry, files: entry.files.map(installedSound) };
+        }
+        fs.writeFileSync(path.join(stagedPreset, PRESET_PACKAGE_FILE), JSON.stringify(stamped, null, 2), 'utf8');
 
-    if (manifest.options) {
-      // Credit survives an import, so re-exporting a preset someone shared keeps their name on it.
-      const stored = { name, ...manifest.options };
-      if (manifest.author) stored.author = manifest.author;
-      // Whatever the manifest resolved to (see manifestOptions), under the name it was installed as.
-      stored.sound = installedSound(stored.sound);
-      fs.writeFileSync(path.join(stagedPreset, PRESET_OPTIONS_FILE), JSON.stringify(stored, null, 2), 'utf8');
-    }
-
-    if (fs.existsSync(destination)) {
-      renameRetry(destination, backup);
-      backedUp = true;
-    }
-    try {
-      renameRetry(stagedPreset, destination);
-    } catch (err) {
-      if (backedUp) {
-        renameRetry(backup, destination);
-        backedUp = false;
-      }
-      throw err;
-    }
-    backedUp = false;
-
+        if (manifest.options) {
+          // Credit survives an import, so re-exporting a preset someone shared keeps their name on it.
+          const stored = { name, ...manifest.options };
+          if (manifest.author) stored.author = manifest.author;
+          // Whatever the manifest resolved to (see manifestOptions), under the name it was installed as.
+          stored.sound = installedSound(stored.sound);
+          fs.writeFileSync(path.join(stagedPreset, PRESET_OPTIONS_FILE), JSON.stringify(stored, null, 2), 'utf8');
+        }
+      },
+    });
     return { ok: true, name, replaced: existed && duplicate === 'replace', manifest, sounds };
   } catch (err) {
     for (const created of createdSounds) fs.rmSync(created, { force: true });
-    if (backedUp) {
-      try {
-        fs.rmSync(destination, { recursive: true, force: true });
-        renameRetry(backup, destination);
-        backedUp = false;
-      } catch {}
-    }
     return fail(String(err.message || err));
-  } finally {
-    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
-    try {
-      if (!backedUp) fs.rmSync(staging, { recursive: true, force: true });
-    } catch {}
   }
 }
 
@@ -622,6 +645,8 @@ module.exports = {
   // rule that an imported file never overwrites a different file the user already has.
   isInside,
   installSideFile,
+  importName,
+  installFolder,
   writeWholeFile,
   PRESET_PACKAGE_FILE,
   PRESET_PACKAGE_FORMAT,

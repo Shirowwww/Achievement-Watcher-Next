@@ -17,7 +17,6 @@ const sourceIdentity = require('./sourceIdentity.js');
 const uplayR2Loader = require('../parser/uplayR2Loader.js');
 
 const ALLOWED_SYSTEMS = new Set(['', 'pc', 'windows', 'steam']);
-const NON_GBE_SOURCES = /^(?:gog|epic|ea|xbox|playstation|rpcs3|shadps4|kytyps5|ps4\s*recomp|xenia|ubisoft|uplay|social\s*club)/i;
 const OWN_EMULATOR_SOURCES = /(?:onlinefix|tenoke|ali213|smartsteamemu|universelan|hoodlum|codex|rune)/i;
 // Scene cracks that ARE the steam_api dll: the one family a single game may opt to swap for GBE.
 const REPLACEABLE_CRACK_SOURCES = /(?:tenoke|ali213|smartsteamemu|hoodlum|codex|rune)/i;
@@ -105,7 +104,7 @@ function inspect({ gameDir, gameName = '', source = '', system = '', isUbisoft =
   // Automatic/bulk generation must never target manual entries. The renderer may opt a single
   // manual PC game in explicitly from its context menu; every existing-fix/platform guard below
   // still applies before the write action is offered.
-  if ((isManualEntry && !allowManual) || NON_GBE_SOURCES.test(normalizedSource)) return { eligible: false, reason: 'unsupported-source' };
+  if ((isManualEntry && !allowManual) || sourceIdentity.takesNoEmulatorFix(normalizedSource)) return { eligible: false, reason: 'unsupported-source' };
   const crackSource = replaceCrack && REPLACEABLE_CRACK_SOURCES.test(normalizedSource) && !NEVER_REPLACED_SOURCES.test(normalizedSource);
   // A mod, port or runtime that writes its own state file has no Steam emulator to set up.
   if (sourceIdentity.hasOwnRuntime(normalizedSource)) return { eligible: false, reason: 'own-runtime' };

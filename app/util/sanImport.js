@@ -15,8 +15,7 @@ const sanRuntime = require('./sanEngine/runtime.js');
 const engine = require('./sanEngine/engine.js');
 const { sanitizePresetName, numberedPresetName, PRESET_PACKAGE_FILE } = require('./customPreset.js');
 const { fontKind } = require('./presetSchema.js');
-const { renameRetry } = require('./replaceFile.js');
-const { safePackagePath, isInside, installSideFile, PRESET_PACKAGE_FORMAT, PRESET_PACKAGE_FORMAT_VERSION } = require('./presetPackage.js');
+const { safePackagePath, isInside, installSideFile, installFolder, PRESET_PACKAGE_FORMAT, PRESET_PACKAGE_FORMAT_VERSION } = require('./presetPackage.js');
 
 const SAN_MANIFEST = 'usertheme.json';
 const SAN_CONFIG = 'config.json';
@@ -635,93 +634,71 @@ function installPreset({
   const runtimeFiles = runtimeToInstall(runtime, collector.written, report);
 
   const staging = fs.mkdtempSync(path.join(presetsDir, '.awsan-'));
-  const stagedPreset = path.join(staging, 'preset');
-  const backup = path.join(staging, 'previous');
   const createdSounds = [];
-  let backedUp = false;
+  let theme = null;
+  let manifest = null;
 
   try {
-    fs.mkdirSync(path.join(stagedPreset, PRESET_ASSETS_DIR), { recursive: true });
-    for (const file of collector.written) {
-      const target = path.join(stagedPreset, PRESET_ASSETS_DIR, file.name);
-      if (!isInside(stagedPreset, target)) throw new Error('unsafe-path');
-      fs.writeFileSync(target, file.data);
-      report.assets.push({ name: file.name, kind: 'file', code: 'installed' });
-    }
-    for (const file of runtimeFiles ? runtimeFiles.files : []) fs.writeFileSync(path.join(stagedPreset, PRESET_ASSETS_DIR, file.name), file.data);
-    for (const file of layouts ? layouts.files : []) {
-      const target = path.join(stagedPreset, PRESET_ASSETS_DIR, file.name);
-      if (!isInside(stagedPreset, target)) throw new Error('unsafe-path');
-      fs.writeFileSync(target, file.data);
-    }
+    installFolder({
+      staging,
+      destination,
+      build(stagedPreset) {
+        fs.mkdirSync(path.join(stagedPreset, PRESET_ASSETS_DIR), { recursive: true });
+        for (const file of collector.written) {
+          const target = path.join(stagedPreset, PRESET_ASSETS_DIR, file.name);
+          if (!isInside(stagedPreset, target)) throw new Error('unsafe-path');
+          fs.writeFileSync(target, file.data);
+          report.assets.push({ name: file.name, kind: 'file', code: 'installed' });
+        }
+        for (const file of runtimeFiles ? runtimeFiles.files : []) fs.writeFileSync(path.join(stagedPreset, PRESET_ASSETS_DIR, file.name), file.data);
+        for (const file of layouts ? layouts.files : []) {
+          const target = path.join(stagedPreset, PRESET_ASSETS_DIR, file.name);
+          if (!isInside(stagedPreset, target)) throw new Error('unsafe-path');
+          fs.writeFileSync(target, file.data);
+        }
 
-    const sounds = {};
-    for (const type of Object.keys(cleanTypes)) {
-      const raw = themes[type] || {};
-      sounds[type] = installSounds(raw, { soundsDir, lookupFile: (value) => lookupFile(value, 'sound', type), lookupFolder, created: createdSounds, report });
-    }
+        const sounds = {};
+        for (const type of Object.keys(cleanTypes)) {
+          const raw = themes[type] || {};
+          sounds[type] = installSounds(raw, { soundsDir, lookupFile: (value) => lookupFile(value, 'sound', type), lookupFolder, created: createdSounds, report });
+        }
 
-    const theme = {
-      label: text(origin.name).slice(0, 80),
-      sanVersion: text(origin.version).slice(0, 32),
-      thresholds: { rarity: settings.rarity, semirarity: settings.semirarity },
-      showpercent: settings.showpercent,
-      notify1line: settings.notify1line === true,
-      types: cleanTypes,
-      ...(runtimeFiles ? { sanRuntime: runtimeFiles.block } : {}),
-      ...(cards.length ? { sanLayouts: layouts.block } : {}),
-    };
-    sanEngine.writePresetFiles(stagedPreset, theme, { name });
+        theme = {
+          label: text(origin.name).slice(0, 80),
+          sanVersion: text(origin.version).slice(0, 32),
+          thresholds: { rarity: settings.rarity, semirarity: settings.semirarity },
+          showpercent: settings.showpercent,
+          notify1line: settings.notify1line === true,
+          types: cleanTypes,
+          ...(runtimeFiles ? { sanRuntime: runtimeFiles.block } : {}),
+          ...(cards.length ? { sanLayouts: layouts.block } : {}),
+        };
+        sanEngine.writePresetFiles(stagedPreset, theme, { name });
 
-    const mainSound = (sounds.main && sounds.main.mode === 'file' && sounds.main.files[0]) || '';
-    const manifest = {
-      format: PRESET_PACKAGE_FORMAT,
-      formatVersion: PRESET_PACKAGE_FORMAT_VERSION,
-      name,
-      description: `Imported from a ${SAN_ORIGIN_APP} theme.`,
-      author: '',
-      version: '1.0.0',
-      tags: ['imported', 'san'],
-      createdAt: new Date().toISOString(),
-      app: { createdWith: String(appVersion || '').slice(0, 32), minVersion: '' },
-      origin: { app: SAN_ORIGIN_APP, format: SAN_ORIGIN_FORMAT, version: theme.sanVersion, name: theme.label, ...(origin.module ? { module: text(origin.module).slice(0, 80) } : {}) },
-      // The preset's own sound for an ordinary unlock; `sanSounds` keeps what each state plays.
-      sound: mainSound,
-      sanSounds: sounds,
-      sanThresholds: theme.thresholds,
-    };
-    fs.writeFileSync(path.join(stagedPreset, PRESET_PACKAGE_FILE), JSON.stringify(manifest, null, 2), 'utf8');
-
-    if (fs.existsSync(destination)) {
-      renameRetry(destination, backup);
-      backedUp = true;
-    }
-    try {
-      renameRetry(stagedPreset, destination);
-    } catch (err) {
-      if (backedUp) {
-        renameRetry(backup, destination);
-        backedUp = false;
-      }
-      throw err;
-    }
-    backedUp = false;
+        const mainSound = (sounds.main && sounds.main.mode === 'file' && sounds.main.files[0]) || '';
+        manifest = {
+          format: PRESET_PACKAGE_FORMAT,
+          formatVersion: PRESET_PACKAGE_FORMAT_VERSION,
+          name,
+          description: `Imported from a ${SAN_ORIGIN_APP} theme.`,
+          author: '',
+          version: '1.0.0',
+          tags: ['imported', 'san'],
+          createdAt: new Date().toISOString(),
+          app: { createdWith: String(appVersion || '').slice(0, 32), minVersion: '' },
+          origin: { app: SAN_ORIGIN_APP, format: SAN_ORIGIN_FORMAT, version: theme.sanVersion, name: theme.label, ...(origin.module ? { module: text(origin.module).slice(0, 80) } : {}) },
+          // The preset's own sound for an ordinary unlock; `sanSounds` keeps what each state plays.
+          sound: mainSound,
+          sanSounds: sounds,
+          sanThresholds: theme.thresholds,
+        };
+        fs.writeFileSync(path.join(stagedPreset, PRESET_PACKAGE_FILE), JSON.stringify(manifest, null, 2), 'utf8');
+      },
+    });
     return { ok: true, name, replaced: replacing, report, manifest, theme };
   } catch (err) {
     for (const created of createdSounds) fs.rmSync(created, { force: true });
-    if (backedUp) {
-      try {
-        fs.rmSync(destination, { recursive: true, force: true });
-        fs.renameSync(backup, destination);
-        backedUp = false;
-      } catch {}
-    }
     return fail(String(err.message || err));
-  } finally {
-    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
-    try {
-      if (!backedUp) fs.rmSync(staging, { recursive: true, force: true });
-    } catch {}
   }
 }
 

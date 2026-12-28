@@ -21,7 +21,8 @@ require('../util/userData.js').resetCache();
 
 const watcher = require(path.join(__dirname, '..', 'console', 'ps4RecompWatch.js'));
 const fixture = require(path.join(__dirname, '..', '..', 'test', 'helpers', 'ps4Recomp.js'));
-const { discover, watchedFolders, handleChange, seedBaseline } = watcher._internal;
+const { watchedFolders, groupsOf, handleChange, seedBaseline } = watcher._internal;
+const discover = (configFile) => groupsOf(watcher._internal.discover(configFile));
 
 const userDirDb = path.join(process.env.AW_USER_DATA, 'cfg', 'userdir.db');
 

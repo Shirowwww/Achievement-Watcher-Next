@@ -2064,7 +2064,7 @@ var app = {
       });
 
     try {
-      websocket();
+      websocket({ tests: require('./notification-test.js') });
     } catch (err) {
       debug.error(err);
     }

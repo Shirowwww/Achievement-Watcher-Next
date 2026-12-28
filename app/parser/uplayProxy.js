@@ -17,6 +17,7 @@ const { replaceFileSync, removeTreeForce, writeFileAtomicSync, unlinkForce } = r
 const { writeArchiveEntry } = require('../util/archiveEntry.js');
 const uplayR2 = require('./uplayR2.js');
 const uplayR2Installer = require('./uplayR2Installer.js');
+const { INI_NAME, originalName, describeLoader, installedProxies } = require('./uplayProxyState.js');
 
 const request = lazyRequire('request-zero');
 
@@ -31,10 +32,8 @@ const PROXY_SHA256 = Object.freeze({
   'uplay_r2_proxy64.dll': 'ac95a1465bed19396fb2e03a861122da2ac71064fb1f6851a0a02290f98f5861',
 });
 
-const INI_NAME = 'uplay_ach_map.ini';
 const LOG_NAME = 'uplay_ach_debug.log';
 const BACKUP_DIR_NAME = '.aw-uplay-proxy-backups';
-const LOADER_RE = /^(?:uplay|upc)_r([12])_loader(?:64)?\.dll$/i;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 // The proxy writes an api-name into JSON without escaping it, so only plain names go into [Map].
 const SAFE_API_NAME = /^[^"\\\u0000-\u001f=;[\]]+$/;
@@ -47,34 +46,12 @@ function proxyError(code, message, extra = {}) {
   return Object.assign(error, extra);
 }
 
-function originalName(flavour, bits) {
-  return `uplay_${flavour}_orig${bits}.dll`;
-}
-
 function proxyFileName(flavour, bits) {
   return `uplay_${flavour}_proxy${bits}.dll`;
 }
 
-function isProxy(file) {
-  return uplayR2.isAchievementProxy(file);
-}
-
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-}
-
-// What the folder's own loader files say: generation from the name, cross-checked with the exports,
-// architecture from the PE header. Nothing is assumed from the game's title or the other loaders.
-function describeLoader(file) {
-  const match = path.basename(file).match(LOADER_RE);
-  if (!match) return { issue: 'NOT_A_LOADER' };
-  const flavour = `r${match[1]}`;
-  const arch = pe.exeArch(file);
-  if (!arch) return { issue: 'LOADER_NOT_PE' };
-  const exports = pe.readExportNames(file);
-  const family = flavour === 'r1' ? 'UPLAY_' : 'UPC_';
-  if (!exports.some((name) => name.startsWith(family))) return { issue: 'LOADER_GENERATION_MISMATCH' };
-  return { flavour, arch, bits: arch === 'x64' ? 64 : 32, exports };
 }
 
 // AW Next's own emulator, current or earlier: the crack's original is in the backup, not here.
@@ -86,46 +63,6 @@ function isOwnEmulator(file, flavour) {
 // ALI213's loader exits when its file name changes, and the proxy has to rename it. Marks: Mofi's Hub.
 function refusesRename(file, exports) {
   return exports.includes('THEGFW') || pe.readSectionNames(file).some((name) => /^\.ali213/i.test(name));
-}
-
-// Each loader the proxy stands in front of: [{ loader, original }], read from the files on disk.
-function installedProxies(gameDir, loaderPaths = null) {
-  if (!gameDir || !fs.existsSync(gameDir)) return [];
-  const loaders = loaderPaths || uplayR2.detectEmulator(gameDir).dll;
-  const found = [];
-  for (const loader of loaders) {
-    if (!fs.existsSync(loader) || !isProxy(loader)) continue;
-    const info = describeLoader(loader);
-    const original = info.issue ? '' : path.join(path.dirname(loader), originalName(info.flavour, info.bits));
-    found.push({ loader, original: original && fs.existsSync(original) ? original : '' });
-  }
-  return found;
-}
-
-function iniSteamAppid(iniFile) {
-  try {
-    const match = fs.readFileSync(iniFile, 'utf8').match(/^[ \t]*SteamAppId[ \t]*=[ \t]*(\d+)[ \t]*$/m);
-    return match ? match[1] : '';
-  } catch {
-    return ''; // no ini: reported as such
-  }
-}
-
-/*
-  What a diagnosis says about a folder the proxy serves, or null when it serves none: the loaders it
-  stands in for, its ini and Steam AppID, and an error when the original or the AppID is missing.
-*/
-function proxyReport(gameDir, loaderPaths = null) {
-  const installed = installedProxies(gameDir, loaderPaths);
-  if (installed.length === 0) return null;
-  const iniFile = path.join(path.dirname(installed[0].loader), INI_NAME);
-  const steamAppid = iniSteamAppid(iniFile);
-  const issues = [];
-  for (const entry of installed.filter((item) => !item.original)) {
-    issues.push({ level: 'error', code: 'PROXY_ORIGINAL_MISSING', message: `${path.basename(entry.loader)} is the achievement proxy, but the original loader it forwards to is gone: the game cannot start. Remove the proxy.` });
-  }
-  if (!steamAppid) issues.push({ level: 'error', code: 'PROXY_NO_STEAM_APPID', message: `${INI_NAME} names no Steam AppID, so the proxy records nothing. Set the proxy up again.` });
-  return { loaders: installed.map((entry) => entry.loader), originals: installed.map((entry) => entry.original).filter(Boolean), iniFile, steamAppid, issues };
 }
 
 /*
@@ -141,7 +78,7 @@ function planProxy({ gameDir, loaderPaths = null, trustedInstall = false } = {})
   if (loaders.length === 0) issues.push({ code: 'NO_LOADER' });
   if (!trustedInstall && loaders.length > 0 && !uplayR2Installer.canAdoptInstall({ gameDir, loaderPaths: loaders })) issues.push({ code: 'NOT_AN_EMULATED_INSTALL' });
   for (const loader of loaders) {
-    if (isProxy(loader)) {
+    if (uplayR2.isAchievementProxy(loader)) {
       issues.push({ code: 'PROXY_INSTALLED', file: loader });
       continue;
     }
@@ -397,17 +334,11 @@ module.exports = {
   INI_NAME,
   LOG_NAME,
   BACKUP_DIR_NAME,
-  originalName,
-  proxyFileName,
-  isProxy,
-  describeLoader,
   installedProxies,
-  proxyReport,
   planProxy,
   objectiveMap,
   buildIni,
   install,
   remove,
-  latestBackup,
   ensureProxyDlls,
 };

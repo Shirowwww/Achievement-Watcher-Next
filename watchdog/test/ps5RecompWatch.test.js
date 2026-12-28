@@ -20,7 +20,7 @@ require('../util/userData.js').resetCache();
 const watcher = require(path.join(__dirname, '..', 'console', 'ps5RecompWatch.js'));
 const appParser = require(path.join(__dirname, '..', '..', 'app', 'parser', 'ps5Recomp.js'));
 const fixture = require(path.join(__dirname, '..', '..', 'test', 'helpers', 'ps5Recomp.js'));
-const { discover, foldersOf, handleChange, seedBaseline } = watcher._internal;
+const { discover, groupsOf, handleChange, seedBaseline } = watcher._internal;
 
 const userDirDb = path.join(process.env.AW_USER_DATA, 'cfg', 'userdir.db');
 
@@ -81,7 +81,7 @@ test('the watcher watches the folder the library reads, and a port found twice o
   const records = discover(configFile);
   assert.equal(records.length, 1);
   assert.equal(records[0].appid, appParser.scan(library)[0].appid);
-  assert.deepEqual(foldersOf(records).map((folder) => folder.dir), [path.join(run, '_trophy')]);
+  assert.deepEqual(groupsOf(records).flatMap((group) => group.folders.map((folder) => folder.dir)), [path.join(run, '_trophy')]);
 });
 
 test('what is unlocked at start is silent, a new line is announced with its date', async () => {

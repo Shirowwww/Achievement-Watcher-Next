@@ -8,8 +8,8 @@ const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
 const semver = require('semver');
-const { sanitizePresetName, numberedPresetName } = require('./customPreset.js');
-const { isInside, safePackagePath, writeWholeFile } = require('./presetPackage.js');
+const { sanitizePresetName } = require('./customPreset.js');
+const { isInside, safePackagePath, writeWholeFile, importName, installFolder } = require('./presetPackage.js');
 const { imageInfo } = require('./imageSize.js');
 const { LAYER_IDS, IMAGE_LAYER_IDS, BUILTIN_COLORS, sanitizeCustomTheme, statsColors, defaultCustomTheme } = require('./themeLayers.js');
 
@@ -557,21 +557,21 @@ function deleteInstalledTheme(userDataPath, name) {
   return { ok: true, name: safe };
 }
 
-// "Name", then "Name (2)", "Name (3)"... - the same shape the preset and sound importers use.
-function nextFreeName(root, name, taken) {
-  for (let i = 2; i < 100; i += 1) {
-    const candidate = numberedPresetName(name, i);
-    if (candidate && !taken.has(candidate.toLowerCase()) && !fs.existsSync(path.join(root, candidate))) return candidate;
+function writeThemeFolder(dir, assets, theme, manifest) {
+  fs.mkdirSync(path.join(dir, ASSETS_DIR), { recursive: true });
+  for (const asset of assets) {
+    const target = path.join(dir, ASSETS_DIR, asset.name);
+    if (!isInside(dir, target)) throw new Error('unsafe-path');
+    fs.writeFileSync(target, asset.data);
   }
-  return '';
+  fs.writeFileSync(path.join(dir, THEME_NAME), JSON.stringify(theme, null, 2), 'utf8');
+  fs.writeFileSync(path.join(dir, THEME_INSTALLED_FILE), JSON.stringify(manifest, null, 2), 'utf8');
 }
 
 // Install a package into the user's theme storage. `duplicate` decides what an existing theme of
 // the same name means: 'fail', 'rename' or 'replace'. `takenNames` covers names living outside
 // this folder (built-ins, user CSS themes). Built in a staging folder and moved in one rename.
 function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 'fail', reservedNames = [], takenNames = [] }) {
-  // Required here: the gallery service copies this file without replaceFile.js and never installs.
-  const { renameRetry } = require('./replaceFile.js');
   const read = readThemePackage(file, { appVersion });
   if (!read.ok) return read;
 
@@ -583,53 +583,15 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
   const root = themePackDir(userDataPath);
   fs.mkdirSync(root, { recursive: true });
 
-  const taken = new Set(takenNames.map((n) => String(n).toLowerCase()));
-  let name = manifest.name;
-  const installedHere = fs.existsSync(path.join(root, name));
-  const existed = installedHere || taken.has(name.toLowerCase());
-  if (existed) {
-    if (duplicate === 'fail') return fail('duplicate', { name, bundled: !installedHere });
-    if (duplicate === 'rename') {
-      name = nextFreeName(root, manifest.name, taken);
-      if (!name) return fail('duplicate', { name: manifest.name });
-    } else if (duplicate !== 'replace') {
-      return fail('invalid-duplicate-policy');
-    }
-  }
+  const { name, existed, refusal } = importName(root, manifest.name, takenNames, duplicate);
+  if (refusal) return refusal;
 
   const destination = path.join(root, name);
   if (!isInside(root, destination)) return fail('outside-theme-storage');
 
   const staging = fs.mkdtempSync(path.join(root, '.awtheme-'));
-  const staged = path.join(staging, 'theme');
-  const backup = path.join(staging, 'previous');
-  let backedUp = false;
-
   try {
-    fs.mkdirSync(path.join(staged, ASSETS_DIR), { recursive: true });
-    for (const asset of assets) {
-      const target = path.join(staged, ASSETS_DIR, asset.name);
-      if (!isInside(staged, target)) throw new Error('unsafe-path');
-      fs.writeFileSync(target, asset.data);
-    }
-    fs.writeFileSync(path.join(staged, THEME_NAME), JSON.stringify(theme, null, 2), 'utf8');
-    fs.writeFileSync(path.join(staged, THEME_INSTALLED_FILE), JSON.stringify({ ...manifest, name }, null, 2), 'utf8');
-
-    if (fs.existsSync(destination)) {
-      renameRetry(destination, backup);
-      backedUp = true;
-    }
-    try {
-      renameRetry(staged, destination);
-    } catch (err) {
-      if (backedUp) {
-        renameRetry(backup, destination);
-        backedUp = false;
-      }
-      throw err;
-    }
-    backedUp = false;
-
+    installFolder({ staging, destination, build: (staged) => writeThemeFolder(staged, assets, theme, { ...manifest, name }) });
     return {
       ok: true,
       name,
@@ -639,19 +601,7 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
       theme: resolveInstalled(theme, destination),
     };
   } catch (err) {
-    if (backedUp) {
-      try {
-        fs.rmSync(destination, { recursive: true, force: true });
-        renameRetry(backup, destination);
-        backedUp = false;
-      } catch {}
-    }
     return fail(String(err.message || err));
-  } finally {
-    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
-    try {
-      if (!backedUp) fs.rmSync(staging, { recursive: true, force: true });
-    } catch {}
   }
 }
 
@@ -659,7 +609,6 @@ function installThemePackage({ file, userDataPath, appVersion = '', duplicate = 
 // installs into. Layer pictures (in the shared `theme-images` folder while editing) are copied in
 // under a per-layer name, as an export does, instead of left pointing back at that shared folder.
 function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', base = '', overwrite = false, reservedNames = [] }) {
-  const { renameRetry } = require('./replaceFile.js');
   const themeName = sanitizeThemeName(name);
   if (!themeName) return fail('invalid-name');
   if (reservedNames.map((n) => String(n).toLowerCase()).includes(themeName.toLowerCase())) {
@@ -724,50 +673,11 @@ function saveThemeAs({ userDataPath, name, theme, meta = {}, appVersion = '', ba
   // theme that was already there exactly as it was.
   fs.mkdirSync(root, { recursive: true });
   const staging = fs.mkdtempSync(path.join(root, '.awtheme-'));
-  const staged = path.join(staging, 'theme');
-  const backup = path.join(staging, 'previous');
-  let backedUp = false;
-
   try {
-    fs.mkdirSync(path.join(staged, ASSETS_DIR), { recursive: true });
-    for (const asset of assets.values()) {
-      const target = path.join(staged, ASSETS_DIR, asset.name);
-      if (!isInside(staged, target)) throw new Error('unsafe-path');
-      fs.writeFileSync(target, asset.data);
-    }
-    fs.writeFileSync(path.join(staged, THEME_NAME), JSON.stringify(packaged, null, 2), 'utf8');
-    fs.writeFileSync(path.join(staged, THEME_INSTALLED_FILE), JSON.stringify(manifest, null, 2), 'utf8');
-
-    if (existed) {
-      renameRetry(destination, backup);
-      backedUp = true;
-    }
-    try {
-      renameRetry(staged, destination);
-    } catch (err) {
-      if (backedUp) {
-        renameRetry(backup, destination);
-        backedUp = false;
-      }
-      throw err;
-    }
-    backedUp = false;
-
+    installFolder({ staging, destination, build: (staged) => writeThemeFolder(staged, assets.values(), packaged, manifest) });
     return { ok: true, name: themeName, replaced: existed, assets: assets.size, theme: resolveInstalled(packaged, destination) };
   } catch (err) {
-    if (backedUp) {
-      try {
-        fs.rmSync(destination, { recursive: true, force: true });
-        renameRetry(backup, destination);
-        backedUp = false;
-      } catch {}
-    }
     return fail(String(err.message || err));
-  } finally {
-    // The replaced folder goes with it, unless it could not be put back. One holding a read-only file may stay.
-    try {
-      if (!backedUp) fs.rmSync(staging, { recursive: true, force: true });
-    } catch {}
   }
 }
 

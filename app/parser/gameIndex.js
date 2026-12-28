@@ -12,7 +12,7 @@ const path = require('path');
 const { pickBestClaim, isPlaceholderClaim } = require('../util/claimCollision.js');
 const { isLaunchBootstrapper } = require('../util/launchBootstrappers.js');
 const { knownUserDataDir } = require('../util/userDataPath.js');
-const { gameIndexFile } = require('../util/dataLayout.js');
+const { gameIndexFile, exeListFile } = require('../util/dataLayout.js');
 const { writeFileAtomicSync, readStoreSync } = require('../util/replaceFile.js');
 const fs = require('fs');
 
@@ -27,10 +27,6 @@ function userFile() {
   return gameIndexFile(userData());
 }
 
-function exeListFile() {
-  return require('./exeList.js').exeListFile(userData());
-}
-
 function normalizePath(value) {
   const text = String(value || '').trim();
   return text ? path.resolve(text).replace(/[\\/]+/g, '/').toLowerCase() : '';
@@ -42,7 +38,7 @@ let cachedExeSignature = '';
 
 // The launch executable per appid (cfg/exeList.db): what the library resolved, or the user picked.
 function configuredExePaths() {
-  const file = exeListFile();
+  const file = exeListFile(userData());
   let signature = 'missing';
   try {
     signature = fileSignature(file);

@@ -13,6 +13,7 @@ const winHosts = require(path.join(__dirname, '..', 'util', 'winHosts.js'));
 const uplaySteamTable = require(path.join(__dirname, 'uplaySteamTable.js'));
 const ubisoftFiles = require(path.join(__dirname, 'ubisoftFiles.js'));
 const liveKeys = require(path.join(__dirname, 'uplayR2Live.js'));
+const { proxyReport } = require(path.join(__dirname, 'uplayProxyState.js'));
 const { derivePrefixedIds, OBJECTIVE_MAP_FILE } = liveKeys;
 const { replaceFileSync, readStoreSync, unlinkForce } = require(path.join(__dirname, '..', 'util', 'replaceFile.js'));
 const { canonicalSteamAppid } = require(path.join(__dirname, '..', 'util', 'steamAppid.js'));
@@ -375,16 +376,6 @@ function saveSteamMappingOverride({ gameDir, uplayId = '', steamAppid, steamName
   if (!file) throw new Error('saveSteamMappingOverride: user data path is unavailable');
   writeFileAtomic(file, JSON.stringify({ format: 1, mappings: entries }, null, 2));
   return mappingOverrideResult(stored);
-}
-
-function clearSteamMappingOverride(gameDir) {
-  const key = mappingInstallKey(gameDir);
-  if (!key) return false;
-  const previous = readMappingOverrides();
-  const entries = previous.filter((entry) => mappingInstallKey(entry.gameDir) !== key);
-  if (entries.length === previous.length) return false;
-  writeFileAtomic(mappingOverridesFile(), JSON.stringify({ format: 1, mappings: entries }, null, 2));
-  return true;
 }
 
 // A dual-layer repack can carry Steam's appid marker even though achievements flow through Uplay R2.
@@ -1456,8 +1447,8 @@ function diagnose({ gameDir, appid, name, loaderPaths = null, mapping: suppliedM
   }
   const presentLoaders = Array.isArray(loaderPaths) ? loaderPaths.filter((file) => fs.existsSync(file)) : detectEmulator(gameDir).dll;
   // The achievement proxy in front of the release's loader: the crack still serves the game, so no
-  // emulator check below applies. Required here, not at the top: uplayProxy.js requires this file.
-  const proxy = require(path.join(__dirname, 'uplayProxy.js')).proxyReport(gameDir, presentLoaders);
+  // emulator check below applies.
+  const proxy = proxyReport(gameDir, presentLoaders);
   if (proxy) {
     report.dll = presentLoaders;
     report.proxy = proxy;
@@ -1971,7 +1962,6 @@ module.exports = {
   getSteamMappingOverride,
   findSteamMappingOverride,
   saveSteamMappingOverride,
-  clearSteamMappingOverride,
   findSteamAppidHints,
   detectEmulator,
   forwardingShim,

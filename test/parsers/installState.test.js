@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const { isInstalled } = require(path.join(__dirname, '..', '..', 'app', 'parser', 'installState.js'));
+const { SOURCE_READERS } = require(path.join(__dirname, '..', '..', 'app', 'parser', 'achievements.js'))._internal;
 
 const cases = [
   // [label, input, expected]
@@ -30,6 +31,8 @@ const cases = [
   ['empty/unknown => phantom', {}, false],
 ];
 
-for (const [label, input, expected] of cases) {
-  test(label, () => assert.equal(isInstalled(input), expected));
+// As achievements.js asks it: what the record type says of itself, with the disk signals.
+const alwaysInstalled = (type) => Object.hasOwn(SOURCE_READERS, type) && SOURCE_READERS[type].alwaysInstalled === true;
+for (const [label, { dataType, ...signals }, expected] of cases) {
+  test(label, () => assert.equal(isInstalled({ alwaysInstalled: alwaysInstalled(dataType), ...signals }), expected));
 }

@@ -96,8 +96,3 @@ test('the artwork is resolved before it is sent, never passed as a raw token', (
   // A failed resolution must degrade to the built-in sample rather than sending a broken path.
   assert.match(body, /return ''/, 'an unresolved token becomes empty, letting the sample stand in');
 });
-
-test('the Watchdog protocol forwards the previewed game, and only an object', () => {
-  const websocket = fs.readFileSync(path.join(__dirname, '..', '..', 'watchdog', 'websocket.js'), 'utf8');
-  assert.match(websocket, /run\(req\.game && typeof req\.game === 'object' \? req\.game : null\)/);
-});

@@ -60,5 +60,3 @@ module.exports.remove = (id) => {
   write(next);
   return true;
 };
-
-module.exports._normalize = normalize;

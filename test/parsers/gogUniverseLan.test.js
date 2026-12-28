@@ -463,7 +463,7 @@ test('repairInstallation rejects a folder with no goggame-<id>.info', (t) => {
   );
 });
 
-test('recordInstall/readInstalls/removeInstall round-trip through the cfg registry', (t) => {
+test('recordInstall/readInstalls round-trip through the cfg registry', (t) => {
   const root = tmpDir(t);
   const userDataPath = path.join(root, 'userData');
   const gameDir = path.join(root, 'game');
@@ -478,9 +478,6 @@ test('recordInstall/readInstalls/removeInstall round-trip through the cfg regist
   // Recording again for the same folder replaces, never duplicates, the entry.
   gogUniverseLan.recordInstall({ userDataPath, gameDir, gogAppId: '1423049311' });
   assert.equal(gogUniverseLan.readInstalls(userDataPath).length, 1);
-
-  assert.equal(gogUniverseLan.removeInstall({ userDataPath, gameDir }), true);
-  assert.deepEqual(gogUniverseLan.readInstalls(userDataPath), []);
 });
 
 test('scan lists only recorded installs whose game folder and save both still exist', (t) => {

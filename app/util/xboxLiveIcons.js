@@ -154,10 +154,6 @@ async function downloadImage(url, iconPath, fetchImpl = nodeFetch) {
   return (await fetchImage(url, iconPath, fetchImpl)) === 'ok';
 }
 
-function downloadXboxLiveIcon(titleId, imageId, iconPath, fetchImpl = nodeFetch) {
-  return downloadImage(xboxLiveIconUrl(titleId, imageId), iconPath, fetchImpl);
-}
-
 // Sets icon/icongray on each { entry, imageId } row whose picture is cached or could be fetched, and
 // answers how many are still owed (a download worth trying again later).
 async function fillMissingIcons(titleId, iconDir, rows, fetchImpl = nodeFetch) {
@@ -176,4 +172,4 @@ async function fillMissingIcons(titleId, iconDir, rows, fetchImpl = nodeFetch) {
   return owed;
 }
 
-module.exports = { xboxLiveIconUrl, marketplaceArtUrl, fetchImage, downloadImage, downloadXboxLiveIcon, fillMissingIcons, nodeFetch, setLogger };
+module.exports = { xboxLiveIconUrl, marketplaceArtUrl, fetchImage, downloadImage, fillMissingIcons, nodeFetch, setLogger };

@@ -179,8 +179,7 @@ function gamesDbIdentity(game, steamAppid) {
 }
 
 // GamesDB files Xbox 360 games under xboxone too, by the title id in decimal; the 360 sources give it in hex.
-const XBOX_360_SOURCES = /xenia|360 recomp|xlivelessness/i;
-const isXbox360Source = (source) => XBOX_360_SOURCES.test(String(source || ''));
+const isXbox360Source = sourceIdentity.hasHexTitleId;
 function xboxIdentity(source, raw) {
   const hex = /^(?:0x)?([0-9a-f]{8})$/i.exec(raw);
   if (isXbox360Source(source)) return hex ? { platform: 'xboxone', id: String(parseInt(hex[1], 16)) } : null;

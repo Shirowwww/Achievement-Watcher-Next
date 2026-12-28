@@ -317,9 +317,9 @@ test('every niche source names the value its parser actually stamps on a game', 
   const stamped = new Set();
   for (const file of fs.readdirSync(parserDir).filter((name) => name.endsWith('.js'))) {
     const source = fs.readFileSync(path.join(parserDir, file), 'utf8');
-    for (const match of source.matchAll(/\bsource:\s*'([^']+)'/g)) stamped.add(match[1]);
+    for (const match of source.matchAll(/\bsource:\s*'([^']+)'/g)) stamped.add(match[1].toLowerCase());
     // greenluma.js stamps the per-variant display name from its own table.
-    for (const match of source.matchAll(/\bname:\s*'(GreenLuma[^']*)'/g)) stamped.add(match[1]);
+    for (const match of source.matchAll(/\bname:\s*'(GreenLuma[^']*)'/g)) stamped.add(match[1].toLowerCase());
   }
   for (const [key, names] of Object.entries(interfaceMode.OPTIONAL_SOURCES)) {
     for (const name of names) {

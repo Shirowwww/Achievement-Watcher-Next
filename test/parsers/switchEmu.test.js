@@ -259,7 +259,7 @@ test('the library reads the source through its own reader, merged with a TrophyN
 test('a Switch emulator game is a Nintendo console game: never launched, reset, or asked of Steam', () => {
   assert.equal(identity.libraryBadgeOf('Switch emulator'), 'nintendo');
   assert.equal(identity.isLaunchable('Switch emulator'), false);
-  assert.equal(isInstalled({ dataType: 'switchEmu' }), true);
+  assert.equal(isInstalled(SOURCE_READERS.switchEmu), true);
   assert.equal(portGameCounts([{ appid: `switch-${HOLLOW}`, source: 'Switch emulator' }]).switchEmu, 1);
   const { resettable, blocked } = classifySources([{ source: 'Switch emulator', path: 'C:\\Users\\x\\AppData\\Roaming\\Ryujinx\\bis\\user\\save\\0000000000000001\\0' }]);
   assert.deepEqual(resettable, []);

@@ -49,8 +49,6 @@ test('a confirmed Steam mapping is durable and scoped to the exact Uplay R2 inst
     'conflicting manual choices for one native id fail closed when no install folder disambiguates them'
   );
   assert.equal(uplayR2.resolveSteamMapping({ gameDir: secondGame }).steam_appid, 7654321);
-  assert.equal(uplayR2.clearSteamMappingOverride(secondGame), true);
-  assert.equal(uplayR2.resolveSteamMapping({ appid: 'UPLAY999001' }).steam_appid, 1234567);
 });
 
 test('Steam appid markers are confirmation hints, never automatic mappings', (t) => {

@@ -14,6 +14,7 @@ const { openStaticApp, appDir } = require('../helpers/staticApp');
 const read = (...parts) => fs.readFileSync(path.join(appDir, ...parts), 'utf8');
 
 const REAL_MODULES = {
+  './sourceIdentity.js': read('util', 'sourceIdentity.js'),
   'APP/util/interfaceMode.js': read('util', 'interfaceMode.js'),
   'APP/util/onboardingDetect.js': read('util', 'onboardingDetect.js'),
   'APP/util/steamUserOptions.js': read('util', 'steamUserOptions.js'),

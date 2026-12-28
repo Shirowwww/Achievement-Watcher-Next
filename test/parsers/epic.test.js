@@ -23,21 +23,14 @@ function writeCache() {
   );
 }
 
-test('uncached appid with no cache file yet → not exclusive', () => {
+test('no cache file yet: no Steam id is known', () => {
   epic.setUserDataPath(temp);
-  assert.strictEqual(epic.isExclusive('E-none'), false);
+  assert.strictEqual(epic.steamIdForEpicId('BOTH'), undefined);
 });
 
-test('cached Epic-only title (no steamid) → exclusive', () => {
+test('only a title mapped to Steam answers with its Steam id', () => {
   writeCache();
-  assert.strictEqual(epic.isExclusive('EPIC-ONLY'), true);
-});
-test('cached title that also has a steamid → not exclusive', () => {
-  assert.strictEqual(epic.isExclusive('BOTH'), false);
-});
-test('lookup by the steam id of a dual title → not exclusive', () => {
-  assert.strictEqual(epic.isExclusive('12345'), false);
-});
-test('an appid absent from the cache is not assumed exclusive', () => {
-  assert.strictEqual(epic.isExclusive('NOPE'), false);
+  assert.strictEqual(epic.steamIdForEpicId('BOTH'), '12345');
+  assert.strictEqual(epic.steamIdForEpicId('EPIC-ONLY'), undefined);
+  assert.strictEqual(epic.steamIdForEpicId('NOPE'), undefined);
 });

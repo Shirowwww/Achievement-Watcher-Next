@@ -205,7 +205,7 @@ test('install then remove gives back every file byte for byte', () => {
   assert.ok(fs.readFileSync(loader).equals(PROXY_DLLS['uplay_r1_proxy64.dll']));
   assert.equal(sha(fs.readFileSync(path.join(bin, 'uplay_r1_orig64.dll'))), before['uplay_r1_loader64.dll']);
   assert.equal(fs.readFileSync(path.join(bin, proxy.INI_NAME), 'utf8'), ini.text);
-  assert.equal(proxy.isProxy(loader), true);
+  assert.equal(uplayR2.isAchievementProxy(loader), true);
   assert.equal(proxy.planProxy({ gameDir: bin }).issues[0].code, 'PROXY_INSTALLED');
 
   assert.ok(proxy.remove({ gameDir: bin }));

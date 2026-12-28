@@ -7,6 +7,7 @@
 */
 
 const fs = require('fs');
+const path = require('path');
 
 /*
   Whether a path is already known not to exist. During a library scan achievements.js answers it
@@ -33,6 +34,11 @@ function isDirectory(target) {
   } catch {
     return false;
   }
+}
+
+// A Wine or Proton prefix: the two things every one of them holds, whatever made it.
+function isWinePrefix(target) {
+  return isDirectory(path.join(target, 'drive_c')) && fs.existsSync(path.join(target, 'user.reg'));
 }
 
 // A file, or a folder, that is not a link.
@@ -96,4 +102,4 @@ function readStrictText(file, maxBytes) {
   }
 }
 
-module.exports = { setKnownMissing, isMissing, isFile, isDirectory, isRegularFile, isRealDirectory, readDirectory, readText, directoryLister, readStrictText };
+module.exports = { setKnownMissing, isMissing, isFile, isDirectory, isWinePrefix, isRegularFile, isRealDirectory, readDirectory, readText, directoryLister, readStrictText };

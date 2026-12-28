@@ -166,3 +166,24 @@ test('every RecompLauncher console code gets the logo of its console maker', () 
 test('the source image lookup serves only the badge files it knows by name', () => {
   for (const unsafe of ['../cfg/options.ini', 'steam.svg/..', 'C:\\Windows\\win.ini', '', undefined]) assert.equal(identity.isSourceIconFile(unsafe), false, String(unsafe));
 });
+
+test('a console, a store or a Ubisoft game is never offered a first emulator setup', () => {
+  for (const label of ['gog', 'GOG Galaxy', 'epic', 'epic-official', 'ea', 'Xbox PC', 'Xbox 360 Recomp', 'PlayStation Network', 'RPCS3 Emulator', 'PS4 Recomp', 'Xenia Emulator', 'Ubisoft Connect', 'uPlay', 'Uplay R2']) {
+    assert.equal(identity.takesNoEmulatorFix(label), true, label);
+  }
+  for (const label of ['Goldberg', 'Steam', 'Codex', 'Goldberg Uplay', 'Some New Crack', '']) assert.equal(identity.takesNoEmulatorFix(label), false, label);
+});
+
+test('a Settings switch knows every label it brings in', () => {
+  assert.deepEqual(identity.labelsOfSwitch('xenia'), ['xenia emulator', 'xbox 360 profile']);
+  assert.deepEqual(identity.labelsOfSwitch('trophynx'), ['trophynx', 'greeny']);
+  assert.deepEqual(identity.labelsOfSwitch('markerpatch').sort(), ['madnesspatch', 'markerpatch', 'meritline', 'pc port', 'protoachievements', 'recomplauncher']);
+  assert.deepEqual(identity.labelsOfSwitch('greenLuma').sort(), ['greenluma 2020', 'greenluma 2024', 'greenluma 2025', 'greenluma reborn']);
+  assert.deepEqual(identity.labelsOfSwitch('nothing'), []);
+});
+
+test('a watcher that saves its state under the bare appid is not one that saves none', () => {
+  assert.equal(identity.baselinePrefixOf('ShadPS4 Emulator'), '');
+  assert.equal(identity.baselinePrefixOf('RPCS3 Emulator'), 'rpcs3');
+  assert.equal(identity.baselinePrefixOf('PS4 Recomp'), null);
+});

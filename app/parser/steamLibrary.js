@@ -244,12 +244,6 @@ function shortcutLaunches(options) {
   return launches;
 }
 
-function shortcutExecutables(options) {
-  const exes = [];
-  for (const { exe } of shortcutLaunches(options)) if (!exes.some((known) => known.toLowerCase() === exe.toLowerCase())) exes.push(exe);
-  return exes;
-}
-
 module.exports = {
   unescapeSteamVdf,
   parseSteamLibraryFoldersVdf,
@@ -266,5 +260,4 @@ module.exports = {
   parseBinaryVdf,
   shortcutEntries,
   shortcutLaunches,
-  shortcutExecutables,
 };

@@ -18,9 +18,8 @@ const source = mainProcessSource();
 
 // Every host a scan asks about a game, and the gate its requests must be paced by.
 const GATED_HOSTS = [
-  { host: 'api.steampowered.com/IPlayerService/GetGameAchievements', gate: 'api' },
   { host: 'store.steampowered.com/api/appdetails', gate: 'store' },
-  { host: 'steamhunters.com/api/apps/${appid}/achievements', gate: 'steamhunters' },
+  { host: 'steamhunters.com/api/apps/${appid}', gate: 'steamhunters' },
   { host: 'steamhunters.com/api/GetAchievementGroups', gate: 'steamhunters' },
 ];
 
@@ -48,22 +47,17 @@ test('no per-game Steam request bypasses its gate', () => {
   }
 });
 
-test('a refusal is reported as unknown, never as an empty achievement list', () => {
-  // networkError is the flag the whole chain already reads as "no verdict, keep the entry and retry
-  // next scan". Without it, an empty list from a 429 is cached as the truth about the game.
-  const keyless = source.slice(source.indexOf('async function getAchievementsKeyless'));
-  const body = keyless.slice(0, keyless.indexOf('\n}\n'));
-  assert.match(body, /let refused = false;/, 'the chain must remember that a host refused');
-  assert.match(body, /if \(refused\) return \{ achievements: \[\], source: 'none', networkError: true \};/);
-  assert.ok(
-    body.indexOf('if (refused)') < body.lastIndexOf("source: officialEmpty ? 'official' : 'none' }"),
-    'the refusal check must come before the plain "no achievements" answer'
-  );
+// The chain itself (order, refusals, gates) is run in steamKeylessChain.test.js; here, that it gets these gates.
+test('the keyless schema chain is paced by the same gates and stops on a dead network', () => {
+  const wiring = source.slice(source.indexOf('const keylessChain = createSteamKeylessChain({'));
+  const block = wiring.slice(0, wiring.indexOf('\n});'));
+  assert.match(block, /gates: steamGates,/);
+  assert.match(block, /offline: steamTransportUnavailable,/);
 });
 
 test('every gated fetcher tells a not-attempted request apart from a real answer', () => {
   // run() resolves to null when the gate gave up queueing: nothing was sent, so nothing was learned.
-  for (const fetcher of ['fetchStoreAppDetails', 'fetchSteamCommunityAchievements', 'getSchemaFromWebAPI', 'fetchSteamHuntersJson', 'fetchSteamHuntersApp']) {
+  for (const fetcher of ['fetchStoreAppDetails', 'fetchSteamHuntersApp']) {
     const at = source.indexOf(`function ${fetcher}(`);
     assert.notEqual(at, -1, `${fetcher} is gone; update this test`);
     const body = source.slice(at, at + 1600);

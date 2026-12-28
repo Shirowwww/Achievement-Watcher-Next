@@ -13,34 +13,7 @@ const pe = require('./pe.js');
 const dirCache = require('./dirCache.js');
 const { pathKey } = require('./winHosts.js');
 const { canonicalSteamAppid } = require('./steamAppid.js');
-
-/*
-  Every Goldberg/GSE build reads its configuration from a steam_settings folder and carries that
-  string in the binary; no Valve steam_api dll does. It is the one certain, offline answer to "is
-  this dll an emulator or the original?" - which decides whether a steam_api dll found on disk is
-  evidence of a setup at all, and whether steam_interfaces.txt may be generated from it.
-*/
-const EMULATOR_DLL_MARKER = Buffer.from('steam_settings', 'ascii');
-
-// One scan asks about the same dll several times (discovery, the repair diagnosis, the health
-// report), and each answer read the whole file. Remembered per path, as long as size and date hold.
-const dllVerdicts = new Map();
-const MAX_DLL_VERDICTS = 4096;
-
-function isEmulatorDll(file) {
-  try {
-    const stat = fs.statSync(file);
-    const signature = `${stat.size}:${stat.mtimeMs}`;
-    const known = dllVerdicts.get(file);
-    if (known && known.signature === signature) return known.emulator;
-    const emulator = fs.readFileSync(file).includes(EMULATOR_DLL_MARKER);
-    if (dllVerdicts.size >= MAX_DLL_VERDICTS) dllVerdicts.clear();
-    dllVerdicts.set(file, { signature, emulator });
-    return emulator;
-  } catch {
-    return false;
-  }
-}
+const { EMULATOR_DLL_MARKER, isEmulatorDll } = require('./emulatorDll.js');
 
 /*
   One entry per known loader: `markers` are exact, case-insensitive basenames looked for directly in
@@ -552,10 +525,6 @@ function steamApiFolderLoader(gameDir) {
   return null;
 }
 
-function hasWorkingCrackLoader(gameDir) {
-  return !!detectWorkingCrackLoader(gameDir);
-}
-
 /*
   OnlineFix's Friend's Pass runs the game on real Steam: with `UserStats=false` under [Interfaces] it
   leaves achievements and stats to the Steam client, which writes them to its own appcache, and its
@@ -595,4 +564,4 @@ function runsAsSpacewar(dirs) {
   return false;
 }
 
-module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, namesHoldLoaderFiles, detectWorkingCrackLoader, withScanMemo, hasWorkingCrackLoader, servesOnlinePlay, disableLoaderMarkers, replaceableCrackFiles, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };
+module.exports = { steamApiKeptBy, runsAsSpacewar, holdsLoaderFiles, namesHoldLoaderFiles, detectWorkingCrackLoader, withScanMemo, servesOnlinePlay, disableLoaderMarkers, replaceableCrackFiles, switchedLoaderDirs, switchedLoaderStillSaving, restoreSwitchedLoader, isEmulatorDll, leavesStatsToSteam, proxyLoadedRuntime, engineDllDirs, EMULATOR_DLL_MARKER, STEAM_API_DLLS };

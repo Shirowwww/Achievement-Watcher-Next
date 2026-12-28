@@ -54,7 +54,7 @@ module.exports.scan = async () => {
 const INSTALLED_MEMO_MS = 15000;
 let _installedUplayAppids = null;
 let _installedReadAt = 0;
-module.exports.getInstalledAppids = () => {
+function installedAppids() {
   if (_installedUplayAppids && Date.now() - _installedReadAt < INSTALLED_MEMO_MS) return _installedUplayAppids;
   _installedReadAt = Date.now();
   // A registry subkey alone is not proof of an install: Ubisoft Connect leaves stale entries after
@@ -66,13 +66,13 @@ module.exports.getInstalledAppids = () => {
       .map(({ id }) => id)
   );
   return _installedUplayAppids;
-};
+}
 
 // True when a uPlay appid (with or without the "UPLAY" prefix) is installed per the registry.
 module.exports.isInstalled = (appid) => {
   // Accept every spelling the discovery layer produces: "UPLAY66088", "uplay-66088", raw "66088".
   const id = String(appid).replace(/^uplay[-]?/i, '');
-  return module.exports.getInstalledAppids().has(id);
+  return installedAppids().has(id);
 };
 
 module.exports.scanLegit = async (onlyInstalled = false) => {

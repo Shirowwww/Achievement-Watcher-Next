@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isWinePrefix } = require('./fsProbe.js');
 
 /*
   Wine and Proton prefixes the user pointed AW at, for a launcher or a folder layout the discovery in
@@ -38,11 +39,10 @@ const usable = (saved) => (Array.isArray(saved) ? saved.filter((dir) => typeof d
 */
 function add(picked, { userData = knownUserData() } = {}) {
   if (!userData) return { ok: false, reason: 'no-profile' };
-  const { isPrefix } = require('./winePrefixes.js');
   const parts = path.resolve(String(picked || '')).split(path.sep);
   const driveC = parts.lastIndexOf('drive_c');
   const candidate = driveC > 0 ? parts.slice(0, driveC).join(path.sep) || path.sep : parts.join(path.sep);
-  if (!isPrefix(candidate)) return { ok: false, reason: 'not-a-prefix' };
+  if (!isWinePrefix(candidate)) return { ok: false, reason: 'not-a-prefix' };
   let real;
   try {
     real = fs.realpathSync(candidate);

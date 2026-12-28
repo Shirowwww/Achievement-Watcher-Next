@@ -67,11 +67,6 @@ try {
   const res2 = bypass.applyBypass({ gameDir, exePath: exe, dlls });
   assert.strictEqual(res2.applied, false, 'does not clobber an existing hijack DLL');
 
-  const rev = bypass.revertBypass({ exePath: exe });
-  assert.ok(rev.removed.includes('winmm.dll') && rev.removed.includes('SteamAPICheckBypass.json'), 'revert removes proxy + json');
-  assert.ok(!fs.existsSync(path.join(gameDir, 'winmm.dll')), 'winmm.dll gone after revert');
-  assert.ok(fs.existsSync(path.join(gameDir, 'steam_api64.dll')) && fs.existsSync(exe), 'revert leaves game files intact');
-
   fs.writeFileSync(path.join(gameDir, 'winmm.dll'), 'proxy-x64');
   fs.writeFileSync(
     path.join(gameDir, 'SteamAPICheckBypass.json'),
@@ -82,7 +77,7 @@ try {
   assert.ok(fs.existsSync(path.join(gameDir, 'winmm.dll.aw-disabled')), 'the proxy remains recoverable');
   assert.ok(fs.existsSync(path.join(gameDir, 'SteamAPICheckBypass.json.aw-disabled')), 'the config remains recoverable');
 
-  console.log('PASS: apiCheckBypass (config rules + apply/idempotent/revert)');
+  console.log('PASS: apiCheckBypass (config rules + apply/idempotent/quarantine)');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

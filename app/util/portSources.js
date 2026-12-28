@@ -7,21 +7,11 @@
   that switch reads.
 */
 
-const PORT_SOURCES = Object.freeze({
-  rpcs3: ['rpcs3 emulator'],
-  shadps4: ['shadps4 emulator'],
-  kytyps5: ['kytyps5 emulator'],
-  ps4recomp: ['ps4 recomp'],
-  ps3recomp: ['ps3 recomp'],
-  ps5recomp: ['ps5 recomp'],
-  x360recomp: ['xbox 360 recomp'],
-  // A profile copied off a console follows the Xenia switch.
-  xenia: ['xenia emulator', 'xbox 360 profile'],
-  // Greeny follows the TrophyNX switch.
-  trophynx: ['trophynx', 'greeny'],
-  switchEmu: ['switch emulator'],
-  markerpatch: ['markerpatch', 'madnesspatch', 'pc port', 'recomplauncher', 'protoachievements', 'meritline'],
-});
+const { labelsOfSwitch } = require('./sourceIdentity.js');
+
+// The page's switches; the labels each one brings in are on their rows of sourceIdentity.js.
+const PORT_SWITCHES = ['rpcs3', 'shadps4', 'kytyps5', 'ps4recomp', 'ps3recomp', 'ps5recomp', 'x360recomp', 'xenia', 'trophynx', 'switchEmu', 'markerpatch'];
+const PORT_SOURCES = Object.freeze(Object.fromEntries(PORT_SWITCHES.map((key) => [key, labelsOfSwitch(key)])));
 
 function gameSources(game) {
   const paths = Array.isArray(game && game.dataPaths) ? game.dataPaths : [];

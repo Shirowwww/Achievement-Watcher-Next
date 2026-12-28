@@ -13,8 +13,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { watchdogSources } = require('../helpers/watchdogShared.js');
-const { isClassifiedSource } = require('../../app/util/sourceIdentity.js');
-const { CONSOLE_PREFIXES, EXTRA_BASELINE_KINDS } = require('../../app/parser/achievementSaveExtras.js');
+const { isClassifiedSource, BASELINE_PREFIXES } = require('../../app/util/sourceIdentity.js');
+const { EXTRA_BASELINE_KINDS } = require('../../app/parser/achievementSaveExtras.js');
 
 const watchdogDir = path.join(__dirname, '..', '..', 'watchdog');
 const read = (file) => fs.readFileSync(file, 'utf8');
@@ -50,18 +50,18 @@ function consoleWatcherPrefixes() {
 test('every console watcher baseline prefix is reset by its sources, by an extra, or exempted with a reason', () => {
   const prefixes = consoleWatcherPrefixes();
   assert.ok(prefixes.size >= 14, 'the scan no longer finds the watchers');
-  const reached = new Set([...Object.values(CONSOLE_PREFIXES), ...Object.values(EXTRA_BASELINE_KINDS)]);
+  const reached = new Set([...BASELINE_PREFIXES, ...Object.values(EXTRA_BASELINE_KINDS)]);
   const undecided = [...prefixes].filter(([prefix]) => !reached.has(prefix) && !Object.hasOwn(EXEMPT_BASELINE_PREFIXES, prefix));
   assert.deepEqual(
     undecided.map(([prefix, file]) => `${file}: '${prefix}'`),
     [],
-    'add it to CONSOLE_PREFIXES or the extras in achievementSaveExtras.js, or to the exemption list here with the reason'
+    'add it as `baseline` in sourceIdentity.js or to the extras in achievementSaveExtras.js, or to the exemption list here with the reason'
   );
 });
 
 test('an exemption is dropped once its watcher is gone or reset elsewhere', () => {
   const prefixes = consoleWatcherPrefixes();
-  const reached = new Set([...Object.values(CONSOLE_PREFIXES), ...Object.values(EXTRA_BASELINE_KINDS)]);
+  const reached = new Set([...BASELINE_PREFIXES, ...Object.values(EXTRA_BASELINE_KINDS)]);
   for (const prefix of Object.keys(EXEMPT_BASELINE_PREFIXES)) {
     assert.ok(prefixes.has(prefix), `no watcher uses '${prefix}' any more`);
     assert.ok(!reached.has(prefix), `'${prefix}' is reset after all: remove its exemption`);

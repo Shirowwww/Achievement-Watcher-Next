@@ -7,7 +7,7 @@
 
 const path = require('path');
 const { isFile } = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
-const { SOURCE_LABEL } = require(path.join(__dirname, '..', 'util', 'sourceIdentity.js'));
+const { SOURCE_LABEL, baselinePrefixOf } = require(path.join(__dirname, '..', 'util', 'sourceIdentity.js'));
 const { consoleBaselineDir, baselineFileName, baselineSafeName } = require(path.join(__dirname, '..', 'util', 'dataLayout.js'));
 
 const lazy = (file) => require(path.join(__dirname, file));
@@ -15,20 +15,9 @@ const lazy = (file) => require(path.join(__dirname, file));
 const GREENLUMA_KEYS = ['GLR', 'GL2020', 'GL2024', 'GL2025'];
 const REGISTRY_SOURCE_RE = /^(greenluma |lumaplay$)/i;
 
-// Baseline prefix of each watcher in watchdog/console/ that the sources reach by label. The
-// extras below reach three more by their own key; test/core/baselinePrefixCoverage.test.js makes
-// every prefix a watcher uses land in one of the two or in its exemption list.
+// Watchdog baselines a source label does not reach (those are `baseline` in sourceIdentity.js), found by
+// a key of their own; test/core/watchdogSourceContracts.test.js checks no watcher's prefix is forgotten.
 const EXTRA_BASELINE_KINDS = Object.freeze({ RUNE_UPLAY: 'rune-uplay', MADNESSPATCH: 'madnesspatch', MARKERPATCH: 'markerpatch' });
-
-const CONSOLE_PREFIXES = {
-  'rpcs3 emulator': 'rpcs3',
-  'shadps4 emulator': '',
-  'xenia emulator': 'xenia',
-  'kytyps5 emulator': 'kytyps5',
-  'epic-official': 'remedy-epic',
-  xlivelessness: 'xlln',
-  [SOURCE_LABEL.X360_RECOMP]: 'x360recomp',
-};
 
 function sourcesOf(game) {
   const paths = Array.isArray(game && game.dataPaths) ? game.dataPaths : [];
@@ -124,8 +113,9 @@ function consoleKeys(game, source) {
 function consoleBaselines(game, userDataPath, extras = []) {
   const files = [];
   for (const source of sourcesOf(game)) {
-    if (!Object.hasOwn(CONSOLE_PREFIXES, source)) continue;
-    for (const key of consoleKeys(game, source)) files.push(consoleBaselineFile(userDataPath, CONSOLE_PREFIXES[source], key));
+    const prefix = baselinePrefixOf(source);
+    if (prefix === null) continue;
+    for (const key of consoleKeys(game, source)) files.push(consoleBaselineFile(userDataPath, prefix, key));
   }
   for (const extra of extras) if (extra.key) files.push(consoleBaselineFile(userDataPath, extra.kind, extra.key));
   return [...new Set(files)].filter(isFile);
@@ -167,7 +157,6 @@ function registryKeys(game, registry) {
 }
 
 module.exports = {
-  CONSOLE_PREFIXES,
   EXTRA_BASELINE_KINDS,
   sourcesOf,
   dataPathsOf,

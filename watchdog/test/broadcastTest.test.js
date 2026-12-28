@@ -21,6 +21,7 @@ fs.mkdirSync(path.join(process.env.AW_USER_DATA, 'cfg'), { recursive: true });
 
 const websocket = require('../websocket.js');
 const notificationTest = require('../notification-test.js');
+const { feedPayload } = require('../notification/feed.js');
 
 function captureBroadcast(run) {
   const original = websocket.broadcast;
@@ -76,9 +77,11 @@ test('a test fired from one game carries that game, not the sample', async () =>
   assert.equal(message.game, 'Spacewar');
 });
 
-test('the websocket answers the command the app sends, and refuses an unknown kind gracefully', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'websocket.js'), 'utf8');
-  assert.match(source, /req\.cmd === 'broadcast-test'/, 'the command the renderer sends must be handled');
-  assert.match(source, /\['toast', 'rare', 'progress', 'playtime', 'platinum'\]\.includes\(req\.kind\)/, 'an unknown kind falls back rather than throwing');
-  assert.equal(typeof notificationTest.broadcastOnly, 'function');
+test('a test and a real unlock share one payload, the test only marked as such', async () => {
+  const [message] = await captureBroadcast(() => notificationTest.broadcastOnly('progress'));
+  const { test: marked, ...rest } = message;
+  const [sample] = notificationTest.testMessageAndOptions('progress', await require('../settings.js').load(path.join(process.env.AW_USER_DATA, 'cfg', 'options.ini')));
+  assert.equal(marked, true);
+  assert.deepEqual({ ...rest, time: 0 }, feedPayload({ ...sample, time: 0 }));
+  assert.deepEqual(message.progress, { current: 3, max: 10, percent: 30 });
 });

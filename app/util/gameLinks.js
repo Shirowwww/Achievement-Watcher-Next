@@ -7,16 +7,16 @@
   PCGamingWiki is offered once, by appid when there is one, else by name. Achievement guides follow.
 */
 
-const { libraryBadgeOf, GREENY_CREDIT } = require('./sourceIdentity.js');
+const { libraryBadgeOf, searchSiteOf, compatibilityListOf, GREENY_CREDIT } = require('./sourceIdentity.js');
 
-const SEARCHES = [
-  { test: (source) => source.startsWith('epic'), label: 'Epic Games Store', url: (q) => `https://store.epicgames.com/search?q=${q}` },
-  { test: (source) => source.startsWith('gog'), label: 'GOG', url: (q) => `https://www.gog.com/games?search=${q}` },
-  { test: (source) => source === 'ea', label: 'EA', url: (q) => `https://www.ea.com/search?q=${q}` },
-  { test: (source) => source.includes('rpcs3'), label: 'RPCS3 Wiki', url: (q) => `https://wiki.rpcs3.net/index.php?search=${q}` },
-  { test: (source) => ['shadps4', 'kytyps5', 'xenia'].some((name) => source.includes(name)) || source === 'ps4 recomp' || source === 'ps3 recomp' || source === 'ps5 recomp', label: '' },
-  { test: (source) => source.includes('uplay') || source === 'lumaplay' || source.includes('ubisoft'), label: 'Ubisoft Store', url: (q) => `https://store.ubi.com/us/search?q=${q}` },
-];
+// Keyed by what sourceIdentity.js names for the label; 'wiki' has none, PCGamingWiki is enough.
+const SEARCHES = {
+  epic: { label: 'Epic Games Store', url: (q) => `https://store.epicgames.com/search?q=${q}` },
+  gog: { label: 'GOG', url: (q) => `https://www.gog.com/games?search=${q}` },
+  ea: { label: 'EA', url: (q) => `https://www.ea.com/search?q=${q}` },
+  rpcs3: { label: 'RPCS3 Wiki', url: (q) => `https://wiki.rpcs3.net/index.php?search=${q}` },
+  ubisoft: { label: 'Ubisoft Store', url: (q) => `https://store.ubi.com/us/search?q=${q}` },
+};
 
 function steamLinks(appid) {
   return [
@@ -36,8 +36,8 @@ const GUIDES = [
   // PowerPyx writes guides for the big store and console games, not the retro ones.
   { test: (family) => family !== 'retroachievements', label: 'PowerPyx', url: (q) => `https://www.powerpyx.com/?s=${q}` },
   { test: () => true, label: 'Exophase', url: (q) => `https://www.exophase.com/search/?q=${q}` },
-  { test: (family, source) => source.includes('xenia') || source === 'xbox 360 recomp', label: 'Xenia compatibility', url: (q) => `https://github.com/xenia-project/game-compatibility/issues?q=${q}` },
-  { test: (family, source) => source.includes('shadps4'), label: 'shadPS4 compatibility', url: (q) => `https://github.com/shadps4-emu/shadps4-game-compatibility/issues?q=${q}` },
+  { test: (family, compatibility) => compatibility === 'xenia', label: 'Xenia compatibility', url: (q) => `https://github.com/xenia-project/game-compatibility/issues?q=${q}` },
+  { test: (family, compatibility) => compatibility === 'shadps4', label: 'shadPS4 compatibility', url: (q) => `https://github.com/shadps4-emu/shadps4-game-compatibility/issues?q=${q}` },
 ];
 
 // RetroAchievements names end with the console, "Spyro the Dragon (PlayStation)": the sites search the title.
@@ -48,19 +48,19 @@ function guideLinks(appid, name, source) {
   const query = encodeURIComponent(titleOf(name, family));
   const steam = /^\d+$/.test(appid) ? [{ label: 'Steam Guides', url: `https://steamcommunity.com/app/${appid}/guides/`, kind: 'guide' }] : [];
   if (!query) return steam;
-  const sourceLower = String(source || '').toLowerCase();
-  return [...steam, ...GUIDES.filter((entry) => entry.test(family, sourceLower)).map((entry) => ({ label: entry.label, url: entry.url(query), kind: 'guide' }))];
+  const compatibility = compatibilityListOf(source);
+  return [...steam, ...GUIDES.filter((entry) => entry.test(family, compatibility)).map((entry) => ({ label: entry.label, url: entry.url(query), kind: 'guide' }))];
 }
 
 function storeAndWikiLinks(appid, name, source, manual) {
   const links = /^\d+$/.test(appid) ? steamLinks(appid) : [];
-  const sourceLower = String(source || '').toLowerCase();
-  if (sourceLower === 'greeny') links.push({ ...GREENY_CREDIT });
+  if (String(source || '').toLowerCase() === 'greeny') links.push({ ...GREENY_CREDIT });
   const query = encodeURIComponent(name);
   if (!query) return links;
-  const search = SEARCHES.find((entry) => entry.test(sourceLower));
-  if (!search && !manual) return links;
-  if (search && search.label) links.push({ label: search.label, url: search.url(query) });
+  const site = searchSiteOf(source);
+  if (!site && !manual) return links;
+  const search = SEARCHES[site];
+  if (search) links.push({ label: search.label, url: search.url(query) });
   if (!links.some((link) => link.label === 'PCGamingWiki')) {
     links.push({ label: 'PCGamingWiki', url: `https://pcgamingwiki.com/w/index.php?search=${query}` });
   }

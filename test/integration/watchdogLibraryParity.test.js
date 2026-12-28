@@ -136,7 +136,7 @@ test('the library and the Watchdog both read saves through saveState.js, nowhere
   assert.match(library, /saveState\(root, \{ source: game\.source, schema: progressSchema \}\)/);
   assert.match(read('watchdog/monitor.js'), /saveState\(local, \{ source, schema \}\)/);
   // The rules saveState.js applies, called directly, would be a second reading of the same save.
-  for (const rule of ['normalizeSaveEntry(', 'applyLocalStatProgress(', 'mapStatProgressEntries(', 'readSiblingStats(', 'parseUnlockTimeSeconds(']) {
+  for (const rule of ['normalizeSaveEntry(', 'applyLocalStatProgress(', 'readSiblingStats(', 'parseUnlockTimeSeconds(']) {
     assert.equal(library.includes(rule), false, `achievements.js calls ${rule}`);
     assert.equal(watchdog.includes(rule), false, `the Watchdog calls ${rule}`);
   }

@@ -7,9 +7,9 @@
   global one. Stored beside options.ini like the other per-game overrides.
 */
 
-const fs = require('fs');
 const path = require('path');
-const { readFileRetrySync, writeFileAtomicSync } = require('../util/replaceFile.js');
+const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readJsonMap } = require('../util/jsonMap.js');
 
 const STEAM_LANGUAGES = new Set(require('../locale/steam.json').map((language) => language.api));
 
@@ -23,17 +23,7 @@ function file() {
 }
 module.exports.file = file;
 
-// `strict` is for a read followed by a write: a locked file must not be saved back without its other entries.
-function read({ strict = false } = {}) {
-  if (!cfgDir) return {};
-  try {
-    const obj = JSON.parse((strict ? readFileRetrySync : fs.readFileSync)(file(), 'utf8'));
-    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
-  } catch (err) {
-    if (strict && !(err instanceof SyntaxError) && err.code !== 'ENOENT') throw err;
-    return {};
-  }
-}
+const read = (options) => (cfgDir ? readJsonMap(file(), options) : {});
 
 // A Steam language api name ('brazilian', 'japanese', ...) or null when the game follows the global one.
 module.exports.get = (appid) => {

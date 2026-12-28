@@ -20,7 +20,7 @@ require('../util/userData.js').resetCache();
 const watcher = require(path.join(__dirname, '..', 'console', 'ps3RecompWatch.js'));
 const appParser = require(path.join(__dirname, '..', '..', 'app', 'parser', 'ps3Recomp.js'));
 const fixture = require(path.join(__dirname, '..', '..', 'test', 'helpers', 'ps3Recomp.js'));
-const { discover, watchedFolders, foldersOf, handleChange, seedBaseline } = watcher._internal;
+const { discover, watchedFolders, groupsOf, handleChange, seedBaseline } = watcher._internal;
 
 const userDirDb = path.join(process.env.AW_USER_DATA, 'cfg', 'userdir.db');
 
@@ -76,7 +76,7 @@ test('the watcher watches the folder the library reads, and a port found twice o
   assert.equal(records.length, 1);
   const [library_] = appParser.scan(library);
   assert.equal(records[0].appid, library_.appid);
-  assert.deepEqual(foldersOf(records).map((folder) => folder.dir), [path.dirname(library_.data.progressFile)]);
+  assert.deepEqual(groupsOf(records).flatMap((group) => group.folders.map((folder) => folder.dir)), [path.dirname(library_.data.progressFile)]);
   assert.deepEqual(discover(path.join(temp, 'absent.db')), [], 'a missing folder list is empty, never an error');
 });
 
@@ -225,7 +225,7 @@ test("a collection port's userdata/trophies/<set>.txt (God of War Collection PC,
   writeDb([library]);
   const records = discover();
   assert.equal(records.length, 2);
-  assert.deepEqual(foldersOf(records).map((folder) => folder.dir), [trophies], 'one watch serves both games');
+  assert.deepEqual(groupsOf(records).flatMap((group) => group.folders.map((folder) => folder.dir)), [trophies], 'one watch serves both games');
   const ctx = context();
   await watcher.start(ctx);
   try {
@@ -252,7 +252,7 @@ test("K2XPC's userdata/dev_hdd0/home/<user>/trophy/<set>.txt (Killzone 2, #307) 
   writeDb([path.dirname(root)]);
   const records = discover();
   assert.equal(records.length, 1);
-  assert.deepEqual(foldersOf(records).map((folder) => folder.dir), [trophies]);
+  assert.deepEqual(groupsOf(records).flatMap((group) => group.folders.map((folder) => folder.dir)), [trophies]);
   const ctx = context();
   await watcher.start(ctx);
   try {

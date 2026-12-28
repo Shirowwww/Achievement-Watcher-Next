@@ -558,29 +558,15 @@ function consolidateDiscoveryList(list) {
   return result;
 }
 
-// Merge duplicate Ubisoft/Steam records without doing network work.
-/*
-  Sources that list what an account owns rather than what is installed here, under an id of their
-  own. Their entries describe a game another source may already have found.
+// Whether SOURCE_READERS says `kind` of a record type (its flags are described there).
+const recordIs = (type, kind) => Object.hasOwn(SOURCE_READERS, type) && SOURCE_READERS[type][kind] === true;
 
-  None of them names its achievements the way another does, so a merged game reads each source
-  through util/crossSchemaUnlocks.js rather than by key.
-*/
-const ACCOUNT_LIBRARY_TYPES = new Set(['xboxPc', 'epicOfficial']);
-
-// Listed under a numeric id of their own that is not a Steam appid: EA's masterTitleId, and an
-// Xbox 360 titleId, hex that is often digits only (EA's own 4541xxxx), so never a Steam target.
-const NATIVE_NUMERIC_TYPES = new Set(['ea', 'xenia', 'x360profile', 'x360recomp']);
-
-// A store account's own listing: what it says you own, under an id only that store uses.
-const OFFICIAL_RECORD_TYPES = new Set(['steamAPI', 'gogOfficial', 'gogAccount', 'ubisoftOfficial', 'epicOfficial', 'xboxPc', 'rockstarOfficial']);
-
-// The accounts whose own list can hold achievements the card's list lacks, and how each list is read.
-const ACCOUNT_LISTS = {
-  xboxPc: { prefix: 'xbox', read: (record) => accountLibrary('xboxPc.js').getGameData(record.appid) },
-  epicOfficial: { prefix: 'epic', read: (record, lang) => epicOfficial.getGameData(record, lang) },
-  ea: { prefix: 'ea', read: (record) => ea.getGameData(record) },
-};
+// One of a record type's functions in SOURCE_READERS, asked about `record`; `fallback` when it has none.
+function askReader(record, method, fallback) {
+  const type = record && record.data && record.data.type;
+  const reader = Object.hasOwn(SOURCE_READERS, type) ? SOURCE_READERS[type] : null;
+  return reader && reader[method] ? reader[method](record) : fallback;
+}
 
 /*
   Adds to a merged card what only its store account lists, before any unlock is read: the unlocks
@@ -592,10 +578,11 @@ async function addAccountAchievements(game, dataType, records, lang) {
   const { missingAchievements } = require('../util/crossSchemaUnlocks.js');
   for (const record of records) {
     const type = record && record.data && record.data.type;
-    if (type === dataType || !Object.hasOwn(ACCOUNT_LISTS, type)) continue;
+    const accountList = Object.hasOwn(SOURCE_READERS, type) ? SOURCE_READERS[type].accountList : null;
+    if (type === dataType || !accountList) continue;
     try {
-      const account = await ACCOUNT_LISTS[type].read(record, lang);
-      const missing = missingAchievements((account && account.achievement && account.achievement.list) || [], game.achievement.list, ACCOUNT_LISTS[type].prefix);
+      const account = await accountList.read(record, lang);
+      const missing = missingAchievements((account && account.achievement && account.achievement.list) || [], game.achievement.list, accountList.prefix);
       if (missing.length === 0) continue;
       const list = [...game.achievement.list, ...missing];
       game.achievement = { ...game.achievement, list, total: list.length };
@@ -635,7 +622,7 @@ function recordPrecedence(record) {
   // A Watchdog cache import with nothing on disk behind it is dropped, or kept for its remembered
   // unlocks only, so a store listing folded into it could vanish with it (#111). It yields to anything.
   if (data.type === 'cached' && !data.gameDir && !data.path && !data.root) return -1;
-  if (!OFFICIAL_RECORD_TYPES.has(data.type)) return 3;
+  if (!recordIs(data.type, 'official')) return 3;
   if (data.gameDir || data.exe) return 4;
   if (data.installed === false) return 0;
   return data.type === 'steamAPI' ? 2 : 1;
@@ -671,7 +658,7 @@ function samePsnGameLists(records) {
 // A save folder with no install behind it, and no account's unlocks merged into it.
 function isLoneSave({ data, _sources }) {
   if (!data || data.type !== 'file' || data.gameDir || data.exe) return false;
-  return !(_sources || []).some((source) => source.data && (source.data.type === 'ea' || OFFICIAL_RECORD_TYPES.has(source.data.type)));
+  return !(_sources || []).some((source) => source.data && (source.data.type === 'ea' || recordIs(source.data.type, 'official')));
 }
 
 // `cachedNames` holds what gameNameCache.lookupSchemaCacheNames read for the whole list at once.
@@ -692,7 +679,7 @@ function mergeCrossSourceDuplicates(input, cachedNames = new Map()) {
   // library's own ids are numeric too (an Xbox titleId is all digits), and an entry that matched
   // itself by name would make the merge below depend on the order the list arrived in.
   const namedTargets = appidList
-    .filter((g) => /^\d+$/.test(String(g.appid)) && !(g.data && (ACCOUNT_LIBRARY_TYPES.has(g.data.type) || NATIVE_NUMERIC_TYPES.has(g.data.type))))
+    .filter((g) => /^\d+$/.test(String(g.appid)) && !(g.data && (recordIs(g.data.type, 'accountLibrary') || recordIs(g.data.type, 'nativeNumericId'))))
     .map((g) => ({
       appid: g.appid,
       name: g.name || cachedSteamName(String(g.appid)) || gameNameCache.lookupSteamDbName(String(g.appid)) || '',
@@ -732,7 +719,7 @@ function mergeCrossSourceDuplicates(input, cachedNames = new Map()) {
       repaired, and it gains the unlocks the account knows about. The install folder and the
       executable are resolved after this runs, so a local record is never judged on having them yet.
     */
-    if (g && g.data && ACCOUNT_LIBRARY_TYPES.has(g.data.type) && g.data.title) {
+    if (g && g.data && recordIs(g.data.type, 'accountLibrary') && g.data.title) {
       try {
         const hit = sameGameTarget(String(g.data.title), steamTargets);
         const target = hit && byAppid.get(String(hit));
@@ -903,32 +890,13 @@ function isPathWithin(candidate, parent) {
   return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
 }
 
-/*
-  A manual entry carries no achievement data of its own: the user typed a title, an executable and,
-  optionally, a Steam AppID. That AppID is the only thing tying it to the rest of discovery, and
-  without this the emulator save folders found under it stayed on their own record - so the library
-  showed two cards for one game and the manual one was stuck at 0% forever, however much was played.
-
-  Only a Steam emulator's saves are taken over: its folders (the 'file' type, read by the card's own
-  reader) and GreenLuma's registry keys ('reg', read by theirs). A store's own listing (legit Steam,
-  a GOG or Epic account library) says what you own rather than what is installed here, and a Uplay
-  record answers to a reader of its own - none of them would survive being read as this card.
-*/
-const MANUAL_ADOPTABLE_TYPES = new Set(['file', 'reg']);
-
-// The folder a recompiled port's record reads from; shadPS4 is left out, its folder is the emulator's.
-function portRecordRoot(record) {
-  const data = (record && record.data) || {};
-  if (['ps4recomp', 'ps3recomp', 'ps5recomp', recompAchievements.TYPE].includes(data.type)) return data.installRoot || '';
-  if (data.type === 'x360recomp') return data.gameDir || '';
-  if (data.type === recompPorts.TYPE) return data.root || '';
-  return '';
-}
-
 // The port record an executable the player picked belongs to: that entry is the port, read by its reader.
 function portRecordOwning(data, exe) {
   if (typeof exe !== 'string' || !path.isAbsolute(exe)) return null;
-  return data.find((record) => portRecordRoot(record) && isPathWithin(exe, portRecordRoot(record))) || null;
+  return data.find((record) => {
+    const root = askReader(record, 'portRoot', '');
+    return root && isPathWithin(exe, root);
+  }) || null;
 }
 
 // One Steam lookup per manual title per session. Discovery and the card's own schema both need the
@@ -951,6 +919,18 @@ async function manualSteamAppid(title) {
   return resolved;
 }
 
+/*
+  A manual entry carries no achievement data of its own: the user typed a title, an executable and,
+  optionally, a Steam AppID. That AppID is the only thing tying it to the rest of discovery, and
+  without this the emulator save folders found under it stayed on their own record - so the library
+  showed two cards for one game and the manual one was stuck at 0% forever, however much was played.
+
+  Only a Steam emulator's saves are taken over: its folders (the 'file' type, read by the card's own
+  reader) and GreenLuma's registry keys ('reg', read by theirs). A store's own listing (legit Steam,
+  a GOG or Epic account library) says what you own rather than what is installed here, and a Uplay
+  record answers to a reader of its own - none of them would survive being read as this card.
+  SOURCE_READERS says which ones with `manualAdopts`.
+*/
 function adoptManualSaveSources(data, manualRecord, storeAppId) {
   if (!Array.isArray(data) || !manualRecord || !/^[0-9]+$/.test(String(storeAppId || ''))) return [];
   const wanted = String(storeAppId);
@@ -960,7 +940,7 @@ function adoptManualSaveSources(data, manualRecord, storeAppId) {
     const candidate = data[i];
     if (!candidate || candidate === manualRecord) continue;
     if (String(candidate.appid) !== wanted) continue;
-    if (!candidate.data || !MANUAL_ADOPTABLE_TYPES.has(candidate.data.type)) continue;
+    if (!candidate.data || !recordIs(candidate.data.type, 'manualAdopts')) continue;
     data.splice(i, 1);
     const copy = cloneDiscoveryRecord(candidate);
     copy.appid = manualRecord.appid;
@@ -1235,28 +1215,13 @@ function portInstallRoot(data) {
   out of dataPaths: a RetroAchievements game's cache folder, and RecompLauncher's achievements store,
   which every one of its games shares.
 */
-function menuOnlyDataFolders(record) {
-  const data = (record && record.data) || {};
-  if (data.type === 'retroAchievements') {
-    const ra = require(path.join(appPath, 'retroAchievements.js'));
-    const id = ra.normalizeGameId(record.appid);
-    return id ? [{ source: ra.SOURCE, path: path.join(ra.cacheRoot(), id) }] : [];
-  }
-  if (data.type === recompAchievements.TYPE && data.dataDir) {
-    return [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }];
-  }
-  if (data.type === meritline.TYPE && data.dataDir) return [{ source: meritline.SOURCE, path: data.dataDir }];
-  return [];
-}
+const menuOnlyDataFolders = (record) => askReader(record, 'menuFolders', []);
 
 // Install proof the discovery record carries without any exe detection.
 function recordClaimsInstall(appid) {
   const data = (appid && appid.data) || {};
   if (data.installed === true || data.trustedInstalled) return true;
-  if (portInstallRoot(data) && fs.existsSync(data.root)) return true;
-  if (data.type === 'uplay') return uplay.isInstalled(appid.appid);
-  if ((data.type === 'ubisoftOfficial' || data.type === 'runeUplay') && data.uplayId) return uplay.isInstalled(data.uplayId);
-  return false;
+  return askReader(appid, 'claimsInstall', false);
 }
 
 // The full load's rule, from disk alone, for a game whose load did not finish: under "installed
@@ -1269,7 +1234,7 @@ function provisionalInstalled(appid, name) {
   } catch {
     /* an unreadable folder is no proof */
   }
-  return installState.isInstalled({ dataType: record.type, hasResolvedExe, trustedInstalled: recordClaimsInstall(appid) });
+  return installState.isInstalled({ alwaysInstalled: recordIs(record.type, 'alwaysInstalled'), hasResolvedExe, trustedInstalled: recordClaimsInstall(appid) });
 }
 
 function buildProvisionalGame(appid, lang) {
@@ -1281,7 +1246,7 @@ function buildProvisionalGame(appid, lang) {
   const gameDir = record.gameDir || '';
   // An imported account library (Xbox, Epic) is evidence of its own: a load that times out must not
   // make one of its games vanish until a later scan happens to be faster (#111).
-  const accountRecord = ACCOUNT_LIBRARY_TYPES.has(record.type);
+  const accountRecord = recordIs(record.type, 'accountLibrary');
   if (!dataPath && !gameDir && !accountRecord) return null;
   // A game only the Ubisoft account listed has nothing left behind it once that library is gone.
   if (record.account === true && !gameDir && !(dataPath && fs.existsSync(dataPath))) return null;
@@ -3145,27 +3110,15 @@ async function resolveUplayR2Mapping(u) {
 
 const scanError = (err) => (err && err.message ? err.message : err);
 
-// The readers a watched folder is tried with, in order: the first that recognises it claims it.
+// Whether Settings has a reader's switch on. An unset switch is off, but for the readers `onUnlessOff`.
+const isSwitchedOn = ({ switchKey, onUnlessOff }, source) => (onUnlessOff ? source[switchKey] !== false : Boolean(source[switchKey]));
+
+// A watched folder is tried with each reader that claims folders, in the table's order: the first that recognises it wins.
 async function claimFolder(dir, source, kytyOptions) {
-  let scanned = [];
-  if (source.rpcs3) scanned = await rpcs3.scan(dir);
-  if (scanned.length === 0 && source.shadps4) scanned = await shadps4.scan(dir);
-  if (scanned.length === 0 && source.kytyps5) scanned = kytyps5.scan(dir, kytyOptions);
-  if (scanned.length === 0 && source.xenia) scanned = await xenia.scan(dir);
-  // A profile copied off a modded Xbox 360 follows the Xenia switch, like the recompiled ports.
-  if (scanned.length === 0 && source.xenia) scanned = x360Profile.scan(dir);
-  // An SD card of a Switch running TrophyNX, Greeny or both, or a copy of their folders.
-  if (scanned.length === 0 && source.trophynx) scanned = [...trophynx.scan(dir), ...greeny.scan(dir)];
-  // Games for Windows LIVE installs running XLiveLessNess. Like the console emulators these are
-  // game folders, so they are resolved before the appid-named save scan below.
-  if (scanned.length === 0 && source.xlln) scanned = xlln.scan(dir);
-  if (scanned.length === 0 && source.markerpatch) scanned = markerpatch.scan(dir);
-  if (scanned.length === 0 && source.madnesspatch) scanned = madnesspatch.scan(dir);
-  // Prototype's ProtoAchievements follows the game-fix switch it is listed under.
-  if (scanned.length === 0 && source.markerpatch) scanned = protoachievements.scan(dir);
-  if (scanned.length === 0 && source.pcports) scanned = pcports.scan(dir);
-  if (scanned.length === 0 && source.pcports) scanned = recompPorts.scan(dir);
-  if (scanned.length > 0) {
+  for (const reader of Object.values(SOURCE_READERS)) {
+    if (!reader.claimFolder || !isSwitchedOn(reader, source)) continue;
+    const scanned = await reader.claimFolder(dir, { kytyOptions });
+    if (scanned.length === 0) continue;
     debug.log(`-> emulator data added (${scanned[0].source || scanned[0].data?.type || 'unknown'})`);
     return { games: scanned, appidRoot: false };
   }
@@ -3189,11 +3142,10 @@ async function claimFolder(dir, source, kytyOptions) {
   duplicate port; a PS4 port copied into several folders is one game, the copy played last (#266).
 */
 function mergeWatchedFolders(data, folderGames) {
-  const PORT_TYPES = ['ps3recomp', 'ps5recomp'];
   let merged = data;
   for (const games of folderGames) {
     const others = games.filter((g) => g.data?.type !== ps4Recomp.TYPE);
-    merged = merged.concat(others.filter((g) => !PORT_TYPES.includes(g.data?.type) || !merged.some((known) => known.appid === g.appid)));
+    merged = merged.concat(others.filter((g) => !recordIs(g.data?.type, 'firstCopyWins') || !merged.some((known) => known.appid === g.appid)));
   }
   const ps4Games = ps4Recomp.oneRecordPerGame(folderGames.flat());
   return merged.concat(ps4Games.filter((g) => !merged.some((known) => known.appid === g.appid)));
@@ -3222,33 +3174,12 @@ function recompGamesIn(dir, source, listed = []) {
   // A port recompPorts.js reads by its own file is not listed again by the generic PS4/PS3 readers (#188).
   const portRoots = new Set(listed.filter((g) => g.data && g.data.type === recompPorts.TYPE && g.data.root).map((g) => pathKey(g.data.root)));
   const unclaimed = (g) => !games.some((known) => known.appid === g.appid) && !(g.data && g.data.gameDir && portRoots.has(pathKey(g.data.gameDir)));
-  // settings.js fills x360recomp from the Xenia switch while it is unset (x360Recomp.isEnabled).
-  if (source.x360recomp !== false) {
+  for (const reader of Object.values(SOURCE_READERS)) {
+    if (!reader.portsIn || !isSwitchedOn(reader, source)) continue;
     try {
-      games.push(...x360Recomp.scan(dir));
+      games.push(...reader.portsIn(dir, unclaimed));
     } catch (err) {
-      debug.log(`[userdir] ${dir} could not be scanned for recompiled games: ${scanError(err)}`);
-    }
-  }
-  if (source.ps4recomp) {
-    try {
-      games.push(...ps4Recomp.scan(dir).filter(unclaimed));
-    } catch (err) {
-      debug.log(`[userdir] ${dir} could not be scanned for PS4 ports: ${scanError(err)}`);
-    }
-  }
-  if (source.ps3recomp !== false) {
-    try {
-      games.push(...ps3Recomp.scan(dir).filter(unclaimed));
-    } catch (err) {
-      debug.log(`[userdir] ${dir} could not be scanned for PS3 ports: ${scanError(err)}`);
-    }
-  }
-  if (source.ps5recomp !== false) {
-    try {
-      games.push(...ps5Recomp.scan(dir).filter(unclaimed));
-    } catch (err) {
-      debug.log(`[userdir] ${dir} could not be scanned for PS5 ports: ${scanError(err)}`);
+      debug.log(`[userdir] ${dir} could not be scanned for ${reader.portsName}: ${scanError(err)}`);
     }
   }
   if (source.shadps4) {
@@ -3444,14 +3375,10 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   // A patched Steam copy nobody added as a folder: Steam's own record says where the game is.
   if (!scope) {
-    for (const [enabled, reader] of [
-      [source.markerpatch, markerpatch],
-      [source.madnesspatch, madnesspatch],
-      [source.markerpatch, protoachievements],
-    ]) {
-      if (!enabled || data.some((g) => g.appid === reader.APPID)) continue;
+    for (const { patchedGame, ...reader } of Object.values(SOURCE_READERS)) {
+      if (!patchedGame || !isSwitchedOn(reader, source) || data.some((g) => g.appid === patchedGame.APPID)) continue;
       try {
-        const found = reader.knownInstallRoots().flatMap((root) => reader.scan(root));
+        const found = patchedGame.knownInstallRoots().flatMap((root) => patchedGame.scan(root));
         if (found.length > 0) {
           data = data.concat(found.slice(0, 1));
           debug.log(`-> ${found[0].source} (Steam install) data added`);
@@ -3495,23 +3422,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
 
   // A recompiled game's folder is claimed, or the unconfigured scan lists it a second time as an
   // executable with no achievements.
-  for (const g of data) {
-    if (g.data && g.data.type === meritline.TYPE) {
-      for (const dir of [g.data.gameDir, ...(Array.isArray(g.data.claimedDirs) ? g.data.claimedDirs : [])]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
-    }
-    if (g.data && g.data.type === recompAchievements.TYPE && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
-    if (g.data && g.data.type === 'x360recomp' && g.data.gameDir) _claimedDirs.add(path.resolve(g.data.gameDir).toLowerCase());
-    if (g.data && g.data.type === 'shadps4' && g.data.installRoot) _claimedDirs.add(path.resolve(g.data.installRoot).toLowerCase());
-    if (g.data && g.data.type === 'ps4recomp') {
-      for (const dir of [g.data.installRoot, g.data.dumpDir]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
-    }
-    if (g.data && g.data.type === 'ps3recomp') {
-      for (const dir of [g.data.installRoot, g.data.gameRoot]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
-    }
-    if (g.data && g.data.type === 'ps5recomp') {
-      for (const dir of [g.data.installRoot, ...(g.data.stores || []).map((store) => store.root)]) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
-    }
-  }
+  for (const g of data) for (const dir of askReader(g, 'claimedDirs', [])) if (dir) _claimedDirs.add(path.resolve(dir).toLowerCase());
 
   mark('x360recomp');
 
@@ -4136,7 +4047,7 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
         // thing left to go on. Resolved exactly the way the card's schema is resolved further
         // down, so a manual entry cannot end up listing achievements it can never fill in. Asked
         // only while there is still an unclaimed save folder to gain, since it can reach Steam.
-        if (!storeAppId && !isConsole && data.some((record) => record && record.data && MANUAL_ADOPTABLE_TYPES.has(record.data.type))) {
+        if (!storeAppId && !isConsole && data.some((record) => record && record.data && recordIs(record.data.type, 'manualAdopts'))) {
           storeAppId = await manualSteamAppid(entry.title);
           if (storeAppId) debug.log(`[manual-games] "${entry.title}" resolved to Steam AppID ${storeAppId} by name`);
         }
@@ -4209,39 +4120,27 @@ async function discoverInScope(source, steamAccFilter, scope, { walkFolders = tr
   return data;
 }
 
+// Reads of a game's list kept on disk, by source label; every other source's is Steam's.
+const CACHED_LISTS = {
+  gog: (appid, lang) => gog.getCachedData({ appID: appid, lang }),
+  epic: (appid, lang) => epic.getCachedData({ appID: appid, lang }),
+  // getGameData reads the on-disk schema first and only regenerates it from the Uplay client's
+  // own cache when it is missing, so it is the cached read for this source.
+  uplay: (appid, lang) => uplay.getGameData(appid, lang),
+};
+
 module.exports.getGameFromCache = async (appid, source, option) => {
-  let result;
   // The cache is filed under the game's own language when it has one, as the scan wrote it.
-  option = schemaLanguage.optionFor(option, appid);
-  switch (source) {
-    case 'gog':
-      return gog.getCachedData({ appID: appid, lang: option.achievement.lang });
-    case 'epic':
-      return epic.getCachedData({ appID: appid, lang: option.achievement.lang });
-    case 'uplay':
-      // getGameData reads the on-disk schema first and only regenerates it from the Uplay client's
-      // own cache when it is missing, so it is the cached read for this source.
-      return uplay.getGameData(appid, option.achievement.lang);
-    case 'steam':
-    default:
-      result = await steam.getCachedData({ appID: appid, lang: option.achievement.lang });
-  }
-  return result;
+  const { lang } = schemaLanguage.optionFor(option, appid).achievement;
+  return Object.hasOwn(CACHED_LISTS, source) ? CACHED_LISTS[source](appid, lang) : steam.getCachedData({ appID: appid, lang });
 };
 
 module.exports.saveGameToCache = async (info, lang) => {
-  switch (info.source) {
-    case 'steam':
-    default:
-      let cfg = info.game;
-      cfg.lang = lang;
-      cfg.appid = info.appid;
-      steam.saveGameToCache(cfg);
-  }
+  steam.saveGameToCache(Object.assign(info.game, { lang, appid: info.appid }));
 };
 
-// Sources whose list a later scan gets back from an account or a store, never from a folder that can go.
-const NOT_REMEMBERED_TYPES = new Set([...OFFICIAL_RECORD_TYPES, ...ACCOUNT_LIBRARY_TYPES, 'retroAchievements', 'psnLibrary', 'ea', 'manual', 'cached']);
+// A list a later scan gets back from an account or a store, never from a folder that can go, is not remembered.
+const isRemembered = (type) => !recordIs(type, 'official') && !recordIs(type, 'accountLibrary') && !recordIs(type, 'readAgain');
 
 const isRememberedGame = (appid, game) => game.achievement.unlocked > 0 && rememberedGames.isRecorded(_userDataPath || userDataDir(), appid.appid);
 
@@ -4257,7 +4156,7 @@ function lostRememberedSave(record) {
 // "Remember seen unlocks": a game shown with unlocks is noted, and one read from its own files keeps its list and unlocks.
 function rememberSeenGame(option, appid, dataType, game) {
   if (!(option.achievement_source && option.achievement_source.importCache === true)) return;
-  if (!dataType || NOT_REMEMBERED_TYPES.has(dataType) || !(game.achievement.unlocked > 0)) return;
+  if (!dataType || !isRemembered(dataType) || !(game.achievement.unlocked > 0)) return;
   const userDataPath = _userDataPath || userDataDir();
   try {
     rememberedGames.record(userDataPath, appid.appid);
@@ -4277,7 +4176,6 @@ function rememberSeenGame(option, appid, dataType, game) {
   carries nothing to read at all.
 */
 const NO_RECORD_TO_READ = Symbol('no record to read');
-const SWITCH_TYPES = new Set([trophynx.TYPE, switchEmu.TYPE]);
 
 async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   // The Steam account's record and a save folder under the same appid each need their own reader:
@@ -4288,7 +4186,7 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
   // EA numbers its achievements: on another source's tile its unlocks are matched by title.
   if (ownType === 'ea' && dataType !== 'ea') return await ea.unlocksForSchema(appid, (game && game.achievement && game.achievement.list) || []);
   // Before the pairs below, which read a record by its own keys: an account's are not the card's.
-  if (appid.data && ACCOUNT_LIBRARY_TYPES.has(appid.data.type) && dataType !== appid.data.type) {
+  if (appid.data && recordIs(appid.data.type, 'accountLibrary') && dataType !== appid.data.type) {
     if (appid.data.type === 'xboxPc') return SOURCE_READERS.xboxPc.unlocks(appid, { game });
     return await epicOfficial.unlocksForSchema(appid, game.achievement.list, option.achievement.lang, {
       forceRecheck: option.forceAchievementRecheck === true,
@@ -4300,7 +4198,7 @@ async function readRecordUnlocks(dataType, appid, game, option, helpers) {
     return readRecordUnlocks(ownType, appid, game, option, helpers);
   }
   // A Switch game on a console and on an emulator: one id, the same list ids, each record read by its own reader.
-  if (ownType !== dataType && SWITCH_TYPES.has(ownType) && SWITCH_TYPES.has(dataType)) return readRecordUnlocks(ownType, appid, game, option, helpers);
+  if (ownType !== dataType && recordIs(ownType, 'trophynxList') && recordIs(dataType, 'trophynxList')) return readRecordUnlocks(ownType, appid, game, option, helpers);
   // The GOG account's unlocks are keyed like Galaxy's: on a Galaxy tile they are read as they are.
   if (ownType === 'gogAccount' && dataType !== ownType) return SOURCE_READERS.gogAccount.unlocks(appid);
   // No discovery record (e.g. the overlay was opened for an appid that is not in the library):
@@ -4364,15 +4262,12 @@ function borrowSteamHeader(game, sid) {
   game.img.portrait = game.img.portrait || borrowed.portrait;
 }
 
-// Stores that publish no DLC grouping of their own: their labels come from the same game on Steam.
-const CATEGORY_BORROWERS = new Set(['gogOfficial', 'gogAccount', 'gogUniverseLan', 'ubisoftOfficial', 'uplay', 'lumaplay', 'runeUplay', 'epicOfficial', 'ea', 'xboxPc']);
-
 // A store that only says "DLC" without naming the set (Epic) takes the Steam release's set names.
 const genericDlcLabel = (entry) => Boolean(entry && entry.dlc === true && entry.category);
 
 async function borrowSteamCategories(game, appid, option) {
   const list = game.achievement && game.achievement.list;
-  const borrows = CATEGORY_BORROWERS.has(appid.data && appid.data.type) || appid.source === 'epic';
+  const borrows = recordIs(appid.data && appid.data.type, 'borrowsCategories') || appid.source === 'epic';
   const ownLabel = (entry) => entry && entry.category && !genericDlcLabel(entry);
   if (!borrows || !Array.isArray(list) || list.length === 0 || list.some(ownLabel)) return;
   try {
@@ -4643,6 +4538,20 @@ function readCompanionSchema(appid, { lang }) {
   return game;
 }
 
+// Steam rewrites one stats file per game per user: the only local proof that a legit game unlocked.
+function steamStatsFiles({ appid, data }) {
+  const user = data.userID && (data.userID.user || data.userID);
+  return data.cachePath && user && appid ? [path.join(data.cachePath, `UserGameStats_${user}_${appid}.bin`)] : [];
+}
+
+const uplayProductInstalled = ({ data }) => Boolean(data.uplayId) && uplay.isInstalled(data.uplayId);
+
+function retroAchievementsFolders({ appid }) {
+  const ra = require(path.join(appPath, 'retroAchievements.js'));
+  const id = ra.normalizeGameId(appid);
+  return id ? [{ source: ra.SOURCE, path: path.join(ra.cacheRoot(), id) }] : [];
+}
+
 // The shape most console and recompilation parsers share: both readers take the record's data.
 const sameModule = (parser) => ({
   schema: (appid, { lang }) => parser.getGameData(appid.data, lang),
@@ -4653,17 +4562,51 @@ const sameModule = (parser) => ({
   How each discovery record type is read, one entry per type: `schema` builds the game (its list,
   names and art), `unlocks` reads one record's unlock state. Both take (record, ctx), ctx holding
   { option, lang, appids } for a schema and { game, option, helpers } for unlocks; a module wanting
-  another argument gets it from its adapter here. A type without `schema` is read as a Steam game;
-  `fullArtFallback` asks SteamGridDB for the whole art set, the source's own being thin.
+  another argument gets it from its adapter here. A type without `schema` is read as a Steam game.
+  What else sets a type apart sits on its entry too, so a new source is one entry here (and its label
+  in util/sourceIdentity.js).
+
+  In Settings > Folders (order matters, an earlier entry claims a folder first):
+    switchKey      the [achievement_source] switch the reader follows, its own or its parent's
+    onUnlessOff    the switch counts as on while it is unset
+    claimFolder    (dir) => the games of a folder that is wholly this reader's, or []
+    portsIn        (dir, unclaimed) => recompiled games sitting among ordinary ones, beside what claimed
+                   the folder; `unclaimed` filters out what is listed already. `portsName` is for the log
+    patchedGame    the parser of a modded PC game, also looked for where Steam installed that game
+
+  Functions, all optional, asked about a record:
+    stateFiles     where the unlocks live when it is not the record's own path (the reuse check reads them)
+    portRoot       the port's own folder: an executable picked inside it belongs to that record
+    claimedDirs    folders the unconfigured-install scan must not list a second time
+    claimsInstall  install proof the record carries, before any executable is looked for
+    menuFolders    folders the right-click menu may open that no reset, relock or crack replace may
+                   touch, so they stay out of dataPaths (a cache, a store every game shares)
+    accountList    { prefix, read }: the account's own list, for what a merged card's list lacks
+
+  Flags:
+    fullArtFallback    asks SteamGridDB for the whole art set, the source's own being thin
+    official           a store account's own listing: what you own, under an id only that store uses
+    accountLibrary     lists what an account owns, not what is installed here: it may describe a game another
+                       source found, and names its achievements its own way (util/crossSchemaUnlocks.js)
+    nativeNumericId    a numeric id that is not a Steam appid (EA's masterTitleId, an Xbox 360 titleId,
+                       hex that is often digits only), so never a Steam target
+    borrowsCategories  the store publishes no DLC grouping: its labels come from the same game on Steam
+    alwaysInstalled    every entry is a real install, or its game cannot be seen from this PC (a ROM, a
+                       console), and "installed only" would hide the whole source. steamAPI is absent: it
+                       lists owned games too. shadps4 and kytyps5 are absent as well: they need disk proof
+    manualAdopts       a hand-added game may take the record over
+    readAgain          neither official nor an account library, yet a later scan gets it back: not remembered
+    trophynxList       a Switch game scored with TrophyNX's list ids, on a console or an emulator
+    firstCopyWins      a port found in several watched folders is the first folder's
 */
 const SOURCE_READERS = {
-  manual: { schema: readManualSchema, unlocks: readSaveFolderUnlocks, fullArtFallback: true },
-  file: { unlocks: readSaveFolderUnlocks },
+  manual: { schema: readManualSchema, unlocks: readSaveFolderUnlocks, fullArtFallback: true, readAgain: true },
+  file: { unlocks: readSaveFolderUnlocks, manualAdopts: true },
   [companionList.TYPE]: { schema: readCompanionSchema, unlocks: readSaveFolderUnlocks, stateFiles: (record) => companionList.stateFiles(record && record.data) },
   // Goldberg Uplay R2 resolves its save dir from its own ini, which a game update can move: uplayR2
   // looks in every plausible place and translates the objective ids onto Steam api-names.
   uplayR2: { unlocks: (appid, { game, helpers }) => helpers.readUplayR2Save(appid, game) },
-  reg: { unlocks: (appid) => greenluma.getAchievements(appid.data.root, appid.data.path, appid.data.host) },
+  reg: { unlocks: (appid) => greenluma.getAchievements(appid.data.root, appid.data.path, appid.data.host), manualAdopts: true },
   steamAPI: {
     unlocks: (appid) =>
       steam.getAchievementsFromAPI({
@@ -4673,42 +4616,129 @@ const SOURCE_READERS = {
         // Lets the reader fall back to what Steam holds for a game this PC has never run.
         account: _steamSession,
       }),
+    stateFiles: steamStatsFiles,
+    official: true,
   },
   rpcs3: {
     schema: (appid) => rpcs3.getGameData(appid.data.path),
     unlocks: (appid, { game }) => rpcs3.getAchievements(appid.data.path, game.achievement.total),
+    switchKey: 'rpcs3',
+    claimFolder: (dir) => rpcs3.scan(dir),
     fullArtFallback: true,
+    alwaysInstalled: true,
   },
   shadps4: {
     schema: (appid, { lang }) => shadps4.getGameData(appid.data.path, lang),
     unlocks: (appid) => shadps4.getAchievements(appid.data.path, appid.data.statePath),
+    switchKey: 'shadps4',
+    claimFolder: (dir) => shadps4.scan(dir),
+    claimedDirs: ({ data }) => [data.installRoot],
     fullArtFallback: true,
   },
-  kytyps5: { ...sameModule(kytyps5), fullArtFallback: true },
-  xlln: { ...sameModule(xlln), fullArtFallback: true },
-  // `stateFiles`: where the unlocks live when it is not the record's own path (the reuse check reads them).
-  markerpatch: { ...sameModule(markerpatch), stateFiles: () => markerpatch.stateFiles() },
-  madnesspatch: { ...sameModule(madnesspatch), stateFiles: () => madnesspatch.stateFiles() },
-  protoachievements: { ...sameModule(protoachievements), stateFiles: (record) => protoachievements.stateFiles(record && record.data) },
-  [meritline.TYPE]: { ...sameModule(meritline), stateFiles: (record) => [...meritline.stateFiles(), ...meritline.packFiles(record && record.data)] },
+  kytyps5: { ...sameModule(kytyps5), switchKey: 'kytyps5', claimFolder: (dir, { kytyOptions }) => kytyps5.scan(dir, kytyOptions), fullArtFallback: true },
+  xenia: {
+    schema: (appid) => xenia.getGameData(appid.data.path),
+    unlocks: (appid) => xenia.getAchievements(appid.data.path),
+    switchKey: 'xenia',
+    claimFolder: (dir) => xenia.scan(dir),
+    fullArtFallback: true,
+    nativeNumericId: true,
+    alwaysInstalled: true,
+  },
+  // A profile copied off a modded Xbox 360 follows the Xenia switch.
+  [x360Profile.TYPE]: {
+    ...sameModule(x360Profile),
+    switchKey: 'xenia',
+    claimFolder: (dir) => x360Profile.scan(dir),
+    fullArtFallback: true,
+    nativeNumericId: true,
+    alwaysInstalled: true,
+  },
+  [trophynx.TYPE]: {
+    ...sameModule(trophynx),
+    switchKey: 'trophynx',
+    // An SD card of a Switch running TrophyNX, Greeny or both, or a copy of their folders.
+    claimFolder: (dir) => [...trophynx.scan(dir), ...greeny.scan(dir)],
+    stateFiles: (record) => trophynx.stateFiles(record && record.data),
+    fullArtFallback: true,
+    alwaysInstalled: true,
+    trophynxList: true,
+  },
+  [greeny.TYPE]: { ...sameModule(greeny), stateFiles: (record) => greeny.stateFiles(record && record.data), fullArtFallback: true, alwaysInstalled: true },
+  [switchEmu.TYPE]: { ...sameModule(switchEmu), stateFiles: (record) => switchEmu.stateFiles(record && record.data), fullArtFallback: true, alwaysInstalled: true, trophynxList: true },
+  // Games for Windows LIVE installs running XLiveLessNess.
+  xlln: { ...sameModule(xlln), switchKey: 'xlln', claimFolder: (dir) => xlln.scan(dir), fullArtFallback: true },
+  markerpatch: { ...sameModule(markerpatch), switchKey: 'markerpatch', claimFolder: (dir) => markerpatch.scan(dir), patchedGame: markerpatch, stateFiles: () => markerpatch.stateFiles() },
+  madnesspatch: { ...sameModule(madnesspatch), switchKey: 'madnesspatch', claimFolder: (dir) => madnesspatch.scan(dir), patchedGame: madnesspatch, stateFiles: () => madnesspatch.stateFiles() },
+  // Prototype's ProtoAchievements follows the game-fix switch it is listed under.
+  protoachievements: {
+    ...sameModule(protoachievements),
+    switchKey: 'markerpatch',
+    claimFolder: (dir) => protoachievements.scan(dir),
+    patchedGame: protoachievements,
+    stateFiles: (record) => protoachievements.stateFiles(record && record.data),
+  },
+  [meritline.TYPE]: {
+    ...sameModule(meritline),
+    stateFiles: (record) => [...meritline.stateFiles(), ...meritline.packFiles(record && record.data)],
+    claimedDirs: ({ data }) => [data.gameDir, ...(Array.isArray(data.claimedDirs) ? data.claimedDirs : [])],
+    menuFolders: ({ data }) => (data.dataDir ? [{ source: meritline.SOURCE, path: data.dataDir }] : []),
+  },
   // A recompiled port names its entry in recompPorts.js; Link's Awakening DX HD has none.
   pcports: {
     schema: (appid, { lang }) => (appid.data.port ? recompPorts.getGameData(appid.data) : pcports.getGameData(appid.data, lang)),
     unlocks: (appid) => (appid.data.port ? recompPorts.getAchievements(appid.data) : pcports.getAchievements(appid.data)),
+    switchKey: 'pcports',
+    claimFolder: (dir) => {
+      const found = pcports.scan(dir);
+      return found.length > 0 ? found : recompPorts.scan(dir);
+    },
+    portRoot: ({ data }) => data.root,
+    claimsInstall: ({ data }) => Boolean(data.root) && fs.existsSync(data.root),
   },
-  xenia: {
-    schema: (appid) => xenia.getGameData(appid.data.path),
-    unlocks: (appid) => xenia.getAchievements(appid.data.path),
+  x360recomp: {
+    ...sameModule(x360Recomp),
+    // settings.js fills x360recomp from the Xenia switch while it is unset (x360Recomp.isEnabled).
+    switchKey: 'x360recomp',
+    onUnlessOff: true,
+    portsName: 'recompiled games',
+    portsIn: (dir) => x360Recomp.scan(dir),
+    portRoot: ({ data }) => data.gameDir,
+    claimedDirs: ({ data }) => [data.gameDir],
+    fullArtFallback: true,
+    nativeNumericId: true,
+  },
+  ps4recomp: {
+    ...sameModule(ps4Recomp),
+    switchKey: 'ps4recomp',
+    portsName: 'PS4 ports',
+    portsIn: (dir, unclaimed) => ps4Recomp.scan(dir).filter(unclaimed),
+    portRoot: ({ data }) => data.installRoot,
+    claimedDirs: ({ data }) => [data.installRoot, data.dumpDir],
     fullArtFallback: true,
   },
-  [x360Profile.TYPE]: { ...sameModule(x360Profile), fullArtFallback: true },
-  [trophynx.TYPE]: { ...sameModule(trophynx), stateFiles: (record) => trophynx.stateFiles(record && record.data), fullArtFallback: true },
-  [greeny.TYPE]: { ...sameModule(greeny), stateFiles: (record) => greeny.stateFiles(record && record.data), fullArtFallback: true },
-  [switchEmu.TYPE]: { ...sameModule(switchEmu), stateFiles: (record) => switchEmu.stateFiles(record && record.data), fullArtFallback: true },
-  x360recomp: { ...sameModule(x360Recomp), fullArtFallback: true },
-  ps4recomp: { ...sameModule(ps4Recomp), fullArtFallback: true },
-  ps3recomp: { ...sameModule(ps3Recomp), fullArtFallback: true },
-  ps5recomp: { ...sameModule(ps5Recomp), fullArtFallback: true },
+  ps3recomp: {
+    ...sameModule(ps3Recomp),
+    switchKey: 'ps3recomp',
+    onUnlessOff: true,
+    portsName: 'PS3 ports',
+    portsIn: (dir, unclaimed) => ps3Recomp.scan(dir).filter(unclaimed),
+    portRoot: ({ data }) => data.installRoot,
+    claimedDirs: ({ data }) => [data.installRoot, data.gameRoot],
+    fullArtFallback: true,
+    firstCopyWins: true,
+  },
+  ps5recomp: {
+    ...sameModule(ps5Recomp),
+    switchKey: 'ps5recomp',
+    onUnlessOff: true,
+    portsName: 'PS5 ports',
+    portsIn: (dir, unclaimed) => ps5Recomp.scan(dir).filter(unclaimed),
+    portRoot: ({ data }) => data.installRoot,
+    claimedDirs: ({ data }) => [data.installRoot, ...(data.stores || []).map((store) => store.root)],
+    fullArtFallback: true,
+    firstCopyWins: true,
+  },
   // The pictures are fetched after the game is read, never awaited: they show from the next read on.
   [recompAchievements.TYPE]: {
     ...sameModule(recompAchievements),
@@ -4718,28 +4748,46 @@ const SOURCE_READERS = {
       return game;
     },
     stateFiles: (record) => [recompAchievements.artFile(record && record.data)].filter(Boolean),
+    portRoot: ({ data }) => data.installRoot,
+    claimedDirs: ({ data }) => [data.installRoot],
+    menuFolders: ({ data }) => (data.dataDir ? [{ source: recompAchievements.SOURCE, path: path.dirname(recompAchievements.storeFile(data.dataDir)) }] : []),
     fullArtFallback: true,
   },
   socialclub: {
     schema: (appid, { lang, option }) => socialclub.getGameData(appid, lang, option),
     unlocks: (appid) => socialclub.getAchievements(appid),
+    alwaysInstalled: true,
   },
   // Legit Ubisoft Connect has no local unlock-state file: the game shows with everything locked
   // instead of a misleading "Not yet implemented" FAIL on every scan.
-  uplay: { schema: readUplaySchema, unlocks: () => ({}) },
-  lumaplay: { schema: readUplaySchema, unlocks: (appid) => uplay.getAchievementsFromLumaPlay(appid.data.root, appid.data.path, appid.data.host) },
-  ea: { schema: readEaSchema, unlocks: (appid) => ea.getAchievements(appid) },
+  uplay: { schema: readUplaySchema, unlocks: () => ({}), claimsInstall: (record) => uplay.isInstalled(record.appid), borrowsCategories: true },
+  lumaplay: {
+    schema: readUplaySchema,
+    unlocks: (appid) => uplay.getAchievementsFromLumaPlay(appid.data.root, appid.data.path, appid.data.host),
+    borrowsCategories: true,
+  },
+  ea: {
+    schema: readEaSchema,
+    unlocks: (appid) => ea.getAchievements(appid),
+    accountList: { prefix: 'ea', read: (record) => ea.getGameData(record) },
+    nativeNumericId: true,
+    borrowsCategories: true,
+    readAgain: true,
+  },
   // Social Club's unlock file is encrypted with the account's key: unlocks come from the connected
   // Rockstar account through the main process, and without one the list shows all locked.
   rockstarOfficial: {
     schema: (appid, { lang }) => rockstarOfficial.getGameData(appid, lang, { resolveSteamAppId: socialclub.resolveSteamAppId, steam }),
     unlocks: (appid, { game }) => rockstarOfficial.getAchievements(appid, game, { invoke: ipcInvoke, steam }),
+    official: true,
   },
-  gogOfficial: { schema: (appid) => gogOfficial.getGameData(appid), unlocks: (appid) => gogOfficial.getAchievements(appid) },
+  gogOfficial: { schema: (appid) => gogOfficial.getGameData(appid), unlocks: (appid) => gogOfficial.getAchievements(appid), official: true, borrowsCategories: true },
   // The GOG account's cached library (parser/gogAccount.js); its art is Galaxy's, from GOG's public API.
   gogAccount: {
     schema: (appid) => gogAccount.getGameData(appid, { root: _userDataPath || userDataDir(), images: gogOfficial.resolveGogImages }),
     unlocks: (appid) => gogAccount.getAchievements(appid, _userDataPath || userDataDir()),
+    official: true,
+    borrowsCategories: true,
   },
   // A GOG install repaired with UniverseLAN: unlock state is the Achievements.ini it writes itself,
   // the list the Steam release's when there is one.
@@ -4747,12 +4795,21 @@ const SOURCE_READERS = {
     schema: (appid, ctx) =>
       gogUniverseLan.getSchema(appid, { steamIdForGogId: gog.steamIdForGogId, readSteamSchema: (record) => readSteamSchema(record, ctx), log: debug }),
     unlocks: (appid) => gogUniverseLan.readAchievements({ localAppData: appid.data.localAppData, gogAppId: appid.data.gogAppId }) || {},
+    borrowsCategories: true,
   },
   ubisoftOfficial: {
     schema: (appid, { lang }) => ubisoftOfficial.getGameData(appid, lang),
     unlocks: (appid) => ubisoftOfficial.getAchievements(appid),
+    claimsInstall: uplayProductInstalled,
+    official: true,
+    borrowsCategories: true,
   },
-  runeUplay: { schema: (appid, { lang }) => runeUplayGame.getGameData(appid, lang), unlocks: (appid) => runeUplay.getAchievements(appid.data) },
+  runeUplay: {
+    schema: (appid, { lang }) => runeUplayGame.getGameData(appid, lang),
+    unlocks: (appid) => runeUplay.getAchievements(appid.data),
+    claimsInstall: uplayProductInstalled,
+    borrowsCategories: true,
+  },
   epicOfficial: {
     schema: readEpicOfficialSchema,
     unlocks: (appid, { game, option }) => appid.data?.runeEpic
@@ -4763,19 +4820,30 @@ const SOURCE_READERS = {
           forceRecheck: option.forceAchievementRecheck === true,
           lang: option.achievement.lang,
         }),
+    accountList: { prefix: 'epic', read: (record, lang) => epicOfficial.getGameData(record, lang) },
+    official: true,
+    accountLibrary: true,
+    borrowsCategories: true,
   },
-  cached: { unlocks: (appid) => watchdogCache().getAchievements(appid.appid) },
+  cached: { unlocks: (appid) => watchdogCache().getAchievements(appid.appid), readAgain: true },
   // Xbox Network unlock state comes with the imported schema: asked against the schema being built,
   // it lands on the right achievements even when that schema is a merged Steam game's.
   xboxPc: {
     schema: readXboxPcSchema,
     unlocks: (appid, { game }) => accountLibrary('xboxPc.js').unlocksForSchema(appid.appid, game.achievement.list),
     stateFiles: (record) => [accountLibrary('xboxPc.js').stateCacheFile(record.appid)],
+    accountList: { prefix: 'xbox', read: (record) => accountLibrary('xboxPc.js').getGameData(record.appid) },
+    official: true,
+    accountLibrary: true,
+    borrowsCategories: true,
   },
   retroAchievements: {
     schema: readRetroAchievementsSchema,
     unlocks: (appid) => accountLibrary('retroAchievements.js').getAchievements(appid.appid),
     stateFiles: (record) => [accountLibrary('retroAchievements.js').stateFile(record.appid)],
+    menuFolders: retroAchievementsFolders,
+    alwaysInstalled: true,
+    readAgain: true,
   },
   psnLibrary: {
     schema: readPsnSchema,
@@ -4785,6 +4853,8 @@ const SOURCE_READERS = {
       return [psnLibrary.stateFile(psnLibrary.normalizeListId(record.appid))];
     },
     fullArtFallback: true,
+    alwaysInstalled: true,
+    readAgain: true,
   },
 };
 
@@ -6052,7 +6122,7 @@ module.exports.getSavedAchievementsForAppid = async (option, requestedAppid, cac
 
     // Mark whether the game has a verified installation for the filter.
     game.installed = installState.isInstalled({
-      dataType,
+      alwaysInstalled: recordIs(dataType, 'alwaysInstalled'),
       hasResolvedExe,
       trustedInstalled: recordClaimsInstall(appid),
     });
@@ -6098,18 +6168,11 @@ function achievementDataFiles(appidList) {
     for (const record of records) {
       const data = (record && record.data) || {};
       files.push(...achievementDataPaths(data));
-      const reader = Object.hasOwn(SOURCE_READERS, data.type) ? SOURCE_READERS[data.type] : null;
-      if (reader && typeof reader.stateFiles === 'function') {
-        try {
-          files.push(...reader.stateFiles(record));
-        } catch (err) {
-          if (debug) debug.log(`[${record.appid}] unlock state files not listed for the reuse check => ${err}`);
-        }
+      try {
+        files.push(...askReader(record && record.appid ? record : { ...record, appid: entry && entry.appid }, 'stateFiles', []));
+      } catch (err) {
+        if (debug) debug.log(`[${record.appid}] unlock state files not listed for the reuse check => ${err}`);
       }
-      const steamUser = data.userID && (data.userID.user || data.userID);
-      const appid = (record && record.appid) || (entry && entry.appid);
-      if (data.type === 'steamAPI' && data.cachePath && steamUser && appid)
-        files.push(path.join(data.cachePath, `UserGameStats_${steamUser}_${appid}.bin`));
     }
   }
   return files;

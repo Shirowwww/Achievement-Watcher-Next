@@ -245,10 +245,6 @@ module.exports.artworkFor = (uplayId) => {
   if (!entry) return null;
   return entry.cover || entry.background ? { cover: entry.cover || '', background: entry.background || '' } : null;
 };
-module.exports.spaceIdFor = (uplayId) => {
-  const entry = entryFor(uplayId);
-  return entry && entry.spaceId ? entry.spaceId : '';
-};
 module.exports.size = () => Object.keys(load().products).length;
 module.exports.fetchedAt = () => load().fetchedAt;
 

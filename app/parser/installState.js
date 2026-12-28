@@ -7,21 +7,9 @@
   folders, so they always need on-disk proof.
 */
 
-// Sources whose every entry is, by construction, a real on-disk install. steamAPI is deliberately
-// absent: its scan lists owned games as well as installed ones, so install proof comes from the
-// per-game Steam registry flag (passed as trustedInstalled by the caller).
-// RetroAchievements is here because a ROM is out of reach: under "installed only" its games would
-// otherwise vanish as a whole source. A PlayStation Network list, an Xbox 360 profile, a TrophyNX
-// or Greeny card or a Switch emulator's save is a console game, for the same reason.
-const TRUSTED_TYPES = new Set(['rpcs3', 'xenia', 'x360profile', 'trophynx', 'greeny', 'switchemu', 'socialclub', 'retroachievements', 'psnlibrary']);
-
-function isInstalled({ dataType, hasResolvedExe, hasExeListExe, trustedInstalled } = {}) {
-  const type = String(dataType || '').toLowerCase();
-
-  if (TRUSTED_TYPES.has(type)) return true;
-  if (trustedInstalled) return true;
-
-  return !!hasResolvedExe || !!hasExeListExe;
+// `alwaysInstalled` is the record type's own flag (SOURCE_READERS in achievements.js).
+function isInstalled({ alwaysInstalled = false, hasResolvedExe, hasExeListExe, trustedInstalled } = {}) {
+  return !!(alwaysInstalled || trustedInstalled || hasResolvedExe || hasExeListExe);
 }
 
 /*

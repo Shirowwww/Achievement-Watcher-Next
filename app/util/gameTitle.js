@@ -8,7 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { SOURCE_LABEL } = require('./sourceIdentity.js');
+const { idSpaceOf } = require('./sourceIdentity.js');
 const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('./replaceFile.js');
 
 const CUSTOM_FILE = path.join('cfg', 'gameTitles.json');
@@ -82,12 +82,9 @@ function writeMap(rel, map) {
   a Steam appid get a family of their own.
 */
 function titleFamily(game) {
-  const source = String((game && game.source) || '').trim().toLowerCase();
   const system = String((game && game.system) || '').trim().toLowerCase();
-  if (source === 'gog galaxy' || source === 'gog') return 'gog';
-  if (source === 'ea') return 'ea';
-  if (source === 'retroachievements') return 'retroachievements';
-  if (source.startsWith('xbox') && source !== SOURCE_LABEL.X360_RECOMP) return 'xbox';
+  const idSpace = idSpaceOf(game && game.source);
+  if (idSpace) return idSpace;
   if (system && system !== 'uplay') return system;
   return 'steam';
 }

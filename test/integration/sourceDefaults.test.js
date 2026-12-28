@@ -85,6 +85,9 @@ test('every live watcher honours its own source toggle', async () => {
 // A source that is switched off must cost nothing: not a slower scan, not a stale entry, nothing.
 test('every source is asked for only when it is switched on', () => {
   const parser = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'parser', 'achievements.js'), 'utf8');
+  // The per-folder readers are gated by their table entry (test/parsers/sourceReaders.test.js runs that gate).
+  const { SOURCE_READERS } = require('../../app/parser/achievements.js')._internal;
+  const folderSwitches = new Set(Object.values(SOURCE_READERS).filter((reader) => reader.claimFolder || reader.portsIn).map((reader) => reader.switchKey));
   // The discovery pass, and the per-folder reader it shares with the first-start guide.
   const body = (declaration) => {
     const from = parser.indexOf(`async function ${declaration}(`);
@@ -97,7 +100,7 @@ test('every source is asked for only when it is switched on', () => {
   // A data option (util/dataOptions.js) changes where lists come from, not what is scanned.
   const dataOptions = Object.keys(require('../../app/util/dataOptions.js').DEFAULTS);
   for (const key of Object.keys(appSettings.defaults().achievement_source)) {
-    if (dataOptions.includes(`achievement_source.${key}`)) continue;
+    if (dataOptions.includes(`achievement_source.${key}`) || folderSwitches.has(key)) continue;
     // The three-state sources read as a level, the rest as a switch; either way the block that
     // scans them sits behind its own setting.
     // A source stored as a level may be read through its helper (ubisoftSourceLevel(source) > 0).

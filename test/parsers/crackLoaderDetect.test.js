@@ -27,7 +27,6 @@ function tmp(prefix) {
   fs.writeFileSync(path.join(dir, 'game.exe'), 'stub');
   fs.writeFileSync(path.join(dir, 'steam_api64.dll'), 'stub');
   eq(crackLoaderDetect.detectWorkingCrackLoader(dir), null, 'a plain (uncracked / already-Goldberg) folder has no known loader');
-  eq(crackLoaderDetect.hasWorkingCrackLoader(dir), false, 'hasWorkingCrackLoader mirrors detectWorkingCrackLoader');
 }
 
 {
@@ -36,7 +35,6 @@ function tmp(prefix) {
   fs.writeFileSync(path.join(dir, 'OnlineFix64.dll'), 'stub');
   const hit = crackLoaderDetect.detectWorkingCrackLoader(dir);
   ok(hit && hit.name === 'OnlineFix', 'OnlineFix64.dll in the game root is recognised as OnlineFix');
-  eq(crackLoaderDetect.hasWorkingCrackLoader(dir), true, 'hasWorkingCrackLoader true for OnlineFix64.dll');
 }
 
 {

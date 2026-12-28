@@ -32,8 +32,7 @@ const COMMUNITY = path.join(root, 'docs', 'gallery', 'themes', 'community');
 const INDEX = path.join(root, 'docs', 'gallery', 'themes', 'index.json');
 
 const { readThemePackage } = require(path.join(root, 'app', 'util', 'themePackage.js'));
-const { imageInfo } = require(path.join(root, 'app', 'util', 'imageSize.js'));
-const { clean, NAME_RE, INDEX_FORMAT } = require(path.join(__dirname, 'build.js'));
+const { clean, inspectPicture, orderListing, readNotes, NAME_RE, INDEX_FORMAT } = require(path.join(__dirname, 'build.js'));
 const appVersion = require(path.join(root, 'app', 'package.json')).version;
 
 const PREVIEW_EXT = ['.jpg', '.jpeg', '.webp', '.png'];
@@ -46,6 +45,7 @@ const LIMITS = {
   notesBytes: 4 * 1024,
   previewMin: { width: 640, height: 400 },
   previewMax: { width: 2400, height: 1600 },
+  previewShows: 'the window',
   summary: 200,
   by: 60,
 };
@@ -72,41 +72,9 @@ function validate(name, files) {
     problems.push(`${name}.awtheme is ${Math.round(packageBytes / 1024)} KB; the gallery limit is ${LIMITS.packageBytes / 1024 / 1024} MB`);
   }
 
-  const previewBuffer = fs.readFileSync(path.join(COMMUNITY, preview));
-  const image = imageInfo(previewBuffer);
-  if (!image) {
-    problems.push(`${preview} is not a JPEG, WebP or PNG image`);
-  } else {
-    const claimed = path.extname(preview).slice(1).toLowerCase().replace('jpg', 'jpeg');
-    if (claimed !== image.type) problems.push(`${preview} is really a ${image.type} file`);
-    if (previewBuffer.length > LIMITS.previewBytes) {
-      problems.push(`${preview} is ${Math.round(previewBuffer.length / 1024)} KB; the limit is ${LIMITS.previewBytes / 1024} KB`);
-    }
-    if (image.width < LIMITS.previewMin.width || image.height < LIMITS.previewMin.height) {
-      problems.push(`${preview} is ${image.width}x${image.height}; at least ${LIMITS.previewMin.width}x${LIMITS.previewMin.height} is needed to read the window`);
-    }
-    if (image.width > LIMITS.previewMax.width || image.height > LIMITS.previewMax.height) {
-      problems.push(`${preview} is ${image.width}x${image.height}; the limit is ${LIMITS.previewMax.width}x${LIMITS.previewMax.height}`);
-    }
-  }
-
-  // Optional, and every field in it is optional too.
-  let notes = {};
-  const notesFile = path.join(COMMUNITY, `${name}.json`);
-  if (files.has(`${name}.json`)) {
-    if (fs.statSync(notesFile).size > LIMITS.notesBytes) problems.push(`${name}.json is larger than a few lines of text`);
-    try {
-      notes = JSON.parse(fs.readFileSync(notesFile, 'utf8'));
-      if (!notes || typeof notes !== 'object' || Array.isArray(notes)) throw new Error('not an object');
-      for (const key of Object.keys(notes)) {
-        if (!['by', 'summary', 'link'].includes(key)) problems.push(`${name}.json: "${key}" is not one of by, summary, link`);
-      }
-      if (notes.link && !/^https:\/\/\S+$/.test(notes.link)) problems.push(`${name}.json: link must be an https address`);
-    } catch (err) {
-      problems.push(`${name}.json is not valid JSON: ${err.message}`);
-      notes = {};
-    }
-  }
+  const { image, problems: inPicture } = inspectPicture(COMMUNITY, preview, LIMITS);
+  const { notes, problems: inNotes } = readNotes(COMMUNITY, name, files, LIMITS);
+  problems.push(...inPicture, ...inNotes);
 
   const read = readThemePackage(packageFile, { appVersion });
   if (!read.ok) {
@@ -178,15 +146,7 @@ function collect() {
     problems.push(...result.problems);
   }
 
-  // Newest first, then by name, so the order is stable between builds.
-  records.sort((a, b) => (a.added === b.added ? a.name.localeCompare(b.name, 'en') : b.added.localeCompare(a.added)));
-
-  const names = new Map();
-  for (const record of records) {
-    const key = record.name.toLowerCase();
-    if (names.has(key)) problems.push(`${record.slug} and ${names.get(key)} both install as "${record.name}"; one has to be renamed`);
-    names.set(key, record.slug);
-  }
+  problems.push(...orderListing(records));
 
   return { records, problems };
 }

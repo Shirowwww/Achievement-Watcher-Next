@@ -10,6 +10,8 @@
   selectors; app/app.js reads the check policy.
 */
 
+const { SOURCE_LABEL, labelsOfSwitch } = require('./sourceIdentity.js');
+
 const SIMPLE = 'simple';
 const ADVANCED = 'advanced';
 const MODES = [SIMPLE, ADVANCED];
@@ -43,21 +45,12 @@ const SIMPLE_HIDDEN_CHECKS = ['identity'];
 
 /*
   Niche source switches, keyed by `[achievement_source]`, with the `source` values the parsers
-  stamp on their games. These are the only rows Simple may fold away, decided per row (see
+  stamp on their games (in lower case, from sourceIdentity.js). These are the only rows Simple may fold away, decided per row (see
   hiddenOptionalSources()) - everything else in Sources is a name a player recognises, and shows.
 */
-const OPTIONAL_SOURCES = {
-  greenLuma: ['GreenLuma Reborn', 'GreenLuma 2020', 'GreenLuma 2024', 'GreenLuma 2025'],
-  lumaPlay: ['Lumaplay'],
-  runeUplay: ['RUNE Uplay'],
-  gog: ['gog'],
-  epic: ['epic'],
-  socialClub: ['Goldberg SocialClub'],
-  xlln: ['XLiveLessNess'],
-  // One row drives the three game fixes (MadnessPatch and PC Ports follow it), so it answers for all three.
-  markerpatch: ['MarkerPatch', 'MadnessPatch', 'PC Port', 'ProtoAchievements', 'Meritline'],
-  importCache: ['Achievement Watcher : Watchdog'],
-};
+const OPTIONAL_SWITCHES = ['greenLuma', 'lumaPlay', 'runeUplay', 'gog', 'epic', 'socialClub', 'xlln', 'markerpatch', 'importCache'];
+// A RecompLauncher game has never kept the game-fix row on screen, unlike the switch's other games.
+const OPTIONAL_SOURCES = Object.fromEntries(OPTIONAL_SWITCHES.map((key) => [key, labelsOfSwitch(key).filter((label) => label !== SOURCE_LABEL.RECOMP_LAUNCHER)]));
 
 function sourceKey(value) {
   return String(value == null ? '' : value).trim().toLowerCase();
@@ -89,12 +82,6 @@ function resolve(config) {
   return normalize(config && config.general && config.general.interfaceMode) || ADVANCED;
 }
 
-// Whether the user has actually made the choice. Onboarding blocks on this rather than accepting
-// the resolve() fallback as an answer.
-function isChosen(config) {
-  return normalize(config && config.general && config.general.interfaceMode) !== '';
-}
-
 function isSimple(mode) {
   return normalize(mode) === SIMPLE;
 }
@@ -122,7 +109,6 @@ module.exports = {
   hiddenOptionalSources,
   normalize,
   resolve,
-  isChosen,
   isSimple,
   isViewVisible,
   isCheckVisible,

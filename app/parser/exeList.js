@@ -6,17 +6,11 @@ const sourceIdentity = require('../util/sourceIdentity.js');
 const { knownUserDataDir, userDataDir } = require('../util/userDataPath.js');
 const { sharedIndexedGameLookup } = require('../util/indexedGameLookup.js');
 const { writeFileAtomicSync, readStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { exeListFile } = require('../util/dataLayout.js');
 const { exeHintsFor } = require('./exeHints.js');
 const fs = require('fs');
 
 let debug = { log() {}, error() {}, warn() {} };
-
-// The launch executable per appid; read by the library, the Watchdog and the main process.
-const EXE_LIST_FILE = 'cfg/exeList.db';
-
-function exeListFile(userDataPath) {
-  return path.join(userDataPath, EXE_LIST_FILE);
-}
 
 module.exports.exeListFile = exeListFile;
 

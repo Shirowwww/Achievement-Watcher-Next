@@ -26,6 +26,7 @@
 const path = require('path');
 const dirCache = require('./dirCache.js');
 const pe = require('./pe.js');
+const { isEmulatorDll } = require('./emulatorDll.js');
 
 const STEAM_API_DLLS = new Set(['steam_api.dll', 'steam_api64.dll']);
 
@@ -138,10 +139,8 @@ function executableDirs(root) {
   names it, as It Takes Two's does), or beside the executable of a launcher folder outside the
   Unreal tree (Voices' Phantom Blade Zero, platform\steam). Unreal itself delay-loads steam_api and
   preloads the engine's copy, so an emulator left beside such an exe stays unread.
-  Read lazily: crackLoaderDetect.js requires this module.
 */
 function runsOwnEmulator(folder, { launcher = false } = {}) {
-  const { isEmulatorDll } = require('./crackLoaderDetect.js');
   const entries = dirCache.readdir(folder) || [];
   const emulated = entries
     .filter((entry) => entry.isFile() && STEAM_API_DLLS.has(entry.name.toLowerCase()) && isEmulatorDll(path.join(folder, entry.name)))

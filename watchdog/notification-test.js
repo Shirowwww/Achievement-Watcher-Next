@@ -5,6 +5,8 @@ const toast = require('./util/powertoast');
 const balloon = require('./util/powerballoon');
 const toastIdentity = require('./util/toastIdentity.js');
 const prefetch = require('./notification/prefetch.js');
+const { feedPayload } = require('./notification/feed.js');
+const websocket = require('./websocket.js');
 const settings = require('./settings.js');
 const soundPlayer = require('./util/soundPlayer.js');
 const { mediaPlayerVolume } = require('./util/notificationVolume.js');
@@ -267,31 +269,13 @@ async function runTest(kind, { rumble = true, game = null } = {}) {
 }
 
 /*
-  A test button has to test what the user can see, and since the OBS browser source draws from the
-  notification feed, that now includes the stream. Same payload shape as a real unlock (toaster.js)
-  plus `test: true`, so a third-party client written against the feed can tell a rehearsal from an
-  achievement. Required lazily: websocket.js loads this module at its top, so a require here at load
-  time would read its exports before they exist.
+  A test button has to test what the user can see, and the OBS browser source draws from the feed.
+  Same payload as a real unlock plus `test: true`, so a third-party client can tell a rehearsal apart.
 */
 function broadcastTest(message, options) {
   if (options.notification_transport && options.notification_transport.websocket === false) return;
   try {
-    require('./websocket.js').broadcast({
-      appID: message.appid,
-      game: message.gameDisplayName,
-      achievement: message.achievementName,
-      displayName: message.achievementDisplayName,
-      description: message.achievementDescription,
-      rarityPercent: message.rarityPercent,
-      icon: message.icon,
-      gameIcon: message.gameIcon,
-      image: message.image,
-      notificationType: message.notificationType || (message.progress ? 'progress' : 'achievement'),
-      progress: message.progress,
-      silent: message.silent === true,
-      test: true,
-      time: message.time,
-    });
+    websocket.broadcast({ ...feedPayload(message), test: true });
   } catch (err) {
     require('./util/log.js').warn(`[Toast] the test could not be broadcast: ${err && (err.message || err)}`);
   }

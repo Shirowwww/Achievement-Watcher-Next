@@ -10,15 +10,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const moment = require('moment');
 const debug = require('../util/log.js');
 const { createBaselineCache } = require('../util/baselineCache.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
-const { completionOf } = require('../util/completionPopup.js');
-const { iconPathOf } = require('../util/iconPath.js');
 const kit = require('./watcherKit.js');
 
 const meritline = require(sharedAppModulePath('parser/meritline.js'));
@@ -67,43 +64,16 @@ function saveBaseline(ids, seen, files) {
 }
 
 // False when the list could not be built: the baseline then stays, and the unlocks are retried.
-async function announce(fresh, unlocked, ctx) {
-  let schema = null;
-  try {
-    schema = await meritline.getGameData(null, ctx.options.achievement && ctx.options.achievement.lang);
-  } catch (err) {
-    debug.warn(`[${TAG}] cannot read the achievement list: ${err}`);
-    return false;
-  }
-  const byId = new Map(schema.achievement.list.map((entry) => [entry.name, entry]));
-  const completion = completionOf(
-    [...byId.values()],
-    unlocked.map((entry) => entry.id)
-  );
-  let delay = 0;
-  for (const entry of fresh) {
-    const described = byId.get(entry.id);
-    if (!described) continue;
-    debug.log(`[${TAG}] Unlocked: ${schema.name} - ${described.displayName}`);
-    const icon = iconPathOf(described);
-    await ctx.notify(
-      {
-        source: meritline.SOURCE,
-        appid: meritline.APPID,
-        gameDisplayName: schema.name,
-        achievementName: entry.id,
-        achievementDisplayName: described.displayName,
-        achievementDescription: described.description,
-        icon: icon || undefined,
-        time: entry.time || moment().unix(),
-        delay,
-        completion,
-      },
-      kit.unlockToastOptions(ctx, { attribution: kit.gamerscoreAttribution(ctx, described.gamerscore) })
-    );
-    delay += 1;
-  }
-  return true;
+function announce(fresh, unlocked, ctx) {
+  return kit.announceUnlocks(ctx, {
+    tag: TAG,
+    debug,
+    readSchema: () => meritline.getGameData(null, ctx.options.achievement && ctx.options.achievement.lang),
+    fresh,
+    unlocked: unlocked.map((entry) => entry.id),
+    event: { source: meritline.SOURCE, appid: meritline.APPID },
+    attribution: (described) => kit.gamerscoreAttribution(ctx, described.gamerscore),
+  });
 }
 
 async function handleChange(file, ctx) {

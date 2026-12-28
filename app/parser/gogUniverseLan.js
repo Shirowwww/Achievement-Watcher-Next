@@ -768,19 +768,6 @@ function recordInstall({ userDataPath, gameDir, gogAppId }) {
   }
 }
 
-function removeInstall({ userDataPath, gameDir }) {
-  const file = installsFilePath(userDataPath);
-  if (!file || !gameDir) return false;
-  const resolved = path.resolve(gameDir);
-  try {
-    const installs = readInstalls(userDataPath, { strict: true }).filter((entry) => path.resolve(entry.gameDir) !== resolved);
-    writeInstallsFile(file, installs);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // Best-effort human title from the install's own goggame-<id>.info (GOG's local product manifest) -
 // never required, `getGameData` falls back to "GOG <id>" the same way gogOfficial.js does.
 function readGogGameTitle(gameDir, gogAppId) {
@@ -940,7 +927,6 @@ module.exports = {
   readAchievementsIni,
   readAchievements,
   recordInstall,
-  removeInstall,
   readInstalls,
   scan,
   getGameData,

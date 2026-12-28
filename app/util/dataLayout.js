@@ -27,6 +27,9 @@ const gameIndexCatalogueFile = (userData) => path.join(userData, 'steam_cache', 
 // Catalogue first, so the user's entries win a merge.
 const gameIndexFiles = (userData) => [gameIndexCatalogueFile(userData), gameIndexFile(userData)];
 
+// The launch executable per appid; read by the library, the Watchdog and the main process.
+const exeListFile = (userData) => path.join(userData, 'cfg', 'exeList.db');
+
 // The user's settings, read by both processes.
 const optionsFile = (userData) => path.join(userData, 'cfg', 'options.ini');
 
@@ -84,6 +87,7 @@ module.exports = {
   gameIndexFile,
   gameIndexCatalogueFile,
   gameIndexFiles,
+  exeListFile,
   optionsFile,
   iconCacheRoot,
   iconCacheDir,

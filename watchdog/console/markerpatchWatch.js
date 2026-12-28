@@ -18,14 +18,12 @@
 const fs = require('fs');
 const path = require('path');
 const { iconPathOf } = require('../util/iconPath.js');
-const moment = require('moment');
 const debug = require('../util/log.js');
 const { createBaselineCache } = require('../util/baselineCache.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
-const { completionOf } = require('../util/completionPopup.js');
 const kit = require('./watcherKit.js');
 const { watchedFolders, resolveWatchTarget } = kit;
 
@@ -78,6 +76,18 @@ function seedBaseline(game, stateFile = markerpatch.stateFilePath()) {
   }
 }
 
+function announce(fresh, unlocked, ctx) {
+  return kit.announceUnlocks(ctx, {
+    tag: 'markerpatch',
+    debug,
+    readSchema: () => markerpatch.getGameData({ root: currentGame.root }, ctx.options.achievement.lang),
+    fresh: fresh.map((entry) => ({ id: entry.id, time: entry.earned_time })),
+    unlocked: unlocked.map((entry) => String(entry.id)),
+    event: { source: 'MarkerPatch', appid: markerpatch.APPID, steamappid: markerpatch.STEAM_APPID },
+    undescribed: (id) => `unlocked achievement ${id}, which its own resources do not describe`,
+  });
+}
+
 async function handleChange(ctx) {
   try {
     if (!currentGame) return;
@@ -95,50 +105,8 @@ async function handleChange(ctx) {
     if (!isFirstObservation) {
       const previous = new Set(cache.unlocked.map(String));
       const fresh = unlocked.filter((entry) => !previous.has(String(entry.id)));
-      if (fresh.length > 0) {
-        let schema = null;
-        try {
-          schema = await markerpatch.getGameData({ root: currentGame.root }, ctx.options.achievement.lang);
-        } catch (err) {
-          debug.warn(`[markerpatch] cannot read the achievement list: ${err}`);
-        }
-        // Keep the old baseline so these unlocks are announced on the next write instead of lost.
-        if (!schema) return;
-        const byId = new Map((schema?.achievement?.list || []).map((entry) => [String(entry.name), entry]));
-        const gameName = schema?.name || 'Dead Space 2';
-        const completion = completionOf(
-          [...byId.values()],
-          unlocked.map((entry) => String(entry.id))
-        );
-
-        let delay = 0;
-        for (const entry of fresh) {
-          const described = byId.get(String(entry.id));
-          if (!described) {
-            debug.warn(`[markerpatch] unlocked achievement ${entry.id}, which its own resources do not describe`);
-            continue;
-          }
-          debug.log(`[markerpatch] Unlocked: ${gameName} - ${described.displayName}`);
-          const icon = iconPathOf(described);
-          await ctx.notify(
-            {
-              source: 'MarkerPatch',
-              appid: markerpatch.APPID,
-              steamappid: markerpatch.STEAM_APPID,
-              gameDisplayName: gameName,
-              achievementName: String(entry.id),
-              achievementDisplayName: described.displayName,
-              achievementDescription: described.description,
-              icon: icon || undefined,
-              time: entry.earned_time || moment().unix(),
-              delay,
-              completion,
-            },
-            kit.unlockToastOptions(ctx)
-          );
-          delay += 1;
-        }
-      }
+      // Keep the old baseline so these unlocks are announced on the next write instead of lost.
+      if (fresh.length > 0 && !(await announce(fresh, unlocked, ctx))) return;
     }
 
     cacheSave('markerpatch', unlocked.map((entry) => entry.id));

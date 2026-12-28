@@ -60,10 +60,9 @@ test('an unreadable cache answers nothing rather than throwing', () => {
   uplayCatalogue.setUserDataPath(tmp);
   assert.equal(uplayCatalogue.nameFor('1653'), '');
   assert.equal(uplayCatalogue.artworkFor('1653'), null);
-  assert.equal(uplayCatalogue.spaceIdFor('1653'), '');
 });
 
-test('a cached catalogue answers names, artwork and space ids', () => {
+test('a cached catalogue answers names and artwork', () => {
   fs.writeFileSync(
     path.join(tmp, 'cache', 'uplay-catalogue.json'),
     JSON.stringify({
@@ -79,7 +78,6 @@ test('a cached catalogue answers names, artwork and space ids', () => {
   uplayCatalogue.setUserDataPath(tmp);
   assert.equal(uplayCatalogue.nameFor('1653'), 'Zombi');
   assert.deepEqual(uplayCatalogue.artworkFor('1653'), { cover: 'https://cdn/zombi.jpg', background: '' });
-  assert.equal(uplayCatalogue.spaceIdFor('1653'), 'eb593d45-4aba-46cf-90e9-2c5cd00bc278');
   assert.equal(uplayCatalogue.artworkFor('3539'), null, 'a product with no artwork says so');
   assert.equal(uplayCatalogue.nameFor('404040'), '', 'an unknown product is unknown');
   assert.equal(uplayCatalogue.nameFor(''), '');

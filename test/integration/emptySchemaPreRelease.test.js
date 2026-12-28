@@ -13,7 +13,6 @@ const { test } = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { makeTempDir } = require('../helpers/tempDir');
-const { lift } = require('../helpers/liftSource.js');
 
 // What the fake Steam host answers, by request type; switched on once "release day" comes.
 const host = { achievements: [], calls: [] };
@@ -214,39 +213,4 @@ test('a failed official request stamps no empty verdict and keeps a populated ca
   const kept = full.read();
   assert.equal(kept.achievement.list.length, 1);
   assert.equal(kept.emptyCheckedAt, undefined);
-});
-
-test('the main-process chain asks the fallbacks when the official endpoint lists nothing, and an unreadable answer is no answer', async () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
-  let official;
-  const asked = [];
-  const { getAchievementsKeyless } = lift(src, ['getAchievementsKeyless'], {
-    getSchemaFromWebAPI: async () => official,
-    fetchSteamCommunityAchievements: async () => (asked.push('community'), []),
-    fetchSteamHuntersJson: async () => (asked.push('steamhunters'), { ok: false }),
-    steamSchemaFetch: require('../../app/util/steamSchemaFetch.js'),
-    steamTransportUnavailable: () => false,
-    rememberApiNameIndex: () => {},
-    loadApiNameIndex: () => null,
-  });
-  const from = async (answer) => {
-    official = answer;
-    asked.length = 0;
-    return (await getAchievementsKeyless(APPID, 'english')).source;
-  };
-  assert.equal(await from([{ name: 'ACH_1' }]), 'official');
-  assert.deepEqual(asked, [], 'a listed schema ends the chain');
-  assert.equal(await from([]), 'official', 'empty everywhere is the verdict');
-  assert.deepEqual(asked, ['community', 'steamhunters']);
-  assert.equal(await from(null), 'none', 'no answer is no verdict');
-
-  const { getSchemaFromWebAPI } = lift(src, ['getSchemaFromWebAPI'], {
-    steamGates: { api: { run: (task) => task() } },
-    fetch: async () => ({ ok: true, status: 200, json: async () => ({}) }),
-    isThrottleStatus: () => false,
-    recordSteamTransportSuccess: () => {},
-    STEAM_KEYLESS_TIMEOUT_MS: 1000,
-    debug: { log: () => {} },
-  });
-  assert.equal(await getSchemaFromWebAPI(APPID, 'english'), null, 'a body with no response object is unreadable');
 });

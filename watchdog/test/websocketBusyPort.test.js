@@ -5,10 +5,7 @@ const { once } = require('node:events');
 const http = require('node:http');
 const test = require('node:test');
 
-const prepareId = require.resolve('../notification-test.js');
-require.cache[prepareId] = { id: prepareId, loaded: true, exports: { prepare: async () => {} } };
 const websocket = require('../websocket.js');
-delete require.cache[prepareId];
 
 // The Watchdog being replaced during an update still holds the port when the new one starts.
 test('a port busy at the start is taken once it is free, so OBS and the plugins come back', async (t) => {

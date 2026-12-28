@@ -16,6 +16,7 @@ const stfs = require('../../app/parser/stfs.js');
 const x360Profile = require('../../app/parser/x360Profile.js');
 const { classifySources } = require('../../app/util/achievementResetTargets.js');
 const { isInstalled } = require('../../app/parser/installState.js');
+const { SOURCE_READERS } = require('../../app/parser/achievements.js')._internal;
 const { libraryBadgeOf, isLaunchable } = require('../../app/util/sourceIdentity.js');
 const { portGameCounts } = require('../../app/util/portSources.js');
 
@@ -162,7 +163,7 @@ test('with two profiles, a game shared by both is read from the one written last
 test('a console profile is an Xbox game the library keeps and a reset never writes to', () => {
   assert.equal(libraryBadgeOf('Xbox 360 Profile'), 'xbox');
   assert.equal(isLaunchable('Xbox 360 Profile'), false);
-  assert.equal(isInstalled({ dataType: 'x360profile' }), true);
+  assert.equal(isInstalled(SOURCE_READERS.x360profile), true);
   assert.equal(portGameCounts([{ appid: '4D5307E6', source: 'Xbox 360 Profile' }]).xenia, 1, 'counted under the Xenia switch it follows');
   const { resettable, blocked } = classifySources([{ source: 'Xbox 360 Profile', path: 'C:\\copy\\E00001234ABCDEF0' }]);
   assert.deepEqual(resettable, []);

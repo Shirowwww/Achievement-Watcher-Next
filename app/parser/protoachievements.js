@@ -13,6 +13,7 @@
 
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
+const { findInstall, steamInstallRoots } = require(path.join(__dirname, 'patchedGame.js'));
 const art = require(path.join(__dirname, 'recompPortArt.js'));
 
 const SOURCE = 'ProtoAchievements';
@@ -26,11 +27,6 @@ const SCHEMA = require(path.join(__dirname, '..', 'assets', 'protoachievements.j
 const PICTURES = { id: TYPE, icons: { from: 'files', url: 'https://m.exophase.com/psn/awards/m/' } };
 const HEADER = `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${STEAM_APPID}/header.jpg`;
 const MAX_STATE_BYTES = 256 * 1024;
-
-// Discovery walks a folder the user pointed at, which can be a whole games library: markerpatch.js bounds.
-const MAX_DEPTH = 4;
-const MAX_DIRECTORIES = 3000;
-const SKIP_DIRECTORIES = new Set(['$recycle.bin', 'system volume information', 'windows', 'node_modules', '.git', 'appdata', 'programdata']);
 
 let _dataRoot = '';
 let debug = { log() {}, warn() {}, error() {} };
@@ -73,28 +69,7 @@ function detect(dir) {
   The first Prototype folder in `dir` or below it, breadth first. By default only one the mod has
   written its file in; the Watchdog asks for `waiting` installs too, to see that file appear.
 */
-function discover(dir, { waiting = false } = {}) {
-  const start = dir ? path.resolve(String(dir)) : '';
-  if (!start || !fsProbe.isDirectory(start)) return null;
-  const queue = [{ directory: start, depth: 0 }];
-  const visited = new Set();
-  for (let index = 0; index < queue.length && visited.size < MAX_DIRECTORIES; index += 1) {
-    const { directory, depth } = queue[index];
-    const key = directory.toLowerCase();
-    if (visited.has(key)) continue;
-    visited.add(key);
-    const found = detect(directory);
-    if (found && (found.hasState || waiting)) return found;
-    if (found || depth >= MAX_DEPTH) continue;
-    for (const entry of readDirectory(directory)) {
-      if (!entry.isDirectory()) continue;
-      const name = entry.name.toLowerCase();
-      if (name.startsWith('.') || SKIP_DIRECTORIES.has(name)) continue;
-      queue.push({ directory: path.join(directory, entry.name), depth: depth + 1 });
-    }
-  }
-  return null;
-}
+const discover = (dir, { waiting = false } = {}) => findInstall(dir, { detect, readDirectory, accept: (found) => found.hasState || waiting });
 
 function scan(dir) {
   const found = discover(dir);
@@ -103,15 +78,7 @@ function scan(dir) {
   return [{ appid: APPID, source: 'ProtoAchievements', data: { type: TYPE, root: found.root, exe: found.exe, ini: found.ini, path: found.root } }];
 }
 
-// Where Steam installed the game, so a modded copy is found without adding its folder.
-function knownInstallRoots({ installDirOf = (appid) => require(path.join(__dirname, 'steamLibrary.js')).installDirOf(appid) } = {}) {
-  try {
-    const dir = installDirOf(STEAM_APPID);
-    return dir ? [dir] : [];
-  } catch {
-    return [];
-  }
-}
+const knownInstallRoots = (options) => steamInstallRoots(STEAM_APPID, options);
 
 const LOCAL_DATE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/;
 

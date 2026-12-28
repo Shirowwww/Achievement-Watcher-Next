@@ -51,41 +51,7 @@ function applyStat(entry, value, max) {
   if (max > 0 && value >= max) entry.Achieved = true;
 }
 
-/*
-  The same mapping over a parsed list of { name, Achieved, CurProgress, ... }: a missing achievement
-  is appended, and the consumed raw stat entries are removed so a stat hash is never announced as an
-  achievement.
-*/
-function mapStatProgressEntries(entries, localSchema) {
-  if (!Array.isArray(entries) || !Array.isArray(localSchema) || localSchema.length === 0) return 0;
-  const byName = new Map();
-  for (const entry of entries) if (entry && entry.name != null) byName.set(String(entry.name).toUpperCase(), entry);
-  const consumedStats = new Set();
-  const achievementNames = new Set();
-  for (const a of localSchema) {
-    if (a && a.name && a.progress && a.progress.value && a.progress.value.operand1) achievementNames.add(String(a.name).toUpperCase());
-  }
-  let applied = 0;
-  for (const { achievement, statName, max, value } of statProgressPairs(localSchema, (stat) => byName.get(String(stat).toUpperCase()))) {
-    const key = String(achievement.name).toUpperCase();
-    let target = byName.get(key);
-    if (!target) {
-      target = { name: achievement.name, Achieved: false, CurProgress: 0, MaxProgress: 0, UnlockTime: 0 };
-      entries.push(target);
-      byName.set(key, target);
-    }
-    applyStat(target, value, max);
-    consumedStats.add(String(statName).toUpperCase());
-    applied++;
-  }
-  for (let i = entries.length - 1; i >= 0 && consumedStats.size > 0; i--) {
-    const name = entries[i] && entries[i].name != null ? String(entries[i].name).toUpperCase() : '';
-    if (consumedStats.has(name) && !achievementNames.has(name)) entries.splice(i, 1);
-  }
-  return applied;
-}
-
-// The same mapping over a save keyed by name, as the readers return it; names match whatever their case.
+// Maps the stats onto a save keyed by name, as the readers return it; names match whatever their case.
 function applyLocalStatProgress(root, localSchema) {
   if (!root || typeof root !== 'object' || !Array.isArray(localSchema) || localSchema.length === 0) return 0;
   const byKey = new Map(Object.keys(root).map((key) => [String(key).toUpperCase(), key]));
@@ -551,7 +517,6 @@ module.exports = {
   countOfficialProgress,
   officialProgressCount,
   applyLocalStatProgress,
-  mapStatProgressEntries,
   numericStatValue,
   appcacheProgressSchema,
   findProgressSchema,

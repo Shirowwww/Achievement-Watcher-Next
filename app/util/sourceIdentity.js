@@ -3,7 +3,7 @@
 /*
   What a game's `source` label means, in one table: the library badge and icon, the store that
   owns it, the console it splits under, the emulator platform presets, sounds and Exophase follow,
-  and where its rarity may come from. One row per label a parser or the Watchdog emits; a platform
+  where its rarity may come from, its links, its Settings switch and whether an emulator fix applies. One row per label a parser or the Watchdog emits; a platform
   emitting two labels ('GOG Galaxy' and 'gog') has two rows, so each says exactly what it does.
   Loaded by the renderer, the main process and the Watchdog: it requires nothing.
 */
@@ -31,7 +31,7 @@ const GREENY_CREDIT = Object.freeze({ label: 'Achievements by Greeny', url: 'htt
 // A platform's badge and icon, shared by every label of it.
 const PLAYSTATION = { family: 'playstation', icon: 'playstation.svg' };
 const XBOX_CONSOLE = { family: 'xbox', icon: 'xbox.svg', brand: 'xbox' };
-const UBISOFT = { family: 'ubisoft', icon: 'ubisoft.svg' };
+const UBISOFT = { family: 'ubisoft', icon: 'ubisoft.svg', search: 'ubisoft' };
 // Labels that legitimately end on the Steam badge: Steam via an emulator or a crack, plus placeholders.
 const STEAM = { family: 'steam' };
 
@@ -44,68 +44,80 @@ const STEAM = { family: 'steam' };
   recomp (a fan-made PC port of a console game: summed up under its own platform, not the console's),
   ownRuntime (unlocks come from the mod, port or runtime's own state file: no Steam emulator or crack is
   involved, so Game health never diagnoses or offers one),
-  consoleCopy (read off a real console: nothing runs on this PC, so an info mark replaces the health dot).
+  consoleCopy (read off a real console: nothing runs on this PC, so an info mark replaces the health dot),
+  noEmulatorFix (never offered a first Steam emulator setup), settingsSwitch (the Settings switch that reads it),
+  search (the store or wiki its games are searched on, gameLinks.js; 'wiki' is PCGamingWiki alone),
+  compatibility (the emulator whose compatibility list is linked), idSpace (native ids that can equal a
+  Steam appid, so a renamed title is kept under this name), hexTitleId (the appid is an Xbox 360 title id in hex),
+  bootLog (the log the Watchdog sees a game start in, emulatorCurrent.js), baseline (prefix of the
+  Watchdog's saved state in steam_cache/console, which a reset removes; '' is a bare appid).
 */
 const SOURCE_ROWS = {
-  'rpcs3 emulator': { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true },
-  [SOURCE_LABEL.PS3_RECOMP]: { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true, recomp: true },
-  'shadps4 emulator': { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true },
+  'rpcs3 emulator': { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true, noEmulatorFix: true, search: 'rpcs3', bootLog: 'RPCS3.log', baseline: 'rpcs3', settingsSwitch: 'rpcs3' },
+  [SOURCE_LABEL.PS3_RECOMP]: { ...PLAYSTATION, console: 'playstation-3', platform: 'rpcs3', emulatorData: true, recomp: true, search: 'wiki', settingsSwitch: 'ps3recomp' },
+  'shadps4 emulator': { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true, noEmulatorFix: true, search: 'wiki', compatibility: 'shadps4', bootLog: 'shad_log.txt', baseline: '', settingsSwitch: 'shadps4' },
   // PC ports of PS4 games are the PS4 titles Exophase lists, under the PS4 emulator's platform.
-  [SOURCE_LABEL.PS4_RECOMP]: { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true, recomp: true },
-  'kytyps5 emulator': { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true },
-  [SOURCE_LABEL.PS5_RECOMP]: { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true, recomp: true },
-  'playstation network': { ...PLAYSTATION, rarity: 'cache-only', launchable: false },
-  'xenia emulator': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true },
-  [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, recomp: true },
+  [SOURCE_LABEL.PS4_RECOMP]: { ...PLAYSTATION, console: 'playstation-4', platform: 'shadps4', emulatorData: true, recomp: true, noEmulatorFix: true, search: 'wiki', settingsSwitch: 'ps4recomp' },
+  'kytyps5 emulator': { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true, noEmulatorFix: true, search: 'wiki', baseline: 'kytyps5', settingsSwitch: 'kytyps5' },
+  [SOURCE_LABEL.PS5_RECOMP]: { ...PLAYSTATION, console: 'playstation-5', platform: 'kytyps5', emulatorData: true, recomp: true, search: 'wiki', settingsSwitch: 'ps5recomp' },
+  'playstation network': { ...PLAYSTATION, rarity: 'cache-only', launchable: false, noEmulatorFix: true },
+  'xenia emulator': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, noEmulatorFix: true, search: 'wiki', compatibility: 'xenia', bootLog: 'xenia.log', baseline: 'xenia', settingsSwitch: 'xenia', hexTitleId: true },
+  [SOURCE_LABEL.X360_RECOMP]: { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, recomp: true, noEmulatorFix: true, compatibility: 'xenia', baseline: 'x360recomp', settingsSwitch: 'x360recomp', hexTitleId: true },
   // A profile copied off a modded console: no PC executable, and nothing a reset may write back.
-  'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false, consoleCopy: true },
+  'xbox 360 profile': { ...XBOX_CONSOLE, console: 'xbox-360', platform: 'xenia', emulatorData: true, launchable: false, consoleCopy: true, noEmulatorFix: true, idSpace: 'xbox', settingsSwitch: 'xenia' },
   // TrophyNX on a modded Switch: read off its SD card, no PC executable, nothing a reset may write back.
-  trophynx: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true },
+  trophynx: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true, settingsSwitch: 'trophynx' },
   // Greeny, another achievement system on a modded Switch.
-  greeny: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true },
+  greeny: { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, consoleCopy: true, settingsSwitch: 'trophynx' },
   // A Switch emulator's save scored with TrophyNX's lists: AW starts no game in an emulator and resets no save.
-  'switch emulator': { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false },
-  xlivelessness: { ...XBOX_CONSOLE, emulatorData: true },
+  'switch emulator': { family: 'nintendo', icon: 'switch.svg', emulatorData: true, rarity: 'cache-only', launchable: false, settingsSwitch: 'switchEmu' },
+  xlivelessness: { ...XBOX_CONSOLE, emulatorData: true, baseline: 'xlln', settingsSwitch: 'xlln', hexTitleId: true },
   // GFWL games on the xlive-steamworks bridge, read like XLiveLessNess ones (parser/xlln.js).
   'xlive-steamworks': { ...XBOX_CONSOLE, emulatorData: true },
-  [SOURCE_LABEL.XBOX_PC.toLowerCase()]: { family: 'xbox', icon: 'xbox.svg', purchased: 'xbox', rarity: 'cache-only' },
-  [SOURCE_LABEL.XBOX_360.toLowerCase()]: { ...XBOX_CONSOLE, console: 'xbox-360', purchased: 'xbox', rarity: 'cache-only', launchable: false },
+  [SOURCE_LABEL.XBOX_PC.toLowerCase()]: { family: 'xbox', icon: 'xbox.svg', purchased: 'xbox', rarity: 'cache-only', noEmulatorFix: true, idSpace: 'xbox' },
+  [SOURCE_LABEL.XBOX_360.toLowerCase()]: { ...XBOX_CONSOLE, console: 'xbox-360', purchased: 'xbox', rarity: 'cache-only', launchable: false, noEmulatorFix: true, idSpace: 'xbox' },
   // Short spellings the Watchdog and older index entries carry; they only name the platform.
-  rpcs3: { platform: 'rpcs3' },
-  shadps4: { platform: 'shadps4' },
-  kytyps5: { platform: 'kytyps5' },
+  rpcs3: { platform: 'rpcs3', noEmulatorFix: true, search: 'rpcs3' },
+  shadps4: { platform: 'shadps4', noEmulatorFix: true, search: 'wiki', compatibility: 'shadps4' },
+  kytyps5: { platform: 'kytyps5', noEmulatorFix: true, search: 'wiki' },
   kyty: { platform: 'kytyps5' },
-  xenia: { platform: 'xenia' },
-  epic: { family: 'epic', icon: 'epic.svg', rarity: 'library-seeded' },
-  'epic-official': { family: 'epic', icon: 'epic.svg', purchased: 'epic', rarity: 'cache-only' },
-  gog: { family: 'gog', icon: 'gog.svg', rarity: 'library-seeded' },
-  'gog galaxy': { family: 'gog', icon: 'gog.svg', purchased: 'gog', rarity: 'cache-only' },
-  'gog-official': { rarity: 'cache-only' },
-  'goldberg socialclub': { family: 'socialclub', icon: 'socialclub.svg' },
+  xenia: { platform: 'xenia', noEmulatorFix: true, search: 'wiki', compatibility: 'xenia', hexTitleId: true },
+  epic: { family: 'epic', icon: 'epic.svg', rarity: 'library-seeded', noEmulatorFix: true, search: 'epic', settingsSwitch: 'epic' },
+  'epic-official': { family: 'epic', icon: 'epic.svg', purchased: 'epic', rarity: 'cache-only', noEmulatorFix: true, search: 'epic', baseline: 'remedy-epic' },
+  gog: { family: 'gog', icon: 'gog.svg', rarity: 'library-seeded', noEmulatorFix: true, search: 'gog', idSpace: 'gog', settingsSwitch: 'gog' },
+  'gog galaxy': { family: 'gog', icon: 'gog.svg', purchased: 'gog', rarity: 'cache-only', noEmulatorFix: true, search: 'gog', idSpace: 'gog' },
+  'gog-official': { rarity: 'cache-only', noEmulatorFix: true, search: 'gog' },
+  'goldberg socialclub': { family: 'socialclub', icon: 'socialclub.svg', settingsSwitch: 'socialClub' },
   // Razor1911's Rockstar releases (GTA IV Complete Edition): a Social Club crack, see socialclub.js.
   'razor1911 (rockstar)': { family: 'socialclub', icon: 'socialclub.svg' },
   [SOURCE_LABEL.ROCKSTAR.toLowerCase()]: { family: 'socialclub', icon: 'socialclub.svg', purchased: 'rockstar' },
-  ea: { family: 'ea', icon: 'ea.svg', purchased: 'ea', rarity: 'cache-only' },
+  ea: { family: 'ea', icon: 'ea.svg', purchased: 'ea', rarity: 'cache-only', noEmulatorFix: true, search: 'ea', idSpace: 'ea' },
   'anadius (ea)': { family: 'ea', icon: 'ea.svg' },
-  retroachievements: { family: 'retroachievements', icon: 'retroachievements.svg', rarity: 'cache-only', launchable: false },
-  [SOURCE_LABEL.PC_PORT]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, recomp: true, ownRuntime: true },
+  retroachievements: { family: 'retroachievements', icon: 'retroachievements.svg', rarity: 'cache-only', launchable: false, idSpace: 'retroachievements' },
+  [SOURCE_LABEL.PC_PORT]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, recomp: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
   // RecompLauncher's own achievements: the ported console is on the game, as for a PC Port.
-  [SOURCE_LABEL.RECOMP_LAUNCHER]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', recomp: true, ownRuntime: true },
-  'ubisoft connect': { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only' },
-  uplay: { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only' },
-  lumaplay: { ...UBISOFT, rarity: 'cache-only' },
-  'rune uplay': { ...UBISOFT, rarity: 'cache-only' },
-  ubisoft: { ...UBISOFT, rarity: 'library-seeded' },
-  markerpatch: { ...STEAM, emulatorData: true, ownRuntime: true },
-  madnesspatch: { ...STEAM, emulatorData: true, ownRuntime: true },
-  protoachievements: { ...STEAM, emulatorData: true, ownRuntime: true },
+  [SOURCE_LABEL.RECOMP_LAUNCHER]: { family: 'pcport', icon: 'pcport.svg', emulatorData: true, rarity: 'cache-only', recomp: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
+  'ubisoft connect': { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only', noEmulatorFix: true },
+  uplay: { ...UBISOFT, purchased: 'ubisoft', rarity: 'cache-only', noEmulatorFix: true },
+  lumaplay: { ...UBISOFT, rarity: 'cache-only', settingsSwitch: 'lumaPlay' },
+  'rune uplay': { ...UBISOFT, rarity: 'cache-only', settingsSwitch: 'runeUplay' },
+  ubisoft: { ...UBISOFT, rarity: 'library-seeded', noEmulatorFix: true },
+  // The Goldberg loaders of a Ubisoft game, whose appid is the Steam one: the Steam badge, the Ubisoft store.
+  'uplay r2': { ...STEAM, noEmulatorFix: true, search: 'ubisoft' },
+  'goldberg uplay': { ...STEAM, search: 'ubisoft' },
+  // The MarkerPatch switch drives every game fix and PC port (settings.js), so they all count for it.
+  markerpatch: { ...STEAM, emulatorData: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
+  madnesspatch: { ...STEAM, emulatorData: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
+  protoachievements: { ...STEAM, emulatorData: true, ownRuntime: true, settingsSwitch: 'markerpatch' },
   // A game whose companion program brings its own list (parser/companionList.js): its id exists on no store.
   [SOURCE_LABEL.COMPANION.toLowerCase()]: { ...STEAM, rarity: 'cache-only', ownRuntime: true },
   // GTA VI's Xbox build run by an unofficial PC runtime, with the Meritline mod: a port like the others.
-  [SOURCE_LABEL.MERITLINE]: { ...XBOX_CONSOLE, emulatorData: true, ownRuntime: true, recomp: true },
+  [SOURCE_LABEL.MERITLINE]: { ...XBOX_CONSOLE, emulatorData: true, ownRuntime: true, recomp: true, settingsSwitch: 'markerpatch' },
+  'achievement watcher : watchdog': { ...STEAM, settingsSwitch: 'importCache' },
+  ...Object.fromEntries(['reborn', '2020', '2024', '2025'].map((version) => [`greenluma ${version}`, { ...STEAM, settingsSwitch: 'greenLuma' }])),
   ...Object.fromEntries(
     [
-      'achievement watcher : watchdog', 'ali213', 'catherine', 'codex', 'creamapi', 'empress', 'gbe fork', 'ff7 (2013)',
+      'ali213', 'catherine', 'codex', 'creamapi', 'empress', 'gbe fork', 'ff7 (2013)',
       'goldberg', 'goldberg steamemu', 'goldberg (empress)', 'greenluma', 'hoodlum', 'manual', 'onlinefix', 'razor1911',
       'reloaded - 3dm', 'rld!', 'rune', 'skidrow', 'smartsteamemu', 'steam', 'steam-emulator', 'steamfix', 'tenoke', 'unconfigured',
       'universelan',
@@ -202,6 +214,17 @@ const canLaunchGame = (label, configuredExe) => isLaunchable(label) || !!configu
 const isRecompSource = (label) => rowOf(label).recomp === true;
 const hasOwnRuntime = (label) => rowOf(label).ownRuntime === true;
 const isConsoleCopy = (label) => rowOf(label).consoleCopy === true;
+const takesNoEmulatorFix = (label) => rowOf(label).noEmulatorFix === true;
+const searchSiteOf = (label) => rowOf(label).search || '';
+const compatibilityListOf = (label) => rowOf(label).compatibility || '';
+const idSpaceOf = (label) => rowOf(label).idSpace || '';
+const hasHexTitleId = (label) => rowOf(label).hexTitleId === true;
+const bootLogOf = (label) => rowOf(label).bootLog || '';
+// Null when no watcher keeps one: '' is a real prefix.
+const baselinePrefixOf = (label) => rowOf(label).baseline ?? null;
+const BASELINE_PREFIXES = Object.values(SOURCE_ROWS).map((row) => row.baseline).filter((prefix) => prefix !== undefined);
+// The labels, in lower case, of the games a Settings switch brings in.
+const labelsOfSwitch = (key) => Object.keys(SOURCE_ROWS).filter((label) => SOURCE_ROWS[label].settingsSwitch === key);
 // The labels of a library imported from the Xbox account, whose rates sit on the schema entries.
 const isXboxAccountSource = (label) => label === SOURCE_LABEL.XBOX_PC || label === SOURCE_LABEL.XBOX_360;
 // "GreenLuma Reborn", "GreenLuma 2025"...: the real Steam client runs the game, with its original files.
@@ -230,6 +253,15 @@ module.exports = {
   isRecompSource,
   hasOwnRuntime,
   isConsoleCopy,
+  takesNoEmulatorFix,
+  searchSiteOf,
+  compatibilityListOf,
+  idSpaceOf,
+  hasHexTitleId,
+  bootLogOf,
+  baselinePrefixOf,
+  BASELINE_PREFIXES,
+  labelsOfSwitch,
   isXboxAccountSource,
   isGreenLuma,
 };

@@ -4,7 +4,7 @@
   Pure mapping/parsing helpers for the keyless Steam schema chain: official GetGameAchievements
   (no API key needed) -> SteamHunters public JSON API -> SteamCommunity achievements page (HTML).
   No I/O; depends only on node-html-parser (loaded lazily so this file works where only the JSON
-  mappings are needed). Network orchestration lives in app/electron/init.js and watchdog/steam.js.
+  mappings are needed). steamKeylessChain.js asks the hosts.
 
   All mappers emit: { name, defaultvalue, displayName, hidden, description, icon, icongray, rarityPercent? }
 */

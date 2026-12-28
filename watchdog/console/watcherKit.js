@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const moment = require('moment');
 const watch = require('../util/nodeWatch.js');
 const { longPath } = require('../util/longPath.js');
 const { guardWatcher } = require('../util/watchGuard.js');
@@ -16,6 +17,7 @@ const waitForFileStable = require('../util/waitForFileStable.js');
 const { catchUpFiles } = require('../util/rootCatchUp.js');
 const { answering } = require('../util/folderReach.js');
 const { iconPathOf } = require('../util/iconPath.js');
+const { completionOf } = require('../util/completionPopup.js');
 const { notifyOptions } = require('../notification/notifyOptions.js');
 const notifyStrings = require('../util/notifyStrings.js');
 const { userDataDir } = require('../util/userData.js');
@@ -91,6 +93,52 @@ function existingIcon(described) {
 function gameArt(schema) {
   const img = schema && schema.img;
   return { gameIcon: iconPathOf(img) || undefined, image: iconPathOf({ icon: img && img.header }) || undefined };
+}
+
+/*
+  Announces `fresh` ({ id, time }) one after the other, described by the list `readSchema` gives.
+  False when that list could not be read: the caller keeps its baseline, so the next change retries.
+  `event`: what every unlock of the source carries. `details(described, schema)`: what an entry adds.
+  `unlocked`: every id the game holds, for the 100% popup. `undescribed(id)`: the log line for an id
+  the list lacks, passed over silently without it.
+*/
+async function announceUnlocks(ctx, source) {
+  const { tag, debug, readSchema, listName = 'the achievement list', nameless = '', where = '' } = source;
+  let schema;
+  try {
+    schema = await readSchema();
+  } catch (err) {
+    debug.warn(`[${tag}] cannot read ${listName}: ${err}`);
+    return false;
+  }
+  const byId = new Map(schema.achievement.list.map((entry) => [String(entry.name), entry]));
+  const gameName = schema.name || nameless;
+  const event = { ...source.event, gameDisplayName: gameName };
+  if (source.unlocked) event.completion = completionOf([...byId.values()], source.unlocked);
+  let delay = 0;
+  for (const { id, time } of source.fresh) {
+    const described = byId.get(String(id));
+    if (!described) {
+      if (source.undescribed) debug.warn(`[${tag}] ${source.undescribed(id)}`);
+      continue;
+    }
+    debug.log(`[${tag}] Unlocked${where}: ${gameName} - ${described.displayName}`);
+    await ctx.notify(
+      {
+        ...event,
+        achievementName: String(id),
+        achievementDisplayName: described.displayName,
+        achievementDescription: described.description,
+        icon: iconPathOf(described) || undefined,
+        time: time || moment().unix(),
+        delay,
+        ...(source.details ? source.details(described, schema) : {}),
+      },
+      unlockToastOptions(ctx, source.attribution ? { attribution: source.attribution(described) } : {})
+    );
+    delay += 1;
+  }
+  return true;
 }
 
 // The folders of Settings > Folders that are on, read as the library and the monitor read them.
@@ -423,6 +471,7 @@ module.exports = {
   unlockToastOptions,
   existingIcon,
   gameArt,
+  announceUnlocks,
   watchedFolders,
   portWatchFolders,
   reachableFolders,

@@ -1369,6 +1369,65 @@ function createXInputPollingBackend(logger, options = {}) {
   };
 }
 
+// What GameInput answers when the device asked for is gone or has nothing to read yet.
+function isNoReading(hr) {
+  const code = normalizeHRESULT(hr);
+  return (
+    code === GAMEINPUT_E_READING_NOT_FOUND ||
+    code === GAMEINPUT_E_DEVICE_NOT_FOUND ||
+    code === GAMEINPUT_E_DEVICE_DISCONNECTED
+  );
+}
+
+/*
+  The one pad a GameInput backend reads, so two connected pads do not take turns. It owns a COM
+  reference to it. `keyOf` and `releasePtr` stand in for the native calls in the tests.
+*/
+function createDeviceLock(logger, { keyOf = getPointerKey, releasePtr = releaseComPtr } = {}) {
+  let device = null;
+
+  function release(reason) {
+    if (!device) return;
+    logger.info("controller:device:released", {
+      backendType: "gameinput",
+      deviceKey: keyOf(device),
+      reason: String(reason || "unknown"),
+    });
+    releasePtr(device);
+    device = null;
+  }
+
+  return {
+    device: () => device,
+    key: () => keyOf(device),
+    release,
+    // Takes over the reference `devicePtr` carries, and drops it when it is the pad already held.
+    hold(devicePtr) {
+      if (!devicePtr) return;
+      const from = keyOf(device);
+      const to = keyOf(devicePtr);
+      if (!to || (device && from === to)) {
+        releasePtr(devicePtr);
+        return;
+      }
+      if (device) {
+        logger.info("controller:device:switch", { backendType: "gameinput", from, to });
+        releasePtr(device);
+      } else {
+        logger.info("controller:device:locked", { backendType: "gameinput", deviceKey: to });
+      }
+      device = devicePtr;
+    },
+    // Reads the held pad; one that went away is let go, and any pad is read instead.
+    read(tryRead) {
+      const attempt = tryRead(device);
+      if (!device || isHRESULTSuccess(attempt.hr) || !isNoReading(attempt.hr)) return attempt;
+      release("stale-lock");
+      return tryRead(null);
+    },
+  };
+}
+
 function createLegacyGameInputPollingBackend(logger, api = null) {
   const resolvedApi = api || resolveGameInputApi();
   if (!resolvedApi?.GameInputInitialize) {
@@ -1386,7 +1445,7 @@ function createLegacyGameInputPollingBackend(logger, api = null) {
   }
 
   const gameInput = gameInputOut[0];
-  let lockedDevice = null;
+  const lock = createDeviceLock(logger);
   let lastLoggedError = null;
   let backgroundInputCapable = true;
   let focusPolicyError = null;
@@ -1405,48 +1464,6 @@ function createLegacyGameInputPollingBackend(logger, api = null) {
       error: focusPolicyError,
       dllName: apiRef.dllName,
     });
-  }
-
-  function clearLockedDevice(reason) {
-    if (!lockedDevice) return;
-    logger.info("controller:device:released", {
-      backendType: "gameinput",
-      deviceKey: getPointerKey(lockedDevice),
-      reason: String(reason || "unknown"),
-    });
-    releaseComPtr(lockedDevice);
-    lockedDevice = null;
-  }
-
-  function updateLockedDevice(devicePtr) {
-    if (!devicePtr) return;
-    const nextKey = getPointerKey(devicePtr);
-    if (!nextKey) {
-      releaseComPtr(devicePtr);
-      return;
-    }
-
-    const currentKey = getPointerKey(lockedDevice);
-    if (lockedDevice && currentKey === nextKey) {
-      releaseComPtr(devicePtr);
-      return;
-    }
-
-    if (lockedDevice) {
-      logger.info("controller:device:switch", {
-        backendType: "gameinput",
-        from: currentKey,
-        to: nextKey,
-      });
-      releaseComPtr(lockedDevice);
-    } else {
-      logger.info("controller:device:locked", {
-        backendType: "gameinput",
-        deviceKey: nextKey,
-      });
-    }
-
-    lockedDevice = devicePtr;
   }
 
   function tryGetCurrentReading(devicePtr) {
@@ -1488,11 +1505,11 @@ function createLegacyGameInputPollingBackend(logger, api = null) {
     const timestamp = GetTimestamp(reading);
     const deviceOut = [null];
     GetDevice(reading, deviceOut);
-    if (deviceOut[0]) updateLockedDevice(deviceOut[0]);
+    if (deviceOut[0]) lock.hold(deviceOut[0]);
     return normalizeGameInputState(
       rawState,
       timestamp,
-      getPointerKey(lockedDevice),
+      lock.key(),
       0,
     );
   }
@@ -1504,27 +1521,11 @@ function createLegacyGameInputPollingBackend(logger, api = null) {
     backgroundInputCapable,
     focusPolicyError,
     poll() {
-      let attempt = tryGetCurrentReading(lockedDevice);
-      let hrCode = normalizeHRESULT(attempt.hr);
-
-      if (
-        lockedDevice &&
-        !isHRESULTSuccess(attempt.hr) &&
-        (hrCode === GAMEINPUT_E_DEVICE_DISCONNECTED ||
-          hrCode === GAMEINPUT_E_DEVICE_NOT_FOUND ||
-          hrCode === GAMEINPUT_E_READING_NOT_FOUND)
-      ) {
-        clearLockedDevice("stale-lock");
-        attempt = tryGetCurrentReading(null);
-        hrCode = normalizeHRESULT(attempt.hr);
-      }
+      const attempt = lock.read(tryGetCurrentReading);
+      const hrCode = normalizeHRESULT(attempt.hr);
 
       if (!isHRESULTSuccess(attempt.hr) || !attempt.reading) {
-        if (
-          hrCode === GAMEINPUT_E_READING_NOT_FOUND ||
-          hrCode === GAMEINPUT_E_DEVICE_NOT_FOUND ||
-          hrCode === GAMEINPUT_E_DEVICE_DISCONNECTED
-        ) {
+        if (isNoReading(attempt.hr)) {
           lastLoggedError = null;
           return [];
         }
@@ -1548,7 +1549,7 @@ function createLegacyGameInputPollingBackend(logger, api = null) {
       }
     },
     shutdown() {
-      clearLockedDevice("backend-shutdown");
+      lock.release("backend-shutdown");
       releaseComPtr(gameInput);
     },
   };
@@ -1571,7 +1572,7 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
   }
 
   const gameInput = gameInputOut[0];
-  let lockedDevice = null;
+  const lock = createDeviceLock(logger);
   let lastLoggedError = null;
   let backgroundInputCapable = true;
   let focusPolicyError = null;
@@ -1696,48 +1697,6 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
       dllName: resolvedApi.dllName,
       error: err?.message || String(err),
     });
-  }
-
-  function clearLockedDevice(reason) {
-    if (!lockedDevice) return;
-    logger.info("controller:device:released", {
-      backendType: "gameinput",
-      deviceKey: getPointerKey(lockedDevice),
-      reason: String(reason || "unknown"),
-    });
-    releaseComPtr(lockedDevice);
-    lockedDevice = null;
-  }
-
-  function updateLockedDevice(devicePtr) {
-    if (!devicePtr) return;
-    const nextKey = getPointerKey(devicePtr);
-    if (!nextKey) {
-      releaseComPtr(devicePtr);
-      return;
-    }
-
-    const currentKey = getPointerKey(lockedDevice);
-    if (lockedDevice && currentKey === nextKey) {
-      releaseComPtr(devicePtr);
-      return;
-    }
-
-    if (lockedDevice) {
-      logger.info("controller:device:switch", {
-        backendType: "gameinput",
-        from: currentKey,
-        to: nextKey,
-      });
-      releaseComPtr(lockedDevice);
-    } else {
-      logger.info("controller:device:locked", {
-        backendType: "gameinput",
-        deviceKey: nextKey,
-      });
-    }
-
-    lockedDevice = devicePtr;
   }
 
   function tryGetCurrentReadingOfKind(inputKind, devicePtr) {
@@ -2262,8 +2221,8 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
     let timestamp = GetTimestamp(reading);
     const deviceOut = [null];
     GetDevice(reading, deviceOut);
-    if (deviceOut[0]) updateLockedDevice(deviceOut[0]);
-    const devicePtr = deviceOut[0] || lockedDevice;
+    if (deviceOut[0]) lock.hold(deviceOut[0]);
+    const devicePtr = deviceOut[0] || lock.device();
     const deviceKey = getPointerKey(devicePtr);
     if (!matchesRawHidDevice(rawHidSnapshot, getGameInputDeviceInfoSummary(devicePtr))) rawHidSnapshot = null;
     const rawHidFallbackState = createRawHidGamepadState(
@@ -2384,21 +2343,9 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
         );
       } catch {}
       const rawHidSnapshot = rawHidControllerHub?.poll() || null;
-      let attempt = tryGetCurrentReading(lockedDevice);
-      let hrCode = normalizeHRESULT(attempt.hr);
-      const lockedDeviceKey = getPointerKey(lockedDevice);
-
-      if (
-        lockedDevice &&
-        !isHRESULTSuccess(attempt.hr) &&
-        (hrCode === GAMEINPUT_E_DEVICE_DISCONNECTED ||
-          hrCode === GAMEINPUT_E_DEVICE_NOT_FOUND ||
-          hrCode === GAMEINPUT_E_READING_NOT_FOUND)
-      ) {
-        clearLockedDevice("stale-lock");
-        attempt = tryGetCurrentReading(null);
-        hrCode = normalizeHRESULT(attempt.hr);
-      }
+      const lockedDeviceKey = lock.key();
+      const attempt = lock.read(tryGetCurrentReading);
+      const hrCode = normalizeHRESULT(attempt.hr);
 
       if (!isHRESULTSuccess(attempt.hr) || !attempt.reading) {
         // A guide-only state would drop held buttons for a frame when a full Sony report is there.
@@ -2410,11 +2357,7 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
           return [syntheticState];
         }
 
-        if (
-          hrCode === GAMEINPUT_E_READING_NOT_FOUND ||
-          hrCode === GAMEINPUT_E_DEVICE_NOT_FOUND ||
-          hrCode === GAMEINPUT_E_DEVICE_DISCONNECTED
-        ) {
+        if (isNoReading(attempt.hr)) {
           lastLoggedError = null;
           return [];
         }
@@ -2477,7 +2420,7 @@ function createModernGameInputPollingBackend(logger, api = null, options = {}) {
       try {
         rawHidControllerHub?.shutdown();
       } catch {}
-      clearLockedDevice("backend-shutdown");
+      lock.release("backend-shutdown");
       releaseComPtr(gameInput);
     },
   };
@@ -3749,6 +3692,7 @@ function createControllerInputManager(options = {}) {
 
 module.exports = {
   createControllerInputManager,
+  createDeviceLock,
   normalizeBackendPreference,
   normalizeControllerBinding,
   matchesControllerBinding,

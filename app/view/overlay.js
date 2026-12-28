@@ -1255,22 +1255,7 @@
     const comboLatches = { ui: false };
     const comboReleaseAt = { ui: 0 };
     const COMBO_RELEASE_DEBOUNCE_MS = 120;
-    const BUTTON_INDEX = {
-      A: 0,
-      B: 1,
-      X: 2,
-      Y: 3,
-      LEFT_SHOULDER: 4,
-      RIGHT_SHOULDER: 5,
-      BACK: 8,
-      START: 9,
-      LEFT_THUMB: 10,
-      RIGHT_THUMB: 11,
-      DPAD_UP: 12,
-      DPAD_DOWN: 13,
-      DPAD_LEFT: 14,
-      DPAD_RIGHT: 15,
-    };
+    const { GAMEPAD_BUTTON_INDEX: BUTTON_INDEX, comboPressed } = window.ControllerLabels;
 
     function isVisible(el) {
       if (!el || !el.isConnected || el.hidden || el.disabled) return false;
@@ -1463,16 +1448,6 @@
       return Boolean(gamepad.buttons[button] && gamepad.buttons[button].pressed);
     }
 
-    function pressedCombo(gamepad, binding) {
-      if (window.ControllerLabels && window.ControllerLabels.comboPressed) {
-        return window.ControllerLabels.comboPressed(gamepad, binding);
-      }
-      return Array.isArray(binding) && binding.length > 0 && binding.every((button) => {
-        const index = BUTTON_INDEX[button];
-        return index !== undefined && pressed(gamepad, index);
-      });
-    }
-
     function repeat(name, down, callback, repeatable) {
       const now = performance.now();
       const state = held.get(name);
@@ -1552,7 +1527,7 @@
         // The UI navigation mode is a rising-edge combo. In the held control mode X opens the
         // achievement menu, so LB + X there is not the combo.
         const controlHeld = Boolean(overlayNavigation && overlayNavigation.isActive());
-        const uiCombo = !controlHeld && !controllerConfig.nativeModeToggles && pressedCombo(gamepad, controllerConfig.bindings.ui);
+        const uiCombo = !controlHeld && !controllerConfig.nativeModeToggles && comboPressed(gamepad, controllerConfig.bindings.ui);
         if (uiCombo) {
           comboReleaseAt.ui = 0;
           if (!comboLatches.ui) {

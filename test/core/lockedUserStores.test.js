@@ -156,7 +156,6 @@ test('recording a GOG fix while the file is locked keeps the other fixed games',
   const { userData, file } = storeFile('gog-universelan-installs.json', { format: 1, installs: [{ gameDir: path.resolve('Kept'), gogAppId: '1' }] });
 
   assertKept(file, () => gogUniverseLan.recordInstall({ userDataPath: userData, gameDir: path.resolve('New'), gogAppId: '2' }));
-  assertKept(file, () => gogUniverseLan.removeInstall({ userDataPath: userData, gameDir: path.resolve('New') }));
 });
 
 test('learning a Ubisoft game while its files are locked keeps the other games', () => {

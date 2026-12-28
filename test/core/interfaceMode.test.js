@@ -32,12 +32,6 @@ test('an unset or unreadable mode renders as Advanced, never as Simple', () => {
   assert.equal(interfaceMode.resolve({ general: { interfaceMode: 'simple' } }), 'simple');
 });
 
-test('isChosen separates a real answer from the fallback', () => {
-  assert.equal(interfaceMode.isChosen({ general: { interfaceMode: '' } }), false);
-  assert.equal(interfaceMode.isChosen({}), false);
-  assert.equal(interfaceMode.isChosen({ general: { interfaceMode: 'advanced' } }), true);
-});
-
 test('Advanced shows every tab; Simple hides only the technical ones', () => {
   const all = [...interfaceMode.SIMPLE_VIEWS, ...interfaceMode.ADVANCED_VIEWS];
   for (const view of all) {

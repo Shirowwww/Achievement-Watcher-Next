@@ -3,7 +3,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { isDirectory: isDir } = require(path.join(__dirname, 'fsProbe.js'));
+const { isDirectory: isDir, isWinePrefix } = require(path.join(__dirname, 'fsProbe.js'));
+const manualPrefixes = require(path.join(__dirname, 'manualPrefixes.js'));
 
 /*
   Where Windows games keep their files on Linux: one Wine prefix per launcher setup. Each source
@@ -37,10 +38,6 @@ function readYaml(file) {
   } catch {
     return null;
   }
-}
-
-function isPrefix(p) {
-  return isDir(path.join(p, 'drive_c')) && fs.existsSync(path.join(p, 'user.reg'));
 }
 
 function xdgDirs({ env, home }) {
@@ -204,7 +201,7 @@ function plainWinePrefixes(ctx) {
 }
 
 // `manual` is the list the user added in the first-run guide (manualPrefixes.js).
-function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], manual = () => require('./manualPrefixes.js').list() } = {}) {
+function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], manual = () => manualPrefixes.list() } = {}) {
   const ctx = { env, home };
   const candidates = [
     ...plainWinePrefixes(ctx),
@@ -218,7 +215,7 @@ function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], 
   const seen = new Set();
   const prefixes = [];
   for (const candidate of candidates) {
-    if (!candidate.path || !isPrefix(candidate.path)) continue;
+    if (!candidate.path || !isWinePrefix(candidate.path)) continue;
     let real;
     try {
       real = fs.realpathSync(candidate.path);
@@ -232,4 +229,4 @@ function discoverPrefixes({ env = process.env, home = os.homedir(), extra = [], 
   return prefixes;
 }
 
-module.exports = { discoverPrefixes, readYaml, steamRoots, isPrefix, lutrisGameDirs, bottlesPrefixes, compatdataDirs, steamAppidForPath };
+module.exports = { discoverPrefixes, readYaml, steamRoots, lutrisGameDirs, bottlesPrefixes, compatdataDirs, steamAppidForPath };

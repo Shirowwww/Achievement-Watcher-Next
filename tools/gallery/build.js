@@ -39,6 +39,7 @@ const COMMUNITY = path.join(root, 'docs', 'gallery', 'community');
 const INDEX = path.join(root, 'docs', 'gallery', 'index.json');
 
 const { readPackage } = require(path.join(root, 'app', 'util', 'presetPackage.js'));
+const { imageInfo } = require(path.join(root, 'app', 'util', 'imageSize.js'));
 const { STATE_NAMES } = require(path.join(__dirname, 'render-preview.js'));
 const appVersion = require(path.join(root, 'app', 'package.json')).version;
 
@@ -56,6 +57,7 @@ const LIMITS = {
   notesBytes: 4 * 1024,
   previewMin: { width: 320, height: 90 },
   previewMax: { width: 2400, height: 1600 },
+  previewShows: 'the popup',
   summary: 200,
   by: 60,
 };
@@ -71,51 +73,6 @@ function clean(value, max) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max);
-}
-
-/*
-  The type and size of an image, from its own bytes. The extension is a claim; this is the fact.
-*/
-function imageInfo(buffer) {
-  if (!Buffer.isBuffer(buffer) || buffer.length < 24) return null;
-
-  if (buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
-    if (buffer.subarray(12, 16).toString('ascii') !== 'IHDR') return null;
-    return { type: 'png', width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
-  }
-
-  if (buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP') {
-    const chunk = buffer.subarray(12, 16).toString('ascii');
-    if (chunk === 'VP8 ' && buffer.length > 30) {
-      return { type: 'webp', width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
-    }
-    if (chunk === 'VP8L' && buffer.length > 25) {
-      const bits = buffer.readUInt32LE(21);
-      return { type: 'webp', width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
-    }
-    if (chunk === 'VP8X' && buffer.length > 30) {
-      return {
-        type: 'webp',
-        width: 1 + (buffer[24] | (buffer[25] << 8) | (buffer[26] << 16)),
-        height: 1 + (buffer[27] | (buffer[28] << 8) | (buffer[29] << 16)),
-      };
-    }
-    return null;
-  }
-
-  if (buffer[0] === 0xff && buffer[1] === 0xd8) {
-    let offset = 2;
-    while (offset + 9 < buffer.length) {
-      if (buffer[offset] !== 0xff) return null;
-      const marker = buffer[offset + 1];
-      const isFrame = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
-      if (isFrame) return { type: 'jpeg', height: buffer.readUInt16BE(offset + 5), width: buffer.readUInt16BE(offset + 7) };
-      offset += 2 + buffer.readUInt16BE(offset + 2);
-    }
-    return null;
-  }
-
-  return null;
 }
 
 /*
@@ -136,34 +93,69 @@ function committer(file) {
   }
 }
 
+// The checks both galleries make; build-themes.js uses them too.
+
+// What a public listing asks of one picture: really an image, of the type it claims, of a size a
+// page can serve and a reader can read.
+function inspectPicture(folder, file, limits) {
+  const problems = [];
+  const buffer = fs.readFileSync(path.join(folder, file));
+  const image = imageInfo(buffer);
+  if (!image) return { problems: [`${file} is not a PNG, WebP or JPEG image`] };
+
+  const claimed = path.extname(file).slice(1).toLowerCase().replace('jpg', 'jpeg');
+  if (claimed !== image.type) problems.push(`${file} is really a ${image.type} file`);
+  if (buffer.length > limits.previewBytes) {
+    problems.push(`${file} is ${Math.round(buffer.length / 1024)} KB; the limit is ${limits.previewBytes / 1024} KB`);
+  }
+  if (image.width < limits.previewMin.width || image.height < limits.previewMin.height) {
+    problems.push(`${file} is ${image.width}x${image.height}; at least ${limits.previewMin.width}x${limits.previewMin.height} is needed to read ${limits.previewShows}`);
+  }
+  if (image.width > limits.previewMax.width || image.height > limits.previewMax.height) {
+    problems.push(`${file} is ${image.width}x${image.height}; the limit is ${limits.previewMax.width}x${limits.previewMax.height}`);
+  }
+  return { image, problems };
+}
+
+// <name>.json: optional, and every field in it is optional too.
+function readNotes(folder, name, files, limits) {
+  const problems = [];
+  if (!files.has(`${name}.json`)) return { notes: {}, problems };
+  const file = path.join(folder, `${name}.json`);
+  if (fs.statSync(file).size > limits.notesBytes) problems.push(`${name}.json is larger than a few lines of text`);
+  try {
+    const notes = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!notes || typeof notes !== 'object' || Array.isArray(notes)) throw new Error('not an object');
+    for (const key of Object.keys(notes)) {
+      if (!['by', 'summary', 'link'].includes(key)) problems.push(`${name}.json: "${key}" is not one of by, summary, link`);
+    }
+    if (notes.link && !/^https:\/\/\S+$/.test(notes.link)) problems.push(`${name}.json: link must be an https address`);
+    return { notes, problems };
+  } catch (err) {
+    problems.push(`${name}.json is not valid JSON: ${err.message}`);
+    return { notes: {}, problems };
+  }
+}
+
+// Newest first, then by name, so the order is stable between builds. Two entries may not install under one name.
+function orderListing(records) {
+  records.sort((a, b) => (a.added === b.added ? a.name.localeCompare(b.name, 'en') : b.added.localeCompare(a.added)));
+  const problems = [];
+  const names = new Map();
+  for (const record of records) {
+    const key = record.name.toLowerCase();
+    if (names.has(key)) problems.push(`${record.slug} and ${names.get(key)} both install as "${record.name}"; one has to be renamed`);
+    names.set(key, record.slug);
+  }
+  return problems;
+}
+
 // One preset
 
 // <name>.<state> is one more picture of <name>; names have no dot, so the last one is the split.
 function splitPicture(stem) {
   const dot = stem.lastIndexOf('.');
   return dot < 0 ? { name: stem, state: '' } : { name: stem.slice(0, dot), state: stem.slice(dot + 1) };
-}
-
-// What a public listing asks of one picture: really an image, of the type it claims, of a size a
-// page can serve and a reader can read.
-function inspectPicture(file) {
-  const problems = [];
-  const buffer = fs.readFileSync(path.join(COMMUNITY, file));
-  const image = imageInfo(buffer);
-  if (!image) return { problems: [`${file} is not a PNG, WebP or JPEG image`] };
-
-  const claimed = path.extname(file).slice(1).toLowerCase().replace('jpg', 'jpeg');
-  if (claimed !== image.type) problems.push(`${file} is really a ${image.type} file`);
-  if (buffer.length > LIMITS.previewBytes) {
-    problems.push(`${file} is ${Math.round(buffer.length / 1024)} KB; the limit is ${LIMITS.previewBytes / 1024} KB`);
-  }
-  if (image.width < LIMITS.previewMin.width || image.height < LIMITS.previewMin.height) {
-    problems.push(`${file} is ${image.width}x${image.height}; at least ${LIMITS.previewMin.width}x${LIMITS.previewMin.height} is needed to read the popup`);
-  }
-  if (image.width > LIMITS.previewMax.width || image.height > LIMITS.previewMax.height) {
-    problems.push(`${file} is ${image.width}x${image.height}; the limit is ${LIMITS.previewMax.width}x${LIMITS.previewMax.height}`);
-  }
-  return { image, problems };
 }
 
 function validate(name, files) {
@@ -187,7 +179,7 @@ function validate(name, files) {
     problems.push(`${name}.awpreset is ${Math.round(packageBytes / 1024)} KB; the gallery limit is ${LIMITS.packageBytes / 1024 / 1024} MB`);
   }
 
-  const plain = inspectPicture(preview);
+  const plain = inspectPicture(COMMUNITY, preview, LIMITS);
   const image = plain.image;
   problems.push(...plain.problems);
 
@@ -196,28 +188,13 @@ function validate(name, files) {
   for (const state of EXTRA_STATES) {
     const extra = withExtension(`${name}.${state}`);
     if (!extra) continue;
-    const found = inspectPicture(extra);
+    const found = inspectPicture(COMMUNITY, extra, LIMITS);
     problems.push(...found.problems);
     if (found.image) previews[state] = { file: `community/${extra}`, width: found.image.width, height: found.image.height };
   }
 
-  // Optional, and every field in it is optional too.
-  let notes = {};
-  const notesFile = path.join(COMMUNITY, `${name}.json`);
-  if (files.has(`${name}.json`)) {
-    if (fs.statSync(notesFile).size > LIMITS.notesBytes) problems.push(`${name}.json is larger than a few lines of text`);
-    try {
-      notes = JSON.parse(fs.readFileSync(notesFile, 'utf8'));
-      if (!notes || typeof notes !== 'object' || Array.isArray(notes)) throw new Error('not an object');
-      for (const key of Object.keys(notes)) {
-        if (!['by', 'summary', 'link'].includes(key)) problems.push(`${name}.json: "${key}" is not one of by, summary, link`);
-      }
-      if (notes.link && !/^https:\/\/\S+$/.test(notes.link)) problems.push(`${name}.json: link must be an https address`);
-    } catch (err) {
-      problems.push(`${name}.json is not valid JSON: ${err.message}`);
-      notes = {};
-    }
-  }
+  const { notes, problems: inNotes } = readNotes(COMMUNITY, name, files, LIMITS);
+  problems.push(...inNotes);
 
   const read = readPackage(packageFile, { appVersion });
   if (!read.ok) {
@@ -295,15 +272,7 @@ function collect() {
     problems.push(...result.problems);
   }
 
-  // Newest first, then by name, so the order is stable between builds.
-  records.sort((a, b) => (a.added === b.added ? a.name.localeCompare(b.name, 'en') : b.added.localeCompare(a.added)));
-
-  const names = new Map();
-  for (const record of records) {
-    const key = record.name.toLowerCase();
-    if (names.has(key)) problems.push(`${record.slug} and ${names.get(key)} both install as "${record.name}"; one has to be renamed`);
-    names.set(key, record.slug);
-  }
+  problems.push(...orderListing(records));
 
   return { records, problems };
 }
@@ -396,4 +365,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { LIMITS, NAME_RE, INDEX_FORMAT, clean, collect, imageInfo, serialize, validate };
+module.exports = { LIMITS, NAME_RE, INDEX_FORMAT, clean, collect, imageInfo, inspectPicture, orderListing, readNotes, serialize, validate };

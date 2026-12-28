@@ -201,7 +201,12 @@ test('the per-game deadline stays comfortably above the lookups it contains', ()
     assert.ok(match, `${name} must be a plain millisecond literal so this bound can be read`);
     return Number(match[1]);
   };
-  for (const name of ['STEAM_PRODUCT_INFO_TIMEOUT_MS', 'STEAM_KEYLESS_TIMEOUT_MS', 'SGDB_FETCH_TIMEOUT_MS']) {
-    assert.ok(numeric(name) < budget / 2, `${name} must leave room for the rest of the chain inside the 30s per-game budget`);
+  const limits = {
+    STEAM_PRODUCT_INFO_TIMEOUT_MS: numeric('STEAM_PRODUCT_INFO_TIMEOUT_MS'),
+    STEAM_KEYLESS_TIMEOUT_MS: require('../../app/util/steamKeylessChain.js').TIMEOUT_MS,
+    SGDB_FETCH_TIMEOUT_MS: numeric('SGDB_FETCH_TIMEOUT_MS'),
+  };
+  for (const [name, limit] of Object.entries(limits)) {
+    assert.ok(limit < budget / 2, `${name} must leave room for the rest of the chain inside the 30s per-game budget`);
   }
 });

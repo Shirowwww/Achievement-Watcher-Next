@@ -14,8 +14,11 @@ const fs = require('fs');
 const path = require('path');
 const fsProbe = require(path.join(__dirname, '..', 'util', 'fsProbe.js'));
 const { isFile, isDirectory } = fsProbe;
+const { findInstall, steamInstallRoots, decodeTextBuffer, achievementSupportEnabled, iconStore, gameFromResources } = require(path.join(__dirname, 'patchedGame.js'));
 
-const APPID = 'madnesspatch-19680';
+// The Steam edition the mod patches: its art stands in for the art the mod does not ship.
+const STEAM_APPID = '19680';
+const APPID = `madnesspatch-${STEAM_APPID}`;
 const EXECUTABLE = 'AliceMadnessReturns.exe';
 const INI_FILE = 'MadnessPatch.ini';
 const PROXY_DLL = 'dinput8.dll';
@@ -23,25 +26,13 @@ const ACHIEVEMENTS_DIR = 'Achievements';
 const TOTAL = 45;
 const CHECKPOINT_RELATIVE_PATH = path.join('My Games', 'Alice Madness Returns', 'AliceGame', 'CheckPoint');
 const STATE_FILE = 'Achievements.txt';
-const LANGUAGE_FILES = { english: 'en.txt', german: 'de.txt', spanish: 'es.txt', french: 'fr.txt', italian: 'it.txt' };
 
 // Candidate install roots below whatever folder the user added - the game root itself, or the
 // Binaries\Win32 folder directly.
 const CANDIDATE_SUBPATHS = ['', 'Binaries/Win32', 'Alice2/Binaries/Win32', 'Game/Alice2/Binaries/Win32'];
 
-let _iconRoot = '';
-
-function iconRoot() {
-  if (!_iconRoot) {
-    const { userDataDir } = require(path.join(__dirname, '..', 'util', 'userDataPath.js'));
-    _iconRoot = path.join(userDataDir(), 'icon_cache', 'madnesspatch');
-  }
-  return _iconRoot;
-}
-
-module.exports.setIconRoot = (dir) => {
-  _iconRoot = dir ? path.resolve(String(dir)) : '';
-};
+const icons = iconStore('madnesspatch', STEAM_APPID);
+module.exports.setIconRoot = icons.setRoot;
 
 let debug = { log() {}, warn() {}, error() {} };
 // The app hands its scan-wide listing memo here (util/dirCache.js); the Watchdog, which loads this
@@ -55,18 +46,6 @@ module.exports.initDebug = ({ isDev, userDataPath, listDirectory: reader }) => {
   });
   readDirectory = fsProbe.directoryLister(reader);
 };
-
-function decodeTextBuffer(buffer) {
-  if (!Buffer.isBuffer(buffer)) return String(buffer || '');
-  if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xfe) return buffer.subarray(2).toString('utf16le');
-  if (buffer.length >= 2 && buffer[0] === 0xfe && buffer[1] === 0xff) {
-    const swapped = Buffer.from(buffer.subarray(2));
-    if (swapped.length % 2 !== 0) return '';
-    swapped.swap16();
-    return swapped.toString('utf16le');
-  }
-  return buffer.toString('utf8').replace(/^﻿/, '');
-}
 
 function inspectCandidate(candidateRoot) {
   const paths = {
@@ -94,21 +73,6 @@ function detect(dir) {
     if (found.detected) return { detected: true, root: found.paths.root, paths: found.paths };
   }
   return empty;
-}
-
-// Only an explicit 0/false turns the feature off; a missing key or any other value matches the
-// mod's own default (achievements on).
-function achievementSupportEnabled(iniPath) {
-  let text;
-  try {
-    text = decodeTextBuffer(fs.readFileSync(iniPath));
-  } catch {
-    return true;
-  }
-  const match = /^\s*AchievementSupport\s*=\s*([^;#\r\n]+)/im.exec(text);
-  if (!match) return true;
-  const value = match[1].trim().toLowerCase();
-  return value !== '0' && value !== 'false';
 }
 
 // The mod writes one decimal, up to 64 bits - unlike Dead Space 2's split X/Y pair.
@@ -172,38 +136,13 @@ function stateFiles(roots = checkpointRoots()) {
   return [...[].concat(roots), ...listProfiles(roots).map((entry) => entry.file)];
 }
 
-// Walk `dir` and the folders below it, breadth first, within the bounds below - the folder the user
-// adds in Settings -> Folders can be the game itself or a whole games library. There is only one
-// title here, so the first match wins.
-const MAX_DEPTH = 4;
-const MAX_DIRECTORIES = 3000;
-const SKIP_DIRECTORIES = new Set(['$recycle.bin', 'system volume information', 'windows', 'node_modules', '.git', 'appdata', 'programdata']);
-
-function discover(dir) {
-  const root = dir ? path.resolve(String(dir)) : '';
-  if (!root || !isDirectory(root)) return null;
-
-  const queue = [{ directory: root, depth: 0 }];
-  const visited = new Set();
-  for (let index = 0; index < queue.length && visited.size < MAX_DIRECTORIES; index += 1) {
-    const current = queue[index];
-    const key = current.directory.toLowerCase();
-    if (visited.has(key)) continue;
-    visited.add(key);
-
-    const found = detect(current.directory);
-    if (found.detected) return found;
-
-    if (current.depth >= MAX_DEPTH) continue;
-    for (const entry of readDirectory(current.directory)) {
-      if (!entry.isDirectory()) continue;
-      const name = entry.name.toLowerCase();
-      if (name.startsWith('.') || SKIP_DIRECTORIES.has(name)) continue;
-      queue.push({ directory: path.join(current.directory, entry.name), depth: current.depth + 1 });
-    }
-  }
-  return null;
+function detectedIn(folder) {
+  const found = detect(folder);
+  return found.detected ? found : null;
 }
+
+// There is only one title here, so the first match wins.
+const discover = (dir) => findInstall(dir, { detect: detectedIn, readDirectory });
 
 function scan(dir) {
   const found = discover(dir);
@@ -222,92 +161,13 @@ function scan(dir) {
   ];
 }
 
-// Where Steam installed the game, so a patched copy is found without adding its folder.
-function knownInstallRoots({ installDirOf = (appid) => require(path.join(__dirname, 'steamLibrary.js')).installDirOf(appid) } = {}) {
-  try {
-    const dir = installDirOf(APPID.replace(/^madnesspatch-/, ''));
-    return dir ? [dir] : [];
-  } catch {
-    return [];
-  }
-}
+const knownInstallRoots = (options) => steamInstallRoots(STEAM_APPID, options);
 
-function parseLanguageFile(filePath) {
-  let text;
-  try {
-    text = decodeTextBuffer(fs.readFileSync(filePath));
-  } catch {
-    return null;
-  }
-  const rows = text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const separator = line.indexOf('|');
-      if (separator <= 0) return null;
-      return { displayName: line.slice(0, separator).trim(), description: line.slice(separator + 1).trim() };
-    });
-  return rows.length === TOTAL && rows.every(Boolean) ? rows : null;
-}
-
-function iconDirFor() {
-  return path.join(iconRoot(), '19680');
-}
-
-/*
-  Schema built from the mod's own text and image resources, no Steam schema involved. Every entry
-  is left visible: neither the mod nor MadnessPatch's source ships a verified "secret achievement"
-  list, so guessing one would be worse than showing them all.
-*/
 async function getGameData(data, lang = 'english') {
   const info = data && typeof data === 'object' ? data : {};
   const found = detect(info.root);
   if (!found.detected) throw new Error(`MadnessPatch: '${info.root}' no longer carries the achievements resources`);
-
-  const english = parseLanguageFile(path.join(found.paths.textDir, LANGUAGE_FILES.english));
-  if (!english) throw new Error(`MadnessPatch: '${found.paths.textDir}' English achievement text is missing or malformed`);
-  const wanted = LANGUAGE_FILES[lang] ? path.join(found.paths.textDir, LANGUAGE_FILES[lang]) : null;
-  const rows = (wanted && parseLanguageFile(wanted)) || english;
-
-  const dir = iconDirFor();
-  let iconsWritten = false;
-  try {
-    fs.mkdirSync(dir, { recursive: true });
-    iconsWritten = true;
-  } catch {
-    /* the achievements still list, just without their art */
-  }
-
-  const list = [];
-  for (let index = 0; index < TOTAL; index += 1) {
-    let icon = '';
-    const source = path.join(found.paths.imagesDir, `${index}.png`);
-    if (iconsWritten && isFile(source)) {
-      const destination = path.join(dir, `${index}.png`);
-      try {
-        if (!fs.existsSync(destination)) fs.copyFileSync(source, destination);
-        icon = 'file:///' + destination.replace(/\\/g, '/');
-      } catch {
-        /* leave it empty rather than fail the whole game */
-      }
-    }
-    list.push({
-      name: `MADNESSPATCH_${index}`,
-      displayName: rows[index].displayName,
-      description: rows[index].description,
-      hidden: 0,
-      icon,
-      icongray: icon,
-    });
-  }
-
-  return {
-    name: 'Alice: Madness Returns',
-    appid: APPID,
-    img: { header: list.find((entry) => entry.icon)?.icon },
-    achievement: { total: list.length, list },
-  };
+  return gameFromResources(found.paths, { mod: 'MadnessPatch', title: 'Alice: Madness Returns', appid: APPID, idPrefix: 'MADNESSPATCH_', fits: (count) => count === TOTAL, iconDir: icons.dir() }, lang);
 }
 
 // Unlock state for the library view, merged across every profile: a game played under more than
@@ -332,8 +192,7 @@ function getAchievements(data) {
 }
 
 module.exports.APPID = APPID;
-// The Steam edition the mod patches: its art stands in for the art the mod does not ship.
-module.exports.STEAM_APPID = APPID.replace(/^madnesspatch-/, '');
+module.exports.STEAM_APPID = STEAM_APPID;
 module.exports.TOTAL = TOTAL;
 module.exports.EXECUTABLE = EXECUTABLE;
 module.exports.INI_FILE = INI_FILE;
@@ -350,5 +209,5 @@ module.exports.checkpointRoots = checkpointRoots;
 module.exports.listProfiles = listProfiles;
 module.exports.stateFiles = stateFiles;
 module.exports.readProfileState = readProfileState;
-module.exports.iconDirFor = iconDirFor;
+module.exports.iconDirFor = icons.dir;
 module.exports.decodeTextBuffer = decodeTextBuffer;

@@ -206,7 +206,7 @@ test('a TrophyNX game is a Nintendo console game: never launched, reset, or aske
   assert.equal(identity.isLaunchable('TrophyNX'), false);
   assert.equal(identity.rarityPolicyOf('TrophyNX'), 'cache-only');
   assert.equal(platformGroupOf('nintendo', 'TrophyNX').key, 'nintendo');
-  assert.equal(isInstalled({ dataType: 'trophynx' }), true);
+  assert.equal(isInstalled(SOURCE_READERS.trophynx), true);
   assert.equal(portGameCounts([{ appid: `switch-${BOTW}`, source: 'TrophyNX' }]).trophynx, 1);
   const { resettable, blocked } = classifySources([{ source: 'TrophyNX', path: 'E:\\switch\\TrophyNX\\unlocks\\u.json' }]);
   assert.deepEqual(resettable, []);

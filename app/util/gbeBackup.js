@@ -11,7 +11,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { EMULATOR_DLL_MARKER } = require('./crackLoaderDetect.js');
+const { EMULATOR_DLL_MARKER } = require('./emulatorDll.js');
 const { dedupeTree } = require('./dedupeStore.js');
 const { pathKey } = require('./winHosts.js');
 const { writeFileAtomicSync, readFileRetrySync, quarantineCorruptFile } = require('./replaceFile.js');

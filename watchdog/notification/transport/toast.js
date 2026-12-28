@@ -5,6 +5,7 @@ const toast = require('../../util/powertoast');
 const soundPlayer = require('../../util/soundPlayer.js');
 const { mediaPlayerVolume } = require('../../util/notificationVolume.js');
 const notifyStrings = require('../../util/notifyStrings.js');
+const { normalizeProgress } = require('../feed.js');
 const { sharedAppModulePath } = require('../../util/sharedAppModule.js');
 const { counterLabel } = require(sharedAppModulePath('util/counterUnit.js'));
 
@@ -41,19 +42,6 @@ function isUrgent(message) {
 function scenarioFor(message, breakthrough) {
   if (isUrgent(message)) return 'urgent';
   return breakthrough ? 'reminder' : undefined;
-}
-
-function normalizeProgress(progress) {
-  if (!progress) return null;
-  const max = Number(progress.max);
-  if (!Number.isFinite(max) || max <= 1) return null;
-  const currentRaw = Number(progress.current);
-  const current = Math.max(0, Math.min(max, Number.isFinite(currentRaw) ? currentRaw : 0));
-  return {
-    current,
-    max,
-    percent: Math.max(0, Math.min(100, Math.floor((current / max) * 100))),
-  };
 }
 
 // Keep float counters readable without changing integers.

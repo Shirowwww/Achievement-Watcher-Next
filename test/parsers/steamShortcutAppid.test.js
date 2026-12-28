@@ -59,8 +59,8 @@ test("Steam's shortcuts are read from every account's shortcuts.vdf", () => {
   fs.mkdirSync(path.join(client, 'userdata', '1', 'config'), { recursive: true });
   fs.writeFileSync(path.join(client, 'userdata', '1', 'config', 'shortcuts.vdf'), Buffer.from([0x00, 0x73]));
 
-  assert.deepEqual(steamLibrary.shortcutExecutables({ clientDir: client }), ['D:\\Games\\Dawnwalker\\Dawnwalker.exe', 'D:\\Emus\\Ryujinx.exe']);
-  assert.deepEqual(steamLibrary.shortcutExecutables({ clientDir: path.join(tmp, 'no-steam') }), []);
+  assert.deepEqual(steamLibrary.shortcutLaunches({ clientDir: client }).map(({ exe }) => exe), ['D:\\Games\\Dawnwalker\\Dawnwalker.exe', 'D:\\Emus\\Ryujinx.exe']);
+  assert.deepEqual(steamLibrary.shortcutLaunches({ clientDir: path.join(tmp, 'no-steam') }), []);
   assert.deepEqual(steamLibrary.shortcutLaunches({ clientDir: client })[0], { exe: 'D:\\Games\\Dawnwalker\\Dawnwalker.exe', startDir: 'D:\\Games\\Dawnwalker' });
 });
 

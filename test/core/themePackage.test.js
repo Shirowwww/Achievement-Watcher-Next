@@ -603,6 +603,44 @@ test('a hand edited theme cannot widen a range the editor clamps', (t) => {
 
 // --- installing ----------------------------------------------------------------------------------
 
+// Both ways a theme folder is replaced, with a move into place that fails `failures` times.
+function replaceWithFailingMoves(t, dirs, failures) {
+  const file = path.join(dirs.out, 'keep.awtheme');
+  assert.equal(themePackage.exportTheme({ theme: themeLayers.defaultCustomTheme(), name: 'Keep', destination: file, appVersion: APP_VERSION }).ok, true);
+  const install = (duplicate) => themePackage.installThemePackage({ file, userDataPath: dirs.userData, appVersion: APP_VERSION, duplicate });
+  const save = () => themePackage.saveThemeAs({ userDataPath: dirs.userData, name: 'Keep', theme: themeLayers.defaultCustomTheme(), appVersion: APP_VERSION, overwrite: true });
+  assert.equal(install('fail').ok, true);
+  const root = themePackage.themePackDir(dirs.userData);
+  const kept = path.join(root, 'Keep');
+  fs.writeFileSync(path.join(kept, 'mark.txt'), 'ORIGINAL');
+  const rename = fs.renameSync;
+  return [() => install('replace'), save].map((replace) => {
+    let left = failures;
+    const mock = t.mock.method(fs, 'renameSync', (from, to) => {
+      if (to === kept && left-- > 0) throw new Error('simulated-failure');
+      return rename(from, to);
+    });
+    const result = replace();
+    mock.mock.restore();
+    return { result, root, kept };
+  });
+}
+
+test('a theme replacement that cannot complete puts the previous theme back', (t) => {
+  for (const { result, root, kept } of replaceWithFailingMoves(t, workspace(t), 2)) {
+    assert.equal(result.error, 'simulated-failure');
+    assert.equal(fs.readFileSync(path.join(kept, 'mark.txt'), 'utf8'), 'ORIGINAL');
+    assert.deepEqual(fs.readdirSync(root), ['Keep']);
+  }
+});
+
+test('a previous theme that cannot be put back is not deleted with the staging folder', (t) => {
+  const [{ result, root }] = replaceWithFailingMoves(t, workspace(t), Infinity);
+  assert.equal(result.error, 'simulated-failure');
+  const staging = fs.readdirSync(root).find((name) => name.startsWith('.awtheme-'));
+  assert.equal(fs.readFileSync(path.join(root, staging, 'previous', 'mark.txt'), 'utf8'), 'ORIGINAL');
+});
+
 test('installing twice asks before it overwrites, and follows the answer', (t) => {
   const dirs = workspace(t);
   const image = path.join(dirs.source, 'bg.png');

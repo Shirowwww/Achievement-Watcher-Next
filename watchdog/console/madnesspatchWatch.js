@@ -19,14 +19,12 @@
 const fs = require('fs');
 const path = require('path');
 const { iconPathOf } = require('../util/iconPath.js');
-const moment = require('moment');
 const debug = require('../util/log.js');
 const { createBaselineCache } = require('../util/baselineCache.js');
 const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const waitForFileStable = require('../util/waitForFileStable.js');
 const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
-const { completionOf } = require('../util/completionPopup.js');
 const kit = require('./watcherKit.js');
 const { watchedFolders, resolveWatchTarget } = kit;
 
@@ -98,6 +96,19 @@ function seedProfiles(entries) {
   }
 }
 
+function announce(profile, fresh, unlocked, ctx) {
+  return kit.announceUnlocks(ctx, {
+    tag: 'madnesspatch',
+    debug,
+    readSchema: () => madnesspatch.getGameData({ root: currentGame.root }, ctx.options.achievement.lang),
+    fresh: fresh.map((id) => ({ id })),
+    unlocked,
+    event: { source: 'MadnessPatch', appid: madnesspatch.APPID, steamappid: madnesspatch.STEAM_APPID },
+    where: ` (${profile})`,
+    undescribed: (id) => `unlocked achievement ${id}, which its own resources do not describe`,
+  });
+}
+
 async function handleChange(profile, file, ctx) {
   try {
     if (!currentGame) return;
@@ -121,47 +132,8 @@ async function handleChange(profile, file, ctx) {
 
     const previous = new Set(isNewProfile ? [] : cache.unlocked.map(String));
     const fresh = unlocked.filter((id) => !previous.has(id));
-    if (fresh.length > 0) {
-      let schema = null;
-      try {
-        schema = await madnesspatch.getGameData({ root: currentGame.root }, ctx.options.achievement.lang);
-      } catch (err) {
-        debug.warn(`[madnesspatch] cannot read the achievement list: ${err}`);
-      }
-      // Keep the old baseline so these unlocks are announced on the next write instead of lost.
-      if (!schema) return;
-      const byId = new Map((schema?.achievement?.list || []).map((entry) => [String(entry.name), entry]));
-      const gameName = schema?.name || 'Alice: Madness Returns';
-      const completion = completionOf([...byId.values()], unlocked);
-
-      let delay = 0;
-      for (const id of fresh) {
-        const described = byId.get(id);
-        if (!described) {
-          debug.warn(`[madnesspatch] unlocked achievement ${id}, which its own resources do not describe`);
-          continue;
-        }
-        debug.log(`[madnesspatch] Unlocked (${profile}): ${gameName} - ${described.displayName}`);
-        const icon = iconPathOf(described);
-        await ctx.notify(
-          {
-            source: 'MadnessPatch',
-            appid: madnesspatch.APPID,
-            steamappid: madnesspatch.STEAM_APPID,
-            gameDisplayName: gameName,
-            achievementName: id,
-            achievementDisplayName: described.displayName,
-            achievementDescription: described.description,
-            icon: icon || undefined,
-            time: moment().unix(),
-            delay,
-            completion,
-          },
-          kit.unlockToastOptions(ctx)
-        );
-        delay += 1;
-      }
-    }
+    // Keep the old baseline so these unlocks are announced on the next write instead of lost.
+    if (fresh.length > 0 && !(await announce(profile, fresh, unlocked, ctx))) return;
 
     cacheSave(profile, unlocked);
   } catch (err) {

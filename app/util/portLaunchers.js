@@ -14,6 +14,7 @@ const quiver = require(path.join(__dirname, '..', 'parser', 'quiver.js'));
 const portFinder = require(path.join(__dirname, '..', 'parser', 'portFinder.js'));
 const { pathKey, hostPaths } = require(path.join(__dirname, 'winHosts.js'));
 const { knownUserDataDir } = require(path.join(__dirname, 'userDataPath.js'));
+const { exeListFile } = require(path.join(__dirname, 'dataLayout.js'));
 
 // Library entries known only by an executable: a folder with no appid, or a game added by hand.
 const LOCAL_ENTRY = /^(?:local|manual)-/i;
@@ -41,7 +42,7 @@ function listing(dir) {
 */
 function chosenPortFolders(userData = knownUserDataDir()) {
   if (!userData) return [];
-  const picked = readRows(path.join(userData, 'cfg', 'exeList.db')).filter((row) => row && LOCAL_ENTRY.test(String(row.appid)));
+  const picked = readRows(exeListFile(userData)).filter((row) => row && LOCAL_ENTRY.test(String(row.appid)));
   const manual = readRows(path.join(userData, 'cfg', 'manualGames.json'));
   const exes = [...picked, ...manual].map((row) => row && row.exe).filter((exe) => typeof exe === 'string' && path.isAbsolute(exe));
   return exes.map((exe) => path.dirname(exe)).filter((dir) => portFinder.looksLikePort(listing(dir)));

@@ -18,8 +18,8 @@ const { createChangeCoalescer } = require('../util/changeCoalescer.js');
 const { userDataDir } = require('../util/userData.js');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
 const kit = require('./watcherKit.js');
+const { announceTrophies } = require('./portTrophyWatch.js');
 const { watchedFolders } = kit;
-const { trophyGradeOf, platinumFields } = require(sharedAppModulePath('parser/trophyGrade.js'));
 const { pathKey } = require(sharedAppModulePath('util/winHosts.js'));
 
 const kyty = require(sharedAppModulePath('parser/kytyps5.js'));
@@ -78,41 +78,8 @@ const baseline = createBaselineCache({ prefix: 'kytyps5', tag: 'kytyps5', debug 
 const cacheLoad = (key) => baseline.load(key);
 const cacheSave = (key, unlocked) => baseline.save(key, unlocked);
 
-async function announce(title, fresh, ctx) {
-  let schema = null;
-  try {
-    schema = await kyty.getGameData(title, ctx.options.achievement.lang);
-  } catch (err) {
-    debug.warn(`[kytyps5] cannot read the trophy list of ${title.titleId}: ${err}`);
-    return;
-  }
-  const byId = new Map(schema.achievement.list.map((entry) => [String(entry.name), entry]));
-  const gameName = schema.name || title.titleId;
-  let delay = 0;
-  for (const entry of fresh) {
-    const described = byId.get(String(entry.id));
-    if (!described) continue;
-    debug.log(`[kytyps5] Unlocked: ${gameName} - ${described.displayName}`);
-    await ctx.notify(
-      {
-        source: kyty.SOURCE,
-        appid: title.titleId,
-        gameDisplayName: gameName,
-        achievementName: String(entry.id),
-        achievementDisplayName: described.displayName,
-        achievementDescription: described.description,
-        icon: kit.existingIcon(described),
-        ...kit.gameArt(schema),
-        trophyGrade: trophyGradeOf(described.type),
-        ...platinumFields(described.type, ctx.options),
-        time: entry.earned_time || moment().unix(),
-        delay,
-      },
-      kit.unlockToastOptions(ctx, { attribution: kit.localized(ctx, 'trophy') })
-    );
-    delay += 1;
-  }
-}
+const announce = (title, fresh, ctx) =>
+  announceTrophies({ tag: 'kytyps5', parser: kyty }, { appid: title.titleId, data: title }, fresh.map((entry) => [entry.id, entry.earned_time]), ctx);
 
 /*
   A title the Watchdog did not know at start has no baseline: its unlock file appeared while it ran,

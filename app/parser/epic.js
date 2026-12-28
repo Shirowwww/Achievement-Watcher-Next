@@ -71,15 +71,6 @@ module.exports.steamIdForEpicId = (epicId) => {
   return entry ? entry.steamid : undefined;
 };
 
-module.exports.isExclusive = (appid) => {
-  const cache = readEpicMappingCache(mappingFile());
-  const key = String(appid);
-  const cached = cache.find((game) => String(game?.epicid) === key || String(game?.steamid) === key);
-  if (cached) return cached.steamid === undefined;
-  // Unknown ids are not assumed to be Epic-only.
-  return false;
-};
-
 module.exports.scan = async () => {
   const cacheFile = mappingFile();
   const data = [];

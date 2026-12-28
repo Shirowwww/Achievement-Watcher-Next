@@ -17,6 +17,7 @@ const { applyLibraryArt } = require('../util/libraryArtwork.js');
 const { applyTrophyPicture } = require('../util/trophyPicture.js');
 const { applyTranslatedTexts } = require('../util/translatedTexts.js');
 const transportPolicy = require('./transportPolicy.js');
+const { feedPayload, normalizeProgress } = require('./feed.js');
 const transportMemory = require('../util/transportMemory.js');
 const overlayAck = require('./overlayAck.js');
 const { SpawnOverlayNotification } = require('./spawnOverlay.js');
@@ -87,16 +88,6 @@ async function toastDurationSeconds() {
   } catch {
     return DEFAULT_TOAST_SECONDS;
   }
-}
-
-function normalizeProgress(progress) {
-  if (!progress) return null;
-  const max = Number(progress.max);
-  if (!Number.isFinite(max) || max <= 1) return null;
-  const currentRaw = Number(progress.current);
-  const current = Math.max(0, Math.min(max, Number.isFinite(currentRaw) ? currentRaw : 0));
-  const percent = Math.max(0, Math.min(100, Math.floor((current / max) * 100)));
-  return { current, max, percent };
 }
 
 // Load ESM-only controller dependencies lazily; rumble remains best effort. regodit is loaded
@@ -239,34 +230,6 @@ function chooseToastSound(message, overlay) {
 // The volume of the kind of notification this is (tier, rare, 100%, progress, emulator), else the main one.
 function toastVolume(message, overlay, mainVolume) {
   return notificationSound.profileVolume(overlay, soundContext(message), mainVolume);
-}
-
-/*
-  Additive only: every field the feed has always carried keeps its name and meaning, since
-  third-party clients are written against it. What is new is what a client needs to paint a
-  card the way the app does - the kind of event, the game artwork beside the achievement
-  icon, and whether the event is meant to be silent (playtime is).
-*/
-function feedPayload(message) {
-  const notification = {
-    appID: message.appid,
-    game: message.gameDisplayName,
-    achievement: message.achievementName,
-    displayName: message.achievementDisplayName,
-    description: message.achievementDescription,
-    rarityPercent: message.rarityPercent,
-    trophyGrade: message.trophyGrade || undefined,
-    icon: message.icon,
-    gameIcon: message.gameIcon,
-    image: message.image,
-    notificationType: message.notificationType || (message.progress ? 'progress' : 'achievement'),
-    source: message.source,
-    silent: message.silent === true,
-    time: message.time,
-  };
-  const progress = normalizeProgress(message.progress);
-  if (progress) notification.progress = progress;
-  return notification;
 }
 
 function overlayArgsFor(message) {
