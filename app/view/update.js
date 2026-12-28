@@ -25,37 +25,52 @@
     byId('progress-percent').textContent = progress.indeterminate ? '' : progress.percentText || '';
   }
 
-  function noteNode(block) {
-    const tag = block.kind === 'heading' || block.kind === 'version' ? 'h3' : block.kind === 'item' ? 'li' : 'p';
+  function textNode(tag, className, text) {
     const node = document.createElement(tag);
-    if (block.kind === 'version') node.className = 'version';
-    node.textContent = block.text;
+    node.className = className;
+    node.textContent = text;
     return node;
   }
 
-  // Consecutive items share one list, so the bullets line up as they do on the release page.
+  // A note's subject is a title over the rest of it (util/noteLead.js).
+  function itemNode(block) {
+    if (!block.lead) return textNode('li', '', block.text);
+    const node = document.createElement('li');
+    const lead = textNode('span', 'lead', block.lead);
+    if (block.issues) lead.append(' ', textNode('span', 'issues', block.issues));
+    node.append(lead, textNode('span', 'detail', block.body));
+    return node;
+  }
+
+  // Consecutive items share one list; a release's number and its summary share one header.
   function renderNotes(notes) {
     const section = byId('notes');
     section.hidden = !notes;
     if (!notes) return;
-    byId('notes-title').textContent = notes.title;
+    section.setAttribute('aria-label', notes.title);
     const body = byId('notes-body');
     body.replaceChildren();
     let list = null;
+    let hero = null;
     for (const block of notes.blocks) {
       if (block.kind === 'item') {
         if (!list) list = body.appendChild(document.createElement('ul'));
-        list.appendChild(noteNode(block));
+        list.appendChild(itemNode(block));
+        hero = null;
+        continue;
+      }
+      list = null;
+      if (block.kind === 'version') {
+        hero = body.appendChild(document.createElement('header'));
+        hero.appendChild(textNode('h2', '', block.text));
+      } else if (block.kind === 'heading') {
+        hero = null;
+        body.appendChild(textNode('h3', '', block.text));
       } else {
-        list = null;
-        body.appendChild(noteNode(block));
+        (hero || body).appendChild(textNode('p', '', block.text));
       }
     }
-    if (!notes.blocks.length) {
-      const empty = body.appendChild(document.createElement('p'));
-      empty.className = 'empty';
-      empty.textContent = notes.empty;
-    }
+    if (!notes.blocks.length) body.appendChild(textNode('p', '', notes.empty));
     byId('notes-link').textContent = notes.link;
   }
 
@@ -92,6 +107,7 @@
 
   function render(view) {
     if (!view) return;
+    document.documentElement.lang = view.locale;
     document.body.dataset.phase = view.phase;
     byId('title').textContent = view.title;
     byId('meta').textContent = view.meta || '';

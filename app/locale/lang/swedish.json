@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Nyheter",
-      "title": "Nyheter",
-      "intro": "Anteckningarna för varje version och vad nightly-byggena innehåller hittills. Välj en version eller ta igen allt som kommit sedan ditt senaste besök.",
       "search": "Sök i anteckningarna",
       "channel": "Versioner att visa",
       "stable": "Stabil",

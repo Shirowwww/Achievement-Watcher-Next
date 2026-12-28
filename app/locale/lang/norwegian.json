@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Nyheter",
-      "title": "Nyheter",
-      "intro": "Notatene for hver versjon og hva nightly-buildene inneholder så langt. Velg en versjon, eller se alt siden ditt siste besøk.",
       "search": "Søk i notatene",
       "channel": "Versjoner som vises",
       "stable": "Stabil",

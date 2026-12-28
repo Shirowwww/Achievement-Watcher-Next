@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "What's new",
-      "title": "What's new",
-      "intro": "The notes of every version, and what the nightly builds carry so far. Pick a version, or catch up on everything since your last visit.",
       "search": "Search the notes",
       "channel": "Versions to show",
       "stable": "Stable",

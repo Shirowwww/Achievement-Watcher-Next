@@ -8,6 +8,7 @@
 
 const whatsNewModel = require(path.join(appPath, 'util/whatsNew.js'));
 const whatsNewChannel = require(path.join(appPath, 'util/updateChannel.js'));
+const { splitLead } = require(path.join(appPath, 'util/noteLead.js'));
 const whatsNewText = require(path.join(appPath, 'locale/t.js')).localeText;
 const whatsNewIpc = require('electron').ipcRenderer;
 
@@ -61,6 +62,17 @@ const whatsNewIpc = require('electron').ipcRenderer;
 
   const matches = (text) => !state.query || queryPattern().test(text);
 
+  // The note's subject as a title over the rest of it; a note without one stays a plain line.
+  function noteItem(text) {
+    const parts = splitLead(text);
+    if (!parts) return highlighted('li', '', text);
+    const node = el('li');
+    const lead = highlighted('span', 'whats-new-lead', parts.lead);
+    if (parts.issues) lead.append(' ', highlighted('span', 'whats-new-issues', parts.issues));
+    node.append(lead, highlighted('span', 'whats-new-detail', parts.body));
+    return node;
+  }
+
   // Headings stay only while something under them matches; list items are grouped into one <ul>.
   function blocksFragment(blocks) {
     const out = document.createDocumentFragment();
@@ -79,7 +91,7 @@ const whatsNewIpc = require('electron').ipcRenderer;
       }
       if (block.kind === 'item') {
         if (!list) out.append((list = el('ul', 'whats-new-list')));
-        list.append(highlighted('li', '', block.text));
+        list.append(noteItem(block.text));
       } else {
         list = null;
         out.append(highlighted('p', 'whats-new-text', block.text));
@@ -101,14 +113,17 @@ const whatsNewIpc = require('electron').ipcRenderer;
     if (none) body.append(el('p', 'whats-new-text', label('nightlyNone')));
     if (!body.childNodes.length) return null;
     const node = el('article', 'whats-new-version');
+    const hero = el('header', 'whats-new-hero');
     const head = el('h3', 'whats-new-version-title', entry.nightly ? label('nextVersion') : entry.version);
     if (entry.nightly) head.append(chip(label('nightlyChip'), 'is-nightly'));
     else if (entry.version === installedVersion()) head.append(chip(label('installedChip')));
     else if (sinceList().some((v) => v.version === entry.version)) head.append(chip(label('newChip'), 'is-new'));
-    node.append(head);
-    if (entry.nightly) node.append(el('p', 'whats-new-meta', label('nightlyMeta')));
-    if (entry.build && entry.date) node.append(el('p', 'whats-new-meta', formatDate(entry.date, { day: 'numeric', month: 'long', year: 'numeric' })));
-    node.append(body);
+    hero.append(head);
+    if (entry.nightly) hero.append(el('p', 'whats-new-meta', label('nightlyMeta')));
+    if (entry.build && entry.date) hero.append(el('p', 'whats-new-meta', formatDate(entry.date, { day: 'numeric', month: 'long', year: 'numeric' })));
+    // The summary a version opens on belongs with its number.
+    if (body.firstChild.matches('.whats-new-text')) hero.append(body.firstChild);
+    node.append(hero, body);
     return node;
   }
 
@@ -198,8 +213,6 @@ const whatsNewIpc = require('electron').ipcRenderer;
   }
 
   function paintStatic() {
-    $('#whats-new-title').text(label('title'));
-    $('#whats-new-intro').text(label('intro'));
     $('#whats-new-search').attr('placeholder', label('search')).attr('aria-label', label('search'));
     $('#whats-new-channel').attr('aria-label', label('channel'));
     $('#whats-new-channel [data-channel=stable]').text(label('stable'));

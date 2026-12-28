@@ -12,8 +12,8 @@
 const path = require('path');
 const { BrowserWindow, ipcMain } = require('electron');
 
-const WIDTH = 520;
-const HEIGHT = 470;
+const WIDTH = 540;
+const HEIGHT = 560;
 
 function createUpdateWindow({ onAction, icon }) {
   let win = null;

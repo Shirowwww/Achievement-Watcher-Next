@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Uutta",
-      "title": "Uutta",
-      "intro": "Jokaisen version muistiinpanot ja se, mitä nightly-versiot sisältävät toistaiseksi. Valitse versio tai käy läpi kaikki edellisen käyntisi jälkeen julkaistu.",
       "search": "Hae muistiinpanoista",
       "channel": "Näytettävät versiot",
       "stable": "Vakaa",

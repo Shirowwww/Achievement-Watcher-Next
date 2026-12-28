@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Újdonságok",
-      "title": "Újdonságok",
-      "intro": "Minden verzió jegyzetei és az, amit a nightly buildek eddig tartalmaznak. Válassz egy verziót, vagy nézd át az utolsó látogatásod óta történteket.",
       "search": "Keresés a jegyzetekben",
       "channel": "Megjelenítendő verziók",
       "stable": "Stabil",

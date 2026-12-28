@@ -9,8 +9,9 @@
   download it started, then the hand-over to the installer, whose own card takes over on screen.
 */
 
-const { formatNumber, formatPercent } = require('./intlFormat.js');
+const { formatNumber, formatPercent, toBcp47 } = require('./intlFormat.js');
 const { interpolate } = require('../locale/t.js');
+const { splitLead } = require('./noteLead.js');
 
 const UNITS = ['B', 'KB', 'MB', 'GB'];
 
@@ -89,6 +90,13 @@ function failureDetail(error, strings) {
   return fill(strings.failedDetail, { message: error });
 }
 
+// Every release opens on its number; a single one arrives without, the offer names it.
+function noteBlocks(offer) {
+  const blocks = offer.notes || [];
+  const named = !blocks.length || !offer.version || blocks[0].kind === 'version' ? blocks : [{ kind: 'version', text: offer.version }, ...blocks];
+  return named.map((block) => ({ ...block, ...(block.kind === 'item' ? splitLead(block.text) : null) }));
+}
+
 /**
  * @param {{ status: object, offer: object|null, asking: boolean, strings: object, portable: boolean, lang?: string, autoInstall?: boolean }} input
  *   asking: the offer still waits for its answer; once answered, its buttons would do nothing.
@@ -97,8 +105,8 @@ function failureDetail(error, strings) {
  */
 function buildUpdateWindowView({ status, offer, asking, strings, portable, lang, autoInstall = false }) {
   const phase = (status && status.phase) || 'idle';
-  const notes = offer ? { title: strings.whatsNew, blocks: offer.notes || [], empty: strings.notesUnavailable, link: strings.fullNotes } : null;
-  const base = (view) => ({ ...view, notes, close: strings.close });
+  const notes = offer ? { title: strings.whatsNew, blocks: noteBlocks(offer), empty: strings.notesUnavailable, link: strings.fullNotes } : null;
+  const base = (view) => ({ ...view, notes, close: strings.close, locale: toBcp47(lang) || 'en' });
   switch (phase) {
     case 'downloading':
       return base(downloadView(status, strings, lang));

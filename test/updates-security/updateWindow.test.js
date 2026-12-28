@@ -109,7 +109,14 @@ test('an offer shows the versions, the size and the three answers', () => {
   assert.equal(view.phase, 'available');
   assert.equal(view.meta, '3.11.3 → 3.12.0 · 128 MB');
   assert.deepEqual(ids(view), ['skip', 'later', 'install']);
-  assert.equal(view.notes.blocks[0].text, 'Faster installer');
+  assert.deepEqual(view.notes.blocks.map((block) => block.text), ['3.12.0', 'Faster installer']);
+});
+
+test('each release opens on its number once, and a note on its subject', () => {
+  const blocksOf = (notes) => buildUpdateWindowView({ status: updateStatus.initialState(), offer: { ...OFFER, notes }, asking: true, strings: STRINGS, portable: false }).notes.blocks;
+  const several = [{ kind: 'version', text: '3.12.0' }, { kind: 'item', text: 'Tray (#12). It stays.' }];
+  assert.deepEqual(blocksOf(several), [several[0], { ...several[1], lead: 'Tray', issues: '#12', body: 'It stays.' }]);
+  assert.deepEqual(blocksOf([]), [], 'no number over missing notes');
 });
 
 test('a portable copy is offered the release page instead of an install', () => {

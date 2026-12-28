@@ -22,7 +22,6 @@
 :root {
   --bg-base: #142236;
   --bg-glow: #26384c;
-  --panel: #192a40;
   --surface: #263b55;
   --sunken: #101d2d;
   --text: #e7edf6;
@@ -32,8 +31,8 @@
   --on-accent: #0b1424;
   --focus: #b9cbff;
   --border: #3e5065;
+  --hairline: color-mix(in srgb, var(--border) 38%, transparent);
   --radius-sm: 8px;
-  --radius-md: 12px;
   --radius-pill: 999px;
   --control-h: 36px;
   --control-pad-x: 14px;
@@ -150,6 +149,7 @@ main {
 h1 {
   margin: 0;
   font: 700 20px/1.2 'Raleway', 'Segoe UI', sans-serif;
+  font-variant-numeric: lining-nums;
 }
 
 #meta {
@@ -222,32 +222,26 @@ h1 {
 
 /* ---- release notes ------------------------------------------------------------------------- */
 
+/* The same look as Settings > What's new: a release's number over the accent, then titled notes. */
 #notes {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  margin: 20px 0 0;
-  padding: 14px 16px 10px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  margin: 20px -28px 0;
+  border-top: 1px solid var(--hairline);
 }
 
 #notes[hidden] {
   display: none;
 }
 
-h2 {
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
 #notes-body {
   flex: 1;
   min-height: 0;
+  padding-bottom: 24px;
   overflow-y: auto;
-  padding-right: 6px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
   user-select: text;
 }
 
@@ -260,67 +254,89 @@ h2 {
   background: var(--surface);
 }
 
+#notes-body header {
+  padding: 16px 28px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent);
+}
+
+#notes-body ul + header {
+  margin-top: 16px;
+}
+
+#notes-body h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 #notes-body h3 {
-  margin: 10px 0 4px;
-  font-size: 12.5px;
+  margin: 12px 28px 2px;
+  color: var(--accent-text);
+  font-size: 13px;
   font-weight: 700;
 }
 
-#notes-body h3:first-child {
-  margin-top: 0;
-}
-
-/* One per release the user skipped: the line between two releases' notes. */
-#notes-body h3.version {
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--surface);
-  color: var(--accent-text);
-  font-size: 13px;
-}
-
-#notes-body h3.version:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
+#notes-body ul + h3 {
+  margin-top: 20px;
 }
 
 #notes-body p {
-  margin: 0 0 6px;
+  margin: 12px 28px 0;
   color: var(--text-muted);
 }
 
-#notes-body ul {
+#notes-body header p {
   margin: 0 0 6px;
-  padding: 0;
+  color: var(--text);
+}
+
+#notes-body ul {
+  margin: 0;
+  padding: 0 28px;
   list-style: none;
 }
 
 #notes-body li {
-  position: relative;
-  padding-left: 14px;
-  margin-bottom: 4px;
+  padding: 9px 0;
   color: var(--text);
 }
 
-#notes-body li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 0.62em;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
+#notes-body li + li {
+  border-top: 1px solid var(--hairline);
 }
 
-#notes-body .empty {
+#notes-body .lead,
+#notes-body .detail {
+  display: block;
+}
+
+#notes-body .lead {
+  font-weight: 700;
+}
+
+#notes-body .issues {
+  margin-left: 2px;
   color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+#notes-body .detail {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+#notes-body .detail::first-letter {
+  text-transform: uppercase;
 }
 
 .notes-link {
   align-self: flex-start;
-  margin-top: 8px;
+  margin: 6px 28px 0;
   padding: 0;
   border: 0;
   background: none;

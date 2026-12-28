@@ -126,6 +126,9 @@ renamed in 3.9.0 and the history is kept under one file.
   sliders stretch the tiles one way only.
 - **Steam games you no longer own (#311).** With your Steam account connected and "Add the games you own" on,
   games you unlocked achievements in and no longer have now show too, marked as no longer in your library.
+- **Release notes that read at a glance.** Settings > What's new and the update window show the version
+  in large type over its summary, then each change under its own title. The notes fill the page with a
+  single scrollbar, and the update window is a little taller.
 
 ### Fixed
 

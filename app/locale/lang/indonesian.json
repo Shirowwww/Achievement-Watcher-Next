@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Yang baru",
-      "title": "Yang baru",
-      "intro": "Catatan setiap versi dan apa yang sejauh ini ada di build nightly. Pilih satu versi atau lihat semua yang terlewat sejak kunjungan terakhir Anda.",
       "search": "Cari di catatan",
       "channel": "Versi yang ditampilkan",
       "stable": "Stabil",

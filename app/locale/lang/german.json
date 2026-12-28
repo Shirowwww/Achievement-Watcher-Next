@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Neuigkeiten",
-      "title": "Neuigkeiten",
-      "intro": "Die Notizen jeder Version und was die Nightly-Builds bisher enthalten. Wähle eine Version oder hol alles nach, was seit deinem letzten Besuch erschienen ist.",
       "search": "In den Notizen suchen",
       "channel": "Anzuzeigende Versionen",
       "stable": "Stabil",

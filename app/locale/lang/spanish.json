@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Novedades",
-      "title": "Novedades",
-      "intro": "Las notas de cada versión y lo que incluyen hasta ahora las compilaciones nightly. Elige una versión o ponte al día con todo lo publicado desde tu última visita.",
       "search": "Buscar en las notas",
       "channel": "Versiones que mostrar",
       "stable": "Estable",

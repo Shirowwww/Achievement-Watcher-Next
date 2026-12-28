@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Novinky",
-      "title": "Novinky",
-      "intro": "Poznámky ku každej verzii a to, čo zatiaľ obsahujú nightly zostavenia. Vyberte verziu alebo si prejdite všetko od svojej poslednej návštevy.",
       "search": "Hľadať v poznámkach",
       "channel": "Zobrazené verzie",
       "stable": "Stabilný",

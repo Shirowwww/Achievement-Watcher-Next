@@ -4825,6 +4825,7 @@ body.is-resizing #game-list {
 #settings .box .content::-webkit-scrollbar,
 #settings .psn-add-results::-webkit-scrollbar,
 #settings .whats-new-notes::-webkit-scrollbar,
+#settings .whats-new-versions::-webkit-scrollbar,
 #settings .pd-cv-layers::-webkit-scrollbar,
 #settings .pd-cv-props::-webkit-scrollbar,
 #settings .pd-tl-rows::-webkit-scrollbar,
@@ -4838,6 +4839,7 @@ body.is-resizing #game-list {
 #settings .box .content::-webkit-scrollbar-track,
 #settings .psn-add-results::-webkit-scrollbar-track,
 #settings .whats-new-notes::-webkit-scrollbar-track,
+#settings .whats-new-versions::-webkit-scrollbar-track,
 #settings .pd-cv-layers::-webkit-scrollbar-track,
 #settings .pd-cv-props::-webkit-scrollbar-track,
 #settings .pd-tl-rows::-webkit-scrollbar-track,
@@ -4852,6 +4854,7 @@ body.is-resizing #game-list {
 #settings .box .content::-webkit-scrollbar-thumb,
 #settings .psn-add-results::-webkit-scrollbar-thumb,
 #settings .whats-new-notes::-webkit-scrollbar-thumb,
+#settings .whats-new-versions::-webkit-scrollbar-thumb,
 #settings .pd-cv-layers::-webkit-scrollbar-thumb,
 #settings .pd-cv-props::-webkit-scrollbar-thumb,
 #settings .pd-tl-rows::-webkit-scrollbar-thumb,
@@ -4868,6 +4871,7 @@ body.is-resizing #game-list {
 #settings .box .content::-webkit-scrollbar-thumb:hover,
 #settings .psn-add-results::-webkit-scrollbar-thumb:hover,
 #settings .whats-new-notes::-webkit-scrollbar-thumb:hover,
+#settings .whats-new-versions::-webkit-scrollbar-thumb:hover,
 #settings .pd-cv-layers::-webkit-scrollbar-thumb:hover,
 #settings .pd-cv-props::-webkit-scrollbar-thumb:hover,
 #settings .pd-tl-rows::-webkit-scrollbar-thumb:hover,
@@ -4882,6 +4886,7 @@ body.is-resizing #game-list {
 #settings .box .content::-webkit-scrollbar-corner,
 #settings .psn-add-results::-webkit-scrollbar-corner,
 #settings .whats-new-notes::-webkit-scrollbar-corner,
+#settings .whats-new-versions::-webkit-scrollbar-corner,
 .onboarding-step::-webkit-scrollbar-corner,
 .gh-technical-dump::-webkit-scrollbar-corner,
 #game-config .box .container::-webkit-scrollbar-corner,
@@ -21075,21 +21080,19 @@ html:not([data-platform='linux']) [data-linux-only] {
 
 /* Settings > What's new (app/ui/whatsNew.js): versions on the left, their notes on the right. */
 #settings .content[data-view='whatsnew'] {
+  padding-bottom: 16px;
   overflow-y: auto;
 }
 
+/* As tall as the tab, so only the notes scroll; under the minimum height the tab takes over. */
 #settings .whats-new {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-bottom: 14px;
-}
-
-#settings .whats-new-intro {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 360px;
+  padding: 0;
+  overflow: hidden;
 }
 
 #settings .whats-new-tools {
@@ -21097,6 +21100,8 @@ html:not([data-platform='linux']) [data-linux-only] {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--set-hairline-soft);
 }
 
 #settings .whats-new-search {
@@ -21164,19 +21169,16 @@ html:not([data-platform='linux']) [data-linux-only] {
 
 #settings .whats-new-body {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  min-height: 320px;
-  border: 1px solid var(--set-hairline-soft);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  grid-template-columns: 176px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
 }
 
 #settings .whats-new-versions {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  /* As tall as the notes beside it: a cycle's nightlies scroll here rather than stretch the page. */
-  max-height: 492px;
+  min-height: 0;
   overflow-y: auto;
   padding: 8px;
   border-right: 1px solid var(--set-hairline-soft);
@@ -21185,6 +21187,7 @@ html:not([data-platform='linux']) [data-linux-only] {
 
 #settings .whats-new-pick {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
@@ -21212,9 +21215,8 @@ html:not([data-platform='linux']) [data-linux-only] {
 
 #settings .whats-new-pick-label {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 /* Each nightly, under the whole of the next version. */
@@ -21222,6 +21224,7 @@ html:not([data-platform='linux']) [data-linux-only] {
   min-height: 28px;
   padding-left: 21px;
   font-size: var(--fs-sm);
+  white-space: nowrap;
 }
 
 #settings .whats-new-pick-date {
@@ -21262,64 +21265,113 @@ html:not([data-platform='linux']) [data-linux-only] {
 }
 
 #settings .whats-new-notes {
-  max-height: 460px;
-  padding: 14px 18px 18px;
+  min-height: 0;
+  padding-bottom: 26px;
   overflow-y: auto;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
 }
 
 #settings .whats-new-version + .whats-new-version {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--set-hairline-soft);
+  margin-top: 26px;
+}
+
+#settings .whats-new-hero {
+  padding: 20px 22px 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 17%, transparent), transparent);
 }
 
 #settings .whats-new-version-title {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 10px;
   color: var(--set-title);
-  font: var(--fs-lg) var(--font-strong);
+  font: 30px/1.1 var(--font-strong);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
-#settings .whats-new-meta {
+#settings .whats-new-version-title .whats-new-chip {
+  letter-spacing: 0;
+}
+
+#settings .whats-new-notes .whats-new-meta {
+  padding: 0;
   margin: -4px 0 10px;
   color: var(--text-muted);
   font-size: var(--fs-xs);
 }
 
 #settings .whats-new-heading {
-  margin: 14px 0 6px;
-  color: var(--text-muted);
-  font: var(--fs-sm) var(--font-strong);
+  margin: 14px 22px 4px;
+  color: var(--accent);
+  font: var(--fs-md) var(--font-strong);
 }
 
-#settings .whats-new-text {
-  margin: 0 0 10px;
+#settings .whats-new-list + .whats-new-heading {
+  margin-top: 26px;
+}
+
+#settings .whats-new-notes .whats-new-text {
+  margin: 14px 22px 0;
+  padding: 0;
+  color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: 1.55;
+}
+
+#settings .whats-new-hero .whats-new-text {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.6;
 }
 
 #settings .whats-new-list {
   margin: 0;
-  padding-left: 18px;
+  padding: 0 22px;
   font-size: var(--fs-sm);
   line-height: 1.55;
 }
 
-/* Settings rows style every #settings li; a note is a plain list item at the text's size. */
+/* Settings rows style every #settings li; a note is a plain block at the text's size. */
 #settings .whats-new-list li {
-  display: list-item;
-  list-style: disc outside;
+  display: block;
+  margin: 0;
+  padding: 10px 0;
+  color: var(--text);
   font-size: inherit;
 }
 
 #settings .whats-new-list li + li {
-  margin-top: 5px;
+  border-top: 1px solid var(--set-hairline-soft);
 }
 
-#settings .whats-new-list li::marker {
-  color: var(--accent);
+#settings .whats-new-lead,
+#settings .whats-new-detail {
+  display: block;
+}
+
+#settings .whats-new-lead {
+  margin-bottom: 2px;
+  font: var(--fs-md) / 1.45 var(--font-strong);
+}
+
+#settings .whats-new-issues {
+  margin-left: 2px;
+  color: var(--text-muted);
+  font: var(--fs-xs) var(--font-body);
+}
+
+#settings .whats-new-detail {
+  color: var(--text-muted);
+}
+
+/* "Library: a sort menu" goes on in lower case after its title. */
+#settings .whats-new-detail::first-letter {
+  text-transform: uppercase;
 }
 
 #settings .whats-new-notes mark {
@@ -21329,13 +21381,13 @@ html:not([data-platform='linux']) [data-linux-only] {
 }
 
 #settings .whats-new-empty {
-  margin: 0;
+  margin: 18px 22px 0;
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 
 #settings .whats-new-retry {
-  margin-top: 10px;
+  margin: 10px 22px 0;
 }
 
 #settings .whats-new-foot {
@@ -21343,7 +21395,9 @@ html:not([data-platform='linux']) [data-linux-only] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--set-hairline-soft);
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }

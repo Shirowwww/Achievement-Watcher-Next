@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Nyheder",
-      "title": "Nyheder",
-      "intro": "Noterne for hver version og det, nightly-udgaverne indeholder indtil videre. Vælg en version, eller se alt siden dit sidste besøg.",
       "search": "Søg i noterne",
       "channel": "Versioner der vises",
       "stable": "Stabil",

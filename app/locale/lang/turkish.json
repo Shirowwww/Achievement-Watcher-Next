@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Yenilikler",
-      "title": "Yenilikler",
-      "intro": "Her sürümün notları ve nightly derlemelerinin şimdiye kadar içerdikleri. Bir sürüm seçin veya son ziyaretten bu yana çıkan her şeye göz atın.",
       "search": "Notlarda ara",
       "channel": "Gösterilecek sürümler",
       "stable": "Kararlı",

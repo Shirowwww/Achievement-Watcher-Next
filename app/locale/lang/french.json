@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Nouveautés",
-      "title": "Nouveautés",
-      "intro": "Les notes de chaque version, et ce que contiennent pour l'instant les builds nightly. Choisis une version ou rattrape tout ce qui est sorti depuis ta dernière visite.",
       "search": "Rechercher dans les notes",
       "channel": "Versions à afficher",
       "stable": "Stable",

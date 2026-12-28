@@ -2046,8 +2046,6 @@
     },
     "whatsNew": {
       "nav": "Co nowego",
-      "title": "Co nowego",
-      "intro": "Notatki do każdej wersji i to, co dotąd zawierają kompilacje nightly. Wybierz wersję albo nadrób wszystko od ostatniej wizyty.",
       "search": "Szukaj w notatkach",
       "channel": "Wersje do pokazania",
       "stable": "Stabilny",
