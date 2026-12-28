@@ -318,11 +318,158 @@ renamed in 3.9.0 and the history is kept under one file.
 - **Library sorted by latest unlock.** A game moves up as soon as it unlocks something, and its tile shows
   the new achievement without a refresh.
 - **The gamepad shortcut that enlarges a popup** now works.
+- **Backups kept.** Clearing that number to type another one saved 1 on the way, and the next automatic
+  backup deleted all the older ones. An empty field now keeps the number it had.
+- **Trophies of RPCS3 and shadPS4 games in the overlay.** The first one, often the platinum, was missing from
+  the list, and none of them could be pinned there.
+- **Titles made of digits.** The popup of an achievement called "0451" showed 451.
+- **Lutris and Bottles games in a folder with an accent** or a long path are now found.
+- **Steam games with quotes in their name** keep their whole name.
+- **Watched folders that vanished.** When their list was locked as Settings opened, it showed empty and OK
+  saved it so. They could also be lost, very rarely, when a scan read the list while another program held
+  it open. The folders are now kept.
+- **A watched folder on a NAS that is off** no longer empties the library of every Goldberg, CODEX and RUNE
+  game saved on this PC.
+- **Unlocks announced while a watched NAS is off.** The background process waited 21 seconds at a time for it,
+  over and over, and every popup waited with it.
+- **First unlocks missed.** A recompiled port started for the first time and an Xbox 360 profile imported for
+  the first time got no notification until AW Next restarted. An unlock whose save was locked by another
+  program for a moment is announced too.
+- **Old Xbox 360 unlocks announced as new.** This happened when Achievement Watcher Next read a profile
+  while it was still being copied to the PC.
+- **Games missing after copying an Xbox 360 profile.** If AW Next started during the copy, its games stayed
+  out of the library until you refreshed it.
+- **Covers and names after a cut connection.** An answer from SteamGridDB or Epic lost on its way counted as
+  "not found" for up to 30 days. It is now asked again.
+- **Network paths in a game's launch arguments** (`\\NAS\saves`) reach the game whole.
+- **What stays when a store does not answer.** A game keeps its PlayStation grades and platinum, its Ubisoft
+  name and cover, its Epic unlocks, and its place in the library after you change the achievement language.
+- **Pinned trophies of RPCS3 and shadPS4 games** stay pinned when you open the game again.
+- **Fixes applied again after a game update.** The GOG fix put back the version made for the older game. The
+  Steam emulator and the removal of Steam's protection kept only the older original, so the new file had no
+  copy to come back to. Undo also keeps the original of a big exe it could not write back.
+- **The Ubisoft achievement proxy.** When the running game or an antivirus held a file, neither Remove nor
+  Install was offered afterwards.
+- **Play on Linux for a game installed through a non-Steam shortcut.** It handed Steam a link that starts
+  nothing. The game now opens like any other.
+- **What you set survives a locked file, a full disk or a crash.** An antivirus holding a file for a moment,
+  a disk with no room left or a power cut could reset or drop your settings, game and sort names, AppIDs set
+  by hand, a game's right-click choices, themes, presets, covers, avatar, and your saved emulator password
+  and translation keys. Each is now written whole or left as it was, and a choice that cannot be saved is
+  reported.
+- **Unlocks that vanished after one bad read.** Epic, EA, PlayStation, Xbox, RetroAchievements, PC port and
+  PS4 recompilation unlocks were lost when their file was locked, or their store did not answer, during a
+  scan. They stay, and so do the games remembered after they were removed. Your Steam library stays listed
+  when Steam does not answer, and Switch unlocks survive a damaged file.
+- **Clear caches kept to what can be fetched again.** It also erased Switch emulator achievements, the
+  unlocks of removed games and the lists of removed console games.
+- **Profile backups were missing files.** Imported themes, console profiles, and Switch and PS4 port unlocks
+  are now in them. A restore that fails half way no longer loses your covers, sounds or presets. An automatic
+  backup every few hours keeps to the hours you chose, two days and a week included.
+- **AW Next starts when its data folder cannot be written,** and opens on a screen that is still connected
+  after you unplug a monitor. Starting it again while it closes no longer leaves a copy that tracks nothing.
+- **Starting with Windows before the network.** Covers asked for too early stayed missing, and the trophies
+  of games without their global rates counted as bronze, until the next start. Both are asked for again.
+- **The wrong picture on an unlock popup.** An Xbox or PlayStation achievement could show the picture of an
+  earlier one of the same game, and a picture downloaded for the first time could be missing.
+- **A game played for the first time is announced.** With Xenia, GOG Galaxy or shadPS4, the unlocks of a game
+  that had no save yet were not shown until AW Next restarted.
+- **Old achievements announced again.** A save read while it was being written brought back old popups for
+  KytyPS5, PS5 ports, shadPS4, Ubisoft Connect, Xbox 360 ports, Games for Windows Live and Alan Wake 2.
+  An Xbox game played before its first import announced everything you had already earned in it.
+- **Unlocks missed by the background process.** It follows a save folder that was deleted and created again,
+  reads a save late on a busy PC, and no longer restarts over old, unrelated errors. A Windows toast shows
+  for an achievement whose text holds invalid characters.
+- **Captures.** A network folder is kept after a restart, and two achievements with the same name unlocked
+  together each keep their own clip and screenshot. On Linux, a clip that could not be saved no longer
+  shifts the names of the next ones.
+- **Controller shortcuts.** They work on an Xbox controller with a PlayStation one also connected, on a PC
+  without a working GameInput, and after the clock is set back. A button no longer stays held when reading
+  the controller fails. The overlay names a touchpad shortcut in full.
+- **Account sign-in.** Clicking before the page has loaded no longer closes the window, EA and Ubisoft
+  finish after a short network cut, and Settings no longer says a sign-in failed when the account did
+  connect. A Rockstar outage no longer asks you to sign in again. When a store refuses a sign-in, the message
+  now says that a VPN can be the cause.
+- **Two accounts of the same store.** Signing in to another Xbox, PlayStation or EA account added its unlocks
+  to those of the first one. Each account now keeps its own, and the first one's games come back with it.
+- **GOG and Ubisoft accounts on a Linux without a keyring** stay signed in, like the other stores.
+- **Accounts that stopped refreshing.** After the PC's clock had been set ahead for a while, games and unlocks
+  were not asked for again until that date came.
+- **Extra achievement languages is gone from Settings > General.** What you typed there was never used.
+- **Epic games.** An owned game no longer disappears for half a day when Epic is busy, and a title with
+  punctuation finds its Steam release. Achievement lists still load after you sign out of Epic,
+  or once the sign-in has expired.
+- **Covers, icons and store pictures.** Artwork that SteamGridDB, SteamDB, GOG or PlayStation refused for a
+  moment is asked for again, and a server that never answers no longer holds a picture back. Re-download
+  cover keeps the current one until the new one is there. A game icon cut short by a full disk is drawn
+  again.
+- **"No achievements" kept for a game that has some.** It was remembered after a lookup that other sites had
+  refused to answer.
+- **A translated name on the wrong achievement,** when Steam's page gave no picture for it.
+- **Unlocks dated 1970** when a save was read half written now show without a date.
+- **Emulator and Ubisoft fixes.** A fix stops when the original DLL cannot be backed up, and restoring a
+  Ubisoft game changes nothing when its backup is incomplete. An antivirus holding a loader no longer calls
+  for a restart, and the matching config tool is looked for again after a GitHub outage. Undo stays offered
+  when a file could not be removed, and downloaded icons stay in the game's folder. "Apply a crack"
+  works in the folder of the game when a launcher sits beside it.
+- **The game page and the library.** The rarity, the executable or the settings of one game no longer show on
+  the page of the next. The buttons of an open page keep working after a refresh, and the keyboard and
+  controller stay on the same game. A step you are typing survives an unlock. A game opened from a
+  notification right after Back no longer shows with the library under it.
+- **Messages and lists.** "No games" no longer shows over listed games, "no game matches" goes away with the
+  search, and the list of removed games shows each one once. A game page says when the stores cannot be
+  reached, and shared steps say when they were removed from the gallery. Sorts and filters work when the browser storage
+  is full. A restored save shows its progress on its tile.
+- **Settings and the setup guide.** Theme colours stay as chosen when Settings is closed quickly, a folder is
+  not listed twice, and saved settings apply even when the startup entry is refused. The setup guide shows
+  the theme you pick at once and keeps the folders it finds after you finish it. Opened again later, it
+  looks for your games when you changed something in it.
+- **Preset and theme editor.** Undo takes back one edit at a time, imported pictures and fonts included.
+  Copying or renaming with a very long name no longer replaces or hides another one, and an import asks
+  first when your design is not saved. Theme edits stay on the theme they were made on. An export or a save
+  stopped by a full disk leaves the older file whole, and an import that could not be written says so. A name
+  already used by a built-in preset is refused, and so is an SVG picture in a theme, as soon as you pick it.
+  In the layout editor, the panel shows the settings of the element you clicked, keys no longer act during a
+  drag, and a card that cannot be resized offers no handles.
+- **Steam Achievement Notifier packages.** One damaged theme no longer stops the others from importing, every
+  theme you pick is imported past 64, and each keeps its own pictures and sounds, also when two share a name
+  or are named in Japanese. A card keeps a picture named like "bg (1).png", and an unpacked package is read
+  from any folder. In the settings of an imported theme, typing is no longer cut by the first save and every
+  colour shows as it is.
+- **Console lists.** Switch and PS4 port lists show again after their file was locked for a moment, Switch
+  saves are found among many files, a port keeps its pictures when one is missing, and a damaged Xbox 360
+  profile no longer stops the scan.
+- **The update window** keeps its buttons still, so a click or the keyboard works during the download.
+- **Escape** closes a dialog after a click inside it, and the overlay keeps your place after pinning an
+  achievement or folding a group.
+- **Linux.** Playtime counts again after its file was damaged, and is no longer lost when two programs save
+  it at once. Adding a Wine prefix keeps the others, and starting with the session works from a folder with
+  special characters.
+- **Playnite and Decky.** Playnite shows the last saved achievements when AW Next does not answer, finds
+  games with a trademark sign, and no longer stops at a wrong date. Undoing a theme conversion done twice
+  gives the original theme back. The Decky list fills in when AW Next starts after the panel.
+  The connection they use comes back once its port is free.
 
 ### Performance
 
 - **Faster library refresh.** Finding your games on F5, at startup and in the background asks the disk
   far fewer questions: that step took half the time on a test library of 84 games.
+- **Large libraries show in seconds.** On a test library of 1,600 games, the first start filled the window in
+  about 5 seconds instead of two minutes or more, and the scan itself takes half the time.
+- **Adding a game folder answers at once.** For a game with no achievement data yet, kept beside hundreds of
+  others, the window froze for several seconds.
+- **Popups no longer wait for pictures.** Achievements unlocked together each show at once, and the first
+  unlock of a game no longer waits for its rarity.
+- **The full list of unlocked achievements opens at once.** With 75,000 of them it froze the window for
+  about nine seconds.
+
+### Website & Docs
+
+- **Galleries.** They show their published copy when the service does not answer, one bad entry no longer
+  empties the page, and the file you picked stays while another is being sent. A shared link to a game's
+  steps says so when it cannot be loaded, and with JavaScript off the page points to the files on GitHub.
+- **Reading the site.** Pages fit phones 320 pixels wide, the Japanese guide search shows the words it found,
+  and the language picker goes back when a language fails to load.
 
 ## 3.13.2 - 2026-12-21
 
