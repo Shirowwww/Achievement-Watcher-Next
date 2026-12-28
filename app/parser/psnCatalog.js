@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const lib = require('./psnLibrary.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const { numbersAsDigits, keysByNumber } = require('../util/titleNumbers.js');
 
 // Public profiles with the most trophy lists; one going private only shrinks the catalog.
 // Measured 2026-10-29 against the catalog of the first three: the last three add about 1,900 lists,
@@ -208,8 +209,15 @@ function listsNamed(name) {
   return (catalogByName().get(wanted) || []).map((entry) => ({ ...entry, holder: undefined }));
 }
 
+// The same for a name whose number is written another way: "Season Two" for "Season 2".
+function listsNumbered(name) {
+  const wanted = numbersAsDigits(lib.normalizedName(lib.cleanTitleName(name)));
+  const lists = catalogByName();
+  return (nameIndex.numbered.get(wanted) || []).flatMap((key) => lists.get(key)).map((entry) => ({ ...entry, holder: undefined }));
+}
+
 // Asked for every game of a link pass: one walk of the catalog per version of it, not one per game.
-let nameIndex = { memo: null, byName: new Map() };
+let nameIndex = { memo: null, byName: new Map(), numbered: new Map() };
 function catalogByName() {
   const memo = storedCatalog();
   if (nameIndex.memo !== memo) {
@@ -219,7 +227,7 @@ function catalogByName() {
       if (!byName.has(key)) byName.set(key, []);
       byName.get(key).push(entry);
     }
-    nameIndex = { memo, byName };
+    nameIndex = { memo, byName, numbered: keysByNumber([...byName.keys()]) };
   }
   return nameIndex.byName;
 }
@@ -326,4 +334,4 @@ async function publicRates({ npCommId, service } = {}, options = {}) {
   return { ok: false, error: 'psn-not-on-account' };
 }
 
-module.exports = { PUBLIC_HUNTERS, rankMatches, search, addGame, publicRates, refreshInBackground, listsNamed, listsFromStore, addedGames, removeGame };
+module.exports = { PUBLIC_HUNTERS, rankMatches, search, addGame, publicRates, refreshInBackground, listsNamed, listsNumbered, listsFromStore, addedGames, removeGame };

@@ -149,6 +149,9 @@
     if (removedLast !== 0) return removedLast;
     const byGroup = a.group - b.group;
     if (byGroup !== 0) return byGroup;
+    // The platinum still to earn has no rate until the others are known: it leads, never drops last.
+    const platinumFirst = sortState && sortState.rarity ? Number(Boolean(b.platinumToEarn)) - Number(Boolean(a.platinumToEarn)) : 0;
+    if (platinumFirst !== 0) return platinumFirst;
     const result = compareAchievements(a, b, sortState, getTitle);
     if (result !== 0) return result;
     return a.index - b.index;

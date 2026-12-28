@@ -51,6 +51,7 @@ test('a page read for one lookup is reused by the next, a block never is', async
 test('a catalogue title ranks exact, close (an edition left out), or not at all', () => {
   assert.equal(exophase.catalogTitleRank('The Lantern & Lake', 'Lantern and Lake'), 2);
   assert.equal(exophase.catalogTitleRank('Lantern Saga II', 'Lantern Saga 2'), 1);
+  assert.equal(exophase.catalogTitleRank('Lantern Two', 'Lantern II'), 1);
   assert.equal(exophase.catalogTitleRank('Lantern Saga Deluxe Edition', 'Lantern Saga Deluxe'), 1);
   assert.equal(exophase.catalogTitleRank('Lantern', 'Lantern Saga Returns'), 0);
   const games = [

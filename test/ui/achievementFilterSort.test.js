@@ -103,3 +103,14 @@ test('one list keeps each DLC group whole, both states sorted inside it', () => 
   ];
   assert.deepEqual(pageOrder(rows, { rarity: 1 }), ['base-done', 'base-locked', 'dlc-locked', 'dlc-done']);
 });
+
+test('a platinum still to earn leads the page sorted by rarity, both ways, until it is earned', () => {
+  const row = (name, index, extra) => ({ name, index, group: -1, ...extra });
+  const rows = (platinum) => [row('common', 0, { rarityPercent: 80 }), row('rare', 1, { rarityPercent: 2 }), row('platinum', -1, platinum)];
+  const order = (platinum, rarity) => names(rows(platinum).sort((a, b) => ui.comparePageRows(a, b, { rarity })));
+  for (const platinum of [{ platinumToEarn: true }, { platinumToEarn: true, rarityPercent: 40 }]) {
+    assert.deepEqual(order(platinum, 1), ['platinum', 'rare', 'common']);
+    assert.deepEqual(order(platinum, -1), ['platinum', 'common', 'rare']);
+  }
+  assert.deepEqual(order({ Achieved: true, rarityPercent: 40 }, 1), ['rare', 'platinum', 'common']);
+});

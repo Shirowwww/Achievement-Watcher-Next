@@ -6291,7 +6291,7 @@ function createNotificationWindow(data = {}) {
     }
     notif.webContents.send('show-notification', pagePayload);
     notif.showInactive();
-    if (!reposition) notificationExpander().attach(notif, pagePayload, data.test === true ? data.expandPreview : null);
+    if (!reposition) notificationExpander().attach(notif, pagePayload, data.test === true ? data.expandPreview : null, room);
     if (process.platform === 'linux') linuxWindowDiagnostics().track(notif, { kind: 'notification popup', requested: lockedCustomBounds || { x, y, width: w, height: h }, display: { workArea } });
     notificationArtwork.applyLateIcon(notif, data.iconPath, data.lateIcon).then((count) => {
       if (count) debug.log(`[overlay-notif] the achievement icon arrived after the popup: ${count} picture(s) replaced`);

@@ -220,6 +220,23 @@ test('a press enlarges the popup, a second one puts it back where it was', async
   assert.deepEqual(win.getBounds(), { x: 1500, y: 20, width: 400, height: 80 });
 });
 
+test("the enlarged card keeps the popup's distance from the screen edges, its theme's transparent room left out", async () => {
+  const { expander } = harness();
+  // A theme with 50 px of glow room on each side, shown 25 px from the top right corner.
+  const saved = { x: 1920 - 25 - 450, y: 25 - 50, width: 500, height: 180 };
+  const win = fakeWindow(saved);
+  expander.attach(win, {}, null, { left: 50, top: 50, right: 50, bottom: 50 });
+
+  expander.toggle();
+  await settle();
+  const bounds = win.getBounds();
+  assert.equal(bounds.x + bounds.width, 1920 - 25);
+  assert.equal(bounds.y, 25);
+
+  expander.toggle();
+  assert.deepEqual(win.getBounds(), saved, 'the popup goes back with its room');
+});
+
 test('a close asked for while enlarged happens after the collapse, the popup exit included', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { expander } = harness();

@@ -13677,24 +13677,19 @@ html:not([data-controller-active='true']) #settings .arrow-list li .right:has(> 
   /* Under the card title, which is pinned at 0 itself: at the same offset the two would be drawn
      on top of each other. 34px is that title, measured rather than guessed. */
   top: 34px;
-  z-index: 3;
+  /* Below the title (2): at the end of the card it slides under it, not over it. */
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
   margin-bottom: 12px;
   padding: 8px 14px 10px;
-  /* Pulled back out to the card edges, so the frosted band below covers the full width. */
+  /* Pulled back out to the card edges, so the controls passing underneath are covered to the sides. */
   margin-left: -14px;
   margin-right: -14px;
-  /*
-    Frosted rather than filled. Every surface token in this stylesheet is a color-mix towards
-    transparent, and a custom theme can make its own layers translucent on top of that, so there
-    is no colour here that is opaque in every theme - a filled bar would have the controls reading
-    through it. Blurring what passes underneath works whatever the palette, and is the same band
-    the Settings pane already draws at its own edges.
-  */
-  background: var(--set-panel);
+  /* The panel tint on the solid surface, like the pinned title: no control shows through, whatever the theme. */
+  background: linear-gradient(var(--set-panel), var(--set-panel)), var(--set-surface);
   box-shadow: 0 10px 16px -14px rgba(0, 0, 0, 0.8);
 }
 

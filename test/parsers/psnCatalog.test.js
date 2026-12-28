@@ -252,6 +252,8 @@ test('the catalog is read in English, and one built in another language is start
   await catalog.refreshInBackground(options(spy));
   assert.ok(languages.length && languages.every((lang) => String(lang).startsWith('en')), String(languages));
   assert.deepEqual(catalog.listsNamed('GTA IV').map((entry) => entry.id), ['NPWR00132_00']);
+  assert.deepEqual(catalog.listsNamed('GTA 4'), []);
+  assert.deepEqual(catalog.listsNumbered('GTA 4').map((entry) => entry.id), ['NPWR00132_00'], 'the same number written another way');
 });
 
 test('a game no hunter played is found through the store, the account first', async () => {

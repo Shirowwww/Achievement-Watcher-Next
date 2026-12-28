@@ -303,7 +303,7 @@ test('installed-only toggle refreshes profile statistics and visible games toget
 });
 
 // A PlayStation platinum row used to stay pinned on top whatever the order; it now sorts like any
-// other row, and only an unsorted list keeps it first (data-index -1).
+// other row once earned; an unsorted list and one by rarity with the platinum locked keep it first.
 test('the PlayStation platinum follows the achievement sort', { concurrency: 1, timeout: 180000 }, async (t) => {
   await inContext(t, async (context) => {
     const harnessDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-platinum-sort-harness-'));
@@ -315,7 +315,7 @@ test('the PlayStation platinum follows the achievement sort', { concurrency: 1, 
       await page.goto(pathToFileURL(harness).href);
       const result = await page.evaluate(() => {
         const row = (id, index, time, percent, platinum = false) =>
-          '<li data-id="' + id + '"><div class="achievement' + (platinum ? ' psn-platinum' : '') + '" data-index="' + index + '"><div class="stats">' +
+          '<li data-id="' + id + '"><div class="achievement' + (platinum ? ' psn-platinum' : '') + '" data-index="' + index + '" data-achieved="' + (time === null ? 0 : 1) + '"><div class="stats">' +
           (time === null ? '' : '<span class="time" data-time="' + time + '"></span>') +
           '<div class="community"><span class="data"' + (percent === null ? '' : ' data-percent="' + percent + '"') + '>' + (percent === null ? 'Platine' : percent) + '</span></div></div></div></li>';
         const ids = () => $('#unlock > ul > li').map(function () { return this.dataset.id; }).get();
@@ -333,7 +333,11 @@ test('the PlayStation platinum follows the achievement sort', { concurrency: 1, 
         $('#unlock > ul').html(row('a', 0, 10, 50) + row('b', 1, 30, 5) + row('p', -1, null, null, true));
         localStorage.clear();
         click('time');
-        return { rarityAsc, rarityDesc, unsorted, timeDesc, lockedTimeDesc: ids() };
+        const lockedTimeDesc = ids();
+        click('percentage');
+        const lockedRarityAsc = ids();
+        click('percentage');
+        return { rarityAsc, rarityDesc, unsorted, timeDesc, lockedTimeDesc, lockedRarityAsc, lockedRarityDesc: ids() };
       });
 
       assert.deepEqual(result.rarityAsc, ['p', 'b', 'a']);
@@ -341,6 +345,7 @@ test('the PlayStation platinum follows the achievement sort', { concurrency: 1, 
       assert.deepEqual(result.timeDesc, ['b', 'p', 'a']);
       assert.deepEqual(result.lockedTimeDesc, ['b', 'a', 'p'], 'a locked platinum has no date and goes after the unlocked rows');
       assert.deepEqual(result.unsorted, ['p', 'a', 'b']);
+      assert.deepEqual([result.lockedRarityAsc, result.lockedRarityDesc], [['p', 'b', 'a'], ['p', 'a', 'b']], 'a locked platinum leads a list sorted by rarity');
     } finally {
       fs.rmSync(harnessDir, { recursive: true, force: true });
     }

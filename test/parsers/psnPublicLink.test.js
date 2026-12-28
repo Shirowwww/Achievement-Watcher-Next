@@ -86,6 +86,17 @@ test('a name from the index is looked up exactly, then without its edition, and 
   assert.deepEqual(pub.listsInIndex({ x: [{ id: '../evil', platform: 'PS4' }] }, 'x'), [], 'only real list ids pass');
 });
 
+test("a number written another way finds the list, after the game's exact name", () => {
+  const list = (id) => [{ id, platform: 'PS4' }];
+  const names = { 'block story season 2': list('NPWR10001_00'), 'block story': list('NPWR10002_00'), 'sky saga iv': list('NPWR10003_00'), 'moon two': list('NPWR10004_00'), 'moon 2': list('NPWR10005_00') };
+  const found = (name) => pub.listsInIndex(names, name).map((entry) => entry.id);
+  assert.deepEqual(found('Block Story - Season Two'), ['NPWR10001_00']);
+  assert.deepEqual(found('Block Story: Season II - Deluxe Edition'), ['NPWR10001_00']);
+  assert.deepEqual(found('Sky Saga 4'), ['NPWR10003_00']);
+  assert.deepEqual(found('Moon Two'), ['NPWR10004_00'], 'the exact name wins over the other spelling');
+  assert.deepEqual(found('Block Story - Season Three'), [], 'another number is another game');
+});
+
 test('a list with the same name but other trophies is never linked', async () => {
   const net = network();
   const other = { ...englishGame, appid: '101', achievements: [{ name: 'Z1', displayName: 'Nothing', description: '' }, { name: 'Z2', displayName: 'Alike', description: '' }, { name: 'Z3', displayName: 'Here', description: '' }] };

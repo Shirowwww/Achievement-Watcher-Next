@@ -45,9 +45,11 @@ async function isFresh(appid, locale, { pictures = false } = {}) {
 // The newest console first: its list is the one the PC release usually copies.
 const newestFirst = (lists) => [...lists].sort((a, b) => Number(b.service === 'trophy2') - Number(a.service === 'trophy2')).slice(0, MAX_CANDIDATES);
 
+const firstNonEmpty = (lookup, names) => names.map((name) => lookup(name)).find((lists) => lists.length > 0);
+
+// Under its exact name, then without its edition, then the same with its numbers written another way.
 function candidatesFor(name) {
-  const exact = catalog.listsNamed(name);
-  return newestFirst(exact.length ? exact : catalog.listsNamed(bareName(name)));
+  return newestFirst(firstNonEmpty(catalog.listsNamed, [name, bareName(name)]) || firstNonEmpty(catalog.listsNumbered, [name, bareName(name)]) || []);
 }
 
 const bareName = (name) => lib.normalizedName(name).replace(EDITION_SUFFIX, '');

@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { lazyRequire } = require('../util/lazyRequire.js');
 const { knownUserDataDir } = require('../util/userDataPath.js');
+const { ROMAN_NUMERALS, numbersAsDigits } = require('../util/titleNumbers.js');
 const request = lazyRequire('request-zero');
 const htmlParser = require('node-html-parser');
 
@@ -152,16 +153,8 @@ function buildExophaseSlug(input) {
   return raw || 'game';
 }
 
-const ROMAN_NUMERAL_MAP = {
-  i: '1', ii: '2', iii: '3', iv: '4', v: '5', vi: '6', vii: '7', viii: '8', ix: '9', x: '10',
-  xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16', xvii: '17', xviii: '18', xix: '19', xx: '20',
-};
-
 function replaceRomanNumerals(input) {
-  return String(input || '').replace(/\b[ivxlcdm]+\b/g, (match) => {
-    const key = match.toLowerCase();
-    return ROMAN_NUMERAL_MAP[key] || match;
-  });
+  return String(input || '').replace(/\b[ivxlcdm]+\b/g, (match) => ROMAN_NUMERALS.get(match) || match);
 }
 
 function slugify(input) {
@@ -912,8 +905,8 @@ function catalogTitleKey(value) {
 }
 
 /*
-  2 when a catalogue title is the requested one, 1 when it is the same but for roman numerals or
-  most of its words (an edition left out), 0 otherwise. A rank-1 page needs the game's own
+  2 when a catalogue title is the requested one, 1 when it is the same but for how its numbers are
+  written or most of its words (an edition left out), 0 otherwise. A rank-1 page needs the game's own
   achievements to agree with it before it is used.
 */
 function catalogTitleRank(requested, candidate) {
@@ -921,7 +914,7 @@ function catalogTitleRank(requested, candidate) {
   if (!wanted) return 0;
   const titles = String(candidate || '').split(/\s*[|｜]\s*/).map(catalogTitleKey);
   if (titles.includes(wanted)) return 2;
-  const numbers = (text) => replaceRomanNumerals(text);
+  const numbers = (text) => numbersAsDigits(replaceRomanNumerals(text));
   if (titles.some((title) => numbers(title) === numbers(wanted))) return 1;
   const words = wanted.split(' ');
   const close = titles.some((title) => {

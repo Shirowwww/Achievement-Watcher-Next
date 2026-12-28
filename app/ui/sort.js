@@ -365,8 +365,8 @@ function achievementFromRow(row) {
   };
 }
 
-// A row with what comparePageRows reads. A PlayStation platinum (data-index -1) sorts like any row and
-// only leads an unsorted list; with DLC groups it takes the base game's group (app.js).
+// A row with what comparePageRows reads. A PlayStation platinum (data-index -1) leads an unsorted list,
+// and one by rarity until it is earned; with DLC groups it takes the base game's group (app.js).
 function pageRowFromRow(row) {
   const achievement = $(row).children('.achievement');
   return {
@@ -375,6 +375,7 @@ function pageRowFromRow(row) {
     removed: achievement.hasClass('removed'),
     group: groupOfRow(row),
     index: Number(achievement.attr('data-index')),
+    platinumToEarn: achievement.hasClass('psn-platinum') && achievement.attr('data-achieved') !== '1',
   };
 }
 
@@ -389,7 +390,7 @@ function applyAchievementSort(root, mode, direction) {
   const rows = new Map();
   const sorted = li.not(notices).get();
   sorted.forEach((row) => rows.set(row, pageRowFromRow(row)));
-  // Same rule as the overlay: a row without rarity or date (a locked platinum) goes last.
+  // Same rule as the overlay: a row without rarity or date goes last.
   sorted.sort((a, b) => order.comparePageRows(rows.get(a), rows.get(b), sortState, (row) => row.displayName));
 
   li.detach();

@@ -10,6 +10,7 @@ const path = require('path');
 const lib = require('./psnLibrary.js');
 const links = require('./psnTrophyLink.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
+const { numbersAsDigits, keysByNumber } = require('../util/titleNumbers.js');
 const { SITE } = require('../util/links.js');
 const { selectPlatinum, imageHasher } = require('../util/platinumSelection.js');
 
@@ -54,11 +55,19 @@ async function loadIndex(ctx, now = Date.now()) {
   return usable ? cached.names : {};
 }
 
+// The index's own keys under one spelling of their numbers, worked out once per index.
+const numberedKeys = new WeakMap();
+function numberedKeysOf(names) {
+  if (!numberedKeys.has(names)) numberedKeys.set(names, keysByNumber(Object.keys(names)));
+  return numberedKeys.get(names);
+}
+
+// Under its exact name, then without its edition, then the same with its numbers written another way.
 function listsInIndex(names, name) {
   const lookup = (key) => (key && Object.prototype.hasOwnProperty.call(names, key) && Array.isArray(names[key]) ? names[key] : []);
-  const exact = lookup(lib.normalizedName(lib.cleanTitleName(name)));
-  const found = exact.length ? exact : lookup(links.bareName(name));
-  return found
+  const wanted = [lib.normalizedName(lib.cleanTitleName(name)), links.bareName(name)];
+  const found = wanted.map(lookup).find((lists) => lists.length) || wanted.map((key) => (numberedKeysOf(names).get(numbersAsDigits(key)) || []).flatMap(lookup)).find((lists) => lists.length);
+  return (found || [])
     .map((entry) => ({ id: lib.normalizeListId(entry && entry.id), platform: String((entry && entry.platform) || ''), service: entry && entry.service === 'trophy2' ? 'trophy2' : 'trophy' }))
     .filter((entry) => entry.id)
     .slice(0, links.MAX_CANDIDATES);
@@ -119,9 +128,9 @@ function exophaseLoader(exophase, lang, state) {
 }
 
 const pagesNamed = (hits, name) => {
-  const wanted = new Set([lib.normalizedName(name), links.bareName(name)]);
+  const wanted = new Set([lib.normalizedName(name), links.bareName(name)].map(numbersAsDigits));
   return hits
-    .filter((hit) => wanted.has(lib.normalizedName(hit.title)))
+    .filter((hit) => wanted.has(numbersAsDigits(lib.normalizedName(hit.title))))
     .sort((a, b) => Number(b.platform === 'ps5') - Number(a.platform === 'ps5'))
     .map((hit) => ({ id: `exophase:${hit.slug}`, platform: hit.platform.toUpperCase(), service: hit.platform === 'ps5' ? 'trophy2' : 'trophy', slug: hit.slug, exophasePlatform: hit.platform, baseUrl: hit.baseUrl }));
 };

@@ -73,6 +73,18 @@ function expandedBounds(current, workArea, size) {
   return { x: clamp(x, workArea.x, workArea.width - width), y: clamp(y, workArea.y, workArea.height - height), width, height };
 }
 
+/*
+  The popup as it shows on screen: its window less the theme's transparent room, which may hang past
+  the screen edge. `insets` in page pixels, null when the theme has not been measured.
+*/
+function visibleBounds(bounds, insets, zoom) {
+  if (!insets) return bounds;
+  const side = (name) => Math.round((Number(insets[name]) || 0) * zoom);
+  const width = bounds.width - side('left') - side('right');
+  const height = bounds.height - side('top') - side('bottom');
+  return width > 0 && height > 0 ? { x: bounds.x + side('left'), y: bounds.y + side('top'), width, height } : bounds;
+}
+
 // Where the popup sat inside the enlarged window, in page pixels: the card grows out of it.
 function popupRect(saved, bounds, zoom) {
   const z = zoom > 0 ? zoom : 1;
@@ -385,12 +397,12 @@ function createNotificationExpander(deps) {
     }
   }
 
-  // `preview`: the card options of a Settings preview, which enlarges the popup on its own.
-  function attach(win, payload, preview) {
+  // `preview`: the card options of a Settings preview, which enlarges the popup on its own; `insets`: see visibleBounds.
+  function attach(win, payload, preview, insets = null) {
     release();
     const enabled = deps.enabled();
     if ((!enabled && !preview) || !win || win.isDestroyed()) return;
-    current = { win, payload, keys: [], expanded: false, saved: null, limit: null, styled: false, preview: preview || null, timer: null };
+    current = { win, payload, insets, keys: [], expanded: false, saved: null, limit: null, styled: false, preview: preview || null, timer: null };
     if (enabled) {
       registerKeys(current);
       log(`[notif-expand] popup shown, ${current.keys.length ? `${current.keys.join(', ')} ready` : 'no key registered'}`);
@@ -442,6 +454,7 @@ function createNotificationExpander(deps) {
     state.saved = win.getBounds();
     const zoom = contents.getZoomFactor() || 1;
     const area = deps.screen.getDisplayMatching(state.saved).workArea;
+    const shown = visibleBounds(state.saved, state.insets, zoom);
     const view = cardView(opts, state.motion);
     const styled = state.styled ? Promise.resolve() : contents.insertCSS(HOST_CSS);
     state.styled = true;
@@ -450,8 +463,8 @@ function createNotificationExpander(deps) {
       .then(() => (state.expanded && !win.isDestroyed() ? contents.executeJavaScript(PAUSE_SCRIPT + cardScript(detailsFor(state, opts), view)) : null))
       .then((measured) => {
         const height = Number(measured) > 0 ? Number(measured) : cardFrame(opts).height;
-        const bounds = expandedBounds(state.saved, area, { width: view.width * zoom, height: height * zoom });
-        state.rect = popupRect(state.saved, bounds, zoom);
+        const bounds = expandedBounds(shown, area, { width: view.width * zoom, height: height * zoom });
+        state.rect = popupRect(shown, bounds, zoom);
         if (!state.expanded || win.isDestroyed()) return null;
         win.setBounds(bounds, false);
         return contents.executeJavaScript(growScript(state.rect, state.motion));
@@ -510,6 +523,7 @@ module.exports = {
   cardFrame,
   cardView,
   expandedBounds,
+  visibleBounds,
   popupRect,
   pictureUrl,
   presetTrophyUrl,
