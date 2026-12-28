@@ -81,6 +81,15 @@ function copyFile(from, to) {
   fs.copyFileSync(from, to);
 }
 
+// The second a saved replay was asked for, from the tool's own name (Replay_2026-06-23_23-10-05.mp4);
+// null when the name holds no date.
+function replaySecond(file) {
+  const match = /_(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})\.\w+$/.exec(file);
+  if (!match) return null;
+  const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
+  return Math.floor(new Date(year, month - 1, day, hour, minute, second).getTime() / 1000);
+}
+
 /*
   One recorder per game. save() asks for the buffer `afterMs` later, so the unlock sits in the
   middle of the saved seconds; an unlock arriving before that save joins it, like on Windows. With
@@ -91,9 +100,18 @@ function createRecorder({ child, afterMs, log, separate = false, kill = (pid, si
   const waiting = [];
   let pending = null;
 
+  // A replay the tool could not save is never announced on stdout: the unlocks still waiting before
+  // the one this file was asked for have no clip, and must not take its place in the queue.
+  function groupFor(saved) {
+    const second = replaySecond(saved);
+    const index = second === null ? -1 : waiting.findLastIndex((group) => group.askedAt <= second);
+    for (const lost of waiting.splice(0, Math.max(0, index))) log.warn(`[clip] gpu-screen-recorder saved no replay for ${lost.target}`);
+    return waiting.shift();
+  }
+
   readline.createInterface({ input: child.stdout }).on('line', (line) => {
     const saved = line.trim();
-    const group = waiting.shift();
+    const group = groupFor(saved);
     if (!saved || !group) return;
     // A replay that other unlocks joined lands straight under all their names.
     const target = group.joined.length ? joinedClipPath(group.target, group.joined) : group.target;
@@ -129,6 +147,7 @@ function createRecorder({ child, afterMs, log, separate = false, kill = (pid, si
     pending = group;
     const timer = setTimeout(() => {
       pending = null;
+      group.askedAt = Math.floor(Date.now() / 1000);
       waiting.push(group);
       try {
         kill(child.pid, 'SIGUSR1');

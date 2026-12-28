@@ -6305,11 +6305,13 @@ function withSettingsTimeout(promise, label, timeoutMs = SETTINGS_SAVE_TIMEOUT_M
       const self = $(this);
       self.css('pointer-events', 'none');
       try {
-        const name = await ipcRenderer.invoke('import-sound');
-        if (name) {
-          fillSoundDropdown(await ipcRenderer.invoke('list-sounds'), name);
+        const res = await ipcRenderer.invoke('import-sound');
+        if (res && res.ok) {
+          fillSoundDropdown(await ipcRenderer.invoke('list-sounds'), res.name);
           await refreshUserSounds();
           $('#option_overlaySound').change();
+        } else if (res && res.error) {
+          remote.dialog.showMessageBoxSync(remote.getCurrentWindow(), { type: 'warning', message: writeFailureText(res.error, t) || res.error });
         }
       } catch (e) {
         debug.log(e);

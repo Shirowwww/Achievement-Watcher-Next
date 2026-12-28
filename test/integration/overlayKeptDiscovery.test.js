@@ -111,3 +111,18 @@ test('the overlay reads its game through the discovery the last scan kept', asyn
   assert.deepEqual(asked[0].list, kept);
   assert.deepEqual(asked[0].record, kept[1]);
 });
+
+test('the overlay gets trophy 0 of a console emulator by a name it can show and pin', async () => {
+  const set = path.join(makeTempDir('aw-overlay-shadps4-'), 'game_data', 'CUSA00001', 'TrophyFiles', 'trophy00');
+  fs.mkdirSync(path.join(set, 'Xml'), { recursive: true });
+  fs.writeFileSync(
+    path.join(set, 'Xml', 'TROP.XML'),
+    '<?xml version="1.0"?><trophyconf><title-name>Made-up Game</title-name><trophy id="000" ttype="P" hidden="no"><name>Platinum</name><detail>All</detail></trophy><trophy id="001" ttype="B" hidden="no"><name>First</name><detail>One</detail></trophy></trophyconf>'
+  );
+  const option = { achievement: { lang: 'english' }, achievement_source: {}, steam: { main: '0' } };
+  lastDiscovery.write(lastDiscovery.fileIn(process.env.AW_USER_DATA), await achievements.discoveryKey(option), [{ appid: 'CUSA00001', source: 'ShadPS4 Emulator', data: { type: 'shadps4', path: set } }]);
+
+  const game = await achievements.getSavedAchievementsForOverlay(option, { appid: 'CUSA00001' });
+
+  assert.deepEqual(game.achievement.list.map((trophy) => [trophy.name, trophy.displayName]), [['0', 'Platinum'], ['1', 'First']]);
+});

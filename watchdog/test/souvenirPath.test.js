@@ -111,6 +111,19 @@ test('a second unlock in the same second does not replace the first', () => {
   }
 });
 
+// A clip is written seconds after its name is chosen: the disk alone cannot tell the name is taken.
+test('two unlocks with one name in the same second get two files before either is written', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-souvenir-same-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 5, 23, 23, 10, 5) });
+  const ask = (achievement) => path.basename(souvenirPath({ game: 'G', achievement, dir }, '.mp4', { create: false }));
+
+  assert.equal(ask('Winner'), 'Winner - 2026-06-23 23-10-05.mp4');
+  assert.equal(ask('winner'), 'winner - 2026-06-23 23-10-05 (2).mp4', 'Windows folders ignore case');
+  assert.equal(ask('???'), 'Unknown - 2026-06-23 23-10-05.mp4');
+  assert.equal(ask('<>'), 'Unknown - 2026-06-23 23-10-05 (2).mp4');
+});
+
 // A clip exists only once the recorder writes it, so its folder is left to the recorder: a capture
 // with no frames used to leave an empty game folder behind (Discord report, 2026-11-11).
 test('a clip path does not create its folder, a screenshot path does', () => {

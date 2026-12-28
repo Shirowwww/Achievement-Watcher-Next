@@ -1135,7 +1135,7 @@ ipcMain.on('theme-preview', (event, payload) => {
 });
 
 // Import a custom notification sound: copy a user-picked audio file into <userData>/sounds and return
-// its (possibly de-duplicated) filename so the renderer can select it. Returns null on cancel/failure.
+// its (possibly de-duplicated) name so the renderer can select it, or why it could not.
 ipcMain.handle('import-sound', async () => {
   try {
     const res = await dialog.showOpenDialog({
@@ -1143,7 +1143,7 @@ ipcMain.handle('import-sound', async () => {
       properties: ['openFile', 'dontAddToRecent'],
       filters: [{ name: 'Audio', extensions: ['wav', 'mp3', 'ogg', 'flac', 'm4a', 'aac'] }],
     });
-    if (res.canceled || !res.filePaths || !res.filePaths.length) return null;
+    if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
     const src = res.filePaths[0];
     const dir = userSoundsDir();
     fs.mkdirSync(dir, { recursive: true });
@@ -1155,16 +1155,16 @@ ipcMain.handle('import-sound', async () => {
     let i = 1;
     while (fs.existsSync(dest)) {
       try {
-        if (fs.realpathSync(dest) === fs.realpathSync(src)) return base; // same file already imported
+        if (fs.realpathSync(dest) === fs.realpathSync(src)) return { ok: true, name: base }; // same file already imported
       } catch {}
       base = `${stem} (${i++})${ext}`;
       dest = path.join(dir, base);
     }
     fs.copyFileSync(src, dest);
-    return base;
+    return { ok: true, name: base };
   } catch (err) {
     debug.log('[import-sound] ' + (err.message || err));
-    return null;
+    return { ok: false, error: String(err.message || err) };
   }
 });
 

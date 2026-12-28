@@ -1040,7 +1040,6 @@ function setGameActivity(count) {
     scheduleUpdateCheck(updateGate.INTERVALS.afterGame);
   }
 }
-const minimist = require('minimist');
 const { spawn } = require('child_process');
 const { launchViaWindowsShell, isElevationDeclinedError } = require('../util/windowsShellLaunch.js');
 const { lazyRequire } = require('../util/lazyRequire.js');
@@ -1063,7 +1062,7 @@ function currentRarityGrading() {
   return rarityTiers.gradingFrom(configJS && configJS.achievement);
 }
 const { resolveOverlayRequest } = require(path.join(__dirname, '../util/overlayRequest.js'));
-const { normalizeWindowArgs } = require(path.join(__dirname, '../util/windowArgs.js'));
+const { readWindowArgs } = require(path.join(__dirname, '../util/windowArgs.js'));
 const notificationBounds = require(path.join(__dirname, '../util/notificationBounds.js'));
 const notificationInsets = require(path.join(__dirname, '../util/notificationInsets.js'));
 const { insertSegoeFallback } = require(path.join(__dirname, '../util/segoeFallback.js'));
@@ -1175,7 +1174,19 @@ function recordSteamGridDbFailure(err, context) {
 }
 // The shared key gets throttled: such a reply, or a server error, is no answer and is never kept as "none".
 const steamGridDbRefused = (res) => !res.ok && res.status !== 404;
-const startupArgs = normalizeWindowArgs(minimist(process.argv.slice(1)));
+// Null for an error status. A body that is no JSON (cut on its way, a hotel's sign-in page) is not
+// SteamGridDB answering: it counts as a network failure.
+async function readSteamGridDbReply(res) {
+  let body = null;
+  try {
+    if (res.ok) body = await res.json();
+  } catch (err) {
+    throw new Error(`network: unreadable reply (${err.message || err})`, { cause: err });
+  }
+  sgdbCircuit.recordSuccess();
+  return body;
+}
+const startupArgs = readWindowArgs(process.argv.slice(1));
 const safeMode = startupArgs['safe-mode'] === true || startupArgs.safeMode === true || startupArgs['reset-window'] === true;
 
 // SteamGridDB artwork key: the bundled public fallback is used directly - no per-user key.
@@ -3114,7 +3125,7 @@ function handleMonitorMessage(msg) {
       noteMonitorSubsystems(msg.heartbeat.failed);
       return;
     }
-    if (msg && Array.isArray(msg.argv)) parseArgs(minimist(msg.argv));
+    if (msg && Array.isArray(msg.argv)) parseArgs(readWindowArgs(msg.argv));
     else if (msg && msg.overlayControl) handleOverlayControl(msg.overlayControl.action, msg.overlayControl.payload);
     else if (msg && msg.notificationExpand) notificationExpander().toggle();
     else if (msg && msg.registerOverlayHotkey) registerOverlayHotkey(msg.registerOverlayHotkey.hotkey);
@@ -4341,8 +4352,7 @@ const SGDB_COVER_PAGES = 2; // the API serves 50 grids per page
 const SGDB_COVER_LIMIT = 48;
 const SGDB_COVERS_TTL = 30 * 24 * 60 * 60 * 1000;
 
-/* An answer that cannot be read was cut on its way: it throws, and counts as a network failure.
-   Resolve a SteamGridDB game id from a Steam appid: an identity mapping, not a guess, so it sidesteps
+/* Resolve a SteamGridDB game id from a Steam appid: an identity mapping, not a guess, so it sidesteps
    title matching (SteamGridDB sometimes lists a game under a shorter name than Steam does). The title
    matcher stays strict and is only reached for sources with no Steam appid. Null cached too. */
 const steamgriddbIdDir = path.join(userData, 'steam_cache', 'steamgriddb_ids');
@@ -4371,10 +4381,9 @@ async function fetchSteamGridDbGameIdBySteamAppid(steamAppid, options = {}) {
       headers: { Authorization: `Bearer ${getSteamGridDbApiKey()}` },
       signal: AbortSignal.timeout(SGDB_FETCH_TIMEOUT_MS),
     });
-    sgdbCircuit.recordSuccess();
+    const body = await readSteamGridDbReply(res);
     if (steamGridDbRefused(res)) return withStatus ? { value: null, networkError: true } : null;
     if (res.ok) {
-      const body = await res.json();
       const game = body && body.success && body.data;
       if (game && game.id) resolved = { gameId: Number(game.id), name: String(game.name || '') };
     }
@@ -4537,8 +4546,7 @@ async function resolveSteamGridDbGameId(name, steamAppid, context, launchYear = 
   let search = null;
   try {
     searchRes = await steamGridDbFetch(`${BASE_URL}/search/autocomplete/${encodeURIComponent(name)}`);
-    sgdbCircuit.recordSuccess();
-    if (searchRes.ok) search = await searchRes.json();
+    search = await readSteamGridDbReply(searchRes);
   } catch (err) {
     recordSteamGridDbFailure(err, `${context} search "${name}"`);
     return { gameId: 0, networkError: true };
@@ -4734,9 +4742,8 @@ async function fetchSteamGridDbIcon(gameName, steamAppid = '', platform = '') {
       if (resolved.networkError) return null;
     } else {
       const res = await steamGridDbFetch(`${BASE_URL}/icons/game/${resolved.gameId}?types=static`);
-      sgdbCircuit.recordSuccess();
+      const body = await readSteamGridDbReply(res);
       if (steamGridDbRefused(res)) return null;
-      const body = res.ok ? await res.json() : null;
       icon = pickSquareIcon(body && body.data);
     }
   } catch (err) {
@@ -4771,8 +4778,7 @@ async function fetchSteamGridDbIcons(gameName, steamAppid = '', platform = '') {
     const resolved = await resolveSteamGridDbGameId(name, appid, 'icon picker', launchYear);
     if (!resolved.gameId) return { icons: [], networkError: resolved.networkError === true };
     const res = await steamGridDbFetch(`${BASE_URL}/icons/game/${resolved.gameId}?types=static`);
-    sgdbCircuit.recordSuccess();
-    const body = res.ok ? await res.json() : null;
+    const body = await readSteamGridDbReply(res);
     const list = Array.isArray(body && body.data) ? body.data : [];
     const icons = list
       // .ico and animated .webp are read by neither the picker's preview nor the preset that would
@@ -6488,7 +6494,6 @@ function shouldQuitApp() {
 }
 
 function parseArgs(args) {
-  args = normalizeWindowArgs(args);
   let windowType = args['wintype'] || 'main'; // overlay (in-game) or main; notifications are Windows system notifications
   let appid = args['appid']; // appid
   let source = args['source'] || 'steam'; // source: steam, epic, gog, luma
@@ -9388,7 +9393,7 @@ try {
       // A second launch (user re-running the exe, e.g. from the Start menu while it sits hidden in
       // the tray) should surface the UI window.
       debug.log(`[second-instance] argv=${JSON.stringify(argv || [])}`);
-      const args = normalizeWindowArgs(minimist(argv.slice(1)));
+      const args = readWindowArgs(argv.slice(1));
       // A desktop shortcut running `--toggle-overlay` reaches the overlay whatever window has the
       // focus, which the global shortcut cannot do while a native Wayland window holds it.
       if (args['toggle-overlay']) {

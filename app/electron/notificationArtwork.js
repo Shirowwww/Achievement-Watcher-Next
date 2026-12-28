@@ -49,7 +49,7 @@ const delay = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(v
   has not come by then is left out; the achievement icon, the only one a card cannot do without,
   also comes back as `lateIcon` ({ promise, value }) so it can replace the stand-in later.
 */
-async function loadArtwork({ icon, gameIcon, image }, appid, { fetchIcon, fastWaitMs = FAST_WAIT_MS, lateWaitMs = LATE_WAIT_MS }) {
+async function loadPictures({ icon, gameIcon, image }, appid, { fetchIcon, fastWaitMs = FAST_WAIT_MS, lateWaitMs = LATE_WAIT_MS }) {
   const done = {};
   const track = (key, url) => {
     const job = fetchLocal(fetchIcon, url, appid);
@@ -71,6 +71,16 @@ async function loadArtwork({ icon, gameIcon, image }, appid, { fetchIcon, fastWa
     result.lateIcon = lateIcon;
   }
   return result;
+}
+
+// Answers come back in the order the popups were raised: a cached picture must not put the platinum
+// before the achievement that earned it. The downloads run together, so nobody waits any longer.
+let lastAnswer = Promise.resolve();
+function loadArtwork(pictures, appid, options) {
+  const own = loadPictures(pictures, appid, options);
+  const answer = lastAnswer.then(() => own);
+  lastAnswer = answer.catch(() => {});
+  return answer;
 }
 
 // The icon a card paints: its own when it is a real file, else the game's, else the trophy.

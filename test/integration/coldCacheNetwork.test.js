@@ -164,19 +164,6 @@ test('concurrent identical metadata lookups share one answer, each caller with i
   assert.equal(asked.length, 4);
 });
 
-test('SteamGridDB gets the same breaker treatment as the Steam hosts', () => {
-  assert.ok(initSource.includes('sgdbCircuit = createNetworkCircuit('), 'artwork is requested per game; offline that is one timeout each');
-  assert.ok(initSource.includes('shouldCount: isSteamTransportFailure'), 'only transport failures count - an HTTP answer means the host is up');
-
-  const byAppid = sliceFunction('async function fetchSteamGridDbGameIdBySteamAppid');
-  assert.ok(byAppid.includes('steamGridDbUnavailable()'), 'the appid lookup must consult the breaker');
-  assert.ok(
-    byAppid.includes('{ value: null, networkError: true }'),
-    'and report the skip as the network error it is, so the caller keeps the tile recoverable'
-  );
-  assert.ok(byAppid.includes('sgdbCircuit.recordSuccess()'), 'a reachable host closes it again');
-});
-
 test('clearing caches retries every host immediately', () => {
   const reset = sliceFunction('function resetArtworkLookupCaches');
   for (const circuit of ['resetSteamTransportCircuit()', 'sgdbCircuit.reset()', 'steamdbCoversCircuit.reset()']) {

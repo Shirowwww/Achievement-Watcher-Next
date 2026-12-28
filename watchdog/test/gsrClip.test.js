@@ -91,3 +91,52 @@ test('without separate clips a close unlock still joins the pending replay', () 
   assert.equal(recorder.save('/clips/a.mp4'), '/clips/a.mp4');
   assert.equal(recorder.save('/clips/b.mp4'), '/clips/a.mp4');
 });
+
+// A replay the tool could not start is only reported on stderr: nothing says so on stdout.
+test('after a replay that was never saved, the next clip keeps its own name', async (t) => {
+  const { PassThrough } = require('node:stream');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gsr-lost-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: new Date(2026, 5, 23, 23, 10, 5) });
+  const replay = path.join(dir, 'Replay_2026-06-23_23-11-05.mp4');
+  fs.writeFileSync(replay, 'mp4');
+  const lost = path.join(dir, 'Videos', 'Game', 'First.mp4');
+  const kept = path.join(dir, 'Videos', 'Game', 'Second.mp4');
+  const stdout = new PassThrough();
+  const recorder = gsrClip.createRecorder({ child: { stdout, pid: 1 }, afterMs: 0, log: { log: () => {}, warn: () => {} }, kill: () => {} });
+
+  recorder.save(lost);
+  t.mock.timers.tick(60000);
+  recorder.save(kept);
+  t.mock.timers.tick(1);
+  stdout.write(replay + '\n');
+  await new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
+
+  assert.equal(fs.existsSync(lost), false, 'the first unlock has no clip');
+  assert.equal(fs.readFileSync(kept, 'utf8'), 'mp4');
+  assert.equal(recorder.busy(), false, 'nothing is waited for any more');
+});
+
+test('a replay saved while the next one is already asked for goes to the first unlock', async (t) => {
+  const { PassThrough } = require('node:stream');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-gsr-slow-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: new Date(2026, 5, 23, 23, 10, 5) });
+  const first = path.join(dir, 'Videos', 'Game', 'First.mp4');
+  const second = path.join(dir, 'Videos', 'Game', 'Second.mp4');
+  const stdout = new PassThrough();
+  const recorder = gsrClip.createRecorder({ child: { stdout, pid: 1 }, afterMs: 0, log: { log: () => {}, warn: () => {} }, kill: () => {} });
+
+  recorder.save(first);
+  t.mock.timers.tick(8000);
+  recorder.save(second);
+  t.mock.timers.tick(1);
+  for (const [name, text] of [['Replay_2026-06-23_23-10-05.mp4', 'one'], ['Replay_2026-06-23_23-10-14.mp4', 'two']]) {
+    fs.writeFileSync(path.join(dir, name), text);
+    stdout.write(path.join(dir, name) + '\n');
+  }
+  await new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
+
+  assert.equal(fs.readFileSync(first, 'utf8'), 'one');
+  assert.equal(fs.readFileSync(second, 'utf8'), 'two');
+});

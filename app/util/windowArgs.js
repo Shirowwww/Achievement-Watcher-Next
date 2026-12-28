@@ -1,5 +1,7 @@
 'use strict';
 
+const minimist = require('minimist');
+
 // Windows preserves switch spelling inconsistently when a second Electron
 // instance forwards argv to the resident one. Keep the public CLI contract
 // camel-cased, but accept a case-folded spelling from that hand-off too.
@@ -43,4 +45,9 @@ function normalizeWindowArgs(value) {
   return args;
 }
 
-module.exports = { normalizeWindowArgs };
+// Shown as they are: read as a number, an achievement called "0451" would lose its zero.
+const TEXT_ARGS = ['displayName', 'description', 'gameDisplayName'].flatMap((name) => [name, name.toLowerCase()]);
+
+const readWindowArgs = (argv) => normalizeWindowArgs(minimist(argv, { string: TEXT_ARGS }));
+
+module.exports = { normalizeWindowArgs, readWindowArgs };

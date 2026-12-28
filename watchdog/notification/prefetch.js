@@ -5,10 +5,11 @@ const urlParser = require('url');
 const fs = require('fs');
 const request = require('../util/lazyRequire.js').lazyRequire('request-zero');
 const { sharedAppModulePath } = require('../util/sharedAppModule.js');
-const { isImageBuffer, usableCachedImage } = require(sharedAppModulePath('util/imageSniff.js'));
-const { iconCacheDir } = require(sharedAppModulePath('util/dataLayout.js'));
+const { isImageBuffer, usableCachedImage, downloadPicture } = require(sharedAppModulePath('util/imageSniff.js'));
+const { iconCacheDir, iconCacheFilename } = require(sharedAppModulePath('util/dataLayout.js'));
 
 
+const PICTURE_TIMEOUT_MS = 15000;
 const cdnProviders = [
   'https://cdn.akamai.steamstatic.com/steam/apps/',
   'https://cdn.cloudflare.steamstatic.com/steam/apps/',
@@ -65,7 +66,8 @@ async function download(url, appID) {
       } catch {}
     }
     const cache = iconCacheDir(require('../util/userData.js').userDataDir(), appID);
-    let filename = path.parse(url).base;
+    // Named as the app names it: the library's copy is found, and two pictures never share a file.
+    let filename = iconCacheFilename(url, appID);
     filePath = path.join(cache, filename);
     if (usableCachedImage(filePath)) return filePath;
     let exts = ['.jpg', '.png'];
@@ -98,20 +100,20 @@ async function download(url, appID) {
           : url
       );
 
-    filename = path.parse(urlParser.parse(validUrl).pathname).base;
+    if (!validUrl) return url;
+    filename = iconCacheFilename(validUrl, appID);
 
     filePath = path.join(cache, filename);
 
     if (usableCachedImage(filePath)) {
       return filePath;
     } else {
-      const saved = (await request.download(validUrl, cache, { validateFileSize: false })).path;
-      return usableCachedImage(saved) ? saved : validUrl;
+      return (await downloadPicture(request.download, validUrl, filePath)) || validUrl;
     }
   } catch (err) {
     if (err.code === 'ESIZEMISMATCH') {
       try {
-        const res = await fetch(validUrl);
+        const res = await fetch(validUrl, { signal: AbortSignal.timeout(PICTURE_TIMEOUT_MS) });
         if (!res.ok) return validUrl;
         const buffer = Buffer.from(await res.arrayBuffer());
         if (!isImageBuffer(buffer)) return validUrl;

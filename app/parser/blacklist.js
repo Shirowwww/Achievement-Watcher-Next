@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { crc32 } = require('../util/crc32.js');
 const { gameIndexFile } = require('../util/dataLayout.js');
-const { writeFileAtomicSync, quarantineCorruptFile } = require('../util/replaceFile.js');
+const { writeFileAtomicSync, readJsonStoreSync, quarantineCorruptFile } = require('../util/replaceFile.js');
 
 let debug;
 let exclusionFile;
@@ -133,19 +133,22 @@ module.exports.excludes = (excludeList) => {
 // the bare appid in the Settings manager.
 const namesFile = () => path.join(path.dirname(exclusionFile), 'exclusion-names.json');
 
+// Marks names that stand in for a file another program holds: never saved over it.
+const UNREAD = Symbol('unread');
+
 function readNames() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(namesFile(), 'utf8'));
+    const parsed = readJsonStoreSync(namesFile());
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch (e) {
-    return {};
+    return { [UNREAD]: true };
   }
 }
 
 function writeNames(names) {
+  if (names[UNREAD]) return;
   try {
-    fs.mkdirSync(path.dirname(exclusionFile), { recursive: true });
-    fs.writeFileSync(namesFile(), JSON.stringify(names, null, 2), 'utf8');
+    writeFileAtomicSync(namesFile(), JSON.stringify(names, null, 2));
   } catch (e) {
     /* names are cosmetic - never fail the caller */
   }

@@ -96,6 +96,15 @@ test('a launch address cannot close its attribute', async () => {
   assert.equal(count(xml, /<action /g), 0);
 });
 
+// Windows refuses the whole document for one of these, so the unlock showed no toast at all.
+test('characters XML does not allow are left out, everything else is kept', async () => {
+  const xml = await xmlFor({ title: 'T\u0000\u000b', message: 'a\u0001b\tc\n\ud83c\udfc6 \ud83c\uffff', attribution: 'via\u001f', icon: 'https://x.example/\u0002a.png', group: { id: '4\u000380', title: 'G\u0004ame' } });
+
+  assert.deepEqual(textsOf(xml), ['T', 'ab\tc\n\ud83c\udfc6 ', 'via']);
+  assert.match(xml, /src="https:\/\/x\.example\/a\.png"/);
+  assert.match(xml, /<header id="480" title="Game"/);
+});
+
 test('an ordinary toast is written exactly as powertoast writes it', async () => {
   const { toXmlString } = await import('powertoast');
   const options = {

@@ -21,8 +21,11 @@ function normalizeToastOptions(options) {
   add elements of its own to the toast. Closed here, before either way of showing a toast.
 */
 const ATTRIBUTE_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const inAttribute = (value) => (typeof value === 'string' ? value.replace(/[&<>"]/g, (char) => ATTRIBUTE_ENTITIES[char]) : value);
-const inCdata = (value) => (typeof value === 'string' ? value.replaceAll(']]>', ']]]]><![CDATA[>') : value);
+// Windows refuses the whole toast for one character XML does not allow (a control code, half an emoji).
+const NOT_XML = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+const xmlText = (value) => (typeof value === 'string' ? value.replace(NOT_XML, '') : value);
+const inAttribute = (value) => (typeof value === 'string' ? xmlText(value).replace(/[&<>"]/g, (char) => ATTRIBUTE_ENTITIES[char]) : value);
+const inCdata = (value) => (typeof value === 'string' ? xmlText(value).replaceAll(']]>', ']]]]><![CDATA[>') : value);
 
 function xmlSafeToastOptions(options) {
   const safe = { ...options };
@@ -31,7 +34,7 @@ function xmlSafeToastOptions(options) {
   const activation = (value) => (typeof value === 'string' ? inAttribute(value) : value && { ...value, launch: inAttribute(value.launch) });
   if ('activation' in safe) safe.activation = activation(safe.activation);
   if (safe.group && typeof safe.group === 'object') {
-    safe.group = { ...safe.group, id: inAttribute(safe.group.id), ...('activation' in safe.group && { activation: activation(safe.group.activation) }) };
+    safe.group = { ...safe.group, id: inAttribute(safe.group.id), title: xmlText(safe.group.title), ...('activation' in safe.group && { activation: activation(safe.group.activation) }) };
   }
   if (Array.isArray(safe.button)) {
     safe.button = safe.button.map((button) =>

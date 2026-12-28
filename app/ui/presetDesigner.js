@@ -2554,7 +2554,7 @@ function createPresetDesigner({
     try {
       const res = await ipcRenderer.invoke('export-preset', request);
       if (res && res.ok) setPresetStatus(`${$('#pd-status').attr('data-exported') || ''} ${res.name}`.trim(), 'ok');
-      else if (!res || !res.canceled) setPresetStatus((($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
+      else if (!res || !res.canceled) setPresetStatus(writeFailureText(res && res.error, t) || (($('#pd-status').attr('data-fail') || '') + (res && res.error ? ': ' + res.error : '')).trim(), 'error');
     } catch (err) {
       debug.log(err);
       setPresetStatus((($('#pd-status').attr('data-fail') || '') + ': ' + err).trim(), 'error');

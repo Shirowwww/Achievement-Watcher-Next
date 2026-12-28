@@ -4800,7 +4800,7 @@ function schemaReaderFor(appid) {
 // The in-game overlay's game, read through the records the last full discovery kept (#245).
 module.exports.getSavedAchievementsForOverlay = async (option, requestedAppid) => {
   const key = await buildDiscoverCacheKey(option);
-  return lastDiscovery.loadGame({
+  const game = await lastDiscovery.loadGame({
     file: lastDiscovery.fileIn(_userDataPath || userDataDir()),
     key,
     appid: requestedAppid.appid,
@@ -4813,6 +4813,9 @@ module.exports.getSavedAchievementsForOverlay = async (option, requestedAppid) =
     },
     log: (line) => debug.log(line),
   });
+  // RPCS3 and shadPS4 number their trophies: the overlay took 0 for a trophy with no name, and pins go by text.
+  for (const achievement of game?.achievement?.list || []) if (achievement?.name != null) achievement.name = String(achievement.name);
+  return game;
 };
 
 // The key a kept discovery is filed under: the settings that decide what a discovery finds.

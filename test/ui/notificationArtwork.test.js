@@ -36,6 +36,14 @@ test('a download that is slow does not hold the popup, and its icon is handed ov
   assert.equal(art.lateIcon.value, icon, 'a popup that waited in the queue can read it without waiting');
 });
 
+test('a popup whose pictures are cached does not overtake the one raised before it', async () => {
+  const shown = [];
+  const fetchIcon = (url) => (url === 'slow' ? later(60, file('slow.jpg')) : Promise.resolve(file('fast.jpg')));
+  const raise = (name, icon) => artwork.loadArtwork({ icon }, '1', { fetchIcon, fastWaitMs: 500 }).then(() => shown.push(name));
+  await Promise.all([raise('last achievement', 'slow'), raise('platinum', 'fast')]);
+  assert.deepEqual(shown, ['last achievement', 'platinum']);
+});
+
 test('a cached icon is there at once and nothing is left pending', async () => {
   const icon = file('cached.jpg');
   const art = await artwork.loadArtwork({ icon: 'a' }, '1', { fetchIcon: async () => icon, fastWaitMs: 500 });

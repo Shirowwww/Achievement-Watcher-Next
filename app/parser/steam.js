@@ -39,7 +39,7 @@ const readAhead = require('../util/readAhead.js');
 const achievementLanguages = require('../util/achievementLanguages.js');
 const cacheFreshness = require('../util/cacheFreshness.js');
 const { realAccountIds } = require('../util/steamUserOptions.js');
-const { iconCacheDir } = require('../util/dataLayout.js');
+const { iconCacheDir, iconCacheFilename } = require('../util/dataLayout.js');
 const emuSave = require(path.join(appPath, 'parser/emuSave.js'));
 const saveState = require(path.join(appPath, 'parser/saveState.js'));
 const ff7 = require(path.join(appPath, 'parser/ff7.js'));
@@ -48,7 +48,7 @@ const saveRoots = require(path.join(appPath, 'parser/saveRoots.js'));
 const uplayR2 = require(path.join(appPath, 'parser/uplayR2.js'));
 const uplayCatalogue = require(path.join(appPath, 'parser/uplayCatalogue.js'));
 const steamAssets = require(path.join(appPath, 'util/steamAssets.js'));
-const { isImageBuffer, usableCachedImageAsync } = require(path.join(appPath, 'util/imageSniff.js'));
+const { isImageBuffer, usableCachedImageAsync, downloadPicture } = require(path.join(appPath, 'util/imageSniff.js'));
 const { userDataDir } = require(path.join(appPath, 'util/userDataPath.js'));
 const { mergeTranslatedAchievements } = require('./achievementTranslations.js');
 const steamSchemaFetch = require(path.join(appPath, 'util/steamSchemaFetch.js'));
@@ -2483,30 +2483,6 @@ async function findStorePageBackground(appid, basename, probe) {
 }
 module.exports.resolveWorkingIconUrl = resolveWorkingIconUrl;
 
-/*
-  The file an icon URL is cached as. Steam puts an icon's identity in its path, so the basename is
-  unique per achievement and is kept exactly as it was. Xbox serves every icon of a game from one
-  `/image` path and carries the identity in the query string: taking the basename collapsed a whole
-  game onto a single cache file that each download overwrote in turn, and the game screen showed 306
-  empty squares. A query means the basename is not the identity, so the query is folded in.
-*/
-const MAX_CACHE_NAME = 64;
-function iconCacheFilename(rawUrl, appID) {
-  const raw = String(rawUrl || '');
-  const mark = raw.indexOf('?');
-  const parsed = path.parse(mark >= 0 ? raw.slice(0, mark) : raw).base;
-  // The folder is the library entry's appid; art of another app (a game sold under a hub appid, a
-  // borrowed Steam cover) shares file names like header.jpg with the entry's own, so it carries its app.
-  const owner = (raw.match(/\/apps\/(\d+)\//) || [])[1];
-  const named = owner && appID != null && String(appID) !== owner ? `${owner}-${parsed}` : parsed;
-  // Sony names some pictures with a 100-character token, which pushed the cached path past Windows'
-  // 260-character limit: the file was saved but the window could not load it.
-  const ext = path.extname(named);
-  const base = named.length > MAX_CACHE_NAME ? `${named.slice(0, 12)}-${require('crypto').createHash('sha1').update(named).digest('hex').slice(0, 16)}${ext}` : named;
-  if (mark < 0) return base;
-  const digest = require('crypto').createHash('sha1').update(raw).digest('hex').slice(0, 16);
-  return `${base || 'icon'}-${digest}`;
-}
 module.exports.iconCacheFilename = iconCacheFilename;
 
 module.exports.fetchIcon = async (url, appID) => {
@@ -2553,11 +2529,7 @@ module.exports.fetchIcon = async (url, appID) => {
     if (await usableCachedImageAsync(filePath)) {
       return filePath;
     } else {
-      // Only name the file when iconCacheFilename changed it (a query, another app's art): left to
-      // itself the downloader derives the same basename Steam has always been cached under.
-      const named = filename !== path.posix.basename(validUrl) ? { filename } : {};
-      const saved = (await request.download(validUrl, cache, { validateFileSize: false, ...named })).path;
-      if (await usableCachedImageAsync(saved)) return saved;
+      if (await downloadPicture(request.download, validUrl, filePath)) return filePath;
       debug.log(`[${appID}] ${validUrl} did not download as a picture - not cached`);
       return validUrl;
     }

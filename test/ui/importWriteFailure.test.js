@@ -27,7 +27,7 @@ test('only a full disk or a refused write is called a write failure', () => {
   for (const other of ['not-an-image', 'invalid-manifest', '', undefined]) assert.equal(writeFailureText(other, t), '');
 });
 
-function presetImageHandler(root, picked) {
+function presetLibraryHandler(channel, root, picked) {
   const handlers = {};
   const electron = {
     app: { on() {} },
@@ -39,24 +39,28 @@ function presetImageHandler(root, picked) {
   const file = path.join(appDir, 'electron', 'presetLibrary.js');
   try {
     delete require.cache[file];
-    require(file).register({ debug: { log() {} }, t, userPresetImagesDir: () => path.join(root, 'images') });
+    require(file).register({ debug: { log() {} }, t, userPresetImagesDir: () => path.join(root, 'images'), userSoundsDir: () => path.join(root, 'sounds') });
   } finally {
     Module._load = load;
   }
-  return handlers['import-preset-image'];
+  return handlers[channel];
 }
 
-test('a background picture that cannot be written answers with the reason', async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-write-'));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const picked = path.join(root, 'wall.png');
-  fs.writeFileSync(picked, 'x');
-  const handler = presetImageHandler(root, picked);
-  context.mock.method(fs, 'copyFileSync', () => {
-    throw new Error(FULL);
+for (const [channel, file] of [['import-preset-image', 'wall.png'], ['import-sound', 'ding.wav']]) {
+  test(`${channel} answers with the name it kept, or the reason nothing was`, async (context) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-write-'));
+    context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const picked = path.join(root, file);
+    fs.writeFileSync(picked, 'x');
+    const handler = presetLibraryHandler(channel, root, picked);
+    assert.deepEqual(await handler(), { ok: true, name: file });
+    fs.writeFileSync(picked, 'y');
+    context.mock.method(fs, 'copyFileSync', () => {
+      throw new Error(FULL);
+    });
+    assert.deepEqual(await handler(), { ok: false, error: FULL });
   });
-  assert.deepEqual(await handler(), { ok: false, error: FULL });
-});
+}
 
 test('a theme import on a full disk does not call the file invalid', () => {
   const source = between(read('ui/settings.js'), 'function themeErrorText(', '// What Export and Publish package, or null');

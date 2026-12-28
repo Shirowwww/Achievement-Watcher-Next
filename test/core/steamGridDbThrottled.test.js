@@ -159,3 +159,30 @@ test('an answer cut on its way is asked again, whichever it was', async () => {
     assert.equal((await sgdb.fetchSteamGridDbIcon(name, appid)).url, 'https://cdn/icon.png', route);
   }
 });
+
+test('replies that are no JSON stop the questions, as a dead network does', async () => {
+  throttled = () => false;
+  cutShort = () => true;
+  for (let game = 1; game <= 10; game += 1) await sgdb.fetchSteamGridDbIcon(`Game ${game}`, String(game));
+  assert.equal(asked.length, 3);
+});
+
+test('one good answer starts the count again, and a paused SteamGridDB is a network error, not "no cover"', async () => {
+  throttled = () => false;
+  const ask = async (appid, unreadable) => {
+    cutShort = () => unreadable;
+    return sgdb.fetchSteamGridDbIcon('', String(appid)); // no name: one question, not two
+  };
+  await ask(1, true);
+  await ask(2, true);
+  assert.equal((await ask(3, false)).url, 'https://cdn/icon.png');
+  await ask(4, true);
+  await ask(5, true);
+  assert.equal((await ask(6, false)).url, 'https://cdn/icon.png', 'two failures since the good answer: still asked');
+
+  for (const appid of [7, 8, 9]) await ask(appid, true);
+  const before = asked.length;
+  cutShort = () => false;
+  assert.deepEqual(await sgdb.fetchSteamGridDbCovers('Synthetic', 1, 'portrait', '480', { withStatus: true }), { covers: [], networkError: true });
+  assert.equal(asked.length, before, 'paused: nothing is asked');
+});

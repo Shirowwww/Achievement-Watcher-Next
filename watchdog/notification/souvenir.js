@@ -23,9 +23,22 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 
 // Never overwrite an earlier souvenir: several achievements can unlock within the same second, and
 // the same one can be unlocked again after a reset.
-function uniquePath(dir, base, ext = '.png') {
+function uniquePath(dir, base, ext = '.png', taken = fs.existsSync) {
   let file = path.join(dir, `${base}${ext}`);
-  for (let n = 2; fs.existsSync(file) && n < 1000; n++) file = path.join(dir, `${base} (${n})${ext}`);
+  for (let n = 2; taken(file) && n < 1000; n++) file = path.join(dir, `${base} (${n})${ext}`);
+  return file;
+}
+
+// The paths given out for one second: a clip, or a screenshot being taken, is not on disk yet.
+const given = { stamp: '', files: new Set() };
+
+function reservePath(dir, name, stamp, ext) {
+  if (given.stamp !== stamp) {
+    given.stamp = stamp;
+    given.files.clear();
+  }
+  const file = uniquePath(dir, `${name} - ${stamp}`, ext, (candidate) => given.files.has(candidate.toLowerCase()) || fs.existsSync(candidate));
+  given.files.add(file.toLowerCase());
   return file;
 }
 
@@ -151,7 +164,7 @@ function souvenirPath({ game, achievement, dir } = {}, ext = '.png', { create = 
   const baseDir = dir && String(dir).trim() ? String(dir).trim() : defaultDir();
   const gameDir = path.join(baseDir, sanitize(game));
   if (create) fs.mkdirSync(gameDir, { recursive: true });
-  return uniquePath(gameDir, sanitize(achievement) + ' - ' + localStamp(), ext);
+  return reservePath(gameDir, sanitize(achievement), localStamp(), ext);
 }
 
 // Capture the full desktop and write it to <dir>/<game>/<achievement> - <date>.png. Returns the path or null.

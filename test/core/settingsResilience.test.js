@@ -145,3 +145,16 @@ test('a settings file that stays locked is never replaced by the defaults, at lo
   await settings.save(settings.load());
   assert.equal(settings.load().general.theme, 'user:MyTheme', 'once read again, it saves as usual');
 });
+
+// A capture folder on a network share came back as \NAS\share, so the captures went to the local disk.
+test('a network folder or a doubled backslash comes back from the file as it was saved', async () => {
+  withConfig(COMPLETE);
+  const options = settings.load();
+  for (const dir of ['\\\\NAS\\share\\captures', '\\\\NAS\\a=b', 'D:\\\\clips\\\\', 'D:\\clips\\#best', 'D:\\a\\;b', 'D:\\clips\\']) {
+    options.souvenir.dir = dir;
+    await settings.save(options);
+    assert.equal(settings.load().souvenir.dir, dir);
+    await settings.save(settings.load());
+    assert.equal(settings.load().souvenir.dir, dir, 'and it stays so at the next save');
+  }
+});

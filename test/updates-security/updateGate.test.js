@@ -142,7 +142,7 @@ test('a running game holds the check back, and a finished session asks again', (
   const init = fs.readFileSync(path.join(appRoot, 'electron', 'init.js'), 'utf8');
   const check = init.slice(init.indexOf('function runUpdateCheck('), init.indexOf('function scheduleUpdateCheck('));
   assert.match(check, /if \(isGameRunning\(\)\) \{[^}]*updateHeldForGame = true;/, 'no network and no dialog during a game');
-  const activity = init.slice(init.indexOf('function setGameActivity('), init.indexOf('const minimist'));
+  const activity = init.slice(init.indexOf('function setGameActivity('), init.indexOf("const { spawn } = require('child_process')"));
   assert.match(activity, /if \(updatePromptOpen \|\| updateHeldForGame\) \{\s*updateHeldForGame = false;\s*scheduleUpdateCheck\(updateGate\.INTERVALS\.afterGame\);/);
   assert.equal((activity.match(/scheduleUpdateCheck\(/g) || []).length, 1, 'a game ending with nothing held back fires nothing');
 });
@@ -186,7 +186,7 @@ test('the pending offer is reminded, stays on screen and is listed in the tray',
   assert.match(schedule, /if \(updatePromptOpen\) \{\s*remindPendingUpdateOffer\(\);/);
   const announce = init.slice(init.indexOf('function announceUpdateOffer('), init.indexOf('function openReleasePage('));
   assert.match(announce, /timeoutType: 'never'/);
-  const activity = init.slice(init.indexOf('function setGameActivity('), init.indexOf('const minimist'));
+  const activity = init.slice(init.indexOf('function setGameActivity('), init.indexOf("const { spawn } = require('child_process')"));
   assert.match(activity, /lastGameEndedAt = Date\.now\(\)/);
   const menu = init.slice(init.indexOf('function rebuildTrayMenu('), init.indexOf('function createTray('));
   assert.match(menu, /currentUpdateStatus\.phase === 'available'/);

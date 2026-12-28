@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { makeTempDir } = require('../helpers/tempDir');
+const { whileDiskFull } = require('../helpers/failingFile.js');
 
 const blacklist = require('../../app/parser/blacklist.js');
 
@@ -68,4 +69,15 @@ test('hiding a first game with no list yet creates it, and leaves no temporary f
 
   assert.deepEqual(JSON.parse(fs.readFileSync(files.exclusion, 'utf8')), [111]);
   assert.deepEqual(fs.readdirSync(path.dirname(files.exclusion)).filter((name) => name.endsWith('.tmp')), []);
+});
+
+test('the names of the hidden games survive a full disk and a locked file', async () => {
+  const files = freshProfile({ hidden: [111] });
+  const names = path.join(path.dirname(files.exclusion), 'exclusion-names.json');
+  await blacklist.setName(111, 'One');
+
+  await whileDiskFull(() => blacklist.setName(222, 'Two'));
+  await whileLocked(names, () => blacklist.setName(333, 'Three'));
+
+  assert.deepEqual(JSON.parse(fs.readFileSync(names, 'utf8')), { 111: 'One' });
 });

@@ -25,6 +25,7 @@ let bridge = null;
   paired with `auth`.
 */
 const LOOPBACK = '127.0.0.1';
+const PORT_RETRY_MS = 15 * 1000;
 
 // Split out so the default can be asserted without starting a server (watchdog/test/websocketBind).
 function resolveOptions(option = {}) {
@@ -76,18 +77,23 @@ module.exports = (option = {}) => {
     res.end('Not found');
   });
 
-  server.listen({ port: options.port, host: options.host });
+  const listen = () => server.listen({ port: options.port, host: options.host });
+  listen();
   test.prepare().catch((err) => debug.warn(`[Toast] background preparation failed: ${err && (err.message || err)}`));
 
   WebSocket = new ws.Server({ noServer: true });
 
-  debug.log(`Websocket listening on ${options.host}:${options.port}...`);
+  server.on('listening', () => debug.log(`Websocket listening on ${options.host}:${options.port}...`));
 
   // A busy port (another app, or an orphaned Watchdog holding 8082) must not crash-loop the
-  // whole monitor: websocket broadcast is an optional transport, so log and keep running.
+  // whole monitor: websocket broadcast is an optional transport, so log and keep running. The port is
+  // asked for again, as its holder is often the Watchdog this one replaces, about to end.
+  let busyLogged = false;
   server.on('error', (err) => {
     if (err && err.code === 'EADDRINUSE') {
-      debug.error(`Websocket server error: port ${options.port} is already in use - continuing without websocket broadcast`);
+      if (!busyLogged) debug.error(`Websocket server error: port ${options.port} is already in use - continuing without websocket broadcast until it is free`);
+      busyLogged = true;
+      setTimeout(listen, PORT_RETRY_MS).unref();
       return;
     }
     debug.error(`Websocket server error: ${err}`);
@@ -227,6 +233,7 @@ module.exports.upgradeRefusal = upgradeRefusal;
 module.exports.isDeckyRequest = isDeckyRequest;
 module.exports.isDeckyListening = isDeckyListening;
 module.exports.LOOPBACK = LOOPBACK;
+module.exports.PORT_RETRY_MS = PORT_RETRY_MS;
 
 module.exports.noteForSteamBridge = (message) => {
   try {

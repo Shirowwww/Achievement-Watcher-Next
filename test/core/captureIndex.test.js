@@ -70,6 +70,24 @@ test('an index that cannot be read is never saved back empty', (t) => {
   assert.ok(fs.statSync(path.join(userData, 'cfg', 'captureIndex.json')).isDirectory());
 });
 
+test('a capture is recorded although an antivirus holds the index for a moment', (t) => {
+  const userData = path.join(sandbox(t), 'profile');
+  const file = (name) => path.join(userData, name);
+  captureIndex.record(userData, { appid: '1', name: 'A', kind: 'screenshot', file: file('a.png') });
+  for (const name of ['renameSync', 'readFileSync']) {
+    const real = fs[name];
+    let refusals = 2;
+    t.mock.method(fs, name, (...args) => {
+      if (refusals-- > 0) throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' });
+      return real(...args);
+    });
+  }
+
+  captureIndex.record(userData, { appid: '1', name: 'B', kind: 'screenshot', file: file('b.png') });
+
+  assert.deepEqual(Object.keys(captureIndex.readIndex(userData).games['1']), ['A', 'B']);
+});
+
 test('a record without an achievement, a kind or an absolute path is refused', (t) => {
   const userData = path.join(sandbox(t), 'profile');
   const file = path.join(userData, 'a.png');

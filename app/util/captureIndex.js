@@ -3,11 +3,12 @@
 /*
   Which screenshot or clip belongs to which achievement. The Watchdog records each file as it asks
   for it, so the viewer never has to guess from a file name; captures older than this index are
-  still found by their name (findCaptures). Loaded by the Watchdog, so it requires only fs and path.
+  still found by their name (findCaptures). Loaded by the Watchdog: nothing here may need Electron.
 */
 
 const fs = require('fs');
 const path = require('path');
+const { readFileRetrySync, writeFileAtomicSync } = require('./replaceFile.js');
 
 const INDEX_FILE = 'cfg/captureIndex.json';
 const INDEX_VERSION = 1;
@@ -91,7 +92,7 @@ function kindOf(file) {
 function readIndex(userData, { strict = false } = {}) {
   let text;
   try {
-    text = fs.readFileSync(indexPath(userData), 'utf8');
+    text = (strict ? readFileRetrySync : fs.readFileSync)(indexPath(userData), 'utf8');
   } catch (err) {
     if (err.code === 'ENOENT' || !strict) return emptyIndex();
     throw err;
@@ -105,17 +106,7 @@ function readIndex(userData, { strict = false } = {}) {
 }
 
 function writeIndex(userData, index) {
-  const file = indexPath(userData);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temporary, JSON.stringify(index), 'utf8');
-  try {
-    fs.renameSync(temporary, file);
-  } catch (err) {
-    // An antivirus holding the index makes the rename fail: no stray copy is left behind.
-    fs.rmSync(temporary, { force: true });
-    throw err;
-  }
+  writeFileAtomicSync(indexPath(userData), JSON.stringify(index));
 }
 
 // Read just before writing, so nothing recorded since the last read is lost.

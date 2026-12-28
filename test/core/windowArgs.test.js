@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { normalizeWindowArgs } = require('../../app/util/windowArgs.js');
+const { normalizeWindowArgs, readWindowArgs } = require('../../app/util/windowArgs.js');
 
 test('normalizes case-folded notification arguments from a second instance', () => {
   const args = normalizeWindowArgs({
@@ -37,6 +37,14 @@ test('every camel-cased switch the Watchdog sends a popup survives the case-fold
     const args = normalizeWindowArgs({ [name.toLowerCase()]: 'value' });
     assert.equal(args[name], 'value', `--${name} is lost when Windows case-folds it`);
   }
+});
+
+test('a title or description made of digits is shown as it is written', () => {
+  const args = readWindowArgs(['--appid=480', '--displayName=0451', '--description=1.50', '--gameDisplayName=007', '--progressMax=10']);
+  assert.deepEqual([args.displayName, args.description, args.gameDisplayName], ['0451', '1.50', '007']);
+  assert.deepEqual([args.appid, args.progressMax], [480, 10], 'the numbers stay numbers');
+  assert.equal(readWindowArgs(['--displayname=0451']).displayName, '0451', 'case-folded too');
+  assert.equal(readWindowArgs(['--wintype=overlay']).description, undefined);
 });
 
 test('keeps an explicitly camel-cased argument over a case-folded duplicate', () => {

@@ -1,6 +1,8 @@
 'use strict';
 
 const fs = require('fs');
+const path = require('path');
+const { renameRetry } = require('./replaceFile.js');
 
 // Whether bytes are a whole picture: a portal page or half a file cached under an icon's name
 // would be served in its place for as long as the file exists.
@@ -130,4 +132,22 @@ async function usableCachedImageAsync(file) {
   return false;
 }
 
-module.exports = { isImageBuffer, isImageFile, usableCachedImage, usableCachedImageAsync };
+let downloads = 0;
+
+/*
+  `file` once the picture is there, '' when what came is no picture. It has a name of its own until it
+  is whole: the app and the Watchdog fetch the same one together, and each removes a half-written file.
+*/
+async function downloadPicture(download, url, file) {
+  const part = `${file}.${process.pid}-${++downloads}.part`;
+  try {
+    await download(url, path.dirname(file), { validateFileSize: false, filename: path.basename(part) });
+    if (!(await isImageFileAsync(part))) return '';
+    renameRetry(part, file);
+    return file;
+  } finally {
+    await fs.promises.rm(part, { force: true }).catch(() => {});
+  }
+}
+
+module.exports = { isImageBuffer, isImageFile, usableCachedImage, usableCachedImageAsync, downloadPicture };

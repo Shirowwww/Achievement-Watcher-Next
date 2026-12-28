@@ -93,7 +93,7 @@ function trayPoll(overrides = {}) {
   vm.runInContext(
     `let bgAutoFixInFlight = false;
     const isGameRunning = () => gamesRunning > 0;
-    ${section(initJs, 'function setGameActivity(count)', 'const minimist')}
+    ${section(initJs, 'function setGameActivity(count)', "const { spawn } = require('child_process')")}
     ${section(initJs, '// When the window was last put away', 'function scheduleBackgroundAutoFix')}`,
     context
   );
