@@ -136,3 +136,23 @@ test('the collections menu says it is open, and closes on Escape or on a click e
   assert.deepEqual([closed.expanded, closed.menu], ['false', false]);
   await page.close();
 });
+
+test('a new collection whose picture is refused is created once, on the next try', async (t) => {
+  const page = await open(t, menuHarness);
+  if (!page) return;
+  const made = await page.evaluate(() => {
+    window.modules.remote.getCurrentWindow = () => null;
+    $('#sort-box .collection-filter').trigger('click');
+    $('.collection-menu-row[role="menuitem"]').trigger('click');
+    const box = document.querySelector('.aw-collection-editor');
+    box.querySelector('.aw-prompt-input').value = 'Finished';
+    box.querySelector('.aw-collection-drop').click();
+    box.querySelector('.aw-prompt-button.primary').click();
+    const refused = { saved: window.saved.collections.length, open: !box.closest('.is-closing') };
+    box.querySelector('.aw-collection-drop-clear').click();
+    box.querySelector('.aw-prompt-button.primary').click();
+    return { refused, saved: window.saved.collections.map((collection) => collection.name) };
+  });
+  assert.deepEqual(made, { refused: { saved: 0, open: true }, saved: ['Finished'] });
+  await page.close();
+});

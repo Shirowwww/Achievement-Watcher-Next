@@ -2563,6 +2563,7 @@ async function resolveImagesForGame(arg) {
       const variants = steamGridDbNameVariants(gameName);
       const shortest = variants[variants.length - 1];
       const searchRes = await sgdb(`${BASE_URL}/search/autocomplete/${encodeURIComponent(shortest)}`);
+      if (steamGridDbRefused(searchRes)) answered = false;
       const searchData = await searchRes.json();
       game = pickSteamGridDbGame(searchData?.data, shortest, { relaxed: true, launchYear });
       if (game) matchedName = `${shortest} (relaxed)`;
@@ -4179,7 +4180,7 @@ async function fetchSteamDbAssets(appid, { needIcons = false } = {}) {
       await page.setUserAgent(
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121 Safari/537.36'
       );
-      await page.goto(`https://steamdb.info/app/${id}/info/`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      const response = await page.goto(`https://steamdb.info/app/${id}/info/`, { waitUntil: 'domcontentloaded', timeout: 45000 });
       // The assets table is server-rendered, resolving immediately when present. The timeout is paid
       // in full only by a game that has none, and only once now that misses are cached.
       await page
@@ -4193,6 +4194,14 @@ async function fetchSteamDbAssets(appid, { needIcons = false } = {}) {
       });
       const urls = steamdbCover.coversFromHtml(id, assets || full);
       const icons = steamdbCover.iconsFromHtml(id, full);
+      // SteamDB's "are you human" page or an error page: it says nothing about this game's artwork, and
+      // the next game would get the same one.
+      const refused = response && !response.ok() && response.status() !== 404;
+      if (refused && urls.length === 0 && icons.length === 0) {
+        debug.log(`[${id}] SteamDB covers: refused (HTTP ${response.status()}), not kept`);
+        steamdbCoversCircuit.pause(STEAMDB_COVERS_COOLDOWN_MS);
+        return { ...empty, failed: true };
+      }
       steamdbCoversCircuit.recordSuccess();
       // A page that loaded and listed nothing is a real answer: cache it (shorter TTL). Only a reached
       // page may write a miss, a failed navigation leaves the cache alone.
@@ -4331,7 +4340,8 @@ const SGDB_COVER_PAGES = 2; // the API serves 50 grids per page
 const SGDB_COVER_LIMIT = 48;
 const SGDB_COVERS_TTL = 30 * 24 * 60 * 60 * 1000;
 
-/* Resolve a SteamGridDB game id from a Steam appid: an identity mapping, not a guess, so it sidesteps
+/* An answer that cannot be read was cut on its way: it throws, and counts as a network failure.
+   Resolve a SteamGridDB game id from a Steam appid: an identity mapping, not a guess, so it sidesteps
    title matching (SteamGridDB sometimes lists a game under a shorter name than Steam does). The title
    matcher stays strict and is only reached for sources with no Steam appid. Null cached too. */
 const steamgriddbIdDir = path.join(userData, 'steam_cache', 'steamgriddb_ids');
@@ -4363,7 +4373,7 @@ async function fetchSteamGridDbGameIdBySteamAppid(steamAppid, options = {}) {
     sgdbCircuit.recordSuccess();
     if (steamGridDbRefused(res)) return withStatus ? { value: null, networkError: true } : null;
     if (res.ok) {
-      const body = await res.json().catch(() => null);
+      const body = await res.json();
       const game = body && body.success && body.data;
       if (game && game.id) resolved = { gameId: Number(game.id), name: String(game.name || '') };
     }
@@ -4523,15 +4533,16 @@ async function resolveSteamGridDbGameId(name, steamAppid, context, launchYear = 
   if (!name) return { gameId: 0, networkError };
   if (steamGridDbUnavailable()) return { gameId: 0, networkError: true };
   let searchRes;
+  let search = null;
   try {
     searchRes = await steamGridDbFetch(`${BASE_URL}/search/autocomplete/${encodeURIComponent(name)}`);
     sgdbCircuit.recordSuccess();
+    if (searchRes.ok) search = await searchRes.json();
   } catch (err) {
     recordSteamGridDbFailure(err, `${context} search "${name}"`);
     return { gameId: 0, networkError: true };
   }
   if (!searchRes.ok) return { gameId: 0, networkError: networkError || steamGridDbRefused(searchRes) };
-  const search = await searchRes.json().catch(() => null);
   const match = pickSteamGridDbGame(search && search.data, name, { launchYear });
   return { gameId: match && match.id ? Number(match.id) : 0, networkError };
 }
@@ -4548,7 +4559,7 @@ async function fetchSteamGridDbGrids(name, orientation, steamAppid = '', launchY
   const pages = await Promise.all(
     Array.from({ length: SGDB_COVER_PAGES }, (unused, page) =>
       sgdb(`${BASE_URL}/grids/game/${game.id}?dimensions=${dimensions}&page=${page}`)
-        .then(async (res) => ({ body: res.ok ? await res.json().catch(() => null) : null, networkError: steamGridDbRefused(res) }))
+        .then(async (res) => ({ body: res.ok ? await res.json() : null, networkError: steamGridDbRefused(res) }))
         .catch(() => ({ body: null, networkError: true }))
     )
   );
@@ -4561,7 +4572,8 @@ async function fetchSteamGridDbGrids(name, orientation, steamAppid = '', launchY
     let anyBody = null;
     try {
       const anyRes = await sgdb(`${BASE_URL}/grids/game/${game.id}`);
-      anyBody = anyRes.ok ? await anyRes.json().catch(() => null) : null;
+      networkError = networkError || steamGridDbRefused(anyRes);
+      anyBody = anyRes.ok ? await anyRes.json() : null;
     } catch {
       networkError = true;
     }
@@ -4723,7 +4735,7 @@ async function fetchSteamGridDbIcon(gameName, steamAppid = '', platform = '') {
       const res = await steamGridDbFetch(`${BASE_URL}/icons/game/${resolved.gameId}?types=static`);
       sgdbCircuit.recordSuccess();
       if (steamGridDbRefused(res)) return null;
-      const body = res.ok ? await res.json().catch(() => null) : null;
+      const body = res.ok ? await res.json() : null;
       icon = pickSquareIcon(body && body.data);
     }
   } catch (err) {
@@ -4759,7 +4771,7 @@ async function fetchSteamGridDbIcons(gameName, steamAppid = '', platform = '') {
     if (!resolved.gameId) return { icons: [], networkError: resolved.networkError === true };
     const res = await steamGridDbFetch(`${BASE_URL}/icons/game/${resolved.gameId}?types=static`);
     sgdbCircuit.recordSuccess();
-    const body = res.ok ? await res.json().catch(() => null) : null;
+    const body = res.ok ? await res.json() : null;
     const list = Array.isArray(body && body.data) ? body.data : [];
     const icons = list
       // .ico and animated .webp are read by neither the picker's preview nor the preset that would
@@ -4768,7 +4780,7 @@ async function fetchSteamGridDbIcons(gameName, steamAppid = '', platform = '') {
       .sort((a, b) => (Number(b.width) || 0) - (Number(a.width) || 0))
       .slice(0, SGDB_ICON_PICKER_LIMIT)
       .map((asset) => ({ url: String(asset.url), thumb: String(asset.thumb || asset.url) }));
-    return { icons, networkError: false };
+    return { icons, networkError: steamGridDbRefused(res) };
   } catch (err) {
     if (!recordSteamGridDbFailure(err, `icon picker "${name || appid}"`)) {
       debug.log(`[steamgriddb] icon picker list failed for "${name || appid}": ${err.message || err}`);

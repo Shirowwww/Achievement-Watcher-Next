@@ -29,7 +29,10 @@ function writeCache(cacheFile, cache) {
 async function lookup(id, identity) {
   const artifact = await identity.resolveEpicArtifactIdentity(id);
   if (artifact && artifact.displayName) return artifact.displayName;
-  return identity.resolveEpicNamespaceName((artifact && artifact.namespace) || id);
+  const name = await identity.resolveEpicNamespaceName((artifact && artifact.namespace) || id);
+  // Refused is not unknown: thrown, so that it is not remembered.
+  if (!name && artifact && artifact.nameUnanswered) throw new Error('EGData item lookup unanswered');
+  return name;
 }
 
 async function resolveEpicTitle(id, { cacheFile, now = Date.now, identity = epicIdentity } = {}) {

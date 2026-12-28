@@ -56,8 +56,9 @@ async function egdataGet(pathname, { timeoutMs = 15000 } = {}) {
       headers: { Accept: 'application/json', 'User-Agent': 'Achievement-Watcher' },
       signal: controller.signal,
     });
-    const data = await res.json().catch(() => null);
-    return { status: res.status, data };
+    // A body cut on its way throws: kept as an empty answer, the name stayed unknown for days.
+    const answered = res.status >= 200 && res.status < 300;
+    return { status: res.status, data: answered ? await res.json() : null };
   } finally {
     clearTimeout(timer);
   }
@@ -84,6 +85,7 @@ async function resolveEpicArtifactIdentityUncached(sourceId, options) {
   const catalogItemId = cleanId(asset.itemId || asset.catalogItemId || asset.catalog_item_id);
   let namespace = cleanId(asset.namespace || asset.catalogNamespace || asset.catalog_namespace);
   let displayName = '';
+  let nameUnanswered = false;
 
   if (catalogItemId) {
     try {
@@ -92,13 +94,14 @@ async function resolveEpicArtifactIdentityUncached(sourceId, options) {
         const item = unwrapPayload(itemRes.data);
         displayName = pickDisplayName(item);
         if (!namespace) namespace = cleanId(item?.namespace || item?.catalogNamespace || item?.catalog_namespace);
-      }
+      } else if (itemRes.status !== 404) nameUnanswered = true;
     } catch {
+      nameUnanswered = true;
       /* the asset lookup alone is still useful (namespace/artifactId) - displayName is best-effort */
     }
   }
 
-  return { sourceId: id, artifactId, catalogItemId, namespace, displayName };
+  return { sourceId: id, artifactId, catalogItemId, namespace, displayName, nameUnanswered };
 }
 
 // Resolves + caches (positive/negative TTL, bounded LRU-ish eviction). Concurrent callers for the
@@ -118,7 +121,8 @@ async function resolveEpicArtifactIdentity(sourceId, options = {}) {
     throw err;
   });
   cacheEntry.promise = pending.then((identity) => {
-    cacheEntry.expiresAt = Date.now() + (identity ? POSITIVE_CACHE_TTL_MS : NEGATIVE_CACHE_TTL_MS);
+    // Without the name it was refused, the identity is asked for again soon.
+    cacheEntry.expiresAt = Date.now() + (identity && !identity.nameUnanswered ? POSITIVE_CACHE_TTL_MS : NEGATIVE_CACHE_TTL_MS);
     return identity;
   });
   identityCache.set(key, cacheEntry);

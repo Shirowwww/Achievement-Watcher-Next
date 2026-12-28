@@ -216,3 +216,12 @@ test('a broken schema is rebuilt but keeps the counter links it had', () => {
   assert.equal(entries.length, 1);
   assert.equal(entries[0].progress.value.operand1, 'e');
 });
+
+test('an icon the schema places outside its folder is not downloaded there', () => {
+  const steamSettings = path.join(tmp, 'outside', 'steam_settings');
+  const entries = ['../../elsewhere.jpg', 'img/inside.jpg'].map((icon, index) => ({ name: `ACH_${index}`, icon }));
+  const schemaList = entries.map(({ name }) => ({ name, icon: steamUrl(name) }));
+  const { jobs, skipped } = gbeSchema.missingIcons({ steamSettings, entries, schemaList });
+  assert.deepEqual(jobs.map((job) => job.file), [path.join(steamSettings, 'img', 'inside.jpg')]);
+  assert.equal(skipped, 3, 'the bar still counts every slot');
+});

@@ -16,6 +16,7 @@ const RELEASE_ICONS = 'https://raw.githubusercontent.com/zolaware/reblue/v1.3.1/
 const MAX_SECTION_BYTES = 64 * 1024 * 1024;
 const MAX_ICON_BYTES = 1024 * 1024;
 const CACHE_FILE = 'reblue-icons.json';
+const FETCH_TIMEOUT_MS = 15000;
 
 const BONUS = Object.freeze([
   { id: 0x10001, name: 'Where is the bathroom?', description: 'Where does Zola sh**? (Dedicated to InfernoZotza)', points: 69 },
@@ -112,7 +113,7 @@ async function fetchMissingIcons(ids, iconDir, fetchImpl) {
   fs.mkdirSync(iconDir, { recursive: true });
   for (const id of missing) {
     try {
-      const response = await fetchImpl(`${RELEASE_ICONS}/${iconName(id)}`);
+      const response = await fetchImpl(`${RELEASE_ICONS}/${iconName(id)}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (!response.ok) continue;
       const picture = Buffer.from(await response.arrayBuffer());
       if (picture.length <= MAX_ICON_BYTES && isImageBuffer(picture)) fs.writeFileSync(iconPath(iconDir, id), picture);

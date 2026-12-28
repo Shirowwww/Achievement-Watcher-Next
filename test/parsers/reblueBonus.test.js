@@ -136,7 +136,8 @@ test('another title, or Blue Dragon without re:Blue, has no bonus', async (t) =>
 test('without its executable, the pictures are fetched once from the release', async (t) => {
   const game = install(t, null);
   const asked = [];
-  const fetchImpl = async (url) => {
+  const fetchImpl = async (url, init) => {
+    assert.ok(init.signal instanceof AbortSignal, 'a server that never answers cannot hold the scan');
     asked.push(url);
     return { ok: true, arrayBuffer: async () => picture(url) };
   };

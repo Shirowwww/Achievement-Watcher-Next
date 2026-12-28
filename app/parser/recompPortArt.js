@@ -97,11 +97,17 @@ async function fetchFromRepository(port, missing) {
     for (const [file, entry] of missing) if (Array.isArray(entry.icon) && entry.icon.length === 2) writeFile(file, cellSvg(sheet, entry.icon.map(Number), cell));
     return;
   }
+  let failure = null;
   for (let index = 0; index < missing.length; index += FETCHES_AT_ONCE) {
     const batch = missing.slice(index, index + FETCHES_AT_ONCE);
-    const pictures = await Promise.all(batch.map(([, entry]) => download(`${url}${entry.icon}.png`)));
-    batch.forEach(([file], position) => writeFile(file, pictures[position]));
+    const answers = await Promise.allSettled(batch.map(([, entry]) => download(`${url}${entry.icon}.png`)));
+    const refused = answers.filter((answer) => answer.status === 'rejected');
+    batch.forEach(([file], position) => answers[position].status === 'fulfilled' && writeFile(file, answers[position].value));
+    if (refused.length > 0) failure = refused[0].reason;
+    // A picture the server does not have leaves the others to fetch; no answer at all ends it here.
+    if (refused.length === batch.length) break;
   }
+  if (failure) throw failure;
 }
 
 /*

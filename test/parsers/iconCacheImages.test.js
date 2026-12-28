@@ -28,12 +28,20 @@ const PORTAL = Buffer.from('<!doctype html><title>Sign in to the network</title>
 function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
+      if (req.url.startsWith('/silent') && req.method === 'GET') {
+        // No length, which the downloader refuses; its second try, a fetch, is never answered.
+        if (!req.headers['sec-fetch-mode']) res.writeHead(200, { 'content-type': 'image/png' }).end(PNG);
+        return;
+      }
       const body = req.url.startsWith('/good') ? PNG : PORTAL;
       res.writeHead(200, { 'content-type': req.url.startsWith('/good') ? 'image/png' : 'image/jpeg', 'content-length': body.length });
       res.end(req.method === 'HEAD' ? undefined : body);
     });
     server.listen(0, '127.0.0.1', () =>
-      resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((done) => server.close(done)) })
+      resolve({
+        url: `http://127.0.0.1:${server.address().port}`,
+        close: () => new Promise((done) => (server.close(done), server.closeAllConnections())),
+      })
     );
   });
 }
@@ -132,4 +140,14 @@ test('the asynchronous cache check gives the same answers as the synchronous one
   const folder = path.join(dir, 'folder.png');
   fs.mkdirSync(folder);
   assert.equal(await usableCachedImageAsync(folder), false);
+});
+
+test('a server that accepts and never answers does not hold the icon for good', async (t) => {
+  const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+  t.mock.method(AbortSignal, 'timeout', () => realTimeout(50));
+  const url = `${server.url}/silent/icon.png`;
+  let timer;
+  const tooLong = new Promise((resolve) => (timer = setTimeout(resolve, 20000, 'still waiting')));
+  assert.equal(await Promise.race([steam.fetchIcon(url, '9007'), tooLong]), url);
+  clearTimeout(timer);
 });

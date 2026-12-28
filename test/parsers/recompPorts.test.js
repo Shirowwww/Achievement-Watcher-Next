@@ -261,6 +261,19 @@ test("Ghostship's pictures and SMB1R's sheet come from their repository, once, a
   assert.equal(urls.filter((url) => url.endsWith('AchievementIcons.png')).length, 1, 'one sheet for every achievement');
 });
 
+test('one picture the repository does not have leaves the others in place, and only it is asked for again', async (t) => {
+  const { ports } = profile(t);
+  const urls = stubFetch(t, (url) => (url.endsWith('/stars.1.png') ? new Error('HTTP 404') : png(64, 64)));
+  const install = makeTempDir('aw-recomp-one-missing-');
+  write(path.join(install, 'Ghostship.exe'), '');
+  const [ghostship] = ports.scan(install);
+  const loaded = await ports.getGameData(ghostship.data);
+  const without = loaded.achievement.list.filter((entry) => entry.icon === '');
+  assert.deepEqual(without.map((entry) => entry.name), ['Get1Star']);
+  assert.equal(loaded.artPending, true);
+  assert.ok(urls.length > 5);
+});
+
 test('offline, the list comes without pictures and the download is not retried at once', async (t) => {
   const { ports } = profile(t);
   const urls = stubFetch(t, () => new Error('offline'));

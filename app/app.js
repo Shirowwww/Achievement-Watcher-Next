@@ -44,6 +44,7 @@ const { focusAchievementRow } = require(path.join(appPath, 'util/achievementFocu
 const { applyUpdateChip } = require(path.join(appPath, 'util/updateChipView.js'));
 const { splitLaunchArgs } = require(path.join(appPath, 'util/launchArgs.js'));
 const { iconCacheDir: appIconCacheDir } = require(path.join(appPath, 'util/dataLayout.js'));
+const { removeTreeForce, renameRetry } = require(path.join(appPath, 'util/replaceFile.js'));
 const windowsShellLaunch = require(path.join(appPath, 'util/windowsShellLaunch.js'));
 const linuxGameLaunch = require(path.join(appPath, 'util/linuxGameLaunch.js'));
 const recompLauncher = require(path.join(appPath, 'util/recompLauncher.js'));
@@ -3712,6 +3713,28 @@ function applyCoverBackground(appid, value) {
   } else {
     el.css({ backgroundImage: cssUrl(value), backgroundSize: 'cover', backgroundPosition: 'center center', backgroundRepeat: 'no-repeat' });
   }
+}
+
+// Forgets the cached art of a cover and fetches it again; without a new one, the old files come back.
+async function redownloadCover(folders, fetchCover) {
+  const aside = [];
+  let fetched = false;
+  try {
+    for (const folder of folders) {
+      const old = `${folder}.old`;
+      removeTreeForce(old);
+      if (!fs.existsSync(folder)) continue;
+      renameRetry(folder, old);
+      aside.push({ folder, old });
+    }
+    fetched = await fetchCover();
+  } finally {
+    for (const { folder, old } of aside) {
+      removeTreeForce(fetched ? old : folder);
+      if (!fetched) renameRetry(old, folder);
+    }
+  }
+  return fetched;
 }
 
 // A value the browser can paint: schema tokens pass through (caller resolves them first), but an
@@ -9793,14 +9816,15 @@ var app = {
             const refetchDefaultCover = async () => {
               if (sourceIdentity.readsEmulatorData(coverGame.source)) {
                 applyCoverBackground(appid, (coverGame.img && coverGame.img.header) || 'none');
-                return;
+                return true;
               }
               const headerEl = $(`#game-header-${appid}`).first();
               const url = defaultCoverUrl();
               const applied = await applyCoverWithFallback(coverGame, headerEl, url, coverOrientation);
-              if (applied.ok) return;
+              if (applied.ok) return true;
               const recovered = await recoverLibraryCover(coverGame, coverOrientation, { force: true });
               applyCoverBackground(appid, recovered.path || 'none');
+              return Boolean(recovered.path);
             };
 
             const coverMenu = new Menu();
@@ -9808,19 +9832,20 @@ var app = {
               new MenuItem({
                 label: t('re-download-cover', 'Re-download cover', 'Retélécharger la jaquette'),
                 async click() {
+                  const painted = $(`#game-header-${appid}`).first().css('background-image');
                   try {
-                    coverStore.remove(appid, coverOrientation);
-                    reloadCoverOverrides();
-                    // Purge the cached art so fetch-icon actually re-downloads instead of returning the stale file.
-                    try {
-                      for (const id of new Set([String(appid), coverCacheAppid])) {
-                        fs.rmSync(appIconCacheDir(getUserDataPath(), id), { recursive: true, force: true });
-                      }
-                    } catch {}
-                    await refetchDefaultCover();
+                    // The cached art goes first, or fetch-icon would hand the stale file back.
+                    const folders = [...new Set([String(appid), coverCacheAppid])].map((id) => appIconCacheDir(getUserDataPath(), id));
+                    if (await redownloadCover(folders, refetchDefaultCover)) {
+                      coverStore.remove(appid, coverOrientation);
+                      reloadCoverOverrides();
+                      return;
+                    }
                   } catch (err) {
                     debug.warn(`[cover] redownload failed => ${err}`);
                   }
+                  $(`#game-header-${appid}`).css({ backgroundImage: painted, backgroundSize: 'cover', backgroundPosition: 'center center', backgroundRepeat: 'no-repeat' });
+                  remote.dialog.showMessageBox({ type: 'warning', message: t('artwork-fetch-failed', 'Could not fetch artwork. Check your connection.', 'Impossible de récupérer les illustrations. Vérifie ta connexion.') });
                 },
               })
             );
@@ -9854,10 +9879,15 @@ var app = {
                     remote.dialog.showMessageBox({ type: 'warning', message: t('no-steam-cover-art-for-appid', 'No Steam cover art found for AppID {appid}.', 'Aucune jaquette Steam trouvée pour l\'AppID {appid}.', { appid: alt }) });
                     return;
                   }
-                  const stored = coverStore.persist(appid, recovered.source, getUserDataPath(), coverOrientation);
-                  if (!stored) throw new Error('downloaded cover could not be persisted');
-                  reloadCoverOverrides();
-                  applyCoverBackground(appid, recovered.path);
+                  try {
+                    const stored = coverStore.persist(appid, recovered.source, getUserDataPath(), coverOrientation);
+                    if (!stored) throw new Error('downloaded cover could not be persisted');
+                    reloadCoverOverrides();
+                    applyCoverBackground(appid, recovered.path);
+                  } catch (err) {
+                    debug.warn(`[cover] cover from AppID ${alt} not saved => ${err}`);
+                    remote.dialog.showMessageBox({ type: 'error', message: t('could-not-set-cover', 'Could not set cover: {error}', 'Impossible de définir la jaquette : {error}', { error: err.message || err }) });
+                  }
                 },
               })
             );

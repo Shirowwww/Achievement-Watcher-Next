@@ -45,6 +45,26 @@ test('a bare legacy token still reaches the flat CDN paths', async () => {
   assert.equal(url, legacy);
 });
 
+// AW starts with Windows, often before the network does: that is not a picture Steam does not have.
+test('a picture asked for before the network is up is looked for again once it is', async () => {
+  const offline = { probe: async () => null };
+  for (const token of ['library_600x900.jpg', HASHED]) {
+    assert.equal(await steam.resolveWorkingIconUrl(391541, token, offline), token);
+    const url = await steam.resolveWorkingIconUrl(391541, token, { probe: async (candidate) => candidate.includes('fastly') });
+    assert.match(url, /^https:\/\/shared\.fastly/);
+  }
+});
+
+test('a picture no CDN has is not asked for twice', async () => {
+  let asked = 0;
+  const probe = async () => (asked++, false);
+  await steam.resolveWorkingIconUrl(391542, 'library_600x900.jpg', { probe });
+  const first = asked;
+  await steam.resolveWorkingIconUrl(391542, 'library_600x900.jpg', { probe });
+  assert.ok(first > 0);
+  assert.equal(asked, first);
+});
+
 // PRAGMATA (3357650) has no flat page_bg_generated file anywhere: only the store endpoint answers.
 test('a page background with no flat CDN file falls back to the store background endpoint', async () => {
   const store = 'https://store.akamai.steamstatic.com/images/storepagebackground/app/3357650';

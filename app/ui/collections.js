@@ -374,7 +374,15 @@
     const result = store.create({ name: draft.name, color: draft.color, icon: draft.icon });
     state = result.state;
     if (!result.collection) return null;
-    if (draft.imagePath) state = store.setImage(result.collection.id, draft.imagePath);
+    if (draft.imagePath) {
+      try {
+        state = store.setImage(result.collection.id, draft.imagePath);
+      } catch (err) {
+        // The form stays open for another picture: left behind, each try would add one more collection.
+        state = store.remove(result.collection.id);
+        throw err;
+      }
+    }
     return collections.collectionById(state, result.collection.id);
   }
 

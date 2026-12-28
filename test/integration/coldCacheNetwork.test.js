@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { lift } = require('../helpers/liftSource.js');
+const { createNetworkCircuit } = require('../../app/util/networkCircuit.js');
 
 const initSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'electron', 'init.js'), 'utf8');
 
@@ -31,6 +32,78 @@ test('a SteamDB cover page that lists nothing is cached as the answer it is', ()
     'the cache write must not be conditional on finding assets - an empty list is a real answer and re-scraping it costs 8s a game, every scan'
   );
   assert.ok(guard.includes('generation === artworkCacheGeneration'), 'but a cleared cache must still discard an in-flight result');
+});
+
+test('an empty SteamDB answer is asked again after a week, a full one kept a month', async () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const asksAgain = async (cached, ageInDays) => {
+    let asked = false;
+    const { fetchSteamDbAssets } = lift(
+      initSource,
+      ['fetchSteamDbAssets'],
+      {
+        fs: { promises: { readFile: async () => JSON.stringify(cached), stat: async () => ({ mtimeMs: Date.now() - ageInDays * DAY }) } },
+        userData: 'profile',
+        artworkCacheGeneration: 0,
+        dataLayout: { steamDbCoversFile: () => 'covers.json' },
+        // Open: the visit stops here, once the cache was judged too old.
+        steamdbCoversCircuit: { unavailable: () => (asked = true) },
+      },
+      ['steamdbCoversInFlight', 'STEAMDB_COVERS_TTL', 'STEAMDB_COVERS_MISS_TTL']
+    );
+    await fetchSteamDbAssets('480');
+    return asked;
+  };
+
+  assert.equal(await asksAgain({ urls: [] }, 6), false);
+  assert.equal(await asksAgain({ urls: [] }, 8), true);
+  assert.equal(await asksAgain({ urls: ['cover'] }, 8), false);
+  assert.equal(await asksAgain({ urls: ['cover'] }, 31), true);
+});
+
+test('a SteamDB page that refuses the visit is not remembered as a game without covers', async () => {
+  const visit = async (status) => {
+    const written = [];
+    const visits = [];
+    const page = {
+      setUserAgent: async () => {},
+      goto: async (url) => {
+        visits.push(url);
+        return { ok: () => status < 400, status: () => status };
+      },
+      waitForSelector: async () => {},
+      evaluate: async () => ({ assets: '', full: '<title>Just a moment...</title>' }),
+      close: async () => {},
+    };
+    const missing = async () => Promise.reject(new Error('ENOENT'));
+    const { fetchSteamDbAssets } = lift(
+      initSource,
+      ['fetchSteamDbAssets'],
+      {
+        fs: { promises: { readFile: missing, stat: missing }, mkdirSync() {}, writeFileSync: (file) => written.push(file) },
+        path,
+        app: { getAppPath: () => path.join(__dirname, '..', '..', 'app') },
+        require,
+        userData: 'profile',
+        artworkCacheGeneration: 0,
+        dataLayout: { steamDbCoversFile: () => 'covers.json' },
+        STEAMDB_COVERS_COOLDOWN_MS: 60000,
+        steamdbCoversCircuit: createNetworkCircuit(),
+        steamdbCoversQueue: Promise.resolve(),
+        acquirePuppeteerSlot: async () => () => {},
+        startPuppeteer: async () => ({ context: { newPage: async () => page } }),
+        blockHeavyResources: async () => {},
+        debug: { log() {} },
+      },
+      ['steamdbCoversInFlight']
+    );
+    const { failed } = await fetchSteamDbAssets('480');
+    await fetchSteamDbAssets('570');
+    return { failed: failed === true, written: written.length, visits: visits.length };
+  };
+
+  assert.deepEqual(await visit(403), { failed: true, written: 0, visits: 1 }, 'and the next game is not asked right after');
+  assert.deepEqual(await visit(200), { failed: false, written: 2, visits: 2 });
 });
 
 test('the SteamDB cover scrape has its own breaker and only a reached page writes a miss', () => {

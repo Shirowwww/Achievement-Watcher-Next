@@ -267,6 +267,15 @@ function drift({ entries = [], stats = [], schemaList = [], reference = {} } = {
   return result;
 }
 
+// The file a schema entry names for an icon; null for a web address or a path that leaves the folder.
+function iconFileOf(steamSettings, ref) {
+  if (!ref || isRemote(ref)) return null;
+  const root = path.resolve(steamSettings);
+  const file = path.resolve(root, String(ref));
+  const inside = path.relative(root, file);
+  return !inside || inside.startsWith('..') || path.isAbsolute(inside) ? null : file;
+}
+
 // Icons the final schema names that are not on disk, with the url each one comes from.
 // Two slots per AW achievement (unlocked, locked), the unit the progress bar counts: a slot with no
 // Steam url or whose file is on disk is skipped, the rest are jobs keyed by the file they fill.
@@ -280,7 +289,7 @@ function missingIcons({ steamSettings, entries, schemaList }) {
     for (const [urlKey, refKeys] of ICON_FIELDS) {
       const url = source[urlKey];
       const ref = entry && refKeys.map((key) => entry[key]).find(Boolean);
-      const file = ref && !isRemote(ref) ? path.join(steamSettings, ref) : null;
+      const file = iconFileOf(steamSettings, ref);
       if (!url || !isRemote(url) || !file || fs.existsSync(file)) {
         skipped++;
         continue;
@@ -300,7 +309,6 @@ function missingIcons({ steamSettings, entries, schemaList }) {
 */
 function copyLocalIcons({ steamSettings, entries, schemaList, onCreated }) {
   const final = byName(entries, (entry) => entry);
-  const root = path.resolve(steamSettings);
   let copied = 0;
   for (const source of schemaList || []) {
     const entry = source && final.get(upper(source.name));
@@ -309,10 +317,9 @@ function copyLocalIcons({ steamSettings, entries, schemaList, onCreated }) {
       const from = String(source[fromKey] || '');
       const ref = refKeys.map((key) => entry[key]).find(Boolean);
       // Only an image file, whatever path a schema names: nothing else belongs in the icon folder.
-      if (!from || isRemote(from) || !path.isAbsolute(from) || !IMAGE_FILE.test(from) || !ref || isRemote(ref)) continue;
-      const file = path.resolve(root, String(ref));
-      const inside = path.relative(root, file);
-      if (!inside || inside.startsWith('..') || path.isAbsolute(inside) || fs.existsSync(file)) continue;
+      if (!from || isRemote(from) || !path.isAbsolute(from) || !IMAGE_FILE.test(from)) continue;
+      const file = iconFileOf(steamSettings, ref);
+      if (!file || fs.existsSync(file)) continue;
       try {
         if (!fs.statSync(from).isFile()) continue;
         fs.mkdirSync(path.dirname(file), { recursive: true });

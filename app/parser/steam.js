@@ -65,6 +65,7 @@ let appidListMap = new Map();
 let debug = { log: () => {}, info: () => {}, warn: () => {}, error: () => {} };
 let cacheRoot;
 const iconFetchInFlight = new Map();
+const ICON_FETCH_TIMEOUT_MS = 15000;
 const workingLinkCache = new Map();
 const appSearchCache = new Map();
 const TENOKE_SCHEMA_FILE = 'tenoke.ini';
@@ -2296,46 +2297,44 @@ const cdnProviders = [
   'https://steamcdn-a.akamaihd.net/steam/apps/',
   'https://media.steampowered.com/steam/apps/',
 ];
-// A HEAD that answers 200 with a content type. Injectable so the CDN walk can be unit-tested.
+// Whether a HEAD answers 200 with a content type; null when nothing answered (offline, timed out).
+// Injectable so the CDN walk can be unit-tested.
 async function probeUrl(url) {
   try {
     const res = await request(url, { method: 'HEAD' });
     return res.code === 200 && !!res.headers['content-type'];
   } catch {
-    return false;
+    return null;
   }
 }
 
-async function findWorkingLink(appid, basename, probe = probeUrl) {
-  const key = `${appid}:${basename}`;
+// The first of `urls` that works, remembered for the session. "None" is only remembered when a server
+// said so: asked before the network is up, the picture would stay missing until the next start.
+async function firstWorkingUrl(key, urls, probe) {
   if (workingLinkCache.has(key)) return workingLinkCache.get(key);
-  for (const ext of ['.jpg', '.png']) {
-    for (const cdn of cdnProviders) {
-      const url = `${cdn}${appid}/${basename}${ext}`;
-      if (await probe(url)) {
-        workingLinkCache.set(key, url);
-        return url;
-      }
+  let answered = false;
+  for (const url of urls) {
+    const works = await probe(url);
+    if (works) {
+      workingLinkCache.set(key, url);
+      return url;
     }
+    if (works === false) answered = true;
   }
-  workingLinkCache.set(key, null);
+  if (answered) workingLinkCache.set(key, null);
   return null;
+}
+
+function findWorkingLink(appid, basename, probe = probeUrl) {
+  const urls = ['.jpg', '.png'].flatMap((ext) => cdnProviders.map((cdn) => `${cdn}${appid}/${basename}${ext}`));
+  return firstWorkingUrl(`${appid}:${basename}`, urls, probe);
 }
 
 // Steam's library artwork moved to hashed store_item_assets directories, so product info hands out
 // a token carrying one ("<hash>/library_capsule.jpg"); keeping that directory is not optional, since
 // a newer appid has no flat /steam/apps/<id>/library_600x900.jpg to fall back on.
-async function findWorkingAssetPath(appid, relativePath, probe = probeUrl) {
-  const key = `${appid}:/${relativePath}`;
-  if (workingLinkCache.has(key)) return workingLinkCache.get(key);
-  for (const url of steamAssets.buildSteamAssetUrls(appid, [relativePath])) {
-    if (await probe(url)) {
-      workingLinkCache.set(key, url);
-      return url;
-    }
-  }
-  workingLinkCache.set(key, null);
-  return null;
+function findWorkingAssetPath(appid, relativePath, probe = probeUrl) {
+  return firstWorkingUrl(`${appid}:/${relativePath}`, steamAssets.buildSteamAssetUrls(appid, [relativePath]), probe);
 }
 
 // `showHidden` is accepted for call-site compatibility but no longer gates hidden-description
@@ -2565,7 +2564,7 @@ module.exports.fetchIcon = async (url, appID) => {
   } catch (err) {
     if (err.code === 'ESIZEMISMATCH') {
       try {
-        const res = await fetch(validUrl);
+        const res = await fetch(validUrl, { signal: AbortSignal.timeout(ICON_FETCH_TIMEOUT_MS) });
         if (!res.ok) return validUrl;
         const buffer = Buffer.from(await res.arrayBuffer());
         if (!isImageBuffer(buffer)) return validUrl;

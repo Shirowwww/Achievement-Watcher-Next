@@ -87,3 +87,32 @@ test('a corrupt cache file is read as empty rather than failing the scan', async
   assert.equal(await resolveEpicTitle('abc', { cacheFile, identity }), 'Game');
   assert.equal(JSON.parse(fs.readFileSync(cacheFile, 'utf8')).abc.title, 'Game');
 });
+
+test('a name whose answer was cut or refused is asked again, not remembered as unknown', async (t) => {
+  const identity = require('../../app/util/epicIdentity.js');
+  const realFetch = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = realFetch;
+  });
+  const answers = { asset: { artifactId: 'kinglet', itemId: 'item1', namespace: 'ns1', platform: 'Windows' }, item: { title: 'Civilization VI' } };
+  const reply = (status, body) => ({ ok: status < 300, status, json: async () => { if (body === undefined) throw new TypeError('terminated'); return body; } });
+  const troubles = {
+    'asset cut': { assets: reply(200) },
+    'item refused': { items: reply(503, {}) },
+    'item cut': { items: reply(200) },
+  };
+  for (const [trouble, broken] of Object.entries(troubles)) {
+    const cacheFile = tempCacheFile(t);
+    let down = true;
+    globalThis.fetch = async (url) => {
+      const kind = /\/(assets|items|sandboxes)\//.exec(url)[1];
+      if (down && broken[kind]) return broken[kind];
+      return kind === 'assets' ? reply(200, answers.asset) : kind === 'items' ? reply(200, answers.item) : reply(404, {});
+    };
+    identity.clearEpicIdentityCache();
+    await assert.rejects(resolveEpicTitle('kinglet', { cacheFile }), trouble);
+    down = false;
+    identity.clearEpicIdentityCache();
+    assert.equal(await resolveEpicTitle('kinglet', { cacheFile }), 'Civilization VI', trouble);
+  }
+});
