@@ -5079,7 +5079,13 @@ async function fetchSteamDbLaunch(appid) {
       /* cache write failure is non-fatal */
     }
   };
-  const rememberMiss = () => writeCache({ miss: true, at: new Date().toISOString() });
+  let known = null;
+  // Launch options already known outlive a refresh that found nothing: they come due again after NEGATIVE_TTL.
+  const rememberMiss = async () => {
+    if (!known) return writeCache({ miss: true, at: new Date().toISOString() });
+    const due = new Date(Date.now() - TTL + NEGATIVE_TTL);
+    await fs.promises.utimes(cacheFile, due, due).catch(() => {});
+  };
   try {
     // Not synchronous: a scan asks once per game, and this process also draws the tray and the popups.
     const [stat, text] = await Promise.all([fs.promises.stat(cacheFile), fs.promises.readFile(cacheFile, 'utf8')]);
@@ -5087,6 +5093,7 @@ async function fetchSteamDbLaunch(appid) {
     const cached = JSON.parse(text);
     if (cached && cached.best_process_name) {
       if (age < TTL) return cached;
+      known = cached;
     } else if (age < NEGATIVE_TTL) {
       return null;
     }
@@ -5135,12 +5142,12 @@ async function fetchSteamDbLaunch(appid) {
         return meta;
       }
       debug.log(`[${id}] SteamDB launch metadata: no usable launch option found`);
-      rememberMiss();
-      return null;
+      await rememberMiss();
+      return known;
     } catch (err) {
       debug.log(`[${id}] SteamDB launch metadata fetch failed: ${err.message || err}`);
-      rememberMiss();
-      return null;
+      await rememberMiss();
+      return known;
     } finally {
       if (page) await page.close().catch(() => {});
       releasePage();

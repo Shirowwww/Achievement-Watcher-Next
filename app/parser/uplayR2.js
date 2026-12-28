@@ -1888,13 +1888,15 @@ function restoreConfigBackup({ dir, backup } = {}) {
   const removed = [];
   if (snapshot.manifest) {
     const targetRoot = path.resolve(dir);
+    // Before anything is touched: half a restore leaves files of two installs together.
+    const lost = snapshot.manifest.files.find((entry) => entry.existed && !fs.existsSync(path.join(snapshot.dir, 'files', String(entry.path || ''))));
+    if (lost) throw new Error(`restore: backup file is missing: ${lost.path}`);
     for (const entry of snapshot.manifest.files) {
       const relative = String(entry.path || '').split('/').join(path.sep);
       const destination = path.resolve(targetRoot, relative);
       if (!pathInside(targetRoot, destination)) throw new Error(`restore: manifest path is outside the game folder: ${entry.path}`);
       if (entry.existed) {
         const source = path.join(snapshot.dir, 'files', relative);
-        if (!fs.existsSync(source)) throw new Error(`restore: backup file is missing: ${entry.path}`);
         writeFileAtomic(destination, fs.readFileSync(source));
         restored.push(entry.path);
       } else if (fs.existsSync(destination)) {

@@ -68,6 +68,21 @@ test('a miss is remembered for a few hours, whether the page had nothing or neve
   }
 });
 
+test('a refresh that finds nothing keeps the launch options already known, and is not repeated at once', async () => {
+  const world = launchLookup({ browserFails: true });
+  fs.mkdirSync(path.dirname(world.file), { recursive: true });
+  fs.writeFileSync(world.file, JSON.stringify(HIT));
+  world.age(31 * 24 * HOUR);
+
+  assert.deepEqual(await world.ask(), HIT);
+  assert.deepEqual(await world.ask(), HIT);
+  assert.equal(world.launches, 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(world.file, 'utf8')), HIT);
+  world.age(31 * 24 * HOUR);
+  await world.ask();
+  assert.equal(world.launches, 2, 'asked again once the wait is over');
+});
+
 // clientLogOn() and product info have no timeout of their own.
 test('a Steam that never answers, or fails, falls through to the browser', async () => {
   for (const productInfo of [() => new Promise(() => {}), async () => Promise.reject(new Error('offline'))]) {

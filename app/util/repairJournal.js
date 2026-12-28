@@ -185,20 +185,23 @@ function notedChanges(handle, changes) {
 }
 
 /*
-  A file too big to copy that the repair replaced, with a copy of its original created beside it
+  A file too big to copy that the repair replaced, with a copy of its original written beside it
   (Steamless keeps <exe>.steamstub.bak): undo puts the original back from that copy, so removing the
-  copy afterwards never loses the only original.
+  copy afterwards never loses the only original. The copy may take the place of one from before a
+  game update, which nothing can bring back: undo then removes it like a new one.
 */
 function linkOriginals(changes, before) {
-  const created = changes.filter((change) => change.kind === 'created');
+  const written = changes.filter((change) => change.kind === 'created' || (change.kind === 'changed' && !change.copy && /\.bak$/i.test(change.file)));
   for (const change of changes) {
     if (change.kind !== 'changed' || change.copy) continue;
     const was = before.files.get(change.file);
     const prefix = path.basename(change.file).toLowerCase();
-    const original = created.find(
-      (entry) => path.dirname(entry.file) === path.dirname(change.file) && path.basename(entry.file).toLowerCase().startsWith(prefix) && was && entry.after.size === was.size
+    const original = written.find(
+      (entry) => entry !== change && path.dirname(entry.file) === path.dirname(change.file) && path.basename(entry.file).toLowerCase().startsWith(prefix) && was && entry.after.size === was.size
     );
-    if (original) change.originalAt = original.file;
+    if (!original) continue;
+    change.originalAt = original.file;
+    original.kind = 'created';
   }
   return changes;
 }
@@ -426,9 +429,12 @@ function describeRollback(result) {
 // such an undo stops before it deletes anything of its record, so the caller can take it back.
 function undoEntry(dir, entry, dryRun, { keepOnFailure = false } = {}) {
   const result = { label: entry.label, createdAt: entry.createdAt, restored: [], removed: [], skipped: [], failed: [] };
+  // Originals of files left as they are: the copy beside them is the only one.
+  const needed = new Set();
   for (const change of undoOrder(entry.changes)) {
     const plan = planChange(change, dir);
-    if (plan === 'gone') continue;
+    if (plan === 'gone' || (plan === 'remove' && needed.has(change.file))) continue;
+    if (plan !== 'restore' && change.originalAt) needed.add(change.originalAt);
     if (plan !== 'restore' && plan !== 'remove') {
       result.skipped.push({ file: change.file, reason: plan });
       continue;
@@ -445,6 +451,7 @@ function undoEntry(dir, entry, dryRun, { keepOnFailure = false } = {}) {
       const failure = { file: change.file, reason: (err && err.code) || (err && err.message) || 'error' };
       result.skipped.push(failure);
       result.failed.push(failure);
+      if (change.originalAt) needed.add(change.originalAt);
     }
   }
   if (dryRun || (keepOnFailure && result.failed.length > 0)) return result;

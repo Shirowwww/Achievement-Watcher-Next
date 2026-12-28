@@ -252,7 +252,7 @@ function inspectLoader(dllPath) {
       emulatorBuild: EMULATOR_SAVE_LITERALS.some((literal) => has(literal) || hasWholeWideString(bytes, literal)),
     };
   } catch {
-    result = { ...fallback, exists: true };
+    return { ...fallback, exists: true }; // locked for now: not kept, so the next call reads it
   }
   _loaderCapabilities.set(cacheKey, result);
   return result;

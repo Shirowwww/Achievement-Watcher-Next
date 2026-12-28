@@ -36,3 +36,7 @@ test('an unmatched quote still launches the game, and reports why', () => {
 test('the logger is optional', () => {
   assert.doesNotThrow(() => splitLaunchArgs('-a "unbalanced'));
 });
+
+test('a network path keeps its two leading backslashes', () => {
+  assert.deepEqual(splitLaunchArgs(String.raw`-savedir "\\NAS\my games\saves" -log=\\NAS\logs \\NAS\mods`), ['-savedir', String.raw`\\NAS\my games\saves`, String.raw`-log=\\NAS\logs`, String.raw`\\NAS\mods`]);
+});

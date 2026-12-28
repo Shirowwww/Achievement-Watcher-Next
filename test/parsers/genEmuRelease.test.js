@@ -116,3 +116,23 @@ test('an ARM64 build an earlier version downloaded is not used, nor kept as the 
   await assert.rejects(gen.ensureGenerateEmuConfig({ cacheDir }), /GitHub/);
   assert.match(asked, /x64/);
 });
+
+test('only a release GitHub says does not exist is remembered as missing', async (t) => {
+  const cacheDir = makeTempDir('aw-genemu-unmatched-');
+  t.after(() => fs.rmSync(cacheDir, { recursive: true, force: true }));
+  const dir = path.join(cacheDir, 'old', 'generate_emu_config');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, TOOL_NAME), 'MZ');
+  const remembered = () => fs.existsSync(path.join(cacheDir, '.unmatched-tags'));
+  let code = 'ETIMEDOUT';
+  t.mock.method(request, 'getJson', async () => {
+    throw Object.assign(new Error('refused'), { code });
+  });
+  for (code of ['ETIMEDOUT', 403]) {
+    assert.equal((await gen.ensureGenerateEmuConfig({ cacheDir, preferredTag: 'matched' })).tag, 'old');
+    assert.equal(remembered(), false, `${code} says nothing about the release`);
+  }
+  code = 404;
+  await gen.ensureGenerateEmuConfig({ cacheDir, preferredTag: 'matched' });
+  assert.equal(remembered(), true);
+});

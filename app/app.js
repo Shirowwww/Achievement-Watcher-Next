@@ -6468,6 +6468,11 @@ async function installDirForConfiguredExe(appid, gameDir) {
   return exeDetect.installDirForConfiguredExe({ gameDir, gameDirExists: !!gameDir && fs.existsSync(gameDir), derived }) || gameDir;
 }
 
+// The folder a crack is chosen for and written into, by that same rule; null when it is unknown.
+async function knownInstallDir(appid, game) {
+  return game?.gameDir && fs.existsSync(game.gameDir) ? installDirForConfiguredExe(appid, game.gameDir) : null;
+}
+
 /*
   Ask for this game's executable and record it. Shared by the Executable tab's Edit button and by
   Game Health's "Locate the game": the choice is persisted on the spot (like Unlink already does)
@@ -7406,10 +7411,11 @@ var app = {
                     // (pixeldrain) link and the build matching the game's architecture when detectable.
                     let arch = null;
                     try {
-                      if (game.gameDir && fs.existsSync(game.gameDir)) {
+                      const installed = await knownInstallDir(appid, game);
+                      if (installed) {
                         const pe = require(path.join(appPath, 'util/pe.js'));
-                        const emu0 = goldberg.detectEmulator(game.gameDir);
-                        const exe0 = exeDetect.detect(game.gameDir, game.name || '', { dllPaths: emu0.dll });
+                        const emu0 = goldberg.detectEmulator(installed);
+                        const exe0 = exeDetect.detect(installed, game.name || '', { dllPaths: emu0.dll });
                         if (exe0 && exe0.full) arch = pe.exeArch(exe0.full);
                       }
                     } catch {}
@@ -7448,7 +7454,7 @@ var app = {
                       if (src) openCatalogLink(src);
                       return;
                     }
-                    gameDir = game.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null;
+                    gameDir = await knownInstallDir(appid, game);
                     if (!gameDir) {
                       const picked = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
                         title: t('game-install-folder', 'Game install folder', "Dossier d'installation du jeu"),
@@ -7535,8 +7541,7 @@ var app = {
                       });
                       if (picked.canceled || !picked.filePaths || picked.filePaths.length === 0) return;
                       // Resolve the install folder (the try-scoped one may be unset if we failed early).
-                      let applyDir = (gameDir && fs.existsSync(gameDir) && gameDir) ||
-                        (game?.gameDir && fs.existsSync(game.gameDir) ? game.gameDir : null);
+                      let applyDir = (gameDir && fs.existsSync(gameDir) && gameDir) || (await knownInstallDir(appid, game));
                       if (!applyDir) {
                         const pd = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), {
                           title: t('game-install-folder', 'Game install folder', "Dossier d'installation du jeu"),
@@ -11410,6 +11415,12 @@ var app = {
     void gameConfig[0].offsetWidth;
     gameConfig.addClass('is-opening');
     $('#game-config .header').attr('title', appid);
+    // Empty until this game's own values are read: the panel still holds those of the game before.
+    const exeLbl = $('#game-config').find('.constant').attr('title', '').text('');
+    const argsInput = $('#launch-args').val('').prop('disabled', true);
+    gameConfig.removeAttr('data-exe-loaded');
+    $('#game-health').attr('data-appid', String(appid));
+    showGameHealthChecking();
     // The panel covers several tabs now, so it is titled after the game rather than after one of them.
     const named = gameList.find((g) => g.appid == appid);
     $('#game-config-title').text(named?.name || t('game-config-title', 'Executable configuration', "Configuration de l'exécutable"));
@@ -11436,12 +11447,13 @@ var app = {
         if (launchArgs && cfg.exe === detected && !cfg.args) cfg.args = launchArgs;
       }
     }
+    // Another game was opened in the meantime: the panel is its own now.
+    if ($('#game-config .header').attr('title') !== String(appid)) return;
     renderGameHealth(appid);
-    let exeLbl = $('#game-config').find('.constant');
-    let argsInput = $('#launch-args');
     exeLbl.attr('title', cfg.exe);
     exeLbl.text(cfg.exe);
-    argsInput.val(cfg.args);
+    argsInput.val(cfg.args).prop('disabled', false);
+    gameConfig.attr('data-exe-loaded', 'true');
   },
   onGameConfigCancelClick: async function (self) {
     self.css('pointer-events', 'none');
@@ -11455,6 +11467,8 @@ var app = {
     });
   },
   onGameConfigSaveClick: async function (self) {
+    // Nothing was read yet, so nothing was changed: saving would erase what is stored.
+    if (!$('#game-config').attr('data-exe-loaded')) return this.onGameConfigCancelClick(self);
     let appid = $('#game-config .header').attr('title');
     let cfg = await exeList.get(appid);
     let exeLbl = $('#game-config').find('.constant');
@@ -11655,13 +11669,17 @@ var app = {
       try {
         // A repair that changed something re-runs the report, so the user sees the new state
         // instead of the one that justified the button they just pressed.
+        // A long repair can end on the panel of another game, which it leaves alone.
+        const stillShown = () => $('#game-health').attr('data-appid') === String(appid);
         if (await runGameHealthAction(appid, action, button)) {
           if (GAME_HEALTH_ACTIONS_NEEDING_RESCAN.has(action)) {
-            showGameHealthChecking();
-            setGameHealthProgress({ phase: 'rescan' });
+            if (stillShown()) {
+              showGameHealthChecking();
+              setGameHealthProgress({ phase: 'rescan' });
+            }
             await refreshLibraryAfterGameHealthRepair();
           }
-          await renderGameHealth(appid);
+          if (stillShown()) await renderGameHealth(appid);
         }
       } catch (err) {
         debug.error(`[health] action ${action} failed for ${appid} => ${formatErr(err)}`);

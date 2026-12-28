@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const pe = require('../util/pe.js');
 const { lazyRequire } = require('../util/lazyRequire.js');
-const { replaceFileSync, removeTreeForce, writeFileAtomicSync } = require('../util/replaceFile.js');
+const { replaceFileSync, removeTreeForce, writeFileAtomicSync, unlinkForce } = require('../util/replaceFile.js');
 const { writeArchiveEntry } = require('../util/archiveEntry.js');
 const uplayR2 = require('./uplayR2.js');
 const uplayR2Installer = require('./uplayR2Installer.js');
@@ -163,7 +163,8 @@ function planProxy({ gameDir, loaderPaths = null, trustedInstall = false } = {})
       issues.push({ code: 'AMBIGUOUS_LOADERS', file: loader });
       continue;
     }
-    if (fs.existsSync(original)) {
+    // The same bytes are the copy a step stopped half way left behind: install() takes it away.
+    if (fs.existsSync(original) && sha256(original) !== sha256(loader)) {
       issues.push({ code: 'ORIGINAL_NAME_TAKEN', file: original });
       continue;
     }
@@ -256,17 +257,19 @@ function install({ plan, dlls, iniText, pins = PROXY_SHA256, log = noopLog } = {
     ...plan.targets.flatMap((target) => [target.loader, target.original]),
     ...dirs.flatMap((dir) => [path.join(dir, INI_NAME), path.join(dir, LOG_NAME)]),
   ];
+  for (const target of plan.targets) unlinkForce(target.original);
   const backup = uplayR2.createSetupBackup({ gameDir: plan.gameDir, files, backupDir: newBackupDir(plan.gameDir) });
+  const stagedFor = (target) => `${target.loader}.aw-proxy.tmp`;
   try {
     plan.targets.forEach((target, index) => {
       fs.copyFileSync(target.loader, target.original);
-      const staged = `${target.loader}.aw-proxy.tmp`;
-      fs.copyFileSync(sources[index], staged);
-      replaceFileSync(staged, target.loader);
+      fs.copyFileSync(sources[index], stagedFor(target));
+      replaceFileSync(stagedFor(target), target.loader);
       log.log(`[uplay-proxy] ${path.basename(target.loader)} -> proxy (${target.flavour} ${target.arch}), original kept as ${path.basename(target.original)}`);
     });
     for (const dir of dirs) writeFileAtomicSync(path.join(dir, INI_NAME), iniText);
   } catch (err) {
+    for (const target of plan.targets) unlinkForce(stagedFor(target));
     restoreSnapshot(plan.gameDir, backup.backupDir);
     throw err;
   }

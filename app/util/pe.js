@@ -485,6 +485,24 @@ function readExeProductName(exePath) {
   }
 }
 
+// The linker's stamp in the COFF header, which tells two builds of a program apart; null when the file is no PE.
+function readBuildStamp(exePath) {
+  let fd;
+  try {
+    fd = fs.openSync(exePath, 'r');
+    const head = Buffer.alloc(64);
+    fs.readSync(fd, head, 0, 64, 0);
+    if (head.readUInt16LE(0) !== 0x5a4d) return null; // 'MZ'
+    const coff = Buffer.alloc(12);
+    fs.readSync(fd, coff, 0, 12, head.readUInt32LE(0x3c));
+    return coff.readUInt32LE(0) === 0x00004550 ? coff.readUInt32LE(8) : null; // 'PE\0\0'
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
 // Reads a PE's VS_FIXEDFILEINFO FileVersion (the numeric quad, e.g. "1.152.6.0") rather than the
 // localized StringFileInfo table readExeProductName() reads - needed to match a GOG Galaxy SDK dll
 // against the UniverseLAN release that supports it. Deliberately a standalone read, not sharing
@@ -762,6 +780,7 @@ module.exports = {
   detectSteamStub,
   readExeProductName,
   readExeFileVersion,
+  readBuildStamp,
   readExportName,
   readExportNames,
   readExportForwarders,

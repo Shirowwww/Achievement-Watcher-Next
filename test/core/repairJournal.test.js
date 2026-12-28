@@ -302,6 +302,68 @@ test('a big file the repair replaced comes back from the original it kept beside
   assert.deepEqual(result.skipped, []);
 });
 
+// Over the copy limit both times: the first original is kept from before the game update.
+function strippedAgainAfterUpdate(s, older = 'drm') {
+  const exe = path.join(s.gameDir, 'Game.exe');
+  fs.writeFileSync(exe, 'updated drm');
+  if (older) fs.writeFileSync(`${exe}.steamstub.bak`, older);
+  const handle = repairJournal.begin(options(s, { roots: [{ path: s.gameDir, deep: false }] }));
+  handle.kept.clear();
+  fs.copyFileSync(exe, `${exe}.steamstub.bak`);
+  fs.writeFileSync(exe, 'unpacked');
+  repairJournal.commit(handle);
+  return exe;
+}
+
+test('a big file replaced again after a game update comes back from the copy taken that time', () => {
+  const s = setup();
+  const exe = strippedAgainAfterUpdate(s);
+
+  const result = repairJournal.undo({ userDataPath: s.userDataPath, appid: '4115450' });
+
+  assert.equal(read(exe), 'updated drm');
+  assert.ok(!fs.existsSync(`${exe}.steamstub.bak`));
+  assert.deepEqual(result.skipped, []);
+});
+
+for (const older of ['', 'drm']) test(`an undo that cannot write the big file leaves the only copy of its original${older && ', updated too'}`, (t) => {
+  const s = setup();
+  const exe = strippedAgainAfterUpdate(s, older);
+  const { size } = fs.statSync(exe);
+  const begin = fs.copyFileSync;
+  // The exe is held open, and its copies are too big for the guard the undo takes first.
+  t.mock.method(fs, 'copyFileSync', (from, to, ...rest) => {
+    if (/Game\.exe/.test(String(from)) && !String(to).startsWith(s.gameDir)) throw new Error('over the limit');
+    if (String(to).startsWith(exe)) throw Object.assign(new Error('EBUSY: simulated'), { code: 'EBUSY' });
+    return begin(from, to, ...rest);
+  });
+
+  const result = repairJournal.undo({ userDataPath: s.userDataPath, appid: '4115450' });
+
+  assert.equal(result.rolledBack, true);
+  assert.equal(fs.statSync(exe).size, size);
+  assert.equal(read(`${exe}.steamstub.bak`), 'updated drm');
+});
+
+test('a big file rewritten beside another is never taken for its original', () => {
+  const s = setup();
+  const exe = path.join(s.gameDir, 'Game.exe');
+  fs.writeFileSync(exe, 'drm');
+  fs.writeFileSync(`${exe}.old`, 'old');
+  const handle = repairJournal.begin(options(s, { roots: [{ path: s.gameDir, deep: false }] }));
+  handle.kept.clear();
+  fs.copyFileSync(exe, `${exe}.steamstub.bak`);
+  fs.writeFileSync(exe, 'unpacked');
+  fs.writeFileSync(`${exe}.old`, 'new');
+  fs.utimesSync(`${exe}.old`, 1700000000, 1700000000);
+  repairJournal.commit(handle);
+
+  repairJournal.undo({ userDataPath: s.userDataPath, appid: '4115450' });
+
+  assert.equal(read(exe), 'drm');
+  assert.equal(read(`${exe}.old`), 'new');
+});
+
 test('files a step reports after the fact are undone with the copies it kept', () => {
   const s = setup();
   const overwritten = path.join(s.gameDir, 'Engine', 'x.dll');

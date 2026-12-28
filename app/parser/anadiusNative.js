@@ -9,7 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { writeFileAtomicSync } = require('../util/replaceFile.js');
+const { readJsonStoreSync, writeFileAtomicSync } = require('../util/replaceFile.js');
 
 const MARKER = '; written by AW Next from ';
 const NATIVE_FILE = /^achievement-.+\.xml$/i;
@@ -162,8 +162,9 @@ function writeExport(file, text) {
   let existing = '';
   try {
     existing = fs.readFileSync(file, 'utf8');
-  } catch {
-    /* no export yet */
+  } catch (err) {
+    // No export yet; one that is only locked may be the emulator's own.
+    if (err.code !== 'ENOENT') throw err;
   }
   if (isOwnedByEmulator(existing)) return 'owned';
   if (existing === text) return 'unchanged';
@@ -178,12 +179,8 @@ function convert(xmlPath, parsed, entry) {
 }
 
 function readMap(mapFile) {
-  try {
-    const parsed = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch {
-    return {};
-  }
+  const parsed = readJsonStoreSync(mapFile);
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
 }
 
 function listNativeFiles(nativeDir) {

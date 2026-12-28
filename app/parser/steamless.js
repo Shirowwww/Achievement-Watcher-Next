@@ -12,7 +12,8 @@ const { lazyRequire } = require('../util/lazyRequire.js');
 const { readText } = require('../util/fsProbe.js');
 const { sevenZipBin } = require('../util/unpacked.js');
 const { firstUnsafeEntry } = require('../util/archiveEntry.js');
-const { replaceFileSync } = require('../util/replaceFile.js');
+const { replaceFileSync, clearReadOnly } = require('../util/replaceFile.js');
+const { readBuildStamp } = require('../util/pe.js');
 const request = lazyRequire('request-zero');
 
 const RELEASE_API = 'https://api.github.com/repos/atom0s/Steamless/releases/latest';
@@ -185,7 +186,11 @@ async function stripDrm({ steamless, exePath, experimental = false, log = noopLo
 
   const backup = `${exePath}.steamstub.bak`;
   try {
-    if (!fs.existsSync(backup)) fs.copyFileSync(exePath, backup); // one-time: keep the genuine DRM'd original
+    // The genuine protected exe is kept once per build: a game update brings another one.
+    if (!fs.existsSync(backup) || readBuildStamp(backup) !== readBuildStamp(exePath)) {
+      clearReadOnly(backup);
+      fs.copyFileSync(exePath, backup);
+    }
     replaceFileSync(unpacked, exePath); // whole or not at all, and a read-only exe too
   } catch (e) {
     return { stripped: false, exe: exePath, backup: fs.existsSync(backup) ? backup : null, reason: `swap-failed: ${e.message || e}`, output: res.stdout };

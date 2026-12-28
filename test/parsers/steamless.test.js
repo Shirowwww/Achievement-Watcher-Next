@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
+const { peBytes } = require('../helpers/fakePe.js');
 const steamless = require(path.join(__dirname, '..', '..', 'app', 'parser', 'steamless.js'));
 
 const LINUX_ONLY = { skip: process.platform === 'win32' && 'Linux-only' };
@@ -68,6 +69,31 @@ function gameExe(t) {
   });
   return { dir, exePath };
 }
+
+// A program told apart by its build stamp, as two versions of a game are.
+function exeBuiltAt(stamp, text) {
+  const bytes = Buffer.concat([peBytes(), Buffer.from(text)]);
+  bytes.writeUInt32LE(stamp, bytes.readUInt32LE(0x3c) + 8);
+  return bytes;
+}
+
+test('after a game update the exe kept aside is the updated one, not the first', async (t) => {
+  const fresh = withFakeCli(t);
+  const { dir, exePath } = gameExe(t);
+  const strip = () => fresh.stripDrm({ steamless: { cli: 'cli', dir }, exePath });
+  const [first, updated, sameBuild] = [exeBuiltAt(100, 'v1'), exeBuiltAt(200, 'v2'), exeBuiltAt(200, 'v2, one layer of protection off')];
+  fs.writeFileSync(exePath, first);
+  const { backup } = await strip();
+  assert.deepEqual(fs.readFileSync(backup), first);
+
+  fs.writeFileSync(exePath, updated);
+  await strip();
+  assert.deepEqual(fs.readFileSync(backup), updated);
+
+  fs.writeFileSync(exePath, sameBuild);
+  await strip();
+  assert.deepEqual(fs.readFileSync(backup), updated, 'the same build again keeps the true original');
+});
 
 test('a read-only exe is unpacked too', async (t) => {
   const fresh = withFakeCli(t);

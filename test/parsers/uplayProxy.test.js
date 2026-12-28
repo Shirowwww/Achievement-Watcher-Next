@@ -213,6 +213,45 @@ test('install then remove gives back every file byte for byte', () => {
   assert.equal(proxy.remove({ gameDir: bin }), null, 'nothing to remove a second time');
 });
 
+// A running game holds its loader or the original: the step stops there, and must be offered again once it closes.
+test('a removal or an install stopped by a locked file can be done again', (t) => {
+  const bin = r1Folder();
+  const before = snapshot(bin);
+  const original = path.join(bin, 'uplay_r1_orig64.dll');
+  const loader = path.join(bin, 'uplay_r1_loader64.dll');
+  const ini = proxy.buildIni({ mapping: FC4_ROW, keying: KEYING });
+  const install = () => proxy.install({ plan: proxy.planProxy({ gameDir: bin }), dlls, iniText: ini.text, pins });
+  const whileLocked = (file, names, run) => {
+    const mocks = names.map((name) => {
+      const real = fs[name];
+      return t.mock.method(fs, name, (...args) => {
+        // A copy may still read it; everything else that names it is refused.
+        const touched = name === 'copyFileSync' ? args.slice(1, 2) : args.slice(0, 2);
+        if (touched.some((arg) => typeof arg === 'string' && path.resolve(arg) === file)) throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' });
+        return real(...args);
+      });
+    });
+    try {
+      assert.throws(run);
+    } finally {
+      for (const mock of mocks) mock.mock.restore();
+    }
+  };
+
+  install();
+  whileLocked(original, ['unlinkSync', 'rmSync'], () => proxy.remove({ gameDir: bin }));
+  assert.equal(proxy.planProxy({ gameDir: bin }).safe, true, 'after the removal');
+
+  whileLocked(loader, ['renameSync', 'copyFileSync', 'unlinkSync', 'writeFileSync'], install);
+  assert.equal(fs.existsSync(`${loader}.aw-proxy.tmp`), false);
+  assert.equal(proxy.planProxy({ gameDir: bin }).safe, true, 'after the install');
+
+  install();
+  proxy.remove({ gameDir: bin });
+  assert.equal(fs.existsSync(original), false);
+  assert.equal(snapshot(bin)['uplay_r1_loader64.dll'], before['uplay_r1_loader64.dll']);
+});
+
 test('a DLL whose SHA-256 differs from its pin is refused before the folder is touched', () => {
   const bin = r1Folder();
   const before = snapshot(bin);

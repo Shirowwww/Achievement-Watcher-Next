@@ -152,7 +152,11 @@ function undoRecorded(dir) {
     restored.push(path.resolve(dir, file));
   }
   const entries = created.map((entry) => ({ entry, full: path.resolve(dir, entry) }));
-  const removed = entries.filter(({ entry, full }) => !entry.endsWith('/') && !/\.bak$/i.test(entry) && fs.existsSync(full) && unlinkForce(full)).map(({ full }) => full);
+  const added = entries.filter(({ entry, full }) => !entry.endsWith('/') && !/\.bak$/i.test(entry) && fs.existsSync(full));
+  const removed = added.filter(({ full }) => unlinkForce(full)).map(({ full }) => full);
+  // The record stays while a file it names does: it is what lets the Undo be tried again.
+  const held = added.find(({ full }) => !removed.includes(full));
+  if (held) throw new Error(`could not remove ${held.full}`);
   // A seeded save the emulator has written to since is the player's now, and stays.
   removed.push(...seeds.filter((file) => runtimeSaveSeed.forget(file)));
   if (!unlinkForce(recordFile)) throw new Error(`could not remove ${recordFile}`);

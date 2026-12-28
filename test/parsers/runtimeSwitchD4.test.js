@@ -245,3 +245,22 @@ test("the Steam ID of the game's saves goes in with the switch and out with its 
   runtimeSwitchUndo.undoRuntimeSwitch({ dirs: [install.root, install.win64], isAwBuild });
   assert.deepEqual(tree(install.root), before);
 });
+
+test('an Undo that cannot remove an added file says so, and can be done again', async (t) => {
+  const install = d4Install();
+  const before = tree(install.root);
+  await switchD4(install);
+  const added = runtimeSwitchUndo.readRecord(install.settings).created.find((entry) => !entry.endsWith('/'));
+  const held = path.resolve(path.dirname(install.settings), added);
+  const unlink = fs.unlinkSync;
+  t.mock.method(fs, 'unlinkSync', (file) => {
+    if (path.resolve(String(file)) === held) throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+    return unlink(file);
+  });
+
+  const undo = () => runtimeSwitchUndo.undoRuntimeSwitch({ dirs: [install.root, install.win64], isAwBuild });
+  assert.throws(undo, /could not remove/);
+  t.mock.restoreAll();
+  undo();
+  assert.deepEqual(tree(install.root), before);
+});

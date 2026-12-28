@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const emuIni = require('../util/emuIni.js');
 const winHosts = require('../util/winHosts.js');
-const { replaceFileSync, writeFileAtomicSync, unlinkForce } = require('../util/replaceFile.js');
+const { replaceFileSync, writeFileAtomicSync, unlinkForce, clearReadOnly } = require('../util/replaceFile.js');
 const { editTextBuffer } = require('../util/achievementRelockText.js');
 const { isTruthyFlag } = require('./emuSave.js');
 
@@ -563,7 +563,18 @@ function sameContent(a, b) {
 }
 
 /*
-  Backs up the original dll to <name>.BAK (once - a pre-existing .BAK is assumed to already hold the
+  The dll that is GOG's own: the .BAK once the fix was applied, unless a game update has put a new one
+  in its place since. Every UniverseLAN dll carries that name in its bytes.
+*/
+function originalDll(dll) {
+  const bak = `${dll.file}.BAK`;
+  if (!fs.existsSync(bak)) return dll.file;
+  const fixed = fs.existsSync(path.join(path.dirname(dll.file), SERVER_NAMES[dll.arch]));
+  return fixed && !/universelan/i.test(fs.readFileSync(dll.file, 'latin1')) ? dll.file : bak;
+}
+
+/*
+  Backs up the original dll to <name>.BAK (a pre-existing .BAK is assumed to already hold the
   real original) then copies the matched build's dll + server exe beside it. A file already identical
   is left alone: applied again, UniverseLANServer64.exe may still be running and cannot be overwritten.
 */
@@ -571,7 +582,10 @@ function installBuildFiles({ galaxyDll, buildDir }) {
   const dir = path.dirname(galaxyDll.file);
   const name = path.basename(galaxyDll.file);
   const bak = `${galaxyDll.file}.BAK`;
-  if (!fs.existsSync(bak)) fs.copyFileSync(galaxyDll.file, bak);
+  if (originalDll(galaxyDll) === galaxyDll.file) {
+    clearReadOnly(bak);
+    fs.copyFileSync(galaxyDll.file, bak);
+  }
 
   const dllSrc = path.join(buildDir, BUILD_DLL_NAMES[galaxyDll.arch]);
   const wrote = [];
@@ -615,9 +629,7 @@ function repairInstallation({ gameDir, builds, compatTable, localAppData, releas
   const plans = [];
   const unmatched = [];
   for (const dll of dlls) {
-    // Applied again, the dll in place is UniverseLAN's own: the original kept in .BAK holds the SDK version.
-    const original = fs.existsSync(`${dll.file}.BAK`) ? `${dll.file}.BAK` : dll.file;
-    const sdkVersion = String((builds && builds.sdkVersionOf && builds.sdkVersionOf(original)) || '').trim();
+    const sdkVersion = String((builds && builds.sdkVersionOf && builds.sdkVersionOf(originalDll(dll))) || '').trim();
     const picked = sdkVersion ? matchBuild({ builds: builds.list, compatTable, sdkVersion }) : null;
     if (!picked) {
       unmatched.push({ dll: dll.file, sdkVersion });

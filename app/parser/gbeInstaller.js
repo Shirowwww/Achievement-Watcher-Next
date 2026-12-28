@@ -1139,14 +1139,14 @@ function installDlls({ dllDirs, dlls, writeIfMissing = null, ensureArch = null, 
       const dest = path.join(dir, name);
       if (fs.existsSync(dest)) {
         const bak = `${dest}.bak`;
-        if (!fs.existsSync(bak)) {
-          try {
-            fs.copyFileSync(dest, bak);
-            entry.backedUp.push(name);
-            summary.backedUp++;
-          } catch (e) {
-            log.error(`[gbe] could not back up ${dest} => ${e}`);
-          }
+        // A game update put a newer dll of Valve's back: the one kept before belongs to the older game.
+        const updated = fs.existsSync(bak) && !sameFileBytes(dest, bak) && pe.isValveSignedImage(dest) && pe.isValveSignedImage(bak);
+        if (updated) clearReadOnly(bak);
+        if (updated || !fs.existsSync(bak)) {
+          // A copy that fails stops the install here: the original has no other copy.
+          fs.copyFileSync(dest, bak);
+          entry.backedUp.push(name);
+          summary.backedUp++;
         }
       }
       // A repack often ships steam_api64.dll read-only, and an open truncate is refused on it.

@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 const uplayR2 = require('../../app/parser/uplayR2.js');
 const installer = require('../../app/parser/uplayR2Installer.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 
 // The loader's achievement save redirect lives under %APPDATA%, which a Linux host does not define.
 if (!process.env.APPDATA) process.env.APPDATA = path.join(os.tmpdir(), 'aw-uplay-installer-appdata');
@@ -502,4 +503,28 @@ test('a repair replaces a read-only loader and a read-only ini the repack shippe
     fs.readdirSync(gameDir).filter((entry) => entry.includes('.aw-replaced-') || entry.endsWith('.tmp')),
     []
   );
+});
+
+test('a restore whose backup lost a file changes nothing in the game', (t) => {
+  const gameDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-uplay-lost-backup-'));
+  t.after(() => fs.rmSync(gameDir, { recursive: true, force: true }));
+  const ini = path.join(gameDir, 'uplay_r2.ini');
+  const loader = path.join(gameDir, 'uplay_r2_loader64.dll');
+  fs.writeFileSync(ini, 'old');
+  fs.writeFileSync(loader, 'old loader');
+  const { backupDir } = uplayR2.createSetupBackup({ gameDir, files: [ini, loader] });
+  fs.writeFileSync(ini, 'new');
+  fs.writeFileSync(loader, 'new loader');
+  fs.rmSync(path.join(backupDir, 'files', 'uplay_r2_loader64.dll')); // quarantined by an antivirus
+
+  assert.throws(() => uplayR2.restoreConfigBackup({ dir: gameDir }), /backup file is missing/);
+  assert.equal(fs.readFileSync(ini, 'utf8'), 'new');
+});
+
+test('a loader locked for a moment is read again, not taken for one without achievements', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aw-uplay-locked-loader-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const loader = path.join(packageDir(root), 'uplay_r2_loader64.dll');
+  assert.equal(whileLocked(loader, () => uplayR2.inspectLoader(loader)).supportsAchievements, false);
+  assert.equal(uplayR2.inspectLoader(loader).supportsAchievements, true);
 });

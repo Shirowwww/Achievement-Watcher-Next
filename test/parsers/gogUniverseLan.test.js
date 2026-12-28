@@ -346,6 +346,33 @@ test('repairInstallation applied again matches the original dll kept in .BAK, no
   assert.equal(fs.readFileSync(path.join(gameDir, 'Galaxy64.dll.BAK'), 'utf8'), 'original galaxy sdk dll');
 });
 
+test('repairInstallation applied again after a game update follows the new dll', (t) => {
+  const root = tmpDir(t);
+  const gameDir = path.join(root, 'game');
+  fs.mkdirSync(gameDir, { recursive: true });
+  fs.writeFileSync(path.join(gameDir, 'goggame-1207658930.info'), '{}');
+  const dll = path.join(gameDir, 'Galaxy64.dll');
+  fs.writeFileSync(dll, 'SDK=1.100.2');
+  const list = ['1.100.2', '1.152.1'].map((version) => {
+    const dir = path.join(root, 'builds', `UniverseLAN-${version}-Build-1`);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'Galaxy64.dll'), `UniverseLAN ${version}`);
+    fs.writeFileSync(path.join(dir, 'UniverseLANServer64.exe'), `server ${version}`);
+    return { name: path.basename(dir), dir };
+  });
+  const builds = { list, sdkVersionOf: (file) => (/SDK=([\d.]+)/.exec(fs.readFileSync(file, 'utf8')) || [])[1] };
+  const repair = () => gogUniverseLan.repairInstallation({ gameDir, builds, compatTable: [], localAppData: path.join(root, 'LocalAppData') });
+
+  repair();
+  assert.equal(fs.readFileSync(dll, 'utf8'), 'UniverseLAN 1.100.2');
+  fs.writeFileSync(dll, 'SDK=1.152.1');
+  repair();
+  repair();
+
+  assert.equal(fs.readFileSync(dll, 'utf8'), 'UniverseLAN 1.152.1');
+  assert.equal(fs.readFileSync(`${dll}.BAK`, 'utf8'), 'SDK=1.152.1');
+});
+
 /*
   Applied again while UniverseLANServer64.exe still ran, the copy over it failed with EBUSY and the
   whole fix rolled back (Discord 28/11/2026). A file already identical to the build's is left in place;

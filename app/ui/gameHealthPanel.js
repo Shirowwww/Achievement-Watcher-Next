@@ -2103,6 +2103,7 @@ async function renderGameHealth(appid) {
     paintGameHealth(gameHealth.deriveHealth(signals));
   } catch (err) {
     debug.error(`[health] report failed for ${appid} => ${formatErr(err)}`);
+    if (String(root.attr('data-appid')) !== String(appid)) return;
     chip.attr('data-state', gameHealth.STATE.ATTENTION);
     chip.find('i').attr('class', `fas ${GAME_HEALTH_STATE_ICON[gameHealth.STATE.ATTENTION]}`);
     chip.find('.gh-state-label').text(gameHealthStateLabel(gameHealth.STATE.ATTENTION));

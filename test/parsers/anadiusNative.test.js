@@ -7,6 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const anadius = require('../../app/parser/anadiusNative.js');
+const { whileLocked } = require('../helpers/failingFile.js');
 const { readSaveFile, normalizeSaveEntry } = require('../../app/parser/emuSave.js');
 
 const SAMPLE = `<Achievements GameName="EA SPORTS FC 24" ContentId="198235">
@@ -247,4 +248,24 @@ test('the offline conversion writes a new unlock from the stored map', async (t)
   const save = await readSaveFile(anadius.exportFile(nativeDir, '2195250'));
   assert.equal(Number(normalizeSaveEntry(save.ACH_HATTRICK).UnlockTime), Date.UTC(2024, 0, 2, 3, 4, 5) / 1000);
   assert.equal(anadius.convertFromMap({ xmlPath: path.join(nativeDir, 'achievement-9.xml'), mapFile }).status, 'unmapped');
+});
+
+test('an export or a name map that cannot be read is left as it is', async (t) => {
+  const root = tempDir(t);
+  const nativeDir = seedNative(root, 'achievement-1.xml', SAMPLE);
+  const exportPath = anadius.exportFile(nativeDir, '2195250');
+  const mapFile = path.join(root, 'cfg', 'anadiusNames.json');
+  const owned = '[ACH_OTHER]\nAchieved=1\nUnlockTime=5\n';
+  const map = JSON.stringify({ 'achievement-1.xml': { appid: '2195250', gameName: 'EA SPORTS FC 24', names: { 'european legend': 'ACH_EUROPEAN_LEGEND' } }, 'achievement-2.xml': { appid: '7' } });
+  fs.mkdirSync(path.dirname(exportPath), { recursive: true });
+  fs.mkdirSync(path.dirname(mapFile), { recursive: true });
+  fs.writeFileSync(exportPath, owned);
+  fs.writeFileSync(mapFile, map);
+
+  assert.throws(() => whileLocked(exportPath, () => anadius.convertFromMap({ xmlPath: path.join(nativeDir, 'achievement-1.xml'), mapFile })), { code: 'EBUSY' });
+  assert.equal(fs.readFileSync(exportPath, 'utf8'), owned);
+
+  const run = whileLocked(mapFile, () => anadius.bridge({ nativeDirs: [nativeDir], resolveAppid: async () => '2195250', namesFor: async () => FC24_NAMES, mapFile }));
+  await assert.rejects(run, { code: 'EBUSY' });
+  assert.equal(fs.readFileSync(mapFile, 'utf8'), map);
 });

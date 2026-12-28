@@ -8,10 +8,12 @@
 */
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
 const exeDetect = require(path.join(__dirname, '..', '..', 'app', 'parser', 'exeDetect.js'));
+const { lift } = require('../helpers/liftSource.js');
 
 const root = path.resolve('/games/METAL GEAR SOLID 4');
 const launcherDir = path.join(root, 'Launcher');
@@ -43,4 +45,22 @@ test('the scanned folder itself, or a parent of it, changes nothing', () => {
 test('no derived folder keeps whatever the scan found', () => {
   assert.equal(exeDetect.installDirForConfiguredExe({ gameDir: launcherDir, gameDirExists: true, derived: '' }), launcherDir);
   assert.equal(exeDetect.installDirForConfiguredExe({ gameDir: '', gameDirExists: false, derived: '' }), '');
+});
+
+// "Apply a crack" chose the crack for the launcher, and wrote it there.
+test('a crack goes where the emulator fix goes: the folder of the game, not of its launcher', async () => {
+  const appSource = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'app.js'), 'utf8');
+  const onDisk = new Set([launcherDir, gameDir, path.join(gameDir, 'mgs4.exe')]);
+  const { knownInstallDir } = lift(appSource, ['installDirForConfiguredExe', 'knownInstallDir'], {
+    exeDetect,
+    exeList: { get: async (appid) => ({ exe: appid === '2492670' ? path.join(gameDir, 'mgs4.exe') : '' }) },
+    fs: { existsSync: (target) => onDisk.has(target) },
+    resolveGameDirFromExe: async (exe) => path.dirname(exe),
+    debug: { log() {} },
+    formatErr: String,
+  });
+  assert.equal(await knownInstallDir('2492670', { gameDir: launcherDir }), gameDir);
+  assert.equal(await knownInstallDir('10', { gameDir: launcherDir }), launcherDir, 'no executable set');
+  assert.equal(await knownInstallDir('2492670', { gameDir: path.join(root, 'gone') }), null);
+  assert.equal(await knownInstallDir('2492670', undefined), null);
 });

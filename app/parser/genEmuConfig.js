@@ -258,8 +258,11 @@ async function resolveTool({ cacheDir, force = false, preferredTag = null, log =
     } catch (e) {
       log.log(`[emucfg] no tools release matching emulator ${preferredTag}; falling back to latest (${e.message || e})`);
       try {
-        unmatched.add(preferredTag);
-        fs.writeFileSync(unmatchedFile, [...unmatched].join('\n'));
+        // An outage or a rate limit says nothing about the release.
+        if (Number(e.code) === 404) {
+          unmatched.add(preferredTag);
+          fs.writeFileSync(unmatchedFile, [...unmatched].join('\n'));
+        }
       } catch {
         /* marker only - a failed write just means the lookup is retried next time */
       }
